@@ -2,13 +2,14 @@
 
 [Passport Law of the People's Republic of China](https://www.nia.gov.cn/n741440/n741547/c1014017/content.html), adopted and promulgated on 2006-04-29, effective 2007-01-01. The cited wording and punctuation match the pinned mirror `lexifina/china-law@8cfb75cf/法律/护照法`. The National Immigration Administration prints article 3 as one paragraph. The mirror separates the two sentences. Only the first is used here.
 
-`cn_04_048` · `CnLaw.Semantics.Administrative.Passport.Issuance` · `CnLaw.Semantics.Passport.Issuance`
+`cn_04_048` · Module `CnLaw.Semantics.Administrative.Passport.Issuance`, namespace `CnLaw.Semantics.Passport.Issuance`
 
 | Article | Facts and legal effect | Proofs |
 | --- | --- | --- |
 | 3(1), 4(1–3) | Ordinary passports may be issued by the Ministry of Public Security’s exit-entry authority or a delegated local public security exit-entry authority at county level or above. Only the Ministry of Foreign Affairs issues diplomatic passports. It may also issue service passports or delegate that power to foreign affairs departments of provincial, autonomous regional, directly administered municipal or district-divided city governments. Embassies and consulates may issue ordinary and service passports. Other overseas offices need a foreign ministry mandate. Conflicting confirmed identities leave authority unresolved. | `ordinary_iff`, `service_iff`, `conflicting_identity`, `delegated_post` |
 | 7(2) | Ordinary passports last 5 years at age 15 and 10 years at ages 16 and 17. The upper band includes 16, complementing the under-16 band. No term follows here for unknown age or another kind. | `duration_iff`, `no_duration_iff` |
 | 10 | A change in registered details triggers a duty to apply for endorsement. Confirming performance requires supporting evidence and an application to the issuer. | `endorsement_iff` |
+| 16 | Loss of nationality, loss, theft or another qualifying ground suffices. All four must be excluded for a negative result. | `declaration_ground_status` |
 | 11(1), 16(1) | Approaching expiry, nearly exhausted visa pages, disabling damage, loss or theft, or another justified need supports an application for renewal or replacement. Loss or theft also calls for a declaration of cancellation. | `application_iff`, `missing_routes` |
 | 16(1–2) | Loss of nationality also calls for cancellation. Further grounds require evidence. Forgery, alteration, fraudulent acquisition or actual cancellation by the issuer establishes invalidity. With the first three ruled out and cancellation unknown, loss alone leaves invalidity unresolved here. | `invalid_iff`, `lost_pending` |
 | 13 | Any ground suffices for refusal. They cover lack of Chinese nationality, inability to prove identity, fraud in the application, serving a sentence, court notice barring exit over pending civil litigation, criminal defendant or suspect status, and a competent State Council department’s finding of danger to national security or major loss to national interests after exit. All must be ruled out to clear this article. | `refusal_iff`, `clear_iff` |

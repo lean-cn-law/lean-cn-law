@@ -74,6 +74,14 @@ theorem unclassified_care (c f r : FactStatus) :
    fun system incident minor police education =>
      (system.not, incident.and (police.and education).not, incident.and minor)⟩
 
+/-- 学校建制独立于个案，发生侵害须向两部门报告，受害女学生未成年才触发监护人通知。 -/
+theorem school_status (system incident minor police education : FactStatus) :
+    school.expected system incident minor police education =
+      (system.not, incident.and (police.not.or education.not), minor.and incident) := by
+  have swap : minor.and incident = incident.and minor := by cases minor <;> cases incident <;> rfl
+  rw [swap]
+  cases police <;> cases education <;> rfl
+
 theorem dual_report (s m p e : FactStatus) :
     (school.expected s .established m p e).2.1 = .established ↔
       p = .negated ∨ e = .negated := by
@@ -104,6 +112,15 @@ theorem minor_notice (i m p e : FactStatus) :
    fun office staff support necessary given =>
      (office.or staff, support.not, necessary.and given.not)⟩
 
+/-- 用人单位明确机构或人员即可，维权支持与必要时的心理疏导分别核对。 -/
+theorem employer_status (office staff support necessary given : FactStatus) :
+    employer.expected office staff support necessary given =
+      (FactStatus.any [office, staff], support.not,
+       if given = .established ∨ necessary = .negated then .negated
+       else if necessary = .established then given.not else .undetermined) := by
+  simp only [FactStatus.any, FactStatus.or_negated]
+  cases necessary <;> cases given <;> rfl
+
 theorem employer_measures (o s a n g : FactStatus) :
     ((employer.expected o s a n g).1 = .established ↔ o = .established ∨ s = .established) ∧
     ((employer.expected o s a n g).2.1 = .established ↔ a = .negated) ∧
@@ -124,6 +141,17 @@ theorem employer_measures (o s a n g : FactStatus) :
      externalFacts := ["登记及时、登记准确、健全住宿服务规章制度、加强安全保障措施、发现可能侵害妇女权益的违法犯罪行为、及时向公安机关报告。"] },
    fun timely accurate rules security found reported =>
      ((timely.and accurate).and (rules.and security), found.and reported.not)⟩
+
+/-- 住宿经营者日常四项要求须同时满足，发现法定风险却未及时报警才确认漏报。 -/
+theorem lodging_status (timely accurate rules security found reported : FactStatus) :
+    lodging.expected timely accurate rules security found reported =
+      (FactStatus.all [timely, accurate, rules, security],
+       if found = .negated ∨ reported = .established then .negated
+       else if found = .established then reported.not else .undetermined) := by
+  have assoc (a b c : FactStatus) : (a.and b).and c = a.and (b.and c) := by
+    cases a <;> cases b <;> cases c <;> rfl
+  simp only [lodging, FactStatus.all, FactStatus.and_established, assoc]
+  cases found <;> cases reported <;> rfl
 
 theorem lodging_checks (t a s b f r : FactStatus) :
     ((lodging.expected t a s b f r).1 = .established ↔

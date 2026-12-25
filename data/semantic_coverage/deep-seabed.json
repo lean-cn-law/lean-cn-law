@@ -37,6 +37,12 @@
   },
   {
     "law_id": "cn_07_017",
+    "article": "8",
+    "module": "CnLaw.Semantics.Ecology.DeepSeabed.PermitAndLiability",
+    "theorem": "CnLaw.Semantics.DeepSeabed.authorization_status"
+  },
+  {
+    "law_id": "cn_07_017",
     "article": "10",
     "module": "CnLaw.Semantics.Ecology.DeepSeabed.PermitAndLiability",
     "theorem": "CnLaw.Semantics.DeepSeabed.priorConsent_iff"

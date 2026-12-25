@@ -11,8 +11,8 @@
 | 10(1)–(3) | 债权人申请时，法院收申请起5日内通知，债务人有异议的自收通知起7日内提出。裁定从异议期满起算10日，其他申请从收申请起算15日。各上限含末日。 | `notice_limits`、`ordinary_limits`、`missing_clocks` |
 | 10(3) | 特殊情况确需延长且经上一级法院批准才有许可。实际依法延长15日后，两种裁定上限分别为25、30日。已获许可但行使未明时，前一路径第11至25日待定。记载已延长但许可未证实时也待定。 | `permission_iff`、`extended_limits`、`extension_uncertain`、`unsupported_extension` |
 | 11(1)、12(1)首句 | 受理和不受理均从裁定作出起5日内送达申请人。不受理还须说明理由，确定未说明时即使送达日不明也不满足两项合并要求。 | `service_limits`、`missing_service` |
-| 70(2) | 原为债权人申请破产清算，受理后、宣告前，债务人可申请重整。出资人另查出资额占注册资本至少1/10。注册资本为10k分、k为正整数时，k−1分不足，k分和k+1分达标。金额缺失、分母为零或出资超过分母时比例未定。 | `stake_unknown`、`stake_iff`、`conversion_iff`、`one_fen` |
-| 95(1)–(2)、70(2) | 债务人在上述期间申请和解须提出和解协议草案。此处不要求原为债权人申请清算。记录同时显示未受理与已宣告时，两条路径均待核。 | `settlement_iff`、`different_origins`、`inconsistent_record` |
+| 70(2) | 原为债权人申请破产清算，受理后、宣告前，债务人可申请重整。出资人另查出资额占注册资本至少1/10。注册资本为10k分、k为正整数时，k−1分不足，k分和k+1分达标。金额缺失、分母为零或出资超过分母时比例未定。 | `stake_unknown`、`stake_iff`、`conversion_iff`、`one_fen`、`interval_status` |
+| 95(1)–(2)、70(2) | 债务人在上述期间申请和解须提出和解协议草案。此处不要求原为债权人申请清算。记录同时显示未受理与已宣告时，两条路径均待核。 | `settlement_iff`、`different_origins`、`inconsistent_record`、`settlement_status` |
 
 期间输入为依法计入的日数。起算、顺延、事件先后及[最高人民法院破产法司法解释（一）第7条](https://www.court.gov.cn/fabu/xiangqing/3158.html)所涉补充、补正期间扣除由外部核定。通知与收到通知分开取证，不能把各段相加推定统一截止日。
 

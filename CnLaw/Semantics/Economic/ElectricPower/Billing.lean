@@ -20,6 +20,12 @@ open CnLaw CnLaw.Organization
 @[legal_model] def misbilling (supplierBills tariffOK meterOK : FactStatus) : FactStatus :=
   supplierBills.and (tariffOK.and meterOK).not
 
+/-- 供电企业计费时电价或计量任一不符即违规，两项均符合才排除该项违规。 -/
+theorem misbilling_status (s t m : FactStatus) :
+    misbilling s t m =
+      s.and (t.not.or m.not) := by
+  cases s <;> cases t <;> cases m <;> rfl
+
 @[legal_model] def billingRule : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := art33, methods := [.literal]
      conclusion := "两项计费依据须同时符合，任一项已知不符即可认定该行为违反本款。"

@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": "518aad8874a2ca416a297e68eb81e7d9d9f32297",
-  "inputFingerprint": "07a9d3e3bc734e052b8b75bc2b43c0f473569d6348d875ee6a97a1682f640d08",
+  "revision": "61fd53b20c966e9152adcd831bc31f165503eb79",
+  "inputFingerprint": "5dfff1e5dea1d8d4f35f4af18a58b6559c3c949de939fba5d6b0c8bbd00a6538",
   "selection": "discovered",
   "articles": [
     {
@@ -2864,6 +2864,38 @@
       "currentSnapshot": true,
       "owners": [
         "CnLaw.Semantics.Constitutional.LocalOrganization.AssignmentsAndCoordination"
+      ],
+      "status": "sourceUnavailable",
+      "material": 0,
+      "mapped": 0,
+      "extracted": 0,
+      "readableRecords": true
+    },
+    {
+      "law": "cn_02_002",
+      "edition": "2020-10-17",
+      "article": 54,
+      "suffix": 0,
+      "snapshotSha256": "cba15630587f8afcacbbdc457105f5ff688e00eceb4c15d7f0d17ec2c8cc930d",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitutional.Election.OfficeExit"
+      ],
+      "status": "sourceUnavailable",
+      "material": 0,
+      "mapped": 0,
+      "extracted": 0,
+      "readableRecords": true
+    },
+    {
+      "law": "cn_02_002",
+      "edition": "2020-10-17",
+      "article": 55,
+      "suffix": 0,
+      "snapshotSha256": "cba15630587f8afcacbbdc457105f5ff688e00eceb4c15d7f0d17ec2c8cc930d",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitutional.Election.OfficeExit"
       ],
       "status": "sourceUnavailable",
       "material": 0,
@@ -54703,6 +54735,5343 @@
       "uncheckedRecords": []
     },
     {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 1,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.GeneralProvisions",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 52,
+      "mapped": 52,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 10,
+          "text": "为了规范数据处理活动"
+        },
+        {
+          "start": 11,
+          "end": 17,
+          "text": "保障数据安全"
+        },
+        {
+          "start": 18,
+          "end": 26,
+          "text": "促进数据开发利用"
+        },
+        {
+          "start": 27,
+          "end": 31,
+          "text": "保护个人"
+        },
+        {
+          "start": 32,
+          "end": 39,
+          "text": "组织的合法权益"
+        },
+        {
+          "start": 40,
+          "end": 46,
+          "text": "维护国家主权"
+        },
+        {
+          "start": 47,
+          "end": 54,
+          "text": "安全和发展利益"
+        },
+        {
+          "start": 55,
+          "end": 59,
+          "text": "制定本法"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "为了规范数据处理活动，保障数据安全，促进数据开发利用，保护个人、组织的合法权益，维护国家主权、安全和发展利益，制定本法。",
+          "start": 0,
+          "end": 59,
+          "quote": "为了规范数据处理活动，保障数据安全，促进数据开发利用，保护个人、组织的合法权益，维护国家主权、安全和发展利益，制定本法。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.purpose",
+            "refs": [],
+            "scope": "",
+            "what": "制定本法以规范数据处理活动，保障数据安全，促进数据开发利用，保护个人、组织的合法权益，维护国家主权、安全和发展利益",
+            "when": "",
+            "who": "国家"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "为了规范数据处理活动，保障数据安全，促进数据开发利用，保护个人、组织的合法权益，维护国家主权、安全和发展利益，制定本法。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 10,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.GeneralProvisions",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 63,
+      "mapped": 63,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 10,
+          "text": "相关行业组织按照章程"
+        },
+        {
+          "start": 11,
+          "end": 28,
+          "text": "依法制定数据安全行为规范和团体标准"
+        },
+        {
+          "start": 29,
+          "end": 35,
+          "text": "加强行业自律"
+        },
+        {
+          "start": 36,
+          "end": 48,
+          "text": "指导会员加强数据安全保护"
+        },
+        {
+          "start": 49,
+          "end": 59,
+          "text": "提高数据安全保护水平"
+        },
+        {
+          "start": 60,
+          "end": 68,
+          "text": "促进行业健康发展"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "相关行业组织按照章程，依法制定数据安全行为规范和团体标准，加强行业自律，指导会员加强数据安全保护，提高数据安全保护水平，促进行业健康发展。",
+          "start": 0,
+          "end": 68,
+          "quote": "相关行业组织按照章程，依法制定数据安全行为规范和团体标准，加强行业自律，指导会员加强数据安全保护，提高数据安全保护水平，促进行业健康发展。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.permission",
+            "refs": [],
+            "scope": "",
+            "what": "按照章程，依法制定数据安全行为规范和团体标准，加强行业自律，指导会员加强数据安全保护，提高数据安全保护水平，促进行业健康发展",
+            "when": "",
+            "who": "相关行业组织"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "相关行业组织按照章程，依法制定数据安全行为规范和团体标准，加强行业自律，指导会员加强数据安全保护，提高数据安全保护水平，促进行业健康发展。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 11,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.GeneralProvisions",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 59,
+      "mapped": 59,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 12,
+          "text": "国家积极开展数据安全治理"
+        },
+        {
+          "start": 13,
+          "end": 30,
+          "text": "数据开发利用等领域的国际交流与合作"
+        },
+        {
+          "start": 31,
+          "end": 49,
+          "text": "参与数据安全相关国际规则和标准的制定"
+        },
+        {
+          "start": 50,
+          "end": 58,
+          "text": "促进数据跨境安全"
+        },
+        {
+          "start": 59,
+          "end": 63,
+          "text": "自由流动"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "国家积极开展数据安全治理、数据开发利用等领域的国际交流与合作，参与数据安全相关国际规则和标准的制定，促进数据跨境安全、自由流动。",
+          "start": 0,
+          "end": 63,
+          "quote": "国家积极开展数据安全治理、数据开发利用等领域的国际交流与合作，参与数据安全相关国际规则和标准的制定，促进数据跨境安全、自由流动。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.purpose",
+            "refs": [],
+            "scope": "",
+            "what": "积极开展数据安全治理、数据开发利用等领域的国际交流与合作，参与数据安全相关国际规则和标准的制定，促进数据跨境安全、自由流动",
+            "when": "",
+            "who": "国家"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国家积极开展数据安全治理、数据开发利用等领域的国际交流与合作，参与数据安全相关国际规则和标准的制定，促进数据跨境安全、自由流动。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 12,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.GeneralProvisions",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 82,
+      "mapped": 82,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 4,
+          "text": "任何个人"
+        },
+        {
+          "start": 5,
+          "end": 29,
+          "text": "组织都有权对违反本法规定的行为向有关主管部门投诉"
+        },
+        {
+          "start": 30,
+          "end": 32,
+          "text": "举报"
+        },
+        {
+          "start": 33,
+          "end": 37,
+          "text": "收到投诉"
+        },
+        {
+          "start": 38,
+          "end": 51,
+          "text": "举报的部门应当及时依法处理"
+        },
+        {
+          "start": 53,
+          "end": 64,
+          "text": "有关主管部门应当对投诉"
+        },
+        {
+          "start": 65,
+          "end": 77,
+          "text": "举报人的相关信息予以保密"
+        },
+        {
+          "start": 78,
+          "end": 82,
+          "text": "保护投诉"
+        },
+        {
+          "start": 83,
+          "end": 91,
+          "text": "举报人的合法权益"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "2",
+          "sourceTerm": "有关主管部门应当对投诉、举报人的相关信息予以保密，保护投诉、举报人的合法权益。",
+          "start": 53,
+          "end": 91,
+          "quote": "有关主管部门应当对投诉、举报人的相关信息予以保密，保护投诉、举报人的合法权益。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "",
+            "what": "应当对投诉、举报人的相关信息予以保密，保护投诉、举报人的合法权益",
+            "when": "",
+            "who": "有关主管部门"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "任何个人、组织都有权对违反本法规定的行为向有关主管部门投诉、举报。"
+        },
+        {
+          "path": "1",
+          "quote": "收到投诉、举报的部门应当及时依法处理。"
+        },
+        {
+          "path": "2",
+          "quote": "有关主管部门应当对投诉、举报人的相关信息予以保密，保护投诉、举报人的合法权益。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 13,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.DevelopmentAndSecurity",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 47,
+      "mapped": 47,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 9,
+          "text": "国家统筹发展和安全"
+        },
+        {
+          "start": 10,
+          "end": 30,
+          "text": "坚持以数据开发利用和产业发展促进数据安全"
+        },
+        {
+          "start": 31,
+          "end": 49,
+          "text": "以数据安全保障数据开发利用和产业发展"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "国家统筹发展和安全，坚持以数据开发利用和产业发展促进数据安全，以数据安全保障数据开发利用和产业发展。",
+          "start": 0,
+          "end": 49,
+          "quote": "国家统筹发展和安全，坚持以数据开发利用和产业发展促进数据安全，以数据安全保障数据开发利用和产业发展。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.purpose",
+            "refs": [],
+            "scope": "",
+            "what": "统筹发展和安全，坚持以数据开发利用和产业发展促进数据安全，以数据安全保障数据开发利用和产业发展",
+            "when": "",
+            "who": "国家"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国家统筹发展和安全，坚持以数据开发利用和产业发展促进数据安全，以数据安全保障数据开发利用和产业发展。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 14,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.DevelopmentAndSecurity",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 85,
+      "mapped": 85,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 9,
+          "text": "国家实施大数据战略"
+        },
+        {
+          "start": 10,
+          "end": 20,
+          "text": "推进数据基础设施建设"
+        },
+        {
+          "start": 21,
+          "end": 32,
+          "text": "鼓励和支持数据在各行业"
+        },
+        {
+          "start": 33,
+          "end": 41,
+          "text": "各领域的创新应用"
+        },
+        {
+          "start": 43,
+          "end": 75,
+          "text": "省级以上人民政府应当将数字经济发展纳入本级国民经济和社会发展规划"
+        },
+        {
+          "start": 76,
+          "end": 91,
+          "text": "并根据需要制定数字经济发展规划"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "国家实施大数据战略，推进数据基础设施建设，鼓励和支持数据在各行业、各领域的创新应用。",
+          "start": 0,
+          "end": 41,
+          "quote": "国家实施大数据战略，推进数据基础设施建设，鼓励和支持数据在各行业、各领域的创新应用。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.purpose",
+            "refs": [],
+            "scope": "",
+            "what": "实施大数据战略，推进数据基础设施建设，鼓励和支持数据在各行业、各领域的创新应用",
+            "when": "",
+            "who": "国家"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        },
+        {
+          "path": "2",
+          "sourceTerm": "省级以上人民政府应当将数字经济发展纳入本级国民经济和社会发展规划，并根据需要制定数字经济发展规划。",
+          "start": 43,
+          "end": 91,
+          "quote": "省级以上人民政府应当将数字经济发展纳入本级国民经济和社会发展规划，并根据需要制定数字经济发展规划。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "",
+            "what": "将数字经济发展纳入本级国民经济和社会发展规划，并根据需要制定数字经济发展规划",
+            "when": "",
+            "who": "省级以上人民政府"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国家实施大数据战略，推进数据基础设施建设，鼓励和支持数据在各行业、各领域的创新应用。"
+        },
+        {
+          "path": "2",
+          "quote": "省级以上人民政府应当将数字经济发展纳入本级国民经济和社会发展规划，并根据需要制定数字经济发展规划。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 15,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.DevelopmentAndSecurity",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 64,
+      "mapped": 64,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 22,
+          "text": "国家支持开发利用数据提升公共服务的智能化水平"
+        },
+        {
+          "start": 23,
+          "end": 32,
+          "text": "提供智能化公共服务"
+        },
+        {
+          "start": 33,
+          "end": 42,
+          "text": "应当充分考虑老年人"
+        },
+        {
+          "start": 43,
+          "end": 49,
+          "text": "残疾人的需求"
+        },
+        {
+          "start": 50,
+          "end": 56,
+          "text": "避免对老年人"
+        },
+        {
+          "start": 57,
+          "end": 69,
+          "text": "残疾人的日常生活造成障碍"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "提供智能化公共服务，应当充分考虑老年人、残疾人的需求，避免对老年人、残疾人的日常生活造成障碍。",
+          "start": 23,
+          "end": 69,
+          "quote": "提供智能化公共服务，应当充分考虑老年人、残疾人的需求，避免对老年人、残疾人的日常生活造成障碍。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "提供智能化公共服务"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "",
+            "what": "充分考虑老年人、残疾人的需求，避免对老年人、残疾人的日常生活造成障碍",
+            "when": "",
+            "who": "提供智能化公共服务的单位"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国家支持开发利用数据提升公共服务的智能化水平。"
+        },
+        {
+          "path": "1",
+          "quote": "提供智能化公共服务，应当充分考虑老年人、残疾人的需求，避免对老年人、残疾人的日常生活造成障碍。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 16,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.DevelopmentAndSecurity",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 66,
+      "mapped": 66,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 19,
+          "text": "国家支持数据开发利用和数据安全技术研究"
+        },
+        {
+          "start": 20,
+          "end": 46,
+          "text": "鼓励数据开发利用和数据安全等领域的技术推广和商业创新"
+        },
+        {
+          "start": 47,
+          "end": 49,
+          "text": "培育"
+        },
+        {
+          "start": 50,
+          "end": 65,
+          "text": "发展数据开发利用和数据安全产品"
+        },
+        {
+          "start": 66,
+          "end": 70,
+          "text": "产业体系"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "国家支持数据开发利用和数据安全技术研究，鼓励数据开发利用和数据安全等领域的技术推广和商业创新，培育、发展数据开发利用和数据安全产品、产业体系。",
+          "start": 0,
+          "end": 70,
+          "quote": "国家支持数据开发利用和数据安全技术研究，鼓励数据开发利用和数据安全等领域的技术推广和商业创新，培育、发展数据开发利用和数据安全产品、产业体系。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.purpose",
+            "refs": [],
+            "scope": "",
+            "what": "支持数据开发利用和数据安全技术研究，鼓励技术推广和商业创新，培育、发展数据开发利用和数据安全产品、产业体系",
+            "when": "",
+            "who": "国家"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国家支持数据开发利用和数据安全技术研究，鼓励数据开发利用和数据安全等领域的技术推广和商业创新，培育、发展数据开发利用和数据安全产品、产业体系。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 17,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.DevelopmentAndSecurity",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 104,
+      "mapped": 104,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 23,
+          "text": "国家推进数据开发利用技术和数据安全标准体系建设"
+        },
+        {
+          "start": 24,
+          "end": 51,
+          "text": "国务院标准化行政主管部门和国务院有关部门根据各自的职责"
+        },
+        {
+          "start": 52,
+          "end": 71,
+          "text": "组织制定并适时修订有关数据开发利用技术"
+        },
+        {
+          "start": 72,
+          "end": 83,
+          "text": "产品和数据安全相关标准"
+        },
+        {
+          "start": 84,
+          "end": 90,
+          "text": "国家支持企业"
+        },
+        {
+          "start": 91,
+          "end": 98,
+          "text": "社会团体和教育"
+        },
+        {
+          "start": 99,
+          "end": 110,
+          "text": "科研机构等参与标准制定"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "国务院标准化行政主管部门和国务院有关部门根据各自的职责，组织制定并适时修订有关数据开发利用技术、产品和数据安全相关标准。",
+          "start": 24,
+          "end": 83,
+          "quote": "国务院标准化行政主管部门和国务院有关部门根据各自的职责，组织制定并适时修订有关数据开发利用技术、产品和数据安全相关标准。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "根据各自的职责"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.power",
+            "refs": [],
+            "scope": "",
+            "what": "组织制定并适时修订有关数据开发利用技术、产品和数据安全相关标准",
+            "when": "",
+            "who": "国务院标准化行政主管部门和国务院有关部门"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        },
+        {
+          "path": "1",
+          "sourceTerm": "国家支持企业、社会团体和教育、科研机构等参与标准制定。",
+          "start": 84,
+          "end": 110,
+          "quote": "国家支持企业、社会团体和教育、科研机构等参与标准制定。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.purpose",
+            "refs": [],
+            "scope": "",
+            "what": "支持企业、社会团体和教育、科研机构等参与标准制定",
+            "when": "",
+            "who": "国家"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国家推进数据开发利用技术和数据安全标准体系建设。"
+        },
+        {
+          "path": "1",
+          "quote": "国务院标准化行政主管部门和国务院有关部门根据各自的职责，组织制定并适时修订有关数据开发利用技术、产品和数据安全相关标准。"
+        },
+        {
+          "path": "1",
+          "quote": "国家支持企业、社会团体和教育、科研机构等参与标准制定。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 18,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.DevelopmentAndSecurity",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 93,
+      "mapped": 93,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 12,
+          "text": "国家促进数据安全检测评估"
+        },
+        {
+          "start": 13,
+          "end": 21,
+          "text": "认证等服务的发展"
+        },
+        {
+          "start": 22,
+          "end": 32,
+          "text": "支持数据安全检测评估"
+        },
+        {
+          "start": 33,
+          "end": 48,
+          "text": "认证等专业机构依法开展服务活动"
+        },
+        {
+          "start": 50,
+          "end": 58,
+          "text": "国家支持有关部门"
+        },
+        {
+          "start": 59,
+          "end": 63,
+          "text": "行业组织"
+        },
+        {
+          "start": 64,
+          "end": 66,
+          "text": "企业"
+        },
+        {
+          "start": 67,
+          "end": 74,
+          "text": "教育和科研机构"
+        },
+        {
+          "start": 75,
+          "end": 91,
+          "text": "有关专业机构等在数据安全风险评估"
+        },
+        {
+          "start": 92,
+          "end": 94,
+          "text": "防范"
+        },
+        {
+          "start": 95,
+          "end": 104,
+          "text": "处置等方面开展协作"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "国家促进数据安全检测评估、认证等服务的发展，支持数据安全检测评估、认证等专业机构依法开展服务活动。",
+          "start": 0,
+          "end": 48,
+          "quote": "国家促进数据安全检测评估、认证等服务的发展，支持数据安全检测评估、认证等专业机构依法开展服务活动。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.purpose",
+            "refs": [],
+            "scope": "",
+            "what": "促进数据安全检测评估、认证等服务的发展，支持数据安全检测评估、认证等专业机构依法开展服务活动",
+            "when": "",
+            "who": "国家"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        },
+        {
+          "path": "2",
+          "sourceTerm": "国家支持有关部门、行业组织、企业、教育和科研机构、有关专业机构等在数据安全风险评估、防范、处置等方面开展协作。",
+          "start": 50,
+          "end": 104,
+          "quote": "国家支持有关部门、行业组织、企业、教育和科研机构、有关专业机构等在数据安全风险评估、防范、处置等方面开展协作。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.purpose",
+            "refs": [],
+            "scope": "",
+            "what": "支持有关部门、行业组织、企业、教育和科研机构、有关专业机构等在数据安全风险评估、防范、处置等方面开展协作",
+            "when": "",
+            "who": "国家"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国家促进数据安全检测评估、认证等服务的发展，支持数据安全检测评估、认证等专业机构依法开展服务活动。"
+        },
+        {
+          "path": "2",
+          "quote": "国家支持有关部门、行业组织、企业、教育和科研机构、有关专业机构等在数据安全风险评估、防范、处置等方面开展协作。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 19,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.DevelopmentAndSecurity",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 30,
+      "mapped": 30,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 14,
+          "text": "国家建立健全数据交易管理制度"
+        },
+        {
+          "start": 15,
+          "end": 23,
+          "text": "规范数据交易行为"
+        },
+        {
+          "start": 24,
+          "end": 32,
+          "text": "培育数据交易市场"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "国家建立健全数据交易管理制度，规范数据交易行为，培育数据交易市场。",
+          "start": 0,
+          "end": 32,
+          "quote": "国家建立健全数据交易管理制度，规范数据交易行为，培育数据交易市场。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.purpose",
+            "refs": [],
+            "scope": "",
+            "what": "建立健全数据交易管理制度，规范数据交易行为，培育数据交易市场",
+            "when": "",
+            "who": "国家"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国家建立健全数据交易管理制度，规范数据交易行为，培育数据交易市场。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 2,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.GeneralProvisions",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 82,
+      "mapped": 82,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 24,
+          "text": "在中华人民共和国境内开展数据处理活动及其安全监管"
+        },
+        {
+          "start": 25,
+          "end": 29,
+          "text": "适用本法"
+        },
+        {
+          "start": 31,
+          "end": 49,
+          "text": "在中华人民共和国境外开展数据处理活动"
+        },
+        {
+          "start": 50,
+          "end": 63,
+          "text": "损害中华人民共和国国家安全"
+        },
+        {
+          "start": 64,
+          "end": 72,
+          "text": "公共利益或者公民"
+        },
+        {
+          "start": 73,
+          "end": 80,
+          "text": "组织合法权益的"
+        },
+        {
+          "start": 81,
+          "end": 89,
+          "text": "依法追究法律责任"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "在中华人民共和国境内开展数据处理活动及其安全监管，适用本法。",
+          "start": 0,
+          "end": 29,
+          "quote": "在中华人民共和国境内开展数据处理活动及其安全监管，适用本法。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "在中华人民共和国境内"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.purpose",
+            "refs": [],
+            "scope": "中华人民共和国境内",
+            "what": "适用本法",
+            "when": "",
+            "who": "在中华人民共和国境内开展数据处理活动及其安全监管的组织和个人"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        },
+        {
+          "path": "2",
+          "sourceTerm": "在中华人民共和国境外开展数据处理活动，损害中华人民共和国国家安全、公共利益或者公民、组织合法权益的，依法追究法律责任。",
+          "start": 31,
+          "end": 89,
+          "quote": "在中华人民共和国境外开展数据处理活动，损害中华人民共和国国家安全、公共利益或者公民、组织合法权益的，依法追究法律责任。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "在中华人民共和国境外开展数据处理活动",
+              "损害中华人民共和国国家安全、公共利益或者公民、组织合法权益"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "中华人民共和国境外",
+            "what": "依法追究法律责任",
+            "when": "",
+            "who": "在中华人民共和国境外开展数据处理活动的组织和个人"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "在中华人民共和国境内开展数据处理活动及其安全监管，适用本法。"
+        },
+        {
+          "path": "2",
+          "quote": "在中华人民共和国境外开展数据处理活动，损害中华人民共和国国家安全、公共利益或者公民、组织合法权益的，依法追究法律责任。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 20,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.DevelopmentAndSecurity",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 67,
+      "mapped": 67,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 6,
+          "text": "国家支持教育"
+        },
+        {
+          "start": 7,
+          "end": 37,
+          "text": "科研机构和企业等开展数据开发利用技术和数据安全相关教育和培训"
+        },
+        {
+          "start": 38,
+          "end": 63,
+          "text": "采取多种方式培养数据开发利用技术和数据安全专业人才"
+        },
+        {
+          "start": 64,
+          "end": 70,
+          "text": "促进人才交流"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "国家支持教育、科研机构和企业等开展数据开发利用技术和数据安全相关教育和培训，采取多种方式培养数据开发利用技术和数据安全专业人才，促进人才交流。",
+          "start": 0,
+          "end": 70,
+          "quote": "国家支持教育、科研机构和企业等开展数据开发利用技术和数据安全相关教育和培训，采取多种方式培养数据开发利用技术和数据安全专业人才，促进人才交流。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.purpose",
+            "refs": [],
+            "scope": "",
+            "what": "支持教育、科研机构和企业等开展数据开发利用技术和数据安全相关教育和培训，采取多种方式培养专业人才，促进人才交流",
+            "when": "",
+            "who": "国家"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国家支持教育、科研机构和企业等开展数据开发利用技术和数据安全相关教育和培训，采取多种方式培养数据开发利用技术和数据安全专业人才，促进人才交流。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 21,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection",
+        "CnLaw.Semantics.Economic.DataSecurity.TieredLiability"
+      ],
+      "status": "partial",
+      "material": 231,
+      "mapped": 231,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 14,
+          "text": "国家建立数据分类分级保护制度"
+        },
+        {
+          "start": 15,
+          "end": 32,
+          "text": "根据数据在经济社会发展中的重要程度"
+        },
+        {
+          "start": 33,
+          "end": 41,
+          "text": "以及一旦遭到篡改"
+        },
+        {
+          "start": 42,
+          "end": 44,
+          "text": "破坏"
+        },
+        {
+          "start": 45,
+          "end": 53,
+          "text": "泄露或者非法获取"
+        },
+        {
+          "start": 54,
+          "end": 58,
+          "text": "非法利用"
+        },
+        {
+          "start": 59,
+          "end": 64,
+          "text": "对国家安全"
+        },
+        {
+          "start": 65,
+          "end": 73,
+          "text": "公共利益或者个人"
+        },
+        {
+          "start": 74,
+          "end": 87,
+          "text": "组织合法权益造成的危害程度"
+        },
+        {
+          "start": 88,
+          "end": 99,
+          "text": "对数据实行分类分级保护"
+        },
+        {
+          "start": 100,
+          "end": 128,
+          "text": "国家数据安全工作协调机制统筹协调有关部门制定重要数据目录"
+        },
+        {
+          "start": 129,
+          "end": 139,
+          "text": "加强对重要数据的保护"
+        },
+        {
+          "start": 141,
+          "end": 147,
+          "text": "关系国家安全"
+        },
+        {
+          "start": 148,
+          "end": 154,
+          "text": "国民经济命脉"
+        },
+        {
+          "start": 155,
+          "end": 159,
+          "text": "重要民生"
+        },
+        {
+          "start": 160,
+          "end": 177,
+          "text": "重大公共利益等数据属于国家核心数据"
+        },
+        {
+          "start": 178,
+          "end": 189,
+          "text": "实行更加严格的管理制度"
+        },
+        {
+          "start": 191,
+          "end": 194,
+          "text": "各地区"
+        },
+        {
+          "start": 195,
+          "end": 212,
+          "text": "各部门应当按照数据分类分级保护制度"
+        },
+        {
+          "start": 213,
+          "end": 218,
+          "text": "确定本地区"
+        },
+        {
+          "start": 219,
+          "end": 228,
+          "text": "本部门以及相关行业"
+        },
+        {
+          "start": 229,
+          "end": 240,
+          "text": "领域的重要数据具体目录"
+        },
+        {
+          "start": 241,
+          "end": 255,
+          "text": "对列入目录的数据进行重点保护"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "2",
+          "sourceTerm": "关系国家安全、国民经济命脉、重要民生、重大公共利益等数据属于国家核心数据，实行更加严格的管理制度。",
+          "start": 141,
+          "end": 189,
+          "quote": "关系国家安全、国民经济命脉、重要民生、重大公共利益等数据属于国家核心数据，实行更加严格的管理制度。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.definition",
+            "refs": [],
+            "scope": "国家核心数据",
+            "what": "界定关系国家安全、国民经济命脉、重要民生、重大公共利益等数据属于国家核心数据，并规定实行更加严格的管理制度",
+            "when": "",
+            "who": "国家"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        },
+        {
+          "path": "3",
+          "sourceTerm": "各地区、各部门应当按照数据分类分级保护制度，确定本地区、本部门以及相关行业、领域的重要数据具体目录，对列入目录的数据进行重点保护。",
+          "start": 191,
+          "end": 255,
+          "quote": "各地区、各部门应当按照数据分类分级保护制度，确定本地区、本部门以及相关行业、领域的重要数据具体目录，对列入目录的数据进行重点保护。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "",
+            "what": "按照数据分类分级保护制度，确定本地区、本部门以及相关行业、领域的重要数据具体目录，对列入目录的数据进行重点保护",
+            "when": "",
+            "who": "各地区、各部门"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国家建立数据分类分级保护制度，根据数据在经济社会发展中的重要程度，以及一旦遭到篡改、破坏、泄露或者非法获取、非法利用，对国家安全、公共利益或者个人、组织合法权益造成的危害程度，对数据实行分类分级保护。"
+        },
+        {
+          "path": "1",
+          "quote": "国家数据安全工作协调机制统筹协调有关部门制定重要数据目录，加强对重要数据的保护。"
+        },
+        {
+          "path": "2",
+          "quote": "关系国家安全、国民经济命脉、重要民生、重大公共利益等数据属于国家核心数据，实行更加严格的管理制度。"
+        },
+        {
+          "path": "3",
+          "quote": "各地区、各部门应当按照数据分类分级保护制度，确定本地区、本部门以及相关行业、领域的重要数据具体目录，对列入目录的数据进行重点保护。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 22,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection",
+        "CnLaw.Semantics.Economic.DataSecurity.SecurityRegimes"
+      ],
+      "status": "partial",
+      "material": 74,
+      "mapped": 74,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 8,
+          "text": "国家建立集中统一"
+        },
+        {
+          "start": 9,
+          "end": 22,
+          "text": "高效权威的数据安全风险评估"
+        },
+        {
+          "start": 23,
+          "end": 25,
+          "text": "报告"
+        },
+        {
+          "start": 26,
+          "end": 30,
+          "text": "信息共享"
+        },
+        {
+          "start": 31,
+          "end": 37,
+          "text": "监测预警机制"
+        },
+        {
+          "start": 38,
+          "end": 71,
+          "text": "国家数据安全工作协调机制统筹协调有关部门加强数据安全风险信息的获取"
+        },
+        {
+          "start": 72,
+          "end": 74,
+          "text": "分析"
+        },
+        {
+          "start": 75,
+          "end": 77,
+          "text": "研判"
+        },
+        {
+          "start": 78,
+          "end": 82,
+          "text": "预警工作"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国家建立集中统一、高效权威的数据安全风险评估、报告、信息共享、监测预警机制。"
+        },
+        {
+          "path": "1",
+          "quote": "国家数据安全工作协调机制统筹协调有关部门加强数据安全风险信息的获取、分析、研判、预警工作。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 23,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection",
+        "CnLaw.Semantics.Economic.DataSecurity.SecurityRegimes"
+      ],
+      "status": "partial",
+      "material": 79,
+      "mapped": 79,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 14,
+          "text": "国家建立数据安全应急处置机制"
+        },
+        {
+          "start": 15,
+          "end": 23,
+          "text": "发生数据安全事件"
+        },
+        {
+          "start": 24,
+          "end": 40,
+          "text": "有关主管部门应当依法启动应急预案"
+        },
+        {
+          "start": 41,
+          "end": 52,
+          "text": "采取相应的应急处置措施"
+        },
+        {
+          "start": 53,
+          "end": 59,
+          "text": "防止危害扩大"
+        },
+        {
+          "start": 60,
+          "end": 66,
+          "text": "消除安全隐患"
+        },
+        {
+          "start": 67,
+          "end": 85,
+          "text": "并及时向社会发布与公众有关的警示信息"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "发生数据安全事件，有关主管部门应当依法启动应急预案，采取相应的应急处置措施，防止危害扩大，消除安全隐患，并及时向社会发布与公众有关的警示信息。",
+          "start": 15,
+          "end": 85,
+          "quote": "发生数据安全事件，有关主管部门应当依法启动应急预案，采取相应的应急处置措施，防止危害扩大，消除安全隐患，并及时向社会发布与公众有关的警示信息。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "发生数据安全事件"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "",
+            "what": "依法启动应急预案，采取相应的应急处置措施，防止危害扩大，消除安全隐患，并及时向社会发布与公众有关的警示信息",
+            "when": "",
+            "who": "有关主管部门"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国家建立数据安全应急处置机制。"
+        },
+        {
+          "path": "1",
+          "quote": "发生数据安全事件，有关主管部门应当依法启动应急预案，采取相应的应急处置措施，防止危害扩大，消除安全隐患，并及时向社会发布与公众有关的警示信息。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 24,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection",
+        "CnLaw.Semantics.Economic.DataSecurity.SecurityRegimes"
+      ],
+      "status": "partial",
+      "material": 56,
+      "mapped": 56,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 12,
+          "text": "国家建立数据安全审查制度"
+        },
+        {
+          "start": 13,
+          "end": 41,
+          "text": "对影响或者可能影响国家安全的数据处理活动进行国家安全审查"
+        },
+        {
+          "start": 43,
+          "end": 59,
+          "text": "依法作出的安全审查决定为最终决定"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "国家建立数据安全审查制度，对影响或者可能影响国家安全的数据处理活动进行国家安全审查。",
+          "start": 0,
+          "end": 41,
+          "quote": "国家建立数据安全审查制度，对影响或者可能影响国家安全的数据处理活动进行国家安全审查。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.purpose",
+            "refs": [],
+            "scope": "",
+            "what": "建立数据安全审查制度，对影响或者可能影响国家安全的数据处理活动进行国家安全审查",
+            "when": "",
+            "who": "国家"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 1,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国家建立数据安全审查制度，对影响或者可能影响国家安全的数据处理活动进行国家安全审查。"
+        },
+        {
+          "path": "2",
+          "quote": "依法作出的安全审查决定为最终决定。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 25,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection",
+        "CnLaw.Semantics.Economic.DataSecurity.SecurityRegimes"
+      ],
+      "status": "partial",
+      "material": 39,
+      "mapped": 39,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 13,
+          "text": "国家对与维护国家安全和利益"
+        },
+        {
+          "start": 14,
+          "end": 40,
+          "text": "履行国际义务相关的属于管制物项的数据依法实施出口管制"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "国家对与维护国家安全和利益、履行国际义务相关的属于管制物项的数据依法实施出口管制。",
+          "start": 0,
+          "end": 40,
+          "quote": "国家对与维护国家安全和利益、履行国际义务相关的属于管制物项的数据依法实施出口管制。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "数据属于管制物项且与维护国家安全和利益、履行国际义务相关"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.power",
+            "refs": [],
+            "scope": "",
+            "what": "对与维护国家安全和利益、履行国际义务相关的属于管制物项的数据依法实施出口管制",
+            "when": "",
+            "who": "国家"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国家对与维护国家安全和利益、履行国际义务相关的属于管制物项的数据依法实施出口管制。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 26,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection",
+        "CnLaw.Semantics.Economic.DataSecurity.SecurityRegimes"
+      ],
+      "status": "partial",
+      "material": 88,
+      "mapped": 88,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 27,
+          "text": "任何国家或者地区在与数据和数据开发利用技术等有关的投资"
+        },
+        {
+          "start": 28,
+          "end": 49,
+          "text": "贸易等方面对中华人民共和国采取歧视性的禁止"
+        },
+        {
+          "start": 50,
+          "end": 61,
+          "text": "限制或者其他类似措施的"
+        },
+        {
+          "start": 62,
+          "end": 91,
+          "text": "中华人民共和国可以根据实际情况对该国家或者地区对等采取措施"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "中华人民共和国可以根据实际情况对该国家或者地区对等采取措施。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 27,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection",
+        "CnLaw.Semantics.Economic.DataSecurity.ProtectionAndReporting",
+        "CnLaw.Semantics.Economic.DataSecurity.TieredLiability"
+      ],
+      "status": "partial",
+      "material": 149,
+      "mapped": 149,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 14,
+          "text": "开展数据处理活动应当依照法律"
+        },
+        {
+          "start": 15,
+          "end": 20,
+          "text": "法规的规定"
+        },
+        {
+          "start": 21,
+          "end": 36,
+          "text": "建立健全全流程数据安全管理制度"
+        },
+        {
+          "start": 37,
+          "end": 49,
+          "text": "组织开展数据安全教育培训"
+        },
+        {
+          "start": 50,
+          "end": 66,
+          "text": "采取相应的技术措施和其他必要措施"
+        },
+        {
+          "start": 67,
+          "end": 73,
+          "text": "保障数据安全"
+        },
+        {
+          "start": 74,
+          "end": 92,
+          "text": "利用互联网等信息网络开展数据处理活动"
+        },
+        {
+          "start": 93,
+          "end": 110,
+          "text": "应当在网络安全等级保护制度的基础上"
+        },
+        {
+          "start": 111,
+          "end": 123,
+          "text": "履行上述数据安全保护义务"
+        },
+        {
+          "start": 125,
+          "end": 149,
+          "text": "重要数据的处理者应当明确数据安全负责人和管理机构"
+        },
+        {
+          "start": 150,
+          "end": 160,
+          "text": "落实数据安全保护责任"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "开展数据处理活动应当依照法律、法规的规定，建立健全全流程数据安全管理制度，组织开展数据安全教育培训，采取相应的技术措施和其他必要措施，保障数据安全。",
+          "start": 0,
+          "end": 73,
+          "quote": "开展数据处理活动应当依照法律、法规的规定，建立健全全流程数据安全管理制度，组织开展数据安全教育培训，采取相应的技术措施和其他必要措施，保障数据安全。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "开展数据处理活动"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "",
+            "what": "建立健全全流程数据安全管理制度，组织开展数据安全教育培训，采取相应的技术措施和其他必要措施，保障数据安全",
+            "when": "",
+            "who": "开展数据处理活动的组织、个人"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        },
+        {
+          "path": "2",
+          "sourceTerm": "重要数据的处理者应当明确数据安全负责人和管理机构，落实数据安全保护责任。",
+          "start": 125,
+          "end": 160,
+          "quote": "重要数据的处理者应当明确数据安全负责人和管理机构，落实数据安全保护责任。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "处理重要数据"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "",
+            "what": "明确数据安全负责人和管理机构，落实数据安全保护责任",
+            "when": "",
+            "who": "重要数据的处理者"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "开展数据处理活动应当依照法律、法规的规定，建立健全全流程数据安全管理制度，组织开展数据安全教育培训，采取相应的技术措施和其他必要措施，保障数据安全。"
+        },
+        {
+          "path": "1",
+          "quote": "利用互联网等信息网络开展数据处理活动，应当在网络安全等级保护制度的基础上，履行上述数据安全保护义务。"
+        },
+        {
+          "path": "2",
+          "quote": "重要数据的处理者应当明确数据安全负责人和管理机构，落实数据安全保护责任。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 28,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection",
+        "CnLaw.Semantics.Economic.DataSecurity.ObligationExtensions"
+      ],
+      "status": "partial",
+      "material": 47,
+      "mapped": 47,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 19,
+          "text": "开展数据处理活动以及研究开发数据新技术"
+        },
+        {
+          "start": 20,
+          "end": 33,
+          "text": "应当有利于促进经济社会发展"
+        },
+        {
+          "start": 34,
+          "end": 40,
+          "text": "增进人民福祉"
+        },
+        {
+          "start": 41,
+          "end": 50,
+          "text": "符合社会公德和伦理"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "开展数据处理活动以及研究开发数据新技术，应当有利于促进经济社会发展，增进人民福祉，符合社会公德和伦理。",
+          "start": 0,
+          "end": 50,
+          "quote": "开展数据处理活动以及研究开发数据新技术，应当有利于促进经济社会发展，增进人民福祉，符合社会公德和伦理。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "开展数据处理活动以及研究开发数据新技术"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "",
+            "what": "应当有利于促进经济社会发展，增进人民福祉，符合社会公德和伦理",
+            "when": "",
+            "who": "开展数据处理活动以及研究开发数据新技术的组织、个人"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "开展数据处理活动以及研究开发数据新技术，应当有利于促进经济社会发展，增进人民福祉，符合社会公德和伦理。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 29,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection",
+        "CnLaw.Semantics.Economic.DataSecurity.ProtectionAndReporting",
+        "CnLaw.Semantics.Economic.DataSecurity.TieredLiability"
+      ],
+      "status": "partial",
+      "material": 79,
+      "mapped": 79,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 16,
+          "text": "开展数据处理活动应当加强风险监测"
+        },
+        {
+          "start": 17,
+          "end": 25,
+          "text": "发现数据安全缺陷"
+        },
+        {
+          "start": 26,
+          "end": 32,
+          "text": "漏洞等风险时"
+        },
+        {
+          "start": 33,
+          "end": 43,
+          "text": "应当立即采取补救措施"
+        },
+        {
+          "start": 44,
+          "end": 53,
+          "text": "发生数据安全事件时"
+        },
+        {
+          "start": 54,
+          "end": 64,
+          "text": "应当立即采取处置措施"
+        },
+        {
+          "start": 65,
+          "end": 85,
+          "text": "按照规定及时告知用户并向有关主管部门报告"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "发生数据安全事件时，应当立即采取处置措施，按照规定及时告知用户并向有关主管部门报告。",
+          "start": 44,
+          "end": 85,
+          "quote": "开展数据处理活动应当加强风险监测，发现数据安全缺陷、漏洞等风险时，应当立即采取补救措施；发生数据安全事件时，应当立即采取处置措施，按照规定及时告知用户并向有关主管部门报告。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "开展数据处理活动"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "",
+            "what": "加强风险监测，发现数据安全缺陷、漏洞等风险时立即采取补救措施；发生数据安全事件时立即采取处置措施，按照规定及时告知用户并向有关主管部门报告",
+            "when": "发现数据安全缺陷、漏洞等风险时；发生数据安全事件时",
+            "who": "开展数据处理活动的组织、个人"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        },
+        {
+          "path": "1",
+          "sourceTerm": "开展数据处理活动应当加强风险监测，发现数据安全缺陷、漏洞等风险时，应当立即采取补救措施；发生数据安全事件时，应当立即采取处置措施，按照规定及时告知用户并向有关主管部门报告。",
+          "start": 0,
+          "end": 85,
+          "quote": "开展数据处理活动应当加强风险监测，发现数据安全缺陷、漏洞等风险时，应当立即采取补救措施；发生数据安全事件时，应当立即采取处置措施，按照规定及时告知用户并向有关主管部门报告。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "开展数据处理活动"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "",
+            "what": "加强风险监测，发现数据安全缺陷、漏洞等风险时立即采取补救措施；发生数据安全事件时立即采取处置措施，按照规定及时告知用户并向有关主管部门报告",
+            "when": "发现数据安全缺陷、漏洞等风险时；发生数据安全事件时",
+            "who": "开展数据处理活动的组织、个人"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "开展数据处理活动应当加强风险监测，发现数据安全缺陷、漏洞等风险时，应当立即采取补救措施；发生数据安全事件时，应当立即采取处置措施，按照规定及时告知用户并向有关主管部门报告。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 3,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.GeneralProvisions",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 96,
+      "mapped": 96,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 6,
+          "text": "本法所称数据"
+        },
+        {
+          "start": 7,
+          "end": 26,
+          "text": "是指任何以电子或者其他方式对信息的记录"
+        },
+        {
+          "start": 28,
+          "end": 32,
+          "text": "数据处理"
+        },
+        {
+          "start": 33,
+          "end": 40,
+          "text": "包括数据的收集"
+        },
+        {
+          "start": 41,
+          "end": 43,
+          "text": "存储"
+        },
+        {
+          "start": 44,
+          "end": 46,
+          "text": "使用"
+        },
+        {
+          "start": 47,
+          "end": 49,
+          "text": "加工"
+        },
+        {
+          "start": 50,
+          "end": 52,
+          "text": "传输"
+        },
+        {
+          "start": 53,
+          "end": 55,
+          "text": "提供"
+        },
+        {
+          "start": 56,
+          "end": 59,
+          "text": "公开等"
+        },
+        {
+          "start": 61,
+          "end": 65,
+          "text": "数据安全"
+        },
+        {
+          "start": 66,
+          "end": 76,
+          "text": "是指通过采取必要措施"
+        },
+        {
+          "start": 77,
+          "end": 95,
+          "text": "确保数据处于有效保护和合法利用的状态"
+        },
+        {
+          "start": 96,
+          "end": 111,
+          "text": "以及具备保障持续安全状态的能力"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "本法所称数据，是指任何以电子或者其他方式对信息的记录。",
+          "start": 0,
+          "end": 26,
+          "quote": "本法所称数据，是指任何以电子或者其他方式对信息的记录。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.definition",
+            "refs": [],
+            "scope": "",
+            "what": "界定数据是指任何以电子或者其他方式对信息的记录",
+            "when": "",
+            "who": "本法"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 2,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "本法所称数据，是指任何以电子或者其他方式对信息的记录。"
+        },
+        {
+          "path": "2",
+          "quote": "数据处理，包括数据的收集、存储、使用、加工、传输、提供、公开等。"
+        },
+        {
+          "path": "3",
+          "quote": "数据安全，是指通过采取必要措施，确保数据处于有效保护和合法利用的状态，以及具备保障持续安全状态的能力。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 30,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection",
+        "CnLaw.Semantics.Economic.DataSecurity.ProtectionAndReporting",
+        "CnLaw.Semantics.Economic.DataSecurity.TieredLiability"
+      ],
+      "status": "partial",
+      "material": 95,
+      "mapped": 95,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 30,
+          "text": "重要数据的处理者应当按照规定对其数据处理活动定期开展风险评估"
+        },
+        {
+          "start": 31,
+          "end": 47,
+          "text": "并向有关主管部门报送风险评估报告"
+        },
+        {
+          "start": 49,
+          "end": 69,
+          "text": "风险评估报告应当包括处理的重要数据的种类"
+        },
+        {
+          "start": 70,
+          "end": 72,
+          "text": "数量"
+        },
+        {
+          "start": 73,
+          "end": 84,
+          "text": "开展数据处理活动的情况"
+        },
+        {
+          "start": 85,
+          "end": 101,
+          "text": "面临的数据安全风险及其应对措施等"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "重要数据的处理者应当按照规定对其数据处理活动定期开展风险评估，并向有关主管部门报送风险评估报告。",
+          "start": 0,
+          "end": 47,
+          "quote": "重要数据的处理者应当按照规定对其数据处理活动定期开展风险评估，并向有关主管部门报送风险评估报告。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "处理重要数据"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "",
+            "what": "按照规定对其数据处理活动定期开展风险评估，并向有关主管部门报送风险评估报告",
+            "when": "定期",
+            "who": "重要数据的处理者"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 1,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "重要数据的处理者应当按照规定对其数据处理活动定期开展风险评估，并向有关主管部门报送风险评估报告。"
+        },
+        {
+          "path": "2",
+          "quote": "风险评估报告应当包括处理的重要数据的种类、数量，开展数据处理活动的情况，面临的数据安全风险及其应对措施等。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 31,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection",
+        "CnLaw.Semantics.Economic.DataSecurity.TieredLiability"
+      ],
+      "status": "partial",
+      "material": 118,
+      "mapped": 118,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 42,
+          "text": "关键信息基础设施的运营者在中华人民共和国境内运营中收集和产生的重要数据的出境安全管理"
+        },
+        {
+          "start": 43,
+          "end": 62,
+          "text": "适用《中华人民共和国网络安全法》的规定"
+        },
+        {
+          "start": 63,
+          "end": 102,
+          "text": "其他数据处理者在中华人民共和国境内运营中收集和产生的重要数据的出境安全管理办法"
+        },
+        {
+          "start": 103,
+          "end": 121,
+          "text": "由国家网信部门会同国务院有关部门制定"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 2,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "关键信息基础设施的运营者在中华人民共和国境内运营中收集和产生的重要数据的出境安全管理，适用《中华人民共和国网络安全法》的规定；"
+        },
+        {
+          "path": "1",
+          "quote": "其他数据处理者在中华人民共和国境内运营中收集和产生的重要数据的出境安全管理办法，由国家网信部门会同国务院有关部门制定。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 32,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection",
+        "CnLaw.Semantics.Economic.DataSecurity.ProtectionAndReporting"
+      ],
+      "status": "partial",
+      "material": 84,
+      "mapped": 84,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 4,
+          "text": "任何组织"
+        },
+        {
+          "start": 5,
+          "end": 11,
+          "text": "个人收集数据"
+        },
+        {
+          "start": 12,
+          "end": 18,
+          "text": "应当采取合法"
+        },
+        {
+          "start": 19,
+          "end": 24,
+          "text": "正当的方式"
+        },
+        {
+          "start": 25,
+          "end": 42,
+          "text": "不得窃取或者以其他非法方式获取数据"
+        },
+        {
+          "start": 44,
+          "end": 46,
+          "text": "法律"
+        },
+        {
+          "start": 47,
+          "end": 54,
+          "text": "行政法规对收集"
+        },
+        {
+          "start": 55,
+          "end": 62,
+          "text": "使用数据的目的"
+        },
+        {
+          "start": 63,
+          "end": 69,
+          "text": "范围有规定的"
+        },
+        {
+          "start": 70,
+          "end": 75,
+          "text": "应当在法律"
+        },
+        {
+          "start": 76,
+          "end": 91,
+          "text": "行政法规规定的目的和范围内收集"
+        },
+        {
+          "start": 92,
+          "end": 96,
+          "text": "使用数据"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "任何组织、个人收集数据，应当采取合法、正当的方式，不得窃取或者以其他非法方式获取数据。",
+          "start": 0,
+          "end": 42,
+          "quote": "任何组织、个人收集数据，应当采取合法、正当的方式，不得窃取或者以其他非法方式获取数据。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "收集数据"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "",
+            "what": "收集数据应当采取合法、正当的方式",
+            "when": "",
+            "who": "任何组织、个人"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        },
+        {
+          "path": "2",
+          "sourceTerm": "法律、行政法规对收集、使用数据的目的、范围有规定的，应当在法律、行政法规规定的目的和范围内收集、使用数据。",
+          "start": 44,
+          "end": 96,
+          "quote": "法律、行政法规对收集、使用数据的目的、范围有规定的，应当在法律、行政法规规定的目的和范围内收集、使用数据。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "法律、行政法规对收集、使用数据的目的、范围有规定"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "",
+            "what": "在法律、行政法规规定的目的和范围内收集、使用数据",
+            "when": "",
+            "who": "收集、使用数据的组织、个人"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "任何组织、个人收集数据，应当采取合法、正当的方式，不得窃取或者以其他非法方式获取数据。"
+        },
+        {
+          "path": "1",
+          "quote": "不得窃取或者以其他非法方式获取数据。"
+        },
+        {
+          "path": "2",
+          "quote": "法律、行政法规对收集、使用数据的目的、范围有规定的，应当在法律、行政法规规定的目的和范围内收集、使用数据。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 33,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection",
+        "CnLaw.Semantics.Economic.DataSecurity.ProtectionAndReporting"
+      ],
+      "status": "partial",
+      "material": 50,
+      "mapped": 50,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 17,
+          "text": "从事数据交易中介服务的机构提供服务"
+        },
+        {
+          "start": 18,
+          "end": 33,
+          "text": "应当要求数据提供方说明数据来源"
+        },
+        {
+          "start": 34,
+          "end": 43,
+          "text": "审核交易双方的身份"
+        },
+        {
+          "start": 44,
+          "end": 49,
+          "text": "并留存审核"
+        },
+        {
+          "start": 50,
+          "end": 54,
+          "text": "交易记录"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "从事数据交易中介服务的机构提供服务，应当要求数据提供方说明数据来源，审核交易双方的身份，并留存审核、交易记录。",
+          "start": 0,
+          "end": 54,
+          "quote": "从事数据交易中介服务的机构提供服务，应当要求数据提供方说明数据来源，审核交易双方的身份，并留存审核、交易记录。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "从事数据交易中介服务并提供服务"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "",
+            "what": "要求数据提供方说明数据来源，审核交易双方的身份，并留存审核、交易记录",
+            "when": "",
+            "who": "从事数据交易中介服务的机构"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "从事数据交易中介服务的机构提供服务，应当要求数据提供方说明数据来源，审核交易双方的身份，并留存审核、交易记录。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 34,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection",
+        "CnLaw.Semantics.Economic.DataSecurity.ObligationExtensions"
+      ],
+      "status": "partial",
+      "material": 40,
+      "mapped": 40,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 2,
+          "text": "法律"
+        },
+        {
+          "start": 3,
+          "end": 28,
+          "text": "行政法规规定提供数据处理相关服务应当取得行政许可的"
+        },
+        {
+          "start": 29,
+          "end": 42,
+          "text": "服务提供者应当依法取得许可"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "法律、行政法规规定提供数据处理相关服务应当取得行政许可的，服务提供者应当依法取得许可。",
+          "start": 0,
+          "end": 42,
+          "quote": "法律、行政法规规定提供数据处理相关服务应当取得行政许可的，服务提供者应当依法取得许可。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "法律、行政法规规定提供数据处理相关服务应当取得行政许可"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "",
+            "what": "依法取得许可",
+            "when": "",
+            "who": "数据处理相关服务提供者"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "法律、行政法规规定提供数据处理相关服务应当取得行政许可的，服务提供者应当依法取得许可。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 35,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection",
+        "CnLaw.Semantics.Economic.DataSecurity.ObligationExtensions"
+      ],
+      "status": "partial",
+      "material": 67,
+      "mapped": 67,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 4,
+          "text": "公安机关"
+        },
+        {
+          "start": 5,
+          "end": 33,
+          "text": "国家安全机关因依法维护国家安全或者侦查犯罪的需要调取数据"
+        },
+        {
+          "start": 34,
+          "end": 44,
+          "text": "应当按照国家有关规定"
+        },
+        {
+          "start": 45,
+          "end": 54,
+          "text": "经过严格的批准手续"
+        },
+        {
+          "start": 55,
+          "end": 59,
+          "text": "依法进行"
+        },
+        {
+          "start": 60,
+          "end": 64,
+          "text": "有关组织"
+        },
+        {
+          "start": 65,
+          "end": 73,
+          "text": "个人应当予以配合"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "公安机关、国家安全机关因依法维护国家安全或者侦查犯罪的需要调取数据，应当按照国家有关规定，经过严格的批准手续，依法进行，"
+        },
+        {
+          "path": "1",
+          "quote": "有关组织、个人应当予以配合。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 36,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection",
+        "CnLaw.Semantics.Economic.DataSecurity.ProtectionAndReporting"
+      ],
+      "status": "partial",
+      "material": 121,
+      "mapped": 121,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 36,
+          "text": "中华人民共和国主管机关根据有关法律和中华人民共和国缔结或者参加的国际条约"
+        },
+        {
+          "start": 37,
+          "end": 39,
+          "text": "协定"
+        },
+        {
+          "start": 40,
+          "end": 50,
+          "text": "或者按照平等互惠原则"
+        },
+        {
+          "start": 51,
+          "end": 72,
+          "text": "处理外国司法或者执法机构关于提供数据的请求"
+        },
+        {
+          "start": 73,
+          "end": 88,
+          "text": "非经中华人民共和国主管机关批准"
+        },
+        {
+          "start": 89,
+          "end": 94,
+          "text": "境内的组织"
+        },
+        {
+          "start": 95,
+          "end": 127,
+          "text": "个人不得向外国司法或者执法机构提供存储于中华人民共和国境内的数据"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "非经中华人民共和国主管机关批准，境内的组织、个人不得向外国司法或者执法机构提供存储于中华人民共和国境内的数据。",
+          "start": 73,
+          "end": 127,
+          "quote": "非经中华人民共和国主管机关批准，境内的组织、个人不得向外国司法或者执法机构提供存储于中华人民共和国境内的数据。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "非经中华人民共和国主管机关批准"
+            ],
+            "exc": [
+              "经中华人民共和国主管机关批准"
+            ],
+            "kind": "CnLaw.NKind.prohibition",
+            "refs": [],
+            "scope": "",
+            "what": "不得向外国司法或者执法机构提供存储于中华人民共和国境内的数据",
+            "when": "",
+            "who": "境内的组织、个人"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "中华人民共和国主管机关根据有关法律和中华人民共和国缔结或者参加的国际条约、协定，或者按照平等互惠原则，处理外国司法或者执法机构关于提供数据的请求。"
+        },
+        {
+          "path": "1",
+          "quote": "非经中华人民共和国主管机关批准，境内的组织、个人不得向外国司法或者执法机构提供存储于中华人民共和国境内的数据。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 37,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.GovernmentData",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 45,
+      "mapped": 45,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 12,
+          "text": "国家大力推进电子政务建设"
+        },
+        {
+          "start": 13,
+          "end": 23,
+          "text": "提高政务数据的科学性"
+        },
+        {
+          "start": 24,
+          "end": 27,
+          "text": "准确性"
+        },
+        {
+          "start": 28,
+          "end": 31,
+          "text": "时效性"
+        },
+        {
+          "start": 32,
+          "end": 49,
+          "text": "提升运用数据服务经济社会发展的能力"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "国家大力推进电子政务建设，提高政务数据的科学性、准确性、时效性，提升运用数据服务经济社会发展的能力。",
+          "start": 0,
+          "end": 49,
+          "quote": "国家大力推进电子政务建设，提高政务数据的科学性、准确性、时效性，提升运用数据服务经济社会发展的能力。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.purpose",
+            "refs": [],
+            "scope": "",
+            "what": "大力推进电子政务建设，提高政务数据的科学性、准确性、时效性，提升运用数据服务经济社会发展的能力",
+            "when": "",
+            "who": "国家"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国家大力推进电子政务建设，提高政务数据的科学性、准确性、时效性，提升运用数据服务经济社会发展的能力。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 38,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection",
+        "CnLaw.Semantics.Economic.DataSecurity.ProtectionAndReporting"
+      ],
+      "status": "partial",
+      "material": 104,
+      "mapped": 104,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 16,
+          "text": "国家机关为履行法定职责的需要收集"
+        },
+        {
+          "start": 17,
+          "end": 21,
+          "text": "使用数据"
+        },
+        {
+          "start": 22,
+          "end": 40,
+          "text": "应当在其履行法定职责的范围内依照法律"
+        },
+        {
+          "start": 41,
+          "end": 55,
+          "text": "行政法规规定的条件和程序进行"
+        },
+        {
+          "start": 56,
+          "end": 70,
+          "text": "对在履行职责中知悉的个人隐私"
+        },
+        {
+          "start": 71,
+          "end": 75,
+          "text": "个人信息"
+        },
+        {
+          "start": 76,
+          "end": 80,
+          "text": "商业秘密"
+        },
+        {
+          "start": 81,
+          "end": 98,
+          "text": "保密商务信息等数据应当依法予以保密"
+        },
+        {
+          "start": 99,
+          "end": 112,
+          "text": "不得泄露或者非法向他人提供"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 1,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国家机关为履行法定职责的需要收集、使用数据，应当在其履行法定职责的范围内依照法律、行政法规规定的条件和程序进行；"
+        },
+        {
+          "path": "1",
+          "quote": "对在履行职责中知悉的个人隐私、个人信息、商业秘密、保密商务信息等数据应当依法予以保密，不得泄露或者非法向他人提供。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 39,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.GovernmentData",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 47,
+      "mapped": 47,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 10,
+          "text": "国家机关应当依照法律"
+        },
+        {
+          "start": 11,
+          "end": 18,
+          "text": "行政法规的规定"
+        },
+        {
+          "start": 19,
+          "end": 31,
+          "text": "建立健全数据安全管理制度"
+        },
+        {
+          "start": 32,
+          "end": 42,
+          "text": "落实数据安全保护责任"
+        },
+        {
+          "start": 43,
+          "end": 51,
+          "text": "保障政务数据安全"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "国家机关应当依照法律、行政法规的规定，建立健全数据安全管理制度，落实数据安全保护责任，保障政务数据安全。",
+          "start": 0,
+          "end": 51,
+          "quote": "国家机关应当依照法律、行政法规的规定，建立健全数据安全管理制度，落实数据安全保护责任，保障政务数据安全。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "",
+            "what": "依照法律、行政法规的规定，建立健全数据安全管理制度，落实数据安全保护责任，保障政务数据安全",
+            "when": "",
+            "who": "国家机关"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国家机关应当依照法律、行政法规的规定，建立健全数据安全管理制度，落实数据安全保护责任，保障政务数据安全。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 4,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.GeneralProvisions",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 39,
+      "mapped": 39,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 6,
+          "text": "维护数据安全"
+        },
+        {
+          "start": 7,
+          "end": 18,
+          "text": "应当坚持总体国家安全观"
+        },
+        {
+          "start": 19,
+          "end": 31,
+          "text": "建立健全数据安全治理体系"
+        },
+        {
+          "start": 32,
+          "end": 42,
+          "text": "提高数据安全保障能力"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 1,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "维护数据安全，应当坚持总体国家安全观，建立健全数据安全治理体系，提高数据安全保障能力。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 40,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.GovernmentData",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 108,
+      "mapped": 108,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 10,
+          "text": "国家机关委托他人建设"
+        },
+        {
+          "start": 11,
+          "end": 19,
+          "text": "维护电子政务系统"
+        },
+        {
+          "start": 20,
+          "end": 22,
+          "text": "存储"
+        },
+        {
+          "start": 23,
+          "end": 29,
+          "text": "加工政务数据"
+        },
+        {
+          "start": 30,
+          "end": 41,
+          "text": "应当经过严格的批准程序"
+        },
+        {
+          "start": 42,
+          "end": 63,
+          "text": "并应当监督受托方履行相应的数据安全保护义务"
+        },
+        {
+          "start": 64,
+          "end": 73,
+          "text": "受托方应当依照法律"
+        },
+        {
+          "start": 74,
+          "end": 94,
+          "text": "法规的规定和合同约定履行数据安全保护义务"
+        },
+        {
+          "start": 95,
+          "end": 101,
+          "text": "不得擅自留存"
+        },
+        {
+          "start": 102,
+          "end": 104,
+          "text": "使用"
+        },
+        {
+          "start": 105,
+          "end": 118,
+          "text": "泄露或者向他人提供政务数据"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "受托方应当依照法律、法规的规定和合同约定履行数据安全保护义务，不得擅自留存、使用、泄露或者向他人提供政务数据。",
+          "start": 64,
+          "end": 118,
+          "quote": "受托方应当依照法律、法规的规定和合同约定履行数据安全保护义务，不得擅自留存、使用、泄露或者向他人提供政务数据。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "",
+            "what": "依照法律、法规的规定和合同约定履行数据安全保护义务，不得擅自留存、使用、泄露或者向他人提供政务数据",
+            "when": "",
+            "who": "受托方"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        },
+        {
+          "path": "1",
+          "sourceTerm": "国家机关委托他人建设、维护电子政务系统，存储、加工政务数据，应当经过严格的批准程序，并应当监督受托方履行相应的数据安全保护义务。",
+          "start": 0,
+          "end": 63,
+          "quote": "国家机关委托他人建设、维护电子政务系统，存储、加工政务数据，应当经过严格的批准程序，并应当监督受托方履行相应的数据安全保护义务。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "委托他人建设、维护电子政务系统，存储、加工政务数据"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "",
+            "what": "委托他人建设、维护电子政务系统，存储、加工政务数据，应当经过严格的批准程序，并应当监督受托方履行相应的数据安全保护义务",
+            "when": "",
+            "who": "国家机关"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国家机关委托他人建设、维护电子政务系统，存储、加工政务数据，应当经过严格的批准程序，并应当监督受托方履行相应的数据安全保护义务。"
+        },
+        {
+          "path": "1",
+          "quote": "受托方应当依照法律、法规的规定和合同约定履行数据安全保护义务，不得擅自留存、使用、泄露或者向他人提供政务数据。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 41,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.GovernmentData",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 41,
+      "mapped": 41,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 10,
+          "text": "国家机关应当遵循公正"
+        },
+        {
+          "start": 11,
+          "end": 13,
+          "text": "公平"
+        },
+        {
+          "start": 14,
+          "end": 19,
+          "text": "便民的原则"
+        },
+        {
+          "start": 20,
+          "end": 26,
+          "text": "按照规定及时"
+        },
+        {
+          "start": 27,
+          "end": 36,
+          "text": "准确地公开政务数据"
+        },
+        {
+          "start": 37,
+          "end": 46,
+          "text": "依法不予公开的除外"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "国家机关应当遵循公正、公平、便民的原则，按照规定及时、准确地公开政务数据。依法不予公开的除外。",
+          "start": 0,
+          "end": 46,
+          "quote": "国家机关应当遵循公正、公平、便民的原则，按照规定及时、准确地公开政务数据。依法不予公开的除外。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [
+              "依法不予公开的除外"
+            ],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "",
+            "what": "遵循公正、公平、便民的原则，按照规定及时、准确地公开政务数据",
+            "when": "",
+            "who": "国家机关"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国家机关应当遵循公正、公平、便民的原则，按照规定及时、准确地公开政务数据。依法不予公开的除外。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 42,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.GovernmentData",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 45,
+      "mapped": 45,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 12,
+          "text": "国家制定政务数据开放目录"
+        },
+        {
+          "start": 13,
+          "end": 19,
+          "text": "构建统一规范"
+        },
+        {
+          "start": 20,
+          "end": 24,
+          "text": "互联互通"
+        },
+        {
+          "start": 25,
+          "end": 38,
+          "text": "安全可控的政务数据开放平台"
+        },
+        {
+          "start": 39,
+          "end": 49,
+          "text": "推动政务数据开放利用"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "国家制定政务数据开放目录，构建统一规范、互联互通、安全可控的政务数据开放平台，推动政务数据开放利用。",
+          "start": 0,
+          "end": 49,
+          "quote": "国家制定政务数据开放目录，构建统一规范、互联互通、安全可控的政务数据开放平台，推动政务数据开放利用。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.purpose",
+            "refs": [],
+            "scope": "",
+            "what": "制定政务数据开放目录，构建统一规范、互联互通、安全可控的政务数据开放平台，推动政务数据开放利用",
+            "when": "",
+            "who": "国家"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国家制定政务数据开放目录，构建统一规范、互联互通、安全可控的政务数据开放平台，推动政务数据开放利用。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 43,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.GovernmentData",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 41,
+      "mapped": 41,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 2,
+          "text": "法律"
+        },
+        {
+          "start": 3,
+          "end": 36,
+          "text": "法规授权的具有管理公共事务职能的组织为履行法定职责开展数据处理活动"
+        },
+        {
+          "start": 37,
+          "end": 43,
+          "text": "适用本章规定"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "法律、法规授权的具有管理公共事务职能的组织为履行法定职责开展数据处理活动，适用本章规定。",
+          "start": 0,
+          "end": 43,
+          "quote": "法律、法规授权的具有管理公共事务职能的组织为履行法定职责开展数据处理活动，适用本章规定。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "为履行法定职责开展数据处理活动"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.other",
+            "refs": [],
+            "scope": "本章规定",
+            "what": "为履行法定职责开展数据处理活动，适用本章规定",
+            "when": "",
+            "who": "法律、法规授权的具有管理公共事务职能的组织"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "法律、法规授权的具有管理公共事务职能的组织为履行法定职责开展数据处理活动，适用本章规定。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 44,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.LiabilityAndSupervision",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 79,
+      "mapped": 79,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 18,
+          "text": "有关主管部门在履行数据安全监管职责中"
+        },
+        {
+          "start": 19,
+          "end": 36,
+          "text": "发现数据处理活动存在较大安全风险的"
+        },
+        {
+          "start": 37,
+          "end": 54,
+          "text": "可以按照规定的权限和程序对有关组织"
+        },
+        {
+          "start": 55,
+          "end": 61,
+          "text": "个人进行约谈"
+        },
+        {
+          "start": 62,
+          "end": 69,
+          "text": "并要求有关组织"
+        },
+        {
+          "start": 70,
+          "end": 80,
+          "text": "个人采取措施进行整改"
+        },
+        {
+          "start": 81,
+          "end": 85,
+          "text": "消除隐患"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "有关主管部门在履行数据安全监管职责中，发现数据处理活动存在较大安全风险的，可以按照规定的权限和程序对有关组织、个人进行约谈，并要求有关组织、个人采取措施进行整改，消除隐患。",
+          "start": 0,
+          "end": 85,
+          "quote": "有关主管部门在履行数据安全监管职责中，发现数据处理活动存在较大安全风险的，可以按照规定的权限和程序对有关组织、个人进行约谈，并要求有关组织、个人采取措施进行整改，消除隐患。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "在履行数据安全监管职责中",
+              "发现数据处理活动存在较大安全风险"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.power",
+            "refs": [],
+            "scope": "",
+            "what": "在履行数据安全监管职责中，发现数据处理活动存在较大安全风险的，可以按照规定的权限和程序对有关组织、个人进行约谈，并要求有关组织、个人采取措施进行整改，消除隐患",
+            "when": "",
+            "who": "有关主管部门"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "有关主管部门在履行数据安全监管职责中，发现数据处理活动存在较大安全风险的，可以按照规定的权限和程序对有关组织、个人进行约谈，并要求有关组织、个人采取措施进行整改，消除隐患。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 45,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection",
+        "CnLaw.Semantics.Economic.DataSecurity.TieredLiability"
+      ],
+      "status": "partial",
+      "material": 305,
+      "mapped": 305,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 11,
+          "text": "开展数据处理活动的组织"
+        },
+        {
+          "start": 12,
+          "end": 24,
+          "text": "个人不履行本法第二十七条"
+        },
+        {
+          "start": 25,
+          "end": 30,
+          "text": "第二十九条"
+        },
+        {
+          "start": 31,
+          "end": 47,
+          "text": "第三十条规定的数据安全保护义务的"
+        },
+        {
+          "start": 48,
+          "end": 59,
+          "text": "由有关主管部门责令改正"
+        },
+        {
+          "start": 60,
+          "end": 64,
+          "text": "给予警告"
+        },
+        {
+          "start": 65,
+          "end": 82,
+          "text": "可以并处五万元以上五十万元以下罚款"
+        },
+        {
+          "start": 83,
+          "end": 117,
+          "text": "对直接负责的主管人员和其他直接责任人员可以处一万元以上十万元以下罚款"
+        },
+        {
+          "start": 118,
+          "end": 138,
+          "text": "拒不改正或者造成大量数据泄露等严重后果的"
+        },
+        {
+          "start": 139,
+          "end": 154,
+          "text": "处五十万元以上二百万元以下罚款"
+        },
+        {
+          "start": 155,
+          "end": 166,
+          "text": "并可以责令暂停相关业务"
+        },
+        {
+          "start": 167,
+          "end": 171,
+          "text": "停业整顿"
+        },
+        {
+          "start": 172,
+          "end": 189,
+          "text": "吊销相关业务许可证或者吊销营业执照"
+        },
+        {
+          "start": 190,
+          "end": 223,
+          "text": "对直接负责的主管人员和其他直接责任人员处五万元以上二十万元以下罚款"
+        },
+        {
+          "start": 225,
+          "end": 237,
+          "text": "违反国家核心数据管理制度"
+        },
+        {
+          "start": 238,
+          "end": 244,
+          "text": "危害国家主权"
+        },
+        {
+          "start": 245,
+          "end": 253,
+          "text": "安全和发展利益的"
+        },
+        {
+          "start": 254,
+          "end": 276,
+          "text": "由有关主管部门处二百万元以上一千万元以下罚款"
+        },
+        {
+          "start": 277,
+          "end": 290,
+          "text": "并根据情况责令暂停相关业务"
+        },
+        {
+          "start": 291,
+          "end": 295,
+          "text": "停业整顿"
+        },
+        {
+          "start": 296,
+          "end": 313,
+          "text": "吊销相关业务许可证或者吊销营业执照"
+        },
+        {
+          "start": 314,
+          "end": 319,
+          "text": "构成犯罪的"
+        },
+        {
+          "start": 320,
+          "end": 328,
+          "text": "依法追究刑事责任"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "2",
+          "sourceTerm": "违反国家核心数据管理制度，危害国家主权、安全和发展利益的，由有关主管部门处二百万元以上一千万元以下罚款，并根据情况责令暂停相关业务、停业整顿、吊销相关业务许可证或者吊销营业执照；构成犯罪的，依法追究刑事责任。",
+          "start": 225,
+          "end": 328,
+          "quote": "违反国家核心数据管理制度，危害国家主权、安全和发展利益的，由有关主管部门处二百万元以上一千万元以下罚款，并根据情况责令暂停相关业务、停业整顿、吊销相关业务许可证或者吊销营业执照；构成犯罪的，依法追究刑事责任。",
+          "structuredFields": {
+            "amt": "二百万元以上一千万元以下罚款",
+            "cond": [
+              "违反国家核心数据管理制度",
+              "危害国家主权、安全和发展利益"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.penalty",
+            "refs": [],
+            "scope": "",
+            "what": "危害国家主权、安全和发展利益的，由有关主管部门处二百万元以上一千万元以下罚款，并根据情况责令暂停相关业务、停业整顿、吊销相关业务许可证或者吊销营业执照；构成犯罪的，依法追究刑事责任",
+            "when": "",
+            "who": "违反国家核心数据管理制度的组织、个人"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "开展数据处理活动的组织、个人不履行本法第二十七条、第二十九条、第三十条规定的数据安全保护义务的，由有关主管部门责令改正，给予警告，可以并处五万元以上五十万元以下罚款，对直接负责的主管人员和其他直接责任人员可以处一万元以上十万元以下罚款；"
+        },
+        {
+          "path": "1",
+          "quote": "拒不改正或者造成大量数据泄露等严重后果的，处五十万元以上二百万元以下罚款，并可以责令暂停相关业务、停业整顿、吊销相关业务许可证或者吊销营业执照，对直接负责的主管人员和其他直接责任人员处五万元以上二十万元以下罚款。"
+        },
+        {
+          "path": "2",
+          "quote": "违反国家核心数据管理制度，危害国家主权、安全和发展利益的，由有关主管部门处二百万元以上一千万元以下罚款，并根据情况责令暂停相关业务、停业整顿、吊销相关业务许可证或者吊销营业执照；构成犯罪的，依法追究刑事责任。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 46,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection",
+        "CnLaw.Semantics.Economic.DataSecurity.TieredLiability"
+      ],
+      "status": "partial",
+      "material": 172,
+      "mapped": 172,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 11,
+          "text": "违反本法第三十一条规定"
+        },
+        {
+          "start": 12,
+          "end": 22,
+          "text": "向境外提供重要数据的"
+        },
+        {
+          "start": 23,
+          "end": 34,
+          "text": "由有关主管部门责令改正"
+        },
+        {
+          "start": 35,
+          "end": 39,
+          "text": "给予警告"
+        },
+        {
+          "start": 40,
+          "end": 57,
+          "text": "可以并处十万元以上一百万元以下罚款"
+        },
+        {
+          "start": 58,
+          "end": 92,
+          "text": "对直接负责的主管人员和其他直接责任人员可以处一万元以上十万元以下罚款"
+        },
+        {
+          "start": 93,
+          "end": 98,
+          "text": "情节严重的"
+        },
+        {
+          "start": 99,
+          "end": 114,
+          "text": "处一百万元以上一千万元以下罚款"
+        },
+        {
+          "start": 115,
+          "end": 126,
+          "text": "并可以责令暂停相关业务"
+        },
+        {
+          "start": 127,
+          "end": 131,
+          "text": "停业整顿"
+        },
+        {
+          "start": 132,
+          "end": 149,
+          "text": "吊销相关业务许可证或者吊销营业执照"
+        },
+        {
+          "start": 150,
+          "end": 183,
+          "text": "对直接负责的主管人员和其他直接责任人员处十万元以上一百万元以下罚款"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "违反本法第三十一条规定，向境外提供重要数据的，由有关主管部门责令改正，给予警告，可以并处十万元以上一百万元以下罚款，对直接负责的主管人员和其他直接责任人员可以处一万元以上十万元以下罚款；"
+        },
+        {
+          "path": "1",
+          "quote": "情节严重的，处一百万元以上一千万元以下罚款，并可以责令暂停相关业务、停业整顿、吊销相关业务许可证或者吊销营业执照，对直接负责的主管人员和其他直接责任人员处十万元以上一百万元以下罚款。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 47,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.LiabilityAndSupervision",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 157,
+      "mapped": 157,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 29,
+          "text": "从事数据交易中介服务的机构未履行本法第三十三条规定的义务的"
+        },
+        {
+          "start": 30,
+          "end": 41,
+          "text": "由有关主管部门责令改正"
+        },
+        {
+          "start": 42,
+          "end": 48,
+          "text": "没收违法所得"
+        },
+        {
+          "start": 49,
+          "end": 64,
+          "text": "处违法所得一倍以上十倍以下罚款"
+        },
+        {
+          "start": 65,
+          "end": 83,
+          "text": "没有违法所得或者违法所得不足十万元的"
+        },
+        {
+          "start": 84,
+          "end": 98,
+          "text": "处十万元以上一百万元以下罚款"
+        },
+        {
+          "start": 99,
+          "end": 110,
+          "text": "并可以责令暂停相关业务"
+        },
+        {
+          "start": 111,
+          "end": 115,
+          "text": "停业整顿"
+        },
+        {
+          "start": 116,
+          "end": 133,
+          "text": "吊销相关业务许可证或者吊销营业执照"
+        },
+        {
+          "start": 134,
+          "end": 166,
+          "text": "对直接负责的主管人员和其他直接责任人员处一万元以上十万元以下罚款"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "从事数据交易中介服务的机构未履行本法第三十三条规定的义务的，由有关主管部门责令改正，没收违法所得，处违法所得一倍以上十倍以下罚款，没有违法所得或者违法所得不足十万元的，处十万元以上一百万元以下罚款，并可以责令暂停相关业务、停业整顿、吊销相关业务许可证或者吊销营业执照；对直接负责的主管人员和其他直接责任人员处一万元以上十万元以下罚款。",
+          "start": 0,
+          "end": 166,
+          "quote": "从事数据交易中介服务的机构未履行本法第三十三条规定的义务的，由有关主管部门责令改正，没收违法所得，处违法所得一倍以上十倍以下罚款，没有违法所得或者违法所得不足十万元的，处十万元以上一百万元以下罚款，并可以责令暂停相关业务、停业整顿、吊销相关业务许可证或者吊销营业执照；对直接负责的主管人员和其他直接责任人员处一万元以上十万元以下罚款。",
+          "structuredFields": {
+            "amt": "违法所得一倍以上十倍以下罚款；没有违法所得或者违法所得不足十万元的，处十万元以上一百万元以下罚款；对直接负责的主管人员和其他直接责任人员一万元以上十万元以下罚款",
+            "cond": [
+              "未履行本法第三十三条规定的义务"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.penalty",
+            "refs": [],
+            "scope": "",
+            "what": "未履行本法第三十三条规定的义务的，由有关主管部门责令改正，没收违法所得，处违法所得一倍以上十倍以下罚款，没有违法所得或者违法所得不足十万元的，处十万元以上一百万元以下罚款，并可以责令暂停相关业务、停业整顿、吊销相关业务许可证或者吊销营业执照；对直接负责的主管人员和其他直接责任人员处一万元以上十万元以下罚款",
+            "when": "",
+            "who": "从事数据交易中介服务的机构"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "从事数据交易中介服务的机构未履行本法第三十三条规定的义务的，由有关主管部门责令改正，没收违法所得，处违法所得一倍以上十倍以下罚款，没有违法所得或者违法所得不足十万元的，处十万元以上一百万元以下罚款，并可以责令暂停相关业务、停业整顿、吊销相关业务许可证或者吊销营业执照；对直接负责的主管人员和其他直接责任人员处一万元以上十万元以下罚款。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 48,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.LiabilityAndSupervision",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 266,
+      "mapped": 266,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 11,
+          "text": "违反本法第三十五条规定"
+        },
+        {
+          "start": 12,
+          "end": 21,
+          "text": "拒不配合数据调取的"
+        },
+        {
+          "start": 22,
+          "end": 33,
+          "text": "由有关主管部门责令改正"
+        },
+        {
+          "start": 34,
+          "end": 38,
+          "text": "给予警告"
+        },
+        {
+          "start": 39,
+          "end": 54,
+          "text": "并处五万元以上五十万元以下罚款"
+        },
+        {
+          "start": 55,
+          "end": 87,
+          "text": "对直接负责的主管人员和其他直接责任人员处一万元以上十万元以下罚款"
+        },
+        {
+          "start": 89,
+          "end": 100,
+          "text": "违反本法第三十六条规定"
+        },
+        {
+          "start": 101,
+          "end": 125,
+          "text": "未经主管机关批准向外国司法或者执法机构提供数据的"
+        },
+        {
+          "start": 126,
+          "end": 137,
+          "text": "由有关主管部门给予警告"
+        },
+        {
+          "start": 138,
+          "end": 155,
+          "text": "可以并处十万元以上一百万元以下罚款"
+        },
+        {
+          "start": 156,
+          "end": 190,
+          "text": "对直接负责的主管人员和其他直接责任人员可以处一万元以上十万元以下罚款"
+        },
+        {
+          "start": 191,
+          "end": 198,
+          "text": "造成严重后果的"
+        },
+        {
+          "start": 199,
+          "end": 214,
+          "text": "处一百万元以上五百万元以下罚款"
+        },
+        {
+          "start": 215,
+          "end": 226,
+          "text": "并可以责令暂停相关业务"
+        },
+        {
+          "start": 227,
+          "end": 231,
+          "text": "停业整顿"
+        },
+        {
+          "start": 232,
+          "end": 249,
+          "text": "吊销相关业务许可证或者吊销营业执照"
+        },
+        {
+          "start": 250,
+          "end": 283,
+          "text": "对直接负责的主管人员和其他直接责任人员处五万元以上五十万元以下罚款"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "违反本法第三十五条规定，拒不配合数据调取的，由有关主管部门责令改正，给予警告，并处五万元以上五十万元以下罚款，对直接负责的主管人员和其他直接责任人员处一万元以上十万元以下罚款。",
+          "start": 0,
+          "end": 87,
+          "quote": "违反本法第三十五条规定，拒不配合数据调取的，由有关主管部门责令改正，给予警告，并处五万元以上五十万元以下罚款，对直接负责的主管人员和其他直接责任人员处一万元以上十万元以下罚款。",
+          "structuredFields": {
+            "amt": "五万元以上五十万元以下罚款；对直接负责的主管人员和其他直接责任人员一万元以上十万元以下罚款",
+            "cond": [
+              "违反本法第三十五条规定",
+              "拒不配合数据调取"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.penalty",
+            "refs": [],
+            "scope": "",
+            "what": "由有关主管部门责令改正，给予警告，并处五万元以上五十万元以下罚款，对直接负责的主管人员和其他直接责任人员处一万元以上十万元以下罚款",
+            "when": "",
+            "who": "违反本法第三十五条规定拒不配合数据调取的组织、个人"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "违反本法第三十五条规定，拒不配合数据调取的，由有关主管部门责令改正，给予警告，并处五万元以上五十万元以下罚款，对直接负责的主管人员和其他直接责任人员处一万元以上十万元以下罚款。"
+        },
+        {
+          "path": "2",
+          "quote": "违反本法第三十六条规定，未经主管机关批准向外国司法或者执法机构提供数据的，由有关主管部门给予警告，可以并处十万元以上一百万元以下罚款，对直接负责的主管人员和其他直接责任人员可以处一万元以上十万元以下罚款；"
+        },
+        {
+          "path": "2",
+          "quote": "造成严重后果的，处一百万元以上五百万元以下罚款，并可以责令暂停相关业务、停业整顿、吊销相关业务许可证或者吊销营业执照，对直接负责的主管人员和其他直接责任人员处五万元以上五十万元以下罚款。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 49,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.LiabilityAndSupervision",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 46,
+      "mapped": 46,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 21,
+          "text": "国家机关不履行本法规定的数据安全保护义务的"
+        },
+        {
+          "start": 22,
+          "end": 47,
+          "text": "对直接负责的主管人员和其他直接责任人员依法给予处分"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "国家机关不履行本法规定的数据安全保护义务的，对直接负责的主管人员和其他直接责任人员依法给予处分。",
+          "start": 0,
+          "end": 47,
+          "quote": "国家机关不履行本法规定的数据安全保护义务的，对直接负责的主管人员和其他直接责任人员依法给予处分。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "国家机关不履行本法规定的数据安全保护义务"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.penalty",
+            "refs": [],
+            "scope": "",
+            "what": "依法给予处分",
+            "when": "",
+            "who": "国家机关直接负责的主管人员和其他直接责任人员"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国家机关不履行本法规定的数据安全保护义务的，对直接负责的主管人员和其他直接责任人员依法给予处分。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 5,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.GeneralProvisions",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 87,
+      "mapped": 87,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 28,
+          "text": "中央国家安全领导机构负责国家数据安全工作的决策和议事协调"
+        },
+        {
+          "start": 29,
+          "end": 33,
+          "text": "研究制定"
+        },
+        {
+          "start": 34,
+          "end": 55,
+          "text": "指导实施国家数据安全战略和有关重大方针政策"
+        },
+        {
+          "start": 56,
+          "end": 76,
+          "text": "统筹协调国家数据安全的重大事项和重要工作"
+        },
+        {
+          "start": 77,
+          "end": 91,
+          "text": "建立国家数据安全工作协调机制"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "中央国家安全领导机构负责国家数据安全工作的决策和议事协调，研究制定、指导实施国家数据安全战略和有关重大方针政策，统筹协调国家数据安全的重大事项和重要工作，建立国家数据安全工作协调机制。",
+          "start": 0,
+          "end": 91,
+          "quote": "中央国家安全领导机构负责国家数据安全工作的决策和议事协调，研究制定、指导实施国家数据安全战略和有关重大方针政策，统筹协调国家数据安全的重大事项和重要工作，建立国家数据安全工作协调机制。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.power",
+            "refs": [],
+            "scope": "",
+            "what": "负责国家数据安全工作的决策和议事协调，研究制定、指导实施国家数据安全战略和有关重大方针政策，统筹协调国家数据安全的重大事项和重要工作，建立国家数据安全工作协调机制",
+            "when": "",
+            "who": "中央国家安全领导机构"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "中央国家安全领导机构负责国家数据安全工作的决策和议事协调，研究制定、指导实施国家数据安全战略和有关重大方针政策，统筹协调国家数据安全的重大事项和重要工作，建立国家数据安全工作协调机制。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 50,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.LiabilityAndSupervision",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 36,
+      "mapped": 36,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 21,
+          "text": "履行数据安全监管职责的国家工作人员玩忽职守"
+        },
+        {
+          "start": 22,
+          "end": 26,
+          "text": "滥用职权"
+        },
+        {
+          "start": 27,
+          "end": 32,
+          "text": "徇私舞弊的"
+        },
+        {
+          "start": 33,
+          "end": 39,
+          "text": "依法给予处分"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "履行数据安全监管职责的国家工作人员玩忽职守、滥用职权、徇私舞弊的，依法给予处分。",
+          "start": 0,
+          "end": 39,
+          "quote": "履行数据安全监管职责的国家工作人员玩忽职守、滥用职权、徇私舞弊的，依法给予处分。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "玩忽职守、滥用职权、徇私舞弊"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.penalty",
+            "refs": [],
+            "scope": "",
+            "what": "依法给予处分",
+            "when": "",
+            "who": "履行数据安全监管职责的国家工作人员"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "履行数据安全监管职责的国家工作人员玩忽职守、滥用职权、徇私舞弊的，依法给予处分。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 51,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.LiabilityAndSupervision",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 57,
+      "mapped": 57,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 15,
+          "text": "窃取或者以其他非法方式获取数据"
+        },
+        {
+          "start": 16,
+          "end": 26,
+          "text": "开展数据处理活动排除"
+        },
+        {
+          "start": 27,
+          "end": 31,
+          "text": "限制竞争"
+        },
+        {
+          "start": 32,
+          "end": 38,
+          "text": "或者损害个人"
+        },
+        {
+          "start": 39,
+          "end": 46,
+          "text": "组织合法权益的"
+        },
+        {
+          "start": 47,
+          "end": 53,
+          "text": "依照有关法律"
+        },
+        {
+          "start": 54,
+          "end": 63,
+          "text": "行政法规的规定处罚"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "窃取或者以其他非法方式获取数据，开展数据处理活动排除、限制竞争，或者损害个人、组织合法权益的，依照有关法律、行政法规的规定处罚。",
+          "start": 0,
+          "end": 63,
+          "quote": "窃取或者以其他非法方式获取数据，开展数据处理活动排除、限制竞争，或者损害个人、组织合法权益的，依照有关法律、行政法规的规定处罚。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "窃取或者以其他非法方式获取数据",
+              "开展数据处理活动排除、限制竞争",
+              "损害个人、组织合法权益"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.penalty",
+            "refs": [],
+            "scope": "",
+            "what": "依照有关法律、行政法规的规定处罚",
+            "when": "",
+            "who": "违反本条规定的个人或组织"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "窃取或者以其他非法方式获取数据，开展数据处理活动排除、限制竞争，或者损害个人、组织合法权益的，依照有关法律、行政法规的规定处罚。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 52,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.LiabilityAndSupervision",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 62,
+      "mapped": 62,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 6,
+          "text": "违反本法规定"
+        },
+        {
+          "start": 7,
+          "end": 15,
+          "text": "给他人造成损害的"
+        },
+        {
+          "start": 16,
+          "end": 24,
+          "text": "依法承担民事责任"
+        },
+        {
+          "start": 26,
+          "end": 32,
+          "text": "违反本法规定"
+        },
+        {
+          "start": 33,
+          "end": 44,
+          "text": "构成违反治安管理行为的"
+        },
+        {
+          "start": 45,
+          "end": 55,
+          "text": "依法给予治安管理处罚"
+        },
+        {
+          "start": 56,
+          "end": 61,
+          "text": "构成犯罪的"
+        },
+        {
+          "start": 62,
+          "end": 70,
+          "text": "依法追究刑事责任"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "违反本法规定，给他人造成损害的，依法承担民事责任。",
+          "start": 0,
+          "end": 24,
+          "quote": "违反本法规定，给他人造成损害的，依法承担民事责任。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "违反本法规定",
+              "给他人造成损害"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.penalty",
+            "refs": [],
+            "scope": "",
+            "what": "依法承担民事责任",
+            "when": "",
+            "who": "违反本法规定给他人造成损害的主体"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        },
+        {
+          "path": "2",
+          "sourceTerm": "违反本法规定，构成违反治安管理行为的，依法给予治安管理处罚；构成犯罪的，依法追究刑事责任。",
+          "start": 26,
+          "end": 70,
+          "quote": "违反本法规定，构成违反治安管理行为的，依法给予治安管理处罚；构成犯罪的，依法追究刑事责任。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "违反本法规定",
+              "构成违反治安管理行为",
+              "构成犯罪"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.penalty",
+            "refs": [],
+            "scope": "",
+            "what": "依法给予治安管理处罚；依法追究刑事责任",
+            "when": "",
+            "who": "违反本法规定构成违反治安管理行为或犯罪的主体"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "违反本法规定，给他人造成损害的，依法承担民事责任。"
+        },
+        {
+          "path": "2",
+          "quote": "违反本法规定，构成违反治安管理行为的，依法给予治安管理处罚；构成犯罪的，依法追究刑事责任。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 53,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.FinalProvisions",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 90,
+      "mapped": 90,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 15,
+          "text": "开展涉及国家秘密的数据处理活动"
+        },
+        {
+          "start": 16,
+          "end": 37,
+          "text": "适用《中华人民共和国保守国家秘密法》等法律"
+        },
+        {
+          "start": 38,
+          "end": 45,
+          "text": "行政法规的规定"
+        },
+        {
+          "start": 47,
+          "end": 50,
+          "text": "在统计"
+        },
+        {
+          "start": 51,
+          "end": 64,
+          "text": "档案工作中开展数据处理活动"
+        },
+        {
+          "start": 65,
+          "end": 80,
+          "text": "开展涉及个人信息的数据处理活动"
+        },
+        {
+          "start": 81,
+          "end": 90,
+          "text": "还应当遵守有关法律"
+        },
+        {
+          "start": 91,
+          "end": 98,
+          "text": "行政法规的规定"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "开展涉及国家秘密的数据处理活动，适用《中华人民共和国保守国家秘密法》等法律、行政法规的规定。",
+          "start": 0,
+          "end": 45,
+          "quote": "开展涉及国家秘密的数据处理活动，适用《中华人民共和国保守国家秘密法》等法律、行政法规的规定。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "开展涉及国家秘密的数据处理活动"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.other",
+            "refs": [],
+            "scope": "",
+            "what": "适用《中华人民共和国保守国家秘密法》等法律、行政法规的规定",
+            "when": "",
+            "who": "开展涉及国家秘密的数据处理活动的组织或个人"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        },
+        {
+          "path": "2",
+          "sourceTerm": "在统计、档案工作中开展数据处理活动，开展涉及个人信息的数据处理活动，还应当遵守有关法律、行政法规的规定。",
+          "start": 47,
+          "end": 98,
+          "quote": "在统计、档案工作中开展数据处理活动，开展涉及个人信息的数据处理活动，还应当遵守有关法律、行政法规的规定。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "在统计、档案工作中开展数据处理活动",
+              "开展涉及个人信息的数据处理活动"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "",
+            "what": "还应当遵守有关法律、行政法规的规定",
+            "when": "",
+            "who": "在统计、档案工作中开展数据处理活动或开展涉及个人信息的数据处理活动的组织或个人"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "开展涉及国家秘密的数据处理活动，适用《中华人民共和国保守国家秘密法》等法律、行政法规的规定。"
+        },
+        {
+          "path": "2",
+          "quote": "在统计、档案工作中开展数据处理活动，开展涉及个人信息的数据处理活动，还应当遵守有关法律、行政法规的规定。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 54,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.FinalProvisions",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 27,
+      "mapped": 27,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 11,
+          "text": "军事数据安全保护的办法"
+        },
+        {
+          "start": 12,
+          "end": 28,
+          "text": "由中央军事委员会依据本法另行制定"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "军事数据安全保护的办法，由中央军事委员会依据本法另行制定。",
+          "start": 0,
+          "end": 28,
+          "quote": "军事数据安全保护的办法，由中央军事委员会依据本法另行制定。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.power",
+            "refs": [],
+            "scope": "",
+            "what": "依据本法另行制定军事数据安全保护的办法",
+            "when": "",
+            "who": "中央军事委员会"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "军事数据安全保护的办法，由中央军事委员会依据本法另行制定。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 55,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.FinalProvisions",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 15,
+      "mapped": 15,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 15,
+          "text": "本法自2021年9月1日起施行"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "本法自2021年9月1日起施行。",
+          "start": 0,
+          "end": 15,
+          "quote": "本法自2021年9月1日起施行。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.effect",
+            "refs": [],
+            "scope": "",
+            "what": "自2021年9月1日起施行",
+            "when": "2021年9月1日",
+            "who": "本法"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "本法自2021年9月1日起施行。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 6,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.GeneralProvisions",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 158,
+      "mapped": 158,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 3,
+          "text": "各地区"
+        },
+        {
+          "start": 4,
+          "end": 11,
+          "text": "各部门对本地区"
+        },
+        {
+          "start": 12,
+          "end": 33,
+          "text": "本部门工作中收集和产生的数据及数据安全负责"
+        },
+        {
+          "start": 35,
+          "end": 37,
+          "text": "工业"
+        },
+        {
+          "start": 38,
+          "end": 40,
+          "text": "电信"
+        },
+        {
+          "start": 41,
+          "end": 43,
+          "text": "交通"
+        },
+        {
+          "start": 44,
+          "end": 46,
+          "text": "金融"
+        },
+        {
+          "start": 47,
+          "end": 51,
+          "text": "自然资源"
+        },
+        {
+          "start": 52,
+          "end": 56,
+          "text": "卫生健康"
+        },
+        {
+          "start": 57,
+          "end": 59,
+          "text": "教育"
+        },
+        {
+          "start": 60,
+          "end": 72,
+          "text": "科技等主管部门承担本行业"
+        },
+        {
+          "start": 73,
+          "end": 84,
+          "text": "本领域数据安全监管职责"
+        },
+        {
+          "start": 86,
+          "end": 90,
+          "text": "公安机关"
+        },
+        {
+          "start": 91,
+          "end": 107,
+          "text": "国家安全机关等依照本法和有关法律"
+        },
+        {
+          "start": 108,
+          "end": 115,
+          "text": "行政法规的规定"
+        },
+        {
+          "start": 116,
+          "end": 134,
+          "text": "在各自职责范围内承担数据安全监管职责"
+        },
+        {
+          "start": 136,
+          "end": 151,
+          "text": "国家网信部门依照本法和有关法律"
+        },
+        {
+          "start": 152,
+          "end": 159,
+          "text": "行政法规的规定"
+        },
+        {
+          "start": 160,
+          "end": 179,
+          "text": "负责统筹协调网络数据安全和相关监管工作"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "各地区、各部门对本地区、本部门工作中收集和产生的数据及数据安全负责。",
+          "start": 0,
+          "end": 33,
+          "quote": "各地区、各部门对本地区、本部门工作中收集和产生的数据及数据安全负责。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "本地区、本部门",
+            "what": "对本地区、本部门工作中收集和产生的数据及数据安全负责",
+            "when": "",
+            "who": "各地区、各部门"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        },
+        {
+          "path": "2",
+          "sourceTerm": "工业、电信、交通、金融、自然资源、卫生健康、教育、科技等主管部门承担本行业、本领域数据安全监管职责。",
+          "start": 35,
+          "end": 84,
+          "quote": "工业、电信、交通、金融、自然资源、卫生健康、教育、科技等主管部门承担本行业、本领域数据安全监管职责。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "本行业、本领域",
+            "what": "承担本行业、本领域数据安全监管职责",
+            "when": "",
+            "who": "工业、电信、交通、金融、自然资源、卫生健康、教育、科技等主管部门"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        },
+        {
+          "path": "3",
+          "sourceTerm": "公安机关、国家安全机关等依照本法和有关法律、行政法规的规定，在各自职责范围内承担数据安全监管职责。",
+          "start": 86,
+          "end": 134,
+          "quote": "公安机关、国家安全机关等依照本法和有关法律、行政法规的规定，在各自职责范围内承担数据安全监管职责。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "各自职责范围内",
+            "what": "依照本法和有关法律、行政法规的规定，在各自职责范围内承担数据安全监管职责",
+            "when": "",
+            "who": "公安机关、国家安全机关等"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        },
+        {
+          "path": "4",
+          "sourceTerm": "国家网信部门依照本法和有关法律、行政法规的规定，负责统筹协调网络数据安全和相关监管工作。",
+          "start": 136,
+          "end": 179,
+          "quote": "国家网信部门依照本法和有关法律、行政法规的规定，负责统筹协调网络数据安全和相关监管工作。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "",
+            "what": "依照本法和有关法律、行政法规的规定，负责统筹协调网络数据安全和相关监管工作",
+            "when": "",
+            "who": "国家网信部门"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "各地区、各部门对本地区、本部门工作中收集和产生的数据及数据安全负责。"
+        },
+        {
+          "path": "2",
+          "quote": "工业、电信、交通、金融、自然资源、卫生健康、教育、科技等主管部门承担本行业、本领域数据安全监管职责。"
+        },
+        {
+          "path": "3",
+          "quote": "公安机关、国家安全机关等依照本法和有关法律、行政法规的规定，在各自职责范围内承担数据安全监管职责。"
+        },
+        {
+          "path": "4",
+          "quote": "国家网信部门依照本法和有关法律、行政法规的规定，负责统筹协调网络数据安全和相关监管工作。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 7,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.GeneralProvisions",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 57,
+      "mapped": 57,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 6,
+          "text": "国家保护个人"
+        },
+        {
+          "start": 7,
+          "end": 17,
+          "text": "组织与数据有关的权益"
+        },
+        {
+          "start": 18,
+          "end": 30,
+          "text": "鼓励数据依法合理有效利用"
+        },
+        {
+          "start": 31,
+          "end": 43,
+          "text": "保障数据依法有序自由流动"
+        },
+        {
+          "start": 44,
+          "end": 61,
+          "text": "促进以数据为关键要素的数字经济发展"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "国家保护个人、组织与数据有关的权益，鼓励数据依法合理有效利用，保障数据依法有序自由流动，促进以数据为关键要素的数字经济发展。",
+          "start": 0,
+          "end": 61,
+          "quote": "国家保护个人、组织与数据有关的权益，鼓励数据依法合理有效利用，保障数据依法有序自由流动，促进以数据为关键要素的数字经济发展。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.purpose",
+            "refs": [],
+            "scope": "",
+            "what": "保护个人、组织与数据有关的权益，鼓励数据依法合理有效利用，保障数据依法有序自由流动，促进以数据为关键要素的数字经济发展",
+            "when": "",
+            "who": "国家"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国家保护个人、组织与数据有关的权益，鼓励数据依法合理有效利用，保障数据依法有序自由流动，促进以数据为关键要素的数字经济发展。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 8,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.GeneralProvisions",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 81,
+      "mapped": 81,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 8,
+          "text": "开展数据处理活动"
+        },
+        {
+          "start": 9,
+          "end": 15,
+          "text": "应当遵守法律"
+        },
+        {
+          "start": 16,
+          "end": 18,
+          "text": "法规"
+        },
+        {
+          "start": 19,
+          "end": 28,
+          "text": "尊重社会公德和伦理"
+        },
+        {
+          "start": 29,
+          "end": 40,
+          "text": "遵守商业道德和职业道德"
+        },
+        {
+          "start": 41,
+          "end": 45,
+          "text": "诚实守信"
+        },
+        {
+          "start": 46,
+          "end": 56,
+          "text": "履行数据安全保护义务"
+        },
+        {
+          "start": 57,
+          "end": 63,
+          "text": "承担社会责任"
+        },
+        {
+          "start": 64,
+          "end": 72,
+          "text": "不得危害国家安全"
+        },
+        {
+          "start": 73,
+          "end": 77,
+          "text": "公共利益"
+        },
+        {
+          "start": 78,
+          "end": 84,
+          "text": "不得损害个人"
+        },
+        {
+          "start": 85,
+          "end": 92,
+          "text": "组织的合法权益"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "开展数据处理活动，应当遵守法律、法规，尊重社会公德和伦理，遵守商业道德和职业道德，诚实守信，履行数据安全保护义务，承担社会责任，"
+        },
+        {
+          "path": "1",
+          "quote": "不得危害国家安全、公共利益，不得损害个人、组织的合法权益。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_061",
+      "edition": "2021-06-10",
+      "article": 9,
+      "suffix": 0,
+      "snapshotSha256": "0dbfa50ca5f610f9c2707baf83d4e5d6a2da81fa1d0db8b6ea2f2aeec0e75f23",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.DataSecurity.GeneralProvisions",
+        "CnLaw.Semantics.Economic.DataSecurity.NormProjection"
+      ],
+      "status": "partial",
+      "material": 87,
+      "mapped": 87,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 16,
+          "text": "国家支持开展数据安全知识宣传普及"
+        },
+        {
+          "start": 17,
+          "end": 34,
+          "text": "提高全社会的数据安全保护意识和水平"
+        },
+        {
+          "start": 35,
+          "end": 41,
+          "text": "推动有关部门"
+        },
+        {
+          "start": 42,
+          "end": 46,
+          "text": "行业组织"
+        },
+        {
+          "start": 47,
+          "end": 51,
+          "text": "科研机构"
+        },
+        {
+          "start": 52,
+          "end": 54,
+          "text": "企业"
+        },
+        {
+          "start": 55,
+          "end": 70,
+          "text": "个人等共同参与数据安全保护工作"
+        },
+        {
+          "start": 71,
+          "end": 94,
+          "text": "形成全社会共同维护数据安全和促进发展的良好环境"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "国家支持开展数据安全知识宣传普及，提高全社会的数据安全保护意识和水平，推动有关部门、行业组织、科研机构、企业、个人等共同参与数据安全保护工作，形成全社会共同维护数据安全和促进发展的良好环境。",
+          "start": 0,
+          "end": 94,
+          "quote": "国家支持开展数据安全知识宣传普及，提高全社会的数据安全保护意识和水平，推动有关部门、行业组织、科研机构、企业、个人等共同参与数据安全保护工作，形成全社会共同维护数据安全和促进发展的良好环境。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.purpose",
+            "refs": [],
+            "scope": "",
+            "what": "支持开展数据安全知识宣传普及，提高全社会的数据安全保护意识和水平，推动有关部门、行业组织、科研机构、企业、个人等共同参与数据安全保护工作，形成全社会共同维护数据安全和促进发展的良好环境",
+            "when": "",
+            "who": "国家"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国家支持开展数据安全知识宣传普及，提高全社会的数据安全保护意识和水平，推动有关部门、行业组织、科研机构、企业、个人等共同参与数据安全保护工作，形成全社会共同维护数据安全和促进发展的良好环境。"
+        }
+      ]
+    },
+    {
       "law": "cn_05_064",
       "edition": "2021-08-20",
       "article": 14,
@@ -70514,11 +75883,12 @@
   "summary": {
     "covered": 1291,
     "total": 23249,
-    "observedConclusions": 1849
+    "observedConclusions": 1906
   },
   "lawFingerprints": {
     "cn_01_001@2018-03-11": "c6b2261a546cacace20010f702d492d9e808d6560be8ea405bed5a337de2d08b",
     "cn_02_001@2022-03-11": "954fbdf91f5137f39fcd6dcbfbddfefeb449aa23b952048d22dd0f51668cc827",
+    "cn_02_002@2020-10-17": "1c742eb78f872c824f698a3989dfd4187cbfdeedc15b74006e38e70e5a146faa",
     "cn_02_005@1980-09-10": "65f2e655a5094d0335329371e40f86bc5a0d1064bd79c9e6982f0cfb29f1b59a",
     "cn_02_007@2024-03-11": "f363f0e1b87a199dcd6a8fafbabff5a98c5dc298cf7a1baef43ad0c82a820ea2",
     "cn_02_011@1986-09-05": "27d5851cdcd756aaa5a1ed03358dd0c608702607d05581f7a097ba51ea3f7114",
@@ -70545,108 +75915,109 @@
     "cn_03_016@2001-04-28": "284716582ab847719d897f73b84eff3bc9d9151cde69e1d170fa5c0a9f219166",
     "cn_03_019@2019-04-23": "08960c4dae6db117c092432c2bfb7245fc0fd692eed8d528e0a0adc8ca37be71",
     "cn_03_023@2022-04-20": "b482bd4fb342902159100028bd76931325245d746c9c14d23d81ecf3e6a4b151",
-    "cn_04_004@2024-11-08": "f47413470db9f90eae70bcf5271ae754de5f092376767a968b660647a43f2199",
+    "cn_04_004@2024-11-08": "a49def5ac98b95c14313032d27a6a354830420edf30027a5fcaaaf3691835c1d",
     "cn_04_007@2019-08-26": "01125d3881e99072ce5bb37ab4e9dcd67626df83acc87e48c6ac52ae18be24ea",
-    "cn_04_008@2018-12-29": "8e94ab145a4160e04f3f00dcb80ff150a7a9c455c936f9220b98c87c1e5f6cb3",
-    "cn_04_009@2024-06-28": "7af502ae853e202a3a1a86322f5f67e15711220fb0beba2480349cc0e674e4bf",
-    "cn_04_011@2020-06-20": "775b1a65797e9c9d10e87e368e8695a5bcc5b7ace037ad7f49f40464f2c98206",
+    "cn_04_008@2018-12-29": "a973bc588260646e7bc11bd823a5ee2b30f8beb176a58cc387778835c1c59821",
+    "cn_04_009@2024-06-28": "f3306a19846095e16e6dba87157bdf57582e6251e63437192c677c983811264e",
+    "cn_04_011@2020-06-20": "8e3eaa6dee1656ce55339c028ec98fc5bf1d7c358d77bcd73c4c778c69c99471",
     "cn_04_012@1994-05-12": "d506b1ab45cc542e8f953f6267d611712fc50b1cf5d8c1c49d4541306e7db20d",
-    "cn_04_013@2024-02-27": "d7683efd192586140ef419e161a6b251ac3b3058619094e190cfb35be3305a9b",
-    "cn_04_014@2000-12-28": "0604a4590ec5f61b92bc3adfe8e26c3b636c3f7d3061762741e0c1e3074f1b6f",
-    "cn_04_015@2025-04-30": "9803193601a1cd86e7942c7027c212df2c4de24b8d24279fca980ef44a38d837",
-    "cn_04_017@2009-08-27": "5f3d0a96438f17487b635bbf54b82ed0baf2b19b67de3379cc7aab768b6ac88a",
-    "cn_04_018@2017-04-27": "4313b336096d4d38c48bcb78f347193a18f24c70df09595eaea2ba09998e89cc",
-    "cn_04_020@2009-08-27": "eb4d2b1346dbdc63f729b53140b23dfc9243b9ffd3457ab5a61f98d717d8e575",
-    "cn_04_021@2019-08-26": "86a2f100bdb3f07b9b562af1d3491049dd3d1475b02e8702e732bb3f3eea1aa4",
-    "cn_04_022@2026-04-30": "b65fab40241c0c16122296434ebb843a30eca16007af94715867818bc1c6a6fb",
-    "cn_04_025@2022-06-24": "27e2614a70ca7fd6cb4329fe24c0bc0d686713ef199707c73ef5052d7f035bb7",
-    "cn_04_028@2015-08-29": "d7871a38b444d672d39ec70fce545a74de1951b8da7bf08bda6570bc1680f5ad",
-    "cn_04_029@2022-04-20": "d6f6cbe98362dc109b33420e5d1679c62d2d953af54dd3a3fae9598666d30dc4",
+    "cn_04_013@2024-02-27": "707c30444b2dfe6439f4714873a3d61a45ba86e65b06a294e99d430175c00272",
+    "cn_04_014@2000-12-28": "520fe282f1b93ae29a397b8c5c41cfec177b82424032b05e3a3b7bdc54a0c932",
+    "cn_04_015@2025-04-30": "eecea821777636759a80bf6118bab46faec67ba7f7fa49bd308ec4c55c1470fe",
+    "cn_04_017@2009-08-27": "f00cb2a1f0d336de5b22bfe1c00edf8c6f73c2c717af70aa6ee7cad8aeea1a4f",
+    "cn_04_018@2017-04-27": "424fe634c4b3722516f8b567b0bbea4f5de3e796c7a7d34ed4bdb3ff1e797da1",
+    "cn_04_020@2009-08-27": "f4741985256212ab8c958df9f0eb1b3c293daead5de0f93d9df3bcc1ae882953",
+    "cn_04_021@2019-08-26": "28175b2d97f18900ed440b43d25cac33e64fb6e3342cf8d7fdaca942ccfcd12a",
+    "cn_04_022@2026-04-30": "b135c99152f49aabd1447f3e0bd22775cab3db6967a97e92c4414747855f8a7d",
+    "cn_04_025@2022-06-24": "2e3e05616746acb2b134b8df6f3092b155b9659828033790eea1aa251ec2be92",
+    "cn_04_028@2015-08-29": "0bc5183396afae7c38d4f5cad7a51c148b563b60ca5f95edbfde406ce15916c6",
+    "cn_04_029@2022-04-20": "22447a60402fc59147652ba9747fbf49b3a3bb6495576e5011dba2c956e70c03",
     "cn_04_030@2015-04-24": "e2a78a5af7f81c599d34965063a495f5c4887ded60812a5e9d8ad68c188ab45e",
     "cn_04_031@2009-08-27": "657ff41830dc27632765be054875b5f3c5c543cb6bd12cbc39009e408146ba52",
-    "cn_04_032@1997-12-29": "d7c3e3be76742cb75e24fa8bc2fcbdd2bb0765a1160fc8729822b34d25b469d8",
-    "cn_04_034@2021-04-29": "d965b50f4e213c8cd964beb0dbd16676e562438e4e29da552629ecac0a03d143",
+    "cn_04_032@1997-12-29": "5571b6fff604d4d7ba29415d7e02685d26f8ab257d44c342900a25d11c908f19",
+    "cn_04_034@2021-04-29": "98eef174fef8fe5f10c08251c7aa26dde92dc0d3722553e04c9cbc3f83a998da",
     "cn_04_035@2018-12-29": "d718bc9b1f6cd7907f410775d9a367d56c7b43371bb6eb942cdaaadd34e78ed0",
-    "cn_04_037@2016-11-07": "6f1ac90fb04139d783c7b93a82c45f9d3f8264cbc516047a93668a5916958df7",
-    "cn_04_039@2021-08-20": "1a7ece9b1d2ec44dd8f28d2847504e65ecf7c4f921ff18d245fa326e0e027689",
-    "cn_04_040@2018-12-29": "270a6e2c4641d28547d63b8fd459382fc74245976d01f5e3bf6a1e35983850e0",
-    "cn_04_049@2024-06-28": "d01108f630020b6e95423ef21ec108f535d0e7404d376ef68e74f8c37cd7a221",
-    "cn_04_050@2019-04-23": "2c12f5441d56fcd5b5369f1c065929b6d57a5e7eb48508ca84b73bd9d3f8d179",
-    "cn_04_054@2009-10-31": "a297a42bd4ae2f0ee673cbdfd461d52965b2d321b91f8170947f20c49b463c89",
-    "cn_04_055@2026-08-28": "fc416582171ffe1193ddd293cf897cf23b2833e77fe2f9189749cb40fb8946ba",
-    "cn_04_056@2011-02-25": "a033af604101a4f07d9460c0487048fda1be7f77dd8d94b747cc5d7bc0faaea2",
+    "cn_04_037@2016-11-07": "c35a4f03d826572755a7317f3bc13bbbe0508bc22a8e5831ad0bc703542ff558",
+    "cn_04_039@2021-08-20": "a5912680876d44e50a5f2be8aed118f85803bfc228bd3f3c8f620be9065d16bc",
+    "cn_04_040@2018-12-29": "e00b780fff7b2c5049d5be76254da234d35c202f76e3287f05ca6630bbbc425b",
+    "cn_04_049@2024-06-28": "4251c5f7f3166d66823cddf2151c2e1f9ba7f02b547c408cd1e6602f7ebfc054",
+    "cn_04_050@2019-04-23": "595568a7cce25cf47a55c646136e73d4a3fdc5aff3934aa8cac79d2f3be5796b",
+    "cn_04_054@2009-10-31": "d601c8a6c65011a994e0b9d8e70554e5751d9c73ad7ca5cd93d3b93bea8c4d3a",
+    "cn_04_055@2026-08-28": "43b48413797e4253eaec1d512517b64b9ca8e4bc07c2ef5eb3b3de55f909ef0a",
+    "cn_04_056@2011-02-25": "aece9cff5618e8fde25171f2adc2fdedea80bfac4f017c8b3f953c3dcefff930",
     "cn_04_059@2018-04-27": "aec3c50553071af55e92aeb0b2c2cfcdb7e8e74edf440eaf267c2c7d7f482b10",
-    "cn_04_060@2018-04-27": "d414dd0cec80fe9386bbe47d07a87d9b1c01cc314dd1ffe39517acc86927b6df",
-    "cn_04_061@2016-09-03": "1a3b3c53785aff40f3b99e8ed6942545a678f679afe64eeb3e4ddb80a7ba6053",
-    "cn_04_063@2016-12-25": "c3b57bfec18b8331028d18876a16dda864a1f8c225afdcdf100b8662187d15e6",
-    "cn_04_064@2016-12-25": "3ae639e1b99e7f7430fd1c0aaf191c89fbc71bf9d60bfda17f092159bd1fd0e2",
-    "cn_04_066@2017-09-01": "f1b8af3da1f0ef911682d176b73fe4182d473fb9473a408d3093a136f94a91ed",
-    "cn_04_067@2018-10-26": "0a88016a3b9134218d8bf92174fb6bd51b9ee14589b9c727fef9a1ed1c39b09c",
-    "cn_04_070@2019-10-26": "447078d7a79bbe117850c691935a78492b8d84b95d56699faf17ac95a530b818",
-    "cn_04_071@2019-12-28": "192b19d04479624c6cb3d3ebf913d9fa66a72de742ba7e1de85845e728af9909",
-    "cn_04_073@2021-01-22": "5e0d61327e65fe28d536a07b1cfe4bd01bc229da4e781d8eba4d4c0cdf59839a",
-    "cn_04_076@2021-08-20": "7b1b18ec5487664654795281eaed0e4a60f2dc194bea7cd71807e9c209811aa4",
-    "cn_04_078@2022-12-30": "8e75403d22895db96be7031c189173ed729dd05520464e1de8cf8cb9c7e99778",
-    "cn_04_079@2024-04-26": "0f804ee6553a84ecb5348d017bc59f9dc1d6edd592e60d7c30f300d22ebe4449",
-    "cn_04_080@2024-11-08": "b1374fe4bfe8a0af7cb9ad6456794cc63b917c3a1b8c043b180bbb324ccb5f44",
-    "cn_04_081@2025-09-12": "0ed07f065e3bd949f1df257c198b73031733cb2b5da749ea3fa12154273f6447",
-    "cn_05_003@2024-09-13": "e0628ac80f6f0fc547212b7301659f1f7be36c9559ebdb286de9822e9f5dc906",
-    "cn_05_005@2018-10-26": "4efc1c5c916af009d5a7fc401a8890ab3a824b6266d8b6cf07e9b8fdd6be7868",
-    "cn_05_008@2021-04-29": "4be03fd41c189b490b503522e14ffe85df19f6524d2ee513d1fd68eff8d6e7a1",
+    "cn_04_060@2018-04-27": "bf7b9389da2539768b449a971a2d19c94108c60c2f66b7efe431b55382f87488",
+    "cn_04_061@2016-09-03": "b9768c18ca8180f8c67f0777db9b57ff95bdf12e6904a848532f0710b314a515",
+    "cn_04_063@2016-12-25": "04a6c2cb8343929d134049c8990b5e14c1e36020a058d9c46065ffde093e39fa",
+    "cn_04_064@2016-12-25": "3acc32ff45ef37d00f1f826b91eafb90b44d174540b1cefb78ceba05614efdd9",
+    "cn_04_066@2017-09-01": "f5466378cde0c77d89ae7d6fd692637f92c6ef6de2a54516efe55e6f6ee0022a",
+    "cn_04_067@2018-10-26": "6ee8d326870acaec63bf68bc507aeba7d7df175d4c8813b51b7e78975044f132",
+    "cn_04_070@2019-10-26": "03044c4620fd15e37cf6fe5b69663949cee4da13d54041e84b4f66cfb0715754",
+    "cn_04_071@2019-12-28": "0a0a0c21d4ee5d52f4043304ec7336c4c67c44f8e0d430a8d998ebe8048236df",
+    "cn_04_073@2021-01-22": "a8367900efd86b18b9776f309a46e60f9c29e68ddb1913b53afad297a7bc0933",
+    "cn_04_076@2021-08-20": "42194dc49a1137cfc0e5ac315d23870a6b310162f2c85cd51b7f2460975bcc03",
+    "cn_04_078@2022-12-30": "5f7ab08728960aac122e96de1ec95465c2657483af428fbd9731263d2c3236b2",
+    "cn_04_079@2024-04-26": "5d03950e0940c607e0f5da38c9706748e17e0afd7ea0513191d05ae1f4a27256",
+    "cn_04_080@2024-11-08": "bb9476367713781bfbb92de0800db4f7b8cac8986c6370824d506a95d9840ba0",
+    "cn_04_081@2025-09-12": "20a322a44e7b657d430f784e7153f60c005b846d667af08dbd6fa2f5e8feb2bb",
+    "cn_05_003@2024-09-13": "0687fb2aae6838646b7ba6db38009cb5b58b97a2271d5607c2e295281d14c292",
+    "cn_05_005@2018-10-26": "fcd949f414fea91ad8542a6fc702fc88b752307e6c2230bcc406f48bfb35dc96",
+    "cn_05_008@2021-04-29": "a87123bb922f4aa94fbdb973b6aba73dbb15d237b59b4e684589afb457cfccd6",
     "cn_05_009@2015-04-24": "83b93bc55eecef6fe206907ac70c1cd1bdbcfb895543531a20cc29ffe9930866",
     "cn_05_011@2009-08-27": "e63006581825015a84c303ec1746978c6ef46e576653ff534b74f44ac357ff85",
     "cn_05_013@2018-12-29": "11b045c1ff7a9ae2e54b72558cc8266be4e38747678b849616b3ecce57570e88",
     "cn_05_020@2025-12-27": "4e9d022843f1e774628e8ebf4c5403d2bf040325d79d377185dc2b84edb3853c",
-    "cn_05_022@2021-04-29": "abcee15a2795b3590dfdcb1016ab446aff6d0a41baf1d122b5a3f21e7d8fc775",
-    "cn_05_024@2025-12-27": "7bffe271e185f2881ccae5ab02b9ddb05fe62e57d04ba4c3234764ac6c866622",
-    "cn_05_025@2018-12-29": "71584414e49a20bf18975d4bf7cc2ff06594504cde120503176c10c6de3c74fc",
-    "cn_05_028@2016-07-02": "04739dd0ff74525333d48b614db4e1d271b042cdc236c29c8f423a492df64d72",
+    "cn_05_022@2021-04-29": "701d5a89ef6c6a8313c39e44eb63a20aefd3e56cf929f9836a77310bc9cbbf97",
+    "cn_05_024@2025-12-27": "35ae0bde5df2c05651c7076b26fd0283c4c13977618d3233204f419e47b91485",
+    "cn_05_025@2018-12-29": "9e130f29768cc8a0a21dcc371adedcf98d1b7bc85b586d2b37bec51e47e2aa4a",
+    "cn_05_028@2016-07-02": "8d0f852ecdd8121aecee56a5e27f3adf2cbe61f9791044ea971e8c18d2b02ed3",
     "cn_05_029@2019-04-23": "55098aa6b82d5289b00414de35afcf5c00b8e5db3e4cd46be8362c4124737d7f",
-    "cn_05_031@2021-12-24": "cb3c64d714a4dfb79431d0ca1f18dbb21dbfc48ee5fcbf9846753b51d68cb96c",
+    "cn_05_031@2021-12-24": "da1f4e8310ac6ae1f97dfc180aaadde79da8d396eb7e9a3ac9e76c50c23276d4",
     "cn_05_032@2014-08-31": "c43d64c414c3e35588bc2c5bda80301c478a955c4f7c6d3954ec0a46b181934f",
     "cn_05_033@2017-09-01": "8ec7fb00b36c0f20f5639af30ea5ecea0e9984cd04bfc0fec12e376485616b93",
-    "cn_05_034@2018-12-29": "ef8748a5129e752bcf7f790e0f3ba7a4da9625add34feeb7a8dd87bd1a7dbd63",
+    "cn_05_034@2018-12-29": "2de928aa341ea32a9a4ecd4934853b7ac62b9ba9bb3fa85b08edc7a382757a63",
     "cn_05_036@2018-10-26": "25dc1ea307e8186d5a732a20948baf400ebb007e3e01f65b0298c4fe1065d0ae",
     "cn_05_037@2022-10-30": "479712dd23c454d4fa07a03267c7db66037d53956e59659e89412e77b6de0efa",
     "cn_05_038@2022-09-02": "51488103160c5eed71b1764dfeb31aad3ef77b202b6ef58030af357be5722da7",
-    "cn_05_043@2010-06-25": "cc3ee47e36e430c346aabc62fbd8b6a7ce0770a4157cba12cff516b727c7cbf8",
-    "cn_05_045@2018-10-26": "a6d24090011e961bd7061986243a07599888c84b267b6eb4bdf6e9db1b10be5c",
+    "cn_05_043@2010-06-25": "35541a14baeeb1417919b69a28b702574a4e77f049085f257e7196ad4438bdfe",
+    "cn_05_045@2018-10-26": "2ad7d8b4b2f7c86062aa6a98ec6d5724aafff8952a27e2476352b392da6eaa58",
     "cn_05_046@2016-07-02": "5b369d554c8d8b971eed486b8837f966a23bd18d6dfa719956a204d3fc459f3a",
     "cn_05_048@2025-10-28": "a40bcc1f221435360b2fa99f42389b90763bd8063df379bf9d612414e967d32a",
-    "cn_05_051@2018-10-26": "1335450c196650829dba41623783d45aec23fe5bf5acb8a26cc50801894a278f",
+    "cn_05_051@2018-10-26": "348c259801c08d82129b39063b44045cd2f5c380f04efdd453aaddda11f69110",
     "cn_05_052@2018-08-31": "aff17c153633c4e4ab4a582470081f0c29d51cd98f9535b8a48df89e577f4c70",
-    "cn_05_064@2021-08-20": "d60d2d09ddfbe49aef742a1be16556c066846b21a3554097ca0612d4a1a968f6",
+    "cn_05_061@2021-06-10": "202cbf051b909aae3575ad2e9fbc0b25d70d2d5dab80714ccfd393902dcff0fa",
+    "cn_05_064@2021-08-20": "b87679d80270d6263819d602dccfbfc40a1c5c02b3803748303aa25042070d86",
     "cn_05_065@2023-12-29": "b3bdbc87c4dc1fb4d85dccd7459b96ea92facda800968f04d705f441c023a4b5",
     "cn_05_068@2025-04-30": "b61825178a4589ebc7427a5a14a6ab456e97feaa95a12937adb99713bb5a812a",
-    "cn_06_004@2018-10-26": "d47c54277e1b8a37a4728828843036c24161ec6f9a1f57e3d4d3dbd68e54dddc",
-    "cn_06_007@2022-10-30": "2a2e12e347cd1a2087aa93cd3c9fec7c7476fd2ff55489d493185a2680854fea",
-    "cn_06_008@2009-08-27": "896d53d04ef21b48fcef0962ba0bf2688d0ad837831526d662f49f34e6a6e4e3",
-    "cn_06_009@2017-02-24": "1e49019d53b0176c011e7827bb7178799e1a5117a07dba32c83e67b4eae85cbc",
+    "cn_06_004@2018-10-26": "2c395d8dd7f13abdab6a692c6172cfc39cf6e48a119d3e366dc801ce5c100bf9",
+    "cn_06_007@2022-10-30": "03c4c31846698e677913281d34f7ad5e6529e0ccf92f92648e6483f0344fb1e4",
+    "cn_06_008@2009-08-27": "f6491b88fcf5fc303ba5008ad8be5e96c655b3b28f80ef01a53d43605103b27a",
+    "cn_06_009@2017-02-24": "ff42e642b61e7ba2fb0bbb6a1e193dafaab48ce57b21672b2e4060545244085a",
     "cn_06_010@2018-12-29": "a0fbb75a62566135a27e7163ee27144017de90a0f92b45411ba268e3855430e9",
-    "cn_06_011@2017-11-04": "6f49ab88cee05dae9cefaea1ea11976bdedd96563069abb14c6e44be38f5029e",
-    "cn_06_012@2018-12-29": "37beeb54914c57368765b3444e0cfe253ac4a59bb4adf815834ca3a68d73b85d",
-    "cn_06_013@2020-12-26": "58ab2c3b36f9df0c063b1b84a9431f7179928dde72356ee41f994856b196c51e",
-    "cn_06_015@2018-12-29": "393628ec3e2bff777c7f27e822d53dcee386244af59e0ae57c9422c383eac2d9",
-    "cn_06_017@2024-12-25": "c05d5b341f3c6cddcd9be49ccc2a90f10dbcf542b5e564c5d843e259d361b400",
+    "cn_06_011@2017-11-04": "75490cbf7022070d0e54bb12b5177178e4975274d1eac476cfc8a789bd959bd7",
+    "cn_06_012@2018-12-29": "cb873d0ddac0c18296d15e0529d8ade43d3b20b8483793eedd028b66aeb8f003",
+    "cn_06_013@2020-12-26": "2c33c9983e5d1b94c27947333b2fbe19ef861dfd5af8176217455a71dd12398f",
+    "cn_06_015@2018-12-29": "ef4e3686cb40c9ec280f892b5b85f4794a9c8afcdbefe1fe8fb0b25d6ba6bb84",
+    "cn_06_017@2024-12-25": "9fb1e4f51ed64723030aac493a8773eb59051cdcd0d364b2211c5174131de7ab",
     "cn_06_018@2012-12-28": "fc2b64201b5c1b6eaaa70286d161fd0ea0ab841692258fcfd0fd388527c0f252",
-    "cn_06_019@2015-04-24": "6c28edad36e4cd3f277e09a27d18371ad55b683815ff9cb5d4892ccd7f8c943b",
+    "cn_06_019@2015-04-24": "4783eec76b4b01c5ad3d6fa84fe1c648a05c0043f223fe6f6f984cc3e995ad49",
     "cn_06_020@2018-12-29": "60730388a6ebce24f278bedb87a7e9bb5e55a3ff3d60060cba812ed438e385bf",
-    "cn_06_021@2012-04-27": "cedc73decfb9a58c365a3e2787f135fb8c2f72058865498ef587653b8fbdca9e",
-    "cn_06_022@2013-06-29": "7e006279ca1e3ca6d73ebab0443aa7de527a0f185db58225606ec12e5dfb0c50",
+    "cn_06_021@2012-04-27": "d469d1c364bddf0e78142aa97d785993e9443eceeb33fd7d721cb5f9c923ce9c",
+    "cn_06_022@2013-06-29": "5c0fc8f3ed73eae89e0ead4837e5e1f253248e75af3d45626a7c6c908c920055",
     "cn_06_023@2015-12-27": "a679dde0122b1e8bae2971c9d22f23e96313f59437ba23be341be2f9e6a0a6fb",
-    "cn_06_026@2020-11-11": "ad6db6e15a49253afdd85d57b7c6eef61ce25d73b397e1a24dc5d21c76508e7e",
-    "cn_06_027@2021-08-20": "213f744eda160d53a9775ce7ef8c5e0a36ec70857d8174021e8ec0d40d0fe8dd",
-    "cn_06_028@2021-10-23": "24891fd31444e3e1fd725827dba9a4d9bdc23e8682a72f11fad2268c5d9c35cc",
-    "cn_06_029@2023-06-28": "9b73d6d3e95ddc73c216d9530ba215036b5fb51f295283bf322891b126bd6aeb",
+    "cn_06_026@2020-11-11": "c87f3f348d1ae9ae4102f2082aa3e81c11a9445f1692ee466dfeec644f42d1e2",
+    "cn_06_027@2021-08-20": "8c8568b5e16fbf69190d275d758656bdcfec23fa5862b8f532d1a625bd41feed",
+    "cn_06_028@2021-10-23": "8cf0b97b09974c51b218614b888bd42923add5b7de3c8471692ddd52f1e0ef75",
+    "cn_06_029@2023-06-28": "02174ea0b5e68657537f52e906716741c8fb93cc142fd8784beb7cce5c300bb8",
     "cn_07_006@2019-08-26": "bb9f39644c9e23d978403283f270e565fdb389e1a5b35a712bd3b3eadb93cb98",
-    "cn_07_010@2016-11-07": "be1f1a8dc59d141252a46b673752b6b034a3a2f4d08b6a73fe0ee196c8adb21e",
-    "cn_07_011@2018-10-26": "afb4e3ee898180c5629bd12fe166a487313ade4fd9f644d728b05ab8535629f3",
-    "cn_07_013@2001-10-27": "1beffc82d185b4845e786a89d79aaafe7a00d818e9fa1ee87fb1aba0988df6c8",
-    "cn_07_015@2018-10-26": "a281eca802a216e34063a5fc7a442ce7803f22c3c2285db34ca2e26cb25ed5e0",
-    "cn_07_018@2024-04-26": "5bd0279ae6d760215aa8bb63fe7641c79fb50cf31c46ab0a0bd39f482dcc7103",
-    "cn_07_019@2020-12-26": "2cc456a8fa91b0f80701fa81f4f3034a8c31cf1c946f58876c35890cdcd4d846",
-    "cn_07_021@2022-06-24": "02f9b0700c064f733433bad1aeba2b1401e387e21b979d3aecf2f0d6dd142c36",
-    "cn_07_022@2022-10-30": "57dba003cd7bc1f1d87bbd98c56428d6def431e0cddfd4a6631ceb514221ab07",
+    "cn_07_010@2016-11-07": "cb0d225af0e152a2397606e47986c84d6f18d38f65307b1be8d8a12fb17698ea",
+    "cn_07_011@2018-10-26": "2e84e49c2c10cb908775c117ce9b979a097511d795417e39367697f04d08ae29",
+    "cn_07_013@2001-10-27": "954ada38e5aaf5f1fca36672c3bcfb340b5f8065ad2ac153d4f8d41c5a335b31",
+    "cn_07_015@2018-10-26": "2f1eb5b407ed1f2abc594926633b47715bfc75a37d6efb7e9072b4b941a1c607",
+    "cn_07_018@2024-04-26": "90eb0a8cfa9fca63baefc8a3883cf2c5c1fe7f06a2990aaaf3404e2e49d8326d",
+    "cn_07_019@2020-12-26": "f6414562afcaca011b908de90e6678d3cb8ac81e1b1b0528c183e92a5b50dd84",
+    "cn_07_021@2022-06-24": "5467b04b43e773d924eee109e1b2b2ffd47dbc85c36951260e6ef0e796078324",
+    "cn_07_022@2022-10-30": "54510b35082358e6b0627ab3949339bd129252e728c8316afab62c648ecc3d3e",
     "cn_08_004@2022-09-02": "937829ffb24f3d6f70809efdc5c798dd7ffc365f9fd229c152b7e45e552fea08",
     "cn_09_002@2017-06-27": "2e0e8af3aedb47be14fe98b7386f1423e236637574c130a61e17783c5e085e90",
     "cn_09_003@2023-09-01": "36d2ad16bd6ccd30bfe684a1cfaed3c5c2f97e349341f6fff92abb70e27693b5",

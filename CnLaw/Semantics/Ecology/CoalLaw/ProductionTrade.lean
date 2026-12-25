@@ -37,6 +37,16 @@ open CnLaw CnLaw.Organization
         (FactStatus.all [x.landPaid, x.resettlementPaid, x.residentsSettled]))
     | _ => .undetermined⟩
 
+/-- 建设用地身份未确认时待核，征收时另查两项补偿和居民安置。 -/
+theorem land_status (x : LandUse) :
+    land.expected x =
+      if x.constructionUse = .established then
+        x.lawfulProcedure.and (x.expropriated.not.or
+          (x.landPaid.and (x.resettlementPaid.and x.residentsSettled)))
+      else .undetermined := by
+  simp [land, FactStatus.all, FactStatus.and_established]
+  cases x.constructionUse <;> rfl
+
 theorem taking_iff (p l r s : FactStatus) :
     land.expected ⟨.established, p, .established, l, r, s⟩ = .established ↔
       p = .established ∧ l = .established ∧ r = .established ∧ s = .established := by
@@ -57,6 +67,13 @@ theorem taking_uncertain (r s : FactStatus) :
    fun mine prior current => match mine with
     | .established => (prior, current.not)
     | _ => (.undetermined, .undetermined)⟩
+
+/-- 煤矿身份确认后分查投产前取证与当前禁产，否则两项待核。 -/
+theorem production_status (mine prior current : FactStatus) :
+    production.expected mine prior current =
+      (if mine = .established then prior else .undetermined,
+       if mine = .established then current.not else .undetermined) := by
+  cases mine <;> rfl
 
 theorem later_permit (p : FactStatus) :
     production.expected .established p .established = (p, .negated) ∧
@@ -92,6 +109,14 @@ theorem later_permit (p : FactStatus) :
      let special := kind .special
      let scarce := kind .scarce
      (important.and (special.or scarce), (important.and special).or scarce)⟩
+
+/-- 并列刻画重要价值限定两类煤种或仅限定特殊煤种的两种读法。 -/
+theorem protection_status (v : FactStatus) (k : CoalKind → FactStatus) :
+    protection.expected v k =
+      ((v.and (k .special)).or (v.and (k .scarce)),
+       (k .scarce).or (v.and (k .special))) := by
+  simp only [protection]
+  cases v <;> cases k .special <;> cases k .scarce <;> rfl
 
 /-- 在同一事实下检验两种修饰范围，反例为假设输入，不断言现实存在这种煤。 -/
 theorem scarce_scope_diverges (special : FactStatus) :
@@ -136,6 +161,15 @@ theorem important_convergence (k : CoalKind → FactStatus) :
      | .established, _ | _, .established => FactStatus.all [compliance, management, system, prevention]
      | _, _ => .undetermined⟩
 
+/-- 局长或矿长与其他负责人两组身份恰有一组确认时才核四项职责。 -/
+theorem management_status (r : Principal → FactStatus) (c m s p : FactStatus) :
+    management.expected r c m s p =
+      let named := r .director = .established ∨ r .manager = .established
+      if (named ∧ r .other ≠ .established) ∨ (¬named ∧ r .other = .established)
+        then .all [c, m, s, p] else .undetermined := by
+  simp only [management]
+  cases r .director <;> cases r .manager <;> cases r .other <;> rfl
+
 theorem manager_duties (role : Principal → FactStatus) (h : role .manager = .established)
     (ho : role .other ≠ .established) (c m s p : FactStatus) :
     management.expected role c m s p = .established ↔
@@ -160,6 +194,12 @@ example (c m s p : FactStatus) :
    fun employee education training => match employee with
     | .established => (education.and training).not
     | _ => .undetermined⟩
+
+/-- 职工身份确认后，教育或培训任一缺失即禁止上岗。 -/
+theorem posting_status (employee education training : FactStatus) :
+    posting.expected employee education training =
+      if employee = .established then education.not.or training.not else .undetermined := by
+  cases employee <;> cases education <;> cases training <;> rfl
 
 /-- 企业持证并不能消除职工个人的上岗障碍。 -/
 theorem permit_no_substitute (prior education training : FactStatus) :
@@ -209,6 +249,15 @@ theorem training_pending (e : FactStatus) (h : e ≠ .negated) :
    fun d => match ((d.supplier .mine).or (d.supplier .trader)).and d.toUser with
     | .established => FactStatus.all [d.standard, d.grade, d.price]
     | _ => .undetermined⟩
+
+/-- 确认煤矿或经营企业向用户供煤后，合查标准、质级和质价。 -/
+theorem quality_status (d : Delivery) :
+    quality.expected d =
+      if (d.supplier .mine = .established ∨ d.supplier .trader = .established) ∧
+          d.toUser = .established then d.standard.and (d.grade.and d.price)
+      else .undetermined := by
+  simp [quality, FactStatus.all, FactStatus.and_established]
+  cases d.supplier .mine <;> cases d.supplier .trader <;> cases d.toUser <;> rfl
 
 theorem trader_quality (s g p : FactStatus) :
     quality.expected ⟨(fun | .mine => .negated | .trader => .established), .established, s, g, p⟩ =
@@ -265,6 +314,14 @@ theorem trader_quality (s g p : FactStatus) :
     | .established => (act .mix).or ((act .adulterate).or (act .misrepresent))
     | _ => .undetermined⟩
 
+/-- 两类企业任一确认后，掺杂、掺假或以次充好均受禁。 -/
+theorem abuse_status (r : Supplier → FactStatus) (a : Abuse → FactStatus) :
+    prohibited.expected r a =
+      if r .mine = .established ∨ r .trader = .established then
+        .any [a .mix, a .adulterate, a .misrepresent] else .undetermined := by
+  simp [prohibited, FactStatus.any, FactStatus.or_negated]
+  cases r .mine <;> cases r .trader <;> rfl
+
 theorem abuse_clear_iff (role : Supplier → FactStatus) (act : Abuse → FactStatus)
     (h : (role .mine).or (role .trader) = .established) :
     prohibited.expected role act = .negated ↔
@@ -299,6 +356,19 @@ theorem abuse_clear_iff (role : Supplier → FactStatus) (act : Abuse → FactSt
        | .negated, .established => .undetermined
        | _, _ => defect.and causedLoss
      | _ => .undetermined⟩
+
+/-- 范围确认后，无因果损失则否，损失确认但不符事实被排除时保留待核。 -/
+theorem compensation_status (d : Delivery) (breach loss : FactStatus) :
+    compensation.expected d breach loss =
+      let defect := (quality.expected d).not.or breach
+      if ((d.supplier .mine).or (d.supplier .trader)).and d.toUser ≠ .established then
+        .undetermined
+      else if loss = .negated ∨ (defect = .negated ∧ loss = .undetermined) then .negated
+      else if defect = .established ∧ loss = .established then .established
+      else .undetermined := by
+  simp only [compensation]
+  cases ((d.supplier .mine).or (d.supplier .trader)).and d.toUser <;>
+    cases (quality.expected d).not.or breach <;> cases loss <;> rfl
 
 theorem contract_alone (d : Delivery) (hq : quality.expected d = .established) (loss : FactStatus) :
     compensation.expected d .established loss = loss ∧
@@ -358,6 +428,22 @@ theorem supplier_unconfirmed (d : Delivery) (b l : FactStatus)
      (trigger, match unit.and trigger with
       | .established => consulted.and agreed
       | _ => .undetermined)⟩
+
+/-- 先核矿区与工程类别，类别冲突待核，范围和单位均确认才核协商与协议。 -/
+theorem construction_status (unit area : FactStatus) (p : Project → FactStatus) (c a : FactStatus) :
+    construction.expected unit area p c a =
+      let kind := if p .publicWorks = .established ∧ p .other = .established then
+          FactStatus.undetermined else (p .publicWorks).or (p .other)
+      (area.and kind, if unit = .established ∧ area = .established ∧ kind = .established
+        then c.and a else .undetermined) := by
+  have check (x y : FactStatus) :
+      (match x.and y with
+       | .established => c.and a
+       | _ => FactStatus.undetermined) =
+      if x = .established ∧ y = .established then c.and a else .undetermined := by
+    cases x <;> cases y <;> rfl
+  simp only [construction, check, FactStatus.and_eq_established_iff]
+  cases p .publicWorks <;> cases p .other <;> rfl
 
 /-- 同一矿区工程，采区危险作业手续齐全也不能补足施工协议。 -/
 theorem agreement_independent (kind : Project) (a : FactStatus) :

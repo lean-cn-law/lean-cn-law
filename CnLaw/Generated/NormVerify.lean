@@ -100,6 +100,7 @@ import CnLaw.Generated.Economic.S046.NormVerify
 import CnLaw.Generated.Economic.S048.NormVerify
 import CnLaw.Generated.Economic.S051.NormVerify
 import CnLaw.Generated.Economic.S052.NormVerify
+import CnLaw.Generated.Economic.S061.NormVerify
 import CnLaw.Generated.Economic.S064.NormVerify
 import CnLaw.Generated.Economic.S065.NormVerify
 import CnLaw.Generated.Economic.S068.NormVerify

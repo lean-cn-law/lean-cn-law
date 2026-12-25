@@ -262,6 +262,12 @@ private def test (p : Nat → Bool) : Option Nat → FactStatus
      scopeNote := "只检查制定原则，不能据此推知具体工程合规。" },
    fun line buildings land => line.and (buildings.and land)⟩
 
+/-- 管道安全、建构筑物安全和节地全部满足才肯定，任一不满足即否定。 -/
+theorem standard_principles_status (line buildings land : FactStatus) :
+    standardPrinciples.expected line buildings land =
+      FactStatus.all [line, buildings, land] := by
+  simp [standardPrinciples, FactStatus.all, FactStatus.and_established]
+
 theorem spacing_breach (site : Site) (a b c : FactStatus) :
     (spacing.expected (some site) a b c).2 = .established ↔
       (a = .established ∨ b = .established) ∧ c = .negated := by
@@ -491,6 +497,18 @@ theorem missing_evidence (r : Endpoints) (f : TunnelFacts) (x : FactStatus) :
      | .negated, .established | .negated, .negated => (.undetermined, .undetermined, .undetermined)
      | _, _ => (received, received.and agreed, received.and agreed.not)⟩
 
+/-- 收件后按协商结果分流，未收件却已有结果时三项均待核。 -/
+theorem procedure_status (received agreed : FactStatus) :
+    procedure.expected received agreed =
+      match received with
+      | .established => (.established, agreed, agreed.not)
+      | .negated => if agreed = .undetermined then (.negated, .negated, .negated)
+          else (.undetermined, .undetermined, .undetermined)
+      | .undetermined => (.undetermined,
+          if agreed = .negated then .negated else .undetermined,
+          if agreed = .established then .negated else .undetermined) := by
+  cases received <;> cases agreed <;> rfl
+
 theorem failed_negotiation (received agreed : FactStatus) :
     (procedure.expected received agreed).2.2 = .established ↔
       received = .established ∧ agreed = .negated := by
@@ -594,6 +612,20 @@ theorem all_required (f : Requirement → FactStatus) :
      (covered.and (conditions.expected evidence).not,
       covered.and (notice.expected written lead).not, covered.and assigned.not)⟩
 
+/-- 两类作业任一适用时，分别核查申请四要件、提前七日书面通知和现场指派的缺项。 -/
+theorem construction_duties_status (special general : FactStatus)
+    (evidence : Requirement → FactStatus) (written : FactStatus) (lead : Option Nat)
+    (assigned : FactStatus) :
+    constructionDuties.expected special general evidence written lead assigned =
+      let applies := special.or general
+      let timely := match lead with
+        | none => FactStatus.undetermined
+        | some days => FactStatus.ofBool (decide (7 ≤ days))
+      let ready := FactStatus.all [evidence .plan, evidence .contingency,
+        evidence .knowledge, evidence .resources]
+      (applies.and ready.not, applies.and (written.and timely).not, applies.and assigned.not) := by
+  cases lead <;> rfl
+
 theorem notice_limit (w : FactStatus) (d : Nat) :
     (notice.expected w (some d) = .established ↔ w = .established ∧ 7 ≤ d) ∧
     (notice.expected w none = .undetermined ↔ w ≠ .negated) := by
@@ -670,6 +702,12 @@ theorem tunnel_only_notice (r : Endpoints) (d b t : Nat)
    fun f negotiated pipeline other =>
      f.otherLawGoverns.not.and (negotiated.and (pipeline.and other)).not⟩
 
+/-- 法无规定时，未协商或任一方未提供便利均构成缺项。 -/
+theorem cooperation_status (f : Encounter) (negotiated pipeline other : FactStatus) :
+    cooperation.expected f negotiated pipeline other =
+      f.otherLawGoverns.not.and (FactStatus.any [negotiated.not, pipeline.not, other.not]) := by
+  cases negotiated <;> cases pipeline <;> cases other <;> rfl
+
 /-- 先方为相遇工程需要作出的调整。 -/
 @[legal_model, legal_action] inductive Adjustment where
   | rebuild | relocate | protect
@@ -719,6 +757,12 @@ theorem tunnel_only_notice (r : Endpoints) (d b t : Nat)
      conclusion := "相遇双方须协商确定方案、签订安全防护协议并各自指派专人现场监督指导对方施工。"
      scopeNote := "输入前两项为共同手续，后两项为双方各自指派。独立于先后排序。" },
    fun plan signed pipeline other => (plan.and signed).and (pipeline.and other)⟩
+
+/-- 方案、协议和双方指派须全部落实，有缺项即否定，其余未查清时待核。 -/
+theorem joint_steps_status (plan signed pipeline other : FactStatus) :
+    jointSteps.expected plan signed pipeline other =
+      FactStatus.all [plan, signed, pipeline, other] := by
+  cases plan <;> cases signed <;> cases pipeline <;> cases other <;> rfl
 
 theorem starts_control (approval : Option Ordering) (need : Adjustment → FactStatus)
     (h : need .relocate = .established) :

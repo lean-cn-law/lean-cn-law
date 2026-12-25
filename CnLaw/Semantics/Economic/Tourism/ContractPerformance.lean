@@ -26,6 +26,16 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.PackageTourContract
      externalFacts := ["低价的不合理性、诱骗及两种获利因果关系。"] },
    fun low lure goods project => low.and (lure.and (goods.or project))⟩
 
+/-- 低价和诱骗均须具备，购物或付费项目任一路径获不当利益即可。 -/
+theorem lowPrice_status (low lure goods project : FactStatus) :
+    lowPrice.expected low lure goods project =
+      if low = .negated ∨ lure = .negated ∨ (goods = .negated ∧ project = .negated) then
+        .negated
+      else if low = .established ∧ lure = .established ∧
+          (goods = .established ∨ project = .established) then .established
+      else .undetermined := by
+  cases low <;> cases lure <;> cases goods <;> cases project <;> rfl
+
 theorem low_price_iff (l i g p : FactStatus) :
     lowPrice.expected l i g p = .established ↔
       l = .established ∧ i = .established ∧ (g = .established ∨ p = .established) := by
@@ -48,6 +58,14 @@ theorem low_price_iff (l i g p : FactStatus) :
      | .established => some true
      | .negated => some false
      | .undetermined => none⟩
+
+/-- 第二款违法或关联的第一款违法可支持请求，均排除才否定，余者待核。 -/
+theorem requestGround_status (first linked second : FactStatus) :
+    requestGround.expected first linked second =
+      if second = .established ∨ (first = .established ∧ linked = .established) then some true
+      else if second = .negated ∧ (first = .negated ∨ linked = .negated) then some false
+      else none := by
+  cases first <;> cases linked <;> cases second <;> rfl
 
 theorem independent_grounds (a b : FactStatus) :
     requestGround.expected a b .established = some true ∧
@@ -246,6 +264,15 @@ theorem reception_scope (r : Reception) (h : r.consent ≠ .established ∨ r.qu
      | _, .negated => .negated
      | _, _ => .undetermined⟩
 
+/-- 自行活动责任任一积极要件被排除即否定，全部成立且排除自身原因才肯定。 -/
+theorem selfActivity_status (during failure harm own : FactStatus) :
+    selfActivity.expected during failure harm own =
+      if during = .negated ∨ failure = .negated ∨ harm = .negated then .negated
+      else if during = .established ∧ failure = .established ∧ harm = .established ∧
+          own = .negated then .established
+      else .undetermined := by
+  cases during <;> cases failure <;> cases harm <;> cases own <;> rfl
+
 theorem activity_liability_iff (d f h o : FactStatus) :
     selfActivity.expected d f h o = .established ↔
     d = .established ∧ f = .established ∧ h = .established ∧ o = .negated := by
@@ -266,6 +293,12 @@ theorem competing_causes (own : FactStatus) (h : own ≠ .negated) :
    fun localCause assistant borne =>
      let basis := localCause.or assistant
      (basis, basis.and borne)⟩
+
+/-- 任一方致违约即核组团社责任，追偿还须已经担责。 -/
+theorem breach_status (localCause assistant borne : FactStatus) :
+    breach.expected localCause assistant borne =
+      (assistant.or localCause, (localCause.and borne).or (assistant.and borne)) := by
+  cases localCause <;> cases assistant <;> cases borne <;> rfl
 
 theorem breach_recourse (l a b : FactStatus) :
     (breach.expected l a b).2 = .established ↔

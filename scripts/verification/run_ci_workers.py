@@ -100,22 +100,44 @@ def lake_inputs(root, targets):
             and all(part.isidentifier() for part in name.split("."))}
 
 
+def _has_link(root, path):
+    """Check paths in a stationary checkout, including links whose targets exist."""
+    current = root
+    if current.is_symlink():
+        return True
+    for part in path.relative_to(root).parts:
+        current = current / part
+        if current.is_symlink():
+            return True
+    return False
+
+
 def seed_lake(root, seed, lane="core"):
     # Match individual source files first. This excludes deleted modules,
     # unrelated generated subtrees and stale cache entries without sources.
-    sources = {source for pattern in SEED_PATTERNS for source in seed.glob(pattern + ".lean")}
+    if _has_link(seed, seed / ".lake") or _has_link(root, root / ".lake"):
+        return
+    sources = {source for pattern in SEED_PATTERNS
+               if not _has_link(seed, (seed / pattern).parent)
+               for source in seed.glob(pattern + ".lean")}
     if lane == "national":
         sources.update(seed / (module + ".lean") for module in lake_inputs(seed, FAST_TARGETS))
     for source in sources:
-        if not source.is_file() or source.is_symlink():
+        if _has_link(seed, source) or not source.is_file():
             continue
         module = source.relative_to(seed).with_suffix("")
         for tree in ("lib/lean", "ir"):
             directory = Path(".lake/build") / tree / module.parent
+            if _has_link(root, root / directory) or _has_link(seed, seed / directory):
+                continue
             for artifact in (root / directory).glob(module.name + ".*"):
-                if artifact.is_file() and not artifact.is_symlink():
-                    (seed / directory).mkdir(parents=True, exist_ok=True)
-                    shutil.copy2(artifact, seed / directory / artifact.name)
+                if artifact.is_symlink() or not artifact.is_file():
+                    continue
+                destination = seed / directory / artifact.name
+                if destination.is_symlink() or (destination.exists() and not destination.is_file()):
+                    continue
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(artifact, destination)
 
 
 def worker_groups(cpus, free, *, offline=False):

@@ -275,6 +275,13 @@ theorem approval_alone (p : FactStatus) :
 @[legal_model] def linkedLoss (breach loss : FactStatus) : FactStatus :=
   if breach = .negated ∧ loss = .established then .undetermined else breach.and loss
 
+/-- 损失已否定则不成立，归因损失获证但违反义务被否定时保留待核。 -/
+theorem linked_loss_status (b l : FactStatus) :
+    linkedLoss b l =
+      if l = .negated ∨ (b = .negated ∧ l = .undetermined) then .negated
+      else if b = .established ∧ l = .established then .established else .undetermined := by
+  cases b <;> cases l <;> rfl
+
 /-- 两条路径各自输出，不把一路的损失移到另一路。 -/
 @[legal_model] def damages := LegalModel.mk
   { source := .inEdition ⟨"cn_05_025", "2018-12-29"⟩ 59 "2"
