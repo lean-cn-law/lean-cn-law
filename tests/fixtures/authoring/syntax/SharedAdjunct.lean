@@ -1945,3 +1945,38 @@ formalized_article quantifiedGroupFixture retained_from .enacted2020 where
     else node
   changed.components.map (·.text) == quantifiedGroup.syntax.components.map (·.text) &&
     (changed.predicateFrameFor? ``quantifiedGroup.frame).isNone
+
+-- An actual argument's alternatives can be individual evidence operands.
+-- The compiler reads the native grouping, and each observed field must
+-- belong to this very predicate and its actual nominal owner.
+open CnLaw.Objects in
+formalized_article nestedMemberConditionsFixture retained_from .enacted2020 where
+  | S fieldWork source 939 "1" model rule
+    | NOUN .nsubj condition state
+      | NOUN "state" => model state : ObjectId := ⟨"fixture.state"⟩ => { explanation := "Actual normative actor." }
+    | VERB
+      | ADP .adjunction .obl
+        | ADP "for", { explanation := "Target of support.", value := .fromSyntax }
+        | NOUN .obl
+          | NOUN .nmod
+            | VERB .adjunction .acl
+              | VERB "engaged" => model engages : ObjectId := ⟨"fixture.engaged"⟩ => { explanation := "Actual activity relation." }
+              | NOUN .obj .any
+                | NOUN "science" => model science : ObjectId := ⟨"fixture.science"⟩ => { explanation := "Actual alternative field." }
+                | CCONJ "or", { explanation := "Alternative scope.", value := .fromSyntax }
+                | NOUN "art" .conj => model art : ObjectId := ⟨"fixture.art"⟩ => { explanation := "Actual alternative field." }
+            | NOUN "person" => model person : ObjectId := ⟨"fixture.person"⟩ => { explanation := "Actual owner." }
+          | NOUN "work" => model work : ObjectId := ⟨"fixture.work"⟩ => { explanation := "Actual support target." }
+      | VERB "support" => model duty : NKind := .duty => { explanation := "Actual normative effect." }
+      | NOUN .obj
+        | NOUN "encourage" => model encourage : ObjectId := ⟨"fixture.encourage"⟩ => { explanation := "Actual measure." }
+
+#guard [`science, `art].all (fun key =>
+  (fieldWork.syntax.conditionSource? key).any (fun condition =>
+    condition.governed.any (·.value == fieldWork.person) && condition.role == .obj &&
+    (match condition.content with
+    | .predicate frame => frame.predicate == some fieldWork.engages &&
+        (frame.membersAt? .obj).any (·.contains condition.binding.value)
+    | _ => false)))
+#guard (fieldWork.syntax.conditionSource? `science).any (fun c => c.binding.value == fieldWork.science)
+#guard (fieldWork.syntax.conditionSource? `art).any (fun c => c.binding.value == fieldWork.art)

@@ -775,8 +775,14 @@ private def ClauseTree.nominalConditionSources (tree : ClauseTree Component)
     | .predication _ =>
       guard (binding.source.take edge.attachment.depth == edge.attachment)
       let frame ← tree.predicateFrameAt? edge.attachment
-      guard (frame.headSource == binding.source && frame.headBinding == some binding.optionalObject)
-      return ⟨binding, edge.role, .predicate frame, some edge.governed⟩
+      if frame.headSource == binding.source && frame.headBinding == some binding.optionalObject then
+        return ⟨binding, edge.role, .predicate frame, some edge.governed⟩
+      -- A condition may designate an actual member of the predicate's
+      -- argument rather than the lexical predicate itself. Preserve the
+      -- argument role, complete predication and nominal owner together.
+      let [argument] := frame.arguments.filter (fun arg =>
+        arg.bindings.contains binding.optionalObject) | none
+      return ⟨binding, argument.role, .predicate frame, some edge.governed⟩
   return results.eraseDups
 
 def ClauseTree.conditionSource? (tree : ClauseTree Component) (key : Lean.Name) :
