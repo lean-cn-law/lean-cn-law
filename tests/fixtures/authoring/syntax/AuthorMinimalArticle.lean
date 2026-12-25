@@ -2604,7 +2604,7 @@ formalized_article scopedPredicateFixture retained_from .enacted2020 where
     | NOUN "authority" .nsubj => model authority : ObjectId := ⟨"fixture.authority"⟩ => { explanation := "Authority." }
     | VERB
       | VERB "permit" => model modality : CnLaw.NKind := .permission => { explanation := "Permission." }
-      | S model rule := scopedPermission.modality
+      | S .ccomp model rule := scopedPermission.modality
         | NOUN .nsubj condition member
           | NOUN "members" => model member : ObjectId := ⟨"fixture.member"⟩ => { explanation := "Subject." }
         | VERB
@@ -2638,6 +2638,22 @@ open CnLaw.Organization in
       { facts with provision := fun _ _ _ => .undetermined }
       (agreement := none)).toOption.any (·.status == .undetermined))
 
+
+-- The generated query itself resolves the governing party of a content
+-- clause. A changed attachment is a source error, not a missing case fact.
+open CnLaw.Organization in
+#guard
+  let query := scopedPermission.rule.query
+  let facts : ScopedPredicateEvidence := ⟨fun _ => .established, fun _ _ _ => .established, fun _ => .established⟩
+  let moved : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := query.tree.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``scopedPermission.rule then node.withDependency .acl else node
+  (query.evaluate (⟨.established, scopedPermission.authority, facts⟩ : ScopedAuthorityCase)).toOption.map (·.status) == some .established &&
+  (query.evaluate (⟨.established, scopedPermission.member, facts⟩ : ScopedAuthorityCase)).toOption.map (·.status) == some .negated &&
+  (query.evaluate (⟨.established, facts⟩ : RuleCase ScopedPredicateEvidence)).toOption.map (·.status) == some .established &&
+  (match ({ query with tree := moved }).evaluate (⟨.established, scopedPermission.authority, facts⟩ : ScopedAuthorityCase) with
+   | .error .invalidScope => true
+   | _ => false)
 
 -- The author-facing fixed source query also certifies its bindings
 -- during elaboration, before a case can be supplied.

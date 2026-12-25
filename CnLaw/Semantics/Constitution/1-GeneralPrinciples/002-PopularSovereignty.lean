@@ -231,9 +231,6 @@ formalized_article article2
           formalization := fun node =>
             model meansScope : (PropertyAttribution ObjectId ObjectId) :=
               ⟨publicManagement.channels, publicManagement.openMeansScope⟩ =>
-            model managementContext :=
-              (ClauseTree.derivePairedQuery publicManagement.syntax publicManagement.model
-                (clause_field publicManagement.model.Shape.management) .established) =>
             model managementInputsFor :=
               (CnLaw.Syntax.RelationClaims.inScope publicManagement.management) =>
             model managementAt :=
@@ -533,16 +530,20 @@ example (facts : ObjectId → ObjectId → FactStatus) :
 
 -- The two readers are independent, including their first arguments.
 example (statute channels : ObjectId → ObjectId → FactStatus) :
-    publicManagement.managementContext (pairedManagementEvidence statute channels) =
-      CnLaw.ConstitutionArticle2Checks.managementConditions
+    publicManagement.management.query.evaluate
+      (⟨.established, pairedManagementEvidence statute channels⟩ : CnLaw.Syntax.PairedRuleCase) =
+      .ok (CnLaw.ConstitutionArticle2Checks.managementConditions
         (statute publicManagement.statute publicManagement.legalBasis)
-        (channels publicManagement.channel publicManagement.channels) := by
+        (channels publicManagement.channel publicManagement.channels)) := by
+  rw [CnLaw.Syntax.SourceQuery.evaluatePaired_eq _ _ (by decide +kernel)]
   rfl
 
 example (evidence : ObjectId → FactStatus) :
-    publicManagement.managementContext (fun _ => evidence) =
-      CnLaw.ConstitutionArticle2Checks.managementConditions (evidence publicManagement.legalBasis)
-        (evidence publicManagement.channels) := by
+    publicManagement.management.query.evaluate
+      (⟨.established, fun _ => evidence⟩ : CnLaw.Syntax.PairedRuleCase) =
+      .ok (CnLaw.ConstitutionArticle2Checks.managementConditions (evidence publicManagement.legalBasis)
+        (evidence publicManagement.channels)) := by
+  rw [CnLaw.Syntax.SourceQuery.evaluatePaired_eq _ _ (by decide +kernel)]
   rfl
 
 #guard [`legalBasis, `channels].all
@@ -599,24 +600,26 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple in
 open CnLaw.Semantics.Constitution.GeneralPrinciple in
 #guard !powerOrgans.organs.contains (.object CnLaw.Semantics.OrganizationAuthority.stateCouncilOrgId)
 open CnLaw.Semantics.Constitution.GeneralPrinciple in
-#guard (publicManagement.managementContext
-    (CnLaw.ConstitutionArticle2Checks.pairedManagementEvidence
+#guard (publicManagement.management.query.evaluate
+    (⟨.established, CnLaw.ConstitutionArticle2Checks.pairedManagementEvidence
       (fun law rule => if law == publicManagement.statute && rule == publicManagement.legalBasis
         then .established else .negated)
       (fun channel forms =>
-        if channel == publicManagement.channel && forms == publicManagement.channels then .undetermined else .negated)))
-  == .undetermined
+        if channel == publicManagement.channel && forms == publicManagement.channels then .undetermined else .negated)⟩ :
+      CnLaw.Syntax.PairedRuleCase)).toOption
+  == some .undetermined
 
 open CnLaw.Semantics.Constitution.GeneralPrinciple in
 #guard ([.established, .negated, .undetermined] : List CnLaw.Organization.FactStatus).all (fun legal =>
   ([.established, .negated, .undetermined] : List CnLaw.Organization.FactStatus).all (fun method =>
-    (publicManagement.managementContext
-      (CnLaw.ConstitutionArticle2Checks.pairedManagementEvidence
+    (publicManagement.management.query.evaluate
+      (⟨.established, CnLaw.ConstitutionArticle2Checks.pairedManagementEvidence
         (fun law rule =>
           if law == publicManagement.statute && rule == publicManagement.legalBasis then legal else .negated)
         (fun channel forms =>
-          if channel == publicManagement.channel && forms == publicManagement.channels then method else .negated)))
-      == legal.and method))
+          if channel == publicManagement.channel && forms == publicManagement.channels then method else .negated)⟩ :
+        CnLaw.Syntax.PairedRuleCase)).toOption
+      == some (legal.and method)))
 
 open CnLaw.Semantics.Constitution.GeneralPrinciple in
 #guard [publicManagement.stateAffairs, publicManagement.economyCulture, publicManagement.socialAffairs].all (fun matter =>

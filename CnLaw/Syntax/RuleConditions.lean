@@ -1392,6 +1392,66 @@ instance [ConditionEvidence.{u} Facts Input] :
   evaluate query facts := query.tree.queryRule query.model query.field
     facts.scope facts.facts (agreement := none)
 
+/-- Paired evidence has a certified source map. Keeping this case result
+as a status retains the existing kernel proof for arbitrary providers,
+rather than rechecking applicability by a decision on supplied facts. -/
+structure PairedRuleCase where
+  scope : FactStatus
+  observe : ObjectId → ObjectId → FactStatus
+
+instance :
+    SourceQueryEvaluation.{u} (RulePair.Rule (FactStatus × (ObjectId → FactStatus)) Effect FactStatus)
+      PairedRuleCase (Except ConditionError FactStatus) where
+  evaluate query facts :=
+    if valid : (query.tree.matchesReading query.reading &&
+        (query.tree.pairedObjectBindings (sourceNode query.name)).toOption.isSome) = true then
+      .ok (query.tree.derivePairedQuery query.model query.field facts.scope valid facts.observe)
+    else .error .invalidScope
+
+/-- Once the static source map is certified by the kernel, the public
+evaluation is definitionally the same observed rule. Proofs about all case
+facts need not normalize an entire structural error branch. -/
+theorem SourceQuery.evaluatePaired_eq
+    (query : SourceQuery Component (RulePair.Rule (FactStatus × (ObjectId → FactStatus)) Effect FactStatus))
+    (facts : PairedRuleCase)
+    (valid : (query.tree.matchesReading query.reading &&
+      (query.tree.pairedObjectBindings (sourceNode query.name)).toOption.isSome) = true) :
+    query.evaluate facts = .ok
+      (query.tree.derivePairedQuery query.model query.field facts.scope valid facts.observe) := by
+  change (if h : _ = true then _ else _) = _
+  rw [dif_pos valid]
+
+/-- The authority of a selected content clause is the overt subject of
+its actual governing verb. A relative, adverbial or other unmodeled
+attachment cannot inherit an outer authority. -/
+private def SourceQuery.governingSubject? (query : SourceQuery Component Value) : Option ObjectId := do
+  let some (path, _, _) := (query.tree.ruleOccurrence (sourceNode query.name)).toOption | none
+  let some clause := query.tree.enclosingClauseAt? path | none
+  if clause.depth == 0 then return ← ClauseTree.subjectObject? query.tree clause
+  let some selected := query.tree.subtreeAt clause | none
+  guard (selected.value.cat.dependency == some .ccomp || selected.value.cat.dependency == some .xcomp)
+  let parentPath : GornAddress := ⟨clause.toList.dropLast⟩
+  let some parent := query.tree.subtreeAt parentPath | none
+  guard (parent.value.cat.linguistic == some (.lex .VERB))
+  let some outer := query.tree.enclosingClauseAt? parentPath | none
+  ClauseTree.subjectObject? query.tree outer
+
+/-- The actual party and independently assessable case observations.
+The source's stipulated authority is resolved from the clause, never supplied
+by the author of the query or guessed from an identity spelling. -/
+structure ScopedAuthorityCase where
+  scope : FactStatus
+  party : ObjectId
+  evidence : ScopedPredicateEvidence
+
+instance :
+    SourceQueryEvaluation.{u} (RulePair.Rule (FactStatus × (ObjectId → FactStatus)) Effect FactStatus)
+      ScopedAuthorityCase (Except ConditionError (ConditionalConclusion Effect)) where
+  evaluate query facts := do
+    let some authority := query.governingSubject? | throw .invalidScope
+    query.tree.queryRule query.model query.field
+      (Observation.partyScope facts.scope authority facts.party) facts.evidence (agreement := none)
+
 structure QualifiedMemberCase where
   scope : FactStatus
   observe : ObjectId → ObjectId → FactStatus

@@ -116,7 +116,7 @@ formalized_article article11
       | VERB "允许" =>
           model permissionModality : NKind := .permission =>
             { explanation := "旧版是有条件允许，不推定个案已经获批。" }
-      | S model permission := permitPrivateEconomy.permissionModality  -- AI 层级原文：从句｜私营经济在法律规定的范围内存在和发展
+      | S .ccomp model permission := permitPrivateEconomy.permissionModality  -- AI 层级原文：从句｜私营经济在法律规定的范围内存在和发展
         | NOUN .nsubj condition privateHead export_term privateEconomyTerm  -- AI 层级原文：名词短语｜私营经济
           | ADJ "私营" =>
               model privateCharacter : ObjectId := ⟨"cn.constitution.art11.privateCharacter"⟩ =>
@@ -154,12 +154,7 @@ formalized_article article11
             | VERB "发展" .conj =>
                 model development : ObjectId := ⟨"cn.constitution.art11.privateDevelopment"⟩ =>
                   { explanation := "发展也在允许的范围内，不增加获得资助的权利。" }
-      , { description := "存在、发展共受法律范围限制，不替代经营许可或个案审批。",
-          formalization := fun node =>
-            model permissionFromSource :=
-              (ClauseTree.scopedPredicateQuery permitPrivateEconomy.syntax permitPrivateEconomy.model
-                (clause_field permitPrivateEconomy.model.Shape.permission)
-                permitPrivateEconomy.permittingState) => node }
+      , { description := "存在、发展共受法律范围限制，不替代经营许可或个案审批。" }
     | PUNCT "。"
 
   | S marketComponent source 11 "1" retained_from .amended1999
@@ -805,24 +800,45 @@ private def withoutLegalMarker (tree : ClauseTree ReviewTypeBinding) : ClauseTre
     if statute == individualSupplement.individualScopeLaw &&
       rule == individualSupplement.individualScopePrescription && scope == individualSupplement.individualScope
     then .established else .negated) == .established
+-- The old authored query is gone. The actual generated entry derives the
+-- governing authority from the clausal complement and its overt subject.
+private def privatePermissionStatus (party : CnLaw.Objects.ObjectId) (scope : Organization.FactStatus)
+    (belongs : CnLaw.Objects.ObjectId → Organization.FactStatus)
+    (covers : CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → Organization.FactStatus)
+    (conduct : CnLaw.Objects.ObjectId → Organization.FactStatus) : Option Organization.FactStatus :=
+  (permitPrivateEconomy.permission.query.evaluate (⟨scope, party, ⟨belongs, covers, conduct⟩⟩ : ScopedAuthorityCase)).toOption.map (·.status)
+
 #guard [permitPrivateEconomy.existence, permitPrivateEconomy.development].all (fun branch =>
-  permitPrivateEconomy.permissionFromSource permitPrivateEconomy.permittingState .established
+  privatePermissionStatus permitPrivateEconomy.permittingState .established
     (fun key => if key == permitPrivateEconomy.privateEconomy then .established else .negated)
     (fun _ _ _ => .established)
-    (fun key => if key == branch then .established else .negated) == .established)
-#guard permitPrivateEconomy.permissionFromSource permitPrivateEconomy.permittingState .established
-  (fun _ => .established) (fun _ _ _ => .undetermined) (fun _ => .established) == .undetermined
-#guard permitPrivateEconomy.permissionFromSource ⟨"fixture.otherAuthority"⟩ .established
-  (fun _ => .established) (fun _ _ _ => .established) (fun _ => .established) == .negated
+    (fun key => if key == branch then .established else .negated) == some .established)
+#guard privatePermissionStatus permitPrivateEconomy.permittingState .established
+  (fun _ => .established) (fun _ _ _ => .undetermined) (fun _ => .established) == some .undetermined
+#guard privatePermissionStatus ⟨"fixture.otherAuthority"⟩ .established
+  (fun _ => .established) (fun _ _ _ => .established) (fun _ => .established) == some .negated
+
+-- Only an actual content-clause edge can borrow the governing party.
+#guard
+  let query := permitPrivateEconomy.permission.query
+  let changed : ClauseTree ReviewTypeBinding := query.tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``permitPrivateEconomy.permission then node.withDependency .acl else node
+  changed.components.map (·.text) == query.tree.components.map (·.text) &&
+  (match ({ query with tree := changed }).evaluate
+    (⟨.established, permitPrivateEconomy.permittingState,
+      ⟨fun _ => .established, fun _ _ _ => .established, fun _ => .established⟩⟩ : ScopedAuthorityCase) with
+   | .error .invalidScope => true
+   | _ => false)
 
 -- Protection for one historical form cannot supply the other form's scope.
-#guard permitPrivateEconomy.permissionFromSource permitPrivateEconomy.permittingState .established
+#guard privatePermissionStatus permitPrivateEconomy.permittingState .established
   (fun _ => .established)
   (fun statute prescription scope =>
     if statute == individualSupplement.individualScopeLaw &&
       prescription == individualSupplement.individualScopePrescription &&
       scope == individualSupplement.individualScope then .established else .negated)
-  (fun _ => .established) == .negated
+  (fun _ => .established) == some .negated
 
 #guard marketComponent.componentTarget.subject == marketComponent.marketEconomy
 #guard marketComponent.componentTarget.property.2.1 != individualSupplement.supplementRelation
@@ -1053,7 +1069,7 @@ open CnLaw.Syntax CnLaw.Organization in
 private def privateCaseAgreement (who : FactStatus) : Bool :=
   let states := [FactStatus.established, .negated, .undetermined]
   states.all fun basis => states.all fun a => states.all fun b =>
-    permitPrivateEconomy.permissionFromSource permitPrivateEconomy.permittingState .established
+    privatePermissionStatus permitPrivateEconomy.permittingState .established
       (fun object => if object == permitPrivateEconomy.privateHead then who else .negated)
       (fun law provision scope =>
         if law == permitPrivateEconomy.privateScopeLaw &&
@@ -1062,7 +1078,7 @@ private def privateCaseAgreement (who : FactStatus) : Bool :=
       (fun action =>
         if action == permitPrivateEconomy.existence then a
         else if action == permitPrivateEconomy.development then b else .negated) ==
-      (who.and basis).and (a.or b)
+      some ((who.and basis).and (a.or b))
 
 #guard privateCaseAgreement .established
 #guard privateCaseAgreement .negated
