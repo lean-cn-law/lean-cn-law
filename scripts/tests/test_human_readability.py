@@ -144,6 +144,54 @@ def _is_word(ch: str) -> bool:
 FENCE_OPEN_RE = re.compile(r"^[ \t]*(?:>[ \t]*)*(`{3,}|~{3,})(.*)$")
 CODE_SPAN_RE = re.compile(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)")
 BOLD_RE = re.compile(r"(?<!\*)\*\*(?!\*)(?!\s)(.+?)(?<!\s)(?<!\*)\*\*(?!\*)")
+DETAILS_OPEN_RE = re.compile(r"(?i)^ {0,3}<details(?:\s+[^<>]*)?>(?:[ \t]*<summary>[^<>]*</summary>)?[ \t]*$")
+DETAILS_CLOSE_RE = re.compile(r"(?i)^ {0,3}</details>[ \t]*$")
+SUMMARY_CLOSE_RE = re.compile(r"(?i)</summary>[ \t]*$")
+GFM_BLOCK_MARKDOWN_RE = re.compile(r"^[ \t]*(?:#{1,6}[ \t]|[-*+][ \t]|\d+[.)][ \t]|\|.*\||>|`{3,}|~{3,}|\*\*|\S.*\*\*)")
+
+
+def find_details_markdown_errors(text: str) -> list[tuple[int, str]]:
+    """Detect unclosed/orphan `<details>` blocks and missing blank lines after `</summary>`."""
+    errors: list[tuple[int, str]] = []
+    raw_lines = text.splitlines()
+    fence_char: str | None = None
+    fence_len = 0
+    open_stack: list[int] = []
+    for idx, line in enumerate(raw_lines):
+        lineno = idx + 1
+        if fence_char is not None:
+            if re.match(rf"^[ \t]*(?:>[ \t]*)*{re.escape(fence_char)}{{{fence_len},}}[ \t]*$", line):
+                fence_char = None
+                fence_len = 0
+            continue
+        fm = FENCE_OPEN_RE.match(line)
+        if fm:
+            marker, info = fm.group(1), fm.group(2)
+            if not (marker[0] == "`" and "`" in info):
+                fence_char = marker[0]
+                fence_len = len(marker)
+                continue
+        if DETAILS_OPEN_RE.match(line):
+            open_stack.append(lineno)
+        elif DETAILS_CLOSE_RE.match(line):
+            if not open_stack:
+                errors.append((lineno, "多余的 `</details>`（缺少配对的 `<details>`）"))
+            else:
+                open_stack.pop()
+        if SUMMARY_CLOSE_RE.search(line) and open_stack and idx + 1 < len(raw_lines):
+            # In CommonMark Type 6 HTML blocks, any non-blank run (including HTML comments)
+            # immediately after `</summary>` keeps the HTML block open and breaks GFM Markdown.
+            j = idx + 1
+            while j < len(raw_lines) and raw_lines[j].strip() and not DETAILS_CLOSE_RE.match(raw_lines[j]):
+                if GFM_BLOCK_MARKDOWN_RE.match(raw_lines[j]):
+                    errors.append(
+                        (j + 1, "`</summary>` 后须保留至少一行空行，否则 GFM 标题/列表/表格/粗体将渲染失效")
+                    )
+                    break
+                j += 1
+    for open_lineno in open_stack:
+        errors.append((open_lineno, "未闭合的 `<details>`（缺少配对的 `</details>`）"))
+    return errors
 
 
 def find_commonmark_bold_flanking_errors(text: str) -> list[tuple[int, str, str]]:
@@ -239,6 +287,10 @@ def find_draft_readability_issues(text: str) -> list[str]:
     # 3. CommonMark bold flanking errors
     for lineno, side, snippet in find_commonmark_bold_flanking_errors(text):
         issues.append(f"L{lineno} [CommonMark 粗体粘连 ({side})] {snippet}")
+
+    # 4. GFM <details>/<summary> structure and mandatory blank line after </summary>
+    for lineno, reason in find_details_markdown_errors(text):
+        issues.append(f"L{lineno} [GFM 折叠块格式] {reason}")
 
     return issues
 
@@ -407,14 +459,22 @@ class HumanReadabilityGuardTests(unittest.TestCase):
         clear_skill = (ROOT / ".agents/skills/lean-cn-law-clear-writing/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("私聊语境防火墙", clear_skill)
         self.assertIn("--check-draft", clear_skill)
+        self.assertIn("<details>", clear_skill)
+        self.assertIn("人类读者可直接跳过", clear_skill)
 
         pr_tpl = (ROOT / ".github/PULL_REQUEST_TEMPLATE.md").read_text(encoding="utf-8")
         self.assertIn("方案 A / 方案 1", pr_tpl)
+        self.assertIn("<details>", pr_tpl)
+        self.assertIn("人类读者可直接跳过", pr_tpl)
+        self.assertEqual(find_details_markdown_errors(pr_tpl), [])
 
         # Standard PR review output template must use self-explanatory Chinese labels,
         # not bare single-letter track codes (S/K/E/W/G) or unexplained English headers.
         pr_protocol = (ROOT / ".agents/skills/lean-cn-law-pr-review/protocol.md").read_text(encoding="utf-8")
         sec1 = pr_protocol.split("## 一、", 1)[1].split("## 二、", 1)[0]
+        self.assertIn("<details>", sec1)
+        self.assertIn("人类读者可直接跳过", sec1)
+        self.assertEqual(find_details_markdown_errors(pr_protocol), [])
         for expected in (
             "### 独立 PR 审查（`<40位小写十六进制HEAD SHA>`）",
             "**审查范围**：",
@@ -474,13 +534,47 @@ class HumanReadabilityGuardTests(unittest.TestCase):
         )
         self.assertEqual(find_draft_readability_issues(side_by_side), [])
 
-        # Negative control 2: clean self-contained PR body passes via --check-draft helper
+        # Negative control 2: clean self-contained PR body (both multi-line and single-line <details><summary>) passes
         clean_pr = (
             "## 变更摘要\n"
             "1. **官网全站页脚（通栏圆形头像墙 + 一键展开姓名胶囊）**\n"
-            "2. **GitHub 双语 README（流式头像墙 + 原生折叠字母名录）**\n"
+            "2. **GitHub 双语 README（流式头像墙 + 原生折叠字母名录）**\n\n"
+            "<details>\n"
+            "<summary>以下供 AI Agent 查阅，人类读者可直接跳过</summary>\n\n"
+            "- **改动文件**：`site/index.html`\n\n"
+            "</details>\n"
+        )
+        single_line_details_pr = (
+            "简要说明改动。\n\n"
+            "<details><summary>以下供 AI Agent 查阅，人类读者可直接跳过</summary>\n\n"
+            "- **改动文件**：`site/index.html`\n\n"
+            "</details>\n"
         )
         self.assertEqual(find_draft_readability_issues(clean_pr), [])
+        self.assertEqual(find_draft_readability_issues(single_line_details_pr), [])
+
+        # GFM <details> errors: missing blank line after </summary> (even across HTML comment) and unclosed/orphan tags
+        bad_details_no_blank = (
+            "简要说明改动。\n\n"
+            "<details>\n"
+            "<summary>以下供 AI Agent 查阅，人类读者可直接跳过</summary>\n"
+            "### 标题紧贴 summary 会渲染失效\n"
+            "</details>\n"
+        )
+        bad_details_comment_no_blank = (
+            "简要说明改动。\n\n"
+            "<details>\n"
+            "<summary>以下供 AI Agent 查阅，人类读者可直接跳过</summary>\n"
+            "<!-- comment without blank line keeps HTML block open -->\n"
+            "### 标题依然会渲染失效\n"
+            "</details>\n"
+        )
+        self.assertTrue(any("GFM 折叠块格式" in item for item in find_draft_readability_issues(bad_details_no_blank)))
+        self.assertTrue(any("GFM 折叠块格式" in item for item in find_draft_readability_issues(bad_details_comment_no_blank)))
+        bad_details_unclosed = "<details>\n<summary>明细</summary>\n\n正文未闭合\n"
+        self.assertTrue(any("未闭合" in item for item in find_draft_readability_issues(bad_details_unclosed)))
+        bad_details_orphan = "说明\n</details>\n"
+        self.assertTrue(any("多余" in item for item in find_draft_readability_issues(bad_details_orphan)))
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp) / "draft.md"
             p.write_text(clean_pr, encoding="utf-8", newline="\n")

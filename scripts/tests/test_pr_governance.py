@@ -1234,6 +1234,17 @@ class DuplicateCommentTests(unittest.TestCase):
         self.assertIn("当前没有检测到", cleared)
         self.assertNotIn("- #", cleared)
 
+        # More than 3 overlapping PRs fold into a GFM <details> block while keeping all entries intact.
+        many = {
+            n: {"statutes": ["刑法"], "files": []}
+            for n in (11, 12, 13, 14)
+        }
+        folded = pg.render_duplicate_comment(many)
+        self.assertIn("检测到 4 个可能与本 PR 重叠的开放 PR", folded)
+        self.assertIn("<details>\n<summary>展开全部 4 个可能重叠的开放 PR（供 AI Agent 查阅，人类读者可直接跳过）</summary>\n\n- #11：", folded)
+        self.assertIn("- #14：同一部法律 《刑法》", folded)
+        self.assertIn("\n\n</details>", folded)
+
     def test_creates_comment_once_without_touching_human_comments(self):
         matches = {8: {"statutes": ["海商法"], "files": []}}
         comments = [
