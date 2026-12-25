@@ -419,24 +419,18 @@ class ArticleBoundary(unittest.TestCase):
                              [(CHAPTER + "002-Query.lean", 3)])
 
     def test_production_requires_indented_subtrees(self):
-        with tempfile.TemporaryDirectory() as folder:
-            root = Path(folder)
-            path = CHAPTER + "Fixture.lean"
-            (root / path).parent.mkdir(parents=True)
-            lines = [
-                "| ([hidden])",
-                "| ((| NOUN\n        | ADJ \"平等\"))",
-                "| (hidden)",
-            ]
-            (root / path).write_text(
-                "import CnLaw.Kernel.Syntax.Article\nformalized_article demo retained_from .amended2004 where\n"
-                "  | S sample source 2 \"1\"\n    | NOUN .adjunction through .amended2004\n"
-                '      | ADJ "平等"\n    | NOUN .adjunction retained_from .amended2018\n'
-                '      | ADJ "平等"\n    ' + "\n    ".join(lines) + "\n"
-                "/- CNLAW-EMBEDDED-TESTS\n    | (hidden)\nCNLAW-END-TESTS -/\n")
-            rows = outside_commands([path], root)
-            self.assertEqual([row["command"] for row in rows], lines)
-            self.assertEqual(len(list(violations(rows, {}))), 3)
+        driver = r'''import CnLaw.Kernel.Syntax.Article
+open Lean Elab Command
+run_cmd do
+  let env ← getEnv
+  for source in ["| ([hidden])", "| ((| NOUN\n        | ADJ \"平等\"))", "| (hidden)"] do
+    if (Parser.runParserCategory env `articleIndentedLine source).isOk then
+      throwError "removed opaque author node still parses: {source}"
+  unless (Parser.runParserCategory env `articleIndentedLine "| NOUN \"平等\"").isOk do
+    throwError "native word node must still parse"
+'''
+        subprocess.run(["lake", "env", "lean", "--stdin"], input=driver,
+                       cwd=ROOT, encoding="utf-8", check=True)
 
     def test_only_unified_node_model_parses(self):
         driver = r'''import CnLaw.Kernel.Syntax.Article

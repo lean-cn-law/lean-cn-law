@@ -668,11 +668,6 @@ partial def lowerRetainedLine (inlineModel : Bool) (defaults editions : TSyntax 
       | none => `(articleIndentedLine| | $tag:ident $text:str $[. $dep:ident]?)
     let child ← lowerIndentedLine plain
     restrict window (← `(RetainedNode.fixed (ltree% $child)))
-  | `(articleIndentedLine| | ([$branches:term,*])) =>
-    for branch in branches.getElems do
-      unless containsVersionedNode branch.raw do
-        Macro.throwErrorAt branch "all alternatives must specify an edition range"
-    `(RetainedNode.byEdition $defaults [$branches,*])
   | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $exports:articlePhraseExport* $[($name:ident := $relation:term)]? $children:articleIndentedLine* $[, $review:term]?) => do
     if let some window := window then
       let plain ← `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $exports:articlePhraseExport* $[($name:ident := $relation:term)]? $children:articleIndentedLine* $[, $review:term]?)

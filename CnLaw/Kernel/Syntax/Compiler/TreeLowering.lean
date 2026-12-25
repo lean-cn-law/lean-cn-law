@@ -10,7 +10,6 @@ declare_syntax_cat articleEditionScope
 syntax " inserted_from " term:max (&" through " term:max)? : articleEditionScope
 syntax " retained_from " term:max (&" through " term:max)? : articleEditionScope
 declare_syntax_cat articleIndentedLine
-syntax (name := articleOpaqueLine) "|" "(" term ")" : articleIndentedLine
 declare_syntax_cat articleNodeWindow (behavior := symbol)
 syntax (name := articleNodeWindowRetainedFrom)
   &" retained_from " term:max (&" through " term:max)? : articleNodeWindow
@@ -457,7 +456,8 @@ def inheritParentRelation (parent : Option IndentedParentRelation)
         let $marker : CnLaw.LegalModel.SourceComponent CnLaw.LegalModel.ReviewTypeBinding :=
           { text := spelling, category := "", value := $binding, $fields,* }
         ClauseTree.word $withOwner))
-      `(articleIndentedLine| | ($node))
+      -- An internally bound structural marker is not an author-facing tree form.
+      return ⟨Syntax.node line.raw.getHeadInfo `CnLaw.Syntax.internalBoundLine #[node.raw]⟩
     | none => Macro.throwErrorAt line "an inherited relation requires one relation on the direct parent"
   | _ => pure line
 
@@ -1423,6 +1423,9 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
     MacroM (TSyntax `labelledTree × Array (List ConditionSlot)) := do
   let plain := fun (tree : MacroM (TSyntax `labelledTree)) => do
     return (← tree, (#[] : Array (List ConditionSlot)))
+  if line.raw.isOfKind `CnLaw.Syntax.internalBoundLine then
+    let node : TSyntax `term := ⟨line.raw[0]⟩
+    return ← plain `(labelledTree| ($node))
   match line with
   | `(articleIndentedLine| | $tag:ident $text:str [- $depth:num]
         $[, $note:term]?) =>
@@ -1436,7 +1439,6 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
     let marker ← `(articleIndentedLine| | $tag $text [] $[at_slot $slot]? $[, $note]?)
     lowerLineWithEvidence (← inheritParentRelation (some selected) marker) mapping ancestors path
       (retainedFields := retainedFields)
-  | `(articleIndentedLine| | ($node:term)) => plain `(labelledTree| ($node))
   | `(articleIndentedLine| | $tag:ident $text:str [$reference:ident]
         $[at_slot $anchor:ident]? , $annotation:term) => do
     let pos := mkIdentFrom tag (`UD.UPOS ++ tag.getId)

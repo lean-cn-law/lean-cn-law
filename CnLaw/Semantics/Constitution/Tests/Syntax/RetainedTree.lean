@@ -10,13 +10,6 @@ open CnLaw.Semantics.OrganizationAuthority
 private def fixed (pos : UD.UPOS) (text : String) : RetainedNode Edition ReviewTypeBinding :=
   RetainedNode.fixed (ClauseTree.writtenToken pos text)
 
-private def namedNode (text : String) (slot : Lean.Name) : ClauseTree ReviewTypeBinding :=
-  let plain := ClauseTree.writtenToken .NOUN text
-  match plain.components with
-  | [payload] => ClauseTree.writtenTokenUsing .NOUN text (fun _ =>
-      ClauseTree.named ⟨slot, .nominal⟩ payload)
-  | _ => plain
-
 private def older := "国家行政机关、审判机关、检察机关都由人民代表大会产生，对它负责，受它监督。"
 private def newer := "国家行政机关、监察机关、审判机关、检察机关都由人民代表大会产生，对它负责，受它监督。"
 
@@ -37,20 +30,26 @@ private def organizationAt (node : ClauseTree ReviewTypeBinding) : Option (List 
     | `procuratorate => some peopleProcuratorateType
     | _ => none)
 
-private def article3Plan : RetainedInterpretation Edition ReviewTypeBinding (List OrgType) :=
-  ⟨"选择机关类型", "检验逐版的实际节点。", fun _ => organizationAt, [.literal]⟩
-
 formalized_article article3Prototype retained_from .enacted1982 where
-  | S organsPrototype source 3 "3" article3Plan
-    | NOUN
-      | (namedNode "国家行政机关" `administration)
+  | S organsPrototype source 3 "3"
+      ({ conclusion := "选择机关类型", scopeNote := "检验逐版的实际节点。", value := some members })
+    | NOUN as members
+      | NOUN "国家行政机关" =>
+          model administration : OrgType := stateAdministrativeType =>
+            { explanation := "核对实际版次节点。", value := .term administration }
       | PUNCT "、"
       | NOUN retained_from .amended2018
-        | (namedNode "监察机关" `supervision)
+        | NOUN "监察机关" =>
+            model supervision : OrgType := supervisionType =>
+              { explanation := "核对实际版次节点。", value := .term supervision }
         | PUNCT "、"
-      | (namedNode "审判机关" `court)
+      | NOUN "审判机关" =>
+          model court : OrgType := peopleCourtType =>
+            { explanation := "核对实际版次节点。", value := .term court }
       | PUNCT "、"
-      | (namedNode "检察机关" `procuratorate)
+      | NOUN "检察机关" =>
+          model procuratorate : OrgType := peopleProcuratorateType =>
+            { explanation := "核对实际版次节点。", value := .term procuratorate }
     | ADV "都"
     | ADP "由"
     | PROPN "人民代表大会"
@@ -133,9 +132,6 @@ private def article4Evidence (e : Edition) : Option ConceptReading := do
 private def auditEditions : List Edition :=
   [.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018]
 
-private def fixtureTerm (key : Lean.Name) (text : String) : ClauseTree ReviewTypeBinding :=
-  ClauseTree.terminology (ClauseTree.writtenToken .NOUN text) ⟨key⟩ true []
-
 formalized_article article4Prototype retained_from .enacted1982 where
   | S relationsPrototype source 4 "1"
       ({ conclusion := "各版原文只由正式树产生。", scopeNote := "独立回归校对档案。", value := some () })
@@ -155,8 +151,12 @@ formalized_article article4Prototype retained_from .enacted1982 where
         | NOUN "平等"
         | NOUN "团结"
         | NOUN "互助"
-        | (fixtureTerm `harmony "和谐")
-      | (fixtureTerm `relation "关系")
+        | NOUN "和谐" export_term harmony =>
+            model harmonyValue : String := "和谐" =>
+              { explanation := "只核对术语出现位置。", value := .term harmonyValue }
+      | NOUN "关系" export_term relation =>
+          model relationValue : String := "关系" =>
+            { explanation := "只核对术语出现位置。", value := .term relationValue }
     | PUNCT "。"
 
 private def article4Check (e : Edition) := (article4Prototype e).head?
@@ -180,9 +180,9 @@ private def editionOccurrences (e : Edition) :=
   (relationsPrototype.termOccurrencesAt e).map fun row =>
     (row.term.declaration, row.spelling, row.firstToken, row.source.provision.edition)
 
-#guard editionOccurrences .enacted1982 == [(`relation, "关系", 10, "1982-12-04")]
+#guard editionOccurrences .enacted1982 == [(relationsPrototype.relation.declaration, "关系", 10, "1982-12-04")]
 #guard editionOccurrences .amended2018 ==
-  [(`harmony, "和谐", 8, "2018-03-11"), (`relation, "关系", 9, "2018-03-11")]
+  [(relationsPrototype.harmony.declaration, "和谐", 8, "2018-03-11"), (relationsPrototype.relation.declaration, "关系", 9, "2018-03-11")]
 #guard (editionOccurrences .amended1980).isEmpty
 
 #guard article3Prototype.reviewProjection.sentences.length == 6
@@ -216,9 +216,15 @@ formalized_article invalidCandidate retained_from .amended2004 where
   | S candidateSentence source 4 "1" candidatePlan
     | NOUN
       | NOUN retained_from .amended2018
-        | (fixtureTerm `harmony "和谐")
-      | (fixtureTerm `society "社会")
-      | (fixtureTerm `relation "关系")
+        | NOUN "和谐" export_term harmony =>
+            model harmonyValue : String := "和谐" =>
+              { explanation := "只核对术语出现位置。", value := .term harmonyValue }
+      | NOUN "社会" export_term society =>
+          model societyValue : String := "社会" =>
+            { explanation := "只核对术语出现位置。", value := .term societyValue }
+      | NOUN "关系" export_term relation =>
+          model relationValue : String := "关系" =>
+            { explanation := "只核对术语出现位置。", value := .term relationValue }
       , { description := "错误：两版共用的说明引用晚版节点。"
           syntaxCandidates := [{ key := some `lateAttachment, modifiers := [[`society]], fromTargets := [`relation], target := `harmony, reason := "测试" }] }
     | PUNCT "。"
@@ -228,7 +234,9 @@ formalized_article attachedClause retained_from .amended2004 where
   | S clauseSentence source 4 "1" candidatePlan
     | S .adjunction
       | NOUN retained_from .amended2018
-        | (fixtureTerm `harmony "和谐")
+        | NOUN "和谐" export_term harmony =>
+            model harmonyValue : String := "和谐" =>
+              { explanation := "只核对术语出现位置。", value := .term harmonyValue }
       | NOUN export_term socialRelation ["社会", "关系"]
         | NOUN "社会"
         | NOUN "关系"
@@ -250,7 +258,9 @@ formalized_article invalidSegments retained_from .amended2004 where
   | S segmentSentence source 4 "1" candidatePlan
     | S .projection
       | NOUN retained_from .amended2018
-        | (fixtureTerm `harmony "和谐")
+        | NOUN "和谐" export_term harmony =>
+            model harmonyValue : String := "和谐" =>
+              { explanation := "只核对术语出现位置。", value := .term harmonyValue }
       | NOUN export_term broken ["社会", "错误"]
         | NOUN "社会"
         | NOUN "关系"
