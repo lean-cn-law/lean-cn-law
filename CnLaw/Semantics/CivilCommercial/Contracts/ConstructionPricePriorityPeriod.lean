@@ -333,15 +333,15 @@ inductive PeriodClause where
     (variants := [(fun s => s.replace "二十四时" "十二时", none)])
 
 -- 日期计算不依赖引文编号，另核对模型实际使用的法源，防止条号或版次漂移。
-#guard rawPriorityEndModel.reading.source.provision ==
-  ⟨.registered "construction_contract_interp1", "2020-12-25", .ordinary 41, "1"⟩
-#guard checkPriorityPeriodModel.reading.source.provision == rawPriorityEndModel.reading.source.provision
-#guard [200, 201, 202, 204].all fun n =>
+example : (rawPriorityEndModel.reading.source.provision ==
+  ⟨.registered "construction_contract_interp1", "2020-12-25", .ordinary 41, "1"⟩) = true := by decide
+example : (checkPriorityPeriodModel.reading.source.provision == rawPriorityEndModel.reading.source.provision) = true := by decide
+example : ([200, 201, 202, 204].all fun n =>
   rawPriorityEndModel.reading.supporting.any fun s =>
-    s.source.provision == ⟨.registered "cn_03_001", "2020-05-28", .ordinary n, "1"⟩
-#guard priorityEndModel.reading.source.provision ==
-  ⟨.registered "cn_03_001", "2020-05-28", .ordinary 203, "1"⟩
-#guard checkPriorityPeriodModel.reading.supporting.any fun s =>
-  s.source.provision == ⟨.registered "cn_03_001", "2020-05-28", .ordinary 203, "2"⟩
+    s.source.provision == ⟨.registered "cn_03_001", "2020-05-28", .ordinary n, "1"⟩) = true := by decide
+example : (priorityEndModel.reading.source.provision ==
+  ⟨.registered "cn_03_001", "2020-05-28", .ordinary 203, "1"⟩) = true := by decide
+example : (checkPriorityPeriodModel.reading.supporting.any fun s =>
+  s.source.provision == ⟨.registered "cn_03_001", "2020-05-28", .ordinary 203, "2"⟩) = true := by decide
 
 end CnLaw.Semantics.ConstructionPricePriority
