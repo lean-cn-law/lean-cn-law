@@ -4675,16 +4675,34 @@ private def directCopularOrder? (children : Array (TSyntax `articleIndentedLine)
   (directRoleOrder? children #[[`nsubj, `csubj], [`nominalPredicate], [`cop]]).map
     (·.extract 0 2)
 
+/-- Composition follows the actual marked roles of a direct
+constituent. A nominal modifier qualifies its head; a complement is the
+content of its governing predicate. The chosen model constructor, not
+this syntax operation, decides the resulting legal meaning. -/
+private def directCompositionOrder? (category : Name)
+    (children : Array (TSyntax `articleIndentedLine)) : Option (Array Nat) :=
+  if category == `S then
+    (directClauseOrder? children).orElse (fun _ => directCopularOrder? children)
+  else if category == `NOUN then
+    directRoleOrder? children #[[`nominalPredicate], [`amod, `nmod, `compound]]
+  else if category == `VERB then
+    directRoleOrder? children #[[`xcomp, `ccomp], [`verbalPredicate]]
+  else none
+
 /-- Compose immediate models only. A single adjunct and its head bind
 in head–modifier order independently of their surface order. -/
 private def fixedApplication (mapping : Name) (op : TSyntax `term)
     (children : Array (TSyntax `articleIndentedLine)) (subject : Option (TSyntax `ident))
-    (selected : Std.HashMap Nat (TSyntax `term) := {}) (clause : Bool := false) : MacroM (TSyntax `term) := do
+    (selected : Std.HashMap Nat (TSyntax `term) := {}) (category : Name := .anonymous) : MacroM (TSyntax `term) := do
   unless op.raw.isIdent && children.size >= 2 do
     Macro.throwErrorAt op "expected a function on direct named operands"
   let mut args := #[]
   let mut seen : NameSet := {}
-  let roleOrder := if clause then (directClauseOrder? children).orElse (fun _ => directCopularOrder? children) else none
+  -- An externally supplied subject selects the existing actor/action/target
+  -- composition. Its action is the governing verbal head, not its content.
+  let roleOrder := if subject.isSome && category == `VERB then
+      directRoleOrder? children #[[`verbalPredicate], [`xcomp, `ccomp]]
+    else directCompositionOrder? category children
   let order := roleOrder.getD (Array.range children.size)
   for i in order do
     let line := children[i]!
@@ -4709,7 +4727,7 @@ private def fixedApplication (mapping : Name) (op : TSyntax `term)
       | _ => Macro.throwErrorAt line "ambiguous phrase operand"
     args := args.push arg
   if args.size < 2 then Macro.throwErrorAt op "expected two or more semantic operands"
-  if let #[a, b] := children then
+  if roleOrder.isNone then if let #[a, b] := children then
     let modifier := fun (c : TSyntax `articleIndentedLine) =>
       match c with
       | `(articleIndentedLine| | $_:ident $_:str . $rel:ident => $_:term) =>
@@ -5244,7 +5262,7 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
             memberBindings c) target
         else if tag.getId == `S && (directClauseOrder? children).isSome then
           let op ← `(PredicateArguments.mk)
-          let frame ← fixedApplication mapping op children none (clause := true)
+          let frame ← fixedApplication mapping op children none (category := `S)
           match target with
           | none => pure frame
           | some ty => `(($frame : $ty))
@@ -5343,7 +5361,7 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
             | some _ => pure value
             | none => do
               unless exports.size == 1 do Macro.throwErrorAt spec "ambiguous phrase operation"
-              fixedApplication mapping value children (if tag.getId == `VERB then subject else none) (clause := tag.getId == `S)
+              fixedApplication mapping value children (if tag.getId == `VERB then subject else none) (category := tag.getId)
           let resultType ← nodeValueType ty application
           child ← `(model $[$generatedOutput:generatedModelOutput]? $id:ident : $resultType := $application => $child:term)
       | _ => Macro.throwErrorAt spec "invalid phrase term export"
@@ -5669,7 +5687,7 @@ private partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articl
       if inlineModel && tag.getId == `S && !children.any (fun c => containsVersionedNode c.raw) &&
           (directClauseOrder? children).isSome then
         let op ← `(PredicateArguments.mk)
-        let frame ← fixedApplication .anonymous op children none (clause := true)
+        let frame ← fixedApplication .anonymous op children none (category := `S)
         let value ← match operandType with
           | none => pure frame
           | some ty => `(($frame : $ty))
@@ -5690,8 +5708,10 @@ private partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articl
     | `(articlePhraseExport| model $id:ident $[: $ty:term]? := $rhs:term) =>
       let value ← match ty with
         | none =>
-          if inlineModel && windows.isEmpty && rhs.raw.isIdent &&
-              children.any (fun child => (unnamedCoordination? child).isSome) then
+          if inlineModel && rhs.raw.isIdent &&
+              ((!children.any (fun c => containsVersionedNode c.raw) &&
+                (directCompositionOrder? tag.getId children).isSome) ||
+               (windows.isEmpty && children.any (fun child => (unnamedCoordination? child).isSome))) then
             let mut selected : Std.HashMap Nat (TSyntax `term) := {}
             for i in [:children.size] do
               let child := children[i]!
@@ -5704,7 +5724,7 @@ private partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articl
                     pure (mkIdentFrom child (← MonadQuotation.addMacroScope `selectedMembers))
                   bindings := bindings.push (← selectedCoordination groupId members groupWindows)
                   selected := selected.insert i ⟨groupId.raw⟩
-            fixedApplication .anonymous rhs children none selected (clause := tag.getId == `S)
+            fixedApplication .anonymous rhs children none selected (category := tag.getId)
           else pure rhs
         | some ty => `(($rhs : $ty))
       let members := selectedMembers () ++ (bindings.extract start bindings.size).map (·.name.getId)

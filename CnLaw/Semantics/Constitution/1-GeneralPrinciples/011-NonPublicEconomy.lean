@@ -317,17 +317,16 @@ formalized_article article11
             | NOUN "经济" =>
                 model privateScope := permitPrivateEconomy.privateEconomy =>
                   { explanation := "此句自 1999 年起另列私营经济。" }
-          | NOUN retained_from .amended2004 model other := (extendTo otherScope otherCharacter)
+          | NOUN retained_from .amended2004
             -- AI 层级原文：名词短语｜等非公有制经济
-            | PART "等" =>
-                model extendTo : (ObjectId → ObjectId → ObjectId × ObjectId) := Prod.mk =>
-                  { explanation := "纳入经核属非公有制的其他经济。" }
-            | ADJ "非公有制" =>
-                model otherCharacter := marketComponent.nonPublicCharacter =>
-                  { explanation := "2004 年扩展时的上位所有制性质。" }
-            | NOUN "经济" =>
-                model otherScope := marketComponent.nonPublicEconomy =>
-                  { explanation := "2004 年本句扩到其他经查属非公有制的经济。" }
+            | PART "等", { explanation := "纳入经核属非公有制的其他经济。", value := .fromSyntax }
+            | NOUN model other := Prod.mk  -- AI 层级原文：名词短语｜非公有制经济
+              | ADJ "非公有制" .amod =>
+                  model otherCharacter := marketComponent.nonPublicCharacter =>
+                    { explanation := "2004 年扩展时的上位所有制性质。" }
+              | NOUN "经济" =>
+                  model otherScope := marketComponent.nonPublicEconomy =>
+                    { explanation := "2004 年本句扩到其他经查属非公有制的经济。" }
           | PART "的" =>
               model entitlement :
                 ((ObjectId × Option ObjectId × Option ObjectId) → List ObjectId →

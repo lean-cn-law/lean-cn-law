@@ -25,7 +25,7 @@ formalized_article article70
                (needed : ObjectId → ObjectId → CnLaw.Objects.ObjectRef → (ObjectId × ObjectId) → FactStatus) =>
              (FactStatus.ofBool (actor == issuer)).and
                (if named.contains committee then .established
-                else if joinsOpenClasses && outsideList named committee then needed committee matter category (qualifier requestedAction necessary)
+                else if joinsOpenClasses && outsideList named committee then needed committee matter category qualification
                 else .negated)) })
     | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as issuer =>
         { explanation := "沿用第二条的全国人民代表大会。" }
@@ -72,16 +72,15 @@ formalized_article article70
               model outsideList : (List ObjectId → ObjectId → Bool) :=
                 (fun listed candidate => !listed.contains candidate) =>
                 { explanation := "明列委员会以外的开放范围。" }
-          | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜需要设立的
-            | VERB "需要" =>
-                model necessary : ObjectId := ⟨"cn.constitution.art70.needToEstablishCommittee"⟩ =>
-                  { explanation := "未列名的委员会须有设立需要。" }
-            | VERB "设立" =>
-                model requestedAction : ObjectId := ⟨"cn.constitution.art70.establish"⟩ =>
-                  { explanation := "复指本句设立行为。" }
-            | PART "的" =>
-                model qualifier : (ObjectId → ObjectId → ObjectId × ObjectId) := Prod.mk =>
-                  { explanation := "把设立需要限定到其他专门委员会。" }
+          | S .acl  -- AI 层级原文：从句｜需要设立的
+            | VERB model qualification := Prod.mk  -- AI 层级原文：动词短语｜需要设立
+              | VERB "需要" =>
+                  model necessary : ObjectId := ⟨"cn.constitution.art70.needToEstablishCommittee"⟩ =>
+                    { explanation := "未列名的委员会须有设立需要。" }
+              | VERB "设立" .xcomp =>
+                  model requestedAction := establishment.establish =>
+                    { explanation := "复指本句设立行为。" }
+            | PART "的", { explanation := "把设立需要限定到其他专门委员会。", value := .fromSyntax }
           | NOUN "专门委员会" export_term specialCommitteeTerm =>
               model category : CnLaw.Objects.ObjectRef := (.category ⟨"cn.classification.npc-body"⟩ ⟨"prc.npc.special_committee"⟩) =>
                 { explanation := "开放范围仍限于专门委员会。" }
@@ -199,7 +198,7 @@ end CnLaw.Semantics.Constitution.SpecialCommittees
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«070-SpecialCommittees»
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Organization CnLaw.Objects
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution.SpecialCommittees
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
@@ -227,6 +226,17 @@ private def listed : List ObjectId := [
   ⟨"cn-npc-finance-economy-committee"⟩, ⟨"cn-npc-education-science-culture-health-committee"⟩,
   ⟨"cn-npc-foreign-affairs-committee"⟩, ⟨"cn-npc-overseas-chinese-committee"⟩]
 private def additional : ObjectId := ⟨"not-listed"⟩
+-- The need-to-establish reading attaches to the actual nominal head
+-- and its complement is the same legal establishment action.
+#guard editions.all fun edition =>
+  ((establishment.retainedSyntax edition).join).any fun tree =>
+    tree.positionedSubtrees.any fun (path, node) =>
+      node.value.cat.dependency == some .acl &&
+      (tree.relativeHeadAt? path).any (fun head =>
+        (tree.subtreeAt head).any fun part =>
+          (PhraseStructure.Tree.terminals part).map (·.2.text) == ["专门委员会"]) &&
+      node.subtrees.any (fun part => part.value.cat.dependency == some .xcomp &&
+        (PhraseStructure.Tree.terminals part).map (·.2.text) == ["设立"])
 #guard editions.all fun edition => (establishment.modelAt edition).any fun model =>
   let (issuer, kind, action, named, mayEstablish) := model.expected
   issuer == powerOrgans.npc && kind == .power && action == ⟨"cn.constitution.art70.establish"⟩ &&

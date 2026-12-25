@@ -2663,6 +2663,52 @@ formalized_article copulaRoleFixture retained_from .enacted2020 where
   copularSource.property.property == copularSource.propertyValue
 
 
+-- A governing verbal head stays the action of a normative model even
+-- when its complement is the initial source constituent.
+formalized_article complementRuleFixture retained_from .enacted2020 where
+  | S complementRule source 60 "1"
+    | NOUN "actor" .nsubj => model actor : ObjectId := ⟨"fixture.actor"⟩ => { explanation := "Actor." }
+    | VERB model rule := CnLaw.NKind.duty
+      | VERB "content" .xcomp => model content : ObjectId := ⟨"fixture.content"⟩ => { explanation := "Content." }
+      | VERB "govern" => model governor : ObjectId := ⟨"fixture.governor"⟩ => { explanation := "Governing action." }
+
+#guard complementRule.rule.effect == (.duty, complementRule.governor, complementRule.content)
+#guard complementRule.rule.activeStatus (.established, complementRule.actor) == .established
+
+
+-- The same direct role resolver handles a nominal head/modifier and
+-- the content of a governing predicate. The outer window is selected
+-- independently of the stable contents of the qualified constituent.
+formalized_article complementFixture retained_from .enacted2020 where
+  | S qualifiedContent source 58 "1"
+      ({ conclusion := "One predicate and its content.", scopeNote := "No asserted performance.",
+         value := some qualification })
+    | VERB model qualification := PropertyAttribution.mk
+      | VERB "require" => model requirement : ObjectId := ⟨"fixture.need"⟩ => { explanation := "Requirement." }
+      | VERB "act" .xcomp => model action : ObjectId := ⟨"fixture.act"⟩ => { explanation := "Content." }
+
+#guard [.enacted2020, .amended2021].all fun edition =>
+  (qualifiedContent.modelAt edition).any fun result =>
+    result.expected.subject == ⟨"fixture.act"⟩ &&
+    result.expected.property == ⟨"fixture.need"⟩
+
+formalized_article nominalModifierFixture retained_from .enacted2020 where
+  | S qualifiedNominal source 59 "1"
+      ({ conclusion := "A retained qualification.", scopeNote := "Only the active phrase.",
+         value := some qualified })
+    | NOUN "anchor"
+    | NOUN retained_from .amended2021
+      | PART "also"
+      | NOUN model qualified := PropertyAttribution.mk
+        | ADJ "qualified" .amod => model propertyValue : ObjectId := ⟨"fixture.property"⟩ => { explanation := "Modifier." }
+        | NOUN "object" => model subjectValue : ObjectId := ⟨"fixture.object"⟩ => { explanation := "Head." }
+
+#guard (qualifiedNominal.modelAt .enacted2020).any (·.expected.isNone)
+#guard (qualifiedNominal.modelAt .amended2021).any fun result =>
+  result.expected.any fun item => item.subject == ⟨"fixture.object"⟩ &&
+    item.property == ⟨"fixture.property"⟩
+
+
 -- The unnamed coordination supplies the same model operand across editions.
 -- Only the members actually present in the edition's tree are read.
 formalized_article changingMembers retained_from .enacted2020 where
