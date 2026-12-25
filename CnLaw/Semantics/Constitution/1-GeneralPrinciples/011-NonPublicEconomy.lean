@@ -823,7 +823,7 @@ private def privatePermissionStatus (party : CnLaw.Objects.ObjectId) (scope : Or
 #guard
   let tree := permitPrivateEconomy.permission.query.tree
   (tree.predicateFrameAt? ⟨[1]⟩).any fun outer =>
-    outer.head == ``permitPrivateEconomy.permissionModality && outer.predicate.isNone &&
+    outer.head == some ``permitPrivateEconomy.permissionModality && outer.predicate.isNone &&
     outer.membersAt? .nsubj == some [permitPrivateEconomy.permittingState] &&
     (outer.clauseAt? .ccomp).any fun content =>
       content == ⟨[1, 1]⟩ && tree.subjectObject? content == some permitPrivateEconomy.privateHead
