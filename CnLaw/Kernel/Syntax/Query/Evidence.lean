@@ -155,7 +155,7 @@ private def nominalModifierRole (role : Option UD.DepRel) : Bool :=
 /-- Resolve the same native conjuncts, local named bindings and explicit
 attachment geometry for a nominal or its modifier. A coordinated modifier
 contributes one edge per actual member, all owned by its governing head. -/
-private def ClauseTree.nominalFrames (part : ClauseTree Component) :
+def ClauseTree.nominalFrames (part : ClauseTree Component) :
     Option (List SourceNominalFrame) :=
   (part.fold fun label (children : List (ClauseTree Component × Option (List SourceNominalFrame))) =>
     let current : ClauseTree Component := RoseTree.node label (children.map Prod.fst)

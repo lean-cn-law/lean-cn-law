@@ -1178,6 +1178,14 @@ def sourcePredicateShape (children : Array (TSyntax `articleIndentedLine)) : Boo
     (children.filter (fun line => line.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
       line.raw[1].getId == `VERB && (directPredicateRole? line) == some `verbalPredicate)).size == 1
 
+/-- A verbal phrase with a single overt governing verb and an
+explicit grammatical complement uses the same predicate frame as a clause. -/
+def localPredicateShape (children : Array (TSyntax `articleIndentedLine)) : Bool :=
+  (children.filter (fun child => localWord `VERB child)).size == 1 &&
+    (children.map directPredicateRole?).any (fun role =>
+      [some `obj, some `iobj, some `obl, some `ccomp, some `xcomp].contains role) &&
+    !(children.any directConjunct)
+
 /-- A coordination of actual predications can expose the entire ordered
 collection of role frames, even for a nominal predicate and a verb
 predicate in the same group. A coordination of independent lexical
@@ -1772,7 +1780,8 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
         let predicateGroup := !observed && target.isNone &&
           [`S, `VERB].contains tag.getId && predicateCoordinationShape children
         let predicateFrame := !observed && target.isNone && !predicateGroup &&
-          tag.getId == `S && sourcePredicateShape children
+          (tag.getId == `S && sourcePredicateShape children ||
+            tag.getId == `VERB && localPredicateShape children)
         let values ← if predicateGroup || predicateFrame then
           let source := mkIdentFrom id (mapping.str "syntax")
           let derive := mkIdentFrom id (if predicateGroup then `CnLaw.Syntax.ClauseTree.predicateFrames

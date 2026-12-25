@@ -155,3 +155,37 @@ formalized_article qualifiedArticle retained_from .amended2004 where
   (qualifiedScope.retainedSource.evaluate .amended2018 changed).isNone
 
 end QualifiedNominalWindows
+
+namespace PredicateWindows
+
+open CnLaw.Objects in
+formalized_article predicateArticle retained_from .amended2004 where
+  | S predicateScope source 18 "1"
+      ({ conclusion := "按版次选择谓词", scopeNote := "实际谓词和开放补足",
+         value := some (later.map SourcePredicateFrame.predicate) })
+    | NOUN "原有事项" => model existing : ObjectId := ⟨"fixture.existing"⟩ =>
+        { explanation := "原有对象" }
+    | VERB retained_from .amended2018 as later
+      | VERB "需要" => model necessary : ObjectId := ⟨"fixture.necessary"⟩ =>
+          { explanation := "支配补足语" }
+      | VERB "办理" .xcomp => model action : ObjectId := ⟨"fixture.action"⟩ =>
+          { explanation := "开放补足语" }
+    | PUNCT "。"
+
+#guard (predicateScope.later.queryAt .amended2004).isNone &&
+  (predicateScope.later.queryAt .amended2018).any fun query =>
+    (query.evaluate SourceNodeCase.selected).toOption.any fun result =>
+      result.model.expected.predicate == some ⟨"fixture.necessary"⟩ &&
+      (result.model.expected.singleBindingAt? .xcomp).bind (·.value) == some ⟨"fixture.action"⟩ &&
+      Observation.read result.model.expected
+        (fun pair => if pair == (⟨"fixture.necessary"⟩, ⟨"fixture.action"⟩)
+          then .established else .negated) == .established
+
+#guard (predicateScope.retainedSyntax .amended2018).join.any fun original =>
+  let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``predicateScope.action then node.withDependency .nsubj else node
+  changed.components.map (·.text) == original.components.map (·.text) &&
+  (predicateScope.retainedSource.evaluate .amended2018 changed).isNone
+
+end PredicateWindows

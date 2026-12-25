@@ -15,6 +15,10 @@ elab "selected_scope% " "[" forbidden:ident,* "] " value:term : term => do
         logErrorAt id m!"model cannot read {id} outside this phrase"
   return e
 
+inductive SelectedFrameKind where
+  | nominal
+  | predicate
+
 structure SelectedPhrase where
   name : TSyntax `ident
   value : Option (TSyntax `term)
@@ -24,7 +28,7 @@ structure SelectedPhrase where
   operandType : Option (TSyntax `term) := none
   memberModels : Array (Array Name × TSyntax `term) := #[]
   sourcePosition : Option Nat := none
-  derivedNominal : Option Name := none
+  derivedFrame : Option (Name × SelectedFrameKind) := none
 
 -- A distributed binary relation requires coordinated subjects and a
 -- distributive marker. Endpoint, predicate and role readers belong to each
@@ -260,13 +264,17 @@ partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articleIndente
       -- A stable coordination inside a changing sentence still has the
       -- same member boundaries as a fixed sentence. Compose its checked
       -- locals instead of flattening multi-word members into one list.
-      if inlineModel && tag.getId == `NOUN && operandType.isNone && nominalFrameShape children then
-        -- The retained evaluator reads the same qualified nominal frame
+      let derivedKind : Option SelectedFrameKind :=
+        if tag.getId == `NOUN && nominalFrameShape children then some .nominal
+        else if tag.getId == `VERB && localPredicateShape children then some .predicate
+        else none
+      if inlineModel && operandType.isNone && derivedKind.isSome then
+        -- The retained evaluator reads the same source frame
         -- on the actual edition tree. The compiler supplies its source identity.
         let key := owner ++ id.getId
         let marker ← `(())
         bindings := bindings.push ⟨id, some marker, selectedMembers (), windows,
-          false, none, #[], none, some key⟩
+          false, none, #[], none, derivedKind.map (key, ·)⟩
       else if inlineModel && tag.getId == `S && !children.any (fun c => containsVersionedNode c.raw) &&
           (directClauseOrder? children).isSome then
         let op ← `(PredicateArguments.mk)
@@ -404,18 +412,22 @@ def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `ident) (wo
     names := names.insert id.getId
     let active ← isActive phrase.windows
     if let some authored := phrase.value then
-      let value ← match phrase.derivedNominal with
+      let value ← match phrase.derivedFrame with
         | none => pure authored
-        | some key => `(do
-            let frame ← CnLaw.Syntax.ClauseTree.nominalFrameFor? $tree $(quote key)
+        | some (key, kind) => do
+          let resolve := mkIdent (match kind with
+            | .nominal => `CnLaw.Syntax.ClauseTree.nominalFrameFor?
+            | .predicate => `CnLaw.Syntax.ClauseTree.predicateFrameFor?)
+          `(do
+            let frame ← ($resolve:ident $tree $(quote key))
             let expected ← (($syntaxAt $edition).join).bind (fun source =>
-              CnLaw.Syntax.ClauseTree.nominalFrameFor? source $(quote key))
+              $resolve:ident source $(quote key))
             guard (frame == expected)
             pure frame)
       let outside := (words.map (·.name) ++ phrases.map (·.name)).filter fun key =>
         !names.contains key.getId && !phrase.members.contains key.getId
       if phrase.windows.isEmpty then
-        if phrase.derivedNominal.isSome then
+        if phrase.derivedFrame.isSome then
           body ← `(do
             let $id ← selected_scope% [$outside,*] ($value)
             ($body:term))
@@ -424,11 +436,11 @@ def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `ident) (wo
         -- A versioned binding consumes its heterogeneous inputs as a unit.
         -- Reject a partial group in either direction. Reader failure is never absence.
         if phrase.members.isEmpty then Macro.throwErrorAt id "empty versioned binding"
-        let mut present ← if phrase.derivedNominal.isSome then
+        let mut present ← if phrase.derivedFrame.isSome then
           `(selected_scope% [$outside,*] ($value))
         else `(some (selected_scope% [$outside,*] ($value)))
-        let mut absent ← match phrase.derivedNominal with
-          | some key => `((CnLaw.Syntax.ClauseTree.fieldOccurrence? $tree $(quote key)).isNone)
+        let mut absent ← match phrase.derivedFrame with
+          | some (key, _) => `((CnLaw.Syntax.ClauseTree.fieldOccurrence? $tree $(quote key)).isNone)
           | none => `(true)
         for key in phrase.members.reverse do
           if let some member := phrases.find? (·.name.getId == key) then

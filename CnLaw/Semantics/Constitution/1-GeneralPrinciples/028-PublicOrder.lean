@@ -37,7 +37,7 @@ formalized_article article28
                (classify : ObjectId → FactStatus) (confirmedCrime : FactStatus) =>
              let applicable := if actor == state then force else .negated
              (securityRule (applicable, classify treason, historicalClass.elim .negated classify,
-                threat.elim .negated (fun (act, _) => classify act),
+                threat.elim .negated (fun frame => frame.predicate.elim .undetermined classify),
                 crime.elim .negated (fun (kind, _) => classify kind)),
               sanctionRule (applicable, classify publicOrderHarm, classify economicHarm,
                 classify separateCrime, confirmedCrime),
@@ -60,9 +60,8 @@ formalized_article article28
                  (classify incident activity).and (object incident key securityResidual)
                else if crime.map Prod.fst == some key then crime.elim .negated fun (_, activity) =>
                  (classify incident activity).and (recognizedCrime incident)
-               else if threat.map Prod.fst == some key then threat.elim .negated fun (_, target) =>
-                 if target.property != state then .negated else
-                   (classify incident key).and (object incident key target.subject)
+               else if threat.bind SourcePredicateFrame.predicate == some key then threat.elim .negated fun frame =>
+                 Observation.qualifiedPredicateObject frame state (classify incident) (object incident)
                else classify incident key
              query scope who evidence (recognizedCrime incident)
            some (state, securityRule, sanctionRule, subjects, query, assess))
@@ -104,11 +103,11 @@ formalized_article article28
                         { explanation := "仅沿用旧版所说的历史分类。" }
                 | PART "的", { explanation := "旧版分类限定活动。", value := .fromSyntax }
               | S .acl retained_from .amended1999  -- AI 层级原文：从句｜危害国家安全的
-                | VERB model threat := Prod.mk  -- AI 层级原文：动词短语｜危害国家安全
+                | VERB as threat  -- AI 层级原文：动词短语｜危害国家安全
                   | VERB "危害" =>
                       model securityHarm : ObjectId := ⟨"cn.constitution.art28.securityHarm"⟩ =>
                           { explanation := "危害国家安全只是现代分类的一部分。" }
-                  | NOUN .obj model securityTarget := PropertyAttribution.mk  -- AI 层级原文：名词短语｜国家安全
+                  | NOUN .obj  -- AI 层级原文：名词短语｜国家安全
                     | NOUN "国家" .compound =>
                         model securityCountry := stateNature.subject =>
                           { explanation := "国家安全中的归属方，并非个案行为主体。" }
@@ -365,4 +364,15 @@ open maintainPublicOrder in
   entries.length == 1 && entries.all fun row =>
     !row.declaresTerm && row.term.declaration == maintainPublicOrder.nationalSecurityTerm.declaration &&
     (editionFamily.reference? edition).any (·.key == row.source.provision.edition)
+-- The actual modern predication retains its own qualified security object.
+#guard [Edition.enacted1982, .amended1988, .amended1993].all fun edition =>
+  (maintainPublicOrder.threat.queryAt edition).isNone
+#guard [Edition.amended1999, .amended2004, .amended2018].all fun edition =>
+  (maintainPublicOrder.threat.queryAt edition).any fun query =>
+    (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
+      selected.model.expected.predicate == some maintainPublicOrder.securityHarm &&
+      (selected.model.expected.qualifiedObject?).any (fun target =>
+        target.head == maintainPublicOrder.nationalSecurity &&
+        target.qualifiers == [maintainPublicOrder.securityCountry])
+
 CNLAW-END-TESTS -/

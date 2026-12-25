@@ -25,7 +25,7 @@ formalized_article article70
                (needed : ObjectId → ObjectId → CnLaw.Objects.ObjectRef → (ObjectId × ObjectId) → FactStatus) =>
              (FactStatus.ofBool (actor == issuer)).and
                (if named.contains committee then .established
-                else if joinsOpenClasses && outsideList named committee then needed committee matter category qualification
+                else if joinsOpenClasses && outsideList named committee then Observation.complementFirst qualification (needed committee matter category)
                 else .negated)) })
     | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as issuer =>
         { explanation := "沿用第二条的全国人民代表大会。" }
@@ -73,7 +73,7 @@ formalized_article article70
                 (fun listed candidate => !listed.contains candidate) =>
                 { explanation := "明列委员会以外的开放范围。" }
           | S .acl  -- AI 层级原文：从句｜需要设立的
-            | VERB model qualification := Prod.mk  -- AI 层级原文：动词短语｜需要设立
+            | VERB as qualification  -- AI 层级原文：动词短语｜需要设立
               | VERB "需要" =>
                   model necessary : ObjectId := ⟨"cn.constitution.art70.needToEstablishCommittee"⟩ =>
                     { explanation := "未列名的委员会须有设立需要。" }
@@ -270,4 +270,12 @@ private def additional : ObjectId := ⟨"not-listed"⟩
         condition == ⟨"cn.constitution.art70.relatedBill"⟩ then scope else .undetermined
   billWork.operations.all (fun act => billWork.billAt unit time act membership directed relevant == scope) &&
   billWork.billAt unit time ⟨"cn.constitution.art70.establish"⟩ membership directed relevant == .negated
+-- The lexical open complement is an actual typed action, not a
+-- positional tuple written by the author or a model copied from the issuer.
+#guard editions.all fun edition =>
+  (establishment.qualification.queryAt edition).any fun query =>
+    (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
+      selected.model.expected.predicate == some establishment.necessary &&
+      (selected.model.expected.singleBindingAt? .xcomp).bind (·.value) == some establishment.requestedAction
+
 CNLAW-END-TESTS -/
