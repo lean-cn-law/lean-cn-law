@@ -3302,7 +3302,24 @@ _AUDIT_ZH_QUALIFIER = re.compile(
 _AUDIT_V2_SCOPE = re.compile(r"^\*\*(?:Scope|审查范围)\*\*[:：][ \t]*(.*)$")
 _AUDIT_V2_SCOPE_SPLIT = re.compile(r"[,，、]")
 _AUDIT_V2_HIGH_IMPACT = re.compile(r"^\*\*(?:High-Impact|高影响基建)\*\*[:：][ \t]*(.*)$")
-_AUDIT_V2_MICRO_RSI = frozenset({"**Micro-RSI**", "### Micro-RSI", "**流程改进建议**", "### 流程改进建议"})
+_AUDIT_V2_ADVISORY_CATEGORY: dict[str, str] = {
+    "**非阻塞后继增强**": "followup",
+    "### 非阻塞后继增强": "followup",
+    "**仓库自进化建议**": "evolution",
+    "### 仓库自进化建议": "evolution",
+    "**流程改进建议**": "evolution",
+    "### 流程改进建议": "evolution",
+    "**Micro-RSI**": "evolution",
+    "### Micro-RSI": "evolution",
+}
+_AUDIT_V2_MICRO_RSI = frozenset(_AUDIT_V2_ADVISORY_CATEGORY)
+_AUDIT_CLEAR_UNVERIFIED_RE = re.compile(
+    r"(?:补验核销|核销待核|Verified-Unverified)[ \t]*[:：]?[ \t]*@([A-Za-z0-9][A-Za-z0-9-]{0,38})[ \t]*[:：—–\-][ \t]*(.+)"
+)
+_AUDIT_CLEAR_DENIAL_RE = re.compile(
+    r"(?:不予|不能|不可|无法|未予|暂不|拒绝|并非|不是)[ \t]*(?:执行)?[ \t]*(?:补验|核销|解除|通过)|待原作者"
+)
+_AUDIT_INLINE_BACKTICK_SPAN_RE = re.compile(r"`[^`]*`")
 _V2_SCOPE_PREFIXES = ("**Scope**", "**审查范围**")
 _V2_HIGH_IMPACT_PREFIXES = ("**High-Impact**", "**高影响基建**")
 _V2_HIGH_IMPACT_REQUIRED_VALUES = frozenset({"REQUIRED", "必查"})
@@ -3533,7 +3550,21 @@ def _has_non_empty_rationale(tail: str) -> bool:
     return bool(stripped and _AUDIT_RATIONALE_CONTENT.search(stripped))
 
 
-def _audit_details(body: str, head: str) -> tuple[str | None, str | None, bool]:
+def _has_substantive_clearance_rationale(evidence: str) -> bool:
+    without_code = _AUDIT_INLINE_BACKTICK_SPAN_RE.sub("", evidence).strip(" \t\u3000—–-:：。.;,，\x00")
+    if len(_AUDIT_RATIONALE_CONTENT.findall(without_code)) < 4:
+        return False
+    if _AUDIT_CLEAR_DENIAL_RE.search(without_code):
+        return False
+    return True
+
+
+def _audit_details(
+    body: str,
+    head: str,
+    *,
+    successor_clearances: set[str] | None = None,
+) -> tuple[str | None, str | None, bool]:
     """Parse V1 (3-Track) and V2 (Core + Scope + optional High-Impact) audits.
 
     Returns ``(verdict, protocol, high_impact_verified)`` where ``verdict`` is:
@@ -3602,10 +3633,18 @@ def _audit_details(body: str, head: str) -> tuple[str | None, str | None, bool]:
     if proto == "v2":
         body_lines = lines[1:-1] if (len(lines) >= 2 and lines[-1] in verdicts) else lines[1:]
         micro_indices = [i for i, line in enumerate(body_lines) if line.lstrip(" ") in _AUDIT_V2_MICRO_RSI]
-        invalid = len(micro_indices) > 1 or any(body_lines[i] != body_lines[i].lstrip(" ") for i in micro_indices)
+        micro_categories = [_AUDIT_V2_ADVISORY_CATEGORY[body_lines[i].lstrip(" ")] for i in micro_indices]
+        invalid = (
+            len(set(micro_categories)) != len(micro_categories)
+            or any(body_lines[i] != body_lines[i].lstrip(" ") for i in micro_indices)
+        )
         if micro_indices:
             audit_lines = body_lines[: micro_indices[0]]
-            micro_lines = body_lines[micro_indices[0] + 1 :]
+            micro_idx_set = set(micro_indices)
+            micro_lines = [
+                line for idx, line in enumerate(body_lines[micro_indices[0] + 1 :], start=micro_indices[0] + 1)
+                if idx not in micro_idx_set
+            ]
         else:
             audit_lines = body_lines
             micro_lines = []
@@ -3622,6 +3661,7 @@ def _audit_details(body: str, head: str) -> tuple[str | None, str | None, bool]:
         scope_values: list[str] = []
         hi_values: list[str] = []
         items: dict[str, str] = {}
+        explicit_clearances: set[str] = set()
         for line in audit_lines:
             stripped = line.lstrip(" \t")
             if stripped.startswith(_V2_SCOPE_PREFIXES):
@@ -3661,6 +3701,12 @@ def _audit_details(body: str, head: str) -> tuple[str | None, str | None, bool]:
                     lead = tail.lstrip(" \t\u3000\x00")
                     if lead[:1] in {"/", "／", "|", "｜"} or not _has_non_empty_rationale(tail):
                         bad_pass = True
+                    # Only an explicit directive anchored at the very start of a canonical
+                    # PASS rationale counts as a clearance; advisory prose, inline code
+                    # examples, HTML-comment splices, and negated sentences never clear.
+                    clear = _AUDIT_CLEAR_UNVERIFIED_RE.fullmatch(tail.lstrip(" \t\u3000—–-:："))
+                    if clear and _has_substantive_clearance_rationale(clear.group(2)):
+                        explicit_clearances.add(clear.group(1).casefold())
                 if key is None:
                     invalid = True
                 elif key in items:
@@ -3705,6 +3751,8 @@ def _audit_details(body: str, head: str) -> tuple[str | None, str | None, bool]:
 
         expected_keys = set(_V2_CORE) | declared_scope | ({_V2_HIGH_IMPACT_KEY} if hi_declared else set())
         if set(items.keys()) == expected_keys and all(st == "PASS" for st in items.values()):
+            if successor_clearances is not None:
+                successor_clearances.update(explicit_clearances)
             return ("CONVERGED", "v2", hi_declared)
         return ("", "v2", False)
 
@@ -3793,8 +3841,12 @@ def _evaluate_head_reviews(
 
     # Ordinary follow-ups supersede old positive evidence but leave explicit objections active.
     latest: dict[str, tuple[str, str | None, str | None, bool]] = {}
-    # Maps unresolved reviewer key -> True when a V2 High-Impact review is required to clear it.
-    unresolved: dict[str, bool] = {}
+    # Split explicit BLOCK objections from UNVERIFIED (missing-evidence) locks:
+    # an independent successor reviewer may explicitly clear an absent reviewer's UNVERIFIED
+    # via `补验核销 @<login>：<独立实证>` inside a full V2 CONVERGED audit on the same HEAD,
+    # while explicit BLOCK objections can still only be cleared by the objecting reviewer.
+    unresolved_block: dict[str, bool] = {}
+    unresolved_unverified: dict[str, bool] = {}
     for review in reviews.get("nodes", []):
         reviewer = review.get("author") or {}
         login = reviewer.get("login")
@@ -3806,26 +3858,40 @@ def _evaluate_head_reviews(
         ):
             continue
         key = login.casefold()
+        body_text = review.get("body") or ""
         # Parse an audit independently of the formal approval bit.
+        successor_clearances: set[str] = set()
         if state in ("COMMENTED", "APPROVED"):
-            verdict, proto, hi_ok = _audit_details(review.get("body") or "", head)
+            verdict, proto, hi_ok = _audit_details(
+                body_text, head, successor_clearances=successor_clearances
+            )
         else:
             verdict, proto, hi_ok = ("", None, False)
         latest[key] = (state, verdict, proto, hi_ok)
-        if verdict is None or verdict == "CHANGES_REQUIRED":
-            needs_v2_hi = unresolved.get(key, False) or (proto == "v2" and high_impact_needed is not False)
-            unresolved[key] = needs_v2_hi
+        if verdict == "CHANGES_REQUIRED" or (verdict is None and proto is None):
+            needs_v2_hi = unresolved_block.get(key, False) or (proto == "v2" and high_impact_needed is not False)
+            unresolved_block[key] = needs_v2_hi
+        elif verdict is None:
+            needs_v2_hi = unresolved_unverified.get(key, False) or (proto == "v2" and high_impact_needed is not False)
+            unresolved_unverified[key] = needs_v2_hi
         elif verdict == "CONVERGED":
-            needs_v2_hi = unresolved.get(key, False)
-            if needs_v2_hi:
-                # A V2 objection on a high-impact or unknown-files PR cannot be downgraded/cleared
-                # by V1 or by a V2 audit omitting High-Impact.
-                if proto == "v2" and (hi_ok or high_impact_needed is False):
-                    unresolved.pop(key, None)
-            elif proto == "v1" or hi_ok or high_impact_needed is False:
-                unresolved.pop(key, None)
+            for bucket in (unresolved_block, unresolved_unverified):
+                if key not in bucket:
+                    continue
+                if bucket[key]:
+                    if proto == "v2" and (hi_ok or high_impact_needed is False):
+                        bucket.pop(key, None)
+                elif proto == "v1" or hi_ok or high_impact_needed is False:
+                    bucket.pop(key, None)
+            if proto == "v2" and unresolved_unverified:
+                for target_key in successor_clearances:
+                    if target_key == key or target_key not in unresolved_unverified:
+                        continue
+                    needs_v2_hi = unresolved_unverified[target_key]
+                    if not needs_v2_hi or hi_ok or high_impact_needed is False:
+                        unresolved_unverified.pop(target_key, None)
 
-    if unresolved or any(state == "CHANGES_REQUESTED" for state, _, _, _ in latest.values()):
+    if unresolved_block or unresolved_unverified or any(state == "CHANGES_REQUESTED" for state, _, _, _ in latest.values()):
         return (False, False, None, False, "NOT_APPLICABLE", True)
 
     converged_entries = [(proto, hi_ok) for _, verdict, proto, hi_ok in latest.values() if verdict == "CONVERGED"]

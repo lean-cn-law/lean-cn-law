@@ -11,35 +11,35 @@
     }
   },
   "summary": {
-    "total_deduplicated": 770,
+    "total_deduplicated": 771,
     "confirmed_total": 16,
     "confirmed_by_taxonomy": {
       "legislativeDefect": 4,
       "interpretiveGap": 7,
       "constructiveLeave": 5
     },
-    "candidate_to_review_total": 754,
-    "candidate_with_lean_proof": 544,
+    "candidate_to_review_total": 755,
+    "candidate_with_lean_proof": 545,
     "candidate_doctrinal_only": 210,
-    "total_with_lean_proof": 560,
+    "total_with_lean_proof": 561,
     "review_progress_pct": 2.08,
     "raw_channel_counts": {
       "core_deep_audit": 22,
       "national_semantic_300": 393,
       "national_z3_300": 36,
       "national_static_300": 137,
-      "deep_semantics_exposed": 87,
+      "deep_semantics_exposed": 88,
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
-    "raw_total_before_dedup": 850,
+    "raw_total_before_dedup": 851,
     "deduplicated_merged_count": 80,
     "channel_dedup_presence": {
       "core_deep_audit": 22,
       "national_semantic_300": 393,
       "national_z3_300": 32,
       "national_static_300": 134,
-      "deep_semantics_exposed": 79,
+      "deep_semantics_exposed": 80,
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
@@ -49,8 +49,8 @@
     "admin_regs_z3_proved_raw": 95,
     "ji_static_proved_raw": 71,
     "ji_static_mechanical_raw": 9,
-    "deep_semantics_exposed_scanned": 87,
-    "deep_semantics_exposed_new_unique": 54
+    "deep_semantics_exposed_scanned": 88,
+    "deep_semantics_exposed_new_unique": 55
   },
   "by_department": [
     {
@@ -107,10 +107,10 @@
       "slug": "economic",
       "issue_number": 445,
       "issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
-      "total": 173,
+      "total": 174,
       "confirmed": 2,
-      "candidate_to_review": 171,
-      "candidate_with_lean_proof": 126,
+      "candidate_to_review": 172,
+      "candidate_with_lean_proof": 127,
       "candidate_doctrinal_only": 45
     },
     {
@@ -3650,8 +3650,8 @@
       "topic_label_zh": "罚则/税费/量刑数值倒挂或断崖",
       "topic_label_en": "Arithmetic / Penalty Inversion or Cliff",
       "priority": "high",
-      "title_zh": "第256条单纯虚假记载罚款基数缺失致处罚落空",
-      "summary_zh": "本条将虚假记载与隐匿财产、提前分配并列为处罚行为，但罚款只按隐匿财产金额或提前分配金额计算。虚假记载可能表现为虚增资产、虚减负债等，并不当然产生这两种金额，导致处罚要件与罚款基数错配。可能的解释是将虚假记载视为隐匿财产的一种，但法条未作此等同，且该解释不能覆盖虚增资产等情形。",
+      "title_zh": "第256条下，公司清算时仅在资产负债表或财产清单上作虚假记载，如何计算对公司的罚款？",
+      "summary_zh": "模型把隐匿财产金额和未清偿债务前分配的公司财产金额都设为零，算得公司罚款的5%下限和10%上限均为零。仅有虚假记载能否据此认定两项金额均为零、如何处罚仍待复核。定理未涉及责令改正或对直接负责的主管人员和其他直接责任人员的罚款。",
       "summary_en": "",
       "counterexample_zh": "某公司清算时仅在资产负债表中虚增资产100万元，未隐匿财产，也未在清偿债务前向股东分配。该行为符合本条处罚要件，但隐匿财产金额和未清偿债务前分配公司财产金额均不存在，5%至10%的罚款基数无法确定；若按0元计算则处罚落空。",
       "skeptic_reason_zh": "条文将虚假记载独立列为应罚行为，罚则基数却仅限隐匿财产或提前分配金额；单纯虚增资产无该两类金额，5%-10%罚款无基数，第254条不能完全替代第256条公司罚款，故成立。",
@@ -12729,8 +12729,8 @@
       "topic_label_zh": "罚则/税费/量刑数值倒挂或断崖",
       "topic_label_en": "Arithmetic / Penalty Inversion or Cliff",
       "priority": "high",
-      "title_zh": "第43条零所得时罚款基数坍缩致处罚真空",
-      "summary_zh": "本条将唯一罚款基数锁定为“相关营业所得”或“财物价值”，且未设最低罚款额。当基数恰为零时，“一倍以上三倍以下”自然坍缩为零，对零收益的违规营业者形成处罚真空，与第34条、第43条所欲维护的监督检查秩序不相匹配。",
+      "title_zh": "第43条如何确定计罚基数，基数确为零时能否算出正额罚款？",
+      "summary_zh": "假定适用的相关营业所得或涉案财物价值已确认为零，按一倍至三倍计算，没有正整数罚款符合该区间。金额未查明不能据此按零计算。另一个假设模型在分母为正、保底下限为正且不高于保底上限时，证明零基数下至少有一个正整数符合条件。个案适用哪项基数、有无其他处罚依据仍待复核。",
       "summary_en": "",
       "counterexample_zh": "经营者被责令暂停相关营业后仍开门营业，但当期该营业一分钱收入都没有（所得＝0），依本条罚款区间为1×0至3×0，即0至0元，违反暂停营业命令却无法科以任何罚款；同理，若被转移、隐匿、销毁的财物价值极低甚至难以估价，罚款基数趋近于零，罚则同样落空。",
       "skeptic_reason_zh": "第43条将罚款唯一锚定于相关营业所得或财物价值，未设无所得时的最低罚款额；零收入仍继续营业时，一倍至三倍区间确坍缩为零，同法无罚款兜底，反例成立。",
@@ -13979,6 +13979,51 @@
       "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
       "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E5%8F%8D%E6%B4%97%E9%92%B1%E6%B3%95%E3%80%8B%E7%AC%AC55%E6%9D%A1%20%28cc7d54b4d86e%29",
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Findings/NationalAudit/Economic.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:dac8798d35eb",
+      "primary_id": "dac8798d35eb",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "台湾同胞投资保护法",
+      "articles": [
+        4
+      ],
+      "citation_zh": "《台湾同胞投资保护法》第4条",
+      "department": "经济法",
+      "department_en": "Economic Law",
+      "topic_class": "obligation_or_ambiguity_gap",
+      "topic_label_zh": "权利义务、解释口径或救济空白",
+      "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
+      "priority": "high",
+      "title_zh": "同一组四项例外事实下，两种读法对国有化给出相反结论",
+      "summary_zh": "同一组四项例外事实下，两种读法对国有化给出相反结论。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "skeptic_reason_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/Economic/CrossStraitInvestment/Expropriation.lean",
+      "lean_files": [
+        "CnLaw/Semantics/Economic/CrossStraitInvestment/Expropriation.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.Economic.CrossStraitInvestment.Expropriation.readings_diverge_on_nationalization"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "dac8798d35eb"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E5%8F%B0%E6%B9%BE%E5%90%8C%E8%83%9E%E6%8A%95%E8%B5%84%E4%BF%9D%E6%8A%A4%E6%B3%95%E3%80%8B%E7%AC%AC4%E6%9D%A1%20%28dac8798d35eb%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Economic/CrossStraitInvestment/Expropriation.lean"
     },
     {
       "id": "admin_regs_z3:3ead8fd89908",
@@ -15978,8 +16023,8 @@
       "topic_label_zh": "罚则/税费/量刑数值倒挂或断崖",
       "topic_label_en": "Arithmetic / Penalty Inversion or Cliff",
       "priority": "high",
-      "title_zh": "第82条独立损坏母树未采种时比例罚款罚基缺失",
-      "summary_zh": "第82条把‘损坏母树’与采种行为并列禁止，却将责令停止、没收和罚款全部系于‘所采种子’。在只损坏母树、未采种的情形中，罚基为0，比例罚款必然为0，导致该禁止性规范在本法内没有可执行的财产罚。可能隐含前提是损坏母树必伴随采种，但原文未作此限定，‘损坏母树’可独立发生；其他法律追责也不能消除本条内部的罚则空档。",
+      "title_zh": "仅损坏母树而未采种时，第82条是否适用，所采种子的货值如何确定？",
+      "summary_zh": "假定所采种子的货值金额确为零，按二倍至五倍计算，没有正整数罚款符合该区间。定理没有证明未采种就应按零元计价。第35条第2款和第82条如何适用于该情形、应承担何种责任仍待复核。",
       "summary_en": "",
       "counterexample_zh": "某人仅损坏母树，未采集任何种子，所采种子货值金额为0元。依第82条计算，罚款为0元的二倍至五倍，即0元；同时没有种子可没收，责令停止采种行为也无所指向。",
       "skeptic_reason_zh": "原文将‘损坏母树’与采种并列，未限定须在采种时发生；未采种即无‘所采种子’，比例罚款无基数，且本条无最低罚款兜底，第80条也不覆盖普通母树，反例成立。",
@@ -16539,8 +16584,8 @@
       "topic_label_zh": "罚则/税费/量刑数值倒挂或断崖",
       "topic_label_en": "Arithmetic / Penalty Inversion or Cliff",
       "priority": "high",
-      "title_zh": "第34条对无关联货物的伪造印章行为以货值金额为罚款基数，致罚款无法计算",
-      "summary_zh": "第34条处罚对象包括单证、印章、标志、封识等，这些行为可以完全不涉及货物；而“货值金额”是货物价值口径。对纯文书、印章行为，罚款分子与货值分母口径不一致，导致罚款无法计算或恒为0。可将“货值金额”解释为关联货物价值，但纯伪造印章场景仍无基数，属于具体计算缺口。",
+      "title_zh": "伪造商检印章且尚不够刑事处罚时，若无关联货物，第34条的货值金额如何认定？",
+      "summary_zh": "假定货值金额确为零，按货值金额等值以下计算，罚款上限为零，没有正整数罚款符合该上限。定理没有证明无关联货物就应按零元计价。如何认定货值金额与违法所得、具体如何处罚仍待复核。",
       "summary_en": "",
       "counterexample_zh": "某人伪造一枚商检印章，未用于任何货物，亦无对应货物；其行为不够刑事处罚。依第34条应“并处货值金额等值以下的罚款”，但货值金额无对应货物可计算，只能按0元处理，罚款落空。若其将伪造的商检单证以5000元卖出，5000元可作为违法所得没收，却不是货值金额，罚款基数仍落空。",
       "skeptic_reason_zh": "第34条未限定伪造印章须用于货物，却义务性并处罚款且以货值金额为唯一基数；无关联货物时货值不能计算，违法所得亦非货值，罚款确落空，非曲解或算错。",
@@ -27419,7 +27464,7 @@
       "topic_label_en": "Procedural / Limitation Clash",
       "priority": "high",
       "title_zh": "第43条反通知转送不能与起诉未通知平台时的措施终止规则存在衔接空白",
-      "summary_zh": "第43条把十五日起算点设为反通知到达权利人，把终止条件设为平台收到投诉或起诉通知，但第42条未要求通知载明送达信息，第43条也未规定权利人向平台送交通知的方式和不能送达时的替代程序。这形成程序盲区：要么期限无法起算、措施无法解除，要么权利人的起诉因未通知平台而被视为未发生，导致救济落空。",
+      "summary_zh": "依第43条第2款，平台将声明转送知识产权权利人。声明到达权利人后十五日内，平台未收到权利人已经投诉或者起诉通知的，应当及时终止所采取的措施。平台未收到通知与权利人未起诉是两回事。第42条未明列送达信息，第43条未明定转送不能时的替代程序或向平台送交通知的方式。如何认定到达、转送不能或已起诉但平台未收到通知时如何救济，仍待复核。",
       "summary_en": "",
       "counterexample_zh": "权利人A发通知未留有效联系方式，平台删除B商品链接；B提交不侵权声明后，平台无法向A转送，十五日期间永不起算，B的链接可被无限期维持删除。反之，A在收到反通知后第10日已向法院起诉但未另行通知平台，平台第16日仍未收到起诉通知，依第43条必须终止措施，侵权链接在诉讼中恢复。",
       "skeptic_reason_zh": "第43条虽以声明到达起算、收到投诉或起诉通知为终止条件，但忽略其转送义务、第41条平台规则及第45条兜底；无法转送可要求补充或先行终止，诉讼中可申请行为保全，故非必然死锁，仅属解释空白。",
@@ -27505,7 +27550,7 @@
       "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
       "priority": "high",
       "title_zh": "第25条未明示涵盖合同终止后无有效合同继续勘探，存在处罚条件解释空白",
-      "summary_zh": "第8条第2款要求签订合同并成为承包者后方可作业，第10条第2款又明确承认合同终止情形；但第25条把处罚条件限定为“未经许可或者未签订合同”。“未签订”通常指从未签订，不涵盖“已签订但已终止”。合同正常终止后继续作业，难以依第23条认定为不履行合同义务，第24条仅处罚未备案，第26条还要求特定损害。只有将“未签订合同”扩张解释为“无有效合同”，或直接依第8条第2款的一般条款追责，才能填补；原文未明示。",
+      "summary_zh": "第8条第2款要求获许可的申请者与国际海底管理局签约成为承包者后方可作业。合同终止后按第10条第2款备案，可排除第24条第（二）项中的终止未备案情形。第（一）项另涉合同副本备案，第（三）至（五）项还列出未按规定汇交资料副本、实物样本或者目录，未按规定报告履约事项，以及不协助、配合监督检查。合同正常终止后继续勘探，许可是否仍有效、第25条的“未签订”能否涵盖已签约但合同已终止的情形，仍待复核。第23条、第26条的适用条件须另查。",
       "summary_en": "",
       "counterexample_zh": "甲承包者已取得许可并与国际海底管理局签订合同，后合同依法终止并已按第10条第2款备案；甲仍持原许可继续勘探。甲并非“未经许可”，且已经“签订”过合同，第25条的字面条件难以满足。",
       "skeptic_reason_zh": "合同终止后继续勘探确不满足“未经许可”或“未签订”的字面典型情形，第25条存在处罚条件衔接疑问；但能否将“未签订”解释为“无有效合同”尚需专家结合处罚法定原则与行政解释裁断，非算术型硬漏洞。",
@@ -27546,7 +27591,7 @@
       "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
       "priority": "high",
       "title_zh": "第30条捕捞限额确定主体对其他内水的覆盖缺口待明确",
-      "summary_zh": "第30条第一句对“渔业资源”普遍实行捕捞限额制度，但第二句仅覆盖海洋和“国家确定的重要江河、湖泊”，漏掉其他内水（非重要江河、湖泊、水库等）。这不是单纯解释问题，而是授权主体缺位：既不能由国务院渔业渔政主管部门当然确定，也不能由省级政府当然确定，导致该分支无法律后果落脚。需补充“其他内水”的限额确定主体或明确排除适用。",
+      "summary_zh": "第30条第1款第一句规定实行捕捞限额制度，第二句规定渔业资源调查和评估。第2款第一句分别列明我国管辖海域和国家确定的重要江河、湖泊的捕捞限额总量由谁确定。第4款规定特殊种类渔业资源的捕捞限额管理按国务院渔业渔政主管部门的有关规定执行。对上述重要江河、湖泊以外的水库，普通渔业资源是否也须确定限额总量、由谁确定、是否需要补充规定，仍待复核。",
       "summary_en": "",
       "counterexample_zh": "某县有一座不在国家确定的重要江河、湖泊清单内的大型水库，渔民每年在该水库捕捞100吨。第2条将该水库纳入本法适用范围，第30条又宣示实行捕捞限额制度，但第30条只授权国务院渔业渔政主管部门确定海洋限额、省级政府确定重要江河湖泊限额，未规定该水库的限额由谁确定。结果该水库的捕捞限额无人有权设定，制度落空。",
       "skeptic_reason_zh": "第30条首句普遍宣示与第三句仅列海洋、重要江河湖泊确有衔接张力，但第三句可被解释为限额适用范围的限定，第五句仅兜底特殊种类；非清单水库是否当然无人设定，仍需结合配套规定与实务裁断，不能径判铁板漏洞。",
@@ -29977,7 +30022,7 @@
       "topic_label_en": "Stale or Broken Statutory Reference",
       "priority": "standard",
       "title_zh": "第60条第4项“本法规定的条件”与第7项兜底的衔接存解释空白",
-      "summary_zh": "本法第64条仅规定董事、监事、高级管理人员的任职条件及消极资格，第53条仅是交易禁止，均未规定一般“从事期货业务的人员”的积极资格条件。第60条第4项使用“本法规定的条件”这一封闭引用，却无对应条款，形成内部引致落空。虽可通过第60条第7项授权规章补足，但第4项作为法定设立条件仍缺乏可直接适用的规范内容。",
+      "summary_zh": "核对第60条第1款第（四）项前段“本法规定的条件”，除第53条的交易禁止和第64条的董事、监事和高级管理人员任职规定外，还须看第59条和第69条。依第59条，依法设立的期货公司属于期货经营机构。第69条第1款要求期货经营机构从事期货业务的人员正直诚实、品行良好，具备从事期货业务所需的专业能力。设立审查时这些要求如何适用于拟聘人员，与第60条第1款第（七）项的其他条件如何衔接，仍待复核。",
       "summary_en": "",
       "counterexample_zh": "申请人申请设立期货公司，其从事期货业务的人员符合国务院期货监督管理机构规章的要求，但本法没有任何条文正面规定“从事期货业务的人员”的资格条件。核准机关若严格按第60条第4项审查，将找不到“本法规定的条件”可供适用，只能转引部门规章或第60条第7项兜底，导致该项法定条件本身悬空。",
       "skeptic_reason_zh": "第60条第7项明确兜底法律、行政法规和证监会规章规定的其他条件，第4项可结合该款及部门规章适用；但“本法规定的条件”字面仍无对应实体条款，是否构成悬空需体系解释，不能直接认定逻辑死锁。",

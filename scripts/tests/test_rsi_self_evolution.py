@@ -5,6 +5,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -325,10 +326,13 @@ class PreflightParityAndWorkflowSafetyTests(unittest.TestCase):
         wf = (ROOT / ".github" / "workflows" / "rsi-self-diagnosis.yml").read_text(encoding="utf-8")
         self.assertIn("ref: main", wf)
         self.assertIn("persist-credentials: false", wf)
-        self.assertIn("concurrency:", wf)
+        self.assertIn("group: rsi-self-diagnosis-agent-queue", wf)
+        self.assertIn("cancel-in-progress: false", wf)
         self.assertNotIn("pull_request_target", wf)
         self.assertIn("default: false", wf)
         self.assertIn("--publish-queue-dir", wf)
+        self.assertIn("--publish-git-remote", wf)
+        self.assertNotIn("push --force ", wf)
         self.assertNotIn("--update-radar-issue", wf)
         self.assertIn("paths:", wf)
         self.assertIn("refs/heads/agent-queue", wf)
@@ -616,7 +620,8 @@ class PreflightParityAndWorkflowSafetyTests(unittest.TestCase):
         self.assertIn("P1-STALE-CR", ids)
         self.assertIn("P1-CIRCUIT-BREAKER", ids)
         self.assertIn("P1-HOTSPOT-1", ids)
-        self.assertIn("P1-EVOL-1", ids)
+        # Loose keyword prose clusters must NO LONGER inflate into noisy P1-EVOL-* tasks.
+        self.assertNotIn("P1-EVOL-1", ids)
         self.assertIn("P2-EXPIRING-normverify", ids)
         self.assertIn("P2-SKILL-CAP", ids)
         self.assertIn("P2-SCRIPT-SUBTRACT", ids)
@@ -689,6 +694,493 @@ class PreflightParityAndWorkflowSafetyTests(unittest.TestCase):
                     rc = rse.main(["--agent-queue", "--format", "json"])
             self.assertEqual(rc, 0)
             self.assertEqual(json.loads(buf.getvalue())["tasks"][0]["id"], "P1-HOTSPOT-1")
+
+    def test_ci_telemetry_rework_rate_and_semantics_conversion(self) -> None:
+        # Lightweight docs-only runs (<90s) must be ignored; full runs flag slow & imbalanced.
+        runs = [
+            {
+                "id": 1,
+                "jobs": [
+                    {"name": "verify", "conclusion": "success", "started_at": "2026-12-23T01:00:00Z", "completed_at": "2026-12-23T01:00:40Z"},
+                    {"name": "verify-national", "conclusion": "success", "started_at": "2026-12-23T01:00:00Z", "completed_at": "2026-12-23T01:00:35Z"},
+                ],
+            },
+            {
+                "id": 2,
+                "jobs": [
+                    {"name": "verify", "conclusion": "success", "started_at": "2026-12-23T02:00:00Z", "completed_at": "2026-12-23T02:08:30Z"},
+                    {"name": "verify-national", "conclusion": "success", "started_at": "2026-12-23T02:00:00Z", "completed_at": "2026-12-23T02:03:40Z"},
+                ],
+            },
+            {
+                "id": 3,
+                "jobs": [
+                    {"name": "verify", "conclusion": "success", "started_at": "2026-12-23T03:00:00Z", "completed_at": "2026-12-23T03:07:00Z"},
+                    {"name": "verify-national", "conclusion": "success", "started_at": "2026-12-23T03:00:00Z", "completed_at": "2026-12-23T03:04:00Z"},
+                ],
+            },
+        ]
+        ci_tel = rse.analyze_ci_telemetry(runs)
+        self.assertEqual(ci_tel["sample_count"], 2)
+        self.assertEqual(ci_tel["verify_median_s"], 465)
+        self.assertEqual(ci_tel["verify_national_median_s"], 230)
+        self.assertTrue(ci_tel["slow"])
+        self.assertTrue(ci_tel["imbalanced"])
+        self.assertEqual(ci_tel["slower_lane"], "verify")
+
+        # Healthy fast balanced runs clear both flags.
+        fast_runs = [
+            {
+                "id": 4,
+                "jobs": [
+                    {"name": "verify", "conclusion": "success", "started_at": "2026-12-23T04:00:00Z", "completed_at": "2026-12-23T04:04:20Z"},
+                    {"name": "verify-national", "conclusion": "success", "started_at": "2026-12-23T04:00:00Z", "completed_at": "2026-12-23T04:04:45Z"},
+                ],
+            }
+        ]
+        fast_tel = rse.analyze_ci_telemetry(fast_runs)
+        self.assertFalse(fast_tel["slow"])
+        self.assertFalse(fast_tel["imbalanced"])
+
+        # Rework telemetry ignores unreviewed bot sync PRs and catches DISMISSED / VERDICT: CHANGES_REQUIRED (#2745 replay).
+        pr_2745_replay = {
+            "number": 2745,
+            "author": "contrib",
+            "reviews": [
+                {"author": "rev1", "state": "DISMISSED", "body": "### 独立 PR 审查\n**VERDICT: CHANGES_REQUIRED**"},
+                {"author": "rev2", "state": "DISMISSED", "body": "旧版存在法源缺口"},
+                {"author": "rev3", "state": "COMMENTED", "body": "### 独立 PR 审查\n**VERDICT: CHANGES_REQUIRED**"},
+                {"author": "rev4", "state": "APPROVED", "body": "### 独立 PR 审查\n**VERDICT: CONVERGED**"},
+            ],
+            "comments": [],
+        }
+        self.assertTrue(rse.has_rework_evidence(pr_2745_replay))
+        single_2745 = rse.analyze_review_cohort_telemetry([pr_2745_replay])
+        self.assertEqual(single_2745["merged_had_rework"], 1)
+        self.assertEqual(single_2745["merged_zero_rework"], 0)
+        self.assertEqual(single_2745["one_shot_rate"], 0.0)
+
+        merged_prs = [
+            {"number": 1, "reviews": []},  # bot sync without review -> ignored
+            {"number": 2, "reviews": [{"author": "r", "state": "APPROVED", "body": "**VERDICT: CONVERGED**"}]},
+            {"number": 3, "reviews": [{"author": "r", "state": "APPROVED", "body": "**VERDICT: CONVERGED**"}]},
+            pr_2745_replay,
+        ]
+        open_prs_cohort = [
+            {"number": 4, "isDraft": False, "author": "a", "reviews": [{"author": "r", "state": "CHANGES_REQUESTED", "body": ""}]},
+            {"number": 5, "isDraft": True, "author": "b", "reviews": [{"author": "r", "state": "CHANGES_REQUESTED", "body": ""}]},
+        ]
+        closed_prs_cohort = [
+            {"number": 6, "author": "c", "reviews": [{"author": "r", "state": "CHANGES_REQUESTED", "body": ""}]},
+        ]
+        rw = rse.analyze_review_cohort_telemetry(merged_prs, open_prs=open_prs_cohort, closed_prs=closed_prs_cohort)
+        self.assertEqual(rw["cohort_total"], 5)
+        self.assertEqual(rw["merged_zero_rework"], 2)
+        self.assertEqual(rw["merged_had_rework"], 1)
+        self.assertEqual(rw["open_in_rework"], 1)
+        self.assertEqual(rw["closed_unmerged_reviewed"], 1)
+        self.assertAlmostEqual(rw["one_shot_rate"], 0.4)
+        self.assertTrue(rw["rework_high"])
+
+        # Live repo pulse computes semantics_conversion without GitHub calls.
+        pulse = rse.collect_repo_evolution_pulse(ROOT, now_utc=NOW)
+        sc = pulse.get("semantics_conversion") or {}
+        self.assertGreater(sc.get("semantics_laws", 0), 0)
+        self.assertGreater(sc.get("registered_laws", 0), 0)
+
+    def test_freshness_window_fail_closed_trust_and_durable_followups_lifecycle(self) -> None:
+        prs = [
+            {
+                "number": 700,
+                "state": "OPEN",
+                "reviews": [
+                    {
+                        "author": "old-rev",
+                        "authorAssociation": "MEMBER",
+                        "submittedAt": _iso_days_ago(30),
+                        "body": "**流程改进建议**\n- scripts/old.py | 30天前的陈旧评论不应再滞留时间窗 | 应被时间窗淘汰\n",
+                    }
+                ],
+                "comments": [],
+            },
+            {
+                "number": 701,
+                "state": "MERGED",
+                "reviews": [
+                    {
+                        "author": "trusted-rev",
+                        "authorAssociation": "COLLABORATOR",
+                        "submittedAt": _iso_days_ago(1),
+                        "body": (
+                            "**非阻塞后继增强**\n"
+                            "- [后继增强] cn_08_001#86 | 接续建模撤销假释与数罪并罚衔接 | 新增全称定理与边界反例并通过 NormVerify\n\n"
+                            "**仓库自进化建议**\n"
+                            "- [基建进化] scripts/verification/run_ci_workers.py | core 车道漏预热 tests/semantics 浪费 185s | 预热传递依赖且全量单测绿灯\n"
+                        ),
+                    },
+                    # Fail-closed negative 1: empty authorAssociation MUST be rejected.
+                    {
+                        "author": "ghost",
+                        "authorAssociation": "",
+                        "submittedAt": _iso_days_ago(0.5),
+                        "body": "**仓库自进化建议**\n- scripts/evil.py | empty association fail-open probe | must reject\n",
+                    },
+                    # Fail-closed negative 2: trusted author with unparseable timestamp MUST be rejected.
+                    {
+                        "author": "trusted-rev",
+                        "authorAssociation": "MEMBER",
+                        "submittedAt": "not-a-timestamp",
+                        "body": "**仓库自进化建议**\n- scripts/badts.py | invalid timestamp fail-open probe | must reject\n",
+                    },
+                ],
+                "comments": [
+                    # Fail-closed negative 3: untrusted external user MUST be rejected.
+                    {
+                        "author": "external-user",
+                        "authorAssociation": "NONE",
+                        "createdAt": _iso_days_ago(0.5),
+                        "body": "**仓库自进化建议**\n- .github/workflows/ci.yml | untrusted external injection | must be ignored\n",
+                    }
+                ],
+            },
+            {
+                "number": 702,
+                "state": "MERGED",
+                "reviews": [
+                    {
+                        "author": "other-maint",
+                        "authorAssociation": "OWNER",
+                        "submittedAt": _iso_days_ago(0.2),
+                        "body": (
+                            "**非阻塞后继增强**\n"
+                            "- [后继增强] cn_08_001#86 | 接续建模撤销假释与数罪并罚衔接 | 新增全称定理与边界反例并通过 NormVerify\n"
+                        ),
+                    }
+                ],
+                "comments": [],
+            },
+        ]
+        fresh = rse.harvest_micro_rsi_from_prs(prs, now_utc=NOW, max_age_days=14.0)
+        self.assertTrue(all(it.pr_number in {701, 702} for it in fresh))
+
+        specs = rse.select_structured_pr_discoveries(fresh, now_utc=NOW, max_age_days=7.0)
+        self.assertTrue(all(s["target"] not in {"scripts/evil.py", "scripts/badts.py", ".github/workflows/ci.yml"} for s in specs))
+
+        # Durable follow-ups: fail-closed trust/ts, cross-PR dedup, persistence across empty refresh, explicit close.
+        harvested = rse.harvest_durable_followups(prs)
+        self.assertEqual(len(harvested), 2)
+        law_fup = next(x for x in harvested if x["kind"] == "law_followup")
+        infra_fup = next(x for x in harvested if x["kind"] == "infra_evolution")
+        self.assertEqual(law_fup["law_id"], "cn_08_001")
+        self.assertEqual(law_fup["article"], "86")
+        self.assertEqual(law_fup["source_prs"], [701, 702])
+
+        # Persists even when subsequent refresh scans zero new PRs; unmerged OPEN PR cannot resolve it.
+        open_fake_resolve = rse.extract_followup_closures([
+            {"number": 799, "state": "OPEN", "title": "wip", "body": f"Resolves-Followup: {law_fup['id']}", "reviews": [], "comments": []}
+        ])
+        still_open = rse.merge_durable_followups(harvested, [], open_fake_resolve, generated_at=NOW.isoformat())
+        self.assertEqual(sum(1 for x in still_open if x["status"] == "open"), 2)
+
+        # Merged PR body Resolves-Followup resolves law_fup; trusted Dismiss-Followup dismisses infra_fup.
+        real_closures = rse.extract_followup_closures([
+            {"number": 800, "state": "MERGED", "title": "feat", "body": f"Resolves-Followup: {law_fup['id']}", "reviews": [], "comments": []},
+            {
+                "number": 801,
+                "state": "OPEN",
+                "title": "note",
+                "body": "",
+                "reviews": [],
+                "comments": [{"author": "m", "authorAssociation": "MEMBER", "body": f"Dismiss-Followup: {infra_fup['id']} already handled by #3702"}],
+            },
+        ])
+        closed_state = rse.merge_durable_followups(still_open, [], real_closures, generated_at=NOW.isoformat())
+        by_id = {x["id"]: x for x in closed_state}
+        self.assertEqual(by_id[law_fup["id"]]["status"], "resolved")
+        self.assertEqual(by_id[infra_fup["id"]]["status"], "dismissed")
+
+        # Hotspot wording must NOT falsely claim causation on co-modified files.
+        an_hs = rse.analyze_collaboration_friction([
+            _base_ready_pr(910, mergeable="CONFLICTING", files=["CnLaw.lean", "docs/innocent.md"]),
+            _base_ready_pr(911, mergeable="CONFLICTING", files=["CnLaw.lean", "docs/innocent.md"]),
+        ], now_utc=NOW)
+        self.assertEqual(an_hs["conflict_hotspots"][0]["path"], "CnLaw.lean")
+        self.assertTrue(an_hs["conflict_hotspots"][0]["shared_file_candidate"])
+        self.assertFalse(an_hs["conflict_hotspots"][1]["shared_file_candidate"])
+        q_hs = rse.build_agent_evolution_queue(an_hs, [], durable_followups=still_open)
+        hs_task = next(t for t in q_hs if t["id"] == "P1-HOTSPOT-1")
+        self.assertIn("相关性观察", hs_task["fact"])
+        self.assertNotIn("导致", hs_task["fact"])
+        self.assertIn(f"P1-FOLLOWUP-{infra_fup['id']}", [t["id"] for t in q_hs])
+
+        # Durable followups snapshot + lookup integration with contribution_brief & article_dedup_index.
+        with tempfile.TemporaryDirectory() as td:
+            paths = rse.write_agent_queue_snapshot(
+                Path(td) / "pub",
+                q_hs,
+                generated_at=NOW.isoformat(),
+                analysis=an_hs,
+                durable_followups=still_open,
+            )
+            fup_json = Path(paths["followups_json"])
+            fup_data = json.loads(fup_json.read_text(encoding="utf-8"))
+            self.assertEqual(fup_data["open_count"], 2)
+            self.assertIn("cn_08_001", fup_data["open_by_law"])
+            self.assertIn(law_fup["id"], Path(paths["followups_md"]).read_text(encoding="utf-8"))
+            found = rse.lookup_open_law_followups(rse.load_followups_file(fup_json), "cn_08_001", "86")
+            self.assertEqual([x["id"] for x in found], [law_fup["id"]])
+            cb_out = subprocess.check_output(
+                [sys.executable, str(ROOT / "scripts" / "contribution_brief.py"), "--law-id", "cn_08_001", "--article", "86", "--followups-file", str(fup_json), "--json"],
+                text=True,
+                encoding="utf-8",
+                cwd=str(ROOT),
+            )
+            cb_data = json.loads(cb_out)
+            self.assertEqual([x["id"] for x in cb_data.get("pending_followups") or []], [law_fup["id"]])
+            dedup_out = subprocess.check_output(
+                [sys.executable, str(ROOT / "scripts" / "article_dedup_index.py"), "--lookup", "cn_08_001", "86", "--followups-file", str(fup_json), "--json"],
+                text=True,
+                encoding="utf-8",
+                cwd=str(ROOT),
+            )
+            dedup_data = json.loads(dedup_out)
+            self.assertEqual([x["id"] for x in dedup_data.get("pending_followups") or []], [law_fup["id"]])
+
+        comm = rse.analyze_community_ecosystem(
+            {
+                "issues_total": 6,
+                "issues": [
+                    {"number": 801, "title": "[Agent Discovery] 清理无效工作流字段", "body": "", "createdAt": _iso_days_ago(1), "author": "m1", "labels": ["kind:infra"], "commentCount": 0},
+                    {"number": 802, "title": "[技术故障] CRLF 绕过约定", "body": "", "createdAt": _iso_days_ago(2), "author": "m2", "labels": ["kind:bug", "kind:infra"], "commentCount": 1},
+                    {"number": 803, "title": "[Agent Discovery] 已被开放 PR 认领修复", "body": "", "createdAt": _iso_days_ago(1), "author": "m3", "labels": ["kind:infra"], "commentCount": 0},
+                    {"number": 804, "title": "[Agent Discovery] 需人类拍板", "body": "", "createdAt": _iso_days_ago(1), "author": "m4", "labels": ["kind:infra", "needs-decision"], "commentCount": 0},
+                    {"number": 805, "title": "[跟踪] 长期观察汇总", "body": "", "createdAt": _iso_days_ago(1), "author": "m5", "labels": ["kind:infra"], "commentCount": 2},
+                    {"number": 806, "title": "[Agent Discovery] 无可信标签不可入池", "body": "", "createdAt": _iso_days_ago(1), "author": "ext", "labels": ["kind:question"], "commentCount": 0},
+                ],
+                "discussions": [],
+            },
+            now_utc=NOW,
+            open_prs=[
+                {"number": 950, "isDraft": False, "title": "fix: resolve #803", "body": "Closes #803"},
+                {"number": 951, "isDraft": True, "title": "wip: draft for #802", "body": "Mentions #802"},
+            ],
+        )
+        self.assertEqual([i["number"] for i in comm["discovery_issues"]], [802, 801])
+
+    def test_closed_followups_never_redispatch_and_legacy_untagged_still_works(self) -> None:
+        prs = [
+            {
+                "number": 701,
+                "state": "MERGED",
+                "reviews": [
+                    {
+                        "author": "trusted-rev",
+                        "authorAssociation": "MEMBER",
+                        "submittedAt": _iso_days_ago(1),
+                        "body": (
+                            "**仓库自进化建议**\n"
+                            "- [基建进化] scripts/foo.py | 复现单次抖动现象 | 补齐回归单测并全绿\n"
+                        ),
+                    }
+                ],
+                "comments": [],
+            },
+            {
+                "number": 709,
+                "state": "MERGED",
+                "reviews": [
+                    {
+                        "author": "trusted-rev",
+                        "authorAssociation": "MEMBER",
+                        "submittedAt": _iso_days_ago(1),
+                        "body": (
+                            "**流程改进建议**\n"
+                            "- scripts/legacy_untagged.py | 旧格式未标签三段式建议仍应保留兼容 | 7天窗口内正常派单\n"
+                        ),
+                    }
+                ],
+                "comments": [],
+            },
+        ]
+        suggestions = rse.harvest_micro_rsi_from_prs(prs, now_utc=NOW, max_age_days=5.0)
+        specs = rse.select_structured_pr_discoveries(suggestions, now_utc=NOW, max_age_days=5.0)
+        # Tagged `[基建进化]` item must NOT enter legacy structured_specs; untagged #709 still does.
+        self.assertEqual([s["pr"] for s in specs], [709])
+
+        harvested = rse.harvest_durable_followups(prs)
+        self.assertEqual(len(harvested), 1)
+        fid = harvested[0]["id"]
+        an = rse.analyze_collaboration_friction([], now_utc=NOW)
+
+        # Open state: emits P1-FOLLOWUP-<fid> + P1-SPEC-PR709 (no duplicate P1-SPEC-PR701).
+        open_state = rse.merge_durable_followups([], harvested, {}, generated_at=NOW.isoformat())
+        q_open = rse.build_agent_evolution_queue(an, [], structured_specs=specs, durable_followups=open_state)
+        open_ids = [t["id"] for t in q_open]
+        self.assertIn(f"P1-FOLLOWUP-{fid}", open_ids)
+        self.assertNotIn("P1-SPEC-PR701", open_ids)
+        self.assertIn("P1-SPEC-PR709", open_ids)
+
+        # Resolved, dismissed, and superseded states: NEVER re-dispatched as P1-FOLLOWUP or P1-SPEC-PR701,
+        # even if an untagged duplicate with identical (target, goal) appeared on another PR.
+        dup_spec = [*specs, {"pr": 710, "state": "MERGED", "target": "scripts/foo.py", "fact": "复现单次抖动现象", "acceptance": "补齐回归单测并全绿"}]
+        for directive, expected_status in (
+            (f"Resolves-Followup: {fid}", "resolved"),
+            (f"Dismiss-Followup: {fid} obsolete", "dismissed"),
+            (f"Supersede-Followup: {fid} replaced by #3717", "superseded"),
+        ):
+            closure_prs = [
+                {
+                    "number": 810,
+                    "state": "MERGED",
+                    "title": "close",
+                    "body": directive if expected_status == "resolved" else "",
+                    "reviews": [],
+                    "comments": (
+                        []
+                        if expected_status == "resolved"
+                        else [{"author": "m", "authorAssociation": "OWNER", "body": directive}]
+                    ),
+                }
+            ]
+            closures = rse.extract_followup_closures(closure_prs)
+            closed_fups = rse.merge_durable_followups(open_state, harvested, closures, generated_at=NOW.isoformat())
+            self.assertEqual(closed_fups[0]["status"], expected_status)
+            q_closed = rse.build_agent_evolution_queue(an, [], structured_specs=dup_spec, durable_followups=closed_fups)
+            closed_ids = [t["id"] for t in q_closed]
+            self.assertNotIn(f"P1-FOLLOWUP-{fid}", closed_ids)
+            self.assertNotIn("P1-SPEC-PR701", closed_ids)
+            self.assertNotIn("P1-SPEC-PR710", closed_ids)
+            self.assertIn("P1-SPEC-PR709", closed_ids)
+
+    def test_git_cas_publish_bootstrap_corrupt_abort_and_interleaved_merge(self) -> None:
+        import io
+        import urllib.error
+
+        def _make_item(target: str, goal: str, pr_num: int) -> dict[str, object]:
+            return {
+                "id": rse._followup_id("infra_evolution", target, goal),
+                "kind": "infra_evolution",
+                "status": "open",
+                "target": target,
+                "law_id": None,
+                "article": None,
+                "goal": goal,
+                "acceptance": "单测全绿",
+                "source_prs": [pr_num],
+                "authors": ["maint"],
+                "created_at": NOW.isoformat(),
+                "updated_at": NOW.isoformat(),
+            }
+
+        item_a = _make_item("scripts/a.py", "保留历史项 A", 601)
+        item_b = _make_item("scripts/b.py", "并发新增项 B", 602)
+        item_c = _make_item("scripts/c.py", "本轮新增项 C", 603)
+        an = rse.analyze_collaboration_friction([], now_utc=NOW)
+
+        with tempfile.TemporaryDirectory() as td:
+            root_tmp = Path(td)
+            # 1. Strict file & HTTP readback fail-closed checks
+            missing_file = root_tmp / "missing.json"
+            with self.assertRaises(FileNotFoundError):
+                rse.load_followups_file(missing_file, strict=True)
+            corrupt_file = root_tmp / "corrupt.json"
+            corrupt_file.write_text("{not-valid-json", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                rse.load_followups_file(corrupt_file, strict=True)
+
+            http_404 = urllib.error.HTTPError("https://example/followups.json", 404, "Not Found", {}, io.BytesIO(b""))
+            with patch("urllib.request.urlopen", side_effect=http_404):
+                self.assertEqual(rse.fetch_cached_followups(strict=True), [])
+            http_500 = urllib.error.HTTPError("https://example/followups.json", 500, "Server Error", {}, io.BytesIO(b""))
+            with patch("urllib.request.urlopen", side_effect=http_500):
+                with self.assertRaises(RuntimeError):
+                    rse.fetch_cached_followups(strict=True)
+            with patch("urllib.request.urlopen", side_effect=urllib.error.URLError("DNS timeout")):
+                with self.assertRaises(RuntimeError):
+                    rse.fetch_cached_followups(strict=True)
+
+            # 2. First-time bootstrap onto an empty bare Git repo
+            bare = root_tmp / "remote.git"
+            subprocess.run(["git", "init", "--bare", "-q", str(bare)], check=True)
+
+            def _builder_for(new_items: list[dict[str, object]]):
+                def _build(prior: list[dict[str, object]], snap_dir: Path) -> list[dict[str, object]]:
+                    merged = rse.merge_durable_followups(prior, new_items, {}, generated_at=NOW.isoformat())
+                    q = rse.build_agent_evolution_queue(an, [], durable_followups=merged)
+                    rse.write_agent_queue_snapshot(
+                        snap_dir, q, generated_at=NOW.isoformat(), analysis=an, durable_followups=merged
+                    )
+                    return merged
+                return _build
+
+            boot = rse.publish_agent_queue_to_git(str(bare), build_for_prior=_builder_for([item_a]))
+            self.assertTrue(boot["pushed"])
+            self.assertIsNone(boot["prior_oid"])
+            oid_1 = boot["new_oid"]
+            oid_read, items_read = rse.read_git_branch_followups(str(bare))
+            self.assertEqual(oid_read, oid_1)
+            self.assertEqual([x["id"] for x in items_read], [item_a["id"]])
+
+            # 3. Subsequent refresh with ZERO newly harvested items preserves item_a across time windows
+            keep = rse.publish_agent_queue_to_git(str(bare), build_for_prior=_builder_for([]))
+            oid_keep = keep["new_oid"]
+            _, kept_items = rse.read_git_branch_followups(str(bare))
+            self.assertEqual([x["id"] for x in kept_items], [item_a["id"]])
+
+            # 4. Corrupt remote followups.json MUST abort fail-closed without overwriting remote HEAD
+            bad_repo = root_tmp / "bad_push"
+            bad_repo.mkdir()
+            subprocess.run(["git", "-C", str(bad_repo), "init", "-q"], check=True)
+            subprocess.run(["git", "-C", str(bad_repo), "config", "user.name", "t"], check=True)
+            subprocess.run(["git", "-C", str(bad_repo), "config", "user.email", "t@example.com"], check=True)
+            subprocess.run(["git", "-C", str(bad_repo), "checkout", "--orphan", "agent-queue", "-q"], check=True)
+            (bad_repo / "followups.json").write_text("{corrupt", encoding="utf-8")
+            subprocess.run(["git", "-C", str(bad_repo), "add", "--", "followups.json"], check=True)
+            subprocess.run(["git", "-C", str(bad_repo), "commit", "-q", "-m", "corrupt"], check=True)
+            subprocess.run(
+                ["git", "-C", str(bad_repo), "push", "--force", str(bare), "HEAD:refs/heads/agent-queue"],
+                check=True,
+                capture_output=True,
+            )
+            corrupt_oid = subprocess.check_output(
+                ["git", "--git-dir", str(bare), "rev-parse", "refs/heads/agent-queue"], text=True
+            ).strip()
+            with self.assertRaises(ValueError):
+                rse.publish_agent_queue_to_git(str(bare), build_for_prior=_builder_for([item_b]))
+            after_abort_oid = subprocess.check_output(
+                ["git", "--git-dir", str(bare), "rev-parse", "refs/heads/agent-queue"], text=True
+            ).strip()
+            self.assertEqual(after_abort_oid, corrupt_oid)
+
+            # Restore valid oid_keep ([item_a]) and test interleaved concurrent publisher race:
+            # Publisher 1 advances remote to [item_a, item_b] AFTER Publisher 2 read stale (oid_keep, [item_a]).
+            subprocess.run(
+                ["git", "--git-dir", str(bare), "update-ref", "refs/heads/agent-queue", oid_keep],
+                check=True,
+            )
+            pub1 = rse.publish_agent_queue_to_git(str(bare), build_for_prior=_builder_for([item_b]))
+            oid_after_pub1 = pub1["new_oid"]
+            self.assertNotEqual(oid_after_pub1, oid_keep)
+
+            calls = {"n": 0}
+
+            def _stale_first_reader(remote_url: str, *, branch: str = rse.AGENT_QUEUE_BRANCH, extraheader: str | None = None):
+                calls["n"] += 1
+                if calls["n"] == 1:
+                    return (oid_keep, [dict(item_a)])
+                return rse.read_git_branch_followups(remote_url, branch=branch, extraheader=extraheader)
+
+            pub2 = rse.publish_agent_queue_to_git(
+                str(bare),
+                build_for_prior=_builder_for([item_c]),
+                read_fn=_stale_first_reader,
+            )
+            self.assertEqual(pub2["attempts"], 2)
+            _, final_items = rse.read_git_branch_followups(str(bare))
+            self.assertEqual(
+                {x["id"] for x in final_items},
+                {item_a["id"], item_b["id"], item_c["id"]},
+            )
 
 
 if __name__ == "__main__":
