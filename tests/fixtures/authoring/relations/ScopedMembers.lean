@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Model.ScopedMembers
+import CnLaw.Kernel.Syntax.Query.Evidence
 
 open CnLaw.Syntax
 
@@ -77,3 +78,33 @@ private def numberedSource := sourceGroup
   sourceItem (.sentence "2" 1 [2]) "(two)" "second"]).numberedItemsAt? ⟨[1]⟩).isNone
 #guard ((sourceGroup [sourceItem (.sentence "1" 1 [3, 1]) "(one)" "first",
   sourceItem (.sentence "1" 1 [4, 2]) "(two)" "second"]).numberedItemsAt? ⟨[1]⟩).isNone
+
+/-- Shared nominal qualification follows the very same distributive
+attachment geometry as other modifiers. It never creates an additional
+head or borrows another constituent's owner. -/
+private def sharedNominalFixture
+    (mode : AdjunctDistribution) (fault : Nat := 0) :
+    ClauseTree CnLaw.LegalModel.ReviewTypeBinding :=
+  let bound := fun pos text name =>
+    (ClauseTree.writtenToken pos text).withObjectBinding (some (name, (⟨name.toString⟩ : CnLaw.Objects.ObjectId)))
+  let ownerId := if fault == 4 then `first else `owner
+  let ownerCategory : ClauseCategory CnLaw.LegalModel.ReviewTypeBinding :=
+    { linguistic := some (.lex .NOUN)
+      dependency := some (if fault == 1 then .obj else .nmod)
+      note := some { description := "", adjunctDistribution := mode } }
+  let owner := if fault == 3 then
+      PhraseStructure.Tree.node ownerCategory [bound .PROPN "owner" ownerId]
+    else PhraseStructure.Tree.adjoin ownerCategory [bound .PROPN "owner" ownerId]
+  let first := bound .NOUN "first" `first
+  let second := (bound .NOUN "second" `second).withDependency (if fault == 2 then .obj else .conj)
+  let group := ClauseTree.nativePhrase .NOUN .projection [first, ClauseTree.writtenToken .CCONJ "and", second]
+  ClauseTree.nativePhrase .NOUN .projection [owner, group]
+
+#guard (sharedNominalFixture .distributive).nominalFrames.any fun frames =>
+  frames.map (fun frame => (frame.head.key, frame.headBinding.source.toList,
+    (frame.modifierAt? .nmod).map (fun binding => (binding.value.key, binding.source.toList)))) ==
+    [("first", [1, 0], some ("owner", [0, 0])),
+     ("second", [1, 2], some ("owner", [0, 0]))]
+#guard (sharedNominalFixture .collective).nominalFrames.isNone
+#guard (sharedNominalFixture .unresolved).nominalFrames.isNone
+#guard [1, 2, 3, 4].all fun fault => (sharedNominalFixture .distributive fault).nominalFrames.isNone
