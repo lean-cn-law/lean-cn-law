@@ -351,19 +351,19 @@ attribute [legal_auxiliary "第4条未明列的其他缔约名义（如地方政
   LegalModel.ofAtoms
     (Reading.literal
       ⟨⟨.registered "cn_02_020", "1990-12-28", .ordinary 4, "1"⟩,
-       "中华人民共和国以下列名义同外国缔结条约和协定：（一）中华人民共和国；（二）中华人民共和国政府；（三）中华人民共和国政府部门。"⟩
+       "中华人民共和国以下列名义同外国缔结条约和协定：\n（一）中华人民共和国；\n（二）中华人民共和国政府；\n（三）中华人民共和国政府部门。"⟩
       "第4条排他列举中华人民共和国、中华人民共和国政府与中华人民共和国政府部门三种缔约名义。"
       "名义层级直接决定第5、6、9、14条的决定程序、代表委派、登记备案与正本保存规则。")
-    [("中华人民共和国", .prc),
-     ("中华人民共和国政府", .prcGovernment),
-     ("中华人民共和国政府部门", .prcGovernmentDepartment)]
+    [("（一）中华人民共和国", .prc),
+     ("（二）中华人民共和国政府", .prcGovernment),
+     ("（三）中华人民共和国政府部门", .prcGovernmentDepartment)]
 
 @[legal_model] def art4ConcludingNameMapping :
     LegalModel.EnumerationMapping art4ConcludingNames :=
   art4ConcludingNames.mapAtoms
-    [("中华人民共和国", .prc),
-     ("中华人民共和国政府", .prcGovernment),
-     ("中华人民共和国政府部门", .prcGovernmentDepartment)]
+    [("（一）中华人民共和国", .prc),
+     ("（二）中华人民共和国政府", .prcGovernment),
+     ("（三）中华人民共和国政府部门", .prcGovernmentDepartment)]
 
 @[legal_model] def art4NamePermitted : ConcludingName → FactStatus
   | .prc | .prcGovernment | .prcGovernmentDepartment => .established
@@ -391,15 +391,15 @@ theorem art4_name_permitted_iff (n : ConcludingName) :
   LegalModel.ofAtoms
     (Reading.literal
       ⟨⟨.registered "cn_02_020", "1990-12-28", .ordinary 6, "1"⟩,
-       "谈判和签署条约、协定的代表按照下列程序委派：（一）以中华人民共和国名义或者中华人民共和国政府名义缔结条约、协定，由外交部或者国务院有关部门报请国务院委派代表。代表的全权证书由国务院总理签署，也可以由外交部长签署；（二）以中华人民共和国政府部门名义缔结协定，由部门首长委派代表。代表的授权证书由部门首长签署。部门首长签署以本部门名义缔结的协定，各方约定出具全权证书的，全权证书由国务院总理签署，也可以由外交部长签署。"⟩
+       "谈判和签署条约、协定的代表按照下列程序委派：\n（一）以中华人民共和国名义或者中华人民共和国政府名义缔结条约、协定，由外交部或者国务院有关部门报请国务院委派代表。代表的全权证书由国务院总理签署，也可以由外交部长签署；\n（二）以中华人民共和国政府部门名义缔结协定，由部门首长委派代表。代表的授权证书由部门首长签署。部门首长签署以本部门名义缔结的协定，各方约定出具全权证书的，全权证书由国务院总理签署，也可以由外交部长签署。"⟩
       "第6条第1款区分国家/政府名义（或各方约定出具时）的全权证书与部门名义的授权证书两类凭证。"
       "全权证书仅由国务院总理或外交部长签署，授权证书由部门首长签署。")
-    [("全权证书", .fullPowers), ("授权证书", .authorizationCertificate)]
+    [("代表的全权证书", .fullPowers), ("代表的授权证书", .authorizationCertificate)]
 
 @[legal_model] def art6CredentialKindMapping :
     LegalModel.EnumerationMapping art6CredentialKinds :=
   art6CredentialKinds.mapAtoms
-    [("全权证书", .fullPowers), ("授权证书", .authorizationCertificate)]
+    [("代表的全权证书", .fullPowers), ("代表的授权证书", .authorizationCertificate)]
 
 /-- 第6条第1款明列的证书签署人。 -/
 @[legal_model, legal_non_action] inductive CredentialSigner where
@@ -418,16 +418,42 @@ attribute [legal_auxiliary "第6条第1款未授权签署全权证书或授权�
       art6CredentialKinds.reading.source
       "第6条第1款明列国务院总理、外交部长与部门首长三类凭证签署人。"
       "部门首长不得签署全权证书；各方约定部门首长签协定需出具全权证书时，改由总理或外交部长签署。")
-    [("国务院总理", .premier),
-     ("外交部长", .foreignMinister),
-     ("部门首长", .departmentHead)]
+    [("代表的全权证书由国务院总理签署", .premier),
+     ("也可以由外交部长签署；", .foreignMinister),
+     ("由部门首长委派代表", .departmentHead)]
 
 @[legal_model] def art6CredentialSignerMapping :
     LegalModel.EnumerationMapping art6CredentialSigners :=
   art6CredentialSigners.mapAtoms
-    [("国务院总理", .premier),
-     ("外交部长", .foreignMinister),
-     ("部门首长", .departmentHead)]
+    [("代表的全权证书由国务院总理签署", .premier),
+     ("也可以由外交部长签署；", .foreignMinister),
+     ("由部门首长委派代表", .departmentHead)]
+
+/-- 第6条第1款明列的三类代表委派与约定全权证书程序情形。 -/
+@[legal_model, legal_non_action] inductive Art6AppointmentRoute where
+  | stateCouncilAppointsForStateOrGov
+  | deptHeadAppointsForDept
+  | deptHeadAgreedFullPowersByPremierOrFm
+  deriving DecidableEq, Repr
+
+@[legal_model] def art6AppointmentRoutes : LegalModel (List Art6AppointmentRoute) :=
+  LegalModel.ofAtoms
+    (Reading.literal
+      art6CredentialKinds.reading.source
+      "第6条第1款区分国家或政府名义报请国务院委派代表、部门名义由部门首长委派代表，以及部门首长签本部门协定各方约定出具全权证书时由总理或外交部长签署三类程序情形。"
+      "三类情形与 art6CredentialValid 的三条分支一一对应。")
+    [("由外交部或者国务院有关部门报请国务院委派代表", .stateCouncilAppointsForStateOrGov),
+     ("以中华人民共和国政府部门名义缔结协定", .deptHeadAppointsForDept),
+     ("部门首长签署以本部门名义缔结的协定，各方约定出具全权证书的，全权证书由国务院总理签署，也可以由外交部长签署",
+       .deptHeadAgreedFullPowersByPremierOrFm)]
+
+@[legal_model] def art6AppointmentRouteMapping :
+    LegalModel.EnumerationMapping art6AppointmentRoutes :=
+  art6AppointmentRoutes.mapAtoms
+    [("由外交部或者国务院有关部门报请国务院委派代表", .stateCouncilAppointsForStateOrGov),
+     ("以中华人民共和国政府部门名义缔结协定", .deptHeadAppointsForDept),
+     ("部门首长签署以本部门名义缔结的协定，各方约定出具全权证书的，全权证书由国务院总理签署，也可以由外交部长签署",
+       .deptHeadAgreedFullPowersByPremierOrFm)]
 
 /-- 第6条第1款证书签发与委派审查输入。 -/
 @[legal_model] structure Art6CredentialCase where
@@ -490,7 +516,7 @@ attribute [legal_auxiliary "第6条第2款四项以外的人员身份，用于�
   LegalModel.ofAtoms
     (Reading.literal
       ⟨⟨.registered "cn_02_020", "1990-12-28", .ordinary 6, "2"⟩,
-       "下列人员谈判、签署条约、协定，无须出具全权证书：（一）国务院总理、外交部长；（二）谈判、签署与驻在国缔结条约、协定的中华人民共和国驻该国使馆馆长，但是各方另有约定的除外；（三）谈判、签署以本部门名义缔结协定的中华人民共和国政府部门首长，但是各方另有约定的除外；（四）中华人民共和国派往国际会议或者派驻国际组织，并在该会议或者该组织内参加条约、协定谈判的代表，但是该会议另有约定或者该组织章程另有规定的除外。"⟩
+       "下列人员谈判、签署条约、协定，无须出具全权证书：\n（一）国务院总理、外交部长；\n（二）谈判、签署与驻在国缔结条约、协定的中华人民共和国驻该国使馆馆长，但是各方另有约定的除外；\n（三）谈判、签署以本部门名义缔结协定的中华人民共和国政府部门首长，但是各方另有约定的除外；\n（四）中华人民共和国派往国际会议或者派驻国际组织，并在该会议或者该组织内参加条约、协定谈判的代表，但是该会议另有约定或者该组织章程另有规定的除外。"⟩
       "第6条第2款列举四类免具全权证书人员，其中第2至4项附“另有约定/章程另有规定除外”但书；第4项原文仅明文写及“参加条约、协定谈判”，签署阶段是否免具全权证书在阶段限定读法（不及于签署）与身份限定读法（结合统领句扩张及于签署的假设）之间存在未核验分歧。"
       "使馆馆长须限于与驻在国缔结条约协定，部门首长须限于本部门名义协定，国际会议/组织代表在明文谈判范围外是否及于签署须区分阶段限定读法与身份限定扩张假设（均标为 `unverified` 交法学复核）。")
     [("国务院总理", .premier),
@@ -519,10 +545,10 @@ attribute [legal_auxiliary "第6条第2款四项以外的人员身份，用于�
       art6ExemptPersons.reading.source
       "第6条第2款统领句列举谈判、签署两项阶段动作，而第4项原文仅写明“参加条约、协定谈判”。"
       "二者的差异构成第6条第2款的核心权限不对称边界。")
-    [("谈判", .negotiate), ("签署", .sign)]
+    [("下列人员谈判", .negotiate), ("签署条约、协定，无须", .sign)]
 
 @[legal_model] def art6StageActionMapping : LegalModel.EnumerationMapping art6StageActions :=
-  art6StageActions.mapAtoms [("谈判", .negotiate), ("签署", .sign)]
+  art6StageActions.mapAtoms [("下列人员谈判", .negotiate), ("签署条约、协定，无须", .sign)]
 
 @[legal_model] def art6StageActionConcepts :
     LegalModel (Art6StageAction → List Shared.ActionVocabulary.Action) :=
@@ -886,7 +912,7 @@ theorem art10_effective_iff (f : Art10Facts) :
     (methods := [.literal, .systematic])
     (supporting :=
       [.related ⟨⟨.registered "cn_02_020", "1990-12-28", .ordinary 11, "2"⟩,
-        "加入多边条约和协定的程序如下：（一）加入属于本法第七条第二款所列范围的多边条约和重要协定，由外交部或者国务院有关部门会同外交部审查后，提出建议，报请国务院审核；由国务院提请全国人民代表大会常务委员会作出加入的决定。加入书由外交部长签署，具体手续由外交部办理；（二）加入不属于本法第七条第二款所列范围的多边条约、协定，由外交部或者国务院有关部门会同外交部审查后，提出建议，报请国务院作出加入的决定。加入书由外交部长签署，具体手续由外交部办理。"⟩
+        "加入多边条约和协定的程序如下：\n（一）加入属于本法第七条第二款所列范围的多边条约和重要协定，由外交部或者国务院有关部门会同外交部审查后，提出建议，报请国务院审核；由国务院提请全国人民代表大会常务委员会作出加入的决定。加入书由外交部长签署，具体手续由外交部办理；\n（二）加入不属于本法第七条第二款所列范围的多边条约、协定，由外交部或者国务院有关部门会同外交部审查后，提出建议，报请国务院作出加入的决定。加入书由外交部长签署，具体手续由外交部办理。"⟩
         "第11条第2款两项规定分流程序及外交部长签署加入书。"])
     (externalFacts := ["条约是否属多边、是否落入第7条第2款范围、审查审核决定流程、加入书签署人与办理机关。"])
 
@@ -1628,5 +1654,665 @@ example :
     (art14Evaluate ⟨.multilateral, .agreement, .prcGovernment, .negated, .negated⟩).custodian = .unqualifiedDocumentCopy ∧
     (art14Evaluate ⟨.multilateral, .agreement, .prcGovernment, .negated, .undetermined⟩).custodian = .qualificationUndetermined := by
   decide
+
+/-! ## 逐条原文—规则机器核验投影（第1至4、6、10、11、13至21条） -/
+
+/-- 本模块 16 条（28 项结构化规范记录及全部印刷分项）的逐条机器核验条目枚举。 -/
+@[legal_model, legal_non_action] inductive TreatyFullNormClause where
+  | art1p1ConstitutionalBasis
+  | art2p1Scope
+  | art3p1StateCouncilConclude
+  | art3p2NpcscDecideRatifyAbrogate
+  | art3p3PresidentRatifyAbrogate
+  | art3p4MfaManageAffairs
+  | art4p1Lead
+  | art4p1Item1
+  | art4p1Item2
+  | art4p1Item3
+  | art6p1Lead
+  | art6p1Item1
+  | art6p1Item2
+  | art6p2Lead
+  | art6p2Item1
+  | art6p2Item2
+  | art6p2Item3
+  | art6p2Item4
+  | art10p1MutualNoteEntryIntoForce
+  | art10p2DomesticStepAndMfaNotes
+  | art11p1AccessionAuthority
+  | art11p2Lead
+  | art11p2Item1
+  | art11p2Item2
+  | art13p1BilingualAuthentic
+  | art13p1ThirdLangOptional
+  | art13p1ThirdLangPrevailing
+  | art13p2SingleIntlLanguage
+  | art14p1MfaCustody
+  | art14p1DeptCustody
+  | art15p1NpcscGazette
+  | art15p1StateCouncilPubRules
+  | art16p1TreatyCompilation
+  | art17p1UnRegistration
+  | art17p2OtherIoRegistration
+  | art18p1IoTreatyProcedure
+  | art19p1MirrorModificationExit
+  | art20p1ImplementingRegulations
+  | art21p1Commencement
+  deriving DecidableEq, Repr
+
+/-! ### 第1、2、3条投影 -/
+
+@[legal_model] def art1p1ClauseModel : LegalModel (List TreatyFullNormClause) :=
+  art1StatuteIdentities.withExpected [.art1p1ConstitutionalBasis]
+
+@[legal_model] def art1p1ClauseMapping : LegalModel.EnumerationMapping art1p1ClauseModel :=
+  art1p1ClauseModel.mapSingleExplicit "根据中华人民共和国宪法，制定本法" [.art1p1ConstitutionalBasis]
+
+@[norm_projection] def art1p1ClauseProjection :
+    LegalModel.EnumerationProjection art1p1ClauseModel :=
+  art1p1ClauseMapping.statement .purpose "中华人民共和国"
+    (decode := art1p1ClauseMapping.decodeExact
+      "根据宪法制定本法"
+      "根据中华人民共和国宪法，制定本法")
+    (wrongActors := ["国务院"])
+
+@[legal_model] def art2p1ClauseModel : LegalModel (List TreatyFullNormClause) :=
+  art2PartyKinds.withExpected [.art2p1Scope]
+
+@[legal_model] def art2p1ClauseMapping : LegalModel.EnumerationMapping art2p1ClauseModel :=
+  art2p1ClauseModel.mapSingleExplicit
+    "本法适用于中华人民共和国同外国缔结的双边和多边条约、协定和其他具有条约、协定性质的文件"
+    [.art2p1Scope]
+
+@[norm_projection] def art2p1ClauseProjection :
+    LegalModel.EnumerationProjection art2p1ClauseModel :=
+  art2p1ClauseMapping.statement .purpose "中华人民共和国"
+    (decode := art2p1ClauseMapping.decodeExact
+      "本法适用于同外国缔结的双边和多边条约、协定和其他具有条约、协定性质的文件"
+      "本法适用于中华人民共和国同外国缔结的双边和多边条约、协定和其他具有条约、协定性质的文件")
+    (territorialScope := some "同外国缔结的双边和多边条约、协定和其他具有条约、协定性质的文件")
+    (wrongActors := ["外交部"])
+
+@[legal_model] def art3p1ClauseModel : LegalModel (List TreatyFullNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_020", "1990-12-28"⟩ (.ordinary 3) "1"
+    "中华人民共和国国务院，即中央人民政府，同外国缔结条约和协定。").literalModel
+    "中华人民共和国国务院即中央人民政府同外国缔结条约和协定。"
+    "对应第3条第1款。"
+    [.art3p1StateCouncilConclude]
+
+@[legal_model] def art3p1ClauseMapping : LegalModel.EnumerationMapping art3p1ClauseModel :=
+  art3p1ClauseModel.mapSingleExplicit
+    "中华人民共和国国务院，即中央人民政府，同外国缔结条约和协定"
+    [.art3p1StateCouncilConclude]
+
+@[norm_projection] def art3p1ClauseProjection :
+    LegalModel.EnumerationProjection art3p1ClauseModel :=
+  art3p1ClauseMapping.statement .authority "中华人民共和国国务院"
+    (decode := art3p1ClauseMapping.decodeWrapped "中华人民共和国国务院，即中央人民政府，")
+    (wrongActors := ["中华人民共和国主席"])
+
+@[legal_model] def art3p2ClauseModel : LegalModel (List TreatyFullNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_020", "1990-12-28"⟩ (.ordinary 3) "2"
+    "中华人民共和国全国人民代表大会常务委员会决定同外国缔结的条约和重要协定的批准和废除。").literalModel
+    "全国人大常委会决定同外国缔结的条约和重要协定的批准和废除。"
+    "对应第3条第2款。"
+    [.art3p2NpcscDecideRatifyAbrogate]
+
+@[legal_model] def art3p2ClauseMapping : LegalModel.EnumerationMapping art3p2ClauseModel :=
+  art3p2ClauseModel.mapSingleExplicit
+    "中华人民共和国全国人民代表大会常务委员会决定同外国缔结的条约和重要协定的批准和废除"
+    [.art3p2NpcscDecideRatifyAbrogate]
+
+@[norm_projection] def art3p2ClauseProjection :
+    LegalModel.EnumerationProjection art3p2ClauseModel :=
+  art3p2ClauseMapping.statement .authority "中华人民共和国全国人民代表大会常务委员会"
+    (decode := art3p2ClauseMapping.decodeWrapped "中华人民共和国全国人民代表大会常务委员会")
+    (wrongActors := ["中华人民共和国国务院"])
+
+@[legal_model] def art3p3ClauseModel : LegalModel (List TreatyFullNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_020", "1990-12-28"⟩ (.ordinary 3) "3"
+    "中华人民共和国主席根据全国人民代表大会常务委员会的决定，批准和废除同外国缔结的条约和重要协定。").literalModel
+    "国家主席根据全国人大常委会决定批准和废除同外国缔结的条约和重要协定。"
+    "对应第3条第3款。"
+    [.art3p3PresidentRatifyAbrogate]
+
+@[legal_model] def art3p3ClauseMapping : LegalModel.EnumerationMapping art3p3ClauseModel :=
+  art3p3ClauseModel.mapSingleExplicit
+    "中华人民共和国主席根据全国人民代表大会常务委员会的决定，批准和废除同外国缔结的条约和重要协定"
+    [.art3p3PresidentRatifyAbrogate]
+
+@[norm_projection] def art3p3ClauseProjection :
+    LegalModel.EnumerationProjection art3p3ClauseModel :=
+  art3p3ClauseMapping.statement .authority "中华人民共和国主席"
+    (decode := art3p3ClauseMapping.decodeWrapped "中华人民共和国主席")
+    (prerequisites := ["根据全国人民代表大会常务委员会的决定"])
+    (wrongActors := ["中华人民共和国国务院"])
+
+@[legal_model] def art3p4ClauseModel : LegalModel (List TreatyFullNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_020", "1990-12-28"⟩ (.ordinary 3) "4"
+    "中华人民共和国外交部在国务院领导下管理同外国缔结条约和协定的具体事务。").literalModel
+    "外交部在国务院领导下管理同外国缔结条约和协定的具体事务。"
+    "对应第3条第4款。"
+    [.art3p4MfaManageAffairs]
+
+@[legal_model] def art3p4ClauseMapping : LegalModel.EnumerationMapping art3p4ClauseModel :=
+  art3p4ClauseModel.mapSingleExplicit
+    "中华人民共和国外交部在国务院领导下管理同外国缔结条约和协定的具体事务"
+    [.art3p4MfaManageAffairs]
+
+@[norm_projection] def art3p4ClauseProjection :
+    LegalModel.EnumerationProjection art3p4ClauseModel :=
+  art3p4ClauseMapping.statement .authority "中华人民共和国外交部"
+    (decode := art3p4ClauseMapping.decodeWrapped "中华人民共和国外交部")
+    (prerequisites := ["在国务院领导下"])
+    (wrongActors := ["中华人民共和国主席"])
+
+/-! ### 第4条与第6条投影及印刷分项逐字映射 -/
+
+@[legal_model] def art4p1LeadModel : LegalModel (List TreatyFullNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_020", "1990-12-28"⟩ (.ordinary 4) "1"
+    "中华人民共和国以下列名义同外国缔结条约和协定：").literalModel
+    "第4条第1款统领句规定三种法定缔约名义；各印刷项逐项映射见 1.1–1.3。"
+    "上游抽取快照将三项合并写入 what 字段，引文截留至本统领句。"
+    [.art4p1Lead]
+
+@[legal_model] def art4p1LeadMapping : LegalModel.EnumerationMapping art4p1LeadModel :=
+  art4p1LeadModel.mapSingleExplicit "中华人民共和国以下列名义同外国缔结条约和协定" [.art4p1Lead]
+
+@[norm_projection] def art4p1LeadProjection :
+    LegalModel.EnumerationProjection art4p1LeadModel :=
+  art4p1LeadMapping.statement .permission "中华人民共和国"
+    (decode := art4p1LeadMapping.decodeExact
+      "以下列名义同外国缔结条约和协定：中华人民共和国、中华人民共和国政府、中华人民共和国政府部门"
+      "中华人民共和国以下列名义同外国缔结条约和协定")
+    (wrongActors := ["外交部"])
+
+@[legal_model] def art4p1Item1Model : LegalModel (List TreatyFullNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_020", "1990-12-28"⟩ (.ordinary 4) "1.1"
+    "（一）中华人民共和国；").literalModel
+    "第4条第1款第（一）项中华人民共和国名义。" "对应路径 1.1。" [.art4p1Item1]
+@[legal_model] def art4p1Item1Mapping : LegalModel.EnumerationMapping art4p1Item1Model :=
+  art4p1Item1Model.mapSingleExplicit "中华人民共和国" [.art4p1Item1]
+
+@[legal_model] def art4p1Item2Model : LegalModel (List TreatyFullNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_020", "1990-12-28"⟩ (.ordinary 4) "1.2"
+    "（二）中华人民共和国政府；").literalModel
+    "第4条第1款第（二）项中华人民共和国政府名义。" "对应路径 1.2。" [.art4p1Item2]
+@[legal_model] def art4p1Item2Mapping : LegalModel.EnumerationMapping art4p1Item2Model :=
+  art4p1Item2Model.mapSingleExplicit "中华人民共和国政府" [.art4p1Item2]
+
+@[legal_model] def art4p1Item3Model : LegalModel (List TreatyFullNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_020", "1990-12-28"⟩ (.ordinary 4) "1.3"
+    "（三）中华人民共和国政府部门。").literalModel
+    "第4条第1款第（三）项中华人民共和国政府部门名义。" "对应路径 1.3。" [.art4p1Item3]
+@[legal_model] def art4p1Item3Mapping : LegalModel.EnumerationMapping art4p1Item3Model :=
+  art4p1Item3Model.mapSingleExplicit "中华人民共和国政府部门" [.art4p1Item3]
+
+@[legal_model] def art6p1LeadModel : LegalModel (List TreatyFullNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_020", "1990-12-28"⟩ (.ordinary 6) "1"
+    "谈判和签署条约、协定的代表按照下列程序委派：").literalModel
+    "第6条第1款统领句引出谈判和签署代表委派及全权/授权证书程序。"
+    "上游抽取快照仅保留本统领句引文；1.1 与 1.2 印刷项逐字映射见下方。"
+    [.art6p1Lead]
+
+@[legal_model] def art6p1LeadMapping : LegalModel.EnumerationMapping art6p1LeadModel :=
+  art6p1LeadModel.mapSingleExplicit "谈判和签署条约、协定的代表按照下列程序委派" [.art6p1Lead]
+
+@[norm_projection] def art6p1LeadProjection :
+    LegalModel.EnumerationProjection art6p1LeadModel :=
+  art6p1LeadMapping.statement .procedure "外交部、国务院有关部门、部门首长"
+    (decode := art6p1LeadMapping.decodeExact
+      "谈判和签署条约、协定的代表委派程序"
+      "谈判和签署条约、协定的代表按照下列程序委派")
+    (wrongActors := ["全国人民代表大会常务委员会"])
+
+@[legal_model] def art6p1Item1Model : LegalModel (List TreatyFullNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_020", "1990-12-28"⟩ (.ordinary 6) "1.1"
+    "（一）以中华人民共和国名义或者中华人民共和国政府名义缔结条约、协定，由外交部或者国务院有关部门报请国务院委派代表。代表的全权证书由国务院总理签署，也可以由外交部长签署；").literalModel
+    "第6条第1款第（一）项国家或政府名义代表委派及全权证书签署。" "对应路径 1.1。" [.art6p1Item1]
+@[legal_model] def art6p1Item1Mapping : LegalModel.EnumerationMapping art6p1Item1Model :=
+  art6p1Item1Model.mapSingleExplicit
+    "以中华人民共和国名义或者中华人民共和国政府名义缔结条约、协定，由外交部或者国务院有关部门报请国务院委派代表。代表的全权证书由国务院总理签署，也可以由外交部长签署"
+    [.art6p1Item1]
+
+@[legal_model] def art6p1Item2Model : LegalModel (List TreatyFullNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_020", "1990-12-28"⟩ (.ordinary 6) "1.2"
+    "（二）以中华人民共和国政府部门名义缔结协定，由部门首长委派代表。代表的授权证书由部门首长签署。部门首长签署以本部门名义缔结的协定，各方约定出具全权证书的，全权证书由国务院总理签署，也可以由外交部长签署。").literalModel
+    "第6条第1款第（二）项政府部门名义代表委派、授权证书与约定全权证书签署。" "对应路径 1.2。" [.art6p1Item2]
+@[legal_model] def art6p1Item2Mapping : LegalModel.EnumerationMapping art6p1Item2Model :=
+  art6p1Item2Model.mapSingleExplicit
+    "以中华人民共和国政府部门名义缔结协定，由部门首长委派代表。代表的授权证书由部门首长签署。部门首长签署以本部门名义缔结的协定，各方约定出具全权证书的，全权证书由国务院总理签署，也可以由外交部长签署"
+    [.art6p1Item2]
+
+@[legal_model] def art6p2LeadModel : LegalModel (List TreatyFullNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_020", "1990-12-28"⟩ (.ordinary 6) "2"
+    "下列人员谈判、签署条约、协定，无须出具全权证书：").literalModel
+    "第6条第2款统领句引出四类无须出具全权证书的人员及但书。"
+    "上游抽取快照仅保留本统领句引文；2.1 至 2.4 印刷项逐字映射见下方。"
+    [.art6p2Lead]
+
+@[legal_model] def art6p2LeadMapping : LegalModel.EnumerationMapping art6p2LeadModel :=
+  art6p2LeadModel.mapSingleExplicit "下列人员谈判、签署条约、协定，无须出具全权证书" [.art6p2Lead]
+
+@[norm_projection] def art6p2LeadProjection :
+    LegalModel.EnumerationProjection art6p2LeadModel :=
+  art6p2LeadMapping.statement .exemption "国务院总理、外交部长、使馆馆长、政府部门首长、参加条约协定谈判的代表"
+    (decode := art6p2LeadMapping.decodeExact
+      "谈判、签署条约、协定无须出具全权证书"
+      "下列人员谈判、签署条约、协定，无须出具全权证书")
+    (exceptions := ["各方另有约定的除外", "该会议另有约定或者该组织章程另有规定的除外"])
+    (wrongActors := ["中华人民共和国主席"])
+
+@[legal_model] def art6p2Item1Model : LegalModel (List TreatyFullNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_020", "1990-12-28"⟩ (.ordinary 6) "2.1"
+    "（一）国务院总理、外交部长；").literalModel
+    "第6条第2款第（一）项国务院总理、外交部长免具全权证书。" "对应路径 2.1。" [.art6p2Item1]
+@[legal_model] def art6p2Item1Mapping : LegalModel.EnumerationMapping art6p2Item1Model :=
+  art6p2Item1Model.mapSingleExplicit "国务院总理、外交部长" [.art6p2Item1]
+
+@[legal_model] def art6p2Item2Model : LegalModel (List TreatyFullNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_020", "1990-12-28"⟩ (.ordinary 6) "2.2"
+    "（二）谈判、签署与驻在国缔结条约、协定的中华人民共和国驻该国使馆馆长，但是各方另有约定的除外；").literalModel
+    "第6条第2款第（二）项驻外使馆馆长免具全权证书及但书。" "对应路径 2.2。" [.art6p2Item2]
+@[legal_model] def art6p2Item2Mapping : LegalModel.EnumerationMapping art6p2Item2Model :=
+  art6p2Item2Model.mapSingleExplicit
+    "谈判、签署与驻在国缔结条约、协定的中华人民共和国驻该国使馆馆长，但是各方另有约定的除外"
+    [.art6p2Item2]
+
+@[legal_model] def art6p2Item3Model : LegalModel (List TreatyFullNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_020", "1990-12-28"⟩ (.ordinary 6) "2.3"
+    "（三）谈判、签署以本部门名义缔结协定的中华人民共和国政府部门首长，但是各方另有约定的除外；").literalModel
+    "第6条第2款第（三）项政府部门首长免具全权证书及但书。" "对应路径 2.3。" [.art6p2Item3]
+@[legal_model] def art6p2Item3Mapping : LegalModel.EnumerationMapping art6p2Item3Model :=
+  art6p2Item3Model.mapSingleExplicit
+    "谈判、签署以本部门名义缔结协定的中华人民共和国政府部门首长，但是各方另有约定的除外"
+    [.art6p2Item3]
+
+@[legal_model] def art6p2Item4Model : LegalModel (List TreatyFullNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_020", "1990-12-28"⟩ (.ordinary 6) "2.4"
+    "（四）中华人民共和国派往国际会议或者派驻国际组织，并在该会议或者该组织内参加条约、协定谈判的代表，但是该会议另有约定或者该组织章程另有规定的除外。").literalModel
+    "第6条第2款第（四）项国际会议或国际组织代表免具全权证书及但书。" "对应路径 2.4。" [.art6p2Item4]
+@[legal_model] def art6p2Item4Mapping : LegalModel.EnumerationMapping art6p2Item4Model :=
+  art6p2Item4Model.mapSingleExplicit
+    "中华人民共和国派往国际会议或者派驻国际组织，并在该会议或者该组织内参加条约、协定谈判的代表，但是该会议另有约定或者该组织章程另有规定的除外"
+    [.art6p2Item4]
+
+/-! ### 第10条与第11条投影及印刷分项逐字映射 -/
+
+@[legal_model] def art10p1ClauseModel : LegalModel (List TreatyFullNormClause) :=
+  art10Model.withExpected [.art10p1MutualNoteEntryIntoForce]
+
+@[legal_model] def art10p1ClauseMapping : LegalModel.EnumerationMapping art10p1ClauseModel :=
+  art10p1ClauseModel.mapSingleExplicit
+    "缔约双方为使同一条约、协定生效需要履行的国内法律程序不同的，该条约、协定于缔约双方完成各自法律程序并以外交照会方式相互通知后生效"
+    [.art10p1MutualNoteEntryIntoForce]
+
+@[norm_projection] def art10p1ClauseProjection :
+    LegalModel.EnumerationProjection art10p1ClauseModel :=
+  art10p1ClauseMapping.statement .effect "缔约双方"
+    (decode := art10p1ClauseMapping.decodeWrapped "缔约双方为使同一条约、协定生效需要履行的国内法律程序不同的，该")
+    (prerequisites := [
+      "缔约双方为使同一条约、协定生效需要履行的国内法律程序不同",
+      "缔约双方完成各自法律程序并以外交照会方式相互通知"])
+    (proceduralTiming := some "缔约双方完成各自法律程序并以外交照会方式相互通知后")
+    (wrongActors := ["外交部"])
+
+@[legal_model] def art10p2ClauseModel : LegalModel (List TreatyFullNormClause) :=
+  art10DomesticSteps.withExpected [.art10p2DomesticStepAndMfaNotes]
+
+@[legal_model] def art10p2ClauseMapping : LegalModel.EnumerationMapping art10p2ClauseModel :=
+  art10p2ClauseModel.mapSingleExplicit
+    "前款所列条约、协定签署后，应当区别情况依照本法第七条、第八条、第九条的规定办理批准、核准、备案或者登记手续。通知照会的手续由外交部办理"
+    [.art10p2DomesticStepAndMfaNotes]
+
+@[norm_projection] def art10p2ClauseProjection :
+    LegalModel.EnumerationProjection art10p2ClauseModel :=
+  art10p2ClauseMapping.statement .procedure "外交部"
+    (decode := art10p2ClauseMapping.decodeExact
+      "前款所列条约、协定签署后，区别情况依照本法第七条、第八条、第九条的规定办理批准、核准、备案或者登记手续；通知照会的手续由外交部办理"
+      "前款所列条约、协定签署后，应当区别情况依照本法第七条、第八条、第九条的规定办理批准、核准、备案或者登记手续。通知照会的手续由外交部办理")
+    (prerequisites := ["前款所列条约、协定签署后"])
+    (wrongActors := ["国务院"])
+
+@[legal_model] def art11p1ClauseModel : LegalModel (List TreatyFullNormClause) :=
+  art11Model.withExpected [.art11p1AccessionAuthority]
+
+@[legal_model] def art11p1ClauseMapping : LegalModel.EnumerationMapping art11p1ClauseModel :=
+  art11p1ClauseModel.mapSingleExplicit
+    "加入多边条约和协定，分别由全国人民代表大会常务委员会或者国务院决定"
+    [.art11p1AccessionAuthority]
+
+@[norm_projection] def art11p1ClauseProjection :
+    LegalModel.EnumerationProjection art11p1ClauseModel :=
+  art11p1ClauseMapping.statement .authority "全国人民代表大会常务委员会、国务院"
+    (decode := art11p1ClauseMapping.decodeExact
+      "分别决定加入多边条约和协定"
+      "加入多边条约和协定，分别由全国人民代表大会常务委员会或者国务院决定")
+    (wrongActors := ["外交部"])
+
+@[legal_model] def art11p2LeadModel : LegalModel (List TreatyFullNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_020", "1990-12-28"⟩ (.ordinary 11) "2"
+    "加入多边条约和协定的程序如下：").literalModel
+    "第11条第2款统领句引出加入多边条约和协定的双轨程序。"
+    "上游抽取快照仅保留本统领句引文；2.1 与 2.2 印刷项逐字映射见下方。"
+    [.art11p2Lead]
+
+@[legal_model] def art11p2LeadMapping : LegalModel.EnumerationMapping art11p2LeadModel :=
+  art11p2LeadModel.mapSingleExplicit "加入多边条约和协定的程序如下" [.art11p2Lead]
+
+@[norm_projection] def art11p2LeadProjection :
+    LegalModel.EnumerationProjection art11p2LeadModel :=
+  art11p2LeadMapping.statement .procedure "外交部、国务院有关部门、国务院、全国人民代表大会常务委员会、外交部长"
+    (decode := art11p2LeadMapping.decodeExact
+      "加入多边条约和协定的程序：审查、提出建议、报请审核或决定、签署加入书、办理具体手续"
+      "加入多边条约和协定的程序如下")
+    (wrongActors := ["中华人民共和国主席"])
+
+@[legal_model] def art11p2Item1Model : LegalModel (List TreatyFullNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_020", "1990-12-28"⟩ (.ordinary 11) "2.1"
+    "（一）加入属于本法第七条第二款所列范围的多边条约和重要协定，由外交部或者国务院有关部门会同外交部审查后，提出建议，报请国务院审核；由国务院提请全国人民代表大会常务委员会作出加入的决定。加入书由外交部长签署，具体手续由外交部办理；").literalModel
+    "第11条第2款第（一）项属于第7条第2款范围的多边条约和重要协定加入程序。" "对应路径 2.1。" [.art11p2Item1]
+@[legal_model] def art11p2Item1Mapping : LegalModel.EnumerationMapping art11p2Item1Model :=
+  art11p2Item1Model.mapSingleExplicit
+    "加入属于本法第七条第二款所列范围的多边条约和重要协定，由外交部或者国务院有关部门会同外交部审查后，提出建议，报请国务院审核；由国务院提请全国人民代表大会常务委员会作出加入的决定。加入书由外交部长签署，具体手续由外交部办理"
+    [.art11p2Item1]
+
+@[legal_model] def art11p2Item2Model : LegalModel (List TreatyFullNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_020", "1990-12-28"⟩ (.ordinary 11) "2.2"
+    "（二）加入不属于本法第七条第二款所列范围的多边条约、协定，由外交部或者国务院有关部门会同外交部审查后，提出建议，报请国务院作出加入的决定。加入书由外交部长签署，具体手续由外交部办理。").literalModel
+    "第11条第2款第（二）项不属于第7条第2款范围的多边条约、协定加入程序。" "对应路径 2.2。" [.art11p2Item2]
+@[legal_model] def art11p2Item2Mapping : LegalModel.EnumerationMapping art11p2Item2Model :=
+  art11p2Item2Model.mapSingleExplicit
+    "加入不属于本法第七条第二款所列范围的多边条约、协定，由外交部或者国务院有关部门会同外交部审查后，提出建议，报请国务院作出加入的决定。加入书由外交部长签署，具体手续由外交部办理"
+    [.art11p2Item2]
+
+/-! ### 第13至15条多分句记录投影 -/
+
+@[legal_model] def art13p1Rec0Model : LegalModel (List TreatyFullNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_020", "1990-12-28"⟩ (.ordinary 13) "1"
+    "中华人民共和国同外国缔结的双边条约、协定，以中文和缔约另一方的官方文字写成，两种文本同等作准").literalModel
+    "第13条第1款第1分句确立双边条约、协定中文本与对方官方文字同等作准原则。"
+    "对应第13条第1款首条抽取规范记录。"
+    [.art13p1BilingualAuthentic]
+
+@[legal_model] def art13p1Rec0Mapping : LegalModel.EnumerationMapping art13p1Rec0Model :=
+  art13p1Rec0Model.mapSingleExplicit
+    "中华人民共和国同外国缔结的双边条约、协定，以中文和缔约另一方的官方文字写成，两种文本同等作准"
+    [.art13p1BilingualAuthentic]
+
+@[norm_projection] def art13p1Rec0Projection :
+    LegalModel.EnumerationProjection art13p1Rec0Model :=
+  art13p1Rec0Mapping.statement .duty "中华人民共和国"
+    (decode := art13p1Rec0Mapping.decodeExact
+      "同外国缔结的双边条约、协定以中文和缔约另一方的官方文字写成，两种文本同等作准"
+      "中华人民共和国同外国缔结的双边条约、协定，以中文和缔约另一方的官方文字写成，两种文本同等作准")
+    (prerequisites := ["同外国缔结双边条约、协定"])
+    (wrongActors := ["外交部"])
+
+@[legal_model] def art13p1Rec1Model : LegalModel (List TreatyFullNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_020", "1990-12-28"⟩ (.ordinary 13) "1"
+    "必要时，可以附加使用缔约双方同意的一种第三国文字，作为同等作准的第三种正式文本或者作为起参考作用的非正式文本").literalModel
+    "第13条第1款第2分句规定必要时附加使用双方同意的一种第三国文字作为正式或非正式文本。"
+    "对应第13条第1款第2条抽取规范记录。"
+    [.art13p1ThirdLangOptional]
+
+@[legal_model] def art13p1Rec1Mapping : LegalModel.EnumerationMapping art13p1Rec1Model :=
+  art13p1Rec1Model.mapSingleExplicit
+    "必要时，可以附加使用缔约双方同意的一种第三国文字，作为同等作准的第三种正式文本或者作为起参考作用的非正式文本"
+    [.art13p1ThirdLangOptional]
+
+@[norm_projection] def art13p1Rec1Projection :
+    LegalModel.EnumerationProjection art13p1Rec1Model :=
+  art13p1Rec1Mapping.statement .permission "缔约双方"
+    (decode := art13p1Rec1Mapping.decodeWrapped "必要时，")
+    (prerequisites := ["必要时"])
+    (wrongActors := ["外交部"])
+
+@[legal_model] def art13p1Rec2Model : LegalModel (List TreatyFullNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_020", "1990-12-28"⟩ (.ordinary 13) "1"
+    "经缔约双方同意，也可以规定对条约、协定的解释发生分歧时，以该第三种文本为准。").literalModel
+    "第13条第1款第3分句规定经缔约双方同意可约定解释分歧时以第三种文本为准。"
+    "对应第13条第1款第3条抽取规范记录。"
+    [.art13p1ThirdLangPrevailing]
+
+@[legal_model] def art13p1Rec2Mapping : LegalModel.EnumerationMapping art13p1Rec2Model :=
+  art13p1Rec2Model.mapSingleExplicit
+    "经缔约双方同意，也可以规定对条约、协定的解释发生分歧时，以该第三种文本为准"
+    [.art13p1ThirdLangPrevailing]
+
+@[norm_projection] def art13p1Rec2Projection :
+    LegalModel.EnumerationProjection art13p1Rec2Model :=
+  art13p1Rec2Mapping.statement .permission "缔约双方"
+    (decode := art13p1Rec2Mapping.decodeWrapped "经缔约双方同意，也")
+    (prerequisites := ["经缔约双方同意"])
+    (wrongActors := ["国务院"])
+
+@[legal_model] def art13p2ClauseModel : LegalModel (List TreatyFullNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_020", "1990-12-28"⟩ (.ordinary 13) "2"
+    "某些属于具体业务事项的协定，以及同国际组织缔结的条约、协定，经缔约双方同意或者依照有关国际组织章程的规定，也可以只使用国际上较通用的一种文字。").literalModel
+    "第13条第2款规定具体业务协定及同国际组织缔结条约协定的单一国际通用文字例外。"
+    "对应第13条第2款。"
+    [.art13p2SingleIntlLanguage]
+
+@[legal_model] def art13p2ClauseMapping : LegalModel.EnumerationMapping art13p2ClauseModel :=
+  art13p2ClauseModel.mapSingleExplicit
+    "某些属于具体业务事项的协定，以及同国际组织缔结的条约、协定，经缔约双方同意或者依照有关国际组织章程的规定，也可以只使用国际上较通用的一种文字"
+    [.art13p2SingleIntlLanguage]
+
+@[norm_projection] def art13p2ClauseProjection :
+    LegalModel.EnumerationProjection art13p2ClauseModel :=
+  art13p2ClauseMapping.statement .permission "缔约双方"
+    (decode := art13p2ClauseMapping.decodeWrapped
+      "某些属于具体业务事项的协定，以及同国际组织缔结的条约、协定，经缔约双方同意或者依照有关国际组织章程的规定，也")
+    (prerequisites := [
+      "某些属于具体业务事项的协定，以及同国际组织缔结的条约、协定",
+      "经缔约双方同意或者依照有关国际组织章程的规定"])
+    (wrongActors := ["国务院"])
+
+@[legal_model] def art14p1Rec0Model : LegalModel (List TreatyFullNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_020", "1990-12-28"⟩ (.ordinary 14) "1"
+    "以中华人民共和国或者中华人民共和国政府名义缔结的双边条约、协定的签字正本，以及经条约、协定的保存国或者国际组织核证无误的多边条约、协定的副本，由外交部保存").literalModel
+    "第14条第1款前半句规定国家/政府名义双边签字正本及多边核证副本由外交部保存。"
+    "对应第14条第1款第1条抽取规范记录。"
+    [.art14p1MfaCustody]
+
+@[legal_model] def art14p1Rec0Mapping : LegalModel.EnumerationMapping art14p1Rec0Model :=
+  art14p1Rec0Model.mapSingleExplicit
+    "以中华人民共和国或者中华人民共和国政府名义缔结的双边条约、协定的签字正本，以及经条约、协定的保存国或者国际组织核证无误的多边条约、协定的副本，由外交部保存"
+    [.art14p1MfaCustody]
+
+@[norm_projection] def art14p1Rec0Projection :
+    LegalModel.EnumerationProjection art14p1Rec0Model :=
+  art14p1Rec0Mapping.statement .duty "外交部"
+    (decode := art14p1Rec0Mapping.decodeExact
+      "保存以中华人民共和国或者中华人民共和国政府名义缔结的双边条约、协定的签字正本，以及经条约、协定的保存国或者国际组织核证无误的多边条约、协定的副本"
+      "以中华人民共和国或者中华人民共和国政府名义缔结的双边条约、协定的签字正本，以及经条约、协定的保存国或者国际组织核证无误的多边条约、协定的副本，由外交部保存")
+    (prerequisites := [
+      "以中华人民共和国或者中华人民共和国政府名义缔结的双边条约、协定的签字正本",
+      "经条约、协定的保存国或者国际组织核证无误的多边条约、协定的副本"])
+    (wrongActors := ["本部门"])
+
+@[legal_model] def art14p1Rec1Model : LegalModel (List TreatyFullNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_020", "1990-12-28"⟩ (.ordinary 14) "1"
+    "以中华人民共和国政府部门名义缔结的双边协定的签字正本，由本部门保存。").literalModel
+    "第14条第1款后半句规定部门名义双边协定签字正本由本部门保存。"
+    "对应第14条第1款第2条抽取规范记录。"
+    [.art14p1DeptCustody]
+
+@[legal_model] def art14p1Rec1Mapping : LegalModel.EnumerationMapping art14p1Rec1Model :=
+  art14p1Rec1Model.mapSingleExplicit
+    "以中华人民共和国政府部门名义缔结的双边协定的签字正本，由本部门保存"
+    [.art14p1DeptCustody]
+
+@[norm_projection] def art14p1Rec1Projection :
+    LegalModel.EnumerationProjection art14p1Rec1Model :=
+  art14p1Rec1Mapping.statement .duty "本部门"
+    (decode := art14p1Rec1Mapping.decodeExact
+      "保存以中华人民共和国政府部门名义缔结的双边协定的签字正本"
+      "以中华人民共和国政府部门名义缔结的双边协定的签字正本，由本部门保存")
+    (prerequisites := ["以中华人民共和国政府部门名义缔结的双边协定的签字正本"])
+    (wrongActors := ["外交部"])
+
+@[legal_model] def art15p1Rec0Model : LegalModel (List TreatyFullNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_020", "1990-12-28"⟩ (.ordinary 15) "1"
+    "经全国人民代表大会常务委员会决定批准或者加入的条约和重要协定，由全国人民代表大会常务委员会公报公布。").literalModel
+    "第15条第1句规定经全国人大常委会决定批准或加入的条约和重要协定由常委会公报公布。"
+    "对应第15条第1条抽取规范记录。"
+    [.art15p1NpcscGazette]
+
+@[legal_model] def art15p1Rec0Mapping : LegalModel.EnumerationMapping art15p1Rec0Model :=
+  art15p1Rec0Model.mapSingleExplicit
+    "经全国人民代表大会常务委员会决定批准或者加入的条约和重要协定，由全国人民代表大会常务委员会公报公布"
+    [.art15p1NpcscGazette]
+
+@[norm_projection] def art15p1Rec0Projection :
+    LegalModel.EnumerationProjection art15p1Rec0Model :=
+  art15p1Rec0Mapping.statement .duty "全国人民代表大会常务委员会"
+    (decode := art15p1Rec0Mapping.decodeExact
+      "公布经其决定批准或者加入的条约和重要协定"
+      "经全国人民代表大会常务委员会决定批准或者加入的条约和重要协定，由全国人民代表大会常务委员会公报公布")
+    (prerequisites := ["经全国人民代表大会常务委员会决定批准或者加入的条约和重要协定"])
+    (wrongActors := ["国务院"])
+
+@[legal_model] def art15p1Rec1Model : LegalModel (List TreatyFullNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_020", "1990-12-28"⟩ (.ordinary 15) "1"
+    "其他条约、协定的公布办法由国务院规定。").literalModel
+    "第15条第2句规定其他条约、协定的公布办法由国务院规定。"
+    "对应第15条第2条抽取规范记录。"
+    [.art15p1StateCouncilPubRules]
+
+@[legal_model] def art15p1Rec1Mapping : LegalModel.EnumerationMapping art15p1Rec1Model :=
+  art15p1Rec1Model.mapSingleExplicit
+    "其他条约、协定的公布办法由国务院规定"
+    [.art15p1StateCouncilPubRules]
+
+@[norm_projection] def art15p1Rec1Projection :
+    LegalModel.EnumerationProjection art15p1Rec1Model :=
+  art15p1Rec1Mapping.statement .authority "国务院"
+    (decode := art15p1Rec1Mapping.decodeExact
+      "规定其他条约、协定的公布办法"
+      "其他条约、协定的公布办法由国务院规定")
+    (prerequisites := ["其他条约、协定"])
+    (wrongActors := ["外交部"])
+
+/-! ### 第16至21条投影 -/
+
+@[legal_model] def art16p1ClauseModel : LegalModel (List TreatyFullNormClause) :=
+  art16Model.withExpected [.art16p1TreatyCompilation]
+
+@[legal_model] def art16p1ClauseMapping : LegalModel.EnumerationMapping art16p1ClauseModel :=
+  art16p1ClauseModel.mapSingleExplicit
+    "中华人民共和国缔结的条约和协定由外交部编入《中华人民共和国条约集》"
+    [.art16p1TreatyCompilation]
+
+@[norm_projection] def art16p1ClauseProjection :
+    LegalModel.EnumerationProjection art16p1ClauseModel :=
+  art16p1ClauseMapping.statement .duty "外交部"
+    (decode := art16p1ClauseMapping.decodeExact
+      "将中华人民共和国缔结的条约和协定编入《中华人民共和国条约集》"
+      "中华人民共和国缔结的条约和协定由外交部编入《中华人民共和国条约集》")
+    (prerequisites := ["中华人民共和国缔结的条约和协定"])
+    (wrongActors := ["国务院"])
+
+@[legal_model] def art17p1ClauseModel : LegalModel (List TreatyFullNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_020", "1990-12-28"⟩ (.ordinary 17) "1"
+    "中华人民共和国缔结的条约和协定由外交部按照联合国宪章的有关规定向联合国秘书处登记。").literalModel
+    "第17条第1款规定外交部按联合国宪章向联合国秘书处登记我国缔结的条约和协定。"
+    "对应第17条第1款。"
+    [.art17p1UnRegistration]
+
+@[legal_model] def art17p1ClauseMapping : LegalModel.EnumerationMapping art17p1ClauseModel :=
+  art17p1ClauseModel.mapSingleExplicit
+    "中华人民共和国缔结的条约和协定由外交部按照联合国宪章的有关规定向联合国秘书处登记"
+    [.art17p1UnRegistration]
+
+@[norm_projection] def art17p1ClauseProjection :
+    LegalModel.EnumerationProjection art17p1ClauseModel :=
+  art17p1ClauseMapping.statement .duty "外交部"
+    (decode := art17p1ClauseMapping.decodeExact
+      "按照联合国宪章的有关规定向联合国秘书处登记中华人民共和国缔结的条约和协定"
+      "中华人民共和国缔结的条约和协定由外交部按照联合国宪章的有关规定向联合国秘书处登记")
+    (prerequisites := ["中华人民共和国缔结的条约和协定"])
+    (wrongActors := ["国务院有关部门"])
+
+@[legal_model] def art17p2ClauseModel : LegalModel (List TreatyFullNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_020", "1990-12-28"⟩ (.ordinary 17) "2"
+    "中华人民共和国缔结的条约和协定需要向其他国际组织登记的，由外交部或者国务院有关部门按照各该国际组织章程的规定办理。").literalModel
+    "第17条第2款规定向其他国际组织登记由外交部或者国务院有关部门按各该组织章程办理。"
+    "对应第17条第2款。"
+    [.art17p2OtherIoRegistration]
+
+@[legal_model] def art17p2ClauseMapping : LegalModel.EnumerationMapping art17p2ClauseModel :=
+  art17p2ClauseModel.mapSingleExplicit
+    "中华人民共和国缔结的条约和协定需要向其他国际组织登记的，由外交部或者国务院有关部门按照各该国际组织章程的规定办理"
+    [.art17p2OtherIoRegistration]
+
+@[norm_projection] def art17p2ClauseProjection :
+    LegalModel.EnumerationProjection art17p2ClauseModel :=
+  art17p2ClauseMapping.statement .duty "外交部或者国务院有关部门"
+    (decode := art17p2ClauseMapping.decodeExact
+      "按照各该国际组织章程的规定办理向其他国际组织登记的手续"
+      "中华人民共和国缔结的条约和协定需要向其他国际组织登记的，由外交部或者国务院有关部门按照各该国际组织章程的规定办理")
+    (prerequisites := ["中华人民共和国缔结的条约和协定需要向其他国际组织登记"])
+    (wrongActors := ["全国人民代表大会常务委员会"])
+
+@[legal_model] def art18p1ClauseModel : LegalModel (List TreatyFullNormClause) :=
+  art18Model.withExpected [.art18p1IoTreatyProcedure]
+
+@[legal_model] def art18p1ClauseMapping : LegalModel.EnumerationMapping art18p1ClauseModel :=
+  art18p1ClauseModel.mapSingleExplicit
+    "中华人民共和国同国际组织缔结条约和协定的程序，依照本法及有关国际组织章程的规定办理"
+    [.art18p1IoTreatyProcedure]
+
+@[norm_projection] def art18p1ClauseProjection :
+    LegalModel.EnumerationProjection art18p1ClauseModel :=
+  art18p1ClauseMapping.statement .procedure "中华人民共和国"
+    (decode := art18p1ClauseMapping.decodeExact
+      "同国际组织缔结条约和协定的程序依照本法及有关国际组织章程的规定办理"
+      "中华人民共和国同国际组织缔结条约和协定的程序，依照本法及有关国际组织章程的规定办理")
+    (prerequisites := ["同国际组织缔结条约和协定"])
+    (wrongActors := ["外交部"])
+
+@[legal_model] def art19p1ClauseModel : LegalModel (List TreatyFullNormClause) :=
+  art19ChangeActions.withExpected [.art19p1MirrorModificationExit]
+
+@[legal_model] def art19p1ClauseMapping : LegalModel.EnumerationMapping art19p1ClauseModel :=
+  art19p1ClauseModel.mapSingleExplicit
+    "中华人民共和国缔结的条约和协定的修改、废除或者退出的程序，比照各该条约、协定的缔结的程序办理"
+    [.art19p1MirrorModificationExit]
+
+@[norm_projection] def art19p1ClauseProjection :
+    LegalModel.EnumerationProjection art19p1ClauseModel :=
+  art19p1ClauseMapping.statement .procedure "中华人民共和国"
+    (decode := art19p1ClauseMapping.decodeExact
+      "缔结的条约和协定的修改、废除或者退出的程序比照各该条约、协定的缔结的程序办理"
+      "中华人民共和国缔结的条约和协定的修改、废除或者退出的程序，比照各该条约、协定的缔结的程序办理")
+    (prerequisites := ["修改、废除或者退出中华人民共和国缔结的条约和协定"])
+    (wrongActors := ["外交部"])
+
+@[legal_model] def art20p1ClauseModel : LegalModel (List TreatyFullNormClause) :=
+  art20Model.withExpected [.art20p1ImplementingRegulations]
+
+@[legal_model] def art20p1ClauseMapping : LegalModel.EnumerationMapping art20p1ClauseModel :=
+  art20p1ClauseModel.mapSingleExplicit "国务院可以根据本法制定实施条例" [.art20p1ImplementingRegulations]
+
+@[norm_projection] def art20p1ClauseProjection :
+    LegalModel.EnumerationProjection art20p1ClauseModel :=
+  art20p1ClauseMapping.statement .authority "国务院"
+    (decode := art20p1ClauseMapping.decodeWrapped "国务院可以")
+    (wrongActors := ["外交部"])
+
+@[legal_model] def art21p1ClauseModel : LegalModel (List TreatyFullNormClause) :=
+  art21Model.withExpected [.art21p1Commencement]
+
+@[legal_model] def art21p1ClauseMapping : LegalModel.EnumerationMapping art21p1ClauseModel :=
+  art21p1ClauseModel.mapSingleExplicit "本法自公布之日起施行" [.art21p1Commencement]
+
+@[norm_projection] def art21p1ClauseProjection :
+    LegalModel.EnumerationProjection art21p1ClauseModel :=
+  art21p1ClauseMapping.statement .effect "本法"
+    (decode := art21p1ClauseMapping.decodeWrapped "本法")
+    (proceduralTiming := some "自公布之日起")
+    (wrongActors := ["国务院"])
 
 end CnLaw.Semantics.Constitutional.ForeignRelationsTreaties.TreatyProcedureFull

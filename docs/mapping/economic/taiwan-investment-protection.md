@@ -1,6 +1,6 @@
 ## 台湾同胞投资的范围与征收例外
 
-本专题核验[《中华人民共和国台湾同胞投资保护法》](http://www.npc.gov.cn/npc/c2/c30834/201912/t20191231_304364.html)第2条第2款、第4条。该文本于1994年3月5日通过，经2016年9月3日第一次修正、2019年12月28日第二次修正，自2020年1月1日起施行。模块为 `CnLaw.Semantics.Economic.CrossStraitInvestment.Expropriation`，登记见 `data/semantic_coverage/taiwan-investment-protection.json`（`cn_05_018`）。
+本专题核验[《中华人民共和国台湾同胞投资保护法》](http://www.npc.gov.cn/npc/c2/c30834/201912/t20191231_304364.html)第2条（第1款法律适用与转致、第2款定义范围）及第4条。该文本于1994年3月5日通过，经2016年9月3日第一次修正、2019年12月28日第二次修正（权威版别 `2019-12-28`），自2020年1月1日起施行。模块为 `CnLaw.Semantics.Economic.CrossStraitInvestment.Expropriation`，登记见 `data/semantic_coverage/taiwan-investment-protection.json`（`cn_05_018`），并已纳入全法逐条原文—规则机器核验登记 [`scripts/norm_verify_registrations/cn_05_018.json`](../../../scripts/norm_verify_registrations/cn_05_018.json)。
 
 该法此前仅第5、6、10条经 [Proceeds 专题](taiwan-investment-proceeds.md) 登记语义证据；本专题按路线图第 3 层“漏斗式深度精证”补足第2条第2款与第4条，条款不重叠，不新增缺陷定性。
 
@@ -16,6 +16,7 @@
 
 | 定理 | 核验内容 |
 | --- | --- |
+| `art2p1_application_iff` | 第2条第1款：属于台湾同胞投资时适用本法；本法未规定且国家其他有关法律、行政法规对台湾同胞投资有规定的，依照该规定执行。 |
 | `inScope_established_iff` | 只有“台湾地区投资者 + 其他省、自治区、直辖市”才落入第2条第2款的定义。 |
 | `inScope_negated_iff` | 投资者已明确为其他来源，或目的地已明确为台湾地区、香港、澳门或境外时，否定落入本法定义。 |
 | `foreign_investor_out`、`hong_kong_macao_out` | 分别核验两类明确排除情形。 |
@@ -67,4 +68,4 @@ lake build CnLaw.Semantics.Economic.CrossStraitInvestment.Expropriation
 python scripts/semantic_coverage.py
 ```
 
-本专题未宣称任何条款已被定性为 `legislativeDefect`。国有化的功能读法、相应补偿是否吸收及时与公平合理、征用是否另受其他法律规范，均保留给法学复核。
+本专题未宣称任何条款已被定性为立法技术瑕疵。国有化的功能读法、相应补偿是否吸收及时与公平合理、征用是否另受其他法律规范，均保留给法学复核。

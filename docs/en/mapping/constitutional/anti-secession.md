@@ -21,3 +21,13 @@ Module `CnLaw.Semantics.Constitutional.AntiSecession.MeasuresAndProtection`, nam
 2. **Constitutional interface with Constitution Arts. 62(15), 67(19), 67(21), and 89(16) (`interpretiveGap` / open for review)**: Art. 8(2) vests decision and implementation of non-peaceful and other necessary measures in the State Council and CMC with timely reporting to the NPCSC. How this interfaces with constitutional war-state and state-of-emergency authorities when measures cross those thresholds requires separate constitutional-law review.
 3. **Silence of Art. 5(3) on non-peaceful reunification (`constructiveLeave` / open for review)**: Art. 5(3) expressly premises its permissive autonomy clause on peaceful reunification; the model does not infer any rule for non-peaceful reunification from this silence.
 4. **Terminological distinction between "Taiwan civilians" and "Taiwan compatriots" in Art. 9**: Clause 1 covers Taiwan civilians and foreigners in Taiwan, while Clause 2 covers Taiwan compatriots in other regions of China. Returning `outsideThisProvision` only indicates non-coverage by that specific clause and does not negate obligations under the Constitution, other domestic statutes, or international humanitarian law.
+
+### Article-by-Article NormVerify Coverage (All 10 Articles)
+
+Together with `PrinciplesAndSovereignty.lean`, all 17 norms of `CnLawNational.N.Constitutional.S037` are verified with input-dependent typed projections and 100% verbatim material character coverage across all 10 articles:
+
+- **6 articles verified complete**: Arts. 3, 4, 5, 8, 9, and 10.
+- **4 articles honestly partial (reflecting upstream extraction ceilings)**:
+  - **Art. 1**: Upstream `S037.i_0` omits the constitutional-basis phrase ("根据宪法"); `nvArt1p1ExtractedProj` verifies the five extracted purpose clauses and enactment clause while keeping "根据宪法" in an unprojected verbatim mapping (`nvArt1p1ConstBasisMap`).
+  - **Art. 2**: Upstream `S037.i_1` and `S037.i_2` quote only the closing sentences of paragraphs 1 and 2, omitting the opening one-China sentences; both opening sentences remain in unprojected verbatim mappings while both extracted norms are verified.
+  - **Arts. 6 and 7**: Upstream `S037.i_9` and `S037.i_12` truncate at the colon, omitting the five numbered measures in Art. 6(1) and six numbered negotiation topics in Art. 7(2); the lead records, Art. 6(2), and Art. 7(1) are verified by typed projections, while all numbered sub-items are mapped verbatim in `peacefulMeasuresMapping` and `negotiationTopicsMapping`.
