@@ -62,10 +62,10 @@ formalized_article article27
         | VERB "实行" =>
             model applyStaffSystem : ObjectId := ⟨"cn.constitution.art27.operateStaffSystem"⟩ =>
               { explanation := "培训和考核都落在同一项制度。" }
-        | NOUN model staffTarget := Prod.mk  -- AI 层级原文：名词短语｜工作人员的培训和考核制度
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜工作人员的
-            | NOUN model staffClassification := Prod.mk  -- AI 层级原文：名词短语｜工作人员
-              | NOUN "工作" =>
+        | NOUN .obj as staffTarget  -- AI 层级原文：名词短语｜工作人员的培训和考核制度
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜工作人员的
+            | NOUN  -- AI 层级原文：名词短语｜工作人员
+              | NOUN "工作" .compound =>
                   model staffWork : ObjectId := ⟨"cn.constitution.art27.personnelWork"⟩ =>
                     { explanation := "限定工作人员角色，不自动要求其为国家机关本身。" }
               | NOUN "人员" =>
@@ -73,8 +73,8 @@ formalized_article article27
                     { explanation := "是该制度覆盖的对象。" }
             | PART "的",
               { explanation := "培训和考核制度共同针对工作人员。", value := .term accountableAdministration.staff }
-          | NOUN model systemAspects := Prod.mk  -- AI 层级原文：名词短语｜培训和考核制度
-            | NOUN .adjunction as staffMeasures  -- AI 层级原文：名词短语·修饰｜培训和考核
+          | NOUN  -- AI 层级原文：名词短语｜培训和考核制度
+            | NOUN .compound  -- AI 层级原文：名词短语·修饰｜培训和考核
               | NOUN "培训" =>
                   model training : ObjectId := ⟨"cn.constitution.art27.training"⟩ =>
                     { explanation := "制度对工作人员的培训方面。" }
@@ -446,6 +446,23 @@ private def verifiedOath (forAppointment : ObjectId) (publicEvidence : FactStatu
       groups.contains ["努力", "为人民", "服务"]
   | "3" => groups.contains ["就职时", "应当", "依照法律规定", "公开", "进行", "宪法宣誓"]
   | _ => false
+
+open accountableAdministration in
+#guard staffTarget.head == staffSystem &&
+  (staffTarget.directQualifications.filter (·.role == .compound)).map (·.modifier.value) ==
+    [training, evaluation] &&
+  (staffTarget.directQualifications.filter (·.role == .nmod)).map (·.modifier.value) == [staff] &&
+  staffTarget.qualifications.any (fun edge => edge.governed.value == staff &&
+    edge.modifier.value == staffWork && edge.role == .compound) &&
+  !(staffTarget.directQualifications.any (fun edge => edge.modifier.value == staffWork))
+
+#guard
+  let original := accountableAdministration.syntax
+  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``accountableAdministration.evaluation then node.withDependency .obj else node
+  changed.components.map (·.text) == original.components.map (·.text) &&
+    (changed.nominalFrameFor? ``accountableAdministration.staffTarget).isNone
 
 open accountableAdministration in
 #guard

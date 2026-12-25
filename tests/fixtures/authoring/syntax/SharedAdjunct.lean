@@ -1132,3 +1132,70 @@ formalized_article coordinatedPredicateFrames retained_from .enacted2020 where
     if label.cat.fields.contains ``groupedFrames.integration then node.withDependency .obj else node
   changed.components.map (·.text) == tree.components.map (·.text) &&
     (changed.predicateFramesFor? ``groupedFrames.frames).isNone
+
+-- Nested nominal qualifications and coordinated compounds share the
+-- same attachment and typed source resolver, keeping each local head.
+open CnLaw.Objects in
+formalized_article nestedNominalScopes retained_from .enacted2020 where
+  | S nestedNominals source 916 "1"
+    | NOUN as target
+      | NOUN .adjunction .nmod
+        | NOUN
+          | NOUN "领域" .compound => model domain : ObjectId := ⟨"fixture.domain"⟩ =>
+              { explanation := "领域限定人员" }
+          | NOUN "人员" => model party : ObjectId := ⟨"fixture.party"⟩ =>
+              { explanation := "制度覆盖对象" }
+        | PART "的", { explanation := "人员限定制度", value := .fromSyntax }
+      | NOUN
+        | NOUN .compound
+          | NOUN "培训" => model training : ObjectId := ⟨"fixture.training"⟩ =>
+              { explanation := "制度方面" }
+          | CCONJ "和"
+          | NOUN "考核" .conj => model evaluation : ObjectId := ⟨"fixture.evaluation"⟩ =>
+              { explanation := "并列制度方面" }
+        | NOUN "制度" => model arrangement : ObjectId := ⟨"fixture.arrangement"⟩ =>
+            { explanation := "制度中心" }
+
+#guard nestedNominals.target.head == nestedNominals.arrangement &&
+  (nestedNominals.target.directQualifications.filter (·.role == .compound)).map
+    (·.modifier.value) == [nestedNominals.training, nestedNominals.evaluation] &&
+  (nestedNominals.target.directQualifications.filter (·.role == .nmod)).map
+    (·.modifier.value) == [nestedNominals.party] &&
+  nestedNominals.target.qualifications.any (fun edge =>
+    edge.governed.value == nestedNominals.party && edge.modifier.value == nestedNominals.domain) &&
+  !(nestedNominals.target.directQualifications.any (fun edge => edge.modifier.value == nestedNominals.domain))
+
+#guard
+  let tree := nestedNominals.syntax
+  let changed : ClauseTree ReviewTypeBinding := tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``nestedNominals.evaluation then node.withDependency .obj else node
+  changed.components.map (·.text) == tree.components.map (·.text) &&
+    (changed.nominalFrameFor? ``nestedNominals.target).isNone
+
+-- Moving the identical marked domain to a different attachment changes
+-- its governing nominal, not its identity. Preserve the source wording.
+#guard
+  let original := nestedNominals.syntax
+  match original.children with
+  | [target] =>
+    match target.children with
+    | [modifier, system] =>
+      match modifier.children with
+      | [person, particle] =>
+        match person.children with
+        | [domain, namedPerson] =>
+          let personOnly : ClauseTree ReviewTypeBinding := RoseTree.node person.value [namedPerson]
+          let modifierOnly : ClauseTree ReviewTypeBinding := RoseTree.node modifier.value [personOnly, particle]
+          let moved : ClauseTree ReviewTypeBinding := RoseTree.node target.value [domain, modifierOnly, system]
+          let changed : ClauseTree ReviewTypeBinding := RoseTree.node original.value [moved]
+          changed.components.map (·.text) == original.components.map (·.text) &&
+            (changed.nominalFrameFor? ``nestedNominals.target).any (fun frame =>
+              frame.directQualifications.any (fun edge => edge.modifier.value == nestedNominals.domain &&
+                edge.governed.value == nestedNominals.arrangement) &&
+              !(frame.qualifications.any (fun edge => edge.modifier.value == nestedNominals.domain &&
+                edge.governed.value == nestedNominals.party)))
+        | _ => false
+      | _ => false
+    | _ => false
+  | _ => false

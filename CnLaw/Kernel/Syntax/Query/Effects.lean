@@ -355,11 +355,23 @@ def Observation.ActionPlan.implementationOf (action : ObjectId) (target : Source
   ⟨[(none, target.head)], target.qualifiers.map fun qualifier =>
     ⟨action, qualifier, target.head, qualifier, []⟩⟩
 
+/-- The lexical compounds describe aspects of the governed system;
+its nominal modifiers qualify the participant that receives those aspects.
+Nested qualifiers stay attached to their own nominal head. -/
 def Observation.ActionPlan.qualifiedAspects (action : ObjectId)
-    (targets : (ObjectId × List ObjectId) × (ObjectId × ObjectId)) : Observation.ActionPlan :=
-  let ((object, aspects), (role, participant)) := targets
+    (target : SourceNominalFrame) : Observation.ActionPlan :=
+  let direct := target.directQualifications
+  let aspects := direct.filterMap fun edge =>
+    if edge.role == .compound then some edge.modifier.value else none
+  let participants := direct.filter (·.role == .nmod)
+  let qualifications := participants.flatMap fun participant =>
+    target.qualifications.filterMap fun edge =>
+      if edge.governed.source == participant.modifier.source then
+        some (edge.modifier.value, participant.modifier.value)
+      else none
   ⟨aspects.map (fun aspect => (none, aspect)),
-    aspects.map fun aspect => ⟨action, aspect, object, aspect, [(aspect, role, participant)]⟩⟩
+    aspects.map fun aspect => ⟨action, aspect, target.head, aspect,
+      qualifications.map fun (role, participant) => (aspect, role, participant)⟩⟩
 
 def Observation.ActionPlan.improvement (manner action : ObjectId) (targets : List (ObjectId × ObjectId)) :
     Observation.ActionPlan :=

@@ -69,20 +69,43 @@ def Observation.withInstrument
     (prove : ObjectId → ObjectId → FactStatus) : Result :=
   query context input fun provision => Observation.read (instrument, provision) prove
 
-/-- The actual head and arbitrary number of local qualifications of a
-named grammatical constituent. The source is a native occurrence, not a
-second authored list of names. This structure does not assert applicability. -/
+/-- One actual dependency edge. It retains the head that owns the
+modifier, including when that head itself modifies an outer constituent. -/
+structure SourceNominalQualification where
+  attachment : GornAddress
+  role : UD.DepRel
+  governed : SourceBinding ObjectId
+  modifier : SourceBinding ObjectId
+  deriving BEq
+
+def SourceNominalQualification.rebase (edge : SourceNominalQualification) (origin : GornAddress) :
+    SourceNominalQualification :=
+  ⟨origin * edge.attachment, edge.role, edge.governed.rebase origin, edge.modifier.rebase origin⟩
+
+/-- The actual head and its scoped, arbitrarily many qualifications.
+The paths identify independently bound occurrences, not authored operand lists. -/
 structure SourceNominalFrame where
   source : GornAddress
   headBinding : SourceBinding ObjectId
-  modifierBindings : List (SourceBinding ObjectId)
+  qualifications : List SourceNominalQualification
   deriving BEq
 
 def SourceNominalFrame.head (frame : SourceNominalFrame) : ObjectId :=
   frame.headBinding.value
 
+def SourceNominalFrame.modifierBindings (frame : SourceNominalFrame) : List (SourceBinding ObjectId) :=
+  frame.qualifications.map (·.modifier)
+
 def SourceNominalFrame.qualifiers (frame : SourceNominalFrame) : List ObjectId :=
   frame.modifierBindings.map (·.value)
+
+def SourceNominalFrame.directQualifications (frame : SourceNominalFrame) :
+    List SourceNominalQualification :=
+  frame.qualifications.filter (fun edge => edge.governed.source == frame.headBinding.source)
+
+def SourceNominalFrame.rebase (frame : SourceNominalFrame) (origin : GornAddress) : SourceNominalFrame :=
+  ⟨origin * frame.source, frame.headBinding.rebase origin,
+    frame.qualifications.map (·.rebase origin)⟩
 
 /-- A typed provision reference exposes the same two legal operands
 whether the source already has a pair or a qualified provision model. -/
@@ -129,47 +152,66 @@ structure QualifiedNominalEvidence where
 private def nominalModifierRole (role : Option UD.DepRel) : Bool :=
   [some .amod, some .compound, some .nmod, some .acl, some .advmod].contains role
 
-/-- A modifier with a typed lexical head or a direct, explicitly attached
-typed phrase. Do not collect arbitrary model leaves across conjunctions or
-clause boundaries. A determiner is not a membership qualification. -/
-private def ClauseTree.nominalModifierBindings (part : ClauseTree Component) :
-    Option (List (SourceBinding ObjectId)) :=
-  (part.fold fun label (children : List (ClauseTree Component × Option (List (SourceBinding ObjectId)))) =>
+/-- Resolve the same native conjuncts, local named bindings and explicit
+attachment geometry for a nominal or its modifier. A coordinated modifier
+contributes one edge per actual member, all owned by its governing head. -/
+private def ClauseTree.nominalFrames (part : ClauseTree Component) :
+    Option (List SourceNominalFrame) :=
+  (part.fold fun label (children : List (ClauseTree Component × Option (List SourceNominalFrame))) =>
     let current : ClauseTree Component := RoseTree.node label (children.map Prod.fst)
-    let objects : Option (List (SourceBinding ObjectId)) := do
+    let frames : Option (List SourceNominalFrame) := do
       guard (label.cat.conditionInput.isNone && label.cat.conditionGrouping.isNone)
-      if let some binding := (sourceBindingOf ⟨[]⟩ label).bind SourceBinding.object? then
+      let direct := (sourceBindingOf ⟨[]⟩ label).bind SourceBinding.object?
+      if let some binding := direct then
         guard children.isEmpty
-        return [binding]
+        return [⟨⟨[]⟩, binding, []⟩]
       guard label.cat.objectBindings.isEmpty
-      -- Follow only the unique grammatical direct head, even when it is
-      -- itself a transparent phrase. Never flatten its unrelated siblings.
+      let view ← current.layout.tree? (current.components.map (·.text))
+      if let some indices := Tree.coordinationMembers view then
+        let groups ← indices.mapM fun index => do
+          let some (_, values) := children[index]? | none
+          let frames ← values
+          return frames.map (·.rebase ⟨[index]⟩)
+        return groups.flatten
       let some (headIndex, _) := current.uniqueSourceChild? (fun child =>
         child.value.cat.dependency.isNone &&
           [some (.lex .NOUN), some (.lex .PROPN), some (.lex .VERB),
             some (.lex .ADJ), some (.lex .ADV)].contains child.value.cat.linguistic &&
           (match child.value with | .phrase _ .adjunction => false | _ => true)) | none
       let some (headNode, headValues) := children[headIndex]? | none
-      -- A directly bound head owns its identity even when that very
-      -- node is the selected condition. A transparent unbound shell
-      -- instead follows its already-checked direct grammatical child.
-      let headBindings ← match (sourceBindingOf ⟨[headIndex]⟩ headNode.value).bind SourceBinding.object? with
-        | some binding => some [binding]
+      -- A directly selected typed head is still that occurrence even
+      -- if that very leaf supplies an independent condition.
+      let head : SourceNominalFrame ← match (sourceBindingOf ⟨[headIndex]⟩ headNode.value).bind SourceBinding.object? with
+        | some binding => some (⟨⟨[headIndex]⟩, binding, []⟩ : SourceNominalFrame)
         | none => do
-          let values ← headValues
-          return values.map (·.rebase ⟨[headIndex]⟩)
-      let mut objects := headBindings
+          let [value] ← headValues | none
+          pure (value.rebase ⟨[headIndex]⟩)
+      let mut qualifications := head.qualifications
       for ((child, facets), index) in children.zipIdx do
         if index == headIndex then continue
         if nominalModifierRole child.value.cat.dependency then
-          objects := objects ++ ((← facets).map (·.rebase ⟨[index]⟩))
+          let some role := child.value.cat.dependency | none
+          let members ← facets
+          for member in members do
+            let frame := member.rebase ⟨[index]⟩
+            qualifications := qualifications ++
+              [⟨⟨[index]⟩, role, head.headBinding, frame.headBinding⟩] ++ frame.qualifications
         else if child.value.cat.dependency != some .det then
           guard (child.subtrees.all (fun item => item.value.cat.objectBindings.isEmpty &&
             item.value.cat.objectReferent.isNone))
-      let ids := objects.map (·.value)
+      let ids := head.headBinding.value :: qualifications.map (·.modifier.value)
       guard (ids.eraseDups.length == ids.length)
-      return objects
-    (current, objects)).2
+      return [⟨⟨[]⟩, head.headBinding, qualifications⟩]
+    (current, frames)).2
+
+private def ClauseTree.localNominalFrame? (part : ClauseTree Component) : Option SourceNominalFrame := do
+  let [frame] ← part.nominalFrames | none
+  return frame
+
+private def ClauseTree.nominalModifierBindings (part : ClauseTree Component) :
+    Option (List (SourceBinding ObjectId)) := do
+  let frame ← part.localNominalFrame?
+  return frame.headBinding :: frame.modifierBindings
 
 /-- A qualified nominal used as a grammatical object rather than a
 condition input. Its head and modifiers are resolved by the same
@@ -186,8 +228,8 @@ def ClauseTree.nominalFrameFor? (tree : ClauseTree Component) (key : Lean.Name) 
     Option SourceNominalFrame := do
   let some (source, part) := tree.fieldOccurrence? key | none
   guard ([some (.lex .NOUN), some (.lex .PROPN)].contains part.value.cat.linguistic)
-  let head :: qualifiers ← ClauseTree.nominalModifierBindings part | none
-  return ⟨source, head.rebase source, qualifiers.map (·.rebase source)⟩
+  let frame ← part.localNominalFrame?
+  return frame.rebase source
 
 def ClauseTree.nominalFrame (tree : ClauseTree Component) (key : Lean.Name)
     (valid : (tree.nominalFrameFor? key).isSome = true) : SourceNominalFrame :=
@@ -228,10 +270,9 @@ private def ClauseTree.provisionContext? (tree : ClauseTree Component)
   let some parent := tree.subtreeAt ⟨path.toList.dropLast⟩ | none
   let [(modifier, index)] := parent.children.zipIdx.filter (fun (node, _) =>
     node.value.cat.dependency == some .nmod) | none
-  let head :: qualifiers ← ClauseTree.nominalModifierBindings modifier | none
+  let frame ← ClauseTree.localNominalFrame? modifier
   let origin : GornAddress := ⟨path.toList.dropLast ++ [index]⟩
-  let frame : SourceNominalFrame := ⟨origin, head.rebase origin, qualifiers.map (·.rebase origin)⟩
-  Observation.ProvisionReference.operands frame
+  Observation.ProvisionReference.operands (frame.rebase origin)
 
 /-- The case provider's contract uses the actual enclosing grammatical
 role and its bound objects. No source name is chosen by the author or the
