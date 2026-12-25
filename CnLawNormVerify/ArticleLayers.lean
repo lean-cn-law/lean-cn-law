@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
+import CnLaw.Kernel.Syntax.Source.EditionRegistry
 open Lean Elab Command CnLaw.Syntax
 private def leaves := [
   `CnLaw.Syntax.articleCollectedTerm,
@@ -353,12 +354,22 @@ private def articleLayers (env : Environment) (path : String) (includeStyle : Bo
   let mut result := []
   let mut style := []
   let mut inventory : Array Json := #[]
+  let mut syntaxUsage : Array Json := #[]
   repeat
     let (command, next, log) := Parser.parseCommand context { env, options := {} } state messages
     if Parser.isTerminalCommand command then break
     state := next
     messages := log
     if includeStyle then
+      -- Count actual parsed source forms, not keyword text in comments or
+      -- strings, and not the compiler's synthesized syntax.
+      for node in command.topDown do
+        let kind := node.getKind
+        if (`CnLaw.Syntax).isPrefixOf kind || (`CnLaw.Edition).isPrefixOf kind then
+          if let some pos := node.getPos? then
+            syntaxUsage := syntaxUsage.push (Json.mkObj [
+              ("kind", toJson kind.toString),
+              ("line", toJson (context.fileMap.toPosition pos).line)])
       style := (suppressedDeprecations context.fileMap command).reverse ++ style
       style := (handwrittenModelAttributes context.fileMap command).reverse ++ style
     let command := scopedCommandBody command
@@ -381,6 +392,7 @@ private def articleLayers (env : Environment) (path : String) (includeStyle : Bo
   if includeStyle then
     return Json.mkObj [("articles", toJson result.reverse), ("style", toJson style.reverse),
       ("parseError", toJson messages.hasErrors), ("modelInventory", toJson inventory),
+      ("syntaxUsage", toJson syntaxUsage),
       ("modelAdvisories", toJson (inventory.filter fun row => row.getObjValAs? Bool "candidate" == .ok true))]
   return toJson result.reverse
 

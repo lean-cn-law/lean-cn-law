@@ -1,6 +1,7 @@
 """Find or refresh display-only original-text labels in formalized_article commands."""
 
 import argparse
+from collections import Counter
 import json
 import os
 from pathlib import Path
@@ -90,6 +91,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("paths", type=Path, nargs="*", help="default: all tracked Lean sources")
     parser.add_argument("--fix", action="store_true", help="refresh generated comments only")
+    parser.add_argument("--syntax-audit", action="store_true",
+                        help="inventory actual author parser forms in formal sources and fixtures separately")
     parser.add_argument("--model-audit", action="store_true",
                         help="report source-local model candidates for structural derivation review")
     parser.add_argument("--all-models", action="store_true",
@@ -105,6 +108,9 @@ def main():
     args = parser.parse_args()
     args.coverage_inventory = args.coverage_inventory or args.require_coverage
     args.model_audit = args.model_audit or args.all_models
+    if args.syntax_audit and (args.model_audit or args.fix or args.bindings or
+                              args.reject_unbound_content or args.coverage_inventory):
+        parser.error("--syntax-audit is a separate non-blocking inventory")
     if args.model_audit and (args.fix or args.bindings or args.reject_unbound_content or args.coverage_inventory):
         parser.error("--model-audit is a separate non-blocking inventory")
     if args.require_coverage and args.paths:
@@ -113,14 +119,15 @@ def main():
         parser.error("binding audits never edit source")
     if args.coverage_inventory and (args.bindings or args.reject_unbound_content):
         parser.error("choose the inventory or the detailed binding audit")
-    pathspec = "CnLaw/**/*.lean" if args.coverage_inventory or args.model_audit else "*.lean"
+    pathspec = (["CnLaw/Semantics/**/*.lean", "tests/fixtures/authoring/**/*.lean"] if args.syntax_audit else
+                ["CnLaw/**/*.lean"] if args.coverage_inventory or args.model_audit else ["*.lean"])
     paths = args.paths
     if not paths:
         listed = subprocess.check_output(
-            ["git", "ls-files", "-z", "-co", "--exclude-standard", "--", pathspec], cwd=ROOT)
+            ["git", "ls-files", "-z", "-co", "--exclude-standard", "--", *pathspec], cwd=ROOT)
         paths = sorted(path for p in set(listed.split(b"\0"))
                        if p and (path := ROOT / os.fsdecode(p)).is_file()
-                       and not is_semantics_test(path, ROOT))
+                       and (args.syntax_audit or not is_semantics_test(path, ROOT)))
 
     candidates = {}
     for path in paths:
@@ -135,10 +142,26 @@ def main():
     with tempfile.TemporaryDirectory() as directory:
         manifest = Path(directory) / "files.txt"
         manifest.write_text("\n".join(candidates), encoding="utf-8")
-        parsed = run_article_layer_parser(manifest, os.environ, include_style=args.model_audit)
+        parsed = run_article_layer_parser(manifest, os.environ, include_style=args.model_audit or args.syntax_audit)
         if parsed.returncode:
             raise SystemExit(parsed.stdout + parsed.stderr)
         data = parsed.stdout
+    if args.syntax_audit:
+        formal, fixtures = Counter(), Counter()
+        for file, document in json.loads(data).items():
+            if document["parseError"]:
+                raise SystemExit(f"{file}: could not parse the article for the syntax audit")
+            source = Path(file)
+            label = source.relative_to(ROOT) if source.is_relative_to(ROOT) else source
+            target = fixtures if ("tests" in label.parts or is_semantics_test(source, ROOT)) else formal
+            for row in document["syntaxUsage"]:
+                target[row["kind"]] += 1
+                print(f'{label}:{row["line"]}: {row["kind"]}')
+        print("Actual parsed syntax kinds (formal | test):")
+        for kind in sorted(formal.keys() | fixtures.keys()):
+            print(f"{kind}: {formal[kind]} | {fixtures[kind]}")
+        print("Observed forms only; generated syntax and independent capabilities require separate review.")
+        return
     if args.model_audit:
         inventory = json.loads(data)
         total = candidates_count = gate_count = inferred = 0

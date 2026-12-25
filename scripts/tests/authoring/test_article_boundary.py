@@ -32,6 +32,30 @@ class ArticleBoundary(unittest.TestCase):
         quoted = f'    | S rule source 1 "{TAG}"'
         self.assertEqual(render_layer(quoted, short), f"{quoted}\n      {short}\n")
 
+    def test_syntax_inventory_distinguishes_parsed_forms_from_text(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            article = root / "Sample.lean"
+            article.write_text(
+                'import CnLaw.Kernel.Syntax.Article\n'
+                '-- | NOUN "not syntax"\n'
+                'formalized_article demo where\n'
+                '  | S sample source 1 "1"\n'
+                '    | NOUN "articleOpaqueLine"\n',
+                encoding="utf8",
+            )
+            manifest = root / "files.txt"
+            manifest.write_text(str(article), encoding="utf8")
+            parsed = run_article_layer_parser(manifest, os.environ, include_style=True)
+            self.assertEqual(parsed.returncode, 0, parsed.stdout + parsed.stderr)
+            doc = json.loads(parsed.stdout)[str(article)]
+            self.assertFalse(doc["parseError"])
+            rows = doc["syntaxUsage"]
+            self.assertEqual([row["line"] for row in rows
+                              if row["kind"] == "CnLaw.Syntax.articleWrittenLeaf"], [5])
+            self.assertFalse(any(row["kind"].endswith("articleOpaqueLine") for row in rows))
+            self.assertFalse(any(row["line"] == 2 for row in rows))
+
     def test_baseline_collection_normalization_stays_in_headers(self):
         source = (
             b"  | NOUN .adjunction through .enacted2020 collect members\n"
