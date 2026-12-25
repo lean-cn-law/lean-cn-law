@@ -196,6 +196,94 @@ def ClauseTree.predicateHead? (node : ClauseTree Component) : Option ObjectId :=
   let (_, action) ← head.value.cat.objectBinding
   return action
 
+/-- A local predicate's named grammatical arguments. A role may own
+multiple coordinated objects; there is no fixed argument count or
+left/right interpretation. The binding is syntax, not a legal assertion. -/
+structure SourceArgumentBinding where
+  role : UD.DepRel
+  members : List ObjectId
+  deriving BEq, Repr
+
+structure SourcePredicateFrame where
+  predicate : ObjectId
+  arguments : List SourceArgumentBinding
+  deriving BEq, Repr
+
+def SourcePredicateFrame.membersAt? (frame : SourcePredicateFrame) (role : UD.DepRel) :
+    Option (List ObjectId) := do
+  let [argument] := frame.arguments.filter (·.role == role) | none
+  return argument.members
+
+/-- Local nominal roles use the same head and coordination resolver. Two
+unconnected peers with the same role are ambiguous; an explicit
+coordination is one role containing its actual members. -/
+def ClauseTree.localPredicateFrame? (node : ClauseTree Component) : Option SourcePredicateFrame := do
+  guard (node.value.cat.linguistic == some (.lex .VERB))
+  let predicate ← node.predicateHead?
+  let mut arguments : List SourceArgumentBinding := []
+  for child in node.children do
+    if let some role := child.value.cat.dependency then
+      if decide role.IsCore then
+        let members ← ClauseTree.nominalMembers? child
+        guard (!members.isEmpty && !(arguments.any (·.role == role)))
+        arguments := arguments ++ [⟨role, members⟩]
+  return ⟨predicate, arguments⟩
+
+/-- A condition-bound object, its actual governing predicate and the
+local attributive predicates that qualify it. The caller receives the
+named roles of each frame, not an author-assembled position tuple. -/
+structure QualifiedPredicateFrame where
+  governing : SourcePredicateFrame
+  object : ObjectId
+  qualifiers : List SourcePredicateFrame
+  deriving BEq, Repr
+
+def ClauseTree.qualifiedPredicateAt? (tree : ClauseTree Component) (path : GornAddress)
+    (object : ObjectId) : Option QualifiedPredicateFrame := do
+  guard (path.depth >= 2)
+  let some target := tree.subtreeAt (path.take (path.depth - 1)) | none
+  guard (target.value.cat.dependency == some .obj && ClauseTree.nominalObject? target == some object)
+  let some owner := tree.subtreeAt (path.take (path.depth - 2)) | none
+  let frame ← ClauseTree.localPredicateFrame? owner
+  guard (frame.membersAt? .obj == some [object])
+  let mut qualifiers := []
+  for child in target.children do
+    if child.value.cat.dependency == some .acl then
+      qualifiers := qualifiers ++ [← ClauseTree.localPredicateFrame? child]
+    else if child.value.cat.objectBinding.isSome then
+      guard (child.value.cat.dependency.isNone && child.value.cat.objectBinding.any (·.2 == object))
+    else
+      guard (child.subtrees.all (·.value.cat.objectBinding.isNone))
+  guard (!qualifiers.isEmpty)
+  return ⟨frame, object, qualifiers⟩
+
+/-- The legal interpretation selects the condition. The case provider
+observes its qualified predicate or the actual subject classification.
+A different argument cannot donate its modifier or satisfy the scope. -/
+structure QualifiedPredicateEvidence where
+  classify : ObjectId → FactStatus
+  observe : QualifiedPredicateFrame → FactStatus
+
+private def ClauseTree.qualifiedPredicateReader? (tree : ClauseTree Component) (key : Lean.Name) :
+    Option (QualifiedPredicateEvidence → FactStatus) := do
+  let (path, object) ← tree.conditionObjectAt? key
+  let clause ← tree.enclosingClauseAt? path
+  let roles ← tree.argumentsAt? clause
+  let subjects := roles.filter (·.1 == .nsubj)
+  if subjects.any (fun (_, source) => path.take source.depth == source) then
+    guard (subjects.length == 1)
+    return fun facts => facts.classify object
+  let frame ← tree.qualifiedPredicateAt? path object
+  return fun facts => facts.observe frame
+
+instance : ConditionEvidence QualifiedPredicateEvidence (ObjectId → FactStatus) where
+  reader source _ key := source.qualifiedPredicateReader? key
+  input source _ observations := source.objectObservationInput observations
+
+instance [ObservedConditionInput Input] : ConditionEvidence QualifiedPredicateEvidence Input where
+  reader := (inferInstance : ConditionEvidence QualifiedPredicateEvidence (ObjectId → FactStatus)).reader
+  input _ _ observations := ObservedConditionInput.fromStatuses (observations.map (·.2))
+
 /-- Read the actual nominal argument of a local oblique constituent. -/
 private def ClauseTree.obliqueArgument? (node : ClauseTree Component) :
     Option (ClauseTree Component) := do

@@ -874,3 +874,26 @@ open CnLaw.Objects CnLaw.Organization in
   second.resolved.name == `performanceRule &&
   -- Equal values without an actual reference do not acquire a semantic source.
   ((SourceQuery.forNode secondTree secondReading `secondAlias aliasQuery.value).evaluate actual).toOption.isNone
+
+-- A local predicate is not restricted to a pair. Its distinct immediate
+-- grammatical roles, including an internally coordinated object, remain
+-- named and can be queried independently.
+open CnLaw.Objects in
+private def multiRoleFrameFixture (duplicate : Bool := false) : ClauseTree ReviewTypeBinding :=
+  let tok := fun (pos : UD.UPOS) (name : String) =>
+    (ClauseTree.writtenToken pos name).withObjectBinding (some (Lean.Name.mkSimple name, ⟨name⟩))
+  let targets := (ClauseTree.nativePhrase .NOUN .projection [
+    tok .NOUN "first", comma, (tok .NOUN "second").withDependency .conj]).withDependency .obj
+  verb ([tok .VERB "transfer", (tok .NOUN "actor").withDependency .nsubj,
+    targets, (tok .NOUN "recipient").withDependency .iobj] ++
+    (if duplicate then [(tok .NOUN "other").withDependency .obj] else []))
+
+open CnLaw.Objects in
+#guard (multiRoleFrameFixture false).localPredicateFrame?.any fun frame =>
+  frame.predicate == ⟨"transfer"⟩ &&
+  frame.arguments.length == 3 &&
+  frame.membersAt? .nsubj == some [⟨"actor"⟩] &&
+  frame.membersAt? .obj == some [⟨"first"⟩, ⟨"second"⟩] &&
+  frame.membersAt? .iobj == some [⟨"recipient"⟩]
+
+#guard (multiRoleFrameFixture true).localPredicateFrame?.isNone

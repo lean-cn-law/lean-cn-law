@@ -394,7 +394,7 @@ formalized_article article5
     -- AI 层级原文：句子｜任何组织或者个人都不得有超越宪法和法律的特权。
       source 5 "5" retained_from .amended1999
     model rule := noPrivilege.modality
-    | NOUN  -- AI 层级原文：名词短语｜任何组织或者个人
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜任何组织或者个人
       | DET "任何" =>
           model subjects : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "组织和个人均不预先排除，具体主体类型另核。" }
@@ -418,12 +418,12 @@ formalized_article article5
       | VERB "有" =>
           model possession : ObjectId := ⟨"cn.constitution.art5.holdsPrivilege"⟩ =>
             { explanation := "表明主体与所称特权的持有关系，不禁止普通的依法权限。" }
-      | NOUN model restrictedPrivilege := PropertyAttribution.mk  -- AI 层级原文：名词短语｜超越宪法和法律的特权
-        | VERB .adjunction model privilegeBoundary := Prod.mk  -- AI 层级原文：动词短语·修饰｜超越宪法和法律的
+      | NOUN .obj  -- AI 层级原文：名词短语｜超越宪法和法律的特权
+        | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜超越宪法和法律的
           | VERB "超越" =>
               model exceeds : ObjectId := ⟨"cn.constitution.art5.exceedsConstitutionAndLaws"⟩ =>
                 { explanation := "只核特权是否超越这一规范边界，不把字面优惠当成已证。" }
-          | NOUN as boundaries  -- AI 层级原文：名词短语｜宪法和法律
+          | NOUN .obj  -- AI 层级原文：名词短语｜宪法和法律
             | NOUN "宪法" =>
                 use_term constitutionalSupremacy.constitutionTerm as constitution =>
                   { explanation := "宪法是这里的规范边界之一。" }
@@ -432,17 +432,11 @@ formalized_article article5
                 model laws := complianceDuty.laws =>
                   { explanation := "与宪法并列，不借用前款并列中的狭义法律类型。" }
           | PART "的", { explanation := "只有所持特权超越所列规范边界，才属于本句的禁止对象。",
-                          value := .term noPrivilege.privilegeBoundary }
+                          value := .fromSyntax }
         | NOUN "特权" =>
             model privilege : ObjectId := ⟨"cn.constitution.art5.extraLegalPrivilege"⟩ =>
               { explanation := "禁令指超越宪法和法律的特权，不把任何依法设定的权限或豁免都视为违法。" }
-      , { description := "任一主体分支均适用；具体权利须先有证据证明超越了宪法和法律。",
-          formalization := fun node =>
-            model privilegeStatus :=
-              (Observation.onBoundRelation noPrivilege.rule (noPrivilege.organization, noPrivilege.person)
-                noPrivilege.possession noPrivilege.restrictedPrivilege
-                (noPrivilege.subjects == .universal && noPrivilege.each == .universal &&
-                  noPrivilege.modality == .prohibition)) => node }
+      , { description := "任一主体分支均适用；具体权利须先有证据证明超越了宪法和法律。" }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.RuleOfLaw
@@ -505,8 +499,12 @@ example : complianceDuty.stateAuthorityTerm.exportedModel.value =
 
 #guard accountability.violationSources accountability.constitution accountability.laws ==
   (accountability.constitution, accountability.laws)
-#guard noPrivilege.boundaries ==
-  [noPrivilege.constitution, noPrivilege.laws]
+#guard (noPrivilege.syntax.conditionObjectAt? `privilege).any fun (path, object) =>
+  (noPrivilege.syntax.qualifiedPredicateAt? path object).any fun frame =>
+    frame.object == noPrivilege.privilege &&
+    frame.qualifiers.any (fun qualifier =>
+      qualifier.predicate == noPrivilege.exceeds &&
+      qualifier.membersAt? .obj == some [noPrivilege.constitution, noPrivilege.laws])
 #guard accountability.model.expected.rule.activeStatus
   (.established, .established, .negated) == .established
 #guard accountability.model.expected.rule.activeStatus
@@ -600,18 +598,52 @@ example : complianceDuty.stateAuthorityTerm.exportedModel.value =
   else some (⟨"this-conduct"⟩, .negated)) == (.undetermined, none)
 
 
+private def privilegeStatus (scope : Organization.FactStatus)
+    (classify : ObjectId → Organization.FactStatus)
+    (observe : ObjectId → ObjectId → ObjectId → List ObjectId → Organization.FactStatus) :=
+  (noPrivilege.rule.query.evaluate (⟨scope, {
+    classify
+    observe := fun frame =>
+      match frame.qualifiers with
+      | [qualifier] =>
+        match qualifier.membersAt? .obj with
+        | some boundaries => observe frame.governing.predicate frame.object qualifier.predicate boundaries
+        | none => .undetermined
+      | _ => .undetermined
+  }⟩ : RuleCase QualifiedPredicateEvidence)).toOption.map (·.status)
+
 #guard [noPrivilege.organization, noPrivilege.person].all fun actor =>
-  noPrivilege.privilegeStatus .established
+  privilegeStatus .established
     (fun category => if category == actor then .established else .negated)
     (fun holding object exceeds sources =>
       if holding == noPrivilege.possession && object == noPrivilege.privilege &&
          exceeds == noPrivilege.exceeds && sources == [noPrivilege.constitution, noPrivilege.laws]
-      then .established else .undetermined) == .established
-#guard noPrivilege.privilegeStatus .established
+      then .established else .undetermined) == some .established
+#guard privilegeStatus .established
   (fun category => if category == noPrivilege.person then .established else .negated)
-  (fun _ _ _ _ => .undetermined) == .undetermined
-#guard noPrivilege.privilegeStatus .established
-  (fun _ => .negated) (fun _ _ _ _ => .established) == .negated
+  (fun _ _ _ _ => .undetermined) == some .undetermined
+#guard privilegeStatus .established
+  (fun _ => .negated) (fun _ _ _ _ => .established) == some .negated
+
+-- A modifier moved to the wrong grammatical attachment is not evidence
+-- for the selected constrained object, even with a conclusive provider.
+#guard
+  let query := noPrivilege.rule.query
+  let changed : ClauseTree ReviewTypeBinding := query.tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .acl then node.withDependency .advmod else node
+  changed.components.map (·.text) == query.tree.components.map (·.text) &&
+  (({query with tree := changed}).evaluate
+    (⟨.established, { classify := fun _ => .established, observe := fun _ => .established }⟩ :
+      RuleCase QualifiedPredicateEvidence)).toOption.isNone
+
+#guard
+  let states := [Organization.FactStatus.established, .negated, .undetermined]
+  states.all fun organization => states.all fun person => states.all fun conduct =>
+    privilegeStatus .established
+      (fun category => if category == noPrivilege.organization then organization else person)
+      (fun _ _ _ _ => conduct) == some ((organization.or person).and conduct)
+
 
 #guard exactAddresses "1988-04-12" == ["1", "2", "3", "3", "4"]
 #guard exactAddresses "2004-03-14" == ["1", "2", "3", "4", "4", "5"]
@@ -646,9 +678,9 @@ private def subjectDuties (witness : ObjectId) (category : String) (status : Org
 #guard (complianceDuty.complianceForSubject .established ⟨"actor"⟩ (fun _ => none)).isNone
 #guard constitutionalSupremacy.conflictStatus .established (fun _ => .established)
   (fun instrument _ => if instrument == key "nationalLaw" then .established else .negated) == .negated
-#guard noPrivilege.privilegeStatus .established (fun _ => .established)
+#guard privilegeStatus .established (fun _ => .established)
   (fun _ _ _ sources => if sources == [key "constitution", key "nationalLaw"] then .established
-    else .undetermined) == .undetermined
+    else .undetermined) == some .undetermined
 
 private def statuses : List Organization.FactStatus := [.established, .negated, .undetermined]
 
@@ -660,10 +692,10 @@ private def statuses : List Organization.FactStatus := [.established, .negated, 
   let (status, consequence) := accountability.accountabilityOutcomeFor force ⟨"this-conduct"⟩
     (fun law _ => some (⟨"this-conduct"⟩,
       if law == accountability.constitution then .established else .negated))
-  let privilege := noPrivilege.privilegeStatus force
+  let privilege := privilegeStatus force
     (fun k => if k == noPrivilege.organization then .established else .negated)
     (fun _ _ _ _ => .established)
-  conflict == force && status == force && privilege == force &&
+  conflict == force && status == force && privilege == some force &&
     consequence == (if force == .established then some (.duty, accountability.accountabilityAction) else none)
 
 -- All 3⁶ combinations of applicability and five independent membership facts.

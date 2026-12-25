@@ -79,11 +79,14 @@ private def validPrivilege : Bool :=
   let m := privilege.expected
   noPrivilege.subjects == .universal && noPrivilege.each == .universal && noPrivilege.modality == m.rule.effect &&
   [key "organizations", key "persons"].all fun who =>
-    noPrivilege.privilegeStatus .established (fun c => if c == who then .established else .negated)
-      (fun act obj rel laws =>
-        if (act, obj, rel, laws) == (key "holdsPrivilege", key "extraLegalPrivilege",
-            key "exceedsConstitutionAndLaws", [key "constitution", key "complianceLaws"])
-        then .established else .undetermined) == .established
+    (noPrivilege.rule.query.evaluate (⟨.established, {
+      classify := fun c => if c == who then .established else .negated
+      observe := fun frame =>
+        if frame.governing.predicate == key "holdsPrivilege" && frame.object == key "extraLegalPrivilege" &&
+          frame.qualifiers.any (fun qualifier => qualifier.predicate == key "exceedsConstitutionAndLaws" &&
+            qualifier.membersAt? .obj == some [key "constitution", key "complianceLaws"])
+        then .established else .undetermined
+    }⟩ : RuleCase QualifiedPredicateEvidence)).toOption.any (·.status == .established)
 
 private def project (name : Lean.Name) (sentence : SentenceProjection) (kind : NKind) : Option Norm := do
   let [original] := article5.reviewProjection.sentences.filter (·.source == sentence.source) | none
