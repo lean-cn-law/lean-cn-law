@@ -12,15 +12,15 @@
 
 ## 模型核到的边界
 
-- **第123条构成要件（前段，危险犯）**：对飞行中的航空器上的人员使用暴力 ∧ 危及飞行安全 ∧ 尚未造成严重后果 → 成立。
-- **第123条法定刑档**：构成要件成立且尚未造成严重后果 → 五年以下有期徒刑或者拘役；构成要件成立且造成严重后果 → 五年以上有期徒刑；两档互斥。
+- **第123条基础构成要件（危险犯）**：对飞行中的航空器上的人员使用暴力 ∧ 危及飞行安全 → 基础构成要件成立；是否造成严重后果不在基础构成要件内捆绑，而在法定刑分档中单独区分。
+- **第123条法定刑档**：基础构成要件成立且尚未造成严重后果 → 五年以下有期徒刑或者拘役；基础构成要件成立且造成严重后果 → 五年以上有期徒刑；两档互斥。
 - **有期徒刑月数**：基本档 6 至 60 个月（第45条六个月下限、第99条以下包括本数）；加重档 60 至 180 个月（第45条十五年上限、第99条以上包括本数）。拘役不在本模型。
 
 ## 算例与边界
 
-- 对飞行中的航空器上的人员使用暴力、危及飞行安全、尚未造成严重后果 → 构成要件成立；三项中有任一否定 → 否定；危及飞行安全未定而其余成立 → 未定。
-- 构成要件成立且无严重后果 → 只进“五年以下”基本档；构成要件成立且造成严重后果 → 只进“五年以上”加重档；两档不可同时成立。
-- 构成要件不成立而存在严重结果 → 两档均不成立。
+- 对飞行中的航空器上的人员使用暴力且危及飞行安全 → 基础构成要件成立；两项中有任一否定 → 否定；其中一项未定而另一项成立 → 未定。
+- 基础构成要件成立且无严重后果 → 只进“五年以下”基本档；基础构成要件成立且造成严重后果 → 只进“五年以上”加重档；两档不可同时成立。
+- 基础构成要件不成立而存在严重结果 → 两档均不成立。
 - 严重后果未定 → 两档均未定。
 - 月数边界：基本档 5 个月否定、6 与 60 个月成立、61 个月否定；加重档 59 个月否定、60 与 180 个月成立、181 个月否定。
 
@@ -36,6 +36,6 @@
 - `lake build CnLaw.Semantics.Criminal.GeneralProvisions.AircraftViolenceSafetyCrime`：通过。
 - `python scripts/check_semantics_conformance.py --base origin/main`：本模块 0 项架构问题。
 - 每个模型均给出 `.established` 与 `.negated` 双充要刻画（`*_negated_iff`），二者合起来穷尽三值。
-- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/AircraftViolenceSafetyCrime.lean --check-downstream`：生成 24 个候选（23 有效、1 无效），拦截 23/23，存活 0 个。
+- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/AircraftViolenceSafetyCrime.lean --check-downstream`：生成 24 个有效候选，拦截 24/24，存活 0 个，无效 0 个。
 - 公开定理的 `#print axioms` 仅使用 `propext`、`Classical.choice`、`Quot.sound`。
 - 全部引文逐字核对自 `corpus/national/cn_08_001/articles/第123条.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-aircraft-violence-safety.json`](../../../data/semantic_coverage/criminal-aircraft-violence-safety.json)。

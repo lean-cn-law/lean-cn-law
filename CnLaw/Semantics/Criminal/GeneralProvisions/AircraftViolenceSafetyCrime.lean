@@ -8,10 +8,10 @@ import CnLaw.Kernel.Organization
 对飞行中的航空器上的人员使用暴力，危及飞行安全，尚未造成严重后果的，
 处五年以下有期徒刑或者拘役；造成严重后果的，处五年以上有期徒刑。
 
-本模块按「构成要件 → 两档法定刑 → 有期徒刑幅度」建模：
-- 构成要件三件并存：对飞行中的航空器上的人员使用暴力、危及飞行安全、尚未造成严重后果；
-- 两档法定刑：构成要件成立且尚未造成严重后果 → 五年以下有期徒刑或者拘役；
-  构成要件成立且造成严重后果 → 五年以上有期徒刑；两档互斥；
+本模块按「基础构成要件 → 两档法定刑 → 有期徒刑幅度」建模：
+- 基础构成要件两件并存：对飞行中的航空器上的人员使用暴力、危及飞行安全；
+- 两档法定刑：基础构成要件成立且尚未造成严重后果 → 五年以下有期徒刑或者拘役；
+  基础构成要件成立且造成严重后果 → 五年以上有期徒刑；两档互斥；
 - 有期徒刑月数：基本档 6 至 60 个月（第45条六个月下限、第99条“以下”包括本数），
   加重档 60 至 180 个月（第45条十五年上限、第99条“以上”包括本数）；拘役不在本模型。
 
@@ -24,15 +24,13 @@ namespace CnLaw.Semantics.CriminalAircraftViolenceSafety
 
 open CnLaw CnLaw.Organization
 
-/-! ## 一、第123条：暴力危及飞行安全罪的构成要件（危险犯） -/
+/-! ## 一、第123条：暴力危及飞行安全罪的基础构成要件 -/
 
 @[legal_model] structure ViolenceAgainstAircraftElementFacts where
   /-- 对飞行中的航空器上的人员使用暴力。 -/
   violenceAgainstAircraftPersonnel : FactStatus
   /-- 危及飞行安全。 -/
   endangersFlightSafety : FactStatus
-  /-- 尚未造成严重后果。 -/
-  noSeriousConsequence : FactStatus
   deriving DecidableEq, Repr
 
 @[legal_model] def art123ViolenceAgainstAircraftElements :
@@ -40,42 +38,38 @@ open CnLaw CnLaw.Organization
   ⟨{ source := .inEdition ⟨"cn_08_001", "2024-03-01"⟩ 123 "1"
        "对飞行中的航空器上的人员使用暴力，危及飞行安全，尚未造成严重后果的，处五年以下有期徒刑或者拘役；造成严重后果的，处五年以上有期徒刑。"
      methods := [.literal]
-     conclusion := "对飞行中的航空器上的人员使用暴力，危及飞行安全，且尚未造成严重后果的，第123条暴力危及飞行安全罪的构成要件成立；三要件之一不成立的不成立。"
-     scopeNote := "只核第123条前段的危险犯要件：对飞行中的航空器上的人员使用暴力、危及飞行安全、尚未造成严重后果三者并存时成立；“飞行中”的界定、暴力的对象与程度、危及飞行安全的判断由外部事实或有权解释核定。"
-     externalFacts := ["是否对飞行中的航空器上的人员使用暴力，是否危及飞行安全，是否尚未造成严重后果。"] },
-   fun f => (f.violenceAgainstAircraftPersonnel.and f.endangersFlightSafety).and f.noSeriousConsequence⟩
+     conclusion := "对飞行中的航空器上的人员使用暴力且危及飞行安全的，第123条暴力危及飞行安全罪的基础构成要件成立；两要件之一不成立的不成立。"
+     scopeNote := "只核第123条两档法定刑共用的基础构成要件：对飞行中的航空器上的人员使用暴力、危及飞行安全二者并存时成立；是否造成严重后果在两档法定刑模型中分档处理；“飞行中”的界定、暴力的对象与程度、危及飞行安全的判断由外部事实或有权解释核定。"
+     externalFacts := ["是否对飞行中的航空器上的人员使用暴力，是否危及飞行安全。"] },
+   fun f => f.violenceAgainstAircraftPersonnel.and f.endangersFlightSafety⟩
 
 theorem art123_violence_against_aircraft_elements_iff (f : ViolenceAgainstAircraftElementFacts) :
     art123ViolenceAgainstAircraftElements.expected f = .established ↔
       f.violenceAgainstAircraftPersonnel = .established ∧
-        f.endangersFlightSafety = .established ∧
-          f.noSeriousConsequence = .established := by
+        f.endangersFlightSafety = .established := by
   unfold art123ViolenceAgainstAircraftElements
   simp only [FactStatus.and_eq_established_iff]
-  grind
 
 theorem art123_violence_against_aircraft_elements_negated_iff
     (f : ViolenceAgainstAircraftElementFacts) :
     art123ViolenceAgainstAircraftElements.expected f = .negated ↔
       f.violenceAgainstAircraftPersonnel = .negated ∨
-        f.endangersFlightSafety = .negated ∨
-          f.noSeriousConsequence = .negated := by
+        f.endangersFlightSafety = .negated := by
   unfold art123ViolenceAgainstAircraftElements
   simp only [FactStatus.and_eq_negated_iff]
-  grind
 
 theorem art123_violence_against_aircraft_elements_edges :
-    art123ViolenceAgainstAircraftElements.expected ⟨.established, .established, .established⟩ = .established ∧
-    art123ViolenceAgainstAircraftElements.expected ⟨.established, .negated, .established⟩ = .negated ∧
-    art123ViolenceAgainstAircraftElements.expected ⟨.established, .established, .negated⟩ = .negated ∧
-    art123ViolenceAgainstAircraftElements.expected ⟨.established, .undetermined, .established⟩ = .undetermined ∧
-    art123ViolenceAgainstAircraftElements.expected ⟨.negated, .established, .established⟩ = .negated := by
+    art123ViolenceAgainstAircraftElements.expected ⟨.established, .established⟩ = .established ∧
+    art123ViolenceAgainstAircraftElements.expected ⟨.established, .negated⟩ = .negated ∧
+    art123ViolenceAgainstAircraftElements.expected ⟨.negated, .established⟩ = .negated ∧
+    art123ViolenceAgainstAircraftElements.expected ⟨.established, .undetermined⟩ = .undetermined ∧
+    art123ViolenceAgainstAircraftElements.expected ⟨.undetermined, .established⟩ = .undetermined := by
   decide
 
 /-! ## 二、第123条：两档法定刑的选择 -/
 
 @[legal_model] structure AircraftViolencePenaltyFacts where
-  /-- 第123条前段构成要件成立。 -/
+  /-- 第123条基础构成要件成立（对飞行中的航空器上的人员使用暴力且危及飞行安全）。 -/
   elementsEstablished : FactStatus
   /-- 第123条后段“造成严重后果”成立。 -/
   seriousConsequence : FactStatus
@@ -88,9 +82,9 @@ theorem art123_violence_against_aircraft_elements_edges :
   ⟨{ source := .inEdition ⟨"cn_08_001", "2024-03-01"⟩ 123 "1"
        "对飞行中的航空器上的人员使用暴力，危及飞行安全，尚未造成严重后果的，处五年以下有期徒刑或者拘役；造成严重后果的，处五年以上有期徒刑。"
      methods := [.literal, .systematic]
-     conclusion := "构成要件成立且尚未造成严重后果的，处五年以下有期徒刑或者拘役；构成要件成立且造成严重后果的，处五年以上有期徒刑。"
-     scopeNote := "只核第123条文字规定的两档法定刑选择；“造成严重后果”的认定与宣告刑在档内裁量由外部核定。"
-     externalFacts := ["暴力危及飞行安全罪的构成要件是否成立，是否造成严重后果。"] },
+     conclusion := "基础构成要件成立且尚未造成严重后果的，处五年以下有期徒刑或者拘役；基础构成要件成立且造成严重后果的，处五年以上有期徒刑。"
+     scopeNote := "只核第123条文字规定的两档法定刑选择；“尚未造成严重后果”与“造成严重后果”的界限与宣告刑在档内裁量由外部核定。"
+     externalFacts := ["暴力危及飞行安全罪的基础构成要件是否成立，是否造成严重后果。"] },
    fun f =>
      (f.elementsEstablished.and f.seriousConsequence.not,
       f.elementsEstablished.and f.seriousConsequence)⟩
