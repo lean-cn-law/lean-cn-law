@@ -1519,6 +1519,26 @@ instance : SourceQueryEvaluation.{u} (LegalModel Model) SourceModelCase
         .ok query.value
       else .error .invalidScope
 
+/-- A question about the selected named word or phrase itself, distinct
+from evaluation of a legal rule or any facts supplied by a caller. -/
+inductive SourceNodeCase where
+  | selected
+
+structure SourceNodeConclusion (Value : Type) where
+  model : LegalModel Value
+  node : Lean.Name
+  path : GornAddress
+  quotation : String
+
+instance : SourceQueryEvaluation.{u} Value SourceNodeCase
+    (Except ConditionError (SourceNodeConclusion Value)) where
+  evaluate query
+    | .selected => do
+      unless query.tree.matchesReading query.reading do throw .invalidScope
+      let name := sourceNode query.name
+      let some (path, part) := query.tree.fieldOccurrence? name | throw .missingRoot
+      return ⟨query.model, name, path, String.join (part.components.map (·.text))⟩
+
 /-- The sentence's structural query exposes actual grammatical frames;
 the caller does not request a legal effect or choose source operands. -/
 inductive SourceStructureCase where

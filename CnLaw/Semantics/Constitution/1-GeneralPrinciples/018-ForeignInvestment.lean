@@ -398,6 +398,15 @@ private def protection := protectEntities.protection
 #guard scope (.negated, .negated, .established, .established) == .negated
 #guard scope (.undetermined, .established, .negated, .negated) == .undetermined
 #guard entitiesComply.rule.effect == .duty
+-- Query the actual named lexical model and its source occurrence directly.
+#guard (entitiesComply.domesticPresence.query.evaluate SourceNodeCase.selected).toOption.any fun node =>
+  node.model.expected == entitiesComply.domesticPresence && node.quotation == "境内"
+#guard (entitiesComply.governingLaw.queryAt .amended2018).any fun query =>
+  (query.evaluate SourceNodeCase.selected).toOption.any fun node =>
+    node.model.expected == entitiesComply.governingLaw &&
+    node.model.reading.source.provision.edition == "2018-03-11" &&
+    node.quotation == "中华人民共和国的法律"
+
 -- The automatically generated named rule can be evaluated under the
 -- requested printed edition; identical text is not identical law source.
 #guard

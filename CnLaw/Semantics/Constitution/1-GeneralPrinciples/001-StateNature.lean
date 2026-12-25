@@ -751,6 +751,15 @@ example : stateNature.workerPersonKind = CnLaw.Objects.RelationClaims.Category.p
     answer stateNature.regime.id relation.kind (stateNature.alliance Day).id after == some true &&
     answer (stateNature.alliance Day).id relation.kind stateNature.regime.id after == none
 
+-- An actual temporal family is queried at the chosen time type; it does
+-- not acquire a fabricated fixed result or become present before insertion.
+#guard (partyLeadership.feature.queryAt .enacted1982 Day).isNone
+#guard (partyLeadership.feature.queryAt .amended2018 Day).any fun query =>
+  (query.evaluate SourceNodeCase.selected).toOption.any fun result =>
+    let actual := result.model.expected CnLaw.TemporalValidity.dateClock
+    result.model.reading.source.provision.edition == "2018-03-11" &&
+    actual.history.readings.map (·.source) == [(partyLeadership.model Day).reading.source]
+
 #guard
   let clock := CnLaw.TemporalValidity.dateClock
   let roles := [

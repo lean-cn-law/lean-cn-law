@@ -2355,6 +2355,12 @@ elab "terminology_index" : term => do
 initialize formalizedNodePayloadTag : Lean.TagAttribute ←
   Lean.registerTagAttribute `formalized_node_payload "Identify typed payloads generated from authored phrase and word nodes"
 
+/-- A legacy author function consumes the source tree itself. This is
+query wiring, not an independently bound legal model. Keep it discoverable
+for migration rather than generate another untyped source-query layer. -/
+initialize manualSourceQueryTag : Lean.TagAttribute ←
+  Lean.registerTagAttribute `manual_source_query "Identify author-owned source tree query wiring"
+
 /-- Visit elaborated value dependencies up to the requested declarations.
 Only local transparent definitions in the producer's module may be followed.
 Imported payloads can be targets without opening their implementation. -/
@@ -7512,6 +7518,84 @@ private def appendNodeCitations (mapping authored family : TSyntax `ident)
         ClauseTree.bindField $authored $anchor projection $base $targets $identity $windowFor $args*))
   return clauseCommands
 
+/-- Inspect the elaborated declaration, not the author's type spelling.
+An existing legal time family keeps its Instant parameter. All ordinary
+payloads use the same typed query descriptor directly. -/
+private def sourceQueryHasInstant (declaration : Name) : Lean.Elab.Command.CommandElabM Bool := do
+  let info ← Lean.getConstInfo declaration
+  Lean.Elab.Command.liftTermElabM do
+    let type ← Lean.Meta.whnf info.type
+    let .forallE _ domain _ _ := type | return false
+    return (← Lean.Meta.whnf domain) == Lean.mkSort (.succ .zero)
+
+/-- This is a semantic classification of the elaborated function type,
+not a test for an author spelling or name. -/
+private def sourceQueryConsumesTree (declaration : Name) : Lean.Elab.Command.CommandElabM Bool := do
+  let info ← Lean.getConstInfo declaration
+  Lean.Elab.Command.liftTermElabM do
+    let type ← Lean.Meta.whnf info.type
+    let .forallE _ domain _ _ := type | return false
+    let actual ← Lean.Elab.Term.elabTerm (← `(ClauseTree CnLaw.LegalModel.ReviewTypeBinding)) none
+    Lean.Meta.isDefEq domain actual
+
+/-- The name and source occurrence are generated from the actual declared
+payload. A time family is instantiated only by the query caller. -/
+private def declareFixedSourceNodeQuery (queryName treeName readingName nodeName : Name) :
+    Lean.Elab.Command.CommandElabM Unit := do
+  let query := mkIdent queryName
+  let tree := mkIdent treeName
+  let reading := mkIdent readingName
+  let node := mkIdent nodeName
+  if ← sourceQueryConsumesTree nodeName then
+    Lean.Elab.Command.elabCommand (← `(attribute [manual_source_query] $node))
+    return
+  if ← sourceQueryHasInstant nodeName then
+    Lean.Elab.Command.elabCommand (← `(@[legal_auxiliary "AI: generated time-indexed source-node query entry"]
+      def $query (Instant : Type) := SourceQuery.mk $tree $reading ``$node ($node Instant)))
+  else
+    Lean.Elab.Command.elabCommand (← `(@[legal_auxiliary "AI: generated source-node query entry"]
+      def $query := SourceQuery.mk $tree $reading ``$node $node))
+
+private def declareFixedSourceNodeQueryAt (queryAtName selectedName nodeName : Name) :
+    Lean.Elab.Command.CommandElabM Unit := do
+  if manualSourceQueryTag.hasTag (← getEnv) nodeName then return
+  let queryName := nodeName.str "query"
+  let queryAt := mkIdent queryAtName
+  let selected := mkIdent selectedName
+  let query := mkIdent queryName
+  if ← sourceQueryHasInstant queryName then
+    Lean.Elab.Command.elabCommand (← `(@[legal_auxiliary "AI: time-indexed source node in the selected printed edition"]
+      def $queryAt := fun edition (Instant : Type) =>
+        ($selected edition).bind (SourceQuery.fixedNodeIn? ($query Instant))))
+  else
+    Lean.Elab.Command.elabCommand (← `(@[legal_auxiliary "AI: typed source node in the selected printed edition"]
+      def $queryAt := fun edition => ($selected edition).bind (SourceQuery.fixedNodeIn? $query)))
+
+/-- All actual named payloads at a fixed source occurrence already
+have generated Lean declarations. Their query descriptors do not promote
+anything into a sentence field. -/
+private def appendFixedSourceNodeQueries (mapping authored reading : Ident)
+    (rules : NameSet) (words : Array NamedModelWord) (attached : Array Ident)
+    (children : Array (TSyntax `articleIndentedLine)) (initial : Array (TSyntax `command)) :
+    MacroM (NameSet × Array (TSyntax `command)) := do
+  let mut queryNodes := rules
+  let mut commands := initial
+  for word in words do
+    queryNodes := queryNodes.insert word.bound.getId
+  for id in attached do
+    queryNodes := queryNodes.insert (mapping.getId ++ id.getId)
+  for child in children do
+    for part in child.raw.topDown do
+      unless part.isOfKind `CnLaw.Syntax.articleIndentedPhrase do continue
+      for id in phraseModels part do
+        queryNodes := queryNodes.insert (mapping.getId ++ id.getId)
+  for key in queryNodes.toList do
+    let node := mkIdentFrom mapping key
+    let query := mkIdentFrom mapping (key.str "query")
+    commands := commands.push (← `(run_cmd
+      declareFixedSourceNodeQuery $(quote query.getId) ``$authored ``$reading ``$node))
+  return (queryNodes, commands)
+
 /-- A query at a printed edition follows the compiler's existing fixed
 sentence selection. Typed named rule declarations remain the same
 nodes, not duplicated edition-specific author expressions. -/
@@ -7520,10 +7604,10 @@ private def appendFixedNodeQueries (mapping : Ident) (rules : NameSet)
   let mut commands := initial
   let selected := mkIdentFrom mapping (mapping.getId.str "queryAt")
   for key in rules.toList do
-    let query := mkIdentFrom mapping (key.str "query")
+    let node := mkIdentFrom mapping key
     let queryAt := mkIdentFrom mapping (key.str "queryAt")
-    commands := commands.push (← `(@[legal_auxiliary "AI: typed source node in the selected printed edition"]
-      def $queryAt := fun edition => ($selected edition).bind (SourceQuery.fixedNodeIn? $query)))
+    commands := commands.push (← `(run_cmd
+      declareFixedSourceNodeQueryAt $(quote queryAt.getId) ``$selected ``$node))
   return commands
 
 private def appendRetainedBinding (mapping authored history adapter : TSyntax `ident)
@@ -8132,7 +8216,8 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
       -- for citations just as for models in a review continuation.
       -- A query belongs to its source owner, even if the rule is not
       -- exported as a field or cited from another sentence.
-      let (tree, _) ← (tree.rewriteBottomUpM (citePhraseFields mapping.getId queryRules.contains)).run #[]
+      let (tree, attachedQueries) ←
+        (tree.rewriteBottomUpM (citePhraseFields mapping.getId (fun _ => true))).run #[]
       let mut citedPhrases := citedPhrases
       if termScope.isSome then
         for child in directChildren do
@@ -8225,13 +8310,9 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
         commands := commands ++ clauseCommands ++ tail
         clauseCommands := #[]
       clauseCommands := clauseCommands ++ phraseCommands.extract split phraseCommands.size ++ checks ++ evidenceChecks
-      -- The typed rule and source are both defined now. These are
-      -- automatically addressable query views, not new rule results.
-      for key in queryRules.toList do
-        let rule := mkIdentFrom mapping key
-        let query := mkIdentFrom mapping (key.str "query")
-        clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: generated source-node query entry"]
-          def $query := SourceQuery.mk $authored $reading ``$rule $rule))
+      let (queryNodes, queryCommands) ← appendFixedSourceNodeQueries mapping authored ⟨reading.raw⟩
+        queryRules words attachedQueries directChildren clauseCommands
+      clauseCommands := queryCommands
       -- A fixed sentence can also answer structural questions about
       -- its actual source and existing model, without authored result wrappers.
       let sentenceQuery := mkIdentFrom mapping (mapping.getId.str "query")
@@ -8247,7 +8328,7 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
           Macro.throwErrorAt authoredItem "printed source lookup does not yet support temporal fields or local organization exports"
         let (declared, fixed, view) ← appendDeclaredSentence mapping authored family editions addressAt
           base windows (!termCommands.isEmpty || registersTermModels authoredTree.raw) words citedPhrases clauseCommands
-        clauseCommands ← appendFixedNodeQueries mapping queryRules declared
+        clauseCommands ← appendFixedNodeQueries mapping queryNodes declared
         unless citedPhrases.isEmpty do
           commands := commands ++ clauseCommands
           clauseCommands := #[]
@@ -8265,7 +8346,7 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
         ClauseTree.review $authored (fun binding _ => binding) $base))
       clauseCommands ← appendNodeCitations mapping authored family (← `(($history).rules)) none windows base words citedPhrases clauseCommands
       let (boundCommands, view) ← appendRetainedBinding mapping authored history adapter clauseCommands
-      clauseCommands ← appendFixedNodeQueries mapping queryRules boundCommands
+      clauseCommands ← appendFixedNodeQueries mapping queryNodes boundCommands
       if !words.isEmpty || !termCommands.isEmpty || registersTermModels authoredTree.raw then
         let registered := mkIdentFrom mapping (mapping.getId.str "termEntries")
         let evidence ← match windows with | some known => pure known | none => `([])

@@ -2700,6 +2700,20 @@ formalized_article editionRuleFixture retained_from .amended2021 where
       | AUX "must" => model kind : NKind := .duty => { explanation := "Effect." }
       | VERB "act"
 
+#guard (laterRule.eligibility.queryAt .enacted2020).isNone
+#guard (laterRule.eligibility.queryAt .amended2021).any fun query =>
+  (query.evaluate SourceNodeCase.selected).toOption.any fun result =>
+    result.model.expected == laterRule.eligibility && result.quotation == "eligible"
+#guard
+  let query := laterRule.eligibility.query
+  let wrong := query.tree.fold fun label children =>
+    let label := match label with
+      | .terminal category word => .terminal { category with fields := category.fields.erase query.name } word
+      | other => other
+    (RoseTree.node label children : ClauseTree CnLaw.LegalModel.ReviewTypeBinding)
+  match ({ query with tree := wrong }).evaluate SourceNodeCase.selected with
+  | .error .missingRoot => true
+  | _ => false
 #guard (laterRule.rule.queryAt .enacted2020).isNone
 #guard (laterRule.rule.queryAt .amended2021).any fun query =>
   (query.evaluate (⟨.established,
