@@ -526,3 +526,73 @@ open CnLaw.Objects in
     roles.lookup ⟨"role.method"⟩ == some ⟨"method"⟩) &&
   ({actual with additionalRoles := [(⟨"role.actor"⟩, ⟨"other"⟩)]}).roles?.isNone &&
   ({actual with additionalRoles := [(⟨"role.method"⟩, ⟨"a"⟩), (⟨"role.method"⟩, ⟨"b"⟩)]}).roles?.isNone
+
+-- A paired observation reads its own structurally related local object.
+-- Context does not become a second condition; ambiguous or incorrectly
+-- attached objects must not be selected by spelling or source order.
+open CnLaw.Objects in
+private def pairedFixture (relation : UD.DepRel := .compound)
+    (conjunct : Bool := false) (ambiguous : Bool := false) : ClauseTree ReviewTypeBinding :=
+  let qualifier := (ClauseTree.writtenToken .NOUN "context")
+    |>.withContextualObject (some (`context, ⟨"fixture.context"⟩))
+  let qualifier := if conjunct then qualifier else qualifier.withDependency relation
+  let other := (ClauseTree.writtenToken .NOUN "other")
+    |>.withContextualObject (some (`other, ⟨"fixture.other"⟩))
+    |>.withDependency .compound
+  let target := (ClauseTree.writtenToken .NOUN "target").withConditionInput `target (some ⟨"fixture.target"⟩)
+  let target := if conjunct then target.withDependency .conj else target
+  clause [ClauseTree.nativePhrase .NOUN .projection
+    (if ambiguous then [qualifier, other, target] else [qualifier, target])]
+
+open CnLaw.Objects CnLaw.Organization in
+#guard
+  let read : ObjectId → ObjectId → FactStatus := fun related target =>
+    .ofBool (related == ⟨"fixture.context"⟩ && target == ⟨"fixture.target"⟩)
+  (pairedFixture.compileBoundConditions (Facts := ObjectId → ObjectId → FactStatus)).toOption.any
+    (fun plan => plan.inputs == [`target] && plan.evaluate read == .established) &&
+  ((pairedFixture .compound true).compileBoundConditions (Facts := ObjectId → ObjectId → FactStatus)).toOption.any
+    (fun plan => plan.evaluate read == .established) &&
+  ((pairedFixture .obj).compileBoundConditions (Facts := ObjectId → ObjectId → FactStatus)).toOption.isNone &&
+  ((pairedFixture .compound false true).compileBoundConditions (Facts := ObjectId → ObjectId → FactStatus)).toOption.isNone
+
+-- A paired case provider also queries an existing object-addressed rule
+-- through the common typed evidence adapter; its input mapping comes
+-- from the same source, not a second read of the case facts.
+private def pairedRuleTree (dep : UD.DepRel := .compound) :=
+  (pairedFixture dep).withModelNames [`pairedRule]
+
+private def pairedReading : ConceptReading :=
+  { source := ⟨⟨.registered "fixture", "v1", 1, "4"⟩, "contexttarget"⟩
+    methods := [.literal], conclusion := "Fixture contextual condition", scopeNote := "" }
+
+open CnLaw.Objects CnLaw.Organization in
+private def pairedRuleModel := LegalModel.mk pairedReading
+  (pairedRuleTree.deriveRule pairedReading `pairedRule
+    (inferInstance : ConditionEvidence (ObjectId → FactStatus)) NKind.duty)
+
+open CnLaw.Objects CnLaw.Organization in
+private abbrev PairedRule := RulePair.Rule (FactStatus × (ObjectId → FactStatus)) NKind FactStatus
+
+private def pairedField : ClauseField PairedRule PairedRule := ⟨`pairedRule, id⟩
+
+open CnLaw.Objects CnLaw.Organization in
+#guard
+  let read : ObjectId → ObjectId → FactStatus := fun context target =>
+    .ofBool (context == ⟨"fixture.context"⟩ && target == ⟨"fixture.target"⟩)
+  (pairedRuleTree.queryRule pairedRuleModel pairedField .established read
+    (agreement := none)).toOption.any (fun answer => answer.status == .established &&
+    answer.observations == [(`target, .established)]) &&
+  ((pairedRuleTree .obj).queryRule pairedRuleModel pairedField .established read
+    (agreement := none)).toOption.isNone
+
+-- The fixed source adapter and the full interpretation-specific query
+-- consume the same rule and contextual operands in all three cases.
+open CnLaw.Objects CnLaw.Organization in
+#guard
+  let direct := pairedRuleTree.derivePairedQuery pairedRuleModel pairedField .established
+  [FactStatus.established, .negated, .undetermined].all fun status =>
+    let read : ObjectId → ObjectId → FactStatus := fun context target =>
+      if context == ⟨"fixture.context"⟩ && target == ⟨"fixture.target"⟩ then status else .negated
+    direct read == status &&
+    (pairedRuleTree.queryRule pairedRuleModel pairedField .established read
+      (agreement := none)).toOption.any (fun answer => answer.status == status)

@@ -648,6 +648,9 @@ structure ClauseCategory (Component : Type u) where
   conditionSubject : Option Lean.Name := none
   /-- The selected predicate's typed key, independent of the displayed review. -/
   conditionObject : Option CnLaw.Objects.ObjectId := none
+  /-- A typed lexical model within a selected condition scope. Contextual
+  objects do not themselves become executable condition inputs. -/
+  contextualObject : Option (Lean.Name × CnLaw.Objects.ObjectId) := none
   /-- The typed referent of this argument's own bound node. The role and
   its governing clause are resolved from the realized tree, not copied
   onto a predicate's evidence binding. -/
@@ -754,6 +757,10 @@ to evidence; the marker itself does not assert that evidence. -/
 def withConditionInput (tree : ClauseTree Component) (name : Lean.Name)
     (conditionObject : Option CnLaw.Objects.ObjectId := none) : ClauseTree Component :=
   annotate (fun c => { c with conditionInput := some name, conditionObject }) tree
+
+def withContextualObject (tree : ClauseTree Component)
+    (bound : Option (Lean.Name × CnLaw.Objects.ObjectId)) : ClauseTree Component :=
+  annotate (fun c => { c with contextualObject := bound }) tree
 
 def withObjectReferent (tree : ClauseTree Component) (referent : Option CnLaw.Objects.ObjectRef) :
     ClauseTree Component :=
@@ -4938,6 +4945,16 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
         `(ClauseTree.withObjectReferent $tree
           (let value := $bound
            by first | exact some value | exact none))
+      | none => pure tree
+    let tree ← match model with
+      | some key =>
+        if predicate && !mapping.isAnonymous && !inputs.isEmpty then do
+          let bound := mkIdentFrom key (mapping ++ key.getId)
+          let source := ns ++ mapping ++ key.getId
+          `(ClauseTree.withContextualObject $tree
+            (let value := $bound
+             by first | exact some ($(quote source), value) | exact none))
+        else pure tree
       | none => pure tree
     let tree ← match condition with
       | some key =>

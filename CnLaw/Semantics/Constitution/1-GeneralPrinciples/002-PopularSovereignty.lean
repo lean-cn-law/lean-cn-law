@@ -150,7 +150,7 @@ formalized_article article2
         , { description := "以法律规定为依据。" }
         | ADP "依照" , { explanation := "引出三个管理分支共同适用的法律依据。具体适用方式须另有解释依据，不由「依照」推定类推或授权。" }
         | NOUN  -- AI 层级原文：名词短语｜法律规定
-          | NOUN "法律" =>
+          | NOUN "法律" .compound =>
               model statute : ObjectId := ⟨"cn.constitution.art2.statute"⟩ =>
                 { explanation := "法律限定具体规定的来源，不把任意文件作为法律。" }
           | NOUN "规定" =>
@@ -232,15 +232,8 @@ formalized_article article2
             model meansScope : (PropertyAttribution ObjectId ObjectId) :=
               ⟨publicManagement.channels, publicManagement.openMeansScope⟩ =>
             model managementContext :=
-              (fun (statute channels : ObjectId → ObjectId → FactStatus) =>
-                publicManagement.management.activeStatus (.established, fun key =>
-                  CnLaw.Syntax.Observation.readBinding
-                    [(publicManagement.legalBasis, statute publicManagement.statute),
-                     (meansScope.subject, channels publicManagement.channel)]
-                    key (fun read => read key))) =>
-            model managementConditions :=
-              (fun (basis means : FactStatus) =>
-                publicManagement.managementContext (fun _ _ => basis) (fun _ _ => means)) =>
+              (ClauseTree.derivePairedQuery publicManagement.syntax publicManagement.model
+                (clause_field publicManagement.model.Shape.management) .established) =>
             model managementInputsFor :=
               (CnLaw.Syntax.RelationClaims.inScope publicManagement.management) =>
             model managementAt :=
@@ -473,12 +466,25 @@ open CnLaw CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Constitution.Lo
 #guard publicManagement.manageEconomy == publicManagement.model.expected.action
 #guard publicManagement.manageSociety == publicManagement.model.expected.action
 
+-- Test oracle: supply concrete statuses to the actual object-addressed rule.
+-- These keys are expectations of this test, not author-side query wiring.
+def managementConditions (basis means : FactStatus) :=
+  publicManagement.management.activeStatus (.established, fun key =>
+    if key == publicManagement.legalBasis then basis
+    else if key == publicManagement.channels then means else .undetermined)
+
+def pairedManagementEvidence
+    (statute channels : CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → FactStatus) :
+    CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → FactStatus :=
+  fun context key => if key == publicManagement.legalBasis then statute context key
+    else if key == publicManagement.channels then channels context key else .undetermined
+
 -- This conjunction checks only the two conditions, never the grant of an authority.
-#guard publicManagement.managementConditions .established .established == .established
-#guard publicManagement.managementConditions .undetermined .established == .undetermined
-#guard publicManagement.managementConditions .established .undetermined == .undetermined
-#guard publicManagement.managementConditions .negated .established == .negated
-#guard publicManagement.managementConditions .established .negated == .negated
+#guard CnLaw.ConstitutionArticle2Checks.managementConditions .established .established == .established
+#guard CnLaw.ConstitutionArticle2Checks.managementConditions .undetermined .established == .undetermined
+#guard CnLaw.ConstitutionArticle2Checks.managementConditions .established .undetermined == .undetermined
+#guard CnLaw.ConstitutionArticle2Checks.managementConditions .negated .established == .negated
+#guard CnLaw.ConstitutionArticle2Checks.managementConditions .established .negated == .negated
 
 end CnLaw.ConstitutionArticle2Checks
 
@@ -517,7 +523,7 @@ example (actor action matter : ObjectId) (facts : ObjectId → ObjectId → Fact
 -- even when a finite sample has equal values for two matters.
 private def localEvidence (matter : ObjectId) (facts : ObjectId → ObjectId → FactStatus) : Prop :=
   publicManagement.managementInputsFor popularSovereignty.holder publicManagement.action matter facts =
-    some (publicManagement.managementConditions (facts matter publicManagement.legalBasis)
+    some (CnLaw.ConstitutionArticle2Checks.managementConditions (facts matter publicManagement.legalBasis)
       (facts matter publicManagement.channels))
 
 example (facts : ObjectId → ObjectId → FactStatus) :
@@ -527,15 +533,17 @@ example (facts : ObjectId → ObjectId → FactStatus) :
 
 -- The two readers are independent, including their first arguments.
 example (statute channels : ObjectId → ObjectId → FactStatus) :
-    publicManagement.managementContext statute channels =
-      publicManagement.managementConditions
+    publicManagement.managementContext (pairedManagementEvidence statute channels) =
+      CnLaw.ConstitutionArticle2Checks.managementConditions
         (statute publicManagement.statute publicManagement.legalBasis)
-        (channels publicManagement.channel publicManagement.channels) := rfl
+        (channels publicManagement.channel publicManagement.channels) := by
+  rfl
 
 example (evidence : ObjectId → FactStatus) :
-    publicManagement.managementContext (fun _ => evidence) (fun _ => evidence) =
-      publicManagement.managementConditions (evidence publicManagement.legalBasis)
-        (evidence publicManagement.channels) := rfl
+    publicManagement.managementContext (fun _ => evidence) =
+      CnLaw.ConstitutionArticle2Checks.managementConditions (evidence publicManagement.legalBasis)
+        (evidence publicManagement.channels) := by
+  rfl
 
 #guard [`legalBasis, `channels].all
   (CnLaw.Syntax.SemanticCompleteness.hasUniqueInputLeaf publicManagement.syntax)
@@ -544,7 +552,7 @@ private def readsBothManagementConditions (query : FactStatus → FactStatus →
   [.established, .negated, .undetermined].all fun a =>
     [.established, .negated, .undetermined].all fun b => query a b == a.and b
 
-#guard readsBothManagementConditions publicManagement.managementConditions
+#guard readsBothManagementConditions CnLaw.ConstitutionArticle2Checks.managementConditions
 #guard !readsBothManagementConditions (fun law _ => law)
 #guard !readsBothManagementConditions (fun _ means => means)
 
@@ -591,21 +599,23 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple in
 open CnLaw.Semantics.Constitution.GeneralPrinciple in
 #guard !powerOrgans.organs.contains (.object CnLaw.Semantics.OrganizationAuthority.stateCouncilOrgId)
 open CnLaw.Semantics.Constitution.GeneralPrinciple in
-#guard publicManagement.managementContext
-    (fun law rule => if law == publicManagement.statute && rule == publicManagement.legalBasis
-      then .established else .negated)
-    (fun channel forms =>
-      if channel == publicManagement.channel && forms == publicManagement.channels then .undetermined else .negated)
+#guard (publicManagement.managementContext
+    (CnLaw.ConstitutionArticle2Checks.pairedManagementEvidence
+      (fun law rule => if law == publicManagement.statute && rule == publicManagement.legalBasis
+        then .established else .negated)
+      (fun channel forms =>
+        if channel == publicManagement.channel && forms == publicManagement.channels then .undetermined else .negated)))
   == .undetermined
 
 open CnLaw.Semantics.Constitution.GeneralPrinciple in
 #guard ([.established, .negated, .undetermined] : List CnLaw.Organization.FactStatus).all (fun legal =>
   ([.established, .negated, .undetermined] : List CnLaw.Organization.FactStatus).all (fun method =>
-    publicManagement.managementContext
-      (fun law rule =>
-        if law == publicManagement.statute && rule == publicManagement.legalBasis then legal else .negated)
-      (fun channel forms =>
-        if channel == publicManagement.channel && forms == publicManagement.channels then method else .negated)
+    (publicManagement.managementContext
+      (CnLaw.ConstitutionArticle2Checks.pairedManagementEvidence
+        (fun law rule =>
+          if law == publicManagement.statute && rule == publicManagement.legalBasis then legal else .negated)
+        (fun channel forms =>
+          if channel == publicManagement.channel && forms == publicManagement.channels then method else .negated)))
       == legal.and method))
 
 open CnLaw.Semantics.Constitution.GeneralPrinciple in
@@ -719,7 +729,7 @@ private def definitionControl (change : Norm → Norm → Norm) :=
   | .aligned [r] => r.kind == .right && management.expected.management.effect.1 == r.kind && r.cond == ["依照法律规定"] &&
       publicManagement.legalBasis.key == "cn.constitution.art2.legalBasis" &&
       publicManagement.channels.key == "cn.constitution.channelsAndForms" &&
-      publicManagement.managementConditions .established .undetermined == .undetermined
+      CnLaw.ConstitutionArticle2Checks.managementConditions .established .undetermined == .undetermined
   | _ => false
 
 -- The second record describes the organs as actors of an exercise. The relative clause

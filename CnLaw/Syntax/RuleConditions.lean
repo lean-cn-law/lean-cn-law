@@ -174,6 +174,8 @@ structure BoundCondition where
   occurrence : Lean.Name
   object : ObjectId
   arguments : List (UD.DepRel × Option Objects.ObjectRef)
+  dependency : Option UD.DepRel := none
+  localObjects : List (Lean.Name × ObjectId × Option UD.DepRel) := []
 
 /-- Resolve one condition from the realized tree, independent of the
 evidence provider. A duplicate occurrence is not an unknown case fact. -/
@@ -190,7 +192,24 @@ private def ClauseTree.boundCondition (tree : ClauseTree Component) (key : Lean.
       roles.mapM fun (role, address) => do
         let some node := tree.subtreeAt address | throw .invalidScope
         return (role, node.value.cat.objectReferent)
-  return ⟨key, action, args⟩
+  let some node := tree.subtreeAt path | throw .invalidScope
+  let localObjects := Id.run do
+    let some index := path.toList.getLast? | return []
+    let some parent := tree.subtreeAt ⟨path.toList.dropLast⟩ | return []
+    return parent.children.zipIdx.filterMap fun (sibling, i) => do
+      guard (i != index)
+      let (name, object) ← sibling.value.cat.contextualObject
+      return (name, object, sibling.value.cat.dependency)
+  return ⟨key, action, args, node.value.cat.dependency, localObjects⟩
+
+/-- An explicitly requested local paired observation comes from the
+actual modifier or direct conjunct of the bound condition. Two candidates
+are ambiguous; an unrelated sibling cannot supply the context. -/
+def BoundCondition.pairedObject? (bound : BoundCondition) : Option ObjectId := do
+  let [(_, object, _)] := bound.localObjects.filter (fun (_, _, role) =>
+    [some .compound, some .nmod, some .amod].contains role ||
+      (bound.dependency == some .conj && role.isNone)) | none
+  return object
 
 /-- The participant-aware specialization reads the same source binding.
 Distinct occurrences may bind one action identity and different actors. -/
@@ -205,8 +224,9 @@ An unsupported role fails resolution even when another branch would suffice. -/
 class ConditionEvidence (Facts : Type) (Input : Type := Facts) where
   /-- Adapt the resolved observations to the selected rule, without
   rereading any evidence or guessing an operand from its position. -/
-  input : Facts → List (Lean.Name × FactStatus) → Option Input :=
-    by exact fun facts _ => some facts
+  input {Component : Type u} : ClauseTree Component → Facts →
+    List (Lean.Name × FactStatus) → Option Input :=
+    by exact fun _ facts _ => some facts
   reader {Component : Type u} : ClauseTree Component → ClauseCategory Component →
     Lean.Name → Option (Facts → FactStatus)
   orderedKeys : Option (List Lean.Name) := none
@@ -294,7 +314,29 @@ instance : ConditionEvidence (ObjectId → Objects.ObjectRef → FactStatus)
   reader source _ key := do
     let (action, actor) ← (source.conditionActorAt key).toOption
     return fun facts => facts action actor
-  input facts _ := some (BoundCondition.observeActor facts)
+  input _ facts _ := some (BoundCondition.observeActor facts)
+
+/-- Observe an explicitly interpreted local pair without a table of
+node names. The requested facts are context object then selected object. -/
+instance : ConditionEvidence (ObjectId → ObjectId → FactStatus) where
+  reader source _ key := do
+    let bound ← (source.boundCondition key).toOption
+    let related ← bound.pairedObject?
+    return fun facts => facts related bound.object
+
+/-- Adapt paired source observations to an existing object-addressed
+rule. The shared compiler already evaluated the actual pairs; project
+its observed statuses without rereading facts or guessing their order.
+Two occurrences of one object need the general occurrence-aware input. -/
+instance : ConditionEvidence (ObjectId → ObjectId → FactStatus) (ObjectId → FactStatus) where
+  reader := (inferInstance : ConditionEvidence (ObjectId → ObjectId → FactStatus)).reader
+  input source _ observations := do
+    let bindings ← observations.mapM fun (key, status) => do
+      let bound ← (source.boundCondition key).toOption
+      return (bound.object, status)
+    let objects := bindings.map Prod.fst
+    guard (objects.eraseDups.length == objects.length)
+    return fun object => (bindings.lookup object).getD .undetermined
 
 /-- Read a coordinated collection using its source keys and bound objects. -/
 @[instance_reducible] def ConditionEvidence.objects (keys : List Lean.Name) :
@@ -308,7 +350,7 @@ instance : ConditionEvidence (ObjectId → Objects.ObjectRef → FactStatus)
 exactly one bound operand. The source, not the caller, identifies it. -/
 instance : ConditionEvidence (ObjectId → FactStatus) FactStatus where
   reader := (inferInstance : ConditionEvidence (ObjectId → FactStatus)).reader
-  input _ observations := match observations with
+  input _ _ observations := match observations with
     | [(_, status)] => some status
     | _ => none
 
@@ -353,6 +395,39 @@ private def ClauseTree.prepareConditions {Component : Type u} (tree : ClauseTree
     let plan ← evidence.compile part Assessment.group (subject := owner) (source := tree) fun key value =>
       ⟨value, [(key, value)], if value == .undetermined then [key] else []⟩
     return (path, subject, plan)
+
+/-- Compile the actual source pairs of an object-addressed rule. This is
+an evidence adapter, not another condition plan; the selected rule still
+evaluates its own operation and exceptions. Repeated object IDs need the
+occurrence-addressed interface rather than ambiguous object lookup. -/
+private def ClauseTree.pairedObjectBindings (tree : ClauseTree Component) (node : Lean.Name) :
+    Except ConditionError (List (ObjectId × ObjectId)) := do
+  let evidence : ConditionEvidence (ObjectId → ObjectId → FactStatus) := inferInstance
+  let (_, _, plan) ← tree.prepareConditions evidence node
+  let pairs ← plan.inputs.mapM fun key => do
+    let bound ← tree.boundCondition key
+    let some context := bound.pairedObject? | throw .missingOperand
+    return (bound.object, context)
+  let keys := pairs.map Prod.fst
+  unless keys.eraseDups.length == keys.length do throw .duplicateInput
+  return pairs
+
+/-- For a fixed authored rule, certify the source pairing before exposing
+a case query. The caller supplies only the case observations; the exact
+source mapping and the rule's own applicability remain shared. -/
+def ClauseTree.derivePairedQuery (tree : ClauseTree Component)
+    (model : LegalModel Model)
+    (field : LegalModel.ClauseField Model
+      (RulePair.Rule (FactStatus × (ObjectId → FactStatus)) Effect FactStatus))
+    (scope : FactStatus)
+    (valid : (tree.matchesReading model.reading &&
+      (tree.pairedObjectBindings (sourceNode field.name)).toOption.isSome) = true := by decide +kernel) :
+    (ObjectId → ObjectId → FactStatus) → FactStatus :=
+  let bindings := (tree.pairedObjectBindings (sourceNode field.name)).toOption.get
+    (Bool.and_eq_true_iff.mp valid).2
+  let rule := field.select model.expected
+  fun evidence => rule.activeStatus
+    (scope, fun object => (bindings.lookup object).map (fun context => evidence context object) |>.getD .undetermined)
 
 private theorem getPrepared_eq {result : Except ConditionError α} {value : α}
     (h : result = .ok value) (valid : result.toOption.isSome = true) :
@@ -415,7 +490,7 @@ def ClauseTree.RuleAgrees [evidence : ConditionEvidence.{u} Facts Input] {Compon
   ∀ valid scope facts supplied,
     let ready := (tree.prepareConditions evidence (sourceNode field.name)).toOption.get valid
     let trace := ready.2.2.evaluate facts
-    evidence.input facts trace.observations = some supplied →
+    evidence.input tree facts trace.observations = some supplied →
       (field.select model.expected).applies (scope, supplied) = scope.and trace.status
 
 /-- Retain the selected field while elaborating its evidence parameter. -/
@@ -474,7 +549,7 @@ def ClauseTree.queryRule {Component : Type u}
     let rule := field.select model.expected
     do
       let trace := plan.evaluate facts
-      let some supplied := evidence.input facts trace.observations | throw .missingOperand
+      let some supplied := evidence.input tree facts trace.observations | throw .missingOperand
       let input := (scope, supplied)
       let applicable := scope.and trace.status
       if agreement.isNone then
@@ -490,7 +565,7 @@ theorem ClauseTree.queryRule_status [evidence : ConditionEvidence.{u} Facts Inpu
     {agreement : Option (PLift (tree.RuleAgrees (evidence := evidence) model field))}
     (scope : FactStatus) (facts : Facts) (answer : ConditionalConclusion Effect)
     (h : tree.queryRule (evidence := evidence) model field scope facts (agreement := agreement) = .ok answer) :
-    ∃ input, evidence.input facts answer.observations = some input ∧
+    ∃ input, evidence.input tree facts answer.observations = some input ∧
       answer.status = (field.select model.expected).activeStatus (scope, input) ∧
       answer.candidate.expected = (field.select model.expected).effect := by
   unfold ClauseTree.queryRule at h
@@ -502,7 +577,7 @@ theorem ClauseTree.queryRule_status [evidence : ConditionEvidence.{u} Facts Inpu
     obtain ⟨path, subject, plan⟩ := ready
     rw [hp] at h
     dsimp only at h
-    cases hi : evidence.input facts (plan.evaluate facts).observations with
+    cases hi : evidence.input tree facts (plan.evaluate facts).observations with
     | none => rw [hi] at h; contradiction
     | some input =>
       rw [hi] at h
