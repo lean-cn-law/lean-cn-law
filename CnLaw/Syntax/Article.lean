@@ -1200,6 +1200,9 @@ def SourceQuery.forNode (tree : ClauseTree Component) (reading : ConceptReading)
     (name : Lean.Name) (value : Value) : SourceQuery Component Value :=
   ⟨tree, reading, name, value, tree.syntaxOrigins?⟩
 
+@[simp] theorem SourceQuery.forNode_value (tree : ClauseTree Component) (reading : ConceptReading)
+    (name : Lean.Name) (value : Value) : (SourceQuery.forNode tree reading name value).value = value := rfl
+
 /-- An edition query exposes the actual selected typed model and reading. -/
 def SourceQuery.forModel (tree : ClauseTree Component) (name : Lean.Name)
     (model : LegalModel Value) : SourceQuery Component (LegalModel Value) :=
