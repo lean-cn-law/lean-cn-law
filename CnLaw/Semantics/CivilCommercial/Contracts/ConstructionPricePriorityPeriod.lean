@@ -1,0 +1,261 @@
+import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.StatutoryHolidayCalendar
+
+/-!
+# 建设工程价款优先受偿权的十八个月期间
+
+《施工合同司法解释（一）》第四十一条把行使期间的外部上限设为十八个月。
+本模块使用《民法典》第二百至二百零四条的公历期间规则计算该上限，
+并把个案中的“合理期限”、休假日历和末日时刻保留为显式输入。
+它只判定期间，不能据此认定优先受偿权已经成立。
+-/
+
+namespace CnLaw.Semantics.ConstructionPricePriority
+
+open CnLaw CnLaw.TimePeriod CnLaw.LawSource CnLaw.LegalModel
+
+@[legal_source]
+def interp1Art41Source : SourceText where
+  provision := {
+    law := .pending "construction_contract_interp1"
+      "最高人民法院关于审理建设工程施工合同纠纷案件适用法律问题的解释（一）"
+    edition := "2020-12-25"
+    article := .ordinary 41
+    paragraph := "1" }
+  quotation :=
+    "承包人应当在合理期限内行使建设工程价款优先受偿权，但最长不得超过十八个月，自发包人应当给付建设工程价款之日起算。"
+
+@[legal_source]
+def civilCodeArt200Source : SourceText where
+  provision := {
+    law := .registered "cn_03_001"
+    edition := "2020-05-28"
+    article := .ordinary 200
+    paragraph := "1" }
+  quotation := "民法所称的期间按照公历年、月、日、小时计算。"
+
+@[legal_source]
+def civilCodeArt201Source : SourceText where
+  provision := {
+    law := .registered "cn_03_001"
+    edition := "2020-05-28"
+    article := .ordinary 201
+    paragraph := "1" }
+  quotation := "按照年、月、日计算期间的，开始的当日不计入，自下一日开始计算。"
+
+@[legal_source]
+def civilCodeArt202Source : SourceText where
+  provision := {
+    law := .registered "cn_03_001"
+    edition := "2020-05-28"
+    article := .ordinary 202
+    paragraph := "1" }
+  quotation := "按照年、月计算期间的，到期月的对应日为期间的最后一日；没有对应日的，月末日为期间的最后一日。"
+
+@[legal_source]
+def civilCodeArt203Source : SourceText where
+  provision := {
+    law := .registered "cn_03_001"
+    edition := "2020-05-28"
+    article := .ordinary 203
+    paragraph := "1" }
+  quotation := "期间的最后一日是法定休假日的，以法定休假日结束的次日为期间的最后一日。"
+
+@[legal_source]
+def civilCodeArt203ClockSource : SourceText where
+  provision := {
+    law := .registered "cn_03_001"
+    edition := "2020-05-28"
+    article := .ordinary 203
+    paragraph := "2" }
+  quotation := "期间的最后一日的截止时间为二十四时；有业务时间的，停止业务活动的时间为截止时间。"
+
+@[legal_source]
+def civilCodeArt204Source : SourceText where
+  provision := {
+    law := .registered "cn_03_001"
+    edition := "2020-05-28"
+    article := .ordinary 204
+    paragraph := "1" }
+  quotation := "期间的计算方法依照本法的规定，但是法律另有规定或者当事人另有约定的除外。"
+
+/-- 同一起点先取较早末日，再决定是否顺延。`none` 表示已核实没有更短期限，
+待核事实须显式传入 `.unknown .unverifiedFact`。 -/
+@[legal_model]
+def rawPriorityEnd (pay : Ymd) (reasonable : TimeOutcome (Option Nat)) : TimeOutcome Ymd :=
+  (computeRawPeriodEnd pay (.months 18) .excludeStartDay (fun _ => .unknown)).bind fun cap =>
+    reasonable.bind fun days =>
+      match days with
+      | none => .determined cap
+      | some n =>
+        (computeRawPeriodEnd pay (.days n) .excludeStartDay (fun _ => .unknown)).map (minYmd cap)
+
+/-- 第41条上限与经核实的较短合理期限取较早届满日。 -/
+@[legal_model]
+def rawPriorityEndModel : LegalModel (Ymd → TimeOutcome (Option Nat) → TimeOutcome Ymd) :=
+  LegalModel.mk
+    { source := interp1Art41Source
+      methods := [.literal, .systematic]
+      conclusion := "行使期间不得超过自应付款日起算的十八个公历月。已确认的更短合理期限同时适用，取较早末日。"
+      scopeNote := "合理期限的长度属于个案事实。未核实该事实时不以十八个月上限替代。"
+      supporting := [
+        ⟨civilCodeArt200Source, .companionNorm, "期间采用公历年、月、日、小时。"⟩,
+        ⟨civilCodeArt201Source, .companionNorm, "按月、日计算时，起算当日不计入。"⟩,
+        ⟨civilCodeArt202Source, .companionNorm, "到期月对应日或月末日规则。"⟩,
+        ⟨civilCodeArt204Source, .companionNorm, "法律另有规定或当事人另有约定的保留。"⟩]
+      externalFacts := ["发包人应当给付工程价款之日。", "是否另有更短合理期限及其自然日数。"] }
+    rawPriorityEnd
+
+/-- 在已确定的原始末日上依调用方选择的法定休假日策略处理顺延。 -/
+@[legal_model]
+def priorityEnd (cal : StatutoryHolidayCalendar) (policy : HolidayPolicy)
+    (pay : Ymd) (reasonable : TimeOutcome (Option Nat)) : TimeOutcome Ymd :=
+  (rawPriorityEnd pay reasonable).bind fun d =>
+    match policy with
+    | .noRollover => .determined d
+    | .rolloverToNextWorkday => cal.adjustForHoliday d
+
+/-- 第203条的末日休假顺延，必须由明确日历和策略触发。 -/
+@[legal_model]
+def priorityEndModel :
+    LegalModel (StatutoryHolidayCalendar → HolidayPolicy → Ymd →
+      TimeOutcome (Option Nat) → TimeOutcome Ymd) :=
+  LegalModel.mk
+    { source := civilCodeArt203Source
+      methods := [.literal, .systematic]
+      conclusion := "原始末日为法定休假日时可顺延至休假日结束的次日。未提供适用日历时保留未知。"
+      scopeNote := "该策略只调整已算出的较早末日，不重写第41条的十八个月上限或合理期限。"
+      supporting := [⟨interp1Art41Source, .relatedProvision, "第41条的十八个月上限与合理期限。"⟩,
+        ⟨civilCodeArt202Source, .companionNorm, "顺延前的月期间原始末日。"⟩]
+      externalFacts := ["适用的法定休假日与调休工作日日历。", "个案应否适用顺延的法律判断。"] }
+    priorityEnd
+
+/-- 末日按行使时刻与截止时刻核验。日期未查明时不填虚拟日序。 -/
+@[legal_model]
+def checkPriorityPeriod (cal : StatutoryHolidayCalendar) (policy : HolidayPolicy)
+    (pay event : Option Ymd) (reasonable : TimeOutcome (Option Nat))
+    (clock : Option (Nat × Nat)) : TimeOutcome DeadlineStatus :=
+  match pay, event with
+  | some p, some e => (priorityEnd cal policy p reasonable).bind fun d => checkDeadline p d e clock
+  | _, _ => .unknown .unverifiedFact
+
+/-- 以第41条期间及第203条末日时刻判断是否在期内。 -/
+@[legal_model]
+def checkPriorityPeriodModel :
+    LegalModel (StatutoryHolidayCalendar → HolidayPolicy → Option Ymd → Option Ymd →
+      TimeOutcome (Option Nat) → Option (Nat × Nat) → TimeOutcome DeadlineStatus) :=
+  LegalModel.mk
+    { source := interp1Art41Source
+      methods := [.literal, .systematic]
+      conclusion := "在已核实的应付款日、行使日、合理期限和日历口径下，末日当日不晚于法定截止时刻行使为及时，其后为逾期。"
+      scopeNote := "只判断第41条期间，不判断承包人资格、工程性质、债权金额、顺位或放弃约定。"
+      supporting := [⟨civilCodeArt203Source, .companionNorm, "末日法定休假顺延。"⟩,
+        ⟨civilCodeArt203ClockSource, .companionNorm, "末日于二十四时或停止业务活动时届满。"⟩,
+        ⟨civilCodeArt201Source, .companionNorm, "期间起算当日不计入。"⟩,
+        ⟨civilCodeArt204Source, .companionNorm, "法律另有规定或当事人另有约定的保留。"⟩]
+      externalFacts := ["应付款日、实际行使日和末日时刻。", "较短合理期限是否存在及其长度。", "法定休假日历和顺延口径。"] }
+    checkPriorityPeriod
+
+theorem raw_cap (pay cap : Ymd) (h : pay.addMonthsClamped? 18 = some cap)
+    (v : pay.valid = true) :
+    rawPriorityEnd pay (.determined none) = .determined cap := by
+  simp [rawPriorityEnd, computeRawPeriodEnd, v, h, TimeOutcome.bind]
+
+theorem raw_shorter (pay cap d : Ymd) (n : Nat)
+    (h : pay.addMonthsClamped? 18 = some cap) (v : pay.valid = true)
+    (s : pay.addDays? (n + 1) = some d) :
+    rawPriorityEnd pay (.determined (some (n + 1))) = .determined (minYmd cap d) := by
+  simp [rawPriorityEnd, computeRawPeriodEnd, v, h, s, TimeOutcome.bind, TimeOutcome.map]
+
+theorem unknown_end (cal : StatutoryHolidayCalendar) (policy : HolidayPolicy)
+    (p e : Ymd) (r : TimeOutcome (Option Nat)) (clock : Option (Nat × Nat))
+    (reason : TimeUnknownReason) (h : priorityEnd cal policy p r = .unknown reason) :
+    checkPriorityPeriod cal policy (some p) (some e) r clock = .unknown reason := by
+  simp [checkPriorityPeriod, h, TimeOutcome.bind]
+
+/-- 合理期限未核实时，不得回退到十八个月。 -/
+theorem unverified_reasonable (p : Ymd) (v : p.valid = true)
+    (cap : Ymd) (h : p.addMonthsClamped? 18 = some cap) (why : TimeUnknownReason) :
+    rawPriorityEnd p (.unknown why) = .unknown why := by
+  simp [rawPriorityEnd, computeRawPeriodEnd, v, h, TimeOutcome.bind]
+
+theorem zero_reasonable (p cap : Ymd) (h : p.addMonthsClamped? 18 = some cap) :
+    rawPriorityEnd p (.determined (some 0)) = .unknown .nonPositivePeriod := by
+  simp [rawPriorityEnd, computeRawPeriodEnd, (addMonthsClamped?_valid h).1, h,
+    TimeOutcome.bind, TimeOutcome.map]
+
+/-- 未顺延的末日不得晚于公历上限；顺延后的日期另行判断。 -/
+theorem raw_le_cap (p cap d : Ymd) (r : TimeOutcome (Option Nat))
+    (h : p.addMonthsClamped? 18 = some cap) (hd : rawPriorityEnd p r = .determined d) :
+    d.toOrdinal ≤ cap.toOrdinal := by
+  obtain ⟨vp, vc⟩ := addMonthsClamped?_valid h
+  cases r with
+  | unknown why => rw [unverified_reasonable p vp cap h why] at hd; contradiction
+  | determined days =>
+    cases days with
+    | none => rw [raw_cap p cap h vp] at hd; cases hd; exact Nat.le_refl _
+    | some n =>
+      cases n with
+      | zero => rw [zero_reasonable p cap h] at hd; contradiction
+      | succ n =>
+        cases hs : p.addDays? (n + 1) with
+        | none => simp [rawPriorityEnd, computeRawPeriodEnd, vp, h, hs,
+            TimeOutcome.bind, TimeOutcome.map] at hd
+        | some day =>
+          rw [raw_shorter p cap day n h vp hs] at hd
+          cases hd
+          unfold minYmd
+          split
+          · exact Nat.le_refl _
+          · rename_i hle
+            apply Nat.le_of_not_gt
+            intro hlt
+            apply hle
+            simp [Ymd.le, (toOrdinal_lt_iff vc (addDays?_spec hs).2.1).mp hlt]
+
+theorem no_roll (cal : StatutoryHolidayCalendar) (p : Ymd) (r : TimeOutcome (Option Nat)) :
+    priorityEnd cal .noRollover p r = rawPriorityEnd p r := by
+  unfold priorityEnd
+  cases rawPriorityEnd p r <;> rfl
+
+theorem rolled_workday (cal : StatutoryHolidayCalendar) (p raw last : Ymd)
+    (r : TimeOutcome (Option Nat)) (h : rawPriorityEnd p r = .determined raw)
+    (hr : priorityEnd cal .rolloverToNextWorkday p r = .determined last) :
+    cal.classify last = .workday ∧ raw.toOrdinal ≤ last.toOrdinal ∧
+    ∀ x : Ymd, x.valid = true → raw.toOrdinal ≤ x.toOrdinal → x.toOrdinal < last.toOrdinal →
+      cal.classify x = .statutoryHoliday := by
+  simp only [priorityEnd, h, TimeOutcome.bind, StatutoryHolidayCalendar.adjustForHoliday] at hr
+  exact (adjustForHoliday_sound hr).2.2
+
+theorem missing_calendar (cal : StatutoryHolidayCalendar) (p raw : Ymd)
+    (r : TimeOutcome (Option Nat)) (h : rawPriorityEnd p r = .determined raw)
+    (v : raw.valid = true) (missing : cal.isCovered raw = false) :
+    priorityEnd cal .rolloverToNextWorkday p r = .unknown .missingHolidayData := by
+  simp only [priorityEnd, h, TimeOutcome.bind]
+  exact cal.adjustForHoliday_uncovered_fails_closed raw 60 v missing
+
+theorem missing_date (cal : StatutoryHolidayCalendar) (policy : HolidayPolicy)
+    (p e : Option Ymd) (r : TimeOutcome (Option Nat)) (clock : Option (Nat × Nat))
+    (h : p = none ∨ e = none) :
+    checkPriorityPeriod cal policy p e r clock = .unknown .unverifiedFact := by
+  rcases h with rfl | rfl
+  · rfl
+  · cases p <;> rfl
+
+theorem last_day_clock (cal : StatutoryHolidayCalendar) (policy : HolidayPolicy)
+    (p d : Ymd) (r : TimeOutcome (Option Nat)) (hd : priorityEnd cal policy p r = .determined d)
+    (vp : p.valid = true) (vd : d.valid = true) (ord : p.le d = true) :
+    checkPriorityPeriod cal policy (some p) (some d) r none = .unknown .missingLastDayClock := by
+  simp only [checkPriorityPeriod, hd, TimeOutcome.bind]
+  exact checkDeadline_last_day_requires_clock vp vd ord
+
+/-- 同一事实下，行使日已过第 540 天，但尚未到达公历对应日。 -/
+theorem interp41_calendar_gap :
+    let p : Ymd := ⟨2022, 11, 1⟩
+    let e : Ymd := ⟨2024, 4, 30⟩
+    p.toOrdinal + 540 < e.toOrdinal ∧
+    rawPriorityEnd p (.determined none) = .determined ⟨2024, 5, 1⟩ ∧
+    checkDeadline p ⟨2024, 5, 1⟩ e none = .determined .timely := by
+  decide
+
+end CnLaw.Semantics.ConstructionPricePriority

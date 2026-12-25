@@ -1,0 +1,14 @@
+# 建设工程价款优先受偿权的行使期限
+
+[施工合同司法解释（一）第 41 条](https://www.court.gov.cn/zixun/xiangqing/282111.html)（法释〔2020〕25 号）规定合理期限及十八个月上限。[民法典第 200–204 条](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_60fb3863b7364b759123a42d1df568ca.html)提供一般期间算法。两者均自 2021 年 1 月 1 日施行。起算所用的应付日由外部核实，涉及变更付款日等问题另见[起算日模型](priority-due-date.md)。
+
+[公历模型](../../../CnLaw/Semantics/CivilCommercial/Contracts/ConstructionPricePriorityPeriod.lean)只回答是否在期内。主体、金额、顺位、放弃效力另行判断。旧接口 `evaluateConstructionPriority` 仍按相对日序近似计算，不能把它的结论当成公历结果。
+
+| 依据 | 输入和处理 | 可核验的定理 |
+| --- | --- | --- |
+| 第 41 条、第 200–202 条 | `rawPriorityEnd` 不计起算日，取十八个月后的对应日，无对应日取月末。已核定自然日数时先取较早末日。 | `raw_cap`、`raw_shorter`、`raw_le_cap` |
+| 第 41 条 | `.determined none` 表示已确认没有更短期限。待核传 `.unknown .unverifiedFact`，零天不作为有效输入。 | `unverified_reasonable`、`zero_reasonable` |
+| 第 203、204 条 | `priorityEnd` 由调用方明确是否顺延。启用时核对所选末日及后续日历，遇缺失或冲突保留未知。顺延后可以晚于原始上限。 | `no_roll`、`rolled_workday`、`missing_calendar` |
+| 第 41 条、第 203 条 | `checkPriorityPeriod` 仅在末日比较行使分钟和截止分钟，相等仍及时。截止取 24 时或实际停止业务时间。 | `missing_date`、`unknown_end`、`last_day_clock` |
+
+[回归算例](../../../CnLaw/Examples/ConstructionPricePriorityPeriod.lean)中，应付日为 2022-11-01，无更短期限。加 540 天得到 2024-04-24，公历上限为 2024-05-01，故 04-30 仍在期内（`interp41_calendar_gap`）。按示例日历顺延则到 05-06。个案是否适用顺延或另有计算规则，须另行核实。

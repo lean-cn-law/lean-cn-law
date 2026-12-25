@@ -1,0 +1,14 @@
+# Time to exercise construction price priority
+
+[Article 41 of Construction Contract Interpretation I](https://www.court.gov.cn/zixun/xiangqing/282111.html) (Fa Shi [2020] No. 25) requires exercise within a reasonable period capped at eighteen months. [Civil Code Articles 200–204](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_60fb3863b7364b759123a42d1df568ca.html) supply the general calculation rules. Both took effect on 1 January 2021. Supply a verified payment due date. See the [due date model](priority-due-date.md) for changes to that date.
+
+The [calendar model](../../../../CnLaw/Semantics/CivilCommercial/Contracts/ConstructionPricePriorityPeriod.lean) addresses timeliness alone. Eligibility, amount, ranking and waiver require separate assessment. The legacy `evaluateConstructionPriority` still approximates months using relative days.
+
+| Authority | Input and calculation | Theorems |
+| --- | --- | --- |
+| Art. 41, Arts. 200–202 | `rawPriorityEnd` excludes the starting day and takes the corresponding day eighteen months later, clamping to month end. A verified period in calendar days can shorten this limit. | `raw_cap`, `raw_shorter`, `raw_le_cap` |
+| Art. 41 | `.determined none` confirms no shorter period. Pass `.unknown .unverifiedFact` for pending review. Zero days is invalid. | `unverified_reasonable`, `zero_reasonable` |
+| Arts. 203–204 | `priorityEnd` takes an explicit rollover policy. When enabled, it checks the earlier deadline and subsequent days. Missing or conflicting calendar data yields uncertainty. Rollover may extend beyond the raw cap. | `no_roll`, `rolled_workday`, `missing_calendar` |
+| Art. 41, Art. 203 | `checkPriorityPeriod` compares minutes only on the final day. Exercise at closing time or the applicable 24-hour cutoff is timely. | `missing_date`, `unknown_end`, `last_day_clock` |
+
+In the [regression](../../../../CnLaw/Examples/ConstructionPricePriorityPeriod.lean), payment falls due on 2022-11-01 with no shorter period. Adding 540 days gives 2024-04-24. The calendar cap is 2024-05-01, so exercise on April 30 is timely (`interp41_calendar_gap`). Applying the sample holiday calendar moves the deadline to May 6. Verify whether rollover or a special rule applies in each case.
