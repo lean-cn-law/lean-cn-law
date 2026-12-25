@@ -283,6 +283,53 @@ class ArticleBoundary(unittest.TestCase):
             self.assertEqual(len(list(check_article_style.new_manual_models(document, moved))), 3)
 
 
+    def test_inventory_covers_explicit_composition_and_distinguishes_tree_operations(self):
+        with tempfile.TemporaryDirectory() as folder:
+            directory = Path(folder)
+            article = directory / "Example.lean"
+            article.write_text(
+                'import CnLaw.Syntax.Article\n'
+                'formalized_article auditExample retained_from .first where\n'
+                '  | S auditSentence source 1 "1"\n'
+                '    ({ conclusion := "Explicit value.", scopeNote := "", value := some (first, second) })\n'
+                '    | NOUN model derived := PropertyAttribution.mk\n'
+                '      | NOUN "A" => model first : ObjectId := ⟨"first"⟩ => { explanation := "Value." }\n'
+                '      | NOUN "B" .nmod => model second : ObjectId := ⟨"second"⟩ => { explanation := "Value." }\n'
+                '    | NOUN model pair := (first, auditSentence.second)\n'
+                '      | NOUN "C"\n'
+                '    | NOUN model collection : (List ObjectId) := [first, second]\n'
+                '      | NOUN "D"\n'
+                '    | NOUN model selection : (Bool → ObjectId) := (fun b => if b then first else second)\n'
+                '      | NOUN "E"\n'
+                '    | NOUN model independent : (Nat → Nat) := (fun n => n + 1)\n'
+                '      | NOUN "F"\n'
+                '    | NOUN model hidden := (sharedHelper first auditSentence.second)\n'
+                '      | NOUN "G"\n',
+                encoding="utf-8",
+            )
+            manifest = directory / "manifest.txt"
+            manifest.write_text(str(article), encoding="utf-8")
+            parsed = run_article_layer_parser(manifest, os.environ, include_style=True)
+            self.assertEqual(parsed.returncode, 0, parsed.stderr)
+            document = json.loads(parsed.stdout)[str(article)]
+            self.assertFalse(document["parseError"])
+            rows = {r["model"]: r for r in document["modelInventory"]}
+            self.assertEqual(set(rows), {"derived", "first", "second", "pair",
+                "collection", "selection", "independent", "hidden", "value"})
+            self.assertTrue(rows["derived"]["derivedConstructor"])
+            self.assertFalse(rows["derived"]["candidate"])
+            self.assertFalse(rows["first"]["candidate"])
+            self.assertTrue(rows["collection"]["collection"])
+            self.assertTrue(rows["selection"]["caseAnalysis"])
+            self.assertTrue(rows["independent"]["candidate"])
+            self.assertFalse(rows["independent"]["gateCandidate"])
+            for name in ("pair", "collection", "selection", "hidden", "value"):
+                self.assertTrue(rows[name]["gateCandidate"])
+                self.assertEqual(set(rows[name]["sourceReferences"]), {"first", "second"})
+            self.assertEqual({r["model"] for r in check_article_style.new_manual_models({}, document)},
+                             {"pair", "collection", "selection", "hidden", "value"})
+            self.assertEqual(list(check_article_style.new_manual_models(document, document)), [])
+
     def test_author_source_accepts_coordinates_only(self):
         subprocess.run(["lake", "build", "CnLaw.Syntax.Article"], cwd=ROOT, check=True)
         for source in ["(default : Nat)", '.first 7 "1"']:

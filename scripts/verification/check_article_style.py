@@ -107,7 +107,7 @@ def new_manual_models(before, after):
         model = key(row)
         if existing[model]:
             existing[model] -= 1
-        else:
+        elif row.get("gateCandidate", True):
             yield row
 
 

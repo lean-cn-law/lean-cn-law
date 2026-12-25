@@ -92,6 +92,8 @@ def main():
     parser.add_argument("--fix", action="store_true", help="refresh generated comments only")
     parser.add_argument("--model-audit", action="store_true",
                         help="report source-local model candidates for structural derivation review")
+    parser.add_argument("--all-models", action="store_true",
+                        help="list every authored model and explicit sentence value, including non-candidates")
     parser.add_argument("--bindings", action="store_true",
                         help="list nodes with spelling/POS but no direct formal binding")
     parser.add_argument("--reject-unbound-content", action="store_true",
@@ -102,6 +104,7 @@ def main():
                         help="fail the repository structural gate on unreviewed material nodes")
     args = parser.parse_args()
     args.coverage_inventory = args.coverage_inventory or args.require_coverage
+    args.model_audit = args.model_audit or args.all_models
     if args.model_audit and (args.fix or args.bindings or args.reject_unbound_content or args.coverage_inventory):
         parser.error("--model-audit is a separate non-blocking inventory")
     if args.require_coverage and args.paths:
@@ -138,12 +141,18 @@ def main():
         data = parsed.stdout
     if args.model_audit:
         inventory = json.loads(data)
+        total = candidates_count = gate_count = inferred = 0
         for file, document in inventory.items():
             if document["parseError"]:
                 raise SystemExit(f"{file}: could not parse the article for the model audit")
             source = Path(file)
             label = source.relative_to(ROOT) if source.is_relative_to(ROOT) else source
-            for row in document["modelAdvisories"]:
+            rows = document["modelInventory"]
+            total += len(rows)
+            candidates_count += sum(row["candidate"] for row in rows)
+            gate_count += sum(row["gateCandidate"] for row in rows)
+            inferred += sum(row["derivedConstructor"] for row in rows)
+            for row in rows if args.all_models else document["modelAdvisories"]:
                 details = []
                 if row["localBindings"]:
                     details.append("局部绑定")
@@ -151,8 +160,26 @@ def main():
                     details.append("分支计算")
                 if row["functionArrows"] >= 3:
                     details.append(f'{row["functionArrows"]} 个函数箭头')
-                print(f'{label}:{row["line"]}: {row["model"]}：{"、".join(details)}。'
-                      "核对节点已有绑定和条件范围，确认可派生后改用内核查询。")
+                if row["lambda"]:
+                    details.append("匿名函数")
+                if row["collection"]:
+                    details.append("显式元组或列表")
+                if row["record"]:
+                    details.append("复合构造")
+                if row["application"]:
+                    details.append("显式函数应用")
+                if row["sourceReferences"]:
+                    details.append("句内名称：" + "、".join(row["sourceReferences"]))
+                if row["derivedConstructor"]:
+                    details.append("短语隐式应用")
+                if not details:
+                    details.append("显式值或引用")
+                disposition = ("新增修改门禁候选" if row["gateCandidate"] else
+                               "审计候选" if row["candidate"] else "普通声明")
+                print(f'{label}:{row["line"]}: {row["model"]}：{disposition}；{"、".join(details)}。')
+        print(f"Model inventory: {total} source declarations, {inferred} inferred phrase operations, "
+              f"{candidates_count} review candidates ({gate_count} added/changed gate candidates). "
+              "Candidates are not proof of structural redundancy.")
         return
     if args.coverage_inventory:
         report_coverage_inventory(json.loads(data), strict=args.require_coverage)
