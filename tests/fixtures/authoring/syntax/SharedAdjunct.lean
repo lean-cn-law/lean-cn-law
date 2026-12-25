@@ -1865,3 +1865,83 @@ formalized_article nestedPredicateQualificationsFixture retained_from .enacted20
 #guard qualifiedWork.workFrame.predications.map (fun edge =>
   (edge.governed.value, edge.role, (qualifiedWork.syntax.predicateFrameAt? edge.attachment).bind (·.predicate))) ==
     [(qualifiedWork.person,.acl,some qualifiedWork.engages),(qualifiedWork.work,.amod,some qualifiedWork.useful)]
+
+-- Both qualifying predicates are marked conditions on real nested heads.
+-- A provider receives the actual nominal owner of each occurrence;
+-- the object of a qualifier does not become its nominal owner.
+open CnLaw.Objects in
+formalized_article nestedPredicateConditionsFixture retained_from .enacted2020 where
+  | S nestedWork source 937 "1" model supportRule
+    | NOUN .nsubj condition actor
+      | NOUN "state" => model actor : ObjectId := ⟨"fixture.state"⟩ => { explanation := "Actual normative actor." }
+    | VERB
+      | ADP .adjunction .obl
+        | ADP "for", { explanation := "Actual target of support.", value := .fromSyntax }
+        | NOUN .obl
+          | NOUN .nmod
+            | VERB .adjunction .acl condition engages
+              | VERB "engaged" => model engages : ObjectId := ⟨"fixture.engaged"⟩ => { explanation := "Actual activity relation." }
+              | NOUN "field" .obj => model field : ObjectId := ⟨"fixture.field"⟩ => { explanation := "Actual field." }
+            | NOUN "person" => model person : ObjectId := ⟨"fixture.person"⟩ => { explanation := "Actual owner." }
+          | ADJ .adjunction .amod condition useful
+            | ADP .adjunction .obl
+              | ADP "to", { explanation := "Actual beneficiary.", value := .fromSyntax }
+              | NOUN "people" .obl => model people : ObjectId := ⟨"fixture.people"⟩ => { explanation := "Actual beneficiary." }
+            | ADJ "useful" => model useful : ObjectId := ⟨"fixture.useful"⟩ => { explanation := "Actual benefit relation." }
+          | NOUN "work" => model work : ObjectId := ⟨"fixture.work"⟩ => { explanation := "Actual support target." }
+      | VERB "support" => model duty : NKind := .duty => { explanation := "Actual normative effect." }
+      | NOUN .obj
+        | NOUN "encourage" => model encourage : ObjectId := ⟨"fixture.encourage"⟩ => { explanation := "Actual measure." }
+        | CCONJ "and", { explanation := "Separate measures.", value := .fromSyntax }
+        | NOUN "assist" .conj => model assist : ObjectId := ⟨"fixture.assist"⟩ => { explanation := "Actual measure." }
+
+#guard nestedWork.syntax.conditionSource? `engages |>.any (fun condition =>
+  condition.governed.any (·.value == nestedWork.person) && condition.role == .acl &&
+    (match condition.content with
+    | .predicate frame => frame.predicate == some nestedWork.engages &&
+        frame.singleComplement? == some nestedWork.field
+    | _ => false))
+#guard nestedWork.syntax.conditionSource? `useful |>.any (fun condition =>
+  condition.governed.any (·.value == nestedWork.work) && condition.role == .amod &&
+    (match condition.content with
+    | .predicate frame => frame.predicate == some nestedWork.useful &&
+        frame.singleComplement? == some nestedWork.people
+    | _ => false))
+#guard (nestedWork.syntax.normativeFrameFor? ``nestedWork.supportRule).any (fun frame =>
+  frame.qualifyingPredications.length == 2 &&
+    frame.qualifyingPredications.any (fun q => q.target.value == some nestedWork.person &&
+      q.role == .acl && q.predicate.predicate == some nestedWork.engages) &&
+    frame.qualifyingPredications.any (fun q => q.target.value == some nestedWork.work &&
+      q.role == .amod && q.predicate.predicate == some nestedWork.useful))
+
+-- A typed determiner attached to an actual group is its scope, not a
+-- third participant or an obstacle to the group's independent members.
+open CnLaw.Objects CnLaw.LegalModel in
+formalized_article quantifiedGroupFixture retained_from .enacted2020 where
+  | S quantifiedGroup source 938 "1" model frame
+    | NOUN .nsubj
+      | DET "any" => model scope : ScopeQuantifier := .universal => { explanation := "Quantifies the actual group." }
+      | NOUN .any
+        | NOUN "first" => model first : ObjectId := ⟨"fixture.quantifiedFirst"⟩ => { explanation := "First subject category." }
+        | CCONJ "or", { explanation := "Alternative categories.", value := .fromSyntax }
+        | NOUN "second" .conj => model second : ObjectId := ⟨"fixture.quantifiedSecond"⟩ => { explanation := "Second subject category." }
+    | VERB "act" => model act : ObjectId := ⟨"fixture.quantifiedAction"⟩ => { explanation := "Actual action." }
+
+#guard quantifiedGroup.frame.membersAt? .nsubj == some [quantifiedGroup.first, quantifiedGroup.second] &&
+  (quantifiedGroup.frame.argumentAt? .nsubj).any (fun argument =>
+    argument.nominalFrames.map (·.head) == [quantifiedGroup.first, quantifiedGroup.second] &&
+    argument.nominalFrames.all (fun member => member.meanings.isEmpty)) &&
+  (quantifiedGroup.syntax.subtreeAt ⟨[0,0]⟩).any (fun (node : ClauseTree ReviewTypeBinding) =>
+    (ClauseTree.nominalScopeMarker? node).any (fun binding =>
+      binding.declaration == ``quantifiedGroup.scope && binding.value.isNone))
+-- Same source text but an object-valued determinant is not the typed
+-- group scope, and cannot be silently discarded as an unrelated payload.
+#guard
+  let changed : ClauseTree ReviewTypeBinding := quantifiedGroup.syntax.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``quantifiedGroup.scope then
+      ClauseTree.annotate (fun c => { c with payloads := c.payloads.map (fun binding =>
+        { binding with identity := some ⟨"fixture.notScope"⟩, meaning := none }) }) node
+    else node
+  changed.components.map (·.text) == quantifiedGroup.syntax.components.map (·.text) &&
+    (changed.predicateFrameFor? ``quantifiedGroup.frame).isNone

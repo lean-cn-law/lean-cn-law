@@ -203,7 +203,7 @@ private def ClauseTree.nominalMemberBindingsFallback? (node : ClauseTree Compone
           return (index, members)
         let [(index, members)] := candidates | none
         guard (children.zipIdx.all fun ((child, _), i) =>
-          i == index ||
+          i == index || (ClauseTree.nominalScopeMarker? child).isSome ||
             -- Explicit content clauses attach to the actual enclosing
             -- nominal, not its head list. Only the shared-adjunct
             -- geometry can later distribute such a clause.
@@ -739,36 +739,74 @@ structure SourceConditionBinding where
   binding : SourceBinding ObjectId
   role : UD.DepRel
   content : SourceConditionContent
+  governed : Option (SourceBinding ObjectId) := none
   deriving BEq
+
+private def ClauseTree.conditionNominalProjection? (tree : ClauseTree Component)
+    (binding : SourceBinding ObjectId) (address : GornAddress) : Option SourceNominalFrame :=
+  ((List.range (binding.source.depth + 1)).map binding.source.take |>.filter
+    (fun parent => parent.depth ≥ address.depth)).findSome? fun parent => do
+      let some part := tree.subtreeAt parent | none
+      let resolved ← ClauseTree.nominalArgumentBindings? part
+      let [frame] := (resolved.frames.map (·.rebase parent)).filter (·.headBinding == binding) | none
+      return frame
+
+/-- The actual nominal attachment, not the enclosing norm or an
+unrelated ancestor, gives an explicitly selected modifier its owner.
+A local nominal can appear in several ancestor projections; all such
+views identify the same source occurrence. -/
+private def ClauseTree.nominalConditionSources (tree : ClauseTree Component)
+    (binding : SourceBinding ObjectId) : List SourceConditionBinding := Id.run do
+  let ancestors := (List.range binding.source.depth).reverse.map binding.source.take
+  let candidates : List SourceNominalAttachment := ancestors.flatMap fun parent =>
+    if let some part := tree.subtreeAt parent then
+      if [some (.lex .NOUN), some (.lex .PROPN)].contains part.value.cat.linguistic then
+        ((ClauseTree.nominalFrames part |>.getD []).map (·.rebase parent)).flatMap (·.attachments)
+      else []
+    else []
+  let results := candidates.eraseDups.filterMap fun edge => do
+    match edge.facet with
+    | .bound modifier =>
+      guard (modifier == binding.optionalObject)
+      let content := match tree.conditionNominalProjection? binding edge.attachment with
+        | some nominal => .nominal nominal
+        | none => .atomic
+      return (⟨binding, edge.role, content, some edge.governed⟩ : SourceConditionBinding)
+    | .predication _ =>
+      guard (binding.source.take edge.attachment.depth == edge.attachment)
+      let frame ← tree.predicateFrameAt? edge.attachment
+      guard (frame.headSource == binding.source && frame.headBinding == some binding.optionalObject)
+      return ⟨binding, edge.role, .predicate frame, some edge.governed⟩
+  return results.eraseDups
 
 def ClauseTree.conditionSource? (tree : ClauseTree Component) (key : Lean.Name) :
     Option SourceConditionBinding := do
   let (path, object) ← tree.conditionObjectAt? key
-  let (role, address) ← tree.conditionAttachment? key [.nsubj, .csubj, .obj, .iobj, .advmod, .advcl]
-  tree.checkConditionArgument? key role address
   let some node := tree.subtreeAt path | none
   let binding ← (sourceBindingOf path node.value).bind SourceBinding.object?
   guard (binding.value == object)
-  -- A selected lexical condition may be a head of a larger constituent.
-  -- Follow only actual ancestors within its role scope and require the
-  -- very same source occurrence; no sibling/head substitution.
+  -- Only an actual native nominal-modifier edge can establish its owner.
+  -- Conditions on an argument of the modifier remain independent.
+  let hasModifier := ((List.range (path.depth + 1)).map path.take).any fun parent =>
+    (tree.subtreeAt parent).any (fun part => part.value.cat.dependency.any
+      (fun role => [UD.DepRel.nmod, .compound, .amod, .acl].contains role))
+  if hasModifier then
+    match tree.nominalConditionSources binding with
+    | [qualified] => return qualified
+    | [] => pure ()
+    | _ => none
+  let (role, address) ← tree.conditionAttachment? key [.nsubj, .csubj, .obj, .iobj, .advmod, .advcl]
+  tree.checkConditionArgument? key role address
   let ancestors := (List.range (path.depth + 1)).map path.take |>.filter
     (fun parent => parent.depth ≥ address.depth)
-  let nominal := ancestors.findSome? fun parent => do
-    let some part := tree.subtreeAt parent | none
-    let resolved ← ClauseTree.nominalArgumentBindings? part
-    let [frame] := (resolved.frames.map (·.rebase parent)).filter (·.headBinding == binding) | none
-    return frame
-  if let some frame := nominal then return ⟨binding, role, .nominal frame⟩
-  -- The outermost actual projection with this exact lexical head
-  -- retains its arguments. A bare word occurrence is not a substitute
-  -- for its enclosing predication.
+  if let some frame := tree.conditionNominalProjection? binding address then
+    return ⟨binding, role, .nominal frame, none⟩
   let predicate := ancestors.findSome? fun parent => do
     let frame ← tree.predicateFrameAt? parent
     guard (frame.headSource == path && frame.headBinding == some binding.optionalObject)
     return frame
-  if let some frame := predicate then return ⟨binding, role, .predicate frame⟩
-  return ⟨binding, role, .atomic⟩
+  if let some frame := predicate then return ⟨binding, role, .predicate frame, none⟩
+  return ⟨binding, role, .atomic, none⟩
 
 /-- Case providers receive actual condition bindings and frames; the
 same condition evaluator retains its observations and pending facts. -/
