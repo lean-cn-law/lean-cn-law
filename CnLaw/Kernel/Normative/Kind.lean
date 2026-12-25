@@ -16,4 +16,11 @@ inductive NKind where
   | other         -- 其他规范
   deriving DecidableEq, Repr, Inhabited
 
+/-- Independent assertion of a holder's normative position. Merely
+mentioning, denying or discussing a right or duty does not ascribe it.
+The actual right/duty kind remains on its nominal source, not here. -/
+inductive NormativeAscription where
+  | ascribes
+  deriving DecidableEq, Repr, Inhabited
+
 end CnLaw

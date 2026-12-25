@@ -672,14 +672,21 @@ open Lean.Elab Lean.Elab.Term Lean.Meta Command in
         -- A grammatical auxiliary may have an unrelated typed model.
         -- Reflect on the actual Lean payload type before choosing the
         -- root effect schema; the realized source still certifies uniqueness.
-        let typedModality ← if explicit.isSome then pure false else liftTermElabM do
-          (sourceConditionalModalityCandidates lines).anyM fun (ty, value) => do
+        let (typedModality, typedAscription) ← if explicit.isSome then pure (false, false) else liftTermElabM do
+          let mut direct := false
+          let mut ascribes := false
+          for (ty, value) in sourceConditionalModalityCandidates lines do
             let result ← withoutModifyingState (observing? (withoutErrToSorry do
               let actual ← match ty with
                 | some declared => elabType declared
                 | none => inferType (← elabTerm value none)
-              Lean.Meta.isDefEq actual (mkConst ``CnLaw.NKind)))
-            return result.getD false
+              let modality ← Lean.Meta.isDefEq actual (mkConst ``CnLaw.NKind)
+              let ascription ← Lean.Meta.isDefEq actual (mkConst ``CnLaw.NormativeAscription)
+              pure (modality, ascription)))
+            let (modality, ascription) := result.getD (false, false)
+            direct := direct || modality
+            ascribes := ascribes || ascription
+          pure (direct, ascribes)
         let (type, value) ← liftMacroM do
           if let some value := explicit then
             return (type, value)
@@ -706,6 +713,12 @@ open Lean.Elab Lean.Elab.Term Lean.Meta Command in
             let derive := mkIdentFrom id `CnLaw.Syntax.ClauseTree.temporalRelation
             let value ← `($derive $tree $reading $window (by decide))
             return (some type, value)
+          else if typedAscription then
+            if typedModality then Macro.throwErrorAt id "competing direct and ascribed normative effects need an explicit interpretation"
+            let frame := mkIdentFrom id `CnLaw.Syntax.SourceNormativeFrame
+            let derive := mkIdentFrom id `CnLaw.Syntax.ClauseTree.normativeAscription
+            let value ← `($derive $tree $(quote (namespaceName ++ owner ++ id.getId)) (by decide))
+            return (some ⟨frame.raw⟩, value)
           else if typedModality then
             let kind := mkIdentFrom id `CnLaw.NKind
             let derive := mkIdentFrom id `CnLaw.Syntax.ClauseTree.predicateModality

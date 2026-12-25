@@ -1488,3 +1488,48 @@ formalized_article nominalModalityFixture retained_from .enacted2020 where
   original.components.map (·.text) == changed.components.map (·.text) &&
     (mentionedRight.frame.argumentAt? .obj).any (fun arg => arg.bindings.any (fun member =>
       (changed.nominalMemberDependents? arg member .acl).any List.isEmpty))
+
+
+#guard (mentionedRight.syntax.normativeAscriptionFor? ``mentionedRight.frame).isNone
+
+open CnLaw.Objects in
+formalized_article assertedNominalModalityFixture retained_from .enacted2020 where
+  | S assertedRight source 927 "1" model entitlement
+    | NOUN .nsubj condition person
+      | NOUN "person" => model person : ObjectId := ⟨"fixture.assertedPerson"⟩ => { explanation := "Subject." }
+    | VERB "has" => model assertion : NormativeAscription := .ascribes => { explanation := "Affirmatively attributes a normative position." }
+    | NOUN .obj
+      | VERB .acl
+        | VERB "rest" => model rest : ObjectId := ⟨"fixture.assertedRest"⟩ => { explanation := "Content." }
+      | NOUN "right" => model kind : NKind := .right => { explanation := "Actual kind." }
+
+#guard assertedRight.entitlement.effect.positions.map (·.modality.value) == [.right] &&
+  assertedRight.entitlement.effect.positions.map (fun position => position.contents.map (·.predicate)) ==
+    [[some assertedRight.rest]]
+
+#guard
+  let original := assertedRight.syntax
+  let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .acl then node.withDependency .advcl else node
+  original.components.map (·.text) == changed.components.map (·.text) &&
+    (changed.normativeAscriptionFor? ``assertedRight.entitlement).isNone
+
+-- Removing the actual holder cannot ascribe a normative position to an
+-- arbitrary case participant, and an ambiguous direct modality cannot be
+-- silently treated as absent merely because it has no unique value.
+#guard
+  let original := assertedRight.syntax
+  let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .nsubj then node.withDependency .nmod else node
+  original.components.map (·.text) == changed.components.map (·.text) &&
+    (changed.normativeAscriptionFor? ``assertedRight.entitlement).isNone
+
+#guard
+  (ambiguousModal.syntax.fieldOccurrence? ``ambiguousModal.duty).any (fun (_, first) =>
+    (ambiguousModal.syntax.fieldOccurrence? ``ambiguousModal.duplicate).any (fun (_, second) =>
+      let original := assertedRight.syntax
+      let changed : ClauseTree ReviewTypeBinding := RoseTree.node original.value (original.children ++ [first, second])
+      (changed.predicateFrameFor? ``assertedRight.entitlement).any (fun frame =>
+        frame.modality?.isNone && (changed.normativeAscriptionFor? ``assertedRight.entitlement).isNone)))

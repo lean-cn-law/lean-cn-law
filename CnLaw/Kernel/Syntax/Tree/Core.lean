@@ -45,6 +45,7 @@ actual typed value without relying on a declaration's spelling. -/
 inductive SourceAtomicMeaning where
   | quantifier (value : ScopeQuantifier)
   | modality (value : CnLaw.NKind)
+  | ascription (value : CnLaw.NormativeAscription)
   deriving BEq
 
 /-- An actual typed source model can carry a stable legal object identity
@@ -282,6 +283,9 @@ instance : SourceAtomicValue ScopeQuantifier where
 
 instance : SourceAtomicValue CnLaw.NKind where
   meaning := .modality
+
+instance : SourceAtomicValue CnLaw.NormativeAscription where
+  meaning := .ascription
 
 /-- Register the actual typed model of a word or phrase at that exact
 occurrence. Multiple models do not overwrite one another. -/

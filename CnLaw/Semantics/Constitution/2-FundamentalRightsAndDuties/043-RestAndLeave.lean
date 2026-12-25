@@ -22,14 +22,16 @@ formalized_article article43
   retained_from .enacted1982
   where
   | S rightToRest source 43 "1"  -- AI 层级原文：句子｜中华人民共和国劳动者有休息的权利。
+    model entitlement
     | NOUN .nsubj condition worker  -- AI 层级原文：名词短语｜中华人民共和国劳动者
       | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "劳动者所属范围，不附加国籍或职工身份条件。" }
       | NOUN "劳动者" =>
           model worker := developProductivity.workers =>
             { explanation := "沿用劳动者概念；本款不要求先证明属于第二款所说职工。" }
-    | VERB model entitlement := (rightToRest.kind, rightToRest.rest)  -- AI 层级原文：动词短语｜有休息的权利
-      | VERB "有", { explanation := "将休息权系于本款所属劳动者。", value := .fromSyntax }
+    | VERB  -- AI 层级原文：动词短语｜有休息的权利
+      | VERB "有" => model ascription : NormativeAscription := .ascribes =>
+          { explanation := "将休息权系于本款所属劳动者。" }
       | NOUN .obj  -- AI 层级原文：名词短语｜休息的权利
         | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜休息的
           | VERB "休息" export_term restTerm =>
@@ -37,13 +39,6 @@ formalized_article article43
                 { explanation := "休息是权利内容；本款不直接确定工时和休假天数。" }
           | PART "的", { explanation := "休息是权利的内容。", value := .term rightToRest.rest }
         | NOUN "权利" => model kind : NKind := .right => { explanation := "确认劳动者休息的权利，不意味着已行使权利。" }
-      , { formalization := fun node =>
-            model restAt :=
-              (fun (person event : ObjectId) (scope : FactStatus)
-                  (membershipAt : ObjectId → ObjectId → ObjectId → FactStatus)
-                  (enjoyed : ObjectId → ObjectId → ObjectId → FactStatus) =>
-                (entitlement.activeStatus (scope, membershipAt person country),
-                 enjoyed person event entitlement.effect.2)) => node }
     | PUNCT "。"
   | S supportRest source 43 "2"  -- AI 层级原文：句子｜国家发展劳动者休息和休养的设施，规定职工的工作时间和休假制度。
     | NOUN .nsubj condition  -- AI 层级原文：名词短语｜国家
@@ -127,18 +122,18 @@ private def sentences := article43.reviewProjection.sentences
 #guard (sentences.filter (·.source.provision.paragraph == "1")).length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "2")).length == 6
 
-private def entitlement := rightToRest.model.expected.entitlement
+private def entitlement := rightToRest.entitlement
 private def facilities := supportRest.model.expected.developFacilities
 private def regulation := supportRest.model.expected.regulateTimeAndLeave
 
-#guard national.map (·.kind) == [entitlement.effect.1, facilities.effect.1]
+#guard national.map (·.kind) == entitlement.effect.positions.map (·.modality.value) ++ [facilities.effect.1]
 #guard facilities.effect.1 == regulation.effect.1
-#guard entitlement.effect.2 == rightToRest.rest
+#guard entitlement.effect.positions.map (fun position => position.contents.map (·.predicate)) == [[some rightToRest.rest]]
 -- The actual grammatical carrier, nominal modality and content have
--- separate source positions. No legal effect is inferred from a noun's
--- modality alone; the existing normative rule still provides assertion.
+-- separate source positions. The typed assertion is independent of the
+-- mentioned modality; the root model is now generated from these sources.
 #guard (rightToRest.syntax.predicateFrameFor? ``rightToRest.entitlement).any fun frame =>
-  frame.head.isNone && frame.predicate.isNone && frame.modality?.isNone &&
+  frame.head == some ``rightToRest.ascription && frame.predicate.isNone && frame.modality?.isNone &&
   (frame.argumentAt? .obj).any (fun argument => argument.bindings.any (fun member =>
     member.declaration == ``rightToRest.kind && member.meaning == some (.modality .right) &&
     (rightToRest.syntax.nominalMemberDependents? argument member .acl).any (fun contents =>
@@ -152,11 +147,9 @@ private def regulation := supportRest.model.expected.regulateTimeAndLeave
 #guard regulation.effect.2.2 == [supportRest.workingTime, supportRest.leaveSystem]
 #guard regulation.effect.2.2.eraseDups.length == 2
 
-#guard entitlement.activeStatus (.established, fun key =>
-  if key == rightToRest.worker then .established else .negated) == .established
-#guard entitlement.activeStatus (.established, fun key =>
-  if key == supportRest.employee then .established else .undetermined) == .undetermined
-#guard entitlement.activeStatus (.established, fun _ => .negated) == .negated
+#guard entitlement.activeStatus (.established, .established) == .established
+#guard entitlement.activeStatus (.established, .undetermined) == .undetermined
+#guard entitlement.activeStatus (.established, .negated) == .negated
 #guard facilities.activeStatus (.established, fun id =>
   if id == supportRest.state then .established else .negated) == .established
 #guard facilities.activeStatus (.established, fun _ => .undetermined) == .undetermined
@@ -218,13 +211,15 @@ private def actor43 (g : ObjectId) : FactStatus :=
   if g == GeneralPrinciple.stateNature.subject then .established else .negated
 
 #guard states43.all fun actual =>
-  let query := fun who event => rightToRest.restAt who event .established
-    (fun p country k => if p == person43 && actor43 country == .established &&
-      k == EconomicDevelopment.developProductivity.workers then .established else .undetermined)
-    (fun p e act => if p == person43 && e == event43 && act == rightToRest.rest then actual else .undetermined)
-  query person43 event43 == (.established, actual) &&
-    query person43 person43 == (.established, .undetermined) &&
-    query event43 event43 == (.undetermined, .undetermined)
+  let query := fun who event => rightToRest.entitlement.query.evaluate (NormativeAscriptionCase.mk .established
+    ⟨who, fun _ _ => .undetermined, fun p k country =>
+      if p == person43 && actor43 country == .established &&
+        k == EconomicDevelopment.developProductivity.workers then .established else .undetermined⟩
+    (fun frame => if who == person43 && event == event43 && frame.predicate == some rightToRest.rest
+      then actual else .undetermined))
+  query person43 event43 == .ok (.established, [(.right, [actual])]) &&
+    query person43 person43 == .ok (.established, [(.right, [.undetermined])]) &&
+    query event43 event43 == .ok (.undetermined, [(.right, [.undetermined])])
 
 -- 同一事件中，两项用途与两项制度的履行证据分别读，不能用其中一项补另一项。
 #guard states43.all fun scope => states43.all fun first => states43.all fun second =>

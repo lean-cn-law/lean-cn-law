@@ -579,6 +579,69 @@ def ClauseTree.predicateModality (tree : ClauseTree Component) (key : Lean.Name)
     (valid : (tree.predicateModalityFor? key).isSome = true) : CnLaw.NKind :=
   (tree.predicateModalityFor? key).get valid
 
+/-- Each actual nominal modality owns its own grammatical content.
+The governing frame already identifies its holder and source assertion.
+No author needs to enumerate roles or reconstruct a tuple of effects. -/
+structure SourceNormativePosition where
+  modality : SourceBinding CnLaw.NKind
+  contents : List SourcePredicateFrame
+  deriving BEq
+
+structure SourceNormativeFrame where
+  governing : SourcePredicateFrame
+  positions : List SourceNormativePosition
+  deriving BEq
+
+/-- Only an independent typed ascription on the governing head can turn
+mentioned nominal modalities into an asserted normative position. Read
+all actual nominal members and their actual content, never a sibling's
+content or a convenient inner predicate. -/
+def ClauseTree.normativeAscriptionFor? (tree : ClauseTree Component) (key : Lean.Name) :
+    Option SourceNormativeFrame := do
+  let frame ← tree.predicateFrameFor? key
+  let head ← frame.headBinding
+  guard (head.meaning == some (.ascription .ascribes))
+  let directModalities := frame.meaningBindingsAt .aux (fun value => match value with
+    | .modality kind => some kind
+    | _ => none)
+  guard directModalities.isEmpty
+  let [holder] := frame.arguments.filter (fun argument => [.nsubj, .csubj].contains argument.role) | none
+  guard (!holder.bindings.isEmpty)
+  let argument ← frame.argumentAt? .obj
+  let .nominal members := argument.value | none
+  guard (!members.isEmpty)
+  let positions ← members.mapM fun member => do
+    let modality ← member.projectMeaning? (fun value => match value with
+      | .modality kind => some kind
+      | _ => none)
+    let paths ← tree.nominalMemberDependents? argument member .acl
+    guard (!paths.isEmpty)
+    let contents ← paths.mapM (tree.predicateFrameAt? ·)
+    return (⟨modality, contents⟩ : SourceNormativePosition)
+  return ⟨frame, positions⟩
+
+def ClauseTree.normativeAscription (tree : ClauseTree Component) (key : Lean.Name)
+    (valid : (tree.normativeAscriptionFor? key).isSome = true) : SourceNormativeFrame :=
+  (tree.normativeAscriptionFor? key).get valid
+
+/-- A caller supplies factual qualification and occurrence observations;
+actual modality, holder, and content paths come only from the source.
+Applicability and actual exercise/fulfillment are reported separately. -/
+structure NormativeAscriptionCase where
+  scope : FactStatus
+  subject : QualifiedNominalEvidence
+  observe : SourcePredicateFrame → FactStatus
+
+instance [ConditionEvidence.{u} QualifiedNominalEvidence Input] : SourceQueryEvaluation.{u}
+    (RulePair.Rule (FactStatus × Input) SourceNormativeFrame FactStatus)
+    NormativeAscriptionCase (Except ConditionError (FactStatus × List (CnLaw.NKind × List FactStatus))) where
+  evaluate query facts := do
+    let some frame := query.tree.normativeAscriptionFor? query.name | throw .invalidScope
+    unless frame == query.value.effect do throw .incompatibleEffects
+    let conclusion ← query.tree.queryRule query.model query.field facts.scope facts.subject (agreement := none)
+    return (conclusion.status, frame.positions.map (fun position =>
+      (position.modality.value, position.contents.map facts.observe)))
+
 def ClauseTree.predicateFramesFor? (tree : ClauseTree Component) (key : Lean.Name) :
     Option (List SourcePredicateFrame) := do
   let some (path, part) := tree.fieldOccurrence? key | none
