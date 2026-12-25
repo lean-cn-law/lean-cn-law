@@ -3,6 +3,7 @@
 import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Economic.Tourism.ScenicEntry
 import CnLaw.Semantics.Economic.Tourism.AgencyTermination
+import CnLaw.Semantics.Economic.Tourism.BorderReporting
 import CnLaw.Semantics.Economic.Tourism.ContractPerformance
 import CnLawNational.N.Economic.S045
 import CnLawNational.S.Economic.S045
@@ -13,6 +14,10 @@ def NormSemanticsPilot.snapshot_cn_05_045 : CnLawNormVerify.Snapshot :=
   { law := "cn_05_045", edition := "2018-10-26", items := CnLawNational.N.Economic.S045.items }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_05_045 CnLawNational.S.Economic.S045.statute "2018-10-26"
 #guard CnLawNational.S.Economic.S045.sha256 == "5eb66cb2652e1de6322268c16083cf4fcbbc5d1127bda881352c89a0ebbbb1f7"
+
+-- @norm-verify-text-mapping {"key":["cn_05_045","2018-10-26",11,0,"1","残疾人、老年人、未成年人等旅游者"],"owners":["CnLaw.Semantics.Economic.Tourism.TravellerProtection"],"spans":[[0,3],[4,7],[8,12]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_05_045","2018-10-26",11,0,"1","残疾人、老年人、未成年人等旅游者在旅游活动中依照法律、法规和有关规定享受便利和优惠。"],"owners":["CnLaw.Semantics.Economic.Tourism.TravellerProtection"],"spans":[[0,3],[4,7],[8,12]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_05_045","2018-10-26",14,0,"1","旅游者在旅游活动中或者在解决纠纷时，不得损害当地居民的合法权益，不得干扰他人的旅游活动，不得损害旅游经营者和旅游从业人员的合法权益。"],"owners":["CnLaw.Semantics.Economic.Tourism.AgencyTermination"],"spans":[[0,65]],"unmappedClauses":[]}
 
@@ -63,6 +68,8 @@ def NormSemanticsPilot.snapshot_cn_05_045 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_05_045","2018-10-26",45,0,"2","旅游者数量可能达到最大承载量时，景区应当提前公告并同时向当地人民政府报告，景区和当地人民政府应当及时采取疏导、分流等措施。"],"owners":["CnLaw.Semantics.Economic.Tourism.ScenicEntry"],"spans":[[0,36],[37,60]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_05_045","2018-10-26",45,0,"2","景区和当地人民政府应当及时采取疏导、分流等措施。"],"owners":["CnLaw.Semantics.Economic.Tourism.ScenicEntry"],"spans":[[0,23]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_05_045","2018-10-26",55,0,"1","旅游经营者组织、接待出入境旅游，发现旅游者从事违法活动或者有违反本法第十六条规定情形的，应当及时向公安机关、旅游主管部门或者我国驻外机构报告。"],"owners":["CnLaw.Semantics.Economic.Tourism.BorderReporting"],"spans":[[0,71]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_05_045","2018-10-26",58,0,"1","包价旅游合同应当采用书面形式，包括下列内容："],"owners":["CnLaw.Semantics.Economic.Tourism.ContractPerformance"],"spans":[[0,21]],"unmappedClauses":[]}
 
@@ -129,6 +136,8 @@ def NormSemanticsPilot.snapshot_cn_05_045 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_05_045","2018-10-26",71,0,"2","组团社承担责任后可以向地接社、履行辅助人追偿。"],"owners":["CnLaw.Semantics.Economic.Tourism.ContractPerformance"],"spans":[[0,22]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_05_045","2018-10-26",72,0,"1","旅游者在旅游活动中或者在解决纠纷时，损害旅行社、履行辅助人、旅游从业人员或者其他旅游者的合法权益的，依法承担赔偿责任。"],"owners":["CnLaw.Semantics.Economic.Tourism.AgencyTermination"],"spans":[[0,58]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_05_045","2018-10-26",99,0,"1","旅行社未履行本法第五十五条规定的报告义务的，由旅游主管部门处五千元以上五万元以下罚款；情节严重的，责令停业整顿或者吊销旅行社业务经营许可证；对直接负责的主管人员和其他直接责任人员，处二千元以上二万元以下罚款，并暂扣或者吊销导游证。"],"owners":["CnLaw.Semantics.Economic.Tourism.BorderReporting"],"spans":[[0,115]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_05_045","2018-10-26",105,0,"1","景区不符合本法规定的开放条件而接待旅游者的，由景区主管部门责令停业整顿直至符合开放条件，并处二万元以上二十万元以下罚款。"],"owners":["CnLaw.Semantics.Economic.Tourism.ScenicEntry"],"spans":[[0,59]],"unmappedClauses":[]}
 
@@ -300,6 +309,22 @@ def NormSemanticsPilot.snapshot_cn_05_045 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Tourism.AgencyTermination.art66p1IntroClause
     CnLaw.Semantics.Tourism.AgencyTermination.art66p1IntroProjection
+    NormSemanticsPilot.snapshot_cn_05_045)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Economic.Tourism.BorderReporting","key":["cn_05_045","2018-10-26",99,0,"1","旅行社未履行本法第五十五条规定的报告义务的，由旅游主管部门处五千元以上五万元以下罚款；情节严重的，责令停业整顿或者吊销旅行社业务经营许可证；对直接负责的主管人员和其他直接责任人员，处二千元以上二万元以下罚款，并暂扣或者吊销导游证。","List CnLaw.Semantics.Tourism.BorderReporting.ReportingElement","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Tourism.BorderReporting.art99Elements
+    CnLaw.Semantics.Tourism.BorderReporting.art99Projection
+    NormSemanticsPilot.snapshot_cn_05_045)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Economic.Tourism.BorderReporting","key":["cn_05_045","2018-10-26",55,0,"1","旅游经营者组织、接待出入境旅游，发现旅游者从事违法活动或者有违反本法第十六条规定情形的，应当及时向公安机关、旅游主管部门或者我国驻外机构报告。","List CnLaw.Semantics.Tourism.BorderReporting.ReportingElement","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Tourism.BorderReporting.art55Elements
+    CnLaw.Semantics.Tourism.BorderReporting.art55Projection
     NormSemanticsPilot.snapshot_cn_05_045)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Economic.Tourism.ContractPerformance","key":["cn_05_045","2018-10-26",71,0,"2","由于地接社、履行辅助人的原因造成旅游者人身损害、财产损失的，旅游者可以要求地接社、履行辅助人承担赔偿责任，也可以要求组团社承担赔偿责任；","List CnLaw.Semantics.Tourism.ContractPerformance.ContractPerfNormClause","enumeration"]}
