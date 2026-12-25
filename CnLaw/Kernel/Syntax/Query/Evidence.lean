@@ -249,6 +249,46 @@ private def SourceNominalFrame.uniqueIdentities (frame : SourceNominalFrame) : B
       | .predication _ => none)
   ids.eraseDups.length == ids.length
 
+/-- The shared native attachment graph is the sole authority for
+distributing independently bound nominal modifiers. Both direct and nested
+coordination supply their real head occurrences and actual modifier indices. -/
+private def ClauseTree.distributeNominalModifiers?
+    (current : ClauseTree Component)
+    (children : List (ClauseTree Component × (Unit → Option (List SourceNominalFrame))))
+    (heads : List SourceNominalFrame) (indices : List Nat) :
+    Option (List SourceNominalFrame) := do
+  if indices.isEmpty then return heads
+  let view ← current.layout.tree? (current.components.map (·.text))
+  let graph := view.sharedAdjunctAttachments
+  let mut result := heads
+  for index in indices do
+    let some (child, facets) := children[index]? | none
+    let some role := child.value.cat.dependency | none
+    guard ([UD.DepRel.nmod, .compound, .amod].contains role &&
+      [some (.lex .NOUN), some (.lex .PROPN), some (.lex .ADJ)].contains child.value.cat.linguistic)
+    -- A predicative adjunct remains a clause; do not reinterpret its
+    -- argument structure as an independent nominal modifier object.
+    guard (child.subtrees.all fun part => !(part.value.cat.dependency.any
+      (fun dependency => [UD.DepRel.nsubj, .csubj, .obj, .iobj, .obl, .ccomp, .xcomp, .advcl].contains dependency)))
+    let edges := graph.filter (fun edge => edge.source == [index])
+    let covers := fun (edge : SharedAdjunctAttachment) (frame : SourceNominalFrame) =>
+      frame.headBinding.source.toList.take edge.target.length == edge.target
+    guard (!edges.isEmpty && edges.all (fun edge => edge.distribution == .distributive &&
+      result.any (covers edge)))
+    let modifiers ← facets ()
+    guard (!modifiers.isEmpty)
+    result ← result.mapM fun head => do
+      let [_] := edges.filter (fun edge => covers edge head) | none
+      let mut attachments := head.attachments
+      for modifier in modifiers do
+        let frame := modifier.rebase ⟨[index]⟩
+        attachments := attachments ++
+          [⟨⟨[index]⟩, role, head.headBinding, .bound frame.headBinding.optionalObject⟩] ++ frame.attachments
+      let extended := { head with attachments }
+      guard extended.uniqueIdentities
+      return extended
+  return result
+
 /-- Resolve the same native conjuncts, local named bindings and explicit
 attachment geometry for a nominal or its modifier. A coordinated modifier
 contributes one edge per actual member, all owned by its governing head. -/
@@ -268,12 +308,12 @@ def ClauseTree.nominalFrames (part : ClauseTree Component) :
       guard (label.cat.conditionInput.isNone && label.cat.objectBindings.isEmpty)
       if current.children.any (·.value.cat.dependency == some .conj) then
         let view ← current.layout.tree? (current.components.map (·.text))
-        let indices ← Tree.coordinationMembers view
-        let groups ← indices.mapM fun index => do
+        let layout ← Tree.coordinationLayout? view
+        let groups ← layout.members.mapM fun index => do
           let some (_, values) := children[index]? | none
           let frames ← values ()
           return frames.map (·.rebase ⟨[index]⟩)
-        return groups.flatten
+        return ← current.distributeNominalModifiers? children groups.flatten (layout.shared.map Prod.fst)
       let some (headIndex, _) := current.uniqueSourceChild? (fun child =>
         child.value.cat.dependency.isNone &&
           ([some (.lex .NOUN), some (.lex .PROPN), some (.lex .VERB),
@@ -289,44 +329,15 @@ def ClauseTree.nominalFrames (part : ClauseTree Component) :
           let values ← headValues ()
           pure (values.map (·.rebase ⟨[headIndex]⟩))
       if heads.length > 1 then
-        -- A determiner quantifies the group. A separately bound nominal
-        -- modifier reaches its individual heads only through the existing
-        -- native distributive attachment geometry. Group-only/unknown
-        -- readings cannot create identical individual facts by flattening.
-        let mut result := heads
-        for ((child, facets), index) in children.zipIdx do
+        -- A determiner quantifies the group. A bound modifier reaches
+        -- the actual heads only through the same native attachment graph.
+        let modifiers := children.zipIdx.filterMap fun ((child, _), index) =>
           if index == headIndex || (ClauseTree.nominalScopeMarker? child).isSome ||
             (child.children.isEmpty && child.value.cat.payloads.isEmpty &&
               child.value.cat.fields.isEmpty &&
               [some (.lex .PART), some (.lex .PUNCT)].contains child.value.cat.linguistic) then
-            continue
-          let some role := child.value.cat.dependency | none
-          guard ([UD.DepRel.nmod, .compound, .amod].contains role &&
-            [some (.lex .NOUN), some (.lex .PROPN), some (.lex .ADJ)].contains child.value.cat.linguistic)
-          -- A predicative adjunct is a separate clause, not a nominal
-          -- modifier object. Its argument semantics is resolved elsewhere.
-          guard (child.subtrees.all fun part => !(part.value.cat.dependency.any
-            (fun dependency => [UD.DepRel.nsubj, .csubj, .obj, .iobj, .obl, .ccomp, .xcomp, .advcl].contains dependency)))
-          let view ← current.layout.tree? (current.components.map (·.text))
-          let edges := view.sharedAdjunctAttachments.filter (fun edge => edge.source == [index])
-          let covers := fun (edge : SharedAdjunctAttachment) (frame : SourceNominalFrame) =>
-            edge.target.head? == some headIndex &&
-            frame.headBinding.source.toList.take edge.target.length == edge.target
-          guard (!edges.isEmpty && edges.all (fun edge => edge.distribution == .distributive &&
-            result.any (covers edge)))
-          let modifiers ← facets ()
-          guard (!modifiers.isEmpty)
-          result ← result.mapM fun head => do
-            let [_] := edges.filter (fun edge => covers edge head) | none
-            let mut attachments := head.attachments
-            for modifier in modifiers do
-              let frame := modifier.rebase ⟨[index]⟩
-              attachments := attachments ++
-                [⟨⟨[index]⟩, role, head.headBinding, .bound frame.headBinding.optionalObject⟩] ++ frame.attachments
-            let extended := { head with attachments }
-            guard extended.uniqueIdentities
-            return extended
-        return result
+            none else some index
+        return ← current.distributeNominalModifiers? children heads modifiers
       let [head] := heads | none
       let mut attachments := head.attachments
       for ((child, facets), index) in children.zipIdx do

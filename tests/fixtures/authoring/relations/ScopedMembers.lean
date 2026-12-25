@@ -83,7 +83,7 @@ private def numberedSource := sourceGroup
 attachment geometry as other modifiers. It never creates an additional
 head or borrows another constituent's owner. -/
 private def sharedNominalFixture
-    (mode : AdjunctDistribution) (fault : Nat := 0) :
+    (mode : AdjunctDistribution) (fault : Nat := 0) (direct : Bool := false) :
     ClauseTree CnLaw.LegalModel.ReviewTypeBinding :=
   let bound := fun pos text name =>
     (ClauseTree.writtenToken pos text).withObjectBinding (some (name, (⟨name.toString⟩ : CnLaw.Objects.ObjectId)))
@@ -97,8 +97,9 @@ private def sharedNominalFixture
     else PhraseStructure.Tree.adjoin ownerCategory [bound .PROPN "owner" ownerId]
   let first := bound .NOUN "first" `first
   let second := (bound .NOUN "second" `second).withDependency (if fault == 2 then .obj else .conj)
-  let group := ClauseTree.nativePhrase .NOUN .projection [first, ClauseTree.writtenToken .CCONJ "and", second]
-  ClauseTree.nativePhrase .NOUN .projection [owner, group]
+  let members := [first, ClauseTree.writtenToken .CCONJ "and", second]
+  if direct then ClauseTree.nativePhrase .NOUN .projection (owner :: members)
+  else ClauseTree.nativePhrase .NOUN .projection [owner, ClauseTree.nativePhrase .NOUN .projection members]
 
 #guard (sharedNominalFixture .distributive).nominalFrames.any fun frames =>
   frames.map (fun frame => (frame.head.key, frame.headBinding.source.toList,
@@ -254,3 +255,15 @@ private def nestedFirstSharedFixture : ClauseTree CnLaw.LegalModel.ReviewTypeBin
 #guard (nestedFirstSharedFixture.layout.tree? (nestedFirstSharedFixture.components.map (·.text))).any
   fun tree => tree.sharedAdjunctAttachments ==
     [⟨[0], [2], .distributive⟩, ⟨[0], [4], .distributive⟩]
+
+-- The original shared modifier checker is reused for direct nominal
+-- conjuncts, with exactly the same rejection of collective or bad scope.
+#guard (sharedNominalFixture .distributive (direct := true)).nominalFrames.any fun frames =>
+  frames.map (fun frame => (frame.head.key, frame.headBinding.source.toList,
+    (frame.modifierAt? .nmod).map (fun binding => (binding.value.key, binding.source.toList)))) ==
+    [("first", [1], some ("owner", [0, 0])),
+     ("second", [3], some ("owner", [0, 0]))]
+#guard (sharedNominalFixture .collective (direct := true)).nominalFrames.isNone
+#guard (sharedNominalFixture .unresolved (direct := true)).nominalFrames.isNone
+#guard [1, 2, 3, 4].all fun fault =>
+  (sharedNominalFixture .distributive fault (direct := true)).nominalFrames.isNone
