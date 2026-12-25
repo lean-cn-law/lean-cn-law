@@ -523,41 +523,65 @@ class DownstreamDiscoveryTests(unittest.TestCase):
             self.assertIn(consumer, smc.discover_direct_importers(f"CnLaw/Semantics/{owner}/{module}.lean"))
             self.assertNotIn(consumer, kernel_importers)
 
-    @unittest.skipIf(smc.os.name == "nt", "native POSIX Lake fixture; WSL overlay has separate coverage")
-    def test_transitive_consumer_reads_rebuilt_intermediate(self) -> None:
+    def _assert_real_transitive_fixture(self, *, embedded: bool) -> None:
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            (root / "CnLaw").mkdir()
+            module = "CnLaw/Semantics"
+            (root / module).mkdir(parents=True)
             (root / "lean-toolchain").write_text((ROOT / "lean-toolchain").read_text(encoding="utf-8"), encoding="utf-8")
             (root / "lakefile.lean").write_text("import Lake\nopen Lake DSL\npackage mutationfixture\nlean_lib CnLaw\n", encoding="utf-8")
             source = "def mutationLimit : Nat := 3\n"
+            a, b, c = (f"{module}/{name}.lean" for name in ("A", "B", "C"))
             files = {
-                "CnLaw/A.lean": source,
-                "CnLaw/B.lean": "import CnLaw.A\ndef mutationDerived : Nat := mutationLimit\n",
-                "CnLaw/C.lean": "import CnLaw.B\ntheorem mutationCheck : mutationDerived = 3 := rfl\n",
-                "CnLaw.lean": "import CnLaw.C\n",
+                a: source,
+                b: "import CnLaw.Semantics.A\ndef mutationDerived : Nat := mutationLimit\n",
+                c: "import CnLaw.Semantics.B\n" + (
+                    "/- CNLAW-EMBEDDED-TESTS\nimport CnLaw.Semantics.C\n"
+                    "#guard mutationDerived == 3\nCNLAW-END-TESTS -/\n"
+                    if embedded else "theorem mutationCheck : mutationDerived = 3 := rfl\n"),
+                "CnLaw.lean": "import CnLaw.Semantics.C\n",
             }
             for rel, content in files.items():
                 (root / rel).write_text(content, encoding="utf-8")
             subprocess.run(["lake", "build", "CnLaw"], cwd=root, check=True,
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-            before = (root / ".lake/build/lib/lean/CnLaw/B.olean").read_bytes()
-            plan = smc.discover_affected_importers("CnLaw/A.lean", root)
-            self.assertEqual(plan, ["CnLaw/B.lean", "CnLaw/C.lean"])
-            baseline = smc._run_isolated_lean_compile(source, root=root, module_rel="CnLaw/A.lean",
-                                                      downstream_rels=plan)
+            baseline_artifact = root / ".lake/build/lib/lean/CnLaw/Semantics/B.olean"
+            before = baseline_artifact.read_bytes()
+            plan = smc.discover_affected_importers(a, root, include_embedded=True)
+            killed_module = f"embedded:{c}" if embedded else c
+            self.assertEqual(plan, [b, c] + ([killed_module] if embedded else []))
+            baseline = smc._run_isolated_lean_compile(source, root=root, module_rel=a, downstream_rels=plan)
             self.assertEqual((baseline[0], baseline[2], baseline[4]), (0, None, plan), baseline)
             offset = source.index("3")
-            mutant = smc.MutantSpec("fixture", "fixture", "CnLaw/A.lean", "mutationLimit",
+            mutant = smc.MutantSpec("fixture", "fixture", a, "mutationLimit",
                                    1, 1, 1, "fixture", "literal", offset, offset + 1, "3", "4")
             result = smc._evaluate_one_mutant(source, mutant, smc.parse_declarations(source),
                                              root=root, timeout_sec=90, downstream_rels=plan)
             self.assertEqual((result["status"], result["kill_stage"], result["killed_by_module"]),
-                             ("KILLED", "downstream", "CnLaw/C.lean"), result)
-            self.assertEqual(result["killed_by_declarations"], ["mutationCheck"])
+                             ("KILLED", "downstream", killed_module), result)
+            if embedded:
+                self.assertEqual(result["reason_category"], "downstream_assertion_rejected")
+                self.assertEqual(result["killed_by_assertions"], ["#guard@L4"])
+                self.assertEqual(result["killed_by_declarations"], [])
+                errors = []
+                smc._validate_mutant_evidence(result, plan, "actual assertion", errors)
+                self.assertEqual(errors, [])
+                smc._validate_mutant_evidence({**result, "killed_by_assertions": []}, plan, "missing assertion", errors)
+                self.assertTrue(errors)
+            else:
+                self.assertEqual(result["killed_by_declarations"], ["mutationCheck"])
+                self.assertNotIn("killed_by_assertions", result)
             self.assertEqual(result["downstream_checked"], plan)
-            self.assertEqual((root / ".lake/build/lib/lean/CnLaw/B.olean").read_bytes(), before)
-            self.assertEqual((root / "CnLaw/A.lean").read_text(encoding="utf-8"), source)
+            self.assertEqual(baseline_artifact.read_bytes(), before)
+            self.assertEqual((root / a).read_text(encoding="utf-8"), source)
+
+    @unittest.skipIf(smc.os.name == "nt", "native POSIX Lake fixture; WSL overlay has separate coverage")
+    def test_transitive_consumer_reads_rebuilt_intermediate(self) -> None:
+        self._assert_real_transitive_fixture(embedded=False)
+
+    @unittest.skipIf(smc.os.name == "nt", "native POSIX Lake fixture; WSL overlay has separate coverage")
+    def test_actual_embedded_guard_detects_mutation_after_production_compiles(self) -> None:
+        self._assert_real_transitive_fixture(embedded=True)
 
     def test_numbered_article_import_is_a_real_dependency(self) -> None:
         self.assertIn(
