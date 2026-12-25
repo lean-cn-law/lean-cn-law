@@ -4159,13 +4159,19 @@ private def memberRoot? (note : TSyntax `term) (requireReuse : Bool) : MacroM (O
   let `(model $[$_role:generatedModelOutput]? $id:ident $[: $_:term]? := $_:term => $out:ident) := inner | return none
   return if out.getId == node.getId then some id else none
 
+/-- Evidence belongs to the marked subtree. The evaluator may refer to its
+readers through a local name, a function or an imported declaration. -/
+private def phraseModels (line : Syntax) : Array Ident :=
+  line[4].getArgs.filterMap fun spec =>
+    match (⟨spec⟩ : TSyntax `articlePhraseExport) with
+    | `(articlePhraseExport| model $id:ident $[: $_:term]? := $_:term) => some id
+    | _ => none
+
 private def memberBindings (line : TSyntax `articleIndentedLine) :
     MacroM (Array (TSyntax `ident)) := do
   if let `(articleIndentedLine| | $_:ident $[. $_:ident]* $[$_:articleNodeWindow]?
       $exports:articlePhraseExport* $_:articleIndentedLine* $[, $_:term]?) := line then
-    let models := exports.filterMap fun spec => match spec with
-      | `(articlePhraseExport| model $id:ident $[: $_:term]? := $_:term) => some id
-      | _ => none
+    let models := phraseModels line.raw
     if let #[id] := models then return #[id]
     unless models.isEmpty do Macro.throwErrorAt line "ambiguous coordinated phrase model"
   if let `(articleIndentedLine| | $_:ident $[. $_:ident]* $_:articlePhraseExport* $_:articleIndentedLine* , $note:term) := line then
@@ -4175,9 +4181,13 @@ private def memberBindings (line : TSyntax `articleIndentedLine) :
       if let some id ← memberRoot? note false then return #[id]
   if let some (head, object) := localPair? `VERB line then
     if localWord `VERB head then
-      if let `(articleIndentedLine| | $pos:ident $[. $deps:ident]* $_:articlePhraseExport* $_:articleIndentedLine* , $note:term) := object then
+      if let `(articleIndentedLine| | $pos:ident $[. $deps:ident]* $_:articlePhraseExport* $_:articleIndentedLine* $[, $note:term]?) := object then
         if pos.getId == `NOUN && (deps.isEmpty || deps.map (·.getId) == #[`obj]) then
-          if let some id ← memberRoot? note false then return (selectedWordIds head.raw).push id
+          let localModels := phraseModels object.raw
+          if let #[id] := localModels then return (selectedWordIds head.raw).push id
+          unless localModels.isEmpty do Macro.throwErrorAt object "ambiguous object model"
+          if let some review := note then
+            if let some id ← memberRoot? review false then return (selectedWordIds head.raw).push id
   return selectedWordIds line.raw
 
 /-- A coordination of clauses with overt subjects retains each subject and
@@ -4229,7 +4239,7 @@ private def clauseCoordinationMembers? (mapping : Name)
 /-- In a fixed coordination each direct member contributes its own typed words,
 in printing order. Preserve the member boundary even when a member is itself
 a phrase. Never infer a head from a spelling or silently drop a bare member. -/
-private def coordinationModels (mapping : Name) (id : TSyntax `ident)
+private def rawCoordinationModels (mapping : Name) (id : TSyntax `ident)
     (children : Array (TSyntax `articleIndentedLine))
     (resolve : TSyntax `articleIndentedLine → MacroM (Array Ident) := memberBindings) :
     MacroM (Array (Array Ident × TSyntax `term)) := do
@@ -4281,11 +4291,25 @@ private def coordinationModels (mapping : Name) (id : TSyntax `ident)
   if members.size < 2 then Macro.throwErrorAt id "expected at least two coordinated members"
   return members
 
+/-- A common member type is a semantic choice of the enclosing collection.
+Project each actual source member through the existing Lean coercion
+mechanism, before forming the collection, including across editions. -/
+private def coordinationModels (mapping : Name) (id : TSyntax `ident)
+    (children : Array (TSyntax `articleIndentedLine))
+    (resolve : TSyntax `articleIndentedLine → MacroM (Array Ident) := memberBindings)
+    (target : Option (TSyntax `term) := none) :
+    MacroM (Array (Array Ident × TSyntax `term)) := do
+  let members ← rawCoordinationModels mapping id children resolve
+  if let some target := target then
+    members.mapM fun (keys, value) => do return (keys, ← `((↑$value : $target)))
+  else return members
+
 private def fixedCoordination (mapping : Name) (id : TSyntax `ident)
     (children : Array (TSyntax `articleIndentedLine))
-    (resolve : TSyntax `articleIndentedLine → MacroM (Array Ident) := memberBindings) :
+    (resolve : TSyntax `articleIndentedLine → MacroM (Array Ident) := memberBindings)
+    (target : Option (TSyntax `term) := none) :
     MacroM (TSyntax `term) := do
-  let members := (← coordinationModels mapping id children resolve).map (·.2)
+  let members := (← coordinationModels mapping id children resolve target).map (·.2)
   `([$members,*])
 
 /-- A fixed predicate collection can include one named, distributive
@@ -4319,7 +4343,8 @@ private def scopedCoordination (tag : TSyntax `ident)
 the group. Return the members and the qualifier together, without mixing
 the qualifier into the list or selecting a head among multiple bindings. -/
 private def fixedNominalGroup (mapping : Name) (id tag : TSyntax `ident)
-    (children : Array (TSyntax `articleIndentedLine)) : MacroM (TSyntax `term) := do
+    (children : Array (TSyntax `articleIndentedLine)) (target : Option (TSyntax `term) := none) :
+    MacroM (TSyntax `term) := do
   if tag.getId == `NOUN then
     if let some first := children.toList.head? then
       if let `(articleIndentedLine| | $_:ident . $mark:ident $_:articleIndentedLine* $[, $_:term]?) := first then
@@ -4329,9 +4354,9 @@ private def fixedNominalGroup (mapping : Name) (id tag : TSyntax `ident)
           let #[key] := selectedWordIds first.raw |
             Macro.throwErrorAt first "a shared modifier needs exactly one typed value"
           let qualifier := mkIdentFrom key (mapping ++ key.getId)
-          let members ← fixedCoordination mapping id (children.extract 1 children.size)
+          let members ← fixedCoordination mapping id (children.extract 1 children.size) (target := target)
           return ← `(($members, $qualifier))
-  fixedCoordination mapping id children
+  fixedCoordination mapping id children (target := target)
 
 /-- A coordinator contributes its linguistic role only to the immediate
 condition group. Ordinary coordination has no implication for evidence. -/
@@ -4363,7 +4388,7 @@ def collectionLink? (parent child : TSyntax `articleIndentedLine) :
   guard (pos.getId == `CCONJ)
   let `(articleIndentedLine| | $_:ident $[. $_:ident]* $exports:articlePhraseExport* $children:articleIndentedLine* $[, $_:term]?) := parent | none
   let #[id] := exports.filterMap (fun spec => match spec with
-    | `(articlePhraseExport| as $id:ident) => some id
+    | `(articlePhraseExport| as $id:ident $[: $_:term]?) => some id
     | _ => none) | none
   unless flatCollection parent.raw do
     guard (!containsVersionedNode parent.raw && children.any directConjunct)
@@ -4404,14 +4429,6 @@ private def clauseEndpoints (children : TSyntaxArray `articleIndentedLine) :
   let #[focal] := predicates.filter (· != supporting) |
     Macro.throwErrorAt role "expected one focal sibling for the clause relation"
   return some (mkIdentFrom role (`Clause.Linking ++ role.getId), supporting, focal)
-
-/-- Evidence belongs to the marked subtree. The evaluator may refer to its
-readers through a local name, a function or an imported declaration. -/
-private def phraseModels (line : Syntax) : Array Ident :=
-  line[4].getArgs.filterMap fun spec =>
-    match (⟨spec⟩ : TSyntax `articlePhraseExport) with
-    | `(articlePhraseExport| model $id:ident $[: $_:term]? := $_:term) => some id
-    | _ => none
 
 /-- A qualifier may itself contain many bindings. A marked constituent
 with only adjuncts and one lexical head takes its input from the head.
@@ -4546,7 +4563,7 @@ private partial def fixedOperand (line : TSyntax `articleIndentedLine) : MacroM 
   | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $exports:articlePhraseExport* $children:articleIndentedLine* $[, $review:term]?) =>
     if let #[spec] := exports then
       if let `(articlePhraseExport| model $id:ident := $_:term) := spec then return id
-      if let `(articlePhraseExport| as $id:ident) := spec then return id
+      if let `(articlePhraseExport| as $id:ident $[: $_:term]?) := spec then return id
       unless (match spec with | `(articlePhraseExport| export_term $_:ident) => true | _ => false) do
         Macro.throwErrorAt spec "expected one unambiguous phrase operand"
     else unless exports.isEmpty do Macro.throwErrorAt line "multiple phrase operands"
@@ -5060,7 +5077,7 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
     -- A conjunction linking this collection denotes its actual ordered
     -- members. It does not decide how evidence for those members combines.
     let collections := exports.filterMap fun spec => match spec with
-      | `(articlePhraseExport| as $id:ident) => some id
+      | `(articlePhraseExport| as $id:ident $[: $_:term]?) => some id
       | _ => none
     if collections.size > 1 then
       Macro.throwErrorAt line "expected one collection per coordination"
@@ -5146,16 +5163,16 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
       | `(articlePhraseExport| export_term $id:ident) =>
         child ← `(export_term $id => $child)
       | `(articlePhraseExport| condition $[$_:ident]?) => pure ()
-      | `(articlePhraseExport| as $id:ident) =>
+      | `(articlePhraseExport| as $id:ident $[: $target:term]?) =>
         if mapping.isAnonymous then Macro.throwErrorAt id "expected a fixed sentence owner"
         let observed := exports.any (fun spec => spec.raw[0].getAtomVal == "condition")
         -- The condition already resolved a unique member of each subtree.
         -- Use that same binding for lookup, not all the words of its modifiers.
         let values ← if observed then
-          fixedCoordination mapping id children fun c => do
+          fixedCoordination mapping id children (fun c => do
             if let some key ← conditionAnchor? c then return #[mkIdentFrom c key]
-            memberBindings c
-        else fixedNominalGroup mapping id tag (governed.getD children)
+            memberBindings c) target
+        else fixedNominalGroup mapping id tag (governed.getD children) target
         if observed then
           unless grouping.isSome do Macro.throwErrorAt id "missing collection grouping"
           if nested.contains true || selections.any (·.size > 1) then
@@ -5517,9 +5534,10 @@ private def inheritCollectedWords (sources : Array CollectedSource)
 members are present. The fixed and retained paths construct the same values. -/
 private def selectedCoordination (id : Ident)
     (children : Array (TSyntax `articleIndentedLine))
-    (windows : Array (Option (TSyntax `term) × Option (TSyntax `term))) :
+    (windows : Array (Option (TSyntax `term) × Option (TSyntax `term)))
+    (target : Option (TSyntax `term) := none) :
     MacroM SelectedPhrase := do
-  let models := (← coordinationModels .anonymous id children).map fun (keys, value) =>
+  let models := (← coordinationModels .anonymous id children (target := target)).map fun (keys, value) =>
     (keys.map (·.getId), value)
   return ⟨id, none, models.flatMap (·.1), windows, false, none, models⟩
 
@@ -5567,7 +5585,7 @@ private partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articl
   for spec in exports do
     match spec with
     | `(articlePhraseExport| as $id:ident $[: $operandType:term]?) =>
-      if (operandType.isSome || children.any numberedChild) && !numbered then
+      if children.any numberedChild && !numbered then
         Macro.throwErrorAt id "each direct item needs its own source address"
       -- A stable coordination inside a changing sentence still has the
       -- same member boundaries as a fixed sentence. Compose its checked
@@ -5575,12 +5593,15 @@ private partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articl
       if inlineModel && windows.isEmpty && !containsVersionedNode line.raw &&
           children.any directConjunct then
         let value ← fixedCoordination .anonymous id children
+          (target := if numbered then none else operandType)
         bindings := bindings.push ⟨id, some value, selectedMembers (), windows, numbered, operandType, #[]⟩
       else if inlineModel && !numbered && directMemberSequence children &&
           marks.all (fun mark => ![`any, `all, `not].contains mark.getId) &&
           !children.any (fun child => (conditionLink? child).isSome) then
-        bindings := bindings.push (← selectedCoordination id children windows)
+        bindings := bindings.push (← selectedCoordination id children windows operandType)
       else
+        if operandType.isSome && !numbered then
+          Macro.throwErrorAt id "a common member type requires a checked coordination"
         bindings := bindings.push ⟨id, none, selectedMembers (), windows, numbered, operandType, #[]⟩
     | `(articlePhraseExport| model $id:ident $[: $ty:term]? := $rhs:term) =>
       let value ← match ty with
@@ -5769,7 +5790,8 @@ private def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `id
           else if phrase.memberModels.isEmpty then pure reader
           else
             let name := word.name
-            `(($reader).map (Option.map (fun $name:ident => $model)))
+            let sourceType := word.type
+            `(($reader).map (Option.map (fun ($name:ident : $sourceType) => $model)))
         else
           let mut bindings := #[]
           for word in inputs do
@@ -6310,7 +6332,7 @@ private def inferPhraseResult (functions : NameSet) (domains : NameMap QueryDoma
     if !word.output then continue
     let matchesOutput := fun (stx : Syntax) =>
       match (⟨stx⟩ : TSyntax `articlePhraseExport) with
-      | `(articlePhraseExport| as $id:ident) => id.getId == word.name.getId
+      | `(articlePhraseExport| as $id:ident $[: $_:term]?) => id.getId == word.name.getId
       | spec => (operationInput? spec) == some word.name.getId
     if children.any (fun c => (c.raw.find? fun part =>
         operationInput? ⟨part⟩ == some word.name.getId).isSome) then
@@ -6327,7 +6349,7 @@ private def inferPhraseResult (functions : NameSet) (domains : NameMap QueryDoma
       let encloses := fun (stx : Syntax) => Id.run do
         unless stx.isOfKind `CnLaw.Syntax.articleIndentedPhrase do return false
         for spec in stx[4].getArgs do
-          if let `(articlePhraseExport| as $n:ident) := (⟨spec⟩ : TSyntax `articlePhraseExport) then
+          if let `(articlePhraseExport| as $n:ident $[: $_:term]?) := (⟨spec⟩ : TSyntax `articlePhraseExport) then
             if n.getId == parent.name.getId then return (stx.find? matchesOutput).isSome
         return false
       if children.any (fun c => (c.raw.find? encloses).isSome) then
@@ -6584,7 +6606,7 @@ private def inferPhraseResult (functions : NameSet) (domains : NameMap QueryDoma
           return n.getId == key
         if let `(use_term $_:ident as $n:ident => $_:term) := t then
           return n.getId == key
-        if let `(articlePhraseExport| as $n:ident) :=
+        if let `(articlePhraseExport| as $n:ident $[: $_:term]?) :=
             (⟨part⟩ : TSyntax `articlePhraseExport) then return n.getId == key
         return false
       let localInputs := words.filter fun word =>

@@ -27,26 +27,27 @@
 
 ## 在一棵树里表达分句
 
-人工例句「材料齐全的，机关应当登记。」的条件是「材料齐全的」，主句是「机关应当登记」。逗号和句号保留在同一棵树，两个分句是不同子树而不是不同法源。正式条文在唯一的 `| S … source …` 下写这个结构；下面的注记挂在其内部的短语，不写在带 `source` 的句头。下面是可移入正式句内的独立 Lean 片段，用树上已有的 `formalization` 注记接入 Linglib 的分句关系：
+人工例句「经批准，机关应当登记。」的条件是「经批准」，焦点是「机关应当登记」。逗号保留在同一棵树，条件和焦点是同一支配节点下的两个子树。正式条文在唯一的 `| S … source …` 内标注这个结构：
 
 ```lean
-(| VERB
-  | VERB
-    | NOUN "材料"
-    | ADJ "齐全"
-    | PART "的"
+| VERB
+  | S .conditional
+    | ADP "经"
+    | VERB "批准" =>
+        model approval : ObjectId := ⟨"fixture.approval"⟩ =>
+          { explanation := "批准是此处所需证据。" }
   | PUNCT "，"
-  | VERB
+  | VERB model registrationRule := NKind.duty
     | NOUN "机关"
     | AUX "应当"
-    | VERB "登记"
-  | PUNCT "。"
-  , { formalization := fun node => node.withClauseLink .conditional (some 0) (some 2) })
+    | VERB "登记" =>
+        model registration : ObjectId := ⟨"fixture.registration"⟩ =>
+          { explanation := "登记是义务的行为内容。" }
 ```
 
-`withClauseLink` 只标记原节点上的分句关系，不从文字推出法律规则。例中的 `0` 和 `2` 是从零起数的直接子节点，逗号也占一个位置；不要写成整句词序。非对称的关系才有支持与中心方向。必要时才写这两个位置，不因为有逗号就添加链接。底层需要从既有子树构造新节点时才使用 `ClauseTree.linked`；已经有作者树就别用它重新列子树。
+`.conditional` 明确条件关系，支配节点的实际直接子树给出支持与焦点端点；作者不需要再写 `withClauseLink` 的位置编号或重复 `condition`。只有唯一明确的有类型谓词才能自动成为条件；多个可能谓词要求明确组合或语义选择。焦点上的规范效果与实际行为绑定共同生成规则，查询按实际节点论元读取证据。普通定语、宾语、说明或目的从句不能因为句型而默认成为法律适用条件。
 
-[运行夹具](../../../tests/fixtures/authoring/syntax/ArticleExactText.lean)：`lake env lean tests/fixtures/authoring/syntax/ArticleExactText.lean`。它核对整句逐词与标点，并确认人工句法树上的条件链接；它不测试正式条文生成几个法源记录。法律模型仍按实际法源另写；本例不代表现行法。正式条文见[第三十七条第二款](../../../CnLaw/Semantics/Constitution/2-FundamentalRightsAndDuties/037-PersonalFreedom.lean)，其中的条件链接与法律模型分别接受测试。
+实际的第037条第二款采用同一机制，保留三条择一授权路径和独立执行条件。由 [通用作者夹具](../../../tests/fixtures/authoring/syntax/AuthorMinimalArticle.lean) 与 [共用查询夹具](../../../tests/fixtures/authoring/syntax/SharedAdjunct.lean) 验证生成规则、实际查询、同一行为不同主体、错角色及反向挂接。低层 `withClauseLink` 只供构造和测试实际节点，不应要求正式条文重复手写位置。
 
 ## 让条件真正参与模型
 

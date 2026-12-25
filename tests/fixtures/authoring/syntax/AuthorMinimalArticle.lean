@@ -2563,6 +2563,40 @@ formalized_article ambiguousLinkedAuthor retained_from .enacted2020 where
       | VERB model rule := NKind.duty
         | VERB "C" => model act : ObjectId := ⟨"fixture.act"⟩ => { explanation := "Target." }
 
+-- The existing as type annotation projects actual direct members to a common Lean type.
+formalized_article typedCoordinationFixture retained_from .enacted2020 where
+  | S typedGroup source 132 "1"
+    | NOUN as members : Int
+      | NOUN "A" => model first : Nat := 1 => { explanation := "First." }
+      | CCONJ "and"
+      | NOUN "B" .conj => model second : Int := (2 : Int) => { explanation := "Second." }
+#guard typedGroup.members == ([1, 2] : List Int)
+
+-- The explicitly classified action type interprets a typed attributed object
+-- and a direct recipient in one coordinated list, without manual pairing.
+formalized_article qualifiedActionFixture retained_from .enacted2020 where
+  | S qualifiedActions source 133 "1"
+    | VERB as actions : Observation.ClassifiedAction
+      | VERB
+        | VERB "protect" =>
+            model protect : ObjectId := ⟨"fixture.protect"⟩ => { explanation := "Action." }
+        | NOUN model benefit := PropertyAttribution.mk
+          | NOUN .adjunction
+            | NOUN "recipient" =>
+                model recipient : ObjectId := ⟨"fixture.recipient"⟩ => { explanation := "Recipient." }
+            | PART "of", { explanation := "Relation.", value := .fromSyntax }
+          | NOUN "life" =>
+              model life : ObjectId := ⟨"fixture.life"⟩ => { explanation := "Detail." }
+      | CCONJ "and"
+      | VERB .conj
+        | VERB "help" =>
+            model help : ObjectId := ⟨"fixture.help"⟩ => { explanation := "Action." }
+        | NOUN "family" =>
+            model family : ObjectId := ⟨"fixture.family"⟩ => { explanation := "Recipient." }
+#guard qualifiedActions.actions ==
+  [⟨qualifiedActions.protect, qualifiedActions.recipient, some qualifiedActions.life⟩,
+   ⟨qualifiedActions.help, qualifiedActions.family, none⟩]
+
 end CnLaw.AuthorMinimalArticle
 
 namespace CnLaw.MovingCitation
@@ -2694,6 +2728,18 @@ formalized_article lexicalNames retained_from .enacted2020 where
     (ask .enacted2020 20210101 true).isNone &&
     (ask .amended2021 20201231 true).isNone &&
     (ask .amended2021 20210101 false).isNone
+
+-- The same typed projection applies to the selected edition, not a fixed list.
+formalized_article typedChanging retained_from .enacted2020 where
+  | S typedMembers source 55 "1"
+      ({ conclusion := "Typed edition members.", scopeNote := "Use active nodes.", value := some members })
+    | NOUN as members : Int
+      | NOUN "A" => model first : Nat := 1 => { explanation := "First." }
+      | NOUN "B" .conj => model second : Int := (2 : Int) => { explanation := "Second." }
+      | NOUN "C" .conj retained_from .amended2021 =>
+          model third : Nat := 3 => { explanation := "Third." }
+#guard (typedMembers.modelAt .enacted2020).any fun result => result.expected == ([1,2] : List Int)
+#guard (typedMembers.modelAt .amended2021).any fun result => result.expected == ([1,2,3] : List Int)
 
 end CnLaw.MovingCitation
 

@@ -992,12 +992,35 @@ def Observation.qualifiedMembers
     (rule.effect, member, rule.activeStatus (scope, classification,
       Observation.read (qualification, member) observe))
 
+/-- A classified action has a recipient and may concern a separate object.
+The recipient is not an automatic interpretation of every nominal modifier;
+a collection explicitly selects this common legal member type. -/
+structure Observation.ClassifiedAction where
+  action : ObjectId
+  recipient : ObjectId
+  detail : Option ObjectId
+  deriving DecidableEq
+
+instance : Coe (ObjectId × ObjectId) Observation.ClassifiedAction :=
+  ⟨fun (action, recipient) => ⟨action, recipient, none⟩⟩
+
+/-- A qualified object is already interpreted by its own nominal model.
+In the explicitly classified action reading its attributed recipient supplies
+the class and the focal object remains the independent detail. -/
+instance : Coe (ObjectId × Objects.PropertyAttribution ObjectId ObjectId)
+    Observation.ClassifiedAction :=
+  ⟨fun (action, target) => ⟨action, target.property, some target.subject⟩⟩
+
+instance : Observation Observation.ClassifiedAction
+    (ObjectId → ObjectId → Option ObjectId → FactStatus) where
+  read member evidence := evidence member.action member.recipient member.detail
+
 /-- Read the eligibility of each action's own classified recipient. Details
 of performance are preserved on the source action and do not decide eligibility. -/
-abbrev Observation.classifiedActions [Observation Class Reader]
-    (actions : List (Action × Class × Detail)) (scope : FactStatus) (eligible : Reader) :
-    List (Action × FactStatus) :=
-  Observation.forMembers scope actions (fun (action, category, _) => (action, category)) eligible
+abbrev Observation.classifiedActions
+    (actions : List Observation.ClassifiedAction) (scope : FactStatus)
+    (eligible : ObjectId → FactStatus) : List (ObjectId × FactStatus) :=
+  Observation.forMembers scope actions (fun member => (member.action, member.recipient)) eligible
 
 /-- An observed action governing source-ordered groups of named members. -/
 structure Observation.Grouped where

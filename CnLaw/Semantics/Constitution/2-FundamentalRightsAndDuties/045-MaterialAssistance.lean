@@ -182,12 +182,12 @@ formalized_article article45
       | NOUN "社会" .conj =>
           model supporterSociety := protectRetiredLife.society =>
             { explanation := "社会作为另一来源，不预先指定某一社会组织或给付数额。" }
-    | VERB as services model serviceDuty : NKind := .duty  -- AI 层级原文：动词短语｜保障残废军人的生活，抚恤烈士家属，优待军人家属
+    | VERB as services : Observation.ClassifiedAction model serviceDuty : NKind := .duty  -- AI 层级原文：动词短语｜保障残废军人的生活，抚恤烈士家属，优待军人家属
       | VERB  -- AI 层级原文：动词短语｜保障残废军人的生活
         | VERB "保障" =>
             model support : ObjectId := ⟨"cn.constitution.art45.support"⟩ =>
               { explanation := "保障相应群体生活。" }
-        | NOUN  -- AI 层级原文：名词短语｜残废军人的生活
+        | NOUN model livingRecipient := PropertyAttribution.mk  -- AI 层级原文：名词短语｜残废军人的生活
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜残废军人的
             | NOUN "残废军人" =>
                 model disabledServiceMember : ObjectId := ⟨"cn.constitution.art45.disabledServiceMember"⟩ =>
@@ -197,9 +197,6 @@ formalized_article article45
           | NOUN "生活" =>
               model livelihood : ObjectId := ⟨"cn.constitution.art45.livelihood"⟩ =>
                 { explanation := "生活是保障的对象，不在本句给出定额。" }
-        , { formalization := fun node =>
-            model supportService : (ObjectId × ObjectId × Option ObjectId) := (servicesForMilitaryFamilies.support, servicesForMilitaryFamilies.disabledServiceMember,
-                some servicesForMilitaryFamilies.livelihood) => node }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜抚恤烈士家属
         | VERB "抚恤" =>
@@ -208,8 +205,6 @@ formalized_article article45
         | NOUN "烈士家属" =>
             model martyrFamily : ObjectId := ⟨"cn.constitution.art45.martyrFamily"⟩ =>
               { explanation := "资格须依法核定，不以军人家属身份直接替代。" }
-        , { formalization := fun node =>
-            model bereavementService : (ObjectId × ObjectId × Option ObjectId) := (servicesForMilitaryFamilies.bereavementSupport, servicesForMilitaryFamilies.martyrFamily, none) => node }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜优待军人家属
         | VERB "优待" =>
@@ -218,15 +213,13 @@ formalized_article article45
         | NOUN "军人家属" =>
             model serviceFamily : ObjectId := ⟨"cn.constitution.art45.serviceFamily"⟩ =>
               { explanation := "与前一项的烈士家属区分，不假定互斥。" }
-        , { formalization := fun node =>
-            model preferentialService : (ObjectId × ObjectId × Option ObjectId) := (servicesForMilitaryFamilies.preferentialCare, servicesForMilitaryFamilies.serviceFamily, none) => node }
       , { formalization := fun node =>
           model servicesAt :=
             (fun (event person : ObjectId) (scope : FactStatus)
                 (eligible : ObjectId → ObjectId → ObjectId → FactStatus)
                 (performed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → Option ObjectId → FactStatus) =>
-              services.map fun (service : ObjectId × ObjectId × Option ObjectId) =>
-                (service.1, scope.and (Observation.inOccurrence (event, person) service.2.1 eligible),
+              services.map fun service =>
+                (service.action, scope.and (Observation.inOccurrence (event, person) service.recipient eligible),
                   Observation.forMembers .established serviceProviders
                     (fun provider => (provider, (event, person, provider, service))) performed)) => node }
     | PUNCT "。"
@@ -547,8 +540,8 @@ open developAssistanceSystems (insurance relief)
 open servicesForMilitaryFamilies (support disabledServiceMember livelihood bereavementSupport martyrFamily
   preferentialCare serviceFamily)
 #guard servicesForMilitaryFamilies.services ==
-  [(support,disabledServiceMember,some livelihood),(bereavementSupport,martyrFamily,none),
-   (preferentialCare,serviceFamily,none)]
+  [⟨support,disabledServiceMember,some livelihood⟩,⟨bereavementSupport,martyrFamily,none⟩,
+   ⟨preferentialCare,serviceFamily,none⟩]
 #guard [disabledServiceMember, martyrFamily, serviceFamily].eraseDups.length == 3 &&
   [support, bereavementSupport, preferentialCare].eraseDups.length == 3
 #guard servicesForMilitaryFamilies.serviceProviders ==
