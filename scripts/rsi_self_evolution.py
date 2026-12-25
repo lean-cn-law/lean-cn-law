@@ -55,6 +55,17 @@ QUEUE_JSON_END = "<!-- agent-queue-json:end -->"
 AGENDA_START = "<!-- evolution-agenda:start -->"
 AGENDA_END = "<!-- evolution-agenda:end -->"
 STALE_DRAFT_REMINDER_MARKER = "<!-- stale-draft-reminder -->"
+DUPLICATE_BOT_MARKER = "<!-- pr-governance:duplicates -->"
+DUPLICATE_BOT_LOGINS: frozenset[str] = frozenset({"github-actions", "github-actions[bot]"})
+SHARED_AGENT_APP_LOGINS: frozenset[str] = frozenset({"lean-cn-law-agent", "lean-cn-law-agent[bot]"})
+_DUP_INCOMPLETE_MARKERS: tuple[str, ...] = ("本次重叠检索未完整完成", "未完整完成")
+_DUP_MATCH_BULLET_RE = re.compile(r"(?m)^\s*-\s+#(\d+)\b")
+_SINGLE_ARTICLE_TITLE_RE = re.compile(
+    r"第\s*([0-9]+)(?:\s*(?:[、,，/与和及]\s*([0-9]+))|\s*条\s*之\s*[0-9一二两三四五六七八九十]+(?:\s*[、,，/与和及]\s*之\s*[0-9一二两三四五六七八九十]+)*)?\s*条?"
+)
+_WIDE_RANGE_ARTICLE_RE = re.compile(r"第\s*(\d+)\s*(?:[—–\-~～]|至|到)\s*(\d+)\s*条")
+_MICRO_PR_EXEMPT_TITLE_RE = re.compile(r"^(?:fix|refactor|docs|test|chore|perf)\b|^feat\(\s*findings\s*\)", re.I)
+_MICRO_PR_EXEMPT_LABELS: frozenset[str] = frozenset({"kind:defect", "kind:bug", "kind:infra", "kind:legal-review"})
 
 EMERGING_CLUSTER = "新涌现演进信号（待提炼新方向）"
 
@@ -1177,6 +1188,226 @@ _IGNORED_CONCLUSIONS: frozenset[str] = frozenset({"", "cancelled", "skipped", "n
 _PRIORITY_ORDER: dict[str, int] = {"P0": 0, "P1": 1, "P2": 2}
 
 
+def analyze_governance_bot_health(
+    open_prs: Sequence[dict[str, Any]],
+    *,
+    merged_prs: Sequence[dict[str, Any]] | None = None,
+    closed_prs: Sequence[dict[str, Any]] | None = None,
+    open_set_complete: bool = True,
+    incomplete_ratio_threshold: float = 0.25,
+    min_samples: int = 3,
+    stale_pr_threshold: int = 3,
+    median_match_threshold: float = 6.0,
+    noisy_pr_threshold: int = 5,
+    noisy_match_cutoff: int = 8,
+) -> dict[str, Any]:
+    """Audit live output quality of `pr-governance:duplicates` bot comments.
+
+    Catches silent degradations where the GitHub Actions workflow exits green
+    (`conclusion == success`) while the bot emits 100% incomplete sweeps,
+    freezes stale references to merged/closed PRs, or floods PR threads with
+    high-noise match walls.
+    """
+    open_pr_numbers: set[int] = {
+        int(pr["number"]) for pr in open_prs if isinstance(pr.get("number"), int)
+    }
+    known_closed_numbers: set[int] = {
+        int(pr["number"])
+        for group in (merged_prs or (), closed_prs or ())
+        for pr in group
+        if isinstance(pr.get("number"), int)
+    }
+
+    seen_prs: set[int] = set()
+    comments_sampled = 0
+    open_pr_comments = 0
+    incomplete_count = 0
+    stale_ref_prs: list[int] = []
+    stale_ref_count = 0
+    match_counts: list[int] = []
+    noisy_prs: list[int] = []
+
+    def _inspect_group(prs: Sequence[dict[str, Any]], *, is_open_group: bool) -> None:
+        nonlocal comments_sampled, open_pr_comments, incomplete_count, stale_ref_count
+        for pr in prs:
+            num = pr.get("number")
+            if not isinstance(num, int) or num in seen_prs:
+                continue
+            dup_body: str | None = None
+            for cm in reversed(pr.get("comments") or []):
+                author = str(cm.get("author") or "").strip().casefold()
+                body = str(cm.get("body") or "")
+                if author in DUPLICATE_BOT_LOGINS and body.startswith(DUPLICATE_BOT_MARKER):
+                    dup_body = body
+                    break
+            if dup_body is None:
+                continue
+            seen_prs.add(num)
+            comments_sampled += 1
+            if is_open_group:
+                open_pr_comments += 1
+            if any(marker in dup_body for marker in _DUP_INCOMPLETE_MARKERS):
+                incomplete_count += 1
+            refs = [int(m) for m in _DUP_MATCH_BULLET_RE.findall(dup_body)]
+            if refs:
+                match_counts.append(len(refs))
+                if len(refs) >= noisy_match_cutoff:
+                    noisy_prs.append(num)
+            if is_open_group and refs:
+                stale_here = [
+                    r for r in refs
+                    if r in known_closed_numbers or (open_set_complete and r not in open_pr_numbers)
+                ]
+                if stale_here:
+                    stale_ref_prs.append(num)
+                    stale_ref_count += len(stale_here)
+
+    _inspect_group(open_prs, is_open_group=True)
+    _inspect_group(merged_prs or (), is_open_group=False)
+    _inspect_group(closed_prs or (), is_open_group=False)
+
+    incomplete_ratio = round(incomplete_count / comments_sampled, 3) if comments_sampled else 0.0
+    median_matches = round(float(statistics.median(match_counts)), 1) if match_counts else 0.0
+    max_matches = max(match_counts) if match_counts else 0
+
+    incomplete_degraded = (
+        comments_sampled >= min_samples and incomplete_ratio >= incomplete_ratio_threshold
+    )
+    stale_frozen_degraded = len(stale_ref_prs) >= stale_pr_threshold
+    noise_degraded = len(match_counts) >= min_samples and (
+        median_matches >= median_match_threshold or len(noisy_prs) >= noisy_pr_threshold
+    )
+    reasons: list[str] = []
+    if incomplete_degraded:
+        pct = round(incomplete_ratio * 100.0, 1)
+        reasons.append(f"未完整完成 {incomplete_count}/{comments_sampled} ({pct}%)")
+    if stale_frozen_degraded:
+        reasons.append(f"{len(stale_ref_prs)} 个开放 PR 挂死 {stale_ref_count} 条已合/已关引用")
+    if noise_degraded:
+        reasons.append(f"单条中位命中 {median_matches:g} 条（最高 {max_matches} 条，{len(noisy_prs)} 条 >= {noisy_match_cutoff} 行）")
+
+    return {
+        "comments_sampled": comments_sampled,
+        "open_pr_comments": open_pr_comments,
+        "incomplete_count": incomplete_count,
+        "incomplete_ratio": incomplete_ratio,
+        "stale_ref_prs": sorted(stale_ref_prs),
+        "stale_ref_count": stale_ref_count,
+        "median_matches": median_matches,
+        "max_matches": max_matches,
+        "noisy_prs": sorted(noisy_prs),
+        "incomplete_degraded": incomplete_degraded,
+        "stale_frozen_degraded": stale_frozen_degraded,
+        "noise_degraded": noise_degraded,
+        "degraded": incomplete_degraded or stale_frozen_degraded or noise_degraded,
+        "reasons": reasons,
+    }
+
+
+def _load_statute_title_matcher(repo_root: Path) -> tuple[re.Pattern[str], dict[str, tuple[str, str]]] | None:
+    idx_path = repo_root / "reports" / "national_300_skeleton_index.json"
+    if not idx_path.is_file():
+        return None
+    try:
+        data = json.loads(idx_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    aliases: dict[str, tuple[str, str]] = {}
+    for law in data.get("statutes") or []:
+        if not isinstance(law, dict):
+            continue
+        law_id = str(law.get("law_id") or "")
+        short_title = str(law.get("short_title") or "")
+        title_zh = str(law.get("title_zh") or "")
+        if not law_id or not short_title:
+            continue
+        for name in (title_zh, short_title):
+            if name:
+                aliases.setdefault(name, (law_id, short_title))
+    if not aliases:
+        return None
+    pattern = re.compile(
+        r"(?<![A-Za-z0-9_])(?:" + "|".join(map(re.escape, sorted(aliases, key=len, reverse=True))) + ")"
+    )
+    return pattern, aliases
+
+
+def _is_narrow_single_statute_micro_pr(title: str, labels: set[str]) -> bool:
+    if labels & _MICRO_PR_EXEMPT_LABELS:
+        return False
+    if _MICRO_PR_EXEMPT_TITLE_RE.search(title.strip()):
+        return False
+    for m in _WIDE_RANGE_ARTICLE_RE.finditer(title):
+        start, end = int(m.group(1)), int(m.group(2))
+        if end - start >= 2:
+            return False
+    return bool(_SINGLE_ARTICLE_TITLE_RE.search(title))
+
+
+def analyze_micro_pr_bursts(
+    open_prs: Sequence[dict[str, Any]],
+    *,
+    repo_root: Path = ROOT,
+    min_burst: int = 5,
+    statute_matcher: tuple[re.Pattern[str], dict[str, tuple[str, str]]] | None = None,
+) -> list[dict[str, Any]]:
+    """Detect concentrated same-author single-article micro-PR bursts on one statute.
+
+    Exempts Draft PRs, shared app accounts, independent defect proofs, and bug/infra
+    fixes per AGENTS.md Art. 4.2.
+    """
+    matcher = statute_matcher if statute_matcher is not None else _load_statute_title_matcher(repo_root)
+    if matcher is None:
+        return []
+    pattern, aliases = matcher
+    buckets: dict[tuple[str, str], dict[str, Any]] = {}
+    for pr in open_prs:
+        if pr.get("isDraft"):
+            continue
+        head_ref = str(pr.get("headRefName") or "")
+        if head_ref.startswith("bot/"):
+            continue
+        author = str(pr.get("author") or "").strip()
+        author_key = author.casefold()
+        if not author_key or author_key in SHARED_AGENT_APP_LOGINS or author_key in DUPLICATE_BOT_LOGINS:
+            continue
+        title = str(pr.get("title") or "")
+        labels = set(pr.get("labels") or [])
+        if not _is_narrow_single_statute_micro_pr(title, labels):
+            continue
+        masked = title.replace("宪法相关法", " ")
+        found_laws: dict[str, str] = {}
+        for m in pattern.finditer(masked):
+            law_id, short_title = aliases[m.group()]
+            found_laws.setdefault(law_id, short_title)
+        if len(found_laws) != 1:
+            continue
+        law_id, short_title = next(iter(found_laws.items()))
+        key = (author_key, law_id)
+        entry = buckets.setdefault(
+            key,
+            {"author": author, "law_id": law_id, "law_name": short_title, "pr_numbers": []},
+        )
+        num = pr.get("number")
+        if isinstance(num, int):
+            entry["pr_numbers"].append(num)
+    bursts: list[dict[str, Any]] = []
+    for entry in buckets.values():
+        nums = sorted(set(entry["pr_numbers"]))
+        if len(nums) >= min_burst:
+            bursts.append(
+                {
+                    "author": entry["author"],
+                    "law_id": entry["law_id"],
+                    "law_name": entry["law_name"],
+                    "count": len(nums),
+                    "pr_numbers": nums,
+                }
+            )
+    bursts.sort(key=lambda b: (-b["count"], b["law_id"], b["author"]))
+    return bursts
+
+
 def analyze_workflow_health(workflows_with_runs: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
     """Classify active `.github/workflows/*.yml` health on main/scheduled runs.
 
@@ -1479,6 +1710,8 @@ def build_agent_evolution_queue(
     rework_telemetry: dict[str, Any] | None = None,
     structured_specs: Sequence[dict[str, Any]] | None = None,
     durable_followups: Sequence[dict[str, Any]] | None = None,
+    governance_bot_health: dict[str, Any] | None = None,
+    micro_pr_bursts: Sequence[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     """Compile verified repo signals into a concrete, deduplicated P0/P1/P2 Agent task queue."""
     pulse = repo_pulse or {}
@@ -1532,6 +1765,19 @@ def build_agent_evolution_queue(
             f"已过期 {-int(tw['days_left'])} 天（expires_on={tw['expires_on']}，残留 {tw['pr_count']} 条记录）",
             "清退过期过渡清单与死代码/旧单测引用，同步更新 Skill 文档且全量单测绿灯",
             "从 origin/main 开独立小 PR 做减法清退",
+        )
+
+    gov_bot = governance_bot_health or {}
+    if gov_bot.get("degraded"):
+        reasons_txt = " · ".join(gov_bot.get("reasons") or [])
+        add(
+            "P1-GOV-BOT-DEGRADED",
+            "P1",
+            "governance_bot_degraded",
+            "scripts/repo_rsi_digest.py（PR Governance 跨 PR 撞题检查）",
+            f"工作流绿灯但产出静默降级（抽检 {gov_bot['comments_sampled']} 条撞题评论：{reasons_txt}）",
+            "修复分页截断/评论冻结并按条文粒度降噪，使抽检未完整率 <25%、开放 PR 僵死引用清零且单条中位命中 <6",
+            "排查 find_path_overlaps / sync_duplicate_comment / report_duplicate_work 并补回归单测",
         )
 
     bot_dl = analysis.get("bot_thread_deadlocks") or []
@@ -1765,6 +2011,22 @@ def build_agent_evolution_queue(
             "维护者顺手答复收拢",
         )
 
+    bursts = list(micro_pr_bursts or [])
+    if bursts:
+        top_bursts = ", ".join(
+            f"{b['author']}/《{b['law_name']}》({b['count']}个)" for b in bursts[:4]
+        )
+        sample_prs = ", ".join(f"#{n}" for n in bursts[0]["pr_numbers"][:5])
+        add(
+            "P2-MICRO-PR-BATCH",
+            "P2",
+            "micro_pr_burst",
+            top_bursts,
+            f"检测到 {len(bursts)} 组同作者同法单条微 PR 集中开放（例：{sample_prs} 等），易放大审查与撞题通知开销",
+            "依据 AGENTS.md 第四条第 2 款，建议后续按章、节或专题合批提交（独立缺陷证明与定向修补除外）",
+            "维护者或部门负责人温和提醒作者后续合批，不强制关闭已开有效 PR",
+        )
+
     dl = analysis.get("draft_lifecycle") or {}
     warn_close = len(dl.get("stale_warn_eligible") or []) + len(dl.get("stale_close_eligible") or [])
     if warn_close:
@@ -1832,6 +2094,21 @@ def render_agent_queue_markdown(
         )
     if tel.get("workflows_total"):
         tel_bits.append(f"**主干工作流**：{tel.get('workflows_healthy', 0)}/{tel['workflows_total']} 正常")
+    gov_tel = tel.get("governance_bot") or {}
+    if gov_tel.get("comments_sampled"):
+        if gov_tel.get("degraded"):
+            tel_bits.append(
+                f"**治理机器人产出**：静默降级（抽检 {gov_tel['comments_sampled']} 条撞题评论：{' · '.join(gov_tel.get('reasons') or [])}）"
+            )
+        else:
+            pct = round(float(gov_tel.get("incomplete_ratio", 0.0)) * 100.0, 1)
+            tel_bits.append(
+                f"**治理机器人产出**：正常（抽检 {gov_tel['comments_sampled']} 条撞题评论 · 未完整 {pct}% · 僵死引用 {len(gov_tel.get('stale_ref_prs') or [])} · 中位命中 {gov_tel.get('median_matches', 0):g}）"
+            )
+    burst_tel = tel.get("micro_pr_bursts") or []
+    if burst_tel:
+        summary = "、".join(f"{b['author']}/《{b['law_name']}》{b['count']}个" for b in burst_tel[:3])
+        tel_bits.append(f"**单条微 PR 聚集**：{summary}")
     if tel_bits:
         lines.append("### 全仓宏观遥测（供大局观发现参考）")
         lines.append("")
@@ -2898,6 +3175,8 @@ def build_macro_telemetry(
     ci_telemetry: dict[str, Any] | None = None,
     rework_telemetry: dict[str, Any] | None = None,
     durable_followups: Sequence[dict[str, Any]] | None = None,
+    governance_bot_health: dict[str, Any] | None = None,
+    micro_pr_bursts: Sequence[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     pulse = repo_pulse or {}
     wf_health = list(workflow_health or [])
@@ -2911,6 +3190,8 @@ def build_macro_telemetry(
         "defects": pulse.get("defects"),
         "workflows_healthy": len(wf_health) - broken_wf,
         "workflows_total": len(wf_health),
+        "governance_bot": governance_bot_health or {},
+        "micro_pr_bursts": list(micro_pr_bursts or []),
         "durable_followups": {
             "open_total": len(open_fups),
             "open_law": sum(1 for x in open_fups if x.get("kind") == "law_followup"),
@@ -2931,6 +3212,8 @@ def write_agent_queue_snapshot(
     ci_telemetry: dict[str, Any] | None = None,
     rework_telemetry: dict[str, Any] | None = None,
     durable_followups: Sequence[dict[str, Any]] | None = None,
+    governance_bot_health: dict[str, Any] | None = None,
+    micro_pr_bursts: Sequence[dict[str, Any]] | None = None,
 ) -> dict[str, str]:
     """Write machine-first queue.json, queue.md, followups.json, followups.md, and README.md."""
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -2945,6 +3228,8 @@ def write_agent_queue_snapshot(
         ci_telemetry=ci_telemetry,
         rework_telemetry=rework_telemetry,
         durable_followups=fup_items,
+        governance_bot_health=governance_bot_health,
+        micro_pr_bursts=micro_pr_bursts,
     )
 
     payload = {
@@ -3026,7 +3311,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", default=DEFAULT_REPO, help="Target owner/repo")
     parser.add_argument("--repo-root", type=Path, default=ROOT, help="Local repository root for snapshot pulse")
-    parser.add_argument("--max-prs", type=int, default=200, help="Max open PRs to inspect")
+    parser.add_argument("--max-prs", type=int, default=400, help="Max open PRs to inspect")
     parser.add_argument("--merged-pr-limit", type=int, default=40, help="Recent merged PRs to harvest evolution signals & one-shot rate from")
     parser.add_argument("--promote-threshold", type=int, default=2, help="Distinct PRs required for PROMOTE_TO_INFRA_PR")
     parser.add_argument(
@@ -3181,6 +3466,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     followup_closures = extract_followup_closures(all_recent_prs)
     clusters = cluster_suggestions(suggestions, promote_threshold=args.promote_threshold)
     analysis = analyze_collaboration_friction(open_prs, now_utc=now_utc)
+    governance_bot_health = analyze_governance_bot_health(
+        open_prs,
+        merged_prs=merged_prs,
+        closed_prs=closed_prs,
+        open_set_complete=len(open_prs) < args.max_prs,
+    )
+    micro_pr_bursts = analyze_micro_pr_bursts(open_prs, repo_root=args.repo_root)
     repo_pulse = collect_repo_evolution_pulse(args.repo_root, now_utc=now_utc)
     community = analyze_community_ecosystem(ecosystem_raw, now_utc=now_utc, open_prs=open_prs)
 
@@ -3199,6 +3491,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             ci_telemetry=ci_telemetry,
             rework_telemetry=rework_telemetry,
             durable_followups=merged_fups,
+            governance_bot_health=governance_bot_health,
+            micro_pr_bursts=micro_pr_bursts,
         )
         compiled_queue = build_agent_evolution_queue(
             analysis,
@@ -3210,6 +3504,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             rework_telemetry=rework_telemetry,
             structured_specs=structured_specs,
             durable_followups=merged_fups,
+            governance_bot_health=governance_bot_health,
+            micro_pr_bursts=micro_pr_bursts,
         )
         return (merged_fups, tel, compiled_queue)
 
@@ -3232,6 +3528,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 ci_telemetry=ci_telemetry,
                 rework_telemetry=rework_telemetry,
                 durable_followups=merged_fups,
+                governance_bot_health=governance_bot_health,
+                micro_pr_bursts=micro_pr_bursts,
             )
             return (merged_fups, tel, compiled_queue)
 
@@ -3289,6 +3587,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             ci_telemetry=ci_telemetry,
             rework_telemetry=rework_telemetry,
             durable_followups=durable_followups,
+            governance_bot_health=governance_bot_health,
+            micro_pr_bursts=micro_pr_bursts,
         )
 
     markdown = render_radar_markdown(
@@ -3326,6 +3626,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             "workflow_health": workflow_health,
             "ci_telemetry": ci_telemetry,
             "rework_telemetry": rework_telemetry,
+            "governance_bot_health": governance_bot_health,
+            "micro_pr_bursts": micro_pr_bursts,
             "telemetry": telemetry,
             "structured_specs": structured_specs,
             "durable_followups": durable_followups,

@@ -1182,6 +1182,141 @@ class PreflightParityAndWorkflowSafetyTests(unittest.TestCase):
                 {item_a["id"], item_b["id"], item_c["id"]},
             )
 
+    def test_governance_bot_health_detects_silent_degradation_and_clears_when_healthy(self) -> None:
+        # Simulate the real green-workflow silent degradation:
+        # 4 open PRs with duplicate-bot comments that are 100% incomplete,
+        # contain stale references to merged/closed PRs, and list 8+ matches.
+        noisy_lines = "\n".join(f"- #{2000 + i}：同一部法律 《刑法》" for i in range(9))
+        degraded_body = (
+            f"{rse.DUPLICATE_BOT_MARKER}\n### 跨 PR 撞题检查\n\n"
+            f"{noisy_lines}\n\n"
+            "注意：本次重叠检索未完整完成，以上为已发现的部分结果。\n"
+        )
+        open_prs = [
+            {
+                "number": 3900 + i,
+                "isDraft": False,
+                "author": "alice",
+                "title": f"feat(criminal): 核验刑法第{250 + i}条",
+                "comments": [{"author": "github-actions", "body": degraded_body}],
+            }
+            for i in range(5)
+        ]
+        health = rse.analyze_governance_bot_health(open_prs, open_set_complete=True)
+        self.assertTrue(health["degraded"])
+        self.assertTrue(health["incomplete_degraded"])
+        self.assertTrue(health["stale_frozen_degraded"])
+        self.assertTrue(health["noise_degraded"])
+        self.assertEqual(health["comments_sampled"], 5)
+        self.assertEqual(health["incomplete_ratio"], 1.0)
+        self.assertEqual(len(health["stale_ref_prs"]), 5)
+        self.assertEqual(health["median_matches"], 9.0)
+
+        # Fail-closed stale check when open_set_complete=False: unknown PRs are NOT
+        # flagged as stale unless explicitly present in merged_prs/closed_prs.
+        health_partial = rse.analyze_governance_bot_health(
+            open_prs, merged_prs=[{"number": 2000, "comments": []}], open_set_complete=False
+        )
+        self.assertEqual(health_partial["stale_ref_count"], 5)  # only #2000 confirmed merged
+        health_partial_none = rse.analyze_governance_bot_health(open_prs, open_set_complete=False)
+        self.assertEqual(health_partial_none["stale_ref_count"], 0)
+        self.assertFalse(health_partial_none["stale_frozen_degraded"])
+
+        # Wire into queue & telemetry markdown
+        an = rse.analyze_collaboration_friction([], now_utc=NOW)
+        q = rse.build_agent_evolution_queue(an, [], governance_bot_health=health)
+        ids = [t["id"] for t in q]
+        self.assertIn("P1-GOV-BOT-DEGRADED", ids)
+        tel = rse.build_macro_telemetry(governance_bot_health=health)
+        md = rse.render_agent_queue_markdown(q, generated_at=NOW.isoformat(), telemetry=tel)
+        self.assertIn("P1-GOV-BOT-DEGRADED", md)
+        self.assertIn("静默降级", md)
+
+        # Healthy comments (complete, live open refs only, 1 match each) must stay clean.
+        healthy_open = [
+            {
+                "number": 4000 + i,
+                "isDraft": False,
+                "author": "bob",
+                "title": "docs: update",
+                "comments": [
+                    {
+                        "author": "github-actions[bot]",
+                        "body": f"{rse.DUPLICATE_BOT_MARKER}\n### 跨 PR 撞题检查\n\n- #{4000 + ((i + 1) % 4)}：同路径修改 1 个文件\n",
+                    }
+                ],
+            }
+            for i in range(4)
+        ]
+        healthy = rse.analyze_governance_bot_health(healthy_open, open_set_complete=True)
+        self.assertFalse(healthy["degraded"])
+        self.assertEqual(healthy["stale_ref_count"], 0)
+        self.assertEqual(healthy["incomplete_count"], 0)
+        self.assertEqual(healthy["median_matches"], 1.0)
+        q_ok = rse.build_agent_evolution_queue(an, [], governance_bot_health=healthy)
+        self.assertNotIn("P1-GOV-BOT-DEGRADED", [t["id"] for t in q_ok])
+
+    def test_micro_pr_burst_detection_respects_exemptions_and_batches(self) -> None:
+        # 5 single-article Criminal Law PRs by one human author -> burst detected.
+        # Wide chapter ranges, Drafts, defect fixes, and shared app account -> exempt.
+        open_prs = [
+            {
+                "number": 3910 + i,
+                "isDraft": False,
+                "author": "alice",
+                "headRefName": f"feat/crim-{i}",
+                "labels": ["dept:criminal", "kind:formalization"],
+                "title": f"feat(criminal): 核验刑法第{250 + i}条某罪",
+            }
+            for i in range(5)
+        ] + [
+            # Wide chapter batches (NOT single-article micro PRs)
+            {
+                "number": 3950 + i,
+                "isDraft": False,
+                "author": "bob",
+                "headRefName": f"feat/batch-{i}",
+                "labels": ["dept:economic", "kind:formalization"],
+                "title": f"feat(economic): 核验《反垄断法》规则（第{1 + i * 10}—{10 + i * 10}条）",
+            }
+            for i in range(5)
+        ] + [
+            # Independent defect proofs / fixes (exempt per AGENTS.md Art. 4.2)
+            {
+                "number": 3960 + i,
+                "isDraft": False,
+                "author": "carol",
+                "headRefName": f"fix/defect-{i}",
+                "labels": ["dept:criminal", "kind:defect"],
+                "title": f"feat(findings): 核验刑法第{100 + i}条漏洞",
+            }
+            for i in range(5)
+        ] + [
+            # Shared multi-contributor app account (exempt from single-author grouping)
+            {
+                "number": 3970 + i,
+                "isDraft": False,
+                "author": "lean-cn-law-agent",
+                "headRefName": f"agent/crim-{i}",
+                "labels": ["dept:criminal", "kind:formalization"],
+                "title": f"feat(criminal): 核验刑法第{300 + i}条",
+            }
+            for i in range(5)
+        ]
+        bursts = rse.analyze_micro_pr_bursts(open_prs)
+        self.assertEqual(len(bursts), 1)
+        self.assertEqual(bursts[0]["author"], "alice")
+        self.assertEqual(bursts[0]["law_name"], "刑法")
+        self.assertEqual(bursts[0]["count"], 5)
+
+        an = rse.analyze_collaboration_friction([], now_utc=NOW)
+        q = rse.build_agent_evolution_queue(an, [], micro_pr_bursts=bursts)
+        self.assertIn("P2-MICRO-PR-BATCH", [t["id"] for t in q])
+        tel = rse.build_macro_telemetry(micro_pr_bursts=bursts)
+        md = rse.render_agent_queue_markdown(q, generated_at=NOW.isoformat(), telemetry=tel)
+        self.assertIn("单条微 PR 聚集", md)
+        self.assertIn("alice/《刑法》5个", md)
+
 
 if __name__ == "__main__":
     unittest.main()
