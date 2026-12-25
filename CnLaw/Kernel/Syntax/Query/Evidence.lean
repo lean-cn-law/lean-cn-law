@@ -166,20 +166,23 @@ attachment geometry for a nominal or its modifier. A coordinated modifier
 contributes one edge per actual member, all owned by its governing head. -/
 def ClauseTree.nominalFrames (part : ClauseTree Component) :
     Option (List SourceNominalFrame) :=
-  (part.fold fun label (children : List (ClauseTree Component × Option (List SourceNominalFrame))) =>
+  (part.fold fun label (children : List (ClauseTree Component × (Unit → Option (List SourceNominalFrame)))) =>
     let current : ClauseTree Component := RoseTree.node label (children.map Prod.fst)
-    let frames : Option (List SourceNominalFrame) := do
+    -- Only visit the actual nominal head, its qualifiers or coordinated
+    -- members. Unrelated embedded clauses are not evaluated as nominals.
+    let frames : Unit → Option (List SourceNominalFrame) := fun _ => do
       guard (label.cat.conditionInput.isNone && label.cat.conditionGrouping.isNone)
       let direct := (sourceBindingOf ⟨[]⟩ label).bind SourceBinding.object?
       if let some binding := direct then
         guard children.isEmpty
         return [⟨⟨[]⟩, binding, []⟩]
       guard label.cat.objectBindings.isEmpty
-      let view ← current.layout.tree? (current.components.map (·.text))
-      if let some indices := Tree.coordinationMembers view then
+      if current.children.any (·.value.cat.dependency == some .conj) then
+        let view ← current.layout.tree? (current.components.map (·.text))
+        let indices ← Tree.coordinationMembers view
         let groups ← indices.mapM fun index => do
           let some (_, values) := children[index]? | none
-          let frames ← values
+          let frames ← values ()
           return frames.map (·.rebase ⟨[index]⟩)
         return groups.flatten
       let some (headIndex, _) := current.uniqueSourceChild? (fun child =>
@@ -193,14 +196,14 @@ def ClauseTree.nominalFrames (part : ClauseTree Component) :
       let head : SourceNominalFrame ← match (sourceBindingOf ⟨[headIndex]⟩ headNode.value).bind SourceBinding.object? with
         | some binding => some (⟨⟨[headIndex]⟩, binding, []⟩ : SourceNominalFrame)
         | none => do
-          let [value] ← headValues | none
+          let [value] ← headValues () | none
           pure (value.rebase ⟨[headIndex]⟩)
       let mut qualifications := head.qualifications
       for ((child, facets), index) in children.zipIdx do
         if index == headIndex then continue
         if nominalModifierRole child.value.cat.dependency then
           let some role := child.value.cat.dependency | none
-          let members ← facets
+          let members ← facets ()
           for member in members do
             let frame := member.rebase ⟨[index]⟩
             qualifications := qualifications ++
@@ -211,7 +214,7 @@ def ClauseTree.nominalFrames (part : ClauseTree Component) :
       let ids := head.headBinding.value :: qualifications.map (·.modifier.value)
       guard (ids.eraseDups.length == ids.length)
       return [⟨⟨[]⟩, head.headBinding, qualifications⟩]
-    (current, frames)).2
+    (current, frames)).2 ()
 
 private def ClauseTree.localNominalFrame? (part : ClauseTree Component) : Option SourceNominalFrame := do
   let [frame] ← part.nominalFrames | none

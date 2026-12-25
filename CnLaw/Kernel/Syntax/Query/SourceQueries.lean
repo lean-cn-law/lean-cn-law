@@ -173,7 +173,7 @@ instance {defaultModel : Model} {observe : Model → Input → Output} :
 
 /-- The actual nominal head of each listed constituent, including a
 nested coordination. A modifier is not another member. -/
-private def ClauseTree.nominalMemberBindings? (node : ClauseTree Component) :
+private def ClauseTree.nominalMemberBindingsFallback? (node : ClauseTree Component) :
     Option (List (SourceBinding (Option ObjectId))) :=
   (node.fold fun label (children : List (ClauseTree Component × Option (List (SourceBinding (Option ObjectId))))) =>
     let current : ClauseTree Component := RoseTree.node label (children.map Prod.fst)
@@ -201,6 +201,41 @@ private def ClauseTree.nominalMemberBindings? (node : ClauseTree Component) :
               child.subtrees.all (·.value.cat.payloads.isEmpty)))
         return members.map (·.rebase ⟨[index]⟩)
     (current, members)).2
+
+/-- The concrete qualification frame already has the actual nominal
+head binding. Reuse that binding for the ordinary argument view, rather
+than walking the same source independently. Missing or category-only
+qualification does not invalidate an otherwise valid grammatical head. -/
+structure SourceNominalArgument where
+  members : List (SourceBinding (Option ObjectId))
+  frames : List SourceNominalFrame
+  deriving BEq
+
+def SourceBinding.optionalObject (binding : SourceBinding ObjectId) :
+    SourceBinding (Option ObjectId) :=
+  ⟨binding.source, binding.declaration, binding.dependency, binding.semanticSlot,
+    binding.referent, some binding.value⟩
+
+def ClauseTree.nominalArgumentBindings? (node : ClauseTree Component) :
+    Option SourceNominalArgument := do
+  guard ([some (.lex .NOUN), some (.lex .PROPN)].contains node.value.cat.linguistic)
+  -- A declared whole nominal owns its identity or category reference.
+  -- No need to inspect unrelated internal words for a second head.
+  if let some own := sourceBindingOf ⟨[]⟩ node.value then
+    if own.value.isSome || own.referent.isSome then
+      let frames := if node.children.isEmpty then
+        own.object?.toList.map (fun binding => (⟨⟨[]⟩, binding, []⟩ : SourceNominalFrame))
+        else []
+      return ⟨[own], frames⟩
+  if let some frames := ClauseTree.nominalFrames node then
+    guard (!frames.isEmpty)
+    return ⟨frames.map (·.headBinding.optionalObject), frames⟩
+  let members ← ClauseTree.nominalMemberBindingsFallback? node
+  return ⟨members, []⟩
+
+private def ClauseTree.nominalMemberBindings? (node : ClauseTree Component) :
+    Option (List (SourceBinding (Option ObjectId))) :=
+  (ClauseTree.nominalArgumentBindings? node).map (·.members)
 
 private def ClauseTree.nominalMembers? (node : ClauseTree Component) : Option (List ObjectId) :=
   (ClauseTree.nominalMemberBindings? node).bind (List.mapM (·.value))
@@ -345,11 +380,10 @@ private def ClauseTree.argumentBinding? (node : ClauseTree Component)
       return (source * ⟨[index]⟩, argument)
     else some (source, node)
   let some (origin, nominal) := nominal | none
-  let members ← ClauseTree.nominalMemberBindings? nominal
-  guard (!members.isEmpty)
-  let frames := (ClauseTree.nominalFrames nominal).getD []
-  return ⟨role, source, .nominal (members.map (·.rebase origin)),
-    frames.map (·.rebase origin)⟩
+  let resolved ← ClauseTree.nominalArgumentBindings? nominal
+  guard (!resolved.members.isEmpty)
+  return ⟨role, source, .nominal (resolved.members.map (·.rebase origin)),
+    resolved.frames.map (·.rebase origin)⟩
 
 /-- Resolve named dependent roles at an actual predicate occurrence.
 A modal head can bind a typed legal effect instead of an ObjectId.

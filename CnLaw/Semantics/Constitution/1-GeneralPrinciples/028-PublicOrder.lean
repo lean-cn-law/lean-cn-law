@@ -373,6 +373,7 @@ open maintainPublicOrder in
       selected.model.expected.predicate == some maintainPublicOrder.securityHarm &&
       (selected.model.expected.qualifiedObject?).any (fun target =>
         target.head == maintainPublicOrder.nationalSecurity &&
-        target.qualifiers == [maintainPublicOrder.securityCountry])
+        target.qualifiers == [maintainPublicOrder.securityCountry] &&
+        selected.model.expected.memberBindingsAt? .obj == some [target.headBinding.optionalObject])
 
 CNLAW-END-TESTS -/

@@ -1087,6 +1087,7 @@ open CnLaw.Objects in
   (referenceFrame.frame.subjectBinding?).any (fun actor =>
     actor.value.isNone && actor.referent == some referenceFrame.actor && actor.source == ⟨[0]⟩) &&
   (referenceFrame.frame.membersAt? .nsubj).isNone &&
+  (referenceFrame.frame.argumentAt? .nsubj).any (fun argument => argument.nominalFrames.isEmpty) &&
   referenceFrame.frame.membersAt? .obj == some [referenceFrame.target]
 
 #guard
@@ -1234,3 +1235,51 @@ open CnLaw.Organization in
   nominalCondition.qualified.qualifiers == [nominalCondition.status] &&
   predicateCondition.comparison.predicate == some predicateCondition.compare &&
   predicateCondition.comparison.singleComplement? == some predicateCondition.work
+
+-- Concrete qualified members and the ordinary nominal argument share
+-- their actual source binding. Independent qualification failure does
+-- not erase an otherwise valid ordinary grammatical head.
+open CnLaw.Objects in
+formalized_article nominalArgumentViews retained_from .enacted2020 where
+  | S argumentViews source 920 "1" model frame
+    | NOUN "主体" .nsubj => model actor : ObjectId := ⟨"fixture.viewsActor"⟩ =>
+        { explanation := "实际主体" }
+    | VERB "办理" => model action : ObjectId := ⟨"fixture.viewsAction"⟩ =>
+        { explanation := "实际谓词" }
+    | NOUN .obj
+      | NOUN
+        | ADJ "甲类" .amod => model firstQualifier : ObjectId := ⟨"fixture.viewsFirstQualifier"⟩ =>
+            { explanation := "限定第一项" }
+        | NOUN "事项" => model firstItem : ObjectId := ⟨"fixture.viewsFirstItem"⟩ =>
+            { explanation := "第一项" }
+      | CCONJ "和"
+      | NOUN .conj
+        | ADJ "乙类" .amod => model secondQualifier : ObjectId := ⟨"fixture.viewsSecondQualifier"⟩ =>
+            { explanation := "限定第二项" }
+        | NOUN "事项" => model secondItem : ObjectId := ⟨"fixture.viewsSecondItem"⟩ =>
+            { explanation := "第二项" }
+  | S malformedViews source 920 "2" model frame
+    | NOUN "主体" .nsubj => model actor : ObjectId := ⟨"fixture.badActor"⟩ =>
+        { explanation := "实际主体" }
+    | VERB "办理" => model action : ObjectId := ⟨"fixture.badAction"⟩ =>
+        { explanation := "实际谓词" }
+    | NOUN .obj
+      | ADJ "限定" .amod => model qualifier : ObjectId := ⟨"fixture.badQualifier"⟩ =>
+          { explanation := "实际限定" }
+      | NOUN "事项" => model target : ObjectId := ⟨"fixture.badTarget"⟩ =>
+          { explanation := "实际对象" }
+
+#guard (argumentViews.frame.argumentAt? .obj).any (fun argument =>
+  argument.nominalFrames.map (·.head) == [argumentViews.firstItem, argumentViews.secondItem] &&
+  argumentViews.frame.memberBindingsAt? .obj ==
+    some (argument.nominalFrames.map (·.headBinding.optionalObject)))
+
+#guard
+  let original := malformedViews.syntax
+  let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``malformedViews.qualifier then node.withDependency .obj else node
+  changed.components.map (·.text) == original.components.map (·.text) &&
+  (changed.predicateFrameFor? ``malformedViews.frame).any (fun frame =>
+    frame.memberBindingsAt? .obj == malformedViews.frame.memberBindingsAt? .obj &&
+    frame.qualifiedObject?.isNone)
