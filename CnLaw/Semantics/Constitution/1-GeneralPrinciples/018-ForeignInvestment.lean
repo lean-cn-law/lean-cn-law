@@ -490,9 +490,11 @@ private def atText (tree : Tree) (path : List Nat) :=
 #guard (sentences.filter (·.legacyDeclarationKey == `permitInvestment)).all fun row =>
   row.sharedAdjunctAttachments.map (fun edge =>
     (atText row.tree edge.source, atText row.tree edge.target, edge.distribution)) ==
-  [(some "依照中华人民共和国法律的规定", some "在中国投资", .distributive),
+  [(some "外国的", some "企业和其他经济组织或者个人", .unresolved),
+   (some "依照中华人民共和国法律的规定", some "在中国投资", .distributive),
    (some "依照中华人民共和国法律的规定",
-    some "同中国的企业或者其他经济组织进行各种形式的经济合作", .distributive)]
+    some "同中国的企业或者其他经济组织进行各种形式的经济合作", .distributive),
+   (some "中国的", some "企业或者其他经济组织", .unresolved)]
 
 #guard (sentences.filter (·.legacyDeclarationKey == `entitiesComply)).all fun row =>
   row.tree.subtrees.any (fun node => node.children.map (String.join ∘ Tree.tokens) ==
