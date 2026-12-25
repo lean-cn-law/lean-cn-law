@@ -472,7 +472,7 @@ jobs:
         if: steps.changes.outputs.docs_only != 'true' && github.event_name == 'pull_request'
         continue-on-error: true
         run: |
-          lake build CnLaw.Syntax.Article
+          lake build CnLaw.Kernel.Syntax.Article
           python3 scripts/verification/article_layer_advisory.py
 
       - name: Sample changed semantics with direct downstream proofs

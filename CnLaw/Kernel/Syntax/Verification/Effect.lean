@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Syntax.Reference.Interpretations
 import CnLaw.Kernel.Normative.Norm
 import CnLaw.Kernel.Normative.EffectVerification
 import CnLaw.Kernel.Syntax.Model.ScopedMembers
