@@ -584,10 +584,7 @@ formalized_article article8
               model development : ObjectId := ⟨"cn.constitution.art8.collectiveEconomicDevelopment"⟩ =>
                 { explanation := "发展是鼓励、指导和帮助三个谓语的共同对象。" }
           , { description := "后三项谓语共享集体经济发展这个对象，而不是前一分句的权利和利益。" }
-        , { description := "鼓励、指导、帮助都指向集体经济的发展，不是保护组织权利利益的同一谓语。"
-            formalization := fun node =>
-              model developmentSupport :=
-                (ClauseTree.sharedPredicateArguments protectAndSupport.syntax) => node }
+        , { description := "鼓励、指导、帮助都指向集体经济的发展，不是保护组织权利利益的同一谓语。" }
       , { description := "国家承担保护和促进职责，两个分支共享主体，保护范围不延伸到发展行为。"
           formalization := fun node =>
             model responsibility : NKind := .duty => node }
@@ -731,7 +728,7 @@ private def movedLawful : ClauseTree LegalModel.ReviewTypeBinding :=
       (⟨.established, protectionEvidence⟩ : QualifiedMemberCase) with
    | .error .invalidScope => true
    | _ => false)
-#guard protectAndSupport.developmentSupport.toOption ==
+#guard (protectAndSupport.query.evaluate SourceStructureCase.predicateFrames).toOption ==
     some [⟨protectAndSupport.state, protectAndSupport.encourage, protectAndSupport.development⟩,
       ⟨protectAndSupport.state, protectAndSupport.guide, protectAndSupport.development⟩,
       ⟨protectAndSupport.state, protectAndSupport.assist, protectAndSupport.development⟩]
@@ -744,7 +741,7 @@ private def movedLawful : ClauseTree LegalModel.ReviewTypeBinding :=
     let node : ClauseTree LegalModel.ReviewTypeBinding := RoseTree.node label children
     if label.cat.fields.contains ``protectAndSupport.developmentCharacter then node.withDependency .obl else node
   changed.components.map (·.text) == tree.components.map (·.text) &&
-    (match ClauseTree.sharedPredicateArguments changed with
+    (match ({ protectAndSupport.query with tree := changed }).evaluate SourceStructureCase.predicateFrames with
      | .error .missingRoot => true
      | _ => false)
 

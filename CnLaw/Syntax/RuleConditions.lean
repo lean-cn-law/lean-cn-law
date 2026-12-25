@@ -1419,7 +1419,7 @@ theorem SourceQuery.evaluatePaired_eq
     query.evaluate facts = .ok
       (query.tree.derivePairedQuery query.model query.field facts.scope valid facts.observe) := by
   change (if h : _ = true then _ else _) = _
-  rw [dif_pos valid]
+  rw [dite_eq_left valid]
 
 /-- The authority of a selected content clause is the overt subject of
 its actual governing verb. A relative, adverbial or other unmodeled
@@ -1451,6 +1451,63 @@ instance :
     let some authority := query.governingSubject? | throw .invalidScope
     query.tree.queryRule query.model query.field
       (Observation.partyScope facts.scope authority facts.party) facts.evidence (agreement := none)
+
+/-- A typed action case selects facts about its own actor, action and
+matter. The actual rule already supplies the allowed tuples. -/
+structure RelationActionCase (Actor Action Matter : Type) where
+  actor : Actor
+  action : Action
+  matter : Matter
+  facts : Matter → ObjectId → FactStatus
+
+structure DatedRelationActionCase (Instant : Type) where
+  evidence : RelationClaims.EvidenceAt Instant
+  action : RelationClaims.ActionCase
+
+private def SourceQuery.hasRuleSource (query : SourceQuery Component Value) : Bool :=
+  query.tree.matchesReading query.reading && (query.tree.ruleOccurrence (sourceNode query.name)).isOk
+
+instance [BEq Actor] [BEq Action] [BEq Matter] :
+    SourceQueryEvaluation.{u}
+      (RulePair.Rule (FactStatus × (ObjectId → FactStatus))
+        (NKind × Actor × List (Action × Matter × Qualifiers)) FactStatus)
+      (RelationActionCase Actor Action Matter) (Except ConditionError (Option FactStatus)) where
+  evaluate query facts :=
+    if query.hasRuleSource then
+      .ok (RelationClaims.inScope query.value facts.actor facts.action facts.matter facts.facts)
+    else .error .invalidScope
+
+/-- A concrete source proof lets the kernel reduce arbitrary case facts
+without repeatedly normalizing the source check. -/
+theorem SourceQuery.evaluateRelation_eq [BEq Actor] [BEq Action] [BEq Matter]
+    (query : SourceQuery Component
+      (RulePair.Rule (FactStatus × (ObjectId → FactStatus))
+        (NKind × Actor × List (Action × Matter × Qualifiers)) FactStatus))
+    (facts : RelationActionCase Actor Action Matter)
+    (valid : query.hasRuleSource = true) :
+    query.evaluate facts = .ok (RelationClaims.inScope query.value facts.actor facts.action facts.matter facts.facts) := by
+  change (if query.hasRuleSource then _ else _) = _
+  simp [valid]
+
+instance :
+    SourceQueryEvaluation.{u}
+      (RulePair.Rule (FactStatus × (ObjectId → FactStatus))
+        (NKind × ObjectId × List (ObjectId × ObjectId × Qualifiers)) FactStatus)
+      (DatedRelationActionCase Instant) (Except ConditionError (Option FactStatus)) where
+  evaluate query facts :=
+    if query.hasRuleSource then .ok (RelationClaims.inScopeAt query.value facts.evidence facts.action)
+    else .error .invalidScope
+
+/-- The sentence's structural query exposes actual grammatical frames;
+the caller does not request a legal effect or choose source operands. -/
+inductive SourceStructureCase where
+  | predicateFrames
+
+instance : SourceQueryEvaluation.{u} (LegalModel Model) SourceStructureCase
+    (Except ConditionError (List (PredicateArguments ObjectId ObjectId ObjectId))) where
+  evaluate query
+    | .predicateFrames =>
+      if query.tree.matchesReading query.reading then query.tree.sharedPredicateArguments else .error .invalidScope
 
 structure QualifiedMemberCase where
   scope : FactStatus

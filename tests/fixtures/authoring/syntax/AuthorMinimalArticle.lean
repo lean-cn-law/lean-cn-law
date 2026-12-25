@@ -3253,7 +3253,7 @@ formalized_article sharedPredicateFramesFixture retained_from .enacted2020 where
         | VERB "protect" .conj => model protect : ObjectId := ⟨"fixture.protect"⟩ => { explanation := "Action." }
 
 #guard
-  (ClauseTree.sharedPredicateArguments sharedFrames.syntax).toOption ==
+  (sharedFrames.query.evaluate SourceStructureCase.predicateFrames).toOption ==
     some [⟨sharedFrames.body, sharedFrames.help, sharedFrames.matter⟩,
       ⟨sharedFrames.body, sharedFrames.protect, sharedFrames.matter⟩]
 
@@ -3263,7 +3263,7 @@ formalized_article sharedPredicateFramesFixture retained_from .enacted2020 where
     let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
     if label.cat.objectBinding.any (fun pair => pair.2 == key) then node.withObjectBinding none else node
   [sharedFrames.body, sharedFrames.matter, sharedFrames.help].all fun key =>
-    match ClauseTree.sharedPredicateArguments (makeMissing key) with
+    match ({ sharedFrames.query with tree := makeMissing key }).evaluate SourceStructureCase.predicateFrames with
     | .error .invalidScope => true
     | _ => false
 

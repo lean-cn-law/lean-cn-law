@@ -8170,6 +8170,11 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
         let query := mkIdentFrom mapping (key.str "query")
         clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: generated source-node query entry"]
           def $query := SourceQuery.mk $authored $reading ``$rule $rule))
+      -- A fixed sentence can also answer structural questions about
+      -- its actual source and existing model, without authored result wrappers.
+      let sentenceQuery := mkIdentFrom mapping (mapping.getId.str "query")
+      clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: generated sentence query entry"]
+        def $sentenceQuery := SourceQuery.mk $authored ($base).reading ``$model $base))
       if mentionsBinding `syntaxCandidates authoredTree.raw then
         let key := quote mapping.getId
         clauseCommands := clauseCommands.push (← `(run_cmd validateSyntaxReferences $key $authored))

@@ -124,7 +124,7 @@ private def protectionValid : Bool :=
     protectAndSupport.developmentCharacter.property.property == publicOwnershipFoundation.collectiveOwnership &&
     support ==
       ["encourageDevelopment", "guideDevelopment", "assistDevelopment"].map key &&
-    protectAndSupport.developmentSupport.toOption ==
+    (protectAndSupport.query.evaluate SourceStructureCase.predicateFrames).toOption ==
       some (support.map (fun member => ⟨protectAndSupport.state, member, protectAndSupport.development⟩))
 
 -- The modifiers must share one head. A same-text change of attachment

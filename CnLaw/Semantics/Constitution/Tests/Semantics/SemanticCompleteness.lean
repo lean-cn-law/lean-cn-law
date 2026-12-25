@@ -151,8 +151,10 @@ private def managementProbes :
     ⟨input, some .established, some .negated, some .undetermined⟩
 
 private def queryManagement (matter : ObjectId) (evidence : ObjectId → FactStatus) :=
-  publicManagement.managementInputsFor management.actor management.action matter
-    (fun domain key => if domain == matter then evidence key else .undetermined)
+  (publicManagement.management.query.evaluate
+    (⟨management.actor, management.action, matter,
+      fun domain key => if domain == matter then evidence key else .undetermined⟩ :
+      RelationActionCase _ _ _)).toOption.join
 
 #guard [management.stateAffairs, management.economyCulture, management.socialAffairs].all fun matter =>
   ignoredInputs (queryManagement matter)

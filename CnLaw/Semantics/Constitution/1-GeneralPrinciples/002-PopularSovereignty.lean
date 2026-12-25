@@ -231,10 +231,7 @@ formalized_article article2
           formalization := fun node =>
             model meansScope : (PropertyAttribution ObjectId ObjectId) :=
               ⟨publicManagement.channels, publicManagement.openMeansScope⟩ =>
-            model managementInputsFor :=
-              (CnLaw.Syntax.RelationClaims.inScope publicManagement.management) =>
-            model managementAt :=
-              (CnLaw.Syntax.RelationClaims.inScopeAt (Instant := Day) publicManagement.management) => node }
+            node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.GeneralPrinciple
@@ -512,21 +509,37 @@ private def managementRule := publicManagement.model.expected
 -- A change of matter cannot admit a different holder, whatever the evidence.
 example (actor action matter : ObjectId) (facts : ObjectId → ObjectId → FactStatus)
     (outside : (actor == publicManagement.actor) = false) :
-    publicManagement.managementInputsFor actor action matter facts = none := by
-  simp [publicManagement.managementInputsFor, CnLaw.Syntax.RelationClaims.inScope,
-    publicManagement.management, outside]
+    publicManagement.management.query.evaluate
+      (⟨actor, action, matter, facts⟩ : CnLaw.Syntax.RelationActionCase ObjectId ObjectId ObjectId) =
+      .ok none := by
+  rw [CnLaw.Syntax.SourceQuery.evaluateRelation_eq _ _ (by decide +kernel)]
+  simp [CnLaw.Syntax.SourceQuery.value, CnLaw.Syntax.RelationClaims.inScope,
+    publicManagement.management.query, publicManagement.management, outside]
 
 -- Independent source keys and arbitrary facts detect cross-matter reads,
 -- even when a finite sample has equal values for two matters.
 private def localEvidence (matter : ObjectId) (facts : ObjectId → ObjectId → FactStatus) : Prop :=
-  publicManagement.managementInputsFor popularSovereignty.holder publicManagement.action matter facts =
-    some (CnLaw.ConstitutionArticle2Checks.managementConditions (facts matter publicManagement.legalBasis)
-      (facts matter publicManagement.channels))
+  publicManagement.management.query.evaluate
+    (⟨popularSovereignty.holder, publicManagement.action, matter, facts⟩ :
+      CnLaw.Syntax.RelationActionCase ObjectId ObjectId ObjectId) =
+    .ok (some (CnLaw.ConstitutionArticle2Checks.managementConditions (facts matter publicManagement.legalBasis)
+      (facts matter publicManagement.channels)))
 
 example (facts : ObjectId → ObjectId → FactStatus) :
     localEvidence managementRule.stateAffairs facts ∧
     localEvidence managementRule.economyCulture facts ∧
-    localEvidence managementRule.socialAffairs facts := ⟨rfl, rfl, rfl⟩
+    localEvidence managementRule.socialAffairs facts := by
+  constructor
+  · unfold localEvidence
+    rw [CnLaw.Syntax.SourceQuery.evaluateRelation_eq _ _ (by decide +kernel)]
+    rfl
+  · constructor
+    · unfold localEvidence
+      rw [CnLaw.Syntax.SourceQuery.evaluateRelation_eq _ _ (by decide +kernel)]
+      rfl
+    · unfold localEvidence
+      rw [CnLaw.Syntax.SourceQuery.evaluateRelation_eq _ _ (by decide +kernel)]
+      rfl
 
 -- The two readers are independent, including their first arguments.
 example (statute channels : ObjectId → ObjectId → FactStatus) :
@@ -574,17 +587,18 @@ private def readsBothManagementConditions (query : FactStatus → FactStatus →
     ⟨(fun role => roles.lookup role),
       ⟨id, [], [⟨id, key, answer, ⟨fun day => day == 20201201⟩, .recorded reading.source⟩]⟩⟩
   let query := fun day records =>
-    publicManagement.managementAt
-      ⟨day, [⟨publicManagement.legalBasis, [reading], []⟩, ⟨publicManagement.channels, [reading], []⟩], records, fun _ _ => true⟩
-      ⟨event, m.actor, m.action, m.socialAffairs, [(⟨"role.method"⟩, method)]⟩
+    (publicManagement.management.query.evaluate
+      (⟨⟨day, [⟨publicManagement.legalBasis, [reading], []⟩, ⟨publicManagement.channels, [reading], []⟩], records, fun _ _ => true⟩,
+        ⟨event, m.actor, m.action, m.socialAffairs, [(⟨"role.method"⟩, method)]⟩⟩ :
+        CnLaw.Syntax.DatedRelationActionCase CnLaw.TemporalValidity.Day)).toOption
   let legal := record event method publicManagement.legalBasis true
   let used := record event method publicManagement.channels true
-  query 20201201 [legal, used] == some .established &&
-    query 20201201 [record event other publicManagement.legalBasis true, used] == some .undetermined &&
-    query 20201201 [record other method publicManagement.legalBasis true, used] == some .undetermined &&
-    query 20201201 [legal, record event other publicManagement.channels true] == some .undetermined &&
-    query 20201201 [record event method publicManagement.legalBasis false, used] == some .negated &&
-    query 20201202 [legal, used] == some .undetermined
+  query 20201201 [legal, used] == some (some .established) &&
+    query 20201201 [record event other publicManagement.legalBasis true, used] == some (some .undetermined) &&
+    query 20201201 [record other method publicManagement.legalBasis true, used] == some (some .undetermined) &&
+    query 20201201 [legal, record event other publicManagement.channels true] == some (some .undetermined) &&
+    query 20201201 [record event method publicManagement.legalBasis false, used] == some (some .negated) &&
+    query 20201202 [legal, used] == some (some .undetermined)
 
 end CnLaw.ConstitutionArticle2Checks
 
@@ -625,11 +639,13 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple in
 #guard [publicManagement.stateAffairs, publicManagement.economyCulture, publicManagement.socialAffairs].all (fun matter =>
   ([.established, .negated, .undetermined] : List CnLaw.Organization.FactStatus).all (fun legal =>
     ([.established, .negated, .undetermined] : List CnLaw.Organization.FactStatus).all (fun method =>
-      publicManagement.managementInputsFor publicManagement.actor publicManagement.action matter
-        (fun domain key => if domain != matter then .negated else
-          if key == publicManagement.legalBasis then legal
-          else if key == publicManagement.channels then method else .negated) ==
-        some (legal.and method))))
+      (publicManagement.management.query.evaluate
+        (⟨publicManagement.actor, publicManagement.action, matter,
+          fun domain key => if domain != matter then .negated else
+            if key == publicManagement.legalBasis then legal
+            else if key == publicManagement.channels then method else .negated⟩ :
+          CnLaw.Syntax.RelationActionCase _ _ _)).toOption ==
+        some (some (legal.and method)))))
 
 namespace CnLaw.ConstitutionArticle2NormChecks
 
@@ -886,19 +902,21 @@ private def sharedManagementFields (r : Norm) : Bool := Id.run do
 
 #guard
   let m := management.expected
-  let query := publicManagement.managementInputsFor
+  let query := fun actor action matter facts =>
+    (publicManagement.management.query.evaluate
+      (⟨actor, action, matter, facts⟩ : RelationActionCase _ _ _)).toOption
   let full := fun _ _ => CnLaw.Organization.FactStatus.established
-  query individual m.action m.stateAffairs full == none &&
-  query m.actor powerOrgans.action m.stateAffairs full == none &&
-  query m.actor m.action powerOrgans.statePower full == none &&
+  query individual m.action m.stateAffairs full == some none &&
+  query m.actor powerOrgans.action m.stateAffairs full == some none &&
+  query m.actor m.action powerOrgans.statePower full == some none &&
   [m.stateAffairs, m.economyCulture, m.socialAffairs].all fun matter =>
     let check := query m.actor m.action matter
-    check full == some .established &&
+    check full == some (some .established) &&
     [publicManagement.channels, publicManagement.legalBasis].all fun missing =>
       check (fun domain input =>
-        if domain == matter && input == missing then .undetermined else .established) == some .undetermined &&
+        if domain == matter && input == missing then .undetermined else .established) == some (some .undetermined) &&
       check (fun domain input =>
-        if domain == matter && input == missing then .negated else .established) == some .negated
+        if domain == matter && input == missing then .negated else .established) == some (some .negated)
 
 end CnLaw.ConstitutionArticle2NormChecks
 
