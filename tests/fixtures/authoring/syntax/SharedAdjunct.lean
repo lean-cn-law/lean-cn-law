@@ -1668,3 +1668,58 @@ formalized_article legalBasisFixture retained_from .enacted2020 where
   (changed.normativeAscriptionFor? ``basisDuty.obligation).any fun frame =>
     frame.positions.all fun position =>
       position.contents.all (fun content => content.legalBasisBinding?.isNone)
+
+
+open CnLaw.Objects in
+formalized_article sharedModalContentFixture retained_from .enacted2020 where
+  | S rightsAndDuties source 932 "1" model position
+    | NOUN .nsubj condition holder
+      | NOUN "person" => model holder : ObjectId := ⟨"fixture.sharedHolder"⟩ => { explanation := "Holder." }
+    | VERB "has" => model assertion : NormativeAscription := .ascribes => { explanation := "Normative assertion." }
+    | NOUN .obj
+      | VERB .adjunction .acl
+        | VERB "study" => model act : ObjectId := ⟨"fixture.sharedContent"⟩ => { explanation := "Shared action." }
+        | PART "of", { explanation := "Relativizer.", value := .fromSyntax }
+        , { description := "Applies separately to both modalities.", adjunctDistribution := .distributive }
+      | NOUN
+        | NOUN
+          | NOUN "right" => model right : NKind := .right => { explanation := "Actual right." }
+        | CCONJ "and", { explanation := "Coordination.", value := .fromSyntax }
+        | NOUN "duty" .conj => model duty : NKind := .duty => { explanation := "Actual duty." }
+#guard rightsAndDuties.position.effect.positions.map (·.modality.value) == [.right, .duty]
+#guard rightsAndDuties.position.effect.positions.all (fun p =>
+    p.contents.map (·.predicate) == [some rightsAndDuties.act])
+#guard [FactStatus.established, .negated, .undetermined].all fun access =>
+  [FactStatus.established, .negated, .undetermined].all fun compliance =>
+    (rightsAndDuties.position.query.evaluate (NormativeAscriptionCase.mk .established
+      ⟨rightsAndDuties.holder, fun _ _ => .established, fun _ _ _ => .undetermined⟩
+      (fun modality content => if content.predicate != some rightsAndDuties.act then .undetermined
+        else if modality.value == .right then access else compliance))).toOption ==
+      some (.established, [(.right, [access]), (.duty, [compliance])])
+
+-- Same text, identities, and local dependency labels. A clause moved to
+-- the first conjunct cannot supply the second conjunct's content.
+#guard
+  let original := rightsAndDuties.syntax
+  let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
+    match children with
+    | [modifier, group] =>
+      if label.cat.dependency == some .obj && modifier.value.cat.dependency == some .acl then
+        match group.children with
+        | first :: rest => RoseTree.node label
+            [RoseTree.node group.value (RoseTree.node first.value (modifier :: first.children) :: rest)]
+        | _ => RoseTree.node label children
+      else RoseTree.node label children
+    | _ => RoseTree.node label children
+  changed.components.map (·.text) == original.components.map (·.text) &&
+    (changed.normativeAscriptionFor? ``rightsAndDuties.position).isNone
+
+-- The very same structural attachment with no distributing
+-- interpretation cannot yield two individual normative positions.
+#guard
+  let original := rightsAndDuties.syntax
+  let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .acl then node.withReview "Unresolved distribution" else node
+  changed.components.map (·.text) == original.components.map (·.text) &&
+    (changed.normativeAscriptionFor? ``rightsAndDuties.position).isNone

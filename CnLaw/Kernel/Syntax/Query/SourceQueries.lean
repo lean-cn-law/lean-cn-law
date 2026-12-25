@@ -204,6 +204,11 @@ private def ClauseTree.nominalMemberBindingsFallback? (node : ClauseTree Compone
         let [(index, members)] := candidates | none
         guard (children.zipIdx.all fun ((child, _), i) =>
           i == index ||
+            -- Explicit content clauses attach to the actual enclosing
+            -- nominal, not its head list. Only the shared-adjunct
+            -- geometry can later distribute such a clause.
+            (child.value.cat.dependency == some .acl &&
+              (match child.value with | .phrase _ .adjunction => true | _ => false)) ||
             (!([some (.lex .NOUN), some (.lex .PROPN)].contains child.value.cat.linguistic) &&
               child.subtrees.all (·.value.cat.payloads.isEmpty)))
         return members.map (·.rebase ⟨[index]⟩)
@@ -384,6 +389,14 @@ def SourcePredicateFrame.modalityBinding? (frame : SourcePredicateFrame) :
 
 def SourcePredicateFrame.modality? (frame : SourcePredicateFrame) : Option CnLaw.NKind :=
   (frame.modalityBinding?).map (·.value)
+
+/-- The actual lexical predication may independently assign its
+understood participant's thematic role. It is no invented action ID. -/
+def SourcePredicateFrame.participantRole? (frame : SourcePredicateFrame) :
+    Option (SourceBinding ArgumentStructure.ThetaRole) :=
+  frame.headBinding.bind (fun head => head.projectMeaning? fun meaning => match meaning with
+    | .participantRole role => some role
+    | _ => none)
 
 /-- Only an actual interpreted legal-source preposition, in a resolved
 adpositional argument, supplies this basis. Multiple source requirements
@@ -597,10 +610,31 @@ def ClauseTree.nominalMemberDependents? (tree : ClauseTree Component)
   let parent := if head.children.isEmpty then member.source.take (member.source.depth - 1) else member.source
   guard (parent.depth ≥ argument.source.depth && parent.take argument.source.depth == argument.source)
   let some nominal := tree.subtreeAt parent | none
-  let binding ← ClauseTree.nominalHeadSourceBinding? nominal
-  guard (binding.rebase parent == member)
-  return nominal.children.zipIdx.filterMap fun (child, index) =>
-    if child.value.cat.dependency == some role then some (parent * (⟨[index]⟩ : GornAddress)) else none
+  -- A local projection has its own dependent. A coordinated lexical
+  -- head has none locally; use the same actual distributive attachment
+  -- geometry as every other shared modifier. An unresolved or collective
+  -- modifier does not assert individual positions.
+  let localPaths := match ClauseTree.nominalHeadSourceBinding? nominal with
+    | some binding => if binding.rebase parent == member then
+        nominal.children.zipIdx.filterMap (fun (child, index) =>
+          if child.value.cat.dependency == some role then some (parent * (⟨[index]⟩ : GornAddress)) else none)
+        else []
+    | none => []
+  let view ← tree.layout.tree? (tree.components.map (·.text))
+  let sharedPaths := view.sharedAdjunctAttachments.filterMap fun edge => do
+    let target : GornAddress := ⟨edge.target⟩
+    let origin : GornAddress := ⟨edge.source⟩
+    guard (edge.distribution == .distributive &&
+      target.depth ≥ argument.source.depth && target.take argument.source.depth == argument.source &&
+      origin.depth ≥ argument.source.depth && origin.take argument.source.depth == argument.source &&
+      member.source.depth ≥ target.depth && member.source.take target.depth == target)
+    let some targetNode := tree.subtreeAt target | none
+    let targetMembers ← ClauseTree.nominalArgumentBindings? targetNode
+    guard (targetMembers.members.any (fun bound => bound.rebase target == member))
+    let some source := tree.subtreeAt origin | none
+    guard (source.value.cat.dependency == some role)
+    return origin
+  return (localPaths ++ sharedPaths).eraseDups
 
 def ClauseTree.predicateFrameFor? (tree : ClauseTree Component) (key : Lean.Name) :
     Option SourcePredicateFrame := do
@@ -673,7 +707,7 @@ Applicability and actual exercise/fulfillment are reported separately. -/
 structure NormativeAscriptionCase where
   scope : FactStatus
   subject : QualifiedNominalEvidence
-  observe : SourcePredicateFrame → FactStatus
+  observe : SourceBinding CnLaw.NKind → SourcePredicateFrame → FactStatus
 
 def SourceQuery.validatedNormativeAscription
     [ConditionEvidence.{u} QualifiedNominalEvidence Input]
@@ -691,7 +725,7 @@ instance [ConditionEvidence.{u} QualifiedNominalEvidence Input] : SourceQueryEva
   evaluate query facts := do
     let (status, frame) ← query.validatedNormativeAscription facts.scope facts.subject
     return (status, frame.positions.map (fun position =>
-      (position.modality.value, position.contents.map facts.observe)))
+      (position.modality.value, position.contents.map (facts.observe position.modality))))
 
 /-- A member case observes the actual nominal members in a requested
 role of each asserted content occurrence, not an author-owned operand

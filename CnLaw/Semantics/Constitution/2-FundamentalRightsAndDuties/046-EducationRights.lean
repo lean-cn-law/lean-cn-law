@@ -21,45 +21,32 @@ open CnLaw.Semantics.Constitution.EthnicRelations
 formalized_article article46
   retained_from .enacted1982
   where
-  | S educationOfCitizens source 46 "1"  -- AI 层级原文：句子｜中华人民共和国公民有受教育的权利和义务。
+  | S educationOfCitizens source 46 "1" model educationRule  -- AI 层级原文：句子｜中华人民共和国公民有受教育的权利和义务。
     | NOUN .nsubj condition citizen  -- AI 层级原文：名词短语｜中华人民共和国公民
-      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+      | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "按中华人民共和国公民身份核对。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
               { explanation := "第一款适用公民，不限于第二款的青年、少年和儿童。" }
-    | VERB model educationRule := (educationOfCitizens.modalities, educationOfCitizens.receivingEducation.property)  -- AI 层级原文：动词短语｜有受教育的权利和义务
-      | VERB "有", { explanation := "同一公民身份是两项规范共同的适用范围。", value := .term educationOfCitizens.educationRule }
-      | NOUN  -- AI 层级原文：名词短语｜受教育的权利和义务
-        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜受教育的
-          | AUX "受" =>
-              model receives : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
-                PropertyAttribution.mk =>
+    | VERB  -- AI 层级原文：动词短语｜有受教育的权利和义务
+      | VERB "有" => model ascription : NormativeAscription := .ascribes => { explanation := "同一公民身份是两项规范共同的适用范围。" }
+      | NOUN .obj  -- AI 层级原文：名词短语｜受教育的权利和义务
+        | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜受教育的
+          | VERB "受" =>
+              model receives : ArgumentStructure.ThetaRole := .recipient =>
                 { explanation := "公民是接受教育的一方，不是提供教育的一方。" }
-          | NOUN "教育" =>
+          | NOUN "教育" .obj =>
               model education := developEducation.educationDomain =>
                 { explanation := "复用第十九条教育领域；此处是公民接受教育。" }
           | PART "的", { explanation := "受教育同时修饰权利和义务。", value := .term educationOfCitizens.education }
-        | NOUN as modalities  -- AI 层级原文：名词短语｜权利和义务
+          , { description := "受教育分别限定权利和义务。", adjunctDistribution := .distributive }
+        | NOUN  -- AI 层级原文：名词短语｜权利和义务
           | NOUN "权利" => model educationRight : NKind := .right => { explanation := "确认公民有受教育的权利。" }
-          | CCONJ "和", { explanation := "权利与义务并存，分别核对。", value := .term educationOfCitizens.modalities }
-          | NOUN "义务" =>
+          | CCONJ "和", { explanation := "权利与义务并存，分别核对。", value := .fromSyntax }
+          | NOUN "义务" .conj =>
               model educationDuty : NKind := .duty =>
                 { explanation := "同时规定受教育义务，不在本句确定具体学段和处罚。" }
-      , { formalization := fun node =>
-            model receivingEducation :=
-              (educationOfCitizens.receives educationOfCitizens.citizen educationOfCitizens.education) =>
-            model educationReceivedBy :=
-              (fun (person : ObjectId) evidence =>
-                Observation.read (person, receivingEducation.subject, receivingEducation.property) evidence) =>
-            model educationAt :=
-              (fun (event person : ObjectId) (scope : FactStatus)
-                  (identity : ObjectId → ObjectId → ObjectId → FactStatus)
-                  evidence =>
-                Observation.eventActionsBy educationRule.effect.1 (event, person)
-                  (educationRule.activeStatus (scope, identity person country))
-                  (fun kind => (kind, kind, educationRule.effect.2)) none evidence) => node }
     | PUNCT "。"
   | S cultivateFullDevelopment source 46 "2"
     -- AI 层级原文：句子｜国家培养青年、少年、儿童在品德、智力、体质等方面全面发展。
@@ -150,28 +137,38 @@ private def national := CnLawNational.N.Constitution.S001.i_108.rules ++ CnLawNa
 #guard (sentences.filter (·.source.provision.paragraph == "2")).length == 6
 #guard (sentences.map (·.source.quotation)).eraseDups == national.map (·.quote)
 
-private def education := educationOfCitizens.model.expected.educationRule
+private def education := educationOfCitizens.educationRule
 private def cultivation := cultivateFullDevelopment.cultivationRule
 private def dimension := cultivateFullDevelopment.coversDimension
 -- The independent data groups the first sentence under a right; the exact
 -- original explicitly includes a duty as well.
 #guard national.map (·.kind) == [.right, cultivation.effect.1]
-#guard education.effect.1 == [.right, .duty]
-#guard education.activeStatus (.established, fun k =>
-  if k == educationOfCitizens.citizen then .established else .negated) == .established
-#guard education.activeStatus (.established, fun _ => .undetermined) == .undetermined
-#guard education.activeStatus (.established, fun _ => .negated) == .negated
+#guard education.effect.positions.map (·.modality.value) == [.right, .duty]
+private def receivingContent (frame : SourcePredicateFrame) : Bool :=
+  (frame.participantRole?).map (·.value) == some .recipient &&
+    frame.predicate.isNone &&
+    frame.membersAt? .obj == some [educationOfCitizens.education]
+#guard education.effect.positions.all (fun position =>
+  position.contents.length == 1 && position.contents.all receivingContent)
+#guard (education.effect.positions.map (·.contents)).eraseDups.length == 1
 
 private def student : ObjectId := ⟨"article46.case.student"⟩
-private def observedEducation (person : ObjectId) (status : FactStatus) :=
-  educationOfCitizens.educationReceivedBy person (fun actual role content =>
+private def studentIdentity (person : ObjectId) (status : FactStatus) : QualifiedNominalEvidence :=
+  ⟨person, fun _ _ => .undetermined, fun actual role country =>
     if actual == student && role == educationOfCitizens.citizen &&
-      content == educationOfCitizens.education then status else .undetermined)
-#guard [.established, .negated, .undetermined].all (fun status =>
-  observedEducation student status == status &&
-  education.activeStatus (.established, fun key =>
-    if key == educationOfCitizens.citizen then .established else .negated) == .established)
-#guard observedEducation ⟨"article46.case.other"⟩ .established == .undetermined
+      country == educationOfCitizens.country then status else .undetermined⟩
+#guard [FactStatus.established, .negated, .undetermined].all fun status =>
+  (educationOfCitizens.educationRule.query.evaluate (NormativeAscriptionCase.mk .established
+    (studentIdentity student status) (fun _ _ => .undetermined))).toOption ==
+      some (status, [(.right, [.undetermined]), (.duty, [.undetermined])])
+private def observedEducation (person : ObjectId) (status : FactStatus) :=
+  educationOfCitizens.educationRule.query.evaluate (NormativeAscriptionCase.mk .established
+    (studentIdentity person .established) (fun _ content =>
+      if person == student && receivingContent content then status else .undetermined))
+#guard [FactStatus.established, .negated, .undetermined].all fun status =>
+  (observedEducation student status).toOption == some (.established, [(.right, [status]), (.duty, [status])])
+#guard (observedEducation ⟨"article46.case.other"⟩ .established).toOption ==
+  some (.undetermined, [(.right, [.undetermined]), (.duty, [.undetermined])])
 
 private def state (id : ObjectId) : FactStatus :=
   if id == cultivateFullDevelopment.state then .established else .negated
@@ -243,23 +240,21 @@ open CnLaw.Semantics.Constitution
   else parts.contains ["培养", "青年、少年、儿童", "在品德、智力、体质等方面全面发展"] &&
     parts.contains ["品德、智力、体质", "等", "方面"] &&
     parts.contains ["在品德、智力、体质等方面", "全面发展"]
-#guard education.effect.2 == Education.developEducation.educationDomain
+#guard education.effect.positions.all (fun position => position.contents.all (fun frame =>
+  frame.membersAt? .obj == some [Education.developEducation.educationDomain]))
 private def event46 : ObjectId := ⟨"event"⟩
 private def states46 : List FactStatus := [.established,.negated,.undetermined]
 private def check46 (e who : ObjectId) (access compliance : FactStatus) :=
-  educationOfCitizens.educationAt e who .established
-    (fun person country k =>
-      if person == student && country == GeneralPrinciple.stateNature.subject &&
-        k == PrivateProperty.protectListedOwnership.citizen then .established else .undetermined)
-    (fun event person kind what =>
-      if event != event46 || person != student || what != Education.developEducation.educationDomain then .undetermined
-      else if kind == .right then access else if kind == .duty then compliance else .undetermined)
+  educationOfCitizens.educationRule.query.evaluate (NormativeAscriptionCase.mk .established
+    (studentIdentity who .established)
+    (fun modality frame => if e != event46 || who != student || !receivingContent frame then .undetermined
+      else if modality.value == .right then access else if modality.value == .duty then compliance else .undetermined))
 #guard states46.all fun a => states46.all fun b =>
-  check46 event46 student a b == [(.right,.established,a), (.duty,.established,b)]
-#guard check46 student student .established .established ==
-  [(.right,.established,.undetermined), (.duty,.established,.undetermined)]
-#guard check46 event46 event46 .established .established ==
-  [(.right,.undetermined,.undetermined), (.duty,.undetermined,.undetermined)]
+  (check46 event46 student a b).toOption == some (.established, [(.right,[a]), (.duty,[b])])
+#guard (check46 student student .established .established).toOption ==
+  some (.established, [(.right,[.undetermined]), (.duty,[.undetermined])])
+#guard (check46 event46 event46 .established .established).toOption ==
+  some (.undetermined, [(.right,[.undetermined]), (.duty,[.undetermined])])
 
 private def ages46 : List ObjectId :=
   [⟨"cn.constitution.art46.youth"⟩, ⟨"cn.constitution.art46.adolescents"⟩, ⟨"cn.constitution.art46.children"⟩]

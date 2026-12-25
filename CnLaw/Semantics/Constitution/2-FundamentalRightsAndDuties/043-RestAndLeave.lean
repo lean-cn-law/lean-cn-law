@@ -215,7 +215,7 @@ private def actor43 (g : ObjectId) : FactStatus :=
     ⟨who, fun _ _ => .undetermined, fun p k country =>
       if p == person43 && actor43 country == .established &&
         k == EconomicDevelopment.developProductivity.workers then .established else .undetermined⟩
-    (fun frame => if who == person43 && event == event43 && frame.predicate == some rightToRest.rest
+    (fun modality frame => if modality.value == .right && who == person43 && event == event43 && frame.predicate == some rightToRest.rest
       then actual else .undetermined))
   query person43 event43 == .ok (.established, [(.right, [actual])]) &&
     query person43 person43 == .ok (.established, [(.right, [.undetermined])]) &&

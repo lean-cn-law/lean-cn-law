@@ -1,5 +1,6 @@
 import CnLaw.Kernel.Syntax.Reference.Terminology
 import CnLaw.Kernel.Normative.Kind
+import Linglib.Semantics.ArgumentStructure.EntailmentProfile.ThetaRole
 
 namespace CnLaw.Syntax
 
@@ -47,6 +48,9 @@ inductive SourceAtomicMeaning where
   | modality (value : CnLaw.NKind)
   | ascription (value : CnLaw.NormativeAscription)
   | legalBasis (value : CnLaw.NormativeBasis)
+  -- The lexical predication determines its understood participant role;
+  -- a grammatical subject is not automatically the agent.
+  | participantRole (value : ArgumentStructure.ThetaRole)
   deriving BEq
 
 /-- An actual typed source model can carry a stable legal object identity
@@ -290,6 +294,9 @@ instance : SourceAtomicValue CnLaw.NormativeAscription where
 
 instance : SourceAtomicValue CnLaw.NormativeBasis where
   meaning := .legalBasis
+
+instance : SourceAtomicValue ArgumentStructure.ThetaRole where
+  meaning := .participantRole
 
 /-- Register the actual typed model of a word or phrase at that exact
 occurrence. Multiple models do not overwrite one another. -/
