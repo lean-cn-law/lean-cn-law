@@ -898,7 +898,12 @@ private def multiRoleFrameFixture (duplicate : Bool := false) : ClauseTree Revie
 open CnLaw.Objects in
 #guard (multiRoleFrameFixture false).localPredicateFrame?.any fun frame =>
   frame.predicate == some ⟨"transfer"⟩ &&
+  frame.headBinding.source == ⟨[0]⟩ &&
   frame.arguments.length == 4 &&
+  (frame.memberBindingsAt? .obj).any
+    (fun members => members.map (·.source) == [⟨[2, 0]⟩, ⟨[2, 2]⟩]) &&
+  (frame.memberBindingsAt? .obl).any
+    (fun members => members.map (·.source) == [⟨[4, 1]⟩]) &&
   frame.membersAt? .nsubj == some [⟨"actor"⟩] &&
   frame.membersAt? .obj == some [⟨"first"⟩, ⟨"second"⟩] &&
   frame.membersAt? .iobj == some [⟨"recipient"⟩] &&
@@ -945,6 +950,7 @@ open CnLaw.Objects in
 #guard (semanticRelationFixture 0).relationFrameAt? ⟨[]⟩ |>.any fun frame =>
   frame.relation.identity == ⟨"relation"⟩ &&
   frame.relation.source == ⟨[1, 2]⟩ &&
+  frame.relation.binding.semanticSlot == some .identity &&
   frame.participants.length == 3 &&
   frame.participants.any (fun binding =>
     binding.slot == .participant ⟨"role.recipient"⟩ &&
@@ -1008,6 +1014,9 @@ open CnLaw.Objects in
 #guard nominalFrames.qualified.head == nominalFrames.head &&
   nominalFrames.qualified.qualifiers == [nominalFrames.firstQualifier, nominalFrames.secondQualifier] &&
   nominalFrames.qualified.source == ⟨[0]⟩ &&
+  nominalFrames.qualified.headBinding.source == ⟨[0, 2]⟩ &&
+  nominalFrames.qualified.modifierBindings.map (·.source) == [⟨[0, 0]⟩, ⟨[0, 1]⟩] &&
+  nominalFrames.qualified.modifierBindings.map (·.dependency) == [some .amod, some .nmod] &&
   Observation.inProvision ⟨"scope"⟩ nominalFrames.qualified (fun _ _ _ => .established) == .undetermined &&
   Observation.inProvision ⟨"scope"⟩ nominalFrames.basis (fun law rule scope =>
     if law == nominalFrames.instrument && rule == nominalFrames.prescription && scope == ⟨"scope"⟩

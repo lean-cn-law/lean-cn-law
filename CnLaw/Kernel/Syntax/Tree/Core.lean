@@ -515,6 +515,57 @@ def sourceOccurrences (node : ClauseTree Component) :
     (finish, (path, (start, finish), label) :: entries)
   (walk ⟨[]⟩ 0).2
 
+/-- The single source representation of a resolved binding. It is a
+computed view of the realized tree, never a second author-written
+relationship. A grammatical role and an independent legal semantic role
+remain distinct; non-object payloads may still have a declaration. -/
+structure SourceBinding (Value : Type) where
+  source : GornAddress
+  declaration : Lean.Name
+  dependency : Option UD.DepRel
+  semanticSlot : Option SourceRelationSlot
+  value : Value
+  deriving BEq
+
+def SourceBinding.rebase (binding : SourceBinding Value) (origin : GornAddress) :
+    SourceBinding Value :=
+  { binding with source := origin * binding.source }
+
+def SourceBinding.object? (binding : SourceBinding (Option CnLaw.Objects.ObjectId)) :
+    Option (SourceBinding CnLaw.Objects.ObjectId) := do
+  let object ← binding.value
+  return ⟨binding.source, binding.declaration, binding.dependency, binding.semanticSlot, object⟩
+
+/-- Resolve the actual typed node payload once, preserving the declared
+name even where an object identity is inapplicable. An ambiguous
+non-object occurrence does not acquire an invented identity. -/
+def sourceBindingOf (source : GornAddress)
+    (label : PhraseStructure.Tree.Label (ClauseCategory Component) (SourceComponent Component)) :
+    Option (SourceBinding (Option CnLaw.Objects.ObjectId)) := do
+  let cat := label.cat
+  let payload : Option (Lean.Name × Option CnLaw.Objects.ObjectId) :=
+    match cat.objectBinding with
+    | some (name, value) => some (name, some value)
+    | none => match cat.fields with
+      | [name] => some (name, none)
+      | _ => none
+  let some (declaration, value) := payload | none
+  return ⟨source, declaration, cat.dependency, cat.relationSlot, value⟩
+
+def ClauseTree.sourceBindingAt? (tree : ClauseTree Component) (source : GornAddress) :
+    Option (SourceBinding (Option CnLaw.Objects.ObjectId)) := do
+  let some node := tree.subtreeAt source | none
+  sourceBindingOf source node.value
+
+/-- The unique actual direct grammatical head selected by the consumer's
+native category/role requirements. Do not search a dependent subtree
+or guess an identity from spelling. -/
+def ClauseTree.uniqueSourceHead? (node : ClauseTree Component)
+    (eligible : ClauseTree Component → Bool) :
+    Option (SourceBinding (Option CnLaw.Objects.ObjectId)) := do
+  let [(child, index)] := node.children.zipIdx.filter (fun (child, _) => eligible child) | none
+  sourceBindingOf ⟨[index]⟩ child.value
+
 private def candidateLocations (node : ClauseTree Component) :
     List (CandidateSpan × PhraseStructure.Tree.Label (ClauseCategory Component) (SourceComponent Component)) :=
   (sourceOccurrences node).map Prod.snd

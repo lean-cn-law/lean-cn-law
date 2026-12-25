@@ -74,9 +74,15 @@ named grammatical constituent. The source is a native occurrence, not a
 second authored list of names. This structure does not assert applicability. -/
 structure SourceNominalFrame where
   source : GornAddress
-  head : ObjectId
-  qualifiers : List ObjectId
+  headBinding : SourceBinding ObjectId
+  modifierBindings : List (SourceBinding ObjectId)
   deriving BEq
+
+def SourceNominalFrame.head (frame : SourceNominalFrame) : ObjectId :=
+  frame.headBinding.value
+
+def SourceNominalFrame.qualifiers (frame : SourceNominalFrame) : List ObjectId :=
+  frame.modifierBindings.map (·.value)
 
 /-- A typed provision reference exposes the same two legal operands
 whether the source already has a pair or a qualified provision model. -/
@@ -126,28 +132,28 @@ private def nominalModifierRole (role : Option UD.DepRel) : Bool :=
 /-- A modifier with a typed lexical head or a direct, explicitly attached
 typed phrase. Do not collect arbitrary model leaves across conjunctions or
 clause boundaries. A determiner is not a membership qualification. -/
-private def ClauseTree.nominalModifierObjects (part : ClauseTree Component) :
-    Option (List ObjectId) :=
-  (part.fold fun label (children : List (ClauseTree Component × Option (List ObjectId))) =>
+private def ClauseTree.nominalModifierBindings (part : ClauseTree Component) :
+    Option (List (SourceBinding ObjectId)) :=
+  (part.fold fun label (children : List (ClauseTree Component × Option (List (SourceBinding ObjectId)))) =>
     let current : ClauseTree Component := RoseTree.node label (children.map Prod.fst)
-    let objects : Option (List ObjectId) := do
+    let objects : Option (List (SourceBinding ObjectId)) := do
       guard (label.cat.conditionInput.isNone && label.cat.conditionGrouping.isNone)
-      if let some (_, object) := label.cat.objectBinding then
+      if let some binding := (sourceBindingOf ⟨[]⟩ label).bind SourceBinding.object? then
         guard children.isEmpty
-        return [object]
-      let heads := children.filter fun (child, _) =>
-        child.value.cat.dependency.isNone && child.value.cat.objectBinding.isSome
-      let [(head, _)] := heads | none
-      let some (_, object) := head.value.cat.objectBinding | none
-      let mut objects := [object]
-      for (child, facets) in children do
+        return [binding]
+      let some head := (current.uniqueSourceHead? (fun child =>
+        child.value.cat.dependency.isNone && child.value.cat.objectBinding.isSome)).bind
+          SourceBinding.object? | none
+      let mut objects := [head]
+      for ((child, facets), index) in children.zipIdx do
         if nominalModifierRole child.value.cat.dependency then
-          objects := objects ++ (← facets)
+          objects := objects ++ ((← facets).map (·.rebase ⟨[index]⟩))
         else if child.value.cat.objectBinding.isSome then
           guard (child.value.cat.dependency.isNone || child.value.cat.dependency == some .det)
         else
           guard (child.subtrees.all (fun item => item.value.cat.objectBinding.isNone))
-      guard (objects.eraseDups.length == objects.length)
+      let ids := objects.map (·.value)
+      guard (ids.eraseDups.length == ids.length)
       return objects
     (current, objects)).2
 
@@ -157,16 +163,17 @@ typed local traversal. -/
 def ClauseTree.nominalWithQualifiers? (node : ClauseTree Component) :
     Option (ObjectId × List ObjectId) := do
   guard ([some (.lex .NOUN), some (.lex .PROPN)].contains node.value.cat.linguistic)
-  let head :: modifiers ← ClauseTree.nominalModifierObjects node | none
-  return (head, modifiers)
+  let head :: modifiers ← ClauseTree.nominalModifierBindings node | none
+  return (head.value, modifiers.map (·.value))
 
 /-- Resolve the actual named constituent, never its copied result
 or an independently supplied matching identifier. -/
 def ClauseTree.nominalFrameFor? (tree : ClauseTree Component) (key : Lean.Name) :
     Option SourceNominalFrame := do
   let some (source, part) := tree.fieldOccurrence? key | none
-  let (head, qualifiers) ← ClauseTree.nominalWithQualifiers? part
-  return ⟨source, head, qualifiers⟩
+  guard ([some (.lex .NOUN), some (.lex .PROPN)].contains part.value.cat.linguistic)
+  let head :: qualifiers ← ClauseTree.nominalModifierBindings part | none
+  return ⟨source, head.rebase source, qualifiers.map (·.rebase source)⟩
 
 def ClauseTree.nominalFrame (tree : ClauseTree Component) (key : Lean.Name)
     (valid : (tree.nominalFrameFor? key).isSome = true) : SourceNominalFrame :=
@@ -184,15 +191,9 @@ def ClauseTree.qualifiedNominalAt (tree : ClauseTree Component) (key : Lean.Name
   let some head := tree.subtreeAt path | none
   guard ([some (.lex .NOUN), some (.lex .PROPN)].contains head.value.cat.linguistic)
   guard (head.value.cat.dependency.isNone)
-  let mut modifiers := []
-  for (sibling, i) in parent.children.zipIdx do
-    if i != index then
-      if nominalModifierRole sibling.value.cat.dependency then
-        modifiers := modifiers ++ (← ClauseTree.nominalModifierObjects sibling)
-      else if sibling.value.cat.dependency != some .det then
-        guard (sibling.subtrees.all (fun node => node.value.cat.objectBinding.isNone))
-  guard (modifiers.eraseDups.length == modifiers.length && !modifiers.contains object)
-  return (object, modifiers)
+  let binding :: modifiers ← ClauseTree.nominalModifierBindings parent | none
+  guard (binding.source == ⟨[index]⟩ && binding.value == object)
+  return (binding.value, modifiers.map (·.value))
 
 /-- The same source condition compiler combines the observed qualifications
 and subjects with the legal condition grouping of the owning rule. -/
@@ -513,20 +514,24 @@ private def ClauseTree.coordinationObjects (group : ClauseTree Component)
 /-- Read the semantic head of a realized nominal argument, not any
 object mentioned inside a modifier. A directly bound nominal owns its value;
 an otherwise unbound phrase must have exactly one actual nominal head. -/
-def ClauseTree.nominalObject? (node : ClauseTree Component) : Option ObjectId := do
+def ClauseTree.nominalHeadBinding? (node : ClauseTree Component) :
+    Option (SourceBinding ObjectId) := do
   let category := node.value.cat
   guard (category.linguistic == some (.lex .NOUN) || category.linguistic == some (.lex .PROPN))
-  if let some (_, object) := category.objectBinding then return object
+  if let some own := (sourceBindingOf ⟨[]⟩ node.value).bind SourceBinding.object? then
+    return own
   let .phrase _ .projection := node.value | none
-  let [head] := node.children.filter (fun child =>
+  let binding ← node.uniqueSourceHead? (fun child =>
     child.value.cat.dependency.isNone &&
       (child.value.cat.linguistic == some (.lex .NOUN) ||
        child.value.cat.linguistic == some (.lex .PROPN) ||
        child.value.cat.linguistic == some (.lex .VERB)) &&
-      (match child.value with | .phrase _ .adjunction => false | _ => true)) | none
-  -- A coordinated object is not a single nominal head.
+      (match child.value with | .phrase _ .adjunction => false | _ => true))
   guard (!node.children.any (fun child => child.value.cat.dependency == some .conj))
-  head.value.cat.objectBinding.map Prod.snd
+  binding.object?
+
+def ClauseTree.nominalObject? (node : ClauseTree Component) : Option ObjectId :=
+  (ClauseTree.nominalHeadBinding? node).map (·.value)
 
 /-- A source clause's unique overt nominal subject. An absent or
 ambiguous subject cannot silently become the caller's party. -/
