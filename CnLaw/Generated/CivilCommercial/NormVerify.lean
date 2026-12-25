@@ -58,6 +58,24 @@ def NormSemanticsPilot.civilCode : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",36,0,"3","前款规定的个人和民政部门以外的组织未及时向人民法院申请撤销监护人资格的，民政部门应当向人民法院申请。"],"owners":["CnLaw.Semantics.Social.FamilyViolence.Protection"],"spans":[[0,49]],"unmappedClauses":[]}
 
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",96,0,"1","本节规定的机关法人、农村集体经济组织法人、城镇农村的合作经济组织法人、基层群众性自治组织法人，为特别法人。"],"owners":["CnLaw.Semantics.CivilCommercial.GeneralProvisions.SpecialLegalPersons"],"spans":[[0,9],[10,20],[21,34],[35,46],[47,52]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",97,0,"1","有独立经费的机关和承担行政职能的法定机构从成立之日起，具有机关法人资格，可以从事为履行职能所需要的民事活动。"],"owners":["CnLaw.Semantics.CivilCommercial.GeneralProvisions.SpecialLegalPersons"],"spans":[[0,26],[27,35],[36,53]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",98,0,"1","机关法人被撤销的，法人终止，其民事权利和义务由继任的机关法人享有和承担；没有继任的机关法人的，由作出撤销决定的机关法人享有和承担。"],"owners":["CnLaw.Semantics.CivilCommercial.GeneralProvisions.SpecialLegalPersons"],"spans":[[0,8],[9,13],[14,35],[36,46],[47,64]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",99,0,"1","农村集体经济组织依法取得法人资格。"],"owners":["CnLaw.Semantics.CivilCommercial.GeneralProvisions.SpecialLegalPersons"],"spans":[[0,16]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",99,0,"2","法律、行政法规对农村集体经济组织有规定的，依照其规定。"],"owners":["CnLaw.Semantics.CivilCommercial.GeneralProvisions.SpecialLegalPersons"],"spans":[[0,2],[3,20],[21,26]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",100,0,"1","城镇农村的合作经济组织依法取得法人资格。"],"owners":["CnLaw.Semantics.CivilCommercial.GeneralProvisions.SpecialLegalPersons"],"spans":[[0,19]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",100,0,"2","法律、行政法规对城镇农村的合作经济组织有规定的，依照其规定。"],"owners":["CnLaw.Semantics.CivilCommercial.GeneralProvisions.SpecialLegalPersons"],"spans":[[0,2],[3,23],[24,29]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",101,0,"1","居民委员会、村民委员会具有基层群众性自治组织法人资格，可以从事为履行职能所需要的民事活动。"],"owners":["CnLaw.Semantics.CivilCommercial.GeneralProvisions.SpecialLegalPersons"],"spans":[[0,5],[6,26],[27,44]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",101,0,"2","未设立村集体经济组织的，村民委员会可以依法代行村集体经济组织的职能。"],"owners":["CnLaw.Semantics.CivilCommercial.GeneralProvisions.SpecialLegalPersons"],"spans":[[0,11],[12,33]],"unmappedClauses":[]}
+
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",612,0,"1","出卖人就交付的标的物，负有保证第三人对该标的物不享有任何权利的义务，但是法律另有规定的除外。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.SaleTitleDefense"],"spans":[[0,10],[11,33],[34,45]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",613,0,"1","买受人订立合同时知道或者应当知道第三人对买卖的标的物享有权利的，出卖人不承担前条规定的义务。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.SaleTitleDefense"],"spans":[[0,31],[32,45]],"unmappedClauses":[]}

@@ -39,7 +39,7 @@ class ReviewEvidenceTests(unittest.TestCase):
             "author": {"login": "sample-author"},
             "reviews": {"pageInfo": {"hasPreviousPage": False}, "nodes": list(reviews)},
             "latestOpinionatedReviews": {"pageInfo": {"hasNextPage": False}, "nodes": []},
-            "commits": {"nodes": [{"commit": {"statusCheckRollup": {
+            "commits": {"nodes": [{"commit": {"oid": HEAD, "statusCheckRollup": {
                 "state": "SUCCESS", "contexts": {"pageInfo": {"hasNextPage": False}, "nodes": [
                     {"name": name, "status": "COMPLETED", "conclusion": "SUCCESS"}
                     for name in ("verify", "verify-national")
@@ -333,7 +333,7 @@ class ReviewEvidenceV2Tests(unittest.TestCase):
             "author": {"login": "sample-author"},
             "reviews": {"pageInfo": {"hasPreviousPage": False}, "nodes": list(reviews)},
             "latestOpinionatedReviews": {"pageInfo": {"hasNextPage": False}, "nodes": []},
-            "commits": {"nodes": [{"commit": {"statusCheckRollup": {
+            "commits": {"nodes": [{"commit": {"oid": HEAD, "statusCheckRollup": {
                 "state": "SUCCESS", "contexts": {"pageInfo": {"hasNextPage": False}, "nodes": [
                     {"name": name, "status": "COMPLETED", "conclusion": "SUCCESS"}
                     for name in ("verify", "verify-national")

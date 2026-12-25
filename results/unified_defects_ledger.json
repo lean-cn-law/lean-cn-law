@@ -28,18 +28,18 @@
       "national_semantic_300": 393,
       "national_z3_300": 36,
       "national_static_300": 137,
-      "deep_semantics_exposed": 86,
+      "deep_semantics_exposed": 87,
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
-    "raw_total_before_dedup": 849,
-    "deduplicated_merged_count": 79,
+    "raw_total_before_dedup": 850,
+    "deduplicated_merged_count": 80,
     "channel_dedup_presence": {
       "core_deep_audit": 22,
       "national_semantic_300": 393,
       "national_z3_300": 32,
       "national_static_300": 134,
-      "deep_semantics_exposed": 78,
+      "deep_semantics_exposed": 79,
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
@@ -49,7 +49,7 @@
     "admin_regs_z3_proved_raw": 95,
     "ji_static_proved_raw": 71,
     "ji_static_mechanical_raw": 9,
-    "deep_semantics_exposed_scanned": 86,
+    "deep_semantics_exposed_scanned": 87,
     "deep_semantics_exposed_new_unique": 54
   },
   "by_department": [
@@ -21639,27 +21639,34 @@
       "quote": "以暴力、威胁方法强迫他人出卖血液的，处五年以上十年以下有期徒刑，并处罚金。有前款行为，对他人造成伤害的，依照本法第二百三十四条的规定定罪处罚。",
       "official_url": "",
       "has_lean_proof": true,
-      "lean_file": "CnLaw/Findings/NationalSweepDiscoveries.lean",
+      "lean_file": "CnLaw/Semantics/Criminal/ForcedBloodInjury.lean",
       "lean_files": [
+        "CnLaw/Semantics/Criminal/ForcedBloodInjury.lean",
         "CnLaw/Findings/NationalSweepDiscoveries.lean"
       ],
       "lean_theorems": [
+        "CnLaw.Semantics.Criminal.ForcedBloodInjury.art333_minor_injury_ceiling_below_no_injury_floor",
         "CnLaw.Semantics.NationalSweepDiscoveries.criminal_art333_minor_injury_ceiling_below_no_injury_floor",
         "CnLaw.Semantics.NationalSweepDiscoveries.criminal_art333_patched_floor_monotone"
       ],
       "source_channels": [
-        "national_semantic_300"
+        "national_semantic_300",
+        "deep_semantics_exposed"
       ],
       "source_ids": [
         {
           "channel": "national_semantic_300",
           "id": "2804e7d853c8"
+        },
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "a59f00af4033"
         }
       ],
       "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/448",
       "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/448",
       "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E5%88%91%E6%B3%95%E3%80%8B%E7%AC%AC333%E6%9D%A1%20%282804e7d853c8%29",
-      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Findings/NationalSweepDiscoveries.lean"
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Criminal/ForcedBloodInjury.lean"
     },
     {
       "id": "deep_semantics_exposed:d1575e1d93da",

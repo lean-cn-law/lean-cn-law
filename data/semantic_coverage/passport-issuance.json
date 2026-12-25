@@ -112,5 +112,11 @@
     "article": "16",
     "module": "CnLaw.Semantics.Administrative.Passport.Issuance",
     "theorem": "CnLaw.Semantics.Passport.Issuance.lost_pending"
+  },
+  {
+    "law_id": "cn_04_048",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Passport.Issuance",
+    "theorem": "CnLaw.Semantics.Passport.Issuance.declaration_ground_status"
   }
 ]

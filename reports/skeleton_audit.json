@@ -2152,15 +2152,32 @@
         "severityThreshold": 3
       },
       "parenthesis_issues": 0
+    },
+    {
+      "id": "social_assistance_law",
+      "title_zh": "中华人民共和国社会救助法",
+      "norm_level": "nationalLaw",
+      "china_law_path": "法律/社会救助法",
+      "articles": 78,
+      "paragraphs": 114,
+      "items": 7,
+      "open_texture_articles": 33,
+      "open_texture_breakdown": {
+        "fairnessOrGoodFaith": 2,
+        "reasonableScope": 11,
+        "discretionaryMay": 20,
+        "severityThreshold": 1
+      },
+      "parenthesis_issues": 0
     }
   ],
   "totals": {
-    "corpora_count": 139,
-    "articles": 5294,
+    "corpora_count": 140,
+    "articles": 5372,
     "unnumbered_sections": 10,
-    "paragraphs": 7984,
-    "items": 2977,
-    "open_texture_articles": 1812,
+    "paragraphs": 8098,
+    "items": 2984,
+    "open_texture_articles": 1845,
     "open_texture_unnumbered_sections": 4,
     "resolved_refs": 1388,
     "in_scope_resolved_refs": 1388,

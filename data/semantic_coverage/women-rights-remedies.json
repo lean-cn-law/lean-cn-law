@@ -63,6 +63,18 @@
     "law_id": "cn_06_007",
     "article": "73",
     "module": "CnLaw.Semantics.Social.WomenRightsRemedies.DivisionAndRelief",
+    "theorem": "CnLaw.Semantics.Social.WomenRightsRemedies.DivisionAndRelief.oversight_status"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "73",
+    "module": "CnLaw.Semantics.Social.WomenRightsRemedies.DivisionAndRelief",
+    "theorem": "CnLaw.Semantics.Social.WomenRightsRemedies.DivisionAndRelief.response_status"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "73",
+    "module": "CnLaw.Semantics.Social.WomenRightsRemedies.DivisionAndRelief",
     "theorem": "CnLaw.Semantics.Social.WomenRightsRemedies.DivisionAndRelief.reply_independent"
   },
   {

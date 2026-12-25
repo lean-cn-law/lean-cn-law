@@ -121,6 +121,24 @@ def _init_mini_repo(root: Path) -> None:
     _git(root, "commit", "-qm", "baseline")
 
 
+
+from contextlib import contextmanager
+
+
+@contextmanager
+def _expected_negative_control(label: str):
+    """Mark intentional failing E2E output in verify logs as a negative control."""
+    print(
+        f"[verify negative control] BEGIN {label}: expected failure output follows; "
+        "this is an intentional gate self-test, not a live verification failure.",
+        flush=True,
+    )
+    try:
+        yield
+    finally:
+        print(f"[verify negative control] END {label}", flush=True)
+
+
 class VerificationCoverageClassificationTests(unittest.TestCase):
     def setUp(self) -> None:
         tmp = tempfile.TemporaryDirectory()
@@ -838,8 +856,9 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "produced 0 cases"):
             verify_coverage.verify_default_unit_test_discovery(plan, self.root)
         selection = verify_coverage.select_explicit_e2e_tests(plan, changed_paths=paths)
-        with self.assertRaisesRegex(RuntimeError, "Explicit E2E test failed"):
-            verify_coverage.run_explicit_e2e_tests(plan, selection, self.root)
+        with _expected_negative_control("ReviewE2E stale bytecode"):
+            with self.assertRaisesRegex(RuntimeError, "Explicit E2E test failed"):
+                verify_coverage.run_explicit_e2e_tests(plan, selection, self.root)
 
     def test_e2e_dirty_dependency_is_isolated_and_cannot_forge_pass(self) -> None:
         from unittest.mock import patch
@@ -874,8 +893,9 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
         # 2) CLI main() materializes an isolated checkout of committed HEAD, so the broken
         #    committed review_impact.py still runs and fails despite the dirty working tree fix.
         with patch.object(verify_coverage, "ROOT", self.root):
-            with self.assertRaisesRegex(RuntimeError, r"Explicit E2E test failed[\s\S]*review_declarations_e2e\.py"):
-                verify_coverage.main(["--ref", "HEAD", "--base", base_before, "--run-triggered"])
+            with _expected_negative_control("DepCheckE2E isolated fixed tree"):
+                with self.assertRaisesRegex(RuntimeError, r"Explicit E2E test failed[\s\S]*review_declarations_e2e\.py"):
+                    verify_coverage.main(["--ref", "HEAD", "--base", base_before, "--run-triggered"])
 
     def test_explicit_e2e_runner_blocks_skipped_cases_and_dirty_worktree(self) -> None:
         base = _git(self.root, "rev-parse", "HEAD").strip()

@@ -6,15 +6,15 @@ National identifier `cn_04_042`, module `CnLaw.Semantics.Administrative.Identity
 
 | Provision | Decision and limits | Proof |
 | --- | --- | --- |
-| 2, 7(2) | Resident Chinese citizens must apply from age 16. Below 16, a guardian applies if the citizen opts in. Unknown age or unconfirmed scope leaves both duties unresolved. | `filing_routes` |
+| 2, 7(2) | Resident Chinese citizens must apply from age 16. Below 16, a guardian applies if the citizen opts in. Unknown age or unconfirmed scope leaves both duties unresolved. | `filing_routes`, `filing_status` |
 | 7(1) | The window runs from the 16th birthday through the corresponding day 3 calendar months later. Use month end if necessary, as in 2023-11-30 to 2024-02-29. Invalid dates and earlier filings yield no timeliness decision. | `filing_end_spec`, `window_limits` |
 | 11(1)–(2) | Loss normally requires a replacement application. Below 16 the special rule makes it optional. | `loss_routes` |
 | 3(3) | Initial applications, renewals and replacements require fingerprint registration. Unknown registration leaves omission unresolved. | `fingerprint_omission` |
-| 12(2) | A temporary card application requires both a pending application of any of these kinds and urgent need. | `temporary_iff` |
+| 12(2) | A temporary card application requires both a pending application of any of these kinds and urgent need. | `temporary_iff`, `temporary_status` |
 | 12(1) | Police must issue within 60 days of form submission. An appropriate extension for transport difficulties adds at most 30 days. A 29-day extension cannot cover day 90. | `cap_limits`, `timely_iff`, `unknown_extension`, `extension_limits` |
-| 15(1) | Suspicion, lawful scene control, a serious public security emergency or a qualifying venue requires a need to identify the relevant person. Item 5 requires another statutory basis. Police must act lawfully on duty and show credentials first. | `venue_iff`, `grounds_iff`, `inspection_iff` |
+| 15(1) | Suspicion, lawful scene control, a serious public security emergency or a qualifying venue requires a need to identify the relevant person. Item 5 requires another statutory basis. Police must act lawfully on duty and show credentials first. | `venue_iff`, `grounds_iff`, `inspection_iff`, `inspection_status` |
 | 15(3) | Inspection leaves the seizure ban in place. Only public security organs enforcing residential surveillance under criminal procedure law fall within the exception. The exception alone grants no power. | `seizure_exception`, `inspection_without_seizure` |
-| 19(1), (3) | Check staff coverage, acquisition through duties or services, personal data recorded on the card and disclosure. Unresolved criminal status leaves criminal and administrative routes open. Established conduct causing harm to others still triggers civil liability. | `breach_iff`, `liability_routes`, `missing_classification`, `civil_iff` |
+| 19(1), (3) | Check staff coverage, acquisition through duties or services, personal data recorded on the card and disclosure. Unresolved criminal status leaves criminal and administrative routes open. Established conduct causing harm to others still triggers civil liability. | `breach_iff`, `liability_routes`, `missing_classification`, `civil_iff`, `breach_status`, `civil_status` |
 
 ### Reading the results
 

@@ -28,7 +28,7 @@ gh pr checks "$pr" -R "$repo"
 
 在干净的独立工作树核对 `git rev-parse HEAD` 与远端一致。先用最小输入复现，再修正源数据、生成器或实现，补正反例测试。冲突逐文件解决，保留双方仍有效的修改。按[开发指南](../../../docs/developer-guide.md)重新生成派生文件，不手改全仓自动同步区或冻结归档。
 
-遵守[仓库准则](../../../AGENTS.md)的纯内核和法条忠实要求。不得收窄输入域或弱化结论来消除反例。若审查退回指向 `FactStatus` 三态证明缺口、多分量输出错接、强克莱尼语义表述偏差、映射命名空间绑定失效或法条语义遗漏，直接对照[形式化建模与证明自查清单](../lean-cn-law-formalize/proof-and-modeling-checklist.md)补齐证明与约束，并用 `python3 scripts/semantic_mutation_check.py --file <Module.lean> --check-downstream --fail-on-survived` 验证反例与变异均被现有定理拦截。同步中英文映射和算例。遇到立法有意留白、解释分歧或兼容性取舍，保留依据并交法学维护者或项目负责人判断。
+遵守[仓库准则](../../../AGENTS.md)的纯内核和法条忠实要求。不得收窄输入域或弱化结论来消除反例。若审查退回指向 `FactStatus` 三态证明缺口、多分量输出错接、强克莱尼语义表述偏差、映射命名空间绑定失效或法条语义遗漏，直接对照[形式化建模与证明自查清单](../lean-cn-law-formalize/proof-and-modeling-checklist.md)补齐证明与约束，并用 `python3 scripts/semantic_mutation_check.py --file <Module.lean> --check-downstream --fail-on-survived` 验证反例与变异均被现有定理拦截。同步中英文映射和算例。遇到立法有意留白、解释分歧或兼容性取舍，保留依据并交法学维护者或项目负责人判断。 若修改覆盖分片或定理数量等数字断言，须由数据文件或脚本复算，并在末次提交后同步更新 PR 正文与台账，避免正文与台账漂移。
 
 ## 3. 分两次核验
 

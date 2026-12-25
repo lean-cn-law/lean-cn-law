@@ -88,7 +88,7 @@ description: "独立审查或复审 lean-cn-law 的 PR，核对高影响变更�
 
 具备合并权限的维护者逐项核对最新 40 位 `HEAD`。满足以下条件时，默认由审查者及时合入。优先处理能解除多份 PR 阻塞的基建修复、数据纠偏和法学复核工具。优先级不豁免以下条件。暂缓时说明原因和下一步。
 
-**三档分级与当前状态**：[Discussion #2739](https://github.com/lean-cn-law/lean-cn-law/discussions/2739) 第二批约定——常规件在独立审查收敛后由维护者提交正式 `APPROVE` 并开启 Auto-Merge（Squash）；触及高影响基建、内核或治理路径的 PR 须至少 1 位对应 `CODEOWNERS` 团队（`@lean-cn-law/kernel-and-ci`、`@lean-cn-law/governance`、`@lean-cn-law/site-and-docs`）成员正式批准；最少批准数对仓库管理员保留 PR 豁免通道（仍走 PR 与全部必需检查，明示豁免以规则集实际配置为准）；贴有阻塞标签的 PR 一律不得合入。**目前 `main-baseline` 规则集已启用最少 1 次正式批准（`required_approving_review_count = 1`），`require_code_owner_review` 与 `merge-gate` 必需检查切换前仍由维护者按同一口径人工核对。**
+**三档分级与当前状态**：[Discussion #2739](https://github.com/lean-cn-law/lean-cn-law/discussions/2739) 第二批约定——常规件在独立审查收敛后由维护者提交正式 `APPROVE` 并开启 Auto-Merge（Squash）；触及高影响基建、内核或治理路径的 PR 须至少 1 位对应 `CODEOWNERS` 团队（`@lean-cn-law/kernel-and-ci`、`@lean-cn-law/governance`、`@lean-cn-law/site-and-docs`）成员正式批准；最少批准数对仓库管理员保留 PR 豁免通道（仍走 PR 与全部必需检查，明示豁免以规则集实际配置为准）；贴有阻塞标签的 PR 一律不得合入。**目前 `main-baseline` 规则集已全面强制启用最少 1 次正式批准、`require_code_owner_review`、`verify`、`verify-national` 与 `merge-gate` 必需检查。**
 
 1. **独立审查已收敛**：非作者独立审查已给出 `VERDICT: CONVERGED`（触及高影响路径时已完成「高影响基建」核查）；PR 为非 `Draft` 状态，且无尚未裁断的 `needs-legal-review` / `needs-decision` / `do-not-merge` 阻塞标签；
 2. **必需检查全绿且无掩盖报错**：最新 `HEAD` 的 `verify` 与 `verify-national` 均已绿色通过，且已核验无被 `continue-on-error` 掩盖的生成物过期告警（如改动 `CnLaw/Generated/*/NormVerify.lean` 时核对 `verify-advisory` 校验日志）；

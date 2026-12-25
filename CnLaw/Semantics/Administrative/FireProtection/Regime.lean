@@ -33,6 +33,14 @@ open CnLaw CnLaw.Organization
      if needed = .negated ∧ special = .established then (.undetermined, .undetermined)
      else (needed.and special, needed.and (special.not.and (license.or report)))⟩
 
+/-- 按设计要求区分特殊工程报审与其他工程申请时供图，特殊工程却无需设计的记录两项待核。 -/
+theorem design_status (needed special license report : FactStatus) :
+    design.expected needed special license report =
+      if special = .established then
+        if needed = .negated then (.undetermined, .undetermined) else (needed, .negated)
+      else (needed.and special, FactStatus.all [needed, special.not, license.or report]) := by
+  cases needed <;> cases special <;> cases license <;> cases report <;> decide
+
 theorem design_scope (s l r : FactStatus) :
     design.expected .established .negated .established r = (.negated, .established) ∧
     design.expected .negated .negated l r = (.negated, .negated) ∧
@@ -61,6 +69,12 @@ theorem design_routes (l r : FactStatus) :
    fun special passed drawings data =>
      (special.and passed.not, special.not.and (drawings.and data).not)⟩
 
+/-- 特殊工程按审查结果判断禁工，其他工程缺图或缺资料即阻却发证或批准。 -/
+theorem construction_status (special passed drawings data : FactStatus) :
+    construction.expected special passed drawings data =
+      (special.and passed.not, special.not.and (drawings.not.or data.not)) := by
+  cases special <;> cases passed <;> cases drawings <;> cases data <;> decide
+
 theorem construction_bars (s p d t : FactStatus) :
     ((construction.expected s p d t).1 = .established ↔
       s = .established ∧ p = .negated) ∧
@@ -86,6 +100,16 @@ theorem construction_bars (s p d t : FactStatus) :
        (.undetermined, .undetermined, required.not)
      else (required.and finished, required.not.and accepted, required.not)⟩
 
+/-- 竣工触发应验工程申请，其他工程验收后备案，时序矛盾不改变抽查范围。 -/
+theorem completion_status (required finished accepted : FactStatus) :
+    completion.expected required finished accepted =
+      (if finished = .negated ∧ accepted = .established then .undetermined
+       else finished.and required,
+       if finished = .negated ∧ accepted = .established then .undetermined
+       else accepted.and required.not,
+       required.not) := by
+  cases required <;> cases finished <;> cases accepted <;> decide
+
 theorem filing_sequence (r : FactStatus) :
     completion.expected r .established .negated = (r, .negated, r.not) ∧
     completion.expected r .established .established = (r, r.not, r.not) ∧
@@ -103,6 +127,17 @@ theorem filing_sequence (r : FactStatus) :
      externalFacts := ["依法须消防验收、消防验收合格、依法抽查不合格。"] },
    fun required passed failedSample =>
      (required.and passed.not, required.not.and failedSample)⟩
+
+/-- 应验工程看验收是否通过，其他工程看抽查是否不合格，类别不明时分别核对两项禁令。 -/
+theorem use_bars_status (required passed failedSample : FactStatus) :
+    useBars.expected required passed failedSample =
+      match required with
+      | .established => (passed.not, .negated)
+      | .negated => (.negated, failedSample)
+      | .undetermined =>
+        (if passed = .established then .negated else .undetermined,
+         if failedSample = .negated then .negated else .undetermined) := by
+  cases required <;> cases passed <;> cases failedSample <;> decide
 
 theorem use_triggers (r p f : FactStatus) :
     ((useBars.expected r p f).1 = .established ↔ r = .established ∧ p = .negated) ∧
@@ -137,6 +172,13 @@ theorem filing_duty_and_stop (p : FactStatus) :
      | .established => (complete.and formal, .established)
      | .negated => (safe, .negated)
      | .undetermined => (.undetermined, .undetermined)⟩
+
+/-- 承诺路径核材料和形式，非承诺路径核检查结果，及时核查义务随承诺状态确定。 -/
+theorem permit_status (commitment complete formal safe : FactStatus) :
+    permit.expected commitment complete formal safe =
+      (if commitment = .established then complete.and formal
+       else if commitment = .negated then safe else .undetermined, commitment) := by
+  cases commitment <;> rfl
 
 theorem permit_routes (c f s : FactStatus) :
     ((permit.expected .established c f s).1 = .established ↔
@@ -218,6 +260,14 @@ theorem acceptance_without_opening (f : FactStatus) :
        let daily := checked.and recorded
        (daily, basic.and daily)
      else (.undetermined, .undetermined)⟩
+
+/-- 重点单位每日巡查和记录须齐备，合并评价还要核对基本职责。 -/
+theorem patrol_status (key basic checked recorded : FactStatus) :
+    patrol.expected key basic checked recorded =
+      if key = .established then
+        (FactStatus.all [checked, recorded], FactStatus.all [basic, checked, recorded])
+      else (.undetermined, .undetermined) := by
+  simp [patrol, FactStatus.all, FactStatus.and_established]
 
 theorem patrol_cumulative (b c r : FactStatus) :
     ((patrol.expected .established b c r).2 = .established ↔

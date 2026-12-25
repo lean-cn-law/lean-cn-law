@@ -142,6 +142,7 @@ def corpusDigest? : String → Option String
   | "investor_suitability_measures" => some "b42796b1360ae69d4370339082ce57a89bede07e2a1f3789092b23513632dfd5"
   | "private_fund_interim_measures" => some "0044e395980c6d1e7cc4b3dd756f6d57eef8b28f882040c612d4872a5a726cb8"
   | "securities_futures_investment_consulting" => some "63dd0d4fcdcea885202228b15a2a2dde72b21902d4f5a134ebf30eb6a37ceee6"
+  | "social_assistance_law" => some "2656c53082f4be2b3abecf9b760cf24a9e1fd1601d5165e549ffad23f4edd005"
   | "legislation_law_2015" => some "b4e5672d330f9003d22908e96210f7f4e3fd9e6428a7c30e7052040b0386f2d6"
   | "labor_contract_law_2007" => some "18dc985add806fafb1735bc636b449324ce06e6082fe3cf093f426e6096c97d0"
   | id => (ValidityEvents.nationalVersions.find? (fun v => v.corpusId == id)).map (·.sha256)

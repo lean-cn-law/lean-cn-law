@@ -154,6 +154,17 @@ theorem uncertain_body (a l) (d o r : FactStatus) :
        ((ordinary.expected q).and selfBenefit.not, wishes.and selfBenefit.not)
      else (.undetermined, .undetermined)⟩
 
+/-- 机关转交须核接收资格，分发或兴办须核捐赠人意愿，两路均不得使本机关受益。 -/
+theorem disposition_status (agency : FactStatus) (q : Recipient → FactStatus)
+    (wishes selfBenefit : FactStatus) :
+    disposition.expected agency q wishes selfBenefit =
+      match agency with
+      | .established =>
+        (.all [.any [q .publicGroup, q .nonprofitInstitution], selfBenefit.not],
+         .all [wishes, selfBenefit.not])
+      | _ => (.undetermined, .undetermined) := by
+  cases agency <;> simp [disposition, ordinary, recipients, FactStatus.all, FactStatus.and_established, FactStatus.any, FactStatus.or_negated]
+
 theorem no_self_benefit (q : Recipient → FactStatus) (w : FactStatus) :
     disposition.expected .established q w .established = (.negated, .negated) ∧
     disposition.expected .established q w .negated = (ordinary.expected q, w) := by
@@ -214,6 +225,14 @@ theorem missing_or_inconsistent (a t m : FactStatus) (n : Int) :
        (.established, proposal, proposal.and approval)
      else (.undetermined, .undetermined, .undetermined)⟩
 
+/-- 工程捐赠人可留名，单独或主要出资可提名，获批另核政府批准。 -/
+theorem naming_status (donor sole main approval : FactStatus) :
+    naming.expected donor sole main approval =
+      match donor with
+      | .established => (.established, .any [sole, main], .all [.any [sole, main], approval])
+      | _ => (.undetermined, .undetermined, .undetermined) := by
+  cases donor <;> simp [naming, FactStatus.all, FactStatus.and_established, FactStatus.any, FactStatus.or_negated]
+
 theorem approved_iff (d s m a : FactStatus) :
     (naming.expected d s m a).2.2 = .established ↔
       d = .established ∧ (s = .established ∨ m = .established) ∧ a = .established := by
@@ -241,6 +260,17 @@ example : naming.expected .established .negated .established .undetermined =
        (.established, controlled, controlled.and permit)
      else (.undetermined, .undetermined, .undetermined)⟩
 
+/-- 境外捐赠须办入境手续，许可证管理决定申领义务，凭证验放另核持证。 -/
+theorem entry_status (overseas controlled permit : FactStatus) :
+    entry.expected overseas controlled permit =
+      match overseas, controlled with
+      | .established, .established => (.established, .established, permit)
+      | .established, .negated => (.established, .negated, .negated)
+      | .established, .undetermined => (.established, .undetermined,
+          if permit = .negated then .negated else .undetermined)
+      | _, _ => (.undetermined, .undetermined, .undetermined) := by
+  cases overseas <;> cases controlled <;> cases permit <;> decide
+
 theorem permit_iff (o c p : FactStatus) :
     (entry.expected o c p).2.2 = .established ↔
       o = .established ∧ c = .established ∧ p = .established := by
@@ -266,6 +296,14 @@ theorem entry_without_license_duty (p : FactStatus) :
        let duty := use.or management
        (duty, duty.and truthful.not)
      else (.undetermined, .undetermined)⟩
+
+/-- 捐赠人查询使用或管理情况即须答复，违反义务还须核实未如实答复。 -/
+theorem inquiry_status (donor use management truthful : FactStatus) :
+    inquiry.expected donor use management truthful =
+      match donor with
+      | .established => (.any [use, management], .all [.any [use, management], truthful.not])
+      | _ => (.undetermined, .undetermined) := by
+  cases donor <;> simp [inquiry, FactStatus.any, FactStatus.or_negated, FactStatus.all, FactStatus.and_established]
 
 theorem reply_failure_iff (d u m t : FactStatus) :
     (inquiry.expected d u m t).2 = .established ↔
@@ -305,6 +343,22 @@ example : inquiry.expected .established .negated .established .undetermined =
        (cause, cause.and (c.refusedAfterOrder.and (c.consultedAfterRefusal.and
          ((ordinary.expected c.candidate).and c.sameOrSimilarAim))))
      else (.undetermined, .undetermined)⟩
+
+/-- 擅改性质或用途可触发责改警告，移交另须拒改、征求意见、接管资格及宗旨相同或相似。 -/
+theorem response_status (c : Change) :
+    response.expected c =
+      if c.recipient ≠ .established ∨
+          (c.permission = .established ∧ (c.nature = .established ∨ c.purpose = .established)) then
+        (.undetermined, .undetermined)
+      else
+        let changed := FactStatus.any [c.nature, c.purpose]
+        (.all [c.permission.not, changed],
+         .all [c.permission.not, changed, c.refusedAfterOrder, c.consultedAfterRefusal,
+           ordinary.expected c.candidate, c.sameOrSimilarAim]) := by
+  have assoc (x y z : FactStatus) : (x.and y).and z = x.and (y.and z) := by
+    cases x <;> cases y <;> cases z <;> decide
+  simp [response, FactStatus.or_eq_established_iff, FactStatus.any, FactStatus.or_negated, FactStatus.all, FactStatus.and_established, assoc]
+  split <;> split <;> grind
 
 theorem correction_iff (c : Change) :
     (response.expected c).1 = .established ↔

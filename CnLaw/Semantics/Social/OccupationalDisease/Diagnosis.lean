@@ -66,6 +66,16 @@ theorem venue_iff (q : FactStatus) (p : Place → FactStatus) :
      externalFacts := ["有无否定该必然联系的证据、是否已诊断为职业病。"] },
    fun contrary positive => (contrary.not, contrary.not.and positive.not)⟩
 
+/-- 确认没有否定联系的证据才须诊断为职业病，是否未履行还取决于诊断结果。 -/
+theorem diagnosis_status (contrary positive : FactStatus) :
+    diagnosis.expected contrary positive =
+      match contrary with
+      | .established => (.negated, .negated)
+      | .negated => (.established, positive.not)
+      | .undetermined => (.undetermined,
+          if positive = .established then .negated else .undetermined) := by
+  cases contrary <;> cases positive <;> decide
+
 theorem diagnosis_outstanding (c p : FactStatus) :
     (diagnosis.expected c p).2 = .established ↔ c = .negated ∧ p = .negated := by
   cases c <;> cases p <;> decide
@@ -113,6 +123,17 @@ theorem certificate_iff (j q s r stamp : FactStatus) :
    fun need requested days =>
      let duty := need.and requested
      (need, duty, duty.and (withinDays 10 days))⟩
+
+/-- 有调查需要可自行调查，向卫生部门提出才触发组织义务，按期组织另核十日上限。 -/
+theorem site_inquiry_status (need requested : FactStatus) (days : Option Nat) :
+    siteInquiry.expected need requested days =
+      let timely := match days with
+        | none => FactStatus.undetermined
+        | some n => FactStatus.ofBool (decide (n ≤ 10))
+      (need, .all [need, requested], .all [need, requested, timely]) := by
+  have assoc (x y z : FactStatus) : (x.and y).and z = x.and (y.and z) := by
+    cases x <;> cases y <;> cases z <;> decide
+  simp [siteInquiry, withinDays, FactStatus.all, FactStatus.and_established, assoc]
 
 theorem organization_iff (n r : FactStatus) (d : Option Nat) :
     (siteInquiry.expected n r d).2.1 = .established ↔ n = .established ∧ r = .established :=

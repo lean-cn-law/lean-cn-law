@@ -117,6 +117,9 @@ theorem art13p3_customsRefusal_iff (b : FactStatus) :
     art13p3CustomsModel.expected b = .established ↔ b = .established :=
   Iff.rfl
 
+theorem art13p3_customsRefusal_status (b : FactStatus) :
+    art13p3CustomsModel.expected b = b := rfl
+
 /-- 第71条罚款上限（分）：条文用语为“可以处五十万元以下罚款”，0分表示依法不处以罚款，正额罚款不得超过50000000分（50万元）。 -/
 @[legal_model] def art71FineWithinCap (fineFen : Nat) : Bool :=
   decide (fineFen ≤ 50000000)

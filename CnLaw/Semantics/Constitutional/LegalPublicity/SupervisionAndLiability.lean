@@ -143,6 +143,17 @@ attribute [legal_auxiliary "用于表达低于县级行政层级（如乡、镇�
   | some .belowCounty, _ => .negated
   | none, _ => .undetermined
 
+/-- 司法行政主管权限于法定层级对应范围，层级不明待核。 -/
+theorem hasJusticeCompetence_status (level : Option AdminLevel) (scope : JurisdictionScope) :
+    hasJusticeCompetence level scope =
+      if level = none then .undetermined
+      else if (level = some .stateCouncil ∧ scope = .nationwide) ∨
+          (level = some .countyOrAboveLocal ∧ scope = .localAdministrativeRegion) then .established
+      else .negated := by
+  cases level with
+  | none => cases scope <;> rfl
+  | some l => cases l <;> cases scope <;> decide
+
 @[legal_model] def art7CompetenceBinding : LegalModel (Option AdminLevel → JurisdictionScope → FactStatus) :=
   ⟨{ source := source2025Art7p1
      methods := [.literal, .systematic]
@@ -190,6 +201,17 @@ example : hasJusticeCompetence (some .countyOrAboveLocal) .nationwide = .negated
     | some .belowCounty => .negated
     | none => .undetermined
   FactStatus.all [issuerOk, isSameLevel, hasStatutoryDuty, unfulfilledDuty]
+
+/-- 发出普法提示须核机关层级、同级关系、法定职责和未履职事实。 -/
+theorem shouldIssuePublicityPrompt_status (level : Option AdminLevel) (same duty failure : FactStatus) :
+    shouldIssuePublicityPrompt level same duty failure =
+      (level.elim .undetermined (fun l => FactStatus.ofBool (decide (l ≠ .belowCounty)))).and
+        (same.and (duty.and failure)) := by
+  cases level with
+  | none => simp [shouldIssuePublicityPrompt, Option.elim, FactStatus.all, FactStatus.and_established]
+  | some l =>
+    cases l <;> simp [shouldIssuePublicityPrompt, Option.elim, FactStatus.all,
+      FactStatus.and_established, FactStatus.ofBool]
 
 @[legal_model] def art57PromptIssuanceBinding :
     LegalModel (Option AdminLevel → FactStatus → FactStatus → FactStatus → FactStatus) :=
@@ -319,6 +341,14 @@ example : shouldIssuePublicityPrompt (some .belowCounty) .established .establish
   | some .stateCouncil | some .countyOrAboveLocal => .established
   | some .belowCounty => .negated
   | none => .undetermined
+
+/-- 向本级人大常委会报告以县级为下限，级别不明时待核。 -/
+theorem mustReportToSameLevelStandingCommittee_status (level : Option AdminLevel) :
+    mustReportToSameLevelStandingCommittee level =
+      level.elim .undetermined (fun l => FactStatus.ofBool (decide (l ≠ .belowCounty))) := by
+  cases level with
+  | none => rfl
+  | some l => cases l <;> rfl
 
 @[legal_model] def art58GovReportBinding : LegalModel (Option AdminLevel → FactStatus) :=
   ⟨{ source := source2025Art58p2
