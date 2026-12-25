@@ -106,6 +106,7 @@ _CHANGES_REQUIRED_VERDICT_RE = re.compile(
     r"(?m)^\s*(?:\*\*|__)?VERDICT:\s*(?:\*\*|__)?CHANGES_REQUIRED(?:\*\*|__)?\s*$"
 )
 _SIGNATURE_RE = re.compile(r"^\s*(?:—|--|Signed-off-by:)", re.I)
+_DETAILS_BOUNDARY_RE = re.compile(r"(?i)^\s*</?(?:details|summary)(?:\s+[^<>]*)?>\s*$")
 _HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
 _BULLET_PREFIX_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)、])\s+(.*)$")
 _NEXT_HEADING_RE = re.compile(r"^\s*(?:#{1,6}\s+|\*\*[^*\n]+\*\*\s*[:：]?\s*$)")
@@ -245,7 +246,7 @@ def extract_micro_rsi_items(body: str) -> list[str]:
 
         if not stripped:
             continue
-        if _VERDICT_RE.match(stripped) or _SIGNATURE_RE.match(stripped):
+        if _VERDICT_RE.match(stripped) or _SIGNATURE_RE.match(stripped) or _DETAILS_BOUNDARY_RE.match(stripped):
             in_micro = False
             continue
         if stripped in MICRO_RSI_HEADERS:

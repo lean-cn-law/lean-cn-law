@@ -100,16 +100,9 @@ STATUS = re.compile(r"^(?:\*\*|__)?(PASS|BLOCK|通过|阻塞)(?:\*\*|__)?[\s—�
 
 def blocks(body: str, head: str) -> set[str] | None:
     """Only explicit, complete V2 decisions can establish a track breakdown."""
-    header = f"### Independent PR Audit (`{head}`)"
-    for template in ("### 独立 PR 审查（`%s`）", "### 独立 PR 审查 (`%s`)"):
-        body = body.replace(template % head, header, 1)
     if rsi._audit_details(body, head)[:2] != ("CHANGES_REQUIRED", "v2"):
         return None
-    if rsi._AUDIT_HIDDEN.search(body):
-        return None
-    lines = [line.rstrip() for line in body.splitlines() if line.strip()]
-    if lines and rsi._AUDIT_SIGNATURE.fullmatch(lines[-1]):
-        lines.pop()
+    lines = rsi._extract_v2_audit_block(body, head)
     if not lines or lines[-1] != "**VERDICT: CHANGES_REQUIRED**":
         return None
     scope = []

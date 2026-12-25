@@ -1425,3 +1425,121 @@ class ReviewEvidenceV2Tests(unittest.TestCase):
             files_complete=True,
         )
         self.assertTrue(plain_meta["independent_converged_head"])
+
+    def test_v2_details_wrapped_human_first_reviews_and_fail_closed_guards(self):
+        summary_tag = "<summary>以下供 AI Agent 查阅，人类读者可直接跳过</summary>"
+        layered_ordinary = (
+            "核对了本轮改动与回归单测，没有发现实质问题，可以合入。\n\n"
+            f"<details>\n{summary_tag}\n\n{AUDIT_V2_ZH}\n\n</details>"
+        )
+        layered_hi = (
+            "审查通过。这项治理改动兼容历史平铺审查记录，单测全绿。\n\n"
+            f"<details>\n{summary_tag}\n\n{AUDIT_V2_ZH_HIGH_IMPACT.split('<sub>')[0].strip()}\n\n</details>\n\n<sub>独立审查</sub>"
+        )
+        layered_multiline_summary = (
+            "审查通过，可合入。\n\n"
+            "<details>\n<summary>\n以下供 AI Agent 查阅，人类读者可直接跳过\n</summary>\n\n"
+            f"{AUDIT_V2_ZH}\n\n</details>"
+        )
+        flat_with_folded_table = AUDIT_V2_ZH.replace(
+            "\n- **意图对齐**",
+            "\n<details>\n<summary>法条对照表（供 AI Agent 查阅）</summary>\n\n| 条文 | 结论 |\n|---|---|\n| 示例 | 一致 |\n\n</details>\n\n- **意图对齐**",
+            1,
+        )
+
+        self.assertEqual(rsi._audit_details(layered_ordinary, HEAD), ("CONVERGED", "v2", False))
+        self.assertEqual(rsi._audit_details(layered_hi, HEAD), ("CONVERGED", "v2", True))
+        self.assertEqual(rsi._audit_details(layered_multiline_summary, HEAD), ("CONVERGED", "v2", False))
+        self.assertEqual(rsi._audit_details(flat_with_folded_table, HEAD), ("CONVERGED", "v2", False))
+
+        # High-impact enforcement still applies identically to folded reviews.
+        meta_hi_missing = rsi._review_metadata(
+            self.node(self.review(body=layered_ordinary)),
+            files=[".agents/skills/lean-cn-law-pr-review/protocol.md"],
+            files_complete=True,
+        )
+        self.assertFalse(meta_hi_missing["independent_converged_head"])
+        self.assertEqual(meta_hi_missing["high_impact_audit"], "MISSING")
+
+        meta_hi_ok = rsi._review_metadata(
+            self.node(self.review(body=layered_hi)),
+            files=[".agents/skills/lean-cn-law-pr-review/protocol.md"],
+            files_complete=True,
+        )
+        self.assertTrue(meta_hi_ok["independent_converged_head"])
+        self.assertEqual(meta_hi_ok["high_impact_audit"], "VERIFIED")
+
+        # Successor clearance inside folded V2 audit clears absent reviewer's UNVERIFIED.
+        unverified_a = AUDIT_V2_ZH.replace("- **意图对齐**：通过 —", "- **意图对齐**：未核实 —")
+        layered_clear = layered_ordinary.replace(
+            "- **工程与自动化**：通过 — 新增逻辑具备 fail-closed 边界和单元测试。",
+            "- **工程与自动化**：通过 — 补验核销 @a：已独立复核原缺口并在最新提交验证通过。",
+        )
+        cleared_meta = rsi._review_metadata(
+            self.node(self.review(login="a", body=unverified_a), self.review(login="b", body=layered_clear)),
+            files=["docs/ROADMAP.md"],
+            files_complete=True,
+        )
+        self.assertTrue(cleared_meta["independent_converged_head"])
+
+        # Fail-closed objections: outer or inner BLOCK/UNVERIFIED/CHANGES_REQUIRED must block convergence.
+        outer_block = (
+            "暂缓合入：\n- **安全底线**：阻塞 — 存在越权写入。\n\n"
+            f"<details>\n{summary_tag}\n\n{AUDIT_V2_ZH}\n\n</details>"
+        )
+        outer_unverified = (
+            "尚有一项未确认：\n- **意图对齐**：未核实 — 缺少复现输入。\n\n"
+            f"<details>\n{summary_tag}\n\n{AUDIT_V2_ZH}\n\n</details>"
+        )
+        outer_verdict_cr = (
+            "**VERDICT: CHANGES_REQUIRED**\n\n"
+            f"<details>\n{summary_tag}\n\n{AUDIT_V2_ZH}\n\n</details>"
+        )
+        inner_block = layered_ordinary.replace("- **安全底线**：通过 —", "- **安全底线**：阻塞 —")
+        inner_unverified = layered_ordinary.replace("- **意图对齐**：通过 —", "- **意图对齐**：未核实 —")
+        unclosed_details = layered_ordinary.removesuffix("</details>")
+
+        self.assertEqual(rsi._audit_verdict(outer_block, HEAD), "CHANGES_REQUIRED")
+        self.assertIsNone(rsi._audit_verdict(outer_unverified, HEAD))
+        self.assertEqual(rsi._audit_verdict(outer_verdict_cr, HEAD), "CHANGES_REQUIRED")
+        self.assertEqual(rsi._audit_verdict(inner_block, HEAD), "CHANGES_REQUIRED")
+        self.assertIsNone(rsi._audit_verdict(inner_unverified, HEAD))
+        self.assertIsNone(rsi._audit_verdict(unclosed_details, HEAD))
+
+        # Single-line <details><summary>...</summary> is also supported cleanly.
+        layered_single_line = (
+            "审查通过，可以合入。\n\n"
+            f"<details>{summary_tag}\n\n{AUDIT_V2_ZH}\n\n</details>"
+        )
+        self.assertEqual(rsi._audit_details(layered_single_line, HEAD), ("CONVERGED", "v2", False))
+
+        # CommonMark 4-space indented code block containing unclosed <details> stays ordinary non-verdict prose.
+        indented_code_example = "示例片段：\n\n    <details>\n    <summary>标题</summary>"
+        self.assertEqual(rsi._audit_details(indented_code_example, HEAD), ("", None, False))
+
+        # Malformed or adversarial HTML / trailing prose / wrong SHA / nested details / smuggled text must NOT converge.
+        invalid_folded = [
+            layered_ordinary.replace(HEAD, OLD),
+            layered_ordinary.replace("<details>", '<details onclick="alert(1)">'),
+            layered_ordinary.replace("<details>", "<details open>"),
+            layered_ordinary.replace(f"{summary_tag}\n\n", ""),
+            layered_ordinary.replace(summary_tag, "<summary><b>细节</b></summary>"),
+            layered_ordinary.replace(summary_tag, "<summary>存在严重阻塞，未核实核心边界</summary>"),
+            layered_multiline_summary.replace("以下供 AI Agent 查阅，人类读者可直接跳过", "存在严重阻塞，请勿合入"),
+            # Content smuggled between <details> and <summary> must fail closed.
+            f"审查通过。\n\n<details>\n### 独立 PR 审查（`{OLD}`）\n**Blocking Findings**\n{summary_tag}\n\n{AUDIT_V2_ZH}\n\n</details>",
+            # Flat audit followed by trailing <details> after VERDICT must fail closed.
+            f"{AUDIT_V2_ZH}\n\n<details>\n<summary>额外尾巴</summary>\n</details>",
+            f"{AUDIT}\n\n<details>\n<summary>额外尾巴</summary>\n</details>",
+            # 4-space indented <details> is an indented code block, not a valid disclosure wrapper.
+            f"审查通过。\n\n    <details>\n    {summary_tag}\n\n{AUDIT_V2_ZH}\n\n    </details>",
+            layered_ordinary + "\n\n折叠块后面附带额外正文不应通过。",
+            "<p>外层非白名单 HTML</p>\n\n" + layered_ordinary,
+            f"<details>\n{summary_tag}\n\n<details>\n<summary>嵌套</summary>\n\n{AUDIT_V2_ZH}\n\n</details>\n\n</details>",
+            f"**审查范围**：治理与协作\n\n<details>\n{summary_tag}\n\n{AUDIT_V2_ZH}\n\n</details>",
+            f"### 独立 PR 审查（`{HEAD}`）\n\n<details>\n{summary_tag}\n\n{AUDIT_V2_ZH}\n\n</details>",
+            f"<details>\n<summary>VERDICT: CONVERGED</summary>\n\n{AUDIT_V2_ZH}\n\n</details>",
+        ]
+        for bad in invalid_folded:
+            with self.subTest(bad=bad[:90]):
+                self.assertNotEqual(rsi._audit_verdict(bad, HEAD), "CONVERGED")

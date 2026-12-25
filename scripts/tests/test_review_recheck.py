@@ -115,8 +115,34 @@ class ReviewRecheckTests(unittest.TestCase):
 
     def test_chinese_and_english_reviews(self):
         self.assertEqual(rr.blocks(BODY_ZH, HEAD), {"K"})
+        folded_zh = (
+            "暂缓合入，目前 Lean 内核证明范围还缺一条边界定理。\n\n"
+            "<details>\n"
+            "<summary>以下供 AI Agent 查阅，人类读者可直接跳过</summary>\n\n"
+            f"{BODY_ZH}\n\n"
+            "</details>"
+        )
+        self.assertEqual(rr.blocks(folded_zh, HEAD), {"K"})
+        self.assertIsNone(rr.blocks(folded_zh.removesuffix("</details>"), HEAD))
+        # Outer objection / conflicting header or text smuggled between <details> and <summary> must return None.
+        outer_block_folded = (
+            "暂缓合入：\n- **安全底线**：阻塞 — 存在越权写入。\n\n"
+            "<details>\n"
+            "<summary>以下供 AI Agent 查阅，人类读者可直接跳过</summary>\n\n"
+            f"{BODY_ZH}\n\n"
+            "</details>"
+        )
+        between_tags_folded = (
+            "<details>\n"
+            "- **安全底线**：阻塞 — 夹在 details 与 summary 之间。\n"
+            "<summary>以下供 AI Agent 查阅，人类读者可直接跳过</summary>\n\n"
+            f"{BODY_ZH}\n\n"
+            "</details>"
+        )
+        self.assertIsNone(rr.blocks(outer_block_folded, HEAD))
+        self.assertIsNone(rr.blocks(between_tags_folded, HEAD))
         second = request(login="other", body=BODY_ZH.replace("法律语义**：通过", "法律语义**：阻塞"))
-        row = rr.classify(node(request(), second))
+        row = rr.classify(node(request(body=folded_zh), second))
         self.assertEqual(row["group"], "current_other")
         self.assertEqual(row["blocked"], ["K", "S"])
 

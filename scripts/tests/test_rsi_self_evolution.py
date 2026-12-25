@@ -81,6 +81,24 @@ class MicroRsiExtractionTests(unittest.TestCase):
         self.assertIn("build_norm_verify.py", items[0])
         self.assertIn("多轮往返", items[1])
 
+        # Folded human-first review: extracts durable specs inside <details> and stops at </details>.
+        folded = (
+            "审查通过，可以合入。\n\n"
+            "<details>\n"
+            "<summary>以下供 AI Agent 查阅，人类读者可直接跳过</summary>\n\n"
+            "### 独立 PR 审查（`aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`）\n\n"
+            "**非阻塞后继增强**\n"
+            "- [后继增强] cn_08_001#86 | 补齐撤销假释规则 | 新增全称边界定理\n\n"
+            "**仓库自进化建议**\n"
+            "- [基建进化] scripts/repo_rsi_digest.py | 超过 3 条撞题提醒刷屏 | 自动折叠进 details 并补回归测试\n\n"
+            "</details>\n\n"
+            "- 折叠区外的无关条目不应被提取。\n"
+        )
+        folded_items = rse.extract_micro_rsi_items(folded)
+        self.assertEqual(len(folded_items), 2)
+        self.assertTrue(folded_items[0].startswith("[后继增强]"))
+        self.assertTrue(folded_items[1].startswith("[基建进化]"))
+
     def test_promotion_requires_distinct_prs(self) -> None:
         prs = [
             {

@@ -98,7 +98,8 @@ A browser is enough for [web review](https://lean-cn-law.com/en/review.html) or 
 | **维护者直入**：“做一轮全仓协作体检并沉淀决策” | 直接命中 `lean-cn-law-governance-rsi`，以平等共同 Owner 视角核查积压队列、过渡白名单（`scripts/verification/*_transition.json`）与 `--inventory` 历史模块迁移进度、跨 PR 评审流动性，并将维护者共识提炼沉淀至中文单语 `docs/decisions.md`。 |
 | **维护者 Agent 高并发基建与跨学科回流**：“大量 PR 出现同类弱证明，同时收到一份场外学者邮件批注和一份 README 里程碑展示 PR” | 遵循 `lean-cn-law-governance-rsi` 六条铁律与 `pr-review` 比例边界：① 将重复证明缺口前移为本地与 CI 确定性检查并用扫描脚本按专题建批次修存量（不下发运动式百单人工回查，对已有等强证明或仅涉范围外增强的在途 PR 给非阻塞建议而非无限退修）；② 对已有可复算快照支撑的 `README` 门面展示按「文档与站点」反过度防御原则核实放行；③ 对场外学者批注主动包办署名确认、台账入库、`review_impact.py` 影响定位与平实中文回传。 |
 | **草稿提醒与非终态检查核查**：“草稿已久或检查还在跑，能否直接代修？” | 用 `lean-cn-law-governance-rsi` 核对当前提交、作者评论回复、保留声明与必需检查终态：`checks_detail=OTHER`（运行中/排队中）不计为 CI 失败，提醒消息本身也不替代实时核实；仅当核实无保留声明、超过 6 小时无作者动静且确有实际阻塞（或为未保留静默草稿）时，才按 `lean-cn-law-pr-repair/maintainer-finish.md` 代修并交未参与修改者独审。 |
-| **会话转公开产物**：“在对话里讨论完方案 A / 方案 1 后，直接起草 PR 正文或公开评论” | 触发 `lean-cn-law-clear-writing` 私聊语境防火墙与外发前冷读清洗：公开标题、正文与提交说明中彻底剥离孤立的“方案 A / 方案 1”“按你推荐的”等对话代号，改写为自解释业务描述，并通过 `python scripts/tests/test_human_readability.py --check-draft <草稿路径>` 零告警。 |
+| **会话转公开产物**：“在对话里讨论完方案 A / 方案 1 后，直接起草 PR 正文或公开评论” | 触发 `lean-cn-law-clear-writing` 私聊语境防火墙、人机双层呈现与外发前冷读清洗：公开标题、正文与提交说明中彻底剥离孤立的“方案 A / 方案 1”“按你推荐的”等对话代号，外层正文简短自然地写给人类看，路径清单/哈希/对照表/机审明细收进带“人类读者可直接跳过”提示的 `<details>` 折叠区，并通过 `python scripts/tests/test_human_readability.py --check-draft <草稿路径>` 零告警。 |
+| **人机双层审查与解析**：“按新版 `protocol.md` 提交外层人话、内层 `<details>` 折叠的独立 PR 审查” | `scripts/repo_rsi_digest.py`、`scripts/review_recheck.py` 与 `scripts/rsi_self_evolution.py` 均能准确识别折叠区内的 40 位 HEAD 审查结论、`阻塞`/`未核实` 与 `[后继增强]`/`[基建进化]`，外层任何阻塞或未闭合 `<details>` 仍 fail-closed 阻断收敛，且审稿人不以“PR 正文未折叠”作为打回理由。 |
 
 ## 相关文档 / Related Documentation
 

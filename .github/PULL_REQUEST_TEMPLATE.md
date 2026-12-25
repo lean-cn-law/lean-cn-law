@@ -1,8 +1,12 @@
-## 变更摘要 / Summary
-请站在**未看过你前序聊天的独立审查者视角**简要说明本 PR 的目标、关联来源（[Project #1 看板](https://github.com/orgs/lean-cn-law/projects/1) / Issue / Discussion）及可核验的验收边界，**勿在标题或正文中遗留私聊临时方案代号（如孤立的“方案 A / 方案 1”“刚才说的”）或未附语境的裸 `#编号`**；若本 PR 是完整解决某一开放 Issue 的最终交付，请显式写明 `Closes #<Issue编号>`（阶段性进展或长期跟踪帖请勿写 `Closes`，合入后回原 Issue 留言同步即可）；若触及高影响基建路径（`ARCHITECTURE.md`、`.github/workflows/`、`scripts/verify*`、`scripts/check_*`、`scripts/verification/`、`scripts/sync_registry.py`、`scripts/audit_high_impact_merges.py`、`CnLaw/Kernel/`、`.agents/skills/` 或目录结构调整），请一并写明**对在途开放 PR 的影响评估**与过渡/迁移说明。
-Write for a cold reviewer who has **not** seen your private chat: state the goal, linked source (Project #1 / Issue / Discussion), and falsifiable acceptance boundary, and **never leave orphan chat-menu labels (such as "Option A / Plan 1" or "as discussed above") or bare `#number` references without context**. If this PR is the final delivery that fully resolves an open Issue, explicitly include `Closes #<issue>` (for partial progress or ongoing tracker issues, omit `Closes` and post a progress comment after merge). If touching high-impact infrastructure paths (`ARCHITECTURE.md`, `.github/workflows/`, `scripts/verify*`, `scripts/check_*`, `scripts/verification/`, `scripts/sync_registry.py`, `scripts/audit_high_impact_merges.py`, `CnLaw/Kernel/`, `.agents/skills/`, or layout), include an **in-flight PR impact assessment** and transition/migration plan.
+<!-- 正文默认简短、自然地写给人类看：讲清改动目的、关键判断或需要人注意的风险与分歧，不把行文框死为固定套话；请勿遗留私聊临时方案代号（如孤立的“方案 A / 方案 1”“刚才说的”）或未附语境的裸 `#编号`。 -->
+<!-- 若本 PR 完整解决某一开放 Issue，请写 `Closes #<编号>`；触及高影响基建路径时，在摘要或下方折叠区写明对在途开放 PR 的影响评估。 -->
 
-<!-- 仅法律专题保留此段，其他 PR 可删除至下一节。For other PRs, remove this block up to PR Category. -->
+简要说明本 PR 做了什么、为什么做，以及有无需要人类注意的风险或分歧：
+
+<details>
+<summary>以下供 AI Agent 查阅，人类读者可直接跳过</summary>
+
+<!-- 仅全国法律专题保留审查导航，其他 PR 可删除至“PR 类型”。For other PRs, remove this block up to PR Category. -->
 ### 全国法律专题审查导航 / National Statute Review Guide
 
 > [!NOTE]
@@ -23,7 +27,7 @@ Write for a cold reviewer who has **not** seen your private chat: state the goal
 | A · 原卡链接 / Card link | A1, A2 | 逐项结果、分片和双语映射 / Results by scenario, shard and both mappings |
 | B · 原卡链接 / Card link | B1 | 逐项结果、分片和双语映射 / Results by scenario, shard and both mappings |
 
-<!-- 删除不适用的索引和表格。单场景可用三列，多场景每个场景一行，编号对应原卡。Remove unused sections. Use three columns for a single scenario or one row per scenario in the four-column table. Match IDs to the original cards. -->
+<!-- 删除不适用的表格。单场景可用三列，多场景每个场景一行，证明链接固定到本次 HEAD 和行号。 -->
 | 官方法源 / Official source | 关键边界 / Boundary | Lean 证明 / Proof |
 | --- | --- | --- |
 | 法规、条款及官方链接 / Article and official link | 哪个事实改变了结果？ / Which fact changes the outcome? | 定理及行链接 / Theorem and line link |
@@ -32,16 +36,11 @@ Write for a cold reviewer who has **not** seen your private chat: state the goal
 | --- | --- | --- | --- |
 | 法规、条款及官方链接 / Article and official link | A1 · 场景 / Scenario | 改变哪个事实？ / Which fact changes? | 定理及行链接 / Theorem and line link |
 | 法规、条款及官方链接 / Article and official link | A2 · 场景 / Scenario | 改变哪个事实？ / Which fact changes? | 定理及行链接 / Theorem and line link |
-| 法规、条款及官方链接 / Article and official link | B1 · 场景 / Scenario | 改变哪个事实？ / Which fact changes? | 定理及行链接 / Theorem and line link |
 
-<!-- 证明链接固定到本次 HEAD 和行号。Pin proofs to the current HEAD and line. -->
-**建模前提、反例与未决分歧 / Assumptions, counterexamples and open questions**
+**建模前提、反例与未决分歧 / Assumptions, counterexamples and open questions**（有实质风险或待人工拍板事项的，请同步在折叠区外简述）
 
-<!-- 详细核验记录可折叠，风险与未验事项保持可见。Fold long logs only. Keep risks and unverified claims visible. -->
-
-## PR 类型 / PR Category
-<!-- 可多选。请在摘要或上表中给出关键事实的原始链接和验证位置。已有证据无需重复，审查结论留给审查者。
-Select all that apply. Link key claims to primary sources and checks in the summary or tables above. Avoid duplicate evidence. Leave verdicts to reviewers. -->
+### PR 类型 / PR Category
+<!-- 可多选。请在摘要或上表中给出关键事实的原始链接和验证位置。已有证据无需重复，审查结论留给审查者。 -->
 
 - [ ] 法条语义与语料 · 官方原文、版次和适用条件 / Legal models and corpus · official text, edition and conditions
 - [ ] 数学证明与核验 · 目标函数、定理和适用域 / Proofs and verification · function, theorem and domain
@@ -51,40 +50,18 @@ Select all that apply. Link key claims to primary sources and checks in the summ
 - [ ] 研究报告与文档 · 数据来源、口径和结论范围 / Research and docs · data, definitions and scope
 - [ ] 治理与审查流程 · 适用对象、在途影响及过渡 / Governance and review · affected users, open PRs and transition
 
-## 送审状态 / Ready-for-Review Status
+### 送审状态、隔离与核验清单 / Status, Isolation & Verification Checklist
 
-> [!IMPORTANT]
-> **完成本地自检后请直接以 Ready 提交**，勿顺手挂 `--draft`；如使用草稿模式开发，推送完成后请及时运行 `gh pr ready` 或点击 **Ready for review**。如希望长期维持草稿状态不触发提醒与接力，请在标题、正文、标签或评论中显式标注保留标记；否则按 [`AGENTS.md`](https://github.com/lean-cn-law/lean-cn-law/blob/main/AGENTS.md) 第四条第 2 款，**超过 6 小时**无作者动静的阻塞 Ready PR 与未声明保留的 Draft PR 经维护者核实后可直接接力补齐完善（完整保留您的署名）、转为 Ready 并交由未参与代修的独立审查者复审合入。
->
-> Open completed PRs directly as Ready instead of passing `--draft`. If you intentionally prefer to keep a PR in draft without reminders or maintainer relay, add an explicit hold marker in the title, body, labels, or comments; otherwise, per `AGENTS.md` Art. 4.2, blocked Ready PRs and unreserved Drafts idle for **more than 6 hours** may be verified, rescued and upgraded by maintainers (preserving your full attribution), marked Ready, independently re-reviewed, and merged.
 <!-- 如需显式声明保留草稿（避免自动提醒与 6 小时接力），可在标题、正文、标签或评论中使用：WIP / DO NOT MERGE / keep-draft / negative-control / 负控 / 保留草稿 / 请勿接管 -->
 
-- [ ] **已确认送审状态**（Ready for review）：完成本地自检后已直接以 Ready 提交，或已将草稿转为 `Ready for review`
+- [ ] **已确认送审状态**（Ready for review）：完成本地自检后已直接以 Ready 提交，或已将草稿转为 `Ready for review`（[送审检查](https://github.com/lean-cn-law/lean-cn-law/blob/main/.agents/skills/lean-cn-law-pr-repair/ready.md)；超过 6 小时无作者动静的阻塞 Ready PR 与未声明保留的 Draft PR 经核实后可按[维护者 6 小时接力代修规范](https://github.com/lean-cn-law/lean-cn-law/blob/main/.agents/skills/lean-cn-law-pr-repair/maintainer-finish.md)接力补齐并送独立复审）
+- [ ] **按法/按章合批与零冲突热点隔离**：同一部法律或专题按章合批；专题 PR 仅修改自身模块、覆盖分片与双语映射，**未手改**全仓自动生成热点或已冻结历史归档，工程/形式化 PR 未混入 `site/public/` 公众报告
+- [ ] **版权合规与法条忠实**：`corpus/` 仅收录公有领域官方规范文本，未提交受著作权保护的商业专著或数据库片段；引文逐字核对官方原文，诚实区分立法瑕疵（`legislativeDefect`）、解释空白（`interpretiveGap`）与有意留白（`constructiveLeave`）；新增发现已列明跨规范核验来源与日期
+- [ ] **数字断言同步与纯内核**：覆盖分片、定理计数等数字断言已由脚本复算并在末次提交后同步；`CnLaw/` 与 `Main.lean` 零 `sorry`、`admit`、`native_decide`、自定义 `axiom` 或模块顶层 `set_option maxRecDepth`
+- [ ] **UTF-8 无 BOM + LF 换行与本地核验**：修改站点渲染文档时已同步 `python scripts/build_site.py --exclude-phase3`；提交前通过 `python scripts/verify_all.py --base "<base-ref>"`，提交进入本地 `HEAD` 后通过 `python scripts/preflight_pr.py --base "<base-ref>"`（或增量 `check_semantics_conformance.py --base "<base-ref>"`）
 
-## 批量粒度与零冲突热点隔离 / Batch Granularity & Zero-Conflict Isolation
-- [ ] **按法/按章合批（Batch Granularity）**：同一部法律、同一章节或同一专题的规则已合并至本专题 PR 或清晰拆分为 Stacked PR 链（非单条微 PR 刷屏；独立缺陷证明或定向修补除外）
-- [ ] **专题 PR 零冲突隔离（Topic-PR Isolation）**：新语义模块置于 `CnLaw/Semantics/<Dept>/`，双语映射写入 `docs/mapping/<dept>/` 与 `docs/en/mapping/<dept>/`，独立专题笔记置于 `docs/topics/<dept>/`；**未手改**全仓自动生成热点文件（`CnLaw.lean`、`CnLaw/AxiomAudit.lean`、`results/unified_defects_ledger.json`、`site/assets/defects_ledger.json`、`site/assets/contributors.json`、`docs/{,en/}legal-mapping.md`、`docs/{,en/}STATUS.md`、`README*.md` 自动同步区块、`site/{,en/}index.html`、`site/{,en/}docs/dashboard.html`、`site/{,en/}defects/index.html`、`site/{,en/}research/phase-3.html`）
-- [ ] **职责分离与归档纯度（Dev vs Public & Frozen Archives）**：若为工程/形式化开发 PR，**未混入**图文公众报告（`site/public/`）；已冻结的第一、二期研究与公众报告归档 HTML 零改动
+### 独立审查入口 / Independent Review
 
-## 法条忠实度、版权合规与纯内核检查 / Fidelity, Copyright & Pure Kernel
-- [ ] **版权与 DMCA 红线 / Public-Domain Corpus Only**：`corpus/` 仅收录依据《中华人民共和国著作权法》第 5 条第（一）项属于公有领域的官方规范文本（见 `NOTICE`）；**未提交**受著作权保护的商业出版专著（如《理解与适用》OCR/摘录）或第三方商业数据库文本（离线参考资料仅保留在本地 `.gitignore` 隔离的 `local_refs/`）
-- [ ] **数字断言与正文同步**：涉及覆盖分片条目数、定理数量等数字断言时，已由数据文件或脚本复算，并在末次重写分片后同步更新 PR 正文与台账，不保留旧计数。
-- [ ] **法条原文逐字核对与三类诚实定性**：所有引文逐字核对自 `corpus/` 或权威官方数据源；诚实区分立法瑕疵（`legislativeDefect`）、解释空白（`interpretiveGap`）与有意留白（`constructiveLeave`）
-- [ ] **新增发现跨规范核验 / Cross-Norm Check (for new findings)**：已列明核对过的生效司法解释、行政法规、部门规章及登记规范与条款，说明已填补、部分回应或待明确场景（未查到时注明检索来源与日期）
-- [ ] **纯内核与零依赖公理审计**：`CnLaw/` 与 `Main.lean` 不包含 `sorry`、`admit`、`native_decide`、自定义 `axiom` 或模块顶层 `set_option maxRecDepth`
-- [ ] **UTF-8 无 BOM + LF 换行与本地两阶段核验 / Two-stage local verification**。若修改了站点渲染的文档，已运行 `python scripts/build_site.py --exclude-phase3` 同步页面。已安装 Z3 依赖，提交前运行全量核验，变更进入本地 `HEAD` 后（追加或 amend 提交后重跑）再运行增量语义架构门禁（`<base-ref>` 替换为本地比较基线提交或引用 / replace with the local comparison commit or ref）：
-  - `python -m pip install -r scripts/search-requirements.txt`
-  - `python scripts/verify_all.py --base "<base-ref>"`（提交前 / before committing）
-  - `python scripts/check_semantics_conformance.py --base "<base-ref>"`（变更进入本地 `HEAD` 后、Ready 前，仅检查 `base..HEAD` 已提交改动 / after committing to local `HEAD` and before Ready）
+> 本 PR 转为 `Ready for review` 后，由未参与撰写的独立审查者按 [`.agents/skills/lean-cn-law-pr-review/SKILL.md`](https://github.com/lean-cn-law/lean-cn-law/blob/main/.agents/skills/lean-cn-law-pr-review/SKILL.md) 与 [`protocol.md`](https://github.com/lean-cn-law/lean-cn-law/blob/main/.agents/skills/lean-cn-law-pr-review/protocol.md) 提交独立审查（外层简短自然说明结论与核心要点，内层 `<details>` 收纳规范中文标签的机审明细与 `VERDICT`）。作者无需在 PR 正文预填审查结论。
 
----
-
-## 独立审查入口 / Independent Review
-
-作者准备好送审时，请[确认 PR 已转为 Ready](https://github.com/lean-cn-law/lean-cn-law/blob/main/.agents/skills/lean-cn-law-pr-repair/ready.md)。刻意暂留草稿时请写明原因与恢复条件；未声明保留的草稿或阻塞 PR 若超过 6 小时无作者动静，维护者可按[维护者 6 小时接力代修规范](https://github.com/lean-cn-law/lean-cn-law/blob/main/.agents/skills/lean-cn-law-pr-repair/maintainer-finish.md)接力补齐并送独立复审。
-
-When submitting for review, confirm that the PR is ready on GitHub. If intentionally keeping a Draft, state the reason and readiness condition; unreserved Drafts or blocked PRs idle for >6 hours may be rescued by maintainers with full author attribution and routed to independent re-review.
-
-> 本 PR 转为 `Ready for review` 后，由未参与撰写的独立审查者按 [`.agents/skills/lean-cn-law-pr-review/SKILL.md`](https://github.com/lean-cn-law/lean-cn-law/blob/main/.agents/skills/lean-cn-law-pr-review/SKILL.md) 与 [`protocol.md`](https://github.com/lean-cn-law/lean-cn-law/blob/main/.agents/skills/lean-cn-law-pr-review/protocol.md) 在 GitHub PR Review 中提交规范中文标签的「独立 PR 审查」结论（`意图对齐` / `全系统对齐` / `安全底线` + 按差异命中的专项 + 适用时的 `高影响基建`）。作者无需在 PR 正文预填审查结论。
->
-> Once marked `Ready for review`, an independent non-author reviewer submits an independent PR review comment using the self-explanatory Chinese labels defined in [`.agents/skills/lean-cn-law-pr-review/SKILL.md`](https://github.com/lean-cn-law/lean-cn-law/blob/main/.agents/skills/lean-cn-law-pr-review/SKILL.md) and [`protocol.md`](https://github.com/lean-cn-law/lean-cn-law/blob/main/.agents/skills/lean-cn-law-pr-review/protocol.md). Authors should not pre-fill audit verdicts in the PR body.
+</details>

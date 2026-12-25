@@ -2940,12 +2940,7 @@ def render_duplicate_comment(
         else:
             lines.append("本次重叠检索未完整完成，暂未能确认是否存在同一部法律或同路径重叠；后续刷新会重新核对。")
         return "\n".join(lines) + "\n"
-    lines.extend(
-        [
-            "此 PR 打开或更新时检测到以下可能重叠的开放 PR（仅作协作提示，不阻塞合并）：",
-            "",
-        ]
-    )
+    item_lines: list[str] = []
     for other in sorted(matches):
         entry = matches[other]
         reasons: list[str] = []
@@ -2957,7 +2952,28 @@ def render_duplicate_comment(
             shown = "、".join(f"`{_sanitize_inline(path)}`" for path in shared_files[:3])
             suffix = " 等" if len(shared_files) > 3 else ""
             reasons.append(f"同路径修改 {len(shared_files)} 个文件（{shown}{suffix}）")
-        lines.append(f"- #{other}：" + "；".join(reasons))
+        item_lines.append(f"- #{other}：" + "；".join(reasons))
+    if len(item_lines) > 3:
+        lines.extend(
+            [
+                f"检测到 {len(item_lines)} 个可能与本 PR 重叠的开放 PR（仅作协作提示，不阻塞合并）。",
+                "",
+                "<details>",
+                f"<summary>展开全部 {len(item_lines)} 个可能重叠的开放 PR（供 AI Agent 查阅，人类读者可直接跳过）</summary>",
+                "",
+                *item_lines,
+                "",
+                "</details>",
+            ]
+        )
+    else:
+        lines.extend(
+            [
+                "此 PR 打开或更新时检测到以下可能重叠的开放 PR（仅作协作提示，不阻塞合并）：",
+                "",
+                *item_lines,
+            ]
+        )
     if not complete:
         lines.extend(["", "注意：本次重叠检索未完整完成，以上为已发现的部分结果，其余将在后续刷新中核对。"])
     lines.extend(["", "如属重复工作，请先与相关 PR 作者对齐；如各自独立，可忽略本提示。"])
@@ -3371,10 +3387,229 @@ _AUDIT_HIDDEN = re.compile(
 )
 _AUDIT_HTML_LINE = re.compile(r"^[ \t]*(?:(?:[-*+]|\d+[.)])[ \t]+)?<")
 _AUDIT_INLINE_CODE_TAG = re.compile(r"(?i)<(?:pre|code)(?=[\s>])")
+_AUDIT_DETAILS_OPEN = re.compile(r"(?i)^ {0,3}<details>[ \t]*$")
+_AUDIT_DETAILS_OPEN_WITH_SUMMARY = re.compile(r"(?i)^ {0,3}<details>[ \t]*<summary>[ \t]*([^<>]*)[ \t]*</summary>[ \t]*$")
+_AUDIT_DETAILS_CLOSE = re.compile(r"(?i)^ {0,3}</details>[ \t]*$")
+_AUDIT_SUMMARY_LINE = re.compile(r"(?i)^ {0,3}<summary>[ \t]*([^<>]*)[ \t]*</summary>[ \t]*$")
+_AUDIT_SUMMARY_OPEN = re.compile(r"(?i)^ {0,3}<summary>[ \t]*$")
+_AUDIT_SUMMARY_CLOSE = re.compile(r"(?i)^ {0,3}</summary>[ \t]*$")
+_AUDIT_ANY_HEADING_PREFIXES = (
+    "### Independent 3-Track Audit",
+    "### Independent PR Audit",
+    "### 独立 PR 审查",
+)
+_AUDIT_V2_HEADING_PREFIXES = (
+    "### Independent PR Audit",
+    "### 独立 PR 审查",
+)
 
 
-def _has_disallowed_html(lines: list[str]) -> bool:
-    return any(_AUDIT_HTML_LINE.match(line) or _AUDIT_INLINE_CODE_TAG.search(line) for line in lines)
+_AUDIT_SUMMARY_ZH_CONFLICT = re.compile(r"阻塞|未核实")
+
+
+def _summary_text_has_conflict(text: str) -> bool:
+    cleaned = text.strip()
+    if not cleaned:
+        return False
+    if _AUDIT_VERDICT.match(cleaned) or _AUDIT_ANY_CONFLICT.search(cleaned) or _bullet_objection(cleaned) is not None:
+        return True
+    start = 0
+    for match in _AUDIT_SUMMARY_ZH_CONFLICT.finditer(cleaned):
+        clause = _AUDIT_ZH_CLAUSE_BREAK.split(cleaned[start:match.start()])[-1]
+        prefix = re.sub(r"[\s*_]+", "", clause)
+        start = match.end()
+        denial = _AUDIT_ZH_DENIAL.search(prefix)
+        if denial:
+            context = prefix[:denial.start()].rstrip("：“‘「『（【《:('\"[")
+            if not _AUDIT_ZH_QUALIFIER.search(context):
+                continue
+        return True
+    return False
+
+
+def _inspect_details_wrappers(
+    lines: list[str],
+) -> tuple[set[int], list[tuple[int, int, int, bool]], bool, bool]:
+    """Validate top-level `<details>` / `<summary>` wrapper lines (0–3 leading spaces only).
+
+    Returns ``(wrapper_indices, spans, malformed, unclosed)`` where each span is
+    ``(open_idx, content_start_idx, close_idx, has_summary)``. Nested `<details>`,
+    extra attributes (including `open`), content appearing between `<details>` and
+    `<summary>`, HTML tags or conflict tokens inside `<summary>`, or 4-space indented
+    tags fail closed.
+    """
+    wrapper_indices: set[int] = set()
+    spans: list[tuple[int, int, int, bool]] = []
+    details_depth = 0
+    in_summary = False
+    summary_parts: list[str] = []
+    open_idx = -1
+    content_start_idx = -1
+    has_summary = False
+    seen_body_content = False
+    malformed = False
+    for idx, line in enumerate(lines):
+        if in_summary:
+            if _AUDIT_SUMMARY_CLOSE.match(line):
+                in_summary = False
+                wrapper_indices.add(idx)
+                content_start_idx = idx + 1
+                if _summary_text_has_conflict(" ".join(summary_parts)):
+                    malformed = True
+                summary_parts = []
+            elif "<" in line or ">" in line:
+                malformed = True
+            else:
+                summary_parts.append(line.strip())
+                wrapper_indices.add(idx)
+            continue
+        m_open_sum = _AUDIT_DETAILS_OPEN_WITH_SUMMARY.match(line)
+        if m_open_sum:
+            if details_depth > 0:
+                malformed = True
+                continue
+            if _summary_text_has_conflict(m_open_sum.group(1)):
+                malformed = True
+            details_depth = 1
+            open_idx = idx
+            content_start_idx = idx + 1
+            has_summary = True
+            seen_body_content = False
+            wrapper_indices.add(idx)
+        elif _AUDIT_DETAILS_OPEN.match(line):
+            if details_depth > 0:
+                malformed = True
+                continue
+            details_depth = 1
+            open_idx = idx
+            content_start_idx = idx + 1
+            has_summary = False
+            seen_body_content = False
+            wrapper_indices.add(idx)
+        elif _AUDIT_DETAILS_CLOSE.match(line):
+            if details_depth == 0:
+                malformed = True
+                continue
+            details_depth = 0
+            wrapper_indices.add(idx)
+            spans.append((open_idx, content_start_idx, idx, has_summary))
+            open_idx = -1
+            content_start_idx = -1
+            has_summary = False
+            seen_body_content = False
+        elif m_sum := _AUDIT_SUMMARY_LINE.match(line):
+            if details_depth == 0 or has_summary or seen_body_content:
+                malformed = True
+                continue
+            if _summary_text_has_conflict(m_sum.group(1)):
+                malformed = True
+            has_summary = True
+            wrapper_indices.add(idx)
+            content_start_idx = idx + 1
+        elif _AUDIT_SUMMARY_OPEN.match(line):
+            if details_depth == 0 or has_summary or seen_body_content:
+                malformed = True
+                continue
+            has_summary = True
+            in_summary = True
+            summary_parts = []
+            wrapper_indices.add(idx)
+        elif _AUDIT_SUMMARY_CLOSE.match(line):
+            malformed = True
+        elif details_depth > 0 and line.strip():
+            seen_body_content = True
+    unclosed = details_depth != 0 or in_summary
+    return (wrapper_indices, spans, malformed, unclosed)
+
+
+def _has_disallowed_html(lines: list[str], *, allowed_indices: set[int] | None = None) -> bool:
+    for idx, line in enumerate(lines):
+        if allowed_indices is not None and idx in allowed_indices:
+            continue
+        if _AUDIT_HTML_LINE.match(line) or _AUDIT_INLINE_CODE_TAG.search(line):
+            return True
+    return False
+
+
+def _extract_v2_audit_block(body: str, head: str) -> list[str] | None:
+    """Return canonical non-empty lines of a V2 audit section (flat or `<details>`-wrapped).
+
+    Returns ``None`` if hidden examples, malformed/unclosed `<details>`, outer-prose
+    audit bullets/objections/headers, multiple audit headings, trailing blocks after
+    `VERDICT`, or disallowed HTML are present. Used by downstream consumers such as
+    `scripts/review_recheck.py` so folded human-first reviews parse identically to flat ones.
+    """
+    body = body.replace("\r\n", "\n").strip("\n")
+    if not isinstance(head, str) or not _AUDIT_HEAD_SHA.fullmatch(head):
+        return None
+    if _AUDIT_HIDDEN.search(body):
+        return None
+    _, nested_example, nested_incomplete = _strip_list_nested_hidden(body)
+    if nested_example or nested_incomplete:
+        return None
+    raw_lines = [line.rstrip(" \t") for line in body.split("\n")]
+    wrapper_indices, spans, details_malformed, details_unclosed = _inspect_details_wrappers(raw_lines)
+    if details_malformed or details_unclosed:
+        return None
+    non_empty = [(i, line) for i, line in enumerate(raw_lines) if line.strip()]
+    sig_idx: int | None = None
+    if non_empty and _AUDIT_SIGNATURE.fullmatch(non_empty[-1][1]):
+        sig_idx = non_empty.pop()[0]
+    allowed_html = set(wrapper_indices)
+    if sig_idx is not None:
+        allowed_html.add(sig_idx)
+    if _has_disallowed_html(raw_lines, allowed_indices=allowed_html):
+        return None
+    expected_v2_headings = {
+        f"### Independent PR Audit (`{head}`)",
+        f"### 独立 PR 审查（`{head}`）",
+        f"### 独立 PR 审查 (`{head}`)",
+    }
+    if not non_empty:
+        return None
+    if non_empty[0][1] in expected_v2_headings:
+        non_wrapper_indexed = [(i, line) for i, line in non_empty if i not in wrapper_indices]
+        if not non_wrapper_indexed:
+            return None
+        last_idx = non_wrapper_indexed[-1][0]
+        if any(open_idx > last_idx for open_idx, _, _, _ in spans):
+            return None
+        result = [line for _, line in non_wrapper_indexed]
+        if any(line.lstrip(" \t").startswith(_AUDIT_ANY_HEADING_PREFIXES) for line in result[1:]):
+            return None
+        return result
+    matched_spans = []
+    for open_idx, content_start_idx, close_idx, has_summary in spans:
+        if not has_summary:
+            continue
+        inner = [(i, raw_lines[i]) for i in range(content_start_idx, close_idx) if raw_lines[i].strip() and i not in wrapper_indices]
+        if inner and inner[0][1] in expected_v2_headings:
+            matched_spans.append((open_idx, content_start_idx, close_idx, inner))
+    if len(matched_spans) != 1:
+        return None
+    open_idx, _, close_idx, inner = matched_spans[0]
+    if any(i > close_idx for i, _ in non_empty):
+        return None
+    outer_raw = raw_lines[:open_idx]
+    outer_block, outer_unverified, _ = _scan_visible_bullet_objections(outer_raw)
+    if outer_block or outer_unverified:
+        return None
+    for i, line in non_empty:
+        if i < open_idx and i not in wrapper_indices:
+            stripped_outer = line.lstrip(" \t")
+            if (
+                stripped_outer.startswith(_AUDIT_ANY_HEADING_PREFIXES)
+                or stripped_outer.startswith(_V2_SCOPE_PREFIXES)
+                or stripped_outer.startswith(_V2_HIGH_IMPACT_PREFIXES)
+                or stripped_outer.startswith(_V2_DISALLOWED_HEADERS)
+                or _AUDIT_ANY_BULLET.fullmatch(line)
+                or _AUDIT_VERDICT.match(line)
+            ):
+                return None
+    result = [line for _, line in inner]
+    if any(line.lstrip(" \t").startswith(_AUDIT_ANY_HEADING_PREFIXES) for line in result[1:]):
+        return None
+    return result
 
 
 def _strip_list_nested_hidden(text: str) -> tuple[str, bool, bool]:
@@ -3594,7 +3829,15 @@ def _audit_details(
     visible, nested_example, nested_incomplete = _strip_list_nested_hidden(visible)
     has_example |= nested_example
     incomplete |= nested_incomplete
-    heading = visible.partition("\n")[0].rstrip(" \t\x00")
+
+    visible_lines = [line.lstrip("\x00").rstrip(" \t\x00") for line in visible.split("\n")]
+    wrapper_indices, details_spans, details_malformed, details_unclosed = _inspect_details_wrappers(visible_lines)
+    incomplete |= details_unclosed
+    non_empty = [(i, line) for i, line in enumerate(visible_lines) if line.strip()]
+    sig_idx: int | None = None
+    if non_empty and _AUDIT_SIGNATURE.fullmatch(non_empty[-1][1]):
+        sig_idx = non_empty.pop()[0]
+
     expected_v1 = f"### Independent 3-Track Audit (`{head}`)" if valid_head else ""
     expected_v2_headings = (
         {
@@ -3605,21 +3848,64 @@ def _audit_details(
         if valid_head
         else set()
     )
-    if heading.startswith("### Independent 3-Track Audit") and heading != expected_v1:
-        return ("", None, False)
-    if (
-        heading.startswith("### Independent PR Audit")
-        or heading.startswith("### 独立 PR 审查")
-    ) and heading not in expected_v2_headings:
-        return ("", None, False)
+
+    # Locate the audit heading: either line 0 (flat format) or the first content line
+    # inside a single well-formed `<details>` block (human-first layered V2 format).
+    first_line = visible.partition("\n")[0].rstrip(" \t\x00")
+    heading = first_line
+    layered_v2_span: tuple[int, int, int] | None = None
+    trailing_after_details = False
+    outer_invalid = False
+    if first_line.startswith(_AUDIT_ANY_HEADING_PREFIXES):
+        if first_line.startswith("### Independent 3-Track Audit") and first_line != expected_v1:
+            return ("", None, False)
+        if first_line.startswith(_AUDIT_V2_HEADING_PREFIXES) and first_line not in expected_v2_headings:
+            return ("", None, False)
+    elif details_spans:
+        v2_span_hits: list[tuple[int, int, int, str]] = []
+        for open_idx, content_start_idx, close_idx, has_summary in details_spans:
+            if not has_summary:
+                continue
+            inner_first = next(
+                (
+                    visible_lines[i]
+                    for i in range(content_start_idx, close_idx)
+                    if visible_lines[i].strip() and i not in wrapper_indices
+                ),
+                "",
+            )
+            if inner_first.startswith(_AUDIT_V2_HEADING_PREFIXES):
+                v2_span_hits.append((open_idx, content_start_idx, close_idx, inner_first))
+        if len(v2_span_hits) == 1:
+            open_idx, content_start_idx, close_idx, inner_heading = v2_span_hits[0]
+            if inner_heading not in expected_v2_headings:
+                return ("", None, False)
+            heading = inner_heading
+            layered_v2_span = (open_idx, content_start_idx, close_idx)
+            trailing_after_details = any(i > close_idx for i, _ in non_empty)
+            for i, line in non_empty:
+                if i < open_idx and i not in wrapper_indices:
+                    stripped_outer = line.lstrip(" \t")
+                    if (
+                        stripped_outer.startswith(_AUDIT_ANY_HEADING_PREFIXES)
+                        or stripped_outer.startswith(_V2_SCOPE_PREFIXES)
+                        or stripped_outer.startswith(_V2_HIGH_IMPACT_PREFIXES)
+                        or stripped_outer.startswith(_V2_DISALLOWED_HEADERS)
+                    ):
+                        outer_invalid = True
+        elif len(v2_span_hits) > 1:
+            outer_invalid = True
+
     if incomplete:
         return (None, None, False)
 
-    visible_lines = [line.lstrip("\x00").rstrip(" \t\x00") for line in visible.split("\n")]
-    lines = [line for line in visible_lines if line.strip()]
-    if lines and _AUDIT_SIGNATURE.fullmatch(lines[-1]):
-        lines.pop()
-    verdicts = [line for line in lines if _AUDIT_VERDICT.match(line)]
+    all_non_wrapper_indexed = [(i, line) for i, line in non_empty if i not in wrapper_indices]
+    all_non_wrapper_lines = [line for _, line in all_non_wrapper_indexed]
+    verdicts = [line for line in all_non_wrapper_lines if _AUDIT_VERDICT.match(line)]
+    if layered_v2_span is None and all_non_wrapper_indexed:
+        last_non_wrapper_idx = all_non_wrapper_indexed[-1][0]
+        if any(open_idx > last_non_wrapper_idx for open_idx, _, _, _ in details_spans):
+            trailing_after_details = True
     proto = (
         "v2"
         if (valid_head and heading in expected_v2_headings)
@@ -3630,12 +3916,28 @@ def _audit_details(
     if any(_AUDIT_UNVERIFIED.search(line) for line in verdicts):
         return (None, proto, False)
 
+    allowed_html_indices = set(wrapper_indices)
+    if sig_idx is not None:
+        allowed_html_indices.add(sig_idx)
+
     if proto == "v2":
+        if layered_v2_span is not None:
+            _, content_start_idx, close_idx = layered_v2_span
+            lines = [
+                visible_lines[i]
+                for i in range(content_start_idx, close_idx)
+                if visible_lines[i].strip() and i not in wrapper_indices
+            ]
+        else:
+            lines = all_non_wrapper_lines
         body_lines = lines[1:-1] if (len(lines) >= 2 and lines[-1] in verdicts) else lines[1:]
         micro_indices = [i for i, line in enumerate(body_lines) if line.lstrip(" ") in _AUDIT_V2_MICRO_RSI]
         micro_categories = [_AUDIT_V2_ADVISORY_CATEGORY[body_lines[i].lstrip(" ")] for i in micro_indices]
         invalid = (
-            len(set(micro_categories)) != len(micro_categories)
+            details_malformed
+            or trailing_after_details
+            or outer_invalid
+            or len(set(micro_categories)) != len(micro_categories)
             or any(body_lines[i] != body_lines[i].lstrip(" ") for i in micro_indices)
         )
         if micro_indices:
@@ -3649,12 +3951,14 @@ def _audit_details(
             audit_lines = body_lines
             micro_lines = []
 
-        # Check both sections before interpreting any item as positive evidence.
+        # Check both sections (outer human prelude + inner audit) before interpreting positive evidence.
         has_block, has_unverified, _ = _scan_visible_bullet_objections(visible_lines)
         duplicate_item = bad_pass = False
         for line in micro_lines:
             stripped = line.lstrip(" \t")
-            if (stripped.startswith(_V2_SCOPE_PREFIXES) or stripped.startswith(_V2_HIGH_IMPACT_PREFIXES)
+            if (stripped.startswith(_AUDIT_ANY_HEADING_PREFIXES)
+                    or stripped.startswith(_V2_SCOPE_PREFIXES)
+                    or stripped.startswith(_V2_HIGH_IMPACT_PREFIXES)
                     or _AUDIT_ANY_BULLET.fullmatch(line)):
                 invalid = True
 
@@ -3664,7 +3968,9 @@ def _audit_details(
         explicit_clearances: set[str] = set()
         for line in audit_lines:
             stripped = line.lstrip(" \t")
-            if stripped.startswith(_V2_SCOPE_PREFIXES):
+            if stripped.startswith(_AUDIT_ANY_HEADING_PREFIXES):
+                invalid = True
+            elif stripped.startswith(_V2_SCOPE_PREFIXES):
                 ms = _AUDIT_V2_SCOPE.fullmatch(line)
                 if ms:
                     scope_values.append(ms.group(1).strip())
@@ -3726,8 +4032,9 @@ def _audit_details(
             or bad_pass
             or len(verdicts) != 1
             or verdicts[0] not in _AUDIT_CONVERGED
+            or not lines
             or lines[-1] != verdicts[0]
-            or _has_disallowed_html(lines)
+            or _has_disallowed_html(visible_lines, allowed_indices=allowed_html_indices)
             or len(scope_values) != 1
             or len(hi_values) > 1
         ):
@@ -3757,6 +4064,7 @@ def _audit_details(
         return ("", "v2", False)
 
     if proto == "v1":
+        lines = all_non_wrapper_lines
         v1_has_block, v1_has_unverified, v1_has_noncanonical_bullet = _scan_visible_bullet_objections(visible_lines)
         if v1_has_block:
             return ("CHANGES_REQUIRED", "v1", False)
@@ -3765,11 +4073,14 @@ def _audit_details(
         if (
             not valid_head
             or has_example
+            or details_malformed
+            or trailing_after_details
             or v1_has_noncanonical_bullet
             or len(verdicts) != 1
             or verdicts[0] not in _AUDIT_CONVERGED
+            or not lines
             or lines[-1] != verdicts[0]
-            or _has_disallowed_html(lines)
+            or _has_disallowed_html(visible_lines, allowed_indices=allowed_html_indices)
         ):
             return ("", "v1", False)
         tracks = [line for line in lines[1:-1] if line.startswith("- **Track ")]
