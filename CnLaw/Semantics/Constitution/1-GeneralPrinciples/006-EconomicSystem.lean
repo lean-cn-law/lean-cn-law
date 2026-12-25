@@ -411,15 +411,18 @@ private def archiveSupport (archive : CnLaw.LawSource.PrintedSentenceIndex) :=
 
 #guard editions.all fun edition =>
   (publicOwnershipPrinciples.modelAt edition).any fun model =>
-    let ((ideology, owner), (abolish, system, ⟨subject, act, object⟩),
+    let ((ideology, owner), (abolish, system, exploitationFrame),
          (implement, principle, (scope, contribute, ability), (basis, distribute))) := model.expected
     ideology == GeneralPrinciple.stateNature.ideology &&
     owner == publicOwnershipFoundation.publicOwnership &&
     abolish == publicOwnershipPrinciples.abolish && system == publicOwnershipPrinciples.exploitation &&
-    subject == publicOwnershipPrinciples.exploiterKind && object == publicOwnershipPrinciples.exploitedKind &&
-    subject == .category CnLaw.Objects.RelationClaims.identitySystem CnLaw.Objects.RelationClaims.Category.person &&
-    object == .category CnLaw.Objects.RelationClaims.identitySystem CnLaw.Objects.RelationClaims.Category.person &&
-    act == publicOwnershipPrinciples.exploitationAct &&
+    (exploitationFrame.subjectBinding?).any (fun subject =>
+      subject.value.isNone && subject.referent == some publicOwnershipPrinciples.exploiterKind &&
+      subject.referent == some (.category CnLaw.Objects.RelationClaims.identitySystem CnLaw.Objects.RelationClaims.Category.person)) &&
+    (exploitationFrame.singleBindingAt? .obj).any (fun object =>
+      object.value.isNone && object.referent == some publicOwnershipPrinciples.exploitedKind &&
+      object.referent == some (.category CnLaw.Objects.RelationClaims.identitySystem CnLaw.Objects.RelationClaims.Category.person)) &&
+    exploitationFrame.predicate == some publicOwnershipPrinciples.exploitationAct &&
     implement == publicOwnershipPrinciples.implement && principle == publicOwnershipPrinciples.principle &&
     scope == .universal && contribute == publicOwnershipPrinciples.contribution &&
     ability == publicOwnershipPrinciples.ability && basis == publicOwnershipPrinciples.distributionLabour &&

@@ -223,7 +223,8 @@ def ClauseTree.nominalArgumentBindings? (node : ClauseTree Component) :
   -- No need to inspect unrelated internal words for a second head.
   if let some own := sourceBindingOf ⟨[]⟩ node.value then
     if own.value.isSome || own.referent.isSome then
-      let frames := if node.children.isEmpty then
+      let frames := if node.children.isEmpty && node.value.cat.conditionInput.isNone &&
+          node.value.cat.conditionGrouping.isNone then
         own.object?.toList.map (fun binding => (⟨⟨[]⟩, binding, []⟩ : SourceNominalFrame))
         else []
       return ⟨[own], frames⟩

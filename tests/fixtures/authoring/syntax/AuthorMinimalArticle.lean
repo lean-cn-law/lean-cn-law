@@ -2765,9 +2765,9 @@ formalized_article retainedRoleFrameFixture retained_from .enacted2020 source 56
 
 #guard [.enacted2020, .amended2021].all fun edition =>
   (retainedFrame.modelAt edition).any fun result =>
-    result.expected.subject == ⟨"fixture.agent"⟩ &&
-    result.expected.predicate == ⟨"fixture.act"⟩ &&
-    result.expected.object == ⟨"fixture.target"⟩
+    (result.expected.subjectBinding?.bind (·.value)) == some ⟨"fixture.agent"⟩ &&
+    result.expected.predicate == some ⟨"fixture.act"⟩ &&
+    result.expected.membersAt? .obj == some [⟨"fixture.target"⟩]
 
 #guard ((retainedFrame.retainedSyntax .amended2021).join).any fun selected =>
   let wrongTarget := selected.fold fun label children =>

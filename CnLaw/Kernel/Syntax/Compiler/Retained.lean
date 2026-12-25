@@ -266,7 +266,8 @@ partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articleIndente
       -- locals instead of flattening multi-word members into one list.
       let derivedKind : Option SelectedFrameKind :=
         if tag.getId == `NOUN && nominalFrameShape children then some .nominal
-        else if tag.getId == `VERB && localPredicateShape children then some .predicate
+        else if (tag.getId == `S && sourcePredicateShape children) ||
+          (tag.getId == `VERB && localPredicateShape children) then some .predicate
         else none
       if inlineModel && operandType.isNone && derivedKind.isSome then
         -- The retained evaluator reads the same source frame
