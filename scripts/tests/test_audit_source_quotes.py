@@ -155,6 +155,165 @@ class AuditSourceQuotesTest(unittest.TestCase):
         self.assertEqual(check(cite("1", None), ["1"], paragraphs(TEXT))[0], "not-compared")
         self.assertEqual(check(cite("1", "任意"), ["1"], None)[0], "missing-source")
 
+    def test_cn_numeral_article_header(self):
+        cases = [(1, "一"), (10, "十"), (11, "十一"), (20, "二十"), (22, "二十二"),
+                 (101, "一百零一"), (110, "一百一十"), (115, "一百一十五"),
+                 (1000, "一千"), (1260, "一千二百六十"), (0, "")]
+        for n, expected in cases:
+            with self.subTest(n=n):
+                self.assertEqual(audit._cn_numeral(n), expected)
+
+    def test_matching_article_number_prefix_only_improves_quote_mismatch(self):
+        body = "各级人民政府对国旗的制作和销售实施监督管理。"
+        g = paragraphs("# 第三十八条\n\n" + body + "\n")
+        self.assertEqual(check(Citation(1, "cn_00_001", "2020-01-01", "38", "1", body), ["1"], g)[0], "ok")
+        self.assertEqual(check(Citation(1, "cn_00_001", "2020-01-01", "38", "1",
+                                        "第三十八条 " + body), ["1"], g)[0], "ok")
+        self.assertEqual(check(Citation(1, "cn_00_001", "2020-01-01", "38", "1",
+                                        "第三十九条 " + body), ["1"], g)[0], "quote-mismatch")
+        # 原文本身以“第三条”等字样开头时不剥离也能匹配，绝不因回退逻辑误判。
+        cross = "第三条规定的程序适用于本条。"
+        g2 = paragraphs("# 第三十八条\n\n" + cross + "\n")
+        self.assertEqual(check(Citation(1, "cn_00_001", "2020-01-01", "38", "1", cross), ["1"], g2)[0], "ok")
+
+    def test_national_flag_official_variant_tolerates_nfkc_colon(self):
+        scope = "各级人民政府市场监督管理部门对国旗的制附：作和销售实施监督管理。"
+        groups = [["前款"], [scope]]
+        official = "各级人民政府市场监督管理部门对国旗的制作和销售实施监督管理。"
+        c = Citation(1, "cn_02_018", "2021-01-01", "22", "2", official)
+        self.assertEqual(check(c, ["1", "2"], groups)[0], "official-variant")
+        bad = Citation(1, "cn_02_018", "2021-01-01", "22", "2", official.replace("实施", "落实"))
+        self.assertEqual(check(bad, ["1", "2"], groups)[0], "quote-mismatch")
+
+    def _fake_offline_source(self):
+        import types
+        p1 = types.SimpleNamespace(text="第一款原文内容。", items=[])
+        p2 = types.SimpleNamespace(text="第二款原文内容。", items=[])
+        art = types.SimpleNamespace(paragraphs=[p1, p2], article_no="23")
+        res = types.SimpleNamespace(edition="2024-12-25", effective_date="2025-06-01", articles={"23": art})
+        return res
+
+    def _patch_fake_env(self):
+        import normverify_scaffold as ns
+        sections = {("cn_02_043", "23"): (["1", "2"], "法律/监察法/第023条.md")}
+        fake_res = self._fake_offline_source()
+        stack = [
+            patch.object(audit, "skeleton", return_value=sections),
+            patch.object(ns, "resolve_official_articles", return_value=fake_res),
+        ]
+        return stack
+
+    def test_offline_eval_skips_other_edition_and_custom_path_labels(self):
+        stack = self._patch_fake_env()
+        for p in stack:
+            p.start()
+            self.addCleanup(p.stop)
+        items = [
+            ("a:1", Citation(1, "cn_02_043", "2025-06-01", "23", "1", "第一款原文内容。")),
+            ("a:2", Citation(2, "cn_02_043", "2027-01-01", "23", "1", "未来修正版原文尚未入库")),
+            ("a:3", Citation(3, "cn_02_043", "2024-12-25", "23", "条文", "第一款原文内容。")),
+        ]
+        sts = [st for _, _, st, _ in audit.evaluate_offline_items(Path.cwd(), items)]
+        self.assertEqual(sts, ["ok", "other-edition", "not-compared"])
+
+    def test_check_new_quotes_blocks_only_new_bad_quotes(self):
+        stack = self._patch_fake_env()
+        for p in stack:
+            p.start()
+            self.addCleanup(p.stop)
+
+        good_line = '⟨.registered "cn_02_043", "2025-06-01", 23, "1"⟩, "第一款原文内容。"'
+        bad_line = '⟨.registered "cn_02_043", "2025-06-01", 23, "1"⟩, "错误拼接的引文"'
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            rel = "CnLaw/Semantics/Demo.lean"
+            (root / rel).parent.mkdir(parents=True)
+
+            def run_case(base_text, head_text):
+                (root / rel).write_text(head_text + "\n", encoding="utf-8")
+                with (
+                    patch.object(audit.subprocess, "check_output", side_effect=["a" * 40 + "\n", rel + "\0"]),
+                    patch.object(audit, "_git_show_text", return_value=base_text + "\n"),
+                    patch.object(audit, "ROOT", root),
+                    redirect_stdout(io.StringIO()),
+                ):
+                    return audit.main(["--check-new", "--base", "origin/main", "--root", str(root)])
+
+            self.assertEqual(run_case(good_line, good_line), 0)
+            self.assertEqual(run_case(good_line, bad_line), 1)
+            # 基线已有的同一错引文原样保留（哪怕行号变了）不拦
+            self.assertEqual(run_case("-- comment\n" + bad_line, "\n\n" + bad_line), 0)
+            # 增量修改同一坏引文为另一坏引文仍拦（新字符串不在基线多重集里）
+            other_bad = '⟨.registered "cn_02_043", "2025-06-01", 23, "1"⟩, "另一种错误引文"'
+            self.assertEqual(run_case(bad_line, other_bad), 1)
+
+    def test_offline_source_resolution_failure_is_fail_closed(self):
+        import normverify_scaffold as ns
+        sections = {("cn_02_043", "23"): (["1", "2"], "法律/监察法/第023条.md")}
+        with (
+            patch.object(audit, "skeleton", return_value=sections),
+            patch.object(ns, "resolve_official_articles", side_effect=ValueError("pinned corpus sha256 mismatch")),
+        ):
+            items = [("a:1", Citation(1, "cn_02_043", "2025-06-01", "23", "1", "第一款原文内容。"))]
+            results = audit.evaluate_offline_items(Path.cwd(), items)
+            self.assertEqual(results[0][2], "source-error")
+
+            good_line = '⟨.registered "cn_02_043", "2025-06-01", 23, "1"⟩, "第一款原文内容。"'
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                rel = "CnLaw/Semantics/Demo.lean"
+                (root / rel).parent.mkdir(parents=True)
+                (root / rel).write_text(good_line + "\n", encoding="utf-8")
+                out = io.StringIO()
+                with (
+                    patch.object(audit.subprocess, "check_output", side_effect=["a" * 40 + "\n", rel + "\0"]),
+                    patch.object(audit, "_git_show_text", return_value=good_line + "\n"),
+                    redirect_stdout(out),
+                ):
+                    rc = audit.main(["--check-new", "--base", "origin/main", "--root", str(root)])
+                self.assertEqual(rc, 2)
+                self.assertIn("[source-error]", out.getvalue())
+
+    def test_check_new_quotes_pure_rename_is_not_new_but_rename_with_new_bad_is(self):
+        stack = self._patch_fake_env()
+        for p in stack:
+            p.start()
+            self.addCleanup(p.stop)
+
+        bad_line = '⟨.registered "cn_02_043", "2025-06-01", 23, "1"⟩, "基线存量错引文"'
+        extra_bad = '⟨.registered "cn_02_043", "2025-06-01", 23, "2"⟩, "重命名时另加的错引文"'
+        old_rel = "CnLaw/Semantics/OldName.lean"
+        new_rel = "CnLaw/Semantics/NewName.lean"
+
+        def fake_check_output(cmd, **kwargs):
+            if cmd[1] == "diff":
+                self.assertIn("--no-renames", cmd)
+                return old_rel + "\0" + new_rel + "\0"
+            return "a" * 40 + "\n"
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / new_rel).parent.mkdir(parents=True)
+            # base 只有旧路径（含 1 处存量错引文），HEAD 只有新路径
+            (root / new_rel).write_text(bad_line + "\n", encoding="utf-8")
+            base_map = {old_rel: bad_line + "\n"}
+            with (
+                patch.object(audit.subprocess, "check_output", side_effect=fake_check_output),
+                patch.object(audit, "_git_show_text", side_effect=lambda r, rev, rel: base_map.get(rel, "")),
+                redirect_stdout(io.StringIO()),
+            ):
+                self.assertEqual(audit.main(["--check-new", "--base", "origin/main", "--root", str(root)]), 0)
+
+            # 同一重命名若同时新增第二处错引文，差集只含新增那 1 处，返回 1
+            (root / new_rel).write_text(bad_line + "\n" + extra_bad + "\n", encoding="utf-8")
+            with (
+                patch.object(audit.subprocess, "check_output", side_effect=fake_check_output),
+                patch.object(audit, "_git_show_text", side_effect=lambda r, rev, rel: base_map.get(rel, "")),
+                redirect_stdout(io.StringIO()),
+            ):
+                self.assertEqual(audit.main(["--check-new", "--base", "origin/main", "--root", str(root)]), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
