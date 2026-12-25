@@ -3,6 +3,7 @@
 import CnLawNormVerify.Adapter
 import CnLaw.Semantics.CivilCommercial.Trust.AssetSeparation
 import CnLaw.Semantics.CivilCommercial.Trust.CoTrustees
+import CnLaw.Semantics.CivilCommercial.Trust.Compensation
 import CnLaw.Semantics.CivilCommercial.Trust.DispositionRemedies
 import CnLaw.Semantics.CivilCommercial.Trust.Termination
 import CnLaw.Semantics.CivilCommercial.Trust.TrustEnforcementNormVerify
@@ -59,6 +60,26 @@ def NormSemanticsPilot.snapshot_cn_03_016 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_03_016","2001-04-28",32,0,"1","第三人对共同受托人之一所作的意思表示，对其他受托人同样有效。"],"owners":["CnLaw.Semantics.CivilCommercial.Trust.CoTrustees"],"spans":[[0,29]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_03_016","2001-04-28",32,0,"2","共同受托人之一违反信托目的处分信托财产或者因违背管理职责、处理信托事务不当致使信托财产受到损失的，其他受托人应当承担连带赔偿责任。"],"owners":["CnLaw.Semantics.CivilCommercial.Trust.CoTrustees"],"spans":[[0,64]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_016","2001-04-28",35,0,"1","信托文件未作事先约定的，经信托当事人协商同意，可以作出补充约定；"],"owners":["CnLaw.Semantics.CivilCommercial.Trust.Compensation"],"spans":[[0,32]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_016","2001-04-28",35,0,"1","受托人有权依照信托文件的约定取得报酬。"],"owners":["CnLaw.Semantics.CivilCommercial.Trust.Compensation"],"spans":[[0,19]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_016","2001-04-28",35,0,"1","受托人有权依照信托文件的约定取得报酬。信托文件未作事先约定的，经信托当事人协商同意，可以作出补充约定；未作事先约定和补充约定的，不得收取报酬。"],"owners":["CnLaw.Semantics.CivilCommercial.Trust.Compensation"],"spans":[[0,71]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_016","2001-04-28",35,0,"1","未作事先约定和补充约定的，不得收取报酬。"],"owners":["CnLaw.Semantics.CivilCommercial.Trust.Compensation"],"spans":[[0,20]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_016","2001-04-28",35,0,"2","约定的报酬经信托当事人协商同意，可以增减其数额。"],"owners":["CnLaw.Semantics.CivilCommercial.Trust.Compensation"],"spans":[[0,24]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_016","2001-04-28",36,0,"1","受托人违反信托目的处分信托财产或者因违背管理职责、处理信托事务不当致使信托财产受到损失的，在未恢复信托财产的原状或者未予赔偿前，不得请求给付报酬。"],"owners":["CnLaw.Semantics.CivilCommercial.Trust.Compensation"],"spans":[[0,73]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_016","2001-04-28",37,0,"1","受托人以其固有财产先行支付的，对信托财产享有优先受偿的权利。"],"owners":["CnLaw.Semantics.CivilCommercial.Trust.Compensation"],"spans":[[0,30]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_016","2001-04-28",37,0,"1","受托人因处理信托事务所支出的费用、对第三人所负债务，以信托财产承担。"],"owners":["CnLaw.Semantics.CivilCommercial.Trust.Compensation"],"spans":[[0,34]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_016","2001-04-28",37,0,"1","受托人因处理信托事务所支出的费用、对第三人所负债务，以信托财产承担。受托人以其固有财产先行支付的，对信托财产享有优先受偿的权利。"],"owners":["CnLaw.Semantics.CivilCommercial.Trust.Compensation"],"spans":[[0,64]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_016","2001-04-28",37,0,"2","受托人违背管理职责或者处理信托事务不当对第三人所负债务或者自己所受到的损失，以其固有财产承担。"],"owners":["CnLaw.Semantics.CivilCommercial.Trust.Compensation"],"spans":[[0,47]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_03_016","2001-04-28",49,0,"1","受益人可以行使本法第二十条至第二十三条规定的委托人享有的权利。"],"owners":["CnLaw.Semantics.CivilCommercial.Trust.DispositionRemedies"],"spans":[[0,30]],"unmappedClauses":[]}
 
@@ -194,6 +215,70 @@ def NormSemanticsPilot.snapshot_cn_03_016 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Trust.CoTrustees.art30p2Model
     CnLaw.Semantics.Trust.CoTrustees.art30p2Projection
+    NormSemanticsPilot.snapshot_cn_03_016)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Trust.Compensation","key":["cn_03_016","2001-04-28",35,0,"2","约定的报酬经信托当事人协商同意，可以增减其数额。","List CnLaw.Semantics.Trust.Compensation.FeeRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Trust.Compensation.adjustmentRule
+    CnLaw.Semantics.Trust.Compensation.adjustmentProjection
+    NormSemanticsPilot.snapshot_cn_03_016)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Trust.Compensation","key":["cn_03_016","2001-04-28",35,0,"1","受托人有权依照信托文件的约定取得报酬。","List CnLaw.Semantics.Trust.Compensation.FeeRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Trust.Compensation.agreedFee
+    CnLaw.Semantics.Trust.Compensation.agreedFeeProjection
+    NormSemanticsPilot.snapshot_cn_03_016)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Trust.Compensation","key":["cn_03_016","2001-04-28",35,0,"1","未作事先约定和补充约定的，不得收取报酬。","List CnLaw.Semantics.Trust.Compensation.FeeRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Trust.Compensation.collectionRestriction
+    CnLaw.Semantics.Trust.Compensation.collectionProjection
+    NormSemanticsPilot.snapshot_cn_03_016)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Trust.Compensation","key":["cn_03_016","2001-04-28",37,0,"1","受托人以其固有财产先行支付的，对信托财产享有优先受偿的权利。","List CnLaw.Semantics.Trust.Compensation.Charge","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Trust.Compensation.advances
+    CnLaw.Semantics.Trust.Compensation.advanceProjection
+    NormSemanticsPilot.snapshot_cn_03_016)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Trust.Compensation","key":["cn_03_016","2001-04-28",37,0,"2","受托人违背管理职责或者处理信托事务不当对第三人所负债务或者自己所受到的损失，以其固有财产承担。","List CnLaw.Semantics.Trust.Compensation.Charge","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Trust.Compensation.personalCharges
+    CnLaw.Semantics.Trust.Compensation.personalProjection
+    NormSemanticsPilot.snapshot_cn_03_016)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Trust.Compensation","key":["cn_03_016","2001-04-28",36,0,"1","受托人违反信托目的处分信托财产或者因违背管理职责、处理信托事务不当致使信托财产受到损失的，在未恢复信托财产的原状或者未予赔偿前，不得请求给付报酬。","List CnLaw.Semantics.Trust.Compensation.FeeRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Trust.Compensation.demandRestriction
+    CnLaw.Semantics.Trust.Compensation.demandProjection
+    NormSemanticsPilot.snapshot_cn_03_016)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Trust.Compensation","key":["cn_03_016","2001-04-28",37,0,"1","受托人因处理信托事务所支出的费用、对第三人所负债务，以信托财产承担。","List CnLaw.Semantics.Trust.Compensation.Charge","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Trust.Compensation.trustCharges
+    CnLaw.Semantics.Trust.Compensation.trustProjection
+    NormSemanticsPilot.snapshot_cn_03_016)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Trust.Compensation","key":["cn_03_016","2001-04-28",35,0,"1","信托文件未作事先约定的，经信托当事人协商同意，可以作出补充约定；","List CnLaw.Semantics.Trust.Compensation.FeeRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Trust.Compensation.supplementRule
+    CnLaw.Semantics.Trust.Compensation.supplementProjection
     NormSemanticsPilot.snapshot_cn_03_016)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Trust.DispositionRemedies","key":["cn_03_016","2001-04-28",23,0,"1","受托人违反信托目的处分信托财产或者管理运用、处分信托财产有重大过失的，委托人有权依照信托文件的规定解任受托人，或者申请人民法院解任受托人。","List CnLaw.Semantics.Trust.DispositionRemedies.DispositionRemediesClause","enumeration"]}
