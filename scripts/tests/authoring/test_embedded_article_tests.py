@@ -1,8 +1,8 @@
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import unittest
 
 from scripts.verification.embedded_article_inventory import (
-    ARTICLE_TESTS, EMBEDDED_TEST_DEPENDENCIES, SEMANTICS_TEST_ROOT,
+    ARTICLE_TESTS, SEMANTICS_TEST_ROOT,
 )
 from scripts.verification.run_registered_audits import registered_embedded_audits
 from scripts.verification.embedded_article_tests import END, START, extract_embedded_tests
@@ -23,7 +23,19 @@ class EmbeddedArticleTests(unittest.TestCase):
                   for audit in registered_embedded_audits(root=repository)
                   if audit.file.is_relative_to(root)]
         self.assertCountEqual([*ARTICLE_TESTS, *scoped], marked)
-        self.assertFalse(EMBEDDED_TEST_DEPENDENCIES.keys() - set(marked))
+
+    def test_discover_actual_imports_including_wsl_paths(self):
+        from scripts.lean_module_path import project_modules_from_sources
+        root = Path(__file__).resolve().parents[3]
+        actual = "CnLaw/Semantics/Constitution/1-GeneralPrinciples/001-StateNature.lean"
+        adapter = "CnLaw/Semantics/Constitution/Tests/Adapters/ConstitutionStateNature.lean"
+        expected = ["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»",
+                    "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionStateNature"]
+        names = "\n".join(str(root / p) for p in [actual, adapter, adapter, ".lake/External.lean"])
+        self.assertEqual(project_modules_from_sources(root, names), expected)
+        mount = PurePosixPath("/mnt/d/Work/lean-cn-law")
+        names = "\n".join(str(mount / p) for p in [actual, adapter, ".lake/External.lean"])
+        self.assertEqual(project_modules_from_sources(root, names, lean_root=mount), expected)
 
     def test_preserves_payload_and_line_number(self):
         contents = "def lemma := 1\n\n" + START + "\n/- nested comment -/\n#guard true\n" + END + "\n"

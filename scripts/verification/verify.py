@@ -32,10 +32,9 @@ import time
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from lean_module_path import module_name_for_path, source_path_for_module
+from lean_module_path import module_name_for_path, project_modules_from_sources, source_path_for_module
 from verification.embedded_article_inventory import (
     EARLY_ARTICLE_TESTS, RETAINED_ARTICLE_TESTS, REMAINING_ARTICLE_TESTS, SEMANTICS_TEST_ROOT,
-    EMBEDDED_TEST_DEPENDENCIES,
 )
 from verification.embedded_article_tests import read_embedded_article_tests
 
@@ -88,13 +87,18 @@ def lean_cmd(inner: str) -> list[str]:
 
 
 def run_embedded_article(article: str) -> None:
-    prerequisites = EMBEDDED_TEST_DEPENDENCIES.get(article, ())
-    if prerequisites:
-        run_cmd(lean_cmd("lake build " + " ".join(prerequisites)))
     embedded = ROOT / SEMANTICS_TEST_ROOT / article
+    source = read_embedded_article_tests(embedded)
+    dependencies = run_cmd(lean_cmd("lake env lean --src-deps --stdin"),
+                           input_text=source, display_output=False)
+    lean_root = (pathlib.PurePosixPath("/mnt/" + ROOT.drive[0].lower() + ROOT.as_posix()[2:])
+                 if os.name == "nt" else None)
+    prerequisites = project_modules_from_sources(ROOT, dependencies, lean_root=lean_root)
+    if not prerequisites:
+        raise RuntimeError(f"No repository imports found in {embedded.relative_to(ROOT)}")
+    run_cmd(lean_cmd("lake build " + " ".join(prerequisites)))
     print(f"Embedded article tests: {embedded.relative_to(ROOT)}", flush=True)
-    run_cmd(lean_cmd("lake env lean --stdin"),
-            input_text=read_embedded_article_tests(embedded))
+    run_cmd(lean_cmd("lake env lean --stdin"), input_text=source)
 
 
 POSIX_ARG_STRLEN_BUDGET = 98304  # Safe byte budget below Linux MAX_ARG_STRLEN (131072).

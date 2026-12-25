@@ -1,5 +1,5 @@
 """Encode and validate ordinary and numbered Lean module components."""
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 import re
 
 _PLAIN = r"[A-Za-z_][A-Za-z_0-9]*"
@@ -40,3 +40,32 @@ def source_path_for_module(name: str) -> PurePosixPath:
         raise ValueError(f"Unsupported Lean module name: {name}")
     parts = [part[1:-1] if part.startswith("«") else part for part in name.split(".")]
     return PurePosixPath(*parts).with_suffix(".lean")
+
+
+def project_modules_from_sources(root: Path, source_paths: str, *,
+                                 lean_root: PurePosixPath | None = None) -> list[str]:
+    """Convert Lean's actual --src-deps output into local Lake targets.
+
+    External dependency paths are not separate local project targets.
+    lean_root is the repository mount as seen by a WSL Lean invocation.
+    """
+    root = root.resolve()
+    modules = []
+    for name in source_paths.splitlines():
+        if not name.strip():
+            continue
+        if lean_root is not None:
+            path = PurePosixPath(name.strip())
+            if not path.is_relative_to(lean_root):
+                continue
+            relative = path.relative_to(lean_root)
+        else:
+            path = (root / name.strip()).resolve()
+            if not path.is_relative_to(root):
+                continue
+            relative = PurePosixPath(path.relative_to(root).as_posix())
+        if relative.suffix == ".lean" and relative.parts and relative.parts[0] in {
+            "CnLaw", "CnLawNormVerify", "CnLawNational", "CnLawNorm"
+        }:
+            modules.append(module_name_for_path(relative))
+    return list(dict.fromkeys(modules))

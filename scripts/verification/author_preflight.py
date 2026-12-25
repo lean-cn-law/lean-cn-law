@@ -13,9 +13,9 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from lean_module_path import module_name_for_path
+from lean_module_path import module_name_for_path, project_modules_from_sources
 from verification.verify_all import resolve_commit
-from verification.embedded_article_inventory import ARTICLE_TESTS, EMBEDDED_TEST_DEPENDENCIES
+from verification.embedded_article_inventory import ARTICLE_TESTS
 from verification.embedded_article_tests import END, START, read_embedded_article_tests
 
 from verification.run_registered_audits import registered_audits
@@ -106,15 +106,7 @@ def test_imports(source_text: str) -> list[str]:
     files = subprocess.check_output(
         ["lake", "env", "lean", "--src-deps", "--stdin"], cwd=ROOT,
         input=source_text, encoding="utf-8")
-    modules = []
-    for name in files.splitlines():
-        source = (ROOT / name).resolve()
-        if not source.is_relative_to(ROOT):
-            continue
-        relative = source.relative_to(ROOT)
-        if relative.parts and relative.parts[0] in {"CnLaw", "CnLawNormVerify", "CnLawNational", "CnLawNorm"}:
-            modules.append(module_name_for_path(PurePosixPath(relative.as_posix())))
-    return modules
+    return project_modules_from_sources(ROOT, files)
 
 
 def run_selected_embedded_article(path: str) -> None:
@@ -222,7 +214,6 @@ def main(argv: list[str] | None = None) -> int:
         check_article_boundary(paths, ROOT)
         embedded_articles = selected_embedded_articles(paths)
         for path in embedded_articles:
-            modules.extend(EMBEDDED_TEST_DEPENDENCIES.get(path.removeprefix(ARTICLE_ROOT), ()))
             modules.extend(test_imports(read_embedded_article_tests(ROOT / path)))
         if args.terminology or args.base_index:
             for audit in registered_audits("terminology"):

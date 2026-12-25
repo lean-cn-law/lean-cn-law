@@ -54,6 +54,18 @@ def read_embedded_article_tests(path: Path) -> str:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit("usage: embedded_article_tests.py ARTICLE.lean")
-    sys.stdout.buffer.write(read_embedded_article_tests(Path(sys.argv[1])).encode("utf-8"))
+    if len(sys.argv) == 3 and sys.argv[1] == "--verify":
+        root = Path(__file__).resolve().parents[2]
+        sys.path.insert(0, str(root / "scripts"))
+        from verification.embedded_article_inventory import SEMANTICS_TEST_ROOT
+        from verification.verify import run_embedded_article
+        article = Path(sys.argv[2]).resolve()
+        try:
+            relative = article.relative_to(root / SEMANTICS_TEST_ROOT)
+        except ValueError as error:
+            raise SystemExit("expected an article under " + SEMANTICS_TEST_ROOT) from error
+        run_embedded_article(relative.as_posix())
+    elif len(sys.argv) == 2:
+        sys.stdout.buffer.write(read_embedded_article_tests(Path(sys.argv[1])).encode("utf-8"))
+    else:
+        raise SystemExit("usage: embedded_article_tests.py [--verify] ARTICLE.lean")
