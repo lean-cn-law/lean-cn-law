@@ -24,6 +24,7 @@ structure SelectedPhrase where
   operandType : Option (TSyntax `term) := none
   memberModels : Array (Array Name × TSyntax `term) := #[]
   sourcePosition : Option Nat := none
+  derivedNominal : Option Name := none
 
 -- A distributed binary relation requires coordinated subjects and a
 -- distributive marker. Endpoint, predicate and role readers belong to each
@@ -207,13 +208,14 @@ private def selectedCoordination (id : Ident)
     MacroM SelectedPhrase := do
   let models := (← coordinationModels .anonymous id children (target := target)).map fun (keys, value) =>
     (keys.map (·.getId), value)
-  return ⟨id, none, models.flatMap (·.1), windows, false, none, models, none⟩
+  return ⟨id, none, models.flatMap (·.1), windows, false, none, models, none, none⟩
 
 /-- Collect phrase bindings in dependency order before lowering the native tree.
 A collection owns its lexical children, including version-specific alternatives. -/
 partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articleIndentedLine)
     (bindings : Array SelectedPhrase) (sources : Array CollectedSource)
     (scope : Option (TSyntax `articleEditionScope))
+    (owner : Name)
     (windows : Array (Option (TSyntax `term) × Option (TSyntax `term)) := #[]) :
     MacroM (TSyntax `articleIndentedLine × Array SelectedPhrase) := do
   let line ← match line with
@@ -242,7 +244,7 @@ partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articleIndente
   let mut bindings := bindings
   let mut nested := #[]
   for child in children do
-    let (child, more) ← selectedPhrases inlineModel child bindings sources scope windows
+    let (child, more) ← selectedPhrases inlineModel child bindings sources scope owner windows
     nested := nested.push child
     bindings := more
   -- A reference acquires its member bindings during descent. Collect them
@@ -258,7 +260,14 @@ partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articleIndente
       -- A stable coordination inside a changing sentence still has the
       -- same member boundaries as a fixed sentence. Compose its checked
       -- locals instead of flattening multi-word members into one list.
-      if inlineModel && tag.getId == `S && !children.any (fun c => containsVersionedNode c.raw) &&
+      if inlineModel && tag.getId == `NOUN && operandType.isNone && nominalFrameShape children then
+        -- The retained evaluator reads the same qualified nominal frame
+        -- on the actual edition tree. The compiler supplies its source identity.
+        let key := owner ++ id.getId
+        let marker ← `(())
+        bindings := bindings.push ⟨id, some marker, selectedMembers (), windows,
+          false, none, #[], none, some key⟩
+      else if inlineModel && tag.getId == `S && !children.any (fun c => containsVersionedNode c.raw) &&
           (directClauseOrder? children).isSome then
         let op ← `(PredicateArguments.mk)
         let frame ← fixedApplication .anonymous op children none (category := `S)
@@ -266,12 +275,12 @@ partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articleIndente
           | none => pure frame
           | some ty => `(($frame : $ty))
         let members ← directCompositionKeys `S children
-        bindings := bindings.push ⟨id, some value, members, windows, false, none, #[], none⟩
+        bindings := bindings.push ⟨id, some value, members, windows, false, none, #[], none, none⟩
       else if inlineModel && windows.isEmpty && !containsVersionedNode line.raw &&
           children.any directConjunct then
         let value ← fixedCoordination .anonymous id children
           (target := if numbered then none else operandType)
-        bindings := bindings.push ⟨id, some value, selectedMembers (), windows, numbered, operandType, #[], none⟩
+        bindings := bindings.push ⟨id, some value, selectedMembers (), windows, numbered, operandType, #[], none, none⟩
       else if inlineModel && !numbered && directMemberSequence children &&
           marks.all (fun mark => ![`any, `all, `not].contains mark.getId) &&
           !children.any (fun child => (conditionLink? child).isSome) then
@@ -279,7 +288,7 @@ partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articleIndente
       else
         if operandType.isSome && !numbered then
           Macro.throwErrorAt id "a common member type requires a checked coordination"
-        bindings := bindings.push ⟨id, none, selectedMembers (), windows, numbered, operandType, #[], none⟩
+        bindings := bindings.push ⟨id, none, selectedMembers (), windows, numbered, operandType, #[], none, none⟩
     | `(articlePhraseExport| model $id:ident $[: $ty:term]? := $rhs:term) =>
       let direct := inlineModel && ty.isNone && rhs.raw.isIdent &&
         !children.any (fun c => containsVersionedNode c.raw) &&
@@ -305,7 +314,7 @@ partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articleIndente
         | some ty => `(($rhs : $ty))
       let members ← if direct then directCompositionKeys tag.getId children
         else pure (selectedMembers () ++ (bindings.extract start bindings.size).map (·.name.getId))
-      bindings := bindings.push ⟨id, some value, members, windows, false, none, #[], none⟩
+      bindings := bindings.push ⟨id, some value, members, windows, false, none, #[], none, none⟩
     | _ => keep := keep.push spec
   if inlineModel then
     if let some pos := tag.raw.getPos? then
@@ -394,17 +403,33 @@ def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `ident) (wo
       Macro.throwErrorAt id "duplicate selected node name"
     names := names.insert id.getId
     let active ← isActive phrase.windows
-    if let some value := phrase.value then
+    if let some authored := phrase.value then
+      let value ← match phrase.derivedNominal with
+        | none => pure authored
+        | some key => `(do
+            let frame ← CnLaw.Syntax.ClauseTree.nominalFrameFor? $tree $(quote key)
+            let expected ← (($syntaxAt $edition).join).bind (fun source =>
+              CnLaw.Syntax.ClauseTree.nominalFrameFor? source $(quote key))
+            guard (frame == expected)
+            pure frame)
       let outside := (words.map (·.name) ++ phrases.map (·.name)).filter fun key =>
         !names.contains key.getId && !phrase.members.contains key.getId
       if phrase.windows.isEmpty then
-        body ← `(let $id := selected_scope% [$outside,*] ($value); $body)
+        if phrase.derivedNominal.isSome then
+          body ← `(do
+            let $id ← selected_scope% [$outside,*] ($value)
+            ($body:term))
+        else body ← `(let $id := selected_scope% [$outside,*] ($value); $body)
       else
         -- A versioned binding consumes its heterogeneous inputs as a unit.
         -- Reject a partial group in either direction. Reader failure is never absence.
         if phrase.members.isEmpty then Macro.throwErrorAt id "empty versioned binding"
-        let mut present ← `(some (selected_scope% [$outside,*] ($value)))
-        let mut absent ← `(true)
+        let mut present ← if phrase.derivedNominal.isSome then
+          `(selected_scope% [$outside,*] ($value))
+        else `(some (selected_scope% [$outside,*] ($value)))
+        let mut absent ← match phrase.derivedNominal with
+          | some key => `((CnLaw.Syntax.ClauseTree.fieldOccurrence? $tree $(quote key)).isNone)
+          | none => `(true)
         for key in phrase.members.reverse do
           if let some member := phrases.find? (·.name.getId == key) then
             unless !names.contains key && member.value.isSome && member.windows == phrase.windows do

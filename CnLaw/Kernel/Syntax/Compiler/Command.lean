@@ -51,13 +51,13 @@ private structure RetainedExpansionState where
       -- Use an exported phrase's own name for its ordered value when
       -- requested. An unrelated export must not consume the word locals.
       let child ← selectExportedPhrase history.raw child
-      let (child, bindings) ← selectedPhrases true child selected collectedSources editionScope
+      let (child, bindings) ← selectedPhrases true child selected collectedSources editionScope (ns ++ mapping.getId)
       selected := bindings
       prepared := prepared.push (← anchorSelectedLine none (← `(PhraseKind.sentence)) child)
     for child in children do
       collectedSources := collectedSources.push ⟨mapping.getId, editionScope, child⟩
   else if let some first := children[0]? then
-    let (subject, groups) ← selectedPhrases false first #[] collectedSources editionScope
+    let (subject, groups) ← selectedPhrases false first #[] collectedSources editionScope (ns ++ mapping.getId)
     if let #[group] := groups then
       if group.value.isSome || group.members.isEmpty then Macro.throwErrorAt first "expected coordinated subjects"
       subjectGroup := some group

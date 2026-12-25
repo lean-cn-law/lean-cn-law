@@ -272,9 +272,7 @@ formalized_article article11
         { explanation := "国家负有保障职责，不直接指定负责处理个案的机关。" }
     | VERB model protectedInterests :=  -- AI 层级原文：动词短语｜保护个体经济的合法的权利和利益
         (Observation.retainedClassProtection
-          (individualSupplement.individualCharacter, permitPrivateEconomy.privateCharacter,
-            marketComponent.nonPublicCharacter)
-          (individualScope, individualCharacter) privateEconomy other lawfulObjects protection)
+          individualCoverage privateEconomy other lawfulObjects protection)
       | VERB "保护" =>
           model protection :=
             (fun (hasPrivate hasOther : Bool) => scopedRule NKind.duty
@@ -283,21 +281,22 @@ formalized_article article11
                   (if hasPrivate then privateEconomy else .negated) (if hasOther then other else .negated))) lawful)) =>
               { explanation := "主体类别之外，还须有权利或利益合法的证据。" }
       | NOUN model owners :=  -- AI 层级原文：名词短语｜个体经济的合法的权利和利益
-          (entitlement (individualScope, privateEconomy.map Prod.fst, other.map Prod.fst) goods)
+          (entitlement (individualCoverage.head, privateEconomy.map SourceNominalFrame.head,
+            other.map SourceNominalFrame.head) goods)
         model lawfulObjects := (lawfulScope lawfulness owners.property)
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜个体经济的
-          | NOUN  -- AI 层级原文：名词短语｜个体经济
-            | ADJ "个体" =>
+          | NOUN as individualCoverage  -- AI 层级原文：名词短语｜个体经济
+            | ADJ "个体" .amod =>
                 model individualCharacter := individualSupplement.individualCharacter =>
                   { explanation := "此项是个体经济，不把它和后来增加的私营、其他经济混同。" }
             | NOUN "经济" =>
                 model individualScope := individualSupplement.individualEconomy =>
                   { explanation := "保护对象所属的第一个经济类别，历版沿用。" }
             , { formalization := fun node => use_term individualSupplement.individualEconomyTerm => node }
-          | NOUN .conj retained_from .amended1999 model privateEconomy := (privateScope, privateCharacter)
+          | NOUN .conj retained_from .amended1999 as privateEconomy
             -- AI 层级原文：名词短语｜、私营经济
             | PUNCT "、"
-            | ADJ "私营" =>
+            | ADJ "私营" .amod =>
                 model privateCharacter := permitPrivateEconomy.privateCharacter =>
                   { explanation := "私营是本项经济的性质，不修饰相邻的个体经济。" }
             | NOUN "经济" =>
@@ -306,7 +305,7 @@ formalized_article article11
           | NOUN retained_from .amended2004
             -- AI 层级原文：名词短语｜等非公有制经济
             | PART "等", { explanation := "纳入经核属非公有制的其他经济。", value := .fromSyntax }
-            | NOUN model other := Prod.mk  -- AI 层级原文：名词短语｜非公有制经济
+            | NOUN as other  -- AI 层级原文：名词短语｜非公有制经济
               | ADJ "非公有制" .amod =>
                   model otherCharacter := marketComponent.nonPublicCharacter =>
                     { explanation := "2004 年扩展时的上位所有制性质。" }
@@ -1014,6 +1013,44 @@ private def classCount : Edition → Nat
           if key != protectRights.lawfulness then .negated
           else if target == protectRights.right then .established else .undetermined) ==
             expected covered (covered.and .undetermined)
+
+-- The generated nominal model is selected from the actual edition tree.
+#guard editions11.all fun edition =>
+  (protectRights.individualCoverage.queryAt edition).any fun query =>
+    (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
+      selected.model.expected.head == individualSupplement.individualEconomy &&
+      selected.model.expected.qualifiers == [individualSupplement.individualCharacter]
+
+#guard editions11.all fun edition =>
+  ((protectRights.privateEconomy.queryAt edition).isSome) == (classCount edition >= 2) &&
+  ((protectRights.other.queryAt edition).isSome) == (classCount edition >= 3)
+
+#guard [Edition.amended2004, .amended2018].all fun edition =>
+  (protectRights.other.queryAt edition).any fun query =>
+    (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
+      selected.model.expected.head == marketComponent.nonPublicEconomy &&
+      selected.model.expected.qualifiers == [marketComponent.nonPublicCharacter]
+
+-- Same printed tokens, names, dependencies and anchors, but an altered
+-- object identity cannot impersonate the authoritative edition model.
+#guard
+  ((protectRights.retainedSyntax .amended2004).join).any fun original =>
+    let altered : ClauseTree ReviewTypeBinding := original.fold fun label children =>
+      let changed := match label with
+      | .terminal category token =>
+        if category.fields.contains ``protectRights.otherCharacter then
+          .terminal { category with payloads := category.payloads.map fun payload =>
+            if payload.declaration == some ``protectRights.otherCharacter then
+              { payload with identity := some ⟨"fixture.alteredOwnership"⟩ }
+            else payload } token
+        else label
+      | _ => label
+      RoseTree.node changed children
+    altered.components.map (·.text) == original.components.map (·.text) &&
+    altered.layout.requiredAnchors == original.layout.requiredAnchors &&
+    (altered.nominalFrameFor? `CnLaw.Semantics.Constitution.NonPublicEconomy.protectRights.other).any (fun frame =>
+      frame.qualifiers == [⟨"fixture.alteredOwnership"⟩]) &&
+    (protectRights.retainedSource.evaluate .amended2004 altered).isNone
 
 -- 相同字面下对调两个经济类别，或撤掉合法性证据落点。
 private def corruptRights (tree : ClauseTree ReviewTypeBinding) (swap : Bool) :

@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Compiler.Bindings
+import CnLaw.Kernel.Syntax.Query.Conditions
 
 namespace CnLaw.Syntax
 
@@ -1194,7 +1195,7 @@ private def predicateCoordinationShape (children : Array (TSyntax `articleIndent
 /-- An explicitly attached local nominal qualifier group is not a
 coordination. Support any number of actual dependent roles, without
 selecting a two-argument constructor or inventing an unmarked qualifier. -/
-private def nominalFrameShape (children : Array (TSyntax `articleIndentedLine)) : Bool := Id.run do
+def nominalFrameShape (children : Array (TSyntax `articleIndentedLine)) : Bool := Id.run do
   let roles := (children.filter (fun child => !coordinationSeparator child)).map directPredicateRole?
   let modifiers := [some `amod, some `nmod, some `compound, some `acl, some `advmod]
   return (roles.filter (· == some `nominalPredicate)).size == 1 &&

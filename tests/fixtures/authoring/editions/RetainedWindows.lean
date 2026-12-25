@@ -117,3 +117,41 @@ formalized_article reordered retained_from .amended2004 where
   (qualities.termOccurrencesAt .amended2018).all (!·.declaresTerm)
 
 end ReorderedModifiers
+
+namespace QualifiedNominalWindows
+
+open CnLaw.Objects in
+formalized_article qualifiedArticle retained_from .amended2004 where
+  | S qualifiedScope source 17 "1"
+      ({ conclusion := "版次所列类别", scopeNote := "通用名词修饰模型",
+         value := some (base.head, extension.map SourceNominalFrame.head) })
+    | NOUN as base
+      | ADJ "普通" .amod => model baseQualifier : ObjectId := ⟨"fixture.baseQualifier"⟩ =>
+          { explanation := "已有的限定" }
+      | NOUN "人员" => model baseHead : ObjectId := ⟨"fixture.baseHead"⟩ =>
+          { explanation := "已有对象" }
+    | NOUN retained_from .amended2018
+      | PUNCT "、"
+      | NOUN as extension
+        | ADJ "特殊" .amod => model extraQualifier : ObjectId := ⟨"fixture.extraQualifier"⟩ =>
+            { explanation := "后续版次的限定" }
+        | NOUN "人员" => model extraHead : ObjectId := ⟨"fixture.extraHead"⟩ =>
+            { explanation := "后续版次的对象" }
+    | PUNCT "。"
+
+#guard (qualifiedScope.modelAt .amended2004).any (fun m => m.expected == (⟨"fixture.baseHead"⟩, none)) &&
+  (qualifiedScope.modelAt .amended2018).any (fun m => m.expected == (⟨"fixture.baseHead"⟩, some ⟨"fixture.extraHead"⟩))
+#guard (qualifiedScope.extension.queryAt .amended2004).isNone &&
+  (qualifiedScope.extension.queryAt .amended2018).any (fun query =>
+    (query.evaluate SourceNodeCase.selected).toOption.any (fun result =>
+      result.model.expected.head == ⟨"fixture.extraHead"⟩ &&
+      result.model.expected.qualifiers == [⟨"fixture.extraQualifier"⟩]))
+
+#guard (qualifiedScope.retainedSyntax .amended2018).join.any fun original =>
+  let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``qualifiedScope.extraQualifier then node.withDependency .obj else node
+  changed.components.map (·.text) == original.components.map (·.text) &&
+  (qualifiedScope.retainedSource.evaluate .amended2018 changed).isNone
+
+end QualifiedNominalWindows

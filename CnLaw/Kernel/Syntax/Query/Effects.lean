@@ -168,9 +168,8 @@ abbrev Observation.memberStatuses (rule : RulePair.Rule Facts Effect FactStatus)
 /-- Bind the applicable class branches from the selected reading. The primary
 branch is required; an absent later branch has no case evidence. An attached
 branch with the wrong source classification invalidates the binding. -/
-def Observation.retainedClassProtection [BEq Class]
-    (classes : Class × Class × Class)
-    (primary : ObjectId × Class) (additional extension : Option (ObjectId × Class))
+def Observation.retainedClassProtection
+    (primary : SourceNominalFrame) (additional extension : Option SourceNominalFrame)
     (objects : Objects.PropertyAttribution ObjectId (List ObjectId))
     (protection : Bool → Bool →
       RulePair.Rule (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) Effect FactStatus) :
@@ -178,15 +177,17 @@ def Observation.retainedClassProtection [BEq Class]
       RulePair.Rule (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) Effect FactStatus ×
       (FactStatus → ObjectId → (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) →
         List (Effect × ObjectId × FactStatus))) := do
-  guard (primary.2 == classes.1 && additional.all (fun entry => entry.2 == classes.2.1) &&
-    extension.all (fun entry => entry.2 == classes.2.2))
+  let qualified := fun (frame : SourceNominalFrame) =>
+    !frame.directQualifications.isEmpty &&
+      frame.directQualifications.all (·.role == .amod)
+  guard (qualified primary && additional.all qualified && extension.all qualified)
   let rule := protection additional.isSome extension.isSome
   return fun holder =>
     (rule, fun scope actor classify lawful =>
       Observation.memberStatuses rule (fun _ => objects.property) (fun _ member =>
-        (Observation.partyScope scope holder actor, classify primary.1,
-          additional.elim .negated (classify ∘ Prod.fst),
-          extension.elim .negated (classify ∘ Prod.fst),
+        (Observation.partyScope scope holder actor, classify primary.head,
+          additional.elim .negated (classify ∘ SourceNominalFrame.head),
+          extension.elim .negated (classify ∘ SourceNominalFrame.head),
           Observation.read (objects.subject, member) lawful)))
 
 /-- Use the actual rule's effect members and one applicability status. -/
