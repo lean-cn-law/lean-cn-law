@@ -754,6 +754,11 @@ example : stateNature.workerPersonKind = CnLaw.Objects.RelationClaims.Category.p
 
 -- An actual temporal family is queried at the chosen time type; it does
 -- not acquire a fabricated fixed result or become present before insertion.
+-- A temporal action concept supplies its own stable identity to the
+-- actual syntax node without discarding its independently typed model.
+#guard partyLeadership.syntax.subtrees.any fun node =>
+  node.value.cat.objectBinding == some (``partyLeadership.leading, partyLeadership.leading.id)
+
 #guard (partyLeadership.feature.queryAt .enacted1982 Day).isNone
 #guard (partyLeadership.feature.queryAt .amended2018 Day).any fun query =>
   (query.evaluate SourceNodeCase.selected).toOption.any fun result =>

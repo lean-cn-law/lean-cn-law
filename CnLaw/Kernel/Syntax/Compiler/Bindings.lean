@@ -383,7 +383,7 @@ partial def lowerNamedModelWords (required : NameSet) (projections : Name → Bo
     -- a condition-dependent second identity.
     let lowered ← `(ClauseTree.withObjectBinding (ClauseTree.withModelNames $lowered [``$bound])
       (let value := $bound
-       by first | exact some (``$bound, value) | exact none))
+       by first | exact some (``$bound, ClauseTree.SourceObjectIdentity.identity value) | exact none))
     return (lowered.raw, words.push ⟨name, bound, ty, value, role.isSome, anchor, field, organization, none⟩)
   match tree with
   | .node info kind args =>

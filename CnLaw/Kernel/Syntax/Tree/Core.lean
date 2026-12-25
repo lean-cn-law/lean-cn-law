@@ -205,6 +205,18 @@ def withConditionInput (tree : ClauseTree Component) (name : Lean.Name)
     (conditionObject : Option CnLaw.Objects.ObjectId := none) : ClauseTree Component :=
   annotate (fun c => { c with conditionInput := some name, conditionObject }) tree
 
+/-- Only an actual typed identity-bearing payload can provide an ObjectId.
+Time-dependent concepts expose their stable identity, without treating
+their currently selected interpretation as the identity. -/
+class SourceObjectIdentity (Payload : Type) where
+  identity : Payload → CnLaw.Objects.ObjectId
+
+instance : SourceObjectIdentity CnLaw.Objects.ObjectId where
+  identity := id
+
+instance : SourceObjectIdentity (TemporalConcept CnLaw.Objects.ObjectId) where
+  identity := TemporalConcept.id
+
 def withObjectBinding (tree : ClauseTree Component)
     (bound : Option (Lean.Name × CnLaw.Objects.ObjectId)) : ClauseTree Component :=
   annotate (fun c => { c with objectBinding := bound }) tree
