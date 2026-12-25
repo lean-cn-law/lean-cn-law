@@ -266,13 +266,12 @@ formalized_article article8
   | S boundedRuralRights source 8 "1"
     -- AI 层级原文：句子｜参加农村集体经济组织的劳动者，有权在法律规定的范围内经营自留地、自留山、家庭副业和饲养自留畜。
     model rule := boundedRuralRights.modality
-    | NOUN condition  -- AI 层级原文：名词短语｜参加农村集体经济组织的劳动者
+    | NOUN .nsubj condition  -- AI 层级原文：名词短语｜参加农村集体经济组织的劳动者
       | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜参加农村集体经济组织的
         | VERB "参加" =>
             model participates : ObjectId := ⟨"cn.constitution.art8.participatesInRuralCollective"⟩ =>
               { explanation := "与农村集体经济组织的参加关系，不当然等同现行法上的登记成员身份。" }
-        | NOUN export_term ruralCollectiveOrganizationTerm
-          model participatingOrganization : ObjectId := ruralOperatingSystem.actor
+        | NOUN .obj export_term ruralCollectiveOrganizationTerm
           -- AI 层级原文：名词短语｜农村集体经济组织
           | NOUN "农村" .compound =>
               model rightsRuralScope := ruralOperatingSystem.ruralScope =>
@@ -283,8 +282,9 @@ formalized_article article8
           | NOUN "经济" .compound =>
               model rightsEconomicScope := ruralOperatingSystem.economicScope =>
                 { explanation := "指参加关系的经济领域，不能因为是同一个地点就纳入。" }
-          | NOUN "组织",
-              { explanation := "沿用参加关系中的组织类别，实际参加仍须证据。", value := .term boundedRuralRights.participatingOrganization }
+          | NOUN "组织" =>
+              model participatingOrganization : ObjectId := ruralOperatingSystem.actor =>
+                { explanation := "沿用参加关系中的组织类别，实际参加仍须证据。" }
           , { description := "参加关系的组织一端；早期版已出现，不把它的定义移到后来新增的第一句。" }
         | PART "的", { explanation := "参加组织限定权利主体，不能仅据住所认定。",
                         value := .term boundedRuralRights.participates }
@@ -304,34 +304,24 @@ formalized_article article8
                           value := .term boundedRuralRights.statutoryScope }
           | NOUN condition  -- AI 层级原文：名词短语｜法律规定的范围
             | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜法律规定的
-              | NOUN "法律" =>
+              | NOUN "法律" .nsubj =>
                   model scopeLaw : ObjectId := ⟨"cn.constitution.art8.applicableScopeLaw"⟩ =>
                     { explanation := "要求核实适用于所问活动的规范，不以一般“合法”标签代替。" }
               | VERB "规定" =>
                   model scopePrescription : ObjectId := ⟨"cn.constitution.art8.prescribedScope"⟩ =>
                     { explanation := "规范必须确实规定相关活动范围，不能以法源存在代替。" }
-              | PART "的" =>
-                  model prescribedBy : (ObjectId → ObjectId → ObjectId → PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
-                    (fun law prescription scope => ⟨scope, (law, prescription)⟩) =>
-                      { explanation := "法律规定限定范围的规范依据。" }
+              | PART "的", { explanation := "法律规定限定范围的规范依据。" }
             | NOUN "范围" =>
-                model statutoryScopeHead : ObjectId := ⟨"cn.constitution.art8.statutoryActivityScope"⟩ =>
+                model statutoryScope : ObjectId := ⟨"cn.constitution.art8.statutoryActivityScope"⟩ =>
                   { explanation := "法定范围须分别核对到动作和对象。" }
-            , { description := "整个「法律规定的范围」来自适用规范，不由本款的活动列表代替。"
-                formalization := fun node =>
-                  model statutoryScope := boundedRuralRights.statutoryScopeHead =>
-                  model scopeBasis :=
-                    (boundedRuralRights.prescribedBy boundedRuralRights.scopeLaw boundedRuralRights.scopePrescription statutoryScope) => node }
-          | ADP "内" =>
-              model legallyWithin : (FactStatus → FactStatus → FactStatus) :=
-                (fun source membership => source.and membership) =>
-                { explanation := "适用法律确有该范围，并且本项活动已核实在范围内；任一不明按三态处理。" }
-        | VERB condition permittedActivities  -- AI 层级原文：动词短语｜经营自留地、自留山、家庭副业和饲养自留畜
+            , { description := "整个「法律规定的范围」来自适用规范，不由本款的活动列表代替。" }
+          | ADP "内", { explanation := "适用法律确有该范围，并且本项活动已核实在范围内；任一不明按三态处理。" }
+        | VERB .any  -- AI 层级原文：动词短语｜经营自留地、自留山、家庭副业和饲养自留畜
           | VERB  -- AI 层级原文：动词短语｜经营自留地、自留山、家庭副业
             | VERB "经营" =>
                 model operate : ObjectId := ⟨"cn.constitution.art8.householdOperation"⟩ =>
                   { explanation := "本谓语管辖前三个对象，不把饲养归作家庭副业。" }
-            | NOUN as operationScope  -- AI 层级原文：名词短语｜自留地、自留山、家庭副业
+            | NOUN .obj as operationScope  -- AI 层级原文：名词短语｜自留地、自留山、家庭副业
               | NOUN "自留地" export_term retainedPlotTerm =>
                   model land : ObjectId := ⟨"cn.constitution.art8.retainedPlot"⟩ =>
                     { explanation := "经营的对象之一；不从经营权推出土地所有权。" }
@@ -352,42 +342,15 @@ formalized_article article8
                       model sideline := boundedRuralRights.sidelineHead =>
                       model sidelineCharacter : (PropertyAttribution ObjectId ObjectId) :=
                         ⟨sideline, boundedRuralRights.sidelineHousehold⟩ => node }
-          | CCONJ "和" =>
-              model permittedActivities : (ObjectId → List ObjectId → ObjectId → ObjectId → List (ObjectId × ObjectId)) :=
-                (fun operate targets raise animal => targets.map (operate, ·) ++ [(raise, animal)]) =>
-                  { explanation := "经营的三项和饲养的一项分别核对，不交叉配对。" }
+          | CCONJ "和", { explanation := "经营的三项和饲养的一项分别核对，不交叉配对。" }
           | VERB .conj  -- AI 层级原文：动词短语｜饲养自留畜
             | VERB "饲养" =>
                 model raise : ObjectId := ⟨"cn.constitution.art8.raiseRetainedLivestock"⟩ =>
                   { explanation := "另一谓语；专门作用于后接自留畜。" }
-            | NOUN "自留畜" export_term retainedLivestockTerm =>
+            | NOUN "自留畜" .obj export_term retainedLivestockTerm =>
                 model livestock : ObjectId := ⟨"cn.constitution.art8.retainedLivestock"⟩ =>
                   { explanation := "饲养的对象；该权利也受法律规定范围限制。" }
-      , { description := "适用法源、主体条件、经核的法定范围和所列活动都须明确。",
-          formalization := fun node =>
-            model rightFor :
-              (FactStatus → (ObjectId → ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
-              (fun force eligible within action target =>
-                let pairs := boundedRuralRights.permittedActivities boundedRuralRights.operate
-                  (boundedRuralRights.operationScope.map Prod.fst)
-                  boundedRuralRights.raise boundedRuralRights.livestock
-                if boundedRuralRights.modality == .right then
-                  rule.activeStatus (force,
-                    Observation.read (boundedRuralRights.holder, boundedRuralRights.participates,
-                      boundedRuralRights.participatingOrganization) eligible,
-                    Observation.read (boundedRuralRights.statutoryScope, action, target) within,
-                    if pairs.contains (action, target) then .established else .negated)
-                else .undetermined) =>
-            model rightForScopeSource :
-              (FactStatus → (ObjectId → ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → FactStatus) → (ObjectId → ObjectId → ObjectId → FactStatus) →
-                ObjectId → ObjectId → FactStatus) :=
-              (fun force eligible sourced within action target =>
-                rightFor force eligible (fun scope a b =>
-                  let basis := boundedRuralRights.scopeBasis
-                  boundedRuralRights.legallyWithin
-                    (sourced basis.property.1 basis.property.2) (within scope a b)) action target) => node }
+      , { description := "适用法源、主体条件、经核的法定范围和所列活动都须明确。" }
     | PUNCT "。"
 
   | S urbanCooperatives source 8 "2"
@@ -626,9 +589,36 @@ private def rightsRows := rows.filter (·.source.quotation == textOfRight)
   edges.all (·.distribution == .distributive)
 
 private def rule := boundedRuralRights.model.expected.rule
-#guard rule.activeStatus (.established, .established, .negated, .established) == .negated
-#guard rule.activeStatus (.established, .undetermined, .established, .established) == .undetermined
-#guard match rule.conclusion (.established, .established, .established, .established) with
+open CnLaw.Objects in
+private def actualRange (force : Organization.FactStatus)
+    (eligible : ObjectId → ObjectId → ObjectId → Organization.FactStatus)
+    (sourced : Option (ObjectId → ObjectId → Organization.FactStatus))
+    (within : ObjectId → ObjectId → ObjectId → Organization.FactStatus) (action target : ObjectId) :=
+  (boundedRuralRights.rule.query.evaluate
+    (⟨force, ⟨eligible, sourced, within, action, target⟩⟩ : RuleCase ActivityRangeEvidence)).toOption.map (·.status)
+
+open CnLaw.Objects in
+private def rightFor (force : Organization.FactStatus) (eligible within : ObjectId → ObjectId → ObjectId → Organization.FactStatus)
+    (action target : ObjectId) :=
+  actualRange force eligible none within action target
+
+open CnLaw.Objects in
+private def rightForScopeSource (force : Organization.FactStatus)
+    (eligible : ObjectId → ObjectId → ObjectId → Organization.FactStatus)
+    (sourced : ObjectId → ObjectId → Organization.FactStatus)
+    (within : ObjectId → ObjectId → ObjectId → Organization.FactStatus) (action target : ObjectId) :=
+  actualRange force eligible (some sourced) within action target
+
+open CnLaw.Objects in
+private def byActivityKey (worker legal operate raise : Organization.FactStatus) (key : ObjectId) :=
+  if key == boundedRuralRights.holder then worker
+  else if key == boundedRuralRights.statutoryScope then legal
+  else if key == boundedRuralRights.operate then operate
+  else if key == boundedRuralRights.raise then raise else .negated
+
+#guard rule.activeStatus (.established, byActivityKey .established .negated .established .negated) == .negated
+#guard rule.activeStatus (.established, byActivityKey .undetermined .established .established .negated) == .undetermined
+#guard match rule.conclusion (.established, byActivityKey .established .established .established .negated) with
   | .ok .right => true
   | _ => false
 
@@ -667,7 +657,7 @@ private def rule := boundedRuralRights.model.expected.rule
         (boundedRuralRights.operate, boundedRuralRights.hill),
         (boundedRuralRights.operate, boundedRuralRights.sideline),
         (boundedRuralRights.raise, boundedRuralRights.livestock)].all fun (action, target) =>
-  boundedRuralRights.rightFor .established
+  rightFor .established
     (fun holder relation organization =>
       if (holder, relation, organization) ==
           (boundedRuralRights.holder, boundedRuralRights.participates, boundedRuralRights.participatingOrganization)
@@ -675,15 +665,15 @@ private def rule := boundedRuralRights.model.expected.rule
     (fun scope a t =>
       if scope == boundedRuralRights.statutoryScope && a == action && t == target
       then .established else .undetermined)
-    action target == .established
-#guard boundedRuralRights.rightFor .established (fun _ _ _ => .established) (fun _ _ _ => .established)
-  boundedRuralRights.raise boundedRuralRights.land == .negated
-#guard boundedRuralRights.rightFor .established (fun _ _ _ => .established) (fun _ _ _ => .undetermined)
-  boundedRuralRights.operate boundedRuralRights.land == .undetermined
-#guard boundedRuralRights.rightFor .established (fun _ _ _ => .established) (fun _ _ _ => .undetermined)
-  boundedRuralRights.raise boundedRuralRights.livestock == .undetermined
-#guard boundedRuralRights.rightFor .established (fun _ _ _ => .undetermined) (fun _ _ _ => .established)
-  boundedRuralRights.raise boundedRuralRights.livestock == .undetermined
+    action target == some .established
+#guard rightFor .established (fun _ _ _ => .established) (fun _ _ _ => .established)
+  boundedRuralRights.raise boundedRuralRights.land == some .negated
+#guard rightFor .established (fun _ _ _ => .established) (fun _ _ _ => .undetermined)
+  boundedRuralRights.operate boundedRuralRights.land == some .undetermined
+#guard rightFor .established (fun _ _ _ => .established) (fun _ _ _ => .undetermined)
+  boundedRuralRights.raise boundedRuralRights.livestock == some .undetermined
+#guard rightFor .established (fun _ _ _ => .undetermined) (fun _ _ _ => .established)
+  boundedRuralRights.raise boundedRuralRights.livestock == some .undetermined
 
 #guard editions.all fun e =>
   (ruralCooperatives.modelAt e).any (fun m =>
@@ -758,18 +748,17 @@ private def movedLawful : ClauseTree LegalModel.ReviewTypeBinding :=
     Tree.tokens n == ["农村", "集体", "经济", "组织"] &&
     n.children.map Tree.tokens == [["农村"], ["集体"], ["经济"], ["组织"]] &&
     (n.children.take 3).all (fun child => child.value.cat.dependency == some .compound))) == 2
-#guard boundedRuralRights.scopeBasis.subject == boundedRuralRights.statutoryScope
 open boundedRuralRights in
 #guard operationScope == [(land, none), (hill, none), (sideline, some sidelineHousehold)]
 #guard boundedRuralRights.sidelineCharacter.subject == boundedRuralRights.sideline
-#guard boundedRuralRights.rightForScopeSource .established (fun _ _ _ => .established)
+#guard rightForScopeSource .established (fun _ _ _ => .established)
   (fun _ _ => .undetermined) (fun _ _ _ => .established)
-  boundedRuralRights.operate boundedRuralRights.sideline == .undetermined
-#guard boundedRuralRights.rightForScopeSource .established (fun _ _ _ => .established)
+  boundedRuralRights.operate boundedRuralRights.sideline == some .undetermined
+#guard rightForScopeSource .established (fun _ _ _ => .established)
   (fun statute provision =>
     if statute == boundedRuralRights.scopeLaw && provision == boundedRuralRights.scopePrescription
     then .established else .negated)
-  (fun _ _ _ => .established) boundedRuralRights.raise boundedRuralRights.livestock == .established
+  (fun _ _ _ => .established) boundedRuralRights.raise boundedRuralRights.livestock == some .established
 
 private def ruralHistoricalSlots (edition : Edition) (isCommune isLinkedContract : Bool) : Bool :=
   ((ruralCooperatives.retainedSyntax edition).join).any fun tree =>
@@ -808,11 +797,11 @@ private def limitedActions :=
    (boundedRuralRights.raise, boundedRuralRights.livestock)]
 private def onlyScopeFor (record request : CnLaw.Objects.ObjectId × CnLaw.Objects.ObjectId)
     (lawStatus scopeStatus : Organization.FactStatus) :=
-  boundedRuralRights.rightForScopeSource .established (fun _ _ _ => .established)
+  rightForScopeSource .established (fun _ _ _ => .established)
     (fun law prescription =>
-      if (law, prescription) == boundedRuralRights.scopeBasis.property then lawStatus else .negated)
+      if (law, prescription) == (boundedRuralRights.scopeLaw, boundedRuralRights.scopePrescription) then lawStatus else .negated)
     (fun scope act target =>
-      if scope == boundedRuralRights.scopeBasis.subject && (act, target) == record then scopeStatus
+      if scope == boundedRuralRights.statutoryScope && (act, target) == record then scopeStatus
       else .undetermined)
     request.1 request.2
 -- 固定生效及主体条件。跨项记录没有证明力，明确否定仍优先于缺证。
@@ -826,7 +815,7 @@ private def allPairs :=
 #guard allPairs.all fun record => allPairs.all fun request =>
   states8.all fun law => states8.all fun member =>
     onlyScopeFor record request law member ==
-      (if limitedActions.contains request then
+      some (if limitedActions.contains request then
         law.and (if record == request then member else .undetermined)
        else .negated)
 
@@ -918,17 +907,17 @@ private def ruralPrinting (e : Edition) : Nat :=
       [urbanCooperatives.industryDomain, ruralCooperatives.ways, ruralCooperatives.cooperationCharacter].contains aspect
     then .established else .negated) == (.established, some urbanCooperatives.category)
 
--- A function interpreting activity pairs is a valid input by name. It cannot
--- be used as a bare object or swapped with the scope of the legal basis.
+-- A range and its two alternative actions are separate source conditions.
+-- The action choice comes from .any, not a function-built list.
 #guard (boundedRuralRights.syntax.fieldOccurrence? ``boundedRuralRights.rule).any fun (_, part) =>
-  (ClauseTree.compilePredicates part).toOption.isNone &&
-  (part.compileTuple `holder [`permittedActivities, `statutoryScopeHead]).toOption.isNone &&
-  (part.compileTuple `holder [`statutoryScopeHead, `permittedActivities]).toOption.any fun plan =>
+  (part.compileTuple `holder [`operate, `statutoryScope, `raise]).toOption.isNone &&
+  (part.compileTuple `holder [`statutoryScope, `operate, `raise]).toOption.any fun plan =>
     let states := [CnLaw.Organization.FactStatus.established, .negated, .undetermined]
-    states.all fun scope => states.all fun worker => states.all fun legal => states.all fun listed =>
-      let expected := scope.and (worker.and (legal.and listed))
-      rule.activeStatus (scope, worker, legal, listed) == expected &&
-        scope.and (plan.evaluate (worker, legal, listed)) == expected
+    states.all fun scope => states.all fun worker => states.all fun legal =>
+      states.all fun operate => states.all fun raise =>
+        let expected := scope.and (worker.and (legal.and (operate.or raise)))
+        rule.activeStatus (scope, byActivityKey worker legal operate raise) == expected &&
+          scope.and (plan.evaluate (worker, legal, operate, raise)) == expected
 
 -- Only the selected relation, organization and activity may supply evidence.
 -- Both activity pairs are in the text. The other pair's evidence is insufficient.
@@ -939,12 +928,36 @@ open boundedRuralRights in
       (fun h r g => if (h, r, g) == (subject, relation, group) then .established else .undetermined)
       (fun s a t => if (s, a, t) == (scope, action, target) then .established else .undetermined)
       operate land
-  observed holder participates participatingOrganization statutoryScope operate land == .established &&
-  observed participatingOrganization participates holder statutoryScope operate land == .undetermined &&
-  observed holder scopePrescription participatingOrganization statutoryScope operate land == .undetermined &&
-  observed holder participates rightsEconomicScope statutoryScope operate land == .undetermined &&
-  observed holder participates participatingOrganization scopeLaw operate land == .undetermined &&
-  observed holder participates participatingOrganization statutoryScope operate hill == .undetermined &&
-  observed holder participates participatingOrganization statutoryScope raise livestock == .undetermined
+  observed holder participates participatingOrganization statutoryScope operate land == some .established &&
+  observed participatingOrganization participates holder statutoryScope operate land == some .undetermined &&
+  observed holder scopePrescription participatingOrganization statutoryScope operate land == some .undetermined &&
+  observed holder participates rightsEconomicScope statutoryScope operate land == some .undetermined &&
+  observed holder participates participatingOrganization scopeLaw operate land == some .undetermined &&
+  observed holder participates participatingOrganization statutoryScope operate hill == some .undetermined &&
+  observed holder participates participatingOrganization statutoryScope raise livestock == some .undetermined
+
+-- A changed grammatical object or a non-distributive legal-range attachment
+-- cannot be treated as an unknown fact or silently fall back to another pair.
+#guard
+  let query := boundedRuralRights.rule.query
+  let facts : RuleCase ActivityRangeEvidence :=
+    ⟨.established, ⟨fun _ _ _ => .established, some (fun _ _ => .established),
+      fun _ _ _ => .established, boundedRuralRights.raise, boundedRuralRights.livestock⟩⟩
+  let wrongObject : ClauseTree LegalModel.ReviewTypeBinding := query.tree.fold fun label children =>
+    let node : ClauseTree LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``boundedRuralRights.livestock then node.withDependency .obl else node
+  let wrongRange : ClauseTree LegalModel.ReviewTypeBinding := query.tree.fold fun label children =>
+    let revised := match label with
+      | .phrase cat kind =>
+        .phrase { cat with note := cat.note.map (fun note =>
+          if note.adjunctDistribution == .distributive then
+            { note with adjunctDistribution := .collective } else note) } kind
+      | _ => label
+    RoseTree.node revised children
+  (query.evaluate facts).toOption.any (·.status == .established) &&
+  wrongObject.components.map (·.text) == query.tree.components.map (·.text) &&
+  wrongRange.components.map (·.text) == query.tree.components.map (·.text) &&
+  (({query with tree := wrongObject}).evaluate facts).toOption.isNone &&
+  (({query with tree := wrongRange}).evaluate facts).toOption.isNone
 
 CNLAW-END-TESTS -/

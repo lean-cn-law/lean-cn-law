@@ -64,13 +64,15 @@ private def urbanValid : Bool :=
 private def rightsValid : Bool :=
   let m := rights.expected
   let pairs := [(boundedRuralRights.operate, boundedRuralRights.land), (boundedRuralRights.operate, boundedRuralRights.hill), (boundedRuralRights.operate, boundedRuralRights.sideline), (boundedRuralRights.raise, boundedRuralRights.livestock)]
-  let basis := boundedRuralRights.scopeBasis
-  let check := boundedRuralRights.rightForScopeSource .established
+  let basis := (boundedRuralRights.scopeLaw, boundedRuralRights.scopePrescription)
+  let check := fun eligible sourced within action target =>
+    (boundedRuralRights.rule.query.evaluate (⟨.established,
+      ⟨eligible, some sourced, within, action, target⟩⟩ : RuleCase ActivityRangeEvidence)).toOption.map (·.status)
   let participant := fun (h r g : ObjectId) =>
     if (h,r,g) == (boundedRuralRights.holder, boundedRuralRights.participates, boundedRuralRights.participatingOrganization)
     then Organization.FactStatus.established else .negated
   let statute := fun (law rule : ObjectId) =>
-    if (law,rule) == basis.property then Organization.FactStatus.established else .negated
+    if (law,rule) == basis then Organization.FactStatus.established else .negated
   boundedRuralRights.holder == key "participatingRuralWorker" && boundedRuralRights.participates == key "participatesInRuralCollective" &&
     boundedRuralRights.participatingOrganization == key "ruralCollectiveEconomicOrganization" &&
     boundedRuralRights.participatingOrganization == ruralOperatingSystem.actor &&
@@ -79,22 +81,22 @@ private def rightsValid : Bool :=
     boundedRuralRights.rightsCollectiveScope == publicOwnershipFoundation.collectiveOwnership &&
     boundedRuralRights.rightsEconomicScope == publicOwnershipFoundation.economicDomain &&
     boundedRuralRights.modality == m.rule.effect && boundedRuralRights.modality == .right &&
-    boundedRuralRights.statutoryScope == key "statutoryActivityScope" && basis.subject == boundedRuralRights.statutoryScope &&
-    basis.property == (key "applicableScopeLaw", key "prescribedScope") &&
+    boundedRuralRights.statutoryScope == key "statutoryActivityScope" &&
+    basis == (key "applicableScopeLaw", key "prescribedScope") &&
     [boundedRuralRights.operate, boundedRuralRights.land, boundedRuralRights.hill, boundedRuralRights.sideline, boundedRuralRights.raise, boundedRuralRights.livestock] ==
       ["householdOperation", "retainedPlot", "retainedHill", "householdSideline",
        "raiseRetainedLivestock", "retainedLivestock"].map key &&
     [boundedRuralRights.operate, boundedRuralRights.raise].all (fun act =>
       [boundedRuralRights.land, boundedRuralRights.hill, boundedRuralRights.sideline, boundedRuralRights.livestock].all fun target =>
         check participant statute (fun _ _ _ => .established) act target ==
-          (if pairs.contains (act, target) then .established else .negated)) &&
+          some (if pairs.contains (act, target) then .established else .negated)) &&
     pairs.all fun (act, target) =>
       let withinScope := fun (s a b : ObjectId) =>
-        if (s,a,b) == (basis.subject, act, target) then Organization.FactStatus.established else .undetermined
-      check participant statute withinScope act target == .established &&
-      check (fun _ _ _ => .undetermined) statute withinScope act target == .undetermined &&
-      check participant (fun _ _ => .undetermined) withinScope act target == .undetermined &&
-      check participant statute (fun _ _ _ => .undetermined) act target == .undetermined
+        if (s,a,b) == (boundedRuralRights.statutoryScope, act, target) then Organization.FactStatus.established else .undetermined
+      check participant statute withinScope act target == some .established &&
+      check (fun _ _ _ => .undetermined) statute withinScope act target == some .undetermined &&
+      check participant (fun _ _ => .undetermined) withinScope act target == some .undetermined &&
+      check participant statute (fun _ _ _ => .undetermined) act target == some .undetermined
 
 private def protectionValid : Bool :=
   let action := protectAndSupport.protect

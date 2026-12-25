@@ -1752,6 +1752,111 @@ instance : SourceQueryEvaluation.{u} (LegalModel Model) RelationPurposeCase
     let some value := frame.evaluate facts | throw .invalidScope
     return value
 
+/-- Case evidence for an activity whose actor is qualified by a relation
+and whose range is prescribed externally. The caller supplies a requested
+action/object pair, never the legal list of available pairs. -/
+structure ActivityRangeEvidence where
+  eligible : ObjectId → ObjectId → ObjectId → FactStatus
+  sourced : Option (ObjectId → ObjectId → FactStatus)
+  within : ObjectId → ObjectId → ObjectId → FactStatus
+  action : ObjectId
+  target : ObjectId
+
+/-- Find the local subject qualification, not an unrelated verb in the
+sentence or a term with a similar name. -/
+private def ClauseTree.qualificationPair? (node : ClauseTree Component) :
+    Option (ObjectId × ObjectId) := do
+  let [modifier] := node.children.filter (fun child => match child.value with
+    | .phrase category .adjunction => category.linguistic == some (.lex .VERB)
+    | _ => false) | none
+  let relation ← ClauseTree.predicateHead? modifier
+  let [argument] := modifier.children.filter (fun child => child.value.cat.dependency == some .obj) | none
+  let object ← ClauseTree.nominalObject? argument
+  return (relation, object)
+
+/-- The authority of a prescribed range is its own overt, bound subject.
+The prescription and the range's object are separate roles. -/
+private def ClauseTree.rangePrescription? (node : ClauseTree Component) :
+    Option (ObjectId × ObjectId) := do
+  let [modifier] := node.children.filter (fun child => match child.value with
+    | .phrase category .adjunction => category.linguistic == some (.lex .VERB)
+    | _ => false) | none
+  let prescription ← ClauseTree.predicateHead? modifier
+  let [actor] := modifier.children.filter (fun child => child.value.cat.dependency == some .nsubj) | none
+  let law ← ClauseTree.nominalObject? actor
+  return (law, prescription)
+
+/-- The common range must actually attach distributively to each local
+activity condition. A move to one conjunct cannot establish all of them. -/
+private def ClauseTree.distributedActivityRange (tree : ClauseTree Component)
+    (range : GornAddress) : Bool := Id.run do
+  let some view := tree.layout.tree? (tree.components.map (·.text)) | return false
+  let source := range.toList.dropLast
+  let edges := view.sharedAdjunctAttachments.filter (fun edge => edge.source == source)
+  let [groupPath] := (edges.map (·.target.dropLast)).eraseDups | return false
+  let some group := view.subtreeAt ⟨groupPath⟩ | return false
+  let some positions := Tree.coordinationMembers group | return false
+  let paths := positions.map (fun position => groupPath ++ [position])
+  return edges.length == paths.length && paths.all fun path =>
+    edges.any (fun edge => edge.distribution == .distributive && edge.target == path) &&
+      (tree.subtreeAt ⟨path⟩).any (fun constituent =>
+        (constituent.children.filter (fun child => child.value.cat.linguistic == some (.lex .VERB) &&
+          child.value.cat.conditionInput.isSome)).length == 1)
+
+/-- Every selected activity has its own distributed legal-range attachment.
+Check only that structural scope, not unrelated conditions of other clauses. -/
+private def ClauseTree.activityRangeAttached (tree : ClauseTree Component)
+    (activity : GornAddress) : Bool := Id.run do
+  let some view := tree.layout.tree? (tree.components.map (·.text)) | return false
+  let target := activity.toList.dropLast
+  let [edge] := view.sharedAdjunctAttachments.filter fun edge =>
+    edge.distribution == .distributive && edge.target == target | return false
+  let some source := tree.subtreeAt ⟨edge.source⟩ | return false
+  let [(range, index)] := source.children.zipIdx.filter
+    (fun (child, _) => child.value.cat.linguistic == some (.lex .NOUN) &&
+      child.children.any (fun head => head.value.cat.conditionInput.isSome &&
+        head.value.cat.conditionObject == ClauseTree.nominalObject? child)) | return false
+  return (ClauseTree.rangePrescription? range).isSome &&
+    tree.distributedActivityRange ⟨edge.source ++ [index]⟩
+
+/-- Adapt the common rule's own condition observations, not a second
+hand-built applicability expression or an independently supplied action list. -/
+instance [ObservedConditionInput Input] : ConditionEvidence.{u} ActivityRangeEvidence Input where
+  reader source _ key := do
+    let (path, object) ← source.conditionObjectAt? key
+    let some node := source.subtreeAt path | none
+    let category := node.value.cat
+    let parentPath : GornAddress := ⟨path.toList.dropLast⟩
+    let some parent := source.subtreeAt parentPath | none
+    if category.linguistic == some (.lex .NOUN) then do
+      guard (ClauseTree.nominalObject? parent == some object)
+      if parent.value.cat.dependency == some .nsubj then do
+        let (relation, target) ← ClauseTree.qualificationPair? parent
+        return fun facts => facts.eligible object relation target
+      else do
+        let (law, prescription) ← ClauseTree.rangePrescription? parent
+        guard (source.distributedActivityRange parentPath)
+        return fun facts =>
+          let within := facts.within object facts.action facts.target
+          match facts.sourced with
+          | none => within
+          | some read => (read law prescription).and within
+    else if category.linguistic == some (.lex .VERB) then do
+      guard (ClauseTree.predicateHead? parent == some object &&
+        source.activityRangeAttached path)
+      let [target] := parent.children.filter (fun child => child.value.cat.dependency == some .obj) | none
+      let members ← ClauseTree.nominalMembers? target
+      return fun facts => FactStatus.ofBool (object == facts.action && members.contains facts.target)
+    else none
+  input _ _ observations := ObservedConditionInput.fromStatuses (observations.map (·.2))
+
+/-- When every source condition names an object, the generated rule is
+identity-addressed. Preserve the same observed statuses through that input
+rather than creating a new positional rule or rereading case facts. -/
+instance : ConditionEvidence ActivityRangeEvidence (ObjectId → FactStatus) where
+  reader := (inferInstance : ConditionEvidence ActivityRangeEvidence FactStatus).reader
+  input source _ observations := source.objectObservationInput observations
+
 /-- A question about the selected named word or phrase itself, distinct
 from evaluation of a legal rule or any facts supplied by a caller. -/
 inductive SourceNodeCase where

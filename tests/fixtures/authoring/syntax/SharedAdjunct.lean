@@ -721,3 +721,57 @@ open CnLaw.Objects CnLaw.Organization in
     (⟨⟨"school"⟩, direct⟩ : RelationPurposeCase)).toOption.isNone &&
   (({query with tree := relationPurposeFixture false .obj}).evaluate
     (⟨⟨"school"⟩, direct⟩ : RelationPurposeCase)).toOption.isNone
+
+-- Independently bound action/target pairs and a shared legal range.
+-- A collective rather than distributive attachment, or incorrectly typed
+-- direct object, is an invalid realization, not a missing case fact.
+open CnLaw.Objects in
+private def activityRangeFixture (distribution : AdjunctDistribution := .distributive)
+    (role : UD.DepRel := .obj) : ClauseTree ReviewTypeBinding :=
+  let tok := fun (pos : UD.UPOS) (word : String) (key : Lean.Name) =>
+    (ClauseTree.writtenToken pos word).withObjectBinding (some (key, ⟨key.toString⟩))
+  let noun := ClauseTree.nativePhrase (Component := ReviewTypeBinding) .NOUN .projection
+  let modVerb := ClauseTree.nativePhrase (Component := ReviewTypeBinding) .VERB .adjunction
+  let member := (noun [modVerb [tok .VERB "join" `joins,
+    (tok .NOUN "guild" `guild).withDependency .obj], (tok .NOUN "worker" `worker).withConditionInput `worker (some ⟨"worker"⟩)])
+    |>.withDependency .nsubj
+  let domain := (noun [modVerb [(tok .NOUN "statute" `statute).withDependency .nsubj,
+    tok .VERB "define" `define], (tok .NOUN "range" `range).withConditionInput `range (some ⟨"range"⟩)])
+  let scope : ClauseTree ReviewTypeBinding := PhraseStructure.Tree.adjoin
+    { linguistic := some (.lex .ADP),
+      note := some { description := "", adjunctDistribution := distribution } }
+    [ClauseTree.writtenToken .ADP "inside", domain]
+  let operate := verb [(tok .VERB "repair" `repair).withConditionInput `repair (some ⟨"repair"⟩),
+    (noun [tok .NOUN "vehicle" `vehicle, comma,
+      (tok .NOUN "machine" `machine).withDependency .conj]).withDependency role]
+  let inspect := (verb [(tok .VERB "inspect" `inspect).withConditionInput `inspect (some ⟨"inspect"⟩),
+    (tok .NOUN "building" `building).withDependency .obj]).withDependency .conj
+  let activities := (verb [operate, comma, inspect]).withConditionGrouping .any
+  (clause [member, (verb [scope, activities]).withConditionGrouping .all])
+    |>.withConditionGrouping .all |>.withModelNames [`rangeRule]
+
+open CnLaw.Objects CnLaw.Organization in
+private def activityRangeRule :=
+  let source := activityRangeFixture
+  let reading := { _root_.reading with source.quotation := String.join (source.components.map (·.text)) }
+  SourceQuery.forNode source reading `rangeRule
+    (source.deriveRule reading `rangeRule (inferInstance : ConditionEvidence (ObjectId → FactStatus)) CnLaw.NKind.right)
+
+open CnLaw.Objects CnLaw.Organization in
+#guard
+  let query := activityRangeRule
+  let actual : ActivityRangeEvidence :=
+    ⟨(fun who rel group => .ofBool (who == ⟨"worker"⟩ && rel == ⟨"joins"⟩ && group == ⟨"guild"⟩)),
+      some (fun rule act => .ofBool (rule == ⟨"statute"⟩ && act == ⟨"define"⟩)),
+      (fun scope action target => if scope == ⟨"range"⟩ && action == ⟨"repair"⟩ &&
+        target == ⟨"machine"⟩ then .established else .undetermined), ⟨"repair"⟩, ⟨"machine"⟩⟩
+  let status := fun (facts : ActivityRangeEvidence) =>
+    (query.evaluate (⟨.established, facts⟩ : RuleCase ActivityRangeEvidence)).toOption.map (·.status)
+  status actual == some .established &&
+  status {actual with target := ⟨"vehicle"⟩} == some .undetermined &&
+  status {actual with target := ⟨"building"⟩} == some .negated &&
+  status {actual with sourced := some (fun _ _ => .undetermined)} == some .undetermined &&
+  (({query with tree := activityRangeFixture .collective}).evaluate
+    (⟨.established, actual⟩ : RuleCase ActivityRangeEvidence)).toOption.isNone &&
+  (({query with tree := activityRangeFixture .distributive .obl}).evaluate
+    (⟨.established, actual⟩ : RuleCase ActivityRangeEvidence)).toOption.isNone
