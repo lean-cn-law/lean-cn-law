@@ -148,7 +148,7 @@ instance [ConditionEvidence.{u} QualifiedNominalEvidence Input] : SourceQueryEva
     (RulePair.Rule (FactStatus × Input) SourceNormativeFrame FactStatus) NormativePerformanceCase
     (Except ConditionError (FactStatus × List (CnLaw.NKind × List (FactStatus × FactStatus × FactStatus)))) where
   evaluate query facts := do
-    let (status, frame) ← query.validatedNormativeAscription facts.scope facts.subject
+    let (status, frame) ← query.validatedNormativeFrame facts.scope facts.subject
     let reports ← frame.positions.mapM fun position => do
       let contents ← position.contents.mapM fun content => do
         let some basis := content.legalBasisBinding? | throw .invalidScope
@@ -156,6 +156,30 @@ instance [ConditionEvidence.{u} QualifiedNominalEvidence Input] : SourceQueryEva
           [facts.authority basis.value, facts.applicable content] (facts.performed content)
       return (position.modality.value, contents)
     return (status, reports)
+
+/-- A rule conditions its actual holder and other participants, while
+an independently scoped complement governs which candidate is relevant.
+The observation concerns that same occurrence and the actual outer and
+inner predications; neither coverage nor actual performance proves the other. -/
+structure ScopedComplementCase (Facts : Type) where
+  scope : FactStatus
+  facts : Facts
+  membership : EnumerationMembershipCase
+  performed : SourcePredicateFrame → SourcePredicateFrame → SourceNominalFrame → ObjectId → FactStatus
+
+instance [ConditionEvidence.{u} Facts Input] : SourceQueryEvaluation.{u}
+    (RulePair.Rule (FactStatus × Input) SourceNormativeFrame FactStatus) (ScopedComplementCase Facts)
+    (Except ConditionError (FactStatus × FactStatus)) where
+  evaluate query facts := do
+    let (status, frame) ← query.validatedNormativeFrame facts.scope facts.facts
+    let [position] := frame.positions | throw .invalidScope
+    let [content] := position.contents | throw .invalidScope
+    let [scope] := (content.arguments.flatMap (·.nominalFrames)).filter (fun frame =>
+      frame.meanings.any (fun edge => (edge.modifier.projectMeaning? fun meaning => match meaning with
+        | .enumerationExtent value => some value | _ => none).isSome)) | throw .invalidScope
+    let membership ← query.tree.enumerationStatus scope facts.membership
+    return (status.and membership,
+      facts.performed frame.governing content scope facts.membership.candidate)
 
 /-- Read the classification and dated record for the same subject.
 Keep both observations independent so the consuming rule can evaluate them

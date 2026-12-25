@@ -90,6 +90,13 @@ inductive ScopeEffect where
   | restricted | expanded | unchanged
   deriving DecidableEq, Repr
 
+/-- Whether an actual enumeration is exhaustive. An independently
+interpreted open marker permits external membership evidence; it does
+not itself establish membership in an unlisted case. -/
+inductive EnumerationExtent where
+  | exhaustive | nonExhaustive
+  deriving DecidableEq, Repr
+
 /-- 字段出处标记。只标作者确知由 AI 生成的字段，不标官方原文或机器推导的类型。 -/
 inductive ReviewAuthoredField where
   | conclusion | scopeNote | scopeFacets | methods | scopeEffect | assumptions | externalFacts

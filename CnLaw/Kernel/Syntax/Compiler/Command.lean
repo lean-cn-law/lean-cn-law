@@ -713,17 +713,12 @@ open Lean.Elab Lean.Elab.Term Lean.Meta Command in
             let derive := mkIdentFrom id `CnLaw.Syntax.ClauseTree.temporalRelation
             let value ← `($derive $tree $reading $window (by decide))
             return (some type, value)
-          else if typedAscription then
-            if typedModality then Macro.throwErrorAt id "competing direct and ascribed normative effects need an explicit interpretation"
+          else if typedAscription || typedModality then
+            if typedAscription && typedModality then Macro.throwErrorAt id "competing direct and ascribed normative effects need an explicit interpretation"
             let frame := mkIdentFrom id `CnLaw.Syntax.SourceNormativeFrame
-            let derive := mkIdentFrom id `CnLaw.Syntax.ClauseTree.normativeAscription
+            let derive := mkIdentFrom id `CnLaw.Syntax.ClauseTree.normativeFrame
             let value ← `($derive $tree $(quote (namespaceName ++ owner ++ id.getId)) (by decide))
             return (some ⟨frame.raw⟩, value)
-          else if typedModality then
-            let kind := mkIdentFrom id `CnLaw.NKind
-            let derive := mkIdentFrom id `CnLaw.Syntax.ClauseTree.predicateModality
-            let value ← `($derive $tree $(quote (namespaceName ++ owner ++ id.getId)) (by decide))
-            return (some ⟨kind.raw⟩, value)
           else if sourcePredicateShape lines then
             let frame := mkIdentFrom id `CnLaw.Syntax.SourcePredicateFrame
             let derive := mkIdentFrom id `CnLaw.Syntax.ClauseTree.predicateFrame

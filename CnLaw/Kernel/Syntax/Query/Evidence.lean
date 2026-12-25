@@ -383,7 +383,7 @@ private def ClauseTree.scopedPredicateReader (source : ClauseTree Component) (ke
   match source.conditionAttachment? key [.nsubj, .csubj, .advmod] with
   | some (role, address) =>
     if role == .nsubj || role == .csubj then
-      source.checkConditionSubject? key role address
+      source.checkConditionArgument? key role address
       return fun facts => facts.subject object
     else
       let (law, provision) ← source.provisionContext? path

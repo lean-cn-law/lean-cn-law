@@ -370,9 +370,9 @@ def ClauseTree.conditionAttachment? (source : ClauseTree Component) (key : Lean.
 
 /-- Verify the selected subject against the actual clause arguments.
 An absent attachment and a wrong subject are distinct structural cases. -/
-def ClauseTree.checkConditionSubject? (source : ClauseTree Component) (key : Lean.Name)
+def ClauseTree.checkConditionArgument? (source : ClauseTree Component) (key : Lean.Name)
     (role : UD.DepRel) (address : GornAddress) : Option Unit := do
-  if role == .nsubj || role == .csubj then
+  if [.nsubj, .csubj, .obj, .iobj].contains role then
     let (path, _) ← source.conditionObjectAt? key
     let clause ← source.enclosingClauseAt? path
     let args ← source.argumentsAt? clause
@@ -387,8 +387,8 @@ structure RoleConditionEvidence where
 instance : ConditionEvidence RoleConditionEvidence (ObjectId → FactStatus) where
   reader source _ key := do
     let bound ← (source.boundCondition key).toOption
-    let (role, address) ← source.conditionAttachment? key [.nsubj, .csubj, .advmod, .advcl]
-    source.checkConditionSubject? key role address
+    let (role, address) ← source.conditionAttachment? key [.nsubj, .csubj, .obj, .iobj, .advmod, .advcl]
+    source.checkConditionArgument? key role address
     return fun facts => facts.observe role bound.object
   input source _ observations := source.objectObservationInput observations
 

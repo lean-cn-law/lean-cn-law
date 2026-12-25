@@ -412,6 +412,63 @@ def SourcePredicateFrame.subjectBinding? (frame : SourcePredicateFrame) :
   let [subject] := frame.arguments.filter (fun arg => [.nsubj, .csubj].contains arg.role) | none
   frame.singleBindingAt? subject.role
 
+/-- Resolve one actual coordinated qualifier group adjacent to the
+independently interpreted extent marker at the nominal scope. Both come
+from the same nominal attachment frame, including nested qualifiers.
+The caller may not replace the group or its scope by a matching name. -/
+def ClauseTree.enumerationFor? (tree : ClauseTree Component) (frame : SourceNominalFrame) :
+    Option (SourceBinding CnLaw.Interpretation.EnumerationExtent × List (SourceBinding ObjectId)) := do
+  let [marker] := frame.meanings.filter (fun edge =>
+    edge.governed.source == frame.headBinding.source &&
+    [.det, .advmod].contains edge.role &&
+    (edge.modifier.projectMeaning? (fun meaning => match meaning with
+      | .enumerationExtent value => some value | _ => none)).isSome) | none
+  let extent ← marker.modifier.projectMeaning? (fun meaning => match meaning with
+    | .enumerationExtent value => some value | _ => none)
+  guard (marker.attachment.depth == frame.source.depth + 1 &&
+    marker.attachment.take frame.source.depth == frame.source)
+  let some scopeNode := tree.subtreeAt frame.source | none
+  let markerIndex ← marker.attachment.toList.getLast?
+  let groups := (frame.qualifications.map (·.attachment)).eraseDups.filterMap fun path => do
+    guard (path.depth > frame.source.depth && path.take frame.source.depth == frame.source)
+    let branchIndex ← (path.take (frame.source.depth + 1)).toList.getLast?
+    guard (branchIndex != markerIndex)
+    guard (scopeNode.children.zipIdx.all (fun (child, index) =>
+      !(min markerIndex branchIndex < index && index < max markerIndex branchIndex) ||
+      (child.children.isEmpty && child.value.cat.linguistic == some (.lex .PUNCT))))
+    let some group := tree.subtreeAt path | none
+    let view ← (ClauseTree.layout group).tree? ((ClauseTree.components group).map (·.text))
+    let _ ← Tree.coordinationMembers view
+    let resolved ← ClauseTree.nominalArgumentBindings? group
+    let members ← resolved.members.mapM (fun member => (member.rebase path).object?)
+    guard (!members.isEmpty &&
+      (frame.qualifications.filter (·.attachment == path)).map (·.modifier) == members)
+    return members
+  let [members] := groups | none
+  return (extent, members)
+
+/-- Additional membership is independent evidence keyed by the actual
+scope category and the candidate. An open list does not settle that
+evidence, and an exhaustive list cannot be expanded by it. -/
+structure EnumerationMembershipCase where
+  candidate : ObjectId
+  additional : ObjectId → ObjectId → FactStatus
+
+def ClauseTree.enumerationStatus (tree : ClauseTree Component)
+    (frame : SourceNominalFrame) (facts : EnumerationMembershipCase) : Except ConditionError FactStatus := do
+  let some (extent, members) := tree.enumerationFor? frame | throw .invalidScope
+  if members.any (·.value == facts.candidate) then return .established
+  match extent.value with
+  | .exhaustive => return .negated
+  | .nonExhaustive => return facts.additional frame.head facts.candidate
+
+instance : SourceQueryEvaluation.{u} SourceNominalFrame EnumerationMembershipCase
+    (Except ConditionError FactStatus) where
+  evaluate query facts := do
+    let some frame := query.tree.nominalFrameFor? query.name | throw .invalidScope
+    unless frame == query.value do throw .incompatibleEffects
+    query.tree.enumerationStatus frame facts
+
 /-- The qualified object shares the nominal resolver, retaining local
 governing heads and the actual qualification edges. -/
 def SourcePredicateFrame.qualifiedObject? (frame : SourcePredicateFrame) : Option SourceNominalFrame := do
@@ -500,6 +557,36 @@ private def ClauseTree.argumentBinding? (node : ClauseTree Component)
   return ⟨role, source, .nominal (resolved.members.map (·.rebase origin)),
     resolved.frames.map (·.rebase origin), adposition⟩
 
+private def predicateArgumentRole (role : UD.DepRel) : Bool :=
+  decide role.IsCore || [.obl, .advmod, .amod, .nmod, .acl, .advcl, .aux].contains role
+
+/-- One head projection chain, with every traversed layer kept so its
+actual marked dependents are not dropped. Only a unique unmarked
+verbal child can carry the head onward; an independent semantic sibling,
+an overt lexical head, or an attached embedded clause is not transparent. -/
+private def ClauseTree.predicateProjectionLayers (origin : ClauseTree Component) :
+    List (GornAddress × ClauseTree Component) :=
+  (origin.fold fun label (children : List (ClauseTree Component × List (GornAddress × ClauseTree Component))) =>
+    let current : ClauseTree Component := RoseTree.node label (children.map Prod.fst)
+    let sentence := label.cat.linguistic == some .S
+    let eligible := sentence || (label.cat.linguistic == some (.lex .VERB) && label.cat.payloads.isEmpty)
+    let nested := children.zipIdx.filter (fun ((child, _), _) =>
+      child.value.cat.linguistic == some (.lex .VERB) && child.value.cat.dependency.isNone &&
+      !child.children.isEmpty &&
+      (match child.value with | .phrase _ .adjunction => false | _ => true))
+    let chain := if eligible then
+      match nested with
+      | [((_, layers), index)] =>
+        if children.zipIdx.all (fun ((sibling, _), i) =>
+          i == index || (sibling.value.cat.dependency.any predicateArgumentRole) ||
+            (sibling.children.isEmpty && sibling.value.cat.payloads.isEmpty && sibling.value.cat.fields.isEmpty &&
+              [some (.lex .PART), some (.lex .PUNCT)].contains sibling.value.cat.linguistic))
+        then layers.map (fun (localPath, layer) => (⟨[index]⟩ * localPath, layer))
+        else []
+      | _ => []
+      else []
+    (current, (⟨[]⟩, current) :: chain)).2
+
 /-- Resolve named dependent roles at an actual predicate occurrence.
 A modal head can bind a typed legal effect instead of an ObjectId.
 An overt subject in its own clause is independent of the subjects of
@@ -512,35 +599,9 @@ def ClauseTree.predicateFrameAt? (tree : ClauseTree Component) (path : GornAddre
   let copulas := origin.children.filter (·.value.cat.dependency == some .cop)
   guard (copulas.length ≤ 1)
   let copular := sentence && !copulas.isEmpty
-  -- A sentence can realize its actual lexical predicate directly or as
-  -- its one governing verb phrase. Do not borrow an embedded dependent.
-  let nested : Option (Nat × ClauseTree Component) :=
-    if sentence && !copular && !origin.children.any (fun child =>
-        child.value.cat.linguistic == some (.lex .VERB) && child.value.cat.dependency.isNone &&
-          child.children.isEmpty && !child.value.cat.fields.isEmpty) then
-      ClauseTree.uniqueSourceChild? origin (fun child =>
-        child.value.cat.linguistic == some (.lex .VERB) &&
-          child.value.cat.dependency.isNone && !child.children.isEmpty)
-    else none
-  -- A content phrase may have one transparent verbal projection plus
-  -- grammatical particles (e.g. a relativizer). Follow that actual
-  -- projection without treating the particle as a predicate or borrowing
-  -- another clause's holder. Never omit a sibling semantic constituent.
-  let transparent : Option (Nat × ClauseTree Component) :=
-    if !sentence && origin.value.cat.linguistic == some (.lex .VERB) &&
-        origin.value.cat.payloads.isEmpty then do
-      let some (index, child) := ClauseTree.uniqueSourceChild? origin (fun child =>
-        child.value.cat.linguistic == some (.lex .VERB) &&
-        child.value.cat.dependency.isNone && !child.children.isEmpty) | none
-      if origin.children.zipIdx.all (fun (sibling, i) => i == index ||
-        (sibling.children.isEmpty && sibling.value.cat.payloads.isEmpty && sibling.value.cat.fields.isEmpty &&
-          [some (.lex .PART), some (.lex .PUNCT)].contains sibling.value.cat.linguistic)) then
-        some (index, child) else none
-    else none
-  let selected : GornAddress × ClauseTree Component := match nested.orElse (fun _ => transparent) with
-    | some (index, child) => (path * ⟨[index]⟩, child)
-    | none => (path, origin)
-  let (nodePath, node) := selected
+  let layers := if copular then [(path, origin)] else
+    ((ClauseTree.predicateProjectionLayers origin).map fun (localPath, layer) => (path * localPath, layer))
+  let some (nodePath, node) := layers.getLast? | none
   let eligible : ClauseTree Component → Bool := fun child =>
     child.value.cat.dependency.isNone &&
       (if copular then
@@ -579,8 +640,8 @@ def ClauseTree.predicateFrameAt? (tree : ClauseTree Component) (path : GornAddre
         child.value.cat.fields.isEmpty && child.value.cat.payloads.isEmpty) | none
       pure (nodePath * (⟨[index]⟩ : GornAddress))
   let mut arguments : List SourceArgumentBinding := []
-  if let some clause := tree.enclosingClauseAt? nodePath then
-    if nodePath.depth == clause.depth + 1 && node.value.cat.dependency.isNone then
+  if let some clause := tree.enclosingClauseAt? path then
+    if path.depth == clause.depth + 1 && origin.value.cat.dependency.isNone then
       let some surrounding := tree.subtreeAt clause | none
       for (child, index) in surrounding.children.zipIdx do
         if let some role := child.value.cat.dependency then
@@ -588,12 +649,13 @@ def ClauseTree.predicateFrameAt? (tree : ClauseTree Component) (path : GornAddre
             let argument ← ClauseTree.argumentBinding? child role (clause * ⟨[index]⟩)
             guard (!(arguments.any (·.role == role)))
             arguments := arguments ++ [argument]
-  for (child, index) in node.children.zipIdx do
-    if let some role := child.value.cat.dependency then
-      if decide role.IsCore || [.obl, .advmod, .amod, .nmod, .acl, .advcl, .aux].contains role then
-        let argument ← ClauseTree.argumentBinding? child role (nodePath * ⟨[index]⟩)
-        if decide role.IsCore then guard (!(arguments.any (·.role == role)))
-        arguments := arguments ++ [argument]
+  for (layerPath, layer) in layers do
+    for (child, index) in layer.children.zipIdx do
+      if let some role := child.value.cat.dependency then
+        if predicateArgumentRole role then
+          let argument ← ClauseTree.argumentBinding? child role (layerPath * ⟨[index]⟩)
+          if decide role.IsCore then guard (!(arguments.any (·.role == role)))
+          arguments := arguments ++ [argument]
   return ⟨path, headSource, candidate, arguments⟩
 
 /-- A marked dependent of a nominal head's own projection. The head may
@@ -673,9 +735,8 @@ structure SourceNormativeFrame where
 mentioned nominal modalities into an asserted normative position. Read
 all actual nominal members and their actual content, never a sibling's
 content or a convenient inner predicate. -/
-def ClauseTree.normativeAscriptionFor? (tree : ClauseTree Component) (key : Lean.Name) :
-    Option SourceNormativeFrame := do
-  let frame ← tree.predicateFrameFor? key
+private def ClauseTree.ascribedPositions? (tree : ClauseTree Component) (frame : SourcePredicateFrame) :
+    Option (List SourceNormativePosition) := do
   let head ← frame.headBinding
   guard (head.meaning == some (.ascription .ascribes))
   let directModalities := frame.meaningBindingsAt .aux (fun value => match value with
@@ -695,11 +756,31 @@ def ClauseTree.normativeAscriptionFor? (tree : ClauseTree Component) (key : Lean
     guard (!paths.isEmpty)
     let contents ← paths.mapM (tree.predicateFrameAt? ·)
     return (⟨modality, contents⟩ : SourceNormativePosition)
-  return ⟨frame, positions⟩
+  return positions
 
-def ClauseTree.normativeAscription (tree : ClauseTree Component) (key : Lean.Name)
-    (valid : (tree.normativeAscriptionFor? key).isSome = true) : SourceNormativeFrame :=
-  (tree.normativeAscriptionFor? key).get valid
+def ClauseTree.normativeAscriptionFor? (tree : ClauseTree Component) (key : Lean.Name) :
+    Option SourceNormativeFrame := do
+  let frame ← tree.predicateFrameFor? key
+  return ⟨frame, ← tree.ascribedPositions? frame⟩
+
+/-- Every realized normative position retains its actual governing
+predicate and content. A directly interpreted modality is not just a
+bare NKind that loses the content's source identity. Ascribed nominal
+modalities and directly marked predications share this frame. -/
+def ClauseTree.normativeFrameFor? (tree : ClauseTree Component) (key : Lean.Name) :
+    Option SourceNormativeFrame := do
+  let frame ← tree.predicateFrameFor? key
+  if frame.headBinding.any (fun head => head.meaning == some (.ascription .ascribes)) then
+    return ⟨frame, ← tree.ascribedPositions? frame⟩
+  let modality ← frame.modalityBinding?
+  let contents ← (frame.arguments.filter (fun argument => [.xcomp, .ccomp].contains argument.role)).mapM
+    (fun argument => tree.predicateFrameAt? argument.source)
+  let contents := if contents.isEmpty then [frame] else contents
+  return ⟨frame, [⟨modality, contents⟩]⟩
+
+def ClauseTree.normativeFrame (tree : ClauseTree Component) (key : Lean.Name)
+    (valid : (tree.normativeFrameFor? key).isSome = true) : SourceNormativeFrame :=
+  (tree.normativeFrameFor? key).get valid
 
 /-- A caller supplies factual qualification and occurrence observations;
 actual modality, holder, and content paths come only from the source.
@@ -709,21 +790,21 @@ structure NormativeAscriptionCase where
   subject : QualifiedNominalEvidence
   observe : SourceBinding CnLaw.NKind → SourcePredicateFrame → FactStatus
 
-def SourceQuery.validatedNormativeAscription
-    [ConditionEvidence.{u} QualifiedNominalEvidence Input]
+def SourceQuery.validatedNormativeFrame
+    [ConditionEvidence.{u} Facts Input]
     (query : SourceQuery Component (RulePair.Rule (FactStatus × Input) SourceNormativeFrame FactStatus))
-    (scope : FactStatus) (subject : QualifiedNominalEvidence) :
+    (scope : FactStatus) (facts : Facts) :
     Except ConditionError (FactStatus × SourceNormativeFrame) := do
-  let some frame := query.tree.normativeAscriptionFor? query.name | throw .invalidScope
+  let some frame := query.tree.normativeFrameFor? query.name | throw .invalidScope
   unless frame == query.value.effect do throw .incompatibleEffects
-  let conclusion ← query.tree.queryRule query.model query.field scope subject (agreement := none)
+  let conclusion ← query.tree.queryRule query.model query.field scope facts (agreement := none)
   return (conclusion.status, frame)
 
 instance [ConditionEvidence.{u} QualifiedNominalEvidence Input] : SourceQueryEvaluation.{u}
     (RulePair.Rule (FactStatus × Input) SourceNormativeFrame FactStatus)
     NormativeAscriptionCase (Except ConditionError (FactStatus × List (CnLaw.NKind × List FactStatus))) where
   evaluate query facts := do
-    let (status, frame) ← query.validatedNormativeAscription facts.scope facts.subject
+    let (status, frame) ← query.validatedNormativeFrame facts.scope facts.subject
     return (status, frame.positions.map (fun position =>
       (position.modality.value, position.contents.map (facts.observe position.modality))))
 
@@ -745,7 +826,7 @@ instance [ConditionEvidence.{u} QualifiedNominalEvidence Input] : SourceQueryEva
     (RulePair.Rule (FactStatus × Input) SourceNormativeFrame FactStatus) NormativeMemberCase
     (Except ConditionError (FactStatus × List (CnLaw.NKind × List (List NormativeMemberReport)))) where
   evaluate query facts := do
-    let (status, frame) ← query.validatedNormativeAscription facts.scope facts.subject
+    let (status, frame) ← query.validatedNormativeFrame facts.scope facts.subject
     let reports ← frame.positions.mapM fun position => do
       let contents ← position.contents.mapM fun content => do
         let some members := content.memberBindingsAt? facts.role | throw .invalidScope

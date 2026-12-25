@@ -1434,7 +1434,8 @@ formalized_article derivedModalRuleFixture retained_from .enacted2020 where
       | VERB "perform" => model act : ObjectId := ⟨"fixture.ruleAct"⟩ => { explanation := "Action." }
       | NOUN "task" .obj => model target : ObjectId := ⟨"fixture.ruleTarget"⟩ => { explanation := "Object." }
 
-#guard automaticDuty.obligation.effect == NKind.duty
+#guard automaticDuty.obligation.effect.positions.map (·.modality.value) == [NKind.duty] &&
+  automaticDuty.obligation.effect.governing.predicate == some automaticDuty.act
 #guard [FactStatus.established, .negated, .undetermined].all fun state =>
   automaticDuty.obligation.activeStatus (.established, state) == state
 
@@ -1723,3 +1724,72 @@ formalized_article sharedModalContentFixture retained_from .enacted2020 where
     if label.cat.dependency == some .acl then node.withReview "Unresolved distribution" else node
   changed.components.map (·.text) == original.components.map (·.text) &&
     (changed.normativeAscriptionFor? ``rightsAndDuties.position).isNone
+
+
+-- Open enumeration and its actual scope are independently interpreted.
+-- A non-exhaustive marker is not a fact about the additional candidate.
+open CnLaw.Objects in
+formalized_article enumerationFixture retained_from .enacted2020 where
+  | S aspectsOpen source 933 "1"
+    | NOUN as range
+      | NOUN .nmod
+        | NOUN "first" => model first : ObjectId := ⟨"fixture.enumFirst"⟩ => { explanation := "Listed." }
+        | CCONJ "and", { explanation := "Coordination.", value := .fromSyntax }
+        | NOUN "second" .conj => model second : ObjectId := ⟨"fixture.enumSecond"⟩ => { explanation := "Listed." }
+      | PART "etc" .det => model extent : CnLaw.Interpretation.EnumerationExtent := .nonExhaustive => { explanation := "Not exhaustive." }
+      | NOUN "aspect" => model aspect : ObjectId := ⟨"fixture.enumAspect"⟩ => { explanation := "Actual scope." }
+  | S aspectsClosed source 933 "2"
+    | NOUN as range
+      | NOUN .nmod
+        | NOUN "first" => model first : ObjectId := ⟨"fixture.enumFirst"⟩ => { explanation := "Listed." }
+        | CCONJ "and", { explanation := "Coordination.", value := .fromSyntax }
+        | NOUN "second" .conj => model second : ObjectId := ⟨"fixture.enumSecond"⟩ => { explanation := "Listed." }
+      | PART "only" .det => model extent : CnLaw.Interpretation.EnumerationExtent := .exhaustive => { explanation := "Exhaustive." }
+      | NOUN "aspect" => model aspect : ObjectId := ⟨"fixture.enumAspect"⟩ => { explanation := "Actual scope." }
+#guard [FactStatus.established, .negated, .undetermined].all fun extra =>
+  (aspectsOpen.range.query.evaluate (EnumerationMembershipCase.mk aspectsOpen.first (fun _ _ => extra))).toOption == some .established &&
+  (aspectsOpen.range.query.evaluate (EnumerationMembershipCase.mk ⟨"fixture.otherAspect"⟩ (fun scope candidate =>
+    if scope == aspectsOpen.aspect && candidate == ⟨"fixture.otherAspect"⟩ then extra else .undetermined))).toOption == some extra &&
+  (aspectsClosed.range.query.evaluate (EnumerationMembershipCase.mk ⟨"fixture.otherAspect"⟩ (fun _ _ => extra))).toOption == some .negated
+
+-- Do not silently treat an extent marker on a different scope as open.
+#guard
+  let original := aspectsOpen.syntax
+  let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``aspectsOpen.extent then node.withDependency .obj else node
+  let query := { aspectsOpen.range.query with tree := changed }
+  changed.components.map (·.text) == original.components.map (·.text) &&
+    (query.evaluate (EnumerationMembershipCase.mk ⟨"fixture.otherAspect"⟩
+      (fun _ _ => .established))).toOption.isNone
+#guard
+  let original := aspectsOpen.syntax
+  let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
+    let duplicate := children.filter (fun child => child.value.cat.fields.contains ``aspectsOpen.extent)
+    RoseTree.node label (children ++ duplicate)
+  let query := { aspectsOpen.range.query with tree := changed }
+  (query.evaluate (EnumerationMembershipCase.mk ⟨"fixture.otherAspect"⟩
+    (fun _ _ => .established))).toOption.isNone
+
+-- A list can qualify an actual inner head while the open extent and
+-- scope head attach outside it. Only the real grouped qualifiers are
+-- members; the intervening governing head does not become a member.
+open CnLaw.Objects in
+formalized_article nestedEnumerationFixture retained_from .enacted2020 where
+  | S nestedAspects source 934 "1"
+    | NOUN as range
+      | NOUN .nmod
+        | NOUN .nmod
+          | NOUN "politics" => model politics : ObjectId := ⟨"fixture.nestedPolitics"⟩ => { explanation := "Listed." }
+          | CCONJ "and", { explanation := "Coordination.", value := .fromSyntax }
+          | NOUN "culture" .conj => model culture : ObjectId := ⟨"fixture.nestedCulture"⟩ => { explanation := "Listed." }
+        | NOUN "life" => model life : ObjectId := ⟨"fixture.nestedLife"⟩ => { explanation := "Inner governed head." }
+      | PART "etc" .det => model extent : CnLaw.Interpretation.EnumerationExtent := .nonExhaustive => { explanation := "Open, no automatic membership." }
+      | NOUN "aspect" => model aspect : ObjectId := ⟨"fixture.nestedAspect"⟩ => { explanation := "Actual outer category." }
+#guard (nestedAspects.range.query.evaluate (EnumerationMembershipCase.mk nestedAspects.politics
+  (fun _ _ => .negated))).toOption == some .established
+#guard (nestedAspects.range.query.evaluate (EnumerationMembershipCase.mk nestedAspects.life
+  (fun _ _ => .undetermined))).toOption == some .undetermined
+#guard (nestedAspects.range.query.evaluate (EnumerationMembershipCase.mk ⟨"fixture.additionalAspect"⟩
+  (fun scope candidate => if scope == nestedAspects.aspect && candidate == ⟨"fixture.additionalAspect"⟩
+    then .established else .undetermined))).toOption == some .established

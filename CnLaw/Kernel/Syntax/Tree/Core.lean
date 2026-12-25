@@ -51,6 +51,7 @@ inductive SourceAtomicMeaning where
   -- The lexical predication determines its understood participant role;
   -- a grammatical subject is not automatically the agent.
   | participantRole (value : ArgumentStructure.ThetaRole)
+  | enumerationExtent (value : CnLaw.Interpretation.EnumerationExtent)
   deriving BEq
 
 /-- An actual typed source model can carry a stable legal object identity
@@ -297,6 +298,9 @@ instance : SourceAtomicValue CnLaw.NormativeBasis where
 
 instance : SourceAtomicValue ArgumentStructure.ThetaRole where
   meaning := .participantRole
+
+instance : SourceAtomicValue CnLaw.Interpretation.EnumerationExtent where
+  meaning := .enumerationExtent
 
 /-- Register the actual typed model of a word or phrase at that exact
 occurrence. Multiple models do not overwrite one another. -/

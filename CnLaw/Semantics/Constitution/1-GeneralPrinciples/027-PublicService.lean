@@ -343,7 +343,7 @@ private def sentences := article27.reviewProjection.sentences
 #guard serveAndAnswer.service.activeStatus (.established, .established, .negated) == .established
 #guard serveAndAnswer.service.activeStatus (.established, .negated, .established) == .established
 
-#guard constitutionalOath.oath.effect == .duty
+#guard constitutionalOath.oath.effect.positions.map (·.modality.value) == [.duty]
 #guard constitutionalOath.oath.query.subjectTriggerStatus .negated (fun _ => .established) (fun _ => .established) == .ok .negated
 #guard constitutionalOath.oath.query.subjectTriggerStatus .established (fun _ => .established) (fun _ => .established) == .ok .established
 #guard constitutionalOath.oath.query.subjectTriggerStatus .established (fun _ => .established) (fun _ => .negated) == .ok .negated
@@ -549,7 +549,7 @@ open CnLaw.Syntax CnLaw.Organization in
       frame.membersAt? .obj == some [constitutionalOath.swearOath] &&
       (frame.modalityBinding?).any (fun modality =>
         modality.declaration == ``constitutionalOath.dutyKind &&
-        modality.value == constitutionalOath.oath.effect && modality.dependency == some .aux)
+        constitutionalOath.oath.effect.positions.any (fun position => position.modality == modality) && modality.dependency == some .aux)
 
 #guard
   let original := constitutionalOath.syntax

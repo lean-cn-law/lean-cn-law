@@ -48,19 +48,17 @@ formalized_article article46
               model educationDuty : NKind := .duty =>
                 { explanation := "同时规定受教育义务，不在本句确定具体学段和处罚。" }
     | PUNCT "。"
-  | S cultivateFullDevelopment source 46 "2"
+  | S cultivateFullDevelopment source 46 "2" model cultivationRule
     -- AI 层级原文：句子｜国家培养青年、少年、儿童在品德、智力、体质等方面全面发展。
     | NOUN .nsubj condition  -- AI 层级原文：名词短语｜国家
       | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
           { explanation := "是本款的义务主体，不直接指定某一学校或机关。" }
-    | VERB model cultivationRule :=
-        (cultivateFullDevelopment.cultivation, cultivateFullDevelopment.development,
-         cultivateFullDevelopment.comprehensive, cultivateFullDevelopment.dimensions)
+    | VERB
       -- AI 层级原文：动词短语｜培养青年、少年、儿童在品德、智力、体质等方面全面发展
       | VERB "培养" =>
           model cultivation : NKind := .duty =>
             { explanation := "确认全面培养的国家职责，不由本款推定实际培养结果。" }
-      | NOUN .any as groups condition  -- AI 层级原文：名词短语｜青年、少年、儿童
+      | NOUN .obj .any as groups condition  -- AI 层级原文：名词短语｜青年、少年、儿童
         | NOUN "青年" =>
             model youth : ObjectId := ⟨"cn.constitution.art46.youth"⟩ =>
               { explanation := "并列对象之一；本条不设具体年龄阈值。" }
@@ -72,13 +70,11 @@ formalized_article article46
         | NOUN "儿童" .conj =>
             model children : ObjectId := ⟨"cn.constitution.art46.children"⟩ =>
               { explanation := "并列对象之一；具体资格按适用依据核对。" }
-      | VERB  -- AI 层级原文：动词短语｜在品德、智力、体质等方面全面发展
+      | VERB .xcomp  -- AI 层级原文：动词短语｜在品德、智力、体质等方面全面发展
         | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜在品德、智力、体质等方面
-          | ADP "在" =>
-              model withinDimensions : (List ObjectId → ObjectId → Bool) := List.contains =>
-                { explanation := "限定全面发展的方面；列举之外仍要另核依据。" }
-          | NOUN  -- AI 层级原文：名词短语｜品德、智力、体质等方面
-            | NOUN as dimensions  -- AI 层级原文：名词短语｜品德、智力、体质
+          | ADP "在", { explanation := "限定全面发展的方面；列举之外仍要另核依据。", value := .fromSyntax }
+          | NOUN .obl as aspectRange  -- AI 层级原文：名词短语｜品德、智力、体质等方面
+            | NOUN .nmod  -- AI 层级原文：名词短语｜品德、智力、体质
               | NOUN "品德" =>
                   model character : ObjectId := ⟨"cn.constitution.art46.character"⟩ =>
                     { explanation := "列举方面之一。" }
@@ -90,34 +86,19 @@ formalized_article article46
               | NOUN "体质" .conj =>
                   model physical : ObjectId := ⟨"cn.constitution.art46.physical"⟩ =>
                     { explanation := "列举方面之一。" }
-            | PART "等" =>
-                model openDimensions : (Bool → FactStatus → FactStatus) :=
-                  (fun listed additional => if listed then .established else additional) =>
+            | PART "等" .det =>
+                model extent : CnLaw.Interpretation.EnumerationExtent := .nonExhaustive =>
                   { explanation := "列举非穷尽；未列事项须另有依据，不能自动纳入。" }
             | NOUN "方面" =>
                 model aspects : ObjectId := ⟨"cn.constitution.art46.dimensions"⟩ =>
                   { explanation := "整个并列组共同限定全面发展。" }
         | VERB  -- AI 层级原文：动词短语｜全面发展
-          | ADV "全面" =>
+          | ADV "全面" .advmod =>
               model comprehensive : ObjectId := ⟨"cn.constitution.art46.comprehensive"⟩ =>
                 { explanation := "并列方面不互相排斥，也不能用一项取代另外两项。" }
           | VERB "发展" =>
               model development : ObjectId := ⟨"cn.constitution.art46.development"⟩ =>
                 { explanation := "培养的目标，不等于已达到某项发展指标。" }
-      , { formalization := fun node =>
-            model coversDimension :
-              (ObjectId → (ObjectId → FactStatus) → FactStatus) :=
-              (fun candidate evidence =>
-                cultivateFullDevelopment.openDimensions
-                  (cultivateFullDevelopment.withinDimensions cultivationRule.effect.2.2.2 candidate)
-                  (evidence candidate)) =>
-            model cultivationAt :=
-              (fun (event person candidate : ObjectId) scope actor (member : ObjectId → ObjectId → _)
-                  (additional : ObjectId → _) performed =>
-                (fun (_, aim, manner, _) =>
-                  ((cultivationRule.activeStatus (scope, actor, member event person)).and
-                      (coversDimension candidate (additional aspects)),
-                   Observation.inOccurrence (event, state) (person, aim, manner, candidate) performed)) cultivationRule.effect) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.EducationRights
@@ -139,10 +120,12 @@ private def national := CnLawNational.N.Constitution.S001.i_108.rules ++ CnLawNa
 
 private def education := educationOfCitizens.educationRule
 private def cultivation := cultivateFullDevelopment.cultivationRule
-private def dimension := cultivateFullDevelopment.coversDimension
+private def dimension (candidate : ObjectId) (extra : ObjectId → FactStatus) :=
+  cultivateFullDevelopment.aspectRange.query.evaluate (EnumerationMembershipCase.mk candidate
+    (fun scope member => if scope == cultivateFullDevelopment.aspects then extra member else .undetermined))
 -- The independent data groups the first sentence under a right; the exact
 -- original explicitly includes a duty as well.
-#guard national.map (·.kind) == [.right, cultivation.effect.1]
+#guard national.map (·.kind) == [.right] ++ cultivation.effect.positions.map (·.modality.value)
 #guard education.effect.positions.map (·.modality.value) == [.right, .duty]
 private def receivingContent (frame : SourcePredicateFrame) : Bool :=
   (frame.participantRole?).map (·.value) == some .recipient &&
@@ -172,16 +155,19 @@ private def observedEducation (person : ObjectId) (status : FactStatus) :=
 
 private def state (id : ObjectId) : FactStatus :=
   if id == cultivateFullDevelopment.state then .established else .negated
+private def cultivationFacts (actor member : ObjectId → FactStatus) : RoleConditionEvidence :=
+  ⟨fun role object => if role == .nsubj then actor object
+    else if role == .obj then member object else .undetermined⟩
+private def cultivationStatus (actor member : ObjectId → FactStatus) :=
+  (cultivateFullDevelopment.cultivationRule.query.evaluate (RuleCase.mk .established
+      (cultivationFacts actor member))).map (·.status)
 #guard [cultivateFullDevelopment.youth, cultivateFullDevelopment.adolescents,
     cultivateFullDevelopment.children].all (fun ageGroup =>
-  cultivation.activeStatus (.established, state, fun k =>
-    if k == ageGroup then .established else .negated) == .established)
-#guard cultivation.activeStatus (.established, state, fun _ => .undetermined) == .undetermined
-#guard cultivation.activeStatus (.established, state, fun _ => .negated) == .negated
-#guard cultivation.activeStatus (.established, fun _ => .negated, fun _ => .established) == .negated
+  cultivationStatus state (fun k => if k == ageGroup then .established else .negated) == .ok .established)
+#guard cultivationStatus state (fun _ => .undetermined) == .ok .undetermined
+#guard cultivationStatus state (fun _ => .negated) == .ok .negated
+#guard cultivationStatus (fun _ => .negated) (fun _ => .established) == .ok .negated
 
--- The sentence's subject and its predicate must resolve identically through
--- the realized syntax and through the generated case query.
 #guard (cultivateFullDevelopment.syntax.compileTuple `state
     [`youth, `adolescents, `children]).toOption.any fun plan =>
   let statuses := [FactStatus.established, .negated, .undetermined]
@@ -190,16 +176,17 @@ private def state (id : ObjectId) : FactStatus :=
       if k == cultivateFullDevelopment.youth then youth
       else if k == cultivateFullDevelopment.adolescents then teen
       else if k == cultivateFullDevelopment.children then child else .undetermined
-    let result := cultivation.activeStatus (.established,
-      (fun k => if k == cultivateFullDevelopment.state then actor else .undetermined), read)
-    result == plan.evaluate (actor, youth, teen, child) && result == actor.and (youth.or (teen.or child))
+    let result := cultivationStatus (fun k => if k == cultivateFullDevelopment.state then actor else .undetermined) read
+    result == .ok (plan.evaluate (actor, youth, teen, child)) && result == .ok (actor.and (youth.or (teen.or child)))
 
-#guard cultivation.effect.2.2.2.eraseDups.length == 3
-#guard cultivation.effect.2.2.2.all (fun kind => dimension kind (fun _ => .negated) == .established)
-#guard dimension ⟨"not-enumerated"⟩ (fun _ => .undetermined) == .undetermined
-#guard dimension ⟨"not-enumerated"⟩ (fun _ => .negated) == .negated
-#guard dimension ⟨"separately-evidenced"⟩ (fun _ => .established) == .established
-#print axioms cultivateFullDevelopment.coversDimension
+private def dimensions46 : Option (List ObjectId) :=
+  (cultivateFullDevelopment.syntax.enumerationFor? cultivateFullDevelopment.aspectRange).map
+    (fun (_, members) => members.map (fun member : SourceBinding ObjectId => member.value))
+#guard dimensions46.any (fun kinds => kinds.eraseDups.length == 3 &&
+  kinds.all (fun kind => dimension kind (fun _ => .negated) == .ok .established))
+#guard dimension ⟨"not-enumerated"⟩ (fun _ => .undetermined) == .ok .undetermined
+#guard dimension ⟨"not-enumerated"⟩ (fun _ => .negated) == .ok .negated
+#guard dimension ⟨"separately-evidenced"⟩ (fun _ => .established) == .ok .established
 
 private def spanText (row : SentenceProjection) (span : Nat × Nat) : String :=
   ((row.source.quotation.drop span.1).take (span.2 - span.1)).toString
@@ -260,22 +247,58 @@ private def ages46 : List ObjectId :=
   [⟨"cn.constitution.art46.youth"⟩, ⟨"cn.constitution.art46.adolescents"⟩, ⟨"cn.constitution.art46.children"⟩]
 private def listed46 : List ObjectId :=
   [⟨"cn.constitution.art46.character"⟩, ⟨"cn.constitution.art46.intellect"⟩, ⟨"cn.constitution.art46.physical"⟩]
-#guard cultivateFullDevelopment.groups == ages46 && cultivation.effect.2.2.2 == listed46
+#guard cultivateFullDevelopment.groups == ages46 && dimensions46 == some listed46
 
 private def cultivate46 (e who age field : ObjectId) (other : FactStatus) :=
-  cultivateFullDevelopment.cultivationAt e who field .established state
-    (fun event person k => if event != event46 || person != student then .undetermined
-      else if age == k then .established else .negated)
-    (fun category k => if category == cultivateFullDevelopment.aspects && k == field then other else .undetermined)
-    (fun event g person aim manner k =>
-      if event == event46 && g == GeneralPrinciple.stateNature.subject && person == student &&
-        aim == ⟨"cn.constitution.art46.development"⟩ && manner == ⟨"cn.constitution.art46.comprehensive"⟩ &&
-        k == ⟨"cn.constitution.art46.character"⟩ then .established else .undetermined)
+  cultivateFullDevelopment.cultivationRule.query.evaluate
+    (ScopedComplementCase.mk .established
+      (cultivationFacts state (fun k => if e != event46 || who != student then .undetermined
+        else if age == k then .established else .negated))
+      ⟨field, fun category k => if category == cultivateFullDevelopment.aspects && k == field then other else .undetermined⟩
+      (fun outer content scope candidate =>
+        if e == event46 && who == student && outer.subjectBinding?.any (fun subject => subject.value == some GeneralPrinciple.stateNature.subject) &&
+          content.predicate == some ⟨"cn.constitution.art46.development"⟩ &&
+          content.arguments.any (fun arg => arg.role == .advmod && arg.bindings.any (fun binding =>
+            binding.value == some ⟨"cn.constitution.art46.comprehensive"⟩)) &&
+          scope.head == cultivateFullDevelopment.aspects && candidate == cultivateFullDevelopment.character
+        then .established else .undetermined))
 #guard ages46.all fun age => listed46.all fun field =>
   cultivate46 event46 student age field .negated ==
-    (.established, if field == cultivateFullDevelopment.character then .established else .undetermined)
+    .ok (.established, if field == cultivateFullDevelopment.character then .established else .undetermined)
 #guard ages46.all fun age => states46.all fun other =>
-  cultivate46 event46 student age ⟨"unlisted"⟩ other == (other,.undetermined)
+  cultivate46 event46 student age ⟨"unlisted"⟩ other == .ok (other,.undetermined)
 #guard cultivate46 student student cultivateFullDevelopment.youth cultivateFullDevelopment.character .negated ==
-  (.undetermined,.undetermined)
+  .ok (.undetermined,.undetermined)
+
+-- Same source words and object IDs, but the complement is no longer
+-- governed by the actual cultivation predicate. A stale norm model
+-- must not evaluate against the relocated coverage.
+#guard
+  let original := cultivateFullDevelopment.syntax
+  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .xcomp then node.withDependency .advmod else node
+  let query := { cultivateFullDevelopment.cultivationRule.query with tree := changed }
+  let facts := ScopedComplementCase.mk .established
+    (cultivationFacts state (fun _ => .established))
+    ⟨cultivateFullDevelopment.character, fun _ _ => .established⟩
+    (fun _ _ _ _ => .established)
+  changed.components.map (·.text) == original.components.map (·.text) &&
+    (query.evaluate facts).toOption.isNone
+
+-- An actual direct object qualification cannot be reinterpreted as
+-- an indirect argument merely by retaining its three labels and values.
+#guard
+  let original := cultivateFullDevelopment.syntax
+  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``cultivateFullDevelopment.groups then node.withDependency .iobj else node
+  let query := { cultivateFullDevelopment.cultivationRule.query with tree := changed }
+  let facts := ScopedComplementCase.mk .established
+    (cultivationFacts state (fun _ => .established))
+    ⟨cultivateFullDevelopment.character, fun _ _ => .established⟩
+    (fun _ _ _ _ => .established)
+  changed.components.map (·.text) == original.components.map (·.text) &&
+    (query.evaluate facts).toOption.isNone
+
 CNLAW-END-TESTS -/

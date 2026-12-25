@@ -1234,7 +1234,7 @@ coordination. Support any number of actual dependent roles, without
 selecting a two-argument constructor or inventing an unmarked qualifier. -/
 def nominalFrameShape (children : Array (TSyntax `articleIndentedLine)) : Bool := Id.run do
   let roles := (children.filter (fun child => !coordinationSeparator child)).map directPredicateRole?
-  let modifiers := [some `amod, some `nmod, some `compound, some `acl, some `advmod]
+  let modifiers := [some `amod, some `nmod, some `compound, some `acl, some `advmod, some `det]
   return (roles.filter (· == some `nominalPredicate)).size == 1 &&
     roles.any modifiers.contains &&
     roles.all (fun role => role == some `nominalPredicate || modifiers.contains role)
@@ -1908,12 +1908,19 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
               let #[members] := heads | Macro.throwErrorAt id "expected one governed coordination"
               effect ← `(($value, $actor, $(mkIdentFrom members (mapping ++ members.getId)):ident))
             if sharedModifiers || sharedSubject then
-              let keys := expr.filterMap ConditionSlot.factKey?
+              -- A native grouped collection supplies its own actual
+              -- object-addressed keys. It does not need a second author
+              -- fact list merely to share the sentence subject.
+              let some keyGroups := expr.mapM (fun slot => match slot with
+                | .fact key => some [key]
+                | .objects keys => some keys
+                | .observation _ => none) | Macro.throwErrorAt line "ambiguous shared condition"
+              let canonical := fun key => if key.isAtomic then ns ++ mapping ++ key else key
+              let keys := keyGroups.flatten.map canonical
               if sharedModifiers then
-                let canonical := fun key => if key.isAtomic then ns ++ mapping ++ key else key
-                if keys.toArray.map canonical != (scopes.filterMap (fun x => x)).map canonical then
+                if keys.toArray != (scopes.filterMap (fun x => x)).map canonical then
                   Macro.throwErrorAt id "ambiguous shared condition"
-              unless keys.length == expr.length && keys.eraseDups.length == keys.length do
+              unless !keys.isEmpty && keys.eraseDups.length == keys.length do
                 Macro.throwErrorAt line "ambiguous shared condition"
             let binding ← if sharedModifiers || sharedSubject then
               let cls := mkIdentFrom id `CnLaw.Syntax.ConditionEvidence
