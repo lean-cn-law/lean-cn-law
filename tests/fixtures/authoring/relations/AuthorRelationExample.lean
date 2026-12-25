@@ -2,6 +2,7 @@ import CnLaw.Syntax.Article
 import CnLaw.Syntax.EditionRegistry
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.LegalModel.TemporalQuery
+import CnLaw.Kernel.Entity.ActorIdentityEvidence
 
 /-! Executable example for the author guide. The rule and sources are synthetic. -/
 namespace CnLaw.AuthorRelationExample
@@ -209,3 +210,37 @@ private def resolve (ref : ObjectRef) (instant : Nat) : Option Bool :=
 #guard resolve .unidentified 2 == none
 
 end CnLaw.AuthorRelationExample.Lifecycle
+
+-- Identity scopes are supplied by the caller. The entire typed category
+-- group is validated before evidence may establish any disjunct.
+namespace CnLaw.AuthorRelationExample.ActorCategories
+open CnLaw.Organization CnLaw.Objects CnLaw.TemporalValidity CnLaw.LegalModel
+open CnLaw.Semantics.Shared.LegalIdentityRelations
+
+private def actor : ObjectId := ⟨"fixture.actor"⟩
+private def system := RelationClaims.identitySystem
+private def organization := RelationClaims.Category.organization
+private def window : ProvisionWindow := ⟨.corpus "fixture-identity", 20200101, none⟩
+private def observations : DatedActorObservation Bool Nat Nat :=
+  let basis := PropertyBasis.recorded 1
+  let period : PropertyPeriod Bool := ⟨id⟩
+  ⟨actor, 7, true, ⟨fun _ => 20200101⟩,
+    ⟨[], [], [
+      RelationClaims.existenceRecord ⟨"fixture.life"⟩ actor period basis true,
+      RelationClaims.classificationRecord ⟨"fixture.class"⟩ system actor organization period basis true]⟩,
+    fun _ _ => true⟩
+
+#guard DatedActorObservation.queryCategories window 7 [.category system organization]
+    (fun _ => {}) observations == some .established
+#guard DatedActorObservation.queryCategories window 7 [.category system organization]
+    (fun _ => { registrationIn := some ⟨"fixture.area"⟩ }) observations == some .undetermined
+#guard (DatedActorObservation.queryCategories window 7
+    [.category system organization, .category ⟨"fixture.other-system"⟩ organization]
+    (fun _ => {}) observations).isNone
+#guard (DatedActorObservation.queryCategories window 7
+    [.category system organization, .object actor] (fun _ => {}) observations).isNone
+#guard (DatedActorObservation.queryCategories window 7 [] (fun _ => {}) observations).isNone
+#guard (DatedActorObservation.queryCategories window 8 [.category system organization]
+    (fun _ => {}) observations).isNone
+
+end CnLaw.AuthorRelationExample.ActorCategories

@@ -75,6 +75,11 @@ formalized_article article1
                       model workers : ((Time : Type) → TemporalConcept ObjectId) :=
                         (fun _ => ⟨⟨"cn.constitution.workerClass"⟩, stateNature.reading.retained⟩)
                       -- AI 层级原文：名词短语｜工人阶级
+                      , { description := "「工人阶级」作为整体属于社会阶级类别；本款未规定成员认定标准。"
+                          formalization := fun node =>
+                            model workerClassKind :=
+                              (CnLaw.Syntax.RelationClaims.classification
+                                workers CnLaw.Objects.RelationClaims.identitySystem workerClassHead) => node }
                       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜工人
                         , { description := "「工人」限定「阶级」的词义；本条并未规定个案成员资格。" }
                         | NOUN "工" =>
@@ -86,11 +91,6 @@ formalized_article article1
                       | NOUN "阶级" =>
                           model workerClassHead := CnLaw.Objects.RelationClaims.Category.socialClass =>
                             { explanation := "是社会阶级类别；「工人」限定它，不凭词形认定成员。" }
-                      , { description := "「工人阶级」作为整体属于社会阶级类别；本款未规定成员认定标准。"
-                          formalization := fun node =>
-                            model workerClassKind :=
-                              (CnLaw.Syntax.RelationClaims.classification
-                                workers CnLaw.Objects.RelationClaims.identitySystem workerClassHead) => node }
                     | VERB "领导" export_term workerLeadershipTerm =>
                         model leading : (TemporalConcept ObjectId) :=
                           ⟨⟨"cn.constitution.art1.workerLeadership"⟩,
@@ -115,7 +115,8 @@ formalized_article article1
                       model alliance : ((Time : Type) → TemporalConcept ObjectId) :=
                         (fun _ => ⟨stateNature.allianceHead, stateNature.reading.retained⟩)
                       -- AI 层级原文：名词短语｜工农联盟
-                      | NOUN as allianceMembers  -- AI 层级原文：名词短语｜工农
+                      , { description := "「工农联盟」是独立的联盟对象；工农限定构成方向，不据此确认成员资格、实际参加或排除其他参与者。" }
+                      | NOUN as allianceConstituentLabels  -- AI 层级原文：名词短语｜工农
                         , { description := "「工」与「农」在词内并列，不能据此认定任何具体成员。" }
                         | NOUN "工" => model allianceWorkers := stateNature.workerStatus =>
                           { explanation := "指工人，复用「工人阶级」中的同一个时变身份。"
@@ -127,7 +128,6 @@ formalized_article article1
                       | NOUN "联盟" =>
                           model allianceHead : ObjectId := ⟨"cn.constitution.workerPeasantAlliance"⟩ =>
                             { explanation := "联盟为中心词；工农限定其构成方向，不认定个案成员。" }
-                      , { description := "「工农联盟」是独立的联盟对象；工农限定构成方向，不据此确认成员资格、实际参加或排除其他参与者。" }
                     | VERB "为" []
                         , { explanation := "与「以」配对，连接工农联盟和基础限定。"
                             scopeFacets := [⟨"关系连接", "把工农联盟接到基础限定，不是独立的等同判断。"⟩] }
@@ -479,18 +479,17 @@ formalized_article article1
           | NOUN as actorCategories  -- AI 层级原文：名词短语｜组织或者个人
             , { description := "「组织或者个人」是破坏行为的主体类别范围；个案身份与管辖另行核对。"
                 formalization := fun node =>
-                  model subjectDisjunction := CnLaw.Interpretation.NodeObservation.orKnown =>
                   model actorScope :=
                     (fun (Instant : Type) => DatedActorObservation.queryCategories (Instant := Instant)
-                      (Source := CnLaw.LawSource.SourceText) article1.retainedWindow
+                      (Source := CnLaw.LawSource.SourceText) prohibitUndermine.reading.retainedWindow
                       (fundamentalSystem.owner, prohibitUndermine.action.id, fundamentalSystem.classification)
                       prohibitUndermine.actorCategories) => node }
             | NOUN "组织" export_term organizationTerm =>
-                model organizationCategory := CnLaw.Objects.RelationClaims.Category.organization =>
+                model organizationCategory := CnLaw.Objects.RelationClaims.Category.organizationRef =>
                   { explanation := "通用身份分类体系中的组织类别，不限定登记地，也不据本条认定个案管辖。" }
             | CCONJ "或者", { explanation := "连接组织与个人类别，满足任一分支即可。", value := .fromSyntax }
             | NOUN "个人" .conj export_term personTerm =>
-                model personCategory := CnLaw.Objects.RelationClaims.Category.person =>
+                model personCategory := CnLaw.Objects.RelationClaims.Category.personRef =>
                   { explanation := "通用身份分类体系中的人类别；本条不定义国籍或个案身份认定标准。" }
         | VERB  -- AI 层级原文：动词短语｜破坏社会主义制度
           , { description := "「破坏」及其宾语构成被禁止的行为；不在这一层判定什么实际行为构成破坏。" }
@@ -683,7 +682,7 @@ example : ((stateNature.components.filter fun word =>
 
 example (t : Type) : stateNature.allianceHead =
     (stateNature.foundationRef.project t).2.id := rfl
-example : stateNature.allianceMembers = [stateNature.workerStatus, stateNature.peasantStatus] := rfl
+example : stateNature.allianceConstituentLabels = [stateNature.workerStatus, stateNature.peasantStatus] := rfl
 example : stateNature.workerStatus ≠ stateNature.peasantStatus := by decide
 
 -- The article supplies the class's classification, not a criterion deciding membership.
@@ -778,7 +777,8 @@ example (t : Type) : (stateNature.foundationRef.project t).1 = stateNature.regim
 example : prohibitUndermine.modality = .prohibition := rfl
 example : prohibitUndermine.subjectQuantifier = .universal := rfl
 example : prohibitUndermine.actorCategories =
-    [prohibitUndermine.organizationCategory, prohibitUndermine.personCategory] := rfl
+    [.category CnLaw.Objects.RelationClaims.identitySystem CnLaw.Objects.RelationClaims.Category.organization,
+     .category CnLaw.Objects.RelationClaims.identitySystem CnLaw.Objects.RelationClaims.Category.person] := rfl
 example : partyLeadership.leading.id ≠ stateNature.leading.id := by decide
 
 -- The caller may supply an identity scope. These synthetic cases test generic
@@ -794,8 +794,8 @@ private def identityAnswer (organization restricted : Bool) (recorded : Option B
     else if organization then { registrationIn := some stateNature.subject }
     else { nationalityOf := some stateNature.subject }
   let source := prohibitUndermine.model.reading.source
-  let orgCategory := prohibitUndermine.organizationCategory
-  let personCategory := prohibitUndermine.personCategory
+  let orgCategory := CnLaw.Objects.RelationClaims.Category.organization
+  let personCategory := CnLaw.Objects.RelationClaims.Category.person
   let classification := CnLaw.Objects.RelationClaims.classificationRecord
     (system := CnLaw.Objects.RelationClaims.identitySystem)
   let basis := CnLaw.LegalModel.PropertyBasis.recorded source
@@ -842,10 +842,10 @@ private def callerScopeAnswer (scope : ActorIdentityScope)
         ⟨fun _ => true⟩ basis true,
       CnLaw.Objects.RelationClaims.classificationRecord ⟨"fixture.organization"⟩
         CnLaw.Objects.RelationClaims.identitySystem sampleActor
-        prohibitUndermine.organizationCategory ⟨fun _ => true⟩ basis true,
+        CnLaw.Objects.RelationClaims.Category.organization ⟨fun _ => true⟩ basis true,
       CnLaw.Objects.RelationClaims.classificationRecord ⟨"fixture.person"⟩
         CnLaw.Objects.RelationClaims.identitySystem sampleActor
-        prohibitUndermine.personCategory ⟨fun _ => true⟩ basis false]⟩
+        CnLaw.Objects.RelationClaims.Category.person ⟨fun _ => true⟩ basis false]⟩
   let event := (fundamentalSystem.owner,
     if wrongEvent then ⟨"fixture.other-act"⟩ else prohibitUndermine.action.id,
     fundamentalSystem.classification)

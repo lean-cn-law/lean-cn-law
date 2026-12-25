@@ -138,15 +138,21 @@ answer; missing evidence inside it remains undetermined. No jurisdiction,
 registration, or nationality requirement is implicit. -/
 def DatedActorObservation.queryCategories [DecidableEq Event]
     (window : CnLaw.TemporalValidity.ProvisionWindow) (event : Event)
-    (categories : List ObjectId) (scopes : ObjectId → ActorIdentityScope)
-    (observation : DatedActorObservation Instant Event Source) : Option FactStatus :=
-  if window.statusAtInstant observation.clock observation.instant = .inForce ∧
-      observation.event = event then
-    some (FactStatus.any (categories.map fun category =>
-      match observation.condition (scopes category) category with
+    (categories : List ObjectRef) (scopes : ObjectRef → ActorIdentityScope)
+    (observation : DatedActorObservation Instant Event Source) : Option FactStatus := do
+  if window.statusAtInstant observation.clock observation.instant ≠ .inForce ∨
+      observation.event ≠ event ∨ categories.isEmpty then none else do
+    -- The identity scope reader is defined for the identity classification
+    -- system. Validate every source category before evaluating any evidence:
+    -- an invalid source cannot be masked by an already established branch.
+    let bound ← categories.mapM fun reference => match reference with
+      | .category system category =>
+          if system = RelationClaims.identitySystem then some (reference, category) else none
+      | _ => none
+    some (FactStatus.any (bound.map fun (reference, category) =>
+      match observation.condition (scopes reference) category with
       | .established => .established
       | .excluded => .negated
       | .requires _ => .undetermined))
-  else none
 
 end CnLaw.Semantics.Shared.LegalIdentityRelations

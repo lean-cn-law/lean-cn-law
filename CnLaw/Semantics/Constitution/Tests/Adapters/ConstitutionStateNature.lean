@@ -29,7 +29,7 @@ private def natureRoles : Bool :=
     target == regime.id && basis.id == m.alliance.id &&
     basis.id.key == "cn.constitution.workerPeasantAlliance" &&
     stateNature.allianceHead == basis.id &&
-    stateNature.allianceMembers.map (·.key) == ["cn.constitution.art1.worker", "cn.constitution.art1.peasant"]
+    stateNature.allianceConstituentLabels.map (·.key) == ["cn.constitution.art1.worker", "cn.constitution.art1.peasant"]
 
 private def systemRoles : Bool :=
   let m := system.expected
@@ -57,7 +57,7 @@ private def partyRoles : Bool :=
 /-- Either positive observation suffices. A negative answer needs two
 negative observations, leaving every other combination unresolved. -/
 private theorem subjectTruth (a b : Option Bool) :
-    prohibitUndermine.subjectDisjunction a b =
+    CnLaw.Interpretation.NodeObservation.orKnown a b =
       (if a == some true || b == some true then some true
        else if a == some false && b == some false then some false else none) := by
   cases a with
@@ -72,8 +72,10 @@ private def prohibition (s : SentenceProjection) (kind : NKind) : Option Norm :=
   let m := ban.expected
   guard (prohibitUndermine.subjectQuantifier == .universal && m.modality == kind &&
     prohibitUndermine.action.id.key == "cn.constitution.art1.damage" && systemRoles &&
-    prohibitUndermine.organizationCategory == ⟨"category.organization"⟩ &&
-    prohibitUndermine.personCategory == ⟨"category.person"⟩ &&
+    prohibitUndermine.organizationCategory ==
+      .category CnLaw.Objects.RelationClaims.identitySystem CnLaw.Objects.RelationClaims.Category.organization &&
+    prohibitUndermine.personCategory ==
+      .category CnLaw.Objects.RelationClaims.identitySystem CnLaw.Objects.RelationClaims.Category.person &&
     prohibitUndermine.systemHead.key == "cn.constitution.art1.systemCategory" &&
     (prohibitUndermine.applicableSystemReading prohibitUndermine.systemHead none).isSome)
   let [verb, stop] := s.tree.children | none

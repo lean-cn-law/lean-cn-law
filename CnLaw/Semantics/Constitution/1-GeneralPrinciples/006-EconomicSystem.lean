@@ -139,13 +139,13 @@ formalized_article article6
             | S as exploitationRoles
               -- AI 层级原文：从句｜人剥削人
               | NOUN "人" .nsubj =>
-                  model exploiterKind : ObjectRef := (.category CnLaw.Objects.RelationClaims.identitySystem CnLaw.Objects.RelationClaims.Category.person) =>
+                  model exploiterKind := CnLaw.Objects.RelationClaims.Category.personRef =>
                       { explanation := "剥削关系的行为主体类别；不指认现实个人。" }
               | VERB "剥削" =>
                   model exploitationAct : ObjectId := ⟨"cn.constitution.art6.exploitationRelation"⟩ =>
                       { explanation := "制度限定所指的关系；本句不据此认定个案的事实或制裁。" }
               | NOUN "人" .obj =>
-                  model exploitedKind : ObjectRef := (.category CnLaw.Objects.RelationClaims.identitySystem CnLaw.Objects.RelationClaims.Category.person) =>
+                  model exploitedKind := CnLaw.Objects.RelationClaims.Category.personRef =>
                       { explanation := "受剥削的一方属于人的类别；不等同于前面的行为主体。" }
             | PART "的", { explanation := "人剥削人整个关系限定制度。", value := .fromSyntax }
           | NOUN "制度" =>

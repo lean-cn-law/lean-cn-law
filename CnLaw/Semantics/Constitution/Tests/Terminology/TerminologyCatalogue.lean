@@ -578,9 +578,9 @@ private def organizationHistory (registered : Bool) : IdentityHistory Bool CnLaw
     [CnLaw.Objects.RelationClaims.existenceRecord
        ⟨"fixture.catalogue.actor-life"⟩ organization ⟨id⟩ basis true,
      record ⟨"fixture.catalogue.organization-classification"⟩ organization
-        prohibitUndermine.organizationCategory ⟨id⟩ basis true,
+        CnLaw.Objects.RelationClaims.Category.organization ⟨id⟩ basis true,
      record ⟨"fixture.catalogue.person-classification"⟩ organization
-        prohibitUndermine.personCategory ⟨id⟩ basis false]⟩
+        CnLaw.Objects.RelationClaims.Category.person ⟨id⟩ basis false]⟩
 
 private def witness : ActorCase := ⟨organization, organizationHistory false⟩
 
@@ -600,7 +600,7 @@ private def choices : CnLaw.Syntax.NodeCompetition.Alternatives (String × Actor
   (CnLaw.Syntax.NodeCompetition.Alternatives.named
     ("fixture.category-only", {})
     ("fixture.caller-registration", { registrationIn := some stateNature.subject }))
-  |>.withRecordedIdentity Prod.snd prohibitUndermine.organizationCategory
+  |>.withRecordedIdentity Prod.snd CnLaw.Objects.RelationClaims.Category.organization
     (fun _ (instant : Bool) => article1.retainedWindow.inForceAt
       ⟨fun _ => article1.retainedWindow.begins⟩ instant)
 
@@ -618,13 +618,13 @@ example : ¬ observed[1].known registeredWitness true false := by
   exact Bool.noConfusion (observed[1].knownUnique _ _ _ _ accepted denied)
 
 private def child : ApplicableDifferenceAt inScope
-    (observe prohibitUndermine.organizationCategory choices.first.2)
-    (observe prohibitUndermine.organizationCategory choices.second.2) witness true :=
+    (observe CnLaw.Objects.RelationClaims.Category.organization choices.first.2)
+    (observe CnLaw.Objects.RelationClaims.Category.organization choices.second.2) witness true :=
   ⟨rfl, ⟨true, false, rfl, rfl, by decide⟩⟩
 
 private def parent (facts : ActorCase) (instant answer : Bool) : Option Bool :=
-  prohibitUndermine.subjectDisjunction (some answer)
-    (observe prohibitUndermine.personCategory {} facts instant)
+  CnLaw.Interpretation.NodeObservation.orKnown (some answer)
+    (observe CnLaw.Objects.RelationClaims.Category.person {} facts instant)
 
 -- The other branch has explicit negative classification evidence.
 example : (child.compareThrough (parentScope := inScope) parent child.applicable).evidence.kind =
