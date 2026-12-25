@@ -1,6 +1,6 @@
 ## Scope of Taiwan Investment and the Expropriation Exception
 
-This topic verifies Articles 2(2) and 4 of the [Taiwan Compatriots Investment Protection Law](http://www.npc.gov.cn/npc/c2/c30834/201912/t20191231_304364.html). The text was adopted on 5 March 1994, amended on 3 September 2016 and again on 28 December 2019, and has been in force since 1 January 2020. The Lean module is `CnLaw.Semantics.Economic.CrossStraitInvestment.Expropriation`; registration is in `data/semantic_coverage/taiwan-investment-protection.json` (`cn_05_018`).
+This topic verifies Article 2 (paragraph 1 statutory application and fallback referral; paragraph 2 scope definition) and Article 4 of the [Taiwan Compatriots Investment Protection Law](http://www.npc.gov.cn/npc/c2/c30834/201912/t20191231_304364.html). The text was adopted on 5 March 1994, amended on 3 September 2016 and again on 28 December 2019 (authoritative edition `2019-12-28`), and has been in force since 1 January 2020. The Lean module is `CnLaw.Semantics.Economic.CrossStraitInvestment.Expropriation`; registration is in `data/semantic_coverage/taiwan-investment-protection.json` (`cn_05_018`), and whole-law NormVerify registration is in [`scripts/norm_verify_registrations/cn_05_018.json`](../../../../scripts/norm_verify_registrations/cn_05_018.json).
 
 The law previously had semantic evidence registered only for Articles 5, 6 and 10 by the [Proceeds topic](taiwan-investment-proceeds.md); this topic follows the roadmap's Layer-3 focused-verification track to cover Articles 2(2) and 4 without overlapping those provisions or classifying a defect.
 
@@ -16,6 +16,7 @@ The law previously had semantic evidence registered only for Articles 5, 6 and 1
 
 | Theorem | What is checked |
 | --- | --- |
+| `art2p1_application_iff` | Article 2(1): Taiwan compatriot investment is governed by this Law; where this Law is silent and other national laws or administrative regulations provide for Taiwan compatriot investment, those provisions apply. |
 | `inScope_established_iff` | Only a Taiwan-region investor investing in another province, autonomous region or municipality falls within Article 2(2). |
 | `inScope_negated_iff` | A clearly different investor origin, or a destination in the Taiwan region, Hong Kong, Macao or abroad, is outside the statutory definition. |
 | `foreign_investor_out`, `hong_kong_macao_out` | The two express exclusion routes. |

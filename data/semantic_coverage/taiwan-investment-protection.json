@@ -3,6 +3,12 @@
     "law_id": "cn_05_018",
     "article": "2",
     "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.Expropriation",
+    "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.Expropriation.art2p1_application_iff"
+  },
+  {
+    "law_id": "cn_05_018",
+    "article": "2",
+    "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.Expropriation",
     "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.Expropriation.inScope_established_iff"
   },
   {
