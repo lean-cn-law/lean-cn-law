@@ -84,9 +84,11 @@ open CnLaw.Semantics.WorkplaceSafety.HazardResponse
                   (fun _ => "向现场安全生产管理人员或者本单位负责人报告", none)])
 
 /-- 按同一事项和同一接报人取证。报告性质取决于报告人身份和报告事项，
-不包含是否立即报告。处理行动和及时性均指此人接报后对该事项的处理。 -/
+不包含报告时间。两项职务和实际收悉须指向同一人。处理行动与及时性只针对该报告。 -/
 @[legal_model] structure ReceiptFacts where
   coveredReport : FactStatus
+  siteManager : FactStatus
+  unitHead : FactStatus
   received : FactStatus
   acted : FactStatus
   timely : FactStatus
@@ -96,13 +98,16 @@ open CnLaw.Semantics.WorkplaceSafety.HazardResponse
 @[legal_model] def handling :
     LegalModel (ReceiptFacts → FactStatus × FactStatus) :=
   LegalModel.literal (.inEdition ⟨"cn_06_016", "2021-06-10"⟩ 59 "1" "接到报告的人员应当及时予以处理。")
-    "接到本条报告的人应及时处理。报告人是否立即报告不决定接报人义务。"
-    "发出不推定收到。按人核实接报后对所报事项的处理，不另设固定时限。"
+    "前段所列两类人员中，实际收到本条报告的人应及时处理。迟报不免除接报人的义务。"
+    "先按前段核实该人职务。两种身份均排除时不适用本条，身份待核时保留判断。发出不推定收到。"
     (fun facts =>
-      let duty := facts.coveredReport.and facts.received
-      (duty, duty.and (facts.acted.and facts.timely)))
-    (supporting := [⟨reporting.reading.source, .relatedProvision, "同一条前段所指的隐患或其他不安全因素报告。"⟩])
-    (externalFacts := ["是否属于本条报告、该人实际收到、就该事项采取处理行动、处理是否及时。"])
+      let role := facts.siteManager.or facts.unitHead
+      if role = .established then
+        let duty := facts.coveredReport.and facts.received
+        (duty, duty.and (facts.acted.and facts.timely))
+      else (role, role))
+    (supporting := [⟨reporting.reading.source, .relatedProvision, "本条前段规定报告事项及报告对象，后段的接报人依此识别。"⟩])
+    (externalFacts := ["是否属于本条报告、该人是否为现场安全生产管理人员、是否为本单位负责人、实际收到、处理行动及其及时性。"])
 
 @[legal_model] def receipt : LegalModel (List Element) :=
   handling.withExpected [.actualRecipient, .timelyDuty]
@@ -151,24 +156,43 @@ theorem reporting_status (w h o s b : FactStatus) :
       | _ => (.undetermined, .undetermined) :=
   worker_report_status w h o s b
 
-/-- 报告性质和实际收到共同决定义务。即使触发待核，明确未处理仍能排除触发且履行。 -/
+/-- 先核接报人身份，再核报告性质与实际收悉。适格者的义务待核时，明确未处理可排除触发且履行。 -/
 theorem handling_status (f : ReceiptFacts) :
     receipt.expected = [.actualRecipient, .timelyDuty] ∧
     handling.expected f =
-      (.all [f.coveredReport, f.received], .all [f.coveredReport, f.received, f.acted, f.timely]) := by
+      match f.siteManager.or f.unitHead with
+      | .established =>
+        (.all [f.coveredReport, f.received], .all [f.coveredReport, f.received, f.acted, f.timely])
+      | .negated => (.negated, .negated)
+      | .undetermined => (.undetermined, .undetermined) := by
   refine ⟨rfl, ?_⟩
   have assoc (x y z : FactStatus) : (x.and y).and z = x.and (y.and z) := by
     cases x <;> cases y <;> cases z <;> decide
-  simp [handling, LegalModel.literal, FactStatus.all, FactStatus.and_established, assoc]
+  cases h : f.siteManager.or f.unitHead <;>
+    simp [handling, LegalModel.literal, h, FactStatus.all, FactStatus.and_established, assoc]
 
-/-- 只向现场安全生产管理人员报告。即使迟报，实际接报者仍须及时处理。
-反之，立即报告已证实而该人是否接报不明时，处理义务仍待核。 -/
-theorem report_and_receipt (immediate received acted timely : FactStatus) :
-    workerReport.expected .established .undetermined .established immediate .negated =
-      (.established, immediate) ∧
-    handling.expected ⟨.established, received, acted, timely⟩ = (received, .all [received, acted, timely]) := by
+/-- 任一法定职务均可。普通同事即使实际收到报告，也不能据此确认本条处理义务。
+身份尚待核实同样不能确认义务，不论是否采取行动。 -/
+theorem recipient_qualification (f : ReceiptFacts) :
+    (handling.expected f).1 = .established ↔
+      (f.siteManager = .established ∨ f.unitHead = .established) ∧
+      f.coveredReport = .established ∧ f.received = .established := by
+  rw [(handling_status f).2, ← FactStatus.or_eq_established_iff]
+  cases f.siteManager.or f.unitHead <;>
+    simp [FactStatus.all, FactStatus.and_established, FactStatus.and_eq_established_iff]
+
+/-- 两个去向的立即报告事实分别输入。任一法定接报人实际收到本条报告便负有处理义务，
+即使从业人员迟报。立即报告已证实而是否收到不明时，处理义务仍待核。 -/
+theorem report_and_receipt (sitePrompt headPrompt siteManager unitHead received acted timely : FactStatus)
+    (qualified : siteManager = .established ∨ unitHead = .established) :
+    workerReport.expected .established .undetermined .established sitePrompt headPrompt =
+      (.established, sitePrompt.or headPrompt) ∧
+    handling.expected ⟨.established, siteManager, unitHead, received, acted, timely⟩ =
+      (received, .all [received, acted, timely]) := by
   constructor
-  · cases immediate <;> decide
-  · cases received <;> cases acted <;> cases timely <;> decide
+  · cases sitePrompt <;> cases headPrompt <;> decide
+  · rw [(handling_status _).2]
+    have role := (FactStatus.or_eq_established_iff siteManager unitHead).mpr qualified
+    simp [role, FactStatus.all, FactStatus.established_and, FactStatus.and_established]
 
 end CnLaw.Semantics.Social.WorkplaceSafety.HazardResponseDuties
