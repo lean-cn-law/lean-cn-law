@@ -261,12 +261,19 @@ private def directPhraseExport? (body : TSyntax `term) : Option (TSyntax `ident)
 /-- Word and phrase payloads are registered by the same Lean type
 check. Non-identity models contribute their declared names only; the exact
 reference type, not a name or automatic coercion, establishes a referent. -/
-private def markSourcePayload (node : TSyntax `term) (bound : Ident) :
+def sourcePayloadTerm (declaration : Ident) (value : TSyntax `term) :
     MacroM (TSyntax `term) :=
-  `(ClauseTree.withSourcePayload (ClauseTree.withModelNames $node [``$bound]) ``$bound
-    (by first | exact some (ClauseTree.SourceObjectIdentity.identity $bound) | exact none)
-    (by first | exact some (ClauseTree.SourceObjectReference.reference $bound) | exact none)
-    (by first | exact some (ClauseTree.SourceAtomicValue.meaning $bound) | exact none))
+  `(SourcePayloadBinding.mk (some ``$declaration)
+    (by first | exact some (ClauseTree.SourceObjectIdentity.identity $value) | exact none)
+    (by first | exact some (ClauseTree.SourceObjectReference.reference $value) | exact none)
+    (by first | exact some (ClauseTree.SourceAtomicValue.meaning $value) | exact none))
+
+private def markSourcePayload (node : TSyntax `term) (bound : Ident) :
+    MacroM (TSyntax `term) := do
+  let payload ← sourcePayloadTerm bound (← `($bound))
+  `(let payload := $payload
+    ClauseTree.withSourcePayload (ClauseTree.withModelNames $node [``$bound]) ``$bound
+      payload.identity payload.referent payload.meaning)
 
 /-- AI: Collect and lower named words in source order. No traversal per model field. -/
 partial def lowerNamedModelWords (required : NameSet) (projections : Name → Bool × Bool) (mapping : Name) (tree : Syntax)

@@ -508,6 +508,11 @@ def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `ident) (wo
             if let some target := phrase.operandType then
               let sourceType := word.type
               `(($reader).map (Option.map (fun (value : $sourceType) => ($anchor, (↑value : $target)))))
+            else if sourceNumbered then
+              let value := mkIdent (← MonadQuotation.addMacroScope `sourceOperand)
+              let payload ← sourcePayloadTerm word.bound (← `($value))
+              let sourceType := word.type
+              `(($reader).map (Option.map (fun ($value:ident : $sourceType) => ($anchor, $payload))))
             else `(($reader).map (Option.map (fun value => ($anchor, value))))
           else if phrase.memberModels.isEmpty then pure reader
           else
@@ -581,7 +586,7 @@ internal product, never additional sentence result fields. -/
 def appendRetainedPhraseQueries (ns : Name) (mapping : Ident)
     (editions : TSyntax `term) (syntaxAt : Ident) (words : Array NamedModelWord)
     (phrases : Array SelectedPhrase) (wordWindows : NameMap SelectedWindows)
-    (initial : Array (TSyntax `command)) : MacroM (Array (TSyntax `command)) := do
+    (initial : Array (TSyntax `command)) (sourceNumbered : Bool := false) : MacroM (Array (TSyntax `command)) := do
   let exposed := phrases.filter (·.sourcePosition.isSome)
   if exposed.isEmpty then return initial
   let payloads := mkIdentFrom mapping (mapping.getId.str "selectedPhrasePayloads")
@@ -590,7 +595,11 @@ def appendRetainedPhraseQueries (ns : Name) (mapping : Ident)
   for phrase in exposed.reverse do
     let name := phrase.name
     tuple ← `(($name, $tuple))
-  let evaluator ← selectedEvaluator editions syntaxAt words phrases (← `(some $tuple)) wordWindows
+  -- The inferred sentence and its named phrase query must use the same
+  -- source representation. Only legacy explicitly authored selections retain
+  -- the older list projection.
+  let result ← if sourceNumbered then `(fun _ => some $tuple) else `(some $tuple)
+  let evaluator ← selectedEvaluator editions syntaxAt words phrases result wordWindows sourceNumbered
   let mut commands := initial.push (← `(
     @[legal_auxiliary "AI: one checked edition-local payload plan for named phrases"]
     private def $payloads := $evaluator))
@@ -626,12 +635,11 @@ def inferredNumberedInterpretation (authoredItem : TSyntax `articleSentenceSpec)
     Macro.throwErrorAt group.name "expected a numbered collection"
   let operand ← match group.operandType with
     | some target => pure target
-    | none => do
-      let some first := words.find? (fun word => group.members.contains word.name.getId) |
-        Macro.throwErrorAt group.name "empty numbered collection"
-      -- Without an explicit coercion target, the checked reader list must
-      -- elaborate at the common type declared by its members.
-      pure first.type
+    | none =>
+      -- A numbered source needs neither a homogeneous type nor an
+      -- author-supplied grammatical role union. Use the existing actual
+      -- typed payload registration, independently resolving each member.
+      `(SourcePayloadBinding)
   let mut contextType ← `(Unit)
   let mut context ← `(())
   for word in words.reverse do

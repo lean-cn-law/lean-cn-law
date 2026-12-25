@@ -84,7 +84,7 @@ private def acceptance (who : ObjectId) (inside : Bool)
 -- archive's label, while the second begins directly with a meaningful word.
 open CnLaw.Syntax
 
-private instance : NumberedSentence Unit ObjectId (List (String × List ObjectId)) where
+private instance : NumberedSentence Unit SourcePayloadBinding (List (String × List SourcePayloadBinding)) where
   conclusion := "Synthetic numbered source"
   scopeNote := "Exact source coordinates, optional printed labels"
   evaluate _ _ source := some (source.items.map fun (label, node) =>
@@ -101,8 +101,43 @@ formalized_article numberedArticle retained_from .enacted2020 source 2 where
         | VERB "reject" =>
             model second : ObjectId := ⟨"example.reject"⟩ => { explanation := "Synthetic action." }
 
-#guard ((numbered.modelAt .enacted2020).map (·.expected)) ==
-  some [("a)", [⟨"example.accept"⟩]), ("", [⟨"example.reject"⟩])]
+#guard ((numbered.modelAt .enacted2020).map (fun model =>
+  model.expected.map (fun (label, payloads) => (label, payloads.map (·.identity))))) ==
+    some [("a)", [some ⟨"example.accept"⟩]), ("", [some ⟨"example.reject"⟩])]
+
+-- The untyped named group has heterogeneous independent source meanings.
+-- No author role sum or guessed coercion chooses between these payloads.
+formalized_article heterogeneousNumberedArticle retained_from .enacted2020 source 3 where
+  | S mixedNumbered source "1"
+    | VERB as entries
+      | VERB source 3 "1[1].1"
+        | VERB "act" =>
+            model firstAct : ObjectId := ⟨"example.accept"⟩ => { explanation := "" }
+        | NOUN "target" =>
+            model targetRef : ObjectRef := (.category ⟨"example.classification"⟩ ⟨"example.category"⟩) => { explanation := "" }
+      | NOUN source 3 "1[1].2"
+        | DET "other" =>
+            model openness : CnLaw.Interpretation.EnumerationExtent := .nonExhaustive => { explanation := "" }
+        | NOUN "items" =>
+            model remaining : ObjectId := ⟨"example.remaining"⟩ => { explanation := "" }
+
+#guard (mixedNumbered.modelAt .enacted2020).any fun model =>
+  match model.expected with
+  | [(_, [act, target]), (_, [extent, remainder])] =>
+    act.identity == some ⟨"example.accept"⟩ &&
+    target.referent == some (.category ⟨"example.classification"⟩ ⟨"example.category"⟩) &&
+    extent.meaning == some (.enumerationExtent .nonExhaustive) &&
+    remainder.identity == some ⟨"example.remaining"⟩
+  | _ => false
+
+-- The generated phrase query uses exactly the same heterogeneous source data
+-- as the enclosing sentence, without a separate homogeneous selection.
+#guard (mixedNumbered.entries.queryAt .enacted2020).any fun query =>
+  (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
+    let payloads := selected.model.expected.items.map fun (label, item) =>
+      (label, item.values.filterMap (·.binding))
+    selected.model.expected.origin.isSome &&
+      (mixedNumbered.modelAt .enacted2020).any (fun sentence => sentence.expected == payloads)
 
 end CnLaw.AuthorRelationExample
 

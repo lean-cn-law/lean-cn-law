@@ -182,7 +182,7 @@ private structure RetainedExpansionState where
   clauseCommands ← appendRetainedWordQueries mapping words clauseCommands
   if inlineModel then
     let wordWindows ← children.foldlM (fun acc child => selectedLeafWindows child acc) {}
-    clauseCommands ← appendRetainedPhraseQueries ns mapping editions retainedSyntax words selected wordWindows clauseCommands
+    clauseCommands ← appendRetainedPhraseQueries ns mapping editions retainedSyntax words selected wordWindows clauseCommands inferred
   clauseCommands := clauseCommands.push (← `(
     def $view := fun edition => ($binding edition).map RetainedSentenceBinding.view))
   let occurrences := mkIdentFrom mapping (mapping.getId.str "termOccurrencesAt")

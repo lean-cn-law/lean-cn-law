@@ -83,8 +83,9 @@ def ListedOfficeHolders.exact [BEq (Owner × Member)] : ListedOfficeHolders Owne
 the same native source frames as other nominal queries. The selected words
 must cover these occurrences exactly; repeated use of one distributive
 modifier is counted once at its source address. -/
-def ClauseTree.numberedQualifiedMembers? (tree : ClauseTree Component)
-    (source : NumberedSource CnLaw.Objects.ObjectId) (role : UD.DepRel) :
+private def ClauseTree.numberedQualifiedMembersBy? (tree : ClauseTree Component)
+    (source : NumberedSource Operand) (role : UD.DepRel)
+    (identity : Operand → Option CnLaw.Objects.ObjectId) :
     Option (List (List (CnLaw.Objects.ObjectId × CnLaw.Objects.ObjectId))) := do
   let origin ← source.origin
   let some items := tree.numberedItemsAt? origin | none
@@ -97,12 +98,19 @@ def ClauseTree.numberedQualifiedMembers? (tree : ClauseTree Component)
       return (modifier, frame.headBinding)
     let occurrences := (bindings.flatMap fun (owner, member) =>
       [(owner.source, owner.value), (member.source, member.value)]).eraseDups
-    let expected := selected.positionedSubtrees.filterMap fun (path, node) =>
+    let selectedValues := selected.positionedSubtrees.filterMap fun (path, node) =>
       node.value.binding.map (path, ·)
+    let expected ← selectedValues.mapM fun (path, value) =>
+      (identity value).map (path, ·)
     guard (expected.length == occurrences.length &&
       expected.all (fun occurrence => occurrences.contains occurrence))
     return bindings.map (fun (owner, member) => (owner.value, member.value))
   return groups
+
+def ClauseTree.numberedQualifiedMembers? (tree : ClauseTree Component)
+    (source : NumberedSource CnLaw.Objects.ObjectId) (role : UD.DepRel) :
+    Option (List (List (CnLaw.Objects.ObjectId × CnLaw.Objects.ObjectId))) :=
+  tree.numberedQualifiedMembersBy? source role some
 
 /-- The office-holder reading fixes the legal meaning of the nominal
 modifier. The source tree (not a sum-type tag supplied by the author)
@@ -110,7 +118,7 @@ determines which owner governs each office. -/
 instance : NumberedSentence
     ((Anchor × CnLaw.Objects.ObjectRef) × (Anchor × Mode) × (Anchor × Action) ×
       (Anchor × ListedOfficeHolders CnLaw.Objects.ObjectId CnLaw.Objects.ObjectId) × Unit)
-    CnLaw.Objects.ObjectId
+    SourcePayloadBinding
     (CnLaw.Objects.ObjectId × Mode × Action × List (List (CnLaw.Objects.ObjectId × CnLaw.Objects.ObjectId))) where
   conclusion := "按统领句与各编号项的语法支配关系读取权限。"
   scopeNote := "保留各项的所属关系和顺序；不判断该行为是否已经发生。"
@@ -118,7 +126,7 @@ instance : NumberedSentence
     | tree, ((subject, actor), (_, mode), (verb, action), (target, holders), ()), source => do
       guard (subject.role == .sentence && verb.role == .predicate && target.role == .nominal)
       let .object actorId := actor | none
-      let groups ← tree.numberedQualifiedMembers? source .nmod
+      let groups ← tree.numberedQualifiedMembersBy? source .nmod (·.identity)
       return (actorId, mode, action, ← holders.select groups)
 
 /-- Preserve each group, its office holders and its attached owner.
