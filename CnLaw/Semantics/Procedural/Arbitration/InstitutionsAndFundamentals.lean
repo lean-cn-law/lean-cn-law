@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 
 /-!
@@ -548,5 +549,629 @@ theorem art26_levels_distinct :
       (.undetermined, .established) := by decide
 
 theorem art26_supervision_levels_provision_article : art26SupervisionLevels.provision.article = .ordinary 26 := by decide
+
+-- PROJECTION_BLOCK_START
+
+@[legal_model, legal_non_action] inductive ArbitrationInstitutionNormClause where
+  | art3p1s0
+  | art3p2s0
+  | art4p1s0
+  | art4p1s1
+  | art5p1s0
+  | art6p1s0
+  | art6p2s0
+  | art10p1s0
+  | art10p1s1
+  | art10p2s0
+  | art11p1s0
+  | art11p2s0
+  | art13p1s0
+  | art13p2s0
+  | art14p1s0
+  | art14p2s0
+  | art14p3s0
+  | art15p1s0
+  | art15p2s0
+  | art16p1s0
+  | art17p1s0
+  | art18p1s0
+  | art18p2s0
+  | art18p3s0
+  | art19p1s0
+  | art19p2s0
+  | art19p3s0
+  | art22p1s0
+  | art22p2s0
+  | art22p3s0
+  | art23p1s0
+  | art23p2s0
+  | art26p1s0
+  | art26p2s0
+  | art3p2intro
+  | art3p2i1
+  | art3p2i2
+  | art15p1i1
+  | art15p1i2
+  | art15p1i3
+  | art15p1i4
+  | art22p1i1
+  | art22p1i2
+  | art22p1i3
+  | art22p1i4
+  | art22p1i5
+  deriving DecidableEq
+
+@[legal_model] def art3p1s0Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 3) "1" "平等主体的自然人、法人、非法人组织之间发生的合同纠纷和其他财产权益纠纷，可以仲裁。").literalModel
+    "核对第3条第1款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art3p1s0]
+
+@[legal_model] def art3p1s0Mapping : LegalModel.EnumerationMapping art3p1s0Model :=
+  art3p1s0Model.mapSingleExplicit "平等主体的自然人、法人、非法人组织之间发生的合同纠纷和其他财产权益纠纷，可以仲裁" [.art3p1s0]
+
+@[norm_projection] def art3p1s0Projection : LegalModel.EnumerationProjection art3p1s0Model :=
+  art3p1s0Mapping.statement .permission "平等主体的自然人、法人、非法人组织"
+    (decode := art3p1s0Mapping.decodeExact "可以仲裁合同纠纷和其他财产权益纠纷" "平等主体的自然人、法人、非法人组织之间发生的合同纠纷和其他财产权益纠纷，可以仲裁")
+    (prerequisites := ["纠纷发生在平等主体的自然人、法人、非法人组织之间", "属于合同纠纷或其他财产权益纠纷"])
+
+@[legal_model] def art3p2s0Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 3) "2" "下列纠纷不能仲裁：（一）婚姻、收养、监护、扶养、继承纠纷；（二）依法应当由行政机关处理的行政争议。").literalModel
+    "核对第3条第2款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art3p2s0]
+
+@[legal_model] def art3p2s0Mapping : LegalModel.EnumerationMapping art3p2s0Model :=
+  art3p2s0Model.mapSingleExplicit "下列纠纷不能仲裁：（一）婚姻、收养、监护、扶养、继承纠纷；（二）依法应当由行政机关处理的行政争议" [.art3p2s0]
+
+@[norm_projection] def art3p2s0Projection : LegalModel.EnumerationProjection art3p2s0Model :=
+  art3p2s0Mapping.statement .prohibition "当事人"
+    (decode := art3p2s0Mapping.decodeExact "不能仲裁婚姻、收养、监护、扶养、继承纠纷和依法应当由行政机关处理的行政争议" "下列纠纷不能仲裁：（一）婚姻、收养、监护、扶养、继承纠纷；（二）依法应当由行政机关处理的行政争议")
+
+@[legal_model] def art4p1s0Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 4) "1" "当事人选择仲裁方式解决纠纷，应当遵循自愿原则，达成仲裁协议。").literalModel
+    "核对第4条第1款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art4p1s0]
+
+@[legal_model] def art4p1s0Mapping : LegalModel.EnumerationMapping art4p1s0Model :=
+  art4p1s0Model.mapSingleExplicit "当事人选择仲裁方式解决纠纷，应当遵循自愿原则，达成仲裁协议" [.art4p1s0]
+
+@[norm_projection] def art4p1s0Projection : LegalModel.EnumerationProjection art4p1s0Model :=
+  art4p1s0Mapping.statement .duty "当事人"
+    (decode := art4p1s0Mapping.decodeExact "选择仲裁方式解决纠纷应当遵循自愿原则，达成仲裁协议" "当事人选择仲裁方式解决纠纷，应当遵循自愿原则，达成仲裁协议")
+    (prerequisites := ["当事人选择仲裁方式解决纠纷"])
+
+@[legal_model] def art4p1s1Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 4) "1" "没有仲裁协议，一方申请仲裁的，仲裁机构不予受理。").literalModel
+    "核对第4条第1款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art4p1s1]
+
+@[legal_model] def art4p1s1Mapping : LegalModel.EnumerationMapping art4p1s1Model :=
+  art4p1s1Model.mapSingleExplicit "没有仲裁协议，一方申请仲裁的，仲裁机构不予受理" [.art4p1s1]
+
+@[norm_projection] def art4p1s1Projection : LegalModel.EnumerationProjection art4p1s1Model :=
+  art4p1s1Mapping.statement .procedure "仲裁机构"
+    (decode := art4p1s1Mapping.decodeExact "对没有仲裁协议而一方申请仲裁的，不予受理" "没有仲裁协议，一方申请仲裁的，仲裁机构不予受理")
+    (prerequisites := ["没有仲裁协议", "一方申请仲裁"])
+
+@[legal_model] def art5p1s0Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 5) "1" "当事人达成仲裁协议，一方向人民法院提起诉讼的，人民法院不予受理，但仲裁协议无效或者法律另有规定的除外。").literalModel
+    "核对第5条第1款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art5p1s0]
+
+@[legal_model] def art5p1s0Mapping : LegalModel.EnumerationMapping art5p1s0Model :=
+  art5p1s0Model.mapSingleExplicit "当事人达成仲裁协议，一方向人民法院提起诉讼的，人民法院不予受理，但仲裁协议无效或者法律另有规定的除外" [.art5p1s0]
+
+@[norm_projection] def art5p1s0Projection : LegalModel.EnumerationProjection art5p1s0Model :=
+  art5p1s0Mapping.statement .procedure "人民法院"
+    (decode := art5p1s0Mapping.decodeExact "对当事人达成仲裁协议后一方向人民法院提起的诉讼，不予受理" "当事人达成仲裁协议，一方向人民法院提起诉讼的，人民法院不予受理，但仲裁协议无效或者法律另有规定的除外")
+    (prerequisites := ["当事人达成仲裁协议", "一方向人民法院提起诉讼"])
+    (exceptions := ["仲裁协议无效", "法律另有规定"])
+
+@[legal_model] def art6p1s0Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 6) "1" "仲裁机构应当由当事人协议选定。").literalModel
+    "核对第6条第1款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art6p1s0]
+
+@[legal_model] def art6p1s0Mapping : LegalModel.EnumerationMapping art6p1s0Model :=
+  art6p1s0Model.mapSingleExplicit "仲裁机构应当由当事人协议选定" [.art6p1s0]
+
+@[norm_projection] def art6p1s0Projection : LegalModel.EnumerationProjection art6p1s0Model :=
+  art6p1s0Mapping.statement .duty "当事人"
+    (decode := art6p1s0Mapping.decodeExact "仲裁机构应当由当事人协议选定" "仲裁机构应当由当事人协议选定")
+
+@[legal_model] def art6p2s0Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 6) "2" "仲裁不实行级别管辖和地域管辖。").literalModel
+    "核对第6条第2款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art6p2s0]
+
+@[legal_model] def art6p2s0Mapping : LegalModel.EnumerationMapping art6p2s0Model :=
+  art6p2s0Model.mapSingleExplicit "仲裁不实行级别管辖和地域管辖" [.art6p2s0]
+
+@[norm_projection] def art6p2s0Projection : LegalModel.EnumerationProjection art6p2s0Model :=
+  art6p2s0Mapping.statement .other "仲裁机构"
+    (decode := art6p2s0Mapping.decodeExact "仲裁不实行级别管辖和地域管辖" "仲裁不实行级别管辖和地域管辖")
+
+@[legal_model] def art10p1s0Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 10) "1" "仲裁实行一裁终局的制度。").literalModel
+    "核对第10条第1款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art10p1s0]
+
+@[legal_model] def art10p1s0Mapping : LegalModel.EnumerationMapping art10p1s0Model :=
+  art10p1s0Model.mapSingleExplicit "仲裁实行一裁终局的制度" [.art10p1s0]
+
+@[norm_projection] def art10p1s0Projection : LegalModel.EnumerationProjection art10p1s0Model :=
+  art10p1s0Mapping.statement .other "仲裁机构"
+    (decode := art10p1s0Mapping.decodeExact "仲裁实行一裁终局的制度" "仲裁实行一裁终局的制度")
+
+@[legal_model] def art10p1s1Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 10) "1" "裁决作出后，当事人就同一纠纷再申请仲裁或者向人民法院提起诉讼的，仲裁机构或者人民法院不予受理。").literalModel
+    "核对第10条第1款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art10p1s1]
+
+@[legal_model] def art10p1s1Mapping : LegalModel.EnumerationMapping art10p1s1Model :=
+  art10p1s1Model.mapSingleExplicit "裁决作出后，当事人就同一纠纷再申请仲裁或者向人民法院提起诉讼的，仲裁机构或者人民法院不予受理" [.art10p1s1]
+
+@[norm_projection] def art10p1s1Projection : LegalModel.EnumerationProjection art10p1s1Model :=
+  art10p1s1Mapping.statement .procedure "仲裁机构或者人民法院"
+    (decode := art10p1s1Mapping.decodeExact "裁决作出后，当事人就同一纠纷再申请仲裁或者向人民法院提起诉讼的，不予受理" "裁决作出后，当事人就同一纠纷再申请仲裁或者向人民法院提起诉讼的，仲裁机构或者人民法院不予受理")
+    (prerequisites := ["裁决已作出", "当事人就同一纠纷再申请仲裁或提起诉讼"])
+
+@[legal_model] def art10p2s0Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 10) "2" "裁决被人民法院依法裁定撤销或者不予执行的，当事人就该纠纷可以根据双方重新达成的仲裁协议申请仲裁，也可以向人民法院提起诉讼。").literalModel
+    "核对第10条第2款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art10p2s0]
+
+@[legal_model] def art10p2s0Mapping : LegalModel.EnumerationMapping art10p2s0Model :=
+  art10p2s0Model.mapSingleExplicit "裁决被人民法院依法裁定撤销或者不予执行的，当事人就该纠纷可以根据双方重新达成的仲裁协议申请仲裁，也可以向人民法院提起诉讼" [.art10p2s0]
+
+@[norm_projection] def art10p2s0Projection : LegalModel.EnumerationProjection art10p2s0Model :=
+  art10p2s0Mapping.statement .permission "当事人"
+    (decode := art10p2s0Mapping.decodeExact "可以根据双方重新达成的仲裁协议申请仲裁，也可以向人民法院提起诉讼" "裁决被人民法院依法裁定撤销或者不予执行的，当事人就该纠纷可以根据双方重新达成的仲裁协议申请仲裁，也可以向人民法院提起诉讼")
+    (prerequisites := ["裁决被人民法院依法裁定撤销或者不予执行"])
+
+@[legal_model] def art11p1s0Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 11) "1" "仲裁活动可以通过信息网络在线进行，但当事人明确表示不同意的除外。").literalModel
+    "核对第11条第1款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art11p1s0]
+
+@[legal_model] def art11p1s0Mapping : LegalModel.EnumerationMapping art11p1s0Model :=
+  art11p1s0Model.mapSingleExplicit "仲裁活动可以通过信息网络在线进行，但当事人明确表示不同意的除外" [.art11p1s0]
+
+@[norm_projection] def art11p1s0Projection : LegalModel.EnumerationProjection art11p1s0Model :=
+  art11p1s0Mapping.statement .permission "仲裁机构"
+    (decode := art11p1s0Mapping.decodeExact "仲裁活动可以通过信息网络在线进行" "仲裁活动可以通过信息网络在线进行，但当事人明确表示不同意的除外")
+    (exceptions := ["当事人明确表示不同意"])
+
+@[legal_model] def art11p2s0Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 11) "2" "仲裁活动通过信息网络在线进行的，与线下仲裁活动具有同等法律效力。").literalModel
+    "核对第11条第2款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art11p2s0]
+
+@[legal_model] def art11p2s0Mapping : LegalModel.EnumerationMapping art11p2s0Model :=
+  art11p2s0Model.mapSingleExplicit "仲裁活动通过信息网络在线进行的，与线下仲裁活动具有同等法律效力" [.art11p2s0]
+
+@[norm_projection] def art11p2s0Projection : LegalModel.EnumerationProjection art11p2s0Model :=
+  art11p2s0Mapping.statement .effect "仲裁机构"
+    (decode := art11p2s0Mapping.decodeExact "通过信息网络在线进行的仲裁活动与线下仲裁活动具有同等法律效力" "仲裁活动通过信息网络在线进行的，与线下仲裁活动具有同等法律效力")
+    (prerequisites := ["仲裁活动通过信息网络在线进行"])
+
+@[legal_model] def art13p1s0Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 13) "1" "仲裁机构可以在直辖市和省、自治区人民政府所在地的市设立，也可以根据需要在其他设区的市设立，不按行政区划层层设立。").literalModel
+    "核对第13条第1款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art13p1s0]
+
+@[legal_model] def art13p1s0Mapping : LegalModel.EnumerationMapping art13p1s0Model :=
+  art13p1s0Model.mapSingleExplicit "仲裁机构可以在直辖市和省、自治区人民政府所在地的市设立，也可以根据需要在其他设区的市设立，不按行政区划层层设立" [.art13p1s0]
+
+@[norm_projection] def art13p1s0Projection : LegalModel.EnumerationProjection art13p1s0Model :=
+  art13p1s0Mapping.statement .permission "仲裁机构"
+    (decode := art13p1s0Mapping.decodeExact "在直辖市和省、自治区人民政府所在地的市设立，也可以根据需要在其他设区的市设立，不按行政区划层层设立" "仲裁机构可以在直辖市和省、自治区人民政府所在地的市设立，也可以根据需要在其他设区的市设立，不按行政区划层层设立")
+
+@[legal_model] def art13p2s0Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 13) "2" "仲裁机构由前款规定的市的人民政府组织有关部门和商会统一组建，属于公益性非营利法人。").literalModel
+    "核对第13条第2款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art13p2s0]
+
+@[legal_model] def art13p2s0Mapping : LegalModel.EnumerationMapping art13p2s0Model :=
+  art13p2s0Model.mapSingleExplicit "仲裁机构由前款规定的市的人民政府组织有关部门和商会统一组建，属于公益性非营利法人" [.art13p2s0]
+
+@[norm_projection] def art13p2s0Projection : LegalModel.EnumerationProjection art13p2s0Model :=
+  art13p2s0Mapping.statement .duty "市的人民政府"
+    (decode := art13p2s0Mapping.decodeExact "组织有关部门和商会统一组建仲裁机构" "仲裁机构由前款规定的市的人民政府组织有关部门和商会统一组建，属于公益性非营利法人")
+    (prerequisites := ["依据前款规定设立仲裁机构"])
+
+@[legal_model] def art14p1s0Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 14) "1" "依据本法第十三条设立的仲裁机构，应当经省、自治区、直辖市人民政府司法行政部门登记。").literalModel
+    "核对第14条第1款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art14p1s0]
+
+@[legal_model] def art14p1s0Mapping : LegalModel.EnumerationMapping art14p1s0Model :=
+  art14p1s0Model.mapSingleExplicit "依据本法第十三条设立的仲裁机构，应当经省、自治区、直辖市人民政府司法行政部门登记" [.art14p1s0]
+
+@[norm_projection] def art14p1s0Projection : LegalModel.EnumerationProjection art14p1s0Model :=
+  art14p1s0Mapping.statement .duty "仲裁机构"
+    (decode := art14p1s0Mapping.decodeExact "应当经省、自治区、直辖市人民政府司法行政部门登记" "依据本法第十三条设立的仲裁机构，应当经省、自治区、直辖市人民政府司法行政部门登记")
+    (prerequisites := ["依据本法第十三条设立"])
+
+@[legal_model] def art14p2s0Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 14) "2" "经国务院批准由中国国际商会组织设立的仲裁机构向国务院司法行政部门备案。").literalModel
+    "核对第14条第2款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art14p2s0]
+
+@[legal_model] def art14p2s0Mapping : LegalModel.EnumerationMapping art14p2s0Model :=
+  art14p2s0Model.mapSingleExplicit "经国务院批准由中国国际商会组织设立的仲裁机构向国务院司法行政部门备案" [.art14p2s0]
+
+@[norm_projection] def art14p2s0Projection : LegalModel.EnumerationProjection art14p2s0Model :=
+  art14p2s0Mapping.statement .duty "经国务院批准由中国国际商会组织设立的仲裁机构"
+    (decode := art14p2s0Mapping.decodeExact "向国务院司法行政部门备案" "经国务院批准由中国国际商会组织设立的仲裁机构向国务院司法行政部门备案")
+
+@[legal_model] def art14p3s0Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 14) "3" "仲裁机构登记管理的具体办法由国务院制定。").literalModel
+    "核对第14条第3款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art14p3s0]
+
+@[legal_model] def art14p3s0Mapping : LegalModel.EnumerationMapping art14p3s0Model :=
+  art14p3s0Model.mapSingleExplicit "仲裁机构登记管理的具体办法由国务院制定" [.art14p3s0]
+
+@[norm_projection] def art14p3s0Projection : LegalModel.EnumerationProjection art14p3s0Model :=
+  art14p3s0Mapping.statement .authority "国务院"
+    (decode := art14p3s0Mapping.decodeExact "制定仲裁机构登记管理的具体办法" "仲裁机构登记管理的具体办法由国务院制定")
+
+@[legal_model] def art15p1s0Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 15) "1" "仲裁机构应当具备下列条件：").literalModel
+    "核对第15条第1款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art15p1s0]
+
+@[legal_model] def art15p1s0Mapping : LegalModel.EnumerationMapping art15p1s0Model :=
+  art15p1s0Model.mapSingleExplicit "仲裁机构应当具备下列条件：" [.art15p1s0]
+
+@[norm_projection] def art15p1s0Projection : LegalModel.EnumerationProjection art15p1s0Model :=
+  art15p1s0Mapping.statement .duty "仲裁机构"
+    (decode := art15p1s0Mapping.decodeExact "应当具备下列条件：有自己的名称、住所和章程；有必要的财产；有符合本法规定的组成人员；有聘任的仲裁员" "仲裁机构应当具备下列条件：")
+
+@[legal_model] def art15p2s0Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 15) "2" "仲裁机构的章程应当依照本法制定。").literalModel
+    "核对第15条第2款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art15p2s0]
+
+@[legal_model] def art15p2s0Mapping : LegalModel.EnumerationMapping art15p2s0Model :=
+  art15p2s0Model.mapSingleExplicit "仲裁机构的章程应当依照本法制定" [.art15p2s0]
+
+@[norm_projection] def art15p2s0Projection : LegalModel.EnumerationProjection art15p2s0Model :=
+  art15p2s0Mapping.statement .duty "仲裁机构"
+    (decode := art15p2s0Mapping.decodeExact "章程应当依照本法制定" "仲裁机构的章程应当依照本法制定")
+
+@[legal_model] def art16p1s0Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 16) "1" "仲裁机构变更名称、住所、章程、法定代表人、组成人员的，应当提出申请，依法办理变更登记。").literalModel
+    "核对第16条第1款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art16p1s0]
+
+@[legal_model] def art16p1s0Mapping : LegalModel.EnumerationMapping art16p1s0Model :=
+  art16p1s0Model.mapSingleExplicit "仲裁机构变更名称、住所、章程、法定代表人、组成人员的，应当提出申请，依法办理变更登记" [.art16p1s0]
+
+@[norm_projection] def art16p1s0Projection : LegalModel.EnumerationProjection art16p1s0Model :=
+  art16p1s0Mapping.statement .duty "仲裁机构"
+    (decode := art16p1s0Mapping.decodeExact "变更名称、住所、章程、法定代表人、组成人员的，应当提出申请，依法办理变更登记" "仲裁机构变更名称、住所、章程、法定代表人、组成人员的，应当提出申请，依法办理变更登记")
+    (prerequisites := ["变更名称、住所、章程、法定代表人、组成人员"])
+
+@[legal_model] def art17p1s0Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 17) "1" "仲裁机构终止的，依法办理注销登记。").literalModel
+    "核对第17条第1款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art17p1s0]
+
+@[legal_model] def art17p1s0Mapping : LegalModel.EnumerationMapping art17p1s0Model :=
+  art17p1s0Model.mapSingleExplicit "仲裁机构终止的，依法办理注销登记" [.art17p1s0]
+
+@[norm_projection] def art17p1s0Projection : LegalModel.EnumerationProjection art17p1s0Model :=
+  art17p1s0Mapping.statement .duty "仲裁机构"
+    (decode := art17p1s0Mapping.decodeExact "依法办理注销登记" "仲裁机构终止的，依法办理注销登记")
+    (prerequisites := ["仲裁机构终止"])
+
+@[legal_model] def art18p1s0Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 18) "1" "仲裁机构的组成人员包括主任一人、副主任二至四人和委员七至十一人。").literalModel
+    "核对第18条第1款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art18p1s0]
+
+@[legal_model] def art18p1s0Mapping : LegalModel.EnumerationMapping art18p1s0Model :=
+  art18p1s0Model.mapSingleExplicit "仲裁机构的组成人员包括主任一人、副主任二至四人和委员七至十一人" [.art18p1s0]
+
+@[norm_projection] def art18p1s0Projection : LegalModel.EnumerationProjection art18p1s0Model :=
+  art18p1s0Mapping.statement .composition "仲裁机构"
+    (decode := art18p1s0Mapping.decodeExact "组成人员包括主任一人、副主任二至四人和委员七至十一人" "仲裁机构的组成人员包括主任一人、副主任二至四人和委员七至十一人")
+    (quantityConstraint := some "主任一人、副主任二至四人、委员七至十一人")
+
+@[legal_model] def art18p2s0Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 18) "2" "仲裁机构的组成人员由法律、经济贸易、科学技术专家和有实际工作经验的人员担任。仲裁机构的组成人员中，法律、经济贸易、科学技术专家不得少于三分之二。").literalModel
+    "核对第18条第2款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art18p2s0]
+
+@[legal_model] def art18p2s0Mapping : LegalModel.EnumerationMapping art18p2s0Model :=
+  art18p2s0Model.mapSingleExplicit "仲裁机构的组成人员由法律、经济贸易、科学技术专家和有实际工作经验的人员担任。仲裁机构的组成人员中，法律、经济贸易、科学技术专家不得少于三分之二" [.art18p2s0]
+
+@[norm_projection] def art18p2s0Projection : LegalModel.EnumerationProjection art18p2s0Model :=
+  art18p2s0Mapping.statement .duty "仲裁机构的组成人员"
+    (decode := art18p2s0Mapping.decodeExact "由法律、经济贸易、科学技术专家和有实际工作经验的人员担任；法律、经济贸易、科学技术专家不得少于三分之二" "仲裁机构的组成人员由法律、经济贸易、科学技术专家和有实际工作经验的人员担任。仲裁机构的组成人员中，法律、经济贸易、科学技术专家不得少于三分之二")
+    (quantityConstraint := some "法律、经济贸易、科学技术专家不得少于三分之二")
+
+@[legal_model] def art18p3s0Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 18) "3" "仲裁机构的组成人员每届任期五年，任期届满的应当依法换届，更换不少于三分之一的组成人员。").literalModel
+    "核对第18条第3款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art18p3s0]
+
+@[legal_model] def art18p3s0Mapping : LegalModel.EnumerationMapping art18p3s0Model :=
+  art18p3s0Model.mapSingleExplicit "仲裁机构的组成人员每届任期五年，任期届满的应当依法换届，更换不少于三分之一的组成人员" [.art18p3s0]
+
+@[norm_projection] def art18p3s0Projection : LegalModel.EnumerationProjection art18p3s0Model :=
+  art18p3s0Mapping.statement .duty "仲裁机构的组成人员"
+    (decode := art18p3s0Mapping.decodeExact "每届任期五年，任期届满的应当依法换届，更换不少于三分之一的组成人员" "仲裁机构的组成人员每届任期五年，任期届满的应当依法换届，更换不少于三分之一的组成人员")
+    (prerequisites := ["任期届满"])
+    (proceduralTiming := some "每届任期五年") (quantityConstraint := some "更换不少于三分之一的组成人员")
+
+@[legal_model] def art19p1s0Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 19) "1" "仲裁机构应当依照法律法规和章程规定，建立健全内部治理结构，明确决策、执行、监督等方面的职责权限和程序。").literalModel
+    "核对第19条第1款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art19p1s0]
+
+@[legal_model] def art19p1s0Mapping : LegalModel.EnumerationMapping art19p1s0Model :=
+  art19p1s0Model.mapSingleExplicit "仲裁机构应当依照法律法规和章程规定，建立健全内部治理结构，明确决策、执行、监督等方面的职责权限和程序" [.art19p1s0]
+
+@[norm_projection] def art19p1s0Projection : LegalModel.EnumerationProjection art19p1s0Model :=
+  art19p1s0Mapping.statement .duty "仲裁机构"
+    (decode := art19p1s0Mapping.decodeExact "依照法律法规和章程规定，建立健全内部治理结构，明确决策、执行、监督等方面的职责权限和程序" "仲裁机构应当依照法律法规和章程规定，建立健全内部治理结构，明确决策、执行、监督等方面的职责权限和程序")
+
+@[legal_model] def art19p2s0Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 19) "2" "仲裁机构应当建立健全民主议事、人员管理、收费与财务管理、文件管理、投诉处理等制度。").literalModel
+    "核对第19条第2款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art19p2s0]
+
+@[legal_model] def art19p2s0Mapping : LegalModel.EnumerationMapping art19p2s0Model :=
+  art19p2s0Model.mapSingleExplicit "仲裁机构应当建立健全民主议事、人员管理、收费与财务管理、文件管理、投诉处理等制度" [.art19p2s0]
+
+@[norm_projection] def art19p2s0Projection : LegalModel.EnumerationProjection art19p2s0Model :=
+  art19p2s0Mapping.statement .duty "仲裁机构"
+    (decode := art19p2s0Mapping.decodeExact "建立健全民主议事、人员管理、收费与财务管理、文件管理、投诉处理等制度" "仲裁机构应当建立健全民主议事、人员管理、收费与财务管理、文件管理、投诉处理等制度")
+
+@[legal_model] def art19p3s0Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 19) "3" "仲裁机构应当加强对组成人员、工作人员及仲裁员的监督，对其在仲裁活动中的违法违纪行为及时依法调查处理；需要追究法律责任的，及时移送有关机关予以处理。").literalModel
+    "核对第19条第3款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art19p3s0]
+
+@[legal_model] def art19p3s0Mapping : LegalModel.EnumerationMapping art19p3s0Model :=
+  art19p3s0Model.mapSingleExplicit "仲裁机构应当加强对组成人员、工作人员及仲裁员的监督，对其在仲裁活动中的违法违纪行为及时依法调查处理；需要追究法律责任的，及时移送有关机关予以处理" [.art19p3s0]
+
+@[norm_projection] def art19p3s0Projection : LegalModel.EnumerationProjection art19p3s0Model :=
+  art19p3s0Mapping.statement .duty "仲裁机构"
+    (decode := art19p3s0Mapping.decodeExact "加强对组成人员、工作人员及仲裁员的监督，对其在仲裁活动中的违法违纪行为及时依法调查处理；需要追究法律责任的，及时移送有关机关予以处理" "仲裁机构应当加强对组成人员、工作人员及仲裁员的监督，对其在仲裁活动中的违法违纪行为及时依法调查处理；需要追究法律责任的，及时移送有关机关予以处理")
+    (prerequisites := ["在仲裁活动中有违法违纪行为", "需要追究法律责任"])
+
+@[legal_model] def art22p1s0Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 22) "1" "仲裁员应当符合下列条件之一：").literalModel
+    "核对第22条第1款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art22p1s0]
+
+@[legal_model] def art22p1s0Mapping : LegalModel.EnumerationMapping art22p1s0Model :=
+  art22p1s0Model.mapSingleExplicit "仲裁员应当符合下列条件之一：" [.art22p1s0]
+
+@[norm_projection] def art22p1s0Projection : LegalModel.EnumerationProjection art22p1s0Model :=
+  art22p1s0Mapping.statement .duty "仲裁员"
+    (decode := art22p1s0Mapping.decodeExact "应当符合下列条件之一：通过国家统一法律职业资格考试取得法律职业资格，从事仲裁工作满八年的；律师执业满八年的；曾任法官、检察官满八年的；从事法律研究、教学工作并具有高级职称的；具有法律知识，从事法律、经济贸易、海事海商、科学技术等专业工作，并具有高级职称或者具有同等专业水平的" "仲裁员应当符合下列条件之一：")
+    (quantityConstraint := some "从事仲裁工作满八年；律师执业满八年；曾任法官、检察官满八年")
+
+@[legal_model] def art22p2s0Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 22) "2" "《中华人民共和国监察官法》、《中华人民共和国法官法》、《中华人民共和国检察官法》等法律规定有关公职人员不得兼任仲裁员的，依照其规定；其他公职人员兼任仲裁员的，应当遵守有关规定。").literalModel
+    "核对第22条第2款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art22p2s0]
+
+@[legal_model] def art22p2s0Mapping : LegalModel.EnumerationMapping art22p2s0Model :=
+  art22p2s0Model.mapSingleExplicit "《中华人民共和国监察官法》、《中华人民共和国法官法》、《中华人民共和国检察官法》等法律规定有关公职人员不得兼任仲裁员的，依照其规定；其他公职人员兼任仲裁员的，应当遵守有关规定" [.art22p2s0]
+
+@[norm_projection] def art22p2s0Projection : LegalModel.EnumerationProjection art22p2s0Model :=
+  art22p2s0Mapping.statement .prohibition "公职人员"
+    (decode := art22p2s0Mapping.decodeExact "不得兼任仲裁员（依照《中华人民共和国监察官法》、《中华人民共和国法官法》、《中华人民共和国检察官法》等法律规定）" "《中华人民共和国监察官法》、《中华人民共和国法官法》、《中华人民共和国检察官法》等法律规定有关公职人员不得兼任仲裁员的，依照其规定；其他公职人员兼任仲裁员的，应当遵守有关规定")
+    (prerequisites := ["有关公职人员"])
+
+@[legal_model] def art22p3s0Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 22) "3" "仲裁机构可以从具有法律、经济贸易、海事海商、科学技术等专门知识的境外人士中聘任仲裁员。").literalModel
+    "核对第22条第3款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art22p3s0]
+
+@[legal_model] def art22p3s0Mapping : LegalModel.EnumerationMapping art22p3s0Model :=
+  art22p3s0Model.mapSingleExplicit "仲裁机构可以从具有法律、经济贸易、海事海商、科学技术等专门知识的境外人士中聘任仲裁员" [.art22p3s0]
+
+@[norm_projection] def art22p3s0Projection : LegalModel.EnumerationProjection art22p3s0Model :=
+  art22p3s0Mapping.statement .permission "仲裁机构"
+    (decode := art22p3s0Mapping.decodeExact "可以从具有法律、经济贸易、海事海商、科学技术等专门知识的境外人士中聘任仲裁员" "仲裁机构可以从具有法律、经济贸易、海事海商、科学技术等专门知识的境外人士中聘任仲裁员")
+
+@[legal_model] def art23p1s0Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 23) "1" "仲裁机构按照不同专业设仲裁员名册。").literalModel
+    "核对第23条第1款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art23p1s0]
+
+@[legal_model] def art23p1s0Mapping : LegalModel.EnumerationMapping art23p1s0Model :=
+  art23p1s0Model.mapSingleExplicit "仲裁机构按照不同专业设仲裁员名册" [.art23p1s0]
+
+@[norm_projection] def art23p1s0Projection : LegalModel.EnumerationProjection art23p1s0Model :=
+  art23p1s0Mapping.statement .duty "仲裁机构"
+    (decode := art23p1s0Mapping.decodeExact "按照不同专业设仲裁员名册" "仲裁机构按照不同专业设仲裁员名册")
+
+@[legal_model] def art23p2s0Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 23) "2" "仲裁员有被开除公职、吊销律师执业证书或者被撤销高级职称等不再具备担任仲裁员条件情形的，仲裁机构应当将其除名。").literalModel
+    "核对第23条第2款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art23p2s0]
+
+@[legal_model] def art23p2s0Mapping : LegalModel.EnumerationMapping art23p2s0Model :=
+  art23p2s0Model.mapSingleExplicit "仲裁员有被开除公职、吊销律师执业证书或者被撤销高级职称等不再具备担任仲裁员条件情形的，仲裁机构应当将其除名" [.art23p2s0]
+
+@[norm_projection] def art23p2s0Projection : LegalModel.EnumerationProjection art23p2s0Model :=
+  art23p2s0Mapping.statement .duty "仲裁机构"
+    (decode := art23p2s0Mapping.decodeExact "应当将其除名" "仲裁员有被开除公职、吊销律师执业证书或者被撤销高级职称等不再具备担任仲裁员条件情形的，仲裁机构应当将其除名")
+    (prerequisites := ["仲裁员有被开除公职、吊销律师执业证书或者被撤销高级职称等不再具备担任仲裁员条件情形"])
+
+@[legal_model] def art26p1s0Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 26) "1" "国务院司法行政部门依法指导、监督全国仲裁工作，完善相关工作制度，统筹规划仲裁事业发展。").literalModel
+    "核对第26条第1款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art26p1s0]
+
+@[legal_model] def art26p1s0Mapping : LegalModel.EnumerationMapping art26p1s0Model :=
+  art26p1s0Model.mapSingleExplicit "国务院司法行政部门依法指导、监督全国仲裁工作，完善相关工作制度，统筹规划仲裁事业发展" [.art26p1s0]
+
+@[norm_projection] def art26p1s0Projection : LegalModel.EnumerationProjection art26p1s0Model :=
+  art26p1s0Mapping.statement .authority "国务院司法行政部门"
+    (decode := art26p1s0Mapping.decodeExact "依法指导、监督全国仲裁工作，完善相关工作制度，统筹规划仲裁事业发展" "国务院司法行政部门依法指导、监督全国仲裁工作，完善相关工作制度，统筹规划仲裁事业发展")
+    (territorialScope := some "全国仲裁工作")
+
+@[legal_model] def art26p2s0Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 26) "2" "省、自治区、直辖市人民政府司法行政部门依法指导、监督本行政区域内仲裁工作。").literalModel
+    "核对第26条第2款抽取记录。"
+    "仅覆盖本条本款对应抽取记录，不扩张原文外内容。"
+    [.art26p2s0]
+
+@[legal_model] def art26p2s0Mapping : LegalModel.EnumerationMapping art26p2s0Model :=
+  art26p2s0Model.mapSingleExplicit "省、自治区、直辖市人民政府司法行政部门依法指导、监督本行政区域内仲裁工作" [.art26p2s0]
+
+@[norm_projection] def art26p2s0Projection : LegalModel.EnumerationProjection art26p2s0Model :=
+  art26p2s0Mapping.statement .authority "省、自治区、直辖市人民政府司法行政部门"
+    (decode := art26p2s0Mapping.decodeExact "依法指导、监督本行政区域内仲裁工作" "省、自治区、直辖市人民政府司法行政部门依法指导、监督本行政区域内仲裁工作")
+    (territorialScope := some "本行政区域内仲裁工作")
+@[legal_model] def art3p2introModel : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 3) "2" "下列纠纷不能仲裁").literalModel
+    "核对第3条第2款印刷列举项原文材料。"
+    "仅覆盖上游抽取合并记录未单列的官方原文片段，不扩张原文外内容。"
+    [.art3p2intro]
+
+@[legal_model] def art3p2introMapping : LegalModel.EnumerationMapping art3p2introModel :=
+  art3p2introModel.mapSingleExplicit "下列纠纷不能仲裁" [.art3p2intro]
+
+@[legal_model] def art3p2i1Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 3) "2" "婚姻、收养、监护、扶养、继承纠纷").literalModel
+    "核对第3条第2款印刷列举项原文材料。"
+    "仅覆盖上游抽取合并记录未单列的官方原文片段，不扩张原文外内容。"
+    [.art3p2i1]
+
+@[legal_model] def art3p2i1Mapping : LegalModel.EnumerationMapping art3p2i1Model :=
+  art3p2i1Model.mapSingleExplicit "婚姻、收养、监护、扶养、继承纠纷" [.art3p2i1]
+
+@[legal_model] def art3p2i2Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 3) "2" "依法应当由行政机关处理的行政争议").literalModel
+    "核对第3条第2款印刷列举项原文材料。"
+    "仅覆盖上游抽取合并记录未单列的官方原文片段，不扩张原文外内容。"
+    [.art3p2i2]
+
+@[legal_model] def art3p2i2Mapping : LegalModel.EnumerationMapping art3p2i2Model :=
+  art3p2i2Model.mapSingleExplicit "依法应当由行政机关处理的行政争议" [.art3p2i2]
+
+@[legal_model] def art15p1i1Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 15) "1" "有自己的名称、住所和章程").literalModel
+    "核对第15条第1款印刷列举项原文材料。"
+    "仅覆盖上游抽取合并记录未单列的官方原文片段，不扩张原文外内容。"
+    [.art15p1i1]
+
+@[legal_model] def art15p1i1Mapping : LegalModel.EnumerationMapping art15p1i1Model :=
+  art15p1i1Model.mapSingleExplicit "有自己的名称、住所和章程" [.art15p1i1]
+
+@[legal_model] def art15p1i2Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 15) "1" "有必要的财产").literalModel
+    "核对第15条第1款印刷列举项原文材料。"
+    "仅覆盖上游抽取合并记录未单列的官方原文片段，不扩张原文外内容。"
+    [.art15p1i2]
+
+@[legal_model] def art15p1i2Mapping : LegalModel.EnumerationMapping art15p1i2Model :=
+  art15p1i2Model.mapSingleExplicit "有必要的财产" [.art15p1i2]
+
+@[legal_model] def art15p1i3Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 15) "1" "有符合本法规定的组成人员").literalModel
+    "核对第15条第1款印刷列举项原文材料。"
+    "仅覆盖上游抽取合并记录未单列的官方原文片段，不扩张原文外内容。"
+    [.art15p1i3]
+
+@[legal_model] def art15p1i3Mapping : LegalModel.EnumerationMapping art15p1i3Model :=
+  art15p1i3Model.mapSingleExplicit "有符合本法规定的组成人员" [.art15p1i3]
+
+@[legal_model] def art15p1i4Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 15) "1" "有聘任的仲裁员").literalModel
+    "核对第15条第1款印刷列举项原文材料。"
+    "仅覆盖上游抽取合并记录未单列的官方原文片段，不扩张原文外内容。"
+    [.art15p1i4]
+
+@[legal_model] def art15p1i4Mapping : LegalModel.EnumerationMapping art15p1i4Model :=
+  art15p1i4Model.mapSingleExplicit "有聘任的仲裁员" [.art15p1i4]
+
+@[legal_model] def art22p1i1Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 22) "1" "通过国家统一法律职业资格考试取得法律职业资格，从事仲裁工作满八年的").literalModel
+    "核对第22条第1款印刷列举项原文材料。"
+    "仅覆盖上游抽取合并记录未单列的官方原文片段，不扩张原文外内容。"
+    [.art22p1i1]
+
+@[legal_model] def art22p1i1Mapping : LegalModel.EnumerationMapping art22p1i1Model :=
+  art22p1i1Model.mapSingleExplicit "通过国家统一法律职业资格考试取得法律职业资格，从事仲裁工作满八年的" [.art22p1i1]
+
+@[legal_model] def art22p1i2Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 22) "1" "律师执业满八年的").literalModel
+    "核对第22条第1款印刷列举项原文材料。"
+    "仅覆盖上游抽取合并记录未单列的官方原文片段，不扩张原文外内容。"
+    [.art22p1i2]
+
+@[legal_model] def art22p1i2Mapping : LegalModel.EnumerationMapping art22p1i2Model :=
+  art22p1i2Model.mapSingleExplicit "律师执业满八年的" [.art22p1i2]
+
+@[legal_model] def art22p1i3Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 22) "1" "曾任法官、检察官满八年的").literalModel
+    "核对第22条第1款印刷列举项原文材料。"
+    "仅覆盖上游抽取合并记录未单列的官方原文片段，不扩张原文外内容。"
+    [.art22p1i3]
+
+@[legal_model] def art22p1i3Mapping : LegalModel.EnumerationMapping art22p1i3Model :=
+  art22p1i3Model.mapSingleExplicit "曾任法官、检察官满八年的" [.art22p1i3]
+
+@[legal_model] def art22p1i4Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 22) "1" "从事法律研究、教学工作并具有高级职称的").literalModel
+    "核对第22条第1款印刷列举项原文材料。"
+    "仅覆盖上游抽取合并记录未单列的官方原文片段，不扩张原文外内容。"
+    [.art22p1i4]
+
+@[legal_model] def art22p1i4Mapping : LegalModel.EnumerationMapping art22p1i4Model :=
+  art22p1i4Model.mapSingleExplicit "从事法律研究、教学工作并具有高级职称的" [.art22p1i4]
+
+@[legal_model] def art22p1i5Model : LegalModel (List ArbitrationInstitutionNormClause) :=
+  (CnLaw.LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ (.ordinary 22) "1" "具有法律知识，从事法律、经济贸易、海事海商、科学技术等专业工作，并具有高级职称或者具有同等专业水平的").literalModel
+    "核对第22条第1款印刷列举项原文材料。"
+    "仅覆盖上游抽取合并记录未单列的官方原文片段，不扩张原文外内容。"
+    [.art22p1i5]
+
+@[legal_model] def art22p1i5Mapping : LegalModel.EnumerationMapping art22p1i5Model :=
+  art22p1i5Model.mapSingleExplicit "具有法律知识，从事法律、经济贸易、海事海商、科学技术等专业工作，并具有高级职称或者具有同等专业水平的" [.art22p1i5]
+-- PROJECTION_BLOCK_END
 
 end CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals
