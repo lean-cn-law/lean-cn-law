@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 
 /-!
@@ -35,8 +36,8 @@ open CnLaw CnLaw.Organization
 /-! ## 第14条：八项不正当价格行为 -/
 
 @[legal_source] def art14p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_030", "1998-05-01", 14, "1"⟩
-  quotation := "经营者不得有下列不正当价格行为：（一）相互串通，操纵市场价格，损害其他经营者或者消费者的合法权益；（二）在依法降价处理鲜活商品、季节性商品、积压商品等商品外，为了排挤竞争对手或者独占市场，以低于成本的价格倾销，扰乱正常的生产经营秩序，损害国家利益或者其他经营者的合法权益；（三）捏造、散布涨价信息，哄抬价格，推动商品价格过高上涨的；（四）利用虚假的或者使人误解的价格手段，诱骗消费者或者其他经营者与其进行交易；（五）提供相同商品或者服务，对具有同等交易条件的其他经营者实行价格歧视；（六）采取抬高等级或者压低等级等手段收购、销售商品或者提供服务，变相提高或者压低价格；（七）违反法律、法规的规定牟取暴利；（八）法律、行政法规禁止的其他不正当价格行为。"
+  provision := ⟨.registered "cn_05_030", "1997-12-29", 14, "1"⟩
+  quotation := "经营者不得有下列不正当价格行为：\n（一）相互串通，操纵市场价格，损害其他经营者或者消费者的合法权益；\n（二）在依法降价处理鲜活商品、季节性商品、积压商品等商品外，为了排挤竞争对手或者独占市场，以低于成本的价格倾销，扰乱正常的生产经营秩序，损害国家利益或者其他经营者的合法权益；\n（三）捏造、散布涨价信息，哄抬价格，推动商品价格过高上涨的；\n（四）利用虚假的或者使人误解的价格手段，诱骗消费者或者其他经营者与其进行交易；\n（五）提供相同商品或者服务，对具有同等交易条件的其他经营者实行价格歧视；\n（六）采取抬高等级或者压低等级等手段收购、销售商品或者提供服务，变相提高或者压低价格；\n（七）违反法律、法规的规定牟取暴利；\n（八）法律、行政法规禁止的其他不正当价格行为。"
 
 @[legal_auxiliary "本专题的枚举取值，只用于区分核验情形，不自动认定法律含义"]
 inductive UnfairConduct where
@@ -149,8 +150,8 @@ theorem below_cost_without_statutory_effects_left_open :
 /-! ## 第18条：政府指导价与政府定价的范围和必要性 -/
 
 @[legal_source] def art18p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_030", "1998-05-01", 18, "1"⟩
-  quotation := "下列商品和服务价格，政府在必要时可以实行政府指导价或者政府定价：（一）与国民经济发展和人民生活关系重大的极少数商品价格；（二）资源稀缺的少数商品价格；（三）自然垄断经营的商品价格；（四）重要的公用事业价格；（五）重要的公益性服务价格。"
+  provision := ⟨.registered "cn_05_030", "1997-12-29", 18, "1"⟩
+  quotation := "下列商品和服务价格，政府在必要时可以实行政府指导价或者政府定价：\n（一）与国民经济发展和人民生活关系重大的极少数商品价格；\n（二）资源稀缺的少数商品价格；\n（三）自然垄断经营的商品价格；\n（四）重要的公用事业价格；\n（五）重要的公益性服务价格。"
 
 @[legal_auxiliary "本专题的枚举取值，只用于区分核验情形，不自动认定法律含义"]
 inductive PriceCategory where
@@ -206,7 +207,7 @@ theorem government_pricing_requires_listed_and_necessary
 /-! ## 第23条：政府定价的听证 -/
 
 @[legal_source] def art23p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_030", "1998-05-01", 23, "1"⟩
+  provision := ⟨.registered "cn_05_030", "1997-12-29", 23, "1"⟩
   quotation := "制定关系群众切身利益的公用事业价格、公益性服务价格、自然垄断经营的商品价格等政府指导价、政府定价，应当建立听证会制度，由政府价格主管部门主持，征求消费者、经营者和有关方面的意见，论证其必要性、可行性。"
 
 @[legal_model] def hearingRequired : LegalModel (PriceCategory → FactStatus) :=
@@ -249,15 +250,15 @@ theorem market_price_needs_no_hearing :
 /-! ## 第30条与第31条：两级价格干预 -/
 
 @[legal_source] def art30p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_030", "1998-05-01", 30, "1"⟩
+  provision := ⟨.registered "cn_05_030", "1997-12-29", 30, "1"⟩
   quotation := "当重要商品和服务价格显著上涨或者有可能显著上涨，国务院和省、自治区、直辖市人民政府可以对部分价格采取限定差价率或者利润率、规定限价、实行提价申报制度和调价备案制度等干预措施。"
 
 @[legal_source] def art30p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_030", "1998-05-01", 30, "2"⟩
+  provision := ⟨.registered "cn_05_030", "1997-12-29", 30, "2"⟩
   quotation := "省、自治区、直辖市人民政府采取前款规定的干预措施，应当报国务院备案。"
 
 @[legal_source] def art31p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_030", "1998-05-01", 31, "1"⟩
+  provision := ⟨.registered "cn_05_030", "1997-12-29", 31, "1"⟩
   quotation := "当市场价格总水平出现剧烈波动等异常状态时，国务院可以在全国范围内或者部分区域内采取临时集中定价权限、部分或者全面冻结价格的紧急措施。"
 
 @[legal_auxiliary "本专题的枚举取值，只用于区分核验情形，不自动认定法律含义"]
@@ -440,15 +441,15 @@ theorem freeze_covers_partial_and_full :
 /-! ## 第39条与第40条：处罚工具箱 -/
 
 @[legal_source] def art39p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_030", "1998-05-01", 39, "1"⟩
+  provision := ⟨.registered "cn_05_030", "1997-12-29", 39, "1"⟩
   quotation := "经营者不执行政府指导价、政府定价以及法定的价格干预措施、紧急措施的，责令改正，没收违法所得，可以并处违法所得五倍以下的罚款；没有违法所得的，可以处以罚款；情节严重的，责令停业整顿。"
 
 @[legal_source] def art40p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_030", "1998-05-01", 40, "1"⟩
+  provision := ⟨.registered "cn_05_030", "1997-12-29", 40, "1"⟩
   quotation := "经营者有本法第十四条所列行为之一的，责令改正，没收违法所得，可以并处违法所得五倍以下的罚款；没有违法所得的，予以警告，可以并处罚款；情节严重的，责令停业整顿，或者由工商行政管理机关吊销营业执照。有关法律对本法第十四条所列行为的处罚及处罚机关另有规定的，可以依照有关法律的规定执行。"
 
 @[legal_source] def art40p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_030", "1998-05-01", 40, "2"⟩
+  provision := ⟨.registered "cn_05_030", "1997-12-29", 40, "2"⟩
   quotation := "有本法第十四条第（一）项、第（二）项所列行为，属于是全国性的，由国务院价格主管部门认定；属于是省及省以下区域性的，由省、自治区、直辖市人民政府价格主管部门认定。"
 
 @[legal_auxiliary "本专题的枚举取值，只用于区分核验情形，不自动认定法律含义"]
@@ -579,7 +580,7 @@ theorem only_first_two_items_have_scope_finding :
 /-! ## 第41条：退还多付价款与赔偿损失 -/
 
 @[legal_source] def art41p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_030", "1998-05-01", 41, "1"⟩
+  provision := ⟨.registered "cn_05_030", "1997-12-29", 41, "1"⟩
   quotation := "经营者因价格违法行为致使消费者或者其他经营者多付价款的，应当退还多付部分；造成损害的，应当依法承担赔偿责任。"
 
 @[legal_model] def refundOvercharge : LegalModel (Bool → FactStatus) :=
@@ -645,5 +646,414 @@ theorem penalty_does_not_replace_refund :
       article39SanctionMeasures.expected .fine = .established ∧
       article40SanctionMeasures.expected .fine = .established := by
   decide
+
+/-! ## 逐条机器核验投影（第14、18、23、30、31、39、40、41条） -/
+
+@[legal_model, legal_non_action] inductive ConductNormClause where
+  | art14p1Intro
+  | art14p1Item1Collusion
+  | art14p1Item2Dumping
+  | art14p1Item3RumorHike
+  | art14p1Item4Deceptive
+  | art14p1Item5Discrimination
+  | art14p1Item6GradeManip
+  | art14p1Item7Profiteering
+  | art14p1Item8OtherProhibited
+  | art18p1GovPriceLead
+  | art18p1Item1KeyGoods
+  | art18p1Item2ScarceGoods
+  | art18p1Item3NaturalMonopoly
+  | art18p1Item4PublicUtility
+  | art18p1Item5PublicWelfare
+  | art23p1Hearing
+  | art30p1Intervention
+  | art30p2ProvincialFiling
+  | art31p1Emergency
+  | art39p1NonExecutionPenalty
+  | art40p1UnfairPenalty
+  | art40p1OtherLawExemption
+  | art40p2ScopeDetermination
+  | art41p1RefundAndCompensation
+  deriving DecidableEq, Repr
+
+@[legal_model] def art14p1IntroModel : LegalModel (List ConductNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_030", "1997-12-29"⟩ (.ordinary 14) "1"
+    "经营者不得有下列不正当价格行为：").literalModel
+    "第14条第1款统领句禁止经营者实施所列八项不正当价格行为。"
+    "核对第14条第1款列举统领句共同主体与禁止关系。"
+    [.art14p1Intro]
+
+@[legal_model] def art14p1IntroMapping : LegalModel.EnumerationMapping art14p1IntroModel :=
+  art14p1IntroModel.mapSingleExplicit "经营者不得有下列不正当价格行为：" [.art14p1Intro]
+
+@[norm_projection] def art14p1IntroProjection : LegalModel.EnumerationProjection art14p1IntroModel :=
+  art14p1IntroMapping.intro .prohibition "经营者" "不得有下列不正当价格行为："
+
+@[legal_model] def art14p1FullItemsModel : LegalModel (List ConductNormClause) :=
+  art14p1.literalModel
+    "第14条第1款整款统领句与八项不正当价格行为逐字映射。"
+    "覆盖第14条第1款完整条文，与各分项投影协同保持全款无漏项。"
+    [ .art14p1Intro, .art14p1Item1Collusion, .art14p1Item2Dumping, .art14p1Item3RumorHike
+    , .art14p1Item4Deceptive, .art14p1Item5Discrimination
+    , .art14p1Item6GradeManip, .art14p1Item7Profiteering, .art14p1Item8OtherProhibited ]
+
+@[legal_model] def art14p1FullItemsMapping : LegalModel.EnumerationMapping art14p1FullItemsModel :=
+  art14p1FullItemsModel.mapAtoms
+    [ ("经营者不得有下列不正当价格行为：", .art14p1Intro)
+    , ("（一）相互串通，操纵市场价格，损害其他经营者或者消费者的合法权益；", .art14p1Item1Collusion)
+    , ("（二）在依法降价处理鲜活商品、季节性商品、积压商品等商品外，为了排挤竞争对手或者独占市场，以低于成本的价格倾销，扰乱正常的生产经营秩序，损害国家利益或者其他经营者的合法权益；", .art14p1Item2Dumping)
+    , ("（三）捏造、散布涨价信息，哄抬价格，推动商品价格过高上涨的；", .art14p1Item3RumorHike)
+    , ("（四）利用虚假的或者使人误解的价格手段，诱骗消费者或者其他经营者与其进行交易；", .art14p1Item4Deceptive)
+    , ("（五）提供相同商品或者服务，对具有同等交易条件的其他经营者实行价格歧视；", .art14p1Item5Discrimination)
+    , ("（六）采取抬高等级或者压低等级等手段收购、销售商品或者提供服务，变相提高或者压低价格；", .art14p1Item6GradeManip)
+    , ("（七）违反法律、法规的规定牟取暴利；", .art14p1Item7Profiteering)
+    , ("（八）法律、行政法规禁止的其他不正当价格行为。", .art14p1Item8OtherProhibited) ]
+
+@[legal_model] def art14p1Item1Model : LegalModel (List ConductNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_030", "1997-12-29"⟩ (.ordinary 14) "1.1"
+    "（一）相互串通，操纵市场价格，损害其他经营者或者消费者的合法权益；").literalModel
+    "第14条第1项禁止经营者相互串通操纵市场价格损害他人合法权益。"
+    "仅核对第14条第1款第1项。"
+    [.art14p1Item1Collusion]
+
+@[legal_model] def art14p1Item1Mapping : LegalModel.EnumerationMapping art14p1Item1Model :=
+  art14p1Item1Model.mapSingleExplicit
+    "相互串通，操纵市场价格，损害其他经营者或者消费者的合法权益"
+    [.art14p1Item1Collusion]
+
+@[norm_projection] def art14p1Item1Projection : LegalModel.EnumerationProjection art14p1Item1Model :=
+  art14p1Item1Mapping.statement .prohibition "经营者"
+    (decode := art14p1Item1Mapping.decodeExact
+      "相互串通，操纵市场价格，损害其他经营者或者消费者的合法权益"
+      "相互串通，操纵市场价格，损害其他经营者或者消费者的合法权益")
+
+@[legal_model] def art14p1Item2Model : LegalModel (List ConductNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_030", "1997-12-29"⟩ (.ordinary 14) "1.2"
+    "（二）在依法降价处理鲜活商品、季节性商品、积压商品等商品外，为了排挤竞争对手或者独占市场，以低于成本的价格倾销，扰乱正常的生产经营秩序，损害国家利益或者其他经营者的合法权益；").literalModel
+    "第14条第2项禁止法定清仓除外之外的排挤竞争低价倾销。"
+    "仅核对第14条第1款第2项。"
+    [.art14p1Item2Dumping]
+
+@[legal_model] def art14p1Item2Mapping : LegalModel.EnumerationMapping art14p1Item2Model :=
+  art14p1Item2Model.mapSingleExplicit
+    "在依法降价处理鲜活商品、季节性商品、积压商品等商品外，为了排挤竞争对手或者独占市场，以低于成本的价格倾销，扰乱正常的生产经营秩序，损害国家利益或者其他经营者的合法权益"
+    [.art14p1Item2Dumping]
+
+@[norm_projection] def art14p1Item2Projection : LegalModel.EnumerationProjection art14p1Item2Model :=
+  art14p1Item2Mapping.statement .prohibition "经营者"
+    (decode := art14p1Item2Mapping.decodeExact
+      "为了排挤竞争对手或者独占市场，以低于成本的价格倾销，扰乱正常的生产经营秩序，损害国家利益或者其他经营者的合法权益"
+      "在依法降价处理鲜活商品、季节性商品、积压商品等商品外，为了排挤竞争对手或者独占市场，以低于成本的价格倾销，扰乱正常的生产经营秩序，损害国家利益或者其他经营者的合法权益")
+    (exceptions := ["依法降价处理鲜活商品、季节性商品、积压商品等商品外"])
+
+@[legal_model] def art14p1Item3Model : LegalModel (List ConductNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_030", "1997-12-29"⟩ (.ordinary 14) "1.3"
+    "（三）捏造、散布涨价信息，哄抬价格，推动商品价格过高上涨的；").literalModel
+    "第14条第3项禁止捏造散布涨价信息哄抬价格。"
+    "仅核对第14条第1款第3项。"
+    [.art14p1Item3RumorHike]
+
+@[legal_model] def art14p1Item3Mapping : LegalModel.EnumerationMapping art14p1Item3Model :=
+  art14p1Item3Model.mapSingleExplicit
+    "捏造、散布涨价信息，哄抬价格，推动商品价格过高上涨的"
+    [.art14p1Item3RumorHike]
+
+@[norm_projection] def art14p1Item3Projection : LegalModel.EnumerationProjection art14p1Item3Model :=
+  art14p1Item3Mapping.statement .prohibition "经营者"
+    (decode := art14p1Item3Mapping.decodeExact
+      "捏造、散布涨价信息，哄抬价格，推动商品价格过高上涨"
+      "捏造、散布涨价信息，哄抬价格，推动商品价格过高上涨的")
+
+@[legal_model] def art14p1Item4Model : LegalModel (List ConductNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_030", "1997-12-29"⟩ (.ordinary 14) "1.4"
+    "（四）利用虚假的或者使人误解的价格手段，诱骗消费者或者其他经营者与其进行交易；").literalModel
+    "第14条第4项禁止利用虚假或使人误解的价格手段诱骗交易。"
+    "仅核对第14条第1款第4项。"
+    [.art14p1Item4Deceptive]
+
+@[legal_model] def art14p1Item4Mapping : LegalModel.EnumerationMapping art14p1Item4Model :=
+  art14p1Item4Model.mapSingleExplicit
+    "利用虚假的或者使人误解的价格手段，诱骗消费者或者其他经营者与其进行交易"
+    [.art14p1Item4Deceptive]
+
+@[norm_projection] def art14p1Item4Projection : LegalModel.EnumerationProjection art14p1Item4Model :=
+  art14p1Item4Mapping.statement .prohibition "经营者"
+    (decode := art14p1Item4Mapping.decodeExact
+      "利用虚假的或者使人误解的价格手段，诱骗消费者或者其他经营者与其进行交易"
+      "利用虚假的或者使人误解的价格手段，诱骗消费者或者其他经营者与其进行交易")
+
+@[legal_model] def art14p1Item5Model : LegalModel (List ConductNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_030", "1997-12-29"⟩ (.ordinary 14) "1.5"
+    "（五）提供相同商品或者服务，对具有同等交易条件的其他经营者实行价格歧视；").literalModel
+    "第14条第5项禁止对同等交易条件经营者实行价格歧视。"
+    "仅核对第14条第1款第5项。"
+    [.art14p1Item5Discrimination]
+
+@[legal_model] def art14p1Item5Mapping : LegalModel.EnumerationMapping art14p1Item5Model :=
+  art14p1Item5Model.mapSingleExplicit
+    "提供相同商品或者服务，对具有同等交易条件的其他经营者实行价格歧视"
+    [.art14p1Item5Discrimination]
+
+@[norm_projection] def art14p1Item5Projection : LegalModel.EnumerationProjection art14p1Item5Model :=
+  art14p1Item5Mapping.statement .prohibition "经营者"
+    (decode := art14p1Item5Mapping.decodeExact
+      "提供相同商品或者服务，对具有同等交易条件的其他经营者实行价格歧视"
+      "提供相同商品或者服务，对具有同等交易条件的其他经营者实行价格歧视")
+
+@[legal_model] def art14p1Item6Model : LegalModel (List ConductNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_030", "1997-12-29"⟩ (.ordinary 14) "1.6"
+    "（六）采取抬高等级或者压低等级等手段收购、销售商品或者提供服务，变相提高或者压低价格；").literalModel
+    "第14条第6项禁止通过抬高或压低等级变相提价或压价。"
+    "仅核对第14条第1款第6项。"
+    [.art14p1Item6GradeManip]
+
+@[legal_model] def art14p1Item6Mapping : LegalModel.EnumerationMapping art14p1Item6Model :=
+  art14p1Item6Model.mapSingleExplicit
+    "采取抬高等级或者压低等级等手段收购、销售商品或者提供服务，变相提高或者压低价格"
+    [.art14p1Item6GradeManip]
+
+@[norm_projection] def art14p1Item6Projection : LegalModel.EnumerationProjection art14p1Item6Model :=
+  art14p1Item6Mapping.statement .prohibition "经营者"
+    (decode := art14p1Item6Mapping.decodeExact
+      "采取抬高等级或者压低等级等手段收购、销售商品或者提供服务，变相提高或者压低价格"
+      "采取抬高等级或者压低等级等手段收购、销售商品或者提供服务，变相提高或者压低价格")
+
+@[legal_model] def art14p1Item7Model : LegalModel (List ConductNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_030", "1997-12-29"⟩ (.ordinary 14) "1.7"
+    "（七）违反法律、法规的规定牟取暴利；").literalModel
+    "第14条第7项禁止违反法律法规规定牟取暴利。"
+    "仅核对第14条第1款第7项。"
+    [.art14p1Item7Profiteering]
+
+@[legal_model] def art14p1Item7Mapping : LegalModel.EnumerationMapping art14p1Item7Model :=
+  art14p1Item7Model.mapSingleExplicit "违反法律、法规的规定牟取暴利" [.art14p1Item7Profiteering]
+
+@[norm_projection] def art14p1Item7Projection : LegalModel.EnumerationProjection art14p1Item7Model :=
+  art14p1Item7Mapping.statement .prohibition "经营者"
+    (decode := art14p1Item7Mapping.decodeExact
+      "违反法律、法规的规定牟取暴利"
+      "违反法律、法规的规定牟取暴利")
+
+@[legal_model] def art14p1Item8Model : LegalModel (List ConductNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_030", "1997-12-29"⟩ (.ordinary 14) "1.8"
+    "（八）法律、行政法规禁止的其他不正当价格行为。").literalModel
+    "第14条第8项转致法律、行政法规禁止的其他不正当价格行为。"
+    "仅核对第14条第1款第8项。"
+    [.art14p1Item8OtherProhibited]
+
+@[legal_model] def art14p1Item8Mapping : LegalModel.EnumerationMapping art14p1Item8Model :=
+  art14p1Item8Model.mapSingleExplicit
+    "法律、行政法规禁止的其他不正当价格行为"
+    [.art14p1Item8OtherProhibited]
+
+@[norm_projection] def art14p1Item8Projection : LegalModel.EnumerationProjection art14p1Item8Model :=
+  art14p1Item8Mapping.statement .prohibition "经营者"
+    (decode := art14p1Item8Mapping.decodeExact
+      "法律、行政法规禁止的其他不正当价格行为"
+      "法律、行政法规禁止的其他不正当价格行为")
+
+-- 第18条第1款：上游 `CnLawNational.N` (`i_26`) `scope` 完整保留五类，但 `quote` 仅取统领句（上游部分覆盖上限）。
+@[legal_model] def art18p1LeadModel : LegalModel (List ConductNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_030", "1997-12-29"⟩ (.ordinary 18) "1"
+    "下列商品和服务价格，政府在必要时可以实行政府指导价或者政府定价：").literalModel
+    "第18条规定五类商品和服务价格政府在必要时可实行政府指导价或政府定价。"
+    "核对第18条上游统领句记录；五项子项由 `art18p1ItemsMapping` 逐字映射。"
+    [.art18p1GovPriceLead]
+
+@[legal_model] def art18p1LeadMapping : LegalModel.EnumerationMapping art18p1LeadModel :=
+  art18p1LeadModel.mapSingleExplicit
+    "下列商品和服务价格，政府在必要时可以实行政府指导价或者政府定价"
+    [.art18p1GovPriceLead]
+
+@[norm_projection] def art18p1LeadProjection : LegalModel.EnumerationProjection art18p1LeadModel :=
+  art18p1LeadMapping.statement .authority "政府"
+    (decode := art18p1LeadMapping.decodeExact
+      "对下列商品和服务价格实行政府指导价或者政府定价"
+      "下列商品和服务价格，政府在必要时可以实行政府指导价或者政府定价")
+    (prerequisites := ["必要时"])
+    (territorialScope := some "与国民经济发展和人民生活关系重大的极少数商品价格；资源稀缺的少数商品价格；自然垄断经营的商品价格；重要的公用事业价格；重要的公益性服务价格")
+
+@[legal_model] def art18p1ItemsModel : LegalModel (List ConductNormClause) :=
+  art18p1.literalModel
+    "第18条五类可实行政府指导价或政府定价的商品和服务范围原文映射。"
+    "补齐上游 `CnLawNational.N` 引文截断的五项子项原文字符映射。"
+    [.art18p1Item1KeyGoods, .art18p1Item2ScarceGoods, .art18p1Item3NaturalMonopoly,
+     .art18p1Item4PublicUtility, .art18p1Item5PublicWelfare]
+
+@[legal_model] def art18p1ItemsMapping : LegalModel.EnumerationMapping art18p1ItemsModel :=
+  art18p1ItemsModel.mapAtoms [
+    ("与国民经济发展和人民生活关系重大的极少数商品价格", .art18p1Item1KeyGoods),
+    ("资源稀缺的少数商品价格", .art18p1Item2ScarceGoods),
+    ("自然垄断经营的商品价格", .art18p1Item3NaturalMonopoly),
+    ("重要的公用事业价格", .art18p1Item4PublicUtility),
+    ("重要的公益性服务价格", .art18p1Item5PublicWelfare)]
+
+@[legal_model] def art23p1Model : LegalModel (List ConductNormClause) :=
+  art23p1.literalModel
+    "第23条规定关系群众切身利益的公用事业等政府价格应当建立并由价格主管部门主持听证会制度。"
+    "仅核对第23条第1款价格听证程序。"
+    [.art23p1Hearing]
+
+@[legal_model] def art23p1Mapping : LegalModel.EnumerationMapping art23p1Model :=
+  art23p1Model.mapSingleExplicit
+    "制定关系群众切身利益的公用事业价格、公益性服务价格、自然垄断经营的商品价格等政府指导价、政府定价，应当建立听证会制度，由政府价格主管部门主持，征求消费者、经营者和有关方面的意见，论证其必要性、可行性"
+    [.art23p1Hearing]
+
+@[norm_projection] def art23p1Projection : LegalModel.EnumerationProjection art23p1Model :=
+  art23p1Mapping.statement .procedure "政府价格主管部门"
+    (decode := art23p1Mapping.decodeExact
+      "建立听证会制度，主持听证会，征求消费者、经营者和有关方面的意见，论证其必要性、可行性"
+      "制定关系群众切身利益的公用事业价格、公益性服务价格、自然垄断经营的商品价格等政府指导价、政府定价，应当建立听证会制度，由政府价格主管部门主持，征求消费者、经营者和有关方面的意见，论证其必要性、可行性")
+    (prerequisites := ["制定关系群众切身利益的公用事业价格、公益性服务价格、自然垄断经营的商品价格等政府指导价、政府定价"])
+
+@[legal_model] def art30p1Model : LegalModel (List ConductNormClause) :=
+  art30p1.literalModel
+    "第30条第1款授权国务院和省级人民政府在重要商品和服务价格显著上涨或可能显著上涨时采取干预措施。"
+    "仅核对第30条第1款价格干预职权。"
+    [.art30p1Intervention]
+
+@[legal_model] def art30p1Mapping : LegalModel.EnumerationMapping art30p1Model :=
+  art30p1Model.mapSingleExplicit
+    "当重要商品和服务价格显著上涨或者有可能显著上涨，国务院和省、自治区、直辖市人民政府可以对部分价格采取限定差价率或者利润率、规定限价、实行提价申报制度和调价备案制度等干预措施"
+    [.art30p1Intervention]
+
+@[norm_projection] def art30p1Projection : LegalModel.EnumerationProjection art30p1Model :=
+  art30p1Mapping.statement .authority "国务院和省、自治区、直辖市人民政府"
+    (decode := art30p1Mapping.decodeExact
+      "对部分价格采取限定差价率或者利润率、规定限价、实行提价申报制度和调价备案制度等干预措施"
+      "当重要商品和服务价格显著上涨或者有可能显著上涨，国务院和省、自治区、直辖市人民政府可以对部分价格采取限定差价率或者利润率、规定限价、实行提价申报制度和调价备案制度等干预措施")
+    (prerequisites := ["当重要商品和服务价格显著上涨或者有可能显著上涨"])
+
+@[legal_model] def art30p2Model : LegalModel (List ConductNormClause) :=
+  art30p2.literalModel
+    "第30条第2款规定省级人民政府采取干预措施应当报国务院备案。"
+    "仅核对第30条第2款备案义务。"
+    [.art30p2ProvincialFiling]
+
+@[legal_model] def art30p2Mapping : LegalModel.EnumerationMapping art30p2Model :=
+  art30p2Model.mapSingleExplicit
+    "省、自治区、直辖市人民政府采取前款规定的干预措施，应当报国务院备案"
+    [.art30p2ProvincialFiling]
+
+@[norm_projection] def art30p2Projection : LegalModel.EnumerationProjection art30p2Model :=
+  art30p2Mapping.statement .duty "省、自治区、直辖市人民政府"
+    (decode := art30p2Mapping.decodeExact
+      "报国务院备案"
+      "省、自治区、直辖市人民政府采取前款规定的干预措施，应当报国务院备案")
+    (prerequisites := ["采取前款规定的干预措施"])
+
+@[legal_model] def art31p1Model : LegalModel (List ConductNormClause) :=
+  art31p1.literalModel
+    "第31条授权国务院在市场价格总水平出现剧烈波动等异常状态时采取紧急措施。"
+    "仅核对第31条第1款价格紧急措施职权。"
+    [.art31p1Emergency]
+
+@[legal_model] def art31p1Mapping : LegalModel.EnumerationMapping art31p1Model :=
+  art31p1Model.mapSingleExplicit
+    "当市场价格总水平出现剧烈波动等异常状态时，国务院可以在全国范围内或者部分区域内采取临时集中定价权限、部分或者全面冻结价格的紧急措施"
+    [.art31p1Emergency]
+
+@[norm_projection] def art31p1Projection : LegalModel.EnumerationProjection art31p1Model :=
+  art31p1Mapping.statement .authority "国务院"
+    (decode := art31p1Mapping.decodeExact
+      "在全国范围内或者部分区域内采取临时集中定价权限、部分或者全面冻结价格的紧急措施"
+      "当市场价格总水平出现剧烈波动等异常状态时，国务院可以在全国范围内或者部分区域内采取临时集中定价权限、部分或者全面冻结价格的紧急措施")
+    (prerequisites := ["当市场价格总水平出现剧烈波动等异常状态时"])
+
+@[legal_model] def art39p1Model : LegalModel (List ConductNormClause) :=
+  art39p1.literalModel
+    "第39条规定经营者不执行政府指导价、政府定价及法定干预、紧急措施的法律责任。"
+    "仅核对第39条第1款处罚规范。"
+    [.art39p1NonExecutionPenalty]
+
+@[legal_model] def art39p1Mapping : LegalModel.EnumerationMapping art39p1Model :=
+  art39p1Model.mapSingleExplicit
+    "经营者不执行政府指导价、政府定价以及法定的价格干预措施、紧急措施的，责令改正，没收违法所得，可以并处违法所得五倍以下的罚款；没有违法所得的，可以处以罚款；情节严重的，责令停业整顿"
+    [.art39p1NonExecutionPenalty]
+
+@[norm_projection] def art39p1Projection : LegalModel.EnumerationProjection art39p1Model :=
+  art39p1Mapping.statement .penalty "经营者"
+    (decode := art39p1Mapping.decodeExact
+      "责令改正，没收违法所得，可以并处违法所得五倍以下的罚款；没有违法所得的，可以处以罚款；情节严重的，责令停业整顿"
+      "经营者不执行政府指导价、政府定价以及法定的价格干预措施、紧急措施的，责令改正，没收违法所得，可以并处违法所得五倍以下的罚款；没有违法所得的，可以处以罚款；情节严重的，责令停业整顿")
+    (prerequisites := ["不执行政府指导价、政府定价以及法定的价格干预措施、紧急措施"])
+    (quantityConstraint := some "违法所得五倍以下的罚款")
+
+@[legal_model] def art40p1PenaltyModel : LegalModel (List ConductNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_030", "1997-12-29"⟩ (.ordinary 40) "1"
+    "经营者有本法第十四条所列行为之一的，责令改正，没收违法所得，可以并处违法所得五倍以下的罚款；没有违法所得的，予以警告，可以并处罚款；情节严重的，责令停业整顿，或者由工商行政管理机关吊销营业执照。").literalModel
+    "第40条第1款前句规定经营者实施第14条不正当价格行为的行政处罚。"
+    "仅核对第40条第1款前句处罚规范。"
+    [.art40p1UnfairPenalty]
+
+@[legal_model] def art40p1PenaltyMapping : LegalModel.EnumerationMapping art40p1PenaltyModel :=
+  art40p1PenaltyModel.mapSingleExplicit
+    "经营者有本法第十四条所列行为之一的，责令改正，没收违法所得，可以并处违法所得五倍以下的罚款；没有违法所得的，予以警告，可以并处罚款；情节严重的，责令停业整顿，或者由工商行政管理机关吊销营业执照"
+    [.art40p1UnfairPenalty]
+
+@[norm_projection] def art40p1PenaltyProjection : LegalModel.EnumerationProjection art40p1PenaltyModel :=
+  art40p1PenaltyMapping.statement .penalty "经营者"
+    (decode := art40p1PenaltyMapping.decodeExact
+      "责令改正，没收违法所得，可以并处违法所得五倍以下的罚款；没有违法所得的，予以警告，可以并处罚款；情节严重的，责令停业整顿，或者由工商行政管理机关吊销营业执照"
+      "经营者有本法第十四条所列行为之一的，责令改正，没收违法所得，可以并处违法所得五倍以下的罚款；没有违法所得的，予以警告，可以并处罚款；情节严重的，责令停业整顿，或者由工商行政管理机关吊销营业执照")
+    (prerequisites := ["有本法第十四条所列行为之一"])
+    (exceptions := ["有关法律对本法第十四条所列行为的处罚及处罚机关另有规定的，可以依照有关法律的规定执行"])
+    (quantityConstraint := some "违法所得五倍以下的罚款")
+
+@[legal_model] def art40p1ExemptionModel : LegalModel (List ConductNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_030", "1997-12-29"⟩ (.ordinary 40) "1"
+    "有关法律对本法第十四条所列行为的处罚及处罚机关另有规定的，可以依照有关法律的规定执行。").literalModel
+    "第40条第1款后句规定有关法律另有规定时可依该法执行。"
+    "仅核对第40条第1款后句竞合让位规则。"
+    [.art40p1OtherLawExemption]
+
+@[legal_model] def art40p1ExemptionMapping : LegalModel.EnumerationMapping art40p1ExemptionModel :=
+  art40p1ExemptionModel.mapSingleExplicit
+    "有关法律对本法第十四条所列行为的处罚及处罚机关另有规定的，可以依照有关法律的规定执行"
+    [.art40p1OtherLawExemption]
+
+@[norm_projection] def art40p1ExemptionProjection : LegalModel.EnumerationProjection art40p1ExemptionModel :=
+  art40p1ExemptionMapping.statement .exemption "经营者"
+    (decode := art40p1ExemptionMapping.decodeExact
+      "有关法律对本法第十四条所列行为的处罚及处罚机关另有规定的，可以依照有关法律的规定执行"
+      "有关法律对本法第十四条所列行为的处罚及处罚机关另有规定的，可以依照有关法律的规定执行")
+    (prerequisites := ["有关法律对本法第十四条所列行为的处罚及处罚机关另有规定"])
+
+@[legal_model] def art40p2Model : LegalModel (List ConductNormClause) :=
+  art40p2.literalModel
+    "第40条第2款规定第14条第1、2项行为按全国性或省级以下区域性区分认定机关。"
+    "仅核对第40条第2款认定管辖分工。"
+    [.art40p2ScopeDetermination]
+
+@[legal_model] def art40p2Mapping : LegalModel.EnumerationMapping art40p2Model :=
+  art40p2Model.mapSingleExplicit
+    "有本法第十四条第（一）项、第（二）项所列行为，属于是全国性的，由国务院价格主管部门认定；属于是省及省以下区域性的，由省、自治区、直辖市人民政府价格主管部门认定"
+    [.art40p2ScopeDetermination]
+
+@[norm_projection] def art40p2Projection : LegalModel.EnumerationProjection art40p2Model :=
+  art40p2Mapping.statement .procedure "国务院价格主管部门、省、自治区、直辖市人民政府价格主管部门"
+    (decode := art40p2Mapping.decodeExact
+      "认定本法第十四条第（一）项、第（二）项所列行为是否属于全国性或省及省以下区域性的"
+      "有本法第十四条第（一）项、第（二）项所列行为，属于是全国性的，由国务院价格主管部门认定；属于是省及省以下区域性的，由省、自治区、直辖市人民政府价格主管部门认定")
+    (prerequisites := ["有本法第十四条第（一）项、第（二）项所列行为"])
+    (territorialScope := some "全国性的由国务院价格主管部门认定；省及省以下区域性的由省、自治区、直辖市人民政府价格主管部门认定")
+
+@[legal_model] def art41p1Model : LegalModel (List ConductNormClause) :=
+  art41p1.literalModel
+    "第41条规定价格违法致使多付价款应当退还，造成损害依法承担赔偿责任。"
+    "仅核对第41条第1款退还与赔偿义务。"
+    [.art41p1RefundAndCompensation]
+
+@[legal_model] def art41p1Mapping : LegalModel.EnumerationMapping art41p1Model :=
+  art41p1Model.mapSingleExplicit
+    "经营者因价格违法行为致使消费者或者其他经营者多付价款的，应当退还多付部分；造成损害的，应当依法承担赔偿责任"
+    [.art41p1RefundAndCompensation]
+
+@[norm_projection] def art41p1Projection : LegalModel.EnumerationProjection art41p1Model :=
+  art41p1Mapping.statement .duty "经营者"
+    (decode := art41p1Mapping.decodeExact
+      "应当退还多付部分；造成损害的，应当依法承担赔偿责任"
+      "经营者因价格违法行为致使消费者或者其他经营者多付价款的，应当退还多付部分；造成损害的，应当依法承担赔偿责任")
+    (prerequisites := ["因价格违法行为致使消费者或者其他经营者多付价款"])
 
 end CnLaw.Semantics.PriceConduct
