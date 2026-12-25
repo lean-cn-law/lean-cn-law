@@ -11,9 +11,9 @@ import CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers
 corpus/national/cn_07_005/articles/第064条.md）逐字核对。
 
 本专题建模第64条三款的罚则区间与停业整顿资格触发，并显性证明第1款在
-100,000,000 分（十万元）临界点的罚款上限倒挂：违法采出的矿产品市场价值由
+10,000,000 分（十万元）临界点的罚款上限倒挂：违法采出的矿产品市场价值由
 99,999 元（9,999,900 分）升至 100,000 元（10,000,000 分）时，法定罚款上限由
-1,000,000,000 分反而降为 50,000,000 分，下限由 10,000,000 分升至 30,000,000 分；
+100,000,000 分反而降为 50,000,000 分，下限由 10,000,000 分升至 30,000,000 分；
 并给出一个全称消除倒挂的修法候选补丁（把固定档边界由「不足十万元」调整为
 「不足二十万元」，即与 1,000,000 元 ÷ 5 对齐）及其全称证明。
 第1款 未取得采矿权开采矿产资源的，处违法采出的矿产品市场价值三倍以上五倍以下
@@ -106,8 +106,8 @@ theorem article64Paragraph1_trigger_negated_iff (violation hasProduct : FactStat
   cases violation <;> cases refusal <;> simp [article64Paragraph1, FactStatus.and]
 
 /-- 第64条第1款有效域上的罚款上限函数（整数分，市值非负）：
-  低于 100,000,000 分（十万元）取固定档上限 1,000,000,000 分，不低于时取市值的5倍。 -/
-@[legal_auxiliary "第64条第1款有效域罚款上限函数（整数分，市值非负）：低于100,000,000分取固定档上限1,000,000,000分，不低于时取市值5倍"]
+  低于 10,000,000 分（十万元）取固定档上限 100,000,000 分，不低于时取市值的5倍。 -/
+@[legal_auxiliary "第64条第1款有效域罚款上限函数（整数分，市值非负）：低于10,000,000分取固定档上限100,000,000分，不低于时取市值5倍"]
 def article64P1CeilingFn (value : Int) : Int :=
   if value < 10000000 then 100000000 else 5 * value
 
@@ -129,7 +129,7 @@ theorem article64P1CeilingFn_matches_high (value : Int) (h : 10000000 ≤ value)
   split <;> omega
 
 /-- 倒挂精确反例（99,999 元与 100,000 元）：市值每增加一元跨过临界点，
-  罚款上限由 1,000,000,000 分降为 50,000,000 分，下限由 10,000,000 分升至 30,000,000 分。 -/
+  罚款上限由 100,000,000 分降为 50,000,000 分，下限由 10,000,000 分升至 30,000,000 分。 -/
 theorem article64P1_inversion_witness :
     (article64Paragraph1.expected .established .established 9999900 .negated).fine = some ⟨10000000, 100000000⟩ ∧
       (article64Paragraph1.expected .established .established 10000000 .negated).fine = some ⟨30000000, 50000000⟩ ∧
@@ -137,8 +137,8 @@ theorem article64P1_inversion_witness :
   simp [article64Paragraph1, FactStatus.and]
 
 /-- 倒挂区间全称刻画：凡市值落在 [10,000,000, 20,000,000) 分（[十万元, 二十万元)），
-  罚款上限严格低于「没有开采矿产品」与「不足十万元」两档共用的固定档上限 1,000,000,000 分；
-  自 20,000,000 分（二十万元）起倒挂消失，上限不低于 1,000,000,000 分。 -/
+  罚款上限严格低于「没有开采矿产品」与「不足十万元」两档共用的固定档上限 100,000,000 分；
+  自 20,000,000 分（二十万元）起倒挂消失，上限不低于 100,000,000 分。 -/
 @[legal_auxiliary "第64条第1款倒挂区间的全称刻画（基于有效域上限函数的纯算术引理；模型绑定见 article64P1CeilingFn_matches_high 与 article64P1_inversion_witness）"]
 theorem article64P1_inversion_band (value : Int)
     (hLo : 10000000 ≤ value) (hHi : value < 20000000) :
@@ -170,9 +170,9 @@ theorem article64P1_floor_step_at_threshold :
 
 /-- 修法候选对比模型（非现行法）：把第64条第1款固定档边界
   「没有开采矿产品或者非法开采的矿产品市值不足十万元」中的市值门槛
-  由 100,000,000 分（十万元）调整为 200,000,000 分（二十万元，即 1,000,000,000 分 ÷ 5），
+  由 10,000,000 分（十万元）调整为 20,000,000 分（二十万元，即 100,000,000 分 ÷ 5），
   两档区间本身不变；第2、3款经由引用前款同步调整。 -/
-@[legal_auxiliary "修法候选对比模型（非现行法）：第64条固定档市值边界由100,000,000分调整为200,000,000分（对齐1,000,000,000分÷5），两档区间本身不变"]
+@[legal_auxiliary "修法候选对比模型（非现行法）：第64条固定档市值边界由10,000,000分调整为20,000,000分（对齐100,000,000分÷5），两档区间本身不变"]
 def article64Paragraph1Patched (violation hasProduct : FactStatus) (value : Int) (refusal : FactStatus) :
     FineTriggerResult :=
   ⟨match violation, hasProduct with
@@ -185,14 +185,14 @@ def article64Paragraph1Patched (violation hasProduct : FactStatus) (value : Int)
    violation.and refusal⟩
 
 /-- 修法补丁有效域上的罚款上限函数（整数分，市值非负）：
-  低于 200,000,000 分取 1,000,000,000 分，不低于时取市值的5倍。 -/
-@[legal_auxiliary "修法补丁有效域罚款上限函数（整数分，市值非负）：低于200,000,000分取固定档上限1,000,000,000分，不低于时取市值5倍"]
+  低于 20,000,000 分取 100,000,000 分，不低于时取市值的5倍。 -/
+@[legal_auxiliary "修法补丁有效域罚款上限函数（整数分，市值非负）：低于20,000,000分取固定档上限100,000,000分，不低于时取市值5倍"]
 def article64P1PatchedCeilingFn (value : Int) : Int :=
   if value < 20000000 then 100000000 else 5 * value
 
 /-- 修法补丁有效域上的罚款下限函数（整数分，市值非负）：
-  低于 200,000,000 分取 10,000,000 分，不低于时取市值的3倍。 -/
-@[legal_auxiliary "修法补丁有效域罚款下限函数（整数分，市值非负）：低于200,000,000分取固定档下限10,000,000分，不低于时取市值3倍"]
+  低于 20,000,000 分取 10,000,000 分，不低于时取市值的3倍。 -/
+@[legal_auxiliary "修法补丁有效域罚款下限函数（整数分，市值非负）：低于20,000,000分取固定档下限10,000,000分，不低于时取市值3倍"]
 def article64P1PatchedFloorFn (value : Int) : Int :=
   if value < 20000000 then 10000000 else 3 * value
 
@@ -231,8 +231,8 @@ theorem article64P1PatchedFloorFn_monotone (v1 v2 : Int) (h : v1 ≤ v2) :
   unfold article64P1PatchedFloorFn
   split <;> split <;> omega
 
-/-- 补丁在临界点连续：199,999 元与 200,000 元的罚款上限同为 1,000,000,000 分，
-  不存在上限缺口。 -/
+/-- 补丁上限在临界点连续：199,999.99 元（19,999,999 分）与 200,000 元（20,000,000 分）的罚款上限同为 100,000,000 分，
+  不存在上限缺口（下限由 10 万元跳升至 60 万元）。 -/
 @[legal_auxiliary "修法补丁上限函数在二十万元临界点连续的纯算术引理（模型绑定见 article64P1PatchedCeilingFn_matches_low/high）"]
 theorem article64P1Patched_no_cliff_at_threshold :
     article64P1PatchedCeilingFn 19999999 = 100000000 ∧
@@ -253,7 +253,7 @@ theorem article64P1Patched_agrees_below_threshold (value : Int)
     article64Paragraph1Patched, article64Paragraph1, FactStatus.and, hNN, hA, hHi]
 
 /-- 补丁在倒挂区间内严格抬高上限：凡市值落在 [10,000,000, 20,000,000) 分，
-  补丁上限为 1,000,000,000 分，严格高于原法上限 5 × 市值。 -/
+  补丁上限为 100,000,000 分，严格高于原法上限 5 × 市值。 -/
 @[legal_auxiliary "修法补丁在倒挂区间内严格抬高上限的纯算术引理（原法上限绑定见 article64P1CeilingFn_matches_high，补丁绑定见 article64P1PatchedCeilingFn_matches_low）"]
 theorem article64P1Patched_strict_improvement_in_band (value : Int)
     (hLo : 10000000 ≤ value) (hHi : value < 20000000) :
