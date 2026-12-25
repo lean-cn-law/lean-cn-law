@@ -7626,6 +7626,69 @@ private def declareFixedSourceNodeQueryAt (queryAtName selectedName nodeName : N
     Lean.Elab.Command.elabCommand (← `(@[legal_auxiliary "AI: typed source node in the selected printed edition"]
       def $queryAt := fun edition => ($selected edition).bind (SourceQuery.fixedNodeIn? $query)))
 
+/-- A selected word follows the real edition tree and, where the compiler
+has a lexical anchor, that same occurrence. The existing retained reader
+validates the selected syntactic role before supplying its typed value. -/
+def SourceQuery.retainedNodeIn? (sentence : SourceQuery Component (LegalModel Model))
+    (name : Lean.Name) (slot : Option Lean.Name) (value : Value) :
+    Option (SourceQuery Component Value) := do
+  let some (_, part) := sentence.tree.fieldOccurrence? name | none
+  if let some key := slot then
+    unless part.value.cat.anchor.any (·.slot == key) do none
+  return SourceQuery.forNode sentence.tree sentence.reading name value
+
+private def declareRetainedWordQueryAt (queryName selectedName nodeName : Name)
+    (readerName slot : Option Name) : Lean.Elab.Command.CommandElabM Unit := do
+  if ← sourceQueryConsumesTree nodeName then
+    Lean.Elab.Command.elabCommand (← `(attribute [manual_source_query] $(mkIdent nodeName)))
+    return
+  let query := mkIdent queryName
+  let selected := mkIdent selectedName
+  let node := mkIdent nodeName
+  let slot := quote slot
+  let time ← sourceQueryHasInstant nodeName
+  let body ← match readerName with
+    | some readerName => do
+      let reader := mkIdent readerName
+      if time then
+        `(fun edition (Instant : Type) => do
+          let some sentence := $selected edition | none
+          let some (some bound) := $reader sentence.tree | none
+          SourceQuery.retainedNodeIn? sentence ``$node $slot (bound Instant))
+      else
+        `(fun edition => do
+          let some sentence := $selected edition | none
+          let some (some bound) := $reader sentence.tree | none
+          SourceQuery.retainedNodeIn? sentence ``$node $slot bound)
+    | none =>
+      if time then
+        `(fun edition (Instant : Type) => do
+          let some sentence := $selected edition | none
+          SourceQuery.retainedNodeIn? sentence ``$node none ($node Instant))
+      else
+        `(fun edition => do
+          let some sentence := $selected edition | none
+          SourceQuery.retainedNodeIn? sentence ``$node none $node)
+  Lean.Elab.Command.elabCommand (← `(
+    @[legal_auxiliary "AI: generated query of the selected retained word"]
+    def $query := $body))
+
+private def appendRetainedWordQueries (mapping : Ident) (words : Array NamedModelWord)
+    (initial : Array (TSyntax `command)) : MacroM (Array (TSyntax `command)) := do
+  let mut commands := initial
+  let selected := mkIdentFrom mapping (mapping.getId.str "queryAt")
+  for word in words do
+    let node := word.bound
+    let query := mkIdentFrom node (node.getId.str "queryAt")
+    let (reader, slot) ← match word.anchor with
+      | some anchor => do
+        let reader := mkIdentFrom node (node.getId.appendAfter "AtNode")
+        pure (← `(some ``$reader), ← `(some ($anchor).slot))
+      | none => pure (← `(none), ← `(none))
+    commands := commands.push (← `(run_cmd
+      declareRetainedWordQueryAt $(quote query.getId) ``$selected ``$node $reader $slot))
+  return commands
+
 /-- All actual named payloads at a fixed source occurrence already
 have generated Lean declarations. Their query descriptors do not promote
 anything into a sentence field. -/
@@ -8163,6 +8226,7 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
           let queryAt := mkIdentFrom mapping (mapping.getId.str "queryAt")
           clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: generated query for the actual retained edition tree"]
             def $queryAt := RetainedSource.declaredQueryAt? ``$modelAt $family $editions $retainedSource $retainedSyntax))
+          clauseCommands ← appendRetainedWordQueries mapping words clauseCommands
           clauseCommands := clauseCommands.push (← `(
             def $view := fun edition => ($binding edition).map RetainedSentenceBinding.view))
           let occurrences := mkIdentFrom mapping (mapping.getId.str "termOccurrencesAt")

@@ -836,6 +836,21 @@ private def ruralPrinting (e : Edition) : Nat :=
 
 -- The generated query selects the same typed legal model and the
 -- requested edition, even when two editions print identical words.
+-- The node itself is now a generated, edition-specific query entrance.
+#guard [Edition.enacted1982, .amended1988].all fun edition =>
+  (ruralCooperatives.communeScope.queryAt edition).any fun query =>
+    (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
+      selected.model.expected == ruralCooperatives.communeScope &&
+      selected.model.reading.source == query.reading.source &&
+      (ruralCooperatives.queryAt edition).any (fun sentence => sentence.reading.source == query.reading.source)
+#guard [Edition.amended1993, .amended1999, .amended2004, .amended2018].all fun edition =>
+  (ruralCooperatives.communeScope.queryAt edition).isNone
+#guard (ruralCooperatives.historicContracting.queryAt .amended1993).any fun query =>
+  (query.evaluate SourceNodeCase.selected).toOption.any
+    (fun selected => selected.model.expected == ruralCooperatives.historicContracting)
+#guard (ruralCooperatives.historicContracting.queryAt .enacted1982).isNone &&
+  (ruralCooperatives.historicContracting.queryAt .amended2018).isNone
+
 #guard editions.all fun edition =>
   match ruralCooperatives.queryAt edition, ruralCooperatives.modelAt edition with
   | some query, some model =>
