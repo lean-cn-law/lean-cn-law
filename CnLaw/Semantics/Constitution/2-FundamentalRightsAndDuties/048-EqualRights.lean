@@ -27,44 +27,44 @@ open CnLaw.Semantics.Constitution.EthnicRelations
 formalized_article article48
   retained_from .enacted1982
   where
-  | S equalLifeRights source 48 "1"
+  | S equalLifeRights source 48 "1" model equalityRule
     -- AI 层级原文：句子｜中华人民共和国妇女在政治的、经济的、文化的、社会的和家庭的生活等各方面享有同男子平等的权利。
-    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国妇女
-      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+    | NOUN .nsubj condition women  -- AI 层级原文：名词短语｜中华人民共和国妇女
+      | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "第一款所述范围，不把就业作为一般资格条件。" }
       | NOUN "妇女" export_term womenTerm =>
           model women : ObjectId := ⟨"cn.constitution.art48.women"⟩ =>
             { explanation := "本款平等权主体，不能用干部或在职工人范围替代。" }
     | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜在政治的、经济的、文化的、社会的和家庭的生活等各方面
       | ADP "在", { explanation := "引出适用方面。", value := .term equalLifeRights.dimensions }
-      | NOUN  -- AI 层级原文：名词短语｜政治的、经济的、文化的、社会的和家庭的生活等各方面
-        | NOUN  -- AI 层级原文：名词短语｜政治的、经济的、文化的、社会的和家庭的生活
-          | NOUN .adjunction as domains  -- AI 层级原文：名词短语·修饰｜政治的、经济的、文化的、社会的和家庭的
-            | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜政治的
+      | NOUN .obl as aspectRange  -- AI 层级原文：名词短语｜政治的、经济的、文化的、社会的和家庭的生活等各方面
+        | NOUN .nmod  -- AI 层级原文：名词短语｜政治的、经济的、文化的、社会的和家庭的生活
+          | NOUN .nmod  -- AI 层级原文：名词短语·修饰｜政治的、经济的、文化的、社会的和家庭的
+            | NOUN  -- AI 层级原文：名词短语·修饰｜政治的
               | NOUN "政治" =>
                   model political : ObjectId := ⟨"cn.constitution.art48.political"⟩ =>
                     { explanation := "政治生活为明列领域，不排除有依据的其他方面。" }
               | PART "的", { explanation := "政治修饰生活。", value := .term equalLifeRights.political }
             | PUNCT "、"
-            | NOUN .adjunction .conj  -- AI 层级原文：名词短语·修饰｜经济的
+            | NOUN .conj  -- AI 层级原文：名词短语·修饰｜经济的
               | NOUN "经济" =>
                   model economic : ObjectId := ⟨"cn.constitution.art48.economic"⟩ =>
                     { explanation := "经济生活为明列领域，不排除有依据的其他方面。" }
               | PART "的", { explanation := "经济修饰生活。", value := .term equalLifeRights.economic }
             | PUNCT "、"
-            | NOUN .adjunction .conj  -- AI 层级原文：名词短语·修饰｜文化的
+            | NOUN .conj  -- AI 层级原文：名词短语·修饰｜文化的
               | NOUN "文化" =>
                   model cultural : ObjectId := ⟨"cn.constitution.art48.cultural"⟩ =>
                     { explanation := "文化生活为明列领域，不排除有依据的其他方面。" }
               | PART "的", { explanation := "文化修饰生活。", value := .term equalLifeRights.cultural }
             | PUNCT "、"
-            | NOUN .adjunction .conj  -- AI 层级原文：名词短语·修饰｜社会的
+            | NOUN .conj  -- AI 层级原文：名词短语·修饰｜社会的
               | NOUN "社会" =>
                   model social : ObjectId := ⟨"cn.constitution.art48.social"⟩ =>
                     { explanation := "社会生活为明列领域，不排除有依据的其他方面。" }
               | PART "的", { explanation := "社会修饰生活。", value := .term equalLifeRights.social }
-            | CCONJ "和", { explanation := "第五项与前四项并列。", value := .term equalLifeRights.domains }
-            | NOUN .adjunction .conj  -- AI 层级原文：名词短语·修饰｜家庭的
+            | CCONJ "和", { explanation := "第五项与前四项并列。", value := .fromSyntax }
+            | NOUN .conj  -- AI 层级原文：名词短语·修饰｜家庭的
               | NOUN "家庭" =>
                   model family : ObjectId := ⟨"cn.constitution.art48.family"⟩ =>
                     { explanation := "家庭生活为明列领域，不排除有依据的其他方面。" }
@@ -72,11 +72,11 @@ formalized_article article48
           | NOUN "生活" =>
               model life : ObjectId := ⟨"cn.constitution.art48.life"⟩ =>
                 { explanation := "五项定语共用生活中心语。" }
-        | PART "等" =>
-            model nonExhaustive : (Bool → FactStatus → FactStatus) := (fun listed evidence => if listed then .established else evidence) =>
+        | PART "等" .det =>
+            model extent : CnLaw.Interpretation.EnumerationExtent := .nonExhaustive =>
               { explanation := "未列举的方面要另核依据。" }
         | NOUN  -- AI 层级原文：名词短语｜各方面
-          | DET "各" =>
+          | DET "各" .det =>
               model allAspects : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                 { explanation := "统摄本短语所列范围。" }
           | NOUN "方面" =>
@@ -86,11 +86,11 @@ formalized_article article48
       | VERB "享有" =>
           model entitlement : NKind := .right =>
             { explanation := "确认本款权利，不推定具体待遇事实已经平等。" }
-      | NOUN  -- AI 层级原文：名词短语｜同男子平等的权利
-        | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜同男子平等的
-          | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜同男子
+      | NOUN .obj  -- AI 层级原文：名词短语｜同男子平等的权利
+        | ADJ .adjunction .amod  -- AI 层级原文：形容词短语·修饰｜同男子平等的
+          | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜同男子
             | ADP "同", { explanation := "比较对象为男子。", value := .term equalLifeRights.men }
-            | NOUN "男子" =>
+            | NOUN "男子" .obl =>
                 model men : ObjectId := ⟨"cn.constitution.art48.men"⟩ =>
                   { explanation := "平等比较对象，不以个别男子的实际待遇直接代替法律标准。" }
           | ADJ "平等" =>
@@ -100,20 +100,6 @@ formalized_article article48
         | NOUN "权利" =>
             model rights : ObjectId := ⟨"cn.constitution.art48.rights"⟩ =>
               { explanation := "该权利涵盖各项列举生活领域。" }
-      , { formalization := fun node =>
-          model equalityRule :=
-            (ruleFor (equalLifeRights.entitlement, equalLifeRights.men, equalLifeRights.equality)
-              (((fun (scope, observe, domain, evidence) =>
-                Observation.onUniversal equalLifeRights.allAspects
-                  (FactStatus.and scope (FactStatus.and (observe equalLifeRights.women)
-                    (equalLifeRights.nonExhaustive (equalLifeRights.domains.contains domain) evidence)))) : FactStatus × (ObjectId → FactStatus) × ObjectId × FactStatus → FactStatus))) =>
-          model equalityAt :=
-            (fun (person event domain : ObjectId) scope (identity : ObjectId → ObjectId → _) additional observed =>
-              (fun (_, comparator, relation) =>
-                (equalityRule.activeStatus (scope, identity person country, domain,
-                   Observation.read (dimensions, domain) additional),
-                 Observation.inOccurrence (event, person) (domain, rights, relation, comparator) observed))
-                equalityRule.effect) => node }
     | PUNCT "。"
   | S stateEqualityMeasures source 48 "2"
     -- AI 层级原文：句子｜国家保护妇女的权利和利益，实行男女同工同酬，培养和选拔妇女干部。
@@ -223,7 +209,7 @@ open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution.EqualRights
 private def sentences := article48.reviewProjection.sentences
 private def national := CnLawNational.N.Constitution.S001.i_111.rules ++ CnLawNational.N.Constitution.S001.i_112.rules
-private def equality := equalLifeRights.model.expected.equalityRule
+private def equality := equalLifeRights.equalityRule
 private def protection := stateEqualityMeasures.model.expected.protectionRule
 private def pay := stateEqualityMeasures.model.expected.equalPayRule
 private def cadre := stateEqualityMeasures.model.expected.cadreRule
@@ -231,7 +217,7 @@ private def cadre := stateEqualityMeasures.model.expected.cadreRule
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.map (·.source.quotation)).eraseDups == national.map (·.quote)
-#guard national.map (·.kind) == [equality.effect.1, protection.effect.1]
+#guard national.map (·.kind) == equality.effect.positions.map (·.modality.value) ++ [protection.effect.1]
 #guard pay.effect.1 == protection.effect.1
 #guard cadre.effect.1 == protection.effect.1
 #guard protection.effect.2.1 == equalLifeRights.women
@@ -246,12 +232,18 @@ private def state (id : ObjectId) : FactStatus :=
 #guard pay.activeStatus (.established, state, .established, .established, fun relation domain =>
   if relation == stateEqualityMeasures.work && domain == stateEqualityMeasures.sameWork
   then .established else .undetermined) == .undetermined
+private def equalityScope (domain : ObjectId) (extra : FactStatus) :=
+  equalLifeRights.equalityRule.query.evaluate (ScopedNormativeCase.mk .established
+    (⟨⟨"person"⟩, fun _ _ => .undetermined, fun _ kind country =>
+      if kind == equalLifeRights.women && country == equalLifeRights.country then .established else .undetermined⟩ : QualifiedNominalEvidence)
+    ⟨domain, fun scope candidate => if scope == equalLifeRights.dimensions && candidate == domain then extra else .undetermined⟩
+    (fun _ _ _ _ => .undetermined))
 #guard [equalLifeRights.political, equalLifeRights.economic, equalLifeRights.cultural,
     equalLifeRights.social, equalLifeRights.family].all (fun context =>
-  equality.activeStatus (.established, women, context, .negated) == .established)
-#guard equality.activeStatus (.established, women, ⟨"other"⟩, .undetermined) == .undetermined
-#guard equality.activeStatus (.established, women, ⟨"other"⟩, .negated) == .negated
-#guard equality.activeStatus (.established, women, ⟨"other"⟩, .established) == .established
+  equalityScope context .negated == .ok (.established,.undetermined))
+#guard equalityScope ⟨"other"⟩ .undetermined == .ok (.undetermined,.undetermined)
+#guard equalityScope ⟨"other"⟩ .negated == .ok (.negated,.undetermined)
+#guard equalityScope ⟨"other"⟩ .established == .ok (.established,.undetermined)
 #guard protection.activeStatus (.established, state) == .established
 #guard cadre.activeStatus (.established, state) == .established
 
@@ -348,15 +340,65 @@ open LaborAndEmployment
 private def areas48 : List ObjectId :=
   [⟨"cn.constitution.art48.political"⟩,⟨"cn.constitution.art48.economic"⟩,
    ⟨"cn.constitution.art48.cultural"⟩,⟨"cn.constitution.art48.social"⟩,⟨"cn.constitution.art48.family"⟩]
-#guard equalLifeRights.domains == areas48
+#guard (equalLifeRights.syntax.enumerationFor? equalLifeRights.aspectRange).any (fun (_, members) =>
+  members.map (fun member : SourceBinding ObjectId => member.value) == areas48)
+#guard equalLifeRights.aspectRange.quantifierAt? equalLifeRights.aspectRange.headBinding.source == some .universal
+#guard equality.effect.qualifyingPredications.any (fun qualifier =>
+  qualifier.target.value == some equalLifeRights.rights && qualifier.role == .amod &&
+  qualifier.predicate.predicate == some equalLifeRights.equality &&
+  qualifier.predicate.membersAt? .obl == some [equalLifeRights.men])
+private def equalityOccurrence (event person domain : ObjectId) (actual : FactStatus) :=
+  equalLifeRights.equalityRule.query.evaluate (ScopedNormativeCase.mk .established
+    (⟨person, fun _ _ => .undetermined,
+      fun p kind country => if p == pair.woman && country == GeneralPrinciple.stateNature.subject
+        then women kind else .negated⟩ : QualifiedNominalEvidence)
+    ⟨domain, fun _ _ => .negated⟩
+    (fun norm _ scope candidate =>
+      if event == pair.workComparison && person == pair.woman &&
+        scope.head == equalLifeRights.dimensions && candidate == domain &&
+        norm.qualifyingPredications.any (fun qualifier =>
+          qualifier.target.value == some equalLifeRights.rights && qualifier.role == .amod &&
+          qualifier.predicate.predicate == some equalLifeRights.equality &&
+          qualifier.predicate.membersAt? .obl == some [equalLifeRights.men])
+      then actual else .undetermined))
 #guard areas48.all fun domain => roleStatuses.all fun actual =>
-  equalLifeRights.equalityAt pair.woman pair.workComparison domain .established
-    (fun p country k => if p == pair.woman && country == GeneralPrinciple.stateNature.subject then women k else .negated)
-    (fun _ _ => .negated)
-    (fun event p area target relation comparator =>
-      if event == pair.workComparison && p == pair.woman && area == domain &&
-        target == equalLifeRights.rights && relation == equalLifeRights.equality && comparator == equalLifeRights.men
-      then actual else .undetermined) == (.established, actual)
+  equalityOccurrence pair.workComparison pair.woman domain actual == .ok (.established, actual)
+#guard equalityOccurrence pair.payComparison pair.woman equalLifeRights.political .established ==
+  .ok (.established,.undetermined)
+#guard equalityOccurrence pair.workComparison pair.man equalLifeRights.political .established ==
+  .ok (.negated,.undetermined)
+
+-- A different reading of the actual scoped quantifier cannot reuse
+-- the earlier compiled normative position. The comparator's actual
+-- oblique source also cannot be moved to an unrelated role.
+private def equalityMutationFacts :=
+  ScopedNormativeCase.mk .established
+    (⟨pair.woman, fun _ _ => .established, fun _ _ _ => .established⟩ : QualifiedNominalEvidence)
+    ⟨equalLifeRights.political, fun _ _ => .established⟩
+    (fun _ _ _ _ => .established)
+#guard
+  let original := equalLifeRights.syntax
+  let key : Lean.Name := ``equalLifeRights.allAspects
+  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
+    let updated := if label.cat.fields.contains key then
+      match label with
+      | .terminal cat tok => .terminal { cat with payloads := cat.payloads.map fun payload =>
+        if payload.declaration == (some key) then { payload with meaning := some (.quantifier .existential) }
+        else payload } tok
+      | _ => label
+      else label
+    RoseTree.node updated children
+  changed.components.map (·.text) == original.components.map (·.text) &&
+    ({ equalLifeRights.equalityRule.query with tree := changed }.evaluate equalityMutationFacts).toOption.isNone
+#guard
+  let original := equalLifeRights.syntax
+  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.linguistic == some (.lex .ADP) && label.cat.dependency == some .obl &&
+      children.any (fun child => child.value.cat.fields.contains ``equalLifeRights.men)
+    then node.withDependency .advmod else node
+  changed.components.map (·.text) == original.components.map (·.text) &&
+    ({ equalLifeRights.equalityRule.query with tree := changed }.evaluate equalityMutationFacts).toOption.isNone
 
 open stateEqualityMeasures (womenRights womenInterests training selection cadres)
 #guard womenRights != womenInterests && training != selection

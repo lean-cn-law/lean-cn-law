@@ -251,11 +251,12 @@ private def listed46 : List ObjectId :=
 
 private def cultivate46 (e who age field : ObjectId) (other : FactStatus) :=
   cultivateFullDevelopment.cultivationRule.query.evaluate
-    (ScopedComplementCase.mk .established
+    (ScopedNormativeCase.mk .established
       (cultivationFacts state (fun k => if e != event46 || who != student then .undetermined
         else if age == k then .established else .negated))
       ⟨field, fun category k => if category == cultivateFullDevelopment.aspects && k == field then other else .undetermined⟩
-      (fun outer content scope candidate =>
+      (fun norm content scope candidate =>
+        let outer := norm.governing
         if e == event46 && who == student && outer.subjectBinding?.any (fun subject => subject.value == some GeneralPrinciple.stateNature.subject) &&
           content.predicate == some ⟨"cn.constitution.art46.development"⟩ &&
           content.arguments.any (fun arg => arg.role == .advmod && arg.bindings.any (fun binding =>
@@ -279,7 +280,7 @@ private def cultivate46 (e who age field : ObjectId) (other : FactStatus) :=
     let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
     if label.cat.dependency == some .xcomp then node.withDependency .advmod else node
   let query := { cultivateFullDevelopment.cultivationRule.query with tree := changed }
-  let facts := ScopedComplementCase.mk .established
+  let facts := ScopedNormativeCase.mk .established
     (cultivationFacts state (fun _ => .established))
     ⟨cultivateFullDevelopment.character, fun _ _ => .established⟩
     (fun _ _ _ _ => .established)
@@ -294,7 +295,7 @@ private def cultivate46 (e who age field : ObjectId) (other : FactStatus) :=
     let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
     if label.cat.fields.contains ``cultivateFullDevelopment.groups then node.withDependency .iobj else node
   let query := { cultivateFullDevelopment.cultivationRule.query with tree := changed }
-  let facts := ScopedComplementCase.mk .established
+  let facts := ScopedNormativeCase.mk .established
     (cultivationFacts state (fun _ => .established))
     ⟨cultivateFullDevelopment.character, fun _ _ => .established⟩
     (fun _ _ _ _ => .established)

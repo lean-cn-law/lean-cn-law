@@ -595,7 +595,7 @@ def ClauseTree.predicateFrameAt? (tree : ClauseTree Component) (path : GornAddre
     Option SourcePredicateFrame := do
   let some origin := tree.subtreeAt path | none
   let sentence := origin.value.cat.linguistic == some .S
-  guard (sentence || [some (.lex .VERB), some (.lex .ADP)].contains origin.value.cat.linguistic)
+  guard (sentence || [some (.lex .VERB), some (.lex .ADJ), some (.lex .ADP)].contains origin.value.cat.linguistic)
   let copulas := origin.children.filter (·.value.cat.dependency == some .cop)
   guard (copulas.length ≤ 1)
   let copular := sentence && !copulas.isEmpty
@@ -669,7 +669,8 @@ def ClauseTree.nominalMemberDependents? (tree : ClauseTree Component)
   let resolved ← ClauseTree.argumentBinding? actual argument.role argument.source
   guard (resolved == argument && resolved.bindings.contains member)
   let some head := tree.subtreeAt member.source | none
-  let parent := if head.children.isEmpty then member.source.take (member.source.depth - 1) else member.source
+  let parent := if head.children.isEmpty && member.source.depth > argument.source.depth then
+    member.source.take (member.source.depth - 1) else member.source
   guard (parent.depth ≥ argument.source.depth && parent.take argument.source.depth == argument.source)
   let some nominal := tree.subtreeAt parent | none
   -- A local projection has its own dependent. A coordinated lexical
@@ -682,13 +683,17 @@ def ClauseTree.nominalMemberDependents? (tree : ClauseTree Component)
           if child.value.cat.dependency == some role then some (parent * (⟨[index]⟩ : GornAddress)) else none)
         else []
     | none => []
-  let view ← tree.layout.tree? (tree.components.map (·.text))
+  -- Shared distribution needs a genuine multi-member argument.
+  -- Otherwise its own local projection completely determines attachment.
+  -- For coordination, inspect only the actual argument subtree and
+  -- rebase the existing attachment geometry, not the entire sentence.
+  if argument.bindings.length == 1 then return localPaths
+  let actualTree : ClauseTree Component := actual
+  let view ← actualTree.layout.tree? (actualTree.components.map (·.text))
   let sharedPaths := view.sharedAdjunctAttachments.filterMap fun edge => do
-    let target : GornAddress := ⟨edge.target⟩
-    let origin : GornAddress := ⟨edge.source⟩
+    let target : GornAddress := argument.source * ⟨edge.target⟩
+    let origin : GornAddress := argument.source * ⟨edge.source⟩
     guard (edge.distribution == .distributive &&
-      target.depth ≥ argument.source.depth && target.take argument.source.depth == argument.source &&
-      origin.depth ≥ argument.source.depth && origin.take argument.source.depth == argument.source &&
       member.source.depth ≥ target.depth && member.source.take target.depth == target)
     let some targetNode := tree.subtreeAt target | none
     let targetMembers ← ClauseTree.nominalArgumentBindings? targetNode
@@ -726,10 +731,41 @@ structure SourceNormativePosition where
   contents : List SourcePredicateFrame
   deriving BEq
 
+/-- An actual predicative nominal qualifier is attached to its own
+argument member, not automatically a normative action or a rule trigger. -/
+structure SourceNominalPredication where
+  target : SourceBinding (Option ObjectId)
+  role : UD.DepRel
+  predicate : SourcePredicateFrame
+  deriving BEq
+
 structure SourceNormativeFrame where
   governing : SourcePredicateFrame
   positions : List SourceNormativePosition
+  qualifyingPredications : List SourceNominalPredication
   deriving BEq
+
+/-- Read marked predicative qualifications of actual core nominal
+arguments through the same local/shared attachment resolver used by
+nominal normative positions. Never borrow another member's predicate. -/
+private def ClauseTree.qualifyingPredications? (tree : ClauseTree Component)
+    (frame : SourcePredicateFrame) (alreadyContent : List GornAddress) :
+    Option (List SourceNominalPredication) := do
+  let mut qualifications : List SourceNominalPredication := []
+  for arg in frame.arguments do
+    if [.nsubj, .obj, .iobj].contains arg.role then
+      if let .nominal members := arg.value then
+        for member in members do
+          for role in [UD.DepRel.acl, .amod] do
+            let paths ← tree.nominalMemberDependents? arg member role
+            for path in paths do
+              unless alreadyContent.contains path do
+                let some node := tree.subtreeAt path | none
+                if !node.children.isEmpty &&
+                    [some .S, some (.lex .VERB), some (.lex .ADJ)].contains node.value.cat.linguistic then
+                  let actual ← tree.predicateFrameAt? path
+                  qualifications := qualifications ++ [⟨member, role, actual⟩]
+  return qualifications
 
 /-- Only an independent typed ascription on the governing head can turn
 mentioned nominal modalities into an asserted normative position. Read
@@ -761,7 +797,9 @@ private def ClauseTree.ascribedPositions? (tree : ClauseTree Component) (frame :
 def ClauseTree.normativeAscriptionFor? (tree : ClauseTree Component) (key : Lean.Name) :
     Option SourceNormativeFrame := do
   let frame ← tree.predicateFrameFor? key
-  return ⟨frame, ← tree.ascribedPositions? frame⟩
+  let positions ← tree.ascribedPositions? frame
+  let qualifiers ← tree.qualifyingPredications? frame (positions.flatMap (fun position => position.contents.map (·.source)))
+  return ⟨frame, positions, qualifiers⟩
 
 /-- Every realized normative position retains its actual governing
 predicate and content. A directly interpreted modality is not just a
@@ -771,12 +809,15 @@ def ClauseTree.normativeFrameFor? (tree : ClauseTree Component) (key : Lean.Name
     Option SourceNormativeFrame := do
   let frame ← tree.predicateFrameFor? key
   if frame.headBinding.any (fun head => head.meaning == some (.ascription .ascribes)) then
-    return ⟨frame, ← tree.ascribedPositions? frame⟩
+    let positions ← tree.ascribedPositions? frame
+    let qualifiers ← tree.qualifyingPredications? frame (positions.flatMap (fun position => position.contents.map (·.source)))
+    return ⟨frame, positions, qualifiers⟩
   let modality ← frame.modalityBinding?
   let contents ← (frame.arguments.filter (fun argument => [.xcomp, .ccomp].contains argument.role)).mapM
     (fun argument => tree.predicateFrameAt? argument.source)
   let contents := if contents.isEmpty then [frame] else contents
-  return ⟨frame, [⟨modality, contents⟩]⟩
+  let qualifiers ← tree.qualifyingPredications? frame (contents.map (·.source))
+  return ⟨frame, [⟨modality, contents⟩], qualifiers⟩
 
 def ClauseTree.normativeFrame (tree : ClauseTree Component) (key : Lean.Name)
     (valid : (tree.normativeFrameFor? key).isSome = true) : SourceNormativeFrame :=
