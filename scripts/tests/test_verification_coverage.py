@@ -258,6 +258,24 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
         self.assertIn("Tests/Semantics/CreditorRevocationDeadline.lean", plan4.exemptions)
         self.assertIn("docs/research/interpretation-impact/v1/Audit.lean", plan4.exemptions)
 
+    def test_dirty_checkout_reports_isolation_without_claiming_negative_control(self) -> None:
+        from contextlib import redirect_stdout
+        from io import StringIO
+
+        snap = verify_coverage.git_tree_snapshot("HEAD", self.root)
+        original = (self.root / "CnLaw.lean").read_bytes()
+        (self.root / "CnLaw.lean").write_text("-- dirty\n", encoding="utf-8")
+        output = StringIO()
+        with redirect_stdout(output), verify_coverage.isolated_commit_workspace(snap, self.root) as work:
+            self.assertNotEqual(work, self.root)
+            self.assertEqual((work / "CnLaw.lean").read_bytes(), original)
+        log = output.getvalue()
+        self.assertIn("[isolated fixed-tree]", log)
+        self.assertIn(snap.commit_sha[:10], log)
+        self.assertIn("1 working-tree difference", log)
+        self.assertNotIn("negative-control", log)
+        self.assertNotIn("self-check", log)
+
     def test_classification_reads_fixed_git_blob_not_dirty_worktree(self) -> None:
         advisory = self.root / "CnLaw/Generated/CivilCommercial/NormVerify.lean"
         advisory.write_text("-- marker removed only in dirty working tree\n", encoding="utf-8", newline="\n")

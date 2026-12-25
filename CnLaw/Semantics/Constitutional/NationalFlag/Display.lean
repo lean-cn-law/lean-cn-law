@@ -293,6 +293,14 @@ theorem approval_iff (c e : FactStatus) (r : Procedure) :
      scopeNote := "不代替第三款决定，分由不同主体决定两事项的证据留待核定。" },
    fun funeralBody decided => funeralBody.or (decided stateCouncilOrgId)⟩
 
+/-- 治丧机构或国务院任一决定即可确定下半旗日期和场所。 -/
+theorem schedule_status (body : FactStatus) (decision : OrgId → FactStatus) :
+    schedule.expected body decision =
+      if body = .established ∨ decision stateCouncilOrgId = .established then .established
+      else if body = .negated ∧ decision stateCouncilOrgId = .negated then .negated else .undetermined := by
+  simp only [schedule]
+  cases body <;> cases decision stateCouncilOrgId <;> decide
+
 theorem schedule_without_approval (r : Procedure) (h : r.approved stateCouncilOrgId = .negated)
     (d : OrgId → FactStatus) (c e : FactStatus) :
     schedule.expected .established d = .established ∧ approval.expected c e r = .negated := by
@@ -385,6 +393,13 @@ theorem fourth_item (martyr other : FactStatus) :
    fun simultaneous atPlace => match simultaneous with
      | .established => anyOf positions.expected atPlace
      | _ => .undetermined⟩
+
+/-- 同时升挂确认后核中心、较高或突出位置，否则不评价该款。 -/
+theorem placement_status (together : FactStatus) (place : Position → FactStatus) :
+    placement.expected together place =
+      if together = .established then FactStatus.any [place .central, place .higher, place .prominent]
+      else .undetermined := by
+  cases together <;> rfl
 
 theorem placement_iff (s : FactStatus) (f : Position → FactStatus) :
     placement.expected s f = .established ↔ s = .established ∧
@@ -523,6 +538,20 @@ theorem use_ban_iff (f : Purpose → FactStatus) (p o : FactStatus) :
      let ban := forbiddenUse.expected (fun _ => .negated) p o
      if permit = .established ∧ ban = .established then .undetermined
      else permit.and ban.not⟩
+
+/-- 覆盖许可与丧事禁令同时成立时待核，否则须有许可且排除禁用。 -/
+theorem funeralCheck_status (c : Ceremony) (privateUse other : FactStatus) :
+    funeralCheck.expected c privateUse other =
+      let ban := privateUse.or other
+      match covering.expected c with
+      | .negated => .negated
+      | .established => if ban = .negated then .established else .undetermined
+      | .undetermined => if ban = .established then .negated else .undetermined := by
+  have clear (p o : FactStatus) :
+      forbiddenUse.expected (fun _ => .negated) p o = p.or o := by
+    cases p <;> cases o <;> rfl
+  simp only [funeralCheck, clear]
+  cases covering.expected c <;> cases privateUse.or other <;> decide
 
 theorem funeral_overlap (c : Ceremony) (h : covering.expected c = .established) :
     funeralCheck.expected c .negated .negated = .established ∧

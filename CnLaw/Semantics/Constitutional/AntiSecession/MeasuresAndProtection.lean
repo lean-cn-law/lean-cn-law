@@ -437,6 +437,13 @@ theorem nonpeaceful_undetermined_when_none_established_and_some_unknown (f : Tri
   FactStatus.and (nonPeacefulAuthorized p.triggers)
     (FactStatus.or p.stateCouncilDecided p.cmcDecided)
 
+/-- 择一决定读法下须满足实体事由且国务院或中央军委至少一方作出决定。 -/
+theorem decisionAuthorizedEither_status (p : OrganProcedureFacts) :
+    decisionAuthorizedEither p =
+      FactStatus.all [(p.triggers.secessionFact.or p.triggers.majorSecessionIncident).or
+        p.triggers.peacefulReunificationExhausted, FactStatus.any [p.stateCouncilDecided, p.cmcDecided]] := by
+  simp [decisionAuthorizedEither, nonPeacefulAuthorized, FactStatus.all, FactStatus.any, FactStatus.and_established, FactStatus.or_negated]
+
 @[legal_model] def decisionAuthorizedEitherModel : LegalModel (OrganProcedureFacts → FactStatus) :=
   ⟨{ source := art8p2Source
      methods := [.systematic, .purposive]

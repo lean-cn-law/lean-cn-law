@@ -20,6 +20,47 @@ import national_batch_audit as nba  # noqa: E402
 
 
 class StaticProofTests(unittest.TestCase):
+    def test_semantic_rows_match_original_core_evidence(self):
+        # X adds a theorem to A. Y shares it, but its own article points to B.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            folder = "national_300_semantic_audit"
+            reports = root / "reports" / folder
+            proofs = root / "results" / folder
+            reports.mkdir(parents=True)
+            proofs.mkdir(parents=True)
+            core = [
+                dict(id=key, citation_zh=f"《测试法》第{article}条",
+                     lean_file="Core.lean", lean_decl=f"t_{key}", kind="deadlock")
+                for key, article in (("a", 10), ("b", 20))
+            ]
+            semantic = [
+                dict(id=key, short_title="测试法", articles=[article], category="deadlock")
+                for key, article in (("x", 10), ("y", 20))
+            ]
+            index = [
+                dict(candidate_id=key, proof_status="lean_proved", lean_file="Semantic.lean",
+                     theorems=theorems)
+                for key, theorems in (("x", ["t_a", "t_shared"]), ("y", ["t_shared"]))
+            ]
+            (proofs / "proof_index_part_a.json").write_text(json.dumps({"items": index}), encoding="utf-8")
+            for cores in (core, core[::-1]):
+                (root / "results/faults.json").write_text(json.dumps(cores), encoding="utf-8")
+                for rows in (semantic, semantic[::-1]):
+                    with self.subTest(first_core=cores[0]["id"], first_semantic=rows[0]["id"]):
+                        (reports / "survived_candidates.jsonl").write_text(
+                            "".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8"
+                        )
+                        ledger = bdl.build_ledger(root, include_source_proofs=True)
+                        items = {e["primary_id"]: e for e in ledger["items"]}
+                        self.assertEqual(set(items), {"a", "b"})
+                        for key, source, article in (("a", "x", 10), ("b", "y", 20)):
+                            entry = items[key]
+                            self.assertEqual(entry["articles"], [article])
+                            self.assertEqual({s["id"] for s in entry["source_ids"]}, {key, source})
+                            self.assertEqual(set(entry["_source_proofs"]), {key, source})
+                            self.assertEqual(entry["lean_theorems"], [f"t_{key}", "t_shared"])
+
     def test_theorem_block_cache_preserves_doc_changes_and_isolates_results(self):
         source = "/-- First -/ theorem proof : True := trivial\n"
         rows = bdl._extract_theorem_blocks(source)
@@ -256,6 +297,40 @@ end Two
             cs["total_deduplicated"],
         )
         self.assertEqual(len(committed_doc["items"]), cs["total_deduplicated"])
+
+    def test_input_order_does_not_change_proof_attribution(self) -> None:
+        source = ROOT / "results/faults.json"
+        read = pathlib.Path.read_text
+        rows = json.loads(read(source, encoding="utf-8"))
+
+        def build(ordered_rows: list[dict]) -> dict:
+            def read_input(path: pathlib.Path, *args, **kwargs):
+                if path == source:
+                    return json.dumps(ordered_rows, ensure_ascii=False)
+                return read(path, *args, **kwargs)
+
+            with patch.object(pathlib.Path, "read_text", read_input):
+                return bdl.build_ledger(ROOT)
+
+        forward = build(rows)
+        backward = build(list(reversed(rows)))
+        self.assertEqual(forward, backward)
+        by_id = {e["primary_id"]: e for e in forward["items"]}
+        labor = "CnLaw.Semantics.LaborContract."
+        self.assertEqual(by_id["54190c21107c"]["lean_theorems"], [labor + "art14_interpretation_divergence"])
+        self.assertEqual(by_id["a2b8cfda4ff2"]["lean_theorems"], [labor + "probation_cliff_at_36_months"])
+        self.assertEqual(
+            by_id["abea91320860"]["lean_theorems"],
+            [labor + name for name in (
+                "severance_cliff_concrete_20y", "severance_non_monotone_cliff",
+                "severance_patched_monotone_wage",
+            )],
+        )
+        # The header alone cannot promote a notice-pay comparison to an article finding.
+        notice = next(e for e in forward["items"] if labor + "notice_pay_base_divergence" in e["lean_theorems"])
+        self.assertEqual(notice["review_bucket"], "candidate_to_review")
+        self.assertEqual(notice["articles"], [])
+        self.assertEqual(notice["lean_theorems"], [labor + "notice_pay_base_divergence"])
 
     def test_strict_check_mode_and_topic_isolation_in_sandbox(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

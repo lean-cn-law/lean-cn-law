@@ -415,6 +415,17 @@ private def concurrenceDomain (c : ConcurrenceCase) : Prop :=
   | .negated => art30Sanction c.chapter2Violation c.refusesDepartmentOrder c.otherLawProvides
   | .undetermined => .undetermined
 
+/-- 特别条款优先读法下，单位纠正义务成立则排除部门制裁，义务待核时保留待核。 -/
+theorem art30UnderLexSpecialis_status (c : ConcurrenceCase) :
+    art30UnderLexSpecialis c =
+      if c.art21SecondPersonnel = .established ∧ c.speechViolation = .established then .negated
+      else if c.art21SecondPersonnel = .negated ∨ c.speechViolation = .negated then
+        art30Sanction c.chapter2Violation c.refusesDepartmentOrder c.otherLawProvides
+      else .undetermined := by
+  cases c with
+  | mk person speech violation unit department other =>
+    cases person <;> cases speech <;> rfl
+
 /-- 读法二（并行适用）：主管部门按职责责令改正后的拒改独立核定。 -/
 @[legal_model] def art30UnderCumulative (c : ConcurrenceCase) : FactStatus :=
   art30Sanction c.chapter2Violation c.refusesDepartmentOrder c.otherLawProvides

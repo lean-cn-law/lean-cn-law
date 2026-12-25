@@ -349,6 +349,13 @@ example : threeVotes.expected .law 1 2 .established 0 2 = .established ∧
      externalFacts := ["该陪审员与其他成员是否有分歧，其意见是否已写入笔录。"] },
    fun differs recorded => differs.and recorded.not⟩
 
+/-- 陪审员意见有分歧且尚未记入笔录时仍须记载。 -/
+theorem recordPending_status (differs recorded : FactStatus) :
+    recordPending.expected differs recorded =
+      if differs = .negated ∨ recorded = .established then .negated
+      else if differs = .established ∧ recorded = .negated then .established else .undetermined := by
+  cases differs <;> cases recorded <;> decide
+
 @[legal_model, legal_non_action] inductive Member where
   | assessor -- 本庭人民陪审员
   | judge -- 本庭法官
