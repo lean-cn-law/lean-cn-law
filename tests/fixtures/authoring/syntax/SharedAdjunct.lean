@@ -956,3 +956,31 @@ open CnLaw.Objects in
 
 -- A subconstituent without the actual identity cannot borrow another.
 #guard ((semanticRelationFixture 0).relationFrameAt? ⟨[0]⟩).isNone
+
+-- The author names the derived model and marks independent semantics at
+-- source nodes. No constructor, type family, reading or window is supplied.
+open CnLaw.Objects in
+formalized_article derivedRelationArticle retained_from .enacted2020 where
+  | S derivedRelation source 910 "1" model relation
+    | NOUN "甲" .nsubj => model actor : ObjectId := ⟨"fixture.actor"⟩ =>
+        { relationSlot := .participant ⟨"role.actor"⟩, explanation := "实际参与者" }
+    | VERB "实施" => model action : ObjectId := ⟨"fixture.action"⟩ =>
+        { relationSlot := .participant ⟨"role.action"⟩, explanation := "实际行为" }
+    | NOUN "事项" .obj => model matter : ObjectId := ⟨"fixture.matter"⟩ =>
+        { relationSlot := .participant ⟨"role.matter"⟩, explanation := "实际事项" }
+    | NOUN "关系" => model relationId : ObjectId := ⟨"fixture.relation"⟩ =>
+        { relationSlot := .identity, explanation := "关系身份" }
+
+open CnLaw.Objects in
+#guard
+  let relation := derivedRelation.relation CnLaw.TemporalValidity.Day CnLaw.TemporalValidity.dateClock
+  relation.history.id == ⟨"fixture.relation"⟩ &&
+  relation.participants ⟨"role.actor"⟩ == some ⟨"fixture.actor"⟩ &&
+  relation.participants ⟨"role.matter"⟩ == some ⟨"fixture.matter"⟩
+
+/-- error: a source-derived sentence model requires semantic relation slots -/
+#guard_msgs in
+formalized_article missingRelationSlots retained_from .enacted2020 where
+  | S missingSlots source 911 "1" model relation
+    | NOUN "甲" .nsubj => model actor : CnLaw.Objects.ObjectId := ⟨"fixture.actor"⟩ => {}
+    | VERB "实施" => model action : CnLaw.Objects.ObjectId := ⟨"fixture.action"⟩ => {}

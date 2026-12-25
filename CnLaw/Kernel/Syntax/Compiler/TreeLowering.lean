@@ -1869,7 +1869,7 @@ def lowerIndentedLine (line : TSyntax `articleIndentedLine)
 
 syntax (name := articleSourceAddressInForce) withPosition(
   "|" &"S" ident &" source " num articleSourceParagraph (articleEditionScope)?
-  (articleModelIntro ident (":" term:max)? " := " term:max)?
+  (articleModelIntro ident (":" term:max)? (" := " term:max)?)?
   colGt many1Indent(ppLine colEq articleIndentedLine)) : articleSentenceSpec
 
 syntax (name := articleDeclaredSourceModel) withPosition(

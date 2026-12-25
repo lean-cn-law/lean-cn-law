@@ -665,9 +665,36 @@ open Lean.Elab Command in
       let mut children := item[8]
       if !item[7].getArgs.isEmpty then
         let id : Ident := ⟨item[7][1]⟩
-        let value : TSyntax `term := ⟨item[7][4]⟩
+        let explicit := item[7][3].getArgs.back?.map (fun value => (⟨value⟩ : TSyntax `term))
         let type := item[7][2].getArgs.back?.map (fun ty => (⟨ty⟩ : TSyntax `term))
         let lines := children.getArgs.map fun c => (⟨c⟩ : TSyntax `articleIndentedLine)
+        let (type, value) ← liftMacroM do
+          if let some value := explicit then
+            return (type, value)
+          -- A named derived root declares no expression. Only the explicit
+          -- semantic relation markers select this relation schema; lexical
+          -- spelling, identifier names and model expression shapes do not.
+          -- The actual elaborated tree certifies uniqueness and typed slots.
+          let mut hasRelationSlots := false
+          for node in children.topDown do
+            if let `(Lean.Parser.Term.structInstField| relationSlot := $_:term) :=
+                (⟨node⟩ : TSyntax ``Lean.Parser.Term.structInstField) then
+              hasRelationSlots := true
+          unless hasRelationSlots do
+            Macro.throwErrorAt id "a source-derived sentence model requires semantic relation slots"
+          if type.isSome then
+            Macro.throwErrorAt id "a source-derived sentence model infers its type"
+          let owner := item[2].getId
+          let tree := mkIdentFrom id (owner.str "syntax")
+          let reading := mkIdentFrom id (owner.str "reading")
+          let window := mkIdentFrom id ((owner.str "reading").str "retainedWindow")
+          let type ← `((Instant : Type) → CnLaw.TemporalValidity.EditionClock Instant →
+            CnLaw.Objects.TemporalObjectRelation Instant CnLaw.Objects.ObjectId
+              (Option CnLaw.Objects.ObjectId) CnLaw.Objects.ObjectId CnLaw.Objects.ObjectId
+              CnLaw.Objects.ObjectId CnLaw.LawSource.SourceText)
+          let derive := mkIdentFrom id `CnLaw.Syntax.ClauseTree.temporalRelation
+          let value ← `($derive $tree $reading $window (by decide))
+          return (some type, value)
         let tag := mkIdentFrom item `S
         let root ← liftMacroM
           `(articleIndentedLine| | $tag:ident model $id:ident $[: $type:term]? := $value:term $lines:articleIndentedLine*)

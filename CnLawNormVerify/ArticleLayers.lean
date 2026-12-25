@@ -268,10 +268,15 @@ private def authoredModel? (node : Syntax) : Option (Name × Syntax × Syntax) :
   if node.isOfKind `CnLaw.Syntax.articleNodeModel then
     some (node[2].getId, node[3], node[5])
   else if node.isOfKind `CnLaw.Syntax.articleSourceAddressInForce && !node[7].getArgs.isEmpty then
-    some (node[7][1].getId, node[7][2], node[7][4])
+    -- Keep the declaration in the inventory even if the compiler, not
+    -- the author, supplies its expression.
+    some (node[7][1].getId, node[7][2], node[7][3].getArgs.back?.getD .missing)
   else if let `(articlePhraseExport| model $name:ident $[: $ty:term]? := $value:term) :=
       (⟨node⟩ : TSyntax `articlePhraseExport) then
     some (name.getId, (ty.map (·.raw)).getD .missing, value.raw)
+  else if let `(articlePhraseExport| model $name:ident) :=
+      (⟨node⟩ : TSyntax `articlePhraseExport) then
+    some (name.getId, .missing, .missing)
   else none
 
 private def sourceValues (sentence : Syntax) : Array Syntax := Id.run do
@@ -319,10 +324,10 @@ private def modelInventory (f : FileMap) (command : Syntax) : Array Json := Id.r
       let refs := features.references.toList.map Name.toString
       let wiring := !refs.isEmpty &&
         (features.collection || features.record || features.application || features.lambda)
-      let derivedConstructor :=
-        match (⟨node⟩ : TSyntax `articlePhraseExport) with
+      let derivedConstructor := value.isMissing ||
+        (match (⟨node⟩ : TSyntax `articlePhraseExport) with
         | `(articlePhraseExport| model $_:ident := $operation:term) => operation.raw.isIdent
-        | _ => false
+        | _ => false)
       let candidate := !derivedConstructor &&
         (features.localBindings || features.caseAnalysis || features.lambda ||
           features.collection || features.record || features.application || wiring || arrows >= 3)

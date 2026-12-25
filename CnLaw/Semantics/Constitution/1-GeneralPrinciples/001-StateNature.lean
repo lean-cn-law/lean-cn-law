@@ -385,10 +385,7 @@ formalized_article article1
     | PUNCT "。"
 
   | S partyLeadership source 1 "2" inserted_from .amended2018
-    model feature : ((Instant : Type) → CnLaw.TemporalValidity.EditionClock Instant →
-        TemporalObjectRelation Instant ObjectId (Option ObjectId) ObjectId ObjectId ObjectId CnLaw.LawSource.SourceText) :=
-      (ClauseTree.temporalRelation partyLeadership.syntax partyLeadership.reading
-        partyLeadership.reading.retainedWindow (by decide))
+    model feature
     -- AI 层级原文：句子｜中国共产党领导是中国特色社会主义最本质的特征。
     | NOUN .nsubj  -- AI 层级原文：名词短语｜中国共产党领导
       | PROPN "中国共产党" .nsubj export_term cpcTerm =>
