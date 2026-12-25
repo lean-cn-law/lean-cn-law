@@ -155,7 +155,7 @@ def NormSemanticsPilot.snapshot_cn_05_032 : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_05_032","2014-08-31",31,0,"1","符合下列情形之一的货物或者服务，可以依照本法采用单一来源方式采购：\n（一）只能从唯一供应商处采购的；\n（二）发生了不可预见的紧急情况不能从其他供应商处采购的；\n（三）必须保证原有采购项目一致性或者服务配套的要求，需要继续从原供应商处添购，且添购资金总额不超过原合同采购金额百分之十的。"],"owners":["CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh3To4"],"spans":[[0,33],[34,50],[51,79],[80,142]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_05_032","2014-08-31",32,0,"1","采购的货物规格、标准统一、现货货源充足且价格变化幅度小的政府采购项目，可以依照本法采用询价方式采购。"],"owners":["CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh3To4"],"spans":[[0,49]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_05_032","2014-08-31",32,0,"1","采购的货物规格、标准统一、现货货源充足且价格变化幅度小的政府采购项目，可以依照本法采用询价方式采购。"],"owners":["CnLaw.Semantics.Economic.GovernmentProcurement.MethodGrounds","CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh3To4"],"spans":[[0,49]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_05_032","2014-08-31",33,0,"1","负有编制部门预算职责的部门在编制下一财政年度部门预算时，应当将该财政年度政府采购的项目及资金预算列出，报本级财政部门汇总。"],"owners":["CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh3To4"],"spans":[[0,60]],"unmappedClauses":[]}
 
@@ -200,6 +200,8 @@ def NormSemanticsPilot.snapshot_cn_05_032 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_05_032","2014-08-31",38,0,"1.4","（四）谈判。谈判小组所有成员集中与单一供应商分别进行谈判。"],"owners":["CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh3To4"],"spans":[[0,28]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_05_032","2014-08-31",38,0,"1.5","（五）确定成交供应商。谈判结束后，谈判小组应当要求所有参加谈判的供应商在规定时间内进行最后报价，"],"owners":["CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh3To4"],"spans":[[0,47]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_05_032","2014-08-31",39,0,"1","采取单一来源方式采购的，采购人与供应商应当遵循本法规定的原则，在保证采购项目质量和双方商定合理价格的基础上进行采购。"],"owners":["CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh3To4","CnLaw.Semantics.Economic.GovernmentProcurementCompletion.GeneralPrinciplesAndOversight"],"spans":[[0,30],[31,57]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_05_032","2014-08-31",40,0,"1","其中专家的人数不得少于成员总数的三分之二。"],"owners":["CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh3To4"],"spans":[[0,20]],"unmappedClauses":[]}
 
@@ -797,6 +799,14 @@ def NormSemanticsPilot.snapshot_cn_05_032 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh3To4.art40Item3Quote
     CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh3To4.art40Item3QuoteProj
+    NormSemanticsPilot.snapshot_cn_05_032)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh3To4","key":["cn_05_032","2014-08-31",39,0,"1","采取单一来源方式采购的，采购人与供应商应当遵循本法规定的原则，在保证采购项目质量和双方商定合理价格的基础上进行采购。","List CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh3To4.SingleSourceRequirement","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh3To4.art39Para1
+    CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh3To4.art39Para1Proj
     NormSemanticsPilot.snapshot_cn_05_032)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh3To4","key":["cn_05_032","2014-08-31",40,0,"1.2","（二）确定被询价的供应商名单。","List CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh3To4.ProcurementProcedureClause","enumeration"]}

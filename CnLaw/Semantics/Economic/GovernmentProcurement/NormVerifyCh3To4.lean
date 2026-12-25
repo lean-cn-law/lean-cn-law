@@ -1,13 +1,16 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.LegalModel.Builders
+import CnLaw.Semantics.Economic.GovernmentProcurement.MethodGrounds
+import CnLaw.Semantics.Economic.GovernmentProcurementCompletion.GeneralPrinciplesAndOversight
 
 /-!
 # 《中华人民共和国政府采购法》（2014年8月31日修正）第三章至第四章 NormVerify 语义模型
 
-本模块覆盖《中华人民共和国政府采购法》（`cn_05_032`，版别 `2014-08-31`）第三、四章共 16 个条文：
-第 26、27、28、29、30、31、32、33、34、35、36、37、38、40、41、42 条。
+本模块覆盖《中华人民共和国政府采购法》（`cn_05_032`，版别 `2014-08-31`）第三、四章共 17 个条文：
+第 26、27、28、29、30、31、32、33、34、35、36、37、38、39、40、41、42 条。
 
-所有类型均限定于政府采购法本法语境，逐款、逐项精确绑定官方成文原文与结构化规范对照投影。
+各类型限本法语境。第 27 条数额标准前导语和第 37 条批准机关限定保留原文映射，
+现有抽取记录不足以对这两处作完整投影核验。
 -/
 
 namespace CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh3To4
@@ -323,7 +326,7 @@ theorem art31Para1Map_decode_pinned :
       "采购的货物规格、标准统一、现货货源充足且价格变化幅度小的政府采购项目，可以依照本法" "")
     (prerequisites := ["采购的货物规格、标准统一、现货货源充足且价格变化幅度小"])
 
-/-! ## 第四章 政府采购程序（第 33、34、35、36、37、38、40、41、42 条） -/
+/-! ## 第四章 政府采购程序（第 33、34、35、36、37、38、39、40、41、42 条） -/
 
 /-- 第四章政府采购程序规范条目类型（政府采购法 2014 版作用域）。 -/
 @[legal_model, legal_non_action] inductive ProcurementProcedureClause where
@@ -800,6 +803,119 @@ theorem art37_timing_and_authority_distinguished :
 @[norm_projection] def art38Item5AwardProj : EnumerationProjection art38Item5Award :=
   art38Item5AwardMap.statement .duty "采购人"
     (decode := art38Item5AwardMap.decodeWrapped "采购人" "")
+
+/-! ### 第 39 条　单一来源方式的实施
+
+[《中华人民共和国政府采购法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_47b5807c40c040368eb5f13b489d6c43.html)
+限 2014 年 8 月 31 日修正版适用期间。第 31 条核货物或服务的方式事由，第 39 条以实际采用为前提。
+本法适用、主体资格、第 27 条事前批准及其他程序另核。 -/
+
+section SingleSource
+
+open CnLaw.Organization
+open CnLaw.Semantics.Economic.GovernmentProcurementCompletion.GeneralPrinciplesAndOversight
+
+/-- 共同义务的核对要素。后两项须针对同一交易的同一价格。 -/
+@[legal_model, legal_non_action] inductive SingleSourceRequirement where
+  | principles
+  | projectQuality
+  | bilateralAgreement
+  | reasonablePrice
+  deriving DecidableEq, Repr
+
+@[legal_model] def art39Para1 : LegalModel (List SingleSourceRequirement) :=
+  (SourceText.inEdition ⟨"cn_05_032", "2014-08-31"⟩ (.ordinary 39) "1"
+    "采取单一来源方式采购的，采购人与供应商应当遵循本法规定的原则，在保证采购项目质量和双方商定合理价格的基础上进行采购。").literalModel
+    "采购人与供应商须遵循本法原则、保证项目质量，并由双方商定合理价格。"
+    "限已经采取单一来源方式的采购。第3条原则沿用两种待核读法。质量保障、双方合意和该价合理性分别由外部查明，不推定公平竞争豁免或任何一方责任。"
+    [.principles, .projectQuality, .bilateralAgreement, .reasonablePrice]
+
+@[legal_model] def art39Para1Map : EnumerationMapping art39Para1 :=
+  art39Para1.mapEntries [
+    ("采取单一来源方式采购的，采购人与供应商应当遵循本法规定的原则", [.principles]),
+    ("在保证采购项目质量", [.projectQuality]),
+    ("和双方商定合理价格的基础上进行采购", [.bilateralAgreement, .reasonablePrice])]
+
+@[norm_projection] def art39Para1Proj : EnumerationProjection art39Para1 :=
+  art39Para1Map.statement .duty "采购人与供应商"
+    (decode := fun text => do
+      guard (text == "遵循本法规定的原则，在保证采购项目质量和双方商定合理价格的基础上进行采购")
+      let principles ← art39Para1Map.decode "采取单一来源方式采购的，采购人与供应商应当遵循本法规定的原则"
+      let quality ← art39Para1Map.decode "在保证采购项目质量"
+      let price ← art39Para1Map.decode "和双方商定合理价格的基础上进行采购"
+      return principles ++ quality ++ price)
+    (prerequisites := ["采取单一来源方式采购"])
+    (wrongActors := ["采购人", "供应商"])
+    (variants := [
+      (fun _ => "遵循本法规定的原则，在保证采购项目质量和合理价格的基础上进行采购", none),
+      (fun _ => "遵循本法规定的原则，在保证采购项目质量和双方商定价格的基础上进行采购", none),
+      (fun _ => "遵循本法规定的原则，在双方商定合理价格的基础上进行采购", none),
+      (fun _ => "在保证采购项目质量和双方商定合理价格的基础上进行采购", none)])
+
+theorem art39_duty_fields :
+    art39Para1Proj.actor = "采购人与供应商" ∧
+    art39Para1Proj.relation = .duty ∧
+    art39Para1Proj.prerequisites = ["采取单一来源方式采购"] ∧
+    art39Para1Proj.exceptions = [] ∧
+    art39Para1Proj.decode "遵循本法规定的原则，在保证采购项目质量和双方商定合理价格的基础上进行采购" =
+      some [.principles, .projectQuality, .bilateralAgreement, .reasonablePrice] ∧
+    art39Para1Proj.decode "遵循本法规定的原则，在保证采购项目质量和合理价格的基础上进行采购" = none := by
+  refine ⟨rfl, rfl, rfl, rfl, ?_, ?_⟩ <;> decide
+
+/-- 在同一项目中按解码的四项独立求值。适配读法仅用于比较，不据此认定豁免。 -/
+theorem art39_decoded_compliance (mode : Art39ReadingMode) (c : Art39SingleSourceCase) :
+    (art39Para1Proj.decode "遵循本法规定的原则，在保证采购项目质量和双方商定合理价格的基础上进行采购").map
+      (fun requirements => FactStatus.all (c.singleSourceAdopted :: requirements.map fun
+        | .principles =>
+          match mode with
+          | .allFourPrinciplesStrict => FactStatus.all [c.openTransparencyMet,
+              c.fairCompetitionMet, c.impartialityMet, c.goodFaithMet]
+          | .nonCompetitiveAdapted =>
+              FactStatus.all [c.openTransparencyMet, c.impartialityMet, c.goodFaithMet]
+        | .projectQuality => c.projectQualityGuaranteed
+        | .bilateralAgreement => c.mutuallyAgreedByBothParties
+        | .reasonablePrice => c.priceIsReasonable)) =
+      some (art39Evaluate mode c).singleSourceCompliant := by
+  rw [art39_duty_fields.2.2.2.2.1]
+  cases mode <;> simp only [Option.map, List.map, art39Evaluate, art3PrinciplesObserved,
+    FactStatus.all, FactStatus.and_established]
+
+/-- 同一原合同的添购金额均为已核实的分。超过累计上限只排除第三项。
+即使前两项仍未查清，已采用时仍须核对双方是否商定该合理价格。 -/
+theorem art31_over_cap_art39_agreement (mode : Art39ReadingMode)
+    (unique emergency blocked consistent matched same : FactStatus) (original prior current : Nat)
+    (over : original < 10 * (prior + current)) (c : Art39SingleSourceCase)
+    (adopted : c.singleSourceAdopted = .established)
+    (principles : (art39Evaluate mode c).principlesSatisfied = .established)
+    (quality : c.projectQualityGuaranteed = .established)
+    (reasonable : c.priceIsReasonable = .established) :
+    MethodGrounds.soleSource.expected unique emergency blocked
+        (MethodGrounds.addition.expected consistent matched same original prior current) =
+      unique.or (emergency.and blocked) ∧
+    (art39Evaluate mode c).singleSourceCompliant = c.mutuallyAgreedByBothParties := by
+  constructor
+  · simp only [MethodGrounds.soleSource, MethodGrounds.addition, ite_eq_right (Nat.not_le.mpr over),
+      FactStatus.or_negated]
+  · change FactStatus.all [c.singleSourceAdopted, (art39Evaluate mode c).principlesSatisfied,
+      FactStatus.all [c.projectQualityGuaranteed, c.mutuallyAgreedByBothParties,
+        c.priceIsReasonable]] = _
+    simp only [adopted, principles, quality, reasonable, FactStatus.all,
+      FactStatus.established_and, FactStatus.and_established]
+
+/-- 限货物或服务，已排除紧急及添购事由，质量、合理性及其余三原则均已满足。
+唯一供应商事由、实际采用、公平竞争和双方合意各自可以待核。 -/
+theorem art31_ground_art39_readings (unique adopted fair agreed : FactStatus) :
+    let c : Art39SingleSourceCase :=
+      ⟨adopted, .established, fair, .established, .established, .established, agreed, .established⟩
+    MethodGrounds.soleSource.expected unique .negated .negated .negated = unique ∧
+    (art39Evaluate .allFourPrinciplesStrict c).art39Applies = adopted ∧
+    (art39Evaluate .allFourPrinciplesStrict c).singleSourceCompliant =
+      adopted.and (fair.and agreed) ∧
+    (art39Evaluate .nonCompetitiveAdapted c).singleSourceCompliant = adopted.and agreed := by
+  dsimp only
+  cases unique <;> cases fair <;> cases agreed <;> exact ⟨rfl, rfl, rfl, rfl⟩
+
+end SingleSource
 
 /-! ### 第 40 条 -/
 
