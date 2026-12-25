@@ -218,7 +218,8 @@ class ArticleBoundary(unittest.TestCase):
                 '@[simp, legal_model] inductive OldCategory where | example\n'
                 'open Lean in\nattribute [local legal_auxiliary "legacy"] OldCategory\n'
                 'attribute [-legal_model] OldCategory\n'
-                '/- attribute [legal_auxiliary "comment"] OldCategory -/\n',
+                '/- attribute [legal_auxiliary "comment"] OldCategory -/\n'
+                '/- CNLAW-EMBEDDED-TESTS\n#guard true\nCNLAW-END-TESTS -/\n',
                 encoding="utf-8",
             )
             git("add", "--", str(article))
@@ -329,6 +330,31 @@ class ArticleBoundary(unittest.TestCase):
             self.assertEqual({r["model"] for r in check_article_style.new_manual_models({}, document)},
                              {"pair", "collection", "selection", "hidden", "value"})
             self.assertEqual(list(check_article_style.new_manual_models(document, document)), [])
+
+    def test_embedded_retention_uses_actual_base_and_handles_renames(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            old = root / "CnLaw/Semantics/ExampleLaw/Old.lean"
+            old.parent.mkdir(parents=True)
+            original = "def source := 1\n" + ("/- CNLAW-EMBEDDED-TESTS\n#guard true\nCNLAW-END-TESTS -/\n")
+            old.write_text(original, encoding="utf-8")
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            subprocess.run(["git", "add", "."], cwd=root, check=True)
+            subprocess.run(["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.test",
+                            "commit", "-qm", "base"], cwd=root, check=True)
+            with patch.object(check_article_style, "ROOT", root):
+                old.write_text("def source := 1\n", encoding="utf-8")
+                subprocess.run(["git", "add", "."], cwd=root, check=True)
+                self.assertIn("existing embedded regression block disappeared",
+                              check_article_style.embedded_retention_errors(None, "HEAD")[0])
+                old.write_text(original, encoding="utf-8")
+                new = old.with_name("Renamed.lean")
+                old.rename(new)
+                subprocess.run(["git", "add", "-A"], cwd=root, check=True)
+                self.assertEqual(check_article_style.embedded_retention_errors(None, "HEAD"), [])
+                new.write_text(original.replace("CNLAW-END-TESTS -/", ""), encoding="utf-8")
+                subprocess.run(["git", "add", "-A"], cwd=root, check=True)
+                self.assertTrue(check_article_style.embedded_retention_errors(None, "HEAD"))
 
     def test_author_source_accepts_coordinates_only(self):
         subprocess.run(["lake", "build", "CnLaw.Syntax.Article"], cwd=ROOT, check=True)

@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from lean_module_path import module_name_for_path, project_modules_from_sources
 from verification.verify_all import resolve_commit
 from verification.embedded_article_tests import (
-    SEMANTICS_TEST_ROOT, has_embedded_test_marker, read_embedded_article_tests,
+    SEMANTICS_TEST_ROOT, discover_embedded_suite, read_embedded_article_tests,
 )
 
 from verification.run_registered_audits import registered_audits
@@ -89,9 +89,7 @@ def selected_embedded_articles(paths: set[str]) -> list[str]:
     for path in sorted(paths):
         if not (path.startswith(SEMANTICS_TEST_ROOT + "/") and path.endswith(".lean")):
             continue
-        source = (ROOT / path).read_text(encoding="utf-8")
-        if has_embedded_test_marker(source):
-            read_embedded_article_tests(ROOT / path)
+        if discover_embedded_suite(ROOT, ROOT / path) is not None:
             result.append(path)
     return result
 

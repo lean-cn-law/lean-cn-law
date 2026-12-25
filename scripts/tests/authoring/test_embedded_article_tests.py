@@ -28,6 +28,21 @@ class EmbeddedArticleTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "expected exactly one"):
                 discover_embedded_articles(root)
 
+    def test_removing_the_entire_suite_is_not_silent(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            article = root / SEMANTICS_TEST_ROOT / "ExampleLaw" / "New.lean"
+            article.parent.mkdir(parents=True)
+            article.write_text("formalized_article sample where\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "missing its embedded test block"):
+                discover_embedded_articles(root)
+            article.write_text("-- formalized_article comment only\n", encoding="utf-8")
+            self.assertEqual(discover_embedded_articles(root), [])
+            test = article.parent / "Tests" / "Fixture.lean"
+            test.parent.mkdir()
+            test.write_text("formalized_article independent where\n", encoding="utf-8")
+            self.assertEqual(discover_embedded_articles(root), [])
+
     def test_repository_marked_test_suites_are_valid(self):
         repository = Path(__file__).resolve().parents[3]
         paths = discover_embedded_articles(repository)

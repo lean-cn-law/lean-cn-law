@@ -60,15 +60,31 @@ def has_embedded_test_marker(source: str) -> bool:
     return START in lines or END in lines
 
 
+def validate_embedded_source(root: Path, path: Path, source: str) -> str | None:
+    """Validate marked suites and require a suite for every production author article."""
+    if has_embedded_test_marker(source):
+        try:
+            return extract_embedded_tests(source)
+        except ValueError as error:
+            raise ValueError(f"{path}: {error}") from error
+    if "formalized_article" in source:
+        # Reuse the architecture's existing source classifier; comments and
+        # independent test fixtures do not create production author articles.
+        from verification.check_architecture_imports import module_roles
+        from sync_registry import is_semantics_test
+        if not is_semantics_test(path, root) and module_roles(path.relative_to(root), source)[0]:
+            raise ValueError(f"{path}: formalized article is missing its embedded test block")
+    return None
+
+
+def discover_embedded_suite(root: Path, path: Path) -> str | None:
+    return validate_embedded_source(root, path, path.read_text(encoding="utf-8"))
+
+
 def discover_embedded_articles(root: Path) -> list[Path]:
     """Discover every marked semantic source, validating the exact EOF block."""
-    paths = []
-    for path in sorted((root / SEMANTICS_TEST_ROOT).rglob("*.lean")):
-        source = path.read_text(encoding="utf-8")
-        if has_embedded_test_marker(source):
-            read_embedded_article_tests(path)
-            paths.append(path)
-    return paths
+    return [path for path in sorted((root / SEMANTICS_TEST_ROOT).rglob("*.lean"))
+            if discover_embedded_suite(root, path) is not None]
 
 
 if __name__ == "__main__":

@@ -14,6 +14,7 @@ from tempfile import TemporaryDirectory
 from article_layer_advisory import CONTENT_ROLES, ROOT, STRUCTURAL_ROLES, run_article_layer_parser
 from check_term_import_cycles import header_imports
 from sync_registry import is_semantics_test
+from verification.embedded_article_tests import has_embedded_test_marker, validate_embedded_source
 
 
 def git(*args, check=True):
@@ -33,6 +34,31 @@ def changed_articles(base, head):
         before = git("show", f"{base or 'HEAD'}:{path}", check=False).stdout
         if b"formalized_article" in after or b"formalized_article" in before:
             yield path, after
+
+
+def embedded_retention_errors(base, head):
+    """Compare actual surviving or renamed sources, not a manually kept inventory."""
+    revisions = [base, head] if base else ["--cached"]
+    changes = iter(git("diff", *revisions, "--name-status", "-z", "-M", "--diff-filter=AMR",
+                       "--", "CnLaw/Semantics").stdout.decode("utf-8").split("\0"))
+    errors = []
+    for status in changes:
+        if not status:
+            continue
+        original = next(changes)
+        path = next(changes) if status.startswith("R") else original
+        if not (path.endswith(".lean") and path.startswith("CnLaw/Semantics/")):
+            continue
+        before = git("show", f"{base or 'HEAD'}:{original}", check=False)
+        after = git("show", f"{head if base else ''}:{path}").stdout.decode("utf-8")
+        if not has_embedded_test_marker(after):
+            if before.returncode == 0 and has_embedded_test_marker(before.stdout.decode("utf-8")):
+                errors.append(f"{path}: existing embedded regression block disappeared")
+        try:
+            validate_embedded_source(ROOT, ROOT / path, after)
+        except ValueError as error:
+            errors.append(str(error))
+    return errors
 
 
 def kernel_import_errors(revision):
@@ -162,9 +188,9 @@ def main():
     if args.head != "HEAD" and not args.base:
         parser.error("--head requires --base")
     base = rollout_base(args.base, args.rollout_branch) if args.rollout_branch else args.base
-    kernel_errors = kernel_import_errors(args.head if base else None)
-    if kernel_errors:
-        print("\n".join(kernel_errors), file=sys.stderr)
+    errors = kernel_import_errors(args.head if base else None) + embedded_retention_errors(base, args.head)
+    if errors:
+        print("\n".join(errors), file=sys.stderr)
         return 1
     articles = list(changed_articles(base, args.head))
     if not articles:
