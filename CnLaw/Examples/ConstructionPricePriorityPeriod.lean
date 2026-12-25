@@ -29,6 +29,7 @@ example : (check none cap none == .unknown .unverifiedFact) = true := by decide
 example : (check (some pay) (.unknown .unverifiedFact) none == .unknown .unverifiedFact) = true := by decide
 example : (check (some ⟨2022, 10, 31⟩) cap none == .unknown .chronologyViolation) = true := by decide
 example : (check (some ⟨2024, 5, 6⟩) cap none == .unknown .missingLastDayClock) = true := by decide
+example : (check (some ⟨2024, 5, 6⟩) cap (some (600, 600)) == .determined .timely) = true := by decide
 example : (check (some ⟨2024, 5, 6⟩) cap (some (1020, 1020)) == .determined .timely) = true := by decide
 example : (check (some ⟨2024, 5, 6⟩) cap (some (1021, 1020)) == .determined .expired) = true := by decide
 example : (check (some ⟨2024, 5, 7⟩) cap none == .determined .expired) = true := by decide

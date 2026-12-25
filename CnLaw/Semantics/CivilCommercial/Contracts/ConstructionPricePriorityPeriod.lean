@@ -263,6 +263,24 @@ theorem last_day_clock (cal : StatutoryHolidayCalendar) (noRollException : Organ
   simp only [checkPriorityPeriod, hd, TimeOutcome.bind]
   exact checkDeadline_last_day_requires_clock vp vd ord
 
+/-- 已确定末日时，行使与截止时刻均须在 0 至 1440 分钟内，恰好截止仍及时。 -/
+theorem last_day_supplied_clock (cal : StatutoryHolidayCalendar) (noRollException : Organization.FactStatus)
+    (p d : Ymd) (r : TimeOutcome (Option Nat)) (act close : Nat)
+    (hd : priorityEnd cal noRollException p r = .determined d)
+    (vp : p.valid = true) (vd : d.valid = true) (ord : p.le d = true) :
+    checkPriorityPeriod cal noRollException (some p) (some d) r (some (act, close)) =
+      if act ≤ 1440 ∧ close ≤ 1440 then
+        .determined (if act ≤ close then .timely else .expired)
+      else .unknown .invalidClockTime := by
+  have forward : d.lt p = false := by
+    simp only [Ymd.le, Bool.or_eq_true, beq_iff_eq] at ord
+    rcases ord with rfl | lt
+    · simp [Ymd.lt]
+    · simp only [Ymd.lt, decide_eq_true_eq, decide_eq_false_iff_not] at lt ⊢
+      omega
+  have irreflexive : d.lt d = false := by simp [Ymd.lt]
+  simp [checkPriorityPeriod, hd, TimeOutcome.bind, checkDeadline, vp, vd, forward, irreflexive]
+
 /-- 同一事实下，行使日已过第 540 天，但尚未到达公历对应日。 -/
 theorem interp41_calendar_gap :
     let p : Ymd := ⟨2022, 11, 1⟩
