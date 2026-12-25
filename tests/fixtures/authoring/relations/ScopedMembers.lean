@@ -167,22 +167,32 @@ private def selectedNominal (values : List String := ["owner", "first", "second"
 
 -- Actual numbered predicates use the same frame reader as named coordinated
 -- phrases: identical lexical spelling or object identity is not a role tag.
-private def numberedPredicateFixture (fault : Bool := false) :
+private def numberedPredicateFixture (fault : Bool := false)
+    (mode : Option AdjunctDistribution := none) (attached : Bool := true)
+    (objectFault : Bool := false) :
     ClauseTree CnLaw.LegalModel.ReviewTypeBinding :=
   let bound := fun pos text name =>
     (ClauseTree.writtenToken pos text).withObjectBinding (some (name, (⟨name.toString⟩ : CnLaw.Objects.ObjectId)))
-  let clause := fun verb target =>
+  let clause := fun verb target role =>
     ClauseTree.nativePhrase .VERB .projection [
-      bound .VERB "act" verb, (bound .NOUN "object" target).withDependency .obj]
+      bound .VERB "act" verb, (bound .NOUN "object" target).withDependency role]
   let item := fun n children => PhraseStructure.Tree.node {
     linguistic := some (.lex .VERB)
     note := some { description := "", sourceAddress := some (900, .sentence "1" 1 [n]) }
   } children
+  let shared := match mode with
+    | none => []
+    | some distribution =>
+      [PhraseStructure.Tree.adjoin {
+         linguistic := some (.lex .ADP), note := some { description := "", adjunctDistribution := distribution }
+       } [ClauseTree.writtenToken .ADP "under"],
+       if attached then (ClauseTree.writtenToken .PUNCT ",").withDependency .punct
+       else ClauseTree.writtenToken .PUNCT "."]
   sourceGroup [
-    item 1 [ClauseTree.writtenToken .PUNCT "A)", clause `act `one,
+    item 1 ([ClauseTree.writtenToken .PUNCT "A)"] ++ shared ++ [clause `act `one .obj,
       ClauseTree.writtenToken .CCONJ "and",
-      (clause `act `two).withDependency (if fault then .obj else .conj)],
-    item 2 [ClauseTree.writtenToken .PUNCT "B)", clause `act `three]]
+      (clause `act `two (if objectFault then .obl else .obj)).withDependency (if fault then .obj else .conj)]),
+    item 2 [ClauseTree.writtenToken .PUNCT "B)", clause `act `three .obj]]
 
 #guard (numberedPredicateFixture).numberedPredicateItemsAt? ⟨[1]⟩ |>.any fun items =>
   items.map (fun (_, label, frames) =>
@@ -193,3 +203,54 @@ private def numberedPredicateFixture (fault : Bool := false) :
   (items.head?.bind (fun (_, _, frames) => frames)).isNone &&
     (items[1]?.bind (fun (_, _, frames) => frames)).isSome
 #guard ((numberedPredicateFixture).numberedPredicateItemsAt? ⟨[]⟩).isNone
+
+-- A numbered item can carry a shared modifier directly above its clauses.
+-- The same attachment graph supplies every actual occurrence, never a
+-- neighboring numbered item. Non-distributive readings remain unresolved.
+#guard (numberedPredicateFixture (mode := some .distributive)).numberedPredicateItemsAt? ⟨[1]⟩ |>.any fun items =>
+  items.map (fun (_, _, frames) => frames.map (List.map (fun frame =>
+    (frame.source.toList, (numberedPredicateFixture (mode := some .distributive)).sharedPredicateScopesAt
+      frame.source |>.map GornAddress.toList)))) ==
+      [some [([1, 0, 3], [[1, 0, 1]]), ([1, 0, 5], [[1, 0, 1]])],
+       some [([1, 1], [])]]
+#guard [AdjunctDistribution.collective, .unresolved].all fun mode =>
+  ((numberedPredicateFixture (mode := some mode)).numberedPredicateItemsAt? ⟨[1]⟩).any fun items =>
+    (items.head?.bind (fun (_, _, frames) => frames)).isNone &&
+    (items[1]?.bind (fun (_, _, frames) => frames)).isSome
+#guard ((numberedPredicateFixture (mode := some .distributive) (attached := false)).numberedPredicateItemsAt? ⟨[1]⟩).any fun items =>
+  (items.head?.bind (fun (_, _, frames) => frames)).isNone &&
+    (items[1]?.bind (fun (_, _, frames) => frames)).isSome
+
+-- Identical action and object spellings are insufficient: each predicate
+-- must preserve its own independently bound native object role.
+private def numberedObjectKeys (fault : Bool) :=
+  (numberedPredicateFixture (objectFault := fault)).numberedPredicateItemsAt? ⟨[1]⟩ |>.map
+    (List.map fun (_, _, frames) => frames.map (List.map fun (frame : SourcePredicateFrame) =>
+      (frame.headSource.toList, (frame.membersAt? .obj).map (List.map CnLaw.Objects.ObjectId.key))))
+
+#guard numberedObjectKeys false ==
+  some [some [([1, 0, 1, 0], some ["one"]), ([1, 0, 3, 0], some ["two"])],
+        some [([1, 1, 1, 0], some ["three"])]]
+#guard numberedObjectKeys true ==
+  some [some [([1, 0, 1, 0], some ["one"]), ([1, 0, 3, 0], none)],
+        some [([1, 1, 1, 0], some ["three"])]]
+#guard (numberedPredicateFixture (objectFault := false)).components.map (·.text) ==
+  (numberedPredicateFixture (objectFault := true)).components.map (·.text)
+
+-- A direct conjunct can itself contain a coordination. Its outer shared
+-- modifier attaches once to that conjunct, not separately to the nested
+-- predicates as if they were its sisters.
+private def nestedFirstSharedFixture : ClauseTree CnLaw.LegalModel.ReviewTypeBinding :=
+  let verb := ClauseTree.nativePhrase .VERB .projection
+  let act := fun text => verb [ClauseTree.writtenToken .VERB text]
+  let comma := (ClauseTree.writtenToken .PUNCT ",").withDependency .punct
+  let scope := PhraseStructure.Tree.adjoin {
+    linguistic := some (.lex .ADP)
+    note := some { description := "", adjunctDistribution := .distributive }
+  } [ClauseTree.writtenToken .ADP "scope"]
+  let inside := verb [act "first", comma, (act "second").withDependency .conj]
+  verb [scope, comma, inside, comma, (act "third").withDependency .conj]
+
+#guard (nestedFirstSharedFixture.layout.tree? (nestedFirstSharedFixture.components.map (·.text))).any
+  fun tree => tree.sharedAdjunctAttachments ==
+    [⟨[0], [2], .distributive⟩, ⟨[0], [4], .distributive⟩]

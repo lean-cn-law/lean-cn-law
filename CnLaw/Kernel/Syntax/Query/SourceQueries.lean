@@ -1043,8 +1043,19 @@ def ClauseTree.predicateFramesAt? (tree : ClauseTree Component) (path : GornAddr
     Option (List SourcePredicateFrame) := do
   let some (part : ClauseTree Component) := tree.subtreeAt path | none
   let view ← part.layout.tree? (part.components.map (·.text))
-  let members ← Tree.coordinationMembers view
-  members.mapM fun index => tree.predicateFrameAt? (path * ⟨[index]⟩)
+  let layout ← Tree.coordinationLayout? view
+  guard (layout.shared.all fun (_, mode) => mode == .distributive)
+  layout.members.mapM fun index => tree.predicateFrameAt? (path * ⟨[index]⟩)
+
+/-- Resolve shared scope from the very same attachment graph, relative
+to the selected realization. An enclosing modifier never becomes an
+independent condition solely because the syntax permits attachment. -/
+def ClauseTree.sharedPredicateScopesAt (tree : ClauseTree Component) (path : GornAddress) :
+    List GornAddress := Id.run do
+  let some view := tree.layout.tree? (tree.components.map (·.text)) | return []
+  return view.sharedAdjunctAttachments.filterMap fun edge =>
+    if edge.distribution == .distributive && edge.target == path.toList then
+      some ⟨edge.source⟩ else none
 
 def ClauseTree.predicateFramesFor? (tree : ClauseTree Component) (key : Lean.Name) :
     Option (List SourcePredicateFrame) := do

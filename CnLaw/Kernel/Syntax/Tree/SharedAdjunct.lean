@@ -38,43 +38,70 @@ private def lexicalMember (pos : UD.UPOS) (tree : Tree) : Bool :=
       (pos == .NOUN && cat.linguistic == some (.lex .PROPN))
   | _ => false
 
-/-- Read actual direct conjuncts of a nominal or predicate projection;
-compound nominal modifiers and merely adjacent words are not members. -/
-def Tree.coordinationMembers (tree : Tree) : Option (List Nat) := do
+/-- One native coordination layout, including a prefix of shared modifiers.
+Member indices and modifier indices are paths in the same original parent.
+No dependent can be silently omitted from a member-only projection. -/
+structure CoordinationLayout where
+  members : List Nat
+  shared : List (Nat × AdjunctDistribution)
+  deriving BEq
+
+def Tree.coordinationLayout? (tree : Tree) : Option CoordinationLayout := do
   let pos ← coordinationProjection? tree
-  let members := tree.children.zipIdx.filter fun (part, _) =>
+  let constituents := tree.children.zipIdx.filter fun (part, _) =>
     match part.value with
-      | .terminal cat _ => cat.linguistic != some (.lex .CCONJ) && cat.linguistic != some (.lex .PUNCT)
-      | _ => true
+    | .terminal cat _ => cat.linguistic != some (.lex .CCONJ) && cat.linguistic != some (.lex .PUNCT)
+    | _ => true
+  let modifiers := constituents.takeWhile (fun (part, _) => isAdjunct part)
+  let members := constituents.drop modifiers.length
   match members with
   | (first, i) :: second :: rest =>
-    let checkMember := fun part => sameProjection pos part || lexicalMember pos part
-    if checkMember first && first.value.cat.dependency.isNone &&
-        (second :: rest).all (fun (part, _) =>
-          checkMember part && part.value.cat.dependency == some .conj) then
-      some (i :: (second :: rest).map Prod.snd)
-    else none
+    if let some (_, start) := modifiers.head? then
+      guard (tree.children.zipIdx.all fun (child, index) =>
+        index ≤ start || index ≥ i ||
+          (match child.value with
+           | .terminal cat _ => cat.linguistic != some (.lex .PUNCT) || attachedPunctuation child
+           | _ => true))
+    let checkMember := fun part => !isAdjunct part && (sameProjection pos part || lexicalMember pos part)
+    guard (checkMember first && first.value.cat.dependency.isNone &&
+      (second :: rest).all (fun (part, _) =>
+        checkMember part && part.value.cat.dependency == some .conj))
+    return ⟨i :: (second :: rest).map Prod.snd,
+      modifiers.map (fun (part, index) =>
+        (index, (part.value.cat.review.map (·.adjunctDistribution)).getD .unresolved))⟩
   | _ => none
 
-/-- Examine a single nominal or predicate parent. Only a run of explicit adjunct siblings,
-separated by attached punctuation at most, directly before an explicit coordination group
-is eligible. Group attachment is retained for non-distributive or undecided
-readings; only a supplied distributive reading reaches individual conjuncts.
-This records syntax paths, not evidence of any legal condition or permission. -/
+/-- Read actual pure direct conjuncts; a consumer which does not read
+their shared modifiers must not accidentally discard them. -/
+def Tree.coordinationMembers (tree : Tree) : Option (List Nat) := do
+  let layout ← tree.coordinationLayout?
+  guard layout.shared.isEmpty
+  return layout.members
+
+private def sharedEdges (group : List Nat) (members : List Nat)
+    (modifiers : List (Nat × AdjunctDistribution)) : List SharedAdjunctAttachment :=
+  modifiers.flatMap fun (source, mode) =>
+    match mode with
+    | .distributive => members.map fun target => ⟨[source], group ++ [target], mode⟩
+    | .collective | .unresolved => [⟨[source], group, mode⟩]
+
+/-- The same native layout supports modifiers preceding direct conjuncts and
+a run of adjacent modifiers preceding a nested coordination. Group attachment
+is preserved for collective or unresolved readings. -/
 private def Tree.directSharedAdjunctAttachments (parent : Tree) : List SharedAdjunctAttachment :=
   if (coordinationProjection? parent).isNone then [] else
-  let children := parent.children.zipIdx.filter (fun (part, _) => !attachedPunctuation part)
-  (children.foldl (fun (pending, edges) (part, i) =>
-    if isAdjunct part then (pending ++ [(part, i)], edges)
-    else
-      let newEdges := match Tree.coordinationMembers part with
-        | none => []
-        | some members => pending.flatMap fun (adjunct, j) =>
-          let mode := (adjunct.value.cat.review.map (·.adjunctDistribution)).getD .unresolved
-          match mode with
-          | .distributive => members.map fun k => ⟨[j], [i, k], mode⟩
-          | .collective | .unresolved => [⟨[j], [i], mode⟩]
-      ([], edges ++ newEdges)) ([], [])).2
+  match parent.coordinationLayout? with
+  | some layout => sharedEdges [] layout.members layout.shared
+  | none =>
+    let children := parent.children.zipIdx.filter (fun (part, _) => !attachedPunctuation part)
+    (children.foldl (fun (pending, edges) (part, i) =>
+      if isAdjunct part then (pending ++ [(part, i)], edges)
+      else
+        let newEdges := match Tree.coordinationLayout? part with
+          | none => []
+          | some layout => sharedEdges [i] layout.members (pending.map fun (adjunct, j) =>
+              (j, (adjunct.value.cat.review.map (·.adjunctDistribution)).getD .unresolved))
+        ([], edges ++ newEdges)) ([], [])).2
 
 /-- Inspect all predicate parents while retaining distinct full occurrence paths. -/
 def Tree.sharedAdjunctAttachments (tree : Tree) : List SharedAdjunctAttachment :=
