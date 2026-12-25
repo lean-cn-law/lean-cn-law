@@ -261,15 +261,6 @@ formalized_article article14
               { key := `sharedProductivityPurpose
                 model := developProductivity.forPurpose (developProductivity.aims ++ [developProductivity.productiveForces]) none
                 evidence := .different () (by decide) } =>
-            model purposeForTree :
-              (ClauseTree CnLaw.LegalModel.ReviewTypeBinding → Option Lean.Name →
-                Except SyntaxSelectionError (List ObjectId × Option ObjectId)) :=
-              (fun tree choice => do
-                let alternate := developProductivity.sharedPurpose
-                if choice == some alternate.key &&
-                    !tree.matchesSyntaxAttachment alternate.key [] ["国家"] "以不断提高劳动生产率和经济效益" then
-                  throw .invalidCandidateTree
-                tree.selectSyntaxModel choice developProductivity.purposeAndMain [alternate]) =>
             model mainPredicate : (ObjectId × ObjectId × ObjectId) :=
               (developProductivity.developMain, developProductivity.productiveForces, developProductivity.socialScope) => node }
     | PUNCT "。"
@@ -656,13 +647,13 @@ private def securityWithFit (fit : FactStatus) :=
 
 #guard developProductivity.syntax.matchesSyntaxAttachment `sharedProductivityPurpose
   [] ["国家"] "以不断提高劳动生产率和经济效益"
-#guard (developProductivity.purposeForTree developProductivity.syntax none).toOption ==
+#guard (developProductivity.sharedPurpose.query.evaluate (⟨none⟩ : SyntaxChoiceCase)).toOption ==
   some ([developProductivity.productivity, developProductivity.economicBenefit],
         some developProductivity.productiveForces)
-#guard (developProductivity.purposeForTree developProductivity.syntax (some `sharedProductivityPurpose)).toOption ==
+#guard (developProductivity.sharedPurpose.query.evaluate (⟨some `sharedProductivityPurpose⟩ : SyntaxChoiceCase)).toOption ==
   some ([developProductivity.productivity, developProductivity.economicBenefit,
          developProductivity.productiveForces], none)
-#guard (developProductivity.purposeForTree developProductivity.syntax (some `notAnArticle14Reading)).toOption.isNone
+#guard (developProductivity.sharedPurpose.query.evaluate (⟨some `notAnArticle14Reading⟩ : SyntaxChoiceCase)).toOption.isNone
 
 private def movePurposeTarget (tree : ClauseTree ReviewTypeBinding) : ClauseTree ReviewTypeBinding :=
   tree.fold fun label children =>
@@ -685,7 +676,7 @@ private def movePurposeTarget (tree : ClauseTree ReviewTypeBinding) : ClauseTree
   let moved := movePurposeTarget input
   (input.components.map (·.text)) == (moved.components.map (·.text)) &&
   moved.syntaxReferenceProblems.isEmpty &&
-  match developProductivity.purposeForTree moved (some `sharedProductivityPurpose) with
+  match ({ developProductivity.sharedPurpose.query with tree := moved }).evaluate (⟨some `sharedProductivityPurpose⟩ : SyntaxChoiceCase) with
   | .error .invalidCandidateTree => true
   | _ => false
 

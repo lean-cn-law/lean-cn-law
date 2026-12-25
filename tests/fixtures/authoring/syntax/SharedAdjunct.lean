@@ -375,6 +375,21 @@ private def twenty (key : Lean.Name) :
   | _ => false
 
 
+-- The source query captures actual endpoint spans: two equal printed
+-- targets are not interchangeable. A moved reference still has valid
+-- syntax and the same text, but cannot reuse the original typed reading.
+#guard
+  let source := syntaxReferenceFixture [`destination, `other]
+  let moved := syntaxReferenceFixture [`other, `destination]
+  let query := SourceQuery.forNode source { _root_.reading with
+    source.quotation := String.join (source.components.map (·.text)) } `alternative (twenty `alternative)
+  (query.evaluate (⟨none⟩ : SyntaxChoiceCase)).toOption == some 10 &&
+  (query.evaluate (⟨some `alternative⟩ : SyntaxChoiceCase)).toOption == some 20 &&
+  moved.syntaxReferenceProblems.isEmpty &&
+  match ({ query with tree := moved }).evaluate (⟨some `alternative⟩ : SyntaxChoiceCase) with
+  | .error .invalidCandidateTree => true
+  | _ => false
+
 section ActionConclusions
 open CnLaw.Organization (FactStatus)
 

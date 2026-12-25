@@ -1519,6 +1519,25 @@ instance : SourceQueryEvaluation.{u} (LegalModel Model) SourceModelCase
         .ok query.value
       else .error .invalidScope
 
+/-- Select an existing competing interpretation by its declared key,
+not by a caller-reconstructed list of source endpoints. -/
+structure SyntaxChoiceCase where
+  choice : Option Lean.Name
+
+instance {defaultModel : Model} {observe : Model → Input → Output} :
+    SourceQueryEvaluation.{u} (SyntaxModelAlternative defaultModel observe) SyntaxChoiceCase
+      (Except SyntaxSelectionError Model) where
+  evaluate query facts := do
+    unless query.tree.matchesReading query.reading do throw .invalidCandidateTree
+    let selected ← query.tree.selectSyntaxModel facts.choice defaultModel [query.value]
+    if let some key := facts.choice then
+      let some expected := query.syntaxOrigins | throw .invalidCandidateTree
+      let some actual := query.tree.syntaxOrigins? | throw .invalidCandidateTree
+      unless (expected.filter (·.key == key)) == (actual.filter (·.key == key)) &&
+          (expected.filter (·.key == key)).length == 1 do
+        throw .invalidCandidateTree
+    return selected
+
 /-- A question about the selected named word or phrase itself, distinct
 from evaluation of a legal rule or any facts supplied by a caller. -/
 inductive SourceNodeCase where

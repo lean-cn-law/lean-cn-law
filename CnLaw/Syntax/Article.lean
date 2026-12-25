@@ -696,14 +696,24 @@ single ordered sequence of typed statute tokens. -/
 abbrev ClauseTree (Component : Type u) :=
   PhraseStructure.Tree (ClauseCategory Component) (SourceComponent Component)
 
+/-- Source coordinates of a declared syntax alternative, derived from
+the actual tree rather than re-entered as words by the author. -/
+structure SyntaxCandidateOrigin where
+  key : Lean.Name
+  host : Nat × Nat
+  modifiers : List (List (Nat × Nat))
+  fromTargets : List (Nat × Nat)
+  target : Nat × Nat
+  deriving BEq
+
 /-- A query entry for a named source payload, not another sentence field.
-The authoring compiler constructs it from the realized syntax, original
-reading and the same typed declaration the node already owns. -/
+Its model and attachment evidence are derived from the realized source. -/
 structure SourceQuery (Component : Type u) (Value : Type) where
   tree : ClauseTree Component
   reading : ConceptReading
   name : Lean.Name
   value : Value
+  syntaxOrigins : Option (List SyntaxCandidateOrigin) := none
 
 def SourceQuery.model (query : SourceQuery Component Value) : LegalModel Value :=
   ⟨query.reading, query.value⟩
@@ -711,11 +721,6 @@ def SourceQuery.model (query : SourceQuery Component Value) : LegalModel Value :
 def SourceQuery.field (query : SourceQuery Component Value) : ClauseField Value Value :=
   ⟨query.name, id⟩
 
-/-- An edition query exposes the actual selected typed model and its
-reading, not a separate copy of the base edition's expected value. -/
-def SourceQuery.forModel (tree : ClauseTree Component) (name : Lean.Name)
-    (model : LegalModel Value) : SourceQuery Component (LegalModel Value) :=
-  ⟨tree, model.reading, name, model⟩
 
 namespace ClauseTree
 
@@ -1169,6 +1174,36 @@ def ClauseTree.checkedSyntaxCandidates (tree : ClauseTree Component) :
   unless tree.syntaxReferenceProblems.isEmpty do throw .invalidCandidateTree
   return tree.subtrees.flatMap fun part =>
     part.value.cat.note.toList.flatMap (·.syntaxCandidates)
+
+/-- Capture the original endpoints using the same checked candidate
+locations. A later supplied realization cannot silently move a reference
+to a different span of otherwise identical text. -/
+def ClauseTree.syntaxOrigins? (tree : ClauseTree Component) : Option (List SyntaxCandidateOrigin) := do
+  let .ok _ := tree.checkedSyntaxCandidates | none
+  let locations := candidateLocations tree
+  let resolve (ref : Lean.Name) : Option CandidateSpan :=
+    match locations.filter (fun (_, label) => hasSyntaxReference label ref) with
+    | [(span, _)] => some span
+    | _ => none
+  (locations.flatMap fun (host, label) =>
+    (label.cat.note.toList.flatMap (·.syntaxCandidates)).map (host, ·)).mapM fun (host, candidate) => do
+      let key ← candidate.key
+      let modifiers ← if candidate.modifiers.isEmpty then some [[host]]
+        else candidate.modifiers.mapM (·.mapM resolve)
+      let fromTargets ← candidate.fromTargets.mapM resolve
+      let target ← resolve candidate.target
+      return ⟨key, host, modifiers, fromTargets, target⟩
+
+/-- Use the actual declaration and its source-derived attachment evidence.
+No author-supplied parallel list of candidate endpoints is needed. -/
+def SourceQuery.forNode (tree : ClauseTree Component) (reading : ConceptReading)
+    (name : Lean.Name) (value : Value) : SourceQuery Component Value :=
+  ⟨tree, reading, name, value, tree.syntaxOrigins?⟩
+
+/-- An edition query exposes the actual selected typed model and reading. -/
+def SourceQuery.forModel (tree : ClauseTree Component) (name : Lean.Name)
+    (model : LegalModel Value) : SourceQuery Component (LegalModel Value) :=
+  SourceQuery.forNode tree model.reading name model
 
 /-- Verify the ordered, source-present endpoints used by a rule for a candidate.
 Reject duplicate occurrences of an expected quotation: spelling is only an
@@ -5913,7 +5948,9 @@ def SourceQuery.fixedNodeIn? (node : SourceQuery Component Value)
     node.tree.grammar == sentence.tree.grammar then
     match node.tree.fieldOccurrence? node.name, sentence.tree.fieldOccurrence? node.name with
     | some (original, _), some (selected, _) =>
-      if original == selected then some ⟨sentence.tree, sentence.reading, node.name, node.value⟩ else none
+      if original == selected && node.syntaxOrigins == sentence.syntaxOrigins then
+        some ⟨sentence.tree, sentence.reading, node.name, node.value, node.syntaxOrigins⟩
+      else none
     | _, _ => none
   else none
 
@@ -7551,10 +7588,10 @@ private def declareFixedSourceNodeQuery (queryName treeName readingName nodeName
     return
   if ← sourceQueryHasInstant nodeName then
     Lean.Elab.Command.elabCommand (← `(@[legal_auxiliary "AI: generated time-indexed source-node query entry"]
-      def $query (Instant : Type) := SourceQuery.mk $tree $reading ``$node ($node Instant)))
+      def $query (Instant : Type) := SourceQuery.forNode $tree $reading ``$node ($node Instant)))
   else
     Lean.Elab.Command.elabCommand (← `(@[legal_auxiliary "AI: generated source-node query entry"]
-      def $query := SourceQuery.mk $tree $reading ``$node $node))
+      def $query := SourceQuery.forNode $tree $reading ``$node $node))
 
 private def declareFixedSourceNodeQueryAt (queryAtName selectedName nodeName : Name) :
     Lean.Elab.Command.CommandElabM Unit := do
