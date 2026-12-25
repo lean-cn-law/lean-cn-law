@@ -905,6 +905,73 @@ def _deep_semantics_topic_group(
     return f"topic_{tcls}", arts, tcls, False
 
 
+_DEEP_SEM_ENUM_CODE_RE = re.compile(
+    r"\s*(?:[，,、]\s*)?(?<![A-Za-z0-9])(?:legislativeDefect|interpretiveGap|constructiveLeave|falsePositive)(?![A-Za-z0-9])(?:\s*线索)?"
+)
+
+
+def _clean_unreviewed_enum_codes(text: str) -> str:
+    """Strip internal classification enum codes from scanner display text (never a legal label)."""
+    if not text:
+        return text or ""
+    cleaned = _DEEP_SEM_ENUM_CODE_RE.sub("", text)
+    cleaned = re.sub(r"\s+([：；。，）])", r"\1", cleaned)
+    cleaned = re.sub(r"（\s+", "（", cleaned)
+    return cleaned.strip()
+
+
+def _verified_deep_semantics_quote(
+    root: Path,
+    law: str,
+    arts: list[int],
+    candidates: list[str],
+    *,
+    statutes_cache: dict[str, dict[str, Any]],
+    parsed_corpus_cache: dict[str, dict[str, str]],
+    official_cache: dict[tuple[str, tuple[int, ...]], str],
+) -> str:
+    """Return a candidate quote only when verbatim in official verified text of the cited law/articles.
+
+    Never surface module-header shorthand, code-symbol joins, or unrelated law quotes as statutory text.
+    Fails closed to "" when article anchors or verified corpus text are unavailable.
+    """
+    if not candidates or not arts:
+        return ""
+    key = (law, tuple(arts))
+    if key not in official_cache:
+        lid = None
+        norm_law = normalize_law_name(law)
+        for cand_id, st in statutes_cache.items():
+            names = {
+                normalize_law_name(str(st.get("short_title") or "")),
+                normalize_law_name(str(st.get("title_zh") or "")),
+            }
+            if norm_law in names:
+                lid = cand_id
+                break
+        try:
+            res = extract_verified_article_texts(
+                root,
+                law_id=lid,
+                law=None if lid else law,
+                article_keys=[str(a) for a in arts],
+                statutes_cache=statutes_cache or None,
+                parsed_corpus_cache=parsed_corpus_cache,
+            )
+            blob = _norm_ws(" ".join(str(t) for t in (res.get("full_texts") or [])))
+        except Exception:
+            blob = ""
+        official_cache[key] = blob
+    blob = official_cache[key]
+    if not blob:
+        return ""
+    for cand in candidates:
+        c = (cand or "").strip()
+        if c and _norm_ws(c) in blob:
+            return c
+    return ""
+
+
 def scan_deep_semantics_conflicts(root: Path = ROOT) -> list[dict[str, Any]]:
     """Deterministically scan CnLaw/Semantics/**/*.lean for exposed statutory conflict theorems.
 
@@ -918,6 +985,12 @@ def scan_deep_semantics_conflicts(root: Path = ROOT) -> list[dict[str, Any]]:
         return []
 
     findings: list[dict[str, Any]] = []
+    try:
+        statutes_cache = _statutes(root)
+    except Exception:
+        statutes_cache = {}
+    parsed_corpus_cache: dict[str, dict[str, str]] = {}
+    official_cache: dict[tuple[str, tuple[int, ...]], str] = {}
     for path in sorted(sem_root.rglob("*.lean")):
         rel = path.relative_to(root).as_posix()
         source = path.read_text(encoding="utf-8").replace("\r\n", "\n")
@@ -971,7 +1044,7 @@ def scan_deep_semantics_conflicts(root: Path = ROOT) -> list[dict[str, Any]]:
                     "lean_file": rel,
                     "theorems": [],
                     "docs": [],
-                    "quote": hdr_quote,
+                    "doc_quotes": [],
                 },
             )
             grp["articles"].update(arts)
@@ -982,6 +1055,10 @@ def scan_deep_semantics_conflicts(root: Path = ROOT) -> list[dict[str, Any]]:
                 cleaned_doc = _clean_doc_text(doc)
                 if cleaned_doc and cleaned_doc not in grp["docs"]:
                     grp["docs"].append(cleaned_doc)
+                    for dq in re.findall(r"“([^”]{12,260})”", cleaned_doc):
+                        dq_clean = dq.strip()
+                        if dq_clean and dq_clean not in grp["doc_quotes"]:
+                            grp["doc_quotes"].append(dq_clean)
 
         for gkey in sorted(grouped):
             grp = grouped[gkey]
@@ -989,7 +1066,18 @@ def scan_deep_semantics_conflicts(root: Path = ROOT) -> list[dict[str, Any]]:
             law = grp["law"]
             art_label = _format_articles_zh(arts_sorted)
             citation_zh = f"《{law}》{art_label}" if art_label else f"《{law}》"
-            summary_zh = grp["docs"][0] if grp["docs"] else f"{citation_zh}存在形式化证成的规则冲突或数值边界问题。"
+            clean_docs = [_clean_unreviewed_enum_codes(d) for d in grp["docs"]]
+            clean_docs = [d for d in clean_docs if d]
+            summary_zh = clean_docs[0] if clean_docs else f"{citation_zh}存在形式化证成的规则冲突或数值边界问题。"
+            quote_text = _verified_deep_semantics_quote(
+                root,
+                law,
+                arts_sorted,
+                [*grp["doc_quotes"], hdr_quote] if hdr_quote else grp["doc_quotes"],
+                statutes_cache=statutes_cache,
+                parsed_corpus_cache=parsed_corpus_cache,
+                official_cache=official_cache,
+            )
             # Keep title crisp (<= 90 chars)
             title_zh = summary_zh.split("。")[0].strip()
             if len(title_zh) > 88:
@@ -1008,10 +1096,10 @@ def scan_deep_semantics_conflicts(root: Path = ROOT) -> list[dict[str, Any]]:
                     "raw_kind": grp["topic_class"],
                     "priority": "high",
                     "title_zh": title_zh,
-                    "summary_zh": " ".join(grp["docs"][:2]) if grp["docs"] else summary_zh,
+                    "summary_zh": " ".join(clean_docs[:2]) if clean_docs else summary_zh,
                     "summary_en": "",
                     "counterexample_zh": "",
-                    "quote": grp["quote"],
+                    "quote": quote_text,
                     "official_url": "",
                     "has_lean_proof": True,
                     "lean_file": rel,

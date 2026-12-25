@@ -638,6 +638,58 @@ end CnLaw.Semantics.DemoLaw
                 ["CnLaw.Semantics.DemoLaw.art12_penalty_inversion_witness"],
             )
 
+    def test_deep_semantics_scanner_quote_must_be_verbatim_official_and_enums_cleaned(self) -> None:
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as tmp:
+            sandbox = pathlib.Path(tmp)
+            mod = sandbox / "CnLaw" / "Semantics" / "Economic" / "DemoLaw.lean"
+            mod.parent.mkdir(parents=True)
+            mod.write_text(
+                """/-!
+# 《示范经济法》第12条数值边界与冲突证明（引号片段：“10% 与 51 人取大值之严格参考口径”）
+-/
+namespace CnLaw.Semantics.DemoLaw
+
+/-- 核心缺陷定理（第 12 条罚则倒挂，legislativeDefect）：引文“五万元以上的，处五万元以上罚款”与上限冲突。 -/
+theorem art12_penalty_inversion_demo : True := True.intro
+
+end CnLaw.Semantics.DemoLaw
+""",
+                encoding="utf-8",
+                newline="\n",
+            )
+            with mock.patch.object(
+                bdl,
+                "extract_verified_article_texts",
+                return_value={"full_texts": ["违法所得五万元以上的，处五万元以上罚款。"], "norm_quotes_by_article": {}},
+            ):
+                found = bdl.scan_deep_semantics_conflicts(sandbox)
+            self.assertEqual(len(found), 1)
+            # Header pseudo-quote is not in official text; theorem doc quote is verbatim.
+            self.assertEqual(found[0]["quote"], "五万元以上的，处五万元以上罚款")
+            self.assertNotIn("legislativeDefect", found[0]["title_zh"])
+            self.assertNotIn("legislativeDefect", found[0]["summary_zh"])
+
+            # When official text lookup fails, quote must fail closed to "" and source_id stays unchanged.
+            with mock.patch.object(
+                bdl, "extract_verified_article_texts", side_effect=FileNotFoundError("no corpus")
+            ):
+                found_empty = bdl.scan_deep_semantics_conflicts(sandbox)
+            self.assertEqual(len(found_empty), 1)
+            self.assertEqual(found_empty[0]["quote"], "")
+            self.assertEqual(found[0]["source_id"], found_empty[0]["source_id"])
+
+    def test_clean_unreviewed_enum_codes_tidy_punctuation(self) -> None:
+        self.assertEqual(
+            bdl._clean_unreviewed_enum_codes("（第 250 条上限充要条件，legislativeDefect）： 内容"),
+            "（第 250 条上限充要条件）： 内容",
+        )
+        self.assertEqual(
+            bdl._clean_unreviewed_enum_codes("（待法学复核，interpretiveGap 线索，非夸大）： 内容"),
+            "（待法学复核，非夸大）： 内容",
+        )
+
     def test_review_decision_events_advance_ledger_and_fail_closed(self) -> None:
         import build_review
 
