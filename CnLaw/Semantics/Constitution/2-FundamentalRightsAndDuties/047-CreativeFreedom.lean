@@ -31,44 +31,43 @@ open CnLaw.Semantics.Constitution.EthnicRelations
 formalized_article article47
   retained_from .enacted1982
   where
-  | S culturalFreedoms source 47 "1"
+  | S culturalFreedoms source 47 "1" model freedomRule
     -- AI 层级原文：句子｜中华人民共和国公民有进行科学研究、文学艺术创作和其他文化活动的自由。
     | NOUN .nsubj condition citizen  -- AI 层级原文：名词短语｜中华人民共和国公民
-      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+      | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "按我国公民身份核对。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
               { explanation := "复用宪法中的公民身份，不把从事特定工作当作国籍标准。" }
-    | VERB model freedomRule := (culturalFreedoms.freedom, culturalFreedoms.activities)  -- AI 层级原文：动词短语｜有进行科学研究、文学艺术创作和其他文化活动的自由
-      | VERB "有", { explanation := "公民具备本句自由；不另要求取得鼓励帮助。", value := .term culturalFreedoms.freedomRule }
-      | NOUN  -- AI 层级原文：名词短语｜进行科学研究、文学艺术创作和其他文化活动的自由
-        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜进行科学研究、文学艺术创作和其他文化活动的
+    | VERB  -- AI 层级原文：动词短语｜有进行科学研究、文学艺术创作和其他文化活动的自由
+      | VERB "有" => model ascription : NormativeAscription := .ascribes => { explanation := "公民具备本句自由；不另要求取得鼓励帮助。" }
+      | NOUN .obj  -- AI 层级原文：名词短语｜进行科学研究、文学艺术创作和其他文化活动的自由
+        | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜进行科学研究、文学艺术创作和其他文化活动的
           | VERB "进行" =>
               model undertake : ObjectId := ⟨"cn.constitution.art47.undertake"⟩ =>
                 { explanation := "涵盖分别列出的活动，不等同于活动已经发生。" }
-          | NOUN as activities  -- AI 层级原文：名词短语｜科学研究、文学艺术创作和其他文化活动
+          | NOUN .obj  -- AI 层级原文：名词短语｜科学研究、文学艺术创作和其他文化活动
             | NOUN  -- AI 层级原文：名词短语｜科学研究
-              | NOUN "科学",
-
-                { explanation := "沿用第二十条的科学领域。", value := .term scienceAndTechnology.science }
+              | NOUN "科学" .nmod => model science := scienceAndTechnology.science =>
+                { explanation := "沿用第二十条的科学领域。" }
               | NOUN "研究" =>
                   model research := scienceAndTechnology.research =>
                     { explanation := "研究不同于其结果；这里保护进行研究的自由。" }
             | PUNCT "、"
             | NOUN .conj  -- AI 层级原文：名词短语｜文学艺术创作
-              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜文学艺术
-                | NOUN "文学", { explanation := "与艺术共用创作中心语。", value := .term developCulture.literature }
-                | NOUN "艺术" .conj, { explanation := "与文学并列。", value := .term developCulture.art }
+              | NOUN .nmod  -- AI 层级原文：名词短语·修饰｜文学艺术
+                | NOUN "文学" => model literature := developCulture.literature => { explanation := "与艺术共用创作中心语。" }
+                | NOUN "艺术" .conj => model art := developCulture.art => { explanation := "与文学并列。" }
               | NOUN "创作" =>
                   model creation : ObjectId := ⟨"cn.constitution.art47.creation"⟩ =>
                     { explanation := "文学艺术创作是单列的自由。" }
-            | CCONJ "和", { explanation := "三类活动并列。", value := .term culturalFreedoms.activities }
+            | CCONJ "和", { explanation := "三类活动并列。", value := .fromSyntax }
             | NOUN .conj  -- AI 层级原文：名词短语｜其他文化活动
-              | DET "其他", { explanation := "限定开放项。", value := .term culturalFreedoms.otherCulturalActivity }
+              | DET "其他" .det, { explanation := "限定开放项。", value := .term culturalFreedoms.otherCulturalActivity }
               | NOUN  -- AI 层级原文：名词短语｜文化活动
-                | NOUN "文化",
-                  { explanation := "限定剩余活动是文化活动。", value := .term developCulture.culturalDomain }
+                | NOUN "文化" .nmod => model culture := developCulture.culturalDomain =>
+                  { explanation := "限定剩余活动是文化活动。" }
                 | NOUN "活动" =>
                     model otherCulturalActivity : ObjectId := ⟨"cn.constitution.art47.otherCulturalActivity"⟩ =>
                       { explanation := "需要有关活动属于文化活动的证据；不因开放列举无限扩张。" }
@@ -76,14 +75,6 @@ formalized_article article47
         | NOUN "自由" =>
             model freedom : NKind := .right =>
               { explanation := "确认三类活动自由，不附后句的有益性要求。" }
-      , { formalization := fun node =>
-          model freedomAt :=
-            (fun (person event : ObjectId) (scope : FactStatus)
-                (identity : ObjectId → ObjectId → ObjectId → FactStatus)
-                participation =>
-              Observation.eventActionsBy freedomRule.effect.2 (event, person)
-                (freedomRule.activeStatus (scope, identity person country))
-                (fun activity => (activity, undertake, activity)) none participation) => node }
     | PUNCT "。"
   | S encourageCreativeWork source 47 "1"
     -- AI 层级原文：句子｜国家对于从事教育、科学、技术、文学、艺术和其他文化事业的公民的有益于人民的创造性工作，给以鼓励和帮助。
@@ -194,14 +185,17 @@ open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution.CreativeFreedom
 private def sentences := article47.reviewProjection.sentences
 private def national := CnLawNational.N.Constitution.S001.i_110.rules
-private def freedom := culturalFreedoms.model.expected.freedomRule
+private def freedom := culturalFreedoms.freedomRule
+private def libertyKinds := freedom.effect.positions.map (·.modality.value)
+private def libertyMembers := freedom.effect.positions.flatMap (fun position =>
+  position.contents.flatMap (fun frame => (frame.membersAt? .obj).getD []))
 private def support := encourageCreativeWork.model.expected.supportRule
 
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.map (·.source.quotation)).eraseDups == national.map (·.quote)
-#guard national.map (·.kind) == [freedom.effect.1, support.effect.1]
-#guard freedom.effect.2.eraseDups.length == 3
+#guard national.map (·.kind) == libertyKinds ++ [support.effect.1]
+#guard libertyMembers.eraseDups.length == 3
 #guard support.effect.2.2.eraseDups.length == 2
 #guard support.effect.2.2 == [encourageCreativeWork.encouragement, encourageCreativeWork.assistance]
 
@@ -214,9 +208,21 @@ private def citizenAndCreative (kind : ObjectId) : FactStatus :=
 private def supportsBenefit (status : FactStatus) (r beneficiary : ObjectId) : FactStatus :=
   if r == encourageCreativeWork.benefit && beneficiary == encourageCreativeWork.people then status else .negated
 
-#guard freedom.activeStatus (.established, one culturalFreedoms.citizen) == .established
-#guard freedom.activeStatus (.established, one culturalFreedoms.citizen .undetermined) == .undetermined
-#guard freedom.activeStatus (.established, one encourageCreativeWork.benefit) == .negated
+-- Actual holder identity and actual member observation are different.
+private def libertyQuery (person event : ObjectId) (scope : FactStatus)
+    (identity : ObjectId → ObjectId → ObjectId → FactStatus)
+    (observe : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :=
+  culturalFreedoms.freedomRule.query.evaluate (NormativeMemberCase.mk scope
+    ⟨person, fun _ _ => .undetermined, fun p kind country => identity p country kind⟩
+    .obj (fun frame member => (frame.predicate.bind fun act =>
+      member.value.map (observe event person act)).getD .undetermined))
+private def libertyStatus (status : FactStatus) :=
+  libertyQuery ⟨"person"⟩ ⟨"event"⟩ .established
+    (fun _ country kind => if country == culturalFreedoms.country &&
+      kind == culturalFreedoms.citizen then status else .undetermined)
+    (fun _ _ _ _ => .undetermined)
+#guard [FactStatus.established, .negated, .undetermined].all fun status =>
+  (libertyStatus status).toOption.any (fun (actual, _) => actual == status)
 
 #guard [encourageCreativeWork.education, encourageCreativeWork.science, encourageCreativeWork.technology,
     encourageCreativeWork.literature, encourageCreativeWork.art, encourageCreativeWork.otherUndertaking].all (fun field =>
@@ -285,15 +291,35 @@ open ScienceAndTechnology CultureAndHeritage
 #guard encourageCreativeWork.fields == [Education.developEducation.educationDomain,
   scienceAndTechnology.science, scienceAndTechnology.technicalCharacter, developCulture.literature,
   developCulture.art, encourageCreativeWork.otherUndertaking]
-#guard freedom.effect.2 == [scienceAndTechnology.research, culturalFreedoms.creation,
+#guard libertyMembers == [scienceAndTechnology.research, culturalFreedoms.creation,
   culturalFreedoms.otherCulturalActivity]
-#guard culturalFreedoms.freedomAt key.citizen key.work .established
+-- The modifiers are actual per-member qualifications, not merely an
+-- untyped list of heads. The other category remains culturally scoped.
+#guard freedom.effect.positions.any (fun position => position.contents.any (fun content =>
+  (content.argumentAt? .obj).any (fun arg =>
+    arg.nominalFrames.map (fun member => (member.head, member.qualifiers)) ==
+      [(culturalFreedoms.research, [culturalFreedoms.science]),
+       (culturalFreedoms.creation, [culturalFreedoms.literature, culturalFreedoms.art]),
+       (culturalFreedoms.otherCulturalActivity, [culturalFreedoms.culture])])))
+
+#guard (libertyQuery key.citizen key.work .established
   (fun person country kind => if person == key.citizen && country == GeneralPrinciple.stateNature.subject
     then one culturalFreedoms.citizen .established kind else .undetermined)
   (fun event person verb activity => if event == key.work && person == key.citizen &&
-    verb == culturalFreedoms.undertake && activity == scienceAndTechnology.research then .established else .undetermined) ==
-  [(scienceAndTechnology.research,.established,.established), (culturalFreedoms.creation,.established,.undetermined),
-    (culturalFreedoms.otherCulturalActivity,.established,.undetermined)]
+    verb == culturalFreedoms.undertake && activity == scienceAndTechnology.research then .established else .undetermined)).toOption.any
+  (fun (scope, positions) => scope == .established && positions.map (fun (kind, contents) =>
+    (kind, contents.map (List.map (fun report => (report.member.value, report.status))))) ==
+      [(.right, [[(some scienceAndTechnology.research,.established),
+        (some culturalFreedoms.creation,.undetermined),
+        (some culturalFreedoms.otherCulturalActivity,.undetermined)]])])
+-- A completely unrelated action or candidate is not made actual by the
+-- open wording. Its occurrence evidence cannot fill the enumerated roles.
+#guard (libertyQuery key.citizen key.work .established
+  (fun person country kind => if person == key.citizen && country == culturalFreedoms.country
+    then one culturalFreedoms.citizen .established kind else .undetermined)
+  (fun _ _ _ activity => if activity == ⟨"unrelated.activity"⟩ then .established else .undetermined)).toOption.any
+  (fun (scope, positions) => scope == .established &&
+    positions.all (fun (_, contents) => contents.all (fun reports => reports.all (·.status == FactStatus.undetermined))))
 
 private def otherCitizen : CreativeWorkKey := {key with citizen := ⟨"other"⟩}
 private def outcomes47 (who fieldWork usefulWork : CreativeWorkKey) (encouraged helped : FactStatus) :=
