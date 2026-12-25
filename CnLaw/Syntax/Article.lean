@@ -4849,7 +4849,8 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
     (path : Name := `inheritedRelation) (shared : Bool := false) (supporting : Bool := false)
     (inputs : Array Name := #[]) (scopeKey : Option Name := none) (governedGroup := false) (predicate := false)
     (subject : Option (TSyntax `ident) := none) (requirements : NameMap (Ident × Option (TSyntax `term)) := {})
-    (inRule : Bool := false) (ns : Name := .anonymous) (inheritedModifier := false) :
+    (inRule : Bool := false) (ns : Name := .anonymous) (inheritedModifier := false)
+    (linkedConditional : Bool := false) :
     MacroM (TSyntax `labelledTree × Array (List ConditionSlot)) := do
   let plain := fun (tree : MacroM (TSyntax `labelledTree)) => do
     return (← tree, (#[] : Array (List ConditionSlot)))
@@ -4941,6 +4942,7 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
   | `(articleIndentedLine| | $tag:ident ⟨$word⟩) => plain `(labelledTree| [$tag ⟨$word⟩])
   | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $exports:articlePhraseExport* $[($name:ident := $relation:term)]? $children:articleIndentedLine* $[, $review:term]?) => do
     let endpoints ← clauseEndpoints children
+    let linkedPremise := supporting && marks.any (·.getId == `conditional)
     let marks := if supporting then marks.filter (fun m => !([`conditional, `purpose].contains m.getId)) else marks
     let (modes, marks) := marks.partition (fun m => [`not, `all, `any].contains m.getId)
     let negate := modes[0]?.any (·.getId == `not)
@@ -4987,8 +4989,14 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
     -- not three separate authoring mechanisms. Do not extend the group
     -- to a trailing object or a free modifier.
     let localHeads := grouped && !explicit && directMemberSequence children
+    -- The conditional link itself declares a premise. Where that premise
+    -- has one unambiguous typed predicate, no redundant condition anchor
+    -- is needed. Explicit nested scopes or grouping keep their own plan.
+    let inferPremise := linkedPremise && !grouped && anchor.isNone &&
+      !explicit && !children.any (fun child => containsCondition child.raw)
     let selections ← children.mapIdxM fun i child => do
       if let some key := anchors[i]! then return #[key]
+      if inferPremise then return ← predicateInput head child
       if !grouped || nested[i]! then return #[]
       if localHeads then
         if coordinationSeparator child then return #[]
@@ -4999,6 +5007,8 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
       if explicit && (nested.any id || governedHead || child.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase ||
           child.raw[1].getId != head) then return #[]
       predicateInput head child
+    if inferPremise && selections.flatten.size != 1 then
+      Macro.throwErrorAt line "condition premise needs one predicate or an explicit grouping"
     let scopes := children.mapIdx fun i c =>
       -- Only predicate projections can distribute a shared modifier.
       -- Nominal qualifications remain operands in their own group.
@@ -5070,8 +5080,11 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
           (directSeparator parent children index)) mapping (parent :: ancestors) (path.num index)
         (governed.isSome && (directPhraseRelation child).isSome) (endpoints.any (·.2.1 == index))
         (if ownInput.isSome || nested[index]! then #[] else if inputs.isEmpty then selections[index]! else inputs) scopes[index]! (scopes.any Option.isSome)
-        (predicate || grouped || unary) (requirements := requirements) (inRule := inRule || sharedSubject || unary) (ns := ns)
+        (predicate || grouped || unary || endpoints.any (fun (role, support, _) =>
+          role.getId == `Clause.Linking.conditional && support == index)) (requirements := requirements) (inRule := inRule || sharedSubject || unary) (ns := ns)
         (inheritedModifier := clauseModifier && children.any directConjunct)
+        (linkedConditional := endpoints.any (fun (role, _, focus) =>
+          role.getId == `Clause.Linking.conditional && focus == index))
     let tree ← lowerPhraseTags tag marks (native.map Prod.fst)
     if grouped then
       for (_, parts) in native, c in children do
@@ -5188,6 +5201,15 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
             else conditionBinding mapping id expr
             let rule ← derivedConditionRule ns mapping id binding effect
             child ← `(model $[$generatedOutput:generatedModelOutput]? $id:ident := $rule => $child:term)
+        else if linkedConditional then
+          -- The focal model owns the linked supporting constituent. The
+          -- realized tree, rather than a second author expression, resolves
+          -- the condition scope through the same deriveRule entry.
+          let cls := mkIdentFrom id `CnLaw.Syntax.ConditionEvidence
+          let operand := mkIdentFrom id `CnLaw.Syntax.BoundCondition
+          let binding ← `((inferInstance : $cls ($operand → CnLaw.Organization.FactStatus)))
+          let rule ← derivedConditionRule ns mapping id binding value
+          child ← `(model $[$generatedOutput:generatedModelOutput]? $id:ident := $rule => $child:term)
         else if let some (_, group) := requirements.find? id.getId then
           let cls := mkIdentFrom id `CnLaw.Syntax.ConditionEvidence
           let withSubject := mkIdentFrom id `CnLaw.Syntax.ConditionEvidence.withSubject
@@ -6876,7 +6898,11 @@ private def ruleBindings (item : Syntax)
   let mut rules : NameSet := {}
   for part in item.topDown do
     unless part.isOfKind `CnLaw.Syntax.articleIndentedPhrase do continue
-    let `(articleIndentedLine| | $_:ident $[. $marks:ident]* $specs:articlePhraseExport* $_children:articleIndentedLine* $[, $_:term]?) := (⟨part⟩ : TSyntax `articleIndentedLine) | continue
+    let `(articleIndentedLine| | $_:ident $[. $marks:ident]* $specs:articlePhraseExport* $children:articleIndentedLine* $[, $_:term]?) := (⟨part⟩ : TSyntax `articleIndentedLine) | continue
+    if let some (role, _, focus) ← liftMacroM (clauseEndpoints children) then
+      if role.getId == `Clause.Linking.conditional then
+        for id in phraseModels children[focus]!.raw do
+          rules := rules.insert (mapping ++ id.getId)
     unless marks.any (fun m => [`all, `any].contains m.getId) do continue
     for spec in specs do
       if let `(articlePhraseExport| model $id:ident := $_:term) := spec then

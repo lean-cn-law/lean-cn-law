@@ -166,21 +166,39 @@ private def Assessment.group (op : ConditionGrouping) (head : Assessment)
   ⟨status, head.observations ++ rest.flatMap (·.observations),
     if status == .undetermined then head.pending ++ rest.flatMap (·.pending) else []⟩
 
-/-- Resolve a named condition occurrence in its actual source clause.
-Distinct occurrences may bind the same action identity and different
-participants. Never infer the participant from the action's name. -/
-private def ClauseTree.conditionActorAt (tree : ClauseTree Component) (key : Lean.Name) :
-    Except ConditionError (ObjectId × Objects.ObjectRef) := do
+/-- A condition observation is bound to a source occurrence and its own
+object. Arguments are the actual grammatical arguments of its enclosing
+clause, not invented legal relation roles. Missing typed referents remain
+unresolved; evidence providers cannot select them by a different node. -/
+structure BoundCondition where
+  occurrence : Lean.Name
+  object : ObjectId
+  arguments : List (UD.DepRel × Option Objects.ObjectRef)
+
+/-- Resolve one condition from the realized tree, independent of the
+evidence provider. A duplicate occurrence is not an unknown case fact. -/
+private def ClauseTree.boundCondition (tree : ClauseTree Component) (key : Lean.Name) :
+    Except ConditionError BoundCondition := do
   let [(path, action)] := tree.positionedSubtrees.filterMap (fun (path, node) =>
     if node.value.cat.conditionInput == some key then
       node.value.cat.conditionObject.map (path, ·)
     else none) | throw (.unresolvedInput key)
-  let some clause := tree.enclosingClauseAt? path | throw .invalidScope
-  let some roles := tree.argumentsAt? clause | throw .invalidScope
-  let [(_, subject)] := roles.filter (·.1 == .nsubj) | throw .missingOperand
-  let some node := tree.subtreeAt subject | throw .invalidScope
-  let some actor := node.value.cat.objectReferent | throw .missingOperand
-  return (action, actor)
+  let args ← match tree.enclosingClauseAt? path with
+    | none => pure []
+    | some clause => do
+      let some roles := tree.argumentsAt? clause | throw .invalidScope
+      roles.mapM fun (role, address) => do
+        let some node := tree.subtreeAt address | throw .invalidScope
+        return (role, node.value.cat.objectReferent)
+  return ⟨key, action, args⟩
+
+/-- The participant-aware specialization reads the same source binding.
+Distinct occurrences may bind one action identity and different actors. -/
+private def ClauseTree.conditionActorAt (tree : ClauseTree Component) (key : Lean.Name) :
+    Except ConditionError (ObjectId × Objects.ObjectRef) := do
+  let bound ← tree.boundCondition key
+  let [(_, some actor)] := bound.arguments.filter (·.1 == .nsubj) | throw .missingOperand
+  return (bound.object, actor)
 
 /-- Bind a source operand to its evidence reader before evaluating a case.
 An unsupported role fails resolution even when another branch would suffice. -/
@@ -245,6 +263,14 @@ instance : ConditionEvidence (ObjectId → FactStatus) where
   reader _ category _ := do
     let key ← category.conditionObject
     return fun facts => facts key
+
+/-- A provider may use the complete source binding, including multiple
+grammatical arguments or unresolved referents. The same key is used for
+generation, interpretation-specific query and returned observations. -/
+instance : ConditionEvidence (BoundCondition → FactStatus) where
+  reader source _ key := do
+    let operand ← (source.boundCondition key).toOption
+    return fun evidence => evidence operand
 
 /-- Participant-aware observations use exactly the same compilation and
 rule-query path as any other typed evidence. The case provider neither

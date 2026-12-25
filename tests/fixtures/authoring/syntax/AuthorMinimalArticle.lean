@@ -2490,6 +2490,78 @@ open CnLaw.Organization in
   (privateEvidence.syntax.compileBoundConditions (.single `premise (id : FactStatus → FactStatus))).toOption.any
     (fun plan => plan.evaluate .undetermined == .undetermined)
 
+-- A focal model automatically consumes its supporting conditional clause.
+-- The link itself establishes a single typed premise; no condition marker,
+-- manual rule function or occurrence list is needed.
+formalized_article linkedAuthorFixture retained_from .enacted2020 where
+  | S linkedAuthor source 131 "1"
+    | VERB
+      | S .conditional
+        | VERB
+          | VERB "A" =>
+              model ready : ObjectId := ⟨"fixture.ready"⟩ => { explanation := "Condition." }
+      | VERB model rule := NKind.duty
+        | VERB "B" =>
+            model action : ObjectId := ⟨"fixture.action"⟩ => { explanation := "Action." }
+
+open CnLaw.Organization in
+#guard [FactStatus.established, .negated, .undetermined].all fun status =>
+  linkedAuthor.rule.activeStatus (.established, fun observed =>
+    if observed.object == linkedAuthor.ready then status else .undetermined) == status
+
+-- Equal action identities in different linked clauses keep their actual
+-- grammatical subjects; the generated rule consumes those bindings.
+formalized_article linkedActorFixture retained_from .enacted2020 where
+  | S linkedActors source 131 "2"
+    | VERB
+      | S .conditional
+        | S
+          | PROPN "A" .nsubj =>
+              model actorA : ObjectRef := (.object ⟨"fixture.A"⟩) => { explanation := "First actor." }
+          | VERB "acts" =>
+              model actA : ObjectId := ⟨"fixture.sharedAction"⟩ => { explanation := "First action." }
+        | CCONJ "or" .any
+        | S .conj
+          | PROPN "B" .nsubj =>
+              model actorB : ObjectRef := (.object ⟨"fixture.B"⟩) => { explanation := "Second actor." }
+          | VERB "acts" =>
+              model actB : ObjectId := ⟨"fixture.sharedAction"⟩ => { explanation := "Second action." }
+      | VERB model rule := NKind.duty
+        | VERB "C" =>
+            model action : ObjectId := ⟨"fixture.focalAction"⟩ => { explanation := "Focal action." }
+
+open CnLaw.Organization in
+#guard linkedActors.rule.activeStatus (.established, fun observed =>
+  if observed.object == linkedActors.actB &&
+      observed.arguments.contains (.nsubj, some linkedActors.actorB) then
+    .established else .undetermined) == .established
+
+open CnLaw.Organization in
+#guard
+  let field : LegalModel.ClauseField linkedActors.model.Shape
+      (RulePair.Rule (FactStatus × (BoundCondition → FactStatus)) NKind FactStatus) :=
+    ⟨``linkedActors.rule, (·.rule)⟩
+  let reader : BoundCondition → FactStatus := fun observed =>
+    if observed.object == linkedActors.actB &&
+        observed.arguments.contains (.nsubj, some linkedActors.actorB) then
+      .established else .undetermined
+  (linkedActors.syntax.queryRule linkedActors.model field .established reader
+    (agreement := none)).toOption.any fun answer =>
+      answer.status == .established && answer.candidate.expected == .duty &&
+      answer.observations.map Prod.snd == [.undetermined, .established] &&
+      (answer.conditions? linkedActors.model linkedActors.syntax).isSome
+
+/-- error: condition premise needs one predicate or an explicit grouping -/
+#guard_msgs in
+formalized_article ambiguousLinkedAuthor retained_from .enacted2020 where
+  | S invalidLinked source 131 "3"
+    | VERB
+      | S .conditional
+        | VERB "A" => model a : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
+        | VERB "B" => model b : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Second." }
+      | VERB model rule := NKind.duty
+        | VERB "C" => model act : ObjectId := ⟨"fixture.act"⟩ => { explanation := "Target." }
+
 end CnLaw.AuthorMinimalArticle
 
 namespace CnLaw.MovingCitation
