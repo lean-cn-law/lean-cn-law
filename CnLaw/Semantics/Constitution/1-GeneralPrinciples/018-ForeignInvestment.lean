@@ -196,16 +196,14 @@ formalized_article article18
       | ADP .adjunction condition domesticPresence  -- AI 层级原文：介词短语·修饰｜在中国境内的
         , { description := "境内限定共用于三类组织。", adjunctDistribution := .distributive }
         | ADP "在"
-        | NOUN  -- AI 层级原文：名词短语｜中国境内
-          | PROPN "中国" =>
+        | NOUN model locatedIn := PropertyAttribution.mk  -- AI 层级原文：名词短语｜中国境内
+          | PROPN "中国" .compound =>
               model territory := stateNature.subject =>
                 { explanation := "与实际境内存在一同核对，不是合作相对方的国别。" }
           | NOUN "境内" =>
               model domesticPresence : ObjectId := ⟨"cn.constitution.art18.domesticPresence"⟩ =>
                 { explanation := "境内限定共用于三类组织。" }
-        | PART "的" =>
-            model locatedIn : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) := (fun subject property => ⟨subject, property⟩) =>
-              { explanation := "境内地点以中国为参照。" }
+        | PART "的", { explanation := "境内地点以中国为参照。", value := .fromSyntax }
       | NOUN .any  -- AI 层级原文：名词短语｜外国企业和其他外国经济组织以及中外合资经营的企业
         | NOUN condition foreignEnterprise  -- AI 层级原文：名词短语｜外国企业
           | ADJ "外国" =>
@@ -258,8 +256,8 @@ formalized_article article18
                 (ObjectId → ObjectId → ObjectId → FactStatus) →
                 FactStatus × FactStatus × FactStatus × FactStatus) :=
               (fun id placed kind =>
-                let place := entitiesComply.locatedIn entitiesComply.territory entitiesComply.domesticPresence
-                let atHome := placed id place.subject place.property
+                let place := entitiesComply.locatedIn
+                let atHome := placed id place.property place.subject
                 let enterprise := kind id entitiesComply.foreignEnterprise entitiesComply.foreignEnterpriseLink
                 let economicOrg := (kind id entitiesComply.otherForeignEconomicOrg entitiesComply.foreignOrganizationLink).and
                   (kind id entitiesComply.otherForeignEconomicOrg entitiesComply.organizationDomain)
@@ -532,6 +530,9 @@ private def scopedPermission (partnerLawfulness : FactStatus) :=
   [(.permission, permitInvestment.investment, .negated), (.permission, permitInvestment.cooperation, .established)]
 #guard scopedPermission .undetermined ==
   [(.permission, permitInvestment.investment, .negated), (.permission, permitInvestment.cooperation, .undetermined)]
+
+#guard entitiesComply.locatedIn.subject == entitiesComply.domesticPresence
+#guard entitiesComply.locatedIn.property == entitiesComply.territory
 
 private def jointHolder : ObjectId := ⟨"facts.joint-holder"⟩
 private def foreignPerson : ObjectId := ⟨"facts.foreign-person"⟩
