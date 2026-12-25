@@ -67,6 +67,78 @@
   },
   {
     "law_id": "cn_07_011",
+    "article": "69",
+    "module": "CnLaw.Semantics.Ecology.EnergySaving.MarketUseAndQuotaLiability",
+    "theorem": "CnLaw.Semantics.EnergySaving.MarketUseAndQuotaLiability.energy_referral_ground"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "70",
+    "module": "CnLaw.Semantics.Ecology.EnergySaving.MarketUseAndQuotaLiability",
+    "theorem": "CnLaw.Semantics.EnergySaving.MarketUseAndQuotaLiability.energy_market_measures"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "70",
+    "module": "CnLaw.Semantics.Ecology.EnergySaving.MarketUseAndQuotaLiability",
+    "theorem": "CnLaw.Semantics.EnergySaving.MarketUseAndQuotaLiability.energy_multiple_limits"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "70",
+    "module": "CnLaw.Semantics.Ecology.EnergySaving.MarketUseAndQuotaLiability",
+    "theorem": "CnLaw.Semantics.EnergySaving.MarketUseAndQuotaLiability.energy_positive_fine"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "70",
+    "module": "CnLaw.Semantics.Ecology.EnergySaving.MarketUseAndQuotaLiability",
+    "theorem": "CnLaw.Semantics.EnergySaving.MarketUseAndQuotaLiability.energy_multiple_edges"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "71",
+    "module": "CnLaw.Semantics.Ecology.EnergySaving.MarketUseAndQuotaLiability",
+    "theorem": "CnLaw.Semantics.EnergySaving.MarketUseAndQuotaLiability.energy_use_objects"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "71",
+    "module": "CnLaw.Semantics.Ecology.EnergySaving.MarketUseAndQuotaLiability",
+    "theorem": "CnLaw.Semantics.EnergySaving.MarketUseAndQuotaLiability.energy_use_exclusion"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "72",
+    "module": "CnLaw.Semantics.Ecology.EnergySaving.MarketUseAndQuotaLiability",
+    "theorem": "CnLaw.Semantics.EnergySaving.MarketUseAndQuotaLiability.energy_proposal_conditions"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "72",
+    "module": "CnLaw.Semantics.Ecology.EnergySaving.MarketUseAndQuotaLiability",
+    "theorem": "CnLaw.Semantics.EnergySaving.MarketUseAndQuotaLiability.energy_proposal_agreement"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "72",
+    "module": "CnLaw.Semantics.Ecology.EnergySaving.MarketUseAndQuotaLiability",
+    "theorem": "CnLaw.Semantics.EnergySaving.MarketUseAndQuotaLiability.energy_deadline_difference"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "72",
+    "module": "CnLaw.Semantics.Ecology.EnergySaving.MarketUseAndQuotaLiability",
+    "theorem": "CnLaw.Semantics.EnergySaving.MarketUseAndQuotaLiability.energy_expired_agreement"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "72",
+    "module": "CnLaw.Semantics.Ecology.EnergySaving.MarketUseAndQuotaLiability",
+    "theorem": "CnLaw.Semantics.EnergySaving.MarketUseAndQuotaLiability.energy_order_evidence"
+  },
+  {
+    "law_id": "cn_07_011",
     "article": "73",
     "module": "CnLaw.Semantics.Ecology.EnergySaving.CorrectionAndLiability",
     "theorem": "CnLaw.Semantics.EnergySaving.CorrectionAndLiability.energy_label_conduct"
