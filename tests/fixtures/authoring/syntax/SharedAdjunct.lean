@@ -1331,6 +1331,8 @@ formalized_article scopePayloadFixture retained_from .enacted2020 where
     | VERB as predicate
       | ADV "each" .advmod => model scope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
           { explanation := "An independently specified quantifier." }
+      | ADV "carefully" .advmod => model manner : ObjectId := ⟨"fixture.manner"⟩ =>
+          { explanation := "Manner, not quantification." }
       | VERB "act" => model act : ObjectId := ⟨"fixture.scopeAct"⟩ => { explanation := "Action." }
       | NOUN .obj
         | PART "what", { explanation := "Nominalizer.", value := .fromSyntax }
@@ -1342,8 +1344,11 @@ formalized_article scopePayloadFixture retained_from .enacted2020 where
     | VERB "act" .xcomp => model act : ObjectId := ⟨"fixture.modalAct"⟩ => { explanation := "Action." }
 
 #guard scopedPredicate.predicate.quantifierAt? .advmod == some .universal &&
-  (scopedPredicate.predicate.singleBindingAt? .advmod).any (fun scope =>
-    scope.value.isNone && scope.referent.isNone && scope.declaration == ``scopedPredicate.scope) &&
+  (scopedPredicate.predicate.singleBindingAt? .advmod).isNone &&
+  (scopedPredicate.predicate.quantifierBindingAt? .advmod).any (fun scope =>
+    scope.referent.isNone && scope.declaration == ``scopedPredicate.scope &&
+      (scopedPredicate.syntax.sourceBindingAt? scope.source).any (fun original =>
+        original.value.isNone && original.declaration == scope.declaration)) &&
   scopedPredicate.predicate.membersAt? .obj == some [scopedPredicate.capability]
 
 #guard modalScope.frame.modality? == some .duty && modalScope.frame.predicate.isNone &&
@@ -1357,3 +1362,22 @@ formalized_article scopePayloadFixture retained_from .enacted2020 where
   changed.components.map (·.text) == original.components.map (·.text) &&
     (changed.predicateFrameFor? ``scopedPredicate.predicate).any (fun frame =>
       frame.quantifierAt? .advmod == none && frame.quantifierAt? .amod == some .universal)
+
+-- Same text and native role but two separate typed occurrences is still
+-- ambiguous; do not deduplicate merely because both meanings agree.
+#guard
+  let original := scopedPredicate.syntax
+  let duplicated : ClauseTree ReviewTypeBinding := original.fold fun label children =>
+    let updated := match label with
+      | .terminal cat tok =>
+        if cat.fields.contains ``scopedPredicate.manner then
+          .terminal { cat with payloads := cat.payloads.map fun payload =>
+            if payload.declaration == some ``scopedPredicate.manner then
+              { payload with identity := none, meaning := some (.quantifier .universal) }
+            else payload } tok
+        else label
+      | _ => label
+    RoseTree.node updated children
+  original.components.map (·.text) == duplicated.components.map (·.text) &&
+    (duplicated.predicateFrameFor? ``scopedPredicate.predicate).any (fun frame =>
+      frame.quantifierAt? .advmod == none)

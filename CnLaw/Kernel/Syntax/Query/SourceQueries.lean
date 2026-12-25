@@ -298,24 +298,46 @@ def SourcePredicateFrame.clauseAt? (frame : SourcePredicateFrame) (role : UD.Dep
   let .clause _ := argument.value | none
   return argument.source
 
+/-- One argument may have several actual members, or one typed whole
+clause/dependent. Never reach into a dependent clause for a convenient value. -/
+def SourceArgumentBinding.bindings (argument : SourceArgumentBinding) :
+    List (SourceBinding (Option ObjectId)) :=
+  match argument.value with
+  | .nominal members => members
+  | .clause binding | .dependent binding => binding.toList
+
 /-- A whole clause may have its own explicit typed model. It is not the
 identity of an arbitrarily chosen lexical word inside the clause. -/
 def SourcePredicateFrame.singleBindingAt? (frame : SourcePredicateFrame) (role : UD.DepRel) :
     Option (SourceBinding (Option ObjectId)) := do
   let argument ← frame.argumentAt? role
-  match argument.value with
-  | .nominal [binding] => some binding
-  | .clause binding | .dependent binding => binding
-  | _ => none
+  let [binding] := argument.bindings | none
+  return binding
 
-/-- Read independent semantic payloads from their actual grammatical
-role. The query does not infer a quantifier from words or a normative kind
-from the existence of a predicate. -/
+/-- Select the unique bound value of the requested semantic type and
+actual role. Different kinds of modifier can share a syntactic dependency;
+two matching typed occurrences are ambiguous even if their values agree. -/
+def SourcePredicateFrame.meaningBindingAt? (frame : SourcePredicateFrame) (role : UD.DepRel)
+    (project : SourceAtomicMeaning → Option Value) : Option (SourceBinding Value) := do
+  let candidates := (frame.arguments.filter (·.role == role)).flatMap (·.bindings)
+  let [binding] := candidates.filterMap (fun binding => do
+    let meaning ← binding.meaning
+    let value ← project meaning
+    return ⟨binding.source, binding.declaration, binding.dependency, binding.semanticSlot,
+      binding.referent, value, binding.meaning⟩) | none
+  return binding
+
+/-- A quantifier comes from the actual typed payload, not a lexical guess
+or an accidental unique adverbial label. -/
+def SourcePredicateFrame.quantifierBindingAt? (frame : SourcePredicateFrame) (role : UD.DepRel) :
+    Option (SourceBinding LegalModel.ScopeQuantifier) :=
+  frame.meaningBindingAt? role (fun meaning => match meaning with
+    | .quantifier value => some value
+    | _ => none)
+
 def SourcePredicateFrame.quantifierAt? (frame : SourcePredicateFrame) (role : UD.DepRel) :
-    Option LegalModel.ScopeQuantifier := do
-  let binding ← frame.singleBindingAt? role
-  let some (.quantifier value) := binding.meaning | none
-  return value
+    Option LegalModel.ScopeQuantifier :=
+  (frame.quantifierBindingAt? role).map (·.value)
 
 def SourcePredicateFrame.modality? (frame : SourcePredicateFrame) : Option CnLaw.NKind := do
   let some (.modality value) := frame.headBinding.meaning | none
