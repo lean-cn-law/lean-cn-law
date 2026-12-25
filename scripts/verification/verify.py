@@ -33,10 +33,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from lean_module_path import module_name_for_path, project_modules_from_sources, source_path_for_module
-from verification.embedded_article_inventory import (
-    EARLY_ARTICLE_TESTS, RETAINED_ARTICLE_TESTS, REMAINING_ARTICLE_TESTS, SEMANTICS_TEST_ROOT,
+from verification.embedded_article_tests import (
+    SEMANTICS_TEST_ROOT, discover_embedded_articles, read_embedded_article_tests,
 )
-from verification.embedded_article_tests import read_embedded_article_tests
 
 
 def run_cmd(
@@ -749,13 +748,9 @@ def main(argv: list[str] | None = None) -> int:
     run_cmd(lean_cmd("lake env lean tests/fixtures/authoring/relations/AuthorRelationExample.lean"))
     run_cmd(lean_cmd("lake env lean tests/fixtures/authoring/relations/ScopedMembers.lean"))
     run_cmd(lean_cmd("lake build CnLawNormVerify.SyntaxStructure"))
-    for article in EARLY_ARTICLE_TESTS:
-        run_embedded_article(article)
     run_cmd(lean_cmd("lake env lean tests/fixtures/authoring/editions/EditionCommencementGaps.lean"))
-    for article in RETAINED_ARTICLE_TESTS:
-        run_embedded_article(article)
-    for article in REMAINING_ARTICLE_TESTS:
-        run_embedded_article(article)
+    for article in discover_embedded_articles(ROOT):
+        run_embedded_article(article.relative_to(ROOT / SEMANTICS_TEST_ROOT).as_posix())
     run_cmd(lean_cmd("lake env lean tests/fixtures/authoring/syntax/AuthorMinimalArticle.lean"))
     run_cmd([sys.executable, "scripts/verification/run_registered_audits.py"])
     run_cmd([sys.executable, "scripts/verification/run_registered_audits.py", "--tag", "source-concordance"])

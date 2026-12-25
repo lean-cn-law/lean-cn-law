@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from check_term_import_cycles import _read_snapshot_headers, header_imports
 from lean_module_path import module_name_for_path, source_path_for_module
 from sync_registry import is_semantics_test
-from verification.embedded_article_tests import read_embedded_article_tests
+from verification.embedded_article_tests import discover_embedded_articles, read_embedded_article_tests
 
 
 @dataclass(frozen=True)
@@ -29,15 +29,16 @@ class Audit:
 
 
 def registered_embedded_audits(*, root: Path = ROOT) -> list[Audit]:
-    registry = root / "scripts" / "verification" / "audit_cases.json"
+    """Optional audit routing is declared in the embedded suite itself."""
     audits = []
-    for entry in json.loads(registry.read_text(encoding="utf-8"))["embedded"]:
-        path = (root / entry["file"]).resolve()
-        if not path.is_relative_to(root / "CnLaw" / "Semantics") or path.suffix != ".lean":
-            raise ValueError(f"Embedded audit has an invalid source path: {entry['file']}")
-        audits.append(Audit(path, entry["tag"], embedded=True))
-    if len({audit.file for audit in audits}) != len(audits):
-        raise ValueError("An embedded audit may be registered only once")
+    for path in discover_embedded_articles(root):
+        body = read_embedded_article_tests(path)
+        header = next((line.strip() for line in body.splitlines() if line.strip()), "")
+        if header.startswith("-- @audit-tag "):
+            tag = header.removeprefix("-- @audit-tag ").strip()
+            if not tag:
+                raise ValueError(f"Missing embedded audit tag: {path.relative_to(root)}")
+            audits.append(Audit(path, tag, embedded=True))
     return audits
 
 

@@ -65,7 +65,7 @@ class AuthorPreflightChecks(unittest.TestCase):
     @patch.object(preflight, "run")
     @patch.object(preflight, "run_selected_embedded_article")
     def test_relative_aliases_preserve_term_checks_and_embedded_selection(self, embedded, run, _base):
-        path = preflight.ARTICLE_ROOT + preflight.ARTICLE_TESTS[0]
+        path = "CnLaw/Semantics/ExampleLaw/1-Intro/001-Scope.lean"
         aliases = [path, "./" + path, path.replace("/", "//")]
         with tempfile.TemporaryDirectory() as directory, patch.object(preflight, "ROOT", Path(directory)):
             article = Path(directory) / path
@@ -76,7 +76,7 @@ class AuthorPreflightChecks(unittest.TestCase):
                     self.assertEqual(preflight.main([alias]), 1)
             run.assert_not_called()
             embedded.assert_not_called()
-            article.write_text("-- No additional commands", encoding="utf-8")
+            article.write_text("def lemma := 1\n/- CNLAW-EMBEDDED-TESTS\n#guard true\nCNLAW-END-TESTS -/\n", encoding="utf-8")
             with patch.object(preflight, "test_imports", return_value=[]), patch.object(
                     preflight, "read_embedded_article_tests", return_value="import Init"):
                 self.assertEqual(preflight.main(aliases), 0)
@@ -84,12 +84,12 @@ class AuthorPreflightChecks(unittest.TestCase):
             embedded.assert_called_once_with(path)
 
     def test_selected_embedded_test_runs_with_original_line_numbers(self):
-        path = preflight.ARTICLE_ROOT + preflight.ARTICLE_TESTS[0]
+        path = "CnLaw/Semantics/ExampleLaw/1-Intro/001-Scope.lean"
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             article = root / path
             article.parent.mkdir(parents=True)
-            article.write_text(f"def lemma := 1\n{preflight.START}\n#guard false\n{preflight.END}\n",
+            article.write_text(f"def lemma := 1\n/- CNLAW-EMBEDDED-TESTS\n#guard false\nCNLAW-END-TESTS -/\n",
                                encoding="utf-8")
             with patch.object(preflight, "ROOT", root), patch.object(preflight.subprocess, "run") as run:
                 self.assertEqual(preflight.selected_embedded_articles({path}), [path])
@@ -136,8 +136,6 @@ class AuthorPreflightChecks(unittest.TestCase):
                 "import CnLawNational.N.ExampleLaw.S001.Part001\n"
                 "#guard true\nCNLAW-END-TESTS -/\n", encoding="utf8")
             with patch.object(preflight, "ROOT", root), \
-                    patch.object(preflight, "ARTICLE_ROOT", chapter), \
-                    patch.object(preflight, "REGISTERED_EMBEDDED_ARTICLES", {article}), \
                     patch.object(preflight, "baseline_sha", return_value="base"), \
                     patch.object(preflight, "check_term_dependencies"), \
                     patch("verification.article_boundary.check_article_boundary") as boundary, \
@@ -155,15 +153,18 @@ class AuthorPreflightChecks(unittest.TestCase):
                               read.call_args.kwargs["input"])
                 embedded.assert_called_once_with(article)
 
-    def test_unregistered_embedded_test_must_not_be_skipped(self):
-        path = preflight.ARTICLE_ROOT + "Example.lean"
+    def test_new_embedded_test_is_discovered_without_registration(self):
+        path = "CnLaw/Semantics/ExampleLaw/Example.lean"
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             article = root / path
             article.parent.mkdir(parents=True)
-            article.write_text(f"{preflight.START}\n#guard false\n{preflight.END}\n", encoding="utf-8")
-            with patch.object(preflight, "ROOT", root), self.assertRaisesRegex(ValueError, "not registered"):
-                preflight.selected_embedded_articles({path})
+            article.write_text(f"/- CNLAW-EMBEDDED-TESTS\n#guard false\nCNLAW-END-TESTS -/\n", encoding="utf-8")
+            with patch.object(preflight, "ROOT", root):
+                self.assertEqual(preflight.selected_embedded_articles({path}), [path])
+                article.write_text("/- CNLAW-EMBEDDED-TESTS\n#guard true\n", encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "expected exactly one"):
+                    preflight.selected_embedded_articles({path})
 
 
 if __name__ == "__main__":

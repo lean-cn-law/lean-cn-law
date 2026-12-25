@@ -1,10 +1,4 @@
 {
-  "embedded": [
-    {
-      "file": "CnLaw/Semantics/Constitution/StateInstitutions/NationalPeopleCongress/DeputyProtection.lean",
-      "tag": "norm-relations"
-    }
-  ],
   "external": {
     "source-concordance": [
       {

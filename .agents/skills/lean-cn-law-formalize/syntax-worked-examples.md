@@ -108,7 +108,7 @@ python scripts/query_terminology.py --index /path/to/terminology.json \
 `article36.reviewProjection.sentences` 的版别、款号和原文检查。要检查附着关系，导入后
 `open CnLaw.Syntax`，用[第三条文件末尾的嵌入回归](../../../CnLaw/Semantics/Constitution/1-GeneralPrinciples/003-StateOrganization.lean)的 `constituentSpans`。
 逐条测试沿用独立 Lean 文件的写法，先导入条文模块，再写断言。把测试放在条文文件末尾的 `/- CNLAW-EMBEDDED-TESTS` 和 `CNLAW-END-TESTS -/` 之间，两个标记各占一行。
-在 `scripts/verification/verify.py` 的宪法测试组登记 `run_embedded_article("2-FundamentalRightsAndDuties/036-ReligiousFreedom.lean")` 这样的调用。
+验证器按实际 EOF 测试标记自动发现全部法律模块，无需登记条文或依赖清单。
 可以单独运行这组测试；此入口先从实际测试导入解析并构建本仓库依赖。
 
 ```bash

@@ -1,28 +1,39 @@
 from pathlib import Path, PurePosixPath
 import unittest
+import tempfile
 
-from scripts.verification.embedded_article_inventory import (
-    ARTICLE_TESTS, SEMANTICS_TEST_ROOT,
-)
 from scripts.verification.run_registered_audits import registered_embedded_audits
-from scripts.verification.embedded_article_tests import END, START, extract_embedded_tests
+from scripts.verification.embedded_article_tests import (
+    END, START, SEMANTICS_TEST_ROOT, discover_embedded_articles, extract_embedded_tests,
+)
 
 
 class EmbeddedArticleTests(unittest.TestCase):
-    def test_registered_tests_cover_all_marked_files_once(self):
+    def test_discovery_includes_every_law_without_manual_registration(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            names = ["Constitution/1-Intro/001-New.lean", "OtherLaw/Sub/Example.lean"]
+            for name in names:
+                path = root / SEMANTICS_TEST_ROOT / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(f"import Init\n{START}\n#guard true\n{END}\n", encoding="utf-8")
+            tagged = root / SEMANTICS_TEST_ROOT / names[1]
+            tagged.write_text(f"{START}\n-- @audit-tag test-tag\n#guard true\n{END}\n", encoding="utf-8")
+            (root / SEMANTICS_TEST_ROOT / "Unmarked.lean").write_text("import Init\n", encoding="utf-8")
+            self.assertEqual(discover_embedded_articles(root),
+                [root / SEMANTICS_TEST_ROOT / name for name in names])
+            audits = registered_embedded_audits(root=root)
+            self.assertEqual([(audit.file, audit.tag) for audit in audits], [(tagged, "test-tag")])
+            tagged.write_text(f"{START}\n#guard true\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "expected exactly one"):
+                discover_embedded_articles(root)
+
+    def test_repository_marked_test_suites_are_valid(self):
         repository = Path(__file__).resolve().parents[3]
-        root = repository / SEMANTICS_TEST_ROOT
-        marked = []
-        for article in root.rglob("*.lean"):
-            source = article.read_text(encoding="utf-8")
-            lines = source.splitlines()
-            if START in lines or END in lines:
-                extract_embedded_tests(source)
-                marked.append(article.relative_to(root).as_posix())
-        scoped = [audit.file.relative_to(root).as_posix()
-                  for audit in registered_embedded_audits(root=repository)
-                  if audit.file.is_relative_to(root)]
-        self.assertCountEqual([*ARTICLE_TESTS, *scoped], marked)
+        paths = discover_embedded_articles(repository)
+        self.assertTrue(paths)
+        self.assertEqual(len(paths), len(set(paths)))
+        self.assertTrue(all(audit.file in paths for audit in registered_embedded_audits(root=repository)))
 
     def test_discover_actual_imports_including_wsl_paths(self):
         from scripts.lean_module_path import project_modules_from_sources

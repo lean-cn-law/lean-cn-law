@@ -15,8 +15,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from lean_module_path import module_name_for_path, project_modules_from_sources
 from verification.verify_all import resolve_commit
-from verification.embedded_article_inventory import ARTICLE_TESTS
-from verification.embedded_article_tests import END, START, read_embedded_article_tests
+from verification.embedded_article_tests import (
+    SEMANTICS_TEST_ROOT, has_embedded_test_marker, read_embedded_article_tests,
+)
 
 from verification.run_registered_audits import registered_audits
 from sync_registry import is_semantics_test
@@ -83,21 +84,15 @@ def run(*command: str) -> None:
     subprocess.run(command, cwd=ROOT, check=True)
 
 
-ARTICLE_ROOT = "CnLaw/Semantics/Constitution/"
-REGISTERED_EMBEDDED_ARTICLES = frozenset(ARTICLE_ROOT + name for name in ARTICLE_TESTS)
-
-
 def selected_embedded_articles(paths: set[str]) -> list[str]:
     result = []
     for path in sorted(paths):
-        if not (path.startswith(ARTICLE_ROOT) and path.endswith(".lean")):
+        if not (path.startswith(SEMANTICS_TEST_ROOT + "/") and path.endswith(".lean")):
             continue
-        if path in REGISTERED_EMBEDDED_ARTICLES:
+        source = (ROOT / path).read_text(encoding="utf-8")
+        if has_embedded_test_marker(source):
+            read_embedded_article_tests(ROOT / path)
             result.append(path)
-            continue
-        lines = (ROOT / path).read_text(encoding="utf-8").splitlines()
-        if START in lines or END in lines:
-            raise ValueError(f"{path}: embedded tests are not registered for verification")
     return result
 
 

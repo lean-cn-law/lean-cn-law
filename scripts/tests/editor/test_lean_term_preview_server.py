@@ -29,8 +29,7 @@ class EmbeddedPreviewTests(unittest.TestCase):
                       f"  | S clause\n    | NOUN \"例\"\n\n{START}\n"
                       f"import {owner}\nimport {support}\n#guard true\n{END}\n").replace("\n", "\r\n")
             buffer = PreviewBuffer("import Provider\r\n" + source, 0, 1)
-            with patch("embedded_test_preview.REGISTERED", {relative}):
-                live = with_tests(root, relative, buffer)
+            live = with_tests(root, relative, buffer)
         self.assertGreater(live.helper_lines, 0)
         self.assertNotIn(START, live.text)
         self.assertNotIn(END, live.text)
@@ -66,13 +65,13 @@ class EmbeddedPreviewTests(unittest.TestCase):
                              ["-- @audit-support", "-- import CnLaw.Decoy", "def bridge := 1",
                               "def first := bridge", "def second := bridge"])
 
-    def test_only_registered_and_well_formed_blocks(self):
-        from embedded_test_preview import with_tests, START, END, REGISTERED
+    def test_only_marked_and_well_formed_semantics_blocks(self):
+        from embedded_test_preview import with_tests, START, END
 
         broken = PreviewBuffer(START + "\n#guard false\n" + END, 0, 0)
         self.assertIs(with_tests(self.root, "CnLaw/Other.lean", broken), broken)
         with self.assertRaisesRegex(ValueError, "expected one test import"):
-            with_tests(self.root, next(iter(REGISTERED)), broken)
+            with_tests(self.root, "CnLaw/Semantics/ExampleLaw/New.lean", broken)
 
     root = Path(__file__).resolve().parents[3]
 

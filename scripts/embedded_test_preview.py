@@ -1,13 +1,12 @@
-"""Elaborate registered EOF tests in the editor's unsaved Lean document."""
+"""Elaborate marked EOF tests in the editor's unsaved Lean document."""
 
 from pathlib import Path, PurePosixPath
 
 from check_term_import_cycles import PreviewBuffer, import_insertion
 from lean_module_path import module_name_for_path, source_path_for_module, valid_module_name
-from verification.embedded_article_inventory import ARTICLE_TESTS, SEMANTICS_TEST_ROOT
-from verification.embedded_article_tests import START, END, extract_embedded_tests
-
-REGISTERED = {f"{SEMANTICS_TEST_ROOT}/{name}" for name in ARTICLE_TESTS}
+from verification.embedded_article_tests import (
+    SEMANTICS_TEST_ROOT, START, END, extract_embedded_tests, has_embedded_test_marker,
+)
 
 
 def _imports(lines: list[str]) -> list[str]:
@@ -71,7 +70,8 @@ def _test_imports(root: Path, owner: str, modules: list[str]) -> tuple[list[str]
 
 
 def with_tests(root: Path, relative: str, buffer: PreviewBuffer) -> PreviewBuffer:
-    if relative not in REGISTERED:
+    if not (relative.startswith(SEMANTICS_TEST_ROOT + "/") and relative.endswith(".lean")
+            and has_embedded_test_marker(buffer.text)):
         return buffer
     extract_embedded_tests(buffer.text)
     lines = buffer.text.splitlines(keepends=True)

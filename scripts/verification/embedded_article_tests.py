@@ -3,6 +3,7 @@
 from pathlib import Path
 import sys
 
+SEMANTICS_TEST_ROOT = "CnLaw/Semantics"
 START = "/- CNLAW-EMBEDDED-TESTS"
 END = "CNLAW-END-TESTS -/"
 
@@ -53,11 +54,27 @@ def read_embedded_article_tests(path: Path) -> str:
         raise ValueError(f"{path}: {error}") from error
 
 
+def has_embedded_test_marker(source: str) -> bool:
+    """A partial marker also requires validation; it must not be silently skipped."""
+    lines = source.splitlines()
+    return START in lines or END in lines
+
+
+def discover_embedded_articles(root: Path) -> list[Path]:
+    """Discover every marked semantic source, validating the exact EOF block."""
+    paths = []
+    for path in sorted((root / SEMANTICS_TEST_ROOT).rglob("*.lean")):
+        source = path.read_text(encoding="utf-8")
+        if has_embedded_test_marker(source):
+            read_embedded_article_tests(path)
+            paths.append(path)
+    return paths
+
+
 if __name__ == "__main__":
     if len(sys.argv) == 3 and sys.argv[1] == "--verify":
         root = Path(__file__).resolve().parents[2]
         sys.path.insert(0, str(root / "scripts"))
-        from verification.embedded_article_inventory import SEMANTICS_TEST_ROOT
         from verification.verify import run_embedded_article
         article = Path(sys.argv[2]).resolve()
         try:

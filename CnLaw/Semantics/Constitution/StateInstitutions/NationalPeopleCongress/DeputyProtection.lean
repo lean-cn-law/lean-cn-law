@@ -87,6 +87,7 @@ example (measure : Measure) (presidium committee : FactStatus) :
 end CnLaw.Semantics.Constitution.DeputyProtection
 
 /- CNLAW-EMBEDDED-TESTS
+-- @audit-tag norm-relations
 import CnLawNormVerify.Comparison
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyProtection
 import CnLawNational.N.Constitution.S001.Part002
@@ -99,7 +100,8 @@ namespace Article74ConditionAdvisory
 open CnLaw NormSemanticsPilot CnLaw.Semantics.Constitution.DeputyProtection
 
 private def snapshot : Snapshot :=
-  ⟨"cn_01_001", "2018-03-11", [CnLawNational.N.Constitution.S001.i_158], []⟩
+  { law := "cn_01_001", edition := "2018-03-11",
+    items := [CnLawNational.N.Constitution.S001.i_158] }
 
 private def decodePolarity : List String → Option (Bool × Bool)
   | [sitting, recess] => do
