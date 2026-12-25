@@ -49,6 +49,22 @@
 
 实际的第037条第二款采用同一机制，保留三条择一授权路径和独立执行条件。由 [通用作者夹具](../../../tests/fixtures/authoring/syntax/AuthorMinimalArticle.lean) 与 [共用查询夹具](../../../tests/fixtures/authoring/syntax/SharedAdjunct.lean) 验证生成规则、实际查询、同一行为不同主体、错角色及反向挂接。低层 `withClauseLink` 只供构造和测试实际节点，不应要求正式条文重复手写位置。
 
+## 具名从句的直接论元
+
+对于有明确且唯一的主语、谓语、宾语的直接从句，`as` 可以直接命名这一框架，不再手写三元组：
+
+```lean
+| S as frame
+  | NOUN "target" .obj =>
+      model target : ObjectId := ⟨"fixture.target"⟩ => { explanation := "宾语。" }
+  | NOUN "agent" .nsubj =>
+      model agent : ObjectId := ⟨"fixture.agent"⟩ => { explanation := "主语。" }
+  | VERB "act" =>
+      model act : ObjectId := ⟨"fixture.act"⟩ => { explanation := "谓语。" }
+```
+
+由真实语法标记派生 `frame.subject`、`frame.predicate`、`frame.object`；即使改变词序也不会改变论元绑定。这只是直接句法框架，主语不总是法律行为人，不能自动解释为权利、义务或个案事实。嵌套、多个候选、缺失论元和不同版次变更仍须依实际结构解决，不能靠顺序猜测。通用夹具同时验证固定与保留版次的框架及错挂接。
+
 ## 让条件真正参与模型
 
 人工例句「凭证齐备且在有效期内，机关受理申请。」里，分别声明两个东西：**条件判断**和**主体、行为、对象组成的关系**。只登记三个标识，还不能回答「哪一个机关、以什么关系、对应哪一类事项」。

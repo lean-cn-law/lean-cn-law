@@ -2613,6 +2613,43 @@ formalized_article movingExample retained_from .enacted2020 source 51 where
   | S referringItem source "3"
     | NOUN "Y" => model direct := subjectItem.item => { explanation := "Same object." }
 
+-- An ordinary syntactic frame is bound by grammatical role, not token order.
+-- The same type-directed composition applies to fixed and retained source.
+formalized_article roleFrameFixture retained_from .enacted2020 where
+  | S reorderedFrame source 55 "1"
+    | S as frame
+      | NOUN "target" .obj => model target : ObjectId := ⟨"fixture.target"⟩ => { explanation := "Target." }
+      | NOUN "agent" .nsubj => model agent : ObjectId := ⟨"fixture.agent"⟩ => { explanation := "Subject." }
+      | VERB "act" => model act : ObjectId := ⟨"fixture.act"⟩ => { explanation := "Predicate." }
+
+#guard reorderedFrame.frame.subject == reorderedFrame.agent &&
+  reorderedFrame.frame.predicate == reorderedFrame.act &&
+  reorderedFrame.frame.object == reorderedFrame.target
+
+formalized_article retainedRoleFrameFixture retained_from .enacted2020 source 56 where
+  | S retainedFrame source "1" retained_from .enacted2020 through .enacted2020
+      source "2" retained_from .amended2021
+      ({ conclusion := "One role-bound predicate.", scopeNote := "Retain the source roles.",
+         value := some frame })
+    | S as frame
+      | NOUN "target" .obj => model target : ObjectId := ⟨"fixture.target"⟩ => { explanation := "Target." }
+      | VERB "act" => model act : ObjectId := ⟨"fixture.act"⟩ => { explanation := "Predicate." }
+      | NOUN "agent" .nsubj => model agent : ObjectId := ⟨"fixture.agent"⟩ => { explanation := "Subject." }
+
+#guard [.enacted2020, .amended2021].all fun edition =>
+  (retainedFrame.modelAt edition).any fun result =>
+    result.expected.subject == ⟨"fixture.agent"⟩ &&
+    result.expected.predicate == ⟨"fixture.act"⟩ &&
+    result.expected.object == ⟨"fixture.target"⟩
+
+#guard ((retainedFrame.retainedSyntax .amended2021).join).any fun selected =>
+  let wrongTarget := selected.fold fun label children =>
+    let tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .obj then tree.withDependency .nsubj else tree
+  (retainedFrame.retainedSource.evaluate .amended2021 selected).isSome &&
+    (retainedFrame.retainedSource.evaluate .amended2021 wrongTarget).isNone
+
+
 -- The unnamed coordination supplies the same model operand across editions.
 -- Only the members actually present in the edition's tree are read.
 formalized_article changingMembers retained_from .enacted2020 where

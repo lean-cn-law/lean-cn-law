@@ -4551,6 +4551,14 @@ private partial def predicateInput (head : Name) (line : TSyntax `articleIndente
     return nested.flatten
   | _ => return #[]
 
+/-- The overt arguments of a two-argument predicate. These are syntactic
+positions, not a claim that the subject is always the legal actor. -/
+structure PredicateArguments (Subject Predicate Object : Type) where
+  subject : Subject
+  predicate : Predicate
+  object : Object
+  deriving BEq, Repr
+
 /-- Only operand types with a canonical interpretation compose implicitly.
 For example, two natural numbers alone do not select a comparison. -/
 class PhraseComposition (Input Operator : Type) (Result : outParam Type) where
@@ -4624,16 +4632,38 @@ private def unnamedCoordination? (line : TSyntax `articleIndentedLine) :
     marks.all (fun mark => ![`any, `all, `not].contains mark.getId) && directMemberSequence children)
   return (tag, window, children)
 
+/-- A direct clause with an explicit subject, verb and object supplies
+operands by grammatical role, not by surface order. Ambiguous or embedded
+arguments must be resolved by the ordinary clause mechanism instead. -/
+private def directClauseOrder? (children : Array (TSyntax `articleIndentedLine)) :
+    Option (Array Nat) := do
+  let members := children.toList.zipIdx.filter fun (node, _) => !coordinationSeparator node
+  guard (members.length == 3)
+  let role := fun (node : TSyntax `articleIndentedLine) =>
+    match node with
+    | `(articleIndentedLine| | $pos:ident $_:str $[. $dep:ident]? $[export_term $_:ident]? => $_:term) =>
+      if dep.isNone && pos.getId == `VERB then some `predicate
+      else dep.map (·.getId)
+    | `(articleIndentedLine| | $_:ident $[. $marks:ident]* $_:articlePhraseExport* $_:articleIndentedLine* $[, $_:term]?) =>
+      if let #[mark] := marks then some mark.getId else none
+    | _ => none
+  let one := fun key => do
+    let [(_, index)] := members.filter (fun (node, _) => role node == some key) | none
+    some index
+  return #[← one `nsubj, ← one `predicate, ← one `obj]
+
 /-- Compose immediate models only. A single adjunct and its head bind
 in head–modifier order independently of their surface order. -/
 private def fixedApplication (mapping : Name) (op : TSyntax `term)
     (children : Array (TSyntax `articleIndentedLine)) (subject : Option (TSyntax `ident))
-    (selected : Std.HashMap Nat (TSyntax `term) := {}) : MacroM (TSyntax `term) := do
+    (selected : Std.HashMap Nat (TSyntax `term) := {}) (clause : Bool := false) : MacroM (TSyntax `term) := do
   unless op.raw.isIdent && children.size >= 2 do
     Macro.throwErrorAt op "expected a function on direct named operands"
   let mut args := #[]
   let mut seen : NameSet := {}
-  for i in [:children.size] do
+  let roleOrder := if clause then directClauseOrder? children else none
+  let order := roleOrder.getD (Array.range children.size)
+  for i in order do
     let line := children[i]!
     if let `(articleIndentedLine| | $_:ident $_:str , $_:term) := line then continue
     if let some value := selected[i]? then
@@ -5189,6 +5219,12 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
           fixedCoordination mapping id children (fun c => do
             if let some key ← conditionAnchor? c then return #[mkIdentFrom c key]
             memberBindings c) target
+        else if tag.getId == `S && (directClauseOrder? children).isSome then
+          let op ← `(PredicateArguments.mk)
+          let frame ← fixedApplication mapping op children none (clause := true)
+          match target with
+          | none => pure frame
+          | some ty => `(($frame : $ty))
         else fixedNominalGroup mapping id tag (governed.getD children) target
         if observed then
           unless grouping.isSome do Macro.throwErrorAt id "missing collection grouping"
@@ -5284,7 +5320,7 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
             | some _ => pure value
             | none => do
               unless exports.size == 1 do Macro.throwErrorAt spec "ambiguous phrase operation"
-              fixedApplication mapping value children (if tag.getId == `VERB then subject else none)
+              fixedApplication mapping value children (if tag.getId == `VERB then subject else none) (clause := tag.getId == `S)
           let resultType ← nodeValueType ty application
           child ← `(model $[$generatedOutput:generatedModelOutput]? $id:ident : $resultType := $application => $child:term)
       | _ => Macro.throwErrorAt spec "invalid phrase term export"
@@ -5607,7 +5643,15 @@ private partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articl
       -- A stable coordination inside a changing sentence still has the
       -- same member boundaries as a fixed sentence. Compose its checked
       -- locals instead of flattening multi-word members into one list.
-      if inlineModel && windows.isEmpty && !containsVersionedNode line.raw &&
+      if inlineModel && tag.getId == `S && !children.any (fun c => containsVersionedNode c.raw) &&
+          (directClauseOrder? children).isSome then
+        let op ← `(PredicateArguments.mk)
+        let frame ← fixedApplication .anonymous op children none (clause := true)
+        let value ← match operandType with
+          | none => pure frame
+          | some ty => `(($frame : $ty))
+        bindings := bindings.push ⟨id, some value, selectedMembers (), windows, false, none, #[]⟩
+      else if inlineModel && windows.isEmpty && !containsVersionedNode line.raw &&
           children.any directConjunct then
         let value ← fixedCoordination .anonymous id children
           (target := if numbered then none else operandType)
@@ -5637,7 +5681,7 @@ private partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articl
                     pure (mkIdentFrom child (← MonadQuotation.addMacroScope `selectedMembers))
                   bindings := bindings.push (← selectedCoordination groupId members groupWindows)
                   selected := selected.insert i ⟨groupId.raw⟩
-            fixedApplication .anonymous rhs children none selected
+            fixedApplication .anonymous rhs children none selected (clause := tag.getId == `S)
           else pure rhs
         | some ty => `(($rhs : $ty))
       let members := selectedMembers () ++ (bindings.extract start bindings.size).map (·.name.getId)

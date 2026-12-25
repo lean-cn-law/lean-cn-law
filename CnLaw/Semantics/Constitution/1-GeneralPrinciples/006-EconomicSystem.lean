@@ -159,7 +159,7 @@ formalized_article article6
               { explanation := "本句以「人剥削人的制度」为对象，不由此推断个案没有剥削事实。" }
         | NOUN  -- AI 层级原文：名词短语｜人剥削人的制度
           | S .acl  -- AI 层级原文：从句｜人剥削人的
-            | S model exploitationRoles := (exploiterKind, exploitedKind, exploitationAct)
+            | S as exploitationRoles
               -- AI 层级原文：从句｜人剥削人
               | NOUN "人" .nsubj =>
                   model exploiterKind : ObjectRef := (.category CnLaw.Objects.RelationClaims.identitySystem CnLaw.Objects.RelationClaims.Category.person) =>
@@ -442,7 +442,7 @@ private def archiveSupport (archive : CnLaw.LawSource.PrintedSentenceIndex) :=
 
 #guard editions.all fun edition =>
   (publicOwnershipPrinciples.modelAt edition).any fun model =>
-    let ((ideology, owner), (abolish, system, (subject, object, act)),
+    let ((ideology, owner), (abolish, system, ⟨subject, act, object⟩),
          (implement, principle, (scope, contribute, ability), (basis, distribute))) := model.expected
     ideology == GeneralPrinciple.stateNature.ideology &&
     owner == publicOwnershipFoundation.publicOwnership &&
