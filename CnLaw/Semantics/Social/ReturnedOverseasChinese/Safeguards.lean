@@ -833,22 +833,17 @@ example :
   art19p2WorkerMapping.statement .right "归侨、侨眷职工"
     (decode := art19p2WorkerMapping.decodeWrapped "归侨、侨眷职工")
 
+/-- 第27条第1款上游 N 记录（`S003.i_40[0]`）将分号后应由非法侵占人承担的“造成损失的，依法承担赔偿责任”
+一并归于主体“有关主管部门”，存在跨分号民事赔偿义务主体倒置缺陷；仅保留逐字原文映射，不建立 `@[norm_projection]`。 -/
 @[legal_model] def art27p1RestitModel : LegalModel (List SafeguardsNormClause) :=
   restitution.reading.source.literalModel
     "违反第13条非法侵占归侨、侨眷在国内私有房屋的，有关主管部门应当责令退还，造成损失依法承担赔偿责任。"
-    "仅核对第27条第1款非法侵占私房法律责任。"
+    "仅作第27条第1款逐字原文映射；上游 `S003.i_40[0]` 将侵占人赔偿责任错归有关主管部门，不伪造投影。"
     [.art27p1HousingIllegalOccupationLiability]
 
 @[legal_model] def art27p1RestitMapping : LegalModel.EnumerationMapping art27p1RestitModel :=
   art27p1RestitModel.mapSingleExplicit
     "违反本法第十三条规定，非法侵占归侨、侨眷在国内私有房屋的，有关主管部门应当责令退还；造成损失的，依法承担赔偿责任"
     [.art27p1HousingIllegalOccupationLiability]
-
-@[norm_projection] def art27p1RestitProjection : LegalModel.EnumerationProjection art27p1RestitModel :=
-  art27p1RestitMapping.statement .penalty "有关主管部门"
-    (decode := art27p1RestitMapping.decodeExact
-      "责令退还非法侵占的房屋；造成损失的，依法承担赔偿责任"
-      "违反本法第十三条规定，非法侵占归侨、侨眷在国内私有房屋的，有关主管部门应当责令退还；造成损失的，依法承担赔偿责任")
-    (prerequisites := ["违反本法第十三条规定", "非法侵占归侨、侨眷在国内私有房屋"])
 
 end CnLaw.Semantics.ReturnedOverseasChinese.Safeguards

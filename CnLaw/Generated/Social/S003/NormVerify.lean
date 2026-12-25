@@ -155,14 +155,6 @@ def NormSemanticsPilot.snapshot_cn_06_003 : CnLawNormVerify.Snapshot :=
     CnLaw.Semantics.ReturnedOverseasChinese.Safeguards.art19p2WorkerProjection
     NormSemanticsPilot.snapshot_cn_06_003)
 
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.ReturnedOverseasChinese.Safeguards","key":["cn_06_003","2009-08-27",27,0,"1","违反本法第十三条规定，非法侵占归侨、侨眷在国内私有房屋的，有关主管部门应当责令退还；造成损失的，依法承担赔偿责任。","List CnLaw.Semantics.ReturnedOverseasChinese.Safeguards.SafeguardsNormClause","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.ReturnedOverseasChinese.Safeguards.art27p1RestitModel
-    CnLaw.Semantics.ReturnedOverseasChinese.Safeguards.art27p1RestitProjection
-    NormSemanticsPilot.snapshot_cn_06_003)
-
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.ReturnedOverseasChinese.Safeguards","key":["cn_06_003","2009-08-27",2,0,"1","归侨是指回国定居的华侨。华侨是指定居在国外的中国公民。","List CnLaw.Semantics.ReturnedOverseasChinese.Safeguards.SafeguardsNormClause","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -451,14 +443,6 @@ def NormSemanticsPilot.snapshot_cn_06_003 : CnLawNormVerify.Snapshot :=
     CnLaw.Semantics.Social.ReturnedOverseasChinese.WelfareAndRights.art1p1Projection
     NormSemanticsPilot.snapshot_cn_06_003)
 
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.ReturnedOverseasChinese.RemediesAndEnactment","key":["cn_06_003","2009-08-27",26,0,"1","违反本法第九条第一款规定，非法占用安置归侨的农场、林场合法使用的土地，有关主管部门应当责令退还；造成损失的，依法承担赔偿责任。","List CnLaw.Semantics.Social.ReturnedOverseasChinese.RemediesAndEnactment.RemediesAndEnactmentNormClause","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Social.ReturnedOverseasChinese.RemediesAndEnactment.art26p1LandModel
-    CnLaw.Semantics.Social.ReturnedOverseasChinese.RemediesAndEnactment.art26p1LandProjection
-    NormSemanticsPilot.snapshot_cn_06_003)
-
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.ReturnedOverseasChinese.RemediesAndEnactment","key":["cn_06_003","2009-08-27",24,0,"1","国家机关工作人员玩忽职守或者滥用职权，致使归侨、侨眷合法权益受到损害的，其所在单位或者上级主管机关应当责令改正或者给予行政处分；","List CnLaw.Semantics.Social.ReturnedOverseasChinese.RemediesAndEnactment.RemediesAndEnactmentNormClause","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -529,14 +513,6 @@ def NormSemanticsPilot.snapshot_cn_06_003 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.ReturnedOverseasChinese.art20p2BenefitModel
     CnLaw.Semantics.ReturnedOverseasChinese.art20p2BenefitProjection
-    NormSemanticsPilot.snapshot_cn_06_003)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.ReturnedOverseasChinese.Settlement","key":["cn_06_003","2009-08-27",28,0,"1","违反本法第二十条第二款规定，停发、扣发、侵占或者挪用出境定居的归侨、侨眷的离休金、退休金、退职金、养老金的，有关单位或者有关主管部门应当责令补发，并依法给予赔偿；对直接负责的主管人员和其他直接责任人员，依法给予行政处分；构成犯罪的，依法追究刑事责任。","List CnLaw.Semantics.ReturnedOverseasChinese.SettlementNormClause","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.ReturnedOverseasChinese.art28p1Model
-    CnLaw.Semantics.ReturnedOverseasChinese.art28p1Projection
     NormSemanticsPilot.snapshot_cn_06_003)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.ReturnedOverseasChinese.Settlement","key":["cn_06_003","2009-08-27",20,0,"1","经批准出境定居的，任何组织或者个人不得损害其合法权益。","List CnLaw.Semantics.ReturnedOverseasChinese.SettlementNormClause","enumeration"]}

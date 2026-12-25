@@ -607,23 +607,18 @@ example :
       "任何组织或者个人侵害归侨、侨眷的合法权益，造成归侨、侨眷财产损失或者其他损害的，依法承担民事责任；构成犯罪的，依法追究刑事责任")
     (prerequisites := ["侵害归侨、侨眷的合法权益", "造成归侨、侨眷财产损失或者其他损害"])
 
+/-- 第26条第1款上游 N 记录（`S003.i_39[0]`）将分号后应由非法占用人承担的“造成损失的，依法承担赔偿责任”
+一并归于主体“有关主管部门”，存在跨分号民事赔偿义务主体倒置缺陷；仅保留逐字原文映射，不建立 `@[norm_projection]`。 -/
 @[legal_model] def art26p1LandModel : LegalModel (List RemediesAndEnactmentNormClause) :=
   art26LandOccupation.reading.source.literalModel
     "违反本法第9条第1款规定非法占用安置归侨的农场、林场合法使用的土地，有关主管部门应当责令退还，造成损失依法承担赔偿责任。"
-    "仅核对第26条第1款非法占用土地法律责任。"
+    "仅作第26条第1款逐字原文映射；上游 `S003.i_39[0]` 将非法占用人赔偿责任错归有关主管部门，不伪造投影。"
     [.art26p1LandOccupationLiability]
 
 @[legal_model] def art26p1LandMapping : EnumerationMapping art26p1LandModel :=
   art26p1LandModel.mapSingleExplicit
     "违反本法第九条第一款规定，非法占用安置归侨的农场、林场合法使用的土地，有关主管部门应当责令退还；造成损失的，依法承担赔偿责任"
     [.art26p1LandOccupationLiability]
-
-@[norm_projection] def art26p1LandProjection : EnumerationProjection art26p1LandModel :=
-  art26p1LandMapping.statement .penalty "有关主管部门"
-    (decode := art26p1LandMapping.decodeExact
-      "责令退还非法占用的土地；造成损失的，依法承担赔偿责任"
-      "违反本法第九条第一款规定，非法占用安置归侨的农场、林场合法使用的土地，有关主管部门应当责令退还；造成损失的，依法承担赔偿责任")
-    (prerequisites := ["违反本法第九条第一款规定", "非法占用安置归侨的农场、林场合法使用的土地"])
 
 @[legal_model] def art29p1ScModel : LegalModel (List RemediesAndEnactmentNormClause) :=
   art29ImplementingMakers.reading.source.literalModel

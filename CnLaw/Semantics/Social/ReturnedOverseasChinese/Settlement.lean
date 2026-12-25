@@ -384,23 +384,17 @@ example :
     (decode := art20p2BenefitMapping.decodeWrapped "离休、退休、退职的归侨、侨眷职工出境定居的，其")
     (prerequisites := ["出境定居"])
 
+/-- 第28条第1款上游 N 记录（`S003.i_41[0]`）将分号后属司法机关管辖的“构成犯罪的，依法追究刑事责任”
+一并归于主体“有关单位或者有关主管部门”，存在跨分号主体错合并缺陷；仅保留逐字原文映射，不建立 `@[norm_projection]`。 -/
 @[legal_model] def art28p1Model : LegalModel (List SettlementNormClause) :=
   art28.literalModel
     "违反第20条第2款停发、扣发、侵占或者挪用出境定居归侨侨眷四类待遇的，触发责令补发赔偿、行政处分与犯罪追刑。"
-    "仅核对第28条第1款法律责任。"
+    "仅作第28条第1款逐字原文映射；上游 `S003.i_41[0]` 将刑事追责错误合并至有关单位或者有关主管部门，不伪造投影。"
     [.art28p1BenefitInterferenceLiability]
 
 @[legal_model] def art28p1Mapping : LegalModel.EnumerationMapping art28p1Model :=
   art28p1Model.mapSingleExplicit
     "违反本法第二十条第二款规定，停发、扣发、侵占或者挪用出境定居的归侨、侨眷的离休金、退休金、退职金、养老金的，有关单位或者有关主管部门应当责令补发，并依法给予赔偿；对直接负责的主管人员和其他直接责任人员，依法给予行政处分；构成犯罪的，依法追究刑事责任"
     [.art28p1BenefitInterferenceLiability]
-
-@[norm_projection] def art28p1Projection : LegalModel.EnumerationProjection art28p1Model :=
-  art28p1Mapping.statement .penalty "有关单位或者有关主管部门"
-    (decode := art28p1Mapping.decodeExact
-      "责令补发，并依法给予赔偿；对直接负责的主管人员和其他直接责任人员依法给予行政处分；构成犯罪的，依法追究刑事责任"
-      "违反本法第二十条第二款规定，停发、扣发、侵占或者挪用出境定居的归侨、侨眷的离休金、退休金、退职金、养老金的，有关单位或者有关主管部门应当责令补发，并依法给予赔偿；对直接负责的主管人员和其他直接责任人员，依法给予行政处分；构成犯罪的，依法追究刑事责任")
-    (prerequisites := ["违反本法第二十条第二款规定",
-      "停发、扣发、侵占或者挪用出境定居的归侨、侨眷的离休金、退休金、退职金、养老金"])
 
 end CnLaw.Semantics.ReturnedOverseasChinese
