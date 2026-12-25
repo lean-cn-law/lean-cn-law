@@ -1094,7 +1094,7 @@ def RelationClaims.linkedProhibition {Instant Model : Type} {Component : Type u}
         (⟨"role.holder-category"⟩, category)]).map FactStatus.ofBool).getD .undetermined
     else FactStatus.undetermined
   let identity :=
-    ((evidence.classificationAt Objects.RelationClaims.identitySystem holder category).map
+    ((evidence.classificationAt holder (.category Objects.RelationClaims.identitySystem category)).map
       FactStatus.ofBool).getD .undetermined
   let observed := fun event roles action =>
     ((evidence.answer action ((⟨"role.holder"⟩, holder) :: (⟨"role.event"⟩, event) :: roles)).map

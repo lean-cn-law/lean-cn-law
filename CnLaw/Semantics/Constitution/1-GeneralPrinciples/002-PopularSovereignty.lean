@@ -588,7 +588,7 @@ private def readsBothManagementConditions (query : FactStatus → FactStatus →
 end CnLaw.ConstitutionArticle2Checks
 
 open CnLaw.Semantics.Constitution.GeneralPrinciple in
-#guard stateNature.workerClassHead == ⟨"category.social-class"⟩
+#guard stateNature.workerClassHead == CnLaw.Objects.RelationClaims.Category.socialClassRef
 open CnLaw.Semantics.Constitution.GeneralPrinciple in
 #guard (stateNature.alliance Nat).id == stateNature.allianceHead
 open CnLaw.Semantics.Constitution.GeneralPrinciple in

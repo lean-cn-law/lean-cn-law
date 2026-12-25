@@ -77,9 +77,9 @@ formalized_article article106
               let window ← editionFamily.windowFor? articleEditionDefaults.windows ref
               guard (window.validInterval && decide (window.statusAt facts.instant = TemporalValidity.ValidityStatus.inForce))
               let (.category gs g, _, _, same, .category cs c, _, _, _) := correspondingTerm.comparison | none
-              guard (facts.classificationAt gs executive g == some true)
-              guard (facts.classificationAt cs assembly c == some true)
-              guard (facts.classificationAt divisionOutline.system place area == some true)
+              guard (facts.classificationAt executive (.category gs g) == some true)
+              guard (facts.classificationAt assembly (.category cs c) == some true)
+              guard (facts.classificationAt place (.category divisionOutline.system area) == some true)
               guard (facts.answer same [(⟨"role.government"⟩, executive), (⟨"role.congress"⟩, assembly),
                 (⟨"role.place"⟩, place)] == some true)
               correspondingTerm.agreesWithTerm edition (.category gs g) area districts years) => node }

@@ -249,7 +249,7 @@ example : ((firstClauseWords.filter (·.text == "、")).map (·.value)) =
   fun word => match word.value with
   | .term _ => some word.text
   | _ => none) == ["阶级", "联盟"]
-example : stateNature.workerClassHead.key = "category.social-class" := rfl
+example : stateNature.workerClassHead = CnLaw.Objects.RelationClaims.Category.socialClassRef := rfl
 example : stateNature.allianceHead = (stateNature.alliance Unit).id := rfl
 example : (stateNature.alliance Unit).id.key =
     "cn.constitution.workerPeasantAlliance" := rfl
@@ -267,11 +267,8 @@ example : (stateNature.workers Unit).id.key =
 example : (stateNature.workers Int).id =
     (stateNature.workers Unit).id := rfl
 
--- AI: The short names in this sentence resolve to the original typed bindings.
-example : stateNature.workerClassKind =
-    RelationClaims.classification stateNature.workers CnLaw.Objects.RelationClaims.identitySystem
-      CnLaw.Objects.RelationClaims.Category.socialClass := rfl
-example : stateNature.workerPersonKind.key = "category.person" := rfl
+-- AI: The actual lexical head carries its classification system and category.
+example : stateNature.workerPersonKind = CnLaw.Objects.RelationClaims.Category.personRef := rfl
 #guard (firstClauseWords.filter fun w => w.text == "的").length == 3
 #guard ((firstClauseWords.filter fun w => w.text == "的").map (·.explanation)).eraseDups.length == 3
 #guard (firstClauseWords.find? fun w => w.text == "。").any

@@ -12,7 +12,7 @@ open CnLaw.LegalModel
 reuse the declared group identity and never infer actual members from its name. -/
 namespace RelationClaims
 
-open CnLaw.Objects (ObjectId TemporalObjectRelation)
+open CnLaw.Objects (ObjectId ObjectRef TemporalObjectRelation)
 
 /-- A relation vocabulary and independent observations for one query instant. -/
 structure EvidenceAt (Instant : Type) where
@@ -41,18 +41,16 @@ answers remain distinguishable through `EvidenceAt.answer`. -/
 scoped notation:50 evidence " ⊩[" key "] " roles =>
   EvidenceAt.answer evidence key roles = some true
 
-/-- Read classification through the shared lifecycle and hierarchy query
-after resolving the relation definition at the query instant. -/
+/-- Read classification through the shared lifecycle and hierarchy query.
+The category reference already identifies its classification system: a caller
+must not supply a second, potentially inconsistent system. Neither a concrete
+object reference nor an unidentified referent is classification evidence. -/
 def EvidenceAt.classificationAt (evidence : EvidenceAt Instant)
-    (system object category : ObjectId) : Option Bool := do
+    (object : ObjectId) (category : ObjectRef) : Option Bool := do
+  let .category system kind := category | none
   guard (evidence.hasUniqueMeaning CnLaw.Objects.RelationClaims.classificationKey)
   CnLaw.Objects.RelationClaims.classificationAt evidence.records evidence.readingApplies
-    system object category evidence.instant
-
-/-- Classify the group's identity within the selected system. -/
-def classification (group : (Time : Type) → TemporalConcept ObjectId)
-    (system category : ObjectId) (Instant : Type) (evidence : EvidenceAt Instant) : Prop :=
-  evidence.classificationAt system (group Instant).id category = some true
+    system object kind evidence.instant
 
 /-- Read affirmative membership of this object in this group at the query instant. -/
 def membership (group : (Time : Type) → TemporalConcept ObjectId)
@@ -62,16 +60,16 @@ def membership (group : (Time : Type) → TemporalConcept ObjectId)
 
 /-- State a necessary category for affirmative membership. -/
 def memberKind (group : (Time : Type) → TemporalConcept ObjectId)
-    (system category : ObjectId) (Instant : Type) (evidence : EvidenceAt Instant)
+    (category : ObjectRef) (Instant : Type) (evidence : EvidenceAt Instant)
     (object : ObjectId) : Prop :=
   membership group Instant evidence object →
-  evidence.classificationAt system object category = some true
+  evidence.classificationAt object category = some true
 
 /-- A membership reading using three distinct relations at the same instant. -/
 def memberIf (group : (Time : Type) → TemporalConcept ObjectId)
-    (system category status : ObjectId) (Instant : Type) (evidence : EvidenceAt Instant)
+    (category : ObjectRef) (status : ObjectId) (Instant : Type) (evidence : EvidenceAt Instant)
     (object : ObjectId) : Prop :=
-  (evidence.classificationAt system object category = some true) →
+  (evidence.classificationAt object category = some true) →
   (evidence ⊩[status] [(⟨"role.holder"⟩, object)]) →
   membership group Instant evidence object
 

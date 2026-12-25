@@ -36,7 +36,7 @@ formalized_article article96
           model instanceAt :=
             (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) institution place => do
               let .category system kind := localStatus.body | none
-              guard (facts.classificationAt system institution kind == some true)
+              guard (facts.classificationAt institution localStatus.body == some true)
               facts.answer localStatus.kind [(⟨"role.institution"⟩, institution), (⟨"role.place"⟩, place),
                 (⟨"role.organSystem"⟩, system), (⟨"role.organKind"⟩, kind),
                 (⟨"role.level"⟩, localStatus.level), (⟨"role.power"⟩, localStatus.power)]) => node }
@@ -69,7 +69,7 @@ formalized_article article96
           model appliesAt :=
             (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) institution => do
               let .category system kind := localStanding.body | none
-              guard (facts.classificationAt system institution kind == some true)
+              guard (facts.classificationAt institution localStanding.body == some true)
               facts.answer localStanding.inclusive [(⟨"role.institution"⟩, institution),
                 (⟨"role.organSystem"⟩, system), (⟨"role.organKind"⟩, kind),
                 (⟨"role.threshold"⟩, localStanding.threshold)]) =>

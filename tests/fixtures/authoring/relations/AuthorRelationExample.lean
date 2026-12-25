@@ -1,4 +1,5 @@
 import CnLaw.Syntax.Article
+import CnLaw.Syntax.Projection
 import CnLaw.Syntax.EditionRegistry
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.LegalModel.TemporalQuery
@@ -244,3 +245,31 @@ private def observations : DatedActorObservation Bool Nat Nat :=
     (fun _ => {}) observations).isNone
 
 end CnLaw.AuthorRelationExample.ActorCategories
+
+-- The query uses the category reference's own system and distinguishes false
+-- from unknown. These are synthetic observations, not statutory definitions.
+namespace CnLaw.AuthorRelationExample.TypedClassification
+open CnLaw.Objects CnLaw.TemporalValidity CnLaw.LegalModel
+
+#guard
+  let subject := acceptApplication.office
+  let reading := acceptApplication.reading
+  let basis := PropertyBasis.recorded reading.source
+  let key := RelationClaims.classificationKey
+  let system : ObjectId := ⟨"fixture.classification.primary"⟩
+  let other : ObjectId := ⟨"fixture.classification.secondary"⟩
+  let category : ObjectId := ⟨"fixture.category"⟩
+  let life := RelationClaims.existenceRecord ⟨"fixture.existence"⟩ subject ⟨id⟩ basis true
+  let positive := RelationClaims.classificationRecord ⟨"fixture.positive"⟩ system subject category ⟨id⟩ basis true
+  let negative := RelationClaims.classificationRecord ⟨"fixture.negative"⟩ other subject category ⟨id⟩ basis false
+  let evidence : CnLaw.Syntax.RelationClaims.EvidenceAt Bool :=
+    ⟨true, [⟨key, [reading], []⟩], [life, positive, negative], fun _ _ => true⟩
+  evidence.classificationAt subject (.category system category) == some true &&
+    evidence.classificationAt subject (.category other category) == some false &&
+    evidence.classificationAt subject (.category ⟨"fixture.unknown-system"⟩ category) == none &&
+    evidence.classificationAt subject (.object subject) == none &&
+    evidence.classificationAt subject .unidentified == none &&
+    ({ evidence with instant := false }).classificationAt subject (.category system category) == none &&
+    ({ evidence with definitions := [⟨key, [reading, reading], []⟩] }).classificationAt subject (.category system category) == none
+
+end CnLaw.AuthorRelationExample.TypedClassification
