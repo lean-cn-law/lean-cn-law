@@ -3,6 +3,7 @@
 import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Social.WomenAtWork.EqualityAndExpiry
 import CnLaw.Semantics.Social.WomenRightsProtection.Safeguards
+import CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels
 import CnLawNational.N.Social.S007
 import CnLawNational.S.Social.S007
 
@@ -84,6 +85,16 @@ def NormSemanticsPilot.snapshot_cn_06_007 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_06_007","2022-10-30",67,0,"2","一方隐藏、转移、变卖、损毁、挥霍夫妻共同财产，或者伪造夫妻共同债务企图侵占另一方财产的，在离婚分割夫妻共同财产时，对该方可以少分或者不分财产。"],"owners":["CnLaw.Semantics.Social.WomenRightsProtection.Safeguards"],"spans":[[0,70]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_06_007","2022-10-30",67,0,"2","离婚诉讼期间，夫妻双方均有向人民法院申报全部夫妻共同财产的义务。"],"owners":["CnLaw.Semantics.Social.WomenRightsProtection.Safeguards"],"spans":[[0,31]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_007","2022-10-30",74,0,"1","用人单位侵害妇女劳动和社会保障权益的，人力资源和社会保障部门可以联合工会、妇女联合会约谈用人单位，依法进行监督并要求其限期纠正。"],"owners":["CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels"],"spans":[[0,63]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_007","2022-10-30",75,0,"1","妇女在农村集体经济组织成员身份确认等方面权益受到侵害的，可以申请乡镇人民政府等进行协调，或者向人民法院起诉。"],"owners":["CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels"],"spans":[[0,53]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_007","2022-10-30",75,0,"2","乡镇人民政府应当对村民自治章程、村规民约，村民会议、村民代表会议的决定以及其他涉及村民利益事项的决定进行指导，对其中违反法律、法规和国家政策规定，侵害妇女合法权益的内容责令改正；"],"owners":["CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels"],"spans":[[0,88]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_007","2022-10-30",75,0,"2","受侵害妇女向农村土地承包仲裁机构申请仲裁或者向人民法院起诉的，农村土地承包仲裁机构或者人民法院应当依法受理。"],"owners":["CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels"],"spans":[[0,53]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_007","2022-10-30",78,0,"1","国家机关、社会团体、企业事业单位对侵害妇女权益的行为，可以支持受侵害的妇女向人民法院起诉。"],"owners":["CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels"],"spans":[[0,44]],"unmappedClauses":[]}
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.WomenAtWork.EqualityAndExpiry","key":["cn_06_007","2022-10-30",46,0,"1","在晋职、晋级、评聘专业技术职称和职务、培训等方面，应当坚持男女平等的原则，不得歧视妇女。","List CnLaw.Semantics.Social.WomenAtWork.EqualityAndExpiry.EqualityExpiryClause","enumeration"]}
 
@@ -307,4 +318,44 @@ def NormSemanticsPilot.snapshot_cn_06_007 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Social.WomenRightsProtection.Safeguards.art24Para3Model
     CnLaw.Semantics.Social.WomenRightsProtection.Safeguards.art24Para3Projection
+    NormSemanticsPilot.snapshot_cn_06_007)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels","key":["cn_06_007","2022-10-30",74,0,"1","用人单位侵害妇女劳动和社会保障权益的，人力资源和社会保障部门可以联合工会、妇女联合会约谈用人单位，依法进行监督并要求其限期纠正。","List CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels.RemedyClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels.jointText
+    CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels.jointProjection
+    NormSemanticsPilot.snapshot_cn_06_007)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels","key":["cn_06_007","2022-10-30",75,0,"1","妇女在农村集体经济组织成员身份确认等方面权益受到侵害的，可以申请乡镇人民政府等进行协调，或者向人民法院起诉。","List CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels.RemedyClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels.routesText
+    CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels.routesProjection
+    NormSemanticsPilot.snapshot_cn_06_007)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels","key":["cn_06_007","2022-10-30",75,0,"2","受侵害妇女向农村土地承包仲裁机构申请仲裁或者向人民法院起诉的，农村土地承包仲裁机构或者人民法院应当依法受理。","List CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels.RemedyClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels.acceptanceText
+    CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels.acceptanceProjection
+    NormSemanticsPilot.snapshot_cn_06_007)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels","key":["cn_06_007","2022-10-30",75,0,"2","乡镇人民政府应当对村民自治章程、村规民约，村民会议、村民代表会议的决定以及其他涉及村民利益事项的决定进行指导，对其中违反法律、法规和国家政策规定，侵害妇女合法权益的内容责令改正；","List CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels.RemedyClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels.villageText
+    CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels.villageProjection
+    NormSemanticsPilot.snapshot_cn_06_007)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels","key":["cn_06_007","2022-10-30",78,0,"1","国家机关、社会团体、企业事业单位对侵害妇女权益的行为，可以支持受侵害的妇女向人民法院起诉。","List CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels.RemedyClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels.supportText
+    CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels.supportProjection
     NormSemanticsPilot.snapshot_cn_06_007)

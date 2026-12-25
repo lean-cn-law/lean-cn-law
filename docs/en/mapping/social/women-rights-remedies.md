@@ -19,3 +19,17 @@ Module `CnLaw.Semantics.Social.WomenRightsRemedies.DivisionAndRelief`, namespace
 Article 67 covers only the last sentence here. [Evidence and disclosure](women-rights-safeguards.md) remain separate. Article 68 tests the wife’s claim only and does not rule on claims by others. No amount or fixed number of days is inferred. Article 73 concerns litigation assistance, distinct from permission to support filing under Article 78.
 
 Assess each matter for the specified actor. Unverified or conflicting evidence is unresolved. A negative result concerns only the tested condition. Article 77 leaves the applicable pre-filing procedure to external review. See the [procuratorial public interest litigation rules](https://www.spp.gov.cn/spp/xwfbh/wsfbh/202107/t20210714_523809.shtml), Article 81 for administrative litigation. No legislative defect is asserted.
+
+### Joint interviews, rural remedies and support for filing suit
+
+Module `CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels`, namespace `CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels`.
+
+| Article | Conditions and limits | Theorems |
+| --- | --- | --- |
+| 74 | When an employer infringes women’s labour and social security rights, the human resources and social security department may interview that employer jointly with the trade union and women’s federation, supervise according to law and require correction within a time limit. The test concerns this combined power. It sets no number of days. | `joint_status` |
+| 75(1) | A woman whose rights are infringed in a matter such as determination of rural collective economic organisation membership may seek coordination from the township government or another qualified body, or sue directly in a people’s court. Membership itself need not be established first. Other matters and eligible recipients require separate review. | `routes_status` |
+| 75(2) | The township government must guide villagers’ self-governance charters, village rules and conventions, decisions of villagers’ meetings and of villagers’ representative meetings, and other decisions affecting villagers’ interests. An order to correct requires the same content to violate the applicable legal, regulatory and national policy requirements and infringe women’s lawful rights. Guidance can be due while a violation remains unresolved. | `village_status` |
+| 75(2) | Check whether the woman falls within this clause. An application to a rural land contract arbitration body and a suit in a people’s court trigger separate acceptance tests. Assess each forum’s remaining legal requirements and exclusions at the relevant time. An arbitration application cannot substitute for filing suit. | `acceptance_status`, `filing_stages` |
+| 78 | A state organ, social group, enterprise or public institution may support an injured woman in filing suit in a people’s court. This permission can apply before filing. It confers no standing in the model to sue on her behalf. | `support_status` |
+
+[Chapter VIII](https://wjw.fujian.gov.cn/xxgk/fgwj/flfg/202211/t20221102_6032313.htm) provides distinct remedies. In the membership example, an enterprise can support filing even if the proposed coordinator’s eligibility is unresolved. Assume the woman falls within the scope of the acceptance rule in Article 75(2). If she files suit while the other requirements remain unknown, the model leaves open whether the court must accept the case. Reassess arbitration conditions at each stage. The joint interview power concerns a separate employment setting.
