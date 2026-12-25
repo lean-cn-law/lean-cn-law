@@ -131,4 +131,22 @@ def DatedActorObservation.condition (observation : DatedActorObservation Instant
     (scope : ActorIdentityScope) (category : ObjectId) : ScopeCondition (List IdentityRequirement) :=
   scope.verifiedConditionAt observation.history observation.sourceValid observation.instant observation.actor category
 
+
+/-- Query a disjunctive group of actor categories using only the caller's
+explicit identity scopes. A case outside the dated legal event has no
+answer; missing evidence inside it remains undetermined. No jurisdiction,
+registration, or nationality requirement is implicit. -/
+def DatedActorObservation.queryCategories [DecidableEq Event]
+    (window : CnLaw.TemporalValidity.ProvisionWindow) (event : Event)
+    (categories : List ObjectId) (scopes : ObjectId → ActorIdentityScope)
+    (observation : DatedActorObservation Instant Event Source) : Option FactStatus :=
+  if window.statusAtInstant observation.clock observation.instant = .inForce ∧
+      observation.event = event then
+    some (FactStatus.any (categories.map fun category =>
+      match observation.condition (scopes category) category with
+      | .established => .established
+      | .excluded => .negated
+      | .requires _ => .undetermined))
+  else none
+
 end CnLaw.Semantics.Shared.LegalIdentityRelations

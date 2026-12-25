@@ -19,11 +19,11 @@
       "2018-03-11"
     ],
     "terms": {
-      "stateNature.workerClassTerm": 4,
-      "stateNature.workerPeasantAllianceTerm": 1,
+      "stateNature.workerClassTerm": 0,
+      "stateNature.workerPeasantAllianceTerm": 0,
       "stateNature.socialismTerm": 3,
-      "prohibitUndermine.organizationTerm": 2,
-      "prohibitUndermine.personTerm": 2
+      "prohibitUndermine.organizationTerm": 0,
+      "prohibitUndermine.personTerm": 0
     },
     "requiredContext": {
       "term": "stateNature.socialismTerm",

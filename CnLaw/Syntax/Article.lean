@@ -3130,6 +3130,11 @@ private def namedTermWord? (tree : Syntax) (scope : Option (TSyntax `term)) :
 /-- A single unannotated model on this very phrase may be reused. Do not
     search the descendants, choose among named projections or infer a reading. -/
 private def directPhraseExport? (body : TSyntax `term) : Option (TSyntax `ident) := do
+  -- A header model on the exported phrase is the explicit semantic operand.
+  -- Its local review and child models do not replace that binding.
+  if let `(model $[$_role:generatedModelOutput]? $name:ident $[: $_:term]? := $_:term => $result:term) := body then
+    guard (articleModelTerm? result.raw).isNone
+    return name
   let `(($formalize:term) $_:term) := body | none
   let `(fun $node:ident => $localBody:term) := formalize | none
   let `(model $[$_role:generatedModelOutput]? $name:ident $[: $_:term]? := $_:term => $result:term) := localBody | none
@@ -3467,10 +3472,17 @@ private partial def bindModelPhrases (functions : NameSet) (mapping : Name) (inp
     let catalogue ← offers.foldlM (fun current offer => `(($current ++ $offer))) catalogue
     let result ← `(export_term $name models $catalogue => $body)
     let declarations := declarations ++ nested
+    -- If lowering already scheduled the header model, its typed export is
+    -- attached to that declaration. Do not reinterpret the remaining local
+    -- review as a second default export of the same term.
+    let alreadyBound := inputs.any fun input =>
+      input.exportedTerm.any (fun term => term.getId == name.getId)
     let single := if written.isNone && offers.isEmpty then directPhraseExport? originalBody else none
     let dependent := if written.isNone && offers.isEmpty && roster.isNone then
       dependentPhrase? (fun n => functions.contains (mapping ++ n)) originalBody else none
-    let declarations ← match roster <|> single <|> dependent.map (·.2.1), scope with
+    let selected : Option (TSyntax `ident) :=
+      if alreadyBound then none else roster <|> single <|> dependent.map (·.2.1)
+    let declarations ← match selected, scope with
       | some selected, some editions =>
         let exportedModel := modelExportName (mkIdentFrom name (termExportName mapping name.getId))
         let bound := mkIdentFrom selected (mapping ++ selected.getId)

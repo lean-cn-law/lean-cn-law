@@ -62,7 +62,12 @@ private def phenomenon : ClauseTree Unit :=
   [`accepted, `omitted]
 
 #guard ((Terminology.lookup terminology_index "工农联盟").map fun (term, options) =>
-  (term.tokenCount, options.length)) == [(3, 1)]
+  (term.tokenCount, options.length)) == [(3, 0)]
+
+#guard ["工人阶级", "工农联盟", "组织", "个人"].all fun text =>
+  match Terminology.lookup terminology_index text with
+  | [(_, offers)] => offers.isEmpty
+  | _ => false
 
 #guard ((Terminology.lookup terminology_index "社会主义").map fun (term, options) =>
   (term.tokenCount, options.length)) == [(1, 3)]
@@ -501,11 +506,11 @@ example (q : ObjectClassificationQuery Int ObjectId ObjectId CnLaw.Organization.
     ((fundamentalSystem.socialismInterpretations.second.interpret
       fundamentalSystem.model.reading).judgesObjectAt_unique q limited positive)⟩
 
--- AI: These are the named, source-adjacent proofs, not separate definitions of the readings.
+-- Article 1 publishes ordinary actor categories, not separate jurisdiction
+-- or nationality readings. Caller interpretations are tested independently.
 open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.StateInstitutions in
-#guard prohibitUndermine.organizationInterpretationsCompetition.problems.isEmpty
-open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.StateInstitutions in
-#guard prohibitUndermine.personInterpretationsCompetition.problems.isEmpty
+#guard prohibitUndermine.actorCategories ==
+  [prohibitUndermine.organizationCategory, prohibitUndermine.personCategory]
 
 end CnLaw.TerminologyCatalogueChecks
 
@@ -589,7 +594,15 @@ private def observe (category : ObjectId) (scope : ActorIdentityScope)
 private def inScope (_ : ActorCase) (instant : Bool) : Prop :=
   article1.retainedWindow.inForceAt ⟨fun _ => 20180312⟩ instant
 
-private def choices := prohibitUndermine.organizationInterpretations
+-- These two counterfactual scopes are test input supplied by a caller.
+-- They are not interpretations published by Article 1.
+private def choices : CnLaw.Syntax.NodeCompetition.Alternatives (String × ActorIdentityScope) :=
+  (CnLaw.Syntax.NodeCompetition.Alternatives.named
+    ("fixture.category-only", {})
+    ("fixture.caller-registration", { registrationIn := some stateNature.subject }))
+  |>.withRecordedIdentity Prod.snd prohibitUndermine.organizationCategory
+    (fun _ (instant : Bool) => article1.retainedWindow.inForceAt
+      ⟨fun _ => article1.retainedWindow.begins⟩ instant)
 
 -- Affirmative registration cannot witness an opposite answer.
 private def registeredWitness : ActorCase := ⟨organization, organizationHistory true⟩
@@ -605,13 +618,13 @@ example : ¬ observed[1].known registeredWitness true false := by
   exact Bool.noConfusion (observed[1].knownUnique _ _ _ _ accepted denied)
 
 private def child : ApplicableDifferenceAt inScope
-    (observe prohibitUndermine.organizationCategory choices.first.2.scope)
-    (observe prohibitUndermine.organizationCategory choices.second.2.scope) witness true :=
+    (observe prohibitUndermine.organizationCategory choices.first.2)
+    (observe prohibitUndermine.organizationCategory choices.second.2) witness true :=
   ⟨rfl, ⟨true, false, rfl, rfl, by decide⟩⟩
 
 private def parent (facts : ActorCase) (instant answer : Bool) : Option Bool :=
   prohibitUndermine.subjectDisjunction (some answer)
-    (observe prohibitUndermine.personCategory prohibitUndermine.personInterpretations.first.2.scope facts instant)
+    (observe prohibitUndermine.personCategory {} facts instant)
 
 -- The other branch has explicit negative classification evidence.
 example : (child.compareThrough (parentScope := inScope) parent child.applicable).evidence.kind =

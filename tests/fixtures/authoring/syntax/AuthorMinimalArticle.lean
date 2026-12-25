@@ -2787,6 +2787,7 @@ formalized_article composedExportFixture retained_from .enacted2020 where
   composedExport.full.property == composedExport.owner
 #guard composedExport.termEntries.any (fun row =>
   row.declaresTerm && row.spelling == "qualifiedasset")
+#guard composedExport.qualifiedAsset.exportedModel.value == composedExport.asset
 
 
 -- A versioned parent consumes its directly derived child model, not
