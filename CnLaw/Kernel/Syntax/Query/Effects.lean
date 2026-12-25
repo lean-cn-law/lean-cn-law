@@ -134,6 +134,29 @@ def Observation.assessPerformance (general : FactStatus) (conditions : List Fact
   let applicable := conditions.foldl FactStatus.and general
   (applicable, performance, applicable.and performance)
 
+/-- Evidence about a specific performance governed by a general
+normative position with an actual interpreted legal source requirement.
+The caller supplies case facts, not the source instrument or action. -/
+structure NormativePerformanceCase where
+  scope : FactStatus
+  subject : QualifiedNominalEvidence
+  authority : ObjectId → FactStatus
+  applicable : SourcePredicateFrame → FactStatus
+  performed : SourcePredicateFrame → FactStatus
+
+instance [ConditionEvidence.{u} QualifiedNominalEvidence Input] : SourceQueryEvaluation.{u}
+    (RulePair.Rule (FactStatus × Input) SourceNormativeFrame FactStatus) NormativePerformanceCase
+    (Except ConditionError (FactStatus × List (CnLaw.NKind × List (FactStatus × FactStatus × FactStatus)))) where
+  evaluate query facts := do
+    let (status, frame) ← query.validatedNormativeAscription facts.scope facts.subject
+    let reports ← frame.positions.mapM fun position => do
+      let contents ← position.contents.mapM fun content => do
+        let some basis := content.legalBasisBinding? | throw .invalidScope
+        return Observation.assessPerformance status
+          [facts.authority basis.value, facts.applicable content] (facts.performed content)
+      return (position.modality.value, contents)
+    return (status, reports)
+
 /-- Read the classification and dated record for the same subject.
 Keep both observations independent so the consuming rule can evaluate them
 in its own scope. -/

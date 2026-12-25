@@ -265,6 +265,9 @@ structure SourceArgumentBinding where
   source : GornAddress
   value : SourceArgumentValue
   nominalFrames : List SourceNominalFrame := []
+  /-- An actual adpositional head is distinct from its oblique referent.
+  A grammatical-only head has a location without an invented identity. -/
+  adposition : Option (GornAddress × Option (SourceBinding (Option ObjectId))) := none
   deriving BEq
 
 structure SourcePredicateFrame where
@@ -382,6 +385,15 @@ def SourcePredicateFrame.modalityBinding? (frame : SourcePredicateFrame) :
 def SourcePredicateFrame.modality? (frame : SourcePredicateFrame) : Option CnLaw.NKind :=
   (frame.modalityBinding?).map (·.value)
 
+/-- Only an actual interpreted legal-source preposition, in a resolved
+adpositional argument, supplies this basis. Multiple source requirements
+need their own scope, not a silently chosen instrument. -/
+def SourcePredicateFrame.legalBasisBinding? (frame : SourcePredicateFrame) : Option (SourceBinding ObjectId) := do
+  let [argument] := frame.arguments.filter (fun argument => argument.adposition.any (fun (_, head) =>
+    head.any (fun binding => binding.meaning == some (.legalBasis .sourceRequired)))) | none
+  let .nominal [member] := argument.value | none
+  member.object?
+
 def SourcePredicateFrame.subjectBinding? (frame : SourcePredicateFrame) :
     Option (SourceBinding (Option ObjectId)) := do
   let [subject] := frame.arguments.filter (fun arg => [.nsubj, .csubj].contains arg.role) | none
@@ -444,10 +456,17 @@ private def ClauseTree.argumentBinding? (node : ClauseTree Component)
     guard (node.value.cat.linguistic == some .S ||
       (role == .xcomp && node.value.cat.linguistic == some (.lex .VERB)))
     if role == .xcomp && node.children.isEmpty && node.value.cat.linguistic == some (.lex .VERB) then
-      return ⟨role, source, .dependent (sourceBindingOf source node.value), []⟩
-    return ⟨role, source, .clause (sourceBindingOf source node.value), []⟩
+      return ⟨role, source, .dependent (sourceBindingOf source node.value), [], none⟩
+    return ⟨role, source, .clause (sourceBindingOf source node.value), [], none⟩
   let adpositional := [.obl, .advmod].contains role &&
     node.value.cat.linguistic == some (.lex .ADP)
+  let adposition : Option (GornAddress × Option (SourceBinding (Option ObjectId))) :=
+    if adpositional then do
+      let [(head, index)] := node.children.zipIdx.filter (fun (child, _) =>
+        child.value.cat.dependency.isNone && child.value.cat.linguistic == some (.lex .ADP)) | none
+      let path := source * (⟨[index]⟩ : GornAddress)
+      return (path, sourceBindingOf path head.value)
+    else none
   let nominal : Option (GornAddress × ClauseTree Component) :=
     if adpositional then do
       -- The outer dependency belongs to the prepositional phrase. Its
@@ -455,20 +474,18 @@ private def ClauseTree.argumentBinding? (node : ClauseTree Component)
       let [(argument, index)] := node.children.zipIdx.filter fun (child, _) =>
         child.value.cat.dependency == some .obl &&
           [some (.lex .NOUN), some (.lex .PROPN)].contains child.value.cat.linguistic | none
-      let [_] := node.children.filter (fun child =>
-        child.value.cat.dependency.isNone && child.value.cat.linguistic == some (.lex .ADP)) | none
-      return (source * ⟨[index]⟩, argument)
+      if adposition.isSome then some (source * ⟨[index]⟩, argument) else none
     else if [.nsubj, .obj, .iobj, .obl].contains role then some (source, node)
     else none
   -- An adverbial clause or a non-nominal modifier can still be represented
   -- as a dependent; it does not invent a nominal reference.
   if !([.nsubj, .obj, .iobj, .obl].contains role) && nominal.isNone then
-    return ⟨role, source, .dependent (sourceBindingOf source node.value), []⟩
+    return ⟨role, source, .dependent (sourceBindingOf source node.value), [], adposition⟩
   let some (origin, nominal) := nominal | none
   let resolved ← ClauseTree.nominalArgumentBindings? nominal
   guard (!resolved.members.isEmpty)
   return ⟨role, source, .nominal (resolved.members.map (·.rebase origin)),
-    resolved.frames.map (·.rebase origin)⟩
+    resolved.frames.map (·.rebase origin), adposition⟩
 
 /-- Resolve named dependent roles at an actual predicate occurrence.
 A modal head can bind a typed legal effect instead of an ObjectId.
@@ -658,7 +675,7 @@ structure NormativeAscriptionCase where
   subject : QualifiedNominalEvidence
   observe : SourcePredicateFrame → FactStatus
 
-private def SourceQuery.validatedNormativeAscription
+def SourceQuery.validatedNormativeAscription
     [ConditionEvidence.{u} QualifiedNominalEvidence Input]
     (query : SourceQuery Component (RulePair.Rule (FactStatus × Input) SourceNormativeFrame FactStatus))
     (scope : FactStatus) (subject : QualifiedNominalEvidence) :

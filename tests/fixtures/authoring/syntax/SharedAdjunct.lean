@@ -1612,3 +1612,59 @@ formalized_article nominalProjectionFixture retained_from .enacted2020 where
   original.components.map (·.text) == changed.components.map (·.text) &&
     (changed.nominalProjectFor? (Value := CnLaw.Objects.PropertyAttribution CnLaw.Objects.ObjectId CnLaw.Objects.ObjectId)
       ``projectedProperty.property).isNone
+
+
+-- The authority is a real basis modifier, not any nearby adverbial or
+-- the head of a different content. General position, concrete
+-- applicability, and raw performance remain separate.
+open CnLaw.Objects in
+formalized_article legalBasisFixture retained_from .enacted2020 where
+  | S basisDuty source 931 "1" model obligation
+    | NOUN .nsubj condition person
+      | NOUN "person" => model person : ObjectId := ⟨"fixture.basisPerson"⟩ => { explanation := "Holder." }
+    | VERB "has" => model assertion : NormativeAscription := .ascribes => { explanation := "Actual ascription." }
+    | NOUN .obj
+      | VERB .adjunction .acl
+        | ADP .adjunction .advmod
+          | ADP "according to" => model basis : NormativeBasis := .sourceRequired => { explanation := "Legal source requirement." }
+          | NOUN "law" .obl => model law : ObjectId := ⟨"fixture.basisLaw"⟩ => { explanation := "Actual source." }
+        | VERB "pay" => model act : ObjectId := ⟨"fixture.basisAction"⟩ => { explanation := "Action." }
+      | NOUN "duty" => model kind : NKind := .duty => { explanation := "Actual modality." }
+#guard basisDuty.obligation.effect.positions.any (fun position => position.contents.any (fun frame =>
+  frame.predicate == some basisDuty.act && (frame.legalBasisBinding?).map (·.value) == some basisDuty.law))
+#guard [FactStatus.established, .negated, .undetermined].all fun authority =>
+  (basisDuty.obligation.query.evaluate (NormativePerformanceCase.mk .established
+    ⟨basisDuty.person, fun _ _ => .established, fun _ _ _ => .undetermined⟩
+    (fun key => if key == basisDuty.law then authority else .undetermined)
+    (fun frame => if frame.predicate == some basisDuty.act then .established else .undetermined)
+    (fun _ => .established))).toOption == some (.established, [(.duty, [(authority, .established, authority)])])
+
+-- Keep the same words, typed meaning and instrument, but change the
+-- attachment or the preposition's actual oblique role. Neither is a basis.
+#guard
+  let original := basisDuty.syntax
+  let wrongAttachment : ClauseTree ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if children.any (fun child => child.value.cat.fields.contains ``basisDuty.basis) then
+      node.withDependency .amod
+    else node
+  let wrongOblique : ClauseTree ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``basisDuty.law then node.withDependency .nmod else node
+  [wrongAttachment, wrongOblique].all fun changed =>
+    changed.components.map (·.text) == original.components.map (·.text) &&
+    (changed.normativeAscriptionFor? ``basisDuty.obligation).any fun frame =>
+      frame.positions.all fun position =>
+        position.contents.all (fun content => content.legalBasisBinding?.isNone)
+
+-- Identical values still represent two actual source requirements; do
+-- not choose the first. The mutation uses the real source occurrence.
+#guard
+  let original := basisDuty.syntax
+  let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
+    let sources := children.filter (fun child => child.value.cat.dependency == some .advmod &&
+      child.children.any (fun part => part.value.cat.fields.contains ``basisDuty.basis))
+    RoseTree.node label (children ++ sources)
+  (changed.normativeAscriptionFor? ``basisDuty.obligation).any fun frame =>
+    frame.positions.all fun position =>
+      position.contents.all (fun content => content.legalBasisBinding?.isNone)

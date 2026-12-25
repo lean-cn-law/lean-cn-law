@@ -21,21 +21,22 @@ formalized_article article56
   retained_from .enacted1982
   where
   | S taxation source 56 "1"  -- AI 层级原文：句子｜中华人民共和国公民有依照法律纳税的义务。
+    model taxRule
     | NOUN .nsubj condition citizen  -- AI 层级原文：名词短语｜中华人民共和国公民
-      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+      | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "限定公民身份。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
               { explanation := "本条的一般义务主体。" }
-    | VERB model taxRule := (taxation.obligation, taxation.law, taxation.payTax)  -- AI 层级原文：动词短语｜有依照法律纳税的义务
-      | VERB "有", { explanation := "将义务归于公民。", value := .term taxation.obligation }
-      | NOUN  -- AI 层级原文：名词短语｜依照法律纳税的义务
-        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜依照法律纳税的
+    | VERB  -- AI 层级原文：动词短语｜有依照法律纳税的义务
+      | VERB "有" => model ascription : NormativeAscription := .ascribes => { explanation := "将义务归于公民。" }
+      | NOUN .obj  -- AI 层级原文：名词短语｜依照法律纳税的义务
+        | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜依照法律纳税的
           | VERB  -- AI 层级原文：动词短语｜依照法律纳税
-            | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜依照法律
-              | ADP "依照", { explanation := "限定纳税所依据的规范。", value := .term taxation.law }
-              | NOUN "法律" =>
+            | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜依照法律
+              | ADP "依照" => model legalBasis : NormativeBasis := .sourceRequired => { explanation := "限定纳税所依据的规范。" }
+              | NOUN "法律" .obl =>
                   use_term constitutionalSupremacy.nationalLawTerm as law =>
                     { explanation := "具体税项须有相应法律规定。" }
             | VERB "纳税" export_term payTaxTerm =>
@@ -43,18 +44,6 @@ formalized_article article56
                   { explanation := "按税项和期间核对缴纳行为。" }
           | PART "的", { explanation := "依法纳税整体限定义务内容。", value := .term taxation.payTax }
         | NOUN "义务" => model obligation : NKind := .duty => { explanation := "义务成立不证明已经缴纳。" }
-      , { formalization := fun node =>
-          model taxAt :=
-            (fun (person tax period provision : ObjectId) scope identity authority applicable paid =>
-              (fun (kind, basis, action) =>
-                (fun (general : FactStatus) =>
-                  (kind, general,
-                   Observation.assessPerformance general
-                     [Observation.read (basis, provision, tax, period) authority,
-                      Observation.read (person, action, tax, period, provision) applicable]
-                     (Observation.read (person, action, tax, period, provision) paid)))
-                  (taxRule.activeStatus (scope, fun key => Observation.inOccurrence (person, period) (country, key) identity)))
-                taxRule.effect) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.TaxDuty
@@ -74,7 +63,7 @@ open taxation
 private def national56 := CnLawNational.N.Constitution.S001.i_124.rules
 #guard (sentences.map (·.source.quotation)).eraseDups == national56.map (·.quote)
 #guard national56.map (fun r => (r.kind,r.who,r.what)) ==
-  [(taxation.model.expected.taxRule.effect.1,"中华人民共和国公民","依照法律纳税")]
+  (taxation.taxRule.effect.positions.map (fun position => (position.modality.value, "中华人民共和国公民", "依照法律纳税")))
 #guard sentences.all fun row =>
   let parts := row.tree.subtrees.map fun n => n.children.map (String.join ∘ Tree.tokens)
   parts.contains ["中华人民共和国公民","有依照法律纳税的义务","。"] &&
@@ -101,24 +90,39 @@ private def case56 (p a t y r : ObjectId) (s : FactStatus)
   if (person,act,tax,period,ref) == (p,a,t,y,r) then s else .undetermined
 private def right56 := case56 payer action56 levy year basis56
 
+-- The named case supplies external facts keyed by the actual law and
+-- action in the generated source query. No author-owned taxAt wiring.
+private def taxCase56 (person tax period provision : ObjectId) (scope : FactStatus)
+    (identity authority : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
+    (applicable paid : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :
+    Except ConditionError (FactStatus × List (NKind × List (FactStatus × FactStatus × FactStatus))) :=
+  let subject : QualifiedNominalEvidence := ⟨person, fun _ _ => .undetermined,
+    fun p group org => identity p period org group⟩
+  taxRule.query.evaluate (NormativePerformanceCase.mk scope subject
+    (fun law => authority law provision tax period)
+    (fun frame => (frame.predicate.map (fun act => applicable person act tax period provision)).getD .undetermined)
+    (fun frame => (frame.predicate.map (fun act => paid person act tax period provision)).getD .undetermined))
+
+#guard taxRule.effect.positions.any (fun position => position.contents.any (fun frame =>
+  frame.predicate == some payTax && (frame.legalBasisBinding?).map (·.value) == some law))
+
 -- 实际缴纳可查，不能反推法律依据、适用事实或公民身份。
 #guard states56.all fun member => states56.all fun statute =>
   states56.all fun applicable => states56.all fun payment =>
     let due := (member.and statute).and applicable
-    taxAt payer levy year basis56 .established (identity56 member)
-      (authority56 statute) (right56 applicable) (right56 payment) ==
-      (.duty, member, due, payment, due.and payment)
+    taxCase56 payer levy year basis56 .established (identity56 member)
+      (authority56 statute) (right56 applicable) (right56 payment) |>.toOption |>.any (fun result => result == (member, [(.duty, [(due, payment, due.and payment)])]))
 
 #guard [(other56,action56,levy,year,basis56),(payer,other56,levy,year,basis56),
   (payer,action56,other56,year,basis56),(payer,action56,levy,other56,basis56),
   (payer,action56,levy,year,other56)].all fun (p,a,t,y,r) =>
     let wrong := case56 p a t y r .established
     let right := right56 .established
-    let query := taxAt payer levy year basis56 .established
+    let query := taxCase56 payer levy year basis56 .established
       (identity56 .established) (authority56 .established)
-    query wrong right == (.duty,.established,.undetermined,.established,.undetermined) &&
-    query right wrong == (.duty,.established,.established,.undetermined,.undetermined)
-#guard taxAt payer levy year basis56 .negated (identity56 .established)
-    (authority56 .established) (right56 .established) (right56 .established) ==
-  (.duty,.negated,.negated,.established,.negated)
+    (query wrong right).toOption == some (.established, [(.duty, [(.undetermined,.established,.undetermined)])]) &&
+    (query right wrong).toOption == some (.established, [(.duty, [(.established,.undetermined,.undetermined)])])
+#guard (taxCase56 payer levy year basis56 .negated (identity56 .established)
+    (authority56 .established) (right56 .established) (right56 .established)).toOption ==
+  some (.negated, [(.duty, [(.negated,.established,.negated)])])
 CNLAW-END-TESTS -/

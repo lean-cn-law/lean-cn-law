@@ -23,4 +23,10 @@ inductive NormativeAscription where
   | ascribes
   deriving DecidableEq, Repr, Inhabited
 
+/-- An independently interpreted legal-source requirement on an actual
+predication. An arbitrary adverbial or preposition is not legal authority. -/
+inductive NormativeBasis where
+  | sourceRequired
+  deriving DecidableEq, Repr, Inhabited
+
 end CnLaw
