@@ -18,8 +18,7 @@ open CnLaw CnLaw.TimePeriod CnLaw.LawSource CnLaw.LegalModel
 @[legal_source]
 def interp1Art41Source : SourceText where
   provision := {
-    law := .pending "construction_contract_interp1"
-      "最高人民法院关于审理建设工程施工合同纠纷案件适用法律问题的解释（一）"
+    law := .registered "construction_contract_interp1"
     edition := "2020-12-25"
     article := .ordinary 41
     paragraph := "1" }
