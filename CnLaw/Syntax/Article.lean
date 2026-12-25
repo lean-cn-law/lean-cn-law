@@ -6197,14 +6197,15 @@ private def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `id
       body ← `(do
         let $id ← ($reader).join
         ($body:term))
-  `(fun ($edition : RetainedNode.editionType $syntaxAt) ($tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding) => do
+  `(fun ($edition : RetainedNode.editionType $syntaxAt) ($tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding) =>
+    (show Option _ from do
       let $editionList : List (RetainedNode.editionType $syntaxAt) := $editions
       guard ((($syntaxAt $edition).join).any fun (expected : ClauseTree CnLaw.LegalModel.ReviewTypeBinding) =>
         expected.layout.requiredAnchors == ($tree).layout.requiredAnchors &&
         ClauseTree.grammar expected == ClauseTree.grammar $tree)
       let $index := ($tree).localAnchorIndex
       letI : RetainedModelContext := ⟨$tree⟩
-      ($body:term))
+      ($body:term)))
 
 /-- A selected word follows the real edition tree and, where the compiler
 has a lexical anchor, that same occurrence. The existing retained reader
