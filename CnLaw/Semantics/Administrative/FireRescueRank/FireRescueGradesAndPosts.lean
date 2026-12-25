@@ -9,7 +9,7 @@ import CnLaw.Kernel.Interpretation
 
 ## 法源与版别
 - 法律标识：`cn_04_068`（2018 年 10 月 26 日第十三届全国人大常委会第六次会议通过，
-  第 28 条规定自 2018 年 10 月 27 日起施行）。
+  权威版别键 `2018-10-26`，第 28 条规定自 2018 年 10 月 27 日起施行）。
 - 文本核对：与固定官方镜像 `lexifina/china-law@8cfb75cf`（`法律/消防救援衔条例/第001条.md` 至 `第012条.md`）逐字一致。
 - 与既有模块分工：本模块覆盖第 1 至 8、10 至 12 条；第 13 至 16、18 至 20、22 至 24、26 至 28 条见同目录
   `FireRescueLifecycle.lean`；第 9、17、21、25 条（消防员序列）保留既有模块
@@ -49,7 +49,7 @@ open CnLaw CnLaw.Organization CnLaw.LawSource CnLaw.LegalModel CnLaw.TimePeriod 
 /-- 第 1 条：加强正规化、专业化、职业化建设等立法目的与宪法依据。 -/
 @[legal_model] def art1PurposeModel : LegalModel (FirePurposeFacts → FactStatus) :=
   LegalModel.literal
-    (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 1, "1"⟩ "为了加强国家综合性消防救援队伍正规化、专业化、职业化建设，增强消防救援人员的责任感、荣誉感和组织纪律性，有利于国家综合性消防救援队伍的指挥、管理和依法履行职责，根据宪法，制定本条例。")
+    (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 1) "1" "为了加强国家综合性消防救援队伍正规化、专业化、职业化建设，增强消防救援人员的责任感、荣誉感和组织纪律性，有利于国家综合性消防救援队伍的指挥、管理和依法履行职责，根据宪法，制定本条例。")
     "本条例以宪法为依据，旨在推进队伍正规化、专业化、职业化建设，增强责任感、荣誉感与组织纪律性，服务指挥管理与依法履职。"
     "属总则指导条款，不直接替代具体授衔或晋升条件。"
     (fun f => FactStatus.all [f.constitutionalBasis, f.threeTransformationsConstruction,
@@ -90,14 +90,14 @@ theorem art1_purpose_conjunction (f : FirePurposeFacts) :
 /-- 第 2 条：授予对象为纳入国家行政编制、由国务院应急管理部门统一领导管理的综合性消防救援队伍在职人员。 -/
 @[legal_model] def art2ScopeEligibilityModel : LegalModel (Art2ScopeEligibilityFacts → FactStatus) :=
   LegalModel.literal
-    (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 2, "2"⟩ "消防救援衔授予对象为纳入国家行政编制、由国务院应急管理部门统一领导管理的综合性消防救援队伍在职人员。")
+    (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 2) "2" "消防救援衔授予对象为纳入国家行政编制、由国务院应急管理部门统一领导管理的综合性消防救援队伍在职人员。")
     "必须同时满足纳入国家行政编制、国务院应急管理部门统一领导管理、综合性消防救援队伍在职人员三项法定要件；政府专职消防员、企业专职消防员或非行政编制人员不在本条授予范围内。"
     "不涵盖退休人员继续保留原衔的情形（另见第 23 条第 1 款）。"
     (fun f => FactStatus.all [f.inNationalAdminStaffing, f.unifiedUnderStateCouncilEmergencyDept,
       f.activeInComprehensiveFireForce])
     (methods := [.literal, .systematic])
     (supporting :=
-      [.related (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 2, "1"⟩ "国家综合性消防救援队伍实行消防救援衔制度。") "第 1 款确立实行消防救援衔制度的主体范围。"])
+      [.related (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 2) "1" "国家综合性消防救援队伍实行消防救援衔制度。") "第 1 款确立实行消防救援衔制度的主体范围。"])
     (externalFacts := ["是否纳入国家行政编制、隶属国务院应急管理部门统一管理及在职状态。"])
 
 /-- 第 2 条三要件严格合取全称三态充要定理（成立、否定与未决保真）。 -/
@@ -133,7 +133,7 @@ theorem art2_scope_three_elements_iff (f : Art2ScopeEligibilityFacts) :
 /-- 第 3 条：表明身份、区分等级的称号和标志，是荣誉和相应待遇的依据。 -/
 @[legal_model] def art3RankNatureModel : LegalModel (Art3RankNatureFacts → FactStatus) :=
   LegalModel.literal
-    (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 3, "1"⟩ "消防救援衔是表明消防救援人员身份、区分消防救援人员等级的称号和标志，是国家给予消防救援人员的荣誉和相应待遇的依据。")
+    (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 3) "1" "消防救援衔是表明消防救援人员身份、区分消防救援人员等级的称号和标志，是国家给予消防救援人员的荣誉和相应待遇的依据。")
     "消防救援衔兼具身份标志、等级区分、国家荣誉与相应待遇依据四重法定功能（较军官军衔条例第 3 条与海关关衔条例第 3 条多明示“相应待遇的依据”）。"
     "具体待遇标准由国家另行规定，本模型仅核验四重定性要件。"
     (fun f => FactStatus.all [f.signifiesIdentity, f.distinguishesGrade, f.stateHonor, f.basisForTreatment])
@@ -182,7 +182,7 @@ inductive FireSuperiorityOutcome where
 /-- 第 4 条：衔高为上级；衔高者在职务上隶属于衔低者时，担任领导职务或者领导职务高的为上级。 -/
 @[legal_model] def art4SuperiorityModel : LegalModel (Art4SuperiorityInput → FireSuperiorityOutcome) :=
   LegalModel.literal
-    (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 4, "1"⟩ "消防救援衔高的人员对消防救援衔低的人员，消防救援衔高的为上级。消防救援衔高的人员在职务上隶属于消防救援衔低的人员时，担任领导职务或者领导职务高的为上级。")
+    (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 4) "1" "消防救援衔高的人员对消防救援衔低的人员，消防救援衔高的为上级。消防救援衔高的人员在职务上隶属于消防救援衔低的人员时，担任领导职务或者领导职务高的为上级。")
     "衔级不等时一般以衔高者为上级；若衔高者在职务上隶属于衔低者且衔低者担任领导职务或领导职务更高，则反转为衔低者为上级；任一关键事实未决保持未决；同衔正文未规定。"
     "输入衔级序号须在同一可比序列内取得，不跨未规定可比性的不同人员类别擅自排定高低。"
     (fun i =>
@@ -223,7 +223,7 @@ theorem art4_superiority_override_and_silence (a b : Nat) :
 /-- 第 5 条：国务院应急管理部门主管消防救援衔工作。 -/
 @[legal_model] def art5CompetentAuthorityModel : LegalModel (FactStatus → FactStatus) :=
   LegalModel.literal
-    (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 5, "1"⟩ "国务院应急管理部门主管消防救援衔工作。")
+    (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 5) "1" "国务院应急管理部门主管消防救援衔工作。")
     "全国消防救援衔工作由国务院应急管理部门统一主管；核定为该主管机关则成立，非该机关否定，未核定保持未决。"
     "不替代第 16、17、20、21 条中国务院总理、总队或支队级单位的具体个案批准权限。"
     (fun isStateCouncilEmergencyDept => isStateCouncilEmergencyDept)
@@ -250,7 +250,7 @@ theorem art5_competent_authority_iff (f : FactStatus) :
 /-- 第 6 条：三类消防救援衔人员序列清单。 -/
 @[legal_model] def art6TracksModel : LegalModel (List FirePersonnelTrack) :=
   LegalModel.literal
-    (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 6, "1"⟩ "消防救援衔按照管理指挥人员、专业技术人员和消防员分别设置。")
+    (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 6) "1" "消防救援衔按照管理指挥人员、专业技术人员和消防员分别设置。")
     "消防救援衔严格分设管理指挥人员、专业技术人员与消防员三大序列。"
     "三轨分别对应第 7、8、9 条的等级设置与第 10、11、12 条的编制规则。"
     [.managementCommand, .specializedTechnical, .firefighter]
@@ -335,7 +335,7 @@ theorem art6_track_counts :
 
 @[legal_model] def art7CommanderTiersModel : LegalModel (List CommanderTier) :=
   LegalModel.literal
-    (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 7, "1"⟩ "管理指挥人员消防救援衔设下列三等十一级：\n（一）总监、副总监、助理总监；\n（二）指挥长：高级指挥长、一级指挥长、二级指挥长、三级指挥长；\n（三）指挥员：一级指挥员、二级指挥员、三级指挥员、四级指挥员。")
+    (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 7) "1" "管理指挥人员消防救援衔设下列三等十一级：\n（一）总监、副总监、助理总监；\n（二）指挥长：高级指挥长、一级指挥长、二级指挥长、三级指挥长；\n（三）指挥员：一级指挥员、二级指挥员、三级指挥员、四级指挥员。")
     "管理指挥人员消防救援衔分为总监层、指挥长、指挥员三等。"
     "总监层原文直接列举总监、副总监、助理总监三衔而未加等次总称。"
     [.commissioner, .commander, .officer]
@@ -343,8 +343,8 @@ theorem art6_track_counts :
 @[legal_model] def art7CommanderTierMap : EnumerationMapping art7CommanderTiersModel :=
   art7CommanderTiersModel.mapAtoms
     [("总监、副总监、助理总监", .commissioner),
-     ("指挥长", .commander),
-     ("指挥员", .officer)]
+     ("指挥长：", .commander),
+     ("指挥员：", .officer)]
 
 @[legal_model] def art7CommanderRanksModel : LegalModel (List CommanderRank) :=
   art7CommanderTiersModel.withExpected
@@ -410,7 +410,7 @@ theorem art7_eleven_commander_ranks_bijection (n : Nat) :
 /-- 第 8 条：专业技术人员设二等八级（指挥长、指挥员），在消防救援衔前冠以“专业技术”。 -/
 @[legal_model] def art8TechRankModel : LegalModel (CommanderRank → Art8TechRankResult) :=
   LegalModel.literal
-    (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 8, "1"⟩ "专业技术人员消防救援衔设下列二等八级，在消防救援衔前冠以“专业技术”：\n（一）指挥长：高级指挥长、一级指挥长、二级指挥长、三级指挥长；\n（二）指挥员：一级指挥员、二级指挥员、三级指挥员、四级指挥员。")
+    (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 8) "1" "专业技术人员消防救援衔设下列二等八级，在消防救援衔前冠以“专业技术”：\n（一）指挥长：高级指挥长、一级指挥长、二级指挥长、三级指挥长；\n（二）指挥员：一级指挥员、二级指挥员、三级指挥员、四级指挥员。")
     "专业技术人员仅设指挥长（4 级）与指挥员（4 级）二等八级，均冠以“专业技术”；总监、副总监、助理总监三衔不向专业技术人员设置。"
     "与军官军衔条例第 8 条第（二）项排除上将的结构平行，此处排除最高等次全部三级总监衔。"
     (fun r =>
@@ -455,7 +455,7 @@ theorem art8_technical_excludes_commissioner_tier (r : CommanderRank) :
 
 @[legal_model] def art10CommanderPostsModel : LegalModel (List CommanderPost) :=
   LegalModel.literal
-    (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 10, "1"⟩ "管理指挥人员按照下列职务等级编制消防救援衔：\n（一）国务院应急管理部门正职：总监；\n（二）国务院应急管理部门消防救援队伍领导指挥机构、森林消防队伍领导指挥机构正职：副总监；\n（三）国务院应急管理部门消防救援队伍领导指挥机构、森林消防队伍领导指挥机构副职：助理总监；\n（四）总队级正职：高级指挥长；\n（五）总队级副职：一级指挥长；\n（六）支队级正职：二级指挥长；\n（七）支队级副职：三级指挥长；\n（八）大队级正职：一级指挥员；\n（九）大队级副职：二级指挥员；\n（十）站（中队）级正职：三级指挥员；\n（十一）站（中队）级副职：四级指挥员。")
+    (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 10) "1" "管理指挥人员按照下列职务等级编制消防救援衔：\n（一）国务院应急管理部门正职：总监；\n（二）国务院应急管理部门消防救援队伍领导指挥机构、森林消防队伍领导指挥机构正职：副总监；\n（三）国务院应急管理部门消防救援队伍领导指挥机构、森林消防队伍领导指挥机构副职：助理总监；\n（四）总队级正职：高级指挥长；\n（五）总队级副职：一级指挥长；\n（六）支队级正职：二级指挥长；\n（七）支队级副职：三级指挥长；\n（八）大队级正职：一级指挥员；\n（九）大队级副职：二级指挥员；\n（十）站（中队）级正职：三级指挥员；\n（十一）站（中队）级副职：四级指挥员。")
     "第 10 条将 11 个管理指挥职务等级与 11 级管理指挥衔一一对应，无区间幅度（“一职一衔”）。"
     "与军官军衔条例第 11 条和海关关衔条例第 8 条的多衔幅度显著不同。"
     [.ministryHead, .bureauHead, .bureauDeputy, .corpsFull, .corpsDeputy,
@@ -529,7 +529,7 @@ theorem art10_commander_post_rank_bijection :
 
 @[legal_model] def art11FireTechPostsModel : LegalModel (List FireTechPostTier) :=
   LegalModel.literal
-    (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 11, "1"⟩ "专业技术人员按照下列职务等级编制消防救援衔：\n（一）高级专业技术职务：高级指挥长至三级指挥长；\n（二）中级专业技术职务：一级指挥长至二级指挥员；\n（三）初级专业技术职务：三级指挥长至四级指挥员。")
+    (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 11) "1" "专业技术人员按照下列职务等级编制消防救援衔：\n（一）高级专业技术职务：高级指挥长至三级指挥长；\n（二）中级专业技术职务：一级指挥长至二级指挥员；\n（三）初级专业技术职务：三级指挥长至四级指挥员。")
     "消防救援专业技术职务设高、中、初三档闭区间编制幅度，均限于第 8 条八级专业技术衔内。"
     "不含总监、副总监、助理总监。"
     [.senior, .intermediate, .junior]
@@ -601,7 +601,7 @@ theorem art11_unique_triple_overlap_sanji_zhihuizhang (r : CommanderRank) :
 
 @[legal_model] def art12FirefighterRanksModel : LegalModel (List FirefighterRank) :=
   LegalModel.literal
-    (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 12, "1"⟩ "消防员按照下列工作年限编制消防救援衔：\n（一）工作满二十四年的：一级消防长；\n（二）工作满二十年的：二级消防长；\n（三）工作满十六年的：三级消防长；\n（四）工作满十二年的：一级消防士；\n（五）工作满八年的：二级消防士；\n（六）工作满五年的：三级消防士；\n（七）工作满二年的：四级消防士；\n（八）工作二年以下的：预备消防士。")
+    (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 12) "1" "消防员按照下列工作年限编制消防救援衔：\n（一）工作满二十四年的：一级消防长；\n（二）工作满二十年的：二级消防长；\n（三）工作满十六年的：三级消防长；\n（四）工作满十二年的：一级消防士；\n（五）工作满八年的：二级消防士；\n（六）工作满五年的：三级消防士；\n（七）工作满二年的：四级消防士；\n（八）工作二年以下的：预备消防士。")
     "第 12 条按工作年限由高至低列出八档消防员消防救援衔（满 24/20/16/12/8/5/2 年及二年以下）。"
     "第（七）项“满二年”与第（八）项“二年以下”在恰好满 2 周年处的边界张力另由下方双解释分支显性刻画。"
     [.yijiXiaofangzhang, .erjiXiaofangzhang, .sanjiXiaofangzhang,
@@ -642,7 +642,7 @@ def reachedFullYears (startDate asOfDate : Ymd) (n : Nat) : Option Bool := do
 /-- 第 12 条体系互斥读法（读法甲）：将第（八）项“二年以下”理解为不含本数（未满 2 公历年），与第（七）项“满二年”无缝互斥。 -/
 @[legal_model] def art12ExclusiveBelowTwoModel : LegalModel (Art12ServiceDateInput → Art12BracketResult) :=
   LegalModel.literal
-    (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 12, "1"⟩ "消防员按照下列工作年限编制消防救援衔：\n（一）工作满二十四年的：一级消防长；\n（二）工作满二十年的：二级消防长；\n（三）工作满十六年的：三级消防长；\n（四）工作满十二年的：一级消防士；\n（五）工作满八年的：二级消防士；\n（六）工作满五年的：三级消防士；\n（七）工作满二年的：四级消防士；\n（八）工作二年以下的：预备消防士。")
+    (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 12) "1" "消防员按照下列工作年限编制消防救援衔：\n（一）工作满二十四年的：一级消防长；\n（二）工作满二十年的：二级消防长；\n（三）工作满十六年的：三级消防长；\n（四）工作满十二年的：一级消防士；\n（五）工作满八年的：二级消防士；\n（六）工作满五年的：三级消防士；\n（七）工作满二年的：四级消防士；\n（八）工作二年以下的：预备消防士。")
     "体系互斥读法：以精确公历周年判定，未满 2 年对应预备消防士，满 2 年起依次对应四级消防士至一级消防长，每个合法日期对均命中唯一档位。"
     "避免在恰好满 2 周年当日出现同时落入四级消防士与预备消防士的重叠。"
     (fun i =>
@@ -671,7 +671,7 @@ def reachedFullYears (startDate asOfDate : Ymd) (n : Nat) : Option Bool := do
 @[legal_model] def art12LiteralInclusiveBelowTwoModel :
     LegalModel (Art12ServiceDateInput → Art12BracketResult) :=
   LegalModel.literal
-    (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 12, "1"⟩ "消防员按照下列工作年限编制消防救援衔：\n（一）工作满二十四年的：一级消防长；\n（二）工作满二十年的：二级消防长；\n（三）工作满十六年的：三级消防长；\n（四）工作满十二年的：一级消防士；\n（五）工作满八年的：二级消防士；\n（六）工作满五年的：三级消防士；\n（七）工作满二年的：四级消防士；\n（八）工作二年以下的：预备消防士。")
+    (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 12) "1" "消防员按照下列工作年限编制消防救援衔：\n（一）工作满二十四年的：一级消防长；\n（二）工作满二十年的：二级消防长；\n（三）工作满十六年的：三级消防长；\n（四）工作满十二年的：一级消防士；\n（五）工作满八年的：二级消防士；\n（六）工作满五年的：三级消防士；\n（七）工作满二年的：四级消防士；\n（八）工作二年以下的：预备消防士。")
     "字面含本数读法：按“以下”包含本数的传统立法用语，恰好满 2 周年当日同时落入第（七）项（四级消防士）与第（八）项（预备消防士），暴露条文边界措辞重叠。"
     "待法学复核者结合实施细则定性此措辞属于立法技术瑕疵还是已由体系解释消解。"
     (fun i =>
@@ -985,5 +985,294 @@ theorem art12_eight_and_twelve_year_boundaries_both_readings :
     (art12LiteralInclusiveBelowTwoModel.expected ⟨⟨2018, 11, 1⟩, ⟨2030, 11, 1⟩⟩).matchedRanks =
       some [.yijiXiaofangshi] := by
   decide
+
+/-! ## 逐条机器核验投影（第1至8、10至12条） -/
+
+@[legal_model, legal_non_action] inductive GradesAndPostsNormClause where
+  | art1p1Enact
+  | art1p1Purpose
+  | art1p1ConstBasis
+  | art2p1System
+  | art2p2Scope
+  | art3p1Nature
+  | art4p1Superiority
+  | art5p1Competent
+  | art6p1Tracks
+  | art7p1Intro
+  | art7p1FullText
+  | art8p1Intro
+  | art8p1FullText
+  | art10p1Intro
+  | art10p1FullText
+  | art11p1Intro
+  | art11p1FullText
+  | art12p1Intro
+  | art12p1FullText
+  deriving DecidableEq, Repr
+
+@[legal_model] def art1p1NormModel : LegalModel (List GradesAndPostsNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 1) "1"
+    "为了加强国家综合性消防救援队伍正规化、专业化、职业化建设，增强消防救援人员的责任感、荣誉感和组织纪律性，有利于国家综合性消防救援队伍的指挥、管理和依法履行职责，根据宪法，制定本条例。")
+    "第一条立法目的与制定本条例逐条对照投影。"
+    "仅核对上游结构化字段已抽取的目的与制定分句；上游遗漏的“根据宪法”另由下方未投影映射保留，以保持抽取缺口可见。"
+    [.art1p1Enact, .art1p1Purpose]
+
+@[legal_model] def art1p1NormMapping : EnumerationMapping art1p1NormModel :=
+  art1p1NormModel.mapAtoms
+    [("制定本条例", .art1p1Enact),
+     ("为了加强国家综合性消防救援队伍正规化、专业化、职业化建设，增强消防救援人员的责任感、荣誉感和组织纪律性，有利于国家综合性消防救援队伍的指挥、管理和依法履行职责",
+      .art1p1Purpose)]
+
+@[norm_projection] def art1p1NormProjection : EnumerationProjection art1p1NormModel :=
+  art1p1NormMapping.statement .purpose "国家"
+    (decode := art1p1NormMapping.decodeParts "以" ["", "为了"])
+
+@[legal_model] def art1p1ConstBasisModel : LegalModel (List GradesAndPostsNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 1) "1"
+    "为了加强国家综合性消防救援队伍正规化、专业化、职业化建设，增强消防救援人员的责任感、荣誉感和组织纪律性，有利于国家综合性消防救援队伍的指挥、管理和依法履行职责，根据宪法，制定本条例。")
+    "第一条“根据宪法”制定依据的未投影逐字原文映射。"
+    "上游抽取记录 `i_0[0]` 在结构化字段中遗漏“根据宪法”，此处保留未投影原文映射以防掩盖上游漏抽。"
+    [.art1p1ConstBasis]
+
+@[legal_model] def art1p1ConstBasisMapping : EnumerationMapping art1p1ConstBasisModel :=
+  art1p1ConstBasisModel.mapSingleExplicit "根据宪法" [.art1p1ConstBasis]
+
+@[legal_model] def art2p1NormModel : LegalModel (List GradesAndPostsNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 2) "1"
+    "国家综合性消防救援队伍实行消防救援衔制度。")
+    "第二条第一款实行消防救援衔制度逐条对照投影。"
+    "仅核对第二条第一款。"
+    [.art2p1System]
+
+@[legal_model] def art2p1NormMapping : EnumerationMapping art2p1NormModel :=
+  art2p1NormModel.mapSingleExplicit "国家综合性消防救援队伍实行消防救援衔制度。" [.art2p1System]
+
+@[norm_projection] def art2p1NormProjection : EnumerationProjection art2p1NormModel :=
+  art2p1NormMapping.statement .other "国家综合性消防救援队伍"
+    (decode := art2p1NormMapping.decodeExact
+      "实行消防救援衔制度"
+      "国家综合性消防救援队伍实行消防救援衔制度。")
+
+@[legal_model] def art2p2NormModel : LegalModel (List GradesAndPostsNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 2) "2"
+    "消防救援衔授予对象为纳入国家行政编制、由国务院应急管理部门统一领导管理的综合性消防救援队伍在职人员。")
+    "第二条第二款授予对象范围逐条对照投影。"
+    "仅核对第二条第二款。"
+    [.art2p2Scope]
+
+@[legal_model] def art2p2NormMapping : EnumerationMapping art2p2NormModel :=
+  art2p2NormModel.mapSingleExplicit
+    "消防救援衔授予对象为纳入国家行政编制、由国务院应急管理部门统一领导管理的综合性消防救援队伍在职人员。"
+    [.art2p2Scope]
+
+@[norm_projection] def art2p2NormProjection : EnumerationProjection art2p2NormModel :=
+  art2p2NormMapping.statement .composition "消防救援衔"
+    (decode := art2p2NormMapping.decodeExact
+      "授予对象为纳入国家行政编制、由国务院应急管理部门统一领导管理的综合性消防救援队伍在职人员"
+      "消防救援衔授予对象为纳入国家行政编制、由国务院应急管理部门统一领导管理的综合性消防救援队伍在职人员。")
+
+@[legal_model] def art3p1NormModel : LegalModel (List GradesAndPostsNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 3) "1"
+    "消防救援衔是表明消防救援人员身份、区分消防救援人员等级的称号和标志，是国家给予消防救援人员的荣誉和相应待遇的依据。")
+    "第三条消防救援衔四重法律属性逐条对照投影。"
+    "仅核对第三条。"
+    [.art3p1Nature]
+
+@[legal_model] def art3p1NormMapping : EnumerationMapping art3p1NormModel :=
+  art3p1NormModel.mapSingleExplicit
+    "消防救援衔是表明消防救援人员身份、区分消防救援人员等级的称号和标志，是国家给予消防救援人员的荣誉和相应待遇的依据。"
+    [.art3p1Nature]
+
+@[norm_projection] def art3p1NormProjection : EnumerationProjection art3p1NormModel :=
+  art3p1NormMapping.statement .composition "消防救援衔"
+    (decode := art3p1NormMapping.decodeExact
+      "是表明消防救援人员身份、区分消防救援人员等级的称号和标志，是国家给予消防救援人员的荣誉和相应待遇的依据"
+      "消防救援衔是表明消防救援人员身份、区分消防救援人员等级的称号和标志，是国家给予消防救援人员的荣誉和相应待遇的依据。")
+
+@[legal_model] def art4p1NormModel : LegalModel (List GradesAndPostsNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 4) "1"
+    "消防救援衔高的人员对消防救援衔低的人员，消防救援衔高的为上级。消防救援衔高的人员在职务上隶属于消防救援衔低的人员时，担任领导职务或者领导职务高的为上级。")
+    "第四条上下级与职务隶属反转规则逐条对照投影。"
+    "仅核对第四条。"
+    [.art4p1Superiority]
+
+@[legal_model] def art4p1NormMapping : EnumerationMapping art4p1NormModel :=
+  art4p1NormModel.mapSingleExplicit
+    "消防救援衔高的人员对消防救援衔低的人员，消防救援衔高的为上级。消防救援衔高的人员在职务上隶属于消防救援衔低的人员时，担任领导职务或者领导职务高的为上级。"
+    [.art4p1Superiority]
+
+@[norm_projection] def art4p1NormProjection : EnumerationProjection art4p1NormModel :=
+  art4p1NormMapping.statement .composition "消防救援衔高的人员"
+    (decode := art4p1NormMapping.decodeExact
+      "对消防救援衔低的人员，消防救援衔高的为上级；消防救援衔高的人员在职务上隶属于消防救援衔低的人员时，担任领导职务或者领导职务高的为上级"
+      "消防救援衔高的人员对消防救援衔低的人员，消防救援衔高的为上级。消防救援衔高的人员在职务上隶属于消防救援衔低的人员时，担任领导职务或者领导职务高的为上级。")
+
+@[legal_model] def art5p1NormModel : LegalModel (List GradesAndPostsNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 5) "1"
+    "国务院应急管理部门主管消防救援衔工作。")
+    "第五条国务院应急管理部门主管消防救援衔工作逐条对照投影。"
+    "仅核对第五条。"
+    [.art5p1Competent]
+
+@[legal_model] def art5p1NormMapping : EnumerationMapping art5p1NormModel :=
+  art5p1NormModel.mapSingleExplicit "国务院应急管理部门主管消防救援衔工作。" [.art5p1Competent]
+
+@[norm_projection] def art5p1NormProjection : EnumerationProjection art5p1NormModel :=
+  art5p1NormMapping.statement .authority "国务院应急管理部门"
+    (decode := art5p1NormMapping.decodeExact
+      "主管消防救援衔工作"
+      "国务院应急管理部门主管消防救援衔工作。")
+
+@[legal_model] def art6p1NormModel : LegalModel (List GradesAndPostsNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 6) "1"
+    "消防救援衔按照管理指挥人员、专业技术人员和消防员分别设置。")
+    "第六条三类人员分别设置消防救援衔逐条对照投影。"
+    "仅核对第六条。"
+    [.art6p1Tracks]
+
+@[legal_model] def art6p1NormMapping : EnumerationMapping art6p1NormModel :=
+  art6p1NormModel.mapSingleExplicit
+    "消防救援衔按照管理指挥人员、专业技术人员和消防员分别设置。"
+    [.art6p1Tracks]
+
+@[norm_projection] def art6p1NormProjection : EnumerationProjection art6p1NormModel :=
+  art6p1NormMapping.statement .composition "消防救援衔"
+    (decode := art6p1NormMapping.decodeExact
+      "按照管理指挥人员、专业技术人员和消防员分别设置"
+      "消防救援衔按照管理指挥人员、专业技术人员和消防员分别设置。")
+
+@[legal_model] def art7p1IntroModel : LegalModel (List GradesAndPostsNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 7) "1"
+    "管理指挥人员消防救援衔设下列三等十一级：")
+    "第七条管理指挥人员三等十一级首句投影。"
+    "仅核对第七条总述记录；上游抽取引文截断三项子目，完整三项原文另由下方全文词项映射覆盖。"
+    [.art7p1Intro]
+
+@[legal_model] def art7p1IntroMapping : EnumerationMapping art7p1IntroModel :=
+  art7p1IntroModel.mapSingleExplicit "管理指挥人员消防救援衔设下列三等十一级：" [.art7p1Intro]
+
+@[norm_projection] def art7p1IntroProjection : EnumerationProjection art7p1IntroModel :=
+  art7p1IntroMapping.statement .composition "管理指挥人员消防救援衔"
+    (decode := art7p1IntroMapping.decodeExact
+      "设下列三等十一级：总监、副总监、助理总监；指挥长：高级指挥长、一级指挥长、二级指挥长、三级指挥长；指挥员：一级指挥员、二级指挥员、三级指挥员、四级指挥员"
+      "管理指挥人员消防救援衔设下列三等十一级：")
+    (quantityConstraint := some "三等十一级")
+
+@[legal_model] def art7p1FullTextModel : LegalModel (List GradesAndPostsNormClause) :=
+  art7CommanderTiersModel.withExpected [.art7p1FullText]
+    "第七条完整正文覆盖管理指挥人员三等十一级全部三项列举。"
+    "保留完整逐字原文映射；上游抽取仅保留首句引文而截断三项。"
+
+@[legal_model] def art7p1FullTextMapping : EnumerationMapping art7p1FullTextModel :=
+  art7p1FullTextModel.mapSingleExplicit
+    "管理指挥人员消防救援衔设下列三等十一级：\n（一）总监、副总监、助理总监；\n（二）指挥长：高级指挥长、一级指挥长、二级指挥长、三级指挥长；\n（三）指挥员：一级指挥员、二级指挥员、三级指挥员、四级指挥员。"
+    [.art7p1FullText]
+
+@[legal_model] def art8p1IntroModel : LegalModel (List GradesAndPostsNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 8) "1"
+    "专业技术人员消防救援衔设下列二等八级，在消防救援衔前冠以“专业技术”：")
+    "第八条专业技术人员二等八级首句投影。"
+    "仅核对第八条总述记录；上游抽取引文截断两项子目，完整两项原文另由下方全文词项映射覆盖。"
+    [.art8p1Intro]
+
+@[legal_model] def art8p1IntroMapping : EnumerationMapping art8p1IntroModel :=
+  art8p1IntroModel.mapSingleExplicit
+    "专业技术人员消防救援衔设下列二等八级，在消防救援衔前冠以“专业技术”："
+    [.art8p1Intro]
+
+@[norm_projection] def art8p1IntroProjection : EnumerationProjection art8p1IntroModel :=
+  art8p1IntroMapping.statement .composition "专业技术人员消防救援衔"
+    (decode := art8p1IntroMapping.decodeExact
+      "设下列二等八级，在消防救援衔前冠以“专业技术”：指挥长：高级指挥长、一级指挥长、二级指挥长、三级指挥长；指挥员：一级指挥员、二级指挥员、三级指挥员、四级指挥员"
+      "专业技术人员消防救援衔设下列二等八级，在消防救援衔前冠以“专业技术”：")
+    (quantityConstraint := some "二等八级")
+
+@[legal_model] def art8p1FullTextModel : LegalModel (List GradesAndPostsNormClause) :=
+  art8TechRankModel.withExpected [.art8p1FullText]
+    "第八条完整正文覆盖专业技术人员二等八级及冠名规定全部两项列举。"
+    "保留完整逐字原文映射；上游抽取仅保留首句引文而截断两项。"
+
+@[legal_model] def art8p1FullTextMapping : EnumerationMapping art8p1FullTextModel :=
+  art8p1FullTextModel.mapSingleExplicit
+    "专业技术人员消防救援衔设下列二等八级，在消防救援衔前冠以“专业技术”：\n（一）指挥长：高级指挥长、一级指挥长、二级指挥长、三级指挥长；\n（二）指挥员：一级指挥员、二级指挥员、三级指挥员、四级指挥员。"
+    [.art8p1FullText]
+
+@[legal_model] def art10p1IntroModel : LegalModel (List GradesAndPostsNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 10) "1"
+    "管理指挥人员按照下列职务等级编制消防救援衔：")
+    "第十条管理指挥人员按职务等级编制首句投影。"
+    "仅核对第十条总述记录；上游抽取截断十一项职务等级子目，完整十一项原文由下方全文词项映射与双射模型覆盖。"
+    [.art10p1Intro]
+
+@[legal_model] def art10p1IntroMapping : EnumerationMapping art10p1IntroModel :=
+  art10p1IntroModel.mapSingleExplicit "管理指挥人员按照下列职务等级编制消防救援衔：" [.art10p1Intro]
+
+@[norm_projection] def art10p1IntroProjection : EnumerationProjection art10p1IntroModel :=
+  art10p1IntroMapping.statement .composition "管理指挥人员"
+    (decode := art10p1IntroMapping.decodeExact
+      "按照职务等级编制消防救援衔"
+      "管理指挥人员按照下列职务等级编制消防救援衔：")
+
+@[legal_model] def art10p1FullTextModel : LegalModel (List GradesAndPostsNormClause) :=
+  art10CommanderPostsModel.withExpected [.art10p1FullText]
+    "第十条完整正文覆盖十一个管理指挥职务与衔级对应项。"
+    "保留完整逐字原文映射；上游抽取截断全部十一项子目。"
+
+@[legal_model] def art10p1FullTextMapping : EnumerationMapping art10p1FullTextModel :=
+  art10p1FullTextModel.mapSingleExplicit
+    "管理指挥人员按照下列职务等级编制消防救援衔：\n（一）国务院应急管理部门正职：总监；\n（二）国务院应急管理部门消防救援队伍领导指挥机构、森林消防队伍领导指挥机构正职：副总监；\n（三）国务院应急管理部门消防救援队伍领导指挥机构、森林消防队伍领导指挥机构副职：助理总监；\n（四）总队级正职：高级指挥长；\n（五）总队级副职：一级指挥长；\n（六）支队级正职：二级指挥长；\n（七）支队级副职：三级指挥长；\n（八）大队级正职：一级指挥员；\n（九）大队级副职：二级指挥员；\n（十）站（中队）级正职：三级指挥员；\n（十一）站（中队）级副职：四级指挥员。"
+    [.art10p1FullText]
+
+@[legal_model] def art11p1IntroModel : LegalModel (List GradesAndPostsNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 11) "1"
+    "专业技术人员按照下列职务等级编制消防救援衔：")
+    "第十一条专业技术人员按职务等级编制首句投影。"
+    "仅核对第十一条总述记录；上游抽取截断三档专业技术职务子目，完整三项原文由下方全文词项映射覆盖。"
+    [.art11p1Intro]
+
+@[legal_model] def art11p1IntroMapping : EnumerationMapping art11p1IntroModel :=
+  art11p1IntroModel.mapSingleExplicit "专业技术人员按照下列职务等级编制消防救援衔：" [.art11p1Intro]
+
+@[norm_projection] def art11p1IntroProjection : EnumerationProjection art11p1IntroModel :=
+  art11p1IntroMapping.statement .composition "专业技术人员"
+    (decode := art11p1IntroMapping.decodeExact
+      "按照职务等级编制消防救援衔"
+      "专业技术人员按照下列职务等级编制消防救援衔：")
+
+@[legal_model] def art11p1FullTextModel : LegalModel (List GradesAndPostsNormClause) :=
+  art11FireTechPostsModel.withExpected [.art11p1FullText]
+    "第十一条完整正文覆盖高、中、初三档专业技术职务编制区间。"
+    "保留完整逐字原文映射；上游抽取截断全部三项子目。"
+
+@[legal_model] def art11p1FullTextMapping : EnumerationMapping art11p1FullTextModel :=
+  art11p1FullTextModel.mapSingleExplicit
+    "专业技术人员按照下列职务等级编制消防救援衔：\n（一）高级专业技术职务：高级指挥长至三级指挥长；\n（二）中级专业技术职务：一级指挥长至二级指挥员；\n（三）初级专业技术职务：三级指挥长至四级指挥员。"
+    [.art11p1FullText]
+
+@[legal_model] def art12p1IntroModel : LegalModel (List GradesAndPostsNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 12) "1"
+    "消防员按照下列工作年限编制消防救援衔：")
+    "第十二条消防员按工作年限编制首句投影。"
+    "仅核对第十二条总述记录；上游抽取截断八档工作年限子目，完整八项原文由下方全文词项映射与公历周年双读模型覆盖。"
+    [.art12p1Intro]
+
+@[legal_model] def art12p1IntroMapping : EnumerationMapping art12p1IntroModel :=
+  art12p1IntroModel.mapSingleExplicit "消防员按照下列工作年限编制消防救援衔：" [.art12p1Intro]
+
+@[norm_projection] def art12p1IntroProjection : EnumerationProjection art12p1IntroModel :=
+  art12p1IntroMapping.statement .composition "消防员"
+    (decode := art12p1IntroMapping.decodeExact
+      "按照工作年限编制消防救援衔"
+      "消防员按照下列工作年限编制消防救援衔：")
+
+@[legal_model] def art12p1FullTextModel : LegalModel (List GradesAndPostsNormClause) :=
+  art12FirefighterRanksModel.withExpected [.art12p1FullText]
+    "第十二条完整正文覆盖八档消防员工作年限与衔级对应项。"
+    "保留完整逐字原文映射；上游抽取截断全部八项子目。"
+
+@[legal_model] def art12p1FullTextMapping : EnumerationMapping art12p1FullTextModel :=
+  art12p1FullTextModel.mapSingleExplicit
+    "消防员按照下列工作年限编制消防救援衔：\n（一）工作满二十四年的：一级消防长；\n（二）工作满二十年的：二级消防长；\n（三）工作满十六年的：三级消防长；\n（四）工作满十二年的：一级消防士；\n（五）工作满八年的：二级消防士；\n（六）工作满五年的：三级消防士；\n（七）工作满二年的：四级消防士；\n（八）工作二年以下的：预备消防士。"
+    [.art12p1FullText]
 
 end CnLaw.Semantics.Administrative.MilitaryFireCustomsRanks.FireRescueGradesAndPosts
