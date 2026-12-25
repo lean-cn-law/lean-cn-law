@@ -119,22 +119,16 @@ formalized_article article7
       | NOUN model aspects :=  -- AI 层级原文：名词短语｜国营经济的巩固和发展
           (((RetainedModelContext.exclusive stateRunEconomyTerm stateOwnedEconomyTerm).filter
             (fun entry => entry.1 == publicOwnershipFoundation.economicDomain)).map
-              (fun entry => protectedAspects entry.2 both.1 both.2))
+              (fun entry => (PropertyAttribution.mk entry.2 both)))
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国营经济的
           | NOUN "国营经济" through .amended1988 use_term economicRole.stateRunEconomyTerm
           | NOUN "国有经济" retained_from .amended1993 use_term economicRole.stateOwnedEconomyTerm
-          | PART "的" =>
-              model protectedAspects :
-                (ObjectId → ObjectId → ObjectId → PropertyAttribution ObjectId (List ObjectId)) :=
-                (fun economy consolidation development => ⟨economy, [consolidation, development]⟩) =>
-                  { explanation := "巩固和发展都属于当版所指经济，不仅限定巩固。" }
-        | NOUN model both := (aspectPair secure develop)  -- AI 层级原文：名词短语｜巩固和发展
+          | PART "的", { explanation := "巩固和发展都属于当版所指经济，不仅限定巩固。", value := .fromSyntax }
+        | NOUN as both  -- AI 层级原文：名词短语｜巩固和发展
           | NOUN "巩固" =>
               model secure : ObjectId := ⟨"cn.constitution.art7.consolidation"⟩ =>
                 { explanation := "保障的一个方面，不与「发展」等同。" }
-          | CCONJ "和" =>
-              model aspectPair : (ObjectId → ObjectId → ObjectId × ObjectId) := Prod.mk =>
-                { explanation := "巩固与发展并列，同受保障。" }
+          | CCONJ "和", { explanation := "巩固与发展并列，同受保障。", value := .fromSyntax }
           | NOUN "发展" .conj =>
               model develop : ObjectId := ⟨"cn.constitution.art7.development"⟩ =>
                 { explanation := "保障的另一方面，不预设政策路径或具体投资。" }
@@ -235,12 +229,11 @@ private def economyHeads (edition : Edition) (isOld : Bool) : Bool :=
     ((economicRole.withinEconomyAtNode tree).join).any fun scope =>
       let role := scope economicRole.context economicRole.leading economicRole.leadershipLink
       role.subject == economicRole.context && role.property == (economicRole.leading, economicRole.leadershipLink)) &&
-  ((protectEconomy.retainedSyntax edition).join).any (fun tree =>
-    ((protectEconomy.protectedAspectsAtNode tree).join).any fun link =>
-      let ownKind := if edition == .enacted1982 || edition == .amended1988
-        then economicRole.stateRun else economicRole.stateOwned
-      let relation := link ownKind protectEconomy.secure protectEconomy.develop
-      relation.subject == ownKind && relation.property == [protectEconomy.secure, protectEconomy.develop]))
+  (protectEconomy.modelAt edition).any (fun model =>
+    let ownKind := if edition == .enacted1982 || edition == .amended1988
+      then economicRole.stateRun else economicRole.stateOwned
+    model.expected.2.1 == ownKind &&
+      model.expected.2.2.1 == [protectEconomy.secure, protectEconomy.develop]))
 
 -- The two predicates share one subject. Only the later printing makes
 -- the ownership description an apposition. Both protected aspects are
@@ -350,6 +343,11 @@ private def located (archive : CnLaw.LawSource.PrintedSentenceIndex) :=
       bounded.subject == economicRole.context &&
       bounded.property == (economicRole.leading, economicRole.leadingCharacter)) &&
   ((protectEconomy.retainedSyntax e).join).any (fun tree =>
-    ((protectEconomy.aspectPairAtNode tree).join).any fun link =>
-      link protectEconomy.secure protectEconomy.develop == (protectEconomy.secure, protectEconomy.develop))
+    let misattached := tree.fold fun label children =>
+      let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+      if label.cat.anchor.any (·.slot == `develop) then node.withDependency .obj else node
+    tree.subtrees.any (fun node =>
+      node.value.cat.dependency == some .conj && node.value.cat.anchor.any (·.slot == `develop)) &&
+    (protectEconomy.retainedSource.evaluate e tree).isSome &&
+    (protectEconomy.retainedSource.evaluate e misattached).isNone)
 CNLAW-END-TESTS -/
