@@ -20,7 +20,7 @@ LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化�
 
 > 汇聚 **100+ 位贡献者**，累计收到 **3,000+ 份 PR**，完成 **4 万+ 项公开 Lean 数学证明**；全国 **300 部**现行法律 **100% 完成基础形式化与专题深度建模**，同步完成国务院 **584 部**行政法规与两高现行司法解释核查。
 >
-> 在 [MIT 全球 Lean 趋势榜（GigaLean）](https://www.gigalean.org) 登顶 **24 小时 Star 增长全球第 1**（单日增长超越 OpenAI、Meta、Google 与 Lean 4）及**综合趋势全球第 3**，在综合趋势、Star 增长与证明活动三榜同时位列全球前十，并均为法律与政策类**全球第 1**；在国际法律形式化目录 [Awesome Formal Law](https://github.com/lexifina/awesome-formal-law) 位列**亚太第 1、全球第 2**；在 GitHub 计算法学（`computational-law`）与中国法律（`china-law`）话题均居 **Star 全球第 1**、**Fork 全球第 1**；在全球单一法域 Lean 法律形式化项目中，**贡献者人数全球第 1**、**Fork 数全球第 1**、**合并 PR 数全球第 1**、**Star 数全球第 2**。[查看国际榜单与学术引用 →](#国际榜单学术引用与权威收录)
+> 在 [MIT 全球 Lean 趋势榜（GigaLean）](https://www.gigalean.org) 登顶 **24 小时 Star 增长全球第 1**（单日增长超越 OpenAI、Meta、Google 与 Lean 4）及**综合趋势全球第 3**，包揽综合趋势、Star 增长与证明活动三榜法律与政策类**全球第 1**；在国际法律形式化目录 [Awesome Formal Law](https://github.com/lexifina/awesome-formal-law) 位列**亚太第 1、全球第 2**；在 GitHub 计算法学（`computational-law`）与中国法律（`china-law`）话题均居 **Star 全球第 1**、**Fork 全球第 1**；在全球单一法域 Lean 法律形式化项目中，**贡献者人数全球第 1**、**Fork 数全球第 1**、**合并 PR 数全球第 1**、**Star 数全球第 2**。[查看国际榜单与学术引用 →](#国际榜单学术引用与权威收录)
 
 当前进展一览（明细见[进度仪表盘](https://lean-cn-law.com/docs/dashboard.html)与[疑似漏洞复核中心](https://lean-cn-law.com/defects/index.html)）：
 
@@ -129,8 +129,7 @@ LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化�
 **MIT 全球 Lean 趋势榜（[GigaLean](https://www.gigalean.org)）**
 
 - **24 小时 Star 增长全球第 1、综合趋势全球第 3**：在全网数千个 Lean 项目中登顶 24 小时 Star 增长榜全球第 1（单日增长超越 OpenAI `openai/math`、Meta `code-proof`、`google/anneal` 与 `leanprover/lean4`）；综合趋势最高位列全球第 3，连续 10 期稳居全球前四，长期领先 Anthropic `FlashProve`、Meta 与 Google DeepMind 同类项目。
-- **三榜同时位列全球前十**：综合趋势、Star 增长与证明活动三个榜单同时跻身全球前十，**证明活动最高位列全球第 6**（超越 Meta `atlas-lean` 与 `cslib-frontier`）。
-- **法律与政策分类三榜均为全球第 1**：在综合趋势、Star 增长与证明活动三项榜单的法律与政策分类中持续包揽全球第 1。
+- **法律与政策分类三榜全第 1**：在综合趋势、Star 增长与证明活动三项榜单的法律与政策分类中持续包揽全球第 1。
 
 **全球法律形式化社区与 GitHub 排名**
 
@@ -148,7 +147,7 @@ LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化�
   - **中国法律（`china-law`）话题 Star 数全球第 1**
   - **中国法律（`china-law`）话题 Fork 数全球第 1**
   - **法律科技（`legal-tech`）Lean 仓库 Fork 数全球第 1**
-- **Open Math Index 全球数学软件增长榜**：在收录超 10 万个数学与形式化项目的 [Open Math Index](https://github.com/FelixJiashengFu/open-math-index) 增长榜中，位列 **Lean 语言项目全球第 2**、**逻辑与形式化分类全球第 2**、**总榜全球前十**（领先 Google Anneal、Meta Code Proof、Lean 4、Mathlib 与 Manim）。
+- **Open Math Index 全球数学软件增长榜**：在收录超 10 万个数学与形式化项目的 [Open Math Index](https://github.com/FelixJiashengFu/open-math-index) 增长榜中，位列 **Lean 语言项目全球第 2**、**逻辑与形式化分类全球第 2**（领先 Google Anneal、Meta Code Proof、Lean 4、Mathlib 与 Manim）。
 - **国际权威目录中国代表**：在覆盖 64 国的 [World Laws in Lean](https://github.com/kaminskypavel/lean-world-laws) 中列为中国最大代表项目，并获国际法律形式化权威资源库 [Legalese](https://github.com/legalese/legal-formalization-resources) 收录。
 
 **跨法域借鉴、学术引用与基准收录**
@@ -380,6 +379,6 @@ LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化�
 
 ## 九、Star History
 
-开源不到 61 小时破百星、首周合并 1,247 份 PR；在 2026 年 12 月全球新建超 10,000 个 Lean 仓库中 Fork 数位列第 2（仅次于 Google DeepMind）、Star 数第 5，计算法学话题 Star 与 Fork 均居全球第 1；曾在 MIT 全球 Lean 趋势榜连续 10 期位居前四，并在综合趋势、Star 增长与证明活动三榜同时位列全球前十、均为法律类第 1。
+开源不到 61 小时破百星、首周合并 1,247 份 PR，已汇聚 100+ 位贡献者与 3,000+ 份 PR；在 2026 年 12 月全球新建 Lean 仓库中 Fork 最高位列全球第 2（仅次于 Google DeepMind），在计算法学（`computational-law`）与中国法律（`china-law`）话题均居 Star、Fork 双料全球第 1；在 MIT 全球 Lean 趋势榜登顶 24 小时增长全球第 1、综合趋势全球第 3，连续 10 期位居全球前四，包揽三榜法律与政策类全球第 1。
 
 [![GitHub Star 数量随时间的变化](https://api.star-history.com/svg?repos=lean-cn-law/lean-cn-law&type=Date)](https://www.star-history.com/#lean-cn-law/lean-cn-law&Date)

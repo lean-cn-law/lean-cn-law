@@ -20,7 +20,7 @@ LEAN-CHINA-LAW is **China's first open-source initiative to formalize statutory 
 
 > Backed by **100+ contributors**, **3,000+ pull requests**, and **40,000+ public Lean proofs**, with **100% of China's 300 active national laws** covered in both baseline formalization and topic-level Lean 4 modeling, alongside nationwide screening across **584** State Council administrative regulations and active judicial interpretations.
 >
-> Reached **#1 worldwide in 24-hour star growth** (ahead of OpenAI, Meta, Google, and Lean 4) and **#3 overall** on [MIT's global Lean leaderboard (GigaLean)](https://www.gigalean.org), entering the Global Top 10 across all three boards—Overall, Star Growth, and Proof Activity—and ranking **#1 in Law & Policy on all three**. Ranked **#1 in Asia-Pacific and #2 worldwide** on [Awesome Formal Law](https://github.com/lexifina/awesome-formal-law); **#1 worldwide in stars** and **#1 worldwide in forks** in both GitHub's `computational-law` and `china-law` topics; and among single-jurisdiction Lean formal-law communities worldwide, **#1 in contributors**, **#1 in forks**, **#1 in merged PRs**, and **#2 in stars**. [See rankings & citations →](#rankings-research-citations-and-international-listings)
+> Reached **#1 worldwide in 24-hour star growth** (ahead of OpenAI, Meta, Google, and Lean 4) and **#3 overall** on [MIT's global Lean leaderboard (GigaLean)](https://www.gigalean.org), ranking **#1 in Law & Policy across all three boards** (Overall, Star Growth, and Proof Activity). Ranked **#1 in Asia-Pacific and #2 worldwide** on [Awesome Formal Law](https://github.com/lexifina/awesome-formal-law); **#1 worldwide in stars** and **#1 worldwide in forks** in both GitHub's `computational-law` and `china-law` topics; and among single-jurisdiction Lean formal-law communities worldwide, **#1 in contributors**, **#1 in forks**, **#1 in merged PRs**, and **#2 in stars**. [See rankings & citations →](#rankings-research-citations-and-international-listings)
 
 Current progress at a glance (full breakdowns on the [Progress Dashboard](https://lean-cn-law.com/en/docs/dashboard.html) and [Defect Review Center](https://lean-cn-law.com/en/defects/index.html)):
 
@@ -129,7 +129,6 @@ If you have contributed to the community or find this project valuable and haven
 **MIT Global Lean Leaderboard ([GigaLean](https://www.gigalean.org))**
 
 - **#1 in 24-Hour Star Growth & #3 Overall**: Reached #1 worldwide in 24-hour star growth across thousands of Lean repositories (ahead of OpenAI `openai/math`, Meta `code-proof`, `google/anneal`, and `leanprover/lean4`) and #3 overall, holding Global Top 4 across 10 consecutive updates and outranking Anthropic `FlashProve`, Meta, and Google DeepMind peer repositories.
-- **Global Top 10 Across All Three Boards**: Simultaneously in the Global Top 10 on Overall Trending, Star Growth, and Proof Activity, reaching **#6 worldwide in Proof Activity** (ahead of Meta `atlas-lean` and `cslib-frontier`).
 - **#1 in Law & Policy Across All Three Boards**: Consistently ranked #1 in the Law & Policy category on Overall Trending, Star Growth, and Proof Activity.
 
 **Global Formal-Law Community & GitHub Rankings**
@@ -148,7 +147,7 @@ If you have contributed to the community or find this project valuable and haven
   - **#1 worldwide by stars in the `china-law` topic**
   - **#1 worldwide by forks in the `china-law` topic**
   - **#1 worldwide by forks among Lean repositories in the `legal-tech` topic**
-- **Open Math Index Rising Leaderboard**: Across 100,000+ mathematical software repositories tracked by [Open Math Index](https://github.com/FelixJiashengFu/open-math-index), ranked **#2 worldwide among Lean projects**, **#2 in Logic & Formalization**, and **Global Top 10 overall** (ahead of Google Anneal, Meta Code Proof, Lean 4, Mathlib, and Manim).
+- **Open Math Index Rising Leaderboard**: Across 100,000+ mathematical software repositories tracked by [Open Math Index](https://github.com/FelixJiashengFu/open-math-index), ranked **#2 worldwide among Lean projects** and **#2 in Logic & Formalization** (ahead of Google Anneal, Meta Code Proof, Lean 4, Mathlib, and Manim).
 - **Flagship Chinese Project in Global Directories**: Featured as China's biggest project in the 64-country [World Laws in Lean](https://github.com/kaminskypavel/lean-world-laws) atlas and listed in the international legal-formalization directory [Legalese](https://github.com/legalese/legal-formalization-resources).
 
 **Cross-Jurisdiction Adoption, Academic Citations & Benchmarks**
@@ -376,6 +375,6 @@ For Chinese citation formats (GB/T 7714 and PRC legal footnotes), see [README.md
 
 ## 9. Star History
 
-Passed 100 stars in under 61 hours and 1,247 merged PRs in its launch week; ranked #2 worldwide by forks (behind only Google DeepMind) and #5 by stars among 10,000+ Lean repositories created in December 2026, #1 worldwide in both stars and forks in the `computational-law` topic, held Top 4 for 10 consecutive updates on MIT's global Lean leaderboard, and entered the Global Top 10 across all three boards (Overall, Star Growth, and Proof Activity) as #1 in Law & Policy on all three.
+Passed 100 stars in under 61 hours and 1,247 merged PRs in its launch week, now backed by 100+ contributors and 3,000+ pull requests; reached #2 worldwide by forks (behind only Google DeepMind) among Lean repositories created in December 2026, #1 worldwide in both stars and forks across the `computational-law` and `china-law` topics, and on MIT's global Lean leaderboard reached #1 in 24-hour star growth, #3 overall (holding Global Top 4 across 10 consecutive updates), and #1 in Law & Policy across all three boards.
 
 [![GitHub stars over time](https://api.star-history.com/svg?repos=lean-cn-law/lean-cn-law&type=Date)](https://www.star-history.com/#lean-cn-law/lean-cn-law&Date)
