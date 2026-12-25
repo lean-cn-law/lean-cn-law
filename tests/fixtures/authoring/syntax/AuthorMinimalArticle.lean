@@ -3034,6 +3034,40 @@ formalized_article separatorCompositionFixture retained_from .enacted2020 where
 #guard separateComposition.coordinated ==
   ((separateComposition.agent, separateComposition.basis), separateComposition.action)
 
+-- A normal nested subject/predicate tree derives the same grammatical
+-- frame without flattening the object or manually repeating named operands.
+formalized_article nestedPredicateFixture retained_from .enacted2020 where
+  | S nestedPredicate source 71 "1" model frame := PredicateArguments.ofPredicate
+    | NOUN .nsubj model actor : ObjectId := ⟨"fixture.actor"⟩
+      | ADJ "local"
+      | NOUN "body", { explanation := "Actor.", value := .term nestedPredicate.actor }
+    | VERB model predicate := Prod.mk
+      | VERB "operate" => model action : ObjectId := ⟨"fixture.action"⟩ => { explanation := "Action." }
+      | NOUN .obj model qualification := PropertyAttribution.mk
+        | S .acl model condition : ObjectId := ⟨"fixture.qualifier"⟩
+          | VERB "specified", { explanation := "Qualifier.", value := .term nestedPredicate.condition }
+        | NOUN "system" => model system : ObjectId := ⟨"fixture.system"⟩ => { explanation := "Object." }
+    | PUNCT "."
+
+#guard nestedPredicate.frame.subject == nestedPredicate.actor
+#guard nestedPredicate.frame.predicate == nestedPredicate.action
+#guard nestedPredicate.frame.object.subject == nestedPredicate.system
+#guard nestedPredicate.frame.object.property == nestedPredicate.condition
+
+-- A source order with the predicate before its subject, and the object
+-- before its verb, still derives the same roles from the marked tree.
+formalized_article reorderedPredicateFixture retained_from .enacted2020 where
+  | S reorderedPredicate source 72 "1" model frame := PredicateArguments.ofPredicate
+    | VERB model predicate := Prod.mk
+      | NOUN "system" .obj => model system : ObjectId := ⟨"fixture.system"⟩ => { explanation := "Object." }
+      | VERB "operate" => model action : ObjectId := ⟨"fixture.action"⟩ => { explanation := "Action." }
+    | NOUN "body" .nsubj => model actor : ObjectId := ⟨"fixture.actor"⟩ => { explanation := "Subject." }
+    | PUNCT "."
+
+#guard reorderedPredicate.frame.subject == reorderedPredicate.actor
+#guard reorderedPredicate.frame.predicate == reorderedPredicate.action
+#guard reorderedPredicate.frame.object == reorderedPredicate.system
+
 end CnLaw.MovingCitation
 
 open Lean Elab Command CnLaw.Syntax

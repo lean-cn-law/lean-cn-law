@@ -19,9 +19,10 @@ open CnLaw.Semantics.Constitution.EthnicRelations
 formalized_article article8
   retained_from .enacted1982
   where
-  | S ruralOperatingSystem source 8 "1" retained_from .amended1999
+  | S ruralOperatingSystem source 8 "1" retained_from .amended1999 model operatingSystem := PredicateArguments.ofPredicate
     -- AI 层级原文：句子｜农村集体经济组织实行家庭承包经营为基础、统分结合的双层经营体制。
-    | NOUN  -- AI 层级原文：名词短语｜农村集体经济组织
+    | NOUN .nsubj model actor : ObjectId := ⟨"cn.constitution.art8.ruralCollectiveEconomicOrganization"⟩
+      -- AI 层级原文：名词短语｜农村集体经济组织
       | NOUN "农村" =>
           model ruralScope : ObjectId := ⟨"cn.constitution.art8.ruralScope"⟩ =>
             { explanation := "限定组织位于农村经济语境，并非以居住事实代替参加关系。" }
@@ -31,21 +32,19 @@ formalized_article article8
       | NOUN "经济" =>
           model economicScope := publicOwnershipFoundation.economicDomain =>
             { explanation := "限定组织的活动领域。" }
-      | NOUN "组织" =>
-          model actorHead : ObjectId := ⟨"cn.constitution.art8.ruralCollectiveEconomicOrganization"⟩ =>
-            { explanation := "中心词指组织类别，不认定具体成员或法人登记。" }
+      | NOUN "组织",
+          { explanation := "中心词指组织类别，不认定具体成员或法人登记。", value := .term ruralOperatingSystem.actor }
       , { description := "整个农村集体经济组织是本句主体，不推定其成员身份或法人登记。"
           formalization := fun node =>
-            model actor := ruralOperatingSystem.actorHead =>
             model organizationCharacter :
               (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
-              ⟨actor, (ruralOperatingSystem.ruralScope, ruralOperatingSystem.collectiveScope,
+              ⟨ruralOperatingSystem.actor, (ruralOperatingSystem.ruralScope, ruralOperatingSystem.collectiveScope,
                 ruralOperatingSystem.economicScope)⟩ => node }
-    | VERB  -- AI 层级原文：动词短语｜实行家庭承包经营为基础、统分结合的双层经营体制
+    | VERB model predicate := Prod.mk  -- AI 层级原文：动词短语｜实行家庭承包经营为基础、统分结合的双层经营体制
       | VERB "实行" =>
           model implement : ObjectId := ⟨"cn.constitution.art8.implementsRuralOperatingSystem"⟩ =>
             { explanation := "农村集体经济组织实行后接的双层经营体制，不推定某项合同已成立。" }
-      | NOUN  -- AI 层级原文：名词短语｜家庭承包经营为基础、统分结合的双层经营体制
+      | NOUN .obj model systemSpecification := PropertyAttribution.mk  -- AI 层级原文：名词短语｜家庭承包经营为基础、统分结合的双层经营体制
         | S .acl model systemFeatures := Prod.mk  -- AI 层级原文：从句｜家庭承包经营为基础、统分结合的
           | S model basisForm := Prod.mk  -- AI 层级原文：从句｜家庭承包经营为基础
             | NOUN .nsubj export_term householdOperationTerm
@@ -60,11 +59,7 @@ formalized_article article8
               | NOUN "经营",
                   { explanation := "这里的经营是制度的基础，不等同于国家保护义务。"
                     value := .term ruralOperatingSystem.householdOperation }
-              , { description := "家庭承包经营是双层体制的基础，不把集体所有变为家庭所有。"
-                  formalization := fun node =>
-                    model householdContractParts : (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
-                      ⟨ruralOperatingSystem.householdOperation, (ruralOperatingSystem.operationHousehold, ruralOperatingSystem.contracting)⟩ =>
-                      node }
+              , { description := "家庭承包经营是双层体制的基础，不把集体所有变为家庭所有。" }
             | AUX "为" .cop, { explanation := "经营方式承担基础角色。", value := .fromSyntax }
             | NOUN "基础" =>
                 model basis : ObjectId := ⟨"cn.constitution.art8.householdOperationBasis"⟩ =>
@@ -83,29 +78,18 @@ formalized_article article8
                 { explanation := "统与分结合是同一双层体制的另一特征，不另建第三层。"
                   value := .term ruralOperatingSystem.integration }
           | PART "的", { explanation := "基础和统分结合共同限定双层经营体制。", value := .fromSyntax }
-        | NOUN export_term twoTierOperationTerm  -- AI 层级原文：名词短语｜双层经营体制
+        | NOUN export_term twoTierOperationTerm model system : ObjectId := ⟨"cn.constitution.art8.twoTierOperation"⟩
+          -- AI 层级原文：名词短语｜双层经营体制
           | ADJ "双层" =>
               model levelCount : Nat := 2 =>
                 { explanation := "体制是双层，不把「统分结合」另外计作第三层。" }
           | NOUN "经营" =>
               model operationDomain : ObjectId := ⟨"cn.constitution.art8.operationDomain"⟩ =>
                 { explanation := "层次划分属于经营体制，不规定两个所有权层级。" }
-          | NOUN "体制" =>
-              model systemHead : ObjectId := ⟨"cn.constitution.art8.twoTierOperation"⟩ =>
-                { explanation := "整个体制承接基础与统分结合，不把两个特征当成两个独立体制。" }
-          , { description := "中心词共同承接前面两项规定，不直接决定某项承包合同。"
-              formalization := fun node =>
-                model system := ruralOperatingSystem.systemHead =>
-                model operationTiers :
-                  (PropertyAttribution ObjectId (ObjectId × Nat × List ObjectId)) :=
-                  ⟨system, (ruralOperatingSystem.operationDomain, ruralOperatingSystem.levelCount,
-                    ruralOperatingSystem.operationModes)⟩ => node }
-      , { description := "区分实施主体、所实行的体制、体制基础和统分结合特征。"
-          formalization := fun node =>
-            model operatingSystem :
-              (ObjectRelation Bool (ObjectId ⊕ ObjectId) (ObjectId × (ObjectId × ObjectId) × ObjectId)) :=
-              ⟨fun isActor => if isActor then .inl ruralOperatingSystem.actor else .inr ruralOperatingSystem.system,
-                (ruralOperatingSystem.implement, ruralOperatingSystem.systemFeatures)⟩ => node }
+          | NOUN "体制",
+              { explanation := "整个体制承接基础与统分结合，不把两个特征当成两个独立体制。", value := .term ruralOperatingSystem.system }
+          , { description := "中心词共同承接前面两项规定，不直接决定某项承包合同。" }
+      , { description := "区分实施主体、所实行的体制、体制基础和统分结合特征。" }
     | PUNCT "。"
 
   | S ruralCooperatives source 8 "1"
@@ -705,13 +689,13 @@ private def rule := boundedRuralRights.model.expected.rule
   e.declaresTerm && e.spelling == "家庭联产承包为主的责任制")
 
 
-#guard ruralOperatingSystem.operatingSystem.participants true == .inl ruralOperatingSystem.actor
-#guard ruralOperatingSystem.operatingSystem.participants false == .inr ruralOperatingSystem.system
+#guard ruralOperatingSystem.operatingSystem.subject == ruralOperatingSystem.actor
+#guard ruralOperatingSystem.operatingSystem.predicate == ruralOperatingSystem.implement
+#guard ruralOperatingSystem.operatingSystem.object.subject == ruralOperatingSystem.system
 #guard ruralOperatingSystem.basisForm == (ruralOperatingSystem.householdOperation, ruralOperatingSystem.basis)
 #guard ruralOperatingSystem.systemFeatures == (ruralOperatingSystem.basisForm, ruralOperatingSystem.integration)
-#guard ruralOperatingSystem.operatingSystem.property ==
-  (ruralOperatingSystem.implement,
-    (ruralOperatingSystem.householdOperation, ruralOperatingSystem.basis), ruralOperatingSystem.integration)
+#guard ruralOperatingSystem.operatingSystem.object.property ==
+  ((ruralOperatingSystem.householdOperation, ruralOperatingSystem.basis), ruralOperatingSystem.integration)
 #guard boundedRuralRights.participatingOrganization == ruralOperatingSystem.actor
 #guard (boundedRuralRights.termEntries.filter (·.declaresTerm)).any (fun e =>
   e.spelling == "农村集体经济组织" && e.source.provision.edition == "1982-12-04")
@@ -763,10 +747,8 @@ private def rule := boundedRuralRights.model.expected.rule
      (Sum.inl protectAndSupport.state, Sum.inr protectAndSupport.development, protectAndSupport.assist)]
 
 #guard ruralOperatingSystem.organizationCharacter.subject == ruralOperatingSystem.actor
-#guard ruralOperatingSystem.householdContractParts.subject == ruralOperatingSystem.householdOperation
-#guard ruralOperatingSystem.operationTiers.subject == ruralOperatingSystem.system
-#guard ruralOperatingSystem.operationTiers.property.2.1 == 2
-#guard ruralOperatingSystem.operationTiers.property.2.2 ==
+#guard ruralOperatingSystem.levelCount == 2
+#guard ruralOperatingSystem.operationModes ==
   [ruralOperatingSystem.unifiedOperation, ruralOperatingSystem.separateOperation]
 #guard ruralOperatingSystem.unifiedOperation != ruralOperatingSystem.separateOperation
 

@@ -4571,6 +4571,13 @@ structure PredicateArguments (Subject Predicate Object : Type) where
   object : Object
   deriving BEq, Repr
 
+/-- A predicate phrase can own its action and object while its subject
+remains an immediate sibling. This is the same grammatical frame as the
+flat three-constituent clause, not a new legal relation. -/
+def PredicateArguments.ofPredicate (subject : Subject) (predicate : Predicate × Object) :
+    PredicateArguments Subject Predicate Object :=
+  ⟨subject, predicate.1, predicate.2⟩
+
 /-- Only operand types with a canonical interpretation compose implicitly.
 For example, two natural numbers alone do not select a comparison. -/
 class PhraseComposition (Input Operator : Type) (Result : outParam Type) where
@@ -4721,9 +4728,11 @@ this syntax operation, decides the resulting legal meaning. -/
 private def directCompositionOrder? (category : Name)
     (children : Array (TSyntax `articleIndentedLine)) : Option (Array Nat) :=
   if category == `S then
-    (directClauseOrder? children).orElse (fun _ => directCopularOrder? children)
+    (directClauseOrder? children).orElse (fun _ =>
+      (directCopularOrder? children).orElse (fun _ =>
+        directRoleOrder? children #[[`nsubj, `csubj], [`verbalPredicate]]))
   else if category == `NOUN then
-    directRoleOrder? children #[[`nominalPredicate], [`amod, `nmod, `compound, `det, `appos]]
+    directRoleOrder? children #[[`nominalPredicate], [`amod, `nmod, `compound, `det, `appos, `acl]]
   else if category == `VERB then
     (directRoleOrder? children #[[`verbalPredicate], [`obj]]).orElse
       (fun _ => directRoleOrder? children #[[`xcomp, `ccomp], [`verbalPredicate]])
