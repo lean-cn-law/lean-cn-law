@@ -503,7 +503,7 @@ example : complianceDuty.stateAuthorityTerm.exportedModel.value =
   (noPrivilege.syntax.qualifiedPredicateAt? path object).any fun frame =>
     frame.object == noPrivilege.privilege &&
     frame.qualifiers.any (fun qualifier =>
-      qualifier.predicate == noPrivilege.exceeds &&
+      qualifier.predicate == some noPrivilege.exceeds &&
       qualifier.membersAt? .obj == some [noPrivilege.constitution, noPrivilege.laws])
 #guard accountability.model.expected.rule.activeStatus
   (.established, .established, .negated) == .established
@@ -606,9 +606,9 @@ private def privilegeStatus (scope : Organization.FactStatus)
     observe := fun frame =>
       match frame.qualifiers with
       | [qualifier] =>
-        match qualifier.membersAt? .obj with
-        | some boundaries => observe frame.governing.predicate frame.object qualifier.predicate boundaries
-        | none => .undetermined
+        match frame.governing.predicate, qualifier.predicate, qualifier.membersAt? .obj with
+        | some action, some relation, some boundaries => observe action frame.object relation boundaries
+        | _, _, _ => .undetermined
       | _ => .undetermined
   }⟩ : RuleCase QualifiedPredicateEvidence)).toOption.map (·.status)
 

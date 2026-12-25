@@ -890,15 +890,36 @@ private def multiRoleFrameFixture (duplicate : Bool := false) : ClauseTree Revie
   let targets := (ClauseTree.nativePhrase .NOUN .projection [
     tok .NOUN "first", comma, (tok .NOUN "second").withDependency .conj]).withDependency .obj
   verb ([tok .VERB "transfer", (tok .NOUN "actor").withDependency .nsubj,
-    targets, (tok .NOUN "recipient").withDependency .iobj] ++
+    targets, (tok .NOUN "recipient").withDependency .iobj,
+    (ClauseTree.nativePhrase .ADP .projection [
+      ClauseTree.writtenToken .ADP "at", tok .NOUN "place"]).withDependency .obl] ++
     (if duplicate then [(tok .NOUN "other").withDependency .obj] else []))
 
 open CnLaw.Objects in
 #guard (multiRoleFrameFixture false).localPredicateFrame?.any fun frame =>
-  frame.predicate == ⟨"transfer"⟩ &&
-  frame.arguments.length == 3 &&
+  frame.predicate == some ⟨"transfer"⟩ &&
+  frame.arguments.length == 4 &&
   frame.membersAt? .nsubj == some [⟨"actor"⟩] &&
   frame.membersAt? .obj == some [⟨"first"⟩, ⟨"second"⟩] &&
-  frame.membersAt? .iobj == some [⟨"recipient"⟩]
+  frame.membersAt? .iobj == some [⟨"recipient"⟩] &&
+  frame.membersAt? .obl == some [⟨"place"⟩]
 
 #guard (multiRoleFrameFixture true).localPredicateFrame?.isNone
+
+-- A subject clause, a content clause and an open complement each
+-- preserve their entire original occurrence, not an inner object ID.
+open CnLaw.Objects in
+#guard
+  let tok := fun (pos : UD.UPOS) (name : String) =>
+    (ClauseTree.writtenToken pos name).withObjectBinding (some (Lean.Name.mkSimple name, ⟨name⟩))
+  let tree := verb [tok .VERB "govern",
+    (clause [tok .NOUN "one"]).withDependency .csubj,
+    (clause [tok .NOUN "two"]).withDependency .ccomp,
+    (verb [tok .VERB "act"]).withDependency .xcomp]
+  tree.localPredicateFrame?.any fun frame =>
+    frame.clauseAt? .csubj == some ⟨[1]⟩ &&
+    frame.clauseAt? .ccomp == some ⟨[2]⟩ &&
+    frame.clauseAt? .xcomp == some ⟨[3]⟩ &&
+    (frame.membersAt? .csubj).isNone &&
+    (frame.membersAt? .ccomp).isNone &&
+    (frame.membersAt? .xcomp).isNone

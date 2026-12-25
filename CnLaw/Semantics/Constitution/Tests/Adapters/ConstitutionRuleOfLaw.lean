@@ -82,8 +82,8 @@ private def validPrivilege : Bool :=
     (noPrivilege.rule.query.evaluate (⟨.established, {
       classify := fun c => if c == who then .established else .negated
       observe := fun frame =>
-        if frame.governing.predicate == key "holdsPrivilege" && frame.object == key "extraLegalPrivilege" &&
-          frame.qualifiers.any (fun qualifier => qualifier.predicate == key "exceedsConstitutionAndLaws" &&
+        if frame.governing.predicate == some (key "holdsPrivilege") && frame.object == key "extraLegalPrivilege" &&
+          frame.qualifiers.any (fun qualifier => qualifier.predicate == some (key "exceedsConstitutionAndLaws") &&
             qualifier.membersAt? .obj == some [key "constitution", key "complianceLaws"])
         then .established else .undetermined
     }⟩ : RuleCase QualifiedPredicateEvidence)).toOption.any (·.status == .established)

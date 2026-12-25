@@ -818,6 +818,28 @@ private def privatePermissionStatus (party : CnLaw.Objects.ObjectId) (scope : Or
 #guard privatePermissionStatus ⟨"fixture.otherAuthority"⟩ .established
   (fun _ => .established) (fun _ _ _ => .established) (fun _ => .established) == some .negated
 
+-- The outer permission head is an NKind, not an invented legal object.
+-- Its whole content clause is a named grammatical argument, with an
+-- independently resolved subject of its own.
+#guard
+  let tree := permitPrivateEconomy.permission.query.tree
+  (tree.predicateFrameAt? ⟨[1]⟩).any fun outer =>
+    outer.head == ``permitPrivateEconomy.permissionModality && outer.predicate.isNone &&
+    outer.membersAt? .nsubj == some [permitPrivateEconomy.permittingState] &&
+    (outer.clauseAt? .ccomp).any fun content =>
+      content == ⟨[1, 1]⟩ && tree.subjectObject? content == some permitPrivateEconomy.privateHead
+
+-- Changing the actual complement attachment must not preserve a
+-- content argument just because its wording and object model agree.
+#guard
+  let tree := permitPrivateEconomy.permission.query.tree
+  let changed : ClauseTree ReviewTypeBinding := tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .ccomp then node.withDependency .acl else node
+  changed.components.map (·.text) == tree.components.map (·.text) &&
+  (changed.predicateFrameAt? ⟨[1]⟩).any fun frame =>
+    frame.clauseAt? .ccomp == none
+
 -- Only an actual content-clause edge can borrow the governing party.
 #guard
   let query := permitPrivateEconomy.permission.query
