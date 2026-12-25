@@ -266,17 +266,20 @@ event, but class membership is an independent observation of the actor. -/
 def Observation.fulfillmentAt
     [Observation (ObjectId × Subject) SubjectReader]
     [Observation (ObjectId × ObjectId × Trigger) TriggerReader]
-    [Observation (ObjectId × ObjectId × Basis) BasisReader]
+    [Observation.ProvisionReference Basis]
     [Observation (ObjectId × ObjectId × Performance) PerformanceReader]
     [Observation (ObjectId × ObjectId × Manner) MannerReader]
     (rule : RulePair.Rule (FactStatus × FactStatus × FactStatus) Effect FactStatus)
     (subject : Subject) (trigger : Trigger) (basis : Basis) (performance : Performance) (manner : Manner)
     (scope : FactStatus) (actor event : ObjectId) (classify : SubjectReader)
-    (occurred : TriggerReader) (authorized : BasisReader) (performed : PerformanceReader)
+    (occurred : TriggerReader) (authorized : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
+    (performed : PerformanceReader)
     (qualified : MannerReader) : FactStatus × FactStatus × FactStatus :=
   let duty := rule.activeStatus (scope, Observation.read (actor, subject) classify,
     Observation.inOccurrence (actor, event) trigger occurred)
-  let basisEvidence := Observation.inOccurrence (actor, event) basis authorized
+  let basisEvidence := match Observation.ProvisionReference.operands basis with
+    | some (law, provision) => authorized actor event law provision
+    | none => .undetermined
   let act := Observation.inOccurrence (actor, event) performance performed
   Observation.fulfillment duty basisEvidence (act.and (Observation.inOccurrence (actor, event) manner qualified))
 
@@ -344,9 +347,13 @@ structure Observation.ActionPlan where
   requirements : List (Option NKind × ObjectId)
   implementation : List (Observation.ActionEvidence (ObjectId × ObjectId × ObjectId)) := []
 
-def Observation.ActionPlan.implementationOf (action : ObjectId) (target : ObjectId × ObjectId) :
+/-- The selected interpretation asks for implementation of each
+qualification of one actual nominal head. The source supplies arbitrarily
+many qualifications; this operation does not guess them from object names. -/
+def Observation.ActionPlan.implementationOf (action : ObjectId) (target : SourceNominalFrame) :
     Observation.ActionPlan :=
-  ⟨[(none, target.1)], [⟨action, target.2, target.1, target.2, []⟩]⟩
+  ⟨[(none, target.head)], target.qualifiers.map fun qualifier =>
+    ⟨action, qualifier, target.head, qualifier, []⟩⟩
 
 def Observation.ActionPlan.qualifiedAspects (action : ObjectId)
     (targets : (ObjectId × List ObjectId) × (ObjectId × ObjectId)) : Observation.ActionPlan :=

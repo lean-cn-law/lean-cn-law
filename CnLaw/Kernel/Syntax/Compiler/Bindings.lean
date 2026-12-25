@@ -318,8 +318,14 @@ partial def lowerNamedModelWords (required : NameSet) (projections : Name → Bo
     if role.isSome || required.contains name.getId then
       let ty ← nodeValueType ty value
       let bound := mkIdentFrom name (mapping ++ name.getId)
-      return ← lowerNamedModelWords required projections mapping body.raw
+      let (node, loweredWords) ← lowerNamedModelWords required projections mapping body.raw
         (words.push ⟨name, bound, ty, value, role.isSome, none, none, none, none⟩) ownedSpelling scope
+      -- The generated payload belongs to this actual phrase even when
+      -- no review continuation or external citation happens to mention it.
+      -- The declaration identity does not require evaluating its model.
+      let node : TSyntax `term := ⟨node⟩
+      let marked ← `(ClauseTree.withModelNames $node [``$bound])
+      return (marked.raw, loweredWords)
   if let some model := wordModel? tree then
     let `(model $[$role:generatedModelOutput]? $name:ident : $ty:term := $value:term
           $[at_slot $anchor:term]? => $render:term) := model |

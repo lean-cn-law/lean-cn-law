@@ -36,8 +36,8 @@ formalized_article article27
         | VERB "实行" =>
             model applyPrinciple : ObjectId := ⟨"cn.constitution.art27.applyStreamlining"⟩ =>
               { explanation := "实行精简原则和下列两项制度各分开核对。" }
-        | NOUN model streamliningTarget := Prod.mk  -- AI 层级原文：名词短语｜精简的原则
-          | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜精简的
+        | NOUN as streamliningTarget  -- AI 层级原文：名词短语｜精简的原则
+          | ADJ .adjunction .amod  -- AI 层级原文：形容词短语·修饰｜精简的
             | ADJ "精简" =>
                 model conciseOperation : ObjectId := ⟨"cn.constitution.art27.streamlinedOperation"⟩ =>
                   { explanation := "限定原则，不单独认定具体机关必须裁员。" }
@@ -50,7 +50,7 @@ formalized_article article27
         | VERB "实行" =>
             model applyResponsibility : ObjectId := ⟨"cn.constitution.art27.operateWorkResponsibility"⟩ =>
               { explanation := "工作责任制的实行，不是个案处罚。" }
-        | NOUN model responsibilityTarget := Prod.mk  -- AI 层级原文：名词短语｜工作责任制
+        | NOUN as responsibilityTarget  -- AI 层级原文：名词短语｜工作责任制
           | NOUN "工作" .nmod =>
               model responsibilityWork : ObjectId := ⟨"cn.constitution.art27.workResponsibilityDomain"⟩ =>
                 { explanation := "本款规范机关所承担的工作。" }
@@ -281,8 +281,8 @@ formalized_article article27
               (fun (applicableStatutorySource, coveredAppointmentRoute) =>
                 applicableStatutorySource.and coveredAppointmentRoute) =>
               { explanation := "按当时有效的程序依据和适用任命途径办理。" }
-        | NOUN model oathProcedure := Prod.mk  -- AI 层级原文：名词短语｜法律规定
-          | NOUN "法律" =>
+        | NOUN as oathProcedure  -- AI 层级原文：名词短语｜法律规定
+          | NOUN "法律" .nmod =>
               model statute : ObjectId := ⟨"cn.constitution.art27.oathProcedureStatute"⟩ =>
                 { explanation := "具体程序依据在适用的法律中查证，不以宪法条文代替程序细则。" }
           | NOUN "规定" =>

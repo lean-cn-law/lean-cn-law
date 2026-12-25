@@ -27,8 +27,8 @@ formalized_article article11
         | ADP "在",
             { explanation := "与内共同引出同一法定范围。", value := .term individualSupplement.statutorilyWithin }
         | NOUN model statutorilyWithin := Observation.inProvision  -- AI 层级原文：名词短语｜法律规定范围
-          | NOUN .adjunction model individualScopeAuthority := Prod.mk  -- AI 层级原文：名词短语·修饰｜法律规定
-            | NOUN "法律" =>
+          | NOUN .adjunction as individualScopeAuthority  -- AI 层级原文：名词短语·修饰｜法律规定
+            | NOUN "法律" .nmod =>
                 model individualScopeLaw : ObjectId := ⟨"cn.constitution.art11.individualScopeLaw"⟩ =>
                   { explanation := "只有适用于该经济活动的法律可以供核对范围。" }
             | NOUN "规定" =>
@@ -163,8 +163,8 @@ formalized_article article11
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在法律规定范围内的
         | ADP "在", { explanation := "与内共同标明法定范围。", value := .term marketComponent.statutoryRange }
         | NOUN model statutoryRange := Observation.inProvision  -- AI 层级原文：名词短语｜法律规定范围
-          | NOUN .adjunction model marketScopeAuthority := Prod.mk  -- AI 层级原文：名词短语·修饰｜法律规定
-            | NOUN "法律" =>
+          | NOUN .adjunction as marketScopeAuthority  -- AI 层级原文：名词短语·修饰｜法律规定
+            | NOUN "法律" .nmod =>
                 model marketScopeLaw : ObjectId := ⟨"cn.constitution.art11.marketScopeLaw"⟩ =>
                   { explanation := "指规范同一非公有制经济活动的法律。" }
             | NOUN "规定" =>

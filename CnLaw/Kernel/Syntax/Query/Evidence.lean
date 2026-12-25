@@ -69,24 +69,39 @@ def Observation.withInstrument
     (prove : ObjectId → ObjectId → FactStatus) : Result :=
   query context input fun provision => Observation.read (instrument, provision) prove
 
+/-- The actual head and arbitrary number of local qualifications of a
+named grammatical constituent. The source is a native occurrence, not a
+second authored list of names. This structure does not assert applicability. -/
+structure SourceNominalFrame where
+  source : GornAddress
+  head : ObjectId
+  qualifiers : List ObjectId
+  deriving BEq
+
 /-- A typed provision reference exposes the same two legal operands
 whether the source already has a pair or a qualified provision model. -/
 class Observation.ProvisionReference (Value : Type) where
-  operands : Value → ObjectId × ObjectId
+  operands : Value → Option (ObjectId × ObjectId)
 
 instance : Observation.ProvisionReference (ObjectId × ObjectId) where
-  operands := id
+  operands := some
 
 instance : Observation.ProvisionReference (Objects.PropertyAttribution ObjectId ObjectId) where
-  operands ref := (ref.property, ref.subject)
+  operands ref := some (ref.property, ref.subject)
+
+instance : Observation.ProvisionReference SourceNominalFrame where
+  operands frame := match frame.qualifiers with
+    | [instrument] => some (instrument, frame.head)
+    | _ => none
 
 /-- A scope is supported by one provision of one instrument. The scope
 head and its provision modifier supply the ordered evidence arguments. -/
 def Observation.inProvision (scope : ObjectId) (provision : Value)
     [Observation.ProvisionReference Value]
     (covers : ObjectId → ObjectId → ObjectId → FactStatus) : FactStatus :=
-  let (law, rule) := Observation.ProvisionReference.operands provision
-  Observation.read (law, rule, scope) covers
+  match Observation.ProvisionReference.operands provision with
+  | some (law, rule) => Observation.read (law, rule, scope) covers
+  | none => .undetermined
 
 /-- One case of a scoped predicate. These are independent observations,
 not a manually ordered list of condition names. The selected source must
@@ -144,6 +159,18 @@ def ClauseTree.nominalWithQualifiers? (node : ClauseTree Component) :
   guard ([some (.lex .NOUN), some (.lex .PROPN)].contains node.value.cat.linguistic)
   let head :: modifiers ← ClauseTree.nominalModifierObjects node | none
   return (head, modifiers)
+
+/-- Resolve the actual named constituent, never its copied result
+or an independently supplied matching identifier. -/
+def ClauseTree.nominalFrameFor? (tree : ClauseTree Component) (key : Lean.Name) :
+    Option SourceNominalFrame := do
+  let some (source, part) := tree.fieldOccurrence? key | none
+  let (head, qualifiers) ← ClauseTree.nominalWithQualifiers? part
+  return ⟨source, head, qualifiers⟩
+
+def ClauseTree.nominalFrame (tree : ClauseTree Component) (key : Lean.Name)
+    (valid : (tree.nominalFrameFor? key).isSome = true) : SourceNominalFrame :=
+  (tree.nominalFrameFor? key).get valid
 
 /-- Resolve the actual nominal head and only its direct modifiers. An
 unmarked typed sibling is ambiguous and must not disappear from evidence.

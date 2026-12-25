@@ -1161,6 +1161,16 @@ private def directCopularOrder? (children : Array (TSyntax `articleIndentedLine)
   (directRoleOrder? children #[[`nsubj, `csubj], [`nominalPredicate], [`cop]]).map
     (·.extract 0 2)
 
+/-- An explicitly attached local nominal qualifier group is not a
+coordination. Support any number of actual dependent roles, without
+selecting a two-argument constructor or inventing an unmarked qualifier. -/
+private def nominalFrameShape (children : Array (TSyntax `articleIndentedLine)) : Bool := Id.run do
+  let roles := (children.filter (fun child => !coordinationSeparator child)).map directPredicateRole?
+  let modifiers := [some `amod, some `nmod, some `compound, some `acl, some `advmod]
+  return (roles.filter (· == some `nominalPredicate)).size == 1 &&
+    roles.any modifiers.contains &&
+    roles.all (fun role => role == some `nominalPredicate || modifiers.contains role)
+
 /-- Composition follows the actual marked roles of a direct
 constituent. A nominal modifier qualifies its head; a complement is the
 content of its governing predicate. The chosen model constructor, not
@@ -1737,7 +1747,13 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
         let observed := exports.any (fun spec => spec.raw[0].getAtomVal == "condition")
         -- The condition already resolved a unique member of each subtree.
         -- Use that same binding for lookup, not all the words of its modifiers.
-        let values ← if observed then
+        let qualifiedNominal := !observed && tag.getId == `NOUN && target.isNone &&
+          nominalFrameShape (governed.getD children)
+        let values ← if qualifiedNominal then
+          let source := mkIdentFrom id (mapping.str "syntax")
+          let derive := mkIdentFrom id `CnLaw.Syntax.ClauseTree.nominalFrame
+          `($derive $source $(quote (ns ++ mapping ++ id.getId)) (by decide))
+        else if observed then
           fixedCoordination mapping id children (fun c => do
             if let some key ← conditionAnchor? c then return #[mkIdentFrom c key]
             memberBindings c) target
@@ -1756,8 +1772,11 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
           let keys := plan.filterMap ConditionSlot.factKey?
           unless keys.length == plan.length do Macro.throwErrorAt id "expected object condition operands"
           evidence := #[[.objects keys]]
-        child ← if governedGroup then `(model $id:ident : (type_of% $values) := $values => $child)
-          else `(model $[$generatedOutput:generatedModelOutput]? $id : (type_of% $values) := $values => $child)
+        let modelType ← if qualifiedNominal then
+            pure (⟨(mkIdentFrom id `CnLaw.Syntax.SourceNominalFrame).raw⟩ : TSyntax `term)
+          else `(type_of% $values)
+        child ← if governedGroup then `(model $id:ident : $modelType := $values => $child)
+          else `(model $[$generatedOutput:generatedModelOutput]? $id : $modelType := $values => $child)
       | `(articlePhraseExport| model $id:ident $[: $ty:term]? := $rhs:term) =>
         let value ← match ty with
           | none => pure rhs

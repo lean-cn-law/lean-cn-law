@@ -984,3 +984,39 @@ formalized_article missingRelationSlots retained_from .enacted2020 where
   | S missingSlots source 911 "1" model relation
     | NOUN "甲" .nsubj => model actor : CnLaw.Objects.ObjectId := ⟨"fixture.actor"⟩ => {}
     | VERB "实施" => model action : CnLaw.Objects.ObjectId := ⟨"fixture.action"⟩ => {}
+
+-- Nominal grouping names an actual qualified constituent, not a product
+-- constructor. Multiple modifiers use precisely the same derived frame.
+open CnLaw.Objects in
+formalized_article nominalFrameArticle retained_from .enacted2020 where
+  | S nominalFrames source 912 "1"
+    | NOUN as qualified
+      | ADJ "限定甲" .amod => model firstQualifier : ObjectId := ⟨"fixture.firstQualifier"⟩ =>
+          { explanation := "第一项修饰" }
+      | NOUN "限定乙" .nmod => model secondQualifier : ObjectId := ⟨"fixture.secondQualifier"⟩ =>
+          { explanation := "第二项修饰" }
+      | NOUN "中心" => model head : ObjectId := ⟨"fixture.head"⟩ =>
+          { explanation := "中心词" }
+    | PUNCT "，"
+    | NOUN as basis
+      | NOUN "法律" .nmod => model instrument : ObjectId := ⟨"fixture.instrument"⟩ =>
+          { explanation := "依据的法源" }
+      | NOUN "规定" => model prescription : ObjectId := ⟨"fixture.prescription"⟩ =>
+          { explanation := "实际规定" }
+
+open CnLaw.Objects in
+#guard nominalFrames.qualified.head == nominalFrames.head &&
+  nominalFrames.qualified.qualifiers == [nominalFrames.firstQualifier, nominalFrames.secondQualifier] &&
+  nominalFrames.qualified.source == ⟨[0]⟩ &&
+  Observation.inProvision ⟨"scope"⟩ nominalFrames.qualified (fun _ _ _ => .established) == .undetermined &&
+  Observation.inProvision ⟨"scope"⟩ nominalFrames.basis (fun law rule scope =>
+    if law == nominalFrames.instrument && rule == nominalFrames.prescription && scope == ⟨"scope"⟩
+      then .established else .negated) == .established
+
+#guard
+  let source := nominalFrames.syntax
+  let changed : ClauseTree ReviewTypeBinding := source.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``nominalFrames.firstQualifier then node.withDependency .obj else node
+  changed.components.map (·.text) == source.components.map (·.text) &&
+    (changed.nominalFrameFor? ``nominalFrames.qualified).isNone
