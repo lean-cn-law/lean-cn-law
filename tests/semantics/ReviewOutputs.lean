@@ -1,7 +1,7 @@
 import CnLaw.Semantics.Administrative.Highway.HighwayFine
 import CnLaw.Semantics.Administrative.Reconsideration.Settlement
 import CnLaw.Semantics.CivilCommercial.Company.ReductionRepurchase
-import CnLaw.Semantics.CivilCommercial.ConsumerProtection.AdministrativeReturn
+import CnLaw.Semantics.CivilCommercial.ConsumerProtection.Defect
 import CnLaw.Semantics.CivilCommercial.Contracts.ConstructionAuditAppraisal
 import CnLaw.Semantics.CivilCommercial.Contracts.FinanceLeaseRefusal
 import CnLaw.Semantics.CivilCommercial.Contracts.FixedPriceAdjustment
@@ -21,6 +21,7 @@ import CnLaw.Semantics.CivilCommercial.Contracts.WarehouseDamageNotice
 import CnLaw.Semantics.CivilCommercial.Contracts.WarehousePickup
 import CnLaw.Semantics.CivilCommercial.Contracts.WorkRetention
 import CnLaw.Semantics.CivilCommercial.IntellectualProperty.CopyrightAccess
+import CnLaw.Semantics.CivilCommercial.IntellectualProperty.CopyrightOwnership
 import CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentLicenseDisputes
 import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillRecourse
 import CnLaw.Semantics.CivilCommercial.Succession.Transmission
