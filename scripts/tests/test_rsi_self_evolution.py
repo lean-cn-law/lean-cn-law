@@ -1272,16 +1272,43 @@ class PreflightParityAndWorkflowSafetyTests(unittest.TestCase):
         self.assertFalse(peer_merge_h["stale_frozen_degraded"])
         self.assertFalse(peer_merge_h["degraded"])
 
-        # Same PRs AFTER receiving a newer commit push without comment refresh -> genuinely frozen!
+        # Same PRs AFTER receiving a review-fix push BEFORE #7000 merged must NOT false-positive!
+        pushed_before_peer_merge = [
+            {**pr, "isDraft": False, "lastCommitAt": "2026-12-25T19:00:00Z"}
+            for pr in waiting_after_peer_merge
+        ]
+        pre_merge_push_h = rse.analyze_governance_bot_health(
+            pushed_before_peer_merge,
+            merged_prs=[{"number": 7000, "mergedAt": "2026-12-25T20:00:00Z", "comments": []}],
+            open_set_complete=True,
+        )
+        self.assertFalse(pre_merge_push_h["stale_frozen_degraded"])
+        self.assertEqual(pre_merge_push_h["stale_ref_count"], 0)
+
+        # Converted-to-Draft PR pushed AFTER peer merge must also NOT false-positive (workflow skips drafts).
+        draft_pushed_after = [
+            {**pr, "isDraft": True, "lastCommitAt": "2026-12-25T21:00:00Z"}
+            for pr in waiting_after_peer_merge
+        ]
+        draft_after_h = rse.analyze_governance_bot_health(
+            draft_pushed_after,
+            merged_prs=[{"number": 7000, "mergedAt": "2026-12-25T20:00:00Z", "comments": []}],
+            open_set_complete=True,
+        )
+        self.assertFalse(draft_after_h["stale_frozen_degraded"])
+
+        # Non-draft PRs pushed strictly AFTER #7000 merged (+ grace) without refreshing -> confirmed frozen!
         pushed_without_refresh = [
-            {**pr, "lastCommitAt": "2026-12-25T19:00:00Z"} for pr in waiting_after_peer_merge
+            {**pr, "isDraft": False, "lastCommitAt": "2026-12-25T21:00:00Z"}
+            for pr in waiting_after_peer_merge
         ]
         frozen_h = rse.analyze_governance_bot_health(
             pushed_without_refresh,
-            merged_prs=[{"number": 7000, "comments": []}],
+            merged_prs=[{"number": 7000, "mergedAt": "2026-12-25T20:00:00Z", "comments": []}],
             open_set_complete=True,
         )
         self.assertTrue(frozen_h["stale_frozen_degraded"])
+        self.assertEqual(len(frozen_h["confirmed_frozen_prs"]), 4)
         self.assertTrue(frozen_h["degraded"])
 
         # Historical degraded merged/closed PRs MUST NOT lock P1-GOV-BOT-DEGRADED on
@@ -1408,6 +1435,30 @@ class PreflightParityAndWorkflowSafetyTests(unittest.TestCase):
                 "headRefName": "feat/c5",
                 "labels": ["dept:civil-commercial", "kind:formalization"],
                 "title": "feat(civil): 核验《民法典》第100条、第101条、第102条",
+            },
+            {
+                "number": 3945,
+                "isDraft": False,
+                "author": "batcher",
+                "headRefName": "feat/c6",
+                "labels": ["dept:civil-commercial", "kind:formalization"],
+                "title": "feat(civil): 核验《民法典》第 100 至 120 条",
+            },
+            {
+                "number": 3946,
+                "isDraft": False,
+                "author": "batcher",
+                "headRefName": "feat/c7",
+                "labels": ["dept:civil-commercial", "kind:formalization"],
+                "title": "feat(civil): 核验《民法典》第1条至第250条",
+            },
+            {
+                "number": 3947,
+                "isDraft": False,
+                "author": "batcher",
+                "headRefName": "feat/c8",
+                "labels": ["dept:civil-commercial", "kind:formalization"],
+                "title": "feat(civil): 核验《民法典》第一百条至第一百二十条",
             },
         ] + [
             # Label-only defect exemption

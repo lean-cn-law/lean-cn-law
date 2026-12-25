@@ -64,7 +64,9 @@ _ARTICLE_CLAUSE_RE = re.compile(
     r"第\s*([0-9一二两三四五六七八九十百千零〇、,，/与和及—–\-~～至到\s]+?)\s*条"
     r"(?:\s*(之\s*[0-9一二两三四五六七八九十]+(?:\s*[、,，/与和及]\s*之\s*[0-9一二两三四五六七八九十]+)*))?"
 )
-_CROSS_ARTICLE_RANGE_RE = re.compile(r"第\s*(\d+)\s*条\s*(?:[—–\-~～]|至|到)\s*第?\s*(\d+)\s*条")
+_CROSS_ARTICLE_RANGE_RE = re.compile(
+    r"第\s*([0-9一二两三四五六七八九十百千零〇]+)\s*条\s*(?:—{1,2}|–{1,2}|-{1,2}|~{1,2}|～{1,2}|至|到)\s*第?\s*([0-9一二两三四五六七八九十百千零〇]+)\s*条"
+)
 _CHAPTER_OR_WHOLE_LAW_TITLE_RE = re.compile(r"(?:全法|整法|第\s*[0-9一二两三四五六七八九十百千]+\s*[编章节批])")
 _MICRO_PR_EXEMPT_TITLE_RE = re.compile(r"^(?:fix|refactor|docs|test|chore|perf)\b|^feat\(\s*findings\s*\)", re.I)
 _MICRO_PR_EXEMPT_LABELS: frozenset[str] = frozenset({"kind:defect", "kind:bug", "kind:infra", "kind:legal-review"})
@@ -1204,6 +1206,7 @@ def analyze_governance_bot_health(
     incomplete_ratio_threshold: float = 0.25,
     min_samples: int = 3,
     stale_pr_threshold: int = 3,
+    stale_ratio_threshold: float = 0.25,
     median_match_threshold: float = 6.0,
     noisy_pr_threshold: int = 5,
     noisy_ratio_threshold: float = 0.25,
@@ -1218,23 +1221,25 @@ def analyze_governance_bot_health(
     or high-noise match walls.
 
     Historical `merged_prs`/`closed_prs` are used solely as known-closed PR IDs
-    (never mixed into incomplete/noise rates), so fixing the bot immediately
-    clears `P1-GOV-BOT-DEGRADED` once open PRs refresh.
+    and close timestamps (never mixed into incomplete/noise rates), so fixing
+    the bot immediately clears `P1-GOV-BOT-DEGRADED` once open PRs refresh.
     """
     open_pr_numbers: set[int] = {
         int(pr["number"]) for pr in open_prs if isinstance(pr.get("number"), int)
     }
-    known_closed_numbers: set[int] = {
-        int(pr["number"])
-        for group in (merged_prs or (), closed_prs or ())
-        for pr in group
-        if isinstance(pr.get("number"), int)
-    }
+    known_closed_at: dict[int, dt.datetime | None] = {}
+    for group in (merged_prs or (), closed_prs or ()):
+        for pr in group:
+            num = pr.get("number")
+            if isinstance(num, int):
+                known_closed_at[num] = _parse_iso_utc(pr.get("mergedAt") or pr.get("closedAt"))
+    known_closed_numbers = set(known_closed_at)
 
     seen_prs: set[int] = set()
     comments_sampled = 0
     incomplete_count = 0
     stale_ref_prs: list[int] = []
+    confirmed_frozen_prs: list[int] = []
     stale_ref_count = 0
     match_counts: list[int] = []
     noisy_prs: list[int] = []
@@ -1271,25 +1276,49 @@ def analyze_governance_bot_health(
                 if r not in open_pr_numbers and (open_set_complete or r in known_closed_numbers)
             ]
             if stale_here:
-                # Because pr-governance.yml triggers on events of THIS PR (not peer PR
-                # merges), a stale reference is only evidence of comment freezing if:
+                # pr-governance.yml skips Draft pushes and skips PATCH when the body
+                # is unchanged. A stale ref is confirmed frozen if:
                 # (a) the comment itself reports an incomplete sweep, OR
-                # (b) this PR received a commit push strictly after the bot comment's
-                #     last update (+ grace period) yet the comment was not refreshed.
+                # (b) this non-draft PR received a commit push strictly AFTER the
+                #     referenced PR merged/closed (+ grace) yet did not clear it.
+                # When peer close timestamp is unavailable (older merged PR outside
+                # the recent window), track as candidate frozen (ratio-gated below)
+                # only if non-draft and pushed strictly after comment updatedAt.
+                is_draft = bool(pr.get("isDraft"))
                 comment_ts = _parse_iso_utc(
                     dup_comment.get("updatedAt") or dup_comment.get("createdAt")
                 )
                 commit_ts = _parse_iso_utc(pr.get("lastCommitAt"))
-                pushed_without_refresh = bool(
-                    comment_ts is not None
+                grace_s = refresh_grace_minutes * 60.0
+                pushed_after_comment = bool(
+                    not is_draft
+                    and comment_ts is not None
                     and commit_ts is not None
-                    and (commit_ts - comment_ts).total_seconds() >= refresh_grace_minutes * 60.0
+                    and (commit_ts - comment_ts).total_seconds() >= grace_s
                 )
-                if is_incomplete or pushed_without_refresh:
+                confirmed_here: list[int] = []
+                candidate_here: list[int] = []
+                for ref in stale_here:
+                    if is_incomplete:
+                        confirmed_here.append(ref)
+                        continue
+                    if not pushed_after_comment:
+                        continue
+                    peer_closed_ts = known_closed_at.get(ref)
+                    if peer_closed_ts is not None:
+                        if commit_ts is not None and (commit_ts - peer_closed_ts).total_seconds() >= grace_s:
+                            confirmed_here.append(ref)
+                    else:
+                        candidate_here.append(ref)
+                counted = confirmed_here or candidate_here
+                if counted:
                     stale_ref_prs.append(num)
-                    stale_ref_count += len(stale_here)
+                    stale_ref_count += len(counted)
+                    if confirmed_here:
+                        confirmed_frozen_prs.append(num)
 
     incomplete_ratio = round(incomplete_count / comments_sampled, 3) if comments_sampled else 0.0
+    stale_ratio = round(len(stale_ref_prs) / comments_sampled, 3) if comments_sampled else 0.0
     noisy_ratio = round(len(noisy_prs) / len(match_counts), 3) if match_counts else 0.0
     median_matches = round(float(statistics.median(match_counts)), 1) if match_counts else 0.0
     max_matches = max(match_counts) if match_counts else 0
@@ -1297,7 +1326,10 @@ def analyze_governance_bot_health(
     incomplete_degraded = (
         comments_sampled >= min_samples and incomplete_ratio >= incomplete_ratio_threshold
     )
-    stale_frozen_degraded = len(stale_ref_prs) >= stale_pr_threshold
+    stale_frozen_degraded = (
+        len(confirmed_frozen_prs) >= stale_pr_threshold
+        or (len(stale_ref_prs) >= stale_pr_threshold and stale_ratio >= stale_ratio_threshold)
+    )
     noise_degraded = len(match_counts) >= min_samples and (
         median_matches >= median_match_threshold
         or (len(noisy_prs) >= noisy_pr_threshold and noisy_ratio >= noisy_ratio_threshold)
@@ -1319,7 +1351,9 @@ def analyze_governance_bot_health(
         "incomplete_count": incomplete_count,
         "incomplete_ratio": incomplete_ratio,
         "stale_ref_prs": sorted(stale_ref_prs),
+        "confirmed_frozen_prs": sorted(confirmed_frozen_prs),
         "stale_ref_count": stale_ref_count,
+        "stale_ratio": stale_ratio,
         "median_matches": median_matches,
         "max_matches": max_matches,
         "noisy_prs": sorted(noisy_prs),
@@ -1391,25 +1425,32 @@ def _parse_rse_article_int(token: str) -> int | None:
 def _count_explicit_title_articles(title: str) -> int:
     """Count distinct articles explicitly named via `第...条` clauses in a title."""
     articles: set[str] = set()
-    # First check cross-clause ranges like "第100条至第120条" / "第100条—第120条".
+    # First check cross-clause ranges like "第100条至第120条" / "第一百条至第一百二十条" / "第1条至第250条".
     for m in _CROSS_ARTICLE_RANGE_RE.finditer(title):
-        start, end = int(m.group(1)), int(m.group(2))
-        if 0 < start <= end and (end - start) <= 200:
-            articles.update(str(n) for n in range(start, end + 1))
+        start = _parse_rse_article_int(m.group(1))
+        end = _parse_rse_article_int(m.group(2))
+        if start is not None and end is not None and start <= end:
+            # Cap expansion at 201 entries rather than dropping >200-article ranges.
+            articles.update(str(n) for n in range(start, min(end + 1, start + 201)))
     for match in _ARTICLE_CLAUSE_RE.finditer(title):
         bases: list[str] = []
-        for part in re.split(r"[、,，/与和及\s]+", match.group(1).strip()):
+        normalized = re.sub(
+            r"\s*(?:—{1,2}|–{1,2}|-{1,2}|~{1,2}|～{1,2}|至|到)\s*",
+            "—",
+            match.group(1).strip(),
+        )
+        for part in re.split(r"[、,，/与和及\s]+", normalized):
             if not part:
                 continue
             rm = re.fullmatch(
-                r"([0-9一二两三四五六七八九十百千零〇]+)(?:[—–\-~～]|至|到)([0-9一二两三四五六七八九十百千零〇]+)",
+                r"([0-9一二两三四五六七八九十百千零〇]+)—([0-9一二两三四五六七八九十百千零〇]+)",
                 part,
             )
             if rm:
                 start = _parse_rse_article_int(rm.group(1))
                 end = _parse_rse_article_int(rm.group(2))
-                if start is not None and end is not None and start <= end and (end - start) <= 200:
-                    bases.extend(str(n) for n in range(start, end + 1))
+                if start is not None and end is not None and start <= end:
+                    bases.extend(str(n) for n in range(start, min(end + 1, start + 201)))
                 continue
             single = _parse_rse_article_int(part)
             if single is not None:
@@ -2570,7 +2611,7 @@ query($owner:String!, $name:String!, $mergedCount:Int!) {
   repository(owner:$owner, name:$name) {
     mergedPRs: pullRequests(states:MERGED, first:$mergedCount, orderBy:{field:UPDATED_AT, direction:DESC}) {
       nodes {
-        number title body
+        number title body mergedAt
         author { login }
         reviews(last:20) { nodes { state authorAssociation author { login } submittedAt body } }
         comments(last:15) { nodes { authorAssociation author { login } createdAt body } }
@@ -2578,7 +2619,7 @@ query($owner:String!, $name:String!, $mergedCount:Int!) {
     }
     closedPRs: pullRequests(states:CLOSED, first:15, orderBy:{field:UPDATED_AT, direction:DESC}) {
       nodes {
-        number title
+        number title closedAt
         author { login }
         reviews(last:10) { nodes { state authorAssociation author { login } submittedAt body } }
         comments(last:10) { nodes { authorAssociation author { login } createdAt body } }
@@ -2625,6 +2666,8 @@ def fetch_community_ecosystem(
                     "state": state_label,
                     "title": node.get("title") or "",
                     "body": node.get("body") or "",
+                    "mergedAt": node.get("mergedAt") or "",
+                    "closedAt": node.get("closedAt") or "",
                     "author": (node.get("author") or {}).get("login") or "",
                     "reviews": [
                         {
