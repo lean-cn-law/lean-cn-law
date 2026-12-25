@@ -1,5 +1,6 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Organization
+import CnLaw.Semantics.Criminal.Sentencing.DeathPenalty
 
 /-!
 # 《中华人民共和国刑法》第一百二十一条、第一百二十二条：劫持航空器罪与劫持船只、汽车罪
@@ -15,6 +16,10 @@ import CnLaw.Kernel.Organization
 使航空器遭受严重破坏）；第122条的加重结果是“造成严重后果”。两罪的法定刑基本档与加重档
 互斥适用；基本档有期徒刑月数依第45条总则有期徒刑幅度（六个月以上十五年以下）与第99条
 “以上、以下、以内，包括本数”核定。
+
+本模块另含第121条加重档与第49条死刑禁止的衔接（`art121HijackingAircraftDeathTierAfterArt49`）：
+第49条死刑禁止成立（犯罪时不满十八周岁、审判时怀孕的妇女，或者审判时已满七十五周岁且非特别残忍
+手段致人死亡）时，即使构成要件与加重结果成立，第121条后段死刑档也不成立。
 
 本模块不认定立法缺陷。各要件认定、加重结果鉴定与因果关系、是否属于“航空器”及是否处于
 飞行或使用中、是否“造成严重后果”以及宣告刑的裁量，均由外部事实或有权解释核定。
@@ -364,6 +369,191 @@ theorem art122_hijacking_vessel_vehicle_aggravated_fixed_term_bounds_edges :
     art122HijackingVesselVehicleAggravatedFixedTermBounds.expected ⟨181⟩ = .negated := by
   decide
 
+/-! ## 八、第121条加重档与第49条死刑禁止的衔接（跨条互斥） -/
+
+@[legal_model] structure HijackingAircraftDeathPenaltyFacts where
+  /-- 第121条前段构成要件成立。 -/
+  elementsEstablished : FactStatus
+  /-- 第121条后段加重结果成立。 -/
+  aggravatingConsequence : FactStatus
+  /-- 第49条死刑禁止成立（`DeathPenalty.DeathBarFacts`：犯罪时不满十八周岁、审判时怀孕的妇女，
+  或者审判时已满七十五周岁且非特别残忍手段致人死亡）。 -/
+  deathBar : CnLaw.Semantics.CriminalDeathPenalty.DeathBarFacts
+  deriving DecidableEq, Repr
+
+/-- 第121条后段死刑档在适用第49条死刑禁止后的可用性：构成要件与加重结果成立，
+且第49条死刑禁止不成立时，死刑档成立；第49条死刑禁止成立时死刑档不成立。 -/
+@[legal_model] def art121HijackingAircraftDeathTierAfterArt49 :
+    LegalModel (HijackingAircraftDeathPenaltyFacts → FactStatus) :=
+  ⟨{ source := .inEdition ⟨"cn_08_001", "2024-03-01"⟩ 121 "1"
+       "致人重伤、死亡或者使航空器遭受严重破坏的，处死刑。"
+     methods := [.literal, .systematic]
+     conclusion := "第121条后段死刑档以第49条未禁止死刑为前提：构成要件与加重结果成立、且第49条死刑禁止不成立时，死刑档成立；第49条死刑禁止成立（犯罪时不满十八周岁、审判时怀孕的妇女，或者审判时已满七十五周岁且非特别残忍手段致人死亡）时，即使构成要件与加重结果成立，死刑档也不成立。"
+     scopeNote := "只核第49条死刑禁止对第121条后段死刑档的阻断；第49条各情形的认定由外部事实核定，其内部构成见既有 DeathPenalty（art49DeathPenaltyBar），本模型以该模型的三值输出为前提；不改变第121条基本档。"
+     assumptions := ["把第49条作为总则对分则“处死刑”的当然限制，不视为与第121条并列的独立法定刑档。"]
+     supporting := [
+       ⟨.inEdition ⟨"cn_08_001", "2024-03-01"⟩ 49 "1"
+         "犯罪的时候不满十八周岁的人和审判的时候怀孕的妇女，不适用死刑。",
+         .relatedProvision,
+         "第49条第1款对犯罪时不满十八周岁的人和审判时怀孕的妇女禁止死刑。"⟩,
+       ⟨.inEdition ⟨"cn_08_001", "2024-03-01"⟩ 49 "2"
+         "审判的时候已满七十五周岁的人，不适用死刑，但以特别残忍手段致人死亡的除外。",
+         .relatedProvision,
+         "第49条第2款对审判时已满七十五周岁的人禁止死刑（特别残忍手段致人死亡除外）。"⟩]
+     externalFacts := ["第121条构成要件与加重结果是否成立，第49条死刑禁止是否成立（犯罪时是否不满十八周岁、审判时是否怀孕、审判时是否已满七十五周岁、是否以特别残忍手段致人死亡）。"] },
+   fun f =>
+     (f.elementsEstablished.and f.aggravatingConsequence).and
+       (CnLaw.Semantics.CriminalDeathPenalty.art49DeathPenaltyBar.expected f.deathBar).not⟩
+
+theorem art121_hijacking_aircraft_death_tier_after_art49_iff
+    (f : HijackingAircraftDeathPenaltyFacts) :
+    art121HijackingAircraftDeathTierAfterArt49.expected f = .established ↔
+      f.elementsEstablished = .established ∧ f.aggravatingConsequence = .established ∧
+        CnLaw.Semantics.CriminalDeathPenalty.art49DeathPenaltyBar.expected f.deathBar = .negated := by
+  unfold art121HijackingAircraftDeathTierAfterArt49
+  simp only [FactStatus.and_eq_established_iff, FactStatus.not_eq_established_iff]
+  grind
+
+/-- 第49条死刑禁止成立时，第121条后段死刑档一律不成立（跨条互斥）。 -/
+theorem art121_hijacking_aircraft_death_tier_after_art49_blocked
+    (f : HijackingAircraftDeathPenaltyFacts)
+    (hbar : CnLaw.Semantics.CriminalDeathPenalty.art49DeathPenaltyBar.expected f.deathBar = .established) :
+    art121HijackingAircraftDeathTierAfterArt49.expected f = .negated := by
+  unfold art121HijackingAircraftDeathTierAfterArt49
+  dsimp only
+  rw [hbar]
+  exact FactStatus.and_negated _
+
+/-- 犯罪时不满十八周岁（第49条第1款）：即使第121条构成要件与加重结果成立，死刑档不成立。 -/
+theorem art121_hijacking_aircraft_death_tier_after_art49_minor_blocked
+    (f : HijackingAircraftDeathPenaltyFacts)
+    (h : f.deathBar.under18AtCrime = .established) :
+    art121HijackingAircraftDeathTierAfterArt49.expected f = .negated := by
+  have hbar : CnLaw.Semantics.CriminalDeathPenalty.art49DeathPenaltyBar.expected f.deathBar = .established :=
+    (CnLaw.Semantics.CriminalDeathPenalty.art49_death_penalty_bar_iff f.deathBar).mpr (Or.inl h)
+  exact art121_hijacking_aircraft_death_tier_after_art49_blocked f hbar
+
+/-- 审判时怀孕的妇女（第49条第1款）：即使第121条构成要件与加重结果成立，死刑档不成立。 -/
+theorem art121_hijacking_aircraft_death_tier_after_art49_pregnant_blocked
+    (f : HijackingAircraftDeathPenaltyFacts)
+    (h : f.deathBar.pregnantAtTrial = .established) :
+    art121HijackingAircraftDeathTierAfterArt49.expected f = .negated := by
+  have hbar : CnLaw.Semantics.CriminalDeathPenalty.art49DeathPenaltyBar.expected f.deathBar = .established :=
+    (CnLaw.Semantics.CriminalDeathPenalty.art49_death_penalty_bar_iff f.deathBar).mpr
+      (Or.inr (Or.inl h))
+  exact art121_hijacking_aircraft_death_tier_after_art49_blocked f hbar
+
+/-- 审判时已满七十五周岁且不属于以特别残忍手段致人死亡（第49条第2款）：死刑档不成立。 -/
+theorem art121_hijacking_aircraft_death_tier_after_art49_age75_blocked
+    (f : HijackingAircraftDeathPenaltyFacts)
+    (h75 : f.deathBar.age75AtTrial = .established)
+    (hcruel : f.deathBar.especiallyCruelCausingDeath = .negated) :
+    art121HijackingAircraftDeathTierAfterArt49.expected f = .negated := by
+  have hbar : CnLaw.Semantics.CriminalDeathPenalty.art49DeathPenaltyBar.expected f.deathBar = .established :=
+    (CnLaw.Semantics.CriminalDeathPenalty.art49_death_penalty_bar_iff f.deathBar).mpr
+      (Or.inr (Or.inr ⟨h75, hcruel⟩))
+  exact art121_hijacking_aircraft_death_tier_after_art49_blocked f hbar
+
+theorem art121_hijacking_aircraft_death_tier_after_art49_edges :
+    art121HijackingAircraftDeathTierAfterArt49.expected
+        ⟨.established, .established, ⟨.negated, .negated, .negated, .negated⟩⟩ = .established ∧
+    art121HijackingAircraftDeathTierAfterArt49.expected
+        ⟨.established, .established, ⟨.established, .negated, .negated, .negated⟩⟩ = .negated ∧
+    art121HijackingAircraftDeathTierAfterArt49.expected
+        ⟨.established, .established, ⟨.negated, .established, .negated, .negated⟩⟩ = .negated ∧
+    art121HijackingAircraftDeathTierAfterArt49.expected
+        ⟨.established, .established, ⟨.negated, .negated, .established, .negated⟩⟩ = .negated ∧
+    art121HijackingAircraftDeathTierAfterArt49.expected
+        ⟨.established, .established, ⟨.negated, .negated, .established, .established⟩⟩ = .established ∧
+    art121HijackingAircraftDeathTierAfterArt49.expected
+        ⟨.established, .negated, ⟨.negated, .negated, .negated, .negated⟩⟩ = .negated := by
+  decide
+
+/-! ## 九、三态否定双充要刻画
+
+每个模型同时给出 `.established` 与 `.negated` 两个充要刻画（见 Discussion #3066：
+只证 `.established` 时无法拦截把 `.undetermined` 误写成 `.negated` 的反模型）。
+两者合起来穷尽三值，其余输入即 `.undetermined`。
+-/
+
+theorem art121_hijacking_aircraft_elements_negated_iff (f : HijackingAircraftElementFacts) :
+    art121HijackingAircraftElements.expected f = .negated ↔
+      f.hijackingAircraft = .negated ∨
+        (f.violence = .negated ∧ f.coercion = .negated ∧ f.otherMeans = .negated) := by
+  unfold art121HijackingAircraftElements
+  simp only [FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff]
+  grind
+
+theorem art121_hijacking_aircraft_aggravating_negated_iff
+    (f : HijackingAircraftAggravatingFacts) :
+    art121HijackingAircraftAggravating.expected f = .negated ↔
+      f.seriousInjury = .negated ∧ f.death = .negated ∧
+        f.aircraftSeriouslyDamaged = .negated := by
+  unfold art121HijackingAircraftAggravating
+  simp only [FactStatus.or_eq_negated_iff]
+  grind
+
+theorem art121_hijacking_aircraft_penalty_tiers_negated_iff (f : HijackingAircraftPenaltyFacts) :
+    ((art121HijackingAircraftPenaltyTiers.expected f).1 = .negated ↔
+      f.elementsEstablished = .negated ∨ f.aggravatingConsequence = .established) ∧
+    ((art121HijackingAircraftPenaltyTiers.expected f).2 = .negated ↔
+      f.elementsEstablished = .negated ∨ f.aggravatingConsequence = .negated) := by
+  unfold art121HijackingAircraftPenaltyTiers
+  simp only [FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff]
+  grind
+
+theorem art121_hijacking_aircraft_fixed_term_bounds_negated_iff
+    (f : HijackingAircraftFixedTermFacts) :
+    art121HijackingAircraftFixedTermBounds.expected f = .negated ↔
+      f.sentencedMonths < 120 ∨ 180 < f.sentencedMonths := by
+  unfold art121HijackingAircraftFixedTermBounds
+  simp only [FactStatus.ofBool_eq_negated_iff, decide_eq_false_iff_not]
+  omega
+
+theorem art122_hijacking_vessel_vehicle_elements_negated_iff
+    (f : HijackingVesselVehicleElementFacts) :
+    art122HijackingVesselVehicleElements.expected f = .negated ↔
+      f.hijackingVesselOrVehicle = .negated ∨
+        (f.violence = .negated ∧ f.coercion = .negated ∧ f.otherMeans = .negated) := by
+  unfold art122HijackingVesselVehicleElements
+  simp only [FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff]
+  grind
+
+theorem art122_hijacking_vessel_vehicle_penalty_tiers_negated_iff
+    (f : HijackingVesselVehiclePenaltyFacts) :
+    ((art122HijackingVesselVehiclePenaltyTiers.expected f).1 = .negated ↔
+      f.elementsEstablished = .negated ∨ f.seriousConsequences = .established) ∧
+    ((art122HijackingVesselVehiclePenaltyTiers.expected f).2 = .negated ↔
+      f.elementsEstablished = .negated ∨ f.seriousConsequences = .negated) := by
+  unfold art122HijackingVesselVehiclePenaltyTiers
+  simp only [FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff]
+  grind
+
+theorem art122_hijacking_vessel_vehicle_basic_fixed_term_bounds_negated_iff
+    (f : HijackingVesselVehicleFixedTermFacts) :
+    art122HijackingVesselVehicleBasicFixedTermBounds.expected f = .negated ↔
+      f.sentencedMonths < 60 ∨ 120 < f.sentencedMonths := by
+  unfold art122HijackingVesselVehicleBasicFixedTermBounds
+  simp only [FactStatus.ofBool_eq_negated_iff, decide_eq_false_iff_not]
+  omega
+
+theorem art122_hijacking_vessel_vehicle_aggravated_fixed_term_bounds_negated_iff
+    (f : HijackingVesselVehicleFixedTermFacts) :
+    art122HijackingVesselVehicleAggravatedFixedTermBounds.expected f = .negated ↔
+      f.sentencedMonths < 120 ∨ 180 < f.sentencedMonths := by
+  unfold art122HijackingVesselVehicleAggravatedFixedTermBounds
+  simp only [FactStatus.ofBool_eq_negated_iff, decide_eq_false_iff_not]
+  omega
+
+theorem art121_hijacking_aircraft_death_tier_after_art49_negated_iff
+    (f : HijackingAircraftDeathPenaltyFacts) :
+    art121HijackingAircraftDeathTierAfterArt49.expected f = .negated ↔
+      f.elementsEstablished = .negated ∨ f.aggravatingConsequence = .negated ∨
+        CnLaw.Semantics.CriminalDeathPenalty.art49DeathPenaltyBar.expected f.deathBar = .established := by
+  unfold art121HijackingAircraftDeathTierAfterArt49
+  simp only [FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff]
+  grind
+
 -- 逐模型核对主法源条号、款号与辅助来源，防止条文错位。
 example :
     [(art121HijackingAircraftElements.reading.source.provision.article.base,
@@ -381,9 +571,12 @@ example :
       (art122HijackingVesselVehicleBasicFixedTermBounds.reading.source.provision.article.base,
         art122HijackingVesselVehicleBasicFixedTermBounds.reading.source.provision.paragraph),
       (art122HijackingVesselVehicleAggravatedFixedTermBounds.reading.source.provision.article.base,
-        art122HijackingVesselVehicleAggravatedFixedTermBounds.reading.source.provision.paragraph)].map
+        art122HijackingVesselVehicleAggravatedFixedTermBounds.reading.source.provision.paragraph),
+      (art121HijackingAircraftDeathTierAfterArt49.reading.source.provision.article.base,
+        art121HijackingAircraftDeathTierAfterArt49.reading.source.provision.paragraph)].map
         (fun p => (p.1, p.2)) =
       [(121, "1"), (121, "1"), (121, "1"), (121, "1"),
-       (122, "1"), (122, "1"), (122, "1"), (122, "1")] := rfl
+       (122, "1"), (122, "1"), (122, "1"), (122, "1"),
+       (121, "1")] := rfl
 
 end CnLaw.Semantics.CriminalHijackingTransport

@@ -16,6 +16,7 @@
 - **第121条加重结果（后段）**：致人重伤、死亡或者使航空器遭受严重破坏，三者之一成立即加重结果成立。
 - **第121条法定刑档**：构成要件成立且加重结果不成立 → 十年以上有期徒刑或者无期徒刑；构成要件成立且加重结果成立 → 死刑；两档互斥。
 - **第121条基本档有期徒刑幅度**：120 至 180 个月（第45条十五年上限、第99条“以上”包括本数）。
+- **第121条加重档与第49条死刑禁止的衔接（跨条）**：第49条死刑禁止成立（犯罪时不满十八周岁、审判时怀孕的妇女，或者审判时已满七十五周岁且非特别残忍手段致人死亡）时，即使第121条构成要件与加重结果成立，死刑档也不成立；禁止不成立时才可能进入死刑档。
 - **第122条构成要件（前段）**：暴力、胁迫或者其他方法之一与劫持船只、汽车并存，构成要件成立。
 - **第122条法定刑档**：构成要件成立且未造成严重后果 → 五年以上十年以下有期徒刑；构成要件成立且造成严重后果 → 十年以上有期徒刑或者无期徒刑；两档互斥。
 - **第122条有期徒刑幅度**：基本档 60 至 120 个月；加重档 120 至 180 个月。
@@ -27,6 +28,7 @@
 - 仅致人重伤：死刑档成立；重伤与死亡均不成立：死刑档否定。
 - 构成要件不成立而存在加重结果（本模型输入）：任何法定刑档均不成立（量刑以构成要件成立为前提）。
 - 加重结果处于未定状态：两个法定刑档均为未定，不提前落入任一档。
+- 未成年人致人重伤（第121条加重结果成立、第49条第1款禁止成立）：死刑档否定；无第49条禁止时加重结果成立：死刑档成立。审判时已满七十五周岁且非特别残忍手段致死：死刑档否定；以特别残忍手段致人死亡：死刑档不因年龄被阻断。
 - 宣告刑 119 个月：低于“十年以上”下限，否定；120 个月、180 个月：成立；181 个月：超过第45条十五年上限，否定。
 - 第122条 59 个月：低于“五年以上”下限，否定；60、120 个月：成立；121 个月：超出基本档上限（落入加重档须另行证明“造成严重后果”）。
 
@@ -42,5 +44,6 @@
 - `lake build CnLaw.Semantics.Criminal.GeneralProvisions.HijackingTransportCrimes`：通过。
 - `python scripts/check_semantics_conformance.py --base origin/main`：本模块 0 项架构问题。
 - `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/HijackingTransportCrimes.lean --check-downstream`：生成 24 个候选（23 有效、1 无效），拦截 23/23，存活 0 个。
+- 每个模型均给出 `.established` 与 `.negated` 双充要刻画（`*_negated_iff`），二者合起来穷尽三值。
 - 公开定理的 `#print axioms` 仅使用 `propext`、`Classical.choice`、`Quot.sound`。
-- 全部引文逐字核对自 `corpus/national/cn_08_001/articles/第121条.md`、`第122条.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-hijacking-transport.json`](../../../data/semantic_coverage/criminal-hijacking-transport.json)。
+- 全部引文逐字核对自 `corpus/national/cn_08_001/articles/第121条.md`、`第122条.md`、`第045条.md`、`第049条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-hijacking-transport.json`](../../../data/semantic_coverage/criminal-hijacking-transport.json)。
