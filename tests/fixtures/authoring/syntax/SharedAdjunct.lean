@@ -466,3 +466,30 @@ open CnLaw.Objects CnLaw.Organization in
   actual.toOption.any (fun answer => answer.status == .established &&
     answer.pending == [] && answer.observations == [(`first, .undetermined), (`second, .established)]) &&
   invalid.toOption.isNone
+
+-- The rule belongs to the focal constituent, not to an author-created
+-- outer result. Resolve the supporting condition through its actual link.
+private def linkedFixture (kind : Clause.Linking := .conditional)
+    (reverse : Bool := false) : ClauseTree ReviewTypeBinding :=
+  let support := clause [(ClauseTree.writtenToken .VERB "before").withConditionInput `ready]
+  let focal := (verb [ClauseTree.writtenToken .VERB "act"]).withModelNames [`linkedRule]
+  (clause [support, focal]).withClauseLink kind
+    (some (if reverse then 1 else 0)) (some (if reverse then 0 else 1))
+
+private def linkedReading : ConceptReading :=
+  { source := ⟨⟨.registered "fixture", "v1", 1, "3"⟩, "beforeact"⟩
+    methods := [.literal], conclusion := "Fixture linked condition", scopeNote := "" }
+
+@[instance_reducible] private def linkedEvidence : ConditionEvidence FactStatus := .single `ready id
+private def linkedModel := LegalModel.mk linkedReading
+  (linkedFixture.deriveRule linkedReading `linkedRule linkedEvidence NKind.duty)
+private def linkedField : ClauseField FixtureRule FixtureRule := ⟨`linkedRule, id⟩
+
+#guard
+  let result := fun (tree : ClauseTree ReviewTypeBinding) (status : FactStatus) =>
+    tree.queryRule linkedModel linkedField .established status (evidence := linkedEvidence) (agreement := none)
+  [FactStatus.established, .negated, .undetermined].all (fun status =>
+    (result linkedFixture status).toOption.any fun answer =>
+      answer.status == status && answer.path == ⟨[]⟩ && (answer.conditions? linkedModel linkedFixture).isSome) &&
+  (result (linkedFixture .purpose) .established).toOption.isNone &&
+  (result (linkedFixture .conditional true) .established).toOption.isNone

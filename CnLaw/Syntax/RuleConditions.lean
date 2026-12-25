@@ -114,13 +114,29 @@ private def ClauseTree.subjectFor (tree : ClauseTree Component) (path : GornAddr
       tree.enclosingClauseAt? (address * offset) == some scope) do throw .invalidScope
   return some (address, key)
 
+/-- A model on the focal constituent of a conditional link also owns
+its supporting clause. Select the existing parent occurrence; there is
+no second condition tree or author-supplied list of sibling fields.
+Do not climb through an intervening constituent or a nonconditional link. -/
+private def ClauseTree.linkedRuleScope (tree : ClauseTree Component)
+    (path : GornAddress) (part : ClauseTree Component) :
+    GornAddress × ClauseTree Component := Id.run do
+  let some index := path.toList.getLast? | return (path, part)
+  let parentPath : GornAddress := ⟨path.toList.dropLast⟩
+  let some parent := tree.subtreeAt parentPath | return (path, part)
+  if let some (.conditional, some support, some focus) := parent.value.cat.link then
+    if focus == index && support != focus && support < parent.children.length then
+      return (parentPath, parent)
+  return (path, part)
+
 /-- Locate the rule and its grammatical subject in one source realization.
 Used by both rule construction and lookup of the returned condition source. -/
 private def ClauseTree.ruleOccurrence (tree : ClauseTree Component) (name : Lean.Name) :
     Except ConditionError (GornAddress × ClauseTree Component × Option (GornAddress × Lean.Name)) := do
   let some (path, part) := tree.fieldOccurrence? name | throw .missingRoot
+  let (scope, source) := tree.linkedRuleScope path part
   match tree.subjectFor path part with
-  | .ok subject => return (path, part, subject)
+  | .ok subject => return (scope, source, subject)
   | .error problem => throw problem
 
 /-- Resolve on the selected realization only. A path alone does not
