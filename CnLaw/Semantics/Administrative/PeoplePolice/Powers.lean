@@ -216,7 +216,7 @@ theorem decision_and_release (d o u : FactStatus) :
 @[legal_model] def priority :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
   ⟨{ source := grounds.reading.source.atPosition 13 "1"
-        "公安机关的人民警察因履行职责的紧急需要，经出示相应证件，可以优先乘坐公共交通工具，遇交通阻碍时，优先通行。"
+        "公安机关的人民警察因履行职责的紧急需要、经出示相应证件，可以优先乘坐公共交通工具，遇交通阻碍时，优先通行。"
      methods := [.literal]
      conclusion := "遇阻限定通行，并未要求已经乘坐公共交通工具。"
      scopeNote := "仅公安机关人民警察。"
