@@ -1,5 +1,6 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.StatutoryHolidayCalendar
+import CnLaw.Kernel.Organization
 
 /-!
 # 建设工程价款优先受偿权的十八个月期间
@@ -106,43 +107,46 @@ def rawPriorityEndModel : LegalModel (Ymd → TimeOutcome (Option Nat) → TimeO
       externalFacts := ["发包人应当给付工程价款之日。", "是否另有更短合理期限及其自然日数。"] }
     rawPriorityEnd
 
-/-- 在已确定的原始末日上依调用方选择的法定休假日策略处理顺延。 -/
+/-- 仅在已核实第204条所指的另行规定或约定有效排除顺延时保留原始末日。
+未核实例外是否适用时不猜测。其他特殊算法不在本入口范围内。 -/
 @[legal_model]
-def priorityEnd (cal : StatutoryHolidayCalendar) (policy : HolidayPolicy)
+def priorityEnd (cal : StatutoryHolidayCalendar) (noRollException : Organization.FactStatus)
     (pay : Ymd) (reasonable : TimeOutcome (Option Nat)) : TimeOutcome Ymd :=
   (rawPriorityEnd pay reasonable).bind fun d =>
-    match policy with
-    | .noRollover => .determined d
-    | .rolloverToNextWorkday => cal.adjustForHoliday d
+    match noRollException with
+    | .established => .determined d
+    | .negated => cal.adjustForHoliday d
+    | .undetermined => .unknown .unverifiedFact
 
-/-- 第203条的末日休假顺延，必须由明确日历和策略触发。 -/
+/-- 第203条的末日休假顺延与第204条例外。 -/
 @[legal_model]
 def priorityEndModel :
-    LegalModel (StatutoryHolidayCalendar → HolidayPolicy → Ymd →
+    LegalModel (StatutoryHolidayCalendar → Organization.FactStatus → Ymd →
       TimeOutcome (Option Nat) → TimeOutcome Ymd) :=
   LegalModel.mk
     { source := civilCodeArt203Source
       methods := [.literal, .systematic]
-      conclusion := "原始末日为法定休假日时可顺延至休假日结束的次日。未提供适用日历时保留未知。"
-      scopeNote := "该策略只调整已算出的较早末日，不重写第41条的十八个月上限或合理期限。"
+      conclusion := "无排除顺延的有效例外时，末日遇法定休假日顺延至休假日结束的次日。例外待核或所需日历缺失时保留未知。"
+      scopeNote := "仅在第204条所指例外明确排除顺延时直接采用原始末日。顺延只调整已算出的较早末日，不重写第41条的十八个月上限或合理期限。"
       supporting := [⟨interp1Art41Source, .relatedProvision, "第41条的十八个月上限与合理期限。"⟩,
+        ⟨civilCodeArt204Source, .companionNorm, "核实法律另有规定或当事人另有约定及其效力。"⟩,
         ⟨civilCodeArt202Source, .companionNorm, "顺延前的月期间原始末日。"⟩]
-      externalFacts := ["适用的法定休假日与调休工作日日历。", "个案应否适用顺延的法律判断。"] }
+      externalFacts := ["适用的法定休假日与调休工作日日历。", "是否存在有效排除顺延的特别规定或约定。"] }
     priorityEnd
 
 /-- 末日按行使时刻与截止时刻核验。日期未查明时不填虚拟日序。 -/
 @[legal_model]
-def checkPriorityPeriod (cal : StatutoryHolidayCalendar) (policy : HolidayPolicy)
+def checkPriorityPeriod (cal : StatutoryHolidayCalendar) (noRollException : Organization.FactStatus)
     (pay event : Option Ymd) (reasonable : TimeOutcome (Option Nat))
     (clock : Option (Nat × Nat)) : TimeOutcome DeadlineStatus :=
   match pay, event with
-  | some p, some e => (priorityEnd cal policy p reasonable).bind fun d => checkDeadline p d e clock
+  | some p, some e => (priorityEnd cal noRollException p reasonable).bind fun d => checkDeadline p d e clock
   | _, _ => .unknown .unverifiedFact
 
 /-- 以第41条期间及第203条末日时刻判断是否在期内。 -/
 @[legal_model]
 def checkPriorityPeriodModel :
-    LegalModel (StatutoryHolidayCalendar → HolidayPolicy → Option Ymd → Option Ymd →
+    LegalModel (StatutoryHolidayCalendar → Organization.FactStatus → Option Ymd → Option Ymd →
       TimeOutcome (Option Nat) → Option (Nat × Nat) → TimeOutcome DeadlineStatus) :=
   LegalModel.mk
     { source := interp1Art41Source
@@ -167,10 +171,10 @@ theorem raw_shorter (pay cap d : Ymd) (n : Nat)
     rawPriorityEnd pay (.determined (some (n + 1))) = .determined (minYmd cap d) := by
   simp [rawPriorityEnd, computeRawPeriodEnd, v, h, s, TimeOutcome.bind, TimeOutcome.map]
 
-theorem unknown_end (cal : StatutoryHolidayCalendar) (policy : HolidayPolicy)
+theorem unknown_end (cal : StatutoryHolidayCalendar) (noRollException : Organization.FactStatus)
     (p e : Ymd) (r : TimeOutcome (Option Nat)) (clock : Option (Nat × Nat))
-    (reason : TimeUnknownReason) (h : priorityEnd cal policy p r = .unknown reason) :
-    checkPriorityPeriod cal policy (some p) (some e) r clock = .unknown reason := by
+    (reason : TimeUnknownReason) (h : priorityEnd cal noRollException p r = .unknown reason) :
+    checkPriorityPeriod cal noRollException (some p) (some e) r clock = .unknown reason := by
   simp [checkPriorityPeriod, h, TimeOutcome.bind]
 
 /-- 合理期限未核实时，不得回退到十八个月。 -/
@@ -214,13 +218,23 @@ theorem raw_le_cap (p cap d : Ymd) (r : TimeOutcome (Option Nat))
             simp [Ymd.le, (toOrdinal_lt_iff vc (addDays?_spec hs).2.1).mp hlt]
 
 theorem no_roll (cal : StatutoryHolidayCalendar) (p : Ymd) (r : TimeOutcome (Option Nat)) :
-    priorityEnd cal .noRollover p r = rawPriorityEnd p r := by
+    priorityEnd cal .established p r = rawPriorityEnd p r := by
   unfold priorityEnd
   cases rawPriorityEnd p r <;> rfl
 
+theorem pending_exception (cal : StatutoryHolidayCalendar) (p d : Ymd)
+    (r : TimeOutcome (Option Nat)) (h : rawPriorityEnd p r = .determined d) :
+    priorityEnd cal .undetermined p r = .unknown .unverifiedFact := by
+  simp [priorityEnd, h, TimeOutcome.bind]
+
+theorem ordinary_roll (cal : StatutoryHolidayCalendar) (p d : Ymd)
+    (r : TimeOutcome (Option Nat)) (h : rawPriorityEnd p r = .determined d) :
+    priorityEnd cal .negated p r = cal.adjustForHoliday d := by
+  simp [priorityEnd, h, TimeOutcome.bind]
+
 theorem rolled_workday (cal : StatutoryHolidayCalendar) (p raw last : Ymd)
     (r : TimeOutcome (Option Nat)) (h : rawPriorityEnd p r = .determined raw)
-    (hr : priorityEnd cal .rolloverToNextWorkday p r = .determined last) :
+    (hr : priorityEnd cal .negated p r = .determined last) :
     cal.classify last = .workday ∧ raw.toOrdinal ≤ last.toOrdinal ∧
     ∀ x : Ymd, x.valid = true → raw.toOrdinal ≤ x.toOrdinal → x.toOrdinal < last.toOrdinal →
       cal.classify x = .statutoryHoliday := by
@@ -230,22 +244,22 @@ theorem rolled_workday (cal : StatutoryHolidayCalendar) (p raw last : Ymd)
 theorem missing_calendar (cal : StatutoryHolidayCalendar) (p raw : Ymd)
     (r : TimeOutcome (Option Nat)) (h : rawPriorityEnd p r = .determined raw)
     (v : raw.valid = true) (missing : cal.isCovered raw = false) :
-    priorityEnd cal .rolloverToNextWorkday p r = .unknown .missingHolidayData := by
+    priorityEnd cal .negated p r = .unknown .missingHolidayData := by
   simp only [priorityEnd, h, TimeOutcome.bind]
   exact cal.adjustForHoliday_uncovered_fails_closed raw 60 v missing
 
-theorem missing_date (cal : StatutoryHolidayCalendar) (policy : HolidayPolicy)
+theorem missing_date (cal : StatutoryHolidayCalendar) (noRollException : Organization.FactStatus)
     (p e : Option Ymd) (r : TimeOutcome (Option Nat)) (clock : Option (Nat × Nat))
     (h : p = none ∨ e = none) :
-    checkPriorityPeriod cal policy p e r clock = .unknown .unverifiedFact := by
+    checkPriorityPeriod cal noRollException p e r clock = .unknown .unverifiedFact := by
   rcases h with rfl | rfl
   · rfl
   · cases p <;> rfl
 
-theorem last_day_clock (cal : StatutoryHolidayCalendar) (policy : HolidayPolicy)
-    (p d : Ymd) (r : TimeOutcome (Option Nat)) (hd : priorityEnd cal policy p r = .determined d)
+theorem last_day_clock (cal : StatutoryHolidayCalendar) (noRollException : Organization.FactStatus)
+    (p d : Ymd) (r : TimeOutcome (Option Nat)) (hd : priorityEnd cal noRollException p r = .determined d)
     (vp : p.valid = true) (vd : d.valid = true) (ord : p.le d = true) :
-    checkPriorityPeriod cal policy (some p) (some d) r none = .unknown .missingLastDayClock := by
+    checkPriorityPeriod cal noRollException (some p) (some d) r none = .unknown .missingLastDayClock := by
   simp only [checkPriorityPeriod, hd, TimeOutcome.bind]
   exact checkDeadline_last_day_requires_clock vp vd ord
 
