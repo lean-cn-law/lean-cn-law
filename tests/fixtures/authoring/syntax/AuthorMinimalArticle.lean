@@ -3082,6 +3082,70 @@ formalized_article nominalParticleFixture retained_from .enacted2020 where
 #guard nominalParticle.qualified.subject == nominalParticle.head
 #guard nominalParticle.qualified.property == nominalParticle.modifier
 
+section WholePhraseConditions
+open CnLaw.Organization
+
+formalized_article outerConditionFixture retained_from .enacted2020 where
+  | S qualifiedEvidence source 74 "1"
+    model action : ObjectId := ⟨"fixture.action"⟩
+    | NOUN condition qualified
+      | NOUN model qualified : ObjectId := ⟨"fixture.qualified"⟩
+        | NOUN "type" .compound => model modifier : ObjectId := ⟨"fixture.modifier"⟩ => { explanation := "Modifier." }
+        | NOUN "body", { explanation := "Whole qualified term.", value := .term qualifiedEvidence.qualified }
+    | VERB "act", { explanation := "Result.", value := .term qualifiedEvidence.action }
+
+#guard
+  (qualifiedEvidence.syntax.fieldOccurrence? ``qualifiedEvidence.qualified).isSome &&
+  (qualifiedEvidence.syntax.compileBoundConditions (Facts := ObjectId → FactStatus)).toOption.any
+    (fun plan => plan.evaluate (fun key => if key == qualifiedEvidence.qualified then .established else .negated) == .established &&
+     plan.evaluate (fun key => if key == qualifiedEvidence.modifier then .established else .undetermined) == .undetermined)
+
+formalized_article directConditionFixture retained_from .enacted2020 where
+  | S directEvidence source 75 "1"
+    model action : ObjectId := ⟨"fixture.action"⟩
+    | NOUN condition qualified model qualified : ObjectId := ⟨"fixture.direct"⟩
+      | NOUN "type" .compound => model modifier : ObjectId := ⟨"fixture.modifier"⟩ => { explanation := "Modifier." }
+      | NOUN "body", { explanation := "Whole qualified term.", value := .term directEvidence.qualified }
+    | VERB "act", { explanation := "Result.", value := .term directEvidence.action }
+
+#guard
+  (directEvidence.syntax.compileBoundConditions (Facts := ObjectId → FactStatus)).toOption.any
+    (fun plan => plan.evaluate (fun key => if key == directEvidence.qualified then .established else .negated) == .established)
+-- A governed subject may itself be the whole nominal condition.
+formalized_article subjectPhraseConditionFixture retained_from .enacted2020 where
+  | S subjectEvidence source 76 "1"
+    | NOUN .nsubj condition qualified model qualified : ObjectId := ⟨"fixture.subject"⟩
+      | NOUN "type" .compound => model modifier : ObjectId := ⟨"fixture.modifier"⟩ => { explanation := "Modifier." }
+      | NOUN "body", { explanation := "Whole subject.", value := .term subjectEvidence.qualified }
+    | VERB model effect := NKind.duty
+      | VERB "act" => model action : ObjectId := ⟨"fixture.action"⟩ => { explanation := "Action." }
+#guard
+  let statuses := [FactStatus.established, .negated, .undetermined]
+  statuses.all fun status => subjectEvidence.effect.activeStatus
+    (.established, fun object => if object == subjectEvidence.qualified then status else .negated) == status
+
+formalized_article adjunctionPhraseConditionFixture retained_from .enacted2020 where
+  | S adjunctEvidence source 77 "1"
+    model action : ObjectId := ⟨"fixture.action"⟩
+    | ADP .adjunction condition qualified model qualified : ObjectId := ⟨"fixture.scope"⟩
+      | ADP "within"
+      | NOUN "limits", { explanation := "Whole scope.", value := .term adjunctEvidence.qualified }
+    | VERB "act", { explanation := "Result.", value := .term adjunctEvidence.action }
+#guard (adjunctEvidence.syntax.compileBoundConditions (Facts := ObjectId → FactStatus)).toOption.any
+  (fun plan => plan.evaluate (fun object => if object == adjunctEvidence.qualified then .established else .negated) == .established)
+-- An enclosing condition may select the owned phrase, not tunnel into
+-- its lexical qualifiers, which remain syntactic/semantic parts of it.
+/-- error: condition must name a unique operand within this scope -/
+#guard_msgs in
+formalized_article nestedQualifierRejected retained_from .enacted2020 where
+  | S wrongQualifier source 78 "1"
+    | NOUN condition modifier
+      | NOUN model qualified : ObjectId := ⟨"fixture.qualified"⟩
+        | NOUN "type" .compound => model modifier : ObjectId := ⟨"fixture.modifier"⟩ => { explanation := "Not a separate input." }
+        | NOUN "body", { explanation := "Whole term.", value := .term wrongQualifier.qualified }
+
+end WholePhraseConditions
+
 end CnLaw.MovingCitation
 
 open Lean Elab Command CnLaw.Syntax

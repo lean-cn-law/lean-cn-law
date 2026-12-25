@@ -4415,6 +4415,11 @@ def collectionLink? (parent child : TSyntax `articleIndentedLine) :
   return (id, pos, text)
 
 private partial def conditionRoots (s : Syntax) : Array (TSyntax `ident) := Id.run do
+  if s.isOfKind `CnLaw.Syntax.articleIndentedPhrase then
+    -- A named semantic constituent owns its binding. Its lexical parts
+    -- do not become additional inputs to its enclosing condition.
+    let names := phraseModels s
+    unless names.isEmpty do return names
   if s.isOfKind `CnLaw.Syntax.articleWrittenReviewedLeaf then
     let some value := s.getArgs.back? | return #[]
     let some id := conditionWordName? ⟨value⟩ | return #[]
@@ -5136,8 +5141,20 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
     let mut grouping : Option (TSyntax `term) := none
     let anchor ← conditionAnchor? line
     let attached ← if anchor.isSome then attachedModelNames line else pure #[]
-    let ownInput := anchor.filter fun key => attached.any (fun id => id.getId == key)
     let inputs := if let some key := anchor <|> localOperand? line.raw then #[key] else inputs
+    let selectedHeaders := exports.filterMap fun spec =>
+      match spec with
+      | `(articlePhraseExport| model $id:ident $[: $ty:term]? := $_:term) =>
+        -- An untyped operation explicitly marked on this very node retains
+        -- the existing derived-observation path. A typed node, or a model
+        -- selected by an enclosing condition, supplies its ordinary value.
+        if inputs.contains id.getId && (anchor != some id.getId || ty.isSome) then some id else none
+      | _ => none
+    if selectedHeaders.size > 1 then Macro.throwErrorAt line "ambiguous condition model"
+    let ownHeader := selectedHeaders[0]?.map (·.getId)
+    let attachedInput := anchor.filter fun key => attached.any (fun id => id.getId == key)
+    if ownHeader.isSome && attachedInput.isSome then Macro.throwErrorAt line "ambiguous condition model"
+    let ownInput := ownHeader <|> attachedInput
     if let some note := review then
       if let some (fields, _) ← splitPhraseFields note then
         for field in fields do
@@ -5275,7 +5292,7 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
         unless evidence.isEmpty do Macro.throwErrorAt line "ambiguous condition scope"
         let source := ns ++ mapping ++ key
         evidence := #[[.fact source]]
-        let named := attached.filter (fun id => id.getId == key)
+        let named := if ownHeader.isSome then selectedHeaders else attached.filter (fun id => id.getId == key)
         let tree ← markPhraseFields mapping named tree
         if mapping.isAnonymous then `(ClauseTree.withConditionInput $tree $(quote source)) else
           let bound := mkIdentFrom line (mapping ++ key)
@@ -5373,8 +5390,10 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
               effect ← `(($value, $actor, $(mkIdentFrom members (mapping ++ members.getId)):ident))
             if sharedModifiers || sharedSubject then
               let keys := expr.filterMap ConditionSlot.factKey?
-              if sharedModifiers && keys.toArray != scopes.filterMap (fun x => x) then
-                Macro.throwErrorAt id "ambiguous shared condition"
+              if sharedModifiers then
+                let canonical := fun key => if key.isAtomic then ns ++ mapping ++ key else key
+                if keys.toArray.map canonical != (scopes.filterMap (fun x => x)).map canonical then
+                  Macro.throwErrorAt id "ambiguous shared condition"
               unless keys.length == expr.length && keys.eraseDups.length == keys.length do
                 Macro.throwErrorAt line "ambiguous shared condition"
             let binding ← if sharedModifiers || sharedSubject then
@@ -5420,7 +5439,7 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
             `(model $id:ident := $rule => $child:term)
           else `(model $[$generatedOutput:generatedModelOutput]? $id:ident := $rule => $child:term)
           evidence := #[]
-        else if anchor == some id.getId then
+        else if anchor == some id.getId && ownHeader != some id.getId then
           unless evidence.isEmpty && scopeKey.isNone do Macro.throwErrorAt id "ambiguous condition model"
           let application ← fixedApplication mapping value children none
           let key := mkIdentFrom id (mapping ++ id.getId)
@@ -5437,7 +5456,10 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
           child ← `(model $[$generatedOutput:generatedModelOutput]? $id:ident : $resultType := $application => $child:term)
       | _ => Macro.throwErrorAt spec "invalid phrase term export"
     if let some key := scopeKey then
-      child ← `(ClauseTree.withConditionInput $child $(quote key))
+      let canonical := ns ++ mapping ++ key
+      let name := if evidence.any (fun slots => slots.any (fun slot => slot.factKey? == some canonical)) then
+        canonical else key
+      child ← `(ClauseTree.withConditionInput $child $(quote name))
     return (← `(labelledTree| ($child)), evidence)
   | _ =>
     if line.raw.isOfKind `CnLaw.Syntax.articleParentRelationLeaf then

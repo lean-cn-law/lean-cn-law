@@ -20,7 +20,7 @@ buried inside a single conjunct cannot govern the other members. -/
 private def ClauseTree.validConditionScopes (tree : ClauseTree Component) : Bool := Id.run do
   let scopes := tree.positionedSubtrees.filterMap fun (path, part) =>
     if let .phrase c .adjunction := part.value then
-      if c.conditionInput.isSome then
+      if c.conditionInput.any (fun name => !c.fields.contains name) then
         some path.toList
       else none
     else none
@@ -51,12 +51,13 @@ private def ClauseTree.foldOperands (tree : ClauseTree Component)
     let group := label.cat.conditionGrouping
     if let some name := label.cat.conditionInput then
       if let .phrase _ .adjunction := label then
-        -- The scope and its one typed word are the same input. Consume
-        -- the already resolved fact once, only inside its own modifier.
-        let [part] := parts | throw .nonLeafOperand
-        unless group.isNone && part.inputs == [name] &&
-            note.any (·.adjunctDistribution == .distributive) do throw .invalidScope
-        return some part
+        -- An attachment marker mirrors its child's input; an actual
+        -- named semantic phrase is itself the input, not such a mirror.
+        unless label.cat.fields.contains name do
+          let [part] := parts | throw .nonLeafOperand
+          unless group.isNone && part.inputs == [name] &&
+              note.any (·.adjunctDistribution == .distributive) do throw .invalidScope
+          return some part
       unless (label.terminal?.isSome || label.cat.fields.contains name) && parts.isEmpty && group.isNone do
         throw .nonLeafOperand
       let some resolve := fact label.cat name | throw (.unresolvedInput name)
@@ -99,7 +100,7 @@ structure ConditionalConclusion (Effect : Type) where
 /-- Resolve a shared subject in the clause that actually owns this predicate.
 A nominal head outside a relative clause cannot fill its subject slot. -/
 private def ClauseTree.subjectFor (tree : ClauseTree Component) (path : GornAddress)
-    (part : ClauseTree Component) : Except ConditionError (Option (GornAddress × Lean.Name)) := do
+    (part : ClauseTree Component) (predicate : Lean.Name) : Except ConditionError (Option (GornAddress × Lean.Name)) := do
   let some key := part.value.cat.conditionSubject | return none
   let some clause := tree.enclosingClauseAt? path | throw .invalidScope
   let some args := tree.argumentsAt? clause | throw .invalidScope
@@ -109,10 +110,17 @@ private def ClauseTree.subjectFor (tree : ClauseTree Component) (path : GornAddr
   let isClause := owner.value.cat.linguistic == some .S
   if isClause != (role == .csubj) then throw .invalidScope
   let scope := if isClause then address else clause
-  unless owner.positionedSubtrees.any (fun (offset, node) =>
-    node.value.cat.conditionInput == some key &&
-      tree.enclosingClauseAt? (address * offset) == some scope) do throw .invalidScope
-  return some (address, key)
+  -- A lexical condition may use its local slot; an explicitly named
+  -- phrase uses the exact declaration in the same sentence namespace.
+  -- Resolve the real subject occurrence, never accept a suffix match.
+  let canonical := if key.isAtomic then predicate.getPrefix ++ key else key
+  let resolvedInputs : List Lean.Name := owner.positionedSubtrees.filterMap fun (offset, node) => do
+    let input ← node.value.cat.conditionInput
+    guard ((input == key || input == canonical) &&
+      tree.enclosingClauseAt? (address * offset) == some scope)
+    return input
+  let [input] := resolvedInputs.eraseDups | throw .invalidScope
+  return some (address, input)
 
 /-- A model on the focal constituent of a conditional link also owns
 its supporting clause. Select the existing parent occurrence; there is
@@ -135,7 +143,7 @@ private def ClauseTree.ruleOccurrence (tree : ClauseTree Component) (name : Lean
     Except ConditionError (GornAddress × ClauseTree Component × Option (GornAddress × Lean.Name)) := do
   let some (path, part) := tree.fieldOccurrence? name | throw .missingRoot
   let (scope, source) := tree.linkedRuleScope path part
-  match tree.subjectFor path part with
+  match tree.subjectFor path part name with
   | .ok subject => return (scope, source, subject)
   | .error problem => throw problem
 

@@ -525,7 +525,8 @@ formalized_article article8
               { explanation := "保护对象是这些组织的合法权利和合法利益。" }
         | NOUN model protection := protectAndSupport.protect  -- AI 层级原文：名词短语｜城乡集体经济组织的合法的权利和利益
           | NOUN .adjunction condition organizations  -- AI 层级原文：名词短语·修饰｜城乡集体经济组织的
-            | NOUN  -- AI 层级原文：名词短语｜城乡集体经济组织
+            | NOUN model organizations : ObjectId := ⟨"cn.constitution.art8.urbanAndRuralCollectiveOrganizations"⟩
+              -- AI 层级原文：名词短语｜城乡集体经济组织
               | NOUN "城乡" .compound =>
                   model territorialScope : ObjectId := ⟨"cn.constitution.art8.urbanAndRuralScope"⟩ =>
                     { explanation := "城乡都纳入，不能以农村范围排除城镇。" }
@@ -535,9 +536,8 @@ formalized_article article8
               | NOUN "经济" .compound =>
                   model protectedEconomicDomain := publicOwnershipFoundation.economicDomain =>
                     { explanation := "组织必须属于这里所说的集体经济领域。" }
-              | NOUN "组织" =>
-                  model organizations : ObjectId := ⟨"cn.constitution.art8.urbanAndRuralCollectiveOrganizations"⟩ =>
-                    { explanation := "中心词指应保护的组织类别，不是国有经济。" }
+              | NOUN "组织",
+                  { explanation := "中心词指应保护的组织类别，不是国有经济。", value := .term protectAndSupport.organizations }
               , { description := "城乡均在保护范围，不等同为某个具名集体组织。" }
             | PART "的", { explanation := "组织是两项保护对象的归属主体。", value := .fromSyntax }
           | ADJ .adjunction condition lawful  -- AI 层级原文：形容词短语·修饰｜合法的
