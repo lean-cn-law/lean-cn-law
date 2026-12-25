@@ -1036,12 +1036,32 @@ instance [ConditionEvidence.{u} Facts Input] : SourceQueryEvaluation.{u}
       return (position.modality.value, contents)
     return (status, reports)
 
-def ClauseTree.predicateFramesFor? (tree : ClauseTree Component) (key : Lean.Name) :
+/-- The coordinated source predicate reader is independent of declaration
+names. Both named phrases and structural item locations use the same
+native coordination and per-member frame resolution. -/
+def ClauseTree.predicateFramesAt? (tree : ClauseTree Component) (path : GornAddress) :
     Option (List SourcePredicateFrame) := do
-  let some (path, part) := tree.fieldOccurrence? key | none
+  let some (part : ClauseTree Component) := tree.subtreeAt path | none
   let view ← part.layout.tree? (part.components.map (·.text))
   let members ← Tree.coordinationMembers view
   members.mapM fun index => tree.predicateFrameAt? (path * ⟨[index]⟩)
+
+def ClauseTree.predicateFramesFor? (tree : ClauseTree Component) (key : Lean.Name) :
+    Option (List SourcePredicateFrame) := do
+  let some (path, _) := tree.fieldOccurrence? key | none
+  tree.predicateFramesAt? path
+
+/-- Resolve the grammatical predicate occurrences of each actual numbered
+item. Keep an unresolved item in its own position rather than borrowing a
+predicate from the neighboring item or assuming an open grant. -/
+def ClauseTree.numberedPredicateItemsAt? (tree : ClauseTree Component) (path : GornAddress) :
+    Option (List (GornAddress × String × Option (List SourcePredicateFrame))) := do
+  let some items := tree.numberedItemsAt? path | none
+  return items.map fun (itemPath, label, item) =>
+    let frames := if item.children.any (·.value.cat.dependency == some .conj) then
+        tree.predicateFramesAt? itemPath
+      else (tree.predicateFrameAt? itemPath).map (fun frame => [frame])
+    (itemPath, label, frames)
 
 def ClauseTree.predicateFrames (tree : ClauseTree Component) (key : Lean.Name)
     (valid : (tree.predicateFramesFor? key).isSome = true) : List SourcePredicateFrame :=

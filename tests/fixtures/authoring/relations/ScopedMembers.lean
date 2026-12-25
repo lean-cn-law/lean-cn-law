@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Model.ScopedMembers
-import CnLaw.Kernel.Syntax.Query.Evidence
+import CnLaw.Kernel.Syntax.Query.SourceQueries
 
 open CnLaw.Syntax
 
@@ -164,3 +164,32 @@ private def selectedNominal (values : List String := ["owner", "first", "second"
 
 #guard ((numberedNominalFixture .distributive).numberedQualifiedMembers?
   (selectedNominal (shift := true)) .nmod).isNone
+
+-- Actual numbered predicates use the same frame reader as named coordinated
+-- phrases: identical lexical spelling or object identity is not a role tag.
+private def numberedPredicateFixture (fault : Bool := false) :
+    ClauseTree CnLaw.LegalModel.ReviewTypeBinding :=
+  let bound := fun pos text name =>
+    (ClauseTree.writtenToken pos text).withObjectBinding (some (name, (⟨name.toString⟩ : CnLaw.Objects.ObjectId)))
+  let clause := fun verb target =>
+    ClauseTree.nativePhrase .VERB .projection [
+      bound .VERB "act" verb, (bound .NOUN "object" target).withDependency .obj]
+  let item := fun n children => PhraseStructure.Tree.node {
+    linguistic := some (.lex .VERB)
+    note := some { description := "", sourceAddress := some (900, .sentence "1" 1 [n]) }
+  } children
+  sourceGroup [
+    item 1 [ClauseTree.writtenToken .PUNCT "A)", clause `act `one,
+      ClauseTree.writtenToken .CCONJ "and",
+      (clause `act `two).withDependency (if fault then .obj else .conj)],
+    item 2 [ClauseTree.writtenToken .PUNCT "B)", clause `act `three]]
+
+#guard (numberedPredicateFixture).numberedPredicateItemsAt? ⟨[1]⟩ |>.any fun items =>
+  items.map (fun (_, label, frames) =>
+    (label, frames.map (List.map (fun frame => (frame.headSource.toList, frame.predicate.map (·.key)))))) ==
+      [("A)", some [([1, 0, 1, 0], some "act"), ([1, 0, 3, 0], some "act")]),
+       ("B)", some [([1, 1, 1, 0], some "act")])]
+#guard ((numberedPredicateFixture true).numberedPredicateItemsAt? ⟨[1]⟩).any fun items =>
+  (items.head?.bind (fun (_, _, frames) => frames)).isNone &&
+    (items[1]?.bind (fun (_, _, frames) => frames)).isSome
+#guard ((numberedPredicateFixture).numberedPredicateItemsAt? ⟨[]⟩).isNone
