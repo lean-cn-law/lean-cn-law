@@ -2728,6 +2728,36 @@ formalized_article composedExportFixture retained_from .enacted2020 where
   row.declaresTerm && row.spelling == "qualifiedasset")
 
 
+-- A versioned parent consumes its directly derived child model, not
+-- a second flat set of the child's lexical anchors.
+formalized_article nestedRetainedFixture retained_from .enacted2020 where
+  | S nestedRetained source 62 "1"
+      ({ conclusion := "Nested qualified group.", scopeNote := "Only when this group is present.",
+         value := some group })
+    | NOUN "anchor"
+    | NOUN retained_from .amended2021 model group := PropertyAttribution.mk
+      | NOUN .adjunction .nmod
+        | NOUN "organization" => model organization : ObjectId := ⟨"fixture.organization"⟩ => { explanation := "Organization." }
+        | PART "of", { explanation := "Grammatical relation.", value := .fromSyntax }
+      | NOUN model quantified := PropertyAttribution.mk
+        | DET "all" .det => model scope : CnLaw.LegalModel.ScopeQuantifier := .universal => { explanation := "Quantifier." }
+        | NOUN "workers" => model workers : ObjectId := ⟨"fixture.workers"⟩ => { explanation := "Workers." }
+
+#guard (nestedRetained.modelAt .enacted2020).any (·.expected.isNone)
+#guard (nestedRetained.modelAt .amended2021).any fun result =>
+  result.expected.any fun group =>
+    group.property == ⟨"fixture.organization"⟩ &&
+    group.subject.subject == ⟨"fixture.workers"⟩ &&
+    group.subject.property == .universal
+
+#guard ((nestedRetained.retainedSyntax .amended2021).join).any fun selected =>
+  let wrong := selected.fold fun label children =>
+    let tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.anchor.any (·.slot == `scope) then tree.withDependency .obj else tree
+  (nestedRetained.retainedSource.evaluate .amended2021 selected).isSome &&
+    (nestedRetained.retainedSource.evaluate .amended2021 wrong).isNone
+
+
 -- The unnamed coordination supplies the same model operand across editions.
 -- Only the members actually present in the edition's tree are read.
 formalized_article changingMembers retained_from .enacted2020 where

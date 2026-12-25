@@ -195,8 +195,8 @@ formalized_article article17
                  (legal : ObjectId → ObjectId → FactStatus)
                  (conduct : ObjectId → ObjectId → List ObjectId → FactStatus) =>
                let category := identity organization
-               let members := actor.elim FactStatus.established fun (group, workers, quantifier) =>
-                 body group workers quantifier
+               let members := actor.elim FactStatus.established fun membership =>
+                 body membership.property membership.subject.subject membership.subject.property
                let (election, removal) := both (conduct elect personnel [personnelRole])
                  (conduct remove personnel [personnelRole])
                let facts := (scope, category, members, after.elim FactStatus.established (· legal),
@@ -205,25 +205,21 @@ formalized_article article17
                let issue := if majorRequiresBasis then result.2.2 else (operation actor.isSome false facts).2.2
                (typedDuty.activeStatus (scope, category, before.elim FactStatus.established (· legal)),
                  (result.1, result.2.1, issue))))
-      | ADP .adjunction through .amended1988 model actor := (actingBody (workersOf antecedent workers) everyone)
-        -- AI 层级原文：介词短语·修饰｜由它的全体劳动者
-        | ADP "由" =>
-            model actingBody : (ObjectId × ObjectId → ScopeQuantifier → ObjectId × ObjectId × ScopeQuantifier) :=
-              (fun (organization, workers) quantifier => (organization, workers, quantifier)) =>
-                { explanation := "标明后续行为由该组织的全体劳动者实施。" }
-        | NOUN  -- AI 层级原文：名词短语｜它的全体劳动者
-          | PRON "它" =>
+      | ADP .adjunction through .amended1988  -- AI 层级原文：介词短语·修饰｜由它的全体劳动者
+        | ADP "由", { explanation := "标明后续行为由该组织的全体劳动者实施。", value := .fromSyntax }
+        | NOUN model actor := PropertyAttribution.mk  -- AI 层级原文：名词短语｜它的全体劳动者
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜它的
+            | PRON "它" =>
                 model antecedent := democraticGovernance.organization =>
                   { explanation := "指本句的集体经济组织。" }
-          | PART "的" =>
-              model workersOf : (ObjectId → ObjectId → ObjectId × ObjectId) := Prod.mk =>
-                { explanation := "劳动者须属于代词回指的那个组织。" }
-          | DET "全体" =>
+            | PART "的", { explanation := "劳动者须属于代词回指的那个组织。", value := .fromSyntax }
+          | NOUN model quantifiedWorkers := PropertyAttribution.mk  -- AI 层级原文：名词短语｜全体劳动者
+            | DET "全体" .det =>
                 model everyone : ScopeQuantifier := .universal =>
                   { explanation := "限定该组织劳动者整体，未规定表决一致。" }
-          | NOUN "劳动者" =>
-              model workers : ObjectId := ⟨"cn.constitution.art17.allWorkersOfOrganization"⟩ =>
-                { explanation := "旧版明列该组织全体劳动者共同参与，不指每一个人可单独决定。" }
+            | NOUN "劳动者" =>
+                model workers : ObjectId := ⟨"cn.constitution.art17.allWorkersOfOrganization"⟩ =>
+                  { explanation := "旧版明列该组织全体劳动者共同参与，不指每一个人可单独决定。" }
       | ADP .adjunction retained_from .amended1993 model after := (Observation.read (newStatute, newLaw))
         -- AI 层级原文：介词短语·修饰｜依照法律规定
         , { description := "新版「依照法律规定」的可比较修饰范围。"

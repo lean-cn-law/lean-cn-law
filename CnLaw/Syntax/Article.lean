@@ -4696,10 +4696,20 @@ private def directCompositionOrder? (category : Name)
   if category == `S then
     (directClauseOrder? children).orElse (fun _ => directCopularOrder? children)
   else if category == `NOUN then
-    directRoleOrder? children #[[`nominalPredicate], [`amod, `nmod, `compound]]
+    directRoleOrder? children #[[`nominalPredicate], [`amod, `nmod, `compound, `det]]
   else if category == `VERB then
     directRoleOrder? children #[[`xcomp, `ccomp], [`verbalPredicate]]
   else none
+
+/-- The checked direct operands, rather than every lexical descendant,
+are the dependencies of the selected composition. A named child phrase
+owns its own source bindings. -/
+private def directCompositionKeys (category : Name)
+    (children : Array (TSyntax `articleIndentedLine)) : MacroM (Array Name) := do
+  let some order := directCompositionOrder? category children |
+    Macro.throwError "expected an unambiguous direct composition"
+  let operands ← order.mapM fun index => directOperands children[index]!
+  return operands.flatten.map (·.getId)
 
 /-- Compose immediate models only. A single adjunct and its head bind
 in head–modifier order independently of their surface order. -/
@@ -5703,7 +5713,8 @@ private partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articl
         let value ← match operandType with
           | none => pure frame
           | some ty => `(($frame : $ty))
-        bindings := bindings.push ⟨id, some value, selectedMembers (), windows, false, none, #[]⟩
+        let members ← directCompositionKeys `S children
+        bindings := bindings.push ⟨id, some value, members, windows, false, none, #[]⟩
       else if inlineModel && windows.isEmpty && !containsVersionedNode line.raw &&
           children.any directConjunct then
         let value ← fixedCoordination .anonymous id children
@@ -5718,12 +5729,13 @@ private partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articl
           Macro.throwErrorAt id "a common member type requires a checked coordination"
         bindings := bindings.push ⟨id, none, selectedMembers (), windows, numbered, operandType, #[]⟩
     | `(articlePhraseExport| model $id:ident $[: $ty:term]? := $rhs:term) =>
+      let direct := inlineModel && ty.isNone && rhs.raw.isIdent &&
+        !children.any (fun c => containsVersionedNode c.raw) &&
+        (directCompositionOrder? tag.getId children).isSome
       let value ← match ty with
         | none =>
           if inlineModel && rhs.raw.isIdent &&
-              ((!children.any (fun c => containsVersionedNode c.raw) &&
-                (directCompositionOrder? tag.getId children).isSome) ||
-               (windows.isEmpty && children.any (fun child => (unnamedCoordination? child).isSome))) then
+              (direct || (windows.isEmpty && children.any (fun child => (unnamedCoordination? child).isSome))) then
             let mut selected : Std.HashMap Nat (TSyntax `term) := {}
             for i in [:children.size] do
               let child := children[i]!
@@ -5739,7 +5751,8 @@ private partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articl
             fixedApplication .anonymous rhs children none selected (category := tag.getId)
           else pure rhs
         | some ty => `(($rhs : $ty))
-      let members := selectedMembers () ++ (bindings.extract start bindings.size).map (·.name.getId)
+      let members ← if direct then directCompositionKeys tag.getId children
+        else pure (selectedMembers () ++ (bindings.extract start bindings.size).map (·.name.getId))
       bindings := bindings.push ⟨id, some value, members, windows, false, none, #[]⟩
     | _ => keep := keep.push spec
   let result ← `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $keep:articlePhraseExport* $[($name:ident := $relation:term)]? $nested:articleIndentedLine* $[, $review:term]?)
@@ -5851,8 +5864,17 @@ private def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `id
         let mut present ← `(some (selected_scope% [$outside,*] ($value)))
         let mut absent ← `(true)
         for key in phrase.members.reverse do
+          if let some member := phrases.find? (·.name.getId == key) then
+            unless !names.contains key && member.value.isSome && member.windows == phrase.windows do
+              Macro.throwErrorAt id "a versioned binding requires an active direct phrase operand"
+            let localName := member.name
+            present ← `(do
+              let $localName:ident ← ($localName:ident)
+              ($present:term))
+            absent ← `($absent && ($localName).isNone)
+            continue
           let some word := words.find? (·.name.getId == key) |
-            Macro.throwErrorAt id "a versioned binding requires direct lexical inputs"
+            Macro.throwErrorAt id "a versioned binding requires a typed source operand"
           if word.anchor.isNone || grouped.contains key then
             Macro.throwErrorAt word.name "a selected member needs one unique anchored role"
           grouped := grouped.insert key
