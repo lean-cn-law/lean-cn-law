@@ -258,6 +258,24 @@ theorem isDefenseEducationDay_iff (d : Ymd) (hv : d.valid = true) :
         | .militaryPersonnel | .veteran | .student => .established
         | .generalPublic => if isDay then .established else .negated
 
+/-- 施行后有效日期内基地对军队人员、退役军人和学生均须免费，本款对社会的免费义务限全民国防教育日，基地身份未明则待核。 -/
+theorem baseFreeAdmissionRequired_status (b : FactStatus) (v : VisitorCategory) (d : Ymd) :
+    baseFreeAdmissionRequired b v d =
+      if d.lt ⟨2024, 9, 21⟩ then .undetermined
+      else match isDefenseEducationDay d with
+        | none => .undetermined
+        | some day =>
+          if b = .established then
+            if v = .generalPublic then FactStatus.ofBool day else .established
+          else b := by
+  unfold baseFreeAdmissionRequired
+  split
+  · rfl
+  generalize isDefenseEducationDay d = day
+  cases day with
+  | none => rfl
+  | some flag => cases flag <;> cases v <;> cases b <;> rfl
+
 @[legal_model] def baseFreeAdmissionBinding :
     LegalModel (FactStatus → VisitorCategory → Ymd → FactStatus) :=
   ⟨{ source := source2024Art27p2
@@ -398,6 +416,14 @@ def factAnd (a b : FactStatus) : FactStatus :=
     | .established => .negated
     | .undetermined => .undetermined
   factAnd isCurrentlyNamed (factAnd lostCondition actingIsNamingOrgan)
+
+/-- 已命名基地丧失条件时由命名机关撤销，资格待核且其余要件成立时撤销义务也待核。 -/
+theorem mustRevokeDefenseBase_status (b : FactStatus) (q : BaseQualification) (a : FactStatus) :
+    mustRevokeDefenseBase b q a =
+      (b.and a).and (baseConditionsMet q).not := by
+  unfold mustRevokeDefenseBase
+  generalize baseConditionsMet q = x
+  cases b <;> cases a <;> cases x <;> rfl
 
 @[legal_model] def canNameDefenseBaseBinding :
     LegalModel (BaseQualification → AdminLevel → FactStatus → FactStatus) :=

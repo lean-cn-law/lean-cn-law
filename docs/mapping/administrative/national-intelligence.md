@@ -1,6 +1,8 @@
 ## 《国家情报法》机构职权门控、保障救济与法律责任分流核验（第 5、15–19、23–25、28–32 条）
 
-`CnLaw/Semantics/Administrative/NationalIntelligence/NationalIntelligence.lean` 基于全国人大官方发布文本《中华人民共和国国家情报法》（`cn_04_065`，2017 年 6 月 27 日通过，2017 年 6 月 28 日起施行；2018 年 4 月 27 日修正并施行；中国人大网 `http://www.npc.gov.cn/npc/c2/c30834/201905/t20190521_281475.html`，经与仓库固定镜像 `lexifina/china-law@8cfb75cf` 逐字核对完全一致，无异文；23 条公开定理，零 `sorry`、零自定义公理），对其施行与修正时间轴、三类国家情报工作机构范围、差异化职权程序门控、优先使用或征用涉及的义务、内部保密与保障救济边界以及第四章法律责任分流与主体权限不对称进行纯 Lean 4 形式化建模与性质证明。
+`CnLaw/Semantics/Administrative/NationalIntelligence/NationalIntelligence.lean` 基于全国人大官方发布文本《中华人民共和国国家情报法》（`cn_04_065`，2017 年 6 月 27 日通过，2017 年 6 月 28 日起施行；2018 年 4 月 27 日修正并施行；中国人大网 `http://www.npc.gov.cn/npc/c2/c30834/201905/t20190521_281475.html`，经与仓库固定镜像 `lexifina/china-law@8cfb75cf` 逐字核对完全一致，无异文；32 条公开定理，零 `sorry`、零自定义公理），对其施行与修正时间轴、三类国家情报工作机构范围、差异化职权程序门控、优先使用或征用涉及的义务、内部保密与保障救济边界以及第四章法律责任分流与主体权限不对称进行纯 Lean 4 形式化建模与性质证明。
+
+模块 `CnLaw.Semantics.Administrative.NationalIntelligence.NationalIntelligence`，命名空间 `CnLaw.Semantics.NationalIntelligence`。
 
 | 法定条款项 / 核验目的 | 建模符号 | 证明定理 |
 |---|---|---|
@@ -15,6 +17,18 @@
 | 第 24 条第 2 款（2018-04-27 修正版）：协助安置工作的八类明列政府部门（含 2018 年新增退役军人事务、医疗保障） | `ResettlementDepartment`, `resettlementDeptScope2018`, `resettlementDeptMapping2018` | `art24p2_2018_departments_count` |
 | 第 25 条第 1、2 款：伤残牺牲死亡抚恤优待与支持协助导致财产损失补偿双轨救济 | `art25p1PensionEligible`, `art25p2PropertyCompEligible` | `art25_relief_iff` |
 | 第 28–31 条：1–15 日拘留闭区间校验；军队情报机构无第 28、29 条行政拘留/警告处罚权之主体权限不对称；第四章均不直接设行政罚款；第 30 条转致《治安管理处罚法》与第 31 条内部处分分流 | `PenaltyAuthority`, `penaltyAuthorityRefs`, `art28_29HasAdminPenaltyPower`, `art28_29DetentionDaysValid`, `art28_29DetentionAuthorized`, `OffenseTrack`, `AdminSanctionKind`, `LiabilityDisposition`, `chapter4Liability` | `art28_29_detention_days_iff`, `art28_29_detention_authorized_iff`, `art28_29_military_intel_no_detention_power`, `chapter4_sanction_structure_split`, `art30_vs_art31_non_criminal_path` |
+
+| 条款 | 三态判断 | 定理 |
+| --- | --- | --- |
+| 第15条 | 机构未明时特别措施最多待核，工作需要、依规或严格批准任一不成立即否定 | `art15_authorized_status` |
+| 第16条 | 行动未明不能确认权限，任务、依规、批准和证件均为必要条件 | `art16_authorized_status` |
+| 第17条 | 工作人员执行紧急任务并出示证件才满足通行便利条件 | `art17p1_passage_status` |
+| 第17条 | 优先使用或征用须查明对象、人员身份、工作需要和依规情形 | `art17p2_requisition_status` |
+| 第18条 | 提请免检须核实提请和受请机关、工作需要及依规情形 | `art18_request_status` |
+| 第23条 | 保护义务区分一般协助者与法定人员，并核对受威胁对象、因果关系和人身威胁 | `art23_protection_status` |
+| 第25条 | 抚恤优待须有情报工作或协助行为及其导致的伤残或死亡 | `art25p1_pension_status` |
+| 第25条 | 财产补偿同时要求支持协助和由此造成的财产损失 | `art25p2_property_status` |
+| 第28、29条 | 拘留须有权机关、违法事实和一至十五日的期限，机关或日数缺失保留待核分量 | `art28_29_detention_status` |
 
 **建模边界与待法学复核线索**：
 - **法源核对**：经核对全国人大网 2018 修正本与仓库固定镜像 `lexifina/china-law@8cfb75cf`，本专题所涉全部条文逐字一致、无异文。

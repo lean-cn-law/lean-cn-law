@@ -26,6 +26,13 @@ open CnLaw Organization TimePeriod
      externalFacts := ["法定场合事故致旅客伤亡、是否完全因其本人健康状况。"] },
    fun accident soleHealth => accident.and soleHealth.not⟩
 
+/-- 事故致伤亡且排除健康唯一原因才担责，任一要件确定欠缺即否定。 -/
+theorem injury_status (a h : FactStatus) :
+    injury.expected a h =
+      if a = .negated ∨ h = .established then .negated
+      else if a = .established ∧ h = .negated then .established else .undetermined := by
+  cases a <;> cases h <;> rfl
+
 theorem injury_iff (a h : FactStatus) :
     injury.expected a h = .established ↔ a = .established ∧ h = .negated := by
   cases a <;> cases h <;> decide
@@ -64,6 +71,14 @@ theorem injury_iff (a h : FactStatus) :
       | .checked => during
       | .unchecked => onboard.and fault).and inherent.not⟩
 
+/-- 排除行李自身原因后，托运行李看期间，非托运行李同时看事件和过错。 -/
+theorem baggage_status (b : Bag) (onboard during fault inherent : FactStatus) :
+    baggage.expected b onboard during fault inherent =
+      match b with
+      | .checked => FactStatus.all [during, inherent.not]
+      | .unchecked => FactStatus.all [onboard, fault, inherent.not] := by
+  cases b <;> cases onboard <;> cases fault <;> cases inherent <;> cases during <;> rfl
+
 theorem fault_difference (f : FactStatus) :
     baggage.expected .checked .negated .established f .negated = .established ∧
     baggage.expected .unchecked .established .established f .negated = f ∧
@@ -85,6 +100,17 @@ theorem fault_difference (f : FactStatus) :
    fun place custody surface connection contrary substitution =>
      let period := substitution.or (surface.not.and (place.and custody))
      (period, period.or (surface.and (connection.and contrary.not)))⟩
+
+/-- 未经同意的替代运输计入期间，无反证的履约接驳只增加损失视为期间内的情形。 -/
+theorem carriage_status (place custody surface connection contrary substitution : FactStatus) :
+    carriage.expected place custody surface connection contrary substitution =
+      let ordinary := FactStatus.all [surface.not, place, custody]
+      let presumed := FactStatus.all [surface, connection, contrary.not]
+      (FactStatus.any [substitution, ordinary], FactStatus.any [substitution, ordinary, presumed]) := by
+  have assoc (x y z : FactStatus) : (x.or y).or z = x.or (y.or z) := by
+    cases x <;> cases y <;> cases z <;> rfl
+  simp [carriage, FactStatus.all, FactStatus.any, FactStatus.and_established,
+    FactStatus.or_negated, assoc]
 
 theorem transfer_and_substitution (p c r : FactStatus) :
     carriage.expected p c .established .established r .negated = (.negated, r.not) ∧
@@ -121,6 +147,19 @@ theorem transfer_and_substitution (p c r : FactStatus) :
      if causes.count .established > 1 then .undetermined
      else event.and (p.inherent.or (packing.or (p.conflict.or p.borderAct))).not⟩
 
+/-- 多个完全原因同时获证时待核，否则期间内货损责任须逐项排除四类免责原因。 -/
+theorem cargo_status (event : FactStatus) (p : CargoProof) :
+    cargo.expected event p =
+      if [p.inherent, p.packingSole, p.conflict, p.borderAct].count .established ≥ 2 then
+        .undetermined
+      else
+        let packing := FactStatus.all [p.outsidePacker, p.poorPacking, p.packingSole]
+        FactStatus.all [event, p.inherent.not, packing.not, p.conflict.not, p.borderAct.not] := by
+  have exclude (x y : FactStatus) : (x.or y).not = x.not.and y.not := by
+    cases x <;> cases y <;> rfl
+  simp only [cargo, FactStatus.all, FactStatus.and_established, exclude]
+  rfl
+
 theorem packing_defence (o b s : FactStatus) :
     cargo.expected .established ⟨.negated, o, b, s, .negated, .negated⟩ = .negated ↔
       o = .established ∧ b = .established ∧ s = .established := by
@@ -146,6 +185,13 @@ example : cargo.expected .established
      match taken, impossible with
      | .established, .established => .undetermined
      | _, _ => loss.and (taken.or impossible).not⟩
+
+/-- 合理措施已采取与不可能采取同时获证时待核，否则任一抗辩成立即排除延误责任。 -/
+theorem delay_status (l t i : FactStatus) :
+    delay.expected l t i =
+      if t = .established ∧ i = .established then .undetermined
+      else FactStatus.all [l, t.not, i.not] := by
+  cases l <;> cases t <;> cases i <;> rfl
 
 theorem delay_liability (l t i : FactStatus) :
     delay.expected l t i = .established ↔
@@ -267,6 +313,27 @@ theorem cap_edges (k : Claim) (n : Nat) :
      | some none => eligible
      | some (some value) => if amount > value then .negated else eligible⟩
 
+/-- 特别声明须满足附加费条件，未核举证、未证高报和已知实际利益分别判断。 -/
+theorem declaration_status (declared necessary paid : FactStatus) (amount : Nat)
+    (proof : Option (Option Nat)) :
+    declaration.expected declared necessary paid amount proof =
+      let feeOK := necessary.not.or paid
+      let notOver : FactStatus := match proof with
+        | none => .undetermined
+        | some none => .established
+        | some (some actual) => if amount ≤ actual then .established else .negated
+      FactStatus.all [declared, feeOK, notOver] := by
+  have pending (a b : FactStatus) :
+      FactStatus.undetermined.and (a.and b) = a.and (b.and .undetermined) := by
+    cases a <;> cases b <;> rfl
+  rcases proof with _ | (_ | actual)
+  · simp [declaration, FactStatus.all, FactStatus.and_established, pending]
+  · simp [declaration, FactStatus.all, FactStatus.and_established]
+  · by_cases h : amount ≤ actual
+    · simp [declaration, FactStatus.all, FactStatus.and_established, h, Nat.not_lt.mpr h]
+    · simp [declaration, FactStatus.all, FactStatus.and_established, FactStatus.and_negated,
+        h, Nat.lt_of_not_ge h]
+
 theorem declaration_edges (n : Nat) (paid : FactStatus) :
     declaration.expected .established .negated paid n (some (some (n+1))) = .established ∧
     declaration.expected .established .established paid n (some (some n)) = paid ∧
@@ -288,6 +355,14 @@ theorem missing_interest (n : Nat) (paid : FactStatus) :
      externalFacts := ["该包件直接涉损、同一行李票或航空货运单、价值受牵连。"] },
    fun direct same affected => direct.or (same.and affected)⟩
 
+/-- 直接受损即计重，其他包件须同票且价值受影响。 -/
+theorem include_weight_status (direct same affected : FactStatus) :
+    includeWeight.expected direct same affected =
+      if direct = .established ∨ (same = .established ∧ affected = .established) then .established
+      else if direct = .negated ∧ (same = .negated ∨ affected = .negated) then .negated
+      else .undetermined := by
+  cases direct <;> cases same <;> cases affected <;> rfl
+
 theorem other_package (s a : FactStatus) :
     includeWeight.expected .negated s a = .established ↔
       s = .established ∧ a = .established := by
@@ -302,6 +377,13 @@ theorem other_package (s a : FactStatus) :
      scopeNote := "输出本条无效事由及合同整体效力，不排除其他无效原因。"
      externalFacts := ["旨在免责、旨在降低法定限额、独立核定的合同整体效力。"] },
    fun exclude lower contract => (exclude.or lower, contract)⟩
+
+/-- 免责或降限任一成立即认定条款无效，合同效力保持原判断。 -/
+theorem severance_status (e l c : FactStatus) :
+    severance.expected e l c =
+      (if e = .established ∨ l = .established then .established
+       else if e = .negated ∧ l = .negated then .negated else .undetermined, c) := by
+  cases e <;> cases l <;> cases c <;> rfl
 
 theorem clause_only (x y c : FactStatus) :
     severance.expected x y c = (.established, c) ↔
@@ -318,6 +400,14 @@ theorem clause_only (x y c : FactStatus) :
      externalFacts := ["故意、明知风险、轻率的证明结果。"] },
    fun intent knowledge reckless => intent.or (knowledge.and reckless)⟩
 
+/-- 故意足以成立，轻率行为还须明知可能致损。 -/
+theorem misconduct_status (intent knowledge reckless : FactStatus) :
+    misconduct.expected intent knowledge reckless =
+      if intent = .established ∨ (knowledge = .established ∧ reckless = .established) then .established
+      else if intent = .negated ∧ (knowledge = .negated ∨ reckless = .negated) then .negated
+      else .undetermined := by
+  cases intent <;> cases knowledge <;> cases reckless <;> rfl
+
 @[legal_model] def forfeiture : LegalModel
     (Claim → FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := ⟨⟨.registered "cn_05_024", "2025-12-27", 140, "2"⟩,
@@ -332,6 +422,14 @@ theorem clause_only (x y c : FactStatus) :
      match kind with
      | .cargoDamage | .cargoDelay => .negated
      | _ => carrier.or (staff.and withinScope)⟩
+
+/-- 货物请求不适用本条，其他列举请求中员工或代理人行为还须在职务范围内。 -/
+theorem forfeiture_status (k : Claim) (carrier staff scope : FactStatus) :
+    forfeiture.expected k carrier staff scope =
+      if k = .cargoDamage ∨ k = .cargoDelay then .negated
+      else FactStatus.any [carrier, FactStatus.all [staff, scope]] := by
+  cases k <;> simp [forfeiture, FactStatus.any, FactStatus.all, FactStatus.or_negated,
+    FactStatus.and_established]
 
 theorem cargo_not_listed (c s w : FactStatus) :
     forfeiture.expected .cargoDamage c s w = .negated ∧

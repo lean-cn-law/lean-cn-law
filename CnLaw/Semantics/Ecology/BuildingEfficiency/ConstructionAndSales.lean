@@ -31,6 +31,12 @@ open CnLaw CnLaw.Organization
      externalFacts := ["工程当前不达标、已经开工、已经建成。"] },
    fun fails started built => ⟨fails, fails.and started, (fails.and started).and built.not, fails.and built⟩⟩
 
+/-- 不达标触发禁批，停工分别按已开工和开工未建成核查，建成后另核禁售禁用。 -/
+theorem project_status (f s b : FactStatus) :
+    project.expected f s b =
+      ⟨f, FactStatus.all [f, s], FactStatus.all [f, s, b.not], FactStatus.all [f, b]⟩ := by
+  cases f <;> cases s <;> cases b <;> rfl
+
 theorem construction_steps (s b : FactStatus) :
     project.expected .established s b = ⟨.established, s, s.and b.not, b⟩ := by
   cases s <;> cases b <;> rfl
@@ -155,6 +161,14 @@ theorem independent_consequences (r : Role) (g l : FactStatus) (n : Nat) :
      externalFacts := ["公共建筑、用空调采暖、用空调制冷、已实行制度。"] },
    fun pub heat cool implemented => (pub.and (heat.or cool)).and implemented.not⟩
 
+/-- 公共建筑使用空调采暖或制冷但未实行温控时构成违反。 -/
+theorem temperature_status (p h c t : FactStatus) :
+    temperature.expected p h c t =
+      FactStatus.all [p, h.or c, t.not] := by
+  have assoc (a b c : FactStatus) : (a.and b).and c = a.and (b.and c) := by
+    cases a <;> cases b <;> cases c <;> decide
+  simp [temperature, FactStatus.all, FactStatus.and_established, assoc]
+
 theorem temperature_iff (p h c i : FactStatus) :
     temperature.expected p h c i = .established ↔
       p = .established ∧ (h = .established ∨ c = .established) ∧ i = .negated := by
@@ -211,6 +225,20 @@ theorem cooling_suffices (h : FactStatus) :
      let written := FactStatus.all (documents.expected.map fun d => complete (s.recorded d))
      (s.developerSelling.and shown.not,
       s.developerSelling.and (((shown.and written).and s.truthful).and s.accurate).not)⟩
+
+/-- 售房时分别核对明示缺失与整体违反，后者还包括三份文件记载不全或信息失实、不准确。 -/
+theorem disclosure_status (s : Sale) :
+    disclosure.expected s =
+      let full := fun i : Information =>
+        FactStatus.all [i.measures, i.warrantyPeriod, i.remainingRequirementsMet]
+      let shown := full s.shownToBuyer
+      let recorded := FactStatus.all [full (s.recorded .contract), full (s.recorded .warranty),
+        full (s.recorded .manual)]
+      (s.developerSelling.and shown.not,
+       s.developerSelling.and (FactStatus.all [shown, recorded, s.truthful, s.accurate]).not) := by
+  have assoc (a b c : FactStatus) : (a.and b).and c = a.and (b.and c) := by
+    cases a <;> cases b <;> cases c <;> decide
+  simp [disclosure, documents, complete, FactStatus.all, FactStatus.and_established, assoc]
 
 theorem compliance_iff (s : Sale) (h : s.developerSelling = .established) :
     (disclosure.expected s).2 = .negated ↔

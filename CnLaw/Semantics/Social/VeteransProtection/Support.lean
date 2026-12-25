@@ -75,6 +75,13 @@ theorem report_unresolved (v p r : FactStatus) (w : Option (Nat × Nat)) (d : Op
      externalFacts := ["主管部门接收该退役军人、届时已发优待证。"] },
    fun received issued => received.and issued.not⟩
 
+/-- 接收后尚未发证才有待办事项，已发证或未接收均排除待办。 -/
+theorem card_pending_status (received issued : FactStatus) :
+    cardPending.expected received issued =
+      if issued = .established ∨ received = .negated then .negated
+      else if issued = .negated then received else .undetermined := by
+  cases received <;> cases issued <;> decide
+
 theorem pending_iff (r i : FactStatus) :
     cardPending.expected r i = .established ↔ r = .established ∧ i = .negated := by
   cases r <;> cases i <;> decide
@@ -91,6 +98,12 @@ theorem pending_iff (r i : FactStatus) :
      | .established => sent.and timely
      | _ => .undetermined⟩
 
+/-- 部队身份确认后同时核对档案移交和时效，身份未确认时保留待核。 -/
+theorem file_transfer_status (unit sent timely : FactStatus) :
+    fileTransfer.expected unit sent timely =
+      if unit = .established then FactStatus.all [sent, timely] else .undetermined := by
+  cases unit <;> cases sent <;> cases timely <;> decide
+
 @[legal_model] def fileHandling : LegalModel
     (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_06_026", "2020-11-11"⟩ 16 "2"
@@ -102,6 +115,12 @@ theorem pending_iff (r i : FactStatus) :
    fun dept received kept sent => match dept with
      | .established => (received.and kept).and sent
      | _ => .undetermined⟩
+
+/-- 主管部门身份确认后，接收、保管和移交档案须全部落实。 -/
+theorem file_handling_status (dept received kept sent : FactStatus) :
+    fileHandling.expected dept received kept sent =
+      if dept = .established then FactStatus.all [received, kept, sent] else .undetermined := by
+  cases dept <;> cases received <;> cases kept <;> cases sent <;> decide
 
 theorem files_iff (u s t g r k f : FactStatus) :
     fileTransfer.expected u s t = .established ∧ fileHandling.expected g r k f = .established ↔
@@ -425,6 +444,13 @@ theorem fraud_evidence (v : FactStatus) :
      match veteran with
      | .established => if kind ∈ measures.expected then violation.and (basis kind) else .undetermined
      | _ => .undetermined⟩
+
+/-- 退役军人身份确认后，每种待遇调整均须核对违法犯罪事实和相应依据。 -/
+theorem treatment_status (veteran violation : FactStatus) (basis : Decision → FactStatus)
+    (kind : Decision) :
+    treatment.expected veteran violation basis kind =
+      if veteran = .established then FactStatus.all [violation, basis kind] else .undetermined := by
+  cases veteran <;> cases kind <;> simp [treatment, measures, FactStatus.all, FactStatus.and_established]
 
 /-- 本款列明的救济途径。 -/
 @[legal_model, legal_non_action] inductive Remedy where

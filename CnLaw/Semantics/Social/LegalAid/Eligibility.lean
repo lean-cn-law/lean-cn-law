@@ -244,6 +244,17 @@ theorem papers_only (f : FactStatus) :
    fun staff took fromRecipient =>
      if staff = .established then took.and fromRecipient else .undetermined⟩
 
+/-- 援助人员身份确认后，收取财物且来自受援人才违反禁令，身份未确认时待核。 -/
+theorem collection_status (staff took fromRecipient : FactStatus) :
+    collection.expected staff took fromRecipient =
+      match staff, took with
+      | .established, .established => fromRecipient
+      | .established, .negated => .negated
+      | .established, .undetermined =>
+        if fromRecipient = .negated then .negated else .undetermined
+      | _, _ => .undetermined := by
+  cases staff <;> cases took <;> cases fromRecipient <;> decide
+
 theorem collection_iff (s t r : FactStatus) :
     collection.expected s t r = .established ↔
       s = .established ∧ t = .established ∧ r = .established := by

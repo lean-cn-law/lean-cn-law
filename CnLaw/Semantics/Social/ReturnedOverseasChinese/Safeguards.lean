@@ -182,6 +182,17 @@ example : association.expected ⟨.negated, .established⟩ .established .undete
    fun p industry lawful highTech =>
      (withinScope p (industry.and lawful), withinScope p ((industry.and lawful).and highTech))⟩
 
+/-- 归侨或侨眷依法兴办产业即获支持，高新技术性质只影响特别鼓励范围。 -/
+theorem investment_status (p : Person) (industry lawful highTech : FactStatus) :
+    investment.expected p industry lawful highTech =
+      if protectedPerson.expected p = .established then
+        (FactStatus.all [industry, lawful], FactStatus.all [industry, lawful, highTech])
+      else (.undetermined, .undetermined) := by
+  simp only [investment, withinScope, FactStatus.all, FactStatus.and_established]
+  split
+  · cases industry <;> cases lawful <;> cases highTech <;> rfl
+  · rfl
+
 theorem ordinary_industry (p : Person) (i l : FactStatus) (h : protectedPerson.expected p = .established) :
     investment.expected p i l .negated = (i.and l, .negated) := by
   cases e : i.and l <;> simp only [investment, withinScope, h, ite_true, e] <;> rfl
@@ -228,6 +239,18 @@ theorem ordinary_industry (p : Person) (i l : FactStatus) (h : protectedPerson.e
      scopeNote := "不裁判权属争议。" },
    fun p privateHouse domestic => withinScope p (privateHouse.and domestic)⟩
 
+/-- 归侨侨眷身份核实后，国内地点与房屋私有性质共同决定保护范围。 -/
+theorem ownership_status (p : Person) (privateHouse domestic : FactStatus) :
+    ownership.expected p privateHouse domestic =
+      if protectedPerson.expected p ≠ .established then .undetermined
+      else if privateHouse = .negated ∨ domestic = .negated then .negated
+      else if privateHouse = .established then domestic else .undetermined := by
+  simp only [ownership, withinScope]
+  by_cases h : protectedPerson.expected p = .established
+  · simp only [h, ↓reduceIte, ne_eq, not_true_eq_false]
+    cases privateHouse <;> cases domestic <;> rfl
+  · simp [h]
+
 /-- 同一行为的合法措施与非法侵占认定同时为真时，两条路径都留待复核。 -/
 @[legal_model] structure Housing where
   privateHouse : FactStatus
@@ -266,6 +289,24 @@ theorem ordinary_industry (p : Person) (i l : FactStatus) (h : protectedPerson.e
      else
        let order := withinScope p ((ownership.expected p x.privateHouse x.domestic).and x.illegalOccupation)
        (order, order.and x.causedLoss)⟩
+
+/-- 合法措施与非法侵占认定冲突时两项待核，否则主管部门责令退还看身份、房屋和侵占，赔偿还须有损失。 -/
+theorem restitution_status (p : Person) (x : Housing) :
+    restitution.expected p x =
+      if lawfulMeasure x = .established ∧ x.illegalOccupation = .established then
+        (.undetermined, .undetermined)
+      else
+        let order := if protectedPerson.expected p = .established then
+            FactStatus.all [x.privateHouse, x.domestic, x.illegalOccupation]
+          else .undetermined
+        (order, x.causedLoss.and order) := by
+  have swap (a b : FactStatus) : a.and b = b.and a := by cases a <;> cases b <;> rfl
+  have assoc (a b c : FactStatus) : (a.and b).and c = a.and (b.and c) := by
+    cases a <;> cases b <;> cases c <;> rfl
+  simp only [restitution, ownership, withinScope, FactStatus.all, FactStatus.and_established]
+  split
+  · rfl
+  · split <;> simp only [assoc, swap x.causedLoss]
 
 theorem relocation_iff (p : Person) (x : Housing) (paid housed : FactStatus) :
     (relocation.expected p x paid housed).2 = .established ↔
@@ -389,6 +430,14 @@ theorem priority_iff (p : Person) (x : ExitRequest) :
      conclusion := "分别核对法律和实施办法的财产项字面范围。"
      scopeNote := "两者都有等特殊情况，不据列举差别认定规范冲突。" },
    fun handling limit => (handling.and limit, handling)⟩
+
+/-- 归侨侨眷处理境外财产时，限期只影响法律明列的财产事由。 -/
+theorem property_comparison_status (handling limit : FactStatus) :
+    propertyComparison.expected handling limit =
+      (if handling = .established then limit
+       else if handling = .negated ∨ limit = .negated then .negated else .undetermined,
+       handling) := by
+  cases handling <;> cases limit <;> rfl
 
 theorem property_boundary (other proof : FactStatus) :
     let p : Person := ⟨.negated, .established⟩

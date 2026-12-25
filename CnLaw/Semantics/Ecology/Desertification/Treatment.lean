@@ -15,8 +15,15 @@ open CnLaw CnLaw.Organization
 @[legal_model] def planBreach (forProfit followedPlan : FactStatus) : FactStatus :=
   forProfit.and followedPlan.not
 
+/-- 非营利或已按方案治理均排除本项违反，其余按营利性和履行证据判断。 -/
+theorem planBreach_status (r p : FactStatus) :
+    planBreach r p =
+      if r = .established ∧ p = .negated then .established
+      else if r = .negated ∨ p = .established then .negated else .undetermined := by
+  cases r <;> cases p <;> decide
+
 @[legal_source] def art28p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_012", "2018-10-26", ⟨28,0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_012", "2018-10-26", 28, "1"⟩
   quotation := "从事营利性治沙活动的单位和个人，必须按照治理方案进行治理。"
 
 @[legal_model] def planModel : LegalModel (FactStatus → FactStatus → FactStatus) :=
@@ -30,9 +37,12 @@ theorem planBreach_iff (p f : FactStatus) :
   cases p <;> cases f <;> decide
 
 /-- 未验收与验收情况不明分开。合格与不合格是同一次验收互斥的结果。 -/
-@[legal_model] inductive Inspection where
+@[legal_model, legal_non_action] inductive Inspection where
   | pending | passed | failed | unknown
   deriving DecidableEq, Repr
+
+attribute [legal_auxiliary "尚未验收是程序进度，不是法定验收结果"] Inspection.pending
+attribute [legal_auxiliary "验收情况未核实只表示证据不足"] Inspection.unknown
 
 /-- 依次为治理者申请验收、受理治理申请的部门发证、治理者继续治理的义务触发状态。 -/
 @[legal_model] structure Duties where
@@ -49,9 +59,27 @@ theorem planBreach_iff (p f : FactStatus) :
   | .failed => ⟨completed, .negated, .established⟩
   | .unknown => ⟨completed, .undetermined, .undetermined⟩
 
+/-- 完成任务触发申请，验收合格触发发证，不合格触发继续治理，结果不明时后两项均待核。 -/
+theorem duties_status (c : FactStatus) (r : Inspection) :
+    duties c r = ⟨c,
+      if r = .unknown then .undetermined else .ofBool (decide (r = .passed)),
+      if r = .unknown then .undetermined else .ofBool (decide (r = .failed))⟩ := by
+  cases r <;> rfl
+
 @[legal_source] def art29 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_012", "2018-10-26", ⟨29,0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_012", "2018-10-26", 29, "1"⟩
   quotation := "治理者完成治理任务后，应当向县级以上地方人民政府受理治理申请的行政主管部门提出验收申请。经验收合格的，受理治理申请的行政主管部门应当发给治理合格证明文件；经验收不合格的，治理者应当继续治理。"
+
+/-- 第29条明列合格与不合格两种验收结果。 -/
+@[legal_model] def inspectionResults : LegalModel (List Inspection) :=
+  ⟨{ source := art29, methods := [.literal]
+     conclusion := "验收合格与验收不合格分别触发发证与继续治理义务。"
+     scopeNote := "未验收和验收情况不明均不列作法定结果。" },
+   [.passed, .failed]⟩
+
+/-- 将第29条两种验收结果对应到各自的判断分支。 -/
+@[legal_model] def inspectionResultTerms : LegalModel.EnumerationMapping inspectionResults :=
+  { entries := [("经验收合格", [.passed]), ("经验收不合格", [.failed])] }
 
 @[legal_model] def inspectionModel : LegalModel (FactStatus → Inspection → Duties) :=
   ⟨{ source := art29, methods := [.literal]
@@ -87,7 +115,7 @@ theorem duties_spec (c : FactStatus) (r : Inspection) :
     | some c => .ofBool (decide (c ≤ amount ∧ amount ≤ 3 * c)))
 
 @[legal_source] def art41 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_012", "2018-10-26", ⟨41,0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_012", "2018-10-26", 41, "1"⟩
   quotation := "违反本法第二十八条第一款规定，不按照治理方案进行治理的，或者违反本法第二十九条规定，经验收不合格又不按要求继续治理的，由县级以上地方人民政府负责受理营利性治沙申请的行政主管部门责令停止违法行为，限期改正，可以并处相当于治理费用一倍以上三倍以下的罚款。"
 
 @[legal_model] def enforcementModel :=

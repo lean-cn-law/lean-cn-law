@@ -96,6 +96,14 @@ theorem monthly_iff (p : Placement) :
      externalFacts := ["退役军士身份、退役义务兵身份、军士服现役不满规定年限、自主就业安置。"] },
    fun nco conscript short independent => ((nco.and short).or conscript).and independent⟩
 
+/-- 自主就业的义务兵无需另核年限，军士还须服役不满规定年限。 -/
+theorem lump_sum_status (nco conscript short independent : FactStatus) :
+    lumpSum.expected nco conscript short independent =
+      if independent = .negated ∨ (conscript = .negated ∧ (nco = .negated ∨ short = .negated)) then .negated
+      else if conscript = .established ∨ (nco = .established ∧ short = .established) then independent
+      else .undetermined := by
+  cases nco <;> cases conscript <;> cases short <;> cases independent <;> decide
+
 /-- 军士分支中年限不明时，即使已经自主就业安置也不能确认领取。 -/
 theorem nco_lump_sum (short independent : FactStatus) :
     lumpSum.expected .established .negated short independent = .established ↔
@@ -126,6 +134,14 @@ https://www.mva.gov.cn/sy/xx/bnxx/202408/t20240802_432456.html
      scopeNote := "只判发放对象，不计算金额，不从当事人意愿推定安置已生效。"
      externalFacts := ["退役军士身份、退役义务兵身份、依法核定的自主就业安置。"] },
    fun nco conscript independent => (nco.or conscript).and independent⟩
+
+/-- 并列核对自主就业安置下两种发放依据，条例不另设军士年限上限。 -/
+theorem regulation_basis_status (nco conscript short independent : FactStatus) :
+    (lumpSum.expected nco conscript short independent,
+      regulationBasis.expected nco conscript independent) =
+      (FactStatus.any [independent.and conscript, independent.and (nco.and short)],
+       FactStatus.any [independent.and conscript, independent.and nco]) := by
+  cases nco <;> cases conscript <;> cases short <;> cases independent <;> decide
 
 /-- 复核线索：若已依法自主就业安置，退役军士在本法第22条第3款的年限事实
 被否定或未定时仍进入条例对象范围。这里不证明某人已取得该安置，也不推出规范冲突。 -/

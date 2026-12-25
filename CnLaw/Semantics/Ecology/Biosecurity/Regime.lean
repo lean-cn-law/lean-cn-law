@@ -93,6 +93,12 @@ special 包括医疗机构、专业机构及其工作人员。返回及时报告
    fun common cluster special =>
      (common.or (special.and cluster), special.and (common.or cluster))⟩
 
+/-- 一般疫情触发报告，特定机构及人员发现任一类疫情或不明聚集性疾病还须防护。 -/
+theorem discovery_status (common cluster special : FactStatus) :
+    discovery.expected common cluster special =
+      (common.or (cluster.and special), (special.and common).or (special.and cluster)) := by
+  cases common <;> cases cluster <;> cases special <;> rfl
+
 theorem cluster_only (special : FactStatus) :
     discovery.expected .negated .established special = (special, special) := by
   cases special <;> rfl
@@ -177,6 +183,15 @@ example : reportingBan.expected .established
    fun person setup activity formalities =>
      (person.and (setup.or activity), setup.and formalities.not)⟩
 
+/-- 个人设立或实验的禁令与设立手续欠缺分别判断。 -/
+theorem personal_ban_status (person setup activity formalities : FactStatus) :
+    personalBan.expected person setup activity formalities =
+      ((person.and setup).or (person.and activity), formalities.not.and setup) := by
+  have distribute (p s a : FactStatus) : p.and (s.or a) = (p.and s).or (p.and a) := by
+    cases p <;> cases s <;> cases a <;> rfl
+  have comm (x y : FactStatus) : x.and y = y.and x := by cases x <;> cases y <;> rfl
+  simp only [personalBan, distribute, comm]
+
 theorem personal_setup (activity papers : FactStatus) :
     personalBan.expected .established .established activity papers =
       (.established, papers.not) := by cases papers <;> rfl
@@ -217,6 +232,16 @@ theorem grade_iff (h l : FactStatus) :
        | .negated, .established => .undetermined
        | _, _ => approval.and report
       else .undetermined)⟩
+
+/-- 高等级实验室开展高致病性或疑似活动才核批准和报告，否认批准却确认向批准部门报告时待核。 -/
+theorem oversight_status (high confirmed suspected approval report : FactStatus) :
+    oversight.expected high confirmed suspected approval report =
+      let duty := high.and (confirmed.or suspected)
+      (duty, if duty ≠ .established then .undetermined
+        else if approval = .negated ∧ report = .established then .undetermined
+        else report.and approval) := by
+  simp only [oversight]
+  cases high.and (confirmed.or suspected) <;> cases approval <;> cases report <;> rfl
 
 theorem oversight_iff (h c s a r : FactStatus) :
     (oversight.expected h c s a r).2 = .established ↔
@@ -499,6 +524,14 @@ theorem foreign_ban_iff (p : OverseasParty) (c b s : FactStatus) :
      externalFacts := ["接收方身份、提供或开放我国人类遗传资源信息、事先报告与提交备份。"] },
    fun p supply access prior backup =>
      ((overseas recipients.expected p).and (supply.or access), prior.and backup)⟩
+
+/-- 向法定境外接收方提供或开放信息均触发义务，事先报告与备份须同时核对。 -/
+theorem information_status (p : OverseasParty) (supply access prior backup : FactStatus) :
+    information.expected p supply access prior backup =
+      let recipient := overseas recipients.expected p
+      ((recipient.and supply).or (recipient.and access), prior.and backup) := by
+  simp only [information]
+  cases overseas recipients.expected p <;> cases supply <;> cases access <;> rfl
 
 theorem access_only (p : OverseasParty) (r b : FactStatus) :
     information.expected p .negated .established r b = (overseas recipients.expected p, r.and b) := by

@@ -7,6 +7,12 @@
   },
   {
     "law_id": "cn_04_042",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.IdentityCard.Procedures",
+    "theorem": "CnLaw.Semantics.IdentityCard.Procedures.filing_status"
+  },
+  {
+    "law_id": "cn_04_042",
     "article": "7",
     "module": "CnLaw.Semantics.Administrative.IdentityCard.Procedures",
     "theorem": "CnLaw.Semantics.IdentityCard.Procedures.filing_end_spec"
@@ -34,6 +40,12 @@
     "article": "12",
     "module": "CnLaw.Semantics.Administrative.IdentityCard.Procedures",
     "theorem": "CnLaw.Semantics.IdentityCard.Procedures.temporary_iff"
+  },
+  {
+    "law_id": "cn_04_042",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.IdentityCard.Procedures",
+    "theorem": "CnLaw.Semantics.IdentityCard.Procedures.temporary_status"
   },
   {
     "law_id": "cn_04_042",
@@ -81,6 +93,12 @@
     "law_id": "cn_04_042",
     "article": "15",
     "module": "CnLaw.Semantics.Administrative.IdentityCard.Procedures",
+    "theorem": "CnLaw.Semantics.IdentityCard.Procedures.inspection_status"
+  },
+  {
+    "law_id": "cn_04_042",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.IdentityCard.Procedures",
     "theorem": "CnLaw.Semantics.IdentityCard.Procedures.seizure_exception"
   },
   {
@@ -99,6 +117,12 @@
     "law_id": "cn_04_042",
     "article": "19",
     "module": "CnLaw.Semantics.Administrative.IdentityCard.Procedures",
+    "theorem": "CnLaw.Semantics.IdentityCard.Procedures.breach_status"
+  },
+  {
+    "law_id": "cn_04_042",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.IdentityCard.Procedures",
     "theorem": "CnLaw.Semantics.IdentityCard.Procedures.liability_routes"
   },
   {
@@ -112,5 +136,11 @@
     "article": "19",
     "module": "CnLaw.Semantics.Administrative.IdentityCard.Procedures",
     "theorem": "CnLaw.Semantics.IdentityCard.Procedures.civil_iff"
+  },
+  {
+    "law_id": "cn_04_042",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.IdentityCard.Procedures",
+    "theorem": "CnLaw.Semantics.IdentityCard.Procedures.civil_status"
   }
 ]

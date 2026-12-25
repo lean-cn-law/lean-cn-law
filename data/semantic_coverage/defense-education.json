@@ -27,6 +27,12 @@
     "law_id": "cn_04_038",
     "article": "27",
     "module": "CnLaw.Semantics.Administrative.DefenseEducation.BasesAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.DefenseEducation.BasesAndLiability.baseFreeAdmissionRequired_status"
+  },
+  {
+    "law_id": "cn_04_038",
+    "article": "27",
+    "module": "CnLaw.Semantics.Administrative.DefenseEducation.BasesAndLiability",
     "theorem": "CnLaw.Semantics.Administrative.DefenseEducation.BasesAndLiability.baseFreeAdmission_unknown_base"
   },
   {
@@ -52,6 +58,12 @@
     "article": "31",
     "module": "CnLaw.Semantics.Administrative.DefenseEducation.BasesAndLiability",
     "theorem": "CnLaw.Semantics.Administrative.DefenseEducation.BasesAndLiability.mustRevokeDefenseBase_iff"
+  },
+  {
+    "law_id": "cn_04_038",
+    "article": "31",
+    "module": "CnLaw.Semantics.Administrative.DefenseEducation.BasesAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.DefenseEducation.BasesAndLiability.mustRevokeDefenseBase_status"
   },
   {
     "law_id": "cn_04_038",

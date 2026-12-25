@@ -58,5 +58,23 @@
     "article": "65",
     "module": "CnLaw.Semantics.Constitutional.LegalPublicity.SupervisionAndLiability",
     "theorem": "CnLaw.Semantics.Constitutional.LegalPublicity.edition_in_force_on_or_after_effective_day"
+  },
+  {
+    "law_id": "cn_02_054",
+    "article": "7",
+    "module": "CnLaw.Semantics.Constitutional.LegalPublicity.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.LegalPublicity.hasJusticeCompetence_status"
+  },
+  {
+    "law_id": "cn_02_054",
+    "article": "57",
+    "module": "CnLaw.Semantics.Constitutional.LegalPublicity.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.LegalPublicity.shouldIssuePublicityPrompt_status"
+  },
+  {
+    "law_id": "cn_02_054",
+    "article": "58",
+    "module": "CnLaw.Semantics.Constitutional.LegalPublicity.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.LegalPublicity.mustReportToSameLevelStandingCommittee_status"
   }
 ]

@@ -32,6 +32,13 @@ def withinScope (scope result : FactStatus) : FactStatus :=
      let duty := withinScope operator request
      (duty, withinScope operator (request.and filed.not))⟩
 
+/-- 营运单位提出变更要求触发报批义务，另查是否未报批。 -/
+theorem change_status (unit request filed : FactStatus) :
+    change.expected unit request filed =
+      if unit = .established then (request, request.and filed.not)
+      else (.undetermined, .undetermined) := by
+  cases unit <;> rfl
+
 theorem change_unfiled_iff (o r f : FactStatus) :
     (change.expected o r f).2 = .established ↔
       o = .established ∧ r = .established ∧ f = .negated := by

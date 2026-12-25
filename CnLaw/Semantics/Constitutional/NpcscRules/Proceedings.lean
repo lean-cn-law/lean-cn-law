@@ -51,6 +51,12 @@ theorem ordinary_interval (m : Nat) (n s : FactStatus) :
      scopeNote := "只核组成人员的视频出席许可，不推定实际出席。" },
    fun special decision => special.and decision⟩
 
+/-- 常委会组成人员视频出席须有特殊情况和委员长会议决定。 -/
+theorem videoPermission_status (s d : FactStatus) :
+    videoPermission.expected s d =
+      if s = .negated ∨ d = .negated then .negated else if s = .established ∧ d = .established then .established else .undetermined := by
+  cases s <;> cases d <;> rfl
+
 /-- 现场和视频名册已去重。视频出席依据不明且可能改变人数结论时保留未决。 -/
 @[legal_model] def attendance :
     LegalModel (Nat → Nat → Nat → FactStatus → FactStatus → FactStatus) :=
@@ -163,6 +169,13 @@ open CnLaw.Semantics.OrganizationAuthority
      if sponsors.expected.contains body then (power, power.and (referred.not.or reported))
      else (.undetermined, .undetermined)⟩
 
+/-- 列举机关提案先查职权范围，先交专委会审议的还查报告，国务院部门不按本款认定。 -/
+theorem institutionalMotion_status (b : Body) (p r t : FactStatus) :
+    institutionalMotion.expected b p r t =
+      if b = .department then (.undetermined, .undetermined)
+      else (p, FactStatus.all [p, r.not.or t]) := by
+  cases b <;> simp [institutionalMotion, sponsors, FactStatus.all, FactStatus.and_established]
+
 theorem referral_sequence (b : Body) (r f : FactStatus) :
     (institutionalMotion.expected b .established r f).2 = .established ↔
       b ≠ .department ∧ (r = .negated ∨ f = .established) := by
@@ -222,6 +235,13 @@ theorem rejection_duty (n : Nat) (p r : FactStatus) :
      if targets.expected.contains target then
        if 10 ≤ members then during.and written else .negated
      else .undetermined⟩
+
+/-- 对列举机关的质询须十人以上联名并在会期内书面提出，列举范围外待核。 -/
+theorem interpellation_status (b : Body) (n : Nat) (d w : FactStatus) :
+    interpellation.expected b n d w =
+      if b = .military ∨ b = .committee then .undetermined
+      else if n < 10 then .negated else d.and w := by
+  cases b <;> simp [interpellation, targets] <;> grind
 
 theorem interpellation_conditions (n : Nat) (d w : FactStatus) :
     interpellation.expected .department n d w = .established ↔
@@ -301,6 +321,15 @@ example : speaking.expected (some .secondSame) 601 .established .established =
      externalFacts := ["是否有修正案，是否已先表决修正案。"] },
    fun has voted =>
      (has, if has = .negated ∧ voted = .established then .undetermined else has.and voted.not)⟩
+
+/-- 有修正案须先表决，尚未表决时仍须先行，明确无修正案却记载已表决时待核。 -/
+theorem priority_status (h v : FactStatus) :
+    priority.expected h v =
+      (h, match h with
+        | .established => v.not
+        | .negated => if v = .established then .undetermined else .negated
+        | .undetermined => if v = .established then .negated else .undetermined) := by
+  cases h <;> cases v <;> rfl
 
 theorem amendment_pending (h v : FactStatus) :
     ((priority.expected h v).2 = .established ↔ h = .established ∧ v = .negated) ∧
