@@ -444,14 +444,9 @@ def decodeArt2p2 (text : String) : Option (List PropertyKind) := do
     (decode := decodeArt2p2)
     (variants := [
       (fun s => s.replace "、黄金储备" "", some false),
-      (fun s => s.replace "票据" "股票", none)])
+      (fun s => s.replace "票据" "股票", none),
+      (fun s => s.replace "以及该银行的不动产和其他财产" "", none)])
     (wrongActors := ["外国中央银行"])
-
-/- 解码逐项依赖输入：删项、改词或缺少连接语均失败或返回子集。 -/
-#guard decodeArt2p2 "是指外国中央银行的现金、票据以及该银行的不动产和其他财产" ==
-  some [.cash, .bills, .realProperty, .otherProperty]
-#guard decodeArt2p2 "是指外国中央银行的现金、股票以及该银行的不动产和其他财产" == none
-#guard decodeArt2p2 "是指外国中央银行的现金、票据" == none
 
 @[legal_model, legal_non_action] inductive NormClause where
   | art3Reciprocity
