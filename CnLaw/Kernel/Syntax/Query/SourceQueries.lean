@@ -597,8 +597,8 @@ private def ClauseTree.predicateProjectionLayers (origin : ClauseTree Component)
 A modal head can bind a typed legal effect instead of an ObjectId.
 An overt subject in its own clause is independent of the subjects of
 embedded clauses; an oblique argument retains its role and source. -/
-def ClauseTree.predicateFrameAt? (tree : ClauseTree Component) (path : GornAddress) :
-    Option SourcePredicateFrame := do
+private def ClauseTree.predicateFrameWithHeadAt? (tree : ClauseTree Component) (path : GornAddress)
+    (chosenHead : Option GornAddress) : Option SourcePredicateFrame := do
   let some origin := tree.subtreeAt path | none
   let sentence := origin.value.cat.linguistic == some .S
   guard (sentence || [some (.lex .VERB), some (.lex .ADJ), some (.lex .ADP)].contains origin.value.cat.linguistic)
@@ -618,8 +618,29 @@ def ClauseTree.predicateFrameAt? (tree : ClauseTree Component) (path : GornAddre
       (!child.value.cat.fields.isEmpty || !child.value.cat.payloads.isEmpty)
   let heads := node.children.filter eligible
   let directLexical := heads.filter (·.children.isEmpty)
+  let selected : Option (GornAddress × Option (SourceBinding (Option ObjectId))) ← match chosenHead with
+    | none => do
+      -- A single-frame query cannot silently select the first member of
+      -- a coordinated lexical head. Plural queries use the verified paths.
+      guard (!(node.children.any (fun child => child.value.cat.dependency == some .conj &&
+        [some (.lex .VERB), some (.lex .ADJ)].contains child.value.cat.linguistic)))
+      pure none
+    | some head => do
+      guard (!copular && head.depth == nodePath.depth + 1 && head.take nodePath.depth == nodePath)
+      let some index := head.toList.getLast? | none
+      let view ← (ClauseTree.layout node).tree? ((ClauseTree.components node).map (·.text))
+      let layout ← Tree.coordinationLayout? view
+      guard (layout.members.contains index &&
+        layout.shared.all (fun (_, mode) => mode == .distributive))
+      let some child := node.children[index]? | none
+      guard (child.children.isEmpty &&
+        [some (.lex .VERB), some (.lex .ADJ)].contains child.value.cat.linguistic)
+      let binding := sourceBindingOf head child.value
+      guard (binding.isSome || (child.value.cat.fields.isEmpty && child.value.cat.payloads.isEmpty))
+      pure (some (head, binding))
   let candidate : Option (SourceBinding (Option ObjectId)) :=
-    if !copular && node.value.cat.linguistic == some (.lex .VERB) &&
+    if let some (_, binding) := selected then binding
+    else if !copular && node.value.cat.linguistic == some (.lex .VERB) &&
         directLexical.isEmpty then do
       -- An explicit model on the whole predicate is authoritative
       -- when there is no bound lexical head. A named subordinate
@@ -636,9 +657,10 @@ def ClauseTree.predicateFrameAt? (tree : ClauseTree Component) (path : GornAddre
   -- A grammatical carrier has an actual source location but need not
   -- manufacture a semantic declaration or ObjectId. Never choose it as
   -- a fallback for multiple or invalid bound heads.
-  let headSource : GornAddress ← match candidate with
-    | some binding => some binding.source
-    | none => do
+  let headSource : GornAddress ← match selected, candidate with
+    | some (head, _), _ => some head
+    | none, some binding => some binding.source
+    | none, none => do
       guard (!copular && heads.isEmpty)
       let some (index, _) := ClauseTree.uniqueSourceChild? node (fun child =>
         child.children.isEmpty && child.value.cat.dependency.isNone &&
@@ -663,6 +685,12 @@ def ClauseTree.predicateFrameAt? (tree : ClauseTree Component) (path : GornAddre
           if decide role.IsCore then guard (!(arguments.any (·.role == role)))
           arguments := arguments ++ [argument]
   return ⟨path, headSource, candidate, arguments⟩
+
+/-- Resolve a unique grammatical predicate without guessing a coordinated
+member from token order. The plural source resolver uses the same function. -/
+def ClauseTree.predicateFrameAt? (tree : ClauseTree Component) (path : GornAddress) :
+    Option SourcePredicateFrame :=
+  tree.predicateFrameWithHeadAt? path none
 
 /-- A marked dependent of a nominal head's own projection. The head may
 carry an independent typed meaning instead of an object identity. Do not
@@ -1039,13 +1067,40 @@ instance [ConditionEvidence.{u} Facts Input] : SourceQueryEvaluation.{u}
 /-- The coordinated source predicate reader is independent of declaration
 names. Both named phrases and structural item locations use the same
 native coordination and per-member frame resolution. -/
+private def ClauseTree.predicateExtentFrames? (tree : ClauseTree Component)
+    (path : GornAddress) (coordinated : Bool) : Option (List SourcePredicateFrame) :=
+  let rec readAt (fuel : Nat) (extent : GornAddress) (requiresGroup : Bool) :
+      Option (List SourcePredicateFrame) := do
+    match fuel with
+    | 0 => none
+    | fuel + 1 =>
+      let some (part : ClauseTree Component) := tree.subtreeAt extent | none
+      let some (localPath, node) := (ClauseTree.predicateProjectionLayers part).getLast? | none
+      let group := extent * localPath
+      let view ← (ClauseTree.layout node).tree? ((ClauseTree.components node).map (·.text))
+      match Tree.coordinationLayout? view with
+      | none =>
+        guard (!requiresGroup)
+        guard (!(node.children.any (fun child => child.value.cat.dependency == some .conj &&
+          [some (.lex .VERB), some (.lex .ADJ)].contains child.value.cat.linguistic)))
+        (tree.predicateFrameAt? extent).map (fun frame => [frame])
+      | some layout =>
+        guard (layout.shared.all fun (_, mode) => mode == .distributive)
+        let some members := layout.members.mapM (fun index =>
+          (node.children[index]?).map (index, ·)) | none
+        if members.all (fun (_, child) => child.children.isEmpty) then
+          layout.members.mapM fun index =>
+            tree.predicateFrameWithHeadAt? extent (some (group * ⟨[index]⟩))
+        else do
+          guard (members.all (fun (_, child) => !child.children.isEmpty))
+          let frames ← layout.members.mapM fun index =>
+            readAt fuel (group * ⟨[index]⟩) false
+          return frames.flatten
+  readAt (tree.height + 1) path coordinated
+
 def ClauseTree.predicateFramesAt? (tree : ClauseTree Component) (path : GornAddress) :
-    Option (List SourcePredicateFrame) := do
-  let some (part : ClauseTree Component) := tree.subtreeAt path | none
-  let view ← part.layout.tree? (part.components.map (·.text))
-  let layout ← Tree.coordinationLayout? view
-  guard (layout.shared.all fun (_, mode) => mode == .distributive)
-  layout.members.mapM fun index => tree.predicateFrameAt? (path * ⟨[index]⟩)
+    Option (List SourcePredicateFrame) :=
+  tree.predicateExtentFrames? path true
 
 /-- Resolve shared scope from the very same attachment graph, relative
 to the selected realization. An enclosing modifier never becomes an
@@ -1068,11 +1123,8 @@ predicate from the neighboring item or assuming an open grant. -/
 def ClauseTree.numberedPredicateItemsAt? (tree : ClauseTree Component) (path : GornAddress) :
     Option (List (GornAddress × String × Option (List SourcePredicateFrame))) := do
   let some items := tree.numberedItemsAt? path | none
-  return items.map fun (itemPath, label, item) =>
-    let frames := if item.children.any (·.value.cat.dependency == some .conj) then
-        tree.predicateFramesAt? itemPath
-      else (tree.predicateFrameAt? itemPath).map (fun frame => [frame])
-    (itemPath, label, frames)
+  return items.map fun (itemPath, label, _) =>
+    (itemPath, label, tree.predicateExtentFrames? itemPath false)
 
 def ClauseTree.predicateFrames (tree : ClauseTree Component) (key : Lean.Name)
     (valid : (tree.predicateFramesFor? key).isSome = true) : List SourcePredicateFrame :=

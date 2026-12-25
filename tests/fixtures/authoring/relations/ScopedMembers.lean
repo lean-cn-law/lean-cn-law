@@ -267,3 +267,41 @@ private def nestedFirstSharedFixture : ClauseTree CnLaw.LegalModel.ReviewTypeBin
 #guard (sharedNominalFixture .unresolved (direct := true)).nominalFrames.isNone
 #guard [1, 2, 3, 4].all fun fault =>
   (sharedNominalFixture .distributive fault (direct := true)).nominalFrames.isNone
+
+-- Coordinated lexical heads share the actual later grammatical object.
+-- The same head-and-argument resolver reads both actions, without the
+-- author supplying separate action tags or duplicated target lists.
+private def lexicalPredicateFixture (objectFault : Bool := false) (conjFault : Bool := false) :
+    ClauseTree CnLaw.LegalModel.ReviewTypeBinding :=
+  let bound := fun pos text name =>
+    (ClauseTree.writtenToken pos text).withObjectBinding (some (name, (⟨name.toString⟩ : CnLaw.Objects.ObjectId)))
+  let verb := ClauseTree.nativePhrase .VERB .projection
+  let heads := verb [bound .VERB "act" `act, ClauseTree.writtenToken .CCONJ "and",
+    (bound .VERB "act" `act).withDependency (if conjFault then .obj else .conj)]
+  let paired := verb [heads, (bound .NOUN "object" `shared).withDependency (if objectFault then .obl else .obj)]
+  let independent := verb [bound .VERB "act" `act, (bound .NOUN "object" `other).withDependency .obj]
+  let item := fun n children => PhraseStructure.Tree.node {
+    linguistic := some (.lex .VERB)
+    note := some { description := "", sourceAddress := some (900, .sentence "1" 1 [n]) }
+  } children
+  sourceGroup [item 1 [ClauseTree.writtenToken .PUNCT "a)", paired],
+    item 2 [ClauseTree.writtenToken .PUNCT "b)", independent]]
+
+private def lexicalObjectPaths (fault : Bool) (conjFault : Bool := false) :=
+  (lexicalPredicateFixture fault conjFault).numberedPredicateItemsAt? ⟨[1]⟩ |>.map
+    (List.map fun (_, _, frames) => frames.map (List.map fun (frame : SourcePredicateFrame) =>
+      (frame.headSource.toList, (frame.memberBindingsAt? .obj).map
+        (List.map (fun (binding : SourceBinding (Option CnLaw.Objects.ObjectId)) =>
+          (binding.source.toList, binding.value.map CnLaw.Objects.ObjectId.key))))))
+
+#guard lexicalObjectPaths false ==
+  some [some [([1, 0, 1, 0, 0], some [([1, 0, 1, 1], some "shared")]),
+              ([1, 0, 1, 0, 2], some [([1, 0, 1, 1], some "shared")])],
+        some [([1, 1, 1, 0], some [([1, 1, 1, 1], some "other")])]]
+#guard lexicalObjectPaths true ==
+  some [some [([1, 0, 1, 0, 0], none), ([1, 0, 1, 0, 2], none)],
+        some [([1, 1, 1, 0], some [([1, 1, 1, 1], some "other")])]]
+#guard (lexicalPredicateFixture).predicateFrameAt? ⟨[1, 0]⟩ |>.isNone
+#guard (lexicalPredicateFixture false true).numberedPredicateItemsAt? ⟨[1]⟩ |>.any fun items =>
+  (items.head?.bind (fun (_, _, frames) => frames)).isNone &&
+    (items[1]?.bind (fun (_, _, frames) => frames)).isSome
