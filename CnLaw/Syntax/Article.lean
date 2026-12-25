@@ -4698,7 +4698,8 @@ private def directCompositionOrder? (category : Name)
   else if category == `NOUN then
     directRoleOrder? children #[[`nominalPredicate], [`amod, `nmod, `compound, `det]]
   else if category == `VERB then
-    directRoleOrder? children #[[`xcomp, `ccomp], [`verbalPredicate]]
+    (directRoleOrder? children #[[`verbalPredicate], [`obj]]).orElse
+      (fun _ => directRoleOrder? children #[[`xcomp, `ccomp], [`verbalPredicate]])
   else none
 
 /-- The checked direct operands, rather than every lexical descendant,
@@ -4723,7 +4724,7 @@ private def fixedApplication (mapping : Name) (op : TSyntax `term)
   -- An externally supplied subject selects the existing actor/action/target
   -- composition. Its action is the governing verbal head, not its content.
   let roleOrder := if subject.isSome && category == `VERB then
-      directRoleOrder? children #[[`verbalPredicate], [`xcomp, `ccomp]]
+      directRoleOrder? children #[[`verbalPredicate], [`obj, `xcomp, `ccomp]]
     else directCompositionOrder? category children
   let order := roleOrder.getD (Array.range children.size)
   for i in order do
@@ -5807,6 +5808,11 @@ private partial def selectedLeafWindows (line : TSyntax `articleIndentedLine)
       $window:articleNodeWindow => $render:term) := line then
     let some word := conditionWordName? render | return acc
     return acc.insert word.getId (parents.push (← nodeWindowBounds window))
+  if let `(articleIndentedLine| | $_tag:ident $_text:str $[. $_dep:ident]?
+      $[export_term $_:ident]? => $render:term) := line then
+    if parents.isEmpty then return acc
+    let some word := conditionWordName? render | return acc
+    return acc.insert word.getId parents
   if let `(articleIndentedLine| | $_tag:ident $[. $_marks:ident]* $[$window:articleNodeWindow]? $_exports:articlePhraseExport* $[($_name:ident := $_value:term)]? $children:articleIndentedLine* $[, $_review:term]?) := line then
     let parents ← match window with
       | none => pure parents

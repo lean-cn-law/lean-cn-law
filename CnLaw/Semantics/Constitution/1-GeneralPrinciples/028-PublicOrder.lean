@@ -29,16 +29,15 @@ formalized_article article28
         { explanation := "本条职责的国家主体，不推出某个机构拥有具体执法措施。" }
     | VERB model orderAssessment := (fun (state : ObjectId) => do
       -- AI 层级原文：动词短语｜维护社会秩序，镇压叛国和其他反革命的活动，制裁危害社会治安、破坏社会主义经济和其他犯罪的活动，惩办和改造犯罪分子
-           let historical := previous.bind fun restrict => oldActivity.map restrict
-           guard (previous.isSome == oldActivity.isSome && threat.isSome == crime.isSome &&
-             previous.isSome != threat.isSome)
+           guard (historicalClass.isSome == historicalActivity.isSome && threat.isSome == crime.isSome &&
+             historicalClass.isSome != threat.isSome)
            let securityRule := security eitherSecurity crime.isSome
            let sanctionRule := sanctions eitherCrime criminalScope
            let query := fun (force : FactStatus) (actor : ObjectId)
                (classify : ObjectId → FactStatus) (confirmedCrime : FactStatus) =>
              let applicable := if actor == state then force else .negated
-             (securityRule (applicable, classify treason, historical.elim .negated (fun pair => classify pair.1),
-                threat.elim .negated (fun ((act, _), _) => classify act),
+             (securityRule (applicable, classify treason, historicalClass.elim .negated classify,
+                threat.elim .negated (fun (act, _) => classify act),
                 crime.elim .negated (fun (kind, _) => classify kind)),
               sanctionRule (applicable, classify publicOrderHarm, classify economicHarm,
                 classify separateCrime, confirmedCrime),
@@ -57,13 +56,13 @@ formalized_article article28
                  ((object incident key economicDomain).and (object incident key socialistEconomyCharacter))
                else if key == separateCrime then (classify incident sanctionActivity).and
                  (object incident key sanctionResidual)
-               else if historical.map Prod.fst == some key then historical.elim .negated fun (_, activity) =>
+               else if historicalClass == some key then historicalActivity.elim .negated fun activity =>
                  (classify incident activity).and (object incident key securityResidual)
                else if crime.map Prod.fst == some key then crime.elim .negated fun (_, activity) =>
                  (classify incident activity).and (recognizedCrime incident)
-               else if threat.map (fun (item : (ObjectId × ObjectId) × ObjectId) => item.1.1) == some key then threat.elim .negated fun ((_, target), country) =>
-                 if country != state then .negated else
-                   (classify incident key).and (object incident key target)
+               else if threat.map Prod.fst == some key then threat.elim .negated fun (_, target) =>
+                 if target.property != state then .negated else
+                   (classify incident key).and (object incident key target.subject)
                else classify incident key
              query scope who evidence (recognizedCrime incident)
            some (state, securityRule, sanctionRule, subjects, query, assess))
@@ -99,35 +98,29 @@ formalized_article article28
               | ADJ "其他" =>
                   model securityResidual : ObjectId := ⟨"cn.constitution.art28.securityResidual"⟩ =>
                     { explanation := "这是第一分支的剩余类别，必须按所选版次核对应适用范围。" }
-              | NOUN through .amended1993 model previous := (priorScope historicalClass)
-                -- AI 层级原文：名词短语｜反革命的
+              | NOUN through .amended1993  -- AI 层级原文：名词短语｜反革命的
                 | NOUN "反革命" =>
                     model historicalClass : ObjectId := ⟨"cn.constitution.art28.historicalClass"⟩ =>
                         { explanation := "仅沿用旧版所说的历史分类。" }
-                | PART "的" =>
-                    model priorScope : (ObjectId → ObjectId → ObjectId × ObjectId) := Prod.mk =>
-                      { explanation := "旧版分类限定活动。" }
-              | VERB .adjunction retained_from .amended1999 model threat :=
-                -- AI 层级原文：动词短语·修饰｜危害国家安全的
-                  (harmScope securityHarm nationalSecurity, securityCountry)
-                | VERB "危害" =>
-                    model securityHarm : ObjectId := ⟨"cn.constitution.art28.securityHarm"⟩ =>
-                        { explanation := "危害国家安全只是现代分类的一部分。" }
-                | NOUN  -- AI 层级原文：名词短语｜国家安全
-                  | NOUN "国家" =>
-                      model securityCountry := stateNature.subject =>
-                        { explanation := "国家安全中的归属方，并非个案行为主体。" }
-                  | NOUN "安全" =>
-                      model nationalSecurity := noCommunicationInterference.nationalSecurity =>
-                        { explanation := "现代分支的安全客体，须另有犯罪证据。" }
-                  , { formalization := fun node => use_term nationalSecurityTerm => node }
-                | PART "的" =>
-                    model harmScope : (ObjectId → ObjectId → ObjectId × ObjectId) := Prod.mk =>
-                      { explanation := "危害关系以国家安全为客体。" }
-          | NOUN through .amended1993 model oldActivity := historicalActivity  -- AI 层级原文：名词短语｜活动
+                | PART "的", { explanation := "旧版分类限定活动。", value := .fromSyntax }
+              | S .acl retained_from .amended1999  -- AI 层级原文：从句｜危害国家安全的
+                | VERB model threat := Prod.mk  -- AI 层级原文：动词短语｜危害国家安全
+                  | VERB "危害" =>
+                      model securityHarm : ObjectId := ⟨"cn.constitution.art28.securityHarm"⟩ =>
+                          { explanation := "危害国家安全只是现代分类的一部分。" }
+                  | NOUN .obj model securityTarget := PropertyAttribution.mk  -- AI 层级原文：名词短语｜国家安全
+                    | NOUN "国家" .compound =>
+                        model securityCountry := stateNature.subject =>
+                          { explanation := "国家安全中的归属方，并非个案行为主体。" }
+                    | NOUN "安全" =>
+                        model nationalSecurity := noCommunicationInterference.nationalSecurity =>
+                          { explanation := "现代分支的安全客体，须另有犯罪证据。" }
+                    , { formalization := fun node => use_term nationalSecurityTerm => node }
+                | PART "的", { explanation := "危害关系以国家安全为客体。", value := .fromSyntax }
+          | NOUN through .amended1993  -- AI 层级原文：名词短语｜活动
             | NOUN "活动" =>
                 model historicalActivity : ObjectId := ⟨"cn.constitution.art28.historicalSecurityActivity"⟩ =>
-                  { explanation := "只指旧版所述活动类别。" }
+                    { explanation := "只指旧版所述活动类别。" }
           | NOUN retained_from .amended1999 model crime := (modernClass, modernActivity)
             -- AI 层级原文：名词短语｜犯罪活动
             | NOUN "犯罪" =>
@@ -320,7 +313,12 @@ private def orderEditions : List Edition :=
   groups.contains ["惩办和改造", "犯罪分子"] &&
   (if ["1982-12-04", "1988-04-12", "1993-03-29"].contains row.source.provision.edition then
     groups.contains ["叛国和其他反革命的", "活动"]
-  else groups.contains ["危害", "国家安全", "的"] && groups.contains ["犯罪", "活动"])
+  else groups.contains ["危害", "国家安全"] &&
+      groups.contains ["危害国家安全", "的"] && groups.contains ["犯罪", "活动"] &&
+      row.tree.subtrees.any (fun node => node.value.cat.dependency == some .acl &&
+        String.join (Tree.tokens node) == "危害国家安全的" &&
+        node.subtrees.any (fun target => target.value.cat.dependency == some .obj &&
+          String.join (Tree.tokens target) == "国家安全")))
 
 open maintainPublicOrder in
 #guard orderEditions.all fun e =>

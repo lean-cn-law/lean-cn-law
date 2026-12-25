@@ -2758,6 +2758,25 @@ formalized_article nestedRetainedFixture retained_from .enacted2020 where
     (nestedRetained.retainedSource.evaluate .amended2021 wrong).isNone
 
 
+-- A lexical node inherits its enclosing source window. It needs no
+-- separately named phrase alias simply to become optional across editions.
+formalized_article inheritedLeafWindowFixture retained_from .enacted2020 where
+  | S inheritedLeafWindow source 63 "1"
+      ({ conclusion := "A selected lexical reference.", scopeNote := "Use the enclosing source window.",
+         value := some (oldName, newName) })
+    | NOUN through .enacted2020
+      | NOUN "old" => model oldName : ObjectId := ⟨"fixture.old"⟩ => { explanation := "Earlier." }
+      | PART "of"
+    | NOUN retained_from .amended2021
+      | NOUN "new" => model newName : ObjectId := ⟨"fixture.new"⟩ => { explanation := "Later." }
+      | PART "of"
+
+#guard (inheritedLeafWindow.modelAt .enacted2020).any fun result =>
+  result.expected == (some ⟨"fixture.old"⟩, none)
+#guard (inheritedLeafWindow.modelAt .amended2021).any fun result =>
+  result.expected == (none, some ⟨"fixture.new"⟩)
+
+
 -- The unnamed coordination supplies the same model operand across editions.
 -- Only the members actually present in the edition's tree are read.
 formalized_article changingMembers retained_from .enacted2020 where
