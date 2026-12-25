@@ -555,11 +555,7 @@ formalized_article article8
             | NOUN "利益" .conj =>
                 model interests : ObjectId := ⟨"cn.constitution.art8.protectedInterests"⟩ =>
                   { explanation := "与权利并列，单独核对合法性。" }
-        , { description := "两类保护对象分别核对同一类合法性要求；不把它套到后文的促进发展。"
-            formalization := fun node =>
-              model protectionFor :=
-                (ClauseTree.queryQualifiedMembers protectAndSupport.syntax protectAndSupport.model
-                  (clause_field protectAndSupport.model.Shape.protection)) => node }
+        , { description := "两类保护对象分别核对同一类合法性要求；不把它套到后文的促进发展。" }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜鼓励、指导和帮助集体经济的发展
         | VERB  -- AI 层级原文：动词短语｜鼓励、指导和帮助
@@ -708,7 +704,7 @@ private def protectionEvidence (scope goods : CnLaw.Objects.ObjectId) : CnLaw.Or
   else if scope == protectAndSupport.lawful && goods == protectAndSupport.rights then .established
   else .undetermined
 
-#guard (protectAndSupport.protectionFor .established protectionEvidence).toOption ==
+#guard (protectAndSupport.protection.query.evaluate (⟨.established, protectionEvidence⟩ : QualifiedMemberCase)).toOption ==
     some [(protectAndSupport.protect, protectAndSupport.rights, .established),
       (protectAndSupport.protect, protectAndSupport.interests, .undetermined)]
 
@@ -731,8 +727,8 @@ private def movedLawful : ClauseTree LegalModel.ReviewTypeBinding :=
     else RoseTree.node label children
 
 #guard movedLawful.components.map (·.text) == protectAndSupport.syntax.components.map (·.text) &&
-  (match ClauseTree.queryQualifiedMembers movedLawful protectAndSupport.model
-    (clause_field protectAndSupport.model.Shape.protection) .established protectionEvidence with
+  (match ({ protectAndSupport.protection.query with tree := movedLawful }).evaluate
+      (⟨.established, protectionEvidence⟩ : QualifiedMemberCase) with
    | .error .invalidScope => true
    | _ => false)
 #guard protectAndSupport.developmentSupport.toOption ==

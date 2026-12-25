@@ -696,6 +696,21 @@ single ordered sequence of typed statute tokens. -/
 abbrev ClauseTree (Component : Type u) :=
   PhraseStructure.Tree (ClauseCategory Component) (SourceComponent Component)
 
+/-- A query entry for a named source payload, not another sentence field.
+The authoring compiler constructs it from the realized syntax, original
+reading and the same typed declaration the node already owns. -/
+structure SourceQuery (Component : Type u) (Value : Type) where
+  tree : ClauseTree Component
+  reading : ConceptReading
+  name : Lean.Name
+  value : Value
+
+def SourceQuery.model (query : SourceQuery Component Value) : LegalModel Value :=
+  ⟨query.reading, query.value⟩
+
+def SourceQuery.field (query : SourceQuery Component Value) : ClauseField Value Value :=
+  ⟨query.name, id⟩
+
 namespace ClauseTree
 
 def word (component : SourceComponent Component) : ClauseTree Component :=
@@ -7530,7 +7545,7 @@ private def nameWrittenLeaf (s : Syntax) : MacroM Syntax := do
   return line.raw
 
 private def prepareSentence (item : TSyntax `articleSentenceSpec) (ruleKeys originalReads : NameSet) (domains : NameMap QueryDomain) :
-    MacroM (TSyntax `articleSentenceSpec × NameSet × NameMap NameSet × Array (TSyntax `command)) := do
+    MacroM (TSyntax `articleSentenceSpec × NameSet × NameMap NameSet × Array (TSyntax `command) × NameSet) := do
   let item : TSyntax `articleSentenceSpec := ⟨← item.raw.rewriteBottomUpM nameWrittenLeaf⟩
   let mut rules := ruleKeys.filter fun k => k.getPrefix == item.raw[2].getId
   -- A modal predicate with a subject is composed by the same mechanism
@@ -7566,7 +7581,7 @@ private def prepareSentence (item : TSyntax `articleSentenceSpec) (ruleKeys orig
   let (withDependencies, inputs) ← (results.rewriteBottomUpM
     (inferPhraseFields mapping requested composedRules rules)).run {}
   let authoredItem : TSyntax `articleSentenceSpec := ⟨withDependencies.rewriteBottomUp inferCollectedDependencies⟩
-  return (authoredItem, inputs, deps, checks)
+  return (authoredItem, inputs, deps, checks, rules)
 
 /-- Emit source values before the tree and defer consumers of its realized nodes. -/
 private def scheduleSourceTree (ns : Name) (mapping authored model shape : Ident)
@@ -7710,7 +7725,7 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
       -- as public fields. Resolve a chain once, including cyclic inputs,
       -- and leave cycle reporting to the existing declaration scheduler.
       let mapping := item.raw[2].getId
-      let (authoredItem, inputs, deps, evidenceChecks) ← prepareSentence item ruleKeys reads[idx]! domains
+      let (authoredItem, inputs, deps, evidenceChecks, queryRules) ← prepareSentence item ruleKeys reads[idx]! domains
       if rootReader.isSome &&
           (authoredItem.raw.isOfKind `CnLaw.Syntax.articleDeclaredSourceModel ||
             authoredItem.raw.isOfKind `CnLaw.Syntax.articleSourceAddressInForce) then
@@ -8053,6 +8068,9 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
       else pure (tree, #[])
       -- Phrase models already carry their own field anchors. Reuse them
       -- for citations just as for models in a review continuation.
+      -- A query belongs to its source owner, even if the rule is not
+      -- exported as a field or cited from another sentence.
+      let (tree, _) ← (tree.rewriteBottomUpM (citePhraseFields mapping.getId queryRules.contains)).run #[]
       let mut citedPhrases := citedPhrases
       if termScope.isSome then
         for child in directChildren do
@@ -8145,6 +8163,13 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
         commands := commands ++ clauseCommands ++ tail
         clauseCommands := #[]
       clauseCommands := clauseCommands ++ phraseCommands.extract split phraseCommands.size ++ checks ++ evidenceChecks
+      -- The typed rule and source are both defined now. These are
+      -- automatically addressable query views, not new rule results.
+      for key in queryRules.toList do
+        let rule := mkIdentFrom mapping key
+        let query := mkIdentFrom mapping (key.str "query")
+        clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: generated source-node query entry"]
+          def $query := SourceQuery.mk $authored $reading ``$rule $rule))
       if mentionsBinding `syntaxCandidates authoredTree.raw then
         let key := quote mapping.getId
         clauseCommands := clauseCommands.push (← `(run_cmd validateSyntaxReferences $key $authored))

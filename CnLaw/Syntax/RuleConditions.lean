@@ -1372,6 +1372,47 @@ def ClauseTree.queryQualifiedMembersForParty [ObservedConditionInput Input]
     tree.queryQualifiedMembersWith model field
       (Observation.partyScope scope subject party) ⟨observe, some paired⟩
 
+/-- A caller selects a factual case contract, not a source wiring
+procedure. The ordinary and shared-member evaluations use the same
+source rule and its actual node identity. -/
+class SourceQueryEvaluation (Value Case : Type) (Result : outParam Type) where
+  evaluate {Component : Type u} : SourceQuery Component Value → Case → Result
+
+def SourceQuery.evaluate (query : SourceQuery Component Value) (facts : Case)
+    [SourceQueryEvaluation.{u} Value Case Result] : Result :=
+  SourceQueryEvaluation.evaluate query facts
+
+structure RuleCase (Facts : Type) where
+  scope : FactStatus
+  facts : Facts
+
+instance [ConditionEvidence.{u} Facts Input] :
+    SourceQueryEvaluation.{u} (RulePair.Rule (FactStatus × Input) Effect FactStatus)
+      (RuleCase Facts) (Except ConditionError (ConditionalConclusion Effect)) where
+  evaluate query facts := query.tree.queryRule query.model query.field
+    facts.scope facts.facts (agreement := none)
+
+structure QualifiedMemberCase where
+  scope : FactStatus
+  observe : ObjectId → ObjectId → FactStatus
+
+structure PartyQualifiedMemberCase where
+  scope : FactStatus
+  party : ObjectId
+  paired : ObjectId → ObjectId → FactStatus
+  observe : ObjectId → ObjectId → FactStatus
+
+instance [ObservedConditionInput Input] :
+    SourceQueryEvaluation.{u} (RulePair.Rule (FactStatus × Input) Effect FactStatus)
+      QualifiedMemberCase (Except ConditionError (List (Effect × ObjectId × FactStatus))) where
+  evaluate query facts := query.tree.queryQualifiedMembers query.model query.field facts.scope facts.observe
+
+instance [ObservedConditionInput Input] :
+    SourceQueryEvaluation.{u} (RulePair.Rule (FactStatus × Input) Effect FactStatus)
+      PartyQualifiedMemberCase (Except ConditionError (List (Effect × ObjectId × FactStatus))) where
+  evaluate query facts := query.tree.queryQualifiedMembersForParty query.model query.field
+    facts.scope facts.party facts.paired facts.observe
+
 /-- Run one source rule for the directly selected objects. The case scope
 and classification are shared; a qualification must be observed separately
 for every object. Keep the effect even when an observation is unresolved. -/

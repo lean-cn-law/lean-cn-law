@@ -99,7 +99,8 @@ private def rightsValid : Bool :=
 private def protectionValid : Bool :=
   let action := protectAndSupport.protect
   let support := [protectAndSupport.encourage, protectAndSupport.guide, protectAndSupport.assist]
-  let outputs := protectAndSupport.protectionFor .established
+  let outputs := fun observe => protectAndSupport.protection.query.evaluate
+    (⟨.established, observe⟩ : QualifiedMemberCase)
   (protectAndSupport.syntax.fieldOccurrence? ``protectAndSupport.protect).isSome &&
     protectAndSupport.state == stateNature.subject && action == key "protectCollectiveOrganizations" &&
     protectAndSupport.organizations == key "urbanAndRuralCollectiveOrganizations" &&

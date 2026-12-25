@@ -479,11 +479,7 @@ formalized_article article11
             | NOUN "利益" .conj =>
                 model interest : ObjectId := ⟨"cn.constitution.art11.privateProtectedInterest"⟩ =>
                   { explanation := "保护利益并不由权利的证据代替。" }
-        , { formalization := fun node =>
-              model protectedObjects :=
-                (ClauseTree.queryQualifiedMembersForParty protectAndAdministerPrivate.syntax
-                  protectAndAdministerPrivate.model
-                  (clause_field protectAndAdministerPrivate.model.Shape.protection)) => node }
+
       | PUNCT "，"
       | VERB .conj model administration : (FactStatus → FactStatus → FactStatus) := FactStatus.and
         -- AI 层级原文：动词短语｜对私营经济实行引导、监督和管理
@@ -888,13 +884,14 @@ open administerIndividual in
       then .established else .negated) == .negated
 #guard privateSupplement.supplementFromSource .undetermined (fun _ _ => .established) == .undetermined
 
-#guard (protectAndAdministerPrivate.protectedObjects .established protectAndAdministerPrivate.state
-  (fun id nature => if id == permitPrivateEconomy.privateEconomy && nature == permitPrivateEconomy.privateCharacter
-    then .established else .negated)
-  (fun _ key => if key == protectAndAdministerPrivate.right then .negated else .undetermined)).toOption
+#guard (protectAndAdministerPrivate.protection.query.evaluate
+  (⟨.established, protectAndAdministerPrivate.state,
+    fun id nature => if id == permitPrivateEconomy.privateEconomy && nature == permitPrivateEconomy.privateCharacter
+      then .established else .negated,
+    fun _ key => if key == protectAndAdministerPrivate.right then .negated else .undetermined⟩ : PartyQualifiedMemberCase)).toOption
   == some [(.duty, protectAndAdministerPrivate.right, .negated), (.duty, protectAndAdministerPrivate.interest, .undetermined)]
-#guard (protectAndAdministerPrivate.protectedObjects .established ⟨"fixture.otherParty"⟩
-  (fun _ _ => .established) (fun _ _ => .established)).toOption ==
+#guard (protectAndAdministerPrivate.protection.query.evaluate
+  (⟨.established, ⟨"fixture.otherParty"⟩, fun _ _ => .established, fun _ _ => .established⟩ : PartyQualifiedMemberCase)).toOption ==
   some [(.duty, protectAndAdministerPrivate.right, .negated), (.duty, protectAndAdministerPrivate.interest, .negated)]
 -- Removing the actual paired modifier's role must not be compensated by
 -- an otherwise positive per-member reader.
@@ -903,9 +900,9 @@ open administerIndividual in
   let altered : ClauseTree LegalModel.ReviewTypeBinding := tree.fold fun label children =>
     let node : ClauseTree LegalModel.ReviewTypeBinding := RoseTree.node label children
     if label.cat.fields.contains ``protectAndAdministerPrivate.protectedCharacter then node.withDependency .obj else node
-  match ClauseTree.queryQualifiedMembersForParty altered protectAndAdministerPrivate.model
-    (clause_field protectAndAdministerPrivate.model.Shape.protection) .established
-    protectAndAdministerPrivate.state (fun _ _ => .established) (fun _ _ => .established) with
+  match ({ protectAndAdministerPrivate.protection.query with tree := altered }).evaluate
+    (⟨.established, protectAndAdministerPrivate.state,
+      fun _ _ => .established, fun _ _ => .established⟩ : PartyQualifiedMemberCase) with
   | .error .invalidScope => true
   | _ => false
 #guard protectAndAdministerPrivate.regulation .established protectAndAdministerPrivate.state

@@ -3177,7 +3177,8 @@ formalized_article sharedNominalQualificationFixture retained_from .enacted2020 
   let facts := fun condition member =>
     if condition != qualifiedMembers.qualified then FactStatus.negated
     else if member == qualifiedMembers.first then .established else .undetermined
-  let answer := qualifiedMembers.syntax.queryQualifiedMembers qualifiedMembers.model field .established facts
+  let answer := qualifiedMembers.rule.query.evaluate (⟨.established, facts⟩ : QualifiedMemberCase)
+  answer.toOption == (qualifiedMembers.syntax.queryQualifiedMembers qualifiedMembers.model field .established facts).toOption &&
   answer.toOption == some [(qualifiedMembers.action, qualifiedMembers.first, .established),
     (qualifiedMembers.action, qualifiedMembers.second, .undetermined)]
 
@@ -3281,8 +3282,9 @@ formalized_article pairedMemberEvidenceFixture retained_from .enacted2020 where
     if qualification != pairedMembers.eligible then FactStatus.negated
     else if member == pairedMembers.first then .established else .undetermined
   let tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := pairedMembers.syntax
-  (tree.queryQualifiedMembersForParty pairedMembers.model field .established pairedMembers.body classify assess).toOption ==
-    some [(.duty, pairedMembers.first, .established), (.duty, pairedMembers.second, .undetermined)] &&
+  let result := (pairedMembers.rule.query.evaluate (⟨.established, pairedMembers.body, classify, assess⟩ : PartyQualifiedMemberCase)).toOption
+  result == (tree.queryQualifiedMembersForParty pairedMembers.model field .established pairedMembers.body classify assess).toOption &&
+  result == some [(.duty, pairedMembers.first, .established), (.duty, pairedMembers.second, .undetermined)] &&
   (tree.queryQualifiedMembersForParty pairedMembers.model field .established ⟨"fixture.different"⟩ classify assess).toOption ==
     some [(.duty, pairedMembers.first, .negated), (.duty, pairedMembers.second, .negated)]
 
