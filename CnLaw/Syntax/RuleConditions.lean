@@ -1260,7 +1260,8 @@ private def ClauseTree.nominalObject? (node : ClauseTree Component) : Option Obj
   let [head] := node.children.filter (fun child =>
     child.value.cat.dependency.isNone &&
       (child.value.cat.linguistic == some (.lex .NOUN) ||
-       child.value.cat.linguistic == some (.lex .PROPN)) &&
+       child.value.cat.linguistic == some (.lex .PROPN) ||
+       child.value.cat.linguistic == some (.lex .VERB)) &&
       (match child.value with | .phrase _ .adjunction => false | _ => true)) | none
   -- A coordinated object is not a single nominal head.
   guard (!node.children.any (fun child => child.value.cat.dependency == some .conj))
@@ -1554,21 +1555,33 @@ private def ClauseTree.nominalMembers? (node : ClauseTree Component) : Option (L
       | none => return [← current.nominalObject?]
     (current, members)).2
 
-/-- Read a local verb and its overt oblique argument. The inner nominal
-of an adpositional phrase supplies the argument, never an arbitrary
-object mentioned elsewhere under the modifier. -/
-private def ClauseTree.obliquePredicate? (node : ClauseTree Component) : Option (ObjectId × ObjectId) := do
+/-- A locally realized verbal head. Unmarked competing predicate heads
+are ambiguous; a bound verb in a dependent subtree cannot fill this role. -/
+private def ClauseTree.predicateHead? (node : ClauseTree Component) : Option ObjectId := do
   let [head] := node.children.filter fun child =>
     child.value.cat.linguistic == some (.lex .VERB) &&
       child.value.cat.dependency.isNone && child.value.cat.objectBinding.isSome | none
   let (_, action) ← head.value.cat.objectBinding
+  return action
+
+/-- Read the actual nominal argument of a local oblique constituent. -/
+private def ClauseTree.obliqueArgument? (node : ClauseTree Component) :
+    Option (ClauseTree Component) := do
   let [oblique] := node.children.filter (fun child => child.value.cat.dependency == some .obl) | none
-  let recipient ← if oblique.value.cat.linguistic == some (.lex .ADP) then do
+  if oblique.value.cat.linguistic == some (.lex .ADP) then
     let [argument] := oblique.children.filter (fun child =>
       child.value.cat.linguistic == some (.lex .NOUN) ||
       child.value.cat.linguistic == some (.lex .PROPN)) | none
-    ClauseTree.nominalObject? argument
-  else ClauseTree.nominalObject? oblique
+    return argument
+  else return oblique
+
+/-- Read a local verb and its overt oblique argument. The inner nominal
+of an adpositional phrase supplies the argument, never an arbitrary
+object mentioned elsewhere under the modifier. -/
+private def ClauseTree.obliquePredicate? (node : ClauseTree Component) : Option (ObjectId × ObjectId) := do
+  let action ← node.predicateHead?
+  let some oblique := node.obliqueArgument? | none
+  let recipient ← ClauseTree.nominalObject? oblique
   return (action, recipient)
 
 /-- A coordinated modifier owns its own ordered predicate / oblique
@@ -1627,6 +1640,117 @@ instance {defaultModel : Model} {observeModel : Model → Input → Output} :
       (member, if covered.contains member then
         some (FactStatus.all (goals.flatten.map fun (action, recipient) =>
           facts.observe member action recipient)) else none)
+
+/-- Nominal qualifications preserve the difference between a lexical
+compound and a separately attached nominal modifier. They are source
+roles, not a claim that the corresponding legal facts are established. -/
+structure NominalArgument where
+  object : ObjectId
+  compounds : List ObjectId
+  adjuncts : List ObjectId
+  deriving Repr
+
+private def ClauseTree.nominalArgument? (node : ClauseTree Component) : Option NominalArgument := do
+  let object ← node.nominalObject?
+  let compounds ← (node.children.filter (fun child =>
+    child.value.cat.dependency == some .compound)).mapM fun child =>
+      child.value.cat.objectBinding.map Prod.snd
+  let adjuncts ← (node.children.filter (fun child => match child.value with
+    | .phrase category .adjunction => category.linguistic == some (.lex .NOUN) ||
+        category.linguistic == some (.lex .PROPN)
+    | _ => false)).mapM fun child => do
+      -- Membership inside a nominal adjunct is independent of its
+      -- attachment to the external head. Inspect just its projection.
+      let .phrase cat .adjunction := child.value | none
+      let internal : ClauseTree Component := RoseTree.node (.phrase cat .projection) child.children
+      ClauseTree.nominalMembers? internal
+  return ⟨object, compounds, adjuncts.flatten⟩
+
+/-- Actual source operands of a purpose-linked relational objective.
+The implemented action, goal marker, and achieved relation are distinct. -/
+structure RelationPurposeFrame where
+  actor : ObjectId
+  action : ObjectId
+  argument : NominalArgument
+  goal : ObjectId
+  relation : ObjectId
+  left : NominalArgument
+  right : NominalArgument
+  deriving Repr
+
+private def ClauseTree.relationPurposeFrame? (tree : ClauseTree Component) :
+    Option RelationPurposeFrame := do
+  let links := tree.positionedSubtrees.filterMap fun (path, part) =>
+    match part.value.cat.link with
+    | some (.purpose, some support, some focus) => some (path, support, focus)
+    | _ => none
+  let [(path, support, focus)] := links | none
+  let some parent := tree.subtreeAt path | none
+  let some main := parent.children[focus]? | none
+  let some goal := parent.children[support]? | none
+  let some outer := tree.enclosingClauseAt? path | none
+  let actor ← tree.subjectObject? outer
+  let action ← ClauseTree.predicateHead? main
+  let [object] := main.children.filter (fun child => child.value.cat.dependency == some .obj) | none
+  let argument ← ClauseTree.nominalArgument? object
+  let goalKey ← ClauseTree.predicateHead? goal
+  let [embedded] := goal.children.filter (fun child =>
+    child.value.cat.linguistic == some .S && child.value.cat.dependency == some .ccomp) | none
+  let [subject] := embedded.children.filter (fun child =>
+    child.value.cat.dependency == some .nsubj) | none
+  let [predicate] := embedded.children.filter (fun child =>
+    child.value.cat.linguistic == some (.lex .VERB) && child.value.cat.dependency.isNone) | none
+  let left ← ClauseTree.nominalArgument? subject
+  let relation ← ClauseTree.predicateHead? predicate
+  let some counterpart := ClauseTree.obliqueArgument? predicate | none
+  let right ← ClauseTree.nominalArgument? counterpart
+  return ⟨actor, action, argument, goalKey, relation, left, right⟩
+
+/-- Evidence may concern the already interpreted objects directly, or
+their independently observed source qualifications. Neither form supplies
+the source operands, and neither treats implementation as proof of the goal. -/
+inductive RelationPurposeEvidence where
+  | direct (present : ObjectId → FactStatus)
+      (implements : ObjectId → ObjectId → FactStatus)
+      (related : ObjectId → ObjectId → ObjectId → FactStatus)
+  | qualified (observes : ObjectId → ObjectId → FactStatus)
+      (includes : ObjectId → ObjectId → ObjectId → FactStatus)
+      (implements : ObjectId → ObjectId → ObjectId → FactStatus)
+      (related : ObjectId → ObjectId → ObjectId → FactStatus)
+
+structure RelationPurposeCase where
+  party : ObjectId
+  evidence : RelationPurposeEvidence
+
+private def RelationPurposeFrame.evaluate (frame : RelationPurposeFrame) (facts : RelationPurposeCase) :
+    Option (FactStatus × FactStatus) := do
+  let scope := FactStatus.ofBool (facts.party == frame.actor)
+  match facts.evidence with
+  | .direct present implements related =>
+    return (scope.and (implements frame.action frame.argument.object),
+      scope.and (FactStatus.all [present frame.left.object, present frame.right.object,
+        related frame.relation frame.left.object frame.right.object]))
+  | .qualified observes includes implements related =>
+    -- These are roles of the actual qualified arguments. If a requisite
+    -- source qualification is absent the detailed question is not defined.
+    guard (!frame.left.adjuncts.isEmpty && !frame.right.compounds.isEmpty &&
+      !frame.right.adjuncts.isEmpty && !frame.argument.compounds.isEmpty)
+    let implementation := FactStatus.all (frame.argument.compounds.map
+      (implements frame.action frame.argument.object))
+    let left := FactStatus.all (frame.left.adjuncts.map (fun key => observes key frame.left.object))
+    let right := FactStatus.all (frame.right.compounds.flatMap fun head =>
+      frame.right.adjuncts.map (includes frame.right.object head))
+    return (scope.and implementation, scope.and (FactStatus.all [left, right,
+      related frame.relation frame.left.object frame.right.object]))
+
+instance : SourceQueryEvaluation.{u} (LegalModel Model) RelationPurposeCase
+    (Except ConditionError (FactStatus × FactStatus)) where
+  evaluate query facts := do
+    unless query.tree.matchesReading query.reading &&
+        query.value.reading.source == query.reading.source do throw .invalidScope
+    let some frame := query.tree.relationPurposeFrame? | throw .invalidScope
+    let some value := frame.evaluate facts | throw .invalidScope
+    return value
 
 /-- A question about the selected named word or phrase itself, distinct
 from evaluation of a legal rule or any facts supplied by a caller. -/

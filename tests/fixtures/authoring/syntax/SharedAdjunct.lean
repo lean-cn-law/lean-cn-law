@@ -664,3 +664,60 @@ open CnLaw.Objects CnLaw.Organization in
     some [(⟨"a"⟩, some .established), (⟨"b"⟩, none), (⟨"c"⟩, none), (⟨"d"⟩, none)] &&
   (({query with tree := scopedGoalFixture .obj}).evaluate
     (⟨none, ⟨"actor"⟩, evidence⟩ : ScopedModifierGoalsCase)).toOption.isNone
+
+-- A purpose link identifies the implemented action and independently
+-- assessable relational goal. The test varies actual participant roles,
+-- evidence for the two conditions and the link (not the printed words).
+open CnLaw.Objects in
+private def relationPurposeFixture (reverse : Bool := false)
+    (comparisonRole : UD.DepRel := .obl) : ClauseTree ReviewTypeBinding :=
+  let tok := fun (pos : UD.UPOS) (word : String) (key : Lean.Name) =>
+    (ClauseTree.writtenToken pos word).withObjectBinding (some (key, ⟨key.toString⟩))
+  let noun := ClauseTree.nativePhrase (Component := ReviewTypeBinding) .NOUN .projection
+  let modifier := ClauseTree.nativePhrase (Component := ReviewTypeBinding) .NOUN .adjunction
+  let actionObject := (noun [(tok .NOUN "kind" `kind).withDependency .compound,
+    tok .VERB "train" `training]).withDependency .obj
+  let principal := verb [tok .VERB "institute" `institute, actionObject]
+  let left := (noun [modifier [tok .NOUN "students" `students,
+    ClauseTree.writtenToken .PART "'s"], tok .NOUN "skill" `skill]).withDependency .nsubj
+  let domains := modifier [tok .NOUN "science" `science, ClauseTree.writtenToken .CCONJ "&",
+    (tok .NOUN "art" `art).withDependency .conj]
+  let right := noun [domains, (tok .NOUN "learning" `learning).withDependency .compound,
+    tok .NOUN "plan" `plan]
+  let comparison := (ClauseTree.nativePhrase .ADP .adjunction
+    [ClauseTree.writtenToken .ADP "with", right]).withDependency comparisonRole
+  let embedded := (clause [left, verb [comparison, tok .VERB "align" `align]]).withDependency .ccomp
+  let goal := (verb [tok .VERB "enable" `enable, embedded]).withDependency .conj
+  let pair := (verb [principal, comma, goal]).withClauseLink .purpose
+    (some (if reverse then 0 else 2)) (some (if reverse then 2 else 0))
+  clause [(tok .NOUN "school" `school).withDependency .nsubj, pair]
+
+open CnLaw.Objects CnLaw.Organization in
+#guard
+  let tree := relationPurposeFixture
+  let model := LegalModel.mk { _root_.reading with
+    source.quotation := String.join (tree.components.map (·.text)) } CnLaw.NKind.purpose
+  let query := SourceQuery.forModel tree `purpose model
+  let direct := RelationPurposeEvidence.direct
+    (fun key => if key == ⟨"skill"⟩ || key == ⟨"plan"⟩ then .established else .negated)
+    (fun act target => .ofBool (act == ⟨"institute"⟩ && target == ⟨"training"⟩))
+    (fun relation left right => if relation == ⟨"align"⟩ && left == ⟨"skill"⟩ &&
+      right == ⟨"plan"⟩ then .undetermined else .negated)
+  let qualified := fun status => RelationPurposeEvidence.qualified
+    (fun owner target => .ofBool (owner == ⟨"students"⟩ && target == ⟨"skill"⟩))
+    (fun p a d => if p == ⟨"plan"⟩ && a == ⟨"learning"⟩ then
+      if d == ⟨"science"⟩ then .established else if d == ⟨"art"⟩ then status else .negated
+      else .negated)
+    (fun a o k => .ofBool (a == ⟨"institute"⟩ && o == ⟨"training"⟩ && k == ⟨"kind"⟩))
+    (fun r l v => .ofBool (r == ⟨"align"⟩ && l == ⟨"skill"⟩ && v == ⟨"plan"⟩))
+  (query.evaluate (⟨⟨"school"⟩, direct⟩ : RelationPurposeCase)).toOption ==
+    some (.established, .undetermined) &&
+  (query.evaluate (⟨⟨"wrong"⟩, direct⟩ : RelationPurposeCase)).toOption ==
+    some (.negated, .negated) &&
+  [FactStatus.established, .undetermined, .negated].all (fun status =>
+    (query.evaluate (⟨⟨"school"⟩, qualified status⟩ : RelationPurposeCase)).toOption ==
+      some (.established, status)) &&
+  (({query with tree := relationPurposeFixture true}).evaluate
+    (⟨⟨"school"⟩, direct⟩ : RelationPurposeCase)).toOption.isNone &&
+  (({query with tree := relationPurposeFixture false .obj}).evaluate
+    (⟨⟨"school"⟩, direct⟩ : RelationPurposeCase)).toOption.isNone
