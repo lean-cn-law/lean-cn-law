@@ -46,7 +46,8 @@ theorem art3p1_rate_band_iff (rateBps : Nat) :
       simp [art3p1RateBandValid, hgt, hn, FactStatus.ofBool]
 
 /-- 第4条第1款：契税三类计税依据输入（金额单位为精确整数分）。 -/
-@[legal_model] inductive Art4TaxBaseCase where
+@[legal_auxiliary "第4条第1款三类计税依据情形输入包装，区分出让出售买卖、互换及赠与无价格转移"]
+inductive Art4TaxBaseCase where
   | saleOrGrant (moneyFen inKindFen otherBenefitFen : Nat)
   | exchange (priceAFen priceBFen : Nat)
   | giftOrUnpriced (assessedMarketPriceFen : Option Nat)
