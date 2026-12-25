@@ -169,6 +169,19 @@ theorem contract_complete (b : Option Buyer) (leaf signed : FactStatus) (t : Ter
         if leaf = .established then
           (FactStatus.ofBool (decide (b ∈ buyers.expected))).and standard else .undetermined)⟩
 
+/-- 烟叶交易分列禁购与按标准收购，买方未知时仍可由非烟叶事实排除禁购。 -/
+theorem purchase_status (buyer : Option Buyer) (leaf standard : FactStatus) :
+    purchase.expected buyer leaf standard =
+      match buyer with
+      | some .company | some .entrustedUnit =>
+        (.negated, if leaf = .established then standard else .undetermined)
+      | some .otherUnit | some .individual =>
+        (leaf, if leaf = .established then .negated else .undetermined)
+      | none => (if leaf = .negated then .negated else .undetermined, .undetermined) := by
+  cases buyer with
+  | none => cases leaf <;> rfl
+  | some b => cases b <;> cases leaf <;> cases standard <;> rfl
+
 theorem buyer_split (b : Buyer) (s : FactStatus) :
     purchase.expected (some b) .established s =
       if b = .company ∨ b = .entrustedUnit then (.negated, s)
@@ -249,6 +262,18 @@ example : fullPurchase.expected (some .entrustedUnit) .established .established 
        | none => FactStatus.undetermined
        | some x => .ofBool (decide (x ∈ productionOffice.expected))
      (approval.and (licensed.and registered), licensed.not)⟩
+
+/-- 开办须中央批准、领证并登记，登记禁令只取决于是否无证。 -/
+theorem production_status (office : Option Authority) (licensed registered : FactStatus) :
+    production.expected office licensed registered =
+      let approval := match office with
+        | some .central => FactStatus.established
+        | some .provincial => FactStatus.negated
+        | none => FactStatus.undetermined
+      (FactStatus.all [approval, licensed, registered], licensed.not) := by
+  cases office with
+  | none => cases registered <;> rfl
+  | some a => cases a <;> cases registered <;> rfl
 
 theorem opening_iff (o : Option Authority) (l d : FactStatus) :
     (production.expected o l d).1 = .established ↔
@@ -380,6 +405,18 @@ theorem missing_total (x : Option Nat) (m a : FactStatus) :
            (if x = Authority.central then across else across.not)
      competent.and (licensed.and registered)⟩
 
+/-- 跨省批发由中央审批，省内由省级审批，两者均须持证登记。 -/
+theorem wholesale_status (office : Option Authority) (across licensed registered : FactStatus) :
+    wholesale.expected office across licensed registered =
+      let approval := match office with
+        | some .central => across
+        | some .provincial => across.not
+        | none => FactStatus.undetermined
+      FactStatus.all [approval, licensed, registered] := by
+  cases office with
+  | none => cases registered <;> rfl
+  | some a => cases a <;> cases across <;> cases registered <;> rfl
+
 theorem wholesale_iff (o : Option Authority) (c l d : FactStatus) :
     wholesale.expected o c l d = .established ↔
       ((o = some .central ∧ c = .established) ∨ (o = some .provincial ∧ c = .negated)) ∧
@@ -481,6 +518,19 @@ theorem city_fallback (x : Retailer) :
      let proof := held.and competent
      (duty, if duty = .established then proof else .undetermined,
        if carrier = .established then held.not else .undetermined)⟩
+
+/-- 托运或自运触发持证要求，签发方未知时保留疑问，承运禁令另按承运身份及持证事实判断。 -/
+theorem transport_status (consigned self held : FactStatus) (issuer : Option Issuer)
+    (carrier : FactStatus) :
+    transport.expected consigned self held issuer carrier =
+      let valid := if issuer.isSome then held else held.and .undetermined
+      (consigned.or self,
+       if consigned = .established ∨ self = .established then valid else .undetermined,
+       if carrier = .established then held.not else .undetermined) := by
+  simp only [transport, FactStatus.or_eq_established_iff]
+  cases issuer with
+  | none => rfl
+  | some a => cases a <;> cases held <;> rfl
 
 theorem permit_duty (c s h k : FactStatus) (i : Option Issuer) :
     (transport.expected c s h i k).1 = .established ↔

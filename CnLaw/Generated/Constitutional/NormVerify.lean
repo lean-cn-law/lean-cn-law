@@ -10,6 +10,7 @@ import CnLaw.Kernel.InterpretiveAuthority
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.LocalLegislation
 import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Constitutional.EthnicUnity.Editions
+import CnLaw.Semantics.Constitutional.Election.OfficeExit
 import CnLaw.Semantics.Constitutional.GrassrootsAutonomy.Organizations
 import CnLaw.Semantics.Constitutional.Legislation.Promulgation
 import CnLaw.Semantics.Constitutional.LegislationLaw.AdministrativeRegulations
@@ -90,6 +91,14 @@ def CnLawNormVerify.TemporalValidity.snapshot_cn_02_055_2026_03_12 : CnLawNormVe
 -- @norm-verify-text-mapping {"key":["cn_02_001","2022-03-11",86,0,"1","街道办事处在本辖区内办理派出它的人民政府交办的公共服务、公共管理、公共安全等工作，"],"owners":["CnLaw.Semantics.Constitutional.LocalOrganization.AssignmentsAndCoordination"],"spans":[[23,27],[28,32],[33,40]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_02_001","2022-03-11",88,0,"1","乡、民族乡、镇的人民政府和街道办事处可以根据实际情况建立居民列席有关会议的制度。"],"owners":["CnLaw.Semantics.Constitutional.LocalOrganization.AssignmentsAndCoordination"],"spans":[[0,1],[2,5],[6,12],[13,18]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_002","2020-10-17",54,0,"1","县级以上的各级人民代表大会常务委员会组成人员，县级以上的各级人民代表大会专门委员会成员的代表职务被罢免的，其常务委员会组成人员或者专门委员会成员的职务相应撤销，由主席团或者常务委员会予以公告。"],"owners":["CnLaw.Semantics.Constitutional.Election.OfficeExit"],"spans":[[44,51],[54,72],[81,84]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_002","2020-10-17",55,0,"1","全国人民代表大会代表，省、自治区、直辖市、设区的市、自治州的人民代表大会代表，可以向选举他的人民代表大会的常务委员会书面提出辞职。"],"owners":["CnLaw.Semantics.Constitutional.Election.OfficeExit"],"spans":[[0,38],[42,58]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_002","2020-10-17",55,0,"1","常务委员会接受辞职，须经常务委员会组成人员的过半数通过。"],"owners":["CnLaw.Semantics.Constitutional.Election.OfficeExit"],"spans":[[0,9],[10,27]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_002","2020-10-17",55,0,"1","接受辞职的决议，须报送上一级人民代表大会常务委员会备案、公告。"],"owners":["CnLaw.Semantics.Constitutional.Election.OfficeExit"],"spans":[[0,7],[8,27],[28,30]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",1,0,"1","为了健全国务院的组织和工作制度，保障和规范国务院行使职权，根据宪法，制定本法。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[0,15],[16,28],[29,33]],"unmappedClauses":[]}
 
@@ -1046,6 +1055,22 @@ end
   (CnLawNormVerify.TemporalValidity.commencementRegressions
     CnLaw.Semantics.Constitutional.EthnicUnity.Editions.commencement
     CnLawNormVerify.TemporalValidity.snapshot_cn_02_055_2026_03_12)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.Election.OfficeExit","key":["cn_02_002","2020-10-17",55,0,"1","接受辞职的决议，须报送上一级人民代表大会常务委员会备案、公告。","List CnLaw.Semantics.Constitutional.Election.OfficeExit.AcceptanceClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.Election.OfficeExit.resolutionClauses
+    CnLaw.Semantics.Constitutional.Election.OfficeExit.resolutionProjection
+    NormSemanticsPilot.electoral)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.Election.OfficeExit","key":["cn_02_002","2020-10-17",55,0,"1","常务委员会接受辞职，须经常务委员会组成人员的过半数通过。","List CnLaw.Semantics.Constitutional.Election.OfficeExit.AcceptanceClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.Election.OfficeExit.voteClauses
+    CnLaw.Semantics.Constitutional.Election.OfficeExit.voteProjection
+    NormSemanticsPilot.electoral)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.GrassrootsAutonomy.Organizations","key":["cn_02_033","2025-10-28",9,0,"1","村民委员会根据需要设人民调解、治安保卫、公共卫生、人居环境、老年人和妇女儿童工作等委员会。村民委员会成员可以兼任下属委员会的成员。人口少的村的村民委员会可以不设下属委员会，由村民委员会成员分工负责有关工作。","List CnLaw.Semantics.GrassrootsAutonomy.VillageProvision","enumeration"]}
 

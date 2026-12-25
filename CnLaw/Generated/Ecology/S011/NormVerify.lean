@@ -29,6 +29,12 @@ def NormSemanticsPilot.snapshot_cn_07_011 : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_07_011","2018-10-26",27,0,"2","用能单位应当建立能源消费统计和能源利用状况分析制度，对各类能源的消费实行分类计量和统计，并确保能源消费统计数据真实、完整。"],"owners":["CnLaw.Semantics.Ecology.EnergySaving.Management"],"spans":[[0,61]],"unmappedClauses":[]}
 
+-- @norm-verify-text-mapping {"key":["cn_07_011","2018-10-26",30,0,"1","国务院管理节能工作的部门会同国务院有关部门制定电力、钢铁、有色金属、建材、石油加工、化工、煤炭等主要耗能行业的节能技术政策"],"owners":["CnLaw.Semantics.Ecology.EnergySaving.UnitPlanning"],"spans":[[23,25],[26,28],[29,33],[34,36],[37,41],[42,44],[45,47]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_07_011","2018-10-26",30,0,"1","电力、钢铁、有色金属、建材、石油加工、化工、煤炭等主要耗能行业"],"owners":["CnLaw.Semantics.Ecology.EnergySaving.UnitPlanning"],"spans":[[0,2],[3,5],[6,10],[11,13],[14,18],[19,21],[22,24]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_07_011","2018-10-26",33,0,"1","禁止新建不符合国家规定的燃煤发电机组、燃油发电机组和燃煤热电机组。"],"owners":["CnLaw.Semantics.Ecology.EnergySaving.UnitPlanning"],"spans":[[12,18],[19,25],[26,32]],"unmappedClauses":[]}
+
 -- @norm-verify-text-mapping {"key":["cn_07_011","2018-10-26",35,0,"1","建筑工程的建设、设计、施工和监理单位应当遵守建筑节能标准。"],"owners":["CnLaw.Semantics.Ecology.BuildingEfficiency.ConstructionAndSales"],"spans":[[0,29]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_07_011","2018-10-26",35,0,"2","不符合建筑节能标准的建筑工程，建设主管部门不得批准开工建设；"],"owners":["CnLaw.Semantics.Ecology.BuildingEfficiency.ConstructionAndSales"],"spans":[[0,30]],"unmappedClauses":[]}

@@ -328,6 +328,10 @@ class PreflightParityAndWorkflowSafetyTests(unittest.TestCase):
         self.assertIn("concurrency:", wf)
         self.assertNotIn("pull_request_target", wf)
         self.assertIn("default: false", wf)
+        self.assertIn("--publish-queue-dir", wf)
+        self.assertNotIn("--update-radar-issue", wf)
+        self.assertIn("paths:", wf)
+        self.assertIn("refs/heads/agent-queue", wf)
 
     def test_upsert_radar_issue_ignores_untrusted_author_spoofing(self) -> None:
         fake_response = {
@@ -546,6 +550,21 @@ class PreflightParityAndWorkflowSafetyTests(unittest.TestCase):
         self.assertTrue(by_path[".github/workflows/national-z3-replay.yml"]["broken"])
         self.assertEqual(by_path[".github/workflows/national-z3-replay.yml"]["consecutive_failures"], 1)
 
+        # Once a newer pull_request_target run succeeds (runs main workflow), recovery must clear broken=True.
+        recovered = [
+            {
+                "path": ".github/workflows/pr-governance.yml",
+                "name": "PR Governance",
+                "runs": [
+                    {"status": "completed", "conclusion": "success", "event": "pull_request_target", "head_branch": "feat/any-pr", "created_at": "2026-12-23T21:37:00Z"},
+                    {"status": "completed", "conclusion": "startup_failure", "event": "pull_request_target", "head_branch": "feat/old", "created_at": "2026-12-23T21:29:00Z"},
+                ],
+            }
+        ]
+        rec_health = rse.analyze_workflow_health(recovered)
+        self.assertFalse(rec_health[0]["broken"])
+        self.assertEqual(rec_health[0]["consecutive_failures"], 0)
+
     def test_build_agent_evolution_queue_prioritizes_and_embeds_parseable_json(self) -> None:
         analysis = {
             "generated_at": NOW.isoformat(),
@@ -629,6 +648,47 @@ class PreflightParityAndWorkflowSafetyTests(unittest.TestCase):
         payload = json.loads(buf.getvalue())
         self.assertTrue(payload["offline"])
         self.assertIsInstance(payload["tasks"], list)
+
+    def test_write_agent_queue_snapshot_and_cached_fast_read(self) -> None:
+        import io
+        from contextlib import redirect_stdout
+
+        tasks = [
+            {
+                "id": "P1-HOTSPOT-1",
+                "priority": "P1",
+                "category": "conflict_hotspot",
+                "target": "`CnLaw.lean`",
+                "fact": "2 conflicting PRs",
+                "acceptance": "isolate hotspot",
+                "action_hint": "fix",
+            }
+        ]
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "pub"
+            paths = rse.write_agent_queue_snapshot(
+                out,
+                tasks,
+                generated_at=NOW.isoformat(),
+                analysis={"open_total": 10, "open_ready": 8, "open_drafts": 2},
+                workflow_health=[{"path": ".github/workflows/ci.yml", "broken": False}],
+            )
+            data = json.loads(Path(paths["queue_json"]).read_text(encoding="utf-8"))
+            self.assertEqual(data["counts"], {"total": 1, "P0": 0, "P1": 1, "P2": 0})
+            self.assertEqual(data["branch"], "agent-queue")
+            self.assertIn("P1-HOTSPOT-1", Path(paths["queue_md"]).read_text(encoding="utf-8"))
+            self.assertIn("queue.json", Path(paths["readme"]).read_text(encoding="utf-8"))
+
+            # Cached --agent-queue must NOT call GraphQL when agent-queue branch snapshot is available.
+            buf = io.StringIO()
+            with (
+                patch.object(rse, "fetch_cached_agent_queue", return_value=data),
+                patch.object(rse, "_gh_graphql", side_effect=AssertionError("must use cached queue")),
+            ):
+                with redirect_stdout(buf):
+                    rc = rse.main(["--agent-queue", "--format", "json"])
+            self.assertEqual(rc, 0)
+            self.assertEqual(json.loads(buf.getvalue())["tasks"][0]["id"], "P1-HOTSPOT-1")
 
 
 if __name__ == "__main__":

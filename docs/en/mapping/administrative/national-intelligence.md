@@ -1,6 +1,8 @@
 ## National Intelligence Law: Authority Gates, Safeguards, and Liability Routing (Arts. 5, 15–19, 23–25, 28–32)
 
-`CnLaw/Semantics/Administrative/NationalIntelligence/NationalIntelligence.lean` provides a pure Lean 4 formalization (23 public theorems, zero `sorry`, zero custom axioms) of the National Intelligence Law of the PRC (`cn_04_065`, enacted 27 June 2017, effective 28 June 2017; amended and effective 27 April 2018; official NPC text at `http://www.npc.gov.cn/npc/c2/c30834/201905/t20190521_281475.html`, verified verbatim against the pinned mirror `lexifina/china-law@8cfb75cf` with zero textual discrepancies). It models the enactment/amendment timeline, the three statutory intelligence agencies, differentiated procedural gates for intelligence powers, duties arising from priority use or requisition, internal secrecy and safeguard boundaries, and Chapter IV liability routing and authority asymmetries.
+`CnLaw/Semantics/Administrative/NationalIntelligence/NationalIntelligence.lean` provides a pure Lean 4 formalization (32 public theorems, zero `sorry`, zero custom axioms) of the National Intelligence Law of the PRC (`cn_04_065`, enacted 27 June 2017, effective 28 June 2017; amended and effective 27 April 2018; official NPC text at `http://www.npc.gov.cn/npc/c2/c30834/201905/t20190521_281475.html`, verified verbatim against the pinned mirror `lexifina/china-law@8cfb75cf` with zero textual discrepancies). It models the enactment/amendment timeline, the three statutory intelligence agencies, differentiated procedural gates for intelligence powers, duties arising from priority use or requisition, internal secrecy and safeguard boundaries, and Chapter IV liability routing and authority asymmetries.
+
+Module `CnLaw.Semantics.Administrative.NationalIntelligence.NationalIntelligence`, namespace `CnLaw.Semantics.NationalIntelligence`.
 
 | Statutory provision / verification purpose | Model symbols | Theorems |
 |---|---|---|
@@ -15,6 +17,18 @@
 | Art. 24(2) (2018-04-27 amended edition): eight enumerated resettlement-assisting government departments (incorporating Veterans Affairs and Healthcare Security added in 2018) | `ResettlementDepartment`, `resettlementDeptScope2018`, `resettlementDeptMapping2018` | `art24p2_2018_departments_count` |
 | Art. 25(1)–(2): dual-track relief for injury/death pensions and property-loss compensation arising from assisting national intelligence work | `art25p1PensionEligible`, `art25p2PropertyCompEligible` | `art25_relief_iff` |
 | Arts. 28–31: closed `[1, 15]`-day detention gate; authority asymmetry excluding military intelligence agencies from Art. 28/29 administrative detention/warning; absence of direct administrative fines in Chapter IV; Art. 30 routing to the Public Security Administration Punishments Law vs. Art. 31 internal discipline | `PenaltyAuthority`, `penaltyAuthorityRefs`, `art28_29HasAdminPenaltyPower`, `art28_29DetentionDaysValid`, `art28_29DetentionAuthorized`, `OffenseTrack`, `AdminSanctionKind`, `LiabilityDisposition`, `chapter4Liability` | `art28_29_detention_days_iff`, `art28_29_detention_authorized_iff`, `art28_29_military_intel_no_detention_power`, `chapter4_sanction_structure_split`, `art30_vs_art31_non_criminal_path` |
+
+| Article | Three-valued result | Theorem |
+| --- | --- | --- |
+| Art. 15 | Special measures require a known agency, need, compliance and strict approval | `art15_authorized_status` |
+| Art. 16 | Action, lawful mission, compliance, approval and credentials are required | `art16_authorized_status` |
+| Art. 17 | Passage requires staff status, urgency and credentials | `art17p1_passage_status` |
+| Art. 17 | Check object, staff, need and compliance for priority use or requisition | `art17p2_requisition_status` |
+| Art. 18 | Check both agencies, need and compliance for an exemption request | `art18_request_status` |
+| Art. 23 | Check covered role, person, causal link and threat | `art23_protection_status` |
+| Art. 25 | Relief requires intelligence work or assistance and resulting injury or death | `art25p1_pension_status` |
+| Art. 25 | Compensation requires assistance and resulting property loss | `art25p2_property_status` |
+| Art. 28, 29 | Detention requires authority, violation and one to fifteen days | `art28_29_detention_status` |
 
 **Scope boundaries and items for legal review**:
 - **Text verification**: All modeled provisions match verbatim between the official NPC 2018 amended text and the pinned mirror `lexifina/china-law@8cfb75cf`, with no discrepancies.

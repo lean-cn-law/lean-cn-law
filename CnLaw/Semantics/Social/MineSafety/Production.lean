@@ -107,6 +107,16 @@ theorem approval_cannot_cure (t j : FactStatus) :
      (withinScope completed (authority.and labour),
       withinScope completed (rules.and technical).not)⟩
 
+/-- 矿山安全设施竣工后核对两部门参与，任一标准不符即禁止验收和投产。 -/
+theorem acceptance_status (completed authority labour rules technical : FactStatus) :
+    acceptance.expected completed authority labour rules technical =
+      if completed = .established then
+        (FactStatus.all [authority, labour], rules.not.or technical.not)
+      else (.undetermined, .undetermined) := by
+  cases completed
+  all_goals simp [acceptance, withinScope, FactStatus.all, FactStatus.and_established]
+  cases rules <;> cases technical <;> rfl
+
 @[legal_model] def builderTest : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := ⟨⟨.registered "cn_06_016", "2021-09-01", 34, "2"⟩,
         "矿山、金属冶炼建设项目和用于生产、储存、装卸危险物品的建设项目竣工投入生产或者使用前，应当由建设单位负责组织对安全设施进行验收；验收合格后，方可投入生产和使用。"⟩
@@ -147,6 +157,14 @@ theorem pass_before_use (b p : FactStatus) :
      externalFacts := ["矿山企业召开会议、讨论安全生产、工会代表参加。"] },
    fun meeting safety present =>
      (withinScope meeting safety, withinScope meeting (safety.and present.not))⟩
+
+/-- 矿山企业讨论安全生产时工会有建议权，缺席另须核实代表未参加。 -/
+theorem union_meeting_status (meeting safety present : FactStatus) :
+    unionMeeting.expected meeting safety present =
+      if meeting = .established then (safety, present.not.and safety)
+      else (.undetermined, .undetermined) := by
+  cases meeting <;> simp [unionMeeting, withinScope]
+  cases safety <;> cases present <;> rfl
 
 theorem voice_despite_absence (s p : FactStatus) :
     unionMeeting.expected .established s p = (.established, .established) ↔
@@ -277,6 +295,20 @@ theorem underground_required (m f h a : FactStatus) :
        let delivered := FactStatus.all (recipients.expected.map fun r => (immediate r).and (truthful r))
        (rescue, duty, withinScope mine (duty.and delivered))⟩
 
+/-- 矿山企业事故触发抢救，伤亡另触发报告，向两部门均立即如实报告才算办齐。 -/
+theorem response_status (mine accident casualty : FactStatus)
+    (immediate truthful : Recipient → FactStatus) :
+    response.expected mine accident casualty immediate truthful =
+      if mine ≠ .established ∨ (accident = .negated ∧ casualty = .established) then
+        (.undetermined, .undetermined, .undetermined)
+      else
+        let duty := accident.and casualty
+        (accident, duty, duty.and
+          (((immediate .labour).and (truthful .labour)).and
+            ((immediate .mining).and (truthful .mining)))) := by
+  simp only [response, recipients, List.map, FactStatus.all, FactStatus.and_established]
+  cases mine <;> cases accident <;> cases casualty <;> rfl
+
 theorem inconsistent_accident (m : FactStatus) (i t : Recipient → FactStatus) :
     response.expected m .negated .established i t =
       (.undetermined, .undetermined, .undetermined) := by rfl
@@ -319,6 +351,14 @@ theorem coal_without_casualties (i t : Recipient → FactStatus) :
      externalFacts := ["矿山事故后复产场景、复产前已消险、查明原因、已提出防范措施。"] },
    fun afterAccident clearedBefore cause measures =>
      (withinScope afterAccident clearedBefore, withinScope afterAccident (cause.and measures))⟩
+
+/-- 矿山事故后复产须先消险，查明原因和提出防范措施单独核对。 -/
+theorem restart_status (afterAccident cleared cause measures : FactStatus) :
+    restart.expected afterAccident cleared cause measures =
+      if afterAccident = .established then (cleared, measures.and cause)
+      else (.undetermined, .undetermined) := by
+  cases afterAccident <;> simp [restart, withinScope]
+  cases cause <;> cases measures <;> rfl
 
 theorem prevention_no_substitute (c m : FactStatus) :
     (restart.expected .established .negated c m).1 = .negated ∧

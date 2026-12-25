@@ -33,9 +33,13 @@ import re
 import subprocess
 import sys
 from typing import Any, Sequence
+import urllib.error
+import urllib.request
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_REPO = "lean-cn-law/lean-cn-law"
+AGENT_QUEUE_BRANCH = "agent-queue"
+AGENT_QUEUE_RAW_URL = "https://raw.githubusercontent.com/{repo}/agent-queue/queue.json"
 RADAR_MARKER = "<!-- rsi-self-diagnosis-radar -->"
 RADAR_SEARCH_TAG = "[Agent Queue]"
 LEGACY_RADAR_TAGS: tuple[str, ...] = ("[Agent Queue]", "[RSI Radar]")
@@ -782,7 +786,7 @@ def analyze_workflow_health(workflows_with_runs: Sequence[dict[str, Any]]) -> li
                 continue
             event = str(run.get("event") or "").lower()
             branch = str(run.get("head_branch") or "")
-            if conclusion == "startup_failure" or branch == "main" or event in {"schedule", "workflow_dispatch"}:
+            if conclusion == "startup_failure" or branch == "main" or event in {"schedule", "workflow_dispatch", "pull_request_target"}:
                 relevant.append(run)
         if not relevant:
             continue
@@ -1826,6 +1830,82 @@ def upsert_radar_issue(
     return {"action": "create", "applied": False}
 
 
+def fetch_cached_agent_queue(repo: str, *, timeout: float = 5.0) -> dict[str, Any] | None:
+    """Fast-read precomputed queue.json from the orphan `agent-queue` branch (zero auth, ~0.3s)."""
+    url = AGENT_QUEUE_RAW_URL.format(repo=repo)
+    req = urllib.request.Request(url, headers={"User-Agent": "lean-cn-law-agent-queue/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+        if isinstance(payload, dict) and isinstance(payload.get("tasks"), list):
+            return payload
+    except (urllib.error.URLError, TimeoutError, ValueError, OSError):
+        return None
+    return None
+
+
+def write_agent_queue_snapshot(
+    out_dir: Path,
+    queue: Sequence[dict[str, Any]],
+    *,
+    generated_at: str,
+    repo: str = DEFAULT_REPO,
+    analysis: dict[str, Any] | None = None,
+    repo_pulse: dict[str, Any] | None = None,
+    workflow_health: Sequence[dict[str, Any]] | None = None,
+) -> dict[str, str]:
+    """Write machine-first queue.json, queue.md, and README.md for the orphan `agent-queue` branch."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    pulse = repo_pulse or {}
+    an = analysis or {}
+    wf_health = list(workflow_health or [])
+    broken_wf = sum(1 for w in wf_health if w.get("broken"))
+
+    payload = {
+        "schema_version": 1,
+        "generated_at": generated_at,
+        "repo": repo,
+        "branch": AGENT_QUEUE_BRANCH,
+        "counts": {
+            "total": len(queue),
+            "P0": sum(1 for t in queue if t.get("priority") == "P0"),
+            "P1": sum(1 for t in queue if t.get("priority") == "P1"),
+            "P2": sum(1 for t in queue if t.get("priority") == "P2"),
+        },
+        "summary": {
+            "open_prs": an.get("open_total"),
+            "open_ready": an.get("open_ready"),
+            "open_drafts": an.get("open_drafts"),
+            "workflows_healthy": len(wf_health) - broken_wf,
+            "workflows_total": len(wf_health),
+            "norm_verify": pulse.get("norm_verify"),
+            "defects": pulse.get("defects"),
+        },
+        "tasks": list(queue),
+    }
+    json_text = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    md_text = render_agent_queue_markdown(queue, generated_at=generated_at, repo=repo, offline=False)
+    readme_text = (
+        f"# `{repo}` — Agent Self-Evolution Queue (`{AGENT_QUEUE_BRANCH}`)\n\n"
+        "本孤立数据分支仅供进仓 AI Agent 自动读取自进化任务池，不占用人类 `Issues` 版面、不污染 `main` 历史、不触发 CI。\n\n"
+        "- 机器可读载荷：[`queue.json`](queue.json)\n"
+        "- 可执行待办表：[`queue.md`](queue.md)\n"
+        "- 终端秒读：`python scripts/rsi_self_evolution.py --agent-queue`（实时现算加 `--live`，离线本地债加 `--offline`）\n"
+    )
+
+    json_path = out_dir / "queue.json"
+    md_path = out_dir / "queue.md"
+    readme_path = out_dir / "README.md"
+    json_path.write_text(json_text, encoding="utf-8", newline="\n")
+    md_path.write_text(md_text, encoding="utf-8", newline="\n")
+    readme_path.write_text(readme_text, encoding="utf-8", newline="\n")
+    return {
+        "queue_json": str(json_path),
+        "queue_md": str(md_path),
+        "readme": str(readme_path),
+    }
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", default=DEFAULT_REPO, help="Target owner/repo")
@@ -1836,7 +1916,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--agent-queue",
         action="store_true",
-        help="Print the compact executable P0/P1/P2 Agent self-evolution queue and exit",
+        help="Print the compact executable P0/P1/P2 Agent self-evolution queue (fast-reads agent-queue branch unless --live/--offline)",
+    )
+    parser.add_argument(
+        "--live",
+        action="store_true",
+        help="With --agent-queue, bypass the cached agent-queue branch and recompute live via GitHub API",
     )
     parser.add_argument(
         "--offline",
@@ -1849,10 +1934,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         default="md",
         help="Output format for --agent-queue (default: md)",
     )
-    parser.add_argument("--harvest-rsi", action="store_true", help="Print full Markdown [Agent Queue] Issue body to stdout")
+    parser.add_argument(
+        "--publish-queue-dir",
+        type=Path,
+        default=None,
+        help="Write queue.json, queue.md, and README.md for publishing to the orphan agent-queue branch",
+    )
+    parser.add_argument("--harvest-rsi", action="store_true", help="Print full Markdown [Agent Queue] report to stdout")
     parser.add_argument("--summary-md", type=Path, default=None, help="Write Markdown [Agent Queue] body to path")
     parser.add_argument("--json-out", type=Path, default=None, help="Write structured JSON analysis to path")
-    parser.add_argument("--update-radar-issue", action="store_true", help="Upsert single rolling [Agent Queue] issue")
+    parser.add_argument("--update-radar-issue", action="store_true", help="(Legacy) Upsert rolling issue")
     parser.add_argument(
         "--resolve-outdated-bot-threads",
         action="store_true",
@@ -1891,10 +1982,27 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(render_agent_queue_markdown(queue, generated_at=now_iso, repo=args.repo, offline=True))
         return 0
 
+    if args.agent_queue and not args.live:
+        cached = fetch_cached_agent_queue(args.repo)
+        if cached is not None:
+            if args.format == "json":
+                print(json.dumps(cached, ensure_ascii=False, indent=2))
+            else:
+                print(
+                    render_agent_queue_markdown(
+                        cached.get("tasks") or [],
+                        generated_at=str(cached.get("generated_at") or ""),
+                        repo=args.repo,
+                        offline=False,
+                    )
+                )
+            return 0
+
     open_prs = fetch_open_prs(args.repo, max_prs=args.max_prs)
     reconcile_only = (
         args.reconcile_auto_merge
         and not args.agent_queue
+        and not args.publish_queue_dir
         and not args.update_radar_issue
         and not args.resolve_outdated_bot_threads
         and not args.enforce_stale_drafts
@@ -1909,7 +2017,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     merged_prs, ecosystem_raw = fetch_community_ecosystem(args.repo, merged_pr_limit=args.merged_pr_limit)
     workflow_health = fetch_workflow_health(args.repo)
-    existing_radar = find_trusted_radar_issue(args.repo)
+    existing_radar = find_trusted_radar_issue(args.repo) if args.update_radar_issue else None
     if existing_radar:
         ecosystem_raw["radar_comments"] = [
             {
@@ -1940,6 +2048,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         else:
             print(render_agent_queue_markdown(queue, generated_at=analysis["generated_at"], repo=args.repo, offline=False))
         return 0
+
+    if args.publish_queue_dir is not None:
+        write_agent_queue_snapshot(
+            args.publish_queue_dir,
+            queue,
+            generated_at=analysis["generated_at"],
+            repo=args.repo,
+            analysis=analysis,
+            repo_pulse=repo_pulse,
+            workflow_health=workflow_health,
+        )
 
     markdown = render_radar_markdown(
         analysis,

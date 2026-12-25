@@ -36,6 +36,16 @@ private theorem either (a b : FactStatus) :
        | .voluntaryByGuardian => (.negated, willing)
      | _, _ => (.undetermined, .undetermined)⟩
 
+/-- 境内居民申领以十六周岁为界，未满时按意愿核监护人代办，范围或年龄未明则两项待核。 -/
+theorem filing_status (r : FactStatus) (age : Option Nat) (w : FactStatus) :
+    filing.expected r age w =
+      if r = .established then
+        match age with
+        | none => (.undetermined, .undetermined)
+        | some a => if 16 ≤ a then (.established, .negated) else (.negated, w)
+      else (.undetermined, .undetermined) := by
+  cases r <;> cases age <;> first | rfl | (simp [filing, application]; split <;> simp_all)
+
 theorem filing_routes (r w : FactStatus) (age : Option Nat) :
     ( (filing.expected r age w).1 = .established ↔
       r = .established ∧ ∃ a, age = some a ∧ 16 ≤ a ) ∧
@@ -150,6 +160,13 @@ theorem loss_routes (a : Nat) (l : FactStatus) :
      scopeNote := "限公民申请资格，不判发证或办理速度。" },
    fun k pending urgent => (FactStatus.ofBool (temporaryFiles.expected.contains k)).and
      (pending.and urgent)⟩
+
+/-- 三类办证期间均可因急需申请临时证，期间或急需明确不符即排除。 -/
+theorem temporary_status (k : FileKind) (p u : FactStatus) :
+    temporary.expected k p u =
+      if p = .negated ∨ u = .negated then .negated
+      else if p = .established ∧ u = .established then .established else .undetermined := by
+  cases k <;> cases p <;> cases u <;> rfl
 
 theorem fingerprint_omission (k : FileKind) (r : FactStatus) :
     (missingPrint.expected k r = .established ↔ r = .negated) ∧
@@ -304,6 +321,13 @@ theorem grounds_iff (x : Grounds) :
      if officer = .established then duty.and (shownBefore.and (grounds.expected x))
      else .undetermined⟩
 
+/-- 警察身份确认后须依法履职、事先出示证件且有法定情形才能查验。 -/
+theorem inspection_status (o d s : FactStatus) (x : Grounds) :
+    inspection.expected o d s x =
+      if o ≠ .established then .undetermined else (d.and s).and (grounds.expected x) := by
+  simp only [inspection]
+  cases o <;> cases d <;> cases s <;> cases grounds.expected x <;> rfl
+
 theorem inspection_iff (o d s : FactStatus) (x : Grounds) :
     inspection.expected o d s x = .established ↔
       o = .established ∧ d = .established ∧ s = .established ∧ grounds.expected x = .established := by
@@ -343,6 +367,17 @@ theorem inspection_without_seizure (a : FactStatus) (x : Grounds)
      scopeNote := "只判工作人员的行为要件，不判单位行为或犯罪。" },
    fun x => if x.coveredStaff = .established then
      (x.onDuty.or x.inService).and (x.cardData.and x.leaked) else .undetermined⟩
+
+/-- 工作人员身份确认后须核履职或服务中取得、证载信息和泄露三项。 -/
+theorem breach_status (x : Disclosure) :
+    breach.expected x =
+      if x.coveredStaff ≠ .established then .undetermined
+      else if x.cardData = .negated ∨ x.leaked = .negated then .negated
+      else if x.cardData = .established ∧ x.leaked = .established then x.onDuty.or x.inService
+      else if x.onDuty = .negated ∧ x.inService = .negated then .negated else .undetermined := by
+  simp only [breach]
+  cases x.coveredStaff <;> first | rfl | (cases x.cardData <;> cases x.leaked <;>
+    cases x.onDuty <;> cases x.inService <;> rfl)
 
 theorem breach_iff (x : Disclosure) :
     breach.expected x = .established ↔ x.coveredStaff = .established ∧
@@ -387,6 +422,15 @@ theorem missing_classification (x : Disclosure) (c : FactStatus)
      scopeNote := "只查工作人员路径，损害及因果关系外部核定。" },
    fun x causedHarm => if x.coveredStaff = .established then
      (breach.expected x).and causedHarm else .undetermined⟩
+
+/-- 工作人员身份确认后泄露与致害须同时成立，身份未确认时民责待核。 -/
+theorem civil_status (x : Disclosure) (h : FactStatus) :
+    civil.expected x h =
+      if x.coveredStaff ≠ .established then .undetermined
+      else if h = .negated ∨ breach.expected x = .negated then .negated
+      else if h = .established then breach.expected x else .undetermined := by
+  simp only [civil]
+  cases x.coveredStaff <;> cases h <;> cases breach.expected x <;> rfl
 
 theorem civil_iff (x : Disclosure) (h : FactStatus) :
     civil.expected x h = .established ↔ breach.expected x = .established ∧ h = .established := by
