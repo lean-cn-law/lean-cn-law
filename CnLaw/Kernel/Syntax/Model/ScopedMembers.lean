@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Syntax.Tree.Core
+import CnLaw.Kernel.Syntax.Query.Evidence
 import CnLaw.Kernel.Entity.Organization
 
 namespace CnLaw.Syntax
@@ -78,6 +78,48 @@ def ListedOfficeHolders.exact [BEq (Owner × Member)] : ListedOfficeHolders Owne
     let pairs := groups.flatten
     guard (!pairs.isEmpty && pairs.eraseDups.length == pairs.length)
     return groups⟩
+
+/-- Read the actual nominal heads and their uniquely attached owners, using
+the same native source frames as other nominal queries. The selected words
+must cover these occurrences exactly; repeated use of one distributive
+modifier is counted once at its source address. -/
+def ClauseTree.numberedQualifiedMembers? (tree : ClauseTree Component)
+    (source : NumberedSource CnLaw.Objects.ObjectId) (role : UD.DepRel) :
+    Option (List (List (CnLaw.Objects.ObjectId × CnLaw.Objects.ObjectId))) := do
+  let origin ← source.origin
+  let some items := tree.numberedItemsAt? origin | none
+  guard (items.map (fun (_, label, _) => label) == source.items.map Prod.fst)
+  let groups ← items.zip source.items |>.mapM fun ((_, _, item), (_, selected)) => do
+    let frames ← item.nominalFrames
+    guard (!frames.isEmpty)
+    let bindings ← frames.mapM fun frame => do
+      let modifier ← frame.modifierAt? role
+      return (modifier, frame.headBinding)
+    let occurrences := (bindings.flatMap fun (owner, member) =>
+      [(owner.source, owner.value), (member.source, member.value)]).eraseDups
+    let expected := selected.positionedSubtrees.filterMap fun (path, node) =>
+      node.value.binding.map (path, ·)
+    guard (expected.length == occurrences.length &&
+      expected.all (fun occurrence => occurrences.contains occurrence))
+    return bindings.map (fun (owner, member) => (owner.value, member.value))
+  return groups
+
+/-- The office-holder reading fixes the legal meaning of the nominal
+modifier. The source tree (not a sum-type tag supplied by the author)
+determines which owner governs each office. -/
+instance : NumberedSentence
+    ((Anchor × CnLaw.Objects.ObjectRef) × (Anchor × Mode) × (Anchor × Action) ×
+      (Anchor × ListedOfficeHolders CnLaw.Objects.ObjectId CnLaw.Objects.ObjectId) × Unit)
+    CnLaw.Objects.ObjectId
+    (CnLaw.Objects.ObjectId × Mode × Action × List (List (CnLaw.Objects.ObjectId × CnLaw.Objects.ObjectId))) where
+  conclusion := "按统领句与各编号项的语法支配关系读取权限。"
+  scopeNote := "保留各项的所属关系和顺序；不判断该行为是否已经发生。"
+  evaluate
+    | tree, ((subject, actor), (_, mode), (verb, action), (target, holders), ()), source => do
+      guard (subject.role == .sentence && verb.role == .predicate && target.role == .nominal)
+      let .object actorId := actor | none
+      let groups ← tree.numberedQualifiedMembers? source .nmod
+      return (actorId, mode, action, ← holders.select groups)
 
 /-- Preserve each group, its office holders and its attached owner.
 The context records the interpretation of the introductory phrase as well

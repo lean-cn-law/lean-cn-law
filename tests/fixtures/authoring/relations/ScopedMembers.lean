@@ -108,3 +108,59 @@ private def sharedNominalFixture
 #guard (sharedNominalFixture .collective).nominalFrames.isNone
 #guard (sharedNominalFixture .unresolved).nominalFrames.isNone
 #guard [1, 2, 3, 4].all fun fault => (sharedNominalFixture .distributive fault).nominalFrames.isNone
+
+-- The numbered reader uses the original source head and modifier, not role
+-- tags in a projected operand type. The same selected ObjectIds cannot
+-- authorize a collective reading, wrong attachment or incomplete selection.
+private def numberedNominalFixture (mode : AdjunctDistribution) (fault : Nat := 0) :=
+  let bound := fun pos text name =>
+    (ClauseTree.writtenToken pos text).withObjectBinding (some (name, (⟨name.toString⟩ : CnLaw.Objects.ObjectId)))
+  let otherOwner := PhraseStructure.Tree.adjoin {
+    linguistic := some (.lex .NOUN), dependency := some .nmod
+  } [bound .PROPN "other" `other]
+  let other := ClauseTree.nativePhrase .NOUN .projection [otherOwner, bound .NOUN "third" `third]
+  sourceGroup [
+    PhraseStructure.Tree.node {
+      linguistic := some (.lex .NOUN)
+      note := some { description := "", sourceAddress := some (900, .sentence "1" 1 [1]) }
+    } [ClauseTree.writtenToken .PUNCT "a)", sharedNominalFixture mode fault],
+    PhraseStructure.Tree.node {
+      linguistic := some (.lex .NOUN)
+      note := some { description := "", sourceAddress := some (900, .sentence "1" 1 [2]) }
+    } [ClauseTree.writtenToken .PUNCT "b)", other]]
+
+private def selectedNominal (values : List String := ["owner", "first", "second"])
+    (origin : GornAddress := ⟨[1]⟩) (label : String := "a)") (shift : Bool := false) :
+    NumberedSource CnLaw.Objects.ObjectId :=
+  let token := fun (name : Option String) =>
+    RoseTree.node { binding := name.map (fun x => (⟨x⟩ : CnLaw.Objects.ObjectId)) } []
+  let empty := token none
+  let first := RoseTree.node {} [
+    empty,
+    RoseTree.node {} [
+      RoseTree.node {} [token values[0]?],
+      RoseTree.node {} [token values[1]?, empty, token values[2]?]]]
+  let first := if shift then RoseTree.node {} (empty :: first.children)
+    else RoseTree.node {} (first.children ++ (values.drop 3).map (fun x => token (some x)))
+  let second := RoseTree.node {} [
+    empty, RoseTree.node {} [RoseTree.node {} [token (some "other")], token (some "third")]]
+  ⟨some origin, [(label, first), ("b)", second)]⟩
+
+#guard ((numberedNominalFixture .distributive).numberedQualifiedMembers? (selectedNominal) .nmod).map
+  (List.map (List.map (fun (owner, member) => (owner.key, member.key)))) ==
+    some [[("owner", "first"), ("owner", "second")], [("other", "third")]]
+#guard ((numberedNominalFixture .collective).numberedQualifiedMembers? (selectedNominal) .nmod).isNone
+#guard ((numberedNominalFixture .unresolved).numberedQualifiedMembers? (selectedNominal) .nmod).isNone
+#guard [1, 2, 3, 4].all fun fault =>
+  ((numberedNominalFixture .distributive fault).numberedQualifiedMembers? (selectedNominal) .nmod).isNone
+#guard ((numberedNominalFixture .distributive).numberedQualifiedMembers?
+  (selectedNominal ["owner", "first"]) .nmod).isNone
+#guard ((numberedNominalFixture .distributive).numberedQualifiedMembers?
+  (selectedNominal ["owner", "first", "second", "unrelated"]) .nmod).isNone
+#guard ((numberedNominalFixture .distributive).numberedQualifiedMembers?
+  (selectedNominal (origin := ⟨[]⟩)) .nmod).isNone
+#guard ((numberedNominalFixture .distributive).numberedQualifiedMembers?
+  (selectedNominal (label := "b)")) .nmod).isNone
+
+#guard ((numberedNominalFixture .distributive).numberedQualifiedMembers?
+  (selectedNominal (shift := true)) .nmod).isNone

@@ -250,11 +250,8 @@ private theorem removalRowsMatch : independentlyReviewedRemovals = removalItemRo
    removalItemRoutes.flatten⟩
 
 @[legal_model] def removalPowerMapping : CnLaw.LegalModel.EnumerationMapping removalPowers :=
-  { entries := removalEntryGroups.flatten
-    complete := List.Perm.of_eq (by
-      calc
-        _ = independentlyReviewedRemovals.flatten := by decide
-        _ = removalItemRoutes.flatten := congrArg List.flatten removalRowsMatch) }
+  EnumerationMapping.ofProjectedEquality removalPowers.reading removalItemRoutes List.flatten
+    removalEntryGroups.flatten removalRowsMatch (by decide)
 
 /-! 罢免术语的解码只处理本条的正式职位记录。 -/
 
@@ -382,9 +379,14 @@ private def removalReading6 : CnLaw.Interpretation.Reading CnLaw.LawSource.Sourc
 @[legal_model] def removalIntroduction : CnLaw.LegalModel (List Action) :=
   ⟨removalPowers.reading,[CongressRemoval.current.expected.2.2.1]⟩
 
+private theorem removalActionMatch :
+    Action.remove = CongressRemoval.current.expected.2.2.1 := by decide +kernel
+
 @[legal_model] def removalIntroductionMapping : EnumerationMapping removalIntroduction :=
-  { entries := [("全国人民代表大会有权罢免下列人员",[.remove])]
-    complete := List.Perm.of_eq (by rfl) }
+  EnumerationMapping.ofProjectedEquality removalIntroduction.reading
+    CongressRemoval.current.expected.2.2.1 (fun action => [action])
+    [("全国人民代表大会有权罢免下列人员", [.remove])]
+    removalActionMatch (by rfl)
 
 @[norm_projection] def removalIntroductionProjection : EnumerationProjection removalIntroduction :=
   { relation := .authority,actor := "全国人民代表大会",prerequisites := [],

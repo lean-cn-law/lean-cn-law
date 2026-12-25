@@ -39,7 +39,7 @@ formalized_article article101
               { explanation := "复用选举动作，不沿用全国人大或国家主席职位。" }
         | CCONJ "并且"
         | VERB "有权罢免" .conj =>
-            model remove := removals.removeAction.id =>
+            model remove := removals.removeAction =>
               { explanation := "罢免职权与实际行使分开。" }
       | NOUN
         -- AI 层级原文：名词短语｜本级人民政府的省长和副省长、市长和副市长、县长和副县长、区长和副区长、乡长和副乡长、镇长和副镇长

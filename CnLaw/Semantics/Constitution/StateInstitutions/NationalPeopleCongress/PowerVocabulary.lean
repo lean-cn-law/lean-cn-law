@@ -35,8 +35,8 @@ open CnLaw.Organization CnLaw.Syntax
   deriving DecidableEq, Repr
 
 @[legal_auxiliary "Translate a selected role into the retired enumeration.", deprecated "Legacy vocabulary. Read the selected article nodes." (since := "2026-12-21")]
-def Office.ofClauseKey (key : (ClauseKey `office)) : Option Office :=
-  match key.id.key with
+def Office.ofObjectId (key : CnLaw.Objects.ObjectId) : Option Office :=
+  match key.key with
   | "cn.office.president" => some .president
   | "cn.office.vicePresident" => some .vicePresident
   | "cn.office.premier" => some .premier
@@ -53,6 +53,10 @@ def Office.ofClauseKey (key : (ClauseKey `office)) : Option Office :=
   | "cn.office.procuratorGeneral" => some .procuratorGeneral
   | _ => none
 
+@[legal_auxiliary "Legacy typed-role adapter.", deprecated "Use Office.ofObjectId." (since := "2026-12-26")]
+def Office.ofClauseKey (key : (ClauseKey `office)) : Option Office :=
+  Office.ofObjectId key.id
+
 @[legal_auxiliary "Translate a selected role into the retired enumeration.", deprecated "Legacy vocabulary. Read the selected article nodes." (since := "2026-12-21")]
 def Nominator.ofClauseKey (key : (ClauseKey `nominator)) : Option Nominator :=
   match key.id.key with
@@ -62,12 +66,16 @@ def Nominator.ofClauseKey (key : (ClauseKey `nominator)) : Option Nominator :=
   | _ => none
 
 @[legal_auxiliary "Translate a selected role into the retired enumeration.", deprecated "Legacy vocabulary. Read the selected article nodes." (since := "2026-12-21")]
-def Action.ofClauseKey (key : (ClauseKey `personnelAction)) : Option Action :=
-  match key.id.key with
+def Action.ofObjectId (key : CnLaw.Objects.ObjectId) : Option Action :=
+  match key.key with
   | "cn.action.elect" => some .elect
   | "cn.action.decideNominee" => some .decideNominee
   | "cn.action.remove" => some .remove
   | _ => none
+
+@[legal_auxiliary "Legacy typed-role adapter.", deprecated "Use Action.ofObjectId." (since := "2026-12-26")]
+def Action.ofClauseKey (key : (ClauseKey `personnelAction)) : Option Action :=
+  Action.ofObjectId key.id
 
 end CnLaw.Semantics.Constitution.Personnel
 
