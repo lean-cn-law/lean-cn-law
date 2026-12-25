@@ -1,6 +1,6 @@
 ## 城市维护建设税纳税人所在地确定、计税依据办法授权、征收管理与法律责任
 
-《中华人民共和国城市维护建设税法》 · cn_05_057 · 2021-09-01 施行 · 核对 2026-12-18
+《中华人民共和国城市维护建设税法》 · cn_05_057 · 版别 2020-08-11（2021-09-01 施行） · 核对 2026-12-26
 
 模块 `CnLaw.Semantics.Economic.Taxation.MaintenanceTaxLocationAndAdministration` · 命名空间 `CnLaw.Semantics.Economic.Taxation.MaintenanceTaxLocationAndAdministration`
 

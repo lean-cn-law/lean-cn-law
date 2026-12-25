@@ -18,3 +18,18 @@ Module `CnLaw.Semantics.Social.WorkplaceSafety.HazardResponse`, namespace `CnLaw
 | 70(2) | Count completed hours from notice to the operator until cutoff. Normally at least 24 hours are required. No advance notice counts as 0. Both 0 and 23 fall short, while 24 and 25 suffice. An emergency endangering production safety waives only the lead time. With all other conditions met and timing unknown, the result stays open unless the exception is confirmed. | `advance_iff`, `notice_boundary`, `cutoff_iff`, `urgent_limit`, `missing_lead` |
 
 Emergency evacuation under Article 55 paragraph 2 is established separately. Missing evidence about paragraph 1 measures alone cannot defeat protection. A duty to issue orders under Article 65 does not prove an Article 70 order was issued. Real accident risk alone does not establish urgency. Other enforcement measures, lifting measures and penalties are outside scope. Article 24 staffing remains covered by the existing [sector and workforce test](../../../../CnLaw/Semantics/Social/CareAndAccess/Work.lean#L118) without a new registration.
+
+### Does a late report still require a prompt response?
+
+Module `CnLaw.Semantics.Social.WorkplaceSafety.HazardResponseDuties`, namespace `CnLaw.Semantics.Social.WorkplaceSafety.HazardResponseDuties`. Articles 55 and 59 use the worker rules above. Text comparisons use the amendment date `2021-06-10` to identify the pinned text. The existing rules label that amendment by its effective date `2021-09-01`. Check Article 2 applicability and any dispatch relationship under Article 61 separately.
+
+| Provision | Assessment | Proof |
+| --- | --- | --- |
+| 55(1) | The two rights follow the statutory order. When a worker discovers the specified emergency and prior measures remain uncertain, the right to stop is established and the right to evacuate remains open. | `rights_status` |
+| 55(2) | For an actual stoppage or emergency evacuation in those circumstances, check separately whether it caused a reduction in entitlements or termination of the employment contract. The right to evacuate alone does not establish that the worker left. | `reprisal_status` |
+| 59 first clause | The mapping identifies two types of discovery and two reporting channels. An immediate report through either channel suffices even when evidence for the other is missing. | `reporting_status` |
+| 59 second clause | Read the recipient in light of the two roles named in the first clause. Check both roles for the same person. If neither applies, the duty under this clause does not arise. If the person's status is unclear, both results remain open. | `handling_status` |
+| 59 second clause | The duty arises exactly when an on-site safety manager or the person in charge of the unit receives a report covered by this article. A coworker who holds neither role may have separate duties under other provisions. | `recipient_qualification` |
+| 59 both clauses | A worker reports an unsafe condition late. Either designated recipient who receives the report must still act promptly. An immediate report alone does not prove receipt. For a qualified recipient whose receipt remains uncertain, proven inaction rules out performance without settling whether the duty arose. | `report_and_receipt` |
+
+Assess immediacy and promptness separately without assigning fixed hours. Receipt concerns the same Article 59 matter. Internal reporting during inspections under Article 46 and post-accident reporting under Article 83 cannot substitute for it. These results determine neither liability nor penalties.

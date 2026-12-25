@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": "22af4fa33f4e7f75011a04cd9eb05df14a16aeba",
-  "inputFingerprint": "970460eecd2f403330d60a382dfec3ccafb5369d1d708aaaf413bd5293051bc8",
+  "revision": "bcf87da495232f68a6876d87f34373b651cd0846",
+  "inputFingerprint": "dcf607dca1e5a3f0ac9028308ab640d8e8f81b4e56fd497fc48588fb4d661e5f",
   "selection": "discovered",
   "articles": [
     {
@@ -3019,16 +3019,10 @@
       ],
       "status": "partial",
       "material": 35,
-      "mapped": 31,
+      "mapped": 35,
       "extracted": 0,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 34,
-          "end": 38,
-          "text": "制定本法"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "unresolvedMappingPaths": [],
@@ -3062,6 +3056,26 @@
           "sourceTerm": "为了健全国务院的组织和工作制度",
           "start": 0,
           "end": 15,
+          "quote": "为了健全国务院的组织和工作制度，保障和规范国务院行使职权，根据宪法，制定本法。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.purpose",
+            "refs": [],
+            "scope": "",
+            "what": "健全国务院的组织和工作制度，保障和规范国务院行使职权",
+            "when": "",
+            "who": "国家"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        },
+        {
+          "path": "1",
+          "sourceTerm": "制定本法",
+          "start": 34,
+          "end": 38,
           "quote": "为了健全国务院的组织和工作制度，保障和规范国务院行使职权，根据宪法，制定本法。",
           "structuredFields": {
             "amt": "",
@@ -3116,112 +3130,255 @@
       "owners": [
         "CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 56,
-      "mapped": 0,
-      "extracted": 0,
+      "mapped": 56,
+      "extracted": 56,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 12,
-          "text": "国务院秘书长在总理领导下"
-        },
-        {
-          "start": 13,
-          "end": 25,
-          "text": "负责处理国务院的日常工作"
-        },
-        {
-          "start": 27,
-          "end": 38,
-          "text": "国务院设副秘书长若干人"
-        },
-        {
-          "start": 39,
-          "end": 46,
-          "text": "协助秘书长工作"
-        },
-        {
-          "start": 48,
-          "end": 56,
-          "text": "国务院设立办公厅"
-        },
-        {
-          "start": 57,
-          "end": 63,
-          "text": "由秘书长领导"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "unresolvedMappingPaths": [],
       "unresolvedMappingRanges": [],
-      "definiteOmissions": [
-        {
-          "path": "1",
-          "quote": "国务院秘书长在总理领导下，负责处理国务院的日常工作。",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "2",
-          "quote": "国务院设副秘书长若干人，协助秘书长工作。",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "3",
-          "quote": "国务院设立办公厅，由秘书长领导。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 12,
-          "text": "国务院秘书长在总理领导下"
-        },
-        {
-          "start": 13,
-          "end": 25,
-          "text": "负责处理国务院的日常工作"
-        },
-        {
-          "start": 27,
-          "end": 38,
-          "text": "国务院设副秘书长若干人"
-        },
-        {
-          "start": 39,
-          "end": 46,
-          "text": "协助秘书长工作"
-        },
-        {
-          "start": 48,
-          "end": 56,
-          "text": "国务院设立办公厅"
-        },
-        {
-          "start": 57,
-          "end": 63,
-          "text": "由秘书长领导"
-        }
-      ],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
       "mappedTermsPresentButUnchecked": 0,
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "国务院秘书长在总理领导下，负责处理国务院的日常工作。"
-        },
-        {
-          "path": "2",
-          "quote": "国务院设副秘书长若干人，协助秘书长工作。"
-        },
-        {
-          "path": "3",
-          "quote": "国务院设立办公厅，由秘书长领导。"
-        }
-      ]
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_02_007",
+      "edition": "2024-03-11",
+      "article": 11,
+      "suffix": 0,
+      "snapshotSha256": "756578f602df7ef5977984bdb9743e58ee9b99799dc25ad6b026a6631f09e3b9",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance"
+      ],
+      "status": "complete",
+      "material": 101,
+      "mapped": 101,
+      "extracted": 101,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_02_007",
+      "edition": "2024-03-11",
+      "article": 12,
+      "suffix": 0,
+      "snapshotSha256": "756578f602df7ef5977984bdb9743e58ee9b99799dc25ad6b026a6631f09e3b9",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance"
+      ],
+      "status": "complete",
+      "material": 201,
+      "mapped": 201,
+      "extracted": 201,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_02_007",
+      "edition": "2024-03-11",
+      "article": 13,
+      "suffix": 0,
+      "snapshotSha256": "756578f602df7ef5977984bdb9743e58ee9b99799dc25ad6b026a6631f09e3b9",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance"
+      ],
+      "status": "complete",
+      "material": 81,
+      "mapped": 81,
+      "extracted": 81,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_02_007",
+      "edition": "2024-03-11",
+      "article": 14,
+      "suffix": 0,
+      "snapshotSha256": "756578f602df7ef5977984bdb9743e58ee9b99799dc25ad6b026a6631f09e3b9",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance"
+      ],
+      "status": "complete",
+      "material": 142,
+      "mapped": 142,
+      "extracted": 142,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_02_007",
+      "edition": "2024-03-11",
+      "article": 15,
+      "suffix": 0,
+      "snapshotSha256": "756578f602df7ef5977984bdb9743e58ee9b99799dc25ad6b026a6631f09e3b9",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance"
+      ],
+      "status": "complete",
+      "material": 22,
+      "mapped": 22,
+      "extracted": 22,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_02_007",
+      "edition": "2024-03-11",
+      "article": 16,
+      "suffix": 0,
+      "snapshotSha256": "756578f602df7ef5977984bdb9743e58ee9b99799dc25ad6b026a6631f09e3b9",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance"
+      ],
+      "status": "complete",
+      "material": 57,
+      "mapped": 57,
+      "extracted": 57,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_02_007",
+      "edition": "2024-03-11",
+      "article": 17,
+      "suffix": 0,
+      "snapshotSha256": "756578f602df7ef5977984bdb9743e58ee9b99799dc25ad6b026a6631f09e3b9",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance"
+      ],
+      "status": "complete",
+      "material": 64,
+      "mapped": 64,
+      "extracted": 64,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_02_007",
+      "edition": "2024-03-11",
+      "article": 18,
+      "suffix": 0,
+      "snapshotSha256": "756578f602df7ef5977984bdb9743e58ee9b99799dc25ad6b026a6631f09e3b9",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance"
+      ],
+      "status": "complete",
+      "material": 64,
+      "mapped": 64,
+      "extracted": 64,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_02_007",
+      "edition": "2024-03-11",
+      "article": 19,
+      "suffix": 0,
+      "snapshotSha256": "756578f602df7ef5977984bdb9743e58ee9b99799dc25ad6b026a6631f09e3b9",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance"
+      ],
+      "status": "complete",
+      "material": 51,
+      "mapped": 51,
+      "extracted": 51,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
     },
     {
       "law": "cn_02_007",
@@ -3233,53 +3390,47 @@
       "owners": [
         "CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 40,
-      "mapped": 30,
-      "extracted": 0,
+      "mapped": 40,
+      "extracted": 40,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 10,
-          "text": "中华人民共和国国务院"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "unresolvedMappingPaths": [],
       "unresolvedMappingRanges": [],
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 10,
-          "text": "中华人民共和国国务院"
-        },
-        {
-          "start": 11,
-          "end": 18,
-          "text": "即中央人民政府"
-        },
-        {
-          "start": 19,
-          "end": 33,
-          "text": "是最高国家权力机关的执行机关"
-        },
-        {
-          "start": 34,
-          "end": 43,
-          "text": "是最高国家行政机关"
-        }
-      ],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
-      "mappedTermsPresentButUnchecked": 3,
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "中华人民共和国国务院，即中央人民政府，是最高国家权力机关的执行机关，是最高国家行政机关。"
-        }
-      ]
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_02_007",
+      "edition": "2024-03-11",
+      "article": 20,
+      "suffix": 0,
+      "snapshotSha256": "756578f602df7ef5977984bdb9743e58ee9b99799dc25ad6b026a6631f09e3b9",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance"
+      ],
+      "status": "complete",
+      "material": 10,
+      "mapped": 10,
+      "extracted": 10,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
     },
     {
       "law": "cn_02_007",
@@ -3291,243 +3442,21 @@
       "owners": [
         "CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 206,
-      "mapped": 17,
-      "extracted": 0,
+      "mapped": 206,
+      "extracted": 206,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 13,
-          "text": "国务院坚持中国共产党的领导"
-        },
-        {
-          "start": 14,
-          "end": 24,
-          "text": "坚持以马克思列宁主义"
-        },
-        {
-          "start": 25,
-          "end": 30,
-          "text": "毛泽东思想"
-        },
-        {
-          "start": 31,
-          "end": 36,
-          "text": "邓小平理论"
-        },
-        {
-          "start": 37,
-          "end": 47,
-          "text": "“三个代表”重要思想"
-        },
-        {
-          "start": 48,
-          "end": 53,
-          "text": "科学发展观"
-        },
-        {
-          "start": 54,
-          "end": 73,
-          "text": "习近平新时代中国特色社会主义思想为指导"
-        },
-        {
-          "start": 74,
-          "end": 90,
-          "text": "坚决维护党中央权威和集中统一领导"
-        },
-        {
-          "start": 91,
-          "end": 104,
-          "text": "坚决贯彻落实党中央决策部署"
-        },
-        {
-          "start": 105,
-          "end": 112,
-          "text": "贯彻新发展理念"
-        },
-        {
-          "start": 113,
-          "end": 119,
-          "text": "坚持依法行政"
-        },
-        {
-          "start": 120,
-          "end": 129,
-          "text": "依照宪法和法律规定"
-        },
-        {
-          "start": 130,
-          "end": 140,
-          "text": "全面正确履行政府职能"
-        },
-        {
-          "start": 142,
-          "end": 153,
-          "text": "国务院坚持以人民为中心"
-        },
-        {
-          "start": 154,
-          "end": 163,
-          "text": "全心全意为人民服务"
-        },
-        {
-          "start": 164,
-          "end": 176,
-          "text": "坚持和发展全过程人民民主"
-        },
-        {
-          "start": 177,
-          "end": 188,
-          "text": "始终同人民保持密切联系"
-        },
-        {
-          "start": 189,
-          "end": 199,
-          "text": "倾听人民的意见和建议"
-        },
-        {
-          "start": 200,
-          "end": 207,
-          "text": "建设人民满意的"
-        },
-        {
-          "start": 221,
-          "end": 222,
-          "text": "和"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "unresolvedMappingPaths": [],
       "unresolvedMappingRanges": [],
-      "definiteOmissions": [
-        {
-          "path": "1",
-          "quote": "国务院坚持中国共产党的领导，坚持以马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观、习近平新时代中国特色社会主义思想为指导，坚决维护党中央权威和集中统一领导，坚决贯彻落实党中央决策部署，贯彻新发展理念，坚持依法行政，依照宪法和法律规定，全面正确履行政府职能。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 13,
-          "text": "国务院坚持中国共产党的领导"
-        },
-        {
-          "start": 14,
-          "end": 24,
-          "text": "坚持以马克思列宁主义"
-        },
-        {
-          "start": 25,
-          "end": 30,
-          "text": "毛泽东思想"
-        },
-        {
-          "start": 31,
-          "end": 36,
-          "text": "邓小平理论"
-        },
-        {
-          "start": 37,
-          "end": 47,
-          "text": "“三个代表”重要思想"
-        },
-        {
-          "start": 48,
-          "end": 53,
-          "text": "科学发展观"
-        },
-        {
-          "start": 54,
-          "end": 73,
-          "text": "习近平新时代中国特色社会主义思想为指导"
-        },
-        {
-          "start": 74,
-          "end": 90,
-          "text": "坚决维护党中央权威和集中统一领导"
-        },
-        {
-          "start": 91,
-          "end": 104,
-          "text": "坚决贯彻落实党中央决策部署"
-        },
-        {
-          "start": 105,
-          "end": 112,
-          "text": "贯彻新发展理念"
-        },
-        {
-          "start": 113,
-          "end": 119,
-          "text": "坚持依法行政"
-        },
-        {
-          "start": 120,
-          "end": 129,
-          "text": "依照宪法和法律规定"
-        },
-        {
-          "start": 130,
-          "end": 140,
-          "text": "全面正确履行政府职能"
-        },
-        {
-          "start": 142,
-          "end": 153,
-          "text": "国务院坚持以人民为中心"
-        },
-        {
-          "start": 154,
-          "end": 163,
-          "text": "全心全意为人民服务"
-        },
-        {
-          "start": 164,
-          "end": 176,
-          "text": "坚持和发展全过程人民民主"
-        },
-        {
-          "start": 177,
-          "end": 188,
-          "text": "始终同人民保持密切联系"
-        },
-        {
-          "start": 189,
-          "end": 199,
-          "text": "倾听人民的意见和建议"
-        },
-        {
-          "start": 200,
-          "end": 211,
-          "text": "建设人民满意的法治政府"
-        },
-        {
-          "start": 212,
-          "end": 216,
-          "text": "创新政府"
-        },
-        {
-          "start": 217,
-          "end": 227,
-          "text": "廉洁政府和服务型政府"
-        }
-      ],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
-      "mappedTermsPresentButUnchecked": 4,
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "国务院坚持中国共产党的领导，坚持以马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观、习近平新时代中国特色社会主义思想为指导，坚决维护党中央权威和集中统一领导，坚决贯彻落实党中央决策部署，贯彻新发展理念，坚持依法行政，依照宪法和法律规定，全面正确履行政府职能。"
-        },
-        {
-          "path": "2",
-          "quote": "国务院坚持以人民为中心、全心全意为人民服务，坚持和发展全过程人民民主，始终同人民保持密切联系，倾听人民的意见和建议，建设人民满意的法治政府、创新政府、廉洁政府和服务型政府。"
-        }
-      ]
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
     },
     {
       "law": "cn_02_007",
@@ -3539,78 +3468,21 @@
       "owners": [
         "CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 80,
-      "mapped": 42,
-      "extracted": 0,
+      "mapped": 80,
+      "extracted": 80,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 3,
-          "text": "国务院"
-        },
-        {
-          "start": 34,
-          "end": 35,
-          "text": "对"
-        },
-        {
-          "start": 48,
-          "end": 55,
-          "text": "负责并报告工作"
-        },
-        {
-          "start": 57,
-          "end": 84,
-          "text": "国务院应当自觉接受全国人民代表大会及其常务委员会的监督"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "unresolvedMappingPaths": [],
       "unresolvedMappingRanges": [],
-      "definiteOmissions": [
-        {
-          "path": "2",
-          "quote": "国务院应当自觉接受全国人民代表大会及其常务委员会的监督。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 19,
-          "text": "国务院对全国人民代表大会负责并报告工作"
-        },
-        {
-          "start": 20,
-          "end": 33,
-          "text": "在全国人民代表大会闭会期间"
-        },
-        {
-          "start": 34,
-          "end": 55,
-          "text": "对全国人民代表大会常务委员会负责并报告工作"
-        },
-        {
-          "start": 57,
-          "end": 84,
-          "text": "国务院应当自觉接受全国人民代表大会及其常务委员会的监督"
-        }
-      ],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
-      "mappedTermsPresentButUnchecked": 3,
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "国务院对全国人民代表大会负责并报告工作；在全国人民代表大会闭会期间，对全国人民代表大会常务委员会负责并报告工作。"
-        },
-        {
-          "path": "2",
-          "quote": "国务院应当自觉接受全国人民代表大会及其常务委员会的监督。"
-        }
-      ]
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
     },
     {
       "law": "cn_02_007",
@@ -3622,157 +3494,21 @@
       "owners": [
         "CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 121,
-      "mapped": 82,
-      "extracted": 0,
+      "mapped": 121,
+      "extracted": 121,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 4,
-          "text": "国务院由"
-        },
-        {
-          "start": 44,
-          "end": 46,
-          "text": "组成"
-        },
-        {
-          "start": 48,
-          "end": 58,
-          "text": "国务院实行总理负责制"
-        },
-        {
-          "start": 59,
-          "end": 69,
-          "text": "总理领导国务院的工作"
-        },
-        {
-          "start": 71,
-          "end": 74,
-          "text": "副总理"
-        },
-        {
-          "start": 75,
-          "end": 85,
-          "text": "国务委员协助总理工作"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "unresolvedMappingPaths": [],
       "unresolvedMappingRanges": [],
-      "definiteOmissions": [
-        {
-          "path": "2",
-          "quote": "国务院实行总理负责制。总理领导国务院的工作。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 6,
-          "text": "国务院由总理"
-        },
-        {
-          "start": 7,
-          "end": 10,
-          "text": "副总理"
-        },
-        {
-          "start": 11,
-          "end": 15,
-          "text": "国务委员"
-        },
-        {
-          "start": 16,
-          "end": 20,
-          "text": "各部部长"
-        },
-        {
-          "start": 21,
-          "end": 27,
-          "text": "各委员会主任"
-        },
-        {
-          "start": 28,
-          "end": 36,
-          "text": "中国人民银行行长"
-        },
-        {
-          "start": 37,
-          "end": 40,
-          "text": "审计长"
-        },
-        {
-          "start": 41,
-          "end": 46,
-          "text": "秘书长组成"
-        },
-        {
-          "start": 48,
-          "end": 58,
-          "text": "国务院实行总理负责制"
-        },
-        {
-          "start": 59,
-          "end": 69,
-          "text": "总理领导国务院的工作"
-        },
-        {
-          "start": 71,
-          "end": 74,
-          "text": "副总理"
-        },
-        {
-          "start": 75,
-          "end": 85,
-          "text": "国务委员协助总理工作"
-        },
-        {
-          "start": 86,
-          "end": 98,
-          "text": "按照分工负责分管领域工作"
-        },
-        {
-          "start": 99,
-          "end": 104,
-          "text": "受总理委托"
-        },
-        {
-          "start": 105,
-          "end": 120,
-          "text": "负责其他方面的工作或者专项任务"
-        },
-        {
-          "start": 121,
-          "end": 127,
-          "text": "根据统一安排"
-        },
-        {
-          "start": 128,
-          "end": 139,
-          "text": "代表国务院进行外事活动"
-        }
-      ],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
-      "mappedTermsPresentButUnchecked": 10,
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "国务院由总理、副总理、国务委员、各部部长、各委员会主任、中国人民银行行长、审计长、秘书长组成。"
-        },
-        {
-          "path": "2",
-          "quote": "国务院实行总理负责制。总理领导国务院的工作。"
-        },
-        {
-          "path": "3",
-          "quote": "副总理、国务委员协助总理工作，按照分工负责分管领域工作；受总理委托，负责其他方面的工作或者专项任务；根据统一安排，代表国务院进行外事活动。"
-        }
-      ]
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
     },
     {
       "law": "cn_02_007",
@@ -3784,44 +3520,21 @@
       "owners": [
         "CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 17,
-      "mapped": 0,
-      "extracted": 0,
+      "mapped": 17,
+      "extracted": 17,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 17,
-          "text": "国务院行使宪法和有关法律规定的职权"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "unresolvedMappingPaths": [],
       "unresolvedMappingRanges": [],
-      "definiteOmissions": [
-        {
-          "path": "1",
-          "quote": "国务院行使宪法和有关法律规定的职权。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 17,
-          "text": "国务院行使宪法和有关法律规定的职权"
-        }
-      ],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
       "mappedTermsPresentButUnchecked": 0,
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "国务院行使宪法和有关法律规定的职权。"
-        }
-      ]
+      "uncheckedRecords": []
     },
     {
       "law": "cn_02_007",
@@ -3833,159 +3546,21 @@
       "owners": [
         "CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 117,
-      "mapped": 10,
-      "extracted": 0,
+      "mapped": 117,
+      "extracted": 117,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 22,
-          "text": "国务院实行国务院全体会议和国务院常务会议制度"
-        },
-        {
-          "start": 23,
-          "end": 40,
-          "text": "国务院全体会议由国务院全体成员组成"
-        },
-        {
-          "start": 41,
-          "end": 51,
-          "text": "国务院常务会议由总理"
-        },
-        {
-          "start": 64,
-          "end": 66,
-          "text": "组成"
-        },
-        {
-          "start": 67,
-          "end": 89,
-          "text": "总理召集和主持国务院全体会议和国务院常务会议"
-        },
-        {
-          "start": 90,
-          "end": 101,
-          "text": "国务院工作中的重大问题"
-        },
-        {
-          "start": 102,
-          "end": 125,
-          "text": "必须经国务院常务会议或者国务院全体会议讨论决定"
-        }
-      ],
-      "ambiguousSourceSpans": [
-        {
-          "start": 5,
-          "end": 12,
-          "text": "国务院全体会议"
-        },
-        {
-          "start": 13,
-          "end": 20,
-          "text": "国务院常务会议"
-        },
-        {
-          "start": 23,
-          "end": 30,
-          "text": "国务院全体会议"
-        },
-        {
-          "start": 41,
-          "end": 48,
-          "text": "国务院常务会议"
-        },
-        {
-          "start": 49,
-          "end": 51,
-          "text": "总理"
-        },
-        {
-          "start": 67,
-          "end": 69,
-          "text": "总理"
-        },
-        {
-          "start": 74,
-          "end": 81,
-          "text": "国务院全体会议"
-        },
-        {
-          "start": 82,
-          "end": 89,
-          "text": "国务院常务会议"
-        },
-        {
-          "start": 105,
-          "end": 112,
-          "text": "国务院常务会议"
-        },
-        {
-          "start": 114,
-          "end": 121,
-          "text": "国务院全体会议"
-        }
-      ],
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "unresolvedMappingPaths": [],
       "unresolvedMappingRanges": [],
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 22,
-          "text": "国务院实行国务院全体会议和国务院常务会议制度"
-        },
-        {
-          "start": 23,
-          "end": 40,
-          "text": "国务院全体会议由国务院全体成员组成"
-        },
-        {
-          "start": 41,
-          "end": 51,
-          "text": "国务院常务会议由总理"
-        },
-        {
-          "start": 52,
-          "end": 55,
-          "text": "副总理"
-        },
-        {
-          "start": 56,
-          "end": 60,
-          "text": "国务委员"
-        },
-        {
-          "start": 61,
-          "end": 66,
-          "text": "秘书长组成"
-        },
-        {
-          "start": 67,
-          "end": 89,
-          "text": "总理召集和主持国务院全体会议和国务院常务会议"
-        },
-        {
-          "start": 90,
-          "end": 101,
-          "text": "国务院工作中的重大问题"
-        },
-        {
-          "start": 102,
-          "end": 125,
-          "text": "必须经国务院常务会议或者国务院全体会议讨论决定"
-        }
-      ],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
-      "mappedTermsPresentButUnchecked": 3,
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "国务院实行国务院全体会议和国务院常务会议制度。国务院全体会议由国务院全体成员组成。国务院常务会议由总理、副总理、国务委员、秘书长组成。总理召集和主持国务院全体会议和国务院常务会议。国务院工作中的重大问题，必须经国务院常务会议或者国务院全体会议讨论决定。"
-        }
-      ]
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
     },
     {
       "law": "cn_02_007",
@@ -4024,63 +3599,21 @@
       "owners": [
         "CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 52,
-      "mapped": 47,
-      "extracted": 0,
+      "mapped": 52,
+      "extracted": 52,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 52,
-          "end": 57,
-          "text": "由总理签署"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "unresolvedMappingPaths": [],
       "unresolvedMappingRanges": [],
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 10,
-          "text": "国务院发布的行政法规"
-        },
-        {
-          "start": 11,
-          "end": 13,
-          "text": "决定"
-        },
-        {
-          "start": 14,
-          "end": 16,
-          "text": "命令"
-        },
-        {
-          "start": 17,
-          "end": 46,
-          "text": "向全国人民代表大会或者全国人民代表大会常务委员会提出的议案"
-        },
-        {
-          "start": 47,
-          "end": 51,
-          "text": "任免人员"
-        },
-        {
-          "start": 52,
-          "end": 57,
-          "text": "由总理签署"
-        }
-      ],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
-      "mappedTermsPresentButUnchecked": 3,
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "国务院发布的行政法规、决定、命令，向全国人民代表大会或者全国人民代表大会常务委员会提出的议案，任免人员，由总理签署。"
-        }
-      ]
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
     },
     {
       "law": "cn_02_011",
@@ -15596,6 +15129,32 @@
     {
       "law": "cn_03_004",
       "edition": "2020-11-11",
+      "article": 17,
+      "suffix": 0,
+      "snapshotSha256": "473bcbd334e559172779be038bb542590fb02f2cf48687fdb7478c66633c3507",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.CivilCommercial.IntellectualProperty.AudiovisualCopyright"
+      ],
+      "status": "complete",
+      "material": 152,
+      "mapped": 152,
+      "extracted": 152,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_03_004",
+      "edition": "2020-11-11",
       "article": 18,
       "suffix": 0,
       "snapshotSha256": "473bcbd334e559172779be038bb542590fb02f2cf48687fdb7478c66633c3507",
@@ -17991,6 +17550,84 @@
       "material": 119,
       "mapped": 119,
       "extracted": 119,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_03_016",
+      "edition": "2001-04-28",
+      "article": 35,
+      "suffix": 0,
+      "snapshotSha256": "2eef262c06575f6976f0b2a5514a0a33462bedbfd0aee631a02be9deff0c6e88",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.CivilCommercial.Trust.Compensation"
+      ],
+      "status": "complete",
+      "material": 87,
+      "mapped": 87,
+      "extracted": 87,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_03_016",
+      "edition": "2001-04-28",
+      "article": 36,
+      "suffix": 0,
+      "snapshotSha256": "2eef262c06575f6976f0b2a5514a0a33462bedbfd0aee631a02be9deff0c6e88",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.CivilCommercial.Trust.Compensation"
+      ],
+      "status": "complete",
+      "material": 69,
+      "mapped": 69,
+      "extracted": 69,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_03_016",
+      "edition": "2001-04-28",
+      "article": 37,
+      "suffix": 0,
+      "snapshotSha256": "2eef262c06575f6976f0b2a5514a0a33462bedbfd0aee631a02be9deff0c6e88",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.CivilCommercial.Trust.Compensation"
+      ],
+      "status": "complete",
+      "material": 104,
+      "mapped": 104,
+      "extracted": 104,
       "readableRecords": true,
       "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
@@ -49235,6 +48872,7 @@
       "snapshotSha256": "16177c00ef3b055257831a04cfdce4920eb6630d2ceceb012c35ca179e70e940",
       "currentSnapshot": true,
       "owners": [
+        "CnLaw.Semantics.Economic.GovernmentProcurement.MethodGrounds",
         "CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh3To4"
       ],
       "status": "complete",
@@ -49319,6 +48957,7 @@
       "snapshotSha256": "16177c00ef3b055257831a04cfdce4920eb6630d2ceceb012c35ca179e70e940",
       "currentSnapshot": true,
       "owners": [
+        "CnLaw.Semantics.Economic.GovernmentProcurement.MethodGrounds",
         "CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh3To4"
       ],
       "status": "complete",
@@ -49345,6 +48984,7 @@
       "snapshotSha256": "16177c00ef3b055257831a04cfdce4920eb6630d2ceceb012c35ca179e70e940",
       "currentSnapshot": true,
       "owners": [
+        "CnLaw.Semantics.Economic.GovernmentProcurement.MethodGrounds",
         "CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh3To4"
       ],
       "status": "complete",
@@ -49371,6 +49011,7 @@
       "snapshotSha256": "16177c00ef3b055257831a04cfdce4920eb6630d2ceceb012c35ca179e70e940",
       "currentSnapshot": true,
       "owners": [
+        "CnLaw.Semantics.Economic.GovernmentProcurement.MethodGrounds",
         "CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh3To4"
       ],
       "status": "complete",
@@ -49588,66 +49229,24 @@
       "snapshotSha256": "16177c00ef3b055257831a04cfdce4920eb6630d2ceceb012c35ca179e70e940",
       "currentSnapshot": true,
       "owners": [
+        "CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh3To4",
         "CnLaw.Semantics.Economic.GovernmentProcurementCompletion.GeneralPrinciplesAndOversight"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 55,
-      "mapped": 0,
-      "extracted": 0,
+      "mapped": 55,
+      "extracted": 55,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 11,
-          "text": "采取单一来源方式采购的"
-        },
-        {
-          "start": 12,
-          "end": 30,
-          "text": "采购人与供应商应当遵循本法规定的原则"
-        },
-        {
-          "start": 31,
-          "end": 57,
-          "text": "在保证采购项目质量和双方商定合理价格的基础上进行采购"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "unresolvedMappingPaths": [],
       "unresolvedMappingRanges": [],
-      "definiteOmissions": [
-        {
-          "path": "1",
-          "quote": "采取单一来源方式采购的，采购人与供应商应当遵循本法规定的原则，在保证采购项目质量和双方商定合理价格的基础上进行采购。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 11,
-          "text": "采取单一来源方式采购的"
-        },
-        {
-          "start": 12,
-          "end": 30,
-          "text": "采购人与供应商应当遵循本法规定的原则"
-        },
-        {
-          "start": 31,
-          "end": 57,
-          "text": "在保证采购项目质量和双方商定合理价格的基础上进行采购"
-        }
-      ],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
       "mappedTermsPresentButUnchecked": 0,
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "采取单一来源方式采购的，采购人与供应商应当遵循本法规定的原则，在保证采购项目质量和双方商定合理价格的基础上进行采购。"
-        }
-      ]
+      "uncheckedRecords": []
     },
     {
       "law": "cn_05_032",
@@ -54794,6 +54393,276 @@
     {
       "law": "cn_05_045",
       "edition": "2018-10-26",
+      "article": 11,
+      "suffix": 0,
+      "snapshotSha256": "5eb66cb2652e1de6322268c16083cf4fcbbc5d1127bda881352c89a0ebbbb1f7",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.Tourism.TravellerProtection"
+      ],
+      "status": "partial",
+      "material": 38,
+      "mapped": 10,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 12,
+          "end": 26,
+          "text": "等旅游者在旅游活动中依照法律"
+        },
+        {
+          "start": 27,
+          "end": 41,
+          "text": "法规和有关规定享受便利和优惠"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 3,
+          "text": "残疾人"
+        },
+        {
+          "start": 4,
+          "end": 7,
+          "text": "老年人"
+        },
+        {
+          "start": 8,
+          "end": 26,
+          "text": "未成年人等旅游者在旅游活动中依照法律"
+        },
+        {
+          "start": 27,
+          "end": 41,
+          "text": "法规和有关规定享受便利和优惠"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 3,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "残疾人、老年人、未成年人等旅游者在旅游活动中依照法律、法规和有关规定享受便利和优惠。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_045",
+      "edition": "2018-10-26",
+      "article": 12,
+      "suffix": 0,
+      "snapshotSha256": "5eb66cb2652e1de6322268c16083cf4fcbbc5d1127bda881352c89a0ebbbb1f7",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.Tourism.TravellerProtection"
+      ],
+      "status": "partial",
+      "material": 48,
+      "mapped": 0,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 6,
+          "text": "旅游者在人身"
+        },
+        {
+          "start": 7,
+          "end": 16,
+          "text": "财产安全遇有危险时"
+        },
+        {
+          "start": 17,
+          "end": 28,
+          "text": "有请求救助和保护的权利"
+        },
+        {
+          "start": 30,
+          "end": 35,
+          "text": "旅游者人身"
+        },
+        {
+          "start": 36,
+          "end": 43,
+          "text": "财产受到侵害的"
+        },
+        {
+          "start": 44,
+          "end": 54,
+          "text": "有依法获得赔偿的权利"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "旅游者在人身、财产安全遇有危险时，有请求救助和保护的权利。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "2",
+          "quote": "旅游者人身、财产受到侵害的，有依法获得赔偿的权利。",
+          "reason": "whole actual record lacks mapped material"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 6,
+          "text": "旅游者在人身"
+        },
+        {
+          "start": 7,
+          "end": 16,
+          "text": "财产安全遇有危险时"
+        },
+        {
+          "start": 17,
+          "end": 28,
+          "text": "有请求救助和保护的权利"
+        },
+        {
+          "start": 30,
+          "end": 35,
+          "text": "旅游者人身"
+        },
+        {
+          "start": 36,
+          "end": 43,
+          "text": "财产受到侵害的"
+        },
+        {
+          "start": 44,
+          "end": 54,
+          "text": "有依法获得赔偿的权利"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "旅游者在人身、财产安全遇有危险时，有请求救助和保护的权利。"
+        },
+        {
+          "path": "2",
+          "quote": "旅游者人身、财产受到侵害的，有依法获得赔偿的权利。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_045",
+      "edition": "2018-10-26",
+      "article": 13,
+      "suffix": 0,
+      "snapshotSha256": "5eb66cb2652e1de6322268c16083cf4fcbbc5d1127bda881352c89a0ebbbb1f7",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.Tourism.TravellerProtection"
+      ],
+      "status": "partial",
+      "material": 64,
+      "mapped": 0,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 24,
+          "text": "旅游者在旅游活动中应当遵守社会公共秩序和社会公德"
+        },
+        {
+          "start": 25,
+          "end": 34,
+          "text": "尊重当地的风俗习惯"
+        },
+        {
+          "start": 35,
+          "end": 44,
+          "text": "文化传统和宗教信仰"
+        },
+        {
+          "start": 45,
+          "end": 51,
+          "text": "爱护旅游资源"
+        },
+        {
+          "start": 52,
+          "end": 58,
+          "text": "保护生态环境"
+        },
+        {
+          "start": 59,
+          "end": 69,
+          "text": "遵守旅游文明行为规范"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "旅游者在旅游活动中应当遵守社会公共秩序和社会公德，尊重当地的风俗习惯、文化传统和宗教信仰，爱护旅游资源，保护生态环境，遵守旅游文明行为规范。",
+          "reason": "whole actual record lacks mapped material"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 24,
+          "text": "旅游者在旅游活动中应当遵守社会公共秩序和社会公德"
+        },
+        {
+          "start": 25,
+          "end": 34,
+          "text": "尊重当地的风俗习惯"
+        },
+        {
+          "start": 35,
+          "end": 44,
+          "text": "文化传统和宗教信仰"
+        },
+        {
+          "start": 45,
+          "end": 51,
+          "text": "爱护旅游资源"
+        },
+        {
+          "start": 52,
+          "end": 58,
+          "text": "保护生态环境"
+        },
+        {
+          "start": 59,
+          "end": 69,
+          "text": "遵守旅游文明行为规范"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "旅游者在旅游活动中应当遵守社会公共秩序和社会公德，尊重当地的风俗习惯、文化传统和宗教信仰，爱护旅游资源，保护生态环境，遵守旅游文明行为规范。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_045",
+      "edition": "2018-10-26",
       "article": 14,
       "suffix": 0,
       "snapshotSha256": "5eb66cb2652e1de6322268c16083cf4fcbbc5d1127bda881352c89a0ebbbb1f7",
@@ -54816,6 +54685,281 @@
       "normExtractionReview": [],
       "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
+    },
+    {
+      "law": "cn_05_045",
+      "edition": "2018-10-26",
+      "article": 15,
+      "suffix": 0,
+      "snapshotSha256": "5eb66cb2652e1de6322268c16083cf4fcbbc5d1127bda881352c89a0ebbbb1f7",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.Tourism.TravellerProtection"
+      ],
+      "status": "partial",
+      "material": 171,
+      "mapped": 0,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 5,
+          "text": "旅游者购买"
+        },
+        {
+          "start": 6,
+          "end": 13,
+          "text": "接受旅游服务时"
+        },
+        {
+          "start": 14,
+          "end": 40,
+          "text": "应当向旅游经营者如实告知与旅游活动相关的个人健康信息"
+        },
+        {
+          "start": 41,
+          "end": 55,
+          "text": "遵守旅游活动中的安全警示规定"
+        },
+        {
+          "start": 57,
+          "end": 88,
+          "text": "旅游者对国家应对重大突发事件暂时限制旅游活动的措施以及有关部门"
+        },
+        {
+          "start": 89,
+          "end": 112,
+          "text": "机构或者旅游经营者采取的安全防范和应急处置措施"
+        },
+        {
+          "start": 113,
+          "end": 119,
+          "text": "应当予以配合"
+        },
+        {
+          "start": 121,
+          "end": 132,
+          "text": "旅游者违反安全警示规定"
+        },
+        {
+          "start": 133,
+          "end": 157,
+          "text": "或者对国家应对重大突发事件暂时限制旅游活动的措施"
+        },
+        {
+          "start": 158,
+          "end": 174,
+          "text": "安全防范和应急处置措施不予配合的"
+        },
+        {
+          "start": 175,
+          "end": 183,
+          "text": "依法承担相应责任"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "旅游者购买、接受旅游服务时，应当向旅游经营者如实告知与旅游活动相关的个人健康信息，遵守旅游活动中的安全警示规定。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "2",
+          "quote": "旅游者对国家应对重大突发事件暂时限制旅游活动的措施以及有关部门、机构或者旅游经营者采取的安全防范和应急处置措施，应当予以配合。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "3",
+          "quote": "旅游者违反安全警示规定，或者对国家应对重大突发事件暂时限制旅游活动的措施、安全防范和应急处置措施不予配合的，依法承担相应责任。",
+          "reason": "whole actual record lacks mapped material"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 5,
+          "text": "旅游者购买"
+        },
+        {
+          "start": 6,
+          "end": 13,
+          "text": "接受旅游服务时"
+        },
+        {
+          "start": 14,
+          "end": 40,
+          "text": "应当向旅游经营者如实告知与旅游活动相关的个人健康信息"
+        },
+        {
+          "start": 41,
+          "end": 55,
+          "text": "遵守旅游活动中的安全警示规定"
+        },
+        {
+          "start": 57,
+          "end": 88,
+          "text": "旅游者对国家应对重大突发事件暂时限制旅游活动的措施以及有关部门"
+        },
+        {
+          "start": 89,
+          "end": 112,
+          "text": "机构或者旅游经营者采取的安全防范和应急处置措施"
+        },
+        {
+          "start": 113,
+          "end": 119,
+          "text": "应当予以配合"
+        },
+        {
+          "start": 121,
+          "end": 132,
+          "text": "旅游者违反安全警示规定"
+        },
+        {
+          "start": 133,
+          "end": 157,
+          "text": "或者对国家应对重大突发事件暂时限制旅游活动的措施"
+        },
+        {
+          "start": 158,
+          "end": 174,
+          "text": "安全防范和应急处置措施不予配合的"
+        },
+        {
+          "start": 175,
+          "end": 183,
+          "text": "依法承担相应责任"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "旅游者购买、接受旅游服务时，应当向旅游经营者如实告知与旅游活动相关的个人健康信息，遵守旅游活动中的安全警示规定。"
+        },
+        {
+          "path": "2",
+          "quote": "旅游者对国家应对重大突发事件暂时限制旅游活动的措施以及有关部门、机构或者旅游经营者采取的安全防范和应急处置措施，应当予以配合。"
+        },
+        {
+          "path": "3",
+          "quote": "旅游者违反安全警示规定，或者对国家应对重大突发事件暂时限制旅游活动的措施、安全防范和应急处置措施不予配合的，依法承担相应责任。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_045",
+      "edition": "2018-10-26",
+      "article": 16,
+      "suffix": 0,
+      "snapshotSha256": "5eb66cb2652e1de6322268c16083cf4fcbbc5d1127bda881352c89a0ebbbb1f7",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.Tourism.TravellerProtection"
+      ],
+      "status": "partial",
+      "material": 60,
+      "mapped": 0,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 14,
+          "text": "出境旅游者不得在境外非法滞留"
+        },
+        {
+          "start": 15,
+          "end": 29,
+          "text": "随团出境的旅游者不得擅自分团"
+        },
+        {
+          "start": 30,
+          "end": 32,
+          "text": "脱团"
+        },
+        {
+          "start": 34,
+          "end": 48,
+          "text": "入境旅游者不得在境内非法滞留"
+        },
+        {
+          "start": 49,
+          "end": 63,
+          "text": "随团入境的旅游者不得擅自分团"
+        },
+        {
+          "start": 64,
+          "end": 66,
+          "text": "脱团"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "出境旅游者不得在境外非法滞留，随团出境的旅游者不得擅自分团、脱团。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "2",
+          "quote": "入境旅游者不得在境内非法滞留，随团入境的旅游者不得擅自分团、脱团。",
+          "reason": "whole actual record lacks mapped material"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 14,
+          "text": "出境旅游者不得在境外非法滞留"
+        },
+        {
+          "start": 15,
+          "end": 29,
+          "text": "随团出境的旅游者不得擅自分团"
+        },
+        {
+          "start": 30,
+          "end": 32,
+          "text": "脱团"
+        },
+        {
+          "start": 34,
+          "end": 48,
+          "text": "入境旅游者不得在境内非法滞留"
+        },
+        {
+          "start": 49,
+          "end": 63,
+          "text": "随团入境的旅游者不得擅自分团"
+        },
+        {
+          "start": 64,
+          "end": 66,
+          "text": "脱团"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "出境旅游者不得在境外非法滞留，随团出境的旅游者不得擅自分团、脱团。"
+        },
+        {
+          "path": "2",
+          "quote": "入境旅游者不得在境内非法滞留，随团入境的旅游者不得擅自分团、脱团。"
+        }
+      ]
     },
     {
       "law": "cn_05_045",
@@ -54920,6 +55064,32 @@
       "material": 143,
       "mapped": 143,
       "extracted": 143,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_05_045",
+      "edition": "2018-10-26",
+      "article": 55,
+      "suffix": 0,
+      "snapshotSha256": "5eb66cb2652e1de6322268c16083cf4fcbbc5d1127bda881352c89a0ebbbb1f7",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.Tourism.BorderReporting"
+      ],
+      "status": "complete",
+      "material": 66,
+      "mapped": 66,
+      "extracted": 66,
       "readableRecords": true,
       "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
@@ -55214,6 +55384,1023 @@
       "material": 54,
       "mapped": 54,
       "extracted": 54,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_05_045",
+      "edition": "2018-10-26",
+      "article": 75,
+      "suffix": 0,
+      "snapshotSha256": "5eb66cb2652e1de6322268c16083cf4fcbbc5d1127bda881352c89a0ebbbb1f7",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.Tourism.SafetyResponse"
+      ],
+      "status": "partial",
+      "material": 130,
+      "mapped": 0,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 30,
+          "text": "住宿经营者应当按照旅游服务合同的约定为团队旅游者提供住宿服务"
+        },
+        {
+          "start": 31,
+          "end": 51,
+          "text": "住宿经营者未能按照旅游服务合同提供服务的"
+        },
+        {
+          "start": 52,
+          "end": 72,
+          "text": "应当为旅游者提供不低于原定标准的住宿服务"
+        },
+        {
+          "start": 73,
+          "end": 88,
+          "text": "因此增加的费用由住宿经营者承担"
+        },
+        {
+          "start": 89,
+          "end": 96,
+          "text": "但由于不可抗力"
+        },
+        {
+          "start": 97,
+          "end": 119,
+          "text": "政府因公共利益需要采取措施造成不能提供服务的"
+        },
+        {
+          "start": 120,
+          "end": 136,
+          "text": "住宿经营者应当协助安排旅游者住宿"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "住宿经营者应当按照旅游服务合同的约定为团队旅游者提供住宿服务",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "1",
+          "quote": "应当为旅游者提供不低于原定标准的住宿服务，因此增加的费用由住宿经营者承担",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "1",
+          "quote": "住宿经营者应当协助安排旅游者住宿",
+          "reason": "whole actual record lacks mapped material"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 30,
+          "text": "住宿经营者应当按照旅游服务合同的约定为团队旅游者提供住宿服务"
+        },
+        {
+          "start": 31,
+          "end": 51,
+          "text": "住宿经营者未能按照旅游服务合同提供服务的"
+        },
+        {
+          "start": 52,
+          "end": 72,
+          "text": "应当为旅游者提供不低于原定标准的住宿服务"
+        },
+        {
+          "start": 73,
+          "end": 88,
+          "text": "因此增加的费用由住宿经营者承担"
+        },
+        {
+          "start": 89,
+          "end": 96,
+          "text": "但由于不可抗力"
+        },
+        {
+          "start": 97,
+          "end": 119,
+          "text": "政府因公共利益需要采取措施造成不能提供服务的"
+        },
+        {
+          "start": 120,
+          "end": 136,
+          "text": "住宿经营者应当协助安排旅游者住宿"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "住宿经营者应当按照旅游服务合同的约定为团队旅游者提供住宿服务"
+        },
+        {
+          "path": "1",
+          "quote": "应当为旅游者提供不低于原定标准的住宿服务，因此增加的费用由住宿经营者承担"
+        },
+        {
+          "path": "1",
+          "quote": "住宿经营者应当协助安排旅游者住宿"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_045",
+      "edition": "2018-10-26",
+      "article": 77,
+      "suffix": 0,
+      "snapshotSha256": "5eb66cb2652e1de6322268c16083cf4fcbbc5d1127bda881352c89a0ebbbb1f7",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.Tourism.SafetyResponse"
+      ],
+      "status": "partial",
+      "material": 93,
+      "mapped": 0,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 17,
+          "text": "国家建立旅游目的地安全风险提示制度"
+        },
+        {
+          "start": 18,
+          "end": 39,
+          "text": "旅游目的地安全风险提示的级别划分和实施程序"
+        },
+        {
+          "start": 40,
+          "end": 58,
+          "text": "由国务院旅游主管部门会同有关部门制定"
+        },
+        {
+          "start": 60,
+          "end": 97,
+          "text": "县级以上人民政府及其有关部门应当将旅游安全作为突发事件监测和评估的重要内容"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "国家建立旅游目的地安全风险提示制度",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "1",
+          "quote": "旅游目的地安全风险提示的级别划分和实施程序，由国务院旅游主管部门会同有关部门制定",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "2",
+          "quote": "县级以上人民政府及其有关部门应当将旅游安全作为突发事件监测和评估的重要内容",
+          "reason": "whole actual record lacks mapped material"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 17,
+          "text": "国家建立旅游目的地安全风险提示制度"
+        },
+        {
+          "start": 18,
+          "end": 39,
+          "text": "旅游目的地安全风险提示的级别划分和实施程序"
+        },
+        {
+          "start": 40,
+          "end": 58,
+          "text": "由国务院旅游主管部门会同有关部门制定"
+        },
+        {
+          "start": 60,
+          "end": 97,
+          "text": "县级以上人民政府及其有关部门应当将旅游安全作为突发事件监测和评估的重要内容"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国家建立旅游目的地安全风险提示制度"
+        },
+        {
+          "path": "1",
+          "quote": "旅游目的地安全风险提示的级别划分和实施程序，由国务院旅游主管部门会同有关部门制定"
+        },
+        {
+          "path": "2",
+          "quote": "县级以上人民政府及其有关部门应当将旅游安全作为突发事件监测和评估的重要内容"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_045",
+      "edition": "2018-10-26",
+      "article": 78,
+      "suffix": 0,
+      "snapshotSha256": "5eb66cb2652e1de6322268c16083cf4fcbbc5d1127bda881352c89a0ebbbb1f7",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.Tourism.SafetyResponse"
+      ],
+      "status": "partial",
+      "material": 102,
+      "mapped": 0,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 29,
+          "text": "县级以上人民政府应当依法将旅游应急管理纳入政府应急管理体系"
+        },
+        {
+          "start": 30,
+          "end": 36,
+          "text": "制定应急预案"
+        },
+        {
+          "start": 37,
+          "end": 49,
+          "text": "建立旅游突发事件应对机制"
+        },
+        {
+          "start": 51,
+          "end": 58,
+          "text": "突发事件发生后"
+        },
+        {
+          "start": 59,
+          "end": 84,
+          "text": "当地人民政府及其有关部门和机构应当采取措施开展救援"
+        },
+        {
+          "start": 85,
+          "end": 108,
+          "text": "并协助旅游者返回出发地或者旅游者指定的合理地点"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "县级以上人民政府应当依法将旅游应急管理纳入政府应急管理体系，制定应急预案，建立旅游突发事件应对机制",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "2",
+          "quote": "突发事件发生后，当地人民政府及其有关部门和机构应当采取措施开展救援，并协助旅游者返回出发地或者旅游者指定的合理地点",
+          "reason": "whole actual record lacks mapped material"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 29,
+          "text": "县级以上人民政府应当依法将旅游应急管理纳入政府应急管理体系"
+        },
+        {
+          "start": 30,
+          "end": 36,
+          "text": "制定应急预案"
+        },
+        {
+          "start": 37,
+          "end": 49,
+          "text": "建立旅游突发事件应对机制"
+        },
+        {
+          "start": 51,
+          "end": 58,
+          "text": "突发事件发生后"
+        },
+        {
+          "start": 59,
+          "end": 84,
+          "text": "当地人民政府及其有关部门和机构应当采取措施开展救援"
+        },
+        {
+          "start": 85,
+          "end": 108,
+          "text": "并协助旅游者返回出发地或者旅游者指定的合理地点"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "县级以上人民政府应当依法将旅游应急管理纳入政府应急管理体系，制定应急预案，建立旅游突发事件应对机制"
+        },
+        {
+          "path": "2",
+          "quote": "突发事件发生后，当地人民政府及其有关部门和机构应当采取措施开展救援，并协助旅游者返回出发地或者旅游者指定的合理地点"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_045",
+      "edition": "2018-10-26",
+      "article": 79,
+      "suffix": 0,
+      "snapshotSha256": "5eb66cb2652e1de6322268c16083cf4fcbbc5d1127bda881352c89a0ebbbb1f7",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.Tourism.SafetyResponse"
+      ],
+      "status": "partial",
+      "material": 169,
+      "mapped": 0,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 27,
+          "text": "旅游经营者应当严格执行安全生产管理和消防安全管理的法律"
+        },
+        {
+          "start": 28,
+          "end": 35,
+          "text": "法规和国家标准"
+        },
+        {
+          "start": 36,
+          "end": 40,
+          "text": "行业标准"
+        },
+        {
+          "start": 41,
+          "end": 52,
+          "text": "具备相应的安全生产条件"
+        },
+        {
+          "start": 53,
+          "end": 69,
+          "text": "制定旅游者安全保护制度和应急预案"
+        },
+        {
+          "start": 71,
+          "end": 107,
+          "text": "旅游经营者应当对直接为旅游者提供服务的从业人员开展经常性应急救助技能培训"
+        },
+        {
+          "start": 108,
+          "end": 123,
+          "text": "对提供的产品和服务进行安全检验"
+        },
+        {
+          "start": 124,
+          "end": 129,
+          "text": "监测和评估"
+        },
+        {
+          "start": 130,
+          "end": 142,
+          "text": "采取必要措施防止危害发生"
+        },
+        {
+          "start": 144,
+          "end": 151,
+          "text": "旅游经营者组织"
+        },
+        {
+          "start": 152,
+          "end": 157,
+          "text": "接待老年人"
+        },
+        {
+          "start": 158,
+          "end": 162,
+          "text": "未成年人"
+        },
+        {
+          "start": 163,
+          "end": 170,
+          "text": "残疾人等旅游者"
+        },
+        {
+          "start": 171,
+          "end": 184,
+          "text": "应当采取相应的安全保障措施"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "旅游经营者应当严格执行安全生产管理和消防安全管理的法律、法规和国家标准、行业标准，具备相应的安全生产条件，制定旅游者安全保护制度和应急预案",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "2",
+          "quote": "旅游经营者应当对直接为旅游者提供服务的从业人员开展经常性应急救助技能培训，对提供的产品和服务进行安全检验、监测和评估，采取必要措施防止危害发生",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "3",
+          "quote": "旅游经营者组织、接待老年人、未成年人、残疾人等旅游者，应当采取相应的安全保障措施",
+          "reason": "whole actual record lacks mapped material"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 27,
+          "text": "旅游经营者应当严格执行安全生产管理和消防安全管理的法律"
+        },
+        {
+          "start": 28,
+          "end": 35,
+          "text": "法规和国家标准"
+        },
+        {
+          "start": 36,
+          "end": 40,
+          "text": "行业标准"
+        },
+        {
+          "start": 41,
+          "end": 52,
+          "text": "具备相应的安全生产条件"
+        },
+        {
+          "start": 53,
+          "end": 69,
+          "text": "制定旅游者安全保护制度和应急预案"
+        },
+        {
+          "start": 71,
+          "end": 107,
+          "text": "旅游经营者应当对直接为旅游者提供服务的从业人员开展经常性应急救助技能培训"
+        },
+        {
+          "start": 108,
+          "end": 123,
+          "text": "对提供的产品和服务进行安全检验"
+        },
+        {
+          "start": 124,
+          "end": 129,
+          "text": "监测和评估"
+        },
+        {
+          "start": 130,
+          "end": 142,
+          "text": "采取必要措施防止危害发生"
+        },
+        {
+          "start": 144,
+          "end": 151,
+          "text": "旅游经营者组织"
+        },
+        {
+          "start": 152,
+          "end": 157,
+          "text": "接待老年人"
+        },
+        {
+          "start": 158,
+          "end": 162,
+          "text": "未成年人"
+        },
+        {
+          "start": 163,
+          "end": 170,
+          "text": "残疾人等旅游者"
+        },
+        {
+          "start": 171,
+          "end": 184,
+          "text": "应当采取相应的安全保障措施"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "旅游经营者应当严格执行安全生产管理和消防安全管理的法律、法规和国家标准、行业标准，具备相应的安全生产条件，制定旅游者安全保护制度和应急预案"
+        },
+        {
+          "path": "2",
+          "quote": "旅游经营者应当对直接为旅游者提供服务的从业人员开展经常性应急救助技能培训，对提供的产品和服务进行安全检验、监测和评估，采取必要措施防止危害发生"
+        },
+        {
+          "path": "3",
+          "quote": "旅游经营者组织、接待老年人、未成年人、残疾人等旅游者，应当采取相应的安全保障措施"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_045",
+      "edition": "2018-10-26",
+      "article": 80,
+      "suffix": 0,
+      "snapshotSha256": "5eb66cb2652e1de6322268c16083cf4fcbbc5d1127bda881352c89a0ebbbb1f7",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.Tourism.SafetyResponse"
+      ],
+      "status": "partial",
+      "material": 112,
+      "mapped": 0,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 18,
+          "text": "旅游经营者应当就旅游活动中的下列事项"
+        },
+        {
+          "start": 19,
+          "end": 39,
+          "text": "以明示的方式事先向旅游者作出说明或者警示"
+        },
+        {
+          "start": 44,
+          "end": 52,
+          "text": "正确使用相关设施"
+        },
+        {
+          "start": 53,
+          "end": 58,
+          "text": "设备的方法"
+        },
+        {
+          "start": 63,
+          "end": 75,
+          "text": "必要的安全防范和应急措施"
+        },
+        {
+          "start": 80,
+          "end": 90,
+          "text": "未向旅游者开放的经营"
+        },
+        {
+          "start": 91,
+          "end": 98,
+          "text": "服务场所和设施"
+        },
+        {
+          "start": 99,
+          "end": 101,
+          "text": "设备"
+        },
+        {
+          "start": 106,
+          "end": 118,
+          "text": "不适宜参加相关活动的群体"
+        },
+        {
+          "start": 123,
+          "end": 132,
+          "text": "可能危及旅游者人身"
+        },
+        {
+          "start": 133,
+          "end": 142,
+          "text": "财产安全的其他情形"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "旅游经营者应当就旅游活动中的下列事项，以明示的方式事先向旅游者作出说明或者警示",
+          "reason": "whole actual record lacks mapped material"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 18,
+          "text": "旅游经营者应当就旅游活动中的下列事项"
+        },
+        {
+          "start": 19,
+          "end": 39,
+          "text": "以明示的方式事先向旅游者作出说明或者警示"
+        },
+        {
+          "start": 44,
+          "end": 52,
+          "text": "正确使用相关设施"
+        },
+        {
+          "start": 53,
+          "end": 58,
+          "text": "设备的方法"
+        },
+        {
+          "start": 63,
+          "end": 75,
+          "text": "必要的安全防范和应急措施"
+        },
+        {
+          "start": 80,
+          "end": 90,
+          "text": "未向旅游者开放的经营"
+        },
+        {
+          "start": 91,
+          "end": 98,
+          "text": "服务场所和设施"
+        },
+        {
+          "start": 99,
+          "end": 101,
+          "text": "设备"
+        },
+        {
+          "start": 106,
+          "end": 118,
+          "text": "不适宜参加相关活动的群体"
+        },
+        {
+          "start": 123,
+          "end": 132,
+          "text": "可能危及旅游者人身"
+        },
+        {
+          "start": 133,
+          "end": 142,
+          "text": "财产安全的其他情形"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "旅游经营者应当就旅游活动中的下列事项，以明示的方式事先向旅游者作出说明或者警示"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_045",
+      "edition": "2018-10-26",
+      "article": 81,
+      "suffix": 0,
+      "snapshotSha256": "5eb66cb2652e1de6322268c16083cf4fcbbc5d1127bda881352c89a0ebbbb1f7",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.Tourism.SafetyResponse"
+      ],
+      "status": "partial",
+      "material": 55,
+      "mapped": 0,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 15,
+          "text": "突发事件或者旅游安全事故发生后"
+        },
+        {
+          "start": 16,
+          "end": 37,
+          "text": "旅游经营者应当立即采取必要的救助和处置措施"
+        },
+        {
+          "start": 38,
+          "end": 46,
+          "text": "依法履行报告义务"
+        },
+        {
+          "start": 47,
+          "end": 58,
+          "text": "并对旅游者作出妥善安排"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "突发事件或者旅游安全事故发生后，旅游经营者应当立即采取必要的救助和处置措施，依法履行报告义务，并对旅游者作出妥善安排",
+          "reason": "whole actual record lacks mapped material"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 15,
+          "text": "突发事件或者旅游安全事故发生后"
+        },
+        {
+          "start": 16,
+          "end": 37,
+          "text": "旅游经营者应当立即采取必要的救助和处置措施"
+        },
+        {
+          "start": 38,
+          "end": 46,
+          "text": "依法履行报告义务"
+        },
+        {
+          "start": 47,
+          "end": 58,
+          "text": "并对旅游者作出妥善安排"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "突发事件或者旅游安全事故发生后，旅游经营者应当立即采取必要的救助和处置措施，依法履行报告义务，并对旅游者作出妥善安排"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_045",
+      "edition": "2018-10-26",
+      "article": 82,
+      "suffix": 0,
+      "snapshotSha256": "5eb66cb2652e1de6322268c16083cf4fcbbc5d1127bda881352c89a0ebbbb1f7",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.Tourism.SafetyResponse"
+      ],
+      "status": "partial",
+      "material": 109,
+      "mapped": 0,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 6,
+          "text": "旅游者在人身"
+        },
+        {
+          "start": 7,
+          "end": 16,
+          "text": "财产安全遇有危险时"
+        },
+        {
+          "start": 17,
+          "end": 26,
+          "text": "有权请求旅游经营者"
+        },
+        {
+          "start": 27,
+          "end": 42,
+          "text": "当地政府和相关机构进行及时救助"
+        },
+        {
+          "start": 44,
+          "end": 59,
+          "text": "中国出境旅游者在境外陷于困境时"
+        },
+        {
+          "start": 60,
+          "end": 85,
+          "text": "有权请求我国驻当地机构在其职责范围内给予协助和保护"
+        },
+        {
+          "start": 87,
+          "end": 104,
+          "text": "旅游者接受相关组织或者机构的救助后"
+        },
+        {
+          "start": 105,
+          "end": 118,
+          "text": "应当支付应由个人承担的费用"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "旅游者在人身、财产安全遇有危险时，有权请求旅游经营者、当地政府和相关机构进行及时救助",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "2",
+          "quote": "中国出境旅游者在境外陷于困境时，有权请求我国驻当地机构在其职责范围内给予协助和保护",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "3",
+          "quote": "旅游者接受相关组织或者机构的救助后，应当支付应由个人承担的费用",
+          "reason": "whole actual record lacks mapped material"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 6,
+          "text": "旅游者在人身"
+        },
+        {
+          "start": 7,
+          "end": 16,
+          "text": "财产安全遇有危险时"
+        },
+        {
+          "start": 17,
+          "end": 26,
+          "text": "有权请求旅游经营者"
+        },
+        {
+          "start": 27,
+          "end": 42,
+          "text": "当地政府和相关机构进行及时救助"
+        },
+        {
+          "start": 44,
+          "end": 59,
+          "text": "中国出境旅游者在境外陷于困境时"
+        },
+        {
+          "start": 60,
+          "end": 85,
+          "text": "有权请求我国驻当地机构在其职责范围内给予协助和保护"
+        },
+        {
+          "start": 87,
+          "end": 104,
+          "text": "旅游者接受相关组织或者机构的救助后"
+        },
+        {
+          "start": 105,
+          "end": 118,
+          "text": "应当支付应由个人承担的费用"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "旅游者在人身、财产安全遇有危险时，有权请求旅游经营者、当地政府和相关机构进行及时救助"
+        },
+        {
+          "path": "2",
+          "quote": "中国出境旅游者在境外陷于困境时，有权请求我国驻当地机构在其职责范围内给予协助和保护"
+        },
+        {
+          "path": "3",
+          "quote": "旅游者接受相关组织或者机构的救助后，应当支付应由个人承担的费用"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_045",
+      "edition": "2018-10-26",
+      "article": 9,
+      "suffix": 0,
+      "snapshotSha256": "5eb66cb2652e1de6322268c16083cf4fcbbc5d1127bda881352c89a0ebbbb1f7",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.Tourism.TravellerProtection"
+      ],
+      "status": "partial",
+      "material": 78,
+      "mapped": 0,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 16,
+          "text": "旅游者有权自主选择旅游产品和服务"
+        },
+        {
+          "start": 17,
+          "end": 33,
+          "text": "有权拒绝旅游经营者的强制交易行为"
+        },
+        {
+          "start": 35,
+          "end": 58,
+          "text": "旅游者有权知悉其购买的旅游产品和服务的真实情况"
+        },
+        {
+          "start": 60,
+          "end": 83,
+          "text": "旅游者有权要求旅游经营者按照约定提供产品和服务"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "旅游者有权自主选择旅游产品和服务，有权拒绝旅游经营者的强制交易行为。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "2",
+          "quote": "旅游者有权知悉其购买的旅游产品和服务的真实情况。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "3",
+          "quote": "旅游者有权要求旅游经营者按照约定提供产品和服务。",
+          "reason": "whole actual record lacks mapped material"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 16,
+          "text": "旅游者有权自主选择旅游产品和服务"
+        },
+        {
+          "start": 17,
+          "end": 33,
+          "text": "有权拒绝旅游经营者的强制交易行为"
+        },
+        {
+          "start": 35,
+          "end": 58,
+          "text": "旅游者有权知悉其购买的旅游产品和服务的真实情况"
+        },
+        {
+          "start": 60,
+          "end": 83,
+          "text": "旅游者有权要求旅游经营者按照约定提供产品和服务"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "旅游者有权自主选择旅游产品和服务，有权拒绝旅游经营者的强制交易行为。"
+        },
+        {
+          "path": "2",
+          "quote": "旅游者有权知悉其购买的旅游产品和服务的真实情况。"
+        },
+        {
+          "path": "3",
+          "quote": "旅游者有权要求旅游经营者按照约定提供产品和服务。"
+        }
+      ]
+    },
+    {
+      "law": "cn_05_045",
+      "edition": "2018-10-26",
+      "article": 99,
+      "suffix": 0,
+      "snapshotSha256": "5eb66cb2652e1de6322268c16083cf4fcbbc5d1127bda881352c89a0ebbbb1f7",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.Tourism.BorderReporting"
+      ],
+      "status": "complete",
+      "material": 108,
+      "mapped": 108,
+      "extracted": 108,
       "readableRecords": true,
       "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
@@ -64654,6 +65841,84 @@
       "uncheckedRecords": []
     },
     {
+      "law": "cn_06_007",
+      "edition": "2022-10-30",
+      "article": 74,
+      "suffix": 0,
+      "snapshotSha256": "afb17804a29d9909256c058410c163640f16c221aab466d1b44edb18400987aa",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels"
+      ],
+      "status": "complete",
+      "material": 60,
+      "mapped": 60,
+      "extracted": 60,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_06_007",
+      "edition": "2022-10-30",
+      "article": 75,
+      "suffix": 0,
+      "snapshotSha256": "afb17804a29d9909256c058410c163640f16c221aab466d1b44edb18400987aa",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels"
+      ],
+      "status": "complete",
+      "material": 185,
+      "mapped": 185,
+      "extracted": 185,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_06_007",
+      "edition": "2022-10-30",
+      "article": 78,
+      "suffix": 0,
+      "snapshotSha256": "afb17804a29d9909256c058410c163640f16c221aab466d1b44edb18400987aa",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels"
+      ],
+      "status": "complete",
+      "material": 41,
+      "mapped": 41,
+      "extracted": 41,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
       "law": "cn_06_008",
       "edition": "2009-08-27",
       "article": 12,
@@ -68528,6 +69793,142 @@
     {
       "law": "cn_06_020",
       "edition": "2018-12-29",
+      "article": 36,
+      "suffix": 0,
+      "snapshotSha256": "239711951ef56bb794d0e7cc05326474297648cfdff6cee576fecb0b5f9b3a96",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Social.WorkInjury.BenefitProcedure",
+        "CnLaw.Semantics.Social.WorkInjury.BenefitStages"
+      ],
+      "status": "complete",
+      "material": 73,
+      "mapped": 73,
+      "extracted": 73,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_06_020",
+      "edition": "2018-12-29",
+      "article": 37,
+      "suffix": 0,
+      "snapshotSha256": "239711951ef56bb794d0e7cc05326474297648cfdff6cee576fecb0b5f9b3a96",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Social.WorkInjury.BenefitStages"
+      ],
+      "status": "partial",
+      "material": 55,
+      "mapped": 0,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 20,
+          "text": "职工因下列情形之一导致本人在工作中伤亡的"
+        },
+        {
+          "start": 21,
+          "end": 27,
+          "text": "不认定为工伤"
+        },
+        {
+          "start": 32,
+          "end": 36,
+          "text": "故意犯罪"
+        },
+        {
+          "start": 41,
+          "end": 47,
+          "text": "醉酒或者吸毒"
+        },
+        {
+          "start": 52,
+          "end": 58,
+          "text": "自残或者自杀"
+        },
+        {
+          "start": 63,
+          "end": 65,
+          "text": "法律"
+        },
+        {
+          "start": 66,
+          "end": 77,
+          "text": "行政法规规定的其他情形"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "职工因下列情形之一导致本人在工作中伤亡的，不认定为工伤：",
+          "reason": "whole actual record lacks mapped material"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 20,
+          "text": "职工因下列情形之一导致本人在工作中伤亡的"
+        },
+        {
+          "start": 21,
+          "end": 27,
+          "text": "不认定为工伤"
+        },
+        {
+          "start": 32,
+          "end": 36,
+          "text": "故意犯罪"
+        },
+        {
+          "start": 41,
+          "end": 47,
+          "text": "醉酒或者吸毒"
+        },
+        {
+          "start": 52,
+          "end": 58,
+          "text": "自残或者自杀"
+        },
+        {
+          "start": 63,
+          "end": 65,
+          "text": "法律"
+        },
+        {
+          "start": 66,
+          "end": 77,
+          "text": "行政法规规定的其他情形"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "职工因下列情形之一导致本人在工作中伤亡的，不认定为工伤："
+        }
+      ]
+    },
+    {
+      "law": "cn_06_020",
+      "edition": "2018-12-29",
       "article": 41,
       "suffix": 0,
       "snapshotSha256": "239711951ef56bb794d0e7cc05326474297648cfdff6cee576fecb0b5f9b3a96",
@@ -68550,6 +69951,95 @@
       "normExtractionReview": [],
       "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
+    },
+    {
+      "law": "cn_06_020",
+      "edition": "2018-12-29",
+      "article": 43,
+      "suffix": 0,
+      "snapshotSha256": "239711951ef56bb794d0e7cc05326474297648cfdff6cee576fecb0b5f9b3a96",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Social.WorkInjury.BenefitStages"
+      ],
+      "status": "partial",
+      "material": 47,
+      "mapped": 0,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 12,
+          "text": "工伤职工有下列情形之一的"
+        },
+        {
+          "start": 13,
+          "end": 23,
+          "text": "停止享受工伤保险待遇"
+        },
+        {
+          "start": 28,
+          "end": 37,
+          "text": "丧失享受待遇条件的"
+        },
+        {
+          "start": 42,
+          "end": 53,
+          "text": "拒不接受劳动能力鉴定的"
+        },
+        {
+          "start": 58,
+          "end": 63,
+          "text": "拒绝治疗的"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "工伤职工有下列情形之一的，停止享受工伤保险待遇：",
+          "reason": "whole actual record lacks mapped material"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 12,
+          "text": "工伤职工有下列情形之一的"
+        },
+        {
+          "start": 13,
+          "end": 23,
+          "text": "停止享受工伤保险待遇"
+        },
+        {
+          "start": 28,
+          "end": 37,
+          "text": "丧失享受待遇条件的"
+        },
+        {
+          "start": 42,
+          "end": 53,
+          "text": "拒不接受劳动能力鉴定的"
+        },
+        {
+          "start": 58,
+          "end": 63,
+          "text": "拒绝治疗的"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "工伤职工有下列情形之一的，停止享受工伤保险待遇："
+        }
+      ]
     },
     {
       "law": "cn_06_021",
@@ -72066,6 +73556,574 @@
     {
       "law": "cn_07_011",
       "edition": "2018-10-26",
+      "article": 10,
+      "suffix": 0,
+      "snapshotSha256": "2361c2c8f5de69072f204823edb6116322b8381ee9d80fca20fedaa3a6089cf3",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Ecology.EnergyStandards.SupervisionAndLimits"
+      ],
+      "status": "partial",
+      "material": 159,
+      "mapped": 0,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 25,
+          "text": "国务院管理节能工作的部门主管全国的节能监督管理工作"
+        },
+        {
+          "start": 26,
+          "end": 52,
+          "text": "国务院有关部门在各自的职责范围内负责节能监督管理工作"
+        },
+        {
+          "start": 53,
+          "end": 71,
+          "text": "并接受国务院管理节能工作的部门的指导"
+        },
+        {
+          "start": 73,
+          "end": 111,
+          "text": "县级以上地方各级人民政府管理节能工作的部门负责本行政区域内的节能监督管理工作"
+        },
+        {
+          "start": 112,
+          "end": 147,
+          "text": "县级以上地方各级人民政府有关部门在各自的职责范围内负责节能监督管理工作"
+        },
+        {
+          "start": 148,
+          "end": 165,
+          "text": "并接受同级管理节能工作的部门的指导"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "国务院管理节能工作的部门主管全国的节能监督管理工作。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "1",
+          "quote": "国务院有关部门在各自的职责范围内负责节能监督管理工作，并接受国务院管理节能工作的部门的指导。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "2",
+          "quote": "县级以上地方各级人民政府管理节能工作的部门负责本行政区域内的节能监督管理工作。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "2",
+          "quote": "县级以上地方各级人民政府有关部门在各自的职责范围内负责节能监督管理工作，并接受同级管理节能工作的部门的指导。",
+          "reason": "whole actual record lacks mapped material"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 25,
+          "text": "国务院管理节能工作的部门主管全国的节能监督管理工作"
+        },
+        {
+          "start": 26,
+          "end": 52,
+          "text": "国务院有关部门在各自的职责范围内负责节能监督管理工作"
+        },
+        {
+          "start": 53,
+          "end": 71,
+          "text": "并接受国务院管理节能工作的部门的指导"
+        },
+        {
+          "start": 73,
+          "end": 111,
+          "text": "县级以上地方各级人民政府管理节能工作的部门负责本行政区域内的节能监督管理工作"
+        },
+        {
+          "start": 112,
+          "end": 147,
+          "text": "县级以上地方各级人民政府有关部门在各自的职责范围内负责节能监督管理工作"
+        },
+        {
+          "start": 148,
+          "end": 165,
+          "text": "并接受同级管理节能工作的部门的指导"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国务院管理节能工作的部门主管全国的节能监督管理工作。"
+        },
+        {
+          "path": "1",
+          "quote": "国务院有关部门在各自的职责范围内负责节能监督管理工作，并接受国务院管理节能工作的部门的指导。"
+        },
+        {
+          "path": "2",
+          "quote": "县级以上地方各级人民政府管理节能工作的部门负责本行政区域内的节能监督管理工作。"
+        },
+        {
+          "path": "2",
+          "quote": "县级以上地方各级人民政府有关部门在各自的职责范围内负责节能监督管理工作，并接受同级管理节能工作的部门的指导。"
+        }
+      ]
+    },
+    {
+      "law": "cn_07_011",
+      "edition": "2018-10-26",
+      "article": 12,
+      "suffix": 0,
+      "snapshotSha256": "2361c2c8f5de69072f204823edb6116322b8381ee9d80fca20fedaa3a6089cf3",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Ecology.EnergyStandards.SupervisionAndLimits"
+      ],
+      "status": "partial",
+      "material": 89,
+      "mapped": 0,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 33,
+          "text": "县级以上人民政府管理节能工作的部门和有关部门应当在各自的职责范围内"
+        },
+        {
+          "start": 34,
+          "end": 41,
+          "text": "加强对节能法律"
+        },
+        {
+          "start": 42,
+          "end": 58,
+          "text": "法规和节能标准执行情况的监督检查"
+        },
+        {
+          "start": 59,
+          "end": 69,
+          "text": "依法查处违法用能行为"
+        },
+        {
+          "start": 71,
+          "end": 94,
+          "text": "履行节能监督管理职责不得向监督管理对象收取费用"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "县级以上人民政府管理节能工作的部门和有关部门应当在各自的职责范围内，加强对节能法律、法规和节能标准执行情况的监督检查，依法查处违法用能行为。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "2",
+          "quote": "履行节能监督管理职责不得向监督管理对象收取费用。",
+          "reason": "whole actual record lacks mapped material"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 33,
+          "text": "县级以上人民政府管理节能工作的部门和有关部门应当在各自的职责范围内"
+        },
+        {
+          "start": 34,
+          "end": 41,
+          "text": "加强对节能法律"
+        },
+        {
+          "start": 42,
+          "end": 58,
+          "text": "法规和节能标准执行情况的监督检查"
+        },
+        {
+          "start": 59,
+          "end": 69,
+          "text": "依法查处违法用能行为"
+        },
+        {
+          "start": 71,
+          "end": 94,
+          "text": "履行节能监督管理职责不得向监督管理对象收取费用"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "县级以上人民政府管理节能工作的部门和有关部门应当在各自的职责范围内，加强对节能法律、法规和节能标准执行情况的监督检查，依法查处违法用能行为。"
+        },
+        {
+          "path": "2",
+          "quote": "履行节能监督管理职责不得向监督管理对象收取费用。"
+        }
+      ]
+    },
+    {
+      "law": "cn_07_011",
+      "edition": "2018-10-26",
+      "article": 13,
+      "suffix": 0,
+      "snapshotSha256": "2361c2c8f5de69072f204823edb6116322b8381ee9d80fca20fedaa3a6089cf3",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Ecology.EnergyStandards.SupervisionAndLimits"
+      ],
+      "status": "partial",
+      "material": 207,
+      "mapped": 0,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 38,
+          "text": "国务院标准化主管部门和国务院有关部门依法组织制定并适时修订有关节能的国家标准"
+        },
+        {
+          "start": 39,
+          "end": 43,
+          "text": "行业标准"
+        },
+        {
+          "start": 44,
+          "end": 54,
+          "text": "建立健全节能标准体系"
+        },
+        {
+          "start": 56,
+          "end": 98,
+          "text": "国务院标准化主管部门会同国务院管理节能工作的部门和国务院有关部门制定强制性的用能产品"
+        },
+        {
+          "start": 99,
+          "end": 130,
+          "text": "设备能源效率标准和生产过程中耗能高的产品的单位产品能耗限额标准"
+        },
+        {
+          "start": 132,
+          "end": 146,
+          "text": "国家鼓励企业制定严于国家标准"
+        },
+        {
+          "start": 147,
+          "end": 158,
+          "text": "行业标准的企业节能标准"
+        },
+        {
+          "start": 160,
+          "end": 161,
+          "text": "省"
+        },
+        {
+          "start": 162,
+          "end": 165,
+          "text": "自治区"
+        },
+        {
+          "start": 166,
+          "end": 180,
+          "text": "直辖市制定严于强制性国家标准"
+        },
+        {
+          "start": 181,
+          "end": 192,
+          "text": "行业标准的地方节能标准"
+        },
+        {
+          "start": 193,
+          "end": 195,
+          "text": "由省"
+        },
+        {
+          "start": 196,
+          "end": 199,
+          "text": "自治区"
+        },
+        {
+          "start": 200,
+          "end": 214,
+          "text": "直辖市人民政府报经国务院批准"
+        },
+        {
+          "start": 215,
+          "end": 224,
+          "text": "本法另有规定的除外"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "国务院标准化主管部门和国务院有关部门依法组织制定并适时修订有关节能的国家标准、行业标准，建立健全节能标准体系。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "2",
+          "quote": "国务院标准化主管部门会同国务院管理节能工作的部门和国务院有关部门制定强制性的用能产品、设备能源效率标准和生产过程中耗能高的产品的单位产品能耗限额标准。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "3",
+          "quote": "国家鼓励企业制定严于国家标准、行业标准的企业节能标准。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "4",
+          "quote": "省、自治区、直辖市制定严于强制性国家标准、行业标准的地方节能标准，由省、自治区、直辖市人民政府报经国务院批准；本法另有规定的除外。",
+          "reason": "whole actual record lacks mapped material"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 38,
+          "text": "国务院标准化主管部门和国务院有关部门依法组织制定并适时修订有关节能的国家标准"
+        },
+        {
+          "start": 39,
+          "end": 43,
+          "text": "行业标准"
+        },
+        {
+          "start": 44,
+          "end": 54,
+          "text": "建立健全节能标准体系"
+        },
+        {
+          "start": 56,
+          "end": 98,
+          "text": "国务院标准化主管部门会同国务院管理节能工作的部门和国务院有关部门制定强制性的用能产品"
+        },
+        {
+          "start": 99,
+          "end": 130,
+          "text": "设备能源效率标准和生产过程中耗能高的产品的单位产品能耗限额标准"
+        },
+        {
+          "start": 132,
+          "end": 146,
+          "text": "国家鼓励企业制定严于国家标准"
+        },
+        {
+          "start": 147,
+          "end": 158,
+          "text": "行业标准的企业节能标准"
+        },
+        {
+          "start": 160,
+          "end": 161,
+          "text": "省"
+        },
+        {
+          "start": 162,
+          "end": 165,
+          "text": "自治区"
+        },
+        {
+          "start": 166,
+          "end": 180,
+          "text": "直辖市制定严于强制性国家标准"
+        },
+        {
+          "start": 181,
+          "end": 192,
+          "text": "行业标准的地方节能标准"
+        },
+        {
+          "start": 193,
+          "end": 195,
+          "text": "由省"
+        },
+        {
+          "start": 196,
+          "end": 199,
+          "text": "自治区"
+        },
+        {
+          "start": 200,
+          "end": 214,
+          "text": "直辖市人民政府报经国务院批准"
+        },
+        {
+          "start": 215,
+          "end": 224,
+          "text": "本法另有规定的除外"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国务院标准化主管部门和国务院有关部门依法组织制定并适时修订有关节能的国家标准、行业标准，建立健全节能标准体系。"
+        },
+        {
+          "path": "2",
+          "quote": "国务院标准化主管部门会同国务院管理节能工作的部门和国务院有关部门制定强制性的用能产品、设备能源效率标准和生产过程中耗能高的产品的单位产品能耗限额标准。"
+        },
+        {
+          "path": "3",
+          "quote": "国家鼓励企业制定严于国家标准、行业标准的企业节能标准。"
+        },
+        {
+          "path": "4",
+          "quote": "省、自治区、直辖市制定严于强制性国家标准、行业标准的地方节能标准，由省、自治区、直辖市人民政府报经国务院批准；本法另有规定的除外。"
+        }
+      ]
+    },
+    {
+      "law": "cn_07_011",
+      "edition": "2018-10-26",
+      "article": 14,
+      "suffix": 0,
+      "snapshotSha256": "2361c2c8f5de69072f204823edb6116322b8381ee9d80fca20fedaa3a6089cf3",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Ecology.EnergyStandards.SupervisionAndLimits"
+      ],
+      "status": "partial",
+      "material": 110,
+      "mapped": 0,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 9,
+          "text": "建筑节能的国家标准"
+        },
+        {
+          "start": 10,
+          "end": 28,
+          "text": "行业标准由国务院建设主管部门组织制定"
+        },
+        {
+          "start": 29,
+          "end": 38,
+          "text": "并依照法定程序发布"
+        },
+        {
+          "start": 40,
+          "end": 41,
+          "text": "省"
+        },
+        {
+          "start": 42,
+          "end": 45,
+          "text": "自治区"
+        },
+        {
+          "start": 46,
+          "end": 69,
+          "text": "直辖市人民政府建设主管部门可以根据本地实际情况"
+        },
+        {
+          "start": 70,
+          "end": 93,
+          "text": "制定严于国家标准或者行业标准的地方建筑节能标准"
+        },
+        {
+          "start": 94,
+          "end": 118,
+          "text": "并报国务院标准化主管部门和国务院建设主管部门备案"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "建筑节能的国家标准、行业标准由国务院建设主管部门组织制定，并依照法定程序发布。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "2",
+          "quote": "省、自治区、直辖市人民政府建设主管部门可以根据本地实际情况，制定严于国家标准或者行业标准的地方建筑节能标准，并报国务院标准化主管部门和国务院建设主管部门备案。",
+          "reason": "whole actual record lacks mapped material"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 9,
+          "text": "建筑节能的国家标准"
+        },
+        {
+          "start": 10,
+          "end": 28,
+          "text": "行业标准由国务院建设主管部门组织制定"
+        },
+        {
+          "start": 29,
+          "end": 38,
+          "text": "并依照法定程序发布"
+        },
+        {
+          "start": 40,
+          "end": 41,
+          "text": "省"
+        },
+        {
+          "start": 42,
+          "end": 45,
+          "text": "自治区"
+        },
+        {
+          "start": 46,
+          "end": 69,
+          "text": "直辖市人民政府建设主管部门可以根据本地实际情况"
+        },
+        {
+          "start": 70,
+          "end": 93,
+          "text": "制定严于国家标准或者行业标准的地方建筑节能标准"
+        },
+        {
+          "start": 94,
+          "end": 118,
+          "text": "并报国务院标准化主管部门和国务院建设主管部门备案"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "建筑节能的国家标准、行业标准由国务院建设主管部门组织制定，并依照法定程序发布。"
+        },
+        {
+          "path": "2",
+          "quote": "省、自治区、直辖市人民政府建设主管部门可以根据本地实际情况，制定严于国家标准或者行业标准的地方建筑节能标准，并报国务院标准化主管部门和国务院建设主管部门备案。"
+        }
+      ]
+    },
+    {
+      "law": "cn_07_011",
+      "edition": "2018-10-26",
       "article": 15,
       "suffix": 0,
       "snapshotSha256": "2361c2c8f5de69072f204823edb6116322b8381ee9d80fca20fedaa3a6089cf3",
@@ -72132,6 +74190,284 @@
       ],
       "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
+    },
+    {
+      "law": "cn_07_011",
+      "edition": "2018-10-26",
+      "article": 16,
+      "suffix": 0,
+      "snapshotSha256": "2361c2c8f5de69072f204823edb6116322b8381ee9d80fca20fedaa3a6089cf3",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Ecology.EnergyStandards.SupervisionAndLimits"
+      ],
+      "status": "partial",
+      "material": 178,
+      "mapped": 0,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 15,
+          "text": "国家对落后的耗能过高的用能产品"
+        },
+        {
+          "start": 16,
+          "end": 29,
+          "text": "设备和生产工艺实行淘汰制度"
+        },
+        {
+          "start": 30,
+          "end": 37,
+          "text": "淘汰的用能产品"
+        },
+        {
+          "start": 38,
+          "end": 40,
+          "text": "设备"
+        },
+        {
+          "start": 41,
+          "end": 53,
+          "text": "生产工艺的目录和实施办法"
+        },
+        {
+          "start": 54,
+          "end": 81,
+          "text": "由国务院管理节能工作的部门会同国务院有关部门制定并公布"
+        },
+        {
+          "start": 83,
+          "end": 99,
+          "text": "生产过程中耗能高的产品的生产单位"
+        },
+        {
+          "start": 100,
+          "end": 114,
+          "text": "应当执行单位产品能耗限额标准"
+        },
+        {
+          "start": 115,
+          "end": 135,
+          "text": "对超过单位产品能耗限额标准用能的生产单位"
+        },
+        {
+          "start": 136,
+          "end": 162,
+          "text": "由管理节能工作的部门按照国务院规定的权限责令限期治理"
+        },
+        {
+          "start": 164,
+          "end": 173,
+          "text": "对高耗能的特种设备"
+        },
+        {
+          "start": 174,
+          "end": 191,
+          "text": "按照国务院的规定实行节能审查和监管"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "国家对落后的耗能过高的用能产品、设备和生产工艺实行淘汰制度。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "1",
+          "quote": "淘汰的用能产品、设备、生产工艺的目录和实施办法，由国务院管理节能工作的部门会同国务院有关部门制定并公布。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "2",
+          "quote": "生产过程中耗能高的产品的生产单位，应当执行单位产品能耗限额标准。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "2",
+          "quote": "对超过单位产品能耗限额标准用能的生产单位，由管理节能工作的部门按照国务院规定的权限责令限期治理。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "3",
+          "quote": "对高耗能的特种设备，按照国务院的规定实行节能审查和监管。",
+          "reason": "whole actual record lacks mapped material"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 15,
+          "text": "国家对落后的耗能过高的用能产品"
+        },
+        {
+          "start": 16,
+          "end": 29,
+          "text": "设备和生产工艺实行淘汰制度"
+        },
+        {
+          "start": 30,
+          "end": 37,
+          "text": "淘汰的用能产品"
+        },
+        {
+          "start": 38,
+          "end": 40,
+          "text": "设备"
+        },
+        {
+          "start": 41,
+          "end": 53,
+          "text": "生产工艺的目录和实施办法"
+        },
+        {
+          "start": 54,
+          "end": 81,
+          "text": "由国务院管理节能工作的部门会同国务院有关部门制定并公布"
+        },
+        {
+          "start": 83,
+          "end": 99,
+          "text": "生产过程中耗能高的产品的生产单位"
+        },
+        {
+          "start": 100,
+          "end": 114,
+          "text": "应当执行单位产品能耗限额标准"
+        },
+        {
+          "start": 115,
+          "end": 135,
+          "text": "对超过单位产品能耗限额标准用能的生产单位"
+        },
+        {
+          "start": 136,
+          "end": 162,
+          "text": "由管理节能工作的部门按照国务院规定的权限责令限期治理"
+        },
+        {
+          "start": 164,
+          "end": 173,
+          "text": "对高耗能的特种设备"
+        },
+        {
+          "start": 174,
+          "end": 191,
+          "text": "按照国务院的规定实行节能审查和监管"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国家对落后的耗能过高的用能产品、设备和生产工艺实行淘汰制度。"
+        },
+        {
+          "path": "1",
+          "quote": "淘汰的用能产品、设备、生产工艺的目录和实施办法，由国务院管理节能工作的部门会同国务院有关部门制定并公布。"
+        },
+        {
+          "path": "2",
+          "quote": "生产过程中耗能高的产品的生产单位，应当执行单位产品能耗限额标准。"
+        },
+        {
+          "path": "2",
+          "quote": "对超过单位产品能耗限额标准用能的生产单位，由管理节能工作的部门按照国务院规定的权限责令限期治理。"
+        },
+        {
+          "path": "3",
+          "quote": "对高耗能的特种设备，按照国务院的规定实行节能审查和监管。"
+        }
+      ]
+    },
+    {
+      "law": "cn_07_011",
+      "edition": "2018-10-26",
+      "article": 17,
+      "suffix": 0,
+      "snapshotSha256": "2361c2c8f5de69072f204823edb6116322b8381ee9d80fca20fedaa3a6089cf3",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Ecology.EnergyStandards.SupervisionAndLimits"
+      ],
+      "status": "partial",
+      "material": 54,
+      "mapped": 14,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 4,
+          "text": "禁止生产"
+        },
+        {
+          "start": 5,
+          "end": 7,
+          "text": "进口"
+        },
+        {
+          "start": 8,
+          "end": 31,
+          "text": "销售国家明令淘汰或者不符合强制性能源效率标准的"
+        },
+        {
+          "start": 39,
+          "end": 50,
+          "text": "禁止使用国家明令淘汰的"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 4,
+          "text": "禁止生产"
+        },
+        {
+          "start": 5,
+          "end": 7,
+          "text": "进口"
+        },
+        {
+          "start": 8,
+          "end": 35,
+          "text": "销售国家明令淘汰或者不符合强制性能源效率标准的用能产品"
+        },
+        {
+          "start": 36,
+          "end": 38,
+          "text": "设备"
+        },
+        {
+          "start": 39,
+          "end": 54,
+          "text": "禁止使用国家明令淘汰的用能设备"
+        },
+        {
+          "start": 55,
+          "end": 59,
+          "text": "生产工艺"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 4,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "禁止生产、进口、销售国家明令淘汰或者不符合强制性能源效率标准的用能产品、设备；禁止使用国家明令淘汰的用能设备、生产工艺。"
+        }
+      ]
     },
     {
       "law": "cn_07_011",
@@ -73156,6 +75492,110 @@
       "material": 184,
       "mapped": 184,
       "extracted": 184,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_07_011",
+      "edition": "2018-10-26",
+      "article": 69,
+      "suffix": 0,
+      "snapshotSha256": "2361c2c8f5de69072f204823edb6116322b8381ee9d80fca20fedaa3a6089cf3",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Ecology.EnergySaving.MarketUseAndQuotaLiability"
+      ],
+      "status": "complete",
+      "material": 67,
+      "mapped": 67,
+      "extracted": 67,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_07_011",
+      "edition": "2018-10-26",
+      "article": 70,
+      "suffix": 0,
+      "snapshotSha256": "2361c2c8f5de69072f204823edb6116322b8381ee9d80fca20fedaa3a6089cf3",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Ecology.EnergySaving.MarketUseAndQuotaLiability"
+      ],
+      "status": "complete",
+      "material": 94,
+      "mapped": 94,
+      "extracted": 94,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_07_011",
+      "edition": "2018-10-26",
+      "article": 71,
+      "suffix": 0,
+      "snapshotSha256": "2361c2c8f5de69072f204823edb6116322b8381ee9d80fca20fedaa3a6089cf3",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Ecology.EnergySaving.MarketUseAndQuotaLiability"
+      ],
+      "status": "complete",
+      "material": 98,
+      "mapped": 98,
+      "extracted": 98,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_07_011",
+      "edition": "2018-10-26",
+      "article": 72,
+      "suffix": 0,
+      "snapshotSha256": "2361c2c8f5de69072f204823edb6116322b8381ee9d80fca20fedaa3a6089cf3",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Ecology.EnergySaving.MarketUseAndQuotaLiability"
+      ],
+      "status": "complete",
+      "material": 87,
+      "mapped": 87,
+      "extracted": 87,
       "readableRecords": true,
       "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
@@ -74927,6 +77367,32 @@
     {
       "law": "cn_07_022",
       "edition": "2022-10-30",
+      "article": 111,
+      "suffix": 0,
+      "snapshotSha256": "7fe10d2efec30936358afd4c1285ab1c2614d3c15c674463c27e1e13a95916c6",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Ecology.YellowRiver.EcologicalDispatch"
+      ],
+      "status": "complete",
+      "material": 91,
+      "mapped": 91,
+      "extracted": 91,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_07_022",
+      "edition": "2022-10-30",
       "article": 116,
       "suffix": 0,
       "snapshotSha256": "7fe10d2efec30936358afd4c1285ab1c2614d3c15c674463c27e1e13a95916c6",
@@ -74990,6 +77456,32 @@
       "material": 258,
       "mapped": 258,
       "extracted": 258,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_07_022",
+      "edition": "2022-10-30",
+      "article": 37,
+      "suffix": 0,
+      "snapshotSha256": "7fe10d2efec30936358afd4c1285ab1c2614d3c15c674463c27e1e13a95916c6",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Ecology.YellowRiver.EcologicalDispatch"
+      ],
+      "status": "complete",
+      "material": 303,
+      "mapped": 303,
+      "extracted": 303,
       "readableRecords": true,
       "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
@@ -77794,16 +80286,16 @@
     }
   ],
   "summary": {
-    "covered": 1314,
+    "covered": 1349,
     "total": 23249,
-    "observedConclusions": 1938
+    "observedConclusions": 1985
   },
   "lawFingerprints": {
     "cn_01_001@2018-03-11": "639448587077308f2c5856a2bcb06d4ab54f7bbabab9e368a747c1988c51f7d3",
     "cn_02_001@2022-03-11": "772df8d4be73d6af0f718a9c1f48e8bf84d610930beabc5fb4ab1804a210a42f",
     "cn_02_002@2020-10-17": "d490d969e3f34cefac636805487a3b58ed0aa973fe419e0497af1b1d29f13fb0",
     "cn_02_005@1980-09-10": "2e1152963bdcede2e87c886d05b32b67042b00877498c88d2812197dc9e88b3d",
-    "cn_02_007@2024-03-11": "d573d0258e0ad49e211194bc5dd9a59ae6fc04797f33f6fd5b7dd1cdabd4b4bb",
+    "cn_02_007@2024-03-11": "444e2776a8fe4ade20f7f6be3875fdcc55dcf41166a7f5df5033472e183c8294",
     "cn_02_011@1986-09-05": "ec93f529c402f80fbf85e2b900bcb986a2b3d942a66ce583b617175e92630aca",
     "cn_02_012@2022-06-24": "fabe3ddcac1bb568c709f3de3cca2e4e59cfc665c8719c5ad8b10e1cf3bb7b85",
     "cn_02_015@2009-08-27": "a2dd47ea50d7003f09163477e2b68b4eed63e5d2cab597097ceedf9d918bf1bc",
@@ -77822,12 +80314,12 @@
     "cn_02_055@2026-03-12": "ab4c24a1865212e88aa70bc2a31266725bd78cb3cd6ce1bc96a1c7db276c6c90",
     "cn_02_056@2026-03-12": "68634618a5f850ef46b79fcb9fae7918164fa5d47162e90a9ab9004fb91e3df1",
     "cn_03_001@2020-05-28": "6ee0af03a42370e30666e9842d43c45a5f521422239a88c2346076494a32ff68",
-    "cn_03_004@2020-11-11": "a60b3306f443754b663a13daa65b968fb8bcca3d86e74410f76eed1292117034",
+    "cn_03_004@2020-11-11": "b3ffab29959ceae887dd035ee05ac7eaa86dc75e4b876169022a68a4863fd994",
     "cn_03_006@2013-10-25": "02692ac08684e95056600f7d4db680296a71e81288a94b017c361e66b5f763cc",
-    "cn_03_007@2023-12-29": "26dc1d80995782cabdd4d8c35b80d199cc3d947c5394a64a732297ff9e42ba77",
+    "cn_03_007@2023-12-29": "f4dd5f4d4dcaf9bb0c1879ec3a4464536b6e2750c4490a32756f315d6e8b55da",
     "cn_03_009@2004-08-28": "e1aae82955f1b2a31fd189e9a63591c416890e120bb667650c921e42315c3eee",
     "cn_03_014@1999-08-30": "908d329d4c21ddb11f89a604cde651dca29581c0a7b1e614bfbd6a9306afbb67",
-    "cn_03_016@2001-04-28": "6a2c58e4d9b9f741630265a4b92176db91dc2e709bd92d1b1998eb6af9cdaf08",
+    "cn_03_016@2001-04-28": "f88b47633aabe7b2fa43ede4e7c99f5f08a08b5e546681c217f5e4a907ca5ddd",
     "cn_03_019@2019-04-23": "1d3a755c793477eb4d03cc2c89106778a89bcb47a65850b39cdba2b43e6f1924",
     "cn_03_023@2022-04-20": "dfd4a34c0bfc37b25e0cb3422613393f2fb4be59568b7306e24bf1be1bbded98",
     "cn_04_004@2024-11-08": "cb80bfb15e3f16c4143c00710a09ef350bf21fa05be684b377ecdb1a5328f2c8",
@@ -77879,34 +80371,34 @@
     "cn_05_003@2024-09-13": "5394ea58efbae6d4a8a1f146c16443bd464d4e78893427ef1112b40070342b60",
     "cn_05_005@2018-10-26": "fb89c40493600737c96761fefdbe2fc91024c47f2c9fbb6619a21bc48629262f",
     "cn_05_008@2021-04-29": "78aeeef3548c0bdc7ed11453f4c1f971d5f01046ac1aa4f91617f928293d26ba",
-    "cn_05_009@2015-04-24": "6be9c31ac9c492e1b6dddf756a05380e7c998d9fbd948c349979bb5faa05e5f6",
-    "cn_05_011@2009-08-27": "5ed96e98e427c657e3f7b398b5d0ff1ebcdbe7b3b5475cc493ba9aaf29c50ff6",
-    "cn_05_013@2018-12-29": "e1aaa4b72c094c8d2d2f6d3ca01f8442f241315fa60e225b53be26ce0043ce8d",
-    "cn_05_020@2025-12-27": "b612f9591e22eb63e24d7bc448004acb35fbbc404065761d08ad807e28f9d876",
+    "cn_05_009@2015-04-24": "9b56d84632c0ac156fe9025d96724de26e4caea0be0837328355d4866fdf32d4",
+    "cn_05_011@2009-08-27": "5bd94e9309169f2f2326f5aab6b40d0604a96c7b970309ef05e8890a82859a99",
+    "cn_05_013@2018-12-29": "bbbf64d1800dfb94b7a13028461ee35000a3bddfb1da381af1f6bc4309f210ba",
+    "cn_05_020@2025-12-27": "6cae0495ac570da03d5f58a89b128cdd5a3d7b377480d8dfa6dbf295ee4c0a63",
     "cn_05_022@2021-04-29": "dc68df9bc019f2aad5a2b7122b52da15df43801f36df5a58d2652cb5fa0df38a",
     "cn_05_024@2025-12-27": "d3217dfa6a651e20b3efcf1732de62e571f24bf4026a43dee7e58c45c97096c6",
     "cn_05_025@2018-12-29": "c4a8d80f01d60ab4ae8794c17109bdecf6beb4553ac40973824e25a7fa87e751",
     "cn_05_028@2016-07-02": "075f841f5160bf31b848f577b72190c151509d58b864f31f056be4eedcb50410",
-    "cn_05_029@2019-04-23": "e918d4ad990a3620fdab79fff9f30981056ba485eee78127bbeff4b0e1212bad",
+    "cn_05_029@2019-04-23": "dc5c5023ba582c97509d97b87d2c161930d093b1e3e25633afd85f349f7d2699",
     "cn_05_031@2021-12-24": "e237b56e88dd6395966af06a2281811966dd86c265dfe66d2f30d80458583b09",
-    "cn_05_032@2014-08-31": "4a932f877e9d21f6f0cab91441a955f83363638cc7d1c6f61b5fd554c19e4bf7",
-    "cn_05_033@2017-09-01": "d260b50287d1cbd390bfd3479e18dbcf4d8fa537864f2dc4121c6068c334420c",
+    "cn_05_032@2014-08-31": "4308ed57a90c71c7e16788ee5eb92f31769c932dfa1ce70ac4ad11e226fc5be3",
+    "cn_05_033@2017-09-01": "3c15d10fdc9a2b4da4940bb687d5beb3ae267778b608a4e16e7a0870b8819551",
     "cn_05_034@2018-12-29": "4bdd94ad58562b6118085ce61d5810fef4347240df39bf723ad770dcc105aa62",
     "cn_05_036@2018-10-26": "0158a834cbb0c1e068d7b76445c36967bc7aba996d2f22c542c2bedbda33f40e",
-    "cn_05_037@2022-10-30": "e09eea31dc466f8db9845b4aa46100858dfbad6cc3bf04a18fd447eaedde706a",
-    "cn_05_038@2022-09-02": "4b12fb6751a6a1d3fd669411a7ed5fdb82e51d279526e9695840d59315200c03",
+    "cn_05_037@2022-10-30": "6c542423d5773b5d2a43c742380530d26775d1a45056d5f6aa67e72df9d8bfb2",
+    "cn_05_038@2022-09-02": "f5f8eb125506d1e3b0a35ceb76cdfc0c7384229efd2e6f29fbce2f75ecc4def9",
     "cn_05_043@2010-06-25": "a64b785b53fa238346d51fc4d53c8058c30be4475e2d58b5814d09f84c8a0489",
-    "cn_05_045@2018-10-26": "459ce4ab8fbe8d998e0deae761e34a0eac7da1bb0d6de932f959fba8f849ac94",
-    "cn_05_046@2016-07-02": "33d4f57b1c483410f5f7e9de082f8f9bfec86ff0c39391ee8825003b74e0a4c4",
-    "cn_05_048@2025-10-28": "65f587ce79624e18497c0efa9ddef0abc2f1cfec7eac60165c91e3c6e9378336",
+    "cn_05_045@2018-10-26": "85e1737f91c7f36a0bc81cae5a80ec69f571873e3118524d9a344dd948e5e7ff",
+    "cn_05_046@2016-07-02": "21e93222207564a2a53fa0bc2367f1402f7d3cf60ecc55a4303e4607f30595d7",
+    "cn_05_048@2025-10-28": "9eb265b4fd40e273d771c2c117eef3e0c8e0f0236e44402dc4e66946eac4c479",
     "cn_05_051@2018-10-26": "40a7bbe92f036f2b1f64251f3176576d7ac79f5d75ea29d5438ecef7db40b76d",
-    "cn_05_052@2018-08-31": "3a69dc8001bda2ec8caf901fb9f8930c0c4dc5bdd42e6e622890f912f4c75dba",
+    "cn_05_052@2018-08-31": "3495f7b92cddb6f23d9b89e62eb938042dcb017b7944af834e262f2b04f1d0ea",
     "cn_05_061@2021-06-10": "a0a31c5bb521f202e83b64e67ae1188a59e1a9bb829fa0ec611f758f8a92e003",
     "cn_05_064@2021-08-20": "bbbfcf6f8e661bb10d55a6cb24c3fcc0658572dd23cc0f87fcfb7f83a8bc25e6",
     "cn_05_065@2023-12-29": "e442b96619aa6ec9264f00c3a44b0f3fba5b8efaddb59681da3ddc403d994652",
-    "cn_05_068@2025-04-30": "2e0aa766f345edf312acf5d55a2f884fc2dc3cc8997eb6aef445d5ad06e82b29",
+    "cn_05_068@2025-04-30": "2689fa8979dcf07fe9b42e213356e1b7eac98fa6986e6111418b291dfbedb526",
     "cn_06_004@2018-10-26": "c00b4fb9f5155eb4245ec187fe8974deb171b58d6dd1d414b9b123b7f832d831",
-    "cn_06_007@2022-10-30": "8d16842c5022051f5d1067e10f69263fd2d6b3a85c2a5f36c4b7739e62319665",
+    "cn_06_007@2022-10-30": "e526d4742cd7408d0c85ba0897d186cff8e24daf878f43114446a4bcadeeed86",
     "cn_06_008@2009-08-27": "6facec6dacad59bcc35a1236aa0b74eb96fdfd2c00be2c59329b24152fa1acde",
     "cn_06_009@2017-02-24": "256a60267d965ae50474500b6bc39a029ab835e2d8889853c70a0e530fc13ccf",
     "cn_06_010@2018-12-29": "44c1cd4b86b5cc2fd5f6992235fbf2075b8b817fe156abaf68a2e0f79cfe5613",
@@ -77917,7 +80409,7 @@
     "cn_06_017@2024-12-25": "c92a6c6624d6d73d03dce32019804e6948235081d8d357723b269e4d6a4ed305",
     "cn_06_018@2012-12-28": "03fa7a5dc61cad6ec1f691ea4e121449dde0b50e045c05a3a6467f1b9f37b0b9",
     "cn_06_019@2015-04-24": "9e2f4adb97896bd87d1d800eddb60d607e65797013f8c23651196b59331a48cb",
-    "cn_06_020@2018-12-29": "3e550aff1d5109e47963c0eb636c0ae4806211cfdd333caaf09932bb7cf06d8e",
+    "cn_06_020@2018-12-29": "9f8951d99917049ad7f6f89a5ea014ee7e8ea3c5b03d9d87b2693a20b2b76cc6",
     "cn_06_021@2012-04-27": "dcc9559ce6e1d0d4adf9f353de67206cd132173b5cc2f71d5e8b8a8b996df020",
     "cn_06_022@2013-06-29": "1daf84e78b795eab34fc516a1ae50a0177b13024c84a586a2c736eb7ccac071c",
     "cn_06_023@2015-12-27": "0d945c3b35cab80e97491e79fdfc7e446135b38c08040089f6dac4f1d9cf73cd",
@@ -77927,13 +80419,13 @@
     "cn_06_029@2023-06-28": "a4741ab209310129ee0aa950787cc5b73e1ac22c5533439f9c6e95ec6f7323ff",
     "cn_07_006@2019-08-26": "b819912b44b9d643e2c62214169c1bfaeada331c0116785d78b7a28b9069333c",
     "cn_07_010@2016-11-07": "dad075f848f50cb9ffbee051ca16176f84552e4c9e2a549c62bceb2efe763d87",
-    "cn_07_011@2018-10-26": "8772246c022e700844e14801bd0a83a2962c5501ba2278076c239477a15e47c5",
+    "cn_07_011@2018-10-26": "8f21332282e6c1c420de50244bdefc228d27b2afe15106a91395974797119148",
     "cn_07_013@2001-10-27": "1502332d1cd4a578296e7ca065adb25277003ef0b6f6892d55fd83959ed80627",
     "cn_07_015@2018-10-26": "20c9bd0ed6ad7560d406653fafa0f30022ad78e429bf0bbfbaa7a9848b49e029",
     "cn_07_018@2024-04-26": "d785ab13cadefc8979da2d3b450b8fa41333f8d92b826037ebba96746f081455",
     "cn_07_019@2020-12-26": "f09ce2c83d75a75f917bd0ebc529dadd9501373f057dd341c1ba4360c4397b02",
     "cn_07_021@2022-06-24": "08eb01f05e2e34432dc2d8eba319aadff8c4d662d69efe941c505139bb49244e",
-    "cn_07_022@2022-10-30": "9f4dd3cd521564995c010665d969cf03437210b682876bffccd001960f295acd",
+    "cn_07_022@2022-10-30": "da25bf2113844ee536f3d32a65286d6e6ad2c1afa228e2f76ba3e3e9be98ae5d",
     "cn_08_004@2022-09-02": "f006e60982d5c0ad8d7ac4435a049e11372ee5d2b5bb520fe58092193e65c0eb",
     "cn_09_002@2017-06-27": "36a940a6f608a691a4e7ee664f594943df33c6bb54a423480b24adafd759451e",
     "cn_09_003@2023-09-01": "4efe9227f128016c1e67dee0329cf7d8a7b4757ba97ba22ab11a4661a174901a",

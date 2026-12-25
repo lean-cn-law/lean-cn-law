@@ -52,6 +52,7 @@ class CodeownersPolicyTests(unittest.TestCase):
             {
                 "/CnLaw/Kernel/": ["@lean-cn-law/kernel-and-ci"],
                 "/scripts/": ["@lean-cn-law/kernel-and-ci"],
+                "/scripts/norm_verify_registrations/*.json": [],
                 "/.agents/skills/": ["@lean-cn-law/governance"],
                 "/site/": ["@lean-cn-law/site-and-docs"],
                 "/site/assets/wechat-group-qr.png": ["@lean-cn-law/site-and-docs", "@crazywoola"],
@@ -79,7 +80,13 @@ class CodeownersPolicyTests(unittest.TestCase):
             "/site/assets/wechat-group-qr.png",
             "/site/wechat/uplocal/qrcode.png",
         }
+        unowned_overrides = {
+            "/scripts/norm_verify_registrations/*.json",
+        }
         for pattern, owners in self.rules:
+            if not owners:
+                self.assertIn(pattern, unowned_overrides, f"Unexpected unowned rule on {pattern}")
+                continue
             for owner in owners:
                 if "/" in owner:
                     self.assertIn(owner, gate_teams, f"Unexpected team {owner} on {pattern}")
@@ -89,6 +96,10 @@ class CodeownersPolicyTests(unittest.TestCase):
 
     def test_override_routes_follow_parent_rules(self) -> None:
         patterns = [pattern for pattern, _ in self.rules]
+        self.assertGreater(
+            patterns.index("/scripts/norm_verify_registrations/*.json"),
+            patterns.index("/scripts/"),
+        )
         for route in ("/.github/workflows/", "/.github/actions/"):
             self.assertGreater(patterns.index(route), patterns.index("/.github/"))
         for image in ("/site/assets/wechat-group-qr.png", "/site/wechat/uplocal/qrcode.png"):

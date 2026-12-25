@@ -9,7 +9,7 @@ import CnLaw.Semantics.Administrative.FireRescueRank.FireRescueGradesAndPosts
 # 《中华人民共和国消防救援衔条例》首次授予、晋级、保留、调整、取消与附则（第13至16、18至20、22至24、26至28条）
 
 ## 法源与版别
-- 法律标识：`cn_04_068`（2018 年 10 月 26 日通过，自 2018 年 10 月 27 日起施行）。
+- 法律标识：`cn_04_068`（2018 年 10 月 26 日通过，权威版别键 `2018-10-26`，自 2018 年 10 月 27 日起施行）。
 - 文本核对：与固定官方镜像 `lexifina/china-law@8cfb75cf`（`法律/消防救援衔条例/第013条.md` 至 `第028条.md`）逐字一致。
 - 与既有模块分工：第 1 至 8、10 至 12 条见 `FireRescueGradesAndPosts.lean`；第 9、17、21、25 条（消防员序列）
   保留既有模块 `CnLaw.Semantics.Administrative.FireRescueRank.Approval` 不动。
@@ -50,7 +50,7 @@ open CnLaw.Semantics.Administrative.MilitaryFireCustomsRanks.FireRescueGradesAnd
 /-- 第 13 条：授予消防救援衔以现任职务、德才表现、学历学位、任职时间和工作年限为依据。 -/
 @[legal_model] def art13GrantBasisModel : LegalModel (Art13GrantBasisFacts → FactStatus) :=
   LegalModel.literal
-    (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 13, "1"⟩ "授予消防救援衔，以消防救援人员现任职务、德才表现、学历学位、任职时间和工作年限为依据。")
+    (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 13) "1" "授予消防救援衔，以消防救援人员现任职务、德才表现、学历学位、任职时间和工作年限为依据。")
     "授予消防救援衔须综合核验现任职务、德才表现、学历学位、任职时间与工作年限五项依据。"
     "五项均为并列法定评审依据，任一未决保持未决，不替代具体初授规则与审批权限。"
     (fun f => FactStatus.all [f.currentPost, f.moralAndAbility, f.educationAndDegree,
@@ -97,7 +97,7 @@ theorem art13_five_bases_iff (f : Art13GrantBasisFacts) :
 /-- 第 14 条：初任管理指挥/专业技术人员的三条渠道及第（一）项四类学历学位。 -/
 @[legal_model] def art14GraduateDegreesModel : LegalModel (List FireGraduateDegree) :=
   LegalModel.literal
-    (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 14, "1"⟩ "初任管理指挥人员、专业技术人员，按照下列规定首次授予消防救援衔：\n（一）从普通高等学校毕业生中招录，取得大学专科、本科学历的，授予四级指挥员消防救援衔；取得硕士学位的研究生，授予三级指挥员消防救援衔；取得博士学位的研究生，授予一级指挥员消防救援衔；\n（二）从消防员选拔任命为管理指挥人员、专业技术人员的，按照所任命的职务等级授予相应的消防救援衔；\n（三）从国家机关或者其他救援队伍调入的，或者从符合条件的社会人员中招录的，按照所任命的职务等级授予相应的消防救援衔。")
+    (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 14) "1" "初任管理指挥人员、专业技术人员，按照下列规定首次授予消防救援衔：\n（一）从普通高等学校毕业生中招录，取得大学专科、本科学历的，授予四级指挥员消防救援衔；取得硕士学位的研究生，授予三级指挥员消防救援衔；取得博士学位的研究生，授予一级指挥员消防救援衔；\n（二）从消防员选拔任命为管理指挥人员、专业技术人员的，按照所任命的职务等级授予相应的消防救援衔；\n（三）从国家机关或者其他救援队伍调入的，或者从符合条件的社会人员中招录的，按照所任命的职务等级授予相应的消防救援衔。")
     "第 14 条第（一）项列明普通高校招录的专科、本科、硕士、博士四类学历学位初授衔级，第（二）（三）项按所任命职务等级授衔。"
     "专科与本科同授四级指挥员，博士直接授一级指挥员跳过二级指挥员。"
     [.associate, .bachelor, .master, .doctorate]
@@ -166,7 +166,7 @@ theorem art14_doctorate_skips_erji_zhihuiyuan :
 
 @[legal_model] def art15EntryChannelsModel : LegalModel (List FirefighterEntryChannel) :=
   LegalModel.literal
-    (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 15, "1"⟩ "初任消防员，按照下列规定首次授予消防救援衔：\n（一）从高中毕业生、普通高等学校在校生或者毕业生中招录的，授予预备消防士；\n（二）从退役士兵中招录的，其服役年限计入工作时间，按照本条例第十二条的规定，授予相应的消防救援衔；\n（三）从其他救援队伍或者具备专业技能的社会人员中招录的，根据其从事相关专业工作时间，比照国家综合性消防救援队伍中同等条件人员，授予相应的消防救援衔。")
+    (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 15) "1" "初任消防员，按照下列规定首次授予消防救援衔：\n（一）从高中毕业生、普通高等学校在校生或者毕业生中招录的，授予预备消防士；\n（二）从退役士兵中招录的，其服役年限计入工作时间，按照本条例第十二条的规定，授予相应的消防救援衔；\n（三）从其他救援队伍或者具备专业技能的社会人员中招录的，根据其从事相关专业工作时间，比照国家综合性消防救援队伍中同等条件人员，授予相应的消防救援衔。")
     "第 15 条将初任消防员按来源分为普通学生/毕业生、退役士兵与专业技能/其他救援队伍三类。"
     "退役士兵直接适用第 12 条工作年限档位；社会技能人员须通过比照同等条件人员核定。"
     [.studentOrGraduate, .retiredSoldier, .otherRescueOrSkilledSocial]
@@ -300,14 +300,14 @@ theorem art15_retired_soldier_post_discharge_gap_invariant
 
 @[legal_model] def art16And20AuthoritiesModel : LegalModel (List CommanderApprovalAuthority) :=
   LegalModel.literal
-    (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 16, "1"⟩ "首次授予管理指挥人员、专业技术人员消防救援衔，按照下列规定的权限予以批准：\n（一）授予总监、副总监、助理总监，由国务院总理批准；\n（二）授予高级指挥长、一级指挥长、二级指挥长，由国务院应急管理部门正职领导批准；\n（三）授予三级指挥长、一级指挥员，报省、自治区、直辖市人民政府应急管理部门同意后由总队级单位正职领导批准，其中森林消防队伍人员由国务院应急管理部门森林消防队伍领导指挥机构正职领导批准；\n（四）授予二级指挥员、三级指挥员、四级指挥员，由总队级单位正职领导批准。")
+    (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 16) "1" "首次授予管理指挥人员、专业技术人员消防救援衔，按照下列规定的权限予以批准：\n（一）授予总监、副总监、助理总监，由国务院总理批准；\n（二）授予高级指挥长、一级指挥长、二级指挥长，由国务院应急管理部门正职领导批准；\n（三）授予三级指挥长、一级指挥员，报省、自治区、直辖市人民政府应急管理部门同意后由总队级单位正职领导批准，其中森林消防队伍人员由国务院应急管理部门森林消防队伍领导指挥机构正职领导批准；\n（四）授予二级指挥员、三级指挥员、四级指挥员，由总队级单位正职领导批准。")
     "第 16 条与第 20 条共设定六类管理指挥/专业技术授晋批准主体（含省级应急部门同意后总队批准及森林消防队伍指挥机构正职分流）。"
     "其中支队级单位正职领导仅见于第 20 条第（五）项晋升权限，不享有首次授予批准权。"
     [.stateCouncilPremier, .emergencyMinistryHead, .provincialConcurrenceThenCorpsHead,
      .forestFireCommandHead, .corpsHeadDirect, .detachmentHead]
     (methods := [.literal, .systematic])
     (supporting :=
-      [.related (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 20, "1"⟩ "管理指挥人员、专业技术人员消防救援衔晋升，按照下列规定的权限予以批准：\n（一）晋升为总监、副总监、助理总监，由国务院总理批准；\n（二）晋升为高级指挥长、一级指挥长，由国务院应急管理部门正职领导批准；\n（三）晋升为二级指挥长，报省、自治区、直辖市人民政府应急管理部门同意后由总队级单位正职领导批准，其中森林消防队伍人员由国务院应急管理部门森林消防队伍领导指挥机构正职领导批准；\n（四）晋升为三级指挥长、一级指挥员，由总队级单位正职领导批准；\n（五）晋升为二级指挥员、三级指挥员，由支队级单位正职领导批准。") "第 20 条增设支队级单位正职领导晋升批准权限，并将二级指挥长移入省级同意/森林消防分流档。"])
+      [.related (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 20) "1" "管理指挥人员、专业技术人员消防救援衔晋升，按照下列规定的权限予以批准：\n（一）晋升为总监、副总监、助理总监，由国务院总理批准；\n（二）晋升为高级指挥长、一级指挥长，由国务院应急管理部门正职领导批准；\n（三）晋升为二级指挥长，报省、自治区、直辖市人民政府应急管理部门同意后由总队级单位正职领导批准，其中森林消防队伍人员由国务院应急管理部门森林消防队伍领导指挥机构正职领导批准；\n（四）晋升为三级指挥长、一级指挥员，由总队级单位正职领导批准；\n（五）晋升为二级指挥员、三级指挥员，由支队级单位正职领导批准。") "第 20 条增设支队级单位正职领导晋升批准权限，并将二级指挥长移入省级同意/森林消防分流档。"])
 
 @[legal_model] def art16And20AuthorityMap : EnumerationMapping art16And20AuthoritiesModel :=
   art16And20AuthoritiesModel.mapAtoms
@@ -358,15 +358,15 @@ theorem art16_initial_no_detachment_and_forest_split (ff : Bool) (r : CommanderR
 /-- 第 18 条：逐级晋升原则、四项品行胜任条件及“经培训合格后，方可晋升”刚性前置门控。 -/
 @[legal_model] def art18PromotionGateModel : LegalModel (Art18PromotionGateFacts → FactStatus) :=
   LegalModel.literal
-    (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 18, "1"⟩ "消防救援衔一般根据职务等级调整情况或者工作年限逐级晋升。")
+    (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 18) "1" "消防救援衔一般根据职务等级调整情况或者工作年限逐级晋升。")
     "晋升上一级消防救援衔须同时核验逐级步进、胜任本职、遵纪守法、廉洁奉公、作风正派以及培训合格六项要件；未经培训合格绝对不得晋升。"
     "重大贡献提前晋升另见第 22 条，但不免除第 18 条第 3 款的培训合格门槛（除非另行特别规定）。"
     (fun f => FactStatus.all [f.isNextRankStep, f.competentInPost, f.lawAbidingAndDisciplined,
       f.honestAndUpright, f.uprightConduct, f.passedRequiredTraining])
     (methods := [.literal, .systematic])
     (supporting :=
-      [.related (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 18, "2"⟩ "消防救援人员晋升上一级消防救援衔，应当胜任本职工作，遵纪守法，廉洁奉公，作风正派。") "第 2 款四项实体条件。",
-       .related (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 18, "3"⟩ "消防救援人员经培训合格后，方可晋升上一级消防救援衔。") "第 3 款培训合格刚性前置条件。"])
+      [.related (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 18) "2" "消防救援人员晋升上一级消防救援衔，应当胜任本职工作，遵纪守法，廉洁奉公，作风正派。") "第 2 款四项实体条件。",
+       .related (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 18) "3" "消防救援人员经培训合格后，方可晋升上一级消防救援衔。") "第 3 款培训合格刚性前置条件。"])
     (externalFacts := ["晋升人员考核、品行及培训合格核定状态。"])
 
 /-- 第 18 条六要件合取全称三态充要定理（成立、否定与未决保真）：缺任一要件（尤其是未通过培训）即阻断晋升。 -/
@@ -417,7 +417,7 @@ theorem art18_training_and_conduct_gate_iff (f : Art18PromotionGateFacts) :
 @[legal_model] def art19CollegeStudyCreditModel :
     LegalModel (Art19CollegeCreditInput → Art19CollegeCreditResult) :=
   LegalModel.literal
-    (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 19, "2"⟩ "消防员的消防救援衔晋升，按照本条例第十二条的规定执行。通过全国普通高等学校招生统一考试、取得全日制大学专科以上学历的消防员晋升消防救援衔，其按照规定学制在普通高等学校学习的时间视同工作时间，但不计入工龄。")
+    (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 19) "2" "消防员的消防救援衔晋升，按照本条例第十二条的规定执行。通过全国普通高等学校招生统一考试、取得全日制大学专科以上学历的消防员晋升消防救援衔，其按照规定学制在普通高等学校学习的时间视同工作时间，但不计入工龄。")
     "消防员同时满足高考统招、取得全日制大专以上学历且按规定学制计算时，高校学习时间视同晋衔工作时间，且本款明确排除其计入工龄；任一要件否定仅表示未获本款视同，要件待核或明确域外时本款均不对工龄作出确定排除或应计推定。"
     "将“未获本款视同”与“本款明确排除工龄”严格分立：三要件之外其他学习期间能否计入工龄须另依人事及工龄规范核定；同时关联第 1 款管理指挥/专业技术晋升一般与职务晋升一致原则。"
     (fun i =>
@@ -427,7 +427,7 @@ theorem art18_training_and_conduct_gate_iff (f : Art18PromotionGateFacts) :
       ⟨credit, seniority⟩)
     (methods := [.literal, .systematic])
     (supporting :=
-      [.related (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 19, "1"⟩ "管理指挥人员、专业技术人员的消防救援衔晋升，一般与其职务等级晋升一致。") "第 1 款确立管理指挥与专业技术晋升同职务晋升一致原则。"])
+      [.related (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 19) "1" "管理指挥人员、专业技术人员的消防救援衔晋升，一般与其职务等级晋升一致。") "第 1 款确立管理指挥与专业技术晋升同职务晋升一致原则。"])
     (externalFacts := ["消防员招生方式、全日制学历层次及规定学制核定状态；域外学习期间是否计工龄另依人事工龄规范核定。"])
 
 /-- 第 19 条第 2 款全称双轨分离与适用域限定定理：
@@ -475,7 +475,7 @@ theorem art19_college_time_counts_for_rank_never_seniority (i : Art19CollegeCred
 @[legal_model] def art20PromotionApprovalModel :
     LegalModel (Bool → CommanderRank → Option CommanderApprovalAuthority) :=
   LegalModel.literal
-    (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 20, "1"⟩ "管理指挥人员、专业技术人员消防救援衔晋升，按照下列规定的权限予以批准：\n（一）晋升为总监、副总监、助理总监，由国务院总理批准；\n（二）晋升为高级指挥长、一级指挥长，由国务院应急管理部门正职领导批准；\n（三）晋升为二级指挥长，报省、自治区、直辖市人民政府应急管理部门同意后由总队级单位正职领导批准，其中森林消防队伍人员由国务院应急管理部门森林消防队伍领导指挥机构正职领导批准；\n（四）晋升为三级指挥长、一级指挥员，由总队级单位正职领导批准；\n（五）晋升为二级指挥员、三级指挥员，由支队级单位正职领导批准。")
+    (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 20) "1" "管理指挥人员、专业技术人员消防救援衔晋升，按照下列规定的权限予以批准：\n（一）晋升为总监、副总监、助理总监，由国务院总理批准；\n（二）晋升为高级指挥长、一级指挥长，由国务院应急管理部门正职领导批准；\n（三）晋升为二级指挥长，报省、自治区、直辖市人民政府应急管理部门同意后由总队级单位正职领导批准，其中森林消防队伍人员由国务院应急管理部门森林消防队伍领导指挥机构正职领导批准；\n（四）晋升为三级指挥长、一级指挥员，由总队级单位正职领导批准；\n（五）晋升为二级指挥员、三级指挥员，由支队级单位正职领导批准。")
     "晋升管理指挥/专业技术衔按五档分权：总监层归总理，高/一级指挥长归部正职，二级指挥长归省级同意后总队（或森林消防指挥机构正职），三级指挥长/一级指挥员归总队，二/三级指挥员归支队；四级指挥员为最低衔未列入。"
     "与第 16 条首次授予相比，二级指挥长至三级指挥员共五个衔级的审批主体整体下移一档。"
     commanderPromotionAuthority
@@ -499,7 +499,7 @@ theorem art20_vs_art16_five_ranks_shift (ff : Bool) (r : CommanderRank) :
 
 @[legal_model] def art22MeritEarlyModel : LegalModel (Art22MeritEarlyInput → FactStatus) :=
   LegalModel.literal
-    (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 22, "1"⟩ "消防救援人员在消防救援工作中做出重大贡献、德才表现突出的，其消防救援衔可以提前晋升。")
+    (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 22) "1" "消防救援人员在消防救援工作中做出重大贡献、德才表现突出的，其消防救援衔可以提前晋升。")
     "须同时具备在消防救援工作中做出重大贡献与德才表现突出两项实质前提，方具提前晋升裁量资格。"
     "两项以顿号并列为合取要件（区别于军官军衔条例第 21 条的作战/工作析取），且“可以”属裁量授权。"
     (fun i => i.majorContributionInFireRescue.and i.outstandingMoralAndAbility)
@@ -534,13 +534,13 @@ theorem art22_merit_requires_both (i : Art22MeritEarlyInput) :
 
 @[legal_model] def art23SeparationReasonsModel : LegalModel (List SeparationReason) :=
   LegalModel.literal
-    (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 23, "1"⟩ "消防救援人员退休后，其消防救援衔予以保留。")
+    (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 23) "1" "消防救援人员退休后，其消防救援衔予以保留。")
     "第 23 条将退休与其他四类离队情形严格二分：退休保留消防救援衔，退出队伍、调离、辞职、被辞退均不予保留。"
     "退休后如犯罪，仍适用第 26 条取消消防救援衔。"
     [.retirement, .statutoryExit, .transferOut, .resignation, .dismissal]
     (methods := [.literal, .systematic])
     (supporting :=
-      [.related (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 23, "2"⟩ "消防救援人员按照国家规定退出消防救援队伍，或者调离、辞职、被辞退的，其消防救援衔不予保留。") "第 2 款列明四类不予保留的离队事由。"])
+      [.related (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 23) "2" "消防救援人员按照国家规定退出消防救援队伍，或者调离、辞职、被辞退的，其消防救援衔不予保留。") "第 2 款列明四类不予保留的离队事由。"])
 
 @[legal_model] def art23SeparationReasonMap : EnumerationMapping art23SeparationReasonsModel :=
   art23SeparationReasonsModel.mapAtoms
@@ -601,7 +601,7 @@ def computeArt24Fire (usePromotionTable : Bool) (i : Art24IncompetenceAdjustInpu
 @[legal_model] def art24ByInitialAuthModel :
     LegalModel (Art24IncompetenceAdjustInput → Art24IncompetenceAdjustResult) :=
   LegalModel.literal
-    (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 24, "1"⟩ "消防救援人员因不胜任现任职务被调任下级职务的，其消防救援衔应当调整至相应衔级，调整的批准权限与原衔级的批准权限相同。")
+    (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 24) "1" "消防救援人员因不胜任现任职务被调任下级职务的，其消防救援衔应当调整至相应衔级，调整的批准权限与原衔级的批准权限相同。")
     "因不胜任调任下级职务且新职对应衔严格低于原衔时，应调至新职对应衔；本读法将“原衔级的批准权限”指向第 16 条首次授予权限。"
     "对第 16 条与第 20 条权限不同的五级衔，本读法与按第 20 条晋升权限理解产生分歧，见下方双候选对照。"
     (computeArt24Fire false)
@@ -612,7 +612,7 @@ def computeArt24Fire (usePromotionTable : Bool) (i : Art24IncompetenceAdjustInpu
 @[legal_model] def art24ByPromotionAuthModel :
     LegalModel (Art24IncompetenceAdjustInput → Art24IncompetenceAdjustResult) :=
   LegalModel.literal
-    (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 24, "1"⟩ "消防救援人员因不胜任现任职务被调任下级职务的，其消防救援衔应当调整至相应衔级，调整的批准权限与原衔级的批准权限相同。")
+    (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 24) "1" "消防救援人员因不胜任现任职务被调任下级职务的，其消防救援衔应当调整至相应衔级，调整的批准权限与原衔级的批准权限相同。")
     "本读法针对经晋升取得原衔的人员，将“原衔级的批准权限”指向第 20 条晋升该原衔的批准权限。"
     "与消防员序列第 17/21/25 条所呈现的同类权限分歧完全同构。"
     (computeArt24Fire true)
@@ -690,7 +690,7 @@ theorem art24_erji_zhihuizhang_authority_disagreement :
 /-- 第 26 条：受到开除处分的，以及因犯罪被依法判处剥夺政治权利或者有期徒刑以上刑罚的，其消防救援衔相应取消；退休后犯罪的同样适用。 -/
 @[legal_model] def art26CancellationModel : LegalModel (Art26CancellationInput → FactStatus) :=
   LegalModel.literal
-    (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 26, "1"⟩ "消防救援人员受到开除处分的，以及因犯罪被依法判处剥夺政治权利或者有期徒刑以上刑罚的，其消防救援衔相应取消。")
+    (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 26) "1" "消防救援人员受到开除处分的，以及因犯罪被依法判处剥夺政治权利或者有期徒刑以上刑罚的，其消防救援衔相应取消。")
     "在职人员因开除处分或犯罪被判剥夺政治权利/有期徒刑以上刑罚均触发取消；退休人员不再发生开除处分但退休后犯罪符合同等刑罚门槛仍取消消防救援衔。"
     "注意此处为“有期徒刑以上刑罚”（任意有期徒刑即可触发），严于军官军衔条例第 28 条的“三年以上有期徒刑”。"
     (fun i =>
@@ -699,7 +699,7 @@ theorem art24_erji_zhihuizhang_authority_disagreement :
       else i.dismissedByExpulsion.or criminalTrigger)
     (methods := [.literal, .systematic])
     (supporting :=
-      [.related (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 26, "2"⟩ "消防救援人员退休后犯罪的，适用前款规定。") "第 2 款将犯罪取消规则延伸适用于退休人员。"])
+      [.related (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 26) "2" "消防救援人员退休后犯罪的，适用前款规定。") "第 2 款将犯罪取消规则延伸适用于退休人员。"])
     (externalFacts := ["在职或退休身份、开除处分及生效刑事判决判项。"])
 
 /-- 第 26 条全称三态（成立、否定与未决保真）在职/退休取消定理。 -/
@@ -718,7 +718,7 @@ theorem art26_cancellation_active_and_retired (e c r imp : FactStatus) :
 /-- 第 27 条：消防救援衔标志式样和佩带办法，由国务院制定。 -/
 @[legal_model] def art27InsigniaRulemakingModel : LegalModel (FactStatus → FactStatus) :=
   LegalModel.literal
-    (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 27, "1"⟩ "消防救援衔标志式样和佩带办法，由国务院制定。")
+    (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 27) "1" "消防救援衔标志式样和佩带办法，由国务院制定。")
     "消防救援衔标志式样和佩带办法专属国务院制定（实务对应国务院令颁布的《消防救援衔标志式样和佩带办法》）。"
     "仅核验制定主体是否为国务院，不替代具体式样规范审查。"
     (fun enactedByStateCouncil => enactedByStateCouncil)
@@ -733,7 +733,7 @@ theorem art27_state_council_rulemaking_iff (f : FactStatus) :
 /-- 第 28 条：本条例自 2018 年 10 月 27 日起施行。 -/
 @[legal_model] def art28EffectiveDateModel : LegalModel (Option Ymd → FactStatus) :=
   LegalModel.literal
-    (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 28, "1"⟩ "本条例自2018年10月27日起施行。")
+    (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 28) "1" "本条例自2018年10月27日起施行。")
     "自 2018 年 10 月 27 日起生效；2018 年 10 月 26 日及之前否定，非法公历日期否定，日期未核定保持未决。"
     "精确使用 `TimePeriod.Ymd` 公历日期比较，区分 2018-10-26 通过日与 2018-10-27 施行日。"
     (fun d? => match d? with
@@ -768,5 +768,749 @@ theorem art28_effective_date_boundary (d? : Option Ymd) :
     | some d =>
       cases hv : d.valid <;> cases hle : (⟨2018, 10, 27⟩ : Ymd).le d <;>
         simp [art28EffectiveDateModel, LegalModel.literal, hv, hle, FactStatus.ofBool]
+
+/-! ## 逐条机器核验投影（第13至16、18至20、22至24、26至28条） -/
+
+@[legal_model, legal_non_action] inductive LifecycleNormClause where
+  | art13p1Basis
+  | art14p1Intro
+  | art14p1Item1AssocBachelorText
+  | art14p1Item1Master
+  | art14p1Item1Doctor
+  | art14p1Item2
+  | art14p1Item3
+  | art15p1Intro
+  | art15p1Item1
+  | art15p1Item2
+  | art15p1Item3
+  | art16p1Intro
+  | art16p1Item1
+  | art16p1Item2
+  | art16p1Item3
+  | art16p1Item4
+  | art18p1Step
+  | art18p2Conduct
+  | art18p3Training
+  | art19p1Commander
+  | art19p2Firefighter
+  | art19p2CollegeCredit
+  | art20p1Intro
+  | art20p1Item1
+  | art20p1Item2
+  | art20p1Item3
+  | art20p1Item4
+  | art20p1Item5
+  | art22p1Merit
+  | art23p1Retain
+  | art23p2NoRetain
+  | art24p1Adjust
+  | art24p1ApprovalAuthorityText
+  | art26p1Cancel
+  | art26p2RetiredCancel
+  | art27p1Insignia
+  | art28p1Effective
+  deriving DecidableEq, Repr
+
+@[legal_model] def art13p1NormModel : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 13) "1"
+    "授予消防救援衔，以消防救援人员现任职务、德才表现、学历学位、任职时间和工作年限为依据。")
+    "第十三条授衔五项法定依据逐条对照投影。"
+    "仅核对第十三条。"
+    [.art13p1Basis]
+
+@[legal_model] def art13p1NormMapping : EnumerationMapping art13p1NormModel :=
+  art13p1NormModel.mapSingleExplicit
+    "授予消防救援衔，以消防救援人员现任职务、德才表现、学历学位、任职时间和工作年限为依据。"
+    [.art13p1Basis]
+
+@[norm_projection] def art13p1NormProjection : EnumerationProjection art13p1NormModel :=
+  art13p1NormMapping.statement .procedure "授予消防救援衔的机关"
+    (decode := art13p1NormMapping.decodeExact
+      "以消防救援人员现任职务、德才表现、学历学位、任职时间和工作年限为依据授予消防救援衔"
+      "授予消防救援衔，以消防救援人员现任职务、德才表现、学历学位、任职时间和工作年限为依据。")
+    (prerequisites := ["授予消防救援衔"])
+
+@[legal_model] def art14p1IntroModel : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 14) "1"
+    "初任管理指挥人员、专业技术人员，按照下列规定首次授予消防救援衔：")
+    "第十四条初任管理指挥人员、专业技术人员首次授衔统领句投影。"
+    "仅核对第十四条统领句记录。"
+    [.art14p1Intro]
+
+@[legal_model] def art14p1IntroMapping : EnumerationMapping art14p1IntroModel :=
+  art14p1IntroModel.mapSingleExplicit
+    "初任管理指挥人员、专业技术人员，按照下列规定首次授予消防救援衔："
+    [.art14p1Intro]
+
+@[norm_projection] def art14p1IntroProjection : EnumerationProjection art14p1IntroModel :=
+  art14p1IntroMapping.statement .procedure "初任管理指挥人员、专业技术人员"
+    (decode := art14p1IntroMapping.decodeExact
+      "按照学历、职务等级等规定首次授予相应消防救援衔"
+      "初任管理指挥人员、专业技术人员，按照下列规定首次授予消防救援衔：")
+    (prerequisites := ["初任管理指挥人员、专业技术人员"])
+
+/-- 第十四条第一项第一分句（大专、本科学历）：上游结构化记录 `i_14[1]` 漏抽“、本科”，
+仅保留逐字原文映射而不伪造遗漏本科的投影。 -/
+@[legal_model] def art14p1Item1AssocBachelorTextModel : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 14) "1"
+    "从普通高等学校毕业生中招录，取得大学专科、本科学历的，授予四级指挥员消防救援衔；")
+    "第十四条第一项大专与本科学历初授四级指挥员的逐字原文映射。"
+    "上游抽取记录 `i_14[1]` 在 `what` 与 `cond` 中遗漏“本科”，此处仅保留完整逐字原文映射，不构造失真投影。"
+    [.art14p1Item1AssocBachelorText]
+
+@[legal_model] def art14p1Item1AssocBachelorTextMapping :
+    EnumerationMapping art14p1Item1AssocBachelorTextModel :=
+  art14p1Item1AssocBachelorTextModel.mapSingleExplicit
+    "从普通高等学校毕业生中招录，取得大学专科、本科学历的，授予四级指挥员消防救援衔；"
+    [.art14p1Item1AssocBachelorText]
+
+@[legal_model] def art14p1Item1MasterModel : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 14) "1"
+    "取得硕士学位的研究生，授予三级指挥员消防救援衔；")
+    "第十四条第一项硕士学位研究生初授三级指挥员逐条对照投影。"
+    "仅核对第十四条第一项硕士分句。"
+    [.art14p1Item1Master]
+
+@[legal_model] def art14p1Item1MasterMapping : EnumerationMapping art14p1Item1MasterModel :=
+  art14p1Item1MasterModel.mapSingleExplicit
+    "取得硕士学位的研究生，授予三级指挥员消防救援衔；"
+    [.art14p1Item1Master]
+
+@[norm_projection] def art14p1Item1MasterProjection :
+    EnumerationProjection art14p1Item1MasterModel :=
+  art14p1Item1MasterMapping.statement .procedure
+    "从普通高等学校毕业生中招录的初任管理指挥人员、专业技术人员"
+    (decode := art14p1Item1MasterMapping.decodeExact
+      "取得硕士学位的授予三级指挥员消防救援衔"
+      "取得硕士学位的研究生，授予三级指挥员消防救援衔；")
+    (prerequisites := ["从普通高等学校毕业生中招录", "取得硕士学位"])
+
+@[legal_model] def art14p1Item1DoctorModel : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 14) "1"
+    "取得博士学位的研究生，授予一级指挥员消防救援衔；")
+    "第十四条第一项博士学位研究生初授一级指挥员逐条对照投影。"
+    "仅核对第十四条第一项博士分句。"
+    [.art14p1Item1Doctor]
+
+@[legal_model] def art14p1Item1DoctorMapping : EnumerationMapping art14p1Item1DoctorModel :=
+  art14p1Item1DoctorModel.mapSingleExplicit
+    "取得博士学位的研究生，授予一级指挥员消防救援衔；"
+    [.art14p1Item1Doctor]
+
+@[norm_projection] def art14p1Item1DoctorProjection :
+    EnumerationProjection art14p1Item1DoctorModel :=
+  art14p1Item1DoctorMapping.statement .procedure
+    "从普通高等学校毕业生中招录的初任管理指挥人员、专业技术人员"
+    (decode := art14p1Item1DoctorMapping.decodeExact
+      "取得博士学位的授予一级指挥员消防救援衔"
+      "取得博士学位的研究生，授予一级指挥员消防救援衔；")
+    (prerequisites := ["从普通高等学校毕业生中招录", "取得博士学位"])
+
+@[legal_model] def art14p1Item2Model : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 14) "1"
+    "从消防员选拔任命为管理指挥人员、专业技术人员的，按照所任命的职务等级授予相应的消防救援衔；")
+    "第十四条第二项从消防员选拔任命按职务等级授衔逐条对照投影。"
+    "仅核对第十四条第二项。"
+    [.art14p1Item2]
+
+@[legal_model] def art14p1Item2Mapping : EnumerationMapping art14p1Item2Model :=
+  art14p1Item2Model.mapSingleExplicit
+    "从消防员选拔任命为管理指挥人员、专业技术人员的，按照所任命的职务等级授予相应的消防救援衔；"
+    [.art14p1Item2]
+
+@[norm_projection] def art14p1Item2Projection : EnumerationProjection art14p1Item2Model :=
+  art14p1Item2Mapping.statement .procedure "从消防员选拔任命为管理指挥人员、专业技术人员"
+    (decode := art14p1Item2Mapping.decodeExact
+      "按照所任命的职务等级授予相应的消防救援衔"
+      "从消防员选拔任命为管理指挥人员、专业技术人员的，按照所任命的职务等级授予相应的消防救援衔；")
+    (prerequisites := ["从消防员选拔任命为管理指挥人员、专业技术人员"])
+
+@[legal_model] def art14p1Item3Model : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 14) "1"
+    "从国家机关或者其他救援队伍调入的，或者从符合条件的社会人员中招录的，按照所任命的职务等级授予相应的消防救援衔。")
+    "第十四条第三项调入或社会招录按职务等级授衔逐条对照投影。"
+    "仅核对第十四条第三项。"
+    [.art14p1Item3]
+
+@[legal_model] def art14p1Item3Mapping : EnumerationMapping art14p1Item3Model :=
+  art14p1Item3Model.mapSingleExplicit
+    "从国家机关或者其他救援队伍调入的，或者从符合条件的社会人员中招录的，按照所任命的职务等级授予相应的消防救援衔。"
+    [.art14p1Item3]
+
+@[norm_projection] def art14p1Item3Projection : EnumerationProjection art14p1Item3Model :=
+  art14p1Item3Mapping.statement .procedure
+    "从国家机关或者其他救援队伍调入的，或者从符合条件的社会人员中招录的初任管理指挥人员、专业技术人员"
+    (decode := art14p1Item3Mapping.decodeExact
+      "按照所任命的职务等级授予相应的消防救援衔"
+      "从国家机关或者其他救援队伍调入的，或者从符合条件的社会人员中招录的，按照所任命的职务等级授予相应的消防救援衔。")
+    (prerequisites := ["从国家机关或者其他救援队伍调入", "或者从符合条件的社会人员中招录"])
+
+@[legal_model] def art15p1IntroModel : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 15) "1"
+    "初任消防员，按照下列规定首次授予消防救援衔：")
+    "第十五条初任消防员首次授衔统领句投影。"
+    "仅核对第十五条统领句记录。"
+    [.art15p1Intro]
+
+@[legal_model] def art15p1IntroMapping : EnumerationMapping art15p1IntroModel :=
+  art15p1IntroModel.mapSingleExplicit "初任消防员，按照下列规定首次授予消防救援衔：" [.art15p1Intro]
+
+@[norm_projection] def art15p1IntroProjection : EnumerationProjection art15p1IntroModel :=
+  art15p1IntroMapping.statement .procedure "初任消防员"
+    (decode := art15p1IntroMapping.decodeExact
+      "按照来源不同首次授予相应消防救援衔"
+      "初任消防员，按照下列规定首次授予消防救援衔：")
+    (prerequisites := ["初任消防员"])
+
+@[legal_model] def art15p1Item1Model : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 15) "1"
+    "从高中毕业生、普通高等学校在校生或者毕业生中招录的，授予预备消防士；")
+    "第十五条第一项普通招录初授预备消防士逐条对照投影。"
+    "仅核对第十五条第一项。"
+    [.art15p1Item1]
+
+@[legal_model] def art15p1Item1Mapping : EnumerationMapping art15p1Item1Model :=
+  art15p1Item1Model.mapSingleExplicit
+    "从高中毕业生、普通高等学校在校生或者毕业生中招录的，授予预备消防士；"
+    [.art15p1Item1]
+
+@[norm_projection] def art15p1Item1Projection : EnumerationProjection art15p1Item1Model :=
+  art15p1Item1Mapping.statement .procedure "从高中毕业生、普通高等学校在校生或者毕业生中招录的初任消防员"
+    (decode := art15p1Item1Mapping.decodeExact
+      "授予预备消防士消防救援衔"
+      "从高中毕业生、普通高等学校在校生或者毕业生中招录的，授予预备消防士；")
+    (prerequisites := ["从高中毕业生、普通高等学校在校生或者毕业生中招录"])
+
+@[legal_model] def art15p1Item2Model : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 15) "1"
+    "从退役士兵中招录的，其服役年限计入工作时间，按照本条例第十二条的规定，授予相应的消防救援衔；")
+    "第十五条第二项退役士兵服役年限计入工作时间按第十二条授衔逐条对照投影。"
+    "仅核对第十五条第二项。"
+    [.art15p1Item2]
+
+@[legal_model] def art15p1Item2Mapping : EnumerationMapping art15p1Item2Model :=
+  art15p1Item2Model.mapSingleExplicit
+    "从退役士兵中招录的，其服役年限计入工作时间，按照本条例第十二条的规定，授予相应的消防救援衔；"
+    [.art15p1Item2]
+
+@[norm_projection] def art15p1Item2Projection : EnumerationProjection art15p1Item2Model :=
+  art15p1Item2Mapping.statement .procedure "从退役士兵中招录的初任消防员"
+    (decode := art15p1Item2Mapping.decodeExact
+      "服役年限计入工作时间，按照本条例第十二条规定授予相应消防救援衔"
+      "从退役士兵中招录的，其服役年限计入工作时间，按照本条例第十二条的规定，授予相应的消防救援衔；")
+    (prerequisites := ["从退役士兵中招录"])
+
+@[legal_model] def art15p1Item3Model : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 15) "1"
+    "从其他救援队伍或者具备专业技能的社会人员中招录的，根据其从事相关专业工作时间，比照国家综合性消防救援队伍中同等条件人员，授予相应的消防救援衔。")
+    "第十五条第三项其他救援队伍或专业技能社会人员比照授衔逐条对照投影。"
+    "仅核对第十五条第三项。"
+    [.art15p1Item3]
+
+@[legal_model] def art15p1Item3Mapping : EnumerationMapping art15p1Item3Model :=
+  art15p1Item3Model.mapSingleExplicit
+    "从其他救援队伍或者具备专业技能的社会人员中招录的，根据其从事相关专业工作时间，比照国家综合性消防救援队伍中同等条件人员，授予相应的消防救援衔。"
+    [.art15p1Item3]
+
+@[norm_projection] def art15p1Item3Projection : EnumerationProjection art15p1Item3Model :=
+  art15p1Item3Mapping.statement .procedure "从其他救援队伍或者具备专业技能的社会人员中招录的初任消防员"
+    (decode := art15p1Item3Mapping.decodeExact
+      "根据从事相关专业工作时间，比照国家综合性消防救援队伍中同等条件人员授予相应消防救援衔"
+      "从其他救援队伍或者具备专业技能的社会人员中招录的，根据其从事相关专业工作时间，比照国家综合性消防救援队伍中同等条件人员，授予相应的消防救援衔。")
+    (prerequisites := ["从其他救援队伍或者具备专业技能的社会人员中招录"])
+
+@[legal_model] def art16p1IntroModel : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 16) "1"
+    "首次授予管理指挥人员、专业技术人员消防救援衔，按照下列规定的权限予以批准：")
+    "第十六条首次授予管理指挥与专业技术衔批准权限统领句投影。"
+    "仅核对第十六条统领句记录。"
+    [.art16p1Intro]
+
+@[legal_model] def art16p1IntroMapping : EnumerationMapping art16p1IntroModel :=
+  art16p1IntroModel.mapSingleExplicit
+    "首次授予管理指挥人员、专业技术人员消防救援衔，按照下列规定的权限予以批准："
+    [.art16p1Intro]
+
+@[norm_projection] def art16p1IntroProjection : EnumerationProjection art16p1IntroModel :=
+  art16p1IntroMapping.statement .procedure "首次授予管理指挥人员、专业技术人员消防救援衔的批准机关"
+    (decode := art16p1IntroMapping.decodeExact
+      "按照规定的权限批准首次授予消防救援衔"
+      "首次授予管理指挥人员、专业技术人员消防救援衔，按照下列规定的权限予以批准：")
+    (prerequisites := ["首次授予管理指挥人员、专业技术人员消防救援衔"])
+
+@[legal_model] def art16p1Item1Model : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 16) "1"
+    "授予总监、副总监、助理总监，由国务院总理批准；")
+    "第十六条第一项首次授予总监层由国务院总理批准逐条对照投影。"
+    "仅核对第十六条第一项。"
+    [.art16p1Item1]
+
+@[legal_model] def art16p1Item1Mapping : EnumerationMapping art16p1Item1Model :=
+  art16p1Item1Model.mapSingleExplicit
+    "授予总监、副总监、助理总监，由国务院总理批准；"
+    [.art16p1Item1]
+
+@[norm_projection] def art16p1Item1Projection : EnumerationProjection art16p1Item1Model :=
+  art16p1Item1Mapping.statement .authority "国务院总理"
+    (decode := art16p1Item1Mapping.decodeExact
+      "批准授予总监、副总监、助理总监消防救援衔"
+      "授予总监、副总监、助理总监，由国务院总理批准；")
+    (prerequisites := ["首次授予管理指挥人员、专业技术人员消防救援衔"])
+
+@[legal_model] def art16p1Item2Model : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 16) "1"
+    "授予高级指挥长、一级指挥长、二级指挥长，由国务院应急管理部门正职领导批准；")
+    "第十六条第二项首次授予高级至二级指挥长由国务院应急管理部门正职领导批准逐条对照投影。"
+    "仅核对第十六条第二项。"
+    [.art16p1Item2]
+
+@[legal_model] def art16p1Item2Mapping : EnumerationMapping art16p1Item2Model :=
+  art16p1Item2Model.mapSingleExplicit
+    "授予高级指挥长、一级指挥长、二级指挥长，由国务院应急管理部门正职领导批准；"
+    [.art16p1Item2]
+
+@[norm_projection] def art16p1Item2Projection : EnumerationProjection art16p1Item2Model :=
+  art16p1Item2Mapping.statement .authority "国务院应急管理部门正职领导"
+    (decode := art16p1Item2Mapping.decodeExact
+      "批准授予高级指挥长、一级指挥长、二级指挥长消防救援衔"
+      "授予高级指挥长、一级指挥长、二级指挥长，由国务院应急管理部门正职领导批准；")
+    (prerequisites := ["首次授予管理指挥人员、专业技术人员消防救援衔"])
+
+@[legal_model] def art16p1Item3Model : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 16) "1"
+    "授予三级指挥长、一级指挥员，报省、自治区、直辖市人民政府应急管理部门同意后由总队级单位正职领导批准，其中森林消防队伍人员由国务院应急管理部门森林消防队伍领导指挥机构正职领导批准；")
+    "第十六条第三项首次授予三级指挥长、一级指挥员批准权限及森林消防分流逐条对照投影。"
+    "仅核对第十六条第三项。"
+    [.art16p1Item3]
+
+@[legal_model] def art16p1Item3Mapping : EnumerationMapping art16p1Item3Model :=
+  art16p1Item3Model.mapSingleExplicit
+    "授予三级指挥长、一级指挥员，报省、自治区、直辖市人民政府应急管理部门同意后由总队级单位正职领导批准，其中森林消防队伍人员由国务院应急管理部门森林消防队伍领导指挥机构正职领导批准；"
+    [.art16p1Item3]
+
+@[norm_projection] def art16p1Item3Projection : EnumerationProjection art16p1Item3Model :=
+  art16p1Item3Mapping.statement .authority "总队级单位正职领导"
+    (decode := art16p1Item3Mapping.decodeExact
+      "报省、自治区、直辖市人民政府应急管理部门同意后批准授予三级指挥长、一级指挥员消防救援衔"
+      "授予三级指挥长、一级指挥员，报省、自治区、直辖市人民政府应急管理部门同意后由总队级单位正职领导批准，其中森林消防队伍人员由国务院应急管理部门森林消防队伍领导指挥机构正职领导批准；")
+    (prerequisites := ["首次授予管理指挥人员、专业技术人员消防救援衔",
+      "报省、自治区、直辖市人民政府应急管理部门同意"])
+    (exceptions := ["森林消防队伍人员由国务院应急管理部门森林消防队伍领导指挥机构正职领导批准"])
+
+@[legal_model] def art16p1Item4Model : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 16) "1"
+    "授予二级指挥员、三级指挥员、四级指挥员，由总队级单位正职领导批准。")
+    "第十六条第四项首次授予二至四级指挥员由总队级单位正职领导批准逐条对照投影。"
+    "仅核对第十六条第四项。"
+    [.art16p1Item4]
+
+@[legal_model] def art16p1Item4Mapping : EnumerationMapping art16p1Item4Model :=
+  art16p1Item4Model.mapSingleExplicit
+    "授予二级指挥员、三级指挥员、四级指挥员，由总队级单位正职领导批准。"
+    [.art16p1Item4]
+
+@[norm_projection] def art16p1Item4Projection : EnumerationProjection art16p1Item4Model :=
+  art16p1Item4Mapping.statement .authority "总队级单位正职领导"
+    (decode := art16p1Item4Mapping.decodeExact
+      "批准授予二级指挥员、三级指挥员、四级指挥员消防救援衔"
+      "授予二级指挥员、三级指挥员、四级指挥员，由总队级单位正职领导批准。")
+    (prerequisites := ["首次授予管理指挥人员、专业技术人员消防救援衔"])
+
+@[legal_model] def art18p1NormModel : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 18) "1"
+    "消防救援衔一般根据职务等级调整情况或者工作年限逐级晋升。")
+    "第十八条第一款逐级晋升原则逐条对照投影。"
+    "仅核对第十八条第一款。"
+    [.art18p1Step]
+
+@[legal_model] def art18p1NormMapping : EnumerationMapping art18p1NormModel :=
+  art18p1NormModel.mapSingleExplicit
+    "消防救援衔一般根据职务等级调整情况或者工作年限逐级晋升。"
+    [.art18p1Step]
+
+@[norm_projection] def art18p1NormProjection : EnumerationProjection art18p1NormModel :=
+  art18p1NormMapping.statement .procedure "消防救援人员"
+    (decode := art18p1NormMapping.decodeExact
+      "消防救援衔一般根据职务等级调整情况或者工作年限逐级晋升"
+      "消防救援衔一般根据职务等级调整情况或者工作年限逐级晋升。")
+    (prerequisites := ["消防救援衔晋升"])
+
+@[legal_model] def art18p2NormModel : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 18) "2"
+    "消防救援人员晋升上一级消防救援衔，应当胜任本职工作，遵纪守法，廉洁奉公，作风正派。")
+    "第十八条第二款晋升四项品行与胜任义务逐条对照投影。"
+    "仅核对第十八条第二款。"
+    [.art18p2Conduct]
+
+@[legal_model] def art18p2NormMapping : EnumerationMapping art18p2NormModel :=
+  art18p2NormModel.mapSingleExplicit
+    "消防救援人员晋升上一级消防救援衔，应当胜任本职工作，遵纪守法，廉洁奉公，作风正派。"
+    [.art18p2Conduct]
+
+@[norm_projection] def art18p2NormProjection : EnumerationProjection art18p2NormModel :=
+  art18p2NormMapping.statement .duty "消防救援人员"
+    (decode := art18p2NormMapping.decodeExact
+      "晋升上一级消防救援衔应当胜任本职工作，遵纪守法，廉洁奉公，作风正派"
+      "消防救援人员晋升上一级消防救援衔，应当胜任本职工作，遵纪守法，廉洁奉公，作风正派。")
+    (prerequisites := ["晋升上一级消防救援衔"])
+
+@[legal_model] def art18p3NormModel : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 18) "3"
+    "消防救援人员经培训合格后，方可晋升上一级消防救援衔。")
+    "第十八条第三款培训合格前置程序逐条对照投影。"
+    "仅核对第十八条第三款。"
+    [.art18p3Training]
+
+@[legal_model] def art18p3NormMapping : EnumerationMapping art18p3NormModel :=
+  art18p3NormModel.mapSingleExplicit
+    "消防救援人员经培训合格后，方可晋升上一级消防救援衔。"
+    [.art18p3Training]
+
+@[norm_projection] def art18p3NormProjection : EnumerationProjection art18p3NormModel :=
+  art18p3NormMapping.statement .procedure "消防救援人员"
+    (decode := art18p3NormMapping.decodeExact
+      "经培训合格后方可晋升上一级消防救援衔"
+      "消防救援人员经培训合格后，方可晋升上一级消防救援衔。")
+    (prerequisites := ["晋升上一级消防救援衔"])
+
+@[legal_model] def art19p1NormModel : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 19) "1"
+    "管理指挥人员、专业技术人员的消防救援衔晋升，一般与其职务等级晋升一致。")
+    "第十九条第一款管理指挥与专业技术人员晋升与职务晋升一致原则逐条对照投影。"
+    "仅核对第十九条第一款。"
+    [.art19p1Commander]
+
+@[legal_model] def art19p1NormMapping : EnumerationMapping art19p1NormModel :=
+  art19p1NormModel.mapSingleExplicit
+    "管理指挥人员、专业技术人员的消防救援衔晋升，一般与其职务等级晋升一致。"
+    [.art19p1Commander]
+
+@[norm_projection] def art19p1NormProjection : EnumerationProjection art19p1NormModel :=
+  art19p1NormMapping.statement .procedure "管理指挥人员、专业技术人员"
+    (decode := art19p1NormMapping.decodeExact
+      "消防救援衔晋升一般与其职务等级晋升一致"
+      "管理指挥人员、专业技术人员的消防救援衔晋升，一般与其职务等级晋升一致。")
+    (prerequisites := ["消防救援衔晋升"])
+
+@[legal_model] def art19p2FirefighterModel : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 19) "2"
+    "消防员的消防救援衔晋升，按照本条例第十二条的规定执行。")
+    "第十九条第二款第一句消防员晋升按第十二条执行逐条对照投影。"
+    "仅核对第十九条第二款第一句。"
+    [.art19p2Firefighter]
+
+@[legal_model] def art19p2FirefighterMapping : EnumerationMapping art19p2FirefighterModel :=
+  art19p2FirefighterModel.mapSingleExplicit
+    "消防员的消防救援衔晋升，按照本条例第十二条的规定执行。"
+    [.art19p2Firefighter]
+
+@[norm_projection] def art19p2FirefighterProjection :
+    EnumerationProjection art19p2FirefighterModel :=
+  art19p2FirefighterMapping.statement .procedure "消防员"
+    (decode := art19p2FirefighterMapping.decodeExact
+      "消防救援衔晋升按照本条例第十二条规定执行"
+      "消防员的消防救援衔晋升，按照本条例第十二条的规定执行。")
+    (prerequisites := ["消防员消防救援衔晋升"])
+
+@[legal_model] def art19p2CollegeCreditModel : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 19) "2"
+    "通过全国普通高等学校招生统一考试、取得全日制大学专科以上学历的消防员晋升消防救援衔，其按照规定学制在普通高等学校学习的时间视同工作时间，但不计入工龄。")
+    "第十九条第二款第二句消防员高校规定学制学习时间视同工作时间但不计入工龄逐条对照投影。"
+    "仅核对第十九条第二款第二句。"
+    [.art19p2CollegeCredit]
+
+@[legal_model] def art19p2CollegeCreditMapping : EnumerationMapping art19p2CollegeCreditModel :=
+  art19p2CollegeCreditModel.mapSingleExplicit
+    "通过全国普通高等学校招生统一考试、取得全日制大学专科以上学历的消防员晋升消防救援衔，其按照规定学制在普通高等学校学习的时间视同工作时间，但不计入工龄。"
+    [.art19p2CollegeCredit]
+
+@[norm_projection] def art19p2CollegeCreditProjection :
+    EnumerationProjection art19p2CollegeCreditModel :=
+  art19p2CollegeCreditMapping.statement .procedure
+    "通过全国普通高等学校招生统一考试、取得全日制大学专科以上学历的消防员"
+    (decode := art19p2CollegeCreditMapping.decodeExact
+      "按照规定学制在普通高等学校学习的时间视同工作时间，但不计入工龄"
+      "通过全国普通高等学校招生统一考试、取得全日制大学专科以上学历的消防员晋升消防救援衔，其按照规定学制在普通高等学校学习的时间视同工作时间，但不计入工龄。")
+    (prerequisites := ["通过全国普通高等学校招生统一考试", "取得全日制大学专科以上学历", "消防救援衔晋升"])
+
+@[legal_model] def art20p1IntroModel : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 20) "1"
+    "管理指挥人员、专业技术人员消防救援衔晋升，按照下列规定的权限予以批准：")
+    "第二十条管理指挥与专业技术衔晋升批准权限统领句投影。"
+    "仅核对第二十条统领句记录。"
+    [.art20p1Intro]
+
+@[legal_model] def art20p1IntroMapping : EnumerationMapping art20p1IntroModel :=
+  art20p1IntroModel.mapSingleExplicit
+    "管理指挥人员、专业技术人员消防救援衔晋升，按照下列规定的权限予以批准："
+    [.art20p1Intro]
+
+@[norm_projection] def art20p1IntroProjection : EnumerationProjection art20p1IntroModel :=
+  art20p1IntroMapping.statement .procedure "管理指挥人员、专业技术人员消防救援衔晋升的批准机关"
+    (decode := art20p1IntroMapping.decodeExact
+      "按照规定的权限批准消防救援衔晋升"
+      "管理指挥人员、专业技术人员消防救援衔晋升，按照下列规定的权限予以批准：")
+    (prerequisites := ["管理指挥人员、专业技术人员消防救援衔晋升"])
+
+@[legal_model] def art20p1Item1Model : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 20) "1"
+    "晋升为总监、副总监、助理总监，由国务院总理批准；")
+    "第二十条第一项晋升总监层由国务院总理批准逐条对照投影。"
+    "仅核对第二十条第一项。"
+    [.art20p1Item1]
+
+@[legal_model] def art20p1Item1Mapping : EnumerationMapping art20p1Item1Model :=
+  art20p1Item1Model.mapSingleExplicit
+    "晋升为总监、副总监、助理总监，由国务院总理批准；"
+    [.art20p1Item1]
+
+@[norm_projection] def art20p1Item1Projection : EnumerationProjection art20p1Item1Model :=
+  art20p1Item1Mapping.statement .authority "国务院总理"
+    (decode := art20p1Item1Mapping.decodeExact
+      "批准晋升为总监、副总监、助理总监消防救援衔"
+      "晋升为总监、副总监、助理总监，由国务院总理批准；")
+    (prerequisites := ["管理指挥人员、专业技术人员消防救援衔晋升"])
+
+@[legal_model] def art20p1Item2Model : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 20) "1"
+    "晋升为高级指挥长、一级指挥长，由国务院应急管理部门正职领导批准；")
+    "第二十条第二项晋升高级、一级指挥长由国务院应急管理部门正职领导批准逐条对照投影。"
+    "仅核对第二十条第二项。"
+    [.art20p1Item2]
+
+@[legal_model] def art20p1Item2Mapping : EnumerationMapping art20p1Item2Model :=
+  art20p1Item2Model.mapSingleExplicit
+    "晋升为高级指挥长、一级指挥长，由国务院应急管理部门正职领导批准；"
+    [.art20p1Item2]
+
+@[norm_projection] def art20p1Item2Projection : EnumerationProjection art20p1Item2Model :=
+  art20p1Item2Mapping.statement .authority "国务院应急管理部门正职领导"
+    (decode := art20p1Item2Mapping.decodeExact
+      "批准晋升为高级指挥长、一级指挥长消防救援衔"
+      "晋升为高级指挥长、一级指挥长，由国务院应急管理部门正职领导批准；")
+    (prerequisites := ["管理指挥人员、专业技术人员消防救援衔晋升"])
+
+@[legal_model] def art20p1Item3Model : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 20) "1"
+    "晋升为二级指挥长，报省、自治区、直辖市人民政府应急管理部门同意后由总队级单位正职领导批准，其中森林消防队伍人员由国务院应急管理部门森林消防队伍领导指挥机构正职领导批准；")
+    "第二十条第三项晋升二级指挥长批准权限及森林消防分流逐条对照投影。"
+    "仅核对第二十条第三项。"
+    [.art20p1Item3]
+
+@[legal_model] def art20p1Item3Mapping : EnumerationMapping art20p1Item3Model :=
+  art20p1Item3Model.mapSingleExplicit
+    "晋升为二级指挥长，报省、自治区、直辖市人民政府应急管理部门同意后由总队级单位正职领导批准，其中森林消防队伍人员由国务院应急管理部门森林消防队伍领导指挥机构正职领导批准；"
+    [.art20p1Item3]
+
+@[norm_projection] def art20p1Item3Projection : EnumerationProjection art20p1Item3Model :=
+  art20p1Item3Mapping.statement .authority "总队级单位正职领导"
+    (decode := art20p1Item3Mapping.decodeExact
+      "报省、自治区、直辖市人民政府应急管理部门同意后批准晋升为二级指挥长消防救援衔"
+      "晋升为二级指挥长，报省、自治区、直辖市人民政府应急管理部门同意后由总队级单位正职领导批准，其中森林消防队伍人员由国务院应急管理部门森林消防队伍领导指挥机构正职领导批准；")
+    (prerequisites := ["管理指挥人员、专业技术人员消防救援衔晋升",
+      "报省、自治区、直辖市人民政府应急管理部门同意"])
+    (exceptions := ["森林消防队伍人员由国务院应急管理部门森林消防队伍领导指挥机构正职领导批准"])
+
+@[legal_model] def art20p1Item4Model : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 20) "1"
+    "晋升为三级指挥长、一级指挥员，由总队级单位正职领导批准；")
+    "第二十条第四项晋升三级指挥长、一级指挥员由总队级单位正职领导批准逐条对照投影。"
+    "仅核对第二十条第四项。"
+    [.art20p1Item4]
+
+@[legal_model] def art20p1Item4Mapping : EnumerationMapping art20p1Item4Model :=
+  art20p1Item4Model.mapSingleExplicit
+    "晋升为三级指挥长、一级指挥员，由总队级单位正职领导批准；"
+    [.art20p1Item4]
+
+@[norm_projection] def art20p1Item4Projection : EnumerationProjection art20p1Item4Model :=
+  art20p1Item4Mapping.statement .authority "总队级单位正职领导"
+    (decode := art20p1Item4Mapping.decodeExact
+      "批准晋升为三级指挥长、一级指挥员消防救援衔"
+      "晋升为三级指挥长、一级指挥员，由总队级单位正职领导批准；")
+    (prerequisites := ["管理指挥人员、专业技术人员消防救援衔晋升"])
+
+@[legal_model] def art20p1Item5Model : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 20) "1"
+    "晋升为二级指挥员、三级指挥员，由支队级单位正职领导批准。")
+    "第二十条第五项晋升二、三级指挥员由支队级单位正职领导批准逐条对照投影。"
+    "仅核对第二十条第五项。"
+    [.art20p1Item5]
+
+@[legal_model] def art20p1Item5Mapping : EnumerationMapping art20p1Item5Model :=
+  art20p1Item5Model.mapSingleExplicit
+    "晋升为二级指挥员、三级指挥员，由支队级单位正职领导批准。"
+    [.art20p1Item5]
+
+@[norm_projection] def art20p1Item5Projection : EnumerationProjection art20p1Item5Model :=
+  art20p1Item5Mapping.statement .authority "支队级单位正职领导"
+    (decode := art20p1Item5Mapping.decodeExact
+      "批准晋升为二级指挥员、三级指挥员消防救援衔"
+      "晋升为二级指挥员、三级指挥员，由支队级单位正职领导批准。")
+    (prerequisites := ["管理指挥人员、专业技术人员消防救援衔晋升"])
+
+@[legal_model] def art22p1NormModel : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 22) "1"
+    "消防救援人员在消防救援工作中做出重大贡献、德才表现突出的，其消防救援衔可以提前晋升。")
+    "第二十二条重大贡献与德才表现突出提前晋升许可逐条对照投影。"
+    "仅核对第二十二条。"
+    [.art22p1Merit]
+
+@[legal_model] def art22p1NormMapping : EnumerationMapping art22p1NormModel :=
+  art22p1NormModel.mapSingleExplicit
+    "消防救援人员在消防救援工作中做出重大贡献、德才表现突出的，其消防救援衔可以提前晋升。"
+    [.art22p1Merit]
+
+@[norm_projection] def art22p1NormProjection : EnumerationProjection art22p1NormModel :=
+  art22p1NormMapping.statement .permission "消防救援人员"
+    (decode := art22p1NormMapping.decodeExact
+      "消防救援衔可以提前晋升"
+      "消防救援人员在消防救援工作中做出重大贡献、德才表现突出的，其消防救援衔可以提前晋升。")
+    (prerequisites := ["在消防救援工作中做出重大贡献、德才表现突出"])
+
+@[legal_model] def art23p1NormModel : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 23) "1"
+    "消防救援人员退休后，其消防救援衔予以保留。")
+    "第二十三条第一款退休保留消防救援衔逐条对照投影。"
+    "仅核对第二十三条第一款。"
+    [.art23p1Retain]
+
+@[legal_model] def art23p1NormMapping : EnumerationMapping art23p1NormModel :=
+  art23p1NormModel.mapSingleExplicit
+    "消防救援人员退休后，其消防救援衔予以保留。"
+    [.art23p1Retain]
+
+@[norm_projection] def art23p1NormProjection : EnumerationProjection art23p1NormModel :=
+  art23p1NormMapping.statement .effect "退休的消防救援人员"
+    (decode := art23p1NormMapping.decodeExact
+      "消防救援衔予以保留"
+      "消防救援人员退休后，其消防救援衔予以保留。")
+    (prerequisites := ["消防救援人员退休"])
+
+@[legal_model] def art23p2NormModel : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 23) "2"
+    "消防救援人员按照国家规定退出消防救援队伍，或者调离、辞职、被辞退的，其消防救援衔不予保留。")
+    "第二十三条第二款退出、调离、辞职、被辞退不予保留逐条对照投影。"
+    "仅核对第二十三条第二款。"
+    [.art23p2NoRetain]
+
+@[legal_model] def art23p2NormMapping : EnumerationMapping art23p2NormModel :=
+  art23p2NormModel.mapSingleExplicit
+    "消防救援人员按照国家规定退出消防救援队伍，或者调离、辞职、被辞退的，其消防救援衔不予保留。"
+    [.art23p2NoRetain]
+
+@[norm_projection] def art23p2NormProjection : EnumerationProjection art23p2NormModel :=
+  art23p2NormMapping.statement .effect "退出消防救援队伍、调离、辞职、被辞退的消防救援人员"
+    (decode := art23p2NormMapping.decodeExact
+      "消防救援衔不予保留"
+      "消防救援人员按照国家规定退出消防救援队伍，或者调离、辞职、被辞退的，其消防救援衔不予保留。")
+    (prerequisites := ["按照国家规定退出消防救援队伍", "或者调离、辞职、被辞退"])
+
+@[legal_model] def art24p1NormModel : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 24) "1"
+    "消防救援人员因不胜任现任职务被调任下级职务的，其消防救援衔应当调整至相应衔级，调整的批准权限与原衔级的批准权限相同。")
+    "第二十四条不胜任调任下级职务调衔义务逐条对照投影。"
+    "仅核对上游结构化字段已抽取的调衔义务分句；上游遗漏的后段批准权限短语另由下方未投影映射保留，以保持抽取缺口可见。"
+    [.art24p1Adjust]
+
+@[legal_model] def art24p1NormMapping : EnumerationMapping art24p1NormModel :=
+  art24p1NormModel.mapSingleExplicit
+    "消防救援人员因不胜任现任职务被调任下级职务的，其消防救援衔应当调整至相应衔级"
+    [.art24p1Adjust]
+
+@[norm_projection] def art24p1NormProjection : EnumerationProjection art24p1NormModel :=
+  art24p1NormMapping.statement .duty "因不胜任现任职务被调任下级职务的消防救援人员"
+    (decode := art24p1NormMapping.decodeExact
+      "消防救援衔应当调整至相应衔级"
+      "消防救援人员因不胜任现任职务被调任下级职务的，其消防救援衔应当调整至相应衔级")
+    (prerequisites := ["因不胜任现任职务被调任下级职务"])
+
+@[legal_model] def art24p1ApprovalAuthorityTextModel : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 24) "1"
+    "消防救援人员因不胜任现任职务被调任下级职务的，其消防救援衔应当调整至相应衔级，调整的批准权限与原衔级的批准权限相同。")
+    "第二十四条后段“调整的批准权限与原衔级的批准权限相同”的未投影逐字原文映射。"
+    "上游抽取记录 `i_28[0]` 在结构化字段中遗漏该批准权限分句，此处保留未投影原文映射以防掩盖上游漏抽。"
+    [.art24p1ApprovalAuthorityText]
+
+@[legal_model] def art24p1ApprovalAuthorityTextMapping :
+    EnumerationMapping art24p1ApprovalAuthorityTextModel :=
+  art24p1ApprovalAuthorityTextModel.mapSingleExplicit
+    "调整的批准权限与原衔级的批准权限相同"
+    [.art24p1ApprovalAuthorityText]
+
+@[legal_model] def art26p1NormModel : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 26) "1"
+    "消防救援人员受到开除处分的，以及因犯罪被依法判处剥夺政治权利或者有期徒刑以上刑罚的，其消防救援衔相应取消。")
+    "第二十六条第一款开除与犯罪取消消防救援衔逐条对照投影。"
+    "仅核对第二十六条第一款。"
+    [.art26p1Cancel]
+
+@[legal_model] def art26p1NormMapping : EnumerationMapping art26p1NormModel :=
+  art26p1NormModel.mapSingleExplicit
+    "消防救援人员受到开除处分的，以及因犯罪被依法判处剥夺政治权利或者有期徒刑以上刑罚的，其消防救援衔相应取消。"
+    [.art26p1Cancel]
+
+@[norm_projection] def art26p1NormProjection : EnumerationProjection art26p1NormModel :=
+  art26p1NormMapping.statement .effect "消防救援人员"
+    (decode := art26p1NormMapping.decodeExact
+      "其消防救援衔相应取消"
+      "消防救援人员受到开除处分的，以及因犯罪被依法判处剥夺政治权利或者有期徒刑以上刑罚的，其消防救援衔相应取消。")
+    (prerequisites := ["受到开除处分", "因犯罪被依法判处剥夺政治权利或者有期徒刑以上刑罚"])
+
+@[legal_model] def art26p2NormModel : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 26) "2"
+    "消防救援人员退休后犯罪的，适用前款规定。")
+    "第二十六条第二款退休后犯罪适用前款取消规则逐条对照投影。"
+    "仅核对第二十六条第二款。"
+    [.art26p2RetiredCancel]
+
+@[legal_model] def art26p2NormMapping : EnumerationMapping art26p2NormModel :=
+  art26p2NormModel.mapSingleExplicit
+    "消防救援人员退休后犯罪的，适用前款规定。"
+    [.art26p2RetiredCancel]
+
+@[norm_projection] def art26p2NormProjection : EnumerationProjection art26p2NormModel :=
+  art26p2NormMapping.statement .effect "退休后犯罪的消防救援人员"
+    (decode := art26p2NormMapping.decodeExact
+      "适用前款规定（取消消防救援衔）"
+      "消防救援人员退休后犯罪的，适用前款规定。")
+    (prerequisites := ["退休后犯罪"])
+
+@[legal_model] def art27p1NormModel : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 27) "1"
+    "消防救援衔标志式样和佩带办法，由国务院制定。")
+    "第二十七条国务院制定标志式样和佩带办法逐条对照投影。"
+    "仅核对第二十七条。"
+    [.art27p1Insignia]
+
+@[legal_model] def art27p1NormMapping : EnumerationMapping art27p1NormModel :=
+  art27p1NormModel.mapSingleExplicit
+    "消防救援衔标志式样和佩带办法，由国务院制定。"
+    [.art27p1Insignia]
+
+@[norm_projection] def art27p1NormProjection : EnumerationProjection art27p1NormModel :=
+  art27p1NormMapping.statement .authority "国务院"
+    (decode := art27p1NormMapping.decodeExact
+      "制定消防救援衔标志式样和佩带办法"
+      "消防救援衔标志式样和佩带办法，由国务院制定。")
+
+@[legal_model] def art28p1NormModel : LegalModel (List LifecycleNormClause) :=
+  LegalModel.literal (SourceText.inEdition ⟨"cn_04_068", "2018-10-26"⟩ (.ordinary 28) "1"
+    "本条例自2018年10月27日起施行。")
+    "第二十八条施行日期逐条对照投影。"
+    "仅核对第二十八条。"
+    [.art28p1Effective]
+
+@[legal_model] def art28p1NormMapping : EnumerationMapping art28p1NormModel :=
+  art28p1NormModel.mapSingleExplicit
+    "本条例自2018年10月27日起施行。"
+    [.art28p1Effective]
+
+@[norm_projection] def art28p1NormProjection : EnumerationProjection art28p1NormModel :=
+  art28p1NormMapping.statement .effect "本条例"
+    (decode := art28p1NormMapping.decodeExact
+      "自2018年10月27日起施行"
+      "本条例自2018年10月27日起施行。")
+    (proceduralTiming := some "2018年10月27日")
 
 end CnLaw.Semantics.Administrative.MilitaryFireCustomsRanks.FireRescueLifecycle

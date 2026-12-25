@@ -94,13 +94,13 @@ private theorem anyOf_established_iff {α : Type} (xs : List α) (f : α → Fac
   deriving DecidableEq, Repr
 
 @[legal_model] def art9Markers : LegalModel (List Art9MarkerKind) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2021-01-01"⟩ (.ordinary 9) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 9) "1"
     "标示国界线的界桩、界碑和标示领海基点方位的标志碑以及其他用于显示国家主权的标志物可以使用国徽图案。").literalModel
     "国界线界桩界碑、领海基点方位标志碑、其他显示国家主权标志物及中国人民银行发行的法定货币均可使用国徽图案。"
     "属于许可性规范（“可以使用”），不构成强制义务。"
     [.boundaryPostOrMonument, .territorialSeaBasepointMonument,
      .otherStateSovereigntyMarker, .pbcLegalTender]
-    (supporting := [.related (LawSource.SourceText.inEdition ⟨"cn_02_021", "2021-01-01"⟩ (.ordinary 9) "2" "中国人民银行发行的法定货币可以使用国徽图案。")
+    (supporting := [.related (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 9) "2" "中国人民银行发行的法定货币可以使用国徽图案。")
       "第二款许可中国人民银行发行的法定货币使用国徽图案。"])
 
 @[legal_model] def art9MarkersMap : EnumerationMapping art9Markers :=
@@ -161,7 +161,7 @@ theorem art9_permitted_iff (f : Art9UseFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def art10Uses : LegalModel (List Art10UseKind) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2021-01-01"⟩ (.ordinary 10) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 10) "1"
     "下列证件、证照可以使用国徽图案：\n（一）国家机关工作人员的工作证件、执法证件等；\n（二）国家机关颁发的营业执照、许可证书、批准证书、资格证书、权利证书等；\n（三）居民身份证，中华人民共和国护照等法定出入境证件。").literalModel
     "第10条覆盖三类证件证照、国家机关和武装力量徽章核心图案以及公民在庄重场合佩戴国徽徽章。"
     "第（一）（二）（三）项中的“等”保留同类法定证件开放性；第三款严格限定于“公民”在“庄重的场合”佩戴。"
@@ -169,9 +169,9 @@ theorem art9_permitted_iff (f : Art9UseFacts) :
      .residentIdOrPassportEntryExitDoc, .agencyOrArmedForcesCoreInsignia,
      .citizenSolemnOccasionBadge]
     (supporting :=
-      [.related (LawSource.SourceText.inEdition ⟨"cn_02_021", "2021-01-01"⟩ (.ordinary 10) "2" "国家机关和武装力量的徽章可以将国徽图案作为核心图案。")
+      [.related (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 10) "2" "国家机关和武装力量的徽章可以将国徽图案作为核心图案。")
         "第二款许可国家机关和武装力量徽章以国徽图案作为核心图案。",
-       .related (LawSource.SourceText.inEdition ⟨"cn_02_021", "2021-01-01"⟩ (.ordinary 10) "3" "公民在庄重的场合可以佩戴国徽徽章，表达爱国情感。")
+       .related (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 10) "3" "公民在庄重的场合可以佩戴国徽徽章，表达爱国情感。")
         "第三款许可公民在庄重场合佩戴国徽徽章表达爱国情感。"])
 
 @[legal_model] def art10UsesMap : EnumerationMapping art10Uses :=
@@ -233,14 +233,14 @@ theorem art10_permitted_iff (f : Art10UseFacts) :
 /-! ## 第11条：外事活动与驻外机构对外使用国徽图案的两步授权程序 -/
 
 @[legal_model] def art11Approver : LegalModel (List OrgId) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2021-01-01"⟩ (.ordinary 11) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 11) "1"
     "外事活动和国家驻外使馆、领馆以及其他外交代表机构对外使用国徽图案的办法，由外交部规定，报国务院批准后施行。").literalModel
     "对外使用国徽图案的办法须经国务院批准后施行。"
     "前置起草制定主体为外交部。"
     [stateCouncilOrgId]
 
 @[legal_model] def art11ApproverMap : EnumerationMapping art11Approver :=
-  art11Approver.mapSingle "国务院"
+  art11Approver.mapSingleExplicit "国务院" [stateCouncilOrgId]
 
 @[legal_model, legal_organization_use] def art11ApproverRefs :
     OrganizationReferences art11ApproverMap :=
@@ -286,7 +286,7 @@ theorem art11_two_stage_approval_iff (f : Art11ForeignRuleFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def art12LeadOffices : LegalModel (List Art12LeadOffice) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2021-01-01"⟩ (.ordinary 12) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 12) "1"
     "在本法规定的范围以外需要悬挂国徽或者使用国徽图案的，由全国人民代表大会常务委员会办公厅或者国务院办公厅会同有关主管部门规定。").literalModel
     "范围以外的悬挂或使用须由全国人大常委会办公厅或国务院办公厅之一牵头，并会同有关主管部门规定。"
     "两家办公厅择一即可，但均不得绕开“会同有关主管部门”要件。"
@@ -350,7 +350,7 @@ theorem art12_unilateral_office_insufficient (need : FactStatus) (lead : Art12Le
   deriving DecidableEq, Repr
 
 @[legal_model] def prohibitedEmblemUses : LegalModel (List ProhibitedEmblemUse) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2021-01-01"⟩ (.ordinary 13) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 13) "1"
     "国徽及其图案不得用于：\n（一）商标、授予专利权的外观设计、商业广告；\n（二）日常用品、日常生活的陈设布置；\n（三）私人庆吊活动；\n（四）国务院办公厅规定不得使用国徽及其图案的其他场合。").literalModel
     "国徽及其图案禁止用于商标、授予专利权的外观设计、商业广告、日常用品与生活陈设布置、私人庆吊活动以及国务院办公厅规定的其他禁用场合。"
     "实物国徽与国徽图案均受本条限制；破损污损不合规格的禁挂事由见第14条。"
@@ -389,13 +389,13 @@ theorem art13_prohibited_iff (u : ProhibitedEmblemUse → FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def art15Actors : LegalModel (List Art15ActorKind) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2021-01-01"⟩ (.ordinary 15) "2" "中小学应当教育学生了解国徽的历史和精神内涵。").literalModel
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 15) "2" "中小学应当教育学生了解国徽的历史和精神内涵。").literalModel
     "中小学负责教育学生了解国徽的历史和精神内涵；新闻媒体负责积极宣传国徽知识并引导正确使用国徽及其图案。"
     "第一款确立国徽为爱国主义教育重要内容，作为整体导向。"
     [.primarySecondarySchool, .newsMedia]
     (supporting :=
-      [.related (LawSource.SourceText.inEdition ⟨"cn_02_021", "2021-01-01"⟩ (.ordinary 15) "1" "国徽应当作为爱国主义教育的重要内容。") "第一款总括定位。",
-       .related (LawSource.SourceText.inEdition ⟨"cn_02_021", "2021-01-01"⟩ (.ordinary 15) "3" "新闻媒体应当积极宣传国徽知识，引导公民和组织正确使用国徽及其图案。")
+      [.related (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 15) "1" "国徽应当作为爱国主义教育的重要内容。") "第一款总括定位。",
+       .related (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 15) "3" "新闻媒体应当积极宣传国徽知识，引导公民和组织正确使用国徽及其图案。")
         "第三款规定新闻媒体双项宣传引导义务。"])
 
 @[legal_model] def art15ActorsMap : EnumerationMapping art15Actors :=
@@ -454,16 +454,16 @@ theorem art15_education_media_iff (f : Art15EducationMediaFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def emblemSupervisionTasks : LegalModel (List EmblemSupervisionTask) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2021-01-01"⟩ (.ordinary 17) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 17) "1"
     "国务院办公厅统筹协调全国范围内国徽管理有关工作。地方各级人民政府统筹协调本行政区域内国徽管理有关工作。").literalModel
     "第17条将国徽管理明确划分为全国统筹、地方统筹、制作销售监管和本行政区域悬挂使用收回监管四项职能。"
     "各项职能归属不同法定主体，防止越权或监管缺位。"
     [.nationalCoordination, .localAdminRegionCoordination,
      .productionAndSaleSupervision, .localDisplayUseRecoverySupervision]
     (supporting :=
-      [.related (LawSource.SourceText.inEdition ⟨"cn_02_021", "2021-01-01"⟩ (.ordinary 17) "2" "各级人民政府市场监督管理部门对国徽的制作和销售实施监督管理。")
+      [.related (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 17) "2" "各级人民政府市场监督管理部门对国徽的制作和销售实施监督管理。")
         "第二款指定市场监督管理部门监管制作和销售。",
-       .related (LawSource.SourceText.inEdition ⟨"cn_02_021", "2021-01-01"⟩ (.ordinary 17) "3" "县级人民政府确定的部门对本行政区域内国徽的悬挂、使用和收回实施监督管理。")
+       .related (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 17) "3" "县级人民政府确定的部门对本行政区域内国徽的悬挂、使用和收回实施监督管理。")
         "第三款指定县级人民政府确定的部门监管本行政区域内悬挂、使用和收回。"])
 
 @[legal_model] def emblemSupervisionTasksMap : EnumerationMapping emblemSupervisionTasks :=
@@ -540,7 +540,7 @@ theorem art17_supervision_division_iff (sup : EmblemSupervisorKind)
   deriving DecidableEq, Repr
 
 @[legal_model] def emblemInsultMeans : LegalModel (List EmblemInsultMeans) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2021-01-01"⟩ (.ordinary 18) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 18) "1"
     "在公共场合故意以焚烧、毁损、涂划、玷污、践踏等方式侮辱中华人民共和国国徽的，依法追究刑事责任；情节较轻的，由公安机关处以十五日以下拘留。").literalModel
     "第18条明列焚烧、毁损、涂划、玷污、践踏五种方式，并以“等方式”保留其他侮辱方式。"
     "须同时具备公共场合、故意与侮辱中华人民共和国国徽三项要件。"
@@ -559,13 +559,13 @@ theorem art17_supervision_division_iff (sup : EmblemSupervisorKind)
     (scopeNote := "不从客观毁损行为直接推定故意。")
 
 @[legal_model] def art18DetainingAuthority : LegalModel (List OrgType) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2021-01-01"⟩ (.ordinary 18) "1" "公安机关").literalModel
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 18) "1" "公安机关").literalModel
     "情节较轻分支的行政拘留处罚主体限定为公安机关。"
     "不判断个案地域管辖。"
     [publicSecurityType]
 
 @[legal_model] def art18DetainingAuthorityMap : EnumerationMapping art18DetainingAuthority :=
-  art18DetainingAuthority.mapSingle "公安机关"
+  art18DetainingAuthority.mapSingleExplicit "公安机关" [publicSecurityType]
 
 @[legal_model, legal_organization_use] def art18DetainingAuthorityRefs :
     OrganizationReferences art18DetainingAuthorityMap :=
@@ -726,7 +726,7 @@ theorem art18_detention_limit_iff (issuer : Option OrgType) (days : Option Nat) 
 
 /-- 第19条：以精确 `Ymd` 分别输出（本法原施行日已到达，2020 年第二次修正版已施行）。 -/
 @[legal_model] def art19CommencementModel : LegalModel (Ymd → FactStatus × FactStatus) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2021-01-01"⟩ (.ordinary 19) "1" "本法自1991年10月1日起施行。").literalModel
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 19) "1" "本法自1991年10月1日起施行。").literalModel
     "第19条正文保留原始施行日 1991 年 10 月 1 日，而 2020 年 10 月 17 日第二次修正决定自 2021 年 1 月 1 日起施行（例如第7条网站首页使用、第9条法定货币、第10条公民佩戴徽章及第17条监管分工均随该修正生效）。"
     "精确区分两处时间边界，避免将 1991-10-01 误当作 2020 年新增条款的生效起点；非法公历日期失败关闭为未定。"
     (fun d =>
@@ -770,5 +770,293 @@ example :
     art10PermittedUseModel.expected
       ⟨.negated, .negated, .negated, .negated, .established, .established, .established⟩ = .established := by
   decide
+
+/-! ## 逐条机器核验映射与投影（第9–13、15、17–19条） -/
+
+/-- 第9–13、15、17–19条逐条机器核验规范条款标记。 -/
+@[legal_model, legal_non_action] inductive PermittedUseNormClause where
+  | art9p1SovereigntyMarker
+  | art9p2LegalTender
+  | art10p1CredentialsLead
+  | art10p2CoreInsignia
+  | art10p3CitizenBadge
+  | art11p1ForeignUseProcedure
+  | art12p1ExtraScopeProcedure
+  | art13p1ProhibitionLead
+  | art15p1PatrioticEducation
+  | art15p2SchoolEducation
+  | art15p3MediaPublicity
+  | art17p1CoordinationAuthority
+  | art17p2MarketSupervision
+  | art17p3DisplaySupervision
+  | art18p1InsultPenalty
+  | art19p1Commencement
+  deriving DecidableEq, Repr
+
+@[legal_model] def art9p1NormModel : LegalModel (List PermittedUseNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 9) "1"
+    "标示国界线的界桩、界碑和标示领海基点方位的标志碑以及其他用于显示国家主权的标志物可以使用国徽图案。").literalModel
+    "国界线界桩界碑、领海基点标志碑及其他显示国家主权标志物可以使用国徽图案。"
+    "仅核对第9条第1款许可规范。"
+    [.art9p1SovereigntyMarker]
+
+@[legal_model] def art9p1NormMap : EnumerationMapping art9p1NormModel :=
+  art9p1NormModel.mapSingleExplicit
+    "标示国界线的界桩、界碑和标示领海基点方位的标志碑以及其他用于显示国家主权的标志物可以使用国徽图案"
+    [.art9p1SovereigntyMarker]
+
+@[norm_projection] def art9p1Projection : EnumerationProjection art9p1NormModel :=
+  art9p1NormMap.statement .permission
+    "标示国界线的界桩、界碑和标示领海基点方位的标志碑以及其他用于显示国家主权的标志物"
+    (decode := art9p1NormMap.decodeWrapped
+      "标示国界线的界桩、界碑和标示领海基点方位的标志碑以及其他用于显示国家主权的标志物可以" "")
+
+@[legal_model] def art9p2NormModel : LegalModel (List PermittedUseNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 9) "2"
+    "中国人民银行发行的法定货币可以使用国徽图案。").literalModel
+    "中国人民银行发行的法定货币可以使用国徽图案。"
+    "仅核对第9条第2款许可规范。"
+    [.art9p2LegalTender]
+
+@[legal_model] def art9p2NormMap : EnumerationMapping art9p2NormModel :=
+  art9p2NormModel.mapSingleExplicit "中国人民银行发行的法定货币可以使用国徽图案"
+    [.art9p2LegalTender]
+
+@[norm_projection] def art9p2Projection : EnumerationProjection art9p2NormModel :=
+  art9p2NormMap.statement .permission "中国人民银行发行的法定货币"
+    (decode := art9p2NormMap.decodeWrapped "中国人民银行发行的法定货币可以" "")
+
+@[legal_model] def art10p1LeadModel : LegalModel (List PermittedUseNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 10) "1"
+    "下列证件、证照可以使用国徽图案：").literalModel
+    "第10条第1款统领三类可以使用国徽图案的证件、证照。"
+    "仅核对第10条第1款统领句；上游抽取未将第（一）至（三）项列入引句，三项原文映射见 `art10UsesMap`。"
+    [.art10p1CredentialsLead]
+
+@[legal_model] def art10p1LeadMap : EnumerationMapping art10p1LeadModel :=
+  art10p1LeadModel.mapSingleExplicit "下列证件、证照可以使用国徽图案" [.art10p1CredentialsLead]
+
+@[norm_projection] def art10p1LeadProjection : EnumerationProjection art10p1LeadModel :=
+  art10p1LeadMap.statement .permission
+    "国家机关工作人员的工作证件、执法证件等；国家机关颁发的营业执照、许可证书、批准证书、资格证书、权利证书等；居民身份证，中华人民共和国护照等法定出入境证件"
+    (decode := art10p1LeadMap.decodeWrapped "下列证件、证照可以" "")
+
+@[legal_model] def art10p2NormModel : LegalModel (List PermittedUseNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 10) "2"
+    "国家机关和武装力量的徽章可以将国徽图案作为核心图案。").literalModel
+    "国家机关和武装力量的徽章可以将国徽图案作为核心图案。"
+    "仅核对第10条第2款许可规范。"
+    [.art10p2CoreInsignia]
+
+@[legal_model] def art10p2NormMap : EnumerationMapping art10p2NormModel :=
+  art10p2NormModel.mapSingleExplicit "国家机关和武装力量的徽章可以将国徽图案作为核心图案"
+    [.art10p2CoreInsignia]
+
+@[norm_projection] def art10p2Projection : EnumerationProjection art10p2NormModel :=
+  art10p2NormMap.statement .permission "国家机关和武装力量的徽章"
+    (decode := art10p2NormMap.decodeWrapped "国家机关和武装力量的徽章可以" "")
+
+@[legal_model] def art10p3NormModel : LegalModel (List PermittedUseNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 10) "3"
+    "公民在庄重的场合可以佩戴国徽徽章，表达爱国情感。").literalModel
+    "公民在庄重的场合可以佩戴国徽徽章表达爱国情感。"
+    "仅核对第10条第3款条件许可规范。"
+    [.art10p3CitizenBadge]
+
+@[legal_model] def art10p3NormMap : EnumerationMapping art10p3NormModel :=
+  art10p3NormModel.mapSingleExplicit "公民在庄重的场合可以佩戴国徽徽章，表达爱国情感"
+    [.art10p3CitizenBadge]
+
+@[norm_projection] def art10p3Projection : EnumerationProjection art10p3NormModel :=
+  art10p3NormMap.statement .permission "公民"
+    (decode := art10p3NormMap.decodeExact
+      "在庄重的场合佩戴国徽徽章，表达爱国情感"
+      "公民在庄重的场合可以佩戴国徽徽章，表达爱国情感")
+    (prerequisites := ["庄重的场合"])
+
+@[legal_model] def art11p1NormModel : LegalModel (List PermittedUseNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 11) "1"
+    "外事活动和国家驻外使馆、领馆以及其他外交代表机构对外使用国徽图案的办法，由外交部规定，报国务院批准后施行。").literalModel
+    "外事活动和驻外外交代表机构对外使用国徽图案的办法由外交部规定并报国务院批准后施行。"
+    "仅核对第11条第1款授权制定与批准程序。"
+    [.art11p1ForeignUseProcedure]
+
+@[legal_model] def art11p1NormMap : EnumerationMapping art11p1NormModel :=
+  art11p1NormModel.mapSingleExplicit
+    "外事活动和国家驻外使馆、领馆以及其他外交代表机构对外使用国徽图案的办法，由外交部规定，报国务院批准后施行"
+    [.art11p1ForeignUseProcedure]
+
+@[norm_projection] def art11p1Projection : EnumerationProjection art11p1NormModel :=
+  art11p1NormMap.statement .procedure "外交部"
+    (decode := art11p1NormMap.decodeExact
+      "规定外事活动和国家驻外使馆、领馆以及其他外交代表机构对外使用国徽图案的办法，报国务院批准后施行"
+      "外事活动和国家驻外使馆、领馆以及其他外交代表机构对外使用国徽图案的办法，由外交部规定，报国务院批准后施行")
+
+@[legal_model] def art12p1NormModel : LegalModel (List PermittedUseNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 12) "1"
+    "在本法规定的范围以外需要悬挂国徽或者使用国徽图案的，由全国人民代表大会常务委员会办公厅或者国务院办公厅会同有关主管部门规定。").literalModel
+    "本法规定范围以外需要悬挂国徽或使用国徽图案的，由两家办公厅之一会同有关主管部门规定。"
+    "仅核对第12条第1款范围外联合授权程序。"
+    [.art12p1ExtraScopeProcedure]
+
+@[legal_model] def art12p1NormMap : EnumerationMapping art12p1NormModel :=
+  art12p1NormModel.mapSingleExplicit
+    "在本法规定的范围以外需要悬挂国徽或者使用国徽图案的，由全国人民代表大会常务委员会办公厅或者国务院办公厅会同有关主管部门规定"
+    [.art12p1ExtraScopeProcedure]
+
+@[norm_projection] def art12p1Projection : EnumerationProjection art12p1NormModel :=
+  art12p1NormMap.statement .procedure
+    "全国人民代表大会常务委员会办公厅或者国务院办公厅会同有关主管部门"
+    (decode := art12p1NormMap.decodeExact
+      "规定在本法规定的范围以外需要悬挂国徽或者使用国徽图案的情形"
+      "在本法规定的范围以外需要悬挂国徽或者使用国徽图案的，由全国人民代表大会常务委员会办公厅或者国务院办公厅会同有关主管部门规定")
+    (prerequisites := ["在本法规定的范围以外需要悬挂国徽或者使用国徽图案"])
+
+@[legal_model] def art13p1LeadModel : LegalModel (List PermittedUseNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 13) "1"
+    "国徽及其图案不得用于：").literalModel
+    "第13条第1款统领四项禁止使用国徽及其图案的场合。"
+    "仅核对第13条第1款统领句；上游抽取未将第（一）至（四）项列入引句，四项原文映射见 `prohibitedEmblemUsesMap`。"
+    [.art13p1ProhibitionLead]
+
+@[legal_model] def art13p1LeadMap : EnumerationMapping art13p1LeadModel :=
+  art13p1LeadModel.mapSingleExplicit "国徽及其图案不得用于" [.art13p1ProhibitionLead]
+
+@[norm_projection] def art13p1LeadProjection : EnumerationProjection art13p1LeadModel :=
+  art13p1LeadMap.statement .prohibition "任何组织和个人"
+    (decode := art13p1LeadMap.decodeExact
+      "不得将国徽及其图案用于商标、授予专利权的外观设计、商业广告、日常用品、日常生活的陈设布置、私人庆吊活动以及国务院办公厅规定不得使用的其他场合"
+      "国徽及其图案不得用于")
+
+@[legal_model] def art15p1NormModel : LegalModel (List PermittedUseNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 15) "1"
+    "国徽应当作为爱国主义教育的重要内容。").literalModel
+    "国徽应当作为爱国主义教育的重要内容。"
+    "仅核对第15条第1款爱国主义教育定位义务。"
+    [.art15p1PatrioticEducation]
+
+@[legal_model] def art15p1NormMap : EnumerationMapping art15p1NormModel :=
+  art15p1NormModel.mapSingleExplicit "国徽应当作为爱国主义教育的重要内容"
+    [.art15p1PatrioticEducation]
+
+@[norm_projection] def art15p1Projection : EnumerationProjection art15p1NormModel :=
+  art15p1NormMap.statement .duty "国家和社会"
+    (decode := art15p1NormMap.decodeExact
+      "应当将国徽作为爱国主义教育的重要内容"
+      "国徽应当作为爱国主义教育的重要内容")
+
+@[legal_model] def art15p2NormModel : LegalModel (List PermittedUseNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 15) "2"
+    "中小学应当教育学生了解国徽的历史和精神内涵。").literalModel
+    "中小学应当教育学生了解国徽的历史和精神内涵。"
+    "仅核对第15条第2款中小学教育义务。"
+    [.art15p2SchoolEducation]
+
+@[legal_model] def art15p2NormMap : EnumerationMapping art15p2NormModel :=
+  art15p2NormModel.mapSingleExplicit "中小学应当教育学生了解国徽的历史和精神内涵"
+    [.art15p2SchoolEducation]
+
+@[norm_projection] def art15p2Projection : EnumerationProjection art15p2NormModel :=
+  art15p2NormMap.statement .duty "中小学"
+    (decode := art15p2NormMap.decodeWrapped "中小学" "")
+
+@[legal_model] def art15p3NormModel : LegalModel (List PermittedUseNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 15) "3"
+    "新闻媒体应当积极宣传国徽知识，引导公民和组织正确使用国徽及其图案。").literalModel
+    "新闻媒体应当积极宣传国徽知识并引导公民和组织正确使用国徽及其图案。"
+    "仅核对第15条第3款新闻媒体宣传引导义务。"
+    [.art15p3MediaPublicity]
+
+@[legal_model] def art15p3NormMap : EnumerationMapping art15p3NormModel :=
+  art15p3NormModel.mapSingleExplicit "新闻媒体应当积极宣传国徽知识，引导公民和组织正确使用国徽及其图案"
+    [.art15p3MediaPublicity]
+
+@[norm_projection] def art15p3Projection : EnumerationProjection art15p3NormModel :=
+  art15p3NormMap.statement .duty "新闻媒体"
+    (decode := art15p3NormMap.decodeWrapped "新闻媒体" "")
+
+@[legal_model] def art17p1NormModel : LegalModel (List PermittedUseNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 17) "1"
+    "国务院办公厅统筹协调全国范围内国徽管理有关工作。地方各级人民政府统筹协调本行政区域内国徽管理有关工作。").literalModel
+    "国务院办公厅与地方各级人民政府分别在全国范围和本行政区域内统筹协调国徽管理工作。"
+    "仅核对第17条第1款统筹协调职权。"
+    [.art17p1CoordinationAuthority]
+
+@[legal_model] def art17p1NormMap : EnumerationMapping art17p1NormModel :=
+  art17p1NormModel.mapSingleExplicit
+    "国务院办公厅统筹协调全国范围内国徽管理有关工作。地方各级人民政府统筹协调本行政区域内国徽管理有关工作"
+    [.art17p1CoordinationAuthority]
+
+@[norm_projection] def art17p1Projection : EnumerationProjection art17p1NormModel :=
+  art17p1NormMap.statement .authority "国务院办公厅、地方各级人民政府"
+    (decode := art17p1NormMap.decodeExact
+      "统筹协调全国范围内或本行政区域内国徽管理有关工作"
+      "国务院办公厅统筹协调全国范围内国徽管理有关工作。地方各级人民政府统筹协调本行政区域内国徽管理有关工作")
+    (territorialScope := some "全国范围/本行政区域")
+
+@[legal_model] def art17p2NormModel : LegalModel (List PermittedUseNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 17) "2"
+    "各级人民政府市场监督管理部门对国徽的制作和销售实施监督管理。").literalModel
+    "各级人民政府市场监督管理部门对国徽的制作和销售实施监督管理。"
+    "仅核对第17条第2款市场监管职权。"
+    [.art17p2MarketSupervision]
+
+@[legal_model] def art17p2NormMap : EnumerationMapping art17p2NormModel :=
+  art17p2NormModel.mapSingleExplicit "各级人民政府市场监督管理部门对国徽的制作和销售实施监督管理"
+    [.art17p2MarketSupervision]
+
+@[norm_projection] def art17p2Projection : EnumerationProjection art17p2NormModel :=
+  art17p2NormMap.statement .authority "各级人民政府市场监督管理部门"
+    (decode := art17p2NormMap.decodeWrapped "各级人民政府市场监督管理部门" "")
+
+@[legal_model] def art17p3NormModel : LegalModel (List PermittedUseNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 17) "3"
+    "县级人民政府确定的部门对本行政区域内国徽的悬挂、使用和收回实施监督管理。").literalModel
+    "县级人民政府确定的部门对本行政区域内国徽的悬挂、使用和收回实施监督管理。"
+    "仅核对第17条第3款县级确定部门监管职权。"
+    [.art17p3DisplaySupervision]
+
+@[legal_model] def art17p3NormMap : EnumerationMapping art17p3NormModel :=
+  art17p3NormModel.mapSingleExplicit "县级人民政府确定的部门对本行政区域内国徽的悬挂、使用和收回实施监督管理"
+    [.art17p3DisplaySupervision]
+
+@[norm_projection] def art17p3Projection : EnumerationProjection art17p3NormModel :=
+  art17p3NormMap.statement .authority "县级人民政府确定的部门"
+    (decode := art17p3NormMap.decodeWrapped "县级人民政府确定的部门" "")
+    (territorialScope := some "本行政区域")
+
+@[legal_model] def art18p1NormModel : LegalModel (List PermittedUseNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 18) "1"
+    "在公共场合故意以焚烧、毁损、涂划、玷污、践踏等方式侮辱中华人民共和国国徽的，依法追究刑事责任；情节较轻的，由公安机关处以十五日以下拘留。").literalModel
+    "在公共场合故意侮辱国徽的依法追究刑责，情节较轻的由公安机关处以十五日以下拘留。"
+    "仅核对第18条第1款法律责任分流与十五日以下拘留上限。"
+    [.art18p1InsultPenalty]
+
+@[legal_model] def art18p1NormMap : EnumerationMapping art18p1NormModel :=
+  art18p1NormModel.mapSingleExplicit
+    "在公共场合故意以焚烧、毁损、涂划、玷污、践踏等方式侮辱中华人民共和国国徽的，依法追究刑事责任；情节较轻的，由公安机关处以十五日以下拘留"
+    [.art18p1InsultPenalty]
+
+@[norm_projection] def art18p1Projection : EnumerationProjection art18p1NormModel :=
+  art18p1NormMap.statement .penalty "在公共场合故意侮辱国徽的行为人"
+    (decode := art18p1NormMap.decodeWrapped
+      "在公共场合故意以焚烧、毁损、涂划、玷污、践踏等方式侮辱中华人民共和国国徽的，" "")
+    (prerequisites := ["在公共场合故意以焚烧、毁损、涂划、玷污、践踏等方式侮辱中华人民共和国国徽"])
+    (quantityConstraint := some "十五日以下拘留")
+
+@[legal_model] def art19p1NormModel : LegalModel (List PermittedUseNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 19) "1"
+    "本法自1991年10月1日起施行。").literalModel
+    "第19条正文保留本法自1991年10月1日起施行的原始施行日规定。"
+    "仅核对第19条第1款原始施行日效力条款；2020年第二次修正决定施行日2021-01-01见 `art19CommencementModel`。"
+    [.art19p1Commencement]
+
+@[legal_model] def art19p1NormMap : EnumerationMapping art19p1NormModel :=
+  art19p1NormModel.mapSingleExplicit "本法自1991年10月1日起施行" [.art19p1Commencement]
+
+@[norm_projection] def art19p1Projection : EnumerationProjection art19p1NormModel :=
+  art19p1NormMap.statement .effect "本法"
+    (decode := art19p1NormMap.decodeWrapped "本法" "")
+    (proceduralTiming := some "1991年10月1日")
 
 end CnLaw.Semantics.Constitutional.NationalEmblem.PermittedUseProhibitionsAndLiability

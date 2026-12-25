@@ -3,6 +3,7 @@
 import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Ecology.BuildingEfficiency.ConstructionAndSales
 import CnLaw.Semantics.Ecology.EnergySaving.Management
+import CnLaw.Semantics.Ecology.EnergySaving.MarketUseAndQuotaLiability
 import CnLawNational.N.Ecology.S011
 import CnLawNational.S.Ecology.S011
 
@@ -24,6 +25,10 @@ def NormSemanticsPilot.snapshot_cn_07_011 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_07_011","2018-10-26",15,0,"1","已经建成的，不得投入生产、使用。"],"owners":["CnLaw.Semantics.Ecology.EnergySaving.Management"],"spans":[[0,16]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_07_011","2018-10-26",15,0,"1","政府投资项目不符合强制性节能标准的，依法负责项目审批的机关不得批准建设。"],"owners":["CnLaw.Semantics.Ecology.EnergySaving.Management"],"spans":[[0,36]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_07_011","2018-10-26",17,0,"1","禁止使用国家明令淘汰的用能设备、生产工艺。"],"owners":["CnLaw.Semantics.Ecology.EnergyStandards.SupervisionAndLimits"],"spans":[[11,15],[16,20]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_07_011","2018-10-26",17,0,"1","禁止生产、进口、销售国家明令淘汰或者不符合强制性能源效率标准的用能产品、设备"],"owners":["CnLaw.Semantics.Ecology.EnergyStandards.SupervisionAndLimits"],"spans":[[31,35],[36,38]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_07_011","2018-10-26",27,0,"1","用能单位应当加强能源计量管理，按照规定配备和使用经依法检定合格的能源计量器具。"],"owners":["CnLaw.Semantics.Ecology.EnergySaving.Management"],"spans":[[0,39]],"unmappedClauses":[]}
 
@@ -92,6 +97,14 @@ def NormSemanticsPilot.snapshot_cn_07_011 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_07_011","2018-10-26",68,0,"1","负责审批政府投资项目的机关违反本法规定，对不符合强制性节能标准的项目予以批准建设的，对直接负责的主管人员和其他直接责任人员依法给予处分。"],"owners":["CnLaw.Semantics.Ecology.EnergySaving.Management"],"spans":[[0,68]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_07_011","2018-10-26",68,0,"2","固定资产投资项目建设单位开工建设不符合强制性节能标准的项目或者将该项目投入生产、使用的，由管理节能工作的部门责令停止建设或者停止生产、使用，限期改造；不能改造或者逾期不改造的生产性项目，由管理节能工作的部门报请本级人民政府按照国务院规定的权限责令关闭。"],"owners":["CnLaw.Semantics.Ecology.EnergySaving.Management"],"spans":[[0,126]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_07_011","2018-10-26",69,0,"1","生产、进口、销售国家明令淘汰的用能产品、设备的，使用伪造的节能产品认证标志或者冒用节能产品认证标志的，依照《中华人民共和国产品质量法》的规定处罚。"],"owners":["CnLaw.Semantics.Ecology.EnergySaving.MarketUseAndQuotaLiability"],"spans":[[0,23],[24,50],[51,72]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_07_011","2018-10-26",70,0,"1","生产、进口、销售不符合强制性能源效率标准的用能产品、设备的，由市场监督管理部门责令停止生产、进口、销售，没收违法生产、进口、销售的用能产品、设备和违法所得，并处违法所得一倍以上五倍以下罚款；情节严重的，吊销营业执照。"],"owners":["CnLaw.Semantics.Ecology.EnergySaving.MarketUseAndQuotaLiability"],"spans":[[0,29],[30,51],[52,77],[78,94],[95,100],[101,107]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_07_011","2018-10-26",71,0,"1","使用国家明令淘汰的用能设备或者生产工艺的，由管理节能工作的部门责令停止使用，没收国家明令淘汰的用能设备；情节严重的，可以由管理节能工作的部门提出意见，报请本级人民政府按照国务院规定的权限责令停业整顿或者关闭。"],"owners":["CnLaw.Semantics.Ecology.EnergySaving.MarketUseAndQuotaLiability"],"spans":[[0,20],[21,37],[38,51],[52,57],[58,74],[75,103]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_07_011","2018-10-26",72,0,"1","生产单位超过单位产品能耗限额标准用能，情节严重，经限期治理逾期不治理或者没有达到治理要求的，可以由管理节能工作的部门提出意见，报请本级人民政府按照国务院规定的权限责令停业整顿或者关闭。"],"owners":["CnLaw.Semantics.Ecology.EnergySaving.MarketUseAndQuotaLiability"],"spans":[[0,18],[19,23],[24,45],[46,62],[63,91]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_07_011","2018-10-26",79,0,"1","建设单位违反建筑节能标准的，由建设主管部门责令改正，处二十万元以上五十万元以下罚款。"],"owners":["CnLaw.Semantics.Ecology.BuildingEfficiency.ConstructionAndSales"],"spans":[[0,42]],"unmappedClauses":[]}
 
@@ -299,4 +312,36 @@ def NormSemanticsPilot.snapshot_cn_07_011 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.EnergySaving.Management.art53p1Scope
     CnLaw.Semantics.EnergySaving.Management.art53p1Projection
+    NormSemanticsPilot.snapshot_cn_07_011)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Ecology.EnergySaving.MarketUseAndQuotaLiability","key":["cn_07_011","2018-10-26",69,0,"1","生产、进口、销售国家明令淘汰的用能产品、设备的，使用伪造的节能产品认证标志或者冒用节能产品认证标志的，依照《中华人民共和国产品质量法》的规定处罚。","List CnLaw.Semantics.EnergySaving.MarketUseAndQuotaLiability.LiabilityClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.EnergySaving.MarketUseAndQuotaLiability.referralClauses
+    CnLaw.Semantics.EnergySaving.MarketUseAndQuotaLiability.referralProjection
+    NormSemanticsPilot.snapshot_cn_07_011)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Ecology.EnergySaving.MarketUseAndQuotaLiability","key":["cn_07_011","2018-10-26",70,0,"1","生产、进口、销售不符合强制性能源效率标准的用能产品、设备的，由市场监督管理部门责令停止生产、进口、销售，没收违法生产、进口、销售的用能产品、设备和违法所得，并处违法所得一倍以上五倍以下罚款；情节严重的，吊销营业执照。","List CnLaw.Semantics.EnergySaving.MarketUseAndQuotaLiability.LiabilityClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.EnergySaving.MarketUseAndQuotaLiability.efficiencyClauses
+    CnLaw.Semantics.EnergySaving.MarketUseAndQuotaLiability.efficiencyProjection
+    NormSemanticsPilot.snapshot_cn_07_011)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Ecology.EnergySaving.MarketUseAndQuotaLiability","key":["cn_07_011","2018-10-26",71,0,"1","使用国家明令淘汰的用能设备或者生产工艺的，由管理节能工作的部门责令停止使用，没收国家明令淘汰的用能设备；情节严重的，可以由管理节能工作的部门提出意见，报请本级人民政府按照国务院规定的权限责令停业整顿或者关闭。","List CnLaw.Semantics.EnergySaving.MarketUseAndQuotaLiability.LiabilityClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.EnergySaving.MarketUseAndQuotaLiability.useClauses
+    CnLaw.Semantics.EnergySaving.MarketUseAndQuotaLiability.useProjection
+    NormSemanticsPilot.snapshot_cn_07_011)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Ecology.EnergySaving.MarketUseAndQuotaLiability","key":["cn_07_011","2018-10-26",72,0,"1","生产单位超过单位产品能耗限额标准用能，情节严重，经限期治理逾期不治理或者没有达到治理要求的，可以由管理节能工作的部门提出意见，报请本级人民政府按照国务院规定的权限责令停业整顿或者关闭。","List CnLaw.Semantics.EnergySaving.MarketUseAndQuotaLiability.LiabilityClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.EnergySaving.MarketUseAndQuotaLiability.quotaClauses
+    CnLaw.Semantics.EnergySaving.MarketUseAndQuotaLiability.quotaProjection
     NormSemanticsPilot.snapshot_cn_07_011)
