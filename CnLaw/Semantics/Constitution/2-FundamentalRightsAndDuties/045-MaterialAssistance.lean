@@ -28,11 +28,9 @@ formalized_article article45
   where
   | S materialAssistance source 45 "1"
     -- AI 层级原文：句子｜中华人民共和国公民在年老、疾病或者丧失劳动能力的情况下，有从国家和社会获得物质帮助的权利。
-    model rightToAssistance :=
-        (materialAssistance.entitlement, materialAssistance.assistance,
-         materialAssistance.providerState, materialAssistance.providerSociety)
+    model rightToAssistance
     | NOUN .nsubj condition citizen  -- AI 层级原文：名词短语｜中华人民共和国公民
-      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+      | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "按我国公民身份取证。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
@@ -40,7 +38,7 @@ formalized_article article45
               { explanation := "复用公民身份；不把劳动资格等同于国籍。" }
     | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜在年老、疾病或者丧失劳动能力的情况下
       | ADP "在", { explanation := "引出资格条件。", value := .term materialAssistance.conditions }
-      | NOUN  -- AI 层级原文：名词短语｜年老、疾病或者丧失劳动能力的情况
+      | NOUN .obl  -- AI 层级原文：名词短语｜年老、疾病或者丧失劳动能力的情况
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜年老、疾病或者丧失劳动能力的
           | NOUN .any  -- AI 层级原文：名词短语｜年老、疾病或者丧失劳动能力
             | ADJ  -- AI 层级原文：形容词短语｜年老
@@ -57,8 +55,8 @@ formalized_article article45
               | VERB "丧失" =>
                   model lost : ObjectId := ⟨"cn.constitution.art45.lost"⟩ =>
                     { explanation := "本项核劳动能力丧失，而非仅处于失业。" }
-              | NOUN  -- AI 层级原文：名词短语｜劳动能力
-                | NOUN "劳动" =>
+              | NOUN .obj  -- AI 层级原文：名词短语｜劳动能力
+                | NOUN "劳动" .nmod =>
                     use_term laborRights.laborTerm as labor =>
                       { explanation := "沿用第四十二条劳动概念。" }
                 | NOUN "能力" => model ability := capableLabor.capacity => { explanation := "沿用第四十二条劳动能力。" }
@@ -66,18 +64,18 @@ formalized_article article45
         | NOUN "情况" =>
             model conditions : ObjectId := ⟨"cn.constitution.art45.conditions"⟩ =>
               { explanation := "三类状态构成首项给付权的适用条件。" }
-      | ADP "下", { explanation := "条件范围止于此。", value := .term materialAssistance.conditions }
+      | ADP "下" .«case», { explanation := "条件范围止于此。", value := .term materialAssistance.conditions }
     | PUNCT "，"
     | VERB  -- AI 层级原文：动词短语｜有从国家和社会获得物质帮助的权利
       | VERB "有" =>
-          model entitlement : NKind := .right =>
+          model ascription : NormativeAscription := .ascribes =>
             { explanation := "确认获得物质帮助的权利，不等于已获给付。" }
-      | NOUN  -- AI 层级原文：名词短语｜从国家和社会获得物质帮助的权利
-        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜从国家和社会获得物质帮助的
+      | NOUN .obj  -- AI 层级原文：名词短语｜从国家和社会获得物质帮助的权利
+        | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜从国家和社会获得物质帮助的
           | VERB  -- AI 层级原文：动词短语｜从国家和社会获得物质帮助
             | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜从国家和社会
-              | ADP "从", { explanation := "引出物质帮助来源。", value := .term materialAssistance.receive }
-              | NOUN  -- AI 层级原文：名词短语｜国家和社会
+              | ADP "从" => model providerRole : ArgumentStructure.ThetaRole := .source => { explanation := "引出物质帮助来源。" }
+              | NOUN .obl  -- AI 层级原文：名词短语｜国家和社会
                 | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as providerState =>
                     { explanation := "国家作为所列责任或保障来源之一。" }
                 | CCONJ "和", { explanation := "国家和社会都是帮助来源。", value := .term materialAssistance.receive }
@@ -87,29 +85,17 @@ formalized_article article45
             | VERB "获得" =>
                 model receive : ObjectId := ⟨"cn.constitution.art45.receive"⟩ =>
                   { explanation := "记载可以从所列来源获得帮助。" }
-            | NOUN export_term materialAssistanceTerm  -- AI 层级原文：名词短语｜物质帮助
-              | NOUN "物质" =>
+            | NOUN .obj export_term materialAssistanceTerm  -- AI 层级原文：名词短语｜物质帮助
+              | NOUN "物质" .nmod =>
                   model material : ObjectId := ⟨"cn.constitution.art45.material"⟩ =>
                     { explanation := "限定帮助的内容。" }
               | NOUN "帮助" =>
                   model assistance : ObjectId := ⟨"cn.constitution.art45.assistance"⟩ =>
                     { explanation := "物质帮助是权利客体，本条未列具体金额和方式。" }
-          | PART "的", { explanation := "获得物质帮助是权利内容。", value := .term materialAssistance.legalRight }
+          | PART "的", { explanation := "获得物质帮助是权利内容。", value := .term materialAssistance.entitlement }
         | NOUN "权利" =>
-            model legalRight : ObjectId := ⟨"cn.constitution.art45.legalRight"⟩ =>
+            model entitlement : NKind := .right =>
               { explanation := "以法定情形和公民身份为前提。" }
-      , { formalization := fun node =>
-          model assistanceAt :=
-            (fun (event person : ObjectId) scope (citizenship condition : ObjectId → ObjectId → ObjectId → FactStatus)
-                loss received =>
-              (fun (_, aid, stateActor, society) =>
-                Observation.independentReports (event, person)
-                  (rightToAssistance.activeStatus (scope,
-                    Observation.refineClasses (condition event)
-                      [(citizen, fun who => citizenship who country citizen),
-                       (lost, fun who => Observation.inOccurrence (event, who) (lost, labor, ability) loss)] person))
-                  ((Sum.inl stateActor : Sum ObjectId ObjectId), receive, material, aid) received
-                  ((Sum.inr society : Sum ObjectId ObjectId), receive, material, aid) received) rightToAssistance.effect) => node }
     | PUNCT "。"
   | S developAssistanceSystems source 45 "1"
     -- AI 层级原文：句子｜国家发展为公民享受这些权利所需要的社会保险、社会救济和医疗卫生事业。
@@ -320,9 +306,10 @@ private def arrangements := disabilitySupport.model.expected.arrangementRule
 #guard sentences.length == 24
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.map (·.source.quotation)).eraseDups == national.map (·.quote)
-#guard national.map (·.kind) == [right.effect.1, systems.effect.1, servicesForMilitaryFamilies.serviceDuty,
-  arrangements.effect.1]
-#guard right.effect.2.1 == systems.effect.2.1
+#guard national.map (·.kind) == right.effect.positions.map (·.modality.value) ++
+  [systems.effect.1, servicesForMilitaryFamilies.serviceDuty, arrangements.effect.1]
+#guard right.effect.positions.any (fun position => position.contents.any (fun content =>
+  content.membersAt? .obj == some [systems.effect.2.1]))
 #guard systems.effect.2.2.eraseDups.length == 3
 #guard materialAssistance.oldAge.key == "cn.constitution.art45.oldAge"
 #guard servicesForMilitaryFamilies.martyrFamily.key == "cn.constitution.art45.martyrFamily"
@@ -364,11 +351,13 @@ open CnLaw.Organization in
 #guard
   let selected := materialAssistance.model
   let observed : ObjectId → FactStatus := fun _ => .established
-  let modified := { right with effect := (.permission, right.effect.2), blocked := fun _ => .undetermined }
+  let effect := { right.effect with positions := right.effect.positions.map (fun position =>
+    { position with modality := { position.modality with value := .permission, meaning := some (.modality .permission) } }) }
+  let modified := { right with effect := effect, blocked := fun _ => .undetermined }
   let alternative := { selected with expected := { selected.expected with rightToAssistance := modified } }
   (materialAssistance.syntax.queryRule alternative
     (clause_field materialAssistance.model.Shape.rightToAssistance) .established observed).toOption.any fun answer =>
-      answer.candidate.expected.1 == .permission && answer.status == .undetermined &&
+      answer.candidate.expected.positions.map (·.modality.value) == [.permission] && answer.status == .undetermined &&
       answer.exception == .undetermined && answer.pending.isEmpty && answer.established?.isNone
 
 #guard
@@ -509,23 +498,50 @@ private def from45 (provider : Sum ObjectId ObjectId) : FactStatus :=
   | .inr s => if s == protectRetiredLife.society then .negated else .undetermined
 
 open materialAssistance (citizen oldAge illness lost)
-private def query45 (e who : ObjectId) (age sick unable : FactStatus) :=
-  materialAssistance.assistanceAt e who .established
-    (fun p country k => if p == citizen45 && k == citizen && from45 (.inl country) == .established
-      then .established else .undetermined)
-    (fun event p k => if event != case45 || p != citizen45 then .undetermined
-      else if k == ⟨"cn.constitution.art45.oldAge"⟩ then age
-      else if k == ⟨"cn.constitution.art45.illness"⟩ then sick else .undetermined)
-    (fun event p k labor capacity => if event == case45 && p == citizen45 &&
-      k == ⟨"cn.constitution.art45.lost"⟩ && labor == laborRights.labor && capacity == capableLabor.capacity
-      then unable else .undetermined)
-    (fun event p provider act kind aid => if event == case45 && p == citizen45 &&
-      act == materialAssistance.receive && kind == materialAssistance.material && aid == materialAssistance.assistance
-      then from45 provider else .undetermined)
+private def eligibility45 (e who : ObjectId) (age sick unable : FactStatus) : SourceConditionEvidence :=
+  ⟨fun source => match source.content with
+    | .nominal nominal =>
+      if source.role == .nsubj && source.binding.value == citizen && who == citizen45 &&
+        nominal.head == citizen && nominal.qualifiers == [materialAssistance.country]
+      then .established
+      else if source.role == .advmod && source.binding.value == illness && e == case45 && who == citizen45 then sick
+      else .undetermined
+    | .predicate pred =>
+      if source.role != .advmod || e != case45 || who != citizen45 then .undetermined
+      else if pred.predicate == some oldAge then age
+      else if pred.predicate == some lost && pred.qualifiedObject?.any (fun nominal =>
+        nominal.head == capableLabor.capacity && nominal.qualifiers == [laborRights.labor]) then unable
+      else .undetermined
+    | .atomic =>
+      if source.role == .advmod && e == case45 && who == citizen45 && source.binding.value == illness then sick
+      else .undetermined⟩
+private def receipts45 (e who : ObjectId) (content : SourcePredicateFrame)
+    (member : SourceBinding (Option ObjectId)) : FactStatus :=
+  if e != case45 || who != citizen45 || content.predicate != some materialAssistance.receive ||
+    !content.qualifiedObject?.any (fun nominal => nominal.head == materialAssistance.assistance &&
+      nominal.qualifiers == [materialAssistance.material]) then .undetermined
+  else if member.value == some materialAssistance.providerState then .established
+  else if member.value == some materialAssistance.providerSociety then .negated
+  else .undetermined
+private def query45 (e who : ObjectId) (age sick unable : FactStatus) :
+    Except ConditionError (FactStatus × List (NKind × List (List NormativeMemberReport))) :=
+  materialAssistance.rightToAssistance.query.evaluate (NormativeMemberCase.mk .established
+    (eligibility45 e who age sick unable) (.thematic .source)
+    (fun _ content member => receipts45 e who content member))
+private def receiptReport45 (status state society : FactStatus) :
+    Option (FactStatus × List (NKind × List (List (Option ObjectId × FactStatus)))) :=
+  some (status, [(.right, [[(some materialAssistance.providerState, state),
+    (some materialAssistance.providerSociety, society)]])])
+private def results45 (e who : ObjectId) (age sick unable : FactStatus) :
+    Option (FactStatus × List (NKind × List (List (Option ObjectId × FactStatus)))) :=
+  (query45 e who age sick unable).toOption.map (fun (scope, positions) =>
+    (scope, positions.map (fun (position : NKind × List (List NormativeMemberReport)) =>
+      (position.1, position.2.map (List.map (fun report : NormativeMemberReport => (report.member.value, report.status)))))))
 #guard facts45.all fun a => facts45.all fun b => facts45.all fun c =>
-  query45 case45 citizen45 a b c == (a.or (b.or c), .established, .negated)
+  results45 case45 citizen45 a b c == receiptReport45 (a.or (b.or c)) .established .negated
 #guard [(case45,case45),(citizen45,citizen45)].all fun (e,p) =>
-  query45 e p .established .established .established == (.undetermined,.undetermined,.undetermined)
+  results45 e p .established .established .established ==
+    receiptReport45 .undetermined .undetermined .undetermined
 
 open developAssistanceSystems (insurance relief)
 #guard systems.effect.2.2 == [insurance, relief, promotePublicHealth.healthServices]
@@ -569,4 +585,44 @@ open disabilitySupport (life education)
     act == disabilitySupport.arrange && target == education then from45 provider else .undetermined) ==
   [(laborRights.labor,.established,.undetermined,.undetermined),(life,.established,.undetermined,.undetermined),
     (education,.established,.established,.negated)]
+
+-- Move the actual provider prefix outside the benefit predication while
+-- preserving words, identities, and dependency labels. The separate
+-- circumstance qualification stays where it was.
+#guard
+  let original := materialAssistance.syntax
+  (original.fieldOccurrence? ``materialAssistance.providerRole).any fun (headPath, _) =>
+    (original.subtreeAt (headPath.take (headPath.depth - 1))).any fun provider =>
+      let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
+        if children.any (fun child => child.value.cat.fields.contains ``materialAssistance.receive) then
+          RoseTree.node label (children.filter fun child =>
+            !child.children.any (fun part => part.value.cat.fields.contains ``materialAssistance.providerRole))
+        else if children.any (fun child => child.value.cat.fields.contains ``materialAssistance.ascription) then
+          RoseTree.node label (children.flatMap fun child =>
+            if child.value.cat.fields.contains ``materialAssistance.ascription then [child, provider] else [child])
+        else RoseTree.node label children
+      let query := { materialAssistance.rightToAssistance.query with tree := changed }
+      changed.components.map (·.text) == original.components.map (·.text) &&
+        (query.evaluate (NormativeMemberCase.mk .established (eligibility45 case45 citizen45 .established .negated .negated)
+          (.thematic .source) (fun _ content member => receipts45 case45 citizen45 content member))).toOption.isNone
+
+-- The thematic role itself is independently interpreted. An otherwise
+-- identical ADP with the wrong semantic role is not a provider.
+#guard
+  let original := materialAssistance.syntax
+  let key : Lean.Name := ``materialAssistance.providerRole
+  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
+    let updated := if label.cat.fields.contains key then
+      match label with
+      | .terminal cat tok => .terminal { cat with payloads := cat.payloads.map fun payload =>
+        if payload.declaration == (some key) then { payload with meaning := some (.participantRole .goal) }
+        else payload } tok
+      | _ => label
+      else label
+    RoseTree.node updated children
+  let query := { materialAssistance.rightToAssistance.query with tree := changed }
+  changed.components.map (·.text) == original.components.map (·.text) &&
+    (query.evaluate (NormativeMemberCase.mk .established (eligibility45 case45 citizen45 .undetermined .established .undetermined)
+      (.thematic .source) (fun _ content member => receipts45 case45 citizen45 content member))).toOption.isNone
+
 CNLAW-END-TESTS -/

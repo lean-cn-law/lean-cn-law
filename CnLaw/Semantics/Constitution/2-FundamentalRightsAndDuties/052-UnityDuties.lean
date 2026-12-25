@@ -137,7 +137,7 @@ private def communityGoal52 :
     (changed.normativeAscriptionFor? ``maintainUnity.maintenance).any (fun updated => updated != maintenance.effect) &&
     (let query := { maintenance.query with tree := changed }
      (query.evaluate (NormativeMemberCase.mk .established
-       ⟨citizen, fun _ _ => .established, fun _ _ _ => .established⟩ .obj (fun _ _ => .established)) :
+       (⟨citizen, fun _ _ => .established, fun _ _ _ => .established⟩ : QualifiedNominalEvidence) (.dependency .obj) (fun _ _ _ => .established)) :
        Except ConditionError (FactStatus × List (NKind × List (List NormativeMemberReport)))) |>.toOption |>.isNone)
 #guard solidarity == ethnicConductBans.unityTarget && solidarity != unity
 #guard citizen == PrivateProperty.protectListedOwnership.citizen
@@ -150,10 +150,10 @@ private def test52 (member first second : FactStatus)
     (firstEvent firstPerson secondEvent secondPerson : ObjectId) :=
   let result : Except ConditionError (FactStatus × List (NKind × List (List NormativeMemberReport))) :=
     maintenance.query.evaluate (NormativeMemberCase.mk .established
-    ⟨person52, fun _ _ => .undetermined, fun p category org =>
+    (⟨person52, fun _ _ => .undetermined, fun p category org =>
       if p == person52 && org == country52 && category == PrivateProperty.protectListedOwnership.citizen
-      then member else .undetermined⟩ .obj
-    (fun frame target =>
+      then member else .undetermined⟩ : QualifiedNominalEvidence) (.dependency .obj)
+    (fun _ frame target =>
       if frame.predicate != some maintain then .undetermined
       else if target.value == some unity && event52 == firstEvent && person52 == firstPerson then first
       else if target.value == some solidarity && event52 == secondEvent && person52 == secondPerson then second
@@ -173,11 +173,11 @@ private def test52 (member first second : FactStatus)
   (test52 .established .established .established event52 person52 e p).toOption ==
     some (.established, [(.duty, [[(some unity, .established), (some solidarity, .undetermined)]])])
 #guard (maintenance.query.evaluate (NormativeMemberCase.mk .negated
-  ⟨person52, fun _ _ => .established, fun _ _ _ => .established⟩ .obj
-  (fun _ _ => .undetermined))).toOption.any (fun (scope, positions) =>
+  (⟨person52, fun _ _ => .established, fun _ _ _ => .established⟩ : QualifiedNominalEvidence) (.dependency .obj)
+  (fun _ _ _ => .undetermined))).toOption.any (fun (scope, positions) =>
     scope == .negated && positions.map (fun row => row.2.map (List.map (·.status))) == [[[.undetermined, .undetermined]]])
 #guard (maintenance.query.evaluate (NormativeMemberCase.mk .established
-  ⟨person52, fun _ _ => .established, fun _ _ _ => .established⟩ .obj
-  (fun frame _ => if frame.predicate == some ethnicConductBans.undermining then .established else .undetermined))).toOption.any
+  (⟨person52, fun _ _ => .established, fun _ _ _ => .established⟩ : QualifiedNominalEvidence) (.dependency .obj)
+  (fun _ frame _ => if frame.predicate == some ethnicConductBans.undermining then .established else .undetermined))).toOption.any
     (fun (scope, positions) => scope == .established && positions.map (fun row => row.2.map (List.map (·.status))) == [[[.undetermined, .undetermined]]])
 CNLAW-END-TESTS -/

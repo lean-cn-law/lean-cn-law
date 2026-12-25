@@ -1556,8 +1556,8 @@ formalized_article assertedMembersFixture retained_from .enacted2020 where
       | NOUN "duty" => model kind : NKind := .duty => { explanation := "Actual modality." }
 
 #guard (assertedMembers.obligation.query.evaluate (NormativeMemberCase.mk .established
-    ⟨assertedMembers.person, fun _ _ => .established, fun _ _ _ => .undetermined⟩ .obj
-    (fun frame member => if frame.predicate != some assertedMembers.maintain then .undetermined
+    (⟨assertedMembers.person, fun _ _ => .established, fun _ _ _ => .undetermined⟩ : QualifiedNominalEvidence) (.dependency .obj)
+    (fun _ frame member => if frame.predicate != some assertedMembers.maintain then .undetermined
       else if member.value == some assertedMembers.order then .established else .negated))).toOption.any
   (fun (status, positions) => status == .established && positions.map (fun (kind, contents) =>
     (kind, contents.map (List.map (fun report => (report.member.value, report.status))))) ==
@@ -1793,3 +1793,47 @@ formalized_article nestedEnumerationFixture retained_from .enacted2020 where
 #guard (nestedAspects.range.query.evaluate (EnumerationMembershipCase.mk ⟨"fixture.additionalAspect"⟩
   (fun scope candidate => if scope == nestedAspects.aspect && candidate == ⟨"fixture.additionalAspect"⟩
     then .established else .undetermined))).toOption == some .established
+
+
+open CnLaw.Objects in
+formalized_article sourceBenefitFixture retained_from .enacted2020 where
+  | S conditionalBenefit source 935 "1" model entitlement
+    | NOUN .nsubj condition actor
+      | NOUN "holder" => model actor : ObjectId := ⟨"fixture.benefitHolder"⟩ => { explanation := "Actual holder." }
+    | VERB .adjunction .advmod condition trigger
+      | VERB "qualify" => model trigger : ObjectId := ⟨"fixture.benefitTrigger"⟩ => { explanation := "Actual circumstance." }
+      | NOUN .obj
+        | NOUN "criterion" .nmod => model criterion : ObjectId := ⟨"fixture.triggerCriterion"⟩ => { explanation := "Qualification." }
+        | NOUN "status" => model target : ObjectId := ⟨"fixture.triggerStatus"⟩ => { explanation := "Actual condition object." }
+    | VERB "has" => model assertion : NormativeAscription := .ascribes => { explanation := "Actual ascription." }
+    | NOUN .obj
+      | VERB .adjunction .acl
+        | ADP .adjunction .advmod
+          | ADP "from" => model sourceRole : ArgumentStructure.ThetaRole := .source => { explanation := "Actual providers." }
+          | NOUN .obl
+            | NOUN "one" => model one : ObjectId := ⟨"fixture.firstProvider"⟩ => { explanation := "First source." }
+            | CCONJ "and", { explanation := "Coordination.", value := .fromSyntax }
+            | NOUN "two" .conj => model two : ObjectId := ⟨"fixture.secondProvider"⟩ => { explanation := "Second source." }
+        | ADV "regularly" .advmod => model frequency : ObjectId := ⟨"fixture.frequency"⟩ => { explanation := "Not a source." }
+        | VERB "receive" => model act : ObjectId := ⟨"fixture.benefitReceipt"⟩ => { explanation := "Actual action." }
+        | NOUN "aid" .obj => model aid : ObjectId := ⟨"fixture.benefitAid"⟩ => { explanation := "Actual object." }
+      | NOUN "right" => model kind : NKind := .right => { explanation := "Actual right." }
+#guard [FactStatus.established, .negated, .undetermined].all fun holder =>
+  [FactStatus.established, .negated, .undetermined].all fun trigger =>
+    (conditionalBenefit.entitlement.query.evaluate (NormativeMemberCase.mk .established
+      (SourceConditionEvidence.mk fun source =>
+        if source.role == .nsubj && source.binding.value == conditionalBenefit.actor then holder
+        else if source.role == .advmod && source.binding.value == conditionalBenefit.trigger then
+          match source.content with
+          | .predicate frame => if frame.predicate == some conditionalBenefit.trigger &&
+              frame.qualifiedObject?.any (fun nominal => nominal.head == conditionalBenefit.target &&
+                nominal.qualifiers == [conditionalBenefit.criterion]) then trigger else .undetermined
+          | _ => .undetermined
+        else .undetermined)
+      (.thematic .source) (fun modality content member =>
+        if modality.value != .right || content.predicate != some conditionalBenefit.act then .undetermined
+        else if member.value == some conditionalBenefit.one then .established else .negated))).toOption.any
+      (fun (scope, positions) => scope == holder.and trigger &&
+        positions.map (fun (kind, contents) =>
+          (kind, contents.map (List.map (fun report => (report.member.value, report.status))))) ==
+            [(.right, [[(some conditionalBenefit.one,.established),(some conditionalBenefit.two,.negated)]])])

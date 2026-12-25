@@ -213,8 +213,8 @@ private def libertyQuery (person event : ObjectId) (scope : FactStatus)
     (identity : ObjectId → ObjectId → ObjectId → FactStatus)
     (observe : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :=
   culturalFreedoms.freedomRule.query.evaluate (NormativeMemberCase.mk scope
-    ⟨person, fun _ _ => .undetermined, fun p kind country => identity p country kind⟩
-    .obj (fun frame member => (frame.predicate.bind fun act =>
+    (⟨person, fun _ _ => .undetermined, fun p kind country => identity p country kind⟩ : QualifiedNominalEvidence)
+    (.dependency .obj) (fun _ frame member => (frame.predicate.bind fun act =>
       member.value.map (observe event person act)).getD .undetermined))
 private def libertyStatus (status : FactStatus) :=
   libertyQuery ⟨"person"⟩ ⟨"event"⟩ .established

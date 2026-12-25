@@ -566,26 +566,32 @@ verbal child can carry the head onward; an independent semantic sibling,
 an overt lexical head, or an attached embedded clause is not transparent. -/
 private def ClauseTree.predicateProjectionLayers (origin : ClauseTree Component) :
     List (GornAddress × ClauseTree Component) :=
-  (origin.fold fun label (children : List (ClauseTree Component × List (GornAddress × ClauseTree Component))) =>
-    let current : ClauseTree Component := RoseTree.node label (children.map Prod.fst)
-    let sentence := label.cat.linguistic == some .S
-    let eligible := sentence || (label.cat.linguistic == some (.lex .VERB) && label.cat.payloads.isEmpty)
-    let nested := children.zipIdx.filter (fun ((child, _), _) =>
-      child.value.cat.linguistic == some (.lex .VERB) && child.value.cat.dependency.isNone &&
-      !child.children.isEmpty &&
-      (match child.value with | .phrase _ .adjunction => false | _ => true))
-    let chain := if eligible then
-      match nested with
-      | [((_, layers), index)] =>
-        if children.zipIdx.all (fun ((sibling, _), i) =>
-          i == index || (sibling.value.cat.dependency.any predicateArgumentRole) ||
-            (sibling.children.isEmpty && sibling.value.cat.payloads.isEmpty && sibling.value.cat.fields.isEmpty &&
-              [some (.lex .PART), some (.lex .PUNCT)].contains sibling.value.cat.linguistic))
-        then layers.map (fun (localPath, layer) => (⟨[index]⟩ * localPath, layer))
+  let rec walk (fuel : Nat) (current : ClauseTree Component) : List (GornAddress × ClauseTree Component) :=
+    match fuel with
+    | 0 => [(⟨[]⟩, current)]
+    | fuel + 1 =>
+      let label := current.value
+      let sentence := label.cat.linguistic == some .S
+      let eligible := sentence || (label.cat.linguistic == some (.lex .VERB) && label.cat.payloads.isEmpty)
+      let nested := current.children.zipIdx.filter (fun (child, _) =>
+        child.value.cat.linguistic == some (.lex .VERB) && child.value.cat.dependency.isNone &&
+        !child.children.isEmpty &&
+        (match child.value with | .phrase _ .adjunction => false | _ => true))
+      let chain := if eligible then
+        match nested with
+        | [(next, index)] =>
+          if current.children.zipIdx.all (fun (sibling, i) =>
+            i == index || (sibling.value.cat.dependency.any predicateArgumentRole) ||
+              (sibling.children.isEmpty && sibling.value.cat.payloads.isEmpty && sibling.value.cat.fields.isEmpty &&
+                [some (.lex .PART), some (.lex .PUNCT)].contains sibling.value.cat.linguistic))
+          then (walk fuel next).map (fun (localPath, layer) => (⟨[index]⟩ * localPath, layer))
+          else []
+        | _ => []
         else []
-      | _ => []
-      else []
-    (current, (⟨[]⟩, current) :: chain)).2
+      (⟨[]⟩, current) :: chain
+  -- Visit the unique selected projection chain, not all unrelated
+  -- content subtrees. The input tree's height bounds every descent.
+  walk (origin.height + 1) origin
 
 /-- Resolve named dependent roles at an actual predicate occurrence.
 A modal head can bind a typed legal effect instead of an ObjectId.
@@ -661,13 +667,10 @@ def ClauseTree.predicateFrameAt? (tree : ClauseTree Component) (path : GornAddre
 /-- A marked dependent of a nominal head's own projection. The head may
 carry an independent typed meaning instead of an object identity. Do not
 borrow a content clause from a different nominal or change legal effect. -/
-def ClauseTree.nominalMemberDependents? (tree : ClauseTree Component)
-    (argument : SourceArgumentBinding) (member : SourceBinding (Option ObjectId))
+private def ClauseTree.nominalMemberDependentsFrom? (tree : ClauseTree Component)
+    (actual : ClauseTree Component) (argument : SourceArgumentBinding) (member : SourceBinding (Option ObjectId))
     (role : UD.DepRel) : Option (List GornAddress) := do
-  let some actual := tree.subtreeAt argument.source | none
-  guard (actual.value.cat.dependency == some argument.role)
-  let resolved ← ClauseTree.argumentBinding? actual argument.role argument.source
-  guard (resolved == argument && resolved.bindings.contains member)
+  guard (actual.value.cat.dependency == some argument.role && argument.bindings.contains member)
   let some head := tree.subtreeAt member.source | none
   let parent := if head.children.isEmpty && member.source.depth > argument.source.depth then
     member.source.take (member.source.depth - 1) else member.source
@@ -703,6 +706,17 @@ def ClauseTree.nominalMemberDependents? (tree : ClauseTree Component)
     return origin
   return (localPaths ++ sharedPaths).eraseDups
 
+/-- Public queries may receive an arbitrary candidate binding. Resolve
+and check it against the actual argument once; internal frame construction
+already owns the freshly derived binding and need not repeat this walk. -/
+def ClauseTree.nominalMemberDependents? (tree : ClauseTree Component)
+    (argument : SourceArgumentBinding) (member : SourceBinding (Option ObjectId))
+    (role : UD.DepRel) : Option (List GornAddress) := do
+  let some actual := tree.subtreeAt argument.source | none
+  let resolved ← ClauseTree.argumentBinding? actual argument.role argument.source
+  guard (resolved == argument)
+  tree.nominalMemberDependentsFrom? actual resolved member role
+
 def ClauseTree.predicateFrameFor? (tree : ClauseTree Component) (key : Lean.Name) :
     Option SourcePredicateFrame := do
   let some (path, _) := tree.fieldOccurrence? key | none
@@ -711,6 +725,62 @@ def ClauseTree.predicateFrameFor? (tree : ClauseTree Component) (key : Lean.Name
 def ClauseTree.predicateFrame (tree : ClauseTree Component) (key : Lean.Name)
     (valid : (tree.predicateFrameFor? key).isSome = true) : SourcePredicateFrame :=
   (tree.predicateFrameFor? key).get valid
+
+/-- A condition can be an actual qualified nominal, an actual
+predication, or an independently bound atomic object. The case provider
+sees the selected structure and cannot replace its arguments. -/
+inductive SourceConditionContent where
+  | atomic
+  | nominal (frame : SourceNominalFrame)
+  | predicate (frame : SourcePredicateFrame)
+  deriving BEq
+
+structure SourceConditionBinding where
+  binding : SourceBinding ObjectId
+  role : UD.DepRel
+  content : SourceConditionContent
+  deriving BEq
+
+def ClauseTree.conditionSource? (tree : ClauseTree Component) (key : Lean.Name) :
+    Option SourceConditionBinding := do
+  let (path, object) ← tree.conditionObjectAt? key
+  let (role, address) ← tree.conditionAttachment? key [.nsubj, .csubj, .obj, .iobj, .advmod, .advcl]
+  tree.checkConditionArgument? key role address
+  let some node := tree.subtreeAt path | none
+  let binding ← (sourceBindingOf path node.value).bind SourceBinding.object?
+  guard (binding.value == object)
+  -- A selected lexical condition may be a head of a larger constituent.
+  -- Follow only actual ancestors within its role scope and require the
+  -- very same source occurrence; no sibling/head substitution.
+  let ancestors := (List.range (path.depth + 1)).map path.take |>.filter
+    (fun parent => parent.depth ≥ address.depth)
+  let nominal := ancestors.findSome? fun parent => do
+    let some part := tree.subtreeAt parent | none
+    let resolved ← ClauseTree.nominalArgumentBindings? part
+    let [frame] := (resolved.frames.map (·.rebase parent)).filter (·.headBinding == binding) | none
+    return frame
+  if let some frame := nominal then return ⟨binding, role, .nominal frame⟩
+  -- The outermost actual projection with this exact lexical head
+  -- retains its arguments. A bare word occurrence is not a substitute
+  -- for its enclosing predication.
+  let predicate := ancestors.findSome? fun parent => do
+    let frame ← tree.predicateFrameAt? parent
+    guard (frame.headSource == path && frame.headBinding == some binding.optionalObject)
+    return frame
+  if let some frame := predicate then return ⟨binding, role, .predicate frame⟩
+  return ⟨binding, role, .atomic⟩
+
+/-- Case providers receive actual condition bindings and frames; the
+same condition evaluator retains its observations and pending facts. -/
+structure SourceConditionEvidence where
+  observe : SourceConditionBinding → FactStatus
+
+instance : ConditionEvidence.{u} SourceConditionEvidence (ObjectId → FactStatus) where
+  reader source _ key := do
+    let bound ← source.conditionSource? key
+    return fun facts => facts.observe bound
+  input source _ observations := source.objectObservationInput observations
+
 
 /-- The normative effect of an explicitly modeled source predicate.
 The type/role checks on the realized tree reject missing or multiple
@@ -755,16 +825,24 @@ private def ClauseTree.qualifyingPredications? (tree : ClauseTree Component)
   for arg in frame.arguments do
     if [.nsubj, .obj, .iobj].contains arg.role then
       if let .nominal members := arg.value then
+        let some argumentNode := tree.subtreeAt arg.source | none
+        -- The same source tree identifies candidate paths. Do not
+        -- repeatedly resolve member geometry when the argument has no
+        -- additional predicative qualifiers (including existing content).
+        let candidates := argumentNode.positionedSubtrees.filterMap (fun (localPath, node) => do
+          let role ← node.value.cat.dependency
+          guard ([UD.DepRel.acl, .amod].contains role && !node.children.isEmpty &&
+            [some .S, some (.lex .VERB), some (.lex .ADJ)].contains node.value.cat.linguistic)
+          let path := arg.source * localPath
+          guard (!alreadyContent.contains path)
+          return (role, path))
         for member in members do
-          for role in [UD.DepRel.acl, .amod] do
-            let paths ← tree.nominalMemberDependents? arg member role
+          for role in (candidates.map Prod.fst).eraseDups do
+            let paths ← tree.nominalMemberDependentsFrom? argumentNode arg member role
             for path in paths do
-              unless alreadyContent.contains path do
-                let some node := tree.subtreeAt path | none
-                if !node.children.isEmpty &&
-                    [some .S, some (.lex .VERB), some (.lex .ADJ)].contains node.value.cat.linguistic then
-                  let actual ← tree.predicateFrameAt? path
-                  qualifications := qualifications ++ [⟨member, role, actual⟩]
+              if candidates.contains (role, path) then
+                let actual ← tree.predicateFrameAt? path
+                qualifications := qualifications ++ [⟨member, role, actual⟩]
   return qualifications
 
 /-- Only an independent typed ascription on the governing head can turn
@@ -784,11 +862,12 @@ private def ClauseTree.ascribedPositions? (tree : ClauseTree Component) (frame :
   let argument ← frame.argumentAt? .obj
   let .nominal members := argument.value | none
   guard (!members.isEmpty)
+  let some argumentNode := tree.subtreeAt argument.source | none
   let positions ← members.mapM fun member => do
     let modality ← member.projectMeaning? (fun value => match value with
       | .modality kind => some kind
       | _ => none)
-    let paths ← tree.nominalMemberDependents? argument member .acl
+    let paths ← tree.nominalMemberDependentsFrom? argumentNode argument member .acl
     guard (!paths.isEmpty)
     let contents ← paths.mapM (tree.predicateFrameAt? ·)
     return (⟨modality, contents⟩ : SourceNormativePosition)
@@ -849,29 +928,48 @@ instance [ConditionEvidence.{u} QualifiedNominalEvidence Input] : SourceQueryEva
     return (status, frame.positions.map (fun position =>
       (position.modality.value, position.contents.map (facts.observe position.modality))))
 
+/-- Select actual members either by their native dependency or the
+independent thematic role interpreted on the real adpositional head.
+The latter distinguishes e.g. a source provider from a circumstance
+with the same grammatical adverbial dependency. -/
+inductive NormativeMemberSelector where
+  | dependency (role : UD.DepRel)
+  | thematic (role : ArgumentStructure.ThetaRole)
+  deriving BEq
+
+def SourcePredicateFrame.membersFor? (frame : SourcePredicateFrame) (selector : NormativeMemberSelector) :
+    Option (List (SourceBinding (Option ObjectId))) := do
+  match selector with
+  | .dependency role => frame.memberBindingsAt? role
+  | .thematic role =>
+    let [argument] := frame.arguments.filter (fun argument => argument.adposition.any (fun (_, head) =>
+      head.any (fun binding => binding.meaning == some (.participantRole role)))) | none
+    let .nominal members := argument.value | none
+    return members
+
 /-- A member case observes the actual nominal members in a requested
-role of each asserted content occurrence, not an author-owned operand
+role of each normative content occurrence, not an author-owned operand
 list. The common rule applicability remains distinct from performance. -/
-structure NormativeMemberCase where
+structure NormativeMemberCase (Facts : Type) where
   scope : FactStatus
-  subject : QualifiedNominalEvidence
-  role : UD.DepRel
-  observe : SourcePredicateFrame → SourceBinding (Option ObjectId) → FactStatus
+  facts : Facts
+  selector : NormativeMemberSelector
+  observe : SourceBinding CnLaw.NKind → SourcePredicateFrame → SourceBinding (Option ObjectId) → FactStatus
 
 structure NormativeMemberReport where
   member : SourceBinding (Option ObjectId)
   status : FactStatus
   deriving BEq
 
-instance [ConditionEvidence.{u} QualifiedNominalEvidence Input] : SourceQueryEvaluation.{u}
-    (RulePair.Rule (FactStatus × Input) SourceNormativeFrame FactStatus) NormativeMemberCase
+instance [ConditionEvidence.{u} Facts Input] : SourceQueryEvaluation.{u}
+    (RulePair.Rule (FactStatus × Input) SourceNormativeFrame FactStatus) (NormativeMemberCase Facts)
     (Except ConditionError (FactStatus × List (CnLaw.NKind × List (List NormativeMemberReport)))) where
   evaluate query facts := do
-    let (status, frame) ← query.validatedNormativeFrame facts.scope facts.subject
+    let (status, frame) ← query.validatedNormativeFrame facts.scope facts.facts
     let reports ← frame.positions.mapM fun position => do
       let contents ← position.contents.mapM fun content => do
-        let some members := content.memberBindingsAt? facts.role | throw .invalidScope
-        return members.map (fun member => (⟨member, facts.observe content member⟩ : NormativeMemberReport))
+        let some members := content.membersFor? facts.selector | throw .invalidScope
+        return members.map (fun member => (⟨member, facts.observe position.modality content member⟩ : NormativeMemberReport))
       return (position.modality.value, contents)
     return (status, reports)
 
