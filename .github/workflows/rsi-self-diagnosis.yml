@@ -35,8 +35,8 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: rsi-self-diagnosis-${{ github.event.schedule || github.event_name }}
-  cancel-in-progress: true
+  group: rsi-self-diagnosis-agent-queue
+  cancel-in-progress: false
 
 jobs:
   self-diagnosis:
@@ -71,45 +71,42 @@ jobs:
           out_dir="/tmp/agent-queue-out"
           rm -rf "$out_dir"
           mkdir -p "$out_dir"
-          prior_followups="/tmp/agent-queue-prior-followups.json"
-          rm -f "$prior_followups"
           auth_b64=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
-          if git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth_b64" \
-              fetch --depth=1 --quiet "https://github.com/${GITHUB_REPOSITORY}.git" refs/heads/agent-queue:refs/remotes/origin/agent-queue 2>/dev/null; then
-            git show origin/agent-queue:followups.json > "$prior_followups" 2>/dev/null || rm -f "$prior_followups"
-          fi
+          export AGENT_QUEUE_GIT_EXTRAHEADER="AUTHORIZATION: basic $auth_b64"
+          remote_url="https://github.com/${GITHUB_REPOSITORY}.git"
           args=(
             --repo "$GITHUB_REPOSITORY"
             --summary-md "$GITHUB_STEP_SUMMARY"
             --publish-queue-dir "$out_dir"
           )
-          if [[ -f "$prior_followups" ]]; then
-            args+=(--existing-followups "$prior_followups")
-          fi
           if [[ "$EVENT_NAME" == "schedule" && "$EVENT_SCHEDULE" == "15 */6 * * *" ]] || [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
             args+=(--resolve-outdated-bot-threads --enforce-stale-drafts)
           fi
           should_apply="false"
           if [[ "$EVENT_NAME" == "schedule" || "$EVENT_NAME" == "push" || "$INPUT_APPLY" == "true" ]]; then
             should_apply="true"
-            args+=(--apply)
+            args+=(--apply --publish-git-remote "$remote_url")
+          else
+            prior_followups="/tmp/agent-queue-prior-followups.json"
+            rm -f "$prior_followups"
+            ls_out=$(git -c "http.https://github.com/.extraheader=$AGENT_QUEUE_GIT_EXTRAHEADER" \
+              ls-remote "$remote_url" refs/heads/agent-queue)
+            if [[ -n "$ls_out" ]]; then
+              git -c "http.https://github.com/.extraheader=$AGENT_QUEUE_GIT_EXTRAHEADER" \
+                fetch --depth=1 --quiet "$remote_url" refs/heads/agent-queue:refs/remotes/origin/agent-queue
+              if [[ -n "$(git ls-tree refs/remotes/origin/agent-queue -- followups.json)" ]]; then
+                git show refs/remotes/origin/agent-queue:followups.json > "$prior_followups"
+                args+=(--existing-followups "$prior_followups")
+              else
+                printf '{"items":[]}\n' > "$prior_followups"
+                args+=(--existing-followups "$prior_followups")
+              fi
+            else
+              printf '{"items":[]}\n' > "$prior_followups"
+              args+=(--existing-followups "$prior_followups")
+            fi
           fi
           python3 scripts/rsi_self_evolution.py "${args[@]}"
-
-          if [[ "$should_apply" == "true" ]]; then
-            pub_dir="/tmp/agent-queue-branch"
-            rm -rf "$pub_dir"
-            mkdir -p "$pub_dir"
-            git -C "$pub_dir" init -q
-            git -C "$pub_dir" config user.name "github-actions[bot]"
-            git -C "$pub_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git -C "$pub_dir" checkout --orphan agent-queue -q
-            cp "$out_dir/queue.json" "$out_dir/queue.md" "$out_dir/followups.json" "$out_dir/followups.md" "$out_dir/README.md" "$pub_dir/"
-            git -C "$pub_dir" add -- queue.json queue.md followups.json followups.md README.md
-            git -C "$pub_dir" commit -q -m "chore(agent-queue): refresh executable queue and durable follow-ups"
-            git -C "$pub_dir" -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth_b64" \
-              push --force "https://github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/agent-queue
-          fi
 
   reconcile-auto-merge:
     if: >-

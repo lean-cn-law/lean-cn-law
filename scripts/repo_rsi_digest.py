@@ -3314,8 +3314,12 @@ _AUDIT_V2_ADVISORY_CATEGORY: dict[str, str] = {
 }
 _AUDIT_V2_MICRO_RSI = frozenset(_AUDIT_V2_ADVISORY_CATEGORY)
 _AUDIT_CLEAR_UNVERIFIED_RE = re.compile(
-    r"(?:补验核销|核销待核|Verified-Unverified)\s*[:：]?\s*@([A-Za-z0-9][A-Za-z0-9-]{0,38})\s*[:：—–\-]\s*\S"
+    r"(?:补验核销|核销待核|Verified-Unverified)[ \t]*[:：]?[ \t]*@([A-Za-z0-9][A-Za-z0-9-]{0,38})[ \t]*[:：—–\-][ \t]*(.+)"
 )
+_AUDIT_CLEAR_DENIAL_RE = re.compile(
+    r"(?:不予|不能|不可|无法|未予|暂不|拒绝|并非|不是)[ \t]*(?:执行)?[ \t]*(?:补验|核销|解除|通过)|待原作者"
+)
+_AUDIT_INLINE_BACKTICK_SPAN_RE = re.compile(r"`[^`]*`")
 _V2_SCOPE_PREFIXES = ("**Scope**", "**审查范围**")
 _V2_HIGH_IMPACT_PREFIXES = ("**High-Impact**", "**高影响基建**")
 _V2_HIGH_IMPACT_REQUIRED_VALUES = frozenset({"REQUIRED", "必查"})
@@ -3546,7 +3550,21 @@ def _has_non_empty_rationale(tail: str) -> bool:
     return bool(stripped and _AUDIT_RATIONALE_CONTENT.search(stripped))
 
 
-def _audit_details(body: str, head: str) -> tuple[str | None, str | None, bool]:
+def _has_substantive_clearance_rationale(evidence: str) -> bool:
+    without_code = _AUDIT_INLINE_BACKTICK_SPAN_RE.sub("", evidence).strip(" \t\u3000—–-:：。.;,，\x00")
+    if len(_AUDIT_RATIONALE_CONTENT.findall(without_code)) < 4:
+        return False
+    if _AUDIT_CLEAR_DENIAL_RE.search(without_code):
+        return False
+    return True
+
+
+def _audit_details(
+    body: str,
+    head: str,
+    *,
+    successor_clearances: set[str] | None = None,
+) -> tuple[str | None, str | None, bool]:
     """Parse V1 (3-Track) and V2 (Core + Scope + optional High-Impact) audits.
 
     Returns ``(verdict, protocol, high_impact_verified)`` where ``verdict`` is:
@@ -3643,6 +3661,7 @@ def _audit_details(body: str, head: str) -> tuple[str | None, str | None, bool]:
         scope_values: list[str] = []
         hi_values: list[str] = []
         items: dict[str, str] = {}
+        explicit_clearances: set[str] = set()
         for line in audit_lines:
             stripped = line.lstrip(" \t")
             if stripped.startswith(_V2_SCOPE_PREFIXES):
@@ -3682,6 +3701,12 @@ def _audit_details(body: str, head: str) -> tuple[str | None, str | None, bool]:
                     lead = tail.lstrip(" \t\u3000\x00")
                     if lead[:1] in {"/", "／", "|", "｜"} or not _has_non_empty_rationale(tail):
                         bad_pass = True
+                    # Only an explicit directive anchored at the very start of a canonical
+                    # PASS rationale counts as a clearance; advisory prose, inline code
+                    # examples, HTML-comment splices, and negated sentences never clear.
+                    clear = _AUDIT_CLEAR_UNVERIFIED_RE.fullmatch(tail.lstrip(" \t\u3000—–-:："))
+                    if clear and _has_substantive_clearance_rationale(clear.group(2)):
+                        explicit_clearances.add(clear.group(1).casefold())
                 if key is None:
                     invalid = True
                 elif key in items:
@@ -3726,6 +3751,8 @@ def _audit_details(body: str, head: str) -> tuple[str | None, str | None, bool]:
 
         expected_keys = set(_V2_CORE) | declared_scope | ({_V2_HIGH_IMPACT_KEY} if hi_declared else set())
         if set(items.keys()) == expected_keys and all(st == "PASS" for st in items.values()):
+            if successor_clearances is not None:
+                successor_clearances.update(explicit_clearances)
             return ("CONVERGED", "v2", hi_declared)
         return ("", "v2", False)
 
@@ -3833,8 +3860,11 @@ def _evaluate_head_reviews(
         key = login.casefold()
         body_text = review.get("body") or ""
         # Parse an audit independently of the formal approval bit.
+        successor_clearances: set[str] = set()
         if state in ("COMMENTED", "APPROVED"):
-            verdict, proto, hi_ok = _audit_details(body_text, head)
+            verdict, proto, hi_ok = _audit_details(
+                body_text, head, successor_clearances=successor_clearances
+            )
         else:
             verdict, proto, hi_ok = ("", None, False)
         latest[key] = (state, verdict, proto, hi_ok)
@@ -3854,9 +3884,7 @@ def _evaluate_head_reviews(
                 elif proto == "v1" or hi_ok or high_impact_needed is False:
                     bucket.pop(key, None)
             if proto == "v2" and unresolved_unverified:
-                visible_body = _AUDIT_HIDDEN.sub("", body_text.replace("\r\n", "\n"))
-                for match in _AUDIT_CLEAR_UNVERIFIED_RE.finditer(visible_body):
-                    target_key = match.group(1).casefold()
+                for target_key in successor_clearances:
                     if target_key == key or target_key not in unresolved_unverified:
                         continue
                     needs_v2_hi = unresolved_unverified[target_key]
@@ -3967,7 +3995,15 @@ def _review_metadata(
         if c.get("status") == "COMPLETED" and c.get("conclusion") == "SUCCESS" and "name" in c
     }
     complete = isinstance(rollup, dict) and (contexts.get("pageInfo") or {}).get("hasNextPage") is False
-    passed = complete and {"verify", "verify-national"} <= checks and rollup.get("state") == "SUCCESS"
+    head_oid = node.get("headRefOid")
+    valid_head_oid = isinstance(head_oid, str) and bool(_AUDIT_HEAD_SHA.fullmatch(head_oid))
+    commit_matches_head = valid_head_oid and commit_obj.get("oid") == head_oid
+    passed = (
+        complete
+        and commit_matches_head
+        and {"verify", "verify-national"} <= checks
+        and rollup.get("state") == "SUCCESS"
+    )
 
     has_action_required = isinstance(rollup, dict) and (
         rollup.get("state") == "ACTION_REQUIRED"
@@ -3976,17 +4012,16 @@ def _review_metadata(
             for c in context_nodes
         )
     )
-    head_oid = node.get("headRefOid")
-    valid_head_oid = isinstance(head_oid, str) and bool(head_oid)
-    commit_matches_head = valid_head_oid and commit_obj.get("oid") == head_oid
-    if has_action_required:
+    # A rollup for a different or unidentified commit is not evidence about HEAD,
+    # including SUCCESS, FAILURE, ACTION_REQUIRED, and MISSING signals.
+    if commit_matches_head and has_action_required:
         checks_detail = "ACTION_REQUIRED"
     elif passed:
         checks_detail = "SUCCESS"
     elif (complete and commit_matches_head and _AUDIT_HEAD_SHA.fullmatch(head_oid)
           and rollup.get("state") == "FAILURE" and _required_checks_failed(context_nodes)):
         checks_detail = "FAILURE"
-    elif rollup_present and (
+    elif commit_matches_head and rollup_present and (
         rollup is None
         or (
             isinstance(rollup, dict)

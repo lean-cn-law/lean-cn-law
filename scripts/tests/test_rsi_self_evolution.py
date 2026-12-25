@@ -326,10 +326,13 @@ class PreflightParityAndWorkflowSafetyTests(unittest.TestCase):
         wf = (ROOT / ".github" / "workflows" / "rsi-self-diagnosis.yml").read_text(encoding="utf-8")
         self.assertIn("ref: main", wf)
         self.assertIn("persist-credentials: false", wf)
-        self.assertIn("concurrency:", wf)
+        self.assertIn("group: rsi-self-diagnosis-agent-queue", wf)
+        self.assertIn("cancel-in-progress: false", wf)
         self.assertNotIn("pull_request_target", wf)
         self.assertIn("default: false", wf)
         self.assertIn("--publish-queue-dir", wf)
+        self.assertIn("--publish-git-remote", wf)
+        self.assertNotIn("push --force ", wf)
         self.assertNotIn("--update-radar-issue", wf)
         self.assertIn("paths:", wf)
         self.assertIn("refs/heads/agent-queue", wf)
@@ -963,6 +966,221 @@ class PreflightParityAndWorkflowSafetyTests(unittest.TestCase):
             ],
         )
         self.assertEqual([i["number"] for i in comm["discovery_issues"]], [802, 801])
+
+    def test_closed_followups_never_redispatch_and_legacy_untagged_still_works(self) -> None:
+        prs = [
+            {
+                "number": 701,
+                "state": "MERGED",
+                "reviews": [
+                    {
+                        "author": "trusted-rev",
+                        "authorAssociation": "MEMBER",
+                        "submittedAt": _iso_days_ago(1),
+                        "body": (
+                            "**仓库自进化建议**\n"
+                            "- [基建进化] scripts/foo.py | 复现单次抖动现象 | 补齐回归单测并全绿\n"
+                        ),
+                    }
+                ],
+                "comments": [],
+            },
+            {
+                "number": 709,
+                "state": "MERGED",
+                "reviews": [
+                    {
+                        "author": "trusted-rev",
+                        "authorAssociation": "MEMBER",
+                        "submittedAt": _iso_days_ago(1),
+                        "body": (
+                            "**流程改进建议**\n"
+                            "- scripts/legacy_untagged.py | 旧格式未标签三段式建议仍应保留兼容 | 7天窗口内正常派单\n"
+                        ),
+                    }
+                ],
+                "comments": [],
+            },
+        ]
+        suggestions = rse.harvest_micro_rsi_from_prs(prs, now_utc=NOW, max_age_days=5.0)
+        specs = rse.select_structured_pr_discoveries(suggestions, now_utc=NOW, max_age_days=5.0)
+        # Tagged `[基建进化]` item must NOT enter legacy structured_specs; untagged #709 still does.
+        self.assertEqual([s["pr"] for s in specs], [709])
+
+        harvested = rse.harvest_durable_followups(prs)
+        self.assertEqual(len(harvested), 1)
+        fid = harvested[0]["id"]
+        an = rse.analyze_collaboration_friction([], now_utc=NOW)
+
+        # Open state: emits P1-FOLLOWUP-<fid> + P1-SPEC-PR709 (no duplicate P1-SPEC-PR701).
+        open_state = rse.merge_durable_followups([], harvested, {}, generated_at=NOW.isoformat())
+        q_open = rse.build_agent_evolution_queue(an, [], structured_specs=specs, durable_followups=open_state)
+        open_ids = [t["id"] for t in q_open]
+        self.assertIn(f"P1-FOLLOWUP-{fid}", open_ids)
+        self.assertNotIn("P1-SPEC-PR701", open_ids)
+        self.assertIn("P1-SPEC-PR709", open_ids)
+
+        # Resolved, dismissed, and superseded states: NEVER re-dispatched as P1-FOLLOWUP or P1-SPEC-PR701,
+        # even if an untagged duplicate with identical (target, goal) appeared on another PR.
+        dup_spec = [*specs, {"pr": 710, "state": "MERGED", "target": "scripts/foo.py", "fact": "复现单次抖动现象", "acceptance": "补齐回归单测并全绿"}]
+        for directive, expected_status in (
+            (f"Resolves-Followup: {fid}", "resolved"),
+            (f"Dismiss-Followup: {fid} obsolete", "dismissed"),
+            (f"Supersede-Followup: {fid} replaced by #3717", "superseded"),
+        ):
+            closure_prs = [
+                {
+                    "number": 810,
+                    "state": "MERGED",
+                    "title": "close",
+                    "body": directive if expected_status == "resolved" else "",
+                    "reviews": [],
+                    "comments": (
+                        []
+                        if expected_status == "resolved"
+                        else [{"author": "m", "authorAssociation": "OWNER", "body": directive}]
+                    ),
+                }
+            ]
+            closures = rse.extract_followup_closures(closure_prs)
+            closed_fups = rse.merge_durable_followups(open_state, harvested, closures, generated_at=NOW.isoformat())
+            self.assertEqual(closed_fups[0]["status"], expected_status)
+            q_closed = rse.build_agent_evolution_queue(an, [], structured_specs=dup_spec, durable_followups=closed_fups)
+            closed_ids = [t["id"] for t in q_closed]
+            self.assertNotIn(f"P1-FOLLOWUP-{fid}", closed_ids)
+            self.assertNotIn("P1-SPEC-PR701", closed_ids)
+            self.assertNotIn("P1-SPEC-PR710", closed_ids)
+            self.assertIn("P1-SPEC-PR709", closed_ids)
+
+    def test_git_cas_publish_bootstrap_corrupt_abort_and_interleaved_merge(self) -> None:
+        import io
+        import urllib.error
+
+        def _make_item(target: str, goal: str, pr_num: int) -> dict[str, object]:
+            return {
+                "id": rse._followup_id("infra_evolution", target, goal),
+                "kind": "infra_evolution",
+                "status": "open",
+                "target": target,
+                "law_id": None,
+                "article": None,
+                "goal": goal,
+                "acceptance": "单测全绿",
+                "source_prs": [pr_num],
+                "authors": ["maint"],
+                "created_at": NOW.isoformat(),
+                "updated_at": NOW.isoformat(),
+            }
+
+        item_a = _make_item("scripts/a.py", "保留历史项 A", 601)
+        item_b = _make_item("scripts/b.py", "并发新增项 B", 602)
+        item_c = _make_item("scripts/c.py", "本轮新增项 C", 603)
+        an = rse.analyze_collaboration_friction([], now_utc=NOW)
+
+        with tempfile.TemporaryDirectory() as td:
+            root_tmp = Path(td)
+            # 1. Strict file & HTTP readback fail-closed checks
+            missing_file = root_tmp / "missing.json"
+            with self.assertRaises(FileNotFoundError):
+                rse.load_followups_file(missing_file, strict=True)
+            corrupt_file = root_tmp / "corrupt.json"
+            corrupt_file.write_text("{not-valid-json", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                rse.load_followups_file(corrupt_file, strict=True)
+
+            http_404 = urllib.error.HTTPError("https://example/followups.json", 404, "Not Found", {}, io.BytesIO(b""))
+            with patch("urllib.request.urlopen", side_effect=http_404):
+                self.assertEqual(rse.fetch_cached_followups(strict=True), [])
+            http_500 = urllib.error.HTTPError("https://example/followups.json", 500, "Server Error", {}, io.BytesIO(b""))
+            with patch("urllib.request.urlopen", side_effect=http_500):
+                with self.assertRaises(RuntimeError):
+                    rse.fetch_cached_followups(strict=True)
+            with patch("urllib.request.urlopen", side_effect=urllib.error.URLError("DNS timeout")):
+                with self.assertRaises(RuntimeError):
+                    rse.fetch_cached_followups(strict=True)
+
+            # 2. First-time bootstrap onto an empty bare Git repo
+            bare = root_tmp / "remote.git"
+            subprocess.run(["git", "init", "--bare", "-q", str(bare)], check=True)
+
+            def _builder_for(new_items: list[dict[str, object]]):
+                def _build(prior: list[dict[str, object]], snap_dir: Path) -> list[dict[str, object]]:
+                    merged = rse.merge_durable_followups(prior, new_items, {}, generated_at=NOW.isoformat())
+                    q = rse.build_agent_evolution_queue(an, [], durable_followups=merged)
+                    rse.write_agent_queue_snapshot(
+                        snap_dir, q, generated_at=NOW.isoformat(), analysis=an, durable_followups=merged
+                    )
+                    return merged
+                return _build
+
+            boot = rse.publish_agent_queue_to_git(str(bare), build_for_prior=_builder_for([item_a]))
+            self.assertTrue(boot["pushed"])
+            self.assertIsNone(boot["prior_oid"])
+            oid_1 = boot["new_oid"]
+            oid_read, items_read = rse.read_git_branch_followups(str(bare))
+            self.assertEqual(oid_read, oid_1)
+            self.assertEqual([x["id"] for x in items_read], [item_a["id"]])
+
+            # 3. Subsequent refresh with ZERO newly harvested items preserves item_a across time windows
+            keep = rse.publish_agent_queue_to_git(str(bare), build_for_prior=_builder_for([]))
+            oid_keep = keep["new_oid"]
+            _, kept_items = rse.read_git_branch_followups(str(bare))
+            self.assertEqual([x["id"] for x in kept_items], [item_a["id"]])
+
+            # 4. Corrupt remote followups.json MUST abort fail-closed without overwriting remote HEAD
+            bad_repo = root_tmp / "bad_push"
+            bad_repo.mkdir()
+            subprocess.run(["git", "-C", str(bad_repo), "init", "-q"], check=True)
+            subprocess.run(["git", "-C", str(bad_repo), "config", "user.name", "t"], check=True)
+            subprocess.run(["git", "-C", str(bad_repo), "config", "user.email", "t@example.com"], check=True)
+            subprocess.run(["git", "-C", str(bad_repo), "checkout", "--orphan", "agent-queue", "-q"], check=True)
+            (bad_repo / "followups.json").write_text("{corrupt", encoding="utf-8")
+            subprocess.run(["git", "-C", str(bad_repo), "add", "--", "followups.json"], check=True)
+            subprocess.run(["git", "-C", str(bad_repo), "commit", "-q", "-m", "corrupt"], check=True)
+            subprocess.run(
+                ["git", "-C", str(bad_repo), "push", "--force", str(bare), "HEAD:refs/heads/agent-queue"],
+                check=True,
+                capture_output=True,
+            )
+            corrupt_oid = subprocess.check_output(
+                ["git", "--git-dir", str(bare), "rev-parse", "refs/heads/agent-queue"], text=True
+            ).strip()
+            with self.assertRaises(ValueError):
+                rse.publish_agent_queue_to_git(str(bare), build_for_prior=_builder_for([item_b]))
+            after_abort_oid = subprocess.check_output(
+                ["git", "--git-dir", str(bare), "rev-parse", "refs/heads/agent-queue"], text=True
+            ).strip()
+            self.assertEqual(after_abort_oid, corrupt_oid)
+
+            # Restore valid oid_keep ([item_a]) and test interleaved concurrent publisher race:
+            # Publisher 1 advances remote to [item_a, item_b] AFTER Publisher 2 read stale (oid_keep, [item_a]).
+            subprocess.run(
+                ["git", "--git-dir", str(bare), "update-ref", "refs/heads/agent-queue", oid_keep],
+                check=True,
+            )
+            pub1 = rse.publish_agent_queue_to_git(str(bare), build_for_prior=_builder_for([item_b]))
+            oid_after_pub1 = pub1["new_oid"]
+            self.assertNotEqual(oid_after_pub1, oid_keep)
+
+            calls = {"n": 0}
+
+            def _stale_first_reader(remote_url: str, *, branch: str = rse.AGENT_QUEUE_BRANCH, extraheader: str | None = None):
+                calls["n"] += 1
+                if calls["n"] == 1:
+                    return (oid_keep, [dict(item_a)])
+                return rse.read_git_branch_followups(remote_url, branch=branch, extraheader=extraheader)
+
+            pub2 = rse.publish_agent_queue_to_git(
+                str(bare),
+                build_for_prior=_builder_for([item_c]),
+                read_fn=_stale_first_reader,
+            )
+            self.assertEqual(pub2["attempts"], 2)
+            _, final_items = rse.read_git_branch_followups(str(bare))
+            self.assertEqual(
+                {x["id"] for x in final_items},
+                {item_a["id"], item_b["id"], item_c["id"]},
+            )
 
 
 if __name__ == "__main__":

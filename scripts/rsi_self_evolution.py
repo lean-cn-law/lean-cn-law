@@ -29,12 +29,15 @@ import dataclasses
 import datetime as dt
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
+import shutil
 import statistics
 import subprocess
 import sys
-from typing import Any, Sequence
+import tempfile
+from typing import Any, Callable, Sequence
 import urllib.error
 import urllib.request
 
@@ -337,11 +340,17 @@ def select_structured_pr_discoveries(
     max_age_days: float = 7.0,
     limit: int = 3,
 ) -> list[dict[str, Any]]:
-    """Fail-closed selection of trusted, validly timestamped 3-part specs (`目标 | 现象 | 验收`)."""
+    """Fail-closed selection of trusted, validly timestamped untagged 3-part specs (`目标 | 现象 | 验收`).
+
+    Items tagged `[后继增强]` / `[基建进化]` belong exclusively to the durable `followups.json`
+    ledger so resolved/dismissed follow-ups are never re-dispatched through the 7-day window.
+    """
     selected: list[dict[str, Any]] = []
     seen_prs: set[int] = set()
     ordered = sorted(suggestions, key=lambda it: (it.submitted_at or "", it.pr_number), reverse=True)
     for it in ordered:
+        if _FOLLOWUP_TAG_RE.match(it.text.strip()):
+            continue
         if not is_structured_evolution_spec(it.text):
             continue
         if it.author_association not in TRUSTED_APPROVER_ASSOCIATIONS:
@@ -373,7 +382,9 @@ def select_structured_pr_discoveries(
 
 
 def _followup_id(kind: str, target: str, goal: str) -> str:
-    norm = f"{kind}|{re.sub(r'\s+', ' ', target.strip().lower())}|{re.sub(r'\s+', ' ', goal.strip().lower())}"
+    norm_target = re.sub(r"\s+", " ", target.strip().lower())
+    norm_goal = re.sub(r"\s+", " ", goal.strip().lower())
+    norm = f"{kind}|{norm_target}|{norm_goal}"
     return "F-" + hashlib.sha256(norm.encode("utf-8")).hexdigest()[:8]
 
 
@@ -517,7 +528,7 @@ def merge_durable_followups(
     closures: dict[str, dict[str, Any]],
     *,
     generated_at: str,
-    max_closed_history: int = 50,
+    max_closed_history: int = 200,
 ) -> list[dict[str, Any]]:
     """Persist open follow-ups across PR merges until explicitly resolved, dismissed, or superseded."""
     merged: dict[str, dict[str, Any]] = {}
@@ -1631,6 +1642,9 @@ def build_agent_evolution_queue(
             f"核验 Issue #{num} 复现步骤后开小 PR 修复并关联 Closes #{num}",
         )
 
+    known_followup_ids: set[str] = {
+        str(it.get("id") or "") for it in (durable_followups or []) if it.get("id")
+    }
     open_infra_followups = [
         it for it in (durable_followups or [])
         if it.get("status") == "open" and it.get("kind") == "infra_evolution"
@@ -1652,6 +1666,12 @@ def build_agent_evolution_queue(
     for spec in (structured_specs or [])[:3]:
         pr_num = int(spec["pr"])
         if pr_num in emitted_spec_prs:
+            continue
+        candidate_ids = {
+            _followup_id("infra_evolution", str(spec["target"]), str(spec["fact"])),
+            _followup_id("law_followup", str(spec["target"]), str(spec["fact"])),
+        }
+        if candidate_ids & known_followup_ids:
             continue
         st_tag = "已合" if spec.get("state") == "MERGED" else "在途"
         add(
@@ -2595,32 +2615,256 @@ def fetch_cached_agent_queue(repo: str, *, timeout: float = 5.0) -> dict[str, An
     return None
 
 
-def fetch_cached_followups(repo: str = DEFAULT_REPO, *, timeout: float = 4.0) -> list[dict[str, Any]]:
-    """Fast-read persistent followups.json from the orphan `agent-queue` branch (zero auth, fail-safe)."""
+def _parse_followups_payload(payload: Any, *, source: str) -> list[dict[str, Any]]:
+    if isinstance(payload, dict) and isinstance(payload.get("items"), list):
+        items = payload["items"]
+    elif isinstance(payload, list):
+        items = payload
+    else:
+        raise ValueError(f"Invalid followups payload schema in {source}")
+    if not all(isinstance(x, dict) and isinstance(x.get("id"), str) and x["id"] for x in items):
+        raise ValueError(f"Malformed followup entry in {source}")
+    return [dict(x) for x in items]
+
+
+def fetch_cached_followups(
+    repo: str = DEFAULT_REPO,
+    *,
+    timeout: float = 4.0,
+    strict: bool = False,
+) -> list[dict[str, Any]]:
+    """Read persistent followups.json from the orphan `agent-queue` branch.
+
+    When ``strict=True`` (used whenever publishing a new snapshot), only HTTP 404
+    (uninitialized branch/file) is treated as an empty ledger; network timeouts,
+    HTTP 5xx/403, or corrupt JSON raise ``RuntimeError`` fail-closed so existing
+    items are never wiped by a transient read failure.
+    """
     url = AGENT_FOLLOWUPS_RAW_URL.format(repo=repo)
     req = urllib.request.Request(url, headers={"User-Agent": "lean-cn-law-agent-queue/1.0"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            payload = json.loads(resp.read().decode("utf-8"))
-        if isinstance(payload, dict) and isinstance(payload.get("items"), list):
-            return [x for x in payload["items"] if isinstance(x, dict)]
-    except (urllib.error.URLError, TimeoutError, ValueError, OSError):
+            raw = resp.read().decode("utf-8")
+        payload = json.loads(raw)
+        return _parse_followups_payload(payload, source=url)
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            return []
+        if strict:
+            raise RuntimeError(f"HTTP {exc.code} reading prior followups from {url}") from exc
         return []
-    return []
+    except (urllib.error.URLError, TimeoutError, ValueError, OSError) as exc:
+        if strict:
+            raise RuntimeError(f"Failed reading prior followups from {url}: {exc}") from exc
+        return []
 
 
-def load_followups_file(path: Path | None) -> list[dict[str, Any]]:
-    if path is None or not path.is_file():
+def load_followups_file(path: Path | None, *, strict: bool = False) -> list[dict[str, Any]]:
+    if path is None:
+        if strict:
+            raise ValueError("Missing followups file path")
+        return []
+    if not path.is_file():
+        if strict:
+            raise FileNotFoundError(f"Followups file not found: {path}")
         return []
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
-        if isinstance(payload, dict) and isinstance(payload.get("items"), list):
-            return [x for x in payload["items"] if isinstance(x, dict)]
-        if isinstance(payload, list):
-            return [x for x in payload if isinstance(x, dict)]
+        return _parse_followups_payload(payload, source=str(path))
     except (OSError, ValueError):
+        if strict:
+            raise
         return []
-    return []
+
+
+def _git_cmd_with_header(extraheader: str | None) -> list[str]:
+    if extraheader:
+        return ["git", "-c", f"http.https://github.com/.extraheader={extraheader}"]
+    return ["git"]
+
+
+def read_git_branch_followups(
+    remote_url: str,
+    *,
+    branch: str = AGENT_QUEUE_BRANCH,
+    extraheader: str | None = None,
+) -> tuple[str | None, list[dict[str, Any]]]:
+    """Read `(commit_oid, prior_followups)` from `refs/heads/<branch>` fail-closed.
+
+    Returns `(None, [])` ONLY when `ls-remote` succeeds and confirms `refs/heads/<branch>`
+    does not exist yet, or `(fetched_oid, [])` when the branch commit exists and its tree
+    has not initialized `followups.json` yet. Any Git/network failure or corrupt JSON
+    raises an exception rather than returning an empty table.
+    """
+    git_base = _git_cmd_with_header(extraheader)
+    ls_res = subprocess.run(
+        [*git_base, "ls-remote", remote_url, f"refs/heads/{branch}"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+    if ls_res.returncode != 0:
+        raise RuntimeError(
+            f"git ls-remote failed for {branch} ({ls_res.returncode}): {ls_res.stderr.strip()}"
+        )
+    ls_out = ls_res.stdout.strip()
+    if not ls_out:
+        return (None, [])
+    ls_oid = ls_out.split()[0].strip()
+    if not _HEAD_SHA_RE.fullmatch(ls_oid):
+        raise RuntimeError(f"Unexpected oid from git ls-remote for {branch}: {ls_oid!r}")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run(["git", "-C", tmp, "init", "-q"], check=True)
+        fetch_res = subprocess.run(
+            [
+                *git_base,
+                "-C",
+                tmp,
+                "fetch",
+                "--depth=1",
+                "--quiet",
+                remote_url,
+                f"refs/heads/{branch}:refs/remotes/origin/{branch}",
+            ],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+        if fetch_res.returncode != 0:
+            raise RuntimeError(
+                f"git fetch failed for {branch} ({fetch_res.returncode}): {fetch_res.stderr.strip()}"
+            )
+        fetched_oid = subprocess.check_output(
+            ["git", "-C", tmp, "rev-parse", f"refs/remotes/origin/{branch}"],
+            text=True,
+            encoding="utf-8",
+        ).strip()
+        if not _HEAD_SHA_RE.fullmatch(fetched_oid):
+            raise RuntimeError(f"Invalid fetched commit oid for {branch}: {fetched_oid!r}")
+        tree_entry = subprocess.check_output(
+            ["git", "-C", tmp, "ls-tree", fetched_oid, "--", "followups.json"],
+            text=True,
+            encoding="utf-8",
+        ).strip()
+        if not tree_entry:
+            return (fetched_oid, [])
+        raw_json = subprocess.check_output(
+            ["git", "-C", tmp, "show", f"{fetched_oid}:followups.json"],
+            text=True,
+            encoding="utf-8",
+        )
+        payload = json.loads(raw_json)
+        return (
+            fetched_oid,
+            _parse_followups_payload(payload, source=f"{branch}@{fetched_oid}:followups.json"),
+        )
+
+
+def publish_agent_queue_to_git(
+    remote_url: str,
+    *,
+    build_for_prior: Callable[[list[dict[str, Any]], Path], Any],
+    branch: str = AGENT_QUEUE_BRANCH,
+    extraheader: str | None = None,
+    mirror_out_dir: Path | None = None,
+    max_attempts: int = 3,
+    read_fn: Callable[..., tuple[str | None, list[dict[str, Any]]]] | None = None,
+) -> dict[str, Any]:
+    """Publish orphan `agent-queue` snapshot with strict CAS (`--force-with-lease`) and merge retry.
+
+    Never performs an unleased `--force` push and never overwrites a remote ledger when
+    prior readback fails or contains corrupt JSON. If an interleaved publisher advances
+    `refs/heads/<branch>` between read and push, re-reads the newer commit, merges both
+    sets of follow-ups monotonically, and retries under the updated lease.
+    """
+    git_base = _git_cmd_with_header(extraheader)
+    reader = read_fn or read_git_branch_followups
+    snapshot_files = ("queue.json", "queue.md", "followups.json", "followups.md", "README.md")
+    last_err = ""
+    for attempt in range(1, max_attempts + 1):
+        prior_oid, prior_items = reader(remote_url, branch=branch, extraheader=extraheader)
+        with tempfile.TemporaryDirectory() as stage:
+            snap_dir = Path(stage) / "out"
+            build_result = build_for_prior(prior_items, snap_dir)
+            pub_dir = Path(stage) / "repo"
+            pub_dir.mkdir(parents=True, exist_ok=True)
+            subprocess.run(["git", "-C", str(pub_dir), "init", "-q"], check=True)
+            subprocess.run(
+                ["git", "-C", str(pub_dir), "config", "user.name", "github-actions[bot]"],
+                check=True,
+            )
+            subprocess.run(
+                [
+                    "git",
+                    "-C",
+                    str(pub_dir),
+                    "config",
+                    "user.email",
+                    "41898282+github-actions[bot]@users.noreply.github.com",
+                ],
+                check=True,
+            )
+            subprocess.run(
+                ["git", "-C", str(pub_dir), "checkout", "--orphan", branch, "-q"],
+                check=True,
+            )
+            for fname in snapshot_files:
+                shutil.copy2(snap_dir / fname, pub_dir / fname)
+            subprocess.run(
+                ["git", "-C", str(pub_dir), "add", "--", *snapshot_files],
+                check=True,
+            )
+            subprocess.run(
+                [
+                    "git",
+                    "-C",
+                    str(pub_dir),
+                    "commit",
+                    "-q",
+                    "-m",
+                    "chore(agent-queue): refresh executable queue and durable follow-ups",
+                ],
+                check=True,
+            )
+            new_oid = subprocess.check_output(
+                ["git", "-C", str(pub_dir), "rev-parse", "HEAD"],
+                text=True,
+                encoding="utf-8",
+            ).strip()
+            expected_ref_oid = prior_oid or ""
+            lease_arg = f"--force-with-lease=refs/heads/{branch}:{expected_ref_oid}"
+            push_res = subprocess.run(
+                [*git_base, "-C", str(pub_dir), "push", lease_arg, remote_url, f"HEAD:refs/heads/{branch}"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            if push_res.returncode == 0:
+                if mirror_out_dir is not None:
+                    mirror_out_dir.mkdir(parents=True, exist_ok=True)
+                    for fname in snapshot_files:
+                        shutil.copy2(snap_dir / fname, mirror_out_dir / fname)
+                return {
+                    "pushed": True,
+                    "prior_oid": prior_oid,
+                    "new_oid": new_oid,
+                    "attempts": attempt,
+                    "result": build_result,
+                }
+            last_err = push_res.stderr.strip()
+            stderr_l = last_err.lower()
+            is_lease_conflict = any(
+                marker in stderr_l for marker in ("stale info", "rejected", "fetch first", "lock")
+            )
+            if not is_lease_conflict:
+                raise RuntimeError(f"git push with lease failed for {branch}: {last_err}")
+    raise RuntimeError(
+        f"CAS push to {branch} contended after {max_attempts} attempts without overwriting: {last_err}"
+    )
 
 
 def lookup_open_law_followups(
@@ -2813,6 +3057,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="Write queue.json, queue.md, followups.json, followups.md, and README.md for the orphan agent-queue branch",
     )
     parser.add_argument(
+        "--publish-git-remote",
+        default=None,
+        help="Atomically read prior followups.json and CAS-push (--force-with-lease) the refreshed orphan agent-queue branch to this Git remote URL",
+    )
+    parser.add_argument(
         "--existing-followups",
         type=Path,
         default=None,
@@ -2928,39 +3177,79 @@ def main(argv: Sequence[str] | None = None) -> int:
     all_recent_prs = [*open_prs, *merged_prs]
     suggestions = harvest_micro_rsi_from_prs(all_recent_prs, now_utc=now_utc, max_age_days=5.0)
     structured_specs = select_structured_pr_discoveries(suggestions, now_utc=now_utc, max_age_days=5.0)
-    prior_followups = (
-        load_followups_file(args.existing_followups)
-        if args.existing_followups is not None
-        else fetch_cached_followups(args.repo)
-    )
-    durable_followups = merge_durable_followups(
-        prior_followups,
-        harvest_durable_followups(all_recent_prs),
-        extract_followup_closures(all_recent_prs),
-        generated_at=now_utc.isoformat(),
-    )
+    harvested_followups = harvest_durable_followups(all_recent_prs)
+    followup_closures = extract_followup_closures(all_recent_prs)
     clusters = cluster_suggestions(suggestions, promote_threshold=args.promote_threshold)
     analysis = analyze_collaboration_friction(open_prs, now_utc=now_utc)
     repo_pulse = collect_repo_evolution_pulse(args.repo_root, now_utc=now_utc)
     community = analyze_community_ecosystem(ecosystem_raw, now_utc=now_utc, open_prs=open_prs)
-    telemetry = build_macro_telemetry(
-        repo_pulse=repo_pulse,
-        workflow_health=workflow_health,
-        ci_telemetry=ci_telemetry,
-        rework_telemetry=rework_telemetry,
-        durable_followups=durable_followups,
-    )
-    queue = build_agent_evolution_queue(
-        analysis,
-        clusters,
-        repo_pulse=repo_pulse,
-        community=community,
-        workflow_health=workflow_health,
-        ci_telemetry=ci_telemetry,
-        rework_telemetry=rework_telemetry,
-        structured_specs=structured_specs,
-        durable_followups=durable_followups,
-    )
+
+    def _compile_state(
+        prior_fups: Sequence[dict[str, Any]],
+    ) -> tuple[list[dict[str, Any]], dict[str, Any], list[dict[str, Any]]]:
+        merged_fups = merge_durable_followups(
+            prior_fups,
+            harvested_followups,
+            followup_closures,
+            generated_at=now_utc.isoformat(),
+        )
+        tel = build_macro_telemetry(
+            repo_pulse=repo_pulse,
+            workflow_health=workflow_health,
+            ci_telemetry=ci_telemetry,
+            rework_telemetry=rework_telemetry,
+            durable_followups=merged_fups,
+        )
+        compiled_queue = build_agent_evolution_queue(
+            analysis,
+            clusters,
+            repo_pulse=repo_pulse,
+            community=community,
+            workflow_health=workflow_health,
+            ci_telemetry=ci_telemetry,
+            rework_telemetry=rework_telemetry,
+            structured_specs=structured_specs,
+            durable_followups=merged_fups,
+        )
+        return (merged_fups, tel, compiled_queue)
+
+    if args.publish_git_remote:
+        extraheader = os.environ.get("AGENT_QUEUE_GIT_EXTRAHEADER") or None
+
+        def _build_snapshot_for_prior(
+            prior_fups: list[dict[str, Any]],
+            snap_dir: Path,
+        ) -> tuple[list[dict[str, Any]], dict[str, Any], list[dict[str, Any]]]:
+            merged_fups, tel, compiled_queue = _compile_state(prior_fups)
+            write_agent_queue_snapshot(
+                snap_dir,
+                compiled_queue,
+                generated_at=analysis["generated_at"],
+                repo=args.repo,
+                analysis=analysis,
+                repo_pulse=repo_pulse,
+                workflow_health=workflow_health,
+                ci_telemetry=ci_telemetry,
+                rework_telemetry=rework_telemetry,
+                durable_followups=merged_fups,
+            )
+            return (merged_fups, tel, compiled_queue)
+
+        pub_info = publish_agent_queue_to_git(
+            args.publish_git_remote,
+            build_for_prior=_build_snapshot_for_prior,
+            extraheader=extraheader,
+            mirror_out_dir=args.publish_queue_dir,
+        )
+        durable_followups, telemetry, queue = pub_info["result"]
+    else:
+        if args.existing_followups is not None:
+            prior_followups = load_followups_file(args.existing_followups, strict=True)
+        elif args.publish_queue_dir is not None:
+            prior_followups = fetch_cached_followups(args.repo, strict=True)
+        else:
+            prior_followups = fetch_cached_followups(args.repo, strict=False)
+        durable_followups, telemetry, queue = _compile_state(prior_followups)
 
     if args.agent_queue:
         if args.format == "json":
@@ -2988,7 +3277,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
         return 0
 
-    if args.publish_queue_dir is not None:
+    if args.publish_queue_dir is not None and not args.publish_git_remote:
         write_agent_queue_snapshot(
             args.publish_queue_dir,
             queue,
