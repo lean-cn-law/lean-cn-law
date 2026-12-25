@@ -280,6 +280,22 @@ instance : ConditionEvidence (ObjectId → Objects.ObjectRef → FactStatus) whe
     let (action, actor) ← (source.conditionActorAt key).toOption
     return fun facts => facts action actor
 
+/-- Use a participant-aware case provider with the general bound-condition
+rule. The query still validates the actual source's subject before reading
+any evidence, so a mistaken grammatical role is not an unknown case fact. -/
+def BoundCondition.observeActor (read : ObjectId → Objects.ObjectRef → FactStatus)
+    (bound : BoundCondition) : FactStatus :=
+  match bound.arguments.filter (·.1 == .nsubj) with
+  | [(_, some actor)] => read bound.object actor
+  | _ => .undetermined
+
+instance : ConditionEvidence (ObjectId → Objects.ObjectRef → FactStatus)
+    (BoundCondition → FactStatus) where
+  reader source _ key := do
+    let (action, actor) ← (source.conditionActorAt key).toOption
+    return fun facts => facts action actor
+  input facts _ := some (BoundCondition.observeActor facts)
+
 /-- Read a coordinated collection using its source keys and bound objects. -/
 @[instance_reducible] def ConditionEvidence.objects (keys : List Lean.Name) :
     ConditionEvidence.{u} (ObjectId → FactStatus) where
@@ -866,17 +882,21 @@ def ClauseTree.conditionActors (tree : ClauseTree Component) :
 /-- A prohibition can safeguard a right or constrain a power. The link needs
 its own dated evidence. Its procedural facts are routed by the subjects of
 the actual source clauses, not by an author-provided argument list. -/
-def RelationClaims.linkedProhibition {Instant : Type}
+def RelationClaims.linkedProhibition {Instant Model : Type} {Component : Type u}
     (expected : NKind)
     (base : RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId) FactStatus)
-    (restriction : Except ConditionError
-      (RulePair.Rule (FactStatus × FactStatus × FactStatus × (ObjectId → Objects.ObjectRef → FactStatus))
-        (NKind × ObjectId) FactStatus))
+    (source : ClauseTree Component) (model : LegalModel Model)
+    (field : LegalModel.ClauseField Model
+      (RulePair.Rule (FactStatus × (BoundCondition → FactStatus)) (NKind × ObjectId) FactStatus))
     (category : ObjectId)
     (evidence : RelationClaims.EvidenceAt Instant) (holder : ObjectId) :
     Except ConditionError (Except FactStatus (ObjectId × (NKind × ObjectId) ×
       (NKind × ObjectId) × (ObjectId → FactStatus))) := do
-  let ban ← restriction
+  let ban := field.select model.expected
+  unless source.matchesReading model.reading do throw .invalidScope
+  let actorEvidence : ConditionEvidence (ObjectId → Objects.ObjectRef → FactStatus)
+      (BoundCondition → FactStatus) := inferInstance
+  let _ ← source.prepareConditions actorEvidence (sourceNode field.name)
   let key : ObjectId ← match expected with
     | .right => pure ⟨"relation.safeguards"⟩
     | .power => pure ⟨"relation.restricts"⟩
@@ -895,13 +915,16 @@ def RelationClaims.linkedProhibition {Instant : Type}
     ((evidence.answer action ((⟨"role.holder"⟩, holder) :: (⟨"role.event"⟩, event) :: roles)).map
       FactStatus.ofBool).getD .undetermined
   return (base.conclusion (scope, identity)).map fun interest =>
-    (holder, interest, ban.effect, fun event => ban.activeStatus
-      (scope, identity, observed event [] ban.effect.2, fun action org =>
-        match org with
+    (holder, interest, ban.effect, fun event =>
+      let read := fun action org => match org with
         | .category system kind => observed event
             [(⟨"role.authoritySystem"⟩, system), (⟨"role.authority"⟩, kind)] action
         | .object id => observed event [(⟨"role.authorityObject"⟩, id)] action
-        | .unidentified => .undetermined))
+        | .unidentified => .undetermined
+      let result := source.queryRule model field
+        (scope.and (identity.and (observed event [] ban.effect.2))) read
+        (evidence := actorEvidence) (agreement := none)
+      (result.toOption.map (·.status)).getD .undetermined)
 
 /-- Read a complete pair by the keys that bind its two facts to the rule.
 Source order can vary; missing, unrelated or duplicate keys leave the
@@ -1359,6 +1382,11 @@ def Observation.dutiesWithIndividualBasis (actions : List ObjectId)
   let within := scope.and (Observation.read target classify)
   (Observation.forMembers within actions (fun action => (action, (implementation, action, basis))) prove)
     |>.map (fun (action, status) => (.duty, action, status))
+
+/-- Compose an explicitly modeled normative kind with the existing typed
+focal object. No author-side repetition of that object is needed. -/
+instance : PhraseComposition ObjectId NKind (NKind × ObjectId) :=
+  ⟨fun object kind => (kind, object)⟩
 
 /-- A modality governs the action and its object. Keep one target as a
 singleton so the same query can inspect each member of a coordination. -/

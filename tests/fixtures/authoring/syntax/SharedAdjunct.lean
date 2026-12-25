@@ -493,3 +493,25 @@ private def linkedField : ClauseField FixtureRule FixtureRule := ⟨`linkedRule,
       answer.status == status && answer.path == ⟨[]⟩ && (answer.conditions? linkedModel linkedFixture).isSome) &&
   (result (linkedFixture .purpose) .established).toOption.isNone &&
   (result (linkedFixture .conditional true) .established).toOption.isNone
+
+-- The general generated rule has one query model. A participant-specific
+-- caller adapts concrete evidence through the same ConditionEvidence
+-- instance, including source-role validation before case evaluation.
+private def boundActorRuleModel :=
+  LegalModel.mk actorReading
+    (actorRuleTree.deriveRule actorReading `actorRule
+      (inferInstance : ConditionEvidence (BoundCondition → FactStatus)) NKind.duty)
+
+private abbrev BoundActorRule := RulePair.Rule
+  (FactStatus × (BoundCondition → FactStatus)) NKind FactStatus
+private def boundActorField : ClauseField BoundActorRule BoundActorRule := ⟨`actorRule, id⟩
+
+open CnLaw.Objects CnLaw.Organization in
+#guard
+  let read : ActorFacts := fun _ actor =>
+    if actor == .object ⟨"fixture.B"⟩ then .established else .undetermined
+  (actorRuleTree.queryRule boundActorRuleModel boundActorField .established read
+    (agreement := none)).toOption.any (fun result => result.status == .established &&
+    result.observations == [(`first, .undetermined), (`second, .established)]) &&
+  ((actorRuleTree .obj).queryRule boundActorRuleModel boundActorField .established read
+    (agreement := none)).toOption.isNone

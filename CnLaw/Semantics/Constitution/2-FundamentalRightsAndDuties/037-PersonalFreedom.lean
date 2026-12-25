@@ -127,8 +127,8 @@ formalized_article article37
                   ⟨"cn.constitution.art37.publicSecurityExecution"⟩ =>
                     { explanation := "公安机关执行逮捕这一要件，与授权路径共同构成前提。" }
       | PUNCT "，"
-      | VERB  -- AI 层级原文：动词短语｜不受逮捕
-        | ADV "不", { explanation := "欠缺法定程序时禁止逮捕。", value := .term arrestProtection.arrestModality }
+      | VERB model arrestRuleFromTree := NKind.prohibition  -- AI 层级原文：动词短语｜不受逮捕
+        | ADV "不", { explanation := "欠缺法定程序时禁止逮捕。", value := .fromSyntax }
         | AUX "受", { explanation := "受逮捕的对象是本句公民。", value := .term arrestProtection.arrest }
         | VERB "逮捕" =>
             model arrest : ObjectId :=
@@ -136,24 +136,18 @@ formalized_article article37
               { explanation := "逮捕是被规范判断的行为；是否实际发生及执行主体另证。" }
         , { description := "公民享有不受违反法定程序逮捕的保障。个案中没有法定批准或决定，或没有公安机关执行时，不得逮捕。",
             formalization := fun node =>
-              model arrestModality : NKind := .prohibition =>
-              model arrestRuleFromTree :=
-                (do
-                  let procedure ← arrestProtection.syntax.compileBoundConditions
-                    (Facts := ObjectId → ObjectRef → FactStatus)
-                  return scopedRule (arrestProtection.arrestModality, arrestProtection.arrest)
-                    fun (citizen, arrested, evidence) =>
-                      FactStatus.and citizen (FactStatus.and arrested (procedure.evaluate evidence))) =>
               model safeguardFor :=
                 (CnLaw.Syntax.RelationClaims.linkedProhibition (Instant := CnLaw.TemporalValidity.Day)
-                  .right personalFreedomInviolable.entitlement arrestProtection.arrestRuleFromTree
+                  .right personalFreedomInviolable.entitlement arrestProtection.syntax arrestProtection.model
+                  (clause_field arrestProtection.model.Shape.arrestRuleFromTree)
                   defineCitizenship.citizenClass) =>
               model arrestStatusFromNationality :=
-                (fun (inScope person prcNationality arrest : FactStatus) (evidence : ObjectId → ObjectRef → FactStatus) => do
-                  let rule ← arrestProtection.arrestRuleFromTree
+                (fun (inScope person prcNationality arrest : FactStatus) (evidence : ObjectId → ObjectRef → FactStatus) =>
                   let citizenship := arrestProtection.citizenForArrest.activeStatus
                     (.established, person, prcNationality)
-                  return rule.activeStatus (inScope, citizenship, arrest, evidence)) =>
+                  (Except.ok (arrestProtection.arrestRuleFromTree.activeStatus
+                    (inScope.and (citizenship.and arrest), BoundCondition.observeActor evidence)) :
+                    Except ConditionError FactStatus)) =>
                 node }
     | PUNCT "。"
 
@@ -351,6 +345,12 @@ private def keyedArrestFacts : ArrestTestFacts → ArrestFacts
   | (scope, citizen, arrest, a, b, c, execution) =>
     (scope, citizen, arrest, actionEvidence a b c execution)
 
+-- Convert concrete test evidence, not source structure, to the common rule input.
+private def arrestInput : ArrestFacts → FactStatus × (BoundCondition → FactStatus)
+  | (scope, citizen, arrest, evidence) =>
+    (scope.and (citizen.and arrest), BoundCondition.observeActor evidence)
+
+
 private def positionalArrestFacts : ArrestFacts → ArrestTestFacts
   | (scope, citizen, arrest, evidence) =>
     (scope, citizen, arrest, evidence arrestProtection.procuratorateApproval arrestProtection.procuratorateOrganization,
@@ -505,13 +505,14 @@ private def secondSentence := arrestProtection.model.expected
   [(arrestProtection.procuratorateOrganization,
     [arrestProtection.procuratorateApproval, arrestProtection.procuratorateDecision]),
    (arrestProtection.courtOrganization, [arrestProtection.courtDecision])]
-#guard arrestRuleFromTree.toOption.any (fun rule => rule.effect == (NKind.prohibition, arrestProtection.arrest))
+#guard arrestRuleFromTree.effect == (NKind.prohibition, arrestProtection.arrest)
 
 -- A proven arrest does not establish the procedure. A complete
 -- procedure removes this prohibition without supplying a power or permit.
-#guard arrestRuleFromTree.toOption.any fun rule =>
+#guard
+  let rule := arrestRuleFromTree
   let result := fun approval execution => rule.conclusion
-    (keyedArrestFacts (.established, .established, .established, approval, .negated, .negated, execution))
+    (arrestInput (keyedArrestFacts (.established, .established, .established, approval, .negated, .negated, execution)))
   (match result .negated .established with
     | .ok (.prohibition, act) => act == arrestProtection.arrest
     | _ => false) &&
@@ -531,42 +532,43 @@ private def secondSentence := arrestProtection.model.expected
 #guard prohibitDetentionAndSearch.citizenForDeprivation.effect == .definition
 #guard prohibitDetentionAndSearch.citizenForSearch.effect == .definition
 
-private def arrestRule := arrestRuleFromTree.toOption.map (fun rule => rule.activeStatus ∘ keyedArrestFacts)
-#guard arrestRule.any fun active => active
+private def arrestRule := arrestRuleFromTree.activeStatus ∘ arrestInput ∘ keyedArrestFacts
+#guard arrestRule
   (.established, .established, .established, .negated, .negated, .negated, .negated)
   == .established
-#guard arrestRule.any fun active => active
+#guard arrestRule
   (.established, .established, .established, .established, .negated, .negated, .established)
   == .negated
-#guard arrestRule.any fun active => active
+#guard arrestRule
   (.established, .established, .established, .negated, .established, .negated, .established)
   == .negated
-#guard arrestRule.any fun active => active
+#guard arrestRule
   (.established, .established, .established, .negated, .negated, .established, .established)
   == .negated
-#guard arrestRule.any fun active => active
+#guard arrestRule
   (.established, .established, .established, .negated, .negated, .negated, .undetermined)
   == .established
-#guard arrestRule.any fun active => active
+#guard arrestRule
   (.established, .established, .established, .established, .negated, .negated, .negated)
   == .established
-#guard arrestRule.any fun active => active
+#guard arrestRule
   (.established, .established, .established, .established, .negated, .negated, .undetermined)
   == .undetermined
-#guard arrestRule.any fun active => active
+#guard arrestRule
   (.established, .negated, .established, .negated, .negated, .negated, .negated)
   == .negated
-#guard arrestRule.any fun active => active
+#guard arrestRule
   (.established, .established, .undetermined, .negated, .negated, .negated, .negated)
   == .undetermined
-#guard arrestRule.any fun active => active
+#guard arrestRule
   (.negated, .established, .established, .negated, .negated, .negated, .negated)
   == .negated
 
 -- The old explicit equation is an independent oracle only in the test.
 -- Compare all 81 procedural assignments, including contradictory and absent evidence.
 private def statuses : List FactStatus := [.established, .negated, .undetermined]
-#guard arrestRule.any fun active =>
+#guard
+  let active := arrestRule
   statuses.all fun a => statuses.all fun b => statuses.all fun c => statuses.all fun execution =>
     active (.established, .established, .established, a, b, c, execution) ==
       ((a.or (b.or c)).and execution).not
@@ -805,12 +807,15 @@ private theorem authorizationAssoc (a b c : FactStatus) :
     (a.or b).or c = a.or (b.or c) := by
   cases a <;> cases b <;> cases c <;> rfl
 
+private theorem statusAndAssoc (a b c : FactStatus) :
+    (a.and b).and c = a.and (b.and c) := by
+  cases a <;> cases b <;> cases c <;> rfl
+
 private theorem arrestAll (scope citizen arrest a b c execution : FactStatus) :
-    (arrestRuleFromTree.map fun rule =>
-      rule.activeStatus (keyedArrestFacts (scope, citizen, arrest, a, b, c, execution))) =
-    .ok (scope.and (citizen.and (arrest.and ((a.or (b.or c)).and execution).not))) := by
-  rw [← authorizationAssoc, ← FactStatus.and_established (scope.and _)]
-  rfl
+    arrestRule (scope, citizen, arrest, a, b, c, execution) =
+    (scope.and (citizen.and (arrest.and ((a.or (b.or c)).and execution).not))) := by
+  change ((scope.and (citizen.and arrest)).and (((a.or b).or c).and execution).not).and .established = _
+  rw [FactStatus.and_established, authorizationAssoc, statusAndAssoc, statusAndAssoc]
 
 private theorem arrestNationalityAll (scope person nationality arrest a b c execution : FactStatus) :
     arrestNationalityTest scope person nationality arrest a b c execution =
@@ -820,13 +825,12 @@ private theorem arrestNationalityAll (scope person nationality arrest a b c exec
     cases person <;> cases nationality <;> rfl
   unfold arrestNationalityTest
   rw [← h]
-  exact arrestAll scope _ arrest a b c execution
+  exact congrArg (Except.ok (ε := ConditionError)) (arrestAll scope _ arrest a b c execution)
 
 -- 固定前三项后，程序四项可按「存在任一路径且公安执行」的三态归类。
 -- 用同一证据状态的批准、否定的两项决定、肯定的执行作代表，不合并未知与否定。
 private theorem arrestRepresentative (scope citizen arrest a b c execution : FactStatus) :
-    let run := fun x y z w => arrestRuleFromTree.map fun rule =>
-      rule.activeStatus (keyedArrestFacts (scope, citizen, arrest, x, y, z, w))
+    let run := fun x y z w => arrestRule (scope, citizen, arrest, x, y, z, w)
     let key := (a.or (b.or c)).and execution
     run a b c execution = run key .negated .negated .established := by
   dsimp only
@@ -933,7 +937,8 @@ private def result37 (rows : List Observation37) (event := event37) :=
 #guard
   let power := { firstSentence.entitlement with effect := (NKind.power, personalFreedomInviolable.personalFreedom) }
   let query := fun kind rule rows =>
-    CnLaw.Syntax.RelationClaims.linkedProhibition kind rule arrestRuleFromTree
+    CnLaw.Syntax.RelationClaims.linkedProhibition kind rule arrestProtection.syntax arrestProtection.model
+      (clause_field arrestProtection.model.Shape.arrestRuleFromTree)
       PrivateProperty.protectListedOwnership.citizen
       (data37 rows) person37
   let limitation := link37 ⟨"relation.restricts"⟩ arrestProtection.arrest true
@@ -963,8 +968,8 @@ private def procedure37 (record : ObjectId) (issuer : CnLaw.Objects.ObjectRef) (
 #guard positionalArrestFacts (procedure37 event37 peopleCourtClass37 arrestProtection.courtDecision .established) ==
   (.established, .established, .established, .negated, .negated, .established, .established)
 -- 此处肯定的是逮捕禁令适用，错误机关的行为不能满足程序条件。
-#guard arrestRuleFromTree.toOption.any fun rule =>
-  let active := rule.activeStatus
+#guard
+  let active := arrestRuleFromTree.activeStatus ∘ arrestInput
   let check := fun org act => active (procedure37 event37 org act .established)
   check peopleCourtClass37 arrestProtection.procuratorateApproval == .established &&
   check peopleProcuratorateClass37 arrestProtection.courtDecision == .established &&

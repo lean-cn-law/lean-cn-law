@@ -2508,6 +2508,7 @@ open CnLaw.Organization in
 #guard [FactStatus.established, .negated, .undetermined].all fun status =>
   linkedAuthor.rule.activeStatus (.established, fun observed =>
     if observed.object == linkedAuthor.ready then status else .undetermined) == status
+#guard linkedAuthor.rule.effect == (.duty, linkedAuthor.action)
 
 -- Equal action identities in different linked clauses keep their actual
 -- grammatical subjects; the generated rule consumes those bindings.
@@ -2539,7 +2540,7 @@ open CnLaw.Organization in
 open CnLaw.Organization in
 #guard
   let field : LegalModel.ClauseField linkedActors.model.Shape
-      (RulePair.Rule (FactStatus × (BoundCondition → FactStatus)) NKind FactStatus) :=
+      (RulePair.Rule (FactStatus × (BoundCondition → FactStatus)) (NKind × ObjectId) FactStatus) :=
     ⟨``linkedActors.rule, (·.rule)⟩
   let reader : BoundCondition → FactStatus := fun observed =>
     if observed.object == linkedActors.actB &&
@@ -2547,7 +2548,7 @@ open CnLaw.Organization in
       .established else .undetermined
   (linkedActors.syntax.queryRule linkedActors.model field .established reader
     (agreement := none)).toOption.any fun answer =>
-      answer.status == .established && answer.candidate.expected == .duty &&
+      answer.status == .established && answer.candidate.expected == (.duty, linkedActors.action) &&
       answer.observations.map Prod.snd == [.undetermined, .established] &&
       (answer.conditions? linkedActors.model linkedActors.syntax).isSome
 

@@ -5208,7 +5208,11 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
           let cls := mkIdentFrom id `CnLaw.Syntax.ConditionEvidence
           let operand := mkIdentFrom id `CnLaw.Syntax.BoundCondition
           let binding ← `((inferInstance : $cls ($operand → CnLaw.Organization.FactStatus)))
-          let rule ← derivedConditionRule ns mapping id binding value
+          let #[key] := (← children.mapM (predicateInput head)).flatten |
+            Macro.throwErrorAt line "linked rule needs a unique typed focal head"
+          let action := mkIdentFrom id (mapping ++ key)
+          let effect ← `(PhraseComposition.apply $action $value)
+          let rule ← derivedConditionRule ns mapping id binding effect
           child ← `(model $[$generatedOutput:generatedModelOutput]? $id:ident := $rule => $child:term)
         else if let some (_, group) := requirements.find? id.getId then
           let cls := mkIdentFrom id `CnLaw.Syntax.ConditionEvidence
