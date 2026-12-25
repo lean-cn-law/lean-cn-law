@@ -11,9 +11,12 @@ structure SharedAdjunctAttachment where
 
 private def coordinationProjection? (tree : Tree) : Option UD.UPOS := do
   let .phrase cat .projection := tree.value | none
-  let some (.lex pos) := cat.linguistic | none
-  guard (pos == .VERB || pos == .NOUN)
-  return pos
+  match cat.linguistic with
+  | some .S => some .VERB
+  | some (.lex pos) =>
+    guard (pos == .VERB || pos == .NOUN)
+    return pos
+  | _ => none
 
 private def sameProjection (pos : UD.UPOS) (tree : Tree) : Bool :=
   coordinationProjection? tree == some pos

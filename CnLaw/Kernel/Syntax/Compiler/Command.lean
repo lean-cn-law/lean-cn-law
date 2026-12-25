@@ -656,6 +656,7 @@ open Lean.Elab Command in
     let stx := normalizeArticleReviewOrder stx
     -- A sentence model uses the same binding and dependency scheduling
     -- as any phrase. Its lowered S is the root, never a child of a second S.
+    let namespaceName ← getCurrNamespace
     let mut rootModels : NameSet := {}
     let mut items := #[]
     for item in stx.getArgs.back!.getArgs do
@@ -680,21 +681,27 @@ open Lean.Elab Command in
             if let `(Lean.Parser.Term.structInstField| relationSlot := $_:term) :=
                 (⟨node⟩ : TSyntax ``Lean.Parser.Term.structInstField) then
               hasRelationSlots := true
-          unless hasRelationSlots do
-            Macro.throwErrorAt id "a source-derived sentence model requires semantic relation slots"
           if type.isSome then
             Macro.throwErrorAt id "a source-derived sentence model infers its type"
           let owner := item[2].getId
           let tree := mkIdentFrom id (owner.str "syntax")
-          let reading := mkIdentFrom id (owner.str "reading")
-          let window := mkIdentFrom id ((owner.str "reading").str "retainedWindow")
-          let type ← `((Instant : Type) → CnLaw.TemporalValidity.EditionClock Instant →
-            CnLaw.Objects.TemporalObjectRelation Instant CnLaw.Objects.ObjectId
-              (Option CnLaw.Objects.ObjectId) CnLaw.Objects.ObjectId CnLaw.Objects.ObjectId
-              CnLaw.Objects.ObjectId CnLaw.LawSource.SourceText)
-          let derive := mkIdentFrom id `CnLaw.Syntax.ClauseTree.temporalRelation
-          let value ← `($derive $tree $reading $window (by decide))
-          return (some type, value)
+          if hasRelationSlots then
+            let reading := mkIdentFrom id (owner.str "reading")
+            let window := mkIdentFrom id ((owner.str "reading").str "retainedWindow")
+            let type ← `((Instant : Type) → CnLaw.TemporalValidity.EditionClock Instant →
+              CnLaw.Objects.TemporalObjectRelation Instant CnLaw.Objects.ObjectId
+                (Option CnLaw.Objects.ObjectId) CnLaw.Objects.ObjectId CnLaw.Objects.ObjectId
+                CnLaw.Objects.ObjectId CnLaw.LawSource.SourceText)
+            let derive := mkIdentFrom id `CnLaw.Syntax.ClauseTree.temporalRelation
+            let value ← `($derive $tree $reading $window (by decide))
+            return (some type, value)
+          else if sourcePredicateShape lines then
+            let frame := mkIdentFrom id `CnLaw.Syntax.SourcePredicateFrame
+            let derive := mkIdentFrom id `CnLaw.Syntax.ClauseTree.predicateFrame
+            let value ← `($derive $tree $(quote (namespaceName ++ owner ++ id.getId)) (by decide))
+            return (some ⟨frame.raw⟩, value)
+          else
+            Macro.throwErrorAt id "a source-derived sentence model requires a grammatical predicate or semantic relation slots"
         let tag := mkIdentFrom item `S
         let root ← liftMacroM
           `(articleIndentedLine| | $tag:ident model $id:ident $[: $type:term]? := $value:term $lines:articleIndentedLine*)

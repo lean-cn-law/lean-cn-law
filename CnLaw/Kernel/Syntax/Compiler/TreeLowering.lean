@@ -1161,6 +1161,36 @@ private def directCopularOrder? (children : Array (TSyntax `articleIndentedLine)
   (directRoleOrder? children #[[`nsubj, `csubj], [`nominalPredicate], [`cop]]).map
     (·.extract 0 2)
 
+/-- One clause's direct predicate or copular complement is a grammatical
+frame, not a positional product of its semantic children. -/
+private def directSourcePredicateShape (children : Array (TSyntax `articleIndentedLine)) : Bool :=
+  let roles := children.map directPredicateRole?
+  (roles.filter (fun role => [some `nsubj, some `csubj].contains role)).size == 1 &&
+    (children.any (localWord `VERB) ||
+      ((roles.filter (· == some `cop)).size == 1 &&
+        (roles.filter (· == some `nominalPredicate)).size == 1))
+
+def sourcePredicateShape (children : Array (TSyntax `articleIndentedLine)) : Bool :=
+  directSourcePredicateShape children ||
+    ((children.map directPredicateRole?).filter (fun role =>
+      [some `nsubj, some `csubj].contains role)).size == 1 &&
+    (children.filter (fun line => line.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
+      line.raw[1].getId == `VERB && (directPredicateRole? line) == some `verbalPredicate)).size == 1
+
+/-- A coordination of actual predications can expose the entire ordered
+collection of role frames, even for a nominal predicate and a verb
+predicate in the same group. A coordination of independent lexical
+values or a separately typed semantic result remains its own structure. -/
+private def predicateCoordinationShape (children : Array (TSyntax `articleIndentedLine)) : Bool :=
+  let members := children.filter (fun child => !coordinationSeparator child)
+  directMemberSequence children && members.any (fun member => member.raw[1].getId == `S) &&
+    members.all (fun member =>
+      if member.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase then
+        if member.raw[1].getId == `S then
+          directSourcePredicateShape (member.raw[6].getArgs.map fun child => ⟨child⟩)
+        else member.raw[1].getId == `VERB && !(phraseModels member.raw).isEmpty
+      else false)
+
 /-- An explicitly attached local nominal qualifier group is not a
 coordination. Support any number of actual dependent roles, without
 selecting a two-argument constructor or inventing an unmarked qualifier. -/
@@ -1738,7 +1768,16 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
         -- Use that same binding for lookup, not all the words of its modifiers.
         let qualifiedNominal := !observed && tag.getId == `NOUN && target.isNone &&
           nominalFrameShape (governed.getD children)
-        let values ← if qualifiedNominal then
+        let predicateGroup := !observed && target.isNone &&
+          [`S, `VERB].contains tag.getId && predicateCoordinationShape children
+        let predicateFrame := !observed && target.isNone && !predicateGroup &&
+          tag.getId == `S && sourcePredicateShape children
+        let values ← if predicateGroup || predicateFrame then
+          let source := mkIdentFrom id (mapping.str "syntax")
+          let derive := mkIdentFrom id (if predicateGroup then `CnLaw.Syntax.ClauseTree.predicateFrames
+            else `CnLaw.Syntax.ClauseTree.predicateFrame)
+          `($derive $source $(quote (ns ++ mapping ++ id.getId)) (by decide))
+        else if qualifiedNominal then
           let source := mkIdentFrom id (mapping.str "syntax")
           let derive := mkIdentFrom id `CnLaw.Syntax.ClauseTree.nominalFrame
           `($derive $source $(quote (ns ++ mapping ++ id.getId)) (by decide))
@@ -1761,7 +1800,12 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
           let keys := plan.filterMap ConditionSlot.factKey?
           unless keys.length == plan.length do Macro.throwErrorAt id "expected object condition operands"
           evidence := #[[.objects keys]]
-        let modelType ← if qualifiedNominal then
+        let modelType ← if predicateGroup then
+            let frame := mkIdentFrom id `CnLaw.Syntax.SourcePredicateFrame
+            `(List $frame)
+          else if predicateFrame then
+            pure (⟨(mkIdentFrom id `CnLaw.Syntax.SourcePredicateFrame).raw⟩ : TSyntax `term)
+          else if qualifiedNominal then
             pure (⟨(mkIdentFrom id `CnLaw.Syntax.SourceNominalFrame).raw⟩ : TSyntax `term)
           else `(type_of% $values)
         child ← if governedGroup then `(model $id:ident : $modelType := $values => $child)

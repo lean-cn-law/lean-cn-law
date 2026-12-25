@@ -226,7 +226,7 @@ formalized_article article6
           | NOUN  -- AI 层级原文：名词短语｜公有制为主体、多种所有制经济共同发展的基本经济制度
             | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜公有制为主体、多种所有制经济共同发展的
               | VERB as economicAttributes  -- AI 层级原文：动词短语｜公有制为主体、多种所有制经济共同发展
-                | S model publicOwnershipPriorityReading := Prod.mk  -- AI 层级原文：从句｜公有制为主体
+                | S  -- AI 层级原文：从句｜公有制为主体
                   | NOUN "公有制" .nsubj =>
                       model publicComponent := publicOwnershipFoundation.publicOwnership =>
                         { explanation := "在基本经济制度中为主体，约束不同于首句「基础」。" }
@@ -235,18 +235,18 @@ formalized_article article6
                       model publicOwnershipPriority : ObjectId := ⟨"cn.constitution.art6.publicOwnershipPriority"⟩ =>
                         { explanation := "公有制在基本经济制度中居主体地位，不规定市场份额。" }
                 | PUNCT "、"
-                | S .conj model jointDevelopmentReading : _ := (primaryStageSystems.multipleOwnership, primaryStageSystems.jointDevelopment)  -- AI 层级原文：从句｜多种所有制经济共同发展
-                  | NOUN  -- AI 层级原文：名词短语｜多种所有制经济
+                | S .conj  -- AI 层级原文：从句｜多种所有制经济共同发展
+                  | NOUN .nsubj  -- AI 层级原文：名词短语｜多种所有制经济
                     | DET "多种" =>
                         model diverseOwnership : (List ObjectId → Bool) := (fun kinds => kinds.eraseDups.length > 1) =>
                           { explanation := "输入须已按所有制类别归组。本处仅对该类标识去重计数，不判定类别归属。" }
-                    | NOUN "所有制" =>
+                    | NOUN "所有制" .nmod =>
                         model ownershipDiversity : ObjectId := ⟨"cn.constitution.art6.ownershipDiversity"⟩ =>
                           { explanation := "多种所有制限定经济类别；与多种分配方式是两个问题。" }
                     | NOUN "经济" =>
                         model multipleOwnership : ObjectId := ⟨"cn.constitution.art6.multipleOwnershipEconomies"⟩ =>
                           { explanation := "不同所有制经济共同发展；原文不列尽类别或固定市场份额。" }
-                  | ADV "共同" =>
+                  | ADV "共同" .advmod =>
                       model together : AdjunctDistribution := .collective =>
                         { explanation := "共同发展联系不同所有制经济，不要求同速。" }
                   | VERB "发展" =>
@@ -275,7 +275,7 @@ formalized_article article6
           | NOUN  -- AI 层级原文：名词短语｜按劳分配为主体、多种分配方式并存的分配制度
             | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜按劳分配为主体、多种分配方式并存的
               | VERB as distributionAttributes  -- AI 层级原文：动词短语｜按劳分配为主体、多种分配方式并存
-                | S model workDistributionPriorityReading := Prod.mk  -- AI 层级原文：从句｜按劳分配为主体
+                | S  -- AI 层级原文：从句｜按劳分配为主体
                   | S .csubj model workBasedDistribution : ObjectId := primaryStageSystems.primaryWorkDistribution  -- AI 层级原文：动词短语｜按劳分配
                     | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜按劳
                       | ADP "按", { explanation := "沿用按劳修饰分配的关系。", value := .fromSyntax }
@@ -292,12 +292,12 @@ formalized_article article6
                       model workDistributionPriority : ObjectId := ⟨"cn.constitution.art6.workDistributionPriority"⟩ =>
                         { explanation := "按劳分配在分配制度中居主体地位，不否定其他分配方式。" }
                 | PUNCT "、"
-                | S .conj model distributionCoexistenceReading : _ := (primaryStageSystems.multipleMethods, primaryStageSystems.coexistence)  -- AI 层级原文：从句｜多种分配方式并存
-                  | NOUN  -- AI 层级原文：名词短语｜多种分配方式
+                | S .conj  -- AI 层级原文：从句｜多种分配方式并存
+                  | NOUN .nsubj  -- AI 层级原文：名词短语｜多种分配方式
                     | DET "多种" =>
                         model diverseMethods := primaryStageSystems.diverseOwnership =>
                           { explanation := "输入须已按分配方式归组。只复用去重算法，不能传入所有制类别。" }
-                    | NOUN "分配" =>
+                    | NOUN "分配" .nmod =>
                         model distributionDomain : ObjectId := ⟨"cn.constitution.art6.distributionDomain"⟩ =>
                           { explanation := "这些方式属于分配领域，不能统读为按劳分配。" }
                     | NOUN "方式" =>
@@ -509,15 +509,17 @@ private def ownershipRows :=
 #guard primaryStageSystems.workBasedDistribution == publicOwnershipPrinciples.distribution
 #guard (queryPolicies .established (fun stage =>
   if stage == primaryStageSystems.primaryStage then .established else .undetermined)).toOption.any fun answer =>
-    answer.status == .established && answer.candidate.expected.map (fun rel => (rel.participants true, rel.participants false, rel.property)) ==
+    answer.status == .established && answer.candidate.expected.map (fun rel => (rel.participants true, rel.participants false,
+      rel.property.1, rel.property.2.map fun frame =>
+        (frame.subjectBinding?.bind (·.value), frame.predicate))) ==
     [(.inl primaryStageSystems.state, .inr primaryStageSystems.basicEconomicSystem,
-      (primaryStageSystems.retainEconomicSystem,
-       [(primaryStageSystems.publicComponent, primaryStageSystems.publicOwnershipPriority),
-        (primaryStageSystems.multipleOwnership, primaryStageSystems.jointDevelopment)])),
+      primaryStageSystems.retainEconomicSystem,
+       [(some primaryStageSystems.publicComponent, some primaryStageSystems.publicOwnershipPriority),
+        (some primaryStageSystems.multipleOwnership, some primaryStageSystems.jointDevelopment)]),
      (.inl primaryStageSystems.state, .inr primaryStageSystems.distributionSystem,
-      (primaryStageSystems.retainDistributionSystem,
-       [(primaryStageSystems.workBasedDistribution, primaryStageSystems.workDistributionPriority),
-        (primaryStageSystems.multipleMethods, primaryStageSystems.coexistence)]))]
+      primaryStageSystems.retainDistributionSystem,
+       [(some primaryStageSystems.workBasedDistribution, some primaryStageSystems.workDistributionPriority),
+        (some primaryStageSystems.multipleMethods, some primaryStageSystems.coexistence)])]
 #guard (queryPolicies .established (fun (_ : ObjectId) => .undetermined)).toOption.any (·.status == .undetermined)
 #guard (queryPolicies .established (fun (_ : ObjectId) => .negated)).toOption.any (·.status == .negated)
 #guard (queryPolicies .negated (fun (_ : ObjectId) => .established)).toOption.any (·.status == .negated)

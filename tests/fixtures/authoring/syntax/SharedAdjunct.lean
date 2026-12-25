@@ -984,12 +984,12 @@ open CnLaw.Objects in
   relation.participants ⟨"role.actor"⟩ == some ⟨"fixture.actor"⟩ &&
   relation.participants ⟨"role.matter"⟩ == some ⟨"fixture.matter"⟩
 
-/-- error: a source-derived sentence model requires semantic relation slots -/
+/-- error: a source-derived sentence model requires a grammatical predicate or semantic relation slots -/
 #guard_msgs in
 formalized_article missingRelationSlots retained_from .enacted2020 where
   | S missingSlots source 911 "1" model relation
-    | NOUN "甲" .nsubj => model actor : CnLaw.Objects.ObjectId := ⟨"fixture.actor"⟩ => {}
-    | VERB "实施" => model action : CnLaw.Objects.ObjectId := ⟨"fixture.action"⟩ => {}
+    | NOUN "甲" => model actor : CnLaw.Objects.ObjectId := ⟨"fixture.actor"⟩ => {}
+    | NOUN "事项" => model matter : CnLaw.Objects.ObjectId := ⟨"fixture.matter"⟩ => {}
 
 -- Nominal grouping names an actual qualified constituent, not a product
 -- constructor. Multiple modifiers use precisely the same derived frame.
@@ -1058,3 +1058,77 @@ open CnLaw.Objects in
       (fun binding => binding.value == some payloads.secondObject)) &&
   (tree.subtreeAt ⟨[0]⟩).any (fun node =>
     (sourceBindingOfNamed ⟨[0]⟩ ``payloads.secondObject node.value).isNone)
+
+-- The same source frame handles a whole declared subject clause and a
+-- typed category referent; neither is replaced by an inner lexical ID.
+open CnLaw.Objects in
+formalized_article actualPredicateFrames retained_from .enacted2020 where
+  | S copularFrame source 914 "1" model frame
+    | S .csubj model conduct : ObjectId := ⟨"fixture.conduct"⟩
+      | VERB "办理" => model lexicalAction : ObjectId := ⟨"fixture.innerAction"⟩ =>
+          { explanation := "从句内部行为" }
+    | AUX "为" .cop, { explanation := "系词，非独立对象", value := .fromSyntax }
+    | NOUN "条件" => model priority : ObjectId := ⟨"fixture.priority"⟩ =>
+        { explanation := "名词谓词" }
+  | S referenceFrame source 914 "2" model frame
+    | NOUN "人员" .nsubj => model actor : ObjectRef :=
+        (.category ⟨"fixture.identitySystem"⟩ ⟨"fixture.person"⟩) =>
+          { explanation := "人员类别" }
+    | VERB "办理" => model action : ObjectId := ⟨"fixture.action"⟩ =>
+        { explanation := "行为" }
+    | NOUN "事项" .obj => model target : ObjectId := ⟨"fixture.target"⟩ =>
+        { explanation := "对象" }
+
+open CnLaw.Objects in
+#guard copularFrame.frame.clauseAt? .csubj == some ⟨[0]⟩ &&
+  (copularFrame.frame.subjectBinding?.bind (·.value)) == some copularFrame.conduct &&
+  copularFrame.frame.predicate == some copularFrame.priority &&
+  copularFrame.frame.headBinding.source == ⟨[2]⟩ &&
+  (referenceFrame.frame.subjectBinding?).any (fun actor =>
+    actor.value.isNone && actor.referent == some referenceFrame.actor && actor.source == ⟨[0]⟩) &&
+  (referenceFrame.frame.membersAt? .nsubj).isNone &&
+  referenceFrame.frame.membersAt? .obj == some [referenceFrame.target]
+
+#guard
+  let tree := copularFrame.syntax
+  let changed : ClauseTree ReviewTypeBinding := tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .csubj then node.withDependency .obj else node
+  changed.components.map (·.text) == tree.components.map (·.text) &&
+    (changed.predicateFrameFor? ``copularFrame.frame).isNone
+
+-- A mixed coordination of predications uses the grammatical members,
+-- not the author's enumeration or a clause-specific result container.
+open CnLaw.Objects in
+formalized_article coordinatedPredicateFrames retained_from .enacted2020 where
+  | S groupedFrames source 915 "1"
+    | S as frames
+      | S
+        | NOUN "主体" .nsubj => model actor : ObjectId := ⟨"fixture.groupActor"⟩ =>
+            { explanation := "第一项主体" }
+        | AUX "为" .cop, { explanation := "系词", value := .fromSyntax }
+        | NOUN "基础" => model basis : ObjectId := ⟨"fixture.groupBasis"⟩ =>
+            { explanation := "名词谓词" }
+      | PUNCT "、"
+      | VERB .conj model integration : ObjectId := ⟨"fixture.integration"⟩
+        | VERB as nestedModes
+          | VERB "统" => model firstMode : ObjectId := ⟨"fixture.firstMode"⟩ =>
+              { explanation := "从属并列成员" }
+          | VERB "分" .conj => model secondMode : ObjectId := ⟨"fixture.secondMode"⟩ =>
+              { explanation := "从属并列成员" }
+        | VERB "合"
+
+#guard groupedFrames.frames.length == 2 &&
+  (groupedFrames.frames[0]?).any (fun frame =>
+    frame.subjectBinding?.bind (·.value) == some groupedFrames.actor &&
+    frame.predicate == some groupedFrames.basis) &&
+  (groupedFrames.frames[1]?).any (fun frame =>
+    frame.predicate == some groupedFrames.integration)
+
+#guard
+  let tree := groupedFrames.syntax
+  let changed : ClauseTree ReviewTypeBinding := tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``groupedFrames.integration then node.withDependency .obj else node
+  changed.components.map (·.text) == tree.components.map (·.text) &&
+    (changed.predicateFramesFor? ``groupedFrames.frames).isNone

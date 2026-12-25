@@ -525,13 +525,13 @@ private def ClauseTree.coordinationObjects (group : ClauseTree Component)
 /-- Read the semantic head of a realized nominal argument, not any
 object mentioned inside a modifier. A directly bound nominal owns its value;
 an otherwise unbound phrase must have exactly one actual nominal head. -/
-def ClauseTree.nominalHeadBinding? (node : ClauseTree Component) :
-    Option (SourceBinding ObjectId) := do
+def ClauseTree.nominalHeadSourceBinding? (node : ClauseTree Component) :
+    Option (SourceBinding (Option ObjectId)) := do
   let category := node.value.cat
   guard (category.linguistic == some (.lex .NOUN) || category.linguistic == some (.lex .PROPN))
-  if let some own := (sourceBindingOf ⟨[]⟩ node.value).bind SourceBinding.object? then
-    return own
-  guard category.objectBindings.isEmpty
+  if let some own := sourceBindingOf ⟨[]⟩ node.value then
+    if own.value.isSome || own.referent.isSome then return own
+  guard category.payloads.isEmpty
   let .phrase _ .projection := node.value | none
   let binding ← node.uniqueSourceHead? (fun child =>
     child.value.cat.dependency.isNone &&
@@ -540,7 +540,12 @@ def ClauseTree.nominalHeadBinding? (node : ClauseTree Component) :
        child.value.cat.linguistic == some (.lex .VERB)) &&
       (match child.value with | .phrase _ .adjunction => false | _ => true))
   guard (!node.children.any (fun child => child.value.cat.dependency == some .conj))
-  binding.object?
+  guard (binding.value.isSome || binding.referent.isSome)
+  return binding
+
+def ClauseTree.nominalHeadBinding? (node : ClauseTree Component) :
+    Option (SourceBinding ObjectId) :=
+  (node.nominalHeadSourceBinding?).bind SourceBinding.object?
 
 def ClauseTree.nominalObject? (node : ClauseTree Component) : Option ObjectId :=
   (ClauseTree.nominalHeadBinding? node).map (·.value)
