@@ -1533,3 +1533,31 @@ formalized_article assertedNominalModalityFixture retained_from .enacted2020 whe
       let changed : ClauseTree ReviewTypeBinding := RoseTree.node original.value (original.children ++ [first, second])
       (changed.predicateFrameFor? ``assertedRight.entitlement).any (fun frame =>
         frame.modality?.isNone && (changed.normativeAscriptionFor? ``assertedRight.entitlement).isNone)))
+
+
+-- Nested lexical content, independently observed coordinated objects;
+-- the relativizer and the grammatical wrapper are not extra predicates.
+open CnLaw.Objects in
+formalized_article assertedMembersFixture retained_from .enacted2020 where
+  | S assertedMembers source 928 "1" model obligation
+    | NOUN .nsubj condition person
+      | NOUN "person" => model person : ObjectId := ⟨"fixture.memberPerson"⟩ => { explanation := "Holder." }
+    | VERB "has" => model assertion : NormativeAscription := .ascribes => { explanation := "Actual ascription." }
+    | NOUN .obj
+      | VERB .adjunction .acl
+        | VERB
+          | VERB "maintain" => model maintain : ObjectId := ⟨"fixture.maintain"⟩ => { explanation := "Content." }
+          | NOUN .obj
+            | NOUN "order" => model order : ObjectId := ⟨"fixture.order"⟩ => { explanation := "First object." }
+            | CCONJ "and", { explanation := "Coordination.", value := .fromSyntax }
+            | NOUN "unity" .conj => model unity : ObjectId := ⟨"fixture.unity"⟩ => { explanation := "Second object." }
+        | PART "of", { explanation := "Relativizer.", value := .fromSyntax }
+      | NOUN "duty" => model kind : NKind := .duty => { explanation := "Actual modality." }
+
+#guard (assertedMembers.obligation.query.evaluate (NormativeMemberCase.mk .established
+    ⟨assertedMembers.person, fun _ _ => .established, fun _ _ _ => .undetermined⟩ .obj
+    (fun frame member => if frame.predicate != some assertedMembers.maintain then .undetermined
+      else if member.value == some assertedMembers.order then .established else .negated))).toOption.any
+  (fun (status, positions) => status == .established && positions.map (fun (kind, contents) =>
+    (kind, contents.map (List.map (fun report => (report.member.value, report.status))))) ==
+      [(.duty, [[(some assertedMembers.order, .established), (some assertedMembers.unity, .negated)]])])

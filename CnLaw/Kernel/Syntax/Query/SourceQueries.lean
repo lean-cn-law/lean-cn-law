@@ -481,7 +481,22 @@ def ClauseTree.predicateFrameAt? (tree : ClauseTree Component) (path : GornAddre
         child.value.cat.linguistic == some (.lex .VERB) &&
           child.value.cat.dependency.isNone && !child.children.isEmpty)
     else none
-  let selected : GornAddress × ClauseTree Component := match nested with
+  -- A content phrase may have one transparent verbal projection plus
+  -- grammatical particles (e.g. a relativizer). Follow that actual
+  -- projection without treating the particle as a predicate or borrowing
+  -- another clause's holder. Never omit a sibling semantic constituent.
+  let transparent : Option (Nat × ClauseTree Component) :=
+    if !sentence && origin.value.cat.linguistic == some (.lex .VERB) &&
+        origin.value.cat.payloads.isEmpty then do
+      let some (index, child) := ClauseTree.uniqueSourceChild? origin (fun child =>
+        child.value.cat.linguistic == some (.lex .VERB) &&
+        child.value.cat.dependency.isNone && !child.children.isEmpty) | none
+      if origin.children.zipIdx.all (fun (sibling, i) => i == index ||
+        (sibling.children.isEmpty && sibling.value.cat.payloads.isEmpty && sibling.value.cat.fields.isEmpty &&
+          [some (.lex .PART), some (.lex .PUNCT)].contains sibling.value.cat.linguistic)) then
+        some (index, child) else none
+    else none
+  let selected : GornAddress × ClauseTree Component := match nested.orElse (fun _ => transparent) with
     | some (index, child) => (path * ⟨[index]⟩, child)
     | none => (path, origin)
   let (nodePath, node) := selected
@@ -632,15 +647,49 @@ structure NormativeAscriptionCase where
   subject : QualifiedNominalEvidence
   observe : SourcePredicateFrame → FactStatus
 
+private def SourceQuery.validatedNormativeAscription
+    [ConditionEvidence.{u} QualifiedNominalEvidence Input]
+    (query : SourceQuery Component (RulePair.Rule (FactStatus × Input) SourceNormativeFrame FactStatus))
+    (scope : FactStatus) (subject : QualifiedNominalEvidence) :
+    Except ConditionError (FactStatus × SourceNormativeFrame) := do
+  let some frame := query.tree.normativeAscriptionFor? query.name | throw .invalidScope
+  unless frame == query.value.effect do throw .incompatibleEffects
+  let conclusion ← query.tree.queryRule query.model query.field scope subject (agreement := none)
+  return (conclusion.status, frame)
+
 instance [ConditionEvidence.{u} QualifiedNominalEvidence Input] : SourceQueryEvaluation.{u}
     (RulePair.Rule (FactStatus × Input) SourceNormativeFrame FactStatus)
     NormativeAscriptionCase (Except ConditionError (FactStatus × List (CnLaw.NKind × List FactStatus))) where
   evaluate query facts := do
-    let some frame := query.tree.normativeAscriptionFor? query.name | throw .invalidScope
-    unless frame == query.value.effect do throw .incompatibleEffects
-    let conclusion ← query.tree.queryRule query.model query.field facts.scope facts.subject (agreement := none)
-    return (conclusion.status, frame.positions.map (fun position =>
+    let (status, frame) ← query.validatedNormativeAscription facts.scope facts.subject
+    return (status, frame.positions.map (fun position =>
       (position.modality.value, position.contents.map facts.observe)))
+
+/-- A member case observes the actual nominal members in a requested
+role of each asserted content occurrence, not an author-owned operand
+list. The common rule applicability remains distinct from performance. -/
+structure NormativeMemberCase where
+  scope : FactStatus
+  subject : QualifiedNominalEvidence
+  role : UD.DepRel
+  observe : SourcePredicateFrame → SourceBinding (Option ObjectId) → FactStatus
+
+structure NormativeMemberReport where
+  member : SourceBinding (Option ObjectId)
+  status : FactStatus
+  deriving BEq
+
+instance [ConditionEvidence.{u} QualifiedNominalEvidence Input] : SourceQueryEvaluation.{u}
+    (RulePair.Rule (FactStatus × Input) SourceNormativeFrame FactStatus) NormativeMemberCase
+    (Except ConditionError (FactStatus × List (CnLaw.NKind × List (List NormativeMemberReport)))) where
+  evaluate query facts := do
+    let (status, frame) ← query.validatedNormativeAscription facts.scope facts.subject
+    let reports ← frame.positions.mapM fun position => do
+      let contents ← position.contents.mapM fun content => do
+        let some members := content.memberBindingsAt? facts.role | throw .invalidScope
+        return members.map (fun member => (⟨member, facts.observe content member⟩ : NormativeMemberReport))
+      return (position.modality.value, contents)
+    return (status, reports)
 
 def ClauseTree.predicateFramesFor? (tree : ClauseTree Component) (key : Lean.Name) :
     Option (List SourcePredicateFrame) := do
