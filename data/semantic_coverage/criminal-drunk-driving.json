@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_08_001",
+    "article": "133_1",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.DrunkDrivingCrime",
+    "theorem": "CnLaw.Semantics.CriminalDrunkDriving.art133_1_drunk_driving_elements_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "133_1",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.DrunkDrivingCrime",
+    "theorem": "CnLaw.Semantics.CriminalDrunkDriving.art133_1_owner_manager_liability_iff"
+  }
+]

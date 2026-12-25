@@ -1,0 +1,18 @@
+## Criminal Law Art. 133-1: dangerous driving
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 133-1: driving a motor vehicle on a road where (i) chasing and racing under serious circumstances, (ii) drunk driving, (iii) severe overloading or speeding in school bus or passenger transport, or (iv) transporting hazardous chemicals in violation of safety rules endangering public safety — criminal detention plus fine; the owner or manager of the motor vehicle directly responsible for item 3 or 4 is punished under the preceding paragraph; where the act also constitutes another crime, the heavier punishment applies.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.DrunkDrivingCrime` · namespace `CnLaw.Semantics.CriminalDrunkDriving`. Distinct from the other articles in the same chapter (Arts. 116–126, 129–132); no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 133-1(1) (elements, four alternative situations) | Driving a motor vehicle on a road ∧ (chasing and racing under serious circumstances ∨ drunk driving ∨ severe overloading or speeding in school bus or passenger transport ∨ transporting hazardous chemicals endangering public safety) → elements established; all four failing or not driving on a road defeats it. | `art133_1_drunk_driving_elements_iff`, `art133_1_drunk_driving_elements_negated_iff`, `art133_1_drunk_driving_elements_edges` |
+| Article 133-1(2) (owner or manager liability) | Owner or manager of the motor vehicle ∧ directly responsible for the act in item 3 or 4 of paragraph 1 → punished under paragraph 1. | `art133_1_owner_manager_liability_iff`, `art133_1_owner_manager_liability_negated_iff`, `art133_1_owner_manager_liability_edges` |
+
+**Outside this module.** The statutory penalty is criminal detention plus fine only; there is no fixed-term imprisonment tier, so no month-bound model. Criminal detention (Art. 42, one to six months), fine amounts, the heavier-punishment rule in paragraph 3, concurrence with the traffic accident offence (Art. 133) and other offences, the assessment of “road”, “motor vehicle”, “chasing and racing under serious circumstances”, “drunk”, “severe overloading”, “severe speeding”, “hazardous chemicals”, “endangering public safety” and “direct responsibility”, surrender, meritorious service and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** Article 133-1(1) requires “driving a motor vehicle on a road” as a common premise, plus one of four alternative situations; paragraph 2 applies paragraph 1 to the vehicle owner or manager directly responsible for the act in item 3 or 4 (not items 1 and 2). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.DrunkDrivingCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/DrunkDrivingCrime.lean --check-downstream` (24 candidates: 22 valid, 2 invalid; killed 22/22, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第133条之一.md`; national coverage entries are in [`data/semantic_coverage/criminal-drunk-driving.json`](../../../../data/semantic_coverage/criminal-drunk-driving.json).
