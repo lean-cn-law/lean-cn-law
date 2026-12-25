@@ -513,6 +513,17 @@ def localWord (kind : Name) (node : TSyntax `articleIndentedLine)
     pos.getId == kind && (dep.map (·.getId)) == relation && (selectedWordIds node.raw).size == 1
   | _ => false
 
+/-- A lexical carrier can be grammatical only. It does not stand in for
+an actual semantic payload; the realized frame retains its source address. -/
+private def localPredicateWord (kind : Name) (node : TSyntax `articleIndentedLine) : Bool :=
+  localWord kind node ||
+    (match node with
+    | `(articleIndentedLine| | $pos:ident $_:str , { $fields:structInstField,* }) =>
+      pos.getId == kind && fields.getElems.any (fun field => match field with
+        | `(Lean.Parser.Term.structInstField| value := .fromSyntax) => true
+        | _ => false)
+    | _ => false)
+
 def localPair? (category : Name) (line : TSyntax `articleIndentedLine) :
     Option (TSyntax `articleIndentedLine × TSyntax `articleIndentedLine) := do
   let `(articleIndentedLine| | $pos:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $exports:articlePhraseExport* $[($name:ident := $_model:term)]? $children:articleIndentedLine* $[, $_note:term]?) := line | none
@@ -1175,7 +1186,7 @@ frame, not a positional product of its semantic children. -/
 private def directSourcePredicateShape (children : Array (TSyntax `articleIndentedLine)) : Bool :=
   let roles := children.map directPredicateRole?
   (roles.filter (fun role => [some `nsubj, some `csubj].contains role)).size == 1 &&
-    (children.any (localWord `VERB) ||
+    (children.any (localPredicateWord `VERB) ||
       ((roles.filter (· == some `cop)).size == 1 &&
         (roles.filter (· == some `nominalPredicate)).size == 1))
 
@@ -1198,7 +1209,7 @@ private def adpositionalArgumentShape (line : TSyntax `articleIndentedLine) : Bo
 explicit grammatical complement uses the same predicate frame as a clause. -/
 def localPredicateShape (children : Array (TSyntax `articleIndentedLine)) (category : Name := `VERB) : Bool :=
   (children.filter (fun child => if category == `ADP then localWord `ADP child
-    else localWord `VERB child || localWord `ADJ child)).size == 1 &&
+    else localPredicateWord `VERB child || localPredicateWord `ADJ child)).size == 1 &&
     ((children.map directPredicateRole?).any (fun role =>
       [some `obj, some `iobj, some `obl, some `ccomp, some `xcomp].contains role) ||
       (category == `VERB && children.any adpositionalArgumentShape)) &&

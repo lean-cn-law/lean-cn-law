@@ -589,7 +589,7 @@ def ClauseTree.nominalHeadSourceBinding? (node : ClauseTree Component) :
   let category := node.value.cat
   guard (category.linguistic == some (.lex .NOUN) || category.linguistic == some (.lex .PROPN))
   if let some own := sourceBindingOf ⟨[]⟩ node.value then
-    if own.value.isSome || own.referent.isSome then return own
+    if own.value.isSome || own.referent.isSome || own.meaning.isSome then return own
   guard category.payloads.isEmpty
   let .phrase _ .projection := node.value | none
   let binding ← node.uniqueSourceHead? (fun child =>
@@ -600,7 +600,7 @@ def ClauseTree.nominalHeadSourceBinding? (node : ClauseTree Component) :
        (child.value.cat.linguistic == some (.lex .AUX) && !child.value.cat.objectBindings.isEmpty)) &&
       (match child.value with | .phrase _ .adjunction => false | _ => true))
   guard (!node.children.any (fun child => child.value.cat.dependency == some .conj))
-  guard (binding.value.isSome || binding.referent.isSome)
+  guard (binding.value.isSome || binding.referent.isSome || binding.meaning.isSome)
   return binding
 
 def ClauseTree.nominalHeadBinding? (node : ClauseTree Component) :

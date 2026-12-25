@@ -23,15 +23,15 @@ formalized_article article43
   where
   | S rightToRest source 43 "1"  -- AI 层级原文：句子｜中华人民共和国劳动者有休息的权利。
     | NOUN .nsubj condition worker  -- AI 层级原文：名词短语｜中华人民共和国劳动者
-      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+      | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "劳动者所属范围，不附加国籍或职工身份条件。" }
       | NOUN "劳动者" =>
           model worker := developProductivity.workers =>
             { explanation := "沿用劳动者概念；本款不要求先证明属于第二款所说职工。" }
     | VERB model entitlement := (rightToRest.kind, rightToRest.rest)  -- AI 层级原文：动词短语｜有休息的权利
-      | VERB "有", { explanation := "将休息权系于本款所属劳动者。", value := .term rightToRest.entitlement }
-      | NOUN  -- AI 层级原文：名词短语｜休息的权利
-        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜休息的
+      | VERB "有", { explanation := "将休息权系于本款所属劳动者。", value := .fromSyntax }
+      | NOUN .obj  -- AI 层级原文：名词短语｜休息的权利
+        | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜休息的
           | VERB "休息" export_term restTerm =>
               model rest : ObjectId := ⟨"cn.constitution.art43.rest"⟩ =>
                 { explanation := "休息是权利内容；本款不直接确定工时和休假天数。" }
@@ -134,6 +134,17 @@ private def regulation := supportRest.model.expected.regulateTimeAndLeave
 #guard national.map (·.kind) == [entitlement.effect.1, facilities.effect.1]
 #guard facilities.effect.1 == regulation.effect.1
 #guard entitlement.effect.2 == rightToRest.rest
+-- The actual grammatical carrier, nominal modality and content have
+-- separate source positions. No legal effect is inferred from a noun's
+-- modality alone; the existing normative rule still provides assertion.
+#guard (rightToRest.syntax.predicateFrameFor? ``rightToRest.entitlement).any fun frame =>
+  frame.head.isNone && frame.predicate.isNone && frame.modality?.isNone &&
+  (frame.argumentAt? .obj).any (fun argument => argument.bindings.any (fun member =>
+    member.declaration == ``rightToRest.kind && member.meaning == some (.modality .right) &&
+    (rightToRest.syntax.nominalMemberDependents? argument member .acl).any (fun contents =>
+      contents.length == 1 && contents.all (fun path =>
+        (rightToRest.syntax.predicateFrameAt? path).any (fun content =>
+          content.predicate == some rightToRest.rest)))))
 #guard facilities.effect.2.1 == rightToRest.worker
 #guard regulation.effect.2.1 == supportRest.employee
 #guard rightToRest.worker != supportRest.employee

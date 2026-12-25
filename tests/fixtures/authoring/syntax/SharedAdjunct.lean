@@ -898,7 +898,7 @@ private def multiRoleFrameFixture (duplicate : Bool := false) : ClauseTree Revie
 open CnLaw.Objects in
 #guard (multiRoleFrameFixture false).localPredicateFrame?.any fun frame =>
   frame.predicate == some ⟨"transfer"⟩ &&
-  frame.headBinding.source == ⟨[0]⟩ &&
+  frame.headSource == ⟨[0]⟩ &&
   frame.arguments.length == 4 &&
   (frame.memberBindingsAt? .obj).any
     (fun members => members.map (·.source) == [⟨[2, 0]⟩, ⟨[2, 2]⟩]) &&
@@ -1120,7 +1120,7 @@ open CnLaw.Objects in
 #guard copularFrame.frame.clauseAt? .csubj == some ⟨[0]⟩ &&
   (copularFrame.frame.subjectBinding?.bind (·.value)) == some copularFrame.conduct &&
   copularFrame.frame.predicate == some copularFrame.priority &&
-  copularFrame.frame.headBinding.source == ⟨[2]⟩ &&
+  copularFrame.frame.headSource == ⟨[2]⟩ &&
   (referenceFrame.frame.subjectBinding?).any (fun actor =>
     actor.value.isNone && actor.referent == some referenceFrame.actor && actor.source == ⟨[0]⟩) &&
   (referenceFrame.frame.membersAt? .nsubj).isNone &&
@@ -1453,3 +1453,38 @@ formalized_article nonModalAuxiliaryFixture retained_from .enacted2020 where
 
 #guard nonModalAux.frame.effect.predicate == some nonModalAux.act &&
   nonModalAux.frame.effect.modality?.isNone
+
+
+-- A purely grammatical lexical carrier can govern a nominal whose head
+-- carries a modality, with an actual content dependent. Mentioning a
+-- right is not the assertion of a right: the governing frame's modality
+-- stays absent. No invented declaration is assigned to the lexical carrier.
+open CnLaw.Objects in
+formalized_article nominalModalityFixture retained_from .enacted2020 where
+  | S mentionedRight source 926 "1" model frame
+    | NOUN "person" .nsubj => model person : ObjectId := ⟨"fixture.mentionPerson"⟩ => { explanation := "Subject." }
+    | VERB "discusses", { explanation := "Grammatical carrier.", value := .fromSyntax }
+    | NOUN .obj
+      | VERB .acl
+        | VERB "rest" => model rest : ObjectId := ⟨"fixture.mentionRest"⟩ => { explanation := "Content." }
+      | NOUN "right" => model kind : NKind := .right => { explanation := "Mentioned right." }
+
+#guard mentionedRight.frame.headSource == ⟨[1]⟩ && mentionedRight.frame.head.isNone &&
+  mentionedRight.frame.predicate.isNone && mentionedRight.frame.modality?.isNone &&
+  (mentionedRight.frame.argumentAt? .obj).any (fun argument =>
+    argument.bindings.any (fun member =>
+      member.value.isNone && member.declaration == ``mentionedRight.kind &&
+      member.meaning == some (.modality .right) &&
+      (mentionedRight.syntax.nominalMemberDependents? argument member .acl).any (fun contents =>
+        contents == [⟨[2, 0]⟩] && contents.all (fun source =>
+          (mentionedRight.syntax.predicateFrameAt? source).any (fun content =>
+            content.predicate == some mentionedRight.rest && content.modality?.isNone)))))
+
+#guard
+  let original := mentionedRight.syntax
+  let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .acl then node.withDependency .advcl else node
+  original.components.map (·.text) == changed.components.map (·.text) &&
+    (mentionedRight.frame.argumentAt? .obj).any (fun arg => arg.bindings.any (fun member =>
+      (changed.nominalMemberDependents? arg member .acl).any List.isEmpty))

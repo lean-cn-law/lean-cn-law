@@ -229,7 +229,7 @@ def ClauseTree.nominalArgumentBindings? (node : ClauseTree Component) :
   -- A declared whole nominal owns its identity or category reference.
   -- No need to inspect unrelated internal words for a second head.
   if let some own := sourceBindingOf ⟨[]⟩ node.value then
-    if own.value.isSome || own.referent.isSome then
+    if own.value.isSome || own.referent.isSome || own.meaning.isSome then
       let frames := if node.children.isEmpty && node.value.cat.conditionInput.isNone &&
           node.value.cat.conditionGrouping.isNone then
         own.object?.toList.map (fun binding => (⟨⟨[]⟩, binding, []⟩ : SourceNominalFrame))
@@ -274,15 +274,16 @@ structure SourceArgumentBinding where
 
 structure SourcePredicateFrame where
   source : GornAddress
-  headBinding : SourceBinding (Option ObjectId)
+  headSource : GornAddress
+  headBinding : Option (SourceBinding (Option ObjectId))
   arguments : List SourceArgumentBinding
   deriving BEq
 
-def SourcePredicateFrame.head (frame : SourcePredicateFrame) : Lean.Name :=
-  frame.headBinding.declaration
+def SourcePredicateFrame.head (frame : SourcePredicateFrame) : Option Lean.Name :=
+  frame.headBinding.map (·.declaration)
 
 def SourcePredicateFrame.predicate (frame : SourcePredicateFrame) : Option ObjectId :=
-  frame.headBinding.value
+  frame.headBinding.bind (·.value)
 
 def SourcePredicateFrame.argumentAt? (frame : SourcePredicateFrame) (role : UD.DepRel) :
     Option SourceArgumentBinding := do
@@ -362,7 +363,7 @@ def SourcePredicateFrame.modalityBinding? (frame : SourcePredicateFrame) :
   let project := fun meaning => match meaning with
     | SourceAtomicMeaning.modality value => some value
     | _ => none
-  let candidates := (frame.headBinding.projectMeaning? project).toList ++
+  let candidates := (frame.headBinding.bind (·.projectMeaning? project)).toList ++
     frame.meaningBindingsAt .aux project
   let [binding] := candidates | none
   return binding
@@ -509,7 +510,18 @@ def ClauseTree.predicateFrameAt? (tree : ClauseTree Component) (path : GornAddre
     else do
       let head ← ClauseTree.uniqueSourceHead? node eligible
       return head.rebase nodePath
-  let some binding := candidate | none
+  -- A grammatical carrier has an actual source location but need not
+  -- manufacture a semantic declaration or ObjectId. Never choose it as
+  -- a fallback for multiple or invalid bound heads.
+  let headSource : GornAddress ← match candidate with
+    | some binding => some binding.source
+    | none => do
+      guard (!copular && heads.isEmpty)
+      let some (index, _) := ClauseTree.uniqueSourceChild? node (fun child =>
+        child.children.isEmpty && child.value.cat.dependency.isNone &&
+        [some (.lex .VERB), some (.lex .ADJ)].contains child.value.cat.linguistic &&
+        child.value.cat.fields.isEmpty && child.value.cat.payloads.isEmpty) | none
+      pure (nodePath * (⟨[index]⟩ : GornAddress))
   let mut arguments : List SourceArgumentBinding := []
   if let some clause := tree.enclosingClauseAt? nodePath then
     if nodePath.depth == clause.depth + 1 && node.value.cat.dependency.isNone then
@@ -526,7 +538,26 @@ def ClauseTree.predicateFrameAt? (tree : ClauseTree Component) (path : GornAddre
         let argument ← ClauseTree.argumentBinding? child role (nodePath * ⟨[index]⟩)
         if decide role.IsCore then guard (!(arguments.any (·.role == role)))
         arguments := arguments ++ [argument]
-  return ⟨path, binding, arguments⟩
+  return ⟨path, headSource, candidate, arguments⟩
+
+/-- A marked dependent of a nominal head's own projection. The head may
+carry an independent typed meaning instead of an object identity. Do not
+borrow a content clause from a different nominal or change legal effect. -/
+def ClauseTree.nominalMemberDependents? (tree : ClauseTree Component)
+    (argument : SourceArgumentBinding) (member : SourceBinding (Option ObjectId))
+    (role : UD.DepRel) : Option (List GornAddress) := do
+  let some actual := tree.subtreeAt argument.source | none
+  guard (actual.value.cat.dependency == some argument.role)
+  let resolved ← ClauseTree.argumentBinding? actual argument.role argument.source
+  guard (resolved == argument && resolved.bindings.contains member)
+  let some head := tree.subtreeAt member.source | none
+  let parent := if head.children.isEmpty then member.source.take (member.source.depth - 1) else member.source
+  guard (parent.depth ≥ argument.source.depth && parent.take argument.source.depth == argument.source)
+  let some nominal := tree.subtreeAt parent | none
+  let binding ← ClauseTree.nominalHeadSourceBinding? nominal
+  guard (binding.rebase parent == member)
+  return nominal.children.zipIdx.filterMap fun (child, index) =>
+    if child.value.cat.dependency == some role then some (parent * (⟨[index]⟩ : GornAddress)) else none
 
 def ClauseTree.predicateFrameFor? (tree : ClauseTree Component) (key : Lean.Name) :
     Option SourcePredicateFrame := do
