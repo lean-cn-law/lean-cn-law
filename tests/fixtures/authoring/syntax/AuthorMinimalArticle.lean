@@ -2709,6 +2709,25 @@ formalized_article nominalModifierFixture retained_from .enacted2020 where
     item.property == ⟨"fixture.property"⟩
 
 
+-- A term export is metadata on a real modeled phrase. The containing
+-- nominal qualification reads that phrase as one typed operand.
+formalized_article composedExportFixture retained_from .enacted2020 where
+  | S composedExport source 61 "1"
+    | NOUN model full := PropertyAttribution.mk
+      | NOUN .adjunction .nmod
+        | NOUN "owner" => model owner : ObjectId := ⟨"fixture.owner"⟩ => { explanation := "Owner." }
+        | PART "of", { explanation := "Grammatical relation.", value := .fromSyntax }
+      | NOUN export_term qualifiedAsset model asset := PropertyAttribution.mk
+        | ADJ "qualified" .amod => model qualification : ObjectId := ⟨"fixture.qualification"⟩ => { explanation := "Modifier." }
+        | NOUN "asset" => model head : ObjectId := ⟨"fixture.asset"⟩ => { explanation := "Head." }
+
+#guard composedExport.full.subject.subject == composedExport.head &&
+  composedExport.full.subject.property == composedExport.qualification &&
+  composedExport.full.property == composedExport.owner
+#guard composedExport.termEntries.any (fun row =>
+  row.declaresTerm && row.spelling == "qualifiedasset")
+
+
 -- The unnamed coordination supplies the same model operand across editions.
 -- Only the members actually present in the edition's tree are read.
 formalized_article changingMembers retained_from .enacted2020 where

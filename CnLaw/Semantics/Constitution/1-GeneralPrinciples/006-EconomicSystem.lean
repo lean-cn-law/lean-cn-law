@@ -20,33 +20,27 @@ formalized_article article6
   where
   | S publicOwnershipFoundation source 6 "1"
     -- AI 层级原文：句子｜中华人民共和国的社会主义经济制度的基础是生产资料的社会主义公有制，即全民所有制和劳动群众集体所有制。
-    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国的社会主义经济制度的基础
-      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国的社会主义经济制度的
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国的
-          | PROPN "中华人民共和国" => use_term stateNature.prcTerm as state =>
-              { explanation := "复用第一条国家主体；这里限定经济制度的归属。" }
-          | PART "的" =>
-              model nationalSystem : (ObjectId → ObjectId → ObjectId × ObjectId) := Prod.mk =>
-                { explanation := "国家限定整个经济制度。" }
-        | NOUN export_term economicSystemTerm  -- AI 层级原文：名词短语｜社会主义经济制度
-          | NOUN "社会主义" =>
-              use_term stateNature.socialismTerm as systemDescription =>
-                { explanation := "这里限定经济制度，不把它代替本句具体的经济制度概念。" }
-          | NOUN "经济" =>
-              model economicDomain : ObjectId := ⟨"cn.constitution.art6.economicDomain"⟩ =>
-                { explanation := "限定制度属于经济，区别于法律或政治制度。" }
-          | NOUN "制度" =>
-              model economicSystemHead : ObjectId := ⟨"cn.constitution.art6.socialistEconomicSystem"⟩ =>
-                { explanation := "制度为整个经济制度，不是其基础中的一种所有制。" }
-          , { description := "被说明其基础的是整个社会主义经济制度，不等同于某一个所有制形式。"
-              formalization := fun node =>
-                model economicSystem := publicOwnershipFoundation.economicSystemHead =>
-                model economicSystemCharacter : (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
-                  ⟨economicSystem, (publicOwnershipFoundation.economicDomain,
-                    publicOwnershipFoundation.systemDescription)⟩ => node }
-        | PART "的" =>
-            model basisOf : (ObjectId → ObjectId → ObjectId × ObjectId) := Prod.mk =>
-              { explanation := "说明这个经济制度的基础，不能反读为基础的制度。" }
+    | NOUN model basisOf := PropertyAttribution.mk  -- AI 层级原文：名词短语｜中华人民共和国的社会主义经济制度的基础
+      | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜中华人民共和国的社会主义经济制度的
+        | NOUN model nationalSystem := PropertyAttribution.mk  -- AI 层级原文：名词短语｜中华人民共和国的社会主义经济制度
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜中华人民共和国的
+            | PROPN "中华人民共和国" => use_term stateNature.prcTerm as state =>
+                { explanation := "复用第一条国家主体；这里限定经济制度的归属。" }
+            | PART "的", { explanation := "国家限定整个经济制度。", value := .fromSyntax }
+          | NOUN export_term economicSystemTerm model economicSystemCharacter := PropertyAttribution.mk
+            -- AI 层级原文：名词短语｜社会主义经济制度
+            , { description := "被说明其基础的是整个社会主义经济制度，不等同于某一个所有制形式。" }
+            | NOUN "社会主义" .nmod =>
+                use_term stateNature.socialismTerm as systemDescription =>
+                  { explanation := "这里限定经济制度，不把它代替本句具体的经济制度概念。" }
+            | NOUN model economicDomainCharacter := PropertyAttribution.mk  -- AI 层级原文：名词短语｜经济制度
+              | NOUN "经济" .compound =>
+                  model economicDomain : ObjectId := ⟨"cn.constitution.art6.economicDomain"⟩ =>
+                    { explanation := "限定制度属于经济，区别于法律或政治制度。" }
+              | NOUN "制度" =>
+                  model economicSystem : ObjectId := ⟨"cn.constitution.art6.socialistEconomicSystem"⟩ =>
+                    { explanation := "制度为整个经济制度，不是其基础中的一种所有制。" }
+        | PART "的", { explanation := "说明这个经济制度的基础，不能反读为基础的制度。", value := .fromSyntax }
       | NOUN "基础" =>
           model basisRelation : ObjectId := ⟨"cn.constitution.art6.economicBasis"⟩ =>
             { explanation := "说明何者构成该经济制度的基础，不把基础等同于制度的全部。" }
@@ -54,32 +48,25 @@ formalized_article article6
         model modality : CnLaw.NKind := .definition =>
           { explanation := "界定社会主义经济制度的基础，不是对个案的许可。" }
     | NOUN  -- AI 层级原文：名词短语｜生产资料的社会主义公有制，即全民所有制和劳动群众集体所有制
-      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜生产资料的
-        | NOUN export_term productionMeansTerm  -- AI 层级原文：名词短语｜生产资料
-          | NOUN "生产" =>
-              model productiveUse : ObjectId := ⟨"cn.constitution.art6.productionUse"⟩ =>
-                { explanation := "限定资料用于生产，范围不等同于一切资料或财产。" }
-          | NOUN "资料" =>
-              model meansHead : ObjectId := ⟨"cn.constitution.art6.meansOfProduction"⟩ =>
-                { explanation := "中心词是资料；生产用途限定其在本句中的对象范围。" }
-          , { description := "限定公有制所指的财产对象范围，不指认个案资产归属。"
-              formalization := fun node =>
-                model productionMeans := publicOwnershipFoundation.meansHead =>
-                model productionPurpose : (PropertyAttribution ObjectId ObjectId) :=
-                  ⟨productionMeans, publicOwnershipFoundation.productiveUse⟩ => node }
-        | PART "的" =>
-            model ownershipOf : (ObjectId → ObjectId → ObjectId × ObjectId) := Prod.mk =>
-              { explanation := "把公有制的客体限定为生产资料。" }
-      | NOUN export_term publicOwnershipTerm  -- AI 层级原文：名词短语｜社会主义公有制
-        | NOUN "社会主义" =>
-            use_term stateNature.socialismTerm as publicOwnershipQualifier =>
-              { explanation := "此处限定公有制，不把社会主义等同于任一具体所有制形式。" }
-        | NOUN "公有制" =>
-            model publicOwnershipHead : ObjectId := ⟨"cn.constitution.art6.socialistPublicOwnership"⟩ =>
-              { explanation := "指本句的社会主义公有制，不等同于个案财产权。" }
-        , { description := "本句把生产资料的社会主义公有制设为制度基础，后面再说明两种形式。"
-            formalization := fun node =>
-              model publicOwnership := publicOwnershipFoundation.publicOwnershipHead => node }
+      | NOUN model ownershipOf := PropertyAttribution.mk  -- AI 层级原文：名词短语｜生产资料的社会主义公有制
+        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜生产资料的
+          | NOUN export_term productionMeansTerm model productionPurpose := PropertyAttribution.mk  -- AI 层级原文：名词短语｜生产资料
+            , { description := "限定公有制所指的财产对象范围，不指认个案资产归属。" }
+            | NOUN "生产" .compound =>
+                model productiveUse : ObjectId := ⟨"cn.constitution.art6.productionUse"⟩ =>
+                  { explanation := "限定资料用于生产，范围不等同于一切资料或财产。" }
+            | NOUN "资料" =>
+                model productionMeans : ObjectId := ⟨"cn.constitution.art6.meansOfProduction"⟩ =>
+                  { explanation := "中心词是资料；生产用途限定其在本句中的对象范围。" }
+          | PART "的", { explanation := "把公有制的客体限定为生产资料。", value := .fromSyntax }
+        | NOUN export_term publicOwnershipTerm model publicOwnershipCharacter := PropertyAttribution.mk  -- AI 层级原文：名词短语｜社会主义公有制
+          , { description := "本句把生产资料的社会主义公有制设为制度基础，后面再说明两种形式。" }
+          | NOUN "社会主义" .nmod =>
+              use_term stateNature.socialismTerm as publicOwnershipQualifier =>
+                { explanation := "此处限定公有制，不把社会主义等同于任一具体所有制形式。" }
+          | NOUN "公有制" =>
+              model publicOwnership : ObjectId := ⟨"cn.constitution.art6.socialistPublicOwnership"⟩ =>
+                { explanation := "指本句的社会主义公有制，不等同于个案财产权。" }
       | PUNCT "，"
       | NOUN .appos  -- AI 层级原文：名词短语｜即全民所有制和劳动群众集体所有制
         | ADV "即" =>
@@ -127,10 +114,6 @@ formalized_article article6
                   else none) => node }
       , { description := "生产资料限定公有制的宾域；公有制构成经济制度的基础，不等同于全部制度。"
           formalization := fun node =>
-            model nationalBasis : ((ObjectId × ObjectId) × (ObjectId × ObjectId) × (ObjectId × ObjectId)) :=
-              (publicOwnershipFoundation.nationalSystem publicOwnershipFoundation.state publicOwnershipFoundation.economicSystem,
-               publicOwnershipFoundation.basisOf publicOwnershipFoundation.economicSystem publicOwnershipFoundation.basisRelation,
-               publicOwnershipFoundation.ownershipOf publicOwnershipFoundation.publicOwnership publicOwnershipFoundation.productionMeans) =>
             model foundation :
               (ObjectRelation Bool (ObjectId ⊕ ObjectId) (ObjectId × ObjectId)) :=
               ⟨fun isSystem => if isSystem then .inl publicOwnershipFoundation.economicSystem
@@ -476,10 +459,13 @@ private def stageRows := rows.filter (fun row =>
   publicOwnershipFoundation.model.expected.collectiveOwnership
 
 #guard publicOwnershipFoundation.modality == .definition
-#guard publicOwnershipFoundation.nationalBasis ==
-  ((GeneralPrinciple.stateNature.subject, publicOwnershipFoundation.economicSystem),
-   (publicOwnershipFoundation.economicSystem, publicOwnershipFoundation.basisRelation),
-   (publicOwnershipFoundation.publicOwnership, publicOwnershipFoundation.productionMeans))
+#guard publicOwnershipFoundation.nationalSystem.subject.subject.subject ==
+    publicOwnershipFoundation.economicSystem &&
+  publicOwnershipFoundation.nationalSystem.property == GeneralPrinciple.stateNature.subject &&
+  publicOwnershipFoundation.basisOf.subject == publicOwnershipFoundation.basisRelation &&
+  publicOwnershipFoundation.basisOf.property == publicOwnershipFoundation.nationalSystem &&
+  publicOwnershipFoundation.ownershipOf.subject.subject == publicOwnershipFoundation.publicOwnership &&
+  publicOwnershipFoundation.ownershipOf.property.subject == publicOwnershipFoundation.productionMeans
 #guard primaryStageSystems.together == .collective
 #guard stageRows.all fun row => row.tree.subtrees.any fun node =>
   node.value.cat.dependency == some .advmod &&
@@ -560,8 +546,10 @@ private def ownershipRows :=
   | .error (.unresolvedInput _) => true
   | _ => false
 
-#guard publicOwnershipFoundation.economicSystemCharacter.subject ==
-  publicOwnershipFoundation.economicSystem
+#guard publicOwnershipFoundation.economicSystemCharacter.subject.subject ==
+    publicOwnershipFoundation.economicSystem &&
+  publicOwnershipFoundation.economicSystemCharacter.subject.property == publicOwnershipFoundation.economicDomain &&
+  publicOwnershipFoundation.economicSystemCharacter.property == publicOwnershipFoundation.systemDescription
 #guard publicOwnershipFoundation.productionPurpose.subject == publicOwnershipFoundation.productionMeans
 #guard publicOwnershipFoundation.productionPurpose.property == publicOwnershipFoundation.productiveUse
 #guard publicOwnershipFoundation.ownershipBeneficiary publicOwnershipFoundation.ownershipByAll ==

@@ -4567,6 +4567,15 @@ class PhraseComposition (Input Operator : Type) (Result : outParam Type) where
 instance : PhraseComposition (Nat × Nat) VotingThreshold.ThresholdKind VotingThreshold.RatioThreshold :=
   ⟨VotingThreshold.RatioThreshold.ofRatio⟩
 
+/-- Exporting a phrase is metadata, not an additional semantic operand.
+The same node may both publish a term and supply one named model. -/
+private def operandExports (exports : Array (TSyntax `articlePhraseExport)) :=
+  exports.filter fun spec =>
+    match spec with
+    | `(articlePhraseExport| export_term $_:ident) => false
+    | `(articlePhraseExport| export_term $_:ident [$_:str,*]) => false
+    | _ => true
+
 /-- A phrase contributes its own named model. For an unmodelled
 nominal, project the unique direct head, never a nested modifier or a
 same-category conjunct. A dependency-marked compound is not a head. -/
@@ -4576,12 +4585,12 @@ private partial def fixedOperand (line : TSyntax `articleIndentedLine) : MacroM 
     let some id := conditionWordName? rhs | Macro.throwErrorAt line "expected a single named operand"
     return id
   | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $exports:articlePhraseExport* $children:articleIndentedLine* $[, $review:term]?) =>
-    if let #[spec] := exports then
+    let operands := operandExports exports
+    if let #[spec] := operands then
       if let `(articlePhraseExport| model $id:ident $[: $_:term]? := $_:term) := spec then return id
       if let `(articlePhraseExport| as $id:ident $[: $_:term]?) := spec then return id
-      unless (match spec with | `(articlePhraseExport| export_term $_:ident) => true | _ => false) do
-        Macro.throwErrorAt spec "expected one unambiguous phrase operand"
-    else unless exports.isEmpty do Macro.throwErrorAt line "multiple phrase operands"
+      Macro.throwErrorAt spec "expected one unambiguous phrase operand"
+    else unless operands.isEmpty do Macro.throwErrorAt line "multiple phrase operands"
     if marks.any (fun mark => mark.getId == `adjunction) && review.isNone then
       let operands := children.filter fun child =>
         match child with
@@ -4645,8 +4654,11 @@ private def directPredicateRole? (node : TSyntax `articleIndentedLine) : Option 
     else if [`NOUN, `PROPN, `ADJ].contains pos.getId then some `nominalPredicate
     else none
   | `(articleIndentedLine| | $pos:ident $[. $marks:ident]* $_:articlePhraseExport* $_:articleIndentedLine* $[, $_:term]?) =>
-    if let #[mark] := marks then some mark.getId
-    else if marks.isEmpty && [`NOUN, `PROPN, `ADJ].contains pos.getId then some `nominalPredicate
+    let relations := marks.filter fun mark => ![`adjunction, `projection].contains mark.getId
+    if let #[mark] := relations then some mark.getId
+    else if relations.isEmpty && !marks.any (·.getId == `adjunction) then
+      if [`NOUN, `PROPN, `ADJ].contains pos.getId then some `nominalPredicate
+      else if pos.getId == `VERB then some `verbalPredicate else none
     else none
   | _ => none
 
@@ -5360,7 +5372,7 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
           let application ← match ty with
             | some _ => pure value
             | none => do
-              unless exports.size == 1 do Macro.throwErrorAt spec "ambiguous phrase operation"
+              unless (operandExports exports).size == 1 do Macro.throwErrorAt spec "ambiguous phrase operation"
               fixedApplication mapping value children (if tag.getId == `VERB then subject else none) (category := tag.getId)
           let resultType ← nodeValueType ty application
           child ← `(model $[$generatedOutput:generatedModelOutput]? $id:ident : $resultType := $application => $child:term)
