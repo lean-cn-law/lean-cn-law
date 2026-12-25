@@ -14,3 +14,5 @@
 | 第 41 条、第 203 条 | `checkPriorityPeriod` 仅在末日比较行使分钟和截止分钟，相等仍及时。截止取 24 时或实际停止业务时间。 | `missing_date`、`unknown_end`、`last_day_clock` |
 
 [回归算例](../../../CnLaw/Examples/ConstructionPricePriorityPeriod.lean)中，应付日为 2022-11-01，无更短期限。加 540 天得到 2024-04-24，公历上限为 2024-05-01，故 04-30 仍在期内（`interp41_calendar_gap`）。按示例日历顺延则到 05-06。个案是否适用顺延或另有计算规则，须另行核实。
+
+`exerciseMapping` 对照第 41 条原文。该条有正式语料，全国库暂无可独立核验的抽取记录。`holidayProjection` 和 `clockProjection` 分别核对民法典第 203 条两款的末日顺延和截止时刻。文字对照不核实个案例外的效力。

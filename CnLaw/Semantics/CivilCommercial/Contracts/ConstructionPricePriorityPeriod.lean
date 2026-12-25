@@ -1,6 +1,7 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.StatutoryHolidayCalendar
 import CnLaw.Kernel.Organization
+import CnLaw.Kernel.LegalModel.Builders
 
 /-!
 # 建设工程价款优先受偿权的十八个月期间
@@ -270,5 +271,65 @@ theorem interp41_calendar_gap :
     rawPriorityEnd p (.determined none) = .determined ⟨2024, 5, 1⟩ ∧
     checkDeadline p ⟨2024, 5, 1⟩ e none = .determined .timely := by
   decide
+
+/-! 条文的文字对照。第 41 条在本库有正式语料，但全国库尚无可投影的抽取记录。 -/
+@[legal_model, legal_non_action]
+inductive PeriodClause where
+  | contractor
+  | reasonableLimit
+  | priorityRight
+  | monthCap (months : Nat)
+  | payableStart
+  | holidayEnd
+  | firstDayAfterHoliday
+  | midnight (hour : Nat)
+  | businessClose
+  deriving DecidableEq, Repr
+
+@[legal_model] def exerciseClauses : LegalModel (List PeriodClause) :=
+  rawPriorityEndModel.withExpected
+    [.contractor, .reasonableLimit, .priorityRight, .monthCap 18, .payableStart]
+    "承包人行权须同时满足合理期限与自应付日起的十八个月上限。"
+    "仅定位主体和行权事项，期间入口不核实承包人资格。"
+
+@[legal_model] def exerciseMapping : EnumerationMapping exerciseClauses :=
+  exerciseClauses.mapAtoms [
+    ("承包人", .contractor),
+    ("应当在合理期限内", .reasonableLimit),
+    ("行使建设工程价款优先受偿权", .priorityRight),
+    ("但最长不得超过十八个月", .monthCap 18),
+    ("自发包人应当给付建设工程价款之日起算", .payableStart)]
+
+@[legal_model] def holidayClauses : LegalModel (List PeriodClause) :=
+  priorityEndModel.withExpected [.holidayEnd, .firstDayAfterHoliday]
+
+@[legal_model] def holidayMapping : EnumerationMapping holidayClauses :=
+  holidayClauses.mapAtoms [
+    ("期间的最后一日是法定休假日的", .holidayEnd),
+    ("以法定休假日结束的次日为期间的最后一日", .firstDayAfterHoliday)]
+
+@[norm_projection] def holidayProjection : EnumerationProjection holidayClauses :=
+  holidayMapping.statement .procedure "期间计算人"
+    (decode := fun text => holidayMapping.decodeSplit "，" "" "" text)
+    (prerequisites := ["期间的最后一日是法定休假日"])
+    (proceduralTiming := some "法定休假日结束的次日")
+    (variants := [(fun s => s.replace "次日" "当日", none)])
+
+@[legal_model] def clockClauses : LegalModel (List PeriodClause) :=
+  LegalModel.literal civilCodeArt203ClockSource
+    "末日截止时间为二十四时，有业务时间时以停止业务活动的时间为准。"
+    "行使时间和适用截止时间由外部按分钟提供。" [.midnight 24, .businessClose]
+
+@[legal_model] def clockMapping : EnumerationMapping clockClauses :=
+  clockClauses.mapAtoms [
+    ("期间的最后一日的截止时间为二十四时", .midnight 24),
+    ("有业务时间的，停止业务活动的时间为截止时间", .businessClose)]
+
+@[norm_projection] def clockProjection : EnumerationProjection clockClauses :=
+  clockMapping.statement .procedure "期间计算人"
+    (decode := fun text => clockMapping.decodeSplit "；" "" "" text)
+    (proceduralTiming := some "期间的最后一日")
+    (quantityConstraint := some "二十四时")
+    (variants := [(fun s => s.replace "二十四时" "十二时", none)])
 
 end CnLaw.Semantics.ConstructionPricePriority

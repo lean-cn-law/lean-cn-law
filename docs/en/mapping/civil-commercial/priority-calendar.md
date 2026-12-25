@@ -14,3 +14,5 @@ The [calendar model](../../../../CnLaw/Semantics/CivilCommercial/Contracts/Const
 | Art. 41, Art. 203 | `checkPriorityPeriod` compares minutes only on the final day. Exercise at closing time or the applicable 24-hour cutoff is timely. | `missing_date`, `unknown_end`, `last_day_clock` |
 
 In the [regression](../../../../CnLaw/Examples/ConstructionPricePriorityPeriod.lean), payment falls due on 2022-11-01 with no shorter period. Adding 540 days gives 2024-04-24. The calendar cap is 2024-05-01, so exercise on April 30 is timely (`interp41_calendar_gap`). Applying the sample holiday calendar moves the deadline to May 6. Verify whether rollover or a special rule applies in each case.
+
+`exerciseMapping` maps the text of Article 41. The corpus contains the official text but lacks an independent national extraction for this article. `holidayProjection` and `clockProjection` check the two paragraphs of Civil Code Article 203 against the records for rollover and closing time. These checks do not establish the validity of an exception in a particular case.
