@@ -525,6 +525,7 @@ formalized_article article8
               { explanation := "保护对象是这些组织的合法权利和合法利益。" }
         | NOUN model protection := protectAndSupport.protect  -- AI 层级原文：名词短语｜城乡集体经济组织的合法的权利和利益
           | NOUN .adjunction condition organizations  -- AI 层级原文：名词短语·修饰｜城乡集体经济组织的
+            , { description := "组织归属分别限定权利和利益。", adjunctDistribution := .distributive }
             | NOUN model organizations : ObjectId := ⟨"cn.constitution.art8.urbanAndRuralCollectiveOrganizations"⟩
               -- AI 层级原文：名词短语｜城乡集体经济组织
               | NOUN "城乡" .compound =>
@@ -541,6 +542,7 @@ formalized_article article8
               , { description := "城乡均在保护范围，不等同为某个具名集体组织。" }
             | PART "的", { explanation := "组织是两项保护对象的归属主体。", value := .fromSyntax }
           | ADJ .adjunction condition lawful  -- AI 层级原文：形容词短语·修饰｜合法的
+            , { description := "合法性分别限定右侧两项权益。", adjunctDistribution := .distributive }
             | ADJ "合法" =>
                 model lawful : ObjectId := ⟨"cn.constitution.art8.lawfulRightsAndInterests"⟩ =>
                   { explanation := "同时修饰权利和利益；每一项的合法性仍须核对。" }
@@ -556,9 +558,8 @@ formalized_article article8
         , { description := "两类保护对象分别核对同一类合法性要求；不把它套到后文的促进发展。"
             formalization := fun node =>
               model protectionFor :=
-                (fun scope belongs =>
-                  Observation.qualifiedMembers protectAndSupport.protection protectAndSupport.protectedPair
-                    protectAndSupport.lawful scope (Observation.read protectAndSupport.organizations belongs)) => node }
+                (ClauseTree.queryQualifiedMembers protectAndSupport.syntax protectAndSupport.model
+                  (clause_field protectAndSupport.model.Shape.protection)) => node }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜鼓励、指导和帮助集体经济的发展
         | VERB as supportActions  -- AI 层级原文：动词短语｜鼓励、指导和帮助
@@ -704,13 +705,38 @@ private def rule := boundedRuralRights.model.expected.rule
 #guard urbanCooperatives.ownershipFor true (fun _ => .undetermined) == (.undetermined, none)
 #guard urbanCooperatives.ownershipFor false (fun _ => .negated) == (.negated, none)
 
-#guard protectAndSupport.protectionFor .established
-  (fun group => if group == protectAndSupport.organizations then .established else .undetermined)
-  (fun scope goods =>
-    if scope == protectAndSupport.lawful && goods == protectAndSupport.rights
-    then .established else .undetermined) ==
-    [(protectAndSupport.protect, protectAndSupport.rights, .established),
-     (protectAndSupport.protect, protectAndSupport.interests, .undetermined)]
+private def protectionEvidence (scope goods : CnLaw.Objects.ObjectId) : CnLaw.Organization.FactStatus :=
+  if scope == protectAndSupport.organizations then .established
+  else if scope == protectAndSupport.lawful && goods == protectAndSupport.rights then .established
+  else .undetermined
+
+#guard (protectAndSupport.protectionFor .established protectionEvidence).toOption ==
+    some [(protectAndSupport.protect, protectAndSupport.rights, .established),
+      (protectAndSupport.protect, protectAndSupport.interests, .undetermined)]
+
+-- A source-only change moves the lawful adjunct into the first member.
+-- Surface text, all existing identifiers and case evidence are unchanged;
+-- the shared-per-member query must not keep applying the former scope.
+private def movedLawful : ClauseTree LegalModel.ReviewTypeBinding :=
+  protectAndSupport.syntax.fold fun label children =>
+    if label.cat.fields.contains ``protectAndSupport.protection then
+      match children with
+      | [organization, lawful, group] =>
+        match group.children with
+        | first :: rest =>
+          let wrapped : ClauseTree LegalModel.ReviewTypeBinding :=
+            RoseTree.node (.phrase { linguistic := some (.lex .NOUN), kind := some .nominal } .projection)
+              [lawful, first]
+          RoseTree.node label [organization, RoseTree.node group.value (wrapped :: rest)]
+        | _ => RoseTree.node label children
+      | _ => RoseTree.node label children
+    else RoseTree.node label children
+
+#guard movedLawful.components.map (·.text) == protectAndSupport.syntax.components.map (·.text) &&
+  (match ClauseTree.queryQualifiedMembers movedLawful protectAndSupport.model
+    (clause_field protectAndSupport.model.Shape.protection) .established protectionEvidence with
+   | .error .invalidScope => true
+   | _ => false)
 #guard protectAndSupport.developmentSupport.map (fun rel =>
   (rel.participants true, rel.participants false, rel.property)) ==
     [(Sum.inl protectAndSupport.state, Sum.inr protectAndSupport.development, protectAndSupport.encourage),

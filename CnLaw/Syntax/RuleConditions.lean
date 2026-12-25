@@ -1192,6 +1192,69 @@ def Observation.forMembers [Observation Args Reader]
     let (key, args) := bind member
     (key, scope.and (Observation.read args evidence))
 
+/-- Adapt resolved observations to the generated positional rule input.
+The rule's type fixes the size; no article provides a second list of slots. -/
+class ObservedConditionInput (Input : Type) where
+  fromStatuses : List FactStatus → Option Input
+
+instance : ObservedConditionInput FactStatus where
+  fromStatuses
+    | [status] => some status
+    | _ => none
+
+instance [ObservedConditionInput Rest] : ObservedConditionInput (FactStatus × Rest) where
+  fromStatuses
+    | status :: rest => (status, ·) <$> ObservedConditionInput.fromStatuses rest
+    | [] => none
+
+@[instance_reducible]
+private def ConditionEvidence.forQualifiedMember [ObservedConditionInput Input]
+    (member : ObjectId) : ConditionEvidence.{u} (ObjectId → ObjectId → FactStatus) Input where
+  reader _ category _ := do
+    let object ← category.conditionObject
+    return fun facts => facts object member
+  input _ _ observations := ObservedConditionInput.fromStatuses (observations.map (·.2))
+
+/-- Validate one actual named coordination under the selected rule.
+Every local condition must be an explicitly distributive shared adjunct
+of that coordination. A move into one member's subtree is not a shared
+condition; a collective or unresolved reading must not be distributed. -/
+private def ClauseTree.qualifiedMemberObjects (tree : ClauseTree Component)
+    (field : Lean.Name) : Except ConditionError (List ObjectId) :=
+  match tree.ruleOccurrence (sourceNode field) with
+  | .error problem => .error problem
+  | .ok (_, part, _) => do
+    let some view := part.layout.tree? (part.components.map (·.text)) | throw .invalidScope
+    let [(index, members)] := part.children.zipIdx.filterMap (fun (node, i) =>
+      node.value.cat.collectionObjects.map (i, ·)) | throw .invalidScope
+    let some group := view.subtreeAt ⟨[index]⟩ | throw .invalidScope
+    let some positions := Tree.coordinationMembers group | throw .invalidScope
+    unless members.length == positions.length && members.eraseDups.length == members.length do
+      throw .invalidScope
+    let conditions := part.positionedSubtrees.filterMap fun (path, node) =>
+      if node.value.cat.conditionInput.isSome then some path.toList else none
+    if conditions.isEmpty then throw .missingOperand
+    let edges := view.sharedAdjunctAttachments
+    unless conditions.all (fun path => positions.all (fun target =>
+      edges.any (fun edge => edge.distribution == .distributive && edge.target == [index, target] &&
+        edge.source.length == 1 && edge.source == path.take 1))) do throw .invalidScope
+    return members
+
+/-- Apply the existing generated rule to the actual typed coordination.
+The evidence provider sees the selected qualification and member. It
+cannot choose source paths, overwrite the member collection, or move an
+adjunct into another rule's scope. -/
+def ClauseTree.queryQualifiedMembers [ObservedConditionInput Input]
+    (tree : ClauseTree Component) (model : LegalModel Model)
+    (field : LegalModel.ClauseField Model (RulePair.Rule (FactStatus × Input) Effect FactStatus))
+    (scope : FactStatus) (observe : ObjectId → ObjectId → FactStatus) :
+    Except ConditionError (List (Effect × ObjectId × FactStatus)) := do
+  let members ← tree.qualifiedMemberObjects field.name
+  members.mapM fun member => do
+    let answer ← tree.queryRule model field scope observe
+      (evidence := ConditionEvidence.forQualifiedMember member) (agreement := none)
+    return (answer.candidate.expected, member, answer.status)
+
 /-- Run one source rule for the directly selected objects. The case scope
 and classification are shared; a qualification must be observed separately
 for every object. Keep the effect even when an observation is unresolved. -/

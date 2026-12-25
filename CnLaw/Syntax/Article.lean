@@ -648,6 +648,10 @@ structure ClauseCategory (Component : Type u) where
   conditionSubject : Option Lean.Name := none
   /-- The selected predicate's typed key, independent of the displayed review. -/
   conditionObject : Option CnLaw.Objects.ObjectId := none
+  /-- The typed result of this node's authored coordination selection.
+  This records the existing binding at its source, not a second list
+  of legal objects or any assertion about their actual membership. -/
+  collectionObjects : Option (List CnLaw.Objects.ObjectId) := none
   /-- A typed lexical model within a selected condition scope. Contextual
   objects do not themselves become executable condition inputs. -/
   contextualObject : Option (Lean.Name × CnLaw.Objects.ObjectId) := none
@@ -757,6 +761,10 @@ to evidence; the marker itself does not assert that evidence. -/
 def withConditionInput (tree : ClauseTree Component) (name : Lean.Name)
     (conditionObject : Option CnLaw.Objects.ObjectId := none) : ClauseTree Component :=
   annotate (fun c => { c with conditionInput := some name, conditionObject }) tree
+
+def withCollectionObjects (tree : ClauseTree Component)
+    (collectionObjects : Option (List CnLaw.Objects.ObjectId)) : ClauseTree Component :=
+  annotate (fun c => { c with collectionObjects }) tree
 
 def withContextualObject (tree : ClauseTree Component)
     (bound : Option (Lean.Name × CnLaw.Objects.ObjectId)) : ClauseTree Component :=
@@ -5370,6 +5378,12 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
           let keys := plan.filterMap ConditionSlot.factKey?
           unless keys.length == plan.length do Macro.throwErrorAt id "expected object condition operands"
           evidence := #[[.objects keys]]
+        -- Make the existing typed coordination result accessible from its
+        -- own syntax node. Heterogeneous/non-object collections stay typed
+        -- models without becoming an ObjectId evidence collection.
+        let selected := mkIdentFrom id (mapping ++ id.getId)
+        child ← `(ClauseTree.withCollectionObjects $child
+          (by first | exact some $selected | exact none))
         child ← if governedGroup then `(model $id:ident : (type_of% $values) := $values => $child)
           else `(model $[$generatedOutput:generatedModelOutput]? $id : (type_of% $values) := $values => $child)
       | `(articlePhraseExport| model $id:ident $[: $ty:term]? := $rhs:term) =>

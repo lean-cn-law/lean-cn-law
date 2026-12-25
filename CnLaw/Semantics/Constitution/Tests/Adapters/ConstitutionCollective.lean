@@ -110,13 +110,13 @@ private def protectionValid : Bool :=
     protectAndSupport.lawful == key "lawfulRightsAndInterests" && protectAndSupport.rights == key "protectedRights" &&
     protectAndSupport.interests == key "protectedInterests" &&
     [Organization.FactStatus.negated, .undetermined].all (fun status =>
-      outputs (fun _ => status) (fun _ _ => .established) ==
-        [protectAndSupport.rights, protectAndSupport.interests].map (fun item => (action, item, status))) &&
+      (outputs (fun scope _ => if scope == protectAndSupport.organizations then status else .established)).toOption ==
+        some ([protectAndSupport.rights, protectAndSupport.interests].map (fun item => (action, item, status)))) &&
     [protectAndSupport.rights, protectAndSupport.interests].all (fun confirmed =>
-      outputs (fun h => if h == protectAndSupport.organizations then .established else .negated)
-        (fun scope item => if scope == protectAndSupport.lawful && item == confirmed then .established else .undetermined) ==
-      [protectAndSupport.rights, protectAndSupport.interests].map (fun item =>
-        (action, item, if item == confirmed then .established else .undetermined))) &&
+      (outputs (fun scope item => if scope == protectAndSupport.organizations then .established
+        else if scope == protectAndSupport.lawful && item == confirmed then .established else .undetermined)).toOption ==
+      some ([protectAndSupport.rights, protectAndSupport.interests].map (fun item =>
+        (action, item, if item == confirmed then .established else .undetermined)))) &&
     protectAndSupport.development == key "collectiveEconomicDevelopment" &&
     protectAndSupport.developmentCharacter.subject == protectAndSupport.development &&
     protectAndSupport.developmentCharacter.property.subject == publicOwnershipFoundation.economicDomain &&

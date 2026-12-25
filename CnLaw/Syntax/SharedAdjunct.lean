@@ -9,10 +9,14 @@ structure SharedAdjunctAttachment where
   distribution : AdjunctDistribution
   deriving DecidableEq, Repr
 
-private def predicateProjection (tree : Tree) : Bool :=
-  match tree.value with
-  | .phrase cat .projection => cat.linguistic == some (.lex .VERB)
-  | _ => false
+private def coordinationProjection? (tree : Tree) : Option UD.UPOS := do
+  let .phrase cat .projection := tree.value | none
+  let some (.lex pos) := cat.linguistic | none
+  guard (pos == .VERB || pos == .NOUN)
+  return pos
+
+private def sameProjection (pos : UD.UPOS) (tree : Tree) : Bool :=
+  coordinationProjection? tree == some pos
 
 private def isAdjunct (tree : Tree) : Bool :=
   match tree.value with
@@ -24,22 +28,24 @@ private def attachedPunctuation (tree : Tree) : Bool :=
   | .terminal cat _ => cat.linguistic == some (.lex .PUNCT) && cat.dependency == some .punct
   | _ => false
 
--- A coordinated bare verb is a predicate occurrence, but it is not a
--- predicate group and cannot itself be searched for eligible siblings.
-private def lexicalPredicate (tree : Tree) : Bool :=
+-- A lexical member is an occurrence, not a projection group.
+private def lexicalMember (pos : UD.UPOS) (tree : Tree) : Bool :=
   match tree.value with
-  | .terminal cat _ => cat.linguistic == some (.lex .VERB)
+  | .terminal cat _ => cat.linguistic == some (.lex pos) ||
+      (pos == .NOUN && cat.linguistic == some (.lex .PROPN))
   | _ => false
 
-private def predicateMembers (tree : Tree) : Option (List Nat) := do
-  if !predicateProjection tree then none else
+/-- Read actual direct conjuncts of a nominal or predicate projection;
+compound nominal modifiers and merely adjacent words are not members. -/
+def Tree.coordinationMembers (tree : Tree) : Option (List Nat) := do
+  let pos ← coordinationProjection? tree
   let members := tree.children.zipIdx.filter fun (part, _) =>
     match part.value with
       | .terminal cat _ => cat.linguistic != some (.lex .CCONJ) && cat.linguistic != some (.lex .PUNCT)
       | _ => true
   match members with
   | (first, i) :: second :: rest =>
-    let checkMember := if predicateProjection first then predicateProjection else lexicalPredicate
+    let checkMember := fun part => sameProjection pos part || lexicalMember pos part
     if checkMember first && first.value.cat.dependency.isNone &&
         (second :: rest).all (fun (part, _) =>
           checkMember part && part.value.cat.dependency == some .conj) then
@@ -47,18 +53,18 @@ private def predicateMembers (tree : Tree) : Option (List Nat) := do
     else none
   | _ => none
 
-/-- Examine a single predicate parent. Only a run of explicit adjunct siblings,
-separated by attached punctuation at most, directly before an explicit predicate group
+/-- Examine a single nominal or predicate parent. Only a run of explicit adjunct siblings,
+separated by attached punctuation at most, directly before an explicit coordination group
 is eligible. Group attachment is retained for non-distributive or undecided
 readings; only a supplied distributive reading reaches individual conjuncts.
 This records syntax paths, not evidence of any legal condition or permission. -/
 private def Tree.directSharedAdjunctAttachments (parent : Tree) : List SharedAdjunctAttachment :=
-  if !predicateProjection parent then [] else
+  if (coordinationProjection? parent).isNone then [] else
   let children := parent.children.zipIdx.filter (fun (part, _) => !attachedPunctuation part)
   (children.foldl (fun (pending, edges) (part, i) =>
     if isAdjunct part then (pending ++ [(part, i)], edges)
     else
-      let newEdges := match predicateMembers part with
+      let newEdges := match Tree.coordinationMembers part with
         | none => []
         | some members => pending.flatMap fun (adjunct, j) =>
           let mode := (adjunct.value.cat.review.map (·.adjunctDistribution)).getD .unresolved

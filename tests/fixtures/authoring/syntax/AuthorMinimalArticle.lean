@@ -3158,6 +3158,42 @@ formalized_article nestedQualifierRejected retained_from .enacted2020 where
         | NOUN "type" .compound => model modifier : ObjectId := ⟨"fixture.modifier"⟩ => { explanation := "Not a separate input." }
         | NOUN "body", { explanation := "Whole term.", value := .term wrongQualifier.qualified }
 
+-- The same source-driven condition adapter applies to each actual nominal
+-- conjunct. Neither the case reader nor the author names a second collection.
+formalized_article sharedNominalQualificationFixture retained_from .enacted2020 where
+  | S qualifiedMembers source 80 "1"
+    | VERB
+      | VERB "protect" => model action : ObjectId := ⟨"fixture.protect"⟩ => { explanation := "Effect." }
+      | NOUN model rule := qualifiedMembers.action
+        | ADJ .adjunction condition qualified, { description := "Shared restriction.", adjunctDistribution := .distributive }
+          | ADJ "eligible" => model qualified : ObjectId := ⟨"fixture.eligible"⟩ => { explanation := "Restriction." }
+        | NOUN as members
+          | NOUN "A" => model first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
+          | CCONJ "and"
+          | NOUN "B" .conj => model second : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Second." }
+
+#guard
+  let field := clause_field qualifiedMembers.model.Shape.rule
+  let facts := fun condition member =>
+    if condition != qualifiedMembers.qualified then FactStatus.negated
+    else if member == qualifiedMembers.first then .established else .undetermined
+  let answer := qualifiedMembers.syntax.queryQualifiedMembers qualifiedMembers.model field .established facts
+  answer.toOption == some [(qualifiedMembers.action, qualifiedMembers.first, .established),
+    (qualifiedMembers.action, qualifiedMembers.second, .undetermined)]
+
+#guard
+  let field := clause_field qualifiedMembers.model.Shape.rule
+  let tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := qualifiedMembers.syntax
+  let collective : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := tree.fold fun label children =>
+    match label with
+    | .phrase cat kind => RoseTree.node
+        (.phrase { cat with note := cat.note.map fun note =>
+          { note with adjunctDistribution := .collective } } kind) children
+    | _ => RoseTree.node label children
+  match collective.queryQualifiedMembers qualifiedMembers.model field .established (fun _ _ => .established) with
+  | .error .invalidScope => true
+  | _ => false
+
 end WholePhraseConditions
 
 end CnLaw.MovingCitation
