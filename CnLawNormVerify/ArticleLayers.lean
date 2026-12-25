@@ -342,6 +342,7 @@ private def modelInventory (f : FileMap) (command : Syntax) : Array Json := Id.r
       let line := (f.toPosition (node.getPos?.getD ⟨0⟩)).line
       results := results.push (Json.mkObj [
         ("line", toJson line), ("owner", toJson owner.toString), ("model", toJson name.toString),
+        ("sentence", toJson sentence[2].getId.toString),
         ("localBindings", toJson features.localBindings), ("caseAnalysis", toJson features.caseAnalysis),
         ("functionArrows", toJson arrows), ("lambda", toJson features.lambda),
         ("collection", toJson features.collection), ("record", toJson features.record),

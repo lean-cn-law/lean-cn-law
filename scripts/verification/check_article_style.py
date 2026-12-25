@@ -137,6 +137,46 @@ def new_manual_models(before, after):
             yield row
 
 
+def changed_typed_models(before, after):
+    """Compare every authored binding, including simple aliases."""
+    def key(row):
+        return (row["owner"], row["model"],
+                json.dumps(row["key"], ensure_ascii=False, separators=(",", ":")))
+    existing = Counter(key(row) for row in before.get("modelInventory", []))
+    for row in after.get("modelInventory", []):
+        k = key(row)
+        if existing[k]:
+            existing[k] -= 1
+        else:
+            yield row
+
+
+def typed_source_query_probe(rows):
+    if not rows:
+        return ""
+    def lean_name(parts):
+        name = "Lean.Name.anonymous"
+        for part in parts:
+            name = f"(Lean.Name.str {name} {json.dumps(part, ensure_ascii=False)})"
+        return name
+
+    targets = []
+    for row in rows:
+        suffix = lean_name([*row["sentence"].split("."), *row["model"].split(".")])
+        targets.append(f"({suffix}, {row['line']})")
+    # Check actual elaborated declarations in the existing staged Lean pass.
+    # Only changed source bindings are matched; imported payloads do not enter
+    # the local tag state. A simple alias cannot hide a source-tree argument.
+    return ("\n\nrun_cmd do\n"
+            "  let env ← Lean.getEnv\n"
+            "  let names := CnLaw.Syntax.formalizedNodePayloadTag.ext.getState env |>.toList\n"
+            "  let wanted : List (Lean.Name × Nat) := [" + ", ".join(targets) + "]\n"
+            "  for (suffix, sourceLine) in wanted do\n"
+            "    for name in names do\n"
+            "      if suffix.isSuffixOf name && (← CnLaw.Syntax.sourceQueryConsumesTree name) then\n"
+            '        Lean.logError m!"manual source-tree query at original line {sourceLine}: {name}; use generated query"\n')
+
+
 DEPRECATION_KINDS = {
     "Lean.Linter.deprecatedAttr",
     "Lean.deprecatedModuleExt",
@@ -145,10 +185,14 @@ DEPRECATION_KINDS = {
 }
 
 
-def deprecation_errors(path, candidate, env):
+def deprecation_errors(path, candidate, env, typed_models=()):
     # Lake builds the candidate's imports; Lean elaborates the staged bytes.
     # Only diagnostics for the candidate count, never warnings emitted while
     # building its dependencies.
+    probe = typed_source_query_probe(typed_models)
+    if probe:
+        with candidate.open("a", encoding="utf-8") as handle:
+            handle.write(probe)
     output = subprocess.run(
         ["lake", "lean", str(candidate), "--", "--json",
          "-Dlinter.deprecated=true", "-Dlinter.deprecated.syntax=true",
@@ -245,7 +289,10 @@ def main():
             return 1
 
         def audit(entry):
-            return deprecation_errors(*entry, parser_environment)
+            path, candidate = entry
+            baseline = documents.get(str(baselines.get(path)), {})
+            changed = list(changed_typed_models(baseline, documents[str(candidate)]))
+            return deprecation_errors(path, candidate, parser_environment, changed)
 
         if len(inputs) > 1:
             # Build shared dependencies once before overlapping read-only elaboration

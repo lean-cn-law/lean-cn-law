@@ -7584,13 +7584,14 @@ private def sourceQueryHasInstant (declaration : Name) : Lean.Elab.Command.Comma
 
 /-- This is a semantic classification of the elaborated function type,
 not a test for an author spelling or name. -/
-private def sourceQueryConsumesTree (declaration : Name) : Lean.Elab.Command.CommandElabM Bool := do
+def sourceQueryConsumesTree (declaration : Name) : Lean.Elab.Command.CommandElabM Bool := do
   let info ← Lean.getConstInfo declaration
   Lean.Elab.Command.liftTermElabM do
-    let type ← Lean.Meta.whnf info.type
-    let .forallE _ domain _ _ := type | return false
     let actual ← Lean.Elab.Term.elabTerm (← `(ClauseTree CnLaw.LegalModel.ReviewTypeBinding)) none
-    Lean.Meta.isDefEq domain actual
+    Lean.Meta.forallTelescopeReducing info.type fun arguments _ => do
+      for argument in arguments do
+        if ← Lean.Meta.isDefEq (← Lean.Meta.inferType argument) actual then return true
+      return false
 
 /-- The name and source occurrence are generated from the actual declared
 payload. A time family is instantiated only by the query caller. -/

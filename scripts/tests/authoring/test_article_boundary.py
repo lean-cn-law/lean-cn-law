@@ -54,6 +54,35 @@ class ArticleBoundary(unittest.TestCase):
             fixture.write_text("import CnLaw.Kernel.Normative.RulePair\n", encoding="utf-8")
             self.assertEqual(deprecation_errors("Example.lean", fixture, os.environ), [])
 
+    def test_typed_query_alias_cannot_escape_existing_gate(self):
+        binding = {"owner": "article.sentence", "sentence": "sentence",
+                   "model": "queryAlias", "key": ["alias"], "line": 7}
+        before = {"modelInventory": [binding]}
+        self.assertEqual(list(check_article_style.changed_typed_models(before, before)), [])
+        changed = dict(binding, key=["changed"])
+        self.assertEqual(list(check_article_style.changed_typed_models(before,
+            {"modelInventory": [changed]})), [changed])
+        with tempfile.TemporaryDirectory() as folder:
+            candidate = Path(folder) / "TypedModel.lean"
+            source = (
+                "import CnLaw.Syntax.Article\n"
+                "open CnLaw.Syntax CnLaw.LegalModel\n"
+                "abbrev RealTree := ClauseTree ReviewTypeBinding\n"
+                "def rawQuery (_ : Nat) (_ : RealTree) : Nat := 1\n"
+                "@[formalized_node_payload] def audit.sentence.queryAlias := rawQuery\n"
+                "@[formalized_node_payload] def audit.sentence.plain : Nat := 2\n"
+            )
+            candidate.write_text(source, encoding="utf-8")
+            failures = check_article_style.deprecation_errors(
+                "TypedModel.lean", candidate, os.environ,
+                [binding, dict(binding, model="plain")])
+            self.assertEqual(len(failures), 1, failures)
+            self.assertIn("manual source-tree query at original line 7", failures[0])
+            self.assertIn("audit.sentence.queryAlias", failures[0])
+            candidate.write_text(source, encoding="utf-8")
+            self.assertEqual(check_article_style.deprecation_errors(
+                "TypedModel.lean", candidate, os.environ, []), [])
+
     def test_collection_link_stays_on_its_direct_parent(self):
         fixture = ROOT / "tests/fixtures/authoring/syntax/AuthorMinimalArticle.lean"
         source = fixture.read_text(encoding="utf8")
