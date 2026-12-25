@@ -16,25 +16,29 @@ namespace CnLaw.Semantics.Economic.MarketRegulation.AbuseAndConcentrationReview
 
 open CnLaw CnLaw.Organization
 
-/-- 第 22 条第 1 款：具有市场支配地位、实施法定列举滥用行为且无正当理由时，第22条第1款禁令成立；第（七）项由执法机构认定，属开放列举。 -/
-@[legal_model] def art22AbuseBar : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
+/-- 第 22 条第 1 款：具有市场支配地位并实施法定列举滥用行为时，第（一）、（七）项不以“无正当理由”为要件直接触发禁令，第（二）至（六）项须同时无正当理由方触发禁令；第（七）项由执法机构认定，属开放列举。 -/
+@[legal_model] def art22AbuseBar :
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_05_041", "2022-08-01"⟩ 22 "1"
        "禁止具有市场支配地位的经营者从事下列滥用市场支配地位的行为："
      methods := [.literal, .systematic]
-     conclusion := "具有市场支配地位、实施法定列举滥用行为且无正当理由时，第22条第1款禁令成立；第（七）项由执法机构认定，属开放列举。"
-     scopeNote := "禁止规范以被禁事实成立为触发，不取反倒置；正当理由未核时禁令状态保持未定，不编码为不禁止。第（七）项具体行为须由国务院反垄断执法机构另行认定，本模型不臆断穷尽。"
-     externalFacts := ["经营者是否具有市场支配地位、是否实施第22条第1款列举或第（七）项认定行为、有无正当理由"] },
-   fun dominance listedAbuse justification => (dominance.and listedAbuse).and justification.not⟩
+     conclusion := "具有市场支配地位并实施法定列举滥用行为时，第（一）、（七）项直接触发第22条第1款禁令；第（二）至（六）项须同时无正当理由方触发禁令；第（七）项由执法机构认定，属开放列举。"
+     scopeNote := "禁止规范以被禁事实成立为触发，不取反倒置；仅第（二）至（六）项包含“没有正当理由”要件，第（一）、（七）项不增设原文之外的正当理由抗辩；第（二）至（六）项正当理由未核时禁令状态保持未定，不编码为不禁止。第（七）项具体行为须由国务院反垄断执法机构另行认定，本模型不臆断穷尽。"
+     externalFacts := ["经营者是否具有市场支配地位、是否实施第（一）项或第（七）项行为（无正当理由要件）、是否实施第（二）至（六）项行为、第（二）至（六）项下有无正当理由"] },
+   fun dominance unconditionalAbuse justificationDefensibleAbuse justification =>
+     dominance.and (unconditionalAbuse.or (justificationDefensibleAbuse.and justification.not))⟩
 
-/-- 第 22 条第 2 款：利用数据、算法、技术或平台规则实施前款滥用行为，须同时具备支配地位、平台手段与前款滥用要件。 -/
-@[legal_model] def art22AlgorithmBar : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
+/-- 第 22 条第 2 款：利用数据、算法、技术或平台规则实施前款滥用行为，须同时具备支配地位、平台手段与前款对应列举项要件（第（一）、（七）项不含正当理由抗辩，第（二）至（六）项须无正当理由）。 -/
+@[legal_model] def art22AlgorithmBar :
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_05_041", "2022-08-01"⟩ 22 "2"
        "具有市场支配地位的经营者不得利用数据和算法、技术以及平台规则等从事前款规定的滥用市场支配地位的行为。"
      methods := [.literal, .systematic]
-     conclusion := "利用数据、算法、技术或平台规则实施前款滥用行为，须同时具备支配地位、平台手段与前款滥用要件。"
-     scopeNote := "本款为第1款的手段加重列举，平台手段是必要要件而非独立禁令；「等」为开放列举，具体手段由外部核定。"
-     externalFacts := ["是否利用数据和算法、技术、平台规则等手段、前款滥用行为与正当理由认定"] },
-   fun dominance platformUse listedAbuse justification => (dominance.and (platformUse.and listedAbuse)).and justification.not⟩
+     conclusion := "利用数据、算法、技术或平台规则实施前款滥用行为，须同时具备支配地位、平台手段与前款对应列举项要件（仅第（二）至（六）项须无正当理由）。"
+     scopeNote := "本款为第1款的手段加重列举，平台手段是必要要件而非独立禁令；是否含正当理由要件严格沿用第1款第（一）（七）项与第（二）至（六）项的法定区分；「等」为开放列举，具体手段由外部核定。"
+     externalFacts := ["经营者是否具有市场支配地位、是否利用数据和算法、技术、平台规则等手段、是否实施第1款第（一）（七）项行为、是否实施第1款第（二）至（六）项行为及该项下有无正当理由"] },
+   fun dominance platformUse unconditionalAbuse justificationDefensibleAbuse justification =>
+     dominance.and (platformUse.and (unconditionalAbuse.or (justificationDefensibleAbuse.and justification.not)))⟩
 
 /-- 第 22 条第 3 款：相关市场内控制交易条件与阻碍影响进入能力两项择一成立，结合相关市场限定方满足支配地位定义要件。 -/
 @[legal_model] def art22DominanceDefinition : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
@@ -206,15 +210,15 @@ open CnLaw CnLaw.Organization
      externalFacts := ["是否已作出不实施进一步审查决定、初步审查是否逾期未作决定"] },
    fun noFurtherReview overdue => noFurtherReview.or overdue⟩
 
-/-- 第 31 条第 1 款：决定实施进一步审查后，九十日基准期与最长六十日延长期共同构成进一步审查法定期限。 -/
+/-- 第 31 条第 1 款：决定实施进一步审查后，自决定之日起九十日内为基准审查期限；依法书面通知延长且延长期不超过六十日的，合计审查期限为九十日加已批准延长期（最长一百五十日）。 -/
 @[legal_model] def art31FurtherReviewWindow : LegalModel (FactStatus → Nat → Nat → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_05_041", "2022-08-01"⟩ 31 "1"
        "国务院反垄断执法机构决定实施进一步审查的，应当自决定之日起九十日内审查完毕，作出是否禁止经营者集中的决定，并书面通知经营者。作出禁止经营者集中的决定，应当说明理由。"
      methods := [.literal, .systematic]
-     conclusion := "决定实施进一步审查后，九十日基准期与最长六十日延长期共同构成进一步审查法定期限。"
-     scopeNote := "延长期以符合第31条第2款情形并经书面通知为前提，前提是否成立由外部核定；本模型按整数日比较，不硬编码日历月年，禁止决定须说明理由属程序义务。"
-     externalFacts := ["是否决定实施进一步审查、自决定之日起经过的整数日数、依法批准的延长整数日数"] },
-   fun furtherReview baseDays extensionDays => if furtherReview = .established then (if baseDays ≤ 90 ∧ extensionDays ≤ 60 then .established else .negated) else .undetermined⟩
+     conclusion := "决定实施进一步审查后，自决定之日起九十日内为基准审查期限；依法书面通知延长且延长期不超过六十日的，合计审查期限为九十日加已批准延长期（最长一百五十日）。"
+     scopeNote := "延长期以符合第31条第2款情形并经书面通知为前提，批准延长期最长不超过六十日，合计期限上限为 90 + extensionDays（最长 150 日）；第32条中止计算期间不计入经过日数，由外部核定。本模型按整数日比较，不硬编码日历月年，禁止决定须说明理由属程序义务。"
+     externalFacts := ["是否决定实施进一步审查、自决定之日起经过的整数日数（不含依法中止计算期间）、依法书面通知批准的延长整数日数"] },
+   fun furtherReview elapsedDays extensionDays => if furtherReview = .established then (if extensionDays ≤ 60 ∧ elapsedDays ≤ 90 + extensionDays then .established else .negated) else .undetermined⟩
 
 /-- 第 31 条第 1 款：已进入进一步审查且处于审查期间时，经营者实施集中受禁止。 -/
 @[legal_model] def art31ReviewPeriodBar : LegalModel (FactStatus → FactStatus → FactStatus) :=
@@ -246,15 +250,18 @@ open CnLaw CnLaw.Organization
      externalFacts := ["进一步审查是否逾期、执法机构是否已作出禁止或不予禁止决定"] },
    fun overdue decisionMade => overdue.and decisionMade.not⟩
 
-/-- 第 32 条第 1 款：未按规定提交文件致审查无法进行、出现重大影响新情况新事实、或限制性条件需进一步评估且经营者提出中止请求，三类事由择一即满足中止计算期限的法定条件。 -/
-@[legal_model] def art32SuspensionGrounds : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
+/-- 第 32 条第 1 款：未按规定提交文件致审查无法进行、出现重大影响新情况新事实且不经核实将导致审查无法进行、或限制性条件需进一步评估且经营者提出中止请求，三类事由择一即满足中止计算期限的法定条件。 -/
+@[legal_model] def art32SuspensionGrounds :
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_05_041", "2022-08-01"⟩ 32 "1"
        "有下列情形之一的，国务院反垄断执法机构可以决定中止计算经营者集中的审查期限，并书面通知经营者："
      methods := [.literal, .systematic]
-     conclusion := "未按规定提交文件致审查无法进行、出现重大影响新情况新事实、或限制性条件需进一步评估且经营者提出中止请求，三类事由择一即满足中止计算期限的法定条件。"
-     scopeNote := "第三项须「进一步评估限制性条件」与「经营者提出中止请求」同时成立；「可以决定中止」属裁量授权并须书面通知，非自动中止。"
-     externalFacts := ["是否未按规定提交文件致审查无法进行、是否出现重大影响新情况新事实、是否需进一步评估限制性条件、经营者是否提出中止请求、是否书面通知"] },
-   fun missingMaterials newFacts conditionEvaluation suspensionRequest => (missingMaterials.or newFacts).or (conditionEvaluation.and suspensionRequest)⟩
+     conclusion := "未按规定提交文件致审查无法进行、出现重大影响新情况新事实且不经核实将导致审查无法进行、或限制性条件需进一步评估且经营者提出中止请求，三类事由择一即满足中止计算期限的法定条件。"
+     scopeNote := "第二项须「出现重大影响新情况新事实」与「不经核实将导致审查工作无法进行」同时成立，第三项须「进一步评估限制性条件」与「经营者提出中止请求」同时成立；「可以决定中止」属裁量授权并须书面通知，非自动中止。"
+     externalFacts := ["是否未按规定提交文件致审查无法进行、是否出现重大影响新情况新事实、不经核实是否将导致审查工作无法进行、是否需进一步评估限制性条件、经营者是否提出中止请求、是否书面通知"] },
+   fun missingMaterials newFacts reviewImpossibleWithoutVerification conditionEvaluation suspensionRequest =>
+     (missingMaterials.or (newFacts.and reviewImpossibleWithoutVerification)).or
+       (conditionEvaluation.and suspensionRequest)⟩
 
 /-- 第 32 条第 2 款：已中止计算审查期限且中止情形消除时，审查期限继续计算的羁束义务成立。 -/
 @[legal_model] def art32ClockResumption : LegalModel (FactStatus → FactStatus → FactStatus) :=
@@ -326,23 +333,51 @@ open CnLaw CnLaw.Organization
      externalFacts := ["是否属于外资并购境内企业或以其他方式参与经营者集中、是否涉及国家安全、国家有关规定的具体内容"] },
    fun foreignParticipation nationalSecurity => foreignParticipation.and nationalSecurity⟩
 
-/-- 第22条第1款禁令成立的充要条件为支配地位与列举滥用行为均已核定且正当理由被否定。 -/
-theorem art22_abuse_bar_iff (dominance listedAbuse justification : FactStatus) :
-    art22AbuseBar.expected dominance listedAbuse justification = .established ↔
-      dominance = .established ∧ listedAbuse = .established ∧ justification = .negated := by
-  cases dominance <;> cases listedAbuse <;> cases justification <;> decide
+/-- 第22条第1款禁令成立的充要条件：支配地位成立，且第（一）、（七）项行为成立（不论正当理由取值）或第（二）至（六）项行为成立且无正当理由。 -/
+theorem art22_abuse_bar_iff
+    (dominance unconditionalAbuse justificationDefensibleAbuse justification : FactStatus) :
+    art22AbuseBar.expected dominance unconditionalAbuse justificationDefensibleAbuse justification = .established ↔
+      dominance = .established ∧
+        (unconditionalAbuse = .established ∨
+          (justificationDefensibleAbuse = .established ∧ justification = .negated)) := by
+  cases dominance <;> cases unconditionalAbuse <;> cases justificationDefensibleAbuse <;> cases justification <;> decide
 
-/-- 支配地位或列举滥用行为任一被否定，或正当理由成立时，第22条第1款禁令明确不触发。 -/
-theorem art22_abuse_bar_negated_iff (dominance listedAbuse justification : FactStatus) :
-    art22AbuseBar.expected dominance listedAbuse justification = .negated ↔
-      dominance = .negated ∨ listedAbuse = .negated ∨ justification = .established := by
-  cases dominance <;> cases listedAbuse <;> cases justification <;> decide
+/-- 第22条第1款禁令明确不触发的充要条件：支配地位被否定，或第（一）、（七）项被否定且第（二）至（六）项被否定或有正当理由；第（一）、（七）项不因正当理由成立而被否定。 -/
+theorem art22_abuse_bar_negated_iff
+    (dominance unconditionalAbuse justificationDefensibleAbuse justification : FactStatus) :
+    art22AbuseBar.expected dominance unconditionalAbuse justificationDefensibleAbuse justification = .negated ↔
+      dominance = .negated ∨
+        (unconditionalAbuse = .negated ∧
+          (justificationDefensibleAbuse = .negated ∨ justification = .established)) := by
+  cases dominance <;> cases unconditionalAbuse <;> cases justificationDefensibleAbuse <;> cases justification <;> decide
 
-/-- 第22条第2款禁令成立须支配地位、平台手段与前款滥用同时成立且正当理由被否定。 -/
-theorem art22_algorithm_bar_iff (dominance platformUse listedAbuse justification : FactStatus) :
-    art22AlgorithmBar.expected dominance platformUse listedAbuse justification = .established ↔
-      dominance = .established ∧ platformUse = .established ∧ listedAbuse = .established ∧ justification = .negated := by
-  cases dominance <;> cases platformUse <;> cases listedAbuse <;> cases justification <;> decide
+/-- 第22条第2款禁令成立的充要条件：支配地位与平台手段成立，且第（一）、（七）项行为成立或第（二）至（六）项行为成立且无正当理由。 -/
+theorem art22_algorithm_bar_iff
+    (dominance platformUse unconditionalAbuse justificationDefensibleAbuse justification : FactStatus) :
+    art22AlgorithmBar.expected dominance platformUse unconditionalAbuse justificationDefensibleAbuse justification = .established ↔
+      dominance = .established ∧ platformUse = .established ∧
+        (unconditionalAbuse = .established ∨
+          (justificationDefensibleAbuse = .established ∧ justification = .negated)) := by
+  cases dominance <;> cases platformUse <;> cases unconditionalAbuse <;> cases justificationDefensibleAbuse <;> cases justification <;> decide
+
+/-- 第22条第2款禁令明确不触发的充要条件：支配地位或平台手段被否定，或第（一）、（七）项被否定且第（二）至（六）项被否定或有正当理由；未核事实保持未定不塌缩。 -/
+theorem art22_algorithm_bar_negated_iff
+    (dominance platformUse unconditionalAbuse justificationDefensibleAbuse justification : FactStatus) :
+    art22AlgorithmBar.expected dominance platformUse unconditionalAbuse justificationDefensibleAbuse justification = .negated ↔
+      dominance = .negated ∨ platformUse = .negated ∨
+        (unconditionalAbuse = .negated ∧
+          (justificationDefensibleAbuse = .negated ∨ justification = .established)) := by
+  cases dominance <;> cases platformUse <;> cases unconditionalAbuse <;> cases justificationDefensibleAbuse <;> cases justification <;> decide
+
+/-- 第22条第（一）、（七）项与第（二）至（六）项对照：正当理由成立时，第（一）、（七）项仍触发第1、2款禁令，第（二）至（六）项则不触发；正当理由未核时保持未定。 -/
+theorem art22_item1_vs_item2_justification_contrast :
+    art22AbuseBar.expected .established .established .negated .established = .established ∧
+    art22AbuseBar.expected .established .negated .established .established = .negated ∧
+    art22AbuseBar.expected .established .negated .established .undetermined = .undetermined ∧
+    art22AlgorithmBar.expected .established .established .established .negated .established = .established ∧
+    art22AlgorithmBar.expected .established .established .negated .established .established = .negated ∧
+    art22AlgorithmBar.expected .established .established .negated .established .undetermined = .undetermined := by
+  decide
 
 /-- 第22条第3款两项能力为择一关系：相关市场已核定时，任一能力成立即满足定义要件。 -/
 theorem art22_dominance_or_dominant (relevantMarket controlConditions entryBarrier : FactStatus) :
@@ -400,6 +435,8 @@ theorem art25_concentration_iff (merger equityOrAssetControl contractInfluence :
 theorem art27_half_inclusive_and_exemption :
     art27SingleControllerShare.expected 1 2 .established = .established ∧
     art27SingleControllerShare.expected 1 3 .established = .negated ∧
+    art27CommonOwnerShare.expected 1 2 .established = .established ∧
+    art27CommonOwnerShare.expected 1 3 .established = .negated ∧
     art27ExemptionPermission.expected .established .negated = .established ∧
     art27ExemptionPermission.expected .negated .negated = .negated := by
   decide
@@ -447,13 +484,36 @@ theorem art30_clearance_iff (noFurtherReview overdue : FactStatus) :
       noFurtherReview = .established ∨ overdue = .established := by
   cases noFurtherReview <;> cases overdue <;> decide
 
-/-- 第31条进一步审查期限以九十日基准加最长六十日延长为界，超任一边界即不成立。 -/
+/-- 第31条进一步审查期限边界见证：未延长时以九十日为界；依法延长 30 日时第 100、120 日仍在期限内、第 121 日超期；延长满 60 日时第 91、150 日仍在期限内、第 151 日超期；延长期超过 60 日不合法。 -/
 theorem art31_review_window :
-    art31FurtherReviewWindow.expected .established 90 60 = .established ∧
+    art31FurtherReviewWindow.expected .established 90 0 = .established ∧
     art31FurtherReviewWindow.expected .established 91 0 = .negated ∧
+    art31FurtherReviewWindow.expected .established 100 30 = .established ∧
+    art31FurtherReviewWindow.expected .established 120 30 = .established ∧
+    art31FurtherReviewWindow.expected .established 121 30 = .negated ∧
+    art31FurtherReviewWindow.expected .established 91 60 = .established ∧
+    art31FurtherReviewWindow.expected .established 150 60 = .established ∧
+    art31FurtherReviewWindow.expected .established 151 60 = .negated ∧
     art31FurtherReviewWindow.expected .established 0 61 = .negated ∧
     art31FurtherReviewWindow.expected .undetermined 10 0 = .undetermined := by
   decide
+
+/-- 第31条进一步审查期限在法定窗口内的全称充要条件：已决定进一步审查、延长期不超过 60 日且经过日数不超过 90 + extensionDays。 -/
+theorem art31_review_window_iff (furtherReview : FactStatus) (elapsedDays extensionDays : Nat) :
+    art31FurtherReviewWindow.expected furtherReview elapsedDays extensionDays = .established ↔
+      furtherReview = .established ∧ extensionDays ≤ 60 ∧ elapsedDays ≤ 90 + extensionDays := by
+  cases furtherReview <;> simp [art31FurtherReviewWindow] <;> by_cases h1 : extensionDays ≤ 60 <;> by_cases h2 : elapsedDays ≤ 90 + extensionDays <;> simp [h1, h2]
+
+/-- 第31条进一步审查期限超界或延长期越权的全称充要条件。 -/
+theorem art31_review_window_negated_iff (furtherReview : FactStatus) (elapsedDays extensionDays : Nat) :
+    art31FurtherReviewWindow.expected furtherReview elapsedDays extensionDays = .negated ↔
+      furtherReview = .established ∧ (extensionDays > 60 ∨ elapsedDays > 90 + extensionDays) := by
+  cases furtherReview <;> simp [art31FurtherReviewWindow]
+  by_cases h1 : extensionDays ≤ 60
+  · by_cases h2 : elapsedDays ≤ 90 + extensionDays
+    · simp [h1]; omega
+    · simp [h1]; omega
+  · simp [h1]; omega
 
 /-- 第31条审查期间禁令成立的充要条件为已进入进一步审查且仍处于审查期间。 -/
 theorem art31_review_period_bar_iff (furtherReview underReview : FactStatus) :
@@ -473,12 +533,21 @@ theorem art31_clearance_iff (overdue decisionMade : FactStatus) :
       overdue = .established ∧ decisionMade = .negated := by
   cases overdue <;> cases decisionMade <;> decide
 
-/-- 第32条第（三）项中限制性条件进一步评估与经营者中止请求须同时成立，单项成立不触发该项中止事由。 -/
-theorem art32_suspension_third_ground_conjunction (missingMaterials newFacts conditionEvaluation suspensionRequest : FactStatus) :
-    art32SuspensionGrounds.expected missingMaterials newFacts conditionEvaluation suspensionRequest = .established ↔
-      missingMaterials = .established ∨ newFacts = .established ∨
+/-- 第32条第1款三类中止事由全称充要条件：第（二）项须重大新情况新事实与不经核实致审查无法进行同时成立，第（三）项须限制性条件评估与经营者中止请求同时成立。 -/
+theorem art32_suspension_third_ground_conjunction
+    (missingMaterials newFacts reviewImpossibleWithoutVerification conditionEvaluation suspensionRequest : FactStatus) :
+    art32SuspensionGrounds.expected missingMaterials newFacts reviewImpossibleWithoutVerification conditionEvaluation suspensionRequest = .established ↔
+      missingMaterials = .established ∨
+        (newFacts = .established ∧ reviewImpossibleWithoutVerification = .established) ∨
         (conditionEvaluation = .established ∧ suspensionRequest = .established) := by
-  cases missingMaterials <;> cases newFacts <;> cases conditionEvaluation <;> cases suspensionRequest <;> decide
+  cases missingMaterials <;> cases newFacts <;> cases reviewImpossibleWithoutVerification <;> cases conditionEvaluation <;> cases suspensionRequest <;> decide
+
+/-- 第32条第（二）项对照：仅有重大新情况新事实但仍可继续审查时（其他事由否定）不触发中止；是否致审查无法进行未核时保持未定。 -/
+theorem art32_suspension_second_ground_requires_impossibility :
+    art32SuspensionGrounds.expected .negated .established .negated .negated .negated = .negated ∧
+    art32SuspensionGrounds.expected .negated .established .undetermined .negated .negated = .undetermined ∧
+    art32SuspensionGrounds.expected .negated .established .established .negated .negated = .established := by
+  decide
 
 /-- 第32条第2款审查期限继续计算义务成立的充要条件为已中止且中止情形已消除。 -/
 theorem art32_clock_resumption_iff (suspended causeRemoved : FactStatus) :
@@ -517,23 +586,33 @@ theorem art36_publication_iff (prohibitionDecision conditionsDecision : FactStat
       prohibitionDecision = .established ∨ conditionsDecision = .established := by
   cases prohibitionDecision <;> cases conditionsDecision <;> decide
 
-/-- 全部模型法源条号与对应法条逐字一致，未发生条号漂移。 -/
+/-- 全部 31 个模型法源条号与对应法条逐字一致，未发生条号漂移。 -/
 theorem source_provisions_verified :
     art22AbuseBar.provision.article = ArticleId.ordinary 22 ∧
     art22AlgorithmBar.provision.article = ArticleId.ordinary 22 ∧
     art22DominanceDefinition.provision.article = ArticleId.ordinary 22 ∧
     art23StatutoryBases.provision.article = ArticleId.ordinary 23 ∧
     art24SingleHalf.provision.article = ArticleId.ordinary 24 ∧
+    art24PairTwoThirds.provision.article = ArticleId.ordinary 24 ∧
+    art24TripleThreeQuarters.provision.article = ArticleId.ordinary 24 ∧
     art24SmallShareExclusion.provision.article = ArticleId.ordinary 24 ∧
     art24Rebuttal.provision.article = ArticleId.ordinary 24 ∧
     art25ConcentrationForm.provision.article = ArticleId.ordinary 25 ∧
     art27SingleControllerShare.provision.article = ArticleId.ordinary 27 ∧
+    art27CommonOwnerShare.provision.article = ArticleId.ordinary 27 ∧
     art27ExemptionPermission.provision.article = ArticleId.ordinary 27 ∧
     art28FilingMaterials.provision.article = ArticleId.ordinary 28 ∧
+    art28ApplicationContent.provision.article = ArticleId.ordinary 28 ∧
     art29DeemedUnfiled.provision.article = ArticleId.ordinary 29 ∧
+    art30WithinThirtyDays.provision.article = ArticleId.ordinary 30 ∧
     art30PreDecisionBar.provision.article = ArticleId.ordinary 30 ∧
+    art30Clearance.provision.article = ArticleId.ordinary 30 ∧
+    art31FurtherReviewWindow.provision.article = ArticleId.ordinary 31 ∧
     art31ReviewPeriodBar.provision.article = ArticleId.ordinary 31 ∧
+    art31ExtensionGrounds.provision.article = ArticleId.ordinary 31 ∧
+    art31Clearance.provision.article = ArticleId.ordinary 31 ∧
     art32SuspensionGrounds.provision.article = ArticleId.ordinary 32 ∧
+    art32ClockResumption.provision.article = ArticleId.ordinary 32 ∧
     art33ReviewFactors.provision.article = ArticleId.ordinary 33 ∧
     art34ProhibitionDuty.provision.article = ArticleId.ordinary 34 ∧
     art34NonProhibitionPermission.provision.article = ArticleId.ordinary 34 ∧

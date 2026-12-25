@@ -21,6 +21,18 @@
     "law_id": "cn_05_041",
     "article": "22",
     "module": "CnLaw.Semantics.Economic.MarketRegulation.AbuseAndConcentrationReview",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AbuseAndConcentrationReview.art22_algorithm_bar_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AbuseAndConcentrationReview",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AbuseAndConcentrationReview.art22_item1_vs_item2_justification_contrast"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AbuseAndConcentrationReview",
     "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AbuseAndConcentrationReview.art22_dominance_or_dominant"
   },
   {
@@ -123,6 +135,18 @@
     "law_id": "cn_05_041",
     "article": "31",
     "module": "CnLaw.Semantics.Economic.MarketRegulation.AbuseAndConcentrationReview",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AbuseAndConcentrationReview.art31_review_window_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AbuseAndConcentrationReview",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AbuseAndConcentrationReview.art31_review_window_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AbuseAndConcentrationReview",
     "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AbuseAndConcentrationReview.art31_review_period_bar_iff"
   },
   {
@@ -142,6 +166,12 @@
     "article": "32",
     "module": "CnLaw.Semantics.Economic.MarketRegulation.AbuseAndConcentrationReview",
     "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AbuseAndConcentrationReview.art32_suspension_third_ground_conjunction"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AbuseAndConcentrationReview",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AbuseAndConcentrationReview.art32_suspension_second_ground_requires_impossibility"
   },
   {
     "law_id": "cn_05_041",
