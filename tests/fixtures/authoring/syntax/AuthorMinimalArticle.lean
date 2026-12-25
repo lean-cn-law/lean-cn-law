@@ -2983,6 +2983,31 @@ formalized_article typedChanging retained_from .enacted2020 where
 #guard (typedMembers.modelAt .enacted2020).any fun result => result.expected == ([1,2] : List Int)
 #guard (typedMembers.modelAt .amended2021).any fun result => result.expected == ([1,2,3] : List Int)
 
+#guard
+  match typedMembers.queryAt .enacted2020, typedMembers.queryAt .amended2021 with
+  | some early, some later =>
+    (early.evaluate SourceModelCase.selected).toOption.any
+      (fun model => model.expected == ([1,2] : List Int) &&
+        model.reading.source.provision.edition == "2020-01-01") &&
+    (later.evaluate SourceModelCase.selected).toOption.any
+      (fun model => model.expected == ([1,2,3] : List Int) &&
+        model.reading.source.provision.edition == "2021-01-01") &&
+    (({ early with tree := later.tree }).evaluate SourceModelCase.selected).isOk == false
+  | _, _ => false
+
+#guard
+  match subjectItem.queryAt .enacted2020, subjectItem.queryAt .amended2021 with
+  | some early, some later =>
+    early.reading.source.provision.paragraph == "2" &&
+    later.reading.source.provision.paragraph == "1" &&
+    (({ early with value := later.value }).evaluate SourceModelCase.selected).isOk == false
+  | _, _ => false
+
+#guard
+  (RetainedSource.declaredQueryAt? ``typedMembers.modelAt articleEditionDefaults.family
+    [.enacted2020] typedMembers.retainedSource typedMembers.retainedSyntax .amended2021).isNone
+
+
 
 -- Apposition is an ordinary typed direct dependent. A grammatical
 -- introducer never becomes another model; the selected conjuncts do.

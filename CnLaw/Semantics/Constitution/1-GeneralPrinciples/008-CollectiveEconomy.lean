@@ -845,6 +845,27 @@ private def ruralPrinting (e : Edition) : Nat :=
     examples.eraseDups.length == 4 && isOpen && forms == ruralCooperatives.forms &&
     category == EconomicSystem.publicOwnershipFoundation.collectiveOwnership
 
+-- The generated query selects the same typed legal model and the
+-- requested edition, even when two editions print identical words.
+#guard editions.all fun edition =>
+  match ruralCooperatives.queryAt edition, ruralCooperatives.modelAt edition with
+  | some query, some model =>
+    match query.evaluate SourceModelCase.selected with
+    | .ok selected =>
+      selected.reading.source == model.reading.source &&
+      selected.expected == model.expected &&
+      String.join (query.tree.components.map (·.text)) == selected.reading.source.quotation
+    | .error _ => false
+  | _, _ => false
+
+#guard
+  match ruralCooperatives.queryAt .enacted1982, ruralCooperatives.queryAt .amended1988 with
+  | some first, some second =>
+    first.reading.source.provision.edition == "1982-12-04" &&
+    second.reading.source.provision.edition == "1988-04-12" &&
+    first.reading.source.quotation == second.reading.source.quotation
+  | _, _ => false
+
 -- 「其他」限定后面的合作经济，不能挂在公社、合作社一侧。
 #guard ["1982-12-04", "1988-04-12"].all fun date =>
   ((paragraphOne date)[0]?).any fun row =>

@@ -711,6 +711,12 @@ def SourceQuery.model (query : SourceQuery Component Value) : LegalModel Value :
 def SourceQuery.field (query : SourceQuery Component Value) : ClauseField Value Value :=
   ⟨query.name, id⟩
 
+/-- An edition query exposes the actual selected typed model and its
+reading, not a separate copy of the base edition's expected value. -/
+def SourceQuery.forModel (tree : ClauseTree Component) (name : Lean.Name)
+    (model : LegalModel Value) : SourceQuery Component (LegalModel Value) :=
+  ⟨tree, model.reading, name, model⟩
+
 namespace ClauseTree
 
 def word (component : SourceComponent Component) : ClauseTree Component :=
@@ -2047,17 +2053,35 @@ def RetainedSource.baseParagraph {Edition : Type} (_ : CnLaw.Edition.Family Edit
 
 /-- A model query uses the selected node and authored reading. It does not
 construct a review projection or compare the text with an archive. -/
+private def RetainedSource.declaredSelection? {Edition Value : Type} {Component : Type u}
+    [DecidableEq Edition] (family : CnLaw.Edition.Family Edition) (editions : List Edition)
+    (source : RetainedSource Edition Component Value) (syntaxAt : RetainedNode Edition Component)
+    (edition : Edition) : Option (ClauseTree Component × LegalModel Value) :=
+  match (syntaxAt edition).join, source.readingAt edition with
+  | some tree, some reading =>
+    if editions.contains edition && Versioned.namedProjectionMatches family reading edition then
+      match source.evaluate edition tree with
+      | some value => some (tree, ⟨reading, value⟩)
+      | none => none
+    else none
+  | _, _ => none
+
 def RetainedSource.declaredModelAt? {Edition Value : Type} {Component : Type u}
-    [DecidableEq Edition] (family : CnLaw.Edition.Family Edition) (editions : List Edition) (source : RetainedSource Edition Component Value)
-    (syntaxAt : RetainedNode Edition Component) (edition : Edition) : Option (LegalModel Value) :=
-  match (syntaxAt edition).join with
-  | none => none
-  | some tree => do
-    guard (editions.contains edition)
-    let reading ← source.readingAt edition
-    guard (Versioned.namedProjectionMatches family reading edition)
-    let value ← source.evaluate edition tree
-    return ⟨reading, value⟩
+    [DecidableEq Edition] (family : CnLaw.Edition.Family Edition) (editions : List Edition)
+    (source : RetainedSource Edition Component Value) (syntaxAt : RetainedNode Edition Component)
+    (edition : Edition) : Option (LegalModel Value) :=
+  (source.declaredSelection? family editions syntaxAt edition).map Prod.snd
+
+/-- Both model access and generated queries consume the same edition
+selection, including its actual typed tree and printed source. -/
+def RetainedSource.declaredQueryAt? {Edition Value : Type} {Component : Type u}
+    [DecidableEq Edition] (name : Lean.Name) (family : CnLaw.Edition.Family Edition)
+    (editions : List Edition) (source : RetainedSource Edition Component Value)
+    (syntaxAt : RetainedNode Edition Component) (edition : Edition) :
+    Option (SourceQuery Component (LegalModel Value)) := do
+  let (tree, model) ← source.declaredSelection? family editions syntaxAt edition
+  return SourceQuery.forModel tree name model
+
 
 def ArticleSentence.declaredViewBinding? {Edition Value : Type} {Component : Type u}
     [DecidableEq Edition] (key : Lean.Name) (family : CnLaw.Edition.Family Edition)
@@ -7488,6 +7512,10 @@ private def appendRetainedBinding (mapping authored history adapter : TSyntax `i
       ArticleSentence.atEdition? $key $history $mapping (ClauseTree.layout $authored) $adapter edition
         (fun _ => []) (fun source => ClauseTree.references source $authored)
         (ClauseTree.editionSubreadings $authored) (some $cached)))
+  let queryAt := mkIdentFrom mapping (mapping.getId.str "queryAt")
+  clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: edition-specific query from the selected model"]
+    def $queryAt := fun edition =>
+      (($history).ruleAt? edition).map (SourceQuery.forModel $authored ``$history)))
   let view ← `(fun edition => ($checked edition).map RetainedSentenceBinding.view)
   return (clauseCommands, view)
 
@@ -7515,6 +7543,9 @@ private def appendDeclaredSentence (mapping authored family : Ident)
     def $checked := ArticleSentence.declaredViewBinding? $key $family $editions $source $fixed))
   clauseCommands := clauseCommands.push (← `(
     def $modelAt := RetainedSource.declaredModelAt? $family $editions $source $fixed))
+  let queryAt := mkIdentFrom mapping (mapping.getId.str "queryAt")
+  clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: generated query at the exact printed edition"]
+    def $queryAt := RetainedSource.declaredQueryAt? ``$modelAt $family $editions $source $fixed))
   clauseCommands := clauseCommands.push (← `(
     @[legal_auxiliary "AI: edition review projected from the exact printed source"]
     def $view := fun edition => ($checked edition).map RetainedSentenceBinding.view))
@@ -7962,6 +7993,9 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
             clauseCommands := clauseCommands.push (← `(
               def $modelIn := fun edition =>
                 ArticleSentence.checkedRetainedModelAt $key $family $editions $retainedSource $retainedSyntax edition $coverage))
+          let queryAt := mkIdentFrom mapping (mapping.getId.str "queryAt")
+          clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: generated query for the actual retained edition tree"]
+            def $queryAt := RetainedSource.declaredQueryAt? ``$modelAt $family $editions $retainedSource $retainedSyntax))
           clauseCommands := clauseCommands.push (← `(
             def $view := fun edition => ($binding edition).map RetainedSentenceBinding.view))
           let occurrences := mkIdentFrom mapping (mapping.getId.str "termOccurrencesAt")
@@ -8174,7 +8208,7 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
       -- its actual source and existing model, without authored result wrappers.
       let sentenceQuery := mkIdentFrom mapping (mapping.getId.str "query")
       clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: generated sentence query entry"]
-        def $sentenceQuery := SourceQuery.mk $authored ($base).reading ``$model $base))
+        def $sentenceQuery := SourceQuery.forModel $authored ``$model $base))
       if mentionsBinding `syntaxCandidates authoredTree.raw then
         let key := quote mapping.getId
         clauseCommands := clauseCommands.push (← `(run_cmd validateSyntaxReferences $key $authored))

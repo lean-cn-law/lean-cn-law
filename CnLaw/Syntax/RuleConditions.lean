@@ -1505,6 +1505,20 @@ instance :
     if query.hasRuleSource then .ok (RelationClaims.inScopeAt query.value facts.evidence facts.action)
     else .error .invalidScope
 
+/-- A model question asks for the selected source model itself, before
+any case-specific facts are supplied. The same entry supports other
+typed structural and legal case evaluations. -/
+inductive SourceModelCase where
+  | selected
+
+instance : SourceQueryEvaluation.{u} (LegalModel Model) SourceModelCase
+    (Except ConditionError (LegalModel Model)) where
+  evaluate query
+    | .selected =>
+      if query.tree.matchesReading query.reading && query.value.reading.source == query.reading.source then
+        .ok query.value
+      else .error .invalidScope
+
 /-- The sentence's structural query exposes actual grammatical frames;
 the caller does not request a legal effect or choose source operands. -/
 inductive SourceStructureCase where
