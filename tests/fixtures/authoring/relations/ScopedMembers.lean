@@ -44,3 +44,36 @@ private def governors (tree : RoseTree (SelectedNode Nat)) : List Nat :=
     (fun spelling identity => spelling == identity) (fun _ _ => true)
     (.node {} [.node {} [owner "甲" "甲", member 1], .node {} [owner "乙" "乙", member 2]]) ==
   some [("甲", 1), ("乙", 2)]
+
+/-- The actual numbered source is resolved before selecting a typed operand.
+Printed labels are not authority for scope or order. -/
+private def sourceItem (address : CnLaw.LawSource.ArticlePosition) (label verb : String) :
+    ClauseTree CnLaw.LegalModel.ReviewTypeBinding :=
+  PhraseStructure.Tree.node {
+    linguistic := some (.lex .VERB)
+    note := some { description := "", sourceAddress := some (900, address) }
+  } [ClauseTree.writtenToken .PUNCT label, ClauseTree.writtenToken .VERB verb]
+
+private def sourceGroup (items : List (ClauseTree CnLaw.LegalModel.ReviewTypeBinding)) :=
+  ClauseTree.nativePhrase .VERB .projection [ClauseTree.writtenToken .VERB "exercise",
+    ClauseTree.nativePhrase .VERB .projection items]
+
+private def numberedSource := sourceGroup
+  [sourceItem (.sentence "1" 1 [1]) "(different label)" "first",
+   sourceItem (.sentence "1" 1 [2]) "" "second"]
+
+#guard (numberedSource.numberedItemsAt? ⟨[1]⟩).any fun items =>
+  items.map (fun (path, _, _) => path.toList) == [[1, 0], [1, 1]] &&
+  items.map (fun (_, label, _) => label) == ["(different label)", ""] &&
+  items.map (fun (_, _, item) => item.components.map (·.text)) ==
+    [["(different label)", "first"], ["", "second"]]
+#guard (numberedSource.numberedItemsAt? ⟨[]⟩).isNone
+#guard (numberedSource.numberedItemsAt? ⟨[0]⟩).isNone
+#guard ((sourceGroup [sourceItem (.sentence "1" 1 [1]) "(one)" "first",
+  sourceItem (.sentence "1" 1 [3]) "(two)" "second"]).numberedItemsAt? ⟨[1]⟩).isNone
+#guard ((sourceGroup [sourceItem (.sentence "1" 1 [1]) "(one)" "first",
+  sourceItem (.sentence "1" 1 [1]) "(two)" "second"]).numberedItemsAt? ⟨[1]⟩).isNone
+#guard ((sourceGroup [sourceItem (.sentence "1" 1 [1]) "(one)" "first",
+  sourceItem (.sentence "2" 1 [2]) "(two)" "second"]).numberedItemsAt? ⟨[1]⟩).isNone
+#guard ((sourceGroup [sourceItem (.sentence "1" 1 [3, 1]) "(one)" "first",
+  sourceItem (.sentence "1" 1 [4, 2]) "(two)" "second"]).numberedItemsAt? ⟨[1]⟩).isNone

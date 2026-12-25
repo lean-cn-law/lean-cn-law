@@ -1020,6 +1020,45 @@ class NumberedSentence (Context Operand : Type) (Value : outParam Type) where
   scopeNote : String
   evaluate : Context → List (String × RoseTree (SelectedNode Operand)) → Option Value
 
+/-- The sibling source addresses, not a typed operand shape or the displayed
+numbering token, determine the direct numbered items of a constituent. Both
+retained typed projections and direct source-frame readers use this check. -/
+private def numberedChildren? {Label : Type u} (parent : RoseTree Label)
+    (address : Label → Option (Nat × CnLaw.LawSource.ArticlePosition))
+    (display : Label → Option String) : Option (List (String × RoseTree Label)) :=
+  if parent.children.length ≤ 1 then none else do
+    let item (node : RoseTree Label) :
+        Option ((Nat × String × Nat × List Nat) × Nat × String × RoseTree Label) := do
+      let some (article, .sentence paragraph sentence path) := address node.value | none
+      let some number := path.getLast? | none
+      let label := match node.children.head? with
+        | some child => (display child.value).getD ""
+        | none => ""
+      return ((article, paragraph, sentence, path.dropLast), number, label, node)
+    let items ← parent.children.mapM item
+    let some (owner, _, _, _) := items.head? | none
+    if items.all (fun (actual, _, _, _) => actual == owner) &&
+        (items.map (fun (_, number, _, _) => number) == List.range' 1 items.length) then
+      return items.map (fun (_, _, label, node) => (label, node))
+    else none
+
+
+/-- Resolve the direct numbered children of the actual owning source node.
+Keep each original subtree and its exact occurrence for ordinary predicate,
+nominal, relation and condition readers; missing bindings are then checked
+by those readers rather than silently changing the numbered boundary. -/
+def ClauseTree.numberedItemsAt? (tree : ClauseTree Component) (path : GornAddress) :
+    Option (List (GornAddress × String × ClauseTree Component)) := do
+  let parent : ClauseTree Component ← tree.subtreeAt path
+  let items : List (String × ClauseTree Component) ← numberedChildren? parent
+    (fun (label : PhraseStructure.Tree.Label (ClauseCategory Component) (SourceComponent Component)) =>
+      label.cat.note.bind (·.sourceAddress))
+    (fun (label : PhraseStructure.Tree.Label (ClauseCategory Component) (SourceComponent Component)) => match label with
+      | .terminal cat word => if cat.linguistic == some (.lex .PUNCT) then some word.text else none
+      | _ => none)
+  return items.zipIdx.map (fun ((label, node), index) =>
+    (⟨path.toList ++ [index]⟩, label, node))
+
 /-- Preserve the actual item order and phrase boundaries for a typed collection.
 Readers identify words in the selected tree before this projection; punctuation
 and scopes come from that same tree. -/
@@ -1050,22 +1089,12 @@ def ClauseTree.numberedSelection (tree : ClauseTree Component)
         (child :: seen, pending)) ([], remaining)
       (RoseTree.node payload projected.reverse, rest)
   let (selected, []) := project members | none
-  let item (node : RoseTree (SelectedNode Value)) := do
-    let (article, .sentence paragraph sentence path) ← node.value.sourceAddress | none
-    let number ← path.getLast?
-    guard (node.subtrees.any (·.value.binding.isSome))
-    -- Leading punctuation is retained for display. Only the source address
-    -- identifies the item, including in an archive with no printed label.
-    let label := (node.children.head?.filter (·.value.isPunctuation)).map (·.value.spelling)
-    return ((article, paragraph, sentence, path.dropLast), number, label.getD "", node)
   let candidate := selected.subtrees.filterMap fun parent => do
-    guard (parent.children.length > 1)
-    let items ← parent.children.mapM item
-    let (owner, _, _, _) ← items.head?
-    guard (items.all (fun (address, _, _, _) => address == owner))
-    guard (items.map (fun (_, number, _, _) => number) == List.range' 1 items.length)
+    let items ← numberedChildren? parent (·.sourceAddress)
+      (fun node => if node.isPunctuation then some node.spelling else none)
+    guard (items.all (fun (_, node) => node.subtrees.any (·.value.binding.isSome)))
     guard ((parent.subtrees.filter (·.value.binding.isSome)).length == members.length)
-    return items.map (fun (_, _, label, node) => (label, node))
+    return items
   let [items] := candidate | none
   return items
 
