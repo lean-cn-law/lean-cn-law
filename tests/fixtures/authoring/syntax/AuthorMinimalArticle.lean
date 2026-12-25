@@ -3250,6 +3250,53 @@ formalized_article sharedPredicateFramesFixture retained_from .enacted2020 where
     | .error .invalidScope => true
     | _ => false
 
+-- A local paired condition and a distributive member condition use the
+-- same rule query. The actual source modifier and stipulated subject,
+-- rather than author-supplied identifiers, select their observations.
+formalized_article pairedMemberEvidenceFixture retained_from .enacted2020 where
+  | S pairedMembers source 82 "1"
+    | NOUN "body" .nsubj => model body : ObjectId := ⟨"fixture.body"⟩ => { explanation := "Party." }
+    | VERB
+      | VERB "protect" => model effect : NKind := .duty => { explanation := "Effect." }
+      | NOUN model rule := pairedMembers.effect
+        | NOUN .adjunction condition holder
+          , { description := "Shared holder.", adjunctDistribution := .distributive }
+          | NOUN
+            | ADJ "local" .amod => model nature : ObjectId := ⟨"fixture.local"⟩ => { explanation := "Nature." }
+            | NOUN "holder" => model holder : ObjectId := ⟨"fixture.holder"⟩ => { explanation := "Holder." }
+          | PART "of", { explanation := "Relation.", value := .fromSyntax }
+        | ADJ .adjunction condition eligible
+          , { description := "Each member's eligibility.", adjunctDistribution := .distributive }
+          | ADJ "eligible" => model eligible : ObjectId := ⟨"fixture.eligible"⟩ => { explanation := "Qualification." }
+        | NOUN
+          | NOUN "A" => model first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
+          | CCONJ "and"
+          | NOUN "B" .conj => model second : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Second." }
+
+#guard
+  let field := clause_field pairedMembers.model.Shape.rule
+  let classify := fun object nature =>
+    if object == pairedMembers.holder && nature == pairedMembers.nature then FactStatus.established else .negated
+  let assess := fun qualification member =>
+    if qualification != pairedMembers.eligible then FactStatus.negated
+    else if member == pairedMembers.first then .established else .undetermined
+  let tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := pairedMembers.syntax
+  (tree.queryQualifiedMembersForParty pairedMembers.model field .established pairedMembers.body classify assess).toOption ==
+    some [(.duty, pairedMembers.first, .established), (.duty, pairedMembers.second, .undetermined)] &&
+  (tree.queryQualifiedMembersForParty pairedMembers.model field .established ⟨"fixture.different"⟩ classify assess).toOption ==
+    some [(.duty, pairedMembers.first, .negated), (.duty, pairedMembers.second, .negated)]
+
+#guard
+  let tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := pairedMembers.syntax
+  let field := clause_field pairedMembers.model.Shape.rule
+  let wrong : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := tree.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.objectBinding.any (fun pair => pair.2 == pairedMembers.nature) then node.withDependency .obj else node
+  match wrong.queryQualifiedMembersForParty pairedMembers.model field .established pairedMembers.body
+    (fun _ _ => .established) (fun _ _ => .established) with
+  | .error .invalidScope => true
+  | _ => false
+
 end WholePhraseConditions
 
 end CnLaw.MovingCitation

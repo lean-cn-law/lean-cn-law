@@ -442,7 +442,7 @@ formalized_article article11
 
   | S protectAndAdministerPrivate source 11 "3" retained_from .amended1988 through .amended1993
     -- AI 层级原文：句子｜国家保护私营经济的合法的权利和利益，对私营经济实行引导、监督和管理。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "这是该版句中的义务主体，并未指出具体执法机关。" }
     | VERB  -- AI 层级原文：动词短语｜保护私营经济的合法的权利和利益，对私营经济实行引导、监督和管理
       | VERB  -- AI 层级原文：动词短语｜保护私营经济的合法的权利和利益
@@ -451,8 +451,9 @@ formalized_article article11
               { explanation := "仅表达保护职责，不指明个案救济或管理措施。" }
         | NOUN model protection := protectAndAdministerPrivate.protectionKind  -- AI 层级原文：名词短语｜私营经济的合法的权利和利益
           | NOUN .adjunction condition protectedPrivate  -- AI 层级原文：名词短语·修饰｜私营经济的
+            , { description := "同一私营经济归属限定两项保护对象。", adjunctDistribution := .distributive }
             | NOUN  -- AI 层级原文：名词短语｜私营经济
-              | ADJ "私营" =>
+              | ADJ "私营" .amod =>
                   model protectedCharacter := permitPrivateEconomy.privateCharacter =>
                     { explanation := "限定保护一支的经济性质。" }
               | NOUN "经济" =>
@@ -465,13 +466,12 @@ formalized_article article11
                   (fun classify economy character => classify economy character) =>
                     { explanation := "保护客体归属于相应私营经济。" }
           | ADJ .adjunction condition lawfulness  -- AI 层级原文：形容词短语·修饰｜合法的
+            , { description := "两项对象的合法性分别核查。", adjunctDistribution := .distributive }
             | ADJ "合法" =>
                 model lawfulness : ObjectId := ⟨"cn.constitution.art11.privateLawfulProtectionObject"⟩ =>
                   { explanation := "权利和利益分别核对合法性。" }
-            | PART "的" =>
-                model lawfulQualification := protectAndAdministerPrivate.rightsHolder =>
-                    { explanation := "权利和利益各自读取合法性证据。" }
-          | NOUN as protectionObjects  -- AI 层级原文：名词短语｜权利和利益
+            | PART "的", { explanation := "权利和利益各自读取合法性证据。", value := .fromSyntax }
+          | NOUN  -- AI 层级原文：名词短语｜权利和利益
             | NOUN "权利" =>
                 model right : ObjectId := ⟨"cn.constitution.art11.privateProtectedRight"⟩ =>
                   { explanation := "保护客体之一。" }
@@ -481,12 +481,9 @@ formalized_article article11
                   { explanation := "保护利益并不由权利的证据代替。" }
         , { formalization := fun node =>
               model protectedObjects :=
-                (fun inScope actor classify =>
-                  Observation.qualifiedMembers protectAndAdministerPrivate.protection
-                    protectAndAdministerPrivate.protectionObjects protectAndAdministerPrivate.lawfulness
-                    (Observation.partyScope inScope protectAndAdministerPrivate.state actor)
-                    (Observation.read (protectAndAdministerPrivate.protectedPrivate,
-                      protectAndAdministerPrivate.protectedCharacter) classify)) => node }
+                (ClauseTree.queryQualifiedMembersForParty protectAndAdministerPrivate.syntax
+                  protectAndAdministerPrivate.model
+                  (clause_field protectAndAdministerPrivate.model.Shape.protection)) => node }
       | PUNCT "，"
       | VERB .conj model administration : (FactStatus → FactStatus → FactStatus) := FactStatus.and
         -- AI 层级原文：动词短语｜对私营经济实行引导、监督和管理
@@ -891,11 +888,26 @@ open administerIndividual in
       then .established else .negated) == .negated
 #guard privateSupplement.supplementFromSource .undetermined (fun _ _ => .established) == .undetermined
 
-#guard protectAndAdministerPrivate.protectedObjects .established protectAndAdministerPrivate.state
+#guard (protectAndAdministerPrivate.protectedObjects .established protectAndAdministerPrivate.state
   (fun id nature => if id == permitPrivateEconomy.privateEconomy && nature == permitPrivateEconomy.privateCharacter
     then .established else .negated)
-  (fun _ key => if key == protectAndAdministerPrivate.right then .negated else .undetermined)
-  == [(.duty, protectAndAdministerPrivate.right, .negated), (.duty, protectAndAdministerPrivate.interest, .undetermined)]
+  (fun _ key => if key == protectAndAdministerPrivate.right then .negated else .undetermined)).toOption
+  == some [(.duty, protectAndAdministerPrivate.right, .negated), (.duty, protectAndAdministerPrivate.interest, .undetermined)]
+#guard (protectAndAdministerPrivate.protectedObjects .established ⟨"fixture.otherParty"⟩
+  (fun _ _ => .established) (fun _ _ => .established)).toOption ==
+  some [(.duty, protectAndAdministerPrivate.right, .negated), (.duty, protectAndAdministerPrivate.interest, .negated)]
+-- Removing the actual paired modifier's role must not be compensated by
+-- an otherwise positive per-member reader.
+#guard
+  let tree : ClauseTree LegalModel.ReviewTypeBinding := protectAndAdministerPrivate.syntax
+  let altered : ClauseTree LegalModel.ReviewTypeBinding := tree.fold fun label children =>
+    let node : ClauseTree LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``protectAndAdministerPrivate.protectedCharacter then node.withDependency .obj else node
+  match ClauseTree.queryQualifiedMembersForParty altered protectAndAdministerPrivate.model
+    (clause_field protectAndAdministerPrivate.model.Shape.protection) .established
+    protectAndAdministerPrivate.state (fun _ _ => .established) (fun _ _ => .established) with
+  | .error .invalidScope => true
+  | _ => false
 #guard protectAndAdministerPrivate.regulation .established protectAndAdministerPrivate.state
   (fun id _ => if id == permitPrivateEconomy.privateEconomy then .established else .negated)
   (fun implementation key => if implementation != protectAndAdministerPrivate.implementation then .negated

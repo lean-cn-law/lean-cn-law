@@ -219,10 +219,13 @@ private def ClauseTree.boundCondition (tree : ClauseTree Component) (key : Lean.
 /-- An explicitly requested local paired observation comes from the
 actual modifier or direct conjunct of the bound condition. Two candidates
 are ambiguous; an unrelated sibling cannot supply the context. -/
-def BoundCondition.pairedObject? (bound : BoundCondition) : Option ObjectId := do
-  let [(_, object, _)] := bound.localObjects.filter (fun (_, _, role) =>
+private def BoundCondition.pairedObjects (bound : BoundCondition) : List ObjectId :=
+  (bound.localObjects.filter (fun (_, _, role) =>
     [some .compound, some .nmod, some .amod].contains role ||
-      (bound.dependency == some .conj && role.isNone)) | none
+      (bound.dependency == some .conj && role.isNone))).map fun (_, object, _) => object
+
+def BoundCondition.pairedObject? (bound : BoundCondition) : Option ObjectId := do
+  let [object] := bound.pairedObjects | none
   return object
 
 /-- The participant-aware specialization reads the same source binding.
@@ -1130,6 +1133,7 @@ def Observation.withNamedPair [BEq Key] (members : List Member) (key : Member �
     else if key right == first && key left == second then evaluate right left
     else .undetermined
 
+
 /-- Intersect the caller's scope with the party stipulated by the source. -/
 def Observation.partyScope (scope : FactStatus) (stipulated actual : ObjectId) : FactStatus :=
   scope.and (FactStatus.ofBool (actual == stipulated))
@@ -1207,12 +1211,25 @@ instance [ObservedConditionInput Rest] : ObservedConditionInput (FactStatus × R
     | status :: rest => (status, ·) <$> ObservedConditionInput.fromStatuses rest
     | [] => none
 
+/-- Independent case observations. A paired source qualification uses
+the related source operand, whereas a shared member qualification uses the
+current conjunct. The readers do not select or name any source nodes. -/
+private structure QualifiedMemberEvidence where
+  perMember : ObjectId → ObjectId → FactStatus
+  paired : Option (ObjectId → ObjectId → FactStatus) := none
+
 @[instance_reducible]
 private def ConditionEvidence.forQualifiedMember [ObservedConditionInput Input]
-    (member : ObjectId) : ConditionEvidence.{u} (ObjectId → ObjectId → FactStatus) Input where
-  reader _ category _ := do
+    (member : ObjectId) (paired : Bool) : ConditionEvidence.{u} QualifiedMemberEvidence Input where
+  reader source category key := do
     let object ← category.conditionObject
-    return fun facts => facts object member
+    if paired then
+      let bound ← (source.boundCondition key).toOption
+      match bound.pairedObjects with
+      | [] => return fun facts => facts.perMember object member
+      | [related] => return fun facts => (facts.paired.map (fun read => read object related)).getD .undetermined
+      | _ => none
+    else return fun facts => facts.perMember object member
   input _ _ observations := ObservedConditionInput.fromStatuses (observations.map (·.2))
 
 /-- The positions come from the shared native coordination resolver, and
@@ -1241,6 +1258,14 @@ private def ClauseTree.nominalObject? (node : ClauseTree Component) : Option Obj
   -- A coordinated object is not a single nominal head.
   guard (!node.children.any (fun child => child.value.cat.dependency == some .conj))
   head.value.cat.objectBinding.map Prod.snd
+
+/-- A source clause's unique overt nominal subject. An absent or
+ambiguous subject cannot silently become the caller's party. -/
+private def ClauseTree.subjectObject? (tree : ClauseTree Component) (clause : GornAddress) : Option ObjectId := do
+  let some roles := tree.argumentsAt? clause | none
+  let [(_, path)] := roles.filter (fun (role, _) => role == .nsubj || role == .csubj) | none
+  let some node := tree.subtreeAt path | none
+  ClauseTree.nominalObject? node
 
 /-- Gather actual shared subject/action/object frames from verbal
 coordination with a direct object. A conjunction of complete clauses
@@ -1273,11 +1298,7 @@ def ClauseTree.sharedPredicateArguments (tree : ClauseTree Component) :
         node.value.cat.linguistic == some (.lex .VERB) &&
           (node.value.cat.dependency.isNone || node.value.cat.dependency == some .conj))) do
       throw .invalidScope
-    let some roles := ClauseTree.argumentsAt? tree clause | throw .invalidScope
-    let [(_, subjectPath)] := roles.filter (fun (role, _) => role == .nsubj || role == .csubj)
-      | throw .invalidScope
-    let some subjectNode := tree.subtreeAt subjectPath | throw .invalidScope
-    let some subject := ClauseTree.nominalObject? subjectNode | throw .invalidScope
+    let some subject := ClauseTree.subjectObject? tree clause | throw .invalidScope
     let actions ← ClauseTree.coordinationObjects group positions
     return actions.map fun action => PredicateArguments.mk subject action object
   return rows.flatten
@@ -1310,16 +1331,46 @@ private def ClauseTree.qualifiedMemberObjects (tree : ClauseTree Component)
 The evidence provider sees the selected qualification and member. It
 cannot choose source paths, overwrite the member collection, or move an
 adjunct into another rule's scope. -/
+private def ClauseTree.queryQualifiedMembersWith [ObservedConditionInput Input]
+    (tree : ClauseTree Component) (model : LegalModel Model)
+    (field : LegalModel.ClauseField Model (RulePair.Rule (FactStatus × Input) Effect FactStatus))
+    (scope : FactStatus) (facts : QualifiedMemberEvidence) :
+    Except ConditionError (List (Effect × ObjectId × FactStatus)) := do
+  let members ← tree.qualifiedMemberObjects field.name
+  members.mapM fun member => do
+    let paired := facts.paired.isSome
+    let answer ← tree.queryRule model field scope facts
+      (evidence := ConditionEvidence.forQualifiedMember member paired) (agreement := none)
+    -- A caller supplying paired facts needs an actual paired source
+    -- condition. A lost modifier must not degrade into a member lookup.
+    if paired then
+      unless answer.observations.any (fun (key, _) =>
+        (tree.boundCondition key).toOption.any (fun bound => bound.pairedObject?.isSome)) do
+        throw .invalidScope
+    return (answer.candidate.expected, member, answer.status)
+
 def ClauseTree.queryQualifiedMembers [ObservedConditionInput Input]
     (tree : ClauseTree Component) (model : LegalModel Model)
     (field : LegalModel.ClauseField Model (RulePair.Rule (FactStatus × Input) Effect FactStatus))
     (scope : FactStatus) (observe : ObjectId → ObjectId → FactStatus) :
-    Except ConditionError (List (Effect × ObjectId × FactStatus)) := do
-  let members ← tree.qualifiedMemberObjects field.name
-  members.mapM fun member => do
-    let answer ← tree.queryRule model field scope observe
-      (evidence := ConditionEvidence.forQualifiedMember member) (agreement := none)
-    return (answer.candidate.expected, member, answer.status)
+    Except ConditionError (List (Effect × ObjectId × FactStatus)) :=
+  tree.queryQualifiedMembersWith model field scope ⟨observe, none⟩
+
+/-- The same query with an overt stipulated party and independently
+observed local source pairs. The party, paired modifier, and members come
+from the selected rule's realized clause, not enumerated author operands. -/
+def ClauseTree.queryQualifiedMembersForParty [ObservedConditionInput Input]
+    (tree : ClauseTree Component) (model : LegalModel Model)
+    (field : LegalModel.ClauseField Model (RulePair.Rule (FactStatus × Input) Effect FactStatus))
+    (scope : FactStatus) (party : ObjectId) (paired observe : ObjectId → ObjectId → FactStatus) :
+    Except ConditionError (List (Effect × ObjectId × FactStatus)) :=
+  match tree.ruleOccurrence (sourceNode field.name) with
+  | .error problem => .error problem
+  | .ok (path, _, _) => do
+    let some clause := tree.enclosingClauseAt? path | throw .invalidScope
+    let some subject := ClauseTree.subjectObject? tree clause | throw .invalidScope
+    tree.queryQualifiedMembersWith model field
+      (Observation.partyScope scope subject party) ⟨observe, some paired⟩
 
 /-- Run one source rule for the directly selected objects. The case scope
 and classification are shared; a qualification must be observed separately
