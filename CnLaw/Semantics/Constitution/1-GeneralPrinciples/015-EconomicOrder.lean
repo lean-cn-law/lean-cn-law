@@ -24,14 +24,18 @@ formalized_article article15
       ({ conclusion := "国家实行当版规定的经济体制。",
          scopeNote := "旧版计划经济的制度基础不能自动套用于 1993 年的新句。",
          value := match foundation, oldSystem, newSystem with
-           | some (ownership, ideology, relation), some (system, domain, none), none => do
-             guard (ideology == stateNature.ideology && relation == establishSystem.institutionalBasis &&
-               domain == publicOwnershipFoundation.economicDomain && implement == establishSystem.implement)
-             return (state, system, some ownership)
-           | none, none, some (system, domain, some qualifier) => do
-             guard (qualifier == stateNature.ideology && domain == publicOwnershipFoundation.economicDomain &&
-               implement == establishSystem.implement)
-             return (state, system, none)
+           | some (ownership, ideology, relation), some old, none => do
+             let system ← old.modifierAt? .compound
+             guard (old.qualifications.length == 1 && ideology == stateNature.ideology &&
+               relation == establishSystem.institutionalBasis &&
+               old.head == publicOwnershipFoundation.economicDomain && implement == establishSystem.implement)
+             return (state, system.value, some ownership)
+           | none, none, some new => do
+             let system ← new.modifierAt? .compound
+             let qualifier ← new.modifierAt? .nmod
+             guard (new.qualifications.length == 2 && qualifier.value == stateNature.ideology &&
+               new.head == publicOwnershipFoundation.economicDomain && implement == establishSystem.implement)
+             return (state, system.value, none)
            | _, _, _ => none })
     | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state => { explanation := "历版共用的规范主体。" }
     | ADP .adjunction through .amended1988 model foundation := (onFoundation basis oldIdeology institutionalBasis)
@@ -54,21 +58,21 @@ formalized_article article15
       | VERB "实行" =>
           model implement : ObjectId := ⟨"cn.constitution.art15.implementEconomicSystem"⟩ =>
             { explanation := "是国家实行制度，而非允许某一主体自行选择制度。" }
-      | NOUN through .amended1988 model oldSystem := (planned, plannedDomain, (none : Option ObjectId))
+      | NOUN through .amended1988 as oldSystem
         -- AI 层级原文：名词短语｜计划经济
-        | NOUN "计划" =>
+        | NOUN "计划" .compound =>
             model planned : ObjectId := ⟨"cn.constitution.art15.plannedEconomy"⟩ =>
                 { explanation := "整个计划经济是旧版实行的体制。" }
         | NOUN "经济" =>
             model plannedDomain := publicOwnershipFoundation.economicDomain =>
               { explanation := "计划经济属于经济体制。" }
         , { formalization := fun node => export_term plannedEconomyTerm => node }
-      | NOUN retained_from .amended1993 model newSystem := (market, marketDomain, some marketIdeology)
+      | NOUN retained_from .amended1993 as newSystem
         -- AI 层级原文：名词短语｜社会主义市场经济
-        | NOUN "社会主义" =>
+        | NOUN "社会主义" .nmod =>
             model marketIdeology := stateNature.ideology =>
               { explanation := "只修饰本分支所实行的市场经济，不恢复旧版公有制基础状语。" }
-        | NOUN "市场" =>
+        | NOUN "市场" .compound =>
             model market : ObjectId := ⟨"cn.constitution.art11.socialistMarketEconomy"⟩ =>
                 { explanation := "1993 年首次在宪法正文使用这一术语；保留已有术语标识，使用处各取本条法源。" }
         | NOUN "经济" =>
@@ -344,6 +348,20 @@ private def prohibitions := sentences.filter (·.legacyDeclarationKey == `prohib
   m.expected.2.1 == establishSystem.planned && m.expected.2.2 == some publicOwnershipFoundation.publicOwnership)
 #guard (establishSystem.modelAt .amended1993).any (fun m =>
   m.expected.2.1 == establishSystem.market && m.expected.2.2.isNone)
+#guard [Edition.enacted1982, .amended1988].all fun edition =>
+  (establishSystem.newSystem.queryAt edition).isNone &&
+  (establishSystem.oldSystem.queryAt edition).any fun query =>
+    (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
+      selected.model.expected.head == publicOwnershipFoundation.economicDomain &&
+      (selected.model.expected.modifierAt? .compound).map (·.value) == some establishSystem.planned &&
+      (selected.model.expected.modifierAt? .nmod).isNone
+#guard [Edition.amended1993, .amended1999, .amended2004, .amended2018].all fun edition =>
+  (establishSystem.oldSystem.queryAt edition).isNone &&
+  (establishSystem.newSystem.queryAt edition).any fun query =>
+    (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
+      selected.model.expected.head == publicOwnershipFoundation.economicDomain &&
+      (selected.model.expected.modifierAt? .compound).map (·.value) == some establishSystem.market &&
+      (selected.model.expected.modifierAt? .nmod).map (·.value) == some establishSystem.marketIdeology
 #guard establishSystem.planned != establishSystem.market
 #guard coordinateWithPlanning.planningBalance != coordinateWithPlanning.marketAid
 #guard regulateEconomy.duty.effect == .duty

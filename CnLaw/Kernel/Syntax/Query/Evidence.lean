@@ -103,6 +103,14 @@ def SourceNominalFrame.directQualifications (frame : SourceNominalFrame) :
     List SourceNominalQualification :=
   frame.qualifications.filter (fun edge => edge.governed.source == frame.headBinding.source)
 
+/-- A consumer selecting one particular modifier must ask for its actual
+native attachment role. Multiple matches remain ambiguous, regardless of
+word order or repeated object identities. -/
+def SourceNominalFrame.modifierAt? (frame : SourceNominalFrame) (role : UD.DepRel) :
+    Option (SourceBinding ObjectId) := do
+  let [edge] := frame.directQualifications.filter (·.role == role) | none
+  return edge.modifier
+
 /-- A qualified nominal condition observes the actual governed head
 and each directly attached qualification. Unresolved bindings never
 supply a successful empty conjunction. -/

@@ -1051,6 +1051,9 @@ open CnLaw.Objects in
   nominalFrames.qualified.headBinding.source == ⟨[0, 2]⟩ &&
   nominalFrames.qualified.modifierBindings.map (·.source) == [⟨[0, 0]⟩, ⟨[0, 1]⟩] &&
   nominalFrames.qualified.modifierBindings.map (·.dependency) == [some .amod, some .nmod] &&
+  (nominalFrames.qualified.modifierAt? .amod).map (·.value) == some nominalFrames.firstQualifier &&
+  (nominalFrames.qualified.modifierAt? .nmod).map (·.value) == some nominalFrames.secondQualifier &&
+  (nominalFrames.qualified.modifierAt? .compound).isNone &&
   Observation.inProvision ⟨"scope"⟩ nominalFrames.qualified (fun _ _ _ => .established) == .undetermined &&
   Observation.inProvision ⟨"scope"⟩ nominalFrames.basis (fun law rule scope =>
     if law == nominalFrames.instrument && rule == nominalFrames.prescription && scope == ⟨"scope"⟩

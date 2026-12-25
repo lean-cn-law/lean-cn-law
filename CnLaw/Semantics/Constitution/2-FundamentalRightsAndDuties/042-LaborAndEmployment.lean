@@ -223,7 +223,7 @@ formalized_article article42
     | NOUN  -- AI 层级原文：名词短语｜国营企业和城乡集体经济组织的劳动者
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国营企业和城乡集体经济组织的
         | NOUN  -- AI 层级原文：名词短语｜国营企业和城乡集体经济组织
-          | NOUN through .amended1988 model earlier := (runEnterprise, stateRun)  -- AI 层级原文：名词短语｜国营企业
+          | NOUN through .amended1988 as earlier  -- AI 层级原文：名词短语｜国营企业
             | ADJ "国营" .amod =>
                 model stateRun := operateAutonomously.stateRun =>
                   { explanation := "旧版按国营性质核对。" }
@@ -231,7 +231,7 @@ formalized_article article42
                 model runEnterprise := operateAutonomously.runEnterprise =>
                   { explanation := "沿用第十六条的企业类别。" }
             , { formalization := fun node => use_term operateAutonomously.stateRunTerm => node }
-          | NOUN retained_from .amended1993 model later := (ownedEnterprise, stateOwned)
+          | NOUN retained_from .amended1993 as later
             -- AI 层级原文：名词短语｜国有企业
             | ADJ "国有" .amod =>
                 model stateOwned := operateAutonomously.stateOwned =>
@@ -258,17 +258,17 @@ formalized_article article42
           model worker : ObjectId := ⟨"cn.constitution.art42.worker"⟩ =>
             { explanation := "限定为在上述两类组织劳动的人。" }
     | VERB model conductAssessment :=  -- AI 层级原文：动词短语｜都应当以国家主人翁的态度对待自己的劳动
-        (fun (earlier later : Option (ObjectId × ObjectId)) (worker : ObjectId)
+        (fun (earlier later : Option CnLaw.Syntax.SourceNominalFrame) (worker : ObjectId)
             (employmentOf : ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId)
             (eitherEmployer : FactStatus → FactStatus → FactStatus) (collectiveOrganization urbanRural : ObjectId) =>
-          (RetainedModelContext.exclusive earlier later).map fun (enterprise, nature) =>
+          (RetainedModelContext.exclusive earlier later).map fun enterprise =>
             Observation.ruleWithReport
               (ruleFor (workDuty, attitude)
                 (fun (scope, worker, (employer : ObjectId → ObjectId → FactStatus),
                     (organization : ObjectId → FactStatus)) =>
                   Observation.onUniversal allWorkers
                     (FactStatus.and scope (FactStatus.and worker (eitherEmployer
-                      (Observation.read (enterprise, nature) employer) (organization collectiveOrganization))))))
+                      (Observation.read enterprise employer) (organization collectiveOrganization))))))
               (fun duty (person employer : ObjectId) (scope : FactStatus)
                   (works : ObjectId → PropertyAttribution ObjectId ObjectId → FactStatus)
                   (classify : ObjectId → ObjectId → ObjectId → FactStatus)
@@ -658,6 +658,19 @@ private def employment42 (e : Edition) : Bool :=
 
 #guard ([.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018] : List Edition).all
   employment42
+
+#guard [Edition.enacted1982, .amended1988].all fun edition =>
+  (conductAtWork.later.queryAt edition).isNone &&
+  (conductAtWork.earlier.queryAt edition).any fun query =>
+    (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
+      selected.model.expected.head == operateAutonomously.runEnterprise &&
+      (selected.model.expected.modifierAt? .amod).map (·.value) == some operateAutonomously.stateRun
+#guard [Edition.amended1993, .amended1999, .amended2004, .amended2018].all fun edition =>
+  (conductAtWork.earlier.queryAt edition).isNone &&
+  (conductAtWork.later.queryAt edition).any fun query =>
+    (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
+      selected.model.expected.head == operateAutonomously.ownedEnterprise &&
+      (selected.model.expected.modifierAt? .amod).map (·.value) == some operateAutonomously.stateOwned
 
 #guard statuses.all fun received =>
   let check := fun e p => promoteAndReward.awardAt e p .established state

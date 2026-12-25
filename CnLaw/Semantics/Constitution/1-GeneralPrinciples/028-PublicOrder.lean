@@ -29,8 +29,9 @@ formalized_article article28
         { explanation := "本条职责的国家主体，不推出某个机构拥有具体执法措施。" }
     | VERB model orderAssessment := (fun (state : ObjectId) => do
       -- AI 层级原文：动词短语｜维护社会秩序，镇压叛国和其他反革命的活动，制裁危害社会治安、破坏社会主义经济和其他犯罪的活动，惩办和改造犯罪分子
+           let crimeClass := crime.bind (fun (frame : SourceNominalFrame) => (frame.modifierAt? .compound).map (fun (binding : SourceBinding ObjectId) => binding.value))
            guard (historicalClass.isSome == historicalActivity.isSome && threat.isSome == crime.isSome &&
-             historicalClass.isSome != threat.isSome)
+             crime.isSome == crimeClass.isSome && historicalClass.isSome != threat.isSome)
            let securityRule := security eitherSecurity crime.isSome
            let sanctionRule := sanctions eitherCrime criminalScope
            let query := fun (force : FactStatus) (actor : ObjectId)
@@ -38,7 +39,7 @@ formalized_article article28
              let applicable := if actor == state then force else .negated
              (securityRule (applicable, classify treason, historicalClass.elim .negated classify,
                 threat.elim .negated (fun frame => frame.predicate.elim .undetermined classify),
-                crime.elim .negated (fun (kind, _) => classify kind)),
+                crimeClass.elim .negated classify),
               sanctionRule (applicable, classify publicOrderHarm, classify economicHarm,
                 classify separateCrime, confirmedCrime),
               applyBoth responses (subjects (applicable, classify convicted)),
@@ -58,8 +59,8 @@ formalized_article article28
                  (object incident key sanctionResidual)
                else if historicalClass == some key then historicalActivity.elim .negated fun activity =>
                  (classify incident activity).and (object incident key securityResidual)
-               else if crime.map Prod.fst == some key then crime.elim .negated fun (_, activity) =>
-                 (classify incident activity).and (recognizedCrime incident)
+               else if crimeClass == some key then crime.elim .negated fun frame =>
+                 (classify incident frame.head).and (recognizedCrime incident)
                else if threat.bind SourcePredicateFrame.predicate == some key then threat.elim .negated fun frame =>
                  Observation.qualifiedPredicateObject frame state (classify incident) (object incident)
                else classify incident key
@@ -120,9 +121,9 @@ formalized_article article28
             | NOUN "活动" =>
                 model historicalActivity : ObjectId := ⟨"cn.constitution.art28.historicalSecurityActivity"⟩ =>
                     { explanation := "只指旧版所述活动类别。" }
-          | NOUN retained_from .amended1999 model crime := (modernClass, modernActivity)
+          | NOUN retained_from .amended1999 as crime
             -- AI 层级原文：名词短语｜犯罪活动
-            | NOUN "犯罪" =>
+            | NOUN "犯罪" .compound =>
                 model modernClass : ObjectId := ⟨"cn.constitution.art28.modernCrime"⟩ =>
                     { explanation := "新版两项都以犯罪活动为中心；不能仅凭危害描述确认犯罪。" }
             | NOUN "活动" =>
@@ -364,6 +365,16 @@ open maintainPublicOrder in
   entries.length == 1 && entries.all fun row =>
     !row.declaresTerm && row.term.declaration == maintainPublicOrder.nationalSecurityTerm.declaration &&
     (editionFamily.reference? edition).any (·.key == row.source.provision.edition)
+-- The crime classification and the activity head are distinct actual
+-- occurrences, and cannot create a model before the modern edition.
+#guard [Edition.enacted1982, .amended1988, .amended1993].all fun edition =>
+  (maintainPublicOrder.crime.queryAt edition).isNone
+#guard [Edition.amended1999, .amended2004, .amended2018].all fun edition =>
+  (maintainPublicOrder.crime.queryAt edition).any fun query =>
+    (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
+      selected.model.expected.head == maintainPublicOrder.modernActivity &&
+      (selected.model.expected.modifierAt? .compound).map (·.value) == some maintainPublicOrder.modernClass
+
 -- The actual modern predication retains its own qualified security object.
 #guard [Edition.enacted1982, .amended1988, .amended1993].all fun edition =>
   (maintainPublicOrder.threat.queryAt edition).isNone
