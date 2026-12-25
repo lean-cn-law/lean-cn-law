@@ -923,3 +923,36 @@ open CnLaw.Objects in
     (frame.membersAt? .csubj).isNone &&
     (frame.membersAt? .ccomp).isNone &&
     (frame.membersAt? .xcomp).isNone
+
+-- An identified relation can own more than two independent named roles.
+-- The bound object, named role and exact occurrence are not positional data.
+open CnLaw.Objects in
+private def semanticRelationFixture (fault : Nat := 0) : ClauseTree ReviewTypeBinding :=
+  let tok := fun (pos : UD.UPOS) (name : String) (slot : SourceRelationSlot) =>
+    let tree := ClauseTree.writtenToken pos name
+    (if fault == 1 && name == "receiver" then tree
+      else tree.withObjectBinding (some (Lean.Name.mkSimple name, ⟨name⟩))).withRelationSlot slot
+  let receiver := if fault == 2 then SourceRelationSlot.participant ⟨"role.actor"⟩
+    else .participant ⟨"role.recipient"⟩
+  let property := if fault == 3 then SourceRelationSlot.identity else .attribute ⟨"property.degree"⟩
+  clause [tok .NOUN "actor" (.participant ⟨"role.actor"⟩),
+    verb [tok .VERB "act" (.participant ⟨"role.action"⟩),
+      tok .NOUN "receiver" receiver,
+      tok .NOUN "relation" .identity,
+      tok .ADJ "degree" property]]
+
+open CnLaw.Objects in
+#guard (semanticRelationFixture 0).relationFrameAt? ⟨[]⟩ |>.any fun frame =>
+  frame.relation.identity == ⟨"relation"⟩ &&
+  frame.relation.source == ⟨[1, 2]⟩ &&
+  frame.participants.length == 3 &&
+  frame.participants.any (fun binding =>
+    binding.slot == .participant ⟨"role.recipient"⟩ &&
+    binding.identity == ⟨"receiver"⟩ && binding.source == ⟨[1, 1]⟩) &&
+  frame.attributes.length == 1
+
+#guard ([1, 2, 3] : List Nat).all fun fault =>
+  ((semanticRelationFixture fault).relationFrameAt? ⟨[]⟩).isNone
+
+-- A subconstituent without the actual identity cannot borrow another.
+#guard ((semanticRelationFixture 0).relationFrameAt? ⟨[0]⟩).isNone

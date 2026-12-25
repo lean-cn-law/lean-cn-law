@@ -387,54 +387,50 @@ formalized_article article1
   | S partyLeadership source 1 "2" inserted_from .amended2018
     model feature : ((Instant : Type) → CnLaw.TemporalValidity.EditionClock Instant →
         TemporalObjectRelation Instant ObjectId (Option ObjectId) ObjectId ObjectId ObjectId CnLaw.LawSource.SourceText) :=
-      (fun _ clock =>
-        TemporalObjectRelation.interpretedDuring clock partyLeadership.reading.retainedWindow
-          partyLeadership.reading partyLeadership.featureId
-          [(⟨"role.subject"⟩, partyLeadership.featureSubject),
-            (⟨"role.actor"⟩, partyLeadership.leadershipParticipants.1),
-            (⟨"role.action"⟩, partyLeadership.leadershipParticipants.2.id)]
-          [(⟨"property.feature-kind"⟩, partyLeadership.featureQualities.2),
-            (⟨"property.degree"⟩, partyLeadership.featureQualities.1)])
+      (ClauseTree.temporalRelation partyLeadership.syntax partyLeadership.reading
+        partyLeadership.reading.retainedWindow (by decide))
     -- AI 层级原文：句子｜中国共产党领导是中国特色社会主义最本质的特征。
-    | NOUN model leadershipParticipants := Prod.mk  -- AI 层级原文：名词短语｜中国共产党领导
-      | PROPN "中国共产党" export_term cpcTerm =>
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜中国共产党领导
+      | PROPN "中国共产党" .nsubj export_term cpcTerm =>
           model party : ObjectId := (CnLaw.Organization.named ⟨"cn-cpc"⟩) =>
-            { explanation := "本节点定义本句所指的中国共产党组织对象，并保留既有标识。"
+            { relationSlot := .participant ⟨"role.actor"⟩
+              explanation := "本节点定义本句所指的中国共产党组织对象，并保留既有标识。"
               scopeFacets := [⟨"主体", "只标识所指组织；本句的生效时点不是其成立日期，也不据此推定具体职权。"⟩] }
       | VERB "领导" export_term partyLeadershipTerm =>
           model leading : (TemporalConcept ObjectId) :=
             ⟨⟨"cn.constitution.art1.partyLeadership"⟩, [partyLeadership.reading]⟩ =>
-            { explanation := "在本句定义党的领导动作；与第一款同字，不因此沿用第一款的解释或推定具体职权。"
+            { relationSlot := .participant ⟨"role.action"⟩
+              explanation := "在本句定义党的领导动作；与第一款同字，不因此沿用第一款的解释或推定具体职权。"
               scopeFacets := [⟨"动作范围", "只指本句所述的党的领导，不推定具体职权。"⟩] }
     | VERB  -- AI 层级原文：动词短语｜是中国特色社会主义最本质的特征
       , { description := "「是」连接左项与右项特征，不把组织本身等同于特征。" }
-      | AUX "是" =>
+      | AUX "是" .cop =>
         model modality : CnLaw.NKind := .definition =>
           { explanation := "把中国共产党领导连接到中国特色社会主义，具体限定由特征节点给出。"
-            value := .termAtType (fun Instant (clock : CnLaw.TemporalValidity.EditionClock Instant)
-                (leader action : ObjectId) =>
-              (partyLeadership.feature Instant clock).matchesRoles
-                [(⟨"role.actor"⟩, leader), (⟨"role.action"⟩, action)])
+            value := .termAtType partyLeadership.feature
             scopeFacets := [⟨"述谓", "把党的领导关系作为该主义的特征，不把主体等同于特征。"⟩] }
       | NOUN  -- AI 层级原文：名词短语｜中国特色社会主义最本质的特征
-        | NOUN "中国特色社会主义" export_term socialismWithChineseCharacteristicsTerm =>
+        | NOUN "中国特色社会主义" .nmod export_term socialismWithChineseCharacteristicsTerm =>
               model featureSubject : ObjectId := ⟨"cn.constitution.socialismWithChineseCharacteristics"⟩ =>
-                { explanation := "与既有主义概念共用身份和解释；不指某日实行的具体制度。"
+                { relationSlot := .participant ⟨"role.subject"⟩
+                  explanation := "与既有主义概念共用身份和解释；不指某日实行的具体制度。"
                   value := .termAtType (fun Instant (readingsAt : Instant → ObjectId → List ConceptReading)
                       (instant : Instant) => (featureSubject, readingsAt instant featureSubject))
                   scopeFacets := [
                     ⟨"概念范围", "指时变中国特色社会主义这个主义概念，不指某时点实行的一项具体制度。"⟩,
                     ⟨"构词", "可以识别「中国特色」和「社会主义」，但不能由构词自动引入其他条文的读法。"⟩] }
         | NOUN export_term mostEssentialFeatureTerm  -- AI 层级原文：名词短语｜最本质的特征
-          | ADJ .adjunction model featureQualities := Prod.mk  -- AI 层级原文：形容词短语·修饰｜最本质的
-            | ADV "最" =>
+          | ADJ .adjunction .amod  -- AI 层级原文：形容词短语·修饰｜最本质的
+            | ADV "最" .advmod =>
                 model degree : ObjectId := ⟨"cn.constitution.art1.highestDegree"⟩ =>
-                    { explanation := "最高程度副词，修饰本质性，不规定数值门槛或唯一最高项。"
+                    { relationSlot := .attribute ⟨"property.degree"⟩
+                      explanation := "最高程度副词，修饰本质性，不规定数值门槛或唯一最高项。"
                       value := .termAtType partyLeadership.featureDegree
                       scopeFacets := [⟨"程度范围", "只限定本质程度，不给出数值门槛，也不据此证明唯一。"⟩] }
             | NOUN "本质" =>
                 model essence : ObjectId := ⟨"cn.constitution.art1.essentialFeature"⟩ =>
-                    { explanation := "本质性是对特征的定性限定；本句另由程度副词修饰它。"
+                    { relationSlot := .attribute ⟨"property.feature-kind"⟩
+                      explanation := "本质性是对特征的定性限定；本句另由程度副词修饰它。"
                       scopeFacets := [⟨"限定范围", "限定特征是否本质；程度由「最」另行限定。"⟩] }
             | PART "的"
               , { explanation := "把由最和本质组合成的限定接到特征上。"
@@ -450,7 +446,8 @@ formalized_article article1
           -- AI：先由角色确定整条特征关系，再在相应时点查询该关系的程度属性。
           | NOUN "特征" =>
               model featureId : ObjectId := ⟨"relation.feature.socialism-with-chinese-characteristics.party-leadership"⟩ =>
-                { explanation := "把中国特色社会主义与中国共产党领导连接为有时效、有法源的特征关系。"
+                { relationSlot := .identity
+                  explanation := "把中国特色社会主义与中国共产党领导连接为有时效、有法源的特征关系。"
                   value := .termAtType partyLeadership.feature
                   scopeFacets := [⟨"关系范围", "只指相应时点的最本质特征，不将党的领导等同于该主义。"⟩] }
     | PUNCT "。"
@@ -758,6 +755,31 @@ example : stateNature.workerPersonKind = CnLaw.Objects.RelationClaims.Category.p
 -- actual syntax node without discarding its independently typed model.
 #guard partyLeadership.syntax.subtrees.any fun node =>
   node.value.cat.objectBinding == some (``partyLeadership.leading, partyLeadership.leading.id)
+
+-- The three independent participants and two attributes are real
+-- source bindings, not two author-assembled products.
+#guard (partyLeadership.syntax.relationFrameAt? ⟨[]⟩).any fun frame =>
+  frame.relation.identity == partyLeadership.featureId &&
+  frame.relation.source == ⟨[1, 1, 1, 1]⟩ &&
+  frame.participants.length == 3 && frame.attributes.length == 2 &&
+  frame.participants.any (fun b => b.slot == .participant ⟨"role.actor"⟩ &&
+    b.identity == partyLeadership.party && b.source == ⟨[0, 0]⟩) &&
+  frame.participants.any (fun b => b.slot == .participant ⟨"role.action"⟩ &&
+    b.identity == partyLeadership.leading.id && b.source == ⟨[0, 1]⟩) &&
+  frame.attributes.any (fun b => b.slot == .attribute ⟨"property.degree"⟩ &&
+    b.identity == partyLeadership.degree && b.source == ⟨[1, 1, 1, 0, 0]⟩)
+
+-- Identical wording cannot preserve a relation whose declared roles
+-- now conflict; the actual source does not inherit an old tuple.
+#guard
+  let tree := partyLeadership.syntax
+  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := tree.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.relationSlot == some (.participant ⟨"role.actor"⟩) then
+      node.withRelationSlot (.participant ⟨"role.action"⟩)
+    else node
+  changed.components.map (·.text) == tree.components.map (·.text) &&
+  (changed.relationFrameAt? ⟨[]⟩).isNone
 
 #guard (partyLeadership.feature.queryAt .enacted1982 Day).isNone
 #guard (partyLeadership.feature.queryAt .amended2018 Day).any fun query =>

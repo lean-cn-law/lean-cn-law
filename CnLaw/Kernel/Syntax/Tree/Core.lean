@@ -29,6 +29,15 @@ def classifiedComponent [domain : ReviewDomain Object] (text explanation : Strin
     SourceComponent Component :=
   ⟨text, domain.key, explanation, model object, facets, ai⟩
 
+/-- A legal relation's identity, participant role or attribute is a
+semantic annotation of its actual source node. These keys are independent
+of linguistic dependencies: a grammatical subject need not be an actor. -/
+inductive SourceRelationSlot where
+  | identity
+  | participant (role : CnLaw.Objects.ObjectId)
+  | attribute (key : CnLaw.Objects.ObjectId)
+  deriving BEq
+
 /-- AI: Review policies and terminology belong to a node's category metadata.
 Neither is a constituent, and adding either must not shift Linglib positions. -/
 structure ClauseCategory (Component : Type u) where
@@ -45,6 +54,7 @@ structure ClauseCategory (Component : Type u) where
   A bound value is not an assertion of reference, membership, or a condition.
   Each query derives its role from the realized syntax tree. -/
   objectBinding : Option (Lean.Name × CnLaw.Objects.ObjectId) := none
+  relationSlot : Option SourceRelationSlot := none
   /-- The typed referent of this argument's own bound node. The role and
   its governing clause are resolved from the realized tree, not copied
   onto a predicate's evidence binding. -/
@@ -220,6 +230,10 @@ instance : SourceObjectIdentity (TemporalConcept CnLaw.Objects.ObjectId) where
 def withObjectBinding (tree : ClauseTree Component)
     (bound : Option (Lean.Name × CnLaw.Objects.ObjectId)) : ClauseTree Component :=
   annotate (fun c => { c with objectBinding := bound }) tree
+
+def withRelationSlot (tree : ClauseTree Component) (slot : SourceRelationSlot) :
+    ClauseTree Component :=
+  annotate (fun c => { c with relationSlot := some slot }) tree
 
 def withObjectReferent (tree : ClauseTree Component) (referent : Option CnLaw.Objects.ObjectRef) :
     ClauseTree Component :=

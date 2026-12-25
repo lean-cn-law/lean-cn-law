@@ -439,6 +439,8 @@ def scheduleSourceTree (ns : Name) (mapping authored model shape : Ident)
     let display := fun (stx : Syntax) => Id.run do
       if let `(.term $id:ident) := (⟨stx⟩ : TSyntax `term) then
         if forwardKeys.contains id.getId then return some (ns ++ id.getId)
+      if let `(.termAtType $id:ident) := (⟨stx⟩ : TSyntax `term) then
+        if forwardKeys.contains id.getId then return some (ns ++ id.getId)
       return none
     authoredTree := ⟨← (authoredTree.raw.rewriteBottomUp forward).rewriteBottomUpM fun stx => do
       if let some k := display stx then

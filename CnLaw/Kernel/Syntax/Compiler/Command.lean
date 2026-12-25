@@ -536,13 +536,6 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
         clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: sentence-to-subject projection"]
           private def $binding :=
             CnLaw.LegalModel.BoundSentenceSyntax.mk (Sentence := $shape) $model (·.subject)))
-      if articleWindows.isSome && words.any temporalRoot then
-        let retained := mkIdentFrom mapping ((mapping.getId.str "reading").str "retained")
-        let validity := mkIdentFrom mapping ((mapping.getId.str "reading").str "retainedWindow")
-        let sourceWindow := mkIdentFrom name (name.getId.str "sourceWindow")
-        authoredTree ← `(letI : CnLaw.LegalModel.SentenceReviewContext :=
-          ⟨$shape, $model, $validity, $retained, $sourceWindow⟩
-          $authoredTree)
       -- The source reading precedes the rule. Its review does not
       -- require construction of a sentence model or any query result.
       authoredTree ← `(ClauseTree.withReview $authoredTree ($reading).conclusion
@@ -552,6 +545,17 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
         words projectable commands phraseCommands start authoredTree
       commands := early
       authoredTree := tree
+      -- A source-dependent model is declared after its realized tree.
+      -- Its structural tree must not demand an instance containing the
+      -- not-yet-declared model; a review requiring that context must be
+      -- bound after model generation rather than create a dependency cycle.
+      if articleWindows.isSome && words.any temporalRoot && tail.isEmpty then
+        let retained := mkIdentFrom mapping ((mapping.getId.str "reading").str "retained")
+        let validity := mkIdentFrom mapping ((mapping.getId.str "reading").str "retainedWindow")
+        let sourceWindow := mkIdentFrom name (name.getId.str "sourceWindow")
+        authoredTree ← `(letI : CnLaw.LegalModel.SentenceReviewContext :=
+          ⟨$shape, $model, $validity, $retained, $sourceWindow⟩
+          $authoredTree)
       clauseCommands := clauseCommands ++ termCommands ++ phraseCommands.extract 0 split
       clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "定稿句法树的机器生成引用"]
         def $authored : ClauseTree $component := $authoredTree))

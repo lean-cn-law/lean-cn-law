@@ -339,6 +339,20 @@ partial def lowerNamedModelWords (required : NameSet) (projections : Name → Bo
       if role.isSome then some (mkIdentFrom name ((mapping.str "model").str "Shape" ++ name.getId))
       else some bound
     else none
+    -- Semantic role markers belong to the actual model-bearing node,
+    -- rather than its display record or a second list on the sentence.
+    let (render, relationSlot) ← match render with
+      | `({ $fields:structInstField,* }) => do
+        let mut regular := #[]
+        let mut slot : Option (TSyntax `term) := none
+        for field in fields.getElems do
+          if let `(Lean.Parser.Term.structInstField| relationSlot := $value:term) := field then
+            if slot.isSome then Macro.throwErrorAt field "duplicate relation slot"
+            slot := some value
+          else regular := regular.push field
+        let review ← `({ $regular:structInstField,* })
+        pure (review, slot)
+      | _ => pure (render, none)
     -- AI: The node header already carries the original text and native lexical
     -- category. A typed value can supply just its review fields.
     let render ← match render with
@@ -384,6 +398,9 @@ partial def lowerNamedModelWords (required : NameSet) (projections : Name → Bo
     let lowered ← `(ClauseTree.withObjectBinding (ClauseTree.withModelNames $lowered [``$bound])
       (let value := $bound
        by first | exact some (``$bound, ClauseTree.SourceObjectIdentity.identity value) | exact none))
+    let lowered ← match relationSlot with
+      | some slot => `(ClauseTree.withRelationSlot $lowered $slot)
+      | none => pure lowered
     return (lowered.raw, words.push ⟨name, bound, ty, value, role.isSome, anchor, field, organization, none⟩)
   match tree with
   | .node info kind args =>
