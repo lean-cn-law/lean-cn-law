@@ -1360,6 +1360,11 @@ def s1 := CnLaw.LawSource.SourceText.inEdition ⟨"cn_01_001", "2018-03-11"⟩ (
                         "  relation := .other",
                         '  actor := "地方各级人民代表大会"',
                         '  decode text := let text := "固定"; map98.decode text',
+                        # Pure wildcard discards computing & throwing away input -> MUST emit constant_projection_decode!
+                        "@[norm_projection] def projDiscardDecodeCall : CnLaw.LegalModel.EnumerationProjection m98 :=",
+                        '  { relation := .other, actor := "地方各级人民代表大会", decode := fun text => let _ := map98.decode text; some m98.expected }',
+                        "@[norm_projection] def projDiscardTypedHave : CnLaw.LegalModel.EnumerationProjection m98 :=",
+                        '  { relation := .other, actor := "地方各级人民代表大会", decode := fun text => have _ : Option (List TermAtom) := map98.decode text; some m98.expected }',
                         # Genuine input-dependent decoders -> MUST NOT be flagged!
                         "@[norm_projection] def projDirectUse : CnLaw.LegalModel.EnumerationProjection m98 :=",
                         '  { relation := .other, actor := "地方各级人民代表大会", decode := fun text => map98.decode text }',
@@ -1371,6 +1376,8 @@ def s1 := CnLaw.LawSource.SourceText.inEdition ⟨"cn_01_001", "2018-03-11"⟩ (
                         '  { relation := .other, actor := "地方各级人民代表大会", decode := fun text => let text := text.trim; map98.decode text }',
                         "@[norm_projection] def projDoBindUse : CnLaw.LegalModel.EnumerationProjection m98 :=",
                         '  { relation := .other, actor := "地方各级人民代表大会", decode := fun text => do let text ← map98.decode text; return text }',
+                        "@[norm_projection] def projDoWildcardControlBindUse : CnLaw.LegalModel.EnumerationProjection m98 :=",
+                        '  { relation := .other, actor := "地方各级人民代表大会", decode := fun text => do let _ ← map98.decode text; some m98.expected }',
                         # Unreliably disambiguated tactic block -> MUST retain pending needs-review diagnostic (NOT pass cleanly)!
                         "@[norm_projection] def projTacticPending : CnLaw.LegalModel.EnumerationProjection m98 :=",
                         '  { relation := .other, actor := "地方各级人民代表大会", decode := fun text => by exact (fun text => map98.decode text) "固定" }',
@@ -1398,6 +1405,8 @@ def s1 := CnLaw.LawSource.SourceText.inEdition ⟨"cn_01_001", "2018-03-11"⟩ (
                     "projShadowPatFunIndentedMatch",
                     "projShadowPatFunInlineOuterIndentedInner",
                     "projShadowWhere",
+                    "projDiscardDecodeCall",
+                    "projDiscardTypedHave",
                 },
             )
             review_decls = {
@@ -1415,6 +1424,7 @@ def s1 := CnLaw.LawSource.SourceText.inEdition ⟨"cn_01_001", "2018-03-11"⟩ (
                 "projLetRenameUse",
                 "projLetShadowAfterRhsUse",
                 "projDoBindUse",
+                "projDoWildcardControlBindUse",
             ):
                 self.assertNotIn(ok_decl, const_decls)
                 self.assertNotIn(ok_decl, review_decls)

@@ -2339,6 +2339,138 @@ def format_human_report(report: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _verify_corpus_body_target(
+    law_id: str,
+    target: Path,
+    rel_label: str,
+    corpus_root: Path,
+    *,
+    fmt: str | None = None,
+    pins: Any = None,
+) -> None:
+    """Verify a resolved corpus file or per-article directory stays inside `corpus/` and holds non-empty text."""
+    if not target.is_relative_to(corpus_root):
+        raise ValueError(f"corpus body path escapes corpus/ for {law_id}: {rel_label!r}")
+
+    eff_fmt = fmt
+    if eff_fmt is None:
+        if isinstance(pins, dict):
+            eff_fmt = "per_article_dir"
+        elif target.is_dir():
+            eff_fmt = "per_article_dir"
+        else:
+            eff_fmt = "single_md"
+
+    if eff_fmt == "per_article_dir":
+        if not target.is_dir():
+            raise ValueError(f"missing corpus body directory for {law_id}: {rel_label!r}")
+        if pins is not None:
+            if not isinstance(pins, dict) or not pins:
+                raise ValueError(f"empty or invalid files_sha256 map for {law_id}")
+            pinned_body_files = [
+                name for name in sorted(pins) if name not in ("README.md", "目录.md")
+            ]
+            if not pinned_body_files:
+                raise ValueError(f"missing corpus body files in files_sha256 for {law_id}")
+            for name in pinned_body_files:
+                fp = (target / name).resolve()
+                if not fp.is_relative_to(target) or not fp.is_file():
+                    raise ValueError(f"missing pinned corpus body file for {law_id}: {rel_label}/{name}")
+                if fp.stat().st_size == 0 or not fp.read_text(encoding="utf-8").strip():
+                    raise ValueError(f"empty pinned corpus body file for {law_id}: {rel_label}/{name}")
+        body_files = [
+            p
+            for p in sorted(target.iterdir())
+            if p.is_file()
+            and p.suffix in {".md", ".txt"}
+            and p.name not in ("README.md", "目录.md")
+            and p.stat().st_size > 0
+            and p.read_text(encoding="utf-8").strip()
+        ]
+        if not body_files:
+            raise ValueError(
+                f"missing corpus body text for {law_id}: directory {rel_label!r} contains no non-empty article files"
+            )
+    else:
+        if not target.is_file():
+            raise ValueError(f"missing corpus body file for {law_id}: {rel_label!r}")
+        if target.stat().st_size == 0 or not target.read_text(encoding="utf-8").strip():
+            raise ValueError(f"empty corpus body file for {law_id}: {rel_label!r}")
+
+
+def _verify_complete_text_spec(law_id: str, complete_text: Any, root: Path) -> None:
+    """Verify a registration `complete_text` descriptor resolves to an existing manifest and non-empty corpus body."""
+    if not isinstance(complete_text, dict) or not complete_text:
+        raise ValueError(f"empty or invalid complete_text descriptor for {law_id}")
+    manifest_rel = complete_text.get("manifest")
+    if not isinstance(manifest_rel, str) or not manifest_rel.strip():
+        raise ValueError(f"complete_text missing manifest path for {law_id}")
+
+    corpus_root = (root / "corpus").resolve()
+    manifest_path = (root / manifest_rel).resolve()
+    if not manifest_path.is_relative_to(corpus_root):
+        raise ValueError(f"complete_text manifest escapes corpus/ for {law_id}: {manifest_rel!r}")
+    if not manifest_path.is_file():
+        raise ValueError(f"complete_text manifest not found for {law_id}: {manifest_rel!r}")
+
+    # Case 1: corpus/manifest.json with corpus_id / corpus_ids
+    corpus_ids: list[str] = []
+    if isinstance(complete_text.get("corpus_id"), str) and complete_text["corpus_id"].strip():
+        corpus_ids.append(complete_text["corpus_id"].strip())
+    if isinstance(complete_text.get("corpus_ids"), list):
+        for cid in complete_text["corpus_ids"]:
+            if not isinstance(cid, str) or not cid.strip():
+                raise ValueError(f"invalid corpus_ids entry in complete_text for {law_id}")
+            corpus_ids.append(cid.strip())
+
+    if corpus_ids:
+        corpora = _load_manifest_data(root).get("corpora", [])
+        by_id = {str(row.get("id")): row for row in corpora if isinstance(row, dict) and row.get("id")}
+        for cid in corpus_ids:
+            entry = by_id.get(cid)
+            if entry is None:
+                raise ValueError(f"complete_text corpus_id {cid!r} not found in {manifest_rel!r} for {law_id}")
+            rel_file = entry.get("local_file") or entry.get("file") or entry.get("path")
+            if not isinstance(rel_file, str) or not rel_file.strip():
+                raise ValueError(f"complete_text corpus_id {cid!r} missing file path for {law_id}")
+            target = (root / rel_file).resolve()
+            if not target.exists() and not rel_file.startswith("corpus/"):
+                target = (manifest_path.parent / rel_file).resolve()
+            _verify_corpus_body_target(
+                law_id,
+                target,
+                rel_file,
+                corpus_root,
+                fmt=entry.get("format"),
+                pins=entry.get("files_sha256"),
+            )
+        return
+
+    # Case 2: source manifest (e.g. corpus/national/<id>/source.json or corpus/constitution-history/sources.json)
+    raw = json.loads(manifest_path.read_text(encoding="utf-8"))
+    rows = raw.get("sources", [raw]) if isinstance(raw, dict) else raw
+    matched_row: dict[str, Any] | None = None
+    if isinstance(rows, list):
+        exact = [r for r in rows if isinstance(r, dict) and r.get("law_id") == law_id]
+        if len(exact) == 1:
+            matched_row = exact[0]
+        elif len(rows) == 1 and isinstance(rows[0], dict):
+            matched_row = rows[0]
+
+    rel_file = complete_text.get("file")
+    if rel_file is None and matched_row is not None:
+        rel_file = matched_row.get("file")
+    if not isinstance(rel_file, str) or not rel_file.strip():
+        raise ValueError(f"complete_text missing corpus body path (`file`) for {law_id} in {manifest_rel!r}")
+
+    target = (manifest_path.parent / rel_file).resolve()
+    if not target.exists() and rel_file.startswith("corpus/"):
+        target = (root / rel_file).resolve()
+    fmt = matched_row.get("format") if matched_row is not None else None
+    pins = matched_row.get("files_sha256") if matched_row is not None else None
+    _verify_corpus_body_target(law_id, target, rel_file, corpus_root, fmt=fmt, pins=pins)
+
+
 def _load_corpus_national_source_meta(law_id: str, root: Path) -> dict[str, Any] | None:
     """Read `corpus/national/<law_id>/source.json` and verify physical corpus body files exist and are non-empty."""
     sp = root / "corpus/national" / law_id / "source.json"
@@ -2363,46 +2495,8 @@ def _load_corpus_national_source_meta(law_id: str, root: Path) -> dict[str, Any]
         raise ValueError(f"missing corpus body path (`file`) for {law_id}")
     corpus_root = (root / "corpus").resolve()
     target = (sp.parent / rel_file).resolve()
-    if not target.is_relative_to(corpus_root):
-        raise ValueError(f"corpus body path escapes corpus/ for {law_id}: {rel_file!r}")
-
     fmt = row.get("format") or ("per_article_dir" if isinstance(row.get("files_sha256"), dict) else "single_md")
-    if fmt == "per_article_dir":
-        if not target.is_dir():
-            raise ValueError(f"missing corpus body directory for {law_id}: {rel_file!r}")
-        pins = row.get("files_sha256")
-        if pins is not None:
-            if not isinstance(pins, dict) or not pins:
-                raise ValueError(f"empty or invalid files_sha256 map for {law_id}")
-            pinned_body_files = [
-                name for name in sorted(pins) if name not in ("README.md", "目录.md")
-            ]
-            if not pinned_body_files:
-                raise ValueError(f"missing corpus body files in files_sha256 for {law_id}")
-            for name in pinned_body_files:
-                fp = (target / name).resolve()
-                if not fp.is_relative_to(target) or not fp.is_file():
-                    raise ValueError(f"missing pinned corpus body file for {law_id}: {rel_file}/{name}")
-                if fp.stat().st_size == 0 or not fp.read_text(encoding="utf-8").strip():
-                    raise ValueError(f"empty pinned corpus body file for {law_id}: {rel_file}/{name}")
-        body_files = [
-            p
-            for p in sorted(target.iterdir())
-            if p.is_file()
-            and p.suffix == ".md"
-            and p.name not in ("README.md", "目录.md")
-            and p.stat().st_size > 0
-            and p.read_text(encoding="utf-8").strip()
-        ]
-        if not body_files:
-            raise ValueError(
-                f"missing corpus body text for {law_id}: directory {rel_file!r} contains no non-empty article files"
-            )
-    else:
-        if not target.is_file():
-            raise ValueError(f"missing corpus body file for {law_id}: {rel_file!r}")
-        if target.stat().st_size == 0 or not target.read_text(encoding="utf-8").strip():
-            raise ValueError(f"empty corpus body file for {law_id}: {rel_file!r}")
+    _verify_corpus_body_target(law_id, target, rel_file, corpus_root, fmt=fmt, pins=row.get("files_sha256"))
 
     return {**row, "effective_date": effective}
 
@@ -2490,8 +2584,22 @@ def run_law_preflight(
                 f"disagrees with national skeleton index {meta.get('effective_date')!r}"
             )
     elif not errors and registered and any(s.get("complete_text") for s in reg_for_law):
-        corpus_source_present = True
-        corpus_edition = next(s["edition"] for s in reg_for_law if s.get("complete_text"))
+        ct_errors: list[str] = []
+        for s in reg_for_law:
+            if not s.get("complete_text"):
+                continue
+            try:
+                _verify_complete_text_spec(law_id, s["complete_text"], root)
+                corpus_source_present = True
+                corpus_edition = s["edition"]
+                break
+            except (OSError, ValueError, json.JSONDecodeError) as exc:
+                ct_errors.append(str(exc))
+        if not corpus_source_present:
+            errors.append(
+                f"Missing verified corpus source for {law_id}: registration complete_text reference failed validation "
+                f"({'; '.join(ct_errors)})"
+            )
     elif not errors:
         # Check whether manifest autodiscovery has a verified full-text entry (fail closed if missing)
         _, all_sources = load_fast_registrations(
@@ -2500,13 +2608,20 @@ def run_law_preflight(
             autodiscover_manifest=True,
         )
         auto_for_law = [s for s in all_sources.values() if s["law"] == law_id and s.get("complete_text")]
-        if auto_for_law:
-            corpus_source_present = True
-            corpus_edition = auto_for_law[0]["edition"]
-        else:
+        ct_errors = []
+        for s in auto_for_law:
+            try:
+                _verify_complete_text_spec(law_id, s["complete_text"], root)
+                corpus_source_present = True
+                corpus_edition = s["edition"]
+                break
+            except (OSError, ValueError, json.JSONDecodeError) as exc:
+                ct_errors.append(str(exc))
+        if not corpus_source_present:
+            detail = f" ({'; '.join(ct_errors)})" if ct_errors else ""
             errors.append(
                 f"Missing verified corpus source for {law_id}: corpus/national/{law_id}/source.json not found "
-                "and no complete_text registration exists"
+                f"and no verified complete_text corpus body exists{detail}"
             )
 
     if registered and corpus_edition and corpus_edition not in registered_editions:

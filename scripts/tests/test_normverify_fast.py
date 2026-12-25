@@ -624,6 +624,82 @@ class NormVerifyFastUnitTest(unittest.TestCase):
             with patch.object(nf, "ROOT", tmp_root), contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(nf.main(["--law-preflight", "cn_04_888"]), 1)
 
+            # 5) Registered shard WITH complete_text pointing to a missing manifest MUST ALSO fail closed (exit 1)!
+            (tmp_root / "scripts/norm_verify_registrations/cn_04_888.json").write_text(
+                json.dumps(
+                    {
+                        "law": "cn_04_888",
+                        "edition": "2024-12-25",
+                        "complete_text": {
+                            "manifest": "corpus/national/cn_04_888/source.json",
+                            "file": "articles",
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            dangling_ct = nf.run_law_preflight("cn_04_888", root=tmp_root)
+            self.assertEqual(dangling_ct["status"], "failed", dangling_ct)
+            self.assertFalse(dangling_ct["corpusSourcePresent"])
+            self.assertTrue(any("Missing verified corpus source" in e for e in dangling_ct["errors"]), dangling_ct["errors"])
+            with patch.object(nf, "ROOT", tmp_root), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(nf.main(["--law-preflight", "cn_04_888"]), 1)
+
+            # 6) Valid alternate complete_text source (manifest + non-empty body outside corpus/national/) MUST pass (exit 0)!
+            alt_dir = tmp_root / "corpus/alt-history"
+            alt_dir.mkdir(parents=True)
+            (alt_dir / "sources.json").write_text(
+                json.dumps({"sources": [{"law_id": "cn_04_888", "file": "edition-2024.txt"}]}),
+                encoding="utf-8",
+            )
+            (alt_dir / "edition-2024.txt").write_text("第一条 替代来源实文。\n", encoding="utf-8", newline="\n")
+            (tmp_root / "scripts/norm_verify_registrations/cn_04_888.json").write_text(
+                json.dumps(
+                    {
+                        "law": "cn_04_888",
+                        "edition": "2024-12-25",
+                        "complete_text": {
+                            "manifest": "corpus/alt-history/sources.json",
+                            "file": "edition-2024.txt",
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            valid_alt = nf.run_law_preflight("cn_04_888", root=tmp_root)
+            self.assertEqual(valid_alt["status"], "ok", valid_alt)
+            self.assertTrue(valid_alt["corpusSourcePresent"])
+            with patch.object(nf, "ROOT", tmp_root), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(nf.main(["--law-preflight", "cn_04_888"]), 0)
+
+            # 7) Valid alternate complete_text via corpus/manifest.json + corpus_id passes when body exists, fails when body missing!
+            (tmp_root / "corpus/alt_demo.md").write_text("第一条 清单来源实文。\n", encoding="utf-8", newline="\n")
+            (tmp_root / "corpus/manifest.json").write_text(
+                json.dumps({"corpora": [{"id": "alt_demo_law", "local_file": "corpus/alt_demo.md"}]}),
+                encoding="utf-8",
+            )
+            (tmp_root / "scripts/norm_verify_registrations/cn_04_888.json").write_text(
+                json.dumps(
+                    {
+                        "law": "cn_04_888",
+                        "edition": "2024-12-25",
+                        "complete_text": {
+                            "manifest": "corpus/manifest.json",
+                            "corpus_id": "alt_demo_law",
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            valid_manifest_ct = nf.run_law_preflight("cn_04_888", root=tmp_root)
+            self.assertEqual(valid_manifest_ct["status"], "ok", valid_manifest_ct)
+            (tmp_root / "corpus/alt_demo.md").unlink()
+            broken_manifest_ct = nf.run_law_preflight("cn_04_888", root=tmp_root)
+            self.assertEqual(broken_manifest_ct["status"], "failed", broken_manifest_ct)
+            self.assertFalse(broken_manifest_ct["corpusSourcePresent"])
+            with patch.object(nf, "ROOT", tmp_root), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(nf.main(["--law-preflight", "cn_04_888"]), 1)
+
     def test_law_preflight_requires_physical_corpus_body_files(self):
         import contextlib
         import io

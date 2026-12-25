@@ -3027,11 +3027,15 @@ def _analyze_param_dependency(
                 shadowed_now = bound_in_rest & cur_active
 
                 if is_wildcard_discard:
-                    unwrapped_rhs = _unwrap_outer_parens(rhs_toks)
-                    if len(unwrapped_rhs) == 1 and unwrapped_rhs[0].kind == "ident":
-                        # Pure dummy discard `let _ := text` does not count as using `text`.
+                    op_val = str(slice_toks[op_idx].val)
+                    if op_val == ":=":
+                        # Pure `let _ := <rhs>; <body>` / `have _ := <rhs>; <body>` discards `<rhs>`
+                        # without affecting control flow or the return value; judge dependency solely
+                        # from the continuation `<body>`.
                         pass
                     else:
+                        # Monadic bind `let _ ← <rhs>; <body>` can short-circuit (e.g. `Option.none`),
+                        # so `<rhs>` genuinely affects the output.
                         sub_v, sub_r = _walk(rhs_toks, frozenset(cur_active - bound_in_rhs))
                         if sub_v == "used":
                             return "used", ""
