@@ -801,3 +801,49 @@ open CnLaw.Objects CnLaw.Organization in
     (⟨.established, actual⟩ : RuleCase ActivityRangeEvidence)).toOption.isNone &&
   (({query with tree := activityRangeFixture .distributive .obl}).evaluate
     (⟨.established, actual⟩ : RuleCase ActivityRangeEvidence)).toOption.isNone
+
+-- Applicability and performance are independent evidence observations.
+-- The selected local predicate and its direct object supply the
+-- exact operands of the performance request; ambiguity fails closed.
+open CnLaw.Objects in
+private def nominalPerformanceFixture (fault : Nat := 0) : ClauseTree ReviewTypeBinding :=
+  let tok := fun (pos : UD.UPOS) (word : String) => (ClauseTree.writtenToken pos word)
+    |>.withObjectBinding (some (Lean.Name.mkSimple word, ⟨word⟩))
+  let subject := (ClauseTree.nativePhrase .NOUN .projection [
+    (tok .ADJ "eligible").withDependency .amod,
+    (tok .NOUN "member").withConditionInput `member (some ⟨"member"⟩)]).withDependency .nsubj
+  let object := (ClauseTree.nativePhrase .NOUN .projection [
+    (tok .NOUN "jurisdiction").withDependency (if fault == 3 then .obj else .nmod),
+    tok .NOUN "statute"]).withDependency (if fault == 1 then .obl else .obj)
+  let predicate := verb [tok .VERB "observe", object]
+  let competing := verb [tok .VERB "competing"]
+  let competing := if fault == 2 then competing else competing.withDependency .advmod
+  (clause [subject, predicate, competing]).withModelNames [`performanceRule]
+
+open CnLaw.Objects CnLaw.Organization in
+private def nominalPerformanceQuery :=
+  let source := nominalPerformanceFixture 0
+  let reading := { _root_.reading with source.quotation := String.join (source.components.map (·.text)) }
+  SourceQuery.forNode source reading `performanceRule
+    (source.deriveRule reading `performanceRule
+      (inferInstance : ConditionEvidence (ObjectId → FactStatus)) CnLaw.NKind.duty)
+
+open CnLaw.Objects CnLaw.Organization in
+#guard
+  let actual : QualifiedNominalPerformanceCase := {
+    scope := .established
+    eligibility := {
+      participant := ⟨"person"⟩
+      unqualified := fun _ _ => .undetermined
+      qualified := fun who head facet =>
+        .ofBool (who == ⟨"person"⟩ && head == ⟨"member"⟩ && facet == ⟨"eligible"⟩) }
+    performed := fun who action object qualifiers =>
+      .ofBool (who == ⟨"person"⟩ && action == ⟨"observe"⟩ &&
+        object == ⟨"statute"⟩ && qualifiers == [⟨"jurisdiction"⟩]) }
+  (nominalPerformanceQuery.evaluate actual).toOption == some (.duty, .established, .established) &&
+  (nominalPerformanceQuery.evaluate {actual with performed := fun _ _ _ _ => .undetermined}).toOption ==
+    some (.duty, .established, .undetermined) &&
+  (nominalPerformanceQuery.evaluate {actual with eligibility := {
+    actual.eligibility with qualified := fun _ _ _ => .negated }}).toOption ==
+      some (.duty, .negated, .negated) &&
+  [1, 2, 3].all fun fault => (({nominalPerformanceQuery with tree := nominalPerformanceFixture fault}).evaluate actual).toOption.isNone

@@ -183,7 +183,7 @@ private def ClauseTree.nominalMembers? (node : ClauseTree Component) : Option (L
 
 /-- A locally realized verbal head. Unmarked competing predicate heads
 are ambiguous; a bound verb in a dependent subtree cannot fill this role. -/
-private def ClauseTree.predicateHead? (node : ClauseTree Component) : Option ObjectId := do
+def ClauseTree.predicateHead? (node : ClauseTree Component) : Option ObjectId := do
   let [head] := node.children.filter fun child =>
     child.value.cat.linguistic == some (.lex .VERB) &&
       child.value.cat.dependency.isNone && child.value.cat.objectBinding.isSome | none

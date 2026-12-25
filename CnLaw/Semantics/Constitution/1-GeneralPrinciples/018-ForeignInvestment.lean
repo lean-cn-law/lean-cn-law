@@ -274,8 +274,8 @@ formalized_article article18
       | VERB "遵守" =>
           model comply : ObjectId := ⟨"cn.constitution.art18.complianceAction"⟩ =>
             { explanation := "行为是遵守中国法律，职责成立并不表示行为已完成。" }
-      | NOUN model governingLaw := Prod.mk  -- AI 层级原文：名词短语｜中华人民共和国的法律
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国的
+      | NOUN .obj model governingLaw := Prod.mk  -- AI 层级原文：名词短语｜中华人民共和国的法律
+        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜中华人民共和国的
           | PROPN "中华人民共和国" => use_term stateNature.prcTerm as governingState =>
               { explanation := "指明须遵守法律的制定法域。" }
           | PART "的", { explanation := "遵守的对象为中华人民共和国的法律。",
@@ -283,12 +283,6 @@ formalized_article article18
         | NOUN "法律" =>
             model statute : ObjectId := ⟨"cn.constitution.art18.applicablePRCLaw"⟩ =>
               { explanation := "境内组织依法遵守的是中华人民共和国法律。" }
-      , { formalization := fun node =>
-            model complianceOn :=
-              (fun scope id located classification =>
-                Observation.performanceOf entitiesComply.rule entitiesComply.comply
-                  entitiesComply.governingLaw.swap scope id
-                  (entitiesComply.detailedEntities id located classification)) => node }
     | PUNCT "。"
 
   | S protectEntities source 18 "2"  -- AI 层级原文：句子｜它们的合法的权利和利益受中华人民共和国法律的保护。
@@ -576,10 +570,27 @@ private def qualifiedEligibility (operation : FactStatus) (holder : ObjectId) :=
         == some (scope (location, enterprise, organization, joint))
 
 
-#guard entitiesComply.complianceOn .established jointHolder located (jointClassification .established)
-  (fun _ _ _ _ => .undetermined) == (.duty, .established, .undetermined)
-#guard entitiesComply.complianceOn .established jointHolder located (jointClassification .undetermined)
-  (fun _ _ _ _ => .established) == (.duty, .undetermined, .undetermined)
+private def complianceOn (scope : FactStatus) (holder : ObjectId)
+    (location classification : ObjectId → ObjectId → ObjectId → FactStatus)
+    (perform : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :=
+  (entitiesComply.rule.query.evaluate ({
+    scope
+    eligibility := {
+      participant := holder
+      unqualified := fun _ _ => .undetermined
+      qualified := fun id head facet =>
+        if head == entitiesComply.domesticPresence then location id facet head
+        else classification id head facet }
+    performed := fun id action object qualifiers =>
+      match qualifiers with
+      | [jurisdiction] => perform id action jurisdiction object
+      | _ => .undetermined
+  } : QualifiedNominalPerformanceCase)).toOption
+
+#guard complianceOn .established jointHolder located (jointClassification .established)
+  (fun _ _ _ _ => .undetermined) == some (.duty, .established, .undetermined)
+#guard complianceOn .established jointHolder located (jointClassification .undetermined)
+  (fun _ _ _ _ => .established) == some (.duty, .undetermined, .undetermined)
 #guard protectEntities.protectionOn .established jointHolder located (jointClassification .established)
   (fun id target condition country statute =>
     if id == jointHolder && target == protectEntities.lawfulRight && country == protectEntities.protectingState &&
@@ -630,13 +641,13 @@ private def detailedPermission (foreign sector economicCooperation partner : Fac
   [.established, .established]
 
 -- 地点、实体、行为、法律都须指向同一被核对象；权利与利益的合法性分开。
-#guard entitiesComply.complianceOn .established jointHolder located (jointClassification .established)
+#guard complianceOn .established jointHolder located (jointClassification .established)
   (fun who act nation law => if who == jointHolder && act == entitiesComply.comply &&
     nation == entitiesComply.governingState && law == entitiesComply.statute then .established else .negated)
-  == (.duty, .established, .established)
-#guard entitiesComply.complianceOn .established jointHolder located (jointClassification .established)
+  == some (.duty, .established, .established)
+#guard complianceOn .established jointHolder located (jointClassification .established)
   (fun _ _ _ law => if law == protectEntities.statute then .established else .negated)
-  == (.duty, .established, .negated)
+  == some (.duty, .established, .negated)
 #guard protectEntities.protectionOn .established jointHolder located (jointClassification .established)
   (fun id target _ _ _ =>
     if id == jointHolder && target == protectEntities.lawfulInterest then .established else .negated)

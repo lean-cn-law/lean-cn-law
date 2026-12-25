@@ -280,6 +280,36 @@ def Observation.fulfillmentAt
   let act := Observation.inOccurrence (actor, event) performance performed
   Observation.fulfillment duty basisEvidence (act.and (Observation.inOccurrence (actor, event) manner qualified))
 
+/-- Observe fulfillment of the selected rule against the actual
+predicate and its qualified direct object. The case provider supplies
+the participant, facts about eligibility and performance, not source
+node names, action IDs or an assembled argument tuple. -/
+structure QualifiedNominalPerformanceCase where
+  scope : FactStatus
+  eligibility : QualifiedNominalEvidence
+  performed : ObjectId → ObjectId → ObjectId → List ObjectId → FactStatus
+
+instance [ConditionEvidence.{u} QualifiedNominalEvidence Input] :
+    SourceQueryEvaluation.{u} (RulePair.Rule (FactStatus × Input) Effect FactStatus)
+      QualifiedNominalPerformanceCase (Except ConditionError (Effect × FactStatus × FactStatus)) where
+  evaluate query facts :=
+    match query.tree.ruleOccurrence (sourceNode query.name) with
+    | .error problem => .error problem
+    | .ok (path, _, _) => do
+      let some clausePath := query.tree.enclosingClauseAt? path | throw .invalidScope
+      let some clause := query.tree.subtreeAt clausePath | throw .invalidScope
+      let [predicate] := clause.children.filter (fun part =>
+        part.value.cat.linguistic == some (.lex .VERB) && part.value.cat.dependency.isNone)
+        | throw .invalidScope
+      let some action := ClauseTree.predicateHead? predicate | throw .invalidScope
+      let [target] := predicate.children.filter (fun part => part.value.cat.dependency == some .obj)
+        | throw .invalidScope
+      let some (object, modifiers) := ClauseTree.nominalWithQualifiers? target | throw .invalidScope
+      let answer ← query.tree.queryRule query.model query.field facts.scope facts.eligibility (agreement := none)
+      let observed := facts.performed facts.eligibility.participant action object modifiers
+      let assessed := Observation.fulfillment answer.status .established observed
+      return (answer.candidate.expected, assessed.1, assessed.2.2)
+
 /-- A classification-based duty can be assessed against one observed act
 and its source operands without treating performance as a premise of duty. -/
 def Observation.performanceOf [Observation (ObjectId × Action × Basis) Reader]

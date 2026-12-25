@@ -136,6 +136,15 @@ private def ClauseTree.nominalModifierObjects (part : ClauseTree Component) :
       return objects
     (current, objects)).2
 
+/-- A qualified nominal used as a grammatical object rather than a
+condition input. Its head and modifiers are resolved by the same
+typed local traversal. -/
+def ClauseTree.nominalWithQualifiers? (node : ClauseTree Component) :
+    Option (ObjectId × List ObjectId) := do
+  guard ([some (.lex .NOUN), some (.lex .PROPN)].contains node.value.cat.linguistic)
+  let head :: modifiers ← ClauseTree.nominalModifierObjects node | none
+  return (head, modifiers)
+
 /-- Resolve the actual nominal head and only its direct modifiers. An
 unmarked typed sibling is ambiguous and must not disappear from evidence.
 A modifier of a different conjunct or an unrelated outer phrase cannot
