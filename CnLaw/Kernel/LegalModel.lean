@@ -604,14 +604,56 @@ def TemporalProperty.entriesAt [DecidableEq Subject] [DecidableEq Key]
     decide (entry.subject = subject ∧ entry.key = key) && entry.period.contains day &&
       entry.basis.isApplicable readingApplies day
 
+/-- A unique observed value requires at least one observation, and
+agreement of every further observation. Repeated equal evidence is not
+a conflict; distinct values are unresolved. This does not build a set
+of distinct values merely to ask whether all observations agree. -/
+def agreedValue? [DecidableEq Value] : List Value → Option Value
+  | [] => none
+  | first :: rest =>
+    if rest.all (fun value => decide (value = first)) then some first else none
+
+theorem agreedValue_eq_eraseDups [DecidableEq Value] (values : List Value) :
+    agreedValue? values =
+      (match values.eraseDups with
+      | [value] => some value
+      | _ => none) := by
+  cases values with
+  | nil => rfl
+  | cons first rest =>
+    rw [List.eraseDups_cons]
+    by_cases h : rest.all (fun value => decide (value = first)) = true
+    · have hfilter : rest.filter (fun b => !b == first) = [] := by
+        apply List.filter_eq_nil_iff.mpr
+        intro b hb
+        have heq := List.all_eq_true.mp h b hb
+        simp at heq
+        simp [heq]
+      simp [agreedValue?, hfilter, h]
+    · have hfilter : rest.filter (fun b => !b == first) ≠ [] := by
+        intro hn
+        apply h
+        apply List.all_eq_true.mpr
+        intro b hb
+        have heq := List.filter_eq_nil_iff.mp hn b hb
+        simpa using heq
+      cases hv : rest.filter (fun b => !b == first) with
+      | nil => exact False.elim (hfilter hv)
+      | cons a tail =>
+        simp [agreedValue?, h, List.eraseDups_cons]
+
+/-- Absence remains distinct from disagreement for callers that need to
+consider inferred evidence only when no direct observation exists. -/
+theorem eraseDups_isEmpty_eq [DecidableEq Value] (values : List Value) :
+    values.eraseDups.isEmpty = values.isEmpty := by
+  cases values <;> simp [List.eraseDups_cons]
+
 /-- 仅当证据支持唯一属性值时返回；重复记录同值不视为冲突。 -/
 def TemporalProperty.uniqueValueAt [DecidableEq Subject] [DecidableEq Key] [DecidableEq Value]
     (entries : List (TemporalProperty Instant Subject Key Value Source))
     (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
     (subject : Subject) (key : Key) (day : Instant) : Option Value :=
-  match ((entriesAt entries readingApplies subject key day).map (·.value)).eraseDups with
-  | [value] => some value
-  | _ => none
+  agreedValue? ((entriesAt entries readingApplies subject key day).map (·.value))
 
 /-- 不变是模型可假设或可证明的命题，仅针对给定对象、属性和时间范围；
     每个有效日期都须有同一确定值，缺记录不能用来证明不变。 -/
@@ -752,9 +794,7 @@ example (source : SourceText) :
 def uniqueVerifiedValueAt [DecidableEq Subject] [DecidableEq Key] [DecidableEq Value]
     (facts : Facts Instant Subject Key Value) (sourceValid : SourceText → Instant → Bool)
     (subject : Subject) (key : Key) (instant : Instant) : Option Value :=
-  match ((facts.verifiedAt sourceValid subject key instant).map (·.value)).eraseDups with
-  | [value] => some value
-  | _ => none
+  agreedValue? ((facts.verifiedAt sourceValid subject key instant).map (·.value))
 
 end Facts
 
@@ -781,10 +821,8 @@ def TemporalObject.uniqueAttributeAt [DecidableEq Subject] [DecidableEq Key] [De
     (obj : TemporalObject Instant Subject Key Value Source)
     (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
     (key : Key) (instant : Instant) : Option Value :=
-  match ((TemporalFactRelation.entriesAt obj.relations readingApplies obj.id key instant).map
-      (·.value)).eraseDups with
-  | [value] => some value
-  | _ => none
+  agreedValue? ((TemporalFactRelation.entriesAt obj.relations readingApplies obj.id key instant).map
+    (·.value))
 
 /-- Verify a property source at the same instant as the recorded fact. -/
 def TemporalObject.sourceVerifiedAttributesAtUsing [DecidableEq Subject] [DecidableEq Key]
@@ -804,9 +842,7 @@ def TemporalObject.uniqueSourceVerifiedAttributeAt [DecidableEq Subject] [Decida
     (obj : TemporalObject TemporalValidity.Day Subject Key Value SourceText)
     (validity : Provision → Option TemporalValidity.ProvisionWindow)
     (key : Key) (day : TemporalValidity.Day) : Option Value :=
-  match ((obj.sourceVerifiedAttributesAt validity key day).map (·.value)).eraseDups with
-  | [value] => some value
-  | _ => none
+  agreedValue? ((obj.sourceVerifiedAttributesAt validity key day).map (·.value))
 
 example (source : SourceText) (day : TemporalValidity.Day) :
     (TemporalObject.mk (1 : Nat) [] [⟨1, (2 : Nat), "known only if sourced", ⟨fun _ => true⟩, .recorded source⟩]).uniqueSourceVerifiedAttributeAt (fun _ => none) 2 day = none := rfl

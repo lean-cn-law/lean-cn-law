@@ -120,14 +120,14 @@ def TemporalObjectRelation.matchesRoles [BEq Identity]
     (required : List (Role × Identity)) : Bool :=
   required.all fun (role, identity) => relation.participants role == some identity
 
-private def TemporalObjectRelation.attributeValuesFor [BEq Identity] [DecidableEq RelationId]
-    [DecidableEq Key] [DecidableEq Value]
+private def TemporalObjectRelation.attributeObservationsFor [BEq Identity] [DecidableEq RelationId]
+    [DecidableEq Key]
     (relations : List (TemporalObjectRelation Instant Role (Option Identity) RelationId Key Value Source))
     (required : List (Role × Identity))
     (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
     (key : Key) (instant : Instant) : List Value :=
-  ((relations.filter (·.matchesRoles required)).flatMap fun relation =>
-    (relation.history.attributesAt readingApplies key instant).map (·.value)).eraseDups
+  (relations.filter (·.matchesRoles required)).flatMap fun relation =>
+    (relation.history.attributesAt readingApplies key instant).map (·.value)
 
 /-- Compare all applicable observations for the requested roles. Conflicting
 values and missing evidence both leave the property unresolved. -/
@@ -137,9 +137,8 @@ def TemporalObjectRelation.uniqueAttributeAtFor [BEq Identity] [DecidableEq Rela
     (required : List (Role × Identity))
     (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
     (key : Key) (instant : Instant) : Option Value :=
-  match TemporalObjectRelation.attributeValuesFor relations required readingApplies key instant with
-  | [value] => some value
-  | _ => none
+  CnLaw.LegalModel.agreedValue?
+    (TemporalObjectRelation.attributeObservationsFor relations required readingApplies key instant)
 
 namespace RelationClaims
 
@@ -216,14 +215,15 @@ def classificationAt (claims : List (DatedClaim Instant Source))
   | none => none
   | some false => some false
   | some true =>
-    let values := TemporalObjectRelation.attributeValuesFor claims (classificationRoles system object category)
+    let values := TemporalObjectRelation.attributeObservationsFor claims (classificationRoles system object category)
       readingApplies classificationKey instant
-    match values with
-    | [true] => some true
-    | [false] | [] =>
+    let agreement := CnLaw.LegalModel.agreedValue? values
+    if agreement == some true then some true
+    else if !values.isEmpty && agreement.isNone then none
+    else
       let systemClaims := claims.filter (fun claim => claim.participants systemRole == some system)
       let hierarchy := answersByPair systemClaims readingApplies subcategoryKey subcategoryRole supercategoryRole instant
-      if hierarchy.isEmpty then values.head? else
+      if hierarchy.isEmpty then agreement else
         let direct := answersByPair (systemClaims.filter (fun claim => claim.participants subjectRole == some object))
           readingApplies classificationKey subjectRole categoryRole instant
         let seeds := direct.toList.filterMap fun ((_, kind), status) =>
@@ -233,8 +233,7 @@ def classificationAt (claims : List (DatedClaim Instant Source))
             if status == some true then edges.insert sub (sup :: edges[sub]?.getD []) else edges) {}
         if reaches edges category (hierarchy.size + seeds.length) seeds {} then
           if values.isEmpty then some true else none
-        else values.head?
-    | _ => none
+        else agreement
 
 private def record (relation key : ObjectId) (roles : List (ObjectId × ObjectId))
     (period : CnLaw.LegalModel.PropertyPeriod Instant) (basis : CnLaw.LegalModel.PropertyBasis Source)
