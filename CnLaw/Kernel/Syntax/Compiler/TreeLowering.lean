@@ -1824,7 +1824,7 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
         let observed := exports.any (fun spec => spec.raw[0].getAtomVal == "condition")
         -- The condition already resolved a unique member of each subtree.
         -- Use that same binding for lookup, not all the words of its modifiers.
-        let qualifiedNominal := grouping.isNone && tag.getId == `NOUN && target.isNone &&
+        let qualifiedNominal := grouping.isNone && tag.getId == `NOUN &&
           nominalFrameShape (governed.getD children)
         let predicateGroup := !observed && target.isNone &&
           [`S, `VERB].contains tag.getId && predicateCoordinationShape children
@@ -1840,8 +1840,13 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
           `($derive $source $(quote (ns ++ mapping ++ id.getId)) (by decide))
         else if qualifiedNominal then
           let source := mkIdentFrom id (mapping.str "syntax")
-          let derive := mkIdentFrom id `CnLaw.Syntax.ClauseTree.nominalFrame
-          `($derive $source $(quote (ns ++ mapping ++ id.getId)) (by decide))
+          match target with
+          | some ty =>
+            let derive := mkIdentFrom id `CnLaw.Syntax.ClauseTree.nominalProject
+            `($derive (Value := $ty) $source $(quote (ns ++ mapping ++ id.getId)) (by decide))
+          | none =>
+            let derive := mkIdentFrom id `CnLaw.Syntax.ClauseTree.nominalFrame
+            `($derive $source $(quote (ns ++ mapping ++ id.getId)) (by decide))
         else if observed then
           fixedCoordination mapping id children (fun c => do
             if let some key ← conditionAnchor? c then return #[mkIdentFrom c key]
@@ -1867,7 +1872,7 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
           else if predicateFrame then
             pure (⟨(mkIdentFrom id `CnLaw.Syntax.SourcePredicateFrame).raw⟩ : TSyntax `term)
           else if qualifiedNominal then
-            pure (⟨(mkIdentFrom id `CnLaw.Syntax.SourceNominalFrame).raw⟩ : TSyntax `term)
+            pure (target.getD (⟨(mkIdentFrom id `CnLaw.Syntax.SourceNominalFrame).raw⟩ : TSyntax `term))
           else `(type_of% $values)
         if observed && (qualifiedNominal || predicateFrame) then
           unless anchor == some id.getId && evidence.isEmpty && scopeKey.isNone do

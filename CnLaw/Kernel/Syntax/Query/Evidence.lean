@@ -303,6 +303,36 @@ def ClauseTree.nominalFrame (tree : ClauseTree Component) (key : Lean.Name)
     (valid : (tree.nominalFrameFor? key).isSome = true) : SourceNominalFrame :=
   (tree.nominalFrameFor? key).get valid
 
+/-- A typed semantic projection of the same actual nominal frame. The
+caller chooses an independent legal interpretation by the result type;
+no positional author tuple or second grammatical resolver is needed. -/
+class NominalProjection (Value : Type) where
+  project : SourceNominalFrame → Option Value
+
+instance : NominalProjection SourceNominalFrame where
+  project := some
+
+/-- An explicitly requested property attribution can be projected from
+one unambiguous actual qualification. A nominal possessor and an
+adjectival property have opposite operand roles. Other structures do
+not become properties by default. -/
+instance : NominalProjection (Objects.PropertyAttribution ObjectId ObjectId) where
+  project frame := do
+    guard (frame.attachments.length == 1 && frame.meanings.isEmpty)
+    let [edge] := frame.directQualifications | none
+    match edge.role with
+    | .nmod => some ⟨edge.modifier.value, edge.governed.value⟩
+    | .amod => some ⟨edge.governed.value, edge.modifier.value⟩
+    | _ => none
+
+def ClauseTree.nominalProjectFor? (tree : ClauseTree Component) (key : Lean.Name)
+    [NominalProjection Value] : Option Value :=
+  (tree.nominalFrameFor? key).bind NominalProjection.project
+
+def ClauseTree.nominalProject (tree : ClauseTree Component) (key : Lean.Name)
+    [NominalProjection Value] (valid : (tree.nominalProjectFor? (Value := Value) key).isSome = true) : Value :=
+  (tree.nominalProjectFor? key).get valid
+
 /-- Resolve the actual nominal head and only its direct modifiers. An
 unmarked typed sibling is ambiguous and must not disappear from evidence.
 A modifier of a different conjunct or an unrelated outer phrase cannot

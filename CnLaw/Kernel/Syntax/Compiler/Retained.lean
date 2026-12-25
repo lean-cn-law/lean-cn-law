@@ -269,13 +269,13 @@ partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articleIndente
         else if (tag.getId == `S && sourcePredicateShape children) ||
           (tag.getId == `VERB && localPredicateShape children) then some .predicate
         else none
-      if inlineModel && operandType.isNone && derivedKind.isSome then
+      if inlineModel && derivedKind.isSome && (operandType.isNone || tag.getId == `NOUN) then
         -- The retained evaluator reads the same source frame
         -- on the actual edition tree. The compiler supplies its source identity.
         let key := owner ++ id.getId
         let marker ← `(())
         bindings := bindings.push ⟨id, some marker, selectedMembers (), windows,
-          false, none, #[], none, derivedKind.map (key, ·)⟩
+          false, operandType, #[], none, derivedKind.map (key, ·)⟩
       else if inlineModel && tag.getId == `S && !children.any (fun c => containsVersionedNode c.raw) &&
           (directClauseOrder? children).isSome then
         let op ← `(PredicateArguments.mk)
@@ -419,12 +419,16 @@ def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `ident) (wo
           let resolve := mkIdent (match kind with
             | .nominal => `CnLaw.Syntax.ClauseTree.nominalFrameFor?
             | .predicate => `CnLaw.Syntax.ClauseTree.predicateFrameFor?)
+          let frameId := mkIdentFrom id `resolvedSourceFrame
+          let result ← match kind, phrase.operandType with
+            | .nominal, some ty => `(NominalProjection.project (Value := $ty) $frameId)
+            | _, _ => `(pure $frameId)
           `(do
-            let frame ← ($resolve:ident $tree $(quote key))
+            let $frameId ← ($resolve:ident $tree $(quote key))
             let expected ← (($syntaxAt $edition).join).bind (fun source =>
               $resolve:ident source $(quote key))
-            guard (frame == expected)
-            pure frame)
+            guard ($frameId == expected)
+            ($result:term))
       let outside := (words.map (·.name) ++ phrases.map (·.name)).filter fun key =>
         !names.contains key.getId && !phrase.members.contains key.getId
       if phrase.windows.isEmpty then

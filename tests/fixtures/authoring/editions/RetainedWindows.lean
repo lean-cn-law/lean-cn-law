@@ -189,3 +189,18 @@ formalized_article predicateArticle retained_from .amended2004 where
   (predicateScope.retainedSource.evaluate .amended2018 changed).isNone
 
 end PredicateWindows
+
+
+namespace TypedNominalProjectionWindows
+open CnLaw.Objects in
+formalized_article projectedArticle retained_from .amended2004 where
+  | S projectedScope source 919 "1"
+      ({ conclusion := "版次实际属性", scopeNote := "类型化名词投影", value := some base })
+    | NOUN as base : (PropertyAttribution ObjectId ObjectId)
+      | NOUN "国家" .nmod => model owner : ObjectId := ⟨"fixture.projectedOwner"⟩ => { explanation := "实际主体。" }
+      | NOUN "统一" => model propertyHead : ObjectId := ⟨"fixture.projectedAttribute"⟩ => { explanation := "实际属性。" }
+    | NOUN retained_from .amended2018
+      | NOUN "其他"
+#guard [Edition.amended2004, .amended2018].all fun edition =>
+  (projectedScope.modelAt edition).any (fun model => model.expected == ⟨⟨"fixture.projectedOwner"⟩, ⟨"fixture.projectedAttribute"⟩⟩)
+end TypedNominalProjectionWindows

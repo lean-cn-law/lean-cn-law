@@ -1590,3 +1590,25 @@ formalized_article nominalMeaningFixture retained_from .enacted2020 where
     nestedMeaning.target.quantifierAt? edge.governed.source == some .universal)
 #guard duplicateMeaning.target.meanings.length == 2 &&
   duplicateMeaning.target.meanings.all (fun edge => duplicateMeaning.target.quantifierAt? edge.governed.source == none)
+
+
+-- A typed export chooses a legal property projection of the actual
+-- nominal frame; the export keeps the same typed interpretation without
+-- declaring a positional property constructor or its operands.
+open CnLaw.Objects in
+formalized_article nominalProjectionFixture retained_from .enacted2020 where
+  | S projectedProperty source 930 "1"
+    | NOUN export_term ownerProperty as property : (PropertyAttribution ObjectId ObjectId)
+      | NOUN "owner" .nmod => model owner : ObjectId := ⟨"fixture.projectedOwner"⟩ => { explanation := "Actual owner." }
+      | NOUN "property" => model asset : ObjectId := ⟨"fixture.projectedAsset"⟩ => { explanation := "Actual property." }
+
+#guard projectedProperty.property == ⟨projectedProperty.owner, projectedProperty.asset⟩ &&
+  projectedProperty.ownerProperty.exportedModel.value == projectedProperty.property
+#guard
+  let original := projectedProperty.syntax
+  let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``projectedProperty.owner then node.withDependency .obj else node
+  original.components.map (·.text) == changed.components.map (·.text) &&
+    (changed.nominalProjectFor? (Value := CnLaw.Objects.PropertyAttribution CnLaw.Objects.ObjectId CnLaw.Objects.ObjectId)
+      ``projectedProperty.property).isNone

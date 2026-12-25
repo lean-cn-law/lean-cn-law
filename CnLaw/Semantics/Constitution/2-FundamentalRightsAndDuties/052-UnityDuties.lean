@@ -37,16 +37,13 @@ formalized_article article52
                 model maintain : ObjectId := ⟨"cn.constitution.art52.maintain"⟩ =>
                   { explanation := "同时支配国家统一和全国各民族团结。" }
             | NOUN .obj  -- AI 层级原文：名词短语｜国家统一和全国各民族团结
-              | NOUN export_term nationalUnityTerm  -- AI 层级原文：名词短语｜国家统一
+              | NOUN export_term nationalUnityTerm as nationalUnity : (PropertyAttribution ObjectId ObjectId)  -- AI 层级原文：名词短语｜国家统一
                 | NOUN "国家" .nmod =>
                     model state := stateNature.subject =>
                       { explanation := "统一所指的国家，沿用第一条的国家主体。" }
                 | NOUN "统一" =>
                     model unity : ObjectId := ⟨"cn.constitution.art52.unity"⟩ =>
                       { explanation := "指国家统一，不等同于法制统一或统一领导。" }
-                , { formalization := fun node =>
-                    model nationalUnity : (PropertyAttribution ObjectId ObjectId) :=
-                      ⟨maintainUnity.state, maintainUnity.unity⟩ => node }
               | CCONJ "和", { explanation := "两个并列对象各有履行要求。", value := .term maintainUnity.maintain }
               | NOUN .conj  -- AI 层级原文：名词短语｜全国各民族团结
                 | NOUN .nmod  -- AI 层级原文：名词短语｜全国各民族
@@ -63,11 +60,6 @@ formalized_article article52
                 | NOUN "团结" =>
                     model solidarity := ethnicConductBans.unityTarget =>
                       { explanation := "沿用第四条民族团结的关系，不把禁止破坏当作本条义务的全部内容。" }
-                , { formalization := fun node =>
-                    model ethnicUnity :
-                      (PropertyAttribution (ObjectId × CnLaw.LegalModel.ScopeQuantifier × ObjectId) ObjectId) :=
-                      ⟨(maintainUnity.nationwide, maintainUnity.everyCommunity, maintainUnity.community),
-                        maintainUnity.solidarity⟩ => node }
           | PART "的", { explanation := "维护及其全部并列对象限定义务内容。", value := .term maintainUnity.maintain }
         | NOUN "义务" => model obligation : NKind := .duty => { explanation := "规定公民的义务，不在本条增设处罚。" }
     | PUNCT "。"
@@ -106,7 +98,7 @@ private def communityGoal52 :
     PropertyAttribution (ObjectId × CnLaw.LegalModel.ScopeQuantifier × ObjectId) ObjectId :=
   ⟨(country52, .universal, ethnicEquality.community), protectionAndRelations.unity⟩
 #guard maintainUnity.nationalUnity == stateGoal52
-#guard maintainUnity.ethnicUnity == communityGoal52
+#guard maintainUnity.nationalUnityTerm.exportedModel.value == stateGoal52
 -- The actual two object heads retain their own qualifications. The
 -- universal quantifier belongs to the ethnic group in the second object.
 #guard maintenance.effect.positions.any (fun position => position.contents.any (fun frame =>
@@ -122,7 +114,11 @@ private def communityGoal52 :
     nominal.head == solidarity && nominal.meanings.any (fun edge =>
       edge.governed.value == community && edge.role == .det &&
       edge.modifier.declaration == ``maintainUnity.everyCommunity &&
-      nominal.quantifierAt? edge.governed.source == some .universal)))))
+      nominal.quantifierAt? edge.governed.source == some .universal) &&
+    nominal.head == communityGoal52.property &&
+    nominal.qualifications.map (fun edge => (edge.governed.value, edge.modifier.value)) ==
+      [(communityGoal52.property, communityGoal52.subject.2.2),
+        (communityGoal52.subject.2.2, communityGoal52.subject.1)]))))
 -- Reinterpreting only the actual quantifier changes the resolved frame;
 -- a stale query cannot silently evaluate the earlier universal reading.
 #guard
