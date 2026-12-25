@@ -117,6 +117,32 @@ private def communityGoal52 :
 #guard (maintainUnity.syntax.fieldOccurrence? ``maintainUnity.everyCommunity).any (fun (path, _) =>
   (maintainUnity.syntax.sourceBindingAt? path).any (fun binding =>
     binding.dependency == some .det && binding.meaning == some (.quantifier .universal)))
+#guard maintenance.effect.positions.any (fun position => position.contents.any (fun frame =>
+  (frame.argumentAt? .obj).any (fun arg => arg.nominalFrames.any (fun nominal =>
+    nominal.head == solidarity && nominal.meanings.any (fun edge =>
+      edge.governed.value == community && edge.role == .det &&
+      edge.modifier.declaration == ``maintainUnity.everyCommunity &&
+      nominal.quantifierAt? edge.governed.source == some .universal)))))
+-- Reinterpreting only the actual quantifier changes the resolved frame;
+-- a stale query cannot silently evaluate the earlier universal reading.
+#guard
+  let original := maintenance.query.tree
+  let key : Lean.Name := ``maintainUnity.everyCommunity
+  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
+    let updated := if label.cat.fields.contains key then
+      match label with
+      | .terminal cat tok => .terminal { cat with payloads := cat.payloads.map fun payload =>
+          if payload.declaration == (some key) then
+            { payload with meaning := some (.quantifier .existential) } else payload } tok
+      | _ => label
+      else label
+    RoseTree.node updated children
+  original.components.map (·.text) == changed.components.map (·.text) &&
+    (changed.normativeAscriptionFor? ``maintainUnity.maintenance).any (fun updated => updated != maintenance.effect) &&
+    (let query := { maintenance.query with tree := changed }
+     (query.evaluate (NormativeMemberCase.mk .established
+       ⟨citizen, fun _ _ => .established, fun _ _ _ => .established⟩ .obj (fun _ _ => .established)) :
+       Except ConditionError (FactStatus × List (NKind × List (List NormativeMemberReport)))) |>.toOption |>.isNone)
 #guard solidarity == ethnicConductBans.unityTarget && solidarity != unity
 #guard citizen == PrivateProperty.protectListedOwnership.citizen
 

@@ -82,13 +82,41 @@ def SourceNominalQualification.rebase (edge : SourceNominalQualification) (origi
     SourceNominalQualification :=
   ⟨origin * edge.attachment, edge.role, edge.governed.rebase origin, edge.modifier.rebase origin⟩
 
+/-- A single actual nominal attachment can carry an object, a typed
+independent meaning, or both. Its meaning never invents an ObjectId;
+its source and governing head remain the same for every projection. -/
+structure SourceNominalAttachment where
+  attachment : GornAddress
+  role : UD.DepRel
+  governed : SourceBinding ObjectId
+  modifier : SourceBinding (Option ObjectId)
+  deriving BEq
+
+def SourceNominalAttachment.rebase (edge : SourceNominalAttachment) (origin : GornAddress) : SourceNominalAttachment :=
+  ⟨origin * edge.attachment, edge.role, edge.governed.rebase origin, edge.modifier.rebase origin⟩
+
 /-- The actual head and its scoped, arbitrarily many qualifications.
 The paths identify independently bound occurrences, not authored operand lists. -/
 structure SourceNominalFrame where
   source : GornAddress
   headBinding : SourceBinding ObjectId
-  qualifications : List SourceNominalQualification
+  attachments : List SourceNominalAttachment
   deriving BEq
+
+/-- Object-qualified and independently typed views are projections of
+one actual attachment list, not independent representations of the tree. -/
+def SourceNominalFrame.qualifications (frame : SourceNominalFrame) : List SourceNominalQualification :=
+  frame.attachments.filterMap fun edge => do
+    guard (edge.role != .det)
+    let modifier ← edge.modifier.object?
+    return ⟨edge.attachment, edge.role, edge.governed, modifier⟩
+
+def SourceNominalFrame.meanings (frame : SourceNominalFrame) : List SourceNominalAttachment :=
+  frame.attachments.filter (·.modifier.meaning.isSome)
+
+def SourceBinding.optionalObject (binding : SourceBinding ObjectId) : SourceBinding (Option ObjectId) :=
+  ⟨binding.source, binding.declaration, binding.dependency, binding.semanticSlot,
+    binding.referent, some binding.value, binding.meaning⟩
 
 def SourceNominalFrame.head (frame : SourceNominalFrame) : ObjectId :=
   frame.headBinding.value
@@ -114,15 +142,18 @@ def SourceNominalFrame.modifierAt? (frame : SourceNominalFrame) (role : UD.DepRe
 /-- A qualified nominal condition observes the actual governed head
 and each directly attached qualification. Unresolved bindings never
 supply a successful empty conjunction. -/
+@[irreducible] def Observation.nominalStatus (frame : SourceNominalFrame)
+    (observe : ObjectId → ObjectId → FactStatus) : FactStatus :=
+  let edges := frame.directQualifications
+  if edges.isEmpty then .undetermined
+  else FactStatus.all (edges.map fun edge => observe edge.governed.value edge.modifier.value)
+
 instance : Observation SourceNominalFrame (ObjectId → ObjectId → FactStatus) where
-  read frame observe :=
-    let edges := frame.directQualifications
-    if edges.isEmpty then .undetermined
-    else FactStatus.all (edges.map fun edge => observe edge.governed.value edge.modifier.value)
+  read := Observation.nominalStatus
 
 def SourceNominalFrame.rebase (frame : SourceNominalFrame) (origin : GornAddress) : SourceNominalFrame :=
   ⟨origin * frame.source, frame.headBinding.rebase origin,
-    frame.qualifications.map (·.rebase origin)⟩
+    frame.attachments.map (·.rebase origin)⟩
 
 /-- A typed provision reference exposes the same two legal operands
 whether the source already has a pair or a qualified provision model. -/
@@ -207,22 +238,33 @@ def ClauseTree.nominalFrames (part : ClauseTree Component) :
         | none => do
           let [value] ← headValues () | none
           pure (value.rebase ⟨[headIndex]⟩)
-      let mut qualifications := head.qualifications
+      let mut attachments := head.attachments
       for ((child, facets), index) in children.zipIdx do
         if index == headIndex then continue
-        if nominalModifierRole child.value.cat.dependency then
+        let meaning := (sourceBindingOf ⟨[index]⟩ child.value).filter (·.meaning.isSome)
+        let modifier := nominalModifierRole child.value.cat.dependency
+        let determiner := child.value.cat.dependency == some .det
+        let onlyMeaning := child.children.isEmpty && meaning.isSome &&
+          child.value.cat.objectBindings.isEmpty && child.value.cat.objectReferent.isNone
+        if modifier && !onlyMeaning then
           let some role := child.value.cat.dependency | none
           let members ← facets ()
           for member in members do
             let frame := member.rebase ⟨[index]⟩
-            qualifications := qualifications ++
-              [⟨⟨[index]⟩, role, head.headBinding, frame.headBinding⟩] ++ frame.qualifications
-        else if child.value.cat.dependency != some .det then
+            attachments := attachments ++
+              [⟨⟨[index]⟩, role, head.headBinding, frame.headBinding.optionalObject⟩] ++ frame.attachments
+        else if !determiner && !modifier then
           guard (child.subtrees.all (fun item => item.value.cat.objectBindings.isEmpty &&
             item.value.cat.objectReferent.isNone))
-      let ids := head.headBinding.value :: qualifications.map (·.modifier.value)
+        if modifier || determiner then
+          if let some binding := meaning then
+            let some role := child.value.cat.dependency | none
+            let edge : SourceNominalAttachment := ⟨⟨[index]⟩, role, head.headBinding, binding⟩
+            unless attachments.contains edge do attachments := attachments ++ [edge]
+      let ids := head.headBinding.value :: (attachments.filterMap fun edge =>
+        if edge.role == .det then none else edge.modifier.value)
       guard (ids.eraseDups.length == ids.length)
-      return [⟨⟨[]⟩, head.headBinding, qualifications⟩]
+      return [⟨⟨[]⟩, head.headBinding, attachments⟩]
     (current, frames)).2 ()
 
 private def ClauseTree.localNominalFrame? (part : ClauseTree Component) : Option SourceNominalFrame := do

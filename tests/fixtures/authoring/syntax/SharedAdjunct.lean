@@ -1561,3 +1561,32 @@ formalized_article assertedMembersFixture retained_from .enacted2020 where
   (fun (status, positions) => status == .established && positions.map (fun (kind, contents) =>
     (kind, contents.map (List.map (fun report => (report.member.value, report.status))))) ==
       [(.duty, [[(some assertedMembers.order, .established), (some assertedMembers.unity, .negated)]])])
+
+
+-- A typed quantifier on a nested nominal is a semantic qualification
+-- of that actual head, not a synthetic object or an outer quantifier.
+open CnLaw.Objects in
+formalized_article nominalMeaningFixture retained_from .enacted2020 where
+  | S nestedMeaning source 929 "1"
+    | NOUN as target
+      | NOUN .nmod
+        | DET "every" .det => model scope : ScopeQuantifier := .universal => { explanation := "Nested universal." }
+        | NOUN "member" => model member : ObjectId := ⟨"fixture.quantifiedMember"⟩ => { explanation := "Nested head." }
+      | NOUN "interest" => model interest : ObjectId := ⟨"fixture.quantifiedInterest"⟩ => { explanation := "Outer head." }
+  | S duplicateMeaning source 929 "2"
+    | NOUN as target
+      | NOUN .nmod
+        | DET "every" .det => model scope : ScopeQuantifier := .universal => { explanation := "First actual quantifier." }
+        | DET "each" .det => model second : ScopeQuantifier := .universal => { explanation := "Second actual quantifier." }
+        | NOUN "member" => model member : ObjectId := ⟨"fixture.duplicateMember"⟩ => { explanation := "Nested head." }
+      | NOUN "interest" => model interest : ObjectId := ⟨"fixture.duplicateInterest"⟩ => { explanation := "Outer head." }
+
+#guard nestedMeaning.target.head == nestedMeaning.interest &&
+  nestedMeaning.target.qualifiers == [nestedMeaning.member] &&
+  nestedMeaning.target.quantifierAt? nestedMeaning.target.headBinding.source == none &&
+  nestedMeaning.target.meanings.any (fun edge =>
+    edge.governed.value == nestedMeaning.member && edge.modifier.value.isNone &&
+    edge.modifier.declaration == ``nestedMeaning.scope &&
+    nestedMeaning.target.quantifierAt? edge.governed.source == some .universal)
+#guard duplicateMeaning.target.meanings.length == 2 &&
+  duplicateMeaning.target.meanings.all (fun edge => duplicateMeaning.target.quantifierAt? edge.governed.source == none)

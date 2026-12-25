@@ -218,11 +218,6 @@ structure SourceNominalArgument where
   frames : List SourceNominalFrame
   deriving BEq
 
-def SourceBinding.optionalObject (binding : SourceBinding ObjectId) :
-    SourceBinding (Option ObjectId) :=
-  ⟨binding.source, binding.declaration, binding.dependency, binding.semanticSlot,
-    binding.referent, some binding.value, binding.meaning⟩
-
 def ClauseTree.nominalArgumentBindings? (node : ClauseTree Component) :
     Option SourceNominalArgument := do
   guard ([some (.lex .NOUN), some (.lex .PROPN)].contains node.value.cat.linguistic)
@@ -330,6 +325,22 @@ def SourceBinding.projectMeaning? (binding : SourceBinding (Option ObjectId))
   let value ← project meaning
   return ⟨binding.source, binding.declaration, binding.dependency, binding.semanticSlot,
     binding.referent, value, binding.meaning⟩
+
+/-- Select a typed modifier by its actual governed source, native role
+and independently typed payload. Two actual matching occurrences remain
+ambiguous; equality of their values does not merge their sources. -/
+def SourceNominalFrame.meaningBindingAt? (frame : SourceNominalFrame)
+    (governed : GornAddress) (role : UD.DepRel)
+    (project : SourceAtomicMeaning → Option Value) : Option (SourceBinding Value) := do
+  let [binding] := (frame.meanings.filter (fun edge => edge.governed.source == governed && edge.role == role)).filterMap
+    (fun edge => edge.modifier.projectMeaning? project) | none
+  return binding
+
+def SourceNominalFrame.quantifierAt? (frame : SourceNominalFrame) (governed : GornAddress)
+    (role : UD.DepRel := .det) : Option LegalModel.ScopeQuantifier :=
+  (frame.meaningBindingAt? governed role (fun meaning => match meaning with
+    | .quantifier value => some value
+    | _ => none)).map (·.value)
 
 def SourcePredicateFrame.meaningBindingsAt (frame : SourcePredicateFrame) (role : UD.DepRel)
     (project : SourceAtomicMeaning → Option Value) : List (SourceBinding Value) :=
