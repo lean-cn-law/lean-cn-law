@@ -96,6 +96,78 @@ structure ScopedPredicateEvidence where
   provision : ObjectId → ObjectId → ObjectId → FactStatus
   action : ObjectId → FactStatus
 
+/-- Case observations for an actual qualified nominal: the caller provides
+the participant, the head and each independently observed modifier.
+The caller does not supply the list of modifiers or its source addresses.
+An unqualified nominal is a separate observation, not vacuous truth. -/
+structure QualifiedNominalEvidence where
+  participant : ObjectId
+  unqualified : ObjectId → ObjectId → FactStatus
+  qualified : ObjectId → ObjectId → ObjectId → FactStatus
+
+private def nominalModifierRole (role : Option UD.DepRel) : Bool :=
+  [some .amod, some .compound, some .nmod, some .acl, some .advmod].contains role
+
+/-- A modifier with a typed lexical head or a direct, explicitly attached
+typed phrase. Do not collect arbitrary model leaves across conjunctions or
+clause boundaries. A determiner is not a membership qualification. -/
+private def ClauseTree.nominalModifierObjects (part : ClauseTree Component) :
+    Option (List ObjectId) :=
+  (part.fold fun label (children : List (ClauseTree Component × Option (List ObjectId))) =>
+    let current : ClauseTree Component := RoseTree.node label (children.map Prod.fst)
+    let objects : Option (List ObjectId) := do
+      guard (label.cat.conditionInput.isNone && label.cat.conditionGrouping.isNone)
+      if let some (_, object) := label.cat.objectBinding then
+        guard children.isEmpty
+        return [object]
+      let heads := children.filter fun (child, _) =>
+        child.value.cat.dependency.isNone && child.value.cat.objectBinding.isSome
+      let [(head, _)] := heads | none
+      let some (_, object) := head.value.cat.objectBinding | none
+      let mut objects := [object]
+      for (child, facets) in children do
+        if nominalModifierRole child.value.cat.dependency then
+          objects := objects ++ (← facets)
+        else if child.value.cat.objectBinding.isSome then
+          guard (child.value.cat.dependency.isNone || child.value.cat.dependency == some .det)
+        else
+          guard (child.subtrees.all (fun item => item.value.cat.objectBinding.isNone))
+      guard (objects.eraseDups.length == objects.length)
+      return objects
+    (current, objects)).2
+
+/-- Resolve the actual nominal head and only its direct modifiers. An
+unmarked typed sibling is ambiguous and must not disappear from evidence.
+A modifier of a different conjunct or an unrelated outer phrase cannot
+supply a qualification. -/
+def ClauseTree.qualifiedNominalAt (tree : ClauseTree Component) (key : Lean.Name) :
+    Option (ObjectId × List ObjectId) := do
+  let (path, object) ← tree.conditionObjectAt? key
+  let index ← path.toList.getLast?
+  let some parent := tree.subtreeAt ⟨path.toList.dropLast⟩ | none
+  let some head := tree.subtreeAt path | none
+  guard ([some (.lex .NOUN), some (.lex .PROPN)].contains head.value.cat.linguistic)
+  guard (head.value.cat.dependency.isNone)
+  let mut modifiers := []
+  for (sibling, i) in parent.children.zipIdx do
+    if i != index then
+      if nominalModifierRole sibling.value.cat.dependency then
+        modifiers := modifiers ++ (← ClauseTree.nominalModifierObjects sibling)
+      else if sibling.value.cat.dependency != some .det then
+        guard (sibling.subtrees.all (fun node => node.value.cat.objectBinding.isNone))
+  guard (modifiers.eraseDups.length == modifiers.length && !modifiers.contains object)
+  return (object, modifiers)
+
+/-- The same source condition compiler combines the observed qualifications
+and subjects with the legal condition grouping of the owning rule. -/
+instance : ConditionEvidence QualifiedNominalEvidence (ObjectId → FactStatus) where
+  reader source _ key := do
+    let (object, modifiers) ← source.qualifiedNominalAt key
+    return fun facts =>
+      if modifiers.isEmpty then facts.unqualified facts.participant object
+      else FactStatus.all (modifiers.map (facts.qualified facts.participant object))
+  input source _ observations := source.objectObservationInput observations
+
 /-- A provision-qualified head has one direct nominal modifier. Its actual
 typed compound and head are the instrument and provision respectively.
 An unsupported or ambiguous modifier is not evidence of legal scope. -/
@@ -362,6 +434,13 @@ input through the same source bindings, without an author-owned tuple map. -/
 instance [ObservedConditionInput Rest] :
     ConditionEvidence (ObjectId → FactStatus) (FactStatus × Rest) where
   reader := (inferInstance : ConditionEvidence (ObjectId → FactStatus)).reader
+  input _ _ observations := ObservedConditionInput.fromStatuses (observations.map (·.2))
+
+/-- The same qualified nominal facts also adapt to existing positional
+rules through the common observed-input contract. -/
+instance [ObservedConditionInput Input] :
+    ConditionEvidence QualifiedNominalEvidence Input where
+  reader := (inferInstance : ConditionEvidence QualifiedNominalEvidence (ObjectId → FactStatus)).reader
   input _ _ observations := ObservedConditionInput.fromStatuses (observations.map (·.2))
 
 /-- Independent case observations. A paired source qualification uses

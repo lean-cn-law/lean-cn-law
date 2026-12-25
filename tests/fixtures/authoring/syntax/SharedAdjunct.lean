@@ -571,6 +571,31 @@ open CnLaw.Objects CnLaw.Organization in
   ((pairedFixture .obj).compileBoundConditions (Facts := ObjectId → ObjectId → FactStatus)).toOption.isNone &&
   ((pairedFixture .compound false true).compileBoundConditions (Facts := ObjectId → ObjectId → FactStatus)).toOption.isNone
 
+-- One nominal qualification reader handles direct adjectives, compounds
+-- and a local verbal modifier. A determiner is not an extra qualification,
+-- and a typed unmarked sibling cannot disappear from the factual contract.
+open CnLaw.Objects in
+private def qualifiedNominalFixture (fault : Nat := 0) : ClauseTree ReviewTypeBinding :=
+  let bound := fun pos text name => (ClauseTree.writtenToken pos text)
+    |>.withObjectBinding (some (name, (⟨name.toString⟩ : ObjectId)))
+  let head := (bound .NOUN "head" `head).withConditionInput `target (some ⟨"head"⟩)
+  let kind := bound .ADJ "quality" `quality
+  let kind := if fault == 1 then kind else kind.withDependency .amod
+  let descriptor := (bound .NOUN "matter" `matter).withDependency (if fault == 2 then .obj else .compound)
+  let determiner := (bound .DET "other" `other).withDependency .det
+  let manner := (bound .ADV "manner" `manner).withDependency .advmod
+  let action := bound .VERB "action" `action
+  let modifier := (ClauseTree.nativePhrase .VERB .adjunction [manner, action]).withDependency .acl
+  let modifier := if fault == 3 then modifier.withConditionInput `ambiguous (some ⟨"action"⟩) else modifier
+  clause [ClauseTree.nativePhrase .NOUN .projection [determiner, kind, descriptor, modifier, head]]
+
+open CnLaw.Objects in
+#guard ((qualifiedNominalFixture 0).qualifiedNominalAt `target) ==
+  some (⟨"head"⟩, [⟨"quality"⟩, ⟨"matter"⟩, ⟨"action"⟩, ⟨"manner"⟩])
+
+#guard [1, 2, 3].all fun fault =>
+  ((qualifiedNominalFixture fault).qualifiedNominalAt `target).isNone
+
 -- A paired case provider also queries an existing object-addressed rule
 -- through the common typed evidence adapter; its input mapping comes
 -- from the same source, not a second read of the case facts.

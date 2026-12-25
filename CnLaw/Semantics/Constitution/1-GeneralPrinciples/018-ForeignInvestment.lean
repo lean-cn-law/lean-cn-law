@@ -206,7 +206,7 @@ formalized_article article18
         | PART "的", { explanation := "境内地点以中国为参照。", value := .fromSyntax }
       | NOUN .any  -- AI 层级原文：名词短语｜外国企业和其他外国经济组织以及中外合资经营的企业
         | NOUN condition foreignEnterprise  -- AI 层级原文：名词短语｜外国企业
-          | ADJ "外国" =>
+          | ADJ "外国" .amod =>
               model foreignEnterpriseLink : ObjectId := ⟨"cn.constitution.art18.foreignEnterpriseLink"⟩ =>
                 { explanation := "本款第一类组织须具有外国联系。" }
           | NOUN "企业" =>
@@ -214,13 +214,13 @@ formalized_article article18
                 { explanation := "属于境内适用时的第一类组织。" }
         | CCONJ "和"
         | NOUN .conj condition otherForeignEconomicOrg  -- AI 层级原文：名词短语｜其他外国经济组织
-          | ADJ "其他" =>
+          | ADJ "其他" .det =>
               model otherOrganizationCategory : ObjectId := ⟨"cn.constitution.art18.otherForeignOrganizationCategory"⟩ =>
                 { explanation := "第一类以外另列经济组织，不包括自然人。" }
-          | ADJ "外国" =>
+          | ADJ "外国" .amod =>
               model foreignOrganizationLink : ObjectId := ⟨"cn.constitution.art18.foreignOrganizationLink"⟩ =>
                 { explanation := "本款第二类组织也须有外国联系。" }
-          | NOUN "经济" =>
+          | NOUN "经济" .compound =>
               model organizationDomain := publicOwnershipFoundation.economicDomain =>
                 { explanation := "限定第二类须为经济组织。" }
           | NOUN "组织" =>
@@ -228,11 +228,11 @@ formalized_article article18
                 { explanation := "其他外国经济组织是第二类。" }
         | CCONJ "以及"
         | NOUN .conj condition jointVenture  -- AI 层级原文：名词短语｜中外合资经营的企业
-          | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜中外合资经营的
-            | ADJ "中外" =>
+          | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜中外合资经营的
+            | ADJ "中外" .advmod =>
                 model counterpartCountries : ObjectId := ⟨"cn.constitution.art18.chineseAndForeignJointVenture"⟩ =>
                   { explanation := "合资的双方范围涉及中外，不等同于单一外国企业。" }
-            | ADJ "合资" =>
+            | ADJ "合资" .advmod =>
                 model jointCapital : ObjectId := ⟨"cn.constitution.art18.jointCapital"⟩ =>
                   { explanation := "限定合资经营，不能用任意一次合作代替。" }
             | VERB "经营" =>
@@ -543,6 +543,38 @@ private def jointClassification (operation : FactStatus) (id kind facet : Object
   if id != jointHolder || kind != entitiesComply.jointVenture then .negated
   else if facet == entitiesComply.counterpartCountries || facet == entitiesComply.jointCapital then .established
   else if facet == entitiesComply.jointOperation then operation else .negated
+
+-- The caller provides facts about a participant and the actual head and
+-- modifier. The source, not this test, determines which facets occur.
+private def qualifiedEligibility (operation : FactStatus) (holder : ObjectId) :=
+  entitiesComply.rule.query.evaluate (⟨.established, {
+    participant := holder
+    unqualified := fun _ _ => .undetermined
+    qualified := fun id head facet =>
+      if head == entitiesComply.domesticPresence then located id facet head
+      else jointClassification operation id head facet
+  }⟩ : RuleCase QualifiedNominalEvidence)
+#guard (qualifiedEligibility .established jointHolder).toOption.map (·.status) == some .established
+#guard (qualifiedEligibility .undetermined jointHolder).toOption.map (·.status) == some .undetermined
+#guard (qualifiedEligibility .established foreignPerson).toOption.map (·.status) == some .negated
+#guard (qualifiedEligibility .negated jointHolder).toOption.map (·.status) == some .negated
+-- All four observed head statuses can vary independently. The actual
+-- tree-derived qualified query agrees with the original legal scope.
+#guard
+  let states := [FactStatus.established, .negated, .undetermined]
+  states.all fun location => states.all fun enterprise =>
+    states.all fun organization => states.all fun joint =>
+      let facts : QualifiedNominalEvidence := {
+        participant := jointHolder
+        unqualified := fun _ _ => .undetermined
+        qualified := fun _ head _ =>
+          if head == entitiesComply.domesticPresence then location
+          else if head == entitiesComply.foreignEnterprise then enterprise
+          else if head == entitiesComply.otherForeignEconomicOrg then organization
+          else if head == entitiesComply.jointVenture then joint else .undetermined }
+      (entitiesComply.rule.query.evaluate (⟨.established, facts⟩ : RuleCase QualifiedNominalEvidence)).toOption.map (·.status)
+        == some (scope (location, enterprise, organization, joint))
+
 
 #guard entitiesComply.complianceOn .established jointHolder located (jointClassification .established)
   (fun _ _ _ _ => .undetermined) == (.duty, .established, .undetermined)
