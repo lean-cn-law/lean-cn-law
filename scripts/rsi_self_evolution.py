@@ -58,14 +58,21 @@ STALE_DRAFT_REMINDER_MARKER = "<!-- stale-draft-reminder -->"
 DUPLICATE_BOT_MARKER = "<!-- pr-governance:duplicates -->"
 DUPLICATE_BOT_LOGINS: frozenset[str] = frozenset({"github-actions", "github-actions[bot]"})
 SHARED_AGENT_APP_LOGINS: frozenset[str] = frozenset({"lean-cn-law-agent", "lean-cn-law-agent[bot]"})
-_DUP_INCOMPLETE_MARKERS: tuple[str, ...] = ("本次重叠检索未完整完成", "未完整完成")
+_DUP_INCOMPLETE_MARKER = "本次重叠检索未完整完成"
 _DUP_MATCH_BULLET_RE = re.compile(r"(?m)^\s*-\s+#(\d+)\b")
-_SINGLE_ARTICLE_TITLE_RE = re.compile(
-    r"第\s*([0-9]+)(?:\s*(?:[、,，/与和及]\s*([0-9]+))|\s*条\s*之\s*[0-9一二两三四五六七八九十]+(?:\s*[、,，/与和及]\s*之\s*[0-9一二两三四五六七八九十]+)*)?\s*条?"
+_ARTICLE_CLAUSE_RE = re.compile(
+    r"第\s*([0-9一二两三四五六七八九十百千零〇、,，/与和及—–\-~～至到\s]+?)\s*条"
+    r"(?:\s*(之\s*[0-9一二两三四五六七八九十]+(?:\s*[、,，/与和及]\s*之\s*[0-9一二两三四五六七八九十]+)*))?"
 )
-_WIDE_RANGE_ARTICLE_RE = re.compile(r"第\s*(\d+)\s*(?:[—–\-~～]|至|到)\s*(\d+)\s*条")
+_CROSS_ARTICLE_RANGE_RE = re.compile(r"第\s*(\d+)\s*条\s*(?:[—–\-~～]|至|到)\s*第?\s*(\d+)\s*条")
+_CHAPTER_OR_WHOLE_LAW_TITLE_RE = re.compile(r"(?:全法|整法|第\s*[0-9一二两三四五六七八九十百千]+\s*[编章节批])")
 _MICRO_PR_EXEMPT_TITLE_RE = re.compile(r"^(?:fix|refactor|docs|test|chore|perf)\b|^feat\(\s*findings\s*\)", re.I)
 _MICRO_PR_EXEMPT_LABELS: frozenset[str] = frozenset({"kind:defect", "kind:bug", "kind:infra", "kind:legal-review"})
+_RSE_CN_DIGIT: dict[str, int] = {
+    "零": 0, "〇": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4,
+    "五": 5, "六": 6, "七": 7, "八": 8, "九": 9,
+}
+_RSE_CN_UNIT: dict[str, int] = {"十": 10, "百": 100, "千": 1000}
 
 EMERGING_CLUSTER = "新涌现演进信号（待提炼新方向）"
 
@@ -1199,14 +1206,20 @@ def analyze_governance_bot_health(
     stale_pr_threshold: int = 3,
     median_match_threshold: float = 6.0,
     noisy_pr_threshold: int = 5,
+    noisy_ratio_threshold: float = 0.25,
     noisy_match_cutoff: int = 8,
+    refresh_grace_minutes: float = 15.0,
 ) -> dict[str, Any]:
-    """Audit live output quality of `pr-governance:duplicates` bot comments.
+    """Audit live output quality of `pr-governance:duplicates` bot comments on open PRs.
 
     Catches silent degradations where the GitHub Actions workflow exits green
-    (`conclusion == success`) while the bot emits 100% incomplete sweeps,
-    freezes stale references to merged/closed PRs, or floods PR threads with
-    high-noise match walls.
+    (`conclusion == success`) while live open PRs show high incomplete-sweep
+    ratios, frozen stale references after subsequent pushes or incomplete runs,
+    or high-noise match walls.
+
+    Historical `merged_prs`/`closed_prs` are used solely as known-closed PR IDs
+    (never mixed into incomplete/noise rates), so fixing the bot immediately
+    clears `P1-GOV-BOT-DEGRADED` once open PRs refresh.
     """
     open_pr_numbers: set[int] = {
         int(pr["number"]) for pr in open_prs if isinstance(pr.get("number"), int)
@@ -1220,53 +1233,64 @@ def analyze_governance_bot_health(
 
     seen_prs: set[int] = set()
     comments_sampled = 0
-    open_pr_comments = 0
     incomplete_count = 0
     stale_ref_prs: list[int] = []
     stale_ref_count = 0
     match_counts: list[int] = []
     noisy_prs: list[int] = []
 
-    def _inspect_group(prs: Sequence[dict[str, Any]], *, is_open_group: bool) -> None:
-        nonlocal comments_sampled, open_pr_comments, incomplete_count, stale_ref_count
-        for pr in prs:
-            num = pr.get("number")
-            if not isinstance(num, int) or num in seen_prs:
-                continue
-            dup_body: str | None = None
-            for cm in reversed(pr.get("comments") or []):
-                author = str(cm.get("author") or "").strip().casefold()
-                body = str(cm.get("body") or "")
-                if author in DUPLICATE_BOT_LOGINS and body.startswith(DUPLICATE_BOT_MARKER):
-                    dup_body = body
-                    break
-            if dup_body is None:
-                continue
-            seen_prs.add(num)
-            comments_sampled += 1
-            if is_open_group:
-                open_pr_comments += 1
-            if any(marker in dup_body for marker in _DUP_INCOMPLETE_MARKERS):
-                incomplete_count += 1
-            refs = [int(m) for m in _DUP_MATCH_BULLET_RE.findall(dup_body)]
-            if refs:
-                match_counts.append(len(refs))
-                if len(refs) >= noisy_match_cutoff:
-                    noisy_prs.append(num)
-            if is_open_group and refs:
-                stale_here = [
-                    r for r in refs
-                    if r in known_closed_numbers or (open_set_complete and r not in open_pr_numbers)
-                ]
-                if stale_here:
+    for pr in open_prs:
+        num = pr.get("number")
+        if not isinstance(num, int) or num in seen_prs:
+            continue
+        # Match sync_duplicate_comment's selection order (first matching bot comment).
+        dup_comment: dict[str, Any] | None = None
+        for cm in pr.get("comments") or []:
+            author = str(cm.get("author") or "").strip().casefold()
+            body = str(cm.get("body") or "")
+            if author in DUPLICATE_BOT_LOGINS and body.startswith(DUPLICATE_BOT_MARKER):
+                dup_comment = cm
+                break
+        if dup_comment is None:
+            continue
+        seen_prs.add(num)
+        comments_sampled += 1
+        dup_body = str(dup_comment.get("body") or "")
+        is_incomplete = _DUP_INCOMPLETE_MARKER in dup_body
+        if is_incomplete:
+            incomplete_count += 1
+        refs = [int(m) for m in _DUP_MATCH_BULLET_RE.findall(dup_body)]
+        if refs:
+            match_counts.append(len(refs))
+            if len(refs) >= noisy_match_cutoff:
+                noisy_prs.append(num)
+            # Check open_pr_numbers first so a PR reopened between GraphQL calls is
+            # never miscounted as closed.
+            stale_here = [
+                r for r in refs
+                if r not in open_pr_numbers and (open_set_complete or r in known_closed_numbers)
+            ]
+            if stale_here:
+                # Because pr-governance.yml triggers on events of THIS PR (not peer PR
+                # merges), a stale reference is only evidence of comment freezing if:
+                # (a) the comment itself reports an incomplete sweep, OR
+                # (b) this PR received a commit push strictly after the bot comment's
+                #     last update (+ grace period) yet the comment was not refreshed.
+                comment_ts = _parse_iso_utc(
+                    dup_comment.get("updatedAt") or dup_comment.get("createdAt")
+                )
+                commit_ts = _parse_iso_utc(pr.get("lastCommitAt"))
+                pushed_without_refresh = bool(
+                    comment_ts is not None
+                    and commit_ts is not None
+                    and (commit_ts - comment_ts).total_seconds() >= refresh_grace_minutes * 60.0
+                )
+                if is_incomplete or pushed_without_refresh:
                     stale_ref_prs.append(num)
                     stale_ref_count += len(stale_here)
 
-    _inspect_group(open_prs, is_open_group=True)
-    _inspect_group(merged_prs or (), is_open_group=False)
-    _inspect_group(closed_prs or (), is_open_group=False)
-
     incomplete_ratio = round(incomplete_count / comments_sampled, 3) if comments_sampled else 0.0
+    noisy_ratio = round(len(noisy_prs) / len(match_counts), 3) if match_counts else 0.0
     median_matches = round(float(statistics.median(match_counts)), 1) if match_counts else 0.0
     max_matches = max(match_counts) if match_counts else 0
 
@@ -1275,20 +1299,23 @@ def analyze_governance_bot_health(
     )
     stale_frozen_degraded = len(stale_ref_prs) >= stale_pr_threshold
     noise_degraded = len(match_counts) >= min_samples and (
-        median_matches >= median_match_threshold or len(noisy_prs) >= noisy_pr_threshold
+        median_matches >= median_match_threshold
+        or (len(noisy_prs) >= noisy_pr_threshold and noisy_ratio >= noisy_ratio_threshold)
     )
     reasons: list[str] = []
     if incomplete_degraded:
         pct = round(incomplete_ratio * 100.0, 1)
         reasons.append(f"未完整完成 {incomplete_count}/{comments_sampled} ({pct}%)")
     if stale_frozen_degraded:
-        reasons.append(f"{len(stale_ref_prs)} 个开放 PR 挂死 {stale_ref_count} 条已合/已关引用")
+        reasons.append(f"{len(stale_ref_prs)} 个开放 PR 冻结挂死 {stale_ref_count} 条已合/已关引用")
     if noise_degraded:
-        reasons.append(f"单条中位命中 {median_matches:g} 条（最高 {max_matches} 条，{len(noisy_prs)} 条 >= {noisy_match_cutoff} 行）")
+        reasons.append(
+            f"单条中位命中 {median_matches:g} 条（最高 {max_matches} 条，{len(noisy_prs)} 条 >= {noisy_match_cutoff} 行）"
+        )
 
     return {
         "comments_sampled": comments_sampled,
-        "open_pr_comments": open_pr_comments,
+        "open_pr_comments": comments_sampled,
         "incomplete_count": incomplete_count,
         "incomplete_ratio": incomplete_ratio,
         "stale_ref_prs": sorted(stale_ref_prs),
@@ -1296,6 +1323,7 @@ def analyze_governance_bot_health(
         "median_matches": median_matches,
         "max_matches": max_matches,
         "noisy_prs": sorted(noisy_prs),
+        "noisy_ratio": noisy_ratio,
         "incomplete_degraded": incomplete_degraded,
         "stale_frozen_degraded": stale_frozen_degraded,
         "noise_degraded": noise_degraded,
@@ -1311,6 +1339,8 @@ def _load_statute_title_matcher(repo_root: Path) -> tuple[re.Pattern[str], dict[
     try:
         data = json.loads(idx_path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
+        return None
+    if not isinstance(data, dict):
         return None
     aliases: dict[str, tuple[str, str]] = {}
     for law in data.get("statutes") or []:
@@ -1332,16 +1362,85 @@ def _load_statute_title_matcher(repo_root: Path) -> tuple[re.Pattern[str], dict[
     return pattern, aliases
 
 
+def _parse_rse_article_int(token: str) -> int | None:
+    cleaned = token.strip()
+    if not cleaned:
+        return None
+    if cleaned.isdigit():
+        val = int(cleaned)
+        return val if val > 0 else None
+    total = 0
+    current = 0
+    saw = False
+    for ch in cleaned:
+        if ch in _RSE_CN_DIGIT:
+            current = _RSE_CN_DIGIT[ch]
+            saw = True
+        elif ch in _RSE_CN_UNIT:
+            total += (current or 1) * _RSE_CN_UNIT[ch]
+            current = 0
+            saw = True
+        else:
+            return None
+    if not saw:
+        return None
+    total += current
+    return total if total > 0 else None
+
+
+def _count_explicit_title_articles(title: str) -> int:
+    """Count distinct articles explicitly named via `第...条` clauses in a title."""
+    articles: set[str] = set()
+    # First check cross-clause ranges like "第100条至第120条" / "第100条—第120条".
+    for m in _CROSS_ARTICLE_RANGE_RE.finditer(title):
+        start, end = int(m.group(1)), int(m.group(2))
+        if 0 < start <= end and (end - start) <= 200:
+            articles.update(str(n) for n in range(start, end + 1))
+    for match in _ARTICLE_CLAUSE_RE.finditer(title):
+        bases: list[str] = []
+        for part in re.split(r"[、,，/与和及\s]+", match.group(1).strip()):
+            if not part:
+                continue
+            rm = re.fullmatch(
+                r"([0-9一二两三四五六七八九十百千零〇]+)(?:[—–\-~～]|至|到)([0-9一二两三四五六七八九十百千零〇]+)",
+                part,
+            )
+            if rm:
+                start = _parse_rse_article_int(rm.group(1))
+                end = _parse_rse_article_int(rm.group(2))
+                if start is not None and end is not None and start <= end and (end - start) <= 200:
+                    bases.extend(str(n) for n in range(start, end + 1))
+                continue
+            single = _parse_rse_article_int(part)
+            if single is not None:
+                bases.append(str(single))
+        if not bases:
+            continue
+        sub_clause = match.group(2)
+        if sub_clause and len(bases) == 1:
+            subs = [
+                _parse_rse_article_int(raw)
+                for raw in re.findall(r"之\s*([0-9一二两三四五六七八九十]+)", sub_clause)
+            ]
+            valid_subs = [s for s in subs if s is not None]
+            if valid_subs:
+                for s in valid_subs:
+                    articles.add(f"{bases[0]}_{s}")
+                continue
+        articles.update(bases)
+    return len(articles)
+
+
 def _is_narrow_single_statute_micro_pr(title: str, labels: set[str]) -> bool:
     if labels & _MICRO_PR_EXEMPT_LABELS:
         return False
-    if _MICRO_PR_EXEMPT_TITLE_RE.search(title.strip()):
+    stripped = title.strip()
+    if _MICRO_PR_EXEMPT_TITLE_RE.search(stripped):
         return False
-    for m in _WIDE_RANGE_ARTICLE_RE.finditer(title):
-        start, end = int(m.group(1)), int(m.group(2))
-        if end - start >= 2:
-            return False
-    return bool(_SINGLE_ARTICLE_TITLE_RE.search(title))
+    if _CHAPTER_OR_WHOLE_LAW_TITLE_RE.search(stripped):
+        return False
+    count = _count_explicit_title_articles(stripped)
+    return 1 <= count <= 2
 
 
 def analyze_micro_pr_bursts(
@@ -1775,8 +1874,8 @@ def build_agent_evolution_queue(
             "P1",
             "governance_bot_degraded",
             "scripts/repo_rsi_digest.py（PR Governance 跨 PR 撞题检查）",
-            f"工作流绿灯但产出静默降级（抽检 {gov_bot['comments_sampled']} 条撞题评论：{reasons_txt}）",
-            "修复分页截断/评论冻结并按条文粒度降噪，使抽检未完整率 <25%、开放 PR 僵死引用清零且单条中位命中 <6",
+            f"工作流绿灯但产出静默降级（抽检 {gov_bot.get('comments_sampled', 0)} 条开放 PR 撞题评论：{reasons_txt}）",
+            "修复分页截断/评论冻结并按条文粒度降噪，使抽检未完整率 <25%、开放 PR 冻结引用清零且单条中位命中 <6",
             "排查 find_path_overlaps / sync_duplicate_comment / report_duplicate_work 并补回归单测",
         )
 
@@ -2335,7 +2434,7 @@ query($owner:String!, $name:String!, $cursor:String) {
         author { login }
         labels(first:15) { nodes { name } }
         files(first:30) { pageInfo { hasNextPage } nodes { path } }
-        comments(last:20) { pageInfo { hasPreviousPage } nodes { authorAssociation author { login } createdAt body } }
+        comments(last:20) { pageInfo { hasPreviousPage } nodes { authorAssociation author { login } createdAt updatedAt body } }
         latestOpinionatedReviews(first:25) {
           pageInfo { hasNextPage }
           nodes { state authorAssociation author { login __typename } commit { oid } submittedAt body }
@@ -2408,6 +2507,7 @@ def fetch_open_prs(repo: str, *, max_prs: int = 200) -> list[dict[str, Any]]:
                             "author": (cm.get("author") or {}).get("login") or "",
                             "authorAssociation": cm.get("authorAssociation") or "",
                             "createdAt": cm.get("createdAt") or "",
+                            "updatedAt": cm.get("updatedAt") or "",
                             "body": cm.get("body") or "",
                         }
                         for cm in (node.get("comments") or {}).get("nodes") or []
