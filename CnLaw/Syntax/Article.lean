@@ -4756,6 +4756,9 @@ private def fixedApplication (mapping : Name) (op : TSyntax `term)
   let order := roleOrder.getD (Array.range children.size)
   for i in order do
     let line := children[i]!
+    -- The role-ordered and source-ordered cases share grammatical separator
+    -- treatment. Only an actual named semantic binding can be an operand.
+    if coordinationSeparator line && (selectedWordIds line.raw).isEmpty then continue
     if let `(articleIndentedLine| | $_:ident $_:str , $_:term) := line then continue
     if let some value := selected[i]? then
       args := args.push value

@@ -3016,6 +3016,24 @@ formalized_article ambiguousAppositionFixture retained_from .enacted2020 where
         | NOUN "B" => model second : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Second." }
 
 
+
+-- Source-order compositions skip the same bare grammatical separators as
+-- role-ordered ones. Punctuation is never an unnamed semantic operand.
+formalized_article separatorCompositionFixture retained_from .enacted2020 where
+  | S separateComposition source 70 "1"
+    | S model coordinated := Prod.mk
+      | S model pair := Prod.mk
+        | NOUN "agent" .nsubj => model agent : ObjectId := ⟨"fixture.agent"⟩ => { explanation := "Subject." }
+        | AUX "is" .cop, { explanation := "Copula.", value := .fromSyntax }
+        | NOUN "basis" => model basis : ObjectId := ⟨"fixture.basis"⟩ => { explanation := "Property." }
+      | PUNCT ","
+      | VERB .conj model action : ObjectId := ⟨"fixture.action"⟩
+        | VERB "combine", { explanation := "Second feature.", value := .term separateComposition.action }
+      | PART "of", { explanation := "Relative marker.", value := .fromSyntax }
+
+#guard separateComposition.coordinated ==
+  ((separateComposition.agent, separateComposition.basis), separateComposition.action)
+
 end CnLaw.MovingCitation
 
 open Lean Elab Command CnLaw.Syntax
