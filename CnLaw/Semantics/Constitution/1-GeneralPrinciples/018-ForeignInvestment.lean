@@ -398,6 +398,24 @@ private def protection := protectEntities.protection
 #guard scope (.negated, .negated, .established, .established) == .negated
 #guard scope (.undetermined, .established, .negated, .negated) == .undetermined
 #guard entitiesComply.rule.effect == .duty
+-- The automatically generated named rule can be evaluated under the
+-- requested printed edition; identical text is not identical law source.
+#guard
+  let facts : RuleCase (ObjectId → FactStatus) := ⟨.established,
+    fun object => if object == entitiesComply.domesticPresence ||
+      object == entitiesComply.jointVenture then .established else .negated⟩
+  match entitiesComply.rule.queryAt .enacted1982, entitiesComply.rule.queryAt .amended2018 with
+  | some first, some last =>
+    match first.evaluate facts, last.evaluate facts with
+    | .ok old, .ok new =>
+      old.status == .established && new.status == .established &&
+      old.candidate.reading.source.provision.edition == "1982-12-04" &&
+      new.candidate.reading.source.provision.edition == "2018-03-11" &&
+      new.candidate.reading.source.quotation == old.candidate.reading.source.quotation &&
+      old.observations == new.observations
+    | _, _ => false
+  | _, _ => false
+
 #guard protection.effect == .right
 #guard protection.activeStatus (.established, (.established, .negated, .negated, .established), .established)
   == .established

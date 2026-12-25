@@ -2690,6 +2690,34 @@ formalized_article movingExample retained_from .enacted2020 source 51 where
   | S referringItem source "3"
     | NOUN "Y" => model direct := subjectItem.item => { explanation := "Same object." }
 
+-- A generated rule in a fixed later source cannot be queried under a
+-- version in which the sentence had not yet come into force.
+formalized_article editionRuleFixture retained_from .amended2021 where
+  | S laterRule source 92 "1" model rule := laterRule.kind
+    | NOUN condition eligibility
+      | NOUN "eligible" => model eligibility : ObjectId := ⟨"fixture.eligible"⟩ => { explanation := "Eligibility." }
+    | VERB
+      | AUX "must" => model kind : NKind := .duty => { explanation := "Effect." }
+      | VERB "act"
+
+#guard (laterRule.rule.queryAt .enacted2020).isNone
+#guard (laterRule.rule.queryAt .amended2021).any fun query =>
+  (query.evaluate (⟨.established,
+    fun object => if object == laterRule.eligibility then Organization.FactStatus.established else .negated⟩ :
+      RuleCase (ObjectId → Organization.FactStatus))).toOption.any fun result =>
+    result.status == .established &&
+    result.candidate.reading.source.provision.edition == "2021-01-01"
+
+-- Even the same printed tokens cannot substitute a different attachment.
+#guard
+  match laterRule.queryAt .amended2021 with
+  | some sentence =>
+    let wrong := sentence.tree.fold fun label children =>
+      let tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+      if label.cat.conditionInput.isSome then tree.withDependency .obj else tree
+    (laterRule.rule.query.fixedNodeIn? { sentence with tree := wrong }).isNone
+  | none => false
+
 -- An ordinary syntactic frame is bound by grammatical role, not token order.
 -- The same type-directed composition applies to fixed and retained source.
 formalized_article roleFrameFixture retained_from .enacted2020 where

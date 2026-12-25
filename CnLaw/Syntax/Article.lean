@@ -5897,6 +5897,20 @@ def ClauseTree.grammar {Component : Type u} (tree : ClauseTree Component) :=
     (node, children.length, label.cat.linguistic, label.cat.dependency,
       label.cat.kind, label.cat.anchor) :: children.flatten
 
+/-- A fixed authored node has one actual typed declaration. Only its
+edition-specific reading changes. The compiler invokes this using the
+selected sentence of that same fixed source, never a varying realization. -/
+def SourceQuery.fixedNodeIn? (node : SourceQuery Component Value)
+    (sentence : SourceQuery Component (LegalModel Model)) : Option (SourceQuery Component Value) :=
+  if node.reading.source.provision.law == sentence.reading.source.provision.law &&
+    node.reading.source.quotation == sentence.reading.source.quotation &&
+    node.tree.grammar == sentence.tree.grammar then
+    match node.tree.fieldOccurrence? node.name, sentence.tree.fieldOccurrence? node.name with
+    | some (original, _), some (selected, _) =>
+      if original == selected then some ⟨sentence.tree, sentence.reading, node.name, node.value⟩ else none
+    | _, _ => none
+  else none
+
 /-- A distributed relation may reuse a printing only when the supplied
 tree has the requested subject bindings, dependencies and word order.
 Equal printings can share a tree across editions. -/
@@ -7498,6 +7512,20 @@ private def appendNodeCitations (mapping authored family : TSyntax `ident)
         ClauseTree.bindField $authored $anchor projection $base $targets $identity $windowFor $args*))
   return clauseCommands
 
+/-- A query at a printed edition follows the compiler's existing fixed
+sentence selection. Typed named rule declarations remain the same
+nodes, not duplicated edition-specific author expressions. -/
+private def appendFixedNodeQueries (mapping : Ident) (rules : NameSet)
+    (initial : Array (TSyntax `command)) : MacroM (Array (TSyntax `command)) := do
+  let mut commands := initial
+  let selected := mkIdentFrom mapping (mapping.getId.str "queryAt")
+  for key in rules.toList do
+    let query := mkIdentFrom mapping (key.str "query")
+    let queryAt := mkIdentFrom mapping (key.str "queryAt")
+    commands := commands.push (← `(@[legal_auxiliary "AI: typed source node in the selected printed edition"]
+      def $queryAt := fun edition => ($selected edition).bind (SourceQuery.fixedNodeIn? $query)))
+  return commands
+
 private def appendRetainedBinding (mapping authored history adapter : TSyntax `ident)
     (initial : Array (TSyntax `command)) : MacroM (Array (TSyntax `command) × TSyntax `term) := do
   let mut clauseCommands := initial
@@ -8219,7 +8247,7 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
           Macro.throwErrorAt authoredItem "printed source lookup does not yet support temporal fields or local organization exports"
         let (declared, fixed, view) ← appendDeclaredSentence mapping authored family editions addressAt
           base windows (!termCommands.isEmpty || registersTermModels authoredTree.raw) words citedPhrases clauseCommands
-        clauseCommands := declared
+        clauseCommands ← appendFixedNodeQueries mapping queryRules declared
         unless citedPhrases.isEmpty do
           commands := commands ++ clauseCommands
           clauseCommands := #[]
@@ -8237,7 +8265,7 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
         ClauseTree.review $authored (fun binding _ => binding) $base))
       clauseCommands ← appendNodeCitations mapping authored family (← `(($history).rules)) none windows base words citedPhrases clauseCommands
       let (boundCommands, view) ← appendRetainedBinding mapping authored history adapter clauseCommands
-      clauseCommands := boundCommands
+      clauseCommands ← appendFixedNodeQueries mapping queryRules boundCommands
       if !words.isEmpty || !termCommands.isEmpty || registersTermModels authoredTree.raw then
         let registered := mkIdentFrom mapping (mapping.getId.str "termEntries")
         let evidence ← match windows with | some known => pure known | none => `([])
