@@ -29,8 +29,10 @@ private def project (owner : Lean.Name) (sentence : SentenceProjection) (kind : 
   let [secure, conjunction, develop] := pair.children | none
   guard (agent.value.cat.slot == some `state && action.value.cat.slot == some `guarantee &&
     (Tree.anchors economy).map (·.slot) == [`stateOwned, `stateOwnedEconomyHead] &&
-    link.value.cat.slot == some `protectedAspects && secure.value.cat.slot == some `secure &&
-    conjunction.value.cat.slot == some `aspectPair && Tree.tokens conjunction == ["和"] && develop.value.cat.slot == some `develop &&
+    link.value.cat.slot.isNone && (Tree.anchors link).isEmpty && Tree.tokens link == ["的"] &&
+    secure.value.cat.slot == some `secure &&
+    conjunction.value.cat.slot.isNone && (Tree.anchors conjunction).isEmpty &&
+    Tree.tokens conjunction == ["和"] && develop.value.cat.slot == some `develop &&
     develop.value.cat.dependency == some .conj)
   match shared.value, pair.value with
   | .phrase _ .adjunction, .phrase _ .projection => simplePredication sentence kind
