@@ -697,7 +697,7 @@ def isolated_commit_workspace(
                 tf.extractall(work_dir)
         tar_path.unlink(missing_ok=True)
         print(
-            f"Materialized isolated fixed-tree checkout of {snapshot.commit_sha[:10]} "
+            f"[isolated fixed-tree] Materialized checkout of {snapshot.commit_sha[:10]} "
             f"({len(issues)} working-tree difference(s) from audited ref).",
             flush=True,
         )

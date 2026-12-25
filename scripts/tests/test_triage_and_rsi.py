@@ -2571,6 +2571,51 @@ class RSIGitHubRetryAndBotFilterTests(unittest.TestCase):
         }
         return head, node
 
+    def test_review_queue_ignores_rollups_without_the_current_commit(self) -> None:
+        head, _ = self._review_node()
+        for result in ("SUCCESS", "ACTION_REQUIRED", "MISSING"):
+            for pr_oid, commit_oid in (
+                (head, head), (head, "d" * 40), (head, None), (head, head[:7]), (head[:7], head[:7]),
+            ):
+                with self.subTest(result=result, pr_oid=pr_oid, commit_oid=commit_oid):
+                    _, node = self._review_node()
+                    node.update(headRefOid=pr_oid, isCrossRepository=True)
+                    commit = node["commits"]["nodes"][0]["commit"]
+                    if commit_oid is None:
+                        commit.pop("oid")
+                    else:
+                        commit["oid"] = commit_oid
+                    if result == "MISSING":
+                        commit["statusCheckRollup"] = None
+                    elif result == "ACTION_REQUIRED":
+                        rollup = commit["statusCheckRollup"]
+                        rollup["state"] = "FAILURE"
+                        rollup["contexts"]["nodes"][0]["conclusion"] = result
+                    meta = rsi._review_metadata(node)
+                    current = pr_oid == commit_oid == head
+                    green = current and result == "SUCCESS"
+                    self.assertEqual(meta["checks_detail"], result if current else "UNKNOWN")
+                    self.assertEqual(meta["checks"], "SUCCESS" if green else "RECHECK")
+                    self.assertEqual(rsi.review_stage(meta), "Independent review" if green else "Check CI")
+                    self.assertEqual("head_revised_at" in meta, current)
+                    buckets, _, _ = rsi.classify_backlog_triage(
+                        [{"number": 700, "draft": False, **meta}],
+                        ref_now=datetime(2026, 12, 16, tzinfo=timezone.utc),
+                    )
+                    self.assertEqual(buckets["external_fork_awaiting_ci"], [700] if current and not green else [])
+
+    def test_approval_without_a_full_head_oid_is_historical_only(self) -> None:
+        for oid in (None, "c" * 7, "c" * 40):
+            with self.subTest(oid=oid):
+                _, node = self._review_node(opinions=[{
+                    "state": "APPROVED", "author": {"__typename": "User", "login": "reviewer"},
+                    "commit": {"oid": oid},
+                }])
+                node["headRefOid"] = oid
+                meta = rsi._review_metadata(node)
+                self.assertTrue(meta["approval_seen"])
+                self.assertEqual(meta["approved_head"], oid == "c" * 40)
+
     def test_required_failure_needs_unambiguous_current_head_checks(self) -> None:
         for case in ("failure", "timeout", "queued", "running", "missing", "unknown",
                      "duplicate", "truncated", "optional", "stale", "pending", "approval"):
@@ -2606,6 +2651,8 @@ class RSIGitHubRetryAndBotFilterTests(unittest.TestCase):
                 meta = rsi._review_metadata(node)
                 self.assertEqual(meta["checks"], "RECHECK")
                 expected = "FAILURE" if case in ("failure", "timeout") else "OTHER"
+                if case == "stale":
+                    expected = "UNKNOWN"
                 self.assertEqual(meta["checks_detail"], "ACTION_REQUIRED" if case == "approval" else expected)
 
     def test_ignored_bot_reviews_are_excluded_from_human_review_statistics(self) -> None:

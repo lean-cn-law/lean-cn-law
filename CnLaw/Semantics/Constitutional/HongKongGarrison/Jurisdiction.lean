@@ -67,6 +67,16 @@ open CnLaw CnLaw.Organization
   | some .personnel | some .vehicle => onDuty.and holdsGarrisonCertificate
   | none => .undetermined
 
+/-- 武器装备和物资直接免检，人员车辆须执行职务并持证，对象不明时待核。 -/
+theorem inspection_status (t : Option EnforcementTarget) (duty certificate : FactStatus) :
+    exemptFromHksarInspection t duty certificate =
+      if t.isNone then .undetermined
+      else if t = some .weaponsAndSupplies then .established
+      else if duty = .negated ∨ certificate = .negated then .negated
+      else if duty = .established ∧ certificate = .established then .established
+      else .undetermined := by
+  rcases t with _ | (_ | _ | _) <;> cases duty <;> cases certificate <;> decide
+
 @[legal_model] def art7ExemptionBinding :
     LegalModel (Option EnforcementTarget → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := art7p1
@@ -202,6 +212,13 @@ example : exemptFromHksarInspection (some .vehicle) .negated .established = .neg
 @[legal_model] def coDefendantTriedByHksarCourt
     (militaryJurisdictionCase nonGarrisonDefendant : FactStatus) : FactStatus :=
   militaryJurisdictionCase.and nonGarrisonDefendant
+
+/-- 军事司法机关管辖的案件中，非驻军被告由香港法院审判，任一要件排除即不适用本款。 -/
+theorem co_defendant_status (military outsider : FactStatus) :
+    coDefendantTriedByHksarCourt military outsider =
+      if military = .established ∧ outsider = .established then .established
+      else if military = .negated ∨ outsider = .negated then .negated else .undetermined := by
+  cases military <;> cases outsider <;> decide
 
 @[legal_model] def art20p3Binding : LegalModel (FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := art20p3
@@ -408,6 +425,14 @@ example : penaltyExecutionVenue .negated .negated = none := by decide
 @[legal_model] def onDutyTortDamagesApplyHksarLaw
     (qualifyingTort unwillingOrFailedMediation onDuty : FactStatus) : FactStatus :=
   (qualifyingTort.and unwillingOrFailedMediation).and onDuty
+
+/-- 在模型的起诉路径内，侵权、不愿协商调解或未果及执行职务三项共同决定赔偿适用香港法的结论。 -/
+theorem damages_status (tort unresolved duty : FactStatus) :
+    onDutyTortDamagesApplyHksarLaw tort unresolved duty =
+      if tort = .negated ∨ unresolved = .negated ∨ duty = .negated then .negated
+      else if tort = .established ∧ unresolved = .established ∧ duty = .established
+      then .established else .undetermined := by
+  cases tort <;> cases unresolved <;> cases duty <;> decide
 
 @[legal_model] def art23Binding :
     LegalModel ((FactStatus → FactStatus → FactStatus → Option TortForum) ×

@@ -1,6 +1,7 @@
 ## Governance, publicity prompts, NPC supervision, and legal liability under the Law on Rule-of-Law Publicity and Education
 
 The [Law of the People's Republic of China on Rule-of-Law Publicity and Education](http://www.npc.gov.cn/npc/c2/c30834/202509/t20250912_447756.html) (adopted 12 September 2025 at the 17th Session of the 14th NPC Standing Committee, effective 1 November 2025; national catalog `cn_02_054`) establishes the competent-authority hierarchy, publicity prompt mechanism, NPC standing committee supervision, and tiered legal liability. [SupervisionAndLiability.lean](../../../../CnLaw/Semantics/Constitutional/LegalPublicity/SupervisionAndLiability.lean) formalizes and proves properties for Articles 7, 57–65. See the [article register](../../../../data/semantic_coverage/legal-publicity-supervision-liability.json). All ten modeled articles were checked verbatim against the official NPC publication and the repository mirror `lexifina/china-law@8cfb75cf` with zero textual or punctuation discrepancies.
+Module `CnLaw.Semantics.Constitutional.LegalPublicity.SupervisionAndLiability`, namespace `CnLaw.Semantics.Constitutional.LegalPublicity`.
 
 | Authority | Check | Representative theorems |
 |---|---|---|
@@ -14,6 +15,9 @@ The [Law of the People's Republic of China on Rule-of-Law Publicity and Educatio
 | Art. 63 | Given a violation, the harm, public security and crime flags select candidate referrals for civil liability, public security penalties and criminal liability, respectively. Listing all three does not establish that they may be imposed together. For a single act, check whether criminal or public security rules apply (from 1 January 2026, see [Art. 3 of the Public Security Administration Punishments Law](https://gdb.beijing.gov.cn/rf_zwgk/2024zcwj/2024_qtwj/202603/t20260319_4561746.html)). Assess separate acts individually. | `art63_candidate_membership_iff` |
 | Art. 64 | The PLA and the People's Armed Police carry out publicity and education under both this Law and relevant Central Military Commission regulations | `art64_armed_forces_dual_basis` |
 | Art. 65 | Effective 1 November 2025: dates on or before 31 October 2025 fall outside recorded effective periods, while dates on or after 1 November 2025 uniquely resolve to the 2025 edition | `edition_not_in_force_before_effective_day`, `edition_in_force_on_or_after_effective_day` |
+| 7(1) | Competence must match the statutory level and territory. Unknown levels stay pending. | `hasJusticeCompetence_status` |
+| 57 | A prompt requires a competent issuer, the same level, a statutory duty and failure to perform it. | `shouldIssuePublicityPrompt_status` |
+| 58(2) | The reporting duty starts at county level. Missing level evidence stays pending. | `mustReportToSameLevelStandingCommittee_status` |
 
 ### Surfaced statutory gaps and interpretive divergences (pending legal review)
 

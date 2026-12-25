@@ -476,8 +476,6 @@ class NormVerifyFastLeanIntegrationTest(unittest.TestCase):
         self.assertEqual(len(report["uncheckedRecords"]), 1)
 
     def test_worker_overlay_penalty_and_effect_projections_pass_and_fail_closed(self):
-        folder = ROOT / "CnLaw/Semantics/CivilCommercial/Contracts"
-
         def render_fixture(penalty_rel: str, effect_rel: str) -> str:
             return f"""import CnLaw.Kernel.LegalModel.Attributes
 
@@ -584,56 +582,72 @@ theorem art144_and_art431_smoke :
 end CnLaw.Semantics.FastLoopOverlayTestFixture
 """
 
-        with tempfile.TemporaryDirectory() as overlay_tmp:
-            overlay_dir = Path(overlay_tmp)
-            with tempfile.NamedTemporaryFile(dir=folder, prefix="_FastLoop_", suffix=".lean", delete=False) as fixture:
-                fixture_path = Path(fixture.name)
-            try:
-                fixture_rel = fixture_path.relative_to(ROOT)
-                fixture_mod = ".".join(fixture_rel.with_suffix("").parts)
-                lake_olean = ROOT / ".lake/build/lib/lean" / fixture_rel.with_suffix(".olean")
-                self.assertFalse(lake_olean.exists())
+        # Keep even short-lived *sources* out of the checkout. A concurrent
+        # importer scan can enumerate the fixture just before it is removed.
+        with tempfile.TemporaryDirectory() as scratch:
+            workspace = Path(scratch).resolve() / "project"
+            overlay_dir = workspace.parent / "overlay"
+            fixture_rel = Path("CnLaw/Semantics/CivilCommercial/Contracts/FastLoopFixture.lean")
+            fixture_path = workspace / fixture_rel
+            fixture_path.parent.mkdir(parents=True)
+            overlay_dir.mkdir()
+            for name in ("lakefile.toml", "lake-manifest.json", "lean-toolchain"):
+                shutil.copyfile(ROOT / name, workspace / name)
+            for name in ("CnLaw/Kernel", "CnLaw/Generated", "CnLaw/Semantics/Shared", "CnLawNational", "CnLawNormVerify",
+                         "scripts", "reports"):
+                nf._link_overlay_entry(ROOT / name, workspace / name)
+            # The corpus validator deliberately rejects symlinked directories.
+            shutil.copytree(ROOT / "corpus", workspace / "corpus", symlinks=True)
+            # Reuse dependencies when directory links are available. Otherwise
+            # Lake builds its own cache here, never a hard-linked writable copy.
+            if (ROOT / ".lake").is_dir():
+                try:
+                    (workspace / ".lake").symlink_to(ROOT / ".lake", target_is_directory=True)
+                except OSError:
+                    pass
 
-                # Pass 1: exact `.effect` (Art 144, omitting prerequisites) and `.penalty` (Art 431) -> `complete`!
-                fixture_path.write_text(render_fixture(".penalty", ".effect"), encoding="utf-8", newline="\n")
-                report_ok = nf.run_fast_verification(
-                    fixture_mod,
-                    root=ROOT,
-                    worker_overlay=overlay_dir,
-                    include_co_owners=False,
-                )
-                self.assertEqual(report_ok["status"], "complete", msg=json.dumps(report_ok, ensure_ascii=False))
-                self.assertEqual(report_ok["conformanceErrors"], [])
-                self.assertEqual(report_ok["projectionFailures"], [])
-                self.assertEqual(len(report_ok["projections"]), 2)
-                self.assertEqual(
-                    [(a["article"], a["status"], a["mapped"] == a["material"], a["extracted"] == a["material"])
-                     for a in report_ok["articles"]],
-                    [(144, "complete", True, True), (431, "complete", True, True)],
-                )
-                # Lock-free guarantee: `.lake/build/lib/lean` was NOT written; `.olean` exists ONLY in overlay_dir
-                self.assertFalse(lake_olean.exists())
-                overlay_olean = overlay_dir / fixture_rel.with_suffix(".olean")
-                self.assertTrue(overlay_olean.is_file())
+            fixture_mod = ".".join(fixture_rel.with_suffix("").parts)
+            lake_olean = workspace / ".lake/build/lib/lean" / fixture_rel.with_suffix(".olean")
+            self.assertFalse(lake_olean.exists())
 
-                # Pass 2: swap `.penalty` and `.effect` -> recompile into SAME overlay -> MUST fail closed!
-                fixture_path.write_text(render_fixture(".effect", ".penalty"), encoding="utf-8", newline="\n")
-                report_fail = nf.run_fast_verification(
-                    fixture_mod,
-                    root=ROOT,
-                    worker_overlay=overlay_dir,
-                    no_build=True,
-                    include_co_owners=False,
-                )
-                self.assertEqual(report_fail["status"], "failed", msg=json.dumps(report_fail, ensure_ascii=False))
-                self.assertEqual(len(report_fail["projectionFailures"]), 2)
-                for failure in report_fail["projectionFailures"]:
-                    self.assertFalse(failure["passed"])
-                    self.assertIn("recordSelectionUnresolved", failure["diagnosis"])
-                self.assertFalse(lake_olean.exists())
-            finally:
-                if fixture_path.exists():
-                    fixture_path.unlink()
+            # Pass 1: exact `.effect` (Art 144, omitting prerequisites) and `.penalty` (Art 431) -> `complete`!
+            fixture_path.write_text(render_fixture(".penalty", ".effect"), encoding="utf-8", newline="\n")
+            report_ok = nf.run_fast_verification(
+                fixture_mod,
+                root=workspace,
+                worker_overlay=overlay_dir,
+                include_co_owners=False,
+            )
+            self.assertEqual(report_ok["status"], "complete", msg=json.dumps(report_ok, ensure_ascii=False))
+            self.assertEqual(report_ok["conformanceErrors"], [])
+            self.assertEqual(report_ok["projectionFailures"], [])
+            self.assertEqual(len(report_ok["projections"]), 2)
+            self.assertEqual(
+                [(a["article"], a["status"], a["mapped"] == a["material"], a["extracted"] == a["material"])
+                 for a in report_ok["articles"]],
+                [(144, "complete", True, True), (431, "complete", True, True)],
+            )
+            # Lock-free guarantee: `.lake/build/lib/lean` was NOT written; `.olean` exists ONLY in overlay_dir
+            self.assertFalse(lake_olean.exists())
+            overlay_olean = overlay_dir / fixture_rel.with_suffix(".olean")
+            self.assertTrue(overlay_olean.is_file())
+
+            # Pass 2: swap `.penalty` and `.effect` -> recompile into SAME overlay -> MUST fail closed!
+            fixture_path.write_text(render_fixture(".effect", ".penalty"), encoding="utf-8", newline="\n")
+            report_fail = nf.run_fast_verification(
+                fixture_mod,
+                root=workspace,
+                worker_overlay=overlay_dir,
+                no_build=True,
+                include_co_owners=False,
+            )
+            self.assertEqual(report_fail["status"], "failed", msg=json.dumps(report_fail, ensure_ascii=False))
+            self.assertEqual(len(report_fail["projectionFailures"]), 2)
+            for failure in report_fail["projectionFailures"]:
+                self.assertFalse(failure["passed"])
+                self.assertIn("recordSelectionUnresolved", failure["diagnosis"])
+            self.assertFalse(lake_olean.exists())
+            self.assertFalse((ROOT / fixture_rel).exists())
 
 
 if __name__ == "__main__":

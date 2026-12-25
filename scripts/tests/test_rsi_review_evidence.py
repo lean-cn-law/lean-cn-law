@@ -54,14 +54,14 @@ class ReviewEvidenceTests(unittest.TestCase):
                 node["commits"]["nodes"][0]["commit"]["oid"] = oid
                 meta = rsi._review_metadata(node)
                 self.assertEqual(meta["checks"], "RECHECK")
-                self.assertEqual(meta["checks_detail"], "OTHER")
+                self.assertEqual(meta["checks_detail"], "UNKNOWN")
                 self.assertEqual(rsi.review_stage(meta), "Check CI")
         meta = rsi._review_metadata(self.node(self.review()))
         self.assertEqual(meta["checks"], "SUCCESS")
         self.assertEqual(rsi.review_stage(meta), "Independent audit converged")
 
     def test_stale_action_required_or_missing_checks_not_current_fork_evidence(self):
-        for mode, stale_expected in (("ACTION_REQUIRED", "OTHER"), ("MISSING", "UNKNOWN")):
+        for mode in ("ACTION_REQUIRED", "MISSING"):
             node = self.node(self.review())
             node["isCrossRepository"] = True
             commit = node["commits"]["nodes"][0]["commit"]
@@ -72,7 +72,7 @@ class ReviewEvidenceTests(unittest.TestCase):
             else:
                 commit["statusCheckRollup"] = None
             meta = rsi._review_metadata(node)
-            self.assertEqual(meta["checks_detail"], stale_expected)
+            self.assertEqual(meta["checks_detail"], "UNKNOWN")
             self.assertEqual(meta["checks"], "RECHECK")
             self.assertEqual(rsi.review_stage(meta), "Check CI")
             commit["oid"] = HEAD

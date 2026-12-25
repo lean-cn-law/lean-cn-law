@@ -36,6 +36,12 @@ private theorem or_yes (a b : FactStatus) :
      let within := organ.and business
      (within, if within = .established then special.not else .undetermined)⟩
 
+/-- 国家机关公务范围单列，范围确认后才依特别规定判断一般要求是否适用。 -/
+theorem official_status (organ business special : FactStatus) :
+    official.expected organ business special =
+      (business.and organ, if organ = .established ∧ business = .established then special.not else .undetermined) := by
+  cases organ <;> cases business <;> simp [official, FactStatus.and]
+
 theorem official_default (o b s : FactStatus) :
     (official.expected o b s).2 = .established ↔
       o = .established ∧ b = .established ∧ s = .negated := by
@@ -216,6 +222,16 @@ theorem concurrent_text (f : Display → FactStatus) (h : f .sign = .established
        if standard = .negated ∧ primary = .established then .undetermined
        else standard.and primary
      else .undetermined⟩
+
+/-- 并用条件成立后须使用规范汉字并以其为主，记录矛盾时待核。 -/
+theorem displayCompliance_status (f : Display → FactStatus) (need foreign chinese standard primary : FactStatus) :
+    displayCompliance.expected f need foreign chinese standard primary =
+      if prominentChinese.expected f need foreign chinese ≠ .established ∨
+          (standard = .negated ∧ primary = .established) then .undetermined
+      else primary.and standard := by
+  by_cases h : prominentChinese.expected f need foreign chinese = .established
+  · cases standard <;> cases primary <;> simp [displayCompliance, h, FactStatus.and]
+  · simp [displayCompliance, h]
 
 theorem prominence_matters (f : Display → FactStatus) (n x c : FactStatus)
     (h : prominentChinese.expected f n x c = .established) (primary : FactStatus) :

@@ -498,6 +498,8 @@ def _discover_verified_corpora(
     only_law_id: str | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Discover and SHA-256-verify corpus texts matching live national laws (fail-closed)."""
+    # Use the same physical root as the resolved manifests and article directories.
+    root = root.resolve()
     by_law_id = {s["law_id"]: s for s in statutes}
     by_mirror_path = {s["mirror_path"]: s for s in statutes if s.get("mirror_path")}
     by_title_zh = {s["title_zh"]: s for s in statutes if s.get("title_zh")}

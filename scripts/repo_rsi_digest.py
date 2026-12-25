@@ -3984,9 +3984,14 @@ def _review_metadata(
         and (not author or r["author"]["login"].casefold() != author.casefold())
     ]
     approvals = [r for r in opinions if r["state"] == "APPROVED"]
-    commits = node["commits"]["nodes"]
-    commit_obj = (commits[-1].get("commit") if commits and isinstance(commits[-1], dict) else None) or {}
-    rollup_present = "statusCheckRollup" in commit_obj
+    head_oid = node.get("headRefOid")
+    valid_head_oid = isinstance(head_oid, str) and _AUDIT_HEAD_SHA.fullmatch(head_oid) is not None
+    commits = node["commits"].get("nodes")
+    commit_node = commits[-1] if isinstance(commits, list) and commits else None
+    commit_obj = commit_node.get("commit") if isinstance(commit_node, dict) else None
+    commit_matches_head = valid_head_oid and isinstance(commit_obj, dict) and commit_obj.get("oid") == head_oid
+    # Only a current commit can supply CI evidence, including an explicit null rollup.
+    rollup_present = commit_matches_head and "statusCheckRollup" in commit_obj
     rollup = commit_obj.get("statusCheckRollup") if rollup_present else None
     contexts = (rollup or {}).get("contexts", {}) if isinstance(rollup, dict) else {}
     context_nodes = [c for c in contexts.get("nodes", []) if isinstance(c, dict)]
@@ -3995,15 +4000,7 @@ def _review_metadata(
         if c.get("status") == "COMPLETED" and c.get("conclusion") == "SUCCESS" and "name" in c
     }
     complete = isinstance(rollup, dict) and (contexts.get("pageInfo") or {}).get("hasNextPage") is False
-    head_oid = node.get("headRefOid")
-    valid_head_oid = isinstance(head_oid, str) and bool(_AUDIT_HEAD_SHA.fullmatch(head_oid))
-    commit_matches_head = valid_head_oid and commit_obj.get("oid") == head_oid
-    passed = (
-        complete
-        and commit_matches_head
-        and {"verify", "verify-national"} <= checks
-        and rollup.get("state") == "SUCCESS"
-    )
+    passed = complete and {"verify", "verify-national"} <= checks and rollup.get("state") == "SUCCESS"
 
     has_action_required = isinstance(rollup, dict) and (
         rollup.get("state") == "ACTION_REQUIRED"
@@ -4012,16 +4009,13 @@ def _review_metadata(
             for c in context_nodes
         )
     )
-    # A rollup for a different or unidentified commit is not evidence about HEAD,
-    # including SUCCESS, FAILURE, ACTION_REQUIRED, and MISSING signals.
-    if commit_matches_head and has_action_required:
+    if has_action_required:
         checks_detail = "ACTION_REQUIRED"
     elif passed:
         checks_detail = "SUCCESS"
-    elif (complete and commit_matches_head and _AUDIT_HEAD_SHA.fullmatch(head_oid)
-          and rollup.get("state") == "FAILURE" and _required_checks_failed(context_nodes)):
+    elif complete and rollup.get("state") == "FAILURE" and _required_checks_failed(context_nodes):
         checks_detail = "FAILURE"
-    elif commit_matches_head and rollup_present and (
+    elif rollup_present and (
         rollup is None
         or (
             isinstance(rollup, dict)
@@ -4123,9 +4117,7 @@ def _review_metadata(
     )
     current_head_cr_reviews = [
         r for r in all_cr_reviews
-        if valid_head_oid
-        and _AUDIT_HEAD_SHA.fullmatch(head_oid)
-        and (r.get("commit") or {}).get("oid") == head_oid
+        if valid_head_oid and (r.get("commit") or {}).get("oid") == head_oid
     ]
     current_head_cr_times: list[datetime] = []
     current_head_cr_times_complete = bool(current_head_cr_reviews)
@@ -4155,7 +4147,7 @@ def _review_metadata(
     meta: dict[str, Any] = {
         "mergeable": node["mergeable"],
         "approval_seen": bool(approvals),
-        "approved_head": opinions_complete and any(
+        "approved_head": opinions_complete and valid_head_oid and any(
             (r.get("commit") or {}).get("oid") == head_oid for r in approvals
         ),
         "changes_requested": changes_requested,
