@@ -85,7 +85,7 @@ private theorem anyOf_established_iff {α : Type} (xs : List α) (f : α → Fac
   deriving DecidableEq, Repr
 
 @[legal_model] def purposeModel : LegalModel (EmblemPurposeFacts → FactStatus) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2021-01-01"⟩ (.ordinary 1) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 1) "1"
     "为了维护国徽的尊严，正确使用国徽，增强公民的国家观念，弘扬爱国主义精神，培育和践行社会主义核心价值观，根据宪法，制定本法。").literalModel
     "本法以宪法为制定依据，兼具维护国徽尊严、规范正确使用、增强国家观念、弘扬爱国主义及培育践行社会主义核心价值观五项目标。"
     "仅刻画第1条立法目的与宪法依据框架，不替代具体行为规范。"
@@ -126,7 +126,7 @@ theorem art1_purpose_iff (f : EmblemPurposeFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def emblemElements : LegalModel (List EmblemElement) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2021-01-01"⟩ (.ordinary 2) "1" "中华人民共和国国徽，中间是五星照耀下的天安门，周围是谷穗和齿轮。").literalModel
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 2) "1" "中华人民共和国国徽，中间是五星照耀下的天安门，周围是谷穗和齿轮。").literalModel
     "中华人民共和国国徽由五星、天安门、谷穗和齿轮四项法定图案要素构成。"
     "限第2条第一款法定构成要素，颜色涂色与比例见本法附件1950年制作说明。"
     [.fiveStars, .tiananmen, .grainEars, .gear]
@@ -142,7 +142,7 @@ theorem art1_purpose_iff (f : EmblemPurposeFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def emblemMakingBases : LegalModel (List EmblemMakingBasis) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2021-01-01"⟩ (.ordinary 2) "2"
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 2) "2"
     "中华人民共和国国徽按照1950年中央人民政府委员会通过的《中华人民共和国国徽图案》和中央人民政府委员会办公厅公布的《中华人民共和国国徽图案制作说明》制作。").literalModel
     "制作国徽须同时遵循 1950 年《中华人民共和国国徽图案》及《中华人民共和国国徽图案制作说明》。"
     "仅核对制作所依官方规范标准，悬挂用国徽的企业指定与直径通用尺度另见第16条。"
@@ -197,11 +197,11 @@ theorem art2_design_compliance_iff (f : EmblemDesignFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def emblemObligors : LegalModel (List EmblemObligorKind) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2021-01-01"⟩ (.ordinary 3) "2" "一切组织和公民，都应当尊重和爱护国徽。").literalModel
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 3) "2" "一切组织和公民，都应当尊重和爱护国徽。").literalModel
     "一切组织和公民均负有尊重和爱护国徽的法定义务。"
     "无主体豁免；具体禁止用途与侮辱责任分别见第13、14、18条。"
     [.organization, .citizen]
-    (supporting := [.related (LawSource.SourceText.inEdition ⟨"cn_02_021", "2021-01-01"⟩ (.ordinary 3) "1" "中华人民共和国国徽是中华人民共和国的象征和标志。")
+    (supporting := [.related (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 3) "1" "中华人民共和国国徽是中华人民共和国的象征和标志。")
       "第一款确立国徽为中华人民共和国的象征和标志。"])
 
 @[legal_model] def emblemObligorsMap : EnumerationMapping emblemObligors :=
@@ -214,7 +214,7 @@ theorem art2_design_compliance_iff (f : EmblemDesignFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def emblemRespectActions : LegalModel (List EmblemRespectAction) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2021-01-01"⟩ (.ordinary 3) "2" "一切组织和公民，都应当尊重和爱护国徽。").literalModel
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 3) "2" "一切组织和公民，都应当尊重和爱护国徽。").literalModel
     "尊重与爱护为并列义务。"
     "仅核对第3条一般性尊重爱护义务。"
     [.respect, .cherish]
@@ -279,7 +279,7 @@ theorem art3_respect_duty_iff (f : EmblemRespectFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def art4Organs : LegalModel (List Art4OrganKind) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2021-01-01"⟩ (.ordinary 4) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 4) "1"
     "下列机构应当悬挂国徽：\n（一）各级人民代表大会常务委员会；\n（二）各级人民政府；\n（三）中央军事委员会；\n（四）各级监察委员会；\n（五）各级人民法院和专门人民法院；\n（六）各级人民检察院和专门人民检察院；\n（七）外交部；\n（八）国家驻外使馆、领馆和其他外交代表机构；\n（九）中央人民政府驻香港特别行政区有关机构、中央人民政府驻澳门特别行政区有关机构。").literalModel
     "九类明列机构均负有悬挂国徽义务，其中第（二）项“各级人民政府”覆盖中央及包括乡级在内的地方各级人民政府。"
     "仅核第4条第一款机构名单，不包含场所列表（第5条）或范围外特批（第12条）。"
@@ -316,7 +316,7 @@ theorem art3_respect_duty_iff (f : EmblemRespectFacts) :
 /-- 第4条：依次输出（是否负有法定悬挂义务，悬挂位置是否符合正门上方正中要求）。 -/
 @[legal_model] def art4OrganDisplayModel :
     LegalModel (Art4DisplayFacts → FactStatus × FactStatus) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2021-01-01"⟩ (.ordinary 4) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 4) "1"
     "下列机构应当悬挂国徽：\n（一）各级人民代表大会常务委员会；\n（二）各级人民政府；\n（三）中央军事委员会；\n（四）各级监察委员会；\n（五）各级人民法院和专门人民法院；\n（六）各级人民检察院和专门人民检察院；\n（七）外交部；\n（八）国家驻外使馆、领馆和其他外交代表机构；\n（九）中央人民政府驻香港特别行政区有关机构、中央人民政府驻澳门特别行政区有关机构。").literalModel
     "凡属第4条九类机构之一，即应当悬挂国徽，且须悬挂在机关正门上方正中处。"
     "位置合规性在悬挂义务成立时检验；未负本条义务时不据此推出禁止悬挂。"
@@ -324,7 +324,7 @@ theorem art3_respect_duty_iff (f : EmblemRespectFacts) :
       let duty := anyOf art4Organs.expected f.organMatches
       (duty, duty.and f.centeredAboveMainEntrance))
     (methods := [.literal, .systematic])
-    (supporting := [.related (LawSource.SourceText.inEdition ⟨"cn_02_021", "2021-01-01"⟩ (.ordinary 4) "2" "国徽应当悬挂在机关正门上方正中处。")
+    (supporting := [.related (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 4) "2" "国徽应当悬挂在机关正门上方正中处。")
       "第二款限定悬挂位置为机关正门上方正中处。"])
     (externalFacts := ["机构所属类别及实际悬挂位置是否在机关正门上方正中处。"])
 
@@ -355,7 +355,7 @@ theorem art4_organ_display_iff (f : Art4DisplayFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def art5Venues : LegalModel (List Art5VenueKind) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2021-01-01"⟩ (.ordinary 5) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 5) "1"
     "下列场所应当悬挂国徽：\n（一）北京天安门城楼、人民大会堂；\n（二）县级以上各级人民代表大会及其常务委员会会议厅，乡、民族乡、镇的人民代表大会会场；\n（三）各级人民法院和专门人民法院的审判庭；\n（四）宪法宣誓场所；\n（五）出境入境口岸的适当场所。").literalModel
     "五项所列六类场所均负有应当悬挂国徽的义务；乡镇一级亦纳入人大会场范围。"
     "出入境口岸以“适当场所”为限，具体布设点位由外部实务核定。"
@@ -396,7 +396,7 @@ theorem art5_venue_display_iff (v : Art5VenueKind → FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def art6SealOrgans : LegalModel (List Art6SealOrganKind) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2021-01-01"⟩ (.ordinary 6) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 6) "1"
     "下列机构的印章应当刻有国徽图案：\n（一）全国人民代表大会常务委员会，国务院，中央军事委员会，国家监察委员会，最高人民法院，最高人民检察院；\n（二）全国人民代表大会各专门委员会和全国人民代表大会常务委员会办公厅、工作委员会，国务院各部、各委员会、各直属机构、国务院办公厅以及国务院规定应当使用刻有国徽图案印章的办事机构，中央军事委员会办公厅以及中央军事委员会规定应当使用刻有国徽图案印章的其他机构；\n（三）县级以上地方各级人民代表大会常务委员会、人民政府、监察委员会、人民法院、人民检察院，专门人民法院，专门人民检察院；\n（四）国家驻外使馆、领馆和其他外交代表机构。").literalModel
     "第6条将应当在印章刻制国徽图案的机构限定于四项，其中地方人民政府仅限“县级以上地方各级人民政府”，不包含乡、民族乡、镇人民政府。"
     "第（二）项中由国务院或中央军委另行规定的办事机构/其他机构须另核指定依据。"
@@ -472,7 +472,7 @@ theorem art6_seal_duty_iff (f : Art6SealFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def websiteEmblemPortals : LegalModel (List WebsiteEmblemPortal) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2021-01-01"⟩ (.ordinary 7) "2" "网站使用的国徽图案标准版本在中国人大网和中国政府网上发布。").literalModel
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 7) "2" "网站使用的国徽图案标准版本在中国人大网和中国政府网上发布。").literalModel
     "网站使用的国徽图案标准版本由中国人大网和中国政府网两个官方平台发布。"
     "限第7条第二款明列发布平台。"
     [.npcWebsite, .govWebsite]
@@ -491,7 +491,7 @@ theorem art6_seal_duty_iff (f : Art6SealFacts) :
 /-- 第7条：直接转致第6条机构范围，依次输出（第1款网站首页使用义务触发，结合第2款官方标准版本之体系合规评价）。 -/
 @[legal_model] def art7WebsiteDisplayModel :
     LegalModel (Art7WebsiteFacts → FactStatus × FactStatus) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2021-01-01"⟩ (.ordinary 7) "1" "本法第六条规定的机构应当在其网站首页显著位置使用国徽图案。").literalModel
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 7) "1" "本法第六条规定的机构应当在其网站首页显著位置使用国徽图案。").literalModel
     "第1款明示第6条规定的全部机构应当在其网站首页显著位置使用国徽图案（首项输出）；次项输出按第1款与第2款官方标准版本发布渠道之体系解释，一并核验显著位置展示与采用中国人大网/中国政府网发布的标准版本。"
     "严格转致第6条全部四项机构范围（未落入第6条的机构如乡级人民政府不触发本条强制义务）。区分法条明示要求与体系解释：第1款原文仅明示「显著位置使用国徽图案」，第2款规定标准版本发布渠道；本模型次项按体系实施标准将采用官方发布标准版本纳入合规核验（显著使用符合图案规范的自行制作版本而未采发布版，与未显著展示在次项均返回否定），但本模型不据此直接断定自行制作版本在法律上必然合法或违法。"
     (fun f =>
@@ -555,7 +555,7 @@ theorem art4_vs_art6_art7_township_government_differentiation
   deriving DecidableEq, Repr
 
 @[legal_model] def art8Documents : LegalModel (List Art8DocumentKind) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2021-01-01"⟩ (.ordinary 8) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 8) "1"
     "下列文书、出版物等应当印有国徽图案：\n（一）全国人民代表大会常务委员会、中华人民共和国主席和国务院颁发的荣誉证书、任命书、外交文书；\n（二）中华人民共和国主席、副主席，全国人民代表大会常务委员会委员长、副委员长，国务院总理、副总理、国务委员，中央军事委员会主席、副主席，国家监察委员会主任，最高人民法院院长和最高人民检察院检察长以职务名义对外使用的信封、信笺、请柬等；\n（三）全国人民代表大会常务委员会公报、国务院公报、最高人民法院公报和最高人民检察院公报的封面；\n（四）国家出版的法律、法规正式版本的封面。").literalModel
     "第8条四项分别要求特定最高机关文书、特定国家领导人以职务名义对外使用的信笺请柬等、四类最高机关公报封面及国家出版法律、法规正式版本封面印有国徽图案。"
     "第（二）项严格以“以职务名义对外使用”为前提；非正式版本或私人非职务信笺不触发本条义务。"
@@ -564,8 +564,8 @@ theorem art4_vs_art6_art7_township_government_differentiation
 
 @[legal_model] def art8DocumentsMap : EnumerationMapping art8Documents :=
   art8Documents.mapAtoms
-    [("荣誉证书、任命书、外交文书", .topOrganCertificatesAndDiplomaticDocs),
-     ("以职务名义对外使用的信封、信笺、请柬等", .stateLeaderOfficialStationery),
+    [("全国人民代表大会常务委员会、中华人民共和国主席和国务院颁发的荣誉证书、任命书、外交文书", .topOrganCertificatesAndDiplomaticDocs),
+     ("中华人民共和国主席、副主席，全国人民代表大会常务委员会委员长、副委员长，国务院总理、副总理、国务委员，中央军事委员会主席、副主席，国家监察委员会主任，最高人民法院院长和最高人民检察院检察长以职务名义对外使用的信封、信笺、请柬等", .stateLeaderOfficialStationery),
      ("全国人民代表大会常务委员会公报、国务院公报、最高人民法院公报和最高人民检察院公报的封面", .topOrganGazetteCover),
      ("国家出版的法律、法规正式版本的封面", .officialLawRegulationEditionCover)]
 
@@ -632,5 +632,219 @@ example :
       ⟨fun | .foreignMinistry => .established | _ => .negated, .established⟩) =
       (.established, .established) := by
   decide
+
+/-! ## 逐条机器核验映射与投影（第1至8条） -/
+
+/-- 第1条原文按逗号切分的七项立法目的与依据分句。 -/
+@[legal_model, legal_non_action] inductive Art1PurposeClause where
+  | upholdDignity
+  | properUse
+  | enhanceNationalAwareness
+  | promotePatriotism
+  | practiceCoreValues
+  | constitutionalBasis
+  | enactLaw
+  deriving DecidableEq, Repr
+
+@[legal_model] def art1p1ClausesModel : LegalModel (List Art1PurposeClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 1) "1"
+    "为了维护国徽的尊严，正确使用国徽，增强公民的国家观念，弘扬爱国主义精神，培育和践行社会主义核心价值观，根据宪法，制定本法。").literalModel
+    "第1条明列五项立法目的、宪法依据与制定本法共七个并列分句。"
+    "仅核对第1条第1款完整条款分句。"
+    [.upholdDignity, .properUse, .enhanceNationalAwareness, .promotePatriotism,
+     .practiceCoreValues, .constitutionalBasis, .enactLaw]
+
+@[legal_model] def art1p1ClausesMap : EnumerationMapping art1p1ClausesModel :=
+  art1p1ClausesModel.mapAtoms
+    [("为了维护国徽的尊严", .upholdDignity),
+     ("正确使用国徽", .properUse),
+     ("增强公民的国家观念", .enhanceNationalAwareness),
+     ("弘扬爱国主义精神", .promotePatriotism),
+     ("培育和践行社会主义核心价值观", .practiceCoreValues),
+     ("根据宪法", .constitutionalBasis),
+     ("制定本法", .enactLaw)]
+
+@[norm_projection] def art1p1Projection : EnumerationProjection art1p1ClausesModel :=
+  art1p1ClausesMap.statement .purpose "本法"
+    (decode := art1p1ClausesMap.decodeSplit "，")
+
+/-- 第2至8条逐条机器核验规范条款标记。 -/
+@[legal_model, legal_non_action] inductive OfficialDisplayNormClause where
+  | art2p1Composition
+  | art2p2MakingProcedure
+  | art3p1SymbolDefinition
+  | art3p2RespectDuty
+  | art4p1OrganDisplayLead
+  | art4p2EntranceCenter
+  | art5p1VenueDisplayLead
+  | art6p1SealDutyLead
+  | art7p1HomepageUse
+  | art7p2PortalPublication
+  | art8p1DocumentPrintLead
+  deriving DecidableEq, Repr
+
+@[legal_model] def art2p1NormModel : LegalModel (List OfficialDisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 2) "1"
+    "中华人民共和国国徽，中间是五星照耀下的天安门，周围是谷穗和齿轮。").literalModel
+    "中华人民共和国国徽由五星照耀下的天安门与周围谷穗、齿轮组成。"
+    "仅核对第2条第1款完整句段。"
+    [.art2p1Composition]
+
+@[legal_model] def art2p1NormMap : EnumerationMapping art2p1NormModel :=
+  art2p1NormModel.mapSingleExplicit "中华人民共和国国徽，中间是五星照耀下的天安门，周围是谷穗和齿轮"
+    [.art2p1Composition]
+
+@[norm_projection] def art2p1Projection : EnumerationProjection art2p1NormModel :=
+  art2p1NormMap.statement .composition "中华人民共和国国徽"
+    (decode := art2p1NormMap.decodeWrapped "中华人民共和国国徽，" "")
+
+@[legal_model] def art2p2NormModel : LegalModel (List OfficialDisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 2) "2"
+    "中华人民共和国国徽按照1950年中央人民政府委员会通过的《中华人民共和国国徽图案》和中央人民政府委员会办公厅公布的《中华人民共和国国徽图案制作说明》制作。").literalModel
+    "中华人民共和国国徽按1950年法定图案与制作说明制作。"
+    "仅核对第2条第2款完整句段。"
+    [.art2p2MakingProcedure]
+
+@[legal_model] def art2p2NormMap : EnumerationMapping art2p2NormModel :=
+  art2p2NormModel.mapSingleExplicit
+    "中华人民共和国国徽按照1950年中央人民政府委员会通过的《中华人民共和国国徽图案》和中央人民政府委员会办公厅公布的《中华人民共和国国徽图案制作说明》制作"
+    [.art2p2MakingProcedure]
+
+@[norm_projection] def art2p2Projection : EnumerationProjection art2p2NormModel :=
+  art2p2NormMap.statement .procedure "中华人民共和国国徽"
+    (decode := art2p2NormMap.decodeWrapped "中华人民共和国国徽" "")
+    (proceduralTiming := some "1950年")
+
+@[legal_model] def art3p1NormModel : LegalModel (List OfficialDisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 3) "1"
+    "中华人民共和国国徽是中华人民共和国的象征和标志。").literalModel
+    "中华人民共和国国徽是中华人民共和国的象征和标志。"
+    "仅核对第3条第1款象征标志定义。"
+    [.art3p1SymbolDefinition]
+
+@[legal_model] def art3p1NormMap : EnumerationMapping art3p1NormModel :=
+  art3p1NormModel.mapSingleExplicit "中华人民共和国国徽是中华人民共和国的象征和标志"
+    [.art3p1SymbolDefinition]
+
+@[norm_projection] def art3p1Projection : EnumerationProjection art3p1NormModel :=
+  art3p1NormMap.statement .composition "中华人民共和国国徽"
+    (decode := art3p1NormMap.decodeWrapped "中华人民共和国国徽" "")
+
+@[legal_model] def art3p2NormModel : LegalModel (List OfficialDisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 3) "2"
+    "一切组织和公民，都应当尊重和爱护国徽。").literalModel
+    "一切组织和公民都应当尊重和爱护国徽。"
+    "仅核对第3条第2款普遍尊重爱护义务。"
+    [.art3p2RespectDuty]
+
+@[legal_model] def art3p2NormMap : EnumerationMapping art3p2NormModel :=
+  art3p2NormModel.mapSingleExplicit "一切组织和公民，都应当尊重和爱护国徽"
+    [.art3p2RespectDuty]
+
+@[norm_projection] def art3p2Projection : EnumerationProjection art3p2NormModel :=
+  art3p2NormMap.statement .duty "一切组织和公民"
+    (decode := art3p2NormMap.decodeWrapped "一切组织和公民，都应当" "")
+
+@[legal_model] def art4p1LeadModel : LegalModel (List OfficialDisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 4) "1"
+    "下列机构应当悬挂国徽：").literalModel
+    "第4条第1款统领九类应当悬挂国徽的国家机构。"
+    "仅核对第4条第1款统领句；上游抽取未将第（一）至（九）项列入引句，九类机构原文映射见 `art4OrgansMap`。"
+    [.art4p1OrganDisplayLead]
+
+@[legal_model] def art4p1LeadMap : EnumerationMapping art4p1LeadModel :=
+  art4p1LeadModel.mapSingleExplicit "下列机构应当悬挂国徽" [.art4p1OrganDisplayLead]
+
+@[norm_projection] def art4p1LeadProjection : EnumerationProjection art4p1LeadModel :=
+  art4p1LeadMap.statement .duty
+    "各级人民代表大会常务委员会、各级人民政府、中央军事委员会、各级监察委员会、各级人民法院和专门人民法院、各级人民检察院和专门人民检察院、外交部、国家驻外使馆、领馆和其他外交代表机构、中央人民政府驻香港特别行政区有关机构、中央人民政府驻澳门特别行政区有关机构"
+    (decode := art4p1LeadMap.decodeWrapped "下列机构应当" "")
+
+@[legal_model] def art4p2NormModel : LegalModel (List OfficialDisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 4) "2"
+    "国徽应当悬挂在机关正门上方正中处。").literalModel
+    "应当悬挂国徽的机构须将国徽悬挂在机关正门上方正中处。"
+    "仅核对第4条第2款悬挂位置义务。"
+    [.art4p2EntranceCenter]
+
+@[legal_model] def art4p2NormMap : EnumerationMapping art4p2NormModel :=
+  art4p2NormModel.mapSingleExplicit "国徽应当悬挂在机关正门上方正中处" [.art4p2EntranceCenter]
+
+@[norm_projection] def art4p2Projection : EnumerationProjection art4p2NormModel :=
+  art4p2NormMap.statement .duty "应当悬挂国徽的机构"
+    (decode := art4p2NormMap.decodeExact
+      "将国徽悬挂在机关正门上方正中处"
+      "国徽应当悬挂在机关正门上方正中处")
+
+@[legal_model] def art5p1LeadModel : LegalModel (List OfficialDisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 5) "1"
+    "下列场所应当悬挂国徽：").literalModel
+    "第5条第1款统领五项应当悬挂国徽的法定场所。"
+    "仅核对第5条第1款统领句；上游抽取未将第（一）至（五）项列入引句，场所原文映射见 `art5VenuesMap`。"
+    [.art5p1VenueDisplayLead]
+
+@[legal_model] def art5p1LeadMap : EnumerationMapping art5p1LeadModel :=
+  art5p1LeadModel.mapSingleExplicit "下列场所应当悬挂国徽" [.art5p1VenueDisplayLead]
+
+@[norm_projection] def art5p1LeadProjection : EnumerationProjection art5p1LeadModel :=
+  art5p1LeadMap.statement .duty
+    "北京天安门城楼、人民大会堂；县级以上各级人民代表大会及其常务委员会会议厅，乡、民族乡、镇的人民代表大会会场；各级人民法院和专门人民法院的审判庭；宪法宣誓场所；出境入境口岸的适当场所"
+    (decode := art5p1LeadMap.decodeWrapped "下列场所应当" "")
+
+/-- 第6条第1款统领句原文映射：上游 `CnLawNational.N.Constitutional.S021.i_8` 的 `who` 字段在 160 字处
+发生句中截断（止于“中央军事委员会规定应当使用”，遗漏第（二）项余文及全部第（三）（四）项），
+且引句未含各子项，故保留 100% 忠实原文映射（配合 `art6SealOrgansMap`），不为截断记录伪造投影。 -/
+@[legal_model] def art6p1LeadModel : LegalModel (List OfficialDisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 6) "1"
+    "下列机构的印章应当刻有国徽图案：").literalModel
+    "第6条第1款统领四项印章应当刻有国徽图案的法定机构。"
+    "仅作统领句原文映射；上游 `i_8` 主体字段在 160 字处句中截断并遗漏第（三）（四）项，故不伪造 `@[norm_projection]`。"
+    [.art6p1SealDutyLead]
+
+@[legal_model] def art6p1LeadMap : EnumerationMapping art6p1LeadModel :=
+  art6p1LeadModel.mapSingleExplicit "下列机构的印章应当刻有国徽图案" [.art6p1SealDutyLead]
+
+@[legal_model] def art7p1NormModel : LegalModel (List OfficialDisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 7) "1"
+    "本法第六条规定的机构应当在其网站首页显著位置使用国徽图案。").literalModel
+    "本法第六条规定的机构应当在其网站首页显著位置使用国徽图案。"
+    "仅核对第7条第1款网站首页使用义务。"
+    [.art7p1HomepageUse]
+
+@[legal_model] def art7p1NormMap : EnumerationMapping art7p1NormModel :=
+  art7p1NormModel.mapSingleExplicit "本法第六条规定的机构应当在其网站首页显著位置使用国徽图案"
+    [.art7p1HomepageUse]
+
+@[norm_projection] def art7p1Projection : EnumerationProjection art7p1NormModel :=
+  art7p1NormMap.statement .duty "本法第六条规定的机构"
+    (decode := art7p1NormMap.decodeWrapped "本法第六条规定的机构应当" "")
+
+@[legal_model] def art7p2NormModel : LegalModel (List OfficialDisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 7) "2"
+    "网站使用的国徽图案标准版本在中国人大网和中国政府网上发布。").literalModel
+    "网站使用的国徽图案标准版本在中国人大网和中国政府网上发布。"
+    "仅核对第7条第2款官方发布渠道程序规范。"
+    [.art7p2PortalPublication]
+
+@[legal_model] def art7p2NormMap : EnumerationMapping art7p2NormModel :=
+  art7p2NormModel.mapSingleExplicit "网站使用的国徽图案标准版本在中国人大网和中国政府网上发布"
+    [.art7p2PortalPublication]
+
+@[norm_projection] def art7p2Projection : EnumerationProjection art7p2NormModel :=
+  art7p2NormMap.statement .procedure "网站使用的国徽图案标准版本"
+    (decode := art7p2NormMap.decodeWrapped "网站使用的国徽图案标准版本" "")
+
+/-- 第8条第1款统领句原文映射：上游 `CnLawNational.N.Constitutional.S021.i_11` 的 `who` 字段在 160 字处
+发生词中截断（止于“最高人民检察”，遗漏第（三）项余文及全部第（四）项），且引句未含各子项，
+故保留 100% 忠实原文映射（配合 `art8DocumentsMap`），不为截断记录伪造投影。 -/
+@[legal_model] def art8p1LeadModel : LegalModel (List OfficialDisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_021", "2020-10-17"⟩ (.ordinary 8) "1"
+    "下列文书、出版物等应当印有国徽图案：").literalModel
+    "第8条第1款统领四项应当印有国徽图案的文书与出版物。"
+    "仅作统领句原文映射；上游 `i_11` 主体字段在 160 字处词中截断并遗漏第（四）项，故不伪造 `@[norm_projection]`。"
+    [.art8p1DocumentPrintLead]
+
+@[legal_model] def art8p1LeadMap : EnumerationMapping art8p1LeadModel :=
+  art8p1LeadModel.mapSingleExplicit "下列文书、出版物等应当印有国徽图案" [.art8p1DocumentPrintLead]
 
 end CnLaw.Semantics.Constitutional.NationalEmblem.OfficialDisplayAndSeals

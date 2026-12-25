@@ -26,8 +26,8 @@ The existing [`state-honors.md`](state-honors.md) topic covers Articles 13 and 1
 
 The existing [`national-emblem.md`](national-emblem.md) topic covers Articles 14 and 16. Two new modules complete the remaining 17 articles (19/19 total):
 
-- [`OfficialDisplayAndSeals.lean`](../../../../CnLaw/Semantics/Constitutional/NationalEmblem/OfficialDisplayAndSeals.lean) (Articles 1–8)
-- [`PermittedUseProhibitionsAndLiability.lean`](../../../../CnLaw/Semantics/Constitutional/NationalEmblem/PermittedUseProhibitionsAndLiability.lean) (Articles 9–13, 15, 17–19)
+- [`OfficialDisplayAndSeals.lean`](../../../../CnLaw/Semantics/Constitutional/NationalEmblem/OfficialDisplayAndSeals.lean) (Articles 1–8; module `CnLaw.Semantics.Constitutional.NationalEmblem.OfficialDisplayAndSeals`, namespace `CnLaw.Semantics.Constitutional.NationalEmblem.OfficialDisplayAndSeals`)
+- [`PermittedUseProhibitionsAndLiability.lean`](../../../../CnLaw/Semantics/Constitutional/NationalEmblem/PermittedUseProhibitionsAndLiability.lean) (Articles 9–13, 15, 17–19; module `CnLaw.Semantics.Constitutional.NationalEmblem.PermittedUseProhibitionsAndLiability`, namespace `CnLaw.Semantics.Constitutional.NationalEmblem.PermittedUseProhibitionsAndLiability`)
 
 | Articles | Modeled rules and boundaries | Theorems |
 | --- | --- | --- |
@@ -38,6 +38,8 @@ The existing [`national-emblem.md`](national-emblem.md) topic covers Articles 14
 | 11–12 | Two-stage foreign-use approval (prescribed by MFA and approved by the State Council); extra-scope use requires joint prescription by the NPCSC or State Council General Office together with competent departments (unilateral action fails). | `art11_two_stage_approval_iff`, `art12_extra_scope_iff`, `art12_unilateral_office_insufficient` |
 | 13, 15, 17 | Four prohibited commercial/private uses; dual school and news media duties; four-way supervision division across national/local coordination, market regulation (production/sale), and county-designated departments (display/use/recovery). | `art13_prohibited_iff`, `art15_education_media_iff`, `art17_supervision_division_iff` |
 | 18–19 | Universal criminal vs. public security detention routing (up to 15 days inclusive: 14/15/16 edges) for intentional public insult; universal dual-date calendar boundary separating original commencement (1991-10-01) from the 2020 amendment effective date (2021-01-01). | `art18_route_iff`, `art18_detention_edges`, `art18_detention_limit_iff`, `art19_dual_commencement_boundaries`, `art19_commencement_iff` |
+
+**National Emblem Law article-level NormVerify status**: All three National Emblem Law modules (`Display`, `OfficialDisplayAndSeals`, and `PermittedUseProhibitionsAndLiability`) are aligned to the authoritative amendment edition key `2020-10-17` and registered via `scripts/norm_verify_registrations/cn_02_021.json` against the pinned official full text (19 statutory articles plus the 1950 Annex). All 19 articles achieve 100% verbatim material-character mapping, and all 28/31 faithful upstream records pass typed `@[norm_projection]` verification (12 articles complete: Arts. 1–3, 7, 9, 11–12, 14–15, 17–19; 4 articles with all extracted records verified and honestly partial due to upstream quotation truncation of numbered sub-items: Arts. 4–5, 10, 13). For the 3 upstream records with extraction defects (Art. 6 `i_8` and Art. 8 `i_11` truncated mid-phrase/mid-word at 160 chars, dropping trailing items; Art. 16(2) `i_25` misclassifying mandatory “应当” as `.permission` / “可以”), complete verbatim text mappings are preserved without forging projections.
 
 ### 3. National Anthem Law (`cn_02_042`, effective 2017-10-01)
 
