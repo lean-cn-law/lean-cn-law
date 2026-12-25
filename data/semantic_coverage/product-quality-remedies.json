@@ -51,6 +51,12 @@
     "law_id": "cn_05_013",
     "article": "40",
     "module": "CnLaw.Semantics.Economic.ProductQuality.Remedies",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.Remedies.warranty_status"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.Remedies",
     "theorem": "CnLaw.Semantics.Economic.ProductQuality.Remedies.recourse_order"
   },
   {

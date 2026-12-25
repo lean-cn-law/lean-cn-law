@@ -225,15 +225,27 @@ theorem inconsistent_activation (f : Incident) :
      (logging.expected op logs, forSubject (op.and critical)
        (if plan = .negated ∧ drill = .established then .undetermined else plan.and drill))⟩
 
-/-- 日志单独核查，关基预案与演练须双重资格确认且无记录矛盾。 -/
+/-- 日志须监测、记录两类对象，按规定留存且不少于六个月，关基预案与演练另须双重资格确认且无记录矛盾。 -/
 theorem layers_status (op critical : FactStatus) (logs : LogEvidence) (f : Incident) (drill : FactStatus) :
     layers.expected op critical logs f drill =
-      (logging.expected op logs,
+      (if op = .established then
+         FactStatus.all [logs.monitored .operation, logs.monitored .incident,
+           logs.recorded .operation, logs.recorded .incident, logs.otherwisePrescribed,
+           match logs.months with
+           | none => .undetermined
+           | some n => if n < 6 then .negated else .established]
+       else .undetermined,
        if op = .established ∧ critical = .established then
          if f.plan = .negated ∧ drill = .established then .undetermined else FactStatus.all [f.plan, drill]
        else .undetermined) := by
+  have assoc (a b c : FactStatus) : (a.and b).and c = a.and (b.and c) := by
+    cases a <;> cases b <;> cases c <;> rfl
+  have kept (n : Nat) : FactStatus.ofBool (decide (6 ≤ n)) =
+      if n < 6 then .negated else .established := by
+    by_cases h : n < 6 <;> simp [FactStatus.ofBool, h, Nat.not_le.mpr, Nat.le_of_not_lt]
   cases op <;> cases critical <;>
-    simp [layers, response, forSubject, FactStatus.all, FactStatus.and_established] <;> simp [FactStatus.and]
+    simp [layers, logging, retention, targets, response, forSubject, FactStatus.all,
+      FactStatus.and_established, assoc, kept] <;> simp [FactStatus.and]
 
 theorem cumulative (e : LogEvidence) (f : Incident) (d : FactStatus) :
     layers.expected .established .established e f d = (.established, .established) ↔

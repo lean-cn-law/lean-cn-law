@@ -233,6 +233,15 @@ theorem intake_iff (a b c d : FactStatus) :
        | .representation => x.representedQualityMismatch.not)).not
      (duty, duty.and loss)⟩
 
+/-- 性能欠缺且事先未说明、违反注明标准、不符表明质量任一成立即负售后责任，赔偿另须消费者受损。 -/
+theorem warranty_status (x : Shortfall) (prior loss : FactStatus) :
+    warranty.expected x prior loss =
+      let fault := any [x.lacksPerformance.and prior.not,
+        x.markedStandardMismatch, x.representedQualityMismatch]
+      (fault, all [fault, loss]) := by
+  obtain ⟨performance, standard, representation⟩ := x
+  cases performance <;> cases prior <;> cases standard <;> cases representation <;> cases loss <;> rfl
+
 theorem warranty_iff (x : Shortfall) (prior loss : FactStatus) :
     (warranty.expected x prior loss).2 = .established ↔
       ((x.lacksPerformance = .established ∧ prior = .negated) ∨

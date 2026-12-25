@@ -255,16 +255,20 @@ theorem fine_alone (t : Charge) (b : FactStatus) :
      let investigate := (department.and withinDuty).and grounds
      (investigate, investigate.and (supervisor.or otherResponsible))⟩
 
-/-- 查处须有主管部门、职责范围和任一侵权事由，处分另查个人责任。 -/
+/-- 有关部门在职责范围内查处强制参加、违法收费罚款摊派及其他侵权，处分另查个人责任。 -/
 theorem enforcement_status (x : CaseFacts) (dept scope supervisor other : FactStatus) :
     enforcement.expected x dept scope supervisor other =
+      let d := x.demand
+      let unlawfulDemand := d.unitActor.and (FactStatus.any [
+        d.charging.and ((feeBreach.expected d.terms).or d.otherFeeViolation),
+        d.fine.and d.fineBasis.not, d.levy])
       let grounds := FactStatus.any [coercion.expected x.participation,
-        refusal.expected x.demand, x.otherIllegalExaction, x.otherInfringement]
+        unlawfulDemand, x.otherIllegalExaction, x.otherInfringement]
       let duty := FactStatus.all [dept, scope, grounds]
       (duty, duty.and (supervisor.or other)) := by
   have assoc (a b c : FactStatus) : (a.and b).and c = a.and (b.and c) := by
     cases a <;> cases b <;> cases c <;> rfl
-  simp only [enforcement, FactStatus.any, FactStatus.or_negated, FactStatus.all,
+  simp only [enforcement, refusal, FactStatus.any, FactStatus.or_negated, FactStatus.all,
     FactStatus.and_established, assoc]
 
 theorem outside_duty (x : CaseFacts) (d s r : FactStatus) :

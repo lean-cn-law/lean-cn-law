@@ -448,7 +448,7 @@ example :
   let mustContract := match form with | some _ => .established | none => .undetermined
   (mustBeFree, mayCharge, mustContract)
 
-/-- 国家机构公益服务须无偿，明列形式须订约，形式未核定时国家机构仍不能援引本款收费。 -/
+/-- 国家机构公益服务须无偿，明列五类形式须订约。不在五类之中的，订约与非国家机构收费待核，国家机构仍不能援引本款收费。 -/
 theorem service_fee_and_contract_status (state duty : FactStatus) (form : Option PaidServiceForm) :
     serviceFeeAndContract state duty form =
       match form with

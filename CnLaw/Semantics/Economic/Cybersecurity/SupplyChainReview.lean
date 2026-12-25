@@ -622,11 +622,14 @@ theorem review_deficient_status (r : SecurityReviewOutcome) :
     (cat : NetworkCategory) (isCiiOperator procuring mayAffectNatSec : FactStatus) : FactStatus :=
   FactStatus.all [subjectToCybersecurityLaw cat, isCiiOperator, procuring, mayAffectNatSec]
 
-/-- 审查义务以本法适用、关基运营、采购及可能影响国家安全为共同条件。 -/
+/-- 审查义务以本法适用、关基运营、采购及可能影响国家安全为共同条件，一般和涉密网络适用本法，军事网络除外。 -/
 theorem art37_review_required_status (c : NetworkCategory) (op buy risk : FactStatus) :
     art37ReviewRequired c op buy risk =
-      (subjectToCybersecurityLaw c).and (op.and (buy.and risk)) := by
-  simp [art37ReviewRequired, FactStatus.all, FactStatus.and_established]
+      let covered : FactStatus :=
+        if c = .general ∨ c = .stateSecret then .established
+        else if c = .military then .negated else .undetermined
+      covered.and (op.and (buy.and risk)) := by
+  cases c <;> simp [art37ReviewRequired, subjectToCybersecurityLaw, FactStatus.all, FactStatus.and_established]
 
 /-- 违反第37条审查义务：第37条审查义务触发，且审查结果为未经安全审查或安全审查未通过。 -/
 @[legal_model] def art37DutyBreached

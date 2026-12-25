@@ -133,6 +133,12 @@ theorem control_without_illegality_evidence (u : FactStatus) :
      externalFacts := ["是否撤并村庄、是否违背农民意愿、是否违反法定程序。"] },
    fun occurrence will procedure => occurrence.and (will.or procedure)⟩
 
+/-- 确有撤并且违背意愿或违反程序任一成立即触禁，未撤并或两项瑕疵均无才排除。 -/
+theorem merger_conduct_status (occurrence will procedure : FactStatus) :
+    mergerConduct.expected occurrence will procedure =
+      FactStatus.any [FactStatus.all [occurrence, will], FactStatus.all [occurrence, procedure]] := by
+  cases occurrence <;> cases will <;> cases procedure <;> rfl
+
 /-- 同一撤并事项。先核主体、地域与撤并事实，再分别试算任一违反与两项俱违。 -/
 @[legal_model] def merger :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
@@ -163,14 +169,16 @@ theorem control_without_illegality_evidence (u : FactStatus) :
      applies := fun (s,m,_,_) => s.and m = .established
      holds := fun (s,m,w,p) => (merger.expected s m w p).2 = .established }⟩
 
-/-- 两项俱违的反事实对照仅适用于已确认的法定主体和辖区内撤并，成立还须两项瑕疵均证实。 -/
+/-- 主体和辖区内撤并确认后，违背意愿或违反程序任一成立即触禁，反事实对照才要求两项俱违。 -/
 theorem both_required_status (s m w p : FactStatus) :
     (bothRequired.expected.applies (s,m,w,p) ↔ s = .established ∧ m = .established) ∧
     (bothRequired.expected.holds (s,m,w,p) ↔
       s = .established ∧ m = .established ∧ w = .established ∧ p = .established) ∧
-    ((merger.expected s m w p).2 = .negated ↔
-      s = .established ∧ m = .established ∧ (w = .negated ∨ p = .negated)) := by
-  cases s <;> cases m <;> simp [bothRequired, merger, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
+    merger.expected s m w p =
+      (if s = .established ∧ m = .established then
+        (FactStatus.any [w, p], FactStatus.all [w, p])
+       else (.undetermined, .undetermined)) := by
+  cases s <;> cases m <;> cases w <;> cases p <;> simp [bothRequired] <;> decide
 
 /-- 恰有一项证实、另一项被否定时，两种检验给出相反的确定答案。 -/
 theorem merger_difference (s m w p : FactStatus) :

@@ -42,10 +42,15 @@ def atLeast : Option Ordering → FactStatus
 /-- 设立申请独立触发股东审查，变更时须资本或股份比例至少一项达标。 -/
 theorem shareholderReview_status (scope formation change : FactStatus) (capital shares : Option Ordering) :
     shareholderReview.expected scope formation change capital shares =
+      let reached : Option Ordering → FactStatus := fun r =>
+        if r = none then .undetermined else if r = some .lt then .negated else .established
       if scope = .established then
-        FactStatus.any [formation, FactStatus.all [change, FactStatus.any [atLeast capital, atLeast shares]]]
+        FactStatus.any [formation, FactStatus.all [change, FactStatus.any [reached capital, reached shares]]]
       else .undetermined := by
-  cases scope <;> simp [shareholderReview, inScope, FactStatus.any, FactStatus.all,
+  have reached (r : Option Ordering) : atLeast r =
+      if r = none then .undetermined else if r = some .lt then .negated else .established := by
+    rcases r with _ | _ | _ | _ <;> rfl
+  cases scope <;> simp [shareholderReview, inScope, reached, FactStatus.any, FactStatus.all,
     FactStatus.and_established, FactStatus.or_negated]
 
 theorem shareholder_threshold (c s : Option Ordering) :
@@ -159,10 +164,20 @@ theorem decision_status (scope : FactStatus) (matter : Matter) (elapsed : Option
         | .formation => 6
         | .director | .executive => 30
         | _ => 3
+      let timely := match elapsed with
+        | none => FactStatus.undetermined
+        | some n => if limit < n then .negated else .established
       if scope = .established then
-        (withinLimit limit elapsed, FactStatus.all [written, FactStatus.any [approved, reasons]])
+        (timely, FactStatus.all [written, FactStatus.any [approved, reasons]])
       else (.undetermined, .undetermined) := by
-  cases scope <;> cases matter <;> simp [decision, inScope, FactStatus.all, FactStatus.any,
+  have timely (limit : Nat) : withinLimit limit elapsed = match elapsed with
+      | none => .undetermined
+      | some n => if limit < n then .negated else .established := by
+    cases elapsed with
+    | none => rfl
+    | some n => by_cases h : limit < n <;>
+        simp [withinLimit, FactStatus.ofBool, h, Nat.not_le.mpr, Nat.le_of_not_lt]
+  cases scope <;> cases matter <;> simp [decision, inScope, timely, FactStatus.all, FactStatus.any,
     FactStatus.and_established, FactStatus.or_negated]
 
 theorem decision_limits (m : Matter) (n : Nat) (w a r : FactStatus) :
@@ -422,10 +437,15 @@ theorem provincial_query (x y a : FactStatus) :
 /-- 依法检查并经相应层级负责人批准才可调查，先行登记保存还须资料存在风险。 -/
 theorem investigation_status (scope checking approved : FactStatus) (level : Option Ordering) (risk : FactStatus) :
     investigation.expected scope checking approved level risk =
-      let authority := FactStatus.all [checking, approved, atLeast level]
+      let reached : Option Ordering → FactStatus := fun r =>
+        if r = none then .undetermined else if r = some .lt then .negated else .established
+      let authority := FactStatus.all [checking, approved, reached level]
       if scope = .established then (authority, FactStatus.all [authority, risk])
       else (.undetermined, .undetermined) := by
-  cases scope <;> simp [investigation, inScope, FactStatus.all, FactStatus.and_established]
+  have reached (r : Option Ordering) : atLeast r =
+      if r = none then .undetermined else if r = some .lt then .negated else .established := by
+    rcases r with _ | _ | _ | _ <;> rfl
+  cases scope <;> simp [investigation, inScope, reached, FactStatus.all, FactStatus.and_established]
 
 theorem city_boundary (risk : FactStatus) :
     let check := fun level => investigation.expected .established .established .established level risk

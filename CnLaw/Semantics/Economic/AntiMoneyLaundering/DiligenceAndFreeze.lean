@@ -111,12 +111,17 @@ theorem missing_threshold (n : Option Nat) :
 /-- 尽调事由任一成立即触发，简化须有低风险依据且无合理怀疑及其他排除情形。 -/
 theorem diligence_status (c : Contact) (low other : FactStatus) :
     diligence.expected c low other =
-      let amount := match c.thresholdFen with
-        | none => FactStatus.undetermined
-        | some t => testNat (fun n => decide (t ≤ n)) c.amountFen
+      let amount := match c.thresholdFen, c.amountFen with
+        | some t, some n => if n < t then FactStatus.negated else .established
+        | _, _ => .undetermined
       (FactStatus.any [c.opens.or (c.oneOff.and amount), c.suspicion, c.doubts], FactStatus.all [low, c.suspicion.not, other.not]) := by
+  obtain ⟨opens, oneOff, amountFen, thresholdFen, suspicion, doubts⟩ := c
+  have reached (t n : Nat) : FactStatus.ofBool (decide (t ≤ n)) =
+      if n < t then .negated else .established := by
+    by_cases h : n < t <;> simp [FactStatus.ofBool, h, Nat.not_le.mpr, Nat.le_of_not_lt]
   simp only [diligence, trigger, grounds, List.foldr, FactStatus.any, FactStatus.all, FactStatus.and_established]
-  cases c.suspicion <;> cases other <;> rfl
+  cases thresholdFen <;> cases amountFen <;> simp only [testNat, reached] <;>
+    cases suspicion <;> cases other <;> rfl
 
 theorem suspicion_blocks (c : Contact) (other : FactStatus) :
     diligence.expected { c with suspicion := .established } .established other =

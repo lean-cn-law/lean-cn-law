@@ -192,16 +192,27 @@ theorem approved_report_status (approved delayed stopped : FactStatus)
     (first check : Option Ymd) :
     approvedReport.expected approved delayed stopped first check =
       if approved = .established then
-        (delayed.or stopped, match offset 6 first check with
-          | none => delayed.and .undetermined
-          | some d => if 0 < d then delayed else .negated)
+        (delayed.or stopped, match first, check with
+          | some s, some e =>
+            if s.valid ∧ e.valid ∧ s.le e then
+              match s.addMonthsClamped? 6 with
+              | some due => if due.toOrdinal < e.toOrdinal then delayed else .negated
+              | none => delayed.and .undetermined
+            else delayed.and .undetermined
+          | _, _ => delayed.and .undetermined)
       else (.undetermined, .undetermined) := by
   by_cases h : approved = .established
-  · simp [approvedReport, inScope, h]
-    cases offset 6 first check with
-    | none => rfl
-    | some d =>
-      by_cases hd : 0 < d <;> simp [FactStatus.ofBool, hd, FactStatus.and_established, FactStatus.and_negated]
+  · simp only [approvedReport, inScope, h, ite_true]
+    rcases first with _ | s <;> rcases check with _ | e <;> try rfl
+    by_cases hv : s.valid ∧ e.valid ∧ s.le e
+    · cases hd : s.addMonthsClamped? 6 with
+      | none => simp [offset, hv, hd, guard]
+      | some due =>
+        by_cases late : due.toOrdinal < e.toOrdinal <;>
+          simp [offset, hv, hd, guard, late, Int.sub_pos, FactStatus.ofBool,
+            FactStatus.and_established, FactStatus.and_negated]
+    · simp only [offset, guard, Bool.and_eq_true, and_assoc, Option.bind_eq_bind, Option.bind_some, ite_eq_right hv]
+      rfl
   · simp [approvedReport, inScope, h]
 
 theorem renewal_limit (s e : Option Ymd) (d : Int) (h : offset 6 s e = some d)
