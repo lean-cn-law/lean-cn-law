@@ -42,6 +42,15 @@ example : (check (some ⟨2024, 4, 30⟩) cap none == .determined .timely) = tru
 example : (checkPriorityPeriod cal .undetermined (some pay) (some ⟨2024, 5, 2⟩) cap none ==
   .unknown .unverifiedFact) = true := by decide
 
+-- 非末日传入时刻不改变结论。另换一个月末起点，十八个月后没有对应日。
+example : (check (some ⟨2024, 4, 30⟩) cap (some (600, 1440)) == .determined .timely) = true := by decide
+
+private def fromAugust := checkPriorityPeriod cal .established (some ⟨2023, 8, 31⟩)
+example : (fromAugust (some ⟨2025, 2, 27⟩) cap (some (1441, 0)) == .determined .timely) = true := by decide
+example : (fromAugust (some ⟨2025, 3, 1⟩) cap (some (0, 1440)) == .determined .expired) = true := by decide
+example : (fromAugust (some ⟨2023, 8, 30⟩) cap none == .unknown .chronologyViolation) = true := by decide
+example : (fromAugust (some ⟨2025, 2, 29⟩) cap none == .unknown .invalidDate) = true := by decide
+
 -- 假设已经核实存在排除顺延的有效例外。末日按分钟比较，非末日无需提供时刻。
 example : (checkPriorityPeriod cal .established (some pay) (some ⟨2024, 4, 30⟩) cap none ==
   .determined .timely) = true := by decide
