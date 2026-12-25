@@ -406,24 +406,33 @@ class SemanticsConformanceTransitionTests(unittest.TestCase):
         self.assertIn('("company_law", "中华人民共和国公司法")', rendered)
         self.assertIn('("cn_03_007", "中华人民共和国公司法")', rendered)
 
-    def test_committed_anti_bypass_manifest_is_valid_and_covers_audited_in_flight_prs(self) -> None:
-        config = conformance.load_transition_config(conformance.ANTI_BYPASS_TRANSITION_MANIFEST)
-        self.assertIsNotNone(config)
-        assert config is not None
-        for excluded in (1856, 2074, 2348):
-            self.assertIn(excluded, config["excluded_negative_controls"])
-            self.assertNotIn(excluded, config["grandfathered_prs"])
-        self.assertEqual(config["expires_on"], "2026-12-28")
-        raw = json.loads(conformance.ANTI_BYPASS_TRANSITION_MANIFEST.read_text(encoding="utf-8"))
-        paths_map = raw["semantics_paths"]
-        self.assertEqual(set(int(k) for k in paths_map), set(config["grandfathered_prs"]))
-        for pr_num in (2171, 2172, 2198, 2212, 2213, 2354):
-            self.assertIn(pr_num, config["grandfathered_prs"])
-            self.assertTrue(paths_map[str(pr_num)])
-        for pr_str, paths in paths_map.items():
-            self.assertTrue(paths, f"PR #{pr_str} must have non-empty semantics_paths")
-            for p in paths:
-                self.assertTrue(p.startswith("CnLaw/Semantics/") and p.endswith(".lean"), p)
+    def test_retired_transition_manifests_restore_strictness(self) -> None:
+        # normverify, complete_text and anti_bypass transition manifests all expired on
+        # 2026-12-28 and are retired by removing the manifests. Strict enforcement applies
+        # regardless of date or former PR number.
+        self.assertFalse(conformance.NORMVERIFY_TRANSITION_MANIFEST.exists())
+        self.assertFalse(conformance.ANTI_BYPASS_TRANSITION_MANIFEST.exists())
+        for manifest in (
+            conformance.NORMVERIFY_TRANSITION_MANIFEST,
+            conformance.ANTI_BYPASS_TRANSITION_MANIFEST,
+        ):
+            self.assertIsNone(conformance.load_transition_config(manifest))
+        for day in (date(2026, 12, 28), date(2026, 12, 29)):
+            self.assertEqual(
+                conformance.is_grandfathered_pr(
+                    1781, today=day, manifest_path=conformance.NORMVERIFY_TRANSITION_MANIFEST
+                ),
+                (False, None),
+            )
+            self.assertEqual(
+                conformance.anti_bypass_transition(
+                    2198,
+                    {"CnLaw/Semantics/Demo.lean"},
+                    today=day,
+                    manifest_path=conformance.ANTI_BYPASS_TRANSITION_MANIFEST,
+                ),
+                (False, None),
+            )
 
     def test_anti_bypass_transition_bounds_scope_infra_and_auto_expiry(self) -> None:
         file = "CnLaw/Semantics/Demo.lean"

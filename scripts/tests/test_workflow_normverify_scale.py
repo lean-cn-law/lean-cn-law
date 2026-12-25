@@ -276,11 +276,9 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
         ):
             review_text = (ROOT / review_rel).read_text(encoding="utf-8")
             for token in (
-                "scripts/verification/complete_text_transition.json",
-                "2026-12-28",
-                "1856",
-                "2074",
-                "2348",
+                "TRANSITION_WINDOW_FILES",
+                "scripts/verification/",
+                "过渡",
             ):
                 self.assertIn(token, review_text, f"Missing {token!r} in {review_rel}")
 
