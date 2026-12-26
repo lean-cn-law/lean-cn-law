@@ -286,21 +286,39 @@ def appendRetainedBinding (mapping authored history adapter : TSyntax `ident)
   let view ← `(fun edition => ($checked edition).map RetainedSentenceBinding.view)
   return (clauseCommands, view)
 
+/-- The article owns the prepared evidence and the index of its inherited
+edition range. Explicit sentence ranges reuse evidence but keep separate scope. -/
+structure SharedTemporalQueries where
+  family : Ident
+  windows : TSyntax `term
+  editions : Ident
+  prepared : Ident
+  inheritedIndex : Ident
+
 /-- A date query selects metadata first, then invokes the same generated
 edition query. Both fixed and retained sentences use this declaration path. -/
 def appendTemporalQuery (mapping family queryAt : Ident) (editions windows : TSyntax `term)
-    (commands : Array (TSyntax `command)) : MacroM (Array (TSyntax `command)) := do
+    (commands : Array (TSyntax `command)) (shared : Option SharedTemporalQueries := none) : MacroM (Array (TSyntax `command)) := do
   let index := mkIdentFrom mapping (mapping.getId.str "editionWindowIndex")
   let queryAtDay := mkIdentFrom mapping (mapping.getId.str "queryAtDay")
+  let selected ← match shared with
+    | some common =>
+      if common.family.getId == family.getId && common.windows.raw == windows.raw then
+        if editions.raw.isIdent && editions.raw.getId == common.editions.getId then
+          pure (⟨common.inheritedIndex.raw⟩ : TSyntax `term)
+        else `(CnLaw.Edition.PreparedWindowLookup.windowIndex $(common.prepared) $editions)
+      else `(CnLaw.Edition.Family.windowIndex $family $windows $editions)
+    | none => `(CnLaw.Edition.Family.windowIndex $family $windows $editions)
   let commands := commands.push (← `(
     @[legal_auxiliary "Indexed operative version boundaries for the actual sentence"]
-    def $index := CnLaw.Edition.Family.windowIndex $family $windows $editions))
+    def $index := $selected))
   return commands.push (← `(
     @[legal_auxiliary "Select the operative edition before reading its native query"]
     def $queryAtDay := CnLaw.Edition.WindowIndex.queryAt? $index $queryAt))
 def appendDeclaredSentence (mapping authored family : Ident)
     (editions addressAt base : (TSyntax `term)) (windows : Option (TSyntax `term)) (hasTerms : Bool)
-    (words : Array NamedModelWord) (citedPhrases : Array Ident) (initial : Array (TSyntax `command)) :
+    (words : Array NamedModelWord) (citedPhrases : Array Ident) (initial : Array (TSyntax `command))
+    (shared : Option SharedTemporalQueries := none) :
     MacroM (Array (TSyntax `command) × Ident × Ident) := do
   let mut clauseCommands := initial
   let key := quote mapping.getId
@@ -326,7 +344,7 @@ def appendDeclaredSentence (mapping authored family : Ident)
   clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: generated query at the exact printed edition"]
     def $queryAt := RetainedSource.declaredQueryAt? ``$modelAt $family $editions $source))
   let evidence ← match windows with | some known => pure known | none => `([])
-  clauseCommands ← appendTemporalQuery mapping family queryAt editions evidence clauseCommands
+  clauseCommands ← appendTemporalQuery mapping family queryAt editions evidence clauseCommands shared
   clauseCommands := clauseCommands.push (← `(
     @[legal_auxiliary "AI: edition review projected from the exact printed source"]
     def $view := fun edition => ($checked edition).map RetainedSentenceBinding.view))

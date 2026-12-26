@@ -40,6 +40,26 @@ formalized_article archived retained_from .amended2004 where
     | NOUN "关系"
     | PUNCT "。"
 
+  | S laterOnly source 4 "2" retained_from .amended2018
+    | NOUN "另列事项" => model laterMarker : String := "later" => { explanation := "另有生效范围。", value := .term laterMarker }
+    | PUNCT "。"
+
+-- Same-scope generated declarations must reference the one article index,
+-- not regenerate an equivalent but independently evaluated index.
+open Lean in
+run_cmd do
+  let some first := (← getConstInfo ``anchorClause.editionWindowIndex).value? | throwError "no first index"
+  let some second := (← getConstInfo ``varied.editionWindowIndex).value? | throwError "no second index"
+  let some scopedIndex := (← getConstInfo ``laterOnly.editionWindowIndex).value? | throwError "no scoped index"
+  unless first.isConstOf ``archived.editionWindowIndex && second.isConstOf ``archived.editionWindowIndex do
+    throwError "same-scope sentences do not share their article index"
+  let args := scopedIndex.getAppArgs
+  unless scopedIndex.isAppOf ``CnLaw.Edition.PreparedWindowLookup.windowIndex && args.size >= 2 &&
+      args[args.size - 2]!.isConstOf ``archived.preparedWindowLookup do
+    throwError "explicit source scope does not reuse prepared evidence"
+#guard (laterOnly.queryAtDay 20040314).isNone
+#guard (laterOnly.queryAtDay 20180311).isSome
+
 #guard [Edition.amended2004, .amended2018].all fun edition =>
   (varied.readingAt edition).any (·.source.provision.paragraph == "1")
 

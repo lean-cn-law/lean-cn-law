@@ -22,7 +22,7 @@ private structure RetainedExpansionState where
     (sourceAddress : Option (TSyntax `term)) (mapping : Ident) (history : TSyntax `term)
     (editionScope : Option (TSyntax `articleEditionScope)) (children : Array (TSyntax `articleIndentedLine))
     (inferred inlineModel : Bool) (articleWindows : Option (Ident × TSyntax `term))
-    (declared : Ident) (state : RetainedExpansionState) : MacroM RetainedExpansionState := do
+    (declared : Ident) (shared : Option SharedTemporalQueries) (state : RetainedExpansionState) : MacroM RetainedExpansionState := do
   let mut commands := state.commands
   let mut clauseCommands := state.clauseCommands
   let mut competitionCommands := state.competitionCommands
@@ -179,7 +179,7 @@ private structure RetainedExpansionState where
   let queryAt := mkIdentFrom mapping (mapping.getId.str "queryAt")
   clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: generated query for the actual retained edition tree"]
     def $queryAt := RetainedSource.declaredQueryAt? ``$modelAt $family $editions  $retainedSource))
-  clauseCommands ← appendTemporalQuery mapping family queryAt editions windows clauseCommands
+  clauseCommands ← appendTemporalQuery mapping family queryAt editions windows clauseCommands shared
   clauseCommands ← appendRetainedWordQueries mapping words clauseCommands
   if inlineModel then
     let wordWindows ← children.foldlM (fun acc child => selectedLeafWindows child acc) {}
@@ -232,10 +232,18 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
       commands := commands.push (← `(def $reader (edition : _) := $address edition))
       rootReader := some (reader, ⟨source.raw[0]⟩)
     let declared := mkIdentFrom name (name.getId.str "retainedEditions")
+    let mut temporalQueries : Option SharedTemporalQueries := none
     if let (some first, some family, some evidence) := (first, retainedFamily, windows) then
       let window := mkIdentFrom name (name.getId.str "retainedWindow")
       let retained ← retainedEditionsTerm family evidence first last.join
       commands := commands.push (← `(def $declared := $retained))
+      let prepared := mkIdentFrom name (name.getId.str "preparedWindowLookup")
+      let index := mkIdentFrom name (name.getId.str "editionWindowIndex")
+      commands := commands.push (← `(@[legal_auxiliary "Shared typed source evidence for one article"]
+        def $prepared := CnLaw.Edition.Family.prepareWindowLookup $family CnLaw.TemporalValidity.BoundaryClock.days $evidence))
+      commands := commands.push (← `(@[legal_auxiliary "Shared operative index for the inherited edition range"]
+        def $index := CnLaw.Edition.PreparedWindowLookup.windowIndex $prepared $declared))
+      temporalQueries := some ⟨family, evidence, declared, prepared, index⟩
       commands := commands.push (← `(def $window :=
         CnLaw.Edition.Family.retainedWindow $family $evidence $declared))
       let sourceWindow := mkIdentFrom name (name.getId.str "sourceWindow")
@@ -363,7 +371,7 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
           | _ => inferred
         if sourceAddress.isSome || inlineModel || children.any (fun node => containsVersionedNode node.raw) then
           let updated ← expandRetainedSentence ns functions projections authoredItem sourceAddress
-            mapping history editionScope children inferred inlineModel articleWindows declared
+            mapping history editionScope children inferred inlineModel articleWindows declared temporalQueries
             ⟨commands, clauseCommands, competitionCommands, reviewFamily, views, inheritedChecks, collectedSources⟩
           commands := updated.commands
           clauseCommands := updated.clauseCommands
@@ -581,7 +589,7 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
         if words.any (fun word => temporalRoot word || word.organization.isSome) then
           Macro.throwErrorAt authoredItem "printed source lookup does not yet support temporal fields or local organization exports"
         let (declared, fixed, view) ← appendDeclaredSentence mapping authored family editions addressAt
-          base windows (!termCommands.isEmpty || registersTermModels authoredTree.raw) words citedPhrases clauseCommands
+          base windows (!termCommands.isEmpty || registersTermModels authoredTree.raw) words citedPhrases clauseCommands temporalQueries
         clauseCommands ← appendFixedNodeQueries mapping queryNodes declared
         unless citedPhrases.isEmpty do
           commands := commands ++ clauseCommands
@@ -602,7 +610,7 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
       let (boundCommands, view) ← appendRetainedBinding mapping authored history adapter clauseCommands
       let queryAt := mkIdentFrom mapping (mapping.getId.str "queryAt")
       let evidence ← match windows with | some known => pure known | none => `([])
-      let boundCommands ← appendTemporalQuery mapping family queryAt editions evidence boundCommands
+      let boundCommands ← appendTemporalQuery mapping family queryAt editions evidence boundCommands temporalQueries
       clauseCommands ← appendFixedNodeQueries mapping queryNodes boundCommands
       if !words.isEmpty || !termCommands.isEmpty || registersTermModels authoredTree.raw then
         let registered := mkIdentFrom mapping (mapping.getId.str "termEntries")

@@ -114,12 +114,19 @@ def WindowIndex.queryAt? [LT Time] [DecidableRel ((· < ·) : Time → Time → 
     (index : WindowIndex α Time) (query : α → Option β) (point : Time) : Option β := do
   let .unique edition _ := index.selectionAt point | none
   query edition
+/-- Reuse prepared evidence when different source scopes select different
+edition ranges from the same instrument. The ranges are not merged. -/
+def PreparedWindowLookup.windowIndex [DecidableEq α] [Hashable α] [LT Time]
+    [DecidableRel ((· < ·) : Time → Time → Prop)]
+    (lookup : PreparedWindowLookup α Time) (editions : List α) : WindowIndex α Time :=
+  Family.indexUsing lookup.resolve editions
+
 def Family.windowIndexOn [DecidableEq α] [Hashable α] [LT Time]
     [DecidableRel ((· < ·) : Time → Time → Prop)] (family : Family α)
     (clock : TemporalValidity.BoundaryClock Time)
     (evidence : List (WindowEvidence α Time)) (editions : List α) : WindowIndex α Time :=
   let lookup := family.prepareWindowLookup clock evidence
-  Family.indexUsing lookup.resolve editions
+  lookup.windowIndex editions
 
 def Family.windowIndex [DecidableEq α] [Hashable α] (family : Family α)
     (evidence : List (WindowEvidence α)) (editions : List α) : WindowIndex α :=
