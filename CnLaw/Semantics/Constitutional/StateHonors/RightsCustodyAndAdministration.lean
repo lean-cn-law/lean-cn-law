@@ -92,7 +92,7 @@ private theorem anyOf_established_iff {α : Type} (xs : List α) (f : α → Fac
   deriving DecidableEq, Repr
 
 @[legal_model] def honorPrivileges : LegalModel (List HonorPrivilegeKind) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2016-01-01"⟩ (.ordinary 11) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 11) "1"
     "国家勋章和国家荣誉称号获得者应当受到国家和社会的尊重，享有受邀参加国家庆典和其他重大活动等崇高礼遇和国家规定的待遇。").literalModel
     "获得者享有国家和社会尊重、受邀参加国家庆典和其他重大活动等崇高礼遇以及国家规定的待遇。"
     "“等崇高礼遇”保留开放性，具体待遇标准依国家有关规定另核。"
@@ -154,14 +154,14 @@ theorem art11_privilege_iff (p : PrivilegeFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def publicityActors : LegalModel (List PublicityActor) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2016-01-01"⟩ (.ordinary 12) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 12) "1"
     "国家和社会通过多种形式，宣传国家勋章和国家荣誉称号获得者的卓越功绩和杰出事迹。").literalModel
     "国家与社会共同承担通过多种形式宣传获得者卓越功绩和杰出事迹的职责。"
     "不限定具体宣传媒介或场次。"
     [.state, .society]
 
 @[legal_model] def publicityActorsMap : EnumerationMapping publicityActors :=
-  publicityActors.mapAtoms [("国家", .state), ("社会", .society)]
+  publicityActors.mapSingleExplicit "国家和社会" [.state, .society]
 
 /-- 第12条宣传核查输入。 -/
 @[legal_model] structure PublicityFacts where
@@ -207,7 +207,7 @@ theorem art12_publicity_iff (f : PublicityFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def recipientCareDuties : LegalModel (List RecipientCareDuty) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2016-01-01"⟩ (.ordinary 14) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 14) "1"
     "国家勋章和国家荣誉称号获得者应当按照规定佩带国家勋章、国家荣誉称号奖章，妥善保管勋章、奖章及证书。").literalModel
     "获得者须同时履行按规定佩带勋章/奖章和妥善保管勋章、奖章及证书两项义务。"
     "具体佩带场合与方式按国家有关佩带规定另核。"
@@ -265,7 +265,7 @@ theorem art14_care_iff (c : RecipientCareFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def posthumousCustodians : LegalModel (List PosthumousCustodianKind) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2016-01-01"⟩ (.ordinary 15) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 15) "1"
     "国家勋章和国家荣誉称号获得者去世的，其获得的勋章、奖章及证书由其继承人或者指定的人保存；没有继承人或者被指定人的，可以由国家收存。").literalModel
     "获得者去世后，优先由继承人或指定的人保存；仅在既无继承人又无被指定人时，方可由国家收存。"
     "两级顺位互斥；继承人与被指定人之间的内部顺位由民法或遗嘱另核，本条未强制排他。"
@@ -273,7 +273,7 @@ theorem art14_care_iff (c : RecipientCareFacts) :
 
 @[legal_model] def posthumousCustodiansMap : EnumerationMapping posthumousCustodians :=
   posthumousCustodians.mapAtoms
-    [("继承人", .heir), ("指定的人", .designatedPerson), ("国家收存", .stateCustody)]
+    [("由其继承人", .heir), ("指定的人", .designatedPerson), ("国家收存", .stateCustody)]
 
 /-- 第15条第二款明列的禁止营利性行为方式。 -/
 @[legal_model, legal_action] inductive ProhibitedCommercialUse where
@@ -283,7 +283,7 @@ theorem art14_care_iff (c : RecipientCareFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def prohibitedCommercialUses : LegalModel (List ProhibitedCommercialUse) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2016-01-01"⟩ (.ordinary 15) "2"
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 15) "2"
     "国家勋章、国家荣誉称号奖章及证书不得出售、出租或者用于从事其他营利性活动。").literalModel
     "勋章、奖章及证书严禁出售、出租或用于从事其他营利性活动。"
     "该禁令指向物品本身，不因获得者去世或转移保存而解除。"
@@ -402,7 +402,7 @@ theorem art15_profit_ban_survives_custody_transfer (c : PosthumousCustodyFacts)
 
 /-- 第21条：按精确公历日期判断本法是否已施行（无效日期失败关闭为 `.undetermined`）。 -/
 @[legal_model] def inForceOnModel : LegalModel (Ymd → FactStatus) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2016-01-01"⟩ (.ordinary 21) "1" "本法自2016年1月1日起施行。").literalModel
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 21) "1" "本法自2016年1月1日起施行。").literalModel
     "本法自 2016 年 1 月 1 日（含当日）起施行；早于该日尚未施行，非法公历日期保留未定。"
     "仅刻画整法施行起算日期边界，不推定具体案件的溯及力或过渡适用。"
     (fun d => if !d.valid then .undetermined else FactStatus.ofBool (commencementDate.le d))
@@ -454,7 +454,7 @@ def posthumousDateQualifies (r : PosthumousDateReading) (deathDate : Option Ymd)
 /-- 第16条：在给定施行日边界读法下，判断已故杰出人士是否具备追授资格。 -/
 @[legal_model] def posthumousConferralModel :
     LegalModel (PosthumousDateReading → PosthumousConferralFacts → FactStatus) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2016-01-01"⟩ (.ordinary 16) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 16) "1"
     "生前作出突出贡献符合本法规定授予国家勋章、国家荣誉称号条件的人士，本法施行后去世的，可以向其追授国家勋章、国家荣誉称号。").literalModel
     "追授须同时满足生前作出突出贡献、符合本法授予条件以及本法施行后去世三项要件；其中施行日当天（2016-01-01）去世是否落入“本法施行后去世的”并列保留两种未核验读法。"
     "本条为许可性规范（“可以向其追授”），满足条件不等于自动授予，仍须履行法定授予程序。"
@@ -707,7 +707,7 @@ theorem art16_effective_day_disagreeOn :
   deriving DecidableEq, Repr
 
 @[legal_model] def recipientConductDuties : LegalModel (List RecipientConductDuty) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2016-01-01"⟩ (.ordinary 17) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 17) "1"
     "国家勋章和国家荣誉称号获得者，应当珍视并保持国家给予的荣誉，模范地遵守宪法和法律，努力为人民服务，自觉维护国家勋章和国家荣誉称号的声誉。").literalModel
     "获得者须同时践行珍视保持荣誉、模范遵守宪法法律、努力为人民服务及自觉维护声誉四项义务。"
     "违反本条不自动触发第18条撤销，撤销仍须单独满足第18条犯罪判刑或严重违法违纪及严重损害声誉要件。"
@@ -778,7 +778,7 @@ theorem art17_conduct_iff (f : RecipientConductFacts) :
 
 /-- 第19条：国家勋章和国家荣誉称号的有关具体事项由国家功勋荣誉表彰有关工作机构办理。 -/
 @[legal_model] def workOfficeHandlingModel : LegalModel (WorkOfficeHandlingFacts → FactStatus) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2016-01-01"⟩ (.ordinary 19) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 19) "1"
     "国家勋章和国家荣誉称号的有关具体事项，由国家功勋荣誉表彰有关工作机构办理。").literalModel
     "仅国家功勋荣誉表彰有关工作机构具备办理本法有关具体事项的法定职责主体资格。"
     "不涵盖第5至8条及第18条明定专属于委员长会议、全国人大常委会或国家主席的宪法性决定与颁授权。"
@@ -802,7 +802,7 @@ theorem art19_work_office_iff (f : WorkOfficeHandlingFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def parallelAwardAuthorities : LegalModel (List ParallelAwardAuthority) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2016-01-01"⟩ (.ordinary 20) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 20) "1"
     "国务院、中央军事委员会可以在各自的职权范围内开展功勋荣誉表彰奖励工作。").literalModel
     "国务院和中央军事委员会各自可在其职权范围内开展功勋荣誉表彰奖励工作。"
     "属于国家最高荣誉之外的并行表彰奖励授权，不赋予其授予国家勋章或国家荣誉称号的权力。"
@@ -862,5 +862,246 @@ example :
     parallelCommendationModel.expected ⟨npcscOrgId, .established⟩ = .negated ∧
     parallelCommendationModel.expected ⟨stateCouncilOrgId, .undetermined⟩ = .undetermined := by
   decide
+
+/-! ## 逐条原文—规则机器核验对照（第11–12、14–17、19–21条） -/
+
+/-- 第11–12、14–17、19–21条逐条原文—规则核验规范项。 -/
+@[legal_model, legal_non_action] inductive RightsAdminNormClause where
+  | art11p1Privileges
+  | art12p1Publicity
+  | art14p1RecipientCare
+  | art15p1HeirOrDesigneeCustody
+  | art15p1StateCustody
+  | art15p2ProfitProhibition
+  | art16p1PosthumousConferral
+  | art17p1RecipientConduct
+  | art19p1WorkOfficeHandling
+  | art20p1ParallelCommendation
+  | art21p1Commencement
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt11p1Model : LegalModel (List RightsAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 11) "1"
+    "国家勋章和国家荣誉称号获得者应当受到国家和社会的尊重，享有受邀参加国家庆典和其他重大活动等崇高礼遇和国家规定的待遇。").literalModel
+    "国家勋章和国家荣誉称号获得者应当受到国家和社会的尊重，享有崇高礼遇和国家规定的待遇。"
+    "对应第11条获得者尊重、礼遇与待遇权利规范。"
+    [.art11p1Privileges]
+
+@[legal_model] def nvArt11p1Map : EnumerationMapping nvArt11p1Model :=
+  nvArt11p1Model.mapSingleExplicit
+    "国家勋章和国家荣誉称号获得者应当受到国家和社会的尊重，享有受邀参加国家庆典和其他重大活动等崇高礼遇和国家规定的待遇"
+    [.art11p1Privileges]
+
+@[norm_projection] def nvArt11p1Proj : LegalModel.EnumerationProjection nvArt11p1Model :=
+  nvArt11p1Map.statement .right "国家勋章和国家荣誉称号获得者"
+    (decode := nvArt11p1Map.decodeExact
+      "受到国家和社会的尊重，享有受邀参加国家庆典和其他重大活动等崇高礼遇和国家规定的待遇"
+      "国家勋章和国家荣誉称号获得者应当受到国家和社会的尊重，享有受邀参加国家庆典和其他重大活动等崇高礼遇和国家规定的待遇")
+    (variants := [(fun _ => "仅享有礼遇不含待遇", none), (fun _ => "", none)])
+    (wrongActors := ["国务院"])
+
+@[legal_model] def nvArt12p1Model : LegalModel (List RightsAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 12) "1"
+    "国家和社会通过多种形式，宣传国家勋章和国家荣誉称号获得者的卓越功绩和杰出事迹。").literalModel
+    "国家和社会通过多种形式，宣传国家勋章和国家荣誉称号获得者的卓越功绩和杰出事迹。"
+    "对应第12条功绩与事迹宣传职责规范。"
+    [.art12p1Publicity]
+
+@[legal_model] def nvArt12p1Map : EnumerationMapping nvArt12p1Model :=
+  nvArt12p1Model.mapSingleExplicit
+    "国家和社会通过多种形式，宣传国家勋章和国家荣誉称号获得者的卓越功绩和杰出事迹"
+    [.art12p1Publicity]
+
+@[norm_projection] def nvArt12p1Proj : LegalModel.EnumerationProjection nvArt12p1Model :=
+  nvArt12p1Map.statement .duty "国家和社会"
+    (decode := nvArt12p1Map.decodeExact
+      "通过多种形式，宣传国家勋章和国家荣誉称号获得者的卓越功绩和杰出事迹"
+      "国家和社会通过多种形式，宣传国家勋章和国家荣誉称号获得者的卓越功绩和杰出事迹")
+    (variants := [(fun _ => "禁止公开宣传获得者事迹", none), (fun _ => "", none)])
+    (wrongActors := ["国务院"])
+
+@[legal_model] def nvArt14p1Model : LegalModel (List RightsAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 14) "1"
+    "国家勋章和国家荣誉称号获得者应当按照规定佩带国家勋章、国家荣誉称号奖章，妥善保管勋章、奖章及证书。").literalModel
+    "国家勋章和国家荣誉称号获得者应当按照规定佩带勋章、奖章，妥善保管勋章、奖章及证书。"
+    "对应第14条佩带与妥善保管义务规范。"
+    [.art14p1RecipientCare]
+
+@[legal_model] def nvArt14p1Map : EnumerationMapping nvArt14p1Model :=
+  nvArt14p1Model.mapSingleExplicit
+    "国家勋章和国家荣誉称号获得者应当按照规定佩带国家勋章、国家荣誉称号奖章，妥善保管勋章、奖章及证书"
+    [.art14p1RecipientCare]
+
+@[norm_projection] def nvArt14p1Proj : LegalModel.EnumerationProjection nvArt14p1Model :=
+  nvArt14p1Map.statement .duty "国家勋章和国家荣誉称号获得者"
+    (decode := nvArt14p1Map.decodeExact
+      "按照规定佩带国家勋章、国家荣誉称号奖章，妥善保管勋章、奖章及证书"
+      "国家勋章和国家荣誉称号获得者应当按照规定佩带国家勋章、国家荣誉称号奖章，妥善保管勋章、奖章及证书")
+    (variants := [(fun _ => "可随意转让勋章与证书", none), (fun _ => "", none)])
+    (wrongActors := ["国务院"])
+
+@[legal_model] def nvArt15p1HeirModel : LegalModel (List RightsAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 15) "1"
+    "国家勋章和国家荣誉称号获得者去世的，其获得的勋章、奖章及证书由其继承人或者指定的人保存").literalModel
+    "获得者去世的，其获得的勋章、奖章及证书由其继承人或者指定的人保存。"
+    "对应第15条第1款前分句继承人或指定人保存程序规范。"
+    [.art15p1HeirOrDesigneeCustody]
+
+@[legal_model] def nvArt15p1HeirMap : EnumerationMapping nvArt15p1HeirModel :=
+  nvArt15p1HeirModel.mapSingleExplicit
+    "国家勋章和国家荣誉称号获得者去世的，其获得的勋章、奖章及证书由其继承人或者指定的人保存"
+    [.art15p1HeirOrDesigneeCustody]
+
+@[norm_projection] def nvArt15p1HeirProj : LegalModel.EnumerationProjection nvArt15p1HeirModel :=
+  nvArt15p1HeirMap.statement .procedure "国家勋章和国家荣誉称号获得者去世后的继承人或者指定的人"
+    (decode := nvArt15p1HeirMap.decodeExact
+      "保存其获得的勋章、奖章及证书"
+      "国家勋章和国家荣誉称号获得者去世的，其获得的勋章、奖章及证书由其继承人或者指定的人保存")
+    (prerequisites := ["国家勋章和国家荣誉称号获得者去世"])
+    (variants := [(fun _ => "由国家强制收存", none), (fun _ => "", none)])
+    (wrongActors := ["国家"])
+
+@[legal_model] def nvArt15p1StateModel : LegalModel (List RightsAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 15) "1"
+    "没有继承人或者被指定人的，可以由国家收存。").literalModel
+    "没有继承人或者被指定人的，可以由国家收存。"
+    "对应第15条第1款后分句国家兜底收存许可规范。"
+    [.art15p1StateCustody]
+
+@[legal_model] def nvArt15p1StateMap : EnumerationMapping nvArt15p1StateModel :=
+  nvArt15p1StateModel.mapSingleExplicit
+    "没有继承人或者被指定人的，可以由国家收存"
+    [.art15p1StateCustody]
+
+@[norm_projection] def nvArt15p1StateProj : LegalModel.EnumerationProjection nvArt15p1StateModel :=
+  nvArt15p1StateMap.statement .permission "国家"
+    (decode := nvArt15p1StateMap.decodeExact
+      "收存勋章、奖章及证书"
+      "没有继承人或者被指定人的，可以由国家收存")
+    (prerequisites := ["没有继承人或者被指定人的"])
+    (variants := [(fun _ => "由继承人保存", none), (fun _ => "", none)])
+    (wrongActors := ["国务院"])
+
+@[legal_model] def nvArt15p2Model : LegalModel (List RightsAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 15) "2"
+    "国家勋章、国家荣誉称号奖章及证书不得出售、出租或者用于从事其他营利性活动。").literalModel
+    "国家勋章、国家荣誉称号奖章及证书不得出售、出租或者用于从事其他营利性活动。"
+    "对应第15条第2款营利性使用绝对禁令规范。"
+    [.art15p2ProfitProhibition]
+
+@[legal_model] def nvArt15p2Map : EnumerationMapping nvArt15p2Model :=
+  nvArt15p2Model.mapSingleExplicit
+    "国家勋章、国家荣誉称号奖章及证书不得出售、出租或者用于从事其他营利性活动"
+    [.art15p2ProfitProhibition]
+
+@[norm_projection] def nvArt15p2Proj : LegalModel.EnumerationProjection nvArt15p2Model :=
+  nvArt15p2Map.statement .prohibition "任何组织和个人"
+    (decode := nvArt15p2Map.decodeExact
+      "出售、出租国家勋章、国家荣誉称号奖章及证书或者用于从事其他营利性活动"
+      "国家勋章、国家荣誉称号奖章及证书不得出售、出租或者用于从事其他营利性活动")
+    (variants := [(fun _ => "允许出租勋章及证书", none), (fun _ => "", none)])
+    (wrongActors := ["国务院"])
+
+@[legal_model] def nvArt16p1Model : LegalModel (List RightsAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 16) "1"
+    "生前作出突出贡献符合本法规定授予国家勋章、国家荣誉称号条件的人士，本法施行后去世的，可以向其追授国家勋章、国家荣誉称号。").literalModel
+    "生前作出突出贡献符合本法授予条件且在本法施行后去世的人士，可以向其追授国家勋章、国家荣誉称号。"
+    "对应第16条追授许可规范。"
+    [.art16p1PosthumousConferral]
+
+@[legal_model] def nvArt16p1Map : EnumerationMapping nvArt16p1Model :=
+  nvArt16p1Model.mapSingleExplicit
+    "生前作出突出贡献符合本法规定授予国家勋章、国家荣誉称号条件的人士，本法施行后去世的，可以向其追授国家勋章、国家荣誉称号"
+    [.art16p1PosthumousConferral]
+
+@[norm_projection] def nvArt16p1Proj : LegalModel.EnumerationProjection nvArt16p1Model :=
+  nvArt16p1Map.statement .permission "国家"
+    (decode := nvArt16p1Map.decodeExact
+      "向其追授国家勋章、国家荣誉称号"
+      "生前作出突出贡献符合本法规定授予国家勋章、国家荣誉称号条件的人士，本法施行后去世的，可以向其追授国家勋章、国家荣誉称号")
+    (prerequisites :=
+      ["生前作出突出贡献符合本法规定授予国家勋章、国家荣誉称号条件的人士",
+       "本法施行后去世的"])
+    (proceduralTiming := some "本法施行后去世的")
+    (variants := [(fun _ => "对本法施行前去世者自动追授", none), (fun _ => "", none)])
+    (wrongActors := ["国务院"])
+
+@[legal_model] def nvArt17p1Model : LegalModel (List RightsAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 17) "1"
+    "国家勋章和国家荣誉称号获得者，应当珍视并保持国家给予的荣誉，模范地遵守宪法和法律，努力为人民服务，自觉维护国家勋章和国家荣誉称号的声誉。").literalModel
+    "获得者应当珍视并保持荣誉，模范遵守宪法和法律，努力为人民服务，自觉维护国家勋章和国家荣誉称号的声誉。"
+    "对应第17条获得者自律守法与维护声誉义务规范。"
+    [.art17p1RecipientConduct]
+
+@[legal_model] def nvArt17p1Map : EnumerationMapping nvArt17p1Model :=
+  nvArt17p1Model.mapSingleExplicit
+    "国家勋章和国家荣誉称号获得者，应当珍视并保持国家给予的荣誉，模范地遵守宪法和法律，努力为人民服务，自觉维护国家勋章和国家荣誉称号的声誉"
+    [.art17p1RecipientConduct]
+
+@[norm_projection] def nvArt17p1Proj : LegalModel.EnumerationProjection nvArt17p1Model :=
+  nvArt17p1Map.statement .duty "国家勋章和国家荣誉称号获得者"
+    (decode := nvArt17p1Map.decodeExact
+      "珍视并保持国家给予的荣誉，模范地遵守宪法和法律，努力为人民服务，自觉维护国家勋章和国家荣誉称号的声誉"
+      "国家勋章和国家荣誉称号获得者，应当珍视并保持国家给予的荣誉，模范地遵守宪法和法律，努力为人民服务，自觉维护国家勋章和国家荣誉称号的声誉")
+    (variants := [(fun _ => "免除遵守宪法和法律义务", none), (fun _ => "", none)])
+    (wrongActors := ["国务院"])
+
+@[legal_model] def nvArt19p1Model : LegalModel (List RightsAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 19) "1"
+    "国家勋章和国家荣誉称号的有关具体事项，由国家功勋荣誉表彰有关工作机构办理。").literalModel
+    "国家勋章和国家荣誉称号的有关具体事项，由国家功勋荣誉表彰有关工作机构办理。"
+    "对应第19条具体事项办理机构程序规范。"
+    [.art19p1WorkOfficeHandling]
+
+@[legal_model] def nvArt19p1Map : EnumerationMapping nvArt19p1Model :=
+  nvArt19p1Model.mapSingleExplicit
+    "国家勋章和国家荣誉称号的有关具体事项，由国家功勋荣誉表彰有关工作机构办理"
+    [.art19p1WorkOfficeHandling]
+
+@[norm_projection] def nvArt19p1Proj : LegalModel.EnumerationProjection nvArt19p1Model :=
+  nvArt19p1Map.statement .procedure "国家功勋荣誉表彰有关工作机构"
+    (decode := nvArt19p1Map.decodeExact
+      "办理国家勋章和国家荣誉称号的有关具体事项"
+      "国家勋章和国家荣誉称号的有关具体事项，由国家功勋荣誉表彰有关工作机构办理")
+    (variants := [(fun _ => "决定撤销国家勋章", none), (fun _ => "", none)])
+    (wrongActors := ["国务院"])
+
+@[legal_model] def nvArt20p1Model : LegalModel (List RightsAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 20) "1"
+    "国务院、中央军事委员会可以在各自的职权范围内开展功勋荣誉表彰奖励工作。").literalModel
+    "国务院、中央军事委员会可以在各自的职权范围内开展功勋荣誉表彰奖励工作。"
+    "对应第20条并行功勋荣誉表彰奖励职权规范。"
+    [.art20p1ParallelCommendation]
+
+@[legal_model] def nvArt20p1Map : EnumerationMapping nvArt20p1Model :=
+  nvArt20p1Model.mapSingleExplicit
+    "国务院、中央军事委员会可以在各自的职权范围内开展功勋荣誉表彰奖励工作"
+    [.art20p1ParallelCommendation]
+
+@[norm_projection] def nvArt20p1Proj : LegalModel.EnumerationProjection nvArt20p1Model :=
+  nvArt20p1Map.statement .authority "国务院、中央军事委员会"
+    (decode := nvArt20p1Map.decodeExact
+      "在各自的职权范围内开展功勋荣誉表彰奖励工作"
+      "国务院、中央军事委员会可以在各自的职权范围内开展功勋荣誉表彰奖励工作")
+    (territorialScope := some "各自的职权范围内")
+    (variants := [(fun _ => "越权授予共和国勋章", none), (fun _ => "", none)])
+    (wrongActors := ["全国人民代表大会常务委员会"])
+
+@[legal_model] def nvArt21p1Model : LegalModel (List RightsAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 21) "1"
+    "本法自2016年1月1日起施行。").literalModel
+    "本法自2016年1月1日起施行。"
+    "对应第21条施行时间效力规范。"
+    [.art21p1Commencement]
+
+@[legal_model] def nvArt21p1Map : EnumerationMapping nvArt21p1Model :=
+  nvArt21p1Model.mapSingleExplicit "本法自2016年1月1日起施行" [.art21p1Commencement]
+
+@[norm_projection] def nvArt21p1Proj : LegalModel.EnumerationProjection nvArt21p1Model :=
+  nvArt21p1Map.statement .effect "本法"
+    (decode := nvArt21p1Map.decodeExact "自2016年1月1日起施行" "本法自2016年1月1日起施行")
+    (proceduralTiming := some "2016年1月1日")
+    (variants := [(fun _ => "自2015年12月27日起施行", none), (fun _ => "", none)])
+    (wrongActors := ["国务院"])
 
 end CnLaw.Semantics.Constitutional.StateHonors.RightsCustodyAndAdministration

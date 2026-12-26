@@ -87,7 +87,7 @@ private theorem anyOf_negated_iff {α : Type} (xs : List α) (f : α → FactSta
 
 /-- 第1条：核对是否具备宪法依据并契合四项立法目的。 -/
 @[legal_model] def purposeModel : LegalModel (LegislativePurposeFacts → FactStatus) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2016-01-01"⟩ (.ordinary 1) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 1) "1"
     "为了褒奖在中国特色社会主义建设中作出突出贡献的杰出人士，弘扬民族精神和时代精神，激发全国各族人民建设富强、民主、文明、和谐的社会主义现代化国家的积极性，实现中华民族伟大复兴，根据宪法，制定本法。").literalModel
     "本法以宪法为制定依据，并列褒奖突出贡献杰出人士、弘扬民族与时代精神、激发现代化建设积极性及实现中华民族伟大复兴四项目标。"
     "仅刻画第1条立法目的与宪法依据核对框架，不直接推出具体授予或撤销结论。"
@@ -127,7 +127,7 @@ theorem art1_purpose_iff (f : LegislativePurposeFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def honorCategories : LegalModel (List HonorCategory) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2016-01-01"⟩ (.ordinary 2) "1" "国家勋章和国家荣誉称号为国家最高荣誉。").literalModel
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 2) "1" "国家勋章和国家荣誉称号为国家最高荣誉。").literalModel
     "国家勋章和国家荣誉称号共同构成国家最高荣誉。"
     "仅表达第2条第一款明列的两类最高荣誉，不含国务院、中央军委职权范围内的其他表彰奖励。"
     [.nationalMedal, .nationalHonoraryTitle]
@@ -143,7 +143,7 @@ theorem art1_purpose_iff (f : LegislativePurposeFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def honorActKinds : LegalModel (List HonorActKind) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2016-01-01"⟩ (.ordinary 2) "2" "国家勋章和国家荣誉称号的设立和授予，适用本法。").literalModel
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 2) "2" "国家勋章和国家荣誉称号的设立和授予，适用本法。").literalModel
     "国家勋章和国家荣誉称号的设立与授予均适用本法。"
     "第2条第二款明列设立和授予两类核心活动；具体撤销与保管规则见后续条文。"
     [.establishment, .conferral]
@@ -167,7 +167,7 @@ theorem art1_purpose_iff (f : LegislativePurposeFacts) :
 
 /-- 第2条：判断某项荣誉事项是否落入本法设立或授予的适用范围。 -/
 @[legal_model] def scopeModel : LegalModel (StatuteScopeFacts → FactStatus) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2016-01-01"⟩ (.ordinary 2) "2" "国家勋章和国家荣誉称号的设立和授予，适用本法。").literalModel
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 2) "2" "国家勋章和国家荣誉称号的设立和授予，适用本法。").literalModel
     "对象属于国家勋章或国家荣誉称号且行为属于设立或授予时，适用本法。"
     "不排除第20条国务院、中央军委在各自职权范围内开展的其他功勋荣誉表彰奖励。"
     (fun s => (anyOf honorCategories.expected s.isHighestHonor).and
@@ -202,12 +202,12 @@ theorem art2_scope_iff (s : StatuteScopeFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def nationalMedals : LegalModel (List NationalMedalKind) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2016-01-01"⟩ (.ordinary 3) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 3) "1"
     "国家设立“共和国勋章”，授予在中国特色社会主义建设和保卫国家中作出巨大贡献、建立卓越功勋的杰出人士。").literalModel
     "国家设立“共和国勋章”与“友谊勋章”两类国家勋章。"
     "两类勋章分别受第3条第一款、第二款不同构成要件约束。"
     [.republicMedal, .friendshipMedal]
-    (supporting := [.related (LawSource.SourceText.inEdition ⟨"cn_02_041", "2016-01-01"⟩ (.ordinary 3) "2"
+    (supporting := [.related (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 3) "2"
       "国家设立“友谊勋章”，授予在我国社会主义现代化建设和促进中外交流合作、维护世界和平中作出杰出贡献的外国人。")
       "第二款设立“友谊勋章”并限定授予对象为外国人。"])
 
@@ -274,7 +274,7 @@ theorem art3_friendship_excludes_non_foreigner (f : MedalEligibilityFacts)
   deriving DecidableEq, Repr
 
 @[legal_model] def honoraryTitleFields : LegalModel (List HonoraryTitleField) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2016-01-01"⟩ (.ordinary 4) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 4) "1"
     "国家设立国家荣誉称号，授予在经济、社会、国防、外交、教育、科技、文化、卫生、体育等各领域各行业作出重大贡献、享有崇高声誉的杰出人士。").literalModel
     "第一款明列经济、社会、国防、外交、教育、科技、文化、卫生、体育九类领域，并以“等各领域各行业”开放其余行业。"
     "明列九类不排除其他符合重大贡献与崇高声誉条件的领域或行业。"
@@ -300,7 +300,7 @@ theorem art3_friendship_excludes_non_foreigner (f : MedalEligibilityFacts)
 /-- 第4条第一款与第二款综合核查：依次输出（是否具备授予实体条件，具体名称确定是否合规）。 -/
 @[legal_model] def honoraryTitleModel :
     LegalModel (HonoraryTitleFacts → FactStatus × FactStatus) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2016-01-01"⟩ (.ordinary 4) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 4) "1"
     "国家设立国家荣誉称号，授予在经济、社会、国防、外交、教育、科技、文化、卫生、体育等各领域各行业作出重大贡献、享有崇高声誉的杰出人士。").literalModel
     "实体资格须在明列九领域或其他领域行业作出重大贡献且享有崇高声誉；名称可冠以“人民”或使用其他名称，但具体名称均须由全国人大常委会在决定授予时确定。"
     "将实体授予资格与名称合规性分列输出；是否享有崇高声誉须由外部核定。"
@@ -310,7 +310,7 @@ theorem art3_friendship_excludes_non_foreigner (f : MedalEligibilityFacts)
       let nameOk := (f.prefixedWithPeople.or f.usesOtherTitleName).and f.specificNameDeterminedByNpcsc
       (eligible, nameOk))
     (methods := [.literal, .systematic])
-    (supporting := [.related (LawSource.SourceText.inEdition ⟨"cn_02_041", "2016-01-01"⟩ (.ordinary 4) "2"
+    (supporting := [.related (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 4) "2"
       "国家荣誉称号的名称冠以“人民”，也可以使用其他名称。国家荣誉称号的具体名称由全国人民代表大会常务委员会在决定授予时确定。")
       "第二款规定名称可冠以“人民”或使用其他名称，并由全国人大常委会在决定授予时确定具体名称。"])
     (externalFacts := ["所在领域行业、重大贡献、崇高声誉、是否冠以“人民”或采用其他名称，以及是否由全国人大常委会在决定授予时确定具体名称。"])
@@ -352,12 +352,12 @@ theorem art4_people_prefix_still_requires_npcsc_determination (f : HonoraryTitle
   deriving DecidableEq, Repr
 
 @[legal_model] def proposalInitiators : LegalModel (List ProposalInitiator) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2016-01-01"⟩ (.ordinary 5) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 5) "1"
     "全国人民代表大会常务委员会委员长会议根据各方面的建议，向全国人民代表大会常务委员会提出授予国家勋章、国家荣誉称号的议案。").literalModel
     "有权向全国人大常委会提出授予议案的主体限于全国人大常委会委员长会议、国务院和中央军事委员会。"
     "委员长会议依第一款“根据各方面的建议”提出；国务院与中央军委依第二款可以提出。"
     [.chairpersonsMeeting, .stateCouncil, .centralMilitaryCommission]
-    (supporting := [.related (LawSource.SourceText.inEdition ⟨"cn_02_041", "2016-01-01"⟩ (.ordinary 5) "2"
+    (supporting := [.related (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 5) "2"
       "国务院、中央军事委员会可以向全国人民代表大会常务委员会提出授予国家勋章、国家荣誉称号的议案。")
       "第二款赋予国务院、中央军事委员会向全国人大常委会提出授予议案的权限。"])
 
@@ -412,7 +412,7 @@ theorem art5_proposal_iff (p : ProposalFacts) :
 /-! ## 第6条：全国人大常委会决定授予权 -/
 
 @[legal_model] def decisionAuthority : LegalModel (List OrgId) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2016-01-01"⟩ (.ordinary 6) "1" "全国人民代表大会常务委员会决定授予国家勋章和国家荣誉称号。").literalModel
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 6) "1" "全国人民代表大会常务委员会").literalModel
     "常规授予路径下，决定授予国家勋章和国家荣誉称号的机关为全国人民代表大会常务委员会。"
     "不涵盖第8条国家主席在国事活动中直接授予“友谊勋章”的特别通道。"
     [npcscOrgId]
@@ -473,7 +473,7 @@ theorem art6_decision_iff (d : RegularDecisionFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def conferralElements : LegalModel (List ConferralElement) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2016-01-01"⟩ (.ordinary 7) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 7) "1"
     "中华人民共和国主席根据全国人民代表大会常务委员会的决定，向国家勋章和国家荣誉称号获得者授予国家勋章、国家荣誉称号奖章，签发证书。").literalModel
     "常规颁授包含授予国家勋章/国家荣誉称号奖章以及签发证书两项行为。"
     "须以全国人大常委会决定为前提，由中华人民共和国主席实施。"
@@ -494,7 +494,7 @@ theorem art6_decision_iff (d : RegularDecisionFacts) :
     (scopeNote := "仅记录抽象动作词义成分，不替代法定前提条件。")
 
 @[legal_model] def conferralActor : LegalModel (List OrgId) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2016-01-01"⟩ (.ordinary 7) "1" "中华人民共和国主席").literalModel
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 7) "1" "中华人民共和国主席").literalModel
     "颁授国家勋章、国家荣誉称号奖章并签发证书的宪法职位机关为中华人民共和国主席。"
     "限第7条与第8条的颁授主体身份。"
     [presidencyOrgId]
@@ -556,7 +556,7 @@ theorem art7_regular_conferral_iff (r : RegularConferralFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def directFriendshipRecipients : LegalModel (List DirectFriendshipRecipientKind) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2016-01-01"⟩ (.ordinary 8) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 8) "1"
     "中华人民共和国主席进行国事活动，可以直接授予外国政要、国际友人等人士“友谊勋章”。").literalModel
     "直接授予对象明列外国政要、国际友人，并以“等人士”保留其他符合条件的外国人士。"
     "须结合第3条第二款“友谊勋章”授予外国人的规定理解。"
@@ -575,8 +575,8 @@ theorem art7_regular_conferral_iff (r : RegularConferralFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def awardItemKinds : LegalModel (List AwardItemKind) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2016-01-01"⟩ (.ordinary 8) "1"
-    "中华人民共和国主席进行国事活动，可以直接授予外国政要、国际友人等人士“友谊勋章”。").literalModel
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 8) "1"
+    "可以直接授予外国政要、国际友人等人士“友谊勋章”。").literalModel
     "国家最高荣誉体系包含“共和国勋章”、“友谊勋章”和国家荣誉称号三类具体授予项目，其中仅“友谊勋章”落入第8条直接授予范围。"
     "用于跨第3、4、7、8条核查直接授予特别通道的适用边界。"
     [.republicMedal, .friendshipMedal, .nationalHonoraryTitle]
@@ -602,7 +602,7 @@ theorem art7_regular_conferral_iff (r : RegularConferralFacts) :
 
 /-- 第8条：判断国家主席在国事活动中是否可直接授予（无需全国人大常委会预先决定）。 -/
 @[legal_model] def directConferralModel : LegalModel (DirectConferralFacts → FactStatus) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2016-01-01"⟩ (.ordinary 8) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 8) "1"
     "中华人民共和国主席进行国事活动，可以直接授予外国政要、国际友人等人士“友谊勋章”。").literalModel
     "中华人民共和国主席进行国事活动时，可直接向外国政要、国际友人等外国人士授予“友谊勋章”，无需先经全国人大常委会决定；但该直接通道不适用于“共和国勋章”或国家荣誉称号，亦不适用于非国事活动。"
     "仅核对第8条直接授予通道的适用条件；常规授予仍可依第5至7条经全国人大常委会决定。"
@@ -675,7 +675,7 @@ theorem art7_vs_art8_direct_channel_restricted_to_friendship
   deriving DecidableEq, Repr
 
 @[legal_model] def ceremonyScheduleOccasions : LegalModel (List CeremonyScheduleOccasion) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2016-01-01"⟩ (.ordinary 9) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 9) "1"
     "国家在国庆日或者其他重大节日、纪念日，举行颁授国家勋章、国家荣誉称号的仪式；必要时，也可以在其他时间举行颁授国家勋章、国家荣誉称号的仪式。").literalModel
     "常规颁授仪式在国庆日或者其他重大节日、纪念日举行。"
     "另设“必要时”可在其他时间举行的弹性例外。"
@@ -725,7 +725,7 @@ theorem art9_ceremony_timing_iff (t : CeremonyTimingFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def meritRegisterItems : LegalModel (List MeritRegisterItem) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2016-01-01"⟩ (.ordinary 10) "1" "国家设立国家功勋簿，记载国家勋章和国家荣誉称号获得者及其功绩。").literalModel
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 10) "1" "国家设立国家功勋簿，记载国家勋章和国家荣誉称号获得者及其功绩。").literalModel
     "国家功勋簿须记载国家勋章和国家荣誉称号获得者以及其功绩两项内容。"
     "仅核对记载项完整性，不规定功勋簿载体格式或公开程度。"
     [.awardRecipient, .recipientMerits]
@@ -789,5 +789,321 @@ example :
       ⟨presidencyOrgId, .negated, .friendshipMedal, .established,
         fun | .foreignDignitary => .established | _ => .negated, .negated⟩ = .negated := by
   decide
+
+/-! ## 逐条原文—规则机器核验对照（第1至5、9至10条；第6至8条由 `ConferralRoutes` 核验） -/
+
+/-- 第1条上游规范摘要中已抽取的立法目的与制定法条片段。 -/
+@[legal_model, legal_non_action] inductive Art1ExtractedPart where
+  | rewardVerb
+  | outstandingPeople
+  | promoteSpirit
+  | motivateVerb
+  | enthusiasm
+  | rejuvenation
+  | enactLaw
+  deriving DecidableEq, Repr
+
+/-- 第1条上游规范摘要中尚未进入结构化字段的原文片段（保持诚实未投影）。 -/
+@[legal_model, legal_non_action] inductive Art1OmittedPart where
+  | purposeLead
+  | socialistConstructionModifier
+  | modernizationModifier
+  | constitutionalBasis
+  deriving DecidableEq, Repr
+
+/-- 第2至5、9至10条逐条原文—规则核验规范项。 -/
+@[legal_model, legal_non_action] inductive ConferralNormClause where
+  | art2p1HighestHonor
+  | art2p2StatuteScope
+  | art3p1RepublicMedal
+  | art3p2FriendshipMedal
+  | art4p1HonoraryTitle
+  | art4p2NamingPrefix
+  | art4p2NpcscDetermineName
+  | art5p1ChairpersonsProposal
+  | art5p2CouncilCmcProposal
+  | art9p1CeremonySchedule
+  | art10p1MeritRegister
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt1p1ExtractedModel : LegalModel (List Art1ExtractedPart) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 1) "1"
+    "为了褒奖在中国特色社会主义建设中作出突出贡献的杰出人士，弘扬民族精神和时代精神，激发全国各族人民建设富强、民主、文明、和谐的社会主义现代化国家的积极性，实现中华民族伟大复兴，根据宪法，制定本法。").literalModel
+    "对应第1条上游规范摘要已覆盖的褒奖杰出人士、弘扬民族精神和时代精神、激发积极性、实现中华民族伟大复兴及制定本法。"
+    "仅覆盖上游结构化摘要已抽取的片段；“根据宪法”及两处限定修饰语另作未投影原文字面映射。"
+    [.rewardVerb, .outstandingPeople, .promoteSpirit, .motivateVerb,
+     .enthusiasm, .rejuvenation, .enactLaw]
+
+@[legal_model] def nvArt1p1ExtractedMap : EnumerationMapping nvArt1p1ExtractedModel :=
+  nvArt1p1ExtractedModel.mapAtoms
+    [("褒奖", .rewardVerb),
+     ("杰出人士", .outstandingPeople),
+     ("弘扬民族精神和时代精神", .promoteSpirit),
+     ("激发", .motivateVerb),
+     ("积极性", .enthusiasm),
+     ("实现中华民族伟大复兴", .rejuvenation),
+     ("制定本法", .enactLaw)]
+
+@[legal_auxiliary "将第1条上游规范摘要按固定句式拆解并逐段经词义映射解码，未匹配时失败关闭"]
+private def decodeArt1p1Extracted (s : String) : Option (List Art1ExtractedPart) :=
+  match s.dropPrefix? "制定本法以" with
+  | none => none
+  | some rest =>
+    match rest.toString.splitOn "、" with
+    | [p1, p2, p3, p4] =>
+      match p1.dropPrefix? "褒奖", p3.dropPrefix? "激发" with
+      | some p1Tail, some p3Tail =>
+        match nvArt1p1ExtractedMap.decode "褒奖",
+              nvArt1p1ExtractedMap.decode p1Tail.toString,
+              nvArt1p1ExtractedMap.decode p2,
+              nvArt1p1ExtractedMap.decode "激发",
+              nvArt1p1ExtractedMap.decode p3Tail.toString,
+              nvArt1p1ExtractedMap.decode p4,
+              nvArt1p1ExtractedMap.decode "制定本法" with
+        | some a, some b, some c, some d, some e, some f, some g =>
+          some (a ++ b ++ c ++ d ++ e ++ f ++ g)
+        | _, _, _, _, _, _, _ => none
+      | _, _ => none
+    | _ => none
+
+@[norm_projection] def nvArt1p1ExtractedProj :
+    LegalModel.EnumerationProjection nvArt1p1ExtractedModel :=
+  nvArt1p1ExtractedMap.statement .purpose "国家"
+    (decode := decodeArt1p1Extracted)
+    (variants := [(fun _ => "错误立法目的", none), (fun _ => "", none)])
+    (wrongActors := ["国务院"])
+
+@[legal_model] def nvArt1p1OmittedModel : LegalModel (List Art1OmittedPart) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 1) "1"
+    "为了褒奖在中国特色社会主义建设中作出突出贡献的杰出人士，弘扬民族精神和时代精神，激发全国各族人民建设富强、民主、文明、和谐的社会主义现代化国家的积极性，实现中华民族伟大复兴，根据宪法，制定本法。").literalModel
+    "如实映射第1条原文中未被上游规范摘要结构化字段收录的宪法依据及修饰语。"
+    "保持未投影以保留上游结构化摘要省略边界。"
+    [.purposeLead, .socialistConstructionModifier, .modernizationModifier, .constitutionalBasis]
+
+@[legal_model] def nvArt1p1OmittedMap : EnumerationMapping nvArt1p1OmittedModel :=
+  nvArt1p1OmittedModel.mapAtoms
+    [("为了", .purposeLead),
+     ("在中国特色社会主义建设中作出突出贡献的", .socialistConstructionModifier),
+     ("全国各族人民建设富强、民主、文明、和谐的社会主义现代化国家的", .modernizationModifier),
+     ("根据宪法", .constitutionalBasis)]
+
+@[legal_model] def nvArt2p1Model : LegalModel (List ConferralNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 2) "1"
+    "国家勋章和国家荣誉称号为国家最高荣誉。").literalModel
+    "国家勋章和国家荣誉称号为国家最高荣誉。"
+    "对应第2条第1款定义性规范。"
+    [.art2p1HighestHonor]
+
+@[legal_model] def nvArt2p1Map : EnumerationMapping nvArt2p1Model :=
+  nvArt2p1Model.mapSingleExplicit "国家勋章和国家荣誉称号为国家最高荣誉" [.art2p1HighestHonor]
+
+@[norm_projection] def nvArt2p1Proj : LegalModel.EnumerationProjection nvArt2p1Model :=
+  nvArt2p1Map.statement .composition "国家"
+    (decode := nvArt2p1Map.decodeExact
+      "国家勋章和国家荣誉称号为国家最高荣誉"
+      "国家勋章和国家荣誉称号为国家最高荣誉")
+    (variants := [(fun _ => "普通表彰奖励为国家最高荣誉", none), (fun _ => "", none)])
+    (wrongActors := ["国务院"])
+
+@[legal_model] def nvArt2p2Model : LegalModel (List ConferralNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 2) "2"
+    "国家勋章和国家荣誉称号的设立和授予，适用本法。").literalModel
+    "国家勋章和国家荣誉称号的设立和授予，适用本法。"
+    "对应第2条第2款适用范围规范。"
+    [.art2p2StatuteScope]
+
+@[legal_model] def nvArt2p2Map : EnumerationMapping nvArt2p2Model :=
+  nvArt2p2Model.mapSingleExplicit "国家勋章和国家荣誉称号的设立和授予，适用本法" [.art2p2StatuteScope]
+
+@[norm_projection] def nvArt2p2Proj : LegalModel.EnumerationProjection nvArt2p2Model :=
+  nvArt2p2Map.statement .purpose "国家"
+    (decode := nvArt2p2Map.decodeExact
+      "国家勋章和国家荣誉称号的设立和授予适用本法"
+      "国家勋章和国家荣誉称号的设立和授予，适用本法")
+    (territorialScope := some "国家勋章和国家荣誉称号的设立和授予")
+    (variants := [(fun _ => "一般奖励适用本法", none), (fun _ => "", none)])
+    (wrongActors := ["国务院"])
+
+@[legal_model] def nvArt3p1Model : LegalModel (List ConferralNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 3) "1"
+    "国家设立“共和国勋章”，授予在中国特色社会主义建设和保卫国家中作出巨大贡献、建立卓越功勋的杰出人士。").literalModel
+    "国家设立“共和国勋章”，授予在中国特色社会主义建设和保卫国家中作出巨大贡献、建立卓越功勋的杰出人士。"
+    "对应第3条第1款共和国勋章设立与授予条件规范。"
+    [.art3p1RepublicMedal]
+
+@[legal_model] def nvArt3p1Map : EnumerationMapping nvArt3p1Model :=
+  nvArt3p1Model.mapSingleExplicit
+    "国家设立“共和国勋章”，授予在中国特色社会主义建设和保卫国家中作出巨大贡献、建立卓越功勋的杰出人士"
+    [.art3p1RepublicMedal]
+
+@[norm_projection] def nvArt3p1Proj : LegalModel.EnumerationProjection nvArt3p1Model :=
+  nvArt3p1Map.statement .authority "国家"
+    (decode := nvArt3p1Map.decodeExact
+      "设立“共和国勋章”，授予杰出人士"
+      "国家设立“共和国勋章”，授予在中国特色社会主义建设和保卫国家中作出巨大贡献、建立卓越功勋的杰出人士")
+    (prerequisites := ["在中国特色社会主义建设和保卫国家中作出巨大贡献、建立卓越功勋"])
+    (variants := [(fun _ => "设立“友谊勋章”，授予外国人", none), (fun _ => "", none)])
+    (wrongActors := ["国务院"])
+
+@[legal_model] def nvArt3p2Model : LegalModel (List ConferralNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 3) "2"
+    "国家设立“友谊勋章”，授予在我国社会主义现代化建设和促进中外交流合作、维护世界和平中作出杰出贡献的外国人。").literalModel
+    "国家设立“友谊勋章”，授予在我国社会主义现代化建设和促进中外交流合作、维护世界和平中作出杰出贡献的外国人。"
+    "对应第3条第2款友谊勋章设立与授予条件规范。"
+    [.art3p2FriendshipMedal]
+
+@[legal_model] def nvArt3p2Map : EnumerationMapping nvArt3p2Model :=
+  nvArt3p2Model.mapSingleExplicit
+    "国家设立“友谊勋章”，授予在我国社会主义现代化建设和促进中外交流合作、维护世界和平中作出杰出贡献的外国人"
+    [.art3p2FriendshipMedal]
+
+@[norm_projection] def nvArt3p2Proj : LegalModel.EnumerationProjection nvArt3p2Model :=
+  nvArt3p2Map.statement .authority "国家"
+    (decode := nvArt3p2Map.decodeExact
+      "设立“友谊勋章”，授予外国人"
+      "国家设立“友谊勋章”，授予在我国社会主义现代化建设和促进中外交流合作、维护世界和平中作出杰出贡献的外国人")
+    (prerequisites := ["在我国社会主义现代化建设和促进中外交流合作、维护世界和平中作出杰出贡献"])
+    (variants := [(fun _ => "设立“共和国勋章”，授予杰出人士", none), (fun _ => "", none)])
+    (wrongActors := ["国务院"])
+
+@[legal_model] def nvArt4p1Model : LegalModel (List ConferralNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 4) "1"
+    "国家设立国家荣誉称号，授予在经济、社会、国防、外交、教育、科技、文化、卫生、体育等各领域各行业作出重大贡献、享有崇高声誉的杰出人士。").literalModel
+    "国家设立国家荣誉称号，授予各领域各行业作出重大贡献、享有崇高声誉的杰出人士。"
+    "对应第4条第1款国家荣誉称号设立与授予条件规范。"
+    [.art4p1HonoraryTitle]
+
+@[legal_model] def nvArt4p1Map : EnumerationMapping nvArt4p1Model :=
+  nvArt4p1Model.mapSingleExplicit
+    "国家设立国家荣誉称号，授予在经济、社会、国防、外交、教育、科技、文化、卫生、体育等各领域各行业作出重大贡献、享有崇高声誉的杰出人士"
+    [.art4p1HonoraryTitle]
+
+@[norm_projection] def nvArt4p1Proj : LegalModel.EnumerationProjection nvArt4p1Model :=
+  nvArt4p1Map.statement .authority "国家"
+    (decode := nvArt4p1Map.decodeExact
+      "设立国家荣誉称号，授予杰出人士"
+      "国家设立国家荣誉称号，授予在经济、社会、国防、外交、教育、科技、文化、卫生、体育等各领域各行业作出重大贡献、享有崇高声誉的杰出人士")
+    (prerequisites := ["在经济、社会、国防、外交、教育、科技、文化、卫生、体育等各领域各行业作出重大贡献、享有崇高声誉"])
+    (variants := [(fun _ => "设立“共和国勋章”，授予杰出人士", none), (fun _ => "", none)])
+    (wrongActors := ["国务院"])
+
+@[legal_model] def nvArt4p2NamingModel : LegalModel (List ConferralNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 4) "2"
+    "国家荣誉称号的名称冠以“人民”，也可以使用其他名称。").literalModel
+    "国家荣誉称号的名称冠以“人民”，也可以使用其他名称。"
+    "对应第4条第2款前句；上游结构化规范引文仅覆盖后句，本前句保持未投影原文字面映射。"
+    [.art4p2NamingPrefix]
+
+@[legal_model] def nvArt4p2NamingMap : EnumerationMapping nvArt4p2NamingModel :=
+  nvArt4p2NamingModel.mapSingleExplicit
+    "国家荣誉称号的名称冠以“人民”，也可以使用其他名称"
+    [.art4p2NamingPrefix]
+
+@[legal_model] def nvArt4p2DetermineModel : LegalModel (List ConferralNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 4) "2"
+    "国家荣誉称号的具体名称由全国人民代表大会常务委员会在决定授予时确定。").literalModel
+    "国家荣誉称号的具体名称由全国人民代表大会常务委员会在决定授予时确定。"
+    "对应第4条第2款后句具体名称确定权规范。"
+    [.art4p2NpcscDetermineName]
+
+@[legal_model] def nvArt4p2DetermineMap : EnumerationMapping nvArt4p2DetermineModel :=
+  nvArt4p2DetermineModel.mapSingleExplicit
+    "国家荣誉称号的具体名称由全国人民代表大会常务委员会在决定授予时确定"
+    [.art4p2NpcscDetermineName]
+
+@[norm_projection] def nvArt4p2DetermineProj :
+    LegalModel.EnumerationProjection nvArt4p2DetermineModel :=
+  nvArt4p2DetermineMap.statement .authority "全国人民代表大会常务委员会"
+    (decode := nvArt4p2DetermineMap.decodeExact
+      "确定国家荣誉称号的具体名称"
+      "国家荣誉称号的具体名称由全国人民代表大会常务委员会在决定授予时确定")
+    (prerequisites := ["在决定授予时"])
+    (proceduralTiming := some "决定授予时")
+    (variants := [(fun _ => "由国务院确定名称", none), (fun _ => "", none)])
+    (wrongActors := ["国务院"])
+
+@[legal_model] def nvArt5p1Model : LegalModel (List ConferralNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 5) "1"
+    "全国人民代表大会常务委员会委员长会议根据各方面的建议，向全国人民代表大会常务委员会提出授予国家勋章、国家荣誉称号的议案。").literalModel
+    "委员长会议根据各方面的建议，向全国人大常委会提出授予国家勋章、国家荣誉称号的议案。"
+    "对应第5条第1款委员长会议议案提出程序规范。"
+    [.art5p1ChairpersonsProposal]
+
+@[legal_model] def nvArt5p1Map : EnumerationMapping nvArt5p1Model :=
+  nvArt5p1Model.mapSingleExplicit
+    "全国人民代表大会常务委员会委员长会议根据各方面的建议，向全国人民代表大会常务委员会提出授予国家勋章、国家荣誉称号的议案"
+    [.art5p1ChairpersonsProposal]
+
+@[norm_projection] def nvArt5p1Proj : LegalModel.EnumerationProjection nvArt5p1Model :=
+  nvArt5p1Map.statement .procedure "全国人民代表大会常务委员会委员长会议"
+    (decode := nvArt5p1Map.decodeExact
+      "根据各方面建议，向全国人民代表大会常务委员会提出授予国家勋章、国家荣誉称号的议案"
+      "全国人民代表大会常务委员会委员长会议根据各方面的建议，向全国人民代表大会常务委员会提出授予国家勋章、国家荣誉称号的议案")
+    (prerequisites := ["根据各方面的建议"])
+    (variants := [(fun _ => "直接决定授予国家勋章", none), (fun _ => "", none)])
+    (wrongActors := ["国务院"])
+
+@[legal_model] def nvArt5p2Model : LegalModel (List ConferralNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 5) "2"
+    "国务院、中央军事委员会可以向全国人民代表大会常务委员会提出授予国家勋章、国家荣誉称号的议案。").literalModel
+    "国务院、中央军事委员会可以向全国人民代表大会常务委员会提出授予国家勋章、国家荣誉称号的议案。"
+    "对应第5条第2款国务院与中央军委议案提出许可规范。"
+    [.art5p2CouncilCmcProposal]
+
+@[legal_model] def nvArt5p2Map : EnumerationMapping nvArt5p2Model :=
+  nvArt5p2Model.mapSingleExplicit
+    "国务院、中央军事委员会可以向全国人民代表大会常务委员会提出授予国家勋章、国家荣誉称号的议案"
+    [.art5p2CouncilCmcProposal]
+
+@[norm_projection] def nvArt5p2Proj : LegalModel.EnumerationProjection nvArt5p2Model :=
+  nvArt5p2Map.statement .permission "国务院、中央军事委员会"
+    (decode := nvArt5p2Map.decodeExact
+      "向全国人民代表大会常务委员会提出授予国家勋章、国家荣誉称号的议案"
+      "国务院、中央军事委员会可以向全国人民代表大会常务委员会提出授予国家勋章、国家荣誉称号的议案")
+    (variants := [(fun _ => "直接授予国家荣誉称号", none), (fun _ => "", none)])
+    (wrongActors := ["全国人民代表大会常务委员会"])
+
+@[legal_model] def nvArt9p1Model : LegalModel (List ConferralNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 9) "1"
+    "国家在国庆日或者其他重大节日、纪念日，举行颁授国家勋章、国家荣誉称号的仪式；必要时，也可以在其他时间举行颁授国家勋章、国家荣誉称号的仪式。").literalModel
+    "国家在国庆日或者其他重大节日、纪念日举行颁授仪式；必要时也可以在其他时间举行。"
+    "对应第9条颁授仪式时间安排规范。"
+    [.art9p1CeremonySchedule]
+
+@[legal_model] def nvArt9p1Map : EnumerationMapping nvArt9p1Model :=
+  nvArt9p1Model.mapSingleExplicit
+    "国家在国庆日或者其他重大节日、纪念日，举行颁授国家勋章、国家荣誉称号的仪式；必要时，也可以在其他时间举行颁授国家勋章、国家荣誉称号的仪式"
+    [.art9p1CeremonySchedule]
+
+@[norm_projection] def nvArt9p1Proj : LegalModel.EnumerationProjection nvArt9p1Model :=
+  nvArt9p1Map.statement .duty "国家"
+    (decode := nvArt9p1Map.decodeExact
+      "举行颁授国家勋章、国家荣誉称号的仪式"
+      "国家在国庆日或者其他重大节日、纪念日，举行颁授国家勋章、国家荣誉称号的仪式；必要时，也可以在其他时间举行颁授国家勋章、国家荣誉称号的仪式")
+    (prerequisites := ["在国庆日或者其他重大节日、纪念日"])
+    (exceptions := ["必要时，也可以在其他时间举行颁授国家勋章、国家荣誉称号的仪式"])
+    (proceduralTiming := some "国庆日或者其他重大节日、纪念日；必要时其他时间")
+    (variants := [(fun _ => "取消颁授仪式", none), (fun _ => "", none)])
+    (wrongActors := ["国务院"])
+
+@[legal_model] def nvArt10p1Model : LegalModel (List ConferralNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_041", "2015-12-27"⟩ (.ordinary 10) "1"
+    "国家设立国家功勋簿，记载国家勋章和国家荣誉称号获得者及其功绩。").literalModel
+    "国家设立国家功勋簿，记载国家勋章和国家荣誉称号获得者及其功绩。"
+    "对应第10条国家功勋簿设立与记载职责规范。"
+    [.art10p1MeritRegister]
+
+@[legal_model] def nvArt10p1Map : EnumerationMapping nvArt10p1Model :=
+  nvArt10p1Model.mapSingleExplicit
+    "国家设立国家功勋簿，记载国家勋章和国家荣誉称号获得者及其功绩"
+    [.art10p1MeritRegister]
+
+@[norm_projection] def nvArt10p1Proj : LegalModel.EnumerationProjection nvArt10p1Model :=
+  nvArt10p1Map.statement .duty "国家"
+    (decode := nvArt10p1Map.decodeExact
+      "设立国家功勋簿，记载国家勋章和国家荣誉称号获得者及其功绩"
+      "国家设立国家功勋簿，记载国家勋章和国家荣誉称号获得者及其功绩")
+    (variants := [(fun _ => "仅记载获得者姓名", none), (fun _ => "", none)])
+    (wrongActors := ["国务院"])
 
 end CnLaw.Semantics.Constitutional.StateHonors.EstablishmentAndConferral
