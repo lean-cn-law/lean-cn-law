@@ -2086,6 +2086,7 @@ def _evaluate_one_mutant(
     root: Path,
     timeout_sec: int,
     downstream_rels: list[str],
+    include_extended: bool = False,
 ) -> dict[str, Any]:
     mutated_source = apply_mutant(source, mutant)
     line_delta = mutant.replacement.count("\n") - mutant.original.count("\n")
@@ -2099,9 +2100,10 @@ def _evaluate_one_mutant(
     )
     elapsed_ms = int(round((time.perf_counter() - t0) * 1000))
     ds_path = root / ds_killed_rel if ds_killed_rel is not None else None
+    # Match local proof boundaries even for a core operator selected in an extended run.
+    track_docs = include_extended or mutant.operator == REFERENT_OPERATOR
     ds_declarations = (
-        parse_declarations(ds_path.read_text(encoding="utf-8"),
-                           doc_starts={} if mutant.operator == REFERENT_OPERATOR else None)
+        parse_declarations(ds_path.read_text(encoding="utf-8"), doc_starts={} if track_docs else None)
         if ds_path is not None and ds_path.is_file() else None
     )
     status, kill_stage, reason_cat, killed_by, excerpt = classify_compile_result(
@@ -2230,6 +2232,7 @@ def run_module_mutation(
                 root=root,
                 timeout_sec=timeout_sec,
                 downstream_rels=downstream_rels,
+                include_extended=include_extended,
             )
             results_by_id[mutant.mutant_id] = rec
     else:
@@ -2243,6 +2246,7 @@ def run_module_mutation(
                     root=root,
                     timeout_sec=timeout_sec,
                     downstream_rels=downstream_rels,
+                    include_extended=include_extended,
                 ): mutant.mutant_id
                 for mutant in selected
             }
