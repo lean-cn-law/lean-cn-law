@@ -201,7 +201,9 @@ def RetainedNode.fixedFor (_ : CnLaw.Edition.Family Edition)
 
 /-- AI: Use the same registered range semantics as an article or sentence. The
 explicit end may not leap over a gap of unverified edition windows. -/
-def RetainedNode.byEdition [DecidableEq Edition] [Hashable Edition] (defaults : CnLaw.Edition.ArticleDefaults Edition)
+def RetainedNode.byEdition [DecidableEq Edition] [Hashable Edition]
+    [CnLaw.TemporalValidity.BoundaryClock Time] [DecidableEq Time] [LT Time]
+    [DecidableRel ((· < ·) : Time → Time → Prop)] (defaults : CnLaw.Edition.ArticleDefaults Edition Time)
     (branches : List (RetainedNode.Branch Edition Component)) : RetainedNode Edition Component :=
   let family := defaults.family
   let lookup := defaults.preparedWindows
@@ -226,7 +228,9 @@ def RetainedNode.within (domain : CnLaw.Edition.RetainedEditionDomain Edition)
   .restricted domain start stop node
 
 def RetainedNode.during [DecidableEq Edition] [Hashable Edition]
-    (defaults : CnLaw.Edition.ArticleDefaults Edition)
+    [CnLaw.TemporalValidity.BoundaryClock Time] [DecidableEq Time] [LT Time]
+    [DecidableRel ((· < ·) : Time → Time → Prop)]
+    (defaults : CnLaw.Edition.ArticleDefaults Edition Time)
     (editions : List Edition) (first last : Option Edition) (node : ClauseTree Component)
     (window : (defaults.family.retainedWindow? defaults.windows editions).isSome = true := by decide) :
     RetainedNode Edition Component :=

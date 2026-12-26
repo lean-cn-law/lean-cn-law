@@ -44,15 +44,19 @@ end LegalBoundary
 
 /-- The caller supplies a common temporal basis and the legal-day projection.
 An exact-only coordinate may decline to represent date-only evidence. -/
-structure BoundaryClock (Time : Type) where
+class BoundaryClock (Time : Type) where
   basis : String
   legalDay : Time → Day
   dateBoundary? : Day → Option Time
 
-def BoundaryClock.days : BoundaryClock Day := ⟨"legal day", id, some⟩
+abbrev BoundaryClock.days : BoundaryClock Day := ⟨"legal day", id, some⟩
 
-def BoundaryClock.legal (basis : String) : BoundaryClock (LegalBoundary basis) :=
+abbrev BoundaryClock.legal (basis : String) : BoundaryClock (LegalBoundary basis) :=
   ⟨basis, LegalBoundary.legalDay, fun d => some (.date d)⟩
+
+instance : BoundaryClock Day := BoundaryClock.days
+
+instance : BoundaryClock (LegalBoundary basis) := BoundaryClock.legal basis
 
 def BoundaryClock.dayWindow (clock : BoundaryClock Time) (w : ProvisionWindow Time) : ProvisionWindow :=
   ⟨w.scope, clock.legalDay w.begins, w.ending.map (fun (stop, reason) => (clock.legalDay stop, reason))⟩

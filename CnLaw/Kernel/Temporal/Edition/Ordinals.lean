@@ -48,7 +48,8 @@ structure RetainedEditionDomain (Edition : Type) where
   ordinals : EditionOrdinals Edition
 
 def RetainedEditionDomain.checked [DecidableEq Edition] [Hashable Edition]
-    (lookup : PreparedWindowLookup Edition Day) (editions : List Edition)
+    [DecidableEq Time] [LT Time] [DecidableRel ((· < ·) : Time → Time → Prop)]
+    (lookup : PreparedWindowLookup Edition Time) (editions : List Edition)
     (_window : (lookup.retainedWindow? editions).isSome = true := by decide) :
     RetainedEditionDomain Edition := ⟨EditionOrdinals.from editions⟩
 
@@ -59,12 +60,12 @@ def EditionOrdinals.contains (domain : EditionOrdinals Edition) (edition : Editi
 
 /-- A sentence reader shares the instrument evidence and its own retained domain.
 No lookup in another sentence or instrument can supply the membership witness. -/
-structure QueryScope (Edition : Type) [DecidableEq Edition] [Hashable Edition] where
-  lookup : PreparedWindowLookup Edition Day
+structure QueryScope (Edition : Type) [DecidableEq Edition] [Hashable Edition] (Time : Type := Day) where
+  lookup : PreparedWindowLookup Edition Time
   ordinals : EditionOrdinals Edition
 
 def QueryScope.from [DecidableEq Edition] [Hashable Edition]
-    (lookup : PreparedWindowLookup Edition Day) (editions : List Edition) : QueryScope Edition :=
+    (lookup : PreparedWindowLookup Edition Time) (editions : List Edition) : QueryScope Edition Time :=
   ⟨lookup, EditionOrdinals.from editions⟩
 
 end CnLaw.Edition

@@ -393,7 +393,7 @@ structure RetainedInterpretation (Edition : Type) (Component : Type u) (Value : 
 /-- Construct an authored source from its declared address and the selected
 syntax. The independent edition text is checked by the corpus verifier. -/
 def RetainedSource.fromDeclaredTree {Edition Value : Type} {Component : Type u}
-    [DecidableEq Edition] [Hashable Edition] (lookup : CnLaw.Edition.PreparedWindowLookup Edition CnLaw.Edition.Day)
+    [DecidableEq Edition] [Hashable Edition] (lookup : CnLaw.Edition.PreparedWindowLookup Edition Time)
     (addressAt : Edition → Option (CnLaw.ArticleId × String))
     (syntaxAt : RetainedNode Edition Component)
     (interpretation : RetainedInterpretation Edition Component Value) :
@@ -456,7 +456,7 @@ def RetainedSource.baseParagraph {Edition : Type} (_ : CnLaw.Edition.Family Edit
 /-- A model query uses the selected node and authored reading. It does not
 construct a review projection or compare the text with an archive. -/
 private def RetainedSource.nativeReadingAt? [DecidableEq Edition] [Hashable Edition]
-    (scope : CnLaw.Edition.QueryScope Edition)
+    (scope : CnLaw.Edition.QueryScope Edition Time)
     (source : RetainedSource Edition Component Value) (edition : Edition) :
     Option (ClauseTree Component × ConceptReading) :=
   if scope.ordinals.contains edition then
@@ -467,7 +467,7 @@ private def RetainedSource.nativeReadingAt? [DecidableEq Edition] [Hashable Edit
   else none
 
 private def RetainedSource.declaredSelection? {Edition Value : Type} {Component : Type u}
-    [DecidableEq Edition] [Hashable Edition] (scope : CnLaw.Edition.QueryScope Edition)
+    [DecidableEq Edition] [Hashable Edition] (scope : CnLaw.Edition.QueryScope Edition Time)
     (source : RetainedSource Edition Component Value) (edition : Edition) :
     Option (ClauseTree Component × LegalModel Value) :=
   match source.nativeReadingAt? scope edition with
@@ -475,20 +475,20 @@ private def RetainedSource.declaredSelection? {Edition Value : Type} {Component 
   | none => none
 
 def RetainedSource.declaredModelAt? {Edition Value : Type} {Component : Type u}
-    [DecidableEq Edition] [Hashable Edition] (scope : CnLaw.Edition.QueryScope Edition)
+    [DecidableEq Edition] [Hashable Edition] (scope : CnLaw.Edition.QueryScope Edition Time)
     (source : RetainedSource Edition Component Value) (edition : Edition) : Option (LegalModel Value) :=
   (source.declaredSelection? scope edition).map Prod.snd
 
 /-- Both model access and generated queries consume one edition selection,
 including its actual typed tree and printed source. -/
 def RetainedSource.declaredQueryAt? {Edition Value : Type} {Component : Type u}
-    [DecidableEq Edition] [Hashable Edition] (name : Lean.Name) (scope : CnLaw.Edition.QueryScope Edition)
+    [DecidableEq Edition] [Hashable Edition] (name : Lean.Name) (scope : CnLaw.Edition.QueryScope Edition Time)
     (source : RetainedSource Edition Component Value)
     (edition : Edition) : Option (SourceQuery Component (LegalModel Value)) :=
   (source.declaredSelection? scope edition).map fun (tree, model) => SourceQuery.forModel tree name model
 
 def ArticleSentence.declaredViewBinding? {Edition Value : Type} {Component : Type u}
-    [DecidableEq Edition] [Hashable Edition] (key : Lean.Name) (scope : CnLaw.Edition.QueryScope Edition)
+    [DecidableEq Edition] [Hashable Edition] (key : Lean.Name) (scope : CnLaw.Edition.QueryScope Edition Time)
     (source : RetainedSource Edition Component Value) (edition : Edition) :
     Option (RetainedSentenceBinding Value) :=
   match source.nativeReadingAt? scope edition with
@@ -542,7 +542,7 @@ archive supplies its printed address. No reuse by normalized text, ambiguous
 locations, or a guessed previous paragraph. Evaluation still uses the checked
 tree, not a model copied from the source index. -/
 def RetainedSource.fromPrintedTree {Edition Value : Type} {Component : Type u} [DecidableEq Edition] [Hashable Edition]
-    (lookup : CnLaw.Edition.PreparedWindowLookup Edition CnLaw.Edition.Day) (archive : CnLaw.LawSource.PrintedSentenceIndex)
+    (lookup : CnLaw.Edition.PreparedWindowLookup Edition Time) (archive : CnLaw.LawSource.PrintedSentenceIndex)
     (article : CnLaw.ArticleId) (syntaxAt : RetainedNode Edition Component)
     (conclusion scopeNote : String) (evaluate : Edition → ClauseTree Component → Option Value) :
     RetainedSource Edition Component Value :=
@@ -635,21 +635,21 @@ def RetainedInterpretation.binaryRelations {Edition Left Right Relation : Type}
 /-- Check that every claimed retained edition supplies an exact tree and its
 typed model. The checked sub-tree, not a source span count, is the witness. -/
 def ArticleSentence.retainedCoverage {Edition Value : Type} {Component : Type u}
-    [DecidableEq Edition] [Hashable Edition] (key : Lean.Name) (scope : CnLaw.Edition.QueryScope Edition) (source : RetainedSource Edition Component Value) : Bool :=
+    [DecidableEq Edition] [Hashable Edition] (key : Lean.Name) (scope : CnLaw.Edition.QueryScope Edition Time) (source : RetainedSource Edition Component Value) : Bool :=
   !scope.ordinals.editions.isEmpty && scope.ordinals.editions.all (fun edition =>
     (declaredViewBinding? key scope source edition).isSome)
 
 /-- The covered source has a single native selection for both its model and
 review. Coverage never substitutes a different syntax plan. -/
 def ArticleSentence.checkedRetainedSourceFor {Edition Value : Type} {Component : Type u}
-    [DecidableEq Edition] [Hashable Edition] (key : Lean.Name) (scope : CnLaw.Edition.QueryScope Edition) (source : RetainedSource Edition Component Value)
+    [DecidableEq Edition] [Hashable Edition] (key : Lean.Name) (scope : CnLaw.Edition.QueryScope Edition Time) (source : RetainedSource Edition Component Value)
     (_covered : retainedCoverage key scope source = true := by decide) :
     Edition → Option (RetainedSentenceBinding Value) :=
   declaredViewBinding? key scope source
 
 /-- A named edition already covered by the authoring check has a total typed accessor. -/
 def ArticleSentence.checkedRetainedModelAt {Edition Value : Type} {Component : Type u}
-    [DecidableEq Edition] [Hashable Edition] (key : Lean.Name) (scope : CnLaw.Edition.QueryScope Edition) (source : RetainedSource Edition Component Value)
+    [DecidableEq Edition] [Hashable Edition] (key : Lean.Name) (scope : CnLaw.Edition.QueryScope Edition Time) (source : RetainedSource Edition Component Value)
     (edition : CnLaw.Edition.Selection scope.ordinals.editions)
     (covered : retainedCoverage key scope source = true := by decide) : LegalModel Value :=
   let selected := checkedRetainedSourceFor key scope source covered edition.val

@@ -157,9 +157,9 @@ structure WindowEvidence (α : Type) (Time : Type := Day) where
 
 /-- AI: One instrument's edition inputs for authored articles. Registered dates
 are not substituted for missing commencement evidence. -/
-structure ArticleDefaults (α : Type) where
+structure ArticleDefaults (α : Type) (Time : Type := Day) where
   family : Family α
-  windows : List (WindowEvidence α)
+  windows : List (WindowEvidence α Time)
   historySuffixes : List (α × String) := []
 
 structure CatalogRow (instrument : String) (Time : Type := Day) where
