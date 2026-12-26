@@ -1,0 +1,944 @@
+[
+  {
+    "law_id": "cn_04_057",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art2_definition_of_administrative_coercion_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art2_definition_of_administrative_coercion_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art2_definition_of_administrative_coercion_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art2_definition_of_administrative_coercion_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art2_definition_of_coercion_measures_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art2_definition_of_coercion_measures_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art2_definition_of_coercion_measures_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art2_definition_of_coercion_measures_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art2_definition_of_coercion_measures_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art2_definition_of_coercion_execution_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art2_definition_of_coercion_execution_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art2_definition_of_coercion_execution_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art2_definition_of_coercion_execution_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art2_definition_of_coercion_execution_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art3_scope_of_application_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art3_scope_of_application_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art3_scope_of_application_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art3_scope_of_application_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art3_scope_of_application_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art3_emergency_measures_exception_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art3_emergency_measures_exception_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art3_emergency_measures_exception_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art3_emergency_measures_exception_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art3_emergency_measures_exception_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art3_special_supervision_measures_exception_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art3_special_supervision_measures_exception_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art3_special_supervision_measures_exception_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art3_special_supervision_measures_exception_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art3_special_supervision_measures_exception_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art4_statutory_principle_duty_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art4_statutory_principle_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art4_statutory_principle_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art5_appropriateness_duty_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art5_appropriateness_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art5_appropriateness_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art5_appropriateness_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art5_appropriateness_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art5_prohibition_when_non_coercive_means_suffice_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art5_prohibition_when_non_coercive_means_suffice_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art5_prohibition_when_non_coercive_means_suffice_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art5_prohibition_when_non_coercive_means_suffice_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art5_prohibition_when_non_coercive_means_suffice_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art7_prohibition_on_seeking_gain_by_coercion_power_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art7_prohibition_on_seeking_gain_by_coercion_power_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art7_prohibition_on_seeking_gain_by_coercion_power_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art7_prohibition_on_seeking_gain_by_coercion_power_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art7_prohibition_on_seeking_gain_by_coercion_power_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art8_rights_of_statement_defense_reconsideration_and_compensation_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art8_rights_of_statement_defense_reconsideration_and_compensation_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art8_rights_of_statement_defense_reconsideration_and_compensation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art8_rights_of_statement_defense_reconsideration_and_compensation_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art8_compensation_for_court_enforcement_damage_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art8_compensation_for_court_enforcement_damage_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art8_compensation_for_court_enforcement_damage_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art8_compensation_for_court_enforcement_damage_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art8_compensation_for_court_enforcement_damage_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art9_categories_of_coercion_measures_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art9_categories_of_coercion_measures_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art10_setting_of_measures_by_law_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art10_setting_of_measures_by_law_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art10_setting_of_measures_by_law_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art10_setting_of_measures_by_law_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art10_setting_of_measures_by_law_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art10_administrative_regulation_setting_power_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art10_administrative_regulation_setting_power_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art10_administrative_regulation_setting_power_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art10_administrative_regulation_setting_power_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art10_local_regulation_setting_power_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art10_local_regulation_setting_power_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art10_local_regulation_setting_power_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art10_local_regulation_setting_power_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art10_local_regulation_setting_power_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art10_prohibition_on_other_normative_documents_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art10_prohibition_on_other_normative_documents_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art10_prohibition_on_other_normative_documents_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art10_prohibition_on_other_normative_documents_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art10_prohibition_on_other_normative_documents_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art11_prohibition_on_expansion_by_regulations_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art11_prohibition_on_expansion_by_regulations_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art11_prohibition_on_expansion_by_regulations_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art11_prohibition_on_expansion_by_regulations_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art11_prohibition_on_expansion_by_regulations_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art11_no_setting_without_law_and_but_sentence_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art11_no_setting_without_law_and_but_sentence_components_distinct"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art11_no_setting_without_law_and_but_sentence_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art11_no_setting_without_law_and_but_sentence_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art12_modes_of_coercion_execution_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art12_modes_of_coercion_execution_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art13_setting_of_execution_by_law_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art13_setting_of_execution_by_law_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art13_setting_of_execution_by_law_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art13_setting_of_execution_by_law_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art13_setting_of_execution_by_law_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art13_application_to_court_when_agency_lacks_enforcement_power_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art13_application_to_court_when_agency_lacks_enforcement_power_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art13_application_to_court_when_agency_lacks_enforcement_power_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art13_application_to_court_when_agency_lacks_enforcement_power_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art13_application_to_court_when_agency_lacks_enforcement_power_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art14_drafting_hearing_and_explanation_duty_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art14_drafting_hearing_and_explanation_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art14_drafting_hearing_and_explanation_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art14_drafting_hearing_and_explanation_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art14_drafting_hearing_and_explanation_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art15_setting_authority_evaluation_duty_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art15_setting_authority_evaluation_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art15_setting_authority_evaluation_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art15_setting_authority_evaluation_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art15_setting_authority_evaluation_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art15_implementing_authority_may_evaluate_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art15_implementing_authority_may_evaluate_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art15_implementing_authority_may_evaluate_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art15_implementing_authority_may_evaluate_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art15_implementing_authority_may_evaluate_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art15_right_to_submit_opinions_and_suggestions_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art15_right_to_submit_opinions_and_suggestions_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art15_right_to_submit_opinions_and_suggestions_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art15_right_to_submit_opinions_and_suggestions_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art15_right_to_submit_opinions_and_suggestions_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art15_authority_duty_to_study_and_give_feedback_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art15_authority_duty_to_study_and_give_feedback_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art15_authority_duty_to_study_and_give_feedback_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art15_authority_duty_to_study_and_give_feedback_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art15_authority_duty_to_study_and_give_feedback_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art16_implementation_according_to_law_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art16_implementation_according_to_law_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art16_implementation_according_to_law_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art16_implementation_according_to_law_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art16_implementation_according_to_law_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art16_may_refrain_for_minor_violations_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art16_may_refrain_for_minor_violations_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art16_may_refrain_for_minor_violations_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art16_may_refrain_for_minor_violations_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art16_may_refrain_for_minor_violations_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art17_implementation_by_statutory_agency_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art17_implementation_by_statutory_agency_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art17_implementation_by_statutory_agency_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art17_implementation_by_statutory_agency_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art17_implementation_by_statutory_agency_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art17_prohibition_on_delegation_of_measure_power_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art17_prohibition_on_delegation_of_measure_power_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art17_prohibition_on_delegation_of_measure_power_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art17_prohibition_on_delegation_of_measure_power_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art17_prohibition_on_delegation_of_measure_power_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art17_concentrated_penalty_authority_may_implement_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art17_concentrated_penalty_authority_may_implement_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art17_concentrated_penalty_authority_may_implement_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art17_concentrated_penalty_authority_may_implement_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art17_concentrated_penalty_authority_may_implement_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art17_qualified_officers_and_other_personnel_bar_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art17_qualified_officers_and_other_personnel_bar_components_distinct"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art17_qualified_officers_and_other_personnel_bar_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art17_qualified_officers_and_other_personnel_bar_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art17_prohibition_on_other_personnel_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art17_prohibition_on_other_personnel_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art17_prohibition_on_other_personnel_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art17_prohibition_on_other_personnel_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.SettingAndGeneralProvisions.art17_prohibition_on_other_personnel_provision_article"
+  }
+]
