@@ -520,5 +520,83 @@
     "article": "49",
     "module": "CnLaw.Semantics.Constitutional.NPCOrganization.OrganizationLaw",
     "theorem": "CnLaw.Semantics.Constitutional.NPCOrganization.OrganizationLaw.art49_detention_report_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_02_006",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.NPCOrganization.Credentials",
+    "theorem": "CnLaw.Semantics.Constitutional.NPCOrganization.Credentials.review_after_iff"
+  },
+  {
+    "law_id": "cn_02_006",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.NPCOrganization.Credentials",
+    "theorem": "CnLaw.Semantics.Constitutional.NPCOrganization.Credentials.resolve_iff"
+  },
+  {
+    "law_id": "cn_02_006",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.NPCOrganization.Credentials",
+    "theorem": "CnLaw.Semantics.Constitutional.NPCOrganization.Credentials.missing_report_pending"
+  },
+  {
+    "law_id": "cn_02_006",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.NPCOrganization.Credentials",
+    "theorem": "CnLaw.Semantics.Constitutional.NPCOrganization.Credentials.individual_invalidity_iff"
+  },
+  {
+    "law_id": "cn_02_006",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.NPCOrganization.Credentials",
+    "theorem": "CnLaw.Semantics.Constitutional.NPCOrganization.Credentials.by_election_confirmation_iff"
+  },
+  {
+    "law_id": "cn_02_006",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.NPCOrganization.Credentials",
+    "theorem": "CnLaw.Semantics.Constitutional.NPCOrganization.Credentials.publication_iff"
+  },
+  {
+    "law_id": "cn_02_006",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.NPCOrganization.Credentials",
+    "theorem": "CnLaw.Semantics.Constitutional.NPCOrganization.Credentials.same_day_publication_iff"
+  },
+  {
+    "law_id": "cn_02_006",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.NPCOrganization.Credentials",
+    "theorem": "CnLaw.Semantics.Constitutional.NPCOrganization.Credentials.by_election_deadline_open"
+  },
+  {
+    "law_id": "cn_02_006",
+    "article": "42",
+    "module": "CnLaw.Semantics.Constitutional.NPCOrganization.Credentials",
+    "theorem": "CnLaw.Semantics.Constitutional.NPCOrganization.Credentials.timely_notice_precedes_term"
+  },
+  {
+    "law_id": "cn_02_006",
+    "article": "42",
+    "module": "CnLaw.Semantics.Constitutional.NPCOrganization.Credentials",
+    "theorem": "CnLaw.Semantics.Constitutional.NPCOrganization.Credentials.in_term_iff"
+  },
+  {
+    "law_id": "cn_02_006",
+    "article": "42",
+    "module": "CnLaw.Semantics.Constitutional.NPCOrganization.Credentials",
+    "theorem": "CnLaw.Semantics.Constitutional.NPCOrganization.Credentials.anniversary_end_iff"
+  },
+  {
+    "law_id": "cn_02_006",
+    "article": "42",
+    "module": "CnLaw.Semantics.Constitutional.NPCOrganization.Credentials",
+    "theorem": "CnLaw.Semantics.Constitutional.NPCOrganization.Credentials.meeting_end_iff"
+  },
+  {
+    "law_id": "cn_02_006",
+    "article": "42",
+    "module": "CnLaw.Semantics.Constitutional.NPCOrganization.Credentials",
+    "theorem": "CnLaw.Semantics.Constitutional.NPCOrganization.Credentials.early_transition_diverges"
   }
 ]
