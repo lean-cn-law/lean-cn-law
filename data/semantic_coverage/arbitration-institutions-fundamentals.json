@@ -1,0 +1,404 @@
+[
+  {
+    "law_id": "cn_09_004",
+    "article": "3",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art3_scope_iff"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "3",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art3_scope_provision_article"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "3",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art3_non_arbitrable_iff"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "3",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art3_non_arbitrable_provision_article"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "4",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art4_voluntary_iff"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "4",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art4_voluntary_provision_article"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "4",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art4_no_agreement_iff"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "4",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art4_no_agreement_provision_article"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "5",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art5_court_rejection_iff"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "5",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art5_court_rejection_provision_article"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "6",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art6_designation_iff"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "6",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art6_designation_provision_article"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "10",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art10_final_award_bar_iff"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "10",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art10_final_award_bar_provision_article"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "10",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art10_set_aside_remedies_iff"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "10",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art10_set_aside_remedies_provision_article"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "11",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art11_online_permission_iff"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "11",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art11_online_permission_provision_article"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "11",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art11_online_equal_effect_iff"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "11",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art11_online_equal_effect_provision_article"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "13",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art13_establishment_sites_iff"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "13",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art13_establishment_sites_provision_article"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "13",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art13_organization_iff"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "13",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art13_organization_provision_article"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "14",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art14_registration_iff"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "14",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art14_registration_provision_article"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "14",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art14_filing_iff"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "14",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art14_filing_provision_article"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "15",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art15_conditions_iff"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "15",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art15_conditions_provision_article"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "15",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art15_charter_iff"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "15",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art15_charter_provision_article"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "16",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art16_change_registration_iff"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "16",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art16_change_registration_provision_article"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "17",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art17_termination_iff"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "17",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art17_termination_provision_article"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "18",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art18_tenure_iff"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "18",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art18_tenure_provision_article"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "19",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art19_supervision_iff"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "19",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art19_supervision_provision_article"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "22",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art22_public_officer_bar_iff"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "22",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art22_public_officer_bar_provision_article"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "22",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art22_overseas_arbitrators_iff"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "22",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art22_overseas_arbitrators_provision_article"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "23",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art23_removal_iff"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "23",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art23_removal_provision_article"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "3",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art3_scope_pending_and_negated"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "3",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art3_bar_three_states"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "4",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art4_voluntary_gate"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "5",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art5_proviso_states"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "6",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art6_designation_three_states"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "10",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art10_final_and_remedies"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "11",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art11_online_states"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "13",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art13_sites_and_organization"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "14",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art14_two_tracks"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "15",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art15_conditions_and_charter"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "16",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art16_17_registration_gates"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "18",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art18_tenure_gate"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "19",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art19_two_triggers"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "22",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art22_officer_and_overseas"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "23",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art23_removal_gate"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "18",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art18_expert_ratio_edges"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "18",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art18_expert_ratio_provision_article"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "26",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art26_levels_first"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "26",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art26_levels_second"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "26",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art26_levels_distinct"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "26",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.InstitutionsAndFundamentals",
+    "theorem": "CnLaw.Semantics.Arbitration.InstitutionsAndFundamentals.art26_supervision_levels_provision_article"
+  }
+]
