@@ -8,7 +8,7 @@ import CnLaw.Kernel.TimePeriod
 
 - 正式法名：《中华人民共和国军人地位和权益保障法》（`cn_04_075`）
 - 版本与施行日：2021 年 6 月 10 日第十三届全国人民代表大会常务委员会第二十九次会议通过，
-  中华人民共和国主席令第八十六号公布，自 2021 年 8 月 1 日起施行（edition: `"2021-08-01"`）
+  中华人民共和国主席令第八十六号公布，自 2021 年 8 月 1 日起施行（edition: `"2021-06-10"`）
 - 本模块覆盖条款：第 45、46、47、49、51、54、55、56、58、59、63、64、65、70、71 条（共 15 条；
   第 48、50、52、53、57、60、61、62、66、67、68、69 条已由既有模块 `CnLaw.Semantics.Administrative.ServicememberStatus.ServicememberStatus` 建模并登记，
   本模块不重复登记既有覆盖条文，并按三值 `Ymd` 补齐第 71 条正式深度覆盖登记，实现全法 71/71 条完整覆盖）
@@ -66,19 +66,19 @@ private theorem fs_or_neg (a b : FactStatus) :
 /-- 第 45 条四类对象全集。 -/
 @[legal_model] def art45SubjectsScope : LegalModel (List Art45CareSubject) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 45, "1"⟩, "国家和社会尊重军人、军人家庭为国防和军队建设做出的奉献和牺牲，优待军人、军人家属，抚恤优待烈士、因公牺牲军人、病故军人的遗属，保障残疾军人的生活。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 45, "1"⟩, "国家和社会尊重军人、军人家庭为国防和军队建设做出的奉献和牺牲，优待军人、军人家属，抚恤优待烈士、因公牺牲军人、病故军人的遗属，保障残疾军人的生活。"⟩
     "第 45 条分轨确立对军人及军人家属的优待、对三类遗属的抚恤优待以及对残疾军人的生活保障。"
     "具体抚恤优待标准由国家按第 45 条第 2 款合理确定并逐步提高。"
     (methods := [.literal, .systematic])
     (supporting := [
-      .related ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 45, "2"⟩, "国家建立抚恤优待保障体系，合理确定抚恤优待标准，逐步提高抚恤优待水平。"⟩
+      .related ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 45, "2"⟩, "国家建立抚恤优待保障体系，合理确定抚恤优待标准，逐步提高抚恤优待水平。"⟩
         "第 45 条第 2 款规定抚恤优待保障体系与逐步提高水平原则。"])
     [.servicemember, .militaryFamilyMember, .bereavedOfMartyrDutyOrIllness, .disabledServicemember]
 
 /-- 第 45 条对象词项映射。 -/
 @[legal_model] def art45SubjectsMapping : LegalModel.EnumerationMapping art45SubjectsScope :=
   art45SubjectsScope.mapAtoms
-    [("军人", .servicemember),
+    [("优待军人", .servicemember),
      ("军人家属", .militaryFamilyMember),
      ("烈士、因公牺牲军人、病故军人的遗属", .bereavedOfMartyrDutyOrIllness),
      ("残疾军人", .disabledServicemember)]
@@ -145,7 +145,7 @@ theorem art45_care_track_iff (s : Art45CareSubject) (v : FactStatus) :
 @[legal_model] def art46CertificateModel :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → Art46CertificateResult) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 46, "1"⟩, "军人家属凭有关部门制发的证件享受法律法规规定的优待保障。具体办法由国务院和中央军事委员会有关部门制定。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 46, "1"⟩, "军人家属凭有关部门制发的证件享受法律法规规定的优待保障。具体办法由国务院和中央军事委员会有关部门制定。"⟩
     "军人家属须同时具备军人家属身份并持有有关部门制发证件，方凭证明享受法定优待保障；具体办法由国务院和中央军委有关部门共同制定。"
     "证件遗失补办或电子凭证替代规则由具体办法规定。"
     art46EvaluateCertificate
@@ -186,7 +186,7 @@ theorem art46_certificate_iff (f c sc cmc : FactStatus) :
 @[legal_model] def art47DualEntitlementModel :
     LegalModel (FactStatus → FactStatus → FactStatus → Art47DualEntitlementResult) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 47, "1"⟩, "各级人民政府应当保障抚恤优待对象享受公民普惠待遇，同时享受相应的抚恤优待待遇。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 47, "1"⟩, "各级人民政府应当保障抚恤优待对象享受公民普惠待遇，同时享受相应的抚恤优待待遇。"⟩
     "抚恤优待对象享有公民普惠待遇与相应抚恤优待待遇系叠加并存关系，取得抚恤优待绝不排斥或冲抵公民普惠待遇。"
     "各项普惠待遇自身法定资格仍依对应社会保障或公共服务规范核定。"
     art47EvaluateDualEntitlement
@@ -224,12 +224,12 @@ attribute [legal_auxiliary "用于验证第 49 条第 2 款因战/因公/因病�
 /-- 第 49 条第 2 款法定致残原因全集。 -/
 @[legal_model] def art49CausesScope : LegalModel (List Art49DisabilityCause) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 49, "2"⟩, "军人因战、因公、因病致残的，按照国家有关规定评定残疾等级并颁发证件，享受残疾抚恤金和其他待遇，符合规定条件的以安排工作、供养、退休等方式妥善安置。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 49, "2"⟩, "军人因战、因公、因病致残的，按照国家有关规定评定残疾等级并颁发证件，享受残疾抚恤金和其他待遇，符合规定条件的以安排工作、供养、退休等方式妥善安置。"⟩
     "军人因战、因公、因病致残的，按规定评定残疾等级、颁发证件并享受残疾抚恤金和其他待遇；叠加符合规定条件的，以安排工作、供养、退休等方式妥善安置。"
     "各等级评残标准（一级至十级）与因病评残等级限制由《军人抚恤优待条例》另行规定。"
     (methods := [.literal, .systematic])
     (supporting := [
-      .related ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 49, "1"⟩, "国家实行军人残疾抚恤制度。"⟩
+      .related ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 49, "1"⟩, "国家实行军人残疾抚恤制度。"⟩
         "第 49 条第 1 款确立军人残疾抚恤制度。"])
     [.combat, .onDuty, .illness]
 
@@ -291,12 +291,12 @@ theorem art49_disability_iff (m : FactStatus) (c : Art49DisabilityCause) (d r : 
 /-- 第 51 条三类医疗机构全集。 -/
 @[legal_model] def art51InstitutionsScope : LegalModel (List Art51MedicalInstitution) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 51, "1"⟩, "公立医疗机构应当为军人就医提供优待服务。军人家属和烈士、因公牺牲军人、病故军人的遗属，在军队医疗机构和公立医疗机构就医享受医疗优待。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 51, "1"⟩, "公立医疗机构应当为军人就医提供优待服务。军人家属和烈士、因公牺牲军人、病故军人的遗属，在军队医疗机构和公立医疗机构就医享受医疗优待。"⟩
     "第 51 条区分军队医疗机构、公立医疗机构（法定优待）与民营医疗机构（国家鼓励而非强制）。"
     "军人自身在军队医疗机构的免费医疗已由第 36 条第 1 款另行保障。"
     (methods := [.literal, .systematic])
     (supporting := [
-      .related ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 51, "2"⟩, "国家鼓励民营医疗机构为军人、军人家属和烈士、因公牺牲军人、病故军人的遗属就医提供优待服务。"⟩
+      .related ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 51, "2"⟩, "国家鼓励民营医疗机构为军人、军人家属和烈士、因公牺牲军人、病故军人的遗属就医提供优待服务。"⟩
         "第 51 条第 2 款明确民营医疗机构优待为国家鼓励而非强制义务。"])
     [.militaryHospital, .publicHospital, .privateHospital]
 
@@ -304,7 +304,7 @@ theorem art49_disability_iff (m : FactStatus) (c : Art49DisabilityCause) (d r : 
 @[legal_model] def art51InstitutionsMapping : LegalModel.EnumerationMapping art51InstitutionsScope :=
   art51InstitutionsScope.mapAtoms
     [("军队医疗机构", .militaryHospital),
-     ("公立医疗机构", .publicHospital),
+     ("公立医疗机构应当", .publicHospital),
      ("民营医疗机构", .privateHospital)]
 
 /-- 第 51 条区分的三类就医主体。 -/
@@ -317,7 +317,7 @@ theorem art49_disability_iff (m : FactStatus) (c : Art49DisabilityCause) (d r : 
 /-- 第 51 条三类就医主体全集。 -/
 @[legal_model] def art51PatientsScope : LegalModel (List Art51PatientKind) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 51, "3"⟩, "国家和社会对残疾军人的医疗依法给予特别保障。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 51, "3"⟩, "国家和社会对残疾军人的医疗依法给予特别保障。"⟩
     "第 51 条三款分别规范军人、军人家属及三类遗属、残疾军人的就医优待与特别保障。"
     "残疾军人同时受第 51 条第 3 款特别保障。"
     (methods := [.literal, .systematic])
@@ -409,7 +409,7 @@ theorem art51_medical_preference_iff
 @[legal_model] def art54SpouseSelfEmploymentModel :
     LegalModel (FactStatus → FactStatus → Art54SpouseSelfEmploymentResult) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 54, "1"⟩, "国家鼓励和扶持军人配偶自主就业、自主创业。军人配偶从事个体经营的，按照国家有关优惠政策给予支持。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 54, "1"⟩, "国家鼓励和扶持军人配偶自主就业、自主创业。军人配偶从事个体经营的，按照国家有关优惠政策给予支持。"⟩
     "军人配偶普遍受国家鼓励扶持自主就业创业；从事个体经营的，另按国家有关优惠政策给予支持。"
     "具体税收减免与创业贷款额度依财政部、税务总局等部门优惠政策执行。"
     art54EvaluateSpouseSelfEmployment
@@ -440,7 +440,7 @@ theorem art54_spouse_self_employment_iff (s p : FactStatus) :
 /-- 第 55 条第 2 款七类入学地点全集。 -/
 @[legal_model] def art55LocationsScope : LegalModel (List Art55EnrollmentLocation) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 55, "2"⟩, "军人子女入读公办义务教育阶段学校和普惠性幼儿园，可以在本人、父母、祖父母、外祖父母或者其他法定监护人户籍所在地，或者父母居住地、部队驻地入学，享受当地军人子女教育优待政策。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 55, "2"⟩, "军人子女入读公办义务教育阶段学校和普惠性幼儿园，可以在本人、父母、祖父母、外祖父母或者其他法定监护人户籍所在地，或者父母居住地、部队驻地入学，享受当地军人子女教育优待政策。"⟩
     "军人子女入读公办义务教育阶段学校和普惠性幼儿园可在七类法定户籍地、居住地或部队驻地入学并享受当地教育优待政策。"
     "具体划片与学籍办理流程由当地教育行政部门依优待政策执行。"
     [.childHukouPlace, .parentHukouPlace, .paternalGrandparentHukouPlace,
@@ -474,18 +474,18 @@ attribute [legal_auxiliary "用于显性检验第 55 条第 3–6 款未明列�
 /-- 第 55 条第 3–6 款明列的四类子女主体集合。 -/
 @[legal_model] def art55ChildCategoriesScope : LegalModel (List Art55ChildCategory) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 55, "3"⟩, "军人子女报考普通高中、中等职业学校，同等条件下优先录取；烈士、因公牺牲军人的子女和符合规定条件的军人子女，按照当地军人子女教育优待政策享受录取等方面的优待。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 55, "3"⟩, "军人子女报考普通高中、中等职业学校，同等条件下优先录取；烈士、因公牺牲军人的子女和符合规定条件的军人子女，按照当地军人子女教育优待政策享受录取等方面的优待。"⟩
     "第 55 条第 3–6 款按烈士子女、因公牺牲军人子女、符合规定条件军人子女与一般军人子女分设多档升学录取、加分、资助及民办学校鼓励优待；均未明列病故军人子女。"
     "对照第 50、57、60、61、68 条并列三类遗属之体例，本条与第 52 条均未单列病故军人子女/遗属，具体定性留待法学复核。"
     (methods := [.literal, .systematic])
     (supporting := [
-      .related ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 55, "1"⟩, "国家对军人子女予以教育优待。地方各级人民政府及其有关部门应当为军人子女提供当地优质教育资源，创造接受良好教育的条件。"⟩
+      .related ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 55, "1"⟩, "国家对军人子女予以教育优待。地方各级人民政府及其有关部门应当为军人子女提供当地优质教育资源，创造接受良好教育的条件。"⟩
         "第 55 条第 1 款确立军人子女教育优待总原则。",
-      .related ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 55, "4"⟩, "因公牺牲军人的子女和符合规定条件的军人子女报考高等学校，按照国家有关规定优先录取；烈士子女享受加分等优待。"⟩
+      .related ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 55, "4"⟩, "因公牺牲军人的子女和符合规定条件的军人子女报考高等学校，按照国家有关规定优先录取；烈士子女享受加分等优待。"⟩
         "第 55 条第 4 款区分高校报考优先录取与烈士子女加分等优待。",
-      .related ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 55, "5"⟩, "烈士子女和符合规定条件的军人子女按照规定享受奖学金、助学金和有关费用免除等学生资助政策。"⟩
+      .related ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 55, "5"⟩, "烈士子女和符合规定条件的军人子女按照规定享受奖学金、助学金和有关费用免除等学生资助政策。"⟩
         "第 55 条第 5 款规定学生资助适用烈士子女与符合规定条件军人子女。",
-      .related ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 55, "6"⟩, "国家鼓励和扶持具备条件的民办学校，为军人子女和烈士、因公牺牲军人的子女提供教育优待。"⟩
+      .related ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 55, "6"⟩, "国家鼓励和扶持具备条件的民办学校，为军人子女和烈士、因公牺牲军人的子女提供教育优待。"⟩
         "第 55 条第 6 款规定鼓励扶持民办学校提供教育优待。"])
     [.martyrChild, .diedOnDutyChild, .qualifyingServicememberChild, .generalServicememberChild]
 
@@ -496,7 +496,7 @@ attribute [legal_auxiliary "用于显性检验第 55 条第 3–6 款未明列�
     [("烈士", .martyrChild),
      ("因公牺牲军人的子女", .diedOnDutyChild),
      ("符合规定条件的军人子女", .qualifyingServicememberChild),
-     ("军人子女", .generalServicememberChild)]
+     ("军人子女报考", .generalServicememberChild)]
 
 /-- 第 55 条输出：六款分阶段教育优待状态。 -/
 @[legal_model] structure Art55EducationResult where
@@ -651,7 +651,7 @@ theorem art55_child_tier_and_illness_differentiation (loc : Art55EnrollmentLocat
 /-- 第 56 条两类机构全集。 -/
 @[legal_model] def art56InstitutionsScope : LegalModel (List Art56CareInstitution) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 56, "1"⟩, "军人家属和烈士、因公牺牲军人、病故军人的遗属，符合规定条件申请在国家兴办的光荣院、优抚医院集中供养、住院治疗、短期疗养的，享受优先、优惠待遇；申请到公办养老机构养老的，同等条件下优先安排。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 56, "1"⟩, "军人家属和烈士、因公牺牲军人、病故军人的遗属，符合规定条件申请在国家兴办的光荣院、优抚医院集中供养、住院治疗、短期疗养的，享受优先、优惠待遇；申请到公办养老机构养老的，同等条件下优先安排。"⟩
     "第 56 条区分国家兴办的光荣院/优抚医院（符合规定条件享“优先、优惠”待遇）与公办养老机构（“同等条件下优先安排”，无“优惠”明文）。"
     "公办养老机构是否另设费用减免由地方政策另定，本模型忠实保留条文分化。"
     [.honorHomeOrPreferentialHospital, .publicEldercareInstitution]
@@ -719,7 +719,7 @@ theorem art56_care_iff (i : Art56CareInstitution) (f h e : FactStatus) :
 /-- 第 58 条致困原因全集。 -/
 @[legal_model] def art58CausesScope : LegalModel (List Art58HardshipCause) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 58, "1"⟩, "地方人民政府和军队单位对因自然灾害、意外事故、重大疾病等原因，基本生活出现严重困难的军人家庭，应当给予救助和慰问。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 58, "1"⟩, "地方人民政府和军队单位对因自然灾害、意外事故、重大疾病等原因，基本生活出现严重困难的军人家庭，应当给予救助和慰问。"⟩
     "地方人民政府和军队单位对因自然灾害、意外事故、重大疾病等原因致基本生活出现严重困难的军人家庭负有强制救助和慰问义务。"
     "“严重困难”及“等原因”的认定由民政、退役军人事务及军队有关救助标准核定。"
     [.naturalDisaster, .unexpectedAccident, .majorIllness, .otherQualifyingHardshipCause]
@@ -788,12 +788,12 @@ theorem art58_relief_duty_iff (f : FactStatus) (c : Art58HardshipCause) (o s : F
 @[legal_model] def art59AssistanceModel :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → Art59AssistanceResult) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 59, "1"⟩, "地方人民政府和军队单位对在未成年子女入学入托、老年人养老等方面遇到困难的军人家庭，应当给予必要的帮扶。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 59, "1"⟩, "地方人民政府和军队单位对在未成年子女入学入托、老年人养老等方面遇到困难的军人家庭，应当给予必要的帮扶。"⟩
     "地方人民政府和军队单位对在未成年子女入学入托、老年人养老或“等方面”其他领域遇到困难的军人家庭负强制帮扶义务；企业事业单位、社会组织及个人为困难军人家庭提供援助服务属国家鼓励支持而非强制义务。"
     "第 1 款“等方面”的其他生活困难类型与第 2 款“困难军人家庭”的困难认定均独立保留为三值外部输入，缺证保持 `.undetermined`，不将明列两项均否直接等同于一切困难均否。"
     (methods := [.literal, .systematic])
     (supporting := [
-      .related ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 59, "2"⟩, "国家鼓励和支持企业事业单位、社会组织和其他组织以及个人为困难军人家庭提供援助服务。"⟩
+      .related ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 59, "2"⟩, "国家鼓励和支持企业事业单位、社会组织和其他组织以及个人为困难军人家庭提供援助服务。"⟩
         "第 59 条第 2 款确立社会力量为困难军人家庭提供援助服务的国家鼓励与支持定位。"])
     art59EvaluateAssistance
 
@@ -847,7 +847,7 @@ theorem art59_hardship_boundary_counterexamples :
 @[legal_model] def art63LiabilityModel :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → Art63OfficialLiabilityResult) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 63, "1"⟩, "国家机关及其工作人员、军队单位及其工作人员违反本法规定，在军人地位和权益保障工作中滥用职权、玩忽职守、徇私舞弊的，由其所在单位、主管部门或者上级机关责令改正；对负有责任的领导人员和直接责任人员，依法给予处分。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 63, "1"⟩, "国家机关及其工作人员、军队单位及其工作人员违反本法规定，在军人地位和权益保障工作中滥用职权、玩忽职守、徇私舞弊的，由其所在单位、主管部门或者上级机关责令改正；对负有责任的领导人员和直接责任人员，依法给予处分。"⟩
     "国家机关或军队单位及其工作人员在保障工作中违反本法且存在滥用职权、玩忽职守、徇私舞弊三类情形之一的，由所在单位、主管部门或上级机关责令改正并对责任人员依法给予处分。"
     "构成犯罪时的刑事责任衔接由既有模块第 67 条第 2 款独立处理。"
     art63EvaluateLiability
@@ -891,7 +891,7 @@ theorem art63_liability_iff (s v a n p : FactStatus) :
 @[legal_model] def art64LiabilityModel :
     LegalModel (FactStatus → FactStatus → FactStatus → Art64OrgDefaultLiabilityResult) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 64, "1"⟩, "群团组织、企业事业单位、社会组织和其他组织违反本法规定，不履行优待义务的，由有关部门责令改正；对直接负责的主管人员和其他直接责任人员，依法给予处分。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 64, "1"⟩, "群团组织、企业事业单位、社会组织和其他组织违反本法规定，不履行优待义务的，由有关部门责令改正；对直接负责的主管人员和其他直接责任人员，依法给予处分。"⟩
     "四类组织违反本法不履行优待义务的，由有关部门责令改正；对适用处分范围的直接负责主管人员和其他直接责任人员依法给予处分。"
     "本条未就民营企业或社会组织中不适用政务/行政处分的人员另设“依法予以处理”兜底条款，模型忠实输出处分否定而不补写兜底措施，留待法学复核。"
     art64EvaluateLiability
@@ -924,7 +924,7 @@ theorem art64_liability_iff (o f s : FactStatus) :
 /-- 第 65 条主管执法部门全集。 -/
 @[legal_model] def art65DeptsScope : LegalModel (List Art65CompetentDept) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 65, "1"⟩, "违反本法规定，通过大众传播媒介或者其他方式，诋毁、贬损军人荣誉，侮辱、诽谤军人名誉，或者故意毁损、玷污军人的荣誉标识的，由公安、文化和旅游、新闻出版、电影、广播电视、网信或者其他有关主管部门依据各自的职权责令改正，并依法予以处理；造成精神损害的，受害人有权请求精神损害赔偿。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 65, "1"⟩, "违反本法规定，通过大众传播媒介或者其他方式，诋毁、贬损军人荣誉，侮辱、诽谤军人名誉，或者故意毁损、玷污军人的荣誉标识的，由公安、文化和旅游、新闻出版、电影、广播电视、网信或者其他有关主管部门依据各自的职权责令改正，并依法予以处理；造成精神损害的，受害人有权请求精神损害赔偿。"⟩
     "侵害军人荣誉、名誉或故意毁损玷污荣誉标识的，由七类法定主管部门依各自职权责令改正并依法处理；造成精神损害的，受害人另享精神损害赔偿请求权。"
     "须在各自职权范围内执法；精神损害赔偿以“造成精神损害”为独立附加要件。"
     [.publicSecurity, .cultureAndTourism, .pressAndPublication, .filmAuthority,
@@ -998,7 +998,7 @@ attribute [legal_auxiliary "用于验证第 70 条仅授权省/自治区/直辖�
 /-- 第 70 条三类省级授权主体全集。 -/
 @[legal_model] def art70RegionsScope : LegalModel (List Art70RegionLevel) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 70, "1"⟩, "省、自治区、直辖市可以结合本地实际情况，根据本法制定保障军人地位和权益的具体办法。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 70, "1"⟩, "省、自治区、直辖市可以结合本地实际情况，根据本法制定保障军人地位和权益的具体办法。"⟩
     "仅省、自治区、直辖市享有依据第 70 条结合本地实际制定具体办法的法定授权；设区的市级及以下不享有本条直接授权。"
     "具体立法主体（省级人大及其常委会或省级政府）依《立法法》核定。"
     [.province, .autonomousRegion, .municipalityDirectlyUnderCentralGov]
@@ -1050,7 +1050,7 @@ theorem art70_local_measures_iff (lv : Art70RegionLevel) (b : FactStatus) :
 /-- 第 71 条施行日期三态模型绑定。 -/
 @[legal_model] def art71InForceModel : LegalModel (Ymd × (Ymd → FactStatus)) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 71, "1"⟩, "本法自2021年8月1日起施行。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 71, "1"⟩, "本法自2021年8月1日起施行。"⟩
     "本法自 2021 年 8 月 1 日起施行；有效公历日期早于 2021-08-01 为尚未施行（否定），当日及之后为已施行（成立），非法公历日期保持未定。"
     "仅刻画整法文本生效时间起点，不替代个案溯及力或旧规范衔接规则。"
     (assumptions := ["采用公历 Ymd.valid 合法性校验与字典序日期比较 Ymd.lt。"])
@@ -1074,5 +1074,471 @@ example :
     art71InForceOn ⟨2021, 7, 31⟩ = .negated ∧
     art71InForceOn ⟨2021, 8, 1⟩ = .established ∧
     art71InForceOn ⟨2021, 2, 29⟩ = .undetermined := by decide
+
+/-! ## NormVerify 规范对照与逐字条文覆盖（第 45–47、49、51、54–56、63–65、70–71 条；第 58–59 条已由 `FamilyHardship` 模块完成投影对齐） -/
+
+/-- 本模块 NormVerify 规范条文条款标记（对应 `cn_04_075` 核对项）。 -/
+@[legal_model, legal_non_action] inductive PreferentialCareAndLiabilityNormClause where
+  | art45p1
+  | art45p2
+  | art46p1r1
+  | art46p1r2
+  | art47p1
+  | art49p1
+  | art49p2
+  | art51p1r1
+  | art51p1r2
+  | art51p2
+  | art51p3
+  | art54p1r1
+  | art54p1r2
+  | art55p1r1
+  | art55p1r2
+  | art55p2
+  | art55p3r1
+  | art55p3r2
+  | art55p4r1
+  | art55p4r2
+  | art55p5
+  | art55p6
+  | art56p1r1
+  | art56p1r2
+  | art63p1
+  | art64p1
+  | art65p1r1
+  | art65p1r2
+  | art70p1
+  | art71p1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nv_art45p1_model : LegalModel (List PreferentialCareAndLiabilityNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 45, "1"⟩, "国家和社会尊重军人、军人家庭为国防和军队建设做出的奉献和牺牲，优待军人、军人家属，抚恤优待烈士、因公牺牲军人、病故军人的遗属，保障残疾军人的生活。"⟩
+    "第 45 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 45 条第 1 款本项规范记录。"
+    [.art45p1]
+
+@[legal_model] def nv_art45p1_mapping : LegalModel.EnumerationMapping nv_art45p1_model :=
+  nv_art45p1_model.mapSingleExplicit "国家和社会尊重军人、军人家庭为国防和军队建设做出的奉献和牺牲，优待军人、军人家属，抚恤优待烈士、因公牺牲军人、病故军人的遗属，保障残疾军人的生活" [.art45p1]
+
+@[norm_projection] def nv_art45p1_projection : LegalModel.EnumerationProjection nv_art45p1_model :=
+  nv_art45p1_mapping.statement .purpose "国家和社会"
+    (decode := nv_art45p1_mapping.decodeExact "尊重军人、军人家庭为国防和军队建设做出的奉献和牺牲，优待军人、军人家属，抚恤优待烈士、因公牺牲军人、病故军人的遗属，保障残疾军人的生活" "国家和社会尊重军人、军人家庭为国防和军队建设做出的奉献和牺牲，优待军人、军人家属，抚恤优待烈士、因公牺牲军人、病故军人的遗属，保障残疾军人的生活")
+
+@[legal_model] def nv_art45p2_model : LegalModel (List PreferentialCareAndLiabilityNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 45, "2"⟩, "国家建立抚恤优待保障体系，合理确定抚恤优待标准，逐步提高抚恤优待水平。"⟩
+    "第 45 条第 2 款规范条文与结构化投影对照。"
+    "仅核对第 45 条第 2 款本项规范记录。"
+    [.art45p2]
+
+@[legal_model] def nv_art45p2_mapping : LegalModel.EnumerationMapping nv_art45p2_model :=
+  nv_art45p2_model.mapSingleExplicit "国家建立抚恤优待保障体系，合理确定抚恤优待标准，逐步提高抚恤优待水平" [.art45p2]
+
+@[norm_projection] def nv_art45p2_projection : LegalModel.EnumerationProjection nv_art45p2_model :=
+  nv_art45p2_mapping.statement .purpose "国家"
+    (decode := nv_art45p2_mapping.decodeExact "建立抚恤优待保障体系，合理确定抚恤优待标准，逐步提高抚恤优待水平" "国家建立抚恤优待保障体系，合理确定抚恤优待标准，逐步提高抚恤优待水平")
+
+@[legal_model] def nv_art46p1r1_model : LegalModel (List PreferentialCareAndLiabilityNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 46, "1"⟩, "军人家属凭有关部门制发的证件享受法律法规规定的优待保障。"⟩
+    "第 46 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 46 条第 1 款本项规范记录。"
+    [.art46p1r1]
+
+@[legal_model] def nv_art46p1r1_mapping : LegalModel.EnumerationMapping nv_art46p1r1_model :=
+  nv_art46p1r1_model.mapSingleExplicit "军人家属凭有关部门制发的证件享受法律法规规定的优待保障" [.art46p1r1]
+
+@[norm_projection] def nv_art46p1r1_projection : LegalModel.EnumerationProjection nv_art46p1r1_model :=
+  nv_art46p1r1_mapping.statement .right "军人家属"
+    (decode := nv_art46p1r1_mapping.decodeExact "凭有关部门制发的证件享受法律法规规定的优待保障" "军人家属凭有关部门制发的证件享受法律法规规定的优待保障")
+    (prerequisites := ["凭有关部门制发的证件"])
+
+@[legal_model] def nv_art46p1r2_model : LegalModel (List PreferentialCareAndLiabilityNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 46, "1"⟩, "具体办法由国务院和中央军事委员会有关部门制定。"⟩
+    "第 46 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 46 条第 1 款本项规范记录。"
+    [.art46p1r2]
+
+@[legal_model] def nv_art46p1r2_mapping : LegalModel.EnumerationMapping nv_art46p1r2_model :=
+  nv_art46p1r2_model.mapSingleExplicit "具体办法由国务院和中央军事委员会有关部门制定" [.art46p1r2]
+
+@[norm_projection] def nv_art46p1r2_projection : LegalModel.EnumerationProjection nv_art46p1r2_model :=
+  nv_art46p1r2_mapping.statement .procedure "国务院和中央军事委员会有关部门"
+    (decode := nv_art46p1r2_mapping.decodeExact "制定具体办法" "具体办法由国务院和中央军事委员会有关部门制定")
+
+@[legal_model] def nv_art47p1_model : LegalModel (List PreferentialCareAndLiabilityNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 47, "1"⟩, "各级人民政府应当保障抚恤优待对象享受公民普惠待遇，同时享受相应的抚恤优待待遇。"⟩
+    "第 47 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 47 条第 1 款本项规范记录。"
+    [.art47p1]
+
+@[legal_model] def nv_art47p1_mapping : LegalModel.EnumerationMapping nv_art47p1_model :=
+  nv_art47p1_model.mapSingleExplicit "各级人民政府应当保障抚恤优待对象享受公民普惠待遇，同时享受相应的抚恤优待待遇" [.art47p1]
+
+@[norm_projection] def nv_art47p1_projection : LegalModel.EnumerationProjection nv_art47p1_model :=
+  nv_art47p1_mapping.statement .duty "各级人民政府"
+    (decode := nv_art47p1_mapping.decodeExact "保障抚恤优待对象享受公民普惠待遇，同时享受相应的抚恤优待待遇" "各级人民政府应当保障抚恤优待对象享受公民普惠待遇，同时享受相应的抚恤优待待遇")
+
+@[legal_model] def nv_art49p1_model : LegalModel (List PreferentialCareAndLiabilityNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 49, "1"⟩, "国家实行军人残疾抚恤制度。"⟩
+    "第 49 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 49 条第 1 款本项规范记录。"
+    [.art49p1]
+
+@[legal_model] def nv_art49p1_mapping : LegalModel.EnumerationMapping nv_art49p1_model :=
+  nv_art49p1_model.mapSingleExplicit "国家实行军人残疾抚恤制度" [.art49p1]
+
+@[norm_projection] def nv_art49p1_projection : LegalModel.EnumerationProjection nv_art49p1_model :=
+  nv_art49p1_mapping.statement .purpose "国家"
+    (decode := nv_art49p1_mapping.decodeExact "实行军人残疾抚恤制度" "国家实行军人残疾抚恤制度")
+
+@[legal_model] def nv_art49p2_model : LegalModel (List PreferentialCareAndLiabilityNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 49, "2"⟩, "军人因战、因公、因病致残的，按照国家有关规定评定残疾等级并颁发证件，享受残疾抚恤金和其他待遇，符合规定条件的以安排工作、供养、退休等方式妥善安置。"⟩
+    "第 49 条第 2 款逐字条文覆盖（保留上游差异不予投影）。"
+    "上游结构化记录遗漏关键法定限定词“按照国家有关规定”，仅作逐字条文覆盖不予投影认证。"
+    [.art49p2]
+
+@[legal_model] def nv_art49p2_mapping : LegalModel.EnumerationMapping nv_art49p2_model :=
+  nv_art49p2_model.mapSingleExplicit "军人因战、因公、因病致残的，按照国家有关规定评定残疾等级并颁发证件，享受残疾抚恤金和其他待遇，符合规定条件的以安排工作、供养、退休等方式妥善安置" [.art49p2]
+
+@[legal_model] def nv_art51p1r1_model : LegalModel (List PreferentialCareAndLiabilityNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 51, "1"⟩, "公立医疗机构应当为军人就医提供优待服务。"⟩
+    "第 51 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 51 条第 1 款本项规范记录。"
+    [.art51p1r1]
+
+@[legal_model] def nv_art51p1r1_mapping : LegalModel.EnumerationMapping nv_art51p1r1_model :=
+  nv_art51p1r1_model.mapSingleExplicit "公立医疗机构应当为军人就医提供优待服务" [.art51p1r1]
+
+@[norm_projection] def nv_art51p1r1_projection : LegalModel.EnumerationProjection nv_art51p1r1_model :=
+  nv_art51p1r1_mapping.statement .duty "公立医疗机构"
+    (decode := nv_art51p1r1_mapping.decodeExact "为军人就医提供优待服务" "公立医疗机构应当为军人就医提供优待服务")
+
+@[legal_model] def nv_art51p1r2_model : LegalModel (List PreferentialCareAndLiabilityNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 51, "1"⟩, "军人家属和烈士、因公牺牲军人、病故军人的遗属，在军队医疗机构和公立医疗机构就医享受医疗优待。"⟩
+    "第 51 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 51 条第 1 款本项规范记录。"
+    [.art51p1r2]
+
+@[legal_model] def nv_art51p1r2_mapping : LegalModel.EnumerationMapping nv_art51p1r2_model :=
+  nv_art51p1r2_model.mapSingleExplicit "军人家属和烈士、因公牺牲军人、病故军人的遗属，在军队医疗机构和公立医疗机构就医享受医疗优待" [.art51p1r2]
+
+@[norm_projection] def nv_art51p1r2_projection : LegalModel.EnumerationProjection nv_art51p1r2_model :=
+  nv_art51p1r2_mapping.statement .right "军人家属和烈士、因公牺牲军人、病故军人的遗属"
+    (decode := nv_art51p1r2_mapping.decodeExact "在军队医疗机构和公立医疗机构就医享受医疗优待" "军人家属和烈士、因公牺牲军人、病故军人的遗属，在军队医疗机构和公立医疗机构就医享受医疗优待")
+
+@[legal_model] def nv_art51p2_model : LegalModel (List PreferentialCareAndLiabilityNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 51, "2"⟩, "国家鼓励民营医疗机构为军人、军人家属和烈士、因公牺牲军人、病故军人的遗属就医提供优待服务。"⟩
+    "第 51 条第 2 款规范条文与结构化投影对照。"
+    "仅核对第 51 条第 2 款本项规范记录。"
+    [.art51p2]
+
+@[legal_model] def nv_art51p2_mapping : LegalModel.EnumerationMapping nv_art51p2_model :=
+  nv_art51p2_model.mapSingleExplicit "国家鼓励民营医疗机构为军人、军人家属和烈士、因公牺牲军人、病故军人的遗属就医提供优待服务" [.art51p2]
+
+@[norm_projection] def nv_art51p2_projection : LegalModel.EnumerationProjection nv_art51p2_model :=
+  nv_art51p2_mapping.statement .purpose "国家"
+    (decode := nv_art51p2_mapping.decodeExact "鼓励民营医疗机构为军人、军人家属和烈士、因公牺牲军人、病故军人的遗属就医提供优待服务" "国家鼓励民营医疗机构为军人、军人家属和烈士、因公牺牲军人、病故军人的遗属就医提供优待服务")
+
+@[legal_model] def nv_art51p3_model : LegalModel (List PreferentialCareAndLiabilityNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 51, "3"⟩, "国家和社会对残疾军人的医疗依法给予特别保障。"⟩
+    "第 51 条第 3 款规范条文与结构化投影对照。"
+    "仅核对第 51 条第 3 款本项规范记录。"
+    [.art51p3]
+
+@[legal_model] def nv_art51p3_mapping : LegalModel.EnumerationMapping nv_art51p3_model :=
+  nv_art51p3_model.mapSingleExplicit "国家和社会对残疾军人的医疗依法给予特别保障" [.art51p3]
+
+@[norm_projection] def nv_art51p3_projection : LegalModel.EnumerationProjection nv_art51p3_model :=
+  nv_art51p3_mapping.statement .purpose "国家和社会"
+    (decode := nv_art51p3_mapping.decodeExact "对残疾军人的医疗依法给予特别保障" "国家和社会对残疾军人的医疗依法给予特别保障")
+
+@[legal_model] def nv_art54p1r1_model : LegalModel (List PreferentialCareAndLiabilityNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 54, "1"⟩, "国家鼓励和扶持军人配偶自主就业、自主创业。"⟩
+    "第 54 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 54 条第 1 款本项规范记录。"
+    [.art54p1r1]
+
+@[legal_model] def nv_art54p1r1_mapping : LegalModel.EnumerationMapping nv_art54p1r1_model :=
+  nv_art54p1r1_model.mapSingleExplicit "国家鼓励和扶持军人配偶自主就业、自主创业" [.art54p1r1]
+
+@[norm_projection] def nv_art54p1r1_projection : LegalModel.EnumerationProjection nv_art54p1r1_model :=
+  nv_art54p1r1_mapping.statement .purpose "国家"
+    (decode := nv_art54p1r1_mapping.decodeExact "鼓励和扶持军人配偶自主就业、自主创业" "国家鼓励和扶持军人配偶自主就业、自主创业")
+
+@[legal_model] def nv_art54p1r2_model : LegalModel (List PreferentialCareAndLiabilityNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 54, "1"⟩, "军人配偶从事个体经营的，按照国家有关优惠政策给予支持。"⟩
+    "第 54 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 54 条第 1 款本项规范记录。"
+    [.art54p1r2]
+
+@[legal_model] def nv_art54p1r2_mapping : LegalModel.EnumerationMapping nv_art54p1r2_model :=
+  nv_art54p1r2_model.mapSingleExplicit "军人配偶从事个体经营的，按照国家有关优惠政策给予支持" [.art54p1r2]
+
+@[norm_projection] def nv_art54p1r2_projection : LegalModel.EnumerationProjection nv_art54p1r2_model :=
+  nv_art54p1r2_mapping.statement .right "从事个体经营的军人配偶"
+    (decode := nv_art54p1r2_mapping.decodeExact "按照国家有关优惠政策给予支持" "军人配偶从事个体经营的，按照国家有关优惠政策给予支持")
+    (prerequisites := ["军人配偶从事个体经营"])
+
+@[legal_model] def nv_art55p1r1_model : LegalModel (List PreferentialCareAndLiabilityNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 55, "1"⟩, "国家对军人子女予以教育优待。"⟩
+    "第 55 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 55 条第 1 款本项规范记录。"
+    [.art55p1r1]
+
+@[legal_model] def nv_art55p1r1_mapping : LegalModel.EnumerationMapping nv_art55p1r1_model :=
+  nv_art55p1r1_model.mapSingleExplicit "国家对军人子女予以教育优待" [.art55p1r1]
+
+@[norm_projection] def nv_art55p1r1_projection : LegalModel.EnumerationProjection nv_art55p1r1_model :=
+  nv_art55p1r1_mapping.statement .purpose "国家"
+    (decode := nv_art55p1r1_mapping.decodeExact "对军人子女予以教育优待" "国家对军人子女予以教育优待")
+
+@[legal_model] def nv_art55p1r2_model : LegalModel (List PreferentialCareAndLiabilityNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 55, "1"⟩, "地方各级人民政府及其有关部门应当为军人子女提供当地优质教育资源，创造接受良好教育的条件。"⟩
+    "第 55 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 55 条第 1 款本项规范记录。"
+    [.art55p1r2]
+
+@[legal_model] def nv_art55p1r2_mapping : LegalModel.EnumerationMapping nv_art55p1r2_model :=
+  nv_art55p1r2_model.mapSingleExplicit "地方各级人民政府及其有关部门应当为军人子女提供当地优质教育资源，创造接受良好教育的条件" [.art55p1r2]
+
+@[norm_projection] def nv_art55p1r2_projection : LegalModel.EnumerationProjection nv_art55p1r2_model :=
+  nv_art55p1r2_mapping.statement .duty "地方各级人民政府及其有关部门"
+    (decode := nv_art55p1r2_mapping.decodeExact "为军人子女提供当地优质教育资源，创造接受良好教育的条件" "地方各级人民政府及其有关部门应当为军人子女提供当地优质教育资源，创造接受良好教育的条件")
+
+@[legal_model] def nv_art55p2_model : LegalModel (List PreferentialCareAndLiabilityNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 55, "2"⟩, "军人子女入读公办义务教育阶段学校和普惠性幼儿园，可以在本人、父母、祖父母、外祖父母或者其他法定监护人户籍所在地，或者父母居住地、部队驻地入学，享受当地军人子女教育优待政策。"⟩
+    "第 55 条第 2 款规范条文与结构化投影对照。"
+    "仅核对第 55 条第 2 款本项规范记录。"
+    [.art55p2]
+
+@[legal_model] def nv_art55p2_mapping : LegalModel.EnumerationMapping nv_art55p2_model :=
+  nv_art55p2_model.mapSingleExplicit "军人子女入读公办义务教育阶段学校和普惠性幼儿园，可以在本人、父母、祖父母、外祖父母或者其他法定监护人户籍所在地，或者父母居住地、部队驻地入学，享受当地军人子女教育优待政策" [.art55p2]
+
+@[norm_projection] def nv_art55p2_projection : LegalModel.EnumerationProjection nv_art55p2_model :=
+  nv_art55p2_mapping.statement .permission "军人子女"
+    (decode := nv_art55p2_mapping.decodeExact "可以在本人、父母、祖父母、外祖父母或者其他法定监护人户籍所在地，或者父母居住地、部队驻地入学，享受当地军人子女教育优待政策" "军人子女入读公办义务教育阶段学校和普惠性幼儿园，可以在本人、父母、祖父母、外祖父母或者其他法定监护人户籍所在地，或者父母居住地、部队驻地入学，享受当地军人子女教育优待政策")
+    (prerequisites := ["入读公办义务教育阶段学校和普惠性幼儿园"])
+
+@[legal_model] def nv_art55p3r1_model : LegalModel (List PreferentialCareAndLiabilityNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 55, "3"⟩, "军人子女报考普通高中、中等职业学校，同等条件下优先录取；"⟩
+    "第 55 条第 3 款规范条文与结构化投影对照。"
+    "仅核对第 55 条第 3 款本项规范记录。"
+    [.art55p3r1]
+
+@[legal_model] def nv_art55p3r1_mapping : LegalModel.EnumerationMapping nv_art55p3r1_model :=
+  nv_art55p3r1_model.mapSingleExplicit "军人子女报考普通高中、中等职业学校，同等条件下优先录取" [.art55p3r1]
+
+@[norm_projection] def nv_art55p3r1_projection : LegalModel.EnumerationProjection nv_art55p3r1_model :=
+  nv_art55p3r1_mapping.statement .right "军人子女"
+    (decode := nv_art55p3r1_mapping.decodeExact "同等条件下优先录取" "军人子女报考普通高中、中等职业学校，同等条件下优先录取")
+    (prerequisites := ["报考普通高中、中等职业学校"])
+
+@[legal_model] def nv_art55p3r2_model : LegalModel (List PreferentialCareAndLiabilityNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 55, "3"⟩, "烈士、因公牺牲军人的子女和符合规定条件的军人子女，按照当地军人子女教育优待政策享受录取等方面的优待。"⟩
+    "第 55 条第 3 款规范条文与结构化投影对照。"
+    "仅核对第 55 条第 3 款本项规范记录。"
+    [.art55p3r2]
+
+@[legal_model] def nv_art55p3r2_mapping : LegalModel.EnumerationMapping nv_art55p3r2_model :=
+  nv_art55p3r2_model.mapSingleExplicit "烈士、因公牺牲军人的子女和符合规定条件的军人子女，按照当地军人子女教育优待政策享受录取等方面的优待" [.art55p3r2]
+
+@[norm_projection] def nv_art55p3r2_projection : LegalModel.EnumerationProjection nv_art55p3r2_model :=
+  nv_art55p3r2_mapping.statement .right "烈士、因公牺牲军人的子女和符合规定条件的军人子女"
+    (decode := nv_art55p3r2_mapping.decodeExact "按照当地军人子女教育优待政策享受录取等方面的优待" "烈士、因公牺牲军人的子女和符合规定条件的军人子女，按照当地军人子女教育优待政策享受录取等方面的优待")
+    (prerequisites := ["报考普通高中、中等职业学校"])
+
+@[legal_model] def nv_art55p4r1_model : LegalModel (List PreferentialCareAndLiabilityNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 55, "4"⟩, "因公牺牲军人的子女和符合规定条件的军人子女报考高等学校，按照国家有关规定优先录取；"⟩
+    "第 55 条第 4 款规范条文与结构化投影对照。"
+    "仅核对第 55 条第 4 款本项规范记录。"
+    [.art55p4r1]
+
+@[legal_model] def nv_art55p4r1_mapping : LegalModel.EnumerationMapping nv_art55p4r1_model :=
+  nv_art55p4r1_model.mapSingleExplicit "因公牺牲军人的子女和符合规定条件的军人子女报考高等学校，按照国家有关规定优先录取" [.art55p4r1]
+
+@[norm_projection] def nv_art55p4r1_projection : LegalModel.EnumerationProjection nv_art55p4r1_model :=
+  nv_art55p4r1_mapping.statement .right "因公牺牲军人的子女和符合规定条件的军人子女"
+    (decode := nv_art55p4r1_mapping.decodeExact "按照国家有关规定优先录取" "因公牺牲军人的子女和符合规定条件的军人子女报考高等学校，按照国家有关规定优先录取")
+    (prerequisites := ["报考高等学校"])
+
+@[legal_model] def nv_art55p4r2_model : LegalModel (List PreferentialCareAndLiabilityNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 55, "4"⟩, "烈士子女享受加分等优待。"⟩
+    "第 55 条第 4 款规范条文与结构化投影对照。"
+    "仅核对第 55 条第 4 款本项规范记录。"
+    [.art55p4r2]
+
+@[legal_model] def nv_art55p4r2_mapping : LegalModel.EnumerationMapping nv_art55p4r2_model :=
+  nv_art55p4r2_model.mapSingleExplicit "烈士子女享受加分等优待" [.art55p4r2]
+
+@[norm_projection] def nv_art55p4r2_projection : LegalModel.EnumerationProjection nv_art55p4r2_model :=
+  nv_art55p4r2_mapping.statement .right "烈士子女"
+    (decode := nv_art55p4r2_mapping.decodeExact "享受加分等优待" "烈士子女享受加分等优待")
+    (prerequisites := ["报考高等学校"])
+
+@[legal_model] def nv_art55p5_model : LegalModel (List PreferentialCareAndLiabilityNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 55, "5"⟩, "烈士子女和符合规定条件的军人子女按照规定享受奖学金、助学金和有关费用免除等学生资助政策。"⟩
+    "第 55 条第 5 款规范条文与结构化投影对照。"
+    "仅核对第 55 条第 5 款本项规范记录。"
+    [.art55p5]
+
+@[legal_model] def nv_art55p5_mapping : LegalModel.EnumerationMapping nv_art55p5_model :=
+  nv_art55p5_model.mapSingleExplicit "烈士子女和符合规定条件的军人子女按照规定享受奖学金、助学金和有关费用免除等学生资助政策" [.art55p5]
+
+@[norm_projection] def nv_art55p5_projection : LegalModel.EnumerationProjection nv_art55p5_model :=
+  nv_art55p5_mapping.statement .right "烈士子女和符合规定条件的军人子女"
+    (decode := nv_art55p5_mapping.decodeExact "按照规定享受奖学金、助学金和有关费用免除等学生资助政策" "烈士子女和符合规定条件的军人子女按照规定享受奖学金、助学金和有关费用免除等学生资助政策")
+
+@[legal_model] def nv_art55p6_model : LegalModel (List PreferentialCareAndLiabilityNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 55, "6"⟩, "国家鼓励和扶持具备条件的民办学校，为军人子女和烈士、因公牺牲军人的子女提供教育优待。"⟩
+    "第 55 条第 6 款规范条文与结构化投影对照。"
+    "仅核对第 55 条第 6 款本项规范记录。"
+    [.art55p6]
+
+@[legal_model] def nv_art55p6_mapping : LegalModel.EnumerationMapping nv_art55p6_model :=
+  nv_art55p6_model.mapSingleExplicit "国家鼓励和扶持具备条件的民办学校，为军人子女和烈士、因公牺牲军人的子女提供教育优待" [.art55p6]
+
+@[norm_projection] def nv_art55p6_projection : LegalModel.EnumerationProjection nv_art55p6_model :=
+  nv_art55p6_mapping.statement .purpose "国家"
+    (decode := nv_art55p6_mapping.decodeExact "鼓励和扶持具备条件的民办学校，为军人子女和烈士、因公牺牲军人的子女提供教育优待" "国家鼓励和扶持具备条件的民办学校，为军人子女和烈士、因公牺牲军人的子女提供教育优待")
+
+@[legal_model] def nv_art56p1r1_model : LegalModel (List PreferentialCareAndLiabilityNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 56, "1"⟩, "军人家属和烈士、因公牺牲军人、病故军人的遗属，符合规定条件申请在国家兴办的光荣院、优抚医院集中供养、住院治疗、短期疗养的，享受优先、优惠待遇；"⟩
+    "第 56 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 56 条第 1 款本项规范记录。"
+    [.art56p1r1]
+
+@[legal_model] def nv_art56p1r1_mapping : LegalModel.EnumerationMapping nv_art56p1r1_model :=
+  nv_art56p1r1_model.mapSingleExplicit "军人家属和烈士、因公牺牲军人、病故军人的遗属，符合规定条件申请在国家兴办的光荣院、优抚医院集中供养、住院治疗、短期疗养的，享受优先、优惠待遇" [.art56p1r1]
+
+@[norm_projection] def nv_art56p1r1_projection : LegalModel.EnumerationProjection nv_art56p1r1_model :=
+  nv_art56p1r1_mapping.statement .right "军人家属和烈士、因公牺牲军人、病故军人的遗属"
+    (decode := nv_art56p1r1_mapping.decodeExact "享受优先、优惠待遇" "军人家属和烈士、因公牺牲军人、病故军人的遗属，符合规定条件申请在国家兴办的光荣院、优抚医院集中供养、住院治疗、短期疗养的，享受优先、优惠待遇")
+    (prerequisites := ["符合规定条件申请在国家兴办的光荣院、优抚医院集中供养、住院治疗、短期疗养"])
+
+@[legal_model] def nv_art56p1r2_model : LegalModel (List PreferentialCareAndLiabilityNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 56, "1"⟩, "申请到公办养老机构养老的，同等条件下优先安排。"⟩
+    "第 56 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 56 条第 1 款本项规范记录。"
+    [.art56p1r2]
+
+@[legal_model] def nv_art56p1r2_mapping : LegalModel.EnumerationMapping nv_art56p1r2_model :=
+  nv_art56p1r2_model.mapSingleExplicit "申请到公办养老机构养老的，同等条件下优先安排" [.art56p1r2]
+
+@[norm_projection] def nv_art56p1r2_projection : LegalModel.EnumerationProjection nv_art56p1r2_model :=
+  nv_art56p1r2_mapping.statement .right "军人家属和烈士、因公牺牲军人、病故军人的遗属"
+    (decode := nv_art56p1r2_mapping.decodeExact "同等条件下优先安排" "申请到公办养老机构养老的，同等条件下优先安排")
+    (prerequisites := ["申请到公办养老机构养老"])
+
+@[legal_model] def nv_art63p1_model : LegalModel (List PreferentialCareAndLiabilityNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 63, "1"⟩, "国家机关及其工作人员、军队单位及其工作人员违反本法规定，在军人地位和权益保障工作中滥用职权、玩忽职守、徇私舞弊的，由其所在单位、主管部门或者上级机关责令改正；对负有责任的领导人员和直接责任人员，依法给予处分。"⟩
+    "第 63 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 63 条第 1 款本项规范记录。"
+    [.art63p1]
+
+@[legal_model] def nv_art63p1_mapping : LegalModel.EnumerationMapping nv_art63p1_model :=
+  nv_art63p1_model.mapSingleExplicit "国家机关及其工作人员、军队单位及其工作人员违反本法规定，在军人地位和权益保障工作中滥用职权、玩忽职守、徇私舞弊的，由其所在单位、主管部门或者上级机关责令改正；对负有责任的领导人员和直接责任人员，依法给予处分" [.art63p1]
+
+@[norm_projection] def nv_art63p1_projection : LegalModel.EnumerationProjection nv_art63p1_model :=
+  nv_art63p1_mapping.statement .penalty "国家机关及其工作人员、军队单位及其工作人员"
+    (decode := nv_art63p1_mapping.decodeExact "由所在单位、主管部门或者上级机关责令改正；对负有责任的领导人员和直接责任人员依法给予处分" "国家机关及其工作人员、军队单位及其工作人员违反本法规定，在军人地位和权益保障工作中滥用职权、玩忽职守、徇私舞弊的，由其所在单位、主管部门或者上级机关责令改正；对负有责任的领导人员和直接责任人员，依法给予处分")
+    (prerequisites := ["违反本法规定，在军人地位和权益保障工作中滥用职权、玩忽职守、徇私舞弊"])
+
+@[legal_model] def nv_art64p1_model : LegalModel (List PreferentialCareAndLiabilityNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 64, "1"⟩, "群团组织、企业事业单位、社会组织和其他组织违反本法规定，不履行优待义务的，由有关部门责令改正；对直接负责的主管人员和其他直接责任人员，依法给予处分。"⟩
+    "第 64 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 64 条第 1 款本项规范记录。"
+    [.art64p1]
+
+@[legal_model] def nv_art64p1_mapping : LegalModel.EnumerationMapping nv_art64p1_model :=
+  nv_art64p1_model.mapSingleExplicit "群团组织、企业事业单位、社会组织和其他组织违反本法规定，不履行优待义务的，由有关部门责令改正；对直接负责的主管人员和其他直接责任人员，依法给予处分" [.art64p1]
+
+@[norm_projection] def nv_art64p1_projection : LegalModel.EnumerationProjection nv_art64p1_model :=
+  nv_art64p1_mapping.statement .penalty "群团组织、企业事业单位、社会组织和其他组织"
+    (decode := nv_art64p1_mapping.decodeExact "由有关部门责令改正；对直接负责的主管人员和其他直接责任人员依法给予处分" "群团组织、企业事业单位、社会组织和其他组织违反本法规定，不履行优待义务的，由有关部门责令改正；对直接负责的主管人员和其他直接责任人员，依法给予处分")
+    (prerequisites := ["违反本法规定，不履行优待义务"])
+
+@[legal_model] def nv_art65p1r1_model : LegalModel (List PreferentialCareAndLiabilityNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 65, "1"⟩, "违反本法规定，通过大众传播媒介或者其他方式，诋毁、贬损军人荣誉，侮辱、诽谤军人名誉，或者故意毁损、玷污军人的荣誉标识的，由公安、文化和旅游、新闻出版、电影、广播电视、网信或者其他有关主管部门依据各自的职权责令改正，并依法予以处理"⟩
+    "第 65 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 65 条第 1 款本项规范记录。"
+    [.art65p1r1]
+
+@[legal_model] def nv_art65p1r1_mapping : LegalModel.EnumerationMapping nv_art65p1r1_model :=
+  nv_art65p1r1_model.mapSingleExplicit "违反本法规定，通过大众传播媒介或者其他方式，诋毁、贬损军人荣誉，侮辱、诽谤军人名誉，或者故意毁损、玷污军人的荣誉标识的，由公安、文化和旅游、新闻出版、电影、广播电视、网信或者其他有关主管部门依据各自的职权责令改正，并依法予以处理" [.art65p1r1]
+
+@[norm_projection] def nv_art65p1r1_projection : LegalModel.EnumerationProjection nv_art65p1r1_model :=
+  nv_art65p1r1_mapping.statement .penalty "公安、文化和旅游、新闻出版、电影、广播电视、网信或者其他有关主管部门"
+    (decode := nv_art65p1r1_mapping.decodeExact "依据各自的职权责令改正，并依法予以处理" "违反本法规定，通过大众传播媒介或者其他方式，诋毁、贬损军人荣誉，侮辱、诽谤军人名誉，或者故意毁损、玷污军人的荣誉标识的，由公安、文化和旅游、新闻出版、电影、广播电视、网信或者其他有关主管部门依据各自的职权责令改正，并依法予以处理")
+    (prerequisites := ["违反本法规定，通过大众传播媒介或者其他方式，诋毁、贬损军人荣誉，侮辱、诽谤军人名誉，或者故意毁损、玷污军人的荣誉标识"])
+
+@[legal_model] def nv_art65p1r2_model : LegalModel (List PreferentialCareAndLiabilityNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 65, "1"⟩, "造成精神损害的，受害人有权请求精神损害赔偿。"⟩
+    "第 65 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 65 条第 1 款本项规范记录。"
+    [.art65p1r2]
+
+@[legal_model] def nv_art65p1r2_mapping : LegalModel.EnumerationMapping nv_art65p1r2_model :=
+  nv_art65p1r2_model.mapSingleExplicit "造成精神损害的，受害人有权请求精神损害赔偿" [.art65p1r2]
+
+@[norm_projection] def nv_art65p1r2_projection : LegalModel.EnumerationProjection nv_art65p1r2_model :=
+  nv_art65p1r2_mapping.statement .right "受害人"
+    (decode := nv_art65p1r2_mapping.decodeExact "请求精神损害赔偿" "造成精神损害的，受害人有权请求精神损害赔偿")
+    (prerequisites := ["造成精神损害"])
+
+@[legal_model] def nv_art70p1_model : LegalModel (List PreferentialCareAndLiabilityNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 70, "1"⟩, "省、自治区、直辖市可以结合本地实际情况，根据本法制定保障军人地位和权益的具体办法。"⟩
+    "第 70 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 70 条第 1 款本项规范记录。"
+    [.art70p1]
+
+@[legal_model] def nv_art70p1_mapping : LegalModel.EnumerationMapping nv_art70p1_model :=
+  nv_art70p1_model.mapSingleExplicit "省、自治区、直辖市可以结合本地实际情况，根据本法制定保障军人地位和权益的具体办法" [.art70p1]
+
+@[norm_projection] def nv_art70p1_projection : LegalModel.EnumerationProjection nv_art70p1_model :=
+  nv_art70p1_mapping.statement .permission "省、自治区、直辖市"
+    (decode := nv_art70p1_mapping.decodeExact "结合本地实际情况，根据本法制定保障军人地位和权益的具体办法" "省、自治区、直辖市可以结合本地实际情况，根据本法制定保障军人地位和权益的具体办法")
+
+@[legal_model] def nv_art71p1_model : LegalModel (List PreferentialCareAndLiabilityNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 71, "1"⟩, "本法自2021年8月1日起施行。"⟩
+    "第 71 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 71 条第 1 款本项规范记录。"
+    [.art71p1]
+
+@[legal_model] def nv_art71p1_mapping : LegalModel.EnumerationMapping nv_art71p1_model :=
+  nv_art71p1_model.mapSingleExplicit "本法自2021年8月1日起施行" [.art71p1]
+
+@[norm_projection] def nv_art71p1_projection : LegalModel.EnumerationProjection nv_art71p1_model :=
+  nv_art71p1_mapping.statement .effect "本法"
+    (decode := nv_art71p1_mapping.decodeExact "自2021年8月1日起施行" "本法自2021年8月1日起施行")
+    (proceduralTiming := some "2021年8月1日")
 
 end CnLaw.Semantics.Administrative.ServicememberStatusFull.PreferentialCareAndLiability
