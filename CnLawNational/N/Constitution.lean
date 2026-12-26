@@ -3,7 +3,7 @@ import CnLawNational.N.Helpers
 import CnLawNational.N.Constitution.S001
 
 /-!
-# CnLawNational.N.Constitution — 宪法部门 Layer-2 规范语义层汇总（1 部法律，289 款，417 条规范）
+# CnLawNational.N.Constitution — 宪法部门 Layer-2 规范语义层汇总（1 部法律，289 款，419 条规范）
 -/
 
 namespace CnLawNational.N.Constitution
@@ -19,7 +19,7 @@ theorem total_items : deptItems = 289 := by
   unfold deptItems
   simp only [CnLawNational.N.Constitution.S001.item_count]
 
-theorem total_norms : deptNorms = 417 := by
+theorem total_norms : deptNorms = 419 := by
   unfold deptNorms
   simp only [CnLawNational.N.Constitution.S001.norm_count]
 

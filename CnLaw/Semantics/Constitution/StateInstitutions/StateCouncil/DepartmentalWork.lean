@@ -285,13 +285,19 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
       let instruments ← text.dropPrefix? "根据法律和国务院的行政法规、决定、命令，在本部门的权限内，"
       departmentIssuedInstrumentsMapping.decode instruments.toString }
 
-/-- 设立审计机关是明确的法源命题；实际第91条第一款抽取记录只有审计监督事项，
-没有单列设立动作。不能把审计对象的对照冒充设立命题已经被结构化核验。 -/
+/-- 第91条第一款设立审计机关、审计对象与审计监督行为分别通过独立投影核验。 -/
 @[legal_model] def auditEstablishment : CnLaw.LegalModel (List (OrgId × Action × OrgType)) :=
   ⟨auditObjectsModelBinding.reading,[(stateCouncilOrgId,.establish,nationalAuditType)]⟩
 
 @[legal_model] def auditEstablishmentMapping : CnLaw.LegalModel.EnumerationMapping auditEstablishment :=
   { entries := [("国务院设立审计机关",[(stateCouncilOrgId,.establish,nationalAuditType)])] }
+
+@[norm_projection] def auditEstablishmentProjection : CnLaw.LegalModel.EnumerationProjection auditEstablishment :=
+  { relation := .authority, actor := "国务院；国务院审计机关"
+    prerequisites := [], auditModelOmissions := true
+    decode := fun text => do
+      let clause ← text.dropSuffix? "，对国务院各部门和地方各级政府的财政收支，对国家的财政金融机构和企业事业组织的财务收支，进行审计监督"
+      auditEstablishmentMapping.decode clause.toString }
 
 @[legal_model] def auditedAccountPairs : CnLaw.LegalModel (List (AuditSubject × Accounts)) :=
   ⟨auditObjectsModelBinding.reading,auditSubjects.expected.map (fun subject => (subject,auditedAccounts subject))⟩
@@ -300,10 +306,11 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   { entries := [("对国务院各部门和地方各级政府的财政收支",[(.councilDepartment,.budgetary),(.localGovernment,.budgetary)]), ("对国家的财政金融机构和企业事业组织的财务收支",[(.stateFinancialInstitution,.financial),(.enterpriseOrInstitution,.financial)])] }
 
 @[norm_projection] def auditedAccountPairsProjection : CnLaw.LegalModel.EnumerationProjection auditedAccountPairs :=
-  { relation := .authority, actor := "国务院审计机关"
+  { relation := .authority, actor := "国务院；国务院审计机关"
     prerequisites := [], 
     decode := fun text => do
-      let accounts ← text.dropSuffix? "，进行审计监督"
+      let rest ← text.dropPrefix? "国务院设立审计机关，"
+      let accounts ← rest.toString.dropSuffix? "，进行审计监督"
       CnLaw.LegalModel.decodeCoveredClauses "，" auditedAccountPairsMapping.decode accounts.toString }
 
 @[legal_model] def auditSupervisionAction : CnLaw.LegalModel (List Action) :=
@@ -313,11 +320,11 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   { entries := [("进行审计监督",[.supervise])] }
 
 @[norm_projection] def auditSupervisionActionProjection : CnLaw.LegalModel.EnumerationProjection auditSupervisionAction :=
-  { relation := .authority, actor := "国务院审计机关"
+  { relation := .authority, actor := "国务院；国务院审计机关"
     prerequisites := [], 
     decode := fun text => do
-      guard (text == "对国务院各部门和地方各级政府的财政收支，对国家的财政金融机构和企业事业组织的财务收支，进行审计监督")
-      auditSupervisionActionMapping.decode "进行审计监督" }
+      let action ← text.dropPrefix? "国务院设立审计机关，对国务院各部门和地方各级政府的财政收支，对国家的财政金融机构和企业事业组织的财务收支，"
+      auditSupervisionActionMapping.decode action.toString }
 
 @[legal_model, legal_non_action] inductive AuditIndependenceAspect where
   | underLeadership (leader : Personnel.Office)

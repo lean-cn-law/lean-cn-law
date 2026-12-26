@@ -86,12 +86,28 @@ def NormSemanticsPilot.snapshot_cn_02_011 : CnLawNormVerify.Snapshot :=
     CnLaw.Semantics.DiplomaticPrivileges.art25Item4Projection
     NormSemanticsPilot.snapshot_cn_02_011)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.DiplomaticPrivileges.Immunity","key":["cn_02_011","1986-09-05",14,0,"2.2","（二）外交代表违反第二十五条第三项规定在中国境内从事公务范围以外的职业或者商业活动的诉讼。","List CnLaw.Semantics.DiplomaticPrivileges.Art14ImmunityRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.DiplomaticPrivileges.art14p2Item2Scope
+    CnLaw.Semantics.DiplomaticPrivileges.art14p2Item2Projection
+    NormSemanticsPilot.snapshot_cn_02_011)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.DiplomaticPrivileges.Immunity","key":["cn_02_011","1986-09-05",15,0,"3","放弃民事管辖豁免或者行政管辖豁免，不包括对判决的执行也放弃豁免。放弃对判决执行的豁免须另作明确表示。","List CnLaw.Semantics.DiplomaticPrivileges.Art15WaiverRule","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.DiplomaticPrivileges.art15p3Scope
     CnLaw.Semantics.DiplomaticPrivileges.art15p3Projection
+    NormSemanticsPilot.snapshot_cn_02_011)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.DiplomaticPrivileges.Immunity","key":["cn_02_011","1986-09-05",25,0,"1","享有外交特权与豁免的人员：","List CnLaw.Semantics.DiplomaticPrivileges.Art25ObligationRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.DiplomaticPrivileges.art25IntroScope
+    CnLaw.Semantics.DiplomaticPrivileges.art25IntroProjection
     NormSemanticsPilot.snapshot_cn_02_011)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.DiplomaticPrivileges.Immunity","key":["cn_02_011","1986-09-05",20,0,"3","使馆服务人员如果不是中国公民并且不是在中国永久居留的，其执行公务的行为享有豁免，其受雇所得报酬免纳所得税。","List CnLaw.Semantics.DiplomaticPrivileges.Art20PrivilegeRule","enumeration"]}
@@ -180,6 +196,14 @@ def NormSemanticsPilot.snapshot_cn_02_011 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.DiplomaticPrivileges.art14p1Scope
     CnLaw.Semantics.DiplomaticPrivileges.art14p1Projection
+    NormSemanticsPilot.snapshot_cn_02_011)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.DiplomaticPrivileges.Immunity","key":["cn_02_011","1986-09-05",14,0,"2.1","（一）外交代表以私人身份进行的遗产继承的诉讼；","List CnLaw.Semantics.DiplomaticPrivileges.Art14ImmunityRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.DiplomaticPrivileges.art14p2Item1Scope
+    CnLaw.Semantics.DiplomaticPrivileges.art14p2Item1Projection
     NormSemanticsPilot.snapshot_cn_02_011)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.DiplomaticPrivileges.Immunity","key":["cn_02_011","1986-09-05",20,0,"3","其受雇所得报酬免纳所得税。","List CnLaw.Semantics.DiplomaticPrivileges.Art20PrivilegeRule","enumeration"]}

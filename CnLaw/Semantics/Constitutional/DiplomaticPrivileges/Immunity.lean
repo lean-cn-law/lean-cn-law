@@ -301,11 +301,23 @@ example :
   succession.literalModel "第14条第2款第1项私人身份遗产继承诉讼例外。" "对应第14条第2款第1项。" [.privateSuccessionException]
 @[legal_model] def art14p2Item1Mapping : LegalModel.EnumerationMapping art14p2Item1Scope :=
   art14p2Item1Scope.mapSingle "外交代表以私人身份进行的遗产继承的诉讼"
+@[norm_projection] def art14p2Item1Projection : LegalModel.EnumerationProjection art14p2Item1Scope :=
+  art14p2Item1Mapping.statement .exemption "外交代表"
+    (decode := art14p2Item1Mapping.decodeExact
+      "私人身份遗产继承诉讼除外"
+      "外交代表以私人身份进行的遗产继承的诉讼")
+    (prerequisites := ["外交代表以私人身份进行的遗产继承的诉讼"])
 
 @[legal_model] def art14p2Item2Scope : LegalModel (List Art14ImmunityRule) :=
   activity.literalModel "第14条第2款第2项境内公务外职业或商业活动诉讼例外。" "对应第14条第2款第2项。" [.privateBusinessActivityException]
 @[legal_model] def art14p2Item2Mapping : LegalModel.EnumerationMapping art14p2Item2Scope :=
   art14p2Item2Scope.mapSingle "外交代表违反第二十五条第三项规定在中国境内从事公务范围以外的职业或者商业活动的诉讼"
+@[norm_projection] def art14p2Item2Projection : LegalModel.EnumerationProjection art14p2Item2Scope :=
+  art14p2Item2Mapping.statement .exemption "外交代表"
+    (decode := art14p2Item2Mapping.decodeExact
+      "违反规定在中国境内从事公务范围以外职业或者商业活动诉讼除外"
+      "外交代表违反第二十五条第三项规定在中国境内从事公务范围以外的职业或者商业活动的诉讼")
+    (prerequisites := ["外交代表违反第二十五条第三项规定在中国境内从事公务范围以外的职业或者商业活动的诉讼"])
 
 @[legal_model] def art14p3Scope : LegalModel (List Art14ImmunityRule) :=
   ⟨executionModel.reading, [.executionImmunity]⟩
@@ -494,6 +506,11 @@ theorem diplomatFamilyEligible_iff (s l c : FactStatus) :
     "第25条统领主体为享有外交特权与豁免的人员。" "对应第25条统领句。" [.privilegedPersonnelSubject]
 @[legal_model] def art25IntroMapping : LegalModel.EnumerationMapping art25IntroScope :=
   art25IntroScope.mapSingle "享有外交特权与豁免的人员"
+@[norm_projection] def art25IntroProjection : LegalModel.EnumerationProjection art25IntroScope :=
+  art25IntroMapping.statement .duty "享有外交特权与豁免的人员"
+    (decode := art25IntroMapping.decodeExact
+      "履行法定尊重义务与禁止性规定"
+      "享有外交特权与豁免的人员")
 
 @[legal_model] def art25Item1Scope : LegalModel (List Art25ObligationRule) :=
   (LawSource.SourceText.inEdition ⟨"cn_02_011", "1986-09-05"⟩ (.ordinary 25) "1"

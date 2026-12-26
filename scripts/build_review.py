@@ -428,7 +428,7 @@ def scope_question(root):
     if not all(f.is_file() for f in files):
         return None
     snapshot_digest = digest(canonical([read(f) for f in files]))
-    if snapshot_digest != "7c1ae5f2227ceeb0810d10cdb3a5d61b5694e479faf043e5b5decef00d13d33e":
+    if snapshot_digest != "20de3a58343c020133242cc034cefde5e7647d20ed56ef7db7b062c530c4e93c":
         return None
     function = declaration + "Review"
     check = dict(function=function, arguments=[dict(declaration=declaration), dict(declaration=snapshot)])

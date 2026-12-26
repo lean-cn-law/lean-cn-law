@@ -10,24 +10,24 @@
     "paragraphs_covered": 37893,
     "paragraphs_non_empty": 37894,
     "paragraph_coverage_pct": 100.0,
-    "norms_compiled": 48546,
+    "norms_compiled": 48559,
     "rejected_at_compile": {},
     "numeric_penalty_rules": 6937,
     "norm_tension_candidates": 2079
   },
   "by_kind": {
-    "duty": 18625,
+    "duty": 18628,
     "power": 4708,
     "penalty": 4309,
-    "procedure": 4110,
-    "prohibition": 3618,
+    "procedure": 4111,
+    "prohibition": 3622,
     "permission": 3136,
     "purpose": 2347,
     "right": 2260,
-    "definition": 2140,
+    "definition": 2141,
     "other": 1550,
     "effect": 1092,
-    "exemption": 651
+    "exemption": 655
   },
   "by_department": [
     {
@@ -39,7 +39,7 @@
       "paragraphs_covered": 289,
       "paragraphs_total": 289,
       "items_compiled": 289,
-      "norms_compiled": 417
+      "norms_compiled": 419
     },
     {
       "department_zh": "宪法相关法",
@@ -50,7 +50,7 @@
       "paragraphs_covered": 4359,
       "paragraphs_total": 4359,
       "items_compiled": 4359,
-      "norms_compiled": 5434
+      "norms_compiled": 5445
     },
     {
       "department_zh": "民法商法",

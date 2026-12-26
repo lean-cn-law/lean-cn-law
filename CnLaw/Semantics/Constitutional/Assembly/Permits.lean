@@ -602,21 +602,27 @@ example :
 
 @[legal_model] def nvart7p2i1TruncItemModel : LegalModel (List AssemblyPermitsNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_02_015", "2009-08-27"⟩ 7 "2.1" "（一）国家举行或者根据国家决定举行的庆祝、纪念等活动；").literalModel
-    "第 7 条第 2.1 项上游抽取截断原文的本地完整映射。"
-    "仅核对第 7 条第 2.1 项上游抽取截断正文。"
+    "第 7 条第 2.1 项免申请活动规范。"
+    "核对第 7 条第 2 款第 1 项国家举行或者根据国家决定举行的庆祝、纪念等活动。"
     [.art7p2i1TruncItem]
 
 @[legal_model] def nvart7p2i1TruncItemMapping : LegalModel.EnumerationMapping nvart7p2i1TruncItemModel :=
   nvart7p2i1TruncItemModel.mapSingleExplicit "国家举行或者根据国家决定举行的庆祝、纪念等活动" [.art7p2i1TruncItem]
 
+@[norm_projection] def nvart7p2i1TruncItemProjection : LegalModel.EnumerationProjection nvart7p2i1TruncItemModel :=
+  nvart7p2i1TruncItemMapping.subject .exemption "不需申请"
+
 @[legal_model] def nvart7p2i2TruncItemModel : LegalModel (List AssemblyPermitsNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_02_015", "2009-08-27"⟩ 7 "2.2" "（二）国家机关、政党、社会团体、企业事业组织依照法律、组织章程举行的集会。").literalModel
-    "第 7 条第 2.2 项上游抽取截断原文的本地完整映射。"
-    "仅核对第 7 条第 2.2 项上游抽取截断正文。"
+    "第 7 条第 2.2 项免申请集会规范。"
+    "核对第 7 条第 2 款第 2 项依照法律、组织章程举行的集会。"
     [.art7p2i2TruncItem]
 
 @[legal_model] def nvart7p2i2TruncItemMapping : LegalModel.EnumerationMapping nvart7p2i2TruncItemModel :=
   nvart7p2i2TruncItemModel.mapSingleExplicit "国家机关、政党、社会团体、企业事业组织依照法律、组织章程举行的集会" [.art7p2i2TruncItem]
+
+@[norm_projection] def nvart7p2i2TruncItemProjection : LegalModel.EnumerationProjection nvart7p2i2TruncItemModel :=
+  nvart7p2i2TruncItemMapping.subject .exemption "不需申请"
 
 -- 第 8 条
 @[legal_model] def nvart8p1r0Model : LegalModel (List AssemblyPermitsNormClause) :=
@@ -649,13 +655,19 @@ example :
 
 @[legal_model] def nvart8p2TruncSeg1Model : LegalModel (List AssemblyPermitsNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_02_015", "2009-08-27"⟩ 8 "2" "申请书中应当载明集会、游行、示威的目的、方式、标语、口号、人数、车辆数、使用音响设备的种类与数量、起止时间、地点（包括集合地和解散地）、路线和负责人的姓名、职业、住址。").literalModel
-    "第 8 条第 2 款上游抽取截断片段的本地完整映射。"
-    "仅核对第 8 条第 2 款上游抽取截断正文。"
+    "第 8 条第 2 款第 2 句申请书应载明事项规范。"
+    "核对第 8 条第 2 款第 2 句申请书法定载明事项清单。"
     [.art8p2TruncSeg1]
 
 @[legal_model] def nvart8p2TruncSeg1Mapping : LegalModel.EnumerationMapping nvart8p2TruncSeg1Model :=
   nvart8p2TruncSeg1Model.mapSingleExplicit "申请书中应当载明集会、游行、示威的目的、方式、标语、口号、人数、车辆数、使用音响设备的种类与数量、起止时间、地点（包括集合地和解散地）、路线和负责人的姓名、职业、住址"
   [.art8p2TruncSeg1]
+
+@[norm_projection] def nvart8p2TruncSeg1Projection : LegalModel.EnumerationProjection nvart8p2TruncSeg1Model :=
+  nvart8p2TruncSeg1Mapping.statement .duty "集会、游行、示威的负责人"
+    (decode := nvart8p2TruncSeg1Mapping.decodeExact
+      "在申请书中载明集会、游行、示威的目的、方式、标语、口号、人数、车辆数、使用音响设备的种类与数量、起止时间、地点（包括集合地和解散地）、路线和负责人的姓名、职业、住址"
+      "申请书中应当载明集会、游行、示威的目的、方式、标语、口号、人数、车辆数、使用音响设备的种类与数量、起止时间、地点（包括集合地和解散地）、路线和负责人的姓名、职业、住址")
 
 -- 第 9 条
 @[legal_model] def nvart9p1r0Model : LegalModel (List AssemblyPermitsNormClause) :=
@@ -689,12 +701,18 @@ example :
 
 @[legal_model] def nvart9p1TruncSeg1Model : LegalModel (List AssemblyPermitsNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_02_015", "2009-08-27"⟩ 9 "1" "不许可的，应当说明理由。逾期不通知的，视为许可。").literalModel
-    "第 9 条第 1 款上游抽取截断片段的本地完整映射。"
-    "仅核对第 9 条第 1 款上游抽取截断正文。"
+    "第 9 条第 1 款后段不许可说明理由与逾期视为许可规范。"
+    "核对第 9 条第 1 款第 2、3 句说明理由义务与逾期不通知拟制许可。"
     [.art9p1TruncSeg1]
 
 @[legal_model] def nvart9p1TruncSeg1Mapping : LegalModel.EnumerationMapping nvart9p1TruncSeg1Model :=
   nvart9p1TruncSeg1Model.mapSingleExplicit "不许可的，应当说明理由。逾期不通知的，视为许可" [.art9p1TruncSeg1]
+
+@[norm_projection] def nvart9p1TruncSeg1Projection : LegalModel.EnumerationProjection nvart9p1TruncSeg1Model :=
+  nvart9p1TruncSeg1Mapping.statement .procedure "主管机关"
+    (decode := nvart9p1TruncSeg1Mapping.decodeExact
+      "不许可的，应当说明理由；逾期不通知的，视为许可"
+      "不许可的，应当说明理由。逾期不通知的，视为许可")
 
 -- 第 10 条
 @[legal_model] def nvart10p1r0Model : LegalModel (List AssemblyPermitsNormClause) :=
@@ -839,39 +857,71 @@ example :
 
 @[legal_model] def nvart23p1i1TruncItemModel : LegalModel (List AssemblyPermitsNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_02_015", "2009-08-27"⟩ 23 "1.1" "（一）全国人民代表大会常务委员会、国务院、中央军事委员会、最高人民法院、最高人民检察院的所在地；").literalModel
-    "第 23 条第 1.1 项上游抽取截断原文的本地完整映射。"
-    "仅核对第 23 条第 1.1 项上游抽取截断正文。"
+    "第 23 条第 1.1 项五类中央国家机关所在地限制场所规范。"
+    "核对第 23 条第 1 款第 1 项五类中央国家机关所在地限制范围。"
     [.art23p1i1TruncItem]
 
 @[legal_model] def nvart23p1i1TruncItemMapping : LegalModel.EnumerationMapping nvart23p1i1TruncItemModel :=
   nvart23p1i1TruncItemModel.mapSingleExplicit "全国人民代表大会常务委员会、国务院、中央军事委员会、最高人民法院、最高人民检察院的所在地" [.art23p1i1TruncItem]
 
+@[norm_projection] def nvart23p1i1TruncItemProjection : LegalModel.EnumerationProjection nvart23p1i1TruncItemModel :=
+  nvart23p1i1TruncItemMapping.statement .prohibition "任何人"
+    (decode := nvart23p1i1TruncItemMapping.decodeExact
+      "不得在五类中央国家机关所在地周边法定距离内举行集会、游行、示威"
+      "全国人民代表大会常务委员会、国务院、中央军事委员会、最高人民法院、最高人民检察院的所在地")
+    (exceptions := ["经国务院或者省、自治区、直辖市的人民政府批准的除外"])
+    (territorialScope := some "全国人民代表大会常务委员会、国务院、中央军事委员会、最高人民法院、最高人民检察院的所在地")
+
 @[legal_model] def nvart23p1i2TruncItemModel : LegalModel (List AssemblyPermitsNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_02_015", "2009-08-27"⟩ 23 "1.2" "（二）国宾下榻处；").literalModel
-    "第 23 条第 1.2 项上游抽取截断原文的本地完整映射。"
-    "仅核对第 23 条第 1.2 项上游抽取截断正文。"
+    "第 23 条第 1.2 项国宾下榻处限制场所规范。"
+    "核对第 23 条第 1 款第 2 项国宾下榻处限制范围。"
     [.art23p1i2TruncItem]
 
 @[legal_model] def nvart23p1i2TruncItemMapping : LegalModel.EnumerationMapping nvart23p1i2TruncItemModel :=
   nvart23p1i2TruncItemModel.mapSingleExplicit "国宾下榻处" [.art23p1i2TruncItem]
 
+@[norm_projection] def nvart23p1i2TruncItemProjection : LegalModel.EnumerationProjection nvart23p1i2TruncItemModel :=
+  nvart23p1i2TruncItemMapping.statement .prohibition "任何人"
+    (decode := nvart23p1i2TruncItemMapping.decodeExact
+      "不得在国宾下榻处周边法定距离内举行集会、游行、示威"
+      "国宾下榻处")
+    (exceptions := ["经国务院或者省、自治区、直辖市的人民政府批准的除外"])
+    (territorialScope := some "国宾下榻处")
+
 @[legal_model] def nvart23p1i3TruncItemModel : LegalModel (List AssemblyPermitsNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_02_015", "2009-08-27"⟩ 23 "1.3" "（三）重要军事设施；").literalModel
-    "第 23 条第 1.3 项上游抽取截断原文的本地完整映射。"
-    "仅核对第 23 条第 1.3 项上游抽取截断正文。"
+    "第 23 条第 1.3 项重要军事设施限制场所规范。"
+    "核对第 23 条第 1 款第 3 项重要军事设施限制范围。"
     [.art23p1i3TruncItem]
 
 @[legal_model] def nvart23p1i3TruncItemMapping : LegalModel.EnumerationMapping nvart23p1i3TruncItemModel :=
   nvart23p1i3TruncItemModel.mapSingleExplicit "重要军事设施" [.art23p1i3TruncItem]
 
+@[norm_projection] def nvart23p1i3TruncItemProjection : LegalModel.EnumerationProjection nvart23p1i3TruncItemModel :=
+  nvart23p1i3TruncItemMapping.statement .prohibition "任何人"
+    (decode := nvart23p1i3TruncItemMapping.decodeExact
+      "不得在重要军事设施周边法定距离内举行集会、游行、示威"
+      "重要军事设施")
+    (exceptions := ["经国务院或者省、自治区、直辖市的人民政府批准的除外"])
+    (territorialScope := some "重要军事设施")
+
 @[legal_model] def nvart23p1i4TruncItemModel : LegalModel (List AssemblyPermitsNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_02_015", "2009-08-27"⟩ 23 "1.4" "（四）航空港、火车站和港口。").literalModel
-    "第 23 条第 1.4 项上游抽取截断原文的本地完整映射。"
-    "仅核对第 23 条第 1.4 项上游抽取截断正文。"
+    "第 23 条第 1.4 项交通枢纽限制场所规范。"
+    "核对第 23 条第 1 款第 4 项航空港、火车站和港口限制范围。"
     [.art23p1i4TruncItem]
 
 @[legal_model] def nvart23p1i4TruncItemMapping : LegalModel.EnumerationMapping nvart23p1i4TruncItemModel :=
   nvart23p1i4TruncItemModel.mapSingleExplicit "航空港、火车站和港口" [.art23p1i4TruncItem]
+
+@[norm_projection] def nvart23p1i4TruncItemProjection : LegalModel.EnumerationProjection nvart23p1i4TruncItemModel :=
+  nvart23p1i4TruncItemMapping.statement .prohibition "任何人"
+    (decode := nvart23p1i4TruncItemMapping.decodeExact
+      "不得在航空港、火车站和港口周边法定距离内举行集会、游行、示威"
+      "航空港、火车站和港口")
+    (exceptions := ["经国务院或者省、自治区、直辖市的人民政府批准的除外"])
+    (territorialScope := some "航空港、火车站和港口")
 
 -- 第 24 条
 @[legal_model] def nvart24p1r0Model : LegalModel (List AssemblyPermitsNormClause) :=

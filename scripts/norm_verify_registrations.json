@@ -173,11 +173,13 @@
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress",
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers",
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.LegislativePowers",
+        "CnLawNormVerify.LegislativePowersReview",
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel",
         "CnLaw.Kernel.Interpretation",
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm",
         "CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions",
-        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Personnel"
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Personnel",
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AuditAndAccountabilityProjections"
       ],
       "checks": [
         {
@@ -482,6 +484,17 @@
               "declaration": "NormSemanticsPilot.constitution"
             }
           ]
+        },
+        {
+          "function": "CnLawNormVerify.LegislativePowersReview.legislativeFixturesRegressions",
+          "arguments": [
+            {
+              "declaration": "NormSemanticsPilot.constitution"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2018.txt"
+            }
+          ]
         }
       ],
       "witnesses": [
@@ -489,7 +502,6 @@
         "NormSemanticsPilot.ConstitutionSemantics",
         "NormSemanticsPilot.CommitteeLegislationFixtures",
         "NormSemanticsPilot.CongressFixtures",
-        "NormSemanticsPilot.LegislativeFixtures",
         "NormSemanticsPilot.PersonnelFixtures",
         "NormSemanticsPilot.CommitteeTermFixtures",
         "NormSemanticsPilot.SupervisionCommissionHistory",
@@ -565,6 +577,7 @@
       "imports": [
         "CnLaw.Semantics.Constitutional.Organization.Authority",
         "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.DepartmentalWork",
+        "CnLawNormVerify.DepartmentalWorkReview",
         "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions",
         "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization",
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress",
@@ -641,8 +654,7 @@
         "NormSemanticsPilot.OrganizationAuthority",
         "NormSemanticsPilot.RepresentationEvidence",
         "CnLaw.Semantics.Constitution.StateCouncil",
-        "CnLaw.Semantics.Constitution.CouncilFunctions",
-        "CnLaw.Semantics.Constitution.DepartmentalWork"
+        "CnLaw.Semantics.Constitution.CouncilFunctions"
       ],
       "sources": [
         "NormSemanticsPilot.constitution",
