@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Temporal.Edition
+import CnLaw.Kernel.Temporal.Edition.Index
 
 open CnLaw CnLaw.Edition
 

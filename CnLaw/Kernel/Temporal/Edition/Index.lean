@@ -1,0 +1,130 @@
+import CnLaw.Kernel.Temporal.Edition
+
+namespace CnLaw.Edition
+
+/-- At a legal temporal coordinate, resolve only verified operative windows. Unknown evidence
+is not a past or future edition, and overlapping windows never choose a winner. -/
+inductive WindowLookup (α : Type) where
+  | outsideRecordedPeriods
+  | incompleteEvidence
+  | conflictingVersions
+  | unique (edition : α) (reference : Reference)
+  deriving DecidableEq, Repr
+
+private structure WindowEvent (α Time : Type) where
+  boundary : Time
+  ordinal : Nat
+  edition : α
+  reference : Reference
+  begins : Bool
+
+/-- The index contains only legal window boundaries and active edition identities,
+not any realization of the sentence tree or its legal model. -/
+structure WindowIndex (α : Type) (Time : Type := Day) where
+  private mk ::
+  boundaries : Array (Time × List (Nat × α × Reference))
+  incomplete : Bool
+
+/-- Construct one sweep over verified half-open windows. No unknown successor
+is skipped over: `windowFor?` is the existing authority for valid evidence. -/
+private def Family.indexUsing [DecidableEq α] [LT Time]
+    [DecidableRel ((· < ·) : Time → Time → Prop)]
+    (family : Family α) (windowFor : Reference → Option (TemporalValidity.ProvisionWindow Time))
+    (editions : List α) : WindowIndex α Time := Id.run do
+  let mut events : List (WindowEvent α Time) := []
+  let mut incomplete := false
+  for (edition, ordinal) in editions.zipIdx do
+    match family.reference? edition with
+    | none => incomplete := true
+    | some reference =>
+      match windowFor reference with
+      | none => incomplete := true
+      | some w =>
+        if !w.validInterval then
+          incomplete := true
+        else
+          events := ⟨w.begins, ordinal, edition, reference, true⟩ :: events
+          if let some (stop, _) := w.ending then
+            events := ⟨stop, ordinal, edition, reference, false⟩ :: events
+  let orderedEvents := events.mergeSort (fun a b => !(b.boundary < a.boundary))
+  let mut active : List (Nat × α × Reference) := []
+  let mut boundaries : Array (Time × List (Nat × α × Reference)) := #[]
+  for event in orderedEvents do
+    if event.begins then
+      active := (event.ordinal, event.edition, event.reference) :: active
+    else
+      active := active.filter (fun row => row.1 != event.ordinal)
+    if boundaries.back?.any (fun row => !(row.1 < event.boundary) && !(event.boundary < row.1)) then
+      boundaries := boundaries.pop
+    boundaries := boundaries.push (event.boundary, active)
+  return ⟨boundaries, incomplete⟩
+
+/-- Find the last boundary at or before the query day, in logarithmic time.
+The fuel bounds the search without weakening kernel evaluation. -/
+private def WindowIndex.upperBound (index : WindowIndex α Time)
+    (atOrBefore : Time → Bool) : Nat → Nat → Nat → Nat
+  | 0, lo, _ => lo
+  | fuel + 1, lo, hi =>
+    if lo >= hi then lo else
+      let mid := lo + (hi - lo) / 2
+      match index.boundaries[mid]? with
+      | some row =>
+        if atOrBefore row.1 then index.upperBound atOrBefore fuel (mid + 1) hi
+        else index.upperBound atOrBefore fuel lo mid
+      | none => lo
+
+/-- The active references are merely metadata. Callers realize only the
+unique selected edition and evaluate case-specific facts at the full instant. -/
+def WindowIndex.activeAt [LT Time] [DecidableRel ((· < ·) : Time → Time → Prop)]
+    (index : WindowIndex α Time) (point : Time) : List (α × Reference) :=
+  let stop := index.upperBound (fun boundary => !(point < boundary)) index.boundaries.size 0 index.boundaries.size
+  if stop == 0 then [] else
+    (index.boundaries[stop - 1]?.map (fun row => row.2.map Prod.snd)).getD []
+
+def WindowIndex.selectionAt [LT Time] [DecidableRel ((· < ·) : Time → Time → Prop)]
+    (index : WindowIndex α Time) (point : Time) : WindowLookup α :=
+  match index.activeAt point with
+  | [(edition, reference)] => .unique edition reference
+  | [] => if index.incomplete then .incompleteEvidence else .outsideRecordedPeriods
+  | _ => .conflictingVersions
+
+/-- A date-only question about a fine-grained timeline is answerable only
+if the operative selection is the same throughout that legal day. Inspect
+only its actual boundary events, without choosing a fabricated midnight. -/
+def WindowIndex.selectionAtLegalDay [DecidableEq α]
+    (index : WindowIndex α (TemporalValidity.LegalBoundary basis)) (day : Day) : WindowLookup α :=
+  let initial := index.selectionAt (.date day)
+  let first := index.upperBound (fun row => !(TemporalValidity.LegalBoundary.date day < row))
+    index.boundaries.size 0 index.boundaries.size
+  let stop := index.upperBound (fun row => row.legalDay <= day)
+    index.boundaries.size first index.boundaries.size
+  let later := index.boundaries.extract first stop
+  if later.all (fun row => index.selectionAt row.1 == initial) then initial
+  else .incompleteEvidence
+/-- Route a point query through the same native edition reader. No tree is
+realized for an unknown, absent or conflicting effective edition. -/
+def WindowIndex.queryAt? [LT Time] [DecidableRel ((· < ·) : Time → Time → Prop)]
+    (index : WindowIndex α Time) (query : α → Option β) (point : Time) : Option β := do
+  let .unique edition _ := index.selectionAt point | none
+  query edition
+/-- Date-precision notation is the established specialization of the same index. -/
+def Family.windowIndexOn [DecidableEq α] [LT Time]
+    [DecidableRel ((· < ·) : Time → Time → Prop)] (family : Family α)
+    (clock : TemporalValidity.BoundaryClock Time)
+    (evidence : List (WindowEvidence α Time)) (editions : List α) : WindowIndex α Time :=
+  family.indexUsing (family.windowForOn? clock evidence) editions
+
+def Family.windowIndex [DecidableEq α] (family : Family α)
+    (evidence : List (WindowEvidence α)) (editions : List α) : WindowIndex α :=
+  family.windowIndexOn TemporalValidity.BoundaryClock.days evidence editions
+
+/-- For a finer clock, the application's normalization must yield an actual
+instant on the same typed time basis. An unresolved clock or a date-only
+projection cannot be mistaken for an exact point. -/
+def WindowIndex.queryAtInstant? (index : WindowIndex α (TemporalValidity.LegalBoundary basis))
+    (clock : Instant → Option (TemporalValidity.LegalBoundary basis))
+    (query : α → Option β) (instant : Instant) : Option β := do
+  let boundary ← clock instant
+  guard boundary.position.isSome
+  index.queryAt? query boundary
+end CnLaw.Edition

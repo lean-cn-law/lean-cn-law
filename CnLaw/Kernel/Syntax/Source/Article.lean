@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Tree.Core
+import CnLaw.Kernel.Temporal.Edition.Index
 
 namespace CnLaw.Syntax
 

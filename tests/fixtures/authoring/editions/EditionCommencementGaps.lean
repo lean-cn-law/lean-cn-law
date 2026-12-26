@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
+import CnLaw.Kernel.Temporal.Edition.Index
 
 open CnLaw
 

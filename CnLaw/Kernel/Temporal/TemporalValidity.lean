@@ -191,15 +191,16 @@ theorem covers_same_specificity_eq {s₁ s₂ : ValidityScope} {cid : String}
 end ValidityScope
 
 /-- A half-open validity interval `[begins, stop)` attached to a corpus or any structural path. -/
-structure ProvisionWindow where
+structure ProvisionWindow (Time : Type := Day) where
   scope : ValidityScope
-  begins : Day
-  ending : Option (Day × EndReason)
+  begins : Time
+  ending : Option (Time × EndReason)
   deriving DecidableEq, Repr
 
 namespace ProvisionWindow
 
-def statusAt (w : ProvisionWindow) (d : Day) : ValidityStatus :=
+def statusAt {Time : Type} [LT Time] [DecidableRel ((· < ·) : Time → Time → Prop)]
+    (w : ProvisionWindow Time) (d : Time) : ValidityStatus :=
   if d < w.begins then .notYetInForce
   else match w.ending with
   | some (stop, reason) => if d < stop then .inForce else ValidityStatus.ofEndReason reason
@@ -251,14 +252,16 @@ def isEndedAt (w : ProvisionWindow) (d : Day) : Bool :=
 
 /-- A recorded half-open interval `[begins, stop)` is well-formed when `begins < stop`
 (or open-ended). -/
-def validInterval (w : ProvisionWindow) : Bool :=
+def validInterval {Time : Type} [LT Time] [DecidableRel ((· < ·) : Time → Time → Prop)]
+    (w : ProvisionWindow Time) : Bool :=
   match w.ending with
   | some (stop, _) => decide (w.begins < stop)
   | none => true
 
 /-- Join windows only across an explicitly recorded, gap-free replacement chain.
 Reenactment after repeal, missing ends, overlaps and gaps do not certify retention. -/
-def contiguous? (windows : List ProvisionWindow) : Option ProvisionWindow := do
+def contiguous? {Time : Type} [DecidableEq Time] [LT Time] [DecidableRel ((· < ·) : Time → Time → Prop)]
+    (windows : List (ProvisionWindow Time)) : Option (ProvisionWindow Time) := do
   let first :: rest := windows | none
   if !first.validInterval then none
   else rest.foldlM (fun accumulated next =>

@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Source.TextPosition
+import CnLaw.Kernel.Temporal.Clock
 
 namespace CnLaw.Edition
 
@@ -142,9 +143,9 @@ def Family.pinnedText [DecidableEq α] (family : Family α) (edition : α) : Opt
   if row.2.reference == reference && row.2.text.instrument == family.instrument then some row.2.text else none
 
 /-- Commencement evidence may exist without a pinned consolidated text. -/
-structure WindowEvidence (α : Type) where
+structure WindowEvidence (α : Type) (Time : Type := Day) where
   edition : α
-  window : TemporalValidity.ProvisionWindow
+  window : TemporalValidity.ProvisionWindow Time
   source : String
 
 /-- AI: One instrument's edition inputs for authored articles. Registered dates
@@ -154,20 +155,21 @@ structure ArticleDefaults (α : Type) where
   windows : List (WindowEvidence α)
   historySuffixes : List (α × String) := []
 
-structure CatalogRow (instrument : String) where
+structure CatalogRow (instrument : String) (Time : Type := Day) where
   key : Key instrument
-  commencement : Option Day := none
+  commencement : Option Time := none
 
 /-- AI: An expressly successive catalog uses only the immediate successor to
 derive an end date. A successor with unknown commencement blocks the previous
 derived window: it is not proof that the earlier edition stays in force.
 The raw commencement stays in `CatalogRow`, and independently pinned windows
 remain separate. Known commencements must remain strictly ordered. -/
-def CatalogRow.compileSuccessive {instrument : String} (rows : List (CatalogRow instrument)) :
-    Option (List (WindowEvidence (Key instrument))) := do
+def CatalogRow.compileSuccessive {instrument : String} {Time : Type} [LT Time]
+    [DecidableRel ((· < ·) : Time → Time → Prop)] (rows : List (CatalogRow instrument Time)) :
+    Option (List (WindowEvidence (Key instrument) Time)) := do
   let known := rows.filterMap (·.commencement)
   if !(known.zip (known.drop 1)).all (fun (earlier, later) => earlier < later) then none else
-    let rec collect : List (CatalogRow instrument) → List (WindowEvidence (Key instrument))
+    let rec collect : List (CatalogRow instrument Time) → List (WindowEvidence (Key instrument) Time)
       | [] => []
       | row :: rest =>
         let remaining := collect rest
@@ -176,111 +178,32 @@ def CatalogRow.compileSuccessive {instrument : String} (rows : List (CatalogRow 
         | some start, next =>
           let stop := (next.bind (·.commencement)).map (·, TemporalValidity.EndReason.superseded)
           let window := (⟨.corpus (instrument ++ "@" ++ row.key.value), start, stop⟩ :
-            TemporalValidity.ProvisionWindow)
+            TemporalValidity.ProvisionWindow Time)
           ⟨row.key, window, "declared commencement"⟩ :: remaining
     pure (collect rows)
 
 /-- Look up a unique window for an exact edition reference. A pinned text, when present,
 must agree with any separately supplied window; duplicate or foreign evidence is not guessed. -/
-def Family.windowFor? [DecidableEq α] (family : Family α) (evidence : List (WindowEvidence α))
-    (ref : Reference) : Option TemporalValidity.ProvisionWindow := do
+def Family.windowForOn? [DecidableEq α] (family : Family α)
+    (clock : TemporalValidity.BoundaryClock Time) (evidence : List (WindowEvidence α Time))
+    (ref : Reference) : Option (TemporalValidity.ProvisionWindow Time) := do
+  guard (!clock.basis.isEmpty)
   let [entry] := family.registered.filter (fun item => item.2.reference == ref) | none
   let pinned := (family.pinnedText entry.1).map Version.validityWindow
   match evidence.filter (fun item => item.edition == entry.1) with
-  | [] => pinned
+  | [] => pinned.bind clock.dateWindow?
   | [witness] =>
       if witness.source == "" then none
       else match pinned with
       | none => some witness.window
-      | some w => if w == witness.window then pinned else none
+      | some w => if w == clock.dayWindow witness.window then some witness.window else none
   | _ => none
 
-/-- At a legal day, resolve only verified operative windows. Unknown evidence
-is not a past or future edition, and overlapping windows never choose a winner. -/
-inductive WindowLookup (α : Type) where
-  | outsideRecordedPeriods
-  | incompleteEvidence
-  | conflictingVersions
-  | unique (edition : α) (reference : Reference)
-  deriving DecidableEq, Repr
+/-- The original date-level resolution is the same verified window lookup. -/
+def Family.windowFor? [DecidableEq α] (family : Family α) (evidence : List (WindowEvidence α))
+    (ref : Reference) : Option TemporalValidity.ProvisionWindow :=
+  family.windowForOn? TemporalValidity.BoundaryClock.days evidence ref
 
-private structure WindowEvent (α : Type) where
-  day : Day
-  ordinal : Nat
-  edition : α
-  reference : Reference
-  begins : Bool
-
-/-- The index contains only legal window boundaries and active edition identities,
-not any realization of the sentence tree or its legal model. -/
-structure WindowIndex (α : Type) where
-  private mk ::
-  boundaries : Array (Day × List (Nat × α × Reference))
-  incomplete : Bool
-
-/-- Construct one sweep over verified half-open windows. No unknown successor
-is skipped over: `windowFor?` is the existing authority for valid evidence. -/
-def Family.windowIndex [DecidableEq α] (family : Family α)
-    (evidence : List (WindowEvidence α)) (editions : List α) : WindowIndex α := Id.run do
-  let mut events : List (WindowEvent α) := []
-  let mut incomplete := false
-  for (edition, ordinal) in editions.zipIdx do
-    match family.reference? edition with
-    | none => incomplete := true
-    | some reference =>
-      match family.windowFor? evidence reference with
-      | none => incomplete := true
-      | some w =>
-        if !w.validInterval then
-          incomplete := true
-        else
-          events := ⟨w.begins, ordinal, edition, reference, true⟩ :: events
-          if let some (stop, _) := w.ending then
-            events := ⟨stop, ordinal, edition, reference, false⟩ :: events
-  let orderedEvents := events.mergeSort (fun a b => a.day <= b.day)
-  let mut active : List (Nat × α × Reference) := []
-  let mut boundaries : Array (Day × List (Nat × α × Reference)) := #[]
-  for event in orderedEvents do
-    if event.begins then
-      active := (event.ordinal, event.edition, event.reference) :: active
-    else
-      active := active.filter (fun row => row.1 != event.ordinal)
-    if boundaries.back?.any (fun row => row.1 == event.day) then
-      boundaries := boundaries.pop
-    boundaries := boundaries.push (event.day, active)
-  return ⟨boundaries, incomplete⟩
-
-/-- Find the last boundary at or before the query day, in logarithmic time.
-The fuel bounds the search without weakening kernel evaluation. -/
-private def WindowIndex.upperBound (index : WindowIndex α) (day : Day) : Nat → Nat → Nat → Nat
-  | 0, lo, _ => lo
-  | fuel + 1, lo, hi =>
-    if lo >= hi then lo else
-      let mid := lo + (hi - lo) / 2
-      match index.boundaries[mid]? with
-      | some row =>
-        if row.1 <= day then index.upperBound day fuel (mid + 1) hi
-        else index.upperBound day fuel lo mid
-      | none => lo
-
-/-- The active references are merely metadata. Callers realize only the
-unique selected edition and evaluate case-specific facts at the full instant. -/
-def WindowIndex.activeAt (index : WindowIndex α) (day : Day) : List (α × Reference) :=
-  let stop := index.upperBound day index.boundaries.size 0 index.boundaries.size
-  if stop == 0 then [] else
-    (index.boundaries[stop - 1]?.map (fun row => row.2.map Prod.snd)).getD []
-
-def WindowIndex.selectionAt (index : WindowIndex α) (day : Day) : WindowLookup α :=
-  match index.activeAt day with
-  | [(edition, reference)] => .unique edition reference
-  | [] => if index.incomplete then .incompleteEvidence else .outsideRecordedPeriods
-  | _ => .conflictingVersions
-
-/-- Route a point query through the same native edition reader. No tree is
-realized for an unknown, absent or conflicting effective edition. -/
-def WindowIndex.queryAt? (index : WindowIndex α) (query : α → Option β) (day : Day) : Option β := do
-  let .unique edition _ := index.selectionAt day | none
-  query edition
 /-- AI: Infer the edition type of an inline declaration from its registered family.
 Window evidence is validated separately by `Family.retainedWindow`. -/
 @[deprecated "Use the family’s registered range or an explicit verified selection." (since := "2026-12-16")]
