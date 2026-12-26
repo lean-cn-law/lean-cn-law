@@ -1,0 +1,968 @@
+[
+  {
+    "law_id": "cn_05_039",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art5_supervisory_division_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art5_supervisory_division_components_distinct"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art5_supervisory_division_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art5_supervisory_division_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art5_cooperation_duty_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art5_cooperation_duty_established_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art5_cooperation_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art5_cooperation_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art5_cooperation_duty_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "6",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art6_obligation_subjects_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "6",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art6_obligation_subjects_established_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "6",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art6_obligation_subjects_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "6",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art6_obligation_subjects_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "6",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art6_obligation_subjects_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art7_information_confidentiality_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art7_information_confidentiality_established_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art7_information_confidentiality_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art7_information_confidentiality_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art7_information_confidentiality_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art7_disclosure_prohibition_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art7_disclosure_prohibition_established_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art7_disclosure_prohibition_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art7_disclosure_prohibition_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art7_disclosure_prohibition_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art7_use_limitation_admin_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art7_use_limitation_admin_established_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art7_use_limitation_admin_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art7_use_limitation_admin_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art7_use_limitation_admin_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art7_use_limitation_judicial_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art7_use_limitation_judicial_established_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art7_use_limitation_judicial_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art7_use_limitation_judicial_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art7_use_limitation_judicial_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art7_state_org_protection_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art7_state_org_protection_established_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art7_state_org_protection_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art7_state_org_protection_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art7_state_org_protection_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art10_prohibition_and_cooperation_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art10_prohibition_and_cooperation_components_distinct"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art10_prohibition_and_cooperation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art10_prohibition_and_cooperation_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art11_reporting_right_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art11_reporting_right_established_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art11_reporting_right_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art11_reporting_right_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art11_reporting_right_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art11_reporter_confidentiality_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art11_reporter_confidentiality_established_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art11_reporter_confidentiality_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art11_reporter_confidentiality_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art11_reporter_confidentiality_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art12_extraterritorial_application_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art12_extraterritorial_application_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art12_extraterritorial_application_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art13_authority_functions_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art13_authority_functions_established_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art13_authority_functions_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art13_authority_functions_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art13_authority_functions_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art13_branch_authorization_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art13_branch_authorization_established_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art13_branch_authorization_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art13_branch_authorization_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art13_branch_authorization_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art14_financial_dept_functions_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art14_financial_dept_functions_established_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art14_financial_dept_functions_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art14_financial_dept_functions_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art14_financial_dept_functions_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art14_market_entry_and_referral_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art14_market_entry_and_referral_components_distinct"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art14_market_entry_and_referral_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art14_market_entry_and_referral_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art15_specific_non_financial_rules_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art15_specific_non_financial_rules_established_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art15_specific_non_financial_rules_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art15_specific_non_financial_rules_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art15_supervision_and_assistance_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art15_supervision_and_assistance_established_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art15_supervision_and_assistance_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art15_supervision_and_assistance_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art16_analysis_center_duties_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art16_analysis_center_duties_established_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art16_analysis_center_duties_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art16_analysis_center_duties_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art16_analysis_center_duties_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art16_supplemental_info_request_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art16_supplemental_info_request_established_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art16_supplemental_info_request_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art16_supplemental_info_request_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art16_supplemental_info_request_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art16_monitoring_system_duty_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art16_monitoring_system_duty_established_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art16_monitoring_system_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art16_monitoring_system_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art16_monitoring_system_duty_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art17_info_acquisition_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art17_info_acquisition_components_distinct"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art17_info_acquisition_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art17_info_acquisition_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art17_info_sharing_duty_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art17_info_sharing_duty_established_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art17_info_sharing_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art17_info_sharing_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art17_info_sharing_duty_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art18_cross_border_declaration_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art18_cross_border_declaration_components_distinct"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art18_cross_border_declaration_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art18_cross_border_declaration_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art18_delegated_standards_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art18_delegated_standards_established_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art18_delegated_standards_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art18_delegated_standards_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art18_delegated_standards_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art19_b_o_i_system_and_duty_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art19_b_o_i_system_and_duty_components_distinct"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art19_b_o_i_system_and_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art19_b_o_i_system_and_duty_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art19_b_o_i_authorized_use_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art19_b_o_i_authorized_use_established_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art19_b_o_i_authorized_use_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art19_b_o_i_authorized_use_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art19_b_o_i_authorized_use_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art19_b_o_i_query_and_feedback_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art19_b_o_i_query_and_feedback_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art19_b_o_i_query_and_feedback_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art20_referral_and_feedback_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art20_referral_and_feedback_components_distinct"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art20_referral_and_feedback_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art20_referral_and_feedback_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art21_supervision_measures_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art21_supervision_measures_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art21_supervision_measures_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art22_inspection_measures_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art22_inspection_measures_established_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art22_inspection_measures_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art22_inspection_measures_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art22_inspection_measures_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art22_inspection_procedure_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art22_inspection_procedure_established_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art22_inspection_procedure_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art22_inspection_procedure_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art22_refusal_right_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art22_refusal_right_established_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art22_refusal_right_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art22_refusal_right_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art24_high_risk_jurisdiction_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art24_high_risk_jurisdiction_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art24_high_risk_jurisdiction_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art26_service_provider_duties_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art26_service_provider_duties_established_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art26_service_provider_duties_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art26_service_provider_duties_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art26_service_provider_duties_provision_article"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art26_authority_guidance_states"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art26_authority_guidance_established_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art26_authority_guidance_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art26_authority_guidance_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.SupervisionAndCooperation.art26_authority_guidance_provision_article"
+  }
+]
