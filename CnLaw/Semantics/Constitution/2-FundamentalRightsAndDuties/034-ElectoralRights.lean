@@ -302,10 +302,12 @@ private def lossStatus (tree : ClauseTree LegalModel.ReviewTypeBinding) : Option
   if c.conditionGrouping == some .all then { c with conditionGrouping := some .any }
   else c) == some .negated
 #guard lossStatus (changeLoss fun c =>
-  if c.conditionInput == some `politicalRights then { c with conditionObject := some votingAndCandidacy.person }
+  if c.conditionInput == some `politicalRights then { c with payloads := c.payloads.map fun binding =>
+        if (Option.any (fun declaration => c.ownsConditionDeclaration declaration) binding.declaration) then { binding with identity := some votingAndCandidacy.person } else binding }
   else c) == some .negated
 #guard lossStatus (changeLoss fun c =>
-  if c.conditionInput == some `deprivationAct then { c with conditionObject := none }
+  if c.conditionInput == some `deprivationAct then { c with payloads := c.payloads.map fun binding =>
+        if (Option.any (fun declaration => c.ownsConditionDeclaration declaration) binding.declaration) then { binding with identity := none } else binding }
   else c) == none
 end
 

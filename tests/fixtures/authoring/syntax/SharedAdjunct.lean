@@ -421,7 +421,7 @@ private def conditionActorWord (name : String) (id : ObjectRef) (role : UD.DepRe
 
 open CnLaw.Objects in
 private def conditionActionWord (key : Lean.Name) (id : ObjectId) : ClauseTree ReviewTypeBinding :=
-  (ClauseTree.writtenToken .VERB "act").withConditionInput key (some id)
+  ((ClauseTree.writtenToken .VERB "act").withObjectBinding (some (key, id))).withConditionInput key
 
 open CnLaw.Objects in
 private def actorConditionFixture (firstRole : UD.DepRel := .nsubj)
@@ -560,7 +560,7 @@ private def pairedFixture (relation : UD.DepRel := .compound)
   let other := (ClauseTree.writtenToken .NOUN "other")
     |>.withObjectBinding (some (`other, ⟨"fixture.other"⟩))
     |>.withDependency .compound
-  let target := (ClauseTree.writtenToken .NOUN "target").withConditionInput `target (some ⟨"fixture.target"⟩)
+  let target := ((ClauseTree.writtenToken .NOUN "target").withObjectBinding (some (`target, ⟨"fixture.target"⟩))).withConditionInput `target
   let target := if conjunct then target.withDependency .conj else target
   clause [ClauseTree.nativePhrase .NOUN .projection
     (if ambiguous then [qualifier, other, target] else [qualifier, target])]
@@ -583,7 +583,7 @@ open CnLaw.Objects in
 private def qualifiedNominalFixture (fault : Nat := 0) : ClauseTree ReviewTypeBinding :=
   let bound := fun pos text name => (ClauseTree.writtenToken pos text)
     |>.withObjectBinding (some (name, (⟨name.toString⟩ : ObjectId)))
-  let head := (bound .NOUN "head" `head).withConditionInput `target (some ⟨"head"⟩)
+  let head := ((ClauseTree.writtenToken .NOUN "head").withObjectBinding (some (`target, ⟨"head"⟩))).withConditionInput `target
   let kind := bound .ADJ "quality" `quality
   let kind := if fault == 1 then kind else kind.withDependency .amod
   let descriptor := (bound .NOUN "matter" `matter).withDependency (if fault == 2 then .obj else .compound)
@@ -591,7 +591,7 @@ private def qualifiedNominalFixture (fault : Nat := 0) : ClauseTree ReviewTypeBi
   let manner := (bound .ADV "manner" `manner).withDependency .advmod
   let action := bound .VERB "action" `action
   let modifier := (ClauseTree.nativePhrase .VERB .adjunction [manner, action]).withDependency .acl
-  let modifier := if fault == 3 then modifier.withConditionInput `ambiguous (some ⟨"action"⟩) else modifier
+  let modifier := if fault == 3 then (modifier.withObjectBinding (some (`ambiguous, ⟨"action"⟩))).withConditionInput `ambiguous else modifier
   clause [ClauseTree.nativePhrase .NOUN .projection [determiner, kind, descriptor, modifier, head]]
 
 open CnLaw.Objects in
@@ -764,18 +764,18 @@ private def activityRangeFixture (distribution : AdjunctDistribution := .distrib
   let noun := ClauseTree.nativePhrase (Component := ReviewTypeBinding) .NOUN .projection
   let modVerb := ClauseTree.nativePhrase (Component := ReviewTypeBinding) .VERB .adjunction
   let member := (noun [modVerb [tok .VERB "join" `joins,
-    (tok .NOUN "guild" `guild).withDependency .obj], (tok .NOUN "worker" `worker).withConditionInput `worker (some ⟨"worker"⟩)])
+    (tok .NOUN "guild" `guild).withDependency .obj], (tok .NOUN "worker" `worker).withConditionInput `worker])
     |>.withDependency .nsubj
   let domain := (noun [modVerb [(tok .NOUN "statute" `statute).withDependency .nsubj,
-    tok .VERB "define" `define], (tok .NOUN "range" `range).withConditionInput `range (some ⟨"range"⟩)])
+    tok .VERB "define" `define], (tok .NOUN "range" `range).withConditionInput `range])
   let scope : ClauseTree ReviewTypeBinding := PhraseStructure.Tree.adjoin
     { linguistic := some (.lex .ADP),
       note := some { description := "", adjunctDistribution := distribution } }
     [ClauseTree.writtenToken .ADP "inside", domain]
-  let operate := verb [(tok .VERB "repair" `repair).withConditionInput `repair (some ⟨"repair"⟩),
+  let operate := verb [(tok .VERB "repair" `repair).withConditionInput `repair,
     (noun [tok .NOUN "vehicle" `vehicle, comma,
       (tok .NOUN "machine" `machine).withDependency .conj]).withDependency role]
-  let inspect := (verb [(tok .VERB "inspect" `inspect).withConditionInput `inspect (some ⟨"inspect"⟩),
+  let inspect := (verb [(tok .VERB "inspect" `inspect).withConditionInput `inspect,
     (tok .NOUN "building" `building).withDependency .obj]).withDependency .conj
   let activities := (verb [operate, comma, inspect]).withConditionGrouping .any
   (clause [member, (verb [scope, activities]).withConditionGrouping .all])
@@ -816,7 +816,7 @@ private def nominalPerformanceFixture (fault : Nat := 0) : ClauseTree ReviewType
     |>.withObjectBinding (some (Lean.Name.mkSimple word, ⟨word⟩))
   let subject := (ClauseTree.nativePhrase .NOUN .projection [
     (tok .ADJ "eligible").withDependency .amod,
-    (tok .NOUN "member").withConditionInput `member (some ⟨"member"⟩)]).withDependency .nsubj
+    (tok .NOUN "member").withConditionInput `member]).withDependency .nsubj
   let object := (ClauseTree.nativePhrase .NOUN .projection [
     (tok .NOUN "jurisdiction").withDependency (if fault == 3 then .obj else .nmod),
     tok .NOUN "statute"]).withDependency (if fault == 1 then .obl else .obj)

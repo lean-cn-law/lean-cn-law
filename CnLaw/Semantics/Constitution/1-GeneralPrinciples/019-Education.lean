@@ -533,7 +533,8 @@ private def educationalConditions (change : ClauseCategory LegalModel.ReviewType
 -- classification operand is changed to refer to the same object.
 private def sameObjectConditions := educationalConditions fun c =>
   if c.conditionInput == some `collectiveOrganization then
-    { c with conditionObject := some encourageSocialEducation.schoolLegalBasis }
+    { c with payloads := c.payloads.map fun binding =>
+        if (Option.any (fun declaration => c.ownsConditionDeclaration declaration) binding.declaration) then { binding with identity := some encourageSocialEducation.schoolLegalBasis } else binding }
   else c
 
 #guard sameObjectConditions.assessConditionsByObject

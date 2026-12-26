@@ -271,10 +271,12 @@ private def changed39 (change : ClauseCategory LegalModel.ReviewTypeBinding →
   if c.conditionGrouping == some .any then { c with conditionGrouping := some .all }
   else c)).toOption.any fun plan => plan.evaluate (only search, only unlawfulSearch) == .negated
 #guard (ClauseTree.compilePredicates (changed39 fun c =>
-  if c.conditionInput == some `unlawfulSearch then { c with conditionObject := some unlawfulEntry }
+  if c.conditionInput == some `unlawfulSearch then { c with payloads := c.payloads.map fun binding =>
+        if (Option.any (fun declaration => c.ownsConditionDeclaration declaration) binding.declaration) then { binding with identity := some unlawfulEntry } else binding }
   else c)).toOption.any fun plan => plan.evaluate (only search, only unlawfulSearch) == .negated
 #guard match ClauseTree.compilePredicates (changed39 fun c =>
-  if c.conditionInput == some `search then { c with conditionObject := none } else c) with
+  if c.conditionInput == some `search then { c with payloads := c.payloads.map fun binding =>
+        if (Option.any (fun declaration => c.ownsConditionDeclaration declaration) binding.declaration) then { binding with identity := none } else binding } else c) with
   | .error (.unresolvedInput `search) => true
   | _ => false
 

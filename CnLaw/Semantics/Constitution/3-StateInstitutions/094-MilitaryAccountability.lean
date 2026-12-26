@@ -76,7 +76,7 @@ open CnLaw.Semantics.Constitution.CongressStatus (standing)
     rules.map (·.kind) == [.duty] && rows.all fun row =>
       row.source.provision.paragraph == "1" && [String.join row.tree.tokens] == rules.map (·.quote)
 #guard accountability.duty ==
-  (.duty, ⟨"cn-cmc"⟩, ⟨⟨"cn.office.militaryChair"⟩⟩, ⟨"cn.constitution.art69.responsibility"⟩,
+  (.duty, ⟨"cn-cmc"⟩, ⟨"cn.office.militaryChair"⟩, ⟨"cn.constitution.art69.responsibility"⟩,
     [⟨"cn-npc"⟩, ⟨"cn-npcsc"⟩])
 #guard
   let reading := accountability.model.reading

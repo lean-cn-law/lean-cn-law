@@ -17,7 +17,7 @@ private structure RetainedExpansionState where
   inheritedChecks : Array (TSyntax `term)
   collectedSources : Array CollectedSource
 
-@[noinline] private def expandRetainedSentence (ns : Name) (functions : NameSet)
+@[noinline] private def expandRetainedSentence (ns : Name) (functions effects : NameSet)
     (projections : Name → Bool × Bool) (authoredItem : TSyntax `articleSentenceSpec)
     (sourceAddress : Option (TSyntax `term)) (mapping : Ident) (history : TSyntax `term)
     (editionScope : Option (TSyntax `articleEditionScope)) (children : Array (TSyntax `articleIndentedLine))
@@ -54,13 +54,13 @@ private structure RetainedExpansionState where
       -- Use an exported phrase's own name for its ordered value when
       -- requested. An unrelated export must not consume the word locals.
       let child ← selectExportedPhrase history.raw child
-      let (child, bindings) ← selectedPhrases true child selected collectedSources editionScope (ns ++ mapping.getId)
+      let (child, bindings) ← selectedPhrases true child selected collectedSources editionScope (ns ++ mapping.getId) effects
       selected := bindings
       prepared := prepared.push (← anchorSelectedLine none (← `(PhraseKind.sentence)) child)
     for child in children do
       collectedSources := collectedSources.push ⟨mapping.getId, editionScope, child⟩
   else if let some first := children[0]? then
-    let (subject, groups) ← selectedPhrases false first #[] collectedSources editionScope (ns ++ mapping.getId)
+    let (subject, groups) ← selectedPhrases false first #[] collectedSources editionScope (ns ++ mapping.getId) effects
     if let #[group] := groups then
       if group.value.isSome || group.members.isEmpty then Macro.throwErrorAt first "expected coordinated subjects"
       subjectGroup := some group
@@ -210,7 +210,7 @@ private structure RetainedExpansionState where
       (fun edition => (($retainedSyntax edition).join).map ClauseTree.layout) $view))
   return ⟨commands, clauseCommands, competitionCommands, reviewFamily, views, inheritedChecks, collectedSources⟩
 
-private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModels : NameSet) (ruleKeys : NameSet) (domains : NameMap QueryDomain) (stx : Syntax) : MacroM Syntax :=
+private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModels : NameSet) (ruleKeys conditionEffects : NameSet) (domains : NameMap QueryDomain) (stx : Syntax) : MacroM Syntax :=
   match stx with
   | `(formalized_article $name:ident
       $[retained_from $first:term $[through $last:term]? $[in $retainedFamily:ident with_windows $windows:term]?]?
@@ -386,7 +386,7 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
           | `(({ conclusion := $_:str, scopeNote := $_:str, value := $_:term })) => true
           | _ => inferred
         if sourceAddress.isSome || inlineModel || children.any (fun node => containsVersionedNode node.raw) then
-          let updated ← expandRetainedSentence ns functions projections authoredItem sourceAddress
+          let updated ← expandRetainedSentence ns functions (conditionEffects.foldl (fun acc key => if key.getPrefix == mapping.getId then acc.insert (Name.mkSimple key.getString!) else acc) ({} : NameSet)) projections authoredItem sourceAddress
             mapping history editionScope children inferred inlineModel articleWindows declared articlePrepared temporalQueries
             ⟨commands, clauseCommands, competitionCommands, reviewFamily, views, inheritedChecks, collectedSources⟩
           commands := updated.commands
@@ -766,18 +766,20 @@ open Lean.Elab Lean.Elab.Term Lean.Meta Command in
       items := items.push (Syntax.node item.getHeadInfo item.getKind (item.getArgs.extract 0 7 |>.push children))
     let stx := stx.setArg (stx.getArgs.size - 1) (mkNullNode items)
     let stx ← liftMacroM (normalizeConditionScopes stx)
-    let (rules, functions, domains) ← liftTermElabM do
+    let (rules, functions, domains, effects) ← liftTermElabM do
       let mut functions : NameSet := {}
       let mut result : NameSet := {}
       let mut domains : NameMap QueryDomain := {}
       let mut known := {}
+      let mut effects : NameSet := {}
       for item in stx.getArgs.back!.getArgs do
         let (keys, fns, types, updated) ← ruleBindings item known
         known := updated
+        for key in (← retainedConditionEffects item known).toList do effects := effects.insert key
         for key in fns.toList do functions := functions.insert key
         for key in keys.toList do result := result.insert key
         for (key, d) in types.toList do domains := domains.insert key d
-      pure (result, functions, domains)
-    liftMacroM (expandFormalizedArticle (← getCurrNamespace) functions rootModels rules domains stx)
+      pure (result, functions, domains, effects)
+    liftMacroM (expandFormalizedArticle (← getCurrNamespace) functions rootModels rules effects domains stx)
 
 end CnLaw.Syntax

@@ -439,8 +439,10 @@ private def rule := prohibitEncroachment.model.expected.rule
   let stripped : ClauseTree LegalModel.ReviewTypeBinding :=
     protectResources.syntax.fold fun label children =>
       match label with
-      | .terminal c token => RoseTree.node (.terminal { c with conditionObject := none } token) children
-      | .phrase c kind => RoseTree.node (.phrase { c with conditionObject := none } kind) children
+      | .terminal c token => RoseTree.node (.terminal { c with payloads := c.payloads.map fun binding =>
+        if (Option.any (fun declaration => c.ownsConditionDeclaration declaration) binding.declaration) then { binding with identity := none } else binding } token) children
+      | .phrase c kind => RoseTree.node (.phrase { c with payloads := c.payloads.map fun binding =>
+        if (Option.any (fun declaration => c.ownsConditionDeclaration declaration) binding.declaration) then { binding with identity := none } else binding } kind) children
       | .trace n c => RoseTree.node (.trace n c) children
       | .bind n c => RoseTree.node (.bind n c) children
   match stripped.queryRule protectResources.model

@@ -1091,7 +1091,7 @@ instance : ConditionEvidence QualifiedNominalEvidence (ObjectId → FactStatus) 
 positional input contract without rebuilding the syntax. -/
 instance [ObservedConditionInput Input] : ConditionEvidence QualifiedNominalEvidence Input where
   reader := (inferInstance : ConditionEvidence QualifiedNominalEvidence (ObjectId → FactStatus)).reader
-  input _ _ observations := ObservedConditionInput.fromStatuses (observations.map (·.2))
+  input _ _ observations := ObservedConditionInput.fromObservations observations
 
 /-- The coordinated source predicate reader is independent of declaration
 names. Both named phrases and structural item locations use the same
@@ -1305,7 +1305,7 @@ instance : ConditionEvidence QualifiedPredicateEvidence (ObjectId → FactStatus
 
 instance [ObservedConditionInput Input] : ConditionEvidence QualifiedPredicateEvidence Input where
   reader := (inferInstance : ConditionEvidence QualifiedPredicateEvidence (ObjectId → FactStatus)).reader
-  input _ _ observations := ObservedConditionInput.fromStatuses (observations.map (·.2))
+  input _ _ observations := ObservedConditionInput.fromObservations observations
 
 /-- Read the actual nominal argument of a local oblique constituent. -/
 private def ClauseTree.obliqueArgument? (node : ClauseTree Component) :
@@ -1591,7 +1591,7 @@ instance [ObservedConditionInput Input] : ConditionEvidence.{u} ActivityRangeEvi
       let members ← ClauseTree.nominalMembers? target
       return fun facts => FactStatus.ofBool (object == facts.action && members.contains facts.target)
     else none
-  input _ _ observations := ObservedConditionInput.fromStatuses (observations.map (·.2))
+  input _ _ observations := ObservedConditionInput.fromObservations observations
 
 /-- When every source condition names an object, the generated rule is
 identity-addressed. Preserve the same observed statuses through that input

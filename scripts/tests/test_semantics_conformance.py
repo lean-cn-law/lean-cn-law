@@ -460,7 +460,7 @@ namespace KnownOrganization
 end KnownOrganization
 """
         consumer_body = f"""import {owner}
-import CnLaw.Kernel.LegalModel.Builders
+import CnLaw.Kernel.Interpretation.Builders
 open CnLaw CnLaw.Organization CnLaw.Objects
 namespace OrganizationConsumer
 @[legal_model, legal_non_action] inductive Actor where | named deriving DecidableEq

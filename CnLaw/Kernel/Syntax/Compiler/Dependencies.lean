@@ -969,6 +969,37 @@ def ruleBindings (item : Syntax)
       rules := rules.insert key
   return (rules, functions, domains, known)
 
+open Lean.Elab Lean.Elab.Term Lean.Meta in
+/-- A retained native condition model declares an actual normative effect.
+An arbitrary author function may consume condition-bearing descendants, but
+is not itself an effect. Resolve types from the already inferred locals;
+do not classify a function by the expression shape of its body. -/
+def retainedConditionEffects (item : Syntax)
+    (known : NameMap (AbstractMVarsResult × Syntax)) : TermElabM NameSet := do
+  let mapping := item[2].getId
+  let mut effects : NameSet := {}
+  for part in item.topDown do
+    unless bindsCondition part do continue
+    for spec in part[4].getArgs do
+      let `(articlePhraseExport| model $id:ident $[: $ty:term]? := $rhs:term) :=
+        (⟨spec⟩ : TSyntax `articlePhraseExport) | continue
+      let term := ty.getD rhs
+      let deps := (articleReads {} term.raw true {} false true).toList.filter fun n =>
+        known.contains (if n.isAtomic then mapping ++ n else n)
+      let rec infer : List Name → TermElabM Bool
+        | [] => do
+          let t ← if ty.isSome then elabType term else inferType (← elabTerm term none)
+          let head ← withReducible (whnf (← instantiateMVars t))
+          return head.isConstOf `CnLaw.NKind
+        | n :: rest => do
+          let full := if n.isAtomic then mapping ++ n else n
+          let some (t, _) := known.get? full | return false
+          let (_, _, domain) ← openAbstractMVarsResult t
+          withLocalDeclD n domain fun _ => infer rest
+      if (← withoutModifyingState (observing? (withoutErrToSorry (infer deps)))) == some true then
+        effects := effects.insert (mapping ++ id.getId)
+  return effects
+
 /-- Infer a rule's direct evidence query only when the typed consumer
     is unique. A query on the completed tree must remain downstream. -/
 def inferEvidenceQueries (rules : NameSet) (domains : NameMap QueryDomain) (item : Syntax) : MacroM (Syntax × Array (TSyntax `command)) := do

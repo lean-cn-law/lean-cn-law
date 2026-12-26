@@ -231,7 +231,7 @@ formalized_article article67
                   model approveAdjustmentBinding : ObjectId := ⟨"cn.action.approveAdjustment"⟩ =>
                     { explanation := "批准执行中必须作的部分调整。" }
             | NOUN .obj  -- AI 层级原文：名词短语｜国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案
-              | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜国民经济和社会发展计划、国家预算在执行过程中所必须作的
+              | S .adjunction .acl  -- AI 层级原文：从句·修饰｜国民经济和社会发展计划、国家预算在执行过程中所必须作的
                 | NOUN  -- AI 层级原文：名词短语｜国民经济和社会发展计划、国家预算
                   | NOUN  -- AI 层级原文：名词短语｜国民经济和社会发展计划
                     | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜国民经济和社会发展
@@ -273,7 +273,7 @@ formalized_article article67
                         { explanation := "所必须作的是后面的部分调整方案。" }
                 | PART "的"
                   , { explanation := "把必要性修饰接到调整方案。" }
-              | ADJ "部分" =>
+              | ADJ "部分" .amod =>
                   model partialExtent2Binding : ObjectId := ⟨"cn.qualifier.partialExtent"⟩ =>
                     { explanation := "批准对象限于部分调整。" }
               | NOUN "调整方案" =>
@@ -324,10 +324,10 @@ formalized_article article67
                 model annulStateCouncilInstrumentBinding : ObjectId := ⟨"cn.action.annulStateCouncilInstrument"⟩ =>
                   { explanation := "撤销同上位法相抵触的国务院文件。" }
             | NOUN .obj  -- AI 层级原文：名词短语｜国务院制定的同宪法、法律相抵触的行政法规、决定和命令
-              | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜国务院制定的
+              | S .adjunction .acl  -- AI 层级原文：从句·修饰｜国务院制定的
                 , { description := "制定机关限定待撤销的每种文件。", adjunctDistribution := .distributive }
                 | VERB  -- AI 层级原文：动词短语｜国务院制定
-                  | PROPN "国务院" =>
+                  | PROPN "国务院" .nsubj =>
                       model premierInstitution2 : CnLaw.Objects.ObjectRef := (.object CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution) =>
                         { explanation := "此处明指国务院这一机关。" }
                   | VERB "制定" =>
@@ -335,13 +335,13 @@ formalized_article article67
                         { explanation := "本分支所修饰的是既有规范的制定行为。" }
                 | PART "的"
                   , { explanation := "制定机关限定待撤销的文件。" }
-              | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜同宪法、法律相抵触的
+              | S .adjunction .acl  -- AI 层级原文：从句·修饰｜同宪法、法律相抵触的
                 , { description := "各文种分别受抵触条件限定。", adjunctDistribution := .distributive }
                 | VERB  -- AI 层级原文：动词短语｜同宪法、法律相抵触
-                  | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜同宪法、法律
+                  | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜同宪法、法律
                     | ADP "同"
                       , { explanation := "引出抵触的对照规范。" }
-                    | NOUN  -- AI 层级原文：名词短语｜宪法、法律
+                    | NOUN .obl  -- AI 层级原文：名词短语｜宪法、法律
                       | NOUN "宪法" =>
                           use_term constitutionalSupremacy.constitutionTerm as constitution7_1 =>
                             { explanation := "此处引用宪法。" }
@@ -378,21 +378,22 @@ formalized_article article67
                   { explanation := "撤销同上位法相抵触的地方文件。" }
             | NOUN .obj
               -- AI 层级原文：名词短语｜省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议
-              | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜省、自治区、直辖市国家权力机关制定的
+              | S .adjunction .acl  -- AI 层级原文：从句·修饰｜省、自治区、直辖市国家权力机关制定的
                 , { description := "制定者限定每种地方文书。", adjunctDistribution := .distributive }
                 | VERB  -- AI 层级原文：动词短语｜省、自治区、直辖市国家权力机关制定
-                  | NOUN  -- AI 层级原文：名词短语｜省、自治区、直辖市国家权力机关
-                    | NOUN "省" =>
-                        model provinceBinding : ObjectId := ⟨"cn.qualifier.province"⟩ =>
-                          { explanation := "地区范围之一为省。" }
-                    | PUNCT "、"
-                    | NOUN "自治区" .conj =>
-                        model autonomousRegionBinding : ObjectId := ⟨"cn.qualifier.autonomousRegion"⟩ =>
-                          { explanation := "地区范围之一为自治区。" }
-                    | PUNCT "、"
-                    | NOUN "直辖市" .conj =>
-                        model directMunicipalityBinding : ObjectId := ⟨"cn.qualifier.directMunicipality"⟩ =>
-                          { explanation := "地区范围之一为直辖市。" }
+                  | NOUN .nsubj  -- AI 层级原文：名词短语｜省、自治区、直辖市国家权力机关
+                    | NOUN .adjunction .nmod
+                      | NOUN "省" =>
+                          model provinceBinding : ObjectId := ⟨"cn.qualifier.province"⟩ =>
+                            { explanation := "地区范围之一为省。" }
+                      | PUNCT "、"
+                      | NOUN "自治区" .conj =>
+                          model autonomousRegionBinding : ObjectId := ⟨"cn.qualifier.autonomousRegion"⟩ =>
+                            { explanation := "地区范围之一为自治区。" }
+                      | PUNCT "、"
+                      | NOUN "直辖市" .conj =>
+                          model directMunicipalityBinding : ObjectId := ⟨"cn.qualifier.directMunicipality"⟩ =>
+                            { explanation := "地区范围之一为直辖市。" }
                     | NOUN "国家权力机关" =>
                         model localStatePowerOrganBinding : ObjectId := ⟨"cn.qualifier.localStatePowerOrgan"⟩ =>
                           { explanation := "限于省级明列地区的国家权力机关。" }
@@ -401,13 +402,13 @@ formalized_article article67
                         { explanation := "本分支所修饰的是既有规范的制定行为。" }
                 | PART "的"
                   , { explanation := "制定者限定后面的地方文件。" }
-              | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜同宪法、法律和行政法规相抵触的
+              | S .adjunction .acl  -- AI 层级原文：从句·修饰｜同宪法、法律和行政法规相抵触的
                 , { description := "抵触条件分别限定地方文书。", adjunctDistribution := .distributive }
                 | VERB  -- AI 层级原文：动词短语｜同宪法、法律和行政法规相抵触
-                  | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜同宪法、法律和行政法规
+                  | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜同宪法、法律和行政法规
                     | ADP "同"
                       , { explanation := "引出上位规范。" }
-                    | NOUN  -- AI 层级原文：名词短语｜宪法、法律和行政法规
+                    | NOUN .obl  -- AI 层级原文：名词短语｜宪法、法律和行政法规
                       | NOUN "宪法" =>
                           use_term constitutionalSupremacy.constitutionTerm as constitution8_1 =>
                             { explanation := "此处引用宪法。" }
@@ -848,9 +849,7 @@ formalized_article article67
                 | DET "其他" =>
                     model otherSpecialRanksBinding : ObjectId := ⟨"cn.qualifier.otherSpecialRanks"⟩ =>
                       { explanation := "加入其他专门衔级制度。" }
-                | ADJ "专门" =>
-                    model specialRankSystemBinding : ObjectId := ⟨"cn.qualifier.specialRankSystem"⟩ =>
-                      { explanation := "限定其他专门衔级制度。" }
+                | ADJ "专门" .amod, { explanation := "限定其他专门衔级制度。" }
                 | NOUN "衔级制度" =>
                     model specialRankSystem2Binding : ObjectId := ⟨"cn.qualifier.specialRankSystem"⟩ =>
                       { explanation := "保留其他专门衔级制度。" }
@@ -1006,9 +1005,7 @@ formalized_article article67
                   { explanation := "分别保留全国总动员和局部动员。" }
             | NOUN .obj  -- AI 层级原文：名词短语｜全国总动员或者局部动员
               | NOUN  -- AI 层级原文：名词短语｜全国总动员
-                | ADJ "全国" =>
-                    model nationalMobilizationBinding : ObjectId := ⟨"cn.qualifier.nationalMobilization"⟩ =>
-                      { explanation := "限定第一分支为全国。" }
+                | ADJ "全国" .amod, { explanation := "限定第一分支为全国。" }
                 | NOUN "总动员" =>
                     model nationalMobilization2Binding : ObjectId := ⟨"cn.qualifier.nationalMobilization"⟩ =>
                       { explanation := "该分支以全国总动员为对象。" }
@@ -1016,9 +1013,7 @@ formalized_article article67
                   model alternativeExtentBinding : ObjectId := ⟨"cn.qualifier.alternativeExtent"⟩ =>
                     { explanation := "全国总动员和局部动员为两个范围。" }
               | NOUN .conj  -- AI 层级原文：名词短语｜局部动员
-                | ADJ "局部" =>
-                    model partialMobilizationBinding : ObjectId := ⟨"cn.qualifier.partialMobilization"⟩ =>
-                      { explanation := "限定第二分支为局部。" }
+                | ADJ "局部" .amod, { explanation := "限定第二分支为局部。" }
                 | NOUN "动员" =>
                     model partialMobilization2Binding : ObjectId := ⟨"cn.qualifier.partialMobilization"⟩ =>
                       { explanation := "该分支以局部动员为对象。" }
@@ -1041,9 +1036,11 @@ formalized_article article67
                     model alternativeExtent2Binding : ObjectId := ⟨"cn.qualifier.alternativeExtent"⟩ =>
                       { explanation := "分别保留全国与个别省级地区。" }
                 | NOUN .conj  -- AI 层级原文：名词短语｜个别省、自治区、直辖市
-                  | ADJ "个别" =>
-                      model individualProvincialRegionsBinding : ObjectId := ⟨"cn.qualifier.individualProvincialRegions"⟩ =>
-                        { explanation := "在省、自治区、直辖市三类中仅限个别。" }
+                  | ADJ .adjunction .amod
+                    , { description := "个别限定每类明列地区。", adjunctDistribution := .distributive }
+                    | ADJ "个别" =>
+                        model individualProvincialRegionsBinding : ObjectId := ⟨"cn.qualifier.individualProvincialRegions"⟩ =>
+                          { explanation := "在省、自治区、直辖市三类中仅限个别。" }
                   | NOUN "省" =>
                       model province3Binding : ObjectId := ⟨"cn.qualifier.province"⟩ =>
                         { explanation := "地区范围之一为省。" }
@@ -1068,9 +1065,11 @@ formalized_article article67
                     model alternativeExtent2BindingModern : ObjectId := ⟨"cn.qualifier.alternativeExtent"⟩ =>
                       { explanation := "分别保留全国与个别省级地区。" }
                 | NOUN .conj  -- AI 层级原文：名词短语｜个别省、自治区、直辖市
-                  | ADJ "个别" =>
-                      model individualProvincialRegionsBindingModern : ObjectId := ⟨"cn.qualifier.individualProvincialRegions"⟩ =>
-                        { explanation := "在省、自治区、直辖市三类中仅限个别。" }
+                  | ADJ .adjunction .amod
+                    , { description := "个别限定每类明列地区。", adjunctDistribution := .distributive }
+                    | ADJ "个别" =>
+                        model individualProvincialRegionsBindingModern : ObjectId := ⟨"cn.qualifier.individualProvincialRegions"⟩ =>
+                          { explanation := "在省、自治区、直辖市三类中仅限个别。" }
                   | NOUN "省" =>
                       model province3BindingModern : ObjectId := ⟨"cn.qualifier.province"⟩ =>
                         { explanation := "地区范围之一为省。" }

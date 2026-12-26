@@ -535,7 +535,8 @@ private def ownershipRows :=
 #guard
   let stripped : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := primaryStageSystems.syntax.fold fun label children =>
     let remove := fun (cat : ClauseCategory CnLaw.LegalModel.ReviewTypeBinding) =>
-      { cat with conditionObject := none }
+      { cat with payloads := cat.payloads.map fun binding =>
+        if (Option.any (fun declaration => cat.ownsConditionDeclaration declaration) binding.declaration) then { binding with identity := none } else binding }
     match label with
     | .terminal cat token => RoseTree.node (.terminal (remove cat) token) children
     | .phrase cat kind => RoseTree.node (.phrase (remove cat) kind) children

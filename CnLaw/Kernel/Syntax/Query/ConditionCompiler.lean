@@ -295,6 +295,13 @@ instance : ConditionEvidence (ObjectId → FactStatus) where
     let key ← category.conditionObject
     return fun facts => facts key
 
+/-- A realized condition may have its own observation identity even when
+two distinct occurrences denote the same legal object. -/
+instance : ConditionEvidence (Lean.Name → FactStatus) where
+  reader _ category key := do
+    let _ ← category.conditionObject
+    return fun facts => facts key
+
 /-- A provider may use the complete source binding, including multiple
 grammatical arguments or unresolved referents. The same key is used for
 generation, interpretation-specific query and returned observations. -/
@@ -494,6 +501,30 @@ private theorem getPrepared_eq {result : Except ConditionError α} {value : α}
     (h : result = .ok value) (valid : result.toOption.isSome = true) :
     result.toOption.get valid = value := by subst result; rfl
 
+/-- Fixed and retained rules use exactly the same prepared condition plan.
+The retained caller receives failure rather than manufacturing a rule when a
+selected edition has an invalid scope. -/
+private def preparedRule (plan : CompiledCondition Facts Assessment) (effect : Effect) :
+    RulePair.Rule (FactStatus × Facts) Effect FactStatus :=
+  { applies := fun (scope, facts) => scope.and (plan.evaluate facts).status
+    blocked := fun _ => .negated
+    effect }
+
+def ClauseTree.deriveRule? (tree : ClauseTree Component) (node : Lean.Name)
+    (evidence : ConditionEvidence.{u} Facts) (effect : Effect) :
+    Except ConditionError (RulePair.Rule (FactStatus × Facts) Effect FactStatus) := do
+  let (_, _, plan) ← tree.prepareConditions evidence node
+  return preparedRule plan effect
+
+/-- The realized condition binding is an exact source signature; this is
+only used to validate an existing retained evaluator, not to discover legal
+conditions independently. -/
+def ClauseTree.conditionSignature (tree : ClauseTree Component) :=
+  tree.positionedSubtrees.map fun (path, node) =>
+    let cat := node.value.cat
+    (path.toList, cat.conditionInput, cat.conditionGrouping, cat.conditionSubject,
+      cat.payloads, cat.fields, cat.note.map PhraseReview.adjunctDistribution, cat.link)
+
 /-- Bind a generated effect against the selected source, before any
 sentence result exists. Reject invalid scopes during elaboration. -/
 def ClauseTree.deriveRule {Component : Type u} (tree : ClauseTree Component)
@@ -502,9 +533,7 @@ def ClauseTree.deriveRule {Component : Type u} (tree : ClauseTree Component)
     (valid : (tree.matchesReading reading && (tree.prepareConditions evidence node).toOption.isSome) = true := by decide +kernel) :
     RulePair.Rule (FactStatus × Facts) Effect FactStatus :=
   let ready := (tree.prepareConditions evidence node).toOption.get (Bool.and_eq_true_iff.mp valid).2
-  { applies := fun (scope, facts) => scope.and (ready.2.2.evaluate facts).status
-    blocked := fun _ => .negated
-    effect }
+  preparedRule ready.2.2 effect
 
 @[simp] theorem ClauseTree.deriveRule_effect {Component : Type u} (tree : ClauseTree Component)
     (reading : LegalModel.ConceptReading) (node : Lean.Name)

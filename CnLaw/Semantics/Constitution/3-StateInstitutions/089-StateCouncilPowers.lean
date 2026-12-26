@@ -248,7 +248,7 @@ formalized_article article89
                       model competenceBinding59 : ObjectId := ⟨"cn.qualifier.competence"⟩ =>
                         { explanation := "此处限定本分句的职权。" }
                 | PART "的", { explanation := "scope" }
-              | ADJ "具体" =>
+              | ADJ "具体" .amod =>
                   model specificBinding61 : ObjectId := ⟨"cn.qualifier.specific"⟩ =>
                     { explanation := "此处限定本分句的具体。" }
               | NOUN "划分" =>

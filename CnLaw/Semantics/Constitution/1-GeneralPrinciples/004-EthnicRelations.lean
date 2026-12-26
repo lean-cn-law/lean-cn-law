@@ -76,13 +76,13 @@ formalized_article article4
             | NOUN "少数民族" export_term minorityTerm =>
                 model minority : ObjectId := ⟨"cn.constitution.art4.ethnicMinorities"⟩ =>
                   { explanation := "限定受保障权利及利益的归属，不列举或推定民族分类或人口比例。" }
-            | PART "的", { explanation := "受保障的两类对象都归于各少数民族。" }
+            | PART "的" .case, { explanation := "受保障的两类对象都归于各少数民族。" }
             , { description := "归属依次适用每个成员。", adjunctDistribution := .distributive }
           | ADJ .adjunction .amod  -- AI 层级原文：形容词短语·修饰｜合法的
             | ADJ "合法" =>
                 model lawful : ObjectId := ⟨"cn.constitution.art4.lawful"⟩ =>
                   { explanation := "同时限定权利和利益，具体合法性须由相应法源和事实判断。" }
-            | PART "的", { explanation := "合法性同时限定两个并列对象。" }
+            | PART "的" .mark, { explanation := "合法性同时限定两个并列对象。" }
             , { description := "限定分别适用每个成员。", adjunctDistribution := .distributive }
           | NOUN  -- AI 层级原文：名词短语｜权利和利益
             | NOUN "权利" =>
@@ -112,7 +112,7 @@ formalized_article article4
             | NOUN "民族" =>
                 model community := ethnicEquality.community =>
                   { explanation := "复用本款首句民族对象；这里指各民族之间的关系，并不限于少数民族。" }
-            | PART "的", { explanation := "限定民族关系的群体范围，不修饰维护行为。" }
+            | PART "的" .case, { explanation := "限定民族关系的群体范围，不修饰维护行为。" }
           | NOUN .adjunction .amod  -- AI 层级原文：名词短语·修饰｜平等、团结、互助
             | ADJ "平等" =>
                 model equal := ethnicEquality.relation =>

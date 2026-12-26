@@ -39,3 +39,40 @@ formalized_article predicationFixture retained_from .enactedinitial where
   altered.components.map (·.text) == eligibility.syntax.components.map (·.text) &&
     (altered.qualifiedNominalAt `head).isNone
 end NativeNominalPredications
+
+namespace NestedNominalPredication
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel
+edition_family for registered "nested-nominal-predication" titled "Nested nominal predication" where
+  enacted ("initial", 20260101)
+formalized_article fixture retained_from .enactedinitial where
+  | S authority source 1 "1"
+    | VERB as frame
+      | VERB "decide" => model decideAction : ObjectId := ⟨"fixture.decide"⟩ => { explanation := "Governing action." }
+      | NOUN .obj
+        | NOUN .adjunction .nmod
+          , { description := "Both decisions concern these instruments.", adjunctDistribution := .distributive }
+          | NOUN
+            | VERB .adjunction .acl
+              , { description := "Both instruments are concluded with the counterpart.", adjunctDistribution := .distributive }
+              | ADP .adjunction .obl
+                | ADP "with", { explanation := "Actual oblique." }
+                | NOUN "counterpart" .obl => model counterparty : ObjectId := ⟨"fixture.counterparty"⟩ => { explanation := "Actual counterpart." }
+              | VERB "conclude" => model concluded : ObjectId := ⟨"fixture.conclude"⟩ => { explanation := "Relative predicate." }
+              | PART "that", { explanation := "Actual relative marker." }
+            | NOUN
+              | NOUN "treaty" => model treaty : ObjectId := ⟨"fixture.treaty"⟩ => { explanation := "Instrument." }
+              | CCONJ "and"
+              | NOUN "agreement" .conj => model agreement : ObjectId := ⟨"fixture.agreement"⟩ => { explanation := "Instrument." }
+          | PART "of", { explanation := "Nominal relation." }
+        | NOUN
+          | NOUN "approval" => model approval : ObjectId := ⟨"fixture.approval"⟩ => { explanation := "Actual decision object." }
+          | CCONJ "and"
+          | NOUN "withdrawal" .conj => model withdrawal : ObjectId := ⟨"fixture.withdrawal"⟩ => { explanation := "Actual decision object." }
+#guard authority.frame.membersAt? .obj == some [authority.approval, authority.withdrawal]
+#guard
+  let altered : ClauseTree ReviewTypeBinding := authority.syntax.fold fun label children =>
+    let n : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .acl then n.withDependency .nmod else n
+  altered.components.map (·.text) == authority.syntax.components.map (·.text) &&
+    (altered.predicateFrameFor? ``authority.frame).isNone
+end NestedNominalPredication

@@ -856,7 +856,7 @@ def conditionLink? (line : TSyntax `articleIndentedLine) :
 
 /-- Erase only the checked evidence operation for the lexical collection
 lookup. Both the source audit and expansion still require a real collection. -/
-private def lexicalCoordinator (c : TSyntax `articleIndentedLine) : TSyntax `articleIndentedLine :=
+def lexicalCoordinator (c : TSyntax `articleIndentedLine) : TSyntax `articleIndentedLine :=
   if (conditionLink? c).isNone then c else ⟨c.raw.setArg 3 (mkNullNode #[])⟩
 
 /-- A bare coordinator can refer only to the unique fixed collection
@@ -897,7 +897,7 @@ private partial def conditionRoots (s : Syntax) (wanted : Option Name := none) :
     return #[id]
   return s.getArgs.flatMap (fun child => conditionRoots child wanted)
 
-private def nodeReading (review : Option (TSyntax `term)) (addition : TSyntax `term) :
+def nodeReading (review : Option (TSyntax `term)) (addition : TSyntax `term) :
     MacroM (TSyntax `term) := do
   let `({ $field:structInstField }) := addition | Macro.throwErrorAt addition "expected one field"
   let some note := review | return ← `({ description := "", $field:structInstField })
@@ -972,7 +972,7 @@ private def attachedModelNames (line : TSyntax `articleIndentedLine) : MacroM (A
     current := rest
   return if current.raw.isIdent && current.raw.getId == node.getId then ids else #[]
 
-private def conditionAnchor? (line : TSyntax `articleIndentedLine) : MacroM (Option Name) := do
+def conditionAnchor? (line : TSyntax `articleIndentedLine) : MacroM (Option Name) := do
   unless line.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase do return none
   let keys := line.raw[4].getArgs.filterMap fun spec =>
     match (⟨spec⟩ : TSyntax `articlePhraseExport) with
@@ -1023,6 +1023,8 @@ a typed key. -/
 private partial def predicateInput (head : Name) (line : TSyntax `articleIndentedLine) :
     MacroM (Array Name) := do
   match line with
+  | `(articleIndentedLine| | $tag:ident $text:str $[. $rel:ident]? $_window:articleNodeWindow => $v:term) =>
+    predicateInput head (← `(articleIndentedLine| | $tag:ident $text:str $[. $rel:ident]? => $v:term))
   | `(articleIndentedLine| | $tag:ident $_text:str $[. $rel:ident]? $[export_term $_term:ident]? => $v:term) =>
     let modifier := (tag.getId == `ADV && rel.any (·.getId == `advmod)) ||
       (head == `NOUN && tag.getId == `ADJ && rel.any (·.getId == `amod))
@@ -1037,7 +1039,7 @@ private partial def predicateInput (head : Name) (line : TSyntax `articleIndente
     let some id := conditionWordName? v |
       Macro.throwErrorAt v "expected a single typed condition predicate"
     return #[id.getId]
-  | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $_exports:articlePhraseExport* $children:articleIndentedLine* $[, $review:term]?) =>
+  | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$_window:articleNodeWindow]? $_exports:articlePhraseExport* $children:articleIndentedLine* $[, $review:term]?) =>
     unless (tag.getId == `S || tag.getId == head) &&
         marks.all (fun m => [`conj, `not, `all, `any].contains m.getId) do return #[]
     let nested ← children.mapM (predicateInput (if tag.getId == `S then `VERB else tag.getId))
@@ -1347,7 +1349,7 @@ def fixedApplication (mapping : Name) (op : TSyntax `term)
 
 -- Only descend through syntax-tree children. A condition in a quoted
 -- example or an unrelated review term does not supply an operand.
-private partial def containsCondition (line : Syntax) : Bool :=
+partial def containsCondition (line : Syntax) : Bool :=
   line.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
     (line[2].getArgs.any (fun mark => [`all, `any].contains mark[1].getId) ||
      line[4].getArgs.any (fun spec => spec[0].getAtomVal == "condition") ||
@@ -1535,6 +1537,105 @@ private def derivedConditionRule (ns mapping : Name) (id : Ident) (binding effec
   let specialize := mkIdentFrom id `CnLaw.Syntax.ClauseTree.specializeRule
   `($specialize ($derive $tree $reading $(quote (ns ++ mapping ++ id.getId)) $binding $effect))
 
+/-- Separate linguistic attachments from logical modes once, before either
+fixed or retained source lowering. -/
+def conditionModes (line : TSyntax `articleIndentedLine) (marks : Array Ident) :
+    MacroM (Array Ident × Array Ident × Bool × Array Ident) := do
+  let (modes, marks) := marks.partition (fun m => [`not, `all, `any].contains m.getId)
+  let negate := modes[0]?.any (·.getId == `not)
+  let operation := if negate then modes.extract 1 modes.size else modes
+  if operation.size > 1 || operation.any (·.getId == `not) then
+    Macro.throwErrorAt line "expected one operation optionally preceded by negation"
+  return (modes, marks, negate, operation)
+
+/-- Validate the authored logical group at its own source. Its realized
+operands may later be restricted by an edition window. The condition
+evaluator still rejects an empty realized group. -/
+def conditionGroupTerm (line : TSyntax `articleIndentedLine)
+    (children : Array (TSyntax `articleIndentedLine)) (negate : Bool)
+    (operation : Array Ident) (links : Array ConditionGrouping)
+    (operands : Array Bool) : MacroM (Option (TSyntax `term)) := do
+  if (operands.filter id).size < (if negate && links.isEmpty && operation[0]?.any (·.getId == `all) then 1 else 2) then
+    Macro.throwErrorAt line "expected separate condition operands"
+  let disjunction := links.contains .any || operation.any (·.getId == `any)
+  if links.contains .any && links.contains .all then
+    Macro.throwErrorAt line "nest mixed condition groups explicitly"
+  if !links.isEmpty && !operation.isEmpty then Macro.throwErrorAt line "duplicate condition reading"
+  if !links.isEmpty then
+    let mut pending := false
+    for c in children, operand in operands do
+      if (conditionLink? c).isSome then
+        unless pending do Macro.throwErrorAt c "misplaced condition coordinator"
+        pending := false
+      else if operand then
+        if pending then Macro.throwErrorAt c "missing condition coordinator"
+        pending := true
+    unless pending do Macro.throwErrorAt line "missing final condition operand"
+  if links.isEmpty && operation.isEmpty then Macro.throwErrorAt line "negation needs a condition operation"
+  let group ← if disjunction then `(ConditionGrouping.any) else `(ConditionGrouping.all)
+  let group ← if negate then `(ConditionGrouping.not $group) else pure group
+  return some group
+
+/-- Selection of condition operands depends on actual grammatical occurrence,
+not on the number of declared historical editions. -/
+structure ConditionSelections where
+  anchors : Array (Option Name)
+  nested : Array Bool
+  selections : Array (Array Name)
+  scopes : Array (Option Name)
+
+def conditionModifier (child : TSyntax `articleIndentedLine) : Bool :=
+  child.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
+    child.raw[2].getArgs.any (fun mark => mark[1].getId == `adjunction)
+
+def conditionSelections (line : TSyntax `articleIndentedLine) (tag : Ident)
+    (children : Array (TSyntax `articleIndentedLine)) (anchor : Option Name)
+    (grouped linkedPremise : Bool) : MacroM ConditionSelections := do
+  let head := if tag.getId == `S then `VERB else tag.getId
+  let anchors ← children.mapM conditionAnchor?
+  if anchor.isSome && (grouped || anchors.any Option.isSome) then
+    Macro.throwErrorAt line "a condition operand cannot also be a condition group"
+  let explicit := anchors.any Option.isSome
+  -- A marked group can be an operand even when its syntactic category
+  -- differs from its parent (e.g. action and object). Keep its own scope.
+  let nested := children.mapIdx fun i child => grouped && anchors[i]!.isNone && containsCondition child.raw
+  -- An unselected predicate is the target of the marked adjuncts. A
+  -- selected head instead contributes its own fact to the same group.
+  let governedHead := children.zipIdx.any fun (c, i) =>
+    c.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase && !conditionModifier c &&
+      anchors[i]!.isNone && !nested[i]!
+  -- A logical group of genuine direct conjuncts supplies each local
+  -- head as its own condition, even across different word classes.
+  -- E.g. a nominal state, an adjectival state and a verbal event are
+  -- not three separate authoring mechanisms. Do not extend the group
+  -- to a trailing object or a free modifier.
+  let localHeads := grouped && !explicit && directMemberSequence children
+  -- The conditional link itself declares a premise. Where that premise
+  -- has one unambiguous typed predicate, no redundant condition anchor
+  -- is needed. Explicit nested scopes or grouping keep their own plan.
+  let inferPremise := linkedPremise && !grouped && anchor.isNone &&
+    !explicit && !children.any (fun child => containsCondition child.raw)
+  let selections ← children.mapIdxM fun i child => do
+    if let some key := anchors[i]! then return #[key]
+    if inferPremise then return ← predicateInput head child
+    if !grouped || nested[i]! then return #[]
+    if localHeads then
+      if coordinationSeparator child then return #[]
+      let category := child.raw[1].getId
+      return ← predicateInput (if category == `S then `VERB else category) child
+    -- Explicit operands and nested groups already identify the scope.
+    -- A carrier verb is not another fact merely because it shares the POS.
+    if explicit && (nested.any id || governedHead || child.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase ||
+        child.raw[1].getId != head) then return #[]
+    predicateInput head child
+  if inferPremise && selections.flatten.size != 1 then
+    Macro.throwErrorAt line "condition premise needs one predicate or an explicit grouping"
+  let scopes := children.mapIdx fun i c =>
+    -- Only predicate projections can distribute a shared modifier.
+    -- Nominal qualifications remain operands in their own group.
+    if grouped && tag.getId == `VERB && governedHead && conditionModifier c then anchors[i]! else none
+  return { anchors, nested, selections, scopes }
+
 partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
     (mapping : Name := .anonymous) (ancestors : List (Option IndentedParentRelation) := [])
     (path : Name := `inheritedRelation) (shared : Bool := false) (supporting : Bool := false)
@@ -1614,15 +1715,7 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
       (← `(ClauseTree.writtenTokenUsing $pos $text (fun $spelling => $render))) relation
     let tree ← match condition with
       | some key =>
-        if !mapping.isAnonymous then
-          let bound := mkIdentFrom key (mapping ++ key.getId)
-          -- An explicit source condition binds its actual typed leaf even
-          -- without a synthesized predicate rule. Only an object-valued
-          -- operand supports the object-specific evidence reader.
-          `(ClauseTree.withConditionInput $tree $(quote key.getId)
-              (let operand := $bound
-               by first | exact some operand | exact none))
-        else `(ClauseTree.withConditionInput $tree $(quote key.getId))
+        `(ClauseTree.withConditionInput $tree $(quote key.getId))
       | none => pure tree
     let some source := condition | return (← `(labelledTree| ($tree)), #[])
     return (← `(labelledTree| ($tree)), #[[.fact source.getId]])
@@ -1635,11 +1728,7 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
     let endpoints ← clauseEndpoints children
     let linkedPremise := supporting && marks.any (·.getId == `conditional)
     let marks := if supporting then marks.filter (fun m => !([`conditional, `purpose, `contrast].contains m.getId)) else marks
-    let (modes, marks) := marks.partition (fun m => [`not, `all, `any].contains m.getId)
-    let negate := modes[0]?.any (·.getId == `not)
-    let operation := if negate then modes.extract 1 modes.size else modes
-    if operation.size > 1 || operation.any (·.getId == `not) then
-      Macro.throwErrorAt line "expected one operation optionally preceded by negation"
+    let (modes, marks, negate, operation) ← conditionModes line marks
     let links := children.filterMap conditionLink?
     let head := if tag.getId == `S then `VERB else tag.getId
     -- A named operator can be consumed by the rule and reviewed on this
@@ -1670,74 +1759,12 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
         for field in fields do
           if let `({ conditionGrouping := $_:term }) := (← `({ $field:structInstField })) then
             Macro.throwErrorAt field "put the operation on its condition node"
-    let modifier := fun (c : TSyntax `articleIndentedLine) =>
-      c.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
-        c.raw[2].getArgs.any (fun mark => mark[1].getId == `adjunction)
-    let anchors ← children.mapM conditionAnchor?
     let grouped := !operation.isEmpty || !links.isEmpty
-    if anchor.isSome && (grouped || anchors.any Option.isSome) then
-      Macro.throwErrorAt line "a condition operand cannot also be a condition group"
-    let explicit := anchors.any Option.isSome
-    -- A marked group can be an operand even when its syntactic category
-    -- differs from its parent (e.g. action and object). Keep its own scope.
-    let nested := children.mapIdx fun i child => grouped && anchors[i]!.isNone && containsCondition child.raw
-    -- An unselected predicate is the target of the marked adjuncts. A
-    -- selected head instead contributes its own fact to the same group.
-    let governedHead := children.zipIdx.any fun (c, i) =>
-      c.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase && !modifier c &&
-        anchors[i]!.isNone && !nested[i]!
-    -- A logical group of genuine direct conjuncts supplies each local
-    -- head as its own condition, even across different word classes.
-    -- E.g. a nominal state, an adjectival state and a verbal event are
-    -- not three separate authoring mechanisms. Do not extend the group
-    -- to a trailing object or a free modifier.
-    let localHeads := grouped && !explicit && directMemberSequence children
-    -- The conditional link itself declares a premise. Where that premise
-    -- has one unambiguous typed predicate, no redundant condition anchor
-    -- is needed. Explicit nested scopes or grouping keep their own plan.
-    let inferPremise := linkedPremise && !grouped && anchor.isNone &&
-      !explicit && !children.any (fun child => containsCondition child.raw)
-    let selections ← children.mapIdxM fun i child => do
-      if let some key := anchors[i]! then return #[key]
-      if inferPremise then return ← predicateInput head child
-      if !grouped || nested[i]! then return #[]
-      if localHeads then
-        if coordinationSeparator child then return #[]
-        let category := child.raw[1].getId
-        return ← predicateInput (if category == `S then `VERB else category) child
-      -- Explicit operands and nested groups already identify the scope.
-      -- A carrier verb is not another fact merely because it shares the POS.
-      if explicit && (nested.any id || governedHead || child.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase ||
-          child.raw[1].getId != head) then return #[]
-      predicateInput head child
-    if inferPremise && selections.flatten.size != 1 then
-      Macro.throwErrorAt line "condition premise needs one predicate or an explicit grouping"
-    let scopes := children.mapIdx fun i c =>
-      -- Only predicate projections can distribute a shared modifier.
-      -- Nominal qualifications remain operands in their own group.
-      if grouped && tag.getId == `VERB && governedHead && modifier c then anchors[i]! else none
+    let plan ← conditionSelections line tag children anchor grouped linkedPremise
+    let { anchors, nested, selections, scopes } := plan
     if !modes.isEmpty || !links.isEmpty then
       let operands := selections.mapIdx (fun i keys => nested[i]! || !keys.isEmpty)
-      if (operands.filter id).size < (if negate && links.isEmpty && operation[0]?.any (·.getId == `all) then 1 else 2) then
-        Macro.throwErrorAt line "expected separate condition operands"
-      let disjunction := links.contains .any || operation.any (·.getId == `any)
-      if links.contains .any && links.contains .all then
-        Macro.throwErrorAt line "nest mixed condition groups explicitly"
-      if !links.isEmpty && !operation.isEmpty then Macro.throwErrorAt line "duplicate condition reading"
-      if !links.isEmpty then
-        let mut pending := false
-        for c in children, operand in operands do
-          if (conditionLink? c).isSome then
-            unless pending do Macro.throwErrorAt c "misplaced condition coordinator"
-            pending := false
-          else if operand then
-            if pending then Macro.throwErrorAt c "missing condition coordinator"
-            pending := true
-        unless pending do Macro.throwErrorAt line "missing final condition operand"
-      if links.isEmpty && operation.isEmpty then Macro.throwErrorAt line "negation needs a condition operation"
-      let group ← if disjunction then `(ConditionGrouping.any) else `(ConditionGrouping.all)
-      let group ← if negate then `(ConditionGrouping.not $group) else pure group
-      grouping := some group
+      grouping ← conditionGroupTerm line children negate operation links operands
     let children := children.map lexicalCoordinator
     if scopeKey.isSome then
       review := some (← nodeReading review (← `({ adjunctDistribution := .distributive })))
@@ -1807,10 +1834,7 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
         evidence := #[[.fact source]]
         let named := if ownHeader.isSome then selectedHeaders else attached.filter (fun id => id.getId == key)
         let tree ← markPhraseFields mapping named tree
-        if mapping.isAnonymous then `(ClauseTree.withConditionInput $tree $(quote source)) else
-          let bound := mkIdentFrom line (mapping ++ key)
-          `(ClauseTree.withConditionInput $tree $(quote source)
-              (by first | exact some $bound | exact none))
+        `(ClauseTree.withConditionInput $tree $(quote source))
     let tree ← match endpoints with
       | none => pure tree
       | some (role, support, focus) =>
@@ -1987,7 +2011,7 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
               pure byId
             | #[localPlan] => do
               unless group.isSome do Macro.throwErrorAt id "missing condition scope"
-              let indexed := (anchors.zip children).any fun (key, c) => modifier c && key.isSome
+              let indexed := (anchors.zip children).any fun (key, c) => conditionModifier c && key.isSome
               let localEvidence ← if indexed then pure byId else conditionBinding mapping id localPlan
               `($withSubject $localEvidence)
             | _ => Macro.throwErrorAt id "ambiguous condition predicates require a grouping"
@@ -2029,11 +2053,12 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
 
 def lowerIndentedLine (line : TSyntax `articleIndentedLine)
     (mapping : Name := .anonymous) (path : Name := `inheritedRelation) (subject : Option (TSyntax `ident) := none)
-    (retainedFields : Std.HashMap Nat (List Name) := {}) :
+    (retainedFields : Std.HashMap Nat (List Name) := {})
+    (inputs : Array Name := #[]) (scopeKey : Option Name := none) :
     MacroM (TSyntax `labelledTree) := do
   let normalized ← normalizeConditionScopes (normalizeArticleReviewOrder line.raw)
   return (← lowerLineWithEvidence ⟨normalized⟩ mapping (path := path) (subject := subject)
-    (retainedFields := retainedFields)).1
+    (inputs := inputs) (scopeKey := scopeKey) (retainedFields := retainedFields)).1
 
 syntax (name := articleSourceAddressInForce) withPosition(
   "|" &"S" ident &" source " num articleSourceParagraph (articleEditionScope)?

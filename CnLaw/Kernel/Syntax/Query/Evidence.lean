@@ -308,6 +308,16 @@ private def ClauseTree.nominalPredication (child : ClauseTree Component) : Bool 
       (category.dependency == some .amod && category.linguistic == some (.lex .ADJ) &&
         arguments))
 
+/-- A nominal modifier may itself contain a genuine relative predicate.
+Its arguments belong to that predicate, not to the enclosing nominal.
+Reject stray core arguments outside this exact predicative boundary. -/
+private def ClauseTree.nominalModifierArgumentsValid (part : ClauseTree Component) : Bool :=
+  (part.fold fun label (children : List (ClauseTree Component × Bool)) =>
+    let current : ClauseTree Component := RoseTree.node label (children.map Prod.fst)
+    let stray := label.cat.dependency.any fun dep =>
+      [UD.DepRel.nsubj, .csubj, .obj, .iobj, .obl, .ccomp, .xcomp, .advcl].contains dep
+    (current, current.nominalPredication || (!stray && children.all Prod.snd))).2
+
 private def attachNominalMembers (head : SourceNominalMember)
     (index : Nat) (role : UD.DepRel) (members : List SourceNominalMember) : List SourceNominalEdge :=
   let origin : GornAddress := ⟨[index]⟩
@@ -344,8 +354,7 @@ private def ClauseTree.distributeNominalModifiers?
           attachments := head.attachments ++ [edge]
           wholeOnly := head.wholeOnly || meaning.isNone }
     else
-      guard (child.subtrees.all fun part => !(part.value.cat.dependency.any
-        (fun dependency => [UD.DepRel.nsubj, .csubj, .obj, .iobj, .obl, .ccomp, .xcomp, .advcl].contains dependency)))
+      guard child.nominalModifierArgumentsValid
       let modifiers ← facets ()
       guard (!modifiers.isEmpty)
       result ← result.mapM fun head => do
@@ -780,27 +789,37 @@ def Observation.forMembers [Observation Args Reader]
     let (key, args) := bind member
     (key, scope.and (Observation.read args evidence))
 
-/-- Adapt resolved observations to the generated positional rule input.
-The rule's type fixes the size; no article provides a second list of slots. -/
+/-- Adapt resolved observations to the generated rule input. Positional
+legacy consumers respect the source order; a source-addressed rule uses the
+actual occurrence identities and has no fixed number of inputs. -/
 class ObservedConditionInput (Input : Type) where
-  fromStatuses : List FactStatus → Option Input
+  fromObservations : List (Lean.Name × FactStatus) → Option Input
 
 instance : ObservedConditionInput FactStatus where
-  fromStatuses
-    | [status] => some status
+  fromObservations
+    | [(_, status)] => some status
     | _ => none
 
 instance [ObservedConditionInput Rest] : ObservedConditionInput (FactStatus × Rest) where
-  fromStatuses
-    | status :: rest => (status, ·) <$> ObservedConditionInput.fromStatuses rest
+  fromObservations
+    | (_, status) :: rest => (status, ·) <$> ObservedConditionInput.fromObservations rest
     | [] => none
 
-/-- Identity-addressed observations adapt to a generated positional
-input through the same source bindings, without an author-owned tuple map. -/
+instance : ObservedConditionInput (Lean.Name → FactStatus) where
+  fromObservations observations := do
+    guard ((observations.map Prod.fst).eraseDups.length == observations.length)
+    return fun name => (observations.lookup name).getD .undetermined
+
+/-- Identity-addressed observations adapt to the generated typed input
+through exactly the source binding used by all other evidence providers. -/
 instance [ObservedConditionInput Rest] :
     ConditionEvidence (ObjectId → FactStatus) (FactStatus × Rest) where
   reader := (inferInstance : ConditionEvidence (ObjectId → FactStatus)).reader
-  input _ _ observations := ObservedConditionInput.fromStatuses (observations.map (·.2))
+  input _ _ observations := ObservedConditionInput.fromObservations observations
+
+instance : ConditionEvidence (ObjectId → FactStatus) (Lean.Name → FactStatus) where
+  reader := (inferInstance : ConditionEvidence (ObjectId → FactStatus)).reader
+  input _ _ observations := ObservedConditionInput.fromObservations observations
 
 /-- Independent case observations. A paired source qualification uses
 the related source operand, whereas a shared member qualification uses the
@@ -821,7 +840,7 @@ private def ConditionEvidence.forQualifiedMember [ObservedConditionInput Input]
       | [related] => return fun facts => (facts.paired.map (fun read => read object related)).getD .undetermined
       | _ => none
     else return fun facts => facts.perMember object member
-  input _ _ observations := ObservedConditionInput.fromStatuses (observations.map (·.2))
+  input _ _ observations := ObservedConditionInput.fromObservations observations
 
 /-- The positions come from the shared native coordination resolver, and
 each member supplies its own object binding. The calling rule determines

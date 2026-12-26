@@ -74,8 +74,6 @@ structure ClauseCategory (Component : Type u) where
   conditionInput : Option Lean.Name := none
   /-- A generated edge, not a copy of the subject's condition or its value. -/
   conditionSubject : Option Lean.Name := none
-  /-- The selected predicate's typed key, independent of the displayed review. -/
-  conditionObject : Option CnLaw.Objects.ObjectId := none
   /-- The actual ObjectId model owned by this named source node.
   A bound value is not an assertion of reference, membership, or a condition.
   Each query derives its role from the realized syntax tree. -/
@@ -109,6 +107,25 @@ def ClauseCategory.objectBinding (category : ClauseCategory Component) :
   match category.objectBindings with
   | [value] => some value
   | _ => none
+
+/-- A condition selects its exact declaration at this occurrence. A local
+marker is the lexical binder name declared on the same node, never a
+search through neighbouring nodes or through a different declaration. -/
+def ClauseCategory.ownsConditionDeclaration (category : ClauseCategory Component)
+    (declaration : Lean.Name) : Bool :=
+  category.conditionInput.any fun key =>
+    key == declaration || match key, declaration with
+      | .str .anonymous localName, .str _ declaredName => localName == declaredName
+      | _, _ => false
+
+/-- The condition identity is a projection of the registered typed source
+payload, not an independently stored copy. An ambiguous or untyped binding
+cannot establish a condition's object. -/
+def ClauseCategory.conditionObject (category : ClauseCategory Component) :
+    Option CnLaw.Objects.ObjectId := do
+  let [binding] := category.payloads.filter (fun payload =>
+    payload.declaration.any category.ownsConditionDeclaration) | none
+  binding.identity
 
 def ClauseCategory.objectReferent (category : ClauseCategory Component) :
     Option CnLaw.Objects.ObjectRef :=
@@ -254,9 +271,9 @@ def annotate (update : ClauseCategory Component → ClauseCategory Component) :
 
 /-- An input anchor is local to its source node. The query must resolve it
 to evidence; the marker itself does not assert that evidence. -/
-def withConditionInput (tree : ClauseTree Component) (name : Lean.Name)
-    (conditionObject : Option CnLaw.Objects.ObjectId := none) : ClauseTree Component :=
-  annotate (fun c => { c with conditionInput := some name, conditionObject }) tree
+def withConditionInput (tree : ClauseTree Component) (name : Lean.Name) :
+    ClauseTree Component :=
+  annotate (fun c => { c with conditionInput := some name }) tree
 
 /-- Only an actual typed identity-bearing payload can provide an ObjectId.
 Time-dependent concepts expose their stable identity, without treating

@@ -136,6 +136,74 @@ private unsafe def reviewPieces (decl : Name) (components : Expr) : MetaM (Array
     xs := node.getAppArgs[2]!
   return pieces
 
+/-- A closed-class grammatical marker can carry actual source mapping
+without inventing an independent legal term. Credit only its explicit
+native dependency on an appropriate immediate constituent, not a bare
+token, an arbitrary annotation, or its spelling. This is coverage of
+the written structure, not independent verification of a legal effect. -/
+private def nominalMarkerHost (cat : CnLaw.Syntax.ReviewCategory) : Bool :=
+  [some (.lex .NOUN), some (.lex .PROPN), some (.lex .PRON), some (.lex .NUM)].contains cat.linguistic
+
+private def clauseMarkerHost (cat : CnLaw.Syntax.ReviewCategory) : Bool :=
+  [some .S, some (.lex .VERB), some (.lex .ADJ)].contains cat.linguistic
+
+private def structuralMarkerPieces (tree : CnLaw.Syntax.Tree) : List (String × Bool) :=
+  let walk := tree.fold fun label children =>
+    let visit := fun (parent : Option (CnLaw.Syntax.ReviewCategory × Bool × Bool)) =>
+      match label with
+      | .terminal cat text =>
+        let bound := parent.any fun (p, nominalChild, clauseChild) =>
+          match cat.dependency with
+          | some .case =>
+            [some (.lex .PART), some (.lex .ADP)].contains cat.linguistic &&
+            nominalMarkerHost p && nominalChild &&
+            [some .nmod, some .obl, some .obj, some .iobj, some .nsubj, some .appos].contains p.dependency
+          | some .mark =>
+            [some (.lex .PART), some (.lex .SCONJ)].contains cat.linguistic &&
+            clauseMarkerHost p && clauseChild &&
+            ([some .acl, some .advcl, some .ccomp, some .xcomp, some .csubj].contains p.dependency ||
+              (p.linguistic == some (.lex .ADJ) && p.dependency == some .amod))
+          | _ => false
+        [(text, bound)]
+      | other =>
+        let p := other.cat
+        let nominalChild := children.any fun child => nominalMarkerHost child.1 &&
+          child.1.dependency != some .case && child.1.dependency != some .mark
+        let clauseChild := children.any fun child => clauseMarkerHost child.1 &&
+          child.1.dependency != some .case && child.1.dependency != some .mark
+        children.flatMap (fun child => child.2 (some (p, nominalChild, clauseChild)))
+    (label.cat, visit)
+  (walk.2 none)
+
+private def testMarker (tag : UD.UPOS) (role : Option UD.DepRel) : CnLaw.Syntax.Tree :=
+  PhraseStructure.Tree.terminal { linguistic := some (.lex tag), dependency := role } "same"
+
+private def testHost (tag : PhraseStructure.Cat) (role : UD.DepRel)
+    (children : List CnLaw.Syntax.Tree) : CnLaw.Syntax.Tree :=
+  PhraseStructure.Tree.node { linguistic := some tag, dependency := some role } children
+
+-- The same spelling and token category cannot create mapping on their own.
+example : structuralMarkerPieces (testHost (.lex .NOUN) .nmod
+    [testMarker .NOUN none, testMarker .PART (some .case)]) == [("same", false), ("same", true)] := by decide
+example : structuralMarkerPieces (testHost (.lex .NOUN) .nmod
+    [testMarker .NOUN none, testMarker .PART none]) == [("same", false), ("same", false)] := by decide
+example : structuralMarkerPieces (testHost (.lex .NOUN) .nmod
+    [testMarker .VERB none, testMarker .PART (some .case)]) == [("same", false), ("same", false)] := by decide
+example : structuralMarkerPieces (testHost (.lex .VERB) .obj
+    [testMarker .NOUN none, testMarker .PART (some .case)]) == [("same", false), ("same", false)] := by decide
+example : structuralMarkerPieces (testHost .S .advcl
+    [testMarker .SCONJ (some .mark), testMarker .VERB none]) == [("same", true), ("same", false)] := by decide
+example : structuralMarkerPieces (testHost (.lex .ADJ) .amod
+    [testMarker .ADJ none, testMarker .PART (some .mark)]) == [("same", false), ("same", true)] := by decide
+example : structuralMarkerPieces (testMarker .PART (some .case)) == [("same", false)] := by decide
+
+private def withStructuralCoverage (tree : CnLaw.Syntax.Tree)
+    (pieces : Array (String × Bool)) : MetaM (Array (String × Bool)) := do
+  let structural := (structuralMarkerPieces tree).toArray
+  unless structural.map Prod.fst == pieces.map Prod.fst do
+    throwError "Structural source pieces differ from the checked tree"
+  return pieces.zipWith (fun (text, bound) (_, structural) => (text, bound || structural)) structural
+
 private def piecesJson (pieces : Array (String × Bool)) : Json :=
   .arr (pieces.map fun (text, bound) => .arr #[toJson text, toJson bound])
 
@@ -295,7 +363,7 @@ private unsafe def realizedMappings (i : ModuleIdx)
               ("selectionEditions", toJson (sources.map fun s => s.map (·.provision.edition)))]
             recordRetained env.header.moduleNames[i]!.toString reader src
             let components ← Meta.mkAppM ``CnLaw.Syntax.ClauseTree.components #[mkConst authored]
-            pure (piecesJson (← reviewPieces authored components))
+            pure (piecesJson (← withStructuralCoverage tree (← reviewPieces authored components)))
           else
             let matching := article.sentences.filter
               (·.legacyDeclarationKey == sentence.legacyDeclarationKey)
@@ -344,7 +412,7 @@ private unsafe def realizedMappings (i : ModuleIdx)
                 | [actual], [expected] => actual == expected
                 | _, _ => false
               (text, bound || reviewed)) review
-            pure (piecesJson cells)
+            pure (piecesJson (← withStructuralCoverage tree cells))
         else continue
       let p := src.provision
       IO.println (Json.mkObj (identityFields p.law ++ extra ++ [

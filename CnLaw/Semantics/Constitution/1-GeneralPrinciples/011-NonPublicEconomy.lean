@@ -263,66 +263,52 @@ formalized_article article11
       source 11 "2" retained_from .amended1999
       ({ conclusion := "保护当版所列经济的合法权利和利益。",
          scopeNote := "旧版首款第二句仅列个体；1999 年移到第二款并列私营，2004 年扩至其他非公有制经济；权利和利益历版都分别核证。",
-         value := protectedInterests.map (fun evaluate => evaluate state) })
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+         value := some protection })
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "国家负有保障职责，不直接指定负责处理个案的机关。" }
-    | VERB model protectedInterests :=  -- AI 层级原文：动词短语｜保护个体经济的合法的权利和利益
-        (Observation.retainedClassProtection
-          individualCoverage privateEconomy other lawfulObjects protection)
+    | VERB  -- AI 层级原文：保护个体经济的合法的权利和利益
       | VERB "保护" =>
-          model protection :=
-            (fun (hasPrivate hasOther : Bool) => scopedRule NKind.duty
-              (fun (individual, privateEconomy, other, lawful) =>
-                FactStatus.and (FactStatus.or individual (FactStatus.or
-                  (if hasPrivate then privateEconomy else .negated) (if hasOther then other else .negated))) lawful)) =>
-              { explanation := "主体类别之外，还须有权利或利益合法的证据。" }
-      | NOUN model owners :=  -- AI 层级原文：名词短语｜个体经济的合法的权利和利益
-          (entitlement (individualCoverage.head, privateEconomy.map SourceNominalFrame.head,
-            other.map SourceNominalFrame.head) goods)
-        model lawfulObjects := (lawfulScope lawfulness owners.property)
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜个体经济的
-          | NOUN as individualCoverage  -- AI 层级原文：名词短语｜个体经济
-            | ADJ "个体" .amod =>
-                model individualCharacter := individualSupplement.individualCharacter =>
-                  { explanation := "此项是个体经济，不把它和后来增加的私营、其他经济混同。" }
-            | NOUN "经济" =>
-                model individualScope := individualSupplement.individualEconomy =>
-                  { explanation := "保护对象所属的第一个经济类别，历版沿用。" }
-            , { formalization := fun node => use_term individualSupplement.individualEconomyTerm => node }
-          | NOUN .conj retained_from .amended1999 as privateEconomy
-            -- AI 层级原文：名词短语｜、私营经济
-            | PUNCT "、"
-            | ADJ "私营" .amod =>
-                model privateCharacter := permitPrivateEconomy.privateCharacter =>
-                  { explanation := "私营是本项经济的性质，不修饰相邻的个体经济。" }
-            | NOUN "经济" =>
-                model privateScope := permitPrivateEconomy.privateHead =>
-                  { explanation := "此句自 1999 年起另列私营经济。" }
-          | NOUN retained_from .amended2004
-            -- AI 层级原文：名词短语｜等非公有制经济
-            | PART "等", { explanation := "纳入经核属非公有制的其他经济。" }
-            | NOUN as other  -- AI 层级原文：名词短语｜非公有制经济
-              | ADJ "非公有制" .amod =>
-                  model otherCharacter := marketComponent.nonPublicCharacter =>
-                    { explanation := "2004 年扩展时的上位所有制性质。" }
+          model protectAction : ObjectId := ⟨"cn.constitution.art11.protectLegalInterests"⟩ =>
+            { explanation := "国家保护当版所列经济的合法权利和利益。" }
+      | NOUN .obj model protection := NKind.duty
+        | NOUN .adjunction .nmod
+          | NOUN .any
+            | NOUN condition individualScope as individualCoverage  -- AI 层级原文：名词短语｜个体经济
+              | ADJ "个体" .amod =>
+                  model individualCharacter := individualSupplement.individualCharacter =>
+                    { explanation := "此项是个体经济，不把它和后来增加的私营、其他经济混同。" }
               | NOUN "经济" =>
-                  model otherScope := marketComponent.nonPublicEconomy =>
-                    { explanation := "2004 年本句扩到其他经查属非公有制的经济。" }
-          | PART "的" =>
-              model entitlement :
-                ((ObjectId × Option ObjectId × Option ObjectId) → List ObjectId →
-                  PropertyAttribution (ObjectId × Option ObjectId × Option ObjectId) (List ObjectId)) :=
-                PropertyAttribution.mk =>
-                  { explanation := "列举的经济类别共用后面的权利和利益。" }
-        | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜合法的
+                  model individualScope := individualSupplement.individualEconomy =>
+                    { explanation := "保护对象所属的第一个经济类别，历版沿用。" }
+              , { formalization := fun node => use_term individualSupplement.individualEconomyTerm => node }
+            | NOUN .conj retained_from .amended1999 condition privateScope as privateEconomy
+              -- AI 层级原文：名词短语｜、私营经济
+              | PUNCT "、"
+              | ADJ "私营" .amod =>
+                  model privateCharacter := permitPrivateEconomy.privateCharacter =>
+                    { explanation := "私营是本项经济的性质，不修饰相邻的个体经济。" }
+              | NOUN "经济" =>
+                  model privateScope := permitPrivateEconomy.privateHead =>
+                    { explanation := "此句自 1999 年起另列私营经济。" }
+            | NOUN .conj retained_from .amended2004
+              -- AI 层级原文：名词短语｜等非公有制经济
+              | PART "等", { explanation := "纳入经核属非公有制的其他经济。" }
+              | NOUN condition otherScope as other  -- AI 层级原文：名词短语｜非公有制经济
+                | ADJ "非公有制" .amod =>
+                    model otherCharacter := marketComponent.nonPublicCharacter =>
+                      { explanation := "2004 年扩展时的上位所有制性质。" }
+                | NOUN "经济" =>
+                    model otherScope := marketComponent.nonPublicEconomy =>
+                      { explanation := "2004 年本句扩到其他经查属非公有制的经济。" }
+          | PART "的", { explanation := "列举的经济类别共用后面的权利和利益。" }
+          , { description := "归属条件分别适用权利和利益。", adjunctDistribution := .distributive }
+        | ADJ .adjunction .amod condition lawfulness
           | ADJ "合法" =>
               model lawfulness : ObjectId := ⟨"cn.constitution.art11.lawfulProtectionObject"⟩ =>
                   { explanation := "权利与利益各自需要合法性证据。" }
-          | PART "的" =>
-              model lawfulScope : (ObjectId → List ObjectId → PropertyAttribution ObjectId (List ObjectId)) :=
-                PropertyAttribution.mk =>
-                  { explanation := "合法性同时限定两项，分别取证。" }
-        | NOUN as goods  -- AI 层级原文：名词短语｜权利和利益
+          | PART "的", { explanation := "合法性同时限定两项，分别取证。" }
+          , { description := "合法性条件分别适用每个成员。", adjunctDistribution := .distributive }
+        | NOUN  -- AI 层级原文：名词短语｜权利和利益
           | NOUN "权利" =>
               model right : ObjectId := ⟨"cn.constitution.art11.protectedRight"⟩ =>
                   { explanation := "保护客体之一，与利益分别取证。" }
@@ -682,29 +668,40 @@ private def rights := sentences.filter (·.legacyDeclarationKey == `protectRight
 #guard marketComponent.model.expected.component (.established, .negated, .negated, .undetermined, .established)
   == .undetermined
 
-#guard (protectRights.modelAt .enacted1982).any (fun m =>
-  m.expected.1.activeStatus (.established, .negated, .established, .negated, .established) == .negated)
-#guard (protectRights.modelAt .amended1999).any (fun m =>
-  m.expected.1.activeStatus (.established, .negated, .established, .negated, .established) == .established)
-#guard (protectRights.modelAt .amended1999).any (fun m =>
-  m.expected.1.activeStatus (.established, .negated, .negated, .established, .established) == .negated)
-#guard (protectRights.modelAt .amended2004).any (fun m =>
-  m.expected.1.activeStatus (.established, .negated, .negated, .established, .established) == .established)
-#guard (protectRights.modelAt .amended2018).any (fun m =>
-  m.expected.1.activeStatus (.established, .established, .negated, .negated, .undetermined) == .undetermined)
+private def protectionStatus (edition : Edition) (individual privateStatus other lawful : FactStatus) :=
+  (protectRights.protection.queryAt edition).bind fun query =>
+    (query.evaluate (⟨.established, fun object =>
+      if object == protectRights.individualScope then individual
+      else if object == protectRights.privateScope then privateStatus
+      else if object == protectRights.otherScope then other
+      else if object == protectRights.lawfulness then lawful
+      else .undetermined⟩ : RuleCase (ObjectId → FactStatus))).toOption.map (·.status)
+
+private def rightsQuery (edition : Edition) (scope : FactStatus) (party : ObjectId)
+    (classify : ObjectId → FactStatus) (lawful : ObjectId → ObjectId → FactStatus) :=
+  (protectRights.protection.queryAt edition).bind fun query =>
+    (query.evaluate (⟨scope, party, fun object nature =>
+      if (object == protectRights.individualScope && nature == protectRights.individualCharacter) ||
+        (object == protectRights.privateScope && nature == protectRights.privateCharacter) ||
+        (object == protectRights.otherScope && nature == protectRights.otherCharacter)
+      then classify object else .negated, lawful⟩ : PartyQualifiedMemberCase)).toOption
+
+#guard protectionStatus .enacted1982 .negated .established .negated .established == some .negated
+#guard protectionStatus .amended1999 .negated .established .negated .established == some .established
+#guard protectionStatus .amended1999 .negated .negated .established .established == some .negated
+#guard protectionStatus .amended2004 .negated .negated .established .established == some .established
+#guard protectionStatus .amended2018 .established .negated .negated .undetermined == some .undetermined
 
 -- The historical subject choice and each protected object's own evidence
 -- are read from the selected tree, not from generic unlinked inputs.
-#guard (protectRights.modelAt .amended1999).any (fun m =>
-  m.expected.2 .established protectRights.state
+#guard rightsQuery .amended1999 .established protectRights.state
     (fun id => if id == permitPrivateEconomy.privateHead then .established else .negated)
     (fun law target => if law == protectRights.lawfulness && target == protectRights.right
       then .established else .undetermined)
-  == [(.duty, protectRights.right, .established), (.duty, protectRights.interest, .undetermined)])
-#guard (protectRights.modelAt .enacted1982).any (fun m =>
-  (m.expected.2 .established protectRights.state
+  == some [(.duty, protectRights.right, .established), (.duty, protectRights.interest, .undetermined)]
+#guard (rightsQuery .enacted1982 .established protectRights.state
     (fun id => if id == permitPrivateEconomy.privateHead then .established else .negated)
-    (fun _ _ => .established)).all (·.2.2 == .negated))
+    (fun _ _ => .established)).any (fun values => values.all (·.2.2 == .negated))
 
 -- Independent case oracle: the generated rule queries its actual objects.
 private def privatePermissionFacts (who basis first second : FactStatus) (object : ObjectId) : FactStatus :=
@@ -876,8 +873,7 @@ private def privatePermissionStatus (party : CnLaw.Objects.ObjectId) (scope : Or
 
 -- Later inclusion of other non-public economies must not change rights in the earlier edition.
 private def otherRightsAt (edition : Edition) (rightsStatus interestsStatus : FactStatus) :=
-  (protectRights.modelAt edition).map fun m =>
-    m.expected.2 .established protectRights.state
+  rightsQuery edition .established protectRights.state
       (fun id => if id == marketComponent.nonPublicEconomy then .established else .negated)
       (fun law target => if law != protectRights.lawfulness then .negated
         else if target == protectRights.right then rightsStatus
@@ -988,12 +984,12 @@ private def classCount : Edition → Nat
   | _ => 1
 
 #guard editions11.all fun e =>
-  (protectRights.modelAt e).any fun m =>
-    let query := m.expected.2
+  (protectRights.protection.queryAt e).isSome &&
+    let query := rightsQuery e
     let kinds := [individualSupplement.individualEconomy, permitPrivateEconomy.privateHead,
       marketComponent.nonPublicEconomy]
     let expected := fun (a b : FactStatus) =>
-      [(NKind.duty, protectRights.right, a), (.duty, protectRights.interest, b)]
+      some [(NKind.duty, protectRights.right, a), (.duty, protectRights.interest, b)]
     query .established ⟨"other"⟩ (fun _ => .established) (fun _ _ => .established) ==
       expected .negated .negated &&
     query .undetermined CnLaw.Semantics.Constitution.GeneralPrinciple.stateNature.subject (fun _ => .established) (fun _ _ => .established) ==
