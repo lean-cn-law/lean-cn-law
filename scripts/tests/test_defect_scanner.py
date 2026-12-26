@@ -1294,7 +1294,7 @@ class DefectScannerLiveRepoAndCLITests(unittest.TestCase):
         self.assertLess(elapsed, 45.0, f"Full 300-law scan wall time {elapsed:.2f}s (must be <45s under parallel CI load)")
         s = payload["summary"]
         self.assertEqual(s["statutes_scanned"], 300)
-        self.assertEqual(s["compiled_norms_scanned"], 48546)
+        self.assertEqual(s["compiled_norms_scanned"], 48559)
         self.assertGreater(s["scanner_findings_total"], 50)
         self.assertGreater(s["truncation_warnings_total"], 100)
         for st in payload["statutes"]:

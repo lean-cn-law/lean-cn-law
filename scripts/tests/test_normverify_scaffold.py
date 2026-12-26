@@ -38,7 +38,7 @@ class NormVerifyScaffoldInspectTests(unittest.TestCase):
 
     def test_inspect_constitution_clean_itemized_and_omission_articles(self) -> None:
         with patch.object(subprocess, "run", side_effect=AssertionError("lake/subprocess forbidden")):
-            report = scaffold.inspect_articles("cn_01_001", [62, 64, 97])
+            report = scaffold.inspect_articles("cn_01_001", [60, 62, 64, 97])
         self.assertTrue(report["pinned"])
         self.assertTrue(report["registeredCompleteText"])
         self.assertEqual(report["edition"], "2018-03-11")
@@ -66,10 +66,19 @@ class NormVerifyScaffoldInspectTests(unittest.TestCase):
         self.assertIn("intro_prefix_requires_introduction_suffix", warning_codes_62)
         self.assertEqual(art62["unachievableMaterialSpans"], [])
 
-        # Art. 64: full quote present, but 2/3 NPC adoption sub-clause omitted from structured fields
+        # Art. 64: 2/3 NPC adoption sub-clause is now populated in structured fields
         art64 = by_art["64"]
         warning_codes_64 = {w["code"] for w in art64["warnings"]}
-        self.assertIn("structured_field_omission_candidate", warning_codes_64)
+        self.assertNotIn("structured_field_omission_candidate", warning_codes_64)
+
+        # Art. 60: full quote present, but 2/3 NPCSC election-postponement threshold omitted from structured fields
+        art60 = by_art["60"]
+        omission_warnings_60 = [w for w in art60["warnings"] if w["code"] == "structured_field_omission_candidate"]
+        self.assertEqual(len(omission_warnings_60), 1)
+        self.assertIn(
+            "由全国人民代表大会常务委员会以全体组成人员的三分之二以上的多数通过",
+            omission_warnings_60[0]["omittedPhrases"],
+        )
 
     def test_inspect_resolves_manifest_civil_code_per_article_dir_and_single_md(self) -> None:
         # 1. Multi-book Civil Code (`cn_03_001`): arts 939 & 948

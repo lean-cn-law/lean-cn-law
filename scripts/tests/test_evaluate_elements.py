@@ -92,7 +92,7 @@ class ElementTests(unittest.TestCase):
         laws = {r["law_id"]: r for r in json.loads(e.INDEX.read_bytes())["statutes"]}
         rows = e.load_reference(ref, laws)
         self.assertEqual(summary["source_sha256"], e.sha256(ref).hexdigest())
-        self.assertEqual(summary["rules"], 48546)
+        self.assertEqual(summary["rules"], 48559)
         self.assertEqual(summary["groups"]["core"]["paragraphs"], 1800)
         self.assertEqual(sum(summary["groups"][s]["paragraphs"] for s in ("core", "supplement")), len(rows))
         self.assertEqual(e.render(summary).encode(), e.REPORT.read_bytes())
