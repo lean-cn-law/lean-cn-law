@@ -781,4 +781,588 @@ example :
 example :
     art60OsnsImmunity.expected ⟨.established, .negated, .established, .negated, .established⟩ = ⟨.established, .negated, .established⟩ := rfl
 
+
+/-! ## 逐条原文—规则机器核验投影与无失真原文映射（`cn_02_047`） -/
+
+/-- 本模块逐条规范核验条款与未投影原文分句枚举（与正文可执行模型共同锚定官方语料）。 -/
+@[legal_model, legal_non_action] inductive MeasuresNormClause where
+  | a43p2r0
+  | a43p3r0
+  | a48p1r0
+  | a48p2r0
+  | a49p1r0
+  | a49p1r1
+  | a49p1r2
+  | a49p1r3
+  | a50p1r0
+  | a50p2r0
+  | a50p3r0
+  | a51p1r0
+  | a52p1r0
+  | a53p1r0
+  | a53p2r0
+  | a54p1r0
+  | a58p1r0
+  | a58p1r1
+  | a58p2r0
+  | a59p1r0
+  | a60p1r0
+  | a60p2r0
+  | a60p3r0
+  | a61p1r0
+  | a63p1r0
+  | a63p2r0
+  | a63p3r0
+  | a64p1r0
+  | a64p1r1
+  | a64p1r2
+  | a64p1r3
+  | a65p1r0
+  | a43p1u0
+  | a43p1u1
+  | a43p1u2
+  | a43p1u3
+  | a43p1u4
+  | a43p1u5
+  | a43p1u6
+  | a43p1u7
+  | a48p1u0_0
+  | a49p1u0
+  | a49p1u1_0
+  | a49p1u2_0
+  | a49p1u3_0
+  | a49p1u4_0
+  deriving DecidableEq
+
+@[legal_model] def nvModel_a43p2r0 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 43) "2" "香港特别行政区维护国家安全委员会对警务处维护国家安全部门等执法机构采取本条第一款规定措施负有监督责任。").literalModel
+    "第 43 条第 2 款规范条目 i_70[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a43p2r0]
+
+@[legal_model] def nvMap_a43p2r0 : EnumerationMapping nvModel_a43p2r0 :=
+  nvModel_a43p2r0.mapSingleExplicit "香港特别行政区维护国家安全委员会对警务处维护国家安全部门等执法机构采取本条第一款规定措施负有监督责任" [.a43p2r0]
+
+@[norm_projection] def nvProj_a43p2r0 : EnumerationProjection nvModel_a43p2r0 :=
+  nvMap_a43p2r0.statement .duty "香港特别行政区维护国家安全委员会"
+    (decode := nvMap_a43p2r0.decodeWrapped "香港特别行政区维护国家安全委员会")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a43p3r0 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 43) "3" "授权香港特别行政区行政长官会同香港特别行政区维护国家安全委员会为采取本条第一款规定措施制定相关实施细则。").literalModel
+    "第 43 条第 3 款规范条目 i_71[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a43p3r0]
+
+@[legal_model] def nvMap_a43p3r0 : EnumerationMapping nvModel_a43p3r0 :=
+  nvModel_a43p3r0.mapSingleExplicit "授权香港特别行政区行政长官会同香港特别行政区维护国家安全委员会为采取本条第一款规定措施制定相关实施细则" [.a43p3r0]
+
+@[norm_projection] def nvProj_a43p3r0 : EnumerationProjection nvModel_a43p3r0 :=
+  nvMap_a43p3r0.statement .authority "香港特别行政区行政长官会同香港特别行政区维护国家安全委员会"
+    (decode := nvMap_a43p3r0.decodeWrapped "授权香港特别行政区行政长官会同香港特别行政区维护国家安全委员会")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a48p1r0 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 48) "1" "中央人民政府驻香港特别行政区维护国家安全公署依法履行维护国家安全职责，行使相关权力。").literalModel
+    "第 48 条第 1 款规范条目 i_79[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a48p1r0]
+
+@[legal_model] def nvMap_a48p1r0 : EnumerationMapping nvModel_a48p1r0 :=
+  nvModel_a48p1r0.mapSingleExplicit "中央人民政府驻香港特别行政区维护国家安全公署依法履行维护国家安全职责，行使相关权力" [.a48p1r0]
+
+@[norm_projection] def nvProj_a48p1r0 : EnumerationProjection nvModel_a48p1r0 :=
+  nvMap_a48p1r0.statement .authority "中央人民政府驻香港特别行政区维护国家安全公署"
+    (decode := nvMap_a48p1r0.decodeWrapped "中央人民政府驻香港特别行政区维护国家安全公署")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a48p2r0 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 48) "2" "驻香港特别行政区维护国家安全公署人员由中央人民政府维护国家安全的有关机关联合派出。").literalModel
+    "第 48 条第 2 款规范条目 i_80[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a48p2r0]
+
+@[legal_model] def nvMap_a48p2r0 : EnumerationMapping nvModel_a48p2r0 :=
+  nvModel_a48p2r0.mapSingleExplicit "驻香港特别行政区维护国家安全公署人员由中央人民政府维护国家安全的有关机关联合派出" [.a48p2r0]
+
+@[norm_projection] def nvProj_a48p2r0 : EnumerationProjection nvModel_a48p2r0 :=
+  nvMap_a48p2r0.statement .procedure "中央人民政府维护国家安全的有关机关"
+    (decode := nvMap_a48p2r0.decodeExact "联合派出驻香港特别行政区维护国家安全公署人员" "驻香港特别行政区维护国家安全公署人员由中央人民政府维护国家安全的有关机关联合派出")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a49p1r0 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 49) "1" "分析研判香港特别行政区维护国家安全形势，就维护国家安全重大战略和重要政策提出意见和建议；").literalModel
+    "第 49 条第 1 款规范条目 i_81[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a49p1r0]
+
+@[legal_model] def nvMap_a49p1r0 : EnumerationMapping nvModel_a49p1r0 :=
+  nvModel_a49p1r0.mapSingleExplicit "分析研判香港特别行政区维护国家安全形势，就维护国家安全重大战略和重要政策提出意见和建议" [.a49p1r0]
+
+@[norm_projection] def nvProj_a49p1r0 : EnumerationProjection nvModel_a49p1r0 :=
+  nvMap_a49p1r0.statement .authority "驻香港特别行政区维护国家安全公署"
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a49p1r1 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 49) "1" "监督、指导、协调、支持香港特别行政区履行维护国家安全的职责；").literalModel
+    "第 49 条第 1 款规范条目 i_81[1] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a49p1r1]
+
+@[legal_model] def nvMap_a49p1r1 : EnumerationMapping nvModel_a49p1r1 :=
+  nvModel_a49p1r1.mapSingleExplicit "监督、指导、协调、支持香港特别行政区履行维护国家安全的职责" [.a49p1r1]
+
+@[norm_projection] def nvProj_a49p1r1 : EnumerationProjection nvModel_a49p1r1 :=
+  nvMap_a49p1r1.statement .authority "驻香港特别行政区维护国家安全公署"
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a49p1r2 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 49) "1" "收集分析国家安全情报信息；").literalModel
+    "第 49 条第 1 款规范条目 i_81[2] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a49p1r2]
+
+@[legal_model] def nvMap_a49p1r2 : EnumerationMapping nvModel_a49p1r2 :=
+  nvModel_a49p1r2.mapSingleExplicit "收集分析国家安全情报信息" [.a49p1r2]
+
+@[norm_projection] def nvProj_a49p1r2 : EnumerationProjection nvModel_a49p1r2 :=
+  nvMap_a49p1r2.statement .authority "驻香港特别行政区维护国家安全公署"
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a49p1r3 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 49) "1" "依法办理危害国家安全犯罪案件。").literalModel
+    "第 49 条第 1 款规范条目 i_81[3] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a49p1r3]
+
+@[legal_model] def nvMap_a49p1r3 : EnumerationMapping nvModel_a49p1r3 :=
+  nvModel_a49p1r3.mapSingleExplicit "依法办理危害国家安全犯罪案件" [.a49p1r3]
+
+@[norm_projection] def nvProj_a49p1r3 : EnumerationProjection nvModel_a49p1r3 :=
+  nvMap_a49p1r3.statement .authority "驻香港特别行政区维护国家安全公署"
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a50p1r0 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 50) "1" "驻香港特别行政区维护国家安全公署应当严格依法履行职责，依法接受监督，不得侵害任何个人和组织的合法权益。").literalModel
+    "第 50 条第 1 款规范条目 i_82[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a50p1r0]
+
+@[legal_model] def nvMap_a50p1r0 : EnumerationMapping nvModel_a50p1r0 :=
+  nvModel_a50p1r0.mapSingleExplicit "驻香港特别行政区维护国家安全公署应当严格依法履行职责，依法接受监督，不得侵害任何个人和组织的合法权益" [.a50p1r0]
+
+@[norm_projection] def nvProj_a50p1r0 : EnumerationProjection nvModel_a50p1r0 :=
+  nvMap_a50p1r0.statement .duty "驻香港特别行政区维护国家安全公署"
+    (decode := nvMap_a50p1r0.decodeWrapped "驻香港特别行政区维护国家安全公署应当")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a50p2r0 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 50) "2" "驻香港特别行政区维护国家安全公署人员除须遵守全国性法律外，还应当遵守香港特别行政区法律。").literalModel
+    "第 50 条第 2 款规范条目 i_83[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a50p2r0]
+
+@[legal_model] def nvMap_a50p2r0 : EnumerationMapping nvModel_a50p2r0 :=
+  nvModel_a50p2r0.mapSingleExplicit "驻香港特别行政区维护国家安全公署人员除须遵守全国性法律外，还应当遵守香港特别行政区法律" [.a50p2r0]
+
+@[norm_projection] def nvProj_a50p2r0 : EnumerationProjection nvModel_a50p2r0 :=
+  nvMap_a50p2r0.statement .duty "驻香港特别行政区维护国家安全公署人员"
+    (decode := nvMap_a50p2r0.decodeExact "遵守全国性法律和香港特别行政区法律" "驻香港特别行政区维护国家安全公署人员除须遵守全国性法律外，还应当遵守香港特别行政区法律")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a50p3r0 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 50) "3" "驻香港特别行政区维护国家安全公署人员依法接受国家监察机关的监督。").literalModel
+    "第 50 条第 3 款规范条目 i_84[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a50p3r0]
+
+@[legal_model] def nvMap_a50p3r0 : EnumerationMapping nvModel_a50p3r0 :=
+  nvModel_a50p3r0.mapSingleExplicit "驻香港特别行政区维护国家安全公署人员依法接受国家监察机关的监督" [.a50p3r0]
+
+@[norm_projection] def nvProj_a50p3r0 : EnumerationProjection nvModel_a50p3r0 :=
+  nvMap_a50p3r0.statement .duty "驻香港特别行政区维护国家安全公署人员"
+    (decode := nvMap_a50p3r0.decodeWrapped "驻香港特别行政区维护国家安全公署人员")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a51p1r0 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 51) "1" "驻香港特别行政区维护国家安全公署的经费由中央财政保障。").literalModel
+    "第 51 条第 1 款规范条目 i_85[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a51p1r0]
+
+@[legal_model] def nvMap_a51p1r0 : EnumerationMapping nvModel_a51p1r0 :=
+  nvModel_a51p1r0.mapSingleExplicit "驻香港特别行政区维护国家安全公署的经费由中央财政保障" [.a51p1r0]
+
+@[norm_projection] def nvProj_a51p1r0 : EnumerationProjection nvModel_a51p1r0 :=
+  nvMap_a51p1r0.statement .other "中央财政"
+    (decode := nvMap_a51p1r0.decodeExact "保障驻香港特别行政区维护国家安全公署的经费" "驻香港特别行政区维护国家安全公署的经费由中央财政保障")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a52p1r0 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 52) "1" "驻香港特别行政区维护国家安全公署应当加强与中央人民政府驻香港特别行政区联络办公室、外交部驻香港特别行政区特派员公署、中国人民解放军驻香港部队的工作联系和工作协同。").literalModel
+    "第 52 条第 1 款规范条目 i_86[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a52p1r0]
+
+@[legal_model] def nvMap_a52p1r0 : EnumerationMapping nvModel_a52p1r0 :=
+  nvModel_a52p1r0.mapSingleExplicit "驻香港特别行政区维护国家安全公署应当加强与中央人民政府驻香港特别行政区联络办公室、外交部驻香港特别行政区特派员公署、中国人民解放军驻香港部队的工作联系和工作协同" [.a52p1r0]
+
+@[norm_projection] def nvProj_a52p1r0 : EnumerationProjection nvModel_a52p1r0 :=
+  nvMap_a52p1r0.statement .duty "驻香港特别行政区维护国家安全公署"
+    (decode := nvMap_a52p1r0.decodeWrapped "驻香港特别行政区维护国家安全公署应当")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a53p1r0 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 53) "1" "驻香港特别行政区维护国家安全公署应当与香港特别行政区维护国家安全委员会建立协调机制，监督、指导香港特别行政区维护国家安全工作。").literalModel
+    "第 53 条第 1 款规范条目 i_87[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a53p1r0]
+
+@[legal_model] def nvMap_a53p1r0 : EnumerationMapping nvModel_a53p1r0 :=
+  nvModel_a53p1r0.mapSingleExplicit "驻香港特别行政区维护国家安全公署应当与香港特别行政区维护国家安全委员会建立协调机制，监督、指导香港特别行政区维护国家安全工作" [.a53p1r0]
+
+@[norm_projection] def nvProj_a53p1r0 : EnumerationProjection nvModel_a53p1r0 :=
+  nvMap_a53p1r0.statement .duty "驻香港特别行政区维护国家安全公署"
+    (decode := nvMap_a53p1r0.decodeWrapped "驻香港特别行政区维护国家安全公署应当")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a53p2r0 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 53) "2" "驻香港特别行政区维护国家安全公署的工作部门应当与香港特别行政区维护国家安全的有关机关建立协作机制，加强信息共享和行动配合。").literalModel
+    "第 53 条第 2 款规范条目 i_88[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a53p2r0]
+
+@[legal_model] def nvMap_a53p2r0 : EnumerationMapping nvModel_a53p2r0 :=
+  nvModel_a53p2r0.mapSingleExplicit "驻香港特别行政区维护国家安全公署的工作部门应当与香港特别行政区维护国家安全的有关机关建立协作机制，加强信息共享和行动配合" [.a53p2r0]
+
+@[norm_projection] def nvProj_a53p2r0 : EnumerationProjection nvModel_a53p2r0 :=
+  nvMap_a53p2r0.statement .duty "驻香港特别行政区维护国家安全公署的工作部门"
+    (decode := nvMap_a53p2r0.decodeWrapped "驻香港特别行政区维护国家安全公署的工作部门应当")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a54p1r0 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 54) "1" "驻香港特别行政区维护国家安全公署、外交部驻香港特别行政区特派员公署会同香港特别行政区政府采取必要措施，加强对外国和国际组织驻香港特别行政区机构、在香港特别行政区的外国和境外非政府组织和新闻机构的管理和服务。").literalModel
+    "第 54 条第 1 款规范条目 i_89[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a54p1r0]
+
+@[legal_model] def nvMap_a54p1r0 : EnumerationMapping nvModel_a54p1r0 :=
+  nvModel_a54p1r0.mapSingleExplicit "驻香港特别行政区维护国家安全公署、外交部驻香港特别行政区特派员公署会同香港特别行政区政府采取必要措施，加强对外国和国际组织驻香港特别行政区机构、在香港特别行政区的外国和境外非政府组织和新闻机构的管理和服务" [.a54p1r0]
+
+@[norm_projection] def nvProj_a54p1r0 : EnumerationProjection nvModel_a54p1r0 :=
+  nvMap_a54p1r0.statement .authority "驻香港特别行政区维护国家安全公署、外交部驻香港特别行政区特派员公署会同香港特别行政区政府"
+    (decode := nvMap_a54p1r0.decodeWrapped "驻香港特别行政区维护国家安全公署、外交部驻香港特别行政区特派员公署会同香港特别行政区政府")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a58p1r0 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 58) "1" "根据本法第五十五条规定管辖案件时，犯罪嫌疑人自被驻香港特别行政区维护国家安全公署第一次讯问或者采取强制措施之日起，有权委托律师作为辩护人。").literalModel
+    "第 58 条第 1 款规范条目 i_94[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a58p1r0]
+
+@[legal_model] def nvMap_a58p1r0 : EnumerationMapping nvModel_a58p1r0 :=
+  nvModel_a58p1r0.mapSingleExplicit "根据本法第五十五条规定管辖案件时，犯罪嫌疑人自被驻香港特别行政区维护国家安全公署第一次讯问或者采取强制措施之日起，有权委托律师作为辩护人" [.a58p1r0]
+
+@[norm_projection] def nvProj_a58p1r0 : EnumerationProjection nvModel_a58p1r0 :=
+  nvMap_a58p1r0.statement .right "犯罪嫌疑人"
+    (decode := nvMap_a58p1r0.decodeWrapped "根据本法第五十五条规定管辖案件时，犯罪嫌疑人自被驻香港特别行政区维护国家安全公署第一次讯问或者采取强制措施之日起，")
+    (prerequisites := ["根据本法第五十五条规定管辖案件时", "自被驻香港特别行政区维护国家安全公署第一次讯问或者采取强制措施之日起"])
+    (proceduralTiming := some "自被驻香港特别行政区维护国家安全公署第一次讯问或者采取强制措施之日起")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a58p1r1 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 58) "1" "辩护律师可以依法为犯罪嫌疑人、被告人提供法律帮助。").literalModel
+    "第 58 条第 1 款规范条目 i_94[1] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a58p1r1]
+
+@[legal_model] def nvMap_a58p1r1 : EnumerationMapping nvModel_a58p1r1 :=
+  nvModel_a58p1r1.mapSingleExplicit "辩护律师可以依法为犯罪嫌疑人、被告人提供法律帮助" [.a58p1r1]
+
+@[norm_projection] def nvProj_a58p1r1 : EnumerationProjection nvModel_a58p1r1 :=
+  nvMap_a58p1r1.statement .permission "辩护律师"
+    (decode := nvMap_a58p1r1.decodeWrapped "辩护律师")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a58p2r0 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 58) "2" "犯罪嫌疑人、被告人被合法拘捕后，享有尽早接受司法机关公正审判的权利。").literalModel
+    "第 58 条第 2 款规范条目 i_95[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a58p2r0]
+
+@[legal_model] def nvMap_a58p2r0 : EnumerationMapping nvModel_a58p2r0 :=
+  nvModel_a58p2r0.mapSingleExplicit "犯罪嫌疑人、被告人被合法拘捕后，享有尽早接受司法机关公正审判的权利" [.a58p2r0]
+
+@[norm_projection] def nvProj_a58p2r0 : EnumerationProjection nvModel_a58p2r0 :=
+  nvMap_a58p2r0.statement .right "犯罪嫌疑人、被告人"
+    (decode := nvMap_a58p2r0.decodeWrapped "犯罪嫌疑人、被告人被合法拘捕后，")
+    (prerequisites := ["被合法拘捕后"])
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a59p1r0 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 59) "1" "根据本法第五十五条规定管辖案件时，任何人如果知道本法规定的危害国家安全犯罪案件情况，都有如实作证的义务。").literalModel
+    "第 59 条第 1 款规范条目 i_96[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a59p1r0]
+
+@[legal_model] def nvMap_a59p1r0 : EnumerationMapping nvModel_a59p1r0 :=
+  nvModel_a59p1r0.mapSingleExplicit "根据本法第五十五条规定管辖案件时，任何人如果知道本法规定的危害国家安全犯罪案件情况，都有如实作证的义务" [.a59p1r0]
+
+@[norm_projection] def nvProj_a59p1r0 : EnumerationProjection nvModel_a59p1r0 :=
+  nvMap_a59p1r0.statement .duty "任何人"
+    (decode := nvMap_a59p1r0.decodeWrapped "根据本法第五十五条规定管辖案件时，任何人如果知道本法规定的危害国家安全犯罪案件情况，都")
+    (prerequisites := ["知道本法规定的危害国家安全犯罪案件情况", "根据本法第五十五条规定管辖案件时"])
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a60p1r0 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 60) "1" "驻香港特别行政区维护国家安全公署及其人员依据本法执行职务的行为，不受香港特别行政区管辖。").literalModel
+    "第 60 条第 1 款规范条目 i_97[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a60p1r0]
+
+@[legal_model] def nvMap_a60p1r0 : EnumerationMapping nvModel_a60p1r0 :=
+  nvModel_a60p1r0.mapSingleExplicit "驻香港特别行政区维护国家安全公署及其人员依据本法执行职务的行为，不受香港特别行政区管辖" [.a60p1r0]
+
+@[norm_projection] def nvProj_a60p1r0 : EnumerationProjection nvModel_a60p1r0 :=
+  nvMap_a60p1r0.statement .exemption "驻香港特别行政区维护国家安全公署及其人员"
+    (decode := nvMap_a60p1r0.decodeWrapped "驻香港特别行政区维护国家安全公署及其人员")
+    (prerequisites := ["依据本法执行职务的行为"])
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a60p2r0 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 60) "2" "持有驻香港特别行政区维护国家安全公署制发的证件或者证明文件的人员和车辆等在执行职务时不受香港特别行政区执法人员检查、搜查和扣押。").literalModel
+    "第 60 条第 2 款规范条目 i_98[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a60p2r0]
+
+@[legal_model] def nvMap_a60p2r0 : EnumerationMapping nvModel_a60p2r0 :=
+  nvModel_a60p2r0.mapSingleExplicit "持有驻香港特别行政区维护国家安全公署制发的证件或者证明文件的人员和车辆等在执行职务时不受香港特别行政区执法人员检查、搜查和扣押" [.a60p2r0]
+
+@[norm_projection] def nvProj_a60p2r0 : EnumerationProjection nvModel_a60p2r0 :=
+  nvMap_a60p2r0.statement .exemption "持有驻香港特别行政区维护国家安全公署制发的证件或者证明文件的人员和车辆等"
+    (decode := nvMap_a60p2r0.decodeWrapped "持有驻香港特别行政区维护国家安全公署制发的证件或者证明文件的人员和车辆等")
+    (prerequisites := ["持有驻香港特别行政区维护国家安全公署制发的证件或者证明文件", "在执行职务时"])
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a60p3r0 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 60) "3" "驻香港特别行政区维护国家安全公署及其人员享有香港特别行政区法律规定的其他权利和豁免。").literalModel
+    "第 60 条第 3 款规范条目 i_99[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a60p3r0]
+
+@[legal_model] def nvMap_a60p3r0 : EnumerationMapping nvModel_a60p3r0 :=
+  nvModel_a60p3r0.mapSingleExplicit "驻香港特别行政区维护国家安全公署及其人员享有香港特别行政区法律规定的其他权利和豁免" [.a60p3r0]
+
+@[norm_projection] def nvProj_a60p3r0 : EnumerationProjection nvModel_a60p3r0 :=
+  nvMap_a60p3r0.statement .right "驻香港特别行政区维护国家安全公署及其人员"
+    (decode := nvMap_a60p3r0.decodeWrapped "驻香港特别行政区维护国家安全公署及其人员")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a61p1r0 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 61) "1" "驻香港特别行政区维护国家安全公署依据本法规定履行职责时，香港特别行政区政府有关部门须提供必要的便利和配合，对妨碍有关执行职务的行为依法予以制止并追究责任。").literalModel
+    "第 61 条第 1 款规范条目 i_100[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a61p1r0]
+
+@[legal_model] def nvMap_a61p1r0 : EnumerationMapping nvModel_a61p1r0 :=
+  nvModel_a61p1r0.mapSingleExplicit "驻香港特别行政区维护国家安全公署依据本法规定履行职责时，香港特别行政区政府有关部门须提供必要的便利和配合，对妨碍有关执行职务的行为依法予以制止并追究责任" [.a61p1r0]
+
+@[norm_projection] def nvProj_a61p1r0 : EnumerationProjection nvModel_a61p1r0 :=
+  nvMap_a61p1r0.statement .duty "香港特别行政区政府有关部门"
+    (decode := nvMap_a61p1r0.decodeWrapped "驻香港特别行政区维护国家安全公署依据本法规定履行职责时，香港特别行政区政府有关部门须")
+    (prerequisites := ["驻香港特别行政区维护国家安全公署依据本法规定履行职责时"])
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a63p1r0 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 63) "1" "办理本法规定的危害国家安全犯罪案件的有关执法、司法机关及其人员或者办理其他危害国家安全犯罪案件的香港特别行政区执法、司法机关及其人员，应当对办案过程中知悉的国家秘密、商业秘密和个人隐私予以保密。").literalModel
+    "第 63 条第 1 款规范条目 i_102[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a63p1r0]
+
+@[legal_model] def nvMap_a63p1r0 : EnumerationMapping nvModel_a63p1r0 :=
+  nvModel_a63p1r0.mapSingleExplicit "办理本法规定的危害国家安全犯罪案件的有关执法、司法机关及其人员或者办理其他危害国家安全犯罪案件的香港特别行政区执法、司法机关及其人员，应当对办案过程中知悉的国家秘密、商业秘密和个人隐私予以保密" [.a63p1r0]
+
+@[norm_projection] def nvProj_a63p1r0 : EnumerationProjection nvModel_a63p1r0 :=
+  nvMap_a63p1r0.statement .duty "办理本法规定的危害国家安全犯罪案件的有关执法、司法机关及其人员或者办理其他危害国家安全犯罪案件的香港特别行政区执法、司法机关及其人员"
+    (decode := nvMap_a63p1r0.decodeWrapped "办理本法规定的危害国家安全犯罪案件的有关执法、司法机关及其人员或者办理其他危害国家安全犯罪案件的香港特别行政区执法、司法机关及其人员，应当")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a63p2r0 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 63) "2" "担任辩护人或者诉讼代理人的律师应当保守在执业活动中知悉的国家秘密、商业秘密和个人隐私。").literalModel
+    "第 63 条第 2 款规范条目 i_103[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a63p2r0]
+
+@[legal_model] def nvMap_a63p2r0 : EnumerationMapping nvModel_a63p2r0 :=
+  nvModel_a63p2r0.mapSingleExplicit "担任辩护人或者诉讼代理人的律师应当保守在执业活动中知悉的国家秘密、商业秘密和个人隐私" [.a63p2r0]
+
+@[norm_projection] def nvProj_a63p2r0 : EnumerationProjection nvModel_a63p2r0 :=
+  nvMap_a63p2r0.statement .duty "担任辩护人或者诉讼代理人的律师"
+    (decode := nvMap_a63p2r0.decodeWrapped "担任辩护人或者诉讼代理人的律师应当")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a63p3r0 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 63) "3" "配合办案的有关机构、组织和个人应当对案件有关情况予以保密。").literalModel
+    "第 63 条第 3 款规范条目 i_104[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a63p3r0]
+
+@[legal_model] def nvMap_a63p3r0 : EnumerationMapping nvModel_a63p3r0 :=
+  nvModel_a63p3r0.mapSingleExplicit "配合办案的有关机构、组织和个人应当对案件有关情况予以保密" [.a63p3r0]
+
+@[norm_projection] def nvProj_a63p3r0 : EnumerationProjection nvModel_a63p3r0 :=
+  nvMap_a63p3r0.statement .duty "配合办案的有关机构、组织和个人"
+    (decode := nvMap_a63p3r0.decodeWrapped "配合办案的有关机构、组织和个人应当")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a64p1r0 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 64) "1" "香港特别行政区适用本法时，本法规定的“有期徒刑”“无期徒刑”“没收财产”和“罚金”分别指“监禁”“终身监禁”“充公犯罪所得”和“罚款”").literalModel
+    "第 64 条第 1 款规范条目 i_105[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a64p1r0]
+
+@[legal_model] def nvMap_a64p1r0 : EnumerationMapping nvModel_a64p1r0 :=
+  nvModel_a64p1r0.mapSingleExplicit "香港特别行政区适用本法时，本法规定的“有期徒刑”“无期徒刑”“没收财产”和“罚金”分别指“监禁”“终身监禁”“充公犯罪所得”和“罚款”" [.a64p1r0]
+
+@[norm_projection] def nvProj_a64p1r0 : EnumerationProjection nvModel_a64p1r0 :=
+  nvMap_a64p1r0.statement .composition "本法规定的“有期徒刑”“无期徒刑”“没收财产”和“罚金”"
+    (decode := nvMap_a64p1r0.decodeWrapped "香港特别行政区适用本法时，本法规定的“有期徒刑”“无期徒刑”“没收财产”和“罚金”")
+    (prerequisites := ["香港特别行政区适用本法时"])
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a64p1r1 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 64) "1" "“拘役”参照适用香港特别行政区相关法律规定的“监禁”“入劳役中心”“入教导所”").literalModel
+    "第 64 条第 1 款规范条目 i_105[1] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a64p1r1]
+
+@[legal_model] def nvMap_a64p1r1 : EnumerationMapping nvModel_a64p1r1 :=
+  nvModel_a64p1r1.mapSingleExplicit "“拘役”参照适用香港特别行政区相关法律规定的“监禁”“入劳役中心”“入教导所”" [.a64p1r1]
+
+@[norm_projection] def nvProj_a64p1r1 : EnumerationProjection nvModel_a64p1r1 :=
+  nvMap_a64p1r1.statement .composition "本法规定的“拘役”"
+    (decode := nvMap_a64p1r1.decodeWrapped "“拘役”")
+    (prerequisites := ["香港特别行政区适用本法时"])
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a64p1r2 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 64) "1" "“管制”参照适用香港特别行政区相关法律规定的“社会服务令”“入感化院”").literalModel
+    "第 64 条第 1 款规范条目 i_105[2] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a64p1r2]
+
+@[legal_model] def nvMap_a64p1r2 : EnumerationMapping nvModel_a64p1r2 :=
+  nvModel_a64p1r2.mapSingleExplicit "“管制”参照适用香港特别行政区相关法律规定的“社会服务令”“入感化院”" [.a64p1r2]
+
+@[norm_projection] def nvProj_a64p1r2 : EnumerationProjection nvModel_a64p1r2 :=
+  nvMap_a64p1r2.statement .composition "本法规定的“管制”"
+    (decode := nvMap_a64p1r2.decodeWrapped "“管制”")
+    (prerequisites := ["香港特别行政区适用本法时"])
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a64p1r3 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 64) "1" "“吊销执照或者营业许可证”指香港特别行政区相关法律规定的“取消注册或者注册豁免，或者取消牌照”。").literalModel
+    "第 64 条第 1 款规范条目 i_105[3] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a64p1r3]
+
+@[legal_model] def nvMap_a64p1r3 : EnumerationMapping nvModel_a64p1r3 :=
+  nvModel_a64p1r3.mapSingleExplicit "“吊销执照或者营业许可证”指香港特别行政区相关法律规定的“取消注册或者注册豁免，或者取消牌照”" [.a64p1r3]
+
+@[norm_projection] def nvProj_a64p1r3 : EnumerationProjection nvModel_a64p1r3 :=
+  nvMap_a64p1r3.statement .composition "本法规定的“吊销执照或者营业许可证”"
+    (decode := nvMap_a64p1r3.decodeWrapped "“吊销执照或者营业许可证”")
+    (prerequisites := ["香港特别行政区适用本法时"])
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a65p1r0 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 65) "1" "本法的解释权属于全国人民代表大会常务委员会。").literalModel
+    "第 65 条第 1 款规范条目 i_106[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a65p1r0]
+
+@[legal_model] def nvMap_a65p1r0 : EnumerationMapping nvModel_a65p1r0 :=
+  nvModel_a65p1r0.mapSingleExplicit "本法的解释权属于全国人民代表大会常务委员会" [.a65p1r0]
+
+@[norm_projection] def nvProj_a65p1r0 : EnumerationProjection nvModel_a65p1r0 :=
+  nvMap_a65p1r0.statement .authority "全国人民代表大会常务委员会"
+    (decode := nvMap_a65p1r0.decodeWrapped "" "属于全国人民代表大会常务委员会")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+/-- 第 43 条第 1 款无投影逐字原文映射：上游抽取记录 i_69[0] 触发旧版抽取器 300 字符截断上限（what 完整丢弃第（七）项要求回答问题和提交资料物料措施）且 quote 遗漏七项分项，诚实保留无投影原文映射。 -/
+@[legal_model] def nvUnprojModel_a43p1 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 43) "1" "香港特别行政区政府警务处维护国家安全部门办理危害国家安全犯罪案件时，可以采取香港特别行政区现行法律准予警方等执法部门在调查严重犯罪案件时采取的各种措施，并可以采取以下措施：\n（一）搜查可能存有犯罪证据的处所、车辆、船只、航空器以及其他有关地方和电子设备；\n（二）要求涉嫌实施危害国家安全犯罪行为的人员交出旅行证件或者限制其离境；\n（三）对用于或者意图用于犯罪的财产、因犯罪所得的收益等与犯罪相关的财产，予以冻结，申请限制令、押记令、没收令以及充公；\n（四）要求信息发布人或者有关服务商移除信息或者提供协助；\n（五）要求外国及境外政治性组织，外国及境外当局或者政治性组织的代理人提供资料；\n（六）经行政长官批准，对有合理理由怀疑涉及实施危害国家安全犯罪的人员进行截取通讯和秘密监察；\n（七）对有合理理由怀疑拥有与侦查有关的资料或者管有有关物料的人员，要求其回答问题和提交资料或者物料。").literalModel
+    "第 43 条第 1 款逐字原文覆盖映射（无失真投影认证）。"
+    "上游抽取记录 i_69[0] 触发旧版抽取器 300 字符截断上限（what 完整丢弃第（七）项要求回答问题和提交资料物料措施）且 quote 遗漏七项分项，诚实保留无投影原文映射。"
+    [.a43p1u0, .a43p1u1, .a43p1u2, .a43p1u3, .a43p1u4, .a43p1u5, .a43p1u6, .a43p1u7]
+
+@[legal_model] def nvUnprojMap_a43p1 : EnumerationMapping nvUnprojModel_a43p1 :=
+  nvUnprojModel_a43p1.mapAtoms
+    [("香港特别行政区政府警务处维护国家安全部门办理危害国家安全犯罪案件时，可以采取香港特别行政区现行法律准予警方等执法部门在调查严重犯罪案件时采取的各种措施，并可以采取以下措施", .a43p1u0),
+     ("（一）搜查可能存有犯罪证据的处所、车辆、船只、航空器以及其他有关地方和电子设备", .a43p1u1),
+     ("（二）要求涉嫌实施危害国家安全犯罪行为的人员交出旅行证件或者限制其离境", .a43p1u2),
+     ("（三）对用于或者意图用于犯罪的财产、因犯罪所得的收益等与犯罪相关的财产，予以冻结，申请限制令、押记令、没收令以及充公", .a43p1u3),
+     ("（四）要求信息发布人或者有关服务商移除信息或者提供协助", .a43p1u4),
+     ("（五）要求外国及境外政治性组织，外国及境外当局或者政治性组织的代理人提供资料", .a43p1u5),
+     ("（六）经行政长官批准，对有合理理由怀疑涉及实施危害国家安全犯罪的人员进行截取通讯和秘密监察", .a43p1u6),
+     ("（七）对有合理理由怀疑拥有与侦查有关的资料或者管有有关物料的人员，要求其回答问题和提交资料或者物料", .a43p1u7)]
+
+/-- 第 48 条第 1 款无投影逐字原文映射：上游 CnLawNational.N 第 48 条第 1 款引文省略部分分项或首尾句，保留无投影全款原文映射以实现 100% 实质字符覆盖并如实呈现上游抽取边界。 -/
+@[legal_model] def nvUnprojModel_a48p1 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 48) "1" "中央人民政府在香港特别行政区设立维护国家安全公署。中央人民政府驻香港特别行政区维护国家安全公署依法履行维护国家安全职责，行使相关权力。").literalModel
+    "第 48 条第 1 款逐字原文覆盖映射（无失真投影认证）。"
+    "上游 CnLawNational.N 第 48 条第 1 款引文省略部分分项或首尾句，保留无投影全款原文映射以实现 100% 实质字符覆盖并如实呈现上游抽取边界。"
+    [.a48p1u0_0]
+
+@[legal_model] def nvUnprojMap_a48p1 : EnumerationMapping nvUnprojModel_a48p1 :=
+  nvUnprojModel_a48p1.mapAtoms
+    [("中央人民政府在香港特别行政区设立维护国家安全公署", .a48p1u0_0)]
+
+/-- 第 49 条第 1 款无投影逐字原文映射：上游 CnLawNational.N 第 49 条第 1 款引文省略部分分项或首尾句，保留无投影全款原文映射以实现 100% 实质字符覆盖并如实呈现上游抽取边界。 -/
+@[legal_model] def nvUnprojModel_a49p1 : LegalModel (List MeasuresNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 49) "1" "驻香港特别行政区维护国家安全公署的职责为：\n（一）分析研判香港特别行政区维护国家安全形势，就维护国家安全重大战略和重要政策提出意见和建议；\n（二）监督、指导、协调、支持香港特别行政区履行维护国家安全的职责；\n（三）收集分析国家安全情报信息；\n（四）依法办理危害国家安全犯罪案件。").literalModel
+    "第 49 条第 1 款逐字原文覆盖映射（无失真投影认证）。"
+    "上游 CnLawNational.N 第 49 条第 1 款引文省略部分分项或首尾句，保留无投影全款原文映射以实现 100% 实质字符覆盖并如实呈现上游抽取边界。"
+    [.a49p1u0, .a49p1u1_0, .a49p1u2_0, .a49p1u3_0, .a49p1u4_0]
+
+@[legal_model] def nvUnprojMap_a49p1 : EnumerationMapping nvUnprojModel_a49p1 :=
+  nvUnprojModel_a49p1.mapAtoms
+    [("驻香港特别行政区维护国家安全公署的职责为", .a49p1u0),
+     ("（一）", .a49p1u1_0),
+     ("（二）", .a49p1u2_0),
+     ("（三）", .a49p1u3_0),
+     ("（四）", .a49p1u4_0)]
+
 end CnLaw.Semantics.Constitutional.HongKongNationalSecurity.MeasuresOfficeAndSupplementary
