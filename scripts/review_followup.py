@@ -59,6 +59,8 @@ PROTOCOL_FILES = (
     "scripts/topic_base.py", "scripts/semantic_coverage.py",
     "scripts/verification/__init__.py",
     "scripts/verification/embedded_article_tests.py",
+    "scripts/npc_catalog.py", "scripts/statute_catalog.py",
+    "scripts/onboard_national_source.py", "scripts/norm_verify_registrations.py",
     *COLLECTOR_FILES,
 )
 RUNNER_FILES = (
