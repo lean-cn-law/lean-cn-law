@@ -64,5 +64,47 @@
   "article": "13",
   "module": "CnLaw.Semantics.Administrative.Passport.IssuanceEvidence",
   "theorem": "CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.combined_pending_iff"
+ },
+ {
+  "law_id": "cn_04_048",
+  "article": "15",
+  "module": "CnLaw.Semantics.Administrative.Passport.IssuanceEvidence",
+  "theorem": "CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.request_for_this_passport_iff"
+ },
+ {
+  "law_id": "cn_04_048",
+  "article": "15",
+  "module": "CnLaw.Semantics.Administrative.Passport.IssuanceEvidence",
+  "theorem": "CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.third_party_excluded"
+ },
+ {
+  "law_id": "cn_04_048",
+  "article": "16",
+  "module": "CnLaw.Semantics.Administrative.Passport.IssuanceEvidence",
+  "theorem": "CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.request_without_invalidity_iff"
+ },
+ {
+  "law_id": "cn_04_048",
+  "article": "16",
+  "module": "CnLaw.Semantics.Administrative.Passport.IssuanceEvidence",
+  "theorem": "CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.collection_leaves_declaration"
+ },
+ {
+  "law_id": "cn_04_048",
+  "article": "17",
+  "module": "CnLaw.Semantics.Administrative.Passport.IssuanceEvidence",
+  "theorem": "CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.fraud_measures_iff"
+ },
+ {
+  "law_id": "cn_04_048",
+  "article": "17",
+  "module": "CnLaw.Semantics.Administrative.Passport.IssuanceEvidence",
+  "theorem": "CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.uncertain_fraud_inside_band"
+ },
+ {
+  "law_id": "cn_04_048",
+  "article": "17",
+  "module": "CnLaw.Semantics.Administrative.Passport.IssuanceEvidence",
+  "theorem": "CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.pending_declaration_after_fraud"
  }
 ]
