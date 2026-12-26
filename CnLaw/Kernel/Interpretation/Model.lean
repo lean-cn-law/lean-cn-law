@@ -1,6 +1,7 @@
 import CnLaw.Kernel.Source.LawSource
 import CnLaw.Kernel.Interpretation.Core
 import CnLaw.Kernel.Temporal.TemporalValidity
+import CnLaw.Kernel.Temporal.Edition.Prepared
 
 /-! 具体法律模型的解释关联。
 不加载全国抽取，也不判断解释的法律权威。 -/
@@ -44,12 +45,21 @@ def RequiredEditionContext.fromModel (model : LegalModel α)
   ⟨model.reading.source, window⟩
 
 /-- Default source window of the exact statute edition, before any clause-specific override. -/
+def editionWindowUsing (lookup : CnLaw.Edition.Reference → Option CnLaw.TemporalValidity.ProvisionWindow)
+    (provision : Provision) : Option CnLaw.TemporalValidity.ProvisionWindow :=
+  match provision.law with
+  | .registered instrument => lookup ⟨instrument, provision.edition⟩
+  | _ => none
+
 def editionWindowFor? [DecidableEq β] (family : CnLaw.Edition.Family β)
     (evidence : List (CnLaw.Edition.WindowEvidence β)) (provision : Provision) :
     Option CnLaw.TemporalValidity.ProvisionWindow :=
-  match provision.law with
-  | .registered instrument => family.windowFor? evidence ⟨instrument, provision.edition⟩
-  | _ => none
+  editionWindowUsing (family.windowFor? evidence) provision
+
+def preparedEditionWindowFor? [DecidableEq β] [Hashable β]
+    (lookup : CnLaw.Edition.PreparedWindowLookup β CnLaw.Edition.Day) (provision : Provision) :
+    Option CnLaw.TemporalValidity.ProvisionWindow :=
+  editionWindowUsing lookup.windowForReference? provision
 
 /-- AI: The cited provision selects an exact registered edition window.
 A missing witness cannot default to the version date. -/

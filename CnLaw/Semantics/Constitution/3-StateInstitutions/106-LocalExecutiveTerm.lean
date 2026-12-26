@@ -74,7 +74,7 @@ formalized_article article106
             (fun edition (facts : CnLaw.Syntax.RelationClaims.EvidenceAt TemporalValidity.Day)
                 (executive assembly place area : ObjectId) districts years => do
               let ref ← editionFamily.reference? edition
-              let window ← editionFamily.windowFor? articleEditionDefaults.windows ref
+              let window ← articlePreparedWindows.windowForReference? ref
               guard (window.validInterval && decide (window.statusAt facts.instant = TemporalValidity.ValidityStatus.inForce))
               let (.category gs g, _, _, same, .category cs c, _, _, _) := correspondingTerm.comparison | none
               guard (facts.classificationAt executive (.category gs g) == some true)

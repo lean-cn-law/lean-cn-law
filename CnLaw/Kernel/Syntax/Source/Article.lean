@@ -635,15 +635,15 @@ def ArticleSentence.checkedRetainedModelAt {Edition Value : Type} {Component : T
 /-- AI: Occurrences must follow the verified, selected tree: the same stable
 term can move, and a later insertion must not appear in an earlier edition.
 This is an edition-specific view, not a second global term declaration. -/
-def ArticleSentence.retainedTermEntries [DecidableEq Edition]
-    (family : CnLaw.Edition.Family Edition)
-    (windows : List (CnLaw.Edition.WindowEvidence Edition))
+def ArticleSentence.retainedTermEntries [DecidableEq Edition] [Hashable Edition]
+    (lookup : CnLaw.Edition.PreparedWindowLookup Edition CnLaw.Edition.Day)
     (syntaxAt : RetainedNode Edition ReviewTypeBinding)
     (verified : Edition → Option ArticleSentence) (edition : Edition) : List Terminology.Entry :=
   match verified edition, (syntaxAt edition).join with
   | some sentence, some node =>
+    let windows := lookup.recordedWindows [edition]
     (node.termEntries sentence.tree.reading.source 0).2.map
-      (Terminology.Entry.withRetainedWindows family windows [edition])
+      (fun entry => { entry with recordedWindows := windows })
   | _, _ => []
 
 /-- AI: Resolve the retained edition before constructing its sentence views. Only the
@@ -652,11 +652,12 @@ def Article.atInstant [DecidableEq Edition] [Hashable Edition] (article : Articl
     (family : CnLaw.Edition.Family Edition) (evidence : List (CnLaw.Edition.WindowEvidence Edition))
     (editions : List Edition) (clock : CnLaw.TemporalValidity.EditionClock Instant)
     (readingAt : ConceptReading → Instant → Bool) : Instant → List ArticleSentence :=
-  let index := family.windowIndex evidence editions
+  let lookup := family.prepareWindowLookup CnLaw.TemporalValidity.BoundaryClock.days evidence
+  let index := lookup.windowIndex editions
   fun instant =>
   let day := clock.legalDay instant
   let validReference := fun ref =>
-    match family.windowFor? evidence ref with
+    match lookup.windowForReference? ref with
     | none => false
     | some window => window.validInterval && decide (window.statusAt day = .inForce)
   match index.selectionAt day with

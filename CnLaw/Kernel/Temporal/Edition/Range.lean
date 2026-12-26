@@ -77,4 +77,14 @@ def ArticleDefaults.preparedWindows [DecidableEq α] [Hashable α]
     (defaults : ArticleDefaults α) : PreparedWindowLookup α Day :=
   defaults.family.prepareWindowLookup TemporalValidity.BoundaryClock.days defaults.windows
 
+/-- Preserve registered reference keys even when their temporal evidence is
+unknown. Calculate once for all term occurrences in the same source range. -/
+def PreparedWindowLookup.recordedWindows [DecidableEq α] [Hashable α]
+    (lookup : PreparedWindowLookup α Day) (editions : List α) :
+    List (String × Option TemporalValidity.ProvisionWindow) :=
+  editions.map fun edition =>
+    match lookup.referenceFor? edition with
+    | none => ("", none)
+    | some ref => (ref.key, (lookup.resolve edition |>.map Prod.snd).filter (·.validInterval))
+
 end CnLaw.Edition

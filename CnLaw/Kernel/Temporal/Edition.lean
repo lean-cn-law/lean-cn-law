@@ -24,7 +24,7 @@ structure Key (instrument : String) where
 structure Reference where
   instrument : String
   key : String
-  deriving DecidableEq, Repr
+  deriving DecidableEq, Repr, Hashable
 
 /-- 已核对的法律名称与稳定版别引用。名称不替代版别键，
 不同版本可以具有同一正式法律名称。 -/

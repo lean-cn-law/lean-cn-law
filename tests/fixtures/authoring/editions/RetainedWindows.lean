@@ -44,10 +44,28 @@ formalized_article archived retained_from .amended2004 where
     | NOUN "另列事项" => model laterMarker : String := "later" => { explanation := "另有生效范围。", value := .term laterMarker }
     | PUNCT "。"
 
+-- Default articles share one instrument-level evidence domain. Explicit input
+-- is a separate declaration, even when the author chooses the same evidence.
+formalized_article sibling retained_from .amended2004 where
+  | S siblingClause source 9 "1"
+    | NOUN "另一个条文" => model siblingMarker : String := "sibling" => { explanation := "同一法律。", value := .term siblingMarker }
+    | PUNCT "。"
+
+formalized_article explicitDomain retained_from .amended2018 in editionFamily with_windows articleEditionDefaults.windows where
+  | S explicitClause source 10 "1"
+    | NOUN "另一范围" => model explicitMarker : String := "explicit" => { explanation := "独立输入。", value := .term explicitMarker }
+    | PUNCT "。"
+
 -- Same-scope generated declarations must reference the one article index,
 -- not regenerate an equivalent but independently evaluated index.
 open Lean in
 run_cmd do
+  let some law1 := (← getConstInfo ``archived.preparedWindowLookup).value? | throwError "no article domain"
+  let some law2 := (← getConstInfo ``sibling.preparedWindowLookup).value? | throwError "no sibling domain"
+  let some distinct := (← getConstInfo ``explicitDomain.preparedWindowLookup).value? | throwError "no explicit domain"
+  unless law1.isConstOf ``articlePreparedWindows && law2.isConstOf ``articlePreparedWindows &&
+      !distinct.isConstOf ``articlePreparedWindows do
+    throwError "default articles must share instrument evidence without aliasing explicit inputs"
   let some first := (← getConstInfo ``anchorClause.editionWindowIndex).value? | throwError "no first index"
   let some second := (← getConstInfo ``varied.editionWindowIndex).value? | throwError "no second index"
   let some scopedIndex := (← getConstInfo ``laterOnly.editionWindowIndex).value? | throwError "no scoped index"
@@ -74,6 +92,10 @@ example : varied.editionOrdinalDomain.ordinals.ordinal? .amended2018 = some 1 :=
 example : varied.editionOrdinalDomain.ordinals.ordinal? .enacted2000 = none := by decide
 example : (archived.preparedWindowLookup.retainedWindow? [.amended2004, .amended2018]).isSome = true := by decide
 example : archived.preparedWindowLookup.recordedFrom .amended2004 = [.amended2004, .amended2018] := by decide
+example : (articlePreparedWindows.windowForReference? ⟨"another-law", "2018-03-11"⟩).isNone = true := by decide
+example : (articlePreparedWindows.windowForReference? ⟨"fixture-edition-windows", "2018-03-11"⟩).isSome = true := by decide
+#guard (siblingClause.queryAtDay 20040314).isSome
+#guard (explicitClause.queryAtDay 20040314).isNone && (explicitClause.queryAtDay 20180311).isSome
 #guard (laterOnly.queryAtDay 20040314).isNone
 #guard (laterOnly.queryAtDay 20180311).isSome
 

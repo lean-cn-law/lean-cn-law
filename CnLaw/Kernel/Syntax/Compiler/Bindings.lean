@@ -80,18 +80,19 @@ def bindNamedSource (name : TSyntax `ident) (evidence : TSyntax `term)
   let commands ← match articleWindows with
     | none => pure commands
     | some (registeredFamily, windows) =>
+      let registeredLookup ← match prepared with
+        | some known => pure (⟨known.raw⟩ : TSyntax `term)
+        | none => `(CnLaw.Edition.Family.prepareWindowLookup $registeredFamily CnLaw.TemporalValidity.BoundaryClock.days $windows)
       let context := mkIdentFrom name (name.getId.str "editionContext")
       let context ← `(@[legal_auxiliary "AI: cite this named reading with its exact registered edition window"]
         private def $context
-            (witnessed : (CnLaw.LegalModel.editionWindowFor? $registeredFamily $windows
+            (witnessed : (CnLaw.LegalModel.preparedEditionWindowFor? $registeredLookup
               ($name).source.provision).isSome = true := by decide) :
             CnLaw.LegalModel.RequiredEditionContext :=
-          ⟨($name).source, (CnLaw.LegalModel.editionWindowFor? $registeredFamily $windows
+          ⟨($name).source, (CnLaw.LegalModel.preparedEditionWindowFor? $registeredLookup
             ($name).source.provision).get witnessed⟩)
-      let lookup ← match prepared with
-        | some known => if family.getId == registeredFamily.getId then pure (⟨known.raw⟩ : TSyntax `term)
-                        else `(CnLaw.Edition.Family.prepareWindowLookup $family CnLaw.TemporalValidity.BoundaryClock.days $windows)
-        | none => `(CnLaw.Edition.Family.prepareWindowLookup $family CnLaw.TemporalValidity.BoundaryClock.days $windows)
+      let lookup ← if family.getId == registeredFamily.getId then pure registeredLookup
+        else `(CnLaw.Edition.Family.prepareWindowLookup $family CnLaw.TemporalValidity.BoundaryClock.days $windows)
       let retainedWindow := mkIdentFrom name (name.getId.str "retainedWindow")
       let retainedWindow ← `(@[legal_auxiliary "AI: the window of the editions actually retained by this reading"]
         private def $retainedWindow

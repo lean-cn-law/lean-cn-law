@@ -50,7 +50,7 @@ formalized_article article30
                     Option (CnLaw.LegalModel.ConceptReading × CnLaw.TemporalValidity.ProvisionWindow)) :=
                 (fun edition original => do
                   let reference ← editionFamily.reference? edition
-                  let window ← editionFamily.windowFor? articleEditionDefaults.windows reference
+                  let window ← articlePreparedWindows.windowForReference? reference
                   let source := CnLaw.LawSource.SourceText.inEdition reference original.source.provision.article
                     original.source.provision.paragraph original.source.quotation
                   return ({ original with source := source }, window)) =>

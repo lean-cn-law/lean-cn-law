@@ -195,7 +195,7 @@ private structure RetainedExpansionState where
     def $view := fun edition => ($binding edition).map RetainedSentenceBinding.view))
   let occurrences := mkIdentFrom mapping (mapping.getId.str "termOccurrencesAt")
   clauseCommands := clauseCommands.push (← `(
-    def $occurrences := ArticleSentence.retainedTermEntries $family $windows $retainedSyntax $view))
+    def $occurrences := ArticleSentence.retainedTermEntries $lookup $retainedSyntax $view))
   let entries := mkIdentFrom mapping (mapping.getId.str "termEntries")
   clauseCommands := clauseCommands.push (← `(
     @[terminology_projection, legal_auxiliary "AI: selected retained trees and edition-local term spans"]
@@ -233,8 +233,11 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
     let prepared := mkIdentFrom name (name.getId.str "preparedWindowLookup")
     let articlePrepared ← match articleWindows with
       | some (family, evidence) => do
+        let domain ← if explicitFamily.isNone && explicitWindows.isNone then
+          pure (⟨(mkIdentFrom name (Name.mkSimple "articlePreparedWindows")).raw⟩ : TSyntax `term)
+        else `(CnLaw.Edition.Family.prepareWindowLookup $family CnLaw.TemporalValidity.BoundaryClock.days $evidence)
         commands := commands.push (← `(@[legal_auxiliary "Shared typed source evidence for one article"]
-          def $prepared := CnLaw.Edition.Family.prepareWindowLookup $family CnLaw.TemporalValidity.BoundaryClock.days $evidence))
+          def $prepared := $domain))
         pure (some prepared)
       | none => pure none
     let mut rootReader : Option (TSyntax `ident × TSyntax `num) := none
@@ -259,7 +262,7 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
         CnLaw.Edition.PreparedWindowLookup.retainedWindow $prepared $declared))
       let sourceWindow := mkIdentFrom name (name.getId.str "sourceWindow")
       commands := commands.push (← `(@[legal_auxiliary "AI: exact delegated windows for the article's source references"]
-        def $sourceWindow := CnLaw.LegalModel.editionWindowFor? $family $evidence))
+        def $sourceWindow := CnLaw.LegalModel.preparedEditionWindowFor? $prepared))
       let sourceInForceAt := mkIdentFrom name (name.getId.str "sourceInForceAt")
       commands := commands.push (← `(@[legal_auxiliary "AI: retained article evidence at the case's legal day"]
         def $sourceInForceAt {Instant : Type} (clock : CnLaw.TemporalValidity.EditionClock Instant)
@@ -618,6 +621,7 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
         $editions in $family as $history aliases_by_edition $names with_review_adapter $adapter :=
         ClauseTree.review $authored (fun binding _ => binding) $base))
       clauseCommands ← appendNodeCitations mapping authored family (← `(($history).rules)) none windows base words citedPhrases clauseCommands
+        (sharedPreparedFor temporalQueries family windows)
       let (boundCommands, view) ← appendRetainedBinding mapping authored history adapter clauseCommands
       let queryAt := mkIdentFrom mapping (mapping.getId.str "queryAt")
       let evidence ← match windows with | some known => pure known | none => `([])
@@ -626,6 +630,9 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
       if !words.isEmpty || !termCommands.isEmpty || registersTermModels authoredTree.raw then
         let registered := mkIdentFrom mapping (mapping.getId.str "termEntries")
         let evidence ← match windows with | some known => pure known | none => `([])
+        let lookup ← match sharedPreparedFor temporalQueries family windows with
+          | some known => pure (⟨known.raw⟩ : TSyntax `term)
+          | none => `(CnLaw.Edition.Family.prepareWindowLookup $family CnLaw.TemporalValidity.BoundaryClock.days $evidence)
         clauseCommands := clauseCommands.push (← `(@[terminology_projection,
             legal_auxiliary "AI: term and model discovery derived from the authored syntax node"]
           def $registered : List Terminology.Entry :=
@@ -641,9 +648,9 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
                     target.quotation == source.quotation &&
                     sentence.reviewTokens == ($mapping).components.map CnLaw.LegalModel.SourceComponent.text
                 then some target else none
+            let windows := CnLaw.Edition.PreparedWindowLookup.recordedWindows $lookup $editions
             ((ClauseTree.termEntries ($base).reading.source 0 $authored).2).map fun entry =>
-              { (Terminology.Entry.withRetainedWindows $family $evidence $editions entry) with
-                fixedSources := some locations }))
+              { entry with recordedWindows := windows, fixedSources := some locations }))
       -- A later sentence may read a private phrase. Publish the complete
       -- source context first, without adding a field to the sentence model.
       unless citedPhrases.isEmpty do

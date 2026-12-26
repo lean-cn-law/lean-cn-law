@@ -61,7 +61,7 @@ private def commissionEstablishment :=
 @[legal_model] def supervisionVersionAt (day : Day) : Option Edition := do
   let rows ← ([Edition.amended2004, .amended2018]).mapM fun edition => do
     let reference ← editionFamily.reference? edition
-    let window ← editionFamily.windowFor? articleEditionDefaults.windows reference
+    let window ← articlePreparedWindows.windowForReference? reference
     return (edition, window)
   let [(edition, _)] := rows.filter (fun (_, window) => window.statusAt day == .inForce) | none
   return edition

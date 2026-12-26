@@ -146,13 +146,23 @@ private def equivalence : IO Unit := do
   let variants := [normal, normal.reverse, normal ++ normal, normal.drop 1,
     normal ++ [⟨1000, first.window, "foreign"⟩], normal.map fun w => if w.edition == 3 then {w with source := ""} else w]
   for windows in variants do
-    let lookup := (family.prepareWindowLookup TemporalValidity.BoundaryClock.days windows).resolve
+    let prepared := family.prepareWindowLookup TemporalValidity.BoundaryClock.days windows
+    let lookup := prepared.resolve
     for edition in List.range 34 do
       let expected := do
         let ref ← family.reference? edition
         let w ← family.windowFor? windows ref
         pure (ref, w)
       unless lookup edition == expected do throw (IO.userError s!"lookup mismatch: {edition}")
+      unless prepared.referenceFor? edition == family.reference? edition do
+        throw (IO.userError s!"reference identity mismatch: {edition}")
+      if let some reference := family.reference? edition then
+        unless prepared.windowForReference? reference == family.windowFor? windows reference &&
+          (prepared.windowForReference? {reference with instrument := "foreign"}).isNone do
+          throw (IO.userError s!"reverse source lookup mismatch: {edition}")
+      else
+        unless (prepared.windowForReference? ⟨family.instrument, "unknown-edition"⟩).isNone do
+          throw (IO.userError "unknown reference selected")
   IO.println "exact metadata comparison passed, including foreign, duplicate, missing, unordered and empty-source evidence"
 #eval equivalence
 
@@ -186,3 +196,19 @@ private def pinnedEquivalence : IO Unit := do
     throw (IO.userError "legally agreeing subday evidence was truncated")
   IO.println "pinned/duplicate/foreign/unknown-clock and precise normalization passed"
 #eval pinnedEquivalence
+
+/-- The reverse map is not needed for temporal selection. Measure deliberate
+cold source-reference access separately from the reused reverse lookup. -/
+private def reverseScale : IO Unit := do
+  let some family := syntheticFamily? 8192 | throw (IO.userError "family")
+  let lookup := family.prepareWindowLookup TemporalValidity.BoundaryClock.days (syntheticWindows 8192)
+  let refs := family.registered.map (fun entry => entry.2.reference)
+  let some first := refs.head? | throw (IO.userError "reference")
+  let start ← IO.monoMsNow
+  unless (lookup.windowForReference? first).isSome do throw (IO.userError "cold reverse lookup")
+  let initialized ← IO.monoMsNow
+  let count := refs.foldl (fun n ref => if (lookup.windowForReference? ref).isSome then n + 1 else n) 0
+  let finish ← IO.monoMsNow
+  unless count == 8192 do throw (IO.userError "reverse scale lost a registered window")
+  IO.println s!"reverse editions=8192, cold_ms={initialized - start}, warm_all_ms={finish - initialized}, count={count}"
+#eval reverseScale

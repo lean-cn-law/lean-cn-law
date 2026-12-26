@@ -211,17 +211,6 @@ structure Entry where
   /-- Only a checked edition-varying tree can move the token within the quotation. -/
   varyingTree : Bool := false
 
-/-- AI: Entry dates come from the editions actually retained by the authored sentence.
-Missing or invalid edition evidence remains unknown. The window is textual validity,
-not proof that a competing reading is legally applicable. -/
-def Entry.withRetainedWindows [DecidableEq Edition] (family : CnLaw.Edition.Family Edition)
-    (evidence : List (CnLaw.Edition.WindowEvidence Edition)) (retained : List Edition)
-    (entry : Entry) : Entry :=
-  { entry with recordedWindows := retained.map fun edition =>
-      match family.reference? edition with
-      | none => ("", none)
-      | some ref => (ref.key, (family.windowFor? evidence ref).filter (·.validInterval)) }
-
 /-- Match an exact cited span to a unique defining term, never to a use or homograph. -/
 def resolveExactTerm? (citation : InterpretiveAuthority.ExactInterpretiveTarget)
     (index : List Entry) : Option Entry :=

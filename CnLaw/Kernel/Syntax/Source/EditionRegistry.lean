@@ -1,5 +1,6 @@
 import Lean
 import CnLaw.Kernel.Metadata.Declarations
+import CnLaw.Kernel.Temporal.Edition.Range
 
 namespace CnLaw.Edition
 open Lean
@@ -67,6 +68,7 @@ macro_rules
     let catalog := mkIdentFrom kind (kind.getId.str "catalog")
     let registered := mkIdentFrom kind (kind.getId.str "registeredKeys")
     let defaults := mkIdentFrom family (Name.mkSimple "articleEditionDefaults")
+    let prepared := mkIdentFrom family (Name.mkSimple "articlePreparedWindows")
     for group in groups do
       match group with
       | `(editionDateGroup| $verb:ident $pairs:editionDatePair*) =>
@@ -120,7 +122,9 @@ macro_rules
               uniqueKeys := by decide
               uniqueValues := by decide }),
         ← `(@[legal_auxiliary "AI: article edition inputs derived from the instrument's catalog"]
-          def $defaults : CnLaw.Edition.ArticleDefaults $kind := ⟨$family, $windows, []⟩)])
+          def $defaults : CnLaw.Edition.ArticleDefaults $kind := ⟨$family, $windows, []⟩),
+        ← `(@[legal_auxiliary "Shared window evidence of the registered instrument"]
+          def $prepared := CnLaw.Edition.ArticleDefaults.preparedWindows $defaults)])
     return mkNullNode (commands ++ aliases)
 
 end CnLaw.Edition
