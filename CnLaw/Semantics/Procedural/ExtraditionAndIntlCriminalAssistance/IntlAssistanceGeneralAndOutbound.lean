@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 
@@ -52,7 +53,7 @@ private theorem not_eq_negated_iff (a : FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def assistanceAims : LegalModel (List AssistanceAim) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 1 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 1) "1"
        "为了保障国际刑事司法协助的正常进行，加强刑事司法领域的国际合作，有效惩治犯罪，保护个人和组织的合法权益，维护国家利益和社会秩序，制定本法。"
      methods := [.literal]
      conclusion := "第1条明列五项立法目的。"
@@ -89,7 +90,7 @@ theorem art1_aims_recognized (a : AssistanceAim) :
   deriving DecidableEq, Repr
 
 @[legal_model] def assistanceKinds : LegalModel (List AssistanceKind) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 2 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 2) "1"
        "本法所称国际刑事司法协助，是指中华人民共和国和外国在刑事案件调查、侦查、起诉、审判和执行等活动中相互提供协助，包括送达文书，调查取证，安排证人作证或者协助调查，查封、扣押、冻结涉案财物，没收、返还违法所得及其他涉案财物，移管被判刑人以及其他协助。"
      methods := [.literal]
      conclusion := "国际刑事司法协助涵盖刑事案件调查、侦查、起诉、审判、执行等活动中的七类法定协助形态（含“其他协助”开放项）。"
@@ -139,13 +140,13 @@ theorem art2_scope_iff (f : Art2ScopeFacts) (k : AssistanceKind) (hk : f.kind = 
 
 @[legal_model] def art3SpecialProcedurePermitted :
     LegalModel (Art3ProcedureOverrideFacts → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 3 "3"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 3) "3"
        "对于请求书的签署机关、请求书及所附材料的语言文字、有关办理期限和具体程序等事项，在不违反中华人民共和国法律的基本原则的情况下，可以按照刑事司法协助条约规定或者双方协商办理。"
      supporting := [
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 3 "1"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 3) "1"
          "中华人民共和国和外国之间开展刑事司法协助，依照本法进行。",
          .relatedProvision, "第1款确立本法基本适用原则。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 3 "2"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 3) "2"
          "执行外国提出的刑事司法协助请求，适用本法、刑事诉讼法及其他相关法律的规定。",
          .relatedProvision, "第2款规定执行外国请求的国内法转致体系。"⟩]
      methods := [.literal]
@@ -174,13 +175,13 @@ theorem art3_override_iff (f : Art3ProcedureOverrideFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def contactChannels : LegalModel (List ContactChannel) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 5 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 5) "1"
        "中华人民共和国和外国之间开展刑事司法协助，通过对外联系机关联系。"
      supporting := [
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 5 "2"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 5) "2"
          "中华人民共和国司法部等对外联系机关负责提出、接收和转递刑事司法协助请求，处理其他与国际刑事司法协助相关的事务。",
          .relatedProvision, "第2款列明司法部等对外联系机关职责。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 5 "3"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 5) "3"
          "中华人民共和国和外国之间没有刑事司法协助条约的，通过外交途径联系。",
          .relatedProvision, "第3款规定无条约时通过外交途径联系。"⟩]
      methods := [.literal]
@@ -220,10 +221,10 @@ theorem art5_channel_iff (hasTreaty : FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def competentOrgans : LegalModel (List CompetentOrgan) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 6 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 6) "1"
        "国家监察委员会、最高人民法院、最高人民检察院、公安部、国家安全部等部门是开展国际刑事司法协助的主管机关,按照职责分工,审核向外国提出的刑事司法协助请求,审查处理对外联系机关转递的外国提出的刑事司法协助请求,承担其他与国际刑事司法协助相关的工作。在移管被判刑人案件中，司法部按照职责分工，承担相应的主管机关职责。"
      supporting := [
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 6 "2"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 6) "2"
          "办理刑事司法协助相关案件的机关是国际刑事司法协助的办案机关,负责向所属主管机关提交需要向外国提出的刑事司法协助请求、执行所属主管机关交办的外国提出的刑事司法协助请求。",
          .relatedProvision, "第2款界定办案机关的提交与执行职责。"⟩]
      methods := [.literal]
@@ -277,7 +278,7 @@ theorem art6_competent_for_case_complete (o : CompetentOrgan) (t : FactStatus) :
 
 /-- 第 7 条：国家保障开展国际刑事司法协助所需经费。 -/
 @[legal_model] def art7StateFundingGuaranteed : LegalModel (FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 7 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 7) "1"
        "国家保障开展国际刑事司法协助所需经费。"
      methods := [.literal]
      conclusion := "确属开展国际刑事司法协助所需经费的，受国家保障义务覆盖。"
@@ -294,7 +295,7 @@ theorem art7_funding_iff (e : FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def costAllocationModes : LegalModel (List CostAllocationMode) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 8 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 8) "1"
        "中华人民共和国和外国相互执行刑事司法协助请求产生的费用，有条约规定的，按照条约承担；没有条约或者条约没有规定的，按照平等互惠原则通过协商解决。"
      methods := [.literal]
      conclusion := "相互执行请求费用优先按条约承担，无条约或条约未规定时按平等互惠原则协商解决。"
@@ -332,7 +333,7 @@ theorem art8_cost_mode_iff (t : FactStatus) :
   submittedByLiaisonOrgan : FactStatus
 
 @[legal_model] def art9OutboundChainValid : LegalModel (Art9OutboundChainFacts → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 9 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 9) "1"
        "办案机关需要向外国请求刑事司法协助的，应当制作刑事司法协助请求书并附相关材料，经所属主管机关审核同意后，由对外联系机关及时向外国提出请求。"
      methods := [.literal]
      conclusion := "向外国提出刑事司法协助请求须依次完成办案机关制作请求书及附件、所属主管机关审核同意、对外联系机关及时对外提出三项环节。"
@@ -361,10 +362,10 @@ theorem art9_outbound_chain_iff (f : Art9OutboundChainFacts) :
   hasRequestedStateOfficialTranslation : FactStatus
 
 @[legal_model] def art10OutboundFormValid : LegalModel (Art10OutboundFormFacts → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 10 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 10) "1"
        "向外国的刑事司法协助请求书，应当依照刑事司法协助条约的规定提出；没有条约或者条约没有规定的，可以参照本法第十三条的规定提出；被请求国有特殊要求的，在不违反中华人民共和国法律的基本原则的情况下，可以按照被请求国的特殊要求提出。"
      supporting := [
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 10 "2"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 10) "2"
          "请求书及所附材料应当以中文制作,并附有被请求国官方文字的译文。",
          .relatedProvision, "第2款规定中文制作并附被请求国官方文字译文。"⟩]
      methods := [.literal]
@@ -416,7 +417,7 @@ theorem art10_outbound_form_complete_iff (f : Art10OutboundFormFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def assistanceAssuranceKinds : LegalModel (List AssistanceAssuranceKind) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 11 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 11) "1"
        "被请求国就执行刑事司法协助请求提出附加条件,不损害中华人民共和国的主权、安全和社会公共利益的,可以由外交部作出承诺。被请求国明确表示对外联系机关作出的承诺充分有效的,也可以由对外联系机关作出承诺。对于限制追诉的承诺,由最高人民检察院决定;对于量刑的承诺,由最高人民法院决定。"
      methods := [.literal]
      conclusion := "不损害主权、安全和社会公共利益的附加条件可由外交部承诺，被请求国明确表示充分有效时也可由对外联系机关承诺；限制追诉承诺由最高检决定，量刑承诺由最高法决定。"
@@ -443,7 +444,7 @@ theorem art10_outbound_form_complete_iff (f : Art10OutboundFormFacts) :
     LegalModel (Art11AssuranceFacts → FactStatus × FactStatus) :=
   ⟨{ assistanceAssuranceKinds.reading with
      supporting := [
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 11 "2"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 11) "2"
          "在对涉案人员追究刑事责任时,有关机关应当受所作出的承诺的约束。",
          .relatedProvision, "第2款确立所作承诺对追责机关的刚性约束。"⟩]
      conclusion := "各类承诺均须以不损害主权、安全与社会公共利益为前提；对外联系机关作一般承诺须获被请求国明确表示充分有效；限制追诉须最高检决定，量刑须最高法决定。"
@@ -540,10 +541,10 @@ theorem art11_assurance_authority_complete_iff (f : Art11AssuranceFacts) :
 /-- 第 12 条：对外联系机关收到外国通知、执行结果或诉讼结果通报要求后的转交义务。 -/
 @[legal_model] def art12ForwardingDuties :
     LegalModel (FactStatus → FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 12 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 12) "1"
        "对外联系机关收到外国的有关通知或者执行结果后，应当及时转交或者转告有关主管机关。"
      supporting := [
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 12 "2"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 12) "2"
          "外国就其提供刑事司法协助的案件要求通报诉讼结果的，对外联系机关转交有关主管机关办理。",
          .relatedProvision, "第2款外国要求通报诉讼结果时的转交义务。"⟩]
      methods := [.literal]
@@ -568,10 +569,10 @@ theorem art12_forwarding_iff (r q : FactStatus) :
   protectedPersonalInfo : FactStatus
 
 @[legal_model] def art17ExecutionCompliant : LegalModel (Art17ExecutionFacts → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 17 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 17) "1"
        "办案机关收到主管机关交办的外国刑事司法协助请求后,应当依法执行,并将执行结果或者妨碍执行的情形及时报告主管机关。"
      supporting := [
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 17 "2"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 17) "2"
          "办案机关在执行请求过程中,应当维护当事人和其他相关人员的合法权益,保护个人信息。",
          .relatedProvision, "第2款合法权益与个人信息保护义务。"⟩]
      methods := [.literal]
@@ -599,7 +600,7 @@ theorem art17_execution_iff (f : Art17ExecutionFacts) :
 
 @[legal_model] def art18EvidenceUsePermitted :
     LegalModel (Art18PurposeLimitationFacts → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 18 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 18) "1"
        "外国请求将通过刑事司法协助取得的证据材料用于请求针对的案件以外的其他目的的，对外联系机关应当转交主管机关，由主管机关作出是否同意的决定。"
      methods := [.literal]
      conclusion := "在原请求案件范围内使用不受本条另行审批约束；用于其他目的时须经对外联系机关转交并由主管机关同意。"
@@ -634,13 +635,13 @@ theorem art18_purpose_limitation_iff (f : Art18PurposeLimitationFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def art19ReportingDuties : LegalModel (Art19OutcomeReportingFacts → Art19Duties) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 19 "3"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 19) "3"
        "外国通报诉讼结果的,对外联系机关收到相关材料后,应当及时转交或者转告主管机关，涉及对中华人民共和国公民提起刑事诉讼的，还应当通知外交部。"
      supporting := [
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 19 "1"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 19) "1"
          "对外联系机关收到主管机关的有关通知或者执行结果后，应当及时转交或者转告请求国。",
          .relatedProvision, "第1款向请求国转交执行结果。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 19 "2"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 19) "2"
          "对于中华人民共和国提供刑事司法协助的案件，主管机关可以通过对外联系机关要求外国通报诉讼结果。",
          .relatedProvision, "第2款要求外国通报诉讼结果权限。"⟩]
      methods := [.literal]
@@ -757,5 +758,538 @@ theorem art19_mfa_notice_for_prc_citizen_negated_iff (f : Art19OutcomeReportingF
       f.receivedForeignOutcomeReport = .negated ∨
       f.involvesCriminalProsecutionOfPrcCitizen = .negated := by
   simp [art19ReportingDuties, FactStatus.and_eq_negated_iff]
+
+
+/-! ## 逐条原文—规则机器核验投影与印刷分项逐字映射 -/
+
+/-- 本模块覆盖条文的逐款逐项规范条目枚举。 -/
+@[legal_model, legal_non_action] inductive GeneralOutboundNormClause where
+  | nvArt1p1n0
+  | nvArt2p1n0
+  | nvArt3p1n0
+  | nvArt3p2n0
+  | nvArt3p3n0
+  | nvArt5p1n0
+  | nvArt5p2n0
+  | nvArt5p3n0
+  | nvArt6p1n0
+  | nvArt6p2n0
+  | nvArt7p1n0
+  | nvArt8p1n0
+  | nvArt9p1n0
+  | nvArt10p1n0
+  | nvArt10p2n0
+  | nvArt11p1n0
+  | nvArt11p2n0
+  | nvArt12p1n0
+  | nvArt12p2n0
+  | nvArt17p1n0
+  | nvArt17p2n0
+  | nvArt18p1n0
+  | nvArt19p1n0
+  | nvArt19p2n0
+  | nvArt19p3n0
+  | nvArt19p3n1
+  deriving DecidableEq, Repr
+
+/-- 第1条（路径 `1`，规范 `i_0[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt1p1n0Model : LegalModel (List GeneralOutboundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 1) "1"
+    "为了保障国际刑事司法协助的正常进行，加强刑事司法领域的国际合作，有效惩治犯罪，保护个人和组织的合法权益，维护国家利益和社会秩序，制定本法。").literalModel
+    "第1条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_0[0] 逐字对照。"
+    [.nvArt1p1n0]
+
+@[legal_model] def nvArt1p1n0Mapping : LegalModel.EnumerationMapping nvArt1p1n0Model :=
+  nvArt1p1n0Model.mapSingleExplicit
+    "为了保障国际刑事司法协助的正常进行，加强刑事司法领域的国际合作，有效惩治犯罪，保护个人和组织的合法权益，维护国家利益和社会秩序，制定本法"
+    [.nvArt1p1n0]
+
+@[norm_projection] def nvArt1p1n0Projection :
+    LegalModel.EnumerationProjection nvArt1p1n0Model :=
+  nvArt1p1n0Mapping.statement .purpose "中华人民共和国"
+    (decode := nvArt1p1n0Mapping.decodeExact "制定本法以保障国际刑事司法协助的正常进行，加强刑事司法领域的国际合作，有效惩治犯罪，保护个人和组织的合法权益，维护国家利益和社会秩序" "为了保障国际刑事司法协助的正常进行，加强刑事司法领域的国际合作，有效惩治犯罪，保护个人和组织的合法权益，维护国家利益和社会秩序，制定本法")
+    (wrongActors := ["被判刑人"])
+
+/-- 第2条（路径 `1`，规范 `i_1[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt2p1n0Model : LegalModel (List GeneralOutboundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 2) "1"
+    "本法所称国际刑事司法协助，是指中华人民共和国和外国在刑事案件调查、侦查、起诉、审判和执行等活动中相互提供协助，包括送达文书，调查取证，安排证人作证或者协助调查，查封、扣押、冻结涉案财物，没收、返还违法所得及其他涉案财物，移管被判刑人以及其他协助。").literalModel
+    "第2条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_1[0] 逐字对照。"
+    [.nvArt2p1n0]
+
+@[legal_model] def nvArt2p1n0Mapping : LegalModel.EnumerationMapping nvArt2p1n0Model :=
+  nvArt2p1n0Model.mapSingleExplicit
+    "本法所称国际刑事司法协助，是指中华人民共和国和外国在刑事案件调查、侦查、起诉、审判和执行等活动中相互提供协助，包括送达文书，调查取证，安排证人作证或者协助调查，查封、扣押、冻结涉案财物，没收、返还违法所得及其他涉案财物，移管被判刑人以及其他协助"
+    [.nvArt2p1n0]
+
+@[norm_projection] def nvArt2p1n0Projection :
+    LegalModel.EnumerationProjection nvArt2p1n0Model :=
+  nvArt2p1n0Mapping.statement .composition "国际刑事司法协助"
+    (decode := nvArt2p1n0Mapping.decodeWrapped "本法所称国际刑事司法协助，")
+    (wrongActors := ["被判刑人"])
+
+/-- 第3条（路径 `1`，规范 `i_2[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt3p1n0Model : LegalModel (List GeneralOutboundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 3) "1"
+    "中华人民共和国和外国之间开展刑事司法协助，依照本法进行。").literalModel
+    "第3条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_2[0] 逐字对照。"
+    [.nvArt3p1n0]
+
+@[legal_model] def nvArt3p1n0Mapping : LegalModel.EnumerationMapping nvArt3p1n0Model :=
+  nvArt3p1n0Model.mapSingleExplicit
+    "中华人民共和国和外国之间开展刑事司法协助，依照本法进行"
+    [.nvArt3p1n0]
+
+@[norm_projection] def nvArt3p1n0Projection :
+    LegalModel.EnumerationProjection nvArt3p1n0Model :=
+  nvArt3p1n0Mapping.statement .procedure "中华人民共和国和外国"
+    (decode := nvArt3p1n0Mapping.decodeExact "开展刑事司法协助依照本法进行" "中华人民共和国和外国之间开展刑事司法协助，依照本法进行")
+    (wrongActors := ["被判刑人"])
+
+/-- 第3条（路径 `2`，规范 `i_3[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt3p2n0Model : LegalModel (List GeneralOutboundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 3) "2"
+    "执行外国提出的刑事司法协助请求，适用本法、刑事诉讼法及其他相关法律的规定。").literalModel
+    "第3条（路径 2）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_3[0] 逐字对照。"
+    [.nvArt3p2n0]
+
+@[legal_model] def nvArt3p2n0Mapping : LegalModel.EnumerationMapping nvArt3p2n0Model :=
+  nvArt3p2n0Model.mapSingleExplicit
+    "执行外国提出的刑事司法协助请求，适用本法、刑事诉讼法及其他相关法律的规定"
+    [.nvArt3p2n0]
+
+@[norm_projection] def nvArt3p2n0Projection :
+    LegalModel.EnumerationProjection nvArt3p2n0Model :=
+  nvArt3p2n0Mapping.statement .procedure "执行机关"
+    (decode := nvArt3p2n0Mapping.decode)
+    (prerequisites := ["执行外国提出的刑事司法协助请求"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第3条（路径 `3`，规范 `i_4[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt3p3n0Model : LegalModel (List GeneralOutboundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 3) "3"
+    "对于请求书的签署机关、请求书及所附材料的语言文字、有关办理期限和具体程序等事项，在不违反中华人民共和国法律的基本原则的情况下，可以按照刑事司法协助条约规定或者双方协商办理。").literalModel
+    "第3条（路径 3）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_4[0] 逐字对照。"
+    [.nvArt3p3n0]
+
+@[legal_model] def nvArt3p3n0Mapping : LegalModel.EnumerationMapping nvArt3p3n0Model :=
+  nvArt3p3n0Model.mapSingleExplicit
+    "对于请求书的签署机关、请求书及所附材料的语言文字、有关办理期限和具体程序等事项，在不违反中华人民共和国法律的基本原则的情况下，可以按照刑事司法协助条约规定或者双方协商办理"
+    [.nvArt3p3n0]
+
+@[norm_projection] def nvArt3p3n0Projection :
+    LegalModel.EnumerationProjection nvArt3p3n0Model :=
+  nvArt3p3n0Mapping.statement .permission "中华人民共和国主管机关"
+    (decode := nvArt3p3n0Mapping.decodeExact "对于请求书的签署机关、请求书及所附材料的语言文字、有关办理期限和具体程序等事项，可以按照刑事司法协助条约规定或者双方协商办理" "对于请求书的签署机关、请求书及所附材料的语言文字、有关办理期限和具体程序等事项，在不违反中华人民共和国法律的基本原则的情况下，可以按照刑事司法协助条约规定或者双方协商办理")
+    (prerequisites := ["不违反中华人民共和国法律的基本原则"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第5条（路径 `1`，规范 `i_8[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt5p1n0Model : LegalModel (List GeneralOutboundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 5) "1"
+    "中华人民共和国和外国之间开展刑事司法协助，通过对外联系机关联系。").literalModel
+    "第5条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_8[0] 逐字对照。"
+    [.nvArt5p1n0]
+
+@[legal_model] def nvArt5p1n0Mapping : LegalModel.EnumerationMapping nvArt5p1n0Model :=
+  nvArt5p1n0Model.mapSingleExplicit
+    "中华人民共和国和外国之间开展刑事司法协助，通过对外联系机关联系"
+    [.nvArt5p1n0]
+
+@[norm_projection] def nvArt5p1n0Projection :
+    LegalModel.EnumerationProjection nvArt5p1n0Model :=
+  nvArt5p1n0Mapping.statement .procedure "中华人民共和国和外国"
+    (decode := nvArt5p1n0Mapping.decodeWrapped "中华人民共和国和外国之间")
+    (wrongActors := ["被判刑人"])
+
+/-- 第5条（路径 `2`，规范 `i_9[0]`）逐字映射（未附投影：上游快照 S010.i_9[0] 将第5条第2款强制职责“负责提出、接收和转递……”标为 `.power` 模态且原文无“可以/有权”授权词（模态失配），仅保留逐字文本映射而不附 `@[norm_projection]`。） -/
+@[legal_model] def nvArt5p2n0Model : LegalModel (List GeneralOutboundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 5) "2"
+    "中华人民共和国司法部等对外联系机关负责提出、接收和转递刑事司法协助请求，处理其他与国际刑事司法协助相关的事务。").literalModel
+    "第5条（路径 2）规范条目原文映射。"
+    "上游快照 S010.i_9[0] 将第5条第2款强制职责“负责提出、接收和转递……”标为 `.power` 模态且原文无“可以/有权”授权词（模态失配），仅保留逐字文本映射而不附 `@[norm_projection]`。"
+    [.nvArt5p2n0]
+
+@[legal_model] def nvArt5p2n0Mapping : LegalModel.EnumerationMapping nvArt5p2n0Model :=
+  nvArt5p2n0Model.mapSingleExplicit
+    "中华人民共和国司法部等对外联系机关负责提出、接收和转递刑事司法协助请求，处理其他与国际刑事司法协助相关的事务"
+    [.nvArt5p2n0]
+
+/-- 第5条（路径 `3`，规范 `i_10[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt5p3n0Model : LegalModel (List GeneralOutboundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 5) "3"
+    "中华人民共和国和外国之间没有刑事司法协助条约的，通过外交途径联系。").literalModel
+    "第5条（路径 3）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_10[0] 逐字对照。"
+    [.nvArt5p3n0]
+
+@[legal_model] def nvArt5p3n0Mapping : LegalModel.EnumerationMapping nvArt5p3n0Model :=
+  nvArt5p3n0Model.mapSingleExplicit
+    "中华人民共和国和外国之间没有刑事司法协助条约的，通过外交途径联系"
+    [.nvArt5p3n0]
+
+@[norm_projection] def nvArt5p3n0Projection :
+    LegalModel.EnumerationProjection nvArt5p3n0Model :=
+  nvArt5p3n0Mapping.statement .procedure "中华人民共和国和外国"
+    (decode := nvArt5p3n0Mapping.decodeWrapped "中华人民共和国和外国之间")
+    (prerequisites := ["没有刑事司法协助条约"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第6条（路径 `1`，规范 `i_11[0]`）逐字映射（未附投影：上游快照 S010.i_11[0] 的 `who` 漏列第2句“移管被判刑人案件中司法部”并将强制职责标为 `.power` 模态（无“可以/有权”），仅保留逐字文本映射而不附 `@[norm_projection]`。） -/
+@[legal_model] def nvArt6p1n0Model : LegalModel (List GeneralOutboundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 6) "1"
+    "国家监察委员会、最高人民法院、最高人民检察院、公安部、国家安全部等部门是开展国际刑事司法协助的主管机关,按照职责分工,审核向外国提出的刑事司法协助请求,审查处理对外联系机关转递的外国提出的刑事司法协助请求,承担其他与国际刑事司法协助相关的工作。在移管被判刑人案件中，司法部按照职责分工，承担相应的主管机关职责。").literalModel
+    "第6条（路径 1）规范条目原文映射。"
+    "上游快照 S010.i_11[0] 的 `who` 漏列第2句“移管被判刑人案件中司法部”并将强制职责标为 `.power` 模态（无“可以/有权”），仅保留逐字文本映射而不附 `@[norm_projection]`。"
+    [.nvArt6p1n0]
+
+@[legal_model] def nvArt6p1n0Mapping : LegalModel.EnumerationMapping nvArt6p1n0Model :=
+  nvArt6p1n0Model.mapSingleExplicit
+    "国家监察委员会、最高人民法院、最高人民检察院、公安部、国家安全部等部门是开展国际刑事司法协助的主管机关,按照职责分工,审核向外国提出的刑事司法协助请求,审查处理对外联系机关转递的外国提出的刑事司法协助请求,承担其他与国际刑事司法协助相关的工作。在移管被判刑人案件中，司法部按照职责分工，承担相应的主管机关职责"
+    [.nvArt6p1n0]
+
+/-- 第6条（路径 `2`，规范 `i_12[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt6p2n0Model : LegalModel (List GeneralOutboundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 6) "2"
+    "办理刑事司法协助相关案件的机关是国际刑事司法协助的办案机关,负责向所属主管机关提交需要向外国提出的刑事司法协助请求、执行所属主管机关交办的外国提出的刑事司法协助请求。").literalModel
+    "第6条（路径 2）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_12[0] 逐字对照。"
+    [.nvArt6p2n0]
+
+@[legal_model] def nvArt6p2n0Mapping : LegalModel.EnumerationMapping nvArt6p2n0Model :=
+  nvArt6p2n0Model.mapSingleExplicit
+    "办理刑事司法协助相关案件的机关是国际刑事司法协助的办案机关,负责向所属主管机关提交需要向外国提出的刑事司法协助请求、执行所属主管机关交办的外国提出的刑事司法协助请求"
+    [.nvArt6p2n0]
+
+@[norm_projection] def nvArt6p2n0Projection :
+    LegalModel.EnumerationProjection nvArt6p2n0Model :=
+  nvArt6p2n0Mapping.statement .composition "办理刑事司法协助相关案件的机关"
+    (decode := nvArt6p2n0Mapping.decodeExact "是国际刑事司法协助的办案机关，负责向所属主管机关提交需要向外国提出的刑事司法协助请求、执行所属主管机关交办的外国提出的刑事司法协助请求" "办理刑事司法协助相关案件的机关是国际刑事司法协助的办案机关,负责向所属主管机关提交需要向外国提出的刑事司法协助请求、执行所属主管机关交办的外国提出的刑事司法协助请求")
+    (wrongActors := ["被判刑人"])
+
+/-- 第7条（路径 `1`，规范 `i_13[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt7p1n0Model : LegalModel (List GeneralOutboundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 7) "1"
+    "国家保障开展国际刑事司法协助所需经费。").literalModel
+    "第7条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_13[0] 逐字对照。"
+    [.nvArt7p1n0]
+
+@[legal_model] def nvArt7p1n0Mapping : LegalModel.EnumerationMapping nvArt7p1n0Model :=
+  nvArt7p1n0Model.mapSingleExplicit
+    "国家保障开展国际刑事司法协助所需经费"
+    [.nvArt7p1n0]
+
+@[norm_projection] def nvArt7p1n0Projection :
+    LegalModel.EnumerationProjection nvArt7p1n0Model :=
+  nvArt7p1n0Mapping.statement .duty "国家"
+    (decode := nvArt7p1n0Mapping.decodeWrapped "国家")
+    (wrongActors := ["被判刑人"])
+
+/-- 第8条（路径 `1`，规范 `i_14[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt8p1n0Model : LegalModel (List GeneralOutboundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 8) "1"
+    "中华人民共和国和外国相互执行刑事司法协助请求产生的费用，有条约规定的，按照条约承担；没有条约或者条约没有规定的，按照平等互惠原则通过协商解决。").literalModel
+    "第8条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_14[0] 逐字对照。"
+    [.nvArt8p1n0]
+
+@[legal_model] def nvArt8p1n0Mapping : LegalModel.EnumerationMapping nvArt8p1n0Model :=
+  nvArt8p1n0Model.mapSingleExplicit
+    "中华人民共和国和外国相互执行刑事司法协助请求产生的费用，有条约规定的，按照条约承担；没有条约或者条约没有规定的，按照平等互惠原则通过协商解决"
+    [.nvArt8p1n0]
+
+@[norm_projection] def nvArt8p1n0Projection :
+    LegalModel.EnumerationProjection nvArt8p1n0Model :=
+  nvArt8p1n0Mapping.statement .procedure "中华人民共和国和外国"
+    (decode := nvArt8p1n0Mapping.decodeWrapped "中华人民共和国和外国")
+    (wrongActors := ["被判刑人"])
+
+/-- 第9条（路径 `1`，规范 `i_15[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt9p1n0Model : LegalModel (List GeneralOutboundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 9) "1"
+    "办案机关需要向外国请求刑事司法协助的，应当制作刑事司法协助请求书并附相关材料，经所属主管机关审核同意后，由对外联系机关及时向外国提出请求。").literalModel
+    "第9条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_15[0] 逐字对照。"
+    [.nvArt9p1n0]
+
+@[legal_model] def nvArt9p1n0Mapping : LegalModel.EnumerationMapping nvArt9p1n0Model :=
+  nvArt9p1n0Model.mapSingleExplicit
+    "办案机关需要向外国请求刑事司法协助的，应当制作刑事司法协助请求书并附相关材料，经所属主管机关审核同意后，由对外联系机关及时向外国提出请求"
+    [.nvArt9p1n0]
+
+@[norm_projection] def nvArt9p1n0Projection :
+    LegalModel.EnumerationProjection nvArt9p1n0Model :=
+  nvArt9p1n0Mapping.statement .procedure "办案机关"
+    (decode := nvArt9p1n0Mapping.decodeWrapped "办案机关")
+    (prerequisites := ["需要向外国请求刑事司法协助"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第10条（路径 `1`，规范 `i_16[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt10p1n0Model : LegalModel (List GeneralOutboundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 10) "1"
+    "向外国的刑事司法协助请求书，应当依照刑事司法协助条约的规定提出；没有条约或者条约没有规定的，可以参照本法第十三条的规定提出；被请求国有特殊要求的，在不违反中华人民共和国法律的基本原则的情况下，可以按照被请求国的特殊要求提出。").literalModel
+    "第10条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_16[0] 逐字对照。"
+    [.nvArt10p1n0]
+
+@[legal_model] def nvArt10p1n0Mapping : LegalModel.EnumerationMapping nvArt10p1n0Model :=
+  nvArt10p1n0Model.mapSingleExplicit
+    "向外国的刑事司法协助请求书，应当依照刑事司法协助条约的规定提出；没有条约或者条约没有规定的，可以参照本法第十三条的规定提出；被请求国有特殊要求的，在不违反中华人民共和国法律的基本原则的情况下，可以按照被请求国的特殊要求提出"
+    [.nvArt10p1n0]
+
+@[norm_projection] def nvArt10p1n0Projection :
+    LegalModel.EnumerationProjection nvArt10p1n0Model :=
+  nvArt10p1n0Mapping.statement .procedure "办案机关"
+    (decode := nvArt10p1n0Mapping.decode)
+    (wrongActors := ["被判刑人"])
+
+/-- 第10条（路径 `2`，规范 `i_17[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt10p2n0Model : LegalModel (List GeneralOutboundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 10) "2"
+    "请求书及所附材料应当以中文制作,并附有被请求国官方文字的译文。").literalModel
+    "第10条（路径 2）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_17[0] 逐字对照。"
+    [.nvArt10p2n0]
+
+@[legal_model] def nvArt10p2n0Mapping : LegalModel.EnumerationMapping nvArt10p2n0Model :=
+  nvArt10p2n0Model.mapSingleExplicit
+    "请求书及所附材料应当以中文制作,并附有被请求国官方文字的译文"
+    [.nvArt10p2n0]
+
+@[norm_projection] def nvArt10p2n0Projection :
+    LegalModel.EnumerationProjection nvArt10p2n0Model :=
+  nvArt10p2n0Mapping.statement .duty "办案机关"
+    (decode := nvArt10p2n0Mapping.decode)
+    (wrongActors := ["被判刑人"])
+
+/-- 第11条（路径 `1`，规范 `i_18[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt11p1n0Model : LegalModel (List GeneralOutboundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 11) "1"
+    "被请求国就执行刑事司法协助请求提出附加条件,不损害中华人民共和国的主权、安全和社会公共利益的,可以由外交部作出承诺。被请求国明确表示对外联系机关作出的承诺充分有效的,也可以由对外联系机关作出承诺。对于限制追诉的承诺,由最高人民检察院决定;对于量刑的承诺,由最高人民法院决定。").literalModel
+    "第11条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_18[0] 逐字对照。"
+    [.nvArt11p1n0]
+
+@[legal_model] def nvArt11p1n0Mapping : LegalModel.EnumerationMapping nvArt11p1n0Model :=
+  nvArt11p1n0Model.mapSingleExplicit
+    "被请求国就执行刑事司法协助请求提出附加条件,不损害中华人民共和国的主权、安全和社会公共利益的,可以由外交部作出承诺。被请求国明确表示对外联系机关作出的承诺充分有效的,也可以由对外联系机关作出承诺。对于限制追诉的承诺,由最高人民检察院决定;对于量刑的承诺,由最高人民法院决定"
+    [.nvArt11p1n0]
+
+@[norm_projection] def nvArt11p1n0Projection :
+    LegalModel.EnumerationProjection nvArt11p1n0Model :=
+  nvArt11p1n0Mapping.statement .authority "外交部；对外联系机关；最高人民检察院；最高人民法院"
+    (decode := nvArt11p1n0Mapping.decodeExact "被请求国就执行刑事司法协助请求提出附加条件,不损害中华人民共和国的主权、安全和社会公共利益的,可以由外交部作出承诺；被请求国明确表示对外联系机关作出的承诺充分有效的,也可以由对外联系机关作出承诺；对于限制追诉的承诺,由最高人民检察院决定；对于量刑的承诺,由最高人民法院决定" "被请求国就执行刑事司法协助请求提出附加条件,不损害中华人民共和国的主权、安全和社会公共利益的,可以由外交部作出承诺。被请求国明确表示对外联系机关作出的承诺充分有效的,也可以由对外联系机关作出承诺。对于限制追诉的承诺,由最高人民检察院决定;对于量刑的承诺,由最高人民法院决定")
+    (prerequisites := ["被请求国就执行刑事司法协助请求提出附加条件", "不损害中华人民共和国的主权、安全和社会公共利益"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第11条（路径 `2`，规范 `i_19[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt11p2n0Model : LegalModel (List GeneralOutboundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 11) "2"
+    "在对涉案人员追究刑事责任时,有关机关应当受所作出的承诺的约束。").literalModel
+    "第11条（路径 2）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_19[0] 逐字对照。"
+    [.nvArt11p2n0]
+
+@[legal_model] def nvArt11p2n0Mapping : LegalModel.EnumerationMapping nvArt11p2n0Model :=
+  nvArt11p2n0Model.mapSingleExplicit
+    "在对涉案人员追究刑事责任时,有关机关应当受所作出的承诺的约束"
+    [.nvArt11p2n0]
+
+@[norm_projection] def nvArt11p2n0Projection :
+    LegalModel.EnumerationProjection nvArt11p2n0Model :=
+  nvArt11p2n0Mapping.statement .duty "有关机关"
+    (decode := nvArt11p2n0Mapping.decodeExact "在对涉案人员追究刑事责任时,应当受所作出的承诺的约束" "在对涉案人员追究刑事责任时,有关机关应当受所作出的承诺的约束")
+    (prerequisites := ["在对涉案人员追究刑事责任时"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第12条（路径 `1`，规范 `i_20[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt12p1n0Model : LegalModel (List GeneralOutboundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 12) "1"
+    "对外联系机关收到外国的有关通知或者执行结果后，应当及时转交或者转告有关主管机关。").literalModel
+    "第12条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_20[0] 逐字对照。"
+    [.nvArt12p1n0]
+
+@[legal_model] def nvArt12p1n0Mapping : LegalModel.EnumerationMapping nvArt12p1n0Model :=
+  nvArt12p1n0Model.mapSingleExplicit
+    "对外联系机关收到外国的有关通知或者执行结果后，应当及时转交或者转告有关主管机关"
+    [.nvArt12p1n0]
+
+@[norm_projection] def nvArt12p1n0Projection :
+    LegalModel.EnumerationProjection nvArt12p1n0Model :=
+  nvArt12p1n0Mapping.statement .duty "对外联系机关"
+    (decode := nvArt12p1n0Mapping.decodeWrapped "对外联系机关")
+    (prerequisites := ["收到外国的有关通知或者执行结果"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第12条（路径 `2`，规范 `i_21[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt12p2n0Model : LegalModel (List GeneralOutboundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 12) "2"
+    "外国就其提供刑事司法协助的案件要求通报诉讼结果的，对外联系机关转交有关主管机关办理。").literalModel
+    "第12条（路径 2）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_21[0] 逐字对照。"
+    [.nvArt12p2n0]
+
+@[legal_model] def nvArt12p2n0Mapping : LegalModel.EnumerationMapping nvArt12p2n0Model :=
+  nvArt12p2n0Model.mapSingleExplicit
+    "外国就其提供刑事司法协助的案件要求通报诉讼结果的，对外联系机关转交有关主管机关办理"
+    [.nvArt12p2n0]
+
+@[norm_projection] def nvArt12p2n0Projection :
+    LegalModel.EnumerationProjection nvArt12p2n0Model :=
+  nvArt12p2n0Mapping.statement .procedure "对外联系机关；有关主管机关"
+    (decode := nvArt12p2n0Mapping.decode)
+    (prerequisites := ["外国就其提供刑事司法协助的案件要求通报诉讼结果"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第17条（路径 `1`，规范 `i_31[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt17p1n0Model : LegalModel (List GeneralOutboundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 17) "1"
+    "办案机关收到主管机关交办的外国刑事司法协助请求后,应当依法执行,并将执行结果或者妨碍执行的情形及时报告主管机关。").literalModel
+    "第17条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_31[0] 逐字对照。"
+    [.nvArt17p1n0]
+
+@[legal_model] def nvArt17p1n0Mapping : LegalModel.EnumerationMapping nvArt17p1n0Model :=
+  nvArt17p1n0Model.mapSingleExplicit
+    "办案机关收到主管机关交办的外国刑事司法协助请求后,应当依法执行,并将执行结果或者妨碍执行的情形及时报告主管机关"
+    [.nvArt17p1n0]
+
+@[norm_projection] def nvArt17p1n0Projection :
+    LegalModel.EnumerationProjection nvArt17p1n0Model :=
+  nvArt17p1n0Mapping.statement .duty "办案机关"
+    (decode := nvArt17p1n0Mapping.decodeExact "依法执行并将执行结果或者妨碍执行的情形及时报告主管机关" "办案机关收到主管机关交办的外国刑事司法协助请求后,应当依法执行,并将执行结果或者妨碍执行的情形及时报告主管机关")
+    (prerequisites := ["收到主管机关交办的外国刑事司法协助请求"])
+    (proceduralTiming := some "及时")
+    (wrongActors := ["被判刑人"])
+
+/-- 第17条（路径 `2`，规范 `i_32[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt17p2n0Model : LegalModel (List GeneralOutboundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 17) "2"
+    "办案机关在执行请求过程中,应当维护当事人和其他相关人员的合法权益,保护个人信息。").literalModel
+    "第17条（路径 2）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_32[0] 逐字对照。"
+    [.nvArt17p2n0]
+
+@[legal_model] def nvArt17p2n0Mapping : LegalModel.EnumerationMapping nvArt17p2n0Model :=
+  nvArt17p2n0Model.mapSingleExplicit
+    "办案机关在执行请求过程中,应当维护当事人和其他相关人员的合法权益,保护个人信息"
+    [.nvArt17p2n0]
+
+@[norm_projection] def nvArt17p2n0Projection :
+    LegalModel.EnumerationProjection nvArt17p2n0Model :=
+  nvArt17p2n0Mapping.statement .duty "办案机关"
+    (decode := nvArt17p2n0Mapping.decodeExact "维护当事人和其他相关人员的合法权益，保护个人信息" "办案机关在执行请求过程中,应当维护当事人和其他相关人员的合法权益,保护个人信息")
+    (prerequisites := ["在执行请求过程中"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第18条（路径 `1`，规范 `i_33[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt18p1n0Model : LegalModel (List GeneralOutboundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 18) "1"
+    "外国请求将通过刑事司法协助取得的证据材料用于请求针对的案件以外的其他目的的，对外联系机关应当转交主管机关，由主管机关作出是否同意的决定。").literalModel
+    "第18条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_33[0] 逐字对照。"
+    [.nvArt18p1n0]
+
+@[legal_model] def nvArt18p1n0Mapping : LegalModel.EnumerationMapping nvArt18p1n0Model :=
+  nvArt18p1n0Model.mapSingleExplicit
+    "外国请求将通过刑事司法协助取得的证据材料用于请求针对的案件以外的其他目的的，对外联系机关应当转交主管机关，由主管机关作出是否同意的决定"
+    [.nvArt18p1n0]
+
+@[norm_projection] def nvArt18p1n0Projection :
+    LegalModel.EnumerationProjection nvArt18p1n0Model :=
+  nvArt18p1n0Mapping.statement .procedure "对外联系机关、主管机关"
+    (decode := nvArt18p1n0Mapping.decodeExact "对外联系机关转交主管机关，由主管机关作出是否同意的决定" "外国请求将通过刑事司法协助取得的证据材料用于请求针对的案件以外的其他目的的，对外联系机关应当转交主管机关，由主管机关作出是否同意的决定")
+    (prerequisites := ["外国请求将通过刑事司法协助取得的证据材料用于请求针对的案件以外的其他目的"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第19条（路径 `1`，规范 `i_34[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt19p1n0Model : LegalModel (List GeneralOutboundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 19) "1"
+    "对外联系机关收到主管机关的有关通知或者执行结果后，应当及时转交或者转告请求国。").literalModel
+    "第19条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_34[0] 逐字对照。"
+    [.nvArt19p1n0]
+
+@[legal_model] def nvArt19p1n0Mapping : LegalModel.EnumerationMapping nvArt19p1n0Model :=
+  nvArt19p1n0Model.mapSingleExplicit
+    "对外联系机关收到主管机关的有关通知或者执行结果后，应当及时转交或者转告请求国"
+    [.nvArt19p1n0]
+
+@[norm_projection] def nvArt19p1n0Projection :
+    LegalModel.EnumerationProjection nvArt19p1n0Model :=
+  nvArt19p1n0Mapping.statement .duty "对外联系机关"
+    (decode := nvArt19p1n0Mapping.decodeWrapped "对外联系机关收到主管机关的有关通知或者执行结果后，应当")
+    (prerequisites := ["收到主管机关的有关通知或者执行结果"])
+    (proceduralTiming := some "及时")
+    (wrongActors := ["被判刑人"])
+
+/-- 第19条（路径 `2`，规范 `i_35[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt19p2n0Model : LegalModel (List GeneralOutboundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 19) "2"
+    "对于中华人民共和国提供刑事司法协助的案件，主管机关可以通过对外联系机关要求外国通报诉讼结果。").literalModel
+    "第19条（路径 2）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_35[0] 逐字对照。"
+    [.nvArt19p2n0]
+
+@[legal_model] def nvArt19p2n0Mapping : LegalModel.EnumerationMapping nvArt19p2n0Model :=
+  nvArt19p2n0Model.mapSingleExplicit
+    "对于中华人民共和国提供刑事司法协助的案件，主管机关可以通过对外联系机关要求外国通报诉讼结果"
+    [.nvArt19p2n0]
+
+@[norm_projection] def nvArt19p2n0Projection :
+    LegalModel.EnumerationProjection nvArt19p2n0Model :=
+  nvArt19p2n0Mapping.statement .permission "主管机关"
+    (decode := nvArt19p2n0Mapping.decodeWrapped "对于中华人民共和国提供刑事司法协助的案件，主管机关可以")
+    (prerequisites := ["中华人民共和国提供刑事司法协助的案件"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第19条（路径 `3`，规范 `i_36[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt19p3n0Model : LegalModel (List GeneralOutboundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 19) "3"
+    "外国通报诉讼结果的,对外联系机关收到相关材料后,应当及时转交或者转告主管机关，").literalModel
+    "第19条（路径 3）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_36[0] 逐字对照。"
+    [.nvArt19p3n0]
+
+@[legal_model] def nvArt19p3n0Mapping : LegalModel.EnumerationMapping nvArt19p3n0Model :=
+  nvArt19p3n0Model.mapSingleExplicit
+    "外国通报诉讼结果的,对外联系机关收到相关材料后,应当及时转交或者转告主管机关"
+    [.nvArt19p3n0]
+
+@[norm_projection] def nvArt19p3n0Projection :
+    LegalModel.EnumerationProjection nvArt19p3n0Model :=
+  nvArt19p3n0Mapping.statement .duty "对外联系机关"
+    (decode := nvArt19p3n0Mapping.decodeWrapped "外国通报诉讼结果的,对外联系机关收到相关材料后,应当")
+    (prerequisites := ["外国通报诉讼结果，收到相关材料"])
+    (proceduralTiming := some "及时")
+    (wrongActors := ["被判刑人"])
+
+/-- 第19条（路径 `3`，规范 `i_36[1]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt19p3n1Model : LegalModel (List GeneralOutboundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 19) "3"
+    "涉及对中华人民共和国公民提起刑事诉讼的，还应当通知外交部。").literalModel
+    "第19条（路径 3）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_36[1] 逐字对照。"
+    [.nvArt19p3n1]
+
+@[legal_model] def nvArt19p3n1Mapping : LegalModel.EnumerationMapping nvArt19p3n1Model :=
+  nvArt19p3n1Model.mapSingleExplicit
+    "涉及对中华人民共和国公民提起刑事诉讼的，还应当通知外交部"
+    [.nvArt19p3n1]
+
+@[norm_projection] def nvArt19p3n1Projection :
+    LegalModel.EnumerationProjection nvArt19p3n1Model :=
+  nvArt19p3n1Mapping.statement .duty "对外联系机关"
+    (decode := nvArt19p3n1Mapping.decodeWrapped "涉及对中华人民共和国公民提起刑事诉讼的，还应当")
+    (prerequisites := ["涉及对中华人民共和国公民提起刑事诉讼"])
+    (wrongActors := ["被判刑人"])
 
 end CnLaw.Semantics.Procedural.ExtraditionAndIntlCriminalAssistance.IntlAssistanceGeneralAndOutbound
