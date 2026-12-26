@@ -204,13 +204,14 @@ explicit end may not leap over a gap of unverified edition windows. -/
 def RetainedNode.byEdition [DecidableEq Edition] [Hashable Edition] (defaults : CnLaw.Edition.ArticleDefaults Edition)
     (branches : List (RetainedNode.Branch Edition Component)) : RetainedNode Edition Component :=
   let family := defaults.family
+  let lookup := defaults.preparedWindows
   let ranges : List (Option (List Edition) × Option (ClauseTree Component)) :=
     branches.map fun branch =>
       let editions := match branch.through with
-        | none => some (family.recordedFrom defaults.windows branch.first)
+        | none => some (lookup.recordedFrom branch.first)
         | some last => do
           let interval ← family.between? branch.first last
-          let _ ← family.retainedWindow? defaults.windows interval
+          let _ ← lookup.retainedWindow? interval
           some interval
       (editions, branch.node)
   .alternatives inferInstance ranges
@@ -229,7 +230,7 @@ def RetainedNode.during [DecidableEq Edition] [Hashable Edition]
     (editions : List Edition) (first last : Option Edition) (node : ClauseTree Component)
     (window : (defaults.family.retainedWindow? defaults.windows editions).isSome = true := by decide) :
     RetainedNode Edition Component :=
-  within (CnLaw.Edition.RetainedEditionDomain.checked defaults editions window) first last (fixed node)
+  within (CnLaw.Edition.RetainedEditionDomain.checked defaults.preparedWindows editions window) first last (fixed node)
 
 /-- AI: Assemble the children only after edition selection. A missing or
 ambiguous child fails assembly; only an explicitly absent child is omitted.

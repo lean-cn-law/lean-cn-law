@@ -1,7 +1,11 @@
-import CnLaw.Kernel.Temporal.Edition.Prepared
+import CnLaw.Kernel.Temporal.Edition
 import Std.Data.HashMap.Lemmas
 
 namespace CnLaw.Edition
+
+/-- Group by exact typed identity, retaining all records and their order. -/
+def groupedRows [DecidableEq α] [Hashable α] (key : β → α) (rows : List β) : Std.HashMap α (List β) :=
+  rows.foldr (fun row acc => acc.insert (key row) (row :: acc.getD (key row) [])) ∅
 
 theorem groupedRows_getD [DecidableEq α] [Hashable α] (key : β → α) (rows : List β) (k : α) :
     (groupedRows key rows).getD k [] = rows.filter (fun row => key row == k) := by
@@ -18,7 +22,7 @@ theorem groupedRows_getD [DecidableEq α] [Hashable α] (key : β → α) (rows 
       have different : key row ≠ k := by simpa using h
       simp [ih]
 
-private theorem filter_unique_toList_find [DecidableEq α] (key : β → α) (rows : List β)
+theorem filter_unique_toList_find [DecidableEq α] (key : β → α) (rows : List β)
     (distinct : (rows.map key).Nodup) (k : α) :
     rows.filter (fun row => key row == k) = (rows.find? (fun row => key row == k)).toList := by
   induction rows with
@@ -58,29 +62,10 @@ private theorem Family.uniqueReferences (family : Family α) :
     (family.registered.map (fun row => row.2.reference)).Nodup :=
   nodup_map_of_composed (fun (row : α × NamedReference) => row.2.reference) Reference.key family.uniqueKeys
 
-private theorem Family.referenceFilter_exact (family : Family α) {row : α × NamedReference}
+theorem Family.referenceFilter_exact (family : Family α) {row : α × NamedReference}
     (member : row ∈ family.registered) :
     family.registered.filter (fun actual => actual.2.reference == row.2.reference) = [row] :=
   filter_unique_at (fun item => item.2.reference) family.registered family.uniqueReferences member
-
-/-- A prepared lookup selects exactly the same typed edition and independently
-verified window as the direct reference lookup, for arbitrary evidence order. -/
-theorem Family.prepareWindowLookup_resolve [DecidableEq α] [Hashable α]
-    (family : Family α) (clock : TemporalValidity.BoundaryClock Time)
-    (evidence : List (WindowEvidence α Time)) (edition : α) :
-    (family.prepareWindowLookup clock evidence).resolve edition =
-      (family.reference? edition).bind (fun ref => (family.windowForOn? clock evidence ref).map (ref, ·)) := by
-  unfold Family.prepareWindowLookup PreparedWindowLookup.resolve
-  simp only [groupedRows_getD]
-  rw [filter_unique_toList_find Prod.fst family.registered family.uniqueValues edition]
-  cases found : family.registered.find? (fun row => row.1 == edition) with
-  | none => simp [found, Family.reference?, Family.namedReference?]
-  | some entry =>
-    have member : entry ∈ family.registered := List.mem_of_find?_eq_some found
-    have same : entry.1 = edition := by simpa using List.find?_some found
-    have exactRef := family.referenceFilter_exact member
-    simp [found, Family.reference?, Family.namedReference?, Family.windowForOn?, exactRef,
-      Family.pinnedText, same, Option.map_eq_bind, Function.comp_def]
 
 theorem Family.reference_of_member [DecidableEq α] (family : Family α)
     {row : α × NamedReference} (member : row ∈ family.registered) :
@@ -93,6 +78,5 @@ theorem Family.reference_of_member [DecidableEq α] (family : Family α)
   | some r =>
     have eq : r = row := by simpa [found] using exactRow
     simp [eq]
-
 
 end CnLaw.Edition

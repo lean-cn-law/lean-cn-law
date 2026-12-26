@@ -48,8 +48,8 @@ structure RetainedEditionDomain (Edition : Type) where
   ordinals : EditionOrdinals Edition
 
 def RetainedEditionDomain.checked [DecidableEq Edition] [Hashable Edition]
-    (defaults : ArticleDefaults Edition) (editions : List Edition)
-    (_window : (defaults.family.retainedWindow? defaults.windows editions).isSome = true := by decide) :
+    (lookup : PreparedWindowLookup Edition Day) (editions : List Edition)
+    (_window : (lookup.retainedWindow? editions).isSome = true := by decide) :
     RetainedEditionDomain Edition := ⟨EditionOrdinals.from editions⟩
 
 

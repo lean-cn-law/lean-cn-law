@@ -22,7 +22,7 @@ private structure RetainedExpansionState where
     (sourceAddress : Option (TSyntax `term)) (mapping : Ident) (history : TSyntax `term)
     (editionScope : Option (TSyntax `articleEditionScope)) (children : Array (TSyntax `articleIndentedLine))
     (inferred inlineModel : Bool) (articleWindows : Option (Ident × TSyntax `term))
-    (declared : Ident) (shared : Option SharedTemporalQueries) (state : RetainedExpansionState) : MacroM RetainedExpansionState := do
+    (declared : Ident) (articlePrepared : Option Ident) (shared : Option SharedTemporalQueries) (state : RetainedExpansionState) : MacroM RetainedExpansionState := do
   let mut commands := state.commands
   let mut clauseCommands := state.clauseCommands
   let mut competitionCommands := state.competitionCommands
@@ -36,12 +36,15 @@ private structure RetainedExpansionState where
     | none => pure ((⟨declared.raw⟩ : TSyntax `term), family)
     | some scope => match scope with
       | `(articleEditionScope| retained_from $first:term $[through $last:term]?) =>
-        pure (← retainedEditionsTerm family windows first last, family)
+        pure (← retainedEditionsTerm family windows first last articlePrepared, family)
       | _ => Macro.throwErrorAt scope "unsupported sentence edition scope"
   if reviewFamily.isNone then reviewFamily := some family
   let termScope ← `(Terminology.editionRefs $family $editions)
   let children ← resolveTermWords children termScope
   let defaults ← `(({ family := $family, windows := $windows } : CnLaw.Edition.ArticleDefaults _))
+  let lookup ← match articlePrepared with
+    | some known => pure (⟨known.raw⟩ : TSyntax `term)
+    | none => `(CnLaw.Edition.ArticleDefaults.preparedWindows $defaults)
   let mut selected := #[]
   let mut prepared := children
   let mut subjectGroup : Option SelectedPhrase := none
@@ -70,8 +73,8 @@ private structure RetainedExpansionState where
   let domain := mkIdentFrom mapping (mapping.getId.str "editionOrdinalDomain")
   clauseCommands := clauseCommands.push (← `(
     @[legal_auxiliary "AI: one verified edition ordinal domain for the retained sentence"]
-    def $domain := CnLaw.Edition.RetainedEditionDomain.checked $defaults $editions))
-  let rows ← prepared.mapM fun child => lowerRetainedLine inlineModel defaults ⟨domain.raw⟩ child retainedFields
+    def $domain := CnLaw.Edition.RetainedEditionDomain.checked $lookup $editions))
+  let rows ← prepared.mapM fun child => lowerRetainedLine inlineModel defaults ⟨domain.raw⟩ child retainedFields articlePrepared
   let assembled ← `(RetainedNode.assemble [$rows,*] (PhraseStructure.Tree.node ClauseCategory.S))
   let (assembled, words) ← lowerNamedModelWords {} projections mapping.getId
     assembled.raw #[] none (some termScope)
@@ -227,29 +230,33 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
         pure (some family, some windows, some suffixes)
       | _, family, windows => pure (family, windows, none)
     let articleWindows := retainedFamily.bind fun family => windows.map (family, ·)
+    let prepared := mkIdentFrom name (name.getId.str "preparedWindowLookup")
+    let articlePrepared ← match articleWindows with
+      | some (family, evidence) => do
+        commands := commands.push (← `(@[legal_auxiliary "Shared typed source evidence for one article"]
+          def $prepared := CnLaw.Edition.Family.prepareWindowLookup $family CnLaw.TemporalValidity.BoundaryClock.days $evidence))
+        pure (some prepared)
+      | none => pure none
     let mut rootReader : Option (TSyntax `ident × TSyntax `num) := none
     if let some source := rootSource then
       let some (family, retainedWindows) := articleWindows
         | Macro.throwErrorAt source "article source requires a registered edition family"
       let reader := mkIdentFrom name (name.getId.str "sourceArticleAt")
-      let address ← rootArticleAt source family retainedWindows
+      let address ← rootArticleAt source family retainedWindows articlePrepared
       commands := commands.push (← `(def $reader (edition : _) := $address edition))
       rootReader := some (reader, ⟨source.raw[0]⟩)
     let declared := mkIdentFrom name (name.getId.str "retainedEditions")
     let mut temporalQueries : Option SharedTemporalQueries := none
     if let (some first, some family, some evidence) := (first, retainedFamily, windows) then
       let window := mkIdentFrom name (name.getId.str "retainedWindow")
-      let retained ← retainedEditionsTerm family evidence first last.join
+      let retained ← retainedEditionsTerm family evidence first last.join articlePrepared
       commands := commands.push (← `(def $declared := $retained))
-      let prepared := mkIdentFrom name (name.getId.str "preparedWindowLookup")
       let index := mkIdentFrom name (name.getId.str "editionWindowIndex")
-      commands := commands.push (← `(@[legal_auxiliary "Shared typed source evidence for one article"]
-        def $prepared := CnLaw.Edition.Family.prepareWindowLookup $family CnLaw.TemporalValidity.BoundaryClock.days $evidence))
       commands := commands.push (← `(@[legal_auxiliary "Shared operative index for the inherited edition range"]
         def $index := CnLaw.Edition.PreparedWindowLookup.windowIndex $prepared $declared))
       temporalQueries := some ⟨family, evidence, declared, prepared, index⟩
       commands := commands.push (← `(def $window :=
-        CnLaw.Edition.Family.retainedWindow $family $evidence $declared))
+        CnLaw.Edition.PreparedWindowLookup.retainedWindow $prepared $declared))
       let sourceWindow := mkIdentFrom name (name.getId.str "sourceWindow")
       commands := commands.push (← `(@[legal_auxiliary "AI: exact delegated windows for the article's source references"]
         def $sourceWindow := CnLaw.LegalModel.editionWindowFor? $family $evidence))
@@ -317,7 +324,7 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
           let sentence := Syntax.node normalized.raw.getHeadInfo `CnLaw.Syntax.articleSourceAtRoot
             (args.extract 0 4 ++ args.extract 6 9)
           let number : TSyntax `num := ⟨args[4]!⟩
-          let paragraphAt ← articleParagraphAt ⟨args[5]!⟩ number articleWindows
+          let paragraphAt ← articleParagraphAt ⟨args[5]!⟩ number articleWindows (prepared := articlePrepared)
           let address ← `(fun edition => ($paragraphAt edition).map
             (fun path => (CnLaw.ArticleId.ordinary $number, path)))
           pure (⟨sentence⟩, some address)
@@ -330,7 +337,7 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
             pure (args.extract 0 4 ++ #[emptyModel.raw] ++ args.extract 5 7)
           else pure (args.extract 0 4 ++ args.extract 5 8)
           let sentence := Syntax.node normalized.raw.getHeadInfo `CnLaw.Syntax.articleSourceAtRoot fields
-          let paragraphAt ← articleParagraphAt ⟨args[4]!⟩ firstNumber articleWindows
+          let paragraphAt ← articleParagraphAt ⟨args[4]!⟩ firstNumber articleWindows (prepared := articlePrepared)
           let address ← `(fun edition => do
             let article ← ($articleAt edition)
             let path ← ($paragraphAt edition)
@@ -375,7 +382,7 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
           | _ => inferred
         if sourceAddress.isSome || inlineModel || children.any (fun node => containsVersionedNode node.raw) then
           let updated ← expandRetainedSentence ns functions projections authoredItem sourceAddress
-            mapping history editionScope children inferred inlineModel articleWindows declared temporalQueries
+            mapping history editionScope children inferred inlineModel articleWindows declared articlePrepared temporalQueries
             ⟨commands, clauseCommands, competitionCommands, reviewFamily, views, inheritedChecks, collectedSources⟩
           commands := updated.commands
           clauseCommands := updated.clauseCommands
@@ -404,7 +411,7 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
                 Macro.throwErrorAt scope "unsupported sentence edition scope"
               let some (_, windows) := articleWindows |
                 Macro.throwErrorAt scope "a sentence's retained_from requires the article's registered edition family"
-              retainedEditionsTerm family windows first last
+              retainedEditionsTerm family windows first last articlePrepared
             | none => pure (⟨declared.raw⟩ : TSyntax `term)
           let requirements ← subjectRequirements children
           let (children, subject) ← grammaticalArguments mapping.getId children
@@ -419,7 +426,7 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
           let (number, path, declared) ← if inheritedFixed then do
             let some (articleAt, _) := rootReader
               | Macro.throwErrorAt paragraph "a relative sentence source needs an article source"
-            let paragraphAt ← articleParagraphAt paragraph article articleWindows
+            let paragraphAt ← articleParagraphAt paragraph article articleWindows (prepared := articlePrepared)
             let addressAt ← `(fun edition => do
               let article ← ($articleAt edition)
               let path ← ($paragraphAt edition)
@@ -429,7 +436,7 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
           else if let `(articleSourceParagraph| $literal:str) := paragraph then
             pure (← `(CnLaw.ArticleId.ordinary $article), ⟨literal.raw⟩, none)
           else do
-            let paragraphAt ← articleParagraphAt paragraph article articleWindows
+            let paragraphAt ← articleParagraphAt paragraph article articleWindows (prepared := articlePrepared)
             let number ← `(CnLaw.ArticleId.ordinary $article)
             let addressAt ← `(fun edition => ($paragraphAt edition).map (fun path => ($number, path)))
             pure (number, ← `(RetainedSource.baseParagraph $family $paragraphAt $edition), some addressAt)
@@ -460,7 +467,7 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
         -- synthetic history at the first edition's position.
         let baseReading ← `(private def $reading : CnLaw.LegalModel.ConceptReading := $evidence)
         pure (⟨reading.raw⟩, commands.push baseReading)
-      else bindNamedSource reading evidence family editions articleWindows commands
+      else bindNamedSource reading evidence family editions articleWindows commands articlePrepared
       commands := withSource
       let tree := tree.raw
       let reuseScope ← `(Terminology.editionRefs $family $editions)

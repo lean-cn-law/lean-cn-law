@@ -57,6 +57,12 @@ run_cmd do
   unless scopedIndex.isAppOf ``CnLaw.Edition.PreparedWindowLookup.windowIndex && args.size >= 2 &&
       args[args.size - 2]!.isConstOf ``archived.preparedWindowLookup do
     throwError "explicit source scope does not reuse prepared evidence"
+  let some retained := (← getConstInfo ``archived.retainedEditions).value? | throwError "no retained editions"
+  let some window := (← getConstInfo ``archived.retainedWindow).value? | throwError "no retained window"
+  let some domain := (← getConstInfo ``varied.editionOrdinalDomain).value? | throwError "no ordinal domain"
+  for value in [retained, window, domain, scopedIndex] do
+    unless value.getUsedConstants.contains ``archived.preparedWindowLookup do
+      throwError "a generated range or ordinal domain rebuilt evidence rather than referencing the shared domain"
   let some treeValue := (← getConstInfo ``varied.retainedSyntax).value? | throwError "no retained syntax"
   unless treeValue.getUsedConstants.contains ``varied.editionOrdinalDomain do
     throwError "retained nodes do not share the sentence ordinal domain"
@@ -66,6 +72,8 @@ run_cmd do
 -- String-backed edition keys must also reduce in trusted kernel proofs.
 example : varied.editionOrdinalDomain.ordinals.ordinal? .amended2018 = some 1 := by decide
 example : varied.editionOrdinalDomain.ordinals.ordinal? .enacted2000 = none := by decide
+example : (archived.preparedWindowLookup.retainedWindow? [.amended2004, .amended2018]).isSome = true := by decide
+example : archived.preparedWindowLookup.recordedFrom .amended2004 = [.amended2004, .amended2018] := by decide
 #guard (laterOnly.queryAtDay 20040314).isNone
 #guard (laterOnly.queryAtDay 20180311).isSome
 

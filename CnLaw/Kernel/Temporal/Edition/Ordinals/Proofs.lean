@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Temporal.Edition.Ordinals
-import CnLaw.Kernel.Temporal.Edition.Prepared.Proofs
+import CnLaw.Kernel.Temporal.Edition.Prepared.Rows
 
 namespace CnLaw.Edition
 

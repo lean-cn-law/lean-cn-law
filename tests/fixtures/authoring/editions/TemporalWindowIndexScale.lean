@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Temporal.Edition.Index.Proofs
-import CnLaw.Kernel.Temporal.Edition.Prepared.Proofs
+import CnLaw.Kernel.Temporal.Edition.Prepared.Rows
 import CnLaw.Kernel.Syntax.Tree.Retained
 
 open CnLaw CnLaw.Edition CnLaw.Syntax CnLaw.LegalModel
@@ -75,7 +75,7 @@ private def structureScale (count : Nat) : IO Unit := do
   let started ← IO.monoMsNow
   if checked : (family.retainedWindow? windows editions).isSome = true then
     let fixed : RetainedNode Nat ReviewTypeBinding := RetainedNode.fixed (ClauseTree.writtenToken .NOUN "甲")
-    let domain := RetainedEditionDomain.checked defaults editions checked
+    let domain := RetainedEditionDomain.checked defaults.preparedWindows editions checked
     let first := RetainedNode.within domain (some (count / 4))
       (some (count / 2 - 1)) (RetainedNode.fixed (ClauseTree.writtenToken .NOUN "乙"))
     let second := RetainedNode.within domain (some (count / 2))

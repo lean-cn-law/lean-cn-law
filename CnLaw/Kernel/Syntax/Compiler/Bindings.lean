@@ -69,7 +69,7 @@ the exact family and editions bound by this sentence. -/
 def bindNamedSource (name : TSyntax `ident) (evidence : TSyntax `term)
     (family : TSyntax `ident) (editions : TSyntax `term)
     (articleWindows : Option ((TSyntax `ident) × (TSyntax `term)))
-    (commands : Array (TSyntax `command)) :
+    (commands : Array (TSyntax `command)) (prepared : Option Ident := none) :
     MacroM (TSyntax `term × Array (TSyntax `command)) := do
   let declaration ← `(private def $name : CnLaw.LegalModel.ConceptReading := $evidence)
   let retained := mkIdentFrom name (name.getId.str "retained")
@@ -88,12 +88,16 @@ def bindNamedSource (name : TSyntax `ident) (evidence : TSyntax `term)
             CnLaw.LegalModel.RequiredEditionContext :=
           ⟨($name).source, (CnLaw.LegalModel.editionWindowFor? $registeredFamily $windows
             ($name).source.provision).get witnessed⟩)
+      let lookup ← match prepared with
+        | some known => if family.getId == registeredFamily.getId then pure (⟨known.raw⟩ : TSyntax `term)
+                        else `(CnLaw.Edition.Family.prepareWindowLookup $family CnLaw.TemporalValidity.BoundaryClock.days $windows)
+        | none => `(CnLaw.Edition.Family.prepareWindowLookup $family CnLaw.TemporalValidity.BoundaryClock.days $windows)
       let retainedWindow := mkIdentFrom name (name.getId.str "retainedWindow")
       let retainedWindow ← `(@[legal_auxiliary "AI: the window of the editions actually retained by this reading"]
         private def $retainedWindow
-            (witnessed : (CnLaw.Edition.Family.retainedWindow? $family $windows $editions).isSome = true := by decide) :
+            (witnessed : (CnLaw.Edition.PreparedWindowLookup.retainedWindow? $lookup $editions).isSome = true := by decide) :
             CnLaw.TemporalValidity.ProvisionWindow :=
-          (CnLaw.Edition.Family.retainedWindow? $family $windows $editions).get witnessed)
+          (CnLaw.Edition.PreparedWindowLookup.retainedWindow? $lookup $editions).get witnessed)
       pure ((commands.push context).push retainedWindow)
   return (⟨name.raw⟩, commands)
 
