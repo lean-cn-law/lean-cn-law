@@ -26,7 +26,7 @@
     },
     {
       "login": "394112866-spec",
-      "avatar_url": "https://avatars.githubusercontent.com/u/246461481?u=6a74395546173f1dc11e649a5e15eeb2dddf13bd&v=4",
+      "avatar_url": "https://avatars.githubusercontent.com/u/246461481?v=4",
       "html_url": "https://github.com/394112866-spec",
       "id": 246461481
     },
@@ -367,10 +367,22 @@
       "id": 207826285
     },
     {
+      "login": "nishantpurohit04",
+      "avatar_url": "https://avatars.githubusercontent.com/u/116972523?v=4",
+      "html_url": "https://github.com/nishantpurohit04",
+      "id": 116972523
+    },
+    {
       "login": "panh99",
       "avatar_url": "https://avatars.githubusercontent.com/u/134433891?v=4",
       "html_url": "https://github.com/panh99",
       "id": 134433891
+    },
+    {
+      "login": "Parity-W",
+      "avatar_url": "https://avatars.githubusercontent.com/u/111476469?v=4",
+      "html_url": "https://github.com/Parity-W",
+      "id": 111476469
     },
     {
       "login": "Penryn-wu",
@@ -518,7 +530,7 @@
     },
     {
       "login": "vexpaer",
-      "avatar_url": "https://avatars.githubusercontent.com/u/57309907?u=d3853c894a65da5f03e6b0f3231fe89f401f0f98&v=4",
+      "avatar_url": "https://avatars.githubusercontent.com/u/57309907?v=4",
       "html_url": "https://github.com/vexpaer",
       "id": 57309907
     },

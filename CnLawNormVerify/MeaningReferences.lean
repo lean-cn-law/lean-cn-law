@@ -38,6 +38,27 @@ private partial def judgmentReferences (value : Expr) : MetaM (Array Name) := do
   | .mdata _ e | .proj _ _ e => judgmentReferences e
   | _ => return value.getUsedConstants
 
+private def lambdaResult : Expr → Expr
+  | .lam _ _ body _ => lambdaResult body
+  | body => body
+
+/-- A retained reader is the semantic dependency boundary. Recognize the
+actual kernel operation, never the spelling of the author's declaration.
+The checked option projection does not require reducing its selected tree. -/
+private def retainedModelReader? (env : Environment) (value : Expr) : Option Name := do
+  let reader ← value.getAppFn.constName?
+  let declaration ← env.find? reader
+  let body ← declaration.value?
+  let body := lambdaResult body
+  if body.isAppOf `CnLaw.Syntax.ArticleSentence.checkedRetainedModelAt then return reader
+  unless body.isAppOf ``Option.get do none
+  let selected ← body.getAppArgs[1]?
+  let optionReader ← selected.getAppFn.constName?
+  let optionDecl ← env.find? optionReader
+  let optionBody ← optionDecl.value?
+  if (lambdaResult optionBody).isAppOf `CnLaw.Syntax.RetainedSource.declaredModelAt? then
+    some reader else none
+
 /-- 取实际 LegalModel 构造的 expected 字段；不抽取 Reading 的依赖。 -/
 private def expectedReferences (value : Expr) : MetaM (Array Name) := do
   if value.isAppOf ``LegalModel.Versioned.caseAt then
@@ -46,6 +67,7 @@ private def expectedReferences (value : Expr) : MetaM (Array Name) := do
     -- Only the actual versioned rule argument is a judgment dependency.
     return args[args.size - 3]!.getUsedConstants
   if value.constName?.isSome then return value.getUsedConstants
+  if let some reader := retainedModelReader? (← getEnv) value then return #[reader]
   let body ← Meta.whnf value
   if body.isAppOf ``LegalModel.mk then
     return ← judgmentReferences body.getAppArgs.back!

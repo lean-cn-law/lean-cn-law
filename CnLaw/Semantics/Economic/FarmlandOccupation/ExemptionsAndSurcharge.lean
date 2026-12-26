@@ -1,37 +1,37 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.TimePeriod
 
 /-!
-# 《中华人民共和国耕地占用税法》第2、6、7、11条 · 纳税人、基本农田加征、免减征与临时占用退税
+# 《中华人民共和国耕地占用税法》第2、6、7、11条 · 纳税人、耕地定义、基本农田加征、免减征与临时占用退税
 
-2018-12-29 通过，2019-09-01 施行（第16条）。全国目录按施行日定位
-cn_05_053。原文逐字核对仓库固定镜像的逐条规范层
-（CnLawNational.N.Economic.S053）。
+2018-12-29 通过（权威版本日 `2018-12-29`），2019-09-01 施行（第16条）。全国库经济法
+`cn_05_053`。原文逐字核对 `corpus/national/cn_05_053/articles/` 与仓库固定镜像逐条规范层
+（`CnLawNational.N.Economic.S053`）。
 
-本专题只核第2条纳税人与农田水利设施不缴纳、第6条占用基本农田加按
-百分之一百五十征收、第7条第1款五类免征、第2款减按每平方米二元、
-第4款特定农村居民免征、第5款国务院其他免减情形的授权与备案，以及
-第11条临时占用期满一年内复垦恢复种植条件的全额退税。第3至5条计税
-依据与地区税额、第7条第3款农村居民减半与搬迁免征、第8条改变用途
-补缴、第12条其他农用地已有既有专题登记（FarmlandOccupation.LocalRates），
-本专题不重证。当地适用税额（分/平方米）与占用面积（平方米，有理数）
+本模块覆盖第2条第1至3款（纳税人、农田水利设施不缴纳与耕地法定定义）、第6条占用基本农田加按
+百分之一百五十征收、第7条第1款五类免征、第2款七类基础设施减按每平方米二元、第4款特定农村
+居民免征、第5款国务院其他免减情形授权与备案，以及第11条临时占用期满一年内复垦恢复种植条件
+的全额退税，并提供逐条类型化 `@[norm_projection]` 原文对照。第3至5条、第7条第3款、第8条与
+第12条在 `FarmlandOccupation.LocalRates`，其余条款（第1、9、10、13至16条）在
+`FarmlandOccupation.Administration`。当地适用税额（分/平方米）与占用面积（平方米，有理数）
 作为外部核定事实输入；税额以分计、保留精确有理数，不作舍入。
 -/
 
 namespace CnLaw.Semantics.Economic.FarmlandOccupation.ExemptionsAndSurcharge
 open CnLaw CnLaw.Organization CnLaw.TimePeriod
 
-/-- 纳税与不缴纳门控（第2条）：境内占用耕地建设建筑物、构筑物或者
+/-- 纳税与不缴纳门控（第2条第1、2款）：境内占用耕地建设建筑物、构筑物或者
 从事非农业建设者为纳税人；占用耕地建设农田水利设施的不缴纳。
 三要件以强克莱尼逻辑组合：农田水利设施成立时不缴纳恒定覆盖，
 任一纳税要件被否定即不成立，无被否定而有未定则未定。 -/
 @[legal_model] def payableStatus :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_05_053", "2019-09-01", 2, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_05_053", "2018-12-29", .ordinary 2, "1"⟩,
         "在中华人民共和国境内占用耕地建设建筑物、构筑物或者从事非农业建设的单位和个人，为耕地占用税的纳税人，应当依照本法规定缴纳耕地占用税。"⟩
      supporting :=
-       [⟨⟨⟨.registered "cn_05_053", "2019-09-01", 2, "2"⟩,
+       [⟨⟨⟨.registered "cn_05_053", "2018-12-29", .ordinary 2, "2"⟩,
           "占用耕地建设农田水利设施的，不缴纳耕地占用税。"⟩,
          .relatedProvision, "建设农田水利设施占用耕地不缴纳耕地占用税。"⟩]
      methods := [.literal]
@@ -64,6 +64,37 @@ theorem payable_negated_of_occupation_negated (a c : FactStatus) :
     payableStatus.expected a .negated c = .negated := by
   cases a <;> cases c <;> rfl
 
+/-- 第2条第3款：本法所称耕地的法定界定（用于种植农作物的土地）。 -/
+@[legal_model] structure FarmlandDefinitionOutcome where
+  /-- 是否属于本法所称耕地 -/
+  qualifiesAsFarmland : FactStatus
+
+@[legal_model] def farmlandDefinition :
+    LegalModel (FactStatus → FactStatus → FarmlandDefinitionOutcome) :=
+  ⟨{ source := ⟨⟨.registered "cn_05_053", "2018-12-29", .ordinary 2, "3"⟩,
+        "本法所称耕地，是指用于种植农作物的土地。"⟩
+     methods := [.literal]
+     conclusion := "同时满足属于土地且用于种植农作物时，构成耕地占用税法所称耕地；任一要件否定即不构成，无否定而有未定则未定。"
+     scopeNote := "仅界定本法范围内的耕地概念；园地、林地等其他农用地是否比照征税另按第12条核定。"
+     externalFacts := ["对象是否属于土地", "该土地是否用于种植农作物"] },
+   fun isLand usedForCrops =>
+     { qualifiesAsFarmland := isLand.and usedForCrops }⟩
+
+theorem farmlandDefinition_established_iff (a b : FactStatus) :
+    (farmlandDefinition.expected a b).qualifiesAsFarmland = .established ↔
+      a = .established ∧ b = .established := by
+  cases a <;> cases b <;> decide
+
+theorem farmlandDefinition_negated_iff (a b : FactStatus) :
+    (farmlandDefinition.expected a b).qualifiesAsFarmland = .negated ↔
+      a = .negated ∨ b = .negated := by
+  cases a <;> cases b <;> decide
+
+theorem farmlandDefinition_undetermined_iff (a b : FactStatus) :
+    (farmlandDefinition.expected a b).qualifiesAsFarmland = .undetermined ↔
+      ¬(a = .established ∧ b = .established) ∧ ¬(a = .negated ∨ b = .negated) := by
+  cases a <;> cases b <;> decide
+
 /-- 占用基本农田的应纳税额（第6条）：按当地适用税额加按百分之一百
 五十征收，即应纳税额为面积乘以当地适用税额再乘以百分之一百五十，
 合计为普通税额的一点五倍（国家税务总局公告2019年第30号第二项征管
@@ -72,7 +103,7 @@ theorem payable_negated_of_occupation_negated (a c : FactStatus) :
 精确有理数。面积为负或税额为零属非法输入，返回 `none`。 -/
 @[legal_model] def basicFarmlandCharge :
     LegalModel (Rat → Nat → Option Rat) :=
-  ⟨{ source := ⟨⟨.registered "cn_05_053", "2019-09-01", 6, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_05_053", "2018-12-29", .ordinary 6, "1"⟩,
         "占用基本农田的，应当按照本法第四条第二款或者第五条确定的当地适用税额，加按百分之一百五十征收。"⟩
      methods := [.literal]
      conclusion := "占用基本农田的应纳税额为面积乘以当地适用税额再乘以百分之一百五十，合计为普通税额的一点五倍。"
@@ -128,7 +159,7 @@ theorem basicFarmlandCharge_doubling (area : Rat) (rate : Nat)
   deriving DecidableEq
 
 @[legal_model] def exemptCategories : LegalModel (List ExemptCategory) :=
-  ⟨{ source := ⟨⟨.registered "cn_05_053", "2019-09-01", 7, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_05_053", "2018-12-29", .ordinary 7, "1"⟩,
         "军事设施、学校、幼儿园、社会福利机构、医疗机构占用耕地，免征耕地占用税。"⟩
      methods := [.literal]
      conclusion := "第7条第1款免征限于军事设施、学校、幼儿园、社会福利机构、医疗机构五类占用耕地。"
@@ -150,10 +181,10 @@ theorem exemptCategories_count : exemptCategories.expected.length = 5 := rfl
 两者均被否定才不免征，有未定而无成立则未定。 -/
 @[legal_model] def exemptionStatus :
     LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_05_053", "2019-09-01", 7, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_05_053", "2018-12-29", .ordinary 7, "1"⟩,
         "军事设施、学校、幼儿园、社会福利机构、医疗机构占用耕地，免征耕地占用税。"⟩
      supporting :=
-       [⟨⟨⟨.registered "cn_05_053", "2019-09-01", 7, "4"⟩,
+       [⟨⟨⟨.registered "cn_05_053", "2018-12-29", .ordinary 7, "4"⟩,
           "农村烈士遗属、因公牺牲军人遗属、残疾军人以及符合农村最低生活保障条件的农村居民，在规定用地标准以内新建自用住宅，免征耕地占用税。"⟩,
          .relatedProvision, "特定农村居民在规定用地标准以内新建自用住宅免征。"⟩]
      methods := [.literal]
@@ -179,6 +210,40 @@ theorem exemption_undetermined_propagates :
         .undetermined := by
   exact ⟨rfl, rfl, rfl⟩
 
+/-- 第7条第2款减按每平方米二元征收的七类基础设施。 -/
+@[legal_model, legal_non_action] inductive ReducedRateFacility where
+  | railwayLine
+  | highwayLine
+  | airportRunway
+  | apron
+  | port
+  | navigationChannel
+  | waterConservancyProject
+  deriving DecidableEq
+
+@[legal_model] def reducedRateFacilities : LegalModel (List ReducedRateFacility) :=
+  ⟨{ source := ⟨⟨.registered "cn_05_053", "2018-12-29", .ordinary 7, "2"⟩,
+        "铁路线路、公路线路、飞机场跑道、停机坪、港口、航道、水利工程占用耕地，减按每平方米二元的税额征收耕地占用税。"⟩
+     methods := [.literal]
+     conclusion := "第7条第2款减按每平方米二元征收限于铁路线路、公路线路、飞机场跑道、停机坪、港口、航道、水利工程七类设施占用耕地。"
+     scopeNote := "占用工程是否属于上述七类设施由外部事实核定。" },
+   [.railwayLine, .highwayLine, .airportRunway, .apron, .port,
+    .navigationChannel, .waterConservancyProject]⟩
+
+@[legal_model] def reducedRateFacilitiesMapping :
+    LegalModel.EnumerationMapping reducedRateFacilities :=
+  reducedRateFacilities.mapAtoms [
+    ("铁路线路", .railwayLine),
+    ("公路线路", .highwayLine),
+    ("飞机场跑道", .airportRunway),
+    ("停机坪", .apron),
+    ("港口", .port),
+    ("航道", .navigationChannel),
+    ("水利工程", .waterConservancyProject)]
+
+theorem reducedRateFacilities_count :
+    reducedRateFacilities.expected.length = 7 := rfl
+
 /-- 减按每平方米二元征收（第7条第2款）：铁路线路、公路线路、飞机场
 跑道、停机坪、港口、航道、水利工程占用耕地，减按每平方米二元征收，
 不随当地适用税额变化。资格三态与税额分开返回：资格成立且面积合法
@@ -186,7 +251,7 @@ theorem exemption_undetermined_propagates :
 本款税额，资格状态原样保留，不把未定当作不成立。 -/
 @[legal_model] def reducedCharge :
     LegalModel (FactStatus → Rat → FactStatus × Option Rat) :=
-  ⟨{ source := ⟨⟨.registered "cn_05_053", "2019-09-01", 7, "2"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_05_053", "2018-12-29", .ordinary 7, "2"⟩,
         "铁路线路、公路线路、飞机场跑道、停机坪、港口、航道、水利工程占用耕地，减按每平方米二元的税额征收耕地占用税。"⟩
      methods := [.literal]
      conclusion := "第7条第2款列举设施占用耕地减按每平方米二元征收，税额为面积（平方米）乘以二百（分）。"
@@ -228,7 +293,7 @@ theorem reducedCharge_doubling (area : Rat) (ha : 0 ≤ area) :
 
 @[legal_model] def councilRelief :
     LegalModel (FactStatus → FactStatus → FactStatus → ReliefResult) :=
-  ⟨{ source := ⟨⟨.registered "cn_05_053", "2019-09-01", 7, "5"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_05_053", "2018-12-29", .ordinary 7, "5"⟩,
         "根据国民经济和社会发展的需要，国务院可以规定免征或者减征耕地占用税的其他情形，报全国人民代表大会常务委员会备案。"⟩
      methods := [.literal]
      conclusion := "国务院根据国民经济和社会发展的需要可以规定其他免征或者减征情形；已作出的此类规定须报全国人民代表大会常务委员会备案。"
@@ -262,7 +327,7 @@ theorem councilRelief_uncertain_report :
 @[legal_model] def temporaryRefund :
     LegalModel (FactStatus → FactStatus → Option Ymd → Option Ymd →
       Nat → FactStatus × Option Nat) :=
-  ⟨{ source := ⟨⟨.registered "cn_05_053", "2019-09-01", 11, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_05_053", "2018-12-29", .ordinary 11, "1"⟩,
         "纳税人因建设项目施工或者地质勘查临时占用耕地，应当依照本法的规定缴纳耕地占用税。纳税人在批准临时占用耕地期满之日起一年内依法复垦，恢复种植条件的，全额退还已经缴纳的耕地占用税。"⟩
      methods := [.literal]
      conclusion := "临时占用耕地在批准期满之日起一年内依法复垦并恢复种植条件的，全额退还已经缴纳的耕地占用税。"
@@ -379,11 +444,242 @@ theorem temporaryRefund_missing_one_date_undetermined
         (.undetermined, none) := by
   exact ⟨rfl, rfl⟩
 
+/-! ## 逐条机器核验投影（第2、6、7第1/2/4/5款、11条） -/
+
+/-- 本模块逐条 NormVerify 规范条款标识。 -/
+@[legal_model, legal_non_action] inductive ExemptionsNormClause where
+  | art2p1TaxpayerDuty
+  | art2p2WaterFacilityExemption
+  | art2p3FarmlandDefinition
+  | art6p1BasicFarmlandCond
+  | art6p1BasicFarmlandSurcharge
+  | art6p1RateBasisCrossRef
+  | art7p1PublicFacilityExemption
+  | art7p2TransportWaterReducedRate
+  | art7p4SpecialRuralExemption
+  | art7p5StateCouncilRelief
+  | art11p1TemporaryOccupationRefund
+  deriving DecidableEq, Repr
+
+@[legal_model] def art2p1Model : LegalModel (List ExemptionsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_053", "2018-12-29"⟩ (.ordinary 2) "1"
+    "在中华人民共和国境内占用耕地建设建筑物、构筑物或者从事非农业建设的单位和个人，为耕地占用税的纳税人，应当依照本法规定缴纳耕地占用税。").literalModel
+    "境内占用耕地建设建筑物、构筑物或者从事非农业建设的单位和个人为耕地占用税纳税人，应当依法缴纳耕地占用税。"
+    "仅核对第2条第1款。"
+    [.art2p1TaxpayerDuty]
+
+@[legal_model] def art2p1Mapping : LegalModel.EnumerationMapping art2p1Model :=
+  art2p1Model.mapSingleExplicit
+    "在中华人民共和国境内占用耕地建设建筑物、构筑物或者从事非农业建设的单位和个人，为耕地占用税的纳税人，应当依照本法规定缴纳耕地占用税。"
+    [.art2p1TaxpayerDuty]
+
+@[norm_projection] def art2p1Projection : LegalModel.EnumerationProjection art2p1Model :=
+  art2p1Mapping.statement .duty
+    "在中华人民共和国境内占用耕地建设建筑物、构筑物或者从事非农业建设的单位和个人"
+    (decode := art2p1Mapping.decodeExact
+      "缴纳耕地占用税"
+      "在中华人民共和国境内占用耕地建设建筑物、构筑物或者从事非农业建设的单位和个人，为耕地占用税的纳税人，应当依照本法规定缴纳耕地占用税。")
+    (prerequisites := ["占用耕地建设建筑物、构筑物或者从事非农业建设"])
+    (territorialScope := some "中华人民共和国境内")
+
+@[legal_model] def art2p2Model : LegalModel (List ExemptionsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_053", "2018-12-29"⟩ (.ordinary 2) "2"
+    "占用耕地建设农田水利设施的，不缴纳耕地占用税。").literalModel
+    "占用耕地建设农田水利设施的，不缴纳耕地占用税。"
+    "仅核对第2条第2款。"
+    [.art2p2WaterFacilityExemption]
+
+@[legal_model] def art2p2Mapping : LegalModel.EnumerationMapping art2p2Model :=
+  art2p2Model.mapSingleExplicit
+    "占用耕地建设农田水利设施的，不缴纳耕地占用税。"
+    [.art2p2WaterFacilityExemption]
+
+@[norm_projection] def art2p2Projection : LegalModel.EnumerationProjection art2p2Model :=
+  art2p2Mapping.statement .exemption
+    "占用耕地建设农田水利设施的单位和个人"
+    (decode := art2p2Mapping.decodeExact
+      "不缴纳耕地占用税"
+      "占用耕地建设农田水利设施的，不缴纳耕地占用税。")
+    (prerequisites := ["占用耕地建设农田水利设施"])
+
+@[legal_model] def art2p3Model : LegalModel (List ExemptionsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_053", "2018-12-29"⟩ (.ordinary 2) "3"
+    "本法所称耕地，是指用于种植农作物的土地。").literalModel
+    "本法所称耕地，是指用于种植农作物的土地。"
+    "仅核对第2条第3款。"
+    [.art2p3FarmlandDefinition]
+
+@[legal_model] def art2p3Mapping : LegalModel.EnumerationMapping art2p3Model :=
+  art2p3Model.mapSingleExplicit
+    "本法所称耕地，是指用于种植农作物的土地。"
+    [.art2p3FarmlandDefinition]
+
+@[norm_projection] def art2p3Projection : LegalModel.EnumerationProjection art2p3Model :=
+  art2p3Mapping.statement .composition "本法"
+    (decode := art2p3Mapping.decodeExact
+      "界定耕地的法定概念为用于种植农作物的土地"
+      "本法所称耕地，是指用于种植农作物的土地。")
+    (territorialScope := some "耕地占用税征收范围")
+
+@[legal_model] def art6p1Model : LegalModel (List ExemptionsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_053", "2018-12-29"⟩ (.ordinary 6) "1"
+    "占用基本农田的，应当按照本法第四条第二款或者第五条确定的当地适用税额，加按百分之一百五十征收。").literalModel
+    "占用基本农田的，按当地适用税额加按百分之一百五十征收（上游 N 抽取未收载“本法第四条第二款或者第五条确定的”税额基准转致，该短语另作无投影字符映射）。"
+    "仅核对第6条第1款已被上游 N 抽取的条件与加征比率。"
+    [.art6p1BasicFarmlandCond, .art6p1BasicFarmlandSurcharge]
+
+@[legal_model] def art6p1Mapping : LegalModel.EnumerationMapping art6p1Model :=
+  art6p1Model.mapAtoms [
+    ("占用基本农田的", .art6p1BasicFarmlandCond),
+    ("当地适用税额，加按百分之一百五十征收", .art6p1BasicFarmlandSurcharge)]
+
+@[norm_projection] def art6p1Projection : LegalModel.EnumerationProjection art6p1Model :=
+  art6p1Mapping.statement .duty "占用基本农田的单位和个人"
+    (decode := fun text => do
+      guard (text == "按照当地适用税额加按百分之一百五十征收耕地占用税")
+      let a ← art6p1Mapping.decode "占用基本农田的"
+      let b ← art6p1Mapping.decode "当地适用税额，加按百分之一百五十征收"
+      return a ++ b)
+    (prerequisites := ["占用基本农田"])
+    (quantityConstraint := some "加按百分之一百五十征收")
+
+@[legal_model] def art6p1RateBasisRefModel : LegalModel (List ExemptionsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_053", "2018-12-29"⟩ (.ordinary 6) "1"
+    "应当按照本法第四条第二款或者第五条确定的").literalModel
+    "第6条第1款明示当地适用税额包含第4条第2款及第5条上调后的税额基准。"
+    "上游 N 结构化字段遗漏该跨条税额基准转致，仅保留原文逐字映射而不伪造投影。"
+    [.art6p1RateBasisCrossRef]
+
+@[legal_model] def art6p1RateBasisRefMapping :
+    LegalModel.EnumerationMapping art6p1RateBasisRefModel :=
+  art6p1RateBasisRefModel.mapSingleExplicit
+    "应当按照本法第四条第二款或者第五条确定的"
+    [.art6p1RateBasisCrossRef]
+
+@[norm_projection] def exemptCategoriesProjection :
+    LegalModel.EnumerationProjection exemptCategories :=
+  exemptCategoriesMapping.subject .exemption "免征耕地占用税"
+    (decode := exemptCategoriesMapping.decodeSplit "、")
+    (prerequisites := ["占用耕地"])
+
+@[legal_model] def art7p1Model : LegalModel (List ExemptionsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_053", "2018-12-29"⟩ (.ordinary 7) "1"
+    "军事设施、学校、幼儿园、社会福利机构、医疗机构占用耕地，免征耕地占用税。").literalModel
+    "五类公共及国防设施占用耕地免征耕地占用税。"
+    "仅核对第7条第1款。"
+    [.art7p1PublicFacilityExemption]
+
+@[legal_model] def art7p1Mapping : LegalModel.EnumerationMapping art7p1Model :=
+  art7p1Model.mapSingleExplicit
+    "军事设施、学校、幼儿园、社会福利机构、医疗机构占用耕地，免征耕地占用税。"
+    [.art7p1PublicFacilityExemption]
+
+@[norm_projection] def art7p1Projection : LegalModel.EnumerationProjection art7p1Model :=
+  art7p1Mapping.statement .exemption
+    "军事设施、学校、幼儿园、社会福利机构、医疗机构"
+    (decode := art7p1Mapping.decodeExact
+      "免征耕地占用税"
+      "军事设施、学校、幼儿园、社会福利机构、医疗机构占用耕地，免征耕地占用税。")
+    (prerequisites := ["占用耕地"])
+
+@[norm_projection] def reducedRateFacilitiesProjection :
+    LegalModel.EnumerationProjection reducedRateFacilities :=
+  reducedRateFacilitiesMapping.subject .exemption
+    "减按每平方米二元的税额征收耕地占用税"
+    (decode := reducedRateFacilitiesMapping.decodeSplit "、")
+    (prerequisites := ["占用耕地"])
+    (quantityConstraint := some "每平方米二元")
+
+@[legal_model] def art7p2Model : LegalModel (List ExemptionsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_053", "2018-12-29"⟩ (.ordinary 7) "2"
+    "铁路线路、公路线路、飞机场跑道、停机坪、港口、航道、水利工程占用耕地，减按每平方米二元的税额征收耕地占用税。").literalModel
+    "七类交通与水利设施占用耕地减按每平方米二元征收耕地占用税。"
+    "仅核对第7条第2款。"
+    [.art7p2TransportWaterReducedRate]
+
+@[legal_model] def art7p2Mapping : LegalModel.EnumerationMapping art7p2Model :=
+  art7p2Model.mapSingleExplicit
+    "铁路线路、公路线路、飞机场跑道、停机坪、港口、航道、水利工程占用耕地，减按每平方米二元的税额征收耕地占用税。"
+    [.art7p2TransportWaterReducedRate]
+
+@[norm_projection] def art7p2Projection : LegalModel.EnumerationProjection art7p2Model :=
+  art7p2Mapping.statement .exemption
+    "铁路线路、公路线路、飞机场跑道、停机坪、港口、航道、水利工程"
+    (decode := art7p2Mapping.decodeExact
+      "减按每平方米二元的税额征收耕地占用税"
+      "铁路线路、公路线路、飞机场跑道、停机坪、港口、航道、水利工程占用耕地，减按每平方米二元的税额征收耕地占用税。")
+    (prerequisites := ["占用耕地"])
+    (quantityConstraint := some "每平方米二元")
+
+@[legal_model] def art7p4Model : LegalModel (List ExemptionsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_053", "2018-12-29"⟩ (.ordinary 7) "4"
+    "农村烈士遗属、因公牺牲军人遗属、残疾军人以及符合农村最低生活保障条件的农村居民，在规定用地标准以内新建自用住宅，免征耕地占用税。").literalModel
+    "四类特定农村居民在规定用地标准以内新建自用住宅免征耕地占用税。"
+    "仅核对第7条第4款。"
+    [.art7p4SpecialRuralExemption]
+
+@[legal_model] def art7p4Mapping : LegalModel.EnumerationMapping art7p4Model :=
+  art7p4Model.mapSingleExplicit
+    "农村烈士遗属、因公牺牲军人遗属、残疾军人以及符合农村最低生活保障条件的农村居民，在规定用地标准以内新建自用住宅，免征耕地占用税。"
+    [.art7p4SpecialRuralExemption]
+
+@[norm_projection] def art7p4Projection : LegalModel.EnumerationProjection art7p4Model :=
+  art7p4Mapping.statement .exemption
+    "农村烈士遗属、因公牺牲军人遗属、残疾军人以及符合农村最低生活保障条件的农村居民"
+    (decode := art7p4Mapping.decodeExact
+      "免征耕地占用税"
+      "农村烈士遗属、因公牺牲军人遗属、残疾军人以及符合农村最低生活保障条件的农村居民，在规定用地标准以内新建自用住宅，免征耕地占用税。")
+    (prerequisites := ["在规定用地标准以内新建自用住宅"])
+
+@[legal_model] def art7p5Model : LegalModel (List ExemptionsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_053", "2018-12-29"⟩ (.ordinary 7) "5"
+    "根据国民经济和社会发展的需要，国务院可以规定免征或者减征耕地占用税的其他情形，报全国人民代表大会常务委员会备案。").literalModel
+    "国务院根据国民经济和社会发展需要可规定其他免征或者减征情形并报全国人大常委会备案。"
+    "仅核对第7条第5款。"
+    [.art7p5StateCouncilRelief]
+
+@[legal_model] def art7p5Mapping : LegalModel.EnumerationMapping art7p5Model :=
+  art7p5Model.mapSingleExplicit
+    "根据国民经济和社会发展的需要，国务院可以规定免征或者减征耕地占用税的其他情形，报全国人民代表大会常务委员会备案。"
+    [.art7p5StateCouncilRelief]
+
+@[norm_projection] def art7p5Projection : LegalModel.EnumerationProjection art7p5Model :=
+  art7p5Mapping.statement .authority "国务院"
+    (decode := art7p5Mapping.decodeExact
+      "规定免征或者减征耕地占用税的其他情形，报全国人民代表大会常务委员会备案"
+      "根据国民经济和社会发展的需要，国务院可以规定免征或者减征耕地占用税的其他情形，报全国人民代表大会常务委员会备案。")
+    (prerequisites := ["根据国民经济和社会发展的需要"])
+
+@[legal_model] def art11p1Model : LegalModel (List ExemptionsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_053", "2018-12-29"⟩ (.ordinary 11) "1"
+    "纳税人因建设项目施工或者地质勘查临时占用耕地，应当依照本法的规定缴纳耕地占用税。纳税人在批准临时占用耕地期满之日起一年内依法复垦，恢复种植条件的，全额退还已经缴纳的耕地占用税。").literalModel
+    "临时占用耕地应依法纳税，在批准期满之日起一年内依法复垦恢复种植条件的全额退还。"
+    "仅核对第11条第1款。"
+    [.art11p1TemporaryOccupationRefund]
+
+@[legal_model] def art11p1Mapping : LegalModel.EnumerationMapping art11p1Model :=
+  art11p1Model.mapSingleExplicit
+    "纳税人因建设项目施工或者地质勘查临时占用耕地，应当依照本法的规定缴纳耕地占用税。纳税人在批准临时占用耕地期满之日起一年内依法复垦，恢复种植条件的，全额退还已经缴纳的耕地占用税。"
+    [.art11p1TemporaryOccupationRefund]
+
+@[norm_projection] def art11p1Projection : LegalModel.EnumerationProjection art11p1Model :=
+  art11p1Mapping.statement .duty "纳税人"
+    (decode := art11p1Mapping.decodeExact
+      "缴纳耕地占用税；在批准临时占用耕地期满之日起一年内依法复垦，恢复种植条件的，全额退还已经缴纳的耕地占用税"
+      "纳税人因建设项目施工或者地质勘查临时占用耕地，应当依照本法的规定缴纳耕地占用税。纳税人在批准临时占用耕地期满之日起一年内依法复垦，恢复种植条件的，全额退还已经缴纳的耕地占用税。")
+    (prerequisites := ["因建设项目施工或者地质勘查临时占用耕地"])
+    (proceduralTiming := some "批准临时占用耕地期满之日起一年内")
+    (quantityConstraint := some "全额退还")
+
 /-! ## 回归断言 -/
 
 example : payableStatus.expected .established .established .negated =
     .established := rfl
 example : payableStatus.expected .established .established .established =
+    .negated := rfl
+example : (farmlandDefinition.expected .established .established).qualifiesAsFarmland =
+    .established := rfl
+example : (farmlandDefinition.expected .established .negated).qualifiesAsFarmland =
     .negated := rfl
 example : basicFarmlandCharge.expected (3 / 2) 1000 = some 2250 := by
   rw [basicFarmlandCharge_three_halves (3 / 2) 1000 (by grind) (by decide)]

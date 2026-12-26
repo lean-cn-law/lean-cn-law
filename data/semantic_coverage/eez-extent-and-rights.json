@@ -67,9 +67,69 @@
   },
   {
     "law_id": "cn_02_032",
+    "article": "2",
+    "module": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights",
+    "theorem": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights.overlappingDelimitation_established_iff"
+  },
+  {
+    "law_id": "cn_02_032",
+    "article": "2",
+    "module": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights",
+    "theorem": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights.overlappingDelimitation_negated_iff"
+  },
+  {
+    "law_id": "cn_02_032",
+    "article": "2",
+    "module": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights",
+    "theorem": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights.overlappingDelimitation_without_agreement_negated"
+  },
+  {
+    "law_id": "cn_02_032",
+    "article": "3",
+    "module": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights",
+    "theorem": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights.eezSovereignRight_established_iff"
+  },
+  {
+    "law_id": "cn_02_032",
+    "article": "3",
+    "module": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights",
+    "theorem": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights.eezSovereignRight_negated_iff"
+  },
+  {
+    "law_id": "cn_02_032",
     "article": "3",
     "module": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights",
     "theorem": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights.eezResourceKinds_count_nodup"
+  },
+  {
+    "law_id": "cn_02_032",
+    "article": "3",
+    "module": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights",
+    "theorem": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights.jurisdictionMatters_count_nodup"
+  },
+  {
+    "law_id": "cn_02_032",
+    "article": "3",
+    "module": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights",
+    "theorem": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights.zoneJurisdiction_iff"
+  },
+  {
+    "law_id": "cn_02_032",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights",
+    "theorem": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights.shelfSovereignRight_iff"
+  },
+  {
+    "law_id": "cn_02_032",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights",
+    "theorem": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights.shelfExclusiveDrillingRight_iff"
+  },
+  {
+    "law_id": "cn_02_032",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights",
+    "theorem": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights.shelf_non_resource_drilling_distinction"
   },
   {
     "law_id": "cn_02_032",
@@ -79,9 +139,9 @@
   },
   {
     "law_id": "cn_02_032",
-    "article": "3",
+    "article": "4",
     "module": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights",
-    "theorem": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights.jurisdictionMatters_count_nodup"
+    "theorem": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights.sedentarySpecies_iff"
   },
   {
     "law_id": "cn_02_032",
@@ -94,6 +154,24 @@
     "article": "6",
     "module": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights",
     "theorem": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights.managedSpecies_anadromous_mem"
+  },
+  {
+    "law_id": "cn_02_032",
+    "article": "6",
+    "module": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights",
+    "theorem": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights.speciesGovernance_authority_iff"
+  },
+  {
+    "law_id": "cn_02_032",
+    "article": "6",
+    "module": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights",
+    "theorem": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights.speciesGovernance_primaryInterest_iff"
+  },
+  {
+    "law_id": "cn_02_032",
+    "article": "6",
+    "module": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights",
+    "theorem": "CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights.anadromous_primary_interest_beyond_eez"
   },
   {
     "law_id": "cn_02_032",

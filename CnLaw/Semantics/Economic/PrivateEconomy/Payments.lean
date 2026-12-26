@@ -257,6 +257,22 @@ example :
      ((publicAccount.expected x.payer x.privateCreditor).and
        (barredReason.expected x.cited x.waiting x.agreed x.otherWaitWithoutAgreement)))⟩
 
+/-- 拒付拖延须有其他违反依据，或三类付款人之一欠付民营账款且援引任一禁用理由，等待类事由以合同无约定为限。 -/
+theorem payment_breach_status (x : Account) :
+    let covered := (FactStatus.any [x.payer .organ, x.payer .institution, x.payer .soe]).and x.privateCreditor
+    let barred := FactStatus.any [x.cited .personnel, x.cited .process,
+      (x.waiting .approval).and (x.agreed .approval).not,
+      (x.waiting .audit).and (x.agreed .audit).not, x.otherWaitWithoutAgreement]
+    (paymentBreach.expected x = .established ↔
+      x.refusedOrDelayed = .established ∧
+        (x.otherBreach = .established ∨ covered = .established ∧ barred = .established)) ∧
+    (paymentBreach.expected x = .negated ↔
+      x.refusedOrDelayed = .negated ∨
+        x.otherBreach = .negated ∧ (covered = .negated ∨ barred = .negated)) := by
+  simp [paymentBreach, publicAccount, barredReason, payers, grounds, waits, anyFact, FactStatus.any,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff, and_assoc, or_assoc]
+
 @[legal_model] def remedies : LegalModel (Account → Consequences) :=
   ⟨{ source := art73p1
      methods := [.literal, .systematic]

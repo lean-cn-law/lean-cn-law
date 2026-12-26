@@ -3431,19 +3431,6 @@ def report_article_coverage(
         verdict = full_article_conclusion(units,[r for r in mappings if r["key"][:4] == key],row["records"],
                                           [r for r in verified_mappings if r["key"][:4] == key],
                                           [r for r in intro_mappings if r["key"][:4] == key])
-        counts = Counter((f["path"], f["sourceTerm"]) for f in verdict.get("normExtractionReview", []))
-        for finding in verdict.get("normExtractionReview", []):
-            if finding["category"] != "normExtractionOmissionCandidate":
-                continue
-            identity = [key, finding["path"], finding["sourceTerm"]]
-            if counts[finding["path"], finding["sourceTerm"]] > 1:
-                identity.extend([finding["start"], finding["end"]])
-            finding_id = "norm-extraction-review:" + hashlib.sha256(
-                json.dumps(identity,ensure_ascii=False).encode()).hexdigest()
-            target = {"provision":{"law":{"registered":key[0]},"edition":key[1],
-                "article":{"base":key[2],"extension":key[3]},"paragraph":finding["path"]},
-                "revision":revision,"subject":{"verificationFinding":{"findingId":finding_id,"relatedReadingId":None}}}
-            print("REVIEW NORM EXTRACTION " + json.dumps({"reviewTarget":target,**finding},ensure_ascii=False))
         verdict = scoped_deferral_verdict(verdict, units, [
             (binding, approval) for binding, approval in approved.values()
             if [binding[k] for k in ("law","edition","article","suffix")] == key])
@@ -3465,6 +3452,22 @@ def report_article_coverage(
     )
     if len(conclusions) != count:
         raise ValueError("Incomplete machine conclusion output")
+    # Include cache hits, all tied to the revision being verified.
+    for conclusion in conclusions:
+        key = list(article_key(conclusion))
+        counts = Counter((f["path"], f["sourceTerm"]) for f in conclusion.get("normExtractionReview", []))
+        for finding in conclusion.get("normExtractionReview", []):
+            if finding["category"] != "normExtractionOmissionCandidate":
+                continue
+            identity = [key, finding["path"], finding["sourceTerm"]]
+            if counts[finding["path"], finding["sourceTerm"]] > 1:
+                identity.extend([finding["start"], finding["end"]])
+            finding_id = "norm-extraction-review:" + hashlib.sha256(
+                json.dumps(identity,ensure_ascii=False).encode()).hexdigest()
+            target = {"provision":{"law":{"registered":key[0]},"edition":key[1],
+                "article":{"base":key[2],"extension":key[3]},"paragraph":finding["path"]},
+                "revision":revision,"subject":{"verificationFinding":{"findingId":finding_id,"relatedReadingId":None}}}
+            print("REVIEW NORM EXTRACTION " + json.dumps({"reviewTarget":target,**finding},ensure_ascii=False))
     if conclusions_output:
         payload = {
             "schema": 1,

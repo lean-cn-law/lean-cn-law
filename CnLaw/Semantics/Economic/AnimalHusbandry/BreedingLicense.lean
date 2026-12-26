@@ -390,6 +390,17 @@ theorem decisionDeadline_otherBreedingStock_unspecified (d : Nat) :
           actionable.and seriousCircumstance
       | _ => .negated }
 
+/-- 无证经营须排除农户豁免，收缴限伪造变造，吊销另查行为类别和严重情节。 -/
+theorem art82Measures_status (v : LicenseViolation) (act exempt serious : FactStatus) :
+    art82Measures v act exempt serious =
+      match v with
+      | .unlicensedOperation =>
+        let due := act.and exempt.not
+        ⟨due, .negated, due, due, .negated⟩
+      | .forgeLicense | .alterLicense => ⟨act, act, act, act, .negated⟩
+      | _ => ⟨act, .negated, act, act, act.and serious⟩ := by
+  cases v <;> rfl
+
 @[legal_model] def art82MeasuresRule :
     LegalModel (LicenseViolation → FactStatus → FactStatus → FactStatus → Art82Measures) :=
   ⟨{ source := art82
@@ -550,6 +561,15 @@ theorem art82Fine_threshold_jump :
     confiscateStockAndProceeds := triggered
     fineDue := triggered
     revokeLicenseOrBusinessLicense := triggered.and seriousCircumstance }
+
+/-- 第31条后两项不触发本条，其余各项按销售事实和严重情节分别确定四项措施。 -/
+theorem art85Measures_status (item : ProhibitedSaleItem) (sale serious : FactStatus) :
+    art85Measures item sale serious =
+      match item with
+      | .missingRequiredDocuments | .unapprovedUnappraisedBreed =>
+        ⟨.negated, .negated, .negated, .negated⟩
+      | _ => ⟨sale, sale, sale, sale.and serious⟩ := by
+  cases item <;> cases sale <;> rfl
 
 @[legal_model] def art85MeasuresRule :
     LegalModel (ProhibitedSaleItem → FactStatus → FactStatus → Art85Measures) :=
