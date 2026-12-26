@@ -117,7 +117,12 @@ private def project (name : Lean.Name) (s : SentenceProjection) (kind : NKind) :
     let [guarantee, _, preserve] := predicate.children | none
     let [_, use] := guarantee.children | none
     let [_, species] := preserve.children | none
-    guard (preserve.value.cat.dependency == some .conj && qualified use && qualified species)
+    let [usePredicate] := use.children | none
+    let [resource, quality, action] := usePredicate.children | none
+    guard (preserve.value.cat.dependency == some .conj &&
+      resource.value.cat.dependency == some .obj &&
+      quality.value.cat.dependency == some .advmod &&
+      action.value.cat.linguistic == some (.lex .VERB) && qualified species)
     return ← simplePredication s kind
   guard (s.source == ban.reading.source)
   let [predicate, _] := s.tree.children | none
