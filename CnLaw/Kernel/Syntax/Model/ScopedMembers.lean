@@ -331,6 +331,26 @@ private def selectedAt? (itemPath : GornAddress) (selected : RoseTree (SelectedN
 private def sourceContains (outer inner : GornAddress) : Bool :=
   inner.take outer.depth == outer
 
+/-- A selected lexical occurrence must preserve the actual typed source
+payload, not merely the identity of another occurrence. Phrase-level
+bindings are not lexical selections. -/
+private def SourceBinding.matchesSelectedAt (binding : SourceBinding (Option CnLaw.Objects.ObjectId))
+    (tree : ClauseTree Component) (itemPath : GornAddress)
+    (selected : RoseTree (SelectedNode SourcePayloadBinding)) : Bool :=
+  match tree.subtreeAt binding.source with
+  | none => false
+  | some node =>
+    if node.value.terminal?.isNone then true else
+      (selectedAt? itemPath selected binding.source).any fun occurrence =>
+        occurrence.value.binding == some ⟨some binding.declaration, binding.value,
+          binding.referent, binding.meaning⟩
+
+private def SourceArgumentBinding.matchesSelectedAt (argument : SourceArgumentBinding)
+    (tree : ClauseTree Component) (itemPath : GornAddress)
+    (selected : RoseTree (SelectedNode SourcePayloadBinding)) : Bool :=
+  let bindings := argument.bindings ++ (argument.adposition.bind Prod.snd).toList
+  bindings.all fun binding => binding.matchesSelectedAt tree itemPath selected
+
 /-- Keep native syntactic core arguments. A true oblique theme/patient
 requires an independently typed semantic role on its actual adposition;
 a bare oblique alone does not manufacture a target. -/
@@ -363,8 +383,9 @@ private def ClauseTree.governedFrames? (tree : ClauseTree Component)
   guard (!frames.isEmpty)
   let actions ← frames.mapM fun frame => do
     let identity ← frame.predicate
-    let head ← selectedAt? itemPath selected frame.headSource
-    guard (head.value.binding.any (fun payload => payload.identity == some identity))
+    let head ← frame.headBinding
+    guard (head.matchesSelectedAt tree itemPath selected)
+    guard (frame.arguments.all (fun argument => argument.matchesSelectedAt tree itemPath selected))
     return (frame.headSource, identity)
   guard ((actions.map Prod.fst).eraseDups.length == actions.length)
   -- Coordinated lexical heads with the identical realized argument scope

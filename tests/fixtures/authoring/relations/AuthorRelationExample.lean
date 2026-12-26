@@ -157,7 +157,10 @@ formalized_article nativeAuthorityArticle retained_from .enacted2020 source 4 wh
           | PUNCT "a)"
           | VERB
             | VERB "approve" => model approveFirst : ObjectId := ⟨"example.approve"⟩ => { explanation := "" }
-            | NOUN "first" .obj => model targetFirst : ObjectId := ⟨"example.first"⟩ => { explanation := "" }
+            | NOUN .obj
+              | NOUN "first" => model targetFirst : ObjectId := ⟨"example.first"⟩ => { explanation := "" }
+              | CCONJ "and"
+              | NOUN "additional" .conj => model additionalTarget : ObjectId := ⟨"example.additional"⟩ => { explanation := "" }
           | CCONJ "and"
           | VERB .conj
             | NOUN "second" .obj => model targetSecond : ObjectId := ⟨"example.second"⟩ => { explanation := "" }
@@ -179,7 +182,8 @@ formalized_article nativeAuthorityArticle retained_from .enacted2020 source 4 wh
   match model.expected.items with
   | [("a)", .governed [first, second, third]), ("b)", .openClause basis _)] =>
     first.actions == [⟨"example.approve"⟩] && second.actions == first.actions &&
-    (first.target.values.filterMap (fun n => n.binding.bind (·.identity))) == [⟨"example.first"⟩] &&
+    (first.target.values.filterMap (fun n => n.binding.bind (·.identity))) ==
+      [⟨"example.first"⟩, ⟨"example.additional"⟩] &&
     (second.target.values.filterMap (fun n => n.binding.bind (·.identity))) == [⟨"example.second"⟩] &&
     third.actions == [⟨"example.amend"⟩] &&
     (third.target.values.filterMap (fun n => n.binding.bind (·.identity))) == [⟨"example.law"⟩] &&
@@ -200,6 +204,18 @@ formalized_article nativeAuthorityArticle retained_from .enacted2020 source 4 wh
   (ClauseTree.numberedGovernedItems? (mutate `targetSecond .obl) query.value).isNone &&
   (ClauseTree.numberedGovernedItems? (mutate `enumeration .amod) query.value).isNone &&
   (ClauseTree.numberedGovernedItems? (mutate `themeLaw .obj) query.value).isNone
+
+-- Even if a target still has another bound member, the native frame
+-- requires every actual member and the exact typed occurrence.
+#guard (nativeAuthority.items.queryAt .enacted2020).any fun query =>
+  let change := fun (alter : SourcePayloadBinding → Option SourcePayloadBinding) =>
+    { query.value with items := query.value.items.map fun (label, item) =>
+      (label, RoseTree.map (fun node =>
+        if node.binding.any (fun payload => payload.identity == some ⟨"example.additional"⟩) then
+          { node with binding := node.binding.bind alter } else node) item) }
+  (ClauseTree.numberedGovernedItems? query.tree (change (fun _ => none))).isNone &&
+  (ClauseTree.numberedGovernedItems? query.tree
+    (change (fun payload => some { payload with declaration := some `incorrectOccurrence }))).isNone
 
 end CnLaw.AuthorRelationExample
 

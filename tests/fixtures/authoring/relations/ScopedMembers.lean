@@ -355,3 +355,26 @@ private def sharedReferenceNominal (mode : AdjunctDistribution) (predicative : B
     (sharedReferenceNominal mode predicative).nominalArgumentBindings?.isNone
 #guard [false, true].all fun predicative =>
   (sharedReferenceNominal .distributive predicative true).nominalArgumentBindings?.isNone
+
+-- An explicitly marked unbound support verb is transparent to the same
+-- native predicate resolver. Do not infer this from the lexical spelling.
+private def supportPredicateFixture (boundSupport : Bool := false)
+    (wrongRole : Bool := false) :
+    ClauseTree CnLaw.LegalModel.ReviewTypeBinding :=
+  let bound := fun pos text name =>
+    (ClauseTree.writtenToken pos text).withObjectBinding (some (name, (⟨name.toString⟩ : CnLaw.Objects.ObjectId)))
+  let verb := ClauseTree.nativePhrase .VERB .projection
+  let support := if boundSupport then bound .VERB "perform" `independentSupport
+    else ClauseTree.writtenToken .VERB "perform"
+  let heads := verb [bound .VERB "modify" `change, ClauseTree.writtenToken .CCONJ "and",
+    (bound .VERB "supplement" `supplement).withDependency .conj]
+  verb [(bound .NOUN "law" `law).withDependency .obj,
+    support.withDependency (if wrongRole then .obj else .compound),
+    verb [(bound .ADV "partially" `partial).withDependency .advmod, heads]]
+
+#guard (supportPredicateFixture).predicateFramesAt? ⟨[]⟩ |>.any fun frames =>
+  frames.map (fun frame => (frame.headSource.toList, frame.predicate.map CnLaw.Objects.ObjectId.key,
+    (frame.memberBindingsAt? .obj).map (List.map (fun binding => binding.source.toList)))) ==
+      [([2,1,0], some "change", some [[0]]), ([2,1,2], some "supplement", some [[0]])]
+#guard (supportPredicateFixture true).predicateFramesAt? ⟨[]⟩ |>.isNone
+#guard (supportPredicateFixture false true).predicateFramesAt? ⟨[]⟩ |>.isNone

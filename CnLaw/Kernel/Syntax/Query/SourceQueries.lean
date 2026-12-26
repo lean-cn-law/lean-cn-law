@@ -596,7 +596,12 @@ private def ClauseTree.predicateProjectionLayers (origin : ClauseTree Component)
           if current.children.zipIdx.all (fun (sibling, i) =>
             i == index || (sibling.value.cat.dependency.any predicateArgumentRole) ||
               (sibling.children.isEmpty && sibling.value.cat.payloads.isEmpty && sibling.value.cat.fields.isEmpty &&
-                [some (.lex .PART), some (.lex .PUNCT)].contains sibling.value.cat.linguistic))
+                ([some (.lex .PART), some (.lex .PUNCT)].contains sibling.value.cat.linguistic ||
+                  -- An explicitly marked grammatical support verb carries
+                  -- the independently interpreted content projection, not
+                  -- another action. A bound lexical verb is never transparent.
+                  (sibling.value.cat.linguistic == some (.lex .VERB) &&
+                    sibling.value.cat.dependency == some .compound))))
           then (walk fuel next).map (fun (localPath, layer) => (⟨[index]⟩ * localPath, layer))
           else []
         | _ => []
