@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Interpretation
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.TimePeriod
@@ -1174,5 +1175,958 @@ theorem art71_misconduct_partition_no_gap (c : Bool) :
     (c = true → res = ⟨.established, .negated⟩) ∧
     (c = false → res = ⟨.negated, .established⟩) := by
   cases c <;> simp [art71OfficialMisconductLiability, FactStatus.ofBool, FactStatus.and, FactStatus.not]
+
+/-! ## NormVerify 规范映射与结构化对照投影 -/
+
+section NormVerifyProjections
+
+open CnLaw.LawSource CnLaw.LegalModel
+
+/-- 本模块 NormVerify 逐款结构化对照切面枚举。 -/
+@[legal_model, legal_non_action] inductive ProtectionNormClause where
+  | nvA56p1_0
+  | nvA57p1_0
+  | nvA57p1_1
+  | nvA57p1_2
+  | nvA57p1_3
+  | nvA57p1_4
+  | nvA57p1_5
+  | nvA57p1_6
+  | nvA57p1_7
+  | nvA58p1_0
+  | nvA59p1_0
+  | nvA59p2_0
+  | nvA59p3_0
+  | nvA59p3_1
+  | nvA60p1_0
+  | nvA60p1_1
+  | nvA60p2_0
+  | nvA60p2_1
+  | nvA60p2_2
+  | nvA60p2_3
+  | nvA60p2_4
+  | nvA60p3_0
+  | nvA60p3_1
+  | nvA61p1_0
+  | nvA61p1_1
+  | nvA62p1_0
+  | nvA62p1_1
+  | nvA62p1_2
+  | nvA62p1_3
+  | nvA62p1_4
+  | nvA62p2_0
+  | nvA62p3_0
+  | nvA62p3_1
+  | art63p1OrderText
+  | nvA63p1_1
+  | nvA63p1_2
+  | nvA63p2_0
+  | nvA63p2_1
+  | nvA63p3_0
+  | nvA63p4_0
+  | nvA63p5_0
+  | nvA64p1_0
+  | nvA64p1_1
+  | nvA64p2_0
+  | nvA65p1_0
+  | nvA66p1_0
+  | nvA67p1_0
+  | nvA67p2_0
+  | nvA67p3_0
+  | art68p1Item1Text
+  | art68p1Item2Text
+  | art68p1Item3Text
+  | nvA68p1_0
+  | nvA68p2_0
+  | nvA68p3_0
+  | nvA68p4_0
+  | nvA69p1_0
+  | nvA69p2_0
+  | nvA70p1_0
+  | nvA71p1_0
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvA56p1_0Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 56) "1" "注册商标的专用权，以核准注册的商标和核定使用的商品为限。").literalModel
+    "第 56 条第 1 款 NormVerify 逐款结构化对照模型（i_99[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_99[0]。"
+    [.nvA56p1_0]
+
+@[legal_model] def nvA56p1_0Mapping : EnumerationMapping nvA56p1_0Model :=
+  nvA56p1_0Model.mapSingleExplicit "注册商标的专用权，以核准注册的商标和核定使用的商品为限。" [.nvA56p1_0]
+
+@[norm_projection] def nvA56p1_0Projection : EnumerationProjection nvA56p1_0Model :=
+  EnumerationProjection.statement .composition "注册商标专用权"
+    (nvA56p1_0Mapping.decodeExact "以核准注册的商标和核定使用的商品为限" "注册商标的专用权，以核准注册的商标和核定使用的商品为限。")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA57p1_0Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 57) "1" "有下列行为之一的，均属侵犯注册商标专用权：").literalModel
+    "第 57 条第 1 款 NormVerify 逐款结构化对照模型（i_100[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_100[0]。"
+    [.nvA57p1_0]
+
+@[legal_model] def nvA57p1_0Mapping : EnumerationMapping nvA57p1_0Model :=
+  nvA57p1_0Model.mapSingleExplicit "有下列行为之一的，均属侵犯注册商标专用权：" [.nvA57p1_0]
+
+@[norm_projection] def nvA57p1_0Projection : EnumerationProjection nvA57p1_0Model :=
+  EnumerationProjection.statement .composition "任何主体"
+    (nvA57p1_0Mapping.decodeExact "有下列行为之一的，均属侵犯注册商标专用权" "有下列行为之一的，均属侵犯注册商标专用权：")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA57p1_1Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 57) "1.1" "（一）未经商标注册人的许可，在同一种商品上使用与其注册商标相同的商标的；").literalModel
+    "第 57 条第 1 款 NormVerify 逐款结构化对照模型（i_100[1]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_100[1]。"
+    [.nvA57p1_1]
+
+@[legal_model] def nvA57p1_1Mapping : EnumerationMapping nvA57p1_1Model :=
+  nvA57p1_1Model.mapSingleExplicit "（一）未经商标注册人的许可，在同一种商品上使用与其注册商标相同的商标的；" [.nvA57p1_1]
+
+@[norm_projection] def nvA57p1_1Projection : EnumerationProjection nvA57p1_1Model :=
+  EnumerationProjection.statement .prohibition "任何主体"
+    (nvA57p1_1Mapping.decodeExact "未经商标注册人的许可，在同一种商品上使用与其注册商标相同的商标" "（一）未经商标注册人的许可，在同一种商品上使用与其注册商标相同的商标的；")
+    (prerequisites := ["未经商标注册人的许可"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA57p1_2Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 57) "1.2" "（二）未经商标注册人的许可，在同一种商品上使用与其注册商标近似的商标，或者在类似商品上使用与其注册商标相同或者近似的商标，容易导致混淆的；").literalModel
+    "第 57 条第 1 款 NormVerify 逐款结构化对照模型（i_100[2]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_100[2]。"
+    [.nvA57p1_2]
+
+@[legal_model] def nvA57p1_2Mapping : EnumerationMapping nvA57p1_2Model :=
+  nvA57p1_2Model.mapSingleExplicit "（二）未经商标注册人的许可，在同一种商品上使用与其注册商标近似的商标，或者在类似商品上使用与其注册商标相同或者近似的商标，容易导致混淆的；" [.nvA57p1_2]
+
+@[norm_projection] def nvA57p1_2Projection : EnumerationProjection nvA57p1_2Model :=
+  EnumerationProjection.statement .prohibition "任何主体"
+    (nvA57p1_2Mapping.decodeExact "未经商标注册人的许可，在同一种商品上使用与其注册商标近似的商标，或者在类似商品上使用与其注册商标相同或者近似的商标，容易导致混淆" "（二）未经商标注册人的许可，在同一种商品上使用与其注册商标近似的商标，或者在类似商品上使用与其注册商标相同或者近似的商标，容易导致混淆的；")
+    (prerequisites := ["未经商标注册人的许可", "容易导致混淆"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA57p1_3Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 57) "1.3" "（三）销售侵犯注册商标专用权的商品的；").literalModel
+    "第 57 条第 1 款 NormVerify 逐款结构化对照模型（i_100[3]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_100[3]。"
+    [.nvA57p1_3]
+
+@[legal_model] def nvA57p1_3Mapping : EnumerationMapping nvA57p1_3Model :=
+  nvA57p1_3Model.mapSingleExplicit "（三）销售侵犯注册商标专用权的商品的；" [.nvA57p1_3]
+
+@[norm_projection] def nvA57p1_3Projection : EnumerationProjection nvA57p1_3Model :=
+  EnumerationProjection.statement .prohibition "任何主体"
+    (nvA57p1_3Mapping.decodeExact "销售侵犯注册商标专用权的商品" "（三）销售侵犯注册商标专用权的商品的；")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA57p1_4Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 57) "1.4" "（四）伪造、擅自制造他人注册商标标识或者销售伪造、擅自制造的注册商标标识的；").literalModel
+    "第 57 条第 1 款 NormVerify 逐款结构化对照模型（i_100[4]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_100[4]。"
+    [.nvA57p1_4]
+
+@[legal_model] def nvA57p1_4Mapping : EnumerationMapping nvA57p1_4Model :=
+  nvA57p1_4Model.mapSingleExplicit "（四）伪造、擅自制造他人注册商标标识或者销售伪造、擅自制造的注册商标标识的；" [.nvA57p1_4]
+
+@[norm_projection] def nvA57p1_4Projection : EnumerationProjection nvA57p1_4Model :=
+  EnumerationProjection.statement .prohibition "任何主体"
+    (nvA57p1_4Mapping.decodeExact "伪造、擅自制造他人注册商标标识或者销售伪造、擅自制造的注册商标标识" "（四）伪造、擅自制造他人注册商标标识或者销售伪造、擅自制造的注册商标标识的；")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA57p1_5Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 57) "1.5" "（五）未经商标注册人同意，更换其注册商标并将该更换商标的商品又投入市场的；").literalModel
+    "第 57 条第 1 款 NormVerify 逐款结构化对照模型（i_100[5]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_100[5]。"
+    [.nvA57p1_5]
+
+@[legal_model] def nvA57p1_5Mapping : EnumerationMapping nvA57p1_5Model :=
+  nvA57p1_5Model.mapSingleExplicit "（五）未经商标注册人同意，更换其注册商标并将该更换商标的商品又投入市场的；" [.nvA57p1_5]
+
+@[norm_projection] def nvA57p1_5Projection : EnumerationProjection nvA57p1_5Model :=
+  EnumerationProjection.statement .prohibition "任何主体"
+    (nvA57p1_5Mapping.decodeExact "未经商标注册人同意，更换其注册商标并将该更换商标的商品又投入市场" "（五）未经商标注册人同意，更换其注册商标并将该更换商标的商品又投入市场的；")
+    (prerequisites := ["未经商标注册人同意"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA57p1_6Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 57) "1.6" "（六）故意为侵犯他人商标专用权行为提供便利条件，帮助他人实施侵犯商标专用权行为的；").literalModel
+    "第 57 条第 1 款 NormVerify 逐款结构化对照模型（i_100[6]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_100[6]。"
+    [.nvA57p1_6]
+
+@[legal_model] def nvA57p1_6Mapping : EnumerationMapping nvA57p1_6Model :=
+  nvA57p1_6Model.mapSingleExplicit "（六）故意为侵犯他人商标专用权行为提供便利条件，帮助他人实施侵犯商标专用权行为的；" [.nvA57p1_6]
+
+@[norm_projection] def nvA57p1_6Projection : EnumerationProjection nvA57p1_6Model :=
+  EnumerationProjection.statement .prohibition "任何主体"
+    (nvA57p1_6Mapping.decodeExact "故意为侵犯他人商标专用权行为提供便利条件，帮助他人实施侵犯商标专用权行为" "（六）故意为侵犯他人商标专用权行为提供便利条件，帮助他人实施侵犯商标专用权行为的；")
+    (prerequisites := ["故意"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA57p1_7Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 57) "1.7" "（七）给他人的注册商标专用权造成其他损害的。").literalModel
+    "第 57 条第 1 款 NormVerify 逐款结构化对照模型（i_100[7]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_100[7]。"
+    [.nvA57p1_7]
+
+@[legal_model] def nvA57p1_7Mapping : EnumerationMapping nvA57p1_7Model :=
+  nvA57p1_7Model.mapSingleExplicit "（七）给他人的注册商标专用权造成其他损害的。" [.nvA57p1_7]
+
+@[norm_projection] def nvA57p1_7Projection : EnumerationProjection nvA57p1_7Model :=
+  EnumerationProjection.statement .prohibition "任何主体"
+    (nvA57p1_7Mapping.decodeExact "给他人的注册商标专用权造成其他损害" "（七）给他人的注册商标专用权造成其他损害的。")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA58p1_0Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 58) "1" "将他人注册商标、未注册的驰名商标作为企业名称中的字号使用，误导公众，构成不正当竞争行为的，依照《中华人民共和国反不正当竞争法》处理。").literalModel
+    "第 58 条第 1 款 NormVerify 逐款结构化对照模型（i_101[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_101[0]。"
+    [.nvA58p1_0]
+
+@[legal_model] def nvA58p1_0Mapping : EnumerationMapping nvA58p1_0Model :=
+  nvA58p1_0Model.mapSingleExplicit "将他人注册商标、未注册的驰名商标作为企业名称中的字号使用，误导公众，构成不正当竞争行为的，依照《中华人民共和国反不正当竞争法》处理。" [.nvA58p1_0]
+
+@[norm_projection] def nvA58p1_0Projection : EnumerationProjection nvA58p1_0Model :=
+  EnumerationProjection.statement .other "将他人注册商标、未注册的驰名商标作为企业名称中的字号使用，误导公众，构成不正当竞争行为的"
+    (nvA58p1_0Mapping.decodeExact "依照《中华人民共和国反不正当竞争法》处理" "将他人注册商标、未注册的驰名商标作为企业名称中的字号使用，误导公众，构成不正当竞争行为的，依照《中华人民共和国反不正当竞争法》处理。")
+    (prerequisites := ["将他人注册商标、未注册的驰名商标作为企业名称中的字号使用", "误导公众", "构成不正当竞争行为"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA59p1_0Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 59) "1" "注册商标中含有的本商品的通用名称、图形、型号，或者直接表示商品的质量、主要原料、功能、用途、重量、数量及其他特点，或者含有的地名，注册商标专用权人无权禁止他人正当使用。").literalModel
+    "第 59 条第 1 款 NormVerify 逐款结构化对照模型（i_102[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_102[0]。"
+    [.nvA59p1_0]
+
+@[legal_model] def nvA59p1_0Mapping : EnumerationMapping nvA59p1_0Model :=
+  nvA59p1_0Model.mapSingleExplicit "注册商标中含有的本商品的通用名称、图形、型号，或者直接表示商品的质量、主要原料、功能、用途、重量、数量及其他特点，或者含有的地名，注册商标专用权人无权禁止他人正当使用。" [.nvA59p1_0]
+
+@[norm_projection] def nvA59p1_0Projection : EnumerationProjection nvA59p1_0Model :=
+  EnumerationProjection.statement .exemption "注册商标专用权人"
+    (nvA59p1_0Mapping.decodeExact "无权禁止他人正当使用" "注册商标中含有的本商品的通用名称、图形、型号，或者直接表示商品的质量、主要原料、功能、用途、重量、数量及其他特点，或者含有的地名，注册商标专用权人无权禁止他人正当使用。")
+    (prerequisites := ["注册商标中含有本商品的通用名称、图形、型号，或者直接表示商品的质量、主要原料、功能、用途、重量、数量及其他特点，或者含有的地名"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA59p2_0Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 59) "2" "三维标志注册商标中含有的商品自身的性质产生的形状、为获得技术效果而需有的商品形状或者使商品具有实质性价值的形状，注册商标专用权人无权禁止他人正当使用。").literalModel
+    "第 59 条第 2 款 NormVerify 逐款结构化对照模型（i_103[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_103[0]。"
+    [.nvA59p2_0]
+
+@[legal_model] def nvA59p2_0Mapping : EnumerationMapping nvA59p2_0Model :=
+  nvA59p2_0Model.mapSingleExplicit "三维标志注册商标中含有的商品自身的性质产生的形状、为获得技术效果而需有的商品形状或者使商品具有实质性价值的形状，注册商标专用权人无权禁止他人正当使用。" [.nvA59p2_0]
+
+@[norm_projection] def nvA59p2_0Projection : EnumerationProjection nvA59p2_0Model :=
+  EnumerationProjection.statement .exemption "注册商标专用权人"
+    (nvA59p2_0Mapping.decodeExact "无权禁止他人正当使用" "三维标志注册商标中含有的商品自身的性质产生的形状、为获得技术效果而需有的商品形状或者使商品具有实质性价值的形状，注册商标专用权人无权禁止他人正当使用。")
+    (prerequisites := ["三维标志注册商标中含有的商品自身的性质产生的形状、为获得技术效果而需有的商品形状或者使商品具有实质性价值的形状"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA59p3_0Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 59) "3" "商标注册人申请商标注册前，他人已经在同一种商品或者类似商品上先于商标注册人使用与注册商标相同或者近似并有一定影响的商标的，注册商标专用权人无权禁止该使用人在原使用范围内继续使用该商标").literalModel
+    "第 59 条第 3 款 NormVerify 逐款结构化对照模型（i_104[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_104[0]。"
+    [.nvA59p3_0]
+
+@[legal_model] def nvA59p3_0Mapping : EnumerationMapping nvA59p3_0Model :=
+  nvA59p3_0Model.mapSingleExplicit "商标注册人申请商标注册前，他人已经在同一种商品或者类似商品上先于商标注册人使用与注册商标相同或者近似并有一定影响的商标的，注册商标专用权人无权禁止该使用人在原使用范围内继续使用该商标" [.nvA59p3_0]
+
+@[norm_projection] def nvA59p3_0Projection : EnumerationProjection nvA59p3_0Model :=
+  EnumerationProjection.statement .exemption "注册商标专用权人"
+    (nvA59p3_0Mapping.decodeExact "无权禁止该使用人在原使用范围内继续使用该商标" "商标注册人申请商标注册前，他人已经在同一种商品或者类似商品上先于商标注册人使用与注册商标相同或者近似并有一定影响的商标的，注册商标专用权人无权禁止该使用人在原使用范围内继续使用该商标")
+    (prerequisites := ["商标注册人申请商标注册前，他人已经在同一种商品或者类似商品上先于商标注册人使用与注册商标相同或者近似并有一定影响的商标"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA59p3_1Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 59) "3" "但可以要求其附加适当区别标识。").literalModel
+    "第 59 条第 3 款 NormVerify 逐款结构化对照模型（i_104[1]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_104[1]。"
+    [.nvA59p3_1]
+
+@[legal_model] def nvA59p3_1Mapping : EnumerationMapping nvA59p3_1Model :=
+  nvA59p3_1Model.mapSingleExplicit "但可以要求其附加适当区别标识。" [.nvA59p3_1]
+
+@[norm_projection] def nvA59p3_1Projection : EnumerationProjection nvA59p3_1Model :=
+  EnumerationProjection.statement .right "注册商标专用权人"
+    (nvA59p3_1Mapping.decodeExact "可以要求其附加适当区别标识" "但可以要求其附加适当区别标识。")
+    (prerequisites := ["他人已经在同一种商品或者类似商品上先于商标注册人使用与注册商标相同或者近似并有一定影响的商标"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA60p1_0Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 60) "1" "有本法第五十七条所列侵犯注册商标专用权行为之一，引起纠纷的，由当事人协商解决；").literalModel
+    "第 60 条第 1 款 NormVerify 逐款结构化对照模型（i_105[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_105[0]。"
+    [.nvA60p1_0]
+
+@[legal_model] def nvA60p1_0Mapping : EnumerationMapping nvA60p1_0Model :=
+  nvA60p1_0Model.mapSingleExplicit "有本法第五十七条所列侵犯注册商标专用权行为之一，引起纠纷的，由当事人协商解决；" [.nvA60p1_0]
+
+@[norm_projection] def nvA60p1_0Projection : EnumerationProjection nvA60p1_0Model :=
+  EnumerationProjection.statement .permission "当事人"
+    (nvA60p1_0Mapping.decodeExact "协商解决" "有本法第五十七条所列侵犯注册商标专用权行为之一，引起纠纷的，由当事人协商解决；")
+    (prerequisites := ["有本法第五十七条所列侵犯注册商标专用权行为之一，引起纠纷"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA60p1_1Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 60) "1" "不愿协商或者协商不成的，商标注册人或者利害关系人可以向人民法院起诉，也可以请求工商行政管理部门处理。").literalModel
+    "第 60 条第 1 款 NormVerify 逐款结构化对照模型（i_105[1]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_105[1]。"
+    [.nvA60p1_1]
+
+@[legal_model] def nvA60p1_1Mapping : EnumerationMapping nvA60p1_1Model :=
+  nvA60p1_1Model.mapSingleExplicit "不愿协商或者协商不成的，商标注册人或者利害关系人可以向人民法院起诉，也可以请求工商行政管理部门处理。" [.nvA60p1_1]
+
+@[norm_projection] def nvA60p1_1Projection : EnumerationProjection nvA60p1_1Model :=
+  EnumerationProjection.statement .right "商标注册人或者利害关系人"
+    (nvA60p1_1Mapping.decodeExact "向人民法院起诉，也可以请求工商行政管理部门处理" "不愿协商或者协商不成的，商标注册人或者利害关系人可以向人民法院起诉，也可以请求工商行政管理部门处理。")
+    (prerequisites := ["不愿协商或者协商不成"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA60p2_0Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 60) "2" "工商行政管理部门处理时，认定侵权行为成立的，责令立即停止侵权行为，没收、销毁侵权商品和主要用于制造侵权商品、伪造注册商标标识的工具").literalModel
+    "第 60 条第 2 款 NormVerify 逐款结构化对照模型（i_106[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_106[0]。"
+    [.nvA60p2_0]
+
+@[legal_model] def nvA60p2_0Mapping : EnumerationMapping nvA60p2_0Model :=
+  nvA60p2_0Model.mapSingleExplicit "工商行政管理部门处理时，认定侵权行为成立的，责令立即停止侵权行为，没收、销毁侵权商品和主要用于制造侵权商品、伪造注册商标标识的工具" [.nvA60p2_0]
+
+@[norm_projection] def nvA60p2_0Projection : EnumerationProjection nvA60p2_0Model :=
+  EnumerationProjection.statement .authority "工商行政管理部门"
+    (nvA60p2_0Mapping.decodeExact "责令立即停止侵权行为，没收、销毁侵权商品和主要用于制造侵权商品、伪造注册商标标识的工具" "工商行政管理部门处理时，认定侵权行为成立的，责令立即停止侵权行为，没收、销毁侵权商品和主要用于制造侵权商品、伪造注册商标标识的工具")
+    (prerequisites := ["认定侵权行为成立"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA60p2_1Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 60) "2" "违法经营额五万元以上的，可以处违法经营额五倍以下的罚款").literalModel
+    "第 60 条第 2 款 NormVerify 逐款结构化对照模型（i_106[1]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_106[1]。"
+    [.nvA60p2_1]
+
+@[legal_model] def nvA60p2_1Mapping : EnumerationMapping nvA60p2_1Model :=
+  nvA60p2_1Model.mapSingleExplicit "违法经营额五万元以上的，可以处违法经营额五倍以下的罚款" [.nvA60p2_1]
+
+@[norm_projection] def nvA60p2_1Projection : EnumerationProjection nvA60p2_1Model :=
+  EnumerationProjection.statement .penalty "工商行政管理部门"
+    (nvA60p2_1Mapping.decodeExact "可以处违法经营额五倍以下的罚款" "违法经营额五万元以上的，可以处违法经营额五倍以下的罚款")
+    (prerequisites := ["认定侵权行为成立", "违法经营额五万元以上"])
+    (quantityConstraint := some "违法经营额五倍以下")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA60p2_2Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 60) "2" "没有违法经营额或者违法经营额不足五万元的，可以处二十五万元以下的罚款。").literalModel
+    "第 60 条第 2 款 NormVerify 逐款结构化对照模型（i_106[2]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_106[2]。"
+    [.nvA60p2_2]
+
+@[legal_model] def nvA60p2_2Mapping : EnumerationMapping nvA60p2_2Model :=
+  nvA60p2_2Model.mapSingleExplicit "没有违法经营额或者违法经营额不足五万元的，可以处二十五万元以下的罚款。" [.nvA60p2_2]
+
+@[norm_projection] def nvA60p2_2Projection : EnumerationProjection nvA60p2_2Model :=
+  EnumerationProjection.statement .penalty "工商行政管理部门"
+    (nvA60p2_2Mapping.decodeExact "可以处二十五万元以下的罚款" "没有违法经营额或者违法经营额不足五万元的，可以处二十五万元以下的罚款。")
+    (prerequisites := ["认定侵权行为成立", "没有违法经营额或者违法经营额不足五万元"])
+    (quantityConstraint := some "二十五万元以下")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA60p2_3Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 60) "2" "对五年内实施两次以上商标侵权行为或者有其他严重情节的，应当从重处罚。").literalModel
+    "第 60 条第 2 款 NormVerify 逐款结构化对照模型（i_106[3]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_106[3]。"
+    [.nvA60p2_3]
+
+@[legal_model] def nvA60p2_3Mapping : EnumerationMapping nvA60p2_3Model :=
+  nvA60p2_3Model.mapSingleExplicit "对五年内实施两次以上商标侵权行为或者有其他严重情节的，应当从重处罚。" [.nvA60p2_3]
+
+@[norm_projection] def nvA60p2_3Projection : EnumerationProjection nvA60p2_3Model :=
+  EnumerationProjection.statement .penalty "工商行政管理部门"
+    (nvA60p2_3Mapping.decodeExact "应当从重处罚" "对五年内实施两次以上商标侵权行为或者有其他严重情节的，应当从重处罚。")
+    (prerequisites := ["五年内实施两次以上商标侵权行为或者有其他严重情节"])
+    (proceduralTiming := some "五年内")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA60p2_4Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 60) "2" "销售不知道是侵犯注册商标专用权的商品，能证明该商品是自己合法取得并说明提供者的，由工商行政管理部门责令停止销售。").literalModel
+    "第 60 条第 2 款 NormVerify 逐款结构化对照模型（i_106[4]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_106[4]。"
+    [.nvA60p2_4]
+
+@[legal_model] def nvA60p2_4Mapping : EnumerationMapping nvA60p2_4Model :=
+  nvA60p2_4Model.mapSingleExplicit "销售不知道是侵犯注册商标专用权的商品，能证明该商品是自己合法取得并说明提供者的，由工商行政管理部门责令停止销售。" [.nvA60p2_4]
+
+@[norm_projection] def nvA60p2_4Projection : EnumerationProjection nvA60p2_4Model :=
+  EnumerationProjection.statement .exemption "销售者"
+    (nvA60p2_4Mapping.decodeExact "由工商行政管理部门责令停止销售" "销售不知道是侵犯注册商标专用权的商品，能证明该商品是自己合法取得并说明提供者的，由工商行政管理部门责令停止销售。")
+    (prerequisites := ["销售不知道是侵犯注册商标专用权的商品，能证明该商品是自己合法取得并说明提供者"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA60p3_0Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 60) "3" "对侵犯商标专用权的赔偿数额的争议，当事人可以请求进行处理的工商行政管理部门调解，也可以依照《中华人民共和国民事诉讼法》向人民法院起诉。").literalModel
+    "第 60 条第 3 款 NormVerify 逐款结构化对照模型（i_107[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_107[0]。"
+    [.nvA60p3_0]
+
+@[legal_model] def nvA60p3_0Mapping : EnumerationMapping nvA60p3_0Model :=
+  nvA60p3_0Model.mapSingleExplicit "对侵犯商标专用权的赔偿数额的争议，当事人可以请求进行处理的工商行政管理部门调解，也可以依照《中华人民共和国民事诉讼法》向人民法院起诉。" [.nvA60p3_0]
+
+@[norm_projection] def nvA60p3_0Projection : EnumerationProjection nvA60p3_0Model :=
+  EnumerationProjection.statement .right "当事人"
+    (nvA60p3_0Mapping.decodeExact "请求进行处理的工商行政管理部门调解，也可以依照《中华人民共和国民事诉讼法》向人民法院起诉" "对侵犯商标专用权的赔偿数额的争议，当事人可以请求进行处理的工商行政管理部门调解，也可以依照《中华人民共和国民事诉讼法》向人民法院起诉。")
+    (prerequisites := ["对侵犯商标专用权的赔偿数额的争议"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA60p3_1Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 60) "3" "经工商行政管理部门调解，当事人未达成协议或者调解书生效后不履行的，当事人可以依照《中华人民共和国民事诉讼法》向人民法院起诉。").literalModel
+    "第 60 条第 3 款 NormVerify 逐款结构化对照模型（i_107[1]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_107[1]。"
+    [.nvA60p3_1]
+
+@[legal_model] def nvA60p3_1Mapping : EnumerationMapping nvA60p3_1Model :=
+  nvA60p3_1Model.mapSingleExplicit "经工商行政管理部门调解，当事人未达成协议或者调解书生效后不履行的，当事人可以依照《中华人民共和国民事诉讼法》向人民法院起诉。" [.nvA60p3_1]
+
+@[norm_projection] def nvA60p3_1Projection : EnumerationProjection nvA60p3_1Model :=
+  EnumerationProjection.statement .right "当事人"
+    (nvA60p3_1Mapping.decodeExact "依照《中华人民共和国民事诉讼法》向人民法院起诉" "经工商行政管理部门调解，当事人未达成协议或者调解书生效后不履行的，当事人可以依照《中华人民共和国民事诉讼法》向人民法院起诉。")
+    (prerequisites := ["经工商行政管理部门调解，当事人未达成协议或者调解书生效后不履行"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA61p1_0Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 61) "1" "对侵犯注册商标专用权的行为，工商行政管理部门有权依法查处").literalModel
+    "第 61 条第 1 款 NormVerify 逐款结构化对照模型（i_108[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_108[0]。"
+    [.nvA61p1_0]
+
+@[legal_model] def nvA61p1_0Mapping : EnumerationMapping nvA61p1_0Model :=
+  nvA61p1_0Model.mapSingleExplicit "对侵犯注册商标专用权的行为，工商行政管理部门有权依法查处" [.nvA61p1_0]
+
+@[norm_projection] def nvA61p1_0Projection : EnumerationProjection nvA61p1_0Model :=
+  EnumerationProjection.statement .authority "工商行政管理部门"
+    (nvA61p1_0Mapping.decodeExact "对侵犯注册商标专用权的行为依法查处" "对侵犯注册商标专用权的行为，工商行政管理部门有权依法查处")
+    (prerequisites := ["对侵犯注册商标专用权的行为"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA61p1_1Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 61) "1" "涉嫌犯罪的，应当及时移送司法机关依法处理。").literalModel
+    "第 61 条第 1 款 NormVerify 逐款结构化对照模型（i_108[1]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_108[1]。"
+    [.nvA61p1_1]
+
+@[legal_model] def nvA61p1_1Mapping : EnumerationMapping nvA61p1_1Model :=
+  nvA61p1_1Model.mapSingleExplicit "涉嫌犯罪的，应当及时移送司法机关依法处理。" [.nvA61p1_1]
+
+@[norm_projection] def nvA61p1_1Projection : EnumerationProjection nvA61p1_1Model :=
+  EnumerationProjection.statement .duty "工商行政管理部门"
+    (nvA61p1_1Mapping.decodeExact "将涉嫌犯罪的案件及时移送司法机关依法处理" "涉嫌犯罪的，应当及时移送司法机关依法处理。")
+    (prerequisites := ["涉嫌犯罪"])
+    (proceduralTiming := some "及时")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA62p1_0Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 62) "1" "县级以上工商行政管理部门根据已经取得的违法嫌疑证据或者举报，对涉嫌侵犯他人注册商标专用权的行为进行查处时，可以行使下列职权：").literalModel
+    "第 62 条第 1 款 NormVerify 逐款结构化对照模型（i_109[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_109[0]。"
+    [.nvA62p1_0]
+
+@[legal_model] def nvA62p1_0Mapping : EnumerationMapping nvA62p1_0Model :=
+  nvA62p1_0Model.mapSingleExplicit "县级以上工商行政管理部门根据已经取得的违法嫌疑证据或者举报，对涉嫌侵犯他人注册商标专用权的行为进行查处时，可以行使下列职权：" [.nvA62p1_0]
+
+@[norm_projection] def nvA62p1_0Projection : EnumerationProjection nvA62p1_0Model :=
+  EnumerationProjection.statement .authority "县级以上工商行政管理部门"
+    (nvA62p1_0Mapping.decodeExact "对涉嫌侵犯他人注册商标专用权的行为进行查处时行使法定职权" "县级以上工商行政管理部门根据已经取得的违法嫌疑证据或者举报，对涉嫌侵犯他人注册商标专用权的行为进行查处时，可以行使下列职权：")
+    (prerequisites := ["根据已经取得的违法嫌疑证据或者举报", "对涉嫌侵犯他人注册商标专用权的行为进行查处时"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA62p1_1Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 62) "1.1" "（一）询问有关当事人，调查与侵犯他人注册商标专用权有关的情况；").literalModel
+    "第 62 条第 1 款 NormVerify 逐款结构化对照模型（i_109[1]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_109[1]。"
+    [.nvA62p1_1]
+
+@[legal_model] def nvA62p1_1Mapping : EnumerationMapping nvA62p1_1Model :=
+  nvA62p1_1Model.mapSingleExplicit "（一）询问有关当事人，调查与侵犯他人注册商标专用权有关的情况；" [.nvA62p1_1]
+
+@[norm_projection] def nvA62p1_1Projection : EnumerationProjection nvA62p1_1Model :=
+  EnumerationProjection.statement .authority "县级以上工商行政管理部门"
+    (nvA62p1_1Mapping.decodeExact "询问有关当事人，调查与侵犯他人注册商标专用权有关的情况" "（一）询问有关当事人，调查与侵犯他人注册商标专用权有关的情况；")
+    (prerequisites := ["行使查处职权时"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA62p1_2Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 62) "1.2" "（二）查阅、复制当事人与侵权活动有关的合同、发票、账簿以及其他有关资料；").literalModel
+    "第 62 条第 1 款 NormVerify 逐款结构化对照模型（i_109[2]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_109[2]。"
+    [.nvA62p1_2]
+
+@[legal_model] def nvA62p1_2Mapping : EnumerationMapping nvA62p1_2Model :=
+  nvA62p1_2Model.mapSingleExplicit "（二）查阅、复制当事人与侵权活动有关的合同、发票、账簿以及其他有关资料；" [.nvA62p1_2]
+
+@[norm_projection] def nvA62p1_2Projection : EnumerationProjection nvA62p1_2Model :=
+  EnumerationProjection.statement .authority "县级以上工商行政管理部门"
+    (nvA62p1_2Mapping.decodeExact "查阅、复制当事人与侵权活动有关的合同、发票、账簿以及其他有关资料" "（二）查阅、复制当事人与侵权活动有关的合同、发票、账簿以及其他有关资料；")
+    (prerequisites := ["行使查处职权时"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA62p1_3Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 62) "1.3" "（三）对当事人涉嫌从事侵犯他人注册商标专用权活动的场所实施现场检查；").literalModel
+    "第 62 条第 1 款 NormVerify 逐款结构化对照模型（i_109[3]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_109[3]。"
+    [.nvA62p1_3]
+
+@[legal_model] def nvA62p1_3Mapping : EnumerationMapping nvA62p1_3Model :=
+  nvA62p1_3Model.mapSingleExplicit "（三）对当事人涉嫌从事侵犯他人注册商标专用权活动的场所实施现场检查；" [.nvA62p1_3]
+
+@[norm_projection] def nvA62p1_3Projection : EnumerationProjection nvA62p1_3Model :=
+  EnumerationProjection.statement .authority "县级以上工商行政管理部门"
+    (nvA62p1_3Mapping.decodeExact "对当事人涉嫌从事侵犯他人注册商标专用权活动的场所实施现场检查" "（三）对当事人涉嫌从事侵犯他人注册商标专用权活动的场所实施现场检查；")
+    (prerequisites := ["行使查处职权时"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA62p1_4Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 62) "1.4" "（四）检查与侵权活动有关的物品；对有证据证明是侵犯他人注册商标专用权的物品，可以查封或者扣押。").literalModel
+    "第 62 条第 1 款 NormVerify 逐款结构化对照模型（i_109[4]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_109[4]。"
+    [.nvA62p1_4]
+
+@[legal_model] def nvA62p1_4Mapping : EnumerationMapping nvA62p1_4Model :=
+  nvA62p1_4Model.mapSingleExplicit "（四）检查与侵权活动有关的物品；对有证据证明是侵犯他人注册商标专用权的物品，可以查封或者扣押。" [.nvA62p1_4]
+
+@[norm_projection] def nvA62p1_4Projection : EnumerationProjection nvA62p1_4Model :=
+  EnumerationProjection.statement .authority "县级以上工商行政管理部门"
+    (nvA62p1_4Mapping.decodeExact "检查与侵权活动有关的物品；对有证据证明是侵犯他人注册商标专用权的物品，可以查封或者扣押" "（四）检查与侵权活动有关的物品；对有证据证明是侵犯他人注册商标专用权的物品，可以查封或者扣押。")
+    (prerequisites := ["行使查处职权时", "有证据证明是侵犯他人注册商标专用权的物品"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA62p2_0Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 62) "2" "工商行政管理部门依法行使前款规定的职权时，当事人应当予以协助、配合，不得拒绝、阻挠。").literalModel
+    "第 62 条第 2 款 NormVerify 逐款结构化对照模型（i_110[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_110[0]。"
+    [.nvA62p2_0]
+
+@[legal_model] def nvA62p2_0Mapping : EnumerationMapping nvA62p2_0Model :=
+  nvA62p2_0Model.mapSingleExplicit "工商行政管理部门依法行使前款规定的职权时，当事人应当予以协助、配合，不得拒绝、阻挠。" [.nvA62p2_0]
+
+@[norm_projection] def nvA62p2_0Projection : EnumerationProjection nvA62p2_0Model :=
+  EnumerationProjection.statement .duty "当事人"
+    (nvA62p2_0Mapping.decodeExact "对工商行政管理部门依法行使职权予以协助、配合，不得拒绝、阻挠" "工商行政管理部门依法行使前款规定的职权时，当事人应当予以协助、配合，不得拒绝、阻挠。")
+    (prerequisites := ["工商行政管理部门依法行使前款规定的职权时"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA62p3_0Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 62) "3" "在查处商标侵权案件过程中，对商标权属存在争议或者权利人同时向人民法院提起商标侵权诉讼的，工商行政管理部门可以中止案件的查处。").literalModel
+    "第 62 条第 3 款 NormVerify 逐款结构化对照模型（i_111[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_111[0]。"
+    [.nvA62p3_0]
+
+@[legal_model] def nvA62p3_0Mapping : EnumerationMapping nvA62p3_0Model :=
+  nvA62p3_0Model.mapSingleExplicit "在查处商标侵权案件过程中，对商标权属存在争议或者权利人同时向人民法院提起商标侵权诉讼的，工商行政管理部门可以中止案件的查处。" [.nvA62p3_0]
+
+@[norm_projection] def nvA62p3_0Projection : EnumerationProjection nvA62p3_0Model :=
+  EnumerationProjection.statement .authority "工商行政管理部门"
+    (nvA62p3_0Mapping.decodeExact "中止案件的查处" "在查处商标侵权案件过程中，对商标权属存在争议或者权利人同时向人民法院提起商标侵权诉讼的，工商行政管理部门可以中止案件的查处。")
+    (prerequisites := ["在查处商标侵权案件过程中", "对商标权属存在争议或者权利人同时向人民法院提起商标侵权诉讼"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA62p3_1Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 62) "3" "中止原因消除后，应当恢复或者终结案件查处程序。").literalModel
+    "第 62 条第 3 款 NormVerify 逐款结构化对照模型（i_111[1]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_111[1]。"
+    [.nvA62p3_1]
+
+@[legal_model] def nvA62p3_1Mapping : EnumerationMapping nvA62p3_1Model :=
+  nvA62p3_1Model.mapSingleExplicit "中止原因消除后，应当恢复或者终结案件查处程序。" [.nvA62p3_1]
+
+@[norm_projection] def nvA62p3_1Projection : EnumerationProjection nvA62p3_1Model :=
+  EnumerationProjection.statement .duty "工商行政管理部门"
+    (nvA62p3_1Mapping.decodeExact "恢复或者终结案件查处程序" "中止原因消除后，应当恢复或者终结案件查处程序。")
+    (prerequisites := ["中止原因消除后"])
+    (proceduralTiming := some "中止原因消除后")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def art63p1OrderTextModel : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 63) "1" "侵犯商标专用权的赔偿数额，按照权利人因被侵权所受到的实际损失确定；实际损失难以确定的，可以按照侵权人因侵权所获得的利益确定；权利人的损失或者侵权人获得的利益难以确定的，参照该商标许可使用费的倍数合理确定。").literalModel
+    "上游 i_112[0] 压缩顺序递进条件并将主体标为「权利人、侵权人」，保留未投影逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art63p1OrderText]
+
+@[legal_model] def art63p1OrderTextMapping : EnumerationMapping art63p1OrderTextModel :=
+  art63p1OrderTextModel.mapSingleExplicit "侵犯商标专用权的赔偿数额，按照权利人因被侵权所受到的实际损失确定；实际损失难以确定的，可以按照侵权人因侵权所获得的利益确定；权利人的损失或者侵权人获得的利益难以确定的，参照该商标许可使用费的倍数合理确定。" [.art63p1OrderText]
+
+@[legal_model] def nvA63p1_1Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 63) "1" "对恶意侵犯商标专用权，情节严重的，可以在按照上述方法确定数额的一倍以上五倍以下确定赔偿数额。").literalModel
+    "第 63 条第 1 款 NormVerify 逐款结构化对照模型（i_112[1]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_112[1]。"
+    [.nvA63p1_1]
+
+@[legal_model] def nvA63p1_1Mapping : EnumerationMapping nvA63p1_1Model :=
+  nvA63p1_1Model.mapSingleExplicit "对恶意侵犯商标专用权，情节严重的，可以在按照上述方法确定数额的一倍以上五倍以下确定赔偿数额。" [.nvA63p1_1]
+
+@[norm_projection] def nvA63p1_1Projection : EnumerationProjection nvA63p1_1Model :=
+  EnumerationProjection.statement .penalty "侵权人"
+    (nvA63p1_1Mapping.decodeExact "对恶意侵犯商标专用权，情节严重的，按确定数额的一倍以上五倍以下确定赔偿数额" "对恶意侵犯商标专用权，情节严重的，可以在按照上述方法确定数额的一倍以上五倍以下确定赔偿数额。")
+    (prerequisites := ["恶意侵犯商标专用权", "情节严重"])
+    (quantityConstraint := some "一倍以上五倍以下")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA63p1_2Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 63) "1" "赔偿数额应当包括权利人为制止侵权行为所支付的合理开支。").literalModel
+    "第 63 条第 1 款 NormVerify 逐款结构化对照模型（i_112[2]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_112[2]。"
+    [.nvA63p1_2]
+
+@[legal_model] def nvA63p1_2Mapping : EnumerationMapping nvA63p1_2Model :=
+  nvA63p1_2Model.mapSingleExplicit "赔偿数额应当包括权利人为制止侵权行为所支付的合理开支。" [.nvA63p1_2]
+
+@[norm_projection] def nvA63p1_2Projection : EnumerationProjection nvA63p1_2Model :=
+  EnumerationProjection.statement .penalty "侵权人"
+    (nvA63p1_2Mapping.decodeExact "赔偿数额应当包括权利人为制止侵权行为所支付的合理开支" "赔偿数额应当包括权利人为制止侵权行为所支付的合理开支。")
+    (prerequisites := ["侵犯商标专用权"])
+    (quantityConstraint := some "合理开支")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA63p2_0Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 63) "2" "人民法院为确定赔偿数额，在权利人已经尽力举证，而与侵权行为相关的账簿、资料主要由侵权人掌握的情况下，可以责令侵权人提供与侵权行为相关的账簿、资料；").literalModel
+    "第 63 条第 2 款 NormVerify 逐款结构化对照模型（i_113[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_113[0]。"
+    [.nvA63p2_0]
+
+@[legal_model] def nvA63p2_0Mapping : EnumerationMapping nvA63p2_0Model :=
+  nvA63p2_0Model.mapSingleExplicit "人民法院为确定赔偿数额，在权利人已经尽力举证，而与侵权行为相关的账簿、资料主要由侵权人掌握的情况下，可以责令侵权人提供与侵权行为相关的账簿、资料；" [.nvA63p2_0]
+
+@[norm_projection] def nvA63p2_0Projection : EnumerationProjection nvA63p2_0Model :=
+  EnumerationProjection.statement .authority "人民法院"
+    (nvA63p2_0Mapping.decodeExact "责令侵权人提供与侵权行为相关的账簿、资料" "人民法院为确定赔偿数额，在权利人已经尽力举证，而与侵权行为相关的账簿、资料主要由侵权人掌握的情况下，可以责令侵权人提供与侵权行为相关的账簿、资料；")
+    (prerequisites := ["为确定赔偿数额", "权利人已经尽力举证", "与侵权行为相关的账簿、资料主要由侵权人掌握"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA63p2_1Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 63) "2" "侵权人不提供或者提供虚假的账簿、资料的，人民法院可以参考权利人的主张和提供的证据判定赔偿数额。").literalModel
+    "第 63 条第 2 款 NormVerify 逐款结构化对照模型（i_113[1]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_113[1]。"
+    [.nvA63p2_1]
+
+@[legal_model] def nvA63p2_1Mapping : EnumerationMapping nvA63p2_1Model :=
+  nvA63p2_1Model.mapSingleExplicit "侵权人不提供或者提供虚假的账簿、资料的，人民法院可以参考权利人的主张和提供的证据判定赔偿数额。" [.nvA63p2_1]
+
+@[norm_projection] def nvA63p2_1Projection : EnumerationProjection nvA63p2_1Model :=
+  EnumerationProjection.statement .procedure "人民法院"
+    (nvA63p2_1Mapping.decodeExact "参考权利人的主张和提供的证据判定赔偿数额" "侵权人不提供或者提供虚假的账簿、资料的，人民法院可以参考权利人的主张和提供的证据判定赔偿数额。")
+    (prerequisites := ["侵权人不提供或者提供虚假的账簿、资料"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA63p3_0Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 63) "3" "权利人因被侵权所受到的实际损失、侵权人因侵权所获得的利益、注册商标许可使用费难以确定的，由人民法院根据侵权行为的情节判决给予五百万元以下的赔偿。").literalModel
+    "第 63 条第 3 款 NormVerify 逐款结构化对照模型（i_114[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_114[0]。"
+    [.nvA63p3_0]
+
+@[legal_model] def nvA63p3_0Mapping : EnumerationMapping nvA63p3_0Model :=
+  nvA63p3_0Model.mapSingleExplicit "权利人因被侵权所受到的实际损失、侵权人因侵权所获得的利益、注册商标许可使用费难以确定的，由人民法院根据侵权行为的情节判决给予五百万元以下的赔偿。" [.nvA63p3_0]
+
+@[norm_projection] def nvA63p3_0Projection : EnumerationProjection nvA63p3_0Model :=
+  EnumerationProjection.statement .penalty "人民法院"
+    (nvA63p3_0Mapping.decodeExact "根据侵权行为的情节判决给予五百万元以下的赔偿" "权利人因被侵权所受到的实际损失、侵权人因侵权所获得的利益、注册商标许可使用费难以确定的，由人民法院根据侵权行为的情节判决给予五百万元以下的赔偿。")
+    (prerequisites := ["权利人因被侵权所受到的实际损失、侵权人因侵权所获得的利益、注册商标许可使用费难以确定"])
+    (quantityConstraint := some "五百万元以下")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA63p4_0Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 63) "4" "人民法院审理商标纠纷案件，应权利人请求，对属于假冒注册商标的商品，除特殊情况外，责令销毁；对主要用于制造假冒注册商标的商品的材料、工具，责令销毁，且不予补偿；或者在特殊情况下，责令禁止前述材料、工具进入商业渠道，且不予补偿。").literalModel
+    "第 63 条第 4 款 NormVerify 逐款结构化对照模型（i_115[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_115[0]。"
+    [.nvA63p4_0]
+
+@[legal_model] def nvA63p4_0Mapping : EnumerationMapping nvA63p4_0Model :=
+  nvA63p4_0Model.mapSingleExplicit "人民法院审理商标纠纷案件，应权利人请求，对属于假冒注册商标的商品，除特殊情况外，责令销毁；对主要用于制造假冒注册商标的商品的材料、工具，责令销毁，且不予补偿；或者在特殊情况下，责令禁止前述材料、工具进入商业渠道，且不予补偿。" [.nvA63p4_0]
+
+@[norm_projection] def nvA63p4_0Projection : EnumerationProjection nvA63p4_0Model :=
+  EnumerationProjection.statement .penalty "人民法院"
+    (nvA63p4_0Mapping.decodeExact "对属于假冒注册商标的商品，除特殊情况外，责令销毁；对主要用于制造假冒注册商标的商品的材料、工具，责令销毁，且不予补偿；或者在特殊情况下，责令禁止前述材料、工具进入商业渠道，且不予补偿" "人民法院审理商标纠纷案件，应权利人请求，对属于假冒注册商标的商品，除特殊情况外，责令销毁；对主要用于制造假冒注册商标的商品的材料、工具，责令销毁，且不予补偿；或者在特殊情况下，责令禁止前述材料、工具进入商业渠道，且不予补偿。")
+    (prerequisites := ["应权利人请求", "审理商标纠纷案件"])
+    (exceptions := ["特殊情况"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA63p5_0Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 63) "5" "假冒注册商标的商品不得在仅去除假冒注册商标后进入商业渠道。").literalModel
+    "第 63 条第 5 款 NormVerify 逐款结构化对照模型（i_116[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_116[0]。"
+    [.nvA63p5_0]
+
+@[legal_model] def nvA63p5_0Mapping : EnumerationMapping nvA63p5_0Model :=
+  nvA63p5_0Model.mapSingleExplicit "假冒注册商标的商品不得在仅去除假冒注册商标后进入商业渠道。" [.nvA63p5_0]
+
+@[norm_projection] def nvA63p5_0Projection : EnumerationProjection nvA63p5_0Model :=
+  EnumerationProjection.statement .prohibition "任何主体"
+    (nvA63p5_0Mapping.decodeExact "假冒注册商标的商品不得在仅去除假冒注册商标后进入商业渠道" "假冒注册商标的商品不得在仅去除假冒注册商标后进入商业渠道。")
+    (prerequisites := ["仅去除假冒注册商标"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA64p1_0Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 64) "1" "注册商标专用权人请求赔偿，被控侵权人以注册商标专用权人未使用注册商标提出抗辩的，人民法院可以要求注册商标专用权人提供此前三年内实际使用该注册商标的证据。").literalModel
+    "第 64 条第 1 款 NormVerify 逐款结构化对照模型（i_117[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_117[0]。"
+    [.nvA64p1_0]
+
+@[legal_model] def nvA64p1_0Mapping : EnumerationMapping nvA64p1_0Model :=
+  nvA64p1_0Model.mapSingleExplicit "注册商标专用权人请求赔偿，被控侵权人以注册商标专用权人未使用注册商标提出抗辩的，人民法院可以要求注册商标专用权人提供此前三年内实际使用该注册商标的证据。" [.nvA64p1_0]
+
+@[norm_projection] def nvA64p1_0Projection : EnumerationProjection nvA64p1_0Model :=
+  EnumerationProjection.statement .procedure "人民法院"
+    (nvA64p1_0Mapping.decodeExact "要求注册商标专用权人提供此前三年内实际使用该注册商标的证据" "注册商标专用权人请求赔偿，被控侵权人以注册商标专用权人未使用注册商标提出抗辩的，人民法院可以要求注册商标专用权人提供此前三年内实际使用该注册商标的证据。")
+    (prerequisites := ["注册商标专用权人请求赔偿", "被控侵权人以注册商标专用权人未使用注册商标提出抗辩"])
+    (proceduralTiming := some "此前三年内")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA64p1_1Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 64) "1" "注册商标专用权人不能证明此前三年内实际使用过该注册商标，也不能证明因侵权行为受到其他损失的，被控侵权人不承担赔偿责任。").literalModel
+    "第 64 条第 1 款 NormVerify 逐款结构化对照模型（i_117[1]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_117[1]。"
+    [.nvA64p1_1]
+
+@[legal_model] def nvA64p1_1Mapping : EnumerationMapping nvA64p1_1Model :=
+  nvA64p1_1Model.mapSingleExplicit "注册商标专用权人不能证明此前三年内实际使用过该注册商标，也不能证明因侵权行为受到其他损失的，被控侵权人不承担赔偿责任。" [.nvA64p1_1]
+
+@[norm_projection] def nvA64p1_1Projection : EnumerationProjection nvA64p1_1Model :=
+  EnumerationProjection.statement .exemption "被控侵权人"
+    (nvA64p1_1Mapping.decodeExact "不承担赔偿责任" "注册商标专用权人不能证明此前三年内实际使用过该注册商标，也不能证明因侵权行为受到其他损失的，被控侵权人不承担赔偿责任。")
+    (prerequisites := ["注册商标专用权人不能证明此前三年内实际使用过该注册商标", "也不能证明因侵权行为受到其他损失"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA64p2_0Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 64) "2" "销售不知道是侵犯注册商标专用权的商品，能证明该商品是自己合法取得并说明提供者的，不承担赔偿责任。").literalModel
+    "第 64 条第 2 款 NormVerify 逐款结构化对照模型（i_118[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_118[0]。"
+    [.nvA64p2_0]
+
+@[legal_model] def nvA64p2_0Mapping : EnumerationMapping nvA64p2_0Model :=
+  nvA64p2_0Model.mapSingleExplicit "销售不知道是侵犯注册商标专用权的商品，能证明该商品是自己合法取得并说明提供者的，不承担赔偿责任。" [.nvA64p2_0]
+
+@[norm_projection] def nvA64p2_0Projection : EnumerationProjection nvA64p2_0Model :=
+  EnumerationProjection.statement .exemption "销售者"
+    (nvA64p2_0Mapping.decodeExact "不承担赔偿责任" "销售不知道是侵犯注册商标专用权的商品，能证明该商品是自己合法取得并说明提供者的，不承担赔偿责任。")
+    (prerequisites := ["销售不知道是侵犯注册商标专用权的商品", "能证明该商品是自己合法取得并说明提供者"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA65p1_0Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 65) "1" "商标注册人或者利害关系人有证据证明他人正在实施或者即将实施侵犯其注册商标专用权的行为，如不及时制止将会使其合法权益受到难以弥补的损害的，可以依法在起诉前向人民法院申请采取责令停止有关行为和财产保全的措施。").literalModel
+    "第 65 条第 1 款 NormVerify 逐款结构化对照模型（i_119[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_119[0]。"
+    [.nvA65p1_0]
+
+@[legal_model] def nvA65p1_0Mapping : EnumerationMapping nvA65p1_0Model :=
+  nvA65p1_0Model.mapSingleExplicit "商标注册人或者利害关系人有证据证明他人正在实施或者即将实施侵犯其注册商标专用权的行为，如不及时制止将会使其合法权益受到难以弥补的损害的，可以依法在起诉前向人民法院申请采取责令停止有关行为和财产保全的措施。" [.nvA65p1_0]
+
+@[norm_projection] def nvA65p1_0Projection : EnumerationProjection nvA65p1_0Model :=
+  EnumerationProjection.statement .right "商标注册人或者利害关系人"
+    (nvA65p1_0Mapping.decodeExact "依法在起诉前向人民法院申请采取责令停止有关行为和财产保全的措施" "商标注册人或者利害关系人有证据证明他人正在实施或者即将实施侵犯其注册商标专用权的行为，如不及时制止将会使其合法权益受到难以弥补的损害的，可以依法在起诉前向人民法院申请采取责令停止有关行为和财产保全的措施。")
+    (prerequisites := ["有证据证明他人正在实施或者即将实施侵犯其注册商标专用权的行为", "如不及时制止将会使其合法权益受到难以弥补的损害"])
+    (proceduralTiming := some "起诉前")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA66p1_0Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 66) "1" "为制止侵权行为，在证据可能灭失或者以后难以取得的情况下，商标注册人或者利害关系人可以依法在起诉前向人民法院申请保全证据。").literalModel
+    "第 66 条第 1 款 NormVerify 逐款结构化对照模型（i_120[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_120[0]。"
+    [.nvA66p1_0]
+
+@[legal_model] def nvA66p1_0Mapping : EnumerationMapping nvA66p1_0Model :=
+  nvA66p1_0Model.mapSingleExplicit "为制止侵权行为，在证据可能灭失或者以后难以取得的情况下，商标注册人或者利害关系人可以依法在起诉前向人民法院申请保全证据。" [.nvA66p1_0]
+
+@[norm_projection] def nvA66p1_0Projection : EnumerationProjection nvA66p1_0Model :=
+  EnumerationProjection.statement .right "商标注册人或者利害关系人"
+    (nvA66p1_0Mapping.decodeExact "依法在起诉前向人民法院申请保全证据" "为制止侵权行为，在证据可能灭失或者以后难以取得的情况下，商标注册人或者利害关系人可以依法在起诉前向人民法院申请保全证据。")
+    (prerequisites := ["为制止侵权行为", "证据可能灭失或者以后难以取得"])
+    (proceduralTiming := some "起诉前")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA67p1_0Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 67) "1" "未经商标注册人许可，在同一种商品上使用与其注册商标相同的商标，构成犯罪的，除赔偿被侵权人的损失外，依法追究刑事责任。").literalModel
+    "第 67 条第 1 款 NormVerify 逐款结构化对照模型（i_121[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_121[0]。"
+    [.nvA67p1_0]
+
+@[legal_model] def nvA67p1_0Mapping : EnumerationMapping nvA67p1_0Model :=
+  nvA67p1_0Model.mapSingleExplicit "未经商标注册人许可，在同一种商品上使用与其注册商标相同的商标，构成犯罪的，除赔偿被侵权人的损失外，依法追究刑事责任。" [.nvA67p1_0]
+
+@[norm_projection] def nvA67p1_0Projection : EnumerationProjection nvA67p1_0Model :=
+  EnumerationProjection.statement .penalty "侵权人"
+    (nvA67p1_0Mapping.decodeExact "除赔偿被侵权人的损失外，依法追究刑事责任" "未经商标注册人许可，在同一种商品上使用与其注册商标相同的商标，构成犯罪的，除赔偿被侵权人的损失外，依法追究刑事责任。")
+    (prerequisites := ["未经商标注册人许可", "在同一种商品上使用与其注册商标相同的商标", "构成犯罪"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA67p2_0Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 67) "2" "伪造、擅自制造他人注册商标标识或者销售伪造、擅自制造的注册商标标识，构成犯罪的，除赔偿被侵权人的损失外，依法追究刑事责任。").literalModel
+    "第 67 条第 2 款 NormVerify 逐款结构化对照模型（i_122[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_122[0]。"
+    [.nvA67p2_0]
+
+@[legal_model] def nvA67p2_0Mapping : EnumerationMapping nvA67p2_0Model :=
+  nvA67p2_0Model.mapSingleExplicit "伪造、擅自制造他人注册商标标识或者销售伪造、擅自制造的注册商标标识，构成犯罪的，除赔偿被侵权人的损失外，依法追究刑事责任。" [.nvA67p2_0]
+
+@[norm_projection] def nvA67p2_0Projection : EnumerationProjection nvA67p2_0Model :=
+  EnumerationProjection.statement .penalty "侵权人"
+    (nvA67p2_0Mapping.decodeExact "除赔偿被侵权人的损失外，依法追究刑事责任" "伪造、擅自制造他人注册商标标识或者销售伪造、擅自制造的注册商标标识，构成犯罪的，除赔偿被侵权人的损失外，依法追究刑事责任。")
+    (prerequisites := ["伪造、擅自制造他人注册商标标识或者销售伪造、擅自制造的注册商标标识", "构成犯罪"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA67p3_0Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 67) "3" "销售明知是假冒注册商标的商品，构成犯罪的，除赔偿被侵权人的损失外，依法追究刑事责任。").literalModel
+    "第 67 条第 3 款 NormVerify 逐款结构化对照模型（i_123[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_123[0]。"
+    [.nvA67p3_0]
+
+@[legal_model] def nvA67p3_0Mapping : EnumerationMapping nvA67p3_0Model :=
+  nvA67p3_0Model.mapSingleExplicit "销售明知是假冒注册商标的商品，构成犯罪的，除赔偿被侵权人的损失外，依法追究刑事责任。" [.nvA67p3_0]
+
+@[norm_projection] def nvA67p3_0Projection : EnumerationProjection nvA67p3_0Model :=
+  EnumerationProjection.statement .penalty "侵权人"
+    (nvA67p3_0Mapping.decodeExact "除赔偿被侵权人的损失外，依法追究刑事责任" "销售明知是假冒注册商标的商品，构成犯罪的，除赔偿被侵权人的损失外，依法追究刑事责任。")
+    (prerequisites := ["销售明知是假冒注册商标的商品", "构成犯罪"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def art68p1Item1TextModel : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 68) "1.1" "（一）办理商标事宜过程中，伪造、变造或者使用伪造、变造的法律文件、印章、签名的；").literalModel
+    "上游 i_124[0].quote 截断第（一）项，保留未投影逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art68p1Item1Text]
+
+@[legal_model] def art68p1Item1TextMapping : EnumerationMapping art68p1Item1TextModel :=
+  art68p1Item1TextModel.mapSingleExplicit "（一）办理商标事宜过程中，伪造、变造或者使用伪造、变造的法律文件、印章、签名的；" [.art68p1Item1Text]
+
+@[legal_model] def art68p1Item2TextModel : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 68) "1.2" "（二）以诋毁其他商标代理机构等手段招徕商标代理业务或者以其他不正当手段扰乱商标代理市场秩序的；").literalModel
+    "上游 i_124[0].quote 截断第（二）项，保留未投影逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art68p1Item2Text]
+
+@[legal_model] def art68p1Item2TextMapping : EnumerationMapping art68p1Item2TextModel :=
+  art68p1Item2TextModel.mapSingleExplicit "（二）以诋毁其他商标代理机构等手段招徕商标代理业务或者以其他不正当手段扰乱商标代理市场秩序的；" [.art68p1Item2Text]
+
+@[legal_model] def art68p1Item3TextModel : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 68) "1.3" "（三）违反本法第四条、第十九条第三款和第四款规定的。").literalModel
+    "上游 i_124[0].quote 截断第（三）项，保留未投影逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art68p1Item3Text]
+
+@[legal_model] def art68p1Item3TextMapping : EnumerationMapping art68p1Item3TextModel :=
+  art68p1Item3TextModel.mapSingleExplicit "（三）违反本法第四条、第十九条第三款和第四款规定的。" [.art68p1Item3Text]
+
+@[legal_model] def nvA68p1_0Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 68) "1" "商标代理机构有下列行为之一的，由工商行政管理部门责令限期改正，给予警告，处一万元以上十万元以下的罚款；对直接负责的主管人员和其他直接责任人员给予警告，处五千元以上五万元以下的罚款；构成犯罪的，依法追究刑事责任：").literalModel
+    "第 68 条第 1 款 NormVerify 逐款结构化对照模型（i_124[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_124[0]。"
+    [.nvA68p1_0]
+
+@[legal_model] def nvA68p1_0Mapping : EnumerationMapping nvA68p1_0Model :=
+  nvA68p1_0Model.mapSingleExplicit "商标代理机构有下列行为之一的，由工商行政管理部门责令限期改正，给予警告，处一万元以上十万元以下的罚款；对直接负责的主管人员和其他直接责任人员给予警告，处五千元以上五万元以下的罚款；构成犯罪的，依法追究刑事责任：" [.nvA68p1_0]
+
+@[norm_projection] def nvA68p1_0Projection : EnumerationProjection nvA68p1_0Model :=
+  EnumerationProjection.statement .penalty "商标代理机构"
+    (nvA68p1_0Mapping.decodeExact "由工商行政管理部门责令限期改正，给予警告，处一万元以上十万元以下的罚款；对直接负责的主管人员和其他直接责任人员给予警告，处五千元以上五万元以下的罚款；构成犯罪的，依法追究刑事责任" "商标代理机构有下列行为之一的，由工商行政管理部门责令限期改正，给予警告，处一万元以上十万元以下的罚款；对直接负责的主管人员和其他直接责任人员给予警告，处五千元以上五万元以下的罚款；构成犯罪的，依法追究刑事责任：")
+    (prerequisites := ["办理商标事宜过程中，伪造、变造或者使用伪造、变造的法律文件、印章、签名", "以诋毁其他商标代理机构等手段招徕商标代理业务或者以其他不正当手段扰乱商标代理市场秩序", "违反本法第四条、第十九条第三款和第四款规定"])
+    (quantityConstraint := some "一万元以上十万元以下；五千元以上五万元以下")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA68p2_0Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 68) "2" "商标代理机构有前款规定行为的，由工商行政管理部门记入信用档案；情节严重的，商标局、商标评审委员会并可以决定停止受理其办理商标代理业务，予以公告。").literalModel
+    "第 68 条第 2 款 NormVerify 逐款结构化对照模型（i_125[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_125[0]。"
+    [.nvA68p2_0]
+
+@[legal_model] def nvA68p2_0Mapping : EnumerationMapping nvA68p2_0Model :=
+  nvA68p2_0Model.mapSingleExplicit "商标代理机构有前款规定行为的，由工商行政管理部门记入信用档案；情节严重的，商标局、商标评审委员会并可以决定停止受理其办理商标代理业务，予以公告。" [.nvA68p2_0]
+
+@[norm_projection] def nvA68p2_0Projection : EnumerationProjection nvA68p2_0Model :=
+  EnumerationProjection.statement .penalty "商标代理机构"
+    (nvA68p2_0Mapping.decodeExact "由工商行政管理部门记入信用档案；情节严重的，商标局、商标评审委员会并可以决定停止受理其办理商标代理业务，予以公告" "商标代理机构有前款规定行为的，由工商行政管理部门记入信用档案；情节严重的，商标局、商标评审委员会并可以决定停止受理其办理商标代理业务，予以公告。")
+    (prerequisites := ["有前款规定行为"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA68p3_0Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 68) "3" "商标代理机构违反诚实信用原则，侵害委托人合法利益的，应当依法承担民事责任，并由商标代理行业组织按照章程规定予以惩戒。").literalModel
+    "第 68 条第 3 款 NormVerify 逐款结构化对照模型（i_126[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_126[0]。"
+    [.nvA68p3_0]
+
+@[legal_model] def nvA68p3_0Mapping : EnumerationMapping nvA68p3_0Model :=
+  nvA68p3_0Model.mapSingleExplicit "商标代理机构违反诚实信用原则，侵害委托人合法利益的，应当依法承担民事责任，并由商标代理行业组织按照章程规定予以惩戒。" [.nvA68p3_0]
+
+@[norm_projection] def nvA68p3_0Projection : EnumerationProjection nvA68p3_0Model :=
+  EnumerationProjection.statement .penalty "商标代理机构"
+    (nvA68p3_0Mapping.decodeExact "依法承担民事责任，并由商标代理行业组织按照章程规定予以惩戒" "商标代理机构违反诚实信用原则，侵害委托人合法利益的，应当依法承担民事责任，并由商标代理行业组织按照章程规定予以惩戒。")
+    (prerequisites := ["违反诚实信用原则", "侵害委托人合法利益"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA68p4_0Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 68) "4" "对恶意申请商标注册的，根据情节给予警告、罚款等行政处罚；对恶意提起商标诉讼的，由人民法院依法给予处罚。").literalModel
+    "第 68 条第 4 款 NormVerify 逐款结构化对照模型（i_127[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_127[0]。"
+    [.nvA68p4_0]
+
+@[legal_model] def nvA68p4_0Mapping : EnumerationMapping nvA68p4_0Model :=
+  nvA68p4_0Model.mapSingleExplicit "对恶意申请商标注册的，根据情节给予警告、罚款等行政处罚；对恶意提起商标诉讼的，由人民法院依法给予处罚。" [.nvA68p4_0]
+
+@[norm_projection] def nvA68p4_0Projection : EnumerationProjection nvA68p4_0Model :=
+  EnumerationProjection.statement .penalty "恶意申请商标注册的申请人、恶意提起商标诉讼的当事人"
+    (nvA68p4_0Mapping.decodeExact "对恶意申请商标注册的，根据情节给予警告、罚款等行政处罚；对恶意提起商标诉讼的，由人民法院依法给予处罚" "对恶意申请商标注册的，根据情节给予警告、罚款等行政处罚；对恶意提起商标诉讼的，由人民法院依法给予处罚。")
+    (prerequisites := ["恶意申请商标注册", "恶意提起商标诉讼"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA69p1_0Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 69) "1" "从事商标注册、管理和复审工作的国家机关工作人员必须秉公执法，廉洁自律，忠于职守，文明服务。").literalModel
+    "第 69 条第 1 款 NormVerify 逐款结构化对照模型（i_128[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_128[0]。"
+    [.nvA69p1_0]
+
+@[legal_model] def nvA69p1_0Mapping : EnumerationMapping nvA69p1_0Model :=
+  nvA69p1_0Model.mapSingleExplicit "从事商标注册、管理和复审工作的国家机关工作人员必须秉公执法，廉洁自律，忠于职守，文明服务。" [.nvA69p1_0]
+
+@[norm_projection] def nvA69p1_0Projection : EnumerationProjection nvA69p1_0Model :=
+  EnumerationProjection.statement .duty "从事商标注册、管理和复审工作的国家机关工作人员"
+    (nvA69p1_0Mapping.decodeExact "秉公执法，廉洁自律，忠于职守，文明服务" "从事商标注册、管理和复审工作的国家机关工作人员必须秉公执法，廉洁自律，忠于职守，文明服务。")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA69p2_0Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 69) "2" "商标局、商标评审委员会以及从事商标注册、管理和复审工作的国家机关工作人员不得从事商标代理业务和商品生产经营活动。").literalModel
+    "第 69 条第 2 款 NormVerify 逐款结构化对照模型（i_129[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_129[0]。"
+    [.nvA69p2_0]
+
+@[legal_model] def nvA69p2_0Mapping : EnumerationMapping nvA69p2_0Model :=
+  nvA69p2_0Model.mapSingleExplicit "商标局、商标评审委员会以及从事商标注册、管理和复审工作的国家机关工作人员不得从事商标代理业务和商品生产经营活动。" [.nvA69p2_0]
+
+@[norm_projection] def nvA69p2_0Projection : EnumerationProjection nvA69p2_0Model :=
+  EnumerationProjection.statement .prohibition "商标局、商标评审委员会以及从事商标注册、管理和复审工作的国家机关工作人员"
+    (nvA69p2_0Mapping.decodeExact "不得从事商标代理业务和商品生产经营活动" "商标局、商标评审委员会以及从事商标注册、管理和复审工作的国家机关工作人员不得从事商标代理业务和商品生产经营活动。")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA70p1_0Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 70) "1" "工商行政管理部门应当建立健全内部监督制度，对负责商标注册、管理和复审工作的国家机关工作人员执行法律、行政法规和遵守纪律的情况，进行监督检查。").literalModel
+    "第 70 条第 1 款 NormVerify 逐款结构化对照模型（i_130[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_130[0]。"
+    [.nvA70p1_0]
+
+@[legal_model] def nvA70p1_0Mapping : EnumerationMapping nvA70p1_0Model :=
+  nvA70p1_0Model.mapSingleExplicit "工商行政管理部门应当建立健全内部监督制度，对负责商标注册、管理和复审工作的国家机关工作人员执行法律、行政法规和遵守纪律的情况，进行监督检查。" [.nvA70p1_0]
+
+@[norm_projection] def nvA70p1_0Projection : EnumerationProjection nvA70p1_0Model :=
+  EnumerationProjection.statement .duty "工商行政管理部门"
+    (nvA70p1_0Mapping.decodeExact "建立健全内部监督制度，对负责商标注册、管理和复审工作的国家机关工作人员执行法律、行政法规和遵守纪律的情况进行监督检查" "工商行政管理部门应当建立健全内部监督制度，对负责商标注册、管理和复审工作的国家机关工作人员执行法律、行政法规和遵守纪律的情况，进行监督检查。")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA71p1_0Model : LegalModel (List ProtectionNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 71) "1" "从事商标注册、管理和复审工作的国家机关工作人员玩忽职守、滥用职权、徇私舞弊，违法办理商标注册、管理和复审事项，收受当事人财物，牟取不正当利益，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，依法给予处分。").literalModel
+    "第 71 条第 1 款 NormVerify 逐款结构化对照模型（i_131[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_131[0]。"
+    [.nvA71p1_0]
+
+@[legal_model] def nvA71p1_0Mapping : EnumerationMapping nvA71p1_0Model :=
+  nvA71p1_0Model.mapSingleExplicit "从事商标注册、管理和复审工作的国家机关工作人员玩忽职守、滥用职权、徇私舞弊，违法办理商标注册、管理和复审事项，收受当事人财物，牟取不正当利益，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，依法给予处分。" [.nvA71p1_0]
+
+@[norm_projection] def nvA71p1_0Projection : EnumerationProjection nvA71p1_0Model :=
+  EnumerationProjection.statement .penalty "从事商标注册、管理和复审工作的国家机关工作人员"
+    (nvA71p1_0Mapping.decodeExact "构成犯罪的，依法追究刑事责任；尚不构成犯罪的，依法给予处分" "从事商标注册、管理和复审工作的国家机关工作人员玩忽职守、滥用职权、徇私舞弊，违法办理商标注册、管理和复审事项，收受当事人财物，牟取不正当利益，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，依法给予处分。")
+    (prerequisites := ["玩忽职守、滥用职权、徇私舞弊", "违法办理商标注册、管理和复审事项", "收受当事人财物", "牟取不正当利益"])
+    (wrongActors := ["地方人民政府"])
+
+end NormVerifyProjections
 
 end CnLaw.Semantics.CivilCommercial.TrademarkLaw.ProtectionAndLiability

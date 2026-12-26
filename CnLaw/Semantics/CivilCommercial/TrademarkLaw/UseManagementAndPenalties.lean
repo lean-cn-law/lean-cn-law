@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.TimePeriod
 import CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions
@@ -297,5 +298,207 @@ theorem art54_day_15_timely_day_16_late :
     onDay15.lawsuitTimely = .established ∧
     onDay16.reviewRequestTimely = .negated := by
   decide
+
+/-! ## NormVerify 规范映射与结构化对照投影 -/
+
+section NormVerifyProjections
+
+open CnLaw.LawSource CnLaw.LegalModel
+
+/-- 本模块 NormVerify 逐款结构化对照切面枚举。 -/
+@[legal_model, legal_non_action] inductive UsePenaltiesNormClause where
+  | nvA48p1_0
+  | nvA50p1_0
+  | nvA51p1_0
+  | nvA51p1_1
+  | nvA52p1_0
+  | nvA52p1_1
+  | nvA53p1_0
+  | nvA54p1_0
+  | nvA54p1_1
+  | nvA54p1_2
+  | nvA54p1_3
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvA48p1_0Model : LegalModel (List UsePenaltiesNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 48) "1" "本法所称商标的使用，是指将商标用于商品、商品包装或者容器以及商品交易文书上，或者将商标用于广告宣传、展览以及其他商业活动中，用于识别商品来源的行为。").literalModel
+    "第 48 条第 1 款 NormVerify 逐款结构化对照模型（i_89[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_89[0]。"
+    [.nvA48p1_0]
+
+@[legal_model] def nvA48p1_0Mapping : EnumerationMapping nvA48p1_0Model :=
+  nvA48p1_0Model.mapSingleExplicit "本法所称商标的使用，是指将商标用于商品、商品包装或者容器以及商品交易文书上，或者将商标用于广告宣传、展览以及其他商业活动中，用于识别商品来源的行为。" [.nvA48p1_0]
+
+@[norm_projection] def nvA48p1_0Projection : EnumerationProjection nvA48p1_0Model :=
+  EnumerationProjection.statement .composition "商标使用人"
+    (nvA48p1_0Mapping.decodeExact "商标的使用是指将商标用于商品、商品包装或者容器以及商品交易文书上，或者将商标用于广告宣传、展览以及其他商业活动中，用于识别商品来源的行为" "本法所称商标的使用，是指将商标用于商品、商品包装或者容器以及商品交易文书上，或者将商标用于广告宣传、展览以及其他商业活动中，用于识别商品来源的行为。")
+    (territorialScope := some "商标法")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA50p1_0Model : LegalModel (List UsePenaltiesNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 50) "1" "注册商标被撤销、被宣告无效或者期满不再续展的，自撤销、宣告无效或者注销之日起一年内，商标局对与该商标相同或者近似的商标注册申请，不予核准。").literalModel
+    "第 50 条第 1 款 NormVerify 逐款结构化对照模型（i_92[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_92[0]。"
+    [.nvA50p1_0]
+
+@[legal_model] def nvA50p1_0Mapping : EnumerationMapping nvA50p1_0Model :=
+  nvA50p1_0Model.mapSingleExplicit "注册商标被撤销、被宣告无效或者期满不再续展的，自撤销、宣告无效或者注销之日起一年内，商标局对与该商标相同或者近似的商标注册申请，不予核准。" [.nvA50p1_0]
+
+@[norm_projection] def nvA50p1_0Projection : EnumerationProjection nvA50p1_0Model :=
+  EnumerationProjection.statement .prohibition "商标局"
+    (nvA50p1_0Mapping.decodeExact "对与该商标相同或者近似的商标注册申请，不予核准" "注册商标被撤销、被宣告无效或者期满不再续展的，自撤销、宣告无效或者注销之日起一年内，商标局对与该商标相同或者近似的商标注册申请，不予核准。")
+    (prerequisites := ["注册商标被撤销、被宣告无效或者期满不再续展"])
+    (proceduralTiming := some "自撤销、宣告无效或者注销之日起一年内")
+    (quantityConstraint := some "一年")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA51p1_0Model : LegalModel (List UsePenaltiesNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 51) "1" "违反本法第六条规定的，由地方工商行政管理部门责令限期申请注册，违法经营额五万元以上的，可以处违法经营额百分之二十以下的罚款").literalModel
+    "第 51 条第 1 款 NormVerify 逐款结构化对照模型（i_93[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_93[0]。"
+    [.nvA51p1_0]
+
+@[legal_model] def nvA51p1_0Mapping : EnumerationMapping nvA51p1_0Model :=
+  nvA51p1_0Model.mapSingleExplicit "违反本法第六条规定的，由地方工商行政管理部门责令限期申请注册，违法经营额五万元以上的，可以处违法经营额百分之二十以下的罚款" [.nvA51p1_0]
+
+@[norm_projection] def nvA51p1_0Projection : EnumerationProjection nvA51p1_0Model :=
+  EnumerationProjection.statement .penalty "地方工商行政管理部门"
+    (nvA51p1_0Mapping.decodeExact "责令限期申请注册，可以处违法经营额百分之二十以下的罚款" "违反本法第六条规定的，由地方工商行政管理部门责令限期申请注册，违法经营额五万元以上的，可以处违法经营额百分之二十以下的罚款")
+    (prerequisites := ["违反本法第六条规定"])
+    (quantityConstraint := some "违法经营额五万元以上的，可以处违法经营额百分之二十以下的罚款")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA51p1_1Model : LegalModel (List UsePenaltiesNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 51) "1" "没有违法经营额或者违法经营额不足五万元的，可以处一万元以下的罚款。").literalModel
+    "第 51 条第 1 款 NormVerify 逐款结构化对照模型（i_93[1]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_93[1]。"
+    [.nvA51p1_1]
+
+@[legal_model] def nvA51p1_1Mapping : EnumerationMapping nvA51p1_1Model :=
+  nvA51p1_1Model.mapSingleExplicit "没有违法经营额或者违法经营额不足五万元的，可以处一万元以下的罚款。" [.nvA51p1_1]
+
+@[norm_projection] def nvA51p1_1Projection : EnumerationProjection nvA51p1_1Model :=
+  EnumerationProjection.statement .penalty "地方工商行政管理部门"
+    (nvA51p1_1Mapping.decodeExact "可以处一万元以下的罚款" "没有违法经营额或者违法经营额不足五万元的，可以处一万元以下的罚款。")
+    (prerequisites := ["违反本法第六条规定"])
+    (quantityConstraint := some "没有违法经营额或者违法经营额不足五万元的，可以处一万元以下的罚款")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA52p1_0Model : LegalModel (List UsePenaltiesNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 52) "1" "将未注册商标冒充注册商标使用的，或者使用未注册商标违反本法第十条规定的，由地方工商行政管理部门予以制止，限期改正，并可以予以通报，违法经营额五万元以上的，可以处违法经营额百分之二十以下的罚款").literalModel
+    "第 52 条第 1 款 NormVerify 逐款结构化对照模型（i_94[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_94[0]。"
+    [.nvA52p1_0]
+
+@[legal_model] def nvA52p1_0Mapping : EnumerationMapping nvA52p1_0Model :=
+  nvA52p1_0Model.mapSingleExplicit "将未注册商标冒充注册商标使用的，或者使用未注册商标违反本法第十条规定的，由地方工商行政管理部门予以制止，限期改正，并可以予以通报，违法经营额五万元以上的，可以处违法经营额百分之二十以下的罚款" [.nvA52p1_0]
+
+@[norm_projection] def nvA52p1_0Projection : EnumerationProjection nvA52p1_0Model :=
+  EnumerationProjection.statement .penalty "地方工商行政管理部门"
+    (nvA52p1_0Mapping.decodeExact "予以制止，限期改正，并可以予以通报，可以处违法经营额百分之二十以下的罚款" "将未注册商标冒充注册商标使用的，或者使用未注册商标违反本法第十条规定的，由地方工商行政管理部门予以制止，限期改正，并可以予以通报，违法经营额五万元以上的，可以处违法经营额百分之二十以下的罚款")
+    (prerequisites := ["将未注册商标冒充注册商标使用的，或者使用未注册商标违反本法第十条规定的"])
+    (quantityConstraint := some "违法经营额五万元以上的，可以处违法经营额百分之二十以下的罚款")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA52p1_1Model : LegalModel (List UsePenaltiesNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 52) "1" "没有违法经营额或者违法经营额不足五万元的，可以处一万元以下的罚款。").literalModel
+    "第 52 条第 1 款 NormVerify 逐款结构化对照模型（i_94[1]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_94[1]。"
+    [.nvA52p1_1]
+
+@[legal_model] def nvA52p1_1Mapping : EnumerationMapping nvA52p1_1Model :=
+  nvA52p1_1Model.mapSingleExplicit "没有违法经营额或者违法经营额不足五万元的，可以处一万元以下的罚款。" [.nvA52p1_1]
+
+@[norm_projection] def nvA52p1_1Projection : EnumerationProjection nvA52p1_1Model :=
+  EnumerationProjection.statement .penalty "地方工商行政管理部门"
+    (nvA52p1_1Mapping.decodeExact "可以处一万元以下的罚款" "没有违法经营额或者违法经营额不足五万元的，可以处一万元以下的罚款。")
+    (prerequisites := ["将未注册商标冒充注册商标使用的，或者使用未注册商标违反本法第十条规定的"])
+    (quantityConstraint := some "没有违法经营额或者违法经营额不足五万元的，可以处一万元以下的罚款")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA53p1_0Model : LegalModel (List UsePenaltiesNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 53) "1" "违反本法第十四条第五款规定的，由地方工商行政管理部门责令改正，处十万元罚款。").literalModel
+    "第 53 条第 1 款 NormVerify 逐款结构化对照模型（i_95[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_95[0]。"
+    [.nvA53p1_0]
+
+@[legal_model] def nvA53p1_0Mapping : EnumerationMapping nvA53p1_0Model :=
+  nvA53p1_0Model.mapSingleExplicit "违反本法第十四条第五款规定的，由地方工商行政管理部门责令改正，处十万元罚款。" [.nvA53p1_0]
+
+@[norm_projection] def nvA53p1_0Projection : EnumerationProjection nvA53p1_0Model :=
+  EnumerationProjection.statement .penalty "地方工商行政管理部门"
+    (nvA53p1_0Mapping.decodeExact "责令改正，处十万元罚款" "违反本法第十四条第五款规定的，由地方工商行政管理部门责令改正，处十万元罚款。")
+    (prerequisites := ["违反本法第十四条第五款规定"])
+    (quantityConstraint := some "十万元")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA54p1_0Model : LegalModel (List UsePenaltiesNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 54) "1" "对商标局撤销或者不予撤销注册商标的决定，当事人不服的，可以自收到通知之日起十五日内向商标评审委员会申请复审。").literalModel
+    "第 54 条第 1 款 NormVerify 逐款结构化对照模型（i_96[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_96[0]。"
+    [.nvA54p1_0]
+
+@[legal_model] def nvA54p1_0Mapping : EnumerationMapping nvA54p1_0Model :=
+  nvA54p1_0Model.mapSingleExplicit "对商标局撤销或者不予撤销注册商标的决定，当事人不服的，可以自收到通知之日起十五日内向商标评审委员会申请复审。" [.nvA54p1_0]
+
+@[norm_projection] def nvA54p1_0Projection : EnumerationProjection nvA54p1_0Model :=
+  EnumerationProjection.statement .right "当事人"
+    (nvA54p1_0Mapping.decodeExact "自收到通知之日起十五日内向商标评审委员会申请复审" "对商标局撤销或者不予撤销注册商标的决定，当事人不服的，可以自收到通知之日起十五日内向商标评审委员会申请复审。")
+    (prerequisites := ["对商标局撤销或者不予撤销注册商标的决定不服"])
+    (proceduralTiming := some "自收到通知之日起十五日内")
+    (quantityConstraint := some "十五日")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA54p1_1Model : LegalModel (List UsePenaltiesNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 54) "1" "商标评审委员会应当自收到申请之日起九个月内做出决定，并书面通知当事人。").literalModel
+    "第 54 条第 1 款 NormVerify 逐款结构化对照模型（i_96[1]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_96[1]。"
+    [.nvA54p1_1]
+
+@[legal_model] def nvA54p1_1Mapping : EnumerationMapping nvA54p1_1Model :=
+  nvA54p1_1Model.mapSingleExplicit "商标评审委员会应当自收到申请之日起九个月内做出决定，并书面通知当事人。" [.nvA54p1_1]
+
+@[norm_projection] def nvA54p1_1Projection : EnumerationProjection nvA54p1_1Model :=
+  EnumerationProjection.statement .procedure "商标评审委员会"
+    (nvA54p1_1Mapping.decodeExact "自收到申请之日起九个月内做出决定，并书面通知当事人" "商标评审委员会应当自收到申请之日起九个月内做出决定，并书面通知当事人。")
+    (prerequisites := ["收到复审申请"])
+    (proceduralTiming := some "自收到申请之日起九个月内")
+    (quantityConstraint := some "九个月")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA54p1_2Model : LegalModel (List UsePenaltiesNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 54) "1" "有特殊情况需要延长的，经国务院工商行政管理部门批准，可以延长三个月。").literalModel
+    "第 54 条第 1 款 NormVerify 逐款结构化对照模型（i_96[2]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_96[2]。"
+    [.nvA54p1_2]
+
+@[legal_model] def nvA54p1_2Mapping : EnumerationMapping nvA54p1_2Model :=
+  nvA54p1_2Model.mapSingleExplicit "有特殊情况需要延长的，经国务院工商行政管理部门批准，可以延长三个月。" [.nvA54p1_2]
+
+@[norm_projection] def nvA54p1_2Projection : EnumerationProjection nvA54p1_2Model :=
+  EnumerationProjection.statement .procedure "商标评审委员会"
+    (nvA54p1_2Mapping.decodeExact "经国务院工商行政管理部门批准，可以延长三个月" "有特殊情况需要延长的，经国务院工商行政管理部门批准，可以延长三个月。")
+    (prerequisites := ["有特殊情况需要延长"])
+    (quantityConstraint := some "三个月")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA54p1_3Model : LegalModel (List UsePenaltiesNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 54) "1" "当事人对商标评审委员会的决定不服的，可以自收到通知之日起三十日内向人民法院起诉。").literalModel
+    "第 54 条第 1 款 NormVerify 逐款结构化对照模型（i_96[3]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_96[3]。"
+    [.nvA54p1_3]
+
+@[legal_model] def nvA54p1_3Mapping : EnumerationMapping nvA54p1_3Model :=
+  nvA54p1_3Model.mapSingleExplicit "当事人对商标评审委员会的决定不服的，可以自收到通知之日起三十日内向人民法院起诉。" [.nvA54p1_3]
+
+@[norm_projection] def nvA54p1_3Projection : EnumerationProjection nvA54p1_3Model :=
+  EnumerationProjection.statement .right "当事人"
+    (nvA54p1_3Mapping.decodeExact "自收到通知之日起三十日内向人民法院起诉" "当事人对商标评审委员会的决定不服的，可以自收到通知之日起三十日内向人民法院起诉。")
+    (prerequisites := ["对商标评审委员会的决定不服"])
+    (proceduralTiming := some "自收到通知之日起三十日内")
+    (quantityConstraint := some "三十日")
+    (wrongActors := ["地方人民政府"])
+
+end NormVerifyProjections
 
 end CnLaw.Semantics.CivilCommercial.TrademarkLaw.UseManagementAndPenalties
