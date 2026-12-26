@@ -1,0 +1,1112 @@
+[
+  {
+    "law_id": "cn_04_036",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art2_scope_of_application_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art2_scope_of_application_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art2_scope_of_application_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art2_scope_of_application_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art2_scope_of_application_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art2_administrative_act_includes_authorised_organisation_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art2_administrative_act_includes_authorised_organisation_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art2_administrative_act_includes_authorised_organisation_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art2_administrative_act_includes_authorised_organisation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art2_administrative_act_includes_authorised_organisation_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art3_principles_of_reconsideration_work_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art3_principles_of_reconsideration_work_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art3_principles_of_reconsideration_work_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art3_principles_of_reconsideration_work_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art3_principles_of_reconsideration_work_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art4_definition_of_reconsideration_agency_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art4_definition_of_reconsideration_agency_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art4_definition_of_reconsideration_agency_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art4_definition_of_reconsideration_agency_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art4_definition_of_reconsideration_agency_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art4_definition_of_reconsideration_office_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art4_definition_of_reconsideration_office_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art4_definition_of_reconsideration_office_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art4_definition_of_reconsideration_office_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art4_definition_of_reconsideration_office_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art4_office_also_handles_administrative_litigation_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art4_office_also_handles_administrative_litigation_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art4_office_also_handles_administrative_litigation_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art4_office_also_handles_administrative_litigation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art4_office_also_handles_administrative_litigation_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art4_agency_support_and_safeguard_duty_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art4_agency_support_and_safeguard_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art4_agency_support_and_safeguard_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art4_agency_support_and_safeguard_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art4_agency_support_and_safeguard_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art4_superior_office_guidance_and_supervision_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art4_superior_office_guidance_and_supervision_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art4_superior_office_guidance_and_supervision_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art4_superior_office_guidance_and_supervision_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art4_superior_office_guidance_and_supervision_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art4_guiding_cases_authorisation_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art4_guiding_cases_authorisation_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art4_guiding_cases_authorisation_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art4_guiding_cases_authorisation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art4_guiding_cases_authorisation_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art5_mediation_authorisation_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art5_mediation_authorisation_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art5_mediation_authorisation_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art5_mediation_authorisation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art5_mediation_authorisation_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art5_mediation_principles_and_prohibitions_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art5_mediation_principles_and_prohibitions_components_distinct"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art5_mediation_principles_and_prohibitions_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art6_qualification_of_new_reconsideration_staff_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art6_qualification_of_new_reconsideration_staff_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art6_qualification_of_new_reconsideration_staff_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art6_qualification_of_new_reconsideration_staff_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art6_qualification_of_new_reconsideration_staff_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art6_staff_norms_and_assessment_duty_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art6_staff_norms_and_assessment_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art6_staff_norms_and_assessment_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art6_staff_norms_and_assessment_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art6_staff_norms_and_assessment_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art7_staffing_and_facility_support_duty_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art7_staffing_and_facility_support_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art7_staffing_and_facility_support_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art7_staffing_and_facility_support_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art7_staffing_and_facility_support_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art7_budget_inclusion_duty_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art7_budget_inclusion_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art7_budget_inclusion_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art7_budget_inclusion_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art7_budget_inclusion_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art8_informatisation_duty_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art8_informatisation_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art8_informatisation_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art8_informatisation_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art8_informatisation_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art10_right_to_litigation_with_final_decision_exception_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art10_right_to_litigation_with_final_decision_exception_components_distinct"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art10_right_to_litigation_with_final_decision_exception_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art10_right_to_litigation_with_final_decision_exception_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art11_scope_of_reconsideration_application_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art11_scope_of_reconsideration_application_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art11_scope_of_reconsideration_application_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art11_scope_of_reconsideration_application_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art11_scope_of_reconsideration_application_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art12_exclusion_of_normative_documents_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art12_exclusion_of_normative_documents_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art12_exclusion_of_normative_documents_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art12_exclusion_of_normative_documents_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art12_exclusion_of_normative_documents_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art12_exclusion_of_internal_personnel_decisions_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art12_exclusion_of_internal_personnel_decisions_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art12_exclusion_of_internal_personnel_decisions_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art12_exclusion_of_internal_personnel_decisions_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art12_exclusion_of_internal_personnel_decisions_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art12_exclusion_of_mediation_of_civil_disputes_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art12_exclusion_of_mediation_of_civil_disputes_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art12_exclusion_of_mediation_of_civil_disputes_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art12_exclusion_of_mediation_of_civil_disputes_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art12_exclusion_of_mediation_of_civil_disputes_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art13_incidental_review_application_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art13_incidental_review_application_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art13_incidental_review_application_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art13_incidental_review_application_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art13_incidental_review_application_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art13_regulations_excluded_from_incidental_review_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art13_regulations_excluded_from_incidental_review_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art13_regulations_excluded_from_incidental_review_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art13_regulations_excluded_from_incidental_review_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art13_regulations_excluded_from_incidental_review_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art13_review_of_regulations_according_to_laws_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art13_review_of_regulations_according_to_laws_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art13_review_of_regulations_according_to_laws_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art13_review_of_regulations_according_to_laws_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art13_review_of_regulations_according_to_laws_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art14_definition_of_applicant_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art14_definition_of_applicant_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art14_definition_of_applicant_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art14_definition_of_applicant_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art14_definition_of_applicant_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art14_succession_of_applicant_right_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art14_succession_of_applicant_right_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art14_succession_of_applicant_right_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art14_succession_of_applicant_right_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art14_succession_of_applicant_right_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art14_legal_representative_application_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art14_legal_representative_application_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art14_legal_representative_application_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art14_legal_representative_application_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art14_legal_representative_application_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art15_representative_selection_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art15_representative_selection_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art15_representative_selection_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art15_representative_selection_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art15_representative_selection_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art15_representative_acts_binding_and_consent_requirement_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art15_representative_acts_binding_and_consent_requirement_components_distinct"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art15_representative_acts_binding_and_consent_requirement_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art15_representative_acts_binding_and_consent_requirement_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art16_third_party_participation_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art16_third_party_participation_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art16_third_party_participation_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art16_third_party_participation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art16_third_party_participation_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art16_no_effect_of_third_party_non_participation_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art16_no_effect_of_third_party_non_participation_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art16_no_effect_of_third_party_non_participation_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art16_no_effect_of_third_party_non_participation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art16_no_effect_of_third_party_non_participation_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art17_agent_appointment_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art17_agent_appointment_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art17_agent_appointment_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art17_agent_appointment_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art17_agent_appointment_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art17_power_of_attorney_requirements_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art17_power_of_attorney_requirements_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art17_power_of_attorney_requirements_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art17_power_of_attorney_requirements_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art18_legal_aid_duty_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art18_legal_aid_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art18_legal_aid_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art18_legal_aid_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art18_legal_aid_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art19_respondent_general_rule_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art19_respondent_general_rule_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art19_respondent_general_rule_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art19_respondent_general_rule_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art19_respondent_general_rule_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art19_joint_respondents_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art19_joint_respondents_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art19_joint_respondents_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art19_joint_respondents_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art19_joint_respondents_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art19_entrusted_organisation_respondent_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art19_entrusted_organisation_respondent_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art19_entrusted_organisation_respondent_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art19_entrusted_organisation_respondent_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art19_entrusted_organisation_respondent_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art19_successor_respondent_on_abolition_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art19_successor_respondent_on_abolition_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art19_successor_respondent_on_abolition_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art19_successor_respondent_on_abolition_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.ApplicationScopeAndParties.art19_successor_respondent_on_abolition_provision_article"
+  }
+]
