@@ -11,12 +11,53 @@ import review_queue
 import review_support
 
 
-def support_question(question, before, after, plans, *, registry, exit_record=None,
-                     residual=False):
-    """Prepare a fresh local card from independently checked tables, never from a drop."""
+def _require_open_card(question):
     if (not build_review.available(question) or "proofVersion" in question
             or "proofSource" in question):
         raise ValueError("use an available question before attaching proof metadata")
+
+
+def external_question(question, *, field, value, source=None, calculation=None, replay=None):
+    """Bind one externally computed flag to a local card before snapshotting.
+
+    Source metadata is a watch point, not a Lean edge. The optional trusted
+    replay takes no packet arguments and must reconstruct the whole record
+    from local inputs, including the original material key and the result.
+    Never resolve or execute code named by an incoming record.
+    """
+    _require_open_card(question)
+
+    def complete(record, fields):
+        return (isinstance(record, dict) and record.keys() == fields
+                and all(isinstance(s, str) and s.strip() for s in record.values()))
+
+    if ("evidence" not in question or not isinstance(field, str) or not field.strip()
+            or type(value) is not bool):
+        raise ValueError("expected a ledger question and a named Boolean input")
+    if source is not None and not complete(source, {"law", "article", "edition"}):
+        raise ValueError("incomplete external source")
+    if calculation is not None and (source is None or not complete(
+            calculation, {"producer", "revision", "facts", "as_of"})):
+        raise ValueError("incomplete external calculation")
+    record = dict(key=build_review.question_key(question), field=field, value=value,
+                  source=source, calculation=calculation)
+    encoded = build_review.canonical(record)
+    state = "missing" if source is None else "pending"
+    if replay is not None:
+        if calculation is None or build_review.canonical(replay()) != encoded:
+            raise ValueError("local replay differs from the external input")
+        state = "replayed"
+    status = {"missing": "来源缺失", "pending": "计算待核", "replayed": "本次复算相符"}[state]
+    note = f"外算输入（{status}，仅供核对）：{encoded}"
+    card = dict(question, objection="\n".join(filter(None, (question.get("objection"), note))))
+    card["key"] = build_review.question_key(card)
+    return card, state
+
+
+def support_question(question, before, after, plans, *, registry, exit_record=None,
+                     residual=False):
+    """Prepare a fresh local card from independently checked tables, never from a drop."""
+    _require_open_card(question)
     report = review_support.recheck(question, before, after, plans, registry=registry,
                                     exit_record=exit_record, residual=residual)
     card = dict(question)

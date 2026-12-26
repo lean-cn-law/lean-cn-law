@@ -279,22 +279,28 @@ class IntegrationTests(unittest.TestCase):
                 for p in self.root.rglob("*") if p.is_file()}
 
     def test_workbench_original_packets_and_archive_bytes_are_unchanged(self):
-        build_cross_review, original = self.workbench_fixture(archive=True)
-        replay = build_cross_review.collect_batches(self.root, original)
-        self.assertEqual([b["id"] for b in replay["batches"]], ["demo-labor"])
-        self.assertEqual(replay["stale"], [])
-
-        # A ledger correction can change evidence without changing the question ID.
-        # Compare the live packets before attaching proofs, independently of the adapter.
+        try:
+            import build_cross_review
+        except ModuleNotFoundError as error:
+            if error.name != "build_cross_review":
+                raise
+            self.skipTest("optional #1853 workbench is not installed; absence is tested separately")
         data = review.collect()
-        current = {packet["id"]: packet for packet in exchange.packets(data)}
-        archived = replay["batches"][0]["questions"]
-        self.assertTrue(all(packet["id"] in current for packet in archived))
-        unchanged = all(current[packet["id"]] == packet for packet in archived)
         built = build_cross_review.collect_batches(review.ROOT, data)
-        self.assertEqual("demo-labor" in [b["id"] for b in built["batches"]], unchanged)
-        self.assertEqual("demo-labor" in built["stale"], not unchanged)
         archive = review.ROOT / "docs/review/cross-review/demo-labor"
+        # Article 14 now has its own auto-scanned source. The pinned packet is
+        # still reproducible, but must not be served as current evidence.
+        packets = build_cross_review.read_batch(archive)["questions"]
+        current = {q["id"]: q for q in exchange.packets(data)}
+        changed = [q for q in packets if q != current[q["id"]]]
+        self.assertEqual([q["id"] for q in changed], ["54190c21107c"])
+        old = changed[0]
+        new = current[old["id"]]
+        self.assertNotEqual(old["key"], new["key"])
+        self.assertEqual(old["evidence"]["theorems"], new["evidence"]["theorems"])
+        self.assertIn(["deep_semantics_exposed", "a2d434171791"], new["evidence"]["sources"])
+        self.assertIn("demo-labor", built["stale"])
+        self.assertNotIn("demo-labor", [b["id"] for b in built["batches"]])
         before = {p.name: (p.read_bytes(), p.stat().st_mtime_ns) for p in archive.iterdir() if p.is_file()}
         with patch.object(build_cross_review, "render_outputs", wraps=build_cross_review.render_outputs) as render:
             adapter.workspace(review.ROOT, proof.attach(data), None, True)
@@ -304,6 +310,13 @@ class IntegrationTests(unittest.TestCase):
         questions = (archive / "questions.jsonl").read_bytes()
         self.assertNotIn(b"\r", questions)
         self.assertFalse(questions.startswith(b"\xef\xbb\xbf"))
+
+    def test_demo_labor_replays_with_its_original_packets(self):
+        build, data = self.workbench_fixture(archive=True)
+        built = build.collect_batches(self.root, data)
+        self.assertEqual([b["id"] for b in built["batches"]], ["demo-labor"])
+        self.assertEqual(built["stale"], [])
+        self.assertEqual(built["batches"][0]["questions"], list(exchange.packets(data)))
 
     def test_legacy_workspace_receives_only_archive_material(self):
         build, data = self.workbench_fixture(archive=True)

@@ -435,12 +435,14 @@ _DOC_CONSUMER_RE = re.compile(
 _BLOCK_COMMENT_DELIMITER = re.compile(r"/-|-/")
 
 # Positive / conservation / patch / safety theorem name filters (strictly excluded)
+# Note: guard `agree` against matching `disagree` / `disagreement` / `disagreeOn`.
 _SEM_SAFE_NAME_RE = re.compile(
     r"(?:"
     r"no_conflict|no_clash|no_gap|no_inversion|no_cliff|no_deadlock|no_divergence|"
+    r"no_disagree|no_disagreement|not_disagree|"
     r"no_overlap|no_mismatch|no_contradiction|no_trap|no_paradox|no_drop|no_double|"
     r"no_false_conflict|no_half_gap|no_k_cycle|no_3cycle|no_cycle|acyclic|not_robust|"
-    r"agrees?|agree_|patched|repaired|fixed|(?<!non_)monotone|non_decreasing|"
+    r"(?<![a-z])agrees?(?![a-z])|(?<![a-z])agree_|patched|repaired|fixed|(?<!non_)monotone|non_decreasing|"
     r"conserve|conservation|consistent|consistency|sound|complete|partition_ok|valid_ok|"
     r"within_bounds|bounded|well_formed|disjoint_ok|eliminates|eliminated|resolves|resolved|"
     r"prevents|prevented|free_of|avoids|safe|preserve|invariant|"
@@ -455,7 +457,7 @@ _SEM_SAFE_NAME_RE = re.compile(
 _SEM_DEFECT_NAME_RE = re.compile(
     r"(?:"
     r"non_monotone|penalty_inversion|ceiling_inversion|double_inversion|"
-    r"strictly_below_art\d+_inversion|concrete_\w*_inversion|"
+    r"strictly_below_art\d+_inversion|concrete_\w*_inversion|(?:^|_)inversion_iff$|"
     r"deadlock|pathology\d|3cycle|mutual_priority|pmsi_pledge_conflict|"
     r"simultaneous_timestamp_gap|unregistered_mortgage_gap|"
     r"art403_art414_contradiction|no_asymmetric_union|"
@@ -467,10 +469,23 @@ _SEM_DEFECT_NAME_RE = re.compile(
     r"dilutes_below|zero_quorum|exceeds_actual_debt|same_day_wills_no_unique|"
     r"avoidance_lost|silence_asymmetry|subrogation_depth_asymmetry|"
     r"outdated|stale_ref|shifted_ref|paradox|loophole|bonus_all_six_cliffs|"
-    r"probation_cliff_at_36_months|severance_cliff_concrete"
+    r"probation_cliff_at_36_months|severance_cliff_concrete|tenfold_cliff|"
+    r"literal_conflict|age_intersection|preliminary_cannot_reduce|^no_window$"
     r")",
     re.I,
 )
+
+# Positive `Interpretation.DisagreeOn` type-signature detection (excluding negated forms)
+_DISAGREE_ON_TOKEN_RE = re.compile(r"\b(?:Interpretation\.)?DisagreeOn\b")
+_NEGATED_DISAGREE_ON_RE = re.compile(
+    r"(?:¬|Not)\s*\(?\s*(?:CnLaw\.)?(?:Interpretation\.)?DisagreeOn\b"
+    r"|\b(?:CnLaw\.)?(?:Interpretation\.)?DisagreeOn\b[^\n]*?→\s*False\b"
+)
+_SEM_IN_EDITION_ANCHOR_RE = re.compile(
+    r'\.inEdition\s+⟨"(cn_\d{2}_\d{3})",\s*"[^"]+"⟩\s+(?:\(?(?:(?:ArticleId)?\.)?(?:ordinary|inserted)\s+)?(\d+)'
+)
+_SEM_REGISTERED_LAW_RE = re.compile(r'(?:LawIdentity\.registered|\.registered)\s+"(cn_\d{2}_\d{3})"')
+_SEM_ARTICLE_ORD_RE = re.compile(r"(?:(?:ArticleId)?\.)?ordinary\s+(\d+)")
 
 # Explicit statutory defect/conflict prose inside a theorem's `/-- ... -/` docstring
 _SEM_DEFECT_DOC_RE = re.compile(
@@ -767,6 +782,10 @@ def _clean_doc_text(raw: str) -> str:
     text = re.sub(r"\[反空洞锚定理\s*#?\d+[^\]]*\]\s*", "", text)
     text = re.sub(r"\*\*([^*]+)\*\*", r"\1", text)
     text = re.sub(r"`([^`]+)`", r"\1", text)
+    # Sanitize legacy internal shorthand inside Lean docstrings before exposing in human ledger fields
+    text = text.replace("语义扫雷", "语义排查").replace("扫雷", "排查")
+    text = text.replace("顺位病理", "顺位冲突情形")
+    text = re.sub(r"双桶|桶一|桶二", "复核队列", text)
     text = re.sub(r"\s+", " ", text).strip()
     return text
 
@@ -905,6 +924,134 @@ def _deep_semantics_topic_group(
     return f"topic_{tcls}", arts, tcls, False
 
 
+def _extract_positive_disagree_on_theorems(source: str) -> dict[str, int]:
+    """Return `{canonical_theorem_name: 1-based line}` for public theorems whose statement head
+    asserts a positive `Interpretation.DisagreeOn` divergence (excluding negated forms)."""
+    if "DisagreeOn" not in source:
+        return {}
+    cleaned = sync_registry.strip_lean_comments_and_strings(source)
+    if not _DISAGREE_ON_TOKEN_RE.search(cleaned):
+        return {}
+    decl_lines: dict[str, int] = {}
+    sync_registry.scan_public_theorems_in_source(source, lines=decl_lines)
+    if not decl_lines:
+        return {}
+    cleaned_lines = cleaned.split("\n")
+    sorted_decls = sorted(decl_lines.items(), key=lambda kv: kv[1])
+    hits: dict[str, int] = {}
+    for idx, (full_name, start_line) in enumerate(sorted_decls):
+        next_line = sorted_decls[idx + 1][1] if idx + 1 < len(sorted_decls) else len(cleaned_lines) + 1
+        stmt_window = "\n".join(cleaned_lines[start_line - 1 : min(next_line - 1, start_line + 30)])
+        stmt_head = stmt_window.split(":=", 1)[0]
+        if not _DISAGREE_ON_TOKEN_RE.search(stmt_head):
+            continue
+        if _NEGATED_DISAGREE_ON_RE.search(stmt_head):
+            continue
+        hits[full_name] = start_line
+    return hits
+
+
+def _index_source_anchors(source: str) -> tuple[list[tuple[int, str, int]], list[tuple[int, str]], list[tuple[int, int]]]:
+    in_ed: list[tuple[int, str, int]] = []
+    reg_law: list[tuple[int, str]] = []
+    art_ord: list[tuple[int, int]] = []
+    for lineno, rline in enumerate(source.split("\n"), 1):
+        for m in _SEM_IN_EDITION_ANCHOR_RE.finditer(rline):
+            art_i = int(m.group(2))
+            if art_i > 0:
+                in_ed.append((lineno, m.group(1), art_i))
+        for m in _SEM_REGISTERED_LAW_RE.finditer(rline):
+            reg_law.append((lineno, m.group(1)))
+        for m in _SEM_ARTICLE_ORD_RE.finditer(rline):
+            art_i = int(m.group(1))
+            if art_i > 0:
+                art_ord.append((lineno, art_i))
+    return in_ed, reg_law, art_ord
+
+
+_DEEP_SEM_ENUM_CODE_RE = re.compile(
+    r"\s*(?:[，,、]\s*)?(?<![A-Za-z0-9_])(?:legislativeDefect|interpretiveGap|constructiveLeave|falsePositive)(?![A-Za-z0-9_])(?:\s*(?:线索|候选))?"
+)
+
+
+def _clean_unreviewed_enum_codes(text: str) -> str:
+    """Strip internal classification enum codes from scanner display text (never a legal label)."""
+    if not text:
+        return text or ""
+    cleaned = _DEEP_SEM_ENUM_CODE_RE.sub("", text)
+    cleaned = re.sub(r"（\s*[，,、;；]\s*", "（", cleaned)
+    cleaned = re.sub(r"\(\s*[，,、;；]\s*", "(", cleaned)
+    cleaned = re.sub(r"\s*[，,、;；]\s*）", "）", cleaned)
+    cleaned = re.sub(r"\s*[，,、;；]\s*\)", ")", cleaned)
+    cleaned = re.sub(r"\s*(?:（\s*）|\(\s*\))", "", cleaned)
+    cleaned = re.sub(r"\s+([：；。，）)])", r"\1", cleaned)
+    cleaned = re.sub(r"([（(])\s+", r"\1", cleaned)
+    cleaned = re.sub(r"[ \t]{2,}", " ", cleaned)
+    return cleaned.strip()
+
+
+def _verified_deep_semantics_quote(
+    root: Path,
+    law: str,
+    arts: list[int],
+    candidates: list[str],
+    *,
+    statutes_cache: dict[str, dict[str, Any]],
+    manifest_cache: list[dict[str, Any]] | None = None,
+    parsed_corpus_cache: dict[str, dict[str, str]],
+    official_cache: dict[tuple[str, tuple[int, ...]], tuple[str, ...]],
+) -> str:
+    """Return a candidate quote only when verbatim in a single verified article of the cited law/articles.
+
+    Never surface module-header shorthand, code-symbol joins, cross-article splices, or unrelated
+    law quotes as statutory text. Fails closed to "" when law/article anchors or verified corpus
+    files are unavailable.
+    """
+    if not candidates or not arts:
+        return ""
+    norm_law = normalize_law_name(law)
+    if not norm_law:
+        return ""
+    key = (law, tuple(arts))
+    if key not in official_cache:
+        lid = None
+        for cand_id, st in statutes_cache.items():
+            names = {
+                normalize_law_name(str(st.get("short_title") or "")),
+                normalize_law_name(str(st.get("title_zh") or "")),
+            } - {""}
+            if norm_law in names:
+                lid = cand_id
+                break
+        try:
+            res = extract_verified_article_texts(
+                root,
+                law_id=lid,
+                law=None if lid else law,
+                article_keys=[str(a) for a in arts],
+                statutes_cache=statutes_cache or None,
+                manifest_cache=manifest_cache,
+                parsed_corpus_cache=parsed_corpus_cache,
+            )
+            full_norms = tuple(
+                _norm_ws(str(t)) for t in (res.get("full_texts") or []) if _norm_ws(str(t))
+            )
+        except (FileNotFoundError, OSError):
+            full_norms = ()
+        official_cache[key] = full_norms
+    full_norms = official_cache[key]
+    if not full_norms:
+        return ""
+    max_source_len = max(len(fn) for fn in full_norms)
+    min_len = min(6, max_source_len) if max_source_len > 0 else 6
+    for cand in candidates:
+        c = (cand or "").strip()
+        c_norm = _norm_ws(c)
+        if c and len(c_norm) >= min_len and any(c_norm in fn for fn in full_norms):
+            return c
+    return ""
+
+
 def _scoped_deep_target(
     entries: list[dict[str, Any]], law: str, articles: list[int], topic: str,
 ) -> str:
@@ -958,20 +1105,19 @@ def scan_deep_semantics_conflicts(
     """Deterministically scan CnLaw/Semantics/**/*.lean for exposed statutory conflict theorems.
 
     Enforces the No-Hiding Rule: statutory conflicts, inversions, deadlocks, priority cycles,
-    and interpretive divergences proved during positive deep semantic formalization are
-    surfaced automatically, while positive conservation/monotonicity/patch theorems and
-    author-annotated non-defect observations are filtered out.
+    and positive `Interpretation.DisagreeOn` interpretive divergences proved during positive
+    deep semantic formalization are surfaced automatically, while positive conservation/
+    monotonicity/patch/agreement theorems, negated `DisagreeOn`, and author-annotated
+    non-defect observations are filtered out.
     """
     sem_root = root / "CnLaw" / "Semantics"
     if not sem_root.is_dir():
         return []
 
-    # Freeze exact ownership before any deep source can expand another record.
-    owners: dict[str, set[str]] = {}
-    for entry in entries or []:
+    owners: dict[tuple[str, str], list[str]] = {}
+    for entry in entries or ():
         for name in _specific_theorems(entry["lean_theorems"]):
-            owners.setdefault(name, set()).add(entry["id"])
-
+            owners.setdefault((entry["law"], name), []).append(entry["id"])
     claimed_by_file: dict[str, set[str]] = {}
     shard_ids = set()
     for finding in shard_findings or ():
@@ -979,9 +1125,22 @@ def scan_deep_semantics_conflicts(
         claimed_by_file.setdefault(finding["lean_file"], set()).update(finding["lean_theorems"])
 
     findings: list[dict[str, Any]] = []
+    try:
+        statutes_cache = _statutes(root)
+    except (FileNotFoundError, OSError):
+        statutes_cache = {}
+    manifest_cache: list[dict[str, Any]] | None = None
+    manifest_path = root / "corpus" / "manifest.json"
+    if manifest_path.is_file():
+        from corpus_manifest import load_corpus_manifest
+
+        manifest_cache = list(load_corpus_manifest(root).get("corpora", []))
+    parsed_corpus_cache: dict[str, dict[str, str]] = {}
+    official_cache: dict[tuple[str, tuple[int, ...]], tuple[str, ...]] = {}
     for path in sorted(sem_root.rglob("*.lean")):
+        if sync_registry.is_advisory_norm_module(path):
+            continue
         rel = path.relative_to(root).as_posix()
-        claimed = claimed_by_file.get(rel, set())
         source = path.read_text(encoding="utf-8").replace("\r\n", "\n")
 
         # Extract module header docstring for law name & fallback articles
@@ -996,8 +1155,17 @@ def scan_deep_semantics_conflicts(
         if qm:
             hdr_quote = qm.group(1).strip()
 
+        disagree_lines = _extract_positive_disagree_on_theorems(source)
+        in_ed_anchors: list[tuple[int, str, int]] = []
+        reg_law_anchors: list[tuple[int, str]] = []
+        art_ord_anchors: list[tuple[int, int]] = []
+        if disagree_lines:
+            in_ed_anchors, reg_law_anchors, art_ord_anchors = _index_source_anchors(source)
+
+        claimed = claimed_by_file.get(rel, set())
         declarations = []
-        anchors: dict[tuple[str, tuple[int, ...], str], set[str]] = {}
+        claimed_groups: set[str] = set()
+        group_owners: dict[str, set[str]] = {}
         for full_name, short_name, doc, section_doc in _extract_theorem_blocks(source):
             if _SEM_SAFE_NAME_RE.search(short_name):
                 continue
@@ -1006,7 +1174,9 @@ def scan_deep_semantics_conflicts(
 
             name_hit = bool(_SEM_DEFECT_NAME_RE.search(short_name))
             doc_hit = bool(doc and _SEM_DEFECT_DOC_RE.search(doc))
-            if not (name_hit or doc_hit):
+            disagree_line = disagree_lines.get(full_name)
+            disagree_hit = disagree_line is not None
+            if not (name_hit or doc_hit or disagree_hit):
                 continue
 
             # Exclude generic multi-statute/impossibility lemmas from creating standalone items
@@ -1014,71 +1184,109 @@ def scan_deep_semantics_conflicts(
                 continue
 
             gkey, arts, tcls, explicit = _deep_semantics_topic_group(short_name, doc, section_doc)
-            # Keep the historical group key, but a module heading is not local evidence.
-            if explicit and section_doc and section_doc == hdr.strip():
-                explicit = _deep_semantics_topic_group(short_name, doc)[3]
+            law_for_thm = hdr_law
+            dept_for_thm = dept
+
+            if disagree_hit and disagree_line is not None:
+                anchor_law_id: str | None = None
+                anchor_art: int | None = None
+                prev_in_ed = [a for a in in_ed_anchors if a[0] <= disagree_line]
+                if prev_in_ed:
+                    _, anchor_law_id, anchor_art = prev_in_ed[-1]
+                else:
+                    prev_laws = [a for a in reg_law_anchors if a[0] <= disagree_line]
+                    if prev_laws:
+                        anchor_law_id = prev_laws[-1][1]
+                    elif reg_law_anchors:
+                        anchor_law_id = reg_law_anchors[0][1]
+                    prev_arts = [a for a in art_ord_anchors if a[0] <= disagree_line]
+                    if prev_arts:
+                        anchor_art = prev_arts[-1][1]
+                if not arts and anchor_art is not None:
+                    arts = [anchor_art]
+                    explicit = True
+                    gkey = f"art{anchor_art}_{tcls}"
+                if anchor_law_id and anchor_law_id in statutes_cache:
+                    st = statutes_cache[anchor_law_id]
+                    if not law_for_thm:
+                        law_for_thm = normalize_law_name(str(st.get("short_title") or ""))
+                    dept_for_thm = str(st.get("department") or dept_for_thm)
+
             if not arts:
                 arts = hdr_arts
-                explicit = False
-            law_for_thm = hdr_law
+                explicit = 0 < len(hdr_arts) <= 3
             if not law_for_thm:
                 law_for_thm, _ = parse_primary_law_and_articles(doc)
             if not law_for_thm:
                 law_for_thm = path.stem
 
-            # A local equality-point exclusion describes a boundary gap. Refine the
-            # lookup topic only; keep gkey stable for historical source IDs.
+            # A broad header can cover unrelated theorems with the same topic.
+            # Resolve them individually instead of letting a single match claim the group.
+            discriminator = full_name if arts and not explicit else ""
+            if discriminator:
+                arts = []
+            # Keep the historical source key while refining this boundary witness.
             if tcls == "obligation_or_ambiguity_gap" and re.search(r"(?:恰好|等于)[^。；\n]*落空", doc):
                 tcls = "threshold_or_boundary_gap"
-            scope = (law_for_thm, tuple(arts), tcls)
-            if explicit and full_name in owners and full_name not in claimed:
-                anchors.setdefault(scope, set()).update(owners[full_name])
-            declarations.append((full_name, doc, gkey, arts, explicit, scope))
+            targets = owners.get((law_for_thm, full_name), [])
+            if full_name in claimed:
+                claimed_groups.add(gkey)
+            else:
+                group_owners.setdefault(gkey, set()).update(targets)
+            if len(targets) > 1 and section_doc == hdr.strip() and not _deep_semantics_topic_group(short_name, doc)[3]:
+                # A module heading alone cannot extend the articles of shared proof owners.
+                explicit = False
+            declarations.append((gkey, discriminator, full_name, law_for_thm, dept_for_thm,
+                                 arts, explicit, tcls, disagree_hit, doc, targets))
 
+        # Keep upstream grouping unless distinct owners would inherit each other's proofs.
         grouped: dict[tuple[str, str], dict[str, Any]] = {}
-        for full_name, doc, gkey, arts, explicit, scope in declarations:
-            law_for_thm, _, tcls = scope
-            targets = owners.get(full_name)
-            if not targets and (explicit or 0 < len(arts) <= 3):
-                # Only local citations can inherit a uniquely anchored article/topic pair.
-                anchored = anchors.get(scope) if explicit else None
-                if anchored:
-                    targets = anchored if len(anchored) == 1 else None
-                else:
-                    targets = {_scoped_deep_target(entries or [], law_for_thm, arts, tcls)}
-            for target in targets or [""]:
-                grp = grouped.setdefault(
-                    (gkey, target),
-                    {
-                        "law": law_for_thm,
-                        "department": dept,
-                        "articles": set(),
-                        "articles_explicit": explicit,
-                        "topic_class": tcls,
-                        "lean_file": rel,
-                        "theorems": [],
-                        "docs": [],
-                        "quote": hdr_quote,
-                    },
-                )
-                # Suppress only the declared proof, not another proof grouped with it.
-                # Keep the group key until the source-id collision check below.
-                if full_name in claimed:
-                    continue
-                grp["articles"].update(arts)
-                if full_name not in grp["theorems"]:
-                    grp["theorems"].append(full_name)
-                if doc:
-                    cleaned_doc = _clean_doc_text(doc)
-                    if cleaned_doc and cleaned_doc not in grp["docs"]:
-                        grp["docs"].append(cleaned_doc)
+        for (gkey, discriminator, full_name, law_for_thm, dept_for_thm,
+             arts, explicit, tcls, disagree_hit, doc, targets) in declarations:
+            distinct = group_owners.get(gkey, ())
+            if not discriminator and (len(distinct) > 1 or (gkey in claimed_groups and distinct)):
+                discriminator = targets[0] if len(targets) == 1 else full_name
+            grp = grouped.setdefault(
+                (gkey, discriminator),
+                {
+                    "law": law_for_thm,
+                    "department": dept_for_thm,
+                    "articles": set(),
+                    "articles_explicit": explicit,
+                    "topic_class": tcls,
+                    "lean_file": rel,
+                    "theorems": [],
+                    "docs": [],
+                    "doc_quotes": [],
+                    "has_disagree_on": False,
+                },
+            )
+            # A shard claims only its own theorems and their descriptions.
+            # Retain the group for the scanner ID collision check below.
+            if full_name in claimed:
+                continue
+            grp["articles"].update(arts)
+            grp["articles_explicit"] = grp["articles_explicit"] or explicit
+            grp["has_disagree_on"] = grp["has_disagree_on"] or disagree_hit
+            if full_name not in grp["theorems"]:
+                grp["theorems"].append(full_name)
+            if doc:
+                cleaned_doc = _clean_doc_text(doc)
+                if cleaned_doc and cleaned_doc not in grp["docs"]:
+                    grp["docs"].append(cleaned_doc)
+                    for dq in re.findall(r"“([^”]{12,260})”", cleaned_doc):
+                        dq_clean = dq.strip()
+                        if dq_clean and dq_clean not in grp["doc_quotes"]:
+                            grp["doc_quotes"].append(dq_clean)
 
-        # Preserve unsplit source IDs. Each split needs its own source for accounting.
-        counts = Counter(key for key, _ in grouped)
-        for (gkey, target), grp in sorted(grouped.items()):
+        # Keep existing source IDs for unambiguous groups, including singleton
+        # findings referenced by past review records.
+        group_counts = Counter(key for key, _ in grouped)
+        for (gkey, discriminator), grp in sorted(grouped.items()):
+            residual = gkey in claimed_groups
+            if discriminator and group_counts[gkey] > 1:
+                gkey = f"{gkey}|{discriminator}"
             uid_src = f"deep_semantics_exposed|{rel}|{gkey}"
-            if target and counts[gkey] > 1:
-                uid_src += f"|{target}"
             uid = hashlib.sha256(uid_src.encode("utf-8")).hexdigest()[:12]
             if uid in shard_ids:
                 raise ValueError(f"Shard finding id {uid!r} collides with auto-scanned deep_semantics_exposed id")
@@ -1088,37 +1296,62 @@ def scan_deep_semantics_conflicts(
             law = grp["law"]
             art_label = _format_articles_zh(arts_sorted)
             citation_zh = f"《{law}》{art_label}" if art_label else f"《{law}》"
-            summary_zh = grp["docs"][0] if grp["docs"] else f"{citation_zh}存在形式化证成的规则冲突或数值边界问题。"
+            default_summary = (
+                f"{citation_zh}存在经多解释内核（DisagreeOn）证成的不同法定读法分歧。"
+                if grp["has_disagree_on"]
+                else f"{citation_zh}存在形式化证成的规则冲突或数值边界问题。"
+            )
+            clean_docs = [_clean_unreviewed_enum_codes(d) for d in grp["docs"]]
+            clean_docs = [d for d in clean_docs if d]
+            summary_zh = clean_docs[0] if clean_docs else default_summary
+            quote_text = _verified_deep_semantics_quote(
+                root,
+                law,
+                arts_sorted,
+                [*grp["doc_quotes"], hdr_quote] if hdr_quote else grp["doc_quotes"],
+                statutes_cache=statutes_cache,
+                manifest_cache=manifest_cache,
+                parsed_corpus_cache=parsed_corpus_cache,
+                official_cache=official_cache,
+            )
             # Keep title crisp (<= 90 chars)
             title_zh = summary_zh.split("。")[0].strip()
             if len(title_zh) > 88:
                 title_zh = title_zh[:85].rstrip("，、：；") + "…"
-            findings.append(
-                {
-                    "source_channel": "deep_semantics_exposed",
-                    "source_id": uid,
-                    "law": law,
-                    "articles": arts_sorted,
-                    "citation_zh": citation_zh,
-                    "department": grp["department"],
-                    "topic_class": grp["topic_class"],
-                    "raw_kind": grp["topic_class"],
-                    "priority": "high",
-                    "title_zh": title_zh,
-                    "summary_zh": " ".join(grp["docs"][:2]) if grp["docs"] else summary_zh,
-                    "summary_en": "",
-                    "counterexample_zh": "",
-                    "quote": grp["quote"],
-                    "official_url": "",
-                    "has_lean_proof": True,
-                    "lean_file": rel,
-                    "lean_theorems": sorted(grp["theorems"]),
-                    "review_bucket": "candidate_to_review",
-                    "taxonomy": None,
-                    "_articles_explicit": grp["articles_explicit"],
-                    "_target": target,
-                }
-            )
+            hit = {
+                "source_channel": "deep_semantics_exposed",
+                "source_id": uid,
+                "law": law,
+                "articles": arts_sorted,
+                "citation_zh": citation_zh,
+                "department": grp["department"],
+                "topic_class": grp["topic_class"],
+                "raw_kind": grp["topic_class"],
+                "priority": "high",
+                "title_zh": title_zh,
+                "summary_zh": " ".join(clean_docs[:2]) if clean_docs else summary_zh,
+                "summary_en": "",
+                "counterexample_zh": "",
+                "quote": quote_text,
+                "official_url": "",
+                "has_lean_proof": True,
+                "lean_file": rel,
+                "lean_theorems": sorted(grp["theorems"]),
+                "review_bucket": "candidate_to_review",
+                "taxonomy": None,
+                "_articles_explicit": grp["articles_explicit"],
+            }
+            if residual:
+                hit["_residual"] = True
+            shared = owners.get((law, grp["theorems"][0]), []) if len(grp["theorems"]) == 1 else []
+            if len(shared) < 2:
+                findings.append(hit)
+                continue
+            for owner in sorted(shared):
+                split = hashlib.sha256(f"{uid_src}|{owner}".encode()).hexdigest()[:12]
+                if split in shard_ids:
+                    raise ValueError(f"Shard finding id {split!r} collides with auto-scanned deep_semantics_exposed id")
+                findings.append(dict(hit, source_id=split, _shared_owner=owner))
 
     return findings
 
@@ -1154,6 +1387,52 @@ def _load_proof_indices(root: Path) -> tuple[dict[str, dict[str, Any]], dict[str
 
 def _specific_theorems(theorems: list[str]) -> set[str]:
     return {t for t in theorems if t and t not in SHARED_GENERIC_THEOREMS}
+
+
+def _entry_stable_key(entry: dict[str, Any]) -> tuple[str, str]:
+    return (str(entry.get("primary_id", "")), str(entry.get("id", "")))
+
+
+def _pick_exact_theorem_match(
+    entries: list[dict[str, Any]], inc: dict[str, Any], eligible
+) -> dict[str, Any] | None:
+    wanted = _specific_theorems(inc.get("lean_theorems") or [])
+    if not wanted:
+        return None
+    candidates: list[tuple[int, dict[str, Any]]] = []
+    for entry in entries:
+        if not eligible(entry):
+            continue
+        overlap = len(wanted & _specific_theorems(entry.get("lean_theorems") or []))
+        if overlap:
+            candidates.append((overlap, entry))
+    if not candidates:
+        return None
+    return min(candidates, key=lambda item: (-item[0], _entry_stable_key(item[1])))[1]
+
+
+def _pick_article_match(
+    entries: list[dict[str, Any]], inc: dict[str, Any], eligible
+) -> dict[str, Any] | None:
+    if not inc.get("_articles_explicit", True):
+        return None
+    inc_arts = set(inc.get("articles") or [])
+    if not inc_arts:
+        return None
+    candidates: list[tuple[int, int, dict[str, Any]]] = []
+    for entry in entries:
+        if not eligible(entry):
+            continue
+        entry_arts = set(entry.get("articles") or [])
+        overlap = len(inc_arts & entry_arts)
+        if overlap:
+            candidates.append((overlap, len(entry_arts), entry))
+    if not candidates:
+        return None
+    return min(
+        candidates,
+        key=lambda item: (-item[0], item[1], _entry_stable_key(item[2])),
+    )[2]
 
 
 def _topics_compatible_for_merge(ch_a: str, topic_a: str, ch_b: str, topic_b: str, raw_a: str = "", raw_b: str = "") -> bool:
@@ -1210,9 +1489,11 @@ def _merge_into(target: dict[str, Any], inc: dict[str, Any]) -> None:
     if sid_rec not in target["source_ids"]:
         target["source_ids"].append(sid_rec)
 
-    # Merge articles
-    merged_arts = sorted(set(target["articles"]) | set(inc["articles"]))
-    target["articles"] = merged_arts
+    # A matching proof does not confirm every article in its documentation.
+    # In particular, a comparison may also cite a different statute or regulation.
+    automatic = ch == "deep_semantics_exposed" and "shard" not in inc
+    if not automatic or (inc.get("_articles_explicit", True) and target["review_bucket"] != "confirmed"):
+        target["articles"] = sorted(set(target["articles"]) | set(inc["articles"]))
 
     # Merge Lean proofs (never lose an existing proof; prefer deeper lean_file as primary)
     if inc.get("has_lean_proof"):
@@ -1237,6 +1518,8 @@ def _merge_into(target: dict[str, Any], inc: dict[str, Any]) -> None:
         target["quote"] = inc["quote"]
     if not target.get("counterexample_zh") and inc.get("counterexample_zh"):
         target["counterexample_zh"] = inc["counterexample_zh"]
+    if not target.get("skeptic_reason_zh") and inc.get("skeptic_reason_zh"):
+        target["skeptic_reason_zh"] = inc["skeptic_reason_zh"]
     if not target.get("summary_en") and inc.get("summary_en"):
         target["summary_en"] = inc["summary_en"]
     if not target.get("official_url") and inc.get("official_url"):
@@ -1469,13 +1752,17 @@ def _parse_corpus_entry_articles(
     if kind == "per_article_dir":
         articles = parse_china_law_dir(cid, path, rel_root=root)
     elif kind in ("single_md", "enumerated_md"):
-        articles = parse_single_markdown(
-            cid,
-            path,
-            local_file,
-            source_bytes=verified[local_file],
-            enumerated=(kind == "enumerated_md"),
-        )
+        parser_name = str(entry.get("parser") or "").strip()
+        if parser_name in UNNUMBERED_PARSERS:
+            articles = UNNUMBERED_PARSERS[parser_name](cid, path, local_file)
+        else:
+            articles = parse_single_markdown(
+                cid,
+                path,
+                local_file,
+                source_bytes=verified[local_file],
+                enumerated=(kind == "enumerated_md"),
+            )
     elif kind in UNNUMBERED_PARSERS:
         articles = UNNUMBERED_PARSERS[kind](cid, path, local_file)
     else:
@@ -1572,15 +1859,38 @@ def extract_verified_article_texts(
                 raise ValueError(f"Invalid corpus source manifest: {nat_source_path}")
             if not source_rows:
                 raise ValueError(f"Empty corpus source manifest: {nat_source_path}")
+            corpus_root_resolved = (root / "corpus").resolve()
             for srow in source_rows:
-                cache_key = (
-                    f"nat_src:{nat_source_path.as_posix()}:"
-                    f"{srow.get('local_file') or srow.get('file')}{para_cache_suffix}"
+                raw_rel = srow.get("local_file") or srow.get("file")
+                if not isinstance(raw_rel, str) or not raw_rel.strip():
+                    raise ValueError(f"Corpus entry missing local_file/file path: {nat_source_path}")
+                rel_clean = raw_rel.strip()
+                if Path(rel_clean).is_absolute():
+                    raise ValueError(f"Corpus entry path must be relative: {rel_clean!r} ({nat_source_path})")
+                cand_path = (
+                    (root / rel_clean) if rel_clean.startswith("corpus/") else (nat_source_path.parent / rel_clean)
                 )
+                resolved = cand_path.resolve()
+                if not resolved.is_relative_to(corpus_root_resolved):
+                    raise ValueError(f"Corpus entry escapes corpus/ boundary: {rel_clean!r} ({nat_source_path})")
+                norm_rel = cand_path.relative_to(root).as_posix()
+                fmt = str(srow.get("format") or ("per_article_dir" if cand_path.is_dir() else "single_md"))
+                sha = str(
+                    srow.get("sha256")
+                    or (srow.get("directory_sha256") if fmt == "per_article_dir" else srow.get("body_sha256"))
+                    or ""
+                ).strip()
+                verify_entry = {
+                    **srow,
+                    "local_file": norm_rel,
+                    "format": fmt,
+                    "sha256": sha,
+                }
+                cache_key = f"nat_src:{nat_source_path.as_posix()}:{norm_rel}{para_cache_suffix}"
                 if parsed_corpus_cache is not None and cache_key in parsed_corpus_cache:
                     art_map = parsed_corpus_cache[cache_key]
                 else:
-                    art_map = _parse_corpus_entry_articles(root, srow, wanted_paras=wanted_para_set)
+                    art_map = _parse_corpus_entry_articles(root, verify_entry, wanted_paras=wanted_para_set)
                     if parsed_corpus_cache is not None:
                         parsed_corpus_cache[cache_key] = art_map
                 for k in wanted:
@@ -1618,11 +1928,13 @@ def extract_verified_article_texts(
             root, statute, wanted_set, wanted_paras=wanted_para_set
         )
 
-    # 2. Check corpus/manifest.json entries (for both national laws & sub-national regulations/interpretations)
+    # 2. Check corpus/manifest.json (+ corpus/manifest.d/*.json) entries (for both national laws & sub-national regulations/interpretations)
     if manifest_cache is None:
         manifest_path = root / "corpus" / "manifest.json"
         if manifest_path.is_file():
-            m_doc = json.loads(manifest_path.read_text(encoding="utf-8"))
+            from corpus_manifest import load_corpus_manifest
+
+            m_doc = load_corpus_manifest(root)
             manifest_entries = list(m_doc.get("corpora", []))
         else:
             manifest_entries = []
@@ -1952,7 +2264,9 @@ def load_and_validate_defect_shards(
         if manifest_cache is None:
             mpath = root / "corpus" / "manifest.json"
             if mpath.is_file():
-                manifest_cache = list(json.loads(mpath.read_text(encoding="utf-8")).get("corpora", []))
+                from corpus_manifest import load_corpus_manifest
+
+                manifest_cache = list(load_corpus_manifest(root).get("corpora", []))
             else:
                 manifest_cache = []
         return manifest_cache
@@ -2631,6 +2945,7 @@ def _make_entry(inc: dict[str, Any]) -> dict[str, Any]:
         "summary_zh": inc["summary_zh"],
         "summary_en": inc.get("summary_en", ""),
         "counterexample_zh": inc.get("counterexample_zh", ""),
+        "skeptic_reason_zh": str(inc.get("skeptic_reason_zh") or "").strip(),
         "quote": inc.get("quote", ""),
         "official_url": inc.get("official_url", ""),
         "has_lean_proof": has_proof,
@@ -2748,7 +3063,7 @@ def _apply_review_decisions(root: Path, entries: list[dict[str, Any]]) -> None:
 
 def build_ledger(root: Path = ROOT, *, include_source_proofs: bool = False) -> dict[str, Any]:
     """Build the complete deduplicated defect ledger deterministically."""
-    from review_ledger import apply_proof_scopes
+    from review_ledger import apply_proof_scopes, apply_screening_errata, load_screening_errata
 
     shard_bundle = load_and_validate_defect_shards(root)
     shard_findings: list[dict[str, Any]] = shard_bundle["findings"]
@@ -2757,17 +3072,22 @@ def build_ledger(root: Path = ROOT, *, include_source_proofs: bool = False) -> d
 
     proof_by_cand, z3_resolved_a = _load_proof_indices(root)
     apply_proof_scopes(root, proof_by_cand)
+    screening_errata = load_screening_errata(root)
 
     # Raw channel counters for funnel transparency
     channel_raw_counts: dict[str, int] = {ch: 0 for ch in CHANNEL_ORDER}
+    # Match against the original evidence of each primary record. Source links
+    # may select a target explicitly, but only the final fold may expand its
+    # theorems, articles or files. Otherwise one row can redirect the next.
     entries: list[dict[str, Any]] = []
+    pending_merges: list[tuple[dict[str, Any], dict[str, Any]]] = []
 
     def add_source(inc: dict[str, Any], matched: dict[str, Any] | None = None) -> dict[str, Any]:
         if matched is None:
             matched = _make_entry(inc)
             entries.append(matched)
         else:
-            _merge_into(matched, inc)
+            pending_merges.append((matched, inc))
         if include_source_proofs:
             # The public unions lose which source supplied a shared reference.
             matched.setdefault("_source_proofs", {})[inc["source_id"]] = {
@@ -2835,7 +3155,7 @@ def build_ledger(root: Path = ROOT, *, include_source_proofs: bool = False) -> d
             if line.strip()
         ]
         channel_raw_counts["national_semantic_300"] = len(sem_rows)
-        for row in sem_rows:
+        for row in sorted(sem_rows, key=lambda r: str(r.get("id", "")).strip()):
             cid = str(row.get("id", "")).strip()
             pinfo = proof_by_cand.get(cid, {})
             pstatus = str(pinfo.get("proof_status", "")).strip()
@@ -2854,7 +3174,15 @@ def build_ledger(root: Path = ROOT, *, include_source_proofs: bool = False) -> d
             dept = canonical_department(str(row.get("department", "")), law=law)
             tcls = map_topic_class(str(row.get("category", "")))
             title_zh = str(row.get("refined_title") or row.get("headline") or citation_zh).strip()
-            summary_zh = str(row.get("analysis") or row.get("skeptic_reason") or title_zh).strip()
+            analysis_zh = apply_screening_errata(
+                screening_errata,
+                "reports/national_300_semantic_audit/survived_candidates.jsonl",
+                cid,
+                "analysis",
+                str(row.get("analysis") or ""),
+            ).strip()
+            skeptic_reason_zh = str(row.get("skeptic_reason") or "").strip()
+            summary_zh = analysis_zh or skeptic_reason_zh or title_zh
             if "scope_title" in pinfo:
                 title_zh, summary_zh = pinfo["scope_title"], pinfo["summary_zh"]
             priority = "high" if str(row.get("severity", "")).lower() == "high" or str(pinfo.get("priority", "")).lower() == "high" else "standard"
@@ -2873,6 +3201,7 @@ def build_ledger(root: Path = ROOT, *, include_source_proofs: bool = False) -> d
                 "summary_zh": summary_zh,
                 "summary_en": "",
                 "counterexample_zh": str(row.get("counterexample", "")).strip(),
+                "skeptic_reason_zh": skeptic_reason_zh,
                 "quote": str(row.get("quote", "")).strip(),
                 "official_url": "",
                 "has_lean_proof": has_proof,
@@ -2886,28 +3215,28 @@ def build_ledger(root: Path = ROOT, *, include_source_proofs: bool = False) -> d
                 sem_doctrinal_raw -= 1
 
             # Deduplicate ONLY against Core entries (distinct survived_candidates rows are already deduplicated upstream)
-            inc_spec_thms = _specific_theorems(inc["lean_theorems"])
-            matched: dict[str, Any] | None = None
-            for existing in entries:
-                if "core_deep_audit" not in existing["source_channels"]:
-                    continue
-                if existing["law"] != inc["law"]:
-                    continue
-                if _core_semantic_incompatible(existing, inc):
-                    continue
-                if inc_spec_thms and (inc_spec_thms & _specific_theorems(existing["lean_theorems"])):
-                    matched = existing
-                    break
-                if (set(inc["articles"]) & set(existing["articles"])) and _topics_compatible_for_merge(
-                    "core_deep_audit",
-                    existing["topic_class"],
-                    "national_semantic_300",
-                    inc["topic_class"],
-                    existing.get("_raw_kind", ""),
-                    inc["raw_kind"],
-                ):
-                    matched = existing
-                    break
+            def sem_eligible(existing: dict[str, Any]) -> bool:
+                return (
+                    "core_deep_audit" in existing["source_channels"]
+                    and existing["law"] == inc["law"]
+                    and not _core_semantic_incompatible(existing, inc)
+                )
+
+            matched = _pick_exact_theorem_match(entries, inc, sem_eligible)
+            if matched is None:
+                matched = _pick_article_match(
+                    entries,
+                    inc,
+                    lambda existing: sem_eligible(existing)
+                    and _topics_compatible_for_merge(
+                        "core_deep_audit",
+                        existing["topic_class"],
+                        "national_semantic_300",
+                        inc["topic_class"],
+                        existing.get("_raw_kind", ""),
+                        inc["raw_kind"],
+                    ),
+                )
             sem_entry_by_cand_id[cid] = add_source(inc, matched)
 
     # ------------------------------------------------------------------
@@ -2919,7 +3248,7 @@ def build_ledger(root: Path = ROOT, *, include_source_proofs: bool = False) -> d
         z3_obj = json.loads(z3_path.read_text(encoding="utf-8"))
         z3_rows = z3_obj.get("findings", [])
         channel_raw_counts["national_z3_300"] = len(z3_rows)
-        for row in z3_rows:
+        for row in sorted(z3_rows, key=lambda r: str(r.get("id", "")).strip()):
             zid = str(row.get("id", "")).strip()
             cit = str(row.get("citation_zh", "")).strip()
             law, arts = parse_primary_law_and_articles(cit)
@@ -2999,16 +3328,15 @@ def build_ledger(root: Path = ROOT, *, include_source_proofs: bool = False) -> d
             if explicit_sem_cid and explicit_sem_cid in sem_entry_by_cand_id:
                 matched = sem_entry_by_cand_id[explicit_sem_cid]
             else:
-                inc_spec = _specific_theorems(lean_thms)
-                for existing in entries:
-                    if existing["law"] != inc["law"]:
-                        continue
-                    if inc_spec and (inc_spec & _specific_theorems(existing["lean_theorems"])):
-                        matched = existing
-                        break
-                    if (
-                        row.get("in_semantic_audit")
-                        and (set(inc["articles"]) & set(existing["articles"]))
+                def z3_eligible(existing: dict[str, Any]) -> bool:
+                    return existing["law"] == inc["law"]
+
+                matched = _pick_exact_theorem_match(entries, inc, z3_eligible)
+                if matched is None and row.get("in_semantic_audit"):
+                    matched = _pick_article_match(
+                        entries,
+                        inc,
+                        lambda existing: z3_eligible(existing)
                         and _topics_compatible_for_merge(
                             existing["source_channels"][0],
                             existing["topic_class"],
@@ -3016,10 +3344,8 @@ def build_ledger(root: Path = ROOT, *, include_source_proofs: bool = False) -> d
                             inc["topic_class"],
                             existing.get("_raw_kind", ""),
                             raw_kind,
-                        )
-                    ):
-                        matched = existing
-                        break
+                        ),
+                    )
             add_source(inc, matched)
 
     # ------------------------------------------------------------------
@@ -3036,7 +3362,9 @@ def build_ledger(root: Path = ROOT, *, include_source_proofs: bool = False) -> d
         static_lean_file = STATIC_CERTIFICATE
         static_theorems = None
         static_witnesses = {}
-        for row in static_rows:
+        # Multiple obsolete references in one provision share a static
+        # record. Use the referenced statute, then its stable source ID.
+        for row in sorted(static_rows, key=lambda r: (str(r.get("target_citation", "")), str(r.get("id", "")))):
             sid = str(row.get("id", "")).strip()
             cit = str(row.get("citation", "")).strip()
             law, arts = parse_primary_law_and_articles(cit)
@@ -3094,14 +3422,14 @@ def build_ledger(root: Path = ROOT, *, include_source_proofs: bool = False) -> d
             # Merge refToInactive static hits into matching stale_or_broken_ref semantic/static entries on same (law, article)
             matched = None
             if tcls == "stale_or_broken_ref" and arts:
-                for existing in entries:
-                    if (
+                matched = _pick_article_match(
+                    entries,
+                    inc,
+                    lambda existing: (
                         existing["law"] == inc["law"]
                         and existing["topic_class"] == "stale_or_broken_ref"
-                        and (set(existing["articles"]) & set(arts))
-                    ):
-                        matched = existing
-                        break
+                    ),
+                )
             add_source(inc, matched)
 
     # ------------------------------------------------------------------
@@ -3115,7 +3443,7 @@ def build_ledger(root: Path = ROOT, *, include_source_proofs: bool = False) -> d
         channel_raw_counts["admin_regs_z3"] = len(admin_z3_rows)
         verified_file_theorems: dict[str, set[str]] = {}
         seen_admin_z3_ids: set[str] = set()
-        for row in admin_z3_rows:
+        for row in sorted(admin_z3_rows, key=lambda r: str(r.get("id", "")).strip()):
             azid = str(row.get("id", "")).strip()
             if not azid or azid in seen_admin_z3_ids:
                 raise ValueError(f"Missing or duplicate admin_regs_z3 id: {azid!r}")
@@ -3184,26 +3512,27 @@ def build_ledger(root: Path = ROOT, *, include_source_proofs: bool = False) -> d
             if _apply_proof_links_to_inc(inc, proof_links_by_target):
                 admin_z3_proved_raw += 1
 
-            inc_spec = _specific_theorems(inc["lean_theorems"])
-            matched = None
-            for existing in entries:
-                if existing["source_channels"] == ["admin_regs_z3"]:
-                    continue
-                if existing["law"] != inc["law"]:
-                    continue
-                if inc_spec and (inc_spec & _specific_theorems(existing["lean_theorems"])):
-                    matched = existing
-                    break
-                if (set(inc["articles"]) & set(existing["articles"])) and _topics_compatible_for_merge(
-                    existing["source_channels"][0],
-                    existing["topic_class"],
-                    "admin_regs_z3",
-                    inc["topic_class"],
-                    existing.get("_raw_kind", ""),
-                    raw_kind,
-                ):
-                    matched = existing
-                    break
+            def admin_eligible(existing: dict[str, Any]) -> bool:
+                return (
+                    existing["source_channels"] != ["admin_regs_z3"]
+                    and existing["law"] == inc["law"]
+                )
+
+            matched = _pick_exact_theorem_match(entries, inc, admin_eligible)
+            if matched is None:
+                matched = _pick_article_match(
+                    entries,
+                    inc,
+                    lambda existing: admin_eligible(existing)
+                    and _topics_compatible_for_merge(
+                        existing["source_channels"][0],
+                        existing["topic_class"],
+                        "admin_regs_z3",
+                        inc["topic_class"],
+                        existing.get("_raw_kind", ""),
+                        raw_kind,
+                    ),
+                )
             add_source(inc, matched)
 
     # ------------------------------------------------------------------
@@ -3227,7 +3556,7 @@ def build_ledger(root: Path = ROOT, *, include_source_proofs: bool = False) -> d
                 sync_registry.scan_public_theorems_in_source(ji_lean_abs.read_text(encoding="utf-8"))
             )
         seen_ji_ids: set[str] = set()
-        for row in ji_rows:
+        for row in sorted(ji_rows, key=lambda r: str(r.get("id", "")).strip()):
             jid = str(row.get("id", "")).strip()
             if not jid or jid in seen_ji_ids:
                 raise ValueError(f"Missing or duplicate ji_static_audit id: {jid!r}")
@@ -3288,43 +3617,91 @@ def build_ledger(root: Path = ROOT, *, include_source_proofs: bool = False) -> d
 
             matched = None
             if tcls == "stale_or_broken_ref" and arts:
-                for existing in entries:
-                    if existing["source_channels"] == ["ji_static_audit"]:
-                        continue
-                    if (
-                        existing["law"] == inc["law"]
+                matched = _pick_article_match(
+                    entries,
+                    inc,
+                    lambda existing: (
+                        existing["source_channels"] != ["ji_static_audit"]
+                        and existing["law"] == inc["law"]
                         and existing["topic_class"] == "stale_or_broken_ref"
-                        and (set(existing["articles"]) & set(arts))
-                    ):
-                        matched = existing
-                        break
+                    ),
+                )
             add_source(inc, matched)
 
     # ------------------------------------------------------------------
     # Channel 5: Deep-Semantics Exposed Conflicts Scanner + Sharded Defect Findings
     # ------------------------------------------------------------------
-    by_id = {e["id"]: e for e in entries}
-    deep_exposed = scan_deep_semantics_conflicts(root, entries=entries, shard_findings=shard_findings)
-
     shard_targets = _shard_targets(entries, shard_findings)
+    by_id = {entry["id"]: entry for entry in entries}
+    deep_exposed = scan_deep_semantics_conflicts(root, entries=entries, shard_findings=shard_findings)
+    # A scanner hit may repeat a specific proof supplied by a secondary
+    # source. Index each original source separately, never the union of all
+    # proofs on its owner. Do not use one scanner hit to route another.
+    secondary = [(_make_entry(source), owner) for owner, source in pending_merges]
+    secondary_owners = {source["id"]: owner for source, owner in secondary}
+    secondary_sources = [source for source, _ in secondary]
     combined_deep_records = list(deep_exposed) + list(shard_findings)
     channel_raw_counts["deep_semantics_exposed"] = len(combined_deep_records)
     deep_exposed_new_unique = 0
-    for inc in combined_deep_records:
+    for inc in sorted(combined_deep_records, key=lambda r: ("shard" in r, r["source_id"])):
         if "shard" in inc:
             matched = by_id.get(shard_targets.get(inc["source_id"], ""))
-        else:
-            matched = by_id.get(inc["_target"])
-            if matched is not None:
-                inc["articles"] = matched["articles"]
-        target_entry = add_source(inc, matched)
-        if inc.get("legacy_ids"):
-            prev_leg = list(target_entry.get("legacy_ids") or [])
-            target_entry["legacy_ids"] = list(dict.fromkeys([*prev_leg, *inc["legacy_ids"]]))
+            target_entry = add_source(inc, matched)
+            if inc.get("legacy_ids"):
+                prev_leg = list(target_entry.get("legacy_ids") or [])
+                target_entry["legacy_ids"] = list(dict.fromkeys([*prev_leg, *inc["legacy_ids"]]))
+            if matched is None:
+                deep_exposed_new_unique += 1
+            continue
+
+        def deep_eligible(existing: dict[str, Any]) -> bool:
+            # Never collapse two distinct deep_semantics_exposed groups or shard findings into each other
+            if existing["source_channels"] == ["deep_semantics_exposed"]:
+                return False
+            return existing["law"] == inc["law"]
+
+        if "_shared_owner" in inc:
+            add_source(inc, by_id[inc["_shared_owner"]])
+            continue
+        matched = _pick_exact_theorem_match(entries, inc, deep_eligible)
+        if matched is None:
+            # Retain exact provenance for an unnumbered proof (e.g. the
+            # severance example). An explicit article must be compatible.
+            def secondary_eligible(source: dict[str, Any]) -> bool:
+                owner = secondary_owners[source["id"]]
+                return (deep_eligible(owner) and source["law"] == inc["law"]
+                        and (not inc.get("_articles_explicit", True)
+                             or bool(set(inc["articles"]) & set(source["articles"]) & set(owner["articles"]))))
+
+            origin = _pick_exact_theorem_match(secondary_sources, inc, secondary_eligible)
+            if origin is not None:
+                matched = secondary_owners[origin["id"]]
+        # A shard excluded its own proof. Never use an article or file match
+        # to give the remaining proof the same owner's decision.
+        if matched is None and not inc.get("_residual"):
+            def compatible(existing: dict[str, Any]) -> bool:
+                return deep_eligible(existing) and _topics_compatible_for_merge(
+                    existing["source_channels"][0], existing["topic_class"],
+                    "deep_semantics_exposed", inc["topic_class"],
+                    existing.get("_raw_kind", ""), inc["raw_kind"],
+                )
+
+            matched = _pick_article_match(
+                entries, inc, lambda existing: compatible(existing) and inc["lean_file"] in existing["lean_files"],
+            )
+            if matched is None:
+                matched = _pick_article_match(
+                    entries, inc, lambda existing: compatible(existing) and existing["primary_id"] != "98879a7ec5f6",
+                )
+        add_source(inc, matched)
         if matched is None:
             deep_exposed_new_unique += 1
 
     # ------------------------------------------------------------------
+    # All targets are fixed, including any explicit semantic-to-Z3 links.
+    for target, incoming in pending_merges:
+        _merge_into(target, incoming)
+
     # Apply verified human legal-review decision events (fail-closed)
     # ------------------------------------------------------------------
     _apply_review_decisions(root, entries)

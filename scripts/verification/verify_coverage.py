@@ -180,6 +180,7 @@ EXPLICIT_E2E_TESTS: dict[str, dict[str, object]] = {
             "scripts/civil_sources.py",
             "scripts/civil_structure.py",
             "scripts/corpus_checksums.py",
+            "scripts/corpus_manifest.py",
             "scripts/court_sources.py",
             "scripts/dated_references.py",
             "scripts/law_departments.py",
@@ -220,6 +221,7 @@ EXPLICIT_E2E_TESTS: dict[str, dict[str, object]] = {
             "CnLaw/Findings/NationalAudit/Social.lean",
             "lean-toolchain",
             "scripts/review_declarations.py",
+            "scripts/review_desk.py",
             "scripts/review_impact.py",
             "scripts/verify.py",
             "scripts/verification/verify.py",
@@ -699,7 +701,7 @@ def isolated_commit_workspace(
                 tf.extractall(work_dir)
         tar_path.unlink(missing_ok=True)
         print(
-            f"Materialized isolated fixed-tree checkout of {snapshot.commit_sha[:10]} "
+            f"[isolated fixed-tree] Materialized checkout of {snapshot.commit_sha[:10]} "
             f"({len(issues)} working-tree difference(s) from audited ref).",
             flush=True,
         )

@@ -17,7 +17,9 @@ import review_queue
 class NormReviewQuestionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.data = review.collect()
+        from build_defect_ledger import build_ledger
+        cls.ledger = build_ledger(review.ROOT, include_source_proofs=True)
+        cls.data = review.collect(ledger=cls.ledger)
         cls.packet, = [p for p in review_exchange.packets(cls.data) if p["id"] == "361dfe5b9568"]
         cls.card = "docs/review/standing-committee-scope.json"
 
@@ -251,7 +253,12 @@ class NormReviewQuestionTests(unittest.TestCase):
             with self.subTest(path=path), patch.object(Path, "read_text", read), patch.object(
                     receiver, "_resolve", side_effect=AssertionError("ambiguous input reached Lean")):
                 self.assertIsNone(review.scope_question(review.ROOT))
-                result = review.collect(scope_receiver=receiver)
+                if key == "statutes":
+                    # The live ledger rejects the corrupt catalogue even earlier.
+                    with self.assertRaisesRegex(ValueError, "duplicate IDs"):
+                        review.collect(scope_receiver=receiver)
+                # With a prebuilt ledger the receiver must still reject the source.
+                result = review.collect(scope_receiver=receiver, ledger=self.ledger if key == "statutes" else None)
                 self.assertEqual(result["scopeReceipt"]["reason"], reason)
                 self.assertNotIn(rid, {row["id"] for row in result["groups"][0]})
                 self.assertNotIn(rid, {p["id"] for p in review_exchange.packets(result)})

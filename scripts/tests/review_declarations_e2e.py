@@ -99,6 +99,36 @@ class CompiledDeclarations(unittest.TestCase):
         self.assertNotEqual(baseline[window]["value"], changed[window]["value"])
         self.assertEqual(review_impact.declaration_changes(baseline, changed)[1][root], [root, window])
 
+    def test_direct_and_precomputed_flags(self):
+        # A controlled threshold, not a reconstruction of historical legislation.
+        import review_desk
+        source = """def threshold : Nat := 14
+def eligible (age : Nat) : Bool := decide (threshold ≤ age)
+theorem direct (age : Nat) : eligible age = true ↔ threshold ≤ age := by simp [eligible]
+theorem consumer (flag : Bool) : (!flag) = true ↔ flag = false := by cases flag <;> decide
+"""
+        def take(text, edition):
+            graph = self.collect(text, "direct", "consumer")
+            def row(name, root):
+                return dict(id=name, edition="fixture", aliases=[], other=[], theorems=[root],
+                            evidence=dict(files=[], sources=[["fixture", name]], theorems=[root]))
+            watched, status = review_desk.external_question(
+                row("watched", "consumer"), field="eligible", value=True,
+                source=dict(law="fixture", article="17", edition=edition))
+            self.assertEqual(status, "pending")
+            data = dict(edition="fixture", groups=[[row("direct", "direct"),
+                        row("opaque", "consumer"), watched]])
+            snap = review_impact.snapshot(data, edition)
+            snap["declarations"] = graph
+            return review_impact.validate(snap)
+
+        before = take(source, "v1")
+        after = take(source.replace(":= 14", ":= 12"), "v2")
+        affected = review_impact.compare(before, after)["affected"]
+        self.assertEqual(set(affected), {"direct", "watched"})
+        self.assertIn(["direct", "threshold"], affected["direct"]["paths"])
+        self.assertEqual(affected["watched"], dict(material=["primary.objection"], paths=[]))
+
     def test_transitive_deps_and_negative_controls(self):
         src = """structure Bounds where
   low : Nat

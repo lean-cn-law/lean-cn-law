@@ -5,7 +5,7 @@ import CnLaw.Kernel.Organization
 # 《中华人民共和国证券法》投资者保护与争议救济
 2019-12-28 修订公布，2020-03-01 施行。
 https://www.csrc.gov.cn/fujian/c105584/c1288028/content.shtml
-第88、89、90条分别查拒售、举证与征集禁令，第92、94、95条查受托程序、调解与代表登记。
+第88、89、90条分别查拒售、举证与征集禁令及赔偿，第92、94、95条查受托程序、调解与代表登记。
 每次只查同一事项。主体或场景不符、未明或证据冲突均不作个案结论。
 否定只表示所查条件不满足，不能推出全面免责。
 -/
@@ -96,6 +96,26 @@ theorem securities_solicitation_status (s : FactStatus) (p : Consideration → F
       else .undetermined := by
   change scopedResult s ((p .direct).not.and ((p .disguised).not.and .established)).not = _
   cases s <;> cases p .direct <;> cases p .disguised <;> decide
+
+/-- 第90条第4款。分别核实两方损失与同一违法征集行为的因果关系。 -/
+@[legal_model] def solicitationLoss :
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
+  ⟨{ source := .inEdition ⟨"cn_03_013", "2020-03-01"⟩ 90 "4"
+       "公开征集股东权利违反法律、行政法规或者国务院证券监督管理机构有关规定，导致上市公司或者其股东遭受损失的，应当依法承担赔偿责任。"
+     methods := [.literal]
+     conclusion := "违法公开征集导致上市公司或其股东任一方受损，即触发本款赔偿责任。"
+     scopeNote := "仅查本款赔偿条件，不限于有偿征集，不计算赔偿数额。"
+     externalFacts := ["征集人及公开征集股东权利的场景、违反本款所列规范的事实、上市公司及其股东各自因该行为受损的认定。"] },
+   fun scope breach companyLoss shareholderLoss =>
+     scopedResult scope (breach.and (companyLoss.or shareholderLoss))⟩
+
+theorem securities_solicitation_loss_status (s v c h : FactStatus) :
+    solicitationLoss.expected s v c h =
+      if s ≠ .established then .undetermined
+      else if v = .negated ∨ (c = .negated ∧ h = .negated) then .negated
+      else if v = .established ∧ (c = .established ∨ h = .established) then .established
+      else .undetermined := by
+  cases s <;> cases v <;> cases c <;> cases h <;> decide
 
 /-- 第92条第3款。委托覆盖的持有人范围。 -/
 @[legal_model, legal_non_action] inductive Mandate where
@@ -249,15 +269,75 @@ example : trusteeProceedings.expected .established .established .someHolders
 example : specialRepresentation.expected .established (some 50) .established .undetermined =
     (.established, .established, .undetermined) := rfl
 
+example : refusalDuties.expected .established .established .negated = .established := rfl
+example :
+    paidSolicitation.expected .established
+      (fun k => if k = .direct then .established else .negated) = .established ∧
+    solicitationLoss.expected .established .established .negated .negated = .negated :=
+  ⟨rfl, rfl⟩
+example : solicitationLoss.expected .established .established .undetermined .established =
+    .established := rfl
+example : solicitationLoss.expected .established .established .negated .undetermined =
+    .undetermined := rfl
+example : specialRepresentation.expected .established none .established .established =
+    (.undetermined, .undetermined, .negated) := rfl
+example :
+    specialRepresentation.expected .established (some 49) .established .negated =
+      (.negated, .negated, .negated) ∧
+    specialRepresentation.expected .established (some 50) .established .negated =
+      (.established, .established, .established) := ⟨rfl, rfl⟩
+
 -- 按法条顺序核对主引与全部辅引。
 example :
     let positions := fun (r : Interpretation.Reading LawSource.SourceText) =>
       (r.source :: r.supporting.map (·.source)).map fun s =>
         (s.provision.article, s.provision.paragraph)
     [refusalDuties.reading, disputeProof.reading, paymentForms.reading, paidSolicitation.reading,
-     mandates.reading, trusteeProceedings.reading, mediationBar.reading,
+     solicitationLoss.reading, mandates.reading, trusteeProceedings.reading, mediationBar.reading,
      specialRepresentation.reading].map positions =
-      [[(88,"2")], [(89,"2")], [(90,"3")], [(90,"3")], [(92,"3")], [(92,"3")],
+      [[(88,"2")], [(89,"2")], [(90,"3")], [(90,"3")], [(90,"4")], [(92,"3")], [(92,"3")],
        [(94,"1")], [(95,"3")]] := rfl
+
+/-- 对同一持有人范围依次返回民事诉讼、清算程序的代表条件。 -/
+@[legal_model] def representationByProcedure : LegalModel
+    (FactStatus → FactStatus → Mandate → (Mandate → FactStatus) → (Mandate → FactStatus) →
+      FactStatus × FactStatus) :=
+  ⟨{ source := .inEdition ⟨"cn_03_013", "2020-03-01"⟩ 92 "3"
+       "债券发行人未能按期兑付债券本息的，债券受托管理人可以接受全部或者部分债券持有人的委托，以自己名义代表债券持有人提起、参加民事诉讼或者清算程序。"
+     methods := [.literal]
+     conclusion := "全部或部分持有人均可委托。受托管理人以自己名义代表委托人时，分别核对委托是否覆盖民事诉讼和清算程序。"
+     scopeNote := "按授权内容区分程序，不要求分别出具委托书。授权范围有争议时待核，不判断受理及对未委托人的效力。"
+     externalFacts := ["受托管理人身份、本息未按期兑付、对所查持有人范围已接受的委托在两种程序中的效力。"] },
+   fun trustee defaulted group civil liquidation =>
+     ((trusteeProceedings.expected trustee defaulted group civil).2,
+      (trusteeProceedings.expected trustee defaulted group liquidation).2)⟩
+
+theorem securities_trustee_by_procedure (s d : FactStatus) (g : Mandate)
+    (civil liquidation : Mandate → FactStatus) :
+    representationByProcedure.expected s d g civil liquidation =
+      let status := fun (accepted : FactStatus) =>
+        if s ≠ .established then FactStatus.undetermined
+        else if d = .negated ∨ accepted = .negated then .negated
+        else if d = .established ∧ accepted = .established then .established
+        else .undetermined
+      (status (civil g), status (liquidation g)) := by
+  change ((trusteeProceedings.expected s d g civil).2,
+    (trusteeProceedings.expected s d g liquidation).2) = _
+  rw [securities_trustee_representation, securities_trustee_representation]
+
+-- 只有部分持有人委托诉讼，清算授权被排除。
+example : representationByProcedure.expected .established .established .someHolders
+    (fun g => if g = .someHolders then .established else .negated) (fun _ => .negated) =
+    (.established, .negated) := rfl
+
+-- 清算委托已核，不能据此补足待核的诉讼授权。
+example : representationByProcedure.expected .established .established .someHolders
+    (fun _ => .undetermined) (fun _ => .established) = (.undetermined, .established) := rfl
+
+example : representationByProcedure.expected .undetermined .negated .allHolders
+    (fun _ => .negated) (fun _ => .established) = (.undetermined, .undetermined) := rfl
+
+example : (representationByProcedure.reading.source.provision.article,
+    representationByProcedure.reading.source.provision.paragraph) = (92, "3") := rfl
 
 end CnLaw.Semantics.SecuritiesInvestorProtection.DisputeRemedies

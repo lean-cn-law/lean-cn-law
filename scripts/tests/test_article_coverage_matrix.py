@@ -667,9 +667,9 @@ class LiveRepositoryMatrixTests(unittest.TestCase):
         matrix = acm.build_coverage_matrix(ROOT)
         cpu_elapsed = time.process_time() - cpu0
         elapsed = time.perf_counter() - t0
-        # Fast pure-Python CPU budget (~2.3s normal, <10s CPU / <45s wall ceiling under 4-worker parallel CI load)
-        self.assertLess(cpu_elapsed, 10.0, f"build_coverage_matrix CPU time {cpu_elapsed:.2f}s")
-        self.assertLess(elapsed, 45.0, f"build_coverage_matrix wall time {elapsed:.2f}s")
+        # Fast pure-Python CPU budget (<20s CPU / <60s wall ceiling across all ~300 onboarded national statutes under 4-worker parallel CI load)
+        self.assertLess(cpu_elapsed, 20.0, f"build_coverage_matrix CPU time {cpu_elapsed:.2f}s")
+        self.assertLess(elapsed, 60.0, f"build_coverage_matrix wall time {elapsed:.2f}s")
 
         nat = matrix["national"]
         self.assertEqual(nat["total_laws"], 300)
@@ -710,7 +710,7 @@ class LiveRepositoryMatrixTests(unittest.TestCase):
         self.assertGreaterEqual(dfa["open_defect_lead_articles"], dfa["unproved_defect_lead"])
 
         # Finding 4 verification: separate review confirmation status from 3-way normative taxonomy
-        # AND separate ledger entry counts (16 = 4 + 7 + 5) from involved article counts (25 = 10 / 9 / 8).
+        # AND separate ledger entry counts (16 = 4 + 7 + 5) from involved article counts (21 distinct articles).
         self.assertEqual(
             dfa["confirmed_ledger_entries"],
             {
@@ -722,16 +722,28 @@ class LiveRepositoryMatrixTests(unittest.TestCase):
                 },
             },
         )
-        self.assertEqual(dfa["reviewed_confirmed"], 25)
+        self.assertEqual(dfa["reviewed_confirmed"], 21)
         self.assertEqual(
             dfa["confirmed_articles_by_taxonomy"],
             {
-                "legislativeDefect": 10,
+                "legislativeDefect": 4,
                 "interpretiveGap": 9,
                 "constructiveLeave": 8,
             },
         )
         by_law = {row["law_id"]: row for row in matrix["statutes"]}
+        # Check the actual article owners as well as totals. A module-wide list
+        # or a cited implementing regulation must not promote other articles.
+        labor = {
+            row["article"]: row["confirmed_by_taxonomy"]
+            for row in matrix["articles_by_law"]["cn_06_018"]
+            if row["confirmed_by_taxonomy"]
+        }
+        self.assertEqual(labor, {
+            "19": {"constructiveLeave": ["core_deep_audit:a2b8cfda4ff2"]},
+            "20": {"interpretiveGap": ["core_deep_audit:bdf96e4f49b5"]},
+            "47": {"legislativeDefect": ["core_deep_audit:abea91320860"]},
+        })
         bankruptcy = by_law["cn_03_020"]
         self.assertEqual(
             bankruptcy["confirmed_ledger_entries"],

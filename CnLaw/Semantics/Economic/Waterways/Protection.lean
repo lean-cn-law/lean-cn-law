@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 
 /-!
@@ -150,6 +151,12 @@ theorem acceptance_unknown (a : FactStatus) :
      let duty := during.and difficult
      (duty, duty.and remedied.not)⟩
 
+/-- 闸坝施工期间难以维持通航能力时须补救并负担费用，未补救另记为欠缺。 -/
+theorem relief_status (during difficult remedied : FactStatus) :
+    relief.expected during difficult remedied =
+      (FactStatus.all [during, difficult], FactStatus.all [during, difficult, remedied.not]) := by
+  cases during <;> cases difficult <;> cases remedied <;> rfl
+
 theorem relief_pending (d h r : FactStatus) :
     (relief.expected d h r).2 = .established ↔
       (d = .established ∧ h = .established) ∧ r = .negated := by
@@ -165,6 +172,14 @@ theorem relief_pending (d h r : FactStatus) :
    fun navigable enabled built reserved overrideCost =>
      let applies := navigable.not.and enabled
      (applies, applies.and (built.or reserved), applies.and overrideCost.not)⟩
+
+/-- 原不通航而建坝后可通航时分别核适用、同步建设或预留位置及无特别规定时的费用归属。 -/
+theorem newPassage_status (navigable enabled built reserved overrideCost : FactStatus) :
+    newPassage.expected navigable enabled built reserved overrideCost =
+      let applies := FactStatus.all [navigable.not, enabled]
+      (applies, FactStatus.all [applies, FactStatus.any [built, reserved]],
+        FactStatus.all [applies, overrideCost.not]) := by
+  simp [newPassage, FactStatus.all, FactStatus.any, FactStatus.and_established, FactStatus.or_negated]
 
 theorem passage_options (n e b r c : FactStatus) :
     ((newPassage.expected n e b r c).2.1 = .established ↔
@@ -239,6 +254,18 @@ example : lowering.expected .established .established .undetermined .established
      if conflict = .established then (affected.and needed, .undetermined, .undetermined)
      else (affected.and needed, actual.and ended, actual.and emergency.not)⟩
 
+/-- 按需调整与恢复、费用分别判断，影响或调整记录矛盾时后两项待核，抢险例外只影响费用。 -/
+theorem adjustment_status (project impact needed adjusted ended emergency : FactStatus) :
+    adjustment.expected project impact needed adjusted ended emergency =
+      let duty := FactStatus.all [project.and impact, needed]
+      let actual := FactStatus.all [project.and impact, adjusted]
+      if (impact = .negated ∧ (adjusted = .established ∨ ended = .established)) ∨
+          (adjusted = .negated ∧ emergency = .established) then
+        (duty, .undetermined, .undetermined)
+      else (duty, actual.and ended, actual.and emergency.not) := by
+  simp [adjustment, FactStatus.all, FactStatus.and_established, FactStatus.or_eq_established_iff,
+    FactStatus.and_eq_established_iff, FactStatus.not_eq_established_iff]
+
 theorem adjustment_iff (p i n a e f : FactStatus) :
     ((adjustment.expected p i n a e f).1 = .established ↔
       (p = .established ∧ i = .established) ∧ n = .established) ∧
@@ -296,6 +323,13 @@ theorem not_before_acceptance (t : FactStatus) :
      externalFacts := ["工程范围及建设活动是否危及航道安全。"] },
    fun project risk => project.and risk⟩
 
+/-- 相关工程危及航道安全即触犯禁令，任一要件明确不成立即排除。 -/
+theorem danger_status (project risk : FactStatus) :
+    danger.expected project risk =
+      if project = .negated ∨ risk = .negated then .negated
+      else if project = .established then risk else .undetermined := by
+  cases project <;> cases risk <;> rfl
+
 @[legal_model] def redress : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_05_046", "2016-07-02"⟩ 33 "2"
         "与航道有关的工程建设活动损坏航道的，建设单位应当予以修复或者依法赔偿。"
@@ -307,6 +341,14 @@ theorem not_before_acceptance (t : FactStatus) :
    fun project damage repaired paid =>
      let duty := project.and damage
      (duty, duty.and (repaired.or paid).not)⟩
+
+/-- 相关工程造成航道损坏时须修复或赔偿，两者均未履行才认定欠缺。 -/
+theorem redress_status (project damage repaired paid : FactStatus) :
+    redress.expected project damage repaired paid =
+      let duty := FactStatus.all [project, damage]
+      (duty, FactStatus.all [duty, repaired.not, paid.not]) := by
+  simp only [redress, FactStatus.all, FactStatus.and_established]
+  cases repaired <;> cases paid <;> rfl
 
 theorem redress_pending (p d r c : FactStatus) :
     (redress.expected p d r c).2 = .established ↔
@@ -341,5 +383,271 @@ example :
     [(24, "1"), (24, "1"), (25, "1"), (25, "1"), (25, "2"), (25, "3"),
      (26, "1"), (26, "1"), (27, "1"), (27, "1"), (31, "1"), (32, "1"), (33, "1"), (33, "2")] := by
   decide
+
+section NormVerifyProjections
+
+@[legal_model, legal_non_action] inductive ProtectionNormClause where
+  | nvArt24P1R1
+  | nvArt25P1R1
+  | nvArt25P1R2
+  | nvArt25P2R1
+  | nvArt25P3R1
+  | nvArt25P4R1
+  | nvArt25P4R2
+  | nvArt25P4R3
+  | nvArt26P1R1
+  | nvArt26P2R1
+  | nvArt26P2R2
+  | nvArt26P2R3
+  | nvArt27P1R1
+  | nvArt31P1R1
+  | nvArt31P1R2
+  | nvArt32P1R1
+  | nvArt33P1R1
+  | nvArt33P2R1
+  deriving DecidableEq
+
+@[legal_model] def nvArt24P1R1Model : LegalModel (List ProtectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_046", "2016-07-02"⟩ 24 "1"
+    "新建、改建、扩建（以下统称建设）跨越、穿越航道的桥梁、隧道、管道、缆线等建筑物、构筑物，应当符合该航道发展规划技术等级对通航净高、净宽、埋设深度等航道通航条件的要求。").literalModel
+    "第24条（1）条文规范语义映射。"
+    "仅承接第24条（1）对应条文原文。"
+    [.nvArt24P1R1]
+@[legal_model] def nvArt24P1R1Map : LegalModel.EnumerationMapping nvArt24P1R1Model :=
+  nvArt24P1R1Model.mapSingleExplicit "新建、改建、扩建（以下统称建设）跨越、穿越航道的桥梁、隧道、管道、缆线等建筑物、构筑物，应当符合该航道发展规划技术等级对通航净高、净宽、埋设深度等航道通航条件的要求"
+  [.nvArt24P1R1]
+@[norm_projection] def nvArt24P1R1Projection : LegalModel.EnumerationProjection nvArt24P1R1Model :=
+  nvArt24P1R1Map.statement .duty "建设单位"
+    (decode := nvArt24P1R1Map.decodeExact "新建、改建、扩建跨越、穿越航道的桥梁、隧道、管道、缆线等建筑物、构筑物，应当符合该航道发展规划技术等级对通航净高、净宽、埋设深度等航道通航条件的要求" "新建、改建、扩建（以下统称建设）跨越、穿越航道的桥梁、隧道、管道、缆线等建筑物、构筑物，应当符合该航道发展规划技术等级对通航净高、净宽、埋设深度等航道通航条件的要求")
+    (prerequisites := ["新建、改建、扩建跨越、穿越航道的桥梁、隧道、管道、缆线等建筑物、构筑物"])
+
+@[legal_model] def nvArt25P1R1Model : LegalModel (List ProtectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_046", "2016-07-02"⟩ 25 "1"
+    "在通航河流上建设永久性拦河闸坝，建设单位应当按照航道发展规划技术等级建设通航建筑物。").literalModel
+    "第25条（1）条文规范语义映射。"
+    "仅承接第25条（1）对应条文原文。"
+    [.nvArt25P1R1]
+@[legal_model] def nvArt25P1R1Map : LegalModel.EnumerationMapping nvArt25P1R1Model :=
+  nvArt25P1R1Model.mapSingleExplicit "在通航河流上建设永久性拦河闸坝，建设单位应当按照航道发展规划技术等级建设通航建筑物" [.nvArt25P1R1]
+@[norm_projection] def nvArt25P1R1Projection : LegalModel.EnumerationProjection nvArt25P1R1Model :=
+  nvArt25P1R1Map.statement .duty "建设单位"
+    (decode := nvArt25P1R1Map.decodeExact "按照航道发展规划技术等级建设通航建筑物" "在通航河流上建设永久性拦河闸坝，建设单位应当按照航道发展规划技术等级建设通航建筑物")
+    (prerequisites := ["在通航河流上建设永久性拦河闸坝"])
+
+@[legal_model] def nvArt25P1R2Model : LegalModel (List ProtectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_046", "2016-07-02"⟩ 25 "1"
+    "通航建筑物应当与主体工程同步规划、同步设计、同步建设、同步验收、同步投入使用。").literalModel
+    "第25条（1）条文规范语义映射。"
+    "仅承接第25条（1）对应条文原文。"
+    [.nvArt25P1R2]
+@[legal_model] def nvArt25P1R2Map : LegalModel.EnumerationMapping nvArt25P1R2Model :=
+  nvArt25P1R2Model.mapSingleExplicit "通航建筑物应当与主体工程同步规划、同步设计、同步建设、同步验收、同步投入使用" [.nvArt25P1R2]
+@[norm_projection] def nvArt25P1R2Projection : LegalModel.EnumerationProjection nvArt25P1R2Model :=
+  nvArt25P1R2Map.statement .duty "建设单位"
+    (decode := nvArt25P1R2Map.decodeExact "通航建筑物应当与主体工程同步规划、同步设计、同步建设、同步验收、同步投入使用" "通航建筑物应当与主体工程同步规划、同步设计、同步建设、同步验收、同步投入使用")
+    (prerequisites := ["建设通航建筑物"])
+
+@[legal_model] def nvArt25P2R1Model : LegalModel (List ProtectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_046", "2016-07-02"⟩ 25 "2"
+    "闸坝建设期间难以维持航道原有通航能力的，建设单位应当采取修建临时航道、安排翻坝转运等补救措施，所需费用由建设单位承担。").literalModel
+    "第25条（2）条文规范语义映射。"
+    "仅承接第25条（2）对应条文原文。"
+    [.nvArt25P2R1]
+@[legal_model] def nvArt25P2R1Map : LegalModel.EnumerationMapping nvArt25P2R1Model :=
+  nvArt25P2R1Model.mapSingleExplicit "闸坝建设期间难以维持航道原有通航能力的，建设单位应当采取修建临时航道、安排翻坝转运等补救措施，所需费用由建设单位承担" [.nvArt25P2R1]
+@[norm_projection] def nvArt25P2R1Projection : LegalModel.EnumerationProjection nvArt25P2R1Model :=
+  nvArt25P2R1Map.statement .duty "建设单位"
+    (decode := nvArt25P2R1Map.decodeExact "采取修建临时航道、安排翻坝转运等补救措施" "闸坝建设期间难以维持航道原有通航能力的，建设单位应当采取修建临时航道、安排翻坝转运等补救措施，所需费用由建设单位承担")
+    (prerequisites := ["闸坝建设期间难以维持航道原有通航能力"])
+    (proceduralTiming := some "闸坝建设期间")
+
+@[legal_model] def nvArt25P3R1Model : LegalModel (List ProtectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_046", "2016-07-02"⟩ 25 "3"
+    "在不通航河流上建设闸坝后可以通航的，闸坝建设单位应当同步建设通航建筑物或者预留通航建筑物位置，通航建筑物建设费用除国家另有规定外，由交通运输主管部门承担。").literalModel
+    "第25条（3）条文规范语义映射。"
+    "仅承接第25条（3）对应条文原文。"
+    [.nvArt25P3R1]
+@[legal_model] def nvArt25P3R1Map : LegalModel.EnumerationMapping nvArt25P3R1Model :=
+  nvArt25P3R1Model.mapSingleExplicit "在不通航河流上建设闸坝后可以通航的，闸坝建设单位应当同步建设通航建筑物或者预留通航建筑物位置，通航建筑物建设费用除国家另有规定外，由交通运输主管部门承担"
+  [.nvArt25P3R1]
+@[norm_projection] def nvArt25P3R1Projection : LegalModel.EnumerationProjection nvArt25P3R1Model :=
+  nvArt25P3R1Map.statement .duty "闸坝建设单位"
+    (decode := nvArt25P3R1Map.decodeExact "同步建设通航建筑物或者预留通航建筑物位置" "在不通航河流上建设闸坝后可以通航的，闸坝建设单位应当同步建设通航建筑物或者预留通航建筑物位置，通航建筑物建设费用除国家另有规定外，由交通运输主管部门承担")
+    (prerequisites := ["在不通航河流上建设闸坝后可以通航"])
+
+@[legal_model] def nvArt25P4R1Model : LegalModel (List ProtectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_046", "2016-07-02"⟩ 25 "4"
+    "通航建筑物的运行应当适应船舶通行需要，运行方案应当经负责航道管理的部门同意并公布。").literalModel
+    "第25条（4）条文规范语义映射。"
+    "仅承接第25条（4）对应条文原文。"
+    [.nvArt25P4R1]
+@[legal_model] def nvArt25P4R1Map : LegalModel.EnumerationMapping nvArt25P4R1Model :=
+  nvArt25P4R1Model.mapSingleExplicit "通航建筑物的运行应当适应船舶通行需要，运行方案应当经负责航道管理的部门同意并公布" [.nvArt25P4R1]
+@[norm_projection] def nvArt25P4R1Projection : LegalModel.EnumerationProjection nvArt25P4R1Model :=
+  nvArt25P4R1Map.statement .duty "通航建筑物的运行单位"
+    (decode := nvArt25P4R1Map.decodeExact "通航建筑物的运行应当适应船舶通行需要" "通航建筑物的运行应当适应船舶通行需要，运行方案应当经负责航道管理的部门同意并公布")
+
+@[legal_model] def nvArt25P4R2Model : LegalModel (List ProtectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_046", "2016-07-02"⟩ 25 "4"
+    "运行方案应当经负责航道管理的部门同意并公布。").literalModel
+    "第25条（4）条文规范语义映射。"
+    "仅承接第25条（4）对应条文原文。"
+    [.nvArt25P4R2]
+@[legal_model] def nvArt25P4R2Map : LegalModel.EnumerationMapping nvArt25P4R2Model :=
+  nvArt25P4R2Model.mapSingleExplicit "运行方案应当经负责航道管理的部门同意并公布" [.nvArt25P4R2]
+@[norm_projection] def nvArt25P4R2Projection : LegalModel.EnumerationProjection nvArt25P4R2Model :=
+  nvArt25P4R2Map.statement .procedure "通航建筑物的运行单位"
+    (decode := nvArt25P4R2Map.decodeExact "运行方案应当经负责航道管理的部门同意并公布" "运行方案应当经负责航道管理的部门同意并公布")
+
+@[legal_model] def nvArt25P4R3Model : LegalModel (List ProtectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_046", "2016-07-02"⟩ 25 "4"
+    "通航建筑物的建设单位或者管理单位应当按照规定维护保养通航建筑物，保持其正常运行。").literalModel
+    "第25条（4）条文规范语义映射。"
+    "仅承接第25条（4）对应条文原文。"
+    [.nvArt25P4R3]
+@[legal_model] def nvArt25P4R3Map : LegalModel.EnumerationMapping nvArt25P4R3Model :=
+  nvArt25P4R3Model.mapSingleExplicit "通航建筑物的建设单位或者管理单位应当按照规定维护保养通航建筑物，保持其正常运行" [.nvArt25P4R3]
+@[norm_projection] def nvArt25P4R3Projection : LegalModel.EnumerationProjection nvArt25P4R3Model :=
+  nvArt25P4R3Map.statement .duty "通航建筑物的建设单位或者管理单位"
+    (decode := nvArt25P4R3Map.decodeExact "按照规定维护保养通航建筑物，保持其正常运行" "通航建筑物的建设单位或者管理单位应当按照规定维护保养通航建筑物，保持其正常运行")
+
+@[legal_model] def nvArt26P1R1Model : LegalModel (List ProtectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_046", "2016-07-02"⟩ 26 "1"
+    "在航道保护范围内建设临河、临湖、临海建筑物或者构筑物，应当符合该航道通航条件的要求。").literalModel
+    "第26条（1）条文规范语义映射。"
+    "仅承接第26条（1）对应条文原文。"
+    [.nvArt26P1R1]
+@[legal_model] def nvArt26P1R1Map : LegalModel.EnumerationMapping nvArt26P1R1Model :=
+  nvArt26P1R1Model.mapSingleExplicit "在航道保护范围内建设临河、临湖、临海建筑物或者构筑物，应当符合该航道通航条件的要求" [.nvArt26P1R1]
+@[norm_projection] def nvArt26P1R1Projection : LegalModel.EnumerationProjection nvArt26P1R1Model :=
+  nvArt26P1R1Map.statement .duty "建设单位"
+    (decode := nvArt26P1R1Map.decodeExact "建设临河、临湖、临海建筑物或者构筑物应当符合该航道通航条件的要求" "在航道保护范围内建设临河、临湖、临海建筑物或者构筑物，应当符合该航道通航条件的要求")
+    (prerequisites := ["在航道保护范围内建设临河、临湖、临海建筑物或者构筑物"])
+
+@[legal_model] def nvArt26P2R1Model : LegalModel (List ProtectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_046", "2016-07-02"⟩ 26 "2"
+    "航道保护范围由县级以上地方人民政府交通运输主管部门会同水行政主管部门或者流域管理机构、国土资源主管部门根据航道发展规划技术等级和航道保护实际需要划定，报本级人民政府批准公布。").literalModel
+    "第26条（2）条文规范语义映射。"
+    "仅承接第26条（2）对应条文原文。"
+    [.nvArt26P2R1]
+@[legal_model] def nvArt26P2R1Map : LegalModel.EnumerationMapping nvArt26P2R1Model :=
+  nvArt26P2R1Model.mapSingleExplicit "航道保护范围由县级以上地方人民政府交通运输主管部门会同水行政主管部门或者流域管理机构、国土资源主管部门根据航道发展规划技术等级和航道保护实际需要划定，报本级人民政府批准公布"
+  [.nvArt26P2R1]
+@[norm_projection] def nvArt26P2R1Projection : LegalModel.EnumerationProjection nvArt26P2R1Model :=
+  nvArt26P2R1Map.statement .authority "县级以上地方人民政府交通运输主管部门会同水行政主管部门或者流域管理机构、国土资源主管部门"
+    (decode := nvArt26P2R1Map.decodeExact "划定航道保护范围，报本级人民政府批准公布" "航道保护范围由县级以上地方人民政府交通运输主管部门会同水行政主管部门或者流域管理机构、国土资源主管部门根据航道发展规划技术等级和航道保护实际需要划定，报本级人民政府批准公布")
+    (prerequisites := ["根据航道发展规划技术等级和航道保护实际需要"])
+
+@[legal_model] def nvArt26P2R2Model : LegalModel (List ProtectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_046", "2016-07-02"⟩ 26 "2"
+    "国务院交通运输主管部门直接管理的航道的航道保护范围，由国务院交通运输主管部门会同国务院水行政主管部门、国务院国土资源主管部门和有关省、自治区、直辖市人民政府划定公布。").literalModel
+    "第26条（2）条文规范语义映射。"
+    "仅承接第26条（2）对应条文原文。"
+    [.nvArt26P2R2]
+@[legal_model] def nvArt26P2R2Map : LegalModel.EnumerationMapping nvArt26P2R2Model :=
+  nvArt26P2R2Model.mapSingleExplicit "国务院交通运输主管部门直接管理的航道的航道保护范围，由国务院交通运输主管部门会同国务院水行政主管部门、国务院国土资源主管部门和有关省、自治区、直辖市人民政府划定公布"
+  [.nvArt26P2R2]
+@[norm_projection] def nvArt26P2R2Projection : LegalModel.EnumerationProjection nvArt26P2R2Model :=
+  nvArt26P2R2Map.statement .authority "国务院交通运输主管部门会同国务院水行政主管部门、国务院国土资源主管部门和有关省、自治区、直辖市人民政府"
+    (decode := nvArt26P2R2Map.decodeExact "划定公布国务院交通运输主管部门直接管理的航道的航道保护范围" "国务院交通运输主管部门直接管理的航道的航道保护范围，由国务院交通运输主管部门会同国务院水行政主管部门、国务院国土资源主管部门和有关省、自治区、直辖市人民政府划定公布")
+    (prerequisites := ["航道为国务院交通运输主管部门直接管理"])
+
+@[legal_model] def nvArt26P2R3Model : LegalModel (List ProtectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_046", "2016-07-02"⟩ 26 "2"
+    "航道保护范围涉及海域、重要渔业水域的，还应当分别会同同级海洋主管部门、渔业行政主管部门划定。").literalModel
+    "第26条（2）条文规范语义映射。"
+    "仅承接第26条（2）对应条文原文。"
+    [.nvArt26P2R3]
+@[legal_model] def nvArt26P2R3Map : LegalModel.EnumerationMapping nvArt26P2R3Model :=
+  nvArt26P2R3Model.mapSingleExplicit "航道保护范围涉及海域、重要渔业水域的，还应当分别会同同级海洋主管部门、渔业行政主管部门划定" [.nvArt26P2R3]
+@[norm_projection] def nvArt26P2R3Projection : LegalModel.EnumerationProjection nvArt26P2R3Model :=
+  nvArt26P2R3Map.statement .procedure "划定机关"
+    (decode := nvArt26P2R3Map.decodeExact "航道保护范围涉及海域、重要渔业水域的，还应当分别会同同级海洋主管部门、渔业行政主管部门划定" "航道保护范围涉及海域、重要渔业水域的，还应当分别会同同级海洋主管部门、渔业行政主管部门划定")
+    (prerequisites := ["航道保护范围涉及海域、重要渔业水域"])
+
+@[legal_model] def nvArt27P1R1Model : LegalModel (List ProtectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_046", "2016-07-02"⟩ 27 "1"
+    "建设本法第二十四条、第二十五条第一款、第二十六条第一款规定的工程（以下统称与航道有关的工程），除依照法律、行政法规或者国务院规定进行的防洪、供水等特殊工程外，不得因工程建设降低航道通航条件。").literalModel
+    "第27条（1）条文规范语义映射。"
+    "仅承接第27条（1）对应条文原文。"
+    [.nvArt27P1R1]
+@[legal_model] def nvArt27P1R1Map : LegalModel.EnumerationMapping nvArt27P1R1Model :=
+  nvArt27P1R1Model.mapSingleExplicit "建设本法第二十四条、第二十五条第一款、第二十六条第一款规定的工程（以下统称与航道有关的工程），除依照法律、行政法规或者国务院规定进行的防洪、供水等特殊工程外，不得因工程建设降低航道通航条件"
+  [.nvArt27P1R1]
+@[norm_projection] def nvArt27P1R1Projection : LegalModel.EnumerationProjection nvArt27P1R1Model :=
+  nvArt27P1R1Map.statement .prohibition "建设单位"
+    (decode := nvArt27P1R1Map.decodeExact "不得因工程建设降低航道通航条件" "建设本法第二十四条、第二十五条第一款、第二十六条第一款规定的工程（以下统称与航道有关的工程），除依照法律、行政法规或者国务院规定进行的防洪、供水等特殊工程外，不得因工程建设降低航道通航条件")
+    (prerequisites := ["建设本法第二十四条、第二十五条第一款、第二十六条第一款规定的工程"])
+    (exceptions := ["依照法律、行政法规或者国务院规定进行的防洪、供水等特殊工程"])
+
+@[legal_model] def nvArt31P1R1Model : LegalModel (List ProtectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_046", "2016-07-02"⟩ 31 "1"
+    "与航道有关的工程施工影响航道正常功能的，负责航道管理的部门、海事管理机构应当根据需要对航标或者航道的位置、走向进行临时调整；影响消除后应当及时恢复。").literalModel
+    "第31条（1）条文规范语义映射。"
+    "仅承接第31条（1）对应条文原文。"
+    [.nvArt31P1R1]
+@[legal_model] def nvArt31P1R1Map : LegalModel.EnumerationMapping nvArt31P1R1Model :=
+  nvArt31P1R1Model.mapSingleExplicit "与航道有关的工程施工影响航道正常功能的，负责航道管理的部门、海事管理机构应当根据需要对航标或者航道的位置、走向进行临时调整；影响消除后应当及时恢复"
+  [.nvArt31P1R1]
+@[norm_projection] def nvArt31P1R1Projection : LegalModel.EnumerationProjection nvArt31P1R1Model :=
+  nvArt31P1R1Map.statement .authority "负责航道管理的部门、海事管理机构"
+    (decode := nvArt31P1R1Map.decodeExact "根据需要对航标或者航道的位置、走向进行临时调整；影响消除后应当及时恢复" "与航道有关的工程施工影响航道正常功能的，负责航道管理的部门、海事管理机构应当根据需要对航标或者航道的位置、走向进行临时调整；影响消除后应当及时恢复")
+    (prerequisites := ["与航道有关的工程施工影响航道正常功能"])
+
+@[legal_model] def nvArt31P1R2Model : LegalModel (List ProtectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_046", "2016-07-02"⟩ 31 "1"
+    "所需费用由建设单位承担，但因防洪抢险工程引起调整的除外。").literalModel
+    "第31条（1）条文规范语义映射。"
+    "仅承接第31条（1）对应条文原文。"
+    [.nvArt31P1R2]
+@[legal_model] def nvArt31P1R2Map : LegalModel.EnumerationMapping nvArt31P1R2Model :=
+  nvArt31P1R2Model.mapSingleExplicit "所需费用由建设单位承担，但因防洪抢险工程引起调整的除外" [.nvArt31P1R2]
+@[norm_projection] def nvArt31P1R2Projection : LegalModel.EnumerationProjection nvArt31P1R2Model :=
+  nvArt31P1R2Map.statement .duty "建设单位"
+    (decode := nvArt31P1R2Map.decodeExact "承担所需费用" "所需费用由建设单位承担，但因防洪抢险工程引起调整的除外")
+    (prerequisites := ["与航道有关的工程施工影响航道正常功能导致临时调整"])
+    (exceptions := ["因防洪抢险工程引起调整"])
+
+@[legal_model] def nvArt32P1R1Model : LegalModel (List ProtectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_046", "2016-07-02"⟩ 32 "1"
+    "与航道有关的工程竣工验收前，建设单位应当及时清除影响航道通航条件的临时设施及其残留物。").literalModel
+    "第32条（1）条文规范语义映射。"
+    "仅承接第32条（1）对应条文原文。"
+    [.nvArt32P1R1]
+@[legal_model] def nvArt32P1R1Map : LegalModel.EnumerationMapping nvArt32P1R1Model :=
+  nvArt32P1R1Model.mapSingleExplicit "与航道有关的工程竣工验收前，建设单位应当及时清除影响航道通航条件的临时设施及其残留物" [.nvArt32P1R1]
+@[norm_projection] def nvArt32P1R1Projection : LegalModel.EnumerationProjection nvArt32P1R1Model :=
+  nvArt32P1R1Map.statement .duty "建设单位"
+    (decode := nvArt32P1R1Map.decodeExact "及时清除影响航道通航条件的临时设施及其残留物" "与航道有关的工程竣工验收前，建设单位应当及时清除影响航道通航条件的临时设施及其残留物")
+    (prerequisites := ["与航道有关的工程竣工验收前"])
+    (proceduralTiming := some "竣工验收前")
+
+@[legal_model] def nvArt33P1R1Model : LegalModel (List ProtectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_046", "2016-07-02"⟩ 33 "1"
+    "与航道有关的工程建设活动不得危及航道安全。").literalModel
+    "第33条（1）条文规范语义映射。"
+    "仅承接第33条（1）对应条文原文。"
+    [.nvArt33P1R1]
+@[legal_model] def nvArt33P1R1Map : LegalModel.EnumerationMapping nvArt33P1R1Model :=
+  nvArt33P1R1Model.mapSingleExplicit "与航道有关的工程建设活动不得危及航道安全" [.nvArt33P1R1]
+@[norm_projection] def nvArt33P1R1Projection : LegalModel.EnumerationProjection nvArt33P1R1Model :=
+  nvArt33P1R1Map.statement .prohibition "建设单位"
+    (decode := nvArt33P1R1Map.decodeExact "不得危及航道安全" "与航道有关的工程建设活动不得危及航道安全")
+    (prerequisites := ["与航道有关的工程建设活动"])
+
+@[legal_model] def nvArt33P2R1Model : LegalModel (List ProtectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_046", "2016-07-02"⟩ 33 "2"
+    "与航道有关的工程建设活动损坏航道的，建设单位应当予以修复或者依法赔偿。").literalModel
+    "第33条（2）条文规范语义映射。"
+    "仅承接第33条（2）对应条文原文。"
+    [.nvArt33P2R1]
+@[legal_model] def nvArt33P2R1Map : LegalModel.EnumerationMapping nvArt33P2R1Model :=
+  nvArt33P2R1Model.mapSingleExplicit "与航道有关的工程建设活动损坏航道的，建设单位应当予以修复或者依法赔偿" [.nvArt33P2R1]
+@[norm_projection] def nvArt33P2R1Projection : LegalModel.EnumerationProjection nvArt33P2R1Model :=
+  nvArt33P2R1Map.statement .duty "建设单位"
+    (decode := nvArt33P2R1Map.decodeExact "予以修复或者依法赔偿" "与航道有关的工程建设活动损坏航道的，建设单位应当予以修复或者依法赔偿")
+    (prerequisites := ["与航道有关的工程建设活动损坏航道"])
+
+end NormVerifyProjections
 
 end CnLaw.Semantics.Waterways.Protection

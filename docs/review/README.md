@@ -109,6 +109,7 @@ python scripts/review_points.py scripts/tests/fixtures/review_points/points.json
 
 - **自动分流状态**：已在台账中确认、有正式处置、登记了独立法学复核或已获维护者采纳的条目，会自动归入 **「社区已复核」**；已有公开认领的待核项单列在 **「有人认领」**，不再进入默认自动出题队列。再次访问时，新发现、需要重审（`reopened`）及高优先级条目会排在前面；在线访问期间若检测到站点清单更新，页面顶部会提示刷新。
 - **证明范围勘误**：原筛查或索引概括超过定理范围时，在 [proof-scope.jsonl](proof-scope.jsonl) 用候选编号和原定理全名定位，写明同文件内支持更正的定理（`proof`）、复核问题与准确摘要。在专题 PR 中运行 `python scripts/review_ledger.py` 与 `python scripts/verify_all.py --base "<base-ref>"` 核验（勿在专题 PR 中提交全局热点 `results/unified_defects_ledger.json` 或 `site/assets/defects_ledger.json`，合并后由 `sync-status.yml` 自动重算并同步站点展示；本地预览可另行试跑 `build_defect_ledger.py` 与 `build_site.py` 后丢弃热点改动）。原扫描材料与公开复核状态保留，另按下列流程处理法律意见。
+- **筛查分析勘误**：原筛查报告或索引的条文分析表述有误时，不改写 `reports/` 下已发布的历史快照；在 [screening-errata.jsonl](screening-errata.jsonl) 按来源文件、记录 ID、字段名与原文（`original` 及 `original_sha256`）单独登记更正文本。统一账本构建时仅在当前输入与登记原文逐字一致时应用更正，输入变化时不会套用旧勘误；历史原文与反方理由仍可回查。
 - **全国语义体检事件**：认领、意见、异议、模型修订与复核处置统一按 [维护手册](../maintainer-playbook.md) 登记在 `results/national_300_semantic_audit/review_events.jsonl`。登记处置时请注明复核人、理由和来源评论。离线校验只核对字段与链接格式，署名和处置依据由维护者对照原评论核实。
 - **对照样本与专题复核事件**：可在 `docs/review/links/` 下新增按日期命名的 JSONL 分片（按文件名和行号顺序追加，使用完整记录 ID 及仓库内公开相对路径），支持以下事件类型：
   - `work`（专题工作）、`opinion`（社区意见）、`self`（作者自查）；
@@ -225,10 +226,18 @@ python scripts/review_diff.py ../before.json ../after.json -o ../comparison.html
 
 - 终端输出按主编号排序的队列。省略 `--bundle` 可只看队列。目录中的 `questions.jsonl` 仅包含受影响、当前可领且材料和标识均匹配的题目。非空时可直接用于上文的 `review_exchange.py import`，导入结果仍为待核备料。
 - `manifest.json` 保留前后依据、变化字段、依赖路径和覆盖缺口。先查 `excluded` 了解哪些题未发出。移除和材料过期分别列出。`missing_or_unavailable` 表示没有当前可领题包，具体认领或复核状态请查公开台账。
-- 核对证明归属时，台账优先采用定理全名对应的已知争点，保留一对多关系。条号相交本身不足以合并两个争点。归属修正可能改变题目的材料键。例如历史 `demo-labor` 包中两题的材料已变化，旧包留作回放，不能当作当前可领取的题包。
+- 核对证明归属时，台账优先采用定理全名对应的已知争点，保留一对多关系。条号相交本身不足以合并两个争点。归属修正可能改变题目的材料键。例如历史 `demo-labor` 包中第 14 条题目新增了扫描来源，旧包留作回放，不能当作当前可领取的题包。
 - 用浏览器离线打开 `comparison.html`，按主编号查新旧材料和声明变化。加 `--lang en` 可生成英文界面，引用保留原文。对照页包含所有受影响题，队列只列出可发出的题目。
 
 若只改了 Lean 定义，材料标识可能不变。此时请沿依赖路径复验，不能从标识相同推定证明等价。生成题包和页面均不读取个人意见，也不修改本机完成标记或正式复核状态。
+
+#### 只收到一个外算值，怎么跟踪它的变化？
+
+按 [#2147 的外算年龄条件示例](https://github.com/lean-cn-law/lean-cn-law/issues/2147#issuecomment-8028392751)，直接调用规则的题目可以沿声明回查。若另一个题目只收到 `true`，依赖图看不到谁算出了它。可在**两端生成快照之前**，对各自的原始公开题卡调用 [`review_desk.external_question`](../../scripts/review_desk.py)。返回新题卡和本次核对状态。将新题卡放回原组，再用原有快照、队列及本地工作台核对。
+
+- `field` 标明消费字段及方向，`value` 须为布尔值。无来源时返回 `missing`。提供 `source` 的法律、条款和版本（`law`、`article`、`edition`）后为 `pending`。由调用方逐版核对并更新这些字段。同值换版也会改变材料键，提示重新核查。两端都漏登或照抄旧版时，零变化不能说明安全。
+- 要核对这次计算，另给 `calculation` 的生产者、实现版本、事实标识及适用时点（`producer`、`revision`、`facts`、`as_of`）。只放公开可定位的标识。接收方的可信无参函数 `replay` 独立取本版材料并重算，返回原题的 `key`（用 `build_review.question_key` 重建）、`field`、`value`、`source` 和 `calculation`。整条一致才返回 `replayed`，不符拒收。缺复算时仍待核。不得从来件加载代码或照抄待核记录。
+- 这是单项本地接入。核对说明随题卡进入材料键，不把外算程序挂到消费者的 Lean 证明文件。它不自动发现未登记的依赖，不证明题意、来源真实性或全域等价，也不沿用旧签认。使用时可对照[实编依赖测试](../../scripts/tests/review_declarations_e2e.py)与[收件回归](../../scripts/tests/test_review_queue.py)。
 
 #### 旧方案还能排除新版反例吗？
 

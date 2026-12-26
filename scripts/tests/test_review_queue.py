@@ -46,6 +46,74 @@ def unlinked(rid, **extra):
                     evidence=dict(files=[], sources=[["scan", rid]], theorems=[]), **extra)
 
 
+class ExternalInputTests(unittest.TestCase):
+    def setUp(self):
+        self.row = unlinked("consumer", objection="既有异议")
+        self.source = dict(law="刑法", article="17", edition="v2")
+        self.trace = dict(producer="ageGate", revision="r2", facts="case-13", as_of="t2")
+        self.record = dict(field="age_condition", value=True, source=self.source,
+                           calculation=self.trace)
+
+    def local(self):
+        # Independent receiver input. Synthetic change of one age threshold.
+        return dict(key=review.question_key(unlinked("consumer", objection="既有异议")),
+                    field="age_condition", value=13 >= 12,
+                    source=dict(law="刑法", article="17", edition="v2"),
+                    calculation=dict(producer="ageGate", revision="r2",
+                                     facts="case-13", as_of="t2"))
+
+    def test_same_flag_new_source_queue_and_receipt(self):
+        import review_inbox
+        def card(**options):
+            return review_desk.external_question(self.row, field="age_condition", value=True,
+                                                 **options)
+        bare, missing = card()
+        old, pending = card(source=dict(self.source, edition="v1"))
+        new, still_pending = card(source=self.source)
+        traced, unchecked = card(source=self.source, calculation=self.trace)
+        checked, done = card(source=self.source, calculation=self.trace, replay=self.local)
+        self.assertEqual([missing, pending, still_pending, unchecked, done],
+                         ["missing", "pending", "pending", "pending", "replayed"])
+        self.assertEqual(len({x["key"] for x in (bare, old, new, traced, checked)}), 5)
+        self.assertEqual(self.row["objection"], "既有异议")
+        self.assertTrue(checked["objection"].startswith("既有异议"))
+        self.assertFalse(impact.roots(review.evidence_material(checked)))
+        with tempfile.TemporaryDirectory() as root:
+            for i, (first, last) in enumerate(((old, new), (new, checked), (checked, traced)), 1):
+                previous, current = data(first), data(last)
+                before = snapshot(previous, str(i) * 40)
+                after = snapshot(current, str(i+1) * 40)
+                manifest, batch = queue.build_bundle(before, after, None, exchange.packets(current))
+                self.assertEqual(manifest["queue"][0]["material"], ["primary.objection"])
+                self.assertEqual(review_inbox.receive(root, manifest, batch), "received")
+                folder = Path(root) / (before["head"] + "-" + after["head"]) / "bundle"
+                desk = review_desk.select(current, before, after, folder)
+                self.assertEqual(desk["pilot"], [last])
+                note = dict(id="consumer", key=first["key"], assessment="yes",
+                            reason="旧核验", sources=["旧来源"])
+                with self.assertRaisesRegex(ValueError, "key"):
+                    exchange.note(batch[0], note, "offline")
+
+    def test_replay_is_bound_to_input_and_current_question(self):
+        for key in ("producer", "revision", "facts", "as_of"):
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "replay differs"):
+                stale = dict(self.record, calculation=dict(self.trace, **{key: "wrong"}))
+                review_desk.external_question(self.row, **stale, replay=self.local)
+        for changes in (dict(field="age_exempt"), dict(value=False),
+                        dict(source=dict(self.source, edition="v1"))):
+            with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, "replay differs"):
+                review_desk.external_question(self.row, **dict(self.record, **changes), replay=self.local)
+        wrong = dict(self.row, summary="另一问题", key=self.local()["key"])
+        with self.assertRaisesRegex(ValueError, "replay differs"):
+            review_desk.external_question(wrong, **self.record, replay=self.local)
+        with self.assertRaisesRegex(ValueError, "replay differs"):
+            review_desk.external_question(self.row, **self.record, replay=lambda: dict(self.local(), value=1))
+        for changes in (dict(value=1), dict(field="  "), dict(source=None), dict(source={}),
+                        dict(calculation={}), dict(calculation=None)):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                review_desk.external_question(self.row, **dict(self.record, **changes), replay=self.local)
+
+
 class PublicationTests(fixtures.ReplayFixture):
     def test_anonymous_prior_material_cannot_be_restored_as_an_original(self):
         public = deepcopy(self.current)

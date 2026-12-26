@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "scripts" / "tests"))
 
 import nudge_stale_drafts as nudge  # noqa: E402
+import repo_rsi_digest as rsi  # noqa: E402
 import test_human_readability as readability  # noqa: E402
 
 NOW = datetime(2026, 12, 17, 14, 0, 0, tzinfo=timezone.utc)
@@ -72,6 +73,7 @@ def _make_pr(
                 }
             ]
         },
+        "reviews": {"pageInfo": {"hasPreviousPage": False}, "nodes": []},
         "comments": {
             "pageInfo": {"hasPreviousPage": comments_has_prev},
             "nodes": list(comments or []),
@@ -103,6 +105,9 @@ class OptOutGuardTests(unittest.TestCase):
             ("normal title", "", ["negative control"]),
             ("normal title", "", ["keep-draft"]),
             ("WIP草稿：等待法学复核", "", []),
+            ("test: 负控验证门禁行为", "", []),
+            ("normal title", "正在修改中，请勿接管。", []),
+            ("normal title", "本 PR 保留草稿用于对照测试。", []),
             ("保留草稿，等待复核", "", []),
             ("normal title", "请勿接管，作者自行处理", []),
             ("normal title", "", ["do-not-take-over"]),
@@ -116,6 +121,26 @@ class OptOutGuardTests(unittest.TestCase):
                 self.assertEqual(decision.action, "skip")
                 self.assertEqual(decision.reason, "opt_out")
 
+    def test_dependency_holds_match_in_reminders_and_relay(self) -> None:
+        for text, held in (
+            ("等待前置 PR #123 合入", True),
+            ("前置依赖 #234", True),
+            ("Depends on #123", True),
+            ("Blocked by PR #456", True),
+            ("参考 PR #123", False),
+            ("无需等待前置 PR #123 合入", False),
+            ("等待前置 PR #123 合入（已解除）", False),
+            ("前置依赖 #123 已解除", False),
+            ("Depends on #123 (merged)", False),
+            ("No longer depends on #123", False),
+        ):
+            for fields in ({"body": text}, {"title": text}, {"labels": [text]},
+                           {"comments": [{"body": text, "author": {"login": "alice"}}]}):
+                with self.subTest(fields=fields):
+                    decision = nudge.evaluate_draft_pr(_make_pr(hours_ago=48, **fields), now=NOW)
+                    self.assertEqual(decision.action, "skip" if held else "nudge")
+                    self.assertEqual(rsi._is_reserved_draft({"number": 1234, **fields}, set()), held)
+
     def test_reminder_describes_elapsed_time_without_inferring_author_silence(self) -> None:
         pr = _make_pr(hours_ago=24, ci_state="PENDING")
         pr["updatedAt"] = _iso(NOW)
@@ -126,6 +151,99 @@ class OptOutGuardTests(unittest.TestCase):
         self.assertIn("进行中", body)
         self.assertNotIn("静默", body)
         self.assertIn("不授权接管", body)
+        self.assertIn("连续超过 **6 小时**", body)
+        self.assertNotIn("连续满 **6 小时**", body)
+
+    def test_non_bot_comment_opt_out_and_bot_nudge_non_self_exemption(self) -> None:
+        # Human comment declaring hold suppresses nudging.
+        for comment_body in ("请勿接管，周末我自己改完", "本草稿保留草稿做对照", "WIP, waiting for upstream"):
+            with self.subTest(comment_body=comment_body):
+                pr = _make_pr(
+                    hours_ago=48.0,
+                    ci_state="SUCCESS",
+                    comments=[
+                        {
+                            "body": comment_body,
+                            "createdAt": _iso(NOW - timedelta(hours=20)),
+                            "author": {"login": "alice", "__typename": "User"},
+                        }
+                    ],
+                )
+                decision = nudge.evaluate_draft_pr(pr, now=NOW)
+                self.assertEqual(decision.action, "skip")
+                self.assertEqual(decision.reason, "opt_out")
+                self.assertIn("comment:", decision.detail)
+
+        # Actual bot reminder comment quotes opt-out keywords and MUST NOT self-exempt the PR.
+        reminder_body = nudge.build_nudge_comment(
+            repo=nudge.DEFAULT_REPO,
+            number=101,
+            author="alice",
+            head_sha8="deadbeef",
+            trigger="stale",
+            age_hours=6.0,
+            ci_state="PENDING",
+            mergeable="MERGEABLE",
+        )
+        self.assertIn("保留草稿", reminder_body)
+        self.assertIn("请勿接管", reminder_body)
+        for actor in (
+            {"login": "github-actions", "__typename": "Bot"},
+            {"login": "maint-pat", "__typename": "User"},
+        ):
+            with self.subTest(actor=actor["login"]):
+                pr = _make_pr(
+                    head_oid="cafebabe" + "1" * 32,
+                    hours_ago=6.0,
+                    created_hours_ago=100.0,
+                    ci_state="SUCCESS",
+                    comments=[
+                        {
+                            "body": reminder_body,
+                            "createdAt": _iso(NOW - timedelta(hours=80)),
+                            "author": actor,
+                        }
+                    ],
+                )
+                decision = nudge.evaluate_draft_pr(pr, now=NOW)
+                self.assertEqual(decision.action, "nudge")
+                self.assertEqual(decision.reason, "ci_green_forgotten")
+
+    def test_draft_review_reservations_match_rsi_without_borrowing_author_activity(self) -> None:
+        author = {"login": "contributor1", "__typename": "User"}
+        reviewer = {"login": "peer", "__typename": "User"}
+        for actor, state, body, held in (
+            (author, "COMMENTED", "请勿接管", True),
+            (reviewer, "COMMENTED", "保留草稿", True),
+            (reviewer, "CHANGES_REQUESTED", "keep-draft", True),
+            (reviewer, "PENDING", "请勿接管", False),
+            (reviewer, "COMMENTED", "<!-- WIP -->", False),
+            (reviewer, "COMMENTED", "明晚我来改", False),
+            ({"login": "app", "__typename": "Bot"}, "COMMENTED", "负控", False),
+            ({"login": "copilot-pull-request-reviewer"}, "COMMENTED", "WIP", False),
+            (reviewer, "COMMENTED", "<!-- lean-cn-law-draft-nudge:v1 sha=a1b2c3d4 --> WIP", False),
+        ):
+            with self.subTest(actor=actor, state=state, body=body):
+                pr = _make_pr(hours_ago=10)
+                review = {"author": actor, "state": state, "body": body, "submittedAt": _iso(NOW)}
+                pr["reviews"] = {"pageInfo": {"hasPreviousPage": False}, "nodes": [review]}
+                decision = nudge.evaluate_draft_pr(pr, now=NOW)
+                self.assertEqual(decision.reason, "opt_out" if held else "ci_green_forgotten")
+                reserved, reply, scheduled = rsi._extract_comment_signals([], author["login"], reviews=[review])
+                self.assertEqual(reserved, held)
+                if actor != author:
+                    self.assertIsNone(reply)
+                    self.assertFalse(scheduled)
+
+    def test_incomplete_review_or_comment_history_cannot_trigger_a_reminder(self) -> None:
+        for field in ("comments", "reviews"):
+            for history in (None, {"nodes": []}, {"pageInfo": {"hasPreviousPage": True}, "nodes": []},
+                            {"pageInfo": {"hasPreviousPage": False}, "nodes": [None]}):
+                with self.subTest(field=field, history=history):
+                    pr = _make_pr(hours_ago=10)
+                    pr[field] = history
+                    decision = nudge.evaluate_draft_pr(pr, now=NOW)
+                    self.assertEqual((decision.action, decision.reason), ("skip", "incomplete_history"))
 
     def test_word_boundaries_and_html_comments_do_not_false_opt_out(self) -> None:
         # Words containing 'wip' as substring and HTML template comments must not opt out.
@@ -170,24 +288,49 @@ class TriggerAndDedupTests(unittest.TestCase):
         d_new = nudge.evaluate_draft_pr(just_opened, now=NOW)
         self.assertEqual((d_new.action, d_new.reason), ("skip", "active_draft"))
 
-        # Head SHA mismatch between PR and last commit node fails closed on Trigger A
-        mismatched = _make_pr(
-            hours_ago=6.0,
-            ci_state="SUCCESS",
-            head_oid="11111111" + "a" * 32,
-            commit_oid="22222222" + "b" * 32,
-        )
-        d_mismatch = nudge.evaluate_draft_pr(mismatched, now=NOW)
-        self.assertEqual((d_mismatch.action, d_mismatch.reason), ("skip", "active_draft"))
+    def test_both_triggers_require_current_head_and_clock_evidence(self) -> None:
+        for hours, ci in ((5.0, "SUCCESS"), (6.0, "FAILURE")):
+            for case in ("old_commit", "no_head", "no_oid", "short_oid", "empty_list",
+                         "no_time", "bad_push_time", "no_created"):
+                with self.subTest(hours=hours, case=case):
+                    pr = _make_pr(hours_ago=hours, ci_state=ci)
+                    commit = pr["commits"]["nodes"][0]["commit"]
+                    if case == "old_commit":
+                        commit["oid"] = "b" * 40
+                    elif case == "no_head":
+                        del pr["headRefOid"]
+                    elif case == "no_oid":
+                        del commit["oid"]
+                    elif case == "short_oid":
+                        pr["headRefOid"] = commit["oid"] = "1234abcd"
+                    elif case == "empty_list":
+                        pr["commits"]["nodes"] = []
+                    elif case == "no_time":
+                        del commit["committedDate"]
+                    elif case == "bad_push_time":
+                        commit["pushedDate"] = "not-a-time"
+                    elif case == "no_created":
+                        del pr["createdAt"]
+                    d = nudge.evaluate_draft_pr(pr, now=NOW)
+                    self.assertEqual((d.action, d.reason), ("skip", "missing_commit_metadata"))
+                    self.assertIsNone(d.age_hours)
+                    self.assertIsNone(d.comment_body)
+
+    def test_latest_push_takes_precedence_over_old_commit(self) -> None:
+        pr = _make_pr(hours_ago=24, pushed_hours_ago=1.0)
+        decision = nudge.evaluate_draft_pr(pr, now=NOW)
+        self.assertEqual((decision.reason, decision.age_hours), ("active_draft", 1.0))
+        pr["commits"]["nodes"][0]["commit"]["pushedDate"] = None
+        self.assertEqual(nudge.evaluate_draft_pr(pr, now=NOW).trigger, "ci_green")
 
     def test_trigger_b_stale_silent_threshold_boundaries(self) -> None:
         for ci_state in ("FAILURE", "ERROR", "PENDING", None):
             with self.subTest(ci_state=ci_state):
-                under = _make_pr(hours_ago=23.9, ci_state=ci_state)
+                under = _make_pr(hours_ago=5.9, ci_state=ci_state)
                 d_under = nudge.evaluate_draft_pr(under, now=NOW)
                 self.assertEqual((d_under.action, d_under.reason), ("skip", "active_draft"))
 
-                at_edge = _make_pr(hours_ago=24.0, ci_state=ci_state)
+                at_edge = _make_pr(hours_ago=6.0, ci_state=ci_state)
                 d_edge = nudge.evaluate_draft_pr(at_edge, now=NOW)
                 self.assertEqual((d_edge.action, d_edge.reason, d_edge.trigger), ("nudge", "stale_silent", "stale"))
 
@@ -326,6 +469,8 @@ class CapAndCommentHygieneTests(unittest.TestCase):
                         self.assertIn("gh pr ready 2684", body)
                         self.assertIn("Ready for review", body)
                         self.assertIn("AGENTS.md", body)
+                        self.assertIn("maintainer-finish.md", body)
+                        self.assertIn("连续超过 **6 小时**", body)
                         self.assertIn("WIP", body)
                         self.assertIn("DO NOT MERGE", body)
                         if mergeable == "CONFLICTING":
@@ -401,6 +546,28 @@ class ApiPaginationAndApplyTests(unittest.TestCase):
         self.assertEqual(by_num[2].reason, "already_nudged_same_sha")
         self.assertEqual(by_num[3].action, "nudge")
 
+    def test_apply_skips_reserved_or_unknown_review_history_across_pr_pages(self) -> None:
+        held, partial, missing, eligible = [_make_pr(n, hours_ago=10) for n in range(1, 5)]
+        held["reviews"] = {"pageInfo": {"hasPreviousPage": False}, "nodes": [
+            {"author": {"login": "peer", "__typename": "User"}, "state": "COMMENTED", "body": "请勿接管"},
+        ]}
+        partial["reviews"] = {"pageInfo": {"hasPreviousPage": True}, "nodes": []}
+        del missing["reviews"]
+        pages = [self._gql_page([partial, eligible], "next"), self._gql_page([held, missing])]
+        with (
+            patch.object(nudge, "_gh_graphql", side_effect=pages) as fetch,
+            patch.object(nudge, "confirm_still_matching_draft", return_value=True),
+            patch.object(nudge, "post_pr_comment", return_value="mock") as post,
+        ):
+            summary, rc = nudge.execute_nudge_run(repo=nudge.DEFAULT_REPO, token="tok", apply=True, now=NOW)
+        query = " ".join(fetch.call_args.args[0].split())
+        self.assertRegex(query, r"reviews\(last: \d+\) \{ pageInfo \{ hasPreviousPage \} "
+                                r"nodes \{ state body author \{ login __typename \}")
+        self.assertEqual(rc, 0)
+        self.assertEqual(summary["skip_reasons"], {"opt_out": 1, "incomplete_history": 2})
+        post.assert_called_once()
+        self.assertEqual(post.call_args.args[1], 4)
+
     def test_fetch_fails_closed_on_repeated_cursor(self) -> None:
         loop_page = self._gql_page([], "same-cursor")
         with patch.object(nudge, "_gh_graphql", side_effect=[loop_page, loop_page]):
@@ -441,6 +608,26 @@ class ApiPaginationAndApplyTests(unittest.TestCase):
             self.assertEqual(summary["posted"][0]["number"], 501)
             self.assertEqual(len(summary["skipped_at_apply"]), 1)
             self.assertEqual(summary["skipped_at_apply"][0]["number"], 502)
+
+    def test_apply_rechecks_full_head_and_skips_unverified_age(self) -> None:
+        head = "abcd1234" + "0" * 32
+        stale = _make_pr(503, head_oid=head, commit_oid="a" * 40, hours_ago=12)
+        moved = _make_pr(504, head_oid=head, hours_ago=8)
+        live = {"state": "open", "draft": True, "head": {"sha": head[:8] + "1" * 32}}
+        with (
+            patch.object(nudge, "fetch_open_draft_prs", return_value=[stale, moved]),
+            patch.object(nudge, "_gh_request", return_value=(live, {})) as fetch,
+            patch.object(nudge, "post_pr_comment") as post,
+        ):
+            summary, rc = nudge.execute_nudge_run(repo=nudge.DEFAULT_REPO, token="tok", apply=True, now=NOW)
+        self.assertEqual(rc, 0)
+        post.assert_not_called()
+        fetch.assert_called_once()
+        self.assertTrue(fetch.call_args.args[1].endswith("/pulls/504"))
+        self.assertEqual(summary["skip_reasons"], {"missing_commit_metadata": 1})
+        self.assertEqual(summary["skipped_at_apply"][0]["number"], 504)
+        self.assertEqual(summary["nudges"][0]["head_sha8"], head[:8])
+        self.assertNotIn(head, json.dumps(summary))
 
     def test_cli_json_output_and_flag_validation(self) -> None:
         sample = _make_pr(777, hours_ago=5.0, ci_state="SUCCESS")

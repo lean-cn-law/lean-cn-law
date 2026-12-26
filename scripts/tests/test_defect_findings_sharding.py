@@ -429,10 +429,11 @@ class DefectFindingsShardingUnitTests(unittest.TestCase):
         return path
 
     def test_findings_ingestion_national_inserted_unnumbered_and_subnational(self) -> None:
-        # Baseline before adding shards: 1 auto-scanned conflict + 3 upstream unproved = 4 items
+        # Baseline before adding shards: 2 auto-scanned conflicts (art14 inversion + art14 DisagreeOn)
+        # + 3 upstream unproved = 5 items
         base_ledger = bdl.build_ledger(self.root)
         self.assertEqual(base_ledger["summary"]["confirmed_total"], 0)
-        self.assertEqual(base_ledger["summary"]["candidate_with_lean_proof"], 1)
+        self.assertEqual(base_ledger["summary"]["candidate_with_lean_proof"], 2)
         self.assertEqual(base_ledger["summary"]["candidate_doctrinal_only"], 3)
 
         # Shard 1 (schema v1 object): national law multi-clause semicolon-bridged quote + inserted 17_1
@@ -524,11 +525,12 @@ class DefectFindingsShardingUnitTests(unittest.TestCase):
         self.assertEqual(check_res["findings_count"], 4)
 
         ledger = bdl.build_ledger(self.root, include_source_proofs=True)
-        # All 4 shard findings strictly enter candidate_to_review (never confirmed!), and the explicit
-        # cn_05_001_art14_zero_base_cliff finding cleanly replaces the heuristic AST auto-scan on that theorem
+        # All 4 shard findings strictly enter candidate_to_review (never confirmed!), the explicit
+        # cn_05_001_art14_zero_base_cliff finding cleanly replaces the heuristic AST auto-scan on that
+        # theorem, and the auto-scanned art14_readings_disagree DisagreeOn divergence stays surfaced.
         self.assertEqual(ledger["summary"]["confirmed_total"], 0)
-        self.assertEqual(ledger["summary"]["candidate_to_review_total"], 7)
-        self.assertEqual(ledger["summary"]["candidate_with_lean_proof"], 4)
+        self.assertEqual(ledger["summary"]["candidate_to_review_total"], 8)
+        self.assertEqual(ledger["summary"]["candidate_with_lean_proof"], 5)
         self.assertEqual(ledger["summary"]["candidate_doctrinal_only"], 3)
 
         by_pid = {it["primary_id"]: it for it in ledger["items"]}
@@ -566,6 +568,20 @@ class DefectFindingsShardingUnitTests(unittest.TestCase):
         self.assertEqual(residual["review_bucket"], "candidate_to_review")
         self.assertIn("另一处测试边界", residual["summary_zh"])
         self.assertNotIn("小额违法所得", residual["summary_zh"])
+
+        # A confirmed owner of the claimed theorem is not a decision on the
+        # residual theorem, even in the same file, article and topic.
+        existing = dict(id="exact", citation_zh="《示范价格法》第14条",
+                        kind="penalty-inversion", reviewStatus="confirmed",
+                        lean_file=art14_item["lean_file"],
+                        lean_decl="CnLaw.Semantics.Economic.DemoPriceLaw.art14_zero_base_penalty_inversion")
+        _write_utf8_lf(self.root / "results/faults.json", json.dumps([existing]))
+        updated = bdl.build_ledger(self.root, include_source_proofs=True)["items"]
+        owner, = [item for item in updated if item["primary_id"] == "exact"]
+        self.assertIn("cn_05_001_art14_zero_base_cliff", owner["_source_proofs"])
+        self.assertNotIn(name, owner["lean_theorems"])
+        remaining, = [item for item in updated if name in item["lean_theorems"]]
+        self.assertEqual(remaining["review_bucket"], "candidate_to_review")
 
     def test_shard_owner_is_unique_in_both_directions(self) -> None:
         rel = "CnLaw/Semantics/Economic/DemoPriceLaw.lean"
