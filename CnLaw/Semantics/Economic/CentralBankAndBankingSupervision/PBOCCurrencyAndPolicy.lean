@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.Interpretation
 import CnLaw.Kernel.TimePeriod
@@ -39,7 +40,7 @@ open CnLaw.Semantics.Economic.CentralBankAndBankingSupervision.PBOCGovernance
 返回拒收是否违反第 16 条禁令。 -/
 @[legal_model] def legalTenderNonRefusal :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 16) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 16) "1"
         "中华人民共和国的法定货币是人民币。以人民币支付中华人民共和国境内的一切公共的和私人的债务，任何单位和个人不得拒收。"
      methods := [.literal]
      conclusion := "在中华人民共和国境内以人民币支付一切公共或私人债务时，任何单位和个人拒收均构成违禁。"
@@ -55,7 +56,7 @@ theorem art16_refusal_prohibited_for_domestic_debt (r : FactStatus) :
 
 /-- 第 17 条：人民币主币单位（元）与辅币单位（角、分）的精确整数分换算。 -/
 @[legal_model] def rmbUnitsToFen : LegalModel (Nat → Nat → Nat → Nat) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 17) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 17) "1"
         "人民币的单位为元，人民币辅币单位为角、分。"
      methods := [.literal]
      conclusion := "以十进制精确整数分计量：1 元 = 100 分，1 角 = 10 分，避免浮点舍入误差。"
@@ -79,7 +80,7 @@ theorem art17_unit_conversion_exact (y j f : Nat) :
   deriving DecidableEq, Repr
 
 @[legal_model] def currencyProhibitions : LegalModel (List CurrencyProhibition) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 19) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 19) "1"
         "禁止伪造、变造人民币。禁止出售、购买伪造、变造的人民币。禁止运输、持有、使用伪造、变造的人民币。禁止故意毁损人民币。禁止在宣传品、出版物或者其他商品上非法使用人民币图样。"
      methods := [.literal]
      conclusion := "第 19 条明列五类禁止行为，其中第 3 句未加“明知”限定，第 4 句“故意毁损人民币”在本法第七章缺乏独立直接罚则条文。"
@@ -128,7 +129,7 @@ theorem art19_prohibition_iff (occurs : CurrencyProhibition → FactStatus) :
 /-- 第 21 条：残缺、污损人民币的依规兑换及央行专责收回、销毁规则。 -/
 @[legal_model] def damagedRmbHandling :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 21) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 21) "1"
         "残缺、污损的人民币，按照中国人民银行的规定兑换，并由中国人民银行负责收回、销毁。"
      methods := [.literal]
      conclusion := "残缺或污损人民币按央行规定兑换；收回与销毁职责专属于中国人民银行。"
@@ -147,7 +148,7 @@ theorem art21_damaged_rmb_requires_pboc (r h : FactStatus) :
 返回 `(分支库调拨是否合规, 是否构成违禁动用发行基金)`。 -/
 @[legal_model] def issuanceVaultControl :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 22) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 22) "1"
         "中国人民银行设立人民币发行库，在其分支机构设立分支库。分支库调拨人民币发行基金，应当按照上级库的调拨命令办理。任何单位和个人不得违反规定，动用发行基金。"
      methods := [.literal]
      conclusion := "分支库调拨发行基金须严格依据上级库调拨命令；任何单位或个人违反规定动用发行基金均受禁止。"
@@ -175,8 +176,8 @@ theorem art22_branch_transfer_requires_superior_order (u : FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def monetaryPolicyTools : LegalModel (List MonetaryPolicyTool) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 23) "1"
-        "中国人民银行为执行货币政策，可以运用下列货币政策工具：（一）要求银行业金融机构按照规定的比例交存存款准备金；（二）确定中央银行基准利率；（三）为在中国人民银行开立账户的银行业金融机构办理再贴现；（四）向商业银行提供贷款；（五）在公开市场上买卖国债、其他政府债券和金融债券及外汇；（六）国务院确定的其他货币政策工具。"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 23) "1"
+        "中国人民银行为执行货币政策，可以运用下列货币政策工具：\n（一）要求银行业金融机构按照规定的比例交存存款准备金；\n（二）确定中央银行基准利率；\n（三）为在中国人民银行开立账户的银行业金融机构办理再贴现；\n（四）向商业银行提供贷款；\n（五）在公开市场上买卖国债、其他政府债券和金融债券及外汇；\n（六）国务院确定的其他货币政策工具。"
      methods := [.literal]
      conclusion := "第 23 条第 1 款列举六项工具，其中第 3 项再贴现限定为已在央行开户的银行业金融机构，第 4 项普通贷款仅限商业银行，第 6 项须由国务院确定。"
      scopeNote := "各工具运用仍须满足第 5 条报批或备案程序及第 28–30 条业务禁令。" },
@@ -200,7 +201,7 @@ theorem art22_branch_transfer_requires_superior_order (u : FactStatus) :
 @[legal_model] def monetaryToolAuthority :
     LegalModel (FactStatus → MonetaryPolicyTool → FactStatus → FactStatus → FactStatus →
       FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 23) "2"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 23) "2"
         "中国人民银行为执行货币政策，运用前款所列货币政策工具时，可以规定具体的条件和程序。"
      methods := [.literal, .systematic]
      supporting := [⟨monetaryPolicyTools.reading.source, .relatedProvision, "第 23 条第 1 款限定各项工具的适用前提与对手方范围。"⟩]
@@ -242,7 +243,7 @@ theorem art23_art52_policy_bank_ordinary_loan_gap (acc sc : FactStatus) :
 
 /-- 第 24 条：中国人民银行依照法律、行政法规的规定经理国库。 -/
 @[legal_model] def treasuryManagementDuty : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 24) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 24) "1"
         "中国人民银行依照法律、行政法规的规定经理国库。"
      methods := [.literal]
      conclusion := "央行经理国库须严格依照法律、行政法规规定执行。"
@@ -270,7 +271,7 @@ inductive SovereignBondChannel where
 /-- 第 25 条：中国人民银行代理国务院财政部门向各金融机构组织发行、兑付国债和其他政府债券。 -/
 @[legal_model] def fiscalBondAgency :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 25) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 25) "1"
         "中国人民银行可以代理国务院财政部门向各金融机构组织发行、兑付国债和其他政府债券。"
      methods := [.literal]
      conclusion := "须以代理国务院财政部门身份面向金融机构组织发行或兑付，而非以央行自有资产直接认购或包销。"
@@ -293,7 +294,7 @@ theorem art25_agency_requires_all_three (a f o : FactStatus) :
 返回 `true` 表示该渠道为第 29 条禁止。 -/
 @[legal_model] def fiscalFinancingProhibited :
     LegalModel (Bool → SovereignBondChannel → Bool) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 29) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 29) "1"
         "中国人民银行不得对政府财政透支，不得直接认购、包销国债和其他政府债券。"
      methods := [.literal, .systematic]
      supporting := [
@@ -335,14 +336,14 @@ theorem art29_issuance_day_intermediary_divergence :
 @[legal_model] def clearingAndPaymentRules :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus →
       FactStatus × FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 27) "2"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 27) "2"
         "中国人民银行会同国务院银行业监督管理机构制定支付结算规则。"
      methods := [.literal, .systematic]
      supporting := [
-       ⟨.inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 27) "1"
+       ⟨.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 27) "1"
           "中国人民银行应当组织或者协助组织银行业金融机构相互之间的清算系统，协调银行业金融机构相互之间的清算事项，提供清算服务。具体办法由中国人民银行制定。",
           .relatedProvision, "第 27 条第 1 款规定央行单独制定清算具体办法并履行清算服务义务。"⟩,
-       ⟨.inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 26) "1"
+       ⟨.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 26) "1"
           "中国人民银行可以根据需要，为银行业金融机构开立账户，但不得对银行业金融机构的账户透支。",
           .relatedProvision, "清算服务不得突破第 26 条账户透支禁令。"⟩]
      conclusion := "清算具体办法可由央行单独制定，但支付结算规则须由央行会同国务院银行业监督管理机构共同制定；清算履职不构成对第 26 条禁止账户透支的豁免。"
@@ -359,7 +360,7 @@ theorem art27_payment_rules_require_joint_issuance (c o : FactStatus) :
 
 /-- 第 31 条：中国人民银行依法监测金融市场运行并实施宏观调控。 -/
 @[legal_model] def financialMarketMonitoring : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 31) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 31) "1"
         "中国人民银行依法监测金融市场的运行情况，对金融市场实施宏观调控，促进其协调发展。"
      methods := [.literal]
      conclusion := "监测金融市场运行与实施宏观调控均须依法进行。"
@@ -381,10 +382,10 @@ theorem art31_monitoring_iff (m c : FactStatus) :
 @[legal_model] def reportingAndInfoSharing :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus →
       FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 35) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 35) "1"
         "中国人民银行根据履行职责的需要，有权要求银行业金融机构报送必要的资产负债表、利润表以及其他财务会计、统计报表和资料。"
      methods := [.literal, .systematic]
-     supporting := [⟨.inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 35) "2"
+     supporting := [⟨.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 35) "2"
         "中国人民银行应当和国务院银行业监督管理机构、国务院其他金融监督管理机构建立监督管理信息共享机制。",
         .relatedProvision, "第 35 条第 2 款确立与银监机构及其他金融监管机构的信息共享义务。"⟩]
      conclusion := "第 1 款要求报送须满足第 52 条对象资格、履职需要且限于必要报表资料；第 2 款共享机制须同时涵盖国务院银行业监督管理机构与国务院其他金融监督管理机构。"
@@ -404,7 +405,7 @@ theorem art35_reporting_and_sharing_bounds (n b o : FactStatus) :
 
 /-- 第 36 条：统一编制全国金融统计数据、报表并按国家有关规定公布。 -/
 @[legal_model] def nationalFinancialStatistics : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 36) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 36) "1"
         "中国人民银行负责统一编制全国金融统计数据、报表，并按照国家有关规定予以公布。"
      methods := [.literal]
      conclusion := "全国金融统计数据与报表由央行统一编制，公布须遵循国家有关规定。"
@@ -421,7 +422,7 @@ theorem art36_statistics_iff (u p : FactStatus) :
 
 /-- 第 37 条：建立、健全本系统稽核、检查制度，加强内部监督管理。 -/
 @[legal_model] def internalAuditSystem : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 37) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 37) "1"
         "中国人民银行应当建立、健全本系统的稽核、检查制度，加强内部的监督管理。"
      methods := [.literal]
      conclusion := "本系统内部须建立健全稽核与检查制度并强化内部监督管理。"
@@ -441,10 +442,10 @@ theorem art37_internal_audit_iff (e s : FactStatus) :
 /-- 第 38 条第 1–2 款：独立财务预算管理、国务院财政部门审核、纳入中央预算及执行监督。 -/
 @[legal_model] def budgetGovernance :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 38) "2"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 38) "2"
         "中国人民银行的预算经国务院财政部门审核后，纳入中央预算，接受国务院财政部门的预算执行监督。"
      methods := [.literal]
-     supporting := [⟨.inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 38) "1"
+     supporting := [⟨.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 38) "1"
         "中国人民银行实行独立的财务预算管理制度。", .relatedProvision, "第 38 条第 1 款确立独立财务预算管理制度。"⟩]
      conclusion := "独立预算制度与财政部门事前审核、纳入中央预算及事中事后执行监督共同构成法定预算闭环。"
      scopeNote := "不涵盖具体年度预算科目编制细则。"
@@ -474,10 +475,10 @@ structure AnnualFinancialSettlement where
 比例无效时 fail-closed 返回 `none`。 -/
 @[legal_model] def annualSurplusOrLossSettlement :
     LegalModel (Nat → Nat → Nat → Nat → Option AnnualFinancialSettlement) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 39) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 39) "1"
         "中国人民银行每一会计年度的收入减除该年度支出，并按照国务院财政部门核定的比例提取总准备金后的净利润，全部上缴中央财政。"
      methods := [.literal]
-     supporting := [⟨.inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 39) "2"
+     supporting := [⟨.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 39) "2"
         "中国人民银行的亏损由中央财政拨款弥补。", .relatedProvision, "第 39 条第 2 款规定亏损弥补机制。"⟩]
      conclusion := "收入大于支出时按核定比例提取总准备金后剩余净利润全额上缴中央财政，且不触发财政弥补；收入小于支出时上缴额为零，由中央财政全额拨款弥补差额；提取比例分母为零或分子大于分母时拒绝计算。"
      scopeNote := "所有金额均以整数分精确核算；总准备金按整数除法向下取整、余数并入上缴净利润，保证资金严格守恒无舍入泄漏。"
@@ -552,7 +553,7 @@ theorem art39_invalid_ratio_fails_closed (inc exp num den : Nat)
 /-- 第 40 条：财务收支与会计事务执行统一制度，并分别接受国务院审计机关和财政部门依法审计与监督。 -/
 @[legal_model] def dualFinancialOversight :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 40) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 40) "1"
         "中国人民银行的财务收支和会计事务，应当执行法律、行政法规和国家统一的财务、会计制度，接受国务院审计机关和财政部门依法分别进行的审计和监督。"
      methods := [.literal]
      conclusion := "须同时遵守国家统一财会制度、接受国务院审计机关依法审计及接受财政部门依法监督，两项外部监督不能相互替代。"
@@ -572,7 +573,7 @@ theorem art40_oversight_requires_both_organs (a b c : FactStatus) :
 /-- 第 41 条第 2 款：中国人民银行会计年度（公历 1 月 1 日至 12 月 31 日）。
 对给定有效公历年份 `y ≥ 1`，返回 `(会计年度起日, 会计年度止日)`。 -/
 @[legal_model] def pbocFiscalYearBounds : LegalModel (Nat → Option (Ymd × Ymd)) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 41) "2"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 41) "2"
         "中国人民银行的会计年度自公历1月1日起至12月31日止。"
      methods := [.literal]
      conclusion := "每个会计年度严格对应公历 1 月 1 日至 12 月 31 日；年份为 0 时 fail-closed 返回空。"
@@ -585,7 +586,7 @@ theorem art40_oversight_requires_both_organs (a b c : FactStatus) :
 严格调用 `CnLaw.Kernel.TimePeriod.computePeriodEnd` 按公历 3 个月（起算日 12 月 31 日不计入）计算法定截止日，
 杜绝 90 天硬编码近似误差。 -/
 @[legal_model] def annualReportDeadline : LegalModel (Nat → TimeOutcome Ymd) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 41) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 41) "1"
         "中国人民银行应当于每一会计年度结束后的三个月内，编制资产负债表、损益表和相关的财务会计报表，并编制年度报告，按照国家有关规定予以公布。"
      methods := [.literal, .systematic]
      supporting := [⟨pbocFiscalYearBounds.reading.source, .relatedProvision, "会计年度结束日为公历 12 月 31 日。"⟩]
@@ -640,5 +641,739 @@ example :
      (.ordinary 29, "1"), (.ordinary 27, "2"), (.ordinary 31, "1"), (.ordinary 35, "1"),
      (.ordinary 36, "1"), (.ordinary 37, "1"), (.ordinary 38, "2"), (.ordinary 39, "1"),
      (.ordinary 40, "1"), (.ordinary 41, "2"), (.ordinary 41, "1")] := by decide
+
+/-! ## 第28条商业银行贷款一年期限模型及第16–17、19、21–25、27–29、31、35–41条机器核验投影 -/
+
+/-- 第28条：央行根据执行货币政策需要对商业银行贷款，且贷款期限不得超过1年（12个月，含12个月）。 -/
+@[legal_model] def pbocCurArt28CommercialLoan :
+    LegalModel (FactStatus → FactStatus → Nat → FactStatus) :=
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 28) "1"
+        "中国人民银行根据执行货币政策的需要，可以决定对商业银行贷款的数额、期限、利率和方式，但贷款的期限不得超过一年。"
+     methods := [.literal]
+     conclusion := "向商业银行贷款须基于执行货币政策需要且贷款期限不超过一年（以整月计 ≤ 12 个月）；超期即违反第28条禁令。"
+     scopeNote := "仅核第28条授权与一年期上限，不替代既有跨法模型 `MarketDuties.Supervision`。"
+     externalFacts := ["是否基于执行货币政策需要、借款人是否为商业银行、贷款期限（整月）。"] },
+   fun policyNeed isCommercialBank months =>
+     (policyNeed.and isCommercialBank).and (FactStatus.ofBool (decide (months ≤ 12)))⟩
+
+theorem pbocCur_art28_loan_limit_iff (need bank : FactStatus) (months : Nat) :
+    (pbocCurArt28CommercialLoan.expected need bank months = .established ↔
+      need = .established ∧ bank = .established ∧ months ≤ 12) ∧
+    (pbocCurArt28CommercialLoan.expected need bank months = .negated ↔
+      need = .negated ∨ bank = .negated ∨ 12 < months) := by
+  by_cases hm : months ≤ 12
+  · have hnot : ¬ 12 < months := Nat.not_lt.mpr hm
+    simp [pbocCurArt28CommercialLoan, hm, hnot, FactStatus.ofBool,
+      FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
+  · have hgt : 12 < months := Nat.lt_of_not_ge hm
+    simp [pbocCurArt28CommercialLoan, hm, hgt, FactStatus.ofBool,
+      FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
+
+@[legal_model, legal_non_action] inductive PbocCurNormClause where
+  | art16p1LegalTenderPrefix
+  | art16p1NoRefusalBan
+  | art17p1CurrencyUnits
+  | art19p1Sent1Counterfeit
+  | art19p1Sent2Trade
+  | art19p1Sent3TransportHoldUse
+  | art19p1Sent4Destroy
+  | art19p1Sent5IllegalImage
+  | art21p1DamagedRmb
+  | art22p1VaultSetup
+  | art22p1BranchTransferProc
+  | art22p1NoUnlawfulUseBan
+  | art23p1ToolsLead
+  | art23p2ToolConditions
+  | art24p1TreasuryPower
+  | art25p1BondAgencyPower
+  | art27p1ClearingDuty
+  | art27p1ClearingRulesPower
+  | art27p2PaymentRulesDuty
+  | art28p1LoanDiscretionPower
+  | art28p1LoanTermCapBan
+  | art29p1NoFiscalOverdraftBan
+  | art29p1NoDirectSubBan
+  | art31p1MarketMonitoring
+  | art35p1ReportingPower
+  | art35p2InfoSharingDuty
+  | art36p1FinancialStats
+  | art37p1InternalAudit
+  | art38p1IndependentBudget
+  | art38p2BudgetProcedure
+  | art39p1NetProfitRemit
+  | art39p2DeficitSubsidy
+  | art40p1AuditAndFinance
+  | art41p1AnnualReport
+  | art41p2FiscalYearDef
+  deriving DecidableEq, Repr
+
+-- 第16条：上游 `i_21[0]` 引文仅截取末句“任何单位和个人不得拒收。”（省略法定货币定义与境内债务支付前提），
+-- 保留前句未投影逐字映射并仅对末句建立投影。
+@[legal_model] def pbocCurArt16p1FullModel : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 16) "1"
+    "中华人民共和国的法定货币是人民币。以人民币支付中华人民共和国境内的一切公共的和私人的债务，任何单位和个人不得拒收。").literalModel
+    "第16条整款法定货币界定与不得拒收逐字映射。"
+    "保留上游省略的法定货币首句与境内支付前提映射。"
+    [.art16p1LegalTenderPrefix, .art16p1NoRefusalBan]
+
+@[legal_model] def pbocCurArt16p1FullMapping : LegalModel.EnumerationMapping pbocCurArt16p1FullModel :=
+  pbocCurArt16p1FullModel.mapAtoms
+    [ ("中华人民共和国的法定货币是人民币。以人民币支付中华人民共和国境内的一切公共的和私人的债务，", .art16p1LegalTenderPrefix)
+    , ("任何单位和个人不得拒收。", .art16p1NoRefusalBan) ]
+
+@[legal_model] def pbocCurArt16p1BanModel : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 16) "1"
+    "任何单位和个人不得拒收。").literalModel
+    "第16条末句禁止拒收人民币。"
+    "仅核对第16条上游截取引文记录。"
+    [.art16p1NoRefusalBan]
+
+@[legal_model] def pbocCurArt16p1BanMapping : LegalModel.EnumerationMapping pbocCurArt16p1BanModel :=
+  pbocCurArt16p1BanModel.mapSingleExplicit "任何单位和个人不得拒收" [.art16p1NoRefusalBan]
+
+@[norm_projection] def pbocCurArt16p1BanProjection : LegalModel.EnumerationProjection pbocCurArt16p1BanModel :=
+  pbocCurArt16p1BanMapping.statement .prohibition "任何单位和个人"
+    (decode := pbocCurArt16p1BanMapping.decodeExact
+      "拒收以人民币支付中华人民共和国境内的一切公共的和私人的债务"
+      "任何单位和个人不得拒收")
+    (prerequisites := ["以人民币支付中华人民共和国境内的一切公共的和私人的债务"])
+    (territorialScope := some "中华人民共和国境内")
+
+@[legal_model] def pbocCurArt17p1Model : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 17) "1"
+    "人民币的单位为元，人民币辅币单位为角、分。").literalModel
+    "第17条界定人民币单位为元、辅币单位为角、分。"
+    "仅核对第17条第1款。"
+    [.art17p1CurrencyUnits]
+
+@[legal_model] def pbocCurArt17p1Mapping : LegalModel.EnumerationMapping pbocCurArt17p1Model :=
+  pbocCurArt17p1Model.mapSingleExplicit "人民币的单位为元，人民币辅币单位为角、分" [.art17p1CurrencyUnits]
+
+@[norm_projection] def pbocCurArt17p1Projection : LegalModel.EnumerationProjection pbocCurArt17p1Model :=
+  pbocCurArt17p1Mapping.statement .composition "人民币"
+    (decode := pbocCurArt17p1Mapping.decodeExact
+      "人民币的单位为元，人民币辅币单位为角、分"
+      "人民币的单位为元，人民币辅币单位为角、分")
+
+@[legal_model] def pbocCurArt19p1FullModel : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 19) "1"
+    "禁止伪造、变造人民币。禁止出售、购买伪造、变造的人民币。禁止运输、持有、使用伪造、变造的人民币。禁止故意毁损人民币。禁止在宣传品、出版物或者其他商品上非法使用人民币图样。").literalModel
+    "第19条五句人民币禁令整款逐字映射。"
+    "覆盖第19条全部五句禁令。"
+    [ .art19p1Sent1Counterfeit, .art19p1Sent2Trade, .art19p1Sent3TransportHoldUse
+    , .art19p1Sent4Destroy, .art19p1Sent5IllegalImage ]
+
+@[legal_model] def pbocCurArt19p1FullMapping : LegalModel.EnumerationMapping pbocCurArt19p1FullModel :=
+  pbocCurArt19p1FullModel.mapAtoms
+    [ ("禁止伪造、变造人民币。", .art19p1Sent1Counterfeit)
+    , ("禁止出售、购买伪造、变造的人民币。", .art19p1Sent2Trade)
+    , ("禁止运输、持有、使用伪造、变造的人民币。", .art19p1Sent3TransportHoldUse)
+    , ("禁止故意毁损人民币。", .art19p1Sent4Destroy)
+    , ("禁止在宣传品、出版物或者其他商品上非法使用人民币图样。", .art19p1Sent5IllegalImage) ]
+
+@[legal_model] def pbocCurArt19p1S1Model : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 19) "1"
+    "禁止伪造、变造人民币。").literalModel
+    "第19条第1句禁止伪造、变造人民币。"
+    "仅核对第19条第1句。"
+    [.art19p1Sent1Counterfeit]
+
+@[legal_model] def pbocCurArt19p1S1Mapping : LegalModel.EnumerationMapping pbocCurArt19p1S1Model :=
+  pbocCurArt19p1S1Model.mapSingleExplicit "禁止伪造、变造人民币" [.art19p1Sent1Counterfeit]
+
+@[norm_projection] def pbocCurArt19p1S1Projection : LegalModel.EnumerationProjection pbocCurArt19p1S1Model :=
+  pbocCurArt19p1S1Mapping.statement .prohibition "任何单位和个人"
+    (decode := pbocCurArt19p1S1Mapping.decodeExact "伪造、变造人民币" "禁止伪造、变造人民币")
+
+@[legal_model] def pbocCurArt19p1S2Model : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 19) "1"
+    "禁止出售、购买伪造、变造的人民币。").literalModel
+    "第19条第2句禁止出售、购买伪造、变造的人民币。"
+    "仅核对第19条第2句。"
+    [.art19p1Sent2Trade]
+
+@[legal_model] def pbocCurArt19p1S2Mapping : LegalModel.EnumerationMapping pbocCurArt19p1S2Model :=
+  pbocCurArt19p1S2Model.mapSingleExplicit "禁止出售、购买伪造、变造的人民币" [.art19p1Sent2Trade]
+
+@[norm_projection] def pbocCurArt19p1S2Projection : LegalModel.EnumerationProjection pbocCurArt19p1S2Model :=
+  pbocCurArt19p1S2Mapping.statement .prohibition "任何单位和个人"
+    (decode := pbocCurArt19p1S2Mapping.decodeExact "出售、购买伪造、变造的人民币" "禁止出售、购买伪造、变造的人民币")
+
+@[legal_model] def pbocCurArt19p1S3Model : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 19) "1"
+    "禁止运输、持有、使用伪造、变造的人民币。").literalModel
+    "第19条第3句禁止运输、持有、使用伪造、变造的人民币。"
+    "仅核对第19条第3句。"
+    [.art19p1Sent3TransportHoldUse]
+
+@[legal_model] def pbocCurArt19p1S3Mapping : LegalModel.EnumerationMapping pbocCurArt19p1S3Model :=
+  pbocCurArt19p1S3Model.mapSingleExplicit "禁止运输、持有、使用伪造、变造的人民币" [.art19p1Sent3TransportHoldUse]
+
+@[norm_projection] def pbocCurArt19p1S3Projection : LegalModel.EnumerationProjection pbocCurArt19p1S3Model :=
+  pbocCurArt19p1S3Mapping.statement .prohibition "任何单位和个人"
+    (decode := pbocCurArt19p1S3Mapping.decodeExact "运输、持有、使用伪造、变造的人民币" "禁止运输、持有、使用伪造、变造的人民币")
+
+@[legal_model] def pbocCurArt19p1S4Model : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 19) "1"
+    "禁止故意毁损人民币。").literalModel
+    "第19条第4句禁止故意毁损人民币。"
+    "仅核对第19条第4句。"
+    [.art19p1Sent4Destroy]
+
+@[legal_model] def pbocCurArt19p1S4Mapping : LegalModel.EnumerationMapping pbocCurArt19p1S4Model :=
+  pbocCurArt19p1S4Model.mapSingleExplicit "禁止故意毁损人民币" [.art19p1Sent4Destroy]
+
+@[norm_projection] def pbocCurArt19p1S4Projection : LegalModel.EnumerationProjection pbocCurArt19p1S4Model :=
+  pbocCurArt19p1S4Mapping.statement .prohibition "任何单位和个人"
+    (decode := pbocCurArt19p1S4Mapping.decodeExact "故意毁损人民币" "禁止故意毁损人民币")
+
+@[legal_model] def pbocCurArt19p1S5Model : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 19) "1"
+    "禁止在宣传品、出版物或者其他商品上非法使用人民币图样。").literalModel
+    "第19条第5句禁止在宣传品、出版物或者其他商品上非法使用人民币图样。"
+    "仅核对第19条第5句。"
+    [.art19p1Sent5IllegalImage]
+
+@[legal_model] def pbocCurArt19p1S5Mapping : LegalModel.EnumerationMapping pbocCurArt19p1S5Model :=
+  pbocCurArt19p1S5Model.mapSingleExplicit "禁止在宣传品、出版物或者其他商品上非法使用人民币图样" [.art19p1Sent5IllegalImage]
+
+@[norm_projection] def pbocCurArt19p1S5Projection : LegalModel.EnumerationProjection pbocCurArt19p1S5Model :=
+  pbocCurArt19p1S5Mapping.statement .prohibition "任何单位和个人"
+    (decode := pbocCurArt19p1S5Mapping.decodeExact
+      "在宣传品、出版物或者其他商品上非法使用人民币图样"
+      "禁止在宣传品、出版物或者其他商品上非法使用人民币图样")
+
+@[legal_model] def pbocCurArt21p1Model : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 21) "1"
+    "残缺、污损的人民币，按照中国人民银行的规定兑换，并由中国人民银行负责收回、销毁。").literalModel
+    "第21条规定残缺、污损人民币依规兑换并由央行负责收回、销毁。"
+    "仅核对第21条第1款。"
+    [.art21p1DamagedRmb]
+
+@[legal_model] def pbocCurArt21p1Mapping : LegalModel.EnumerationMapping pbocCurArt21p1Model :=
+  pbocCurArt21p1Model.mapSingleExplicit
+    "残缺、污损的人民币，按照中国人民银行的规定兑换，并由中国人民银行负责收回、销毁"
+    [.art21p1DamagedRmb]
+
+@[norm_projection] def pbocCurArt21p1Projection : LegalModel.EnumerationProjection pbocCurArt21p1Model :=
+  pbocCurArt21p1Mapping.statement .duty "中国人民银行"
+    (decode := pbocCurArt21p1Mapping.decodeExact
+      "按照中国人民银行的规定兑换残缺、污损的人民币，并负责收回、销毁"
+      "残缺、污损的人民币，按照中国人民银行的规定兑换，并由中国人民银行负责收回、销毁")
+    (prerequisites := ["残缺、污损的人民币"])
+
+@[legal_model] def pbocCurArt22p1FullModel : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 22) "1"
+    "中国人民银行设立人民币发行库，在其分支机构设立分支库。分支库调拨人民币发行基金，应当按照上级库的调拨命令办理。任何单位和个人不得违反规定，动用发行基金。").literalModel
+    "第22条整款发行库设立、调拨程序与禁动发行基金逐字映射。"
+    "覆盖第22条全部三句。"
+    [.art22p1VaultSetup, .art22p1BranchTransferProc, .art22p1NoUnlawfulUseBan]
+
+@[legal_model] def pbocCurArt22p1FullMapping : LegalModel.EnumerationMapping pbocCurArt22p1FullModel :=
+  pbocCurArt22p1FullModel.mapAtoms
+    [ ("中国人民银行设立人民币发行库，在其分支机构设立分支库。", .art22p1VaultSetup)
+    , ("分支库调拨人民币发行基金，应当按照上级库的调拨命令办理。", .art22p1BranchTransferProc)
+    , ("任何单位和个人不得违反规定，动用发行基金。", .art22p1NoUnlawfulUseBan) ]
+
+@[legal_model] def pbocCurArt22p1S1Model : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 22) "1"
+    "中国人民银行设立人民币发行库，在其分支机构设立分支库。").literalModel
+    "第22条第1句规定设立人民币发行库与分支库。"
+    "仅核对第22条第1句。"
+    [.art22p1VaultSetup]
+
+@[legal_model] def pbocCurArt22p1S1Mapping : LegalModel.EnumerationMapping pbocCurArt22p1S1Model :=
+  pbocCurArt22p1S1Model.mapSingleExplicit "中国人民银行设立人民币发行库，在其分支机构设立分支库" [.art22p1VaultSetup]
+
+@[norm_projection] def pbocCurArt22p1S1Projection : LegalModel.EnumerationProjection pbocCurArt22p1S1Model :=
+  pbocCurArt22p1S1Mapping.statement .authority "中国人民银行"
+    (decode := pbocCurArt22p1S1Mapping.decodeExact
+      "设立人民币发行库，在其分支机构设立分支库"
+      "中国人民银行设立人民币发行库，在其分支机构设立分支库")
+
+@[legal_model] def pbocCurArt22p1S2Model : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 22) "1"
+    "分支库调拨人民币发行基金，应当按照上级库的调拨命令办理。").literalModel
+    "第22条第2句规定分支库调拨发行基金须按上级库调拨命令办理。"
+    "仅核对第22条第2句。"
+    [.art22p1BranchTransferProc]
+
+@[legal_model] def pbocCurArt22p1S2Mapping : LegalModel.EnumerationMapping pbocCurArt22p1S2Model :=
+  pbocCurArt22p1S2Model.mapSingleExplicit "分支库调拨人民币发行基金，应当按照上级库的调拨命令办理" [.art22p1BranchTransferProc]
+
+@[norm_projection] def pbocCurArt22p1S2Projection : LegalModel.EnumerationProjection pbocCurArt22p1S2Model :=
+  pbocCurArt22p1S2Mapping.statement .procedure "分支库"
+    (decode := pbocCurArt22p1S2Mapping.decodeExact
+      "调拨人民币发行基金应当按照上级库的调拨命令办理"
+      "分支库调拨人民币发行基金，应当按照上级库的调拨命令办理")
+    (prerequisites := ["调拨人民币发行基金"])
+
+@[legal_model] def pbocCurArt22p1S3Model : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 22) "1"
+    "任何单位和个人不得违反规定，动用发行基金。").literalModel
+    "第22条第3句禁止违反规定动用发行基金。"
+    "仅核对第22条第3句。"
+    [.art22p1NoUnlawfulUseBan]
+
+@[legal_model] def pbocCurArt22p1S3Mapping : LegalModel.EnumerationMapping pbocCurArt22p1S3Model :=
+  pbocCurArt22p1S3Model.mapSingleExplicit "任何单位和个人不得违反规定，动用发行基金" [.art22p1NoUnlawfulUseBan]
+
+@[norm_projection] def pbocCurArt22p1S3Projection : LegalModel.EnumerationProjection pbocCurArt22p1S3Model :=
+  pbocCurArt22p1S3Mapping.statement .prohibition "任何单位和个人"
+    (decode := pbocCurArt22p1S3Mapping.decodeExact
+      "违反规定动用发行基金"
+      "任何单位和个人不得违反规定，动用发行基金")
+
+-- 第23条第1款：上游 `i_29[0]` 截断分项（一）至（六）原文，仅投影统领句并补全整款统领句映射。
+@[legal_model] def pbocCurArt23p1LeadFullModel : LegalModel (List PbocCurNormClause) :=
+  monetaryPolicyTools.reading.source.literalModel
+    "第23条第1款统领句逐字补齐映射（与六项列举映射合并实现整款无漏项）。"
+    "仅补全整款统领句跨度。"
+    [.art23p1ToolsLead]
+
+@[legal_model] def pbocCurArt23p1LeadFullMapping : LegalModel.EnumerationMapping pbocCurArt23p1LeadFullModel :=
+  pbocCurArt23p1LeadFullModel.mapSingleExplicit "中国人民银行为执行货币政策，可以运用下列货币政策工具：" [.art23p1ToolsLead]
+
+@[legal_model] def pbocCurArt23p1LeadModel : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 23) "1"
+    "中国人民银行为执行货币政策，可以运用下列货币政策工具：").literalModel
+    "第23条第1款统领句授权央行运用六类货币政策工具。"
+    "仅核对第23条第1款上游统领句记录。"
+    [.art23p1ToolsLead]
+
+@[legal_model] def pbocCurArt23p1LeadMapping : LegalModel.EnumerationMapping pbocCurArt23p1LeadModel :=
+  pbocCurArt23p1LeadModel.mapSingleExplicit "中国人民银行为执行货币政策，可以运用下列货币政策工具：" [.art23p1ToolsLead]
+
+@[norm_projection] def pbocCurArt23p1LeadProjection : LegalModel.EnumerationProjection pbocCurArt23p1LeadModel :=
+  pbocCurArt23p1LeadMapping.statement .authority "中国人民银行"
+    (decode := pbocCurArt23p1LeadMapping.decodeExact
+      "为执行货币政策，运用下列货币政策工具：要求银行业金融机构按照规定的比例交存存款准备金；确定中央银行基准利率；为在中国人民银行开立账户的银行业金融机构办理再贴现；向商业银行提供贷款；在公开市场上买卖国债、其他政府债券和金融债券及外汇；国务院确定的其他货币政策工具"
+      "中国人民银行为执行货币政策，可以运用下列货币政策工具：")
+    (prerequisites := ["为执行货币政策"])
+
+@[legal_model] def pbocCurArt23p2Model : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 23) "2"
+    "中国人民银行为执行货币政策，运用前款所列货币政策工具时，可以规定具体的条件和程序。").literalModel
+    "第23条第2款授权央行规定货币政策工具的具体条件和程序。"
+    "仅核对第23条第2款。"
+    [.art23p2ToolConditions]
+
+@[legal_model] def pbocCurArt23p2Mapping : LegalModel.EnumerationMapping pbocCurArt23p2Model :=
+  pbocCurArt23p2Model.mapSingleExplicit
+    "中国人民银行为执行货币政策，运用前款所列货币政策工具时，可以规定具体的条件和程序"
+    [.art23p2ToolConditions]
+
+@[norm_projection] def pbocCurArt23p2Projection : LegalModel.EnumerationProjection pbocCurArt23p2Model :=
+  pbocCurArt23p2Mapping.statement .authority "中国人民银行"
+    (decode := pbocCurArt23p2Mapping.decodeExact
+      "规定具体的条件和程序"
+      "中国人民银行为执行货币政策，运用前款所列货币政策工具时，可以规定具体的条件和程序")
+    (prerequisites := ["为执行货币政策，运用前款所列货币政策工具时"])
+
+@[legal_model] def pbocCurArt24p1Model : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 24) "1"
+    "中国人民银行依照法律、行政法规的规定经理国库。").literalModel
+    "第24条规定央行依法经理国库。"
+    "仅核对第24条第1款。"
+    [.art24p1TreasuryPower]
+
+@[legal_model] def pbocCurArt24p1Mapping : LegalModel.EnumerationMapping pbocCurArt24p1Model :=
+  pbocCurArt24p1Model.mapSingleExplicit "中国人民银行依照法律、行政法规的规定经理国库" [.art24p1TreasuryPower]
+
+@[norm_projection] def pbocCurArt24p1Projection : LegalModel.EnumerationProjection pbocCurArt24p1Model :=
+  pbocCurArt24p1Mapping.statement .authority "中国人民银行"
+    (decode := pbocCurArt24p1Mapping.decodeExact
+      "依照法律、行政法规的规定经理国库"
+      "中国人民银行依照法律、行政法规的规定经理国库")
+    (prerequisites := ["依照法律、行政法规的规定"])
+
+@[legal_model] def pbocCurArt25p1Model : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 25) "1"
+    "中国人民银行可以代理国务院财政部门向各金融机构组织发行、兑付国债和其他政府债券。").literalModel
+    "第25条授权央行代理财政部门组织发行、兑付国债和其他政府债券。"
+    "仅核对第25条第1款。"
+    [.art25p1BondAgencyPower]
+
+@[legal_model] def pbocCurArt25p1Mapping : LegalModel.EnumerationMapping pbocCurArt25p1Model :=
+  pbocCurArt25p1Model.mapSingleExplicit
+    "中国人民银行可以代理国务院财政部门向各金融机构组织发行、兑付国债和其他政府债券"
+    [.art25p1BondAgencyPower]
+
+@[norm_projection] def pbocCurArt25p1Projection : LegalModel.EnumerationProjection pbocCurArt25p1Model :=
+  pbocCurArt25p1Mapping.statement .authority "中国人民银行"
+    (decode := pbocCurArt25p1Mapping.decodeExact
+      "代理国务院财政部门向各金融机构组织发行、兑付国债和其他政府债券"
+      "中国人民银行可以代理国务院财政部门向各金融机构组织发行、兑付国债和其他政府债券")
+
+@[legal_model] def pbocCurArt27p1FullModel : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 27) "1"
+    "中国人民银行应当组织或者协助组织银行业金融机构相互之间的清算系统，协调银行业金融机构相互之间的清算事项，提供清算服务。具体办法由中国人民银行制定。").literalModel
+    "第27条第1款整款清算服务义务与制定具体办法职权逐字映射。"
+    "覆盖第27条第1款两句。"
+    [.art27p1ClearingDuty, .art27p1ClearingRulesPower]
+
+@[legal_model] def pbocCurArt27p1FullMapping : LegalModel.EnumerationMapping pbocCurArt27p1FullModel :=
+  pbocCurArt27p1FullModel.mapAtoms
+    [ ("中国人民银行应当组织或者协助组织银行业金融机构相互之间的清算系统，协调银行业金融机构相互之间的清算事项，提供清算服务。", .art27p1ClearingDuty)
+    , ("具体办法由中国人民银行制定。", .art27p1ClearingRulesPower) ]
+
+@[legal_model] def pbocCurArt27p1S1Model : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 27) "1"
+    "中国人民银行应当组织或者协助组织银行业金融机构相互之间的清算系统，协调银行业金融机构相互之间的清算事项，提供清算服务。").literalModel
+    "第27条第1款第1句规定央行组织清算系统并提供清算服务义务。"
+    "仅核对第27条第1款第1句。"
+    [.art27p1ClearingDuty]
+
+@[legal_model] def pbocCurArt27p1S1Mapping : LegalModel.EnumerationMapping pbocCurArt27p1S1Model :=
+  pbocCurArt27p1S1Model.mapSingleExplicit
+    "中国人民银行应当组织或者协助组织银行业金融机构相互之间的清算系统，协调银行业金融机构相互之间的清算事项，提供清算服务"
+    [.art27p1ClearingDuty]
+
+@[norm_projection] def pbocCurArt27p1S1Projection : LegalModel.EnumerationProjection pbocCurArt27p1S1Model :=
+  pbocCurArt27p1S1Mapping.statement .duty "中国人民银行"
+    (decode := pbocCurArt27p1S1Mapping.decodeExact
+      "组织或者协助组织银行业金融机构相互之间的清算系统，协调清算事项，提供清算服务"
+      "中国人民银行应当组织或者协助组织银行业金融机构相互之间的清算系统，协调银行业金融机构相互之间的清算事项，提供清算服务")
+
+@[legal_model] def pbocCurArt27p1S2Model : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 27) "1"
+    "具体办法由中国人民银行制定。").literalModel
+    "第27条第1款第2句授权央行制定清算服务具体办法。"
+    "仅核对第27条第1款第2句。"
+    [.art27p1ClearingRulesPower]
+
+@[legal_model] def pbocCurArt27p1S2Mapping : LegalModel.EnumerationMapping pbocCurArt27p1S2Model :=
+  pbocCurArt27p1S2Model.mapSingleExplicit "具体办法由中国人民银行制定" [.art27p1ClearingRulesPower]
+
+@[norm_projection] def pbocCurArt27p1S2Projection : LegalModel.EnumerationProjection pbocCurArt27p1S2Model :=
+  pbocCurArt27p1S2Mapping.statement .authority "中国人民银行"
+    (decode := pbocCurArt27p1S2Mapping.decodeExact
+      "制定清算服务的具体办法"
+      "具体办法由中国人民银行制定")
+
+@[legal_model] def pbocCurArt27p2Model : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 27) "2"
+    "中国人民银行会同国务院银行业监督管理机构制定支付结算规则。").literalModel
+    "第27条第2款规定会同国务院银行业监督管理机构制定支付结算规则。"
+    "仅核对第27条第2款。"
+    [.art27p2PaymentRulesDuty]
+
+@[legal_model] def pbocCurArt27p2Mapping : LegalModel.EnumerationMapping pbocCurArt27p2Model :=
+  pbocCurArt27p2Model.mapSingleExplicit
+    "中国人民银行会同国务院银行业监督管理机构制定支付结算规则"
+    [.art27p2PaymentRulesDuty]
+
+@[norm_projection] def pbocCurArt27p2Projection : LegalModel.EnumerationProjection pbocCurArt27p2Model :=
+  pbocCurArt27p2Mapping.statement .duty "中国人民银行"
+    (decode := pbocCurArt27p2Mapping.decodeExact
+      "会同国务院银行业监督管理机构制定支付结算规则"
+      "中国人民银行会同国务院银行业监督管理机构制定支付结算规则")
+
+@[legal_model] def pbocCurArt28p1FullModel : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 28) "1"
+    "中国人民银行根据执行货币政策的需要，可以决定对商业银行贷款的数额、期限、利率和方式，但贷款的期限不得超过一年。").literalModel
+    "第28条整款商业银行贷款决定权与一年期上限逐字映射。"
+    "覆盖第28条两分句。"
+    [.art28p1LoanDiscretionPower, .art28p1LoanTermCapBan]
+
+@[legal_model] def pbocCurArt28p1FullMapping : LegalModel.EnumerationMapping pbocCurArt28p1FullModel :=
+  pbocCurArt28p1FullModel.mapAtoms
+    [ ("中国人民银行根据执行货币政策的需要，可以决定对商业银行贷款的数额、期限、利率和方式，", .art28p1LoanDiscretionPower)
+    , ("但贷款的期限不得超过一年。", .art28p1LoanTermCapBan) ]
+
+@[legal_model] def pbocCurArt28p1PowerModel : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 28) "1"
+    "中国人民银行根据执行货币政策的需要，可以决定对商业银行贷款的数额、期限、利率和方式").literalModel
+    "第28条前半句授权央行决定对商业银行贷款的数额、期限、利率和方式。"
+    "仅核对第28条前半句。"
+    [.art28p1LoanDiscretionPower]
+
+@[legal_model] def pbocCurArt28p1PowerMapping : LegalModel.EnumerationMapping pbocCurArt28p1PowerModel :=
+  pbocCurArt28p1PowerModel.mapSingleExplicit
+    "中国人民银行根据执行货币政策的需要，可以决定对商业银行贷款的数额、期限、利率和方式"
+    [.art28p1LoanDiscretionPower]
+
+@[norm_projection] def pbocCurArt28p1PowerProjection : LegalModel.EnumerationProjection pbocCurArt28p1PowerModel :=
+  pbocCurArt28p1PowerMapping.statement .authority "中国人民银行"
+    (decode := pbocCurArt28p1PowerMapping.decodeExact
+      "决定对商业银行贷款的数额、期限、利率和方式"
+      "中国人民银行根据执行货币政策的需要，可以决定对商业银行贷款的数额、期限、利率和方式")
+    (prerequisites := ["根据执行货币政策的需要"])
+
+@[legal_model] def pbocCurArt28p1BanModel : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 28) "1"
+    "但贷款的期限不得超过一年。").literalModel
+    "第28条后半句禁止对商业银行贷款期限超过一年。"
+    "仅核对第28条后半句。"
+    [.art28p1LoanTermCapBan]
+
+@[legal_model] def pbocCurArt28p1BanMapping : LegalModel.EnumerationMapping pbocCurArt28p1BanModel :=
+  pbocCurArt28p1BanModel.mapSingleExplicit "但贷款的期限不得超过一年" [.art28p1LoanTermCapBan]
+
+@[norm_projection] def pbocCurArt28p1BanProjection : LegalModel.EnumerationProjection pbocCurArt28p1BanModel :=
+  pbocCurArt28p1BanMapping.statement .prohibition "中国人民银行"
+    (decode := pbocCurArt28p1BanMapping.decodeExact
+      "贷款期限超过一年"
+      "但贷款的期限不得超过一年")
+    (quantityConstraint := some "一年")
+
+@[legal_model] def pbocCurArt29p1FullModel : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 29) "1"
+    "中国人民银行不得对政府财政透支，不得直接认购、包销国债和其他政府债券。").literalModel
+    "第29条整款财政透支与直接认购包销禁令逐字映射。"
+    "覆盖第29条两分句。"
+    [.art29p1NoFiscalOverdraftBan, .art29p1NoDirectSubBan]
+
+@[legal_model] def pbocCurArt29p1FullMapping : LegalModel.EnumerationMapping pbocCurArt29p1FullModel :=
+  pbocCurArt29p1FullModel.mapAtoms
+    [ ("中国人民银行不得对政府财政透支，", .art29p1NoFiscalOverdraftBan)
+    , ("不得直接认购、包销国债和其他政府债券。", .art29p1NoDirectSubBan) ]
+
+@[legal_model] def pbocCurArt29p1OverdraftModel : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 29) "1"
+    "中国人民银行不得对政府财政透支").literalModel
+    "第29条前半句禁止对政府财政透支。"
+    "仅核对第29条前半句。"
+    [.art29p1NoFiscalOverdraftBan]
+
+@[legal_model] def pbocCurArt29p1OverdraftMapping : LegalModel.EnumerationMapping pbocCurArt29p1OverdraftModel :=
+  pbocCurArt29p1OverdraftModel.mapSingleExplicit "中国人民银行不得对政府财政透支" [.art29p1NoFiscalOverdraftBan]
+
+@[norm_projection] def pbocCurArt29p1OverdraftProjection : LegalModel.EnumerationProjection pbocCurArt29p1OverdraftModel :=
+  pbocCurArt29p1OverdraftMapping.statement .prohibition "中国人民银行"
+    (decode := pbocCurArt29p1OverdraftMapping.decodeExact
+      "对政府财政透支"
+      "中国人民银行不得对政府财政透支")
+
+@[legal_model] def pbocCurArt29p1SubModel : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 29) "1"
+    "不得直接认购、包销国债和其他政府债券。").literalModel
+    "第29条后半句禁止直接认购、包销国债和其他政府债券。"
+    "仅核对第29条后半句。"
+    [.art29p1NoDirectSubBan]
+
+@[legal_model] def pbocCurArt29p1SubMapping : LegalModel.EnumerationMapping pbocCurArt29p1SubModel :=
+  pbocCurArt29p1SubModel.mapSingleExplicit "不得直接认购、包销国债和其他政府债券" [.art29p1NoDirectSubBan]
+
+@[norm_projection] def pbocCurArt29p1SubProjection : LegalModel.EnumerationProjection pbocCurArt29p1SubModel :=
+  pbocCurArt29p1SubMapping.statement .prohibition "中国人民银行"
+    (decode := pbocCurArt29p1SubMapping.decodeExact
+      "直接认购、包销国债和其他政府债券"
+      "不得直接认购、包销国债和其他政府债券")
+
+@[legal_model] def pbocCurArt31p1Model : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 31) "1"
+    "中国人民银行依法监测金融市场的运行情况，对金融市场实施宏观调控，促进其协调发展。").literalModel
+    "第31条规定金融市场监测与宏观调控职责。"
+    "仅核对第31条第1款。"
+    [.art31p1MarketMonitoring]
+
+@[legal_model] def pbocCurArt31p1Mapping : LegalModel.EnumerationMapping pbocCurArt31p1Model :=
+  pbocCurArt31p1Model.mapSingleExplicit
+    "中国人民银行依法监测金融市场的运行情况，对金融市场实施宏观调控，促进其协调发展"
+    [.art31p1MarketMonitoring]
+
+@[norm_projection] def pbocCurArt31p1Projection : LegalModel.EnumerationProjection pbocCurArt31p1Model :=
+  pbocCurArt31p1Mapping.statement .duty "中国人民银行"
+    (decode := pbocCurArt31p1Mapping.decodeExact
+      "依法监测金融市场的运行情况，对金融市场实施宏观调控，促进其协调发展"
+      "中国人民银行依法监测金融市场的运行情况，对金融市场实施宏观调控，促进其协调发展")
+
+@[legal_model] def pbocCurArt35p1Model : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 35) "1"
+    "中国人民银行根据履行职责的需要，有权要求银行业金融机构报送必要的资产负债表、利润表以及其他财务会计、统计报表和资料。").literalModel
+    "第35条第1款授权央行要求银行业金融机构报送必要报表资料。"
+    "仅核对第35条第1款。"
+    [.art35p1ReportingPower]
+
+@[legal_model] def pbocCurArt35p1Mapping : LegalModel.EnumerationMapping pbocCurArt35p1Model :=
+  pbocCurArt35p1Model.mapSingleExplicit
+    "中国人民银行根据履行职责的需要，有权要求银行业金融机构报送必要的资产负债表、利润表以及其他财务会计、统计报表和资料"
+    [.art35p1ReportingPower]
+
+@[norm_projection] def pbocCurArt35p1Projection : LegalModel.EnumerationProjection pbocCurArt35p1Model :=
+  pbocCurArt35p1Mapping.statement .authority "中国人民银行"
+    (decode := pbocCurArt35p1Mapping.decodeExact
+      "要求银行业金融机构报送必要的资产负债表、利润表以及其他财务会计、统计报表和资料"
+      "中国人民银行根据履行职责的需要，有权要求银行业金融机构报送必要的资产负债表、利润表以及其他财务会计、统计报表和资料")
+    (prerequisites := ["根据履行职责的需要"])
+
+@[legal_model] def pbocCurArt35p2Model : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 35) "2"
+    "中国人民银行应当和国务院银行业监督管理机构、国务院其他金融监督管理机构建立监督管理信息共享机制。").literalModel
+    "第35条第2款规定建立跨金融监管信息共享机制。"
+    "仅核对第35条第2款。"
+    [.art35p2InfoSharingDuty]
+
+@[legal_model] def pbocCurArt35p2Mapping : LegalModel.EnumerationMapping pbocCurArt35p2Model :=
+  pbocCurArt35p2Model.mapSingleExplicit
+    "中国人民银行应当和国务院银行业监督管理机构、国务院其他金融监督管理机构建立监督管理信息共享机制"
+    [.art35p2InfoSharingDuty]
+
+@[norm_projection] def pbocCurArt35p2Projection : LegalModel.EnumerationProjection pbocCurArt35p2Model :=
+  pbocCurArt35p2Mapping.statement .duty "中国人民银行"
+    (decode := pbocCurArt35p2Mapping.decodeExact
+      "和国务院银行业监督管理机构、国务院其他金融监督管理机构建立监督管理信息共享机制"
+      "中国人民银行应当和国务院银行业监督管理机构、国务院其他金融监督管理机构建立监督管理信息共享机制")
+
+@[legal_model] def pbocCurArt36p1Model : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 36) "1"
+    "中国人民银行负责统一编制全国金融统计数据、报表，并按照国家有关规定予以公布。").literalModel
+    "第36条规定统一编制并公布全国金融统计数据报表。"
+    "仅核对第36条第1款。"
+    [.art36p1FinancialStats]
+
+@[legal_model] def pbocCurArt36p1Mapping : LegalModel.EnumerationMapping pbocCurArt36p1Model :=
+  pbocCurArt36p1Model.mapSingleExplicit
+    "中国人民银行负责统一编制全国金融统计数据、报表，并按照国家有关规定予以公布"
+    [.art36p1FinancialStats]
+
+@[norm_projection] def pbocCurArt36p1Projection : LegalModel.EnumerationProjection pbocCurArt36p1Model :=
+  pbocCurArt36p1Mapping.statement .duty "中国人民银行"
+    (decode := pbocCurArt36p1Mapping.decodeExact
+      "负责统一编制全国金融统计数据、报表，并按照国家有关规定予以公布"
+      "中国人民银行负责统一编制全国金融统计数据、报表，并按照国家有关规定予以公布")
+
+@[legal_model] def pbocCurArt37p1Model : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 37) "1"
+    "中国人民银行应当建立、健全本系统的稽核、检查制度，加强内部的监督管理。").literalModel
+    "第37条规定建立健全本系统稽核检查制度。"
+    "仅核对第37条第1款。"
+    [.art37p1InternalAudit]
+
+@[legal_model] def pbocCurArt37p1Mapping : LegalModel.EnumerationMapping pbocCurArt37p1Model :=
+  pbocCurArt37p1Model.mapSingleExplicit
+    "中国人民银行应当建立、健全本系统的稽核、检查制度，加强内部的监督管理"
+    [.art37p1InternalAudit]
+
+@[norm_projection] def pbocCurArt37p1Projection : LegalModel.EnumerationProjection pbocCurArt37p1Model :=
+  pbocCurArt37p1Mapping.statement .duty "中国人民银行"
+    (decode := pbocCurArt37p1Mapping.decodeExact
+      "建立、健全本系统的稽核、检查制度，加强内部的监督管理"
+      "中国人民银行应当建立、健全本系统的稽核、检查制度，加强内部的监督管理")
+
+@[legal_model] def pbocCurArt38p1Model : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 38) "1"
+    "中国人民银行实行独立的财务预算管理制度。").literalModel
+    "第38条第1款规定央行实行独立财务预算管理制度。"
+    "仅核对第38条第1款。"
+    [.art38p1IndependentBudget]
+
+@[legal_model] def pbocCurArt38p1Mapping : LegalModel.EnumerationMapping pbocCurArt38p1Model :=
+  pbocCurArt38p1Model.mapSingleExplicit "中国人民银行实行独立的财务预算管理制度" [.art38p1IndependentBudget]
+
+@[norm_projection] def pbocCurArt38p1Projection : LegalModel.EnumerationProjection pbocCurArt38p1Model :=
+  pbocCurArt38p1Mapping.statement .duty "中国人民银行"
+    (decode := pbocCurArt38p1Mapping.decodeExact
+      "实行独立的财务预算管理制度"
+      "中国人民银行实行独立的财务预算管理制度")
+
+@[legal_model] def pbocCurArt38p2Model : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 38) "2"
+    "中国人民银行的预算经国务院财政部门审核后，纳入中央预算，接受国务院财政部门的预算执行监督。").literalModel
+    "第38条第2款规定央行预算审核、纳入中央预算及执行监督程序。"
+    "仅核对第38条第2款。"
+    [.art38p2BudgetProcedure]
+
+@[legal_model] def pbocCurArt38p2Mapping : LegalModel.EnumerationMapping pbocCurArt38p2Model :=
+  pbocCurArt38p2Model.mapSingleExplicit
+    "中国人民银行的预算经国务院财政部门审核后，纳入中央预算，接受国务院财政部门的预算执行监督"
+    [.art38p2BudgetProcedure]
+
+@[norm_projection] def pbocCurArt38p2Projection : LegalModel.EnumerationProjection pbocCurArt38p2Model :=
+  pbocCurArt38p2Mapping.statement .procedure "中国人民银行"
+    (decode := pbocCurArt38p2Mapping.decodeExact
+      "预算经国务院财政部门审核后纳入中央预算，接受国务院财政部门的预算执行监督"
+      "中国人民银行的预算经国务院财政部门审核后，纳入中央预算，接受国务院财政部门的预算执行监督")
+
+@[legal_model] def pbocCurArt39p1Model : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 39) "1"
+    "中国人民银行每一会计年度的收入减除该年度支出，并按照国务院财政部门核定的比例提取总准备金后的净利润，全部上缴中央财政。").literalModel
+    "第39条第1款规定净利润全部上缴中央财政。"
+    "仅核对第39条第1款。"
+    [.art39p1NetProfitRemit]
+
+@[legal_model] def pbocCurArt39p1Mapping : LegalModel.EnumerationMapping pbocCurArt39p1Model :=
+  pbocCurArt39p1Model.mapSingleExplicit
+    "中国人民银行每一会计年度的收入减除该年度支出，并按照国务院财政部门核定的比例提取总准备金后的净利润，全部上缴中央财政"
+    [.art39p1NetProfitRemit]
+
+@[norm_projection] def pbocCurArt39p1Projection : LegalModel.EnumerationProjection pbocCurArt39p1Model :=
+  pbocCurArt39p1Mapping.statement .duty "中国人民银行"
+    (decode := pbocCurArt39p1Mapping.decodeExact
+      "每一会计年度的收入减除该年度支出，并按照国务院财政部门核定的比例提取总准备金后的净利润，全部上缴中央财政"
+      "中国人民银行每一会计年度的收入减除该年度支出，并按照国务院财政部门核定的比例提取总准备金后的净利润，全部上缴中央财政")
+    (proceduralTiming := some "每一会计年度")
+    (quantityConstraint := some "全部净利润")
+
+@[legal_model] def pbocCurArt39p2Model : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 39) "2"
+    "中国人民银行的亏损由中央财政拨款弥补。").literalModel
+    "第39条第2款规定央行亏损由中央财政拨款弥补。"
+    "仅核对第39条第2款。"
+    [.art39p2DeficitSubsidy]
+
+@[legal_model] def pbocCurArt39p2Mapping : LegalModel.EnumerationMapping pbocCurArt39p2Model :=
+  pbocCurArt39p2Model.mapSingleExplicit "中国人民银行的亏损由中央财政拨款弥补" [.art39p2DeficitSubsidy]
+
+@[norm_projection] def pbocCurArt39p2Projection : LegalModel.EnumerationProjection pbocCurArt39p2Model :=
+  pbocCurArt39p2Mapping.statement .other "中央财政"
+    (decode := pbocCurArt39p2Mapping.decodeExact
+      "弥补中国人民银行的亏损"
+      "中国人民银行的亏损由中央财政拨款弥补")
+    (prerequisites := ["中国人民银行出现亏损"])
+
+@[legal_model] def pbocCurArt40p1Model : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 40) "1"
+    "中国人民银行的财务收支和会计事务，应当执行法律、行政法规和国家统一的财务、会计制度，接受国务院审计机关和财政部门依法分别进行的审计和监督。").literalModel
+    "第40条规定财会制度执行与审计、财政双监督。"
+    "仅核对第40条第1款。"
+    [.art40p1AuditAndFinance]
+
+@[legal_model] def pbocCurArt40p1Mapping : LegalModel.EnumerationMapping pbocCurArt40p1Model :=
+  pbocCurArt40p1Model.mapSingleExplicit
+    "中国人民银行的财务收支和会计事务，应当执行法律、行政法规和国家统一的财务、会计制度，接受国务院审计机关和财政部门依法分别进行的审计和监督"
+    [.art40p1AuditAndFinance]
+
+@[norm_projection] def pbocCurArt40p1Projection : LegalModel.EnumerationProjection pbocCurArt40p1Model :=
+  pbocCurArt40p1Mapping.statement .duty "中国人民银行"
+    (decode := pbocCurArt40p1Mapping.decodeExact
+      "财务收支和会计事务应当执行法律、行政法规和国家统一的财务、会计制度，接受国务院审计机关和财政部门依法分别进行的审计和监督"
+      "中国人民银行的财务收支和会计事务，应当执行法律、行政法规和国家统一的财务、会计制度，接受国务院审计机关和财政部门依法分别进行的审计和监督")
+
+@[legal_model] def pbocCurArt41p1Model : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 41) "1"
+    "中国人民银行应当于每一会计年度结束后的三个月内，编制资产负债表、损益表和相关的财务会计报表，并编制年度报告，按照国家有关规定予以公布。").literalModel
+    "第41条第1款规定会计年度结束后三个月内编制并公布报表与年报。"
+    "仅核对第41条第1款。"
+    [.art41p1AnnualReport]
+
+@[legal_model] def pbocCurArt41p1Mapping : LegalModel.EnumerationMapping pbocCurArt41p1Model :=
+  pbocCurArt41p1Model.mapSingleExplicit
+    "中国人民银行应当于每一会计年度结束后的三个月内，编制资产负债表、损益表和相关的财务会计报表，并编制年度报告，按照国家有关规定予以公布"
+    [.art41p1AnnualReport]
+
+@[norm_projection] def pbocCurArt41p1Projection : LegalModel.EnumerationProjection pbocCurArt41p1Model :=
+  pbocCurArt41p1Mapping.statement .duty "中国人民银行"
+    (decode := pbocCurArt41p1Mapping.decodeExact
+      "编制资产负债表、损益表和相关的财务会计报表，并编制年度报告，按照国家有关规定予以公布"
+      "中国人民银行应当于每一会计年度结束后的三个月内，编制资产负债表、损益表和相关的财务会计报表，并编制年度报告，按照国家有关规定予以公布")
+    (proceduralTiming := some "每一会计年度结束后的三个月内")
+
+@[legal_model] def pbocCurArt41p2Model : LegalModel (List PbocCurNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 41) "2"
+    "中国人民银行的会计年度自公历1月1日起至12月31日止。").literalModel
+    "第41条第2款界定央行会计年度起止。"
+    "仅核对第41条第2款。"
+    [.art41p2FiscalYearDef]
+
+@[legal_model] def pbocCurArt41p2Mapping : LegalModel.EnumerationMapping pbocCurArt41p2Model :=
+  pbocCurArt41p2Model.mapSingleExplicit "中国人民银行的会计年度自公历1月1日起至12月31日止" [.art41p2FiscalYearDef]
+
+@[norm_projection] def pbocCurArt41p2Projection : LegalModel.EnumerationProjection pbocCurArt41p2Model :=
+  pbocCurArt41p2Mapping.statement .composition "中国人民银行"
+    (decode := pbocCurArt41p2Mapping.decodeExact
+      "会计年度自公历1月1日起至12月31日止"
+      "中国人民银行的会计年度自公历1月1日起至12月31日止")
 
 end CnLaw.Semantics.Economic.CentralBankAndBankingSupervision.PBOCCurrencyAndPolicy
