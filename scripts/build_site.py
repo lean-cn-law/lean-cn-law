@@ -45,7 +45,8 @@ from topic_base import TopicBaseError, read_base_file  # noqa: E402
 
 SITE_DIR = ROOT / "site"
 EN_SITE_DIR = SITE_DIR / "en"
-GITHUB_BLOB = "https://github.com/lean-cn-law/lean-cn-law/blob/main"
+GITHUB_REPO = "https://github.com/lean-cn-law/lean-cn-law"
+GITHUB_BLOB = f"{GITHUB_REPO}/blob/main"
 SITE_URL = "https://lean-cn-law.com/"
 COMMUNITY_AUTHOR_ZH = "中国法律形式化开源社区（Lean CN Law）"
 COMMUNITY_AUTHOR_EN = "Lean CN Law Community"
@@ -1299,6 +1300,100 @@ def render_doc_page(spec: dict) -> str:
     )
 
 
+def _load_normverify_article_breakdown(root: Path = ROOT) -> dict[str, int] | None:
+    """Compute transparent NormVerify article breakdown from `reports/norm_verify_article_conclusions.json`."""
+    path = root / "reports" / "norm_verify_article_conclusions.json"
+    if not path.is_file():
+        return None
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    if not isinstance(payload, dict) or not isinstance(payload.get("articles"), list):
+        return None
+    articles = [row for row in payload["articles"] if isinstance(row, dict)]
+    complete = 0
+    upstream_blocked = 0
+    lean_incomplete = 0
+    source_unavailable = 0
+    for art in articles:
+        status = art.get("status")
+        if status == "complete":
+            complete += 1
+        elif status == "partial":
+            material = int(art.get("material", 0) or 0)
+            if (
+                material > 0
+                and art.get("mapped") == art.get("material")
+                and not art.get("unmappedSourceSpans")
+                and not art.get("definiteOmissions")
+                and not art.get("ambiguousSourceSpans")
+                and not art.get("unresolvedMappingLocation")
+                and not art.get("uncheckedRecords")
+            ):
+                upstream_blocked += 1
+            else:
+                lean_incomplete += 1
+        elif status == "sourceUnavailable":
+            source_unavailable += 1
+    summary = payload.get("summary") if isinstance(payload.get("summary"), dict) else {}
+    return {
+        "complete": complete,
+        "upstream_blocked": upstream_blocked,
+        "lean_incomplete": lean_incomplete,
+        "source_unavailable": source_unavailable,
+        "observed": len(articles),
+        "total": int(summary.get("total", 0) or 0),
+    }
+
+
+def _compute_article_semantic_stats(coverage: dict) -> dict:
+    """Compute article-level semantic coverage, theorem density, and per-department article totals."""
+    from law_departments import DEPT_SPECS
+
+    en_to_zh = {en: zh for zh, en, _ in DEPT_SPECS}
+    dept_cov: Counter[str] = Counter()
+    dept_tot: Counter[str] = Counter()
+    for row in coverage.get("statutes", []):
+        if not isinstance(row, dict):
+            continue
+        dept_zh = en_to_zh.get(str(row.get("department_en", "")), "")
+        if not dept_zh:
+            continue
+        dept_cov[dept_zh] += int(row.get("covered_article_count", 0) or 0)
+        dept_tot[dept_zh] += int(row.get("live_article_count", 0) or 0)
+    by_dept = {zh_name: (dept_cov[zh_name], dept_tot[zh_name]) for zh_name, _, _ in DEPT_SPECS}
+
+    theorems_by_article: dict[tuple[str, str], set[tuple[str, str]]] = {}
+    for rec in coverage.get("records", []):
+        if not isinstance(rec, dict):
+            continue
+        key = (str(rec.get("law_id", "")), str(rec.get("article", "")))
+        theorems_by_article.setdefault(key, set()).add(
+            (str(rec.get("module", "")), str(rec.get("theorem", "")))
+        )
+    single_theorem_articles = sum(1 for thms in theorems_by_article.values() if len(thms) == 1)
+    multi_theorem_articles = sum(1 for thms in theorems_by_article.values() if len(thms) > 1)
+
+    covered_articles = int(coverage.get("covered_articles", len(theorems_by_article)) or 0)
+    total_live_articles = int(coverage.get("total_live_articles", sum(dept_tot.values())) or 0)
+    if coverage.get("article_coverage_pct") is not None:
+        article_coverage_pct = float(coverage["article_coverage_pct"])
+    else:
+        article_coverage_pct = (
+            round(100.0 * covered_articles / total_live_articles, 2) if total_live_articles else 0.0
+        )
+
+    return {
+        "covered_articles": covered_articles,
+        "total_live_articles": total_live_articles,
+        "article_coverage_pct": article_coverage_pct,
+        "single_theorem_articles": single_theorem_articles,
+        "multi_theorem_articles": multi_theorem_articles,
+        "by_department": by_dept,
+    }
+
+
 def _load_dashboard_data(root: Path = ROOT) -> dict:
     """Gather live single-source metrics for the bilingual Progress Dashboard and Defect Review Center."""
     import sync_registry
@@ -1328,6 +1423,7 @@ def _load_dashboard_data(root: Path = ROOT) -> dict:
         "ledger": ledger,
         "theorem_lines": theorem_lines,
         "norm_by_dept": norm_by_dept,
+        "normverify_breakdown": _load_normverify_article_breakdown(root),
     }
 
 
@@ -1411,8 +1507,32 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
     nnorm = (m.get("national_norms") or {}).get("totals", {})
 
     conf_tax = ls.get("confirmed_by_taxonomy", {})
-    dismissed = ls.get("resolved_false_positive_total", 0)
-    reviewed = ls["confirmed_total"] + dismissed
+    confirmed = int(ls["confirmed_total"])
+    dismissed = int(ls.get("resolved_false_positive_total", 0))
+    reviewed = confirmed + dismissed
+    total_dedup = int(ls["total_deduplicated"])
+    review_completion_pct = (100.0 * reviewed / total_dedup) if total_dedup else 0.0
+    confirmation_pct = (100.0 * confirmed / reviewed) if reviewed > 0 else None
+    if confirmation_pct is not None:
+        conf_rate_short_zh = f"{confirmation_pct:.1f}%"
+        conf_rate_detail_zh = f"{confirmation_pct:.1f}%（确认 {confirmed} / 已复核 {reviewed}，排除误报 {dismissed} 项）"
+        conf_rate_funnel_zh = f"在已完成人工处置的 {reviewed} 项中，原机器判断获确认 {confirmed} 项、排除误报 {dismissed} 项"
+        conf_rate_short_en = f"{confirmation_pct:.1f}%"
+        conf_rate_detail_en = (
+            f"{confirmation_pct:.1f}% ({confirmed} confirmed / {reviewed} reviewed, "
+            f"{dismissed} dismissed as false positives)"
+        )
+        conf_rate_funnel_en = (
+            f"out of {reviewed} completed reviews, {confirmed} confirmed the automated finding "
+            f"and {dismissed} dismissed as false positives"
+        )
+    else:
+        conf_rate_short_zh = "暂无"
+        conf_rate_detail_zh = "暂无（尚未完成人工复核）"
+        conf_rate_funnel_zh = "尚未完成人工复核"
+        conf_rate_short_en = "N/A"
+        conf_rate_detail_en = "N/A (no completed reviews yet)"
+        conf_rate_funnel_en = "no completed reviews yet"
     raw_ch = ls.get("raw_channel_counts", {})
     dedup_ch = ls.get("channel_dedup_presence", {})
     core_items = [
@@ -1427,6 +1547,13 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
     core_under_review = max(0, raw_ch.get("core_deep_audit", 0) - core_reviewed)
     deep_width = max(0.0, min(100.0, p["deep_nat_pct"]))
     coverage = m["semantic_coverage"]
+    art_stats = _compute_article_semantic_stats(coverage)
+    art_cov = art_stats["covered_articles"]
+    art_tot = art_stats["total_live_articles"]
+    art_pct = art_stats["article_coverage_pct"]
+    art_single = art_stats["single_theorem_articles"]
+    art_multi = art_stats["multi_theorem_articles"]
+    art_width = max(0.0, min(100.0, art_pct))
     evidence = semantic_evidence(coverage, data["theorem_lines"], zh)
     review_width = max(3.0, min(100.0, p["review_pct"]))
 
@@ -1441,6 +1568,9 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
         nat_arts = int(nrow.get("articles_covered", 0))
         nat_norms = int(nrow.get("norms_compiled", 0))
         deep_nat = coverage["by_department"][d_zh]
+        dept_art_cov, dept_art_tot = art_stats["by_department"].get(d_zh, (0, 0))
+        dept_art_pct = (100.0 * dept_art_cov / dept_art_tot) if dept_art_tot else 0.0
+        dept_art_cell = f"{dept_art_cov:,} / {dept_art_tot:,} ({dept_art_pct:.1f}%)"
         filter_href = f"../defects/index.html?dept={url_quote(d_zh, safe='')}"
         issue_num = d["issue_number"]
         label = html.escape(d_label)
@@ -1450,14 +1580,15 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
             f'<a href="{html.escape(d["issue_url"], quote=True)}" target="_blank" rel="noopener">#{issue_num}</a>'
         )
         coverage_rows.append((label, f"{nat_laws} / {nat_laws}", f"{nat_arts:,}", f"{nat_norms:,}",
-                              deep_nat, nat_laws - deep_nat))
+                              deep_nat, nat_laws - deep_nat, dept_art_cell))
         review_rows.append((label, d["confirmed"] + d.get("resolved_false_positive", 0), d["candidate_to_review"],
                             d["candidate_with_lean_proof"], links))
 
     total = "全国性法律合计" if zh else "National total"
+    total_art_cell = f"{art_cov:,} / {art_tot:,} ({art_pct:.1f}%)"
     coverage_rows.append((total, f"{p['baseline_laws_done']} / {p['baseline_laws_total']}",
                           f"{p['baseline_articles_done']:,}", f"{p['baseline_rules']:,}",
-                          coverage["covered"], coverage["uncovered"]))
+                          coverage["covered"], coverage["uncovered"], total_art_cell))
     review_center = "复核中心" if zh else "Review center"
     review_rows.append((total, reviewed, ls["candidate_to_review_total"],
                         ls["candidate_with_lean_proof"], f'<a href="../defects/index.html">{review_center} →</a>'))
@@ -1465,10 +1596,56 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
     normverify_article_html = ("<p><strong>" +
         ("逐条原文—规则机器核验覆盖率（NormVerify）" if zh else "Article-level verbatim machine check coverage (NormVerify)") + "</strong> · " +
         html.escape(normverify_article_detail(m,"zh" if zh else "en").replace("**","")) + "</p>")
+    normverify_breakdown_html = ""
+    nv_breakdown = data.get("normverify_breakdown")
+    if isinstance(nv_breakdown, dict) and nv_breakdown.get("observed", 0) > 0:
+        nv_complete = nv_breakdown["complete"]
+        nv_upstream = nv_breakdown["upstream_blocked"]
+        nv_lean = nv_breakdown["lean_incomplete"]
+        nv_unavail = nv_breakdown["source_unavailable"]
+        nv_observed = nv_breakdown["observed"]
+        nv_total = nv_breakdown.get("total") or int((m.get("norm_verify_article_coverage") or {}).get("total", 0) or 0)
+        issue_3934 = f"{GITHUB_REPO}/issues/3934"
+        strict_ratio = f"{nv_complete:,} / {nv_total:,}" if nv_total else f"{nv_complete:,}"
+        if zh:
+            normverify_breakdown_html = (
+                '<details class="reading-stats">'
+                f'<summary>查看已检视 {nv_observed:,} 组条文的分项拆解（完整通过 / 待上游补齐 / 待补全建模 / 待接入原文）</summary>'
+                '<div class="editorial-note">'
+                f'<p>主进度条严格只计入完整通过项（{strict_ratio}），'
+                f'其余已检视条文按成因分账列明，绝不放宽核验标准：</p>'
+                '<ul>'
+                f'<li><strong>完整通过</strong>：{nv_complete:,} 条 — 语义模型与逐字原文核验记录完全对齐，计入严格主分子。</li>'
+                f'<li><strong>模型已完整映射、待上游规范库补齐</strong>：{nv_upstream:,} 条 — Lean 模型已覆盖全部实质原文且无漏映射或未校验记录，仅因上游规范抽取卡片截断或漏抽暂列部分通过，详见 <a href="{issue_3934}" target="_blank" rel="noopener">上游规范补齐议题 #3934 ↗</a>。</li>'
+                f'<li><strong>Lean 模型待补全</strong>：{nv_lean:,} 条 — 语义模型尚有未映射原文片段或待校验记录，需继续补全建模。</li>'
+                f'<li><strong>官方全文本待接入</strong>：{nv_unavail:,} 条 — 尚待接入可独立核验的官方全文本语料。</li>'
+                '</ul>'
+                '</div>'
+                '</details>'
+            )
+        else:
+            def _en_articles(n: int) -> str:
+                return f"{n:,} {'article' if n == 1 else 'articles'}"
+
+            normverify_breakdown_html = (
+                '<details class="reading-stats">'
+                f'<summary>See breakdown of {nv_observed:,} checked article groups (full pass / upstream backfill / model incomplete / source pending)</summary>'
+                '<div class="editorial-note">'
+                f'<p>The main progress figure strictly counts full-pass articles ({strict_ratio}); '
+                f'remaining checked groups are split by cause without relaxing verification criteria:</p>'
+                '<ul>'
+                f'<li><strong>Full pass</strong>: {_en_articles(nv_complete)} — semantic models and verbatim statutory records match completely (counted in the strict numerator).</li>'
+                f'<li><strong>Fully mapped in Lean, waiting on upstream card backfill</strong>: {_en_articles(nv_upstream)} — Lean models cover all substantive text with no unmapped spans or unchecked records, held back only by truncation or omissions in the upstream extracted statutory cards (tracked in <a href="{issue_3934}" target="_blank" rel="noopener">upstream extraction backfill issue #3934 ↗</a>).</li>'
+                f'<li><strong>Lean model incomplete</strong>: {_en_articles(nv_lean)} — semantic models still have unmapped text spans or unchecked records to complete.</li>'
+                f'<li><strong>Verified full text not yet onboarded</strong>: {_en_articles(nv_unavail)} — awaiting an independently verified full-text statutory corpus.</li>'
+                '</ul>'
+                '</div>'
+                '</details>'
+            )
     coverage_table = dashboard_table(
-        ("法律部门", "基础覆盖 / 总数", "条文", "规则", "已登记专题的法律", "待登记的法律") if zh else
-        ("Field of law", "Baseline / total", "Articles", "Rules", "Laws with topics", "Laws unregistered"),
-        coverage_rows, numeric=(1, 2, 3, 4, 5), layout="coverage",
+        ("法律部门", "基础覆盖 / 总数", "条文", "规则", "已登记专题的法律", "待登记的法律", "法条级语义覆盖") if zh else
+        ("Field of law", "Baseline / total", "Articles", "Rules", "Laws with topics", "Laws unregistered", "Modeled articles"),
+        coverage_rows, numeric=(1, 2, 3, 4, 5, 6), layout="coverage",
         caption="各部门法律覆盖与深度建模" if zh else "Coverage and modeling by field",
     )
     review_table = dashboard_table(
@@ -1599,11 +1776,11 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
           </div>
           <div>
             <div class="dashboard-fact-value is-teal">{p['deep_laws']} / {p['deep_total']}</div>
-            <div class="dashboard-fact-label">全国性法律深度语义建模<br>每部法律至少登记一个专题</div>
+            <div class="dashboard-fact-label">全国性法律深度语义建模<br>已覆盖 {art_cov:,} / {art_tot:,} 条现行法条（{art_pct:.1f}%）</div>
           </div>
           <div>
             <div class="dashboard-fact-value is-crimson">{reviewed} / {ls['total_deduplicated']}</div>
-            <div class="dashboard-fact-label">已复核 / 去重后总数<br>待复核 {ls['candidate_to_review_total']} 项，其中 {ls['candidate_with_lean_proof']} 项附证明</div>
+            <div class="dashboard-fact-label">已复核 / 去重后总数（{review_completion_pct:.1f}%）<br>待复核 {ls['candidate_to_review_total']} 项，其中 {ls['candidate_with_lean_proof']} 项附证明</div>
           </div>
           <div>
             <div class="dashboard-fact-value">{m['audited_theorems'] + m['national_audited_theorems']:,}</div>
@@ -1634,13 +1811,23 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
             </div>
           </div>
           <div class="progress-ledger-row">
+            <div class="progress-ledger-label">法条级深度语义覆盖</div>
+            <div class="progress-ledger-body">
+              <div class="progress-ledger-meter">
+                <div class="progress-ledger-track" aria-hidden="true"><span class="progress-ledger-fill is-teal" style="width:{art_width:.2f}%"></span></div>
+                <span class="progress-ledger-pct">{art_pct:.2f}%（{art_cov:,} / {art_tot:,} 条）</span>
+              </div>
+              <p class="progress-ledger-detail">已登记 {art_cov:,} / {art_tot:,} 条现行全国法条的 Lean 4 语义模型（占现行全国法条 {art_pct:.2f}%），其中 {art_single:,} 条为单定理覆盖、{art_multi:,} 条为多定理深度覆盖；按条文去重独立统计，避免仅以定理总数衡量深度。</p>
+            </div>
+          </div>
+          <div class="progress-ledger-row">
             <div class="progress-ledger-label">线索与人工复核</div>
             <div class="progress-ledger-body">
               <div class="progress-ledger-meter">
                 <div class="progress-ledger-track" aria-hidden="true"><span class="progress-ledger-fill is-crimson" style="width:{review_width}%"></span></div>
-                <span class="progress-ledger-pct">{p['review_pct']:.1f}%</span>
+                <span class="progress-ledger-pct">完成率 {review_completion_pct:.1f}%</span>
               </div>
-              <p class="progress-ledger-detail">跨来源去重后总计 {ls['total_deduplicated']} 项：已复核 {reviewed} 项（立法技术瑕疵 {conf_tax.get('legislativeDefect', 0)}、解释空白 {conf_tax.get('interpretiveGap', 0)}、有意留白 {conf_tax.get('constructiveLeave', 0)}{_dismissals(dismissed, zh)}）；机器筛出待人工复核 {ls['candidate_to_review_total']} 项，其中 {ls['candidate_with_lean_proof']} 项已附 Lean 4 数学证明。</p>
+              <p class="progress-ledger-detail">复核完成率 {review_completion_pct:.1f}%（已复核 {reviewed} / {ls['total_deduplicated']}，确认问题与排除误报均计入推进）；原判断确认率 {conf_rate_detail_zh}。已复核构成：立法技术瑕疵 {conf_tax.get('legislativeDefect', 0)}、解释空白 {conf_tax.get('interpretiveGap', 0)}、有意留白 {conf_tax.get('constructiveLeave', 0)}{_dismissals(dismissed, zh)}；机器筛出待人工复核 {ls['candidate_to_review_total']} 项，其中 {ls['candidate_with_lean_proof']} 项已附 Lean 4 数学证明。</p>
             </div>
           </div>
           </div>
@@ -1650,7 +1837,7 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
       <section id="two-layers">
         <h2>二、我们怎样检查法律？</h2>
         <p>
-          基础形式化检查法律的条文结构、引用和规则。深度语义建模进一步验证具体问题，例如加班时长怎样计算、表决达到什么条件才能通过。进度条表示已有专题证明的法律占比，不能据此推算已完成建模的条文比例。
+          基础形式化检查法律的条文结构、引用和规则。深度语义建模进一步验证具体问题，例如加班时长怎样计算、表决达到什么条件才能通过。按部统计的覆盖率表示已有专题证明的法律占比，法条级语义覆盖与逐条原文—规则机器核验分别独立计账，彼此不混算。
         </p>
         {layers_table}
         {evidence}
@@ -1662,6 +1849,7 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
           下表按<a href="{GITHUB_BLOB}/reports/national_300_skeleton_index.json" target="_blank" rel="noopener">全国法律目录</a>分部门统计。选题时请先查看已有模型和进行中的工作。有些标为“待登记”的法律可能已有证明，欢迎补充登记。
         </p>
         {normverify_article_html}
+        {normverify_breakdown_html}
         {coverage_table}
         {review_table}
         <p><strong>国务院行政法规</strong>　已检查 {admin_regs_n} / {admin_regs_n} 部，共 {admin_arts_n:,} 条，其中 {m['distinct_admin_reg_count']} 部收录在精证语料库。文本与引用核查发现 {admin_faults_n} 处线索，其中 {admin_proved_n} 项已附证明。<a href="{GITHUB_BLOB}/results/admin_regs/summary.json" target="_blank" rel="noopener">查看行政法规核查统计 ↗</a></p>
@@ -1669,7 +1857,13 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
 
       <section id="funnel">
         <h2>四、复核线索从哪里来？</h2>
-        <p>同一个问题可能由多种检查方法发现。我们把重复线索合并，每条只计一次。<strong>待复核</strong>表示机器发现了值得核对的情形。<strong>已复核</strong>表示有人核对了条文和模型，结果可能是立法技术瑕疵、解释空白或有意留白。</p>
+        <p>同一个问题可能由多种检查方法发现。我们把重复线索合并，每条只计一次。<strong>待复核</strong>表示机器发现了值得核对的情形。<strong>已复核</strong>表示有人核对了条文和模型，结果可能是立法技术瑕疵、解释空白、有意留白或排除误报。</p>
+        <details class="reading-stats">
+          <summary>查看法学复核双指标（复核完成率 {review_completion_pct:.1f}% · 原判断确认率 {conf_rate_short_zh}）</summary>
+          <div class="editorial-note">
+            <p>为区分复核推进与机器初筛准确率，本页分账展示两项独立指标：<strong>复核完成率 {review_completion_pct:.1f}%</strong>（已复核 {reviewed} / {ls['total_deduplicated']}，确认问题与排除误报均计入复核推进）与<strong>原判断确认率 {conf_rate_short_zh}</strong>（{conf_rate_funnel_zh}）。</p>
+          </div>
+        </details>
         <p>统计还包括在编写规则模型时发现的问题。每次更新都会检查 <code>CnLaw/Semantics/**/*.lean</code>，把罚则倒挂、表决死锁等线索计入复核进度。</p>
         {channels_table}
         <div class="editorial-note">
@@ -1811,11 +2005,11 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
           </div>
           <div>
             <div class="dashboard-fact-value is-teal">{p['deep_laws']} / {p['deep_total']}</div>
-            <div class="dashboard-fact-label">National laws with a model<br>At least one registered topic per law</div>
+            <div class="dashboard-fact-label">National laws with a model<br>{art_cov:,} / {art_tot:,} active articles ({art_pct:.1f}%)</div>
           </div>
           <div>
             <div class="dashboard-fact-value is-crimson">{reviewed} / {ls['total_deduplicated']}</div>
-            <div class="dashboard-fact-label">Reviewed / total<br>{ls['candidate_to_review_total']} awaiting review ({ls['candidate_with_lean_proof']} Lean-proved)</div>
+            <div class="dashboard-fact-label">Reviewed / total ({review_completion_pct:.1f}%)<br>{ls['candidate_to_review_total']} awaiting review ({ls['candidate_with_lean_proof']} Lean-proved)</div>
           </div>
           <div>
             <div class="dashboard-fact-value">{m['audited_theorems'] + m['national_audited_theorems']:,}</div>
@@ -1846,13 +2040,23 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
             </div>
           </div>
           <div class="progress-ledger-row">
+            <div class="progress-ledger-label">Article-level Semantic Coverage</div>
+            <div class="progress-ledger-body">
+              <div class="progress-ledger-meter">
+                <div class="progress-ledger-track" aria-hidden="true"><span class="progress-ledger-fill is-teal" style="width:{art_width:.2f}%"></span></div>
+                <span class="progress-ledger-pct">{art_pct:.2f}% ({art_cov:,} / {art_tot:,})</span>
+              </div>
+              <p class="progress-ledger-detail">{art_cov:,} / {art_tot:,} active national articles have registered Lean 4 semantic models ({art_pct:.2f}%): {art_single:,} with a single registered theorem and {art_multi:,} with multiple theorems; counted per distinct article so theorem count alone does not inflate depth.</p>
+            </div>
+          </div>
+          <div class="progress-ledger-row">
             <div class="progress-ledger-label">Defect Discovery &amp; Legal Review</div>
             <div class="progress-ledger-body">
               <div class="progress-ledger-meter">
                 <div class="progress-ledger-track" aria-hidden="true"><span class="progress-ledger-fill is-crimson" style="width:{review_width}%"></span></div>
-                <span class="progress-ledger-pct">{p['review_pct']:.1f}%</span>
+                <span class="progress-ledger-pct">{review_completion_pct:.1f}% completed</span>
               </div>
-              <p class="progress-ledger-detail">{ls['total_deduplicated']} deduplicated entries across all automated sources: {reviewed} reviewed ({conf_tax.get('legislativeDefect', 0)} legislative defects, {conf_tax.get('interpretiveGap', 0)} interpretive gaps, {conf_tax.get('constructiveLeave', 0)} deliberate policy choices{_dismissals(dismissed, zh)}) and {ls['candidate_to_review_total']} machine-screened candidates awaiting human legal review ({ls['candidate_with_lean_proof']} backed by Lean 4 mathematical proofs).</p>
+              <p class="progress-ledger-detail">Review completion rate {review_completion_pct:.1f}% ({reviewed} / {ls['total_deduplicated']}, counting both confirmed findings and dismissed false positives as progress); machine-finding confirmation rate {conf_rate_detail_en}. Reviewed breakdown: {conf_tax.get('legislativeDefect', 0)} legislative defects, {conf_tax.get('interpretiveGap', 0)} interpretive gaps, {conf_tax.get('constructiveLeave', 0)} deliberate policy choices{_dismissals(dismissed, zh)}; {ls['candidate_to_review_total']} machine-screened candidates awaiting human legal review ({ls['candidate_with_lean_proof']} backed by Lean 4 mathematical proofs).</p>
             </div>
           </div>
           </div>
@@ -1862,7 +2066,7 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
       <section id="two-layers">
         <h2>2. How do we check laws?</h2>
         <p>
-          Baseline checks cover the structure, references, and rules of a law. Topic-level modeling tests specific questions, such as how to calculate overtime or when a vote passes. The percentage tracks laws with at least one registered proof. It does not measure the share of all articles modeled.
+          Baseline checks cover the structure, references, and rules of a law. Topic-level modeling tests specific questions, such as how to calculate overtime or when a vote passes. Law-level coverage tracks statutes with at least one registered proof; article-level semantic coverage and verbatim machine verification are reported with their own denominators so none is mistaken for another.
         </p>
         {layers_table}
         {evidence}
@@ -1874,6 +2078,7 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
           The table groups laws by field using the <a href="{GITHUB_BLOB}/reports/national_300_skeleton_index.json" target="_blank" rel="noopener">national statute index</a>. Before choosing a topic, check existing models and work in progress. Some unregistered laws may already have proofs you can help document.
         </p>
         {normverify_article_html}
+        {normverify_breakdown_html}
         {coverage_table}
         {review_table}
         <p><strong>State Council regulations</strong> · {admin_regs_n} / {admin_regs_n} regulations screened ({admin_arts_n:,} articles), {m['distinct_admin_reg_count']} listed in the core corpus. Text &amp; reference checks flagged {admin_faults_n} leads, including {admin_proved_n} with proofs. <a href="{GITHUB_BLOB}/results/admin_regs/summary.json" target="_blank" rel="noopener">Admin regs summary ↗</a></p>
@@ -1881,7 +2086,13 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
 
       <section id="funnel">
         <h2>4. Where do the questions come from?</h2>
-        <p>Several checks can flag the same question. We combine duplicates and count each question once. <strong>Awaiting review</strong> means a check flagged a possible issue. <strong>Reviewed</strong> means someone compared the model with the law. The result may be a drafting defect, a question of interpretation or a deliberate policy choice.</p>
+        <p>Several checks can flag the same question. We combine duplicates and count each question once. <strong>Awaiting review</strong> means a check flagged a possible issue. <strong>Reviewed</strong> means someone compared the model with the law. The result may be a drafting defect, a question of interpretation, a deliberate policy choice, or a dismissed false positive.</p>
+        <details class="reading-stats">
+          <summary>See dual legal-review metrics (completion {review_completion_pct:.1f}% · confirmation {conf_rate_short_en})</summary>
+          <div class="editorial-note">
+            <p>To separate review progress from automated screening precision, we track two independent rates: <strong>review completion rate {review_completion_pct:.1f}%</strong> ({reviewed} / {ls['total_deduplicated']}, where both confirmed findings and dismissed false positives advance completion) and <strong>machine-finding confirmation rate {conf_rate_short_en}</strong> ({conf_rate_funnel_en}).</p>
+          </div>
+        </details>
         <p>Each update also scans <code>CnLaw/Semantics/**/*.lean</code> for questions raised while modeling the rules, such as inconsistent penalties or voting deadlocks.</p>
         {channels_table}
         <div class="editorial-note">
