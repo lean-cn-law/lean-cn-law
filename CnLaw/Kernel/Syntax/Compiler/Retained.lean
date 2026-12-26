@@ -701,7 +701,7 @@ def articleParagraphAt (path : TSyntax `articleSourceParagraph) (article : TSynt
 
 -- Lower only the changed native spine. Unaffected children still
 -- use the ordinary authoring pipeline. The independent quotation is bound later.
-partial def lowerRetainedLine (inlineModel : Bool) (defaults editions : TSyntax `term)
+partial def lowerRetainedLine (inlineModel : Bool) (defaults domain : TSyntax `term)
     (line : TSyntax `articleIndentedLine) (retainedFields : Std.HashMap Nat (List Name) := {}) :
     MacroM (TSyntax `term) := do
   if !containsVersionedNode line.raw then
@@ -715,7 +715,7 @@ partial def lowerRetainedLine (inlineModel : Bool) (defaults editions : TSyntax 
     let last ← match last with
       | some edition => `(some $edition)
       | none => `(none)
-    `(RetainedNode.within $defaults $editions $first $last $child)
+    `(RetainedNode.within $domain $first $last $child)
   match line with
   | `(articleIndentedLine| | $tag:ident $text:str $[. $dep:ident]? $window:articleNodeWindow
       $[=> $review:term]?) => do
@@ -727,7 +727,7 @@ partial def lowerRetainedLine (inlineModel : Bool) (defaults editions : TSyntax 
   | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $exports:articlePhraseExport* $[($name:ident := $relation:term)]? $children:articleIndentedLine* $[, $review:term]?) => do
     if let some window := window then
       let plain ← `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $exports:articlePhraseExport* $[($name:ident := $relation:term)]? $children:articleIndentedLine* $[, $review:term]?)
-      return ← restrict window (← lowerRetainedLine inlineModel defaults editions plain retainedFields)
+      return ← restrict window (← lowerRetainedLine inlineModel defaults domain plain retainedFields)
     let sources := exports.filterMap phraseSource?
     unless sources.size == exports.size && sources.size ≤ 1 && name.isNone &&
         relation.isNone do
@@ -763,14 +763,14 @@ partial def lowerRetainedLine (inlineModel : Bool) (defaults editions : TSyntax 
               (directGrammarMarker line.raw tag.getId || separator) then
             let plain ← `(articleIndentedLine| | $tag $text [] , $review)
             let inherited ← inheritParentRelation parent plain (separator := separator)
-            return ← restrict window (← lowerRetainedLine inlineModel defaults editions inherited retainedFields)
+            return ← restrict window (← lowerRetainedLine inlineModel defaults domain inherited retainedFields)
       if let `(articleIndentedLine| | $tag:ident $text:str [] $window:articleNodeWindow
           $[at_slot $slot:ident]? $[, $note:term]?) := (child : TSyntax `articleIndentedLine) then
         let plain ← `(articleIndentedLine| | $tag $text [] $[at_slot $slot]? $[, $note]?)
         let inherited ← inheritParentRelation parent plain
-        restrict window (← lowerRetainedLine inlineModel defaults editions inherited retainedFields)
+        restrict window (← lowerRetainedLine inlineModel defaults domain inherited retainedFields)
       else
-        lowerRetainedLine inlineModel defaults editions (← inheritParentRelation parent child line.raw
+        lowerRetainedLine inlineModel defaults domain (← inheritParentRelation parent child line.raw
           (directSeparator parent children index)) retainedFields
     let tree ← `(RetainedNode.assemble [$retained,*] (fun $selected => $built))
     if let some (article, address) := sources[0]? then

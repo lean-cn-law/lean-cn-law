@@ -75,10 +75,11 @@ private def structureScale (count : Nat) : IO Unit := do
   let started ← IO.monoMsNow
   if checked : (family.retainedWindow? windows editions).isSome = true then
     let fixed : RetainedNode Nat ReviewTypeBinding := RetainedNode.fixed (ClauseTree.writtenToken .NOUN "甲")
-    let first := RetainedNode.during defaults editions (some (count / 4))
-      (some (count / 2 - 1)) (ClauseTree.writtenToken .NOUN "乙") checked
-    let second := RetainedNode.during defaults editions (some (count / 2))
-      none (ClauseTree.writtenToken .NOUN "丙") checked
+    let domain := RetainedEditionDomain.checked defaults editions checked
+    let first := RetainedNode.within domain (some (count / 4))
+      (some (count / 2 - 1)) (RetainedNode.fixed (ClauseTree.writtenToken .NOUN "乙"))
+    let second := RetainedNode.within domain (some (count / 2))
+      none (RetainedNode.fixed (ClauseTree.writtenToken .NOUN "丙"))
     let plan := (RetainedNode.phrase .sentence "synthetic" [fixed, first, second]).withAuthoredSource 1
       (fun edition => some (.sentence "1" 1 [if edition < 3 * count / 4 then 1 else 2]))
     let built ← IO.monoMsNow
@@ -104,6 +105,7 @@ private def structureScale (count : Nat) : IO Unit := do
 #eval structureScale 512
 #eval structureScale 1024
 #eval structureScale 2048
+#eval structureScale 8192
 
 /-- Validate persistence under adverse overlapping intervals, not only common disjoint editions. -/
 private def conflictScale (count : Nat) : IO Unit := do

@@ -67,7 +67,11 @@ private structure RetainedExpansionState where
     match phrase.sourcePosition with
     | some pos => fields.insert pos ((fields[pos]?.getD []) ++ [ns ++ mapping.getId ++ phrase.name.getId])
     | none => fields) {}
-  let rows ← prepared.mapM fun child => lowerRetainedLine inlineModel defaults editions child retainedFields
+  let domain := mkIdentFrom mapping (mapping.getId.str "editionOrdinalDomain")
+  clauseCommands := clauseCommands.push (← `(
+    @[legal_auxiliary "AI: one verified edition ordinal domain for the retained sentence"]
+    def $domain := CnLaw.Edition.RetainedEditionDomain.checked $defaults $editions))
+  let rows ← prepared.mapM fun child => lowerRetainedLine inlineModel defaults ⟨domain.raw⟩ child retainedFields
   let assembled ← `(RetainedNode.assemble [$rows,*] (PhraseStructure.Tree.node ClauseCategory.S))
   let (assembled, words) ← lowerNamedModelWords {} projections mapping.getId
     assembled.raw #[] none (some termScope)

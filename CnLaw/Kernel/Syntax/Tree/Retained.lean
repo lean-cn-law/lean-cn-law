@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Tree.Core
+import CnLaw.Kernel.Temporal.Edition.Ordinals
 
 namespace CnLaw.Syntax
 open CnLaw.LegalModel
@@ -17,7 +18,7 @@ inductive RetainedNode (Edition : Type) (Component : Type u) where
   | fixedTree (tree : ClauseTree Component)
   | alternatives (equal : DecidableEq Edition)
       (ranges : List (Option (List Edition) × Option (ClauseTree Component)))
-  | restricted (equal : DecidableEq Edition) (editions : List Edition)
+  | restricted (domain : CnLaw.Edition.RetainedEditionDomain Edition)
       (first last : Nat) (child : RetainedNode Edition Component)
   | assembled (children : List (RetainedNode Edition Component))
       (build : List (ClauseTree Component) → ClauseTree Component)
@@ -49,10 +50,9 @@ private def RetainedNode.shapeCore (edition : Edition) : RetainedNode Edition Co
       else match ranges.zipIdx.filter (fun (row, _) => (row.1.getD []).contains edition) with
         | [((_, child), ordinal)] => some (child.map fun _ => [.alternative ordinal])
         | _ => none
-  | .restricted equal editions first last child =>
-      letI := equal
-      let index := editions.idxOf edition
-      if last >= editions.length || first > last || index >= editions.length then none
+  | .restricted domain first last child =>
+      let index := domain.ordinals.ordinal edition
+      if last >= domain.ordinals.size || first > last || index >= domain.ordinals.size then none
       else if first <= index && index <= last then shapeCore edition child else some none
   | .assembled children _ => do
       let selected ← shapeList edition children
@@ -92,7 +92,7 @@ private def RetainedNode.realizeKeyAux : RetainedNode Edition Component → Reta
           let tree ← child
           return (some tree, rest)
         | _ => none
-      | .restricted _ _ _ _ child => realizeKeyAux child marks
+      | .restricted _ _ _ child => realizeKeyAux child marks
       | .assembled children build =>
         match marks with
         | .assembled arity :: rest => if arity != children.length then none else do
@@ -217,20 +217,19 @@ def RetainedNode.byEdition [DecidableEq Edition] (defaults : CnLaw.Edition.Artic
 
 /-- A node interval is relative to its sentence. Only a verified edition
 outside the interval is absent. Unknown or reversed bounds fail selection. -/
-def RetainedNode.within [DecidableEq Edition] (defaults : CnLaw.Edition.ArticleDefaults Edition)
-    (editions : List Edition) (first last : Option Edition)
-    (node : RetainedNode Edition Component)
-    (_window : (defaults.family.retainedWindow? defaults.windows editions).isSome = true := by decide) :
+def RetainedNode.within (domain : CnLaw.Edition.RetainedEditionDomain Edition)
+    (first last : Option Edition) (node : RetainedNode Edition Component) :
     RetainedNode Edition Component :=
-  let start := (first.map editions.idxOf).getD 0
-  let stop := (last.map editions.idxOf).getD (editions.length - 1)
-  .restricted inferInstance editions start stop node
+  let start := (first.map domain.ordinals.ordinal).getD 0
+  let stop := (last.map domain.ordinals.ordinal).getD (domain.ordinals.size - 1)
+  .restricted domain start stop node
 
-def RetainedNode.during [DecidableEq Edition] (defaults : CnLaw.Edition.ArticleDefaults Edition)
+def RetainedNode.during [DecidableEq Edition] [Hashable Edition]
+    (defaults : CnLaw.Edition.ArticleDefaults Edition)
     (editions : List Edition) (first last : Option Edition) (node : ClauseTree Component)
     (window : (defaults.family.retainedWindow? defaults.windows editions).isSome = true := by decide) :
     RetainedNode Edition Component :=
-  within defaults editions first last (fixed node) window
+  within (CnLaw.Edition.RetainedEditionDomain.checked defaults editions window) first last (fixed node)
 
 /-- AI: Assemble the children only after edition selection. A missing or
 ambiguous child fails assembly; only an explicitly absent child is omitted.

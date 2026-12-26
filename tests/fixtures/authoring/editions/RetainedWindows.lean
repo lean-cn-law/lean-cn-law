@@ -57,6 +57,15 @@ run_cmd do
   unless scopedIndex.isAppOf ``CnLaw.Edition.PreparedWindowLookup.windowIndex && args.size >= 2 &&
       args[args.size - 2]!.isConstOf ``archived.preparedWindowLookup do
     throwError "explicit source scope does not reuse prepared evidence"
+  let some treeValue := (← getConstInfo ``varied.retainedSyntax).value? | throwError "no retained syntax"
+  unless treeValue.getUsedConstants.contains ``varied.editionOrdinalDomain do
+    throwError "retained nodes do not share the sentence ordinal domain"
+#guard varied.editionOrdinalDomain.ordinals.ordinal? .amended2004 == some 0
+#guard varied.editionOrdinalDomain.ordinals.ordinal? .amended2018 == some 1
+#guard varied.editionOrdinalDomain.ordinals.ordinal? .enacted2000 == none
+-- String-backed edition keys must also reduce in trusted kernel proofs.
+example : varied.editionOrdinalDomain.ordinals.ordinal? .amended2018 = some 1 := by decide
+example : varied.editionOrdinalDomain.ordinals.ordinal? .enacted2000 = none := by decide
 #guard (laterOnly.queryAtDay 20040314).isNone
 #guard (laterOnly.queryAtDay 20180311).isSome
 
