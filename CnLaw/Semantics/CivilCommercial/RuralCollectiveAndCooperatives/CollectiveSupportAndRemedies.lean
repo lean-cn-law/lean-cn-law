@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.TimePeriod
 import CnLaw.Kernel.Interpretation
@@ -44,14 +45,14 @@ private theorem or_eq_established_iff (a b : FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def prioritySupportRegions : LegalModel (List PrioritySupportRegion) :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 49 "2"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 49) "2"
        "各级财政支持的农业发展和农村建设项目，依法将适宜的项目优先交由符合条件的农村集体经济组织承担。国家对欠发达地区和革命老区、民族地区、边疆地区的农村集体经济组织给予优先扶助。"
      methods := [.literal]
      supporting := [
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 49 "1"
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 49) "1"
           "县级以上人民政府应当合理安排资金，支持农村集体经济组织发展新型农村集体经济、服务集体成员。",
         .relatedProvision, "第49条第1款财政资金安排义务。"⟩,
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 49 "3"
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 49) "3"
           "县级以上人民政府有关部门应当依法加强对财政补助资金使用情况的监督。",
         .relatedProvision, "第49条第3款财政补助资金监管义务。"⟩]
      conclusion := "国家对欠发达地区、革命老区、民族地区、边疆地区的农村集体经济组织给予优先扶助。"
@@ -88,14 +89,14 @@ theorem art49_priority_project_iff (s q : FactStatus) (r : Option PrioritySuppor
 /-- 第 50、51 条：税收优惠享受条件与公益/村务运转支出成本列支。 -/
 @[legal_model] def taxPreferenceAndCostAccounting :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 50 "2"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 50) "2"
        "农村集体经济组织开展生产经营管理活动或者因开展农村集体产权制度改革办理土地、房屋权属变更，按照国家规定享受税收优惠。"
      methods := [.literal, .systematic]
      supporting := [
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 50 "1"
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 50) "1"
           "农村集体经济组织依法履行纳税义务，依法享受税收优惠。",
         .relatedProvision, "第50条第1款明确依法纳税与依法享惠并重。"⟩,
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 51 "1"
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 51) "1"
           "农村集体经济组织用于集体公益和综合服务、保障村级组织和村务运转等支出，按照国家规定计入相应成本。",
         .relatedProvision, "第51条规定集体公益、综合服务及保障村级组织和村务运转支出按国家规定计入相应成本。"⟩]
      conclusion := "开展生产经营管理或因产权制度改革办理土地房屋权属变更且符合国家规定时享受税收优惠；用于集体公益综合服务及村务运转的支出符合国家规定时计入相应成本。"
@@ -123,11 +124,11 @@ theorem art51_cost_accounting_iff (a b c d : FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def financialSupportProviders : LegalModel (List FinancialSupportProvider) :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 52 "2"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 52) "2"
        "国家鼓励商业性金融机构为农村集体经济组织及其成员提供多样化金融服务，优先支持符合条件的农村集体经济发展项目，支持农村集体经济组织开展集体经营性财产股权质押贷款；鼓励融资担保机构为农村集体经济组织提供融资担保服务；鼓励保险机构为农村集体经济组织提供保险服务。"
      methods := [.literal]
      supporting := [
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 52 "1"
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 52) "1"
           "国家鼓励政策性金融机构立足职能定位，在业务范围内采取多种形式对农村集体经济组织发展新型农村集体经济提供多渠道资金支持。",
         .relatedProvision, "第52条第1款鼓励政策性金融机构在业务范围内提供多渠道资金支持。"⟩]
      conclusion := "第52条覆盖政策性金融机构、商业性金融机构（含集体经营性财产股权质押贷款）、融资担保机构和保险机构四类金融扶持主体。"
@@ -156,17 +157,17 @@ theorem art52_all_financial_providers_covered (p : FinancialSupportProvider) :
 
 @[legal_model] def landTalentInfraSupportMet :
     LegalModel (LandTalentInfraSupportFacts → FactStatus × FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 53 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 53) "1"
        "乡镇人民政府编制村庄规划应当根据实际需要合理安排集体经济发展各项建设用地。"
      methods := [.literal, .systematic]
      supporting := [
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 53 "2"
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 53) "2"
           "土地整理新增耕地形成土地指标交易的收益，应当保障农村集体经济组织和相关权利人的合法权益。",
         .relatedProvision, "第53条第2款保障新增耕地土地指标交易收益权益。"⟩,
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 54 "1"
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 54) "1"
           "县级人民政府和乡镇人民政府、街道办事处应当加强农村集体经济组织经营管理队伍建设，制定农村集体经济组织人才培养计划，完善激励机制，支持和引导各类人才服务新型农村集体经济发展。",
         .relatedProvision, "第54条规定县级与乡镇/街道的人才培养计划与激励机制义务。"⟩,
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 55 "1"
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 55) "1"
           "各级人民政府应当在用水、用电、用气以及网络、交通等公共设施和农村人居环境基础设施配置方面为农村集体经济组织建设发展提供支持。",
         .relatedProvision, "第55条规定各级政府水电气网交通与农村人居环境基础设施配置支持义务。"⟩]
      conclusion := "分别输出第53条用地与耕地指标收益保障、第54条人才培养激励、第55条水电气网交通及人居基础设施支持三项政府履职状态。"
@@ -207,7 +208,7 @@ theorem art55_infra_support_iff (f : LandTalentInfraSupportFacts) :
 不愿调解或调解不成的，可申请农村土地承包仲裁或直接提起诉讼（调解并非仲裁或诉讼强制前置）。 -/
 @[legal_model] def internalDisputeRoutes :
     LegalModel (InternalDisputeFacts → InternalDisputeRoutes) :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 56 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 56) "1"
        "对确认农村集体经济组织成员身份有异议，或者农村集体经济组织因内部管理、运行、收益分配等发生纠纷的，当事人可以请求乡镇人民政府、街道办事处或者县级人民政府农业农村主管部门调解解决；不愿调解或者调解不成的，可以向农村土地承包仲裁机构申请仲裁，也可以直接向人民法院提起诉讼。"
      methods := [.literal]
      conclusion := "只要落入成员确认异议或内部管理/运行/收益分配纠纷，当事人可请求行政调解；不愿调解或调解不成时，农村土地承包仲裁与直接起诉两条途径均并行开放。"
@@ -234,11 +235,11 @@ theorem art56p1_arbitration_and_litigation_iff (f : InternalDisputeFacts) :
 
 @[legal_model] def procuratorialPublicInterestTriggered :
     LegalModel (WomenRightsProcuratorialFacts → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 56 "2"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 56) "2"
        "确认农村集体经济组织成员身份时侵害妇女合法权益，导致社会公共利益受损的，检察机关可以发出检察建议或者依法提起公益诉讼。"
      methods := [.literal, .systematic]
      supporting := [
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 8 "3"
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 8) "3"
           "妇女享有与男子平等的权利，不得以妇女未婚、结婚、离婚、丧偶、户无男性等为由，侵害妇女在农村集体经济组织中的各项权益。",
         .relatedProvision, "第8条第3款禁止以婚育户籍等理由侵害妇女在组织中的“各项权益”，但第56条第2款字面仅写“确认农村集体经济组织成员身份时”。"⟩]
      conclusion := "字面口径下，须同时满足发生在成员身份确认时、侵害妇女合法权益、导致社会公共利益受损三要件，方直接触发第56条第2款检察建议或公益诉讼权限。"
@@ -263,7 +264,7 @@ theorem art56p2_vs_art8p3_scope_asymmetry :
 
 /-- 第 59 条：集体经济组织对侵害自身合法权益行为的直接诉权。 -/
 @[legal_model] def orgDirectLitigationStanding : LegalModel (FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 59 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 59) "1"
        "对于侵害农村集体经济组织合法权益的行为，农村集体经济组织可以依法向人民法院提起诉讼。"
      methods := [.literal]
      conclusion := "只要存在侵害农村集体经济组织合法权益的行为，组织自身即享有依法起诉的诉权。"
@@ -284,7 +285,7 @@ theorem art59_standing_iff (x : FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def art60DefendantRoles : LegalModel (List Art60DefendantRole) :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 60 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 60) "1"
        "农村集体经济组织理事会成员、监事会成员或者监事、主要经营管理人员执行职务时违反法律法规或者农村集体经济组织章程的规定，给农村集体经济组织造成损失的，应当依法承担赔偿责任。"
      methods := [.literal]
      conclusion := "理事会成员、监事会成员或者监事、主要经营管理人员三类人员执行职务违法违章致损的，均依法承担赔偿责任。"
@@ -341,12 +342,12 @@ theorem art59_standing_iff (x : FactStatus) :
   `memberDerivativeStanding` 并列输出计入首日（`includeStartDay`：`15 ≤ d`）与不含首日相对日序（`excludeStartDay`：`15 < d`）两种候选读法，不自行判定法定计日。 -/
 @[legal_model] def derivativeSuitAssessment :
     LegalModel (DerivativeSuitFacts → DerivativeSuitOutcome) :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 60 "2"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 60) "2"
        "前款规定的人员有前款行为的，农村集体经济组织理事会、监事会或者监事应当向人民法院提起诉讼；未及时提起诉讼的，十名以上具有完全民事行为能力的农村集体经济组织成员可以书面请求监事会或者监事向人民法院提起诉讼。"
      methods := [.literal, .systematic]
      supporting := [
        ⟨art60DefendantRoles.reading.source, .relatedProvision, "第60条第1款明确理事会成员、监事会成员或监事、主要经营管理人员均可能成为致损被告。"⟩,
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 60 "3"
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 60) "3"
           "监事会或者监事收到书面请求后拒绝提起诉讼或者自收到请求之日起十五日内未提起诉讼的，前款规定的提出书面请求的农村集体经济组织成员可以为农村集体经济组织的利益，以自己的名义向人民法院提起诉讼。",
         .relatedProvision, "第60条第3款规定拒绝起诉或十五日内未起诉为成员自行起诉的前置条件。"⟩]
      conclusion := "第60条以绝对人数“十名以上”完全民事行为能力成员和“向监事会或者监事书面请求”作为派生诉讼强制前置，且需待拒绝起诉或十五日等待期届满仍未起诉；针对收到请求当日是否计入，并列计入首日（15 ≤ d 满足等待期）与不含首日相对日序（15 < d 满足等待期）两种未核验候选口径。"
@@ -376,7 +377,7 @@ theorem art59_standing_iff (x : FactStatus) :
 @[legal_model] def art60IncludeStartDayCandidate :
     Interpretation.Candidate DerivativeSuitFacts where
   id := "rural-collective.art60.wait15.include-start-day"
-  provisionId := "cn_03_024:2025-05-01:60.3"
+  provisionId := "cn_03_024:2024-06-28:60.3"
   methods := [.literal]
   basis := {
     kind := .statutoryText
@@ -395,7 +396,7 @@ theorem art59_standing_iff (x : FactStatus) :
 @[legal_model] def art60ExcludeStartDayCandidate :
     Interpretation.Candidate DerivativeSuitFacts where
   id := "rural-collective.art60.wait15.exclude-start-day"
-  provisionId := "cn_03_024:2025-05-01:60.3"
+  provisionId := "cn_03_024:2024-06-28:60.3"
   methods := [.systematic]
   basis := {
     kind := .doctrinalOpinion
@@ -415,7 +416,7 @@ theorem art59_standing_iff (x : FactStatus) :
   candidates : List (Interpretation.Candidate DerivativeSuitFacts)
 
 @[legal_model] def art60DayCountCandidates : LegalModel Art60DayCountCandidateSet :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 60 "3"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 60) "3"
        "监事会或者监事收到书面请求后拒绝提起诉讼或者自收到请求之日起十五日内未提起诉讼的，前款规定的提出书面请求的农村集体经济组织成员可以为农村集体经济组织的利益，以自己的名义向人民法院提起诉讼。"
      supporting := [
        ⟨derivativeSuitAssessment.reading.source, .relatedProvision,
@@ -632,7 +633,7 @@ theorem art60_patched_threshold_always_satisfiable (total : Nat) (hPos : 0 < tot
 /-- 第 62 条：地方人民政府及其有关部门非法干预或监管失职的上级政府责令改正与追责。 -/
 @[legal_model] def localGovViolationRemedies :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 62 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 62) "1"
        "地方人民政府及其有关部门非法干预农村集体经济组织经营管理和财产管理活动或者未依法履行相应监管职责的，由上级人民政府责令限期改正；情节严重的，依法追究相关责任人员的法律责任。"
      methods := [.literal]
      conclusion := "地方政府或其有关部门存在非法干预或未依法履职任一情形的，由上级人民政府责令限期改正；情节严重的，依法追究相关责任人员法律责任。"
@@ -654,7 +655,7 @@ theorem art62_serious_accountability_iff (i d s : FactStatus) :
 
 /-- 第 63 条：农村集体经济组织不服行政机关行政行为时的行政复议与行政诉讼双轨救济。 -/
 @[legal_model] def orgAdminRemedyStanding : LegalModel (FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 63 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 63) "1"
        "农村集体经济组织对行政机关的行政行为不服的，可以依法申请行政复议或者提起行政诉讼。"
      methods := [.literal]
      conclusion := "组织对行政行为不服的，依法享有申请行政复议和提起行政诉讼两项救济权。"
@@ -672,11 +673,11 @@ theorem art63_remedies_iff (a : FactStatus) :
 /-- 第 64 条：未设立农村集体经济组织时，村民委员会、村民小组依法代行职能并参照适用本法。 -/
 @[legal_model] def actingInLieuRule :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 64 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 64) "1"
        "未设立农村集体经济组织的，村民委员会、村民小组可以依法代行农村集体经济组织的职能。"
      methods := [.literal, .systematic]
      supporting := [
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 64 "2"
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 64) "2"
           "村民委员会、村民小组依法代行农村集体经济组织职能的，讨论决定有关集体财产和成员权益的事项参照适用本法的相关规定。",
         .relatedProvision, "第64条第2款要求代行职能讨论集体财产和成员权益事项时参照适用本法。"⟩]
      conclusion := "仅在尚未设立农村集体经济组织时，村民委员会或村民小组方可依法代行职能；在代行状态下讨论决定集体财产和成员权益事项时，须参照适用本法相关规定。"
@@ -698,7 +699,7 @@ theorem art64_reference_application_iff (e v m : FactStatus) :
 
 /-- 第 67 条：本法法定施行日期（2025 年 5 月 1 日），采用 `CnLaw.Kernel.TimePeriod.Ymd` 精确公历表示。 -/
 @[legal_model] def statuteEffectiveDate : LegalModel Ymd :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 67 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 67) "1"
        "本法自2025年5月1日起施行。"
      methods := [.literal]
      conclusion := "《中华人民共和国农村集体经济组织法》自公历 2025 年 5 月 1 日起施行。"
@@ -730,7 +731,7 @@ theorem art67_effective_date_boundary :
 
 @[legal_model] def preEnactmentRegistrationContinuesValid :
     LegalModel (PreEnactmentRegistrationFacts → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 65 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 65) "1"
        "本法施行前已经按照国家规定登记的农村集体经济组织及其名称，本法施行后在法人登记证书有效期限内继续有效。"
      methods := [.literal, .systematic]
      supporting := [⟨statuteEffectiveDate.reading.source, .relatedProvision, "第67条确定施行日为2025-05-01。"⟩]
@@ -758,7 +759,7 @@ theorem art65_transitional_boundaries :
 /-- 第 66 条：本法施行前开展农村集体产权制度改革时已被确认的成员，本法施行后不需要重新确认。 -/
 @[legal_model] def exemptFromReconfirmation :
     LegalModel (Ymd → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 66 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 66) "1"
        "本法施行前农村集体经济组织开展农村集体产权制度改革时已经被确认的成员，本法施行后不需要重新确认。"
      methods := [.literal, .systematic]
      supporting := [⟨statuteEffectiveDate.reading.source, .relatedProvision, "第67条确定施行日为2025-05-01。"⟩]
@@ -865,5 +866,547 @@ theorem art66_exemptFromReconfirmation_tristate_iff (d : Ymd) (c : FactStatus) :
     simp [exemptFromReconfirmation, hv, FactStatus.and_eq_established_iff,
       FactStatus.and_eq_negated_iff, FactStatus.ofBool_eq_established_iff,
       FactStatus.ofBool_eq_negated_iff]
+
+/-! ## 逐条机器核验投影（`cn_03_024`，2024-06-28 版） -/
+
+/-- 本模块所覆盖条文及分句的逐款规范子句索引。 -/
+@[legal_model, legal_non_action] inductive SupportNormClause where
+  | art49p1
+  | art49p2r0
+  | art49p2r1
+  | art49p3
+  | art50p1DupQuote
+  | art50p2
+  | art51p1
+  | art52p1
+  | art52p2
+  | art53p1
+  | art53p2
+  | art54p1
+  | art55p1
+  | art56p1
+  | art56p2
+  | art59p1
+  | art60p1
+  | art60p2OrgSuitDuty
+  | art60p2MemberRequest
+  | art60p3
+  | art62p1r0
+  | art62p1r1
+  | art62p1Uncov0
+  | art63p1
+  | art63p1Uncov0
+  | art64p1
+  | art64p1Uncov0
+  | art64p2
+  | art64p2Uncov0
+  | art65p1Org
+  | art65p1CertValid
+  | art65p1NameOmitted
+  | art66p1
+  | art67p1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt49p1Model : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 49) "1"
+    "县级以上人民政府应当合理安排资金，支持农村集体经济组织发展新型农村集体经济、服务集体成员。").literalModel
+    "核对第 49 条第 1 款规范。"
+    "仅核对第 49 条第 1 款对应规范记录。"
+    [.art49p1]
+
+@[legal_model] def nvArt49p1Map : LegalModel.EnumerationMapping nvArt49p1Model :=
+  nvArt49p1Model.mapSingleExplicit "县级以上人民政府应当合理安排资金，支持农村集体经济组织发展新型农村集体经济、服务集体成员" [.art49p1]
+
+@[norm_projection] def nvArt49p1Proj : LegalModel.EnumerationProjection nvArt49p1Model :=
+  nvArt49p1Map.statement .duty "县级以上人民政府"
+    (decode := nvArt49p1Map.decodeWrapped "县级以上人民政府应当" "")
+
+@[legal_model] def nvArt49p2r0Model : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 49) "2"
+    "各级财政支持的农业发展和农村建设项目，依法将适宜的项目优先交由符合条件的农村集体经济组织承担。").literalModel
+    "核对第 49 条第 2 款规范。"
+    "仅核对第 49 条第 2 款对应规范记录。"
+    [.art49p2r0]
+
+@[legal_model] def nvArt49p2r0Map : LegalModel.EnumerationMapping nvArt49p2r0Model :=
+  nvArt49p2r0Model.mapSingleExplicit "各级财政支持的农业发展和农村建设项目，依法将适宜的项目优先交由符合条件的农村集体经济组织承担" [.art49p2r0]
+
+@[norm_projection] def nvArt49p2r0Proj : LegalModel.EnumerationProjection nvArt49p2r0Model :=
+  nvArt49p2r0Map.statement .duty "各级财政支持的农业发展和农村建设项目"
+    (decode := nvArt49p2r0Map.decodeWrapped "各级财政支持的农业发展和农村建设项目，" "")
+    (prerequisites := ["项目适宜交由农村集体经济组织承担", "农村集体经济组织符合条件"])
+
+@[legal_model] def nvArt49p2r1Model : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 49) "2"
+    "国家对欠发达地区和革命老区、民族地区、边疆地区的农村集体经济组织给予优先扶助。").literalModel
+    "核对第 49 条第 2 款规范。"
+    "仅核对第 49 条第 2 款对应规范记录。"
+    [.art49p2r1]
+
+@[legal_model] def nvArt49p2r1Map : LegalModel.EnumerationMapping nvArt49p2r1Model :=
+  nvArt49p2r1Model.mapSingleExplicit "国家对欠发达地区和革命老区、民族地区、边疆地区的农村集体经济组织给予优先扶助" [.art49p2r1]
+
+@[norm_projection] def nvArt49p2r1Proj : LegalModel.EnumerationProjection nvArt49p2r1Model :=
+  nvArt49p2r1Map.statement .duty "国家"
+    (decode := nvArt49p2r1Map.decodeWrapped "国家" "")
+    (territorialScope := some "欠发达地区和革命老区、民族地区、边疆地区")
+
+@[legal_model] def nvArt49p3Model : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 49) "3"
+    "县级以上人民政府有关部门应当依法加强对财政补助资金使用情况的监督。").literalModel
+    "核对第 49 条第 3 款规范。"
+    "仅核对第 49 条第 3 款对应规范记录。"
+    [.art49p3]
+
+@[legal_model] def nvArt49p3Map : LegalModel.EnumerationMapping nvArt49p3Model :=
+  nvArt49p3Model.mapSingleExplicit "县级以上人民政府有关部门应当依法加强对财政补助资金使用情况的监督" [.art49p3]
+
+@[norm_projection] def nvArt49p3Proj : LegalModel.EnumerationProjection nvArt49p3Model :=
+  nvArt49p3Map.statement .duty "县级以上人民政府有关部门"
+    (decode := nvArt49p3Map.decodeWrapped "县级以上人民政府有关部门应当" "")
+
+/-- 第 50 条第 1 款（未投影）：上游 `CnLawNational.N.CivilCommercial.S024.i_106` 将同一完整句
+重复作为两条规范记录的 `quote`，导致 `Adapter.projectionRows` 无法无歧义定位单条记录；
+故保留忠实原文词项映射而不附加 `@[norm_projection]`，如实保持第 50 条为部分核验状态。 -/
+@[legal_model] def nvArt50p1Model : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 50) "1"
+    "农村集体经济组织依法履行纳税义务，依法享受税收优惠。").literalModel
+    "保留第 50 条第 1 款依法履行纳税义务与依法享受税收优惠原文词项。"
+    "因上游两条规范记录重复绑定同一整句 `quote`，故意不附加 `@[norm_projection]`。"
+    [.art50p1DupQuote]
+
+@[legal_model] def nvArt50p1Map : LegalModel.EnumerationMapping nvArt50p1Model :=
+  nvArt50p1Model.mapSingleExplicit "农村集体经济组织依法履行纳税义务，依法享受税收优惠" [.art50p1DupQuote]
+
+@[legal_model] def nvArt50p2Model : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 50) "2"
+    "农村集体经济组织开展生产经营管理活动或者因开展农村集体产权制度改革办理土地、房屋权属变更，按照国家规定享受税收优惠。").literalModel
+    "核对第 50 条第 2 款规范。"
+    "仅核对第 50 条第 2 款对应规范记录。"
+    [.art50p2]
+
+@[legal_model] def nvArt50p2Map : LegalModel.EnumerationMapping nvArt50p2Model :=
+  nvArt50p2Model.mapSingleExplicit "农村集体经济组织开展生产经营管理活动或者因开展农村集体产权制度改革办理土地、房屋权属变更，按照国家规定享受税收优惠" [.art50p2]
+
+@[norm_projection] def nvArt50p2Proj : LegalModel.EnumerationProjection nvArt50p2Model :=
+  nvArt50p2Map.statement .right "农村集体经济组织"
+    (decode := nvArt50p2Map.decodeWrapped "农村集体经济组织开展生产经营管理活动或者因开展农村集体产权制度改革办理土地、房屋权属变更，" "")
+    (prerequisites := ["开展生产经营管理活动或者因开展农村集体产权制度改革办理土地、房屋权属变更"])
+
+@[legal_model] def nvArt51p1Model : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 51) "1"
+    "农村集体经济组织用于集体公益和综合服务、保障村级组织和村务运转等支出，按照国家规定计入相应成本。").literalModel
+    "核对第 51 条第 1 款规范。"
+    "仅核对第 51 条第 1 款对应规范记录。"
+    [.art51p1]
+
+@[legal_model] def nvArt51p1Map : LegalModel.EnumerationMapping nvArt51p1Model :=
+  nvArt51p1Model.mapSingleExplicit "农村集体经济组织用于集体公益和综合服务、保障村级组织和村务运转等支出，按照国家规定计入相应成本" [.art51p1]
+
+@[norm_projection] def nvArt51p1Proj : LegalModel.EnumerationProjection nvArt51p1Model :=
+  nvArt51p1Map.statement .permission "农村集体经济组织"
+    (decode := nvArt51p1Map.decodeExact
+      "将用于集体公益和综合服务、保障村级组织和村务运转等支出按照国家规定计入相应成本"
+      "农村集体经济组织用于集体公益和综合服务、保障村级组织和村务运转等支出，按照国家规定计入相应成本")
+
+@[legal_model] def nvArt52p1Model : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 52) "1"
+    "国家鼓励政策性金融机构立足职能定位，在业务范围内采取多种形式对农村集体经济组织发展新型农村集体经济提供多渠道资金支持。").literalModel
+    "核对第 52 条第 1 款规范。"
+    "仅核对第 52 条第 1 款对应规范记录。"
+    [.art52p1]
+
+@[legal_model] def nvArt52p1Map : LegalModel.EnumerationMapping nvArt52p1Model :=
+  nvArt52p1Model.mapSingleExplicit "国家鼓励政策性金融机构立足职能定位，在业务范围内采取多种形式对农村集体经济组织发展新型农村集体经济提供多渠道资金支持" [.art52p1]
+
+@[norm_projection] def nvArt52p1Proj : LegalModel.EnumerationProjection nvArt52p1Model :=
+  nvArt52p1Map.statement .purpose "国家"
+    (decode := nvArt52p1Map.decodeWrapped "国家" "")
+
+@[legal_model] def nvArt52p2Model : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 52) "2"
+    "国家鼓励商业性金融机构为农村集体经济组织及其成员提供多样化金融服务，优先支持符合条件的农村集体经济发展项目，支持农村集体经济组织开展集体经营性财产股权质押贷款；鼓励融资担保机构为农村集体经济组织提供融资担保服务；鼓励保险机构为农村集体经济组织提供保险服务。").literalModel
+    "核对第 52 条第 2 款规范。"
+    "仅核对第 52 条第 2 款对应规范记录。"
+    [.art52p2]
+
+@[legal_model] def nvArt52p2Map : LegalModel.EnumerationMapping nvArt52p2Model :=
+  nvArt52p2Model.mapSingleExplicit "国家鼓励商业性金融机构为农村集体经济组织及其成员提供多样化金融服务，优先支持符合条件的农村集体经济发展项目，支持农村集体经济组织开展集体经营性财产股权质押贷款；鼓励融资担保机构为农村集体经济组织提供融资担保服务；鼓励保险机构为农村集体经济组织提供保险服务" [.art52p2]
+
+@[norm_projection] def nvArt52p2Proj : LegalModel.EnumerationProjection nvArt52p2Model :=
+  nvArt52p2Map.statement .purpose "国家"
+    (decode := nvArt52p2Map.decodeWrapped "国家" "")
+
+@[legal_model] def nvArt53p1Model : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 53) "1"
+    "乡镇人民政府编制村庄规划应当根据实际需要合理安排集体经济发展各项建设用地。").literalModel
+    "核对第 53 条第 1 款规范。"
+    "仅核对第 53 条第 1 款对应规范记录。"
+    [.art53p1]
+
+@[legal_model] def nvArt53p1Map : LegalModel.EnumerationMapping nvArt53p1Model :=
+  nvArt53p1Model.mapSingleExplicit "乡镇人民政府编制村庄规划应当根据实际需要合理安排集体经济发展各项建设用地" [.art53p1]
+
+@[norm_projection] def nvArt53p1Proj : LegalModel.EnumerationProjection nvArt53p1Model :=
+  nvArt53p1Map.statement .duty "乡镇人民政府"
+    (decode := nvArt53p1Map.decodeWrapped "乡镇人民政府" "")
+    (prerequisites := ["编制村庄规划"])
+
+@[legal_model] def nvArt53p2Model : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 53) "2"
+    "土地整理新增耕地形成土地指标交易的收益，应当保障农村集体经济组织和相关权利人的合法权益。").literalModel
+    "核对第 53 条第 2 款规范。"
+    "仅核对第 53 条第 2 款对应规范记录。"
+    [.art53p2]
+
+@[legal_model] def nvArt53p2Map : LegalModel.EnumerationMapping nvArt53p2Model :=
+  nvArt53p2Model.mapSingleExplicit "土地整理新增耕地形成土地指标交易的收益，应当保障农村集体经济组织和相关权利人的合法权益" [.art53p2]
+
+@[norm_projection] def nvArt53p2Proj : LegalModel.EnumerationProjection nvArt53p2Model :=
+  nvArt53p2Map.statement .duty "土地指标交易收益相关主体"
+    (decode := nvArt53p2Map.decodeWrapped "土地整理新增耕地形成土地指标交易的收益，应当" "")
+    (prerequisites := ["土地整理新增耕地形成土地指标交易收益"])
+
+@[legal_model] def nvArt54p1Model : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 54) "1"
+    "县级人民政府和乡镇人民政府、街道办事处应当加强农村集体经济组织经营管理队伍建设，制定农村集体经济组织人才培养计划，完善激励机制，支持和引导各类人才服务新型农村集体经济发展。").literalModel
+    "核对第 54 条第 1 款规范。"
+    "仅核对第 54 条第 1 款对应规范记录。"
+    [.art54p1]
+
+@[legal_model] def nvArt54p1Map : LegalModel.EnumerationMapping nvArt54p1Model :=
+  nvArt54p1Model.mapSingleExplicit "县级人民政府和乡镇人民政府、街道办事处应当加强农村集体经济组织经营管理队伍建设，制定农村集体经济组织人才培养计划，完善激励机制，支持和引导各类人才服务新型农村集体经济发展" [.art54p1]
+
+@[norm_projection] def nvArt54p1Proj : LegalModel.EnumerationProjection nvArt54p1Model :=
+  nvArt54p1Map.statement .duty "县级人民政府和乡镇人民政府、街道办事处"
+    (decode := nvArt54p1Map.decodeWrapped "县级人民政府和乡镇人民政府、街道办事处应当" "")
+
+@[legal_model] def nvArt55p1Model : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 55) "1"
+    "各级人民政府应当在用水、用电、用气以及网络、交通等公共设施和农村人居环境基础设施配置方面为农村集体经济组织建设发展提供支持。").literalModel
+    "核对第 55 条第 1 款规范。"
+    "仅核对第 55 条第 1 款对应规范记录。"
+    [.art55p1]
+
+@[legal_model] def nvArt55p1Map : LegalModel.EnumerationMapping nvArt55p1Model :=
+  nvArt55p1Model.mapSingleExplicit "各级人民政府应当在用水、用电、用气以及网络、交通等公共设施和农村人居环境基础设施配置方面为农村集体经济组织建设发展提供支持" [.art55p1]
+
+@[norm_projection] def nvArt55p1Proj : LegalModel.EnumerationProjection nvArt55p1Model :=
+  nvArt55p1Map.statement .duty "各级人民政府"
+    (decode := nvArt55p1Map.decodeWrapped "各级人民政府应当" "")
+
+@[legal_model] def nvArt56p1Model : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 56) "1"
+    "对确认农村集体经济组织成员身份有异议，或者农村集体经济组织因内部管理、运行、收益分配等发生纠纷的，当事人可以请求乡镇人民政府、街道办事处或者县级人民政府农业农村主管部门调解解决；不愿调解或者调解不成的，可以向农村土地承包仲裁机构申请仲裁，也可以直接向人民法院提起诉讼。").literalModel
+    "核对第 56 条第 1 款规范。"
+    "仅核对第 56 条第 1 款对应规范记录。"
+    [.art56p1]
+
+@[legal_model] def nvArt56p1Map : LegalModel.EnumerationMapping nvArt56p1Model :=
+  nvArt56p1Model.mapSingleExplicit "对确认农村集体经济组织成员身份有异议，或者农村集体经济组织因内部管理、运行、收益分配等发生纠纷的，当事人可以请求乡镇人民政府、街道办事处或者县级人民政府农业农村主管部门调解解决；不愿调解或者调解不成的，可以向农村土地承包仲裁机构申请仲裁，也可以直接向人民法院提起诉讼" [.art56p1]
+
+@[norm_projection] def nvArt56p1Proj : LegalModel.EnumerationProjection nvArt56p1Model :=
+  nvArt56p1Map.statement .right "当事人"
+    (decode := nvArt56p1Map.decodeWrapped "对确认农村集体经济组织成员身份有异议，或者农村集体经济组织因内部管理、运行、收益分配等发生纠纷的，当事人可以" "")
+    (prerequisites := ["对确认农村集体经济组织成员身份有异议，或者农村集体经济组织因内部管理、运行、收益分配等发生纠纷"])
+
+@[legal_model] def nvArt56p2Model : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 56) "2"
+    "确认农村集体经济组织成员身份时侵害妇女合法权益，导致社会公共利益受损的，检察机关可以发出检察建议或者依法提起公益诉讼。").literalModel
+    "核对第 56 条第 2 款规范。"
+    "仅核对第 56 条第 2 款对应规范记录。"
+    [.art56p2]
+
+@[legal_model] def nvArt56p2Map : LegalModel.EnumerationMapping nvArt56p2Model :=
+  nvArt56p2Model.mapSingleExplicit "确认农村集体经济组织成员身份时侵害妇女合法权益，导致社会公共利益受损的，检察机关可以发出检察建议或者依法提起公益诉讼" [.art56p2]
+
+@[norm_projection] def nvArt56p2Proj : LegalModel.EnumerationProjection nvArt56p2Model :=
+  nvArt56p2Map.statement .authority "检察机关"
+    (decode := nvArt56p2Map.decodeWrapped "确认农村集体经济组织成员身份时侵害妇女合法权益，导致社会公共利益受损的，检察机关可以" "")
+    (prerequisites := ["确认农村集体经济组织成员身份时侵害妇女合法权益，导致社会公共利益受损"])
+
+@[legal_model] def nvArt59p1Model : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 59) "1"
+    "对于侵害农村集体经济组织合法权益的行为，农村集体经济组织可以依法向人民法院提起诉讼。").literalModel
+    "核对第 59 条第 1 款规范。"
+    "仅核对第 59 条第 1 款对应规范记录。"
+    [.art59p1]
+
+@[legal_model] def nvArt59p1Map : LegalModel.EnumerationMapping nvArt59p1Model :=
+  nvArt59p1Model.mapSingleExplicit "对于侵害农村集体经济组织合法权益的行为，农村集体经济组织可以依法向人民法院提起诉讼" [.art59p1]
+
+@[norm_projection] def nvArt59p1Proj : LegalModel.EnumerationProjection nvArt59p1Model :=
+  nvArt59p1Map.statement .right "农村集体经济组织"
+    (decode := nvArt59p1Map.decodeWrapped "对于侵害农村集体经济组织合法权益的行为，农村集体经济组织可以" "")
+    (prerequisites := ["侵害农村集体经济组织合法权益的行为"])
+
+@[legal_model] def nvArt60p1Model : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 60) "1"
+    "农村集体经济组织理事会成员、监事会成员或者监事、主要经营管理人员执行职务时违反法律法规或者农村集体经济组织章程的规定，给农村集体经济组织造成损失的，应当依法承担赔偿责任。").literalModel
+    "核对第 60 条第 1 款规范。"
+    "仅核对第 60 条第 1 款对应规范记录。"
+    [.art60p1]
+
+@[legal_model] def nvArt60p1Map : LegalModel.EnumerationMapping nvArt60p1Model :=
+  nvArt60p1Model.mapSingleExplicit "农村集体经济组织理事会成员、监事会成员或者监事、主要经营管理人员执行职务时违反法律法规或者农村集体经济组织章程的规定，给农村集体经济组织造成损失的，应当依法承担赔偿责任" [.art60p1]
+
+@[norm_projection] def nvArt60p1Proj : LegalModel.EnumerationProjection nvArt60p1Model :=
+  nvArt60p1Map.statement .duty "农村集体经济组织理事会成员、监事会成员或者监事、主要经营管理人员"
+    (decode := nvArt60p1Map.decodeWrapped "农村集体经济组织理事会成员、监事会成员或者监事、主要经营管理人员执行职务时违反法律法规或者农村集体经济组织章程的规定，给农村集体经济组织造成损失的，应当" "")
+    (prerequisites := ["执行职务时违反法律法规或者农村集体经济组织章程的规定，给农村集体经济组织造成损失"])
+
+@[legal_model] def nvArt60p2r0Model : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 60) "2"
+    "前款规定的人员有前款行为的，农村集体经济组织理事会、监事会或者监事应当向人民法院提起诉讼；未及时提起诉讼的，十名以上具有完全民事行为能力的农村集体经济组织成员可以书面请求监事会或者监事向人民法院提起诉讼。").literalModel
+    "核对第 60 条第 2 款前句理事会、监事会或者监事向人民法院提起诉讼义务。"
+    "仅核对第 60 条第 2 款第一项规范。"
+    [.art60p2OrgSuitDuty]
+
+@[legal_model] def nvArt60p2r0Map : LegalModel.EnumerationMapping nvArt60p2r0Model :=
+  nvArt60p2r0Model.mapSingleExplicit "前款规定的人员有前款行为的，农村集体经济组织理事会、监事会或者监事应当向人民法院提起诉讼" [.art60p2OrgSuitDuty]
+
+@[norm_projection] def nvArt60p2r0Proj : LegalModel.EnumerationProjection nvArt60p2r0Model :=
+  nvArt60p2r0Map.statement .duty "农村集体经济组织理事会、监事会或者监事"
+    (decode := nvArt60p2r0Map.decodeWrapped "前款规定的人员有前款行为的，农村集体经济组织理事会、监事会或者监事应当" "")
+    (prerequisites := ["前款规定的人员有前款行为"])
+
+@[legal_model] def nvArt60p2r1Model : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 60) "2"
+    "未及时提起诉讼的，十名以上具有完全民事行为能力的农村集体经济组织成员可以书面请求监事会或者监事向人民法院提起诉讼。").literalModel
+    "核对第 60 条第 2 款后句十名以上成员书面请求监事会或监事起诉权利。"
+    "仅核对第 60 条第 2 款第二项规范。"
+    [.art60p2MemberRequest]
+
+@[legal_model] def nvArt60p2r1Map : LegalModel.EnumerationMapping nvArt60p2r1Model :=
+  nvArt60p2r1Model.mapSingleExplicit "未及时提起诉讼的，十名以上具有完全民事行为能力的农村集体经济组织成员可以书面请求监事会或者监事向人民法院提起诉讼" [.art60p2MemberRequest]
+
+@[norm_projection] def nvArt60p2r1Proj : LegalModel.EnumerationProjection nvArt60p2r1Model :=
+  nvArt60p2r1Map.statement .right "十名以上具有完全民事行为能力的农村集体经济组织成员"
+    (decode := nvArt60p2r1Map.decodeWrapped "未及时提起诉讼的，十名以上具有完全民事行为能力的农村集体经济组织成员可以" "")
+    (prerequisites := ["理事会、监事会或者监事未及时提起诉讼"])
+    (quantityConstraint := some "十名以上")
+
+@[legal_model] def nvArt60p3Model : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 60) "3"
+    "监事会或者监事收到书面请求后拒绝提起诉讼或者自收到请求之日起十五日内未提起诉讼的，前款规定的提出书面请求的农村集体经济组织成员可以为农村集体经济组织的利益，以自己的名义向人民法院提起诉讼。").literalModel
+    "核对第 60 条第 3 款规范。"
+    "仅核对第 60 条第 3 款对应规范记录。"
+    [.art60p3]
+
+@[legal_model] def nvArt60p3Map : LegalModel.EnumerationMapping nvArt60p3Model :=
+  nvArt60p3Model.mapSingleExplicit "监事会或者监事收到书面请求后拒绝提起诉讼或者自收到请求之日起十五日内未提起诉讼的，前款规定的提出书面请求的农村集体经济组织成员可以为农村集体经济组织的利益，以自己的名义向人民法院提起诉讼" [.art60p3]
+
+@[norm_projection] def nvArt60p3Proj : LegalModel.EnumerationProjection nvArt60p3Model :=
+  nvArt60p3Map.statement .right "提出书面请求的农村集体经济组织成员"
+    (decode := nvArt60p3Map.decodeWrapped "监事会或者监事收到书面请求后拒绝提起诉讼或者自收到请求之日起十五日内未提起诉讼的，前款规定的提出书面请求的农村集体经济组织成员可以" "")
+    (prerequisites := ["监事会或者监事收到书面请求后拒绝提起诉讼或者自收到请求之日起十五日内未提起诉讼"])
+    (proceduralTiming := some "十五日内")
+
+@[legal_model] def nvArt62p1r0Model : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 62) "1"
+    "由上级人民政府责令限期改正").literalModel
+    "核对第 62 条第 1 款规范。"
+    "仅核对第 62 条第 1 款对应规范记录。"
+    [.art62p1r0]
+
+@[legal_model] def nvArt62p1r0Map : LegalModel.EnumerationMapping nvArt62p1r0Model :=
+  nvArt62p1r0Model.mapSingleExplicit "由上级人民政府责令限期改正" [.art62p1r0]
+
+@[norm_projection] def nvArt62p1r0Proj : LegalModel.EnumerationProjection nvArt62p1r0Model :=
+  nvArt62p1r0Map.statement .procedure "上级人民政府"
+    (decode := nvArt62p1r0Map.decodeWrapped "由上级人民政府" "")
+    (prerequisites := ["地方人民政府及其有关部门非法干预农村集体经济组织经营管理和财产管理活动或者未依法履行相应监管职责"])
+
+@[legal_model] def nvArt62p1r1Model : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 62) "1"
+    "情节严重的，依法追究相关责任人员的法律责任。").literalModel
+    "核对第 62 条第 1 款规范。"
+    "仅核对第 62 条第 1 款对应规范记录。"
+    [.art62p1r1]
+
+@[legal_model] def nvArt62p1r1Map : LegalModel.EnumerationMapping nvArt62p1r1Model :=
+  nvArt62p1r1Model.mapSingleExplicit "情节严重的，依法追究相关责任人员的法律责任" [.art62p1r1]
+
+@[norm_projection] def nvArt62p1r1Proj : LegalModel.EnumerationProjection nvArt62p1r1Model :=
+  nvArt62p1r1Map.statement .penalty "相关责任人员"
+    (decode := nvArt62p1r1Map.decodeExact
+      "依法追究法律责任"
+      "情节严重的，依法追究相关责任人员的法律责任")
+    (prerequisites := ["地方人民政府及其有关部门非法干预农村集体经济组织经营管理和财产管理活动或者未依法履行相应监管职责"])
+    (proceduralTiming := some "情节严重")
+
+/-- 第 62 条第 1 款未入上游 `quote` 分句（未投影）：上游 `CnLawNational.N.CivilCommercial.S024`
+引文未覆盖本分句，故仅保留原文词项忠实映射，如实保持部分核验状态。 -/
+@[legal_model] def nvArt62p1Uncov0Model : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 62) "1"
+    "地方人民政府及其有关部门非法干预农村集体经济组织经营管理和财产管理活动或者未依法履行相应监管职责的，由上级人民政府责令限期改正；情节严重的，依法追究相关责任人员的法律责任。").literalModel
+    "保留第 62 条第 1 款未入上游引文的原文词项。"
+    "因上游引文未覆盖该分句，故意不附加 `@[norm_projection]`。"
+    [.art62p1Uncov0]
+
+@[legal_model] def nvArt62p1Uncov0Map : LegalModel.EnumerationMapping nvArt62p1Uncov0Model :=
+  nvArt62p1Uncov0Model.mapSingleExplicit "地方人民政府及其有关部门非法干预农村集体经济组织经营管理和财产管理活动或者未依法履行相应监管职责的" [.art62p1Uncov0]
+
+@[legal_model] def nvArt63p1Model : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 63) "1"
+    "可以依法申请行政复议或者提起行政诉讼。").literalModel
+    "核对第 63 条第 1 款规范。"
+    "仅核对第 63 条第 1 款对应规范记录。"
+    [.art63p1]
+
+@[legal_model] def nvArt63p1Map : LegalModel.EnumerationMapping nvArt63p1Model :=
+  nvArt63p1Model.mapSingleExplicit "可以依法申请行政复议或者提起行政诉讼" [.art63p1]
+
+@[norm_projection] def nvArt63p1Proj : LegalModel.EnumerationProjection nvArt63p1Model :=
+  nvArt63p1Map.statement .right "农村集体经济组织"
+    (decode := nvArt63p1Map.decodeWrapped "可以依法" "")
+    (prerequisites := ["对行政机关的行政行为不服"])
+
+/-- 第 63 条第 1 款未入上游 `quote` 分句（未投影）：上游 `CnLawNational.N.CivilCommercial.S024`
+引文未覆盖本分句，故仅保留原文词项忠实映射，如实保持部分核验状态。 -/
+@[legal_model] def nvArt63p1Uncov0Model : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 63) "1"
+    "农村集体经济组织对行政机关的行政行为不服的，可以依法申请行政复议或者提起行政诉讼。").literalModel
+    "保留第 63 条第 1 款未入上游引文的原文词项。"
+    "因上游引文未覆盖该分句，故意不附加 `@[norm_projection]`。"
+    [.art63p1Uncov0]
+
+@[legal_model] def nvArt63p1Uncov0Map : LegalModel.EnumerationMapping nvArt63p1Uncov0Model :=
+  nvArt63p1Uncov0Model.mapSingleExplicit "农村集体经济组织对行政机关的行政行为不服的" [.art63p1Uncov0]
+
+@[legal_model] def nvArt64p1Model : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 64) "1"
+    "村民委员会、村民小组可以依法代行农村集体经济组织的职能。").literalModel
+    "核对第 64 条第 1 款规范。"
+    "仅核对第 64 条第 1 款对应规范记录。"
+    [.art64p1]
+
+@[legal_model] def nvArt64p1Map : LegalModel.EnumerationMapping nvArt64p1Model :=
+  nvArt64p1Model.mapSingleExplicit "村民委员会、村民小组可以依法代行农村集体经济组织的职能" [.art64p1]
+
+@[norm_projection] def nvArt64p1Proj : LegalModel.EnumerationProjection nvArt64p1Model :=
+  nvArt64p1Map.statement .permission "村民委员会、村民小组"
+    (decode := nvArt64p1Map.decodeWrapped "村民委员会、村民小组可以依法" "")
+    (prerequisites := ["未设立农村集体经济组织"])
+
+/-- 第 64 条第 1 款未入上游 `quote` 分句（未投影）：上游 `CnLawNational.N.CivilCommercial.S024`
+引文未覆盖本分句，故仅保留原文词项忠实映射，如实保持部分核验状态。 -/
+@[legal_model] def nvArt64p1Uncov0Model : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 64) "1"
+    "未设立农村集体经济组织的，村民委员会、村民小组可以依法代行农村集体经济组织的职能。").literalModel
+    "保留第 64 条第 1 款未入上游引文的原文词项。"
+    "因上游引文未覆盖该分句，故意不附加 `@[norm_projection]`。"
+    [.art64p1Uncov0]
+
+@[legal_model] def nvArt64p1Uncov0Map : LegalModel.EnumerationMapping nvArt64p1Uncov0Model :=
+  nvArt64p1Uncov0Model.mapSingleExplicit "未设立农村集体经济组织的" [.art64p1Uncov0]
+
+@[legal_model] def nvArt64p2Model : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 64) "2"
+    "讨论决定有关集体财产和成员权益的事项参照适用本法的相关规定。").literalModel
+    "核对第 64 条第 2 款规范。"
+    "仅核对第 64 条第 2 款对应规范记录。"
+    [.art64p2]
+
+@[legal_model] def nvArt64p2Map : LegalModel.EnumerationMapping nvArt64p2Model :=
+  nvArt64p2Model.mapSingleExplicit "讨论决定有关集体财产和成员权益的事项参照适用本法的相关规定" [.art64p2]
+
+@[norm_projection] def nvArt64p2Proj : LegalModel.EnumerationProjection nvArt64p2Model :=
+  nvArt64p2Map.statement .procedure "村民委员会、村民小组"
+    (prerequisites := ["依法代行农村集体经济组织职能"])
+
+/-- 第 64 条第 2 款未入上游 `quote` 分句（未投影）：上游 `CnLawNational.N.CivilCommercial.S024`
+引文未覆盖本分句，故仅保留原文词项忠实映射，如实保持部分核验状态。 -/
+@[legal_model] def nvArt64p2Uncov0Model : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 64) "2"
+    "村民委员会、村民小组依法代行农村集体经济组织职能的，讨论决定有关集体财产和成员权益的事项参照适用本法的相关规定。").literalModel
+    "保留第 64 条第 2 款未入上游引文的原文词项。"
+    "因上游引文未覆盖该分句，故意不附加 `@[norm_projection]`。"
+    [.art64p2Uncov0]
+
+@[legal_model] def nvArt64p2Uncov0Map : LegalModel.EnumerationMapping nvArt64p2Uncov0Model :=
+  nvArt64p2Uncov0Model.mapSingleExplicit "村民委员会、村民小组依法代行农村集体经济组织职能的" [.art64p2Uncov0]
+
+@[legal_model] def nvArt65p1OrgModel : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 65) "1"
+    "本法施行前已经按照国家规定登记的农村集体经济组织及其名称，本法施行后在法人登记证书有效期限内继续有效。").literalModel
+    "核对第 65 条上游规范层主体与施行前登记条件。"
+    "仅绑定主体与登记前提，不含“及其名称”。"
+    [.art65p1Org]
+
+@[legal_model] def nvArt65p1OrgMap : LegalModel.EnumerationMapping nvArt65p1OrgModel :=
+  nvArt65p1OrgModel.mapSingleExplicit
+    "本法施行前已经按照国家规定登记的农村集体经济组织"
+    [.art65p1Org]
+
+@[norm_projection] def nvArt65p1OrgProj : LegalModel.EnumerationProjection nvArt65p1OrgModel :=
+  nvArt65p1OrgMap.subject .effect "法人登记证书继续有效"
+    (decode := nvArt65p1OrgMap.decodeWrapped "本法施行前已经按照国家规定登记的" "")
+    (prerequisites := ["本法施行前已经按照国家规定登记"])
+    (proceduralTiming := some "本法施行后在法人登记证书有效期限内")
+
+@[legal_model] def nvArt65p1CertModel : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 65) "1"
+    "本法施行前已经按照国家规定登记的农村集体经济组织及其名称，本法施行后在法人登记证书有效期限内继续有效。").literalModel
+    "核对第 65 条上游规范层法人登记证书继续有效效力。"
+    "仅绑定证书效力部分，不含“及其名称”。"
+    [.art65p1CertValid]
+
+@[legal_model] def nvArt65p1CertMap : LegalModel.EnumerationMapping nvArt65p1CertModel :=
+  nvArt65p1CertModel.mapSingleExplicit
+    "本法施行后在法人登记证书有效期限内继续有效"
+    [.art65p1CertValid]
+
+@[norm_projection] def nvArt65p1CertProj : LegalModel.EnumerationProjection nvArt65p1CertModel :=
+  nvArt65p1CertMap.statement .effect "农村集体经济组织"
+    (decode := nvArt65p1CertMap.decodeExact
+      "法人登记证书继续有效"
+      "本法施行后在法人登记证书有效期限内继续有效")
+    (prerequisites := ["本法施行前已经按照国家规定登记"])
+    (proceduralTiming := some "本法施行后在法人登记证书有效期限内")
+
+/-- 第 65 条“及其名称”短语（未投影）：上游 `S024.i_130` 仅抽取“法人登记证书继续有效”而遗漏“及其名称”。 -/
+@[legal_model] def nvArt65p1NameModel : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 65) "1"
+    "本法施行前已经按照国家规定登记的农村集体经济组织及其名称，本法施行后在法人登记证书有效期限内继续有效。").literalModel
+    "保留第 65 条“及其名称”原文词项。"
+    "因上游记录未抽取“及其名称”，故意不附加 `@[norm_projection]`。"
+    [.art65p1NameOmitted]
+
+@[legal_model] def nvArt65p1NameMap : LegalModel.EnumerationMapping nvArt65p1NameModel :=
+  nvArt65p1NameModel.mapSingleExplicit "及其名称" [.art65p1NameOmitted]
+
+@[legal_model] def nvArt66p1Model : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 66) "1"
+    "本法施行前农村集体经济组织开展农村集体产权制度改革时已经被确认的成员，本法施行后不需要重新确认。").literalModel
+    "核对第 66 条第 1 款规范。"
+    "仅核对第 66 条第 1 款对应规范记录。"
+    [.art66p1]
+
+@[legal_model] def nvArt66p1Map : LegalModel.EnumerationMapping nvArt66p1Model :=
+  nvArt66p1Model.mapSingleExplicit "本法施行前农村集体经济组织开展农村集体产权制度改革时已经被确认的成员，本法施行后不需要重新确认" [.art66p1]
+
+@[norm_projection] def nvArt66p1Proj : LegalModel.EnumerationProjection nvArt66p1Model :=
+  nvArt66p1Map.statement .effect "农村集体经济组织成员"
+    (decode := nvArt66p1Map.decodeExact
+      "不需要重新确认成员身份"
+      "本法施行前农村集体经济组织开展农村集体产权制度改革时已经被确认的成员，本法施行后不需要重新确认")
+    (prerequisites := ["本法施行前农村集体经济组织开展农村集体产权制度改革时已经被确认的成员"])
+    (proceduralTiming := some "本法施行后")
+
+@[legal_model] def nvArt67p1Model : LegalModel (List SupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 67) "1"
+    "本法自2025年5月1日起施行。").literalModel
+    "核对第 67 条第 1 款规范。"
+    "仅核对第 67 条第 1 款对应规范记录。"
+    [.art67p1]
+
+@[legal_model] def nvArt67p1Map : LegalModel.EnumerationMapping nvArt67p1Model :=
+  nvArt67p1Model.mapSingleExplicit "本法自2025年5月1日起施行" [.art67p1]
+
+@[norm_projection] def nvArt67p1Proj : LegalModel.EnumerationProjection nvArt67p1Model :=
+  nvArt67p1Map.statement .effect "本法"
+    (decode := nvArt67p1Map.decodeWrapped "本法" "")
+    (proceduralTiming := some "2025年5月1日")
 
 end CnLaw.Semantics.CivilCommercial.RuralCollectiveAndCooperatives.CollectiveSupportAndRemedies
