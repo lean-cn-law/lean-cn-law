@@ -1,0 +1,908 @@
+[
+  {
+    "law_id": "cn_05_016",
+    "article": "16",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art16_investigation_measures_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "16",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art16_investigation_measures_established_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "16",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art16_investigation_measures_negated_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "16",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art16_investigation_measures_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "16",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art16_investigation_measures_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "16",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art16_written_approval_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "16",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art16_written_approval_components_distinct"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "16",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art16_written_approval_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "16",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art16_written_approval_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "16",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art16_compliance_and_publicity_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "16",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art16_compliance_and_publicity_components_distinct"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "16",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art16_compliance_and_publicity_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "16",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art16_compliance_and_publicity_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "17",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art17_duty_to_provide_truthfully_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "17",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art17_duty_to_provide_truthfully_established_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "17",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art17_duty_to_provide_truthfully_negated_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "17",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art17_duty_to_provide_truthfully_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "17",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art17_duty_to_provide_truthfully_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "18",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art18_interview_discretion_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "18",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art18_interview_discretion_established_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "18",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art18_interview_discretion_negated_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "18",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art18_interview_discretion_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "18",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art18_interview_discretion_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "19",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art19_confidentiality_duty_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "19",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art19_confidentiality_duty_established_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "19",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art19_confidentiality_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "19",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art19_confidentiality_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "19",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art19_confidentiality_duty_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "20",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art20_reporting_right_and_timely_handling_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "20",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art20_reporting_right_and_timely_handling_components_distinct"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "20",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art20_reporting_right_and_timely_handling_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "20",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art20_reporting_right_and_timely_handling_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "20",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art20_channel_disclosure_and_named_report_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "20",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art20_channel_disclosure_and_named_report_components_distinct"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "20",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art20_channel_disclosure_and_named_report_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "20",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art20_channel_disclosure_and_named_report_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "21",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art21_platform_rules_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "21",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art21_platform_rules_established_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "21",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art21_platform_rules_negated_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "21",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art21_platform_rules_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "21",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art21_platform_disposal_and_report_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "21",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art21_platform_disposal_and_report_components_distinct"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "21",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art21_platform_disposal_and_report_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "21",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art21_platform_disposal_and_report_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art22_civil_liability_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art22_civil_liability_established_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art22_civil_liability_negated_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art22_civil_liability_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art22_civil_liability_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art22_right_to_sue_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art22_right_to_sue_established_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art22_right_to_sue_negated_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art22_right_to_sue_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art22_right_to_sue_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art22_damages_basis_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art22_damages_basis_components_distinct"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art22_damages_basis_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art22_damages_basis_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art22_statutory_damages_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art22_statutory_damages_established_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art22_statutory_damages_negated_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art22_statutory_damages_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art22_statutory_damages_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art23_confusion_penalty_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art23_confusion_penalty_components_distinct"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art23_confusion_penalty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art23_confusion_penalty_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art23_seller_good_faith_exemption_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art23_seller_good_faith_exemption_established_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art23_seller_good_faith_exemption_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art23_seller_good_faith_exemption_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art23_name_change_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art23_name_change_components_distinct"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art23_name_change_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art23_name_change_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "24",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art24_bribery_unit_penalty_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "24",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art24_bribery_unit_penalty_components_distinct"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "24",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art24_bribery_unit_penalty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "24",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art24_bribery_unit_penalty_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "24",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art24_individual_liability_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "24",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art24_individual_liability_established_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "24",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art24_individual_liability_negated_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "24",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art24_individual_liability_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "24",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art24_individual_liability_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "25",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art25_false_publicity_penalty_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "25",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art25_false_publicity_penalty_components_distinct"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "25",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art25_false_publicity_penalty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "25",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art25_false_publicity_penalty_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "25",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art25_false_advertisement_referral_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "25",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art25_false_advertisement_referral_established_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "25",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art25_false_advertisement_referral_negated_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "25",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art25_false_advertisement_referral_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "25",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art25_false_advertisement_referral_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "26",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art26_trade_secret_penalty_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "26",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art26_trade_secret_penalty_components_distinct"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "26",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art26_trade_secret_penalty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "26",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art26_trade_secret_penalty_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "27",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art27_prize_sales_penalty_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "27",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art27_prize_sales_penalty_established_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "27",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art27_prize_sales_penalty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "27",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art27_prize_sales_penalty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "27",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art27_prize_sales_penalty_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "28",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art28_commercial_reputation_penalty_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "28",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art28_commercial_reputation_penalty_components_distinct"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "28",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art28_commercial_reputation_penalty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "28",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art28_commercial_reputation_penalty_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "29",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art29_online_unfair_competition_penalty_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "29",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art29_online_unfair_competition_penalty_components_distinct"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "29",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art29_online_unfair_competition_penalty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "29",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art29_online_unfair_competition_penalty_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "30",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art30_platform_coercion_penalty_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "30",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art30_platform_coercion_penalty_components_distinct"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "30",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art30_platform_coercion_penalty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "30",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art30_platform_coercion_penalty_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "31",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art31_abuse_of_advantage_penalty_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "31",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art31_abuse_of_advantage_penalty_components_distinct"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "31",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art31_abuse_of_advantage_penalty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "31",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art31_abuse_of_advantage_penalty_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "32",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art32_mitigation_and_exemption_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "32",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art32_mitigation_and_exemption_components_distinct"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "32",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art32_mitigation_and_exemption_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "32",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art32_mitigation_and_exemption_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "33",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art33_credit_record_and_publicity_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "33",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art33_credit_record_and_publicity_components_distinct"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "33",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art33_credit_record_and_publicity_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "33",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art33_credit_record_and_publicity_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "34",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art34_civil_liability_priority_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "34",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art34_civil_liability_priority_established_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "34",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art34_civil_liability_priority_negated_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "34",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art34_civil_liability_priority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "34",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art34_civil_liability_priority_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "35",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art35_order_to_correct_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "35",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art35_order_to_correct_established_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "35",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art35_order_to_correct_negated_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "35",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art35_order_to_correct_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "35",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art35_order_to_correct_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "35",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art35_individual_and_unit_fines_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "35",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art35_individual_and_unit_fines_components_distinct"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "35",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art35_individual_and_unit_fines_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "35",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art35_individual_and_unit_fines_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "36",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art36_reconsideration_or_litigation_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "36",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art36_reconsideration_or_litigation_established_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "36",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art36_reconsideration_or_litigation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "36",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art36_reconsideration_or_litigation_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "37",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art37_staff_discipline_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "37",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art37_staff_discipline_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "37",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art37_staff_discipline_provision_article"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "38",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art38_public_security_and_criminal_states"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "38",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art38_public_security_and_criminal_components_distinct"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "38",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art38_public_security_and_criminal_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "38",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.SupervisionAndLiability.art38_public_security_and_criminal_provision_article"
+  }
+]
