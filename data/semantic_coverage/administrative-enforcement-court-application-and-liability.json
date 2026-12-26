@@ -1,0 +1,950 @@
+[
+  {
+    "law_id": "cn_04_057",
+    "article": "52",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art52_immediate_substitute_performance_authorisation_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "52",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art52_immediate_substitute_performance_authorisation_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "52",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art52_immediate_substitute_performance_authorisation_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "52",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art52_immediate_substitute_performance_authorisation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "52",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art52_immediate_substitute_performance_authorisation_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "52",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art52_absent_party_notification_and_handling_duty_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "52",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art52_absent_party_notification_and_handling_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "52",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art52_absent_party_notification_and_handling_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "52",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art52_absent_party_notification_and_handling_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "52",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art52_absent_party_notification_and_handling_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "53",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art53_court_enforcement_application_within_three_months_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "53",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art53_court_enforcement_application_within_three_months_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "53",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art53_court_enforcement_application_within_three_months_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "53",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art53_court_enforcement_application_within_three_months_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "54",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art54_duty_to_urge_performance_before_application_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "54",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art54_duty_to_urge_performance_before_application_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "54",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art54_duty_to_urge_performance_before_application_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "54",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art54_duty_to_urge_performance_before_application_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "54",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art54_duty_to_urge_performance_before_application_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "54",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art54_application_after_urge_and_immovable_property_forum_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "54",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art54_application_after_urge_and_immovable_property_forum_components_distinct"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "54",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art54_application_after_urge_and_immovable_property_forum_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "54",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art54_application_after_urge_and_immovable_property_forum_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "55",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art55_application_materials_duty_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "55",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art55_application_materials_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "55",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art55_application_materials_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "55",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art55_application_materials_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "55",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art55_application_materials_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "55",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art55_application_signature_seal_and_date_duty_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "55",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art55_application_signature_seal_and_date_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "55",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art55_application_signature_seal_and_date_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "55",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art55_application_signature_seal_and_date_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art56_court_acceptance_within_five_days_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art56_court_acceptance_within_five_days_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art56_court_acceptance_within_five_days_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art56_court_acceptance_within_five_days_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art56_court_acceptance_within_five_days_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art56_objection_to_non_acceptance_ruling_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art56_objection_to_non_acceptance_ruling_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art56_objection_to_non_acceptance_ruling_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art56_objection_to_non_acceptance_ruling_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art56_objection_to_non_acceptance_ruling_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art56_higher_court_ruling_on_reconsideration_of_acceptance_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art56_higher_court_ruling_on_reconsideration_of_acceptance_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art56_higher_court_ruling_on_reconsideration_of_acceptance_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art56_higher_court_ruling_on_reconsideration_of_acceptance_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art56_higher_court_ruling_on_reconsideration_of_acceptance_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "57",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art57_written_review_and_execution_ruling_within_seven_days_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "57",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art57_written_review_and_execution_ruling_within_seven_days_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "57",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art57_written_review_and_execution_ruling_within_seven_days_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "57",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art57_written_review_and_execution_ruling_within_seven_days_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art58_hearing_opinions_before_ruling_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art58_hearing_opinions_before_ruling_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art58_hearing_opinions_before_ruling_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art58_hearing_opinions_before_ruling_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art58_hearing_opinions_before_ruling_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art58_ruling_on_execution_within_thirty_days_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art58_ruling_on_execution_within_thirty_days_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art58_ruling_on_execution_within_thirty_days_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art58_ruling_on_execution_within_thirty_days_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art58_ruling_on_execution_within_thirty_days_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art58_reasons_and_service_of_non_execution_ruling_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art58_reasons_and_service_of_non_execution_ruling_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art58_reasons_and_service_of_non_execution_ruling_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art58_reasons_and_service_of_non_execution_ruling_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art58_reasons_and_service_of_non_execution_ruling_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art58_objection_to_non_execution_ruling_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art58_objection_to_non_execution_ruling_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art58_objection_to_non_execution_ruling_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art58_objection_to_non_execution_ruling_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art58_objection_to_non_execution_ruling_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art58_higher_court_ruling_on_reconsideration_of_execution_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art58_higher_court_ruling_on_reconsideration_of_execution_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art58_higher_court_ruling_on_reconsideration_of_execution_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art58_higher_court_ruling_on_reconsideration_of_execution_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art58_higher_court_ruling_on_reconsideration_of_execution_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "59",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art59_immediate_execution_application_in_emergency_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "59",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art59_immediate_execution_application_in_emergency_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "59",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art59_immediate_execution_application_in_emergency_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "59",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art59_immediate_execution_application_in_emergency_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "59",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art59_immediate_execution_application_in_emergency_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "59",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art59_execution_within_five_days_after_presidential_approval_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "59",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art59_execution_within_five_days_after_presidential_approval_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "59",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art59_execution_within_five_days_after_presidential_approval_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "59",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art59_execution_within_five_days_after_presidential_approval_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "59",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art59_execution_within_five_days_after_presidential_approval_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art60_no_application_fee_and_cost_borne_by_executee_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art60_no_application_fee_and_cost_borne_by_executee_components_distinct"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art60_no_application_fee_and_cost_borne_by_executee_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art60_no_application_fee_and_cost_borne_by_executee_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art60_deduction_of_costs_after_transfer_or_auction_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art60_deduction_of_costs_after_transfer_or_auction_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art60_deduction_of_costs_after_transfer_or_auction_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art60_deduction_of_costs_after_transfer_or_auction_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art60_deduction_of_costs_after_transfer_or_auction_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art60_auction_entrusted_according_to_auction_law_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art60_auction_entrusted_according_to_auction_law_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art60_auction_entrusted_according_to_auction_law_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art60_auction_entrusted_according_to_auction_law_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art60_auction_entrusted_according_to_auction_law_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art60_proceeds_to_treasury_and_no_interception_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art60_proceeds_to_treasury_and_no_interception_components_distinct"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art60_proceeds_to_treasury_and_no_interception_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art60_proceeds_to_treasury_and_no_interception_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art62_correction_and_sanction_for_enumerated_violations_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art62_correction_and_sanction_for_enumerated_violations_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art62_correction_and_sanction_for_enumerated_violations_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art62_correction_and_sanction_for_enumerated_violations_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art62_correction_and_sanction_for_enumerated_violations_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art63_recovery_and_sanction_for_interception_of_seized_property_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art63_recovery_and_sanction_for_interception_of_seized_property_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art63_recovery_and_sanction_for_interception_of_seized_property_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art63_appropriation_of_seized_property_by_staff_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art63_appropriation_of_seized_property_by_staff_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art63_appropriation_of_seized_property_by_staff_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art63_appropriation_of_seized_property_by_staff_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art64_sanction_for_seeking_gain_by_coercion_power_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art64_sanction_for_seeking_gain_by_coercion_power_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art64_sanction_for_seeking_gain_by_coercion_power_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art64_sanction_for_seeking_gain_by_coercion_power_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art64_sanction_for_seeking_gain_by_coercion_power_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art65_financial_institution_violations_sanction_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art65_financial_institution_violations_sanction_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art65_financial_institution_violations_sanction_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art65_financial_institution_violations_sanction_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art65_financial_institution_violations_sanction_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art66_wrong_account_transfer_double_fine_and_sanction_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art66_wrong_account_transfer_double_fine_and_sanction_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art66_wrong_account_transfer_double_fine_and_sanction_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art66_wrong_account_transfer_double_fine_and_sanction_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art66_instruction_to_wrong_account_sanction_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art66_instruction_to_wrong_account_sanction_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art66_instruction_to_wrong_account_sanction_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art66_instruction_to_wrong_account_sanction_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art66_instruction_to_wrong_account_sanction_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art67_court_illegal_enforcement_or_expanded_scope_sanction_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art67_court_illegal_enforcement_or_expanded_scope_sanction_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art67_court_illegal_enforcement_or_expanded_scope_sanction_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art67_court_illegal_enforcement_or_expanded_scope_sanction_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art67_court_illegal_enforcement_or_expanded_scope_sanction_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art68_compensation_for_loss_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art68_compensation_for_loss_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art68_compensation_for_loss_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art68_compensation_for_loss_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art68_compensation_for_loss_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art68_criminal_liability_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art68_criminal_liability_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art68_criminal_liability_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art68_criminal_liability_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art68_criminal_liability_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art69_working_day_definition_for_short_periods_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art69_working_day_definition_for_short_periods_established_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art69_working_day_definition_for_short_periods_negated_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art69_working_day_definition_for_short_periods_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art69_working_day_definition_for_short_periods_provision_article"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art70_authorised_organisation_application_of_agency_provisions_states"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art70_authorised_organisation_application_of_agency_provisions_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Enforcement.CourtEnforcementAndLiability.art70_authorised_organisation_application_of_agency_provisions_provision_article"
+  }
+]
