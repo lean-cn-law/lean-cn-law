@@ -34,8 +34,29 @@ open CnLaw.Semantics.Constitution.CongressVoting
 
 /-! ## 第62条第1—3项：立法及监督职权 -/
 
-/-- 此处识别本条明列的职权主体。第67条另行规定常委会的监督权；议案是否属于基本法律须另行认定。 -/
-@[legal_model] def legislativePowerHolder (_ : Function) : Option OrgId := some CongressPowers.current.expected.1
+open CnLaw.Syntax CnLaw.Objects
+/- 此处识别本条明列的职权主体。第67条另行规定常委会的监督权；议案是否属于基本法律须另行认定。 -/
+
+@[legal_auxiliary "The native authority supplies the actual legislative predicates"]
+def legislativeActionsFor
+    (authority : NumberedAuthority NKind ObjectId SourcePayloadBinding ObjectId) : List Function :=
+  authority.governedRows.flatMap fun (_, clauses) =>
+    clauses.flatMap fun clause => clause.actions.filterMap Function.ofObjectId
+
+@[legal_auxiliary "Project law-class pairs from the selected target of their own clause"]
+def basicLegislationFor
+    (authority : NumberedAuthority NKind ObjectId SourcePayloadBinding ObjectId) :
+    List (Function × BasicLawClass) :=
+  authority.governedRows.flatMap fun (_, clauses) =>
+    clauses.flatMap fun clause =>
+      let actions := (clause.actions.filterMap Function.ofObjectId).filter
+        (fun action => action == .enactBasicLaw || action == .amendBasicLaw)
+      (clause.targetIdentities.filterMap BasicLawClass.ofObjectId).flatMap fun category =>
+        actions.map (·, category)
+
+@[legal_model] def legislativePowerHolder (action : Function) : Option OrgId :=
+  let authority := (StateInstitution.powers.modelInEdition ⟨.amended2018, by decide⟩).expected
+  if (legislativeActionsFor authority).contains action then some authority.actor else none
 
 @[deprecated legislativePowerHolder (since := "2026-12-20"), legal_auxiliary "旧查询入口转发到正式条文派生模型"]
 abbrev holder : Function → Option OrgId := legislativePowerHolder

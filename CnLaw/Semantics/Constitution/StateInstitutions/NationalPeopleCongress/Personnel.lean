@@ -58,9 +58,35 @@ def officeUniverse : List Office :=
 theorem officeUniverse_complete (office : Office) : office ∈ officeUniverse := by
   cases office <;> decide
 
+open CnLaw.Syntax CnLaw.Objects
+
+/-- Legacy office vocabulary is a projection of each compiled clause.
+The nomination stays with its own clause, not the entire numbered item. -/
+@[legal_auxiliary "Project the selected office and nomination identities from the native model"]
+def selectionItemRoutesFor
+    (authority : NumberedAuthority NKind ObjectId SourcePayloadBinding ObjectId) : List (List Power) :=
+  authority.governedRows.filterMap fun (_, clauses) =>
+    let routes := clauses.flatMap fun clause =>
+      let nominees := clause.conditionIdentities.filterMap Nominator.ofObjectId
+      clause.actions.flatMap fun action =>
+        match Action.ofObjectId action with
+        | some .elect =>
+          if nominees.isEmpty then
+            (clause.targetIdentities.filterMap Office.ofObjectId).map
+              (fun office => ⟨authority.actor, .elect, office, none⟩)
+          else []
+        | some .decideNominee =>
+          match nominees with
+          | [nominator] =>
+            (clause.targetIdentities.filterMap Office.ofObjectId).map
+              (fun office => ⟨authority.actor, .decideNominee, office, some nominator⟩)
+          | _ => []
+        | _ => []
+    if routes.isEmpty then none else some routes
+
 @[legal_auxiliary "从正式条文树读取按印刷项分组的权能"]
 def selectionItemRoutes : List (List Power) :=
-  CongressPowers.current.expected.2.2.2.2.2.1
+  selectionItemRoutesFor (StateInstitution.powers.modelInEdition ⟨.amended2018, by decide⟩).expected
 
 @[legal_auxiliary "查询第六十二条 2018 年版的选择路线"]
 private def selectionRoutes : List Power := selectionItemRoutes.flatten

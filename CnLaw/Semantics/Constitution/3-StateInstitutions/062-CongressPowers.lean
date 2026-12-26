@@ -578,7 +578,7 @@ private def returns62 := article62.reviewProjection.sentences
       (groups.contains ["选举","国家监察委员会主任"] == (edition == .amended2018))
 
 private def powers62In (edition : Edition) :=
-  (powers.modelAt edition).bind fun model => CongressPowerSelection.derive model.expected
+  (powers.modelAt edition).map (·.expected)
 
 private def legacySelections62 :=
   [Personnel.selectionItem4.expected, Personnel.selectionItem5.expected, Personnel.selectionItem6.expected,
@@ -589,15 +589,23 @@ private def legacyListed62 :=
    ListedPowers.listedPairsItem12.expected, ListedPowers.listedPairsItem13.expected,
    ListedPowers.listedPairsItem14.expected, ListedPowers.listedPairsItem15.expected]
 
-#guard editions62.all fun edition => (powers62In edition).any fun (actor, mode, amendment, oversight, basicLegislation, selection, listed, residual, listedAt) =>
+#guard editions62.all fun edition => (powers62In edition).any fun authority =>
+  let actor := authority.actor
+  let mode := authority.mode
+  let actions := LegislativePowers.legislativeActionsFor authority
+  let basicLegislation := LegislativePowers.basicLegislationFor authority
+  let selection := Personnel.selectionItemRoutesFor authority
+  let listed := ListedPowers.listedItemRoutesFor authority
+  let residual := ListedPowers.residualBasesFor authority
+  let listedAt := ListedPowers.listedPowerFor authority
   let personnel := if edition == .amended2018 then legacySelections62
     else legacySelections62.take 3 ++ legacySelections62.drop 4
   actor == npcOrgId && mode == .power &&
-    [amendment] == LegislativePowers.constitutionalAmendmentPower.expected &&
-    [oversight] == LegislativePowers.superviseConstitutionImplementation.expected &&
+    actions.filter (· == .amendConstitution) == LegislativePowers.constitutionalAmendmentPower.expected &&
+    actions.filter (· == .superviseImplementation) == LegislativePowers.superviseConstitutionImplementation.expected &&
     basicLegislation == LegislativePowers.basicLegislationPowers.expected &&
     selection == personnel && listed == legacyListed62 &&
-    [residual] == ListedPowers.residualPowerScope.expected &&
+    residual == ListedPowers.residualPowerScope.expected &&
     [npcOrgId,npcscOrgId].all fun who =>
       (legacyListed62.flatten ++ [(ListedPowers.Action.change,ListedPowers.Subject.stateBudget),(ListedPowers.Action.approve,ListedPowers.Subject.standingCommitteeDecision)]).all
         fun (action, target) => [FactStatus.established,.negated,.undetermined].all fun status =>
@@ -667,7 +675,8 @@ private def actualClauses62 :
     military.map offices62 == [[⟨"cn.office.militaryChair"⟩], [⟨"cn.office.militaryMember"⟩]]
 
 -- 同项的两个分句有不同提名条件。第五项的主席／总理提名也不属于第六项。
-#guard editions62.all fun edition => (powers62In edition).any fun (_, _, _, _, _, selection, _, _, _) =>
+#guard editions62.all fun edition => (powers62In edition).any fun authority =>
+  let selection := Personnel.selectionItemRoutesFor authority
   match selection[1]?, selection[2]? with
   | some government, some [chair, member] =>
     let premierOnly := fun nominator : Personnel.Nominator =>
@@ -682,7 +691,8 @@ private def actualClauses62 :
   | _, _ => false
 
 -- 同一不适当判断只影响常委会决定，不扩张到预算。
-#guard editions62.all fun edition => (powers62In edition).any fun (_, _, _, _, _, _, _, _, listedAt) =>
+#guard editions62.all fun edition => (powers62In edition).any fun authority =>
+  let listedAt := ListedPowers.listedPowerFor authority
   [FactStatus.established,.negated,.undetermined].all fun status =>
     listedAt npcOrgId .change .standingCommitteeDecision status == status &&
       listedAt npcOrgId .approve .stateBudget status == .established

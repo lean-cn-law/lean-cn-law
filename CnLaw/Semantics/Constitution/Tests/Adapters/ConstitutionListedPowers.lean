@@ -41,12 +41,25 @@ private def listedPairsItemIndependentRows : List (List (Action × Subject)) :=
 
 @[legal_auxiliary "从正式条文树读取按印刷项分组的权能"]
 private def listedPairsItemRoutes : List (List (Action × Subject)) :=
-  CongressPowers.current.expected.2.2.2.2.2.2.1
+  listedItemRoutesFor CongressPowers.current.expected
+
+@[legal_auxiliary "Independently checked open-scope basis"]
+private def residualIndependentBases : List ResidualPowerBasis := [.highestStatePowerOrganMatter]
+
+@[legal_auxiliary "Project the open basis from the same selected authority"]
+private def residualActualBases : List ResidualPowerBasis :=
+  residualBasesFor CongressPowers.current.expected
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 900000 in
 @[legal_auxiliary "一次核对所有编号项的短语配对与正式句树"]
 private theorem listedPairsItemRowsMatch : listedPairsItemIndependentRows = listedPairsItemRoutes := by
+  decide +kernel
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 900000 in
+@[legal_auxiliary "Verify the open scope independently of the closed enumeration"]
+private theorem residualBasesMatch : residualIndependentBases = residualActualBases := by
   decide +kernel
 
 private def listedPairsItem10Reading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
@@ -156,8 +169,11 @@ private def listedPairsItem15Reading : CnLaw.Interpretation.Reading CnLaw.LawSou
   { relation := .authority, actor := "全国人民代表大会"
     prerequisites := [], decode := listedSentencePairs }
 
+/-- This test-only independent reference is checked against the native open
+scope by residualBasesMatch. Its text decoder must not re-evaluate the entire
+article to prove the same equality a second time. -/
 @[legal_model] def residualPowerScope : CnLaw.LegalModel (List ResidualPowerBasis) :=
-  ⟨residualPowerModelBinding.reading,[CongressPowers.current.expected.2.2.2.2.2.2.2.1]⟩
+  ⟨residualPowerModelBinding.reading,residualIndependentBases⟩
 
 @[legal_model] def residualPowerScopeMapping : CnLaw.LegalModel.EnumerationMapping residualPowerScope :=
   { entries := [("应当由最高国家权力机关行使的其他职权",[.highestStatePowerOrganMatter])] }

@@ -50,8 +50,7 @@ open CnLaw.Semantics.Constitution
 /-- 供既有 2018 年权限入口和独立抽取对照读取的同一棵树。 -/
 @[legal_model, deprecated "Read powers from the Article 62 tree in the requested edition." (since := "2026-12-20")]
 def current :=
-  let model := StateInstitution.powers.modelInEdition ⟨.amended2018, by decide⟩
-  CnLaw.LegalModel.mk model.reading ((CongressPowerSelection.derive model.expected).get (by decide +kernel))
+  StateInstitution.powers.modelInEdition ⟨.amended2018, by decide⟩
 
 end CnLaw.Semantics.Constitution.CongressPowers
 
