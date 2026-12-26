@@ -1,0 +1,1514 @@
+[
+  {
+    "law_id": "cn_04_069",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art2_scope_and_referral_to_other_laws_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art2_scope_and_referral_to_other_laws_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art2_scope_and_referral_to_other_laws_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art2_scope_and_referral_to_other_laws_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art2_scope_and_referral_to_other_laws_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art2_vaccine_definition_and_classification_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art2_vaccine_definition_and_classification_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art2_vaccine_definition_and_classification_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art2_vaccine_definition_and_classification_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art2_vaccine_definition_and_classification_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art5_holder_whole_lifecycle_quality_management_duty_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art5_holder_whole_lifecycle_quality_management_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art5_holder_whole_lifecycle_quality_management_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art5_holder_whole_lifecycle_quality_management_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art5_holder_whole_lifecycle_quality_management_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art5_process_information_truthfulness_and_traceability_duty_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art5_process_information_truthfulness_and_traceability_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art5_process_information_truthfulness_and_traceability_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art5_process_information_truthfulness_and_traceability_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art5_process_information_truthfulness_and_traceability_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art6_resident_right_to_immunisation_programme_vaccination_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art6_resident_right_to_immunisation_programme_vaccination_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art6_resident_right_to_immunisation_programme_vaccination_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art6_resident_right_to_immunisation_programme_vaccination_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art6_resident_right_to_immunisation_programme_vaccination_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art6_resident_duty_to_receive_immunisation_programme_vaccination_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art6_resident_duty_to_receive_immunisation_programme_vaccination_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art6_resident_duty_to_receive_immunisation_programme_vaccination_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art6_resident_duty_to_receive_immunisation_programme_vaccination_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art6_resident_duty_to_receive_immunisation_programme_vaccination_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art6_government_free_provision_duty_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art6_government_free_provision_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art6_government_free_provision_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art6_government_free_provision_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art6_government_free_provision_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art6_government_safeguard_for_school_age_children_vaccination_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art6_government_safeguard_for_school_age_children_vaccination_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art6_government_safeguard_for_school_age_children_vaccination_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art6_government_safeguard_for_school_age_children_vaccination_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art6_government_safeguard_for_school_age_children_vaccination_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art6_guardian_ensure_timely_vaccination_duty_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art6_guardian_ensure_timely_vaccination_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art6_guardian_ensure_timely_vaccination_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art6_guardian_ensure_timely_vaccination_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art6_guardian_ensure_timely_vaccination_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art7_government_planning_and_supervision_capacity_duty_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art7_government_planning_and_supervision_capacity_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art7_government_planning_and_supervision_capacity_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art7_government_planning_and_supervision_capacity_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art7_government_planning_and_supervision_capacity_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art7_local_government_unified_leadership_duty_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art7_local_government_unified_leadership_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art7_local_government_unified_leadership_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art7_local_government_unified_leadership_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art7_local_government_unified_leadership_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_state_council_drug_administration_national_supervision_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_state_council_drug_administration_national_supervision_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_state_council_drug_administration_national_supervision_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_state_council_drug_administration_national_supervision_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_state_council_drug_administration_national_supervision_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_state_council_health_authority_national_vaccination_supervision_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_state_council_health_authority_national_vaccination_supervision_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_state_council_health_authority_national_vaccination_supervision_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_state_council_health_authority_national_vaccination_supervision_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_state_council_health_authority_national_vaccination_supervision_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_other_state_council_departments_within_mandate_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_other_state_council_departments_within_mandate_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_other_state_council_departments_within_mandate_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_other_state_council_departments_within_mandate_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_other_state_council_departments_within_mandate_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_provincial_drug_administration_regional_supervision_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_provincial_drug_administration_regional_supervision_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_provincial_drug_administration_regional_supervision_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_provincial_drug_administration_regional_supervision_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_provincial_drug_administration_regional_supervision_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_city_county_drug_administration_regional_supervision_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_city_county_drug_administration_regional_supervision_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_city_county_drug_administration_regional_supervision_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_city_county_drug_administration_regional_supervision_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_city_county_drug_administration_regional_supervision_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_local_health_authority_regional_vaccination_supervision_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_local_health_authority_regional_vaccination_supervision_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_local_health_authority_regional_vaccination_supervision_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_local_health_authority_regional_vaccination_supervision_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_local_health_authority_regional_vaccination_supervision_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_other_local_departments_within_mandate_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_other_local_departments_within_mandate_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_other_local_departments_within_mandate_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_other_local_departments_within_mandate_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art8_other_local_departments_within_mandate_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art9_departmental_coordination_mechanism_duty_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art9_departmental_coordination_mechanism_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art9_departmental_coordination_mechanism_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art9_departmental_coordination_mechanism_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art9_departmental_coordination_mechanism_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art10_unified_traceability_standards_and_platform_duty_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art10_unified_traceability_standards_and_platform_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art10_unified_traceability_standards_and_platform_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art10_unified_traceability_standards_and_platform_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art10_unified_traceability_standards_and_platform_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art10_holder_traceability_system_duty_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art10_holder_traceability_system_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art10_holder_traceability_system_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art10_holder_traceability_system_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art10_holder_traceability_system_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art10_disease_control_and_vaccination_unit_record_and_provide_duty_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art10_disease_control_and_vaccination_unit_record_and_provide_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art10_disease_control_and_vaccination_unit_record_and_provide_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art10_disease_control_and_vaccination_unit_record_and_provide_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art10_disease_control_and_vaccination_unit_record_and_provide_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art11_biosafety_management_duty_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art11_biosafety_management_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art11_biosafety_management_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art11_biosafety_management_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art11_biosafety_management_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art11_strain_history_and_archive_duty_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art11_strain_history_and_archive_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art11_strain_history_and_archive_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art11_strain_history_and_archive_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art11_strain_history_and_archive_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art11_unknown_source_use_prohibition_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art11_unknown_source_use_prohibition_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art11_unknown_source_use_prohibition_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art11_unknown_source_use_prohibition_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art11_unknown_source_use_prohibition_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art12_public_education_and_awareness_duty_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art12_public_education_and_awareness_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art12_public_education_and_awareness_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art12_public_education_and_awareness_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art12_public_education_and_awareness_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art12_media_public_interest_publicity_and_oversight_duty_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art12_media_public_interest_publicity_and_oversight_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art12_media_public_interest_publicity_and_oversight_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art12_media_public_interest_publicity_and_oversight_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art12_media_public_interest_publicity_and_oversight_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art12_comprehensive_scientific_objective_fair_reporting_duty_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art12_comprehensive_scientific_objective_fair_reporting_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art12_comprehensive_scientific_objective_fair_reporting_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art12_comprehensive_scientific_objective_fair_reporting_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art12_comprehensive_scientific_objective_fair_reporting_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art13_industry_association_self_regulation_duty_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art13_industry_association_self_regulation_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art13_industry_association_self_regulation_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art13_industry_association_self_regulation_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art13_industry_association_self_regulation_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art14_state_research_planning_and_funding_duty_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art14_state_research_planning_and_funding_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art14_state_research_planning_and_funding_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art14_state_research_planning_and_funding_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art14_state_research_planning_and_funding_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art14_joint_research_on_urgent_vaccines_duty_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art14_joint_research_on_urgent_vaccines_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art14_joint_research_on_urgent_vaccines_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art14_joint_research_on_urgent_vaccines_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art14_joint_research_on_urgent_vaccines_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art16_clinical_trial_approval_gate_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art16_clinical_trial_approval_gate_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art16_clinical_trial_approval_gate_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art16_clinical_trial_approval_gate_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art16_clinical_trial_approval_gate_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art16_qualified_institution_implementation_or_organisation_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art16_qualified_institution_implementation_or_organisation_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art16_qualified_institution_implementation_or_organisation_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art16_qualified_institution_implementation_or_organisation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art16_qualified_institution_implementation_or_organisation_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art17_sponsor_protocol_and_safety_monitoring_duty_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art17_sponsor_protocol_and_safety_monitoring_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art17_sponsor_protocol_and_safety_monitoring_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art17_sponsor_protocol_and_safety_monitoring_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art17_sponsor_protocol_and_safety_monitoring_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art18_subject_written_informed_consent_duty_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art18_subject_written_informed_consent_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art18_subject_written_informed_consent_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art18_subject_written_informed_consent_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art18_subject_written_informed_consent_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art18_guardian_consent_for_incapacitated_subject_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art18_guardian_consent_for_incapacitated_subject_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art18_guardian_consent_for_incapacitated_subject_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art18_guardian_consent_for_incapacitated_subject_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art18_guardian_consent_for_incapacitated_subject_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art18_subject_and_guardian_consent_for_limited_capacity_subject_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art18_subject_and_guardian_consent_for_limited_capacity_subject_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art18_subject_and_guardian_consent_for_limited_capacity_subject_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art18_subject_and_guardian_consent_for_limited_capacity_subject_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art18_subject_and_guardian_consent_for_limited_capacity_subject_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art19_marketing_approval_and_registration_certificate_gate_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art19_marketing_approval_and_registration_certificate_gate_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art19_marketing_approval_and_registration_certificate_gate_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art19_marketing_approval_and_registration_certificate_gate_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art19_marketing_approval_and_registration_certificate_gate_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art19_priority_review_for_urgent_or_innovative_vaccines_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art19_priority_review_for_urgent_or_innovative_vaccines_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art19_priority_review_for_urgent_or_innovative_vaccines_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art19_priority_review_for_urgent_or_innovative_vaccines_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art19_priority_review_for_urgent_or_innovative_vaccines_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art20_conditional_approval_authorisation_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art20_conditional_approval_authorisation_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art20_conditional_approval_authorisation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art20_conditional_approval_authorisation_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art20_emergency_use_authorisation_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art20_emergency_use_authorisation_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art20_emergency_use_authorisation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art20_emergency_use_authorisation_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art21_approval_of_process_quality_standard_and_label_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art21_approval_of_process_quality_standard_and_label_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art21_approval_of_process_quality_standard_and_label_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art21_approval_of_process_quality_standard_and_label_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art21_approval_of_process_quality_standard_and_label_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art21_website_publication_of_label_duty_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art21_website_publication_of_label_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art21_website_publication_of_label_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art21_website_publication_of_label_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art21_website_publication_of_label_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art22_production_licence_approval_gate_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art22_production_licence_approval_gate_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art22_production_licence_approval_gate_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art22_production_licence_approval_gate_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art22_production_licence_approval_gate_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art22_additional_production_conditions_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art22_additional_production_conditions_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art22_additional_production_conditions_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art22_additional_production_conditions_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art22_additional_production_conditions_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art22_entrusted_production_approval_and_compliance_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art22_entrusted_production_approval_and_compliance_components_distinct"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art22_entrusted_production_approval_and_compliance_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art22_entrusted_production_approval_and_compliance_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art23_key_personnel_qualification_duty_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art23_key_personnel_qualification_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art23_key_personnel_qualification_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art23_key_personnel_qualification_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art23_key_personnel_qualification_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art23_training_assessment_and_change_reporting_duty_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art23_training_assessment_and_change_reporting_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art23_training_assessment_and_change_reporting_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art23_training_assessment_and_change_reporting_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art23_training_assessment_and_change_reporting_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art24_production_and_inspection_according_to_approved_process_duty_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art24_production_and_inspection_according_to_approved_process_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art24_production_and_inspection_according_to_approved_process_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art24_production_and_inspection_according_to_approved_process_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art24_production_and_inspection_according_to_approved_process_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art24_holder_review_and_inspection_duty_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art24_holder_review_and_inspection_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art24_holder_review_and_inspection_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art24_holder_review_and_inspection_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art24_holder_review_and_inspection_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art25_production_quality_management_system_and_data_record_duty_states"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art25_production_quality_management_system_and_data_record_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art25_production_quality_management_system_and_data_record_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art25_production_quality_management_system_and_data_record_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration",
+    "theorem": "CnLaw.Semantics.Administrative.VaccineAdministration.GeneralAndRegistration.art25_production_quality_management_system_and_data_record_duty_provision_article"
+  }
+]
