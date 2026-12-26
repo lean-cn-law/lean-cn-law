@@ -1,8 +1,13 @@
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CongressPowerSelection
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«059-CongressComposition»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«061-CongressSessions»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«065-StandingCommitteeComposition»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.LegalModel.Attributes
-import CnLaw.Kernel.TimePeriod
-import CnLaw.Semantics.Shared.QuantityCriteria
+import CnLaw.Kernel.Temporal.TimePeriod
+import CnLaw.Kernel.Quantitative.QuantityCriteria
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 
 /-!
@@ -20,6 +25,35 @@ import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 模型的布尔参数表示已经核定的事件与事实，缺日期使用 Option，未知事实不以猜测补齐。
 全称定理刻画延期门槛、临时召集代表提议条件；边界算例说明恰达比例和低于比例的区别，而非证明某次会议程序合法。
 -/
+namespace CnLaw.Semantics.Constitution.CongressComposition
+
+/-- The two separate matters reserved by Article 59. -/
+@[legal_model, legal_non_action, deprecated "Compatibility vocabulary only. Use the source node model." (since := "2026-12-21")] inductive ReservedElectionMatter where
+  | deputyNumbers | selectionMethod
+  deriving DecidableEq
+
+end CnLaw.Semantics.Constitution.CongressComposition
+
+namespace CnLaw.Semantics.Constitution.StandingCommitteeComposition
+
+/-- A representation assessment checks the standard named by the source. -/
+@[legal_model, legal_non_action, deprecated "Compatibility vocabulary only. Use the source node model." (since := "2026-12-21")] inductive RepresentationStandard where
+  | eachMinority | appropriateness
+  deriving DecidableEq
+
+end CnLaw.Semantics.Constitution.StandingCommitteeComposition
+
+namespace CnLaw.Semantics.Constitution.CongressPowers
+
+open CnLaw.Semantics.Constitution
+
+/-- 供既有 2018 年权限入口和独立抽取对照读取的同一棵树。 -/
+@[legal_model, deprecated "Read powers from the Article 62 tree in the requested edition." (since := "2026-12-20")]
+def current :=
+  StateInstitution.powers.modelInEdition ⟨.amended2018, by decide⟩
+
+end CnLaw.Semantics.Constitution.CongressPowers
+
 namespace CnLaw.Semantics.Constitution.Congress
 
 open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
@@ -28,43 +62,47 @@ open CnLaw.Semantics.ComparisonConditions CnLaw.TimePeriod
 /-! ## 共用类型（非独立法律判断） -/
 
 /-- 第59条第一款列举的代表选出单位。代表具体名额、选举资格与程序另依法律确定。 -/
-@[legal_model, legal_non_action] inductive ElectingUnit where
+@[legal_model, legal_non_action, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] inductive ElectingUnit where
   | province | autonomousRegion | municipality | specialAdministrativeRegion | armedForces
   deriving DecidableEq, Repr
 
+attribute [deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] ElectingUnit.province ElectingUnit.autonomousRegion ElectingUnit.municipality ElectingUnit.specialAdministrativeRegion ElectingUnit.armedForces
+
 /-- 主持全国人大代表选举、召集会议、选举国家监察委员会主任的机关。 -/
-@[legal_model, legal_action] inductive Function where
+@[legal_model, legal_action, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] inductive Function where
   | presideDeputyElection | conveneSession | electSessionPresidium | electSupervisionDirector
   deriving DecidableEq, Repr
+
+attribute [deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] Function.presideDeputyElection Function.conveneSession Function.electSessionPresidium Function.electSupervisionDirector
 
 /-! ## 第59条第一款：代表选出单位及少数民族适当名额 -/
 
 
 /-- 仅保留第59条第一款五类选出代表的单位，其全国代表名额、实际选出及相关选举资格另行核对。 -/
-@[legal_model] def electingUnits : List ElectingUnit :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def electingUnits : List ElectingUnit :=
   [.province, .autonomousRegion, .municipality, .specialAdministrativeRegion, .armedForces]
 
 /-- 第59条第一款第二句。调用方提供全部少数民族及对每一民族的外部认定；缺证时保留待定。
 Group 由调用者表示需要考察的少数民族群体；全称要求每个群组获外部适当性认定。模型未确定具体名额，空群组输入也不证明现实代表性完备。 -/
-@[legal_model] def minorityRepresentationSupported {Group : Type} (assessment : Group → FactStatus) : Prop :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def minorityRepresentationSupported {Group : Type} (assessment : Group → FactStatus) : Prop :=
   ∀ group, assessment group = .established
 
 
-def electingUnitsReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
+@[deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def electingUnitsReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := (constitutionFamily.source .amended2018 (.ordinary 59) "1" "全国人民代表大会由省、自治区、直辖市、特别行政区和军队选出的代表组成。各少数民族都应当有适当名额的代表。")
   methods := [.literal]
   conclusion := "列举的单位分别为省、自治区、直辖市、特别行政区和军队。"
   scopeNote := "仅确定代表选出单位种类，不决定详细名额、资格和选举程序。"
 
-@[legal_model] def electingUnitsModelBinding :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def electingUnitsModelBinding :=
   CnLaw.LegalModel.mk electingUnitsReading (electingUnits)
 
-@[legal_model] def electingUnitMapping : CnLaw.LegalModel.EnumerationMapping electingUnitsModelBinding :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def electingUnitMapping : CnLaw.LegalModel.EnumerationMapping electingUnitsModelBinding :=
   { entries := [("省",[.province]), ("自治区",[.autonomousRegion]), ("直辖市",[.municipality]), ("特别行政区",[.specialAdministrativeRegion]), ("军队",[.armedForces])] }
 
 
 /-- 文义与体系解释：法定最低线不等同于开放的适当性判断。 -/
-def minorityRepresentationReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
+@[deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def minorityRepresentationReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := (constitutionFamily.source .amended2018 (.ordinary 59) "1" "各少数民族都应当有适当名额的代表。")
   methods := [.literal,.systematic]
   conclusion := "适当名额是开放要求；配套法的有条件最低线不能单独推出总体适当。"
@@ -76,15 +114,15 @@ def minorityRepresentationReading : CnLaw.Interpretation.Reading CnLaw.LawSource
 
 /-- 公共数量机制只核对人数、单位和口径，并消费针对该人数的外部认定。
 本条不由最低一席推出适当，也不在这里自行给“适当”确定统一人数。 -/
-@[legal_model] def minoritySeatCriterion : CnLaw.LegalModel (QuantityCriterion (Option CnLaw.Semantics.ComparisonConditions.QuantityFinding)) :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def minoritySeatCriterion : CnLaw.LegalModel (QuantityCriterion (Option CnLaw.Semantics.ComparisonConditions.QuantityFinding)) :=
   ⟨minorityRepresentationReading,
     .qualitative .count ⟨"本民族全国人大代表名额", "按本条适用解释核定的代表人数"⟩ reportedQuantity⟩
 
-@[legal_model] def minoritySeatAssessment (sample : QuantitySample)
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def minoritySeatAssessment (sample : QuantitySample)
     (finding : Option CnLaw.Semantics.ComparisonConditions.QuantityFinding) : FactStatus :=
   assessQuantity (some minoritySeatCriterion.expected) sample finding
 
-@[legal_model] def minoritySeatAssessmentBinding :
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def minoritySeatAssessmentBinding :
     CnLaw.LegalModel (QuantitySample → Option CnLaw.Semantics.ComparisonConditions.QuantityFinding → FactStatus) :=
   ⟨minorityRepresentationReading,minoritySeatAssessment⟩
 
@@ -98,7 +136,7 @@ example (sample : QuantitySample) : minoritySeatAssessment sample none = .undete
     simp [h]
 
 /-- 用单一抽象群组检查本条认定接口，不预设现实群组名册或适当名额。 -/
-@[legal_model] def minorityRepresentationBinding : CnLaw.LegalModel (FactStatus → Prop) :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def minorityRepresentationBinding : CnLaw.LegalModel (FactStatus → Prop) :=
   ⟨minorityRepresentationReading, fun assessment => minorityRepresentationSupported (fun _ : _root_.Unit => assessment)⟩
 
 /-! ### 模型回归 -/
@@ -113,26 +151,33 @@ example : ¬ minorityRepresentationSupported (fun _ : _root_.Unit => .undetermin
 /-! ## 第59条第二款、第61条第一二款、第62条第七项：共同机关职权模型 -/
 
 
+@[legal_auxiliary "由第62条共同主体节点读取既有的监察委主任选举机关"]
+private def supervisionDirectorElector : Option OrgId :=
+  match StateInstitution.powers.congress with
+  | .organization actor => some actor
+  | _ => none
+
 /-- 将各条明示动作映射至承担机关：代表选举主持与会议召集归常委会，主席团和国家监察委员会主任选举归全国人大。 -/
-@[legal_model] def Function.holder : Function → OrgId
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def Function.holder : Function → OrgId
   | .presideDeputyElection | .conveneSession => npcscOrgId
-  | .electSessionPresidium | .electSupervisionDirector => npcOrgId
+  | .electSessionPresidium => npcOrgId
+  | .electSupervisionDirector => supervisionDirectorElector.get (by decide)
 
 
-def institutionFunctionsReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
+@[deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def institutionFunctionsReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := (constitutionFamily.source .amended2018 (.ordinary 59) "2" "全国人民代表大会代表的选举由全国人民代表大会常务委员会主持。")
   methods := [.literal]
   conclusion := "常委会主持代表选举、召集全国人大会议；全国人大选举主席团和国家监察委员会主任。"
   scopeNote := "分别限于各条明列的行为和机关，不推定相同机关拥有其他职权。"
   supporting := [⟨(constitutionFamily.source .amended2018 (.ordinary 61) "1" "全国人民代表大会会议每年举行一次，由全国人民代表大会常务委员会召集。如果全国人民代表大会常务委员会认为必要，或者有五分之一以上的全国人民代表大会代表提议，可以临时召集全国人民代表大会会议。"),.relatedProvision,"会议召集主体。"⟩, ⟨(constitutionFamily.source .amended2018 (.ordinary 61) "2" "全国人民代表大会举行会议的时候，选举主席团主持会议。"),.relatedProvision,"主席团选举。"⟩, ⟨(constitutionFamily.source .amended2018 (.ordinary 62) "1.7" "（七）选举国家监察委员会主任；"),.relatedProvision,"国家监察委员会主任选举。"⟩]
 
-@[legal_model] def institutionFunctionsModelBinding :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def institutionFunctionsModelBinding :=
   CnLaw.LegalModel.mk institutionFunctionsReading (Function.holder)
 
-@[legal_model] def institutionFunctions : CnLaw.LegalModel (List Function) :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def institutionFunctions : CnLaw.LegalModel (List Function) :=
   CnLaw.LegalModel.mk institutionFunctionsReading [.presideDeputyElection,.conveneSession,.electSessionPresidium,.electSupervisionDirector]
 
-@[legal_model] def institutionFunctionMapping : CnLaw.LegalModel.EnumerationMapping institutionFunctions :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def institutionFunctionMapping : CnLaw.LegalModel.EnumerationMapping institutionFunctions :=
   { entries := [("代表的选举由全国人民代表大会常务委员会主持",[.presideDeputyElection]), ("全国人民代表大会常务委员会召集",[.conveneSession]), ("选举主席团主持会议",[.electSessionPresidium]), ("选举国家监察委员会主任",[.electSupervisionDirector])] }
 
 
@@ -147,16 +192,16 @@ example : Function.electSupervisionDirector.holder = npcOrgId := rfl
 
 
 /-- 第60条第一款的通常届期，以年计。第二款的非常情况延任见下文。 -/
-@[legal_model] def ordinaryTermYears : Nat := 5
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def ordinaryTermYears : Nat := 5
 
 
-def congressTermReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
+@[deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def congressTermReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := (constitutionFamily.source .amended2018 (.ordinary 60) "1" "全国人民代表大会每届任期五年。")
   methods := [.literal]
   conclusion := "全国人大通常每届任期五年。"
   scopeNote := "届期长度，不断言实际起止日或排除法定延长。"
 
-@[legal_model] def congressTermModelBinding :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def congressTermModelBinding :=
   CnLaw.LegalModel.mk congressTermReading (ordinaryTermYears)
 
 /-! ### 模型回归 -/
@@ -169,30 +214,30 @@ example : ordinaryTermYears = 5 := rfl
 
 /-- 第60条第二款通常选举。届满日和选举完成日由调用方提供。模型从届满日倒推两个日历月，遇月末截取，含截止日。
 expiry 为本届届满日期，completed 为下届选举完成日；从届满倒推两个公历月，月末截取是显式计算约定。非法日期返回 none。 -/
-@[legal_model] def ordinaryElectionTimely (expiry completed : Ymd) : Option Bool := do
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def ordinaryElectionTimely (expiry completed : Ymd) : Option Bool := do
   let cutoff ← expiry.subMonthsClamped? 2
   guard completed.valid
   return completed.le cutoff
 
 /-- 赞成票以全体常委会组成人员为分母，包括未出席者。 -/
-@[legal_model] def extensionVoteBound (members : Nat) : Bound :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def extensionVoteBound (members : Nat) : Bound :=
   ⟨.ge, 2 * members, .count, ⟨"常委会全体组成人员", "赞成票乘三与全体人数乘二比较"⟩⟩
 
 /-- 推迟选举并延长本届任期的事实条件是非常情况确实导致选举无法进行。
 exceptionPreventsElection 表示非常情况已导致不能选举；yes 和 members 分别为赞成票及全体组成人员，先检查正分母及合法票数，再按三比二整数交叉相乘计算。 -/
-@[legal_model] def mayExtendTerm (actor : OrgId) (exceptionPreventsElection : Bool) (yes members : Nat) : Bool :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def mayExtendTerm (actor : OrgId) (exceptionPreventsElection : Bool) (yes members : Nat) : Bool :=
   actor == npcscOrgId && exceptionPreventsElection && members > 0 && yes ≤ members &&
     (extensionVoteBound members).holds (3 * yes)
 
 /-- 日期计算约定：不计非常情况结束当天，一年期限末日计入，遇月末按日历截取。节假日顺延与非常情况何时结束另行判断。
 ended 是非常情况结束日，elected 是选举完成日；排除结束当日，包含一年届满日，采用公历同日截取规则。无有效日期返回 none。 -/
-@[legal_model] def electionAfterEmergency (ended elected : Ymd) : Option Bool := do
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def electionAfterEmergency (ended elected : Ymd) : Option Bool := do
   let deadline ← ended.addYearsClamped? 1
   guard elected.valid
   return ended.lt elected && elected.le deadline
 
 
-def ordinaryElectionReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
+@[deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def ordinaryElectionReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := (constitutionFamily.source .amended2018 (.ordinary 60) "2" "全国人民代表大会任期届满的两个月以前，全国人民代表大会常务委员会必须完成下届全国人民代表大会代表的选举。")
   methods := [.literal]
   conclusion := "下届代表选举须在本届届满两个月以前完成；期限含截止日，按日历月而非固定天数。"
@@ -200,11 +245,11 @@ def ordinaryElectionReading : CnLaw.Interpretation.Reading CnLaw.LawSource.Sourc
   assumptions := ["由届满日倒推两个月，月末截取；其他日历调整未作判断。"]
   externalFacts := ["实际届满日和选举完成日。"]
 
-@[legal_model] def ordinaryElectionBinding : CnLaw.LegalModel (Ymd → Ymd → Option Bool) :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def ordinaryElectionBinding : CnLaw.LegalModel (Ymd → Ymd → Option Bool) :=
   ⟨ordinaryElectionReading, ordinaryElectionTimely⟩
 
 
-def extensionVoteReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
+@[deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def extensionVoteReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := (constitutionFamily.source .amended2018 (.ordinary 60) "2" "全国人民代表大会任期届满的两个月以前，全国人民代表大会常务委员会必须完成下届全国人民代表大会代表的选举。如果遇到不能进行选举的非常情况，由全国人民代表大会常务委员会以全体组成人员的三分之二以上的多数通过，可以推迟选举，延长本届全国人民代表大会的任期。在非常情况结束后一年内，必须完成下届全国人民代表大会代表的选举。")
   methods := [.literal]
   conclusion := "非常情况导致选举不能进行、常委会全体成员三分之二以上通过时，才可推迟选举并延长届期。"
@@ -212,10 +257,10 @@ def extensionVoteReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceTe
   externalFacts := ["非常情况确实阻止选举；全体成员数及实际赞成票。"]
   assumptions := ["人数为正且赞成数不超过全体；以交叉相乘精确比较。"]
 
-@[legal_model] def extensionVoteModelBinding :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def extensionVoteModelBinding :=
   CnLaw.LegalModel.mk extensionVoteReading ((extensionVoteBound, mayExtendTerm))
 
-def electionAfterEmergencyReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
+@[deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def electionAfterEmergencyReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := extensionVoteReading.source
   methods := [.literal]
   conclusion := "在非常情况结束后一年内必须完成下届代表选举。"
@@ -223,11 +268,11 @@ def electionAfterEmergencyReading : CnLaw.Interpretation.Reading CnLaw.LawSource
   assumptions := ["不计结束当天，一年期限末日计入，月末截取；未判断节假日顺延。"]
   externalFacts := ["非常情况实际结束日及选举完成日。"]
 
-@[legal_model] def electionAfterEmergencyModelBinding :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def electionAfterEmergencyModelBinding :=
   CnLaw.LegalModel.mk electionAfterEmergencyReading (electionAfterEmergency)
 
 /-- 对任意机关、事实布尔值及票数展开延任判断，证明它与机关正确、确实不能选举、计数有效及三比二不等式等价。 -/
-theorem mayExtendTerm_iff (actor : OrgId) (blocked : Bool) (yes members : Nat) :
+@[deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] theorem mayExtendTerm_iff (actor : OrgId) (blocked : Bool) (yes members : Nat) :
     mayExtendTerm actor blocked yes members = true ↔
       actor = npcscOrgId ∧ blocked = true ∧ 0 < members ∧ yes ≤ members ∧ 2 * members ≤ 3 * yes := by
   simp [mayExtendTerm, extensionVoteBound, Bound.holds, and_assoc]
@@ -263,10 +308,10 @@ example : electionAfterEmergency ⟨2024,2,29⟩ ⟨2024,2,29⟩ = some false �
 
 /-- 第61条第一、二款的两条临时召集路径。输入人数为已核定的全体代表数及提议人数。
 本谓词只确认召集条件，不断言会议已经召开。 -/
-@[legal_model] def extraordinaryGround (committeeDeemsNecessary : Bool) (proposers total : Nat) : Prop :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def extraordinaryGround (committeeDeemsNecessary : Bool) (proposers total : Nat) : Prop :=
   committeeDeemsNecessary = true ∨ (0 < total ∧ proposers ≤ total ∧ total ≤ 5 * proposers)
 
-def extraordinarySessionReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
+@[deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def extraordinarySessionReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := (constitutionFamily.source .amended2018 (.ordinary 61) "1" "全国人民代表大会会议每年举行一次，由全国人民代表大会常务委员会召集。如果全国人民代表大会常务委员会认为必要，或者有五分之一以上的全国人民代表大会代表提议，可以临时召集全国人民代表大会会议。")
   methods := [.literal]
   conclusion := "常委会认为必要或五分之一以上代表提议，任一路径均可触发临时召集。"
@@ -274,11 +319,11 @@ def extraordinarySessionReading : CnLaw.Interpretation.Reading CnLaw.LawSource.S
   assumptions := ["代表数为正数，提议人数不超过全体人数；用整数乘法表达五分之一以上。"]
   externalFacts := ["常委会必要性认定、实际代表人数及提议人数。"]
 
-@[legal_model] def extraordinarySessionModelBinding :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def extraordinarySessionModelBinding :=
   CnLaw.LegalModel.mk extraordinarySessionReading (extraordinaryGround)
 
 /-- 仅对常委会未提出时的代表比例路径化简，说明代表提议条件与相应整数不等式一致；不是临时会议已经召集的证明。 -/
-theorem proposalGround_iff (proposers total : Nat) :
+@[deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] theorem proposalGround_iff (proposers total : Nat) :
     extraordinaryGround false proposers total ↔
       0 < total ∧ proposers ≤ total ∧ total ≤ 5 * proposers := by
   simp [extraordinaryGround]
@@ -295,29 +340,29 @@ example : ¬ extraordinaryGround false 1 10 := by rw [proposalGround_iff]; decid
 
 /-- 第61条第二款。主席团须由正在举行会议的全国人大选出，主持本次会议。
 须由全国人大在举行本次会议时选出的主席团主持；三个输入条件均描述具体会议，而非一般主席团身份。 -/
-@[legal_model] def presidiumMayChair (elector : OrgId) (inSession electedForSession : Bool) : Bool :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def presidiumMayChair (elector : OrgId) (inSession electedForSession : Bool) : Bool :=
   elector == Function.electSessionPresidium.holder && inSession && electedForSession
 
-def presidiumReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
+@[deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def presidiumReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := (constitutionFamily.source .amended2018 (.ordinary 61) "2" "全国人民代表大会举行会议的时候，选举主席团主持会议。")
   methods := [.literal]
   conclusion := "举行会议时，由全国人大选举主席团主持该次会议。"
   scopeNote := "该次全国人大会议，不能外推到其他会议。"
   externalFacts := ["正在举行会议及主席团为本次会议而选出。"]
 
-@[legal_model] def presidiumModelBinding :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def presidiumModelBinding :=
   CnLaw.LegalModel.mk presidiumReading (presidiumMayChair)
 
 /-- 第61条所称主席团是该次会议选出的组织类别，而非跨会议同一具名机关。 -/
-@[legal_model] def presidiumType : OrgType := ⟨"prc.npc.session_presidium"⟩
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def presidiumType : OrgType := ⟨"prc.npc.session_presidium"⟩
 
-@[legal_model] def presidiumIdentity : CnLaw.LegalModel OrgType :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def presidiumIdentity : CnLaw.LegalModel OrgType :=
   ⟨{ source := presidiumModelBinding.reading.source
      methods := [.literal]
      conclusion := "全国人大举行会议时选举主席团主持该次会议。"
      scopeNote := "不同次会议的主席团不是凭名称认定的同一个实际组织。" }, presidiumType⟩
 
-@[legal_model, legal_organization] def presidiumNames : IdentityNames presidiumIdentity :=
+@[legal_model, legal_organization, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def presidiumNames : IdentityNames presidiumIdentity :=
   ⟨["主席团"], by decide, by decide, by decide, false, []⟩
 
 /-! ### 模型回归 -/
@@ -330,7 +375,7 @@ example : presidiumMayChair npcOrgId false true = false := by decide
 /-! ## 共享动作概念的本条解释适配
 只提供该法律语境下的动作词义成分，不改变主体、对象、程序及外部事实条件。 -/
 
-@[legal_model] def congressFunctionConcepts : CnLaw.LegalModel (Function → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def congressFunctionConcepts : CnLaw.LegalModel (Function → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
   CnLaw.LegalModel.mk institutionFunctionsReading
     (fun
       | .presideDeputyElection => [.preside,.elect]
@@ -346,7 +391,7 @@ example : presidiumMayChair npcOrgId false true = false := by decide
 open CnLaw.LegalModel
 open CnLaw.Semantics.Shared.ActionVocabulary (Action)
 
-@[norm_projection] def electingUnitsProjection : EnumerationProjection electingUnitsModelBinding :=
+@[norm_projection, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def electingUnitsProjection : EnumerationProjection electingUnitsModelBinding :=
   { relation := .composition, paragraphRelations := [.composition,.duty], actor := "全国人民代表大会"
     prerequisites := [], auditModelOmissions := true
     decode := fun text => do
@@ -359,17 +404,22 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
       return first ++ last }
 
 /-- 适当名额要求不是明确数量；每一少数民族均受要求约束。 -/
-@[legal_model, legal_non_action] inductive RepresentationStandard where
-  | eachMinority | appropriateness
-  deriving DecidableEq
+@[deprecated CnLaw.Semantics.Constitution.StandingCommitteeComposition.RepresentationStandard (since := "2026-12-21")]
+abbrev RepresentationStandard := CnLaw.Semantics.Constitution.StandingCommitteeComposition.RepresentationStandard
 
-@[legal_model] def minorityStandards : CnLaw.LegalModel (List RepresentationStandard) :=
+@[deprecated CnLaw.Semantics.Constitution.StandingCommitteeComposition.RepresentationStandard.eachMinority (since := "2026-12-21")]
+abbrev RepresentationStandard.eachMinority := CnLaw.Semantics.Constitution.StandingCommitteeComposition.RepresentationStandard.eachMinority
+
+@[deprecated CnLaw.Semantics.Constitution.StandingCommitteeComposition.RepresentationStandard.appropriateness (since := "2026-12-21")]
+abbrev RepresentationStandard.appropriateness := CnLaw.Semantics.Constitution.StandingCommitteeComposition.RepresentationStandard.appropriateness
+
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def minorityStandards : CnLaw.LegalModel (List RepresentationStandard) :=
   ⟨minorityRepresentationBinding.reading,[.eachMinority,.appropriateness]⟩
 
-@[legal_model] def minorityStandardsMapping : EnumerationMapping minorityStandards :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def minorityStandardsMapping : EnumerationMapping minorityStandards :=
   { entries := [("各少数民族都",[.eachMinority]),("应当有适当名额的代表",[.appropriateness])] }
 
-@[norm_projection] def minoritySubjectProjection : EnumerationProjection minorityStandards :=
+@[norm_projection, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def minoritySubjectProjection : EnumerationProjection minorityStandards :=
   { relation := .duty, focus := .subject "应当有适当名额的代表"
     prerequisites := []
     decode := fun text => do
@@ -377,13 +427,13 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
       let standard ← minorityStandardsMapping.decode "应当有适当名额的代表"
       return subject ++ standard }
 
-@[legal_model] def deputyElectionPresider : CnLaw.LegalModel (List Action) :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def deputyElectionPresider : CnLaw.LegalModel (List Action) :=
   ⟨institutionFunctionsModelBinding.reading,[.preside,.elect]⟩
 
-@[legal_model] def deputyElectionPresiderMapping : EnumerationMapping deputyElectionPresider :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def deputyElectionPresiderMapping : EnumerationMapping deputyElectionPresider :=
   { entries := [("代表的选举由全国人民代表大会常务委员会主持",[.preside,.elect])] }
 
-@[norm_projection] def deputyElectionPresiderProjection : EnumerationProjection deputyElectionPresider :=
+@[norm_projection, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def deputyElectionPresiderProjection : EnumerationProjection deputyElectionPresider :=
   { relation := .procedure,actor := "全国人民代表大会常务委员会"
     prerequisites := []
     decode := fun text => do
@@ -392,21 +442,26 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
 
 /-- 第59条第三款的法律保留是两个事项：代表名额与代表产生办法。
 不把法律保留本身当作已经给出人数、选举规则或机关的授权。 -/
-@[legal_model, legal_non_action] inductive ReservedElectionMatter where
-  | deputyNumbers | selectionMethod
-  deriving DecidableEq
+@[deprecated CnLaw.Semantics.Constitution.CongressComposition.ReservedElectionMatter (since := "2026-12-21")]
+abbrev ReservedElectionMatter := CnLaw.Semantics.Constitution.CongressComposition.ReservedElectionMatter
 
-@[legal_model] def reservedElectionMatters : CnLaw.LegalModel (List ReservedElectionMatter) :=
+@[deprecated CnLaw.Semantics.Constitution.CongressComposition.ReservedElectionMatter.deputyNumbers (since := "2026-12-21")]
+abbrev ReservedElectionMatter.deputyNumbers := CnLaw.Semantics.Constitution.CongressComposition.ReservedElectionMatter.deputyNumbers
+
+@[deprecated CnLaw.Semantics.Constitution.CongressComposition.ReservedElectionMatter.selectionMethod (since := "2026-12-21")]
+abbrev ReservedElectionMatter.selectionMethod := CnLaw.Semantics.Constitution.CongressComposition.ReservedElectionMatter.selectionMethod
+
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def reservedElectionMatters : CnLaw.LegalModel (List ReservedElectionMatter) :=
   ⟨{ source := constitutionFamily.source .amended2018 (.ordinary 59) "3" "全国人民代表大会代表名额和代表产生办法由法律规定。"
      methods := [.literal]
      conclusion := "代表名额和代表产生办法均由法律规定。"
      scopeNote := "具体人数和产生方式另依适用法律，不由本条决定。" },
     [.deputyNumbers,.selectionMethod]⟩
 
-@[legal_model] def reservedElectionMattersMapping : EnumerationMapping reservedElectionMatters :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def reservedElectionMattersMapping : EnumerationMapping reservedElectionMatters :=
   { entries := [("代表名额",[.deputyNumbers]),("代表产生办法",[.selectionMethod])] }
 
-@[norm_projection] def reservedElectionMattersProjection : EnumerationProjection reservedElectionMatters :=
+@[norm_projection, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def reservedElectionMattersProjection : EnumerationProjection reservedElectionMatters :=
   { relation := .other, actor := "法律"
     prerequisites := [], auditModelOmissions := true
     decode := fun text => do
@@ -416,18 +471,18 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
 
 /-- 全国人大的组成关系，五类代表来源的词项逐一核对；
 整句映射记录同一组成命题，并非另加第六类来源。 -/
-@[legal_model] def deputyComposition : CnLaw.LegalModel (List (OrgId × ElectingUnit)) :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def deputyComposition : CnLaw.LegalModel (List (OrgId × ElectingUnit)) :=
   ⟨electingUnitsModelBinding.reading,electingUnitsModelBinding.expected.map (fun u => (npcOrgId,u))⟩
 
-@[legal_model] def deputyCompositionMapping : EnumerationMapping deputyComposition :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def deputyCompositionMapping : EnumerationMapping deputyComposition :=
   { entries := [("全国人民代表大会由省、自治区、直辖市、特别行政区和军队选出的代表组成",
       [(npcOrgId,.province),(npcOrgId,.autonomousRegion),(npcOrgId,.municipality),
        (npcOrgId,.specialAdministrativeRegion),(npcOrgId,.armedForces)])] }
 
-@[legal_model, legal_organization_use] def deputyCompositionRefs :
+@[legal_model, legal_organization_use, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def deputyCompositionRefs :
     OrganizationReferences deputyCompositionMapping := ⟨fun (org,_) => some (.organization org)⟩
 
-@[norm_projection] def deputyCompositionProjection : EnumerationProjection deputyComposition :=
+@[norm_projection, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def deputyCompositionProjection : EnumerationProjection deputyComposition :=
   { relation := .composition, paragraphRelations := [.composition,.duty], actor := "全国人民代表大会"
     prerequisites := [], auditModelOmissions := true
     decode := fun text => do
@@ -436,16 +491,16 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
 
 /-- 代表选举主持机关从既有职权模型派生，而不是另造同名机关。
 整句映射绑定主持机关及选举这一具体事项。 -/
-@[legal_model] def electionPresidingActor : CnLaw.LegalModel (List (OrgId × Action)) :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def electionPresidingActor : CnLaw.LegalModel (List (OrgId × Action)) :=
   ⟨institutionFunctionsModelBinding.reading,[(Function.presideDeputyElection.holder,.preside)]⟩
 
-@[legal_model] def electionPresidingActorMapping : EnumerationMapping electionPresidingActor :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def electionPresidingActorMapping : EnumerationMapping electionPresidingActor :=
   { entries := [("全国人民代表大会代表的选举由全国人民代表大会常务委员会主持",[(npcscOrgId,.preside)])] }
 
-@[legal_model, legal_organization_use] def electionPresidingActorRefs :
+@[legal_model, legal_organization_use, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def electionPresidingActorRefs :
     OrganizationReferences electionPresidingActorMapping := ⟨fun (org,_) => some (.organization org)⟩
 
-@[norm_projection] def electionPresidingActorProjection : EnumerationProjection electionPresidingActor :=
+@[norm_projection, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def electionPresidingActorProjection : EnumerationProjection electionPresidingActor :=
   { relation := .procedure, actor := "全国人民代表大会常务委员会"
     prerequisites := []
     decode := fun text => do
@@ -453,7 +508,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
       electionPresidingActorMapping.decode "全国人民代表大会代表的选举由全国人民代表大会常务委员会主持" }
 
 /-- 第三款中的法律保留统一作用于两个明列事项。 -/
-@[legal_model] def reservedElectionRuleMapping : EnumerationMapping reservedElectionMatters :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def reservedElectionRuleMapping : EnumerationMapping reservedElectionMatters :=
   { entries := [("全国人民代表大会代表名额和代表产生办法由法律规定",[.deputyNumbers,.selectionMethod])] }
 
 
@@ -462,27 +517,27 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
 非常情况延任的原文含全体组成人员三分之二以上，现有抽取未结构化该比例，
 因此这里保留正式模型及其证明，但不将延任整句标为结构化通过。 -/
 
-@[legal_model] def congressTermQuantity : CnLaw.LegalModel (List (Nat × CnLaw.Semantics.ComparisonConditions.Unit)) :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def congressTermQuantity : CnLaw.LegalModel (List (Nat × CnLaw.Semantics.ComparisonConditions.Unit)) :=
   ⟨congressTermModelBinding.reading,[(ordinaryTermYears,.calendarYear)]⟩
 
-@[legal_model] def congressTermQuantityMapping : EnumerationMapping congressTermQuantity :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def congressTermQuantityMapping : EnumerationMapping congressTermQuantity :=
   { entries := [("每届任期五年",[(5,.calendarYear)])] }
 
-@[norm_projection] def congressTermQuantityProjection : EnumerationProjection congressTermQuantity :=
+@[norm_projection, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def congressTermQuantityProjection : EnumerationProjection congressTermQuantity :=
   { relation := .procedure, actor := "全国人民代表大会"
     prerequisites := [], proceduralTiming := some "每届", quantityConstraint := some "五年"
     decode := congressTermQuantityMapping.decode }
 
-@[legal_model] def congressTermOrgan : CnLaw.LegalModel (List OrgId) :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def congressTermOrgan : CnLaw.LegalModel (List OrgId) :=
   ⟨congressTermModelBinding.reading,[npcOrgId]⟩
 
-@[legal_model] def congressTermOrganMapping : EnumerationMapping congressTermOrgan :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def congressTermOrganMapping : EnumerationMapping congressTermOrgan :=
   { entries := [("全国人民代表大会",[npcOrgId])] }
 
-@[legal_model, legal_organization_use] def congressTermOrganRefs :
+@[legal_model, legal_organization_use, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def congressTermOrganRefs :
     OrganizationReferences congressTermOrganMapping := ⟨fun org => some (.organization org)⟩
 
-@[norm_projection] def congressTermOrganProjection : EnumerationProjection congressTermOrgan :=
+@[norm_projection, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def congressTermOrganProjection : EnumerationProjection congressTermOrgan :=
   { relation := .procedure, focus := .subject "每届任期五年"
     prerequisites := [], proceduralTiming := some "每届", quantityConstraint := some "五年"
     decode := congressTermOrganMapping.decode }
@@ -490,19 +545,19 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
 /-! ## 第61条：常会周期、临时召集的两条路径及本次主席团 -/
 
 /-- 常会年度一次与召集机关分别建模；临时召集不算作常会周期的改变。 -/
-@[legal_model] def annualSessionRule : CnLaw.LegalModel (List (OrgId × Nat × CnLaw.Semantics.ComparisonConditions.Unit)) :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def annualSessionRule : CnLaw.LegalModel (List (OrgId × Nat × CnLaw.Semantics.ComparisonConditions.Unit)) :=
   ⟨{ source := constitutionFamily.source .amended2018 (.ordinary 61) "1" "全国人民代表大会会议每年举行一次，由全国人民代表大会常务委员会召集。"
      methods := [.literal], conclusion := "普通全国人大会议每年一次，由常委会召集。"
      scopeNote := "非本款随后规定的临时会议；不预设实际召开日期。" },
     [(Function.conveneSession.holder,1,.calendarYear)]⟩
 
-@[legal_model] def annualSessionMapping : EnumerationMapping annualSessionRule :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def annualSessionMapping : EnumerationMapping annualSessionRule :=
   { entries := [("全国人民代表大会会议每年举行一次，由全国人民代表大会常务委员会召集",[(npcscOrgId,1,.calendarYear)])] }
 
-@[legal_model, legal_organization_use] def annualSessionRefs :
+@[legal_model, legal_organization_use, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def annualSessionRefs :
     OrganizationReferences annualSessionMapping := ⟨fun (org,_,_) => some (.organization org)⟩
 
-@[norm_projection] def annualSessionProjection : EnumerationProjection annualSessionRule :=
+@[norm_projection, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def annualSessionProjection : EnumerationProjection annualSessionRule :=
   { relation := .procedure,actor := "全国人民代表大会常务委员会"
     prerequisites := ["全国人民代表大会会议每年举行一次"], proceduralTiming := some "每年"
     decode := fun text => do
@@ -510,21 +565,23 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
       annualSessionMapping.decode "全国人民代表大会会议每年举行一次，由全国人民代表大会常务委员会召集" }
 
 /-- 两个触发条件是析取。比例以全国人大代表为分母而非常委会成员。 -/
-@[legal_model, legal_non_action] inductive ExtraSessionTrigger where
+@[legal_model, legal_non_action, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] inductive ExtraSessionTrigger where
   | committeeNecessity
   | deputyRatio (numerator denominator : Nat)
   deriving DecidableEq
 
-@[legal_model] def extraordinaryTriggers : CnLaw.LegalModel (List ExtraSessionTrigger) :=
+attribute [deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] ExtraSessionTrigger.committeeNecessity ExtraSessionTrigger.deputyRatio
+
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def extraordinaryTriggers : CnLaw.LegalModel (List ExtraSessionTrigger) :=
   ⟨{ (extraordinarySessionModelBinding.reading) with source :=
        (constitutionFamily.source .amended2018 (.ordinary 61) "1" "如果全国人民代表大会常务委员会认为必要，或者有五分之一以上的全国人民代表大会代表提议，可以临时召集全国人民代表大会会议。") },
     [.committeeNecessity,.deputyRatio 1 5]⟩
 
-@[legal_model] def extraordinaryTriggerMapping : EnumerationMapping extraordinaryTriggers :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def extraordinaryTriggerMapping : EnumerationMapping extraordinaryTriggers :=
   { entries := [("全国人民代表大会常务委员会认为必要",[.committeeNecessity]),
      ("五分之一以上的全国人民代表大会代表提议",[.deputyRatio 1 5])] }
 
-@[norm_projection] def extraordinaryTriggersProjection : EnumerationProjection extraordinaryTriggers :=
+@[norm_projection, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def extraordinaryTriggersProjection : EnumerationProjection extraordinaryTriggers :=
   { relation := .procedure, actor := "全国人民代表大会常务委员会"
     prerequisites := ["全国人民代表大会常务委员会认为必要","或者有五分之一以上的全国人民代表大会代表提议"]
     quantityConstraint := some "五分之一以上", auditModelOmissions := true
@@ -535,28 +592,28 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
       return necessity ++ ratio }
 
 /-- 召集临时会议的权能与触发条件分列；并不因此证明已经召开。 -/
-@[legal_model] def extraordinaryConvening : CnLaw.LegalModel (List Action) :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def extraordinaryConvening : CnLaw.LegalModel (List Action) :=
   ⟨extraordinaryTriggers.reading,[.convene]⟩
 
-@[legal_model] def extraordinaryConveningMapping : EnumerationMapping extraordinaryConvening :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def extraordinaryConveningMapping : EnumerationMapping extraordinaryConvening :=
   { entries := [("可以临时召集全国人民代表大会会议",[.convene])] }
 
-@[norm_projection] def extraordinaryConveningProjection : EnumerationProjection extraordinaryConvening :=
+@[norm_projection, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def extraordinaryConveningProjection : EnumerationProjection extraordinaryConvening :=
   { relation := .procedure,actor := "全国人民代表大会常务委员会"
     prerequisites := ["全国人民代表大会常务委员会认为必要","或者有五分之一以上的全国人民代表大会代表提议"]
     quantityConstraint := some "五分之一以上"
     decode := fun text => extraordinaryConveningMapping.decode ("可以" ++ text) }
 
-@[legal_model] def presidiumAppointment : CnLaw.LegalModel (List (OrgId × Action × OrgType)) :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def presidiumAppointment : CnLaw.LegalModel (List (OrgId × Action × OrgType)) :=
   ⟨presidiumModelBinding.reading,[(Function.electSessionPresidium.holder,.elect,presidiumType)]⟩
 
-@[legal_model] def presidiumAppointmentMapping : EnumerationMapping presidiumAppointment :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def presidiumAppointmentMapping : EnumerationMapping presidiumAppointment :=
   { entries := [("全国人民代表大会举行会议的时候，选举主席团主持会议",[(npcOrgId,.elect,presidiumType)])] }
 
-@[legal_model, legal_organization_use] def presidiumAppointmentRefs :
+@[legal_model, legal_organization_use, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def presidiumAppointmentRefs :
     OrganizationReferences presidiumAppointmentMapping := ⟨fun (_,_,org) => some (.organizationType org)⟩
 
-@[norm_projection] def presidiumAppointmentProjection : EnumerationProjection presidiumAppointment :=
+@[norm_projection, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def presidiumAppointmentProjection : EnumerationProjection presidiumAppointment :=
   { relation := .procedure, actor := "全国人民代表大会"
     prerequisites := ["全国人民代表大会举行会议的时候"]
     decode := fun text => do
@@ -566,49 +623,51 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
 
 /-- 把“如果……或者……”连同明列的两个触发路径绑定；不是把两项
 合并成必须同时满足的合取。结构字段已核对“或者”，执行谓词使用析取。 -/
-@[legal_model] def extraordinaryAlternativeMapping : EnumerationMapping extraordinaryTriggers :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def extraordinaryAlternativeMapping : EnumerationMapping extraordinaryTriggers :=
   ⟨[("如果全国人民代表大会常务委员会认为必要，或者有五分之一以上的全国人民代表大会代表提议",
       [.committeeNecessity,.deputyRatio 1 5])],by simp,by simp,by decide,by decide⟩
 
 /-! ### 第60条第二款：两个截止事件和延任条件
 用历月和历年区分通常期限与非常情况结束后的期限。延任票数在抽取
 条件字段缺失，保留完整法律模型及原文映射，但不登记伪通过投影。 -/
-@[legal_model, legal_non_action] inductive ElectionDeadline where
+@[legal_model, legal_non_action, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] inductive ElectionDeadline where
   | beforeExpiry (months : Nat)
   | afterEmergency (years : Nat)
   deriving DecidableEq
 
-@[legal_model] def ordinaryElectionDeadline : CnLaw.LegalModel (List (OrgId × ElectionDeadline)) :=
+attribute [deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] ElectionDeadline.beforeExpiry ElectionDeadline.afterEmergency
+
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def ordinaryElectionDeadline : CnLaw.LegalModel (List (OrgId × ElectionDeadline)) :=
   ⟨ordinaryElectionBinding.reading,[(npcscOrgId,.beforeExpiry 2)]⟩
 
-@[legal_model] def ordinaryElectionDeadlineMapping : EnumerationMapping ordinaryElectionDeadline :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def ordinaryElectionDeadlineMapping : EnumerationMapping ordinaryElectionDeadline :=
   ⟨[("全国人民代表大会任期届满的两个月以前，全国人民代表大会常务委员会必须完成下届全国人民代表大会代表的选举",[(npcscOrgId,.beforeExpiry 2)])],
     by simp,by simp,by decide,by decide⟩
 
-@[legal_model, legal_organization_use] def ordinaryElectionDeadlineRefs :
+@[legal_model, legal_organization_use, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def ordinaryElectionDeadlineRefs :
     OrganizationReferences ordinaryElectionDeadlineMapping := ⟨fun (org,_) => some (.organization org)⟩
 
-@[norm_projection] def ordinaryElectionDeadlineProjection : EnumerationProjection ordinaryElectionDeadline :=
+@[norm_projection, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def ordinaryElectionDeadlineProjection : EnumerationProjection ordinaryElectionDeadline :=
   { relation := .procedure,actor := "全国人民代表大会常务委员会"
     prerequisites := ["全国人民代表大会任期届满的两个月以前"], proceduralTiming := some "任期届满的两个月以前"
     decode := fun text => do
       guard (text == "必须完成下届全国人民代表大会代表的选举")
       ordinaryElectionDeadlineMapping.decode "全国人民代表大会任期届满的两个月以前，全国人民代表大会常务委员会必须完成下届全国人民代表大会代表的选举" }
 
-@[legal_model] def emergencyElectionDeadline : CnLaw.LegalModel (List (OrgId × ElectionDeadline)) :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def emergencyElectionDeadline : CnLaw.LegalModel (List (OrgId × ElectionDeadline)) :=
   ⟨{ (electionAfterEmergencyModelBinding.reading) with source :=
       (constitutionFamily.source .amended2018 (.ordinary 60) "2" "在非常情况结束后一年内，必须完成下届全国人民代表大会代表的选举。") },
     [(npcscOrgId,.afterEmergency 1)]⟩
 
 /-- 句尾未重复书写常委会，主体来自同款此前明示的完成选举义务机关。
 期限与义务来自句尾，不视为表决通过。 -/
-@[legal_model] def emergencyElectionDeadlineMapping : EnumerationMapping emergencyElectionDeadline :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def emergencyElectionDeadlineMapping : EnumerationMapping emergencyElectionDeadline :=
   { entries := [("在非常情况结束后一年内，必须完成下届全国人民代表大会代表的选举",[(npcscOrgId,.afterEmergency 1)])] }
 
-@[legal_model, legal_organization_use] def emergencyElectionDeadlineRefs :
+@[legal_model, legal_organization_use, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def emergencyElectionDeadlineRefs :
     OrganizationReferences emergencyElectionDeadlineMapping := ⟨fun (org,_) => some (.organization org)⟩
 
-@[norm_projection] def emergencyElectionDeadlineProjection : EnumerationProjection emergencyElectionDeadline :=
+@[norm_projection, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def emergencyElectionDeadlineProjection : EnumerationProjection emergencyElectionDeadline :=
   { relation := .procedure, actor := "全国人民代表大会常务委员会"
     prerequisites := ["非常情况结束后一年内"], proceduralTiming := some "非常情况结束后一年内"
     decode := fun text => do
@@ -616,31 +675,33 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
       emergencyElectionDeadlineMapping.decode "在非常情况结束后一年内，必须完成下届全国人民代表大会代表的选举" }
 
 /-- 延任的前提和比例单独建模；不得从每届五年或非常情况单独推出延任。 -/
-@[legal_model, legal_non_action] inductive ExtensionRequirement where
+@[legal_model, legal_non_action, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] inductive ExtensionRequirement where
   | impossibleElection
   | qualifiedVote (organ : OrgId) (numerator denominator : Nat)
   deriving DecidableEq
 
-@[legal_model] def extensionRequirements : CnLaw.LegalModel (List ExtensionRequirement) :=
+attribute [deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] ExtensionRequirement.impossibleElection ExtensionRequirement.qualifiedVote
+
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def extensionRequirements : CnLaw.LegalModel (List ExtensionRequirement) :=
   ⟨{ (extensionVoteModelBinding.reading) with source :=
       (constitutionFamily.source .amended2018 (.ordinary 60) "2" "如果遇到不能进行选举的非常情况，由全国人民代表大会常务委员会以全体组成人员的三分之二以上的多数通过，可以推迟选举，延长本届全国人民代表大会的任期。") },
     [.impossibleElection,.qualifiedVote npcscOrgId 2 3]⟩
 
-@[legal_model] def extensionRequirementsMapping : EnumerationMapping extensionRequirements :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def extensionRequirementsMapping : EnumerationMapping extensionRequirements :=
   { entries := [("如果遇到不能进行选举的非常情况",[.impossibleElection]),
      ("由全国人民代表大会常务委员会以全体组成人员的三分之二以上的多数通过",[.qualifiedVote npcscOrgId 2 3])] }
 
-@[legal_model, legal_organization_use] def extensionRequirementsRefs :
+@[legal_model, legal_organization_use, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def extensionRequirementsRefs :
     OrganizationReferences extensionRequirementsMapping := ⟨fun requirement => match requirement with
     | .qualifiedVote org _ _ => some (.organization org)
     | .impossibleElection => none⟩
 
 /-- 延任与推迟选举是两项效果；只有前述条件齐备才可行使。
 此映射不声明现有 Norm 已证明表决门槛。 -/
-@[legal_model] def extensionConsequences : CnLaw.LegalModel (List Action) :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def extensionConsequences : CnLaw.LegalModel (List Action) :=
   ⟨extensionRequirements.reading,[.postpone,.extend]⟩
 
-@[legal_model] def extensionConsequencesMapping : EnumerationMapping extensionConsequences :=
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def extensionConsequencesMapping : EnumerationMapping extensionConsequences :=
   { entries := [("可以推迟选举",[.postpone]),("延长本届全国人民代表大会的任期",[.extend])] }
 
 end CnLaw.Semantics.Constitution.Congress

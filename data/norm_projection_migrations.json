@@ -1,0 +1,272 @@
+[
+  {
+    "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      1,
+      0
+    ],
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionStateNature.nature",
+    "current_kind": "typedSentence",
+    "previous_types": [
+      "List CnLaw.Semantics.Constitution.StateInstitutions.StatePrinciple"
+    ]
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      1,
+      0
+    ],
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionStateNature.system",
+    "current_kind": "typedSentence",
+    "previous_types": [
+      "List CnLaw.Semantics.Constitution.StateInstitutions.StatePrinciple"
+    ]
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      1,
+      0
+    ],
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionStateNature.party",
+    "current_kind": "typedSentence",
+    "previous_types": [
+      "List CnLaw.Semantics.Constitution.StateInstitutions.StatePrinciple"
+    ]
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      1,
+      0
+    ],
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionStateNature.ban",
+    "current_kind": "typedSentence",
+    "previous_types": [
+      "List CnLaw.Semantics.Constitution.StateInstitutions.FundamentalSystemSubject"
+    ]
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      2,
+      0
+    ],
+    "current_type": "List CnLaw.Objects.ObjectId",
+    "current_kind": "enumeration",
+    "previous_types": [
+      "List CnLaw.Semantics.Constitution.StateInstitutions.StatePrinciple"
+    ],
+    "paragraph": "1"
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      2,
+      0
+    ],
+    "current_type": "List (CnLaw.Organization.OrgRef × CnLaw.Objects.ObjectId)",
+    "current_kind": "enumeration",
+    "previous_types": [
+      "List (CnLaw.Organization.OrgRef × CnLaw.Semantics.Shared.ActionVocabulary.Action)"
+    ],
+    "paragraph": "2"
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      2,
+      0
+    ],
+    "current_type": "List (CnLaw.Objects.ObjectId × CnLaw.Semantics.Constitution.StateInstitutions.PublicManagementMatter)",
+    "current_kind": "enumeration",
+    "previous_types": [
+      "List\n  (CnLaw.Semantics.Shared.ActionVocabulary.Action ×\n    CnLaw.Semantics.Constitution.StateInstitutions.PublicManagementMatter)"
+    ],
+    "paragraph": "3"
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      2,
+      0
+    ],
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionSovereignty.holder",
+    "current_kind": "typedAspect",
+    "previous_types": [
+      "List CnLaw.Objects.ObjectId",
+      "List CnLaw.Semantics.Constitution.StateInstitutions.StatePrinciple"
+    ],
+    "paragraph": "1"
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      2,
+      0
+    ],
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionSovereignty.organs",
+    "current_kind": "typedAspect",
+    "previous_types": [
+      "List CnLaw.Organization.OrgRef"
+    ],
+    "paragraph": "2"
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      2,
+      0
+    ],
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionSovereignty.exercise",
+    "current_kind": "typedAspect",
+    "previous_types": [
+      "List (CnLaw.Organization.OrgRef × CnLaw.Objects.ObjectId)",
+      "List (CnLaw.Organization.OrgRef × CnLaw.Semantics.Shared.ActionVocabulary.Action)"
+    ],
+    "paragraph": "2"
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      2,
+      0
+    ],
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionSovereignty.matters",
+    "current_kind": "typedAspect",
+    "previous_types": [
+      "List (CnLaw.Objects.ObjectId × CnLaw.Semantics.Constitution.StateInstitutions.PublicManagementMatter)",
+      "List\n  (CnLaw.Semantics.Shared.ActionVocabulary.Action ×\n    CnLaw.Semantics.Constitution.StateInstitutions.PublicManagementMatter)"
+    ],
+    "paragraph": "3"
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      3,
+      0
+    ],
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization.centralism",
+    "current_kind": "typedAspect",
+    "previous_types": [
+      "List CnLaw.Semantics.Constitution.StateInstitutions.StatePrinciple"
+    ],
+    "paragraph": "1"
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      3,
+      0
+    ],
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization.actors",
+    "current_kind": "typedAspect",
+    "previous_types": [
+      "List CnLaw.Organization.OrgRef"
+    ],
+    "paragraph": "2"
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      3,
+      0
+    ],
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization.modes",
+    "current_kind": "typedAspect",
+    "previous_types": [
+      "List CnLaw.Semantics.Constitution.StateInstitutions.RepresentativeOrganRelation"
+    ],
+    "paragraph": "2"
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      3,
+      0
+    ],
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization.classes",
+    "current_kind": "typedAspect",
+    "previous_types": [
+      "List CnLaw.Organization.OrgType"
+    ],
+    "paragraph": "3"
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      3,
+      0
+    ],
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization.duties",
+    "current_kind": "typedAspect",
+    "previous_types": [
+      "List CnLaw.Semantics.Constitution.StateInstitutions.RepresentativeOrganRelation"
+    ],
+    "paragraph": "3"
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      3,
+      0
+    ],
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization.division",
+    "current_kind": "typedAspect",
+    "previous_types": [
+      "List CnLaw.Semantics.Constitution.StateInstitutions.StatePrinciple"
+    ],
+    "paragraph": "4"
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCongressPersonnel",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      63,
+      0
+    ],
+    "current_type": "List CnLaw.Semantics.Constitution.Personnel.Action",
+    "current_kind": "enumeration",
+    "previous_types": [
+      "List CnLaw.Semantics.Shared.ActionVocabulary.Action"
+    ],
+    "paragraph": "1",
+    "quotation": "全国人民代表大会有权罢免下列人员："
+  }
+]

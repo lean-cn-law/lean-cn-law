@@ -10,6 +10,8 @@ import json
 import re
 import subprocess
 
+from lean_module_path import source_path_for_module
+
 APPROVAL_FILE = "scripts/verification/normverify_deferrals.json"
 _FIELDS = {"declaration", "reason", "moduleSha256", "sourceSha256", "expires", "review"}
 
@@ -62,7 +64,7 @@ def resolve_approvals(bindings, sources, approvals, module_digest, today=None):
 
 def approved_deferrals(bindings, sources, root, base, affected=None):
     def module_digest(module):
-        path = root.joinpath(*module.split(".")).with_suffix(".lean")
+        path = root / source_path_for_module(module)
         return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
     approved, requested = resolve_approvals(bindings, sources, read_approvals(root, base), module_digest)
     for name, (binding, row) in approved.items():
@@ -78,7 +80,7 @@ def approved_deferrals(bindings, sources, root, base, affected=None):
 
 def select_non_deferred(checks, approved):
     """Do not suppress other projections in the same article or module."""
-    return [c for c in checks if c["arguments"][0]["declaration"] not in approved]
+    return [c for c in checks if c["arguments"][0].get("declaration") not in approved]
 
 
 def scoped_deferral_verdict(verdict, units, deferrals):

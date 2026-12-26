@@ -15,6 +15,7 @@ import corpus_checksums
 import parsers
 import semantic_coverage
 import statute_catalog
+from lean_module_path import CNLAW_IMPORT as IMPORT_RE, source_path_for_module, valid_module_name
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRATIONS = ROOT / "scripts/norm_verify_registrations.json"
@@ -23,10 +24,6 @@ LEAN_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+")
 LEAN_MODULE_PART = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 LAW_ID_RE = re.compile(r"cn_\d{2}_\d{3}")
 HEX64_RE = re.compile(r"[0-9a-f]{64}")
-IMPORT_RE = re.compile(
-    r"^\s*(?:(?:public|meta)\s+)*import\s+(?:all\s+)?(CnLaw(?:\.[A-Za-z_][A-Za-z0-9_]*)+)\b",
-    re.MULTILINE,
-)
 _UNSUPPORTED_IMPORT_LINE_RE = re.compile(
     r"^\s*(?!import\b)(?:[A-Za-z_][A-Za-z0-9_]*\s+)+import\b[^\n]*\bCnLaw\.[^\n]*",
     re.MULTILINE,
@@ -159,9 +156,9 @@ def _derive_pinned_edition(shard: dict, law: str, root: Path, where: str) -> str
                     matches = [r for r in rows if isinstance(r, dict) and r.get("law_id") == law]
                 if len(matches) == 1 and isinstance(matches[0].get("edition"), str):
                     return _require_iso_date(matches[0]["edition"], "edition", where)
-    cat_sources = root / "corpus/catalog/sources.json"
+    cat_sources = root / "corpus/manifest.json"
     if cat_sources.is_file():
-        cat_data = json.loads(cat_sources.read_text(encoding="utf-8"))
+        cat_data = json.loads(cat_sources.read_text(encoding="utf-8")).get("statute_catalog", {})
         cp_editions = {
             row.get("edition")
             for row in cat_data.get("commencement_provisions", [])
@@ -674,7 +671,7 @@ def _load_dedicated_source_articles(
             "sha256": row.get("sha256", ""),
             "files_sha256": row.get("files_sha256"),
         }
-        corpus_checksums.read_verified_corpus(root.resolve(), entry)
+        verified = corpus_checksums.read_verified_corpus(root.resolve(), entry)
         pins = row["files_sha256"]
         body_pairs = [
             (name, pins[name])
@@ -688,7 +685,7 @@ def _load_dedicated_source_articles(
             not is_official_override and body_digest != source.get("sha256")
         ):
             raise ValueError(f"Complete source instrument body digest mismatch: {rel_dir}")
-        articles = parsers.parse_china_law_dir(source["law"], target, root.resolve())
+        articles = parsers.parse_china_law_dir(source["law"], target, root.resolve(), verified_bytes=verified)
         if meta is not None and source.get("sha256") == meta["sha256"]:
             _verify_national_completeness(articles, meta, root, rel_dir)
         return articles
@@ -783,6 +780,7 @@ def _load_manifest_corpora_articles(
                 cid,
                 resolved_root / entry["local_file"],
                 resolved_root,
+                verified_bytes=verified,
             )
         elif fmt == "single_md":
             if len(verified) != 1:
@@ -823,8 +821,11 @@ def complete_source_articles(source: dict, root: Path = ROOT) -> list[parsers.Ar
     text = source.get("complete_text")
     if text is None:
         return []
+    if isinstance(text, str):
+        _, raw = corpus_checksums.read_registered_complete_archive(root, source)
+        return parsers.parse_single_markdown(source["law"], root / text, text, source_bytes=raw)
     if not isinstance(text, dict):
-        raise ValueError("complete_text must be a JSON object")
+        raise ValueError("complete_text must be a JSON object or registered archive path")
     manifest_rel = text.get("manifest")
     if not isinstance(manifest_rel, str) or not manifest_rel.strip():
         raise ValueError("complete_text requires a non-empty 'manifest' path")
@@ -939,9 +940,9 @@ def _build_law_token_map(sources: list[dict], root: Path) -> dict[str, set[str]]
         if isinstance(meta.get("title_zh"), str):
             law_by_title[meta["title_zh"].strip()] = lid
 
-    catalog_sources_path = root / "corpus/catalog/sources.json"
+    catalog_sources_path = root / "corpus/manifest.json"
     if catalog_sources_path.is_file():
-        cat_data = json.loads(catalog_sources_path.read_text(encoding="utf-8"))
+        cat_data = json.loads(catalog_sources_path.read_text(encoding="utf-8")).get("statute_catalog", {})
         for link in cat_data.get("law_identity_links", []):
             lid = link.get("national_law_id") or link.get("law_id")
             if lid in registered_laws:
@@ -991,7 +992,7 @@ def _parse_generated_symbol_laws(
     sym_deps: dict[str, set[str]] = {}
 
     for mod in sorted(expanded):
-        path = root.joinpath(*mod.split(".")).with_suffix(".lean")
+        path = root / source_path_for_module(mod)
         if not path.is_file():
             continue
         code, _ = _strip_lean_comments_keep_strings(path.read_text(encoding="utf-8"))
@@ -1313,9 +1314,9 @@ def referenced_laws_in_closure(
     imported_generated: set[str] = set()
 
     for seed in seed_modules:
-        if not all(LEAN_MODULE_PART.fullmatch(part) for part in seed.split(".")):
+        if not valid_module_name(seed):
             return None
-        if not root.joinpath(*seed.split(".")).with_suffix(".lean").is_file():
+        if not (root / source_path_for_module(seed)).is_file():
             return None
 
     while queue:
@@ -1330,7 +1331,7 @@ def referenced_laws_in_closure(
         if not mod.startswith("CnLaw."):
             continue
         visited.add(mod)
-        path = root.joinpath(*mod.split(".")).with_suffix(".lean")
+        path = root / source_path_for_module(mod)
         if not path.is_file():
             continue
         raw_text = path.read_text(encoding="utf-8")

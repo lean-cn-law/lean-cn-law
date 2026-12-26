@@ -21,6 +21,7 @@ MODE = "verified_public_compiled_endpoints"
 PROTOCOL_FILES = (
     "scripts/review_bindings.py", "scripts/build_norm_verify.py",
     "scripts/generation/__init__.py", "scripts/generation/build_norm_verify.py",
+    "scripts/verification/norm_verify_generation.py",
     "scripts/verification/check_semantics_conformance.py",
     "CnLawNormVerify/Discovery.lean", "CnLawNormVerify/ReviewReadings.lean",
 )

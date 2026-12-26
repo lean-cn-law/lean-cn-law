@@ -1,4 +1,4 @@
-"""End-to-end hygiene, Conformance, Discovery, Adapter, and fail-closed tests for CnLaw.Kernel.LegalModel.Builders."""
+"""End-to-end hygiene, Conformance, Discovery, Adapter, and fail-closed tests for CnLaw.Kernel.Interpretation.Builders."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import sync_registry  # noqa: E402
 from verification.verify import strip_lean_comments_and_strings  # noqa: E402
 
-BUILDERS_PATH = ROOT / "CnLaw/Kernel/LegalModel/Builders.lean"
+BUILDERS_PATH = ROOT / "CnLaw/Kernel/Interpretation/Builders.lean"
 FIXTURE_MODULE = "CnLaw.Semantics.Shared.BuildersArchitectureFixture"
 
 
@@ -205,7 +205,7 @@ class LegalModelBuildersHygieneTest(unittest.TestCase):
 
         # Internal helper lemmas stay private so CnLaw/AxiomAudit.lean hotspot is untouched.
         self.assertEqual(sync_registry.scan_public_theorems_in_source(source), [])
-        self.assertIn("CnLaw.Kernel.LegalModel.Builders", sync_registry.discover_cnlaw_modules(ROOT))
+        self.assertIn("CnLaw.Kernel.Interpretation.Builders", sync_registry.discover_cnlaw_modules(ROOT))
 
     def test_boilerplate_line_reduction_ratio(self) -> None:
         old_lines = [line for line in HANDWRITTEN_ART82_SLICE.splitlines() if line.strip()]
@@ -231,8 +231,8 @@ class LegalModelBuildersLeanVerificationTest(unittest.TestCase):
             [
                 "lake",
                 "build",
-                "CnLaw.Kernel.LegalModel.Builders",
-                "CnLaw.Kernel.LegalModel.Attributes",
+                "CnLaw.Kernel.Interpretation.Builders",
+                "CnLaw.Kernel.Metadata.Declarations",
                 "CnLawNormVerify.Conformance",
                 "CnLawNormVerify.Discovery",
                 "CnLawNormVerify.Adapter",
@@ -240,7 +240,11 @@ class LegalModelBuildersLeanVerificationTest(unittest.TestCase):
             ],
             check=True,
         )
-        cls.lean_path = cls.runner.path(ROOT / ".lake/build/lib/lean")
+        python = sys.executable if cls.runner.mode == "native" else "python3"
+        cls.lean_path = cls.runner.run(
+            ["lake", "env", python, "-c", "import os; print(os.environ['LEAN_PATH'])"],
+            check=True,
+        ).stdout.strip()
 
     def _run_isolated_semantics(self, body: str, *, discover: bool = False) -> subprocess.CompletedProcess[str]:
         assert self.runner is not None
@@ -267,8 +271,8 @@ class LegalModelBuildersLeanVerificationTest(unittest.TestCase):
                 shutil.copy2(action_source, action_dest)
 
             header = (
-                "import CnLaw.Kernel.LegalModel.Attributes\n"
-                "import CnLaw.Kernel.LegalModel.Builders\n"
+                "import CnLaw.Kernel.Metadata.Declarations\n"
+                "import CnLaw.Kernel.Interpretation.Builders\n"
                 "import CnLaw.Semantics.Shared.ActionVocabulary\n"
                 "import CnLaw.Generated.ValidityEvents\n"
                 "open CnLaw CnLaw.LawSource CnLaw.Interpretation CnLaw.LegalModel CnLaw.Organization\n"
@@ -334,7 +338,7 @@ inductive LocalAct where
   deriving DecidableEq, Repr
 
 -- 1. Organ identity & category using IdentityNames.single and IdentityNames.ofList
-@[legal_model] def assemblyOrg : OrgId := ⟨"synthetic.builders.assembly"⟩
+@[legal_model] def assemblyOrg : CnLaw.Objects.ObjectId := ⟨"synthetic.builders.assembly"⟩
 @[legal_model] def assemblyIdentity :=
   fixtureFamily.literalModel .v2018 1 "1" "合成全国大会（简称大会）行使职权。"
     "确立合成全国大会身份。" "仅测试夹具。" assemblyOrg
@@ -475,7 +479,7 @@ end BuildersProbe
     def test_adapter_projection_regressions_execute_cleanly_on_builders(self) -> None:
         assert self.runner is not None
         adapter_driver = """
-import CnLaw.Kernel.LegalModel.Builders
+import CnLaw.Kernel.Interpretation.Builders
 import CnLawNormVerify.Adapter
 
 open CnLaw CnLaw.LawSource CnLaw.Interpretation CnLaw.LegalModel CnLawNormVerify
@@ -528,12 +532,17 @@ def introModel : LegalModel (List Nat) :=
 def introMap := introModel.mapSingle "全国大会行使下列职权："
 def introProj := introMap.intro .authority "全国大会" "行使下列职权："
 def introSec : Sec :=
-  { id := "fixture#62", lawId := "fixture", articleNo := 62, status := .inForce, subs := [("1", .inForce)] }
+  { id := "fixture#62", lawId := "fixture", articleNo := 62, status := .inForce,
+    subs := [("1", .inForce)], childPaths := [[1,1]] }
 def introSnap : Snapshot :=
   { law := "fixture", edition := "2020-01-01",
     items := [⟨⟨introSec, "1", some 0⟩,
-      [{ kind := .power, who := "全国大会", what := "修改章程", quote := "（一）修改章程；" }], true⟩] }
+      [{ kind := .power, who := "全国大会", what := "修改章程", quote := "（一）修改章程；" }], true⟩],
+    itemSources := [
+      ⟨⟨.registered "fixture", "2020-01-01", .ordinary 62, "1"⟩, "全国大会行使下列职权：\n（一）修改章程；"⟩,
+      ⟨⟨.registered "fixture", "2020-01-01", .ordinary 62, "1.1"⟩, "（一）修改章程；"⟩] }
 #guard (enumerationProjectionRegressions introModel introProj introSnap).all id
+#guard !(introductionVerified introModel introProj {introSnap with itemSources := []})
 
 -- Full fail-closed decode combinator matrix (all 24 positive & negative cases)
 def sampleSource : SourceText :=
@@ -594,11 +603,11 @@ def permutedAtomsMap : EnumerationMapping permutedModel :=
         audit_lit = json.dumps(self.runner.path(ROOT / "CnLaw/AxiomAudit.lean"), ensure_ascii=False)
         inventory_driver = (
             "import CnLaw.Kernel.LegalModel\n"
-            "import CnLaw.Kernel.LegalModel.Builders\n"
+            "import CnLaw.Kernel.Interpretation.Builders\n"
             "import CnLawNormVerify.Inventory\n"
             "open Lean Elab Command\n"
             f"run_cmd CnLawAudit.collectInventory {root_lit} "
-            "#[`CnLaw.Kernel.LegalModel, `CnLaw.Kernel.LegalModel.Builders] "
+            "#[`CnLaw.Kernel.Interpretation.Model, `CnLaw.Kernel.Interpretation.Builders] "
             f"{audit_lit} #[]\n"
         )
         with tempfile.TemporaryDirectory() as tmp:
@@ -610,7 +619,7 @@ def permutedAtomsMap : EnumerationMapping permutedModel :=
         builders_theorems = [
             row["name"]
             for row in payload["theorems"]
-            if row["module"] == "CnLaw.Kernel.LegalModel.Builders"
+            if row["module"] == "CnLaw.Kernel.Interpretation.Builders"
         ]
         self.assertEqual(builders_theorems, [])
 

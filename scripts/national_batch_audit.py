@@ -127,7 +127,7 @@ def validate_static_proofs(proved: list[dict[str, Any]], source: str) -> None:
 
 CATALOG_CSV = ROOT / "corpus/catalog/npc_20260312.csv"
 MIRROR_LOCK = ROOT / "corpus/catalog/mirror_8cfb75c.json"
-SOURCES_LOCK = ROOT / "corpus/catalog/sources.json"
+SOURCES_LOCK = ROOT / "corpus/manifest.json"
 
 # ---------------------------------------------------------------------------
 # Authoritative Registry of Explicitly Repealed PRC Statutes
@@ -311,7 +311,7 @@ def load_national_310(mirror: Path) -> tuple[list[StatuteRecord], list[dict[str,
     with CATALOG_CSV.open(encoding="utf-8", newline="") as f:
         npc_rows = list(csv.DictReader(f))
     mirror_lock = json.loads(MIRROR_LOCK.read_text(encoding="utf-8"))
-    sources_lock = json.loads(SOURCES_LOCK.read_text(encoding="utf-8"))
+    sources_lock = json.loads(SOURCES_LOCK.read_text(encoding="utf-8"))["statute_catalog"]
     aliases = sources_lock.get("aliases", {})
 
     by_path = {row["path"]: row for row in mirror_lock["instruments"]}

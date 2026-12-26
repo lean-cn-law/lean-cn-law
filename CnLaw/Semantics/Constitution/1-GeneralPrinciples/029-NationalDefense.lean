@@ -1,0 +1,315 @@
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+
+/-!
+# 宪法总纲：武装力量的归属、任务与国家职责
+
+归属原则、第一款的任务列举、第二款的建设职责分别表达。
+本条的任务和职责不直接赋予某个机关具体命令权，也不确认某项执行行动。
+-/
+namespace CnLaw.Semantics.Constitution.NationalDefense
+
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
+open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature popularSovereignty)
+open CnLaw.Semantics.Constitution.RuleOfLaw
+open CnLaw.Semantics.Constitution.EthnicRelations
+
+formalized_article article29
+  retained_from .enacted1982
+  where
+  | S armedForcesBelong source 29 "1"
+    model belonging : (ObjectId × ObjectId) :=
+      (armedForcesBelong.forces, armedForcesBelong.holder)
+    -- AI 层级原文：句子｜中华人民共和国的武装力量属于人民。
+    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国的武装力量
+      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国的
+        | PROPN "中华人民共和国" => use_term stateNature.prcTerm as state =>
+            { explanation := "复用第一条的国家组织身份。" }
+        | PART "的", { explanation := "限定武装力量的国家归属。", value := .term armedForcesBelong.state }
+      | NOUN  -- AI 层级原文：名词短语｜武装力量
+        | ADJ "武装" =>
+            model armed : ObjectId := ⟨"cn.constitution.art29.armedForcesCharacter"⟩ =>
+              { explanation := "用于区分法律所指机构类别，不描述装备或活动实施。" }
+        | NOUN "力量" =>
+            model forces := complianceDuty.armedForces =>
+              { explanation := "本款所指武装力量整体，不能由类别名称推出具体机关或指挥关系。" }
+        , { formalization := fun node => use_term complianceDuty.armedForcesTerm => node }
+    | VERB  -- AI 层级原文：动词短语｜属于人民
+      | VERB "属于" =>
+          model institutionalBelonging : ObjectId := ⟨"cn.constitution.art29.constitutionalBelonging"⟩ =>
+            { explanation := "连接整体与人民；不是个体物权、指挥权限或行动许可。" }
+      | NOUN "人民" =>
+          use_term popularSovereignty.peopleTerm as holder =>
+            { explanation := "以人民为整体确认制度归属，不是个人对特定资产的私有权。" }
+      , { formalization := fun node =>
+            model modality : NKind := .purpose =>
+            model owningPrinciple :
+              (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
+              ⟨armedForcesBelong.forces, (armedForcesBelong.institutionalBelonging,
+                armedForcesBelong.holder, armedForcesBelong.armed)⟩ => node }
+    | PUNCT "。"
+
+  | S constitutionalMissions source 29 "1"
+    model missionsFor : (ObjectId → List (NKind × ObjectId)) :=
+      (fun candidate => (constitutionalMissions.scopeFor candidate).map fun (kind, act, target, _) =>
+        (kind, if act == constitutionalMissions.publicService then act else target))
+    -- AI 层级原文：句子｜它的任务是巩固国防，抵抗侵略，保卫祖国，保卫人民的和平劳动，参加国家建设事业，努力为人民服务。
+    | NOUN  -- AI 层级原文：名词短语｜它的任务
+      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜它的
+        | PRON "它" =>
+            model forces := armedForcesBelong.forces =>
+              { explanation := "直接回指同款上一句的武装力量，不回指人民或国家机关。" }
+        | PART "的", { explanation := "任务归于前句武装力量。", value := .term constitutionalMissions.forces }
+      | NOUN "任务" =>
+          model mandate : ObjectId := ⟨"cn.constitution.art29.institutionalMission"⟩ =>
+            { explanation := "列举任务，不是某一机构命令的授权书。" }
+    | AUX "是", { explanation := "引出六项并列任务。", value := .term constitutionalMissions.mandate }
+    | VERB  -- AI 层级原文：动词短语｜巩固国防，抵抗侵略，保卫祖国，保卫人民的和平劳动，参加国家建设事业，努力为人民服务
+      | VERB  -- AI 层级原文：动词短语｜巩固国防
+        | VERB "巩固" =>
+            model consolidation : ObjectId := ⟨"cn.constitution.art29.constitutionalConsolidation"⟩ =>
+              { explanation := "条文中的一项法定任务的行为。" }
+        | NOUN "国防" =>
+            model consolidate : ObjectId := ⟨"cn.constitution.art29.consolidateDefense"⟩ =>
+              { explanation := "按条文记录任务种类，不规定操作方案。" }
+      | PUNCT "，"
+      | VERB .conj  -- AI 层级原文：动词短语｜抵抗侵略
+        | VERB "抵抗" =>
+            model resistance : ObjectId := ⟨"cn.constitution.art29.constitutionalResistance"⟩ =>
+              { explanation := "记录制度上的防御任务，不说明行动具体方式。" }
+        | NOUN "侵略" =>
+            model resist : ObjectId := ⟨"cn.constitution.art29.resistAggression"⟩ =>
+              { explanation := "按条文记录防御性任务，不确认个案发生或谁能行动。" }
+      | PUNCT "，"
+      | VERB .conj  -- AI 层级原文：动词短语｜保卫祖国
+        | VERB "保卫" =>
+            model protectCountry : ObjectId := ⟨"cn.constitution.art29.protectCountryAction"⟩ =>
+              { explanation := "与祖国这一任务对象相连。" }
+        | NOUN "祖国" =>
+            model homeland : ObjectId := ⟨"cn.constitution.art29.protectHomeland"⟩ =>
+              { explanation := "祖国是这一项的保护对象。" }
+      | PUNCT "，"
+      | VERB .conj  -- AI 层级原文：动词短语｜保卫人民的和平劳动
+        | VERB "保卫" =>
+            model protectWork : ObjectId := ⟨"cn.constitution.art29.protectPeacefulWorkAction"⟩ =>
+              { explanation := "与和平劳动这一任务对象相连。" }
+        | NOUN  -- AI 层级原文：名词短语｜人民的和平劳动
+          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜人民的
+            | NOUN "人民" => use_term popularSovereignty.peopleTerm as workers => { explanation := "和平劳动的主体。" }
+            | PART "的", { explanation := "人民限定和平劳动。", value := .term constitutionalMissions.workers }
+          | ADJ "和平" =>
+              model peacefulCharacter : ObjectId := ⟨"cn.constitution.art29.peacefulCharacter"⟩ =>
+                { explanation := "限定人民劳动对象的性质，不关连其他任务。" }
+          | NOUN "劳动" =>
+              model peacefulLabor : ObjectId := ⟨"cn.constitution.art29.peacefulLabor"⟩ =>
+                { explanation := "此项明确保护人民的和平劳动，与前一项对象不同。" }
+      | PUNCT "，"
+      | VERB .conj  -- AI 层级原文：动词短语｜参加国家建设事业
+        | VERB "参加" =>
+            model participation : ObjectId := ⟨"cn.constitution.art29.participateNationalBuilding"⟩ =>
+              { explanation := "描述参与国家建设的任务。" }
+        | NOUN  -- AI 层级原文：名词短语｜国家建设事业
+          | NOUN "国家" =>
+              model nationalState := stateNature.subject =>
+                { explanation := "限定建设事业属于国家范围。" }
+          | NOUN "建设" =>
+              model buildingAction : ObjectId := ⟨"cn.constitution.art29.nationBuildingAction"⟩ =>
+                { explanation := "为参与对象的事业活动，不与第二款武装力量建设混同。" }
+          | NOUN "事业" =>
+              model nationBuilding : ObjectId := ⟨"cn.constitution.art29.nationBuilding"⟩ =>
+                { explanation := "另列参加国家建设的任务，不是具体项目的授权。" }
+      | PUNCT "，"
+      | VERB .conj  -- AI 层级原文：动词短语｜努力为人民服务
+        | ADV "努力" =>
+            model effort : ObjectId := ⟨"cn.constitution.art29.effortToServe"⟩ =>
+              { explanation := "只支配为人民服务，不修饰全部任务。" }
+        | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜为人民
+          | ADP "为", { explanation := "引出服务对象。", value := .term constitutionalMissions.beneficiaries }
+          | NOUN "人民" =>
+              use_term popularSovereignty.peopleTerm as beneficiaries =>
+                { explanation := "服务对象，区别于承担任务的武装力量。" }
+        | VERB "服务" =>
+            model publicService : ObjectId := ⟨"cn.constitution.art29.publicService"⟩ =>
+              { explanation := "另列为人民服务；「努力」只限定这一项。" }
+      , { formalization := fun node =>
+            model modality : NKind := .purpose =>
+            model scopeFor :
+              (ObjectId → List (NKind × ObjectId × ObjectId × Option ObjectId)) :=
+              (fun candidate => if candidate == constitutionalMissions.forces then
+                [(NKind.purpose, constitutionalMissions.consolidation, constitutionalMissions.consolidate, none),
+                 (NKind.purpose, constitutionalMissions.resistance, constitutionalMissions.resist, none),
+                 (NKind.purpose, constitutionalMissions.protectCountry, constitutionalMissions.homeland, none),
+                 (NKind.purpose, constitutionalMissions.protectWork, constitutionalMissions.peacefulLabor,
+                   some constitutionalMissions.peacefulCharacter),
+                 (NKind.purpose, constitutionalMissions.participation, constitutionalMissions.nationBuilding,
+                   some constitutionalMissions.buildingAction),
+                 (NKind.purpose, constitutionalMissions.publicService, constitutionalMissions.beneficiaries,
+                   some constitutionalMissions.effort)] else []) =>
+            model missionEvidence :
+              (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
+                (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
+                (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
+                List (ObjectId × ObjectId × FactStatus)) :=
+              (fun actor performs qualifies national =>
+                (constitutionalMissions.scopeFor actor).map fun (_, act, target, facet) =>
+                  let extra := if act == constitutionalMissions.protectWork then
+                      qualifies actor act target constitutionalMissions.workers
+                    else if act == constitutionalMissions.participation then
+                      national actor act target constitutionalMissions.nationalState
+                    else .established
+                  (act, target, (performs actor act target).and
+                    (extra.and (facet.elim .established (qualifies actor act target))))) => node }
+    | PUNCT "。"
+
+  | S buildDefenseInstitutions source 29 "2"
+    model buildFor : (ObjectId → List (ObjectId × ObjectId) × Option ObjectId) :=
+      (fun actor => if actor == buildDefenseInstitutions.state then
+          (buildDefenseInstitutions.directions.map (fun aspect => (buildDefenseInstitutions.forces, aspect)),
+          some buildDefenseInstitutions.defenseCapacity) else ([], none))
+    -- AI 层级原文：句子｜国家加强武装力量的革命化、现代化、正规化的建设，增强国防力量。
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+        { explanation := "加强建设和增强国防力量的国家职责。" }
+    | VERB  -- AI 层级原文：动词短语｜加强武装力量的革命化、现代化、正规化的建设，增强国防力量
+      | VERB  -- AI 层级原文：动词短语｜加强武装力量的革命化、现代化、正规化的建设
+        , { description := "三个方向共同限定建设，不能由方向名称推出具体措施。" }
+        | VERB "加强" =>
+            model strengthen : ObjectId := ⟨"cn.constitution.art29.strengthenDefenseInstitutions"⟩ =>
+              { explanation := "国家义务之一，修饰建设。" }
+        | NOUN  -- AI 层级原文：名词短语｜武装力量的革命化、现代化、正规化的建设
+          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜武装力量的革命化、现代化、正规化的
+            | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜武装力量的
+              | NOUN  -- AI 层级原文：名词短语｜武装力量
+                | ADJ "武装" =>
+                    model armed := armedForcesBelong.armed =>
+                      { explanation := "复用同条第一款的机构类别限定。" }
+                | NOUN "力量" =>
+                    model forces := armedForcesBelong.forces =>
+                      { explanation := "复用第一款的对象；此处职责主体仍是国家。" }
+                , { formalization := fun node => use_term complianceDuty.armedForcesTerm => node }
+              | PART "的",
+                { explanation := "三个方向均为武装力量建设方向。", value := .term buildDefenseInstitutions.forces }
+            | NOUN as directions  -- AI 层级原文：名词短语｜革命化、现代化、正规化
+              | NOUN "革命化" =>
+                  model revolutionary : ObjectId := ⟨"cn.constitution.art29.revolutionary"⟩ =>
+                    { explanation := "建设方向之一。" }
+              | PUNCT "、"
+              | NOUN "现代化" .conj =>
+                  model modernized : ObjectId := ⟨"cn.constitution.art29.modernized"⟩ =>
+                    { explanation := "独立列举的现代化方向。" }
+              | PUNCT "、"
+              | NOUN "正规化" .conj =>
+                  model regularized : ObjectId := ⟨"cn.constitution.art29.regularized"⟩ =>
+                    { explanation := "独立列举的正规化方向。" }
+            | PART "的", { explanation := "三个方向共享建设。", value := .term buildDefenseInstitutions.directions }
+          | NOUN "建设" =>
+              model building : ObjectId := ⟨"cn.constitution.art29.institutionalBuilding"⟩ =>
+                { explanation := "三个方向共同限定建设，不承诺具体执行手段。" }
+      | PUNCT "，"
+      | VERB .conj  -- AI 层级原文：动词短语｜增强国防力量
+        | VERB "增强" =>
+            model augment : ObjectId := ⟨"cn.constitution.art29.augmentDefenseCapacity"⟩ =>
+              { explanation := "后项独立职责，不等同于前三个建设方向。" }
+        | NOUN export_term defenseCapacityTerm  -- AI 层级原文：名词短语｜国防力量
+          | NOUN "国防" =>
+              model defenseDomain : ObjectId := ⟨"cn.constitution.art29.defenseDomain"⟩ =>
+                { explanation := "限定力量的国防领域。" }
+          | NOUN "力量" =>
+              model defenseCapacity : ObjectId := ⟨"cn.constitution.art29.defenseCapacity"⟩ =>
+                { explanation := "第二项职责的国防力量，不和武装力量概念混同。" }
+      , { formalization := fun node =>
+            model modality : NKind := .duty =>
+            model dutiesWithContext :
+              (ObjectId → List (ObjectId × ObjectId × Option ObjectId)) :=
+              (fun actor => if actor == buildDefenseInstitutions.state then
+                  buildDefenseInstitutions.directions.map (fun aspect =>
+                    (buildDefenseInstitutions.strengthen, buildDefenseInstitutions.building, some aspect)) ++
+                  [(buildDefenseInstitutions.augment, buildDefenseInstitutions.defenseCapacity,
+                    some buildDefenseInstitutions.defenseDomain)]
+                else []) => node }
+    | PUNCT "。"
+
+end CnLaw.Semantics.Constitution.NationalDefense
+
+/- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«029-NationalDefense»
+
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Semantics.Constitution
+open CnLaw.Semantics.Constitution.RuleOfLaw
+open CnLaw.Semantics.Constitution.NationalDefense
+open CnLaw.Semantics.Constitution.GeneralPrinciple (popularSovereignty)
+
+private def sentences := article29.reviewProjection.sentences
+#guard sentences.length == 18
+#guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
+#guard (sentences.filter (·.source.provision.paragraph == "1")).length == 12
+#guard (sentences.filter (·.source.provision.paragraph == "2")).length == 6
+
+private def missions := constitutionalMissions.model.expected
+#guard armedForcesBelong.holder == popularSovereignty.holder
+#guard armedForcesBelong.modality == .purpose
+#guard constitutionalMissions.forces == armedForcesBelong.forces
+#guard buildDefenseInstitutions.forces == constitutionalMissions.forces
+#guard constitutionalMissions.modality == .purpose
+#guard buildDefenseInstitutions.modality == .duty
+#guard [constitutionalMissions.consolidate, constitutionalMissions.resist, constitutionalMissions.homeland, constitutionalMissions.peacefulLabor,
+  constitutionalMissions.nationBuilding, constitutionalMissions.publicService].eraseDups.length == 6
+
+#guard armedForcesBelong.belonging == (complianceDuty.armedForces, popularSovereignty.holder)
+#guard (missions.missionsFor complianceDuty.armedForces).length == 6
+#guard (missions.missionsFor complianceDuty.armedForces).all (·.1 == .purpose)
+#guard (missions.missionsFor popularSovereignty.holder).isEmpty
+
+#guard buildDefenseInstitutions.buildFor armedForcesBelong.state ==
+  ([(complianceDuty.armedForces, buildDefenseInstitutions.revolutionary),
+    (complianceDuty.armedForces, buildDefenseInstitutions.modernized),
+    (complianceDuty.armedForces, buildDefenseInstitutions.regularized)],
+   some buildDefenseInstitutions.defenseCapacity)
+#guard (buildDefenseInstitutions.buildFor ⟨"differentActor"⟩) == ([], none)
+#guard armedForcesBelong.termEntries.any (fun entry => !entry.declaresTerm && entry.spelling == "武装力量")
+
+#guard armedForcesBelong.owningPrinciple.subject == armedForcesBelong.forces
+#guard armedForcesBelong.owningPrinciple.property.2.1 == armedForcesBelong.holder
+#guard (constitutionalMissions.scopeFor constitutionalMissions.forces).filter
+  (fun row => row.2.2.2 == some constitutionalMissions.effort) ==
+  [(.purpose, constitutionalMissions.publicService, popularSovereignty.holder,
+    some constitutionalMissions.effort)]
+#guard (buildDefenseInstitutions.dutiesWithContext buildDefenseInstitutions.state).filter
+  (fun row => row.1 == buildDefenseInstitutions.augment) ==
+  [(buildDefenseInstitutions.augment, buildDefenseInstitutions.defenseCapacity,
+    some buildDefenseInstitutions.defenseDomain)]
+
+#guard sentences.all fun row =>
+  let groups := row.tree.subtrees.map fun node => node.children.map (String.join ∘ Tree.tokens)
+  if row.source.provision.paragraph == "2" then
+    groups.contains ["武装力量的", "革命化、现代化、正规化", "的"] &&
+      groups.contains ["增强", "国防力量"]
+  else if row.source.quotation.startsWith "它" then
+    groups.contains ["它的任务", "是", "巩固国防，抵抗侵略，保卫祖国，保卫人民的和平劳动，参加国家建设事业，努力为人民服务", "。"] &&
+      groups.contains ["保卫", "祖国"] && groups.contains ["保卫", "人民的和平劳动"] &&
+      groups.contains ["努力", "为人民", "服务"]
+  else groups.contains ["中华人民共和国的武装力量", "属于人民", "。"]
+
+open constitutionalMissions in
+#guard
+  let subject := complianceDuty.armedForces
+  let people := popularSovereignty.holder
+  let tasks := [(consolidation, consolidate), (resistance, resist), (protectCountry, homeland),
+    (protectWork, peacefulLabor), (participation, nationBuilding), (publicService, people)]
+  let run := fun who missing => missionEvidence who
+    (fun actor act target =>
+      if actor == subject && tasks.contains (act, target) then .established else .negated)
+    (fun actor act target key =>
+      if actor != subject || ![(protectWork, peacefulLabor, people), (protectWork, peacefulLabor, peacefulCharacter),
+          (participation, nationBuilding, buildingAction), (publicService, people, effort)].contains (act, target, key)
+      then .negated else if key == missing then .undetermined else .established)
+    (fun actor act target state =>
+      if actor == subject && act == participation && target == nationBuilding && state == armedForcesBelong.state
+      then .established else .negated)
+  (run people effort).isEmpty &&
+    run subject mandate == tasks.map (fun (act, target) => (act, target, .established)) &&
+    [people, peacefulCharacter].all (fun key =>
+      (run subject key).filter (·.2.2 != .established) == [(protectWork, peacefulLabor, .undetermined)]) &&
+    (run subject effort).filter (·.2.2 != .established) == [(publicService, people, .undetermined)]
+CNLAW-END-TESTS -/

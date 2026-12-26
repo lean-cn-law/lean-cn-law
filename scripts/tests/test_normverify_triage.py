@@ -430,6 +430,33 @@ class SyntheticTriageFixtureTests(unittest.TestCase):
             "/-! 《中华人民共和国刑法》第1条 -/\ntheorem purpose_holds : 1 = 1 := rfl\n",
         )
 
+    def test_verified_directory_snapshot_is_the_only_parser_input(self) -> None:
+        entry = next(row for row in json.loads(
+            (self.root / "corpus/manifest.json").read_text(encoding="utf-8")
+        )["corpora"] if row["id"] == "administrative_penalty_law")
+        directory = self.root / entry["local_file"]
+        verified = corpus_checksums.read_verified_corpus(self.root, entry)
+        original = triage.parsers.parse_china_law_dir(entry["id"], directory, self.root)
+
+        # A later filesystem view must not replace verified bytes or add
+        # a new unverified article, even when the names look legitimate.
+        (directory / "第001条.md").write_text("第一条 不可信文本。", encoding="utf-8")
+        (directory / "第003条.md").write_text("第三条 不可信新增。", encoding="utf-8")
+        with patch.object(triage.parsers, "china_law_article_paths",
+                          side_effect=AssertionError("verified directory rescanned")):
+            parsed = triage.parsers.parse_china_law_dir(
+                entry["id"], directory, self.root, verified_bytes=verified
+            )
+        self.assertEqual(parsed, original)
+        self.assertEqual([a.article_no for a in parsed], [1, 2])
+        with self.assertRaisesRegex(ValueError, "Unexpected verified article locator"):
+            triage.parsers.parse_china_law_dir(
+                entry["id"], directory, self.root,
+                verified_bytes={**verified, "unrelated/第003条.md": b"unverified"},
+            )
+        with self.assertRaises(ValueError):
+            corpus_checksums.read_verified_corpus(self.root, entry)
+
     def test_summary_completeness_gate_and_comment_safe_classification(self) -> None:
         summary = triage.scan_summary(root=self.root)
         self.assertEqual(summary["national_totals"]["live_statutes"], 4)
@@ -524,6 +551,26 @@ class SyntheticTriageFixtureTests(unittest.TestCase):
         self.assertFalse(cr2["has_readable_records"])
         self.assertEqual(cr2["missing_paragraphs"], ["2"])
         self.assertEqual(cr2["triage_tier"], "tier_d_needs_reextraction")
+
+    def test_tree_ownership_does_not_imply_a_law_or_a_verified_projection(self):
+        folder = self.root / "CnLaw/Semantics/Fixture/2-Part"
+        folder.mkdir(parents=True)
+        tree = folder / "017-Rule.lean"
+        tree.write_text("formalized_article rule where\n", encoding="utf-8")
+        fake = folder / "Tests/Copy.lean"
+        fake.parent.mkdir()
+        fake.write_text(tree.read_text(), encoding="utf-8")
+        name = "CnLaw.Semantics.Fixture.«2-Part».«017-Rule»"
+        law = dict(law_id="example", short_title="AB", department_en="Fixture")
+        modules, _ = triage._scan_semantics_modules(self.root, [law], {})
+        found = [m for m in modules if m["department"] == "Fixture"]
+        self.assertEqual([m["module"] for m in found], [name])
+        self.assertTrue(found[0]["migrated"])
+        self.assertFalse(found[0]["has_norm_projection"])
+        self.assertFalse(triage._file_mentions_statute(found[0], law))
+        linked, _ = triage._scan_semantics_modules(self.root, [law], {name: {"example"}}, only_statute=law)
+        self.assertIn(name, [m["module"] for m in linked])
+        self.assertFalse(next(m for m in linked if m["module"] == name)["bound_articles"])
 
     def test_high_yield_and_unmigrated_semantics_cli_and_json(self) -> None:
         # High-yield prioritizes full-corpus laws with ready articles ahead of partial-corpus laws

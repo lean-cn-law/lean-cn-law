@@ -4,6 +4,7 @@ import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«068-StandingCommitteeLeadership»
 
 /-!
 # 全国人大常委会工作与委员会程序（第68—71条）
@@ -76,7 +77,8 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority StandingCommitteeT
     ((chairMeetingWork))
 
 /-- 第68条的委员长会议为法定组织类别；具体成员以及本次会议另查。 -/
-@[legal_model] def chairMeetingType : OrgType := ⟨"prc.npcsc.chair_meeting"⟩
+@[legal_model, deprecated "Use StandingCommitteeLeadership.chairsMeeting.body." (since := "2026-12-20")]
+def chairMeetingType : OrgType := ⟨"prc.npcsc.chair_meeting"⟩
 
 @[legal_model] def chairMeetingClass : CnLaw.LegalModel OrgType :=
   ⟨{ source := chairMeetingBinding.reading.source
@@ -284,7 +286,7 @@ abbrev Edition := CnLaw.Edition.Selection specialCommitteeModel.supported
   ⟨["华侨委员会"], by decide, by decide, by decide, false, []⟩
 
 /-- 复用本条的各版名单；其他需要设立的机构需要另外证据，不生成一个残余具名机关。 -/
-@[legal_model] def specialtyRef : Specialty → Option OrgRef
+@[legal_model] def specialtyRef : Specialty → Option CnLaw.Organization.OrgRef
   | .ethnic => some (.organization ethnicCommitteeId)
   | .law => some (.organization lawCommitteeHistoricId)
   | .constitutionAndLaw => some (.organization constitutionLawCommitteeId)

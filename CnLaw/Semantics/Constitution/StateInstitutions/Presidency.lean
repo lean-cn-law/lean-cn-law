@@ -1,9 +1,11 @@
-import CnLaw.Kernel.OfficeHolding
+import CnLaw.Kernel.Entity.OfficeHolding
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«058-LegislativePower»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«079-PresidentialElection»
 
 /-!
 # 国家主席与副主席（第79—84条）
@@ -37,7 +39,8 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Co
 
 /-- 国家主席这一具体职位与自然人身份分离。任职档案及代理依据由
 OfficeHolding 记录，不把此职位标识直接当作某个现实人员已经当选。 -/
-@[legal_model] def presidentOffice : CnLaw.LegalModel CnLaw.OfficeHolding.OfficeId :=
+@[legal_model, deprecated "Use PresidentialElection.election.electPresident for the office role." (since := "2026-12-21")]
+def presidentOffice : CnLaw.LegalModel CnLaw.OfficeHolding.OfficeId :=
   ⟨{ presidentialElection.reading with
       conclusion := "此标识指国家主席职位，不与副主席或具体任职人员合并。"
       scopeNote := "具体人员的选举、继任或合法代理、期间和资格须另有证据。" },
@@ -245,14 +248,21 @@ example : CnLaw.LegalModel.supportedEditions CnLaw.Semantics.Constitution.consti
 
 /-- 证据须针对该行为及其对象，并证明有权机关作出了适用的决定。第80条列出决定机关，具体事项上的权限须另查依据。
 applicableDecision 是针对实际决定机关、行为和对象的适用证据。机关虽在明列范围内，仍不能凭机关名称代替实际决定。 -/
-@[legal_model] def exercise (office : Personnel.Office) (act : Act) (issuer : OrgId)
+@[legal_model, deprecated "Use PresidentialDomesticPowers.domestic.modelAt with event-specific evidence." (since := "2026-12-21")]
+def exercise (office : Personnel.Office) (act : Act) (issuer : OrgId)
     (applicableDecision : OrgId → Act → FactStatus) : FactStatus :=
-  let listed := match act with
-    | .appointOrRemove o => [Personnel.Office.premier,.vicePremier,.stateCouncillor,
-        .minister,.commissionDirector,.auditorGeneral,.secretaryGeneral].contains o
-    | _ => true
-  (FactStatus.ofBool (office == .president && listed && (issuer == npcOrgId || issuer == npcscOrgId))).and
-    (applicableDecision issuer act)
+  match act with
+  | .promulgate =>
+    (FactStatus.ofBool ((Personnel.Office.ofClauseKey PresidentialElection.election.electPresident == some office) &&
+      LegislativePower.legislation.actors.contains (.organization issuer))).and
+      (applicableDecision issuer act)
+  | _ =>
+    let listed := match act with
+      | .appointOrRemove o => [Personnel.Office.premier,.vicePremier,.stateCouncillor,
+          .minister,.commissionDirector,.auditorGeneral,.secretaryGeneral].contains o
+      | _ => true
+    (FactStatus.ofBool (office == .president && listed && (issuer == npcOrgId || issuer == npcscOrgId))).and
+      (applicableDecision issuer act)
 
 
 @[legal_model] def presidentialActionsModelBinding : CnLaw.LegalModel (Personnel.Office → Act → OrgId → (OrgId → Act → FactStatus) → FactStatus) :=

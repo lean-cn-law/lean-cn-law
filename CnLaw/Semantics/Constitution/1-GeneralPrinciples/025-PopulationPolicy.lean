@@ -1,0 +1,155 @@
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+
+/-!
+# 宪法总纲：人口政策及其发展目标
+
+本条陈述国家的人口政策及其协调目标，不设定个人生育数量、行政手段、给付资格或处罚。
+-/
+namespace CnLaw.Semantics.Constitution.PopulationPolicy
+
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
+open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
+open CnLaw.Semantics.Constitution.EconomicSystem (publicOwnershipFoundation)
+open CnLaw.Semantics.Constitution.EthnicRelations
+
+formalized_article article25
+  retained_from .enacted1982
+  where
+  | S populationPolicy source 25 "1"  -- AI 层级原文：句子｜国家推行计划生育，使人口的增长同经济和社会发展计划相适应。
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
+        { explanation := "政策的国家主体，不能据此指定具体执法机关。" }
+    | VERB  -- AI 层级原文：动词短语｜推行计划生育，使人口的增长同经济和社会发展计划相适应
+      , { description := "「使」引出推行政策所要达到的目的，不陈述已经达到的事实。" }
+      | VERB  -- AI 层级原文：动词短语｜推行计划生育
+        | VERB "推行" =>
+            model promote : ObjectId := ⟨"cn.constitution.art25.implementPolicy"⟩ =>
+              { explanation := "国家推行政策的行动，与政策目标是否已经实现分别核对。" }
+        | NOUN .obj export_term familyPlanningTerm  -- AI 层级原文：名词短语｜计划生育
+          | NOUN "计划" .compound =>
+              model birthPlanning : ObjectId := ⟨"cn.constitution.art25.plannedBirthPolicyCharacter"⟩ =>
+                { explanation := "限定生育政策，不是经济社会发展计划。" }
+          | VERB "生育" =>
+              model policy : ObjectId := ⟨"cn.constitution.art25.familyPlanning"⟩ =>
+                { explanation := "本句推行的政策；不从中推断某一时期的具体生育数量规定。" }
+      | PUNCT "，"
+      | VERB .conj .purpose model modality : NKind := NKind.purpose  -- AI 层级原文：动词短语｜使人口的增长同经济和社会发展计划相适应
+        | VERB "使" =>
+            model goal : ObjectId := ⟨"cn.constitution.art25.populationAlignmentGoal"⟩ =>
+              { explanation := "引出实施政策的目的，不证明目的达成。" }
+        | S .ccomp  -- AI 层级原文：从句｜人口的增长同经济和社会发展计划相适应
+          | NOUN .nsubj  -- AI 层级原文：名词短语｜人口的增长
+            | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜人口的
+              | NOUN "人口" =>
+                  model population : ObjectId := ⟨"cn.constitution.art25.population"⟩ =>
+                    { explanation := "增长所指为人口，不是某个个人或户。" }
+              | PART "的", { explanation := "限定增长的主体为人口。", value := .term populationPolicy.population }
+            | NOUN "增长" =>
+                model populationGrowth : ObjectId := ⟨"cn.constitution.art25.populationGrowth"⟩ =>
+                  { explanation := "协调关系的一方，不是已经测得的增长率或个案事实。" }
+          | VERB  -- AI 层级原文：动词短语｜同经济和社会发展计划相适应
+            , { description := "适应关系需要已知的增长、发展计划以及二者相符的独立证据，不从推行政策推出已成事实。" }
+            | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜同经济和社会发展计划
+              | ADP "同", { explanation := "引入适应关系的比较项。", value := .term populationPolicy.developmentPlan }
+              | NOUN .obl export_term developmentPlanTerm  -- AI 层级原文：名词短语｜经济和社会发展计划
+                | NOUN .adjunction as dimensions  -- AI 层级原文：名词短语·修饰｜经济和社会
+                  | NOUN "经济" =>
+                      model economicScope := publicOwnershipFoundation.economicDomain =>
+                        { explanation := "发展计划的经济维度之一。" }
+                  | CCONJ "和"
+                  | NOUN "社会" .conj =>
+                      model socialScope : ObjectId := ⟨"cn.constitution.art25.socialDevelopmentDomain"⟩ =>
+                        { explanation := "发展计划的社会维度，不能由经济维度代替。" }
+                | NOUN "发展" .compound =>
+                    model development : ObjectId := ⟨"cn.constitution.art25.developmentInPlan"⟩ =>
+                      { explanation := "同一个发展计划含经济与社会两方面。" }
+                | NOUN "计划" =>
+                    model developmentPlan : ObjectId :=
+                      ⟨"cn.constitution.art25.economicAndSocialDevelopmentPlan"⟩ =>
+                        { explanation := "经济和社会共享「发展计划」，未指定具体计划、年份或指标。" }
+            | ADV "相", { explanation := "修饰适应，要求两端相符。", value := .term populationPolicy.compatibility }
+            | VERB "适应" =>
+                model compatibility : ObjectId := ⟨"cn.constitution.art25.growthPlanCompatibility"⟩ =>
+                  { explanation := "关系的一端是人口增长，另一端是经济社会发展计划；须核二者是否相符。" }
+    | PUNCT "。"
+
+end CnLaw.Semantics.Constitution.PopulationPolicy
+
+/- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«025-PopulationPolicy»
+
+open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.LegalModel CnLaw.Semantics.Constitution
+open CnLaw.Semantics.Constitution.PopulationPolicy
+open populationPolicy
+
+private def sentences := article25.reviewProjection.sentences
+#guard sentences.length == 6
+#guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
+#guard sentences.all (·.source.provision.paragraph == "1")
+
+#guard populationPolicy.modality == .purpose
+#guard populationPolicy.populationGrowth != populationPolicy.developmentPlan
+#guard populationPolicy.policy != populationPolicy.developmentPlan
+private def assess (implementation fit : FactStatus)
+    (growth plan : FactStatus := .established) :=
+  (populationPolicy.query.evaluate (⟨populationPolicy.state, .direct
+    (fun key => if key == populationPolicy.populationGrowth then growth
+      else if key == populationPolicy.developmentPlan then plan else .negated)
+    (fun action policy => if action == populationPolicy.promote && policy == populationPolicy.policy
+      then implementation else .negated)
+    (fun relation growth plan => if relation == populationPolicy.compatibility &&
+      growth == populationPolicy.populationGrowth && plan == populationPolicy.developmentPlan
+      then fit else .negated)⟩ : RelationPurposeCase)).toOption
+
+#guard assess .established .established == some (.established, .established)
+#guard assess .established .established .undetermined .established == some (.established, .undetermined)
+#guard assess .established .established .established .undetermined == some (.established, .undetermined)
+#guard assess .established .undetermined == some (.established, .undetermined)
+#guard assess .established .negated == some (.established, .negated)
+#guard assess .undetermined .established == some (.undetermined, .established)
+
+private def reversePurpose (tree : ClauseTree ReviewTypeBinding) : ClauseTree ReviewTypeBinding :=
+  tree.fold fun label children =>
+    let result := match label with
+      | .phrase category kind =>
+        if category.link == some (.purpose, some 2, some 0) then
+          .phrase { category with link := some (.purpose, some 0, some 2) } kind else label
+      | _ => label
+    RoseTree.node result children
+#guard
+  let wrong := reversePurpose populationPolicy.syntax
+  (wrong.components.map (·.text)) == (populationPolicy.syntax.components.map (·.text)) &&
+  (({populationPolicy.query with tree := wrong}).evaluate (⟨populationPolicy.state,
+    .direct (fun _ => .established) (fun _ _ => .established) (fun _ _ _ => .established)⟩ :
+      RelationPurposeCase)).toOption.isNone
+#guard ["计划生育", "经济和社会发展计划"].all fun text =>
+  populationPolicy.termEntries.any (fun occ => occ.declaresTerm && occ.spelling == text)
+
+private def typedAlignment (social : FactStatus) :=
+  (populationPolicy.query.evaluate (⟨populationPolicy.state, .qualified
+    (fun subject target => if subject == populationPolicy.population &&
+      target == populationPolicy.populationGrowth then .established else .negated)
+    (fun plan development dim =>
+      if plan == populationPolicy.developmentPlan && development == populationPolicy.development then
+        if dim == populationPolicy.economicScope then .established
+        else if dim == populationPolicy.socialScope then social else .negated
+      else .negated)
+    (fun act policy kind => if act == populationPolicy.promote && policy == populationPolicy.policy &&
+      kind == populationPolicy.birthPlanning then .established else .negated)
+    (fun rel growth plan => if rel == populationPolicy.compatibility &&
+      growth == populationPolicy.populationGrowth && plan == populationPolicy.developmentPlan
+      then .established else .negated)⟩ : RelationPurposeCase)).toOption
+#guard typedAlignment .established == some (.established, .established)
+#guard typedAlignment .undetermined == some (.established, .undetermined)
+#guard typedAlignment .negated == some (.established, .negated)
+
+#guard dimensions == [economicScope, socialScope]
+#guard (populationPolicy.query.evaluate (⟨⟨"individual"⟩, .direct (fun _ => .established)
+  (fun _ _ => .established) (fun _ _ _ => .established)⟩ : RelationPurposeCase)).toOption ==
+    some (.negated, .negated)
+#guard (populationPolicy.query.evaluate (⟨state, .qualified
+  (fun _ _ => .established) (fun _ _ _ => .established)
+  (fun _ _ kind => if kind == developmentPlan then .established else .undetermined)
+  (fun _ _ _ => .established)⟩ : RelationPurposeCase)).toOption == some (.undetermined, .established)
+CNLAW-END-TESTS -/

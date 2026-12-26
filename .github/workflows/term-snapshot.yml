@@ -1,0 +1,81 @@
+name: Verify a full Lean term-import snapshot
+
+on:
+  workflow_dispatch:
+    inputs:
+      index_commit:
+        description: Exact main commit whose successful CI exported the full terminology index
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  snapshot-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the selected source snapshot
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Fetch the catalogue from the exact successful main build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INDEX_SHA: ${{ inputs.index_commit }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$INDEX_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo '::error::Enter an exact 40-character index commit.'; exit 1
+          fi
+          git merge-base --is-ancestor "$INDEX_SHA" "$GITHUB_SHA"
+          run_id="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml \
+            --branch main --event push --commit "$INDEX_SHA" --status success \
+            --json databaseId --jq '.[0].databaseId // empty')"
+          if [[ ! "$run_id" =~ ^[0-9]+$ ]]; then
+            echo '::error::No successful main CI run produced a catalogue at the requested revision.'
+            exit 1
+          fi
+          dest="$RUNNER_TEMP/locked-term-catalogue"
+          mkdir -p "$dest"
+          bindings="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts" \
+            --jq '.artifacts[] | select(.name=="terminology-catalogue-db" and .expired==false) | .name')"
+          if [[ "$bindings" == "terminology-catalogue-db" ]]; then
+            gh run download "$run_id" --repo "$GITHUB_REPOSITORY" \
+              --name terminology-catalogue-db --dir "$dest"
+            test -f "$dest/terminology-catalogue.sqlite"
+          else
+            # Compatibility for verified main runs made before the SQLite catalogue was added.
+            gh run download "$run_id" --repo "$GITHUB_REPOSITORY" \
+              --name terminology-index --dir "$dest"
+            env -u GH_TOKEN python3 scripts/term_binding_index.py \
+              --index "$dest/terminology-index.json" --output "$dest/terminology-catalogue.sqlite" \
+              --commit "$INDEX_SHA"
+          fi
+
+      - name: Install pinned Lean
+        run: |
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+              | sh -s -- -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
+
+      - name: Build the complete source snapshot without editing the checkout
+        env:
+          INDEX_SHA: ${{ inputs.index_commit }}
+        run: |
+          set -euo pipefail
+          env -u GH_TOKEN python3 scripts/build_term_import_snapshot.py \
+            --index "$RUNNER_TEMP/locked-term-catalogue/terminology-catalogue.sqlite" \
+            --index-commit "$INDEX_SHA" --source-commit "$GITHUB_SHA" CnLaw
+          git diff --exit-code

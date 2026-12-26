@@ -319,16 +319,15 @@ def _load_mirror_lock(root: Path) -> dict[str, dict]:
     return {row["path"]: row for row in payload.get("instruments", [])}
 
 
-def verify_corpus_national_tree(root: Path = ROOT) -> int:
-    """Verify every onboarded `corpus/national/<law_id>/source.json` (or `<law_id>.json`) fail-closed."""
+def national_manifests(root: Path) -> list[tuple[str, Path]]:
+    """Discover national manifests and validate both supported directory layouts."""
     nat_dir = root / "corpus/national"
     if not nat_dir.exists():
-        return 0
+        return []
     mode = corpus_checksums._plain_mode(nat_dir, "corpus/national")
     if not stat.S_ISDIR(mode):
         raise ValueError("corpus/national must be a regular directory")
 
-    statutes_by_id = norm_verify_registrations._load_national_statutes(root) or {}
     manifests: list[tuple[str, Path]] = []
     subdirs_with_top_json: set[str] = set()
     all_subdirs: list[Path] = []
@@ -360,6 +359,15 @@ def verify_corpus_national_tree(root: Path = ROOT) -> int:
         elif law_id not in subdirs_with_top_json:
             raise ValueError(f"Orphan directory in corpus/national without source.json: {law_id}")
 
+    return manifests
+
+
+def verify_corpus_national_tree(root: Path = ROOT) -> int:
+    """Check each registered text against its digest and the national skeleton."""
+    manifests = national_manifests(root)
+    if not manifests:
+        return 0
+    statutes_by_id = norm_verify_registrations._load_national_statutes(root) or {}
     for law_id, manifest_path in manifests:
         if law_id not in statutes_by_id:
             raise ValueError(f"{manifest_path}: unknown national catalog law {law_id}")

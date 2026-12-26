@@ -1,13 +1,14 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.Editions
+import CnLaw.Kernel.Syntax.Source.Continuity
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Shared.ActionVocabulary
-import CnLaw.Semantics.Shared.NumericBounds
+import CnLaw.Kernel.Quantitative.NumericBounds
 
 /-!
 # 监察委员会的宪法设立、条文沿革及主任任期（第124条）
 
-法源范围：1982年宪法的2004及2018修正版本、2018年宪法修正案第52条。
+法源范围：1982年宪法的2004及2018修正版本、[2018年宪法修正案第52条](https://www.cac.gov.cn/2018-03/11/c_1122521245.htm)。
 旧版、修正案及现行版本的出处分别登记；不把修正案日期与另行制定法律的日期混同。
 
 1. 2004年第124条第1款是人民法院设立条文；2018年该内容移至第129条第1款，
@@ -35,15 +36,18 @@ open CnLaw CnLaw.TemporalValidity CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 第124条第1款：监察机关设立与旧法院条款移位 -/
 
-/-- 第52条的两项可追踪变动：原法院条文移位（保留其后继），以及监察机关设立条文新增。
-事件仅记录旧法院条款移至129和新监察条款首款增设这两个已核实变化，非整个修正案的完整动作列表。 -/
-@[legal_model] def amendment : CnLaw.Edition.Event :=
-  { id := "constitution-2018-amendment-52", kind := .amendment, decided := 20180311, effective := 20180311
-    source := "https://www.cac.gov.cn/2018-03/11/c_1122521245.htm"
-    oldEditions := [edition2004.corpusId], newEditions := [edition2018.corpusId]
-    changes := [⟨[edition2004.position (.ordinary 124) [1]], [edition2018.position (.ordinary 129) [1]]⟩,
-                ⟨[], [edition2018.position (.ordinary 124) [1]]⟩] }
+private def formerCourt :=
+  LawSource.Provision.fromFamily editionFamily .amended2004 124 "1"
 
+private def relocatedCourt :=
+  LawSource.Provision.fromFamily editionFamily .amended2018 129 "1"
+
+private def commissionEstablishment :=
+  LawSource.Provision.fromFamily editionFamily .amended2018 124 "1"
+
+/-- 第52条在本专题所记录的两个动作。原法院条文保留并改号，监察机关条款新增。 -/
+@[legal_model] def amendment : List (Syntax.Lineage LawSource.Provision) :=
+  [.retained formerCourt relocatedCourt, .inserted commissionEstablishment]
 
 @[legal_model] def supervisionEnactmentModelBinding :=
   CnLaw.LegalModel.mk
@@ -53,9 +57,14 @@ open CnLaw CnLaw.TemporalValidity CnLaw.Semantics.OrganizationAuthority
       supporting := [⟨(constitutionFamily.source .amended2004 (.ordinary 124) "1" "中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。"),.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨(constitutionFamily.source .amended2018 (.ordinary 129) "1" "中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。"),.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨({ provision := ⟨.pending "constitution-amendment-2018" "中华人民共和国宪法修正案","2018-03-11",(.ordinary 52),"1"⟩, quotation := "宪法第三章“国家机构”中增加一节，作为第七节“监察委员会”；增加五条，分别作为第一百二十三条至第一百二十七条。内容如下：" } : CnLaw.LawSource.SourceText),.relatedProvision,"同一判断所涉独立条文。"⟩] }
     ((amendment))
 
-/-- 本专题只选择经核对的2004、2018版，不扩展到未纳入本模型的其他历史正文。 -/
-@[legal_model] def supervisionVersionAt (day : Day) : CnLaw.Edition.Lookup :=
-  constitutionFamily.textAt [.amended2004, .amended2018] day
+/-- 按已登记施行窗口选择本专题核过的两个版次。 -/
+@[legal_model] def supervisionVersionAt (day : Day) : Option Edition := do
+  let rows ← ([Edition.amended2004, .amended2018]).mapM fun edition => do
+    let reference ← editionFamily.reference? edition
+    let window ← articlePreparedWindows.windowForReference? reference
+    return (edition, window)
+  let [(edition, _)] := rows.filter (fun (_, window) => window.statusAt day == .inForce) | none
+  return edition
 
 @[legal_model] def supervisionVersionBinding :=
   CnLaw.LegalModel.mk
@@ -67,20 +76,24 @@ open CnLaw CnLaw.TemporalValidity CnLaw.Semantics.OrganizationAuthority
     supervisionVersionAt
 
 /-- 修正案通过施行的日期边界：前一日选旧版，当日选新版。 -/
-theorem amendmentDateBoundary : supervisionVersionAt 20180310 = .unique edition2004 ∧
-    supervisionVersionAt 20180311 = .unique edition2018 := by decide
+theorem amendmentDateBoundary : supervisionVersionAt 20180310 = some .amended2004 ∧
+    supervisionVersionAt 20180311 = some .amended2018 := by decide
 
-/-- 新增监察条款并非旧法院条款的后继；两版相同条号不能自动认定为同一条款。 -/
-theorem courtRenumbering : amendment.successors (edition2004.position (.ordinary 124) [1]) = [edition2018.position (.ordinary 129) [1]] ∧
-    amendment.predecessors (edition2018.position (.ordinary 124) [1]) = [] := by decide
+/-- 未登记的地址与明确新增的空来源分开。 -/
+@[legal_model] def amendmentOrigins? (address : LawSource.Provision) :
+    Option (List LawSource.Provision) :=
+  match amendment.map Syntax.Lineage.ends |>.filter (fun (_, targets) => targets.contains address) with
+  | [] => none
+  | changes => some (changes.flatMap Prod.fst)
 
-/-- 明确新增与未记录并非同一状态：新增有记录的空前驱，其他未知条文没有沿革记录。 -/
-example : amendment.origins? (edition2018.position (.ordinary 124) [1]) = some [] ∧
-    amendment.origins? (edition2018.position (.ordinary 125) [1]) = none := by decide
+/-- 同一旧条号与新版新增条款分别保留来源关系。 -/
+theorem courtRenumbering :
+    amendmentOrigins? relocatedCourt = some [formerCourt] ∧
+    amendmentOrigins? commissionEstablishment = some [] := by decide
 
-/-- 错版或错摘要的同号条款不是这条法院后继记录的有效输入。 -/
-example : amendment.successors? (edition2018.position (.ordinary 124) [1]) = none ∧
-    amendment.successors? { (edition2004.position (.ordinary 124) [1]) with sha256 := "wrong" } = none := by decide
+example : supervisionVersionAt 20040313 = none := by decide
+example : amendmentOrigins? formerCourt = none := by decide
+example : amendmentOrigins? { commissionEstablishment with article := 125 } = none := by decide
 
 /-! ## 第124条第2—5款：监察委员会职务组成
 

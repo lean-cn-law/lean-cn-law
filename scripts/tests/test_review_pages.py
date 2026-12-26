@@ -22,6 +22,17 @@ class ReviewTests(unittest.TestCase):
         cls.ledger = build_defect_ledger.build_ledger(review.ROOT, include_source_proofs=True)
         cls.data = review.collect(ledger=cls.ledger)
 
+    def test_same_navigation_position_does_not_reuse_a_different_quotation(self):
+        # If a row is omitted, the next row can occupy the same navigation position.
+        # The opinion still binds the reviewed material, not just the locator.
+        base = dict(id="same-position", edition="same-edition", quote="甲。", other=[], links=[])
+        for entry in (base, dict(base, aliases=[], evidence=dict(sources=[], files=[], theorems=[]))):
+            with self.subTest(ledger="evidence" in entry):
+                current = review.question_key(entry)
+                self.assertEqual(current, review.question_key(dict(entry, leanDeclaration="renamed")))
+                self.assertNotEqual(current, review.question_key(dict(entry, quote="乙。")))
+                self.assertNotEqual(current, review.question_key(dict(entry, edition="next-edition")))
+
     def test_source_link_uses_live_section_after_block_comment(self):
         rel = Path("CnLawNational/S/Economic/S038.lean")
         source = (review.ROOT / rel).read_text(encoding="utf-8")
@@ -455,7 +466,7 @@ class ReviewTests(unittest.TestCase):
           if(result.id===id && result.key===key && result.reason==="current" &&
              result.assessment==="yes" && result.sources[0]==="public reference")
             document.body.textContent="passed";
-        })();
+        })().catch(error=>document.body.textContent=error.message);
         """
         for lang in ("zh", "en"):
             with self.subTest(lang=lang):

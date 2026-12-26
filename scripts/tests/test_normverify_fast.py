@@ -33,6 +33,15 @@ class NormVerifyFastUnitTest(unittest.TestCase):
         abs_path = str(ROOT / "CnLaw/Semantics/CivilCommercial/Contracts/PropertyBinding.lean")
         self.assertEqual(nf.normalize_module_name(abs_path, root=ROOT), expected)
 
+        numbered = "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»"
+        path = "CnLaw/Semantics/Constitution/1-GeneralPrinciples/004-EthnicRelations.lean"
+        for label in (numbered, path, path.replace("/", "\\"), str(ROOT / path)):
+            self.assertEqual(nf.normalize_module_name(label), numbered)
+        with tempfile.TemporaryDirectory() as temp:
+            overlay = Path(temp)
+            target = nf.prepare_worker_overlay_spine(numbered, overlay, "")
+            self.assertEqual(target, overlay.resolve() / Path(path).with_suffix(".olean"))
+
         for bad in (
             "",
             "CnLaw.Kernel.LegalModel",
@@ -43,6 +52,28 @@ class NormVerifyFastUnitTest(unittest.TestCase):
             with self.subTest(bad=bad):
                 with self.assertRaises(ValueError):
                     nf.normalize_module_name(bad, root=ROOT)
+
+    def test_numbered_co_owner_and_invalid_module_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            first = "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-First»"
+            second = "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-Second»"
+            for name in (first, second):
+                path = root / nf.source_path_for_module(name)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("", encoding="utf-8")
+            leaf = root / "CnLaw/Generated/Constitutional/S001/NormVerify.lean"
+            leaf.parent.mkdir(parents=True)
+            def record(owners):
+                return "-- @norm-verify-text-mapping " + json.dumps({
+                    "key": ["cn_01_001", "2020-01-01", 1, 0, "1", "ref"],
+                    "owners": owners, "spans": [[0, 1]]
+                }, ensure_ascii=False) + "\n"
+            leaf.write_text(record([first, second]) + record([first, "CnLaw./bad"]),
+                            encoding="utf-8")
+            diagnostics = []
+            self.assertEqual(nf._co_owners_from_conclusions(first, root, diagnostics=diagnostics), {second})
+            self.assertEqual([d["code"] for d in diagnostics], ["missing_or_invalid_owners"])
 
     def test_parse_article_filters(self):
         self.assertIsNone(nf.parse_article_filters(None))
@@ -971,14 +1002,35 @@ class NormVerifyFastUnitTest(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which("lake"), "Lean/Lake toolchain not on PATH (run via WSL Ubuntu)")
 class NormVerifyFastLeanIntegrationTest(unittest.TestCase):
-    def test_real_constitution_module_fast_check(self):
+    def test_numbered_article_uses_the_selected_tree_for_positions_and_quotation(self):
+        report = nf.run_fast_verification(
+            "CnLaw/Semantics/Constitution/1-GeneralPrinciples/004-EthnicRelations.lean",
+            root=ROOT, articles=["4"])
+        self.assertEqual(report["conformanceErrors"], [])
+        self.assertEqual(report["status"], "partial")
+        [article] = report["articles"]
+        self.assertEqual((article["article"], article["edition"]), (4, "2018-03-11"))
+        self.assertEqual((article["mapped"], article["material"]), (204, 204))
+        self.assertIn("rows=7;", article["recordSummary"])
+        self.assertIn("no-evidence=0;", article["recordSummary"])
+        self.assertTrue(report["uncheckedRecords"])
+
+    def test_retired_constitution_adapter_fails_gate_but_keeps_independent_semantics(self):
         report = nf.run_fast_verification(
             "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm",
             root=ROOT,
             articles=["66"],
         )
-        self.assertEqual(report["status"], "complete", msg=json.dumps(report, ensure_ascii=False))
-        self.assertEqual(report["conformanceErrors"], [])
+        # Legacy adapters are not a second accepted authoring architecture.
+        # Their independent semantic projection still must execute without
+        # forcing the retained syntax tree during dependency discovery.
+        self.assertEqual(report["status"], "failed", msg=json.dumps(report, ensure_ascii=False))
+        self.assertTrue(report["conformanceErrors"])
+        self.assertTrue(any("deprecated" in err for err in report["conformanceErrors"]))
+        self.assertTrue(all("deprecated" in err or "lacks a source-bound legal_organization owner" in err
+                            for err in report["conformanceErrors"]), report["conformanceErrors"])
+        self.assertEqual(sorted((p["checksPassed"], p["checksTotal"])
+                                for p in report["projections"]), [(7, 7), (9, 9)])
         self.assertEqual(report["projectionFailures"], [])
         self.assertEqual(report["unmappedSourceSpans"], [])
         self.assertEqual(report["unverifiedSourceSpans"], [])
@@ -991,8 +1043,28 @@ class NormVerifyFastLeanIntegrationTest(unittest.TestCase):
 
         # An unmatched request must not be dropped from the completeness check.
         incomplete = nf.run_fast_verification(report["module"], root=ROOT, articles=["66", "999999"], no_build=True)
-        self.assertEqual(incomplete["status"], "partial")
+        self.assertEqual(incomplete["status"], "failed")
         self.assertEqual(incomplete["missingArticles"], [[999999, 0]])
+
+    def test_real_constitution_native_tree_reports_unchecked_source(self):
+        report = nf.run_fast_verification(
+            "CnLaw/Semantics/Constitution/3-StateInstitutions/066-StandingCommitteeDuration.lean",
+            root=ROOT, articles=["66"])
+        self.assertEqual(report["conformanceErrors"], [])
+        self.assertEqual(report["projectionFailures"], [])
+        self.assertEqual(report["missingArticles"], [])
+        [article] = report["articles"]
+        self.assertEqual((article["law"], article["edition"], article["article"]),
+                         ("cn_01_001", "2018-03-11", 66))
+        self.assertEqual(article["owners"],
+                         ["CnLaw.Semantics.Constitution.«3-StateInstitutions».«066-StandingCommitteeDuration»"])
+        # The two native sentences are discovered, while their independent
+        # record/projection coverage must not be credited prematurely.
+        self.assertEqual(report["status"], "partial")
+        self.assertEqual((article["mapped"], article["extracted"], article["material"]), (71, 0, 76))
+        self.assertEqual([r["path"] for r in report["uncheckedRecords"]], ["1", "2"])
+        self.assertEqual([r["sourceTerm"] for r in report["normExtractionReview"]], ["它"])
+        self.assertEqual([r["text"] for r in report["unmappedSourceSpans"]], ["同", "到", "的", "为止"])
 
     def test_real_civil_code_module_fast_check_via_verified_manifest(self):
         report = nf.run_fast_verification(
@@ -1013,7 +1085,7 @@ class NormVerifyFastLeanIntegrationTest(unittest.TestCase):
 
     def test_worker_overlay_penalty_and_effect_projections_pass_and_fail_closed(self):
         def render_fixture(penalty_rel: str, effect_rel: str) -> str:
-            return f"""import CnLaw.Kernel.LegalModel.Attributes
+            return f"""import CnLaw.Kernel.Metadata.Declarations
 
 namespace CnLaw.Semantics.FastLoopOverlayTestFixture
 open CnLaw CnLaw.LawSource CnLaw.LegalModel

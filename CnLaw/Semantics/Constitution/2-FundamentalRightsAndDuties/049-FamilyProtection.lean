@@ -1,0 +1,334 @@
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«025-PopulationPolicy»
+import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«046-EducationRights»
+import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«048-EqualRights»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+
+/-!
+# 婚姻家庭保护及家庭成员的义务
+
+亲子关系按父母在前、子女在后取证。未成年、成年分别取证，不从一项缺证推定另一项。
+两项禁令核具体行为，不推定已经违法或应受何种处罚。
+-/
+
+namespace CnLaw.Semantics.Constitution.FamilyProtection
+
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
+open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
+open CnLaw.Semantics.Constitution.PopulationPolicy (populationPolicy)
+open CnLaw.Semantics.Constitution.EducationRights (cultivateFullDevelopment)
+open CnLaw.Semantics.Constitution.EqualRights (equalLifeRights)
+open CnLaw.Semantics.Constitution.EthnicRelations
+
+formalized_article article49
+  retained_from .enacted1982
+  where
+  | S protectFamily source 49 "1"  -- AI 层级原文：句子｜婚姻、家庭、母亲和儿童受国家的保护。
+    | NOUN as protectedGroups  -- AI 层级原文：名词短语｜婚姻、家庭、母亲和儿童
+      | NOUN "婚姻" export_term marriageTerm =>
+          model marriage : ObjectId := ⟨"cn.constitution.art49.marriage"⟩ =>
+            { explanation := "与家庭并列的保护对象。" }
+      | PUNCT "、"
+      | NOUN "家庭" export_term familyTerm =>
+          model family : ObjectId := ⟨"cn.constitution.art49.family"⟩ =>
+            { explanation := "保护家庭本身，区别于家庭生活领域的平等。" }
+      | PUNCT "、"
+      | NOUN "母亲" export_term motherTerm =>
+          model mother : ObjectId := ⟨"cn.constitution.art49.mother"⟩ =>
+            { explanation := "母亲是单独列举的保护对象。" }
+      | CCONJ "和", { explanation := "连接最后两项。", value := .term protectFamily.protectedGroups }
+      | NOUN "儿童" export_term childrenTerm =>
+          model children := cultivateFullDevelopment.children =>
+            { explanation := "沿用第四十六条的儿童，不与亲子关系中的子女混同。" }
+    | VERB model protectionRule := (protectFamily.protection, protectFamily.protectedGroups)  -- AI 层级原文：动词短语｜受国家的保护
+      | VERB "受", { explanation := "前列四项都是受保护对象。", value := .term protectFamily.protection }
+      | NOUN  -- AI 层级原文：名词短语｜国家的保护
+        | NOUN .adjunction condition  -- AI 层级原文：名词短语·修饰｜国家的
+          | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state => { explanation := "保护职责归于国家。" }
+          | PART "的", { explanation := "限定保护的主体。", value := .term protectFamily.state }
+        | NOUN "保护" => model protection : NKind := .duty => { explanation := "国家承担保护职责。" }
+      , { formalization := fun node =>
+          model protectionAt :=
+            (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
+                (observed : ObjectId → ObjectId → ObjectId → FactStatus) =>
+              Observation.assessSharedRule protectionRule (scope, actor state) protectionRule.effect.2
+                (fun target => (target, target)) (observed event state)) => node }
+    | PUNCT "。"
+  | S spousalPlanning source 49 "2"  -- AI 层级原文：句子｜夫妻双方有实行计划生育的义务。
+    | NOUN .nsubj condition spouses  -- AI 层级原文：名词短语｜夫妻双方
+      | NOUN "夫妻" export_term spousesTerm =>
+          model spouses : ObjectId := ⟨"cn.constitution.art49.spouses"⟩ =>
+            { explanation := "配偶关系须由个案证据确定。" }
+      | NUM "双方" => model both : Nat := 2 => { explanation := "分别核对每一方，不以一方行为替代另一方。" }
+    | VERB model planningRule := (spousalPlanning.planningDuty, spousalPlanning.practice, spousalPlanning.policy)  -- AI 层级原文：动词短语｜有实行计划生育的义务
+      | VERB "有", { explanation := "将义务归于双方。", value := .term spousalPlanning.planningDuty }
+      | NOUN  -- AI 层级原文：名词短语｜实行计划生育的义务
+        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜实行计划生育的
+          | VERB  -- AI 层级原文：动词短语｜实行计划生育
+            | VERB "实行" =>
+                model practice : ObjectId := ⟨"cn.constitution.art49.practice"⟩ =>
+                  { explanation := "夫妻实行，与国家推行是不同的行为。" }
+            | NOUN "计划生育" =>
+                use_term populationPolicy.familyPlanningTerm =>
+                  model policy := populationPolicy.policy =>
+                    { explanation := "沿用第二十五条的政策对象。" }
+          | PART "的", { explanation := "限定义务内容。", value := .term spousalPlanning.practice }
+        | NOUN "义务" => model planningDuty : NKind := .duty => { explanation := "未规定具体生育数量或处罚。" }
+      , { formalization := fun node =>
+          model planningAt :=
+            (fun (event first second : ObjectId) (scope : FactStatus)
+                (relation : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
+                (observed : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
+              Observation.assessSharedRule planningRule
+                (scope, fun kind =>
+                  if [first, second].eraseDups.length == both then
+                    Observation.read (event, kind, first, second) relation else .negated)
+                [first, second] (fun person => (person, (person, practice, policy))) (observed event)) => node }
+    | PUNCT "。"
+  | S familyCare source 49 "3"  -- AI 层级原文：句子｜父母有抚养教育未成年子女的义务，成年子女有赡养扶助父母的义务。
+    | VERB  -- AI 层级原文：动词短语｜父母有抚养教育未成年子女的义务
+      | NOUN "父母" export_term parentTerm =>
+          model parent : ObjectId := ⟨"cn.constitution.art49.parent"⟩ =>
+            { explanation := "以对应亲子关系确定父母。" }
+      | VERB  -- AI 层级原文：动词短语｜有抚养教育未成年子女的义务
+        | VERB "有", { explanation := "义务归于本分句主语。", value := .term familyCare.raiseDuty }
+        | NOUN  -- AI 层级原文：名词短语｜抚养教育未成年子女的义务
+          | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜抚养教育未成年子女的
+            | VERB  -- AI 层级原文：动词短语｜抚养教育未成年子女
+              | VERB as careSteps  -- AI 层级原文：动词短语｜抚养教育
+                | VERB "抚养" =>
+                    model nurture : ObjectId := ⟨"cn.constitution.art49.nurture"⟩ =>
+                      { explanation := "抚养义务单独核对。" }
+                | VERB "教育" .conj =>
+                    model educate : ObjectId := ⟨"cn.constitution.art49.educate"⟩ =>
+                      { explanation := "教育义务单独核对。" }
+              | NOUN model raiseRule := (familyCare.raiseDuty, familyCare.careSteps) condition  -- AI 层级原文：名词短语｜未成年子女
+                | ADJ "未成年" .amod =>
+                    model minor : ObjectId := ⟨"cn.constitution.art49.minor"⟩ =>
+                      { explanation := "仅限定本分句的子女。" }
+                | NOUN "子女" export_term childTerm =>
+                    model child : ObjectId := ⟨"cn.constitution.art49.child"⟩ =>
+                      { explanation := "子女由亲子关系确定，不等同于儿童。" }
+            | PART "的", { explanation := "两项行为均属义务内容。", value := .term familyCare.careSteps }
+          | NOUN "义务" => model raiseDuty : NKind := .duty => { explanation := "本分句的法定义务。" }
+      , { formalization := fun node =>
+          model raiseAt :=
+            (Observation.relativeActionsAt familyCare.raiseRule familyCare.minor id) => node }
+    | PUNCT "，"
+    | VERB .conj  -- AI 层级原文：动词短语｜成年子女有赡养扶助父母的义务
+      | NOUN model supportRule := (familyCare.supportDuty, familyCare.supportSteps) condition  -- AI 层级原文：名词短语｜成年子女
+        | ADJ "成年" .amod =>
+            model adult : ObjectId := ⟨"cn.constitution.art49.adult"⟩ =>
+              { explanation := "仅限定本分句的子女。" }
+        | NOUN "子女" =>
+            use_term familyCare.childTerm as adultChild =>
+              { explanation := "子女由亲子关系确定，不等同于儿童。" }
+      | VERB  -- AI 层级原文：动词短语｜有赡养扶助父母的义务
+        | VERB "有", { explanation := "义务归于本分句主语。", value := .term familyCare.supportDuty }
+        | NOUN  -- AI 层级原文：名词短语｜赡养扶助父母的义务
+          | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜赡养扶助父母的
+            | VERB  -- AI 层级原文：动词短语｜赡养扶助父母
+              | VERB as supportSteps  -- AI 层级原文：动词短语｜赡养扶助
+                | VERB "赡养" =>
+                    model maintain : ObjectId := ⟨"cn.constitution.art49.maintain"⟩ =>
+                      { explanation := "赡养义务单独核对。" }
+                | VERB "扶助" .conj =>
+                    model assist : ObjectId := ⟨"cn.constitution.art49.assist"⟩ =>
+                      { explanation := "扶助义务单独核对。" }
+              | NOUN "父母" =>
+                  use_term familyCare.parentTerm as recipient =>
+                    { explanation := "以对应亲子关系确定父母。" }
+            | PART "的", { explanation := "两项行为均属义务内容。", value := .term familyCare.supportSteps }
+          | NOUN "义务" => model supportDuty : NKind := .duty => { explanation := "本分句的法定义务。" }
+      , { formalization := fun node =>
+          model supportAt :=
+            (Observation.relativeActionsAt familyCare.supportRule familyCare.adult Prod.swap) => node }
+    | PUNCT "。"
+  | S familyProhibitions source 49 "4"  -- AI 层级原文：句子｜禁止破坏婚姻自由，禁止虐待老人、妇女和儿童。
+    | VERB model disruptRule  -- AI 层级原文：动词短语｜禁止破坏婚姻自由
+      | VERB "禁止" => model disruptBan : NKind := .prohibition => { explanation := "仅支配后接的行为和对象。" }
+      | VERB  -- AI 层级原文：动词短语｜破坏婚姻自由
+        | VERB "破坏" =>
+            model disrupt : ObjectId := ⟨"cn.constitution.art49.disrupt"⟩ =>
+              { explanation := "由具体行为证据确定。" }
+        | NOUN .obj export_term marriageFreedomTerm  -- AI 层级原文：名词短语｜婚姻自由
+          | NOUN "婚姻" .nmod =>
+              use_term protectFamily.marriageTerm as marriage =>
+                { explanation := "限定自由的领域。" }
+          | NOUN "自由" =>
+              model marriageFreedom : ObjectId := ⟨"cn.constitution.art49.marriageFreedom"⟩ =>
+                { explanation := "破坏行为的对象是婚姻自由。" }
+      , { formalization := fun node =>
+          model disruptAt :=
+            (fun (event actor target : ObjectId) (scope : FactStatus)
+                (observed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
+              (Observation.memberStatuses disruptRule (·.2.2)
+                (fun effect group => (scope, Observation.inOccurrence (event, actor)
+                  (effect.2.1, target, group) observed))).map Prod.snd) => node }
+    | PUNCT "，"
+    | VERB .conj model abuseRule  -- AI 层级原文：动词短语｜禁止虐待老人、妇女和儿童
+      | VERB "禁止" => model abuseBan : NKind := .prohibition => { explanation := "仅支配后接的行为和对象。" }
+      | VERB  -- AI 层级原文：动词短语｜虐待老人、妇女和儿童
+        | VERB "虐待" =>
+            model abuse : ObjectId := ⟨"cn.constitution.art49.abuse"⟩ =>
+              { explanation := "由具体行为证据确定。" }
+        | NOUN .obj as victims  -- AI 层级原文：名词短语｜老人、妇女和儿童
+          | NOUN "老人" export_term elderlyTerm =>
+              model elderly : ObjectId := ⟨"cn.constitution.art49.elderly"⟩ =>
+                { explanation := "老人独立列举，不预设年龄界线。" }
+          | PUNCT "、"
+          | NOUN "妇女" => use_term equalLifeRights.womenTerm as women => { explanation := "沿用第四十八条妇女。" }
+          | CCONJ "和", { explanation := "连接最后两项。", value := .term familyProhibitions.victims }
+          | NOUN "儿童" => use_term protectFamily.childrenTerm as children => { explanation := "与首款儿童同义。" }
+      , { formalization := fun node =>
+          model abuseAt :=
+            (fun (event actor target : ObjectId) (scope : FactStatus)
+                (observed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
+              (Observation.memberStatuses abuseRule (·.2.2)
+                (fun effect group => (scope, Observation.inOccurrence (event, actor)
+                  (effect.2.1, target, group) observed))).map Prod.snd) => node }
+    | PUNCT "。"
+
+end CnLaw.Semantics.Constitution.FamilyProtection
+
+/- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«049-FamilyProtection»
+import CnLawNational.N.Constitution.S001.Part001
+
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
+open CnLaw.Semantics.Constitution
+open CnLaw.Semantics.Constitution.FamilyProtection
+private def sentences := article49.reviewProjection.sentences
+#guard sentences.length == 24
+#guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
+open PopulationPolicy
+open CnLawNational.N.Constitution.S001
+
+#guard sentences.all fun row =>
+  let groups := row.tree.subtrees.map fun n => n.children.map (String.join ∘ Tree.tokens)
+  match row.source.provision.paragraph with
+  | "1" => groups.contains ["婚姻","、","家庭","、","母亲","和","儿童"] &&
+           groups.contains ["受","国家的保护"]
+  | "2" => groups.contains ["夫妻","双方"] && groups.contains ["实行","计划生育"]
+  | "3" => groups.contains ["父母","有抚养教育未成年子女的义务"] &&
+           groups.contains ["成年子女","有赡养扶助父母的义务"] &&
+           groups.contains ["抚养教育","未成年子女"] && groups.contains ["赡养扶助","父母"]
+  | "4" => groups.contains ["破坏","婚姻自由"] && groups.contains ["虐待","老人、妇女和儿童"]
+  | _ => false
+
+private def national49 := i_113.rules ++ i_114.rules ++ i_115.rules ++ i_116.rules
+#guard national49.map (·.kind) ==
+  [protectFamily.model.expected.protectionRule.effect.1, spousalPlanning.model.expected.planningRule.effect.1,
+   familyCare.model.expected.raiseRule.effect.1, familyCare.model.expected.supportRule.effect.1,
+   familyProhibitions.model.expected.disruptRule.effect.1, familyProhibitions.model.expected.abuseRule.effect.1]
+#guard [i_113.rules, i_114.rules, i_115.rules, i_116.rules].map
+  (fun rs => String.intercalate "，" (rs.map (·.quote))) == (sentences.map (·.source.quotation)).eraseDups
+
+private def event49 : ObjectId := ⟨"event"⟩
+private def one49 : ObjectId := ⟨"person1"⟩
+private def two49 : ObjectId := ⟨"person2"⟩
+private def known49 (ok : Bool) : FactStatus := if ok then .established else .undetermined
+private def statuses49 : List FactStatus := [.established,.undetermined,.negated]
+private def state49 (org : ObjectId) := known49 (org == GeneralPrinciple.stateNature.subject)
+#guard protectFamily.protectedGroups ==
+  [protectFamily.marriage,protectFamily.family,protectFamily.mother,EducationRights.cultivateFullDevelopment.children]
+#guard protectFamily.protectionAt event49 .established state49
+    (fun e s t => (state49 s).and (known49 (e == event49 && t == protectFamily.mother))) ==
+  protectFamily.protectedGroups.map fun t => (t, .established, known49 (t == protectFamily.mother))
+#guard (protectFamily.protectionAt event49 .established (fun _ => .negated)
+    (fun _ _ _ => .undetermined)).all (·.2.1 == .negated)
+
+#guard spousalPlanning.policy == populationPolicy.policy && spousalPlanning.practice != populationPolicy.promote
+#guard populationPolicy.modality == .purpose && spousalPlanning.planningDuty == .duty
+private def planning49 (other action : ObjectId) :=
+  spousalPlanning.planningAt event49 one49 other .established
+    (fun e rel a b => known49 (e == event49 && rel == spousalPlanning.spouses && a == one49 && b == two49))
+    (fun e who step obj => known49 (e == event49 && who == one49 && step == action && obj == populationPolicy.policy))
+#guard planning49 two49 spousalPlanning.practice ==
+  [(one49,.established,.established),(two49,.established,.undetermined)]
+#guard (planning49 two49 populationPolicy.promote).all (·.2.2 == .undetermined)
+#guard (planning49 one49 spousalPlanning.practice).all (·.2.1 == .negated)
+#guard (planning49 event49 spousalPlanning.practice).all (·.2.1 == .undetermined)
+
+private def kin49 (e p c : ObjectId) := known49 (e == event49 && p == one49 && c == two49)
+private def age49 (key : ObjectId) (status : FactStatus) (e who criterion : ObjectId) :=
+  if e == event49 && who == two49 && criterion == key then status else .undetermined
+private def care49 (e actor step recipient : ObjectId) :=
+  known49 (e == event49 && ((actor == one49 && step == familyCare.nurture && recipient == two49) ||
+    (actor == two49 && step == familyCare.assist && recipient == one49)))
+#guard familyCare.minor != familyCare.adult && familyCare.child == familyCare.adultChild &&
+  familyCare.parent == familyCare.recipient && familyCare.child != protectFamily.children
+#guard statuses49.all fun s =>
+  familyCare.raiseAt event49 one49 two49 .established kin49 (age49 familyCare.minor s) care49 ==
+    [(familyCare.nurture,s,.established),(familyCare.educate,s,.undetermined)] &&
+  familyCare.supportAt event49 two49 one49 .established kin49 (age49 familyCare.adult s) care49 ==
+    [(familyCare.maintain,s,.undetermined),(familyCare.assist,s,.established)]
+#guard (familyCare.raiseAt event49 two49 one49 .established kin49
+    (fun _ _ _ => .established) care49).all (·.2 == (.undetermined,.undetermined))
+#guard (familyCare.supportAt event49 one49 two49 .established kin49
+    (fun _ _ _ => .established) care49).all (·.2 == (.undetermined,.undetermined))
+#guard (familyCare.raiseAt event49 one49 two49 .established kin49
+    (age49 familyCare.adult .established) care49).all (·.2.1 == .undetermined)
+#guard (familyCare.supportAt event49 two49 one49 .established kin49
+    (age49 familyCare.minor .established) care49).all (·.2.1 == .undetermined)
+
+private def harm49 (e actor act target group : ObjectId) :=
+  known49 (e == event49 && actor == one49 && act == familyProhibitions.abuse &&
+    target == two49 && group == EqualRights.equalLifeRights.women)
+#guard familyProhibitions.abuseAt event49 one49 two49 .established harm49 ==
+  [(familyProhibitions.elderly,.undetermined),(EqualRights.equalLifeRights.women,.established),
+   (protectFamily.children,.undetermined)]
+#guard (familyProhibitions.abuseAt event49 two49 one49 .established harm49).all (·.2 == .undetermined)
+#guard familyProhibitions.disruptAt event49 one49 two49 .established harm49 ==
+  [(familyProhibitions.marriageFreedom,.undetermined)]
+#guard familyProhibitions.disruptAt event49 one49 two49 .established
+  (fun e a step t k => known49 (e == event49 && a == one49 && step == familyProhibitions.disrupt &&
+    t == two49 && k == familyProhibitions.marriageFreedom)) == [(familyProhibitions.marriageFreedom,.established)]
+
+-- The modality must still govern the corresponding verb and object in
+-- the instantiated sentence. These two fields have the same Lean type.
+#guard familyProhibitions.model.expected.disruptRule.effect ==
+  (.prohibition, familyProhibitions.disrupt, [familyProhibitions.marriageFreedom])
+#guard familyProhibitions.model.expected.abuseRule.effect ==
+  (.prohibition, familyProhibitions.abuse, familyProhibitions.victims)
+#guard (familyProhibitions.syntax.fieldOccurrence? ``familyProhibitions.disruptRule).any fun (a, first) =>
+  (familyProhibitions.syntax.fieldOccurrence? ``familyProhibitions.abuseRule).any fun (b, second) =>
+    a != b && String.join (first.components.map (·.text)) == "禁止破坏婚姻自由" &&
+      String.join (second.components.map (·.text)) == "禁止虐待老人、妇女和儿童"
+
+-- Both groups are conjunctions. Their actual addresses and operands must differ.
+#guard (familyCare.syntax.fieldOccurrence? ``familyCare.raiseRule).any fun (a, _) =>
+  (familyCare.syntax.fieldOccurrence? ``familyCare.supportRule).any fun (b, _) =>
+    a.toList != b.toList
+#guard (familyCare.syntax.fieldOccurrence? ``familyProhibitions.disrupt).isNone
+#guard
+  let duplicate : ClauseTree LegalModel.ReviewTypeBinding := RoseTree.map (fun
+    | .phrase c kind => .phrase (if c.fields.contains ``familyCare.supportRule then
+        { c with fields := ``familyCare.raiseRule :: c.fields } else c) kind
+    | label => label) familyCare.syntax
+  duplicate.components.map (·.text) == familyCare.syntax.components.map (·.text) &&
+    (duplicate.fieldOccurrence? ``familyCare.raiseRule).isNone &&
+    (duplicate.fieldOccurrence? ``familyCare.supportRule).isSome
+
+-- Independently read the condition operands in source order.
+open CnLaw.Organization in
+#guard (familyCare.syntax.fieldOccurrence? ``familyCare.raiseRule).any fun (_, part) =>
+  part.value.cat.conditionGrouping == some .all &&
+  (ClauseTree.compilePredicates part).toOption.any fun plan =>
+    plan.inputs == [`minor, `child] &&
+    let states := [FactStatus.established, .negated, .undetermined]
+    states.all fun x => states.all fun y =>
+      let read := fun k => if k == familyCare.minor then x else if k == familyCare.child then y else .undetermined
+      plan.evaluate (read, read) ==
+        familyCare.raiseRule.activeStatus (.established, x, y)
+open CnLaw.Organization in
+#guard (familyCare.syntax.fieldOccurrence? ``familyCare.supportRule).any fun (_, part) =>
+  part.value.cat.conditionGrouping == some .all &&
+  (ClauseTree.compilePredicates part).toOption.any fun plan =>
+    plan.inputs == [`adult, `adultChild] &&
+    let states := [FactStatus.established, .negated, .undetermined]
+    states.all fun x => states.all fun y =>
+      let read := fun k => if k == familyCare.adult then x else if k == familyCare.adultChild then y else .undetermined
+      plan.evaluate (read, read) ==
+        familyCare.supportRule.activeStatus (.established, x, y)
+CNLAW-END-TESTS -/

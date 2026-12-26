@@ -1,0 +1,36 @@
+{
+  "provider": "CnLaw/Semantics/Constitution/1-GeneralPrinciples/001-StateNature.lean",
+  "consumer": "CnLaw/Semantics/Constitution/1-GeneralPrinciples/002-PopularSovereignty.lean",
+  "consumerArticle": "article2",
+  "references": [
+    "stateNature.prcTerm",
+    "stateNature.subject"
+  ],
+  "lookup": {
+    "law": "cn_01_001",
+    "article": "1",
+    "namespace": "CnLaw.Semantics.Constitution.GeneralPrinciple",
+    "editions": [
+      "1982-12-04",
+      "1988-04-12",
+      "1993-03-29",
+      "1999-03-15",
+      "2004-03-14",
+      "2018-03-11"
+    ],
+    "terms": {
+      "stateNature.workerClassTerm": 0,
+      "stateNature.workerPeasantAllianceTerm": 0,
+      "stateNature.socialismTerm": 3,
+      "prohibitUndermine.organizationTerm": 0,
+      "prohibitUndermine.personTerm": 0
+    },
+    "requiredContext": {
+      "term": "stateNature.socialismTerm",
+      "model": "article1SocialismAtDate",
+      "edition": "2018-03-11",
+      "location": "cn_01_001:2018-03-11:1:2",
+      "quotation": "中国共产党领导是中国特色社会主义最本质的特征。"
+    }
+  }
+}

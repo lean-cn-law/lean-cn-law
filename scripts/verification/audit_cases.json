@@ -1,0 +1,82 @@
+{
+  "external": {
+    "source-concordance": [
+      {
+        "script": "scripts/verification/check_sentence_sources.py"
+      }
+    ],
+    "warm-core": [
+      {"script": "scripts/build_norm_verify.py", "args": ["--check"]},
+      {
+        "build": [
+          "CnLawNormVerify.Conformance",
+          "CnLawNormVerify.Discovery",
+          "CnLawNormVerify.Adapter",
+          "CnLaw.Semantics.Constitution.Editions",
+          "CnLawNormVerify"
+        ]
+      }
+    ],
+    "warm-national": [
+      {
+        "build": [
+          "CnLawNormVerify.Conformance",
+          "CnLawNormVerify.Discovery",
+          "CnLawNormVerify.Adapter",
+          "CnLaw.Semantics.Constitution.Editions",
+          "CnLaw.Kernel.DatedReference",
+          "CnLaw.Generated.Constitutional.LegislationLaw2015",
+          "CnLaw.Generated.Social.LaborContractLaw2007",
+          "CnLaw.Semantics.Administrative.CivilAirDefense.Liability"
+        ]
+      }
+    ]
+  },
+  "standalone": [
+    {
+      "file": "tests/semantics/RelicEvidence.lean",
+      "tag": "relic-evidence",
+      "replay": false
+    },
+    {
+      "file": "tests/semantics/FisheriesEvidence.lean",
+      "tag": "fisheries-evidence",
+      "replay": false
+    },
+    {
+      "file": "tests/semantics/TourismEvidence.lean",
+      "tag": "tourism-evidence",
+      "replay": false
+    },
+    {
+      "file": "tests/semantics/CreditorRevocationDeadline.lean",
+      "tag": "creditor-revocation",
+      "replay": false
+    },
+    {
+      "file": "tests/semantics/ReviewOutputs.lean",
+      "tag": "review-outputs",
+      "replay": false
+    },
+    {
+      "file": "tests/judgments/PropertyOvercharge.lean",
+      "tag": "property-overcharge",
+      "replay": true
+    },
+    {
+      "file": "tests/fixtures/norm-pilot/NormPilotCheck.lean",
+      "tag": "pilot-provenance",
+      "replay": false
+    },
+    {
+      "file": "tests/semantics/DonationEvidence.lean",
+      "tag": "donation-evidence",
+      "replay": false
+    },
+    {
+      "file": "tests/semantics/FarmerBurdenEvidence.lean",
+      "tag": "farmer-burden",
+      "replay": false
+    }
+  ]
+}

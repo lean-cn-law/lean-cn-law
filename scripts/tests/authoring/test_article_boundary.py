@@ -1,0 +1,663 @@
+"""Author and CI boundary for production article commands."""
+import sys
+from contextlib import redirect_stderr
+from io import StringIO
+from unittest.mock import patch
+import os
+import json
+import subprocess
+import tempfile
+from pathlib import Path
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "verification"))
+from verification.article_boundary import ROOT, fingerprint, violations, outside_commands
+from verification import check_article_style
+from verification.article_layer_advisory import render_layer, run_article_layer_parser, TAG
+
+CHAPTER = "CnLaw/Semantics/ExampleLaw/1-Intro/"
+
+
+class ArticleBoundary(unittest.TestCase):
+    def test_label_follows_its_own_header(self):
+        header = "    | NOUN as members"
+        short = TAG + "phrase｜A & B"
+        long = TAG + "phrase｜" + "並" * 55
+        self.assertEqual(render_layer(header, short), f"{header}  {short}\n")
+        self.assertEqual(render_layer(header + "  " + short, long),
+                         f"{header}\n      {long}\n")
+        annotated = header + " -- keep this"
+        self.assertEqual(render_layer(annotated, short), f"{annotated}\n      {short}\n")
+        quoted = f'    | S rule source 1 "{TAG}"'
+        self.assertEqual(render_layer(quoted, short), f"{quoted}\n      {short}\n")
+
+    def test_syntax_inventory_distinguishes_parsed_forms_from_text(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            article = root / "Sample.lean"
+            article.write_text(
+                'import CnLaw.Kernel.Syntax.Article\n'
+                '-- | NOUN "not syntax"\n'
+                'formalized_article demo where\n'
+                '  | S sample source 1 "1"\n'
+                '    | NOUN "articleOpaqueLine"\n',
+                encoding="utf8",
+            )
+            manifest = root / "files.txt"
+            manifest.write_text(str(article), encoding="utf8")
+            parsed = run_article_layer_parser(manifest, os.environ, include_style=True)
+            self.assertEqual(parsed.returncode, 0, parsed.stdout + parsed.stderr)
+            doc = json.loads(parsed.stdout)[str(article)]
+            self.assertFalse(doc["parseError"])
+            rows = doc["syntaxUsage"]
+            self.assertEqual([row["line"] for row in rows
+                              if row["kind"] == "CnLaw.Syntax.articleWrittenLeaf"], [5])
+            self.assertFalse(any(row["kind"].endswith("articleOpaqueLine") for row in rows))
+            self.assertFalse(any(row["line"] == 2 for row in rows))
+
+    def test_baseline_collection_normalization_stays_in_headers(self):
+        source = (
+            b"  | NOUN .adjunction through .enacted2020 collect members\n"
+            b'  | NOUN "collect members"\n'
+            b"-- | NOUN collect members\n"
+            b"def collect members := members\n"
+        )
+        expected = source.replace(b"through .enacted2020 collect", b"through .enacted2020 as     ")
+        self.assertEqual(check_article_style.normalize_baseline_authoring(source), expected)
+
+    def test_deprecated_kernel_import_is_rejected_for_authors(self):
+        from check_article_style import deprecation_errors
+
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory) / "KernelImport.lean"
+            fixture.write_text("import CnLaw.Kernel.RulePair\n", encoding="utf-8")
+            findings = deprecation_errors("Example.lean", fixture, os.environ)
+            self.assertTrue(any("CnLaw.Kernel.Normative.RulePair" in entry for entry in findings))
+
+            fixture.write_text("import CnLaw.Kernel.Normative.RulePair\n", encoding="utf-8")
+            self.assertEqual(deprecation_errors("Example.lean", fixture, os.environ), [])
+
+    def test_typed_query_alias_cannot_escape_existing_gate(self):
+        binding = {"owner": "article.sentence", "sentence": "sentence",
+                   "model": "queryAlias", "key": ["alias"], "line": 7}
+        before = {"modelInventory": [binding]}
+        self.assertEqual(list(check_article_style.changed_typed_models(before, before)), [])
+        changed = dict(binding, key=["changed"])
+        self.assertEqual(list(check_article_style.changed_typed_models(before,
+            {"modelInventory": [changed]})), [changed])
+        with tempfile.TemporaryDirectory() as folder:
+            candidate = Path(folder) / "TypedModel.lean"
+            source = (
+                "import CnLaw.Kernel.Syntax.Article\n"
+                "open CnLaw.Syntax CnLaw.LegalModel\n"
+                "abbrev RealTree := ClauseTree ReviewTypeBinding\n"
+                "def rawQuery (_ : Nat) (_ : RealTree) : Nat := 1\n"
+                "@[formalized_node_payload] def audit.sentence.queryAlias := rawQuery\n"
+                "@[formalized_node_payload] def audit.sentence.plain : Nat := 2\n"
+            )
+            candidate.write_text(source, encoding="utf-8")
+            failures = check_article_style.deprecation_errors(
+                "TypedModel.lean", candidate, os.environ,
+                [binding, dict(binding, model="plain")])
+            self.assertEqual(len(failures), 1, failures)
+            self.assertIn("manual source-tree query at original line 7", failures[0])
+            self.assertIn("audit.sentence.queryAlias", failures[0])
+            candidate.write_text(source, encoding="utf-8")
+            self.assertEqual(check_article_style.deprecation_errors(
+                "TypedModel.lean", candidate, os.environ, []), [])
+
+    def test_collection_link_stays_on_its_direct_parent(self):
+        fixture = ROOT / "tests/fixtures/authoring/syntax/AuthorMinimalArticle.lean"
+        source = fixture.read_text(encoding="utf8")
+        marker = '      | CCONJ "&"'
+        # Run mutations on the two actual declarations under test. Unrelated
+        # examples also contain "&", including a non-collection use.
+        def declaration(name):
+            start = source.index(f"formalized_article {name} ")
+            return source[start:source.index("formalized_article ", start + 1)]
+
+        group = declaration("collectionExample")
+        # Keep imports, namespace and edition setup, not the #guard_msgs
+        # wrapper preceding the first deliberately invalid article. Slicing
+        # at the first raw keyword would silently turn the positive example
+        # into a wrapped negative case.
+        prelude_end = source.index("\n-- Local evidence groups")
+        source = (source[:prelude_end] + "\n" + group
+                  + declaration("reviewedExample") + "\nend CnLaw.AuthorMinimalArticle\n")
+        self.assertEqual(group.count(marker), 1)
+        from semantic_mutation_check import direct_imports
+        subprocess.run(["lake", "build", *direct_imports(source)], cwd=ROOT, check=True)
+
+        def change_group(old, new):
+            self.assertEqual(group.count(old), 1)
+            return source.replace(group, group.replace(old, new))
+
+        with tempfile.TemporaryDirectory() as folder:
+            candidate = Path(folder) / "Link.lean"
+            candidate.write_text(source, encoding="utf8")
+            positive = subprocess.run(["lake", "env", "lean", str(candidate)], cwd=ROOT,
+                                      capture_output=True, text=True)
+            self.assertEqual(positive.returncode, 0, positive.stdout + positive.stderr)
+            for header, expected in [("| NOUN as members", 0),
+                                     ("| NOUN as members as other", 1),
+                                     # A grammatical link needs no collection, but it cannot
+                                     # substitute for the explicit typed output tested below.
+                                     ("| NOUN", 0)]:
+                candidate.write_text(change_group("| NOUN as members", header), encoding="utf8")
+                result = subprocess.run([sys.executable, "scripts/verification/article_layer_advisory.py",
+                                         "--bindings", str(candidate)], cwd=ROOT, text=True,
+                                        capture_output=True, check=True)
+                self.assertEqual(result.stdout.count("[CCONJ] &"), expected, result.stdout)
+                if header == "| NOUN":
+                    check = subprocess.run(["lake", "env", "lean", str(candidate)], cwd=ROOT,
+                                           capture_output=True, text=True)
+                    self.assertNotEqual(check.returncode, 0)
+                    self.assertIn("the sentence needs a unique result or a model on the owning phrase", check.stdout)
+            shared = change_group(marker, marker + '\n      | NOUN "head"')
+            candidate.write_text(shared, encoding="utf8")
+            report = subprocess.run([sys.executable, "scripts/verification/article_layer_advisory.py",
+                                     "--bindings", str(candidate)], cwd=ROOT, text=True,
+                                    capture_output=True, check=True)
+            self.assertIn("[CCONJ] &", report.stdout)
+            nested = change_group(marker, '      | NOUN .adjunction\n  ' + marker)
+            candidate.write_text(nested, encoding="utf8")
+            result = subprocess.run([sys.executable, "scripts/verification/article_layer_advisory.py",
+                                     "--bindings", str(candidate)], cwd=ROOT, text=True,
+                                    capture_output=True, check=True)
+            self.assertIn("[CCONJ] &", result.stdout)
+            result = subprocess.run(["lake", "env", "lean", str(candidate)], cwd=ROOT,
+                                    capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("expected one initial member", result.stdout)
+            marker = '      | CCONJ "+", { explanation := "Together." }'
+            self.assertEqual(source.count(marker), 1)
+            misplaced = source.replace(marker, '      | NOUN .adjunction\n  ' + marker)
+            candidate.write_text(misplaced, encoding="utf8")
+            result = subprocess.run(["lake", "env", "lean", str(candidate)], cwd=ROOT,
+                                    capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("expected a direct conjunct", result.stdout)
+
+    def test_modifier_does_not_borrow_an_ancestor_attachment(self):
+        source = (ROOT / "tests/fixtures/authoring/syntax/AuthorMinimalArticle.lean").read_text(encoding="utf8")
+        from semantic_mutation_check import direct_imports
+        subprocess.run(["lake", "build", *direct_imports(source)], cwd=ROOT, check=True)
+        marker = '        | ADP "of"'
+        self.assertEqual(source.count(marker), 1)
+        nested = source.replace(marker, '        | NOUN\n  ' + marker)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "Modifier.lean"
+            for text, count in [(source, 0), (nested, 1)]:
+                path.write_text(text, encoding="utf8")
+                report = subprocess.run([sys.executable, "scripts/verification/article_layer_advisory.py",
+                                         "--bindings", str(path)], cwd=ROOT, text=True,
+                                        capture_output=True, check=True)
+                self.assertEqual(report.stdout.count("[ADP] of"), count, report.stdout)
+                result = subprocess.run(["lake", "env", "lean", str(path)], cwd=ROOT,
+                                        capture_output=True, text=True)
+                if count:
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("qualified.components", result.stdout)
+                else:
+                    self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_legacy_is_exact_and_single_use(self):
+        row = dict(path="A.lean", line=12, command="def old := 1")
+        legacy = {row["path"]: [fingerprint(row)]}
+        self.assertEqual(list(violations([row], legacy)), [])
+        for extra in [row, dict(row, path="B.lean"), dict(row, command="def old := 2"),
+                      dict(row, command="attribute [legal_model] a")]:
+            with self.subTest(extra=extra):
+                self.assertEqual(len(list(violations([row, extra], legacy))), 1)
+
+    def test_real_commands_and_embedded_comments(self):
+        subprocess.run(["lake", "build", "CnLawNormVerify.ArticleBoundary"], cwd=ROOT, check=True)
+        driver = r'''import CnLawNormVerify.ArticleBoundary
+#eval show Lean.CoreM Unit from do
+  let source := "import CnLaw.Kernel.Syntax.Article\nformalized_article exampleArticle retained_from .first where\n  | S registration source 1 \"1\"\n    | NOUN \"登记\"\n"
+  for (name, preText, postText) in [("valid", "", "\n/- def fake := 1 -/"),
+      ("model", "private def stray := 1\n", ""),
+      ("annotation", "", "\nattribute [legal_model] registration"),
+      ("plainType", "", "\ninductive Kind where | token"),
+      ("typedAlias", "", "\nabbrev Shape : Type := Nat"),
+      ("modelAlias", "", "\nabbrev oldModel := 42"),
+      ("markedType", "", "\n@[legal_model] inductive BadType where | one"),
+      ("wrapper", "", "\nopen Lean in\ndef stray := 1"),
+      ("finiteBudget", "set_option maxHeartbeats 900000 in\n", ""),
+      ("nestedBudget", "set_option maxRecDepth 4096 in\nset_option maxHeartbeats 900000 in\n", ""),
+      ("unlimitedBudget", "set_option maxHeartbeats 0 in\n", ""),
+      ("hiddenDefinition", "", "\nset_option maxHeartbeats 900000 in\ndef stray := 1")] do
+    CnLawNormVerify.ArticleBoundary.inspect name (source.replace "formalized_article exampleArticle" (preText ++ "formalized_article exampleArticle") ++ postText)
+'''
+        result = subprocess.run(["lake", "env", "lean", "--stdin"], input=driver, cwd=ROOT,
+                                stdout=subprocess.PIPE, encoding="utf-8", check=True)
+        self.assertEqual([json.loads(line)["path"] for line in result.stdout.splitlines()],
+                         ["model", "annotation", "modelAlias", "markedType", "wrapper", "unlimitedBudget", "hiddenDefinition"])
+
+    def test_commit_and_ci_reject_handwritten_model_attributes_only_in_articles(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            subprocess.run(["git", "init", "--quiet", folder], check=True)
+
+            def git(*args):
+                return subprocess.check_output(
+                    ["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.com", *args],
+                    cwd=root, encoding="utf-8",
+                ).strip()
+
+            def audit(*args):
+                stderr = StringIO()
+                with patch.object(check_article_style, "ROOT", root), \
+                        patch.object(sys, "argv", ["check_article_style.py", *args]), redirect_stderr(stderr):
+                    result = check_article_style.main()
+                return result, stderr.getvalue()
+
+            chapter = root / CHAPTER
+            chapter.mkdir(parents=True)
+            legacy = chapter / "Legacy.lean"
+            article = chapter / "New.lean"
+            legacy.write_text('import CnLaw.Kernel.Syntax.Article\n@[legal_model] def old := true\n', encoding="utf-8")
+            git("add", "--", str(legacy))
+            self.assertEqual(audit()[0], 0)
+            git("commit", "--quiet", "-m", "Fixture legacy source")
+            base = git("rev-parse", "HEAD")
+            article.write_text(
+                'import CnLaw.Kernel.Syntax.Article\n'
+                'formalized_article fixture retained_from .first where\n'
+                '  | S sample source 1 "1"\n    | NOUN "甲"\n'
+                '    | CCONJ "和" => (ClauseTree.word { explanation := "旧包装", value := .fromSyntax })\n'
+                '    | CCONJ "或", { explanation := "节点注记", value := .fromSyntax }\n'
+                '    | PART "的" through .first => ClauseTree.word { explanation := "分版", value := .fromSyntax }\n'
+                '    | NOUN "乙" => use_term earlier.term => ClauseTree.word { explanation := "术语", value := .fromSyntax }\n'
+                '    | PRON "unboundPronoun"\n'
+                '  | S tuple source 1 "2" ({ value := do let (x, y) := (1, 2); pure x })\n'
+                '    | NOUN "X" => model item := (let k := 1; k) => { explanation := "local" }\n'
+                '  | S inferred source "3" ({ value := (let x := 1; some x) })\n'
+                '    | NOUN "Y"\n'
+                '  | S bound source "4" ({ value := do let x ← some 1; pure x })\n'
+                '    | NOUN "Z"\n'
+                '    | NOUN "F" => model currentField := 1 => { explanation := "root_field" }\n'
+                '    | VERB "V" => model r := { applies := id, blocked := fun _ => false } => { explanation := "r" }\n'
+                '    | NOUN "N" => model q := CnLaw.Syntax.CompiledCondition.fact => { explanation := "q" }\n'
+                '    | NOUN "W" => model v := (let applies := record.applies; applies) => { explanation := "CompiledCondition.fact" }\n'
+                '@[simp, legal_model] inductive OldCategory where | example\n'
+                'open Lean in\nattribute [local legal_auxiliary "legacy"] OldCategory\n'
+                'attribute [-legal_model] OldCategory\n'
+                '/- attribute [legal_auxiliary "comment"] OldCategory -/\n'
+                '/- CNLAW-EMBEDDED-TESTS\n#guard true\nCNLAW-END-TESTS -/\n',
+                encoding="utf-8",
+            )
+            git("add", "--", str(article))
+            stage_status, stage_error = audit()
+            git("commit", "--quiet", "-m", "Fixture invalid article")
+            ci_status, ci_error = audit("--base", base)
+            self.assertEqual((stage_status, ci_status), (1, 1))
+            self.assertEqual(stage_error, ci_error)
+            self.assertIn("spelling-only: unboundPronoun", stage_error)
+            self.assertEqual(stage_error.count("handwritten compiled condition"), 1, stage_error)
+            self.assertIn("hand-built model item", stage_error)
+            self.assertEqual(stage_error.count("handwritten rule applicability"), 2, stage_error)
+            self.assertEqual(stage_error.count("hand-built sentence value"), 3, stage_error)
+            self.assertEqual(stage_error.count("handwritten legal_model attribute"), 2, stage_error)
+            self.assertEqual(stage_error.count("handwritten legal_auxiliary attribute"), 1, stage_error)
+            self.assertEqual(stage_error.count("redundant ClauseTree.word wrapper"), 2, stage_error)
+            self.assertIn("keep the edition range and inherit the relation with []", stage_error)
+
+    def test_model_advisories_are_separate_from_style_failures(self):
+        with tempfile.TemporaryDirectory() as folder:
+            directory = Path(folder)
+            article = directory / "Example.lean"
+            article.write_text(
+                'import CnLaw.Kernel.Syntax.Article\n'
+                'formalized_article auditExample retained_from .first where\n'
+                '  | S auditSentence source 1 "1" model scopeQuery : (Nat → Nat → Nat → Nat) :=\n'
+                '      (fun a b c => let total := a + b; total + c)\n'
+                '    | VERB model branchQuery := (match true with | true => 1 | false => 0)\n'
+                '      | VERB "X" => model action := (let x := 1; x) => { explanation := "Value." }\n'
+                '      | NOUN "P" => model witness : (1 = 1) := (by let h : (1 = 1) := rfl; exact h) => { explanation := "Proof." }\n',
+                encoding="utf-8",
+            )
+            manifest = directory / "manifest.txt"
+            manifest.write_text(str(article), encoding="utf-8")
+            parsed = run_article_layer_parser(manifest, os.environ, include_style=True)
+            self.assertEqual(parsed.returncode, 0, parsed.stderr)
+            document = json.loads(parsed.stdout)[str(article)]
+            self.assertFalse(document["parseError"])
+            self.assertEqual(document["style"], [])
+            rows = {r["model"]: r for r in document["modelAdvisories"]}
+            self.assertEqual(set(rows), {"scopeQuery", "branchQuery", "action"})
+            self.assertEqual(rows["scopeQuery"]["functionArrows"], 3)
+            self.assertTrue(rows["scopeQuery"]["localBindings"])
+            self.assertTrue(rows["branchQuery"]["caseAnalysis"])
+            self.assertTrue(rows["action"]["localBindings"])
+            self.assertEqual(len(list(check_article_style.new_manual_models({}, document))), 3)
+            self.assertEqual(list(check_article_style.new_manual_models(document, document)), [])
+            formatted = article.read_text(encoding="utf-8").replace("let x := 1; x", "let x  :=  1; x")
+            article.write_text(formatted, encoding="utf-8")
+            parsed = run_article_layer_parser(manifest, os.environ, include_style=True)
+            self.assertEqual(parsed.returncode, 0, parsed.stderr)
+            changed = json.loads(parsed.stdout)[str(article)]
+            self.assertEqual(list(check_article_style.new_manual_models(document, changed)), [])
+
+            article.write_text(formatted.replace("S auditSentence ", "S differentSentence "), encoding="utf-8")
+            parsed = run_article_layer_parser(manifest, os.environ, include_style=True)
+            self.assertEqual(parsed.returncode, 0, parsed.stderr)
+            moved = json.loads(parsed.stdout)[str(article)]
+            self.assertFalse(moved["parseError"])
+            self.assertTrue(all(row["owner"] == "auditExample.differentSentence"
+                                for row in moved["modelAdvisories"]))
+            self.assertEqual(len(list(check_article_style.new_manual_models(document, moved))), 3)
+
+
+    def test_inventory_covers_explicit_composition_and_distinguishes_tree_operations(self):
+        with tempfile.TemporaryDirectory() as folder:
+            directory = Path(folder)
+            article = directory / "Example.lean"
+            article.write_text(
+                'import CnLaw.Kernel.Syntax.Article\n'
+                'formalized_article auditExample retained_from .first where\n'
+                '  | S auditSentence source 1 "1"\n'
+                '    ({ conclusion := "Explicit value.", scopeNote := "", value := some (first, second) })\n'
+                '    | NOUN model derived := PropertyAttribution.mk\n'
+                '      | NOUN "A" => model first : ObjectId := ⟨"first"⟩ => { explanation := "Value." }\n'
+                '      | NOUN "B" .nmod => model second : ObjectId := ⟨"second"⟩ => { explanation := "Value." }\n'
+                '    | NOUN model pair := (first, auditSentence.second)\n'
+                '      | NOUN "C"\n'
+                '    | NOUN model collection : (List ObjectId) := [first, second]\n'
+                '      | NOUN "D"\n'
+                '    | NOUN model selection : (Bool → ObjectId) := (fun b => if b then first else second)\n'
+                '      | NOUN "E"\n'
+                '    | NOUN model independent : (Nat → Nat) := (fun n => n + 1)\n'
+                '      | NOUN "F"\n'
+                '    | NOUN model hidden := (sharedHelper first auditSentence.second)\n'
+                '      | NOUN "G"\n',
+                encoding="utf-8",
+            )
+            manifest = directory / "manifest.txt"
+            manifest.write_text(str(article), encoding="utf-8")
+            parsed = run_article_layer_parser(manifest, os.environ, include_style=True)
+            self.assertEqual(parsed.returncode, 0, parsed.stderr)
+            document = json.loads(parsed.stdout)[str(article)]
+            self.assertFalse(document["parseError"])
+            rows = {r["model"]: r for r in document["modelInventory"]}
+            self.assertEqual(set(rows), {"derived", "first", "second", "pair",
+                "collection", "selection", "independent", "hidden", "value"})
+            self.assertTrue(rows["derived"]["derivedConstructor"])
+            self.assertFalse(rows["derived"]["candidate"])
+            self.assertFalse(rows["first"]["candidate"])
+            self.assertTrue(rows["collection"]["collection"])
+            self.assertTrue(rows["selection"]["caseAnalysis"])
+            self.assertTrue(rows["independent"]["candidate"])
+            self.assertFalse(rows["independent"]["gateCandidate"])
+            for name in ("pair", "collection", "selection", "hidden", "value"):
+                self.assertTrue(rows[name]["gateCandidate"])
+                self.assertEqual(set(rows[name]["sourceReferences"]), {"first", "second"})
+            self.assertEqual({r["model"] for r in check_article_style.new_manual_models({}, document)},
+                             {"pair", "collection", "selection", "hidden", "value"})
+            self.assertEqual(list(check_article_style.new_manual_models(document, document)), [])
+
+    def test_embedded_retention_uses_actual_base_and_handles_renames(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            old = root / "CnLaw/Semantics/ExampleLaw/Old.lean"
+            old.parent.mkdir(parents=True)
+            original = "def source := 1\n" + ("/- CNLAW-EMBEDDED-TESTS\n#guard true\nCNLAW-END-TESTS -/\n")
+            old.write_text(original, encoding="utf-8")
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            subprocess.run(["git", "add", "."], cwd=root, check=True)
+            subprocess.run(["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.test",
+                            "commit", "-qm", "base"], cwd=root, check=True)
+            with patch.object(check_article_style, "ROOT", root):
+                old.write_text("def source := 1\n", encoding="utf-8")
+                subprocess.run(["git", "add", "."], cwd=root, check=True)
+                self.assertIn("existing embedded regression block disappeared",
+                              check_article_style.embedded_retention_errors(None, "HEAD")[0])
+                old.write_text(original, encoding="utf-8")
+                new = old.with_name("Renamed.lean")
+                old.rename(new)
+                subprocess.run(["git", "add", "-A"], cwd=root, check=True)
+                self.assertEqual(check_article_style.embedded_retention_errors(None, "HEAD"), [])
+                new.write_text(original.replace("CNLAW-END-TESTS -/", ""), encoding="utf-8")
+                subprocess.run(["git", "add", "-A"], cwd=root, check=True)
+                self.assertTrue(check_article_style.embedded_retention_errors(None, "HEAD"))
+
+    def test_author_source_accepts_coordinates_only(self):
+        subprocess.run(["lake", "build", "CnLaw.Kernel.Syntax.Article"], cwd=ROOT, check=True)
+        for source in ["(default : Nat)", '.first 7 "1"']:
+            with self.subTest(source=source):
+                driver = (
+                    "import CnLaw.Kernel.Syntax.Article\n"
+                    "formalized_article sample retained_from .first where\n"
+                    f"  | S phrase source {source}\n"
+                    '    | NOUN "甲"\n'
+                )
+                result = subprocess.run(["lake", "env", "lean", "--stdin"], input=driver, cwd=ROOT,
+                                        encoding="utf-8", capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("expected articleSourceParagraph or numeral", result.stdout)
+
+    def test_adjacent_query_cannot_hide_in_an_unmarked_file(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            paths = []
+            example = root / CHAPTER / "001-Fixture.lean"
+            example.parent.mkdir(parents=True)
+            example.write_text("import CnLaw.Kernel.Syntax.Article\nformalized_article demo where\n", encoding="utf8")
+            for directory in (CHAPTER, "CnLaw/Semantics/Shared/"):
+                for name, body in [("002-Query", "def querySocial := publicManagement.managementInputsFor"),
+                                   ("Imports", "-- no commands")]:
+                    path = directory + name + ".lean"
+                    paths.append(path)
+                    (root / path).parent.mkdir(exist_ok=True, parents=True)
+                    (root / path).write_text("import Init\nnamespace Fixture\n" + body + "\nend Fixture\n")
+            rows = outside_commands(paths, root)
+            self.assertEqual([(r["path"], r["line"]) for r in rows],
+                             [(CHAPTER + "002-Query.lean", 3)])
+
+    def test_production_requires_indented_subtrees(self):
+        driver = r'''import CnLaw.Kernel.Syntax.Article
+open Lean Elab Command
+run_cmd do
+  let env ← getEnv
+  for source in ["| ([hidden])", "| ((| NOUN\n        | ADJ \"平等\"))", "| (hidden)"] do
+    if (Parser.runParserCategory env `articleIndentedLine source).isOk then
+      throwError "removed opaque author node still parses: {source}"
+  unless (Parser.runParserCategory env `articleIndentedLine "| NOUN \"平等\"").isOk do
+    throwError "native word node must still parse"
+'''
+        subprocess.run(["lake", "env", "lean", "--stdin"], input=driver,
+                       cwd=ROOT, encoding="utf-8", check=True)
+
+    def test_only_unified_node_model_parses(self):
+        driver = r'''import CnLaw.Kernel.Syntax.Article
+open Lean Elab Command
+run_cmd do
+  let env ← getEnv
+  let binding := " sample : Nat := 1 => { explanation := \"fixture\" }"
+  unless (Parser.runParserCategory env `term ("model" ++ binding)).isOk do
+    throwError "unified model failed to parse"
+  if (Parser.runParserCategory env `term ("model root_field" ++ binding)).isOk then
+    throwError "removed model output annotation still parses"
+  if (Parser.runParserCategory env `term
+      "use_term other.term as root_field sample => sample").isOk then
+    throwError "removed term output annotation still parses"
+  let phrase := fun keyword => Parser.runParserCategory env `articlePhraseExport (keyword ++ " parts := (a, b)")
+  unless (phrase "model").isOk do
+    throwError "phrase-local model failed to parse"
+  if (phrase "bind_selected").isOk then
+    throwError "obsolete phrase keyword still parses"
+  if (Parser.runParserCategory env `term
+      "node_version retained_from .amended2004 => hidden").isOk then
+    throwError "removed edition branch syntax still parses"
+  for name in ["model_word", "model_phrase"] do
+    if (Parser.runParserCategory env `term (name ++ binding)).isOk then
+      throwError "removed model keyword still parses: {name}"
+'''
+        subprocess.run(["lake", "env", "lean", "--stdin"], input=driver,
+                       cwd=ROOT, encoding="utf-8", check=True)
+
+    def test_reject_manual_word_and_relation_anchors(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = CHAPTER + "ManualSlots.lean"
+            (root / path).parent.mkdir(parents=True)
+            (root / path).write_text(
+                "import CnLaw.Kernel.Syntax.Article\nset_option maxHeartbeats 900000 in\nformalized_article demo retained_from .amended2004 where\n"
+                '  | S sample source 2 "1"\n    | NOUN\n'
+                '      | ADP "以" [] at_slot intro\n'
+                '      | VERB "为" [relation] at_slot link , { explanation := "test" }\n'
+                '      | NOUN "基础" => model basis : Nat := 1 at_slot ⟨`basis, .nominal⟩ => exampleNode\n'
+                '      | NOUN "at_slot" -- at_slot inside comments is inert\n', encoding="utf-8", newline="\r\n")
+            rows = outside_commands([path], root)
+            self.assertEqual([row["line"] for row in rows], [6, 7, 8])
+            errors = list(violations(rows, {}))
+            self.assertEqual(len(errors), 3)
+            self.assertTrue(all("owning phrase" in msg for msg in errors))
+            self.assertTrue(all("[]" in msg for msg in errors[:2]))
+            self.assertIn("inline source", errors[2])
+            self.assertIn("extend kernel inference", errors[2])
+
+    def test_collected_term_reuses_only_matching_members(self):
+        subprocess.run(["lake", "build", "CnLaw.Kernel.Syntax.Article", "CnLaw.Kernel.Syntax.Source.SentenceAddress"],
+                       cwd=ROOT, check=True)
+        header = (ROOT / "tests/fixtures/authoring/editions/RetainedWindows.lean").read_text(
+            encoding="utf-8").split("namespace IndexShadow", 1)[0]
+        source = header + r'''
+formalized_article demo retained_from .amended2004 where
+  | S origin source 1 "1" ({ conclusion := "定义", scopeNote := "示例", value := some exampleTerm })
+    | NOUN retained_from .amended2004 export_term exampleTerm
+      | NOUN "甲" =>
+          model firstPart : CnLaw.Objects.ObjectId := ⟨"a"⟩ => { explanation := "甲" }
+      | NOUN "乙" =>
+          model secondPart : CnLaw.Objects.ObjectId := ⟨"b"⟩ => { explanation := "乙" }
+    | PUNCT "。"
+  | S reused source 1 "2" ({ conclusion := "复用", scopeNote := "示例", value := some exampleTerm })
+    | NOUN "甲乙" retained_from .amended2004 use_term origin.exampleTerm
+    | PUNCT "。"
+#guard [Edition.amended2004, .amended2018].all fun e =>
+  (reused.modelAt e).any (·.expected == [⟨"a"⟩, ⟨"b"⟩])
+'''
+        for old, new, expected in [
+            ("", "", None),
+            ("2004 use_term", "2018 use_term", "different category or edition window"),
+            ('NOUN "甲乙"', 'VERB "甲乙"', "different category or edition window"),
+            ('"甲乙"', '"甲"', "differs from its exported spelling"),
+            ('"甲乙"', '"甲甲"', "differs from its exported spelling"),
+            ('"甲乙"', '"乙甲"', "differs from its exported spelling"),
+            ("origin.exampleTerm", 'origin.exampleTerm, { model := "替换" }', "only a local description"),
+            ("origin.exampleTerm", 'origin.exampleTerm, { description := "此处的用法" }', None),
+            ("origin.exampleTerm", "origin.missing", "one earlier exported collection"),
+        ]:
+            with self.subTest(change=new):
+                fixture = source.replace(old, new)
+                if "此处的用法" in new:
+                    fixture += r'''
+#guard demo.reviewProjection.sentences.any fun row =>
+  row.tree.children.any fun node =>
+    (node.value.cat.review.any (·.description == "此处的用法")) && node.children.length == 2
+'''
+                result = subprocess.run(["lake", "env", "lean", "--stdin"], cwd=ROOT,
+                                        input=fixture, capture_output=True, encoding="utf-8")
+                if expected is None:
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                else:
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(expected, result.stdout + result.stderr)
+
+
+        # A lexical modifier is paired with the unique head, even when printed first.
+        adjective = source.replace('NOUN "甲"', 'ADJ "甲" .amod').replace(
+            'some exampleTerm', 'exampleTerm').replace('[⟨"a"⟩, ⟨"b"⟩]', '(⟨"b"⟩, ⟨"a"⟩)')
+        for tag, error in [('NOUN', None), ('VERB', "expected one head")]:
+            with self.subTest(head=tag):
+                fixture = adjective.replace('NOUN "乙"', tag + ' "乙"')
+                result = subprocess.run(["lake", "env", "lean", "--stdin"], cwd=ROOT,
+                                        input=fixture, capture_output=True, encoding="utf-8")
+                if error:
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(error, result.stdout + result.stderr)
+                else:
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_first_conjunct_enters_and_leaves_the_export(self):
+        # Use the formal-tree address and the compiled payload reader. A word still
+        # printed outside a closed window must not inherit its expired binding.
+        subprocess.run(["lake", "build", "CnLawNormVerify.Discovery",
+                        "CnLaw.Kernel.Syntax.Source.SentenceAddress"],
+                       cwd=ROOT, check=True)
+        source = (ROOT / "tests/fixtures/authoring/editions/RetainedWindows.lean").read_text(encoding="utf-8")
+        header = source.split("namespace IndexShadow", 1)[0]
+        fixture = source.split("namespace IndexShadow\n", 1)[1].split("end IndexShadow", 1)[0]
+        reverse = fixture.split('    | NOUN "团结"', 1)[0] + r'''    | NOUN as qualities
+      | NOUN "团结" =>
+          model unity : CnLaw.Objects.ObjectId := ⟨"unity"⟩ =>
+            { explanation := "共同首项。", value := .term unity }
+      | PUNCT "、" through .amended2004
+      | NOUN "互助" .conj through .amended2004 =>
+          model aid : CnLaw.Objects.ObjectId := ⟨"aid"⟩ =>
+            { explanation := "仅旧版参与本组。", value := .term aid }
+    | NOUN "互助" retained_from .amended2018
+    | ADJ retained_from .amended2018
+      | ADJ "和谐",
+          { explanation := "单独绑定新版原词。", value := .term (⟨"harmony"⟩ : CnLaw.Objects.ObjectId) }
+    | NOUN "关系"
+    | PUNCT "。"
+#guard (varied.modelAt .amended2004).any (·.expected == [⟨"unity"⟩, ⟨"aid"⟩])
+#guard (varied.modelAt .amended2018).any (·.expected == [⟨"unity"⟩])
+'''
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "WindowExport.lean"
+            path.write_text(header + "namespace Entering\n" + fixture + "\nend Entering\n"
+                            + "namespace Leaving\n" + reverse + "\nend Leaving\n", encoding="utf-8")
+            subprocess.run(["lake", "env", "lean", f"--root={folder}", "-o",
+                            str(path.with_suffix(".olean")), str(path)], cwd=ROOT, check=True)
+            env = os.environ.copy()
+            env["LEAN_PATH"] = os.pathsep.join(filter(None, [folder, env.get("LEAN_PATH")]))
+            result = subprocess.run(["lake", "env", "lean", "--stdin"], cwd=ROOT, env=env,
+                                    input='import WindowExport\nimport CnLawNormVerify.Discovery\n'
+                                          '#eval show Lean.MetaM Unit from discoverNormVerifyFor ["WindowExport"]\n',
+                                    stdout=subprocess.PIPE, encoding="utf-8", check=True)
+        rows = [json.loads(line) for line in result.stdout.splitlines() if line.startswith("{")]
+        selected = [(r["sentence"], r["edition"], [text for text, bound in r["mappedText"][0]["pieces"] if bound])
+                    for r in rows if r["kind"] == "realized_positions" and r["sentence"].endswith(".varied")]
+        self.assertCountEqual(selected, [
+            ("Entering.varied", "2004-03-14", ["互助"]),
+            ("Entering.varied", "2018-03-11", ["互助", "和谐"]),
+            ("Leaving.varied", "2004-03-14", ["团结", "互助"]),
+            ("Leaving.varied", "2018-03-11", ["团结", "和谐"]),
+        ])
+
+    def test_phrase_windows_against_independent_printings(self):
+        subprocess.run(["lake", "build", "CnLaw.Kernel.Syntax.Article",
+                        "CnLaw.Kernel.Syntax.Source.SentenceAddress"], cwd=ROOT, check=True)
+        src = (ROOT / "tests/fixtures/authoring/editions/RetainedWindows.lean").read_text(encoding="utf-8")
+        body = src.split("namespace ReorderedModifiers\n", 1)[1].split("end ReorderedModifiers", 1)[0]
+        header = src.split("namespace IndexShadow", 1)[0]
+        first = "retained_from .amended2004 through .amended2004"
+        second = "retained_from .amended2018"
+        cases = {
+            "Correct": body,
+            "ShortEnd": body.replace(first, "through .amended2004"),
+            "Coexist": body.replace('      | NOUN "关系"', '      | NOUN through .amended2018\n        | NOUN "关系"'),
+            "Overlap": body.replace(first, "retained_from .amended2004"),
+            "Gap": body.replace("reordered retained_from .amended2004",
+                                       "reordered retained_from .amended2003"),
+            "WrongEdition": body.replace(first, "LATER").replace(second, first).replace("LATER", second),
+            "BadAttachment": body.replace(".adjunction " + second, ".projection " + second),
+        }
+        # All declarations compile. Only the fixture assertion should reject
+        # a wrong window or tree, at the exact line for that mutation.
+        driver, expected = header, []
+        for name, text in cases.items():
+            driver += f"\nnamespace {name}\n"
+            if name not in ("Correct", "ShortEnd", "Coexist"):
+                expected.append(driver.count("\n") + text.split("#guard", 1)[0].count("\n") + 1)
+            driver += text + f"\nend {name}\n"
+        result = subprocess.run(["lake", "env", "lean", "--stdin"], input=driver, cwd=ROOT,
+                                encoding="utf-8", capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        messages = [line for line in result.stdout.splitlines() if ": error" in line]
+        self.assertEqual([int(line.split(":")[1]) for line in messages], expected, result.stdout)
+        self.assertEqual(result.stdout.count("did not evaluate to `true`"), len(expected),
+                         result.stdout)

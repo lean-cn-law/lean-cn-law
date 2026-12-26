@@ -34,10 +34,92 @@
       "statute": "CnLawNational.S.Constitution.S001.statute",
       "fingerprint": "CnLawNational.S.Constitution.S001.sha256",
       "sha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
-      "complete_text": {
-        "manifest": "corpus/constitution-history/sources.json",
-        "file": "edition-2018.txt"
-      }
+      "complete_text": "corpus/constitution-history/edition-2018.txt",
+      "comparisons": [
+        {
+          "adapter": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionStateNature",
+          "checks": [
+            "nature",
+            "system",
+            "party",
+            "ban"
+          ]
+        },
+        {
+          "adapter": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionSovereignty",
+          "checks": [
+            "holder",
+            "organs",
+            "exercise",
+            "matters"
+          ]
+        },
+        {
+          "adapter": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization",
+          "checks": [
+            "centralism",
+            "actors",
+            "modes",
+            "classes",
+            "duties",
+            "division"
+          ]
+        },
+        {
+          "adapter": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionEthnicRelations",
+          "checks": [
+            "equality",
+            "protection",
+            "assistance",
+            "areas",
+            "freedoms"
+          ]
+        },
+        {
+          "adapter": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionRuleOfLaw",
+          "checks": [
+            "governance",
+            "unity",
+            "supremacy",
+            "compliance",
+            "privilege"
+          ],
+          "report": "binding"
+        },
+        {
+          "adapter": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionEconomy",
+          "checks": [
+            "guarantee"
+          ],
+          "report": "binding"
+        },
+        {
+          "adapter": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCollective",
+          "checks": [
+            "rural",
+            "rights",
+            "urban",
+            "protection"
+          ],
+          "report": "projection"
+        },
+        {
+          "adapter": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionResources",
+          "checks": [
+            "ownership",
+            "duties",
+            "ban"
+          ],
+          "report": "projection"
+        },
+        {
+          "adapter": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionLand",
+          "checks": [
+            "current"
+          ],
+          "report": "projection"
+        }
+      ]
     },
     {
       "declaration": "NormSemanticsPilot.organic",
@@ -148,6 +230,11 @@
   "groups": [
     {
       "module": "CnLaw.Generated.Constitution.NormVerify",
+      "discover_reviewers": [
+        "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCongressPersonnel",
+        "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionLegislativePowers",
+        "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionListedPowers"
+      ],
       "imports": [
         "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.LocalLegislation",
         "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers",
@@ -172,8 +259,11 @@
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLegislation",
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress",
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers",
+        "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionListedPowers",
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.LegislativePowers",
+        "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionLegislativePowers",
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel",
+        "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCongressPersonnel",
         "CnLaw.Kernel.Interpretation",
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm",
         "CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions",
@@ -517,7 +607,15 @@
         "CnLaw.Semantics.Constitution.CommitteeDecisions",
         "CnLaw.Semantics.Constitution.CommitteeDistinctions"
       ],
+      "standalone_witness_file": "CnLaw/Semantics/Constitution/Tests/Norm/NormWitnesses.lean",
       "witness_source_projections": {
+        "NormSemanticsPilot.LegislativeFixtures": {
+          "congressVotingArchiveText": {"text": "corpus/constitution-history/edition-2018.txt"}
+        },
+        "NormSemanticsPilot.PersonnelFixtures": {
+          "historicalPersonnelText": {"text": "corpus/constitution-history/edition-2004.txt"},
+          "currentPersonnelText": {"text": "corpus/constitution-history/edition-2018.txt"}
+        },
         "CnLaw.Semantics.Constitution.LocalOrgans.LocalLegislation": {
           "provincialLegislationScopeSource": {
             "model_source": "CnLaw.Semantics.Constitution.LocalOrgans.LocalLegislation.provincialLegislationScope"

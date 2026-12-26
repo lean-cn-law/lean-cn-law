@@ -34,6 +34,43 @@ CIVIL_CODE_CORPUS_IDS = [
 
 
 class NormVerifyShardingTest(unittest.TestCase):
+    def test_live_checks_leave_archive_unchanged_even_on_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            (root / "lakefile.toml").write_text('name = "Example"\n', encoding="utf-8")
+            rel = Path("CnLaw/Generated/Sample/NormVerify.lean")
+            original = root / rel
+            original.parent.mkdir(parents=True)
+            original.write_bytes(b"#guard true\n")
+            target = "CnLaw.Generated.Sample.NormVerify"
+            seen = []
+
+            def build(cmd, *, cwd, check):
+                self.assertEqual(cwd, root)
+                self.assertTrue(check)
+                self.assertEqual(cmd[:2], ["lake", "-f"])
+                config = root / cmd[2]
+                self.assertIn(target, config.read_text())
+                seen.append(config.parent)
+                self.assertEqual((config.parent / rel).read_text(), "#guard false\n")
+                self.assertEqual(original.read_bytes(), b"#guard true\n")
+                raise subprocess.CalledProcessError(1, cmd)
+
+            with patch.object(nv, "ROOT", root), patch.object(
+                    nv, "render", return_value={original: "#guard false\n"}), patch(
+                    "verification.verify_norm_verify_audit.ROOT", root), patch.object(
+                    nv.subprocess, "run", side_effect=build):
+                with self.assertRaises(subprocess.CalledProcessError):
+                    nv.build_temporary({}, [target])
+                self.assertEqual(len(seen), 1)
+                self.assertFalse(seen[0].exists())
+                self.assertEqual(original.read_bytes(), b"#guard true\n")
+                with self.assertRaisesRegex(ValueError, "Unknown NormVerify"):
+                    nv.build_temporary({}, ["CnLaw.Generated.Unregistered.NormVerify"])
+                with patch.object(nv, "render", return_value={original: "theorem missing : True := trivial\n"}):
+                    with self.assertRaisesRegex(ValueError, "audited public interface"):
+                        nv.build_temporary({}, [target])
+
     def _base_registrations(self) -> dict:
         return json.loads(nv.REGISTRATIONS.read_text(encoding="utf-8"))
 

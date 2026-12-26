@@ -19,9 +19,38 @@ namespace CnLawAudit
 
 open Lean Elab Command
 
+/-- AI: Read only the known grammar's explicit command slots. The fixture
+inventory imports Lean alone, so these parser names are data rather than imports.
+An unknown article shape fails closed; term quotations are never traversed. -/
+private def articleSourceCommands? (cmd : Syntax) : Option (Array Syntax) := do
+  guard (cmd.isOfKind `CnLaw.Syntax.formalizedArticleCmd &&
+    cmd[0].getAtomVal == "formalized_article")
+  let whereIndex ← match cmd.getArgs.size with
+    | 6 => some 4
+    | 7 => some 5
+    | _ => none
+  guard (cmd[whereIndex].getAtomVal == "where")
+  for item in cmd[whereIndex + 1].getArgs do
+    let (expectedArgs, name) := match item.getKind with
+      | `CnLaw.Syntax.articleSourceAddressInForce => (9, "source")
+      | `CnLaw.Syntax.articleSourceAddressAtRoot => (9, "source")
+      | `CnLaw.Syntax.articleSourceAtRoot => (7, "source")
+      | _ => (0, "")
+    guard (expectedArgs != 0 && item.getArgs.size == expectedArgs &&
+      item[0].getAtomVal == "|" && item[1].getAtomVal == "S" && item[3].getAtomVal == name)
+  return #[]
+
+private partial def namesSyntax (needle : Name) (stx : Syntax) : Bool :=
+  stx.getId == needle || stx.getArgs.any (namesSyntax needle)
+
 /-- Track the option scope of supported commands. A `mutual` block handles its own options. -/
 private partial def checkRecDepthCommand (path : System.FilePath) (fileMap : FileMap)
     (depth : Nat) (cmd : Syntax) : IO Nat := do
+  if let some children := articleSourceCommands? cmd then
+    let mut localDepth := depth
+    for child in children do
+      localDepth ← checkRecDepthCommand path fileMap localDepth child
+    return depth
   match cmd.getKind with
   | ``Parser.Command.set_option =>
     if depth == 0 && cmd[1].getId == `maxRecDepth then
@@ -41,6 +70,15 @@ private partial def checkRecDepthCommand (path : System.FilePath) (fileMap : Fil
     return depth - 1
   | _ => return depth
 
+private def checkedCommands (path : System.FilePath) (source : String) (parsed : Syntax) :
+    IO (Array Syntax) := do
+  let commands := parsed[1].getArgs
+  let fileMap := source.toFileMap
+  let mut depth := 0
+  for cmd in commands do
+    depth ← checkRecDepthCommand path fileMap depth cmd
+  return commands
+
 /-- Parse commands, module-system header flag, and check that none overrides the recursion limit. -/
 private def parseCheckedFileWithModuleFlag (env : Environment) (path : System.FilePath) :
     IO (FileMap × Bool × Array Syntax) := do
@@ -48,12 +86,7 @@ private def parseCheckedFileWithModuleFlag (env : Environment) (path : System.Fi
   let source := (← IO.FS.readFile path).replace "\r\n" "\n"
   let parsed ← Parser.testParseModule env path.toString source
   let isModule := !parsed[0][0].isNone
-  let commands := parsed[1].getArgs
-  let fileMap := source.toFileMap
-  let mut depth := 0
-  for cmd in commands do
-    depth ← checkRecDepthCommand path fileMap depth cmd
-  return (fileMap, isModule, commands)
+  return (source.toFileMap, isModule, ← checkedCommands path source parsed)
 
 /-- Parse commands and check that none overrides the module's recursion limit. -/
 private def parseCheckedFile (env : Environment) (path : System.FilePath) :
@@ -61,12 +94,140 @@ private def parseCheckedFile (env : Environment) (path : System.FilePath) :
   let (fileMap, _, commands) ← parseCheckedFileWithModuleFlag env path
   return (fileMap, commands)
 
+/-- AI: Rebuild only parser state from the compiled module's ordered import
+closure. Do not load or execute any additional environment initializers. -/
+private def sourceParserEnv (env : Environment) (mod : Name) : IO Environment := do
+  let imports ← Lean.importModules #[{ module := mod }] {} (loadExts := false)
+  let ext := Parser.parserExtension.ext
+  let entries ← imports.header.moduleNames.mapM fun dep => do
+    let some idx := env.getModuleIdx? dep
+      | throw <| IO.userError s!"Missing parser dependency {dep} for {mod}"
+    pure (ext.getModuleEntries env idx)
+  let state ← (ext.addImportedFn entries).run { env, opts := {} }
+  return ext.setState env state
+
+/-- AI: Keep the shared fast parser when it succeeds. On a syntax conflict,
+retry with only the compiled module's grammar; all subsequent gates are unchanged. -/
+private def parseInventoryFile (env : Environment) (mod : Name) (path : System.FilePath) :
+    IO (String × Array Syntax × Option Environment) := do
+  let source := (← IO.FS.readFile path).replace "\r\n" "\n"
+  let (diagnostics, result) ← IO.FS.withIsolatedStreams do
+    try
+      pure (.ok (← Parser.testParseModule env path.toString source) : Except IO.Error Syntax)
+    catch error =>
+      pure (.error error)
+  match result with
+  | .ok parsed => return (source, ← checkedCommands path source parsed, none)
+  | .error _ =>
+    let ownEnv ← sourceParserEnv env mod
+    let parsed ← try Parser.testParseModule ownEnv path.toString source catch error =>
+      throw <| IO.userError s!"{mod}: source did not parse under its own imports ({error}).\nShared parser diagnostics:\n{diagnostics}"
+    return (source, ← checkedCommands path source parsed, some ownEnv)
+
 /-- The supported command subset contains no user-defined command elaborators. -/
 private partial def theoremSpans (cmd : Syntax) (replay : Bool := false) (attributeMetadata : Bool := false)
-    (compatibilityMetadata : Bool := false) :
+    (compatibilityMetadata : Bool := false) (syntaxModule : Name := .anonymous) :
     Except String (Array (Nat × Nat)) := do
   let kind := cmd.getKind
   if attributeMetadata && kind == ``Parser.Command.initialize then return #[]
+  -- AI: Recognize only the project-owned grammar registrations and rule targets.
+  let articleGrammar := (`CnLaw.Kernel.Syntax.Compiler).isPrefixOf syntaxModule ||
+    [`CnLaw.Kernel.Syntax.Reference.Terminology, `CnLaw.Kernel.Syntax.Reference.Interpretations,
+      `CnLaw.Kernel.Syntax.Source.Article].contains syntaxModule
+  let clauseGrammar := syntaxModule == `CnLaw.Kernel.Syntax.Model.Sentence
+  let editionGrammar := syntaxModule == `CnLaw.Kernel.Syntax.Source.EditionRegistry
+  let actionGrammar := syntaxModule == `CnLaw.Semantics.Shared.ActionVocabulary
+  if kind == ``Parser.Command.syntax then
+    let keyword := ((cmd[7][0][0].isStrLit?).getD "").trimAscii.toString
+    let category := cmd[9].getId
+    if (attributeMetadata && category == `attr &&
+        keyword == "indexed_organization_name" &&
+        cmd[5][0][3].getId == `indexed_organization_name) ||
+      (articleGrammar && ((category == `articleSentenceSpec &&
+        ([`articleSourceAtRoot, `articleSourceAddressAtRoot, `articleSourceAddressInForce].any
+          (fun name => namesSyntax name cmd))) ||
+        (category == `articleIndentedLine && (keyword == "|" ||
+          namesSyntax `withPosition cmd)) ||
+        (category == `articlePhraseExport &&
+          (cmd[7][0][1].isStrLit? == some "export_term " || keyword == "export_term")) ||
+        (category == `command && keyword == "formalized_article") ||
+        (category == `term && (namesSyntax `articleNodeModel cmd || ["owned_organization_word%",
+          "export_term", "register_term_models", "use_term"].contains keyword)))) ||
+      (articleGrammar && category == `articleEditionScope && ["at", "retained_from"].contains keyword) ||
+      (clauseGrammar && category == `command && keyword == "reviewed_clause") ||
+      (actionGrammar && ((category == `actionNamingRow && keyword == "") ||
+        (category == `command && keyword == "shared_action_names"))) ||
+      (editionGrammar && ((category == `editionIdentityRow && keyword == "|") ||
+        (category == `editionHistoryAlias && keyword == "legacy_suffix") ||
+        (category == `editionDatePair && keyword == "(") ||
+        (category == `editionDateGroup && keyword == "") ||
+        (category == `command && ["edition_keys", "edition_family"].contains keyword))) then return #[]
+  if kind == ``Parser.Command.syntaxCat &&
+      ((actionGrammar && cmd[2].getId == `actionNamingRow) || (articleGrammar && [`articleSentenceSpec, `articleEditionScope, `articleIndentedLine, `articleNodeRole, `articlePhraseExport].contains cmd[2].getId) ||
+       (editionGrammar && #[`editionIdentityRow, `editionHistoryAlias, `editionDatePair, `editionDateGroup].contains cmd[2].getId)) then return #[]
+  if kind == `Lean.Parser.Command.macro_rules then
+    let alternatives := cmd[5][0].getArgs
+    if !alternatives.isEmpty && alternatives.all (fun alt =>
+      let pattern := alt[1][0]
+      let keyword := (Syntax.getQuotContent pattern)[0].getAtomVal
+      (articleGrammar && ["formalized_article", "use_term", "register_term_models"].contains keyword) ||
+        (clauseGrammar && keyword == "reviewed_clause") ||
+        (actionGrammar && keyword == "shared_action_names") || (editionGrammar && ["edition_keys", "edition_family"].contains keyword)) then
+      return #[]
+  -- AI: The one inline term macro spells and projects the same ClauseField.
+  if syntaxModule == `CnLaw.Kernel.Source.EditionBindings &&
+      kind == `Lean.Parser.Command.macro && cmd.getArgs.size == 9 &&
+      cmd[7].getArgs.size == 2 && cmd[7][0][1][0].isStrLit? == some "clause_field " &&
+      cmd[7][1][0][0].getId == `field && cmd[7][1][1][0].getId == `ident &&
+      cmd[8][1].getId == `term &&
+      (Syntax.getQuotContent cmd[8][3][0])[0].getId == `ClauseField.mk then return #[]
+  -- AI: These named registrations produce lookup metadata or term notation.
+  -- The compiled theorem inventory still checks every public proof in this module.
+  if articleGrammar && kind == ``Parser.Command.initialize &&
+      [`articleProjectionTag, `indexTag, `formalizedNodePayloadTag, `reportTag,
+       `articleModelCoverageTag].contains cmd[2][0].getId &&
+      cmd[2][1][1].getId == `Lean.TagAttribute && namesSyntax `Lean.registerTagAttribute cmd[3] then
+    return #[]
+  if syntaxModule == `CnLawNormVerify.ArticleLayers && kind == `Lean.runCmd &&
+      cmd[1].isOfKind ``Parser.Term.doSeqIndent && cmd[1][0].getArgs.size == 1 &&
+      cmd[1][0][0][0].isOfKind ``Parser.Term.doExpr &&
+      cmd[1][0][0][0][0].getId == `checkInheritedFields then return #[]
+  -- Discovery terms and the layer-report command emit no theorem declarations.
+  -- Keep both the declaring module and the parser category exact.
+  if kind == `Lean.Parser.Command.elab && cmd.getArgs.size == 9 && cmd[7].getArgs.size == 1 then
+    let token := cmd[7][0][1][0].isStrLit?
+    if syntaxModule == `CnLawNormVerify.ArticleAlignment && cmd[8][1].getId == `term &&
+        ["normverify_compiled_articles", "normverify_modalities", "normverify_simple_effects",
+         "normverify_relational_effects"].contains (token.getD "") then return #[]
+    if syntaxModule == `CnLawNormVerify.ArticleLayers && cmd[8][1].getId == `command &&
+        token == some "#articleLayers" then return #[]
+  if articleGrammar && cmd.getArgs.size == 9 then
+    let keyword := ((cmd[7][0][1][0].isStrLit?).getD "").trimAscii.toString
+    if kind == `Lean.Parser.Command.elab && cmd[8][1].getId == `term &&
+        ["term_declaration_id%", "terminology_index", "formalized_node_id%",
+         "node_competition_reports", "node_competition_inventory", "lexical_catalogue",
+         "article_review_projections", "terminology_authority_citations",
+         "article_projected_model_checks"].contains keyword then return #[]
+    if kind == `Lean.Parser.Command.macro &&
+        ((keyword == "node_competition%" && cmd[8][1].getId == `term) ||
+         (keyword == "#lookup_terminology" && cmd[8][1].getId == `command &&
+           (Syntax.getQuotContent cmd[8][3][0])[0].getAtomVal == "#eval")) then return #[]
+  if let some children := articleSourceCommands? cmd then
+    let mut result := #[]
+    for child in children do
+      result := result ++ (← theoremSpans child replay attributeMetadata compatibilityMetadata syntaxModule)
+    return result
+  -- AI: Exact DSL command kinds that emit typed definitions/aliases, not proofs.
+  if (kind == `CnLaw.LegalModel.«commandReviewed_clause_:_Of_At.Retained_In_As_Aliases_by_edition_With_review_adapter_:=_» &&
+      cmd.getArgs.size == 19 && cmd[0].getAtomVal == "reviewed_clause") ||
+     (kind == `CnLaw.LegalModel.«commandReviewed_clause_:_Of_temporal_At.Retained_In_As_Aliases_by_edition_Syntax_subject_:=Fun_=>_» &&
+      cmd.getArgs.size == 23 && cmd[0].getAtomVal == "reviewed_clause") ||
+     (kind == `CnLaw.Edition.commandEdition_keys_For_Deprecated_aliases_Where_ &&
+      cmd.getArgs.size == 7 && cmd[0].getAtomVal == "edition_keys") ||
+     (kind == `CnLaw.Edition.editionsCmd && cmd[0].getAtomVal == "edition_family") ||
+     (actionGrammar && kind == `CnLaw.Semantics.Shared.ActionVocabulary.sharedActionNamesCmd &&
+        cmd[0].getAtomVal == "shared_action_names") ||
+     kind == ``Parser.Command.guardCmd then return #[]
   -- Lean's built-in module deprecation records metadata only; unlike an
   -- arbitrary command elaborator it cannot introduce a theorem.
   if kind == ``Parser.Command.deprecated_module then return #[]
@@ -78,7 +239,7 @@ private partial def theoremSpans (cmd : Syntax) (replay : Bool := false) (attrib
   -- auxiliary classification, versioned-mapping and deferral request attributes, not new
   -- theorem/command elaborators.
   if attributeMetadata && kind == ``Parser.Command.syntax &&
-      #[`legal_auxiliary, `legal_versioned_mapping, `norm_verify_defer].contains cmd[5][0][3].getId &&
+      #[`legal_auxiliary, `legal_versioned_mapping, `legal_versioned_components, `norm_verify_defer].contains cmd[5][0][3].getId &&
       cmd[9].getId == `attr then return #[]
   if kind == ``Parser.Command.declaration then
     let decl := cmd[1]
@@ -94,10 +255,10 @@ private partial def theoremSpans (cmd : Syntax) (replay : Bool := false) (attrib
     return #[]
   if kind == ``Parser.Command.mutual then
     let mut result := #[]
-    for child in cmd[1].getArgs do result := result ++ (← theoremSpans child replay attributeMetadata compatibilityMetadata)
+    for child in cmd[1].getArgs do result := result ++ (← theoremSpans child replay attributeMetadata compatibilityMetadata syntaxModule)
     return result
   if kind == ``Parser.Command.in then
-    return (← theoremSpans cmd[0] replay attributeMetadata compatibilityMetadata) ++ (← theoremSpans cmd[2] replay attributeMetadata compatibilityMetadata)
+    return (← theoremSpans cmd[0] replay attributeMetadata compatibilityMetadata syntaxModule) ++ (← theoremSpans cmd[2] replay attributeMetadata compatibilityMetadata syntaxModule)
   if replay && #[``Parser.Command.eval, ``Parser.Command.evalBang, ``Parser.Command.check,
       ``Parser.Command.guardCmd].contains kind then
     return #[]
@@ -105,7 +266,7 @@ private partial def theoremSpans (cmd : Syntax) (replay : Bool := false) (attrib
       ``Parser.Command.end, ``Parser.Command.eoi, ``Parser.Command.open,
       ``Parser.Command.variable, ``Parser.Command.universe, ``Parser.Command.set_option,
       ``Parser.Command.attribute, ``Parser.Command.include, ``Parser.Command.omit].contains kind do
-    throw s!"Unsupported source command for theorem inventory: {kind}"
+    throw s!"Unsupported source command for theorem inventory: {kind} at byte {cmd.getPos?.map (·.byteIdx)}"
   return #[]
 
 /-- Replays may use anonymous assertions and private helpers. Public theorems must be audited. -/
@@ -143,6 +304,7 @@ def collectInventory (root : System.FilePath) (modules : Array Name)
   liftIO <| checkReplayDeclarations env replayPaths
   let imported := Std.HashSet.ofArray env.header.moduleNames
   let mut sources : Std.HashMap Name FileMap := {}
+  let mut localParsers : Std.HashMap Name Environment := {}
   let mut expectedSpans : Std.HashMap Name (Std.HashMap ByteSpan (Option ByteSpan)) := {}
   for mod in modules do
     unless imported.contains mod do
@@ -151,12 +313,13 @@ def collectInventory (root : System.FilePath) (modules : Array Name)
   -- Use Lean's worker pool and join in input order, keeping every diagnostic.
   let scans ← liftIO <| modules.mapM fun mod => IO.asTask do
     let path := (mod.components.foldl (fun path part => path / part.getString!) root).addExtension "lean"
-    let (fileMap, commands) ← parseCheckedFile env path
+    let (source, commands, localParser) ← parseInventoryFile env mod path
+    let fileMap := source.toFileMap
     let mut spans : Std.HashMap ByteSpan (Option ByteSpan) := {}
     for cmd in commands do
-      match theoremSpans cmd (attributeMetadata := mod == `CnLaw.Kernel.LegalModel.Attributes)
+      match theoremSpans cmd (attributeMetadata := mod == `CnLaw.Kernel.Metadata.Declarations)
         (compatibilityMetadata := mod == `CnLaw.Kernel.TemporalValidity ||
-          mod == `CnLaw.Generated.DatedReferenceData) with
+          mod == `CnLaw.Generated.DatedReferenceData) (syntaxModule := mod) with
       | .error message => throw <| IO.userError s!"{mod}: {message}"
       | .ok found =>
         for id in found do
@@ -167,9 +330,11 @@ def collectInventory (root : System.FilePath) (modules : Array Name)
             cmd.getRange? |>.map fun r => (r.start.byteIdx, r.stop.byteIdx)
           else none
           spans := spans.insert id whole
-    return (fileMap, spans)
+    return (fileMap, spans, localParser)
   for mod in modules, scan in scans do
-    let (fileMap, spans) ← liftIO <| IO.ofExcept scan.get
+    let (fileMap, spans, localParser) ← liftIO <| IO.ofExcept scan.get
+    if let some ownEnv := localParser then
+      localParsers := localParsers.insert mod ownEnv
     sources := sources.insert mod fileMap
     expectedSpans := expectedSpans.insert mod spans
 
@@ -180,7 +345,7 @@ def collectInventory (root : System.FilePath) (modules : Array Name)
     -- The one attribute-registration module may use initialize, but it must not
     -- produce any theorem or axiom (including private or generated ones).
     if let some idx := env.getModuleIdxFor? name then
-      if env.header.moduleNames[idx.toNat]! == `CnLaw.Kernel.LegalModel.Attributes then
+      if env.header.moduleNames[idx.toNat]! == `CnLaw.Kernel.Metadata.Declarations then
         if ci.isTheorem || (match ci with | .axiomInfo _ => true | _ => false) then
           throwError "Attribute metadata module must not produce theorem or axiom: {name}"
     unless ci.isTheorem && !isPrivateName name && !env.isProjectionFn name do
@@ -203,7 +368,7 @@ def collectInventory (root : System.FilePath) (modules : Array Name)
     if ranges.range.pos.column != 0 || whole != some (start, stop) then
       let some snippet := String.fromUTF8? (fileMap.source.toUTF8.extract start stop)
         | throwError "Invalid UTF-8 declaration range for {name} in {mod}"
-      match Parser.runParserCategory env `command snippet with
+      match Parser.runParserCategory (localParsers.getD mod env) `command snippet with
       | .error message =>
           throwError "Could not parse declaration range for {name} in {mod}: {message}"
       | .ok stx =>
@@ -485,7 +650,7 @@ def collectModuleImportsFile (reqPath : System.FilePath) : CommandElabM Unit := 
   liftIO <| IO.println (Json.mkObj rows.reverse).compress
 
 /-- Parse Lean attribute names from a JSON request file `[{"label": "...", "source": "..."}, ...]`
-    using Lean's own module parser. Callers importing `CnLaw.Kernel.LegalModel.Attributes` get
+    using Lean's own module parser. Callers importing `CnLaw.Kernel.Metadata.Declarations` get
     full support for custom parametric attributes such as `@[legal_auxiliary "..."]`.
     If an individual entry uses module-local syntax that fails standalone parsing, emit `null`
     for that entry so the caller can apply a safe fallback without aborting the batch. -/

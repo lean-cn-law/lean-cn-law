@@ -1,0 +1,201 @@
+import CnLaw.Kernel.Temporal.Edition.Index
+import CnLaw.Kernel.Syntax.Source.EditionRegistry
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Kernel.Syntax.Source.SentenceAddress
+import CnLaw.Kernel.Temporal.Clock.Proofs
+
+namespace ClockPrecisionFixture
+open CnLaw CnLaw.Edition CnLaw.TemporalValidity
+
+edition_keys Edition for "intraday-fixture" where
+  | original => "initial-publication"
+  | morning => "amendment-one"
+  | afternoon => "amendment-two"
+  | next => "later-amendment"
+
+private def family : Family Edition where
+  instrument := "intraday-fixture"
+  registered := Family.namedRows "intraday-fixture" "Synthetic clocked law" Edition.registeredKeys
+  nonempty := by decide
+  sameInstrument := by decide
+  uniqueKeys := by decide
+  uniqueValues := by decide
+
+-- Explicit legal coordinate: synthetic UTC+08 timeline, ticks are seconds
+-- within this legal day. Names are stable references, not date encodings.
+private abbrev Boundary := LegalBoundary "UTC+08 synthetic seconds"
+private abbrev clock := BoundaryClock.legal "UTC+08 synthetic seconds"
+private def catalog : List (CatalogRow "intraday-fixture" Boundary) :=
+  [⟨Edition.original, some (.date 20260101)⟩,
+   ⟨Edition.morning, some (.timed 20260102 32400 .hour)⟩,
+   ⟨Edition.afternoon, some (.timed 20260102 55800 .minute)⟩,
+   ⟨Edition.next, some (.date 20260103)⟩]
+private def windows := (CatalogRow.compileSuccessive catalog).get (by decide)
+private def idx := family.windowIndexOn clock windows [Edition.original,Edition.morning,Edition.afternoon,Edition.next]
+
+#guard (idx.activeAt (.timed 20260102 32399 .second)).map Prod.fst == [Edition.original]
+#guard (idx.activeAt (.timed 20260102 32400 .second)).map Prod.fst == [Edition.morning]
+#guard (idx.activeAt (.timed 20260102 55799 .second)).map Prod.fst == [Edition.morning]
+#guard (idx.activeAt (.timed 20260102 55800 .second)).map Prod.fst == [Edition.afternoon]
+#guard (idx.activeAt (.timed 20260103 0 .second)).map Prod.fst == [Edition.next]
+#guard idx.selectionAtLegalDay 20260102 == .incompleteEvidence
+#guard (idx.selectionAtLegalDay 20260103) == .unique Edition.next ⟨"intraday-fixture", "later-amendment"⟩
+#guard (windows.head?.map (·.window.begins)) == some (.date 20260101)
+#guard (idx.queryAtInstant? (fun (_ : Unit) => none) some ()).isNone
+#guard (idx.queryAtInstant? (fun (_ : Unit) => some (.date 20260102)) some ()).isNone
+#guard idx.queryAtInstant? (fun (_ : Unit) => some (.timed 20260102 55800 .second)) some () == some Edition.afternoon
+
+-- Same moment with different sourced precision is not a successive date.
+#guard (CatalogRow.compileSuccessive
+  [⟨Edition.morning, some (.timed 20260102 32400 .hour : Boundary)⟩,
+   ⟨Edition.afternoon, some (.timed 20260102 32400 .minute)⟩]).isNone
+
+-- Independent source records can corroborate the same instant with different
+-- precision. The actual shared retained window and point index must agree.
+private def oldRecorded : ProvisionWindow Boundary :=
+  ⟨.corpus "independent-old-end", .date 20260101,
+    some (.timed 20260102 32400 .minute, .superseded)⟩
+private def newRecorded : ProvisionWindow Boundary :=
+  ⟨.corpus "independent-new-start", .timed 20260102 32400 .second, none⟩
+private def independent (old new : ProvisionWindow Boundary) :=
+  family.prepareWindowLookup clock
+    [⟨Edition.original, old, "independent predecessor end"⟩,
+     ⟨Edition.morning, new, "independent successor start"⟩]
+private def independentPair := independent oldRecorded newRecorded
+private def independentEditions := [Edition.original, Edition.morning]
+private def independentIndex := independentPair.windowIndex independentEditions
+#guard independentIndex.queryAt? some (.timed 20260102 32399 .second) == some Edition.original
+#guard independentIndex.queryAt? some (.timed 20260102 32400 .second) == some Edition.morning
+#guard independentIndex.selectionAtLegalDay 20260102 == .incompleteEvidence
+#guard (independentPair.retainedWindow? independentEditions).any
+  (fun w => w.begins == oldRecorded.begins && w.ending == newRecorded.ending)
+#guard (independentPair.resolve Edition.original).any (fun (_,w) => w.ending == oldRecorded.ending)
+#guard (independentPair.resolve Edition.morning).any (fun (_,w) => w.begins == newRecorded.begins)
+#guard oldRecorded.ending.map Prod.fst != some newRecorded.begins
+#guard ((independent oldRecorded {newRecorded with begins := .timed 20260102 32401 .second}).retainedWindow?
+  independentEditions).isNone
+#guard ((independent {oldRecorded with ending := some (.timed 20260102 32400 .minute, .repealed)} newRecorded).retainedWindow?
+  independentEditions).isNone
+#guard ((independent {oldRecorded with ending := some (.date 20260102, .superseded)} newRecorded).retainedWindow?
+  independentEditions).isNone
+
+-- With an unknown successor, do not extend the predecessor across the gap.
+private def incompleteCatalog : List (CatalogRow "intraday-fixture" Boundary) :=
+  [⟨Edition.original, some (.date 20260101)⟩, ⟨Edition.morning, none⟩,
+   ⟨Edition.afternoon, some (.timed 20260102 55800 .minute)⟩, ⟨Edition.next, some (.date 20260103)⟩]
+private def gap := family.windowIndexOn clock
+  ((CatalogRow.compileSuccessive incompleteCatalog).get (by decide)) [Edition.original,Edition.morning,Edition.afternoon,Edition.next]
+#guard gap.selectionAt (.timed 20260102 32400 .hour) == .incompleteEvidence
+#guard (gap.activeAt (.timed 20260102 55800 .second)).map Prod.fst == [Edition.afternoon]
+
+-- The same actual retained source reader, version ranges and scope accept the
+-- typed intraday catalog, not a parallel date-vs-time tree interpreter.
+open CnLaw.Syntax CnLaw.LegalModel
+private def defaults : ArticleDefaults Edition Boundary := ⟨family, windows, []⟩
+private def allEditions := [Edition.original, Edition.morning, Edition.afternoon, Edition.next]
+private def prepared := defaults.preparedWindows
+private def scope := QueryScope.from prepared allEditions
+private def domain := RetainedEditionDomain.checked prepared allEditions
+private def token (role : UD.DepRel) : RetainedNode Edition ReviewTypeBinding :=
+  RetainedNode.fixed ((ClauseTree.writtenToken .NOUN "乙").withDependency role)
+private def native : RetainedNode Edition ReviewTypeBinding :=
+  RetainedNode.phrase .sentence "synthetic intraday clause" [
+    RetainedNode.within domain none (some Edition.morning) (token .obj),
+    RetainedNode.within domain (some Edition.afternoon) none (token .obl)]
+private def source := RetainedSource.fromDeclaredTree prepared
+  (fun _ => some (ArticleId.ordinary 1, "1")) native
+  { conclusion := "synthetic role", scopeNote := "fixture only",
+    evaluate := fun _ tree => some (tree.subtrees.any (fun node => node.value.cat.dependency == some .obj)) }
+private def scopedIndex := prepared.windowIndex allEditions
+private def read := RetainedSource.declaredQueryAt? `intraday scope source
+
+#guard (prepared.retainedWindow? allEditions).isSome
+#guard prepared.recordedFrom Edition.morning == [Edition.morning, Edition.afternoon, Edition.next]
+#guard (scopedIndex.queryAt? read (.timed 20260102 55799 .second)).any (·.value.expected)
+#guard (scopedIndex.queryAt? read (.timed 20260102 55800 .second)).any (!·.value.expected)
+#guard (scopedIndex.queryAt? read (.timed 20260102 55799 .second)).map (·.reading.source.provision.edition) == some "amendment-one"
+#guard (scopedIndex.queryAt? read (.timed 20260102 55800 .second)).map (·.reading.source.provision.edition) == some "amendment-two"
+#guard scopedIndex.selectionAtLegalDay 20260102 == .incompleteEvidence
+#guard (prepared.recordedWindows allEditions).length == 4
+
+end ClockPrecisionFixture
+
+
+namespace AuthoredClockPrecision
+open CnLaw CnLaw.Syntax CnLaw.Edition CnLaw.TemporalValidity CnLaw.LegalModel
+
+edition_family for registered "authored-intraday" titled "Synthetic authored law"
+  time_basis "UTC+08 synthetic seconds" where
+  enacted ("initial", 20260101)
+  amended ("morning", 20260102 at 9) ("afternoon", 20260102 at 15:30)
+  amended ("later", 20260102 at 15:30:01)
+
+formalized_article timed retained_from .enactedinitial where
+  | S fixed source 1 "1"
+    | NOUN "事项" export_term itemWord =>
+        model marker : String := "item" => { explanation := "固定词项。", value := .term marker }
+    | PUNCT "。"
+  | S changed source 1 "2" ({ conclusion := "时点选择", scopeNote := "合成夹具", value := some items })
+    | NOUN as items
+      | NOUN "原事项" =>
+          model base : CnLaw.Objects.ObjectId := ⟨"base"⟩ => { explanation := "始终保留。", value := .term base }
+      | NOUN "上午事项" .conj retained_from .amendedmorning through .amendedmorning =>
+          model morning : CnLaw.Objects.ObjectId := ⟨"morning"⟩ => { explanation := "上午有效。" }
+      | NOUN "下午事项" .conj retained_from .amendedafternoon through .amendedafternoon =>
+          model afternoon : CnLaw.Objects.ObjectId := ⟨"afternoon"⟩ => { explanation := "下午有效。" }
+    | PUNCT "。"
+
+#guard (fixed.queryAtTime (.timed 20260102 32400 .second)).map (·.reading.source.provision.edition) == some "morning"
+#guard (fixed.queryAtTime (.timed 20260102 55800 .second)).map (·.reading.source.provision.edition) == some "afternoon"
+#guard (fixed.queryAtTime (.timed 20260102 55801 .second)).map (·.reading.source.provision.edition) == some "later"
+#guard (fixed.queryAtDay 20260102).isNone
+#guard (changed.queryAtTime (.date 20260102)).isNone
+#guard (changed.queryAtTime (.timed 20260102 32400 .second)).any (fun q => q.value.expected == [⟨"base"⟩,⟨"morning"⟩])
+#guard (changed.queryAtTime (.timed 20260102 55800 .second)).any (fun q => q.value.expected == [⟨"base"⟩,⟨"afternoon"⟩])
+#guard (changed.queryAtTime (.timed 20260102 55801 .second)).any (fun q => q.value.expected == [⟨"base"⟩])
+
+private def caseClock : EditionClock (TemporalValidity.Day × Nat) where
+  legalDay := Prod.fst
+  boundaryAt? := fun basis point =>
+    if basis == "UTC+08 synthetic seconds" then some (.timed point.1 point.2 .second) else none
+
+#guard (fixed.queryAtTime (.timed 20260102 32400 .second)).any fun q =>
+  timed.sourceInForceAt caseClock (20260102, 55799) q.reading.source &&
+    !(timed.sourceInForceAt caseClock (20260102, 55800) q.reading.source) &&
+    !(timed.sourceInForceAt dateClock 20260102 q.reading.source)
+#guard fixed.termEntries.any fun e => e.recordedWindows.any fun (name,w) =>
+  name == "afternoon" && w.any (fun window =>
+    window.basis == "UTC+08 synthetic seconds" && window.value.begins.position == some 55800)
+#guard (Terminology.toJson fixed.termEntries).compress.contains "timeBasis"
+#guard (Terminology.toJson fixed.termEntries).compress.contains "55800"
+
+open Lean in
+run_cmd do
+  let some fixedIndex := (← getConstInfo ``fixed.editionWindowIndex).value? | throwError "missing fixed index"
+  let some changedIndex := (← getConstInfo ``changed.editionWindowIndex).value? | throwError "missing changed index"
+  unless fixedIndex.isConstOf ``timed.editionWindowIndex && changedIndex.isConstOf ``timed.editionWindowIndex do
+    throwError "precise author queries must share their instrument's scoped index"
+
+end AuthoredClockPrecision
+
+namespace PendingClockPrecision
+open CnLaw CnLaw.Edition
+edition_family for pending "pending-intraday" titled "Synthetic pending law"
+  time_basis "UTC+08 synthetic seconds" where
+  enacted ("initial", 20260101)
+  amended ("next", 20260102 at 14:30)
+#guard (editionFamily.rows[1]?.bind (·.commencement)).any (fun p => p.position == some 52200)
+#guard (editionFamily.source Edition.amendednext (.ordinary 1) "1" "合成原文").provision.law ==
+  .pending "pending-intraday" "Synthetic pending law"
+end PendingClockPrecision
+
+namespace InvalidAuthoredClock
+/-- error: subday commencement requires an explicit legal time_basis -/
+#guard_msgs in
+edition_family for registered "missing-basis" titled "Synthetic" where
+  enacted ("v1", 20260102 at 9)
+/-- error: invalid commencement clock; use an independently evidenced normalized tick when needed -/
+#guard_msgs in
+edition_family for registered "invalid-minute" titled "Synthetic" time_basis "clock" where
+  enacted ("v1", 20260102 at 9:60)
+end InvalidAuthoredClock

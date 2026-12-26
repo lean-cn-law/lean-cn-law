@@ -1,0 +1,235 @@
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+
+/-!
+# 宪法总纲：科学技术发展、普及与奖励
+
+国家的三项职责分别指向科学事业、知识普及和成果奖励。
+本条列出奖励对象类别，并不设立某一奖项、直接确认个人获奖资格或指定颁奖机关。
+-/
+namespace CnLaw.Semantics.Constitution.ScienceAndTechnology
+
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
+open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
+open CnLaw.Semantics.Constitution.EthnicRelations
+
+formalized_article article20
+  retained_from .enacted1982
+  where
+  | S scienceAndTechnology source 20 "1"
+    -- AI 层级原文：句子｜国家发展自然科学和社会科学事业，普及科学和技术知识，奖励科学研究成果和技术发明创造。
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+        { explanation := "发展、普及及奖励的共同规范主体；现实中的执行机关须另有法源。" }
+    | VERB  -- AI 层级原文：动词短语｜发展自然科学和社会科学事业，普及科学和技术知识，奖励科学研究成果和技术发明创造
+      | VERB  -- AI 层级原文：动词短语｜发展自然科学和社会科学事业
+        | VERB "发展" =>
+            model developScience : ObjectId := ⟨"cn.constitution.art20.developScience"⟩ =>
+              { explanation := "发展自然科学与社会科学事业。" }
+        | NOUN  -- AI 层级原文：名词短语｜自然科学和社会科学事业
+          | NOUN .adjunction as fields  -- AI 层级原文：名词短语·修饰｜自然科学和社会科学
+            | NOUN export_term naturalScienceTerm  -- AI 层级原文：名词短语｜自然科学
+              | ADJ "自然" =>
+                  model nature : ObjectId := ⟨"cn.constitution.art20.nature"⟩ =>
+                    { explanation := "限定自然科学领域，不包括另一支社会科学。" }
+              | NOUN "科学" =>
+                  model naturalScience : ObjectId := ⟨"cn.constitution.art20.naturalScience"⟩ =>
+                    { explanation := "发展对象之一，与社会科学共享中心词「事业」。" }
+            | CCONJ "和"
+            | NOUN .conj export_term socialScienceTerm  -- AI 层级原文：名词短语｜社会科学
+              | ADJ "社会" =>
+                  model society : ObjectId := ⟨"cn.constitution.art20.society"⟩ =>
+                    { explanation := "限定社会科学领域，事业的中心词与自然科学共享。" }
+              | NOUN "科学" =>
+                  model socialScience : ObjectId := ⟨"cn.constitution.art20.socialScience"⟩ =>
+                    { explanation := "另一发展领域，不与自然科学等义。" }
+          | NOUN "事业" =>
+              model undertaking : ObjectId := ⟨"cn.constitution.art20.undertaking"⟩ =>
+                { explanation := "国家发展的是两种科学事业，不是任意成果或知识。" }
+      | PUNCT "，"
+      | VERB .conj  -- AI 层级原文：动词短语｜普及科学和技术知识
+        | VERB "普及" =>
+            model popularizeKnowledge : ObjectId := ⟨"cn.constitution.art20.popularizeKnowledge"⟩ =>
+              { explanation := "普及科学与技术两类知识。" }
+        | NOUN  -- AI 层级原文：名词短语｜科学和技术知识
+          | NOUN .adjunction as knowledgeKinds  -- AI 层级原文：名词短语·修饰｜科学和技术
+            | NOUN "科学" =>
+                model scienceKnowledge : ObjectId := ⟨"cn.constitution.art20.scienceKnowledge"⟩ =>
+                  { explanation := "科学知识是普及对象，不限于前半句的某一个学科。" }
+            | CCONJ "和"
+            | NOUN "技术" .conj =>
+                model technicalKnowledge : ObjectId := ⟨"cn.constitution.art20.technicalKnowledge"⟩ =>
+                  { explanation := "技术与科学共享中心词「知识」，不把知识当作获奖成果。" }
+          | NOUN "知识" =>
+              model knowledge : ObjectId := ⟨"cn.constitution.art20.knowledge"⟩ =>
+                { explanation := "科学和技术皆限定知识，不等同于成果奖励。" }
+      | PUNCT "，"
+      | VERB .conj  -- AI 层级原文：动词短语｜奖励科学研究成果和技术发明创造
+        | VERB "奖励" =>
+            model awardPolicy := (CnLaw.Syntax.ruleFor NKind.duty) =>
+                { explanation := "本句规定国家奖励职责，不直接决定个案授奖或奖项金额。" }
+        | NOUN as awardObjects  -- AI 层级原文：名词短语｜科学研究成果和技术发明创造
+          , { description := "两类奖励对象并列：科学研究成果、技术发明创造；未确定属于其中一类时保留未知。" }
+          | NOUN export_term researchResultTerm  -- AI 层级原文：名词短语｜科学研究成果
+            | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜科学研究
+              | NOUN "科学" =>
+                  model science : ObjectId := ⟨"cn.constitution.art20.science"⟩ =>
+                    { explanation := "限定研究的科学性质。" }
+              | NOUN "研究" =>
+                  model research : ObjectId := ⟨"cn.constitution.art20.research"⟩ =>
+                    { explanation := "与成果构成来源关系，不凭有活动就认定有成果。" }
+            | NOUN "成果" =>
+                model researchResult : ObjectId := ⟨"cn.constitution.art20.researchResult"⟩ =>
+                  { explanation := "奖励对象之一，具体成果须另证。" }
+          | CCONJ "和"
+          | NOUN .conj export_term technicalInventionTerm  -- AI 层级原文：名词短语｜技术发明创造
+            | NOUN "技术" =>
+                model technicalCharacter : ObjectId := ⟨"cn.constitution.art20.technicalCharacter"⟩ =>
+                  { explanation := "限定发明创造的技术方面。" }
+            | NOUN  -- AI 层级原文：名词短语｜发明创造
+              | NOUN "发明" =>
+                  model inventiveCharacter : ObjectId := ⟨"cn.constitution.art20.inventiveCharacter"⟩ =>
+                    { explanation := "是发明创造短语的一部分，不单设另一奖励项目。" }
+              | NOUN "创造" =>
+                  model invention : ObjectId := ⟨"cn.constitution.art20.invention"⟩ =>
+                    { explanation := "第二类奖励对象，不要求同时属于研究成果。" }
+      , { description := "发展事业、普及知识和奖励成果分开；一个目标的证据不替代另一个。"
+          formalization := fun node =>
+            model policyTargets : (ObjectId → List (NKind × ObjectId × ObjectId)) :=
+              (fun who => if who == scienceAndTechnology.state then
+                scienceAndTechnology.fields.map (fun (_, target) =>
+                  (.duty, scienceAndTechnology.developScience, target)) ++
+                scienceAndTechnology.knowledgeKinds.map (fun target =>
+                  (.duty, scienceAndTechnology.popularizeKnowledge, target))
+                else []) =>
+            model awardScope :
+              (FactStatus → ObjectId → (ObjectId → FactStatus) → FactStatus × NKind) :=
+              (fun scope who classify =>
+                let award := scienceAndTechnology.awardPolicy
+                (award.activeStatus
+                  (if who == scienceAndTechnology.state then
+                     scope.and (scienceAndTechnology.awardObjects.foldl
+                       (fun status (_, _, target) => status.or (classify target)) FactStatus.negated)
+                   else .negated),
+                 award.effect)) =>
+            model detailedPolicy :
+              (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
+                List (NKind × ObjectId × ObjectId × FactStatus)) :=
+              (fun who observe =>
+                (policyTargets who).map fun (kind, act, object) =>
+                  let facets := if act == scienceAndTechnology.developScience then
+                    scienceAndTechnology.undertaking :: scienceAndTechnology.fields.filterMap
+                      (fun (facet, target) => if object == target then some facet else none)
+                    else [scienceAndTechnology.knowledge]
+                  (kind, act, object, facets.foldl
+                    (fun evidence facet => evidence.and (observe act object facet)) .established)) =>
+            model awardForObject :
+              (FactStatus → ObjectId → ObjectId →
+                (ObjectId → ObjectId → FactStatus) →
+                (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus × NKind) :=
+              (fun scope who object category ground =>
+                let evidence := fun candidate =>
+                  match scienceAndTechnology.awardObjects.find? (fun (_, _, target) => target == candidate) with
+                  | some (first, second, _) =>
+                    (category object candidate).and ((ground object candidate first).and
+                      (ground object candidate second))
+                  | none => .negated
+                awardScope scope who evidence) => node }
+    | PUNCT "。"
+
+end CnLaw.Semantics.Constitution.ScienceAndTechnology
+
+/- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«020-ScienceAndTechnology»
+
+open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.Semantics.Constitution CnLaw.Objects
+open CnLaw.Semantics.Constitution.ScienceAndTechnology
+
+private def sentences := article20.reviewProjection.sentences
+#guard sentences.length == 6
+#guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
+#guard sentences.all (·.source.provision.paragraph == "1")
+
+private def model := scienceAndTechnology.model.expected
+#guard scienceAndTechnology.naturalScience != scienceAndTechnology.socialScience
+#guard scienceAndTechnology.scienceKnowledge != scienceAndTechnology.technicalKnowledge
+#guard scienceAndTechnology.awardPolicy.effect == .duty
+#guard scienceAndTechnology.awardPolicy.activeStatus .undetermined == .undetermined
+
+#guard scienceAndTechnology.policyTargets scienceAndTechnology.state ==
+  [(.duty, scienceAndTechnology.developScience, scienceAndTechnology.naturalScience),
+   (.duty, scienceAndTechnology.developScience, scienceAndTechnology.socialScience),
+   (.duty, scienceAndTechnology.popularizeKnowledge, scienceAndTechnology.scienceKnowledge),
+   (.duty, scienceAndTechnology.popularizeKnowledge, scienceAndTechnology.technicalKnowledge)]
+
+private def awardScope (research invention : FactStatus) :=
+  model.awardScope .established scienceAndTechnology.state
+    (fun id => if id == scienceAndTechnology.researchResult then research
+      else if id == scienceAndTechnology.invention then invention else .negated)
+
+#guard awardScope .established .negated == (.established, .duty)
+#guard awardScope .negated .established == (.established, .duty)
+#guard awardScope .negated .undetermined == (.undetermined, .duty)
+#guard awardScope .negated .negated == (.negated, .duty)
+#guard model.awardScope .established scienceAndTechnology.state
+  (fun id => if id == scienceAndTechnology.technicalKnowledge then .established else .negated)
+  == (.negated, .duty)
+
+#guard ["自然科学", "社会科学", "科学研究成果", "技术发明创造"].all fun spelling =>
+  scienceAndTechnology.termEntries.any (fun e => e.declaresTerm && e.spelling == spelling &&
+    e.source.provision.edition == "1982-12-04")
+
+#guard (scienceAndTechnology.detailedPolicy scienceAndTechnology.state (fun _ _ property =>
+    if property == scienceAndTechnology.knowledge then .undetermined else .established)).map (·.2.2.2)
+  == [.established, .established, .undetermined, .undetermined]
+
+private def documentedResult : ObjectId := ⟨"case.research-result"⟩
+private def otherResearch : ObjectId := ⟨"case.unrelated-result"⟩
+private def resultOn (corroborated : ObjectId) (research : FactStatus) :=
+  scienceAndTechnology.awardForObject .established scienceAndTechnology.state documentedResult
+    (fun id category => if id == documentedResult && category == scienceAndTechnology.researchResult
+      then .established else .negated)
+    (fun id category facet =>
+      if id != corroborated || category != scienceAndTechnology.researchResult then .negated
+      else if facet == scienceAndTechnology.research then research else .established)
+
+#guard resultOn documentedResult .established == (.established, .duty)
+#guard resultOn documentedResult .undetermined == (.undetermined, .duty)
+#guard resultOn otherResearch .established == (.negated, .duty)
+
+#guard sentences.all fun row => String.join (Tree.tokens row.tree) == row.source.quotation
+open scienceAndTechnology in
+#guard fields == [(nature, naturalScience), (society, socialScience)] &&
+  knowledgeKinds == [scienceKnowledge, technicalKnowledge] &&
+  awardObjects == [(science, research, researchResult), (technicalCharacter, inventiveCharacter, invention)]
+open scienceAndTechnology in
+#guard (policyTargets state).all fun (_, action, target) =>
+  let results := detailedPolicy state fun act obj facet =>
+    if act == action && obj == target &&
+      facet == (if action == developScience then undertaking else knowledge) then .undetermined
+    else .established
+  results.filter (·.2.2.2 != .established) == [(.duty, action, target, .undetermined)]
+open scienceAndTechnology in
+#guard (detailedPolicy state (fun _ target facet =>
+  if (target == naturalScience && facet == society) || (target == socialScience && facet == nature)
+    then .negated else .established)).all (·.2.2.2 == .established)
+open scienceAndTechnology in
+#guard awardObjects.all fun (first, second, target) =>
+  [first, second].all fun missing =>
+    let check := fun status => awardForObject .established state documentedResult
+      (fun obj kind => if obj == documentedResult && kind == target then .established else .negated)
+      (fun obj kind facet => if obj != documentedResult || kind != target then .negated
+                             else if facet == missing then status else .established)
+    [.established, .undetermined, .negated].all fun status => check status == (status, .duty)
+#guard model.awardScope .established ⟨"other"⟩ (fun _ => .established) == (.negated, .duty)
+
+private def attached (tree : Tree) (text : String) (parts : List String) : Bool :=
+  tree.subtrees.any fun phrase =>
+    String.join (Tree.tokens phrase) == text &&
+    phrase.children.map (fun child => String.join (Tree.tokens child)) == parts
+
+#guard sentences.all fun row =>
+  attached row.tree "自然科学和社会科学事业" ["自然科学和社会科学", "事业"] &&
+  attached row.tree "科学和技术知识" ["科学和技术", "知识"] &&
+  attached row.tree "科学研究成果" ["科学研究", "成果"] &&
+  attached row.tree "技术发明创造" ["技术", "发明创造"]
+CNLAW-END-TESTS -/

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Compatibility entrypoint; implementation lives in scripts/generation/build_norm_verify.py."""
+"""Compatibility entrypoint; implementation lives in scripts/verification/norm_verify_generation.py."""
 import sys
-from generation import build_norm_verify as _implementation
+from verification import norm_verify_generation as _implementation
 
 if __name__ == "__main__":
     raise SystemExit(_implementation.main())

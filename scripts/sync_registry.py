@@ -33,6 +33,7 @@ from typing import Any
 
 import practice_portal
 from law_departments import DEPARTMENT_NAMES
+from lean_module_path import module_name_for_path
 from topic_base import TopicBaseError, topic_merge_base, read_base_file as _git_show_optional
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -139,6 +140,12 @@ def is_advisory_norm_module(path: Path) -> bool:
         return source.readline().strip() == "-- @norm-verify-advisory"
 
 
+def is_semantics_test(path: Path, root: Path) -> bool:
+    semantics = root / "CnLaw" / "Semantics"
+    return path.is_relative_to(semantics) and bool(
+        {"Test", "Tests"}.intersection(path.relative_to(semantics).parts[:-1]))
+
+
 def discover_cnlaw_modules(root: Path = ROOT) -> list[str]:
     """Return all non-shard Lean modules under CnLaw/ (excluding AxiomAudit) in canonical post-#1248 layer order."""
     cnlaw_dir = root / "CnLaw"
@@ -153,12 +160,13 @@ def discover_cnlaw_modules(root: Path = ROOT) -> list[str]:
     other: list[str] = []
 
     for path in sorted(cnlaw_dir.rglob("*.lean")):
-        if path == cnlaw_dir / "AxiomAudit.lean" or is_advisory_norm_module(path):
+        if (path == cnlaw_dir / "AxiomAudit.lean" or is_advisory_norm_module(path)
+                or is_semantics_test(path, root)):
             continue
         if path.relative_to(cnlaw_dir).parts[0] == "Generated" and SHARD_PART_RE.match(path.name):
             continue
         rel = path.relative_to(root).with_suffix("")
-        mod = ".".join(rel.parts)
+        mod = module_name_for_path(path.relative_to(root))
         if mod.startswith("CnLaw.Kernel."):
             kernel.append(mod)
         elif mod.startswith("CnLaw.Generated."):
@@ -210,7 +218,8 @@ def validate_semantics_reachability(
 
     Verifies:
       1. Every `.lean` file under `CnLaw/Semantics/` lives inside a recognized top-level
-         department directory listed in `SEMANTICS_DEPARTMENTS` (synced with `scripts/law_departments.py`).
+         department directory listed in `SEMANTICS_DEPARTMENTS` (synced with `scripts/law_departments.py`)
+         or in the shared `Tests` directory.
       2. Every non-advisory `.lean` file under `CnLaw/Semantics/` is included in `discover_cnlaw_modules(root)`
          and emitted as an `import` line by `render_cnlaw_root(root)`.
       3. When `check_on_disk=True`, every such module is also imported by the on-disk `CnLaw.lean`.
@@ -230,15 +239,17 @@ def validate_semantics_reachability(
             )
             continue
         dept = rel_sem.parts[0]
+        if dept == "Tests":
+            continue
         if dept not in allowed_depts:
             invalid_paths.append(
                 f"{path.relative_to(root).as_posix()} (unknown semantics department {dept!r}; "
                 f"expected one of {', '.join(SEMANTICS_DEPARTMENTS)})"
             )
             continue
-        if is_advisory_norm_module(path):
+        if is_advisory_norm_module(path) or is_semantics_test(path, root):
             continue
-        expected_mods.append(".".join(path.relative_to(root).with_suffix("").parts))
+        expected_mods.append(module_name_for_path(path.relative_to(root)))
 
     if invalid_paths:
         raise ValueError(

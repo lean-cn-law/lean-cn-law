@@ -1,0 +1,171 @@
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Kernel.Syntax.Source.EditionRegistry
+
+namespace NativeNominalGroup
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel
+edition_family for registered "native-nominal-group" titled "Native nominal group" where
+  enacted ("initial", 20260101)
+  amended ("later", 20270101)
+formalized_article groupFixture retained_from .enactedinitial where
+  | S qualified source 1 "1"
+    | NOUN as frames : (List SourceNominalFrame)
+      | NOUN .adjunction .nmod
+        | NOUN "owner" => model owner : ObjectId := ⟨"fixture.owner"⟩ => { explanation := "Owner." }
+        | PART "of", { explanation := "Possessor.", value := .fromSyntax }
+        , { description := "Owner of both.", adjunctDistribution := .distributive }
+      | ADJ .adjunction .amod
+        | ADJ "lawful" => model lawful : ObjectId := ⟨"fixture.lawful"⟩ => { explanation := "Qualification." }
+        , { description := "Each is qualified.", adjunctDistribution := .distributive }
+      | NOUN
+        | NOUN "rights" => model rights : ObjectId := ⟨"fixture.rights"⟩ => { explanation := "First." }
+        | CCONJ "and"
+        | NOUN "interests" .conj => model interests : ObjectId := ⟨"fixture.interests"⟩ => { explanation := "Second." }
+#guard qualified.frames.map (·.head) == [qualified.rights, qualified.interests]
+#guard qualified.frames.all (fun frame => (frame.modifierAt? .nmod).map (·.value) == some qualified.owner && (frame.modifierAt? .amod).map (·.value) == some qualified.lawful)
+#guard qualified.frames.all (fun frame => frame.directQualifications.all (fun edge => edge.governed.source == frame.headBinding.source))
+#guard qualified.frames.map (fun frame => frame.headBinding.source.toList) == [[0,2,0],[0,2,2]]
+#guard qualified.frames.all (fun frame => (frame.modifierAt? .nmod).map (·.source.toList) == some [0,0,0] && (frame.modifierAt? .amod).map (·.source.toList) == some [0,1,0])
+#guard (qualified.syntax.nominalFrameFor? ``qualified.frames).isNone
+#guard
+  let tree : ClauseTree ReviewTypeBinding := qualified.syntax.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .nmod then node.withDependency .obj else node
+  tree.components.map (·.text) == qualified.syntax.components.map (·.text) &&
+    (tree.nominalProjectFor? (Value := List SourceNominalFrame) ``qualified.frames).isNone
+end NativeNominalGroup
+
+namespace NativeNominalVersionGeometry
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel
+edition_family for registered "nominal-version-geometry" titled "Nominal version geometry" where
+  enacted ("initial", 20260101)
+  amended ("second", 20270101)
+  amended ("third", 20280101)
+formalized_article fixture retained_from .enactedinitial where
+  | S versioned source 1 "1"
+      ({ conclusion := "Protection", scopeNote := "Actual categories", value := some frames })
+    | NOUN "state" .nsubj => model actor : ObjectId := ⟨"fixture.state"⟩ => { explanation := "Actual actor." }
+    | VERB "protect" => model protect : ObjectId := ⟨"fixture.protect"⟩ => { explanation := "Actual action." }
+    | NOUN .obj as frames : (List SourceNominalFrame)
+      | NOUN .adjunction .nmod
+        | NOUN
+          | NOUN as first
+            | ADJ "individual" .amod => model firstKind : ObjectId := ⟨"fixture.individual"⟩ => { explanation := "Independent category." }
+            | NOUN "economy" => model firstHead : ObjectId := ⟨"fixture.firstHead"⟩ => { explanation := "Category head." }
+          | NOUN .conj retained_from .amendedsecond as second
+            | PUNCT ","
+            | ADJ "private" .amod => model secondKind : ObjectId := ⟨"fixture.private"⟩ => { explanation := "Independent category." }
+            | NOUN "economy" => model secondHead : ObjectId := ⟨"fixture.secondHead"⟩ => { explanation := "Category head." }
+          | NOUN .conj retained_from .amendedthird
+            | PART "other", { explanation := "Open category.", value := .fromSyntax }
+            | NOUN as third
+              | ADJ "non-public" .amod => model thirdKind : ObjectId := ⟨"fixture.nonpublic"⟩ => { explanation := "Independent category." }
+              | NOUN "economy" => model thirdHead : ObjectId := ⟨"fixture.thirdHead"⟩ => { explanation := "Category head." }
+        | PART "of", { explanation := "Ownership.", value := .fromSyntax }
+        , { description := "Classes apply to both.", adjunctDistribution := .distributive }
+      | ADJ .adjunction .amod
+        | ADJ "lawful" => model lawful : ObjectId := ⟨"fixture.lawful"⟩ => { explanation := "Actual qualification." }
+        , { description := "Each object must be lawful.", adjunctDistribution := .distributive }
+      | NOUN
+        | NOUN "rights" => model rights : ObjectId := ⟨"fixture.rights"⟩ => { explanation := "First object." }
+        | CCONJ "and"
+        | NOUN "interests" .conj => model interests : ObjectId := ⟨"fixture.interests"⟩ => { explanation := "Second object." }
+private def categories (edition : Edition) : List ObjectId :=
+  [versioned.firstHead] ++ (if edition == .enactedinitial then [] else [versioned.secondHead]) ++
+    (if edition == .amendedthird then [versioned.thirdHead] else [])
+#guard [Edition.enactedinitial, .amendedsecond, .amendedthird].all fun edition =>
+  (versioned.modelAt edition).any fun model =>
+    model.expected.map (·.head) == [versioned.rights, versioned.interests] &&
+    model.expected.all (fun frame => (frame.directQualifications.filter (·.role == .nmod)).map (·.modifier.value) == categories edition &&
+      (frame.modifierAt? .amod).map (·.value) == some versioned.lawful &&
+      frame.directQualifications.all (fun edge => edge.governed.source == frame.headBinding.source))
+#guard [Edition.enactedinitial, .amendedsecond, .amendedthird].all fun edition =>
+  (versioned.retainedSyntax edition).join.any fun original =>
+    let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
+      let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+      if label.cat.dependency == some .amod && label.cat.fields.isEmpty && !children.isEmpty then node.withDependency .obj else node
+    changed.components.map (·.text) == original.components.map (·.text) &&
+    (versioned.retainedSource.evaluate edition changed).isNone
+#guard (versioned.retainedSyntax .amendedthird).join.any fun tree =>
+  (versioned.retainedSource.evaluate .enactedinitial tree).isNone
+end NativeNominalVersionGeometry
+namespace NativeDirectNominalGroup
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel
+edition_family for registered "native-direct-nominal-group" titled "Direct qualified nominal group" where
+  enacted ("initial", 20260101)
+  amended ("later", 20270101)
+formalized_article fixture retained_from .enactedinitial where
+  | S fixed source 1 "1"
+    | NOUN as frames : (List SourceNominalFrame)
+      | NOUN
+        | NOUN .adjunction .compound
+          | NOUN "trade" => model trade : ObjectId := ⟨"fixture.trade"⟩ => { explanation := "First field." }
+          | NOUN "industry" .conj => model industry : ObjectId := ⟨"fixture.industry"⟩ => { explanation := "Second field." }
+        | NOUN "service" => model service : ObjectId := ⟨"fixture.service"⟩ => { explanation := "Head." }
+      | CCONJ "and"
+      | NOUN .conj
+        | ADJ "public" .amod => model publicKind : ObjectId := ⟨"fixture.public"⟩ => { explanation := "Quality." }
+        | NOUN "center" => model center : ObjectId := ⟨"fixture.center"⟩ => { explanation := "Head." }
+#guard fixed.frames.map (·.head) == [fixed.service, fixed.center] &&
+  fixed.frames.map (·.qualifiers) == [[fixed.trade, fixed.industry], [fixed.publicKind]]
+#guard
+  let original := fixed.syntax
+  let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .amod then node.withDependency .obj else node
+  (changed.nominalProjectFor? (Value := List SourceNominalFrame) ``fixed.frames).isNone
+end NativeDirectNominalGroup
+
+namespace NativePredicateMemberObservations
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
+edition_family for registered "native-predicate-members" titled "Predicate member observations" where
+  enacted ("initial", 20260101)
+  amended ("later", 20270101)
+formalized_article fixture retained_from .enactedinitial where
+  | S exampleFrame source 1 "1"
+    | NOUN "agency" .nsubj => model agency : ObjectId := ⟨"fixture.agency"⟩ => { explanation := "Actor." }
+    | VERB as actions
+      | VERB
+        | VERB "protect" => model protect : ObjectId := ⟨"fixture.protect"⟩ => { explanation := "First action." }
+        | NOUN .obj
+          | VERB .adjunction .acl
+            | VERB "serve" => model serve : ObjectId := ⟨"fixture.serve"⟩ => { explanation := "Independent relative goal." }
+            | NOUN "people" .obj => model people : ObjectId := ⟨"fixture.people"⟩ => { explanation := "Goal target." }
+            , { description := "Shared relative goal.", adjunctDistribution := .distributive }
+          | NOUN
+            | NOUN
+              | ADJ "public" .amod => model publicKind : ObjectId := ⟨"fixture.public"⟩ => { explanation := "Lexical qualification." }
+              | NOUN "assets" => model assets : ObjectId := ⟨"fixture.assets"⟩ => { explanation := "First object." }
+            | CCONJ "and"
+            | NOUN "records" .conj => model records : ObjectId := ⟨"fixture.records"⟩ => { explanation := "Second object." }
+      | PUNCT ","
+      | VERB .conj
+        | VERB "publish" => model publish : ObjectId := ⟨"fixture.publish"⟩ => { explanation := "Second action." }
+        | NOUN "notice" .obj => model notice : ObjectId := ⟨"fixture.notice"⟩ => { explanation := "Independent object." }
+private def evidence (action target facet : ObjectId) : FactStatus :=
+  if action == exampleFrame.protect && target == exampleFrame.assets && facet == exampleFrame.publicKind then .undetermined
+  else .established
+private def observe : PredicateMemberCase := ⟨exampleFrame.agency, .dependency .obj,
+  fun frame member => Observation.predicateMemberQualifications frame member evidence⟩
+#guard (exampleFrame.actions.query.evaluate observe).toOption.any fun result =>
+  result.map (fun (frame, members) => (frame.predicate, members.map fun row => (row.member.value,row.status))) ==
+    [(some exampleFrame.protect, [(some exampleFrame.assets,.undetermined),(some exampleFrame.records,.established)]),
+      (some exampleFrame.publish,[(some exampleFrame.notice,.established)])]
+#guard (exampleFrame.actions.query.evaluate {observe with party := ⟨"fixture.wrong"⟩}).toOption == some []
+#guard exampleFrame.actions[0]?.any fun frame =>
+  (frame.argumentAt? .obj).any fun arg => arg.nominalFrames.isEmpty &&
+    arg.nominalStructure.all (fun member => member.resolution == .relative && member.lexicalFrame?.isSome)
+#guard
+  let original := exampleFrame.syntax
+  let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``exampleFrame.publicKind then node.withDependency .obj else node
+  original.components.map (·.text) == changed.components.map (·.text) &&
+    ({exampleFrame.actions.query with tree := changed}.evaluate observe).toOption.isNone &&
+    (match changed.predicateFramesFor? ``exampleFrame.actions with
+     | none => true
+     | some frames => frames.any fun frame =>
+       (frame.argumentAt? .obj).any fun arg =>
+         arg.nominalStructure.any fun nominal =>
+           (nominal.headBinding.bind (·.value)) == some exampleFrame.assets &&
+           nominal.resolution == .unresolved && nominal.lexicalFrame?.isNone)
+end NativePredicateMemberObservations

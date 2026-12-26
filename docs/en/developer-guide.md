@@ -22,7 +22,7 @@ Top-level directory responsibilities, casing rules, cross-layer boundaries, and 
 
 ## 2. Development Environment & Verification Pipeline
 
-- **Pinned Lean Toolchain**: See [`lean-toolchain`](../../lean-toolchain) (pure Lean 4 `v4.36.0`, no Mathlib; must stay UTF-8 without BOM and LF `\n`).
+- **Pinned Lean Toolchain**: See [`lean-toolchain`](../../lean-toolchain) (Lean 4 `v4.36.0`; the core does not import Mathlib directly, but Lake materializes Linglib and its transitive packages; must stay UTF-8 without BOM and LF `\n`).
 - **Python**: Python 3.10+ (CI uses 3.12).
 - **Windows / WSL Note**: On Windows development machines where Lean runs inside WSL (`~/.elan/bin`), run the full verification below as one process to avoid Lake lock contention. **Never run concurrent `lake build` processes.**
 
@@ -121,7 +121,7 @@ This repository supports two parallel engineering tracks: the **5-step single-st
 3. **Author Formal Semantics & Universal Theorems (if applicable)**: Add `CnLaw/Semantics/<Dept>/<Topic>/<Module>.lean` with executable models, invariants, proved defect witnesses, and verified legislative patch theorems:
    - **Exact arithmetic**: Use integer fen (`Nat`) for currency and explicit positive-denominator rationals for shares/ratios;
    - **Defensive guards & universal proofs**: For `Option`-returning rules, enforce fail-closed defensive guards (e.g., class separation, positive-claim checks) and prove universal theorems for both `none` branches and boundary values;
-   - **The No-Hiding Rule & Legal Term Relativity**: Never hide a discovered statutory gap, cliff, penalty inversion, deadlock, or multi-interpretation divergence behind artificial unstated preconditions—model it faithfully (using `CnLaw/Kernel/Interpretation.lean` for competing readings), prove the witness/divergence theorem, and register it into the defect queue. Scope Chinese legal terms (e.g., 善意, 占有, 亲属, 重大损失) to their specific statute/article namespace rather than merging distinct statutory definitions into one global type (see Section 6 below).
+   - **The No-Hiding Rule & Legal Term Relativity**: Never hide a discovered statutory gap, cliff, penalty inversion, deadlock, or multi-interpretation divergence behind artificial unstated preconditions—model it faithfully (using `CnLaw/Kernel/Interpretation/Core.lean` for competing readings), prove the witness/divergence theorem, and register it into the defect queue. Scope Chinese legal terms (e.g., 善意, 占有, 亲属, 重大损失) to their specific statute/article namespace rather than merging distinct statutory definitions into one global type (see Section 6 below).
 4. **Sharded Mappings & Structured Findings (Zero-Conflict Isolation)**: Write bilingual provision-to-theorem mappings under `docs/mapping/<dept>/` and `docs/en/mapping/<dept>/` (or the corresponding departmental shard), place standalone domain notes under `docs/topics/<dept>/` (and `docs/en/topics/<dept>/`), and optionally wire sample output into `Main.lean`. Do **not** hand-edit `CnLaw.lean`, `CnLaw/AxiomAudit.lean`, `docs/{,en/}legal-mapping.md`, or the auto-synced `<!-- topic-notes:start/end -->` block in `docs/{,en/}README.md` in topic PRs. Register formally proved defects in `data/defect_findings/<shard>.json` and validate with `python scripts/defect_findings.py --check`.
 5. **Sync Bilingual Documentation & Verify**:
    - Place new findings and amendment proposals below `<!-- phase:v0.3 -->` in `docs/findings-for-public.md`, `docs/amendment-proposals.md`, and their English counterparts. The `v0.2.0` tag pins both published research archives.
@@ -299,7 +299,7 @@ In `job_counts`, a nonempty response with all rules accepted counts once as `cov
 
 ### Checking paragraph read flags
 
-In the [Norm kernel](../../CnLaw/Kernel/Norm.lean), callers supply the ordered targets in `Coverage.worded`. Use `none` for the whole article and `some 0` for its first paragraph. `Coverage.ok` checks each record's article ID, location and rule references. `Coverage.complete` checks only that the target indices occur in order. Both checks can pass when the second of two paragraphs is marked unread.
+In the [Norm kernel](../../CnLaw/Kernel/Normative/Norm.lean), callers supply the ordered targets in `Coverage.worded`. Use `none` for the whole article and `some 0` for its first paragraph. `Coverage.ok` checks each record's article ID, location and rule references. `Coverage.complete` checks only that the target indices occur in order. Both checks can pass when the second of two paragraphs is marked unread.
 
 Call `Coverage.readComplete` on its own to check read coverage. It requires `ok` and an exact match between each record's `Sec` and the ledger's snapshot, including source file and line number, even for unread placeholders. It then matches targets in order against records with `read = true`. Extra records may be skipped. Each repeated target consumes a separate read record. With no targets, only record validity and snapshot equality matter. An empty ledger with no targets passes.
 
@@ -357,7 +357,7 @@ Use a fresh output path and the actual tool name and retrieval date. Missing, du
 
 When positively formalizing a statute or chapter in Lean 4, engineers routinely encounter genuine boundary vacuums, arithmetic cliffs, penalty inversions, voting deadlocks, stale cross-references, or multi-interpretation ambiguities. **Never silently patch around a statutory conflict to make a tidy positive proof pass** (e.g., by adding unstated preconditions, restricting the input domain away from the cliff, or weakening the conclusion):
 
-1. **Model the text faithfully**: Encode the active verbatim provision as written; where multiple legally defensible readings exist (literal, systematic, purposive), encode each candidate branch with its authority provenance in [`CnLaw/Kernel/Interpretation.lean`](../../CnLaw/Kernel/Interpretation.lean).
+1. **Model the text faithfully**: Encode the active verbatim provision as written; where multiple legally defensible readings exist (literal, systematic, purposive), encode each candidate branch with its authority provenance in [`CnLaw/Kernel/Interpretation/Core.lean`](../../CnLaw/Kernel/Interpretation/Core.lean).
 2. **Prove the conflict explicitly**: Write a substantive, non-vacuous counterexample or divergence theorem (never tautologies such as `True` or `1 = 1`) witnessing the exact clash.
 3. **Register into the review ledger**: Record the finding in `SEMANTIC_FAULTS` (or sharded mappings / the relevant `legal-review` queue), optionally paired with a universally verified candidate amendment patch theorem, so legal reviewers can classify it honestly (`legislativeDefect` / `interpretiveGap` / `constructiveLeave`).
 
@@ -369,6 +369,14 @@ As confirmed both doctrinally and empirically by our M3.2 statutory definition e
 - **Boundary of shared primitives**: Restrict `CnLaw/Kernel/` and `CnLaw/Semantics/Shared/` strictly to law-agnostic mathematical, temporal, hierarchical, and multi-interpretation primitives.
 
 ---
+
+### 4. Finding, reusing, and exporting terms
+
+Start with `python scripts/query_terminology.py '工农联盟'` against an existing index. Narrow the result with `--country CN`, `--department`, `--law cn_01_001`, `--article 1`, or `--at 2018-03-11`. Queries do not start Lean; use `--refresh` only to build a missing or outdated index. Check the index commit and coverage. Extracting explicit statutory definitions and querying compiled terms serve different purposes.
+
+- **Reuse:** Verify that the term refers to the same object, not just that it has the same spelling. Import the defining module and use `use_term` at the referencing node. If a model value is needed, reference the value exported by its owner. Finding an indexed term or an in-force source edition does not make an interpretation applicable to the current provision.
+- **Export:** Register a concept only when it warrants separate lookup or reuse; ordinary modifiers, quantifiers and local notes stay on the tree. Use `export_term name` for a contiguous source span. For an explicit term assembled from shared constituents, use the same export with direct child quotations, as in `export_term economyAffairs ["经济", "事业"]`. See the [compiled fixture](../../tests/fixtures/authoring/terms/DerivedTerminology.lean). The index preserves `sourceSegments` and the reusable identity, without creating a verbatim quotation, tree node or legal model.
+- **Preflight:** When adding or renaming a term or adding a competing interpretation, use `author_preflight.py --terminology --base <target-commit> --base-index <full-baseline-index>`. Use a clean full index from that exact commit, not an older or empty substitute. If one is unavailable, report that the comparison was not run. For a real difference in interpretation, show different determinate results for the same facts, time, and context.
 
 ## 7. Lawful Onboarding & Verification of Public-Domain Judicial Interpretations & Guiding Cases (M3.5)
 

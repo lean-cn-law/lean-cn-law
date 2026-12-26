@@ -69,6 +69,7 @@ MIGRATED_PATHS = (*DRAFT_REPLAY_LOCATIONS, PILOT_PATHS, PROPERTY_REPLAY_PATHS, C
 # One unittest can compile several independent files. Bind each file to
 # its actual runner without counting the shared suite as six test files.
 SEMANTIC_RUNNERS = {
+    "CnLaw/Semantics/Constitution/Tests/Semantics/ResidentsEvidence.lean": "scripts/tests/test_evidence_boundaries.py",
     **{path: "scripts/tests/test_creditor_revocation_deadline.py" for path in CREDITOR_PATHS},
     **{path: "scripts/tests/test_review_outputs.py" for path in REVIEW_OUTPUT_PATHS},
     **{
@@ -184,10 +185,14 @@ EXPLICIT_E2E_TESTS: dict[str, dict[str, object]] = {
             "scripts/court_sources.py",
             "scripts/dated_references.py",
             "scripts/law_departments.py",
+            "scripts/lean_module_path.py",
             "scripts/national_batch_audit.py",
+            "scripts/npc_catalog.py",
             "scripts/norm_batch.py",
             "scripts/norm_sources.py",
+            "scripts/norm_verify_registrations.py",
             "scripts/numeric_rule_trace.py",
+            "scripts/onboard_national_source.py",
             "scripts/parsers.py",
             "scripts/pension_payment_schedule.py",
             "scripts/practice_portal.py",
@@ -200,9 +205,11 @@ EXPLICIT_E2E_TESTS: dict[str, dict[str, object]] = {
             "scripts/review_ledger.py",
             "scripts/review_queue.py",
             "scripts/semantic_coverage.py",
+            "scripts/statute_catalog.py",
             "scripts/sync_registry.py",
             "scripts/topic_base.py",
             "scripts/verification/__init__.py",
+            "scripts/verification/embedded_article_tests.py",
             "scripts/verification/verify.py",
             "scripts/verify.py",
             "scripts/review_bindings.py",

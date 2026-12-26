@@ -1,8 +1,9 @@
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«086-StateCouncilOrganization»
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm
-import CnLaw.Semantics.Shared.NumericBounds
+import CnLaw.Kernel.Quantitative.NumericBounds
 import CnLaw.Semantics.Shared.ActionVocabulary
 
 /-!
@@ -99,10 +100,11 @@ example : councilOffices.contains .president = false := by decide
 
 /-- 第86条列举组成后，分别规定国务院、各部、各委员会的负责制。
 国务院实行总理负责制，各部、各委员会各自实行部长、主任负责制。不同负责制度不可互相替代。 -/
-@[legal_model] def responsibleOffice : Body → Office
-  | .council => .premier
-  | .ministry => .minister
-  | .commission => .commissionDirector
+@[legal_model, deprecated "Use StateCouncilOrganization's typed responsibility rules." (since := "2026-12-21")]
+def responsibleOffice : Body → Office
+  | .council => (Office.ofClauseKey StateCouncilOrganization.councilResponsibility.head).get (by decide +kernel)
+  | .ministry => (Office.ofClauseKey StateCouncilOrganization.departmentResponsibility.ministerOffice).get (by decide +kernel)
+  | .commission => (Office.ofClauseKey StateCouncilOrganization.departmentResponsibility.directorOffice).get (by decide +kernel)
 
 
 @[legal_model] def councilResponsibilityModelBinding : LegalModel (Body → Office) :=
@@ -123,7 +125,8 @@ example : responsibleOffice .ministry = .minister := rfl
 example : responsibleOffice .commission = .commissionDirector := rfl
 
 /-- 第86条国务院各部和各委员会的法定组织类别，不是两个具体部委的身份。 -/
-@[legal_model] def ministryType : CnLaw.Organization.OrgType := ⟨"prc.sc_ministry"⟩
+@[legal_model, deprecated "Use StateCouncilOrganization.departmentResponsibility.ministry." (since := "2026-12-21")]
+def ministryType : CnLaw.Organization.OrgType := ⟨"prc.sc_ministry"⟩
 
 @[legal_model] def ministryIdentity : LegalModel CnLaw.Organization.OrgType :=
   ⟨{ source := councilResponsibilityModelBinding.reading.source
@@ -134,7 +137,8 @@ example : responsibleOffice .commission = .commissionDirector := rfl
 @[legal_model, legal_organization] def ministryNames : CnLaw.Organization.IdentityNames ministryIdentity :=
   ⟨["各部"], by decide, by decide, by decide, false, []⟩
 
-@[legal_model] def commissionType : CnLaw.Organization.OrgType := ⟨"prc.sc_commission"⟩
+@[legal_model, deprecated "Use StateCouncilOrganization.departmentResponsibility.commission." (since := "2026-12-21")]
+def commissionType : CnLaw.Organization.OrgType := ⟨"prc.sc_commission"⟩
 
 @[legal_model] def commissionIdentity : LegalModel CnLaw.Organization.OrgType :=
   ⟨{ source := councilResponsibilityModelBinding.reading.source

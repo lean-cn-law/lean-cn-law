@@ -442,7 +442,71 @@ class NormVerifyScaffoldInspectTests(unittest.TestCase):
             )
 
 
+class RegisteredItemPathTests(unittest.TestCase):
+    def test_forwarded_family_requires_a_unique_registry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "CnLaw/Semantics"
+            folder.mkdir(parents=True)
+            for law in ("A", "B"):
+                (folder / f"{law}.lean").write_text(
+                    f'edition_family for registered "{law}" titled "Example" where\n'
+                    '  enacted ("2000-01-01", 20000101)\n', encoding="utf-8")
+            alias = folder / "Alias.lean"
+            source = "import CnLaw.Semantics.Alias"
+            one = "import CnLaw.Semantics.A\nabbrev oldFamily := editionFamily\n"
+            alias.write_text(one, encoding="utf-8")
+            read = scaffold._load_imported_edition_families
+            self.assertEqual(read(source, Path(tmp))["oldFamily"]["enacted2000"], ("A", "2000-01-01"))
+            alias.write_text("import CnLaw.Semantics.B\n" + one, encoding="utf-8")
+            self.assertNotIn("oldFamily", read(source, Path(tmp)))
+
+    def test_registered_lead_and_omitted_separators(self):
+        units = {"1": "Powers\na) first\nb) second", "1.2": "b) second", "1.1": "a) first"}
+        self.assertEqual(scaffold._item_lead(units, "1"), "Powers")
+        self.assertIsNone(scaffold._item_lead({"1": "Powers:\na) first"}, "1"))
+        self.assertIsNone(scaffold._item_lead({**units, "1.1": "other"}, "1"))
+        self.assertTrue(scaffold._separator("؛"))
+        for invalid in ("", "but", ";A", " "):
+            self.assertFalse(scaffold._separator(invalid))
+
+
+    def test_uses_unique_registered_child_text_with_any_label(self):
+        units = {"1.2": "without a label", "1": "Intro: a) first; without a label",
+                 "1.1": "a) first;"}
+        self.assertEqual(scaffold.source_child_path(units, "1", "a) first"), "1.1")
+        self.assertEqual(scaffold.source_child_path(units, "1", "without a label"), "1.2")
+        self.assertIsNone(scaffold.source_child_path(units, "1", "first; without"))
+        self.assertIsNone(scaffold.source_child_path({"1": "a) first;"}, "1", "a) first"))
+        self.assertIsNone(scaffold.source_child_path(
+            {**units, "1": "aaa", "1.1": "aa", "1.2": "a"}, "1", "aa"))
+
+
 class NormVerifyScaffoldDiagnoseTests(unittest.TestCase):
+    def test_import_scan_reuses_sources_only_within_one_diagnosis(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            files = {"CnLaw/Semantics/A.lean": "import CnLaw.Semantics.B\ndef a := 1\n",
+                     "CnLaw/Semantics/B.lean": "def b := 2\n",
+                     "CnLaw/Kernel/K.lean": "def k := 3\n"}
+            for name, text in files.items():
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+            source = "import CnLaw.Semantics.A\nimport CnLaw.Kernel.K\n"
+            scan = scaffold._ImportedSourceScan(root)
+            with patch.object(scaffold, "strip_lean_comments_preserving_strings",
+                              wraps=scaffold.strip_lean_comments_preserving_strings) as read:
+                legal = scaffold._collect_transitive_imported_modules(source, root, include_kernel_direct=False, scan=scan)
+                all_sources = scaffold._collect_transitive_imported_modules(source, root, include_kernel_direct=True, scan=scan)
+                again = scaffold._collect_transitive_imported_modules(source, root, include_kernel_direct=False, scan=scan)
+                self.assertEqual(read.call_count, 3)
+            self.assertEqual(legal, again)
+            self.assertEqual([name for name, _ in legal], ["CnLaw.Semantics.B", "CnLaw.Semantics.A"])
+            self.assertEqual(dict(all_sources)["CnLaw.Kernel.K"], files["CnLaw/Kernel/K.lean"])
+            (root / "CnLaw/Semantics/B.lean").write_text("def b := 4\n", encoding="utf-8")
+            fresh = scaffold._collect_transitive_imported_modules(source, root, include_kernel_direct=False)
+            self.assertEqual(dict(fresh)["CnLaw.Semantics.B"], "def b := 4\n")
+
     def test_diagnose_real_deputies_and_powers_reaches_complete_under_200ms(self) -> None:
         lean_path = ROOT / "CnLaw/Semantics/Constitution/StateInstitutions/LocalOrgans/DeputiesAndPowers.lean"
         with patch.object(subprocess, "run", side_effect=AssertionError("lake/subprocess forbidden")):
@@ -506,7 +570,7 @@ class NormVerifyScaffoldDiagnoseTests(unittest.TestCase):
                 "\n".join(
                     [
                         "import CnLaw.Semantics.Constitution.Editions",
-                        "import CnLaw.Kernel.LegalModel.Attributes",
+                        "import CnLaw.Kernel.Metadata.Declarations",
                         "namespace TestDraft",
                         "/- Block comment decoy with sorry and fake quotation:",
                         "   /- nested comment: \"地方各级人民代表大会每届任期五年。\" -/",
@@ -583,7 +647,7 @@ class NormVerifyScaffoldDiagnoseTests(unittest.TestCase):
             amb_draft.write_text(
                 "\n".join(
                     [
-                        "import CnLaw.Kernel.LegalModel.Attributes",
+                        "import CnLaw.Kernel.Metadata.Declarations",
                         "namespace TestAmb",
                         "@[legal_model, legal_non_action] inductive TimingTag where | beforeExpiry deriving DecidableEq",
                         "@[legal_model] def m947 : CnLaw.LegalModel (List TimingTag) :=",
@@ -886,7 +950,7 @@ def s1 := CnLaw.LawSource.SourceText.inEdition ⟨"cn_01_001", "2018-03-11"⟩ (
             bad_file.write_text(
                 "\n".join(
                     [
-                        "import CnLaw.Kernel.LegalModel.Attributes",
+                        "import CnLaw.Kernel.Metadata.Declarations",
                         "import CnLaw.Kernel.LegalModel.Builders",
                         "import CnLaw.Semantics.Demo.SharedEnum",
                         "namespace DemoBad",
@@ -947,7 +1011,7 @@ def s1 := CnLaw.LawSource.SourceText.inEdition ⟨"cn_01_001", "2018-03-11"⟩ (
             good_file.write_text(
                 "\n".join(
                     [
-                        "import CnLaw.Kernel.LegalModel.Attributes",
+                        "import CnLaw.Kernel.Metadata.Declarations",
                         "import CnLaw.Kernel.LegalModel.Builders",
                         "import CnLaw.Semantics.Demo.SharedEnum",
                         "namespace DemoGood",
@@ -1110,7 +1174,7 @@ def s1 := CnLaw.LawSource.SourceText.inEdition ⟨"cn_01_001", "2018-03-11"⟩ (
             shared_enum.write_text(
                 "\n".join(
                     [
-                        "import CnLaw.Kernel.LegalModel.Attributes",
+                        "import CnLaw.Kernel.Metadata.Declarations",
                         "import CnLaw.Kernel.LegalModel.Builders",
                         "namespace SharedEnum",
                         "@[legal_model, legal_non_action] inductive ImportedDual where",
@@ -1163,7 +1227,7 @@ def s1 := CnLaw.LawSource.SourceText.inEdition ⟨"cn_01_001", "2018-03-11"⟩ (
             use_bad.write_text(
                 "\n".join(
                     [
-                        "import CnLaw.Kernel.LegalModel.Attributes",
+                        "import CnLaw.Kernel.Metadata.Declarations",
                         "import CnLaw.Kernel.LegalModel.Builders",
                         "import CnLaw.Semantics.Demo.SharedEnum",
                         "open SharedEnum",
@@ -1189,7 +1253,7 @@ def s1 := CnLaw.LawSource.SourceText.inEdition ⟨"cn_01_001", "2018-03-11"⟩ (
             use_good.write_text(
                 "\n".join(
                     [
-                        "import CnLaw.Kernel.LegalModel.Attributes",
+                        "import CnLaw.Kernel.Metadata.Declarations",
                         "import CnLaw.Kernel.LegalModel.Builders",
                         "import CnLaw.Semantics.Demo.SharedEnum",
                         "open SharedEnum",

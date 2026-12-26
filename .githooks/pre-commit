@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+if command -v python >/dev/null 2>&1; then
+    exec python scripts/verification/check_article_style.py
+fi
+exec python3 scripts/verification/check_article_style.py

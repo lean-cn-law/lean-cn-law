@@ -1,0 +1,437 @@
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«008-CollectiveEconomy»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«019-Education»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+
+/-!
+# 宪法总纲：医疗卫生与体育
+
+分别记录发展医疗卫生和医药、支持举办设施、开展卫生活动、保护健康以及体育职责。
+支持兴办医疗卫生设施不等于准予营业，也不由医药类别判定具体治疗的效果或准入。
+-/
+namespace CnLaw.Semantics.Constitution.HealthAndSports
+
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
+open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature popularSovereignty)
+open CnLaw.Semantics.Constitution.CollectiveEconomy
+open CnLaw.Semantics.Constitution.Education
+open CnLaw.Semantics.Constitution.EthnicRelations
+
+formalized_article article21
+  retained_from .enacted1982
+  where
+  | S promotePublicHealth source 21 "1"
+    -- AI 层级原文：句子｜国家发展医疗卫生事业，发展现代医药和我国传统医药，鼓励和支持农村集体经济组织、国家企业事业组织和街道组织举办各种医疗卫生设施，开展群众性的卫生活动，保护人民健康。
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+        { explanation := "各项医疗卫生职责和支持政策共用主体；不指定个案执行机关。" }
+    | VERB
+      -- AI 层级原文：动词短语｜发展医疗卫生事业，发展现代医药和我国传统医药，鼓励和支持农村集体经济组织、国家企业事业组织和街道组织举办各种医疗卫生设施，开展群众性的卫生活动，保护人民健康
+      | VERB  -- AI 层级原文：动词短语｜发展医疗卫生事业
+        | VERB "发展" =>
+            model developServices : ObjectId := ⟨"cn.constitution.art21.developServices"⟩ =>
+              { explanation := "发展医疗卫生事业。" }
+        | NOUN export_term healthServicesTerm  -- AI 层级原文：名词短语｜医疗卫生事业
+          | NOUN  -- AI 层级原文：名词短语｜医疗卫生
+            | NOUN "医疗" =>
+                model serviceCare : ObjectId := ⟨"cn.constitution.art21.medicalCare"⟩ =>
+                  { explanation := "医疗是事业的一个服务方面。" }
+            | NOUN "卫生" =>
+                model serviceHygiene : ObjectId := ⟨"cn.constitution.art21.healthServicesAspect"⟩ =>
+                  { explanation := "卫生是事业的另一个方面，不直接认定个案治疗。" }
+          | NOUN "事业" =>
+              model healthServices : ObjectId := ⟨"cn.constitution.art21.healthServices"⟩ =>
+                { explanation := "医疗卫生事业的发展任务，不直接产生给付资格。" }
+      | PUNCT "，"
+      | VERB .conj  -- AI 层级原文：动词短语｜发展现代医药和我国传统医药
+        | VERB "发展" =>
+            model developMedicines : ObjectId := ⟨"cn.constitution.art21.developMedicines"⟩ =>
+              { explanation := "现代医药、我国传统医药是两个发展对象。" }
+        | NOUN  -- AI 层级原文：名词短语｜现代医药和我国传统医药
+          | NOUN export_term modernMedicineTerm  -- AI 层级原文：名词短语｜现代医药
+            | ADJ "现代" =>
+                model modern : ObjectId := ⟨"cn.constitution.art21.modernMedicineAspect"⟩ =>
+                  { explanation := "限定第一项所指医药，不能把现代性质代给另一项。" }
+            | NOUN "医药" =>
+                model modernMedicine : ObjectId := ⟨"cn.constitution.art21.modernMedicine"⟩ =>
+                  { explanation := "发展医药的对象之一，和本国传统医药并列。" }
+          | CCONJ "和",
+              { explanation := "两项均属发展对象，我国仅限后项。", value := .term (promotePublicHealth.modernMedicine, promotePublicHealth.traditionalMedicine) }
+          | NOUN .conj export_term domesticTraditionalMedicineTerm  -- AI 层级原文：名词短语｜我国传统医药
+            | PRON "我国" =>
+                model domesticTradition := stateNature.subject =>
+                  { explanation := "只修饰本国传统医药，不修饰现代医药。" }
+            | ADJ "传统" =>
+                model traditional : ObjectId := ⟨"cn.constitution.art21.traditionalMedicineAspect"⟩ =>
+                  { explanation := "限定第二项医药的传统性质。" }
+            | NOUN "医药" =>
+                model traditionalMedicine : ObjectId := ⟨"cn.constitution.art21.traditionalMedicine"⟩ =>
+                  { explanation := "「我国」直接限定此项；并列不代表对任一疗法作同等效果认定。" }
+      | PUNCT "，"
+      | VERB .conj  -- AI 层级原文：动词短语｜鼓励和支持农村集体经济组织、国家企业事业组织和街道组织举办各种医疗卫生设施
+        | VERB as measures  -- AI 层级原文：动词短语｜鼓励和支持
+          | VERB "鼓励" =>
+              model encourageFacilities : ObjectId := ⟨"cn.constitution.art21.encourageFacilities"⟩ =>
+                { explanation := "政策上的鼓励；不从此认定设施审批。" }
+          | CCONJ "和"
+          | VERB "支持" =>
+              model supportFacilities : ObjectId := ⟨"cn.constitution.art21.supportFacilities"⟩ =>
+                { explanation := "与鼓励共用举办设施的从句。" }
+        | S model support := NKind.purpose  -- AI 层级原文：从句｜农村集体经济组织、国家企业事业组织和街道组织举办各种医疗卫生设施
+          | NOUN .any model providerAlternative  -- AI 层级原文：名词短语｜农村集体经济组织、国家企业事业组织和街道组织
+            | NOUN condition ruralOrganization  -- AI 层级原文：名词短语｜农村集体经济组织
+              | ADJ "农村" =>
+                  model ruralScope := ruralOperatingSystem.ruralScope =>
+                    { explanation := "复用第八条的农村范围。" }
+              | ADJ "集体" =>
+                  model collectiveScope := ruralOperatingSystem.collectiveScope =>
+                    { explanation := "复用集体性质，不把同段的街道组织放入其中。" }
+              | NOUN "经济" =>
+                  model economicScope := ruralOperatingSystem.economicScope =>
+                    { explanation := "限定第一类为经济组织。" }
+              | NOUN "组织" =>
+                  model ruralOrganization := boundedRuralRights.participatingOrganization =>
+                    { explanation := "第一类承接第八条农村集体经济组织。" }
+              , { formalization := fun node => use_term boundedRuralRights.ruralCollectiveOrganizationTerm => node }
+            | PUNCT "、"
+            | NOUN .conj condition stateInstitution  -- AI 层级原文：名词短语｜国家企业事业组织
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家
+                | NOUN "国家" =>
+                    model nationalProvider := stateNature.subject =>
+                      { explanation := "同时限定企业组织和事业组织，不引申为政府机关。" }
+              | NOUN  -- AI 层级原文：名词短语｜企业事业组织
+                | NOUN .adjunction as stateBodies  -- AI 层级原文：名词短语·修饰｜企业事业
+                  | NOUN "企业" =>
+                      model enterprise := encourageSocialEducation.enterpriseBranch =>
+                        { explanation := "复用第十九条国家企业事业组织的企业侧。" }
+                  | NOUN "事业" .conj =>
+                      model institution := encourageSocialEducation.institutionBranch =>
+                        { explanation := "复用第十九条的事业侧。" }
+                | NOUN "组织" =>
+                    model stateInstitution := encourageSocialEducation.stateInstitution =>
+                      { explanation := "第二类组织承接第十九条的范围。" }
+              , { formalization := fun node => use_term encourageSocialEducation.stateEnterpriseInstitutionTerm => node }
+            | CCONJ "和", { explanation := "三类举办主体任选其一，非要求共同举办。", value := .term promotePublicHealth.providerAlternative.combinePair }
+            | NOUN .conj condition streetOrganization export_term streetOrganizationsTerm  -- AI 层级原文：名词短语｜街道组织
+              | NOUN "街道" =>
+                  model streetScope : ObjectId := ⟨"cn.constitution.art21.streetScope"⟩ =>
+                    { explanation := "限定街道组织，不能凭所在地推定为街道办事处。" }
+              | NOUN "组织" =>
+                  model streetOrganization : ObjectId := ⟨"cn.constitution.art21.streetOrganization"⟩ =>
+                    { explanation := "组织类型，并非直接指一个街道办事处。" }
+          | VERB condition hostingHealthFacility  -- AI 层级原文：动词短语｜举办各种医疗卫生设施
+            | VERB "举办" =>
+                model hostingHealthFacility : ObjectId := ⟨"cn.constitution.art21.hostingHealthFacility"⟩ =>
+                  { explanation := "所鼓励的行为是举办各种医疗卫生设施。" }
+            | NOUN  -- AI 层级原文：名词短语｜各种医疗卫生设施
+              | DET "各种",
+                  { explanation := "按适用设施种类逐项考察，不限单一种类。", value := .term CnLaw.LegalModel.ScopeQuantifier.universal }
+              | NOUN  -- AI 层级原文：名词短语｜医疗卫生
+                | NOUN "医疗" =>
+                    model facilityCare := promotePublicHealth.serviceCare =>
+                      { explanation := "两种鼓励行为均指举办医疗或卫生设施。" }
+                | NOUN "卫生" =>
+                    model facilityHygiene := promotePublicHealth.serviceHygiene =>
+                      { explanation := "同一设施须有医疗卫生用途之一。" }
+              | NOUN "设施" =>
+                  model facility : ObjectId := ⟨"cn.constitution.art21.healthcareFacility"⟩ =>
+                    { explanation := "是举办的客体，医疗卫生是其用途范围。" }
+        , { description := "鼓励和支持共同作用于三类组织办设施；街道组织不径行等同于街道办事处。",
+            formalization := fun node =>
+              model supportFor :=
+                (fun (scope : FactStatus) (classify conduct : ObjectId → FactStatus) =>
+                  Observation.memberStatuses promotePublicHealth.support (fun _ => promotePublicHealth.measures)
+                    (fun _ _ => (scope, classify promotePublicHealth.ruralOrganization,
+                      classify promotePublicHealth.stateInstitution, classify promotePublicHealth.streetOrganization,
+                      conduct promotePublicHealth.hostingHealthFacility))) =>
+              model facilitySupportOn :=
+                (fun (scope : FactStatus) (organizer facility : ObjectId)
+                    (classify : ObjectId → ObjectId → FactStatus)
+                    (hosts : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
+                    (usage : ObjectId → ObjectId → ObjectId → FactStatus) =>
+                  Observation.memberStatuses promotePublicHealth.support (fun _ => promotePublicHealth.measures)
+                    (fun _ _ => (scope, classify organizer promotePublicHealth.ruralOrganization,
+                      classify organizer promotePublicHealth.stateInstitution, classify organizer promotePublicHealth.streetOrganization,
+                      (Observation.inOccurrence (organizer, facility)
+                        (promotePublicHealth.hostingHealthFacility, promotePublicHealth.facility) hosts).and
+                      ((Observation.read (facility, promotePublicHealth.facility, promotePublicHealth.facilityCare) usage).or
+                        (Observation.read (facility, promotePublicHealth.facility, promotePublicHealth.facilityHygiene) usage))))) =>
+              model measuresOn :=
+                (fun issuer scope provider asset classify linked hosts usage observe =>
+                  if issuer != promotePublicHealth.state then [] else
+                  (facilitySupportOn scope provider asset
+                    (Observation.refineClasses classify [(promotePublicHealth.stateInstitution,
+                      Observation.linkedClass promotePublicHealth.stateBodies
+                        promotePublicHealth.nationalProvider linked)]) hosts usage).map fun (kind, action, status) =>
+                    (kind, action, status.and (Observation.read (issuer, action, provider, asset) observe))) => node }
+      | PUNCT "，"
+      | VERB .conj  -- AI 层级原文：动词短语｜开展群众性的卫生活动
+        | VERB "开展" =>
+            model runHealthActivities : ObjectId := ⟨"cn.constitution.art21.runHealthActivities"⟩ =>
+              { explanation := "国家开展群众性的卫生活动，独立于上一分句。" }
+        | NOUN  -- AI 层级原文：名词短语｜群众性的卫生活动
+          | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜群众性的
+            | ADJ "群众性" =>
+                model massParticipation : ObjectId := ⟨"cn.constitution.art21.massParticipation"⟩ =>
+                  { explanation := "只限定卫生活动，不前移到举办设施或药品发展。" }
+            | PART "的", { explanation := "群众性限定卫生活动。", value := .term promotePublicHealth.massParticipation }
+          | NOUN "卫生" =>
+              model activityHygiene := promotePublicHealth.serviceHygiene =>
+                { explanation := "国家开展活动的卫生领域。" }
+          | NOUN "活动" =>
+              model healthActivities : ObjectId := ⟨"cn.constitution.art21.healthActivities"⟩ =>
+                { explanation := "国家开展的群众性卫生活动，不是前项所支持的唯一设施类型。" }
+      | PUNCT "，"
+      | VERB .conj  -- AI 层级原文：动词短语｜保护人民健康
+        | VERB "保护" =>
+            model protectHealth : ObjectId := ⟨"cn.constitution.art21.protectHealth"⟩ =>
+              { explanation := "保护人民健康，不是给付或个案效果。" }
+        | NOUN  -- AI 层级原文：名词短语｜人民健康
+          | NOUN "人民" =>
+              use_term popularSovereignty.peopleTerm as people =>
+                { explanation := "人民是健康的主体，国家是履行职责的主体。" }
+          | NOUN "健康" =>
+              model publicHealth : ObjectId := ⟨"cn.constitution.art21.publicHealth"⟩ =>
+                { explanation := "保护对象是人民健康；不能由此直接判定个案措施已经实现该目的。" }
+      , { description := "「开展」和「保护」仍由国家承接；第二款用同样的排比列举国家职责。"
+          formalization := fun node =>
+            model modality : NKind := .duty =>
+            model duties :
+              (ObjectId → List (ObjectId × ObjectId)) :=
+              (fun actor => if actor == promotePublicHealth.state then
+                [(promotePublicHealth.developServices, promotePublicHealth.healthServices),
+                 (promotePublicHealth.developMedicines, promotePublicHealth.modernMedicine),
+                 (promotePublicHealth.developMedicines, promotePublicHealth.traditionalMedicine),
+                 (promotePublicHealth.runHealthActivities, promotePublicHealth.healthActivities),
+                 (promotePublicHealth.protectHealth, promotePublicHealth.publicHealth)] else []) =>
+            model healthEvidence :
+              (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
+                (ObjectId → ObjectId → FactStatus) → List (ObjectId × ObjectId × FactStatus)) :=
+              (fun who observe origin => (duties who).map fun (act, target) =>
+                let check := observe act target
+                let status := if target == promotePublicHealth.healthServices then
+                    (check promotePublicHealth.serviceCare).and (check promotePublicHealth.serviceHygiene)
+                  else if target == promotePublicHealth.modernMedicine then check promotePublicHealth.modern
+                  else if target == promotePublicHealth.traditionalMedicine then
+                    (check promotePublicHealth.traditional).and (origin target promotePublicHealth.domesticTradition)
+                  else if target == promotePublicHealth.healthActivities then
+                    (check promotePublicHealth.activityHygiene).and (check promotePublicHealth.massParticipation)
+                  else check promotePublicHealth.people
+                (act, target, status)) => node }
+    | PUNCT "。"
+
+  | S promoteSports source 21 "2"  -- AI 层级原文：句子｜国家发展体育事业，开展群众性的体育活动，增强人民体质。
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state => { explanation := "体育三项职责共同的法定主体。" }
+    | VERB  -- AI 层级原文：动词短语｜发展体育事业，开展群众性的体育活动，增强人民体质
+      | VERB  -- AI 层级原文：动词短语｜发展体育事业
+        | VERB "发展" =>
+            model developSports : ObjectId := ⟨"cn.constitution.art21.developSports"⟩ =>
+              { explanation := "发展体育事业。" }
+        | NOUN export_term sportsServicesTerm  -- AI 层级原文：名词短语｜体育事业
+          | NOUN "体育" =>
+              model sportsDomain : ObjectId := ⟨"cn.constitution.art21.sportsDomain"⟩ =>
+                { explanation := "体育事业的领域，不沿用医疗卫生事业。" }
+          | NOUN "事业" =>
+              model sportServices : ObjectId := ⟨"cn.constitution.art21.sportServices"⟩ =>
+                { explanation := "体育事业是第二款独立的职责领域。" }
+      | PUNCT "，"
+      | VERB .conj  -- AI 层级原文：动词短语｜开展群众性的体育活动
+        | VERB "开展" =>
+            model runSports : ObjectId := ⟨"cn.constitution.art21.runSports"⟩ =>
+              { explanation := "群众性的体育活动，与上款的卫生活动不同。" }
+        | NOUN  -- AI 层级原文：名词短语｜群众性的体育活动
+          | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜群众性的
+            | ADJ "群众性" =>
+                model massParticipation : ObjectId := ⟨"cn.constitution.art21.sportsMassParticipation"⟩ =>
+                  { explanation := "此处群众性只限定体育活动，不代用卫生活动。" }
+            | PART "的", { explanation := "群众性限定体育活动。", value := .term promoteSports.massParticipation }
+          | NOUN "体育" =>
+              model activityDomain := promoteSports.sportsDomain =>
+                { explanation := "体育活动与培养体质目的关联，非卫生设施。" }
+          | NOUN "活动" =>
+              model sportsActivities : ObjectId := ⟨"cn.constitution.art21.sportsActivities"⟩ =>
+                { explanation := "群众性在本款限定体育活动，不复用上款卫生活动的对象。" }
+      | PUNCT "，"
+      | VERB .conj  -- AI 层级原文：动词短语｜增强人民体质
+        | VERB "增强" =>
+            model strengthenPhysique : ObjectId := ⟨"cn.constitution.art21.strengthenPhysique"⟩ =>
+              { explanation := "目标是人民体质，不断言个体已达标。" }
+        | NOUN  -- AI 层级原文：名词短语｜人民体质
+          | NOUN "人民" =>
+              use_term popularSovereignty.peopleTerm as people =>
+                { explanation := "人民是体质的主体，国家是履行职责的主体。" }
+          | NOUN "体质" =>
+              model physique : ObjectId := ⟨"cn.constitution.art21.physique"⟩ =>
+                { explanation := "第三项以增强人民体质为目标，不推出具体公民的结果。" }
+      , { formalization := fun node =>
+            model modality : NKind := .duty =>
+            model duties :
+              (ObjectId → List (ObjectId × ObjectId)) :=
+              (fun actor => if actor == promoteSports.state then
+                [(promoteSports.developSports, promoteSports.sportServices),
+                 (promoteSports.runSports, promoteSports.sportsActivities),
+                 (promoteSports.strengthenPhysique, promoteSports.physique)] else []) =>
+            model publicSportsScope :
+              (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) → Option (NKind × FactStatus)) :=
+              (fun actor evidence => if actor == promoteSports.state then
+                some (promoteSports.modality, evidence promoteSports.runSports promoteSports.sportsActivities
+                  promoteSports.massParticipation) else none) =>
+            model sportsEvidence :
+              (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) → List (ObjectId × ObjectId × FactStatus)) :=
+              (fun who observe => (duties who).map fun (act, target) =>
+                let check := observe act target
+                let status := if target == promoteSports.sportServices then check promoteSports.sportsDomain
+                  else if target == promoteSports.sportsActivities then
+                    (check promoteSports.activityDomain).and (check promoteSports.massParticipation)
+                  else check promoteSports.people
+                (act, target, status)) => node }
+    | PUNCT "。"
+
+end CnLaw.Semantics.Constitution.HealthAndSports
+
+/- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«021-HealthAndSports»
+
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Semantics.Constitution
+open CnLaw.Semantics.Constitution.CollectiveEconomy
+open CnLaw.Semantics.Constitution.Education
+open CnLaw.Semantics.Constitution.HealthAndSports
+
+private def sentences := article21.reviewProjection.sentences
+#guard sentences.length == 12
+#guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
+#guard (sentences.filter (·.source.provision.paragraph == "1")).length == 6
+#guard (sentences.filter (·.source.provision.paragraph == "2")).length == 6
+
+private def health := promotePublicHealth.model.expected
+private def sport := promoteSports.model.expected
+#guard promotePublicHealth.modality == .duty
+#guard promoteSports.modality == .duty
+#guard promotePublicHealth.modernMedicine != promotePublicHealth.traditionalMedicine
+#guard promotePublicHealth.healthActivities != promoteSports.sportsActivities
+
+#guard promotePublicHealth.support.effect == .purpose
+#guard promotePublicHealth.support.activeStatus (.established, .established, .negated, .negated, .established)
+  == .established
+#guard promotePublicHealth.support.activeStatus (.established, .negated, .established, .negated, .established)
+  == .established
+#guard promotePublicHealth.support.activeStatus (.established, .negated, .negated, .established, .established)
+  == .established
+#guard promotePublicHealth.support.activeStatus (.established, .negated, .negated, .undetermined, .established)
+  == .undetermined
+#guard promotePublicHealth.support.activeStatus (.established, .established, .negated, .negated, .negated)
+  == .negated
+
+private def facilities (category : ObjectId) (hosts : FactStatus) :=
+  promotePublicHealth.supportFor .established (fun id => if category == id then .established else .negated)
+    (fun id => if id == promotePublicHealth.hostingHealthFacility then hosts else .negated)
+
+#guard [boundedRuralRights.participatingOrganization, encourageSocialEducation.stateInstitution,
+        promotePublicHealth.streetOrganization].all fun category =>
+  facilities category .established ==
+    [(.purpose, promotePublicHealth.encourageFacilities, .established),
+     (.purpose, promotePublicHealth.supportFacilities, .established)]
+#guard facilities promotePublicHealth.streetOrganization .undetermined ==
+  [(.purpose, promotePublicHealth.encourageFacilities, .undetermined),
+   (.purpose, promotePublicHealth.supportFacilities, .undetermined)]
+#guard facilities promotePublicHealth.healthActivities .established ==
+  [(.purpose, promotePublicHealth.encourageFacilities, .negated),
+   (.purpose, promotePublicHealth.supportFacilities, .negated)]
+#guard health.duties promotePublicHealth.state ==
+  [(promotePublicHealth.developServices, promotePublicHealth.healthServices),
+   (promotePublicHealth.developMedicines, promotePublicHealth.modernMedicine),
+   (promotePublicHealth.developMedicines, promotePublicHealth.traditionalMedicine),
+   (promotePublicHealth.runHealthActivities, promotePublicHealth.healthActivities),
+   (promotePublicHealth.protectHealth, promotePublicHealth.publicHealth)]
+#guard (sport.duties promotePublicHealth.state).map (·.2) ==
+  [promoteSports.sportServices, promoteSports.sportsActivities, promoteSports.physique]
+
+private def organizer : ObjectId := ⟨"case.neighborhood-organization"⟩
+private def clinic : ObjectId := ⟨"case.clinic"⟩
+private def testFacilitySupport (classified : ObjectId) (typeEvidence : FactStatus) :=
+  promotePublicHealth.facilitySupportOn .established organizer clinic
+    (fun who kind => if who == organizer && kind == promotePublicHealth.streetOrganization
+      then .established else .negated)
+    (fun who asset act category =>
+      if who == organizer && asset == clinic && act == promotePublicHealth.hostingHealthFacility &&
+         category == promotePublicHealth.facility then .established else .negated)
+    (fun asset category use => if asset == classified && category == promotePublicHealth.facility &&
+      use == promotePublicHealth.facilityHygiene then typeEvidence else .negated)
+
+#guard (testFacilitySupport clinic .established).all (·.2.2 == .established)
+#guard (testFacilitySupport clinic .undetermined).all (·.2.2 == .undetermined)
+#guard (testFacilitySupport organizer .established).all (·.2.2 == .negated)
+#guard promoteSports.publicSportsScope promoteSports.state
+  (fun act target style => if act == promoteSports.runSports && target == promoteSports.sportsActivities &&
+    style == promoteSports.massParticipation then .established else .negated) == some (.duty, .established)
+
+#guard sentences.all fun row => String.join (Tree.tokens row.tree) == row.source.quotation
+
+private def containsGroup (tree : Tree) (text : String) (parts : List String) : Bool :=
+  tree.subtrees.any fun node =>
+    String.join (Tree.tokens node) == text &&
+    node.children.map (fun child => String.join (Tree.tokens child)) == parts
+
+#guard (sentences.filter (·.source.provision.paragraph == "1")).all fun row =>
+  containsGroup row.tree "群众性的卫生活动" ["群众性的", "卫生", "活动"] &&
+  containsGroup row.tree "现代医药和我国传统医药" ["现代医药", "和", "我国传统医药"] &&
+  containsGroup row.tree "农村集体经济组织、国家企业事业组织和街道组织举办各种医疗卫生设施"
+    ["农村集体经济组织、国家企业事业组织和街道组织", "举办各种医疗卫生设施"]
+#guard (sentences.filter (·.source.provision.paragraph == "2")).all fun row =>
+  containsGroup row.tree "群众性的体育活动" ["群众性的", "体育", "活动"]
+
+open promotePublicHealth in
+#guard (healthEvidence state
+    (fun _ _ key => if key == massParticipation then .undetermined else .established)
+    (fun _ _ => .established)).filter (·.2.2 != .established) ==
+  [(runHealthActivities, healthActivities, .undetermined)]
+open promotePublicHealth in
+#guard (healthEvidence state (fun _ _ _ => .established)
+    (fun target country => if target == traditionalMedicine && country == state
+      then .undetermined else .negated)).filter (·.2.2 != .established) ==
+  [(developMedicines, traditionalMedicine, .undetermined)]
+open promotePublicHealth in
+#guard (healthEvidence state
+    (fun act obj key => if act == developServices && obj == healthServices && key == serviceHygiene
+      then .negated else .established)
+    (fun _ _ => .established)).filter (·.2.2 != .established) ==
+  [(developServices, healthServices, .negated)]
+open promoteSports in
+#guard (sportsEvidence state (fun _ _ key => if key == GeneralPrinciple.popularSovereignty.holder
+    then .undetermined else .established)).filter (·.2.2 != .established) ==
+  [(strengthenPhysique, physique, .undetermined)]
+#guard (health.duties ⟨"other"⟩).isEmpty && (sport.duties ⟨"other"⟩).isEmpty
+
+open promotePublicHealth in
+private def observedMeasures (authority : ObjectId) (branch : ObjectId) (missing : ObjectId) :=
+  measuresOn authority .established organizer clinic (fun _ _ => .negated)
+    (fun who kind country =>
+      if who == organizer && kind == branch && country == state then .established else .negated)
+    (fun who asset act target => if who == organizer && asset == clinic &&
+      act == hostingHealthFacility && target == facility then .established else .negated)
+    (fun asset target key => if asset == clinic && target == facility && key == facilityCare
+      then .established else .negated)
+    (fun issuer act who asset =>
+      if issuer != state || who != organizer || asset != clinic then .negated
+      else if act == missing then .undetermined else .established)
+
+open promotePublicHealth in
+#guard [enterprise, institution].all fun branch =>
+  [encourageFacilities, supportFacilities].all fun missing =>
+    let results := observedMeasures state branch missing
+    results.map (·.2.1) == [encourageFacilities, supportFacilities] &&
+    results.filter (·.2.2 != .established) == [(.purpose, missing, .undetermined)]
+open promotePublicHealth in
+#guard (observedMeasures ⟨"other"⟩ institution supportFacilities).isEmpty &&
+  (observedMeasures state healthActivities encourageFacilities).all (·.2.2 == .negated)
+
+-- Compare the generated rule with the source group, including unknown evidence.
+open CnLaw.Syntax in
+#guard (promotePublicHealth.syntax.fieldOccurrence? ``promotePublicHealth.support).any fun (_, part) =>
+  part.value.cat.conditionGrouping == some .all &&
+  (ClauseTree.compileTuple part `ruralOrganization [`stateInstitution, `streetOrganization, `hostingHealthFacility]).toOption.any fun plan =>
+    let states := [FactStatus.established, .negated, .undetermined]
+    states.all fun a => states.all fun b => states.all fun c => states.all fun d =>
+      promotePublicHealth.support.activeStatus (.established, a, b, c, d) ==
+        plan.evaluate (a, b, c, d)
+CNLAW-END-TESTS -/

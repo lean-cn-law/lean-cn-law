@@ -1,5 +1,5 @@
 import Std
-import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.Metadata.Declarations
 
 /-!
 # 物业服务合同对业主的约束力与前期合同提前终止（民法典第939–940条）

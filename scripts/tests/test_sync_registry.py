@@ -578,6 +578,16 @@ class SemanticsReachabilityGuardTests(unittest.TestCase):
         for required in ("Constitution", "Constitutional", "Ecology", "Shared"):
             self.assertIn(required, sync_registry.SEMANTICS_DEPARTMENTS)
 
+    def test_top_level_semantics_tests_are_not_production_modules(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = pathlib.Path(temp)
+            path = root / "CnLaw/Semantics/Tests/ReviewOutputs.lean"
+            path.parent.mkdir(parents=True)
+            path.write_text("-- @audit-tag review-outputs\n", encoding="utf-8")
+            self.assertEqual(sync_registry.validate_semantics_reachability(root), [])
+            self.assertNotIn("CnLaw.Semantics.Tests.ReviewOutputs",
+                             sync_registry.discover_cnlaw_modules(root))
+
     def test_live_repository_semantics_reachability_in_rendered_root(self) -> None:
         # Topic PRs cannot hand-edit CnLaw.lean (AGENTS.md Art. 3.1), so check
         # layout + discovery + rendered root reachability here; strict on-disk
@@ -587,6 +597,16 @@ class SemanticsReachabilityGuardTests(unittest.TestCase):
         self.assertTrue(any(m.startswith("CnLaw.Semantics.Constitution.") for m in mods))
         self.assertTrue(any(m.startswith("CnLaw.Semantics.Constitutional.") for m in mods))
         self.assertTrue(any(m.startswith("CnLaw.Semantics.Ecology.") for m in mods))
+
+    def test_numbered_module_reachable_with_lean_quoted_name(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            module = root / "CnLaw/Semantics/Constitution/1-GeneralPrinciples/004-EthnicRelations.lean"
+            module.parent.mkdir(parents=True)
+            module.write_text("def probe : Nat := 1\n", encoding="utf-8")
+            name = "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»"
+            (root / "CnLaw.lean").write_text(sync_registry.render_cnlaw_root(root), encoding="utf-8")
+            self.assertEqual(sync_registry.validate_semantics_reachability(root, check_on_disk=True), [name])
 
     def test_unknown_department_and_stray_file_fail_closed(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

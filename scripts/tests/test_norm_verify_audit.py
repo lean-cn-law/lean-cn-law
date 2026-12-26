@@ -116,6 +116,13 @@ class FakeTreeMixin:
 
 
 class ScopeClassificationTests(unittest.TestCase, FakeTreeMixin):
+    def test_enumerated_advisories_do_not_exempt_unknown_tool_sources(self) -> None:
+        self.assertEqual("advisory-programs", scope._classify_one(
+            "scripts/verification/PrintArticleLayers.lean", False))
+        self.assertEqual("lean-tests", scope._classify_one("tests/fixtures/authoring/terms/DerivedTerminology.lean", False))
+        self.assertIsNone(scope._classify_one("scripts/verification/NewUnreviewed.lean", False))
+        self.assertIsNone(scope._classify_one("tests/NotInSuite.lean", False))
+
     def test_real_tree_leaves_no_unclassified_lean_object(self) -> None:
         result = scope.classify(ROOT)
         self.assertEqual((), result.unclassified, scope.render_scope_ledger(result))
@@ -237,15 +244,18 @@ class ScopeClassificationTests(unittest.TestCase, FakeTreeMixin):
             for field in (exception.reason, exception.alternative_check, exception.not_covered):
                 self.assertTrue(field.strip())
 
-    def test_migrated_pilot_retains_gap_while_draft_replay_has_ci(self) -> None:
+    def test_registered_law_tests_do_not_hide_research_artifact_gaps(self) -> None:
         pilot = "tests/fixtures/norm-pilot/NormPilotCheck.lean"
+        research = "docs/research/interpretation-impact/Pilot.lean"
         draft = "tests/fixtures/draft-schedule/Replay.lean"
         with tempfile.TemporaryDirectory() as tmp:
             result = scope.classify(self.make_tree(tmp, {
                 pilot: "example : True := trivial\n",
+                research: "example : True := trivial\n",
                 draft: "example : True := trivial\n",
             }))
-            self.assertIn(pilot, {obj.rel for obj in result.in_scope("research-artifact")})
+            self.assertIn(pilot, {obj.rel for obj in result.in_scope("lean-tests")})
+            self.assertIn(research, {obj.rel for obj in result.in_scope("research-artifact")})
             self.assertIn(draft, {obj.rel for obj in result.in_scope("lean-tests")})
             self.assertIn("GAP  research-artifact:", scope.render_scope_ledger(result))
 
@@ -273,6 +283,7 @@ class ScopeClassificationTests(unittest.TestCase, FakeTreeMixin):
                     "judgment-replay": 1,
                     "research-artifact": 1,
                     "lean-tests": 0,
+                    "advisory-programs": 0,
                     "generator-source": 0,
                 },
                 result.counts(),

@@ -1,5 +1,6 @@
+import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment
-import CnLaw.Kernel.OrganizationIdentity
+import CnLaw.Kernel.Entity.OrganizationIdentity
 import CnLaw.Semantics.Shared.OpenEnumeration
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists
@@ -847,3 +848,11 @@ example : localStandingElectionAuthority (some .county) .undetermined = .undeter
 example : localStandingElectionAuthority (some .belowCounty) .established = .negated := by decide
 
 end CnLaw.Semantics.Constitution.LocalOrgans
+
+-- Match predecessor bounds in legacy authority proofs after the division
+-- trees import generic order rules. Close a strict successor bound only
+-- when the corresponding non-strict assumption is available. Rewriting
+-- every strict bound would also change unrelated dates and lengths.
+namespace CnLaw.Semantics.OrganizationAuthority
+attribute [scoped simp high] Nat.succ_le_succ_iff Nat.lt_succ_of_le
+end CnLaw.Semantics.OrganizationAuthority

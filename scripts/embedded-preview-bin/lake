@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+"""Opt-in VS Code PATH entry. Only wrap this checkout's Lake language server."""
+import os
+from pathlib import Path
+import shutil
+import sys
+
+here = Path(__file__).resolve().parent
+root = here.parent.parent
+os.environ["PATH"] = os.pathsep.join(
+    p for p in os.environ["PATH"].split(os.pathsep) if Path(p).resolve() != here)
+lake = shutil.which("lake")
+if not lake:
+    sys.exit("Cannot find Lake outside the editor preview directory")
+args = sys.argv[1:]
+if args[:1] == ["serve"] and Path.cwd().resolve() == root:
+    server = root / "scripts/lean_term_preview_server.py"
+    os.execv(sys.executable, [sys.executable, str(server), "--embedded-tests", "--", lake, *args])
+os.execv(lake, [lake, *args])

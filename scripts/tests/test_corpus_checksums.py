@@ -14,12 +14,31 @@ import build_skeleton
 import verify
 from corpus_checksums import (
     _RESERVED_DOS_NAMES, _relative_path, article_directory_digest, read_verified_corpus,
+    load_law_identity_links, read_registered_complete_archive, registered_archived_texts,
 )
 from extract_definitions import definition_report
 from norm_sources import CorpusIndex, Position, Rejection
 
 
 class CorpusChecksumsTests(unittest.TestCase):
+    def test_inventory_requires_a_registered_national_article(self):
+        from corpus_checksums import verify_corpus_inventory
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "corpus/national/cn_02_001"
+            folder.mkdir(parents=True)
+            row = {"file": "articles", "format": "per_article_dir", "files_sha256": {"a.md": "0" * 64}}
+            (folder / "source.json").write_text(json.dumps([row]), encoding="utf-8")
+            files = ["corpus/national/cn_02_001/" + f for f in ("source.json", "articles/a.md")]
+            with patch("corpus_checksums.subprocess.check_output", return_value="\0".join(files)):
+                verify_corpus_inventory(root, {})
+            files.append("corpus/national/cn_02_001/articles/extra.md")
+            with patch("corpus_checksums.subprocess.check_output", return_value="\0".join(files)):
+                with self.assertRaisesRegex(ValueError, "extra.md"):
+                    verify_corpus_inventory(root, {})
+
+
     invalid_paths = (
         "/corpus/test.md", "//share/corpus/test.md", "C:/corpus/test.md",
         "C:corpus/test.md", "C:\\corpus\\test.md", "\\\\share\\corpus\\test.md",
@@ -81,6 +100,15 @@ class CorpusChecksumsTests(unittest.TestCase):
             "sha256": hashlib.sha256(self.old_file.read_bytes()).hexdigest(),
         }
         (directory.parent / "edition_events.json").write_text("[]", encoding="utf-8")
+
+    def test_archive_registration_keeps_the_pin_generator_guards(self):
+        archive = self.historical
+        self.assertEqual(registered_archived_texts({"archived_texts": [archive]}), [archive])
+        for entries in ([archive, dict(archive)],
+                        [dict(archive, local_file="old.md")],
+                        [dict(archive, sha256=archive["sha256"].upper())]):
+            with self.subTest(entries=entries), self.assertRaises(ValueError):
+                registered_archived_texts({"archived_texts": entries})
 
     def write_manifest(self):
         manifest = {"corpora": [self.current, self.single], "historical_editions": [self.historical]}
@@ -342,6 +370,42 @@ class CorpusChecksumsTests(unittest.TestCase):
         (folder / "附条.md").write_bytes(b"tampered\n")
         with self.assertRaisesRegex(ValueError, r"Checksum mismatch for mixed_articles/附条\.md"):
             read_verified_corpus(self.root, entry)
+
+
+class ConsolidatedArchiveTests(unittest.TestCase):
+    def test_exact_archive_registration_and_digest_fail_closed(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "corpus" / "edition.txt"
+            path.parent.mkdir()
+            raw = "第一条 原文。".encode("utf-8")
+            path.write_bytes(raw)
+            source = {"law": "fixture", "edition": "2020-01-01", "complete_text": "corpus/edition.txt"}
+            row = {"local_file": source["complete_text"], "law_id": source["law"],
+                   "edition": source["edition"], "kind": "consolidated_edition",
+                   "sha256": hashlib.sha256(raw).hexdigest()}
+            manifest = path.parent / "manifest.json"
+            manifest.write_text(json.dumps({"archived_texts": [row]}))
+            self.assertEqual(read_registered_complete_archive(root, source), (row, raw))
+            with self.assertRaisesRegex(ValueError, "does not attest"):
+                read_registered_complete_archive(root, {**source, "edition": "2021-01-01"})
+            path.write_bytes(b"not the registered text")
+            with self.assertRaisesRegex(ValueError, "Checksum mismatch"):
+                read_registered_complete_archive(root, source)
+            manifest.write_text(json.dumps({"archived_texts": [row, row]}))
+            with self.assertRaisesRegex(ValueError, "Missing or ambiguous"):
+                read_registered_complete_archive(root, source)
+
+    def test_canonical_links_override_old_manifest(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            catalog = root / "corpus" / "catalog"
+            catalog.mkdir(parents=True)
+            new = [{"corpus_id": "sample", "national_law_id": "intended"}]
+            old = [{"corpus_id": "sample", "national_law_id": "stale"}]
+            (catalog.parent / "manifest.json").write_text(json.dumps({"statute_catalog": {"law_identity_links": new}}))
+            (catalog / "sources.json").write_text(json.dumps({"law_identity_links": old}))
+            self.assertEqual(load_law_identity_links(root), new)
 
 
 if __name__ == "__main__":

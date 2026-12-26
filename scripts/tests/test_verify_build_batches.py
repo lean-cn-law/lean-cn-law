@@ -47,7 +47,7 @@ class BuildBatchTests(unittest.TestCase):
         modules = [f"CnLaw.Semantics.CivilCommercial.Contracts.Fixture_{i:04d}" for i in range(844)]
         modules.append("CnLaw.Orphan")
         original = modules.copy()
-        self.assertGreater(command_units(verify.lean_cmd("lake build cnlaw-audit " + " ".join(modules))), 32767)
+        self.assertGreater(command_units(verify.lean_cmd(" ".join(["lake build", "cnlaw-audit", *modules]))), 32767)
         verify.build_project_modules(modules)
         self.assertGreater(len(self.assert_batches(original)), 1)
         self.assertEqual(modules, original)
@@ -95,8 +95,10 @@ class BuildBatchTests(unittest.TestCase):
             with self.subTest(count=len(modules)):
                 self.run.reset_mock()
                 verify.build_project_modules(modules)
-                expected_inner = " ".join(["lake build", "cnlaw-audit", *modules])
-                self.run.assert_called_once_with(verify.lean_cmd(expected_inner))
+                self.run.assert_called_once_with(
+                    verify.lean_cmd(" ".join(["lake build", "cnlaw-audit", *modules])),
+                    stream_build=f"lake build cnlaw-audit and {len(modules)} explicit modules",
+                )
 
         # Regression test: >131 KiB module list (Linux MAX_ARG_STRLEN) must batch cleanly.
         self.run.reset_mock()
@@ -119,6 +121,17 @@ class BuildBatchTests(unittest.TestCase):
         self.assertEqual(verify.lean_cmd(command)[:2], ["bash", "-lc"])
         self.platform.environ["CNLAW_CI_LAKE"] = "/opt/elan/bin/lake"
         self.assertEqual(verify.lean_cmd(command), ["bash", "-c", command])
+
+
+class BuildTraceTests(unittest.TestCase):
+    def test_streamed_build_keeps_failure_and_stdout_visible(self) -> None:
+        command = ["lake", "build", "fixture"]
+        with patch.object(verify.subprocess, "run") as run:
+            run.return_value = subprocess.CompletedProcess(command, 17)
+            with self.assertRaisesRegex(RuntimeError, "exit code 17"):
+                verify.run_cmd(command, stream_build="fixture build")
+            self.assertIsNone(run.call_args.kwargs["stdout"])
+            self.assertEqual(run.call_args.kwargs["stderr"], subprocess.STDOUT)
 
 
 class NormVerifyAxiomAuditAndCorpusShardsTests(unittest.TestCase):

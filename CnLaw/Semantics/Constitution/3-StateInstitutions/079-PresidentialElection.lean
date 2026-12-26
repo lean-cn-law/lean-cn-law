@@ -1,0 +1,261 @@
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
+import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«034-ElectoralRights»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«060-CongressTerm»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
+
+/-!
+# 国家主席、副主席的选举、资格和任期
+
+两职务均由全国人大选举。资格独立于选举事实。2018 年仅删除连续任职限制，任期对应关系沿用。
+-/
+
+namespace CnLaw.Semantics.Constitution.PresidentialElection
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
+open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
+open CnLaw.Semantics.Constitution.CongressStatus (standing)
+open CnLaw.Semantics.Constitution
+open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
+open CnLaw.Semantics.Constitution.PrivateProperty (protectListedOwnership)
+open CnLaw.Semantics.Constitution.ElectoralRights
+open CnLaw.Semantics.Constitution.CongressTerm (termLength)
+
+formalized_article article79
+  retained_from .enacted1982
+  where
+  | S election source 79 "1"  -- AI 层级原文：句子｜中华人民共和国主席、副主席由全国人民代表大会选举。
+    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国主席、副主席
+      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as electCountry =>
+          { explanation := "限定两职务所属国家。" }
+      | NOUN as offices  -- AI 层级原文：名词短语｜主席、副主席
+        | NOUN "主席" =>
+            model electPresident : (ClauseKey `office) := ⟨⟨"cn.office.president"⟩⟩ =>
+              { explanation := "国家主席职务。" }
+        | PUNCT "、", { explanation := "并列国家主席、副主席。", value := .term election.offices }
+        | NOUN "副主席" .conj =>
+            model electVicePresident : (ClauseKey `office) := ⟨⟨"cn.office.vicePresident"⟩⟩ =>
+              { explanation := "国家副主席职务。" }
+    | VERB  -- AI 层级原文：动词短语｜由全国人民代表大会选举
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由全国人民代表大会
+        | ADP "由", { explanation := "引出唯一明列的选举机关。", value := .term election.elector }
+        | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as elector =>
+            { explanation := "沿用第二条的全国人民代表大会。" }
+      | VERB "选举" =>
+          model electAction : (ClauseKey `personnelAction) := ⟨⟨"cn.action.elect"⟩⟩ =>
+            { explanation := "在职务层面确立选举机关。" }
+      , { formalization := fun node =>
+          model authority :=
+            (election.electCountry, election.elector, election.electAction, election.offices) =>
+          model electedAt :=
+            (fun (facts : CnLaw.Syntax.RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day)
+                (person event : ObjectId) (body : CnLaw.Objects.ObjectRef) (office : (ClauseKey `office)) =>
+              match body with
+              | .object actor =>
+                if body == election.elector && election.offices.contains office then
+                  ((facts.answer election.electAction.id [(⟨"role.event"⟩, event), (⟨"role.actor"⟩, actor),
+                    (⟨"role.candidate"⟩, person), (⟨"role.position"⟩, office.id)]).map FactStatus.ofBool).getD .undetermined
+                else .negated
+              | _ => .undetermined) => node }
+    | PUNCT "。"
+  | S eligibility source 79 "2"
+    -- AI 层级原文：句子｜有选举权和被选举权的年满四十五周岁的中华人民共和国公民可以被选为中华人民共和国主席、副主席。
+    | NOUN  -- AI 层级原文：名词短语｜有选举权和被选举权的年满四十五周岁的中华人民共和国公民
+      | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜有选举权和被选举权的
+        | VERB "有", { explanation := "须已享有后列两项权利。", value := .term eligibility.rights }
+        | NOUN as rights  -- AI 层级原文：名词短语｜选举权和被选举权
+          | NOUN "选举权" =>
+              use_term votingAndCandidacy.votingRightTerm =>
+                model voter := votingAndCandidacy.voteRight =>
+                  { explanation := "沿用第三十四条选举权。" }
+          | CCONJ "和", { explanation := "选举权与被选举权两项均需核定。", value := .term eligibility.rights }
+          | NOUN "被选举权" =>
+              use_term votingAndCandidacy.candidacyRightTerm =>
+                model candidate := votingAndCandidacy.candidacyRight =>
+                  { explanation := "沿用第三十四条被选举权。" }
+        | PART "的", { explanation := "两项权利限定候选公民。", value := .term eligibility.rights }
+      | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜年满四十五周岁的
+        | VERB "年满" =>
+            model completed := votingAndCandidacy.reached =>
+              { explanation := "已达到年龄下限，四十五周岁包含本数。" }
+        | NUM "四十五" => model minimumAge : Nat := 45 => { explanation := "法定最低已满周岁。" }
+        | NOUN "周岁", { explanation := "以已满周岁为计量单位。", value := .term votingAndCandidacy.fullYears }
+        | PART "的", { explanation := "年龄限定候选公民。", value := .term eligibility.minimumAge }
+      | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
+        | PROPN "中华人民共和国" => use_term stateNature.prcTerm as citizenCountry =>
+            { explanation := "中华人民共和国国籍。" }
+        | NOUN "公民" =>
+            use_term protectListedOwnership.citizenTerm =>
+              model citizen := protectListedOwnership.citizen =>
+                { explanation := "复用第五条后的公民术语。" }
+    | VERB  -- AI 层级原文：动词短语｜可以被选为中华人民共和国主席、副主席
+      | AUX "可以" => model permissionKind : NKind := .permission => { explanation := "规定可被选的资格。" }
+      | VERB "被选为" =>
+          model electionAct : (ClauseKey `personnelAction) := ⟨⟨"cn.action.elect"⟩⟩ =>
+            { explanation := "资格不等于已经当选。" }
+      | NOUN  -- AI 层级原文：名词短语｜中华人民共和国主席、副主席
+        | PROPN "中华人民共和国" => use_term stateNature.prcTerm as eligibleCountry =>
+            { explanation := "限定两职务所属国家。" }
+        | NOUN as offices  -- AI 层级原文：名词短语｜主席、副主席
+          | NOUN "主席" =>
+              model eligiblePresident : (ClauseKey `office) := ⟨⟨"cn.office.president"⟩⟩ =>
+                { explanation := "国家主席职务。" }
+          | PUNCT "、", { explanation := "并列国家主席、副主席。", value := .term eligibility.offices }
+          | NOUN "副主席" .conj =>
+              model eligibleVicePresident : (ClauseKey `office) := ⟨⟨"cn.office.vicePresident"⟩⟩ =>
+                { explanation := "国家副主席职务。" }
+      , { formalization := fun node =>
+          model conditions : (NKind × ObjectId × ObjectId × Nat × List ObjectId × List (ClauseKey `office)) :=
+            (eligibility.permissionKind, eligibility.citizenCountry, eligibility.citizen, eligibility.minimumAge,
+              eligibility.rights, eligibility.offices) =>
+          model qualifiesAt :=
+            (fun (person occasion : ObjectId) (office : (ClauseKey `office))
+                (citizenship : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
+                (right : ObjectId → ObjectId → ObjectId → FactStatus)
+                (age : ObjectId → ObjectId → Option Nat) =>
+              match eligibility.conditions with
+              | (_, citizenCountry, citizen, minimumAge, rights, offices) =>
+                let ageStatus := match age person occasion with
+                  | some years => FactStatus.ofBool (eligibility.completed.test years minimumAge)
+                  | none => FactStatus.undetermined
+                FactStatus.all [.ofBool (offices.contains office),
+                  citizenship person occasion citizenCountry citizen,
+                  ageStatus, FactStatus.all (rights.map (right person occasion))]) => node }
+    | PUNCT "。"
+  | S term source 79 "3"
+    -- AI 层级原文：句子｜中华人民共和国主席、副主席每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。
+      ({ conclusion := "两职位每届任期同全国人大每届任期相同。旧版另有连续任职限制。",
+         scopeNote := "2018年起无本款列举的连续届数上限；并不判断个案能否当选。",
+         value := tenureAssessment offices })
+    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国主席、副主席
+      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as tenureCountry =>
+          { explanation := "限定两职务所属国家。" }
+      | NOUN as offices  -- AI 层级原文：名词短语｜主席、副主席
+        | NOUN "主席" =>
+            model tenurePresident : (ClauseKey `office) := ⟨⟨"cn.office.president"⟩⟩ =>
+              { explanation := "国家主席职务。" }
+        | PUNCT "、",
+          { explanation := "并列国家主席、副主席。", value := .term (⟨⟨"cn.office.vicePresident"⟩⟩ : (ClauseKey `office)) }
+        | NOUN "副主席" .conj =>
+            model tenureVicePresident : (ClauseKey `office) := ⟨⟨"cn.office.vicePresident"⟩⟩ =>
+              { explanation := "国家副主席职务。" }
+    | VERB model tenureAssessment :=
+      -- AI 层级原文：动词短语｜每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届
+        (fun (offices : List (ClauseKey `office)) =>
+          let ceiling := oldHoldingLimit.map (fun (_, _, _, _, limit) => limit)
+          some (offices, referenceBody, congressTerm, ceiling,
+              fun (office : (ClauseKey `office)) (presidentialYears congressYears : Nat) =>
+                offices.contains office && equality.test presidentialYears congressYears,
+              fun (consecutiveTerms : Nat) => oldHoldingLimit.map
+                (fun (_, _, kind, op, limit) => kind == NKind.prohibition && !op.test consecutiveTerms limit)))
+      | NOUN  -- AI 层级原文：名词短语｜每届任期
+        | DET "每届" =>
+            model eachTerm : CnLaw.LegalModel.ScopeQuantifier := .universal =>
+              { explanation := "逐届适用。", value := .term CnLaw.LegalModel.ScopeQuantifier.universal }
+        | NOUN "任期" => use_term termLength.tenureTerm as termDuration => { explanation := "复用第六十条任期术语。" }
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜同全国人民代表大会每届任期
+        | ADP "同", { explanation := "以全国人大每届任期作为比较对象。", value := .term powerOrgans.npc }
+        | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会每届任期
+          | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as referenceBody =>
+              { explanation := "沿用第二条的全国人民代表大会。" }
+          | DET "每届",
+              { explanation := "逐届比较全国人大任期。", value := .term CnLaw.LegalModel.ScopeQuantifier.universal }
+          | NOUN "任期" => use_term termLength.tenureTerm as congressTerm => { explanation := "对照第六十条任期。" }
+      | ADJ "相同" =>
+          model equality : NumericComparison true true := .eq =>
+            { explanation := "规定任期相同。" }
+      | PUNCT "，" through .amended2004
+      | VERB .conj through .amended2004  -- AI 层级原文：动词短语｜连续任职不得超过两届
+          model oldHoldingLimit := ((consecutive, holding, historicalKind, exceed, limit))
+        | ADV "连续" =>
+            model consecutive : ObjectId := ⟨"cn.constitution.art79.consecutive"⟩ =>
+              { explanation := "上限仅涉及连续任职。" }
+        | VERB "任职" =>
+            model holding : ObjectId := ⟨"cn.constitution.art79.holding"⟩ =>
+              { explanation := "针对连续任职的届数。" }
+        | AUX "不得" => model historicalKind : NKind := .prohibition => { explanation := "旧版禁止超过上限。" }
+        | VERB "超过" =>
+            model exceed : NumericComparison true false := .gt =>
+              { explanation := "超过两届才触发旧版禁止。" }
+        | NOUN  -- AI 层级原文：名词短语｜两届
+          | NUM "两" =>
+              model limit : Nat := 2 =>
+                { explanation := "旧版明列两届上限。", value := .term termLength.tenure }
+          | NOUN "届", { explanation := "按连续任职届数计量。", value := .term termLength.tenure }
+      , { description := "任期相同持续适用；连续届数仅在旧版文字存在。"
+          formalization := fun node => model durationRelation := equality => node }
+    | PUNCT "。"
+
+end CnLaw.Semantics.Constitution.PresidentialElection
+
+/- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«079-PresidentialElection»
+import CnLawNational.N.Constitution.S001.Part002
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
+open CnLaw.Semantics.Constitution.PresidentialElection
+open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
+open CnLaw.Semantics.Constitution.CongressStatus (standing)
+
+private def rows := article79.reviewProjection.sentences
+private def reference := CnLawNational.N.Constitution.S001.i_164.rules ++ CnLawNational.N.Constitution.S001.i_165.rules ++ CnLawNational.N.Constitution.S001.i_166.rules
+#guard rows.length == 18 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
+#guard ((rows.filter (·.source.provision.edition == "2018-03-11")).map (·.source.quotation)) ==
+  reference.map (·.quote)
+#guard reference.map (·.kind) == [.procedure, .permission, .other]
+private def states : List FactStatus := [.established, .negated, .undetermined]
+
+open CnLaw.Semantics.Constitution
+private def editions : List Edition :=
+  [.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018]
+#guard election.authority.2 == (powerOrgans.npc, ⟨⟨"cn.action.elect"⟩⟩, [⟨⟨"cn.office.president"⟩⟩, ⟨⟨"cn.office.vicePresident"⟩⟩])
+#guard
+  let event : ObjectId := ⟨"fixture.election"⟩
+  let person : ObjectId := ⟨"fixture.person"⟩
+  let act : ObjectId := ⟨"cn.action.elect"⟩
+  let president : ClauseKey `office := ⟨⟨"cn.office.president"⟩⟩
+  let roles : List (ObjectId × ObjectId) := [(⟨"role.event"⟩, event), (⟨"role.actor"⟩, ⟨"cn-npc"⟩),
+    (⟨"role.candidate"⟩, person), (⟨"role.position"⟩, president.id)]
+  let reading := election.model.reading
+  let row := fun truth => (⟨fun role => roles.lookup role,
+    ⟨event, [], [⟨event, act, truth, ⟨fun day => day == 20201201⟩, .recorded reading.source⟩]⟩⟩ :
+      CnLaw.Objects.RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText)
+  let query := fun day records => election.electedAt ⟨day, [⟨act, [reading], []⟩], records, fun _ _ => true⟩
+  let check := query 20201201 [row true]
+  check person event powerOrgans.npc president == .established &&
+    check event person powerOrgans.npc president == .undetermined &&
+    check person event standing.committee president == .negated &&
+    check person event powerOrgans.npc ⟨⟨"cn.office.vicePresident"⟩⟩ == .undetermined &&
+    query 20201202 [row true] person event powerOrgans.npc president == .undetermined &&
+    query 20201201 [row false] person event powerOrgans.npc president == .negated &&
+    query 20201201 [row true, row false] person event powerOrgans.npc president == .undetermined
+#guard editions.all fun edition => (term.modelAt edition).any fun model =>
+  let (offices, chamber, basis, ceiling, equalTerm, underCap) := model.expected
+  offices == [⟨⟨"cn.office.president"⟩⟩, ⟨⟨"cn.office.vicePresident"⟩⟩] && chamber == powerOrgans.npc &&
+    basis == ⟨"cn.constitution.art60.tenure"⟩ &&
+    ceiling == (if edition == .amended2018 then none else some 2) &&
+    equalTerm ⟨⟨"cn.office.president"⟩⟩ 5 5 && equalTerm ⟨⟨"cn.office.vicePresident"⟩⟩ 5 5 && !equalTerm ⟨⟨"cn.office.vicePresident"⟩⟩ 4 5 &&
+    !equalTerm ⟨⟨"cn.office.president"⟩⟩ 6 5 &&
+    !equalTerm ⟨⟨"cn.office.premier"⟩⟩ 5 5 &&
+    underCap 2 == (if edition == .amended2018 then none else some true) &&
+    underCap 3 == (if edition == .amended2018 then none else some false)
+#guard (rows.filter fun row => row.source.quotation.startsWith
+  "中华人民共和国主席、副主席每届任期").all fun row =>
+  let modern := row.source.provision.edition == "2018-03-11"
+  (row.source.quotation.splitOn "连续任职不得超过两届").length == (if modern then 1 else 2)
+private def person : ObjectId := ⟨"candidate"⟩
+private def occasion : ObjectId := ⟨"election"⟩
+#guard states.all fun citizenship => states.all fun vote => states.all fun candidacy =>
+  let citizen := fun p t _ _ => if (p,t) == (person,occasion) then citizenship else .undetermined
+  let rights := fun p t key =>
+    if (p,t) != (person,occasion) then .undetermined
+    else if key == ⟨"cn.constitution.rightToVote"⟩ then vote
+    else if key == ⟨"cn.constitution.rightToStandForElection"⟩ then candidacy else .undetermined
+  let query := fun office years => eligibility.qualifiesAt person occasion office citizen rights (fun _ _ => years)
+  query ⟨⟨"cn.office.president"⟩⟩ (some 45) == FactStatus.all [citizenship,vote,candidacy] &&
+  query ⟨⟨"cn.office.vicePresident"⟩⟩ (some 45) == FactStatus.all [citizenship,vote,candidacy] &&
+  query ⟨⟨"cn.office.vicePresident"⟩⟩ (some 44) == .negated &&
+  query ⟨⟨"cn.office.premier"⟩⟩ (some 45) == .negated &&
+  query ⟨⟨"cn.office.president"⟩⟩ none == FactStatus.all [citizenship,vote,candidacy,.undetermined]
+
+CNLAW-END-TESTS -/
