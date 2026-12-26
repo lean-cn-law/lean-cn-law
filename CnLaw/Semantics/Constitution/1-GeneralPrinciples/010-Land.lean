@@ -230,18 +230,15 @@ formalized_article article10
               (fun applicable publicNeed => applicable.and publicNeed) =>
                 { explanation := "公共利益需要是两种取得方式共同的目的要件，不能由法律依据或补偿事实替代。" }
         | NOUN  -- AI 层级原文：名词短语｜公共利益的需要
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜公共利益的
-            | NOUN export_term publicInterestTerm  -- AI 层级原文：名词短语｜公共利益
-              | ADJ "公共" =>
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜公共利益的
+            | NOUN export_term publicInterestTerm as publicInterestFrame  -- AI 层级原文：名词短语｜公共利益
+              | ADJ "公共" .amod =>
                   model publicQualifier : ObjectId := ⟨"cn.constitution.art10.publicCharacter"⟩ =>
                     { explanation := "限定利益为公共利益，不能以单方利益代替。" }
               | NOUN "利益" =>
                   model interestHead : ObjectId := ⟨"cn.constitution.art10.publicInterest"⟩ =>
                     { explanation := "利益与对该利益的实际需要分开核对。" }
-            | PART "的" =>
-                model publicNeedOf : (PropertyAttribution ObjectId ObjectId) :=
-                  ⟨acquireLand.interestHead, acquireLand.publicQualifier⟩ =>
-                  { explanation := "需要所指的利益具有公共属性。" }
+            | PART "的" .case, { explanation := "需要所指的利益具有公共属性。" }
           | NOUN "需要" =>
               model publicInterestNeed : ObjectId := ⟨"cn.constitution.art10.publicInterestNeed"⟩ =>
                   { explanation := "共同限定征收或征用的目的，不以公共利益抽象表述代替实际需要。" }
@@ -789,8 +786,10 @@ private def childrenHave (row : SentenceProjection) (whole : String) (parts : Li
         transferLandUse.landObject, useLandReasonably.parcel, useLandReasonably.dutyParcel].all
   (· == urbanLand.land)
 #guard acquireLand.state == CnLaw.Semantics.Constitution.GeneralPrinciple.stateNature.subject
-#guard acquireLand.publicNeedOf.subject == acquireLand.interestHead &&
-  acquireLand.publicNeedOf.property == acquireLand.publicQualifier
+#guard (acquireLand.publicInterestFrame.queryAt .amended2018).any fun query =>
+  (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
+    selected.model.expected.head == acquireLand.interestHead &&
+    selected.model.expected.qualifiers == [acquireLand.publicQualifier]
 open prohibitLandTransfer in
 #guard let relation := mannerOf alternativeManner mannerHead transfer
        relation.subject == transfer && relation.property == (alternativeManner, mannerHead)

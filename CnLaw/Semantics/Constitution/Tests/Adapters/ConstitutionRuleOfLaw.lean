@@ -24,15 +24,19 @@ private def key (s : String) : ObjectId := ⟨"cn.constitution.art5." ++ s⟩
 
 private def validGovernance : Bool :=
   ruleOfLawState.state == stateNature.subject && ruleOfLawState.socialist == stateNature.ideology &&
-  ruleOfLawState.governanceBasis.subject == key "governUnderLaw" &&
-  ruleOfLawState.governanceBasis.property == key "governanceLegalBasis" &&
-  ruleOfLawState.governedObject.subject == ruleOfLawState.governing &&
-  ruleOfLawState.governedObject.property == ruleOfLawState.state &&
-  ruleOfLawState.goalCharacter.subject == key "socialistRuleOfLawState" &&
-  ruleOfLawState.goalCharacter.property == (ruleOfLawState.socialist, key "ruleOfLawStateKind") &&
-  ruleOfLawState.stateTasks.map (fun r => (r.participants true, r.property, r.participants false)) ==
-    [(.inl ruleOfLawState.state, key "implementRuleOfLaw", .inr (key "governUnderLaw")),
-     (.inl ruleOfLawState.state, key "buildRuleOfLawState", .inr (key "socialistRuleOfLawState"))]
+  ruleOfLawState.governing.predicate == some (key "governUnderLaw") &&
+  (ruleOfLawState.governing.singleBindingAt? .obl).bind (·.value) == some (key "governanceLegalBasis") &&
+  ruleOfLawState.governing.membersAt? .obj == some [stateNature.subject] &&
+  ruleOfLawState.target.head == key "socialistRuleOfLawState" &&
+  ruleOfLawState.target.qualifiers.length == 2 &&
+  ruleOfLawState.target.qualifiers.contains stateNature.ideology &&
+  ruleOfLawState.target.qualifiers.contains (key "ruleOfLawStateKind") &&
+  ruleOfLawState.target.directQualifications.all (·.role == .compound) &&
+  ruleOfLawState.stateTasks.map (·.predicate) ==
+    [some (key "implementRuleOfLaw"), some (key "buildRuleOfLawState")] &&
+  ruleOfLawState.stateTasks.all (fun frame => frame.membersAt? .nsubj == some [stateNature.subject]) &&
+  (ruleOfLawState.stateTasks[0]?).any (fun frame => frame.clauseAt? .xcomp == some ruleOfLawState.governing.source) &&
+  (ruleOfLawState.stateTasks[1]?).any (fun frame => frame.membersAt? .obj == some [key "socialistRuleOfLawState"])
 
 private def validUnity : Bool :=
   legalUnity.state == stateNature.subject && legalUnity.institutionalSystem == key "socialistLegalSystem" &&

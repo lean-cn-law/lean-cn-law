@@ -17,62 +17,45 @@ formalized_article article5
   retained_from .enacted1982
   where
   | S ruleOfLawState source 5 "1" retained_from .amended1999
-    model stateTasks : (List (ObjectRelation Bool (ObjectId ⊕ ObjectId) ObjectId)) :=
-      ([(ruleOfLawState.implementation, ruleOfLawState.governing),
-        (ruleOfLawState.building, ruleOfLawState.target)].map fun (action, goal) =>
-          ⟨fun isState => if isState then .inl ruleOfLawState.state else .inr goal, action⟩)
     -- AI 层级原文：句子｜中华人民共和国实行依法治国，建设社会主义法治国家。
-    | PROPN "中华人民共和国" => use_term stateNature.prcTerm as state =>
+    | PROPN "中华人民共和国" .nsubj => use_term stateNature.prcTerm as state =>
         { explanation := "复用第一条的同一国家；两项谓语均归属于该主体。" }
-    | VERB  -- AI 层级原文：动词短语｜实行依法治国，建设社会主义法治国家
+    | VERB as stateTasks  -- AI 层级原文：动词短语｜实行依法治国，建设社会主义法治国家
       | VERB  -- AI 层级原文：动词短语｜实行依法治国
         | VERB "实行" =>
             model implementation : ObjectId := ⟨"cn.constitution.art5.implementRuleOfLaw"⟩ =>
               { explanation := "把国家与依法治国的治理原则相连，不授予特定机关一项新职权。" }
-        | VERB export_term lawBasedGovernanceTerm  -- AI 层级原文：动词短语｜依法治国
-          | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜依法
-            | ADP "依" =>
-                model byLaw : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
-                  PropertyAttribution.mk =>
-                    { explanation := "把法作为治国的依据，不修饰后面的建设目标。" }
-            | NOUN "法" =>
+        | VERB .xcomp export_term lawBasedGovernanceTerm as governing  -- AI 层级原文：动词短语｜依法治国
+          | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜依法
+            | ADP "依", { explanation := "把法作为治国的依据，不修饰后面的建设目标。" }
+            | NOUN "法" .obl =>
                 model basis : ObjectId := ⟨"cn.constitution.art5.governanceLegalBasis"⟩ =>
                   { explanation := "「依法」限定治国；本款未列举具体法律、机关权限或实施程序。" }
           | VERB  -- AI 层级原文：动词短语｜治国
             | VERB "治" =>
                 model governs : ObjectId := ⟨"cn.constitution.art5.governUnderLaw"⟩ =>
                   { explanation := "治理对象为本句国家；治理方式由「依法」另行限定。" }
-            | NOUN "国" =>
+            | NOUN "国" .obj =>
                 model governedState := ruleOfLawState.state =>
                   { explanation := "治国的对象与句首同属本款所指的国家，非其他国家。" }
-          , { description := "「依法」修饰治国；整个「依法治国」是国家实行的治理原则。"
-              formalization := fun node =>
-                model governing := ruleOfLawState.governs =>
-                model governanceBasis : (PropertyAttribution ObjectId ObjectId) :=
-                  (ruleOfLawState.byLaw governing ruleOfLawState.basis) =>
-                model governedObject : (PropertyAttribution ObjectId ObjectId) :=
-                  ⟨governing, ruleOfLawState.governedState⟩ => node }
+          , { description := "「依法」修饰治国；整个「依法治国」是国家实行的治理原则。" }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜建设社会主义法治国家
         | VERB "建设" =>
             model building : ObjectId := ⟨"cn.constitution.art5.buildRuleOfLawState"⟩ =>
               { explanation := "建设的对象是后接的国家形态；不把目标当作某一时点已经达成。" }
-        | NOUN export_term socialistRuleOfLawStateTerm  -- AI 层级原文：名词短语｜社会主义法治国家
-          | NOUN "社会主义" =>
+        | NOUN .obj export_term socialistRuleOfLawStateTerm as target  -- AI 层级原文：名词短语｜社会主义法治国家
+          | NOUN "社会主义" .compound =>
               use_term stateNature.socialismTerm as socialist =>
                 { explanation := "复用第一条的社会主义术语；不额外推定法治目标已实现。" }
           | NOUN  -- AI 层级原文：名词短语｜法治国家
-            | NOUN "法治" =>
+            | NOUN "法治" .compound =>
                 model aimKind : ObjectId := ⟨"cn.constitution.art5.ruleOfLawStateKind"⟩ =>
                   { explanation := "限定建设目标的法治性质，不等同于目标已经实现。" }
             | NOUN "国家" =>
                 model stateAim : ObjectId := ⟨"cn.constitution.art5.socialistRuleOfLawState"⟩ =>
                   { explanation := "国家形态是建设目标，不是现成登记的另一国家。" }
-          , { description := "整个短语是建设目标，不是另登记一个现实国家。"
-              formalization := fun node =>
-                model target := ruleOfLawState.stateAim =>
-                model goalCharacter : (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
-                  ⟨target, (ruleOfLawState.socialist, ruleOfLawState.aimKind)⟩ => node }
+          , { description := "整个短语是建设目标，不是另登记一个现实国家。" }
       , { description := "两个谓语共享同一国家主体，但分别指向治理原则与建设目标。"
           formalization := fun node =>
             model principle : NKind := .purpose => node }
@@ -516,14 +499,19 @@ example : complianceDuty.stateAuthorityTerm.exportedModel.value =
 #guard complianceDuty.constitution == constitutionalSupremacy.constitution
 #guard complianceDuty.laws != constitutionalSupremacy.nationalLaw
 
-#guard ruleOfLawState.stateTasks.map (fun rel =>
-  (rel.participants true, rel.participants false, rel.property)) ==
-  [(.inl ruleOfLawState.state, .inr ruleOfLawState.governing, ruleOfLawState.implementation),
-   (.inl ruleOfLawState.state, .inr ruleOfLawState.target, ruleOfLawState.building)]
-#guard ruleOfLawState.governanceBasis.subject == ruleOfLawState.governing
-#guard ruleOfLawState.governanceBasis.property == ruleOfLawState.basis
-#guard ruleOfLawState.goalCharacter.subject == ruleOfLawState.target
-#guard ruleOfLawState.goalCharacter.property == (ruleOfLawState.socialist, ruleOfLawState.aimKind)
+#guard ruleOfLawState.stateTasks.map (·.predicate) ==
+    [some ruleOfLawState.implementation, some ruleOfLawState.building] &&
+  ruleOfLawState.stateTasks.all (fun frame => frame.membersAt? .nsubj == some [ruleOfLawState.state]) &&
+  (ruleOfLawState.stateTasks[0]?).any (fun frame => frame.clauseAt? .xcomp == some ruleOfLawState.governing.source) &&
+  (ruleOfLawState.stateTasks[1]?).any (fun frame => frame.membersAt? .obj == some [ruleOfLawState.stateAim])
+#guard ruleOfLawState.governing.predicate == some ruleOfLawState.governs &&
+  (ruleOfLawState.governing.singleBindingAt? .obl).bind (·.value) == some ruleOfLawState.basis &&
+  ruleOfLawState.governing.membersAt? .obj == some [ruleOfLawState.state]
+#guard ruleOfLawState.target.head == ruleOfLawState.stateAim &&
+  ruleOfLawState.target.qualifiers.length == 2 &&
+  ruleOfLawState.target.qualifiers.contains ruleOfLawState.socialist &&
+  ruleOfLawState.target.qualifiers.contains ruleOfLawState.aimKind &&
+  ruleOfLawState.target.directQualifications.all (·.role == .compound)
 #guard constitutionalSupremacy.conflictForRegulatoryQualifier .established
   constitutionalSupremacy.localScope (fun key =>
     if key == constitutionalSupremacy.administrativeRegulation then .established else .negated)
@@ -647,8 +635,8 @@ private def privilegeStatus (scope : Organization.FactStatus)
 
 private def key (s : String) : ObjectId := ⟨"cn.constitution.art5." ++ s⟩
 
-#guard ruleOfLawState.governedObject.subject == key "governUnderLaw" &&
-  ruleOfLawState.governedObject.property == ⟨"cn-prc"⟩
+#guard ruleOfLawState.governing.predicate == some (key "governUnderLaw") &&
+  ruleOfLawState.governing.membersAt? .obj == some [⟨"cn-prc"⟩]
 #guard (legalUnity.systemCharacter.queryAt .amended2018).any fun query =>
   (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
     selected.model.expected.head == key "socialistLegalSystem" &&

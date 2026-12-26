@@ -120,3 +120,41 @@ private def validFrame (frame : SourcePredicateFrame) : Bool :=
   changed.components.map (·.text) == tree.components.map (·.text) &&
     !(changed.predicateFrameFor? ``assurance.usage).any validFrame
 end NativeNominalizedAction
+
+namespace NativeNestedPredicateProjection
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel
+edition_family for registered "native-nested-predicate-projection" titled "Nested predicate projection" where
+  enacted ("initial", 20260101)
+  amended ("later", 20270101)
+formalized_article fixture retained_from .enactedinitial where
+  | S implement source 1 "1"
+    | NOUN "agency" .nsubj => model agency : ObjectId := ⟨"fixture.agency"⟩ => { explanation := "Actual actor." }
+    | VERB as actions
+      | VERB
+        | VERB "implements" => model apply : ObjectId := ⟨"fixture.apply"⟩ => { explanation := "Governing action." }
+        | VERB .xcomp as content
+          | ADP .adjunction .obl
+            | ADP "under", { explanation := "Actual basis." }
+            | NOUN "law" .obl => model law : ObjectId := ⟨"fixture.law"⟩ => { explanation := "Basis." }
+          | VERB
+            | VERB "govern" => model govern : ObjectId := ⟨"fixture.govern"⟩ => { explanation := "Embedded predicate." }
+            | NOUN "matters" .obj => model matters : ObjectId := ⟨"fixture.matters"⟩ => { explanation := "Embedded object." }
+      | PUNCT ","
+      | VERB .conj
+        | VERB "build" => model build : ObjectId := ⟨"fixture.build"⟩ => { explanation := "Second action." }
+        | NOUN "system" .obj => model system : ObjectId := ⟨"fixture.system"⟩ => { explanation := "Second object." }
+#guard implement.actions.map (·.predicate) == [some implement.apply, some implement.build] &&
+  implement.actions.all (fun frame => frame.membersAt? .nsubj == some [implement.agency]) &&
+  (implement.actions[0]?).any (fun frame => frame.clauseAt? .xcomp == some implement.content.source) &&
+  (implement.actions[1]?).any (fun frame => frame.membersAt? .obj == some [implement.system])
+#guard implement.content.predicate == some implement.govern &&
+  implement.content.membersAt? .obj == some [implement.matters] &&
+  (implement.content.singleBindingAt? .obl).bind (·.value) == some implement.law
+#guard
+  let original := implement.syntax
+  let crossed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .obl && !children.isEmpty then node.withDependency .obj else node
+  original.components.map (·.text) == crossed.components.map (·.text) &&
+    (crossed.predicateFrameFor? ``implement.content).isNone
+end NativeNestedPredicateProjection

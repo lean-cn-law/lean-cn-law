@@ -264,19 +264,16 @@ formalized_article article13
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜为了公共利益的需要
         | ADP "为了", { explanation := "本次措施必须对应这一财产的公共利益需要，不能用另一财产的需要替代。" }
         | NOUN condition need  -- AI 层级原文：名词短语｜公共利益的需要
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜公共利益的
-            | NOUN  -- AI 层级原文：名词短语｜公共利益
-              | ADJ "公共" =>
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜公共利益的
+            | NOUN as publicNeedOf : (PropertyAttribution ObjectId ObjectId)  -- AI 层级原文：名词短语｜公共利益
+              | ADJ "公共" .amod =>
                   model publicPurpose := acquireLand.publicQualifier =>
                     { explanation := "此处的目的也必须是公共的，不以执行者自己的利益代替。" }
               | NOUN "利益" =>
                   model interest := acquireLand.interestHead =>
                     { explanation := "复用第十条公共利益，但仍须核对本次措施的具体需要。" }
               , { formalization := fun node => use_term acquireLand.publicInterestTerm => node }
-            | PART "的" =>
-                model publicNeedOf : (PropertyAttribution ObjectId ObjectId) :=
-                  ⟨acquirePrivateProperty.interest, acquirePrivateProperty.publicPurpose⟩ =>
-                    { explanation := "需要指向公共利益，不能借用其他目的。" }
+            | PART "的" .case, { explanation := "需要指向公共利益，不能借用其他目的。" }
           | NOUN "需要" =>
               model need : ObjectId := ⟨"cn.constitution.art13.publicInterestNeed"⟩ =>
                 { explanation := "公共利益的实际需要；并不由某个行动名称证成。" }

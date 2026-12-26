@@ -1215,13 +1215,39 @@ private def adpositionalArgumentShape (line : TSyntax `articleIndentedLine) : Bo
 
 /-- A verbal phrase with a single overt governing verb and an
 explicit grammatical complement uses the same predicate frame as a clause. -/
-def localPredicateShape (children : Array (TSyntax `articleIndentedLine)) (category : Name := `VERB) : Bool :=
-  (children.filter (fun child => if category == `ADP then localWord `ADP child
-    else localPredicateWord `VERB child || localPredicateWord `ADJ child)).size == 1 &&
-    ((children.map directPredicateRole?).any (fun role =>
-      [some `obj, some `iobj, some `obl, some `ccomp, some `xcomp].contains role) ||
-      (category == `VERB && children.any adpositionalArgumentShape)) &&
-    !(children.any directConjunct)
+partial def localPredicateShape (children : Array (TSyntax `articleIndentedLine)) (category : Name := `VERB) : Bool :=
+  let lexical := children.filter (fun child => if category == `ADP then localWord `ADP child
+    else localPredicateWord `VERB child || localPredicateWord `ADJ child)
+  let complement := (children.map directPredicateRole?).any (fun role =>
+    [some `obj, some `iobj, some `obl, some `ccomp, some `xcomp].contains role) ||
+    (category == `VERB && children.any adpositionalArgumentShape)
+  if children.any directConjunct then false
+  else if lexical.size == 1 then complement
+  else if category == `VERB && lexical.isEmpty then
+    let nested := children.zipIdx.filterMap fun (child, index) =>
+      match child with
+      | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$_:articleNodeWindow]?
+          $exports:articlePhraseExport* $parts:articleIndentedLine* $[, $_:term]?) =>
+        if tag.getId == `VERB && directPredicateRole? child == some `verbalPredicate &&
+            !(marks.any (·.getId == `adjunction)) && (operandExports exports).isEmpty then
+          some (index, parts) else none
+      | _ => none
+    -- Recognize a transparent grammatical head projection for dispatch;
+    -- the actual source resolver still validates every attachment and scope.
+    match nested with
+    | #[(index, parts)] =>
+      children.zipIdx.all (fun (child, i) =>
+        index == i ||
+          [some `nsubj, some `csubj, some `obj, some `iobj, some `ccomp, some `xcomp,
+            some `obl, some `advmod, some `amod, some `nmod, some `acl, some `advcl, some `aux].contains
+              (directPredicateRole? child) ||
+          (child.raw[1].getId == `PUNCT && coordinationSeparator child) ||
+          (match child with
+            | `(articleIndentedLine| | $pos:ident $_:str , {$fields:structInstField,*}) =>
+              pos.getId == `PART && grammarOnlyWordReview fields.getElems
+            | _ => false)) && localPredicateShape parts
+    | _ => false
+  else false
 
 /-- A local constituent can have an overt group of lexical predicates
 and their shared actual complement. Distinguish this from a bare list
