@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.Interpretation
 
@@ -37,7 +38,7 @@ private theorem or_eq_established_iff (a b : FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def recordedOrgans : LegalModel (List RecordedOrgan) :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 33 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 33) "1"
        "农村集体经济组织成员大会、成员代表大会、理事会、监事会或者监事召开会议，应当按照规定制作、保存会议记录。"
      methods := [.literal]
      conclusion := "成员大会、成员代表大会、理事会、监事会或者监事四类机构召开会议均负有制作并保存会议记录的法定义务。"
@@ -82,7 +83,7 @@ theorem art33_missing_preservation_fails (o : RecordedOrgan) :
   deriving DecidableEq, Repr
 
 @[legal_model] def barredSupervisorSourceRoles : LegalModel (List BarredSupervisorSourceRole) :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 34 "2"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 34) "2"
        "农村集体经济组织理事会成员、财务人员、会计人员及其近亲属不得担任监事会成员或者监事。"
      methods := [.literal]
      conclusion := "理事会成员、财务人员、会计人员及其近亲属均不得担任本组织监事会成员或者监事。"
@@ -99,7 +100,7 @@ theorem art33_missing_preservation_fails (o : RecordedOrgan) :
 /-- 第 34 条第 1 款：允许的基层治理交叉任职关系。 -/
 @[legal_model] def crossAppointmentPermitted :
     LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 34 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 34) "1"
        "农村集体经济组织理事会成员、监事会成员或者监事与村党组织领导班子成员、村民委员会成员可以根据情况交叉任职。"
      methods := [.literal, .systematic]
      supporting := [⟨barredSupervisorSourceRoles.reading.source, .relatedProvision,
@@ -122,7 +123,7 @@ theorem art33_missing_preservation_fails (o : RecordedOrgan) :
   ⟨{ source := barredSupervisorSourceRoles.reading.source
      methods := [.literal]
      supporting := [
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 35 "2"
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 35) "2"
           "农村集体经济组织理事会成员、监事会成员或者监事、主要经营管理人员不得有下列行为：",
         .relatedProvision, "第35条第2款与第58、60条均将“主要经营管理人员”与理事、监事并列规制，但第34条第2款未将其列入监事禁任名单。"⟩]
      conclusion := "字面口径下，只要候选人属于理事会成员、财务人员、会计人员或其近亲属之一，即绝对禁止担任监事；非理事会成员的主要经营管理人员未落入字面禁任名单。"
@@ -176,20 +177,20 @@ theorem art34_crossAppointment_blocked_by_para2 :
   deriving DecidableEq, Repr
 
 @[legal_model] def prohibitedOfficerActs : LegalModel (List ProhibitedOfficerAct) :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 35 "2"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 35) "2"
        "农村集体经济组织理事会成员、监事会成员或者监事、主要经营管理人员不得有下列行为："
      methods := [.literal]
      supporting := [
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 35 "2.1" "（一）侵占、挪用、截留、哄抢、私分、破坏集体财产；", .relatedProvision, "第1项"⟩,
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 35 "2.2" "（二）直接或者间接向农村集体经济组织借款；", .relatedProvision, "第2项"⟩,
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 35 "2.3" "（三）以集体财产为本人或者他人债务提供担保；", .relatedProvision, "第3项"⟩,
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 35 "2.4" "（四）违反法律法规或者国家有关规定为地方政府举借债务；", .relatedProvision, "第4项"⟩,
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 35 "2.5" "（五）以农村集体经济组织名义开展非法集资等非法金融活动；", .relatedProvision, "第5项"⟩,
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 35 "2.6" "（六）将集体财产低价折股、转让、租赁；", .relatedProvision, "第6项"⟩,
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 35 "2.7" "（七）以集体财产加入合伙企业成为普通合伙人；", .relatedProvision, "第7项"⟩,
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 35 "2.8" "（八）接受他人与农村集体经济组织交易的佣金归为己有；", .relatedProvision, "第8项"⟩,
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 35 "2.9" "（九）泄露农村集体经济组织的商业秘密；", .relatedProvision, "第9项"⟩,
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 35 "2.10" "（十）其他损害农村集体经济组织合法权益的行为。", .relatedProvision, "第10项"⟩]
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 35) "2.1" "（一）侵占、挪用、截留、哄抢、私分、破坏集体财产；", .relatedProvision, "第1项"⟩,
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 35) "2.2" "（二）直接或者间接向农村集体经济组织借款；", .relatedProvision, "第2项"⟩,
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 35) "2.3" "（三）以集体财产为本人或者他人债务提供担保；", .relatedProvision, "第3项"⟩,
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 35) "2.4" "（四）违反法律法规或者国家有关规定为地方政府举借债务；", .relatedProvision, "第4项"⟩,
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 35) "2.5" "（五）以农村集体经济组织名义开展非法集资等非法金融活动；", .relatedProvision, "第5项"⟩,
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 35) "2.6" "（六）将集体财产低价折股、转让、租赁；", .relatedProvision, "第6项"⟩,
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 35) "2.7" "（七）以集体财产加入合伙企业成为普通合伙人；", .relatedProvision, "第7项"⟩,
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 35) "2.8" "（八）接受他人与农村集体经济组织交易的佣金归为己有；", .relatedProvision, "第8项"⟩,
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 35) "2.9" "（九）泄露农村集体经济组织的商业秘密；", .relatedProvision, "第9项"⟩,
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 35) "2.10" "（十）其他损害农村集体经济组织合法权益的行为。", .relatedProvision, "第10项"⟩]
      conclusion := "理事会成员、监事会成员或者监事、主要经营管理人员绝对禁止实施十类损害集体财产与权益的行为。"
      scopeNote := "第7项禁止成为承担无限连带责任的普通合伙人，与第6条第3款出资设立市场主体有限责任规则相呼应。" },
    [.encroachOrDestroyProperty, .borrowFromOrg, .guaranteeWithCollectiveProperty,
@@ -214,7 +215,7 @@ theorem art34_crossAppointment_blocked_by_para2 :
 /-- 第 35 条第 1 款：理事会成员、监事会成员或者监事的忠实勤勉义务。 -/
 @[legal_model] def officerFiduciaryDutyMet :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 35 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 35) "1"
        "农村集体经济组织理事会成员、监事会成员或者监事应当遵守法律法规和农村集体经济组织章程，履行诚实信用、勤勉谨慎的义务，为农村集体经济组织及其成员的利益管理集体财产，处理农村集体经济组织事务。"
      methods := [.literal]
      conclusion := "理事会成员与监事须同时遵守法律章程、履行诚实信用勤勉谨慎义务并为集体及成员利益行事。"
@@ -250,11 +251,11 @@ theorem art35_fiduciary_iff (a b c : FactStatus) :
 /-- 第 58 条第 1–2 款：分层行政责令改正、处分/行政处罚、民事赔偿、刑事追责与担保无效规则。 -/
 @[legal_model] def officerViolationConsequence :
     LegalModel (OfficerViolationFacts → OfficerViolationConsequence) :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 58 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 58) "1"
        "农村集体经济组织理事会成员、监事会成员或者监事、主要经营管理人员有本法第三十五条第二款规定行为的，由乡镇人民政府、街道办事处或者县级人民政府农业农村主管部门责令限期改正；情节严重的，依法给予处分或者行政处罚；造成集体财产损失的，依法承担赔偿责任；构成犯罪的，依法追究刑事责任。"
      methods := [.literal, .systematic]
      supporting := [
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 58 "2"
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 58) "2"
           "前款规定的人员违反本法规定，以集体财产为本人或者他人债务提供担保的，该担保无效。",
         .relatedProvision, "第58条第2款明定以集体财产为本人或他人债务提供担保一律无效。"⟩,
        ⟨prohibitedOfficerActs.reading.source, .relatedProvision, "第35条第2款十项禁止行为。"⟩]
@@ -297,11 +298,11 @@ theorem art58_non_guarantee_does_not_trigger_para2 (f : OfficerViolationFacts)
 /-- 第 58 条第 2 款字面适用：即使相对人善意，违反第 35 条第 2 款第 3 项以集体财产提供的担保仍然无效。 -/
 @[legal_model] def guaranteeEffectiveUnderArt58p2 :
     LegalModel (GuaranteeCounterpartyCase → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 58 "2"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 58) "2"
        "前款规定的人员违反本法规定，以集体财产为本人或者他人债务提供担保的，该担保无效。"
      methods := [.literal, .systematic]
      supporting := [
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 57 "1"
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 57) "1"
           "农村集体经济组织成员大会、成员代表大会、理事会或者农村集体经济组织负责人作出的决定侵害农村集体经济组织成员合法权益的，受侵害的农村集体经济组织成员可以请求人民法院予以撤销。但是，农村集体经济组织按照该决定与善意相对人形成的民事法律关系不受影响。",
         .relatedProvision, "第57条第1款但书保护按照被撤销决定与善意相对人形成的民事法律关系。"⟩]
      conclusion := "第58条第2款以强行法直接否定集体财产担保的效力，不因相对人善意而使担保合同有效。"
@@ -408,5 +409,155 @@ theorem art58p2_guaranteeEffective_tristate_iff (c : GuaranteeCounterpartyCase) 
       c.officerGuaranteeBreach = .established) := by
   simp [guaranteeEffectiveUnderArt58p2, FactStatus.not_eq_established_iff,
     FactStatus.not_eq_negated_iff]
+
+/-! ## 逐条机器核验投影（`cn_03_024`，2024-06-28 版） -/
+
+/-- 本模块所覆盖条文及分句的逐款规范子句索引。 -/
+@[legal_model, legal_non_action] inductive IntegrityNormClause where
+  | art33p1
+  | art34p1
+  | art34p2
+  | art35p1
+  | art35p2
+  | art35p2Item1
+  | art35p2Item2
+  | art35p2Item3
+  | art35p2Item4
+  | art35p2Item5
+  | art35p2Item6
+  | art35p2Item7
+  | art35p2Item8
+  | art35p2Item9
+  | art35p2Item10
+  | art58p1
+  | art58p2
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt33p1Model : LegalModel (List IntegrityNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 33) "1"
+    "农村集体经济组织成员大会、成员代表大会、理事会、监事会或者监事召开会议，应当按照规定制作、保存会议记录。").literalModel
+    "核对第 33 条第 1 款规范。"
+    "仅核对第 33 条第 1 款对应规范记录。"
+    [.art33p1]
+
+@[legal_model] def nvArt33p1Map : LegalModel.EnumerationMapping nvArt33p1Model :=
+  nvArt33p1Model.mapSingleExplicit "农村集体经济组织成员大会、成员代表大会、理事会、监事会或者监事召开会议，应当按照规定制作、保存会议记录" [.art33p1]
+
+@[norm_projection] def nvArt33p1Proj : LegalModel.EnumerationProjection nvArt33p1Model :=
+  nvArt33p1Map.statement .duty "农村集体经济组织成员大会、成员代表大会、理事会、监事会或者监事"
+    (decode := nvArt33p1Map.decodeWrapped "农村集体经济组织成员大会、成员代表大会、理事会、监事会或者监事召开会议，应当" "")
+    (prerequisites := ["召开会议"])
+
+@[legal_model] def nvArt34p1Model : LegalModel (List IntegrityNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 34) "1"
+    "农村集体经济组织理事会成员、监事会成员或者监事与村党组织领导班子成员、村民委员会成员可以根据情况交叉任职。").literalModel
+    "核对第 34 条第 1 款规范。"
+    "仅核对第 34 条第 1 款对应规范记录。"
+    [.art34p1]
+
+@[legal_model] def nvArt34p1Map : LegalModel.EnumerationMapping nvArt34p1Model :=
+  nvArt34p1Model.mapSingleExplicit "农村集体经济组织理事会成员、监事会成员或者监事与村党组织领导班子成员、村民委员会成员可以根据情况交叉任职" [.art34p1]
+
+@[norm_projection] def nvArt34p1Proj : LegalModel.EnumerationProjection nvArt34p1Model :=
+  nvArt34p1Map.statement .permission "农村集体经济组织理事会成员、监事会成员或者监事与村党组织领导班子成员、村民委员会成员"
+    (decode := nvArt34p1Map.decodeWrapped "农村集体经济组织理事会成员、监事会成员或者监事与村党组织领导班子成员、村民委员会成员" "")
+
+@[legal_model] def nvArt34p2Model : LegalModel (List IntegrityNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 34) "2"
+    "农村集体经济组织理事会成员、财务人员、会计人员及其近亲属不得担任监事会成员或者监事。").literalModel
+    "核对第 34 条第 2 款规范。"
+    "仅核对第 34 条第 2 款对应规范记录。"
+    [.art34p2]
+
+@[legal_model] def nvArt34p2Map : LegalModel.EnumerationMapping nvArt34p2Model :=
+  nvArt34p2Model.mapSingleExplicit "农村集体经济组织理事会成员、财务人员、会计人员及其近亲属不得担任监事会成员或者监事" [.art34p2]
+
+@[norm_projection] def nvArt34p2Proj : LegalModel.EnumerationProjection nvArt34p2Model :=
+  nvArt34p2Map.statement .prohibition "农村集体经济组织理事会成员、财务人员、会计人员及其近亲属"
+    (decode := nvArt34p2Map.decodeWrapped "农村集体经济组织理事会成员、财务人员、会计人员及其近亲属" "")
+
+@[legal_model] def nvArt35p1Model : LegalModel (List IntegrityNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 35) "1"
+    "农村集体经济组织理事会成员、监事会成员或者监事应当遵守法律法规和农村集体经济组织章程，履行诚实信用、勤勉谨慎的义务，为农村集体经济组织及其成员的利益管理集体财产，处理农村集体经济组织事务。").literalModel
+    "核对第 35 条第 1 款规范。"
+    "仅核对第 35 条第 1 款对应规范记录。"
+    [.art35p1]
+
+@[legal_model] def nvArt35p1Map : LegalModel.EnumerationMapping nvArt35p1Model :=
+  nvArt35p1Model.mapSingleExplicit "农村集体经济组织理事会成员、监事会成员或者监事应当遵守法律法规和农村集体经济组织章程，履行诚实信用、勤勉谨慎的义务，为农村集体经济组织及其成员的利益管理集体财产，处理农村集体经济组织事务" [.art35p1]
+
+@[norm_projection] def nvArt35p1Proj : LegalModel.EnumerationProjection nvArt35p1Model :=
+  nvArt35p1Map.statement .duty "农村集体经济组织理事会成员、监事会成员或者监事"
+    (decode := nvArt35p1Map.decodeExact
+      "遵守法律法规和章程，履行诚实信用、勤勉谨慎的义务，为农村集体经济组织及其成员的利益管理集体财产，处理农村集体经济组织事务"
+      "农村集体经济组织理事会成员、监事会成员或者监事应当遵守法律法规和农村集体经济组织章程，履行诚实信用、勤勉谨慎的义务，为农村集体经济组织及其成员的利益管理集体财产，处理农村集体经济组织事务")
+
+@[legal_model] def nvArt35p2Model : LegalModel (List IntegrityNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 35) "2"
+    "农村集体经济组织理事会成员、监事会成员或者监事、主要经营管理人员不得有下列行为：").literalModel
+    "核对第 35 条第 2 款规范。"
+    "仅核对第 35 条第 2 款对应规范记录。"
+    [.art35p2]
+
+@[legal_model] def nvArt35p2Map : LegalModel.EnumerationMapping nvArt35p2Model :=
+  nvArt35p2Model.mapSingleExplicit "农村集体经济组织理事会成员、监事会成员或者监事、主要经营管理人员不得有下列行为" [.art35p2]
+
+@[norm_projection] def nvArt35p2Proj : LegalModel.EnumerationProjection nvArt35p2Model :=
+  nvArt35p2Map.statement .prohibition "农村集体经济组织理事会成员、监事会成员或者监事、主要经营管理人员"
+    (decode := nvArt35p2Map.decodeExact
+      "不得有下列行为：侵占、挪用、截留、哄抢、私分、破坏集体财产；直接或者间接向农村集体经济组织借款；以集体财产为本人或者他人债务提供担保；违反法律法规或者国家有关规定为地方政府举借债务；以农村集体经济组织名义开展非法集资等非法金融活动；将集体财产低价折股、转让、租赁；以集体财产加入合伙企业成为普通合伙人；接受他人与农村集体经济组织交易的佣金归为己有；泄露农村集体经济组织的商业秘密；其他损害农村集体经济组织合法权益的行为"
+      "农村集体经济组织理事会成员、监事会成员或者监事、主要经营管理人员不得有下列行为")
+
+/-- 第 35 条第 2 款分项原文词项映射（未投影）：上游 `CnLawNational.N.CivilCommercial.S024`
+在冒号处截断 `quote` 而未展开各项原文，故保留忠实原文映射而不附加 `@[norm_projection]`，如实保持部分核验状态。 -/
+@[legal_model] def nvArt35p2ItemsModel : LegalModel (List IntegrityNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 35) "2"
+    "农村集体经济组织理事会成员、监事会成员或者监事、主要经营管理人员不得有下列行为：\n（一）侵占、挪用、截留、哄抢、私分、破坏集体财产；\n（二）直接或者间接向农村集体经济组织借款；\n（三）以集体财产为本人或者他人债务提供担保；\n（四）违反法律法规或者国家有关规定为地方政府举借债务；\n（五）以农村集体经济组织名义开展非法集资等非法金融活动；\n（六）将集体财产低价折股、转让、租赁；\n（七）以集体财产加入合伙企业成为普通合伙人；\n（八）接受他人与农村集体经济组织交易的佣金归为己有；\n（九）泄露农村集体经济组织的商业秘密；\n（十）其他损害农村集体经济组织合法权益的行为。").literalModel
+    "保留第 35 条第 2 款全部分项原文词项。"
+    "因上游规范层截断分项，本映射故意不附加 `@[norm_projection]`。"
+    [.art35p2Item1, .art35p2Item2, .art35p2Item3, .art35p2Item4, .art35p2Item5, .art35p2Item6, .art35p2Item7, .art35p2Item8, .art35p2Item9, .art35p2Item10]
+
+@[legal_model] def nvArt35p2ItemsMap : LegalModel.EnumerationMapping nvArt35p2ItemsModel :=
+  nvArt35p2ItemsModel.mapAtoms
+    [("（一）侵占、挪用、截留、哄抢、私分、破坏集体财产", .art35p2Item1),
+     ("（二）直接或者间接向农村集体经济组织借款", .art35p2Item2),
+     ("（三）以集体财产为本人或者他人债务提供担保", .art35p2Item3),
+     ("（四）违反法律法规或者国家有关规定为地方政府举借债务", .art35p2Item4),
+     ("（五）以农村集体经济组织名义开展非法集资等非法金融活动", .art35p2Item5),
+     ("（六）将集体财产低价折股、转让、租赁", .art35p2Item6),
+     ("（七）以集体财产加入合伙企业成为普通合伙人", .art35p2Item7),
+     ("（八）接受他人与农村集体经济组织交易的佣金归为己有", .art35p2Item8),
+     ("（九）泄露农村集体经济组织的商业秘密", .art35p2Item9),
+     ("（十）其他损害农村集体经济组织合法权益的行为", .art35p2Item10)]
+
+@[legal_model] def nvArt58p1Model : LegalModel (List IntegrityNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 58) "1"
+    "农村集体经济组织理事会成员、监事会成员或者监事、主要经营管理人员有本法第三十五条第二款规定行为的，由乡镇人民政府、街道办事处或者县级人民政府农业农村主管部门责令限期改正；情节严重的，依法给予处分或者行政处罚；造成集体财产损失的，依法承担赔偿责任；构成犯罪的，依法追究刑事责任。").literalModel
+    "核对第 58 条第 1 款规范。"
+    "仅核对第 58 条第 1 款对应规范记录。"
+    [.art58p1]
+
+@[legal_model] def nvArt58p1Map : LegalModel.EnumerationMapping nvArt58p1Model :=
+  nvArt58p1Model.mapSingleExplicit "农村集体经济组织理事会成员、监事会成员或者监事、主要经营管理人员有本法第三十五条第二款规定行为的，由乡镇人民政府、街道办事处或者县级人民政府农业农村主管部门责令限期改正；情节严重的，依法给予处分或者行政处罚；造成集体财产损失的，依法承担赔偿责任；构成犯罪的，依法追究刑事责任" [.art58p1]
+
+@[norm_projection] def nvArt58p1Proj : LegalModel.EnumerationProjection nvArt58p1Model :=
+  nvArt58p1Map.statement .penalty "农村集体经济组织理事会成员、监事会成员或者监事、主要经营管理人员"
+    (decode := nvArt58p1Map.decodeWrapped "农村集体经济组织理事会成员、监事会成员或者监事、主要经营管理人员有本法第三十五条第二款规定行为的，" "")
+    (prerequisites := ["有本法第三十五条第二款规定行为"])
+
+@[legal_model] def nvArt58p2Model : LegalModel (List IntegrityNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 58) "2"
+    "前款规定的人员违反本法规定，以集体财产为本人或者他人债务提供担保的，该担保无效。").literalModel
+    "核对第 58 条第 2 款规范。"
+    "仅核对第 58 条第 2 款对应规范记录。"
+    [.art58p2]
+
+@[legal_model] def nvArt58p2Map : LegalModel.EnumerationMapping nvArt58p2Model :=
+  nvArt58p2Model.mapSingleExplicit "前款规定的人员违反本法规定，以集体财产为本人或者他人债务提供担保的，该担保无效" [.art58p2]
+
+@[norm_projection] def nvArt58p2Proj : LegalModel.EnumerationProjection nvArt58p2Model :=
+  nvArt58p2Map.statement .effect "前款规定的人员"
+    (decode := nvArt58p2Map.decodeWrapped "前款规定的人员违反本法规定，以集体财产为本人或者他人债务提供担保的，" "")
+    (prerequisites := ["违反本法规定，以集体财产为本人或者他人债务提供担保"])
 
 end CnLaw.Semantics.CivilCommercial.RuralCollectiveAndCooperatives.CollectiveGovernanceIntegrity

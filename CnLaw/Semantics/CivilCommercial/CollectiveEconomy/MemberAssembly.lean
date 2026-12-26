@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 
 /-!
@@ -63,11 +64,11 @@ private theorem all_negated_of_mem {xs : List FactStatus} {x : FactStatus}
 /-! ## 第26条：成员大会的组成、职权与重要事项前置研究 -/
 
 @[legal_source] def art26p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_024", "2025-05-01", 26, "1"⟩
-  quotation := "农村集体经济组织成员大会由具有完全民事行为能力的全体成员组成，是本农村集体经济组织的权力机构，依法行使下列职权： （一）制定、修改农村集体经济组织章程； （二）制定、修改农村集体经济组织内部管理制度； （三）确认农村集体经济组织成员； （四）选举、罢免农村集体经济组织理事会成员、监事会成员或者监事； （五）审议农村集体经济组织理事会、监事会或者监事的工作报告； （六）决定农村集体经济组织理事会成员、监事会成员或者监事的报酬及主要经营管理人员的聘任、解聘和报酬； （七）批准农村集体经济组织的集体经济发展规划、业务经营计划、年度财务预决算、收益分配方案； （八）对农村土地承包、宅基地使用和集体经营性财产收益权份额量化方案等事项作出决定； （九）对集体经营性建设用地使用、出让、出租方案等事项作出决定； （十）决定土地补偿费等的分配、使用办法； （十一）决定投资等重大事项； （十二）决定农村集体经济组织合并、分立等重大事项； （十三）法律法规和农村集体经济组织章程规定的其他职权。"
+  provision := ⟨.registered "cn_03_024", "2024-06-28", .ordinary 26, "1"⟩
+  quotation := "农村集体经济组织成员大会由具有完全民事行为能力的全体成员组成，是本农村集体经济组织的权力机构，依法行使下列职权：\n（一）制定、修改农村集体经济组织章程；\n（二）制定、修改农村集体经济组织内部管理制度；\n（三）确认农村集体经济组织成员；\n（四）选举、罢免农村集体经济组织理事会成员、监事会成员或者监事；\n（五）审议农村集体经济组织理事会、监事会或者监事的工作报告；\n（六）决定农村集体经济组织理事会成员、监事会成员或者监事的报酬及主要经营管理人员的聘任、解聘和报酬；\n（七）批准农村集体经济组织的集体经济发展规划、业务经营计划、年度财务预决算、收益分配方案；\n（八）对农村土地承包、宅基地使用和集体经营性财产收益权份额量化方案等事项作出决定；\n（九）对集体经营性建设用地使用、出让、出租方案等事项作出决定；\n（十）决定土地补偿费等的分配、使用办法；\n（十一）决定投资等重大事项；\n（十二）决定农村集体经济组织合并、分立等重大事项；\n（十三）法律法规和农村集体经济组织章程规定的其他职权。"
 
 @[legal_source] def art26p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_024", "2025-05-01", 26, "2"⟩
+  provision := ⟨.registered "cn_03_024", "2024-06-28", .ordinary 26, "2"⟩
   quotation := "需由成员大会审议决定的重要事项，应当先经乡镇党委、街道党工委或者村党组织研究讨论。"
 
 /-- 第26条第1款十三项职权的逐项表示。第（十三）项是开放兜底，仍作为一个
@@ -155,15 +156,15 @@ theorem partyStudy_boundary :
 /-! ## 第27条：成员大会的通知、出席、召集、主持与表决 -/
 
 @[legal_source] def art27p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_024", "2025-05-01", 27, "1"⟩
+  provision := ⟨.registered "cn_03_024", "2024-06-28", .ordinary 27, "1"⟩
   quotation := "农村集体经济组织召开成员大会，应当将会议召开的时间、地点和审议的事项于会议召开十日前通知全体成员，有三分之二以上具有完全民事行为能力的成员参加。成员无法在现场参加会议的，可以通过即时通讯工具在线参加会议，或者书面委托本农村集体经济组织同一户内具有完全民事行为能力的其他家庭成员代为参加会议。"
 
 @[legal_source] def art27p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_024", "2025-05-01", 27, "2"⟩
+  provision := ⟨.registered "cn_03_024", "2024-06-28", .ordinary 27, "2"⟩
   quotation := "成员大会每年至少召开一次，并由理事会召集，由理事长、副理事长或者理事长指定的成员主持。"
 
 @[legal_source] def art27p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_024", "2025-05-01", 27, "3"⟩
+  provision := ⟨.registered "cn_03_024", "2024-06-28", .ordinary 27, "3"⟩
   quotation := "成员大会实行一人一票的表决方式。成员大会作出决定，应当经本农村集体经济组织成员大会全体成员三分之二以上同意，本法或者其他法律法规、农村集体经济组织章程有更严格规定的，从其规定。"
 
 /-- 通知是否满足“会议召开十日前”。`delivered` 表示时间、地点和审议事项是否
@@ -564,19 +565,19 @@ theorem literalRecall_positive_control :
 /-! ## 第28条：成员代表大会 -/
 
 @[legal_source] def art28p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_024", "2025-05-01", 28, "2"⟩
+  provision := ⟨.registered "cn_03_024", "2024-06-28", .ordinary 28, "2"⟩
   quotation := "设立成员代表大会的，一般每五户至十五户选举代表一人，代表人数应当多于二十人，并且有适当数量的妇女代表。"
 
 @[legal_source] def art28p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_024", "2025-05-01", 28, "3"⟩
+  provision := ⟨.registered "cn_03_024", "2024-06-28", .ordinary 28, "3"⟩
   quotation := "成员代表的任期为五年，可以连选连任。"
 
 @[legal_source] def art28p4 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_024", "2025-05-01", 28, "4"⟩
+  provision := ⟨.registered "cn_03_024", "2024-06-28", .ordinary 28, "4"⟩
   quotation := "成员代表大会按照农村集体经济组织章程规定行使本法第二十六条第一款规定的成员大会部分职权，但是第一项、第三项、第八项、第十项、第十二项规定的职权除外。"
 
 @[legal_source] def art28p5 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_024", "2025-05-01", 28, "5"⟩
+  provision := ⟨.registered "cn_03_024", "2024-06-28", .ordinary 28, "5"⟩
   quotation := "成员代表大会实行一人一票的表决方式。成员代表大会作出决定，应当经全体成员代表三分之二以上同意。"
 
 /-- 代表人数“多于二十人”：二十人不满足，二十一人满足。 -/
@@ -741,11 +742,11 @@ theorem representativeDecisionModel_iff (total yes : Nat) :
 /-! ## 第29条：理事会组成、任期与法定代表人 -/
 
 @[legal_source] def art29p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_024", "2025-05-01", 29, "1"⟩
+  provision := ⟨.registered "cn_03_024", "2024-06-28", .ordinary 29, "1"⟩
   quotation := "农村集体经济组织设理事会，一般由三至七名单数成员组成。理事会设理事长一名，可以设副理事长。理事长、副理事长、理事的产生办法由农村集体经济组织章程规定。理事会成员之间应当实行近亲属回避。理事会成员的任期为五年，可以连选连任。"
 
 @[legal_source] def art29p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_024", "2025-05-01", 29, "2"⟩
+  provision := ⟨.registered "cn_03_024", "2024-06-28", .ordinary 29, "2"⟩
   quotation := "理事长是农村集体经济组织的法定代表人。"
 
 /-- 理事会人数是否落在“三至七名单数”：三、五、七满足；二、四、六、八不满足。
@@ -839,8 +840,8 @@ theorem legalRepresentative_boundary :
 /-! ## 第30条第1款第（一）项：理事会召集、主持、报告工作 -/
 
 @[legal_source] def art30p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_024", "2025-05-01", 30, "1"⟩
-  quotation := "理事会对成员大会、成员代表大会负责，行使下列职权： （一）召集、主持成员大会、成员代表大会，并向其报告工作； （二）执行成员大会、成员代表大会的决定； （三）起草农村集体经济组织章程修改草案； （四）起草集体经济发展规划、业务经营计划、内部管理制度等； （五）起草农村土地承包、宅基地使用、集体经营性财产收益权份额量化，以及集体经营性建设用地使用、出让或者出租等方案； （六）起草投资方案； （七）起草年度财务预决算、收益分配方案等； （八）提出聘任、解聘主要经营管理人员及决定其报酬的建议； （九）依照法律法规和农村集体经济组织章程管理集体财产和财务，保障集体财产安全； （十）代表农村集体经济组织签订承包、出租、入股等合同，监督、督促承包方、承租方、被投资方等履行合同； （十一）接受、处理有关质询、建议并作出答复； （十二）农村集体经济组织章程规定的其他职权。"
+  provision := ⟨.registered "cn_03_024", "2024-06-28", .ordinary 30, "1"⟩
+  quotation := "理事会对成员大会、成员代表大会负责，行使下列职权：\n（一）召集、主持成员大会、成员代表大会，并向其报告工作；\n（二）执行成员大会、成员代表大会的决定；\n（三）起草农村集体经济组织章程修改草案；\n（四）起草集体经济发展规划、业务经营计划、内部管理制度等；\n（五）起草农村土地承包、宅基地使用、集体经营性财产收益权份额量化，以及集体经营性建设用地使用、出让或者出租等方案；\n（六）起草投资方案；\n（七）起草年度财务预决算、收益分配方案等；\n（八）提出聘任、解聘主要经营管理人员及决定其报酬的建议；\n（九）依照法律法规和农村集体经济组织章程管理集体财产和财务，保障集体财产安全；\n（十）代表农村集体经济组织签订承包、出租、入股等合同，监督、督促承包方、承租方、被投资方等履行合同；\n（十一）接受、处理有关质询、建议并作出答复；\n（十二）农村集体经济组织章程规定的其他职权。"
 
 /-- 理事会第30条第1款第（一）项的三项职责履行情况：召集、主持、报告工作。 -/
 @[legal_model] structure CouncilDutyPerformance where
@@ -882,11 +883,11 @@ theorem councilDuty_boundary :
 /-! ## 第31条：理事会会议出席与表决 -/
 
 @[legal_source] def art31p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_024", "2025-05-01", 31, "1"⟩
+  provision := ⟨.registered "cn_03_024", "2024-06-28", .ordinary 31, "1"⟩
   quotation := "理事会会议应当有三分之二以上的理事会成员出席。"
 
 @[legal_source] def art31p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_024", "2025-05-01", 31, "2"⟩
+  provision := ⟨.registered "cn_03_024", "2024-06-28", .ordinary 31, "2"⟩
   quotation := "理事会实行一人一票的表决方式。理事会作出决定，应当经全体理事的过半数同意。"
 
 /-- 理事会会议达到三分之二以上出席所需的最少人数（向上取整）。 -/
@@ -994,7 +995,7 @@ theorem councilMeeting_boundary :
 /-! ## 第57条第2款：撤销权的一年与五年期间 -/
 
 @[legal_source] def art57p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_024", "2025-05-01", 57, "2"⟩
+  provision := ⟨.registered "cn_03_024", "2024-06-28", .ordinary 57, "2"⟩
   quotation := "受侵害的农村集体经济组织成员自知道或者应当知道撤销事由之日起一年内或者自该决定作出之日起五年内未行使撤销权的，撤销权消灭。"
 
 /-- 撤销权行使期间的事实记录。三个字段均以“月”为单位：`decisionMonth` 为决定
@@ -1049,7 +1050,7 @@ theorem revocation_boundary :
 /-! ## 第61条：责令改正的字面适用范围 -/
 
 @[legal_source] def art61 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_024", "2025-05-01", 61, "1"⟩
+  provision := ⟨.registered "cn_03_024", "2024-06-28", .ordinary 61, "1"⟩
   quotation := "农村集体经济组织章程或者农村集体经济组织成员大会、成员代表大会所作的决定违反本法或者其他法律法规规定的，由乡镇人民政府、街道办事处或者县级人民政府农业农村主管部门责令限期改正。"
 
 /-- 第61条字面列举的可责令改正对象：章程、成员大会决定、成员代表大会决定。
@@ -1563,5 +1564,465 @@ theorem representativeCandidate_boundary :
 上级责令召集和成员自行召集均只是待法学复核的候选解释。第61条字面不覆盖理事会
 决定，故不能直接据此责令理事会召集。上述结论均待法学复核，不作为缺陷入库。
 -/
+
+/-! ## 逐条机器核验投影（`cn_03_024`，2024-06-28 版） -/
+
+/-- 本模块所覆盖条文及分句的逐款规范子句索引。 -/
+@[legal_model, legal_non_action] inductive AssemblyNormClause where
+  | art26p1
+  | art26p1Item1
+  | art26p1Item2
+  | art26p1Item3
+  | art26p1Item4
+  | art26p1Item5
+  | art26p1Item6
+  | art26p1Item7
+  | art26p1Item8
+  | art26p1Item9
+  | art26p1Item10
+  | art26p1Item11
+  | art26p1Item12
+  | art26p1Item13
+  | art26p2
+  | art27p1
+  | art27p1Uncov0
+  | art27p2
+  | art27p3
+  | art28p1
+  | art28p2
+  | art28p3
+  | art28p4
+  | art28p5
+  | art29p1
+  | art29p2
+  | art29p3
+  | art30p1
+  | art30p1Item1
+  | art30p1Item2
+  | art30p1Item3
+  | art30p1Item4
+  | art30p1Item5
+  | art30p1Item6
+  | art30p1Item7
+  | art30p1Item8
+  | art30p1Item9
+  | art30p1Item10
+  | art30p1Item11
+  | art30p1Item12
+  | art31p1
+  | art31p2
+  | art31p3
+  | art57p1
+  | art57p2
+  | art61p1
+  | art61p1Uncov0
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt26p1Model : LegalModel (List AssemblyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 26) "1"
+    "农村集体经济组织成员大会由具有完全民事行为能力的全体成员组成，是本农村集体经济组织的权力机构，依法行使下列职权：").literalModel
+    "核对第 26 条第 1 款规范。"
+    "仅核对第 26 条第 1 款对应规范记录。"
+    [.art26p1]
+
+@[legal_model] def nvArt26p1Map : LegalModel.EnumerationMapping nvArt26p1Model :=
+  nvArt26p1Model.mapSingleExplicit "农村集体经济组织成员大会由具有完全民事行为能力的全体成员组成，是本农村集体经济组织的权力机构，依法行使下列职权" [.art26p1]
+
+@[norm_projection] def nvArt26p1Proj : LegalModel.EnumerationProjection nvArt26p1Model :=
+  nvArt26p1Map.statement .authority "成员大会"
+    (decode := nvArt26p1Map.decodeExact
+      "行使职权：制定修改章程、内部管理制度；确认成员；选举罢免理事会监事会成员或监事；审议工作报告；决定报酬及聘任解聘；批准规划计划预决算收益分配；决定土地承包宅基地收益权量化；决定集体经营性建设用地使用出让出租；决定土地补偿费分配使用；决定投资等重大事项；决定合并分立等重大事项；其他职权"
+      "农村集体经济组织成员大会由具有完全民事行为能力的全体成员组成，是本农村集体经济组织的权力机构，依法行使下列职权")
+    (prerequisites := ["由具有完全民事行为能力的全体成员组成", "是权力机构"])
+
+/-- 第 26 条第 1 款分项原文词项映射（未投影）：上游 `CnLawNational.N.CivilCommercial.S024`
+在冒号处截断 `quote` 而未展开各项原文，故保留忠实原文映射而不附加 `@[norm_projection]`，如实保持部分核验状态。 -/
+@[legal_model] def nvArt26p1ItemsModel : LegalModel (List AssemblyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 26) "1"
+    "农村集体经济组织成员大会由具有完全民事行为能力的全体成员组成，是本农村集体经济组织的权力机构，依法行使下列职权：\n（一）制定、修改农村集体经济组织章程；\n（二）制定、修改农村集体经济组织内部管理制度；\n（三）确认农村集体经济组织成员；\n（四）选举、罢免农村集体经济组织理事会成员、监事会成员或者监事；\n（五）审议农村集体经济组织理事会、监事会或者监事的工作报告；\n（六）决定农村集体经济组织理事会成员、监事会成员或者监事的报酬及主要经营管理人员的聘任、解聘和报酬；\n（七）批准农村集体经济组织的集体经济发展规划、业务经营计划、年度财务预决算、收益分配方案；\n（八）对农村土地承包、宅基地使用和集体经营性财产收益权份额量化方案等事项作出决定；\n（九）对集体经营性建设用地使用、出让、出租方案等事项作出决定；\n（十）决定土地补偿费等的分配、使用办法；\n（十一）决定投资等重大事项；\n（十二）决定农村集体经济组织合并、分立等重大事项；\n（十三）法律法规和农村集体经济组织章程规定的其他职权。").literalModel
+    "保留第 26 条第 1 款全部分项原文词项。"
+    "因上游规范层截断分项，本映射故意不附加 `@[norm_projection]`。"
+    [.art26p1Item1, .art26p1Item2, .art26p1Item3, .art26p1Item4, .art26p1Item5, .art26p1Item6, .art26p1Item7, .art26p1Item8, .art26p1Item9, .art26p1Item10, .art26p1Item11, .art26p1Item12, .art26p1Item13]
+
+@[legal_model] def nvArt26p1ItemsMap : LegalModel.EnumerationMapping nvArt26p1ItemsModel :=
+  nvArt26p1ItemsModel.mapAtoms
+    [("（一）制定、修改农村集体经济组织章程", .art26p1Item1),
+     ("（二）制定、修改农村集体经济组织内部管理制度", .art26p1Item2),
+     ("（三）确认农村集体经济组织成员", .art26p1Item3),
+     ("（四）选举、罢免农村集体经济组织理事会成员、监事会成员或者监事", .art26p1Item4),
+     ("（五）审议农村集体经济组织理事会、监事会或者监事的工作报告", .art26p1Item5),
+     ("（六）决定农村集体经济组织理事会成员、监事会成员或者监事的报酬及主要经营管理人员的聘任、解聘和报酬", .art26p1Item6),
+     ("（七）批准农村集体经济组织的集体经济发展规划、业务经营计划、年度财务预决算、收益分配方案", .art26p1Item7),
+     ("（八）对农村土地承包、宅基地使用和集体经营性财产收益权份额量化方案等事项作出决定", .art26p1Item8),
+     ("（九）对集体经营性建设用地使用、出让、出租方案等事项作出决定", .art26p1Item9),
+     ("（十）决定土地补偿费等的分配、使用办法", .art26p1Item10),
+     ("（十一）决定投资等重大事项", .art26p1Item11),
+     ("（十二）决定农村集体经济组织合并、分立等重大事项", .art26p1Item12),
+     ("（十三）法律法规和农村集体经济组织章程规定的其他职权", .art26p1Item13)]
+
+@[legal_model] def nvArt26p2Model : LegalModel (List AssemblyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 26) "2"
+    "需由成员大会审议决定的重要事项，应当先经乡镇党委、街道党工委或者村党组织研究讨论。").literalModel
+    "核对第 26 条第 2 款规范。"
+    "仅核对第 26 条第 2 款对应规范记录。"
+    [.art26p2]
+
+@[legal_model] def nvArt26p2Map : LegalModel.EnumerationMapping nvArt26p2Model :=
+  nvArt26p2Model.mapSingleExplicit "需由成员大会审议决定的重要事项，应当先经乡镇党委、街道党工委或者村党组织研究讨论" [.art26p2]
+
+@[norm_projection] def nvArt26p2Proj : LegalModel.EnumerationProjection nvArt26p2Model :=
+  nvArt26p2Map.statement .procedure "成员大会"
+    (decode := nvArt26p2Map.decodeExact
+      "重要事项应先经乡镇党委、街道党工委或者村党组织研究讨论"
+      "需由成员大会审议决定的重要事项，应当先经乡镇党委、街道党工委或者村党组织研究讨论")
+    (prerequisites := ["需由成员大会审议决定的重要事项"])
+
+@[legal_model] def nvArt27p1Model : LegalModel (List AssemblyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 27) "1"
+    "农村集体经济组织召开成员大会，应当将会议召开的时间、地点和审议的事项于会议召开十日前通知全体成员，有三分之二以上具有完全民事行为能力的成员参加。").literalModel
+    "核对第 27 条第 1 款规范。"
+    "仅核对第 27 条第 1 款对应规范记录。"
+    [.art27p1]
+
+@[legal_model] def nvArt27p1Map : LegalModel.EnumerationMapping nvArt27p1Model :=
+  nvArt27p1Model.mapSingleExplicit "农村集体经济组织召开成员大会，应当将会议召开的时间、地点和审议的事项于会议召开十日前通知全体成员，有三分之二以上具有完全民事行为能力的成员参加" [.art27p1]
+
+@[norm_projection] def nvArt27p1Proj : LegalModel.EnumerationProjection nvArt27p1Model :=
+  nvArt27p1Map.statement .procedure "农村集体经济组织"
+    (decode := nvArt27p1Map.decodeExact
+      "将会议召开的时间、地点和审议的事项于会议召开十日前通知全体成员，有三分之二以上具有完全民事行为能力的成员参加；成员无法现场参加的，可以通过即时通讯工具在线参加或书面委托同一户内具有完全民事行为能力的其他家庭成员代为参加"
+      "农村集体经济组织召开成员大会，应当将会议召开的时间、地点和审议的事项于会议召开十日前通知全体成员，有三分之二以上具有完全民事行为能力的成员参加")
+    (prerequisites := ["召开成员大会"])
+    (proceduralTiming := some "会议召开十日前")
+    (quantityConstraint := some "三分之二以上")
+
+/-- 第 27 条第 1 款未入上游 `quote` 分句（未投影）：上游 `CnLawNational.N.CivilCommercial.S024`
+引文未覆盖本分句，故仅保留原文词项忠实映射，如实保持部分核验状态。 -/
+@[legal_model] def nvArt27p1Uncov0Model : LegalModel (List AssemblyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 27) "1"
+    "农村集体经济组织召开成员大会，应当将会议召开的时间、地点和审议的事项于会议召开十日前通知全体成员，有三分之二以上具有完全民事行为能力的成员参加。成员无法在现场参加会议的，可以通过即时通讯工具在线参加会议，或者书面委托本农村集体经济组织同一户内具有完全民事行为能力的其他家庭成员代为参加会议。").literalModel
+    "保留第 27 条第 1 款未入上游引文的原文词项。"
+    "因上游引文未覆盖该分句，故意不附加 `@[norm_projection]`。"
+    [.art27p1Uncov0]
+
+@[legal_model] def nvArt27p1Uncov0Map : LegalModel.EnumerationMapping nvArt27p1Uncov0Model :=
+  nvArt27p1Uncov0Model.mapSingleExplicit "成员无法在现场参加会议的，可以通过即时通讯工具在线参加会议，或者书面委托本农村集体经济组织同一户内具有完全民事行为能力的其他家庭成员代为参加会议" [.art27p1Uncov0]
+
+@[legal_model] def nvArt27p2Model : LegalModel (List AssemblyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 27) "2"
+    "成员大会每年至少召开一次，并由理事会召集，由理事长、副理事长或者理事长指定的成员主持。").literalModel
+    "核对第 27 条第 2 款规范。"
+    "仅核对第 27 条第 2 款对应规范记录。"
+    [.art27p2]
+
+@[legal_model] def nvArt27p2Map : LegalModel.EnumerationMapping nvArt27p2Model :=
+  nvArt27p2Model.mapSingleExplicit "成员大会每年至少召开一次，并由理事会召集，由理事长、副理事长或者理事长指定的成员主持" [.art27p2]
+
+@[norm_projection] def nvArt27p2Proj : LegalModel.EnumerationProjection nvArt27p2Model :=
+  nvArt27p2Map.statement .procedure "成员大会"
+    (decode := nvArt27p2Map.decodeExact
+      "每年至少召开一次，由理事会召集，由理事长、副理事长或者理事长指定的成员主持"
+      "成员大会每年至少召开一次，并由理事会召集，由理事长、副理事长或者理事长指定的成员主持")
+    (proceduralTiming := some "每年至少一次")
+
+@[legal_model] def nvArt27p3Model : LegalModel (List AssemblyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 27) "3"
+    "成员大会实行一人一票的表决方式。成员大会作出决定，应当经本农村集体经济组织成员大会全体成员三分之二以上同意，本法或者其他法律法规、农村集体经济组织章程有更严格规定的，从其规定。").literalModel
+    "核对第 27 条第 3 款规范。"
+    "仅核对第 27 条第 3 款对应规范记录。"
+    [.art27p3]
+
+@[legal_model] def nvArt27p3Map : LegalModel.EnumerationMapping nvArt27p3Model :=
+  nvArt27p3Model.mapSingleExplicit "成员大会实行一人一票的表决方式。成员大会作出决定，应当经本农村集体经济组织成员大会全体成员三分之二以上同意，本法或者其他法律法规、农村集体经济组织章程有更严格规定的，从其规定" [.art27p3]
+
+@[norm_projection] def nvArt27p3Proj : LegalModel.EnumerationProjection nvArt27p3Model :=
+  nvArt27p3Map.statement .procedure "成员大会"
+    (decode := nvArt27p3Map.decodeExact
+      "实行一人一票的表决方式；作出决定应当经全体成员三分之二以上同意，本法或其他法律法规、章程有更严格规定的从其规定"
+      "成员大会实行一人一票的表决方式。成员大会作出决定，应当经本农村集体经济组织成员大会全体成员三分之二以上同意，本法或者其他法律法规、农村集体经济组织章程有更严格规定的，从其规定")
+    (prerequisites := ["成员大会作出决定"])
+    (exceptions := ["本法或者其他法律法规、农村集体经济组织章程有更严格规定的，从其规定"])
+    (quantityConstraint := some "三分之二以上")
+
+@[legal_model] def nvArt28p1Model : LegalModel (List AssemblyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 28) "1"
+    "农村集体经济组织成员较多的，可以按照农村集体经济组织章程规定设立成员代表大会。").literalModel
+    "核对第 28 条第 1 款规范。"
+    "仅核对第 28 条第 1 款对应规范记录。"
+    [.art28p1]
+
+@[legal_model] def nvArt28p1Map : LegalModel.EnumerationMapping nvArt28p1Model :=
+  nvArt28p1Model.mapSingleExplicit "农村集体经济组织成员较多的，可以按照农村集体经济组织章程规定设立成员代表大会" [.art28p1]
+
+@[norm_projection] def nvArt28p1Proj : LegalModel.EnumerationProjection nvArt28p1Model :=
+  nvArt28p1Map.statement .permission "农村集体经济组织"
+    (decode := nvArt28p1Map.decodeExact
+      "可以按照章程规定设立成员代表大会"
+      "农村集体经济组织成员较多的，可以按照农村集体经济组织章程规定设立成员代表大会")
+    (prerequisites := ["成员较多"])
+
+@[legal_model] def nvArt28p2Model : LegalModel (List AssemblyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 28) "2"
+    "设立成员代表大会的，一般每五户至十五户选举代表一人，代表人数应当多于二十人，并且有适当数量的妇女代表。").literalModel
+    "核对第 28 条第 2 款规范。"
+    "仅核对第 28 条第 2 款对应规范记录。"
+    [.art28p2]
+
+@[legal_model] def nvArt28p2Map : LegalModel.EnumerationMapping nvArt28p2Model :=
+  nvArt28p2Model.mapSingleExplicit "设立成员代表大会的，一般每五户至十五户选举代表一人，代表人数应当多于二十人，并且有适当数量的妇女代表" [.art28p2]
+
+@[norm_projection] def nvArt28p2Proj : LegalModel.EnumerationProjection nvArt28p2Model :=
+  nvArt28p2Map.statement .procedure "农村集体经济组织"
+    (decode := nvArt28p2Map.decodeWrapped "设立成员代表大会的，" "")
+    (prerequisites := ["设立成员代表大会"])
+    (quantityConstraint := some "每五户至十五户选举一人；代表人数多于二十人")
+
+@[legal_model] def nvArt28p3Model : LegalModel (List AssemblyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 28) "3"
+    "成员代表的任期为五年，可以连选连任。").literalModel
+    "核对第 28 条第 3 款规范。"
+    "仅核对第 28 条第 3 款对应规范记录。"
+    [.art28p3]
+
+@[legal_model] def nvArt28p3Map : LegalModel.EnumerationMapping nvArt28p3Model :=
+  nvArt28p3Model.mapSingleExplicit "成员代表的任期为五年，可以连选连任" [.art28p3]
+
+@[norm_projection] def nvArt28p3Proj : LegalModel.EnumerationProjection nvArt28p3Model :=
+  nvArt28p3Map.statement .procedure "成员代表"
+    (decode := nvArt28p3Map.decodeWrapped "成员代表的" "")
+    (proceduralTiming := some "任期五年")
+
+@[legal_model] def nvArt28p4Model : LegalModel (List AssemblyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 28) "4"
+    "成员代表大会按照农村集体经济组织章程规定行使本法第二十六条第一款规定的成员大会部分职权，但是第一项、第三项、第八项、第十项、第十二项规定的职权除外。").literalModel
+    "核对第 28 条第 4 款规范。"
+    "仅核对第 28 条第 4 款对应规范记录。"
+    [.art28p4]
+
+@[legal_model] def nvArt28p4Map : LegalModel.EnumerationMapping nvArt28p4Model :=
+  nvArt28p4Model.mapSingleExplicit "成员代表大会按照农村集体经济组织章程规定行使本法第二十六条第一款规定的成员大会部分职权，但是第一项、第三项、第八项、第十项、第十二项规定的职权除外" [.art28p4]
+
+@[norm_projection] def nvArt28p4Proj : LegalModel.EnumerationProjection nvArt28p4Model :=
+  nvArt28p4Map.statement .authority "成员代表大会"
+    (decode := nvArt28p4Map.decodeExact
+      "按照章程规定行使本法第二十六条第一款规定的成员大会部分职权，但第一项、第三项、第八项、第十项、第十二项规定的职权除外"
+      "成员代表大会按照农村集体经济组织章程规定行使本法第二十六条第一款规定的成员大会部分职权，但是第一项、第三项、第八项、第十项、第十二项规定的职权除外")
+    (prerequisites := ["设立成员代表大会"])
+    (exceptions := ["第一项、第三项、第八项、第十项、第十二项规定的职权除外"])
+
+@[legal_model] def nvArt28p5Model : LegalModel (List AssemblyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 28) "5"
+    "成员代表大会实行一人一票的表决方式。成员代表大会作出决定，应当经全体成员代表三分之二以上同意。").literalModel
+    "核对第 28 条第 5 款规范。"
+    "仅核对第 28 条第 5 款对应规范记录。"
+    [.art28p5]
+
+@[legal_model] def nvArt28p5Map : LegalModel.EnumerationMapping nvArt28p5Model :=
+  nvArt28p5Model.mapSingleExplicit "成员代表大会实行一人一票的表决方式。成员代表大会作出决定，应当经全体成员代表三分之二以上同意" [.art28p5]
+
+@[norm_projection] def nvArt28p5Proj : LegalModel.EnumerationProjection nvArt28p5Model :=
+  nvArt28p5Map.statement .procedure "成员代表大会"
+    (decode := nvArt28p5Map.decodeExact
+      "实行一人一票的表决方式；作出决定应当经全体成员代表三分之二以上同意"
+      "成员代表大会实行一人一票的表决方式。成员代表大会作出决定，应当经全体成员代表三分之二以上同意")
+    (prerequisites := ["成员代表大会作出决定"])
+    (quantityConstraint := some "三分之二以上")
+
+@[legal_model] def nvArt29p1Model : LegalModel (List AssemblyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 29) "1"
+    "农村集体经济组织设理事会，一般由三至七名单数成员组成。理事会设理事长一名，可以设副理事长。理事长、副理事长、理事的产生办法由农村集体经济组织章程规定。理事会成员之间应当实行近亲属回避。理事会成员的任期为五年，可以连选连任。").literalModel
+    "核对第 29 条第 1 款规范。"
+    "仅核对第 29 条第 1 款对应规范记录。"
+    [.art29p1]
+
+@[legal_model] def nvArt29p1Map : LegalModel.EnumerationMapping nvArt29p1Model :=
+  nvArt29p1Model.mapSingleExplicit "农村集体经济组织设理事会，一般由三至七名单数成员组成。理事会设理事长一名，可以设副理事长。理事长、副理事长、理事的产生办法由农村集体经济组织章程规定。理事会成员之间应当实行近亲属回避。理事会成员的任期为五年，可以连选连任" [.art29p1]
+
+@[norm_projection] def nvArt29p1Proj : LegalModel.EnumerationProjection nvArt29p1Model :=
+  nvArt29p1Map.statement .procedure "农村集体经济组织"
+    (decode := nvArt29p1Map.decodeExact
+      "设理事会，一般由三至七名单数成员组成；设理事长一名，可以设副理事长；产生办法由章程规定；理事会成员之间应当实行近亲属回避；任期为五年，可以连选连任"
+      "农村集体经济组织设理事会，一般由三至七名单数成员组成。理事会设理事长一名，可以设副理事长。理事长、副理事长、理事的产生办法由农村集体经济组织章程规定。理事会成员之间应当实行近亲属回避。理事会成员的任期为五年，可以连选连任")
+    (proceduralTiming := some "任期五年")
+    (quantityConstraint := some "三至七名单数")
+
+@[legal_model] def nvArt29p2Model : LegalModel (List AssemblyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 29) "2"
+    "理事长是农村集体经济组织的法定代表人。").literalModel
+    "核对第 29 条第 2 款规范。"
+    "仅核对第 29 条第 2 款对应规范记录。"
+    [.art29p2]
+
+@[legal_model] def nvArt29p2Map : LegalModel.EnumerationMapping nvArt29p2Model :=
+  nvArt29p2Model.mapSingleExplicit "理事长是农村集体经济组织的法定代表人" [.art29p2]
+
+@[norm_projection] def nvArt29p2Proj : LegalModel.EnumerationProjection nvArt29p2Model :=
+  nvArt29p2Map.statement .composition "理事长"
+    (decode := nvArt29p2Map.decodeWrapped "理事长" "")
+
+@[legal_model] def nvArt29p3Model : LegalModel (List AssemblyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 29) "3"
+    "乡镇党委、街道党工委或者村党组织可以提名推荐农村集体经济组织理事会成员候选人，党组织负责人可以通过法定程序担任农村集体经济组织理事长。").literalModel
+    "核对第 29 条第 3 款规范。"
+    "仅核对第 29 条第 3 款对应规范记录。"
+    [.art29p3]
+
+@[legal_model] def nvArt29p3Map : LegalModel.EnumerationMapping nvArt29p3Model :=
+  nvArt29p3Model.mapSingleExplicit "乡镇党委、街道党工委或者村党组织可以提名推荐农村集体经济组织理事会成员候选人，党组织负责人可以通过法定程序担任农村集体经济组织理事长" [.art29p3]
+
+@[norm_projection] def nvArt29p3Proj : LegalModel.EnumerationProjection nvArt29p3Model :=
+  nvArt29p3Map.statement .permission "乡镇党委、街道党工委或者村党组织"
+    (decode := nvArt29p3Map.decodeExact
+      "可以提名推荐农村集体经济组织理事会成员候选人；党组织负责人可以通过法定程序担任农村集体经济组织理事长"
+      "乡镇党委、街道党工委或者村党组织可以提名推荐农村集体经济组织理事会成员候选人，党组织负责人可以通过法定程序担任农村集体经济组织理事长")
+
+@[legal_model] def nvArt30p1Model : LegalModel (List AssemblyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 30) "1"
+    "理事会对成员大会、成员代表大会负责，行使下列职权：").literalModel
+    "核对第 30 条第 1 款规范。"
+    "仅核对第 30 条第 1 款对应规范记录。"
+    [.art30p1]
+
+@[legal_model] def nvArt30p1Map : LegalModel.EnumerationMapping nvArt30p1Model :=
+  nvArt30p1Model.mapSingleExplicit "理事会对成员大会、成员代表大会负责，行使下列职权" [.art30p1]
+
+@[norm_projection] def nvArt30p1Proj : LegalModel.EnumerationProjection nvArt30p1Model :=
+  nvArt30p1Map.statement .authority "理事会"
+    (decode := nvArt30p1Map.decodeExact
+      "行使职权：召集主持成员大会、成员代表大会并报告工作；执行决定；起草章程修改草案；起草规划计划制度；起草土地承包宅基地收益权量化及集体经营性建设用地使用出让出租方案；起草投资方案；起草年度财务预决算收益分配方案；提出聘任解聘主要经营管理人员及报酬建议；管理集体财产和财务；代表签订合同并监督履行；接受处理质询建议并答复；章程规定的其他职权"
+      "理事会对成员大会、成员代表大会负责，行使下列职权")
+    (prerequisites := ["对成员大会、成员代表大会负责"])
+
+/-- 第 30 条第 1 款分项原文词项映射（未投影）：上游 `CnLawNational.N.CivilCommercial.S024`
+在冒号处截断 `quote` 而未展开各项原文，故保留忠实原文映射而不附加 `@[norm_projection]`，如实保持部分核验状态。 -/
+@[legal_model] def nvArt30p1ItemsModel : LegalModel (List AssemblyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 30) "1"
+    "理事会对成员大会、成员代表大会负责，行使下列职权：\n（一）召集、主持成员大会、成员代表大会，并向其报告工作；\n（二）执行成员大会、成员代表大会的决定；\n（三）起草农村集体经济组织章程修改草案；\n（四）起草集体经济发展规划、业务经营计划、内部管理制度等；\n（五）起草农村土地承包、宅基地使用、集体经营性财产收益权份额量化，以及集体经营性建设用地使用、出让或者出租等方案；\n（六）起草投资方案；\n（七）起草年度财务预决算、收益分配方案等；\n（八）提出聘任、解聘主要经营管理人员及决定其报酬的建议；\n（九）依照法律法规和农村集体经济组织章程管理集体财产和财务，保障集体财产安全；\n（十）代表农村集体经济组织签订承包、出租、入股等合同，监督、督促承包方、承租方、被投资方等履行合同；\n（十一）接受、处理有关质询、建议并作出答复；\n（十二）农村集体经济组织章程规定的其他职权。").literalModel
+    "保留第 30 条第 1 款全部分项原文词项。"
+    "因上游规范层截断分项，本映射故意不附加 `@[norm_projection]`。"
+    [.art30p1Item1, .art30p1Item2, .art30p1Item3, .art30p1Item4, .art30p1Item5, .art30p1Item6, .art30p1Item7, .art30p1Item8, .art30p1Item9, .art30p1Item10, .art30p1Item11, .art30p1Item12]
+
+@[legal_model] def nvArt30p1ItemsMap : LegalModel.EnumerationMapping nvArt30p1ItemsModel :=
+  nvArt30p1ItemsModel.mapAtoms
+    [("（一）召集、主持成员大会、成员代表大会，并向其报告工作", .art30p1Item1),
+     ("（二）执行成员大会、成员代表大会的决定", .art30p1Item2),
+     ("（三）起草农村集体经济组织章程修改草案", .art30p1Item3),
+     ("（四）起草集体经济发展规划、业务经营计划、内部管理制度等", .art30p1Item4),
+     ("（五）起草农村土地承包、宅基地使用、集体经营性财产收益权份额量化，以及集体经营性建设用地使用、出让或者出租等方案", .art30p1Item5),
+     ("（六）起草投资方案", .art30p1Item6),
+     ("（七）起草年度财务预决算、收益分配方案等", .art30p1Item7),
+     ("（八）提出聘任、解聘主要经营管理人员及决定其报酬的建议", .art30p1Item8),
+     ("（九）依照法律法规和农村集体经济组织章程管理集体财产和财务，保障集体财产安全", .art30p1Item9),
+     ("（十）代表农村集体经济组织签订承包、出租、入股等合同，监督、督促承包方、承租方、被投资方等履行合同", .art30p1Item10),
+     ("（十一）接受、处理有关质询、建议并作出答复", .art30p1Item11),
+     ("（十二）农村集体经济组织章程规定的其他职权", .art30p1Item12)]
+
+@[legal_model] def nvArt31p1Model : LegalModel (List AssemblyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 31) "1"
+    "理事会会议应当有三分之二以上的理事会成员出席。").literalModel
+    "核对第 31 条第 1 款规范。"
+    "仅核对第 31 条第 1 款对应规范记录。"
+    [.art31p1]
+
+@[legal_model] def nvArt31p1Map : LegalModel.EnumerationMapping nvArt31p1Model :=
+  nvArt31p1Model.mapSingleExplicit "理事会会议应当有三分之二以上的理事会成员出席" [.art31p1]
+
+@[norm_projection] def nvArt31p1Proj : LegalModel.EnumerationProjection nvArt31p1Model :=
+  nvArt31p1Map.statement .procedure "理事会会议"
+    (decode := nvArt31p1Map.decodeWrapped "理事会会议" "")
+    (quantityConstraint := some "三分之二以上")
+
+@[legal_model] def nvArt31p2Model : LegalModel (List AssemblyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 31) "2"
+    "理事会实行一人一票的表决方式。理事会作出决定，应当经全体理事的过半数同意。").literalModel
+    "核对第 31 条第 2 款规范。"
+    "仅核对第 31 条第 2 款对应规范记录。"
+    [.art31p2]
+
+@[legal_model] def nvArt31p2Map : LegalModel.EnumerationMapping nvArt31p2Model :=
+  nvArt31p2Model.mapSingleExplicit "理事会实行一人一票的表决方式。理事会作出决定，应当经全体理事的过半数同意" [.art31p2]
+
+@[norm_projection] def nvArt31p2Proj : LegalModel.EnumerationProjection nvArt31p2Model :=
+  nvArt31p2Map.statement .procedure "理事会"
+    (decode := nvArt31p2Map.decodeExact
+      "实行一人一票的表决方式；作出决定应当经全体理事的过半数同意"
+      "理事会实行一人一票的表决方式。理事会作出决定，应当经全体理事的过半数同意")
+    (prerequisites := ["理事会作出决定"])
+    (quantityConstraint := some "过半数")
+
+@[legal_model] def nvArt31p3Model : LegalModel (List AssemblyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 31) "3"
+    "理事会的议事方式和表决程序由农村集体经济组织章程具体规定。").literalModel
+    "核对第 31 条第 3 款规范。"
+    "仅核对第 31 条第 3 款对应规范记录。"
+    [.art31p3]
+
+@[legal_model] def nvArt31p3Map : LegalModel.EnumerationMapping nvArt31p3Model :=
+  nvArt31p3Model.mapSingleExplicit "理事会的议事方式和表决程序由农村集体经济组织章程具体规定" [.art31p3]
+
+@[norm_projection] def nvArt31p3Proj : LegalModel.EnumerationProjection nvArt31p3Model :=
+  nvArt31p3Map.statement .procedure "农村集体经济组织章程"
+    (decode := nvArt31p3Map.decodeExact
+      "具体规定理事会的议事方式和表决程序"
+      "理事会的议事方式和表决程序由农村集体经济组织章程具体规定")
+
+@[legal_model] def nvArt57p1Model : LegalModel (List AssemblyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 57) "1"
+    "农村集体经济组织成员大会、成员代表大会、理事会或者农村集体经济组织负责人作出的决定侵害农村集体经济组织成员合法权益的，受侵害的农村集体经济组织成员可以请求人民法院予以撤销。但是，农村集体经济组织按照该决定与善意相对人形成的民事法律关系不受影响。").literalModel
+    "核对第 57 条第 1 款规范。"
+    "仅核对第 57 条第 1 款对应规范记录。"
+    [.art57p1]
+
+@[legal_model] def nvArt57p1Map : LegalModel.EnumerationMapping nvArt57p1Model :=
+  nvArt57p1Model.mapSingleExplicit "农村集体经济组织成员大会、成员代表大会、理事会或者农村集体经济组织负责人作出的决定侵害农村集体经济组织成员合法权益的，受侵害的农村集体经济组织成员可以请求人民法院予以撤销。但是，农村集体经济组织按照该决定与善意相对人形成的民事法律关系不受影响" [.art57p1]
+
+@[norm_projection] def nvArt57p1Proj : LegalModel.EnumerationProjection nvArt57p1Model :=
+  nvArt57p1Map.statement .right "受侵害的农村集体经济组织成员"
+    (decode := nvArt57p1Map.decodeWrapped "农村集体经济组织成员大会、成员代表大会、理事会或者农村集体经济组织负责人作出的决定侵害农村集体经济组织成员合法权益的，受侵害的农村集体经济组织成员可以" "。但是，农村集体经济组织按照该决定与善意相对人形成的民事法律关系不受影响")
+    (prerequisites := ["农村集体经济组织成员大会、成员代表大会、理事会或者农村集体经济组织负责人作出的决定侵害农村集体经济组织成员合法权益"])
+    (exceptions := ["农村集体经济组织按照该决定与善意相对人形成的民事法律关系不受影响"])
+
+@[legal_model] def nvArt57p2Model : LegalModel (List AssemblyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 57) "2"
+    "受侵害的农村集体经济组织成员自知道或者应当知道撤销事由之日起一年内或者自该决定作出之日起五年内未行使撤销权的，撤销权消灭。").literalModel
+    "核对第 57 条第 2 款规范。"
+    "仅核对第 57 条第 2 款对应规范记录。"
+    [.art57p2]
+
+@[legal_model] def nvArt57p2Map : LegalModel.EnumerationMapping nvArt57p2Model :=
+  nvArt57p2Model.mapSingleExplicit "受侵害的农村集体经济组织成员自知道或者应当知道撤销事由之日起一年内或者自该决定作出之日起五年内未行使撤销权的，撤销权消灭" [.art57p2]
+
+@[norm_projection] def nvArt57p2Proj : LegalModel.EnumerationProjection nvArt57p2Model :=
+  nvArt57p2Map.statement .effect "受侵害的农村集体经济组织成员"
+    (decode := nvArt57p2Map.decodeWrapped "受侵害的农村集体经济组织成员自知道或者应当知道撤销事由之日起一年内或者自该决定作出之日起五年内未行使撤销权的，" "")
+    (prerequisites := ["自知道或者应当知道撤销事由之日起一年内或者自该决定作出之日起五年内未行使撤销权"])
+    (proceduralTiming := some "一年内；五年内")
+
+@[legal_model] def nvArt61p1Model : LegalModel (List AssemblyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 61) "1"
+    "由乡镇人民政府、街道办事处或者县级人民政府农业农村主管部门责令限期改正。").literalModel
+    "核对第 61 条第 1 款规范。"
+    "仅核对第 61 条第 1 款对应规范记录。"
+    [.art61p1]
+
+@[legal_model] def nvArt61p1Map : LegalModel.EnumerationMapping nvArt61p1Model :=
+  nvArt61p1Model.mapSingleExplicit "由乡镇人民政府、街道办事处或者县级人民政府农业农村主管部门责令限期改正" [.art61p1]
+
+@[norm_projection] def nvArt61p1Proj : LegalModel.EnumerationProjection nvArt61p1Model :=
+  nvArt61p1Map.statement .procedure "乡镇人民政府、街道办事处或者县级人民政府农业农村主管部门"
+    (decode := nvArt61p1Map.decodeWrapped "由乡镇人民政府、街道办事处或者县级人民政府农业农村主管部门" "")
+    (prerequisites := ["农村集体经济组织章程或者成员大会、成员代表大会所作的决定违反本法或者其他法律法规规定"])
+
+/-- 第 61 条第 1 款未入上游 `quote` 分句（未投影）：上游 `CnLawNational.N.CivilCommercial.S024`
+引文未覆盖本分句，故仅保留原文词项忠实映射，如实保持部分核验状态。 -/
+@[legal_model] def nvArt61p1Uncov0Model : LegalModel (List AssemblyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 61) "1"
+    "农村集体经济组织章程或者农村集体经济组织成员大会、成员代表大会所作的决定违反本法或者其他法律法规规定的，由乡镇人民政府、街道办事处或者县级人民政府农业农村主管部门责令限期改正。").literalModel
+    "保留第 61 条第 1 款未入上游引文的原文词项。"
+    "因上游引文未覆盖该分句，故意不附加 `@[norm_projection]`。"
+    [.art61p1Uncov0]
+
+@[legal_model] def nvArt61p1Uncov0Map : LegalModel.EnumerationMapping nvArt61p1Uncov0Model :=
+  nvArt61p1Uncov0Model.mapSingleExplicit "农村集体经济组织章程或者农村集体经济组织成员大会、成员代表大会所作的决定违反本法或者其他法律法规规定的" [.art61p1Uncov0]
 
 end CnLaw.Semantics.CivilCommercial.CollectiveEconomy
