@@ -1,0 +1,320 @@
+[
+  {
+    "law_id": "cn_05_055",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art5_protection_of_lawful_rights_and_interests_states"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art5_protection_of_lawful_rights_and_interests_established_iff"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art5_protection_of_lawful_rights_and_interests_negated_iff"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art5_protection_of_lawful_rights_and_interests_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art5_protection_of_lawful_rights_and_interests_provision_article"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "6",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art6_compliance_duty_and_security_public_interest_prohibition_states"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "6",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art6_compliance_duty_and_security_public_interest_prohibition_components_distinct"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "6",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art6_compliance_duty_and_security_public_interest_prohibition_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "6",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art6_compliance_duty_and_security_public_interest_prohibition_provision_article"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art7_central_authorities_division_of_duties_states"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art7_central_authorities_division_of_duties_components_distinct"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art7_central_authorities_division_of_duties_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art7_central_authorities_division_of_duties_provision_article"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art7_local_authorities_division_of_duties_states"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art7_local_authorities_division_of_duties_established_iff"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art7_local_authorities_division_of_duties_negated_iff"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art7_local_authorities_division_of_duties_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art7_local_authorities_division_of_duties_provision_article"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art8_trade_union_organisation_and_activities_right_states"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art8_trade_union_organisation_and_activities_right_established_iff"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art8_trade_union_organisation_and_activities_right_negated_iff"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art8_trade_union_organisation_and_activities_right_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art8_trade_union_organisation_and_activities_right_provision_article"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art8_enterprise_provides_necessary_activity_conditions_duty_states"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art8_enterprise_provides_necessary_activity_conditions_duty_established_iff"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art8_enterprise_provides_necessary_activity_conditions_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art8_enterprise_provides_necessary_activity_conditions_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art8_enterprise_provides_necessary_activity_conditions_duty_provision_article"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art9_equal_application_of_state_support_policies_states"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art9_equal_application_of_state_support_policies_established_iff"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art9_equal_application_of_state_support_policies_negated_iff"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art9_equal_application_of_state_support_policies_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art9_equal_application_of_state_support_policies_provision_article"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art10_solicitation_of_opinions_in_rulemaking_states"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art10_solicitation_of_opinions_in_rulemaking_established_iff"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art10_solicitation_of_opinions_in_rulemaking_negated_iff"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art10_solicitation_of_opinions_in_rulemaking_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art10_solicitation_of_opinions_in_rulemaking_provision_article"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art10_publication_of_normative_documents_and_judgments_states"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art10_publication_of_normative_documents_and_judgments_established_iff"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art10_publication_of_normative_documents_and_judgments_negated_iff"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art10_publication_of_normative_documents_and_judgments_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art10_publication_of_normative_documents_and_judgments_provision_article"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art13_special_economic_areas_and_pilot_policy_measures_states"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art13_special_economic_areas_and_pilot_policy_measures_established_iff"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art13_special_economic_areas_and_pilot_policy_measures_negated_iff"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art13_special_economic_areas_and_pilot_policy_measures_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art13_special_economic_areas_and_pilot_policy_measures_provision_article"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art14_preferential_treatment_authorisation_states"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art14_preferential_treatment_authorisation_established_iff"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art14_preferential_treatment_authorisation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art14_preferential_treatment_authorisation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_055",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations",
+    "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagementFoundations.art14_preferential_treatment_authorisation_provision_article"
+  }
+]
