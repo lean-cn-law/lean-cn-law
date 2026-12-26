@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.Interpretation
 import CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommission
@@ -41,7 +42,7 @@ def inScope (scope result : FactStatus) : FactStatus :=
 /-- 第 1 条：立法目的五要件（确立地位、明确职责、保证货币政策、完善宏观调控体系、维护金融稳定）。 -/
 @[legal_model] def legislativePurpose :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 1) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 1) "1"
         "为了确立中国人民银行的地位，明确其职责，保证国家货币政策的正确制定和执行，建立和完善中央银行宏观调控体系，维护金融稳定，制定本法。"
      methods := [.literal, .purposive]
      conclusion := "五项目标共同构成全法目的解释基准，任一要件缺失不能认定完整契合全部立法目的。"
@@ -65,10 +66,10 @@ theorem art1_purpose_all_elements (s d p m f : FactStatus) :
 @[legal_model] def centralBankMandate :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus →
       FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 2) "2"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 2) "2"
         "中国人民银行在国务院领导下，制定和执行货币政策，防范和化解金融风险，维护金融稳定。"
      methods := [.literal]
-     supporting := [⟨.inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 2) "1"
+     supporting := [⟨.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 2) "1"
         "中国人民银行是中华人民共和国的中央银行。", .relatedProvision, "第 2 条第 1 款确立中央银行地位。"⟩]
      conclusion := "第一款确立央行身份；第二款要求在国务院领导下同时具备制定执行货币政策、防范化解金融风险与维护金融稳定三项职能导向。"
      scopeNote := "仅核对法定职能框架，不替代具体货币政策审批（第 5 条）或检查权限（第 32–34 条）。"
@@ -90,7 +91,7 @@ theorem art2_mandate_requires_state_council_leadership (p m r s : FactStatus) :
 返回 `(币值稳定目标是否成立, 完整货币政策目标是否成立)`。 -/
 @[legal_model] def monetaryPolicyObjective :
     LegalModel (FactStatus → FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 3) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 3) "1"
         "货币政策目标是保持货币币值的稳定，并以此促进经济增长。"
      methods := [.literal, .purposive]
      conclusion := "保持货币币值稳定为首要前提，“并以此”表明促进经济增长须建立在币值稳定之上，不能以牺牲币值稳定单方面宣称符合法定目标。"
@@ -123,8 +124,8 @@ theorem art3_stability_prerequisite_for_goal (g : FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def enumeratedDuties : LegalModel (List PBOCDuty) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 4) "1"
-        "中国人民银行履行下列职责：（一）发布与履行其职责有关的命令和规章；（二）依法制定和执行货币政策；（三）发行人民币，管理人民币流通；（四）监督管理银行间同业拆借市场和银行间债券市场；（五）实施外汇管理，监督管理银行间外汇市场；（六）监督管理黄金市场；（七）持有、管理、经营国家外汇储备、黄金储备；（八）经理国库；（九）维护支付、清算系统的正常运行；（十）指导、部署金融业反洗钱工作，负责反洗钱的资金监测；（十一）负责金融业的统计、调查、分析和预测；（十二）作为国家的中央银行，从事有关的国际金融活动；（十三）国务院规定的其他职责。"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 4) "1"
+        "中国人民银行履行下列职责：\n（一）发布与履行其职责有关的命令和规章；\n（二）依法制定和执行货币政策；\n（三）发行人民币，管理人民币流通；\n（四）监督管理银行间同业拆借市场和银行间债券市场；\n（五）实施外汇管理，监督管理银行间外汇市场；\n（六）监督管理黄金市场；\n（七）持有、管理、经营国家外汇储备、黄金储备；\n（八）经理国库；\n（九）维护支付、清算系统的正常运行；\n（十）指导、部署金融业反洗钱工作，负责反洗钱的资金监测；\n（十一）负责金融业的统计、调查、分析和预测；\n（十二）作为国家的中央银行，从事有关的国际金融活动；\n（十三）国务院规定的其他职责。"
      methods := [.literal]
      conclusion := "第 4 条第 1 款前十二项为明列职责，第十三项为经国务院明确规定的兜底职责。"
      scopeNote := "仅列明第 4 条第 1 款职责清单，具体业务权限与禁令受第四章、第五章约束。" },
@@ -161,7 +162,7 @@ theorem art3_stability_prerequisite_for_goal (g : FactStatus) :
 返回 `(该项职责是否具备法定依据, 第 2 款金融业务活动是否合宪合法)`。 -/
 @[legal_model] def dutyAndChapter4Business :
     LegalModel (PBOCDuty → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 4) "2"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 4) "2"
         "中国人民银行为执行货币政策，可以依照本法第四章的有关规定从事金融业务活动。"
      methods := [.literal, .systematic]
      supporting := [⟨enumeratedDuties.reading.source, .relatedProvision, "结合第 4 条第 1 款区分直接法定职责与国务院另行规定职责。"⟩]
@@ -186,7 +187,7 @@ theorem art4_residual_duty_requires_state_council (sc m c : FactStatus) :
 /-- 第 6 条：中国人民银行向全国人民代表大会常务委员会提出工作报告义务。 -/
 @[legal_model] def npcscWorkReportDuty :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 6) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 6) "1"
         "中国人民银行应当向全国人民代表大会常务委员会提出有关货币政策情况和金融业运行情况的工作报告。"
      methods := [.literal]
      conclusion := "向全国人大常委会提交的工作报告须同时涵盖货币政策情况与金融业运行情况，缺任一项均未完整履职。"
@@ -212,7 +213,7 @@ theorem art6_report_requires_both_topics (t m f : FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def prohibitedInterferers : LegalModel (List ExternalInterferer) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 7) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 7) "1"
         "中国人民银行在国务院领导下依法独立执行货币政策，履行职责，开展业务，不受地方政府、各级政府部门、社会团体和个人的干涉。"
      methods := [.literal]
      conclusion := "地方政府、各级政府部门、社会团体与个人四类主体均不得干涉中国人民银行依法独立履职。"
@@ -238,7 +239,7 @@ theorem art6_report_requires_both_topics (t m f : FactStatus) :
 返回 `(是否处于国务院依法领导框架下, 外部主体干预行为是否构成第 7 条禁止的干涉)`。 -/
 @[legal_model] def independenceGuarantee :
     LegalModel (FactStatus → (ExternalInterferer → FactStatus) → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 7) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 7) "1"
         "中国人民银行在国务院领导下依法独立执行货币政策，履行职责，开展业务，不受地方政府、各级政府部门、社会团体和个人的干涉。"
      methods := [.literal]
      conclusion := "四类外部主体中任一主体实施干涉即违反第 7 条；国务院的法定领导不归入上述外部干涉。"
@@ -269,7 +270,7 @@ theorem art7_any_external_interference_prohibited (sc : FactStatus)
 
 /-- 第 8 条：中国人民银行资本的完全国家出资与国家所有规则。 -/
 @[legal_model] def stateCapitalOwnership : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 8) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 8) "1"
         "中国人民银行的全部资本由国家出资，属于国家所有。"
      methods := [.literal]
      conclusion := "全部资本须同时满足国家出资与国家所有两项权属要件，排斥非国家资本入股。"
@@ -287,7 +288,7 @@ theorem art8_capital_state_owned_iff (f o : FactStatus) :
 /-- 第 9 条：国务院建立金融监督管理协调机制并规定具体办法。 -/
 @[legal_model] def coordinationMechanismAuthority :
     LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 9) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 9) "1"
         "国务院建立金融监督管理协调机制，具体办法由国务院规定。"
      methods := [.literal]
      conclusion := "金融监管协调机制的设立权与具体办法制定权均归属于国务院。"
@@ -306,7 +307,7 @@ theorem art9_coordination_requires_state_council (e r : FactStatus) :
 
 /-- 第 10 条第 1 款：行长职数唯一性（行长一人）与副行长设置（若干人）。 -/
 @[legal_model] def leadershipComposition : LegalModel (Option Nat → Option Nat → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 10) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 10) "1"
         "中国人民银行设行长一人，副行长若干人。"
      methods := [.literal]
      conclusion := "行长职数严格为 1 人（0 人或 2 人以上均不符合）；副行长人数为若干人，至少设 1 人即不违背“若干人”文义。"
@@ -332,7 +333,7 @@ theorem art10_single_governor_boundary (g d : Nat) :
 @[legal_model] def governorAndDeputyAppointment :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus →
       FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 10) "2"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 10) "2"
         "中国人民银行行长的人选，根据国务院总理的提名，由全国人民代表大会决定；全国人民代表大会闭会期间，由全国人民代表大会常务委员会决定，由中华人民共和国主席任免。中国人民银行副行长由国务院总理任免。"
      methods := [.literal]
      conclusion := "行长须经总理提名、按全国人大是否闭会分别由全国人大或全国人大常委会决定，再由国家主席任免；全国人大开会期间不得以常委会决定替代。副行长由国务院总理任免。"
@@ -362,7 +363,7 @@ theorem art10_governor_requires_president_and_premier (s n c d : FactStatus) :
 /-- 第 11 条：行长负责制与副行长协助分工。 -/
 @[legal_model] def governorResponsibilitySystem :
     LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 11) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 11) "1"
         "中国人民银行实行行长负责制。行长领导中国人民银行的工作，副行长协助行长工作。"
      methods := [.literal]
      conclusion := "内部治理实行行长负责制，行长行使全面领导职责，副行长处于协助地位。"
@@ -380,10 +381,10 @@ theorem art11_responsibility_iff (l a : FactStatus) :
 /-- 第 12 条：货币政策委员会的设立、国务院规定与全国人大常委会备案、宏观调控作用。 -/
 @[legal_model] def monetaryPolicyCommitteeSetup :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 12) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 12) "1"
         "中国人民银行设立货币政策委员会。货币政策委员会的职责、组成和工作程序，由国务院规定，报全国人民代表大会常务委员会备案。"
      methods := [.literal]
-     supporting := [⟨.inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 12) "2"
+     supporting := [⟨.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 12) "2"
         "中国人民银行货币政策委员会应当在国家宏观调控、货币政策制定和调整中，发挥重要作用。", .relatedProvision, "第 12 条第 2 款规定委员会的法定职能定位。"⟩]
      conclusion := "委员会职责、组成和工作程序须由国务院规定，且须报全国人大常委会备案；同时确认设立与法定作用发挥。"
      scopeNote := "仅核第 12 条组织设立与备案要求，不直接列举国务院条例中的具体委员席位。"
@@ -403,10 +404,10 @@ theorem art12_committee_requires_sc_rules_and_npcsc_filing (e r f p : FactStatus
 返回 `(设立与统一管理是否合规, 分支机构具体履职是否具授权依据)`。 -/
 @[legal_model] def branchAuthority :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 13) "2"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 13) "2"
         "中国人民银行的分支机构根据中国人民银行的授权，维护本辖区的金融稳定，承办有关业务。"
      methods := [.literal]
-     supporting := [⟨.inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 13) "1"
+     supporting := [⟨.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 13) "1"
         "中国人民银行根据履行职责的需要设立分支机构，作为中国人民银行的派出机构。中国人民银行对分支机构实行统一领导和管理。", .relatedProvision, "第 13 条第 1 款界定派出机构属性与统一领导。"⟩]
      conclusion := "分支机构系央行派出机构，实行统一领导管理；其维护本辖区金融稳定及承办业务须在总行明确授权及本辖区范围内进行。"
      scopeNote := "分支机构越权或跨辖区履职不能由第 13 条授权成立。"
@@ -433,7 +434,7 @@ theorem art13_branch_cannot_act_without_authorization (u j b : FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def prohibitedConcurrentEntities : LegalModel (List ProhibitedConcurrentEntity) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 14) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 14) "1"
         "中国人民银行的行长、副行长及其他工作人员应当恪尽职守，不得滥用职权、徇私舞弊，不得在任何金融机构、企业、基金会兼职。"
      methods := [.literal]
      conclusion := "央行工作人员禁止在任何金融机构、企业或基金会兼职；本法明确将基金会与金融机构、企业并列禁止。"
@@ -453,7 +454,7 @@ theorem art13_branch_cannot_act_without_authorization (u j b : FactStatus) :
 @[legal_model] def staffIntegrityAndMoonlighting :
     LegalModel (FactStatus → FactStatus → FactStatus →
       (ProhibitedConcurrentEntity → FactStatus) → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 14) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 14) "1"
         "中国人民银行的行长、副行长及其他工作人员应当恪尽职守，不得滥用职权、徇私舞弊，不得在任何金融机构、企业、基金会兼职。"
      methods := [.literal]
      conclusion := "行长、副行长及其他工作人员滥用职权或徇私舞弊即违反职务廉洁禁令；在金融机构、企业、基金会任一类实体兼职即违反兼职禁令。"
@@ -493,7 +494,7 @@ theorem art14_concurrent_breach_iff (a f : FactStatus)
 /-- 第 15 条：央行工作人员保守国家秘密与履职相关金融机构及当事人秘密的双轨保密义务。 -/
 @[legal_model] def staffSecrecyObligation :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 15) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 15) "1"
         "中国人民银行的行长、副行长及其他工作人员，应当依法保守国家秘密，并有责任为与履行其职责有关的金融机构及当事人保守秘密。"
      methods := [.literal]
      conclusion := "工作人员同时负有保守国家秘密和保守履职相关金融机构及当事人秘密两项义务，缺一即未满足保密义务。"
@@ -521,7 +522,7 @@ theorem art15_secrecy_requires_both (s c : FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def bankingEntityKinds : LegalModel (List BankingEntityKind) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 52) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 52) "1"
         "本法所称银行业金融机构，是指在中华人民共和国境内设立的商业银行、城市信用合作社、农村信用合作社等吸收公众存款的金融机构以及政策性银行。"
      methods := [.literal]
      conclusion := "境内设立的商业银行、城市信用合作社、农村信用合作社、其他吸收公众存款的金融机构及政策性银行均属本法所称银行业金融机构。"
@@ -549,7 +550,7 @@ theorem art15_secrecy_requires_both (s c : FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def extendedFinancialEntityKinds : LegalModel (List ExtendedFinancialEntityKind) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 52) "2"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 52) "2"
         "在中华人民共和国境内设立的金融资产管理公司、信托投资公司、财务公司、金融租赁公司以及经国务院银行业监督管理机构批准设立的其他金融机构，适用本法对银行业金融机构的规定。"
      methods := [.literal]
      conclusion := "境内设立的金融资产管理公司、信托投资公司、财务公司、金融租赁公司及经国务院银行业监管机构批准设立的其他金融机构，准用本法关于银行业金融机构的规定。"
@@ -572,7 +573,7 @@ theorem art15_secrecy_requires_both (s c : FactStatus) :
 @[legal_model] def art52Coverage :
     LegalModel (FactStatus → Sum BankingEntityKind ExtendedFinancialEntityKind →
       FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 52) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 52) "1"
         "本法所称银行业金融机构，是指在中华人民共和国境内设立的商业银行、城市信用合作社、农村信用合作社等吸收公众存款的金融机构以及政策性银行。"
      methods := [.literal, .systematic]
      supporting := [⟨extendedFinancialEntityKinds.reading.source, .relatedProvision, "第 52 条第 2 款扩展准用范围。"⟩]
@@ -605,7 +606,7 @@ theorem art52_domestic_required (k : Sum BankingEntityKind ExtendedFinancialEnti
 - 分量 1：按 1995 年原法公布施行日（`19950318`）文本字面判断；
 - 分量 2：按 2003 年修正决定明示施行日（`20040201`）对修正新增/修改条款的生效判断。 -/
 @[legal_model] def art53EffectiveDateContrast : LegalModel (Nat → Bool × Bool) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 53) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 53) "1"
         "本法自公布之日起施行。"
      methods := [.literal, .historical]
      conclusion := "2003 年修正文本末条保留 1995 年 3 月 18 日原法“自公布之日起施行”字句，而 2003 年 12 月 27 日修正决定规定自 2004 年 2 月 1 日起施行；对 2003 年新增或修改条款，机械套用第 53 条原公布日会产生溯及错判。"
@@ -631,5 +632,526 @@ example : (art53EffectiveDateContrast.expected 20031227) = (true, false) ∧
 
 example : art4DutyStateCouncilRef.referent .otherStateCouncilDuties =
     some (.organization stateCouncilOrgId) := by decide
+
+/-! ## 逐条机器核验投影（第1–4、6–15、52–53条） -/
+
+@[legal_model, legal_non_action] inductive PbocGovNormClause where
+  | art1p1Purpose
+  | art2p1CentralBankDef
+  | art2p2MandateDuty
+  | art3p1MonetaryGoal
+  | art4p1DutiesLead
+  | art4p2FinancialBusiness
+  | art6p1NpcscReport
+  | art7p1IndependenceRight
+  | art8p1StateCapital
+  | art9p1CoordinationMech
+  | art10p1LeadershipPosts
+  | art10p2AppointmentProc
+  | art11p1GovernorSystem
+  | art12p1CommitteeSetup
+  | art12p2CommitteeRole
+  | art13p1BranchEstablish
+  | art13p2BranchMandate
+  | art14p1DiligenceDuty
+  | art14p1NoAbuseBan
+  | art14p1NoMoonlightingBan
+  | art15p1SubjectPrefix
+  | art15p1StateSecretDuty
+  | art15p1ClientSecretDuty
+  | art52p1ScopePrefix
+  | art52p1BankingEntityDef
+  | art52p2ExtendedEntities
+  | art53p1Commencement
+  deriving DecidableEq, Repr
+
+@[legal_model] def pbocGovArt1p1Model : LegalModel (List PbocGovNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 1) "1"
+    "为了确立中国人民银行的地位，明确其职责，保证国家货币政策的正确制定和执行，建立和完善中央银行宏观调控体系，维护金融稳定，制定本法。").literalModel
+    "第1条确立中国人民银行法立法目的。"
+    "仅核对第1条第1款。"
+    [.art1p1Purpose]
+
+@[legal_model] def pbocGovArt1p1Mapping : LegalModel.EnumerationMapping pbocGovArt1p1Model :=
+  pbocGovArt1p1Model.mapSingleExplicit
+    "为了确立中国人民银行的地位，明确其职责，保证国家货币政策的正确制定和执行，建立和完善中央银行宏观调控体系，维护金融稳定，制定本法"
+    [.art1p1Purpose]
+
+@[norm_projection] def pbocGovArt1p1Projection : LegalModel.EnumerationProjection pbocGovArt1p1Model :=
+  pbocGovArt1p1Mapping.statement .purpose "国家"
+    (decode := pbocGovArt1p1Mapping.decodeExact
+      "制定本法以确立中国人民银行的地位，明确其职责，保证国家货币政策的正确制定和执行，建立和完善中央银行宏观调控体系，维护金融稳定"
+      "为了确立中国人民银行的地位，明确其职责，保证国家货币政策的正确制定和执行，建立和完善中央银行宏观调控体系，维护金融稳定，制定本法")
+
+@[legal_model] def pbocGovArt2p1Model : LegalModel (List PbocGovNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 2) "1"
+    "中国人民银行是中华人民共和国的中央银行。").literalModel
+    "第2条第1款确立中国人民银行中央银行地位。"
+    "仅核对第2条第1款。"
+    [.art2p1CentralBankDef]
+
+@[legal_model] def pbocGovArt2p1Mapping : LegalModel.EnumerationMapping pbocGovArt2p1Model :=
+  pbocGovArt2p1Model.mapSingleExplicit "中国人民银行是中华人民共和国的中央银行" [.art2p1CentralBankDef]
+
+@[norm_projection] def pbocGovArt2p1Projection : LegalModel.EnumerationProjection pbocGovArt2p1Model :=
+  pbocGovArt2p1Mapping.statement .composition "中国人民银行"
+    (decode := pbocGovArt2p1Mapping.decodeExact
+      "是中华人民共和国的中央银行"
+      "中国人民银行是中华人民共和国的中央银行")
+
+@[legal_model] def pbocGovArt2p2Model : LegalModel (List PbocGovNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 2) "2"
+    "中国人民银行在国务院领导下，制定和执行货币政策，防范和化解金融风险，维护金融稳定。").literalModel
+    "第2条第2款规定央行在国务院领导下的核心职责。"
+    "仅核对第2条第2款。"
+    [.art2p2MandateDuty]
+
+@[legal_model] def pbocGovArt2p2Mapping : LegalModel.EnumerationMapping pbocGovArt2p2Model :=
+  pbocGovArt2p2Model.mapSingleExplicit
+    "中国人民银行在国务院领导下，制定和执行货币政策，防范和化解金融风险，维护金融稳定"
+    [.art2p2MandateDuty]
+
+@[norm_projection] def pbocGovArt2p2Projection : LegalModel.EnumerationProjection pbocGovArt2p2Model :=
+  pbocGovArt2p2Mapping.statement .duty "中国人民银行"
+    (decode := pbocGovArt2p2Mapping.decodeExact
+      "在国务院领导下，制定和执行货币政策，防范和化解金融风险，维护金融稳定"
+      "中国人民银行在国务院领导下，制定和执行货币政策，防范和化解金融风险，维护金融稳定")
+
+@[legal_model] def pbocGovArt3p1Model : LegalModel (List PbocGovNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 3) "1"
+    "货币政策目标是保持货币币值的稳定，并以此促进经济增长。").literalModel
+    "第3条确立货币政策目标。"
+    "仅核对第3条第1款。"
+    [.art3p1MonetaryGoal]
+
+@[legal_model] def pbocGovArt3p1Mapping : LegalModel.EnumerationMapping pbocGovArt3p1Model :=
+  pbocGovArt3p1Model.mapSingleExplicit "货币政策目标是保持货币币值的稳定，并以此促进经济增长" [.art3p1MonetaryGoal]
+
+@[norm_projection] def pbocGovArt3p1Projection : LegalModel.EnumerationProjection pbocGovArt3p1Model :=
+  pbocGovArt3p1Mapping.statement .purpose "中国人民银行"
+    (decode := pbocGovArt3p1Mapping.decodeExact
+      "货币政策目标是保持货币币值的稳定，并以此促进经济增长"
+      "货币政策目标是保持货币币值的稳定，并以此促进经济增长")
+
+-- 第4条第1款：上游 `i_4[0]` 截断分项（一）至（十三）原文，仅投影统领句并补全整款统领句映射。
+@[legal_model] def pbocGovArt4p1LeadFullModel : LegalModel (List PbocGovNormClause) :=
+  enumeratedDuties.reading.source.literalModel
+    "第4条第1款统领句逐字补齐映射（与十三项列举映射合并实现整款无漏项）。"
+    "仅补全整款统领句跨度。"
+    [.art4p1DutiesLead]
+
+@[legal_model] def pbocGovArt4p1LeadFullMapping : LegalModel.EnumerationMapping pbocGovArt4p1LeadFullModel :=
+  pbocGovArt4p1LeadFullModel.mapSingleExplicit "中国人民银行履行下列职责：" [.art4p1DutiesLead]
+
+@[legal_model] def pbocGovArt4p1LeadModel : LegalModel (List PbocGovNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 4) "1"
+    "中国人民银行履行下列职责：").literalModel
+    "第4条第1款统领句规定中国人民银行十三项法定职责。"
+    "仅核对第4条第1款上游统领句记录。"
+    [.art4p1DutiesLead]
+
+@[legal_model] def pbocGovArt4p1LeadMapping : LegalModel.EnumerationMapping pbocGovArt4p1LeadModel :=
+  pbocGovArt4p1LeadModel.mapSingleExplicit "中国人民银行履行下列职责：" [.art4p1DutiesLead]
+
+@[norm_projection] def pbocGovArt4p1LeadProjection : LegalModel.EnumerationProjection pbocGovArt4p1LeadModel :=
+  pbocGovArt4p1LeadMapping.statement .authority "中国人民银行"
+    (decode := pbocGovArt4p1LeadMapping.decodeExact
+      "履行下列职责：发布与履行其职责有关的命令和规章；依法制定和执行货币政策；发行人民币，管理人民币流通；监督管理银行间同业拆借市场和银行间债券市场；实施外汇管理，监督管理银行间外汇市场；监督管理黄金市场；持有、管理、经营国家外汇储备、黄金储备；经理国库；维护支付、清算系统的正常运行；指导、部署金融业反洗钱工作，负责反洗钱的资金监测；负责金融业的统计、调查、分析和预测；作为国家的中央银行，从事有关的国际金融活动；国务院规定的其他职责"
+      "中国人民银行履行下列职责：")
+
+@[legal_model] def pbocGovArt4p2Model : LegalModel (List PbocGovNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 4) "2"
+    "中国人民银行为执行货币政策，可以依照本法第四章的有关规定从事金融业务活动。").literalModel
+    "第4条第2款授权央行依第四章从事金融业务活动。"
+    "仅核对第4条第2款。"
+    [.art4p2FinancialBusiness]
+
+@[legal_model] def pbocGovArt4p2Mapping : LegalModel.EnumerationMapping pbocGovArt4p2Model :=
+  pbocGovArt4p2Model.mapSingleExplicit
+    "中国人民银行为执行货币政策，可以依照本法第四章的有关规定从事金融业务活动"
+    [.art4p2FinancialBusiness]
+
+@[norm_projection] def pbocGovArt4p2Projection : LegalModel.EnumerationProjection pbocGovArt4p2Model :=
+  pbocGovArt4p2Mapping.statement .permission "中国人民银行"
+    (decode := pbocGovArt4p2Mapping.decodeExact
+      "为执行货币政策，可以依照本法第四章的有关规定从事金融业务活动"
+      "中国人民银行为执行货币政策，可以依照本法第四章的有关规定从事金融业务活动")
+    (prerequisites := ["为执行货币政策"])
+
+@[legal_model] def pbocGovArt6p1Model : LegalModel (List PbocGovNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 6) "1"
+    "中国人民银行应当向全国人民代表大会常务委员会提出有关货币政策情况和金融业运行情况的工作报告。").literalModel
+    "第6条规定向全国人大常委会提出工作报告义务。"
+    "仅核对第6条第1款。"
+    [.art6p1NpcscReport]
+
+@[legal_model] def pbocGovArt6p1Mapping : LegalModel.EnumerationMapping pbocGovArt6p1Model :=
+  pbocGovArt6p1Model.mapSingleExplicit
+    "中国人民银行应当向全国人民代表大会常务委员会提出有关货币政策情况和金融业运行情况的工作报告"
+    [.art6p1NpcscReport]
+
+@[norm_projection] def pbocGovArt6p1Projection : LegalModel.EnumerationProjection pbocGovArt6p1Model :=
+  pbocGovArt6p1Mapping.statement .duty "中国人民银行"
+    (decode := pbocGovArt6p1Mapping.decodeExact
+      "向全国人民代表大会常务委员会提出有关货币政策情况和金融业运行情况的工作报告"
+      "中国人民银行应当向全国人民代表大会常务委员会提出有关货币政策情况和金融业运行情况的工作报告")
+
+@[legal_model] def pbocGovArt7p1Model : LegalModel (List PbocGovNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 7) "1"
+    "中国人民银行在国务院领导下依法独立执行货币政策，履行职责，开展业务，不受地方政府、各级政府部门、社会团体和个人的干涉。").literalModel
+    "第7条确立央行依法独立履职不受干涉权利。"
+    "仅核对第7条第1款。"
+    [.art7p1IndependenceRight]
+
+@[legal_model] def pbocGovArt7p1Mapping : LegalModel.EnumerationMapping pbocGovArt7p1Model :=
+  pbocGovArt7p1Model.mapSingleExplicit
+    "中国人民银行在国务院领导下依法独立执行货币政策，履行职责，开展业务，不受地方政府、各级政府部门、社会团体和个人的干涉"
+    [.art7p1IndependenceRight]
+
+@[norm_projection] def pbocGovArt7p1Projection : LegalModel.EnumerationProjection pbocGovArt7p1Model :=
+  pbocGovArt7p1Mapping.statement .right "中国人民银行"
+    (decode := pbocGovArt7p1Mapping.decodeExact
+      "在国务院领导下依法独立执行货币政策，履行职责，开展业务，不受地方政府、各级政府部门、社会团体和个人的干涉"
+      "中国人民银行在国务院领导下依法独立执行货币政策，履行职责，开展业务，不受地方政府、各级政府部门、社会团体和个人的干涉")
+
+@[legal_model] def pbocGovArt8p1Model : LegalModel (List PbocGovNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 8) "1"
+    "中国人民银行的全部资本由国家出资，属于国家所有。").literalModel
+    "第8条规定央行全部资本由国家出资并属于国家所有。"
+    "仅核对第8条第1款。"
+    [.art8p1StateCapital]
+
+@[legal_model] def pbocGovArt8p1Mapping : LegalModel.EnumerationMapping pbocGovArt8p1Model :=
+  pbocGovArt8p1Model.mapSingleExplicit "中国人民银行的全部资本由国家出资，属于国家所有" [.art8p1StateCapital]
+
+@[norm_projection] def pbocGovArt8p1Projection : LegalModel.EnumerationProjection pbocGovArt8p1Model :=
+  pbocGovArt8p1Mapping.statement .other "国家"
+    (decode := pbocGovArt8p1Mapping.decodeExact
+      "中国人民银行的全部资本由国家出资，属于国家所有"
+      "中国人民银行的全部资本由国家出资，属于国家所有")
+
+@[legal_model] def pbocGovArt9p1Model : LegalModel (List PbocGovNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 9) "1"
+    "国务院建立金融监督管理协调机制，具体办法由国务院规定。").literalModel
+    "第9条规定国务院建立金融监督管理协调机制并规定具体办法。"
+    "仅核对第9条第1款。"
+    [.art9p1CoordinationMech]
+
+@[legal_model] def pbocGovArt9p1Mapping : LegalModel.EnumerationMapping pbocGovArt9p1Model :=
+  pbocGovArt9p1Model.mapSingleExplicit "国务院建立金融监督管理协调机制，具体办法由国务院规定" [.art9p1CoordinationMech]
+
+@[norm_projection] def pbocGovArt9p1Projection : LegalModel.EnumerationProjection pbocGovArt9p1Model :=
+  pbocGovArt9p1Mapping.statement .duty "国务院"
+    (decode := pbocGovArt9p1Mapping.decodeExact
+      "建立金融监督管理协调机制，具体办法由国务院规定"
+      "国务院建立金融监督管理协调机制，具体办法由国务院规定")
+
+@[legal_model] def pbocGovArt10p1Model : LegalModel (List PbocGovNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 10) "1"
+    "中国人民银行设行长一人，副行长若干人。").literalModel
+    "第10条第1款规定央行行长及副行长职数配置。"
+    "仅核对第10条第1款。"
+    [.art10p1LeadershipPosts]
+
+@[legal_model] def pbocGovArt10p1Mapping : LegalModel.EnumerationMapping pbocGovArt10p1Model :=
+  pbocGovArt10p1Model.mapSingleExplicit "中国人民银行设行长一人，副行长若干人" [.art10p1LeadershipPosts]
+
+@[norm_projection] def pbocGovArt10p1Projection : LegalModel.EnumerationProjection pbocGovArt10p1Model :=
+  pbocGovArt10p1Mapping.statement .other "中国人民银行"
+    (decode := pbocGovArt10p1Mapping.decodeExact
+      "设行长一人，副行长若干人"
+      "中国人民银行设行长一人，副行长若干人")
+
+@[legal_model] def pbocGovArt10p2Model : LegalModel (List PbocGovNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 10) "2"
+    "中国人民银行行长的人选，根据国务院总理的提名，由全国人民代表大会决定；全国人民代表大会闭会期间，由全国人民代表大会常务委员会决定，由中华人民共和国主席任免。中国人民银行副行长由国务院总理任免。").literalModel
+    "第10条第2款规定行长与副行长的任免程序。"
+    "仅核对第10条第2款。"
+    [.art10p2AppointmentProc]
+
+@[legal_model] def pbocGovArt10p2Mapping : LegalModel.EnumerationMapping pbocGovArt10p2Model :=
+  pbocGovArt10p2Model.mapSingleExplicit
+    "中国人民银行行长的人选，根据国务院总理的提名，由全国人民代表大会决定；全国人民代表大会闭会期间，由全国人民代表大会常务委员会决定，由中华人民共和国主席任免。中国人民银行副行长由国务院总理任免"
+    [.art10p2AppointmentProc]
+
+@[norm_projection] def pbocGovArt10p2Projection : LegalModel.EnumerationProjection pbocGovArt10p2Model :=
+  pbocGovArt10p2Mapping.statement .procedure "全国人民代表大会、全国人民代表大会常务委员会、中华人民共和国主席、国务院总理"
+    (decode := pbocGovArt10p2Mapping.decodeExact
+      "中国人民银行行长的人选，根据国务院总理的提名，由全国人民代表大会决定；全国人民代表大会闭会期间，由全国人民代表大会常务委员会决定，由中华人民共和国主席任免。中国人民银行副行长由国务院总理任免"
+      "中国人民银行行长的人选，根据国务院总理的提名，由全国人民代表大会决定；全国人民代表大会闭会期间，由全国人民代表大会常务委员会决定，由中华人民共和国主席任免。中国人民银行副行长由国务院总理任免")
+
+@[legal_model] def pbocGovArt11p1Model : LegalModel (List PbocGovNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 11) "1"
+    "中国人民银行实行行长负责制。行长领导中国人民银行的工作，副行长协助行长工作。").literalModel
+    "第11条规定行长负责制与副行长协助。"
+    "仅核对第11条第1款。"
+    [.art11p1GovernorSystem]
+
+@[legal_model] def pbocGovArt11p1Mapping : LegalModel.EnumerationMapping pbocGovArt11p1Model :=
+  pbocGovArt11p1Model.mapSingleExplicit
+    "中国人民银行实行行长负责制。行长领导中国人民银行的工作，副行长协助行长工作"
+    [.art11p1GovernorSystem]
+
+@[norm_projection] def pbocGovArt11p1Projection : LegalModel.EnumerationProjection pbocGovArt11p1Model :=
+  pbocGovArt11p1Mapping.statement .other "中国人民银行"
+    (decode := pbocGovArt11p1Mapping.decodeExact
+      "实行行长负责制。行长领导中国人民银行的工作，副行长协助行长工作"
+      "中国人民银行实行行长负责制。行长领导中国人民银行的工作，副行长协助行长工作")
+
+@[legal_model] def pbocGovArt12p1Model : LegalModel (List PbocGovNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 12) "1"
+    "中国人民银行设立货币政策委员会。货币政策委员会的职责、组成和工作程序，由国务院规定，报全国人民代表大会常务委员会备案。").literalModel
+    "第12条第1款规定货币政策委员会设立、国务院规定与全国人大常委会备案。"
+    "仅核对第12条第1款。"
+    [.art12p1CommitteeSetup]
+
+@[legal_model] def pbocGovArt12p1Mapping : LegalModel.EnumerationMapping pbocGovArt12p1Model :=
+  pbocGovArt12p1Model.mapSingleExplicit
+    "中国人民银行设立货币政策委员会。货币政策委员会的职责、组成和工作程序，由国务院规定，报全国人民代表大会常务委员会备案"
+    [.art12p1CommitteeSetup]
+
+@[norm_projection] def pbocGovArt12p1Projection : LegalModel.EnumerationProjection pbocGovArt12p1Model :=
+  pbocGovArt12p1Mapping.statement .procedure "中国人民银行、国务院、全国人民代表大会常务委员会"
+    (decode := pbocGovArt12p1Mapping.decodeExact
+      "中国人民银行设立货币政策委员会。货币政策委员会的职责、组成和工作程序，由国务院规定，报全国人民代表大会常务委员会备案"
+      "中国人民银行设立货币政策委员会。货币政策委员会的职责、组成和工作程序，由国务院规定，报全国人民代表大会常务委员会备案")
+
+@[legal_model] def pbocGovArt12p2Model : LegalModel (List PbocGovNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 12) "2"
+    "中国人民银行货币政策委员会应当在国家宏观调控、货币政策制定和调整中，发挥重要作用。").literalModel
+    "第12条第2款规定货币政策委员会的法定作用。"
+    "仅核对第12条第2款。"
+    [.art12p2CommitteeRole]
+
+@[legal_model] def pbocGovArt12p2Mapping : LegalModel.EnumerationMapping pbocGovArt12p2Model :=
+  pbocGovArt12p2Model.mapSingleExplicit
+    "中国人民银行货币政策委员会应当在国家宏观调控、货币政策制定和调整中，发挥重要作用"
+    [.art12p2CommitteeRole]
+
+@[norm_projection] def pbocGovArt12p2Projection : LegalModel.EnumerationProjection pbocGovArt12p2Model :=
+  pbocGovArt12p2Mapping.statement .duty "中国人民银行货币政策委员会"
+    (decode := pbocGovArt12p2Mapping.decodeExact
+      "在国家宏观调控、货币政策制定和调整中，发挥重要作用"
+      "中国人民银行货币政策委员会应当在国家宏观调控、货币政策制定和调整中，发挥重要作用")
+
+-- 说明：条文“作为中国人民银行的派出机构”中的“作为”系属词，中国人民银行为设立并统一领导分支机构的积极主体，上游记录忠实。
+@[legal_model] def pbocGovArt13p1Model : LegalModel (List PbocGovNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 13) "1"
+    "中国人民银行根据履行职责的需要设立分支机构，作为中国人民银行的派出机构。中国人民银行对分支机构实行统一领导和管理。").literalModel
+    "第13条第1款规定分支机构设立与统一领导管理。"
+    "仅核对第13条第1款。"
+    [.art13p1BranchEstablish]
+
+@[legal_model] def pbocGovArt13p1Mapping : LegalModel.EnumerationMapping pbocGovArt13p1Model :=
+  pbocGovArt13p1Model.mapSingleExplicit
+    "中国人民银行根据履行职责的需要设立分支机构，作为中国人民银行的派出机构。中国人民银行对分支机构实行统一领导和管理"
+    [.art13p1BranchEstablish]
+
+@[norm_projection] def pbocGovArt13p1Projection : LegalModel.EnumerationProjection pbocGovArt13p1Model :=
+  pbocGovArt13p1Mapping.statement .authority "中国人民银行"
+    (decode := pbocGovArt13p1Mapping.decodeExact
+      "根据履行职责的需要设立分支机构，作为派出机构，并对分支机构实行统一领导和管理"
+      "中国人民银行根据履行职责的需要设立分支机构，作为中国人民银行的派出机构。中国人民银行对分支机构实行统一领导和管理")
+    (prerequisites := ["根据履行职责的需要"])
+
+@[legal_model] def pbocGovArt13p2Model : LegalModel (List PbocGovNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 13) "2"
+    "中国人民银行的分支机构根据中国人民银行的授权，维护本辖区的金融稳定，承办有关业务。").literalModel
+    "第13条第2款规定分支机构依授权维护本辖区金融稳定及承办业务。"
+    "仅核对第13条第2款。"
+    [.art13p2BranchMandate]
+
+@[legal_model] def pbocGovArt13p2Mapping : LegalModel.EnumerationMapping pbocGovArt13p2Model :=
+  pbocGovArt13p2Model.mapSingleExplicit
+    "中国人民银行的分支机构根据中国人民银行的授权，维护本辖区的金融稳定，承办有关业务"
+    [.art13p2BranchMandate]
+
+@[norm_projection] def pbocGovArt13p2Projection : LegalModel.EnumerationProjection pbocGovArt13p2Model :=
+  pbocGovArt13p2Mapping.statement .authority "中国人民银行的分支机构"
+    (decode := pbocGovArt13p2Mapping.decodeExact
+      "根据授权维护本辖区的金融稳定，承办有关业务"
+      "中国人民银行的分支机构根据中国人民银行的授权，维护本辖区的金融稳定，承办有关业务")
+    (prerequisites := ["根据中国人民银行的授权"])
+    (territorialScope := some "本辖区")
+
+@[legal_model] def pbocGovArt14p1FullModel : LegalModel (List PbocGovNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 14) "1"
+    "中国人民银行的行长、副行长及其他工作人员应当恪尽职守，不得滥用职权、徇私舞弊，不得在任何金融机构、企业、基金会兼职。").literalModel
+    "第14条整款勤勉廉洁与禁止兼职逐字映射。"
+    "覆盖第14条三分句。"
+    [.art14p1DiligenceDuty, .art14p1NoAbuseBan, .art14p1NoMoonlightingBan]
+
+@[legal_model] def pbocGovArt14p1FullMapping : LegalModel.EnumerationMapping pbocGovArt14p1FullModel :=
+  pbocGovArt14p1FullModel.mapAtoms
+    [ ("中国人民银行的行长、副行长及其他工作人员应当恪尽职守，", .art14p1DiligenceDuty)
+    , ("不得滥用职权、徇私舞弊，", .art14p1NoAbuseBan)
+    , ("不得在任何金融机构、企业、基金会兼职。", .art14p1NoMoonlightingBan) ]
+
+@[legal_model] def pbocGovArt14p1DutyModel : LegalModel (List PbocGovNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 14) "1"
+    "中国人民银行的行长、副行长及其他工作人员应当恪尽职守").literalModel
+    "第14条第1分句规定央行工作人员恪尽职守义务。"
+    "仅核对第14条第1分句。"
+    [.art14p1DiligenceDuty]
+
+@[legal_model] def pbocGovArt14p1DutyMapping : LegalModel.EnumerationMapping pbocGovArt14p1DutyModel :=
+  pbocGovArt14p1DutyModel.mapSingleExplicit
+    "中国人民银行的行长、副行长及其他工作人员应当恪尽职守"
+    [.art14p1DiligenceDuty]
+
+@[norm_projection] def pbocGovArt14p1DutyProjection : LegalModel.EnumerationProjection pbocGovArt14p1DutyModel :=
+  pbocGovArt14p1DutyMapping.statement .duty "中国人民银行的行长、副行长及其他工作人员"
+    (decode := pbocGovArt14p1DutyMapping.decodeExact
+      "恪尽职守"
+      "中国人民银行的行长、副行长及其他工作人员应当恪尽职守")
+
+@[legal_model] def pbocGovArt14p1AbuseModel : LegalModel (List PbocGovNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 14) "1"
+    "不得滥用职权、徇私舞弊").literalModel
+    "第14条第2分句禁止滥用职权、徇私舞弊。"
+    "仅核对第14条第2分句。"
+    [.art14p1NoAbuseBan]
+
+@[legal_model] def pbocGovArt14p1AbuseMapping : LegalModel.EnumerationMapping pbocGovArt14p1AbuseModel :=
+  pbocGovArt14p1AbuseModel.mapSingleExplicit "不得滥用职权、徇私舞弊" [.art14p1NoAbuseBan]
+
+@[norm_projection] def pbocGovArt14p1AbuseProjection : LegalModel.EnumerationProjection pbocGovArt14p1AbuseModel :=
+  pbocGovArt14p1AbuseMapping.statement .prohibition "中国人民银行的行长、副行长及其他工作人员"
+    (decode := pbocGovArt14p1AbuseMapping.decodeExact
+      "滥用职权、徇私舞弊"
+      "不得滥用职权、徇私舞弊")
+
+@[legal_model] def pbocGovArt14p1MoonModel : LegalModel (List PbocGovNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 14) "1"
+    "不得在任何金融机构、企业、基金会兼职。").literalModel
+    "第14条第3分句禁止在任何金融机构、企业、基金会兼职。"
+    "仅核对第14条第3分句。"
+    [.art14p1NoMoonlightingBan]
+
+@[legal_model] def pbocGovArt14p1MoonMapping : LegalModel.EnumerationMapping pbocGovArt14p1MoonModel :=
+  pbocGovArt14p1MoonModel.mapSingleExplicit "不得在任何金融机构、企业、基金会兼职" [.art14p1NoMoonlightingBan]
+
+@[norm_projection] def pbocGovArt14p1MoonProjection : LegalModel.EnumerationProjection pbocGovArt14p1MoonModel :=
+  pbocGovArt14p1MoonMapping.statement .prohibition "中国人民银行的行长、副行长及其他工作人员"
+    (decode := pbocGovArt14p1MoonMapping.decodeExact
+      "在任何金融机构、企业、基金会兼职"
+      "不得在任何金融机构、企业、基金会兼职")
+
+-- 第15条：上游 `i_20[0..1]` 引文从“应当依法保守国家秘密”起截，省略了句首主体“中国人民银行的行长、副行长及其他工作人员，”，
+-- 故保留句首主体的未投影逐字映射并对两条保密义务记录独立投影。
+@[legal_model] def pbocGovArt15p1FullModel : LegalModel (List PbocGovNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 15) "1"
+    "中国人民银行的行长、副行长及其他工作人员，应当依法保守国家秘密，并有责任为与履行其职责有关的金融机构及当事人保守秘密。").literalModel
+    "第15条整款句首主体与两项保密义务逐字映射。"
+    "保留上游省略的句首主体映射，实现全款无漏项。"
+    [.art15p1SubjectPrefix, .art15p1StateSecretDuty, .art15p1ClientSecretDuty]
+
+@[legal_model] def pbocGovArt15p1FullMapping : LegalModel.EnumerationMapping pbocGovArt15p1FullModel :=
+  pbocGovArt15p1FullModel.mapAtoms
+    [ ("中国人民银行的行长、副行长及其他工作人员，", .art15p1SubjectPrefix)
+    , ("应当依法保守国家秘密，", .art15p1StateSecretDuty)
+    , ("并有责任为与履行其职责有关的金融机构及当事人保守秘密。", .art15p1ClientSecretDuty) ]
+
+@[legal_model] def pbocGovArt15p1StateModel : LegalModel (List PbocGovNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 15) "1"
+    "应当依法保守国家秘密").literalModel
+    "第15条前半句规定依法保守国家秘密义务。"
+    "仅核对第15条国家秘密保密记录。"
+    [.art15p1StateSecretDuty]
+
+@[legal_model] def pbocGovArt15p1StateMapping : LegalModel.EnumerationMapping pbocGovArt15p1StateModel :=
+  pbocGovArt15p1StateModel.mapSingleExplicit "应当依法保守国家秘密" [.art15p1StateSecretDuty]
+
+@[norm_projection] def pbocGovArt15p1StateProjection : LegalModel.EnumerationProjection pbocGovArt15p1StateModel :=
+  pbocGovArt15p1StateMapping.statement .duty "中国人民银行的行长、副行长及其他工作人员"
+    (decode := pbocGovArt15p1StateMapping.decodeExact
+      "依法保守国家秘密"
+      "应当依法保守国家秘密")
+
+@[legal_model] def pbocGovArt15p1ClientModel : LegalModel (List PbocGovNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 15) "1"
+    "并有责任为与履行其职责有关的金融机构及当事人保守秘密。").literalModel
+    "第15条后半句规定为履职相关金融机构及当事人保守秘密义务。"
+    "仅核对第15条金融机构及当事人保密记录。"
+    [.art15p1ClientSecretDuty]
+
+@[legal_model] def pbocGovArt15p1ClientMapping : LegalModel.EnumerationMapping pbocGovArt15p1ClientModel :=
+  pbocGovArt15p1ClientModel.mapSingleExplicit
+    "并有责任为与履行其职责有关的金融机构及当事人保守秘密"
+    [.art15p1ClientSecretDuty]
+
+@[norm_projection] def pbocGovArt15p1ClientProjection : LegalModel.EnumerationProjection pbocGovArt15p1ClientModel :=
+  pbocGovArt15p1ClientMapping.statement .duty "中国人民银行的行长、副行长及其他工作人员"
+    (decode := pbocGovArt15p1ClientMapping.decodeExact
+      "为与履行其职责有关的金融机构及当事人保守秘密"
+      "并有责任为与履行其职责有关的金融机构及当事人保守秘密")
+    (prerequisites := ["与履行其职责有关"])
+
+-- 第52条第1款：上游 `i_67[0]` 结构化字段省略了法律术语相对性前缀“本法所称”，将其保留在未投影映射中。
+@[legal_model] def pbocGovArt52p1PrefixModel : LegalModel (List PbocGovNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 52) "1"
+    "本法所称银行业金融机构，是指在中华人民共和国境内设立的商业银行、城市信用合作社、农村信用合作社等吸收公众存款的金融机构以及政策性银行。").literalModel
+    "第52条第1款“本法所称”作用域限定前缀未投影逐字映射。"
+    "保持上游结构化字段省略的法律术语作用域前缀可见。"
+    [.art52p1ScopePrefix]
+
+@[legal_model] def pbocGovArt52p1PrefixMapping : LegalModel.EnumerationMapping pbocGovArt52p1PrefixModel :=
+  pbocGovArt52p1PrefixModel.mapSingleExplicit "本法所称" [.art52p1ScopePrefix]
+
+@[legal_model] def pbocGovArt52p1Model : LegalModel (List PbocGovNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 52) "1"
+    "本法所称银行业金融机构，是指在中华人民共和国境内设立的商业银行、城市信用合作社、农村信用合作社等吸收公众存款的金融机构以及政策性银行。").literalModel
+    "第52条第1款界定银行业金融机构。"
+    "仅投影上游结构化字段覆盖的银行业金融机构定义主体部分。"
+    [.art52p1BankingEntityDef]
+
+@[legal_model] def pbocGovArt52p1Mapping : LegalModel.EnumerationMapping pbocGovArt52p1Model :=
+  pbocGovArt52p1Model.mapSingleExplicit
+    "银行业金融机构，是指在中华人民共和国境内设立的商业银行、城市信用合作社、农村信用合作社等吸收公众存款的金融机构以及政策性银行"
+    [.art52p1BankingEntityDef]
+
+@[norm_projection] def pbocGovArt52p1Projection : LegalModel.EnumerationProjection pbocGovArt52p1Model :=
+  pbocGovArt52p1Mapping.statement .composition "银行业金融机构"
+    (decode := pbocGovArt52p1Mapping.decodeExact
+      "指在中华人民共和国境内设立的商业银行、城市信用合作社、农村信用合作社等吸收公众存款的金融机构以及政策性银行"
+      "银行业金融机构，是指在中华人民共和国境内设立的商业银行、城市信用合作社、农村信用合作社等吸收公众存款的金融机构以及政策性银行")
+    (territorialScope := some "中华人民共和国境内")
+
+@[legal_model] def pbocGovArt52p2Model : LegalModel (List PbocGovNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 52) "2"
+    "在中华人民共和国境内设立的金融资产管理公司、信托投资公司、财务公司、金融租赁公司以及经国务院银行业监督管理机构批准设立的其他金融机构，适用本法对银行业金融机构的规定。").literalModel
+    "第52条第2款规定其他境内金融机构准用本法关于银行业金融机构的规定。"
+    "仅核对第52条第2款。"
+    [.art52p2ExtendedEntities]
+
+@[legal_model] def pbocGovArt52p2Mapping : LegalModel.EnumerationMapping pbocGovArt52p2Model :=
+  pbocGovArt52p2Model.mapSingleExplicit
+    "在中华人民共和国境内设立的金融资产管理公司、信托投资公司、财务公司、金融租赁公司以及经国务院银行业监督管理机构批准设立的其他金融机构，适用本法对银行业金融机构的规定"
+    [.art52p2ExtendedEntities]
+
+@[norm_projection] def pbocGovArt52p2Projection : LegalModel.EnumerationProjection pbocGovArt52p2Model :=
+  pbocGovArt52p2Mapping.statement .other "金融资产管理公司、信托投资公司、财务公司、金融租赁公司以及经国务院银行业监督管理机构批准设立的其他金融机构"
+    (decode := pbocGovArt52p2Mapping.decodeExact
+      "适用本法对银行业金融机构的规定"
+      "在中华人民共和国境内设立的金融资产管理公司、信托投资公司、财务公司、金融租赁公司以及经国务院银行业监督管理机构批准设立的其他金融机构，适用本法对银行业金融机构的规定")
+    (prerequisites := ["在中华人民共和国境内设立"])
+    (territorialScope := some "中华人民共和国境内")
+
+@[legal_model] def pbocGovArt53p1Model : LegalModel (List PbocGovNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 53) "1"
+    "本法自公布之日起施行。").literalModel
+    "第53条规定本法自公布之日起施行。"
+    "仅核对第53条第1款。"
+    [.art53p1Commencement]
+
+@[legal_model] def pbocGovArt53p1Mapping : LegalModel.EnumerationMapping pbocGovArt53p1Model :=
+  pbocGovArt53p1Model.mapSingleExplicit "本法自公布之日起施行" [.art53p1Commencement]
+
+@[norm_projection] def pbocGovArt53p1Projection : LegalModel.EnumerationProjection pbocGovArt53p1Model :=
+  pbocGovArt53p1Mapping.statement .effect "本法"
+    (decode := pbocGovArt53p1Mapping.decodeExact
+      "自公布之日起施行"
+      "本法自公布之日起施行")
+    (proceduralTiming := some "公布之日")
 
 end CnLaw.Semantics.Economic.CentralBankAndBankingSupervision.PBOCGovernance
