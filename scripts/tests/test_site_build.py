@@ -392,3 +392,343 @@ class SiteOutputTests(unittest.TestCase):
         errors = site_output.check_site(self.site, self.overlay)
         for path in ("en/pilot.html", "assets/contributors.json", "missing.js"):
             self.assertTrue(any(path in e for e in errors))
+
+
+class DashboardMultiTierMetricsTests(unittest.TestCase):
+    def _mock_dashboard_data(
+        self,
+        *,
+        confirmed: int = 3,
+        dismissed: int = 1,
+        pending: int = 6,
+        nv_breakdown: dict | None = None,
+    ) -> dict:
+        reviewed = confirmed + dismissed
+        total_dedup = reviewed + pending
+        review_pct = round(100.0 * reviewed / total_dedup, 1) if total_dedup else 0.0
+        records = [
+            {"law_id": "cn_01_001", "article": "1", "module": "CnLaw.Semantics.Demo", "theorem": "CnLaw.Semantics.Demo.t1"},
+            {"law_id": "cn_01_001", "article": "2", "module": "CnLaw.Semantics.Demo", "theorem": "CnLaw.Semantics.Demo.t2"},
+            {"law_id": "cn_01_001", "article": "2", "module": "CnLaw.Semantics.Demo", "theorem": "CnLaw.Semantics.Demo.t3"},
+            # Duplicate (module, theorem) on article 1 must NOT inflate multi_theorem_articles
+            {"law_id": "cn_01_001", "article": "1", "module": "CnLaw.Semantics.Demo", "theorem": "CnLaw.Semantics.Demo.t1"},
+            {"law_id": "cn_03_001", "article": "10", "module": "CnLaw.Semantics.Demo", "theorem": "CnLaw.Semantics.Demo.t4"},
+        ]
+        coverage = {
+            "total": 2,
+            "covered": 2,
+            "uncovered": 0,
+            "total_live_articles": 20,
+            "covered_articles": 3,
+            "uncovered_articles": 17,
+            "article_coverage_pct": 15.0,
+            "by_department": {"宪法": 1, "民法商法": 1},
+            "law_ids": ["cn_01_001", "cn_03_001"],
+            "statutes": [
+                {
+                    "law_id": "cn_01_001",
+                    "short_title": "宪法",
+                    "department_en": "Constitution",
+                    "article_count": 10,
+                    "live_article_count": 10,
+                    "covered": True,
+                    "covered_article_count": 2,
+                    "uncovered_article_count": 8,
+                    "article_coverage_pct": 20.0,
+                },
+                {
+                    "law_id": "cn_03_001",
+                    "short_title": "民法典",
+                    "department_en": "CivilCommercial",
+                    "article_count": 10,
+                    "live_article_count": 10,
+                    "covered": True,
+                    "covered_article_count": 1,
+                    "uncovered_article_count": 9,
+                    "article_coverage_pct": 10.0,
+                },
+            ],
+            "records": records,
+        }
+        metrics = {
+            "semantic_coverage": coverage,
+            "corpora_count": 10,
+            "resolved_refs": 50,
+            "audited_theorems": 100,
+            "national_audited_theorems": 200,
+            "lean_files": 20,
+            "national_norm_lean_files": 5,
+            "national_norm_audited_theorems": 150,
+            "distinct_admin_reg_count": 2,
+            "admin_regs": {"live_admin_regs_scanned": 5, "total_articles_scanned": 100, "total_faults": 2, "fault_counts_by_basis": {"proved": 1}},
+            "admin_regs_z3": {"summary": {"distinct_regulations_with_findings": 1}},
+            "ji_static": {"mirror_directories_total": 10, "live_jis_scanned": 8},
+            "national_skeleton": {"totals": {"lean_files": 4, "public_theorems": 50}},
+            "national_norms": {"totals": {"numeric_penalty_rules": 10}},
+            "normverify_article_coverage": {"covered": 12, "total": 20, "revision": "r1", "observedConclusions": 18},
+        }
+        pub = {
+            "live_laws": 2,
+            "baseline_laws_done": 2,
+            "baseline_laws_total": 2,
+            "baseline_articles_done": 20,
+            "baseline_rules": 40,
+            "deep_laws": 2,
+            "deep_total": 2,
+            "deep_nat_pct": 100.0,
+            "review_pct": review_pct,
+            "distinct_ji_count": 1,
+            "distinct_admin_reg_count": 2,
+            "distinct_dept_local_count": 1,
+            "audited_theorems": 100,
+        }
+        ledger = {
+            "summary": {
+                "total_deduplicated": total_dedup,
+                "confirmed_total": confirmed,
+                "resolved_false_positive_total": dismissed,
+                "candidate_to_review_total": pending,
+                "candidate_with_lean_proof": min(pending, 2),
+                "total_with_lean_proof": confirmed + min(pending, 2),
+                "raw_total_before_dedup": total_dedup,
+                "deduplicated_merged_count": 0,
+                "confirmed_by_taxonomy": {"legislativeDefect": confirmed},
+                "raw_channel_counts": {"core_deep_audit": confirmed},
+                "channel_dedup_presence": {"core_deep_audit": confirmed},
+            },
+            "items": [],
+            "by_department": [
+                {
+                    "department": "宪法",
+                    "department_en": "Constitution",
+                    "confirmed": confirmed,
+                    "resolved_false_positive": dismissed,
+                    "candidate_to_review": pending,
+                    "candidate_with_lean_proof": min(pending, 2),
+                    "total": total_dedup,
+                    "issue_number": 101,
+                    "issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/101",
+                },
+                {
+                    "department": "民法商法",
+                    "department_en": "Civil & Commercial Law",
+                    "confirmed": 0,
+                    "resolved_false_positive": 0,
+                    "candidate_to_review": 0,
+                    "candidate_with_lean_proof": 0,
+                    "total": 0,
+                    "issue_number": 102,
+                    "issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/102",
+                },
+            ],
+        }
+        return {
+            "metrics": metrics,
+            "pub": pub,
+            "ledger": ledger,
+            "theorem_lines": {
+                "CnLaw.Semantics.Demo.t1": 10,
+                "CnLaw.Semantics.Demo.t2": 20,
+                "CnLaw.Semantics.Demo.t3": 30,
+                "CnLaw.Semantics.Demo.t4": 40,
+            },
+            "norm_by_dept": {
+                "宪法": {"statutes": 1, "articles_covered": 10, "norms_compiled": 20},
+                "民法商法": {"statutes": 1, "articles_covered": 10, "norms_compiled": 20},
+            },
+            "normverify_breakdown": nv_breakdown,
+        }
+
+    def test_normverify_breakdown_loader_handles_missing_invalid_and_all_buckets(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.assertIsNone(build_site._load_normverify_article_breakdown(root))
+            report_path = root / "reports/norm_verify_article_conclusions.json"
+            report_path.parent.mkdir(parents=True)
+            report_path.write_text("{not-json", encoding="utf-8")
+            self.assertIsNone(build_site._load_normverify_article_breakdown(root))
+
+            payload = {
+                "summary": {"covered": 2, "total": 20, "observedConclusions": 11},
+                "articles": [
+                    {"status": "complete", "material": 50, "mapped": 50},
+                    {"status": "complete", "material": 30, "mapped": 30},
+                    # Pure upstream-blocked partial (mapped == material > 0, zero Lean-side blockers)
+                    {
+                        "status": "partial",
+                        "material": 40,
+                        "mapped": 40,
+                        "unmappedSourceSpans": [],
+                        "definiteOmissions": [],
+                        "ambiguousSourceSpans": [],
+                        "unresolvedMappingLocation": False,
+                        "uncheckedRecords": [],
+                    },
+                    # Lean-incomplete partials (each blocker reason disqualifies from upstream_blocked)
+                    {"status": "partial", "material": 40, "mapped": 35},
+                    {"status": "partial", "material": 40, "mapped": 40, "unmappedSourceSpans": [{"text": "x"}]},
+                    {"status": "partial", "material": 40, "mapped": 40, "definiteOmissions": ["x"]},
+                    {"status": "partial", "material": 40, "mapped": 40, "ambiguousSourceSpans": [{"text": "x"}]},
+                    {"status": "partial", "material": 40, "mapped": 40, "unresolvedMappingLocation": True},
+                    {"status": "partial", "material": 40, "mapped": 40, "uncheckedRecords": ["r1"]},
+                    {"status": "partial", "material": 0, "mapped": 0},
+                    {"status": "sourceUnavailable"},
+                    {"status": "unexpectedFutureStatus"},
+                ],
+            }
+            report_path.write_text(json.dumps(payload), encoding="utf-8")
+            got = build_site._load_normverify_article_breakdown(root)
+            self.assertEqual(
+                got,
+                {
+                    "complete": 2,
+                    "upstream_blocked": 1,
+                    "lean_incomplete": 7,
+                    "source_unavailable": 1,
+                    "other": 1,
+                    "observed": 12,
+                    "total": 20,
+                },
+            )
+            self.assertEqual(
+                got["complete"] + got["upstream_blocked"] + got["lean_incomplete"]
+                + got["source_unavailable"] + got["other"],
+                got["observed"],
+            )
+
+        # Live conclusions report closure check
+        live_nv = build_site._load_normverify_article_breakdown(ROOT)
+        if live_nv is not None:
+            self.assertEqual(
+                live_nv["complete"] + live_nv["upstream_blocked"] + live_nv["lean_incomplete"]
+                + live_nv["source_unavailable"] + live_nv["other"],
+                live_nv["observed"],
+            )
+
+    def test_normverify_fallback_uses_normverify_article_coverage_total_when_summary_missing(self):
+        nv_no_summary = {
+            "complete": 12,
+            "upstream_blocked": 3,
+            "lean_incomplete": 2,
+            "source_unavailable": 1,
+            "other": 1,
+            "observed": 19,
+            "total": 0,
+        }
+        data = self._mock_dashboard_data(confirmed=3, dismissed=1, pending=6, nv_breakdown=nv_no_summary)
+        data["metrics"]["normverify_article_coverage"]["total"] = 23249
+        zh_page = build_site.render_dashboard_page("zh", data=data)
+        en_page = build_site.render_dashboard_page("en", data=data)
+        self.assertIn("完整通过项（12 / 23,249）", zh_page)
+        self.assertIn("其他状态</strong>：1 条", zh_page)
+        self.assertIn("full-pass articles (12 / 23,249)", en_page)
+        self.assertIn("Other status</strong>: 1 article ", en_page)
+
+    def test_semantic_stats_fail_closed_on_unknown_department_or_mismatch(self):
+        bad_dept = {
+            "total_live_articles": 10,
+            "covered_articles": 2,
+            "statutes": [{"department_en": "UnknownDept", "live_article_count": 10, "covered_article_count": 2}],
+            "records": [],
+        }
+        with self.assertRaisesRegex(ValueError, "Unknown department_en"):
+            build_site._compute_article_semantic_stats(bad_dept)
+        mismatched_cov = {
+            "total_live_articles": 10,
+            "covered_articles": 5,
+            "statutes": [{"department_en": "Constitution", "live_article_count": 10, "covered_article_count": 2}],
+            "records": [],
+        }
+        with self.assertRaisesRegex(ValueError, "covered_articles"):
+            build_site._compute_article_semantic_stats(mismatched_cov)
+        mismatched_tot = {
+            "total_live_articles": 99,
+            "covered_articles": 2,
+            "statutes": [{"department_en": "Constitution", "live_article_count": 10, "covered_article_count": 2}],
+            "records": [],
+        }
+        with self.assertRaisesRegex(ValueError, "live_article_count"):
+            build_site._compute_article_semantic_stats(mismatched_tot)
+        bad_nv = {
+            "complete": 1, "upstream_blocked": 0, "lean_incomplete": 0,
+            "source_unavailable": 0, "other": 0, "observed": 99, "total": 20,
+        }
+        with self.assertRaisesRegex(ValueError, "do not sum"):
+            build_site.render_dashboard_page("zh", data=self._mock_dashboard_data(nv_breakdown=bad_nv))
+
+    def test_dashboard_renders_article_coverage_normverify_split_and_dual_review_metrics(self):
+        nv = {
+            "complete": 12,
+            "upstream_blocked": 3,
+            "lean_incomplete": 2,
+            "source_unavailable": 1,
+            "observed": 18,
+            "total": 20,
+        }
+        data = self._mock_dashboard_data(confirmed=3, dismissed=1, pending=6, nv_breakdown=nv)
+
+        zh_page = build_site.render_dashboard_page("zh", data=data)
+        self.assertIn("已覆盖 3 / 20 条现行法条（15.0%）", zh_page)
+        self.assertIn("2 条为单定理覆盖、1 条为多定理深度覆盖", zh_page)
+        self.assertIn("2 / 10 (20.0%)", zh_page)
+        self.assertIn("1 / 10 (10.0%)", zh_page)
+        self.assertIn("复核完成率 40.0%", zh_page)
+        self.assertIn("原判断确认率 75.0%", zh_page)
+        self.assertIn("确认 3 / 已复核 4，排除误报 1 项", zh_page)
+        self.assertIn("https://github.com/lean-cn-law/lean-cn-law/issues/3934", zh_page)
+        self.assertIn("完整通过</strong>：12 条", zh_page)
+        self.assertIn("已编译规范库中的实质条文数（20 条）", zh_page)
+        self.assertIn("全国法律骨架目录中的全部现行条文节点数（20 条）", zh_page)
+        self.assertIn("15.0%（3 / 20 条）", zh_page)
+        self.assertIn("模型已完整映射、待上游规范库补齐</strong>：3 条", zh_page)
+        self.assertIn("Lean 模型待补全</strong>：2 条", zh_page)
+        self.assertIn("官方全文本待接入</strong>：1 条", zh_page)
+        # Progressive disclosure: top-level overview facts stay uncluttered; granular breakdowns sit inside <details>
+        zh_overview = zh_page.split('<section id="overview">')[1].split("</section>")[0]
+        zh_facts, zh_details = zh_overview.split('<details class="reading-stats">')
+        self.assertNotIn("单定理覆盖", zh_facts)
+        self.assertNotIn("原判断确认率", zh_facts)
+        self.assertIn("单定理覆盖", zh_details)
+        self.assertIn("原判断确认率", zh_details)
+        zh_dept = zh_page.split('<section id="departments">')[1].split("</section>")[0]
+        self.assertIn('<details class="reading-stats"><summary>查看已检视 18 组条文的分项拆解', zh_dept)
+        for raw_key in ("unmappedSourceSpans", "definiteOmissions", "sourceUnavailable"):
+            self.assertNotIn(raw_key, zh_page)
+
+        en_page = build_site.render_dashboard_page("en", data=data)
+        self.assertIn("3 / 20 active articles (15.0%)", en_page)
+        self.assertIn("2 with a single registered theorem and 1 with multiple theorems", en_page)
+        self.assertIn("2 / 10 (20.0%)", en_page)
+        self.assertIn("1 / 10 (10.0%)", en_page)
+        self.assertIn("completion 40.0% · confirmation 75.0%", en_page)
+        self.assertIn("review completion rate 40.0%", en_page)
+        self.assertIn("machine-finding confirmation rate 75.0% (3 confirmed / 4 reviewed, 1 dismissed as false positives)", en_page)
+        self.assertIn("https://github.com/lean-cn-law/lean-cn-law/issues/3934", en_page)
+        self.assertIn("Full pass</strong>: 12 articles", en_page)
+        self.assertIn("compiled into the rule index (20)", en_page)
+        self.assertIn("national statute skeleton (20)", en_page)
+        self.assertIn("15.0% (3 / 20)", en_page)
+        self.assertIn("Fully mapped in Lean, waiting on upstream card backfill</strong>: 3 articles", en_page)
+        self.assertIn("Lean model incomplete</strong>: 2 articles", en_page)
+        self.assertIn("Verified full text not yet onboarded</strong>: 1 article ", en_page)
+        en_overview = en_page.split('<section id="overview">')[1].split("</section>")[0]
+        en_facts, en_details = en_overview.split('<details class="reading-stats">')
+        self.assertNotIn("single registered theorem", en_facts)
+        self.assertNotIn("confirmation rate", en_facts)
+        self.assertIn("single registered theorem", en_details)
+        self.assertIn("confirmation rate", en_details)
+        en_dept = en_page.split('<section id="departments">')[1].split("</section>")[0]
+        self.assertIn('<details class="reading-stats"><summary>See breakdown of 18 checked article groups', en_dept)
+        for raw_key in ("unmappedSourceSpans", "definiteOmissions", "sourceUnavailable"):
+            self.assertNotIn(raw_key, en_page)
+
+    def test_dashboard_handles_absent_normverify_breakdown_and_zero_reviews(self):
+        data = self._mock_dashboard_data(confirmed=0, dismissed=0, pending=5, nv_breakdown=None)
+        zh_page = build_site.render_dashboard_page("zh", data=data)
+        en_page = build_site.render_dashboard_page("en", data=data)
+        self.assertNotIn("分项拆解", zh_page)
+        self.assertNotIn("checked article groups", en_page)
+        self.assertIn("复核完成率 0.0%", zh_page)
+        self.assertIn("原判断确认率 暂无", zh_page)
+        self.assertIn("completion 0.0% · confirmation N/A", en_page)
+        self.assertIn("machine-finding confirmation rate N/A (no completed reviews yet)", en_page)
