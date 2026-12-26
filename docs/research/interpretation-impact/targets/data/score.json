@@ -1,0 +1,300 @@
+{
+  "ask": {
+    "ask": [
+      11,
+      12,
+      {
+        "yes": {
+          "yes": 5,
+          "no": 1,
+          "unknown": 0
+        },
+        "no": {
+          "yes": 0,
+          "no": 6,
+          "unknown": 0
+        },
+        "unknown": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 0
+        }
+      }
+    ],
+    "yes": [
+      6,
+      12,
+      {
+        "yes": {
+          "yes": 6,
+          "no": 0,
+          "unknown": 0
+        },
+        "no": {
+          "yes": 6,
+          "no": 0,
+          "unknown": 0
+        },
+        "unknown": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 0
+        }
+      }
+    ],
+    "no": [
+      6,
+      12,
+      {
+        "yes": {
+          "yes": 0,
+          "no": 6,
+          "unknown": 0
+        },
+        "no": {
+          "yes": 0,
+          "no": 6,
+          "unknown": 0
+        },
+        "unknown": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 0
+        }
+      }
+    ],
+    "legacy": [
+      6,
+      12,
+      {
+        "yes": {
+          "yes": 6,
+          "no": 0,
+          "unknown": 0
+        },
+        "no": {
+          "yes": 4,
+          "no": 0,
+          "unknown": 2
+        },
+        "unknown": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 0
+        }
+      }
+    ],
+    "no_scope": [
+      11,
+      12,
+      {
+        "yes": {
+          "yes": 5,
+          "no": 1,
+          "unknown": 0
+        },
+        "no": {
+          "yes": 0,
+          "no": 6,
+          "unknown": 0
+        },
+        "unknown": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 0
+        }
+      }
+    ]
+  },
+  "direction": {
+    "direction": [
+      11,
+      12,
+      {
+        "pay": {
+          "pay": 4,
+          "exempt": 0,
+          "both": 0,
+          "none": 1,
+          "unknown": 0
+        },
+        "exempt": {
+          "pay": 0,
+          "exempt": 1,
+          "both": 0,
+          "none": 0,
+          "unknown": 0
+        },
+        "both": {
+          "pay": 0,
+          "exempt": 0,
+          "both": 0,
+          "none": 0,
+          "unknown": 0
+        },
+        "none": {
+          "pay": 0,
+          "exempt": 0,
+          "both": 0,
+          "none": 6,
+          "unknown": 0
+        },
+        "unknown": {
+          "pay": 0,
+          "exempt": 0,
+          "both": 0,
+          "none": 0,
+          "unknown": 0
+        }
+      }
+    ],
+    "flat_direction": [
+      10,
+      12,
+      {
+        "pay": {
+          "pay": 4,
+          "exempt": 0,
+          "both": 0,
+          "none": 1,
+          "unknown": 0
+        },
+        "exempt": {
+          "pay": 1,
+          "exempt": 0,
+          "both": 0,
+          "none": 0,
+          "unknown": 0
+        },
+        "both": {
+          "pay": 0,
+          "exempt": 0,
+          "both": 0,
+          "none": 0,
+          "unknown": 0
+        },
+        "none": {
+          "pay": 0,
+          "exempt": 0,
+          "both": 0,
+          "none": 6,
+          "unknown": 0
+        },
+        "unknown": {
+          "pay": 0,
+          "exempt": 0,
+          "both": 0,
+          "none": 0,
+          "unknown": 0
+        }
+      }
+    ]
+  },
+  "handled": {
+    "handled": [
+      9,
+      11,
+      {
+        "yes": {
+          "yes": 3,
+          "no": 1,
+          "unknown": 0
+        },
+        "no": {
+          "yes": 1,
+          "no": 6,
+          "unknown": 0
+        },
+        "unknown": {
+          "yes": 1,
+          "no": 0,
+          "unknown": 0
+        }
+      }
+    ],
+    "yes": [
+      4,
+      11,
+      {
+        "yes": {
+          "yes": 4,
+          "no": 0,
+          "unknown": 0
+        },
+        "no": {
+          "yes": 7,
+          "no": 0,
+          "unknown": 0
+        },
+        "unknown": {
+          "yes": 1,
+          "no": 0,
+          "unknown": 0
+        }
+      }
+    ],
+    "no": [
+      7,
+      11,
+      {
+        "yes": {
+          "yes": 0,
+          "no": 4,
+          "unknown": 0
+        },
+        "no": {
+          "yes": 0,
+          "no": 7,
+          "unknown": 0
+        },
+        "unknown": {
+          "yes": 0,
+          "no": 1,
+          "unknown": 0
+        }
+      }
+    ],
+    "legacy": [
+      4,
+      11,
+      {
+        "yes": {
+          "yes": 4,
+          "no": 0,
+          "unknown": 0
+        },
+        "no": {
+          "yes": 5,
+          "no": 0,
+          "unknown": 2
+        },
+        "unknown": {
+          "yes": 1,
+          "no": 0,
+          "unknown": 0
+        }
+      }
+    ],
+    "no_scope": [
+      9,
+      11,
+      {
+        "yes": {
+          "yes": 3,
+          "no": 1,
+          "unknown": 0
+        },
+        "no": {
+          "yes": 1,
+          "no": 6,
+          "unknown": 0
+        },
+        "unknown": {
+          "yes": 1,
+          "no": 0,
+          "unknown": 0
+        }
+      }
+    ]
+  }
+}

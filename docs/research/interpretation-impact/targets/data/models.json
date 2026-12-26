@@ -1,0 +1,210 @@
+[
+  {
+    "file": "CnLaw/Kernel/RulePair.lean",
+    "blob": "64fcc8438c0eb75d622f52d07c551e95a26f16ce",
+    "sha256": "dfed0d7e0c30ca4ca6f95c4170b274462b9ab1939cd5a34db9d40689b4cb7f83",
+    "ranges": [
+      [
+        5,
+        11
+      ]
+    ],
+    "namespace": "CnLaw.RulePair",
+    "url": "https://github.com/lean-cn-law/lean-cn-law/blob/33f7e364a9c3d2f3fd804d3f5fa8d32d9d626330/CnLaw/Kernel/RulePair.lean",
+    "uses": [
+      "33f7e364a9c3d2f3fd804d3f5fa8d32d9d626330"
+    ]
+  },
+  {
+    "file": "CnLaw/Semantics/Procedural/AdministrativeLitigation/Judgment.lean",
+    "blob": "252325b1f54a2fca8a47356448e3a328916592fa",
+    "sha256": "a548f3396ea33a2fdc50ec1d536488be688663d98b7cdd23ae4c6f6115b5dfa2",
+    "ranges": [
+      [
+        11,
+        13
+      ],
+      [
+        16,
+        25
+      ],
+      [
+        28,
+        30
+      ],
+      [
+        33,
+        35
+      ],
+      [
+        38,
+        44
+      ],
+      [
+        46,
+        55
+      ],
+      [
+        58,
+        69
+      ],
+      [
+        71,
+        76
+      ]
+    ],
+    "namespace": "CnLaw.AdministrativeJudgment",
+    "url": "https://github.com/lean-cn-law/lean-cn-law/blob/33f7e364a9c3d2f3fd804d3f5fa8d32d9d626330/CnLaw/Semantics/Procedural/AdministrativeLitigation/Judgment.lean",
+    "uses": [
+      "33f7e364a9c3d2f3fd804d3f5fa8d32d9d626330"
+    ]
+  },
+  {
+    "file": "CnLaw/Semantics/CivilCommercial/ConsumerProtection/FoodSafetyTenfold.lean",
+    "blob": "859061803e7de0ca870e243c14edbe7da0d1658a",
+    "sha256": "0cd4dc282086b10d8dcecfd260176134515dfba78f12ab62f2b6f8bb8a44e499",
+    "ranges": [
+      [
+        27,
+        27
+      ],
+      [
+        30,
+        33
+      ],
+      [
+        36,
+        39
+      ],
+      [
+        42,
+        50
+      ],
+      [
+        56,
+        61
+      ],
+      [
+        64,
+        70
+      ],
+      [
+        77,
+        78
+      ]
+    ],
+    "namespace": "CnLaw.Semantics.FoodSafetyTenfold",
+    "url": "https://github.com/lean-cn-law/lean-cn-law/blob/33f7e364a9c3d2f3fd804d3f5fa8d32d9d626330/CnLaw/Semantics/CivilCommercial/ConsumerProtection/FoodSafetyTenfold.lean",
+    "uses": [
+      "33f7e364a9c3d2f3fd804d3f5fa8d32d9d626330",
+      "3330996bd4da8b966357b91796f6875537e7ead2"
+    ]
+  },
+  {
+    "file": "CnLaw/Semantics/Social/WorkInjury/FortyEightHours.lean",
+    "blob": "e7c4e01cc5eff87f22f39e20974e71112a0b9c11",
+    "sha256": "954ac5ae9d35a07a3b62ced82a2a5f382d9f5306a06228c244a61f6538d84509",
+    "ranges": [
+      [
+        23,
+        23
+      ],
+      [
+        26,
+        27
+      ],
+      [
+        37,
+        40
+      ],
+      [
+        46,
+        50
+      ],
+      [
+        58,
+        63
+      ],
+      [
+        69,
+        75
+      ],
+      [
+        94,
+        101
+      ],
+      [
+        105,
+        110
+      ],
+      [
+        114,
+        119
+      ]
+    ],
+    "namespace": "CnLaw.Semantics.WorkInjuryFortyEightHours",
+    "url": "https://github.com/lean-cn-law/lean-cn-law/blob/33f7e364a9c3d2f3fd804d3f5fa8d32d9d626330/CnLaw/Semantics/Social/WorkInjury/FortyEightHours.lean",
+    "uses": [
+      "33f7e364a9c3d2f3fd804d3f5fa8d32d9d626330",
+      "3330996bd4da8b966357b91796f6875537e7ead2"
+    ]
+  },
+  {
+    "file": "CnLaw/Semantics/Criminal/Sentencing/FixedTermCombination.lean",
+    "blob": "5e9d691ae2b7a07249e1e9cf2b91c6b4c34df842",
+    "sha256": "90b4a0cdddd45a145992f5613007b6b1bedf17fe27980c9d0e027a54240f95a7",
+    "ranges": [
+      [
+        16,
+        19
+      ],
+      [
+        21,
+        22
+      ],
+      [
+        25,
+        26
+      ],
+      [
+        30,
+        33
+      ]
+    ],
+    "namespace": "CnLaw.Semantics.CriminalLaw",
+    "url": "https://github.com/lean-cn-law/lean-cn-law/blob/96b6c50a0ac386134e2148af2c0b1279f7e683f8/CnLaw/Semantics/Criminal/Sentencing/FixedTermCombination.lean",
+    "uses": [
+      "96b6c50a0ac386134e2148af2c0b1279f7e683f8",
+      "3330996bd4da8b966357b91796f6875537e7ead2"
+    ]
+  },
+  {
+    "file": "CnLaw/Semantics/Social/LaborContract/Noncompete.lean",
+    "blob": "6bea1ea6eb56c079926a2a96b3e0d269c150d470",
+    "sha256": "8e66de10b1e8eabcf6662c81db671a03a7cf60fbd07b9cf52bc513f6cfe1132b",
+    "ranges": [
+      [
+        14,
+        18
+      ],
+      [
+        20,
+        26
+      ],
+      [
+        29,
+        37
+      ],
+      [
+        41,
+        44
+      ]
+    ],
+    "namespace": "CnLaw.Semantics.LaborNoncompete",
+    "url": "https://github.com/lean-cn-law/lean-cn-law/blob/96b6c50a0ac386134e2148af2c0b1279f7e683f8/CnLaw/Semantics/Social/LaborContract/Noncompete.lean",
+    "uses": [
+      "96b6c50a0ac386134e2148af2c0b1279f7e683f8",
+      "3330996bd4da8b966357b91796f6875537e7ead2"
+    ]
+  }
+]

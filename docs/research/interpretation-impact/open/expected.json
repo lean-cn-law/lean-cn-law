@@ -1,0 +1,133 @@
+{
+  "grid": [
+    {
+      "fail_count": 3865,
+      "n": 0,
+      "pass_count": 2696,
+      "reconstructed_counterexamples": 3865,
+      "required_rows_sum": 369,
+      "too_large_domains": 127
+    },
+    {
+      "fail_count": 6035,
+      "n": 1,
+      "pass_count": 526,
+      "reconstructed_counterexamples": 12070,
+      "required_rows_sum": 838,
+      "too_large_domains": 204
+    },
+    {
+      "fail_count": 6289,
+      "n": 2,
+      "pass_count": 272,
+      "reconstructed_counterexamples": 18867,
+      "required_rows_sum": 1008,
+      "too_large_domains": 112
+    },
+    {
+      "fail_count": 6305,
+      "n": 3,
+      "pass_count": 256,
+      "reconstructed_counterexamples": 25220,
+      "required_rows_sum": 1024,
+      "too_large_domains": 0
+    }
+  ],
+  "partial": 27,
+  "proofs": {
+    "new": 45,
+    "new_without_axioms": 6,
+    "pinned": 21
+  },
+  "post_reveal": {
+    "ambiguous": 653,
+    "fixed": 957,
+    "inconsistent": 246,
+    "preorders": 29,
+    "problems": 1856
+  },
+  "grid_sha256": "e62bd3a9f8728d2ef122d4c378c0679ab450767f7190e52fb88f51e4682d47a8",
+  "first": {
+    "input_sha256": "30d5e0b7061fc794a9c4660e2caa222b079104f749c5f7a8ff4226320c7728c3",
+    "prediction_sha256": "73d61ef0e74d46ed9b753005177bc9b11a89c4ec298f7719ea013bf05ccd7311",
+    "counts": {
+      "all": {
+        "alwaysNo": [0, 4, 0, 6, 0, 0],
+        "alwaysYes": [6, 0, 4, 0, 0, 0],
+        "drop1": [4, 2, 0, 0, 2, 2],
+        "drop2": [6, 1, 0, 0, 0, 3],
+        "drop3": [4, 3, 0, 0, 2, 1],
+        "full": [4, 3, 0, 0, 2, 1]
+      },
+      "L": {
+        "alwaysNo": [0, 2, 0, 2, 0, 0],
+        "alwaysYes": [2, 0, 2, 0, 0, 0],
+        "drop1": [1, 0, 0, 0, 1, 2],
+        "drop2": [2, 1, 0, 0, 0, 1],
+        "drop3": [1, 1, 0, 0, 1, 1],
+        "full": [1, 1, 0, 0, 1, 1]
+      },
+      "A": {
+        "alwaysNo": [0, 2, 0, 2, 0, 0],
+        "alwaysYes": [2, 0, 2, 0, 0, 0],
+        "drop1": [1, 2, 0, 0, 1, 0],
+        "drop2": [2, 0, 0, 0, 0, 2],
+        "drop3": [1, 2, 0, 0, 1, 0],
+        "full": [1, 2, 0, 0, 1, 0]
+      },
+      "C": {
+        "alwaysNo": [0, 0, 0, 2, 0, 0],
+        "alwaysYes": [2, 0, 0, 0, 0, 0],
+        "drop1": [2, 0, 0, 0, 0, 0],
+        "drop2": [2, 0, 0, 0, 0, 0],
+        "drop3": [2, 0, 0, 0, 0, 0],
+        "full": [2, 0, 0, 0, 0, 0]
+      },
+      "strict_without_C1": {
+        "alwaysNo": [0, 4, 0, 5, 0, 0],
+        "alwaysYes": [5, 0, 4, 0, 0, 0],
+        "drop1": [3, 2, 0, 0, 2, 2],
+        "drop2": [5, 1, 0, 0, 0, 3],
+        "drop3": [3, 3, 0, 0, 2, 1],
+        "full": [3, 3, 0, 0, 2, 1]
+      }
+    },
+    "same_completion": [
+      [
+        "P0",
+        "A0",
+        false
+      ],
+      [
+        "P0",
+        "A1",
+        false
+      ],
+      [
+        "T1",
+        "D0",
+        false
+      ],
+      [
+        "D0",
+        "L0",
+        false
+      ]
+    ]
+  },
+  "followup": {
+    "input_sha256": "f6fcb1e5f31baac3f242419eff2f9847e25db50cd507a77303b963c37c4bb3d5",
+    "prediction_sha256": "ad68e0427dcc740a4087bce113c5802a359643e9e756e9a42badf33d9913d34e",
+    "counts": {
+      "all": {
+        "alwaysNo": [0, 1, 0, 1, 0, 0],
+        "alwaysYes": [1, 0, 1, 0, 0, 0],
+        "drop1": [0, 0, 1, 1, 0, 0],
+        "drop2": [1, 1, 0, 0, 0, 0],
+        "drop3": [0, 1, 0, 1, 0, 0],
+        "full": [0, 1, 0, 1, 0, 0]
+      }
+    },
+    "same_completion": []
+  }
+}

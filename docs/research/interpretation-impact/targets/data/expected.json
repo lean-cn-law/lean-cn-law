@@ -1,0 +1,427 @@
+{
+  "reuse": {
+    "input_sha256": "43466f3bcfe39ad9087c1be31ff45464ecf3f42c11cb950a30d2bc3a37be30ce",
+    "admin": {
+      "rows": [
+        {
+          "ids": [
+            "P1"
+          ],
+          "coarse": true,
+          "extra": false,
+          "pair": [
+            true,
+            false
+          ],
+          "same": false
+        },
+        {
+          "ids": [
+            "P2"
+          ],
+          "coarse": true,
+          "extra": false,
+          "pair": [
+            true,
+            false
+          ],
+          "same": false
+        },
+        {
+          "ids": [
+            "P3"
+          ],
+          "coarse": false,
+          "extra": true,
+          "pair": [
+            true,
+            true
+          ],
+          "same": true
+        },
+        {
+          "ids": [
+            "P4"
+          ],
+          "coarse": true,
+          "extra": true,
+          "pair": [
+            false,
+            false
+          ],
+          "same": true
+        }
+      ],
+      "states": {
+        "0": "maintained",
+        "1": "mixed"
+      },
+      "sufficient": [
+        [
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "sublist_masks": 64
+    },
+    "numeric": {
+      "rows": [
+        {
+          "ids": [
+            "C1",
+            "C2"
+          ],
+          "coarse": false,
+          "extra": true,
+          "pair": [
+            true,
+            true
+          ],
+          "same": true
+        },
+        {
+          "ids": [
+            "C1",
+            "C3"
+          ],
+          "coarse": true,
+          "extra": false,
+          "pair": [
+            true,
+            false
+          ],
+          "same": false
+        },
+        {
+          "ids": [
+            "C2",
+            "C3"
+          ],
+          "coarse": false,
+          "extra": false,
+          "pair": [
+            true,
+            false
+          ],
+          "same": false
+        }
+      ],
+      "states": {
+        "0": "mixed",
+        "1": "changed"
+      },
+      "sufficient": [
+        [
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "sublist_masks": 32
+    },
+    "ranges": {
+      "C1": [
+        144,
+        228
+      ],
+      "C2": [
+        144,
+        240
+      ],
+      "C3": [
+        168,
+        228
+      ]
+    },
+    "missing": [
+      "C4"
+    ],
+    "synthetic": {
+      "rows": [
+        {
+          "ids": [
+            "X1",
+            "X2"
+          ],
+          "coarse": false,
+          "extra": true,
+          "pair": [
+            false,
+            true
+          ],
+          "same": false
+        },
+        {
+          "ids": [
+            "X2",
+            "X3"
+          ],
+          "coarse": false,
+          "extra": true,
+          "pair": [
+            true,
+            true
+          ],
+          "same": true
+        }
+      ],
+      "states": {
+        "0": "mixed",
+        "1": "empty"
+      },
+      "sufficient": [],
+      "sublist_masks": 16
+    }
+  },
+  "discovery": {
+    "A": {
+      "aligned_mismatches": 0,
+      "collisions": 7,
+      "interface": {
+        "aligned": false,
+        "basis": true,
+        "raw": false
+      },
+      "internal_rows": 64,
+      "minimal_drops": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "one_change_search_misses": 0,
+      "one_field_drop_collisions": 3,
+      "queries": 8,
+      "raw_mismatches": 0,
+      "rows": 8
+    },
+    "F": {
+      "aligned_mismatches": 0,
+      "collisions": 15,
+      "interface": {
+        "aligned": false,
+        "basis": true,
+        "raw": false
+      },
+      "internal_rows": 256,
+      "minimal_drops": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ],
+      "one_change_search_misses": 0,
+      "one_field_drop_collisions": 4,
+      "queries": 16,
+      "raw_mismatches": 0,
+      "rows": 16
+    },
+    "F2": {
+      "aligned_mismatches": 0,
+      "collisions": 29,
+      "interface": {
+        "aligned": false,
+        "basis": true,
+        "raw": false
+      },
+      "internal_rows": 512,
+      "minimal_drops": [
+        [
+          0
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ]
+      ],
+      "one_change_search_misses": 1,
+      "one_field_drop_collisions": 3,
+      "queries": 32,
+      "raw_mismatches": 0,
+      "rows": 16
+    },
+    "W": {
+      "aligned_mismatches": 0,
+      "collisions": 15,
+      "interface": {
+        "aligned": false,
+        "basis": true,
+        "raw": true
+      },
+      "internal_rows": 448,
+      "minimal_drops": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ],
+      "one_change_search_misses": 0,
+      "one_field_drop_collisions": 4,
+      "queries": 16,
+      "raw_mismatches": 3,
+      "rows": 28
+    }
+  },
+  "transfer": {
+    "coherent_row_deletion": "shape_only_misses",
+    "locked": {
+      "match": 45,
+      "multiple": 20,
+      "rows": 2385,
+      "shared": 310,
+      "split": 617,
+      "sufficient_but_wrong": 5,
+      "transforms": 135,
+      "with_gap": 35
+    },
+    "negative": [
+      "empty",
+      "missing target",
+      "missing input",
+      "shape",
+      "shape",
+      "duplicate",
+      "coverage",
+      "claims",
+      "claims",
+      "no cases",
+      "foreign board",
+      "id"
+    ],
+    "public_model_rows": {
+      "C": 120,
+      "L": 93
+    },
+    "stress": {
+      "empty_repair": 1074,
+      "gaps": 7038,
+      "report_patterns": 16,
+      "tied": 4314,
+      "total": 8112
+    }
+  },
+  "growth": {
+    "cost_up": 64,
+    "invalid_plans": 110,
+    "lost_detection": 16,
+    "min_pair_cost_drops": 3,
+    "old_plans": 4233,
+    "stable": 2304,
+    "ties_pruned": 17,
+    "trials": 2385
+  },
+  "coverage": {
+    "answer_permutations": 15360,
+    "boards": 2560,
+    "combine_two_answers": {
+      "forced->forced": 648,
+      "forced->mixed": 468,
+      "forced->safe": 162,
+      "mixed->mixed": 2286,
+      "mixed->safe": 354,
+      "safe->safe": 1227
+    },
+    "completions": 8640,
+    "forced_not_pairwise": 6,
+    "labels": {
+      "forced": 426,
+      "inconsistent": 845,
+      "mixed": 880,
+      "safe": 409
+    },
+    "masks_checked": 7680,
+    "minimum_cores": {
+      "2": 420,
+      "3": 6
+    },
+    "posthoc_scope_correct": 9,
+    "row_permutations": 15360,
+    "sufficient_completions": 3648,
+    "suppress_one_answer": {
+      "forced->forced": 576,
+      "mixed->forced": 144,
+      "mixed->mixed": 1392,
+      "mixed->safe": 366,
+      "safe->safe": 762
+    }
+  },
+  "scope": {
+    "coordinated": [
+      18,
+      {
+        "frozen": 0,
+        "positive_only": 0,
+        "revised": 0
+      }
+    ],
+    "cross": [
+      108,
+      {
+        "frozen": 54,
+        "positive_only": 18,
+        "revised": 0
+      }
+    ],
+    "prior": [
+      27,
+      {
+        "frozen": 6,
+        "positive_only": 0,
+        "revised": 0
+      }
+    ],
+    "quoted": [
+      3,
+      {
+        "frozen": 0,
+        "positive_only": 3,
+        "revised": 3
+      }
+    ]
+  },
+  "anchors": {
+    "early.json": "49835f0ec4d6d4890a78107d585627174f50d35256c3a2fd3903916222e4ce74",
+    "facts.json": "416daefd7cafd7e1758c0f09dafc0ae1c1db8520f315239118e0c2cb3dc3401f",
+    "challenge.json": "f5222c25e8b47a742648d6a3b3cf5c82e100dadadf8ae98f123c4d190313225f",
+    "Generated.lean": "2013b700c0f59401bb4650603e35c904c97d4ebf551aeadfa861ea6466ba46a7",
+    "boards.json": "e2d221cc11c5108ee5cd3fa82203ef068e8122716cf255f9085b2b2467de64d9",
+    "legacy.py": "a14f981c144b48148c72fd7fda4ac2efa22fdb30e59e762c9acd7e8a62c6df13",
+    "generate.py": "d8e0d1dfe10c0da32a06af8d92b4b07baf1ea18b946fc6a9d315b4ea77300930",
+    "early-answer": "f5a253f5816c5c808f94363f71c51a8870745e787f500eda46e02f6c3df323ee",
+    "scope-answer": "2794e8bc889e2aeacf5fc4db39690135b544d2c727a99d0d5ca1fdacd2ecc392",
+    "R61": "c073cfbed4ed4c979a3fb290b91112b0f6cf9a8b853016d665f4e1fefc466e47",
+    "R35": "8483125213316d7b5e7d48d39f3dc02c84d42efc0a59766ce68b68a0b1885aa0"
+  }
+}

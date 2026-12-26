@@ -1,0 +1,13 @@
+id	domain	ask	direction	handled	prediction_ask	prediction_direction	prediction_handled	anchor	url
+47cf72e56b	劳动争议	yes	pay	unknown	yes	pay	yes	案例5，原告诉讼请求。仅明确劳动关系判项，经济补偿处理未单列。	https://www.court.gov.cn/zixun/xiangqing/401172.html
+d655516544	劳动争议	yes	exempt	yes	yes	exempt	yes	金属公司境外用工案，法院确认劳动关系并判给欠薪。	https://www.court.gov.cn/zixun/xiangqing/450661.html
+27cb41f09a	劳动争议	no	none	no	no	none	no	护理公司案，二审苏05民终12172号，仅确认之诉遭驳回。	https://hrss.suzhou.gov.cn/jsszhrss/zxdt/202404/b8ea479d98414729a44ddd277a966e09.shtml
+601e357740	劳动争议	no	none	no	no	none	no	新能源公司案，判决驳回确认之诉。	https://pyzy.hncourt.gov.cn/public/detail.php?id=15599
+71bc8f77ff	人格权	yes	pay	yes	yes	pay	yes	案例一，赔偿七千余元。	https://www.court.gov.cn/zixun/xiangqing/467631.html
+3e9de2ad5e	人格权	yes	pay	yes	yes	pay	yes	案例二，甲乙连带承担25万元，丙未承担赔偿。	https://www.court.gov.cn/zixun/xiangqing/467631.html
+0bf933b86f	人格权	no	none	no	no	none	no	狼牙山案，同一事实两诉合计一观察，停止侵害和公开道歉消除影响。	https://www.court.gov.cn/zixun/xiangqing/28421.html
+8a674f8b2f	人格权	no	none	no	no	none	no	企业名誉权行为保全申请，限保全裁定，删除并停止，非本案终局。	https://www.court.gov.cn/zixun/xiangqing/455051.html
+20ce3da412	行政诉讼	no	none	no	no	none	no	电动自行车处罚，驳回撤销请求。	https://www.court.gov.cn/zixun/xiangqing/480081.html
+dc09731e0f	行政诉讼	no	none	no	no	none	no	第一案，二审撤销答复，责令重审申请，未判给报销款。	https://www.court.gov.cn/zixun/xiangqing/125871.html
+333aadbbab	行政诉讼	yes	pay	yes	no	none	no	第三案，判令返还1273.2元。	https://www.court.gov.cn/zixun/xiangqing/125871.html
+f839b9ede7	行政诉讼	yes	pay	no	yes	pay	yes	参考案例一，仅就一二审明确程序裁定驳回起诉及维持计无实体处理；非实体驳回。再审说明应当审理，后续实体结局未知。	https://www.ddk.gov.cn/bm/qsfj/zwxx_55619/dt/202204/t20220401_10579398.html

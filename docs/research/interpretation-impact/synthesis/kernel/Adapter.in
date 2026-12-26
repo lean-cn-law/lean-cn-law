@@ -1,0 +1,24 @@
+import Route637
+import MODULE
+
+namespace Joint637.Route.ADAPTER
+open CnLaw.Examples.GuidingCases
+def label : Route189 → Out
+  | .missing => .more
+  | .outside => .out
+  | .breachOnly => .only
+  | .benefitEvidenceNeeded => .needs
+  | .mayConsiderBenefit => .eligible
+theorem lossless : ∀ x y, label x = label y → x = y := by
+  intro x y he
+  cases x <;> cases y <;> first | rfl | contradiction
+
+theorem implements (x : Stream189) :
+    label (route189 x) = classify x.activeExclusive x.similarElsewhere
+      x.consent x.reductionRequested x.lossHardToDetermine x.benefitEstablished := by
+  obtain ⟨a,b,c,d,e,f⟩ := x
+  rcases a with _|(_|_) <;> rcases b with _|(_|_) <;> rcases c with _|(_|_) <;>
+    first | rfl | (rcases d with _|(_|_) <;> rcases e with _|(_|_) <;>
+      first | rfl | (rcases f with _|(_|_) <;> rfl))
+
+end Joint637.Route.ADAPTER
