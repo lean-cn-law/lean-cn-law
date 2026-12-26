@@ -643,17 +643,16 @@ source-window operation uses day precision; the authored reading filter receives
 def Article.atInstant [DecidableEq Edition] (article : Article Edition)
     (family : CnLaw.Edition.Family Edition) (evidence : List (CnLaw.Edition.WindowEvidence Edition))
     (editions : List Edition) (clock : CnLaw.TemporalValidity.EditionClock Instant)
-    (readingAt : ConceptReading → Instant → Bool) (instant : Instant) : List ArticleSentence :=
+    (readingAt : ConceptReading → Instant → Bool) : Instant → List ArticleSentence :=
+  let index := family.windowIndex evidence editions
+  fun instant =>
   let day := clock.legalDay instant
   let validReference := fun ref =>
     match family.windowFor? evidence ref with
     | none => false
     | some window => window.validInterval && decide (window.statusAt day = .inForce)
-  let active := editions.filterMap fun edition => do
-    let ref ← family.reference? edition
-    if validReference ref then some (edition, ref) else none
-  match active with
-  | [(edition, current)] => (article edition).filterMap fun clause =>
+  match index.selectionAt day with
+  | .unique edition current => (article edition).filterMap fun clause =>
       let applies := fun reading =>
         let sourceActive := match reading.source.provision.law with
           | .registered instrument =>

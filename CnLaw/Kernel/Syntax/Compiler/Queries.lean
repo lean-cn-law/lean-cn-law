@@ -286,6 +286,18 @@ def appendRetainedBinding (mapping authored history adapter : TSyntax `ident)
   let view ← `(fun edition => ($checked edition).map RetainedSentenceBinding.view)
   return (clauseCommands, view)
 
+/-- A date query selects metadata first, then invokes the same generated
+edition query. Both fixed and retained sentences use this declaration path. -/
+def appendTemporalQuery (mapping family queryAt : Ident) (editions windows : TSyntax `term)
+    (commands : Array (TSyntax `command)) : MacroM (Array (TSyntax `command)) := do
+  let index := mkIdentFrom mapping (mapping.getId.str "editionWindowIndex")
+  let queryAtDay := mkIdentFrom mapping (mapping.getId.str "queryAtDay")
+  let commands := commands.push (← `(
+    @[legal_auxiliary "Indexed operative version boundaries for the actual sentence"]
+    def $index := CnLaw.Edition.Family.windowIndex $family $windows $editions))
+  return commands.push (← `(
+    @[legal_auxiliary "Select the operative edition before reading its native query"]
+    def $queryAtDay := CnLaw.Edition.WindowIndex.queryAt? $index $queryAt))
 def appendDeclaredSentence (mapping authored family : Ident)
     (editions addressAt base : (TSyntax `term)) (windows : Option (TSyntax `term)) (hasTerms : Bool)
     (words : Array NamedModelWord) (citedPhrases : Array Ident) (initial : Array (TSyntax `command)) :
@@ -313,6 +325,8 @@ def appendDeclaredSentence (mapping authored family : Ident)
   let queryAt := mkIdentFrom mapping (mapping.getId.str "queryAt")
   clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: generated query at the exact printed edition"]
     def $queryAt := RetainedSource.declaredQueryAt? ``$modelAt $family $editions $source $fixed))
+  let evidence ← match windows with | some known => pure known | none => `([])
+  clauseCommands ← appendTemporalQuery mapping family queryAt editions evidence clauseCommands
   clauseCommands := clauseCommands.push (← `(
     @[legal_auxiliary "AI: edition review projected from the exact printed source"]
     def $view := fun edition => ($checked edition).map RetainedSentenceBinding.view))

@@ -58,6 +58,15 @@ formalized_article archived retained_from .amended2004 where
   varied.aidAtNode tree == some (some ⟨"aid"⟩) && varied.harmonyAtNode tree == some (some ⟨"harmony"⟩) &&
   (varied.aidAtNode changed).isNone && (varied.retainedSource.evaluate .amended2018 changed).isNone
 
+-- The compiler-generated time query must choose the operative version before
+-- selecting the actual native tree: fixed and varying models share the path.
+#guard (varied.queryAtDay 20040313).isNone
+#guard (varied.queryAtDay 20040314).any (fun q => q.value.expected == [⟨"aid"⟩])
+#guard (varied.queryAtDay 20180310).any (fun q => q.value.expected == [⟨"aid"⟩])
+#guard (varied.queryAtDay 20180311).any (fun q => q.value.expected == [⟨"aid"⟩, ⟨"harmony"⟩])
+#guard (anchorClause.queryAtDay 20180311).isSome
+#guard (varied.queryAtDay 20180311).any fun q =>
+  (varied.queryAt .amended2018).any fun same => q.reading.source == same.reading.source
 end IndexShadow
 
 namespace ReorderedModifiers

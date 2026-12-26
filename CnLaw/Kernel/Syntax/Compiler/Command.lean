@@ -179,6 +179,7 @@ private structure RetainedExpansionState where
   let queryAt := mkIdentFrom mapping (mapping.getId.str "queryAt")
   clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: generated query for the actual retained edition tree"]
     def $queryAt := RetainedSource.declaredQueryAt? ``$modelAt $family $editions $retainedSource $retainedSyntax))
+  clauseCommands ← appendTemporalQuery mapping family queryAt editions windows clauseCommands
   clauseCommands ← appendRetainedWordQueries mapping words clauseCommands
   if inlineModel then
     let wordWindows ← children.foldlM (fun acc child => selectedLeafWindows child acc) {}
@@ -599,6 +600,9 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
         ClauseTree.review $authored (fun binding _ => binding) $base))
       clauseCommands ← appendNodeCitations mapping authored family (← `(($history).rules)) none windows base words citedPhrases clauseCommands
       let (boundCommands, view) ← appendRetainedBinding mapping authored history adapter clauseCommands
+      let queryAt := mkIdentFrom mapping (mapping.getId.str "queryAt")
+      let evidence ← match windows with | some known => pure known | none => `([])
+      let boundCommands ← appendTemporalQuery mapping family queryAt editions evidence boundCommands
       clauseCommands ← appendFixedNodeQueries mapping queryNodes boundCommands
       if !words.isEmpty || !termCommands.isEmpty || registersTermModels authoredTree.raw then
         let registered := mkIdentFrom mapping (mapping.getId.str "termEntries")
