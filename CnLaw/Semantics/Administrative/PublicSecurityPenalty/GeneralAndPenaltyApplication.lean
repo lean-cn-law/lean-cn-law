@@ -1,5 +1,6 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Organization
+import CnLaw.Semantics.Administrative.CrossReferenceRenumber.RenumberedCitations
 
 /-!
 # 《中华人民共和国治安管理处罚法》第1—26条：总则与处罚的种类和适用
@@ -7,8 +8,10 @@ import CnLaw.Kernel.Organization
 本文件核对 2005年8月28日第十届全国人民代表大会常务委员会第十七次会议通过、2012年10月26日修正、
 2025年6月27日第十四届全国人民代表大会常务委员会第十六次会议修订（中华人民共和国主席令第四十九号公布）、
 自2026年1月1日起施行的《中华人民共和国治安管理处罚法》（cn_04_046）第1条至第26条，共6章144条。
-版别键 2026-01-01 与同目录 DecisionProcedure.lean、FineCollectionDetentionSuspension.lean 等
-既有模块的版别内绑定一致；source.json edition 2025-06-27、effective 2026-01-01、
+版别身份取自既有集中版别家族 CnLaw.Semantics.CrossReferenceRenumber.securityFamily 的
+v2025 版本（登记参考键为施行日 2026-01-01）；同目录 DecisionProcedure.lean、
+FineCollectionDetentionSuspension.lean 等既有模块采用版别内绑定，本模块按集中家族门禁
+要求改用 .fromFamily 绑定，不写字面版别身份；source.json edition 2025-06-27、effective 2026-01-01、
 kind consolidated_edition、mirror_commit 8cfb75cf，与 reports/national_300_skeleton_index.json
 的 pinned_mirror_commit 一致。**旧版（2012年修正）为119条，2025年修订后为144条，条号体系整体重排，
 本专题一律以2026年1月1日施行的现行版条号为准，旧版条号陷阱已排除**；#2637 已就重排后的
@@ -39,7 +42,8 @@ kind consolidated_edition、mirror_commit 8cfb75cf，与 reports/national_300_sk
 年数、金额整数分或周期，不以裸 Nat 表达日期。
 
 架构：全部实质定义均标记语义模型属性并直接绑定 LegalModel 与 LawSource.SourceText，
-source 用版别内绑定精确指定版别与普通条号；本模块不导入国家语料层、规范核验层或生成层模块；
+source 用集中版别家族 .fromFamily 绑定 v2025 版别与普通条号（不写字面版别身份）；
+本模块不导入国家语料层、规范核验层或生成层模块；
 不含任何未证成的占位声明、公理声明与模块顶层递归上限放宽。
 按 article_dedup_index.py --lookup 落入唯一权威目录 CnLaw/Semantics/Administrative/PublicSecurityPenalty；
 同法既有登记仅第27、47—60、90—95、102—107、111—116、123—130 条，本区间零覆盖；
@@ -53,7 +57,7 @@ open CnLaw CnLaw.Organization
 
 /-- 尚不够刑事处罚的，由公安机关依照本法给予治安管理处罚 -/
 @[legal_model] def art3NonCriminalPublicSecuritySanction : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 3) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 3) "1"
        "尚不够刑事处罚的，由公安机关依照本法给予治安管理处罚。"
      methods := [.literal, .systematic]
      conclusion := "尚不够刑事处罚的，由公安机关依照本法给予治安管理处罚"
@@ -63,7 +67,7 @@ open CnLaw CnLaw.Organization
 
 /-- 治安管理处罚的程序，适用本法的规定；本法没有规定的，适用《中华人民共和国行政处罚法》、《中华人民共和国行政强制法》的有关规定 -/
 @[legal_model] def art4ProcedureReferralToPenaltyAndCoercionLaws : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 4) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 4) "1"
        "治安管理处罚的程序，适用本法的规定；本法没有规定的，适用《中华人民共和国行政处罚法》、《中华人民共和国行政强制法》的有关规定。"
      methods := [.literal, .systematic]
      conclusion := "治安管理处罚的程序，适用本法的规定；本法没有规定的，适用《中华人民共和国行政处罚法》、《中华人民共和国行政强制法》的有关规定"
@@ -73,7 +77,7 @@ open CnLaw CnLaw.Organization
 
 /-- 在中华人民共和国领域内发生的违反治安管理行为，除法律有特别规定的外，适用本法 -/
 @[legal_model] def art5TerritorialApplication : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 5) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 5) "1"
        "在中华人民共和国领域内发生的违反治安管理行为，除法律有特别规定的外，适用本法。"
      methods := [.literal, .systematic]
      conclusion := "在中华人民共和国领域内发生的违反治安管理行为，除法律有特别规定的外，适用本法"
@@ -83,7 +87,7 @@ open CnLaw CnLaw.Organization
 
 /-- 在中华人民共和国船舶和航空器内发生的违反治安管理行为，除法律有特别规定的外，适用本法 -/
 @[legal_model] def art5ApplicationOnPrcShipsAndAircraft : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 5) "2"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 5) "2"
        "在中华人民共和国船舶和航空器内发生的违反治安管理行为，除法律有特别规定的外，适用本法。"
      methods := [.literal, .systematic]
      conclusion := "在中华人民共和国船舶和航空器内发生的违反治安管理行为，除法律有特别规定的外，适用本法"
@@ -93,7 +97,7 @@ open CnLaw CnLaw.Organization
 
 /-- 在外国船舶和航空器内发生的违反治安管理行为，依照中华人民共和国缔结或者参加的国际条约，中华人民共和国行使管辖权的，适用本法 -/
 @[legal_model] def art5TreatyJurisdictionOnForeignShipsAndAircraft : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 5) "3"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 5) "3"
        "在外国船舶和航空器内发生的违反治安管理行为，依照中华人民共和国缔结或者参加的国际条约，中华人民共和国行使管辖权的，适用本法。"
      methods := [.literal, .systematic]
      conclusion := "在外国船舶和航空器内发生的违反治安管理行为，依照中华人民共和国缔结或者参加的国际条约，中华人民共和国行使管辖权的，适用本法"
@@ -103,7 +107,7 @@ open CnLaw CnLaw.Organization
 
 /-- 治安管理处罚必须以事实为依据，与违反治安管理的事实、性质、情节以及社会危害程度相当 -/
 @[legal_model] def art6FactBasisAndProportionality : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 6) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 6) "1"
        "治安管理处罚必须以事实为依据，与违反治安管理的事实、性质、情节以及社会危害程度相当。"
      methods := [.literal, .systematic]
      conclusion := "治安管理处罚必须以事实为依据，与违反治安管理的事实、性质、情节以及社会危害程度相当"
@@ -113,7 +117,7 @@ open CnLaw CnLaw.Organization
 
 /-- 实施治安管理处罚，应当公开、公正，尊重和保障人权，保护公民的人格尊严 -/
 @[legal_model] def art6OpenFairAndHumanRightsDuty : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 6) "2"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 6) "2"
        "实施治安管理处罚，应当公开、公正，尊重和保障人权，保护公民的人格尊严。"
      methods := [.literal, .systematic]
      conclusion := "实施治安管理处罚，应当公开、公正，尊重和保障人权，保护公民的人格尊严"
@@ -123,7 +127,7 @@ open CnLaw CnLaw.Organization
 
 /-- 办理治安案件应当坚持教育与处罚相结合的原则，充分释法说理，教育公民、法人或者其他组织自觉守法 -/
 @[legal_model] def art6EducationAndPunishmentCombination : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 6) "3"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 6) "3"
        "办理治安案件应当坚持教育与处罚相结合的原则，充分释法说理，教育公民、法人或者其他组织自觉守法。"
      methods := [.literal, .systematic]
      conclusion := "办理治安案件应当坚持教育与处罚相结合的原则，充分释法说理，教育公民、法人或者其他组织自觉守法"
@@ -133,7 +137,7 @@ open CnLaw CnLaw.Organization
 
 /-- 国务院公安部门负责全国的治安管理工作 -/
 @[legal_model] def art7StateCouncilPublicSecurityAuthority : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 7) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 7) "1"
        "国务院公安部门负责全国的治安管理工作。"
      methods := [.literal, .systematic]
      conclusion := "国务院公安部门负责全国的治安管理工作"
@@ -143,7 +147,7 @@ open CnLaw CnLaw.Organization
 
 /-- 县级以上地方各级人民政府公安机关负责本行政区域内的治安管理工作 -/
 @[legal_model] def art7LocalPublicSecurityAuthority : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 7) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 7) "1"
        "县级以上地方各级人民政府公安机关负责本行政区域内的治安管理工作。"
      methods := [.literal, .systematic]
      conclusion := "县级以上地方各级人民政府公安机关负责本行政区域内的治安管理工作"
@@ -153,7 +157,7 @@ open CnLaw CnLaw.Organization
 
 /-- 治安案件的管辖由国务院公安部门规定 -/
 @[legal_model] def art7JurisdictionRuleDelegation : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 7) "2"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 7) "2"
        "治安案件的管辖由国务院公安部门规定。"
      methods := [.literal, .systematic]
      conclusion := "治安案件的管辖由国务院公安部门规定"
@@ -163,7 +167,7 @@ open CnLaw CnLaw.Organization
 
 /-- 违反治安管理行为对他人造成损害的，除依照本法给予治安管理处罚外，行为人或者其监护人还应当依法承担民事责任 -/
 @[legal_model] def art8CivilLiabilityAlongsidePunishment : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 8) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 8) "1"
        "违反治安管理行为对他人造成损害的，除依照本法给予治安管理处罚外，行为人或者其监护人还应当依法承担民事责任。"
      methods := [.literal, .systematic]
      conclusion := "违反治安管理行为对他人造成损害的，除依照本法给予治安管理处罚外，行为人或者其监护人还应当依法承担民事责任"
@@ -173,7 +177,7 @@ open CnLaw CnLaw.Organization
 
 /-- 违反治安管理行为构成犯罪，应当依法追究刑事责任的，不得以治安管理处罚代替刑事处罚 -/
 @[legal_model] def art8NoSubstitutionForCriminalLiabilityBar : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 8) "2"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 8) "2"
        "违反治安管理行为构成犯罪，应当依法追究刑事责任的，不得以治安管理处罚代替刑事处罚。"
      methods := [.literal, .systematic]
      conclusion := "违反治安管理行为构成犯罪，应当依法追究刑事责任的，不得以治安管理处罚代替刑事处罚"
@@ -183,7 +187,7 @@ open CnLaw CnLaw.Organization
 
 /-- 对于因民间纠纷引起的打架斗殴或者损毁他人财物等违反治安管理行为，情节较轻的，公安机关可以调解处理 -/
 @[legal_model] def art9MediationPermissionForMinorDisputes : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 9) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 9) "1"
        "对于因民间纠纷引起的打架斗殴或者损毁他人财物等违反治安管理行为，情节较轻的，公安机关可以调解处理。"
      methods := [.literal, .systematic]
      conclusion := "对于因民间纠纷引起的打架斗殴或者损毁他人财物等违反治安管理行为，情节较轻的，公安机关可以调解处理"
@@ -193,7 +197,7 @@ open CnLaw CnLaw.Organization
 
 /-- 调解处理治安案件，应当查明事实，并遵循合法、公正、自愿、及时的原则，注重教育和疏导，促进化解矛盾纠纷 -/
 @[legal_model] def art9MediationPrinciplesDuty : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 9) "2"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 9) "2"
        "调解处理治安案件，应当查明事实，并遵循合法、公正、自愿、及时的原则，注重教育和疏导，促进化解矛盾纠纷。"
      methods := [.literal, .systematic]
      conclusion := "调解处理治安案件，应当查明事实，并遵循合法、公正、自愿、及时的原则，注重教育和疏导，促进化解矛盾纠纷"
@@ -203,7 +207,7 @@ open CnLaw CnLaw.Organization
 
 /-- 经公安机关调解，当事人达成协议的，不予处罚 -/
 @[legal_model] def art9AgreementExemptionFromPunishment : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 9) "3"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 9) "3"
        "经公安机关调解，当事人达成协议的，不予处罚。"
      methods := [.literal, .systematic]
      conclusion := "经公安机关调解，当事人达成协议的，不予处罚"
@@ -213,7 +217,7 @@ open CnLaw CnLaw.Organization
 
 /-- 经调解未达成协议或者达成协议后不履行的，公安机关应当依照本法的规定对违反治安管理行为作出处理，并告知当事人可以就民事争议依法向人民法院提起民事诉讼 -/
 @[legal_model] def art9FailedMediationHandlingAndCivilSuitNotice : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 9) "3"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 9) "3"
        "经调解未达成协议或者达成协议后不履行的，公安机关应当依照本法的规定对违反治安管理行为作出处理，并告知当事人可以就民事争议依法向人民法院提起民事诉讼。"
      methods := [.literal, .systematic]
      conclusion := "经调解未达成协议或者达成协议后不履行的，公安机关应当依照本法的规定对违反治安管理行为作出处理，并告知当事人可以就民事争议依法向人民法院提起民事诉讼"
@@ -223,7 +227,7 @@ open CnLaw CnLaw.Organization
 
 /-- 对属于第一款规定的调解范围的治安案件，公安机关作出处理决定前，当事人自行和解或者经人民调解委员会调解达成协议并履行，书面申请经公安机关认可的，不予处罚 -/
 @[legal_model] def art9PrivateSettlementApprovalExemption : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 9) "4"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 9) "4"
        "对属于第一款规定的调解范围的治安案件，公安机关作出处理决定前，当事人自行和解或者经人民调解委员会调解达成协议并履行，书面申请经公安机关认可的，不予处罚。"
      methods := [.literal, .systematic]
      conclusion := "对属于第一款规定的调解范围的治安案件，公安机关作出处理决定前，当事人自行和解或者经人民调解委员会调解达成协议并履行，书面申请经公安机关认可的，不予处罚"
@@ -233,7 +237,7 @@ open CnLaw CnLaw.Organization
 
 /-- 治安管理处罚的种类分为 -/
 @[legal_model] def art10PenaltyCategoriesDefinition : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 10) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 10) "1"
        "治安管理处罚的种类分为："
      methods := [.literal, .systematic]
      conclusion := "治安管理处罚的种类分为"
@@ -243,7 +247,7 @@ open CnLaw CnLaw.Organization
 
 /-- 对违反治安管理的外国人，可以附加适用限期出境或者驱逐出境 -/
 @[legal_model] def art10AdditionalExitOrDeportationPermission : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 10) "2"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 10) "2"
        "对违反治安管理的外国人，可以附加适用限期出境或者驱逐出境。"
      methods := [.literal, .systematic]
      conclusion := "对违反治安管理的外国人，可以附加适用限期出境或者驱逐出境"
@@ -253,7 +257,7 @@ open CnLaw CnLaw.Organization
 
 /-- 办理治安案件所查获的毒品、淫秽物品等违禁品，赌具、赌资，吸食、注射毒品的用具以及直接用于实施违反治安管理行为的本人所有的工具，应当收缴，按照规定处理 -/
 @[legal_model] def art11ConfiscationOfContrabandAndTools : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 11) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 11) "1"
        "办理治安案件所查获的毒品、淫秽物品等违禁品，赌具、赌资，吸食、注射毒品的用具以及直接用于实施违反治安管理行为的本人所有的工具，应当收缴，按照规定处理。"
      methods := [.literal, .systematic]
      conclusion := "办理治安案件所查获的毒品、淫秽物品等违禁品，赌具、赌资，吸食、注射毒品的用具以及直接用于实施违反治安管理行为的本人所有的工具，应当收缴，按照规定处理"
@@ -263,7 +267,7 @@ open CnLaw CnLaw.Organization
 
 /-- 违反治安管理所得的财物，追缴退还被侵害人；没有被侵害人的，登记造册，公开拍卖或者按照国家有关规定处理，所得款项上缴国库 -/
 @[legal_model] def art11RecoveryOfProceedsAndUnclaimedProperty : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 11) "2"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 11) "2"
        "违反治安管理所得的财物，追缴退还被侵害人；没有被侵害人的，登记造册，公开拍卖或者按照国家有关规定处理，所得款项上缴国库。"
      methods := [.literal, .systematic]
      conclusion := "违反治安管理所得的财物，追缴退还被侵害人；没有被侵害人的，登记造册，公开拍卖或者按照国家有关规定处理，所得款项上缴国库"
@@ -274,7 +278,7 @@ open CnLaw CnLaw.Organization
 -- anti-false-negative-ok: 第12条已满十四周岁不满十八周岁的年龄界线为法定周岁门槛，由外部事实核定并按 CnLaw.Kernel.TimePeriod.Ymd 合法性校验衔接；本声明仅核查从轻减轻处罚的触发要件，不擦除年龄边界。
 /-- 已满十四周岁不满十八周岁的人违反治安管理的，从轻或者减轻处罚 -/
 @[legal_model] def art12MitigatedPunishmentForFourteenToEighteen : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 12) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 12) "1"
        "已满十四周岁不满十八周岁的人违反治安管理的，从轻或者减轻处罚；"
      methods := [.literal, .systematic]
      conclusion := "已满十四周岁不满十八周岁的人违反治安管理的，从轻或者减轻处罚"
@@ -285,7 +289,7 @@ open CnLaw CnLaw.Organization
 -- anti-false-negative-ok: 第12条不满十四周岁的年龄界线为法定周岁门槛，由外部事实核定并按 CnLaw.Kernel.TimePeriod.Ymd 合法性校验衔接；本声明仅核查不予处罚与责令管教二分量触发要件。
 /-- 不满十四周岁的人违反治安管理的，不予处罚，但是应当责令其监护人严加管教 -/
 @[legal_model] def art12UnderFourteenExemptionAndGuardianDuty : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 12) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 12) "1"
        "不满十四周岁的人违反治安管理的，不予处罚，但是应当责令其监护人严加管教。"
      methods := [.literal, .systematic]
      conclusion := "不满十四周岁的人违反治安管理的，不予处罚，但是应当责令其监护人严加管教"
@@ -295,7 +299,7 @@ open CnLaw CnLaw.Organization
 
 /-- 精神病人、智力残疾人在不能辨认或者不能控制自己行为的时候违反治安管理的，不予处罚 -/
 @[legal_model] def art13IncapacityExemption : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 13) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 13) "1"
        "精神病人、智力残疾人在不能辨认或者不能控制自己行为的时候违反治安管理的，不予处罚"
      methods := [.literal, .systematic]
      conclusion := "精神病人、智力残疾人在不能辨认或者不能控制自己行为的时候违反治安管理的，不予处罚"
@@ -305,7 +309,7 @@ open CnLaw CnLaw.Organization
 
 /-- 但是应当责令其监护人加强看护管理和治疗 -/
 @[legal_model] def art13GuardianCareAndTreatmentDuty : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 13) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 13) "1"
        "但是应当责令其监护人加强看护管理和治疗"
      methods := [.literal, .systematic]
      conclusion := "但是应当责令其监护人加强看护管理和治疗"
@@ -315,7 +319,7 @@ open CnLaw CnLaw.Organization
 
 /-- 间歇性的精神病人在精神正常的时候违反治安管理的，应当给予处罚 -/
 @[legal_model] def art13IntermittentMentalIllnessPunishment : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 13) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 13) "1"
        "间歇性的精神病人在精神正常的时候违反治安管理的，应当给予处罚"
      methods := [.literal, .systematic]
      conclusion := "间歇性的精神病人在精神正常的时候违反治安管理的，应当给予处罚"
@@ -325,7 +329,7 @@ open CnLaw CnLaw.Organization
 
 /-- 尚未完全丧失辨认或者控制自己行为能力的精神病人、智力残疾人违反治安管理的，应当给予处罚 -/
 @[legal_model] def art13PartiallyImpairedCapacityPunishment : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 13) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 13) "1"
        "尚未完全丧失辨认或者控制自己行为能力的精神病人、智力残疾人违反治安管理的，应当给予处罚"
      methods := [.literal, .systematic]
      conclusion := "尚未完全丧失辨认或者控制自己行为能力的精神病人、智力残疾人违反治安管理的，应当给予处罚"
@@ -335,7 +339,7 @@ open CnLaw CnLaw.Organization
 
 /-- 但是可以从轻或者减轻处罚 -/
 @[legal_model] def art13PartiallyImpairedCapacityMitigationPermission : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 13) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 13) "1"
        "但是可以从轻或者减轻处罚"
      methods := [.literal, .systematic]
      conclusion := "但是可以从轻或者减轻处罚"
@@ -345,7 +349,7 @@ open CnLaw CnLaw.Organization
 
 /-- 盲人或者又聋又哑的人违反治安管理的，可以从轻、减轻或者不予处罚 -/
 @[legal_model] def art14BlindOrDeafMuteMitigationPermission : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 14) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 14) "1"
        "盲人或者又聋又哑的人违反治安管理的，可以从轻、减轻或者不予处罚"
      methods := [.literal, .systematic]
      conclusion := "盲人或者又聋又哑的人违反治安管理的，可以从轻、减轻或者不予处罚"
@@ -355,7 +359,7 @@ open CnLaw CnLaw.Organization
 
 /-- 醉酒的人违反治安管理的，应当给予处罚 -/
 @[legal_model] def art15DrunkenPersonShallBePunished : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 15) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 15) "1"
        "醉酒的人违反治安管理的，应当给予处罚"
      methods := [.literal, .systematic]
      conclusion := "醉酒的人违反治安管理的，应当给予处罚"
@@ -365,7 +369,7 @@ open CnLaw CnLaw.Organization
 
 /-- 应当对其采取保护性措施约束至酒醒 -/
 @[legal_model] def art15ProtectiveRestraintUntilSober : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 15) "2"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 15) "2"
        "应当对其采取保护性措施约束至酒醒"
      methods := [.literal, .systematic]
      conclusion := "应当对其采取保护性措施约束至酒醒"
@@ -375,7 +379,7 @@ open CnLaw CnLaw.Organization
 
 /-- 有两种以上违反治安管理行为的，分别决定，合并执行处罚 -/
 @[legal_model] def art16SeparateDecisionsAndCombinedExecution : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 16) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 16) "1"
        "有两种以上违反治安管理行为的，分别决定，合并执行处罚"
      methods := [.literal, .systematic]
      conclusion := "有两种以上违反治安管理行为的，分别决定，合并执行处罚"
@@ -385,7 +389,7 @@ open CnLaw CnLaw.Organization
 
 /-- 行政拘留处罚合并执行的，最长不超过二十日 -/
 @[legal_model] def art16CombinedDetentionTwentyDayCap : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 16) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 16) "1"
        "行政拘留处罚合并执行的，最长不超过二十日"
      methods := [.literal, .systematic]
      conclusion := "行政拘留处罚合并执行的，最长不超过二十日"
@@ -395,7 +399,7 @@ open CnLaw CnLaw.Organization
 
 /-- 共同违反治安管理的，根据行为人在违反治安管理行为中所起的作用，分别处罚 -/
 @[legal_model] def art17JointViolationSeparatePunishment : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 17) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 17) "1"
        "共同违反治安管理的，根据行为人在违反治安管理行为中所起的作用，分别处罚"
      methods := [.literal, .systematic]
      conclusion := "共同违反治安管理的，根据行为人在违反治安管理行为中所起的作用，分别处罚"
@@ -405,7 +409,7 @@ open CnLaw CnLaw.Organization
 
 /-- 教唆、胁迫、诱骗他人违反治安管理的，按照其教唆、胁迫、诱骗的行为处罚 -/
 @[legal_model] def art17InstigationCoercionOrEnticementPunishment : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 17) "2"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 17) "2"
        "教唆、胁迫、诱骗他人违反治安管理的，按照其教唆、胁迫、诱骗的行为处罚"
      methods := [.literal, .systematic]
      conclusion := "教唆、胁迫、诱骗他人违反治安管理的，按照其教唆、胁迫、诱骗的行为处罚"
@@ -415,7 +419,7 @@ open CnLaw CnLaw.Organization
 
 /-- 单位违反治安管理的，对其直接负责的主管人员和其他直接责任人员依照本法的规定处罚 -/
 @[legal_model] def art18UnitViolationResponsiblePersons : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 18) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 18) "1"
        "单位违反治安管理的，对其直接负责的主管人员和其他直接责任人员依照本法的规定处罚"
      methods := [.literal, .systematic]
      conclusion := "单位违反治安管理的，对其直接负责的主管人员和其他直接责任人员依照本法的规定处罚"
@@ -425,7 +429,7 @@ open CnLaw CnLaw.Organization
 
 /-- 其他法律、行政法规对同一行为规定给予单位处罚的，依照其规定处罚 -/
 @[legal_model] def art18OtherLawsUnitPunishmentReferral : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 18) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 18) "1"
        "其他法律、行政法规对同一行为规定给予单位处罚的，依照其规定处罚"
      methods := [.literal, .systematic]
      conclusion := "其他法律、行政法规对同一行为规定给予单位处罚的，依照其规定处罚"
@@ -435,7 +439,7 @@ open CnLaw CnLaw.Organization
 
 /-- 为了免受正在进行的不法侵害而采取的制止行为，造成损害的，不属于违反治安管理行为，不受处罚 -/
 @[legal_model] def art19LawfulDefensiveActExemption : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 19) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 19) "1"
        "为了免受正在进行的不法侵害而采取的制止行为，造成损害的，不属于违反治安管理行为，不受处罚"
      methods := [.literal, .systematic]
      conclusion := "为了免受正在进行的不法侵害而采取的制止行为，造成损害的，不属于违反治安管理行为，不受处罚"
@@ -445,7 +449,7 @@ open CnLaw CnLaw.Organization
 
 /-- 制止行为明显超过必要限度，造成较大损害的，依法给予处罚，但是应当减轻处罚 -/
 @[legal_model] def art19ExcessiveDefenceMitigatedPunishment : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 19) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 19) "1"
        "制止行为明显超过必要限度，造成较大损害的，依法给予处罚，但是应当减轻处罚"
      methods := [.literal, .systematic]
      conclusion := "制止行为明显超过必要限度，造成较大损害的，依法给予处罚，但是应当减轻处罚"
@@ -455,7 +459,7 @@ open CnLaw CnLaw.Organization
 
 /-- 情节较轻的，不予处罚 -/
 @[legal_model] def art19LightCircumstancesExemption : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 19) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 19) "1"
        "情节较轻的，不予处罚"
      methods := [.literal, .systematic]
      conclusion := "情节较轻的，不予处罚"
@@ -465,7 +469,7 @@ open CnLaw CnLaw.Organization
 
 /-- 违反治安管理有下列情形之一的，从轻、减轻或者不予处罚 -/
 @[legal_model] def art20MitigationOrExemptionGrounds : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 20) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 20) "1"
        "违反治安管理有下列情形之一的，从轻、减轻或者不予处罚"
      methods := [.literal, .systematic]
      conclusion := "违反治安管理有下列情形之一的，从轻、减轻或者不予处罚"
@@ -475,7 +479,7 @@ open CnLaw CnLaw.Organization
 
 /-- 违反治安管理行为人自愿向公安机关如实陈述自己的违法行为，承认违法事实，愿意接受处罚的，可以依法从宽处理 -/
 @[legal_model] def art21VoluntaryConfessionLeniencyPermission : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 21) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 21) "1"
        "违反治安管理行为人自愿向公安机关如实陈述自己的违法行为，承认违法事实，愿意接受处罚的，可以依法从宽处理"
      methods := [.literal, .systematic]
      conclusion := "违反治安管理行为人自愿向公安机关如实陈述自己的违法行为，承认违法事实，愿意接受处罚的，可以依法从宽处理"
@@ -485,7 +489,7 @@ open CnLaw CnLaw.Organization
 
 /-- 违反治安管理有下列情形之一的，从重处罚 -/
 @[legal_model] def art22AggravatedPunishmentGrounds : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 22) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 22) "1"
        "违反治安管理有下列情形之一的，从重处罚"
      methods := [.literal, .systematic]
      conclusion := "违反治安管理有下列情形之一的，从重处罚"
@@ -495,7 +499,7 @@ open CnLaw CnLaw.Organization
 
 /-- 违反治安管理行为人有下列情形之一，依照本法应当给予行政拘留处罚的，不执行行政拘留处罚 -/
 @[legal_model] def art23NonExecutionOfDetentionGrounds : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 23) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 23) "1"
        "违反治安管理行为人有下列情形之一，依照本法应当给予行政拘留处罚的，不执行行政拘留处罚"
      methods := [.literal, .systematic]
      conclusion := "违反治安管理行为人有下列情形之一，依照本法应当给予行政拘留处罚的，不执行行政拘留处罚"
@@ -506,7 +510,7 @@ open CnLaw CnLaw.Organization
 -- anti-false-negative-ok: 第23条第2款一年以内二次以上为公历年期间与次数门槛，衔接 CnLaw.Kernel.TimePeriod 的 PeriodSpec 与 computePeriodEnd 由外部核定；本声明仅核查不受前款限制的择一门控。
 /-- 前款第一项、第二项、第三项规定的行为人违反治安管理情节严重、影响恶劣的，或者第一项、第三项规定的行为人在一年以内二次以上违反治安管理的，不受前款规定的限制 -/
 @[legal_model] def art23ExceptionToNonExecutionLimitation : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 23) "2"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 23) "2"
        "前款第一项、第二项、第三项规定的行为人违反治安管理情节严重、影响恶劣的，或者第一项、第三项规定的行为人在一年以内二次以上违反治安管理的，不受前款规定的限制"
      methods := [.literal, .systematic]
      conclusion := "前款第一项、第二项、第三项规定的行为人违反治安管理情节严重、影响恶劣的，或者第一项、第三项规定的行为人在一年以内二次以上违反治安管理的，不受前款规定的限制"
@@ -516,7 +520,7 @@ open CnLaw CnLaw.Organization
 
 /-- 对依照本法第十二条规定不予处罚或者依照本法第二十三条规定不执行行政拘留处罚的未成年人，公安机关依照《中华人民共和国预防未成年人犯罪法》的规定采取相应矫治教育等措施 -/
 @[legal_model] def art24JuvenileCorrectionalEducationReferral : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 24) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 24) "1"
        "对依照本法第十二条规定不予处罚或者依照本法第二十三条规定不执行行政拘留处罚的未成年人，公安机关依照《中华人民共和国预防未成年人犯罪法》的规定采取相应矫治教育等措施"
      methods := [.literal, .systematic]
      conclusion := "对依照本法第十二条规定不予处罚或者依照本法第二十三条规定不执行行政拘留处罚的未成年人，公安机关依照《中华人民共和国预防未成年人犯罪法》的规定采取相应矫治教育等措施"
@@ -527,7 +531,7 @@ open CnLaw CnLaw.Organization
 -- anti-false-negative-ok: 第25条六个月以内为公历月期间，衔接 CnLaw.Kernel.TimePeriod 的 PeriodSpec 与 computePeriodEnd 由外部核定且不静默折算一百八十日；本声明仅核查不再处罚的触发要件。
 /-- 违反治安管理行为在六个月以内没有被公安机关发现的，不再处罚 -/
 @[legal_model] def art25SixMonthLimitationBar : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 25) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 25) "1"
        "违反治安管理行为在六个月以内没有被公安机关发现的，不再处罚。"
      methods := [.literal, .systematic]
      conclusion := "违反治安管理行为在六个月以内没有被公安机关发现的，不再处罚"
@@ -537,7 +541,7 @@ open CnLaw CnLaw.Organization
 
 /-- 前款规定的期限，从违反治安管理行为发生之日起计算；违反治安管理行为有连续或者继续状态的，从行为终了之日起计算 -/
 @[legal_model] def art25LimitationCommencement : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 25) "2"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 25) "2"
        "前款规定的期限，从违反治安管理行为发生之日起计算；违反治安管理行为有连续或者继续状态的，从行为终了之日起计算。"
      methods := [.literal, .systematic]
      conclusion := "前款规定的期限，从违反治安管理行为发生之日起计算；违反治安管理行为有连续或者继续状态的，从行为终了之日起计算"
@@ -548,7 +552,7 @@ open CnLaw CnLaw.Organization
 -- anti-false-negative-ok: 第26条第1款五百元以下、一千元以下罚款与五日以上十日以下拘留为法定数值档次，金额与期限由外部核定并衔接 CnLaw.Kernel.TimePeriod 公历期间内核；本声明仅核查扰乱公共秩序行为处罚档次触发要件。
 /-- 有下列行为之一的，处警告或者五百元以下罚款；情节较重的，处五日以上十日以下拘留，可以并处一千元以下罚款 -/
 @[legal_model] def art26PublicOrderViolationPenaltyTiers : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 26) "1"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 26) "1"
        "有下列行为之一的，处警告或者五百元以下罚款；情节较重的，处五日以上十日以下拘留，可以并处一千元以下罚款："
      methods := [.literal, .systematic]
      conclusion := "有下列行为之一的，处警告或者五百元以下罚款；情节较重的，处五日以上十日以下拘留，可以并处一千元以下罚款"
@@ -559,7 +563,7 @@ open CnLaw CnLaw.Organization
 -- anti-false-negative-ok: 第26条第2款十日以上十五日以下拘留与二千元以下罚款为法定数值档次，金额与期限由外部核定并衔接 CnLaw.Kernel.TimePeriod 公历期间内核；本声明仅核查聚众首要分子加重处罚触发要件。
 /-- 聚众实施前款行为的，对首要分子处十日以上十五日以下拘留，可以并处二千元以下罚款 -/
 @[legal_model] def art26RingLeaderAggravatedPenalty : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_04_046", "2026-01-01"⟩ (.ordinary 26) "2"
+  ⟨{ source := .fromFamily CnLaw.Semantics.CrossReferenceRenumber.securityFamily CnLaw.Semantics.CrossReferenceRenumber.SecurityEdition.v2025 (.ordinary 26) "2"
        "聚众实施前款行为的，对首要分子处十日以上十五日以下拘留，可以并处二千元以下罚款。"
      methods := [.literal, .systematic]
      conclusion := "聚众实施前款行为的，对首要分子处十日以上十五日以下拘留，可以并处二千元以下罚款"
