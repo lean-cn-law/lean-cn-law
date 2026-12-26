@@ -1,6 +1,7 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Organization
 import CnLaw.Semantics.Shared.ActionVocabulary
+import CnLaw.Kernel.LegalModel.Builders
 
 /-!
 # 《中华人民共和国民族区域自治法》第一、二章（未覆盖条款）：总则、基本自由与建制命名
@@ -462,5 +463,369 @@ theorem art13_standard_and_exception (cs : List NameComponent) (sp : FactStatus)
 example : art13NamingOrderCompliant.expected [.placeName, .ethnicName, .administrativeStatus] .negated = .established := by decide
 example : art13NamingOrderCompliant.expected [.placeName, .administrativeStatus] .negated = .negated := by decide
 example : art13NamingOrderCompliant.expected [.placeName, .administrativeStatus] .established = .established := by decide
+
+
+/-! ## 逐条机器核验投影（第1–13条） -/
+
+@[legal_model, legal_non_action] inductive FoundationsNormClause where
+  | art1p1Clause
+  | art2p1Clause
+  | art2p2Clause
+  | art2p3Clause
+  | art3p1Clause
+  | art3p2Clause
+  | art4p1Clause
+  | art4p2Clause
+  | art5p1Clause
+  | art6p1Clause
+  | art6p2Clause
+  | art6p3Clause
+  | art6p4Clause
+  | art7p1Clause
+  | art8p1Clause
+  | art9p1r0Clause
+  | art9p1r1Clause
+  | art10p1Clause
+  | art11p1Clause
+  | art11p2Clause
+  | art11p3Clause
+  | art11p4Clause
+  | art11p5Clause
+  | art12p1Clause
+  | art12p2Clause
+  | art12p3Clause
+  | art13p1Clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def art1p1NormModel : LegalModel (List FoundationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 1) "1"
+    "中华人民共和国民族区域自治法，根据中华人民共和国宪法制定。").literalModel
+    "核验第1条第1款规范条款。" "仅核对第1条第1款。" [.art1p1Clause]
+
+@[legal_model] def art1p1NormMapping : LegalModel.EnumerationMapping art1p1NormModel :=
+  art1p1NormModel.mapSingleExplicit "中华人民共和国民族区域自治法，根据中华人民共和国宪法制定" [.art1p1Clause]
+
+@[norm_projection] def art1p1NormProjection : LegalModel.EnumerationProjection art1p1NormModel :=
+  art1p1NormMapping.statement .purpose "中华人民共和国"
+    (decode := art1p1NormMapping.decodeExact "制定民族区域自治法" "中华人民共和国民族区域自治法，根据中华人民共和国宪法制定")
+    (prerequisites := ["根据中华人民共和国宪法"])
+
+@[legal_model] def art2p1NormModel : LegalModel (List FoundationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 2) "1"
+    "各少数民族聚居的地方实行区域自治。").literalModel
+    "核验第2条第1款规范条款。" "仅核对第2条第1款。" [.art2p1Clause]
+
+@[legal_model] def art2p1NormMapping : LegalModel.EnumerationMapping art2p1NormModel :=
+  art2p1NormModel.mapSingleExplicit "各少数民族聚居的地方实行区域自治" [.art2p1Clause]
+
+@[norm_projection] def art2p1NormProjection : LegalModel.EnumerationProjection art2p1NormModel :=
+  art2p1NormMapping.statement .purpose "各少数民族聚居的地方"
+    (decode := art2p1NormMapping.decodeExact "实行区域自治" "各少数民族聚居的地方实行区域自治")
+
+@[legal_model] def art2p2NormModel : LegalModel (List FoundationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 2) "2"
+    "民族自治地方分为自治区、自治州、自治县。").literalModel
+    "核验第2条第2款规范条款。" "仅核对第2条第2款。" [.art2p2Clause]
+
+@[legal_model] def art2p2NormMapping : LegalModel.EnumerationMapping art2p2NormModel :=
+  art2p2NormModel.mapSingleExplicit "民族自治地方分为自治区、自治州、自治县" [.art2p2Clause]
+
+@[norm_projection] def art2p2NormProjection : LegalModel.EnumerationProjection art2p2NormModel :=
+  art2p2NormMapping.statement .composition "民族自治地方"
+    (decode := art2p2NormMapping.decodeExact "分为自治区、自治州、自治县" "民族自治地方分为自治区、自治州、自治县")
+
+@[legal_model] def art2p3NormModel : LegalModel (List FoundationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 2) "3"
+    "各民族自治地方都是中华人民共和国不可分离的部分。").literalModel
+    "核验第2条第3款规范条款。" "仅核对第2条第3款。" [.art2p3Clause]
+
+@[legal_model] def art2p3NormMapping : LegalModel.EnumerationMapping art2p3NormModel :=
+  art2p3NormModel.mapSingleExplicit "各民族自治地方都是中华人民共和国不可分离的部分" [.art2p3Clause]
+
+@[norm_projection] def art2p3NormProjection : LegalModel.EnumerationProjection art2p3NormModel :=
+  art2p3NormMapping.statement .purpose "各民族自治地方"
+    (decode := art2p3NormMapping.decodeExact "都是中华人民共和国不可分离的部分" "各民族自治地方都是中华人民共和国不可分离的部分")
+
+@[legal_model] def art3p1NormModel : LegalModel (List FoundationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 3) "1"
+    "民族自治地方设立自治机关，自治机关是国家的一级地方政权机关。").literalModel
+    "核验第3条第1款规范条款。" "仅核对第3条第1款。" [.art3p1Clause]
+
+@[legal_model] def art3p1NormMapping : LegalModel.EnumerationMapping art3p1NormModel :=
+  art3p1NormModel.mapSingleExplicit "民族自治地方设立自治机关，自治机关是国家的一级地方政权机关" [.art3p1Clause]
+
+@[norm_projection] def art3p1NormProjection : LegalModel.EnumerationProjection art3p1NormModel :=
+  art3p1NormMapping.statement .composition "民族自治地方"
+    (decode := art3p1NormMapping.decodeExact "设立自治机关，自治机关是国家的一级地方政权机关" "民族自治地方设立自治机关，自治机关是国家的一级地方政权机关")
+
+@[legal_model] def art3p2NormModel : LegalModel (List FoundationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 3) "2"
+    "民族自治地方的自治机关实行民主集中制的原则。").literalModel
+    "核验第3条第2款规范条款。" "仅核对第3条第2款。" [.art3p2Clause]
+
+@[legal_model] def art3p2NormMapping : LegalModel.EnumerationMapping art3p2NormModel :=
+  art3p2NormModel.mapSingleExplicit "民族自治地方的自治机关实行民主集中制的原则" [.art3p2Clause]
+
+@[norm_projection] def art3p2NormProjection : LegalModel.EnumerationProjection art3p2NormModel :=
+  art3p2NormMapping.statement .purpose "民族自治地方的自治机关"
+    (decode := art3p2NormMapping.decodeExact "实行民主集中制的原则" "民族自治地方的自治机关实行民主集中制的原则")
+
+@[legal_model] def art4p1NormModel : LegalModel (List FoundationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 4) "1"
+    "民族自治地方的自治机关行使宪法第三章第五节规定的地方国家机关的职权，同时依照宪法和本法以及其他法律规定的权限行使自治权，根据本地方的实际情况贯彻执行国家的法律、政策。").literalModel
+    "核验第4条第1款规范条款。" "仅核对第4条第1款。" [.art4p1Clause]
+
+@[legal_model] def art4p1NormMapping : LegalModel.EnumerationMapping art4p1NormModel :=
+  art4p1NormModel.mapSingleExplicit "民族自治地方的自治机关行使宪法第三章第五节规定的地方国家机关的职权，同时依照宪法和本法以及其他法律规定的权限行使自治权，根据本地方的实际情况贯彻执行国家的法律、政策" [.art4p1Clause]
+
+@[norm_projection] def art4p1NormProjection : LegalModel.EnumerationProjection art4p1NormModel :=
+  art4p1NormMapping.statement .authority "民族自治地方的自治机关"
+    (decode := art4p1NormMapping.decodeExact "行使宪法第三章第五节规定的地方国家机关的职权，同时依照宪法和本法以及其他法律规定的权限行使自治权，根据本地方的实际情况贯彻执行国家的法律、政策" "民族自治地方的自治机关行使宪法第三章第五节规定的地方国家机关的职权，同时依照宪法和本法以及其他法律规定的权限行使自治权，根据本地方的实际情况贯彻执行国家的法律、政策")
+
+@[legal_model] def art4p2NormModel : LegalModel (List FoundationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 4) "2"
+    "自治州的自治机关行使下设区、县的市的地方国家机关的职权，同时行使自治权。").literalModel
+    "核验第4条第2款规范条款。" "仅核对第4条第2款。" [.art4p2Clause]
+
+@[legal_model] def art4p2NormMapping : LegalModel.EnumerationMapping art4p2NormModel :=
+  art4p2NormModel.mapSingleExplicit "自治州的自治机关行使下设区、县的市的地方国家机关的职权，同时行使自治权" [.art4p2Clause]
+
+@[norm_projection] def art4p2NormProjection : LegalModel.EnumerationProjection art4p2NormModel :=
+  art4p2NormMapping.statement .authority "自治州的自治机关"
+    (decode := art4p2NormMapping.decodeExact "行使下设区、县的市的地方国家机关的职权，同时行使自治权" "自治州的自治机关行使下设区、县的市的地方国家机关的职权，同时行使自治权")
+
+@[legal_model] def art5p1NormModel : LegalModel (List FoundationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 5) "1"
+    "民族自治地方的自治机关必须维护国家的统一，保证宪法和法律在本地方的遵守和执行。").literalModel
+    "核验第5条第1款规范条款。" "仅核对第5条第1款。" [.art5p1Clause]
+
+@[legal_model] def art5p1NormMapping : LegalModel.EnumerationMapping art5p1NormModel :=
+  art5p1NormModel.mapSingleExplicit "民族自治地方的自治机关必须维护国家的统一，保证宪法和法律在本地方的遵守和执行" [.art5p1Clause]
+
+@[norm_projection] def art5p1NormProjection : LegalModel.EnumerationProjection art5p1NormModel :=
+  art5p1NormMapping.statement .duty "民族自治地方的自治机关"
+    (decode := art5p1NormMapping.decodeExact "维护国家的统一，保证宪法和法律在本地方的遵守和执行" "民族自治地方的自治机关必须维护国家的统一，保证宪法和法律在本地方的遵守和执行")
+
+@[legal_model] def art6p1NormModel : LegalModel (List FoundationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 6) "1"
+    "民族自治地方的自治机关领导各族人民集中力量进行社会主义现代化建设。").literalModel
+    "核验第6条第1款规范条款。" "仅核对第6条第1款。" [.art6p1Clause]
+
+@[legal_model] def art6p1NormMapping : LegalModel.EnumerationMapping art6p1NormModel :=
+  art6p1NormModel.mapSingleExplicit "民族自治地方的自治机关领导各族人民集中力量进行社会主义现代化建设" [.art6p1Clause]
+
+@[norm_projection] def art6p1NormProjection : LegalModel.EnumerationProjection art6p1NormModel :=
+  art6p1NormMapping.statement .duty "民族自治地方的自治机关"
+    (decode := art6p1NormMapping.decodeExact "领导各族人民集中力量进行社会主义现代化建设" "民族自治地方的自治机关领导各族人民集中力量进行社会主义现代化建设")
+
+@[legal_model] def art6p2NormModel : LegalModel (List FoundationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 6) "2"
+    "民族自治地方的自治机关根据本地方的情况，在不违背宪法和法律的原则下，有权采取特殊政策和灵活措施，加速民族自治地方经济、文化建设事业的发展。").literalModel
+    "核验第6条第2款规范条款。" "仅核对第6条第2款。" [.art6p2Clause]
+
+@[legal_model] def art6p2NormMapping : LegalModel.EnumerationMapping art6p2NormModel :=
+  art6p2NormModel.mapSingleExplicit "民族自治地方的自治机关根据本地方的情况，在不违背宪法和法律的原则下，有权采取特殊政策和灵活措施，加速民族自治地方经济、文化建设事业的发展" [.art6p2Clause]
+
+@[norm_projection] def art6p2NormProjection : LegalModel.EnumerationProjection art6p2NormModel :=
+  art6p2NormMapping.statement .permission "民族自治地方的自治机关"
+    (decode := art6p2NormMapping.decodeExact "采取特殊政策和灵活措施，加速民族自治地方经济、文化建设事业的发展" "民族自治地方的自治机关根据本地方的情况，在不违背宪法和法律的原则下，有权采取特殊政策和灵活措施，加速民族自治地方经济、文化建设事业的发展")
+    (prerequisites := ["根据本地方的情况", "在不违背宪法和法律的原则下"])
+
+@[legal_model] def art6p3NormModel : LegalModel (List FoundationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 6) "3"
+    "民族自治地方的自治机关在国家计划的指导下，从实际出发，不断提高劳动生产率和经济效益，发展社会生产力，逐步提高各民族的物质生活水平。").literalModel
+    "核验第6条第3款规范条款。" "仅核对第6条第3款。" [.art6p3Clause]
+
+@[legal_model] def art6p3NormMapping : LegalModel.EnumerationMapping art6p3NormModel :=
+  art6p3NormModel.mapSingleExplicit "民族自治地方的自治机关在国家计划的指导下，从实际出发，不断提高劳动生产率和经济效益，发展社会生产力，逐步提高各民族的物质生活水平" [.art6p3Clause]
+
+@[norm_projection] def art6p3NormProjection : LegalModel.EnumerationProjection art6p3NormModel :=
+  art6p3NormMapping.statement .duty "民族自治地方的自治机关"
+    (decode := art6p3NormMapping.decodeExact "从实际出发，不断提高劳动生产率和经济效益，发展社会生产力，逐步提高各民族的物质生活水平" "民族自治地方的自治机关在国家计划的指导下，从实际出发，不断提高劳动生产率和经济效益，发展社会生产力，逐步提高各民族的物质生活水平")
+    (prerequisites := ["在国家计划的指导下"])
+
+@[legal_model] def art6p4NormModel : LegalModel (List FoundationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 6) "4"
+    "民族自治地方的自治机关继承和发扬民族文化的优良传统，建设具有民族特点的社会主义精神文明，不断提高各民族人民的社会主义觉悟和科学文化水平。").literalModel
+    "核验第6条第4款规范条款。" "仅核对第6条第4款。" [.art6p4Clause]
+
+@[legal_model] def art6p4NormMapping : LegalModel.EnumerationMapping art6p4NormModel :=
+  art6p4NormModel.mapSingleExplicit "民族自治地方的自治机关继承和发扬民族文化的优良传统，建设具有民族特点的社会主义精神文明，不断提高各民族人民的社会主义觉悟和科学文化水平" [.art6p4Clause]
+
+@[norm_projection] def art6p4NormProjection : LegalModel.EnumerationProjection art6p4NormModel :=
+  art6p4NormMapping.statement .duty "民族自治地方的自治机关"
+    (decode := art6p4NormMapping.decodeExact "继承和发扬民族文化的优良传统，建设具有民族特点的社会主义精神文明，不断提高各民族人民的社会主义觉悟和科学文化水平" "民族自治地方的自治机关继承和发扬民族文化的优良传统，建设具有民族特点的社会主义精神文明，不断提高各民族人民的社会主义觉悟和科学文化水平")
+
+@[legal_model] def art7p1NormModel : LegalModel (List FoundationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 7) "1"
+    "民族自治地方的自治机关要把国家的整体利益放在首位，积极完成上级国家机关交给的各项任务。").literalModel
+    "核验第7条第1款规范条款。" "仅核对第7条第1款。" [.art7p1Clause]
+
+@[legal_model] def art7p1NormMapping : LegalModel.EnumerationMapping art7p1NormModel :=
+  art7p1NormModel.mapSingleExplicit "民族自治地方的自治机关要把国家的整体利益放在首位，积极完成上级国家机关交给的各项任务" [.art7p1Clause]
+
+@[norm_projection] def art7p1NormProjection : LegalModel.EnumerationProjection art7p1NormModel :=
+  art7p1NormMapping.statement .duty "民族自治地方的自治机关"
+    (decode := art7p1NormMapping.decodeExact "把国家的整体利益放在首位，积极完成上级国家机关交给的各项任务" "民族自治地方的自治机关要把国家的整体利益放在首位，积极完成上级国家机关交给的各项任务")
+
+@[legal_model] def art8p1NormModel : LegalModel (List FoundationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 8) "1"
+    "上级国家机关保障民族自治地方的自治机关行使自治权，并且依据民族自治地方的特点和需要，努力帮助民族自治地方加速发展社会主义建设事业。").literalModel
+    "核验第8条第1款规范条款。" "仅核对第8条第1款。" [.art8p1Clause]
+
+@[legal_model] def art8p1NormMapping : LegalModel.EnumerationMapping art8p1NormModel :=
+  art8p1NormModel.mapSingleExplicit "上级国家机关保障民族自治地方的自治机关行使自治权，并且依据民族自治地方的特点和需要，努力帮助民族自治地方加速发展社会主义建设事业" [.art8p1Clause]
+
+@[norm_projection] def art8p1NormProjection : LegalModel.EnumerationProjection art8p1NormModel :=
+  art8p1NormMapping.statement .duty "上级国家机关"
+    (decode := art8p1NormMapping.decodeExact "保障民族自治地方的自治机关行使自治权，并且依据民族自治地方的特点和需要，努力帮助民族自治地方加速发展社会主义建设事业" "上级国家机关保障民族自治地方的自治机关行使自治权，并且依据民族自治地方的特点和需要，努力帮助民族自治地方加速发展社会主义建设事业")
+
+@[legal_model] def art9p1r0NormModel : LegalModel (List FoundationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 9) "1"
+    "上级国家机关和民族自治地方的自治机关维护和发展各民族的平等、团结、互助的社会主义民族关系。").literalModel
+    "核验第9条第1款规范条款。" "仅核对第9条第1款。" [.art9p1r0Clause]
+
+@[legal_model] def art9p1r0NormMapping : LegalModel.EnumerationMapping art9p1r0NormModel :=
+  art9p1r0NormModel.mapSingleExplicit "上级国家机关和民族自治地方的自治机关维护和发展各民族的平等、团结、互助的社会主义民族关系" [.art9p1r0Clause]
+
+@[norm_projection] def art9p1r0NormProjection : LegalModel.EnumerationProjection art9p1r0NormModel :=
+  art9p1r0NormMapping.statement .duty "上级国家机关和民族自治地方的自治机关"
+    (decode := art9p1r0NormMapping.decodeExact "维护和发展各民族的平等、团结、互助的社会主义民族关系" "上级国家机关和民族自治地方的自治机关维护和发展各民族的平等、团结、互助的社会主义民族关系")
+
+@[legal_model] def art9p1r1NormModel : LegalModel (List FoundationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 9) "1"
+    "禁止对任何民族的歧视和压迫，禁止破坏民族团结和制造民族分裂的行为。").literalModel
+    "核验第9条第1款规范条款。" "仅核对第9条第1款。" [.art9p1r1Clause]
+
+@[legal_model] def art9p1r1NormMapping : LegalModel.EnumerationMapping art9p1r1NormModel :=
+  art9p1r1NormModel.mapSingleExplicit "禁止对任何民族的歧视和压迫，禁止破坏民族团结和制造民族分裂的行为" [.art9p1r1Clause]
+
+@[norm_projection] def art9p1r1NormProjection : LegalModel.EnumerationProjection art9p1r1NormModel :=
+  art9p1r1NormMapping.statement .prohibition "任何组织和个人"
+    (decode := art9p1r1NormMapping.decodeExact "对任何民族的歧视和压迫，破坏民族团结和制造民族分裂的行为" "禁止对任何民族的歧视和压迫，禁止破坏民族团结和制造民族分裂的行为")
+
+@[legal_model] def art10p1NormModel : LegalModel (List FoundationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 10) "1"
+    "民族自治地方的自治机关保障本地方各民族都有使用和发展自己的语言文字的自由，都有保持或者改革自己的风俗习惯的自由。").literalModel
+    "核验第10条第1款规范条款。" "仅核对第10条第1款。" [.art10p1Clause]
+
+@[legal_model] def art10p1NormMapping : LegalModel.EnumerationMapping art10p1NormModel :=
+  art10p1NormModel.mapSingleExplicit "民族自治地方的自治机关保障本地方各民族都有使用和发展自己的语言文字的自由，都有保持或者改革自己的风俗习惯的自由" [.art10p1Clause]
+
+@[norm_projection] def art10p1NormProjection : LegalModel.EnumerationProjection art10p1NormModel :=
+  art10p1NormMapping.statement .duty "民族自治地方的自治机关"
+    (decode := art10p1NormMapping.decodeExact "保障本地方各民族都有使用和发展自己的语言文字的自由，都有保持或者改革自己的风俗习惯的自由" "民族自治地方的自治机关保障本地方各民族都有使用和发展自己的语言文字的自由，都有保持或者改革自己的风俗习惯的自由")
+
+@[legal_model] def art11p1NormModel : LegalModel (List FoundationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 11) "1"
+    "民族自治地方的自治机关保障各民族公民有宗教信仰自由。").literalModel
+    "核验第11条第1款规范条款。" "仅核对第11条第1款。" [.art11p1Clause]
+
+@[legal_model] def art11p1NormMapping : LegalModel.EnumerationMapping art11p1NormModel :=
+  art11p1NormModel.mapSingleExplicit "民族自治地方的自治机关保障各民族公民有宗教信仰自由" [.art11p1Clause]
+
+@[norm_projection] def art11p1NormProjection : LegalModel.EnumerationProjection art11p1NormModel :=
+  art11p1NormMapping.statement .duty "民族自治地方的自治机关"
+    (decode := art11p1NormMapping.decodeExact "保障各民族公民有宗教信仰自由" "民族自治地方的自治机关保障各民族公民有宗教信仰自由")
+
+@[legal_model] def art11p2NormModel : LegalModel (List FoundationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 11) "2"
+    "任何国家机关、社会团体和个人不得强制公民信仰宗教或者不信仰宗教，不得歧视信仰宗教的公民和不信仰宗教的公民。").literalModel
+    "核验第11条第2款规范条款。" "仅核对第11条第2款。" [.art11p2Clause]
+
+@[legal_model] def art11p2NormMapping : LegalModel.EnumerationMapping art11p2NormModel :=
+  art11p2NormModel.mapSingleExplicit "任何国家机关、社会团体和个人不得强制公民信仰宗教或者不信仰宗教，不得歧视信仰宗教的公民和不信仰宗教的公民" [.art11p2Clause]
+
+@[norm_projection] def art11p2NormProjection : LegalModel.EnumerationProjection art11p2NormModel :=
+  art11p2NormMapping.statement .prohibition "任何国家机关、社会团体和个人"
+    (decode := art11p2NormMapping.decodeExact "强制公民信仰宗教或者不信仰宗教，歧视信仰宗教的公民和不信仰宗教的公民" "任何国家机关、社会团体和个人不得强制公民信仰宗教或者不信仰宗教，不得歧视信仰宗教的公民和不信仰宗教的公民")
+
+@[legal_model] def art11p3NormModel : LegalModel (List FoundationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 11) "3"
+    "国家保护正常的宗教活动。").literalModel
+    "核验第11条第3款规范条款。" "仅核对第11条第3款。" [.art11p3Clause]
+
+@[legal_model] def art11p3NormMapping : LegalModel.EnumerationMapping art11p3NormModel :=
+  art11p3NormModel.mapSingleExplicit "国家保护正常的宗教活动" [.art11p3Clause]
+
+@[norm_projection] def art11p3NormProjection : LegalModel.EnumerationProjection art11p3NormModel :=
+  art11p3NormMapping.statement .duty "国家"
+    (decode := art11p3NormMapping.decodeExact "保护正常的宗教活动" "国家保护正常的宗教活动")
+
+@[legal_model] def art11p4NormModel : LegalModel (List FoundationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 11) "4"
+    "任何人不得利用宗教进行破坏社会秩序、损害公民身体健康、妨碍国家教育制度的活动。").literalModel
+    "核验第11条第4款规范条款。" "仅核对第11条第4款。" [.art11p4Clause]
+
+@[legal_model] def art11p4NormMapping : LegalModel.EnumerationMapping art11p4NormModel :=
+  art11p4NormModel.mapSingleExplicit "任何人不得利用宗教进行破坏社会秩序、损害公民身体健康、妨碍国家教育制度的活动" [.art11p4Clause]
+
+@[norm_projection] def art11p4NormProjection : LegalModel.EnumerationProjection art11p4NormModel :=
+  art11p4NormMapping.statement .prohibition "任何人"
+    (decode := art11p4NormMapping.decodeExact "利用宗教进行破坏社会秩序、损害公民身体健康、妨碍国家教育制度的活动" "任何人不得利用宗教进行破坏社会秩序、损害公民身体健康、妨碍国家教育制度的活动")
+
+@[legal_model] def art11p5NormModel : LegalModel (List FoundationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 11) "5"
+    "宗教团体和宗教事务不受外国势力的支配。").literalModel
+    "核验第11条第5款规范条款。" "仅核对第11条第5款。" [.art11p5Clause]
+
+@[legal_model] def art11p5NormMapping : LegalModel.EnumerationMapping art11p5NormModel :=
+  art11p5NormModel.mapSingleExplicit "宗教团体和宗教事务不受外国势力的支配" [.art11p5Clause]
+
+@[norm_projection] def art11p5NormProjection : LegalModel.EnumerationProjection art11p5NormModel :=
+  art11p5NormMapping.statement .prohibition "外国势力"
+    (decode := art11p5NormMapping.decodeExact "支配宗教团体和宗教事务" "宗教团体和宗教事务不受外国势力的支配")
+
+@[legal_model] def art12p1NormModel : LegalModel (List FoundationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 12) "1"
+    "少数民族聚居的地方，根据当地民族关系、经济发展等条件，并参酌历史情况，可以建立以一个或者几个少数民族聚居区为基础的自治地方。").literalModel
+    "核验第12条第1款规范条款。" "仅核对第12条第1款。" [.art12p1Clause]
+
+@[legal_model] def art12p1NormMapping : LegalModel.EnumerationMapping art12p1NormModel :=
+  art12p1NormModel.mapSingleExplicit "少数民族聚居的地方，根据当地民族关系、经济发展等条件，并参酌历史情况，可以建立以一个或者几个少数民族聚居区为基础的自治地方" [.art12p1Clause]
+
+@[norm_projection] def art12p1NormProjection : LegalModel.EnumerationProjection art12p1NormModel :=
+  art12p1NormMapping.statement .permission "少数民族聚居的地方"
+    (decode := art12p1NormMapping.decodeExact "建立以一个或者几个少数民族聚居区为基础的自治地方" "少数民族聚居的地方，根据当地民族关系、经济发展等条件，并参酌历史情况，可以建立以一个或者几个少数民族聚居区为基础的自治地方")
+    (prerequisites := ["根据当地民族关系、经济发展等条件，并参酌历史情况"])
+
+@[legal_model] def art12p2NormModel : LegalModel (List FoundationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 12) "2"
+    "民族自治地方内其他少数民族聚居的地方，建立相应的自治地方或者民族乡。").literalModel
+    "核验第12条第2款规范条款。" "仅核对第12条第2款。" [.art12p2Clause]
+
+@[legal_model] def art12p2NormMapping : LegalModel.EnumerationMapping art12p2NormModel :=
+  art12p2NormModel.mapSingleExplicit "民族自治地方内其他少数民族聚居的地方，建立相应的自治地方或者民族乡" [.art12p2Clause]
+
+@[norm_projection] def art12p2NormProjection : LegalModel.EnumerationProjection art12p2NormModel :=
+  art12p2NormMapping.statement .duty "民族自治地方内其他少数民族聚居的地方"
+    (decode := art12p2NormMapping.decodeExact "建立相应的自治地方或者民族乡" "民族自治地方内其他少数民族聚居的地方，建立相应的自治地方或者民族乡")
+
+@[legal_model] def art12p3NormModel : LegalModel (List FoundationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 12) "3"
+    "民族自治地方依据本地方的实际情况，可以包括一部分汉族或者其他民族的居民区和城镇。").literalModel
+    "核验第12条第3款规范条款。" "仅核对第12条第3款。" [.art12p3Clause]
+
+@[legal_model] def art12p3NormMapping : LegalModel.EnumerationMapping art12p3NormModel :=
+  art12p3NormModel.mapSingleExplicit "民族自治地方依据本地方的实际情况，可以包括一部分汉族或者其他民族的居民区和城镇" [.art12p3Clause]
+
+@[norm_projection] def art12p3NormProjection : LegalModel.EnumerationProjection art12p3NormModel :=
+  art12p3NormMapping.statement .permission "民族自治地方"
+    (decode := art12p3NormMapping.decodeExact "包括一部分汉族或者其他民族的居民区和城镇" "民族自治地方依据本地方的实际情况，可以包括一部分汉族或者其他民族的居民区和城镇")
+    (prerequisites := ["依据本地方的实际情况"])
+
+@[legal_model] def art13p1NormModel : LegalModel (List FoundationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 13) "1"
+    "民族自治地方的名称，除特殊情况外，按照地方名称、民族名称、行政地位的顺序组成。").literalModel
+    "核验第13条第1款规范条款。" "仅核对第13条第1款。" [.art13p1Clause]
+
+@[legal_model] def art13p1NormMapping : LegalModel.EnumerationMapping art13p1NormModel :=
+  art13p1NormModel.mapSingleExplicit "民族自治地方的名称，除特殊情况外，按照地方名称、民族名称、行政地位的顺序组成" [.art13p1Clause]
+
+@[norm_projection] def art13p1NormProjection : LegalModel.EnumerationProjection art13p1NormModel :=
+  art13p1NormMapping.statement .composition "民族自治地方"
+    (decode := art13p1NormMapping.decodeExact "名称按照地方名称、民族名称、行政地位的顺序组成" "民族自治地方的名称，除特殊情况外，按照地方名称、民族名称、行政地位的顺序组成")
+    (prerequisites := ["除特殊情况外"])
+    (exceptions := ["特殊情况"])
 
 end CnLaw.Semantics.Constitutional.DeputiesAndRegionalAutonomy.AutonomyFoundations

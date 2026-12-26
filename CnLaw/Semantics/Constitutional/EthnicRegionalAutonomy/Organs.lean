@@ -1,6 +1,8 @@
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentAccountability
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepresentation
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousLegislation
+import CnLaw.Kernel.LegalModel.Builders
+import CnLaw.Semantics.Procedural.StatutoryPeriods.Institutions
 
 /-!
 # 《中华人民共和国民族区域自治法》自治地方的设立、人员与条例
@@ -482,5 +484,342 @@ example :
     [(14,"1"), (14,"1"), (14,"2"), (15,"2"), (15,"2"), (16,"3"), (16,"3"),
      (17,"1"), (17,"1"), (17,"1"), (18,"1"), (17,"1"), (18,"1"),
      (19,"1"), (19,"1"), (19,"1"), (19,"1"), (19,"1"), (19,"1")] := by decide
+
+
+/-! ## 第20条：上级国家机关文件变通或停止执行报批及六十日答复期限 -/
+
+@[legal_model] structure Art20AdaptOrStopFacts where
+  unsuitableForLocalConditions : FactStatus
+  reportedToSuperior : FactStatus
+  superiorApproved : FactStatus
+  replyDays : Option Nat
+  deriving DecidableEq, Repr
+
+/-- 第20条：依次核验自治机关可否变通或停止执行，以及上级国家机关收到报告后是否在六十日内答复。 -/
+@[legal_model] def art20AdaptOrStopModel :
+    LegalModel (Art20AdaptOrStopFacts → FactStatus × FactStatus) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 20) "1"
+    "上级国家机关的决议、决定、命令和指示，如有不适合民族自治地方实际情况的，自治机关可以报经该上级国家机关批准，变通执行或者停止执行；该上级国家机关应当在收到报告之日起六十日内给予答复。").literalModel
+    "变通或停止执行上级国家机关文件须同时满足不适合本地实际、已报请且获该上级国家机关批准；该上级国家机关收到报告后须在六十日内答复。"
+    "与 `CnLaw.Semantics.StatutoryPeriods.Autonomy` 的日期差模型互补，三态缺证保持 `.undetermined`。"
+    (fun f =>
+      let mayAdaptOrStop :=
+        f.unsuitableForLocalConditions.and (f.reportedToSuperior.and f.superiorApproved)
+      let timelyReply := match f.reportedToSuperior, f.replyDays with
+        | .established, some d => FactStatus.ofBool (decide (d ≤ 60))
+        | _, _ => .undetermined
+      (mayAdaptOrStop, timelyReply))
+
+theorem art20_adapt_or_stop_iff (f : Art20AdaptOrStopFacts) :
+    ((art20AdaptOrStopModel.expected f).1 = .established ↔
+      f.unsuitableForLocalConditions = .established ∧
+      f.reportedToSuperior = .established ∧
+      f.superiorApproved = .established) ∧
+    ((art20AdaptOrStopModel.expected f).2 = .established ↔
+      f.reportedToSuperior = .established ∧ ∃ d, f.replyDays = some d ∧ d ≤ 60) := by
+  rcases f with ⟨u, r, a, days⟩
+  constructor
+  · simp only [art20AdaptOrStopModel, LawSource.SourceText.literalModel, LegalModel.literal,
+      FactStatus.and_eq_established_iff]
+  · cases r with
+    | established =>
+      cases days with
+      | none =>
+        simp [art20AdaptOrStopModel, LawSource.SourceText.literalModel, LegalModel.literal]
+      | some d =>
+        simp only [art20AdaptOrStopModel, LawSource.SourceText.literalModel, LegalModel.literal,
+          Option.some.injEq, exists_eq_left']
+        cases h : decide (d ≤ 60)
+        · simp [FactStatus.ofBool, decide_eq_false_iff_not.mp h]
+        · simp [FactStatus.ofBool, decide_eq_true_eq.mp h]
+    | negated =>
+      simp [art20AdaptOrStopModel, LawSource.SourceText.literalModel, LegalModel.literal]
+    | undetermined =>
+      simp [art20AdaptOrStopModel, LawSource.SourceText.literalModel, LegalModel.literal]
+
+/-! ## 逐条机器核验投影（第14–20条） -/
+
+@[legal_model, legal_non_action] inductive OrgansNormClause where
+  | art14p1Clause
+  | art14p2r0EstablishClause
+  | art14p2r0BoundaryClause
+  | art14p2r1Clause
+  | art15p1Clause
+  | art15p2r0Clause
+  | art15p2r1Clause
+  | art15p3Clause
+  | art16p2Prefix
+  | art16p1Clause
+  | art16p2Clause
+  | art16p3Clause
+  | art17p1r0Clause
+  | art17p1r1Clause
+  | art17p2r0Clause
+  | art17p2r1Clause
+  | art18p1Clause
+  | art19p1r0Clause
+  | art19p1r1Clause
+  | art20p1r0Clause
+  | art20p1r1Clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def art14p1NormModel : LegalModel (List OrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 14) "1"
+    "民族自治地方的建立、区域界线的划分、名称的组成，由上级国家机关会同有关地方的国家机关，和有关民族的代表充分协商拟定，按照法律规定的程序报请批准。").literalModel
+    "核验第14条第1款规范条款。" "仅核对第14条第1款。" [.art14p1Clause]
+
+@[legal_model] def art14p1NormMapping : LegalModel.EnumerationMapping art14p1NormModel :=
+  art14p1NormModel.mapSingleExplicit "民族自治地方的建立、区域界线的划分、名称的组成，由上级国家机关会同有关地方的国家机关，和有关民族的代表充分协商拟定，按照法律规定的程序报请批准" [.art14p1Clause]
+
+@[norm_projection] def art14p1NormProjection : LegalModel.EnumerationProjection art14p1NormModel :=
+  art14p1NormMapping.statement .procedure "上级国家机关会同有关地方的国家机关，和有关民族的代表"
+    (decode := art14p1NormMapping.decodeExact "充分协商拟定民族自治地方的建立、区域界线的划分、名称的组成，并按照法律规定的程序报请批准" "民族自治地方的建立、区域界线的划分、名称的组成，由上级国家机关会同有关地方的国家机关，和有关民族的代表充分协商拟定，按照法律规定的程序报请批准")
+
+@[legal_model] def art14p2r0NormModel : LegalModel (List OrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 14) "2"
+    "民族自治地方一经建立，未经法定程序，不得撤销或者合并；民族自治地方的区域界线一经确定，未经法定程序，不得变动").literalModel
+    "核验第14条第2款规范条款。" "仅核对第14条第2款。" [.art14p2r0EstablishClause, .art14p2r0BoundaryClause]
+
+@[legal_model] def art14p2r0NormMapping : LegalModel.EnumerationMapping art14p2r0NormModel :=
+  art14p2r0NormModel.mapAtoms
+    [("民族自治地方一经建立，未经法定程序，不得撤销或者合并", .art14p2r0EstablishClause),
+     ("民族自治地方的区域界线一经确定，未经法定程序，不得变动", .art14p2r0BoundaryClause)]
+
+@[norm_projection] def art14p2r0NormProjection : LegalModel.EnumerationProjection art14p2r0NormModel :=
+  art14p2r0NormMapping.statement .prohibition "任何机关"
+    (decode := fun text => do
+      guard (text == "未经法定程序撤销或者合并民族自治地方、变动民族自治地方的区域界线")
+      let a ← art14p2r0NormMapping.decode "民族自治地方一经建立，未经法定程序，不得撤销或者合并"
+      let b ← art14p2r0NormMapping.decode "民族自治地方的区域界线一经确定，未经法定程序，不得变动"
+      pure (a ++ b))
+
+@[legal_model] def art14p2BoundaryClauseModel : LegalModel (List OrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 14) "2"
+    "民族自治地方的区域界线一经确定，未经法定程序，不得变动").literalModel
+    "逐字映射第14条第2款界线变动禁止分句（对应 `boundaryChange` 前半句引文）。"
+    "仅绑定第14条第2款界线变动禁止分句。" [.art14p2r0BoundaryClause]
+
+@[legal_model] def art14p2BoundaryClauseMapping : LegalModel.EnumerationMapping art14p2BoundaryClauseModel :=
+  art14p2BoundaryClauseModel.mapSingleExplicit
+    "民族自治地方的区域界线一经确定，未经法定程序，不得变动" [.art14p2r0BoundaryClause]
+
+@[legal_model] def art14p2r1NormModel : LegalModel (List OrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 14) "2"
+    "确实需要撤销、合并或者变动的，由上级国家机关的有关部门和民族自治地方的自治机关充分协商拟定，按照法定程序报请批准。").literalModel
+    "核验第14条第2款规范条款。" "仅核对第14条第2款。" [.art14p2r1Clause]
+
+@[legal_model] def art14p2r1NormMapping : LegalModel.EnumerationMapping art14p2r1NormModel :=
+  art14p2r1NormModel.mapSingleExplicit "确实需要撤销、合并或者变动的，由上级国家机关的有关部门和民族自治地方的自治机关充分协商拟定，按照法定程序报请批准" [.art14p2r1Clause]
+
+@[norm_projection] def art14p2r1NormProjection : LegalModel.EnumerationProjection art14p2r1NormModel :=
+  art14p2r1NormMapping.statement .procedure "上级国家机关的有关部门和民族自治地方的自治机关"
+    (decode := art14p2r1NormMapping.decodeExact "充分协商拟定撤销、合并或者变动方案，并按照法定程序报请批准" "确实需要撤销、合并或者变动的，由上级国家机关的有关部门和民族自治地方的自治机关充分协商拟定，按照法定程序报请批准")
+    (prerequisites := ["确实需要撤销、合并或者变动"])
+
+@[legal_model] def art15p1NormModel : LegalModel (List OrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 15) "1"
+    "民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。").literalModel
+    "核验第15条第1款规范条款。" "仅核对第15条第1款。" [.art15p1Clause]
+
+@[legal_model] def art15p1NormMapping : LegalModel.EnumerationMapping art15p1NormModel :=
+  art15p1NormModel.mapSingleExplicit "民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府" [.art15p1Clause]
+
+@[norm_projection] def art15p1NormProjection : LegalModel.EnumerationProjection art15p1NormModel :=
+  art15p1NormMapping.statement .composition "民族自治地方的自治机关"
+    (decode := art15p1NormMapping.decodeExact "是自治区、自治州、自治县的人民代表大会和人民政府" "民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府")
+
+@[legal_model] def art15p2r0NormModel : LegalModel (List OrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 15) "2"
+    "民族自治地方的人民政府对本级人民代表大会和上一级国家行政机关负责并报告工作，在本级人民代表大会闭会期间，对本级人民代表大会常务委员会负责并报告工作。").literalModel
+    "核验第15条第2款规范条款。" "仅核对第15条第2款。" [.art15p2r0Clause]
+
+@[legal_model] def art15p2r0NormMapping : LegalModel.EnumerationMapping art15p2r0NormModel :=
+  art15p2r0NormModel.mapSingleExplicit "民族自治地方的人民政府对本级人民代表大会和上一级国家行政机关负责并报告工作，在本级人民代表大会闭会期间，对本级人民代表大会常务委员会负责并报告工作" [.art15p2r0Clause]
+
+@[norm_projection] def art15p2r0NormProjection : LegalModel.EnumerationProjection art15p2r0NormModel :=
+  art15p2r0NormMapping.statement .duty "民族自治地方的人民政府"
+    (decode := art15p2r0NormMapping.decodeExact "对本级人民代表大会和上一级国家行政机关负责并报告工作；在本级人民代表大会闭会期间，对本级人民代表大会常务委员会负责并报告工作" "民族自治地方的人民政府对本级人民代表大会和上一级国家行政机关负责并报告工作，在本级人民代表大会闭会期间，对本级人民代表大会常务委员会负责并报告工作")
+    (proceduralTiming := some "本级人民代表大会闭会期间")
+
+@[legal_model] def art15p2r1NormModel : LegalModel (List OrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 15) "2"
+    "各民族自治地方的人民政府都是国务院统一领导下的国家行政机关，都服从国务院。").literalModel
+    "核验第15条第2款规范条款。" "仅核对第15条第2款。" [.art15p2r1Clause]
+
+@[legal_model] def art15p2r1NormMapping : LegalModel.EnumerationMapping art15p2r1NormModel :=
+  art15p2r1NormModel.mapSingleExplicit "各民族自治地方的人民政府都是国务院统一领导下的国家行政机关，都服从国务院" [.art15p2r1Clause]
+
+@[norm_projection] def art15p2r1NormProjection : LegalModel.EnumerationProjection art15p2r1NormModel :=
+  art15p2r1NormMapping.statement .duty "各民族自治地方的人民政府"
+    (decode := art15p2r1NormMapping.decodeExact "作为国务院统一领导下的国家行政机关，服从国务院" "各民族自治地方的人民政府都是国务院统一领导下的国家行政机关，都服从国务院")
+
+@[legal_model] def art15p3NormModel : LegalModel (List OrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 15) "3"
+    "民族自治地方的自治机关的组织和工作，根据宪法和法律，由民族自治地方的自治条例或者单行条例规定。").literalModel
+    "核验第15条第3款规范条款。" "仅核对第15条第3款。" [.art15p3Clause]
+
+@[legal_model] def art15p3NormMapping : LegalModel.EnumerationMapping art15p3NormModel :=
+  art15p3NormModel.mapSingleExplicit "民族自治地方的自治机关的组织和工作，根据宪法和法律，由民族自治地方的自治条例或者单行条例规定" [.art15p3Clause]
+
+@[norm_projection] def art15p3NormProjection : LegalModel.EnumerationProjection art15p3NormModel :=
+  art15p3NormMapping.statement .procedure "民族自治地方的自治机关"
+    (decode := art15p3NormMapping.decodeExact "组织和工作根据宪法和法律，由民族自治地方的自治条例或者单行条例规定" "民族自治地方的自治机关的组织和工作，根据宪法和法律，由民族自治地方的自治条例或者单行条例规定")
+
+/-- 第16条第2款首段“民族自治地方的人民代表大会中，”未收入上游 `S009.i_32.quote`，保留逐字原文映射。 -/
+@[legal_model] def art16p2PrefixModel : LegalModel (List OrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 16) "2"
+    "民族自治地方的人民代表大会中，").literalModel
+    "逐字映射第16条第2款首句限定短语（上游 `S009.i_32.quote` 略去该短语）。"
+    "仅绑定第16条第2款首句限定短语。" [.art16p2Prefix]
+
+@[legal_model] def art16p2PrefixMapping : LegalModel.EnumerationMapping art16p2PrefixModel :=
+  art16p2PrefixModel.mapSingleExplicit "民族自治地方的人民代表大会中" [.art16p2Prefix]
+
+@[legal_model] def art16p1NormModel : LegalModel (List OrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 16) "1"
+    "民族自治地方的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。").literalModel
+    "核验第16条第1款规范条款。" "仅核对第16条第1款。" [.art16p1Clause]
+
+@[legal_model] def art16p1NormMapping : LegalModel.EnumerationMapping art16p1NormModel :=
+  art16p1NormModel.mapSingleExplicit "民族自治地方的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表" [.art16p1Clause]
+
+@[norm_projection] def art16p1NormProjection : LegalModel.EnumerationProjection art16p1NormModel :=
+  art16p1NormMapping.statement .duty "民族自治地方的人民代表大会"
+    (decode := art16p1NormMapping.decodeExact "除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表" "民族自治地方的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表")
+
+@[legal_model] def art16p2NormModel : LegalModel (List OrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 16) "2"
+    "实行区域自治的民族和其他少数民族代表的名额和比例，根据法律规定的原则，由省、自治区、直辖市的人民代表大会常务委员会决定，并报全国人民代表大会常务委员会备案。").literalModel
+    "核验第16条第2款规范条款。" "仅核对第16条第2款。" [.art16p2Clause]
+
+@[legal_model] def art16p2NormMapping : LegalModel.EnumerationMapping art16p2NormModel :=
+  art16p2NormModel.mapSingleExplicit "实行区域自治的民族和其他少数民族代表的名额和比例，根据法律规定的原则，由省、自治区、直辖市的人民代表大会常务委员会决定，并报全国人民代表大会常务委员会备案" [.art16p2Clause]
+
+@[norm_projection] def art16p2NormProjection : LegalModel.EnumerationProjection art16p2NormModel :=
+  art16p2NormMapping.statement .procedure "省、自治区、直辖市的人民代表大会常务委员会"
+    (decode := art16p2NormMapping.decodeExact "根据法律规定的原则，决定实行区域自治的民族和其他少数民族代表的名额和比例，并报全国人民代表大会常务委员会备案" "实行区域自治的民族和其他少数民族代表的名额和比例，根据法律规定的原则，由省、自治区、直辖市的人民代表大会常务委员会决定，并报全国人民代表大会常务委员会备案")
+
+@[legal_model] def art16p3NormModel : LegalModel (List OrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 16) "3"
+    "民族自治地方的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。").literalModel
+    "核验第16条第3款规范条款。" "仅核对第16条第3款。" [.art16p3Clause]
+
+@[legal_model] def art16p3NormMapping : LegalModel.EnumerationMapping art16p3NormModel :=
+  art16p3NormModel.mapSingleExplicit "民族自治地方的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任" [.art16p3Clause]
+
+@[norm_projection] def art16p3NormProjection : LegalModel.EnumerationProjection art16p3NormModel :=
+  art16p3NormMapping.statement .duty "民族自治地方的人民代表大会常务委员会"
+    (decode := art16p3NormMapping.decodeExact "应当有实行区域自治的民族的公民担任主任或者副主任" "民族自治地方的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任")
+
+@[legal_model] def art17p1r0NormModel : LegalModel (List OrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 17) "1"
+    "自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任。").literalModel
+    "核验第17条第1款规范条款。" "仅核对第17条第1款。" [.art17p1r0Clause]
+
+@[legal_model] def art17p1r0NormMapping : LegalModel.EnumerationMapping art17p1r0NormModel :=
+  art17p1r0NormModel.mapSingleExplicit "自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任" [.art17p1r0Clause]
+
+@[norm_projection] def art17p1r0NormProjection : LegalModel.EnumerationProjection art17p1r0NormModel :=
+  art17p1r0NormMapping.statement .duty "自治区主席、自治州州长、自治县县长"
+    (decode := art17p1r0NormMapping.decodeExact "由实行区域自治的民族的公民担任" "自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任")
+
+@[legal_model] def art17p1r1NormModel : LegalModel (List OrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 17) "1"
+    "自治区、自治州、自治县的人民政府的其他组成人员，应当合理配备实行区域自治的民族和其他少数民族的人员。").literalModel
+    "核验第17条第1款规范条款。" "仅核对第17条第1款。" [.art17p1r1Clause]
+
+@[legal_model] def art17p1r1NormMapping : LegalModel.EnumerationMapping art17p1r1NormModel :=
+  art17p1r1NormModel.mapSingleExplicit "自治区、自治州、自治县的人民政府的其他组成人员，应当合理配备实行区域自治的民族和其他少数民族的人员" [.art17p1r1Clause]
+
+@[norm_projection] def art17p1r1NormProjection : LegalModel.EnumerationProjection art17p1r1NormModel :=
+  art17p1r1NormMapping.statement .duty "自治区、自治州、自治县的人民政府的其他组成人员"
+    (decode := art17p1r1NormMapping.decodeExact "应当合理配备实行区域自治的民族和其他少数民族的人员" "自治区、自治州、自治县的人民政府的其他组成人员，应当合理配备实行区域自治的民族和其他少数民族的人员")
+
+@[legal_model] def art17p2r0NormModel : LegalModel (List OrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 17) "2"
+    "民族自治地方的人民政府实行自治区主席、自治州州长、自治县县长负责制。").literalModel
+    "核验第17条第2款规范条款。" "仅核对第17条第2款。" [.art17p2r0Clause]
+
+@[legal_model] def art17p2r0NormMapping : LegalModel.EnumerationMapping art17p2r0NormModel :=
+  art17p2r0NormModel.mapSingleExplicit "民族自治地方的人民政府实行自治区主席、自治州州长、自治县县长负责制" [.art17p2r0Clause]
+
+@[norm_projection] def art17p2r0NormProjection : LegalModel.EnumerationProjection art17p2r0NormModel :=
+  art17p2r0NormMapping.statement .composition "民族自治地方的人民政府"
+    (decode := art17p2r0NormMapping.decodeExact "实行自治区主席、自治州州长、自治县县长负责制" "民族自治地方的人民政府实行自治区主席、自治州州长、自治县县长负责制")
+
+@[legal_model] def art17p2r1NormModel : LegalModel (List OrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 17) "2"
+    "自治区主席、自治州州长、自治县县长，分别主持本级人民政府工作。").literalModel
+    "核验第17条第2款规范条款。" "仅核对第17条第2款。" [.art17p2r1Clause]
+
+@[legal_model] def art17p2r1NormMapping : LegalModel.EnumerationMapping art17p2r1NormModel :=
+  art17p2r1NormModel.mapSingleExplicit "自治区主席、自治州州长、自治县县长，分别主持本级人民政府工作" [.art17p2r1Clause]
+
+@[norm_projection] def art17p2r1NormProjection : LegalModel.EnumerationProjection art17p2r1NormModel :=
+  art17p2r1NormMapping.statement .authority "自治区主席、自治州州长、自治县县长"
+    (decode := art17p2r1NormMapping.decodeExact "分别主持本级人民政府工作" "自治区主席、自治州州长、自治县县长，分别主持本级人民政府工作")
+
+@[legal_model] def art18p1NormModel : LegalModel (List OrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 18) "1"
+    "民族自治地方的自治机关所属工作部门的干部中，应当合理配备实行区域自治的民族和其他少数民族的人员。").literalModel
+    "核验第18条第1款规范条款。" "仅核对第18条第1款。" [.art18p1Clause]
+
+@[legal_model] def art18p1NormMapping : LegalModel.EnumerationMapping art18p1NormModel :=
+  art18p1NormModel.mapSingleExplicit "民族自治地方的自治机关所属工作部门的干部中，应当合理配备实行区域自治的民族和其他少数民族的人员" [.art18p1Clause]
+
+@[norm_projection] def art18p1NormProjection : LegalModel.EnumerationProjection art18p1NormModel :=
+  art18p1NormMapping.statement .duty "民族自治地方的自治机关所属工作部门"
+    (decode := art18p1NormMapping.decodeExact "干部中应当合理配备实行区域自治的民族和其他少数民族的人员" "民族自治地方的自治机关所属工作部门的干部中，应当合理配备实行区域自治的民族和其他少数民族的人员")
+
+@[legal_model] def art19p1r0NormModel : LegalModel (List OrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 19) "1"
+    "民族自治地方的人民代表大会有权依照当地民族的政治、经济和文化的特点，制定自治条例和单行条例。").literalModel
+    "核验第19条第1款规范条款。" "仅核对第19条第1款。" [.art19p1r0Clause]
+
+@[legal_model] def art19p1r0NormMapping : LegalModel.EnumerationMapping art19p1r0NormModel :=
+  art19p1r0NormModel.mapSingleExplicit "民族自治地方的人民代表大会有权依照当地民族的政治、经济和文化的特点，制定自治条例和单行条例" [.art19p1r0Clause]
+
+@[norm_projection] def art19p1r0NormProjection : LegalModel.EnumerationProjection art19p1r0NormModel :=
+  art19p1r0NormMapping.statement .authority "民族自治地方的人民代表大会"
+    (decode := art19p1r0NormMapping.decodeExact "依照当地民族的政治、经济和文化的特点，制定自治条例和单行条例" "民族自治地方的人民代表大会有权依照当地民族的政治、经济和文化的特点，制定自治条例和单行条例")
+
+@[legal_model] def art19p1r1NormModel : LegalModel (List OrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 19) "1"
+    "自治区的自治条例和单行条例，报全国人民代表大会常务委员会批准后生效。自治州、自治县的自治条例和单行条例报省、自治区、直辖市的人民代表大会常务委员会批准后生效，并报全国人民代表大会常务委员会和国务院备案。").literalModel
+    "核验第19条第1款规范条款。" "仅核对第19条第1款。" [.art19p1r1Clause]
+
+@[legal_model] def art19p1r1NormMapping : LegalModel.EnumerationMapping art19p1r1NormModel :=
+  art19p1r1NormModel.mapSingleExplicit "自治区的自治条例和单行条例，报全国人民代表大会常务委员会批准后生效。自治州、自治县的自治条例和单行条例报省、自治区、直辖市的人民代表大会常务委员会批准后生效，并报全国人民代表大会常务委员会和国务院备案" [.art19p1r1Clause]
+
+@[norm_projection] def art19p1r1NormProjection : LegalModel.EnumerationProjection art19p1r1NormModel :=
+  art19p1r1NormMapping.statement .procedure "民族自治地方的人民代表大会"
+    (decode := art19p1r1NormMapping.decodeExact "自治区的自治条例和单行条例报全国人民代表大会常务委员会批准后生效；自治州、自治县的自治条例和单行条例报省、自治区、直辖市的人民代表大会常务委员会批准后生效，并报全国人民代表大会常务委员会和国务院备案" "自治区的自治条例和单行条例，报全国人民代表大会常务委员会批准后生效。自治州、自治县的自治条例和单行条例报省、自治区、直辖市的人民代表大会常务委员会批准后生效，并报全国人民代表大会常务委员会和国务院备案")
+
+@[legal_model] def art20p1r0NormModel : LegalModel (List OrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 20) "1"
+    "上级国家机关的决议、决定、命令和指示，如有不适合民族自治地方实际情况的，自治机关可以报经该上级国家机关批准，变通执行或者停止执行").literalModel
+    "核验第20条第1款规范条款。" "仅核对第20条第1款。" [.art20p1r0Clause]
+
+@[legal_model] def art20p1r0NormMapping : LegalModel.EnumerationMapping art20p1r0NormModel :=
+  art20p1r0NormModel.mapSingleExplicit "上级国家机关的决议、决定、命令和指示，如有不适合民族自治地方实际情况的，自治机关可以报经该上级国家机关批准，变通执行或者停止执行" [.art20p1r0Clause]
+
+@[norm_projection] def art20p1r0NormProjection : LegalModel.EnumerationProjection art20p1r0NormModel :=
+  art20p1r0NormMapping.statement .permission "民族自治地方的自治机关"
+    (decode := art20p1r0NormMapping.decodeExact "报经该上级国家机关批准，变通执行或者停止执行上级国家机关的决议、决定、命令和指示" "上级国家机关的决议、决定、命令和指示，如有不适合民族自治地方实际情况的，自治机关可以报经该上级国家机关批准，变通执行或者停止执行")
+    (prerequisites := ["上级国家机关的决议、决定、命令和指示不适合民族自治地方实际情况"])
+
+@[legal_model] def art20p1r1NormModel : LegalModel (List OrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 20) "1"
+    "该上级国家机关应当在收到报告之日起六十日内给予答复。").literalModel
+    "核验第20条第1款规范条款。" "仅核对第20条第1款。" [.art20p1r1Clause]
+
+@[legal_model] def art20p1r1NormMapping : LegalModel.EnumerationMapping art20p1r1NormModel :=
+  art20p1r1NormModel.mapSingleExplicit "该上级国家机关应当在收到报告之日起六十日内给予答复" [.art20p1r1Clause]
+
+@[norm_projection] def art20p1r1NormProjection : LegalModel.EnumerationProjection art20p1r1NormModel :=
+  art20p1r1NormMapping.statement .duty "上级国家机关"
+    (decode := art20p1r1NormMapping.decodeExact "在收到报告之日起六十日内给予答复" "该上级国家机关应当在收到报告之日起六十日内给予答复")
+    (proceduralTiming := some "收到报告之日起六十日内")
+    (quantityConstraint := some "六十日")
 
 end CnLaw.Semantics.EthnicRegionalAutonomy.Organs
