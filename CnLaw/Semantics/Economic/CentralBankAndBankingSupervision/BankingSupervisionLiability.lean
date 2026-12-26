@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.Interpretation
 import CnLaw.Semantics.Economic.CentralBankAndBankingSupervision.PBOCGovernance
@@ -52,7 +53,7 @@ open CnLaw.Semantics.Economic.CentralBankAndBankingSupervision.BankingSupervisio
   deriving DecidableEq, Repr
 
 @[legal_model] def art43StaffDerelictions : LegalModel (List Art43StaffDereliction) :=
-  ⟨{ source := .inEdition ⟨"cn_05_035", "2007-01-01"⟩ (.ordinary 43) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 43) "1"
         "银行业监督管理机构从事监督管理工作的人员有下列情形之一的，依法给予行政处分；构成犯罪的，依法追究刑事责任：（一）违反规定审查批准银行业金融机构的设立、变更、终止，以及业务范围和业务范围内的业务品种的；（二）违反规定对银行业金融机构进行现场检查的；（三）未依照本法第二十八条规定报告突发事件的；（四）违反规定查询账户或者申请冻结资金的；（五）违反规定对银行业金融机构采取措施或者处罚的；（六）违反本法第四十二条规定对有关单位或者个人进行调查的；（七）滥用职权、玩忽职守的其他行为。"
      methods := [.literal]
      conclusion := "第 43 条第 1 款明列六项具体监管失职行为及一项兜底滥用职权、玩忽职守行为。"
@@ -78,7 +79,7 @@ open CnLaw.Semantics.Economic.CentralBankAndBankingSupervision.BankingSupervisio
 返回 `(是否给予行政处分, 是否追究刑事责任)`。 -/
 @[legal_model] def art43StaffLiability :
     LegalModel (FactStatus → Bool → FactStatus → FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_035", "2007-01-01"⟩ (.ordinary 43) "2"
+  ⟨{ source := .inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 43) "2"
         "银行业监督管理机构从事监督管理工作的人员贪污受贿，泄露国家秘密、商业秘密和个人隐私，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，依法给予行政处分。"
      methods := [.literal, .systematic]
      supporting := [⟨art43StaffDerelictions.reading.source, .relatedProvision, "第 43 条第 1 款写“依法给予行政处分；构成犯罪的，依法追究刑事责任”。"⟩]
@@ -115,7 +116,7 @@ structure Art44Outcome where
 没有违法所得或不足 50 万元处 50 万元至 200 万元罚款。 -/
 @[legal_model] def art44UnauthorizedBankingPenalty :
     LegalModel (Bool → Bool → Nat → Bool → Option Art44Outcome) :=
-  ⟨{ source := .inEdition ⟨"cn_05_035", "2007-01-01"⟩ (.ordinary 44) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 44) "1"
         "擅自设立银行业金融机构或者非法从事银行业金融机构的业务活动的，由国务院银行业监督管理机构予以取缔；构成犯罪的，依法追究刑事责任；尚不构成犯罪的，由国务院银行业监督管理机构没收违法所得，违法所得五十万元以上的，并处违法所得一倍以上五倍以下罚款；没有违法所得或者违法所得不足五十万元的，处五十万元以上二百万元以下罚款。"
      methods := [.literal]
      conclusion := "擅自设立或非法经营任一成立即由国务院银行业监督管理机构强制取缔；仅在尚不构成犯罪时触发没收违法所得及 50 万元分界罚款；50 万元分界处上限存在 +50 万元（+50,000,000 分）非连续断崖跃升。"
@@ -174,7 +175,7 @@ theorem art44UnauthorizedBankingPenalty_spec (u il : Bool) (g : Nat) (c : Bool) 
   deriving DecidableEq, Repr
 
 @[legal_model] def art45Violations : LegalModel (List Art45Violation) :=
-  ⟨{ source := .inEdition ⟨"cn_05_035", "2007-01-01"⟩ (.ordinary 45) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 45) "1"
         "银行业金融机构有下列情形之一，由国务院银行业监督管理机构责令改正，有违法所得的，没收违法所得，违法所得五十万元以上的，并处违法所得一倍以上五倍以下罚款；没有违法所得或者违法所得不足五十万元的，处五十万元以上二百万元以下罚款；情节特别严重或者逾期不改正的，可以责令停业整顿或者吊销其经营许可证；构成犯罪的，依法追究刑事责任：（一）未经批准设立分支机构的；（二）未经批准变更、终止的；（三）违反规定从事未经批准或者未备案的业务活动的；（四）违反规定提高或者降低存款利率、贷款利率的。"
      methods := [.literal]
      conclusion := "四类重大违法行为适用与第 44 条相同的 50 万元分界罚款结构，但另增责令改正、有违法所得才没收、情节特别严重或逾期不改可责令停业整顿或吊销经营许可证。"
@@ -274,7 +275,7 @@ theorem art44_vs_art45_criminal_fine_text_asymmetry (v : Art45Violation) :
   deriving DecidableEq, Repr
 
 @[legal_model] def art46Violations : LegalModel (List Art46Violation) :=
-  ⟨{ source := .inEdition ⟨"cn_05_035", "2007-01-01"⟩ (.ordinary 46) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 46) "1"
         "银行业金融机构有下列情形之一，由国务院银行业监督管理机构责令改正，并处二十万元以上五十万元以下罚款；情节特别严重或者逾期不改正的，可以责令停业整顿或者吊销其经营许可证；构成犯罪的，依法追究刑事责任：（一）未经任职资格审查任命董事、高级管理人员的；（二）拒绝或者阻碍非现场监管或者现场检查的；（三）提供虚假的或者隐瞒重要事实的报表、报告等文件、资料的；（四）未按照规定进行信息披露的；（五）严重违反审慎经营规则的；（六）拒绝执行本法第三十七条规定的措施的。"
      methods := [.literal]
      conclusion := "六类行为均触发责令改正并立即处 20 万元至 50 万元罚款（无先改免罚宽限期）；情节特别严重或逾期不改可责令停业整顿或吊销经营许可证。"
@@ -326,7 +327,7 @@ theorem art46_immediate_fine_and_escalation (v : Art46Violation) (s o c : Bool) 
 返回 `(是否责令改正, 触发罚款区间（未逾期则无罚款 `none`，逾期不改处 10 万–30 万元）)`。 -/
 @[legal_model] def art47ReportingFailurePenalty :
     LegalModel (Bool → Bool → Bool × Option FineRangeFen) :=
-  ⟨{ source := .inEdition ⟨"cn_05_035", "2007-01-01"⟩ (.ordinary 47) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 47) "1"
         "银行业金融机构不按照规定提供报表、报告等文件、资料的，由银行业监督管理机构责令改正，逾期不改正的，处十万元以上三十万元以下罚款。"
      methods := [.literal]
      conclusion := "先由银行业监督管理机构责令改正；按期改正者不产生本条罚款，仅逾期不改正者处 10 万元至 30 万元（`10,000,000`–`30,000,000` 分）罚款。"
@@ -364,7 +365,7 @@ theorem art47_cure_safe_harbor_vs_art46_immediate_fine :
   deriving DecidableEq, Repr
 
 @[legal_model] def art48PersonalMeasures : LegalModel (List Art48PersonalMeasure) :=
-  ⟨{ source := .inEdition ⟨"cn_05_035", "2007-01-01"⟩ (.ordinary 48) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 48) "1"
         "银行业金融机构违反法律、行政法规以及国家有关银行业监督管理规定的，银行业监督管理机构除依照本法第四十四条至第四十七条规定处罚外，还可以区别不同情形，采取下列措施：（一）责令银行业金融机构对直接负责的董事、高级管理人员和其他直接责任人员给予纪律处分；（二）银行业金融机构的行为尚不构成犯罪的，对直接负责的董事、高级管理人员和其他直接责任人员给予警告，处五万元以上五十万元以下罚款；（三）取消直接负责的董事、高级管理人员一定期限直至终身的任职资格，禁止直接负责的董事、高级管理人员和其他直接责任人员一定期限直至终身从事银行业工作。"
      methods := [.literal]
      conclusion := "三项措施分别对应纪律处分责令、警告及 5 万–50 万元个人罚款、以及任职资格取消和行业禁入；仅第 2 项明文以“银行业金融机构的行为尚不构成犯罪”为前提。"
@@ -431,7 +432,7 @@ theorem art48PersonalMeasureEligibility_spec (violated instCrime : Bool) (m : Ar
 返回 `(是否由公安机关给予治安管理处罚, 是否依法追究刑事责任)`。 -/
 @[legal_model] def art49ObstructionLiability :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_035", "2007-01-01"⟩ (.ordinary 49) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 49) "1"
         "阻碍银行业监督管理机构工作人员依法执行检查、调查职务的，由公安机关依法给予治安管理处罚；构成犯罪的，依法追究刑事责任。"
      methods := [.literal]
      conclusion := "须以监管人员“依法”执行检查或调查职务为前提（若检查或调查欠缺第 34/42 条法定手续，依法拒绝不构成阻碍）；满足前提时由公安机关给予治安管理处罚，构成犯罪追究刑事责任。"
@@ -491,5 +492,452 @@ theorem cross_law_moonlighting_foundation_delta :
     (BankingSupervisionOrg.staffIntegrityAndMoonlighting.expected .established .negated .negated).2 =
       .negated := by
   decide
+
+/-! ## NormVerify 原文逐字映射与结构化规范投影（第 43–49 条） -/
+
+/-- 本模块（第五章法律责任）逐款原文对照条款项。 -/
+@[legal_model, legal_non_action] inductive LiabilityNormClause where
+  | art43p1Intro
+  | art43p1Item1
+  | art43p1Item2
+  | art43p1Item3
+  | art43p1Item4
+  | art43p1Item5
+  | art43p1Item6
+  | art43p1Item7
+  | art43p2CorruptionSecrecy
+  | art44p1UnauthorizedBanking
+  | art45p1Intro
+  | art45p1Item1
+  | art45p1Item2
+  | art45p1Item3
+  | art45p1Item4
+  | art46p1Intro
+  | art46p1Item1
+  | art46p1Item2
+  | art46p1Item3
+  | art46p1Item4
+  | art46p1Item5
+  | art46p1Item6
+  | art47p1ReportingFailure
+  | art48p1Intro
+  | art48p1Item1
+  | art48p1Item2
+  | art48p1Item3
+  | art49p1PublicSecurity
+  | art49p1CriminalLiability
+  deriving DecidableEq, Repr
+
+/-! ### 第 43 条（上游 N 引文截断第 1 款七项子项，主句与第 2 款投影，七项子项单独作未投影原文映射） -/
+
+@[legal_model] def art43p1IntroScope : LegalModel (List LiabilityNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 43) "1"
+      "银行业监督管理机构从事监督管理工作的人员有下列情形之一的，依法给予行政处分；构成犯罪的，依法追究刑事责任：")
+    "第 43 条第 1 款主句监管工作人员违纪违法责任原文逐字映射。"
+    "仅绑定第 43 条第 1 款主句（对应上游 N 精确引文范围）。"
+    [.art43p1Intro]
+
+@[legal_model] def art43p1IntroMapping : LegalModel.EnumerationMapping art43p1IntroScope :=
+  art43p1IntroScope.mapSingleExplicit
+    "银行业监督管理机构从事监督管理工作的人员有下列情形之一的，依法给予行政处分；构成犯罪的，依法追究刑事责任："
+    [.art43p1Intro]
+
+@[norm_projection] def art43p1IntroProjection : LegalModel.EnumerationProjection art43p1IntroScope :=
+  art43p1IntroMapping.statement .penalty "银行业监督管理机构从事监督管理工作的人员"
+    (decode := art43p1IntroMapping.decodeExact
+      "依法给予行政处分；构成犯罪的，依法追究刑事责任"
+      "银行业监督管理机构从事监督管理工作的人员有下列情形之一的，依法给予行政处分；构成犯罪的，依法追究刑事责任：")
+    (prerequisites := ["有下列情形之一：违反规定审查批准银行业金融机构的设立、变更、终止，以及业务范围和业务范围内的业务品种的；违反规定对银行业金融机构进行现场检查的；未依照本法第二十八条规定报告突发事件的；违反规定查询账户或者申请冻结资金的；违反规定对银行业金融机构采取措施或者处罚的；违反本法第四十二条规定对有关单位或者个人进行调查的；滥用职权、玩忽职守的其他行为"])
+
+@[legal_model] def art43p1Item1Scope : LegalModel (List LiabilityNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 43) "1.1"
+      "（一）违反规定审查批准银行业金融机构的设立、变更、终止，以及业务范围和业务范围内的业务品种的；")
+    "第 43 条第 1 款第 1 项原文逐字映射。"
+    "上游 N 引文截断子项，仅作未投影原文映射。"
+    [.art43p1Item1]
+
+@[legal_model] def art43p1Item1Mapping : LegalModel.EnumerationMapping art43p1Item1Scope :=
+  art43p1Item1Scope.mapSingleExplicit
+    "（一）违反规定审查批准银行业金融机构的设立、变更、终止，以及业务范围和业务范围内的业务品种的；"
+    [.art43p1Item1]
+
+@[legal_model] def art43p1Item2Scope : LegalModel (List LiabilityNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 43) "1.2"
+      "（二）违反规定对银行业金融机构进行现场检查的；")
+    "第 43 条第 1 款第 2 项原文逐字映射。"
+    "上游 N 引文截断子项，仅作未投影原文映射。"
+    [.art43p1Item2]
+
+@[legal_model] def art43p1Item2Mapping : LegalModel.EnumerationMapping art43p1Item2Scope :=
+  art43p1Item2Scope.mapSingleExplicit
+    "（二）违反规定对银行业金融机构进行现场检查的；"
+    [.art43p1Item2]
+
+@[legal_model] def art43p1Item3Scope : LegalModel (List LiabilityNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 43) "1.3"
+      "（三）未依照本法第二十八条规定报告突发事件的；")
+    "第 43 条第 1 款第 3 项原文逐字映射。"
+    "上游 N 引文截断子项，仅作未投影原文映射。"
+    [.art43p1Item3]
+
+@[legal_model] def art43p1Item3Mapping : LegalModel.EnumerationMapping art43p1Item3Scope :=
+  art43p1Item3Scope.mapSingleExplicit
+    "（三）未依照本法第二十八条规定报告突发事件的；"
+    [.art43p1Item3]
+
+@[legal_model] def art43p1Item4Scope : LegalModel (List LiabilityNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 43) "1.4"
+      "（四）违反规定查询账户或者申请冻结资金的；")
+    "第 43 条第 1 款第 4 项原文逐字映射。"
+    "上游 N 引文截断子项，仅作未投影原文映射。"
+    [.art43p1Item4]
+
+@[legal_model] def art43p1Item4Mapping : LegalModel.EnumerationMapping art43p1Item4Scope :=
+  art43p1Item4Scope.mapSingleExplicit
+    "（四）违反规定查询账户或者申请冻结资金的；"
+    [.art43p1Item4]
+
+@[legal_model] def art43p1Item5Scope : LegalModel (List LiabilityNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 43) "1.5"
+      "（五）违反规定对银行业金融机构采取措施或者处罚的；")
+    "第 43 条第 1 款第 5 项原文逐字映射。"
+    "上游 N 引文截断子项，仅作未投影原文映射。"
+    [.art43p1Item5]
+
+@[legal_model] def art43p1Item5Mapping : LegalModel.EnumerationMapping art43p1Item5Scope :=
+  art43p1Item5Scope.mapSingleExplicit
+    "（五）违反规定对银行业金融机构采取措施或者处罚的；"
+    [.art43p1Item5]
+
+@[legal_model] def art43p1Item6Scope : LegalModel (List LiabilityNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 43) "1.6"
+      "（六）违反本法第四十二条规定对有关单位或者个人进行调查的；")
+    "第 43 条第 1 款第 6 项原文逐字映射。"
+    "上游 N 引文截断子项，仅作未投影原文映射。"
+    [.art43p1Item6]
+
+@[legal_model] def art43p1Item6Mapping : LegalModel.EnumerationMapping art43p1Item6Scope :=
+  art43p1Item6Scope.mapSingleExplicit
+    "（六）违反本法第四十二条规定对有关单位或者个人进行调查的；"
+    [.art43p1Item6]
+
+@[legal_model] def art43p1Item7Scope : LegalModel (List LiabilityNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 43) "1.7"
+      "（七）滥用职权、玩忽职守的其他行为。")
+    "第 43 条第 1 款第 7 项原文逐字映射。"
+    "上游 N 引文截断子项，仅作未投影原文映射。"
+    [.art43p1Item7]
+
+@[legal_model] def art43p1Item7Mapping : LegalModel.EnumerationMapping art43p1Item7Scope :=
+  art43p1Item7Scope.mapSingleExplicit
+    "（七）滥用职权、玩忽职守的其他行为。"
+    [.art43p1Item7]
+
+@[legal_model] def art43p2Scope : LegalModel (List LiabilityNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 43) "2"
+      "银行业监督管理机构从事监督管理工作的人员贪污受贿，泄露国家秘密、商业秘密和个人隐私，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，依法给予行政处分。")
+    "第 43 条第 2 款贪污泄密责任原文逐字映射。"
+    "仅绑定第 43 条第 2 款。"
+    [.art43p2CorruptionSecrecy]
+
+@[legal_model] def art43p2Mapping : LegalModel.EnumerationMapping art43p2Scope :=
+  art43p2Scope.mapSingleExplicit
+    "银行业监督管理机构从事监督管理工作的人员贪污受贿，泄露国家秘密、商业秘密和个人隐私，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，依法给予行政处分。"
+    [.art43p2CorruptionSecrecy]
+
+@[norm_projection] def art43p2Projection : LegalModel.EnumerationProjection art43p2Scope :=
+  art43p2Mapping.statement .penalty "银行业监督管理机构从事监督管理工作的人员"
+    (decode := art43p2Mapping.decodeExact
+      "构成犯罪的，依法追究刑事责任；尚不构成犯罪的，依法给予行政处分"
+      "银行业监督管理机构从事监督管理工作的人员贪污受贿，泄露国家秘密、商业秘密和个人隐私，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，依法给予行政处分。")
+    (prerequisites := ["贪污受贿，泄露国家秘密、商业秘密和个人隐私"])
+
+/-! ### 第 44–46 条（上游 N 将刑事责任追诉与国务院银行业监督管理机构合并归属同一行为主体，第 45–46 条另截断子项，均不予投影仅作完整原文映射） -/
+
+@[legal_model] def art44p1Scope : LegalModel (List LiabilityNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 44) "1"
+      "擅自设立银行业金融机构或者非法从事银行业金融机构的业务活动的，由国务院银行业监督管理机构予以取缔；构成犯罪的，依法追究刑事责任；尚不构成犯罪的，由国务院银行业监督管理机构没收违法所得，违法所得五十万元以上的，并处违法所得一倍以上五倍以下罚款；没有违法所得或者违法所得不足五十万元的，处五十万元以上二百万元以下罚款。")
+    "第 44 条非法银行业务处罚原文逐字映射。"
+    "上游 N 将“构成犯罪的，依法追究刑事责任”归入国务院银行业监督管理机构，不予投影以保语义诚实。"
+    [.art44p1UnauthorizedBanking]
+
+@[legal_model] def art44p1Mapping : LegalModel.EnumerationMapping art44p1Scope :=
+  art44p1Scope.mapSingleExplicit
+    "擅自设立银行业金融机构或者非法从事银行业金融机构的业务活动的，由国务院银行业监督管理机构予以取缔；构成犯罪的，依法追究刑事责任；尚不构成犯罪的，由国务院银行业监督管理机构没收违法所得，违法所得五十万元以上的，并处违法所得一倍以上五倍以下罚款；没有违法所得或者违法所得不足五十万元的，处五十万元以上二百万元以下罚款。"
+    [.art44p1UnauthorizedBanking]
+
+@[legal_model] def art45p1IntroScope : LegalModel (List LiabilityNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 45) "1"
+      "银行业金融机构有下列情形之一，由国务院银行业监督管理机构责令改正，有违法所得的，没收违法所得，违法所得五十万元以上的，并处违法所得一倍以上五倍以下罚款；没有违法所得或者违法所得不足五十万元的，处五十万元以上二百万元以下罚款；情节特别严重或者逾期不改正的，可以责令停业整顿或者吊销其经营许可证；构成犯罪的，依法追究刑事责任：")
+    "第 45 条第 1 款主句原文逐字映射。"
+    "上游 N 将刑事责任并入国务院银行业监督管理机构且截断四项子项，不予投影。"
+    [.art45p1Intro]
+
+@[legal_model] def art45p1IntroMapping : LegalModel.EnumerationMapping art45p1IntroScope :=
+  art45p1IntroScope.mapSingleExplicit
+    "银行业金融机构有下列情形之一，由国务院银行业监督管理机构责令改正，有违法所得的，没收违法所得，违法所得五十万元以上的，并处违法所得一倍以上五倍以下罚款；没有违法所得或者违法所得不足五十万元的，处五十万元以上二百万元以下罚款；情节特别严重或者逾期不改正的，可以责令停业整顿或者吊销其经营许可证；构成犯罪的，依法追究刑事责任："
+    [.art45p1Intro]
+
+@[legal_model] def art45p1Item1Scope : LegalModel (List LiabilityNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 45) "1.1"
+      "（一）未经批准设立分支机构的；")
+    "第 45 条第 1 款第 1 项原文逐字映射。"
+    "上游 N 截断子项且合并主体，仅作未投影原文映射。"
+    [.art45p1Item1]
+
+@[legal_model] def art45p1Item1Mapping : LegalModel.EnumerationMapping art45p1Item1Scope :=
+  art45p1Item1Scope.mapSingleExplicit "（一）未经批准设立分支机构的；" [.art45p1Item1]
+
+@[legal_model] def art45p1Item2Scope : LegalModel (List LiabilityNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 45) "1.2"
+      "（二）未经批准变更、终止的；")
+    "第 45 条第 1 款第 2 项原文逐字映射。"
+    "上游 N 截断子项且合并主体，仅作未投影原文映射。"
+    [.art45p1Item2]
+
+@[legal_model] def art45p1Item2Mapping : LegalModel.EnumerationMapping art45p1Item2Scope :=
+  art45p1Item2Scope.mapSingleExplicit "（二）未经批准变更、终止的；" [.art45p1Item2]
+
+@[legal_model] def art45p1Item3Scope : LegalModel (List LiabilityNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 45) "1.3"
+      "（三）违反规定从事未经批准或者未备案的业务活动的；")
+    "第 45 条第 1 款第 3 项原文逐字映射。"
+    "上游 N 截断子项且合并主体，仅作未投影原文映射。"
+    [.art45p1Item3]
+
+@[legal_model] def art45p1Item3Mapping : LegalModel.EnumerationMapping art45p1Item3Scope :=
+  art45p1Item3Scope.mapSingleExplicit "（三）违反规定从事未经批准或者未备案的业务活动的；" [.art45p1Item3]
+
+@[legal_model] def art45p1Item4Scope : LegalModel (List LiabilityNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 45) "1.4"
+      "（四）违反规定提高或者降低存款利率、贷款利率的。")
+    "第 45 条第 1 款第 4 项原文逐字映射。"
+    "上游 N 截断子项且合并主体，仅作未投影原文映射。"
+    [.art45p1Item4]
+
+@[legal_model] def art45p1Item4Mapping : LegalModel.EnumerationMapping art45p1Item4Scope :=
+  art45p1Item4Scope.mapSingleExplicit "（四）违反规定提高或者降低存款利率、贷款利率的。" [.art45p1Item4]
+
+@[legal_model] def art46p1IntroScope : LegalModel (List LiabilityNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 46) "1"
+      "银行业金融机构有下列情形之一，由国务院银行业监督管理机构责令改正，并处二十万元以上五十万元以下罚款；情节特别严重或者逾期不改正的，可以责令停业整顿或者吊销其经营许可证；构成犯罪的，依法追究刑事责任：")
+    "第 46 条第 1 款主句原文逐字映射。"
+    "上游 N 将刑事责任并入国务院银行业监督管理机构且截断六项子项，不予投影。"
+    [.art46p1Intro]
+
+@[legal_model] def art46p1IntroMapping : LegalModel.EnumerationMapping art46p1IntroScope :=
+  art46p1IntroScope.mapSingleExplicit
+    "银行业金融机构有下列情形之一，由国务院银行业监督管理机构责令改正，并处二十万元以上五十万元以下罚款；情节特别严重或者逾期不改正的，可以责令停业整顿或者吊销其经营许可证；构成犯罪的，依法追究刑事责任："
+    [.art46p1Intro]
+
+@[legal_model] def art46p1Item1Scope : LegalModel (List LiabilityNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 46) "1.1"
+      "（一）未经任职资格审查任命董事、高级管理人员的；")
+    "第 46 条第 1 款第 1 项原文逐字映射。"
+    "上游 N 截断子项且合并主体，仅作未投影原文映射。"
+    [.art46p1Item1]
+
+@[legal_model] def art46p1Item1Mapping : LegalModel.EnumerationMapping art46p1Item1Scope :=
+  art46p1Item1Scope.mapSingleExplicit "（一）未经任职资格审查任命董事、高级管理人员的；" [.art46p1Item1]
+
+@[legal_model] def art46p1Item2Scope : LegalModel (List LiabilityNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 46) "1.2"
+      "（二）拒绝或者阻碍非现场监管或者现场检查的；")
+    "第 46 条第 1 款第 2 项原文逐字映射。"
+    "上游 N 截断子项且合并主体，仅作未投影原文映射。"
+    [.art46p1Item2]
+
+@[legal_model] def art46p1Item2Mapping : LegalModel.EnumerationMapping art46p1Item2Scope :=
+  art46p1Item2Scope.mapSingleExplicit "（二）拒绝或者阻碍非现场监管或者现场检查的；" [.art46p1Item2]
+
+@[legal_model] def art46p1Item3Scope : LegalModel (List LiabilityNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 46) "1.3"
+      "（三）提供虚假的或者隐瞒重要事实的报表、报告等文件、资料的；")
+    "第 46 条第 1 款第 3 项原文逐字映射。"
+    "上游 N 截断子项且合并主体，仅作未投影原文映射。"
+    [.art46p1Item3]
+
+@[legal_model] def art46p1Item3Mapping : LegalModel.EnumerationMapping art46p1Item3Scope :=
+  art46p1Item3Scope.mapSingleExplicit "（三）提供虚假的或者隐瞒重要事实的报表、报告等文件、资料的；" [.art46p1Item3]
+
+@[legal_model] def art46p1Item4Scope : LegalModel (List LiabilityNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 46) "1.4"
+      "（四）未按照规定进行信息披露的；")
+    "第 46 条第 1 款第 4 项原文逐字映射。"
+    "上游 N 截断子项且合并主体，仅作未投影原文映射。"
+    [.art46p1Item4]
+
+@[legal_model] def art46p1Item4Mapping : LegalModel.EnumerationMapping art46p1Item4Scope :=
+  art46p1Item4Scope.mapSingleExplicit "（四）未按照规定进行信息披露的；" [.art46p1Item4]
+
+@[legal_model] def art46p1Item5Scope : LegalModel (List LiabilityNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 46) "1.5"
+      "（五）严重违反审慎经营规则的；")
+    "第 46 条第 1 款第 5 项原文逐字映射。"
+    "上游 N 截断子项且合并主体，仅作未投影原文映射。"
+    [.art46p1Item5]
+
+@[legal_model] def art46p1Item5Mapping : LegalModel.EnumerationMapping art46p1Item5Scope :=
+  art46p1Item5Scope.mapSingleExplicit "（五）严重违反审慎经营规则的；" [.art46p1Item5]
+
+@[legal_model] def art46p1Item6Scope : LegalModel (List LiabilityNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 46) "1.6"
+      "（六）拒绝执行本法第三十七条规定的措施的。")
+    "第 46 条第 1 款第 6 项原文逐字映射。"
+    "上游 N 截断子项且合并主体，仅作未投影原文映射。"
+    [.art46p1Item6]
+
+@[legal_model] def art46p1Item6Mapping : LegalModel.EnumerationMapping art46p1Item6Scope :=
+  art46p1Item6Scope.mapSingleExplicit "（六）拒绝执行本法第三十七条规定的措施的。" [.art46p1Item6]
+
+/-! ### 第 47 条 -/
+
+@[legal_model] def art47p1Scope : LegalModel (List LiabilityNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 47) "1"
+      "银行业金融机构不按照规定提供报表、报告等文件、资料的，由银行业监督管理机构责令改正，逾期不改正的，处十万元以上三十万元以下罚款。")
+    "第 47 条未按规定提供报表资料罚则原文逐字映射。"
+    "仅绑定第 47 条第 1 款。"
+    [.art47p1ReportingFailure]
+
+@[legal_model] def art47p1Mapping : LegalModel.EnumerationMapping art47p1Scope :=
+  art47p1Scope.mapSingleExplicit
+    "银行业金融机构不按照规定提供报表、报告等文件、资料的，由银行业监督管理机构责令改正，逾期不改正的，处十万元以上三十万元以下罚款。"
+    [.art47p1ReportingFailure]
+
+@[norm_projection] def art47p1Projection : LegalModel.EnumerationProjection art47p1Scope :=
+  art47p1Mapping.statement .penalty "银行业监督管理机构"
+    (decode := art47p1Mapping.decodeExact
+      "责令改正，逾期不改正的，处十万元以上三十万元以下罚款"
+      "银行业金融机构不按照规定提供报表、报告等文件、资料的，由银行业监督管理机构责令改正，逾期不改正的，处十万元以上三十万元以下罚款。")
+    (prerequisites := ["银行业金融机构不按照规定提供报表、报告等文件、资料"])
+    (proceduralTiming := some "逾期不改正的")
+    (quantityConstraint := some "十万元以上三十万元以下罚款")
+
+/-! ### 第 48 条（上游 N 引文截断三项子项，主句投影，三项子项单独作未投影原文映射） -/
+
+@[legal_model] def art48p1IntroScope : LegalModel (List LiabilityNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 48) "1"
+      "银行业金融机构违反法律、行政法规以及国家有关银行业监督管理规定的，银行业监督管理机构除依照本法第四十四条至第四十七条规定处罚外，还可以区别不同情形，采取下列措施：")
+    "第 48 条第 1 款主句对直接责任人员措施权限原文逐字映射。"
+    "仅绑定第 48 条第 1 款主句（对应上游 N 精确引文范围）。"
+    [.art48p1Intro]
+
+@[legal_model] def art48p1IntroMapping : LegalModel.EnumerationMapping art48p1IntroScope :=
+  art48p1IntroScope.mapSingleExplicit
+    "银行业金融机构违反法律、行政法规以及国家有关银行业监督管理规定的，银行业监督管理机构除依照本法第四十四条至第四十七条规定处罚外，还可以区别不同情形，采取下列措施："
+    [.art48p1Intro]
+
+@[norm_projection] def art48p1IntroProjection : LegalModel.EnumerationProjection art48p1IntroScope :=
+  art48p1IntroMapping.statement .penalty "银行业监督管理机构"
+    (decode := art48p1IntroMapping.decodeExact
+      "除依照本法第四十四条至第四十七条规定处罚外，还可以区别不同情形，采取下列措施：责令银行业金融机构对直接负责的董事、高级管理人员和其他直接责任人员给予纪律处分；银行业金融机构的行为尚不构成犯罪的，对直接负责的董事、高级管理人员和其他直接责任人员给予警告，处五万元以上五十万元以下罚款；取消直接负责的董事、高级管理人员一定期限直至终身的任职资格，禁止直接负责的董事、高级管理人员和其他直接责任人员一定期限直至终身从事银行业工作"
+      "银行业金融机构违反法律、行政法规以及国家有关银行业监督管理规定的，银行业监督管理机构除依照本法第四十四条至第四十七条规定处罚外，还可以区别不同情形，采取下列措施：")
+    (prerequisites := ["银行业金融机构违反法律、行政法规以及国家有关银行业监督管理规定"])
+    (quantityConstraint := some "五万元以上五十万元以下罚款")
+
+@[legal_model] def art48p1Item1Scope : LegalModel (List LiabilityNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 48) "1.1"
+      "（一）责令银行业金融机构对直接负责的董事、高级管理人员和其他直接责任人员给予纪律处分；")
+    "第 48 条第 1 款第 1 项原文逐字映射。"
+    "上游 N 引文截断子项，仅作未投影原文映射。"
+    [.art48p1Item1]
+
+@[legal_model] def art48p1Item1Mapping : LegalModel.EnumerationMapping art48p1Item1Scope :=
+  art48p1Item1Scope.mapSingleExplicit
+    "（一）责令银行业金融机构对直接负责的董事、高级管理人员和其他直接责任人员给予纪律处分；"
+    [.art48p1Item1]
+
+@[legal_model] def art48p1Item2Scope : LegalModel (List LiabilityNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 48) "1.2"
+      "（二）银行业金融机构的行为尚不构成犯罪的，对直接负责的董事、高级管理人员和其他直接责任人员给予警告，处五万元以上五十万元以下罚款；")
+    "第 48 条第 1 款第 2 项原文逐字映射。"
+    "上游 N 引文截断子项，仅作未投影原文映射。"
+    [.art48p1Item2]
+
+@[legal_model] def art48p1Item2Mapping : LegalModel.EnumerationMapping art48p1Item2Scope :=
+  art48p1Item2Scope.mapSingleExplicit
+    "（二）银行业金融机构的行为尚不构成犯罪的，对直接负责的董事、高级管理人员和其他直接责任人员给予警告，处五万元以上五十万元以下罚款；"
+    [.art48p1Item2]
+
+@[legal_model] def art48p1Item3Scope : LegalModel (List LiabilityNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 48) "1.3"
+      "（三）取消直接负责的董事、高级管理人员一定期限直至终身的任职资格，禁止直接负责的董事、高级管理人员和其他直接责任人员一定期限直至终身从事银行业工作。")
+    "第 48 条第 1 款第 3 项原文逐字映射。"
+    "上游 N 引文截断子项，仅作未投影原文映射。"
+    [.art48p1Item3]
+
+@[legal_model] def art48p1Item3Mapping : LegalModel.EnumerationMapping art48p1Item3Scope :=
+  art48p1Item3Scope.mapSingleExplicit
+    "（三）取消直接负责的董事、高级管理人员一定期限直至终身的任职资格，禁止直接负责的董事、高级管理人员和其他直接责任人员一定期限直至终身从事银行业工作。"
+    [.art48p1Item3]
+
+/-! ### 第 49 条 -/
+
+@[legal_model] def art49p1SecurityScope : LegalModel (List LiabilityNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 49) "1"
+      "阻碍银行业监督管理机构工作人员依法执行检查、调查职务的，由公安机关依法给予治安管理处罚")
+    "第 49 条前句阻碍检查调查治安管理处罚原文逐字映射。"
+    "仅绑定第 49 条第 1 款前句（精确对应上游 N 引文）。"
+    [.art49p1PublicSecurity]
+
+@[legal_model] def art49p1SecurityMapping : LegalModel.EnumerationMapping art49p1SecurityScope :=
+  art49p1SecurityScope.mapSingleExplicit
+    "阻碍银行业监督管理机构工作人员依法执行检查、调查职务的，由公安机关依法给予治安管理处罚"
+    [.art49p1PublicSecurity]
+
+@[norm_projection] def art49p1SecurityProjection : LegalModel.EnumerationProjection art49p1SecurityScope :=
+  art49p1SecurityMapping.statement .penalty "阻碍银行业监督管理机构工作人员依法执行检查、调查职务的行为人"
+    (decode := art49p1SecurityMapping.decodeExact
+      "由公安机关依法给予治安管理处罚"
+      "阻碍银行业监督管理机构工作人员依法执行检查、调查职务的，由公安机关依法给予治安管理处罚")
+    (prerequisites := ["阻碍银行业监督管理机构工作人员依法执行检查、调查职务"])
+
+@[legal_model] def art49p1CriminalScope : LegalModel (List LiabilityNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 49) "1"
+      "构成犯罪的，依法追究刑事责任。")
+    "第 49 条后句阻碍检查调查构成犯罪刑事责任原文逐字映射。"
+    "仅绑定第 49 条第 1 款后句（精确对应上游 N 引文）。"
+    [.art49p1CriminalLiability]
+
+@[legal_model] def art49p1CriminalMapping : LegalModel.EnumerationMapping art49p1CriminalScope :=
+  art49p1CriminalScope.mapSingleExplicit
+    "构成犯罪的，依法追究刑事责任。"
+    [.art49p1CriminalLiability]
+
+@[norm_projection] def art49p1CriminalProjection : LegalModel.EnumerationProjection art49p1CriminalScope :=
+  art49p1CriminalMapping.statement .penalty "阻碍银行业监督管理机构工作人员依法执行检查、调查职务并构成犯罪的行为人"
+    (decode := art49p1CriminalMapping.decodeExact
+      "依法追究刑事责任"
+      "构成犯罪的，依法追究刑事责任。")
+    (prerequisites := ["阻碍银行业监督管理机构工作人员依法执行检查、调查职务", "构成犯罪"])
 
 end CnLaw.Semantics.Economic.CentralBankAndBankingSupervision.BankingSupervisionLiability
