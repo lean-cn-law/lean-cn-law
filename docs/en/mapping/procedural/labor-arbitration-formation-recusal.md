@@ -2,7 +2,7 @@
 
 ## Labor Dispute Mediation and Arbitration Law, Arts. 31–34 · Formation, notice, recusal and dismissal
 
-[Statutory text](https://chinajob.mohrss.gov.cn/c/2022-07-15/356212.shtml) (cn_09_007), effective 2008-05-01, checked 2026-12-15.
+[Statutory text](https://chinajob.mohrss.gov.cn/c/2022-07-15/356212.shtml) (`cn_09_007`, adopted 2007-12-29, effective 2008-05-01, checked 2026-12-15).
 
 Module `CnLaw.Semantics.Procedural.LaborArbitration.FormationRecusal`, namespace `CnLaw.Semantics.LaborArbitration.FormationRecusal`.
 

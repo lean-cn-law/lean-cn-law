@@ -1288,4 +1288,492 @@ theorem art53_zero_fee_and_fiscal_guarantee :
     art53FreeArbitrationAndFiscalFunding.expected ⟨none, .established⟩ = .undetermined := by
   decide
 
+/-! ## 逐条原文—规则机器核验（NormVerify）投影与逐字词项映射 -/
+
+/-- 本模块覆盖条款在逐条原文—规则机器核验中的类型化条款标签。 -/
+@[legal_model, legal_non_action] inductive AwardsSupplementaryNormClause where
+  | art44p1
+  | art44p2n1
+  | art44p2n2
+  | art44p2n3
+  | art44p3
+  | art45p1n1
+  | art45p1n2
+  | art46p1n1
+  | art46p1n2
+  | art46p1n3
+  | art47p1n1
+  | art47p1n2
+  | art47p1n3
+  | art48p1
+  | art49p1
+  | art49p2
+  | art49p3
+  | art50p1n1
+  | art50p1n2
+  | art51p1n1
+  | art51p1n2
+  | art51p1n3
+  | art52p1
+  | art53p1n1
+  | art53p1n2
+  | art49Item1
+  | art49Item2
+  | art49Item3
+  | art49Item4
+  | art49Item5
+  | art49Item6
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt44p1Model : LegalModel (List AwardsSupplementaryNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 44) "1" "仲裁庭对追索劳动报酬、工伤医疗费、经济补偿或者赔偿金的案件，根据当事人的申请，可以裁决先予执行，移送人民法院执行。").literalModel
+    "第44条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第44条第1款该项抽取记录。"
+    [.art44p1]
+
+@[legal_model] def nvArt44p1Map : LegalModel.EnumerationMapping nvArt44p1Model :=
+  nvArt44p1Model.mapSingleExplicit "仲裁庭对追索劳动报酬、工伤医疗费、经济补偿或者赔偿金的案件，根据当事人的申请，可以裁决先予执行，移送人民法院执行" [.art44p1]
+
+@[norm_projection] def nvArt44p1Projection : LegalModel.EnumerationProjection nvArt44p1Model :=
+  nvArt44p1Map.statement .authority "仲裁庭"
+    (decode := nvArt44p1Map.decodeExact "裁决先予执行，移送人民法院执行" "仲裁庭对追索劳动报酬、工伤医疗费、经济补偿或者赔偿金的案件，根据当事人的申请，可以裁决先予执行，移送人民法院执行")
+    (prerequisites := ["追索劳动报酬、工伤医疗费、经济补偿或者赔偿金的案件", "根据当事人的申请"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt44p2n1Model : LegalModel (List AwardsSupplementaryNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 44) "2" "仲裁庭裁决先予执行的，应当符合下列条件：").literalModel
+    "第44条第2款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第44条第2款该项抽取记录。"
+    [.art44p2n1]
+
+@[legal_model] def nvArt44p2n1Map : LegalModel.EnumerationMapping nvArt44p2n1Model :=
+  nvArt44p2n1Model.mapSingleExplicit "仲裁庭裁决先予执行的，应当符合下列条件" [.art44p2n1]
+
+@[norm_projection] def nvArt44p2n1Projection : LegalModel.EnumerationProjection nvArt44p2n1Model :=
+  nvArt44p2n1Map.statement .procedure "仲裁庭"
+    (decode := nvArt44p2n1Map.decodeExact "裁决先予执行应当符合法定条件" "仲裁庭裁决先予执行的，应当符合下列条件")
+    (prerequisites := ["裁决先予执行"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt44p2n2Model : LegalModel (List AwardsSupplementaryNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 44) "2.1" "（一）当事人之间权利义务关系明确；").literalModel
+    "第44条第2款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第44条第2款该项抽取记录。"
+    [.art44p2n2]
+
+@[legal_model] def nvArt44p2n2Map : LegalModel.EnumerationMapping nvArt44p2n2Model :=
+  nvArt44p2n2Model.mapSingleExplicit "（一）当事人之间权利义务关系明确" [.art44p2n2]
+
+@[norm_projection] def nvArt44p2n2Projection : LegalModel.EnumerationProjection nvArt44p2n2Model :=
+  nvArt44p2n2Map.statement .procedure "仲裁庭"
+    (decode := nvArt44p2n2Map.decodeExact "当事人之间权利义务关系明确" "（一）当事人之间权利义务关系明确")
+    (prerequisites := ["裁决先予执行"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt44p2n3Model : LegalModel (List AwardsSupplementaryNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 44) "2.2" "（二）不先予执行将严重影响申请人的生活。").literalModel
+    "第44条第2款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第44条第2款该项抽取记录。"
+    [.art44p2n3]
+
+@[legal_model] def nvArt44p2n3Map : LegalModel.EnumerationMapping nvArt44p2n3Model :=
+  nvArt44p2n3Model.mapSingleExplicit "（二）不先予执行将严重影响申请人的生活" [.art44p2n3]
+
+@[norm_projection] def nvArt44p2n3Projection : LegalModel.EnumerationProjection nvArt44p2n3Model :=
+  nvArt44p2n3Map.statement .procedure "仲裁庭"
+    (decode := nvArt44p2n3Map.decodeExact "不先予执行将严重影响申请人的生活" "（二）不先予执行将严重影响申请人的生活")
+    (prerequisites := ["裁决先予执行"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt44p3Model : LegalModel (List AwardsSupplementaryNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 44) "3" "劳动者申请先予执行的，可以不提供担保。").literalModel
+    "第44条第3款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第44条第3款该项抽取记录。"
+    [.art44p3]
+
+@[legal_model] def nvArt44p3Map : LegalModel.EnumerationMapping nvArt44p3Model :=
+  nvArt44p3Model.mapSingleExplicit "劳动者申请先予执行的，可以不提供担保" [.art44p3]
+
+@[norm_projection] def nvArt44p3Projection : LegalModel.EnumerationProjection nvArt44p3Model :=
+  nvArt44p3Map.statement .exemption "劳动者"
+    (decode := nvArt44p3Map.decodeExact "可以不提供担保" "劳动者申请先予执行的，可以不提供担保")
+    (prerequisites := ["申请先予执行"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt45p1n1Model : LegalModel (List AwardsSupplementaryNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 45) "1" "裁决应当按照多数仲裁员的意见作出，少数仲裁员的不同意见应当记入笔录。").literalModel
+    "第45条前句（上游抽取省略“少数仲裁员的不同意见应当记入笔录”，诚实保留未投影逐字映射）。"
+    "仅作逐字原文词项映射，不对存在上游抽取瑕疵的记录构造失真投影。"
+    [.art45p1n1]
+
+@[legal_model] def nvArt45p1n1Map : LegalModel.EnumerationMapping nvArt45p1n1Model :=
+  nvArt45p1n1Model.mapSingleExplicit "裁决应当按照多数仲裁员的意见作出，少数仲裁员的不同意见应当记入笔录" [.art45p1n1]
+
+@[legal_model] def nvArt45p1n2Model : LegalModel (List AwardsSupplementaryNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 45) "1" "仲裁庭不能形成多数意见时，裁决应当按照首席仲裁员的意见作出。").literalModel
+    "第45条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第45条第1款该项抽取记录。"
+    [.art45p1n2]
+
+@[legal_model] def nvArt45p1n2Map : LegalModel.EnumerationMapping nvArt45p1n2Model :=
+  nvArt45p1n2Model.mapSingleExplicit "仲裁庭不能形成多数意见时，裁决应当按照首席仲裁员的意见作出" [.art45p1n2]
+
+@[norm_projection] def nvArt45p1n2Projection : LegalModel.EnumerationProjection nvArt45p1n2Model :=
+  nvArt45p1n2Map.statement .procedure "仲裁庭"
+    (decode := nvArt45p1n2Map.decodeExact "按照首席仲裁员的意见作出裁决" "仲裁庭不能形成多数意见时，裁决应当按照首席仲裁员的意见作出")
+    (prerequisites := ["不能形成多数意见"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt46p1n1Model : LegalModel (List AwardsSupplementaryNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 46) "1" "裁决书应当载明仲裁请求、争议事实、裁决理由、裁决结果和裁决日期。").literalModel
+    "第46条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第46条第1款该项抽取记录。"
+    [.art46p1n1]
+
+@[legal_model] def nvArt46p1n1Map : LegalModel.EnumerationMapping nvArt46p1n1Model :=
+  nvArt46p1n1Model.mapSingleExplicit "裁决书应当载明仲裁请求、争议事实、裁决理由、裁决结果和裁决日期" [.art46p1n1]
+
+@[norm_projection] def nvArt46p1n1Projection : LegalModel.EnumerationProjection nvArt46p1n1Model :=
+  nvArt46p1n1Map.statement .duty "仲裁庭"
+    (decode := nvArt46p1n1Map.decodeExact "在裁决书中载明仲裁请求、争议事实、裁决理由、裁决结果和裁决日期" "裁决书应当载明仲裁请求、争议事实、裁决理由、裁决结果和裁决日期")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt46p1n2Model : LegalModel (List AwardsSupplementaryNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 46) "1" "裁决书由仲裁员签名，加盖劳动争议仲裁委员会印章。").literalModel
+    "第46条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第46条第1款该项抽取记录。"
+    [.art46p1n2]
+
+@[legal_model] def nvArt46p1n2Map : LegalModel.EnumerationMapping nvArt46p1n2Model :=
+  nvArt46p1n2Model.mapSingleExplicit "裁决书由仲裁员签名，加盖劳动争议仲裁委员会印章" [.art46p1n2]
+
+@[norm_projection] def nvArt46p1n2Projection : LegalModel.EnumerationProjection nvArt46p1n2Model :=
+  nvArt46p1n2Map.statement .procedure "仲裁员、劳动争议仲裁委员会"
+    (decode := nvArt46p1n2Map.decodeExact "裁决书由仲裁员签名，加盖劳动争议仲裁委员会印章" "裁决书由仲裁员签名，加盖劳动争议仲裁委员会印章")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt46p1n3Model : LegalModel (List AwardsSupplementaryNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 46) "1" "对裁决持不同意见的仲裁员，可以签名，也可以不签名。").literalModel
+    "第46条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第46条第1款该项抽取记录。"
+    [.art46p1n3]
+
+@[legal_model] def nvArt46p1n3Map : LegalModel.EnumerationMapping nvArt46p1n3Model :=
+  nvArt46p1n3Model.mapSingleExplicit "对裁决持不同意见的仲裁员，可以签名，也可以不签名" [.art46p1n3]
+
+@[norm_projection] def nvArt46p1n3Projection : LegalModel.EnumerationProjection nvArt46p1n3Model :=
+  nvArt46p1n3Map.statement .permission "对裁决持不同意见的仲裁员"
+    (decode := nvArt46p1n3Map.decodeExact "签名或者不签名" "对裁决持不同意见的仲裁员，可以签名，也可以不签名")
+    (prerequisites := ["对裁决持不同意见"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt47p1n1Model : LegalModel (List AwardsSupplementaryNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 47) "1" "下列劳动争议，除本法另有规定的外，仲裁裁决为终局裁决，裁决书自作出之日起发生法律效力：").literalModel
+    "第47条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第47条第1款该项抽取记录。"
+    [.art47p1n1]
+
+@[legal_model] def nvArt47p1n1Map : LegalModel.EnumerationMapping nvArt47p1n1Model :=
+  nvArt47p1n1Model.mapSingleExplicit "下列劳动争议，除本法另有规定的外，仲裁裁决为终局裁决，裁决书自作出之日起发生法律效力" [.art47p1n1]
+
+@[norm_projection] def nvArt47p1n1Projection : LegalModel.EnumerationProjection nvArt47p1n1Model :=
+  nvArt47p1n1Map.statement .effect "仲裁裁决"
+    (decode := nvArt47p1n1Map.decodeExact "为终局裁决，裁决书自作出之日起发生法律效力" "下列劳动争议，除本法另有规定的外，仲裁裁决为终局裁决，裁决书自作出之日起发生法律效力")
+    (prerequisites := ["下列劳动争议", "除本法另有规定的外"])
+    (exceptions := ["本法另有规定"])
+    (territorialScope := some "追索劳动报酬、工伤医疗费、经济补偿或者赔偿金，不超过当地月最低工资标准十二个月金额的争议；因执行国家的劳动标准在工作时间、休息休假、社会保险等方面发生的争议")
+    (proceduralTiming := some "自作出之日起")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt47p1n2Model : LegalModel (List AwardsSupplementaryNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 47) "1.1" "（一）追索劳动报酬、工伤医疗费、经济补偿或者赔偿金，不超过当地月最低工资标准十二个月金额的争议；").literalModel
+    "第47条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第47条第1款该项抽取记录。"
+    [.art47p1n2]
+
+@[legal_model] def nvArt47p1n2Map : LegalModel.EnumerationMapping nvArt47p1n2Model :=
+  nvArt47p1n2Model.mapSingleExplicit "（一）追索劳动报酬、工伤医疗费、经济补偿或者赔偿金，不超过当地月最低工资标准十二个月金额的争议" [.art47p1n2]
+
+@[norm_projection] def nvArt47p1n2Projection : LegalModel.EnumerationProjection nvArt47p1n2Model :=
+  nvArt47p1n2Map.statement .effect "仲裁裁决"
+    (decode := nvArt47p1n2Map.decodeExact "为终局裁决" "（一）追索劳动报酬、工伤医疗费、经济补偿或者赔偿金，不超过当地月最低工资标准十二个月金额的争议")
+    (prerequisites := ["追索劳动报酬、工伤医疗费、经济补偿或者赔偿金，不超过当地月最低工资标准十二个月金额的争议"])
+    (quantityConstraint := some "不超过当地月最低工资标准十二个月金额")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt47p1n3Model : LegalModel (List AwardsSupplementaryNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 47) "1.2" "（二）因执行国家的劳动标准在工作时间、休息休假、社会保险等方面发生的争议。").literalModel
+    "第47条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第47条第1款该项抽取记录。"
+    [.art47p1n3]
+
+@[legal_model] def nvArt47p1n3Map : LegalModel.EnumerationMapping nvArt47p1n3Model :=
+  nvArt47p1n3Model.mapSingleExplicit "（二）因执行国家的劳动标准在工作时间、休息休假、社会保险等方面发生的争议" [.art47p1n3]
+
+@[norm_projection] def nvArt47p1n3Projection : LegalModel.EnumerationProjection nvArt47p1n3Model :=
+  nvArt47p1n3Map.statement .effect "仲裁裁决"
+    (decode := nvArt47p1n3Map.decodeExact "为终局裁决" "（二）因执行国家的劳动标准在工作时间、休息休假、社会保险等方面发生的争议")
+    (prerequisites := ["因执行国家的劳动标准在工作时间、休息休假、社会保险等方面发生的争议"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt48p1Model : LegalModel (List AwardsSupplementaryNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 48) "1" "劳动者对本法第四十七条规定的仲裁裁决不服的，可以自收到仲裁裁决书之日起十五日内向人民法院提起诉讼。").literalModel
+    "第48条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第48条第1款该项抽取记录。"
+    [.art48p1]
+
+@[legal_model] def nvArt48p1Map : LegalModel.EnumerationMapping nvArt48p1Model :=
+  nvArt48p1Model.mapSingleExplicit "劳动者对本法第四十七条规定的仲裁裁决不服的，可以自收到仲裁裁决书之日起十五日内向人民法院提起诉讼" [.art48p1]
+
+@[norm_projection] def nvArt48p1Projection : LegalModel.EnumerationProjection nvArt48p1Model :=
+  nvArt48p1Map.statement .right "劳动者"
+    (decode := nvArt48p1Map.decodeExact "向人民法院提起诉讼" "劳动者对本法第四十七条规定的仲裁裁决不服的，可以自收到仲裁裁决书之日起十五日内向人民法院提起诉讼")
+    (prerequisites := ["对本法第四十七条规定的仲裁裁决不服"])
+    (proceduralTiming := some "自收到仲裁裁决书之日起十五日内")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt49p1Model : LegalModel (List AwardsSupplementaryNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 49) "1" "用人单位有证据证明本法第四十七条规定的仲裁裁决有下列情形之一，可以自收到仲裁裁决书之日起三十日内向劳动争议仲裁委员会所在地的中级人民法院申请撤销裁决：").literalModel
+    "第49条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第49条第1款该项抽取记录。"
+    [.art49p1]
+
+@[legal_model] def nvArt49p1Map : LegalModel.EnumerationMapping nvArt49p1Model :=
+  nvArt49p1Model.mapSingleExplicit "用人单位有证据证明本法第四十七条规定的仲裁裁决有下列情形之一，可以自收到仲裁裁决书之日起三十日内向劳动争议仲裁委员会所在地的中级人民法院申请撤销裁决" [.art49p1]
+
+@[norm_projection] def nvArt49p1Projection : LegalModel.EnumerationProjection nvArt49p1Model :=
+  nvArt49p1Map.statement .permission "用人单位"
+    (decode := nvArt49p1Map.decodeExact "向劳动争议仲裁委员会所在地的中级人民法院申请撤销仲裁裁决" "用人单位有证据证明本法第四十七条规定的仲裁裁决有下列情形之一，可以自收到仲裁裁决书之日起三十日内向劳动争议仲裁委员会所在地的中级人民法院申请撤销裁决")
+    (prerequisites := ["有证据证明本法第四十七条规定的仲裁裁决存在法定情形之一"])
+    (proceduralTiming := some "自收到仲裁裁决书之日起三十日内")
+    (quantityConstraint := some "三十日")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt49p2Model : LegalModel (List AwardsSupplementaryNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 49) "2" "人民法院经组成合议庭审查核实裁决有前款规定情形之一的，应当裁定撤销。").literalModel
+    "第49条第2款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第49条第2款该项抽取记录。"
+    [.art49p2]
+
+@[legal_model] def nvArt49p2Map : LegalModel.EnumerationMapping nvArt49p2Model :=
+  nvArt49p2Model.mapSingleExplicit "人民法院经组成合议庭审查核实裁决有前款规定情形之一的，应当裁定撤销" [.art49p2]
+
+@[norm_projection] def nvArt49p2Projection : LegalModel.EnumerationProjection nvArt49p2Model :=
+  nvArt49p2Map.statement .duty "人民法院"
+    (decode := nvArt49p2Map.decodeExact "裁定撤销仲裁裁决" "人民法院经组成合议庭审查核实裁决有前款规定情形之一的，应当裁定撤销")
+    (prerequisites := ["经组成合议庭审查核实裁决有前款规定情形之一"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt49p3Model : LegalModel (List AwardsSupplementaryNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 49) "3" "仲裁裁决被人民法院裁定撤销的，当事人可以自收到裁定书之日起十五日内就该劳动争议事项向人民法院提起诉讼。").literalModel
+    "第49条第3款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第49条第3款该项抽取记录。"
+    [.art49p3]
+
+@[legal_model] def nvArt49p3Map : LegalModel.EnumerationMapping nvArt49p3Model :=
+  nvArt49p3Model.mapSingleExplicit "仲裁裁决被人民法院裁定撤销的，当事人可以自收到裁定书之日起十五日内就该劳动争议事项向人民法院提起诉讼" [.art49p3]
+
+@[norm_projection] def nvArt49p3Projection : LegalModel.EnumerationProjection nvArt49p3Model :=
+  nvArt49p3Map.statement .permission "当事人"
+    (decode := nvArt49p3Map.decodeExact "就该劳动争议事项向人民法院提起诉讼" "仲裁裁决被人民法院裁定撤销的，当事人可以自收到裁定书之日起十五日内就该劳动争议事项向人民法院提起诉讼")
+    (prerequisites := ["仲裁裁决被人民法院裁定撤销"])
+    (proceduralTiming := some "自收到裁定书之日起十五日内")
+    (quantityConstraint := some "十五日")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt50p1n1Model : LegalModel (List AwardsSupplementaryNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 50) "1" "当事人对本法第四十七条规定以外的其他劳动争议案件的仲裁裁决不服的，可以自收到仲裁裁决书之日起十五日内向人民法院提起诉讼；").literalModel
+    "第50条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第50条第1款该项抽取记录。"
+    [.art50p1n1]
+
+@[legal_model] def nvArt50p1n1Map : LegalModel.EnumerationMapping nvArt50p1n1Model :=
+  nvArt50p1n1Model.mapSingleExplicit "当事人对本法第四十七条规定以外的其他劳动争议案件的仲裁裁决不服的，可以自收到仲裁裁决书之日起十五日内向人民法院提起诉讼" [.art50p1n1]
+
+@[norm_projection] def nvArt50p1n1Projection : LegalModel.EnumerationProjection nvArt50p1n1Model :=
+  nvArt50p1n1Map.statement .permission "当事人"
+    (decode := nvArt50p1n1Map.decodeExact "向人民法院提起诉讼" "当事人对本法第四十七条规定以外的其他劳动争议案件的仲裁裁决不服的，可以自收到仲裁裁决书之日起十五日内向人民法院提起诉讼")
+    (prerequisites := ["对本法第四十七条规定以外的其他劳动争议案件的仲裁裁决不服"])
+    (proceduralTiming := some "自收到仲裁裁决书之日起十五日内")
+    (quantityConstraint := some "十五日")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt50p1n2Model : LegalModel (List AwardsSupplementaryNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 50) "1" "期满不起诉的，裁决书发生法律效力。").literalModel
+    "第50条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第50条第1款该项抽取记录。"
+    [.art50p1n2]
+
+@[legal_model] def nvArt50p1n2Map : LegalModel.EnumerationMapping nvArt50p1n2Model :=
+  nvArt50p1n2Model.mapSingleExplicit "期满不起诉的，裁决书发生法律效力" [.art50p1n2]
+
+@[norm_projection] def nvArt50p1n2Projection : LegalModel.EnumerationProjection nvArt50p1n2Model :=
+  nvArt50p1n2Map.statement .effect "裁决书"
+    (decode := nvArt50p1n2Map.decodeExact "发生法律效力" "期满不起诉的，裁决书发生法律效力")
+    (prerequisites := ["期满不起诉"])
+    (proceduralTiming := some "期满")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt51p1n1Model : LegalModel (List AwardsSupplementaryNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 51) "1" "当事人对发生法律效力的调解书、裁决书，应当依照规定的期限履行。").literalModel
+    "第51条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第51条第1款该项抽取记录。"
+    [.art51p1n1]
+
+@[legal_model] def nvArt51p1n1Map : LegalModel.EnumerationMapping nvArt51p1n1Model :=
+  nvArt51p1n1Model.mapSingleExplicit "当事人对发生法律效力的调解书、裁决书，应当依照规定的期限履行" [.art51p1n1]
+
+@[norm_projection] def nvArt51p1n1Projection : LegalModel.EnumerationProjection nvArt51p1n1Model :=
+  nvArt51p1n1Map.statement .duty "当事人"
+    (decode := nvArt51p1n1Map.decodeExact "依照规定的期限履行调解书、裁决书" "当事人对发生法律效力的调解书、裁决书，应当依照规定的期限履行")
+    (prerequisites := ["调解书、裁决书发生法律效力"])
+    (proceduralTiming := some "规定的期限")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt51p1n2Model : LegalModel (List AwardsSupplementaryNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 51) "1" "一方当事人逾期不履行的，另一方当事人可以依照民事诉讼法的有关规定向人民法院申请执行。").literalModel
+    "第51条中句（上游抽取省略“依照民事诉讼法的有关规定”转致依据，诚实保留未投影逐字映射）。"
+    "仅作逐字原文词项映射，不对存在上游抽取瑕疵的记录构造失真投影。"
+    [.art51p1n2]
+
+@[legal_model] def nvArt51p1n2Map : LegalModel.EnumerationMapping nvArt51p1n2Model :=
+  nvArt51p1n2Model.mapSingleExplicit "一方当事人逾期不履行的，另一方当事人可以依照民事诉讼法的有关规定向人民法院申请执行" [.art51p1n2]
+
+@[legal_model] def nvArt51p1n3Model : LegalModel (List AwardsSupplementaryNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 51) "1" "受理申请的人民法院应当依法执行。").literalModel
+    "第51条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第51条第1款该项抽取记录。"
+    [.art51p1n3]
+
+@[legal_model] def nvArt51p1n3Map : LegalModel.EnumerationMapping nvArt51p1n3Model :=
+  nvArt51p1n3Model.mapSingleExplicit "受理申请的人民法院应当依法执行" [.art51p1n3]
+
+@[norm_projection] def nvArt51p1n3Projection : LegalModel.EnumerationProjection nvArt51p1n3Model :=
+  nvArt51p1n3Map.statement .duty "受理申请的人民法院"
+    (decode := nvArt51p1n3Map.decodeExact "依法执行" "受理申请的人民法院应当依法执行")
+    (prerequisites := ["受理申请"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt52p1Model : LegalModel (List AwardsSupplementaryNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 52) "1" "事业单位实行聘用制的工作人员与本单位发生劳动争议的，依照本法执行；法律、行政法规或者国务院另有规定的，依照其规定。").literalModel
+    "第52条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第52条第1款该项抽取记录。"
+    [.art52p1]
+
+@[legal_model] def nvArt52p1Map : LegalModel.EnumerationMapping nvArt52p1Model :=
+  nvArt52p1Model.mapSingleExplicit "事业单位实行聘用制的工作人员与本单位发生劳动争议的，依照本法执行；法律、行政法规或者国务院另有规定的，依照其规定" [.art52p1]
+
+@[norm_projection] def nvArt52p1Projection : LegalModel.EnumerationProjection nvArt52p1Model :=
+  nvArt52p1Map.statement .purpose "事业单位实行聘用制的工作人员"
+    (decode := nvArt52p1Map.decodeExact "与本单位发生劳动争议的，依照本法执行" "事业单位实行聘用制的工作人员与本单位发生劳动争议的，依照本法执行；法律、行政法规或者国务院另有规定的，依照其规定")
+    (prerequisites := ["与本单位发生劳动争议"])
+    (exceptions := ["法律、行政法规或者国务院另有规定的，依照其规定"])
+    (territorialScope := some "事业单位聘用制工作人员")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt53p1n1Model : LegalModel (List AwardsSupplementaryNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 53) "1" "劳动争议仲裁不收费。").literalModel
+    "第53条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第53条第1款该项抽取记录。"
+    [.art53p1n1]
+
+@[legal_model] def nvArt53p1n1Map : LegalModel.EnumerationMapping nvArt53p1n1Model :=
+  nvArt53p1n1Model.mapSingleExplicit "劳动争议仲裁不收费" [.art53p1n1]
+
+@[norm_projection] def nvArt53p1n1Projection : LegalModel.EnumerationProjection nvArt53p1n1Model :=
+  nvArt53p1n1Map.statement .other "劳动争议仲裁"
+    (decode := nvArt53p1n1Map.decodeExact "不收费" "劳动争议仲裁不收费")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt53p1n2Model : LegalModel (List AwardsSupplementaryNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 53) "1" "劳动争议仲裁委员会的经费由财政予以保障。").literalModel
+    "第53条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第53条第1款该项抽取记录。"
+    [.art53p1n2]
+
+@[legal_model] def nvArt53p1n2Map : LegalModel.EnumerationMapping nvArt53p1n2Model :=
+  nvArt53p1n2Model.mapSingleExplicit "劳动争议仲裁委员会的经费由财政予以保障" [.art53p1n2]
+
+@[norm_projection] def nvArt53p1n2Projection : LegalModel.EnumerationProjection nvArt53p1n2Model :=
+  nvArt53p1n2Map.statement .other "劳动争议仲裁委员会"
+    (decode := nvArt53p1n2Map.decodeExact "经费由财政予以保障" "劳动争议仲裁委员会的经费由财政予以保障")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt49Item1Model : LegalModel (List AwardsSupplementaryNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 49) "1.1" "（一）适用法律、法规确有错误的；").literalModel
+    "第49条第1款第1项：适用法律法规确有错误。"
+    "仅作逐字原文词项映射，对应上游抽取未覆盖分项或前提段。"
+    [.art49Item1]
+
+@[legal_model] def nvArt49Item1Map : LegalModel.EnumerationMapping nvArt49Item1Model :=
+  nvArt49Item1Model.mapSingleExplicit "（一）适用法律、法规确有错误的" [.art49Item1]
+
+@[legal_model] def nvArt49Item2Model : LegalModel (List AwardsSupplementaryNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 49) "1.2" "（二）劳动争议仲裁委员会无管辖权的；").literalModel
+    "第49条第1款第2项：仲裁委员会无管辖权。"
+    "仅作逐字原文词项映射，对应上游抽取未覆盖分项或前提段。"
+    [.art49Item2]
+
+@[legal_model] def nvArt49Item2Map : LegalModel.EnumerationMapping nvArt49Item2Model :=
+  nvArt49Item2Model.mapSingleExplicit "（二）劳动争议仲裁委员会无管辖权的" [.art49Item2]
+
+@[legal_model] def nvArt49Item3Model : LegalModel (List AwardsSupplementaryNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 49) "1.3" "（三）违反法定程序的；").literalModel
+    "第49条第1款第3项：违反法定程序。"
+    "仅作逐字原文词项映射，对应上游抽取未覆盖分项或前提段。"
+    [.art49Item3]
+
+@[legal_model] def nvArt49Item3Map : LegalModel.EnumerationMapping nvArt49Item3Model :=
+  nvArt49Item3Model.mapSingleExplicit "（三）违反法定程序的" [.art49Item3]
+
+@[legal_model] def nvArt49Item4Model : LegalModel (List AwardsSupplementaryNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 49) "1.4" "（四）裁决所根据的证据是伪造的；").literalModel
+    "第49条第1款第4项：裁决证据系伪造。"
+    "仅作逐字原文词项映射，对应上游抽取未覆盖分项或前提段。"
+    [.art49Item4]
+
+@[legal_model] def nvArt49Item4Map : LegalModel.EnumerationMapping nvArt49Item4Model :=
+  nvArt49Item4Model.mapSingleExplicit "（四）裁决所根据的证据是伪造的" [.art49Item4]
+
+@[legal_model] def nvArt49Item5Model : LegalModel (List AwardsSupplementaryNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 49) "1.5" "（五）对方当事人隐瞒了足以影响公正裁决的证据的；").literalModel
+    "第49条第1款第5项：对方隐瞒足以影响公正裁决的证据。"
+    "仅作逐字原文词项映射，对应上游抽取未覆盖分项或前提段。"
+    [.art49Item5]
+
+@[legal_model] def nvArt49Item5Map : LegalModel.EnumerationMapping nvArt49Item5Model :=
+  nvArt49Item5Model.mapSingleExplicit "（五）对方当事人隐瞒了足以影响公正裁决的证据的" [.art49Item5]
+
+@[legal_model] def nvArt49Item6Model : LegalModel (List AwardsSupplementaryNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 49) "1.6" "（六）仲裁员在仲裁该案时有索贿受贿、徇私舞弊、枉法裁决行为的。").literalModel
+    "第49条第1款第6项：仲裁员索贿受贿徇私舞弊枉法裁决。"
+    "仅作逐字原文词项映射，对应上游抽取未覆盖分项或前提段。"
+    [.art49Item6]
+
+@[legal_model] def nvArt49Item6Map : LegalModel.EnumerationMapping nvArt49Item6Model :=
+  nvArt49Item6Model.mapSingleExplicit "（六）仲裁员在仲裁该案时有索贿受贿、徇私舞弊、枉法裁决行为的" [.art49Item6]
+
 end CnLaw.Semantics.Procedural.LaborDisputeArbitration.AwardsRemediesAndSupplementary
