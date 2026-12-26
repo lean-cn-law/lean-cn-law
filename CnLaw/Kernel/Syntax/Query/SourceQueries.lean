@@ -552,6 +552,31 @@ private def ClauseTree.predicateProjectionLayers (origin : ClauseTree Component)
   -- content subtrees. The input tree's height bounds every descent.
   walk (origin.height + 1) origin
 
+/-- A clause's overt subject belongs to its predicate projection. A nested
+member can inherit it only along actual head-projection steps or validated
+native conjunct edges. An attached clause, a nominal modifier, an unrelated
+phrase or an ambiguous group cannot borrow that subject. -/
+private def ClauseTree.governingSubjectClause? (tree : ClauseTree Component)
+    (path : GornAddress) (origin : ClauseTree Component) : Option GornAddress := do
+  let clause ← tree.enclosingClauseAt? path
+  guard (path.depth > clause.depth)
+  if path.depth == clause.depth + 1 && origin.value.cat.dependency.isNone then return clause
+  let steps := List.range (path.depth - clause.depth)
+  guard (steps.all fun offset => Id.run do
+    let depth := clause.depth + offset
+    let parentPath := path.take depth
+    let childPath := path.take (depth + 1)
+    let some index := childPath.toList.getLast? | return false
+    let some (parent : ClauseTree Component) := tree.subtreeAt parentPath | return false
+    let projected := (ClauseTree.predicateProjectionLayers parent).any
+      (fun (localPath, _) => localPath.toList == [index])
+    if projected then return true
+    unless parent.value.cat.linguistic == some (.lex .VERB) do return false
+    let some view := (ClauseTree.layout parent).tree? ((ClauseTree.components parent).map (·.text)) | return false
+    let some layout := Tree.coordinationLayout? view | return false
+    return layout.members.contains index && layout.shared.all (fun (_, mode) => mode == .distributive))
+  return clause
+
 /-- Resolve named dependent roles at an actual predicate occurrence.
 A modal head can bind a typed legal effect instead of an ObjectId.
 An overt subject in its own clause is independent of the subjects of
@@ -627,15 +652,14 @@ private def ClauseTree.predicateFrameWithHeadAt? (tree : ClauseTree Component) (
         child.value.cat.fields.isEmpty && child.value.cat.payloads.isEmpty) | none
       pure (nodePath * (⟨[index]⟩ : GornAddress))
   let mut arguments : List SourceArgumentBinding := []
-  if let some clause := tree.enclosingClauseAt? path then
-    if path.depth == clause.depth + 1 && origin.value.cat.dependency.isNone then
-      let some surrounding := tree.subtreeAt clause | none
-      for (child, index) in surrounding.children.zipIdx do
-        if let some role := child.value.cat.dependency then
-          if [.nsubj, .csubj].contains role then
-            let argument ← ClauseTree.argumentBinding? child role (clause * ⟨[index]⟩)
-            guard (!(arguments.any (·.role == role)))
-            arguments := arguments ++ [argument]
+  if let some clause := tree.governingSubjectClause? path origin then
+    let some surrounding := tree.subtreeAt clause | none
+    for (child, index) in surrounding.children.zipIdx do
+      if let some role := child.value.cat.dependency then
+        if [.nsubj, .csubj].contains role then
+          let argument ← ClauseTree.argumentBinding? child role (clause * ⟨[index]⟩)
+          guard (!(arguments.any (·.role == role)))
+          arguments := arguments ++ [argument]
   for (layerPath, layer) in layers do
     for (child, index) in layer.children.zipIdx do
       if let some role := child.value.cat.dependency then
@@ -1022,6 +1046,52 @@ instance [ConditionEvidence.{u} Facts Input] : SourceQueryEvaluation.{u}
         return members.map (fun member => (⟨member, facts.observe position.modality content member⟩ : NormativeMemberReport))
       return (position.modality.value, contents)
     return (status, reports)
+
+/-- A condition bound to a concrete nominal retains the exact local head
+and its actual qualifications. A predicative qualifier is a genuine
+predicate, never an absent modifier. The object-facet provider can read
+an intransitive qualifying predicate and its bound local modifiers; if
+there are core arguments or unresolved operands, that provider cannot
+stand in for the richer source-predicate interpretation. -/
+def ClauseTree.qualifiedNominalAt (tree : ClauseTree Component) (key : Lean.Name) :
+    Option (ObjectId × List ObjectId) := do
+  let (path, object) ← tree.conditionObjectAt? key
+  let some head := tree.subtreeAt path | none
+  guard ([some (.lex .NOUN), some (.lex .PROPN)].contains head.value.cat.linguistic)
+  guard (head.value.cat.dependency.isNone)
+  let index ← path.toList.getLast?
+  let parentPath : GornAddress := ⟨path.toList.dropLast⟩
+  let some parent := tree.subtreeAt parentPath | none
+  let [localFrame] ← ClauseTree.nominalFrames parent | none
+  guard (localFrame.headBinding.source == ⟨[index]⟩ && localFrame.head == object)
+  let frame := localFrame.rebase parentPath
+  let predicates ← frame.predications.mapM fun edge => do
+    guard (edge.governed.source == frame.headBinding.source)
+    let predicate ← tree.predicateFrameAt? edge.attachment
+    let action ← predicate.predicate
+    guard (predicate.arguments.all (fun arg => [.advmod, .amod, .nmod].contains arg.role))
+    let facets ← predicate.arguments.mapM fun argument => do
+      guard (!argument.bindings.isEmpty)
+      argument.bindings.mapM (·.value)
+    return action :: facets.flatten
+  return (object, frame.qualifiers ++ predicates.flatten)
+
+/-- Use the common actual condition compiler for the qualified head and
+its independently checked object facets, including supported predicative
+facets; an unresolved predication cannot masquerade as unqualified. -/
+instance : ConditionEvidence QualifiedNominalEvidence (ObjectId → FactStatus) where
+  reader source _ key := do
+    let (object, modifiers) ← source.qualifiedNominalAt key
+    return fun facts =>
+      if modifiers.isEmpty then facts.unqualified facts.participant object
+      else FactStatus.all (modifiers.map (facts.qualified facts.participant object))
+  input source _ observations := source.objectObservationInput observations
+
+/-- Adapt the identical source evidence to an existing generated rule's
+positional input contract without rebuilding the syntax. -/
+instance [ObservedConditionInput Input] : ConditionEvidence QualifiedNominalEvidence Input where
+  reader := (inferInstance : ConditionEvidence QualifiedNominalEvidence (ObjectId → FactStatus)).reader
+  input _ _ observations := ObservedConditionInput.fromStatuses (observations.map (·.2))
 
 /-- The coordinated source predicate reader is independent of declaration
 names. Both named phrases and structural item locations use the same

@@ -43,7 +43,7 @@ formalized_article article46
           , { description := "受教育分别限定权利和义务。", adjunctDistribution := .distributive }
         | NOUN  -- AI 层级原文：名词短语｜权利和义务
           | NOUN "权利" => model educationRight : NKind := .right => { explanation := "确认公民有受教育的权利。" }
-          | CCONJ "和", { explanation := "权利与义务并存，分别核对。", value := .fromSyntax }
+          | CCONJ "和", { explanation := "权利与义务并存，分别核对。" }
           | NOUN "义务" .conj =>
               model educationDuty : NKind := .duty =>
                 { explanation := "同时规定受教育义务，不在本句确定具体学段和处罚。" }
@@ -72,7 +72,7 @@ formalized_article article46
               { explanation := "并列对象之一；具体资格按适用依据核对。" }
       | VERB .xcomp  -- AI 层级原文：动词短语｜在品德、智力、体质等方面全面发展
         | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜在品德、智力、体质等方面
-          | ADP "在", { explanation := "限定全面发展的方面；列举之外仍要另核依据。", value := .fromSyntax }
+          | ADP "在", { explanation := "限定全面发展的方面；列举之外仍要另核依据。" }
           | NOUN .obl as aspectRange  -- AI 层级原文：名词短语｜品德、智力、体质等方面
             | NOUN .nmod  -- AI 层级原文：名词短语｜品德、智力、体质
               | NOUN "品德" =>

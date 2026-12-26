@@ -517,15 +517,21 @@ def localWord (kind : Name) (node : TSyntax `articleIndentedLine)
     pos.getId == kind && (dep.map (·.getId)) == relation && (selectedWordIds node.raw).size == 1
   | _ => false
 
+/-- A review with no independent value is grammatical by default, just
+like an older explicitly written spelling of that same default. -/
+private def grammarOnlyWordReview (fields : TSyntaxArray ``Lean.Parser.Term.structInstField) : Bool :=
+  !hasWordReviewValue fields || fields.any fun field =>
+    match field with
+    | `(Lean.Parser.Term.structInstField| value := .fromSyntax) => true
+    | _ => false
+
 /-- A lexical carrier can be grammatical only. It does not stand in for
 an actual semantic payload; the realized frame retains its source address. -/
 private def localPredicateWord (kind : Name) (node : TSyntax `articleIndentedLine) : Bool :=
   localWord kind node ||
     (match node with
     | `(articleIndentedLine| | $pos:ident $_:str , { $fields:structInstField,* }) =>
-      pos.getId == kind && fields.getElems.any (fun field => match field with
-        | `(Lean.Parser.Term.structInstField| value := .fromSyntax) => true
-        | _ => false)
+      pos.getId == kind && grammarOnlyWordReview fields.getElems
     | _ => false)
 
 def localPair? (category : Name) (line : TSyntax `articleIndentedLine) :
@@ -1079,10 +1085,7 @@ private partial def fixedOperand (line : TSyntax `articleIndentedLine) : MacroM 
         | `(articleIndentedLine| | $punct:ident $_:str , $note:term) =>
           let grammar := [`ADP, `PART, `PUNCT, `DET, `AUX].contains punct.getId
           let introduced := appositive && match (⟨note.raw⟩ : TSyntax `term) with
-            | `({ $fields:structInstField,* }) => fields.getElems.any fun field =>
-              match field with
-              | `(Lean.Parser.Term.structInstField| value := .fromSyntax) => true
-              | _ => false
+            | `({ $fields:structInstField,* }) => grammarOnlyWordReview fields.getElems
             | _ => false
           !(grammar || introduced)
         | _ => true
@@ -1162,9 +1165,7 @@ private def directRoleOrder? (children : Array (TSyntax `articleIndentedLine))
         | `(articleIndentedLine| | $pos:ident $_:str $[. $_dep:ident]? , { $fields:structInstField,* }) =>
           directPredicateRole? node == none &&
             [`ADP, `PART, `PUNCT, `DET, `AUX, `CCONJ, `SCONJ].contains pos.getId &&
-            fields.getElems.any (fun field => match field with
-              | `(Lean.Parser.Term.structInstField| value := .fromSyntax) => true
-              | _ => false)
+            grammarOnlyWordReview fields.getElems
         | _ => false)
   guard (members.length == roles.size)
   let order ← roles.mapM fun candidates => do
@@ -1220,19 +1221,37 @@ def localPredicateShape (children : Array (TSyntax `articleIndentedLine)) (categ
       (category == `VERB && children.any adpositionalArgumentShape)) &&
     !(children.any directConjunct)
 
+/-- A local constituent can have an overt group of lexical predicates
+and their shared actual complement. Distinguish this from a bare list
+of words: only a phrase with a grammatical argument selects role frames. -/
+private def localPredicateGroupShape (children : Array (TSyntax `articleIndentedLine)) : Bool :=
+  ((children.map directPredicateRole?).any (fun role =>
+    [some `obj, some `iobj, some `obl, some `ccomp, some `xcomp].contains role)) &&
+  (children.filter (fun child =>
+    if child.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase then
+      let heads : Array (TSyntax `articleIndentedLine) := child.raw[6].getArgs.map fun head => ⟨head⟩
+      let members := heads.filter (fun head => !coordinationSeparator head)
+      child.raw[1].getId == `VERB && directPredicateRole? child == some `verbalPredicate &&
+        directMemberSequence heads && members.all (fun member =>
+          let dep := if directConjunct member then some `conj else none
+          localWord `VERB member dep || localWord `ADJ member dep)
+    else false)).size == 1
+
 /-- A coordination of actual predications can expose the entire ordered
 collection of role frames, even for a nominal predicate and a verb
-predicate in the same group. A coordination of independent lexical
-values or a separately typed semantic result remains its own structure. -/
-private def predicateCoordinationShape (children : Array (TSyntax `articleIndentedLine)) : Bool :=
+predicate in the same group. Pure lexical collections retain their own
+meaning; only actual clause or verbal-argument projections select frames. -/
+def predicateCoordinationShape (children : Array (TSyntax `articleIndentedLine)) : Bool :=
   let members := children.filter (fun child => !coordinationSeparator child)
-  directMemberSequence children && members.any (fun member => member.raw[1].getId == `S) &&
-    members.all (fun member =>
-      if member.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase then
-        if member.raw[1].getId == `S then
-          directSourcePredicateShape (member.raw[6].getArgs.map fun child => ⟨child⟩)
-        else member.raw[1].getId == `VERB && !(phraseModels member.raw).isEmpty
-      else false)
+  let hasClause := members.any (fun member => member.raw[1].getId == `S)
+  directMemberSequence children && members.all (fun member =>
+    if member.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase then
+      let parts := member.raw[6].getArgs.map fun child => ⟨child⟩
+      if member.raw[1].getId == `S then directSourcePredicateShape parts
+      else member.raw[1].getId == `VERB &&
+        (localPredicateShape parts || localPredicateGroupShape parts ||
+          (hasClause && !(phraseModels member.raw).isEmpty))
+    else false)
 
 /-- An explicitly attached local nominal qualifier group is not a
 coordination. Support any number of actual dependent roles, without

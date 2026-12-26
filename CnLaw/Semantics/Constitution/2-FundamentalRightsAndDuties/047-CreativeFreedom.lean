@@ -62,7 +62,7 @@ formalized_article article47
               | NOUN "创作" =>
                   model creation : ObjectId := ⟨"cn.constitution.art47.creation"⟩ =>
                     { explanation := "文学艺术创作是单列的自由。" }
-            | CCONJ "和", { explanation := "三类活动并列。", value := .fromSyntax }
+            | CCONJ "和", { explanation := "三类活动并列。" }
             | NOUN .conj  -- AI 层级原文：名词短语｜其他文化活动
               | DET "其他" .det, { explanation := "限定开放项。", value := .term culturalFreedoms.otherCulturalActivity }
               | NOUN  -- AI 层级原文：名词短语｜文化活动

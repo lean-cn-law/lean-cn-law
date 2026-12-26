@@ -123,12 +123,12 @@ formalized_article article7
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国营经济的
           | NOUN "国营经济" through .amended1988 use_term economicRole.stateRunEconomyTerm
           | NOUN "国有经济" retained_from .amended1993 use_term economicRole.stateOwnedEconomyTerm
-          | PART "的", { explanation := "巩固和发展都属于当版所指经济，不仅限定巩固。", value := .fromSyntax }
+          | PART "的", { explanation := "巩固和发展都属于当版所指经济，不仅限定巩固。" }
         | NOUN as both  -- AI 层级原文：名词短语｜巩固和发展
           | NOUN "巩固" =>
               model secure : ObjectId := ⟨"cn.constitution.art7.consolidation"⟩ =>
                 { explanation := "保障的一个方面，不与「发展」等同。" }
-          | CCONJ "和", { explanation := "巩固与发展并列，同受保障。", value := .fromSyntax }
+          | CCONJ "和", { explanation := "巩固与发展并列，同受保障。" }
           | NOUN "发展" .conj =>
               model develop : ObjectId := ⟨"cn.constitution.art7.development"⟩ =>
                 { explanation := "保障的另一方面，不预设政策路径或具体投资。" }

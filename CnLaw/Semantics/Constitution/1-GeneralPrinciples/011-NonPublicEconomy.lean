@@ -137,7 +137,7 @@ formalized_article article11
                   | NOUN "规定" =>
                       model privateScopePrescription : ObjectId := ⟨"cn.constitution.art11.privateScopePrescription"⟩ =>
                         { explanation := "须核对具体规定，不以笼统合法推定范围。" }
-                | PART "的", { explanation := "把范围限定为这个法律的具体规定。", value := .fromSyntax }
+                | PART "的", { explanation := "把范围限定为这个法律的具体规定。" }
               | NOUN "范围" =>
                   model privateScope : ObjectId := ⟨"cn.constitution.art11.privatePermittedScope"⟩ =>
                     { explanation := "法律规定范围共同限定存在和发展。" }
@@ -146,7 +146,7 @@ formalized_article article11
             | VERB "存在" =>
                 model existence : ObjectId := ⟨"cn.constitution.art11.privateExistence"⟩ =>
                   { explanation := "存在是受条件允许的分支之一。" }
-            | CCONJ "和", { explanation := "连接共同受法定范围限定的存在与发展。", value := .fromSyntax }
+            | CCONJ "和", { explanation := "连接共同受法定范围限定的存在与发展。" }
             | VERB "发展" .conj =>
                 model development : ObjectId := ⟨"cn.constitution.art11.privateDevelopment"⟩ =>
                   { explanation := "发展也在允许的范围内，不增加获得资助的权利。" }
@@ -300,7 +300,7 @@ formalized_article article11
                   { explanation := "此句自 1999 年起另列私营经济。" }
           | NOUN retained_from .amended2004
             -- AI 层级原文：名词短语｜等非公有制经济
-            | PART "等", { explanation := "纳入经核属非公有制的其他经济。", value := .fromSyntax }
+            | PART "等", { explanation := "纳入经核属非公有制的其他经济。" }
             | NOUN as other  -- AI 层级原文：名词短语｜非公有制经济
               | ADJ "非公有制" .amod =>
                   model otherCharacter := marketComponent.nonPublicCharacter =>
@@ -457,7 +457,7 @@ formalized_article article11
             | ADJ "合法" =>
                 model lawfulness : ObjectId := ⟨"cn.constitution.art11.privateLawfulProtectionObject"⟩ =>
                   { explanation := "权利和利益分别核对合法性。" }
-            | PART "的", { explanation := "权利和利益各自读取合法性证据。", value := .fromSyntax }
+            | PART "的", { explanation := "权利和利益各自读取合法性证据。" }
           | NOUN  -- AI 层级原文：名词短语｜权利和利益
             | NOUN "权利" =>
                 model right : ObjectId := ⟨"cn.constitution.art11.privateProtectedRight"⟩ =>

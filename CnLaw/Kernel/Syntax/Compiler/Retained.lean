@@ -18,6 +18,7 @@ elab "selected_scope% " "[" forbidden:ident,* "] " value:term : term => do
 inductive SelectedFrameKind where
   | nominal
   | predicate
+  | predicateGroup
 
 structure SelectedPhrase where
   name : TSyntax `ident
@@ -266,6 +267,7 @@ partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articleIndente
       -- locals instead of flattening multi-word members into one list.
       let derivedKind : Option SelectedFrameKind :=
         if tag.getId == `NOUN && nominalFrameShape children then some .nominal
+        else if [`S, `VERB].contains tag.getId && predicateCoordinationShape children then some .predicateGroup
         else if (tag.getId == `S && sourcePredicateShape children) ||
           (tag.getId == `VERB && localPredicateShape children) then some .predicate
         else none
@@ -418,9 +420,11 @@ def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `ident) (wo
       let value ← match phrase.derivedFrame with
         | none => pure authored
         | some (key, kind) => do
-          let resolve := mkIdent (match kind with
-            | .nominal => `CnLaw.Syntax.ClauseTree.nominalFrameFor?
-            | .predicate => `CnLaw.Syntax.ClauseTree.predicateFrameFor?)
+          let resolve := mkIdent (match kind, phrase.operandType with
+            | .nominal, some _ => `CnLaw.Syntax.ClauseTree.nominalFramesFor?
+            | .nominal, none => `CnLaw.Syntax.ClauseTree.nominalFrameFor?
+            | .predicate, _ => `CnLaw.Syntax.ClauseTree.predicateFrameFor?
+            | .predicateGroup, _ => `CnLaw.Syntax.ClauseTree.predicateFramesFor?)
           let frameId := mkIdentFrom id `resolvedSourceFrame
           let result ← match kind, phrase.operandType with
             | .nominal, some ty => `(NominalProjection.project (Value := $ty) $frameId)

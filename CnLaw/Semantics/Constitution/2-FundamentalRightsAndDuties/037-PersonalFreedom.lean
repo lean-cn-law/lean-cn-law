@@ -129,7 +129,7 @@ formalized_article article37
                     { explanation := "公安机关执行逮捕这一要件，与授权路径共同构成前提。" }
       | PUNCT "，"
       | VERB model arrestRuleFromTree := NKind.prohibition  -- AI 层级原文：动词短语｜不受逮捕
-        | ADV "不", { explanation := "欠缺法定程序时禁止逮捕。", value := .fromSyntax }
+        | ADV "不", { explanation := "欠缺法定程序时禁止逮捕。" }
         | AUX "受", { explanation := "受逮捕的对象是本句公民。", value := .term arrestProtection.arrest }
         | VERB "逮捕" =>
             model arrest : ObjectId :=

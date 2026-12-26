@@ -203,7 +203,7 @@ formalized_article article18
           | NOUN "境内" =>
               model domesticPresence : ObjectId := ⟨"cn.constitution.art18.domesticPresence"⟩ =>
                 { explanation := "境内限定共用于三类组织。" }
-        | PART "的", { explanation := "境内地点以中国为参照。", value := .fromSyntax }
+        | PART "的", { explanation := "境内地点以中国为参照。" }
       | NOUN .any  -- AI 层级原文：名词短语｜外国企业和其他外国经济组织以及中外合资经营的企业
         | NOUN condition foreignEnterprise  -- AI 层级原文：名词短语｜外国企业
           | ADJ "外国" .amod =>
@@ -212,7 +212,7 @@ formalized_article article18
           | NOUN "企业" =>
               model foreignEnterprise : ObjectId := ⟨"cn.constitution.art18.foreignEnterprise"⟩ =>
                 { explanation := "属于境内适用时的第一类组织。" }
-        | CCONJ "和"
+        | CCONJ "和" .cc, { explanation := "连接前两类组织，均受本款所列义务约束。" }
         | NOUN .conj condition otherForeignEconomicOrg  -- AI 层级原文：名词短语｜其他外国经济组织
           | ADJ "其他" .det =>
               model otherOrganizationCategory : ObjectId := ⟨"cn.constitution.art18.otherForeignOrganizationCategory"⟩ =>
@@ -226,7 +226,7 @@ formalized_article article18
           | NOUN "组织" =>
               model otherForeignEconomicOrg : ObjectId := ⟨"cn.constitution.art18.otherForeignEconomicOrg"⟩ =>
                 { explanation := "其他外国经济组织是第二类。" }
-        | CCONJ "以及"
+        | CCONJ "以及" .cc, { explanation := "将中外合资经营企业列为第三类，并列适用同一义务。" }
         | NOUN .conj condition jointVenture  -- AI 层级原文：名词短语｜中外合资经营的企业
           | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜中外合资经营的
             | ADJ "中外" .advmod =>
@@ -278,8 +278,7 @@ formalized_article article18
         | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜中华人民共和国的
           | PROPN "中华人民共和国" => use_term stateNature.prcTerm as governingState =>
               { explanation := "指明须遵守法律的制定法域。" }
-          | PART "的", { explanation := "遵守的对象为中华人民共和国的法律。",
-                          value := .fromSyntax }
+          | PART "的", { explanation := "遵守的对象为中华人民共和国的法律。" }
         | NOUN "法律" =>
             model statute : ObjectId := ⟨"cn.constitution.art18.applicablePRCLaw"⟩ =>
               { explanation := "境内组织依法遵守的是中华人民共和国法律。" }

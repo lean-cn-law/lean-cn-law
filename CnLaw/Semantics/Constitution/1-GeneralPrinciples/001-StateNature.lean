@@ -478,7 +478,7 @@ formalized_article article1
             | NOUN "组织" export_term organizationTerm =>
                 model organizationCategory := CnLaw.Objects.RelationClaims.Category.organizationRef =>
                   { explanation := "通用身份分类体系中的组织类别，不限定登记地，也不据本条认定个案管辖。" }
-            | CCONJ "或者", { explanation := "连接组织与个人类别，满足任一分支即可。", value := .fromSyntax }
+            | CCONJ "或者", { explanation := "连接组织与个人类别，满足任一分支即可。" }
             | NOUN "个人" .conj export_term personTerm =>
                 model personCategory := CnLaw.Objects.RelationClaims.Category.personRef =>
                   { explanation := "通用身份分类体系中的人类别；本条不定义国籍或个案身份认定标准。" }

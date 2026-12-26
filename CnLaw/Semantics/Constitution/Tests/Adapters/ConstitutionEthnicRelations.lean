@@ -32,14 +32,24 @@ private def equalityEffect : Option NKind := do
   return ethnicEquality.principle
 
 private def protectionEffect : Option NKind := do
-  let (state, (action, holder, scope, objects), (actions, groups, relation, qualities)) :=
-    protection.expected
-  guard (state == stateNature.subject && action == id4 "protectRightsInterests" &&
-    holder == id4 "ethnicMinorities" && scope == id4 "lawful" &&
-    objects == [id4 "protectedRights", id4 "protectedInterests"] &&
-    actions == [id4 "maintainRelations", id4 "developRelations"] &&
-    groups == id4 "ethnicCommunities" && relation == id4 "interethnicRelations" &&
-    qualities == [id4 "equalStanding", id4 "ethnicUnity", id4 "mutualAssistance", id4 "harmony"])
+  let [protect, maintain, develop] := protection.expected | none
+  let frames := protection.expected
+  guard (frames.all (fun frame => frame.membersAt? .nsubj == some [stateNature.subject]) &&
+    frames.map (·.predicate) == [some (id4 "protectRightsInterests"), some (id4 "maintainRelations"), some (id4 "developRelations")])
+  let arguments ← protect.argumentAt? .obj
+  guard (arguments.nominalFrames.map (·.head) == [id4 "protectedRights", id4 "protectedInterests"] &&
+    arguments.nominalFrames.all (fun nominal =>
+      (nominal.modifierAt? .nmod).any (fun owner => owner.value == id4 "ethnicMinorities" &&
+        nominal.quantifierAt? owner.source == some .universal) &&
+      (nominal.modifierAt? .amod).map (·.value) == some (id4 "lawful")))
+  for frame in [maintain, develop] do
+    let argument ← frame.argumentAt? .obj
+    let [relation] := argument.nominalFrames | none
+    guard (relation.head == id4 "interethnicRelations" &&
+      (relation.modifierAt? .nmod).any (fun owner => owner.value == id4 "ethnicCommunities" &&
+        relation.quantifierAt? owner.source == some .universal) &&
+      (relation.directQualifications.filter (·.role == .amod)).map (·.modifier.value) ==
+        [id4 "equalStanding", id4 "ethnicUnity", id4 "mutualAssistance", id4 "harmony"])
   return protectionAndRelations.responsibility
 
 private def assistanceEffect : Option NKind := do

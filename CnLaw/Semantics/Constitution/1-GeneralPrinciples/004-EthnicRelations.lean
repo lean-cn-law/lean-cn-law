@@ -59,42 +59,32 @@ formalized_article article4
     -- AI 层级原文：句子｜国家保障各少数民族的合法的权利和利益，维护和发展各民族的平等、团结、互助关系。
       ({ conclusion := "国家保障合法权利和利益；同一国家维护并发展逐版列明的民族关系。",
          scopeNote := "合法性同时限定权利和利益；关系性质只列入该版原文所列各项。",
-         value :=
-           match minorityScope, communityScope, groups.property with
-           | .universal, .universal, [shared] =>
-             some (state, (protect, owners.subject, lawfulGoods.subject, lawfulGoods.property),
-               (actions, groups.subject, shared, qualities))
-           | _, _, _ => none })
-    | NOUN "国家" export_term stateActorTerm =>
+         value := some frames })
+    | NOUN "国家" .nsubj export_term stateActorTerm =>
         model state := stateNature.subject =>
           { explanation := "本句以国家为保障、维护和发展的主体，默认指本宪法所称的中华人民共和国。第一条的国家类别不能代替这里的主体，也不据此指定履行机关。" }
-    | VERB  -- AI 层级原文：动词短语｜保障各少数民族的合法的权利和利益，维护和发展各民族的平等、团结、互助关系
+    | VERB as frames  -- AI 层级原文：动词短语｜保障各少数民族的合法的权利和利益，维护和发展各民族的平等、团结、互助关系
       | VERB  -- AI 层级原文：动词短语｜保障各少数民族的合法的权利和利益
         | VERB "保障" =>
             model protect : ObjectId := ⟨"cn.constitution.art4.protectRightsInterests"⟩ =>
               { explanation := "保障的对象是后接的合法权利和合法利益。" }
-        | NOUN model owners := (entitlement minority goods)  -- AI 层级原文：名词短语｜各少数民族的合法的权利和利益
-          model lawfulGoods := (lawfulScope lawful owners.property)
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜各少数民族的
-            | DET "各" =>
+        | NOUN .obj  -- AI 层级原文：名词短语｜各少数民族的合法的权利和利益
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜各少数民族的
+            | DET "各" .det =>
                 model minorityScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                   { explanation := "逐一涉及各少数民族，不能只保护某一民族。" }
             | NOUN "少数民族" export_term minorityTerm =>
                 model minority : ObjectId := ⟨"cn.constitution.art4.ethnicMinorities"⟩ =>
                   { explanation := "限定受保障权利及利益的归属，不列举或推定民族分类或人口比例。" }
-            | PART "的" =>
-                model entitlement : (ObjectId → List ObjectId → PropertyAttribution ObjectId (List ObjectId)) :=
-                  PropertyAttribution.mk =>
-                  { explanation := "受保障的两类对象都归于各少数民族。" }
-          | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜合法的
+            | PART "的", { explanation := "受保障的两类对象都归于各少数民族。" }
+            , { description := "归属依次适用每个成员。", adjunctDistribution := .distributive }
+          | ADJ .adjunction .amod  -- AI 层级原文：形容词短语·修饰｜合法的
             | ADJ "合法" =>
                 model lawful : ObjectId := ⟨"cn.constitution.art4.lawful"⟩ =>
                   { explanation := "同时限定权利和利益，具体合法性须由相应法源和事实判断。" }
-            | PART "的" =>
-                model lawfulScope : (ObjectId → List ObjectId → PropertyAttribution ObjectId (List ObjectId)) :=
-                  PropertyAttribution.mk =>
-                  { explanation := "合法性同时限定两个并列对象。" }
-          | NOUN as goods  -- AI 层级原文：名词短语｜权利和利益
+            | PART "的", { explanation := "合法性同时限定两个并列对象。" }
+            , { description := "限定分别适用每个成员。", adjunctDistribution := .distributive }
+          | NOUN  -- AI 层级原文：名词短语｜权利和利益
             | NOUN "权利" =>
                 model rights : ObjectId := ⟨"cn.constitution.art4.protectedRights"⟩ =>
                   { explanation := "权利是受保障对象之一；本句不另列其具体内容。" }
@@ -104,7 +94,7 @@ formalized_article article4
                   { explanation := "利益与权利并列，不把二者视为完全相同。" }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜维护和发展各民族的平等、团结、互助关系
-        | VERB as actions  -- AI 层级原文：动词短语｜维护和发展
+        | VERB  -- AI 层级原文：动词短语｜维护和发展
           | VERB "维护" =>
               model maintain : ObjectId := ⟨"cn.constitution.art4.maintainRelations"⟩ =>
                 { explanation := "与「发展」共享后接的各民族关系，而非前一分句的权利和利益。" }
@@ -112,21 +102,18 @@ formalized_article article4
           | VERB "发展" .conj =>
               model develop : ObjectId := ⟨"cn.constitution.art4.developRelations"⟩ =>
                 { explanation := "与「维护」并行；两项职责均取该版所列的民族关系。" }
-        | NOUN model groups := (relationScope community [relation])
+        | NOUN .obj
           -- AI 层级原文：名词短语｜各民族的平等、团结、互助关系
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜各民族的
-            | DET "各" =>
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜各民族的
+            | DET "各" .det =>
                 model communityScope : CnLaw.LegalModel.ScopeQuantifier :=
                   .universal =>
                   { explanation := "关系涉及各民族，不限于少数民族。" }
             | NOUN "民族" =>
                 model community := ethnicEquality.community =>
                   { explanation := "复用本款首句民族对象；这里指各民族之间的关系，并不限于少数民族。" }
-            | PART "的" =>
-                model relationScope : (ObjectId → List ObjectId → PropertyAttribution ObjectId (List ObjectId)) :=
-                  PropertyAttribution.mk =>
-                  { explanation := "限定民族关系的群体范围，不修饰维护行为。" }
-          | NOUN .adjunction as qualities  -- AI 层级原文：名词短语·修饰｜平等、团结、互助
+            | PART "的", { explanation := "限定民族关系的群体范围，不修饰维护行为。" }
+          | NOUN .adjunction .amod  -- AI 层级原文：名词短语·修饰｜平等、团结、互助
             | ADJ "平等" =>
                 model equal := ethnicEquality.relation =>
                   { explanation := "复用首句平等概念；在这里是国家维护和发展关系的性质之一。" }
@@ -708,9 +695,9 @@ private def retained : List Edition :=
     let expected : List (PhraseKind × List Lean.Name) :=
       [(.sentence, [`state]),
        (.predicate, [`protect]),
-       (.modifier, [`minorityScope, `minority, `entitlement, `lawful, `lawfulScope]),
+       (.modifier, [`minorityScope, `minority, `lawful]),
        (.coordination, [`rights, `interests, `maintain, `develop]),
-       (.modifier, [`communityScope, `community, `relationScope]),
+       (.modifier, [`communityScope, `community]),
        (.coordination, [`equal, `unity, `aid] ++ if edition == .amended2018 then [`harmony] else []),
        (.nominal, [`relation])]
     tree.layout.requiredAnchors == expected.flatMap fun (role, keys) =>
@@ -747,8 +734,16 @@ private def fromArchive (archive : CnLaw.LawSource.PrintedSentenceIndex) :=
 #guard protectionAndRelations.responsibility == .duty
 #guard minorityDevelopment.responsibility == .duty
 
-private def relationQualities (e : Edition) :=
-  (protectionAndRelations.modelAt e).map fun model => model.expected.2.2.2.2.2
+private def relationQualities (e : Edition) : Option (List CnLaw.Objects.ObjectId) := do
+  let model ← protectionAndRelations.modelAt e
+  let [_, maintain, develop] := model.expected | none
+  let read := fun frame : SourcePredicateFrame => do
+    let arg ← frame.argumentAt? .obj
+    let [relation] := arg.nominalFrames | none
+    return (relation.directQualifications.filter (·.role == .amod)).map (·.modifier.value)
+  let qualities ← read maintain
+  guard (read develop == some qualities)
+  return qualities
 
 #guard retained.all fun era =>
   relationQualities era == some ([protectionAndRelations.equal, protectionAndRelations.unity,
@@ -756,12 +751,27 @@ private def relationQualities (e : Edition) :=
     (if era == .amended2018 then [protectionAndRelations.harmony] else []))
 
 #guard retained.all fun e => (protectionAndRelations.modelAt e).any fun model =>
-  let (state, (act, groups, scope, goods), (actions, communities, relations, _)) := model.expected
-  state == GeneralPrinciple.stateNature.subject && state == ethnicEquality.state && act == protectionAndRelations.protect &&
-  groups == protectionAndRelations.minority && scope == protectionAndRelations.lawful &&
-  goods == [protectionAndRelations.rights, protectionAndRelations.interests] &&
-  actions == [protectionAndRelations.maintain, protectionAndRelations.develop] &&
-  communities == ethnicEquality.community && relations == protectionAndRelations.relation
+  let frames := model.expected
+  match frames with
+  | [protect, maintain, develop] =>
+    frames.all (fun frame => frame.membersAt? .nsubj == some [GeneralPrinciple.stateNature.subject]) &&
+    GeneralPrinciple.stateNature.subject == ethnicEquality.state &&
+    frames.map (·.predicate) == [some protectionAndRelations.protect, some protectionAndRelations.maintain, some protectionAndRelations.develop] &&
+    (protect.argumentAt? .obj).any (fun arg =>
+      arg.nominalFrames.map (·.head) == [protectionAndRelations.rights, protectionAndRelations.interests] &&
+      arg.nominalFrames.all (fun nominal =>
+        (nominal.modifierAt? .nmod).any (fun owner => owner.value == protectionAndRelations.minority &&
+          nominal.quantifierAt? owner.source == some .universal) &&
+        (nominal.modifierAt? .amod).map (·.value) == some protectionAndRelations.lawful &&
+        nominal.directQualifications.all (fun edge => edge.governed.source == nominal.headBinding.source))) &&
+    [maintain, develop].all (fun frame =>
+      (frame.argumentAt? .obj).any (fun arg =>
+        match arg.nominalFrames with
+        | [relation] => relation.head == protectionAndRelations.relation &&
+          (relation.modifierAt? .nmod).any (fun owner => owner.value == ethnicEquality.community &&
+            relation.quantifierAt? owner.source == some .universal)
+        | _ => false))
+  | _ => false
 
 -- The reader must resolve even when this edition has no harmony slot.
 #guard retained.all fun edition =>

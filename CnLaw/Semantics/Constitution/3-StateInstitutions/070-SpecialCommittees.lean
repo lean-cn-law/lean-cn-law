@@ -80,7 +80,7 @@ formalized_article article70
               | VERB "设立" .xcomp =>
                   model requestedAction := establishment.establish =>
                     { explanation := "复指本句设立行为。" }
-            | PART "的", { explanation := "把设立需要限定到其他专门委员会。", value := .fromSyntax }
+            | PART "的", { explanation := "把设立需要限定到其他专门委员会。" }
           | NOUN "专门委员会" export_term specialCommitteeTerm =>
               model category : CnLaw.Objects.ObjectRef := (.category ⟨"cn.classification.npc-body"⟩ ⟨"prc.npc.special_committee"⟩) =>
                 { explanation := "开放范围仍限于专门委员会。" }

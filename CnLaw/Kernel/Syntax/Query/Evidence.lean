@@ -483,8 +483,8 @@ def ClauseTree.nominalWithQualifiers? (node : ClauseTree Component) :
 
 /-- Resolve the actual named constituent, never its copied result
 or an independently supplied matching identifier. -/
-def ClauseTree.nominalFrameFor? (tree : ClauseTree Component) (key : Lean.Name) :
-    Option SourceNominalFrame := do
+def ClauseTree.nominalFramesFor? (tree : ClauseTree Component) (key : Lean.Name) :
+    Option (List SourceNominalFrame) := do
   let some (source, part) := tree.fieldOccurrence? key | none
   guard ([some (.lex .NOUN), some (.lex .PROPN)].contains part.value.cat.linguistic)
   -- A selected named condition belongs to this root. Ignore only
@@ -492,8 +492,15 @@ def ClauseTree.nominalFrameFor? (tree : ClauseTree Component) (key : Lean.Name) 
   let selected := if part.value.cat.conditionInput == some key then
       ClauseTree.annotate (fun category => { category with conditionInput := none }) part
     else part
-  let frame ← ClauseTree.localNominalFrame? selected
-  return frame.rebase source
+  let frames ← selected.nominalFrames
+  guard (!frames.isEmpty)
+  return frames.map (·.rebase source)
+
+/-- Singular projection of the same constituent and occurrence resolver. -/
+def ClauseTree.nominalFrameFor? (tree : ClauseTree Component) (key : Lean.Name) :
+    Option SourceNominalFrame := do
+  let [frame] ← tree.nominalFramesFor? key | none
+  return frame
 
 def ClauseTree.nominalFrame (tree : ClauseTree Component) (key : Lean.Name)
     (valid : (tree.nominalFrameFor? key).isSome = true) : SourceNominalFrame :=
@@ -503,17 +510,27 @@ def ClauseTree.nominalFrame (tree : ClauseTree Component) (key : Lean.Name)
 caller chooses an independent legal interpretation by the result type;
 no positional author tuple or second grammatical resolver is needed. -/
 class NominalProjection (Value : Type) where
-  project : SourceNominalFrame → Option Value
+  project : List SourceNominalFrame → Option Value
 
 instance : NominalProjection SourceNominalFrame where
-  project := some
+  project frames := do
+    let [frame] := frames | none
+    return frame
+
+/-- Project each actual nominal member, not the spelling or position of its
+fields. Reuse the same scalar interpretation and reject partial projections. -/
+instance [NominalProjection Value] : NominalProjection (List Value) where
+  project frames := do
+    guard (!frames.isEmpty)
+    frames.mapM fun frame => NominalProjection.project (Value := Value) [frame]
 
 /-- An explicitly requested property attribution can be projected from
 one unambiguous actual qualification. A named possessor and a requested
 adjectival or compound property have opposite operand roles. Other structures
 do not become properties by default; a bare compound asserts no legal property. -/
 instance : NominalProjection (Objects.PropertyAttribution ObjectId ObjectId) where
-  project frame := do
+  project frames := do
+    let [frame] := frames | none
     guard (frame.attachments.length == 1 && frame.meanings.isEmpty)
     let [edge] := frame.directQualifications | none
     match edge.role with
@@ -523,37 +540,11 @@ instance : NominalProjection (Objects.PropertyAttribution ObjectId ObjectId) whe
 
 def ClauseTree.nominalProjectFor? (tree : ClauseTree Component) (key : Lean.Name)
     [NominalProjection Value] : Option Value :=
-  (tree.nominalFrameFor? key).bind NominalProjection.project
+  (tree.nominalFramesFor? key).bind NominalProjection.project
 
 def ClauseTree.nominalProject (tree : ClauseTree Component) (key : Lean.Name)
     [NominalProjection Value] (valid : (tree.nominalProjectFor? (Value := Value) key).isSome = true) : Value :=
   (tree.nominalProjectFor? key).get valid
-
-/-- Resolve the actual nominal head and only its direct modifiers. An
-unmarked typed sibling is ambiguous and must not disappear from evidence.
-A modifier of a different conjunct or an unrelated outer phrase cannot
-supply a qualification. -/
-def ClauseTree.qualifiedNominalAt (tree : ClauseTree Component) (key : Lean.Name) :
-    Option (ObjectId × List ObjectId) := do
-  let (path, object) ← tree.conditionObjectAt? key
-  let index ← path.toList.getLast?
-  let some parent := tree.subtreeAt ⟨path.toList.dropLast⟩ | none
-  let some head := tree.subtreeAt path | none
-  guard ([some (.lex .NOUN), some (.lex .PROPN)].contains head.value.cat.linguistic)
-  guard (head.value.cat.dependency.isNone)
-  let binding :: modifiers ← ClauseTree.nominalModifierBindings parent | none
-  guard (binding.source == ⟨[index]⟩ && binding.value == object)
-  return (binding.value, modifiers.map (·.value))
-
-/-- The same source condition compiler combines the observed qualifications
-and subjects with the legal condition grouping of the owning rule. -/
-instance : ConditionEvidence QualifiedNominalEvidence (ObjectId → FactStatus) where
-  reader source _ key := do
-    let (object, modifiers) ← source.qualifiedNominalAt key
-    return fun facts =>
-      if modifiers.isEmpty then facts.unqualified facts.participant object
-      else FactStatus.all (modifiers.map (facts.qualified facts.participant object))
-  input source _ observations := source.objectObservationInput observations
 
 /-- A provision-qualified head has one direct nominal modifier. Its actual
 typed compound and head are the instrument and provision respectively.
@@ -809,13 +800,6 @@ input through the same source bindings, without an author-owned tuple map. -/
 instance [ObservedConditionInput Rest] :
     ConditionEvidence (ObjectId → FactStatus) (FactStatus × Rest) where
   reader := (inferInstance : ConditionEvidence (ObjectId → FactStatus)).reader
-  input _ _ observations := ObservedConditionInput.fromStatuses (observations.map (·.2))
-
-/-- The same qualified nominal facts also adapt to existing positional
-rules through the common observed-input contract. -/
-instance [ObservedConditionInput Input] :
-    ConditionEvidence QualifiedNominalEvidence Input where
-  reader := (inferInstance : ConditionEvidence QualifiedNominalEvidence (ObjectId → FactStatus)).reader
   input _ _ observations := ObservedConditionInput.fromStatuses (observations.map (·.2))
 
 /-- Independent case observations. A paired source qualification uses

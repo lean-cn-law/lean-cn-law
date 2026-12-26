@@ -102,7 +102,7 @@ formalized_article article28
                 | NOUN "反革命" =>
                     model historicalClass : ObjectId := ⟨"cn.constitution.art28.historicalClass"⟩ =>
                         { explanation := "仅沿用旧版所说的历史分类。" }
-                | PART "的", { explanation := "旧版分类限定活动。", value := .fromSyntax }
+                | PART "的", { explanation := "旧版分类限定活动。" }
               | S .acl retained_from .amended1999  -- AI 层级原文：从句｜危害国家安全的
                 | VERB as threat  -- AI 层级原文：动词短语｜危害国家安全
                   | VERB "危害" =>
@@ -116,7 +116,7 @@ formalized_article article28
                         model nationalSecurity := noCommunicationInterference.nationalSecurity =>
                           { explanation := "现代分支的安全客体，须另有犯罪证据。" }
                     , { formalization := fun node => use_term nationalSecurityTerm => node }
-                | PART "的", { explanation := "危害关系以国家安全为客体。", value := .fromSyntax }
+                | PART "的", { explanation := "危害关系以国家安全为客体。" }
           | NOUN through .amended1993  -- AI 层级原文：名词短语｜活动
             | NOUN "活动" =>
                 model historicalActivity : ObjectId := ⟨"cn.constitution.art28.historicalSecurityActivity"⟩ =>

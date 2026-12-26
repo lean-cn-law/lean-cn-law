@@ -57,7 +57,7 @@ formalized_article article8
                     { explanation := "这里的经营是制度的基础，不等同于国家保护义务。"
                       value := .term ruralOperatingSystem.householdOperation }
                 , { description := "家庭承包经营是双层体制的基础，不把集体所有变为家庭所有。" }
-              | AUX "为" .cop, { explanation := "经营方式承担基础角色。", value := .fromSyntax }
+              | AUX "为" .cop, { explanation := "经营方式承担基础角色。" }
               | NOUN "基础" =>
                   model basis : ObjectId := ⟨"cn.constitution.art8.householdOperationBasis"⟩ =>
                     { explanation := "把家庭承包经营放在双层经营体制的基础位置，不等同于体制的两项特征。" }
@@ -74,7 +74,7 @@ formalized_article article8
               | VERB "结合",
                   { explanation := "统与分结合是同一双层体制的另一特征，不另建第三层。"
                     value := .term ruralOperatingSystem.integration }
-          | PART "的", { explanation := "基础和统分结合共同限定双层经营体制。", value := .fromSyntax }
+          | PART "的", { explanation := "基础和统分结合共同限定双层经营体制。" }
         | NOUN export_term twoTierOperationTerm model system : ObjectId := ⟨"cn.constitution.art8.twoTierOperation"⟩
           -- AI 层级原文：名词短语｜双层经营体制
           | ADJ "双层" =>
@@ -501,13 +501,13 @@ formalized_article article8
               | NOUN "组织",
                   { explanation := "中心词指应保护的组织类别，不是国有经济。", value := .term protectAndSupport.organizations }
               , { description := "城乡均在保护范围，不等同为某个具名集体组织。" }
-            | PART "的", { explanation := "组织是两项保护对象的归属主体。", value := .fromSyntax }
+            | PART "的", { explanation := "组织是两项保护对象的归属主体。" }
           | ADJ .adjunction condition lawful  -- AI 层级原文：形容词短语·修饰｜合法的
             , { description := "合法性分别限定右侧两项权益。", adjunctDistribution := .distributive }
             | ADJ "合法" =>
                 model lawful : ObjectId := ⟨"cn.constitution.art8.lawfulRightsAndInterests"⟩ =>
                   { explanation := "同时修饰权利和利益；每一项的合法性仍须核对。" }
-            | PART "的", { explanation := "合法分别限定权利和利益。", value := .fromSyntax }
+            | PART "的", { explanation := "合法分别限定权利和利益。" }
           | NOUN  -- AI 层级原文：名词短语｜权利和利益
             | NOUN "权利" =>
                 model rights : ObjectId := ⟨"cn.constitution.art8.protectedRights"⟩ =>
@@ -540,7 +540,7 @@ formalized_article article8
             | NOUN "经济" =>
                 model promotionDomain := publicOwnershipFoundation.economicDomain =>
                   { explanation := "被促进的是集体经济，不是任一户的个案权益。" }
-            | PART "的", { explanation := "发展限于集体经济。", value := .fromSyntax }
+            | PART "的", { explanation := "发展限于集体经济。" }
           | NOUN "发展" =>
               model development : ObjectId := ⟨"cn.constitution.art8.collectiveEconomicDevelopment"⟩ =>
                 { explanation := "发展是鼓励、指导和帮助三个谓语的共同对象。" }

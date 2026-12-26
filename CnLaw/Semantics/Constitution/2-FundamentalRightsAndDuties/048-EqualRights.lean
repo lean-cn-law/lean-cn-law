@@ -63,7 +63,7 @@ formalized_article article48
                   model social : ObjectId := ⟨"cn.constitution.art48.social"⟩ =>
                     { explanation := "社会生活为明列领域，不排除有依据的其他方面。" }
               | PART "的", { explanation := "社会修饰生活。", value := .term equalLifeRights.social }
-            | CCONJ "和", { explanation := "第五项与前四项并列。", value := .fromSyntax }
+            | CCONJ "和", { explanation := "第五项与前四项并列。" }
             | NOUN .conj  -- AI 层级原文：名词短语·修饰｜家庭的
               | NOUN "家庭" =>
                   model family : ObjectId := ⟨"cn.constitution.art48.family"⟩ =>

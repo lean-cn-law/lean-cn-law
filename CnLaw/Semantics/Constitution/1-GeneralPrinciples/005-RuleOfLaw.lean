@@ -427,8 +427,7 @@ formalized_article article5
             | NOUN "法律" .conj =>
                 model laws := complianceDuty.laws =>
                   { explanation := "与宪法并列，不借用前款并列中的狭义法律类型。" }
-          | PART "的", { explanation := "只有所持特权超越所列规范边界，才属于本句的禁止对象。",
-                          value := .fromSyntax }
+          | PART "的", { explanation := "只有所持特权超越所列规范边界，才属于本句的禁止对象。" }
         | NOUN "特权" =>
             model privilege : ObjectId := ⟨"cn.constitution.art5.extraLegalPrivilege"⟩ =>
               { explanation := "禁令指超越宪法和法律的特权，不把任何依法设定的权限或豁免都视为违法。" }

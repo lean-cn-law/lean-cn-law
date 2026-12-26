@@ -206,13 +206,13 @@ formalized_article article17
                (typedDuty.activeStatus (scope, category, before.elim FactStatus.established (· legal)),
                  (result.1, result.2.1, issue))))
       | ADP .adjunction through .amended1988  -- AI 层级原文：介词短语·修饰｜由它的全体劳动者
-        | ADP "由", { explanation := "标明后续行为由该组织的全体劳动者实施。", value := .fromSyntax }
+        | ADP "由", { explanation := "标明后续行为由该组织的全体劳动者实施。" }
         | NOUN model actor := PropertyAttribution.mk  -- AI 层级原文：名词短语｜它的全体劳动者
           | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜它的
             | PRON "它" =>
                 model antecedent := democraticGovernance.organization =>
                   { explanation := "指本句的集体经济组织。" }
-            | PART "的", { explanation := "劳动者须属于代词回指的那个组织。", value := .fromSyntax }
+            | PART "的", { explanation := "劳动者须属于代词回指的那个组织。" }
           | NOUN model quantifiedWorkers := PropertyAttribution.mk  -- AI 层级原文：名词短语｜全体劳动者
             | DET "全体" .det =>
                 model everyone : ScopeQuantifier := .universal =>

@@ -14,13 +14,23 @@ private def coordinationCategory? (tree : Tree) : Option UD.UPOS := do
   match cat.linguistic with
   | some .S => some .VERB
   | some (.lex pos) =>
-    guard (pos == .VERB || pos == .NOUN)
-    return pos
+    guard ([UD.UPOS.NOUN, .PROPN, .PRON, .VERB, .ADJ, .ADV, .ADP, .NUM].contains pos)
+    return if [.PROPN, .PRON].contains pos then .NOUN else pos
   | _ => none
+
+/-- The declared parent determines its grammatical category. Nominalized
+adjectives and pronominal members can be nominal conjuncts; adjectival
+predicates can be verbal conjuncts. A marked role and constituent geometry
+remain required. An unmarked verb is not a nominal merely because it has
+a legal-object identity. -/
+private def coordinationCompatible (parent member : UD.UPOS) : Bool :=
+  parent == member ||
+    (parent == .NOUN && [.PROPN, .PRON, .ADJ].contains member) ||
+    (parent == .VERB && member == .ADJ)
 
 private def sameProjection (pos : UD.UPOS) (tree : Tree) : Bool :=
   match tree.value with
-  | .phrase _ .projection => coordinationCategory? tree == some pos
+  | .phrase _ .projection => (coordinationCategory? tree).any (coordinationCompatible pos)
   | _ => false
 
 private def isAdjunct (tree : Tree) : Bool :=
@@ -36,8 +46,9 @@ private def attachedPunctuation (tree : Tree) : Bool :=
 -- A lexical member is an occurrence, not a projection group.
 private def lexicalMember (pos : UD.UPOS) (tree : Tree) : Bool :=
   match tree.value with
-  | .terminal cat _ => cat.linguistic == some (.lex pos) ||
-      (pos == .NOUN && cat.linguistic == some (.lex .PROPN))
+  | .terminal cat _ => match cat.linguistic with
+    | some (.lex member) => coordinationCompatible pos member
+    | _ => false
   | _ => false
 
 /-- One native coordination layout, including a prefix of shared modifiers.
