@@ -126,6 +126,8 @@ class ArticleBoundary(unittest.TestCase):
         source = (source[:prelude_end] + "\n" + group
                   + declaration("reviewedExample") + "\nend CnLaw.AuthorMinimalArticle\n")
         self.assertEqual(group.count(marker), 1)
+        from semantic_mutation_check import direct_imports
+        subprocess.run(["lake", "build", *direct_imports(source)], cwd=ROOT, check=True)
 
         def change_group(old, new):
             self.assertEqual(group.count(old), 1)

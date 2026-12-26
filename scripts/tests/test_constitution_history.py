@@ -28,23 +28,34 @@ class ConstitutionHistoryTests(unittest.TestCase):
                 self.assertEqual(digest, row["sha256"])
 
     def test_lean_version_pins_match_independent_source_files(self):
+        # Edition identity is registered in Lean, but the independent text pin
+        # comes from the corpus manifest, not another handwritten Version.
         root = HISTORY.parents[1]
-        subprocess.run(["lake", "build", "CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions"],
+        sys.path.insert(0, str(root / "scripts"))
+        from verification.norm_verify_generation import historical_text
+
+        subprocess.run(["lake", "build", "CnLaw.Semantics.Constitution.Editions"],
                        cwd=root, check=True, capture_output=True, text=True)
-        code = """import CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions
+        code = """import CnLaw.Semantics.Constitution.Editions
 open CnLaw.Semantics.Constitution
-set_option linter.deprecated false
-#eval IO.println (edition2004.corpusId ++ " " ++ edition2004.sha256)
-#eval IO.println (edition2018.corpusId ++ " " ++ edition2018.sha256)
+#eval do
+  for edition in [Edition.amended2004, .amended2018] do
+    let some ref := editionFamily.reference? edition | throw (IO.userError "unregistered edition")
+    IO.println (ref.instrument ++ " " ++ ref.key)
 """
         result = subprocess.run(["lake", "env", "lean", "--stdin"], cwd=root, input=code,
                                 check=True, capture_output=True, text=True)
         lines = result.stdout.splitlines()
         self.assertEqual(len(lines), 2)
         for line, year in zip(lines, (2004, 2018)):
-            name, sha = line.split()
-            self.assertEqual(name, f"constitution-history/edition-{year}.txt")
-            self.assertEqual(sha, hashlib.sha256((HISTORY / f"edition-{year}.txt").read_bytes()).hexdigest())
+            law, edition = line.split()
+            path = HISTORY / f"edition-{year}.txt"
+            row, = [r for r in archive_rows() if Path(r["local_file"]).name == path.name]
+            self.assertEqual((law, edition), (row["law_id"], row["edition"]))
+            raw = path.read_bytes()
+            self.assertEqual(row["sha256"], hashlib.sha256(raw).hexdigest())
+            self.assertEqual(historical_text(law, edition), (raw.decode("utf-8"), "fixed official text"))
+            self.assertIsNone(historical_text("synthetic-other-law", edition))
 
     def test_version_identity_keys_match_pinned_adoption_headers(self):
         # Amendment decisions identify the resulting edition, not a reconstructed
