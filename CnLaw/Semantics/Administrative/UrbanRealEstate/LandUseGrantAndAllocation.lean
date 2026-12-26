@@ -70,18 +70,18 @@ theorem grantDefinition_negated (s f p : FactStatus) (h : s = .negated) :
 
 /-! ## 第9条 集体土地有偿出让的前置条件 -/
 
-/-- 城市规划区内集体土地须经依法征收转为国有土地后方可有偿出让；法律另有规定时本条前置不适用，保持未定。 -/
+/-- 城市规划区内集体土地须经依法征收转为国有土地后方可有偿出让；法律另有规定或是否另有规定尚未查明时本条前置保持未定。 -/
 @[legal_model] def collectiveGrantPermission : LegalModel
     (FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_04_021", "2019-08-26"⟩ (.ordinary 9) "1"
         "城市规划区内的集体所有的土地，经依法征收转为国有土地后，该幅国有土地的使用权方可有偿出让，但法律另有规定的除外。"
      methods := [.literal, .systematic]
-     conclusion := "依法征收转为国有土地是有偿出让的必要条件；例外规定存在时转由该规定判断。"
-     scopeNote := "只核对本条前置，不认定征收决定合法性、补偿到位或例外条文的具体内容。"
+     conclusion := "城市规划区内集体土地在法律无另有规定时，依法征收转为国有土地是有偿出让的必要条件；法律另有规定或是否另有规定尚未查明时保持未定。"
+     scopeNote := "只核对本条前置，不认定征收决定合法性、补偿到位或例外条文（如《土地管理法》第63条集体经营性建设用地入市）的具体内容。"
      externalFacts := ["是否属于城市规划区内集体所有土地、是否已依法征收转为国有土地、法律是否另有规定。"] },
    fun urbanCollective expropriated otherLaw =>
-     if urbanCollective = .established then
-       if otherLaw = .established then .undetermined else expropriated.and otherLaw.not
+     if urbanCollective = .established ∧ otherLaw = .negated then
+       expropriated
      else .undetermined⟩
 
 theorem collectiveGrantPermission_iff (u e o : FactStatus) :
@@ -94,6 +94,12 @@ theorem collectiveGrantPermission_except (e : FactStatus) :
 
 theorem collectiveGrantPermission_unknown_expropriation :
     collectiveGrantPermission.expected .established .undetermined .negated = .undetermined := rfl
+
+theorem collectiveGrantPermission_unknown_other_law :
+    collectiveGrantPermission.expected .established .negated .undetermined = .undetermined := rfl
+
+theorem collectiveGrantPermission_negated :
+    collectiveGrantPermission.expected .established .negated .negated = .negated := rfl
 
 /-! ## 第10条 出让与三项规划的符合 -/
 
@@ -392,21 +398,36 @@ theorem useChangeCondition_missing_consent (p a r m : FactStatus) :
 
 /-! ## 第19条 出让金上缴财政与用途 -/
 
-/-- 出让金全部上缴财政、列入预算并用于城市基础设施建设和土地开发。 -/
+/-- 出让金应当全部上缴财政、列入预算，投向限于城市基础设施建设与土地开发两类法定专项用途（可单投其一或兼投两者，且不得挪作两类以外用途）。 -/
 @[legal_model] def premiumFiscalCompliance : LegalModel
-    (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
+    (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_04_021", "2019-08-26"⟩ (.ordinary 19) "1"
         "土地使用权出让金应当全部上缴财政，列入预算，用于城市基础设施建设和土地开发。土地使用权出让金上缴和使用的具体办法由国务院规定。"
      methods := [.literal]
-     conclusion := "全额上缴、列入预算与两项法定用途均为羁束要求。"
-     scopeNote := "只核财政流向合规，不评价具体预算科目或国务院办法内容。" },
-   fun fullRemittance budgetIncluded infrastructure landDevelopment =>
-     fullRemittance.and (budgetIncluded.and (infrastructure.and landDevelopment))⟩
+     conclusion := "全额上缴财政、列入预算，且资金投向城市基础设施建设或土地开发两类法定用途之一（或兼投两者）且无范围外挪用时，财政流向合规成立。"
+     scopeNote := "「用于城市基础设施建设和土地开发」刻画允许投向的法定专项用途范围，不要求每笔出让金同时投入两项；具体预算科目与国务院具体办法由外部核定。"
+     externalFacts := ["出让金是否全部上缴财政、是否列入预算、是否用于城市基础设施建设、是否用于土地开发、是否存在挪作上述两类以外用途的情形。"] },
+   fun fullRemittance budgetIncluded infrastructure landDevelopment divertedOutside =>
+     fullRemittance.and
+       (budgetIncluded.and ((infrastructure.or landDevelopment).and divertedOutside.not))⟩
 
-theorem premiumFiscalCompliance_iff (f b i l : FactStatus) :
-    premiumFiscalCompliance.expected f b i l = .established ↔
-      f = .established ∧ b = .established ∧ i = .established ∧ l = .established := by
-  cases f <;> cases b <;> cases i <;> cases l <;> decide
+theorem premiumFiscalCompliance_iff (f b i l d : FactStatus) :
+    premiumFiscalCompliance.expected f b i l d = .established ↔
+      f = .established ∧ b = .established ∧
+      (i = .established ∨ l = .established) ∧ d = .negated := by
+  simp [premiumFiscalCompliance, both_yes, either_yes, not_yes]
+
+theorem premiumFiscalCompliance_single_authorized_use :
+    premiumFiscalCompliance.expected .established .established .established .negated .negated = .established ∧
+    premiumFiscalCompliance.expected .established .established .negated .established .negated = .established := by
+  decide
+
+theorem premiumFiscalCompliance_diverted_negated (f b i l : FactStatus) :
+    premiumFiscalCompliance.expected f b i l .established = .negated := by
+  simp [premiumFiscalCompliance, FactStatus.not, both_no]
+
+theorem premiumFiscalCompliance_undetermined_witness :
+    premiumFiscalCompliance.expected .established .established .established .negated .undetermined = .undetermined := rfl
 
 /-- 出让金上缴和使用具体办法转致国务院规定，本条不臆造其内容。 -/
 @[legal_model] def premiumUseRegulation : LegalModel FactStatus :=
@@ -470,20 +491,28 @@ theorem earlyRecoveryCompensation_iff (y d : FactStatus) :
 
 /-! ## 第21条 土地灭失导致使用权终止 -/
 
-/-- 以土地灭失事实为触发的终止效果，不把范围外推定为终止或不终止。 -/
+/-- 以土地灭失事实为触发的终止效果：土地使用权存续时按土地是否灭失判断，不在存续范围内保持未定而不推定终止或不终止。 -/
 @[legal_model] def terminationOnLandLoss : LegalModel
     (FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_04_021", "2019-08-26"⟩ (.ordinary 21) "1"
         "土地使用权因土地灭失而终止。"
      methods := [.literal]
-     conclusion := "土地使用权存续且土地灭失时，终止效果成立。"
-     scopeNote := "不处理征收、届满收回、注销登记等其他终止原因。" },
-   fun grantActive landLost => grantActive.and landLost⟩
+     conclusion := "土地使用权存续时，土地灭失则本条终止效果成立，土地未灭失则不因本条终止；土地使用权未存续或存续未明时保持未定。"
+     scopeNote := "仅在土地使用权存续范围内判断因土地灭失导致的终止；范围外保持未定，不处理征收、届满收回、注销登记等其他终止原因。"
+     externalFacts := ["土地使用权是否依法存续、该幅土地是否已发生灭失。"] },
+   fun grantActive landLost =>
+     if grantActive = .established then landLost else .undetermined⟩
 
 theorem terminationOnLandLoss_iff (g l : FactStatus) :
     terminationOnLandLoss.expected g l = .established ↔
       g = .established ∧ l = .established := by
   cases g <;> cases l <;> decide
+
+theorem terminationOnLandLoss_outside_scope (l : FactStatus) :
+    terminationOnLandLoss.expected .negated l = .undetermined := rfl
+
+theorem terminationOnLandLoss_not_lost :
+    terminationOnLandLoss.expected .established .negated = .negated := rfl
 
 /-! ## 第22条 续期申请、批准、重新签约与无偿收回 -/
 
@@ -494,7 +523,7 @@ theorem terminationOnLandLoss_iff (g l : FactStatus) :
         "土地使用权出让合同约定的使用年限届满，土地使用者需要继续使用土地的，应当至迟于届满前一年申请续期，除根据社会公共利益需要收回该幅土地的，应当予以批准。"
      methods := [.literal]
      conclusion := "申请日不得晚于届满日按公历月回溯十二个月所得日期。"
-     scopeNote := "仅核「至迟于届满前一年」的时点界限；节假日顺延、受理时点等由外部规范核定。"
+     scopeNote := "仅核「至迟于届满前一年」的时点界限；节假日顺延、受理时点等由外部规范核定；住宅建设用地使用权届满自动续期另依后法《民法典》第359条第1款处理。"
      assumptions := ["一年按十二个完整公历月回溯，使用 TimePeriod.Ymd.subMonthsClamped?。"]
      externalFacts := ["出让合同约定年限届满日与续期申请日，均为合法公历日期。"] },
    fun expiry application needsContinued =>
@@ -568,25 +597,45 @@ theorem renewalContractDuty_iff (a n p : FactStatus) :
       a = .established ∧ n = .established ∧ p = .established := by
   cases a <;> cases n <;> cases p <;> decide
 
-/-- 未申请续期或者申请续期未获批准，二者择一触发国家无偿收回。 -/
+/-- 非住宅建设用地出让合同约定的使用年限届满后，未申请续期或者申请续期未获批准的，二者择一触发国家无偿收回；
+未届满、属于住宅建设用地（依后法《民法典》第359条第1款自动续期）或用途/届满未明时，本款不直接导出无偿收回而保持未定。 -/
 @[legal_model] def stateFreeRecovery : LegalModel
-    (FactStatus → FactStatus → FactStatus) :=
+    (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_04_021", "2019-08-26"⟩ (.ordinary 22) "2"
         "土地使用权出让合同约定的使用年限届满，土地使用者未申请续期或者虽申请续期但依照前款规定未获批准的，土地使用权由国家无偿收回。"
-     methods := [.literal]
-     conclusion := "未申请与申请未获批准二择一成立即触发无偿收回。"
-     scopeNote := "以使用年限届满为前提；不处理提前收回的补偿规则。" },
-   fun noApplication denied => noApplication.or denied⟩
+     methods := [.literal, .systematic]
+     conclusion := "仅在出让合同约定年限已届满且属于非住宅建设用地时，未申请续期或申请未获批准二择一成立即触发无偿收回；住宅建设用地届满依后法《民法典》第359条第1款自动续期，本款保持未定。"
+     scopeNote := "显式限定适用边界为已届满的非住宅建设用地：未届满（提前收回另见第20条）、住宅建设用地（依《民法典》第359条第1款自动续期，参见仓内 UsufructHabitationPossession 模块）及用途或届满未明情形均返回未定，避免单法条文直接导出与后法冲突的无偿收回结论。"
+     externalFacts := ["出让合同约定的使用年限是否已届满、是否属于非住宅建设用地（住宅建设用地适用《民法典》第359条第1款自动续期）、土地使用者是否未申请续期、虽申请续期是否未获批准。"] },
+   fun expired nonResidential noApplication denied =>
+     if expired = .established ∧ nonResidential = .established then
+       noApplication.or denied
+     else .undetermined⟩
 
-theorem stateFreeRecovery_iff (n d : FactStatus) :
-    stateFreeRecovery.expected n d = .established ↔
-      n = .established ∨ d = .established := by
-  cases n <;> cases d <;> decide
+theorem stateFreeRecovery_iff (e nr n d : FactStatus) :
+    stateFreeRecovery.expected e nr n d = .established ↔
+      e = .established ∧ nr = .established ∧ (n = .established ∨ d = .established) := by
+  cases e <;> cases nr <;> cases n <;> cases d <;> decide
 
 theorem stateFreeRecovery_negated (n d : FactStatus)
     (hn : n = .negated) (hd : d = .negated) :
-    stateFreeRecovery.expected n d = .negated := by
+    stateFreeRecovery.expected .established .established n d = .negated := by
   cases n <;> cases d <;> simp [stateFreeRecovery, FactStatus.or] at *
+
+theorem stateFreeRecovery_residential_undetermined (n d : FactStatus) :
+    stateFreeRecovery.expected .established .negated n d = .undetermined := rfl
+
+theorem stateFreeRecovery_nonresidential_unapplied :
+    stateFreeRecovery.expected .established .established .established .negated = .established := rfl
+
+theorem stateFreeRecovery_unknown_use (n d : FactStatus) :
+    stateFreeRecovery.expected .established .undetermined n d = .undetermined := rfl
+
+theorem stateFreeRecovery_not_expired (nr n d : FactStatus) :
+    stateFreeRecovery.expected .negated nr n d = .undetermined := rfl
+
+theorem stateFreeRecovery_undetermined_witness :
+    stateFreeRecovery.expected .established .established .negated .undetermined = .undetermined := rfl
 
 /-! ## 第23条 划拨定义与无使用期限限制 -/
 

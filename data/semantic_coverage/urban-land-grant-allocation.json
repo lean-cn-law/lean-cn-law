@@ -39,6 +39,18 @@
     "law_id": "cn_04_021",
     "article": "9",
     "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.LandUseGrantAndAllocation",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.LandUseGrantAndAllocation.collectiveGrantPermission_unknown_other_law"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.LandUseGrantAndAllocation",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.LandUseGrantAndAllocation.collectiveGrantPermission_negated"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.LandUseGrantAndAllocation",
     "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.LandUseGrantAndAllocation.collectiveGrantPermission_provision_article"
   },
   {
@@ -315,6 +327,24 @@
     "law_id": "cn_04_021",
     "article": "19",
     "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.LandUseGrantAndAllocation",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.LandUseGrantAndAllocation.premiumFiscalCompliance_single_authorized_use"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.LandUseGrantAndAllocation",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.LandUseGrantAndAllocation.premiumFiscalCompliance_diverted_negated"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.LandUseGrantAndAllocation",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.LandUseGrantAndAllocation.premiumFiscalCompliance_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.LandUseGrantAndAllocation",
     "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.LandUseGrantAndAllocation.premiumUseRegulation_undetermined"
   },
   {
@@ -375,6 +405,18 @@
     "law_id": "cn_04_021",
     "article": "21",
     "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.LandUseGrantAndAllocation",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.LandUseGrantAndAllocation.terminationOnLandLoss_outside_scope"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.LandUseGrantAndAllocation",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.LandUseGrantAndAllocation.terminationOnLandLoss_not_lost"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.LandUseGrantAndAllocation",
     "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.LandUseGrantAndAllocation.terminationOnLandLoss_provision_article"
   },
   {
@@ -424,6 +466,36 @@
     "article": "22",
     "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.LandUseGrantAndAllocation",
     "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.LandUseGrantAndAllocation.stateFreeRecovery_negated"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.LandUseGrantAndAllocation",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.LandUseGrantAndAllocation.stateFreeRecovery_residential_undetermined"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.LandUseGrantAndAllocation",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.LandUseGrantAndAllocation.stateFreeRecovery_nonresidential_unapplied"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.LandUseGrantAndAllocation",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.LandUseGrantAndAllocation.stateFreeRecovery_unknown_use"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.LandUseGrantAndAllocation",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.LandUseGrantAndAllocation.stateFreeRecovery_not_expired"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.LandUseGrantAndAllocation",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.LandUseGrantAndAllocation.stateFreeRecovery_undetermined_witness"
   },
   {
     "law_id": "cn_04_021",
