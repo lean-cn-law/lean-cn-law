@@ -179,6 +179,8 @@ class ArticleBoundary(unittest.TestCase):
 
     def test_modifier_does_not_borrow_an_ancestor_attachment(self):
         source = (ROOT / "tests/fixtures/authoring/syntax/AuthorMinimalArticle.lean").read_text(encoding="utf8")
+        from semantic_mutation_check import direct_imports
+        subprocess.run(["lake", "build", *direct_imports(source)], cwd=ROOT, check=True)
         marker = '        | ADP "of"'
         self.assertEqual(source.count(marker), 1)
         nested = source.replace(marker, '        | NOUN\n  ' + marker)

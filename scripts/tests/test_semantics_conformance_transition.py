@@ -26,7 +26,7 @@ class SemanticsConformanceTransitionTests(unittest.TestCase):
         source.write_text("namespace Demo\nend Demo\n", encoding="utf-8")
         check = article_boundary.check_article_boundary
         return patch.object(article_boundary, "check_article_boundary",
-                            side_effect=lambda paths: check(paths, root=root))
+                            side_effect=lambda paths, **_: check(paths, root=root))
 
     def test_shared_unit_constructor_is_checked_in_both_directions(self):
         chapter = "CnLaw/Semantics/Constitution/1-GeneralPrinciples/"

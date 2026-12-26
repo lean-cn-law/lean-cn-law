@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MODULE = "CnLaw.Semantics.Shared.ArchitectureTestFixture"
 
 
-ATTRIBUTES_HEADER = "import CnLaw.Kernel.LegalModel.Attributes\n"
+ATTRIBUTES_HEADER = "import CnLaw.Kernel.Metadata.Declarations\n"
 FIXTURE_HEADER = ATTRIBUTES_HEADER + """import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Generated.ValidityEvents
 """
@@ -251,7 +251,7 @@ end LegacyOrgIdProbe
                 self.assertRegex(result.stdout, r"ERROR [^\n]+: uses deprecated declaration " + re.escape(error))
 
     def test_organization_identity_requires_bound_name_owner(self):
-        good = """import CnLaw.Kernel.LegalModel.Attributes
+        good = """import CnLaw.Kernel.Metadata.Declarations
 namespace OrganizationFixture
 open CnLaw.Organization CnLaw.Objects
 @[legal_model] def organ : ObjectId := ⟨"fixture-organ"⟩
@@ -312,7 +312,7 @@ end OrganizationFixture""")
         self.assertIn("organization mapping requires", result.stdout + result.stderr)
 
     def test_registered_id_alias_preserves_owner(self):
-        source = """import CnLaw.Kernel.LegalModel.Attributes
+        source = """import CnLaw.Kernel.Metadata.Declarations
 open CnLaw CnLaw.Organization CnLaw.Objects
 namespace ProjectedOwner
 @[legal_model] def canonical : ObjectId := ⟨"projected"⟩
@@ -345,7 +345,7 @@ example : canonical = other := rfl
                 self.assertIn("organization reference ProjectedOwner.projected lacks", bad.stdout + bad.stderr)
 
     def test_registered_organization_can_own_inline_object_identity(self):
-        source = """import CnLaw.Kernel.LegalModel.Attributes
+        source = """import CnLaw.Kernel.Metadata.Declarations
 open CnLaw CnLaw.Organization CnLaw.Objects
 namespace InlineOrganization
 @[indexed_organization_name "Office", legal_auxiliary "The originating named organization"]
@@ -372,7 +372,7 @@ end InlineOrganization
                       bad.stdout + bad.stderr)
 
     def test_deprecated_organization_words_are_checked_per_occurrence(self):
-        source = """import CnLaw.Kernel.LegalModel.Attributes
+        source = """import CnLaw.Kernel.Metadata.Declarations
 open CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 namespace DeprecatedOrgWordFixture
 @[legal_model, indexed_organization_name "Modern"] def modernId : ObjectId := ⟨"modern-fixture"⟩
@@ -420,7 +420,7 @@ end DeprecatedOrgWordFixture
 
     def test_organization_duplicate_across_unrelated_modules(self):
         def owner(namespace):
-            return f"""import CnLaw.Kernel.LegalModel.Attributes
+            return f"""import CnLaw.Kernel.Metadata.Declarations
 open CnLaw CnLaw.Organization CnLaw.Objects
 namespace {namespace}
 @[legal_model] def organ : ObjectId := ⟨"same-identity"⟩
@@ -448,7 +448,7 @@ end {namespace}
     def test_registered_organization_names_require_reused_typed_roles(self):
         owner = "CnLaw.Semantics.Shared.KnownOrganization"
         consumer = "CnLaw.Semantics.Shared.OrganizationConsumer"
-        owner_body = """import CnLaw.Kernel.LegalModel.Attributes
+        owner_body = """import CnLaw.Kernel.Metadata.Declarations
 open CnLaw CnLaw.Organization CnLaw.Objects
 namespace KnownOrganization
 @[legal_model] def organ : ObjectId := ⟨"canonical-identity"⟩
@@ -1052,7 +1052,7 @@ def unclassified : LegalModel Nat :=
     def edition_family_fixture(self):
         def central(namespace, law):
             return f"""
-import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.Metadata.Declarations
 open CnLaw
 namespace {namespace}
 inductive Version where | earlier | later deriving DecidableEq
@@ -1124,7 +1124,7 @@ def selected : Scoped := ⟨.earlier, by decide⟩
             self.assertNotEqual(rejected.returncode, 0)
             self.assertIn("one owning module", rejected.stdout)
         raw_owner = [(one, central("FixtureOne", "fixture_a")),
-                     (two, """import CnLaw.Kernel.LegalModel.Attributes
+                     (two, """import CnLaw.Kernel.Metadata.Declarations
 open CnLaw
 @[legal_auxiliary "parallel raw metadata"] def secondVersion : Edition.Reference := ⟨"fixture_a", "earlier"⟩
 """)]
@@ -1184,7 +1184,7 @@ end FixtureOne
     def test_inline_edition_owner_with_model_and_duplicate(self):
         def standalone(namespace):
             return f"""
-import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.Metadata.Declarations
 open CnLaw
 namespace {namespace}
 inductive Version where | enacted deriving DecidableEq
@@ -1218,7 +1218,7 @@ end {namespace}
         # The old consumer can still compile after the tagged family is removed;
         # the retained version type by itself no longer establishes legal identity.
         removed = """
-import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.Metadata.Declarations
 namespace ShortOwner
 inductive Version where | enacted deriving DecidableEq
 end ShortOwner
@@ -1917,7 +1917,7 @@ def valid : LegalModel Edition.Change :=
         self.assertNotEqual(swapped.returncode, 0)
         self.assertIn("provision change requires", swapped.stdout)
         misplaced = "CnLaw.Semantics.EditionFixture.Misplaced.Editions"
-        rejected = self.audit_edition_modules([(misplaced, body.replace("import CnLaw.Generated.EditionHistory", "import CnLaw.Generated.EditionHistory\nimport CnLaw.Kernel.LegalModel.Attributes\nopen CnLaw", 1))], [misplaced], advisory=True)
+        rejected = self.audit_edition_modules([(misplaced, body.replace("import CnLaw.Generated.EditionHistory", "import CnLaw.Generated.EditionHistory\nimport CnLaw.Kernel.Metadata.Declarations\nopen CnLaw", 1))], [misplaced], advisory=True)
         self.assertNotEqual(rejected.returncode, 0)
         self.assertIn("provision change belongs in its topic", rejected.stdout)
 

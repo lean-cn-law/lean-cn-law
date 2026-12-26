@@ -545,7 +545,7 @@ class NormVerifyScaffoldDiagnoseTests(unittest.TestCase):
                 "\n".join(
                     [
                         "import CnLaw.Semantics.Constitution.Editions",
-                        "import CnLaw.Kernel.LegalModel.Attributes",
+                        "import CnLaw.Kernel.Metadata.Declarations",
                         "namespace TestDraft",
                         "/- Block comment decoy with sorry and fake quotation:",
                         "   /- nested comment: \"地方各级人民代表大会每届任期五年。\" -/",
@@ -622,7 +622,7 @@ class NormVerifyScaffoldDiagnoseTests(unittest.TestCase):
             amb_draft.write_text(
                 "\n".join(
                     [
-                        "import CnLaw.Kernel.LegalModel.Attributes",
+                        "import CnLaw.Kernel.Metadata.Declarations",
                         "namespace TestAmb",
                         "@[legal_model, legal_non_action] inductive TimingTag where | beforeExpiry deriving DecidableEq",
                         "@[legal_model] def m947 : CnLaw.LegalModel (List TimingTag) :=",
@@ -925,7 +925,7 @@ def s1 := CnLaw.LawSource.SourceText.inEdition ⟨"cn_01_001", "2018-03-11"⟩ (
             bad_file.write_text(
                 "\n".join(
                     [
-                        "import CnLaw.Kernel.LegalModel.Attributes",
+                        "import CnLaw.Kernel.Metadata.Declarations",
                         "import CnLaw.Kernel.LegalModel.Builders",
                         "import CnLaw.Semantics.Demo.SharedEnum",
                         "namespace DemoBad",
@@ -986,7 +986,7 @@ def s1 := CnLaw.LawSource.SourceText.inEdition ⟨"cn_01_001", "2018-03-11"⟩ (
             good_file.write_text(
                 "\n".join(
                     [
-                        "import CnLaw.Kernel.LegalModel.Attributes",
+                        "import CnLaw.Kernel.Metadata.Declarations",
                         "import CnLaw.Kernel.LegalModel.Builders",
                         "import CnLaw.Semantics.Demo.SharedEnum",
                         "namespace DemoGood",
@@ -1149,7 +1149,7 @@ def s1 := CnLaw.LawSource.SourceText.inEdition ⟨"cn_01_001", "2018-03-11"⟩ (
             shared_enum.write_text(
                 "\n".join(
                     [
-                        "import CnLaw.Kernel.LegalModel.Attributes",
+                        "import CnLaw.Kernel.Metadata.Declarations",
                         "import CnLaw.Kernel.LegalModel.Builders",
                         "namespace SharedEnum",
                         "@[legal_model, legal_non_action] inductive ImportedDual where",
@@ -1202,7 +1202,7 @@ def s1 := CnLaw.LawSource.SourceText.inEdition ⟨"cn_01_001", "2018-03-11"⟩ (
             use_bad.write_text(
                 "\n".join(
                     [
-                        "import CnLaw.Kernel.LegalModel.Attributes",
+                        "import CnLaw.Kernel.Metadata.Declarations",
                         "import CnLaw.Kernel.LegalModel.Builders",
                         "import CnLaw.Semantics.Demo.SharedEnum",
                         "open SharedEnum",
@@ -1228,7 +1228,7 @@ def s1 := CnLaw.LawSource.SourceText.inEdition ⟨"cn_01_001", "2018-03-11"⟩ (
             use_good.write_text(
                 "\n".join(
                     [
-                        "import CnLaw.Kernel.LegalModel.Attributes",
+                        "import CnLaw.Kernel.Metadata.Declarations",
                         "import CnLaw.Kernel.LegalModel.Builders",
                         "import CnLaw.Semantics.Demo.SharedEnum",
                         "open SharedEnum",

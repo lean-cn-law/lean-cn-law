@@ -114,10 +114,16 @@ class ArchitectureImports(unittest.TestCase):
 
     def test_moved_main_entry_still_imports_the_actual_public_declaration(self):
         repo = Path(__file__).resolve().parents[3]
-        for module, deprecated in (("CnLaw.Kernel.Norm", True), ("CnLaw.Kernel.Normative.Norm", False)):
-            with self.subTest(module=module):
-                result = subprocess.run(["lake", "env", "lean", "--stdin"], cwd=repo,
-                                        input=f"import {module}\n#check CnLaw.NKind.duty\n", text=True, capture_output=True)
+        modules = (("CnLaw.Kernel.Norm", True), ("CnLaw.Kernel.Normative.Norm", False))
+        subprocess.run(["lake", "build", *(module for module, _ in modules)], cwd=repo, check=True)
+        for module, deprecated in modules:
+            with self.subTest(module=module), tempfile.TemporaryDirectory() as folder:
+                # Module-deprecation diagnostics are part of compilation of a
+                # source file; stdin does not run the same import linter.
+                source = Path(folder) / "ImportProbe.lean"
+                source.write_text(f"import {module}\n#check CnLaw.NKind.duty\n", encoding="utf-8")
+                result = subprocess.run(["lake", "env", "lean", str(source)], cwd=repo,
+                                        text=True, capture_output=True)
                 output = result.stdout + result.stderr
                 self.assertEqual(result.returncode, 0, output)
                 self.assertIn("CnLaw.NKind.duty : CnLaw.NKind", output)

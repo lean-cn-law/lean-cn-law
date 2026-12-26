@@ -290,7 +290,7 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
             "--print-affected-generated",
             "--sync-aggregate",
             "lawFingerprints",
-            "CnLaw/Kernel/LegalModel/Builders.lean",
+            "CnLaw/Kernel/Interpretation/Builders.lean",
             "penalty",
             "effect",
             "normverify_triage.py",
@@ -317,7 +317,7 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
             "--fetch-pinned",
             "semantic_mutation_check.py",
             "data/semantic_coverage/",
-            "CnLaw/Kernel/LegalModel/Builders.lean",
+            "CnLaw/Kernel/Interpretation/Builders.lean",
             "normverify_triage.py",
             "normverify_scaffold.py diagnose --law-id <cn_XX_YYY> --articles <n...> --file",
             "normverify_fast.py",
@@ -330,8 +330,10 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
             "--print-affected-generated",
         ):
             self.assertIn(skill_token, combined_skill, f"Missing {skill_token!r} in lean-cn-law-formalize skill")
-        for script_name in sorted(set(re.findall(r"\b([a-z0-9_]+\.py)\b", combined_skill))):
-            candidates = (
+        for script_name in sorted(set(re.findall(r"\b(?:[a-zA-Z0-9_.-]+/)*[a-z0-9_]+\.py\b", combined_skill))):
+            # Explicit repository-relative paths are checked at their actual
+            # location, including corpus utilities; bare names use the script roots.
+            candidates = (ROOT / script_name,) if "/" in script_name else (
                 ROOT / "scripts" / script_name,
                 ROOT / "scripts" / "verification" / script_name,
                 ROOT / "scripts" / "tests" / script_name,

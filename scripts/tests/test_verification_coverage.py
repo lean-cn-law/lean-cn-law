@@ -1509,7 +1509,7 @@ class TransitiveConformanceExperimentTests(unittest.TestCase):
                 )
                 return rel
 
-            base_before = """import CnLaw.Kernel.LegalModel.Attributes
+            base_before = """import CnLaw.Kernel.Metadata.Declarations
 import CnLaw.Semantics.Shared.ActionVocabulary
 open CnLaw
 namespace TransitiveProbe
@@ -1546,7 +1546,7 @@ end TransitiveProbe
             self.assertEqual(baseline.returncode, 0, baseline.stdout + baseline.stderr)
 
             # Mutate ONLY Base: drop LegalModel binding and reclassify baseRule as auxiliary.
-            base_after = """import CnLaw.Kernel.LegalModel.Attributes
+            base_after = """import CnLaw.Kernel.Metadata.Declarations
 import CnLaw.Semantics.Shared.ActionVocabulary
 open CnLaw
 namespace TransitiveProbe
@@ -1771,7 +1771,7 @@ end TransitiveProbe
                 )
                 return rel
 
-            base_before = """import CnLaw.Kernel.LegalModel.Attributes
+            base_before = """import CnLaw.Kernel.Metadata.Declarations
 import CnLaw.Semantics.Shared.ActionVocabulary
 open CnLaw
 namespace TransitiveProbe
@@ -1801,7 +1801,7 @@ end TransitiveProbe
             self.assertEqual(baseline.returncode, 0, baseline.stdout + baseline.stderr)
 
             # Case 1 (P1-2): Reclassify Base in place; proof-only Top MUST be selected and fail auditSemantics.
-            base_after = """import CnLaw.Kernel.LegalModel.Attributes
+            base_after = """import CnLaw.Kernel.Metadata.Declarations
 import CnLaw.Semantics.Shared.ActionVocabulary
 open CnLaw
 namespace TransitiveProbe
