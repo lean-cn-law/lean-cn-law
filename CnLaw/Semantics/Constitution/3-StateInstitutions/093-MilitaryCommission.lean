@@ -64,22 +64,22 @@ formalized_article article93
       | PUNCT "："
       | NOUN as slots  -- AI 层级原文：名词短语｜主席，副主席若干人，委员若干人
         | NOUN "主席" =>
-            model chairSeat : (ClauseKey `office × ObjectId) :=
+            model chairSeat : (ObjectId × ObjectId) :=
               (powers.militaryChairBinding, ⟨"scope.office.listed"⟩) =>
               { explanation := "主席单列，未附若干人。" }
         | PUNCT "，"
         | NOUN .conj  -- AI 层级原文：名词短语｜副主席若干人
           | NOUN "副主席" =>
-              model viceSeat : (ClauseKey `office × ObjectId) :=
-                (⟨⟨"cn.office.militaryViceChair"⟩⟩, ⟨"scope.office.unspecifiedNumber"⟩) =>
+              model viceSeat : (ObjectId × ObjectId) :=
+                (⟨"cn.office.militaryViceChair"⟩, ⟨"scope.office.unspecifiedNumber"⟩) =>
                 { explanation := "军委副主席，区别于国家副主席。" }
           | NUM "若干", { explanation := "未指定确数。", value := .term composition.viceSeat.2 }
           | NOUN "人", { explanation := "人数只限定副主席。", value := .term composition.viceSeat.2 }
         | PUNCT "，"
         | NOUN .conj  -- AI 层级原文：名词短语｜委员若干人
           | NOUN "委员" =>
-              model memberSeat : (ClauseKey `office × ObjectId) :=
-                (⟨⟨"cn.office.militaryCommissioner"⟩⟩, composition.viceSeat.2) =>
+              model memberSeat : (ObjectId × ObjectId) :=
+                (⟨"cn.office.militaryCommissioner"⟩, composition.viceSeat.2) =>
                 { explanation := "只指委员，不是第六十二条除主席外的全部组成人员。" }
           | NUM "若干", { explanation := "委员人数另定，不必等于副主席人数。", value := .term composition.memberSeat.2 }
           | NOUN "人", { explanation := "人数只限定委员。", value := .term composition.memberSeat.2 }
@@ -104,7 +104,7 @@ formalized_article article93
             model system : ObjectId := ⟨"institution.chair-responsibility"⟩ =>
               { explanation := "本款未列明主席向谁负责。" }
       , { formalization := fun node =>
-            model rule : (ObjectId × ObjectId × ClauseKey `office × ObjectId) :=
+            model rule : (ObjectId × ObjectId × ObjectId × ObjectId) :=
               (responsibility.commission, responsibility.practice, responsibility.head, responsibility.system) =>
             model responsibleHere := (fun body office =>
               body == responsibility.commission && office == responsibility.head) => node }
@@ -174,9 +174,9 @@ private def reference93 := [i_197, i_198, i_199, i_200, i_201, i_202, i_203].fla
         quotes.take 1 ++ [String.join ((quotes.drop 1).take 4)] ++ quotes.drop 5
 
 private def cmc93 : ObjectId := ⟨"cn-cmc"⟩
-private def chair93 : ClauseKey `office := ⟨⟨"cn.office.militaryChair"⟩⟩
-private def vice93 : ClauseKey `office := ⟨⟨"cn.office.militaryViceChair"⟩⟩
-private def member93 : ClauseKey `office := ⟨⟨"cn.office.militaryCommissioner"⟩⟩
+private def chair93 : ObjectId := ⟨"cn.office.militaryChair"⟩
+private def vice93 : ObjectId := ⟨"cn.office.militaryViceChair"⟩
+private def member93 : ObjectId := ⟨"cn.office.militaryCommissioner"⟩
 #guard leadership.mandate ==
   (.power, cmc93, ⟨"action.lead.armed-forces"⟩, stateNature.subject, complianceDuty.armedForces)
 #guard

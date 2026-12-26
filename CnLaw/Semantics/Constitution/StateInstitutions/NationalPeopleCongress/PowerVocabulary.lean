@@ -58,12 +58,16 @@ def Office.ofClauseKey (key : (ClauseKey `office)) : Option Office :=
   Office.ofObjectId key.id
 
 @[legal_auxiliary "Translate a selected role into the retired enumeration.", deprecated "Legacy vocabulary. Read the selected article nodes." (since := "2026-12-21")]
-def Nominator.ofClauseKey (key : (ClauseKey `nominator)) : Option Nominator :=
-  match key.id.key with
+def Nominator.ofObjectId (key : CnLaw.Objects.ObjectId) : Option Nominator :=
+  match key.key with
   | "cn.office.president" => some .president
   | "cn.office.premier" => some .premier
   | "cn.office.militaryChair" => some .militaryChair
   | _ => none
+
+@[legal_auxiliary "Legacy typed-role adapter.", deprecated "Use Nominator.ofObjectId." (since := "2026-12-26")]
+def Nominator.ofClauseKey (key : (ClauseKey `nominator)) : Option Nominator :=
+  Nominator.ofObjectId key.id
 
 @[legal_auxiliary "Translate a selected role into the retired enumeration.", deprecated "Legacy vocabulary. Read the selected article nodes." (since := "2026-12-21")]
 def Action.ofObjectId (key : CnLaw.Objects.ObjectId) : Option Action :=
@@ -95,22 +99,30 @@ open CnLaw.Organization CnLaw.Syntax
   deriving DecidableEq
 
 @[legal_auxiliary "Translate a selected role into the retired enumeration.", deprecated "Legacy vocabulary. Read the selected article nodes." (since := "2026-12-21")]
-def Function.ofClauseKey (key : (ClauseKey `legislativeAction)) : Option Function :=
-  match key.id.key with
+def Function.ofObjectId (key : CnLaw.Objects.ObjectId) : Option Function :=
+  match key.key with
   | "cn.action.amendConstitution" => some .amendConstitution
   | "cn.action.superviseImplementation" => some .superviseImplementation
   | "cn.action.enactBasicLaw" => some .enactBasicLaw
   | "cn.action.amendBasicLaw" => some .amendBasicLaw
   | _ => none
 
+@[legal_auxiliary "Legacy typed-role adapter.", deprecated "Use Function.ofObjectId." (since := "2026-12-26")]
+def Function.ofClauseKey (key : (ClauseKey `legislativeAction)) : Option Function :=
+  Function.ofObjectId key.id
+
 @[legal_auxiliary "Translate a selected role into the retired enumeration.", deprecated "Legacy vocabulary. Read the selected article nodes." (since := "2026-12-21")]
-def BasicLawClass.ofClauseKey (key : (ClauseKey `lawClass)) : Option BasicLawClass :=
-  match key.id.key with
+def BasicLawClass.ofObjectId (key : CnLaw.Objects.ObjectId) : Option BasicLawClass :=
+  match key.key with
   | "cn.lawClass.criminal" => some .criminal
   | "cn.lawClass.civil" => some .civil
   | "cn.lawClass.stateInstitutions" => some .stateInstitutions
   | "cn.lawClass.otherBasicLaw" => some .otherBasicLaw
   | _ => none
+
+@[legal_auxiliary "Legacy typed-role adapter.", deprecated "Use BasicLawClass.ofObjectId." (since := "2026-12-26")]
+def BasicLawClass.ofClauseKey (key : (ClauseKey `lawClass)) : Option BasicLawClass :=
+  BasicLawClass.ofObjectId key.id
 
 end CnLaw.Semantics.Constitution.LegislativePowers
 
@@ -136,8 +148,8 @@ open CnLaw.Organization CnLaw.Syntax
   | highestStatePowerOrganMatter deriving DecidableEq
 
 @[legal_auxiliary "Translate a selected role into the retired enumeration.", deprecated "Legacy vocabulary. Read the selected article nodes." (since := "2026-12-21")]
-def Action.ofClauseKey (key : (ClauseKey `disposition)) : Option Action :=
-  match key.id.key with
+def Action.ofObjectId (key : CnLaw.Objects.ObjectId) : Option Action :=
+  match key.key with
   | "cn.action.examine" => some .examine
   | "cn.action.approve" => some .approve
   | "cn.action.change" => some .change
@@ -145,9 +157,13 @@ def Action.ofClauseKey (key : (ClauseKey `disposition)) : Option Action :=
   | "cn.action.decide" => some .decide
   | _ => none
 
+@[legal_auxiliary "Legacy typed-role adapter.", deprecated "Use Action.ofObjectId." (since := "2026-12-26")]
+def Action.ofClauseKey (key : (ClauseKey `disposition)) : Option Action :=
+  Action.ofObjectId key.id
+
 @[legal_auxiliary "Translate a selected role into the retired enumeration.", deprecated "Legacy vocabulary. Read the selected article nodes." (since := "2026-12-21")]
-def Subject.ofClauseKey (key : (ClauseKey `subject)) : Option Subject :=
-  match key.id.key with
+def Subject.ofObjectId (key : CnLaw.Objects.ObjectId) : Option Subject :=
+  match key.key with
   | "cn.subject.developmentPlan" => some .developmentPlan
   | "cn.subject.planExecutionReport" => some .planExecutionReport
   | "cn.subject.stateBudget" => some .stateBudget
@@ -161,11 +177,19 @@ def Subject.ofClauseKey (key : (ClauseKey `subject)) : Option Subject :=
   | "cn.subject.warAndPeace" => some .warAndPeace
   | _ => none
 
+@[legal_auxiliary "Legacy typed-role adapter.", deprecated "Use Subject.ofObjectId." (since := "2026-12-26")]
+def Subject.ofClauseKey (key : (ClauseKey `subject)) : Option Subject :=
+  Subject.ofObjectId key.id
+
 @[legal_auxiliary "Translate a selected role into the retired enumeration.", deprecated "Legacy vocabulary. Read the selected article nodes." (since := "2026-12-21")]
-def ResidualPowerBasis.ofClauseKey (key : (ClauseKey `delegation)) : Option ResidualPowerBasis :=
-  match key.id.key with
+def ResidualPowerBasis.ofObjectId (key : CnLaw.Objects.ObjectId) : Option ResidualPowerBasis :=
+  match key.key with
   | "cn.delegation.highestStatePowerOrganMatter" => some .highestStatePowerOrganMatter
   | _ => none
+
+@[legal_auxiliary "Legacy typed-role adapter.", deprecated "Use ResidualPowerBasis.ofObjectId." (since := "2026-12-26")]
+def ResidualPowerBasis.ofClauseKey (key : (ClauseKey `delegation)) : Option ResidualPowerBasis :=
+  ResidualPowerBasis.ofObjectId key.id
 
 end CnLaw.Semantics.Constitution.ListedPowers
 
@@ -201,7 +225,7 @@ open CnLaw.Semantics.OrganizationAuthority CnLaw.Syntax
 open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
 
 @[legal_auxiliary "用具名机关身份检验职务所属，不决定罢免行为是否发生"]
-private def officeBody (office : Office) : CnLaw.Objects.ObjectId :=
+def officeBody (office : Office) : CnLaw.Objects.ObjectId :=
   match office with
   | .president | .vicePresident => stateNature.subject
   | .premier | .vicePremier | .stateCouncillor | .minister | .commissionDirector

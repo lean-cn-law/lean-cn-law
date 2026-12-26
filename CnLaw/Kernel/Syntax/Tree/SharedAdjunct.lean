@@ -9,8 +9,8 @@ structure SharedAdjunctAttachment where
   distribution : AdjunctDistribution
   deriving DecidableEq, Repr
 
-private def coordinationProjection? (tree : Tree) : Option UD.UPOS := do
-  let .phrase cat .projection := tree.value | none
+private def coordinationCategory? (tree : Tree) : Option UD.UPOS := do
+  let .phrase cat _ := tree.value | none
   match cat.linguistic with
   | some .S => some .VERB
   | some (.lex pos) =>
@@ -19,7 +19,9 @@ private def coordinationProjection? (tree : Tree) : Option UD.UPOS := do
   | _ => none
 
 private def sameProjection (pos : UD.UPOS) (tree : Tree) : Bool :=
-  coordinationProjection? tree == some pos
+  match tree.value with
+  | .phrase _ .projection => coordinationCategory? tree == some pos
+  | _ => false
 
 private def isAdjunct (tree : Tree) : Bool :=
   match tree.value with
@@ -47,7 +49,7 @@ structure CoordinationLayout where
   deriving BEq
 
 def Tree.coordinationLayout? (tree : Tree) : Option CoordinationLayout := do
-  let pos ← coordinationProjection? tree
+  let pos ← coordinationCategory? tree
   let constituents := tree.children.zipIdx.filter fun (part, _) =>
     match part.value with
     | .terminal cat _ => cat.linguistic != some (.lex .CCONJ) && cat.linguistic != some (.lex .PUNCT)
@@ -89,7 +91,9 @@ private def sharedEdges (group : List Nat) (members : List Nat)
 a run of adjacent modifiers preceding a nested coordination. Group attachment
 is preserved for collective or unresolved readings. -/
 private def Tree.directSharedAdjunctAttachments (parent : Tree) : List SharedAdjunctAttachment :=
-  if (coordinationProjection? parent).isNone then [] else
+  -- An adjunct can itself have internal coordination and attachments.
+  -- Its external role does not change the syntax it governs inside.
+  if (coordinationCategory? parent).isNone then [] else
   match parent.coordinationLayout? with
   | some layout => sharedEdges [] layout.members layout.shared
   | none =>

@@ -236,19 +236,23 @@ structure NumberedAuthority (Mode Action Detail Open : Type) where
 
 /-- Locate a unique unqualified grant. Never detach an action or a target
 from its governing conditions, or silently pick one of two matching items. -/
-def NumberedAuthority.simpleGrant? [DecidableEq Mode] [DecidableEq Verb] [DecidableEq Target]
-    [ClauseAlternative Verb Action] [ClauseAlternative Target Detail]
-    (authority : NumberedAuthority Mode Action Detail Open)
-    (mode : Mode) (verb : Verb) (target : Target) : Option String := do
+def NumberedAuthority.simpleGrant? [DecidableEq Mode]
+    (authority : NumberedAuthority Mode CnLaw.Objects.ObjectId SourcePayloadBinding Open)
+    (mode : Mode) (verb target : CnLaw.Objects.ObjectId) : Option String := do
   guard (authority.mode = mode)
   let [address] := authority.items.filterMap fun (address, item) => do
     let .governed [clause] := item | none
     guard (clause.conditions.isEmpty && clause.restrictions.isEmpty)
     guard (clause.actionScope.values.all (·.binding.isNone))
-    let [action] := clause.actions | none
-    let [value] := clause.target.values.filterMap (·.binding) | none
-    guard (ClauseAlternative.project? action = some verb)
-    guard (ClauseAlternative.project? value = some target)
+    guard (clause.actions == [verb])
+    let [frame] := clause.sourceFrames | none
+    guard (frame.predicate == some verb)
+    let [value] ← frame.memberBindingsAt? .obj | none
+    guard (value.value == some target)
+    let [selected] := clause.target.values.filterMap (·.binding) | none
+    guard (selected.identity == some target &&
+      selected.declaration == some value.declaration && selected.referent == value.referent &&
+      selected.meaning == value.meaning)
     return address
     | none
   return address
@@ -352,7 +356,13 @@ private def SourceArgumentBinding.matchesSelectedAt (argument : SourceArgumentBi
     (tree : ClauseTree Component) (itemPath : GornAddress)
     (selected : RoseTree (SelectedNode SourcePayloadBinding)) : Bool :=
   let bindings := argument.bindings ++ (argument.adposition.bind Prod.snd).toList
-  bindings.all fun binding => binding.matchesSelectedAt tree itemPath selected
+  let matchesBinding := fun binding => binding.matchesSelectedAt tree itemPath selected
+  bindings.all matchesBinding && argument.nominalFrames.all fun frame =>
+    frame.attachments.all fun edge =>
+      matchesBinding edge.governed.optionalObject &&
+        match edge.facet with
+        | .bound binding => matchesBinding binding
+        | .predication interpretation => interpretation.all matchesBinding
 
 /-- Keep native syntactic core arguments. A true oblique theme/patient
 requires an independently typed semantic role on its actual adposition;

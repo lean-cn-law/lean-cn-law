@@ -242,21 +242,42 @@ def ClauseTree.nominalScopeMarker? (part : ClauseTree Component) :
   return binding
 
 private def SourceNominalFrame.uniqueIdentities (frame : SourceNominalFrame) : Bool :=
-  let ids := frame.headBinding.value :: (frame.attachments.filterMap fun edge =>
+  let ids := (frame.headBinding.source, frame.headBinding.value) :: (frame.attachments.filterMap fun edge =>
     if edge.role == .det then none else
       match edge.facet with
-      | .bound modifier => modifier.value
+      | .bound modifier => modifier.value.map (fun value => (edge.governed.source, value))
       | .predication _ => none)
   ids.eraseDups.length == ids.length
+
+/-- A grammatical nominal can denote a category without supplying an
+object identity. Keep its real binding through the same attachment walk. -/
+private structure NominalMember where
+  source : GornAddress
+  headBinding : SourceBinding (Option ObjectId)
+  attachments : List SourceNominalAttachment
+
+private def NominalMember.rebase (member : NominalMember) (origin : GornAddress) : NominalMember :=
+  ⟨origin * member.source, member.headBinding.rebase origin,
+    member.attachments.map (·.rebase origin)⟩
+
+/-- Attach each resolved modifier to its actual head and keep the modifier's
+internal edges at their own governed occurrences. -/
+private def attachNominalFrames (head : SourceBinding ObjectId)
+    (index : Nat) (role : UD.DepRel) (members : List NominalMember) :
+    List SourceNominalAttachment :=
+  let origin : GornAddress := ⟨[index]⟩
+  members.flatMap fun member =>
+    let frame := member.rebase origin
+    ⟨origin, role, head, .bound frame.headBinding⟩ :: frame.attachments
 
 /-- The shared native attachment graph is the sole authority for
 distributing independently bound nominal modifiers. Both direct and nested
 coordination supply their real head occurrences and actual modifier indices. -/
 private def ClauseTree.distributeNominalModifiers?
     (current : ClauseTree Component)
-    (children : List (ClauseTree Component × (Unit → Option (List SourceNominalFrame))))
-    (heads : List SourceNominalFrame) (indices : List Nat) :
-    Option (List SourceNominalFrame) := do
+    (children : List (ClauseTree Component × (Unit → Option (List NominalMember))))
+    (heads : List NominalMember) (indices : List Nat) :
+    Option (List NominalMember) := do
   if indices.isEmpty then return heads
   let view ← current.layout.tree? (current.components.map (·.text))
   let graph := view.sharedAdjunctAttachments
@@ -275,30 +296,28 @@ private def ClauseTree.distributeNominalModifiers?
     let modifiers ← facets ()
     guard (!modifiers.isEmpty)
     result ← result.mapM fun head => do
-      let mut attachments := head.attachments
-      for modifier in modifiers do
-        let frame := modifier.rebase ⟨[index]⟩
-        attachments := attachments ++
-          [⟨⟨[index]⟩, role, head.headBinding, .bound frame.headBinding.optionalObject⟩] ++ frame.attachments
-      let extended := { head with attachments }
-      guard extended.uniqueIdentities
+      let governed ← head.headBinding.object?
+      let extended := { head with attachments :=
+        head.attachments ++ attachNominalFrames governed index role modifiers }
+      guard (⟨extended.source, governed, extended.attachments⟩ : SourceNominalFrame).uniqueIdentities
       return extended
   return result
 
 /-- Resolve the same native conjuncts, local named bindings and explicit
 attachment geometry for a nominal or its modifier. A coordinated modifier
 contributes one edge per actual member, all owned by its governing head. -/
-def ClauseTree.nominalFrames (part : ClauseTree Component) :
-    Option (List SourceNominalFrame) :=
-  (part.fold fun label (children : List (ClauseTree Component × (Unit → Option (List SourceNominalFrame)))) =>
+private def ClauseTree.nominalMembersWithAttachments (part : ClauseTree Component) :
+    Option (List NominalMember) :=
+  (part.fold fun label (children : List (ClauseTree Component × (Unit → Option (List NominalMember)))) =>
     let current : ClauseTree Component := RoseTree.node label (children.map Prod.fst)
     -- Only visit the actual nominal head, its qualifiers or coordinated
     -- members. Unrelated embedded clauses are not evaluated as nominals.
-    let frames : Unit → Option (List SourceNominalFrame) := fun _ => do
-      let direct := (sourceBindingOf ⟨[]⟩ label).bind SourceBinding.object?
+    let frames : Unit → Option (List NominalMember) := fun _ => do
+      let direct := (sourceBindingOf ⟨[]⟩ label).filter (fun binding =>
+        binding.value.isSome || binding.referent.isSome)
       if let some binding := direct then
         guard children.isEmpty
-        guard (label.cat.conditionInput.isNone || label.cat.conditionObject == some binding.value)
+        guard (label.cat.conditionInput.isNone || binding.value.isSome && label.cat.conditionObject == binding.value)
         return [⟨⟨[]⟩, binding, []⟩]
       -- Grouping expresses the conditions on a nominal, not its head geometry.
       guard (label.cat.conditionInput.isNone && label.cat.objectBindings.isEmpty)
@@ -319,7 +338,8 @@ def ClauseTree.nominalFrames (part : ClauseTree Component) :
       let some (headNode, headValues) := children[headIndex]? | none
       -- A directly selected typed head is still that occurrence even
       -- if that very leaf supplies an independent condition.
-      let heads : List SourceNominalFrame ← match (sourceBindingOf ⟨[headIndex]⟩ headNode.value).bind SourceBinding.object? with
+      let heads : List NominalMember ← match (sourceBindingOf ⟨[headIndex]⟩ headNode.value).filter
+          (fun binding => binding.value.isSome || binding.referent.isSome) with
         | some binding => some [⟨⟨[headIndex]⟩, binding, []⟩]
         | none => do
           let values ← headValues ()
@@ -335,6 +355,12 @@ def ClauseTree.nominalFrames (part : ClauseTree Component) :
             none else some index
         return ← current.distributeNominalModifiers? children heads modifiers
       let [head] := heads | none
+      let some governed := head.headBinding.object? | do
+        guard (children.zipIdx.all fun ((child, _), index) =>
+          index == headIndex || (child.children.isEmpty && child.value.cat.payloads.isEmpty &&
+            child.value.cat.fields.isEmpty &&
+            [some (.lex .PART), some (.lex .PUNCT)].contains child.value.cat.linguistic))
+        return [⟨⟨[]⟩, head.headBinding, []⟩]
       let mut attachments := head.attachments
       for ((child, facets), index) in children.zipIdx do
         if index == headIndex then continue
@@ -355,14 +381,11 @@ def ClauseTree.nominalFrames (part : ClauseTree Component) :
             (fun role => [UD.DepRel.nsubj, .csubj, .obj, .iobj, .obl, .ccomp, .xcomp, .advcl].contains role))
         if predicative then
           let some role := child.value.cat.dependency | none
-          attachments := attachments ++ [⟨⟨[index]⟩, role, head.headBinding, .predication meaning⟩]
+          attachments := attachments ++ [⟨⟨[index]⟩, role, governed, .predication meaning⟩]
         else if modifier && !onlyMeaning then
           let some role := child.value.cat.dependency | none
           let members ← facets ()
-          for member in members do
-            let frame := member.rebase ⟨[index]⟩
-            attachments := attachments ++
-              [⟨⟨[index]⟩, role, head.headBinding, .bound frame.headBinding.optionalObject⟩] ++ frame.attachments
+          attachments := attachments ++ attachNominalFrames governed index role members
         else if !determiner && !modifier then
           guard (child.subtrees.all (fun item => item.value.cat.objectBindings.isEmpty &&
             item.value.cat.objectReferent.isNone))
@@ -371,12 +394,18 @@ def ClauseTree.nominalFrames (part : ClauseTree Component) :
             let role ← match child.value.cat.dependency with
               | some role => some role
               | none => if scopeMarker.isSome then some .det else none
-            let edge : SourceNominalAttachment := ⟨⟨[index]⟩, role, head.headBinding, .bound binding⟩
+            let edge : SourceNominalAttachment := ⟨⟨[index]⟩, role, governed, .bound binding⟩
             unless attachments.contains edge do attachments := attachments ++ [edge]
-      let frame : SourceNominalFrame := ⟨⟨[]⟩, head.headBinding, attachments⟩
-      guard frame.uniqueIdentities
-      return [frame]
+      guard (⟨⟨[]⟩, governed, attachments⟩ : SourceNominalFrame).uniqueIdentities
+      return [⟨⟨[]⟩, head.headBinding, attachments⟩]
     (current, frames)).2 ()
+
+/-- Project object-keyed frames from the same nominal traversal that
+keeps category references on their actual modifier occurrences. -/
+def ClauseTree.nominalFrames (part : ClauseTree Component) : Option (List SourceNominalFrame) := do
+  let members ← part.nominalMembersWithAttachments
+  members.mapM fun member => do
+    return ⟨member.source, ← member.headBinding.object?, member.attachments⟩
 
 private def ClauseTree.localNominalFrame? (part : ClauseTree Component) : Option SourceNominalFrame := do
   let [frame] ← part.nominalFrames | none

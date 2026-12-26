@@ -89,9 +89,9 @@ formalized_article article99
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜审查和决定地方的经济建设、文化建设和公共事业建设的计划
         | VERB as planningActs  -- AI 层级原文：动词短语｜审查和决定
-          | VERB "审查" => model review := powers.examinePlan.id => { explanation := "审查地方建设计划。" }
+          | VERB "审查" => model review := powers.examinePlan => { explanation := "审查地方建设计划。" }
           | CCONJ "和"
-          | VERB "决定" .conj => model decide := powers.decideRegion.id => { explanation := "决定的对象在此为计划。" }
+          | VERB "决定" .conj => model decide := powers.decideRegion => { explanation := "决定的对象在此为计划。" }
         | NOUN  -- AI 层级原文：名词短语｜地方的经济建设、文化建设和公共事业建设的计划
           | NOUN "地方的" .nmod => model level := powerOrgans.localLevel => { explanation := "三项建设的地方范围。" }
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜经济建设、文化建设和公共事业建设的
@@ -133,16 +133,16 @@ formalized_article article99
             { explanation := "行权主体不是常委会。" }
     | VERB  -- AI 层级原文：动词短语｜审查和批准本行政区域内的国民经济和社会发展计划、预算以及它们的执行情况的报告
       | VERB as reviewActs  -- AI 层级原文：动词短语｜审查和批准
-        | VERB "审查" => model examine := powers.examinePlan.id => { explanation := "与批准分别取证。" }
+        | VERB "审查" => model examine := powers.examinePlan => { explanation := "与批准分别取证。" }
         | CCONJ "和"
-        | VERB "批准" .conj => model approve := powers.approvePlan.id => { explanation := "不能用第一款的决定替代。" }
+        | VERB "批准" .conj => model approve := powers.approvePlan => { explanation := "不能用第一款的决定替代。" }
       | NOUN  -- AI 层级原文：名词短语｜本行政区域内的国民经济和社会发展计划、预算以及它们的执行情况的报告
         | NOUN "本行政区域内的" .nmod =>
             model area := localGuarantee.area =>
               { explanation := "范围包括相应执行情况报告。" }
         | NOUN  -- AI 层级原文：名词短语｜国民经济和社会发展计划、预算以及它们的执行情况的报告
           | NOUN as instruments  -- AI 层级原文：名词短语｜国民经济和社会发展计划、预算
-            | NOUN "国民经济和社会发展计划" => model plan := powers.plan.id => { explanation := "此处是本区域的计划。" }
+            | NOUN "国民经济和社会发展计划" => model plan := powers.plan => { explanation := "此处是本区域的计划。" }
             | PUNCT "、"
             | NOUN "预算" .conj =>
                 model budget : ObjectId := ⟨"cn.subject.localBudget"⟩ =>
@@ -171,9 +171,9 @@ formalized_article article99
       | VERB "有权" => model modality := (.power : NKind) => { explanation := "授权不等于已经改变或者撤销。" }
       | VERB  -- AI 层级原文：动词短语｜改变或者撤销本级人民代表大会常务委员会不适当的决定
         | VERB as remedies  -- AI 层级原文：动词短语｜改变或者撤销
-          | VERB "改变" => model change := powers.changeBinding.id => { explanation := "针对该决定。" }
+          | VERB "改变" => model change := powers.changeBinding => { explanation := "针对该决定。" }
           | CCONJ "或者" => model choice : ObjectId := ⟨"logic.or"⟩ => { explanation := "两种职权可分别查询。" }
-          | VERB "撤销" .conj => model revoke := powers.revokeBinding.id => { explanation := "无需同时改变。" }
+          | VERB "撤销" .conj => model revoke := powers.revokeBinding => { explanation := "无需同时改变。" }
         | NOUN  -- AI 层级原文：名词短语｜本级人民代表大会常务委员会不适当的决定
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜本级人民代表大会常务委员会
             | NOUN "本级" =>

@@ -200,7 +200,7 @@ formalized_article article100
         | NOUN "常务委员会" =>
             use_term localStanding.localCommitteeTerm as recipient =>
               { explanation := "须核上级而非制定方的常委会。" }
-      | VERB "批准" => model approval := powers.approvePlan.id => { explanation := "批准不能由备案代替。" }
+      | VERB "批准" => model approval := powers.approvePlan => { explanation := "批准不能由备案代替。" }
       | ADP "后" => model after : ObjectId := ⟨"relation.time.after"⟩ => { explanation := "施行在批准之后。" }
       | VERB "施行" =>
           model implement : ObjectId := ⟨"cn.action.bringIntoEffect"⟩ =>

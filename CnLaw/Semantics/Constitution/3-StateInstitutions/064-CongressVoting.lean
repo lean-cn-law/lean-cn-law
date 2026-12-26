@@ -317,7 +317,7 @@ open CnLaw.EffectVerification
 
 -- Only the first item supplies this action on this object. Duplicating the
 -- grant, adding a condition or selecting oversight must not pass this check.
-#guard amendment.amendmentPower.id == ⟨"cn.action.amendConstitution"⟩
+#guard amendment.amendmentPower == ⟨"cn.action.amendConstitution"⟩
 #guard (powers.modelAt .amended2018).any fun law =>
   let a := law.expected
   let find := fun items => { a with items }.simpleGrant? .power amendment.amendmentPower amendment.constitution
@@ -325,7 +325,7 @@ open CnLaw.EffectVerification
   | (address, .governed [clause]) :: _ =>
     find a.items == some "（一）" && (find (a.items ++ a.items)).isNone &&
     (find [(address, .governed [{ clause with conditions := [clause.target] }])]).isNone &&
-    (find [(address, .governed [{ clause with actions := [.inl powers.oversight] }])]).isNone &&
+    (find [(address, .governed [{ clause with actions := [powers.oversight] }])]).isNone &&
     (a.simpleGrant? .power amendment.amendmentPower motion64).isNone &&
     (a.simpleGrant? .right amendment.amendmentPower amendment.constitution).isNone
   | _ => false

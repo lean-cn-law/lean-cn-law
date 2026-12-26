@@ -10,14 +10,12 @@ open CnLaw.Objects CnLaw.Authorization CnLaw.Organization
 their own sources. The dated query is repeated at the actual exercise, so a
 chain established earlier cannot be reused beyond the source window. -/
 def RetainedSentenceBinding.directPowerAt
-    {Verb Target Action Detail Open Instant Order Holder Matter : Type}
-    [DecidableEq Verb] [DecidableEq Target]
-    [ClauseAlternative Verb Action] [ClauseAlternative Target Detail]
-    (binding : RetainedSentenceBinding (NumberedAuthority NKind Action Detail Open))
+    {Open Instant Order Holder Matter : Type}
+    (binding : RetainedSentenceBinding (NumberedAuthority NKind ObjectId SourcePayloadBinding Open))
     (origin : Origin Order Holder)
     (window : LawSource.Provision → Option TemporalValidity.ProvisionWindow)
     (clock : TemporalValidity.EditionClock Instant) (now : Instant)
-    (verb : Verb) (target : Target)
+    (verb target : ObjectId)
     (withinScope : Instant → Matter → FactStatus) :
     Option (String × Chain Instant Order Holder ObjectId Matter) := do
   let resolve := fun t => binding.queryUseAt

@@ -110,6 +110,22 @@ private def sharedNominalFixture
 #guard (sharedNominalFixture .unresolved).nominalFrames.isNone
 #guard [1, 2, 3, 4].all fun fault => (sharedNominalFixture .distributive fault).nominalFrames.isNone
 
+-- The same institution can qualify both offices within a containing
+-- nominal. Keep their separate governed occurrences when rebasing.
+#guard
+  let group := (sharedNominalFixture .distributive).withDependency .nmod
+  let offices := PhraseStructure.Tree.adjoin group.value.cat group.children
+  let candidate : ClauseTree CnLaw.LegalModel.ReviewTypeBinding :=
+    (ClauseTree.writtenToken .NOUN "candidate").withObjectBinding
+      (some (`candidate, ⟨"candidate"⟩))
+  (ClauseTree.nativePhrase .NOUN .projection [offices, candidate]).nominalFrames.any fun frames =>
+    match frames with
+    | [frame] => frame.qualifications.map (fun edge =>
+        (edge.governed.source.toList, edge.modifier.source.toList)) ==
+        [([1], [0, 1, 0]), ([0, 1, 0], [0, 0, 0]),
+         ([1], [0, 1, 2]), ([0, 1, 2], [0, 0, 0])]
+    | _ => false
+
 -- The numbered reader uses the original source head and modifier, not role
 -- tags in a projected operand type. The same selected ObjectIds cannot
 -- authorize a collective reading, wrong attachment or incomplete selection.

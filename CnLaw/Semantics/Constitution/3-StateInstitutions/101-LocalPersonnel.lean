@@ -35,7 +35,7 @@ formalized_article article101
             { explanation := "各级人大只对应本级职位。" }
       | VERB as actions  -- AI 层级原文：动词短语｜选举并且有权罢免
         | VERB "选举" =>
-            model elect := powers.electPresident.id =>
+            model elect := powers.electPresident =>
               { explanation := "复用选举动作，不沿用全国人大或国家主席职位。" }
         | CCONJ "并且"
         | VERB "有权罢免" .conj =>
@@ -138,7 +138,7 @@ formalized_article article101
                 model supervisionCommission := stateOrganAccountability.supervisionCommission =>
                   { explanation := "地方监察委员会，不引用中央机关身份。" }
           | NOUN "主任" =>
-              model supervisionDirectorOffice := powers.supervisionDirectorOffice.id =>
+              model supervisionDirectorOffice := powers.supervisionDirectorOffice =>
                 { explanation := "职位由本级监察委员会限定。" }
         | PUNCT "、" retained_from .amended2018
         | NOUN model justice := (courtLevel, court, courtPresidentOffice)  -- AI 层级原文：名词短语｜本级人民法院院长
@@ -148,7 +148,7 @@ formalized_article article101
                 model court := stateOrganAccountability.court =>
                   { explanation := "地方人民法院，不引用中央机关身份。" }
           | NOUN "院长" =>
-              model courtPresidentOffice := powers.courtPresidentOffice.id =>
+              model courtPresidentOffice := powers.courtPresidentOffice =>
                 { explanation := "职位由本级人民法院限定。" }
         | CCONJ "和", { explanation := "法院院长与检察长均受选举和罢免支配。", value := .term executiveHeads.actions }
         | NOUN .conj model prosecution := (procuratorateLevel, procuratorate, procuratorGeneralOffice)
@@ -159,7 +159,7 @@ formalized_article article101
                 model procuratorate := stateOrganAccountability.procuratorate =>
                   { explanation := "地方人民检察院，不引用中央机关身份。" }
           | NOUN "检察长" =>
-              model procuratorGeneralOffice := powers.procuratorGeneralOffice.id =>
+              model procuratorGeneralOffice := powers.procuratorGeneralOffice =>
                 { explanation := "职位由本级人民检察院限定。" }
     | PUNCT "。"
 
@@ -175,7 +175,7 @@ formalized_article article101
             model institution := stateOrganAccountability.procuratorate =>
               { explanation := "不及法院或监察委员会。" }
         | NOUN "检察长" =>
-            model position := powers.procuratorGeneralOffice.id =>
+            model position := powers.procuratorGeneralOffice =>
               { explanation := "本级报批对象的职位。" }
     | PUNCT "，"
     | VERB  -- AI 层级原文：动词短语｜须报上级人民检察院检察长提请该级人民代表大会常务委员会批准
@@ -199,7 +199,7 @@ formalized_article article101
           | NOUN "常务委员会" =>
               use_term localStanding.localCommitteeTerm as committee =>
                 { explanation := "由该级常委会批准。" }
-        | VERB "批准" => model approve := powers.approvePlan.id => { explanation := "批准须有独立证据。" }
+        | VERB "批准" => model approve := powers.approvePlan => { explanation := "批准须有独立证据。" }
       , { formalization := fun node =>
           model procedureAt :=
             (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) event act institution position

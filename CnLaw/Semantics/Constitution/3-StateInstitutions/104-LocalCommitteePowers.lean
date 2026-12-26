@@ -102,7 +102,7 @@ formalized_article article104
             some (rescind, inappropriate)
           else none)
       | VERB  -- AI 层级原文：动词短语｜撤销本级人民政府的不适当的决定和命令
-        | VERB "撤销" => model revoke := powers.revokeBinding.id => { explanation := "撤销本级政府的决定和命令。" }
+        | VERB "撤销" => model revoke := powers.revokeBinding => { explanation := "撤销本级政府的决定和命令。" }
         | NOUN  -- AI 层级原文：名词短语｜本级人民政府的不适当的决定和命令
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜本级人民政府的
             | NOUN "本级" => model sameLevel := executiveHeads.same => { explanation := "限定政府。" }
@@ -121,7 +121,7 @@ formalized_article article104
                   { explanation := "不能换成下一级人大决议。" }
       | PUNCT "；"
       | VERB .conj  -- AI 层级原文：动词短语｜撤销下一级人民代表大会的不适当的决议
-        | VERB "撤销" => model rescind := powers.revokeBinding.id => { explanation := "限下一级人大决议。" }
+        | VERB "撤销" => model rescind := powers.revokeBinding => { explanation := "限下一级人大决议。" }
         | NOUN  -- AI 层级原文：名词短语｜下一级人民代表大会的不适当的决议
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜下一级人民代表大会的
             | NOUN "下一级" => model lower := localElection.immediatelyBelow => { explanation := "不及所有下级。" }

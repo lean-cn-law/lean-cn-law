@@ -45,7 +45,7 @@ formalized_article article94
           model answer := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.responsibility =>
             { explanation := "只沿用负责行为，不引入第六十九条的报告义务。" }
       , { formalization := fun node =>
-          model duty : (NKind × ObjectId × ClauseKey `office × ObjectId × List ObjectId) :=
+          model duty : (NKind × ObjectId × ObjectId × ObjectId × List ObjectId) :=
             (.duty, accountability.commission, accountability.chair, accountability.answer, accountability.recipients) =>
           model performanceAt :=
             (fun (facts : CnLaw.Syntax.RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) recipient matter =>
@@ -53,7 +53,7 @@ formalized_article article94
               | (_, commission, chair, answer, recipients) =>
                 if recipients.contains recipient then
                   facts.answer answer [(⟨"role.institution"⟩, commission),
-                    (⟨"role.office"⟩, chair.id), (⟨"role.recipient"⟩, recipient),
+                    (⟨"role.office"⟩, chair), (⟨"role.recipient"⟩, recipient),
                     (⟨"role.matter"⟩, matter)]
                 else none) => node }
     | PUNCT "。"
@@ -91,13 +91,13 @@ open CnLaw.Semantics.Constitution.CongressStatus (standing)
       ⟨matter, [], [⟨matter, action, answer, ⟨fun d => d == 20201201⟩, .recorded reading.source⟩]⟩⟩
   let query := fun rows =>
     accountability.performanceAt ⟨20201201, [⟨accountability.answer, [reading], []⟩], rows, fun _ _ => true⟩
-  let chair := composition.chairSeat.1.id
+  let chair := composition.chairSeat.1
   let yes := observe chair npc accountability.answer true
   let no := observe chair committee accountability.answer false
   query [yes, no] npc matter == some true &&
     query [yes, no] committee matter == some false &&
     query [yes] committee matter == none &&
     query [yes] npc ⟨"test.other"⟩ == none &&
-    query [observe composition.viceSeat.1.id npc accountability.answer true] npc matter == none &&
+    query [observe composition.viceSeat.1 npc accountability.answer true] npc matter == none &&
     query [observe chair npc ⟨"cn.constitution.art69.report"⟩ true] npc matter == none
 CNLAW-END-TESTS -/
