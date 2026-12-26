@@ -650,4 +650,548 @@ theorem art42_receipt_effectiveness_and_retraction :
        .negated, .negated, .negated, .negated⟩ = ⟨.negated, .established⟩ := by
   decide
 
+/-! ## 第43条：45日审理期限、15日延期、逾期起诉与部分事实清楚先行裁决 -/
+
+/-- 第43条审理期限与部分先行裁决外部事实输入（补充既有 `LaborArbitration.Period` 基线登记，供全法 NormVerify 核验）。 -/
+@[legal_model] structure Art43TrialPeriodFacts where
+  elapsedDays : Option Nat
+  extensionRequested : FactStatus
+  caseComplex : FactStatus
+  directorApproved : FactStatus
+  writtenNoticeSent : FactStatus
+  extensionDays : Option Nat
+  awardMade : FactStatus
+  partFactsClear : FactStatus
+  deriving DecidableEq, Repr
+
+/-- 第43条第1、2款：合法延期上限15日（总审限45+e≤60日）、逾期未裁可向法院起诉，以及部分事实清楚可先行裁决。 -/
+@[legal_model] def art43TrialPeriodAndPartialAward :
+    LegalModel (Art43TrialPeriodFacts → FactStatus × FactStatus × FactStatus) :=
+  LegalModel.literal
+    (laborDisputeArbitrationFamily.source .enacted2007 (.ordinary 43) "1"
+      "仲裁庭裁决劳动争议案件，应当自劳动争议仲裁委员会受理仲裁申请之日起四十五日内结束。案情复杂需要延期的，经劳动争议仲裁委员会主任批准，可以延期并书面通知当事人，但是延长期限不得超过十五日。逾期未作出仲裁裁决的，当事人可以就该劳动争议事项向人民法院提起诉讼。")
+    "审理期限为受理起45日；经主任批准并书面通知可延期不超过15日；逾期未作出裁决的当事人可起诉；部分事实清楚可先行裁决。"
+    "第43条覆盖登记仍保留于既有 `baseline.json`（`LaborArbitration.Period`），本模型补全第2款先行裁决与全法 NormVerify 绑定。"
+    (methods := [.literal, .systematic])
+    (supporting := [
+      .related (laborDisputeArbitrationFamily.source .enacted2007 (.ordinary 43) "2"
+        "仲裁庭裁决劳动争议案件时，其中一部分事实已经清楚，可以就该部分先行裁决。") "第43条第2款"
+    ])
+    (externalFacts := ["自受理起已过自然日数、是否申请延期及案情复杂/主任批准/书面通知/延长日数、是否已作裁决及部分事实是否清楚。"])
+    (fun f =>
+      let extDaysOk : FactStatus := match f.extensionDays with
+        | some e => FactStatus.ofBool (decide (1 ≤ e ∧ e ≤ 15))
+        | none => .undetermined
+      let extValid : FactStatus :=
+        FactStatus.all [f.caseComplex, f.directorApproved, f.writtenNoticeSent, extDaysOk]
+      let cap : Option Nat := match f.extensionRequested with
+        | .negated => some 45
+        | .established =>
+          if extValid = .established then
+            match f.extensionDays with
+            | some e => some (45 + e)
+            | none => none
+          else none
+        | .undetermined => none
+      let overdue : FactStatus := match f.elapsedDays, cap with
+        | some d, some c => FactStatus.ofBool (decide (c < d))
+        | _, _ => .undetermined
+      let maySue : FactStatus := (negateStatus f.awardMade).and overdue
+      (extValid, maySue, f.partFactsClear))
+
+/-- 第43条全称三态与边界刻画：延期合法性充要条件、45/46日与60/61日逾期起诉临界、部分先行裁决等价及缺证未决。 -/
+theorem art43_period_extension_and_partial_award_iff (f : Art43TrialPeriodFacts) :
+    ((art43TrialPeriodAndPartialAward.expected f).1 = .established ↔
+      f.caseComplex = .established ∧ f.directorApproved = .established ∧
+      f.writtenNoticeSent = .established ∧ ∃ e, f.extensionDays = some e ∧ 1 ≤ e ∧ e ≤ 15) ∧
+    (art43TrialPeriodAndPartialAward.expected f).2.2 = f.partFactsClear ∧
+    (art43TrialPeriodAndPartialAward.expected
+      ⟨some 45, .negated, .negated, .negated, .negated, none, .negated, .established⟩).2.1 = .negated ∧
+    (art43TrialPeriodAndPartialAward.expected
+      ⟨some 46, .negated, .negated, .negated, .negated, none, .negated, .established⟩).2.1 = .established ∧
+    (art43TrialPeriodAndPartialAward.expected
+      ⟨some 60, .established, .established, .established, .established, some 15, .negated, .negated⟩).2.1 = .negated ∧
+    (art43TrialPeriodAndPartialAward.expected
+      ⟨some 61, .established, .established, .established, .established, some 15, .negated, .negated⟩).2.1 = .established ∧
+    (art43TrialPeriodAndPartialAward.expected
+      ⟨some 50, .established, .established, .established, .established, some 16, .negated, .negated⟩).1 = .negated ∧
+    (art43TrialPeriodAndPartialAward.expected
+      ⟨none, .negated, .negated, .negated, .negated, none, .negated, .undetermined⟩).2.1 = .undetermined := by
+  refine ⟨?_, rfl, by decide, by decide, by decide, by decide, by decide, by decide⟩
+  cases f with
+  | mk el er cc da wn ed am pc =>
+    cases ed with
+    | none =>
+      simp [art43TrialPeriodAndPartialAward, LegalModel.literal, FactStatus.all_eq_established_iff]
+    | some e =>
+      by_cases h1 : 1 ≤ e <;> by_cases h2 : e ≤ 15 <;>
+        simp [art43TrialPeriodAndPartialAward, LegalModel.literal, h1, h2, FactStatus.ofBool,
+          FactStatus.all_eq_established_iff]
+
+/-! ## 逐条原文—规则机器核验（NormVerify）投影与逐字词项映射 -/
+
+/-- 本模块覆盖条款在逐条原文—规则机器核验中的类型化条款标签。 -/
+@[legal_model, legal_non_action] inductive HearingProcedureNormClause where
+  | art35p1n1
+  | art35p1n2
+  | art35p1n3
+  | art36p1
+  | art36p2
+  | art37p1n1
+  | art37p1n2
+  | art37p2n1
+  | art37p2n2
+  | art38p1n1
+  | art38p1n2
+  | art40p1n1
+  | art40p1n2
+  | art40p1n3
+  | art40p2
+  | art41p1n1
+  | art41p1n2
+  | art42p1
+  | art42p2
+  | art42p3n1
+  | art42p3n2
+  | art42p3n3
+  | art42p4
+  | art43p1n1
+  | art43p1n2
+  | art43p1n3
+  | art43p2
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt35p1n1Model : LegalModel (List HearingProcedureNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 35) "1" "仲裁庭应当在开庭五日前，将开庭日期、地点书面通知双方当事人。").literalModel
+    "第35条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第35条第1款该项抽取记录。"
+    [.art35p1n1]
+
+@[legal_model] def nvArt35p1n1Map : LegalModel.EnumerationMapping nvArt35p1n1Model :=
+  nvArt35p1n1Model.mapSingleExplicit "仲裁庭应当在开庭五日前，将开庭日期、地点书面通知双方当事人" [.art35p1n1]
+
+@[norm_projection] def nvArt35p1n1Projection : LegalModel.EnumerationProjection nvArt35p1n1Model :=
+  nvArt35p1n1Map.statement .duty "仲裁庭"
+    (decode := nvArt35p1n1Map.decodeExact "将开庭日期、地点书面通知双方当事人" "仲裁庭应当在开庭五日前，将开庭日期、地点书面通知双方当事人")
+    (proceduralTiming := some "开庭五日前")
+    (quantityConstraint := some "五日")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt35p1n2Model : LegalModel (List HearingProcedureNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 35) "1" "当事人有正当理由的，可以在开庭三日前请求延期开庭。").literalModel
+    "第35条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第35条第1款该项抽取记录。"
+    [.art35p1n2]
+
+@[legal_model] def nvArt35p1n2Map : LegalModel.EnumerationMapping nvArt35p1n2Model :=
+  nvArt35p1n2Model.mapSingleExplicit "当事人有正当理由的，可以在开庭三日前请求延期开庭" [.art35p1n2]
+
+@[norm_projection] def nvArt35p1n2Projection : LegalModel.EnumerationProjection nvArt35p1n2Model :=
+  nvArt35p1n2Map.statement .permission "当事人"
+    (decode := nvArt35p1n2Map.decodeExact "可以请求延期开庭" "当事人有正当理由的，可以在开庭三日前请求延期开庭")
+    (prerequisites := ["有正当理由"])
+    (proceduralTiming := some "开庭三日前")
+    (quantityConstraint := some "三日")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt35p1n3Model : LegalModel (List HearingProcedureNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 35) "1" "是否延期，由劳动争议仲裁委员会决定。").literalModel
+    "第35条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第35条第1款该项抽取记录。"
+    [.art35p1n3]
+
+@[legal_model] def nvArt35p1n3Map : LegalModel.EnumerationMapping nvArt35p1n3Model :=
+  nvArt35p1n3Model.mapSingleExplicit "是否延期，由劳动争议仲裁委员会决定" [.art35p1n3]
+
+@[norm_projection] def nvArt35p1n3Projection : LegalModel.EnumerationProjection nvArt35p1n3Model :=
+  nvArt35p1n3Map.statement .authority "劳动争议仲裁委员会"
+    (decode := nvArt35p1n3Map.decodeExact "决定是否延期开庭" "是否延期，由劳动争议仲裁委员会决定")
+    (prerequisites := ["当事人请求延期开庭"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt36p1Model : LegalModel (List HearingProcedureNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 36) "1" "申请人收到书面通知，无正当理由拒不到庭或者未经仲裁庭同意中途退庭的，可以视为撤回仲裁申请。").literalModel
+    "第36条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第36条第1款该项抽取记录。"
+    [.art36p1]
+
+@[legal_model] def nvArt36p1Map : LegalModel.EnumerationMapping nvArt36p1Model :=
+  nvArt36p1Model.mapSingleExplicit "申请人收到书面通知，无正当理由拒不到庭或者未经仲裁庭同意中途退庭的，可以视为撤回仲裁申请" [.art36p1]
+
+@[norm_projection] def nvArt36p1Projection : LegalModel.EnumerationProjection nvArt36p1Model :=
+  nvArt36p1Map.statement .procedure "申请人"
+    (decode := nvArt36p1Map.decodeExact "可以视为撤回仲裁申请" "申请人收到书面通知，无正当理由拒不到庭或者未经仲裁庭同意中途退庭的，可以视为撤回仲裁申请")
+    (prerequisites := ["收到书面通知，无正当理由拒不到庭或者未经仲裁庭同意中途退庭"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt36p2Model : LegalModel (List HearingProcedureNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 36) "2" "被申请人收到书面通知，无正当理由拒不到庭或者未经仲裁庭同意中途退庭的，可以缺席裁决。").literalModel
+    "第36条第2款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第36条第2款该项抽取记录。"
+    [.art36p2]
+
+@[legal_model] def nvArt36p2Map : LegalModel.EnumerationMapping nvArt36p2Model :=
+  nvArt36p2Model.mapSingleExplicit "被申请人收到书面通知，无正当理由拒不到庭或者未经仲裁庭同意中途退庭的，可以缺席裁决" [.art36p2]
+
+@[norm_projection] def nvArt36p2Projection : LegalModel.EnumerationProjection nvArt36p2Model :=
+  nvArt36p2Map.statement .procedure "被申请人"
+    (decode := nvArt36p2Map.decodeExact "可以缺席裁决" "被申请人收到书面通知，无正当理由拒不到庭或者未经仲裁庭同意中途退庭的，可以缺席裁决")
+    (prerequisites := ["收到书面通知，无正当理由拒不到庭或者未经仲裁庭同意中途退庭"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt37p1n1Model : LegalModel (List HearingProcedureNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 37) "1" "仲裁庭对专门性问题认为需要鉴定的，可以交由当事人约定的鉴定机构鉴定").literalModel
+    "第37条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第37条第1款该项抽取记录。"
+    [.art37p1n1]
+
+@[legal_model] def nvArt37p1n1Map : LegalModel.EnumerationMapping nvArt37p1n1Model :=
+  nvArt37p1n1Model.mapSingleExplicit "仲裁庭对专门性问题认为需要鉴定的，可以交由当事人约定的鉴定机构鉴定" [.art37p1n1]
+
+@[norm_projection] def nvArt37p1n1Projection : LegalModel.EnumerationProjection nvArt37p1n1Model :=
+  nvArt37p1n1Map.statement .permission "仲裁庭"
+    (decode := nvArt37p1n1Map.decodeExact "将专门性问题交由当事人约定的鉴定机构鉴定" "仲裁庭对专门性问题认为需要鉴定的，可以交由当事人约定的鉴定机构鉴定")
+    (prerequisites := ["仲裁庭对专门性问题认为需要鉴定", "当事人约定了鉴定机构"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt37p1n2Model : LegalModel (List HearingProcedureNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 37) "1" "当事人没有约定或者无法达成约定的，由仲裁庭指定的鉴定机构鉴定。").literalModel
+    "第37条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第37条第1款该项抽取记录。"
+    [.art37p1n2]
+
+@[legal_model] def nvArt37p1n2Map : LegalModel.EnumerationMapping nvArt37p1n2Model :=
+  nvArt37p1n2Model.mapSingleExplicit "当事人没有约定或者无法达成约定的，由仲裁庭指定的鉴定机构鉴定" [.art37p1n2]
+
+@[norm_projection] def nvArt37p1n2Projection : LegalModel.EnumerationProjection nvArt37p1n2Model :=
+  nvArt37p1n2Map.statement .authority "仲裁庭"
+    (decode := nvArt37p1n2Map.decodeExact "指定鉴定机构进行鉴定" "当事人没有约定或者无法达成约定的，由仲裁庭指定的鉴定机构鉴定")
+    (prerequisites := ["当事人没有约定或者无法达成约定"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt37p2n1Model : LegalModel (List HearingProcedureNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 37) "2" "根据当事人的请求或者仲裁庭的要求，鉴定机构应当派鉴定人参加开庭。").literalModel
+    "第37条第2款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第37条第2款该项抽取记录。"
+    [.art37p2n1]
+
+@[legal_model] def nvArt37p2n1Map : LegalModel.EnumerationMapping nvArt37p2n1Model :=
+  nvArt37p2n1Model.mapSingleExplicit "根据当事人的请求或者仲裁庭的要求，鉴定机构应当派鉴定人参加开庭" [.art37p2n1]
+
+@[norm_projection] def nvArt37p2n1Projection : LegalModel.EnumerationProjection nvArt37p2n1Model :=
+  nvArt37p2n1Map.statement .duty "鉴定机构"
+    (decode := nvArt37p2n1Map.decodeExact "派鉴定人参加开庭" "根据当事人的请求或者仲裁庭的要求，鉴定机构应当派鉴定人参加开庭")
+    (prerequisites := ["根据当事人的请求或者仲裁庭的要求"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt37p2n2Model : LegalModel (List HearingProcedureNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 37) "2" "当事人经仲裁庭许可，可以向鉴定人提问。").literalModel
+    "第37条第2款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第37条第2款该项抽取记录。"
+    [.art37p2n2]
+
+@[legal_model] def nvArt37p2n2Map : LegalModel.EnumerationMapping nvArt37p2n2Model :=
+  nvArt37p2n2Model.mapSingleExplicit "当事人经仲裁庭许可，可以向鉴定人提问" [.art37p2n2]
+
+@[norm_projection] def nvArt37p2n2Projection : LegalModel.EnumerationProjection nvArt37p2n2Model :=
+  nvArt37p2n2Map.statement .permission "当事人"
+    (decode := nvArt37p2n2Map.decodeExact "向鉴定人提问" "当事人经仲裁庭许可，可以向鉴定人提问")
+    (prerequisites := ["经仲裁庭许可"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt38p1n1Model : LegalModel (List HearingProcedureNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 38) "1" "当事人在仲裁过程中有权进行质证和辩论。").literalModel
+    "第38条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第38条第1款该项抽取记录。"
+    [.art38p1n1]
+
+@[legal_model] def nvArt38p1n1Map : LegalModel.EnumerationMapping nvArt38p1n1Model :=
+  nvArt38p1n1Model.mapSingleExplicit "当事人在仲裁过程中有权进行质证和辩论" [.art38p1n1]
+
+@[norm_projection] def nvArt38p1n1Projection : LegalModel.EnumerationProjection nvArt38p1n1Model :=
+  nvArt38p1n1Map.statement .right "当事人"
+    (decode := nvArt38p1n1Map.decodeExact "进行质证和辩论" "当事人在仲裁过程中有权进行质证和辩论")
+    (prerequisites := ["在仲裁过程中"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt38p1n2Model : LegalModel (List HearingProcedureNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 38) "1" "质证和辩论终结时，首席仲裁员或者独任仲裁员应当征询当事人的最后意见。").literalModel
+    "第38条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第38条第1款该项抽取记录。"
+    [.art38p1n2]
+
+@[legal_model] def nvArt38p1n2Map : LegalModel.EnumerationMapping nvArt38p1n2Model :=
+  nvArt38p1n2Model.mapSingleExplicit "质证和辩论终结时，首席仲裁员或者独任仲裁员应当征询当事人的最后意见" [.art38p1n2]
+
+@[norm_projection] def nvArt38p1n2Projection : LegalModel.EnumerationProjection nvArt38p1n2Model :=
+  nvArt38p1n2Map.statement .duty "首席仲裁员或者独任仲裁员"
+    (decode := nvArt38p1n2Map.decodeExact "征询当事人的最后意见" "质证和辩论终结时，首席仲裁员或者独任仲裁员应当征询当事人的最后意见")
+    (prerequisites := ["质证和辩论终结时"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt40p1n1Model : LegalModel (List HearingProcedureNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 40) "1" "仲裁庭应当将开庭情况记入笔录。").literalModel
+    "第40条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第40条第1款该项抽取记录。"
+    [.art40p1n1]
+
+@[legal_model] def nvArt40p1n1Map : LegalModel.EnumerationMapping nvArt40p1n1Model :=
+  nvArt40p1n1Model.mapSingleExplicit "仲裁庭应当将开庭情况记入笔录" [.art40p1n1]
+
+@[norm_projection] def nvArt40p1n1Projection : LegalModel.EnumerationProjection nvArt40p1n1Model :=
+  nvArt40p1n1Map.statement .duty "仲裁庭"
+    (decode := nvArt40p1n1Map.decodeExact "将开庭情况记入笔录" "仲裁庭应当将开庭情况记入笔录")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt40p1n2Model : LegalModel (List HearingProcedureNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 40) "1" "当事人和其他仲裁参加人认为对自己陈述的记录有遗漏或者差错的，有权申请补正。").literalModel
+    "第40条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第40条第1款该项抽取记录。"
+    [.art40p1n2]
+
+@[legal_model] def nvArt40p1n2Map : LegalModel.EnumerationMapping nvArt40p1n2Model :=
+  nvArt40p1n2Model.mapSingleExplicit "当事人和其他仲裁参加人认为对自己陈述的记录有遗漏或者差错的，有权申请补正" [.art40p1n2]
+
+@[norm_projection] def nvArt40p1n2Projection : LegalModel.EnumerationProjection nvArt40p1n2Model :=
+  nvArt40p1n2Map.statement .right "当事人和其他仲裁参加人"
+    (decode := nvArt40p1n2Map.decodeExact "申请补正笔录" "当事人和其他仲裁参加人认为对自己陈述的记录有遗漏或者差错的，有权申请补正")
+    (prerequisites := ["认为对自己陈述的记录有遗漏或者差错"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt40p1n3Model : LegalModel (List HearingProcedureNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 40) "1" "如果不予补正，应当记录该申请。").literalModel
+    "第40条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第40条第1款该项抽取记录。"
+    [.art40p1n3]
+
+@[legal_model] def nvArt40p1n3Map : LegalModel.EnumerationMapping nvArt40p1n3Model :=
+  nvArt40p1n3Model.mapSingleExplicit "如果不予补正，应当记录该申请" [.art40p1n3]
+
+@[norm_projection] def nvArt40p1n3Projection : LegalModel.EnumerationProjection nvArt40p1n3Model :=
+  nvArt40p1n3Map.statement .duty "仲裁庭"
+    (decode := nvArt40p1n3Map.decodeExact "记录该申请" "如果不予补正，应当记录该申请")
+    (prerequisites := ["不予补正"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt40p2Model : LegalModel (List HearingProcedureNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 40) "2" "笔录由仲裁员、记录人员、当事人和其他仲裁参加人签名或者盖章。").literalModel
+    "第40条第2款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第40条第2款该项抽取记录。"
+    [.art40p2]
+
+@[legal_model] def nvArt40p2Map : LegalModel.EnumerationMapping nvArt40p2Model :=
+  nvArt40p2Model.mapSingleExplicit "笔录由仲裁员、记录人员、当事人和其他仲裁参加人签名或者盖章" [.art40p2]
+
+@[norm_projection] def nvArt40p2Projection : LegalModel.EnumerationProjection nvArt40p2Model :=
+  nvArt40p2Map.statement .duty "仲裁员、记录人员、当事人和其他仲裁参加人"
+    (decode := nvArt40p2Map.decodeExact "在笔录上签名或者盖章" "笔录由仲裁员、记录人员、当事人和其他仲裁参加人签名或者盖章")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt41p1n1Model : LegalModel (List HearingProcedureNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 41) "1" "当事人申请劳动争议仲裁后，可以自行和解。").literalModel
+    "第41条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第41条第1款该项抽取记录。"
+    [.art41p1n1]
+
+@[legal_model] def nvArt41p1n1Map : LegalModel.EnumerationMapping nvArt41p1n1Model :=
+  nvArt41p1n1Model.mapSingleExplicit "当事人申请劳动争议仲裁后，可以自行和解" [.art41p1n1]
+
+@[norm_projection] def nvArt41p1n1Projection : LegalModel.EnumerationProjection nvArt41p1n1Model :=
+  nvArt41p1n1Map.statement .permission "当事人"
+    (decode := nvArt41p1n1Map.decodeExact "自行和解" "当事人申请劳动争议仲裁后，可以自行和解")
+    (prerequisites := ["申请劳动争议仲裁后"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt41p1n2Model : LegalModel (List HearingProcedureNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 41) "1" "达成和解协议的，可以撤回仲裁申请。").literalModel
+    "第41条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第41条第1款该项抽取记录。"
+    [.art41p1n2]
+
+@[legal_model] def nvArt41p1n2Map : LegalModel.EnumerationMapping nvArt41p1n2Model :=
+  nvArt41p1n2Model.mapSingleExplicit "达成和解协议的，可以撤回仲裁申请" [.art41p1n2]
+
+@[norm_projection] def nvArt41p1n2Projection : LegalModel.EnumerationProjection nvArt41p1n2Model :=
+  nvArt41p1n2Map.statement .permission "当事人"
+    (decode := nvArt41p1n2Map.decodeExact "撤回仲裁申请" "达成和解协议的，可以撤回仲裁申请")
+    (prerequisites := ["达成和解协议"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt42p1Model : LegalModel (List HearingProcedureNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 42) "1" "仲裁庭在作出裁决前，应当先行调解。").literalModel
+    "第42条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第42条第1款该项抽取记录。"
+    [.art42p1]
+
+@[legal_model] def nvArt42p1Map : LegalModel.EnumerationMapping nvArt42p1Model :=
+  nvArt42p1Model.mapSingleExplicit "仲裁庭在作出裁决前，应当先行调解" [.art42p1]
+
+@[norm_projection] def nvArt42p1Projection : LegalModel.EnumerationProjection nvArt42p1Model :=
+  nvArt42p1Map.statement .duty "仲裁庭"
+    (decode := nvArt42p1Map.decodeExact "先行调解" "仲裁庭在作出裁决前，应当先行调解")
+    (prerequisites := ["作出裁决前"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt42p2Model : LegalModel (List HearingProcedureNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 42) "2" "调解达成协议的，仲裁庭应当制作调解书。").literalModel
+    "第42条第2款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第42条第2款该项抽取记录。"
+    [.art42p2]
+
+@[legal_model] def nvArt42p2Map : LegalModel.EnumerationMapping nvArt42p2Model :=
+  nvArt42p2Model.mapSingleExplicit "调解达成协议的，仲裁庭应当制作调解书" [.art42p2]
+
+@[norm_projection] def nvArt42p2Projection : LegalModel.EnumerationProjection nvArt42p2Model :=
+  nvArt42p2Map.statement .duty "仲裁庭"
+    (decode := nvArt42p2Map.decodeExact "制作调解书" "调解达成协议的，仲裁庭应当制作调解书")
+    (prerequisites := ["调解达成协议"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt42p3n1Model : LegalModel (List HearingProcedureNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 42) "3" "调解书应当写明仲裁请求和当事人协议的结果。").literalModel
+    "第42条第3款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第42条第3款该项抽取记录。"
+    [.art42p3n1]
+
+@[legal_model] def nvArt42p3n1Map : LegalModel.EnumerationMapping nvArt42p3n1Model :=
+  nvArt42p3n1Model.mapSingleExplicit "调解书应当写明仲裁请求和当事人协议的结果" [.art42p3n1]
+
+@[norm_projection] def nvArt42p3n1Projection : LegalModel.EnumerationProjection nvArt42p3n1Model :=
+  nvArt42p3n1Map.statement .duty "仲裁庭"
+    (decode := nvArt42p3n1Map.decodeExact "在调解书中写明仲裁请求和当事人协议的结果" "调解书应当写明仲裁请求和当事人协议的结果")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt42p3n2Model : LegalModel (List HearingProcedureNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 42) "3" "调解书由仲裁员签名，加盖劳动争议仲裁委员会印章，送达双方当事人。").literalModel
+    "第42条第3款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第42条第3款该项抽取记录。"
+    [.art42p3n2]
+
+@[legal_model] def nvArt42p3n2Map : LegalModel.EnumerationMapping nvArt42p3n2Model :=
+  nvArt42p3n2Model.mapSingleExplicit "调解书由仲裁员签名，加盖劳动争议仲裁委员会印章，送达双方当事人" [.art42p3n2]
+
+@[norm_projection] def nvArt42p3n2Projection : LegalModel.EnumerationProjection nvArt42p3n2Model :=
+  nvArt42p3n2Map.statement .procedure "仲裁员、劳动争议仲裁委员会"
+    (decode := nvArt42p3n2Map.decodeExact "调解书由仲裁员签名，加盖劳动争议仲裁委员会印章，送达双方当事人" "调解书由仲裁员签名，加盖劳动争议仲裁委员会印章，送达双方当事人")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt42p3n3Model : LegalModel (List HearingProcedureNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 42) "3" "调解书经双方当事人签收后，发生法律效力。").literalModel
+    "第42条第3款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第42条第3款该项抽取记录。"
+    [.art42p3n3]
+
+@[legal_model] def nvArt42p3n3Map : LegalModel.EnumerationMapping nvArt42p3n3Model :=
+  nvArt42p3n3Model.mapSingleExplicit "调解书经双方当事人签收后，发生法律效力" [.art42p3n3]
+
+@[norm_projection] def nvArt42p3n3Projection : LegalModel.EnumerationProjection nvArt42p3n3Model :=
+  nvArt42p3n3Map.statement .effect "调解书"
+    (decode := nvArt42p3n3Map.decodeExact "发生法律效力" "调解书经双方当事人签收后，发生法律效力")
+    (prerequisites := ["经双方当事人签收"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt42p4Model : LegalModel (List HearingProcedureNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 42) "4" "调解不成或者调解书送达前，一方当事人反悔的，仲裁庭应当及时作出裁决。").literalModel
+    "第42条第4款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第42条第4款该项抽取记录。"
+    [.art42p4]
+
+@[legal_model] def nvArt42p4Map : LegalModel.EnumerationMapping nvArt42p4Model :=
+  nvArt42p4Model.mapSingleExplicit "调解不成或者调解书送达前，一方当事人反悔的，仲裁庭应当及时作出裁决" [.art42p4]
+
+@[norm_projection] def nvArt42p4Projection : LegalModel.EnumerationProjection nvArt42p4Model :=
+  nvArt42p4Map.statement .duty "仲裁庭"
+    (decode := nvArt42p4Map.decodeExact "及时作出裁决" "调解不成或者调解书送达前，一方当事人反悔的，仲裁庭应当及时作出裁决")
+    (prerequisites := ["调解不成或者调解书送达前一方当事人反悔"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt43p1n1Model : LegalModel (List HearingProcedureNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 43) "1" "仲裁庭裁决劳动争议案件，应当自劳动争议仲裁委员会受理仲裁申请之日起四十五日内结束。").literalModel
+    "第43条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第43条第1款该项抽取记录。"
+    [.art43p1n1]
+
+@[legal_model] def nvArt43p1n1Map : LegalModel.EnumerationMapping nvArt43p1n1Model :=
+  nvArt43p1n1Model.mapSingleExplicit "仲裁庭裁决劳动争议案件，应当自劳动争议仲裁委员会受理仲裁申请之日起四十五日内结束" [.art43p1n1]
+
+@[norm_projection] def nvArt43p1n1Projection : LegalModel.EnumerationProjection nvArt43p1n1Model :=
+  nvArt43p1n1Map.statement .procedure "仲裁庭"
+    (decode := nvArt43p1n1Map.decodeExact "在四十五日内结束裁决" "仲裁庭裁决劳动争议案件，应当自劳动争议仲裁委员会受理仲裁申请之日起四十五日内结束")
+    (prerequisites := ["受理仲裁申请之日起"])
+    (proceduralTiming := some "四十五日内")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt43p1n2Model : LegalModel (List HearingProcedureNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 43) "1" "案情复杂需要延期的，经劳动争议仲裁委员会主任批准，可以延期并书面通知当事人，但是延长期限不得超过十五日。").literalModel
+    "第43条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第43条第1款该项抽取记录。"
+    [.art43p1n2]
+
+@[legal_model] def nvArt43p1n2Map : LegalModel.EnumerationMapping nvArt43p1n2Model :=
+  nvArt43p1n2Model.mapSingleExplicit "案情复杂需要延期的，经劳动争议仲裁委员会主任批准，可以延期并书面通知当事人，但是延长期限不得超过十五日" [.art43p1n2]
+
+@[norm_projection] def nvArt43p1n2Projection : LegalModel.EnumerationProjection nvArt43p1n2Model :=
+  nvArt43p1n2Map.statement .procedure "劳动争议仲裁委员会主任"
+    (decode := nvArt43p1n2Map.decodeExact "批准延期并书面通知当事人" "案情复杂需要延期的，经劳动争议仲裁委员会主任批准，可以延期并书面通知当事人，但是延长期限不得超过十五日")
+    (prerequisites := ["案情复杂需要延期"])
+    (quantityConstraint := some "延长期限不得超过十五日")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt43p1n3Model : LegalModel (List HearingProcedureNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 43) "1" "逾期未作出仲裁裁决的，当事人可以就该劳动争议事项向人民法院提起诉讼。").literalModel
+    "第43条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第43条第1款该项抽取记录。"
+    [.art43p1n3]
+
+@[legal_model] def nvArt43p1n3Map : LegalModel.EnumerationMapping nvArt43p1n3Model :=
+  nvArt43p1n3Model.mapSingleExplicit "逾期未作出仲裁裁决的，当事人可以就该劳动争议事项向人民法院提起诉讼" [.art43p1n3]
+
+@[norm_projection] def nvArt43p1n3Projection : LegalModel.EnumerationProjection nvArt43p1n3Model :=
+  nvArt43p1n3Map.statement .right "当事人"
+    (decode := nvArt43p1n3Map.decodeExact "向人民法院提起诉讼" "逾期未作出仲裁裁决的，当事人可以就该劳动争议事项向人民法院提起诉讼")
+    (prerequisites := ["逾期未作出仲裁裁决"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt43p2Model : LegalModel (List HearingProcedureNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 43) "2" "仲裁庭裁决劳动争议案件时，其中一部分事实已经清楚，可以就该部分先行裁决。").literalModel
+    "第43条第2款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第43条第2款该项抽取记录。"
+    [.art43p2]
+
+@[legal_model] def nvArt43p2Map : LegalModel.EnumerationMapping nvArt43p2Model :=
+  nvArt43p2Model.mapSingleExplicit "仲裁庭裁决劳动争议案件时，其中一部分事实已经清楚，可以就该部分先行裁决" [.art43p2]
+
+@[norm_projection] def nvArt43p2Projection : LegalModel.EnumerationProjection nvArt43p2Model :=
+  nvArt43p2Map.statement .permission "仲裁庭"
+    (decode := nvArt43p2Map.decodeExact "就该部分先行裁决" "仲裁庭裁决劳动争议案件时，其中一部分事实已经清楚，可以就该部分先行裁决")
+    (prerequisites := ["其中一部分事实已经清楚"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
 end CnLaw.Semantics.Procedural.LaborDisputeArbitration.HearingAndMediationProcedure

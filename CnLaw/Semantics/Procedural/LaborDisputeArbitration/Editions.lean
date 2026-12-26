@@ -82,4 +82,27 @@ theorem factAll_eq_negated_iff : ∀ (xs : List CnLaw.Organization.FactStatus),
       exists_eq_or_imp]
     rw [factAll_eq_negated_iff xs]
 
+/-! ## 逐条原文—规则机器核验（NormVerify）投影与逐字词项映射 -/
+
+/-- 本模块覆盖条款在逐条原文—规则机器核验中的类型化条款标签。 -/
+@[legal_model, legal_non_action] inductive EditionsNormClause where
+  | art54p1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt54p1Model : CnLaw.LegalModel (List EditionsNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 54) "1" "本法自2008年5月1日起施行。").literalModel
+    "第54条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第54条第1款该项抽取记录。"
+    [.art54p1]
+
+@[legal_model] def nvArt54p1Map : CnLaw.LegalModel.EnumerationMapping nvArt54p1Model :=
+  nvArt54p1Model.mapSingleExplicit "本法自2008年5月1日起施行" [.art54p1]
+
+@[norm_projection] def nvArt54p1Projection : CnLaw.LegalModel.EnumerationProjection nvArt54p1Model :=
+  nvArt54p1Map.statement .effect "本法"
+    (decode := nvArt54p1Map.decodeExact "施行" "本法自2008年5月1日起施行")
+    (proceduralTiming := some "2008年5月1日")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
 end CnLaw.Semantics.Procedural.LaborDisputeArbitration.Editions
