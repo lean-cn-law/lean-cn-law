@@ -445,80 +445,6 @@ def editionReview (node : ClauseTree Component)
 
 end ClauseTree
 
-/-- AI: An edition can select a checked child, an explicitly absent child, or no unique
-registered alternative. An unresolved child must never be treated as absent. -/
-abbrev RetainedNode (Edition : Type) (Component : Type u) :=
-  Edition → Option (Option (ClauseTree Component))
-
-structure RetainedNode.Branch (Edition : Type) (Component : Type u) where
-  first : Edition
-  through : Option Edition
-  node : Option (ClauseTree Component)
-
-def RetainedNode.fixed (node : ClauseTree Component) : RetainedNode Edition Component :=
-  fun _ => some (some node)
-
-/-- Resolve the edition type from the existing instrument's family. -/
-def RetainedNode.fixedFor (_ : CnLaw.Edition.Family Edition)
-    (node : ClauseTree Component) : RetainedNode Edition Component :=
-  RetainedNode.fixed node
-
-/-- AI: Use the same registered range semantics as an article or sentence. The
-explicit end may not leap over a gap of unverified edition windows. -/
-def RetainedNode.byEdition [DecidableEq Edition] (defaults : CnLaw.Edition.ArticleDefaults Edition)
-    (branches : List (RetainedNode.Branch Edition Component)) : RetainedNode Edition Component :=
-  let family := defaults.family
-  let ranges : List (Option (List Edition) × Option (ClauseTree Component)) :=
-    branches.map fun branch =>
-      let editions := match branch.through with
-        | none => some (family.recordedFrom defaults.windows branch.first)
-        | some last => do
-          let interval ← family.between? branch.first last
-          let _ ← family.retainedWindow? defaults.windows interval
-          some interval
-      (editions, branch.node)
-  fun edition =>
-    if ranges.any (fun (editions, _) => (editions.getD []).isEmpty) then none
-    else match ranges.filter (fun (editions, _) => (editions.getD []).contains edition) with
-      | [(_, child)] => some child
-      | _ => none
-
-/-- A node interval is relative to its sentence. Only a verified edition
-outside the interval is absent. Unknown or reversed bounds fail selection. -/
-def RetainedNode.within [DecidableEq Edition] (defaults : CnLaw.Edition.ArticleDefaults Edition)
-    (editions : List Edition) (first last : Option Edition)
-    (node : RetainedNode Edition Component)
-    (_window : (defaults.family.retainedWindow? defaults.windows editions).isSome = true := by decide) :
-    RetainedNode Edition Component :=
-  let start := (first.map editions.idxOf).getD 0
-  let stop := (last.map editions.idxOf).getD (editions.length - 1)
-  fun edition =>
-    let index := editions.idxOf edition
-    if stop >= editions.length || start > stop || index >= editions.length then none
-    else if start <= index && index <= stop then node edition else some none
-
-def RetainedNode.during [DecidableEq Edition] (defaults : CnLaw.Edition.ArticleDefaults Edition)
-    (editions : List Edition) (first last : Option Edition) (node : ClauseTree Component)
-    (window : (defaults.family.retainedWindow? defaults.windows editions).isSome = true := by decide) :
-    RetainedNode Edition Component :=
-  within defaults editions first last (fixed node) window
-
-/-- AI: Assemble the children only after edition selection. A missing or
-ambiguous child fails assembly; only an explicitly absent child is omitted.
-The caller's native constructor preserves the parent's category and annotations. -/
-def RetainedNode.assemble (children : List (RetainedNode Edition Component))
-    (build : List (ClauseTree Component) → ClauseTree Component) :
-    RetainedNode Edition Component :=
-  fun edition => do
-    let selected ← children.mapM (fun child => child edition)
-    pure (some (build (selected.filterMap id)))
-
-def RetainedNode.phrase (kind : PhraseKind) (description : String)
-    (children : List (RetainedNode Edition Component))
-    (model : Option Lean.Name := none) (examples : List (String × Lean.Name) := [])
-    (scope : List (String × String) := []) : RetainedNode Edition Component :=
-  assemble children fun selected => .phrase kind description selected model examples scope
-
 /-- AI: A typed phrase composes meaning and review syntax from the same operands.
 The semantic projection does not reparse the words or use their display labels. -/
 structure ComposedPhrase (Component : Type u) (Value : Type v) where
@@ -1202,20 +1128,6 @@ def validateTermParts (tree : ClauseTree ReviewTypeBinding) :
   let problems := tree.termPartProblems
   unless problems.isEmpty do
     throwError "{String.intercalate "; " problems}"
-
-/-- AI: Check reference endpoints and segmented exports after selecting each retained tree, but
-before layout can hide an unresolvable candidate. Source coverage independently
-rejects missing or ambiguous edition branches. -/
-def validateRetainedSyntaxReferences {Edition : Type} [DecidableEq Edition]
-    (key : Lean.Name) (family : CnLaw.Edition.Family Edition) (editions : List Edition)
-    (syntaxAt : RetainedNode Edition ReviewTypeBinding) : Lean.Elab.Command.CommandElabM Unit := do
-  let issues := editions.flatMap fun edition =>
-    match family.reference? edition, (syntaxAt edition).join with
-    | some ref, some tree =>
-        (tree.syntaxReferenceProblems ++ tree.termPartProblems).map fun problem => s!"{ref.key}: {problem}"
-    | _, _ => []
-  unless issues.isEmpty do
-    throwError "{key}: {String.intercalate "; " issues}"
 
 private def segmentedEntries (source : CnLaw.LawSource.SourceText) (first : Nat)
     (children : List (ClauseTree Component))

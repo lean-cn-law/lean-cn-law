@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Syntax.Tree.Core
+import CnLaw.Kernel.Syntax.Tree.Retained
 import CnLaw.Kernel.Temporal.Edition.Index
 
 namespace CnLaw.Syntax
@@ -721,21 +721,5 @@ def SourceQuery.retainedNodeIn? (sentence : SourceQuery Component (LegalModel Mo
   if let some key := slot then
     unless part.value.cat.anchor.any (·.slot == key) do none
   return SourceQuery.forNode sentence.tree sentence.reading name value
-
-def ClauseTree.withAuthoredSource (tree : ClauseTree Component) (article : Nat)
-    (address : CnLaw.LawSource.ArticlePosition) : ClauseTree Component :=
-  ClauseTree.annotate (fun c =>
-    let note := c.note.getD { description := "" }
-    { c with note := some { note with sourceAddress := some (article, address) } }) tree
-
-def RetainedNode.withAuthoredSource (node : RetainedNode Edition Component) (article : Nat)
-    (addressAt : Edition → Option CnLaw.LawSource.ArticlePosition) : RetainedNode Edition Component :=
-  fun edition => do
-    match ← node edition with
-    | none => return none
-    | some tree =>
-      match addressAt edition with
-      | none => none
-      | some address => some (some (tree.withAuthoredSource article address))
 
 end CnLaw.Syntax

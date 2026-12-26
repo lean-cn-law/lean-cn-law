@@ -1,6 +1,7 @@
 import CnLaw.Kernel.Temporal.Edition.Index
+import CnLaw.Kernel.Syntax.Tree.Retained
 
-open CnLaw CnLaw.Edition
+open CnLaw CnLaw.Edition CnLaw.Syntax CnLaw.LegalModel
 
 /-- The benchmark's identities and dates are synthetic, but use the actual
 registered family and independently supplied commencement windows. -/
@@ -61,3 +62,44 @@ private def scale (count : Nat) : IO Unit := do
 
 #eval scale 1024
 #eval scale 2048
+
+/-- Real native phrase with two changes and one source move, shared by thousands
+of registered editions. The normal check realizes only the four distinct
+selected structures; complete archive realization is explicitly measured apart. -/
+private def structureScale (count : Nat) : IO Unit := do
+  let some family := syntheticFamily? count | throw (IO.userError "invalid synthetic family")
+  let windows := syntheticWindows count
+  let editions := List.range count
+  let defaults : ArticleDefaults Nat := ⟨family, windows, []⟩
+  let started ← IO.monoMsNow
+  if checked : (family.retainedWindow? windows editions).isSome = true then
+    let fixed : RetainedNode Nat ReviewTypeBinding := RetainedNode.fixed (ClauseTree.writtenToken .NOUN "甲")
+    let first := RetainedNode.during defaults editions (some (count / 4))
+      (some (count / 2 - 1)) (ClauseTree.writtenToken .NOUN "乙") checked
+    let second := RetainedNode.during defaults editions (some (count / 2))
+      none (ClauseTree.writtenToken .NOUN "丙") checked
+    let plan := (RetainedNode.phrase .sentence "synthetic" [fixed, first, second]).withAuthoredSource 1
+      (fun edition => some (.sentence "1" 1 [if edition < 3 * count / 4 then 1 else 2]))
+    let built ← IO.monoMsNow
+    let selected := (plan (count / 2)).join
+    let textOf := fun (tree : ClauseTree ReviewTypeBinding) => String.join (tree.components.map SourceComponent.text)
+    unless selected.map textOf == some "甲丙" do throw (IO.userError "native point tree mismatch")
+    let point ← IO.monoMsNow
+    let reps := plan.structuralSelections editions
+    unless reps.map Prod.fst == [0, count / 4, count / 2, 3 * count / 4] do
+      throw (IO.userError "structural grouping missed a source or node change")
+    unless reps.filterMap (fun row => (row.2.realize ()).map textOf) == ["甲", "甲乙", "甲丙", "甲丙"] do
+      throw (IO.userError "structural realization mismatch")
+    let grouped ← IO.monoMsNow
+    let archiveCount := editions.foldl (fun total edition =>
+      if (plan edition).join.any (fun tree => !(textOf tree).isEmpty) then total + 1 else total) 0
+    unless archiveCount == count do throw (IO.userError "complete archive missing source")
+    let archived ← IO.monoMsNow
+    IO.println s!"native editions={count}, plan_ms={built-started}, point_ms={point-built}, grouped_ms={grouped-point}, archive_ms={archived-grouped}, point_realizations=1, grouped_realizations={reps.length}, archive_realizations={archiveCount}"
+  else throw (IO.userError "synthetic retaining window not verified")
+
+#eval structureScale 32
+#eval structureScale 128
+#eval structureScale 512
+#eval structureScale 1024
+#eval structureScale 2048
