@@ -1,0 +1,632 @@
+[
+  {
+    "law_id": "cn_07_024",
+    "article": "48",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art48_reserve_category_definition_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "48",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art48_reserve_category_definition_components_distinct"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "48",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art48_reserve_category_definition_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "48",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art48_reserve_category_definition_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "48",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art48_reserve_operations_referral_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "48",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art48_reserve_operations_referral_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "48",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art48_reserve_operations_referral_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "48",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art48_reserve_operations_referral_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art49_government_reserve_operator_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art49_government_reserve_operator_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art49_government_reserve_operator_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art49_social_responsibility_reserve_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art49_social_responsibility_reserve_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art49_social_responsibility_reserve_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art49_social_responsibility_reserve_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art49_social_responsibility_reserve_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art49_capacity_reserve_rules_authority_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art49_capacity_reserve_rules_authority_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art49_capacity_reserve_rules_authority_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art49_capacity_reserve_rules_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art49_capacity_reserve_rules_authority_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art49_mineral_land_reserve_rules_authority_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art49_mineral_land_reserve_rules_authority_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art49_mineral_land_reserve_rules_authority_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art49_mineral_land_reserve_rules_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art49_mineral_land_reserve_rules_authority_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "50",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art50_reserve_supervision_improvement_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "50",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art50_reserve_supervision_improvement_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "50",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art50_reserve_supervision_improvement_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "51",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art51_forecast_warning_system_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "51",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art51_forecast_warning_system_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "51",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art51_forecast_warning_system_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "51",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art51_forecast_warning_release_authority_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "51",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art51_forecast_warning_release_authority_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "51",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art51_forecast_warning_release_authority_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "51",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art51_forecast_warning_release_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "51",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art51_forecast_warning_release_authority_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "52",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art52_emergency_management_system_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "52",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art52_emergency_management_system_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "52",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art52_emergency_management_system_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "52",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art52_emergency_management_system_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "52",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art52_local_government_emergency_capacity_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "52",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art52_local_government_emergency_capacity_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "52",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art52_local_government_emergency_capacity_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art53_national_emergency_plan_approval_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art53_national_emergency_plan_approval_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art53_national_emergency_plan_approval_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art53_national_emergency_plan_approval_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art53_national_emergency_plan_approval_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art53_cross_provincial_emergency_coordination_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art53_cross_provincial_emergency_coordination_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art53_cross_provincial_emergency_coordination_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art53_cross_provincial_emergency_coordination_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art53_cross_provincial_emergency_coordination_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art53_provincial_emergency_plan_formulation_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art53_provincial_emergency_plan_formulation_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art53_provincial_emergency_plan_formulation_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art53_provincial_emergency_plan_formulation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art53_provincial_emergency_plan_formulation_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art53_lower_level_plan_decision_authority_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art53_lower_level_plan_decision_authority_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art53_lower_level_plan_decision_authority_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art53_lower_level_plan_decision_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art53_lower_level_plan_decision_authority_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art53_large_enterprise_emergency_plan_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art53_large_enterprise_emergency_plan_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art53_large_enterprise_emergency_plan_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art53_large_enterprise_emergency_plan_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "54",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art54_emergency_response_and_measures_authorisation_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "54",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art54_emergency_response_and_measures_authorisation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "54",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art54_emergency_response_and_measures_authorisation_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "54",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art54_termination_of_emergency_measures_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "54",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art54_termination_of_emergency_measures_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "54",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art54_termination_of_emergency_measures_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "54",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art54_termination_of_emergency_measures_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "54",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art54_termination_of_emergency_measures_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "55",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art55_emergency_obedience_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "55",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art55_emergency_obedience_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "55",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art55_emergency_obedience_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "55",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art55_compensation_for_emergency_measures_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "55",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art55_compensation_for_emergency_measures_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "55",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art55_compensation_for_emergency_measures_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "55",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art55_compensation_for_emergency_measures_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "55",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art55_compensation_for_emergency_measures_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art57_innovation_planning_support_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art57_innovation_planning_support_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art57_innovation_planning_support_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art57_innovation_planning_support_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art57_innovation_planning_support_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "63",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art63_supervision_and_law_enforcement_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "63",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art63_supervision_and_law_enforcement_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "63",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art63_supervision_and_law_enforcement_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "63",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art63_supervision_and_law_enforcement_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "64",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art64_supervision_measures_authorisation_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "64",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art64_supervision_measures_authorisation_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "64",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art64_supervision_measures_authorisation_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "64",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art64_supervision_measures_authorisation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "64",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art64_supervision_measures_authorisation_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "64",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art64_inspected_party_cooperation_and_non_obstruction_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "64",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art64_inspected_party_cooperation_and_non_obstruction_components_distinct"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "64",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art64_inspected_party_cooperation_and_non_obstruction_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "64",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art64_inspected_party_cooperation_and_non_obstruction_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "64",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art64_confidentiality_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "64",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art64_confidentiality_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "64",
+    "module": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.ReserveEmergencyAndSupervision.art64_confidentiality_duty_provision_article"
+  }
+]
