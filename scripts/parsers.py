@@ -606,9 +606,12 @@ def china_law_article_paths(dir_path: pathlib.Path) -> List[pathlib.Path]:
     return sorted(
         (p for p in dir_path.glob("第*条*.md")
          if p.is_file() and is_china_law_article_filename(p.name)),
-        key=lambda p: (0, *article_sort_key(parse_article_label(p.stem)))
-        if ARTICLE_LABEL_RE.fullmatch(p.stem) else (1, 0, 0, p.name),
+        key=_china_law_article_sort_key,
     )
+
+
+def _china_law_article_sort_key(p: pathlib.Path) -> tuple:
+    return (0, *article_sort_key(parse_article_label(p.stem))) if ARTICLE_LABEL_RE.fullmatch(p.stem) else (1, 0, 0, p.name)
 
 
 def parse_china_law_dir(
@@ -641,13 +644,20 @@ def _parse_ordered_articles(
         return art_file.as_posix()
 
     documents = []
-    for p in china_law_article_paths(dir_path):
-        rel_path = _rel_for(p)
-        if verified_bytes is not None and rel_path in verified_bytes:
-            lines = verified_bytes[rel_path].decode("utf-8").splitlines()
-        else:
-            lines = p.read_text(encoding="utf-8").splitlines()
-        documents.append((p, lines))
+    if verified_bytes is None:
+        for p in china_law_article_paths(dir_path):
+            documents.append((p, p.read_text(encoding="utf-8").splitlines()))
+    else:
+        # Verification owns the directory snapshot: do not enumerate or read
+        # the live filesystem again after checking its hashes.
+        paths = []
+        for source in verified_bytes:
+            p = dir_path / pathlib.Path(source).name
+            if _rel_for(p) != source or not is_china_law_article_filename(p.name):
+                raise ValueError(f"Unexpected verified article locator: {source}")
+            paths.append(p)
+        for p in sorted(paths, key=_china_law_article_sort_key):
+            documents.append((p, verified_bytes[_rel_for(p)].decode("utf-8").splitlines()))
     section_headings = _section_heading_lines(law_id, documents, require_all=False)
 
     articles: List[Article] = []

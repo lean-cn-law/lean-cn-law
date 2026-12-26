@@ -430,6 +430,33 @@ class SyntheticTriageFixtureTests(unittest.TestCase):
             "/-! 《中华人民共和国刑法》第1条 -/\ntheorem purpose_holds : 1 = 1 := rfl\n",
         )
 
+    def test_verified_directory_snapshot_is_the_only_parser_input(self) -> None:
+        entry = next(row for row in json.loads(
+            (self.root / "corpus/manifest.json").read_text(encoding="utf-8")
+        )["corpora"] if row["id"] == "administrative_penalty_law")
+        directory = self.root / entry["local_file"]
+        verified = corpus_checksums.read_verified_corpus(self.root, entry)
+        original = triage.parsers.parse_china_law_dir(entry["id"], directory, self.root)
+
+        # A later filesystem view must not replace verified bytes or add
+        # a new unverified article, even when the names look legitimate.
+        (directory / "第001条.md").write_text("第一条 不可信文本。", encoding="utf-8")
+        (directory / "第003条.md").write_text("第三条 不可信新增。", encoding="utf-8")
+        with patch.object(triage.parsers, "china_law_article_paths",
+                          side_effect=AssertionError("verified directory rescanned")):
+            parsed = triage.parsers.parse_china_law_dir(
+                entry["id"], directory, self.root, verified_bytes=verified
+            )
+        self.assertEqual(parsed, original)
+        self.assertEqual([a.article_no for a in parsed], [1, 2])
+        with self.assertRaisesRegex(ValueError, "Unexpected verified article locator"):
+            triage.parsers.parse_china_law_dir(
+                entry["id"], directory, self.root,
+                verified_bytes={**verified, "unrelated/第003条.md": b"unverified"},
+            )
+        with self.assertRaises(ValueError):
+            corpus_checksums.read_verified_corpus(self.root, entry)
+
     def test_summary_completeness_gate_and_comment_safe_classification(self) -> None:
         summary = triage.scan_summary(root=self.root)
         self.assertEqual(summary["national_totals"]["live_statutes"], 4)
