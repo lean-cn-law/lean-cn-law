@@ -1,5 +1,7 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
+import CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions
 
 /-!
 # 注册商标撤销申请、专用权终止与宣告无效
@@ -14,9 +16,9 @@ https://www.cnipa.gov.cn/art/2014/4/29/art_525_145963.html
 namespace CnLaw.Semantics.CivilCommercial.IntellectualProperty.TrademarkCancellation
 open CnLaw CnLaw.Organization
 
-@[legal_source] def groundsText : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_002", "2019-11-01", 49, "2"⟩
-  quotation := "注册商标成为其核定使用的商品的通用名称或者没有正当理由连续三年不使用的，任何单位或者个人可以向商标局申请撤销该注册商标。商标局应当自收到申请之日起九个月内做出决定。有特殊情况需要延长的，经国务院工商行政管理部门批准，可以延长三个月。"
+@[legal_source] def groundsText : LawSource.SourceText :=
+  CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 49) "2"
+    "注册商标成为其核定使用的商品的通用名称或者没有正当理由连续三年不使用的，任何单位或者个人可以向商标局申请撤销该注册商标。商标局应当自收到申请之日起九个月内做出决定。有特殊情况需要延长的，经国务院工商行政管理部门批准，可以延长三个月。"
 
 @[legal_source] def filingText : LawSource.SourceText where
   provision := ⟨.pending "trademark-implementation-2014" "中华人民共和国商标法实施条例", "2014-05-01", 66, "3"⟩
@@ -65,9 +67,9 @@ theorem just_cause_pending (n : Nat) (h : 3 ≤ n) :
     grounds .negated .established .undetermined (some n) = .undetermined := by
   simp [grounds, h, FactStatus.ofBool, FactStatus.and, FactStatus.or, FactStatus.not]
 
-@[legal_source] def finalityText : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_002", "2019-11-01", 55, "1"⟩
-  quotation := "法定期限届满，当事人对商标局做出的撤销注册商标的决定不申请复审或者对商标评审委员会做出的复审决定不向人民法院起诉的，撤销注册商标的决定、复审决定生效。"
+@[legal_source] def finalityText : LawSource.SourceText :=
+  CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 55) "1"
+    "法定期限届满，当事人对商标局做出的撤销注册商标的决定不申请复审或者对商标评审委员会做出的复审决定不向人民法院起诉的，撤销注册商标的决定、复审决定生效。"
 
 /-- 对相应决定按本款核对生效条件。原决定查申请复审，复审决定查向法院起诉。 -/
 @[legal_model] def unchallenged (expired challenged : FactStatus) : FactStatus :=
@@ -89,9 +91,9 @@ theorem pending_challenge (e : FactStatus) (h : e ≠ .negated) :
     unchallenged e .undetermined = .undetermined := by
   cases e <;> first | contradiction | rfl
 
-@[legal_source] def terminationText : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_002", "2019-11-01", 55, "2"⟩
-  quotation := "被撤销的注册商标，由商标局予以公告，该注册商标专用权自公告之日起终止。"
+@[legal_source] def terminationText : LawSource.SourceText :=
+  CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 55) "2"
+    "被撤销的注册商标，由商标局予以公告，该注册商标专用权自公告之日起终止。"
 
 /-- 核对查询日是否已因本次撤销终止。公告日未知用 none，已知尚未公告可直接否定公告事实。 -/
 @[legal_model] def terminated (revokedForGoods published : FactStatus)
@@ -123,9 +125,9 @@ theorem unpublished_vs_unknown (d : Nat) :
     terminated .established .negated none d = .negated ∧
     terminated .established .established none d = .undetermined := ⟨rfl, rfl⟩
 
-@[legal_source] def invalidityText : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_002", "2019-11-01", 47, "1"⟩
-  quotation := "依照本法第四十四条、第四十五条的规定宣告无效的注册商标，由商标局予以公告，该注册商标专用权视为自始即不存在。"
+@[legal_source] def invalidityText : LawSource.SourceText :=
+  CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 47) "1"
+    "依照本法第四十四条、第四十五条的规定宣告无效的注册商标，由商标局予以公告，该注册商标专用权视为自始即不存在。"
 
 /-- 回看原注册期间内任一日，专用权是否因本次宣告而视为自始不存在。 -/
 @[legal_model] def voidFromStart (effective inScope : FactStatus) : FactStatus :=
@@ -148,13 +150,13 @@ theorem outside_scope (v p : FactStatus) (a : Option Nat) (d : Nat) :
     voidFromStart v .negated = .negated ∧ terminated .negated p a d = .negated := by
   cases v <;> exact ⟨rfl, rfl⟩
 
-@[legal_source] def priorEffectsText : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_002", "2019-11-01", 47, "2"⟩
-  quotation := "宣告注册商标无效的决定或者裁定，对宣告无效前人民法院做出并已执行的商标侵权案件的判决、裁定、调解书和工商行政管理部门做出并已执行的商标侵权案件的处理决定以及已经履行的商标转让或者使用许可合同不具有追溯力。但是，因商标注册人的恶意给他人造成的损失，应当给予赔偿。"
+@[legal_source] def priorEffectsText : LawSource.SourceText :=
+  CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 47) "2"
+    "宣告注册商标无效的决定或者裁定，对宣告无效前人民法院做出并已执行的商标侵权案件的判决、裁定、调解书和工商行政管理部门做出并已执行的商标侵权案件的处理决定以及已经履行的商标转让或者使用许可合同不具有追溯力。但是，因商标注册人的恶意给他人造成的损失，应当给予赔偿。"
 
-@[legal_source] def returnText : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_002", "2019-11-01", 47, "3"⟩
-  quotation := "依照前款规定不返还商标侵权赔偿金、商标转让费、商标使用费，明显违反公平原则的，应当全部或者部分返还。"
+@[legal_source] def returnText : LawSource.SourceText :=
+  CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 47) "3"
+    "依照前款规定不返还商标侵权赔偿金、商标转让费、商标使用费，明显违反公平原则的，应当全部或者部分返还。"
 
 /-- 已生效宣告无效，针对一笔已付转让费或使用费，依次查询合同不受追溯及本款返还义务。 -/
 @[legal_model] def contractEffects (performedBefore manifestlyUnfair : FactStatus) :
@@ -177,5 +179,225 @@ theorem return_iff (p u : FactStatus) :
 theorem fairness_independent (u : FactStatus) :
     contractEffects .established u = (.established, u) := by
   cases u <;> rfl
+
+/-! ## NormVerify 规范映射与结构化对照投影 -/
+
+section NormVerifyProjections
+
+open CnLaw.LawSource CnLaw.LegalModel
+
+/-- 本模块 NormVerify 逐款结构化对照切面枚举。 -/
+@[legal_model, legal_non_action] inductive CancellationNormClause where
+  | art47p2NoRetroText
+  | nvA47p1_0
+  | nvA47p2_0
+  | nvA47p3_0
+  | nvA49p1_0
+  | nvA49p1_1
+  | nvA49p1_2
+  | nvA49p2_0
+  | nvA49p2_1
+  | nvA49p2_2
+  | nvA55p1_0
+  | nvA55p2_0
+  | nvA55p2_1
+  deriving DecidableEq, Repr
+
+@[legal_model] def art47p2NoRetroTextModel : LegalModel (List CancellationNormClause) :=
+  (CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 47) "2" "宣告注册商标无效的决定或者裁定，对宣告无效前人民法院做出并已执行的商标侵权案件的判决、裁定、调解书和工商行政管理部门做出并已执行的商标侵权案件的处理决定以及已经履行的商标转让或者使用许可合同不具有追溯力。").literalModel
+    "上游 i_87[0].quote 遗漏第 47 条第 2 款第一句不溯及力主规则，保留未投影逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art47p2NoRetroText]
+
+@[legal_model] def art47p2NoRetroTextMapping : EnumerationMapping art47p2NoRetroTextModel :=
+  art47p2NoRetroTextModel.mapSingleExplicit "宣告注册商标无效的决定或者裁定，对宣告无效前人民法院做出并已执行的商标侵权案件的判决、裁定、调解书和工商行政管理部门做出并已执行的商标侵权案件的处理决定以及已经履行的商标转让或者使用许可合同不具有追溯力。" [.art47p2NoRetroText]
+
+@[legal_model] def nvA47p1_0Model : LegalModel (List CancellationNormClause) :=
+  (CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 47) "1" "依照本法第四十四条、第四十五条的规定宣告无效的注册商标，由商标局予以公告，该注册商标专用权视为自始即不存在。").literalModel
+    "第 47 条第 1 款 NormVerify 逐款结构化对照模型（i_86[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_86[0]。"
+    [.nvA47p1_0]
+
+@[legal_model] def nvA47p1_0Mapping : EnumerationMapping nvA47p1_0Model :=
+  nvA47p1_0Model.mapSingleExplicit "依照本法第四十四条、第四十五条的规定宣告无效的注册商标，由商标局予以公告，该注册商标专用权视为自始即不存在。" [.nvA47p1_0]
+
+@[norm_projection] def nvA47p1_0Projection : EnumerationProjection nvA47p1_0Model :=
+  EnumerationProjection.statement .effect "商标局"
+    (nvA47p1_0Mapping.decodeExact "宣告无效的注册商标予以公告，该注册商标专用权视为自始即不存在" "依照本法第四十四条、第四十五条的规定宣告无效的注册商标，由商标局予以公告，该注册商标专用权视为自始即不存在。")
+    (prerequisites := ["依照本法第四十四条、第四十五条的规定宣告无效的注册商标"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA47p2_0Model : LegalModel (List CancellationNormClause) :=
+  (CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 47) "2" "但是，因商标注册人的恶意给他人造成的损失，应当给予赔偿。").literalModel
+    "第 47 条第 2 款 NormVerify 逐款结构化对照模型（i_87[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_87[0]。"
+    [.nvA47p2_0]
+
+@[legal_model] def nvA47p2_0Mapping : EnumerationMapping nvA47p2_0Model :=
+  nvA47p2_0Model.mapSingleExplicit "但是，因商标注册人的恶意给他人造成的损失，应当给予赔偿。" [.nvA47p2_0]
+
+@[norm_projection] def nvA47p2_0Projection : EnumerationProjection nvA47p2_0Model :=
+  EnumerationProjection.statement .penalty "商标注册人"
+    (nvA47p2_0Mapping.decodeExact "赔偿因恶意给他人造成的损失" "但是，因商标注册人的恶意给他人造成的损失，应当给予赔偿。")
+    (prerequisites := ["因商标注册人的恶意给他人造成损失"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA47p3_0Model : LegalModel (List CancellationNormClause) :=
+  (CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 47) "3" "依照前款规定不返还商标侵权赔偿金、商标转让费、商标使用费，明显违反公平原则的，应当全部或者部分返还。").literalModel
+    "第 47 条第 3 款 NormVerify 逐款结构化对照模型（i_88[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_88[0]。"
+    [.nvA47p3_0]
+
+@[legal_model] def nvA47p3_0Mapping : EnumerationMapping nvA47p3_0Model :=
+  nvA47p3_0Model.mapSingleExplicit "依照前款规定不返还商标侵权赔偿金、商标转让费、商标使用费，明显违反公平原则的，应当全部或者部分返还。" [.nvA47p3_0]
+
+@[norm_projection] def nvA47p3_0Projection : EnumerationProjection nvA47p3_0Model :=
+  EnumerationProjection.statement .duty "依照前款规定不返还商标侵权赔偿金、商标转让费、商标使用费的一方"
+    (nvA47p3_0Mapping.decodeExact "应当全部或者部分返还" "依照前款规定不返还商标侵权赔偿金、商标转让费、商标使用费，明显违反公平原则的，应当全部或者部分返还。")
+    (prerequisites := ["不返还商标侵权赔偿金、商标转让费、商标使用费", "明显违反公平原则"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA49p1_0Model : LegalModel (List CancellationNormClause) :=
+  (CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 49) "1" "商标注册人在使用注册商标的过程中，自行改变注册商标、注册人名义、地址或者其他注册事项的，由地方工商行政管理部门责令限期改正；期满不改正的，由商标局撤销其注册商标。").literalModel
+    "第 49 条第 1 款 NormVerify 逐款结构化对照模型（i_90[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_90[0]。"
+    [.nvA49p1_0]
+
+@[legal_model] def nvA49p1_0Mapping : EnumerationMapping nvA49p1_0Model :=
+  nvA49p1_0Model.mapSingleExplicit "商标注册人在使用注册商标的过程中，自行改变注册商标、注册人名义、地址或者其他注册事项的" [.nvA49p1_0]
+
+@[norm_projection] def nvA49p1_0Projection : EnumerationProjection nvA49p1_0Model :=
+  EnumerationProjection.statement .duty "商标注册人"
+    (nvA49p1_0Mapping.decodeExact "不得自行改变注册商标、注册人名义、地址或者其他注册事项" "商标注册人在使用注册商标的过程中，自行改变注册商标、注册人名义、地址或者其他注册事项的")
+    (prerequisites := ["在使用注册商标的过程中"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA49p1_1Model : LegalModel (List CancellationNormClause) :=
+  (CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 49) "1" "由地方工商行政管理部门责令限期改正").literalModel
+    "第 49 条第 1 款 NormVerify 逐款结构化对照模型（i_90[1]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_90[1]。"
+    [.nvA49p1_1]
+
+@[legal_model] def nvA49p1_1Mapping : EnumerationMapping nvA49p1_1Model :=
+  nvA49p1_1Model.mapSingleExplicit "由地方工商行政管理部门责令限期改正" [.nvA49p1_1]
+
+@[norm_projection] def nvA49p1_1Projection : EnumerationProjection nvA49p1_1Model :=
+  EnumerationProjection.statement .authority "地方工商行政管理部门"
+    (nvA49p1_1Mapping.decodeExact "责令限期改正" "由地方工商行政管理部门责令限期改正")
+    (prerequisites := ["商标注册人自行改变注册商标、注册人名义、地址或者其他注册事项"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA49p1_2Model : LegalModel (List CancellationNormClause) :=
+  (CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 49) "1" "期满不改正的，由商标局撤销其注册商标。").literalModel
+    "第 49 条第 1 款 NormVerify 逐款结构化对照模型（i_90[2]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_90[2]。"
+    [.nvA49p1_2]
+
+@[legal_model] def nvA49p1_2Mapping : EnumerationMapping nvA49p1_2Model :=
+  nvA49p1_2Model.mapSingleExplicit "期满不改正的，由商标局撤销其注册商标。" [.nvA49p1_2]
+
+@[norm_projection] def nvA49p1_2Projection : EnumerationProjection nvA49p1_2Model :=
+  EnumerationProjection.statement .authority "商标局"
+    (nvA49p1_2Mapping.decodeExact "撤销其注册商标" "期满不改正的，由商标局撤销其注册商标。")
+    (prerequisites := ["期满不改正"])
+    (proceduralTiming := some "期满不改正的")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA49p2_0Model : LegalModel (List CancellationNormClause) :=
+  (CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 49) "2" "注册商标成为其核定使用的商品的通用名称或者没有正当理由连续三年不使用的，任何单位或者个人可以向商标局申请撤销该注册商标。").literalModel
+    "第 49 条第 2 款 NormVerify 逐款结构化对照模型（i_91[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_91[0]。"
+    [.nvA49p2_0]
+
+@[legal_model] def nvA49p2_0Mapping : EnumerationMapping nvA49p2_0Model :=
+  nvA49p2_0Model.mapSingleExplicit "注册商标成为其核定使用的商品的通用名称或者没有正当理由连续三年不使用的，任何单位或者个人可以向商标局申请撤销该注册商标。" [.nvA49p2_0]
+
+@[norm_projection] def nvA49p2_0Projection : EnumerationProjection nvA49p2_0Model :=
+  EnumerationProjection.statement .permission "任何单位或者个人"
+    (nvA49p2_0Mapping.decodeExact "向商标局申请撤销该注册商标" "注册商标成为其核定使用的商品的通用名称或者没有正当理由连续三年不使用的，任何单位或者个人可以向商标局申请撤销该注册商标。")
+    (prerequisites := ["注册商标成为其核定使用的商品的通用名称或者没有正当理由连续三年不使用"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA49p2_1Model : LegalModel (List CancellationNormClause) :=
+  (CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 49) "2" "商标局应当自收到申请之日起九个月内做出决定。").literalModel
+    "第 49 条第 2 款 NormVerify 逐款结构化对照模型（i_91[1]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_91[1]。"
+    [.nvA49p2_1]
+
+@[legal_model] def nvA49p2_1Mapping : EnumerationMapping nvA49p2_1Model :=
+  nvA49p2_1Model.mapSingleExplicit "商标局应当自收到申请之日起九个月内做出决定。" [.nvA49p2_1]
+
+@[norm_projection] def nvA49p2_1Projection : EnumerationProjection nvA49p2_1Model :=
+  EnumerationProjection.statement .procedure "商标局"
+    (nvA49p2_1Mapping.decodeExact "自收到申请之日起九个月内做出决定" "商标局应当自收到申请之日起九个月内做出决定。")
+    (prerequisites := ["收到撤销申请"])
+    (proceduralTiming := some "自收到申请之日起九个月内")
+    (quantityConstraint := some "九个月")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA49p2_2Model : LegalModel (List CancellationNormClause) :=
+  (CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 49) "2" "有特殊情况需要延长的，经国务院工商行政管理部门批准，可以延长三个月。").literalModel
+    "第 49 条第 2 款 NormVerify 逐款结构化对照模型（i_91[2]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_91[2]。"
+    [.nvA49p2_2]
+
+@[legal_model] def nvA49p2_2Mapping : EnumerationMapping nvA49p2_2Model :=
+  nvA49p2_2Model.mapSingleExplicit "有特殊情况需要延长的，经国务院工商行政管理部门批准，可以延长三个月。" [.nvA49p2_2]
+
+@[norm_projection] def nvA49p2_2Projection : EnumerationProjection nvA49p2_2Model :=
+  EnumerationProjection.statement .procedure "商标局"
+    (nvA49p2_2Mapping.decodeExact "经国务院工商行政管理部门批准，可以延长三个月" "有特殊情况需要延长的，经国务院工商行政管理部门批准，可以延长三个月。")
+    (prerequisites := ["有特殊情况需要延长"])
+    (quantityConstraint := some "三个月")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA55p1_0Model : LegalModel (List CancellationNormClause) :=
+  (CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 55) "1" "法定期限届满，当事人对商标局做出的撤销注册商标的决定不申请复审或者对商标评审委员会做出的复审决定不向人民法院起诉的，撤销注册商标的决定、复审决定生效。").literalModel
+    "第 55 条第 1 款 NormVerify 逐款结构化对照模型（i_97[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_97[0]。"
+    [.nvA55p1_0]
+
+@[legal_model] def nvA55p1_0Mapping : EnumerationMapping nvA55p1_0Model :=
+  nvA55p1_0Model.mapSingleExplicit "法定期限届满，当事人对商标局做出的撤销注册商标的决定不申请复审或者对商标评审委员会做出的复审决定不向人民法院起诉的，撤销注册商标的决定、复审决定生效。" [.nvA55p1_0]
+
+@[norm_projection] def nvA55p1_0Projection : EnumerationProjection nvA55p1_0Model :=
+  EnumerationProjection.statement .effect "商标局、商标评审委员会"
+    (nvA55p1_0Mapping.decodeExact "撤销注册商标的决定、复审决定生效" "法定期限届满，当事人对商标局做出的撤销注册商标的决定不申请复审或者对商标评审委员会做出的复审决定不向人民法院起诉的，撤销注册商标的决定、复审决定生效。")
+    (prerequisites := ["法定期限届满，当事人对商标局做出的撤销注册商标的决定不申请复审或者对商标评审委员会做出的复审决定不向人民法院起诉"])
+    (proceduralTiming := some "法定期限届满")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA55p2_0Model : LegalModel (List CancellationNormClause) :=
+  (CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 55) "2" "被撤销的注册商标，由商标局予以公告").literalModel
+    "第 55 条第 2 款 NormVerify 逐款结构化对照模型（i_98[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_98[0]。"
+    [.nvA55p2_0]
+
+@[legal_model] def nvA55p2_0Mapping : EnumerationMapping nvA55p2_0Model :=
+  nvA55p2_0Model.mapSingleExplicit "被撤销的注册商标，由商标局予以公告" [.nvA55p2_0]
+
+@[norm_projection] def nvA55p2_0Projection : EnumerationProjection nvA55p2_0Model :=
+  EnumerationProjection.statement .procedure "商标局"
+    (nvA55p2_0Mapping.decodeExact "予以公告" "被撤销的注册商标，由商标局予以公告")
+    (prerequisites := ["注册商标被撤销"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA55p2_1Model : LegalModel (List CancellationNormClause) :=
+  (CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 55) "2" "该注册商标专用权自公告之日起终止。").literalModel
+    "第 55 条第 2 款 NormVerify 逐款结构化对照模型（i_98[1]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_98[1]。"
+    [.nvA55p2_1]
+
+@[legal_model] def nvA55p2_1Mapping : EnumerationMapping nvA55p2_1Model :=
+  nvA55p2_1Model.mapSingleExplicit "该注册商标专用权自公告之日起终止。" [.nvA55p2_1]
+
+@[norm_projection] def nvA55p2_1Projection : EnumerationProjection nvA55p2_1Model :=
+  EnumerationProjection.statement .effect "注册商标专用权"
+    (nvA55p2_1Mapping.decodeExact "自公告之日起终止" "该注册商标专用权自公告之日起终止。")
+    (prerequisites := ["注册商标被撤销并公告"])
+    (proceduralTiming := some "自公告之日起")
+    (wrongActors := ["地方人民政府"])
+
+end NormVerifyProjections
 
 end CnLaw.Semantics.CivilCommercial.IntellectualProperty.TrademarkCancellation
