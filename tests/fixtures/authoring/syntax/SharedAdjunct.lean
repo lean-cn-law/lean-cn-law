@@ -1487,8 +1487,14 @@ formalized_article nominalModalityFixture retained_from .enacted2020 where
     let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
     if label.cat.dependency == some .acl then node.withDependency .advcl else node
   original.components.map (·.text) == changed.components.map (·.text) &&
+    -- The earlier argument now retains the exact relative-predicate edge.
+    -- It is stale after mutation and must be rejected. Read the actual
+    -- changed argument to establish the absence of an .acl dependent.
     (mentionedRight.frame.argumentAt? .obj).any (fun arg => arg.bindings.any (fun member =>
-      (changed.nominalMemberDependents? arg member .acl).any List.isEmpty))
+      (changed.nominalMemberDependents? arg member .acl).isNone)) &&
+    (changed.predicateFrameFor? ``mentionedRight.frame).any (fun frame =>
+      (frame.argumentAt? .obj).any (fun arg => arg.bindings.any (fun member =>
+        (changed.nominalMemberDependents? arg member .acl).any List.isEmpty)))
 
 
 #guard (mentionedRight.syntax.normativeAscriptionFor? ``mentionedRight.frame).isNone
