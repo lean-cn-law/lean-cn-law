@@ -1,0 +1,758 @@
+[
+  {
+    "law_id": "cn_05_066",
+    "article": "2",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art2_customs_levy_on_permitted_goods_and_articles_states"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "2",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art2_customs_levy_on_permitted_goods_and_articles_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "2",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art2_customs_levy_on_permitted_goods_and_articles_negated_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "2",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art2_customs_levy_on_permitted_goods_and_articles_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "2",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art2_customs_levy_on_permitted_goods_and_articles_provision_article"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "3",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art3_taxpayer_definition_states"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "3",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art3_taxpayer_definition_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "3",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art3_taxpayer_definition_negated_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "3",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art3_taxpayer_definition_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "3",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art3_taxpayer_definition_provision_article"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "3",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art3_withholding_agent_definition_states"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "3",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art3_withholding_agent_definition_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "3",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art3_withholding_agent_definition_negated_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "3",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art3_withholding_agent_definition_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "3",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art3_withholding_agent_definition_provision_article"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "4",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art4_tariff_schedule_governs_items_and_rates_states"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "4",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art4_tariff_schedule_governs_items_and_rates_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "4",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art4_tariff_schedule_governs_items_and_rates_negated_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "4",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art4_tariff_schedule_governs_items_and_rates_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "4",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art4_tariff_schedule_governs_items_and_rates_provision_article"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art5_simplified_levy_and_excess_treated_as_imports_states"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art5_simplified_levy_and_excess_treated_as_imports_components_distinct"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art5_simplified_levy_and_excess_treated_as_imports_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art5_simplified_levy_and_excess_treated_as_imports_provision_article"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art5_exemption_within_prescribed_amount_states"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art5_exemption_within_prescribed_amount_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art5_exemption_within_prescribed_amount_negated_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art5_exemption_within_prescribed_amount_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art5_exemption_within_prescribed_amount_provision_article"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art5_state_council_rule_making_and_filing_states"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art5_state_council_rule_making_and_filing_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art5_state_council_rule_making_and_filing_negated_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art5_state_council_rule_making_and_filing_provision_article"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art7_tariff_commission_duties_states"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art7_tariff_commission_duties_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art7_tariff_commission_duties_negated_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art7_tariff_commission_duties_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art7_tariff_commission_duties_provision_article"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art7_commission_composition_and_rules_states"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art7_commission_composition_and_rules_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art7_commission_composition_and_rules_negated_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art7_commission_composition_and_rules_provision_article"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art8_confidentiality_duty_and_disclosure_bar_states"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art8_confidentiality_duty_and_disclosure_bar_components_distinct"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art8_confidentiality_duty_and_disclosure_bar_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art8_confidentiality_duty_and_disclosure_bar_provision_article"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art9_tariff_item_composition_states"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art9_tariff_item_composition_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art9_tariff_item_composition_negated_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art9_tariff_item_composition_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art9_tariff_item_composition_provision_article"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art9_goods_classification_rules_states"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art9_goods_classification_rules_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art9_goods_classification_rules_negated_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art9_goods_classification_rules_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art9_goods_classification_rules_provision_article"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art9_commission_proposal_for_item_adjustment_states"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art9_commission_proposal_for_item_adjustment_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art9_commission_proposal_for_item_adjustment_negated_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art9_commission_proposal_for_item_adjustment_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art9_commission_proposal_for_item_adjustment_provision_article"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art10_import_tariff_rate_categories_states"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art10_import_tariff_rate_categories_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art10_import_tariff_rate_categories_negated_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art10_import_tariff_rate_categories_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art10_import_tariff_rate_categories_provision_article"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art10_export_tariff_rate_states"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art10_export_tariff_rate_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art10_export_tariff_rate_negated_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art10_export_tariff_rate_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art10_export_tariff_rate_provision_article"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art10_tariff_quota_rate_states"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art10_tariff_quota_rate_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art10_tariff_quota_rate_negated_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art10_tariff_quota_rate_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art10_tariff_quota_rate_provision_article"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art10_interim_rate_permission_states"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art10_interim_rate_permission_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art10_interim_rate_permission_negated_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art10_interim_rate_permission_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art10_interim_rate_permission_provision_article"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art15_rate_adjustment_procedure_states"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art15_rate_adjustment_procedure_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art15_rate_adjustment_procedure_negated_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art15_rate_adjustment_procedure_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art15_rate_adjustment_procedure_provision_article"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art15_agreement_rate_implementation_states"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art15_agreement_rate_implementation_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art15_agreement_rate_implementation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art15_agreement_rate_implementation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art15_agreement_rate_implementation_provision_article"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art15_interim_rate_scope_decision_states"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art15_interim_rate_scope_decision_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art15_interim_rate_scope_decision_negated_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art15_interim_rate_scope_decision_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art15_interim_rate_scope_decision_provision_article"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art15_technical_conversion_proposal_states"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art15_technical_conversion_proposal_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art15_technical_conversion_proposal_negated_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art15_technical_conversion_proposal_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art15_technical_conversion_proposal_provision_article"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art15_commission_publication_states"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art15_commission_publication_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art15_commission_publication_negated_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art15_commission_publication_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art15_commission_publication_provision_article"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art16_trade_remedy_rate_referral_states"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art16_trade_remedy_rate_referral_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art16_trade_remedy_rate_referral_negated_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art16_trade_remedy_rate_referral_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art16_trade_remedy_rate_referral_provision_article"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art17_reciprocity_measure_proposal_states"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art17_reciprocity_measure_proposal_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art17_reciprocity_measure_proposal_negated_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art17_reciprocity_measure_proposal_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art17_reciprocity_measure_proposal_provision_article"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art18_retaliatory_tariff_measure_states"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art18_retaliatory_tariff_measure_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art18_retaliatory_tariff_measure_negated_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art18_retaliatory_tariff_measure_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art18_retaliatory_tariff_measure_provision_article"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art18_retaliatory_tariff_scope_approval_states"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art18_retaliatory_tariff_scope_approval_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art18_retaliatory_tariff_scope_approval_negated_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art18_retaliatory_tariff_scope_approval_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.GeneralProvisionsAndTariffRates.art18_retaliatory_tariff_scope_approval_provision_article"
+  }
+]
