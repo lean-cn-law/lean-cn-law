@@ -56,7 +56,7 @@ formalized_article exampleArticle retained_from .enacted2020 where
 
 -- Bind the three coordinates in one query. The clock is provided by the caller.
 private def query (who action what : ObjectId) (inside : Bool) : Option Bool :=
-  let scope := acceptApplication.scope Bool ⟨fun t => if t then 20200101 else 20191231⟩
+  let scope := acceptApplication.scope Bool { legalDay := fun t => if t then 20200101 else 20191231 }
   TemporalRelation.uniqueTruthAt [scope] (fun _ _ => true) who action what inside
 
 #guard query acceptApplication.office acceptApplication.process acceptApplication.application true == some true
@@ -367,7 +367,7 @@ private def window : ProvisionWindow := ⟨.corpus "fixture-identity", 20200101,
 private def observations : DatedActorObservation Bool Nat Nat :=
   let basis := PropertyBasis.recorded 1
   let period : PropertyPeriod Bool := ⟨id⟩
-  ⟨actor, 7, true, ⟨fun _ => 20200101⟩,
+  ⟨actor, 7, true, { legalDay := fun _ => 20200101 },
     ⟨[], [], [
       RelationClaims.existenceRecord ⟨"fixture.life"⟩ actor period basis true,
       RelationClaims.classificationRecord ⟨"fixture.class"⟩ system actor organization period basis true]⟩,

@@ -153,7 +153,7 @@ example : (genericChain "population").assess "order" applicable false 2 3 .estab
 
 -- Across the same civil day, the archive identity is the same; case facts
 -- retain their own instant and can give different authorization outcomes.
-private def archiveClock : CnLaw.TemporalValidity.EditionClock (Nat × Nat) := ⟨Prod.fst⟩
+private def archiveClock : CnLaw.TemporalValidity.EditionClock (Nat × Nat) := { legalDay := Prod.fst }
 
 example : resolveOrgAt [] npcOrgId (archiveClock.legalDay (10, 6)) =
     resolveOrgAt [] npcOrgId (archiveClock.legalDay (10, 19)) := rfl

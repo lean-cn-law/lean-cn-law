@@ -84,11 +84,10 @@ def satisfiesCategoryAt (organization : ObjectId)
     (category : OrganizationCategory)
     (choice : SelectedReading (OrganizationCategoryCriterion Instant category.id))
     (clock : CnLaw.TemporalValidity.EditionClock Instant)
-    (validity : CnLaw.LawSource.Provision → Option CnLaw.TemporalValidity.ProvisionWindow)
+    (validity : CnLaw.LawSource.Provision → Option CnLaw.TemporalValidity.RecordedWindow)
     (instant : Instant) : Prop :=
-  let day := clock.legalDay instant
-  choice.reading ∈ category.meaningAt validity day ∧
-    sourceInForce validity day choice.classification.model.reading.source = true ∧
+  choice.reading ∈ category.meaningAtInstant validity clock instant ∧
+    sourceInForceAt validity clock instant choice.classification.model.reading.source = true ∧
     choice.classification.model.expected instant organization
 
 /-- Directly recorded and interpretive classifications both require an active source.
@@ -117,13 +116,13 @@ registered source windows. Missing or conflicting evidence is never a negative j
 def establishesClauseCategoryAt
     (assertion : Assertion) (subject : Assertion → ObjectId)
     (field : ClauseField Assertion OrgType) (category : OrganizationCategory)
-    (validity : Assertion → CnLaw.TemporalValidity.ProvisionWindow)
+    (validity : Assertion → CnLaw.TemporalValidity.RecordedWindow)
     (readings : List ConceptReading)
-    (sourceWindow : CnLaw.LawSource.Provision → Option CnLaw.TemporalValidity.ProvisionWindow)
+    (sourceWindow : CnLaw.LawSource.Provision → Option CnLaw.TemporalValidity.RecordedWindow)
     (clock : CnLaw.TemporalValidity.EditionClock Instant) (organization : ObjectId)
     (instant : Instant) : Prop :=
   let period := fun a =>
-    (⟨fun t => (validity a).statusAtInstant clock t = .inForce⟩ : PropertyPeriod Instant)
+    (⟨fun t => (validity a).statusAt? clock t = some .inForce⟩ : PropertyPeriod Instant)
   let current := sourceEvidenceAt sourceWindow clock
   let stated := subject assertion
   organization = stated ∧
@@ -152,14 +151,14 @@ example (org : ObjectId) (category : OrganizationCategory)
     (clock : CnLaw.TemporalValidity.EditionClock Instant)
     (instant : Instant) :
     ¬ satisfiesCategoryAt org category choice clock (fun _ => none) instant := by
-  simp [satisfiesCategoryAt, sourceInForce]
+  simp [satisfiesCategoryAt, sourceInForceAt]
 
 example (org : ObjectId) (category : OrganizationCategory)
     (choice : SelectedReading (OrganizationCategoryCriterion Instant category.id))
     (clock : CnLaw.TemporalValidity.EditionClock Instant)
-    (validity : CnLaw.LawSource.Provision → Option CnLaw.TemporalValidity.ProvisionWindow)
+    (validity : CnLaw.LawSource.Provision → Option CnLaw.TemporalValidity.RecordedWindow)
     (instant : Instant)
-    (inactive : sourceInForce validity (clock.legalDay instant) choice.classification.model.reading.source = false) :
+    (inactive : sourceInForceAt validity clock instant choice.classification.model.reading.source = false) :
     ¬ satisfiesCategoryAt org category choice clock validity instant := by
   simp [satisfiesCategoryAt, inactive]
 

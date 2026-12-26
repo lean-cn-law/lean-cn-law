@@ -194,7 +194,7 @@ structure Entry where
   tokenCount : Nat
   declaresTerm : Bool
   models : List Offer
-  recordedWindows : List (String × Option CnLaw.TemporalValidity.ProvisionWindow) := []
+  recordedWindows : List (String × Option CnLaw.TemporalValidity.RecordedWindow) := []
   organizationDefinition : Option Lean.Name := none
   lexicalDefinition : Option CnLaw.Lexical.Definition := none
   interpretationSources : List TermId := []
@@ -322,13 +322,27 @@ private def sourceSegmentsJson (segments : List SourceSegment) : List (String ×
       ("firstToken", Lean.toJson segment.firstToken), ("tokenCount", Lean.toJson segment.tokenCount),
       ("text", Lean.toJson segment.text)]).toArray)]
 
-private def windowJson (item : String × Option CnLaw.TemporalValidity.ProvisionWindow) : Lean.Json :=
-  Lean.Json.mkObj [("edition", Lean.toJson item.1),
-    ("window", match item.2 with
+private def boundaryJson {basis : String} (point : CnLaw.TemporalValidity.LegalBoundary basis) : Lean.Json :=
+  match point with
+  | .date day => Lean.toJson day
+  | .timed day tick precision => Lean.Json.mkObj [
+      ("day", Lean.toJson day), ("tick", Lean.toJson tick),
+      ("precision", Lean.toJson (match precision with
+        | .hour => "hour" | .minute => "minute" | .second => "second"
+        | .fractionalSecond => "fractionalSecond"))]
+
+private def recordedWindowJson (window : CnLaw.TemporalValidity.RecordedWindow) : Lean.Json :=
+  Lean.Json.mkObj ([("from", boundaryJson window.value.begins),
+    ("until", match window.value.ending with
       | none => .null
-      | some window => Lean.Json.mkObj [
-        ("from", Lean.toJson window.begins),
-        ("until", Lean.toJson (window.ending.map Prod.fst))])]
+      | some (stop, _) => boundaryJson stop)] ++
+    if window.basis == "legal day" && window.value.begins.position.isNone &&
+        !(window.value.ending.any (fun (stop, _) => stop.position.isSome)) then []
+    else [("timeBasis", Lean.toJson window.basis)])
+
+private def windowJson (item : String × Option CnLaw.TemporalValidity.RecordedWindow) : Lean.Json :=
+  Lean.Json.mkObj [("edition", Lean.toJson item.1),
+    ("window", item.2.map recordedWindowJson |>.getD .null)]
 
 /-- AI: The editor-side index is data, not a Lean import required by any formalized article. -/
 def toJson (index : List Entry)
@@ -361,8 +375,7 @@ def toJson (index : List Entry)
       [("parallelRole", Lean.toJson role.key),
        ("sourceNodes", Lean.toJson (offer.sourceNodes.map toString))]) ++
     (offer.requiredContext.toList.flatMap fun context =>
-      [("requiredWindow", Lean.Json.mkObj [("from", Lean.toJson context.window.begins),
-        ("until", Lean.toJson (context.window.ending.map Prod.fst))]),
+      [("requiredWindow", recordedWindowJson context.window),
        ("requiredContextSource", Lean.Json.mkObj
          [("location", Lean.toJson (formatLocation context.source)),
           ("quotation", Lean.toJson context.source.quotation)])]))

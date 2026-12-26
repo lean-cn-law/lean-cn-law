@@ -32,13 +32,13 @@ theorem WindowIndex.selectionAt_eq_activeAt [LT Time] [DecidableRel ((· < ·) :
 theorem WindowIndex.queryAtM_unique [Monad m] [LT Time] [DecidableRel ((· < ·) : Time → Time → Prop)]
     (index : WindowIndex α Time) (query : α → m (Option β)) (point : Time) (edition : α) ref
     (selected : index.selectionAt point = .unique edition ref) : index.queryAtM query point = query edition := by
-  simp [queryAtM, selected]
+  simp [queryAtM, selected, WindowLookup.readM]
 
 theorem WindowIndex.queryAtM_unresolved [Monad m] [LT Time] [DecidableRel ((· < ·) : Time → Time → Prop)]
     (index : WindowIndex α Time) (query : α → m (Option β)) (point : Time)
     (unresolved : ∀ e ref, index.selectionAt point ≠ .unique e ref) :
     index.queryAtM query point = pure none := by
-  unfold queryAtM
+  unfold queryAtM WindowLookup.readM
   cases selected : index.selectionAt point with
   | unique e ref => exact False.elim (unresolved e ref selected)
   | _ => rfl

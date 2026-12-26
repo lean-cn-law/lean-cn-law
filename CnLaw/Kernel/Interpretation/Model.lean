@@ -37,36 +37,36 @@ def readingCompleteness (m : LegalModel α) : Option Bool := some (m.reading.des
 原文沿用不证明此语境沿用；若是另一版，须先独立登记该版的语境。 -/
 structure RequiredEditionContext where
   source : SourceText
-  window : CnLaw.TemporalValidity.ProvisionWindow
+  window : CnLaw.TemporalValidity.RecordedWindow
 
 /-- Cite an already modeled sentence rather than copy its source text. -/
 def RequiredEditionContext.fromModel (model : LegalModel α)
-    (window : CnLaw.TemporalValidity.ProvisionWindow) : RequiredEditionContext :=
+    (window : CnLaw.TemporalValidity.RecordedWindow) : RequiredEditionContext :=
   ⟨model.reading.source, window⟩
 
 /-- Default source window of the exact statute edition, before any clause-specific override. -/
-def editionWindowUsing (lookup : CnLaw.Edition.Reference → Option CnLaw.TemporalValidity.ProvisionWindow)
-    (provision : Provision) : Option CnLaw.TemporalValidity.ProvisionWindow :=
+def editionWindowUsing (lookup : CnLaw.Edition.Reference → Option CnLaw.TemporalValidity.RecordedWindow)
+    (provision : Provision) : Option CnLaw.TemporalValidity.RecordedWindow :=
   match provision.law with
   | .registered instrument => lookup ⟨instrument, provision.edition⟩
   | _ => none
 
-def editionWindowFor? [DecidableEq β] (family : CnLaw.Edition.Family β)
-    (evidence : List (CnLaw.Edition.WindowEvidence β)) (provision : Provision) :
-    Option CnLaw.TemporalValidity.ProvisionWindow :=
-  editionWindowUsing (family.windowFor? evidence) provision
+def editionWindowFor? [DecidableEq β] [clock : TemporalValidity.BoundaryClock Time]
+    (family : CnLaw.Edition.Family β) (evidence : List (CnLaw.Edition.WindowEvidence β Time))
+    (provision : Provision) : Option CnLaw.TemporalValidity.RecordedWindow :=
+  editionWindowUsing (fun ref => (family.windowForOn? clock evidence ref).bind clock.recordedWindow?) provision
 
 def preparedEditionWindowFor? [DecidableEq β] [Hashable β]
-    (lookup : CnLaw.Edition.PreparedWindowLookup β CnLaw.Edition.Day) (provision : Provision) :
-    Option CnLaw.TemporalValidity.ProvisionWindow :=
-  editionWindowUsing lookup.windowForReference? provision
+    (lookup : CnLaw.Edition.PreparedWindowLookup β Time) (provision : Provision) :
+    Option CnLaw.TemporalValidity.RecordedWindow :=
+  editionWindowUsing (fun ref => (lookup.windowForReference? ref).bind lookup.clock.recordedWindow?) provision
 
-/-- AI: The cited provision selects an exact registered edition window.
+/-- The cited provision selects an exact registered edition window.
 A missing witness cannot default to the version date. -/
-def registeredEditionWindow [DecidableEq β] (defaults : Edition.ArticleDefaults β)
-    (provision : Provision)
+def registeredEditionWindow [DecidableEq β] [TemporalValidity.BoundaryClock Time]
+    (defaults : Edition.ArticleDefaults β Time) (provision : Provision)
     (witnessed : (editionWindowFor? defaults.family defaults.windows provision).isSome = true := by decide) :
-    TemporalValidity.ProvisionWindow :=
+    TemporalValidity.RecordedWindow :=
   (editionWindowFor? defaults.family defaults.windows provision).get witnessed
 
 /-- 精确匹配法、版别以及已登记的出处与引文，不接受仅条款号相同。 -/
@@ -79,7 +79,7 @@ def RequiredEditionContext.admittedIn (context : RequiredEditionContext)
 /-- 审阅候选并不改变法源效力；查询仍须位于必要语境的效力范围。 -/
 def RequiredEditionContext.activeOn (context : RequiredEditionContext)
     (day : CnLaw.TemporalValidity.Day) : Bool :=
-  decide (context.window.statusAt day = .inForce)
+  context.window.statusAtBoundary? (.date day) == some .inForce
 
 example (context : RequiredEditionContext) (target : SourceText) :
     context.admittedIn target [] = false := by simp [RequiredEditionContext.admittedIn]
@@ -481,10 +481,16 @@ structure SourceComponent (α : Type u) where
 abbrev ConceptReading := CnLaw.Interpretation.Reading LawSource.SourceText
 
 /-- 效力窗口由法源解析器提供；没有已核实的窗口时不推出适用。 -/
-def sourceInForce (validity : LawSource.Provision → Option TemporalValidity.ProvisionWindow)
+def sourceInForce (validity : LawSource.Provision → Option TemporalValidity.RecordedWindow)
     (day : TemporalValidity.Day) (source : LawSource.SourceText) : Bool :=
   match validity source.provision with
-  | some window => window.validInterval && decide (window.statusAt day = .inForce)
+  | some window => window.statusAtBoundary? (.date day) == some .inForce
+  | none => false
+
+def sourceInForceAt (validity : LawSource.Provision → Option TemporalValidity.RecordedWindow)
+    (clock : TemporalValidity.EditionClock Instant) (instant : Instant) (source : LawSource.SourceText) : Bool :=
+  match validity source.provision with
+  | some window => window.statusAt? clock instant == some .inForce
   | none => false
 
 /-- 同一个概念保留稳定的身份，含义直接由既有解释对象提供。 -/
@@ -499,14 +505,19 @@ def TemporalConcept.readingsAt (concept : TemporalConcept Key)
 
 /-- 保留当日命中的所有解释，不在此决定解释的权威或优先顺位。 -/
 def TemporalConcept.meaningAt (concept : TemporalConcept Key)
-    (validity : LawSource.Provision → Option TemporalValidity.ProvisionWindow)
+    (validity : LawSource.Provision → Option TemporalValidity.RecordedWindow)
     (day : TemporalValidity.Day) : List ConceptReading :=
   concept.readingsAt (fun reading date => sourceInForce validity date reading.source) day
+
+def TemporalConcept.meaningAtInstant (concept : TemporalConcept Key)
+    (validity : LawSource.Provision → Option TemporalValidity.RecordedWindow)
+    (clock : TemporalValidity.EditionClock Instant) (instant : Instant) : List ConceptReading :=
+  concept.readingsAt (fun reading t => sourceInForceAt validity clock t reading.source) instant
 
 /-- Interpretation evidence is independent of a case's facts and of selecting a reading. -/
 structure ReadingEvidence (Key : Type) where
   readings : Key → List ConceptReading
-  validity : Provision → Option TemporalValidity.ProvisionWindow
+  validity : Provision → Option TemporalValidity.RecordedWindow
 
 def ReadingEvidence.concept (evidence : ReadingEvidence Key) (key : Key) : TemporalConcept Key :=
   ⟨key, evidence.readings key⟩
@@ -519,12 +530,12 @@ example (concept : TemporalConcept Key) (day : TemporalValidity.Day) :
     concept.meaningAt (fun _ => none) day = [] := by
   simp [TemporalConcept.meaningAt, TemporalConcept.readingsAt, sourceInForce]
 
-example (id : Key) (left right : ConceptReading) (window : TemporalValidity.ProvisionWindow)
-    (day : TemporalValidity.Day) (valid : window.validInterval = true)
-    (active : window.statusAt day = .inForce) :
+example (id : Key) (left right : ConceptReading) (window : TemporalValidity.RecordedWindow)
+    (day : TemporalValidity.Day)
+    (active : window.statusAtBoundary? (.date day) = some .inForce) :
     (TemporalConcept.mk id [left, right]).meaningAt (fun _ => some window) day =
       [left, right] := by
-  simp [TemporalConcept.meaningAt, TemporalConcept.readingsAt, sourceInForce, valid, active]
+  simp [TemporalConcept.meaningAt, TemporalConcept.readingsAt, sourceInForce, active]
 
 /-- 明示的解释与依赖其内容的判据；查询不要求其他同期解释不存在。 -/
 structure SelectedReading (Criterion : ConceptReading → Type) where
@@ -848,13 +859,13 @@ def TemporalObject.sourceVerifiedAttributesAtUsing [DecidableEq Subject] [Decida
 /-- The existing day-precision API is a specialization, not another evidence rule. -/
 def TemporalObject.sourceVerifiedAttributesAt [DecidableEq Subject] [DecidableEq Key]
     (obj : TemporalObject TemporalValidity.Day Subject Key Value SourceText)
-    (validity : Provision → Option TemporalValidity.ProvisionWindow)
+    (validity : Provision → Option TemporalValidity.RecordedWindow)
     (key : Key) (day : TemporalValidity.Day) : List (TemporalProperty TemporalValidity.Day Subject Key Value SourceText) :=
   obj.sourceVerifiedAttributesAtUsing (fun source t => sourceInForce validity t source) key day
 
 def TemporalObject.uniqueSourceVerifiedAttributeAt [DecidableEq Subject] [DecidableEq Key] [DecidableEq Value]
     (obj : TemporalObject TemporalValidity.Day Subject Key Value SourceText)
-    (validity : Provision → Option TemporalValidity.ProvisionWindow)
+    (validity : Provision → Option TemporalValidity.RecordedWindow)
     (key : Key) (day : TemporalValidity.Day) : Option Value :=
   agreedValue? ((obj.sourceVerifiedAttributesAt validity key day).map (·.value))
 

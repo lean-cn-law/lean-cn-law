@@ -178,16 +178,16 @@ def ReadingTree.project? (entry : ReadingTree) (slot : Lean.Name) (role : Phrase
 /-- AI: Use the repository's legal clock for the source window and give the reading policy
 the original instant. Multiple matching candidates remain visible; never elect a winner. -/
 def treesAt (trees : List ReadingTree)
-    (windows : Provision → Option ProvisionWindow) (clock : EditionClock Instant)
+    (windows : Provision → Option RecordedWindow) (clock : EditionClock Instant)
     (readingAt : ConceptReading → Instant → Bool) (instant : Instant) : List ReadingTree :=
   trees.filter fun entry =>
-    sourceInForce windows (clock.legalDay instant) entry.reading.source &&
+    sourceInForceAt windows clock instant entry.reading.source &&
       readingAt entry.reading instant
 
-theorem treesAt_sound {trees : List ReadingTree} {windows : Provision → Option ProvisionWindow}
+theorem treesAt_sound {trees : List ReadingTree} {windows : Provision → Option RecordedWindow}
     {clock : EditionClock Instant} {readingAt : ConceptReading → Instant → Bool}
     {instant : Instant} {entry : ReadingTree} (h : entry ∈ treesAt trees windows clock readingAt instant) :
-    entry ∈ trees ∧ sourceInForce windows (clock.legalDay instant) entry.reading.source = true ∧
+    entry ∈ trees ∧ sourceInForceAt windows clock instant entry.reading.source = true ∧
       readingAt entry.reading instant = true := by
   simpa [treesAt, List.mem_filter, Bool.and_eq_true] using h
 

@@ -356,7 +356,7 @@ private def Entry.activeUse (entry : Entry) (reading : CnLaw.LegalModel.ConceptR
   !entry.declaresTerm && entry.tokenCount > 0 &&
   (entry.fixedSources.getD [entry.source]).contains reading.source &&
   match entry.recordedWindows.filter (·.1 == reading.source.provision.edition) with
-  | [(_, some window)] => window.validInterval && window.statusAtInstant clock now == .inForce
+  | [(_, some window)] => window.statusAt? clock now == some .inForce
   | _ => false
 
 open CnLaw.InterpretiveAuthority
@@ -457,7 +457,7 @@ def AnchoredClauseField.queryUseAt {Model Value Facts Instant Answer : Type}
       ∃ instant sample, context.Distinguishes binding.inherited c instant sample } := none)
     (authorities : Option (Terminology.CitedReadings Value now facts) := none) : Option Answer := do
   let use ← binding.resolve? context.reading.source
-  guard (CnLaw.LegalModel.sourceInForce binding.windowFor (clock.legalDay now) use.target)
+  guard (CnLaw.LegalModel.sourceInForceAt binding.windowFor clock now use.target)
   let first ← binding.firstToken
   let origin := { binding.inherited with interpret := fun _ => use.value }
   origin.queryAt ⟨use.target, first, binding.tokenCount⟩ context clock now facts (choice.map Subtype.val) authorities
@@ -473,7 +473,7 @@ def RetainedSentenceBinding.inherited (binding : RetainedSentenceBinding Value) 
 Roles are the existing typed projections of this sentence. The history holds
 the rule itself, never the result of evaluating it on one sample. -/
 def RetainedSentenceBinding.asRelation (binding : RetainedSentenceBinding Value)
-    (windowFor : CnLaw.LawSource.Provision → Option CnLaw.TemporalValidity.ProvisionWindow)
+    (windowFor : CnLaw.LawSource.Provision → Option CnLaw.TemporalValidity.RecordedWindow)
     (clock : CnLaw.TemporalValidity.EditionClock Instant) (Operand : Type) :
     CnLaw.Objects.TemporalObjectRelation Instant (CnLaw.LegalModel.ClauseField Value Operand) Operand
       (CnLaw.LawSource.Provision × Lean.Name) Lean.Name Value CnLaw.LawSource.SourceText :=
@@ -481,14 +481,14 @@ def RetainedSentenceBinding.asRelation (binding : RetainedSentenceBinding Value)
   let key := binding.view.key
   let id := (reading.source.provision, key)
   let period : CnLaw.LegalModel.PropertyPeriod Instant :=
-    ⟨fun t => CnLaw.LegalModel.sourceInForce windowFor (clock.legalDay t) reading.source⟩
+    ⟨fun t => CnLaw.LegalModel.sourceInForceAt windowFor clock t reading.source⟩
   ⟨fun field => field.select binding.model.expected,
     ⟨id, [reading], [⟨id, key, binding.model.expected, period, .interpreted reading⟩]⟩⟩
 
 def RetainedSentenceBinding.queryUseAt {Value Facts Instant Answer : Type}
     (binding : RetainedSentenceBinding Value)
     (context : Terminology.QueryContext Value Facts Instant Answer)
-    (windowFor : CnLaw.LawSource.Provision → Option CnLaw.TemporalValidity.ProvisionWindow)
+    (windowFor : CnLaw.LawSource.Provision → Option CnLaw.TemporalValidity.RecordedWindow)
     (clock : CnLaw.TemporalValidity.EditionClock Instant) (now : Instant) (facts : Facts)
     (choice : Option { c : Terminology.Candidate Value //
       ∃ instant sample, ({ context with reading := binding.model.reading } : Terminology.QueryContext Value Facts Instant Answer).Distinguishes binding.inherited c instant sample } := none)

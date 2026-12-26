@@ -14,6 +14,7 @@ import tempfile
 
 from law_departments import DEPT_SPECS
 from lean_module_path import valid_module_name
+from source_windows import Observation, active_at
 
 
 def git(*args: str) -> str:
@@ -144,19 +145,35 @@ def date_key(value: str) -> int:
     return day.year * 10000 + day.month * 100 + day.day
 
 
-def source_status(row: dict, day: int) -> str:
+def legal_observation(effective_on: str | None, effective_tick: int | None = None,
+                      time_basis: str | None = None) -> int | Observation | None:
+    if (effective_tick is None) != (time_basis is None) or (
+            effective_tick is not None and (effective_on is None or type(effective_tick) is not int
+                                            or effective_tick < 0 or not isinstance(time_basis, str)
+                                            or not time_basis.strip())):
+        raise ValueError("a normalized tick requires a legal date and explicit time basis")
+    day = date_key(effective_on) if effective_on is not None else None
+    return Observation(day, effective_tick, time_basis) if effective_tick is not None else day
+
+
+def source_status(row: dict, day: int | Observation) -> str:
     windows = [record["window"] for record in row.get("recordedWindows", [])]
-    active = [window for window in windows if window is not None
-              and window["from"] <= day and (window["until"] is None or day < window["until"])]
-    if len(active) > 1:
+    statuses = [active_at(window, day) for window in windows]
+    active = statuses.count(True)
+    if active > 1:
         return "ambiguous"
-    if len(active) == 1:
+    if active == 1:
+        if any(w is not None and state is None for w, state in zip(windows, statuses)):
+            return "unknown"
         required = row.get("requiredWindow")
-        if required is not None and not (
-                required["from"] <= day and (required["until"] is None or day < required["until"])):
-            return "outside-required-context"
+        if required is not None:
+            context = active_at(required, day)
+            if context is None:
+                return "unknown"
+            if context is False:
+                return "outside-required-context"
         return "recorded-in-force"
-    return "unknown" if not windows or None in windows else "outside-recorded-windows"
+    return "unknown" if not windows or None in statuses else "outside-recorded-windows"
 
 
 # AI: Decode only the registered PRC identifier format; pending sources stay unclassified.
@@ -177,7 +194,7 @@ def lexical_match(definition: dict, query: str) -> bool:
                              definition.get("english"), definition.get("chinese")))
 
 
-def definition_history(entry: dict, day: int | None, edition: str | None) -> dict:
+def definition_history(entry: dict, day: int | Observation | None, edition: str | None) -> dict:
     """One declaration, its recorded windows, and only its defining locations."""
     origins = entry.get("printedDefinitions")
     if origins is None:
@@ -205,10 +222,9 @@ def definition_history(entry: dict, day: int | None, edition: str | None) -> dic
         candidates = [item for item in history if item["edition"] == edition]
         status = "unavailable"
     else:
-        candidates = [item for item in history if item["window"] is not None and
-                      item["window"]["from"] <= day and
-                      (item["window"]["until"] is None or day < item["window"]["until"])]
-        if len(candidates) <= 1 and (not history or any(item["window"] is None for item in history)):
+        statuses = [active_at(item["window"], day) for item in history]
+        candidates = [item for item, state in zip(history, statuses) if state is True]
+        if len(candidates) <= 1 and (not history or None in statuses):
             return {"definitionHistory": history, "selectionStatus": "unknown"}
         status = "outside-recorded-windows"
     if len(candidates) > 1 or (candidates and candidates[0]["locationStatus"] == "ambiguous"):
@@ -226,7 +242,8 @@ def definition_history(entry: dict, day: int | None, edition: str | None) -> dic
 def lookup(index: dict, term: str, effective_on: str | None = None, *,
            country: str | None = None, department: str | None = None,
            law: str | None = None, article: str | None = None, edition: str | None = None,
-           page: int = 1, page_size: int = 20) -> dict:
+           page: int = 1, page_size: int = 20,
+           effective_tick: int | None = None, time_basis: str | None = None) -> dict:
     if page < 1 or not 1 <= page_size <= 100:
         raise ValueError("page must be positive and page size must be between 1 and 100")
     if edition is not None and effective_on is not None:
@@ -246,7 +263,7 @@ def lookup(index: dict, term: str, effective_on: str | None = None, *,
         filters["law"] = law
     if article is not None:
         filters["article"] = article
-    day = date_key(effective_on) if effective_on is not None else None
+    day = legal_observation(effective_on, effective_tick, time_basis)
     if filters:
         def matches_scope(row: dict) -> bool:
             registered_country, registered_department = source_scope(row)
@@ -309,7 +326,9 @@ def lookup(index: dict, term: str, effective_on: str | None = None, *,
                       "candidateCount": len(models),
                       "inForceSourceCandidateCount": sum(
                           m["recordedSourceStatus"] == "recorded-in-force" for m in models)})
-    return {**result, "effectiveOn": effective_on, "matches": [page_occurrences(row) for row in dated]}
+    return {**result, "effectiveOn": effective_on,
+            **({"effectiveTick": effective_tick, "timeBasis": time_basis} if effective_tick is not None else {}),
+            "matches": [page_occurrences(row) for row in dated]}
 
 
 def lookup_references(index: dict, field: str, target: str, page: int, page_size: int,
@@ -503,7 +522,7 @@ def lookup_database(path: Path, revision: str, term: str, effective_on: str | No
                         term, effective_on, **options)
         if not scoped:
             page, size = options.get("page", 1), options.get("page_size", 20)
-            day = date_key(effective_on) if effective_on is not None else None
+            day = legal_observation(effective_on, options.get("effective_tick"), options.get("time_basis"))
             for entry in result["matches"]:
                 if "occurrences" not in entry:
                     continue
@@ -542,6 +561,8 @@ def main() -> None:
                         help="override the repository's terminology name distinctions for the check")
     parser.add_argument("--expected-base", help="reject a baseline with a different commit SHA")
     parser.add_argument("--at", help="legal date (YYYY-MM-DD); report recorded source validity")
+    parser.add_argument("--tick", type=int, help="explicit normalized tick within the declared legal time basis")
+    parser.add_argument("--time-basis", help="exact legal time basis of a normalized tick")
     parser.add_argument("--country", help="country code of the registered source, e.g. CN")
     parser.add_argument("--department", help="legal department of the source, e.g. 宪法, Constitution or 01")
     parser.add_argument("--law", help="exact registered law identifier")
@@ -615,11 +636,13 @@ def main() -> None:
         parser.error("--target-quotation requires --references-to-field")
     if args.references_to_field and (args.term is not None or args.check_new_against):
         parser.error("run the field-reference lookup separately from term lookup or comparison")
-    if args.at:
+    if args.at or args.tick is not None or args.time_basis is not None:
         try:
-            date_key(args.at)
+            legal_observation(args.at, args.tick, args.time_basis)
         except ValueError as error:
             parser.error(str(error))
+        if args.tick is not None and (args.source_search or args.references_to_field or args.term is None):
+            parser.error("precise effective time requires the compiled term lookup")
     if args.index.suffix == ".sqlite":
         if (args.term is None or not args.require_full_at or
                 any((args.refresh, args.module, args.from_compiled, args.check_new_against,
@@ -629,7 +652,8 @@ def main() -> None:
         try:
             answer = lookup_database(args.index, args.require_full_at, args.term, args.at,
                                      country=args.country, department=args.department, law=args.law,
-                                     article=args.article, edition=args.edition, page=args.page, page_size=args.page_size)
+                                     article=args.article, edition=args.edition, page=args.page, page_size=args.page_size,
+                                     effective_tick=args.tick, time_basis=args.time_basis)
         except (ValueError, OSError) as error:
             parser.error(str(error))
         print(json.dumps(answer, ensure_ascii=False, indent=2))
@@ -684,7 +708,8 @@ def main() -> None:
                          "or --refresh to build a compiled index")
         print(json.dumps(lookup(snapshot or json.loads(args.index.read_text(encoding="utf-8")), args.term, args.at,
                                 country=args.country, department=args.department, law=args.law,
-                                article=args.article, edition=args.edition, page=args.page, page_size=args.page_size),
+                                article=args.article, edition=args.edition, page=args.page, page_size=args.page_size,
+                                effective_tick=args.tick, time_basis=args.time_basis),
                          ensure_ascii=False, indent=2))
     elif not args.refresh and not args.check_new_against:
         parser.error("provide a term or --refresh")

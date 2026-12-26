@@ -95,29 +95,61 @@ def WindowIndex.selectionAt [LT Time] [DecidableRel ((· < ·) : Time → Time �
     (index : WindowIndex α Time) (point : Time) : WindowLookup α :=
   WindowLookup.classifyActiveSet index.incomplete (index.activeSetAt point)
 
-/-- A date-only question about a fine-grained timeline is answerable only
-if the operative selection is the same throughout that legal day. Inspect
-only its actual boundary events, without choosing a fabricated midnight. -/
-def WindowIndex.selectionAtLegalDay [DecidableEq α]
-    (index : WindowIndex α (TemporalValidity.LegalBoundary basis)) (day : Day) : WindowLookup α :=
-  let initial := index.selectionAt (.date day)
-  let first := index.upperBound (fun row => !(TemporalValidity.LegalBoundary.date day < row))
-    index.boundaries.size 0 index.boundaries.size
-  let stop := index.upperBound (fun row => row.legalDay <= day)
-    index.boundaries.size first index.boundaries.size
-  let later := index.boundaries.extract first stop
-  if later.all (fun row => index.selectionAt row.1 == initial) then initial
-  else .incompleteEvidence
-/-- Route a point query through the same native edition reader. No tree is
-realized for an unknown, absent or conflicting effective edition. -/
-@[inline] def WindowIndex.queryAtM [Monad m] [LT Time] [DecidableRel ((· < ·) : Time → Time → Prop)]
-    (index : WindowIndex α Time) (query : α → m (Option β)) (point : Time) : m (Option β) := do
-  let .unique edition _ := index.selectionAt point | return none
+/-- A date observation can select an operative edition only if the selected
+legal identity is constant throughout that clock's legal day. The search
+inspects only boundaries on that day and never realizes a syntax tree. -/
+def WindowIndex.selectionAtLegalDay [DecidableEq α] [LT Time]
+    [DecidableRel ((· < ·) : Time → Time → Prop)] [clock : TemporalValidity.BoundaryClock Time]
+    (index : WindowIndex α Time) (day : Day) : WindowLookup α :=
+  match clock.dateBoundary? day with
+  | none => .incompleteEvidence
+  | some anchor =>
+    if clock.legalDay anchor != day then .incompleteEvidence else
+    let initial := index.selectionAt anchor
+    let first := index.upperBound (fun row => !(anchor < row))
+      index.boundaries.size 0 index.boundaries.size
+    let stop := index.upperBound (fun row => clock.legalDay row <= day)
+      index.boundaries.size first index.boundaries.size
+    let later := index.boundaries.extract first stop
+    if later.all (fun row => index.selectionAt row.1 == initial) then initial
+    else .incompleteEvidence
+
+/-- One actual edition reader for every query route. Unknown, outside or
+conflicting evidence never invokes the callback. -/
+@[inline] def WindowLookup.readM [Monad m] (selected : WindowLookup α)
+    (query : α → m (Option β)) : m (Option β) := do
+  let .unique edition _ := selected | return none
   query edition
+
+@[inline] def WindowIndex.queryAtM [Monad m] [LT Time] [DecidableRel ((· < ·) : Time → Time → Prop)]
+    (index : WindowIndex α Time) (query : α → m (Option β)) (point : Time) : m (Option β) :=
+  (index.selectionAt point).readM query
 
 @[inline] def WindowIndex.queryAt? [LT Time] [DecidableRel ((· < ·) : Time → Time → Prop)]
     (index : WindowIndex α Time) (query : α → Option β) (point : Time) : Option β :=
   index.queryAtM (m := Id) query point
+
+@[inline] def WindowIndex.queryAtDay? [DecidableEq α] [LT Time]
+    [DecidableRel ((· < ·) : Time → Time → Prop)] [TemporalValidity.BoundaryClock Time]
+    (index : WindowIndex α Time) (query : α → Option β) (day : Day) : Option β :=
+  (index.selectionAtLegalDay day).readM (m := Id) query
+
+/-- An observation on the exact legal clock either yields its normalized
+point or is a date-only observation; a missing clock never defaults. -/
+def WindowIndex.selectionAtObservation [DecidableEq α] [LT Time]
+    [DecidableRel ((· < ·) : Time → Time → Prop)] [clock : TemporalValidity.BoundaryClock Time]
+    (index : WindowIndex α Time) (point : TemporalValidity.LegalBoundary clock.basis) : WindowLookup α :=
+  if point.position.isNone then index.selectionAtLegalDay point.legalDay
+  else match clock.pointFromBoundary? point with
+    | some p => index.selectionAt p
+    | none => .incompleteEvidence
+
+@[inline] def WindowIndex.queryAtObservation? [DecidableEq α] [LT Time]
+    [DecidableRel ((· < ·) : Time → Time → Prop)] [clock : TemporalValidity.BoundaryClock Time]
+    (index : WindowIndex α Time) (query : α → Option β)
+    (point : TemporalValidity.LegalBoundary clock.basis) : Option β :=
+  (index.selectionAtObservation point).readM (m := Id) query
+
 /-- Reuse prepared evidence when different source scopes select different
 edition ranges from the same instrument. The ranges are not merged. -/
 def PreparedWindowLookup.windowIndex [DecidableEq α] [Hashable α] [LT Time]
@@ -132,9 +164,11 @@ def Family.windowIndexOn [DecidableEq α] [Hashable α] [LT Time]
   let lookup := family.prepareWindowLookup clock evidence
   lookup.windowIndex editions
 
-def Family.windowIndex [DecidableEq α] [Hashable α] (family : Family α)
-    (evidence : List (WindowEvidence α)) (editions : List α) : WindowIndex α :=
-  family.windowIndexOn TemporalValidity.BoundaryClock.days evidence editions
+def Family.windowIndex [DecidableEq α] [Hashable α] [LT Time]
+    [DecidableRel ((· < ·) : Time → Time → Prop)] [TemporalValidity.BoundaryClock Time]
+    (family : Family α) (evidence : List (WindowEvidence α Time))
+    (editions : List α) : WindowIndex α Time :=
+  family.windowIndexOn inferInstance evidence editions
 
 /-- For a finer clock, the application's normalization must yield an actual
 instant on the same typed time basis. An unresolved clock or a date-only

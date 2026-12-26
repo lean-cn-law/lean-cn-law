@@ -249,7 +249,7 @@ private def checkedFromCatalogue (day : Nat) :=
 private def firstUse : Entry :=
   { owner with
     declaresTerm := false
-    recordedWindows := [("v1", some ⟨.corpus "fixture-law-a", 20190101, none⟩)] }
+    recordedWindows := [("v1", some (CnLaw.TemporalValidity.RecordedWindow.fromDay ⟨.corpus "fixture-law-a", 20190101, none⟩))] }
 private def lastUse := { firstUse with firstToken := 2 }
 private def exported : ExportedModel Bool := ⟨term, false, [⟨"fixture-law-a", "v1"⟩]⟩
 private def occurrenceQuery : QueryContext Bool Bool Nat Bool :=
@@ -257,7 +257,7 @@ private def occurrenceQuery : QueryContext Bool Bool Nat Bool :=
     fun _ _ _ => true, fun _ _ _ _ => true, fun v _ _ => some v⟩
 private def officialValue : Candidate Bool := ⟨term, `officialReading, fun _ => true⟩
 private def answerAt (site : Entry) (day : Nat) (readings : List (Candidate Bool))
-    (scope : Coverage (covers authority day true)) :=
+    (scope : CnLaw.InterpretiveAuthority.Coverage (covers authority day true)) :=
   exported.queryUseAt occurrenceQuery [firstUse,lastUse] site CnLaw.TemporalValidity.dateClock day true
     none (some { policy := competence, covers, sources := [⟨official, readings, scope⟩] })
 #guard answerAt firstUse 20200301 [officialValue] (.established rfl) == some true

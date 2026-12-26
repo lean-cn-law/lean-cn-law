@@ -309,6 +309,7 @@ def appendTemporalQuery (mapping family queryAt : Ident) (editions windows : TSy
     (commands : Array (TSyntax `command)) (shared : Option SharedTemporalQueries := none) : MacroM (Array (TSyntax `command)) := do
   let index := mkIdentFrom mapping (mapping.getId.str "editionWindowIndex")
   let queryAtDay := mkIdentFrom mapping (mapping.getId.str "queryAtDay")
+  let queryAtTime := mkIdentFrom mapping (mapping.getId.str "queryAtTime")
   let selected ← match shared with
     | some common =>
       if common.family.getId == family.getId && common.windows.raw == windows.raw then
@@ -320,9 +321,12 @@ def appendTemporalQuery (mapping family queryAt : Ident) (editions windows : TSy
   let commands := commands.push (← `(
     @[legal_auxiliary "Indexed operative version boundaries for the actual sentence"]
     def $index := $selected))
+  let commands := commands.push (← `(
+    @[legal_auxiliary "Select the operative edition for the entire observed legal day"]
+    def $queryAtDay := CnLaw.Edition.WindowIndex.queryAtDay? $index $queryAt))
   return commands.push (← `(
-    @[legal_auxiliary "Select the operative edition before reading its native query"]
-    def $queryAtDay := CnLaw.Edition.WindowIndex.queryAt? $index $queryAt))
+    @[legal_auxiliary "Select the operative edition at an observed legal time"]
+    def $queryAtTime := CnLaw.Edition.WindowIndex.queryAtObservation? $index $queryAt))
 def appendDeclaredSentence (mapping authored family : Ident)
     (editions addressAt base : (TSyntax `term)) (windows : Option (TSyntax `term)) (hasTerms : Bool)
     (words : Array NamedModelWord) (citedPhrases : Array Ident) (initial : Array (TSyntax `command))
@@ -341,7 +345,7 @@ def appendDeclaredSentence (mapping authored family : Ident)
   let evidence ← match windows with | some known => pure known | none => `([])
   let lookup ← match sharedPreparedFor shared family windows with
     | some known => pure (⟨known.raw⟩ : TSyntax `term)
-    | none => `(CnLaw.Edition.Family.prepareWindowLookup $family CnLaw.TemporalValidity.BoundaryClock.days $evidence)
+    | none => `(CnLaw.Edition.Family.prepareWindowLookup $family inferInstance $evidence)
   let queryScope := mkIdentFrom mapping (mapping.getId.str "queryScope")
   clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "Shared scoped edition lookup for the fixed native reader"]
     def $queryScope := CnLaw.Edition.QueryScope.from $lookup $editions))

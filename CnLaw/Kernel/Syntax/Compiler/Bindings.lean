@@ -82,7 +82,7 @@ def bindNamedSource (name : TSyntax `ident) (evidence : TSyntax `term)
     | some (registeredFamily, windows) =>
       let registeredLookup ← match prepared with
         | some known => pure (⟨known.raw⟩ : TSyntax `term)
-        | none => `(CnLaw.Edition.Family.prepareWindowLookup $registeredFamily CnLaw.TemporalValidity.BoundaryClock.days $windows)
+        | none => `(CnLaw.Edition.Family.prepareWindowLookup $registeredFamily inferInstance $windows)
       let context := mkIdentFrom name (name.getId.str "editionContext")
       let context ← `(@[legal_auxiliary "AI: cite this named reading with its exact registered edition window"]
         private def $context
@@ -92,12 +92,11 @@ def bindNamedSource (name : TSyntax `ident) (evidence : TSyntax `term)
           ⟨($name).source, (CnLaw.LegalModel.preparedEditionWindowFor? $registeredLookup
             ($name).source.provision).get witnessed⟩)
       let lookup ← if family.getId == registeredFamily.getId then pure registeredLookup
-        else `(CnLaw.Edition.Family.prepareWindowLookup $family CnLaw.TemporalValidity.BoundaryClock.days $windows)
+        else `(CnLaw.Edition.Family.prepareWindowLookup $family inferInstance $windows)
       let retainedWindow := mkIdentFrom name (name.getId.str "retainedWindow")
       let retainedWindow ← `(@[legal_auxiliary "AI: the window of the editions actually retained by this reading"]
         private def $retainedWindow
-            (witnessed : (CnLaw.Edition.PreparedWindowLookup.retainedWindow? $lookup $editions).isSome = true := by decide) :
-            CnLaw.TemporalValidity.ProvisionWindow :=
+            (witnessed : (CnLaw.Edition.PreparedWindowLookup.retainedWindow? $lookup $editions).isSome = true := by decide) :=
           (CnLaw.Edition.PreparedWindowLookup.retainedWindow? $lookup $editions).get witnessed)
       pure ((commands.push context).push retainedWindow)
   return (⟨name.raw⟩, commands)

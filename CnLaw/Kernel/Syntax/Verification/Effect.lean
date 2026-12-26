@@ -13,7 +13,7 @@ def RetainedSentenceBinding.directPowerAt
     {Open Instant Order Holder Matter : Type}
     (binding : RetainedSentenceBinding (NumberedAuthority NKind ObjectId SourcePayloadBinding Open))
     (origin : Origin Order Holder)
-    (window : LawSource.Provision → Option TemporalValidity.ProvisionWindow)
+    (window : LawSource.Provision → Option TemporalValidity.RecordedWindow)
     (clock : TemporalValidity.EditionClock Instant) (now : Instant)
     (verb target : ObjectId)
     (withinScope : Instant → Matter → FactStatus) :

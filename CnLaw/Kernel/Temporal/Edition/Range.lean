@@ -84,13 +84,12 @@ def ArticleDefaults.preparedWindows [DecidableEq α] [Hashable α] [TemporalVali
 
 /-- Preserve registered reference keys even when their temporal evidence is
 unknown. Calculate once for all term occurrences in the same source range. -/
-def PreparedWindowLookup.recordedWindows [DecidableEq α] [Hashable α] [LT Time]
-    [DecidableRel ((· < ·) : Time → Time → Prop)]
+def PreparedWindowLookup.recordedWindows [DecidableEq α] [Hashable α]
     (lookup : PreparedWindowLookup α Time) (editions : List α) :
-    List (String × Option (TemporalValidity.ProvisionWindow Time)) :=
+    List (String × Option TemporalValidity.RecordedWindow) :=
   editions.map fun edition =>
     match lookup.referenceFor? edition with
     | none => ("", none)
-    | some ref => (ref.key, (lookup.resolve edition |>.map Prod.snd).filter (·.validInterval))
+    | some ref => (ref.key, ((lookup.resolve edition).map Prod.snd).bind lookup.clock.recordedWindow?)
 
 end CnLaw.Edition

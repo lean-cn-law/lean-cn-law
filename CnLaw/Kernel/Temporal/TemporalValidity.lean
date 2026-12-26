@@ -1,19 +1,6 @@
-import CnLaw.Kernel.Source.Basic
+import CnLaw.Kernel.Temporal.Clock.Boundary
 
 namespace CnLaw.TemporalValidity
-
-/-- Chronologically sortable, already validated YYYYMMDD keys. -/
-abbrev Day := Nat
-
-/-- Explicit legal calendar for querying a day-precision legal source at an arbitrary instant.
-The map is supplied by the caller: the kernel assumes no time zone, UTC conversion, or
-clock time for commencement. This clock only projects an instant to its legal day; it does
-not restrict the precision of the instant used for other facts. -/
-structure EditionClock (Instant : Type u) where
-  legalDay : Instant → Day
-
-/-- Compatibility clock for queries already expressed as validated legal days. -/
-def dateClock : EditionClock Day := ⟨id⟩
 
 structure Target where
   instrument : String
@@ -229,7 +216,7 @@ theorem statusAtInstant_sameLegalDay (w : ProvisionWindow) (clock : EditionClock
 
 -- Synthetic day-precision window: the extra instant coordinate is retained for
 -- other facts but is not used to invent an hour of commencement.
-private def clockFixture : EditionClock (Day × Nat) := ⟨Prod.fst⟩
+private def clockFixture : EditionClock (Day × Nat) := { legalDay := Prod.fst }
 private def clockWindow : ProvisionWindow :=
   ⟨.corpus "clock fixture", 20260102, some (20260103, .superseded)⟩
 
@@ -241,9 +228,9 @@ example : clockWindow.statusAtInstant clockFixture (20260101, 23) = .notYetInFor
     clockWindow.statusAtInstant clockFixture (20260103, 0) = .superseded := by decide
 
 -- The same input can have a different legal day under different explicit clocks.
-example : clockWindow.statusAtInstant (⟨fun (_ : Unit) => 20260101⟩ : EditionClock Unit) () =
+example : clockWindow.statusAtInstant ({ legalDay := fun (_ : Unit) => 20260101 } : EditionClock Unit) () =
       .notYetInForce ∧
-    clockWindow.statusAtInstant (⟨fun (_ : Unit) => 20260102⟩ : EditionClock Unit) () = .inForce := by decide
+    clockWindow.statusAtInstant ({ legalDay := fun (_ : Unit) => 20260102 } : EditionClock Unit) () = .inForce := by decide
 
 def isEndedAt (w : ProvisionWindow) (d : Day) : Bool :=
   match w.ending with

@@ -5,6 +5,7 @@ import argparse
 from collections import defaultdict
 import json
 from pathlib import Path
+from source_windows import active_at_start
 
 
 def _source_key(location, quote):
@@ -20,11 +21,10 @@ def _edition_evidence(model, edition):
     required = model.get("requiredWindow")
     if window is None:
         status = "unresolved-edition"
-    elif required is not None and not (
-        required["from"] <= window["from"]
-        and (required["until"] is None or window["from"] < required["until"])
-    ):
-        status = "outside-required-context"
+    elif required is not None:
+        context_status = active_at_start(required, window)
+        status = ("visible" if context_status is True else
+                  "outside-required-context" if context_status is False else "unresolved-context")
     else:
         status = "visible"
     return {"definitionSource": model["source"], "selectedEdition": edition,

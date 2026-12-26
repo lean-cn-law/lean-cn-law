@@ -81,9 +81,9 @@ def ReviewTypeBinding.organizationCategoryFrom {Sentence : Type → Type}
     (subject : ∀ {Instant : Type}, Sentence Instant → CnLaw.Objects.ObjectId)
     (field : ∀ {Instant : Type}, ClauseField (Sentence Instant) CnLaw.Organization.OrgType)
     (category : CnLaw.Organization.OrganizationCategory)
-    (validity : ∀ {Instant : Type}, Sentence Instant → CnLaw.TemporalValidity.ProvisionWindow)
+    (validity : ∀ {Instant : Type}, Sentence Instant → CnLaw.TemporalValidity.RecordedWindow)
     (readings : List ConceptReading)
-    (sourceWindow : CnLaw.LawSource.Provision → Option CnLaw.TemporalValidity.ProvisionWindow) :
+    (sourceWindow : CnLaw.LawSource.Provision → Option CnLaw.TemporalValidity.RecordedWindow) :
     ReviewTypeBinding :=
   .termAtType fun Instant =>
     CnLaw.Organization.establishesClauseCategoryAt
@@ -94,9 +94,9 @@ review projections. A source span alone does not select a semantic relation. -/
 class SentenceReviewContext where
   Shape : Type → Type
   model : (Instant : Type) → LegalModel (Shape Instant)
-  validity : CnLaw.TemporalValidity.ProvisionWindow
+  validity : CnLaw.TemporalValidity.RecordedWindow
   readings : List ConceptReading
-  sourceWindow : CnLaw.LawSource.Provision → Option CnLaw.TemporalValidity.ProvisionWindow
+  sourceWindow : CnLaw.LawSource.Provision → Option CnLaw.TemporalValidity.RecordedWindow
 
 /-- AI: The author chooses two fields, not the clause's source and time data.
 The field key only indexes the same temporary single-field query; it does not

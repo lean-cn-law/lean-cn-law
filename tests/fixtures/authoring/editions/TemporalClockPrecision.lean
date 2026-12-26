@@ -1,6 +1,7 @@
 import CnLaw.Kernel.Temporal.Edition.Index
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
-import CnLaw.Kernel.Syntax.Source.Article
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Kernel.Syntax.Source.SentenceAddress
 import CnLaw.Kernel.Temporal.Clock.Proofs
 
 namespace ClockPrecisionFixture
@@ -89,3 +90,83 @@ private def read := RetainedSource.declaredQueryAt? `intraday scope source
 #guard (prepared.recordedWindows allEditions).length == 4
 
 end ClockPrecisionFixture
+
+
+namespace AuthoredClockPrecision
+open CnLaw CnLaw.Syntax CnLaw.Edition CnLaw.TemporalValidity CnLaw.LegalModel
+
+edition_family for registered "authored-intraday" titled "Synthetic authored law"
+  time_basis "UTC+08 synthetic seconds" where
+  enacted ("initial", 20260101)
+  amended ("morning", 20260102 at 9) ("afternoon", 20260102 at 15:30)
+  amended ("later", 20260102 at 15:30:01)
+
+formalized_article timed retained_from .enactedinitial where
+  | S fixed source 1 "1"
+    | NOUN "事项" export_term itemWord =>
+        model marker : String := "item" => { explanation := "固定词项。", value := .term marker }
+    | PUNCT "。"
+  | S changed source 1 "2" ({ conclusion := "时点选择", scopeNote := "合成夹具", value := some items })
+    | NOUN as items
+      | NOUN "原事项" =>
+          model base : CnLaw.Objects.ObjectId := ⟨"base"⟩ => { explanation := "始终保留。", value := .term base }
+      | NOUN "上午事项" .conj retained_from .amendedmorning through .amendedmorning =>
+          model morning : CnLaw.Objects.ObjectId := ⟨"morning"⟩ => { explanation := "上午有效。" }
+      | NOUN "下午事项" .conj retained_from .amendedafternoon through .amendedafternoon =>
+          model afternoon : CnLaw.Objects.ObjectId := ⟨"afternoon"⟩ => { explanation := "下午有效。" }
+    | PUNCT "。"
+
+#guard (fixed.queryAtTime (.timed 20260102 32400 .second)).map (·.reading.source.provision.edition) == some "morning"
+#guard (fixed.queryAtTime (.timed 20260102 55800 .second)).map (·.reading.source.provision.edition) == some "afternoon"
+#guard (fixed.queryAtTime (.timed 20260102 55801 .second)).map (·.reading.source.provision.edition) == some "later"
+#guard (fixed.queryAtDay 20260102).isNone
+#guard (changed.queryAtTime (.date 20260102)).isNone
+#guard (changed.queryAtTime (.timed 20260102 32400 .second)).any (fun q => q.value.expected == [⟨"base"⟩,⟨"morning"⟩])
+#guard (changed.queryAtTime (.timed 20260102 55800 .second)).any (fun q => q.value.expected == [⟨"base"⟩,⟨"afternoon"⟩])
+#guard (changed.queryAtTime (.timed 20260102 55801 .second)).any (fun q => q.value.expected == [⟨"base"⟩])
+
+private def caseClock : EditionClock (TemporalValidity.Day × Nat) where
+  legalDay := Prod.fst
+  boundaryAt? := fun basis point =>
+    if basis == "UTC+08 synthetic seconds" then some (.timed point.1 point.2 .second) else none
+
+#guard (fixed.queryAtTime (.timed 20260102 32400 .second)).any fun q =>
+  timed.sourceInForceAt caseClock (20260102, 55799) q.reading.source &&
+    !(timed.sourceInForceAt caseClock (20260102, 55800) q.reading.source) &&
+    !(timed.sourceInForceAt dateClock 20260102 q.reading.source)
+#guard fixed.termEntries.any fun e => e.recordedWindows.any fun (name,w) =>
+  name == "afternoon" && w.any (fun window =>
+    window.basis == "UTC+08 synthetic seconds" && window.value.begins.position == some 55800)
+#guard (Terminology.toJson fixed.termEntries).compress.contains "timeBasis"
+#guard (Terminology.toJson fixed.termEntries).compress.contains "55800"
+
+open Lean in
+run_cmd do
+  let some fixedIndex := (← getConstInfo ``fixed.editionWindowIndex).value? | throwError "missing fixed index"
+  let some changedIndex := (← getConstInfo ``changed.editionWindowIndex).value? | throwError "missing changed index"
+  unless fixedIndex.isConstOf ``timed.editionWindowIndex && changedIndex.isConstOf ``timed.editionWindowIndex do
+    throwError "precise author queries must share their instrument's scoped index"
+
+end AuthoredClockPrecision
+
+namespace PendingClockPrecision
+open CnLaw CnLaw.Edition
+edition_family for pending "pending-intraday" titled "Synthetic pending law"
+  time_basis "UTC+08 synthetic seconds" where
+  enacted ("initial", 20260101)
+  amended ("next", 20260102 at 14:30)
+#guard (editionFamily.rows[1]?.bind (·.commencement)).any (fun p => p.position == some 52200)
+#guard (editionFamily.source Edition.amendednext (.ordinary 1) "1" "合成原文").provision.law ==
+  .pending "pending-intraday" "Synthetic pending law"
+end PendingClockPrecision
+
+namespace InvalidAuthoredClock
+/-- error: subday commencement requires an explicit legal time_basis -/
+#guard_msgs in
+edition_family for registered "missing-basis" titled "Synthetic" where
+  enacted ("v1", 20260102 at 9)
+/-- error: invalid commencement clock; use an independently evidenced normalized tick when needed -/
+#guard_msgs in
+edition_family for registered "invalid-minute" titled "Synthetic" time_basis "clock" where
+  enacted ("v1", 20260102 at 9:60)
+end InvalidAuthoredClock

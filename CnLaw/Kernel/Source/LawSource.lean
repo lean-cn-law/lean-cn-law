@@ -111,13 +111,13 @@ def PrintedSentenceIndex.find? (index : PrintedSentenceIndex) (edition : Edition
     | _ => none
 
 /-- AI: A pending catalog cannot construct a registered law identity. -/
-structure PendingEditionCatalog (key : String) where
+structure PendingEditionCatalog (key : String) (Time : Type := CnLaw.Edition.Day) where
   title : String
-  rows : List (CnLaw.Edition.CatalogRow key)
+  rows : List (CnLaw.Edition.CatalogRow key Time)
   uniqueVersions : (rows.map (·.key)).Nodup
-  windows : List (CnLaw.Edition.WindowEvidence (CnLaw.Edition.Key key))
+  windows : List (CnLaw.Edition.WindowEvidence (CnLaw.Edition.Key key) Time)
 
-def PendingEditionCatalog.source {key : String} (table : PendingEditionCatalog key)
+def PendingEditionCatalog.source {key : String} (table : PendingEditionCatalog key Time)
     (version : CnLaw.Edition.Key key) (article : ArticleId) (paragraph quotation : String)
     (_member : table.rows.any (fun row => row.key == version) = true := by decide) : SourceText :=
   ⟨⟨.pending key table.title, version.value, article, paragraph⟩, quotation⟩

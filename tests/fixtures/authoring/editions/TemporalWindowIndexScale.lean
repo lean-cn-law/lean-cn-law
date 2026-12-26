@@ -188,7 +188,7 @@ private def pinnedEquivalence : IO Unit := do
     throw (IO.userError "duplicate commencement accepted")
   unless ((duplicate.prepareWindowLookup days []).resolve 0).isNone && ((foreign.prepareWindowLookup days []).resolve 0).isNone do
     throw (IO.userError "ambiguous or foreign pinned text accepted")
-  unless ((exact.prepareWindowLookup {days with basis := ""} [first]).resolve 0).isNone do
+  unless ((exact.prepareWindowLookup {days with basis := "", evidenceBoundary? := fun _ => none, pointFromBoundary? := fun _ => none} [first]).resolve 0).isNone do
     throw (IO.userError "unknown clock basis accepted")
   let clock := TemporalValidity.BoundaryClock.legal "synthetic-clock"
   let precise : WindowEvidence Nat (TemporalValidity.LegalBoundary "synthetic-clock") :=

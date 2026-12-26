@@ -473,7 +473,7 @@ example {Instant : Type} (clock : CnLaw.TemporalValidity.EditionClock Instant) :
 -- The fact instant is not itself a calendar day; only the source window uses one.
 #guard
   let clock : CnLaw.TemporalValidity.EditionClock Bool :=
-    ⟨fun after => if after then 20180311 else 20180310⟩
+    { legalDay := fun after => if after then 20180311 else 20180310 }
   let degree := partyLeadership.featureDegree Bool clock
     [(⟨"role.actor"⟩, partyLeadership.party)] (fun _ _ => true)
   (degree false).isNone && degree true == some partyLeadership.degree
@@ -520,11 +520,13 @@ example (q : ObjectClassificationQuery Unit ObjectId ObjectId OrgId ObjectId
     (ContextualClassification ObjectId)) (answer : Bool) :
     Not ((fundamentalSystem.socialismInterpretations.second.interpret
       fundamentalSystem.model.reading).judgesObjectAt
-        { q with clock := ⟨fun _ => 20040314⟩ } answer) := by
+        { q with clock := { legalDay := fun _ => 20040314 } } answer) := by
   intro applicable
   have inForce := applicable.1
-  simp only [CnLaw.TemporalValidity.ProvisionWindow.inForceAt,
-    CnLaw.TemporalValidity.ProvisionWindow.statusAtInstant] at inForce
+  have atUnit : q.instant = () := Subsingleton.elim _ _
+  rw [atUnit] at inForce
+  dsimp only at inForce
+  unfold CnLaw.TemporalValidity.RecordedWindow.inForceAt at inForce
   revert inForce
   decide
 
@@ -589,7 +591,7 @@ private def observe (category : ObjectId) (scope : ActorIdentityScope)
   | .requires _ => none
 
 private def inScope (_ : ActorCase) (instant : Bool) : Prop :=
-  article1.retainedWindow.inForceAt ⟨fun _ => 20180312⟩ instant
+  article1.retainedWindow.inForceAt { legalDay := fun _ => 20180312 } instant
 
 -- These two counterfactual scopes are test input supplied by a caller.
 -- They are not interpretations published by Article 1.
@@ -599,7 +601,7 @@ private def choices : CnLaw.Syntax.NodeCompetition.Alternatives (String × Actor
     ("fixture.caller-registration", { registrationIn := some stateNature.subject }))
   |>.withRecordedIdentity Prod.snd CnLaw.Objects.RelationClaims.Category.organization
     (fun _ (instant : Bool) => article1.retainedWindow.inForceAt
-      ⟨fun _ => article1.retainedWindow.begins⟩ instant)
+      { legalDay := fun _ => article1.retainedWindow.begins } instant)
 
 -- Affirmative registration cannot witness an opposite answer.
 private def registeredWitness : ActorCase := ⟨organization, organizationHistory true⟩

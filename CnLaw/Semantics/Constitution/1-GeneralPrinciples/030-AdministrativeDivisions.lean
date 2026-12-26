@@ -413,7 +413,7 @@ open cityDivision in
 
 open CnLaw.Objects CnLaw.Objects.RelationClaims in
 #guard
-  let clock : CnLaw.TemporalValidity.EditionClock Bool := ⟨fun after => if after then 19821204 else 19821203⟩
+  let clock : CnLaw.TemporalValidity.EditionClock Bool := { legalDay := fun after => if after then 19821204 else 19821203 }
   let source := autonomousAreas.model.reading.source
   let system := divisionOutline.system
   let area : ObjectId := ⟨"fixture.area"⟩
@@ -444,7 +444,7 @@ open CnLaw.Objects CnLaw.Objects.RelationClaims in
 
 open CnLaw.Objects CnLaw.Objects.RelationClaims in
 #guard
-  let clock : CnLaw.TemporalValidity.EditionClock Bool := ⟨fun after => if after then 19821204 else 19821203⟩
+  let clock : CnLaw.TemporalValidity.EditionClock Bool := { legalDay := fun after => if after then 19821204 else 19821203 }
   let accepts := fun (reading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText) (_ : Bool) =>
     reading.source.provision.article == 30 && reading.source.provision.paragraph == "1" &&
       reading.source.provision.edition == "1982-12-04"

@@ -19,7 +19,7 @@ structure AnchoredClauseField (Model Value : Type) where
   tokenCount : Nat
   inherited : Terminology.Candidate Value
   admitsSource : CnLaw.LawSource.SourceText → Bool
-  windowFor : CnLaw.LawSource.Provision → Option CnLaw.TemporalValidity.ProvisionWindow
+  windowFor : CnLaw.LawSource.Provision → Option CnLaw.TemporalValidity.RecordedWindow
 
 /-- Resolve a declaration on exactly one occurrence of the selected tree.
 Paths are local to this realization. Never reuse one on another edition. -/
@@ -38,7 +38,7 @@ def ClauseTree.bindField (tree : ClauseTree Component) (anchor : Option Anchor)
     (field : ClauseField Model Value) (base : LegalModel Model)
     (targets : List (LegalModel Model))
     (identity : Terminology.TermId := ⟨field.name⟩)
-    (windowFor : CnLaw.LawSource.Provision → Option CnLaw.TemporalValidity.ProvisionWindow :=
+    (windowFor : CnLaw.LawSource.Provision → Option CnLaw.TemporalValidity.RecordedWindow :=
       fun _ => none)
     (admitsSource : CnLaw.LawSource.SourceText → Bool := fun target =>
       target.provision.article == base.reading.source.provision.article &&
@@ -662,7 +662,7 @@ def ArticleSentence.checkedRetainedModelAt {Edition Value : Type} {Component : T
 term can move, and a later insertion must not appear in an earlier edition.
 This is an edition-specific view, not a second global term declaration. -/
 def ArticleSentence.retainedTermEntries [DecidableEq Edition] [Hashable Edition]
-    (lookup : CnLaw.Edition.PreparedWindowLookup Edition CnLaw.Edition.Day)
+    (lookup : CnLaw.Edition.PreparedWindowLookup Edition Time)
     (syntaxAt : RetainedNode Edition ReviewTypeBinding)
     (verified : Edition → Option ArticleSentence) (edition : Edition) : List Terminology.Entry :=
   match verified edition, (syntaxAt edition).join with
@@ -674,31 +674,35 @@ def ArticleSentence.retainedTermEntries [DecidableEq Edition] [Hashable Edition]
 
 /-- AI: Resolve the retained edition before constructing its sentence views. Only the
 source-window operation uses day precision; the authored reading filter receives the full instant. -/
-def Article.atInstant [DecidableEq Edition] [Hashable Edition] (article : Article Edition)
-    (family : CnLaw.Edition.Family Edition) (evidence : List (CnLaw.Edition.WindowEvidence Edition))
+def Article.atInstant [DecidableEq Edition] [Hashable Edition] [LT Time]
+    [DecidableRel ((· < ·) : Time → Time → Prop)] [basis : CnLaw.TemporalValidity.BoundaryClock Time]
+    (article : Article Edition) (family : CnLaw.Edition.Family Edition)
+    (evidence : List (CnLaw.Edition.WindowEvidence Edition Time))
     (editions : List Edition) (clock : CnLaw.TemporalValidity.EditionClock Instant)
     (readingAt : ConceptReading → Instant → Bool) : Instant → List ArticleSentence :=
-  let lookup := family.prepareWindowLookup CnLaw.TemporalValidity.BoundaryClock.days evidence
+  let lookup := family.prepareWindowLookup basis evidence
   let index := lookup.windowIndex editions
   fun instant =>
-  let day := clock.legalDay instant
-  let validReference := fun ref =>
-    match lookup.windowForReference? ref with
-    | none => false
-    | some window => window.validInterval && decide (window.statusAt day = .inForce)
-  match index.selectionAt day with
-  | .unique edition current => (article edition).filterMap fun clause =>
-      let applies := fun reading =>
-        let sourceActive := match reading.source.provision.law with
-          | .registered instrument =>
-            let ref : CnLaw.Edition.Reference := ⟨instrument, reading.source.provision.edition⟩
-            ref == current || validReference ref
-          | _ => false
-        sourceActive && readingAt reading instant
-      if applies clause.model.reading then
-        some { clause with subreadings := clause.subreadings.filter (fun sub => applies sub.2.model.reading) }
-      else none
-  | _ => []
+  match clock.boundaryAt? basis.basis instant with
+  | none => []
+  | some point =>
+    let validReference := fun ref =>
+      match (lookup.windowForReference? ref).bind basis.recordedWindow? with
+      | none => false
+      | some window => window.statusAt? clock instant == some .inForce
+    match index.selectionAtObservation point with
+    | .unique edition current => (article edition).filterMap fun clause =>
+        let applies := fun reading =>
+          let sourceActive := match reading.source.provision.law with
+            | .registered instrument =>
+              let ref : CnLaw.Edition.Reference := ⟨instrument, reading.source.provision.edition⟩
+              ref == current || validReference ref
+            | _ => false
+          sourceActive && readingAt reading instant
+        if applies clause.model.reading then
+          some { clause with subreadings := clause.subreadings.filter (fun sub => applies sub.2.model.reading) }
+        else none
+    | _ => []
 
 /-- Compare grammatical structure before reusing a selected evaluator. The
 preorder with child counts preserves nesting even for identical token streams.

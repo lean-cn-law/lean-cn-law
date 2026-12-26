@@ -356,7 +356,8 @@ private unsafe def realizedMappings (i : ModuleIdx)
           ("kind", toJson "ordered"), ("terms", Json.arr #[]), ("pieces", toJson pieces)]])])).compress
 
 private unsafe def discoverNormVerifyCore (targetModules? : Option (List String))
-    (recordRetained : String → Name → SourceText → MetaM Unit := fun _ _ _ => pure ()) : MetaM Unit := do
+    (recordRetained : String → Name → SourceText → MetaM Unit := fun _ _ _ => pure ())
+    (includeReviewCandidates : Bool := false) : MetaM Unit := do
   let env ← getEnv
   for i in [:env.header.moduleNames.size] do
     if let some targets := targetModules? then
@@ -481,7 +482,7 @@ private unsafe def discoverNormVerifyCore (targetModules? : Option (List String)
       -- AI: Competing interpretations are reviewed by the candidate exporter, not
       -- counted as separate enacted Norm bindings merely because they share an anchor.
       -- Explicit typed comparison owners still pass through the unchanged inventory checks.
-      if meaning.isAppOf ``CnLaw.Interpretation.Candidate &&
+      if !includeReviewCandidates && meaning.isAppOf ``CnLaw.Interpretation.Candidate &&
           !(projections.any fun entry => entry.1 == decl) &&
           !(organizationActors.any fun entry => entry.1 == decl) then
         continue
@@ -560,6 +561,12 @@ private unsafe def discoverNormVerifyCore (targetModules? : Option (List String)
 
 unsafe def discoverNormVerify : MetaM Unit :=
   discoverNormVerifyCore none
+
+/-- Review evidence includes the actual declared candidate bindings without
+counting them as enacted Norms in the ordinary verification inventory. -/
+unsafe def discoverReviewBindings : MetaM Unit :=
+  discoverNormVerifyCore none (includeReviewCandidates := true)
+
 
 /-- 按指定模块名白名单输出已编译标记声明，同时保留完整导入环境以解析跨文件模型与类型引用。 -/
 unsafe def discoverNormVerifyFor (targetModules : List String)

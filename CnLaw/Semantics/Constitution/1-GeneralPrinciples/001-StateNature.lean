@@ -235,7 +235,7 @@ formalized_article article1
                         let query (answer : Option Bool) (now : Bool) :
                             ObjectClassificationQuery Bool ObjectId ObjectId ObjectId ObjectId
                               (ContextualClassification ObjectId) :=
-                          { instant := now, clock := ⟨fun t => if t then 20180311 else 20180310⟩
+                          { instant := now, clock := { legalDay := fun t => if t then 20180311 else 20180310 }
                             object := other
                             classification :=
                               ⟨fun _ _ => [meaning], fun _ key r => [criteria answer key r], fun _ _ => true⟩
@@ -859,7 +859,7 @@ private def identityAnswer (organization restricted : Bool) (recorded : Option B
       classification ⟨"fixture.article1.is-person"⟩ sampleActor personCategory ⟨id⟩ basis false,
       classification ⟨"fixture.article1.is-person"⟩ sampleActor personCategory ⟨not⟩ basis true]⟩
   let facts : DatedActorObservation Bool Unit LawSource.SourceText :=
-    ⟨sampleActor, (), current, ⟨fun _ => 20180311⟩, history, fun _ _ => accepted⟩
+    ⟨sampleActor, (), current, { legalDay := fun _ => 20180311 }, history, fun _ _ => accepted⟩
   match facts.condition scope (if organization then orgCategory else personCategory) with
   | .established => some true
   | .excluded => some false
@@ -899,7 +899,7 @@ private def callerScopeAnswer (scope : ActorIdentityScope)
     fundamentalSystem.classification)
   let facts : DatedActorObservation Bool
       (ObjectId × ObjectId × (ObjectId × ObjectId)) LawSource.SourceText :=
-    ⟨sampleActor, event, true, ⟨fun _ => if beforeEffect then 19821203 else 20180311⟩,
+    ⟨sampleActor, event, true, { legalDay := fun _ => if beforeEffect then 19821203 else 20180311 },
       history, fun _ _ => true⟩
   prohibitUndermine.actorScope Bool
     (fun category => if category == prohibitUndermine.organizationCategory then scope else {}) facts

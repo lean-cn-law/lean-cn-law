@@ -41,7 +41,7 @@ private structure RetainedExpansionState where
   if reviewFamily.isNone then reviewFamily := some family
   let termScope ← `(Terminology.editionRefs $family $editions)
   let children ← resolveTermWords children termScope
-  let defaults ← `(({ family := $family, windows := $windows } : CnLaw.Edition.ArticleDefaults _))
+  let defaults ← `(({ family := $family, windows := $windows } : CnLaw.Edition.ArticleDefaults _ _))
   let lookup ← match articlePrepared with
     | some known => pure (⟨known.raw⟩ : TSyntax `term)
     | none => `(CnLaw.Edition.ArticleDefaults.preparedWindows $defaults)
@@ -134,7 +134,7 @@ private structure RetainedExpansionState where
       else pure history
   let queryScope := mkIdentFrom mapping (mapping.getId.str "queryScope")
   clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "Shared scoped edition lookup for the selected native reader"]
-    def $queryScope := (⟨$lookup, ($domain).ordinals⟩ : CnLaw.Edition.QueryScope _)))
+    def $queryScope := (⟨$lookup, ($domain).ordinals⟩ : CnLaw.Edition.QueryScope _ _)))
   let history ← `(RetainedSource.fromDeclaredTree $lookup
     $addressAt $retainedSyntax $interpretation)
   let history ← if subjectGroup.isSome then
@@ -238,7 +238,7 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
       | some (family, evidence) => do
         let domain ← if explicitFamily.isNone && explicitWindows.isNone then
           pure (⟨(mkIdentFrom name (Name.mkSimple "articlePreparedWindows")).raw⟩ : TSyntax `term)
-        else `(CnLaw.Edition.Family.prepareWindowLookup $family CnLaw.TemporalValidity.BoundaryClock.days $evidence)
+        else `(CnLaw.Edition.Family.prepareWindowLookup $family inferInstance $evidence)
         commands := commands.push (← `(@[legal_auxiliary "Shared typed source evidence for one article"]
           def $prepared := $domain))
         pure (some prepared)
@@ -267,11 +267,10 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
       commands := commands.push (← `(@[legal_auxiliary "AI: exact delegated windows for the article's source references"]
         def $sourceWindow := CnLaw.LegalModel.preparedEditionWindowFor? $prepared))
       let sourceInForceAt := mkIdentFrom name (name.getId.str "sourceInForceAt")
-      commands := commands.push (← `(@[legal_auxiliary "AI: retained article evidence at the case's legal day"]
+      commands := commands.push (← `(@[legal_auxiliary "AI: retained article evidence at the case's legal instant"]
         def $sourceInForceAt {Instant : Type} (clock : CnLaw.TemporalValidity.EditionClock Instant)
             (instant : Instant) (source : CnLaw.LawSource.SourceText) : Bool :=
-          CnLaw.LegalModel.sourceInForce $sourceWindow
-            (clock.legalDay instant) source))
+          CnLaw.LegalModel.sourceInForceAt $sourceWindow clock instant source))
     let mut clauseCommands : Array (TSyntax `command) := #[]
     let mut competitionCommands : Array (TSyntax `command) := #[]
     let mut reviewFamily : Option (TSyntax `ident) := none
@@ -635,7 +634,7 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
         let evidence ← match windows with | some known => pure known | none => `([])
         let lookup ← match sharedPreparedFor temporalQueries family windows with
           | some known => pure (⟨known.raw⟩ : TSyntax `term)
-          | none => `(CnLaw.Edition.Family.prepareWindowLookup $family CnLaw.TemporalValidity.BoundaryClock.days $evidence)
+          | none => `(CnLaw.Edition.Family.prepareWindowLookup $family inferInstance $evidence)
         clauseCommands := clauseCommands.push (← `(@[terminology_projection,
             legal_auxiliary "AI: term and model discovery derived from the authored syntax node"]
           def $registered : List Terminology.Entry :=

@@ -18,6 +18,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+from source_windows import active_at_start
 
 import build_review
 from corpus_checksums import read_verified_corpus
@@ -121,7 +122,7 @@ def run_driver(source, revision):
     # Keep the audited module declarative. Check targets in the same Lean
     # environment before emitting any observations. Pass the revision as data.
     source += ("\nrun_cmd Lean.Elab.Command.liftCoreM checkTargets\n"
-               "#eval discoverNormVerify\n"
+               "#eval discoverReviewBindings\n"
                "def main := emitReview\n")
     return bindings._run(["lake", "env", "lean", "--stdin", "--run", "-", revision],
                          input=source)
@@ -184,8 +185,7 @@ def check_pair(index, source, candidates, pair, start, stop, tokens):
                 (node, name, entry["source"], edition, window, "visible"), "edition basis")
         context = model.get("requiredWindow")
         require(basis["requiredContextWindow"] == context and
-                (context is None or (context["from"] <= window["from"] and
-                 (context["until"] is None or window["from"] < context["until"]))),
+                (context is None or active_at_start(context, window) is True),
                 "outside required context")
         if direction == "right":
             edge = dict(baseline=left, proposed=right, term=entry["id"], source=entry["source"])

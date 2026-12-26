@@ -13,10 +13,10 @@ open LawSource
 
 /-- AI: Only the law source is looked up by legal day; factual records keep the
 case's original instant and their own precision. -/
-def sourceEvidenceAt (validity : Provision → Option TemporalValidity.ProvisionWindow)
+def sourceEvidenceAt (validity : Provision → Option TemporalValidity.RecordedWindow)
     (clock : TemporalValidity.EditionClock Instant)
     (source : SourceText) (instant : Instant) : Bool :=
-  sourceInForce validity (clock.legalDay instant) source
+  sourceInForceAt validity clock instant source
 
 /-- AI: A day-indexed legal property can be reviewed at the caller's real time.
 Transport the period, not the recorded facts, identity, value or citations. -/
@@ -28,7 +28,7 @@ def TemporalProperty.withLegalClock
 /-- AI: Verify this exact day-indexed property and its source at the caller's instant. -/
 def TemporalProperty.recordedAtWithLegalClock [DecidableEq Subject] [DecidableEq Key] [DecidableEq Value]
     (property : TemporalProperty TemporalValidity.Day Subject Key Value SourceText)
-    (validity : Provision → Option TemporalValidity.ProvisionWindow)
+    (validity : Provision → Option TemporalValidity.RecordedWindow)
     (clock : TemporalValidity.EditionClock Instant) (instant : Instant) : Prop :=
   let recorded := property.withLegalClock clock
   (Facts.verifiedAt [recorded.toRelation] (sourceEvidenceAt validity clock) recorded.subject recorded.key instant).any
