@@ -56,7 +56,7 @@ formalized_article article9
           | PART "等" =>
               model openExamples := true =>
                 { explanation := "开放列举，未列名不等于不属自然资源。" }
-        | NOUN condition resources export_term naturalResourcesTerm as resourceCharacter : (PropertyAttribution ObjectId ObjectId)  -- AI 层级原文：名词短语｜自然资源
+        | NOUN condition resources export_term naturalResourcesTerm as resourceCharacter  -- AI 层级原文：名词短语｜自然资源
           | ADJ "自然" .amod =>
               model naturalCharacter : ObjectId := ⟨"cn.constitution.art9.naturalCharacter"⟩ =>
                 { explanation := "限定这里所指的资源类别，不把所有财产都并入。" }
@@ -212,30 +212,24 @@ formalized_article article9
             model guarantee : NKind := .duty =>
               { explanation := "保障合理利用是国家职责，不等于发给某次利用的许可。" }
         | NOUN  -- AI 层级原文：名词短语｜自然资源的合理利用
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜自然资源的
-            | NOUN condition protectedResourceHead as protectedResourceCharacter : (PropertyAttribution ObjectId ObjectId)  -- AI 层级原文：名词短语｜自然资源
-              | ADJ "自然" .amod =>
-                  model protectedNatural := resourceOwnership.naturalCharacter =>
-                    { explanation := "复用本条限定自然资源的性质，不将其他对象纳入。" }
-              | NOUN "资源" =>
-                  model protectedResourceHead := resourceOwnership.resources =>
-                    { explanation := "复用本条的自然资源类别。" }
-              , { formalization := fun node => use_term resourceOwnership.naturalResourcesTerm => node }
-            | PART "的" =>
-                model useOf : (ObjectId → ObjectId → ObjectId → PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
-                  (fun resource action quality => ⟨resource, (action, quality)⟩) =>
-                    { explanation := "资源是合理利用的对象。" }
-          | VERB  -- AI 层级原文：动词短语｜合理利用
-            | ADJ "合理" .amod =>
+          | VERB as reasonableUseTarget
+            | NOUN .obj  -- AI 层级原文：名词短语·修饰｜自然资源的
+              | NOUN condition protectedResourceHead as protectedResourceCharacter  -- AI 层级原文：名词短语｜自然资源
+                | ADJ "自然" .amod =>
+                    model protectedNatural := resourceOwnership.naturalCharacter =>
+                      { explanation := "复用本条限定自然资源的性质，不将其他对象纳入。" }
+                | NOUN "资源" =>
+                    model protectedResourceHead := resourceOwnership.resources =>
+                      { explanation := "复用本条的自然资源类别。" }
+                , { formalization := fun node => use_term resourceOwnership.naturalResourcesTerm => node }
+              | PART "的", { explanation := "名词性行为的对象是自然资源。" }
+            | ADJ "合理" .advmod =>
                 model reasonableness : ObjectId := ⟨"cn.constitution.art9.reasonableUseQuality"⟩ =>
                   { explanation := "限定利用的方式是否合理，不由此发放利用许可。" }
             | VERB "利用" =>
                 model useAction : ObjectId := ⟨"cn.constitution.art9.useNaturalResources"⟩ =>
                   { explanation := "与合理性共同构成职责对象，个案行为仍须判断。" }
-            , { description := "把合理利用作为职责对象；本句不授权具体利用。"
-                formalization := fun node =>
-                  model reasonableUseTarget : (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
-                    (protectResources.useOf protectResources.protectedResourceHead protectResources.useAction protectResources.reasonableness) => node }
+            , { description := "把合理利用作为职责对象；本句不授权具体利用。" }
         , { description := "用同一自然资源类别的证据判断保障义务。"
             formalization := fun node =>
               model reasonableUseFor : Observation.ScopeEvidence FactStatus :=
@@ -325,7 +319,7 @@ formalized_article article9
             | VERB "破坏" .conj =>
                 model damage : ObjectId := ⟨"cn.constitution.art9.damageResources"⟩ =>
                   { explanation := "破坏是另一分支；不要求侵占同时发生。" }
-          | NOUN condition prohibitedResourceHead as prohibitedResourceCharacter : (PropertyAttribution ObjectId ObjectId)  -- AI 层级原文：名词短语｜自然资源
+          | NOUN condition prohibitedResourceHead as prohibitedResourceCharacter  -- AI 层级原文：名词短语｜自然资源
             | ADJ "自然" .amod =>
                 model prohibitedNatural := resourceOwnership.naturalCharacter =>
                   { explanation := "复用本条限定自然资源的性质，不将其他对象纳入。" }
@@ -549,11 +543,17 @@ private def forestEvidence (key : CnLaw.Objects.ObjectId) :=
   (fun key => if key == resourceOwnership.collectiveOwnerMode then .established else .negated) ==
   (.negated, .established)
 
-#guard protectResources.protectedResourceCharacter.property ==
-  resourceOwnership.resourceCharacter.property
-#guard prohibitEncroachment.prohibitedResourceCharacter.property ==
-  resourceOwnership.resourceCharacter.property
-#guard protectResources.reasonableUseTarget.subject == resourceOwnership.resources
+#guard resourceOwnership.resourceCharacter.head == resourceOwnership.resources &&
+  resourceOwnership.resourceCharacter.qualifiers == [resourceOwnership.naturalCharacter]
+#guard protectResources.protectedResourceCharacter.head == resourceOwnership.resources &&
+  protectResources.protectedResourceCharacter.qualifiers == resourceOwnership.resourceCharacter.qualifiers
+#guard prohibitEncroachment.prohibitedResourceCharacter.head == resourceOwnership.resources &&
+  prohibitEncroachment.prohibitedResourceCharacter.qualifiers == resourceOwnership.resourceCharacter.qualifiers
+#guard (protectResources.reasonableUseTarget.queryAt .amended2018).any fun query =>
+  (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
+    selected.model.expected.predicate == some protectResources.useAction &&
+    selected.model.expected.membersAt? .obj == some [resourceOwnership.resources] &&
+    (selected.model.expected.singleBindingAt? .advmod).any (fun binding => binding.value == some protectResources.reasonableness)
 #guard prohibitEncroachment.prohibitedMeans.property ==
   [prohibitEncroachment.encroach, prohibitEncroachment.damage]
 
@@ -640,7 +640,11 @@ private def hasModifier (t : Tree) (path : List Nat) :=
       (group.children.filter (·.value.cat.dependency == some .conj)).map (String.join ∘ Tree.tokens) ==
         ["山岭", "草原", "荒地", "滩涂"]
   | `protectResources =>
-    hasModifier t [1,0,1,0] && hasModifier t [1,2,1,0] &&
+    (t.atPath? [1,0,1,0,0]).any (fun target =>
+      target.value.cat.dependency == some .obj && String.join (Tree.tokens target) == "自然资源的") &&
+    (t.atPath? [1,0,1,0,1]).any (fun manner =>
+      manner.value.cat.dependency == some .advmod && String.join (Tree.tokens manner) == "合理") &&
+    hasModifier t [1,2,1,0] &&
     (t.atPath? [1,2,1,1]).any fun pair =>
       match pair.value with | .phrase _ .projection => true | _ => false
   | `prohibitEncroachment =>

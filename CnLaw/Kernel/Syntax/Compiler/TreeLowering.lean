@@ -1265,6 +1265,17 @@ def nominalFrameShape (children : Array (TSyntax `articleIndentedLine)) : Bool :
     roles.any modifiers.contains &&
     roles.all (fun role => role == some `nominalPredicate || modifiers.contains role)
 
+/-- A typed projection of an actual nominal coordination uses the same
+native frame projection as a single qualified nominal. A plain lexical
+collection without role-bearing members keeps its own value semantics. -/
+def nominalCoordinationProjectionShape (children : Array (TSyntax `articleIndentedLine)) : Bool :=
+  directMemberSequence children &&
+    (children.filter (fun child => !coordinationSeparator child)).all
+      (fun child => [`NOUN, `PROPN].contains child.raw[1].getId) &&
+    children.any fun child =>
+      child.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
+        nominalFrameShape (child.raw[6].getArgs.map fun part => ⟨part⟩)
+
 /-- Composition follows the actual marked roles of a direct
 constituent. A nominal modifier qualifies its head; a complement is the
 content of its governing predicate. The chosen model constructor, not
@@ -1884,7 +1895,8 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
         -- The condition already resolved a unique member of each subtree.
         -- Use that same binding for lookup, not all the words of its modifiers.
         let qualifiedNominal := grouping.isNone && tag.getId == `NOUN &&
-          nominalFrameShape (governed.getD children)
+          (nominalFrameShape (governed.getD children) ||
+            (target.isSome && nominalCoordinationProjectionShape (governed.getD children)))
         let predicateGroup := !observed && target.isNone &&
           [`S, `VERB].contains tag.getId && predicateCoordinationShape children
         let predicateFrame := grouping.isNone && target.isNone && !predicateGroup &&

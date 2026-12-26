@@ -81,21 +81,18 @@ formalized_article article5
   | S legalUnity source 5 "1" retained_from .enacted1982 through .amended1993
     -- AI 层级原文：句子｜国家维护社会主义法制的统一和尊严。
       source 5 "2" retained_from .amended1999
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+      ({ conclusion := "国家维护同一社会主义法制的统一和尊严。",
+         scopeNote := "义务分别涉及统一和尊严，不直接授予具体处置程序。",
+         value := some maintenance })
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "国家是维护义务的主体；本句未授予具体机关处置职权。" }
-    | VERB model maintenanceTargets :
-      (List (ObjectRelation Bool (ObjectId ⊕ (ObjectId × ObjectId)) NKind)) :=
-      (legalUnity.coordinate.map fun quality =>
-        ⟨fun isState => if isState then .inl legalUnity.state
-          else .inr (legalUnity.ofSystem legalUnity.institutionalSystem quality), legalUnity.modality⟩)
-      -- AI 层级原文：动词短语｜维护社会主义法制的统一和尊严
-      , { description := "国家维护的是同一个法制的两项性质；不从本句推出个案处置程序。" }
+    | VERB as maintenance  -- AI 层级原文：维护社会主义法制的统一和尊严
       | VERB "维护" =>
           model modality : NKind := .duty =>
             { explanation := "本句要求维护，不把这项义务缩成单一程序或处罚。" }
-      | NOUN  -- AI 层级原文：名词短语｜社会主义法制的统一和尊严
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜社会主义法制的
-          | NOUN export_term socialistLegalSystemTerm as systemCharacter : (PropertyAttribution ObjectId ObjectId)  -- AI 层级原文：名词短语｜社会主义法制
+      | NOUN .obj  -- AI 层级原文：名词短语｜社会主义法制的统一和尊严
+        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜社会主义法制的
+          | NOUN export_term socialistLegalSystemTerm as systemCharacter  -- AI 层级原文：名词短语｜社会主义法制
             | NOUN "社会主义" .compound =>
                 use_term stateNature.socialismTerm as socialist =>
                   { explanation := "复用社会主义术语；这里修饰法制而非国家目标。" }
@@ -103,11 +100,9 @@ formalized_article article5
                 model institutionalSystem : ObjectId := ⟨"cn.constitution.art5.socialistLegalSystem"⟩ =>
                   { explanation := "被维护的是制度；它的统一和尊严分别作为关系对象。" }
             , { description := "统一和尊严都是社会主义法制的性质；不与「社会主义法治国家」混同。" }
-          | PART "的" =>
-              model ofSystem : (ObjectId → ObjectId → ObjectId × ObjectId) :=
-                Prod.mk =>
-                  { explanation := "把两项性质分别归于同一个法制。" }
-        | NOUN as coordinate  -- AI 层级原文：名词短语｜统一和尊严
+          | PART "的", { explanation := "将两项性质分别归于同一社会主义法制。" }
+          , { description := "同一法制的归属分别适用每项性质。", adjunctDistribution := .distributive }
+        | NOUN  -- AI 层级原文：名词短语｜统一和尊严
           | NOUN "统一" =>
               model unity : ObjectId := ⟨"cn.constitution.art5.legalSystemUnity"⟩ =>
                 { explanation := "义务涵盖法制统一；本句不直接给出裁决规范冲突的程序。" }
@@ -458,12 +453,17 @@ open CnLaw.Semantics.Constitution.RuleOfLaw
 #guard (ruleOfLawStateHistory.ruleAt? .amended1999).any (·.reading.source.provision.paragraph == "1")
 #guard (legalUnity.modelAt .enacted1982).any (·.reading.source.provision.paragraph == "1")
 #guard (legalUnity.modelAt .amended2018).any (·.reading.source.provision.paragraph == "2")
-#guard
-  let targets edition := (legalUnity.modelAt edition).map fun m =>
-    m.expected.maintenanceTargets.map (·.participants false)
-  let expected := some [.inr (legalUnity.institutionalSystem, legalUnity.unity),
-    .inr (legalUnity.institutionalSystem, legalUnity.dignity)]
-  targets .enacted1982 == expected && targets .amended2018 == expected
+private def maintenanceFrameValid (frame : SourcePredicateFrame) : Bool :=
+  frame.modality? == some .duty && frame.head == some ``legalUnity.modality &&
+  frame.membersAt? .nsubj == some [legalUnity.state] &&
+  (frame.argumentAt? .obj).any fun argument =>
+    argument.nominalFrames.map (·.head) == [legalUnity.unity, legalUnity.dignity] &&
+    argument.nominalFrames.all fun member =>
+      member.qualifications.any fun q => q.role == .nmod && q.modifier.value == legalUnity.institutionalSystem
+
+#guard [Edition.enacted1982, .amended2018].all fun edition =>
+  (legalUnity.modelAt edition).any (fun m => maintenanceFrameValid m.expected)
+
 private def exactAddresses (edition : String) :=
   (article5.reviewProjection.sentences.filter (·.source.provision.edition == edition)).map
     (·.source.provision.paragraph)
@@ -532,10 +532,8 @@ example : complianceDuty.stateAuthorityTerm.exportedModel.value =
   constitutionalSupremacy.administrativeScope (fun _ => .established) (fun _ _ => .undetermined) ==
     some .undetermined
 #guard constitutionalSupremacy.regulationForQualifier ⟨"unsupported-regulation-qualifier"⟩ == none
-#guard legalUnity.maintenanceTargets.map (fun rel =>
-  (rel.participants true, rel.participants false, rel.property)) ==
-  [(.inl legalUnity.state, .inr (legalUnity.institutionalSystem, legalUnity.unity), .duty),
-   (.inl legalUnity.state, .inr (legalUnity.institutionalSystem, legalUnity.dignity), .duty)]
+#guard legalUnity.modality == .duty &&
+  (legalUnity.modelAt .amended2018).any (fun m => maintenanceFrameValid m.expected)
 #guard ((ruleOfLawState.termEntries.filter (·.declaresTerm)).flatMap
   (fun entry => (entry.fixedSources.getD [entry.source]).map (·.provision.edition))).eraseDups ==
     ["1999-03-15", "2004-03-14", "2018-03-11"]
@@ -651,11 +649,11 @@ private def key (s : String) : ObjectId := ⟨"cn.constitution.art5." ++ s⟩
 
 #guard ruleOfLawState.governedObject.subject == key "governUnderLaw" &&
   ruleOfLawState.governedObject.property == ⟨"cn-prc"⟩
-#guard legalUnity.systemCharacter.subject == key "socialistLegalSystem" &&
-  legalUnity.systemCharacter.property == GeneralPrinciple.stateNature.ideology
-#guard legalUnity.maintenanceTargets.map (fun r => r.participants false) ==
-  [.inr (key "socialistLegalSystem", key "legalSystemUnity"),
-   .inr (key "socialistLegalSystem", key "legalSystemDignity")]
+#guard (legalUnity.systemCharacter.queryAt .amended2018).any fun query =>
+  (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
+    selected.model.expected.head == key "socialistLegalSystem" &&
+    selected.model.expected.qualifiers == [GeneralPrinciple.stateNature.ideology]
+#guard (legalUnity.modelAt .amended2018).any (fun m => maintenanceFrameValid m.expected)
 
 private def subjectDuties (witness : ObjectId) (category : String) (status : Organization.FactStatus) :=
   complianceDuty.complianceForSubject .established ⟨"actor"⟩ fun id =>

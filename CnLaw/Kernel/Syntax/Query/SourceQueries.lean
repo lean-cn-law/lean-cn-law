@@ -184,8 +184,11 @@ than walking the same source independently. Missing or category-only
 qualification does not invalidate an otherwise valid grammatical head. -/
 structure SourceNominalArgument where
   members : List (SourceBinding (Option ObjectId))
-  frames : List SourceNominalFrame
+  geometry : List SourceNominalMember
   deriving BEq
+
+def SourceNominalArgument.frames (argument : SourceNominalArgument) : List SourceNominalFrame :=
+  (argument.geometry.mapM SourceNominalMember.frame?).getD []
 
 def ClauseTree.nominalArgumentBindings? (node : ClauseTree Component) :
     Option SourceNominalArgument := do
@@ -193,7 +196,7 @@ def ClauseTree.nominalArgumentBindings? (node : ClauseTree Component) :
   let raw ← node.nominalMembersWithAttachments
   let members ← raw.mapM (·.headBinding)
   guard (!members.isEmpty)
-  return ⟨members, (raw.mapM SourceNominalMember.frame?).getD []⟩
+  return ⟨members, raw⟩
 
 private def ClauseTree.nominalMemberBindings? (node : ClauseTree Component) :
     Option (List (SourceBinding (Option ObjectId))) :=
@@ -223,11 +226,14 @@ structure SourceArgumentBinding where
   role : UD.DepRel
   source : GornAddress
   value : SourceArgumentValue
-  nominalFrames : List SourceNominalFrame := []
+  nominalStructure : List SourceNominalMember := []
   /-- An actual adpositional head is distinct from its oblique referent.
   A grammatical-only head has a location without an invented identity. -/
   adposition : Option (GornAddress × Option (SourceBinding (Option ObjectId))) := none
   deriving BEq
+
+def SourceArgumentBinding.nominalFrames (argument : SourceArgumentBinding) : List SourceNominalFrame :=
+  (argument.nominalStructure.mapM SourceNominalMember.frame?).getD []
 
 structure SourcePredicateFrame where
   source : GornAddress
@@ -509,7 +515,7 @@ private def ClauseTree.argumentBinding? (node : ClauseTree Component)
   let resolved ← ClauseTree.nominalArgumentBindings? nominal
   guard (!resolved.members.isEmpty)
   return ⟨role, source, .nominal (resolved.members.map (·.rebase origin)),
-    resolved.frames.map (·.rebase origin), adposition⟩
+    resolved.geometry.map (·.rebase origin), adposition⟩
 
 private def predicateArgumentRole (role : UD.DepRel) : Bool :=
   decide role.IsCore || [.obl, .advmod, .amod, .nmod, .acl, .advcl, .aux].contains role
@@ -1035,6 +1041,12 @@ structure NormativeMemberReport where
   status : FactStatus
   deriving BEq
 
+def SourcePredicateFrame.memberReports? (frame : SourcePredicateFrame)
+    (selector : NormativeMemberSelector)
+    (observe : SourceBinding (Option ObjectId) → FactStatus) : Option (List NormativeMemberReport) := do
+  let members ← frame.membersFor? selector
+  return members.map fun member => ⟨member, observe member⟩
+
 instance [ConditionEvidence.{u} Facts Input] : SourceQueryEvaluation.{u}
     (RulePair.Rule (FactStatus × Input) SourceNormativeFrame FactStatus) (NormativeMemberCase Facts)
     (Except ConditionError (FactStatus × List (CnLaw.NKind × List (List NormativeMemberReport)))) where
@@ -1042,8 +1054,8 @@ instance [ConditionEvidence.{u} Facts Input] : SourceQueryEvaluation.{u}
     let (status, frame) ← query.validatedNormativeFrame facts.scope facts.facts
     let reports ← frame.positions.mapM fun position => do
       let contents ← position.contents.mapM fun content => do
-        let some members := content.membersFor? facts.selector | throw .invalidScope
-        return members.map (fun member => (⟨member, facts.observe position.modality content member⟩ : NormativeMemberReport))
+        let some reports := content.memberReports? facts.selector (facts.observe position.modality content) | throw .invalidScope
+        return reports
       return (position.modality.value, contents)
     return (status, reports)
 
@@ -1318,34 +1330,6 @@ private def ClauseTree.obliqueArgument? (node : ClauseTree Component) :
     return argument
   else return oblique
 
-/-- Read a local verb and its overt oblique argument. The inner nominal
-of an adpositional phrase supplies the argument, never an arbitrary
-object mentioned elsewhere under the modifier. -/
-private def ClauseTree.obliquePredicate? (node : ClauseTree Component) : Option (ObjectId × ObjectId) := do
-  let action ← node.predicateHead?
-  let some oblique := node.obliqueArgument? | none
-  let recipient ← ClauseTree.nominalObject? oblique
-  return (action, recipient)
-
-/-- A coordinated modifier owns its own ordered predicate / oblique
-pairs. There is no caller-written list of goals or recipients. -/
-private def ClauseTree.modifierGoalPairs? (node : ClauseTree Component) :
-    Option (List (ObjectId × ObjectId)) := do
-  let groups : List (ClauseTree Component × List Nat) := node.subtrees.filterMap fun (part : ClauseTree Component) => do
-    if part.value.cat.linguistic != some (.lex .VERB) then none else do
-    let some view := part.layout.tree? (part.components.map (·.text)) | none
-    let some positions := Tree.coordinationMembers view | none
-    return (part, positions)
-  match groups with
-  | [(group, positions)] =>
-    positions.mapM fun index => do
-      let some member := group.children[index]? | none
-      ClauseTree.obliquePredicate? member
-  | [] =>
-    let [pair] := node.subtrees.filterMap ClauseTree.obliquePredicate? | none
-    return [pair]
-  | _ => none
-
 /-- Ask about the fulfillment of the actual listed modifier goals under
 a selected attachment reading. Non-covered members are not failures
 and must remain absent. -/
@@ -1373,9 +1357,11 @@ instance {defaultModel : Model} {observeModel : Model → Input → Output} :
       throw .invalidCandidateTree
     let [modifiers] := attachment.modifiers | throw .invalidCandidateTree
     let goals ← modifiers.mapM fun path => do
-      let some modifier := query.tree.subtreeAt path | throw .invalidCandidateTree
-      let some rows := (ClauseTree.modifierGoalPairs? modifier) | throw .invalidCandidateTree
-      return rows
+      let some frames := query.tree.predicateExtentFrames? path false | throw .invalidCandidateTree
+      frames.mapM fun frame => do
+        let some action := frame.predicate | throw .invalidCandidateTree
+        let some recipient := (frame.singleBindingAt? .obl).bind (·.value) | throw .invalidCandidateTree
+        return (action, recipient)
     let some clause := query.tree.enclosingClauseAt? attachment.host | throw .invalidCandidateTree
     let some party := query.tree.subjectObject? clause | throw .invalidCandidateTree
     if party != facts.party then return []
@@ -1632,6 +1618,44 @@ instance : SourceQueryEvaluation.{u} (LegalModel Model) SourceStructureCase
   evaluate query
     | .predicateFrames =>
       if query.tree.matchesReading query.reading then query.tree.sharedPredicateArguments else .error .invalidScope
+
+/-- Direct coordination of predications uses the same member observation
+as a normative position, while the separately interpreted modality and
+rule applicability are not inferred from a grammatical role. -/
+structure PredicateMemberCase where
+  party : ObjectId
+  selector : NormativeMemberSelector
+  observe : SourcePredicateFrame → SourceBinding (Option ObjectId) → FactStatus
+
+instance : SourceQueryEvaluation (List SourcePredicateFrame) PredicateMemberCase
+    (Except ConditionError (List (SourcePredicateFrame × List NormativeMemberReport))) where
+  localOccurrence := true
+  evaluate query facts := do
+    unless query.tree.matchesReading query.reading do throw .invalidScope
+    let some frames := query.tree.predicateFramesFor? (sourceNode query.name) | throw .invalidScope
+    unless frames == query.value do throw .invalidScope
+    let mut reports := []
+    for frame in frames do
+      let some holder := frame.subjectBinding?.bind (·.value) | throw .invalidScope
+      if holder == facts.party then
+        let some members := frame.memberReports? facts.selector (facts.observe frame) | throw .invalidScope
+        reports := reports ++ [(frame, members)]
+    return reports
+
+/-- Observe the lexical qualifications of the actual member occurrence,
+or its bare head when there is no qualification. Relative predicates have
+their own independent observation and are not evaluated as lexical facts. -/
+def Observation.predicateMemberQualifications (frame : SourcePredicateFrame)
+    (member : SourceBinding (Option ObjectId))
+    (observe : ObjectId → ObjectId → ObjectId → FactStatus) : FactStatus := Id.run do
+  let some action := frame.predicate | return .undetermined
+  let some target := member.value | return .undetermined
+  let [selected] := (frame.arguments.flatMap (·.nominalStructure)).filter
+    (fun nominal => nominal.headBinding == some member) | return .undetermined
+  let some nominal := selected.lexicalFrame? | return .undetermined
+  let facets := nominal.qualifiers
+  if facets.isEmpty then return observe action target target
+  return FactStatus.all (facets.map (observe action target))
 
 structure QualifiedMemberCase where
   scope : FactStatus

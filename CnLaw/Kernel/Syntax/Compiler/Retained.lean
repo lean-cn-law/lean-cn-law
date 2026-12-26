@@ -267,7 +267,8 @@ partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articleIndente
       -- same member boundaries as a fixed sentence. Compose its checked
       -- locals instead of flattening multi-word members into one list.
       let derivedKind : Option SelectedFrameKind :=
-        if tag.getId == `NOUN && nominalFrameShape children then some .nominal
+        if tag.getId == `NOUN && (nominalFrameShape children ||
+            (operandType.isSome && nominalCoordinationProjectionShape children)) then some .nominal
         else if [`S, `VERB].contains tag.getId && predicateCoordinationShape children then some .predicateGroup
         else if (tag.getId == `S && sourcePredicateShape children) ||
           (tag.getId == `VERB && localPredicateShape children) then some .predicate

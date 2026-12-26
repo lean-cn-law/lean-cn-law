@@ -55,8 +55,12 @@ private def dutiesValid : Bool :=
   protectResources.state == stateNature.subject && protectResources.protectedResourceHead == resourceOwnership.resources &&
     protectResources.guarantee == m.reasonableUse.effect && protectResources.protection == m.preserve.effect &&
     m.reasonableUse.effect == .duty && m.preserve.effect == .duty &&
-    protectResources.reasonableUseTarget.subject == protectResources.protectedResourceHead &&
-    protectResources.reasonableUseTarget.property == (key "useNaturalResources", key "reasonableUseQuality") &&
+    (protectResources.reasonableUseTarget.queryAt .amended2018).any (fun query =>
+      (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
+        selected.model.expected.predicate == some (key "useNaturalResources") &&
+        selected.model.expected.membersAt? .obj == some [protectResources.protectedResourceHead] &&
+        (selected.model.expected.singleBindingAt? .advmod).any
+          (fun binding => binding.value == some (key "reasonableUseQuality"))) &&
     protectResources.reasonableUseFor .established
       (fun resource => if resource == protectResources.protectedResourceHead then .established else .negated) == .established &&
     protectResources.precious == key "preciousSpeciesQualifier" && [protectResources.animal, protectResources.plant] == [key "animal", key "plant"] &&

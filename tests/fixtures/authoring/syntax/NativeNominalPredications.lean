@@ -76,3 +76,47 @@ formalized_article fixture retained_from .enactedinitial where
   altered.components.map (·.text) == authority.syntax.components.map (·.text) &&
     (altered.predicateFrameFor? ``authority.frame).isNone
 end NestedNominalPredication
+
+namespace NativeNominalizedAction
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
+edition_family for registered "native-nominalized-action" titled "Native nominalized action" where
+  enacted ("initial", 20260101)
+  amended ("later", 20270101)
+formalized_article fixture retained_from .enactedinitial where
+  | S assurance source 1 "1"
+    | NOUN "state" .nsubj => model actor : ObjectId := ⟨"fixture.actor"⟩ => { explanation := "Actual outer actor." }
+    | VERB
+      | VERB "guarantees", { explanation := "Governing act." }
+      | NOUN
+        | VERB as usage
+          | NOUN .obj
+            | NOUN
+              | ADJ "natural" .amod => model natural : ObjectId := ⟨"fixture.natural"⟩ => { explanation := "Object quality." }
+              | NOUN "resources" => model resource : ObjectId := ⟨"fixture.resource"⟩ => { explanation := "Actual object." }
+            | PART "of", { explanation := "Nominalizing case marker." }
+          | ADJ "reasonable" .advmod => model reasonable : ObjectId := ⟨"fixture.reasonable"⟩ => { explanation := "Actual manner." }
+          | VERB "use" => model action : ObjectId := ⟨"fixture.use"⟩ => { explanation := "Actual embedded action." }
+      | NOUN "duty", { explanation := "Independent outer description." }
+
+private def validFrame (frame : SourcePredicateFrame) : Bool :=
+  frame.predicate == some assurance.action &&
+  frame.membersAt? .nsubj == none &&
+  frame.membersAt? .obj == some [assurance.resource] &&
+  (frame.singleBindingAt? .advmod).any (fun b => b.value == some assurance.reasonable) &&
+  (frame.argumentAt? .obj).any fun argument =>
+    argument.nominalFrames.any fun nominal =>
+      nominal.head == assurance.resource &&
+      (nominal.modifierAt? .amod).map (·.value) == some assurance.natural
+
+#guard [Edition.enactedinitial, .amendedlater].all fun e =>
+  (assurance.usage.queryAt e).any fun q =>
+    (q.evaluate SourceNodeCase.selected).toOption.any fun result =>
+      validFrame result.model.expected
+#guard
+  let tree := assurance.syntax
+  let changed : ClauseTree ReviewTypeBinding := tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``assurance.reasonable then node.withDependency .obj else node
+  changed.components.map (·.text) == tree.components.map (·.text) &&
+    !(changed.predicateFrameFor? ``assurance.usage).any validFrame
+end NativeNominalizedAction

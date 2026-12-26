@@ -36,10 +36,17 @@ private def validGovernance : Bool :=
 
 private def validUnity : Bool :=
   legalUnity.state == stateNature.subject && legalUnity.institutionalSystem == key "socialistLegalSystem" &&
-  legalUnity.systemCharacter.subject == legalUnity.institutionalSystem && legalUnity.systemCharacter.property == stateNature.ideology &&
-  legalUnity.maintenanceTargets.map (fun r => (r.participants true, r.property, r.participants false)) ==
-    [(.inl legalUnity.state, legalUnity.modality, .inr (legalUnity.institutionalSystem, key "legalSystemUnity")),
-     (.inl legalUnity.state, legalUnity.modality, .inr (legalUnity.institutionalSystem, key "legalSystemDignity"))]
+  legalUnity.modality == .duty &&
+  unity.expected.modality? == some .duty && unity.expected.head == some ``legalUnity.modality &&
+  unity.expected.membersAt? .nsubj == some [stateNature.subject] &&
+  (unity.expected.argumentAt? .obj).any (fun argument =>
+    argument.nominalFrames.map (·.head) == [key "legalSystemUnity", key "legalSystemDignity"] &&
+    argument.nominalFrames.all (fun member =>
+      member.qualifications.any (fun q => q.role == .nmod && q.modifier.value == legalUnity.institutionalSystem))) &&
+  (legalUnity.systemCharacter.queryAt .amended2018).any fun query =>
+    (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
+      selected.model.expected.head == legalUnity.institutionalSystem &&
+      selected.model.expected.qualifiers == [stateNature.ideology]
 
 private def validSupremacy : Bool :=
   let m := supremacy.expected
