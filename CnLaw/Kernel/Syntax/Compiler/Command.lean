@@ -132,7 +132,10 @@ private structure RetainedExpansionState where
       if inferred then
         inferredNumberedInterpretation authoredItem editions retainedSyntax words selected
       else pure history
-  let history ← `(RetainedSource.fromDeclaredTree $family
+  let queryScope := mkIdentFrom mapping (mapping.getId.str "queryScope")
+  clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "Shared scoped edition lookup for the selected native reader"]
+    def $queryScope := (⟨$lookup, ($domain).ordinals⟩ : CnLaw.Edition.QueryScope _)))
+  let history ← `(RetainedSource.fromDeclaredTree $lookup
     $addressAt $retainedSyntax $interpretation)
   let history ← if subjectGroup.isSome then
       `(RetainedSource.forGrammar $retainedSyntax $history)
@@ -156,9 +159,9 @@ private structure RetainedExpansionState where
   if sourceAddress.isSome then
     clauseCommands := clauseCommands.push (← `(
       def $binding :=
-        ArticleSentence.declaredViewBinding? $key $family $editions  $retainedSource))
+        ArticleSentence.declaredViewBinding? $key $queryScope $retainedSource))
     clauseCommands := clauseCommands.push (← `(
-      def $modelAt := RetainedSource.declaredModelAt? $family $editions  $retainedSource))
+      def $modelAt := RetainedSource.declaredModelAt? $queryScope $retainedSource))
     clauseCommands := clauseCommands.push (← `(
       def $modelIn (edition : CnLaw.Edition.Selection $editions)
           (available : ($modelAt edition.val).isSome = true := by decide +kernel) :=
@@ -173,19 +176,19 @@ private structure RetainedExpansionState where
       set_option maxHeartbeats 900000 in
       @[legal_auxiliary "AI: reuse one kernel-checked retained coverage proof"]
       private theorem $coverage :
-          ArticleSentence.retainedCoverage $key $family $editions  $retainedSource =
+          ArticleSentence.retainedCoverage $key $queryScope $retainedSource =
             true := by decide +kernel))
     clauseCommands := clauseCommands.push (← `(
       def $binding :=
-        ArticleSentence.checkedRetainedSourceFor $key $family $editions  $retainedSource $coverage))
+        ArticleSentence.checkedRetainedSourceFor $key $queryScope $retainedSource $coverage))
     clauseCommands := clauseCommands.push (← `(
       def $modelAt := fun edition => ($binding edition).map RetainedSentenceBinding.model))
     clauseCommands := clauseCommands.push (← `(
       def $modelIn := fun edition =>
-        ArticleSentence.checkedRetainedModelAt $key $family $editions  $retainedSource edition $coverage))
+        ArticleSentence.checkedRetainedModelAt $key $queryScope $retainedSource edition $coverage))
   let queryAt := mkIdentFrom mapping (mapping.getId.str "queryAt")
   clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: generated query for the actual retained edition tree"]
-    def $queryAt := RetainedSource.declaredQueryAt? ``$modelAt $family $editions  $retainedSource))
+    def $queryAt := RetainedSource.declaredQueryAt? ``$modelAt $queryScope $retainedSource))
   clauseCommands ← appendTemporalQuery mapping family queryAt editions windows clauseCommands shared
   clauseCommands ← appendRetainedWordQueries mapping words clauseCommands
   if inlineModel then

@@ -727,7 +727,7 @@ private def articleSentenceIndex : CnLaw.LawSource.PrintedSentenceIndex :=
       (source.quotation, [([source.provision.edition], source.provision.paragraph)]))]⟩
 
 private def fromArchive (archive : CnLaw.LawSource.PrintedSentenceIndex) :=
-  RetainedSource.fromPrintedTree editionFamily archive (.ordinary 4)
+  RetainedSource.fromPrintedTree CnLaw.Semantics.Constitution.articlePreparedWindows archive (.ordinary 4)
     protectionAndRelations.retainedSyntax "" "" protectionAndRelations.retainedSource.evaluate
 
 #guard retained.all fun e =>

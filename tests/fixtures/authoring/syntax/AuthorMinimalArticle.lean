@@ -569,7 +569,7 @@ formalized_article recordExample
   let bad := { recordItem.retainedSource with
     selectionAt := fun e => (recordItem.retainedSource.selectionAt e).map fun (tree, reading) =>
       (tree, { reading with source.provision.edition := "foreign" }) }
-  (RetainedSource.declaredModelAt? articleEditionDefaults.family [.enacted2020] bad .enacted2020).isNone
+  (RetainedSource.declaredModelAt? (CnLaw.Edition.QueryScope.from articlePreparedWindows [.enacted2020]) bad .enacted2020).isNone
 
 private def boundRegistration :=
   (recordItem.retainedBinding .enacted2020).get (by decide +kernel)
@@ -3069,8 +3069,8 @@ formalized_article typedChanging retained_from .enacted2020 where
   | _, _ => false
 
 #guard
-  (RetainedSource.declaredQueryAt? ``typedMembers.modelAt articleEditionDefaults.family
-    [.enacted2020] typedMembers.retainedSource .amended2021).isNone
+  (RetainedSource.declaredQueryAt? ``typedMembers.modelAt (CnLaw.Edition.QueryScope.from articlePreparedWindows [.enacted2020])
+    typedMembers.retainedSource .amended2021).isNone
 
 
 

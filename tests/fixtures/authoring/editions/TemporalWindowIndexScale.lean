@@ -1,6 +1,6 @@
 import CnLaw.Kernel.Temporal.Edition.Index.Proofs
 import CnLaw.Kernel.Temporal.Edition.Prepared.Rows
-import CnLaw.Kernel.Syntax.Tree.Retained
+import CnLaw.Kernel.Syntax.Source.Article
 
 open CnLaw CnLaw.Edition CnLaw.Syntax CnLaw.LegalModel
 
@@ -40,8 +40,9 @@ private def scale (count : Nat) : IO Unit := do
   let boundaries := index.boundaries.size
   let built ← IO.monoMsNow
   let day := 1000 + 2 * (count / 2)
-  let expected := index.queryAt? (fun edition => some (edition, 1)) day
-  unless expected == some (count / 2, 1) do
+  let calls ← IO.mkRef (0 : Nat)
+  let expected ← index.queryAtM (fun edition => do calls.modify (· + 1); pure (some (edition, 1))) day
+  unless expected == some (count / 2, 1) && (← calls.get) == 1 do
     throw (IO.userError "point query did not select the unique edition")
   let point ← IO.monoMsNow
   let samples := if count == 32 then (List.range (2 * count + 2)).map (999 + ·)
@@ -55,7 +56,7 @@ private def scale (count : Nat) : IO Unit := do
   let archived := (List.range count).filterMap fun i => index.queryAt? some (1000 + 2 * i)
   unless archived == List.range count do throw (IO.userError "archive mismatch")
   let archive ← IO.monoMsNow
-  IO.println s!"editions={count}, boundaries={boundaries}, index_ms={built-start}, point_ms={point-built}, reference_ms={checked-point}, archive_ms={archive-checked}, point_realizations=1, archive_realizations={archived.length}"
+  IO.println s!"editions={count}, boundaries={boundaries}, index_ms={built-start}, point_ms={point-built}, reference_ms={checked-point}, archive_ms={archive-checked}, point_calls={← calls.get}, archive_realizations={archived.length}"
 
 #eval scale 32
 #eval scale 128
@@ -97,7 +98,7 @@ private def structureScale (count : Nat) : IO Unit := do
       if (plan edition).join.any (fun tree => !(textOf tree).isEmpty) then total + 1 else total) 0
     unless archiveCount == count do throw (IO.userError "complete archive missing source")
     let archived ← IO.monoMsNow
-    IO.println s!"native editions={count}, plan_ms={built-started}, point_ms={point-built}, grouped_ms={grouped-point}, archive_ms={archived-grouped}, point_realizations=1, grouped_realizations={reps.length}, archive_realizations={archiveCount}"
+    IO.println s!"native editions={count}, plan_ms={built-started}, point_ms={point-built}, grouped_ms={grouped-point}, archive_ms={archived-grouped}, grouped_realizations={reps.length}, archive_realizations={archiveCount}"
     let suffixStart ← IO.monoMsNow
     let suffix := family.recordedFrom windows (count / 2)
     unless suffix == editions.drop (count / 2) do throw (IO.userError "indexed retained suffix changed the registered order")
@@ -212,3 +213,65 @@ private def reverseScale : IO Unit := do
   unless count == 8192 do throw (IO.userError "reverse scale lost a registered window")
   IO.println s!"reverse editions=8192, cold_ms={initialized - start}, warm_all_ms={finish - initialized}, count={count}"
 #eval reverseScale
+
+/-- Exercise the same indexed route and selected-source reader used by generated
+articles. The metadata is identical for minimal and richer native syntax;
+changing a dependency with unchanged text changes the actual typed value. -/
+private def nativePointScale : IO Unit := do
+  let count := 8192
+  let some family := syntheticFamily? count | throw (IO.userError "family")
+  let windows := syntheticWindows count
+  let editions := List.range count
+  let lookup := family.prepareWindowLookup TemporalValidity.BoundaryClock.days windows
+  let started ← IO.monoMsNow
+  let index := lookup.windowIndex editions
+  let boundaries := index.boundaries.size
+  let scope := QueryScope.from lookup editions
+  let built ← IO.monoMsNow
+  if verified : (lookup.retainedWindow? editions).isSome = true then
+    let domain := RetainedEditionDomain.checked lookup editions verified
+    let minimal : RetainedNode Nat ReviewTypeBinding := RetainedNode.fixed (ClauseTree.writtenToken .NOUN "甲")
+    let predicate := RetainedNode.fixed (ClauseTree.writtenToken .VERB "处理")
+    let objectFor (role : _) := RetainedNode.fixed ((ClauseTree.writtenToken .NOUN "乙").withDependency role)
+    let before := RetainedNode.within domain none (some (count / 2 - 1)) (objectFor .obj)
+    let after := RetainedNode.within domain (some (count / 2)) none (objectFor .obl)
+    let modifier := RetainedNode.phrase .nominal "modifier" [RetainedNode.fixed ((ClauseTree.writtenToken .ADJ "特定").withDependency .amod), minimal]
+    let rich := RetainedNode.phrase .sentence "synthetic native sentence" [modifier, predicate, before, after]
+    let lawModel : RetainedInterpretation Nat ReviewTypeBinding Bool := {
+      conclusion := "synthetic dependency switch", scopeNote := "fixture only",
+      evaluate := fun _ tree => some (tree.subtrees.any (fun node => node.value.cat.dependency == some .obj)) }
+    let address := fun _ : Nat => some (ArticleId.ordinary 1, "1")
+    let makeReader (tree : RetainedNode Nat ReviewTypeBinding) :=
+      RetainedSource.declaredQueryAt? `syntheticPoint scope (RetainedSource.fromDeclaredTree lookup address tree lawModel)
+    let calls ← IO.mkRef (0 : Nat)
+    let counted (tree : RetainedNode Nat ReviewTypeBinding) := fun edition => do
+      calls.modify (·+1)
+      pure ((makeReader tree edition).map fun q => (q.value.expected, q.reading.source.quotation))
+    let beforeDate := 1000 + 2 * (count / 2 - 1)
+    let afterDate := beforeDate + 2
+    let smallStart ← IO.monoMsNow
+    let small ← index.queryAtM (counted minimal) afterDate
+    let smallEnd ← IO.monoMsNow
+    let richBefore ← index.queryAtM (counted rich) beforeDate
+    let richAfter ← index.queryAtM (counted rich) afterDate
+    let richEnd ← IO.monoMsNow
+    unless small.map Prod.fst == some false && richBefore.map Prod.fst == some true &&
+        richAfter.map Prod.fst == some false &&
+        richBefore.map Prod.snd == richAfter.map Prod.snd &&
+        (← calls.get) == 3 do throw (IO.userError "native point query or attachment interpretation mismatch")
+    let absent ← index.queryAtM (counted rich) 999
+    let conflicting := family.windowIndex (windows.map fun row =>
+      {row with window := {row.window with ending := some (row.window.begins + 2*count,.superseded)}}) editions
+    let overlap ← conflicting.queryAtM (counted rich) afterDate
+    let incomplete := family.windowIndex (windows.drop 1) editions
+    -- The omitted first window makes its own interval unresolved. A different,
+    -- independently verified active window remains selectable.
+    let missing ← incomplete.queryAtM (counted rich) 1000
+    unless index.selectionAt 999 == .outsideRecordedPeriods &&
+        conflicting.selectionAt afterDate == .conflictingVersions &&
+        incomplete.selectionAt 1000 == .incompleteEvidence &&
+        absent.isNone && overlap.isNone && missing.isNone && (← calls.get) == 3 do
+      throw (IO.userError "an unresolved temporal route called the native reader")
+    IO.println s!"native_point editions={count}, boundaries={boundaries}, setup_ms={built-started}, minimal_ms={smallEnd-smallStart}, rich_two_ms={richEnd-smallEnd}, hit_calls={← calls.get}, unresolved_calls=0"
+  else throw (IO.userError "invalid fixture scope")
+#eval nativePointScale

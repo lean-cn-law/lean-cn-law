@@ -794,8 +794,11 @@ def rootArticleAt (source : TSyntax `articleRootSource) (family : TSyntax `ident
     (windows : TSyntax `term) (prepared : Option Ident := none) : MacroM (TSyntax `term) := do
   let first : TSyntax `num := ⟨source.raw[0]⟩
   if !source.raw.isOfKind `CnLaw.Syntax.articleRootSourceWindows then
-    return ← `(RetainedSource.addressInWindows
-      [(CnLaw.Edition.Family.registered $family |>.map Prod.fst, CnLaw.ArticleId.ordinary $first)])
+    let reference ← match prepared with
+      | some lookup => `(CnLaw.Edition.PreparedWindowLookup.referenceFor? $lookup)
+      | none => `(CnLaw.Edition.Family.reference? $family)
+    return ← `(fun edition => if ($reference edition).isSome then
+      some (CnLaw.ArticleId.ordinary $first) else none)
   let mut entries := #[(← `(CnLaw.ArticleId.ordinary $first), ⟨source.raw[1]⟩)]
   for row in source.raw[2].getArgs do
     let number : TSyntax `num := ⟨row[1]⟩

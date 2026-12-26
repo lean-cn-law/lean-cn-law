@@ -53,4 +53,18 @@ def RetainedEditionDomain.checked [DecidableEq Edition] [Hashable Edition]
     RetainedEditionDomain Edition := ⟨EditionOrdinals.from editions⟩
 
 
+/-- Membership is the same exact ordinal lookup used by retained nodes. -/
+def EditionOrdinals.contains (domain : EditionOrdinals Edition) (edition : Edition) : Bool :=
+  (domain.ordinal? edition).isSome
+
+/-- A sentence reader shares the instrument evidence and its own retained domain.
+No lookup in another sentence or instrument can supply the membership witness. -/
+structure QueryScope (Edition : Type) [DecidableEq Edition] [Hashable Edition] where
+  lookup : PreparedWindowLookup Edition Day
+  ordinals : EditionOrdinals Edition
+
+def QueryScope.from [DecidableEq Edition] [Hashable Edition]
+    (lookup : PreparedWindowLookup Edition Day) (editions : List Edition) : QueryScope Edition :=
+  ⟨lookup, EditionOrdinals.from editions⟩
+
 end CnLaw.Edition

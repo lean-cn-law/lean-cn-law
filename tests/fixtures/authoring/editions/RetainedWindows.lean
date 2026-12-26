@@ -81,6 +81,12 @@ run_cmd do
   for value in [retained, window, domain, scopedIndex] do
     unless value.getUsedConstants.contains ``archived.preparedWindowLookup do
       throwError "a generated range or ordinal domain rebuilt evidence rather than referencing the shared domain"
+  let some pointScope := (← getConstInfo ``varied.queryScope).value? | throwError "no query scope"
+  let some pointReader := (← getConstInfo ``varied.queryAt).value? | throwError "no query reader"
+  unless pointScope.getUsedConstants.contains ``varied.editionOrdinalDomain &&
+      pointScope.getUsedConstants.contains ``archived.preparedWindowLookup &&
+      pointReader.getUsedConstants.contains ``varied.queryScope do
+    throwError "actual point reader does not reuse the selected source's indexed membership"
   let some treeValue := (← getConstInfo ``varied.retainedSyntax).value? | throwError "no retained syntax"
   unless treeValue.getUsedConstants.contains ``varied.editionOrdinalDomain do
     throwError "retained nodes do not share the sentence ordinal domain"
@@ -126,6 +132,18 @@ example : (articlePreparedWindows.windowForReference? ⟨"fixture-edition-window
 #guard (anchorClause.queryAtDay 20180311).isSome
 #guard (varied.queryAtDay 20180311).any fun q =>
   (varied.queryAt .amended2018).any fun same => q.reading.source == same.reading.source
+-- Instrument the actual generated reader through the same route used by queryAtDay.
+private def generatedPointCount : IO Unit := do
+  let calls ← IO.mkRef (0 : Nat)
+  let read := fun e => do
+    calls.modify (· + 1)
+    pure ((varied.queryAt e).map (·.value.expected))
+  let chosen ← varied.editionWindowIndex.queryAtM read 20180311
+  unless chosen == (varied.queryAtDay 20180311).map (·.value.expected) &&
+      (← calls.get) == 1 do throw (IO.userError "generated date reader invoked wrong number of times")
+  let absent ← varied.editionWindowIndex.queryAtM read 20040313
+  unless absent.isNone && (← calls.get) == 1 do throw (IO.userError "out of scope date evaluated a reader")
+#eval generatedPointCount
 end IndexShadow
 
 namespace ReorderedModifiers

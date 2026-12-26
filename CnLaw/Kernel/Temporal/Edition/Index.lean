@@ -110,10 +110,14 @@ def WindowIndex.selectionAtLegalDay [DecidableEq α]
   else .incompleteEvidence
 /-- Route a point query through the same native edition reader. No tree is
 realized for an unknown, absent or conflicting effective edition. -/
-def WindowIndex.queryAt? [LT Time] [DecidableRel ((· < ·) : Time → Time → Prop)]
-    (index : WindowIndex α Time) (query : α → Option β) (point : Time) : Option β := do
-  let .unique edition _ := index.selectionAt point | none
+@[inline] def WindowIndex.queryAtM [Monad m] [LT Time] [DecidableRel ((· < ·) : Time → Time → Prop)]
+    (index : WindowIndex α Time) (query : α → m (Option β)) (point : Time) : m (Option β) := do
+  let .unique edition _ := index.selectionAt point | return none
   query edition
+
+@[inline] def WindowIndex.queryAt? [LT Time] [DecidableRel ((· < ·) : Time → Time → Prop)]
+    (index : WindowIndex α Time) (query : α → Option β) (point : Time) : Option β :=
+  index.queryAtM (m := Id) query point
 /-- Reuse prepared evidence when different source scopes select different
 edition ranges from the same instrument. The ranges are not merged. -/
 def PreparedWindowLookup.windowIndex [DecidableEq α] [Hashable α] [LT Time]

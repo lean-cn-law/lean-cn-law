@@ -266,11 +266,15 @@ structure Versioned (β α : Type) [DecidableEq β] where
 
 /-- Names are optional public aliases selected by actual registered edition,
 not by the ordinal of a case in an authored list. -/
-def Versioned.namedProjectionMatches [DecidableEq β] (family : CnLaw.Edition.Family β)
-    (reading : Interpretation.Reading SourceText) (edition : β) : Bool :=
-  (family.reference? edition).any fun ref =>
+def Versioned.namedProjectionMatchesReference (reference : Option CnLaw.Edition.Reference)
+    (reading : Interpretation.Reading SourceText) : Bool :=
+  reference.any fun ref =>
     reading.source.provision.law == .registered ref.instrument &&
     reading.source.provision.edition == ref.key
+
+def Versioned.namedProjectionMatches [DecidableEq β] (family : CnLaw.Edition.Family β)
+    (reading : Interpretation.Reading SourceText) (edition : β) : Bool :=
+  namedProjectionMatchesReference (family.reference? edition) reading
 
 def Versioned.namedProjectionValid [DecidableEq β] (family : CnLaw.Edition.Family β)
     (readings : List (Interpretation.Reading SourceText)) (names : List (β × String)) : Bool :=

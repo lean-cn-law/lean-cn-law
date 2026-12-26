@@ -388,7 +388,7 @@ private def sentenceIndex : CnLaw.LawSource.PrintedSentenceIndex :=
     else none)]⟩
 
 private def archiveSupport (archive : CnLaw.LawSource.PrintedSentenceIndex) :=
-  RetainedSource.fromPrintedTree editionFamily archive (.ordinary 6)
+  RetainedSource.fromPrintedTree CnLaw.Semantics.Constitution.articlePreparedWindows archive (.ordinary 6)
     publicOwnershipPrinciples.retainedSyntax "核验同句移位" "" (fun _ _ => some ())
 #guard ((archiveSupport sentenceIndex).readingAt .amended1999).isSome
 #guard ((archiveSupport { sentenceIndex with rows := [] }).readingAt .amended1999).isNone
@@ -589,7 +589,7 @@ private def changeRelation (attachment : Bool) (tree : PrinciplesTree) : Princip
     else unchanged
 
 private def reuse (change : PrinciplesTree → PrinciplesTree) (which : Edition) :=
-  ArticleSentence.retainedCoverage `publicOwnershipPrinciples editionFamily editions
+  ArticleSentence.retainedCoverage `publicOwnershipPrinciples (CnLaw.Edition.QueryScope.from CnLaw.Semantics.Constitution.articlePreparedWindows editions)
     { publicOwnershipPrinciples.retainedSource with
       selectionAt := fun edition => (publicOwnershipPrinciples.retainedSource.selectionAt edition).map
         fun (tree, reading) => (if edition == which then tree.map change else tree, reading) }

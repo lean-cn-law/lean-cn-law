@@ -29,4 +29,18 @@ theorem WindowIndex.selectionAt_eq_activeAt [LT Time] [DecidableRel ((· < ·) :
     index.selectionAt point = WindowLookup.classifyActiveReferences index.incomplete (index.activeAt point) :=
   WindowLookup.classifyActiveSet_eq_references _ _
 
+theorem WindowIndex.queryAtM_unique [Monad m] [LT Time] [DecidableRel ((· < ·) : Time → Time → Prop)]
+    (index : WindowIndex α Time) (query : α → m (Option β)) (point : Time) (edition : α) ref
+    (selected : index.selectionAt point = .unique edition ref) : index.queryAtM query point = query edition := by
+  simp [queryAtM, selected]
+
+theorem WindowIndex.queryAtM_unresolved [Monad m] [LT Time] [DecidableRel ((· < ·) : Time → Time → Prop)]
+    (index : WindowIndex α Time) (query : α → m (Option β)) (point : Time)
+    (unresolved : ∀ e ref, index.selectionAt point ≠ .unique e ref) :
+    index.queryAtM query point = pure none := by
+  unfold queryAtM
+  cases selected : index.selectionAt point with
+  | unique e ref => exact False.elim (unresolved e ref selected)
+  | _ => rfl
+
 end CnLaw.Edition

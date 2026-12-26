@@ -338,29 +338,31 @@ def appendDeclaredSentence (mapping authored family : Ident)
     @[legal_auxiliary "AI: the same sentence tree at every printed location"]
     def $fixed := RetainedNode.fixedFor $family $authored))
   let source := mkIdentFrom mapping (mapping.getId.str "retainedSource")
+  let evidence ← match windows with | some known => pure known | none => `([])
+  let lookup ← match sharedPreparedFor shared family windows with
+    | some known => pure (⟨known.raw⟩ : TSyntax `term)
+    | none => `(CnLaw.Edition.Family.prepareWindowLookup $family CnLaw.TemporalValidity.BoundaryClock.days $evidence)
+  let queryScope := mkIdentFrom mapping (mapping.getId.str "queryScope")
+  clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "Shared scoped edition lookup for the fixed native reader"]
+    def $queryScope := CnLaw.Edition.QueryScope.from $lookup $editions))
   clauseCommands := clauseCommands.push (← `(
-    def $source := RetainedSource.fromDeclaredTree $family $addressAt $fixed {
+    def $source := RetainedSource.fromDeclaredTree $lookup $addressAt $fixed {
       conclusion := ($base).reading.conclusion
       scopeNote := ($base).reading.scopeNote
       methods := ($base).reading.methods
       evaluate := fun _ _ => some ($base).expected }))
   clauseCommands := clauseCommands.push (← `(
-    def $checked := ArticleSentence.declaredViewBinding? $key $family $editions $source))
+    def $checked := ArticleSentence.declaredViewBinding? $key $queryScope $source))
   clauseCommands := clauseCommands.push (← `(
-    def $modelAt := RetainedSource.declaredModelAt? $family $editions $source))
+    def $modelAt := RetainedSource.declaredModelAt? $queryScope $source))
   let queryAt := mkIdentFrom mapping (mapping.getId.str "queryAt")
   clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: generated query at the exact printed edition"]
-    def $queryAt := RetainedSource.declaredQueryAt? ``$modelAt $family $editions $source))
-  let evidence ← match windows with | some known => pure known | none => `([])
+    def $queryAt := RetainedSource.declaredQueryAt? ``$modelAt $queryScope $source))
   clauseCommands ← appendTemporalQuery mapping family queryAt editions evidence clauseCommands shared
   clauseCommands := clauseCommands.push (← `(
     @[legal_auxiliary "AI: edition review projected from the exact printed source"]
     def $view := fun edition => ($checked edition).map RetainedSentenceBinding.view))
   if hasTerms then
-    let evidence ← match windows with | some known => pure known | none => `([])
-    let lookup ← match sharedPreparedFor shared family windows with
-      | some known => pure (⟨known.raw⟩ : TSyntax `term)
-      | none => `(CnLaw.Edition.Family.prepareWindowLookup $family CnLaw.TemporalValidity.BoundaryClock.days $evidence)
     let name := mkIdentFrom mapping (mapping.getId.str "termEntries")
     clauseCommands := clauseCommands.push (← `(
       @[terminology_projection, legal_auxiliary "AI: exact edition-specific terminology occurrences"]
