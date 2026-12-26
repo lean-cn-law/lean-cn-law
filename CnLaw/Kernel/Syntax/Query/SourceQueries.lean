@@ -178,55 +178,6 @@ instance {defaultModel : Model} {observe : Model → Input → Output} :
         throw .invalidCandidateTree
     return selected
 
-/-- The actual nominal head of each listed constituent, including a
-nested coordination. A modifier is not another member. -/
-private def ClauseTree.nominalMemberBindingsFallback? (node : ClauseTree Component) :
-    Option (List (SourceBinding (Option ObjectId))) :=
-  (node.fold fun label (children : List (ClauseTree Component × Option (List (SourceBinding (Option ObjectId))))) =>
-    let current : ClauseTree Component := RoseTree.node label (children.map Prod.fst)
-    let members : Option (List (SourceBinding (Option ObjectId))) := do
-      -- A real lexical binding has already been verified by its owning
-      -- source. Its isolated layout need not reproduce inherited anchors.
-      if children.isEmpty then
-        return [← current.nominalHeadSourceBinding?]
-      let view ← current.layout.tree? (current.components.map (·.text))
-      let graph := view.sharedAdjunctAttachments
-      let modifierAt := fun (index : Nat) =>
-        (children[index]?).any fun (child, _) =>
-          (match child.value with | .phrase _ .adjunction => true | _ => false) &&
-          ([some .nmod, some .compound, some .amod, some .acl] : List (Option UD.DepRel)).contains child.value.cat.dependency
-      let coversHeads := fun index (heads : List (SourceBinding (Option ObjectId))) =>
-        modifierAt index &&
-          SharedAdjunctAttachment.distributesTo graph [index] (heads.map (fun head => head.source.toList))
-      match Tree.coordinationLayout? view with
-      | some layout =>
-        let groups ← layout.members.mapM fun index => do
-          let some child := children[index]? | none
-          let members ← child.2
-          return members.map (·.rebase ⟨[index]⟩)
-        let heads := groups.flatten
-        guard (layout.shared.all (fun (index, _) => coversHeads index heads))
-        return heads
-      | none =>
-        if let some binding := current.nominalHeadSourceBinding? then return [binding]
-        guard label.cat.payloads.isEmpty
-        let candidates := children.zipIdx.filterMap fun ((child, result), index) => do
-          guard ([some (.lex .NOUN), some (.lex .PROPN)].contains child.value.cat.linguistic &&
-            child.value.cat.dependency.isNone)
-          let members ← result
-          return (index, members)
-        let [(index, members)] := candidates | none
-        let heads := members.map (·.rebase ⟨[index]⟩)
-        guard (children.zipIdx.all fun ((child, _), i) =>
-          i == index || (ClauseTree.nominalScopeMarker? child).isSome ||
-            (modifierAt i && (heads.length == 1 || coversHeads i heads)) ||
-            (!([some (.lex .NOUN), some (.lex .PROPN)].contains child.value.cat.linguistic) &&
-              child.subtrees.all (·.value.cat.payloads.isEmpty)))
-        -- Only the grammatical head list is known here; full qualifiers
-        -- still require the native nominal frame and retain unknown status.
-        return heads
-    (current, members)).2
-
 /-- The concrete qualification frame already has the actual nominal
 head binding. Reuse that binding for the ordinary argument view, rather
 than walking the same source independently. Missing or category-only
@@ -239,20 +190,10 @@ structure SourceNominalArgument where
 def ClauseTree.nominalArgumentBindings? (node : ClauseTree Component) :
     Option SourceNominalArgument := do
   guard ([some (.lex .NOUN), some (.lex .PROPN)].contains node.value.cat.linguistic)
-  -- A declared whole nominal owns its identity or category reference.
-  -- No need to inspect unrelated internal words for a second head.
-  if let some own := sourceBindingOf ⟨[]⟩ node.value then
-    if own.value.isSome || own.referent.isSome || own.meaning.isSome then
-      let frames := if node.children.isEmpty && node.value.cat.conditionInput.isNone &&
-          node.value.cat.conditionGrouping.isNone then
-        own.object?.toList.map (fun binding => (⟨⟨[]⟩, binding, []⟩ : SourceNominalFrame))
-        else []
-      return ⟨[own], frames⟩
-  if let some frames := ClauseTree.nominalFrames node then
-    guard (!frames.isEmpty)
-    return ⟨frames.map (·.headBinding.optionalObject), frames⟩
-  let members ← ClauseTree.nominalMemberBindingsFallback? node
-  return ⟨members, []⟩
+  let raw ← node.nominalMembersWithAttachments
+  let members ← raw.mapM (·.headBinding)
+  guard (!members.isEmpty)
+  return ⟨members, (raw.mapM SourceNominalMember.frame?).getD []⟩
 
 private def ClauseTree.nominalMemberBindings? (node : ClauseTree Component) :
     Option (List (SourceBinding (Option ObjectId))) :=

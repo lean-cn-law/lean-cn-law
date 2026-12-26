@@ -241,43 +241,89 @@ def ClauseTree.nominalScopeMarker? (part : ClauseTree Component) :
   let some (.quantifier _) := binding.meaning | none
   return binding
 
-private def SourceNominalFrame.uniqueIdentities (frame : SourceNominalFrame) : Bool :=
-  let ids := (frame.headBinding.source, frame.headBinding.value) :: (frame.attachments.filterMap fun edge =>
-    if edge.role == .det then none else
-      match edge.facet with
-      | .bound modifier => modifier.value.map (fun value => (edge.governed.source, value))
-      | .predication _ => none)
+/-- The grammar retains an actual modifier edge even when no independent
+semantic value or concrete governed object has been established. -/
+structure SourceNominalEdge where
+  attachment : GornAddress
+  role : UD.DepRel
+  governedSource : GornAddress
+  governed : Option (SourceBinding (Option ObjectId))
+  facet : Option SourceNominalFacet
+  deriving BEq
+
+def SourceNominalEdge.rebase (edge : SourceNominalEdge) (origin : GornAddress) : SourceNominalEdge :=
+  ⟨origin * edge.attachment, edge.role, origin * edge.governedSource,
+    edge.governed.map (·.rebase origin),
+    edge.facet.map fun facet => match facet with
+      | .bound binding => .bound (binding.rebase origin)
+      | .predication meaning => .predication (meaning.map (·.rebase origin))⟩
+
+/-- One structural nominal occurrence; object-qualified frames are a
+projection, not a second traversal. -/
+structure SourceNominalMember where
+  source : GornAddress
+  headSource : GornAddress
+  headBinding : Option (SourceBinding (Option ObjectId))
+  attachments : List SourceNominalEdge
+  wholeOnly : Bool := false
+  deriving BEq
+
+def SourceNominalMember.rebase (member : SourceNominalMember) (origin : GornAddress) : SourceNominalMember :=
+  ⟨origin * member.source, origin * member.headSource, member.headBinding.map (·.rebase origin),
+    member.attachments.map (·.rebase origin), member.wholeOnly⟩
+
+def SourceNominalMember.frame? (member : SourceNominalMember) : Option SourceNominalFrame := do
+  guard (!member.wholeOnly)
+  let head ← member.headBinding.bind SourceBinding.object?
+  let edges ← member.attachments.mapM fun edge => do
+    return (⟨edge.attachment, edge.role, ← edge.governed.bind SourceBinding.object?,
+      ← edge.facet⟩ : SourceNominalAttachment)
+  return ⟨member.source, head, edges⟩
+
+private def SourceNominalMember.uniqueIdentities (member : SourceNominalMember) : Bool :=
+  let head := (member.headBinding.bind (·.value)).map (fun value => (member.headSource, value))
+  let ids := head.toList ++ member.attachments.filterMap (fun edge => do
+    guard (edge.role != .det)
+    let some (.bound binding) := edge.facet | none
+    let value ← binding.value
+    return (edge.governedSource, value))
   ids.eraseDups.length == ids.length
 
-/-- A grammatical nominal can denote a category without supplying an
-object identity. Keep its real binding through the same attachment walk. -/
-private structure NominalMember where
-  source : GornAddress
-  headBinding : SourceBinding (Option ObjectId)
-  attachments : List SourceNominalAttachment
+/-- A clause can have implicit participants. A sentential constituent, an
+actual argument or a grammatical clause marker identifies predication;
+a purely lexical qualification with bound modifiers is still read through
+the same nominal structure. No word spelling determines this distinction. -/
+private def ClauseTree.nominalPredication (child : ClauseTree Component) : Bool :=
+  let category := child.value.cat
+  let arguments := child.subtrees.any (fun part => part.value.cat.dependency.any
+    (fun role => [UD.DepRel.nsubj, .csubj, .obj, .iobj, .obl, .ccomp, .xcomp, .advcl].contains role))
+  let clauseMarker := child.children.any (fun part =>
+    part.value.cat.dependency == some .mark ||
+      [some (.lex .PART), some (.lex .SCONJ)].contains part.value.cat.linguistic)
+  !child.children.isEmpty &&
+    ((category.dependency == some .acl &&
+      (category.linguistic == some .S ||
+        ([some (.lex .VERB), some (.lex .ADJ)].contains category.linguistic &&
+          (arguments || clauseMarker)))) ||
+      (category.dependency == some .amod && category.linguistic == some (.lex .ADJ) &&
+        arguments))
 
-private def NominalMember.rebase (member : NominalMember) (origin : GornAddress) : NominalMember :=
-  ⟨origin * member.source, member.headBinding.rebase origin,
-    member.attachments.map (·.rebase origin)⟩
-
-/-- Attach each resolved modifier to its actual head and keep the modifier's
-internal edges at their own governed occurrences. -/
-private def attachNominalFrames (head : SourceBinding ObjectId)
-    (index : Nat) (role : UD.DepRel) (members : List NominalMember) :
-    List SourceNominalAttachment :=
+private def attachNominalMembers (head : SourceNominalMember)
+    (index : Nat) (role : UD.DepRel) (members : List SourceNominalMember) : List SourceNominalEdge :=
   let origin : GornAddress := ⟨[index]⟩
   members.flatMap fun member =>
     let frame := member.rebase origin
-    ⟨origin, role, head, .bound frame.headBinding⟩ :: frame.attachments
+    ⟨origin, role, head.headSource, head.headBinding,
+      frame.headBinding.map SourceNominalFacet.bound⟩ :: frame.attachments
 
 /-- The shared native attachment graph is the sole authority for
 distributing independently bound nominal modifiers. Both direct and nested
 coordination supply their real head occurrences and actual modifier indices. -/
 private def ClauseTree.distributeNominalModifiers?
     (current : ClauseTree Component)
-    (children : List (ClauseTree Component × (Unit → Option (List NominalMember))))
-    (heads : List NominalMember) (indices : List Nat) :
-    Option (List NominalMember) := do
+    (children : List (ClauseTree Component × (Unit → Option (List SourceNominalMember))))
+    (heads : List SourceNominalMember) (indices : List Nat) :
+    Option (List SourceNominalMember) := do
   if indices.isEmpty then return heads
   let view ← current.layout.tree? (current.components.map (·.text))
   let graph := view.sharedAdjunctAttachments
@@ -285,42 +331,51 @@ private def ClauseTree.distributeNominalModifiers?
   for index in indices do
     let some (child, facets) := children[index]? | none
     let some role := child.value.cat.dependency | none
-    guard ([UD.DepRel.nmod, .compound, .amod].contains role &&
-      [some (.lex .NOUN), some (.lex .PROPN), some (.lex .ADJ)].contains child.value.cat.linguistic)
-    -- A predicative adjunct remains a clause; do not reinterpret its
-    -- argument structure as an independent nominal modifier object.
-    guard (child.subtrees.all fun part => !(part.value.cat.dependency.any
-      (fun dependency => [UD.DepRel.nsubj, .csubj, .obj, .iobj, .obl, .ccomp, .xcomp, .advcl].contains dependency)))
+    let predicative := child.nominalPredication
+    guard (predicative || ([UD.DepRel.nmod, .compound, .amod].contains role &&
+      [some (.lex .NOUN), some (.lex .PROPN), some (.lex .ADJ)].contains child.value.cat.linguistic))
     guard (SharedAdjunctAttachment.distributesTo graph [index]
-      (result.map (fun frame => frame.headBinding.source.toList)))
-    let modifiers ← facets ()
-    guard (!modifiers.isEmpty)
-    result ← result.mapM fun head => do
-      let governed ← head.headBinding.object?
-      let extended := { head with attachments :=
-        head.attachments ++ attachNominalFrames governed index role modifiers }
-      guard (⟨extended.source, governed, extended.attachments⟩ : SourceNominalFrame).uniqueIdentities
-      return extended
+      (result.map (fun frame => frame.headSource.toList)))
+    if predicative then
+      let meaning := (sourceBindingOf ⟨[index]⟩ child.value).filter (·.meaning.isSome)
+      result := result.map fun head =>
+        let edge : SourceNominalEdge := ⟨⟨[index]⟩, role, head.headSource, head.headBinding, some (.predication meaning)⟩
+        { head with
+          attachments := head.attachments ++ [edge]
+          wholeOnly := head.wholeOnly || meaning.isNone }
+    else
+      guard (child.subtrees.all fun part => !(part.value.cat.dependency.any
+        (fun dependency => [UD.DepRel.nsubj, .csubj, .obj, .iobj, .obl, .ccomp, .xcomp, .advcl].contains dependency)))
+      let modifiers ← facets ()
+      guard (!modifiers.isEmpty)
+      result ← result.mapM fun head => do
+        let extended := { head with
+          attachments := head.attachments ++ attachNominalMembers head index role modifiers
+          wholeOnly := head.wholeOnly || modifiers.any (·.wholeOnly) }
+        guard extended.uniqueIdentities
+        return extended
   return result
 
 /-- Resolve the same native conjuncts, local named bindings and explicit
 attachment geometry for a nominal or its modifier. A coordinated modifier
 contributes one edge per actual member, all owned by its governing head. -/
-private def ClauseTree.nominalMembersWithAttachments (part : ClauseTree Component) :
-    Option (List NominalMember) :=
-  (part.fold fun label (children : List (ClauseTree Component × (Unit → Option (List NominalMember)))) =>
+def ClauseTree.nominalMembersWithAttachments (part : ClauseTree Component) :
+    Option (List SourceNominalMember) :=
+  (part.fold fun label (children : List (ClauseTree Component × (Unit → Option (List SourceNominalMember)))) =>
     let current : ClauseTree Component := RoseTree.node label (children.map Prod.fst)
-    -- Only visit the actual nominal head, its qualifiers or coordinated
-    -- members. Unrelated embedded clauses are not evaluated as nominals.
-    let frames : Unit → Option (List NominalMember) := fun _ => do
+    let members : Unit → Option (List SourceNominalMember) := fun _ => do
       let direct := (sourceBindingOf ⟨[]⟩ label).filter (fun binding =>
-        binding.value.isSome || binding.referent.isSome)
+        binding.value.isSome || binding.referent.isSome || binding.meaning.isSome)
       if let some binding := direct then
-        guard children.isEmpty
         guard (label.cat.conditionInput.isNone || binding.value.isSome && label.cat.conditionObject == binding.value)
-        return [⟨⟨[]⟩, binding, []⟩]
-      -- Grouping expresses the conditions on a nominal, not its head geometry.
-      guard (label.cat.conditionInput.isNone && label.cat.objectBindings.isEmpty)
+        return [⟨⟨[]⟩, ⟨[]⟩, some binding, [], !children.isEmpty⟩]
+      guard (label.cat.conditionInput.isNone && label.cat.objectBindings.isEmpty &&
+        label.cat.objectReferent.isNone)
+      if children.isEmpty then
+        guard (label.cat.payloads.isEmpty &&
+          [some (.lex .NOUN), some (.lex .PROPN), some (.lex .VERB),
+            some (.lex .ADJ), some (.lex .ADV)].contains label.cat.linguistic)
+        return [⟨⟨[]⟩, ⟨[]⟩, none, [], false⟩]
       if current.children.any (·.value.cat.dependency == some .conj) then
         let view ← current.layout.tree? (current.components.map (·.text))
         let layout ← Tree.coordinationLayout? view
@@ -329,6 +384,11 @@ private def ClauseTree.nominalMembersWithAttachments (part : ClauseTree Componen
           let frames ← values ()
           return frames.map (·.rebase ⟨[index]⟩)
         return ← current.distributeNominalModifiers? children groups.flatten (layout.shared.map Prod.fst)
+      -- An explicit coordinator without a valid coordinated member is
+      -- not an independently selected single head. Reject the broken group
+      -- before considering the local-head projection.
+      guard (!current.children.any (fun child =>
+        child.value.cat.linguistic == some (.lex .CCONJ)))
       let some (headIndex, _) := current.uniqueSourceChild? (fun child =>
         child.value.cat.dependency.isNone &&
           ([some (.lex .NOUN), some (.lex .PROPN), some (.lex .VERB),
@@ -336,17 +396,13 @@ private def ClauseTree.nominalMembersWithAttachments (part : ClauseTree Componen
             (child.value.cat.linguistic == some (.lex .AUX) && !child.value.cat.objectBindings.isEmpty)) &&
           (match child.value with | .phrase _ .adjunction => false | _ => true)) | none
       let some (headNode, headValues) := children[headIndex]? | none
-      -- A directly selected typed head is still that occurrence even
-      -- if that very leaf supplies an independent condition.
-      let heads : List NominalMember ← match (sourceBindingOf ⟨[headIndex]⟩ headNode.value).filter
-          (fun binding => binding.value.isSome || binding.referent.isSome) with
-        | some binding => some [⟨⟨[headIndex]⟩, binding, []⟩]
+      let heads : List SourceNominalMember ← match (sourceBindingOf ⟨[headIndex]⟩ headNode.value).filter
+          (fun binding => binding.value.isSome || binding.referent.isSome || binding.meaning.isSome) with
+        | some binding => some [⟨⟨[headIndex]⟩, ⟨[headIndex]⟩, some binding, [], !headNode.children.isEmpty⟩]
         | none => do
           let values ← headValues ()
           pure (values.map (·.rebase ⟨[headIndex]⟩))
       if heads.length > 1 then
-        -- A determiner quantifies the group. A bound modifier reaches
-        -- the actual heads only through the same native attachment graph.
         let modifiers := children.zipIdx.filterMap fun ((child, _), index) =>
           if index == headIndex || (ClauseTree.nominalScopeMarker? child).isSome ||
             (child.children.isEmpty && child.value.cat.payloads.isEmpty &&
@@ -355,13 +411,8 @@ private def ClauseTree.nominalMembersWithAttachments (part : ClauseTree Componen
             none else some index
         return ← current.distributeNominalModifiers? children heads modifiers
       let [head] := heads | none
-      let some governed := head.headBinding.object? | do
-        guard (children.zipIdx.all fun ((child, _), index) =>
-          index == headIndex || (child.children.isEmpty && child.value.cat.payloads.isEmpty &&
-            child.value.cat.fields.isEmpty &&
-            [some (.lex .PART), some (.lex .PUNCT)].contains child.value.cat.linguistic))
-        return [⟨⟨[]⟩, head.headBinding, []⟩]
       let mut attachments := head.attachments
+      let mut wholeOnly := head.wholeOnly
       for ((child, facets), index) in children.zipIdx do
         if index == headIndex then continue
         let meaning := (sourceBindingOf ⟨[index]⟩ child.value).filter (·.meaning.isSome)
@@ -370,42 +421,47 @@ private def ClauseTree.nominalMembersWithAttachments (part : ClauseTree Componen
         let determiner := child.value.cat.dependency == some .det || scopeMarker.isSome
         let onlyMeaning := child.children.isEmpty && meaning.isSome &&
           child.value.cat.objectBindings.isEmpty && child.value.cat.objectReferent.isNone
-        -- Preserve a typed simple property (including a verbal property
-        -- with its own manner); an actual independently bound argument
-        -- is what prevents flattening a predication into object facets.
-        let predicative := !child.children.isEmpty &&
-          ((child.value.cat.dependency == some .acl &&
-             [some .S, some (.lex .VERB), some (.lex .ADJ)].contains child.value.cat.linguistic) ||
-           (child.value.cat.dependency == some .amod && child.value.cat.linguistic == some (.lex .ADJ))) &&
-          child.subtrees.any (fun part => part.value.cat.dependency.any
-            (fun role => [UD.DepRel.nsubj, .csubj, .obj, .iobj, .obl, .ccomp, .xcomp, .advcl].contains role))
+        let predicative := child.nominalPredication
         if predicative then
           let some role := child.value.cat.dependency | none
-          attachments := attachments ++ [⟨⟨[index]⟩, role, governed, .predication meaning⟩]
+          wholeOnly := wholeOnly || child.value.cat.conditionInput.isSome
+          attachments := attachments ++ [⟨⟨[index]⟩, role, head.headSource,
+            head.headBinding, some (.predication meaning)⟩]
         else if modifier && !onlyMeaning then
           let some role := child.value.cat.dependency | none
-          let members ← facets ()
-          attachments := attachments ++ attachNominalFrames governed index role members
+          match facets () with
+          | some values =>
+            attachments := attachments ++ attachNominalMembers head index role values
+            wholeOnly := wholeOnly || values.any (·.wholeOnly)
+          | none =>
+            attachments := attachments ++ [⟨⟨[index]⟩, role, head.headSource,
+              head.headBinding, none⟩]
+            wholeOnly := true
         else if !determiner && !modifier then
-          guard (child.subtrees.all (fun item => item.value.cat.objectBindings.isEmpty &&
-            item.value.cat.objectReferent.isNone))
+          -- A malformed dependent cannot qualify the head, but an
+          -- independently selected unique head is not erased by it.
+          let competing := child.value.cat.dependency.any (fun role =>
+            [UD.DepRel.nsubj, .csubj, .obj, .iobj, .obl, .ccomp, .xcomp, .advcl, .conj].contains role) ||
+              child.subtrees.any (fun item => !item.value.cat.objectBindings.isEmpty ||
+                item.value.cat.objectReferent.isSome)
+          wholeOnly := wholeOnly || competing
         if (modifier || determiner) && !predicative then
           if let some binding := meaning then
             let role ← match child.value.cat.dependency with
               | some role => some role
               | none => if scopeMarker.isSome then some .det else none
-            let edge : SourceNominalAttachment := ⟨⟨[index]⟩, role, governed, .bound binding⟩
+            let edge : SourceNominalEdge := ⟨⟨[index]⟩, role, head.headSource,
+              head.headBinding, some (.bound binding)⟩
             unless attachments.contains edge do attachments := attachments ++ [edge]
-      guard (⟨⟨[]⟩, governed, attachments⟩ : SourceNominalFrame).uniqueIdentities
-      return [⟨⟨[]⟩, head.headBinding, attachments⟩]
-    (current, frames)).2 ()
+      let member : SourceNominalMember := ⟨⟨[]⟩, head.headSource, head.headBinding, attachments, wholeOnly⟩
+      guard member.uniqueIdentities
+      return [member]
+    (current, members)).2 ()
 
-/-- Project object-keyed frames from the same nominal traversal that
-keeps category references on their actual modifier occurrences. -/
+/-- The stricter concrete-object view is a projection of the same structure. -/
 def ClauseTree.nominalFrames (part : ClauseTree Component) : Option (List SourceNominalFrame) := do
   let members ← part.nominalMembersWithAttachments
-  members.mapM fun member => do
-    return ⟨member.source, ← member.headBinding.object?, member.attachments⟩
+  members.mapM SourceNominalMember.frame?
 
 private def ClauseTree.localNominalFrame? (part : ClauseTree Component) : Option SourceNominalFrame := do
   let [frame] ← part.nominalFrames | none

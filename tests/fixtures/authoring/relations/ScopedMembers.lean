@@ -364,8 +364,29 @@ private def sharedReferenceNominal (mode : AdjunctDistribution) (predicative : B
 
 #guard [false, true].all fun predicative =>
   (sharedReferenceNominal .distributive predicative).nominalArgumentBindings?.any fun argument =>
-    argument.frames.isEmpty && argument.members.map (fun binding => (binding.source.toList, binding.value.map CnLaw.Objects.ObjectId.key)) ==
-      [([1,0], some "first"), ([1,2], some "second")]
+    argument.members.map (fun binding => (binding.source.toList, binding.value.map CnLaw.Objects.ObjectId.key)) ==
+      [([1,0], some "first"), ([1,2], some "second")] &&
+    if predicative then argument.frames.isEmpty else
+      argument.frames.length == 2 && argument.frames.all fun frame =>
+        frame.attachments.any fun edge =>
+          edge.governed == frame.headBinding && edge.role == .nmod && edge.attachment.toList == [0] &&
+          match edge.facet with
+          | .bound binding => binding.value.isNone &&
+              binding.referent == some (.category ⟨"fixture.classification"⟩ ⟨"issuer"⟩)
+          | .predication _ => false
+
+#guard (sharedReferenceNominal .distributive true).nominalMembersWithAttachments.any fun members =>
+  members.length == 2 && members.all fun member =>
+    member.frame?.isNone && member.attachments.any fun edge =>
+      edge.attachment.toList == [0] && edge.governedSource == member.headSource &&
+        (match edge.facet with | some (.predication none) => true | _ => false)
+
+#guard (sharedNominalFixture .distributive).nominalArgumentBindings?.any fun argument =>
+  argument.members == argument.frames.map (·.headBinding.optionalObject)
+#guard [1, 2, 3, 4].all fun fault =>
+  (sharedNominalFixture .distributive fault).nominalArgumentBindings?.isNone
+#guard [AdjunctDistribution.collective, .unresolved].all fun mode =>
+  (sharedNominalFixture mode).nominalArgumentBindings?.isNone
 #guard [false, true].all fun predicative =>
   [AdjunctDistribution.collective, .unresolved].all fun mode =>
     (sharedReferenceNominal mode predicative).nominalArgumentBindings?.isNone

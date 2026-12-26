@@ -234,6 +234,37 @@ structure NumberedAuthority (Mode Action Detail Open : Type) where
   mode : Mode
   items : List (String × GovernedItem Action Detail Open)
 
+/-- Preserve the original numbered address and clause boundaries. This is a
+projection of the compiled authority, not another traversal of the syntax. -/
+def NumberedAuthority.governedRows
+    (authority : NumberedAuthority Mode Action Detail Open) :
+    List (String × List (GovernedClause Action Detail)) :=
+  authority.items.filterMap fun (address, item) =>
+    match item with
+    | .governed clauses => some (address, clauses)
+    | .openClause _ _ => none
+
+/-- Open clauses remain distinct from enumerated grants. -/
+def NumberedAuthority.openRows
+    (authority : NumberedAuthority Mode Action Detail Open) :
+    List (String × Open × RoseTree (SelectedNode Detail)) :=
+  authority.items.filterMap fun (address, item) =>
+    match item with
+    | .openClause basis context => some (address, basis, context)
+    | .governed _ => none
+
+/-- The original selected operands have already been validated against their
+source occurrences. Legacy vocabulary projections may select identities without
+reparsing words, positions, or the syntactic relations. -/
+def GovernedClause.targetIdentities
+    (clause : GovernedClause Action SourcePayloadBinding) : List CnLaw.Objects.ObjectId :=
+  clause.target.values.filterMap fun node => node.binding.bind (·.identity)
+
+def GovernedClause.conditionIdentities
+    (clause : GovernedClause Action SourcePayloadBinding) : List CnLaw.Objects.ObjectId :=
+  clause.conditions.flatMap fun branch =>
+    branch.values.filterMap fun node => node.binding.bind (·.identity)
+
 /-- Locate a unique unqualified grant. Never detach an action or a target
 from its governing conditions, or silently pick one of two matching items. -/
 def NumberedAuthority.simpleGrant? [DecidableEq Mode]
