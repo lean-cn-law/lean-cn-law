@@ -3,6 +3,7 @@
 import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Administrative.SurveyingMapping.Access
 import CnLaw.Semantics.Administrative.SurveyingMapping.MarkerProtection
+import CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation
 import CnLawNational.N.Administrative.S018
 import CnLawNational.S.Administrative.S018
 
@@ -16,6 +17,20 @@ def NormSemanticsPilot.snapshot_cn_04_018 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_04_018","2017-04-27",8,0,"1","外国的组织或者个人在中华人民共和国领域和中华人民共和国管辖的其他海域从事测绘活动，应当经国务院测绘地理信息主管部门会同军队测绘部门批准，并遵守中华人民共和国有关法律、行政法规的规定。"],"owners":["CnLaw.Semantics.Administrative.SurveyingMapping.Access"],"spans":[[0,90]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_018","2017-04-27",8,0,"2","外国的组织或者个人在中华人民共和国领域从事测绘活动，应当与中华人民共和国有关部门或者单位合作进行，并不得涉及国家秘密和危害国家安全。"],"owners":["CnLaw.Semantics.Administrative.SurveyingMapping.Access"],"spans":[[0,65]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_018","2017-04-27",13,0,"1","国务院测绘地理信息主管部门应当汇总全国卫星导航定位基准站建设备案情况，并定期向军队测绘部门通报。"],"owners":["CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation"],"spans":[[0,47]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_018","2017-04-27",13,0,"1","建设卫星导航定位基准站的，建设单位应当按照国家有关规定报国务院测绘地理信息主管部门或者省、自治区、直辖市人民政府测绘地理信息主管部门备案。"],"owners":["CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation"],"spans":[[0,68]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_018","2017-04-27",13,0,"2","本法所称卫星导航定位基准站，是指对卫星导航信号进行长期连续观测，并通过通信设施将观测数据实时或者定时传送至数据中心的地面固定观测站。"],"owners":["CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation"],"spans":[[0,65]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_018","2017-04-27",14,0,"1","不得危害国家安全。"],"owners":["CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation"],"spans":[[0,8]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_018","2017-04-27",14,0,"1","卫星导航定位基准站的建设和运行维护应当符合国家标准和要求，不得危害国家安全。"],"owners":["CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation"],"spans":[[0,37]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_018","2017-04-27",14,0,"2","卫星导航定位基准站的建设和运行维护单位应当建立数据安全保障制度，并遵守保密法律、行政法规的规定。"],"owners":["CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation"],"spans":[[0,47]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_018","2017-04-27",14,0,"3","县级以上人民政府测绘地理信息主管部门应当会同本级人民政府其他有关部门，加强对卫星导航定位基准站建设和运行维护的规范和指导。"],"owners":["CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation"],"spans":[[0,60]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_018","2017-04-27",27,0,"1","国家对从事测绘活动的单位实行测绘资质管理制度。"],"owners":["CnLaw.Semantics.Administrative.SurveyingMapping.Access"],"spans":[[0,22]],"unmappedClauses":[]}
 
@@ -76,6 +91,10 @@ def NormSemanticsPilot.snapshot_cn_04_018 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_04_018","2017-04-27",45,0,"2","县级以上人民政府测绘地理信息主管部门应当按照规定检查、维护永久性测量标志。"],"owners":["CnLaw.Semantics.Administrative.SurveyingMapping.MarkerProtection"],"spans":[[0,36]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_018","2017-04-27",45,0,"3","乡级人民政府应当做好本行政区域内的测量标志保护工作。"],"owners":["CnLaw.Semantics.Administrative.SurveyingMapping.MarkerProtection"],"spans":[[0,25]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_018","2017-04-27",53,0,"1","违反本法规定，卫星导航定位基准站建设单位未报备案的，给予警告，责令限期改正；逾期不改正的，处十万元以上三十万元以下的罚款；对直接负责的主管人员和其他直接责任人员，依法给予处分。"],"owners":["CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation"],"spans":[[0,87]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_018","2017-04-27",54,0,"1","违反本法规定，卫星导航定位基准站的建设和运行维护不符合国家标准、要求的，给予警告，责令限期改正，没收违法所得和测绘成果，并处三十万元以上五十万元以下的罚款；逾期不改正的，没收相关设备；对直接负责的主管人员和其他直接责任人员，依法给予处分；构成犯罪的，依法追究刑事责任。"],"owners":["CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation"],"spans":[[0,133]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_018","2017-04-27",64,0,"1","违反本法规定，有下列行为之一的，给予警告，责令改正，可以并处二十万元以下的罚款；对直接负责的主管人员和其他直接责任人员，依法给予处分；造成损失的，依法承担赔偿责任；构成犯罪的，依法追究刑事责任："],"owners":["CnLaw.Semantics.Administrative.SurveyingMapping.MarkerProtection"],"spans":[[0,96]],"unmappedClauses":[]}
 
@@ -279,4 +298,76 @@ def NormSemanticsPilot.snapshot_cn_04_018 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Administrative.SurveyingMapping.MarkerProtection.art41Para1Model
     CnLaw.Semantics.Administrative.SurveyingMapping.MarkerProtection.art41Para1Projection
+    NormSemanticsPilot.snapshot_cn_04_018)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation","key":["cn_04_018","2017-04-27",14,0,"1","不得危害国家安全。","List CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation.StationClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation.securityBreachText
+    CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation.securityBreachProjection
+    NormSemanticsPilot.snapshot_cn_04_018)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation","key":["cn_04_018","2017-04-27",53,0,"1","违反本法规定，卫星导航定位基准站建设单位未报备案的，给予警告，责令限期改正；逾期不改正的，处十万元以上三十万元以下的罚款；对直接负责的主管人员和其他直接责任人员，依法给予处分。","List CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation.StationClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation.filingCaseText
+    CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation.filingCaseProjection
+    NormSemanticsPilot.snapshot_cn_04_018)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation","key":["cn_04_018","2017-04-27",13,0,"1","国务院测绘地理信息主管部门应当汇总全国卫星导航定位基准站建设备案情况，并定期向军队测绘部门通报。","List CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation.StationClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation.notificationText
+    CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation.notificationProjection
+    NormSemanticsPilot.snapshot_cn_04_018)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation","key":["cn_04_018","2017-04-27",14,0,"2","卫星导航定位基准站的建设和运行维护单位应当建立数据安全保障制度，并遵守保密法律、行政法规的规定。","List CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation.StationClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation.safeguardsText
+    CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation.safeguardsProjection
+    NormSemanticsPilot.snapshot_cn_04_018)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation","key":["cn_04_018","2017-04-27",54,0,"1","违反本法规定，卫星导航定位基准站的建设和运行维护不符合国家标准、要求的，给予警告，责令限期改正，没收违法所得和测绘成果，并处三十万元以上五十万元以下的罚款；逾期不改正的，没收相关设备；对直接负责的主管人员和其他直接责任人员，依法给予处分；构成犯罪的，依法追究刑事责任。","List CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation.StationClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation.technicalCaseText
+    CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation.technicalCaseProjection
+    NormSemanticsPilot.snapshot_cn_04_018)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation","key":["cn_04_018","2017-04-27",14,0,"3","县级以上人民政府测绘地理信息主管部门应当会同本级人民政府其他有关部门，加强对卫星导航定位基准站建设和运行维护的规范和指导。","List CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation.StationClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation.guidanceText
+    CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation.guidanceProjection
+    NormSemanticsPilot.snapshot_cn_04_018)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation","key":["cn_04_018","2017-04-27",13,0,"2","本法所称卫星导航定位基准站，是指对卫星导航信号进行长期连续观测，并通过通信设施将观测数据实时或者定时传送至数据中心的地面固定观测站。","List CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation.StationClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation.stationText
+    CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation.stationProjection
+    NormSemanticsPilot.snapshot_cn_04_018)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation","key":["cn_04_018","2017-04-27",13,0,"1","建设卫星导航定位基准站的，建设单位应当按照国家有关规定报国务院测绘地理信息主管部门或者省、自治区、直辖市人民政府测绘地理信息主管部门备案。","List CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation.StationClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation.filingText
+    CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation.filingProjection
+    NormSemanticsPilot.snapshot_cn_04_018)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation","key":["cn_04_018","2017-04-27",14,0,"1","卫星导航定位基准站的建设和运行维护应当符合国家标准和要求，不得危害国家安全。","List CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation.StationClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation.standardBreachText
+    CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation.standardBreachProjection
     NormSemanticsPilot.snapshot_cn_04_018)
