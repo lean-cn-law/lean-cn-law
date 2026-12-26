@@ -18,7 +18,7 @@ def select {α : Type} {editions : List α} (edition : α)
 operative effect are checked separately; a key by itself proves neither. -/
 structure Key (instrument : String) where
   value : String
-  deriving DecidableEq, Repr
+  deriving DecidableEq, Repr, Hashable
 
 /-- 稳定法律版本引用：版别标识与施行日是不同概念。同一版本可有多个正文快照。 -/
 structure Reference where
@@ -136,11 +136,18 @@ def Family.pinnedEvidenceValid [DecidableEq α] (family : Family α) : Bool :=
       family.reference? edition == some evidence.reference &&
         evidence.text.instrument == family.instrument)
 
+/-- Validate an independently supplied pinned text after exact edition identity
+resolution. Duplicate evidence is never a choice between competing texts. -/
+def resolvePinnedText (instrument : String) (reference : Reference)
+    (rows : List (α × PinnedVersion)) : Option Version :=
+  match rows with
+  | [row] => if row.2.reference == reference && row.2.text.instrument == instrument then some row.2.text else none
+  | _ => none
+
 /-- 已登记身份不等于已有固定正文；重复或错法证据也不静默选一个。 -/
 def Family.pinnedText [DecidableEq α] (family : Family α) (edition : α) : Option Version := do
   let reference ← family.reference? edition
-  let [row] := family.pinnedVersions.filter (fun item => item.1 == edition) | none
-  if row.2.reference == reference && row.2.text.instrument == family.instrument then some row.2.text else none
+  resolvePinnedText family.instrument reference (family.pinnedVersions.filter (fun item => item.1 == edition))
 
 /-- Commencement evidence may exist without a pinned consolidated text. -/
 structure WindowEvidence (α : Type) (Time : Type := Day) where
@@ -182,22 +189,29 @@ def CatalogRow.compileSuccessive {instrument : String} {Time : Type} [LT Time]
           ⟨row.key, window, "declared commencement"⟩ :: remaining
     pure (collect rows)
 
+/-- Resolve commencement evidence once by its independently verified clock
+and pinned text. Direct and indexed lookup share this legal validation. -/
+def resolveWindowEvidence (clock : TemporalValidity.BoundaryClock Time)
+    (pinned : Option (TemporalValidity.ProvisionWindow Day))
+    (evidence : List (WindowEvidence α Time)) : Option (TemporalValidity.ProvisionWindow Time) := do
+  guard (!clock.basis.isEmpty)
+  match evidence with
+  | [] => pinned.bind clock.dateWindow?
+  | [witness] =>
+    if witness.source == "" then none
+    else match pinned with
+      | none => some witness.window
+      | some w => if w == clock.dayWindow witness.window then some witness.window else none
+  | _ => none
+
 /-- Look up a unique window for an exact edition reference. A pinned text, when present,
 must agree with any separately supplied window; duplicate or foreign evidence is not guessed. -/
 def Family.windowForOn? [DecidableEq α] (family : Family α)
     (clock : TemporalValidity.BoundaryClock Time) (evidence : List (WindowEvidence α Time))
     (ref : Reference) : Option (TemporalValidity.ProvisionWindow Time) := do
-  guard (!clock.basis.isEmpty)
   let [entry] := family.registered.filter (fun item => item.2.reference == ref) | none
   let pinned := (family.pinnedText entry.1).map Version.validityWindow
-  match evidence.filter (fun item => item.edition == entry.1) with
-  | [] => pinned.bind clock.dateWindow?
-  | [witness] =>
-      if witness.source == "" then none
-      else match pinned with
-      | none => some witness.window
-      | some w => if w == clock.dayWindow witness.window then some witness.window else none
-  | _ => none
+  resolveWindowEvidence clock pinned (evidence.filter (fun item => item.edition == entry.1))
 
 /-- The original date-level resolution is the same verified window lookup. -/
 def Family.windowFor? [DecidableEq α] (family : Family α) (evidence : List (WindowEvidence α))

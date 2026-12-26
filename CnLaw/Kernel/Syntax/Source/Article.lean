@@ -648,7 +648,7 @@ def ArticleSentence.retainedTermEntries [DecidableEq Edition]
 
 /-- AI: Resolve the retained edition before constructing its sentence views. Only the
 source-window operation uses day precision; the authored reading filter receives the full instant. -/
-def Article.atInstant [DecidableEq Edition] (article : Article Edition)
+def Article.atInstant [DecidableEq Edition] [Hashable Edition] (article : Article Edition)
     (family : CnLaw.Edition.Family Edition) (evidence : List (CnLaw.Edition.WindowEvidence Edition))
     (editions : List Edition) (clock : CnLaw.TemporalValidity.EditionClock Instant)
     (readingAt : ConceptReading → Instant → Bool) : Instant → List ArticleSentence :=

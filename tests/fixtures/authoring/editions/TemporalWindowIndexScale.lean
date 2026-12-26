@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Temporal.Edition.Index.Proofs
+import CnLaw.Kernel.Temporal.Edition.Prepared.Proofs
 import CnLaw.Kernel.Syntax.Tree.Retained
 
 open CnLaw CnLaw.Edition CnLaw.Syntax CnLaw.LegalModel
@@ -125,3 +126,51 @@ private def conflictScale (count : Nat) : IO Unit := do
 #eval conflictScale 32
 #eval conflictScale 2048
 #eval conflictScale 8192
+
+private def equivalence : IO Unit := do
+  let some family := syntheticFamily? 32 | throw (IO.userError "family")
+  let normal := syntheticWindows 32
+  let some first := normal.head? | throw (IO.userError "empty evidence")
+  let variants := [normal, normal.reverse, normal ++ normal, normal.drop 1,
+    normal ++ [⟨1000, first.window, "foreign"⟩], normal.map fun w => if w.edition == 3 then {w with source := ""} else w]
+  for windows in variants do
+    let lookup := (family.prepareWindowLookup TemporalValidity.BoundaryClock.days windows).resolve
+    for edition in List.range 34 do
+      let expected := do
+        let ref ← family.reference? edition
+        let w ← family.windowFor? windows ref
+        pure (ref, w)
+      unless lookup edition == expected do throw (IO.userError s!"lookup mismatch: {edition}")
+  IO.println "exact metadata comparison passed, including foreign, duplicate, missing, unordered and empty-source evidence"
+#eval equivalence
+
+/-- Fixed text and independent commencement evidence must agree after clock
+normalization; missing, duplicate and foreign evidence cannot invent a window. -/
+private def pinnedEquivalence : IO Unit := do
+  let some family := syntheticFamily? 32 | throw (IO.userError "family")
+  let some reference := family.reference? 0 | throw (IO.userError "reference")
+  let some first := (syntheticWindows 32).head? | throw (IO.userError "empty evidence")
+  let pinned : PinnedVersion := ⟨reference, ⟨family.instrument, "window-index-fixture@0", "synthetic", 1000, some (1002, .superseded)⟩⟩
+  let exact := { family with pinnedVersions := [(0,pinned)] }
+  let foreign := { family with pinnedVersions := [(0,{ pinned with reference := ⟨"foreign",reference.key⟩ })] }
+  let duplicate := { family with pinnedVersions := [(0,pinned),(0,pinned)] }
+  let days := TemporalValidity.BoundaryClock.days
+  unless (exact.prepareWindowLookup days []).resolve 0 == some (reference, pinned.text.validityWindow) do
+    throw (IO.userError "pinned fallback not retained")
+  unless (exact.prepareWindowLookup days [first]).resolve 0 == some (reference, first.window) do
+    throw (IO.userError "agreeing pinned and explicit evidence not retained")
+  unless ((exact.prepareWindowLookup days [{first with window := {first.window with begins := 1001}}]).resolve 0).isNone do
+    throw (IO.userError "disagreeing pinned text accepted")
+  unless ((exact.prepareWindowLookup days [first,first]).resolve 0).isNone do
+    throw (IO.userError "duplicate commencement accepted")
+  unless ((duplicate.prepareWindowLookup days []).resolve 0).isNone && ((foreign.prepareWindowLookup days []).resolve 0).isNone do
+    throw (IO.userError "ambiguous or foreign pinned text accepted")
+  unless ((exact.prepareWindowLookup {days with basis := ""} [first]).resolve 0).isNone do
+    throw (IO.userError "unknown clock basis accepted")
+  let clock := TemporalValidity.BoundaryClock.legal "synthetic-clock"
+  let precise : WindowEvidence Nat (TemporalValidity.LegalBoundary "synthetic-clock") :=
+    ⟨0, ⟨.corpus "window-index-fixture@0", .timed 1000 32400 .hour, some (.date 1002,.superseded)⟩, "precise commencement"⟩
+  unless (exact.prepareWindowLookup clock [precise]).resolve 0 == some (reference,precise.window) do
+    throw (IO.userError "legally agreeing subday evidence was truncated")
+  IO.println "pinned/duplicate/foreign/unknown-clock and precise normalization passed"
+#eval pinnedEquivalence

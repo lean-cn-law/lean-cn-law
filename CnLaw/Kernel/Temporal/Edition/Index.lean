@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Temporal.Edition
+import CnLaw.Kernel.Temporal.Edition.Prepared
 import Std.Data.TreeMap.Basic
 
 namespace CnLaw.Edition
@@ -28,25 +28,21 @@ structure WindowIndex (α : Type) (Time : Type := Day) where
 
 /-- Construct one sweep over verified half-open windows. No unknown successor
 is skipped over: `windowFor?` is the existing authority for valid evidence. -/
-private def Family.indexUsing [DecidableEq α] [LT Time]
+private def Family.indexUsing [LT Time]
     [DecidableRel ((· < ·) : Time → Time → Prop)]
-    (family : Family α) (windowFor : Reference → Option (TemporalValidity.ProvisionWindow Time))
+    (resolve : α → Option (Reference × TemporalValidity.ProvisionWindow Time))
     (editions : List α) : WindowIndex α Time := Id.run do
   let mut events : List (WindowEvent α Time) := []
   let mut incomplete := false
   for (edition, ordinal) in editions.zipIdx do
-    match family.reference? edition with
+    match resolve edition with
     | none => incomplete := true
-    | some reference =>
-      match windowFor reference with
-      | none => incomplete := true
-      | some w =>
-        if !w.validInterval then
-          incomplete := true
-        else
-          events := ⟨w.begins, ordinal, edition, reference, true⟩ :: events
-          if let some (stop, _) := w.ending then
-            events := ⟨stop, ordinal, edition, reference, false⟩ :: events
+    | some (reference, w) =>
+      if !w.validInterval then incomplete := true
+      else
+        events := ⟨w.begins, ordinal, edition, reference, true⟩ :: events
+        if let some (stop, _) := w.ending then
+          events := ⟨stop, ordinal, edition, reference, false⟩ :: events
   let orderedEvents := events.mergeSort (fun a b => !(b.boundary < a.boundary))
   let mut active : Std.TreeMap Nat (α × Reference) := ∅
   let mut boundaries : Array (Time × Std.TreeMap Nat (α × Reference)) := #[]
@@ -118,14 +114,14 @@ def WindowIndex.queryAt? [LT Time] [DecidableRel ((· < ·) : Time → Time → 
     (index : WindowIndex α Time) (query : α → Option β) (point : Time) : Option β := do
   let .unique edition _ := index.selectionAt point | none
   query edition
-/-- Date-precision notation is the established specialization of the same index. -/
-def Family.windowIndexOn [DecidableEq α] [LT Time]
+def Family.windowIndexOn [DecidableEq α] [Hashable α] [LT Time]
     [DecidableRel ((· < ·) : Time → Time → Prop)] (family : Family α)
     (clock : TemporalValidity.BoundaryClock Time)
     (evidence : List (WindowEvidence α Time)) (editions : List α) : WindowIndex α Time :=
-  family.indexUsing (family.windowForOn? clock evidence) editions
+  let lookup := family.prepareWindowLookup clock evidence
+  Family.indexUsing lookup.resolve editions
 
-def Family.windowIndex [DecidableEq α] (family : Family α)
+def Family.windowIndex [DecidableEq α] [Hashable α] (family : Family α)
     (evidence : List (WindowEvidence α)) (editions : List α) : WindowIndex α :=
   family.windowIndexOn TemporalValidity.BoundaryClock.days evidence editions
 
