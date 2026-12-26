@@ -1303,4 +1303,757 @@ example :
       ⟨fun _ => .negated, .established, .established, .established, .negated⟩) =
       ⟨.established, .negated⟩ := rfl
 
+
+/-! ## 逐条原文—规则机器核验投影与无失真原文映射（`cn_02_047`） -/
+
+/-- 本模块逐条规范核验条款与未投影原文分句枚举（与正文可执行模型共同锚定官方语料）。 -/
+@[legal_model, legal_non_action] inductive OffenceNormClause where
+  | a20p1r0
+  | a20p2r0
+  | a20p2r1
+  | a20p2r2
+  | a21p1r0
+  | a21p1r1
+  | a21p1r2
+  | a22p1r0
+  | a22p2r0
+  | a22p2r1
+  | a22p2r2
+  | a23p1r0
+  | a23p1r1
+  | a23p1r2
+  | a24p1r0
+  | a24p2r0
+  | a24p2r1
+  | a25p1r0
+  | a25p1r1
+  | a25p1r2
+  | a25p2r0
+  | a26p1r0
+  | a26p2r0
+  | a27p1r0
+  | a28p1r0
+  | a29p2r0
+  | a29p3r0
+  | a30p1r0
+  | a31p1r0
+  | a31p2r0
+  | a32p1r0
+  | a33p1r0
+  | a33p2r0
+  | a34p1r0
+  | a34p2r0
+  | a35p1r0
+  | a35p2r0
+  | a20p1u1
+  | a20p1u2
+  | a20p1u3
+  | a22p1u1
+  | a22p1u2
+  | a22p1u3
+  | a22p1u4
+  | a24p1u1
+  | a24p1u2
+  | a24p1u3
+  | a24p1u4
+  | a24p1u5
+  | a26p1u0_0
+  | a29p1u0
+  | a29p1u1
+  | a29p1u2
+  | a29p1u3
+  | a29p1u4
+  | a29p1u5
+  | a33p1u1
+  | a33p1u2
+  | a33p1u3
+  deriving DecidableEq
+
+@[legal_model] def nvModel_a20p1r0 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 20) "1" "任何人组织、策划、实施或者参与实施以下旨在分裂国家、破坏国家统一行为之一的，不论是否使用武力或者以武力相威胁，即属犯罪：").literalModel
+    "第 20 条第 1 款规范条目 i_30[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a20p1r0]
+
+@[legal_model] def nvMap_a20p1r0 : EnumerationMapping nvModel_a20p1r0 :=
+  nvModel_a20p1r0.mapSingleExplicit "任何人组织、策划、实施或者参与实施以下旨在分裂国家、破坏国家统一行为之一的，不论是否使用武力或者以武力相威胁，即属犯罪" [.a20p1r0]
+
+@[norm_projection] def nvProj_a20p1r0 : EnumerationProjection nvModel_a20p1r0 :=
+  nvMap_a20p1r0.statement .prohibition "任何人"
+    (decode := nvMap_a20p1r0.decodeExact "组织、策划、实施或者参与实施旨在分裂国家、破坏国家统一的行为" "任何人组织、策划、实施或者参与实施以下旨在分裂国家、破坏国家统一行为之一的，不论是否使用武力或者以武力相威胁，即属犯罪")
+    (prerequisites := ["不论是否使用武力或者以武力相威胁"])
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a20p2r0 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 20) "2" "犯前款罪，对首要分子或者罪行重大的，处无期徒刑或者十年以上有期徒刑；").literalModel
+    "第 20 条第 2 款规范条目 i_31[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a20p2r0]
+
+@[legal_model] def nvMap_a20p2r0 : EnumerationMapping nvModel_a20p2r0 :=
+  nvModel_a20p2r0.mapSingleExplicit "犯前款罪，对首要分子或者罪行重大的，处无期徒刑或者十年以上有期徒刑" [.a20p2r0]
+
+@[norm_projection] def nvProj_a20p2r0 : EnumerationProjection nvModel_a20p2r0 :=
+  nvMap_a20p2r0.statement .penalty "首要分子或者罪行重大的"
+    (decode := nvMap_a20p2r0.decodeWrapped "犯前款罪，对首要分子或者罪行重大的，")
+    (prerequisites := ["犯前款罪"])
+    (quantityConstraint := some "无期徒刑或者十年以上有期徒刑")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a20p2r1 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 20) "2" "对积极参加的，处三年以上十年以下有期徒刑；").literalModel
+    "第 20 条第 2 款规范条目 i_31[1] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a20p2r1]
+
+@[legal_model] def nvMap_a20p2r1 : EnumerationMapping nvModel_a20p2r1 :=
+  nvModel_a20p2r1.mapSingleExplicit "对积极参加的，处三年以上十年以下有期徒刑" [.a20p2r1]
+
+@[norm_projection] def nvProj_a20p2r1 : EnumerationProjection nvModel_a20p2r1 :=
+  nvMap_a20p2r1.statement .penalty "积极参加的"
+    (decode := nvMap_a20p2r1.decodeWrapped "对积极参加的，")
+    (prerequisites := ["犯前款罪"])
+    (quantityConstraint := some "三年以上十年以下有期徒刑")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a20p2r2 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 20) "2" "对其他参加的，处三年以下有期徒刑、拘役或者管制。").literalModel
+    "第 20 条第 2 款规范条目 i_31[2] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a20p2r2]
+
+@[legal_model] def nvMap_a20p2r2 : EnumerationMapping nvModel_a20p2r2 :=
+  nvModel_a20p2r2.mapSingleExplicit "对其他参加的，处三年以下有期徒刑、拘役或者管制" [.a20p2r2]
+
+@[norm_projection] def nvProj_a20p2r2 : EnumerationProjection nvModel_a20p2r2 :=
+  nvMap_a20p2r2.statement .penalty "其他参加的"
+    (decode := nvMap_a20p2r2.decodeWrapped "对其他参加的，")
+    (prerequisites := ["犯前款罪"])
+    (quantityConstraint := some "三年以下有期徒刑、拘役或者管制")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a21p1r0 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 21) "1" "任何人煽动、协助、教唆、以金钱或者其他财物资助他人实施本法第二十条规定的犯罪的，即属犯罪。").literalModel
+    "第 21 条第 1 款规范条目 i_32[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a21p1r0]
+
+@[legal_model] def nvMap_a21p1r0 : EnumerationMapping nvModel_a21p1r0 :=
+  nvModel_a21p1r0.mapSingleExplicit "任何人煽动、协助、教唆、以金钱或者其他财物资助他人实施本法第二十条规定的犯罪的，即属犯罪" [.a21p1r0]
+
+@[norm_projection] def nvProj_a21p1r0 : EnumerationProjection nvModel_a21p1r0 :=
+  nvMap_a21p1r0.statement .prohibition "任何人"
+    (decode := nvMap_a21p1r0.decodeWrapped "任何人" "的，即属犯罪")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a21p1r1 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 21) "1" "情节严重的，处五年以上十年以下有期徒刑；").literalModel
+    "第 21 条第 1 款规范条目 i_32[1] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a21p1r1]
+
+@[legal_model] def nvMap_a21p1r1 : EnumerationMapping nvModel_a21p1r1 :=
+  nvModel_a21p1r1.mapSingleExplicit "情节严重的，处五年以上十年以下有期徒刑" [.a21p1r1]
+
+@[norm_projection] def nvProj_a21p1r1 : EnumerationProjection nvModel_a21p1r1 :=
+  nvMap_a21p1r1.statement .penalty "情节严重的"
+    (decode := nvMap_a21p1r1.decodeWrapped "情节严重的，")
+    (prerequisites := ["犯前款罪"])
+    (quantityConstraint := some "五年以上十年以下有期徒刑")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a21p1r2 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 21) "1" "情节较轻的，处五年以下有期徒刑、拘役或者管制。").literalModel
+    "第 21 条第 1 款规范条目 i_32[2] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a21p1r2]
+
+@[legal_model] def nvMap_a21p1r2 : EnumerationMapping nvModel_a21p1r2 :=
+  nvModel_a21p1r2.mapSingleExplicit "情节较轻的，处五年以下有期徒刑、拘役或者管制" [.a21p1r2]
+
+@[norm_projection] def nvProj_a21p1r2 : EnumerationProjection nvModel_a21p1r2 :=
+  nvMap_a21p1r2.statement .penalty "情节较轻的"
+    (decode := nvMap_a21p1r2.decodeWrapped "情节较轻的，")
+    (prerequisites := ["犯前款罪"])
+    (quantityConstraint := some "五年以下有期徒刑、拘役或者管制")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a22p1r0 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 22) "1" "任何人组织、策划、实施或者参与实施以下以武力、威胁使用武力或者其他非法手段旨在颠覆国家政权行为之一的，即属犯罪：").literalModel
+    "第 22 条第 1 款规范条目 i_33[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a22p1r0]
+
+@[legal_model] def nvMap_a22p1r0 : EnumerationMapping nvModel_a22p1r0 :=
+  nvModel_a22p1r0.mapSingleExplicit "任何人组织、策划、实施或者参与实施以下以武力、威胁使用武力或者其他非法手段旨在颠覆国家政权行为之一的，即属犯罪" [.a22p1r0]
+
+@[norm_projection] def nvProj_a22p1r0 : EnumerationProjection nvModel_a22p1r0 :=
+  nvMap_a22p1r0.statement .prohibition "任何人"
+    (decode := nvMap_a22p1r0.decodeExact "组织、策划、实施或者参与实施以武力、威胁使用武力或者其他非法手段旨在颠覆国家政权的行为" "任何人组织、策划、实施或者参与实施以下以武力、威胁使用武力或者其他非法手段旨在颠覆国家政权行为之一的，即属犯罪")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a22p2r0 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 22) "2" "犯前款罪，对首要分子或者罪行重大的，处无期徒刑或者十年以上有期徒刑；").literalModel
+    "第 22 条第 2 款规范条目 i_34[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a22p2r0]
+
+@[legal_model] def nvMap_a22p2r0 : EnumerationMapping nvModel_a22p2r0 :=
+  nvModel_a22p2r0.mapSingleExplicit "犯前款罪，对首要分子或者罪行重大的，处无期徒刑或者十年以上有期徒刑" [.a22p2r0]
+
+@[norm_projection] def nvProj_a22p2r0 : EnumerationProjection nvModel_a22p2r0 :=
+  nvMap_a22p2r0.statement .penalty "首要分子或者罪行重大的"
+    (decode := nvMap_a22p2r0.decodeWrapped "犯前款罪，对首要分子或者罪行重大的，")
+    (prerequisites := ["犯前款罪"])
+    (quantityConstraint := some "无期徒刑或者十年以上有期徒刑")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a22p2r1 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 22) "2" "对积极参加的，处三年以上十年以下有期徒刑；").literalModel
+    "第 22 条第 2 款规范条目 i_34[1] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a22p2r1]
+
+@[legal_model] def nvMap_a22p2r1 : EnumerationMapping nvModel_a22p2r1 :=
+  nvModel_a22p2r1.mapSingleExplicit "对积极参加的，处三年以上十年以下有期徒刑" [.a22p2r1]
+
+@[norm_projection] def nvProj_a22p2r1 : EnumerationProjection nvModel_a22p2r1 :=
+  nvMap_a22p2r1.statement .penalty "积极参加的"
+    (decode := nvMap_a22p2r1.decodeWrapped "对积极参加的，")
+    (prerequisites := ["犯前款罪"])
+    (quantityConstraint := some "三年以上十年以下有期徒刑")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a22p2r2 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 22) "2" "对其他参加的，处三年以下有期徒刑、拘役或者管制。").literalModel
+    "第 22 条第 2 款规范条目 i_34[2] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a22p2r2]
+
+@[legal_model] def nvMap_a22p2r2 : EnumerationMapping nvModel_a22p2r2 :=
+  nvModel_a22p2r2.mapSingleExplicit "对其他参加的，处三年以下有期徒刑、拘役或者管制" [.a22p2r2]
+
+@[norm_projection] def nvProj_a22p2r2 : EnumerationProjection nvModel_a22p2r2 :=
+  nvMap_a22p2r2.statement .penalty "其他参加的"
+    (decode := nvMap_a22p2r2.decodeWrapped "对其他参加的，")
+    (prerequisites := ["犯前款罪"])
+    (quantityConstraint := some "三年以下有期徒刑、拘役或者管制")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a23p1r0 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 23) "1" "任何人煽动、协助、教唆、以金钱或者其他财物资助他人实施本法第二十二条规定的犯罪的，即属犯罪。").literalModel
+    "第 23 条第 1 款规范条目 i_35[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a23p1r0]
+
+@[legal_model] def nvMap_a23p1r0 : EnumerationMapping nvModel_a23p1r0 :=
+  nvModel_a23p1r0.mapSingleExplicit "任何人煽动、协助、教唆、以金钱或者其他财物资助他人实施本法第二十二条规定的犯罪的，即属犯罪" [.a23p1r0]
+
+@[norm_projection] def nvProj_a23p1r0 : EnumerationProjection nvModel_a23p1r0 :=
+  nvMap_a23p1r0.statement .prohibition "任何人"
+    (decode := nvMap_a23p1r0.decodeWrapped "任何人" "的，即属犯罪")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a23p1r1 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 23) "1" "情节严重的，处五年以上十年以下有期徒刑；").literalModel
+    "第 23 条第 1 款规范条目 i_35[1] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a23p1r1]
+
+@[legal_model] def nvMap_a23p1r1 : EnumerationMapping nvModel_a23p1r1 :=
+  nvModel_a23p1r1.mapSingleExplicit "情节严重的，处五年以上十年以下有期徒刑" [.a23p1r1]
+
+@[norm_projection] def nvProj_a23p1r1 : EnumerationProjection nvModel_a23p1r1 :=
+  nvMap_a23p1r1.statement .penalty "情节严重的"
+    (decode := nvMap_a23p1r1.decodeWrapped "情节严重的，")
+    (prerequisites := ["犯前款罪"])
+    (quantityConstraint := some "五年以上十年以下有期徒刑")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a23p1r2 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 23) "1" "情节较轻的，处五年以下有期徒刑、拘役或者管制。").literalModel
+    "第 23 条第 1 款规范条目 i_35[2] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a23p1r2]
+
+@[legal_model] def nvMap_a23p1r2 : EnumerationMapping nvModel_a23p1r2 :=
+  nvModel_a23p1r2.mapSingleExplicit "情节较轻的，处五年以下有期徒刑、拘役或者管制" [.a23p1r2]
+
+@[norm_projection] def nvProj_a23p1r2 : EnumerationProjection nvModel_a23p1r2 :=
+  nvMap_a23p1r2.statement .penalty "情节较轻的"
+    (decode := nvMap_a23p1r2.decodeWrapped "情节较轻的，")
+    (prerequisites := ["犯前款罪"])
+    (quantityConstraint := some "五年以下有期徒刑、拘役或者管制")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a24p1r0 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 24) "1" "为胁迫中央人民政府、香港特别行政区政府或者国际组织或者威吓公众以图实现政治主张，组织、策划、实施、参与实施或者威胁实施以下造成或者意图造成严重社会危害的恐怖活动之一的，即属犯罪：").literalModel
+    "第 24 条第 1 款规范条目 i_36[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a24p1r0]
+
+@[legal_model] def nvMap_a24p1r0 : EnumerationMapping nvModel_a24p1r0 :=
+  nvModel_a24p1r0.mapSingleExplicit "为胁迫中央人民政府、香港特别行政区政府或者国际组织或者威吓公众以图实现政治主张，组织、策划、实施、参与实施或者威胁实施以下造成或者意图造成严重社会危害的恐怖活动之一的，即属犯罪" [.a24p1r0]
+
+@[norm_projection] def nvProj_a24p1r0 : EnumerationProjection nvModel_a24p1r0 :=
+  nvMap_a24p1r0.statement .prohibition "任何人"
+    (decode := nvMap_a24p1r0.decodeExact "为胁迫中央人民政府、香港特别行政区政府或者国际组织或者威吓公众以图实现政治主张，组织、策划、实施、参与实施或者威胁实施造成或者意图造成严重社会危害的恐怖活动" "为胁迫中央人民政府、香港特别行政区政府或者国际组织或者威吓公众以图实现政治主张，组织、策划、实施、参与实施或者威胁实施以下造成或者意图造成严重社会危害的恐怖活动之一的，即属犯罪")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a24p2r0 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 24) "2" "犯前款罪，致人重伤、死亡或者使公私财产遭受重大损失的，处无期徒刑或者十年以上有期徒刑；").literalModel
+    "第 24 条第 2 款规范条目 i_37[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a24p2r0]
+
+@[legal_model] def nvMap_a24p2r0 : EnumerationMapping nvModel_a24p2r0 :=
+  nvModel_a24p2r0.mapSingleExplicit "犯前款罪，致人重伤、死亡或者使公私财产遭受重大损失的，处无期徒刑或者十年以上有期徒刑" [.a24p2r0]
+
+@[norm_projection] def nvProj_a24p2r0 : EnumerationProjection nvModel_a24p2r0 :=
+  nvMap_a24p2r0.statement .penalty "致人重伤、死亡或者使公私财产遭受重大损失的"
+    (decode := nvMap_a24p2r0.decodeWrapped "犯前款罪，致人重伤、死亡或者使公私财产遭受重大损失的，")
+    (prerequisites := ["犯前款罪"])
+    (quantityConstraint := some "无期徒刑或者十年以上有期徒刑")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a24p2r1 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 24) "2" "其他情形，处三年以上十年以下有期徒刑。").literalModel
+    "第 24 条第 2 款规范条目 i_37[1] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a24p2r1]
+
+@[legal_model] def nvMap_a24p2r1 : EnumerationMapping nvModel_a24p2r1 :=
+  nvModel_a24p2r1.mapSingleExplicit "其他情形，处三年以上十年以下有期徒刑" [.a24p2r1]
+
+@[norm_projection] def nvProj_a24p2r1 : EnumerationProjection nvModel_a24p2r1 :=
+  nvMap_a24p2r1.statement .penalty "其他情形"
+    (decode := nvMap_a24p2r1.decodeWrapped "其他情形，")
+    (prerequisites := ["犯前款罪"])
+    (quantityConstraint := some "三年以上十年以下有期徒刑")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a25p1r0 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 25) "1" "组织、领导恐怖活动组织的，即属犯罪，处无期徒刑或者十年以上有期徒刑，并处没收财产；").literalModel
+    "第 25 条第 1 款规范条目 i_38[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a25p1r0]
+
+@[legal_model] def nvMap_a25p1r0 : EnumerationMapping nvModel_a25p1r0 :=
+  nvModel_a25p1r0.mapSingleExplicit "组织、领导恐怖活动组织的，即属犯罪，处无期徒刑或者十年以上有期徒刑，并处没收财产" [.a25p1r0]
+
+@[norm_projection] def nvProj_a25p1r0 : EnumerationProjection nvModel_a25p1r0 :=
+  nvMap_a25p1r0.statement .penalty "组织、领导者"
+    (decode := nvMap_a25p1r0.decodeWrapped "组织、领导恐怖活动组织的，即属犯罪，")
+    (prerequisites := ["组织、领导恐怖活动组织"])
+    (quantityConstraint := some "无期徒刑或者十年以上有期徒刑，并处没收财产")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a25p1r1 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 25) "1" "积极参加的，处三年以上十年以下有期徒刑，并处罚金；").literalModel
+    "第 25 条第 1 款规范条目 i_38[1] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a25p1r1]
+
+@[legal_model] def nvMap_a25p1r1 : EnumerationMapping nvModel_a25p1r1 :=
+  nvModel_a25p1r1.mapSingleExplicit "积极参加的，处三年以上十年以下有期徒刑，并处罚金" [.a25p1r1]
+
+@[norm_projection] def nvProj_a25p1r1 : EnumerationProjection nvModel_a25p1r1 :=
+  nvMap_a25p1r1.statement .penalty "积极参加者"
+    (decode := nvMap_a25p1r1.decodeWrapped "积极参加的，")
+    (prerequisites := ["积极参加恐怖活动组织"])
+    (quantityConstraint := some "三年以上十年以下有期徒刑，并处罚金")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a25p1r2 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 25) "1" "其他参加的，处三年以下有期徒刑、拘役或者管制，可以并处罚金。").literalModel
+    "第 25 条第 1 款规范条目 i_38[2] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a25p1r2]
+
+@[legal_model] def nvMap_a25p1r2 : EnumerationMapping nvModel_a25p1r2 :=
+  nvModel_a25p1r2.mapSingleExplicit "其他参加的，处三年以下有期徒刑、拘役或者管制，可以并处罚金" [.a25p1r2]
+
+@[norm_projection] def nvProj_a25p1r2 : EnumerationProjection nvModel_a25p1r2 :=
+  nvMap_a25p1r2.statement .penalty "其他参加者"
+    (decode := nvMap_a25p1r2.decodeWrapped "其他参加的，")
+    (prerequisites := ["其他参加恐怖活动组织"])
+    (quantityConstraint := some "三年以下有期徒刑、拘役或者管制，可以并处罚金")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a25p2r0 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 25) "2" "本法所指的恐怖活动组织，是指实施或者意图实施本法第二十四条规定的恐怖活动罪行或者参与或者协助实施本法第二十四条规定的恐怖活动罪行的组织。").literalModel
+    "第 25 条第 2 款规范条目 i_39[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a25p2r0]
+
+@[legal_model] def nvMap_a25p2r0 : EnumerationMapping nvModel_a25p2r0 :=
+  nvModel_a25p2r0.mapSingleExplicit "本法所指的恐怖活动组织，是指实施或者意图实施本法第二十四条规定的恐怖活动罪行或者参与或者协助实施本法第二十四条规定的恐怖活动罪行的组织" [.a25p2r0]
+
+@[norm_projection] def nvProj_a25p2r0 : EnumerationProjection nvModel_a25p2r0 :=
+  nvMap_a25p2r0.statement .composition "恐怖活动组织"
+    (decode := nvMap_a25p2r0.decodeWrapped "本法所指的恐怖活动组织，是")
+    (territorialScope := some "本法")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a26p1r0 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 26) "1" "为恐怖活动组织、恐怖活动人员、恐怖活动实施提供培训、武器、信息、资金、物资、劳务、运输、技术或者场所等支持、协助、便利，或者制造、非法管有爆炸性、毒害性、放射性、传染病病原体等物质以及以其他形式准备实施恐怖活动的，即属犯罪。").literalModel
+    "第 26 条第 1 款规范条目 i_40[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a26p1r0]
+
+@[legal_model] def nvMap_a26p1r0 : EnumerationMapping nvModel_a26p1r0 :=
+  nvModel_a26p1r0.mapSingleExplicit "为恐怖活动组织、恐怖活动人员、恐怖活动实施提供培训、武器、信息、资金、物资、劳务、运输、技术或者场所等支持、协助、便利，或者制造、非法管有爆炸性、毒害性、放射性、传染病病原体等物质以及以其他形式准备实施恐怖活动的，即属犯罪" [.a26p1r0]
+
+@[norm_projection] def nvProj_a26p1r0 : EnumerationProjection nvModel_a26p1r0 :=
+  nvMap_a26p1r0.statement .penalty "实施支持、协助、便利或准备恐怖活动行为的人"
+    (decode := nvMap_a26p1r0.decodeExact "即属犯罪；情节严重的，处五年以上十年以下有期徒刑，并处罚金或者没收财产；其他情形，处五年以下有期徒刑、拘役或者管制，并处罚金" "为恐怖活动组织、恐怖活动人员、恐怖活动实施提供培训、武器、信息、资金、物资、劳务、运输、技术或者场所等支持、协助、便利，或者制造、非法管有爆炸性、毒害性、放射性、传染病病原体等物质以及以其他形式准备实施恐怖活动的，即属犯罪")
+    (prerequisites := ["为恐怖活动组织、恐怖活动人员、恐怖活动实施提供培训、武器、信息、资金、物资、劳务、运输、技术或者场所等支持、协助、便利，或者制造、非法管有爆炸性、毒害性、放射性、传染病病原体等物质以及以其他形式准备实施恐怖活动"])
+    (quantityConstraint := some "情节严重的，五年以上十年以下有期徒刑，并处罚金或者没收财产；其他情形，五年以下有期徒刑、拘役或者管制，并处罚金")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a26p2r0 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 26) "2" "有前款行为，同时构成其他犯罪的，依照处罚较重的规定定罪处罚。").literalModel
+    "第 26 条第 2 款规范条目 i_41[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a26p2r0]
+
+@[legal_model] def nvMap_a26p2r0 : EnumerationMapping nvModel_a26p2r0 :=
+  nvModel_a26p2r0.mapSingleExplicit "有前款行为，同时构成其他犯罪的，依照处罚较重的规定定罪处罚" [.a26p2r0]
+
+@[norm_projection] def nvProj_a26p2r0 : EnumerationProjection nvModel_a26p2r0 :=
+  nvMap_a26p2r0.statement .other "实施前款行为的人"
+    (decode := nvMap_a26p2r0.decodeWrapped "有前款行为，")
+    (prerequisites := ["有前款行为，同时构成其他犯罪"])
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a27p1r0 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 27) "1" "宣扬恐怖主义、煽动实施恐怖活动的，即属犯罪。情节严重的，处五年以上十年以下有期徒刑，并处罚金或者没收财产；其他情形，处五年以下有期徒刑、拘役或者管制，并处罚金。").literalModel
+    "第 27 条第 1 款规范条目 i_42[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a27p1r0]
+
+@[legal_model] def nvMap_a27p1r0 : EnumerationMapping nvModel_a27p1r0 :=
+  nvModel_a27p1r0.mapSingleExplicit "宣扬恐怖主义、煽动实施恐怖活动的，即属犯罪。情节严重的，处五年以上十年以下有期徒刑，并处罚金或者没收财产；其他情形，处五年以下有期徒刑、拘役或者管制，并处罚金" [.a27p1r0]
+
+@[norm_projection] def nvProj_a27p1r0 : EnumerationProjection nvModel_a27p1r0 :=
+  nvMap_a27p1r0.statement .penalty "宣扬恐怖主义、煽动实施恐怖活动的人"
+    (decode := nvMap_a27p1r0.decodeExact "即属犯罪；情节严重的，处五年以上十年以下有期徒刑，并处罚金或者没收财产；其他情形，处五年以下有期徒刑、拘役或者管制，并处罚金" "宣扬恐怖主义、煽动实施恐怖活动的，即属犯罪。情节严重的，处五年以上十年以下有期徒刑，并处罚金或者没收财产；其他情形，处五年以下有期徒刑、拘役或者管制，并处罚金")
+    (prerequisites := ["宣扬恐怖主义、煽动实施恐怖活动"])
+    (quantityConstraint := some "情节严重的，五年以上十年以下有期徒刑，并处罚金或者没收财产；其他情形，五年以下有期徒刑、拘役或者管制，并处罚金")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a28p1r0 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 28) "1" "本节规定不影响依据香港特别行政区法律对其他形式的恐怖活动犯罪追究刑事责任并采取冻结财产等措施。").literalModel
+    "第 28 条第 1 款规范条目 i_43[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a28p1r0]
+
+@[legal_model] def nvMap_a28p1r0 : EnumerationMapping nvModel_a28p1r0 :=
+  nvModel_a28p1r0.mapSingleExplicit "本节规定不影响依据香港特别行政区法律对其他形式的恐怖活动犯罪追究刑事责任并采取冻结财产等措施" [.a28p1r0]
+
+@[norm_projection] def nvProj_a28p1r0 : EnumerationProjection nvModel_a28p1r0 :=
+  nvMap_a28p1r0.statement .other "本节规定"
+    (decode := nvMap_a28p1r0.decodeWrapped "本节规定")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a29p2r0 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 29) "2" "犯前款罪，处三年以上十年以下有期徒刑；罪行重大的，处无期徒刑或者十年以上有期徒刑。").literalModel
+    "第 29 条第 2 款规范条目 i_45[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a29p2r0]
+
+@[legal_model] def nvMap_a29p2r0 : EnumerationMapping nvModel_a29p2r0 :=
+  nvModel_a29p2r0.mapSingleExplicit "犯前款罪，处三年以上十年以下有期徒刑；罪行重大的，处无期徒刑或者十年以上有期徒刑" [.a29p2r0]
+
+@[norm_projection] def nvProj_a29p2r0 : EnumerationProjection nvModel_a29p2r0 :=
+  nvMap_a29p2r0.statement .penalty "犯前款罪的人"
+    (decode := nvMap_a29p2r0.decodeWrapped "犯前款罪，")
+    (prerequisites := ["犯前款罪"])
+    (quantityConstraint := some "三年以上十年以下有期徒刑；罪行重大的，无期徒刑或者十年以上有期徒刑")
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a29p3r0 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 29) "3" "本条第一款规定涉及的境外机构、组织、人员，按共同犯罪定罪处刑。").literalModel
+    "第 29 条第 3 款规范条目 i_46[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a29p3r0]
+
+@[legal_model] def nvMap_a29p3r0 : EnumerationMapping nvModel_a29p3r0 :=
+  nvModel_a29p3r0.mapSingleExplicit "本条第一款规定涉及的境外机构、组织、人员，按共同犯罪定罪处刑" [.a29p3r0]
+
+@[norm_projection] def nvProj_a29p3r0 : EnumerationProjection nvModel_a29p3r0 :=
+  nvMap_a29p3r0.statement .other "境外机构、组织、人员"
+    (decode := nvMap_a29p3r0.decodeWrapped "本条第一款规定涉及的境外机构、组织、人员，")
+    (prerequisites := ["本条第一款规定涉及的境外机构、组织、人员"])
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a30p1r0 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 30) "1" "为实施本法第二十条、第二十二条规定的犯罪，与外国或者境外机构、组织、人员串谋，或者直接或者间接接受外国或者境外机构、组织、人员的指使、控制、资助或者其他形式的支援的，依照本法第二十条、第二十二条的规定从重处罚。").literalModel
+    "第 30 条第 1 款规范条目 i_47[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a30p1r0]
+
+@[legal_model] def nvMap_a30p1r0 : EnumerationMapping nvModel_a30p1r0 :=
+  nvModel_a30p1r0.mapSingleExplicit "为实施本法第二十条、第二十二条规定的犯罪，与外国或者境外机构、组织、人员串谋，或者直接或者间接接受外国或者境外机构、组织、人员的指使、控制、资助或者其他形式的支援的，依照本法第二十条、第二十二条的规定从重处罚" [.a30p1r0]
+
+@[norm_projection] def nvProj_a30p1r0 : EnumerationProjection nvModel_a30p1r0 :=
+  nvMap_a30p1r0.statement .penalty "与外国或者境外机构、组织、人员串谋或接受支援实施本法第二十条、第二十二条规定的犯罪的人"
+    (decode := nvMap_a30p1r0.decodeWrapped "为实施本法第二十条、第二十二条规定的犯罪，与外国或者境外机构、组织、人员串谋，或者直接或者间接接受外国或者境外机构、组织、人员的指使、控制、资助或者其他形式的支援的，")
+    (prerequisites := ["为实施本法第二十条、第二十二条规定的犯罪，与外国或者境外机构、组织、人员串谋，或者直接或者间接接受外国或者境外机构、组织、人员的指使、控制、资助或者其他形式的支援"])
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a31p1r0 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 31) "1" "公司、团体等法人或者非法人组织实施本法规定的犯罪的，对该组织判处罚金。").literalModel
+    "第 31 条第 1 款规范条目 i_48[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a31p1r0]
+
+@[legal_model] def nvMap_a31p1r0 : EnumerationMapping nvModel_a31p1r0 :=
+  nvModel_a31p1r0.mapSingleExplicit "公司、团体等法人或者非法人组织实施本法规定的犯罪的，对该组织判处罚金" [.a31p1r0]
+
+@[norm_projection] def nvProj_a31p1r0 : EnumerationProjection nvModel_a31p1r0 :=
+  nvMap_a31p1r0.statement .penalty "公司、团体等法人或者非法人组织"
+    (decode := nvMap_a31p1r0.decodeWrapped "公司、团体等法人或者非法人组织实施本法规定的犯罪的，")
+    (prerequisites := ["实施本法规定的犯罪"])
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a31p2r0 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 31) "2" "公司、团体等法人或者非法人组织因犯本法规定的罪行受到刑事处罚的，应责令其暂停运作或者吊销其执照或者营业许可证。").literalModel
+    "第 31 条第 2 款规范条目 i_49[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a31p2r0]
+
+@[legal_model] def nvMap_a31p2r0 : EnumerationMapping nvModel_a31p2r0 :=
+  nvModel_a31p2r0.mapSingleExplicit "公司、团体等法人或者非法人组织因犯本法规定的罪行受到刑事处罚的，应责令其暂停运作或者吊销其执照或者营业许可证" [.a31p2r0]
+
+@[norm_projection] def nvProj_a31p2r0 : EnumerationProjection nvModel_a31p2r0 :=
+  nvMap_a31p2r0.statement .penalty "公司、团体等法人或者非法人组织"
+    (decode := nvMap_a31p2r0.decodeWrapped "公司、团体等法人或者非法人组织因犯本法规定的罪行受到刑事处罚的，")
+    (prerequisites := ["因犯本法规定的罪行受到刑事处罚"])
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a32p1r0 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 32) "1" "因实施本法规定的犯罪而获得的资助、收益、报酬等违法所得以及用于或者意图用于犯罪的资金和工具，应当予以追缴、没收。").literalModel
+    "第 32 条第 1 款规范条目 i_50[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a32p1r0]
+
+@[legal_model] def nvMap_a32p1r0 : EnumerationMapping nvModel_a32p1r0 :=
+  nvModel_a32p1r0.mapSingleExplicit "因实施本法规定的犯罪而获得的资助、收益、报酬等违法所得以及用于或者意图用于犯罪的资金和工具，应当予以追缴、没收" [.a32p1r0]
+
+@[norm_projection] def nvProj_a32p1r0 : EnumerationProjection nvModel_a32p1r0 :=
+  nvMap_a32p1r0.statement .penalty "违法所得及用于或意图用于犯罪的资金和工具"
+    (decode := nvMap_a32p1r0.decodeWrapped "因实施本法规定的犯罪而获得的资助、收益、报酬等违法所得以及用于或者意图用于犯罪的资金和工具，")
+    (prerequisites := ["因实施本法规定的犯罪而获得的资助、收益、报酬等违法所得以及用于或者意图用于犯罪的资金和工具"])
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a33p1r0 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 33) "1" "有以下情形的，对有关犯罪行为人、犯罪嫌疑人、被告人可以从轻、减轻处罚；犯罪较轻的，可以免除处罚：").literalModel
+    "第 33 条第 1 款规范条目 i_51[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a33p1r0]
+
+@[legal_model] def nvMap_a33p1r0 : EnumerationMapping nvModel_a33p1r0 :=
+  nvModel_a33p1r0.mapSingleExplicit "有以下情形的，对有关犯罪行为人、犯罪嫌疑人、被告人可以从轻、减轻处罚；犯罪较轻的，可以免除处罚" [.a33p1r0]
+
+@[norm_projection] def nvProj_a33p1r0 : EnumerationProjection nvModel_a33p1r0 :=
+  nvMap_a33p1r0.statement .penalty "有关犯罪行为人、犯罪嫌疑人、被告人"
+    (decode := nvMap_a33p1r0.decodeWrapped "有以下情形的，对有关犯罪行为人、犯罪嫌疑人、被告人")
+    (prerequisites := ["有以下情形之一：（一）在犯罪过程中，自动放弃犯罪或者自动有效地防止犯罪结果发生的；（二）自动投案，如实供述自己的罪行的；（三）揭发他人犯罪行为，查证属实，或者提供重要线索得以侦破其他案件的"])
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a33p2r0 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 33) "2" "被采取强制措施的犯罪嫌疑人、被告人如实供述执法、司法机关未掌握的本人犯有本法规定的其他罪行的，按前款第二项规定处理。").literalModel
+    "第 33 条第 2 款规范条目 i_52[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a33p2r0]
+
+@[legal_model] def nvMap_a33p2r0 : EnumerationMapping nvModel_a33p2r0 :=
+  nvModel_a33p2r0.mapSingleExplicit "被采取强制措施的犯罪嫌疑人、被告人如实供述执法、司法机关未掌握的本人犯有本法规定的其他罪行的，按前款第二项规定处理" [.a33p2r0]
+
+@[norm_projection] def nvProj_a33p2r0 : EnumerationProjection nvModel_a33p2r0 :=
+  nvMap_a33p2r0.statement .penalty "被采取强制措施的犯罪嫌疑人、被告人"
+    (decode := nvMap_a33p2r0.decodeExact "按前款第二项规定处理（可以从轻、减轻处罚；犯罪较轻的，可以免除处罚）" "被采取强制措施的犯罪嫌疑人、被告人如实供述执法、司法机关未掌握的本人犯有本法规定的其他罪行的，按前款第二项规定处理")
+    (prerequisites := ["如实供述执法、司法机关未掌握的本人犯有本法规定的其他罪行"])
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a34p1r0 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 34) "1" "不具有香港特别行政区永久性居民身份的人实施本法规定的犯罪的，可以独立适用或者附加适用驱逐出境。").literalModel
+    "第 34 条第 1 款规范条目 i_53[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a34p1r0]
+
+@[legal_model] def nvMap_a34p1r0 : EnumerationMapping nvModel_a34p1r0 :=
+  nvModel_a34p1r0.mapSingleExplicit "不具有香港特别行政区永久性居民身份的人实施本法规定的犯罪的，可以独立适用或者附加适用驱逐出境" [.a34p1r0]
+
+@[norm_projection] def nvProj_a34p1r0 : EnumerationProjection nvModel_a34p1r0 :=
+  nvMap_a34p1r0.statement .penalty "不具有香港特别行政区永久性居民身份的人"
+    (decode := nvMap_a34p1r0.decodeWrapped "不具有香港特别行政区永久性居民身份的人实施本法规定的犯罪的，")
+    (prerequisites := ["实施本法规定的犯罪"])
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a34p2r0 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 34) "2" "不具有香港特别行政区永久性居民身份的人违反本法规定，因任何原因不对其追究刑事责任的，也可以驱逐出境。").literalModel
+    "第 34 条第 2 款规范条目 i_54[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a34p2r0]
+
+@[legal_model] def nvMap_a34p2r0 : EnumerationMapping nvModel_a34p2r0 :=
+  nvModel_a34p2r0.mapSingleExplicit "不具有香港特别行政区永久性居民身份的人违反本法规定，因任何原因不对其追究刑事责任的，也可以驱逐出境" [.a34p2r0]
+
+@[norm_projection] def nvProj_a34p2r0 : EnumerationProjection nvModel_a34p2r0 :=
+  nvMap_a34p2r0.statement .penalty "不具有香港特别行政区永久性居民身份的人"
+    (decode := nvMap_a34p2r0.decodeWrapped "不具有香港特别行政区永久性居民身份的人违反本法规定，因任何原因不对其追究刑事责任的，")
+    (prerequisites := ["违反本法规定，因任何原因不对其追究刑事责任"])
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a35p1r0 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 35) "1" "任何人经法院判决犯危害国家安全罪行的，即丧失作为候选人参加香港特别行政区举行的立法会、区议会选举或者出任香港特别行政区任何公职或者行政长官选举委员会委员的资格；曾经宣誓或者声明拥护中华人民共和国香港特别行政区基本法、效忠中华人民共和国香港特别行政区的立法会议员、政府官员及公务人员、行政会议成员、法官及其他司法人员、区议员，即时丧失该等职务，并丧失参选或者出任上述职务的资格。").literalModel
+    "第 35 条第 1 款规范条目 i_55[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a35p1r0]
+
+@[legal_model] def nvMap_a35p1r0 : EnumerationMapping nvModel_a35p1r0 :=
+  nvModel_a35p1r0.mapSingleExplicit "任何人经法院判决犯危害国家安全罪行的，即丧失作为候选人参加香港特别行政区举行的立法会、区议会选举或者出任香港特别行政区任何公职或者行政长官选举委员会委员的资格；曾经宣誓或者声明拥护中华人民共和国香港特别行政区基本法、效忠中华人民共和国香港特别行政区的立法会议员、政府官员及公务人员、行政会议成员、法官及其他司法人员、区议员，即时丧失该等职务，并丧失参选或者出任上述职务的资格" [.a35p1r0]
+
+@[norm_projection] def nvProj_a35p1r0 : EnumerationProjection nvModel_a35p1r0 :=
+  nvMap_a35p1r0.statement .penalty "经法院判决犯危害国家安全罪行的人"
+    (decode := nvMap_a35p1r0.decodeWrapped "任何人经法院判决犯危害国家安全罪行的，")
+    (prerequisites := ["经法院判决犯危害国家安全罪行"])
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+@[legal_model] def nvModel_a35p2r0 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 35) "2" "前款规定资格或者职务的丧失，由负责组织、管理有关选举或者公职任免的机构宣布。").literalModel
+    "第 35 条第 2 款规范条目 i_56[0] 逐字对照模型。"
+    "用于逐条原文—规则机器核验，语义规则见本模块正文对应可执行模型。"
+    [.a35p2r0]
+
+@[legal_model] def nvMap_a35p2r0 : EnumerationMapping nvModel_a35p2r0 :=
+  nvModel_a35p2r0.mapSingleExplicit "前款规定资格或者职务的丧失，由负责组织、管理有关选举或者公职任免的机构宣布" [.a35p2r0]
+
+@[norm_projection] def nvProj_a35p2r0 : EnumerationProjection nvModel_a35p2r0 :=
+  nvMap_a35p2r0.statement .procedure "负责组织、管理有关选举或者公职任免的机构"
+    (decode := nvMap_a35p2r0.decodeExact "宣布前款规定资格或者职务的丧失" "前款规定资格或者职务的丧失，由负责组织、管理有关选举或者公职任免的机构宣布")
+    (prerequisites := ["前款规定资格或者职务的丧失"])
+    (variants := [(fun _ => "合成不匹配规范表述", none)])
+    (wrongActors := ["外国政府"])
+
+/-- 第 20 条第 1 款无投影逐字原文映射：上游 CnLawNational.N 第 20 条第 1 款引文省略部分分项或首尾句，保留无投影全款原文映射以实现 100% 实质字符覆盖并如实呈现上游抽取边界。 -/
+@[legal_model] def nvUnprojModel_a20p1 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 20) "1" "任何人组织、策划、实施或者参与实施以下旨在分裂国家、破坏国家统一行为之一的，不论是否使用武力或者以武力相威胁，即属犯罪：\n（一）将香港特别行政区或者中华人民共和国其他任何部分从中华人民共和国分离出去；\n（二）非法改变香港特别行政区或者中华人民共和国其他任何部分的法律地位；\n（三）将香港特别行政区或者中华人民共和国其他任何部分转归外国统治。").literalModel
+    "第 20 条第 1 款逐字原文覆盖映射（无失真投影认证）。"
+    "上游 CnLawNational.N 第 20 条第 1 款引文省略部分分项或首尾句，保留无投影全款原文映射以实现 100% 实质字符覆盖并如实呈现上游抽取边界。"
+    [.a20p1u1, .a20p1u2, .a20p1u3]
+
+@[legal_model] def nvUnprojMap_a20p1 : EnumerationMapping nvUnprojModel_a20p1 :=
+  nvUnprojModel_a20p1.mapAtoms
+    [("（一）将香港特别行政区或者中华人民共和国其他任何部分从中华人民共和国分离出去", .a20p1u1),
+     ("（二）非法改变香港特别行政区或者中华人民共和国其他任何部分的法律地位", .a20p1u2),
+     ("（三）将香港特别行政区或者中华人民共和国其他任何部分转归外国统治", .a20p1u3)]
+
+/-- 第 22 条第 1 款无投影逐字原文映射：上游 CnLawNational.N 第 22 条第 1 款引文省略部分分项或首尾句，保留无投影全款原文映射以实现 100% 实质字符覆盖并如实呈现上游抽取边界。 -/
+@[legal_model] def nvUnprojModel_a22p1 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 22) "1" "任何人组织、策划、实施或者参与实施以下以武力、威胁使用武力或者其他非法手段旨在颠覆国家政权行为之一的，即属犯罪：\n（一）推翻、破坏中华人民共和国宪法所确立的中华人民共和国根本制度；\n（二）推翻中华人民共和国中央政权机关或者香港特别行政区政权机关；\n（三）严重干扰、阻挠、破坏中华人民共和国中央政权机关或者香港特别行政区政权机关依法履行职能；\n（四）攻击、破坏香港特别行政区政权机关履职场所及其设施，致使其无法正常履行职能。").literalModel
+    "第 22 条第 1 款逐字原文覆盖映射（无失真投影认证）。"
+    "上游 CnLawNational.N 第 22 条第 1 款引文省略部分分项或首尾句，保留无投影全款原文映射以实现 100% 实质字符覆盖并如实呈现上游抽取边界。"
+    [.a22p1u1, .a22p1u2, .a22p1u3, .a22p1u4]
+
+@[legal_model] def nvUnprojMap_a22p1 : EnumerationMapping nvUnprojModel_a22p1 :=
+  nvUnprojModel_a22p1.mapAtoms
+    [("（一）推翻、破坏中华人民共和国宪法所确立的中华人民共和国根本制度", .a22p1u1),
+     ("（二）推翻中华人民共和国中央政权机关或者香港特别行政区政权机关", .a22p1u2),
+     ("（三）严重干扰、阻挠、破坏中华人民共和国中央政权机关或者香港特别行政区政权机关依法履行职能", .a22p1u3),
+     ("（四）攻击、破坏香港特别行政区政权机关履职场所及其设施，致使其无法正常履行职能", .a22p1u4)]
+
+/-- 第 24 条第 1 款无投影逐字原文映射：上游 CnLawNational.N 第 24 条第 1 款引文省略部分分项或首尾句，保留无投影全款原文映射以实现 100% 实质字符覆盖并如实呈现上游抽取边界。 -/
+@[legal_model] def nvUnprojModel_a24p1 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 24) "1" "为胁迫中央人民政府、香港特别行政区政府或者国际组织或者威吓公众以图实现政治主张，组织、策划、实施、参与实施或者威胁实施以下造成或者意图造成严重社会危害的恐怖活动之一的，即属犯罪：\n（一）针对人的严重暴力；\n（二）爆炸、纵火或者投放毒害性、放射性、传染病病原体等物质；\n（三）破坏交通工具、交通设施、电力设备、燃气设备或者其他易燃易爆设备；\n（四）严重干扰、破坏水、电、燃气、交通、通讯、网络等公共服务和管理的电子控制系统；\n（五）以其他危险方法严重危害公众健康或者安全。").literalModel
+    "第 24 条第 1 款逐字原文覆盖映射（无失真投影认证）。"
+    "上游 CnLawNational.N 第 24 条第 1 款引文省略部分分项或首尾句，保留无投影全款原文映射以实现 100% 实质字符覆盖并如实呈现上游抽取边界。"
+    [.a24p1u1, .a24p1u2, .a24p1u3, .a24p1u4, .a24p1u5]
+
+@[legal_model] def nvUnprojMap_a24p1 : EnumerationMapping nvUnprojModel_a24p1 :=
+  nvUnprojModel_a24p1.mapAtoms
+    [("（一）针对人的严重暴力", .a24p1u1),
+     ("（二）爆炸、纵火或者投放毒害性、放射性、传染病病原体等物质", .a24p1u2),
+     ("（三）破坏交通工具、交通设施、电力设备、燃气设备或者其他易燃易爆设备", .a24p1u3),
+     ("（四）严重干扰、破坏水、电、燃气、交通、通讯、网络等公共服务和管理的电子控制系统", .a24p1u4),
+     ("（五）以其他危险方法严重危害公众健康或者安全", .a24p1u5)]
+
+/-- 第 26 条第 1 款无投影逐字原文映射：上游 CnLawNational.N 第 26 条第 1 款引文省略部分分项或首尾句，保留无投影全款原文映射以实现 100% 实质字符覆盖并如实呈现上游抽取边界。 -/
+@[legal_model] def nvUnprojModel_a26p1 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 26) "1" "为恐怖活动组织、恐怖活动人员、恐怖活动实施提供培训、武器、信息、资金、物资、劳务、运输、技术或者场所等支持、协助、便利，或者制造、非法管有爆炸性、毒害性、放射性、传染病病原体等物质以及以其他形式准备实施恐怖活动的，即属犯罪。情节严重的，处五年以上十年以下有期徒刑，并处罚金或者没收财产；其他情形，处五年以下有期徒刑、拘役或者管制，并处罚金。").literalModel
+    "第 26 条第 1 款逐字原文覆盖映射（无失真投影认证）。"
+    "上游 CnLawNational.N 第 26 条第 1 款引文省略部分分项或首尾句，保留无投影全款原文映射以实现 100% 实质字符覆盖并如实呈现上游抽取边界。"
+    [.a26p1u0_0]
+
+@[legal_model] def nvUnprojMap_a26p1 : EnumerationMapping nvUnprojModel_a26p1 :=
+  nvUnprojModel_a26p1.mapAtoms
+    [("情节严重的，处五年以上十年以下有期徒刑，并处罚金或者没收财产；其他情形，处五年以下有期徒刑、拘役或者管制，并处罚金", .a26p1u0_0)]
+
+/-- 第 29 条第 1 款无投影逐字原文映射：上游抽取记录 i_44[0] 触发旧版抽取器 180 字符截断上限（cond[0] 在「对中华人民共和国主权、统一和领」处句中截断）且 quote 遗漏五项分项，诚实保留无投影原文映射。 -/
+@[legal_model] def nvUnprojModel_a29p1 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 29) "1" "为外国或者境外机构、组织、人员窃取、刺探、收买、非法提供涉及国家安全的国家秘密或者情报的；请求外国或者境外机构、组织、人员实施，与外国或者境外机构、组织、人员串谋实施，或者直接或者间接接受外国或者境外机构、组织、人员的指使、控制、资助或者其他形式的支援实施以下行为之一的，均属犯罪：\n（一）对中华人民共和国发动战争，或者以武力或者武力相威胁，对中华人民共和国主权、统一和领土完整造成严重危害；\n（二）对香港特别行政区政府或者中央人民政府制定和执行法律、政策进行严重阻挠并可能造成严重后果；\n（三）对香港特别行政区选举进行操控、破坏并可能造成严重后果；\n（四）对香港特别行政区或者中华人民共和国进行制裁、封锁或者采取其他敌对行动；\n（五）通过各种非法方式引发香港特别行政区居民对中央人民政府或者香港特别行政区政府的憎恨并可能造成严重后果。").literalModel
+    "第 29 条第 1 款逐字原文覆盖映射（无失真投影认证）。"
+    "上游抽取记录 i_44[0] 触发旧版抽取器 180 字符截断上限（cond[0] 在「对中华人民共和国主权、统一和领」处句中截断）且 quote 遗漏五项分项，诚实保留无投影原文映射。"
+    [.a29p1u0, .a29p1u1, .a29p1u2, .a29p1u3, .a29p1u4, .a29p1u5]
+
+@[legal_model] def nvUnprojMap_a29p1 : EnumerationMapping nvUnprojModel_a29p1 :=
+  nvUnprojModel_a29p1.mapAtoms
+    [("为外国或者境外机构、组织、人员窃取、刺探、收买、非法提供涉及国家安全的国家秘密或者情报的；请求外国或者境外机构、组织、人员实施，与外国或者境外机构、组织、人员串谋实施，或者直接或者间接接受外国或者境外机构、组织、人员的指使、控制、资助或者其他形式的支援实施以下行为之一的，均属犯罪", .a29p1u0),
+     ("（一）对中华人民共和国发动战争，或者以武力或者武力相威胁，对中华人民共和国主权、统一和领土完整造成严重危害", .a29p1u1),
+     ("（二）对香港特别行政区政府或者中央人民政府制定和执行法律、政策进行严重阻挠并可能造成严重后果", .a29p1u2),
+     ("（三）对香港特别行政区选举进行操控、破坏并可能造成严重后果", .a29p1u3),
+     ("（四）对香港特别行政区或者中华人民共和国进行制裁、封锁或者采取其他敌对行动", .a29p1u4),
+     ("（五）通过各种非法方式引发香港特别行政区居民对中央人民政府或者香港特别行政区政府的憎恨并可能造成严重后果", .a29p1u5)]
+
+/-- 第 33 条第 1 款无投影逐字原文映射：上游 CnLawNational.N 第 33 条第 1 款引文省略部分分项或首尾句，保留无投影全款原文映射以实现 100% 实质字符覆盖并如实呈现上游抽取边界。 -/
+@[legal_model] def nvUnprojModel_a33p1 : LegalModel (List OffenceNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_047", "2020-06-30"⟩ (.ordinary 33) "1" "有以下情形的，对有关犯罪行为人、犯罪嫌疑人、被告人可以从轻、减轻处罚；犯罪较轻的，可以免除处罚：\n（一）在犯罪过程中，自动放弃犯罪或者自动有效地防止犯罪结果发生的；\n（二）自动投案，如实供述自己的罪行的；\n（三）揭发他人犯罪行为，查证属实，或者提供重要线索得以侦破其他案件的。").literalModel
+    "第 33 条第 1 款逐字原文覆盖映射（无失真投影认证）。"
+    "上游 CnLawNational.N 第 33 条第 1 款引文省略部分分项或首尾句，保留无投影全款原文映射以实现 100% 实质字符覆盖并如实呈现上游抽取边界。"
+    [.a33p1u1, .a33p1u2, .a33p1u3]
+
+@[legal_model] def nvUnprojMap_a33p1 : EnumerationMapping nvUnprojModel_a33p1 :=
+  nvUnprojModel_a33p1.mapAtoms
+    [("（一）在犯罪过程中，自动放弃犯罪或者自动有效地防止犯罪结果发生的", .a33p1u1),
+     ("（二）自动投案，如实供述自己的罪行的", .a33p1u2),
+     ("（三）揭发他人犯罪行为，查证属实，或者提供重要线索得以侦破其他案件的", .a33p1u3)]
+
 end CnLaw.Semantics.Constitutional.HongKongNationalSecurity.OffencesAndPenalties
