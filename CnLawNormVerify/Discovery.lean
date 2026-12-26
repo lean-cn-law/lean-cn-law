@@ -188,6 +188,19 @@ private unsafe def checkedOptionalSources (owner reader editions : Name)
     throwError "Missing or ambiguous edition selection for {owner}"
   return sources
 
+/-- Verify that the generated source itself owns the registered native tree,
+not an arbitrary source callback that merely returns an equivalent value. -/
+private def ownsRetainedSyntax (env : Environment) (source treeName : Name) : Bool :=
+  match (env.find? source).bind (·.value?) with
+  | none => false
+  | some value =>
+    let args := value.getAppArgs
+    let selected := if value.isAppOf ``CnLaw.Syntax.RetainedSource.forGrammar && args.size >= 2 &&
+      args[args.size - 2]!.isConstOf treeName then args.back! else value
+    let fields := selected.getAppArgs
+    selected.isAppOf ``CnLaw.Syntax.RetainedSource.fromDeclaredTree && fields.size >= 2 &&
+      fields[fields.size - 2]!.isConstOf treeName
+
 /-- An explicitly addressed retained sentence reads directly from its selected tree.
 The article edition window can contain editions in which this sentence is absent. -/
 private unsafe def declaredSelections (owner editions : Name) (i : ModuleIdx)
@@ -200,8 +213,8 @@ private unsafe def declaredSelections (owner editions : Name) (i : ModuleIdx)
     | throwError "Missing declared edition reader for {owner}"
   let args := value.getAppArgs
   unless [reader, source, treeName, editions].all (fun name => env.getModuleIdxFor? name == some i) &&
-      value.isAppOf ``CnLaw.Syntax.RetainedSource.declaredModelAt? && args.size >= 2 &&
-      args[args.size - 2]!.isConstOf source && args.back!.isConstOf treeName do
+      value.isAppOf ``CnLaw.Syntax.RetainedSource.declaredModelAt? && !args.isEmpty &&
+      args.back!.isConstOf source && ownsRetainedSyntax env source treeName do
     throwError "Unexpected declared edition reader for {owner}"
   checkedOptionalSources owner reader editions sentences
 
@@ -213,9 +226,10 @@ private unsafe def retainedSelections (owner : Name) (i : ModuleIdx)
     | throwError "Missing checked edition reader for {owner}"
   let args := body.getAppArgs
   unless env.getModuleIdxFor? name == some i &&
-      body.isAppOf ``CnLaw.Syntax.ArticleSentence.checkedRetainedModelAt && args.size >= 4 &&
-      args[args.size - 4]!.isConstOf (owner.str "retainedSource") &&
-      args[args.size - 3]!.isConstOf (owner.str "retainedSyntax") &&
+      body.isAppOf ``CnLaw.Syntax.ArticleSentence.checkedRetainedModelAt && args.size >= 3 &&
+      args[args.size - 3]!.isConstOf (owner.str "retainedSource") &&
+      [(owner.str "retainedSource"), (owner.str "retainedSyntax")].all (fun n => env.getModuleIdxFor? n == some i) &&
+      ownsRetainedSyntax env (owner.str "retainedSource") (owner.str "retainedSyntax") &&
       args[args.size - 2]! == mkBVar 0 do
     throwError "Unexpected retained reader for {owner}"
   let sources ← Meta.evalExpr (List SourceText) (mkApp (mkConst ``List [0]) (mkConst ``SourceText))

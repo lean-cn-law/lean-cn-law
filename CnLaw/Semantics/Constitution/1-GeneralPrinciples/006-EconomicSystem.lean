@@ -590,9 +590,9 @@ private def changeRelation (attachment : Bool) (tree : PrinciplesTree) : Princip
 
 private def reuse (change : PrinciplesTree → PrinciplesTree) (which : Edition) :=
   ArticleSentence.retainedCoverage `publicOwnershipPrinciples editionFamily editions
-    publicOwnershipPrinciples.retainedSource fun edition =>
-      let original := publicOwnershipPrinciples.retainedSyntax edition
-      if edition == which then original.map (·.map change) else original
+    { publicOwnershipPrinciples.retainedSource with
+      selectionAt := fun edition => (publicOwnershipPrinciples.retainedSource.selectionAt edition).map
+        fun (tree, reading) => (if edition == which then tree.map change else tree, reading) }
 
 #guard editions.all (reuse id)
 #guard editions.all fun edition => !(reuse (changeRelation false) edition)

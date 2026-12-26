@@ -319,12 +319,12 @@ def appendDeclaredSentence (mapping authored family : Ident)
       methods := ($base).reading.methods
       evaluate := fun _ _ => some ($base).expected }))
   clauseCommands := clauseCommands.push (← `(
-    def $checked := ArticleSentence.declaredViewBinding? $key $family $editions $source $fixed))
+    def $checked := ArticleSentence.declaredViewBinding? $key $family $editions $source))
   clauseCommands := clauseCommands.push (← `(
-    def $modelAt := RetainedSource.declaredModelAt? $family $editions $source $fixed))
+    def $modelAt := RetainedSource.declaredModelAt? $family $editions $source))
   let queryAt := mkIdentFrom mapping (mapping.getId.str "queryAt")
   clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: generated query at the exact printed edition"]
-    def $queryAt := RetainedSource.declaredQueryAt? ``$modelAt $family $editions $source $fixed))
+    def $queryAt := RetainedSource.declaredQueryAt? ``$modelAt $family $editions $source))
   let evidence ← match windows with | some known => pure known | none => `([])
   clauseCommands ← appendTemporalQuery mapping family queryAt editions evidence clauseCommands
   clauseCommands := clauseCommands.push (← `(

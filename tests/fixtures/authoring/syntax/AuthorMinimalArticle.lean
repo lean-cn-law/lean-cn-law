@@ -567,9 +567,9 @@ formalized_article recordExample
 -- comparison is local to the selected source and cannot fill missing facts.
 #guard
   let bad := { recordItem.retainedSource with
-    readingAt := fun _ => some { recordItem.model.reading with source.provision.edition := "foreign" } }
-  (RetainedSource.declaredModelAt? articleEditionDefaults.family [.enacted2020] bad
-    recordItem.retainedSyntax .enacted2020).isNone
+    selectionAt := fun e => (recordItem.retainedSource.selectionAt e).map fun (tree, reading) =>
+      (tree, { reading with source.provision.edition := "foreign" }) }
+  (RetainedSource.declaredModelAt? articleEditionDefaults.family [.enacted2020] bad .enacted2020).isNone
 
 private def boundRegistration :=
   (recordItem.retainedBinding .enacted2020).get (by decide +kernel)
@@ -3070,7 +3070,7 @@ formalized_article typedChanging retained_from .enacted2020 where
 
 #guard
   (RetainedSource.declaredQueryAt? ``typedMembers.modelAt articleEditionDefaults.family
-    [.enacted2020] typedMembers.retainedSource typedMembers.retainedSyntax .amended2021).isNone
+    [.enacted2020] typedMembers.retainedSource .amended2021).isNone
 
 
 

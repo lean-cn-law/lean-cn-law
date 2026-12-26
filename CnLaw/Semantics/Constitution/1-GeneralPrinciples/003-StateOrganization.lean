@@ -623,8 +623,9 @@ private def commissionAsObject (tree : OrganTree) : OrganTree :=
 private def coversOrgans (change : OrganTree → OrganTree)
     (requested : CnLaw.Semantics.Constitution.Edition) :=
   ArticleSentence.retainedCoverage `stateOrganAccountability
-    CnLaw.Semantics.Constitution.editionFamily [requested] stateOrganAccountability.retainedSource
-    fun e => (stateOrganAccountability.retainedSyntax e).map (·.map change)
+    CnLaw.Semantics.Constitution.editionFamily [requested] { stateOrganAccountability.retainedSource with
+      selectionAt := fun e => (stateOrganAccountability.retainedSource.selectionAt e).map
+        fun (tree, reading) => (tree.map change, reading) }
 
 #guard organEditions.all fun e => coversOrgans id e && !coversOrgans borrowedCommission e
 
