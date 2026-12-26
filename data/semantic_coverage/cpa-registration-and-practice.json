@@ -1,0 +1,722 @@
+[
+  {
+    "law_id": "cn_05_017",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art7_exam_authority_division_states"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art7_exam_authority_division_components_distinct"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art7_exam_authority_division_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art7_exam_authority_division_provision_article"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art8_exam_eligibility_states"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art8_exam_eligibility_established_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art8_exam_eligibility_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art8_exam_eligibility_provision_article"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art8_subject_exemption_states"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art8_subject_exemption_established_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art8_subject_exemption_negated_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art8_subject_exemption_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art8_subject_exemption_provision_article"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art9_registration_application_states"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art9_registration_application_established_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art9_registration_application_negated_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art9_registration_application_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art9_registration_application_provision_article"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art9_duty_to_register_states"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art9_duty_to_register_established_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art9_duty_to_register_negated_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art9_duty_to_register_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art9_duty_to_register_provision_article"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art10_non_registration_grounds_states"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art10_non_registration_grounds_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art10_non_registration_grounds_provision_article"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art11_filing_and_revocation_states"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art11_filing_and_revocation_components_distinct"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art11_filing_and_revocation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art11_filing_and_revocation_provision_article"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art11_written_notice_duty_states"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art11_written_notice_duty_established_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art11_written_notice_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art11_written_notice_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art11_written_notice_duty_provision_article"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art11_reconsideration_right_states"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art11_reconsideration_right_established_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art11_reconsideration_right_negated_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art11_reconsideration_right_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art11_reconsideration_right_provision_article"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art12_certificate_issuance_states"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art12_certificate_issuance_established_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art12_certificate_issuance_negated_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art12_certificate_issuance_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art12_certificate_issuance_provision_article"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art13_revocation_grounds_states"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art13_revocation_grounds_established_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art13_revocation_grounds_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art13_revocation_grounds_provision_article"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art13_reconsideration_right_states"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art13_reconsideration_right_established_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art13_reconsideration_right_negated_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art13_reconsideration_right_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art13_reconsideration_right_provision_article"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art13_reapplication_states"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art13_reapplication_established_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art13_reapplication_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art13_reapplication_provision_article"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art14_audit_business_scope_states"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art14_audit_business_scope_established_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art14_audit_business_scope_negated_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art14_audit_business_scope_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art14_audit_business_scope_provision_article"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art14_report_probative_effect_states"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art14_report_probative_effect_established_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art14_report_probative_effect_negated_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art14_report_probative_effect_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art14_report_probative_effect_provision_article"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art15_consulting_services_states"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art15_consulting_services_established_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art15_consulting_services_negated_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art15_consulting_services_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art15_consulting_services_provision_article"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art16_unified_acceptance_states"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art16_unified_acceptance_established_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art16_unified_acceptance_negated_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art16_unified_acceptance_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art16_unified_acceptance_provision_article"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art16_firm_civil_liability_states"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art16_firm_civil_liability_established_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art16_firm_civil_liability_negated_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art16_firm_civil_liability_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art16_firm_civil_liability_provision_article"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art17_access_permission_states"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art17_access_permission_established_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art17_access_permission_negated_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art17_access_permission_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art17_access_permission_provision_article"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art18_recusal_and_client_right_states"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art18_recusal_and_client_right_components_distinct"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art18_recusal_and_client_right_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art18_recusal_and_client_right_provision_article"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art19_confidentiality_states"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art19_confidentiality_established_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art19_confidentiality_negated_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art19_confidentiality_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art19_confidentiality_provision_article"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art20_refusal_to_issue_report_states"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art20_refusal_to_issue_report_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art20_refusal_to_issue_report_provision_article"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art21_working_procedure_states"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art21_working_procedure_established_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art21_working_procedure_negated_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art21_working_procedure_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art21_working_procedure_provision_article"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art21_prohibited_report_acts_states"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art21_prohibited_report_acts_established_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art21_prohibited_report_acts_negated_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art21_prohibited_report_acts_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art21_prohibited_report_acts_provision_article"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art21_should_know_extension_states"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art21_should_know_extension_established_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art21_should_know_extension_negated_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art21_should_know_extension_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art21_should_know_extension_provision_article"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art22_cpa_prohibitions_states"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art22_cpa_prohibitions_established_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art22_cpa_prohibitions_negated_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art22_cpa_prohibitions_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.CpaRegistrationAndPractice.art22_cpa_prohibitions_provision_article"
+  }
+]
