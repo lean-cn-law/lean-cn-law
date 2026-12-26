@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.Interpretation
 import CnLaw.Kernel.TemporalValidity
@@ -696,5 +697,597 @@ example :
     (art46CoralMangroveModel.expected .established .negated 20260814).citedStatuteStillInForce = true ∧
     (art46CoralMangroveModel.expected .established .negated 20260815).citedStatuteStillInForce = false := by
   decide
+
+/-! ## 第五部分：旅游岛利用限制与第45、50条罚则模型（第35、45、50条） -/
+
+/-- 第35条：旅游用可利用无居民海岛及其周边海域的定居、生产性养殖禁令及既有养殖污染防治规划义务。 -/
+@[legal_model] structure Art35TourismIslandFacts where
+  isDesignatedTourismIslandOrSea : FactStatus
+  buildsResidentialSettlement : FactStatus
+  engagesCommercialAquaculture : FactStatus
+  preExistingCommercialAquaculture : FactStatus
+  pollutionControlInPlan : FactStatus
+  deriving DecidableEq, Repr
+
+@[legal_model] def art35TourismIslandModel :
+    LegalModel (Art35TourismIslandFacts → FactStatus × FactStatus) :=
+  ⟨{ source := art32Dimensions.reading.source.atPosition (.ordinary 35) "1"
+        "在依法确定为开展旅游活动的可利用无居民海岛及其周边海域，不得建造居民定居场所，不得从事生产性养殖活动；已经存在生产性养殖活动的，应当在编制可利用无居民海岛保护和利用规划中确定相应的污染防治措施。"
+     methods := [.literal]
+     conclusion := "首项刻画在依法确定开展旅游活动的可利用无居民海岛及其周边海域建造居民定居场所或从事生产性养殖的禁令触发；次项刻画既有生产性养殖在规划中确定污染防治措施的履职要件。"
+     scopeNote := "仅核第35条行为与规划义务，与第47、50条的跨条罚则边界由全国审计专题另行证成。"
+     externalFacts := ["是否属依法确定开展旅游活动的可利用无居民海岛及其周边海域、是否建造定居场所或从事生产性养殖、是否已有养殖及是否在规划中确定污染防治措施。"] },
+   fun f =>
+     (f.isDesignatedTourismIslandOrSea.and
+        (f.buildsResidentialSettlement.or f.engagesCommercialAquaculture),
+      f.preExistingCommercialAquaculture.not.or f.pollutionControlInPlan)⟩
+
+theorem art35_tourism_island_iff (f : Art35TourismIslandFacts) :
+    ((art35TourismIslandModel.expected f).1 = .established ↔
+      f.isDesignatedTourismIslandOrSea = .established ∧
+      (f.buildsResidentialSettlement = .established ∨ f.engagesCommercialAquaculture = .established)) ∧
+    ((art35TourismIslandModel.expected f).2 = .established ↔
+      f.preExistingCommercialAquaculture = .negated ∨ f.pollutionControlInPlan = .established) := by
+  constructor
+  · change f.isDesignatedTourismIslandOrSea.and
+      (f.buildsResidentialSettlement.or f.engagesCommercialAquaculture) = .established ↔ _
+    cases f.isDesignatedTourismIslandOrSea <;> cases f.buildsResidentialSettlement <;>
+      cases f.engagesCommercialAquaculture <;> decide
+  · change f.preExistingCommercialAquaculture.not.or f.pollutionControlInPlan = .established ↔ _
+    cases f.preExistingCommercialAquaculture <;> cases f.pollutionControlInPlan <;> decide
+
+/-- 第45条：改变自然保护区海岛海岸线、填海围海改岸线或填海连岛转致《海域使用管理法》处罚。 -/
+@[legal_model] def art45CoastlinePenaltyModel :
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
+  ⟨{ source := art32Dimensions.reading.source.atPosition (.ordinary 45) "1"
+        "违反本法规定，改变自然保护区内海岛的海岸线，填海、围海改变海岛海岸线，或者进行填海连岛的，依照《中华人民共和国海域使用管理法》的规定处罚。"
+     methods := [.literal]
+     conclusion := "违反本法规定且实施三类明列岸线或填海连岛违法行为之一的，触发第45条转致《海域使用管理法》处罚入口。"
+     scopeNote := "仅判第45条本法转致触发条件，单纯改岸在《海域使用管理法》中的罚则承接边界另见全国审计结论。"
+     externalFacts := ["是否违反本法规定、是否实施三类行为之一。"] },
+   fun violatedLaw alteredReserveCoast reclaimedCoast reclamationBridge =>
+     violatedLaw.and ((alteredReserveCoast.or reclaimedCoast).or reclamationBridge)⟩
+
+theorem art45_coastline_penalty_iff (v r c b : FactStatus) :
+    art45CoastlinePenaltyModel.expected v r c b = .established ↔
+      v = .established ∧ (r = .established ∨ c = .established ∨ b = .established) := by
+  change v.and ((r.or c).or b) = .established ↔ _
+  cases v <;> cases r <;> cases c <;> cases b <;> decide
+
+/-- 第50条：领海基点保护范围施工/改地貌、临时用岛建永久设施、旅游岛建定居场所之三类情形及2万—20万元罚款区间（单位：整数分）。 -/
+@[legal_model] def art50FinePenaltyModel :
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → Nat → FactStatus × Bool) :=
+  ⟨{ source := art32Dimensions.reading.source.atPosition (.ordinary 50) "1"
+        "违反本法规定，在领海基点保护范围内进行工程建设或者其他可能改变该区域地形、地貌活动，在临时性利用的无居民海岛建造永久性建筑物或者设施，或者在依法确定为开展旅游活动的可利用无居民海岛建造居民定居场所的，由县级以上人民政府海洋主管部门责令停止违法行为，处以二万元以上二十万元以下的罚款。"
+     methods := [.literal]
+     conclusion := "首项刻画违反本法规定并触及三类法定情形之一时触发第50条责令停止违法行为与必处罚款；次项以整数分精确刻画2,000,000至20,000,000分闭区间。"
+     scopeNote := "仅核第50条三类明列违法情形与罚款金额区间；1元 = 100分，中文立法“以上/以下”包含本数。"
+     assumptions := ["罚款金额采用精确整数分（Nat）。"]
+     externalFacts := ["是否违反本法规定及是否实施三类明列行为之一。"] },
+   fun violatedLaw baselineZoneActivity tempPermanentBuild tourismResidentialBuild fineFen =>
+     (violatedLaw.and ((baselineZoneActivity.or tempPermanentBuild).or tourismResidentialBuild),
+      decide (2_000_000 ≤ fineFen ∧ fineFen ≤ 20_000_000))⟩
+
+theorem art50_fine_penalty_iff (v b t r : FactStatus) (fineFen : Nat) :
+    ((art50FinePenaltyModel.expected v b t r fineFen).1 = .established ↔
+      v = .established ∧ (b = .established ∨ t = .established ∨ r = .established)) ∧
+    ((art50FinePenaltyModel.expected v b t r fineFen).2 = true ↔
+      2_000_000 ≤ fineFen ∧ fineFen ≤ 20_000_000) := by
+  constructor
+  · change v.and ((b.or t).or r) = .established ↔ _
+    cases v <;> cases b <;> cases t <;> cases r <;> decide
+  · simp [art50FinePenaltyModel]
+
+/-! ## 逐条机器核验投影（NormVerify） -/
+
+/-- 本模块对应《海岛保护法》条款分句的逐条机器核验标签。 -/
+@[legal_model, legal_non_action] inductive SpecialLiabilityNormClause where
+  | art32p1
+  | art33p1
+  | art33p2r0
+  | art33p2r1
+  | art34p1
+  | art35p1r0
+  | art35p1r1
+  | art36p1
+  | art38p1
+  | art38p2r0
+  | art38p2r1
+  | art39p1
+  | art40p1
+  | art41p1
+  | art41p2
+  | art42p1
+  | art42p2r0
+  | art42p2r1
+  | art42p2r2
+  | art43p1r0
+  | art43p1r1
+  | art44p1
+  | art45p1
+  | art46p1
+  | art49p1
+  | art50p1Full
+  | art51p1
+  | art52p1
+  | art54p1Full
+  | art55p1
+  | art55p2
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt32p1Model : LegalModel (List SpecialLiabilityNormClause) :=
+  (art32Dimensions.reading.source.atPosition (.ordinary 32) "1"
+    "经批准在可利用无居民海岛建造建筑物或者设施，应当按照可利用无居民海岛保护和利用规划限制建筑物、设施的建设总量、高度以及与海岸线的距离，使其与周围植被和景观相协调。").literalModel
+    "第32条第1款/项逐字对照规范分句。"
+    "忠实绑定第32条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art32p1]
+
+@[legal_model] def nvArt32p1Mapping : LegalModel.EnumerationMapping nvArt32p1Model :=
+  nvArt32p1Model.mapSingleExplicit "经批准在可利用无居民海岛建造建筑物或者设施，应当按照可利用无居民海岛保护和利用规划限制建筑物、设施的建设总量、高度以及与海岸线的距离，使其与周围植被和景观相协调。" [.art32p1]
+
+@[norm_projection] def nvArt32p1Projection : LegalModel.EnumerationProjection nvArt32p1Model :=
+  nvArt32p1Mapping.statement .duty "建造单位、个人"
+    (decode := nvArt32p1Mapping.decodeExact "按照可利用无居民海岛保护和利用规划限制建筑物、设施的建设总量、高度以及与海岸线的距离，使其与周围植被和景观相协调" "经批准在可利用无居民海岛建造建筑物或者设施，应当按照可利用无居民海岛保护和利用规划限制建筑物、设施的建设总量、高度以及与海岸线的距离，使其与周围植被和景观相协调。")
+    (prerequisites := ["经批准在可利用无居民海岛建造建筑物或者设施"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt33p1Model : LegalModel (List SpecialLiabilityNormClause) :=
+  (art32Dimensions.reading.source.atPosition (.ordinary 33) "1"
+    "无居民海岛利用过程中产生的废水，应当按照规定进行处理和排放。").literalModel
+    "第33条第1款/项逐字对照规范分句。"
+    "忠实绑定第33条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art33p1]
+
+@[legal_model] def nvArt33p1Mapping : LegalModel.EnumerationMapping nvArt33p1Model :=
+  nvArt33p1Model.mapSingleExplicit "无居民海岛利用过程中产生的废水，应当按照规定进行处理和排放。" [.art33p1]
+
+@[norm_projection] def nvArt33p1Projection : LegalModel.EnumerationProjection nvArt33p1Model :=
+  nvArt33p1Mapping.statement .duty "利用无居民海岛的单位、个人"
+    (decode := nvArt33p1Mapping.decodeExact "按照规定进行处理和排放" "无居民海岛利用过程中产生的废水，应当按照规定进行处理和排放。")
+    (prerequisites := ["无居民海岛利用过程中产生废水"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt33p2r0Model : LegalModel (List SpecialLiabilityNormClause) :=
+  (art32Dimensions.reading.source.atPosition (.ordinary 33) "2"
+    "无居民海岛利用过程中产生的固体废物，应当按照规定进行无害化处理、处置，").literalModel
+    "第33条第2款/项逐字对照规范分句。"
+    "忠实绑定第33条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art33p2r0]
+
+@[legal_model] def nvArt33p2r0Mapping : LegalModel.EnumerationMapping nvArt33p2r0Model :=
+  nvArt33p2r0Model.mapSingleExplicit "无居民海岛利用过程中产生的固体废物，应当按照规定进行无害化处理、处置，" [.art33p2r0]
+
+@[norm_projection] def nvArt33p2r0Projection : LegalModel.EnumerationProjection nvArt33p2r0Model :=
+  nvArt33p2r0Mapping.statement .duty "利用无居民海岛的单位、个人"
+    (decode := nvArt33p2r0Mapping.decodeExact "按照规定进行无害化处理、处置" "无居民海岛利用过程中产生的固体废物，应当按照规定进行无害化处理、处置，")
+    (prerequisites := ["无居民海岛利用过程中产生固体废物"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt33p2r1Model : LegalModel (List SpecialLiabilityNormClause) :=
+  (art32Dimensions.reading.source.atPosition (.ordinary 33) "2"
+    "禁止在无居民海岛弃置或者向其周边海域倾倒。").literalModel
+    "第33条第2款/项逐字对照规范分句。"
+    "忠实绑定第33条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art33p2r1]
+
+@[legal_model] def nvArt33p2r1Mapping : LegalModel.EnumerationMapping nvArt33p2r1Model :=
+  nvArt33p2r1Model.mapSingleExplicit "禁止在无居民海岛弃置或者向其周边海域倾倒。" [.art33p2r1]
+
+@[norm_projection] def nvArt33p2r1Projection : LegalModel.EnumerationProjection nvArt33p2r1Model :=
+  nvArt33p2r1Mapping.statement .prohibition "任何单位、个人"
+    (decode := nvArt33p2r1Mapping.decodeExact "禁止在无居民海岛弃置或者向其周边海域倾倒固体废物" "禁止在无居民海岛弃置或者向其周边海域倾倒。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt34p1Model : LegalModel (List SpecialLiabilityNormClause) :=
+  (art32Dimensions.reading.source.atPosition (.ordinary 34) "1"
+    "临时性利用无居民海岛的，不得在所利用的海岛建造永久性建筑物或者设施。").literalModel
+    "第34条第1款/项逐字对照规范分句。"
+    "忠实绑定第34条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art34p1]
+
+@[legal_model] def nvArt34p1Mapping : LegalModel.EnumerationMapping nvArt34p1Model :=
+  nvArt34p1Model.mapSingleExplicit "临时性利用无居民海岛的，不得在所利用的海岛建造永久性建筑物或者设施。" [.art34p1]
+
+@[norm_projection] def nvArt34p1Projection : LegalModel.EnumerationProjection nvArt34p1Model :=
+  nvArt34p1Mapping.statement .prohibition "临时性利用无居民海岛的单位、个人"
+    (decode := nvArt34p1Mapping.decodeExact "不得在所利用的海岛建造永久性建筑物或者设施" "临时性利用无居民海岛的，不得在所利用的海岛建造永久性建筑物或者设施。")
+    (prerequisites := ["临时性利用无居民海岛"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt35p1r0Model : LegalModel (List SpecialLiabilityNormClause) :=
+  (art32Dimensions.reading.source.atPosition (.ordinary 35) "1"
+    "在依法确定为开展旅游活动的可利用无居民海岛及其周边海域，不得建造居民定居场所，不得从事生产性养殖活动；").literalModel
+    "第35条第1款/项逐字对照规范分句。"
+    "忠实绑定第35条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art35p1r0]
+
+@[legal_model] def nvArt35p1r0Mapping : LegalModel.EnumerationMapping nvArt35p1r0Model :=
+  nvArt35p1r0Model.mapSingleExplicit "在依法确定为开展旅游活动的可利用无居民海岛及其周边海域，不得建造居民定居场所，不得从事生产性养殖活动；" [.art35p1r0]
+
+@[norm_projection] def nvArt35p1r0Projection : LegalModel.EnumerationProjection nvArt35p1r0Model :=
+  nvArt35p1r0Mapping.statement .prohibition "任何单位、个人"
+    (decode := nvArt35p1r0Mapping.decodeExact "不得建造居民定居场所，不得从事生产性养殖活动" "在依法确定为开展旅游活动的可利用无居民海岛及其周边海域，不得建造居民定居场所，不得从事生产性养殖活动；")
+    (prerequisites := ["在依法确定为开展旅游活动的可利用无居民海岛及其周边海域"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt35p1r1Model : LegalModel (List SpecialLiabilityNormClause) :=
+  (art32Dimensions.reading.source.atPosition (.ordinary 35) "1"
+    "已经存在生产性养殖活动的，应当在编制可利用无居民海岛保护和利用规划中确定相应的污染防治措施。").literalModel
+    "第35条第1款/项逐字对照规范分句。"
+    "忠实绑定第35条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art35p1r1]
+
+@[legal_model] def nvArt35p1r1Mapping : LegalModel.EnumerationMapping nvArt35p1r1Model :=
+  nvArt35p1r1Model.mapSingleExplicit "已经存在生产性养殖活动的，应当在编制可利用无居民海岛保护和利用规划中确定相应的污染防治措施。" [.art35p1r1]
+
+@[norm_projection] def nvArt35p1r1Projection : LegalModel.EnumerationProjection nvArt35p1r1Model :=
+  nvArt35p1r1Mapping.statement .duty "编制可利用无居民海岛保护和利用规划的部门"
+    (decode := nvArt35p1r1Mapping.decodeExact "在编制可利用无居民海岛保护和利用规划中确定相应的污染防治措施" "已经存在生产性养殖活动的，应当在编制可利用无居民海岛保护和利用规划中确定相应的污染防治措施。")
+    (prerequisites := ["已经存在生产性养殖活动"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt36p1Model : LegalModel (List SpecialLiabilityNormClause) :=
+  (art32Dimensions.reading.source.atPosition (.ordinary 36) "1"
+    "国家对领海基点所在海岛、国防用途海岛、海洋自然保护区内的海岛等具有特殊用途或者特殊保护价值的海岛，实行特别保护。").literalModel
+    "第36条第1款/项逐字对照规范分句。"
+    "忠实绑定第36条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art36p1]
+
+@[legal_model] def nvArt36p1Mapping : LegalModel.EnumerationMapping nvArt36p1Model :=
+  nvArt36p1Model.mapSingleExplicit "国家对领海基点所在海岛、国防用途海岛、海洋自然保护区内的海岛等具有特殊用途或者特殊保护价值的海岛，实行特别保护。" [.art36p1]
+
+@[norm_projection] def nvArt36p1Projection : LegalModel.EnumerationProjection nvArt36p1Model :=
+  nvArt36p1Mapping.statement .purpose "国家"
+    (decode := nvArt36p1Mapping.decodeExact "对具有特殊用途或者特殊保护价值的海岛实行特别保护" "国家对领海基点所在海岛、国防用途海岛、海洋自然保护区内的海岛等具有特殊用途或者特殊保护价值的海岛，实行特别保护。")
+    (territorialScope := some "领海基点所在海岛、国防用途海岛、海洋自然保护区内的海岛等具有特殊用途或者特殊保护价值的海岛")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt38p1Model : LegalModel (List SpecialLiabilityNormClause) :=
+  (art32Dimensions.reading.source.atPosition (.ordinary 38) "1"
+    "禁止破坏国防用途无居民海岛的自然地形、地貌和有居民海岛国防用途区域及其周边的地形、地貌。").literalModel
+    "第38条第1款/项逐字对照规范分句。"
+    "忠实绑定第38条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art38p1]
+
+@[legal_model] def nvArt38p1Mapping : LegalModel.EnumerationMapping nvArt38p1Model :=
+  nvArt38p1Model.mapSingleExplicit "禁止破坏国防用途无居民海岛的自然地形、地貌和有居民海岛国防用途区域及其周边的地形、地貌。" [.art38p1]
+
+@[norm_projection] def nvArt38p1Projection : LegalModel.EnumerationProjection nvArt38p1Model :=
+  nvArt38p1Mapping.statement .prohibition "任何单位或个人"
+    (decode := nvArt38p1Mapping.decodeExact "破坏国防用途无居民海岛的自然地形、地貌和有居民海岛国防用途区域及其周边的地形、地貌" "禁止破坏国防用途无居民海岛的自然地形、地貌和有居民海岛国防用途区域及其周边的地形、地貌。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt38p2r0Model : LegalModel (List SpecialLiabilityNormClause) :=
+  (art32Dimensions.reading.source.atPosition (.ordinary 38) "2"
+    "禁止将国防用途无居民海岛用于与国防无关的目的。").literalModel
+    "第38条第2款/项逐字对照规范分句。"
+    "忠实绑定第38条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art38p2r0]
+
+@[legal_model] def nvArt38p2r0Mapping : LegalModel.EnumerationMapping nvArt38p2r0Model :=
+  nvArt38p2r0Model.mapSingleExplicit "禁止将国防用途无居民海岛用于与国防无关的目的。" [.art38p2r0]
+
+@[norm_projection] def nvArt38p2r0Projection : LegalModel.EnumerationProjection nvArt38p2r0Model :=
+  nvArt38p2r0Mapping.statement .prohibition "任何单位或个人"
+    (decode := nvArt38p2r0Mapping.decodeExact "将国防用途无居民海岛用于与国防无关的目的" "禁止将国防用途无居民海岛用于与国防无关的目的。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt38p2r1Model : LegalModel (List SpecialLiabilityNormClause) :=
+  (art32Dimensions.reading.source.atPosition (.ordinary 38) "2"
+    "国防用途终止时，经军事机关批准后，应当将海岛及其有关生态保护的资料等一并移交该海岛所在省、自治区、直辖市人民政府。").literalModel
+    "第38条第2款/项逐字对照规范分句。"
+    "忠实绑定第38条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art38p2r1]
+
+@[legal_model] def nvArt38p2r1Mapping : LegalModel.EnumerationMapping nvArt38p2r1Model :=
+  nvArt38p2r1Model.mapSingleExplicit "国防用途终止时，经军事机关批准后，应当将海岛及其有关生态保护的资料等一并移交该海岛所在省、自治区、直辖市人民政府。" [.art38p2r1]
+
+@[norm_projection] def nvArt38p2r1Projection : LegalModel.EnumerationProjection nvArt38p2r1Model :=
+  nvArt38p2r1Mapping.statement .procedure "军事机关"
+    (decode := nvArt38p2r1Mapping.decodeExact "批准将海岛及其有关生态保护的资料等一并移交该海岛所在省、自治区、直辖市人民政府" "国防用途终止时，经军事机关批准后，应当将海岛及其有关生态保护的资料等一并移交该海岛所在省、自治区、直辖市人民政府。")
+    (prerequisites := ["国防用途终止"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt39p1Model : LegalModel (List SpecialLiabilityNormClause) :=
+  (art32Dimensions.reading.source.atPosition (.ordinary 39) "1"
+    "国务院、国务院有关部门和沿海省、自治区、直辖市人民政府，根据海岛自然资源、自然景观以及历史、人文遗迹保护的需要，对具有特殊保护价值的海岛及其周边海域，依法批准设立海洋自然保护区或者海洋特别保护区。").literalModel
+    "第39条第1款/项逐字对照规范分句。"
+    "忠实绑定第39条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art39p1]
+
+@[legal_model] def nvArt39p1Mapping : LegalModel.EnumerationMapping nvArt39p1Model :=
+  nvArt39p1Model.mapSingleExplicit "国务院、国务院有关部门和沿海省、自治区、直辖市人民政府，根据海岛自然资源、自然景观以及历史、人文遗迹保护的需要，对具有特殊保护价值的海岛及其周边海域，依法批准设立海洋自然保护区或者海洋特别保护区。" [.art39p1]
+
+@[norm_projection] def nvArt39p1Projection : LegalModel.EnumerationProjection nvArt39p1Model :=
+  nvArt39p1Mapping.statement .authority "国务院、国务院有关部门和沿海省、自治区、直辖市人民政府"
+    (decode := nvArt39p1Mapping.decodeExact "依法批准设立海洋自然保护区或者海洋特别保护区" "国务院、国务院有关部门和沿海省、自治区、直辖市人民政府，根据海岛自然资源、自然景观以及历史、人文遗迹保护的需要，对具有特殊保护价值的海岛及其周边海域，依法批准设立海洋自然保护区或者海洋特别保护区。")
+    (prerequisites := ["根据海岛自然资源、自然景观以及历史、人文遗迹保护的需要，对具有特殊保护价值的海岛及其周边海域"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt40p1Model : LegalModel (List SpecialLiabilityNormClause) :=
+  (art32Dimensions.reading.source.atPosition (.ordinary 40) "1"
+    "县级以上人民政府有关部门应当依法对有居民海岛保护和开发、建设进行监督检查。").literalModel
+    "第40条第1款/项逐字对照规范分句。"
+    "忠实绑定第40条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art40p1]
+
+@[legal_model] def nvArt40p1Mapping : LegalModel.EnumerationMapping nvArt40p1Model :=
+  nvArt40p1Model.mapSingleExplicit "县级以上人民政府有关部门应当依法对有居民海岛保护和开发、建设进行监督检查。" [.art40p1]
+
+@[norm_projection] def nvArt40p1Projection : LegalModel.EnumerationProjection nvArt40p1Model :=
+  nvArt40p1Mapping.statement .duty "县级以上人民政府有关部门"
+    (decode := nvArt40p1Mapping.decodeExact "依法对有居民海岛保护和开发、建设进行监督检查" "县级以上人民政府有关部门应当依法对有居民海岛保护和开发、建设进行监督检查。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt41p1Model : LegalModel (List SpecialLiabilityNormClause) :=
+  (art32Dimensions.reading.source.atPosition (.ordinary 41) "1"
+    "海洋主管部门应当依法对无居民海岛保护和合理利用情况进行监督检查。").literalModel
+    "第41条第1款/项逐字对照规范分句。"
+    "忠实绑定第41条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art41p1]
+
+@[legal_model] def nvArt41p1Mapping : LegalModel.EnumerationMapping nvArt41p1Model :=
+  nvArt41p1Model.mapSingleExplicit "海洋主管部门应当依法对无居民海岛保护和合理利用情况进行监督检查。" [.art41p1]
+
+@[norm_projection] def nvArt41p1Projection : LegalModel.EnumerationProjection nvArt41p1Model :=
+  nvArt41p1Mapping.statement .duty "海洋主管部门"
+    (decode := nvArt41p1Mapping.decodeExact "依法对无居民海岛保护和合理利用情况进行监督检查" "海洋主管部门应当依法对无居民海岛保护和合理利用情况进行监督检查。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt41p2Model : LegalModel (List SpecialLiabilityNormClause) :=
+  (art32Dimensions.reading.source.atPosition (.ordinary 41) "2"
+    "海洋主管部门及其海监机构依法对海岛周边海域生态系统保护情况进行监督检查。").literalModel
+    "第41条第2款/项逐字对照规范分句。"
+    "忠实绑定第41条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art41p2]
+
+@[legal_model] def nvArt41p2Mapping : LegalModel.EnumerationMapping nvArt41p2Model :=
+  nvArt41p2Model.mapSingleExplicit "海洋主管部门及其海监机构依法对海岛周边海域生态系统保护情况进行监督检查。" [.art41p2]
+
+@[norm_projection] def nvArt41p2Projection : LegalModel.EnumerationProjection nvArt41p2Model :=
+  nvArt41p2Mapping.statement .duty "海洋主管部门及其海监机构"
+    (decode := nvArt41p2Mapping.decodeExact "依法对海岛周边海域生态系统保护情况进行监督检查" "海洋主管部门及其海监机构依法对海岛周边海域生态系统保护情况进行监督检查。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt42p1Model : LegalModel (List SpecialLiabilityNormClause) :=
+  (art32Dimensions.reading.source.atPosition (.ordinary 42) "1"
+    "海洋主管部门依法履行监督检查职责，有权要求被检查单位和个人就海岛利用的有关问题作出说明，提供海岛利用的有关文件和资料；有权进入被检查单位和个人所利用的海岛实施现场检查。").literalModel
+    "第42条第1款/项逐字对照规范分句。"
+    "忠实绑定第42条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art42p1]
+
+@[legal_model] def nvArt42p1Mapping : LegalModel.EnumerationMapping nvArt42p1Model :=
+  nvArt42p1Model.mapSingleExplicit "海洋主管部门依法履行监督检查职责，有权要求被检查单位和个人就海岛利用的有关问题作出说明，提供海岛利用的有关文件和资料；有权进入被检查单位和个人所利用的海岛实施现场检查。" [.art42p1]
+
+@[norm_projection] def nvArt42p1Projection : LegalModel.EnumerationProjection nvArt42p1Model :=
+  nvArt42p1Mapping.statement .authority "海洋主管部门"
+    (decode := nvArt42p1Mapping.decodeExact "要求被检查单位和个人就海岛利用的有关问题作出说明，提供海岛利用的有关文件和资料；进入被检查单位和个人所利用的海岛实施现场检查" "海洋主管部门依法履行监督检查职责，有权要求被检查单位和个人就海岛利用的有关问题作出说明，提供海岛利用的有关文件和资料；有权进入被检查单位和个人所利用的海岛实施现场检查。")
+    (prerequisites := ["依法履行监督检查职责"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt42p2r0Model : LegalModel (List SpecialLiabilityNormClause) :=
+  (art32Dimensions.reading.source.atPosition (.ordinary 42) "2"
+    "检查人员在履行检查职责时，应当出示有效的执法证件。").literalModel
+    "第42条第2款/项逐字对照规范分句。"
+    "忠实绑定第42条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art42p2r0]
+
+@[legal_model] def nvArt42p2r0Mapping : LegalModel.EnumerationMapping nvArt42p2r0Model :=
+  nvArt42p2r0Model.mapSingleExplicit "检查人员在履行检查职责时，应当出示有效的执法证件。" [.art42p2r0]
+
+@[norm_projection] def nvArt42p2r0Projection : LegalModel.EnumerationProjection nvArt42p2r0Model :=
+  nvArt42p2r0Mapping.statement .duty "检查人员"
+    (decode := nvArt42p2r0Mapping.decodeExact "出示有效的执法证件" "检查人员在履行检查职责时，应当出示有效的执法证件。")
+    (prerequisites := ["履行检查职责时"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt42p2r1Model : LegalModel (List SpecialLiabilityNormClause) :=
+  (art32Dimensions.reading.source.atPosition (.ordinary 42) "2"
+    "有关单位和个人对检查工作应当予以配合，如实反映情况，提供有关文件和资料等；不得拒绝或者阻碍检查工作。").literalModel
+    "第42条第2款/项逐字对照规范分句。"
+    "忠实绑定第42条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art42p2r1]
+
+@[legal_model] def nvArt42p2r1Mapping : LegalModel.EnumerationMapping nvArt42p2r1Model :=
+  nvArt42p2r1Model.mapSingleExplicit "有关单位和个人对检查工作应当予以配合，如实反映情况，提供有关文件和资料等；不得拒绝或者阻碍检查工作。" [.art42p2r1]
+
+@[norm_projection] def nvArt42p2r1Projection : LegalModel.EnumerationProjection nvArt42p2r1Model :=
+  nvArt42p2r1Mapping.statement .duty "有关单位和个人"
+    (decode := nvArt42p2r1Mapping.decodeExact "配合检查工作，如实反映情况，提供有关文件和资料等" "有关单位和个人对检查工作应当予以配合，如实反映情况，提供有关文件和资料等；不得拒绝或者阻碍检查工作。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt42p2r2Model : LegalModel (List SpecialLiabilityNormClause) :=
+  (art32Dimensions.reading.source.atPosition (.ordinary 42) "2"
+    "不得拒绝或者阻碍检查工作。").literalModel
+    "第42条第2款/项逐字对照规范分句。"
+    "忠实绑定第42条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art42p2r2]
+
+@[legal_model] def nvArt42p2r2Mapping : LegalModel.EnumerationMapping nvArt42p2r2Model :=
+  nvArt42p2r2Model.mapSingleExplicit "不得拒绝或者阻碍检查工作。" [.art42p2r2]
+
+@[norm_projection] def nvArt42p2r2Projection : LegalModel.EnumerationProjection nvArt42p2r2Model :=
+  nvArt42p2r2Mapping.statement .prohibition "有关单位和个人"
+    (decode := nvArt42p2r2Mapping.decodeExact "拒绝或者阻碍检查工作" "不得拒绝或者阻碍检查工作。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt43p1r0Model : LegalModel (List SpecialLiabilityNormClause) :=
+  (art32Dimensions.reading.source.atPosition (.ordinary 43) "1"
+    "检查人员必须忠于职守、秉公执法、清正廉洁、文明服务，并依法接受监督。").literalModel
+    "第43条第1款/项逐字对照规范分句。"
+    "忠实绑定第43条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art43p1r0]
+
+@[legal_model] def nvArt43p1r0Mapping : LegalModel.EnumerationMapping nvArt43p1r0Model :=
+  nvArt43p1r0Model.mapSingleExplicit "检查人员必须忠于职守、秉公执法、清正廉洁、文明服务，并依法接受监督。" [.art43p1r0]
+
+@[norm_projection] def nvArt43p1r0Projection : LegalModel.EnumerationProjection nvArt43p1r0Model :=
+  nvArt43p1r0Mapping.statement .duty "检查人员"
+    (decode := nvArt43p1r0Mapping.decodeExact "忠于职守、秉公执法、清正廉洁、文明服务，并依法接受监督" "检查人员必须忠于职守、秉公执法、清正廉洁、文明服务，并依法接受监督。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt43p1r1Model : LegalModel (List SpecialLiabilityNormClause) :=
+  (art32Dimensions.reading.source.atPosition (.ordinary 43) "1"
+    "在依法查处违反本法规定的行为时，发现国家机关工作人员有违法行为应当给予处分的，应当向其任免机关或者监察机关提出处分建议。").literalModel
+    "第43条第1款/项逐字对照规范分句。"
+    "忠实绑定第43条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art43p1r1]
+
+@[legal_model] def nvArt43p1r1Mapping : LegalModel.EnumerationMapping nvArt43p1r1Model :=
+  nvArt43p1r1Model.mapSingleExplicit "在依法查处违反本法规定的行为时，发现国家机关工作人员有违法行为应当给予处分的，应当向其任免机关或者监察机关提出处分建议。" [.art43p1r1]
+
+@[norm_projection] def nvArt43p1r1Projection : LegalModel.EnumerationProjection nvArt43p1r1Model :=
+  nvArt43p1r1Mapping.statement .procedure "检查人员"
+    (decode := nvArt43p1r1Mapping.decodeExact "向任免机关或者监察机关提出处分建议" "在依法查处违反本法规定的行为时，发现国家机关工作人员有违法行为应当给予处分的，应当向其任免机关或者监察机关提出处分建议。")
+    (prerequisites := ["在依法查处违反本法规定的行为时，发现国家机关工作人员有违法行为应当给予处分"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt44p1Model : LegalModel (List SpecialLiabilityNormClause) :=
+  (art32Dimensions.reading.source.atPosition (.ordinary 44) "1"
+    "海洋主管部门或者其他对海岛保护负有监督管理职责的部门，发现违法行为或者接到对违法行为的举报后不依法予以查处，或者有其他未依照本法规定履行职责的行为的，由本级人民政府或者上一级人民政府有关主管部门责令改正，对直接负责的主管人员和其他直接责任人员依法给予处分。").literalModel
+    "第44条第1款/项逐字对照规范分句。"
+    "忠实绑定第44条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art44p1]
+
+@[legal_model] def nvArt44p1Mapping : LegalModel.EnumerationMapping nvArt44p1Model :=
+  nvArt44p1Model.mapSingleExplicit "海洋主管部门或者其他对海岛保护负有监督管理职责的部门，发现违法行为或者接到对违法行为的举报后不依法予以查处，或者有其他未依照本法规定履行职责的行为的，由本级人民政府或者上一级人民政府有关主管部门责令改正，对直接负责的主管人员和其他直接责任人员依法给予处分。" [.art44p1]
+
+@[norm_projection] def nvArt44p1Projection : LegalModel.EnumerationProjection nvArt44p1Model :=
+  nvArt44p1Mapping.statement .penalty "本级人民政府或者上一级人民政府有关主管部门"
+    (decode := nvArt44p1Mapping.decodeExact "责令改正，对直接负责的主管人员和其他直接责任人员依法给予处分" "海洋主管部门或者其他对海岛保护负有监督管理职责的部门，发现违法行为或者接到对违法行为的举报后不依法予以查处，或者有其他未依照本法规定履行职责的行为的，由本级人民政府或者上一级人民政府有关主管部门责令改正，对直接负责的主管人员和其他直接责任人员依法给予处分。")
+    (prerequisites := ["海洋主管部门或者其他对海岛保护负有监督管理职责的部门，发现违法行为或者接到对违法行为的举报后不依法予以查处，或者有其他未依照本法规定履行职责的行为"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt45p1Model : LegalModel (List SpecialLiabilityNormClause) :=
+  (art32Dimensions.reading.source.atPosition (.ordinary 45) "1"
+    "违反本法规定，改变自然保护区内海岛的海岸线，填海、围海改变海岛海岸线，或者进行填海连岛的，依照《中华人民共和国海域使用管理法》的规定处罚。").literalModel
+    "第45条第1款/项逐字对照规范分句。"
+    "忠实绑定第45条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art45p1]
+
+@[legal_model] def nvArt45p1Mapping : LegalModel.EnumerationMapping nvArt45p1Model :=
+  nvArt45p1Model.mapSingleExplicit "违反本法规定，改变自然保护区内海岛的海岸线，填海、围海改变海岛海岸线，或者进行填海连岛的，依照《中华人民共和国海域使用管理法》的规定处罚。" [.art45p1]
+
+@[norm_projection] def nvArt45p1Projection : LegalModel.EnumerationProjection nvArt45p1Model :=
+  nvArt45p1Mapping.statement .penalty "违法单位或个人"
+    (decode := nvArt45p1Mapping.decodeExact "依照《中华人民共和国海域使用管理法》的规定处罚" "违反本法规定，改变自然保护区内海岛的海岸线，填海、围海改变海岛海岸线，或者进行填海连岛的，依照《中华人民共和国海域使用管理法》的规定处罚。")
+    (prerequisites := ["违反本法规定，改变自然保护区内海岛的海岸线，填海、围海改变海岛海岸线，或者进行填海连岛"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt46p1Model : LegalModel (List SpecialLiabilityNormClause) :=
+  (art32Dimensions.reading.source.atPosition (.ordinary 46) "1"
+    "违反本法规定，采挖、破坏珊瑚、珊瑚礁，或者砍伐海岛周边海域红树林的，依照《中华人民共和国海洋环境保护法》的规定处罚。").literalModel
+    "第46条第1款/项逐字对照规范分句。"
+    "忠实绑定第46条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art46p1]
+
+@[legal_model] def nvArt46p1Mapping : LegalModel.EnumerationMapping nvArt46p1Model :=
+  nvArt46p1Model.mapSingleExplicit "违反本法规定，采挖、破坏珊瑚、珊瑚礁，或者砍伐海岛周边海域红树林的，依照《中华人民共和国海洋环境保护法》的规定处罚。" [.art46p1]
+
+@[norm_projection] def nvArt46p1Projection : LegalModel.EnumerationProjection nvArt46p1Model :=
+  nvArt46p1Mapping.statement .penalty "违法单位或个人"
+    (decode := nvArt46p1Mapping.decodeExact "依照《中华人民共和国海洋环境保护法》的规定处罚" "违反本法规定，采挖、破坏珊瑚、珊瑚礁，或者砍伐海岛周边海域红树林的，依照《中华人民共和国海洋环境保护法》的规定处罚。")
+    (prerequisites := ["违反本法规定，采挖、破坏珊瑚、珊瑚礁，或者砍伐海岛周边海域红树林"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt49p1Model : LegalModel (List SpecialLiabilityNormClause) :=
+  (art32Dimensions.reading.source.atPosition (.ordinary 49) "1"
+    "在海岛及其周边海域违法排放污染物的，依照有关环境保护法律的规定处罚。").literalModel
+    "第49条第1款/项逐字对照规范分句。"
+    "忠实绑定第49条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art49p1]
+
+@[legal_model] def nvArt49p1Mapping : LegalModel.EnumerationMapping nvArt49p1Model :=
+  nvArt49p1Model.mapSingleExplicit "在海岛及其周边海域违法排放污染物的，依照有关环境保护法律的规定处罚。" [.art49p1]
+
+@[norm_projection] def nvArt49p1Projection : LegalModel.EnumerationProjection nvArt49p1Model :=
+  nvArt49p1Mapping.statement .penalty "违法排放污染物的行为人"
+    (decode := nvArt49p1Mapping.decodeExact "依照有关环境保护法律的规定处罚" "在海岛及其周边海域违法排放污染物的，依照有关环境保护法律的规定处罚。")
+    (prerequisites := ["在海岛及其周边海域违法排放污染物"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt50p1FullModel : LegalModel (List SpecialLiabilityNormClause) :=
+  (art32Dimensions.reading.source.atPosition (.ordinary 50) "1"
+    "违反本法规定，在领海基点保护范围内进行工程建设或者其他可能改变该区域地形、地貌活动，在临时性利用的无居民海岛建造永久性建筑物或者设施，或者在依法确定为开展旅游活动的可利用无居民海岛建造居民定居场所的，由县级以上人民政府海洋主管部门责令停止违法行为，处以二万元以上二十万元以下的罚款。").literalModel
+    "第50条完整罚则条文（三类违法情形与县级以上海洋主管部门责令停违及2万至20万元罚款）。"
+    "独立规范抽取快照既截断前段违法要件又在结构化字段中遗漏执法机关“县级以上人民政府海洋主管部门”，故保持未投影原文字面映射。"
+    [.art50p1Full]
+
+@[legal_model] def nvArt50p1FullMapping : LegalModel.EnumerationMapping nvArt50p1FullModel :=
+  nvArt50p1FullModel.mapSingleExplicit "违反本法规定，在领海基点保护范围内进行工程建设或者其他可能改变该区域地形、地貌活动，在临时性利用的无居民海岛建造永久性建筑物或者设施，或者在依法确定为开展旅游活动的可利用无居民海岛建造居民定居场所的，由县级以上人民政府海洋主管部门责令停止违法行为，处以二万元以上二十万元以下的罚款。" [.art50p1Full]
+
+@[legal_model] def nvArt51p1Model : LegalModel (List SpecialLiabilityNormClause) :=
+  (art32Dimensions.reading.source.atPosition (.ordinary 51) "1"
+    "损毁或者擅自移动领海基点标志的，依法给予治安管理处罚。").literalModel
+    "第51条第1款/项逐字对照规范分句。"
+    "忠实绑定第51条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art51p1]
+
+@[legal_model] def nvArt51p1Mapping : LegalModel.EnumerationMapping nvArt51p1Model :=
+  nvArt51p1Model.mapSingleExplicit "损毁或者擅自移动领海基点标志的，依法给予治安管理处罚。" [.art51p1]
+
+@[norm_projection] def nvArt51p1Projection : LegalModel.EnumerationProjection nvArt51p1Model :=
+  nvArt51p1Mapping.statement .penalty "损毁或者擅自移动领海基点标志的行为人"
+    (decode := nvArt51p1Mapping.decodeExact "依法给予治安管理处罚" "损毁或者擅自移动领海基点标志的，依法给予治安管理处罚。")
+    (prerequisites := ["损毁或者擅自移动领海基点标志"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt52p1Model : LegalModel (List SpecialLiabilityNormClause) :=
+  (art32Dimensions.reading.source.atPosition (.ordinary 52) "1"
+    "破坏、危害设置在海岛的军事设施，或者损毁、擅自移动设置在海岛的助航导航、测量、气象观测、海洋监测和地震监测等公益设施的，依照有关法律、行政法规的规定处罚。").literalModel
+    "第52条第1款/项逐字对照规范分句。"
+    "忠实绑定第52条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art52p1]
+
+@[legal_model] def nvArt52p1Mapping : LegalModel.EnumerationMapping nvArt52p1Model :=
+  nvArt52p1Model.mapSingleExplicit "破坏、危害设置在海岛的军事设施，或者损毁、擅自移动设置在海岛的助航导航、测量、气象观测、海洋监测和地震监测等公益设施的，依照有关法律、行政法规的规定处罚。" [.art52p1]
+
+@[norm_projection] def nvArt52p1Projection : LegalModel.EnumerationProjection nvArt52p1Model :=
+  nvArt52p1Mapping.statement .penalty "破坏、危害军事设施或者损毁、擅自移动公益设施的行为人"
+    (decode := nvArt52p1Mapping.decodeExact "依照有关法律、行政法规的规定处罚" "破坏、危害设置在海岛的军事设施，或者损毁、擅自移动设置在海岛的助航导航、测量、气象观测、海洋监测和地震监测等公益设施的，依照有关法律、行政法规的规定处罚。")
+    (prerequisites := ["破坏、危害设置在海岛的军事设施", "损毁、擅自移动设置在海岛的助航导航、测量、气象观测、海洋监测和地震监测等公益设施"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt54p1FullModel : LegalModel (List SpecialLiabilityNormClause) :=
+  (art32Dimensions.reading.source.atPosition (.ordinary 54) "1"
+    "违反本法规定，拒绝海洋主管部门监督检查，在接受监督检查时弄虚作假，或者不提供有关文件和资料的，由县级以上人民政府海洋主管部门责令改正，可以处二万元以下的罚款。").literalModel
+    "第54条完整罚则条文（拒绝检查、弄虚作假、不提供资料及县级以上海洋主管部门责令改正与2万元以下罚款）。"
+    "独立规范抽取快照既截断前段违法要件又在结构化字段中遗漏执法机关“县级以上人民政府海洋主管部门”，故保持未投影原文字面映射。"
+    [.art54p1Full]
+
+@[legal_model] def nvArt54p1FullMapping : LegalModel.EnumerationMapping nvArt54p1FullModel :=
+  nvArt54p1FullModel.mapSingleExplicit "违反本法规定，拒绝海洋主管部门监督检查，在接受监督检查时弄虚作假，或者不提供有关文件和资料的，由县级以上人民政府海洋主管部门责令改正，可以处二万元以下的罚款。" [.art54p1Full]
+
+@[legal_model] def nvArt55p1Model : LegalModel (List SpecialLiabilityNormClause) :=
+  (art32Dimensions.reading.source.atPosition (.ordinary 55) "1"
+    "违反本法规定，构成犯罪的，依法追究刑事责任。").literalModel
+    "第55条第1款/项逐字对照规范分句。"
+    "忠实绑定第55条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art55p1]
+
+@[legal_model] def nvArt55p1Mapping : LegalModel.EnumerationMapping nvArt55p1Model :=
+  nvArt55p1Model.mapSingleExplicit "违反本法规定，构成犯罪的，依法追究刑事责任。" [.art55p1]
+
+@[norm_projection] def nvArt55p1Projection : LegalModel.EnumerationProjection nvArt55p1Model :=
+  nvArt55p1Mapping.statement .penalty "构成犯罪的行为人"
+    (decode := nvArt55p1Mapping.decodeExact "依法追究刑事责任" "违反本法规定，构成犯罪的，依法追究刑事责任。")
+    (prerequisites := ["违反本法规定，构成犯罪"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt55p2Model : LegalModel (List SpecialLiabilityNormClause) :=
+  (art32Dimensions.reading.source.atPosition (.ordinary 55) "2"
+    "造成海岛及其周边海域生态系统破坏的，依法承担民事责任。").literalModel
+    "第55条第2款/项逐字对照规范分句。"
+    "忠实绑定第55条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art55p2]
+
+@[legal_model] def nvArt55p2Mapping : LegalModel.EnumerationMapping nvArt55p2Model :=
+  nvArt55p2Model.mapSingleExplicit "造成海岛及其周边海域生态系统破坏的，依法承担民事责任。" [.art55p2]
+
+@[norm_projection] def nvArt55p2Projection : LegalModel.EnumerationProjection nvArt55p2Model :=
+  nvArt55p2Mapping.statement .penalty "造成海岛及其周边海域生态系统破坏的行为人"
+    (decode := nvArt55p2Mapping.decodeExact "依法承担民事责任" "造成海岛及其周边海域生态系统破坏的，依法承担民事责任。")
+    (prerequisites := ["造成海岛及其周边海域生态系统破坏"])
+    (wrongActors := ["无关第三人"])
 
 end CnLaw.Semantics.Ecology.IslandProtection.IslandSpecialProtectionAndLiability
