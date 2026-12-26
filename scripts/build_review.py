@@ -431,6 +431,10 @@ def scope_question(root):
     prior_shape = dict(sources[0], complete_text={
         "manifest": "corpus/constitution-history/sources.json", "file": "edition-2018.txt",
     })
+    # The registry now also carries independent comparison jobs. They do not
+    # alter the pinned source, reviewed model, witness, or active guard below.
+    # Ignore only this unrelated extension; every other source field remains pinned.
+    prior_shape.pop("comparisons", None)
     if digest(canonical(prior_shape)) != spec["sourceDigest"]:
         return None
     snapshot = sources[0]["declaration"]

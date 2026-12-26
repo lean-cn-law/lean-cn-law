@@ -52,6 +52,20 @@ class NormReviewQuestionTests(unittest.TestCase):
             with self.subTest(field=key):
                 self.assertIsNone(self.change(self.card, edit))
 
+    def test_other_comparisons_do_not_revoke_exact_review(self):
+        registry = "scripts/norm_verify_registrations.json"
+
+        def edit(text, field, value):
+            doc = json.loads(text)
+            source, = [s for s in doc["sources"] if s["declaration"] == "NormSemanticsPilot.constitution"]
+            source[field] = value
+            return json.dumps(doc)
+
+        same = self.change(registry, lambda t: edit(t, "comparisons", []))
+        self.assertEqual(same["id"], self.packet["id"])
+        self.assertEqual(same["kind"], self.packet["kind"])
+        self.assertIsNone(self.change(registry, lambda t: edit(t, "effective", "2000-01-01")))
+
     def test_approval_and_sources(self):
         regs = "scripts/norm_verify_registrations.json"
         checks = "data/norm_verify_required_regressions.json"
