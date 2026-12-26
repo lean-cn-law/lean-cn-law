@@ -12,4 +12,4 @@ Module `CnLaw.Semantics.Economic.PersonalInformation.ImpactAssessment`, namespac
 
 Starting points, continuity and underlying facts require external evidence. A pending result leaves the question open. No permission to destroy after three years, authority to transfer abroad or penalty follows. Run `python3 -B scripts/normverify_scaffold.py inspect --law-id cn_05_064 --articles 55 56` from the repository root to inspect pinned text and records. See the contrasting `audit` examples at the end of the module.
 
-The compatibility proof in `tests/semantics/ImpactAssessment.lean` compares the same settled facts and final durations with the existing handling chain. It does not extend that comparison to pending evidence.
+The compatibility proof in `CnLaw/Examples/PersonalInformationAssessmentAgreement.lean` compares the same settled facts and final durations with the existing handling chain. It does not extend that comparison to pending evidence.

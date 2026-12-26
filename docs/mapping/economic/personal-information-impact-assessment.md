@@ -12,4 +12,4 @@
 
 起算点、连续性和各项事实由外部核实。未定表示证据待核或尚待期满，不认定违法。未推断三年后即可销毁、跨境许可或处罚。复查固定版引句和逐项记录可在仓库根目录运行 `python3 -B scripts/normverify_scaffold.py inspect --law-id cn_05_064 --articles 55 56`。在模块末尾查看 `audit` 的对照算例。
 
-与原处理链的一致性证明见 `tests/semantics/ImpactAssessment.lean`。两边使用相同的已定事实和最终保存时长，未将结论扩展到待核证据。
+与原处理链的一致性证明见 `CnLaw/Examples/PersonalInformationAssessmentAgreement.lean`。两边使用相同的已定事实和最终保存时长，未将结论扩展到待核证据。
