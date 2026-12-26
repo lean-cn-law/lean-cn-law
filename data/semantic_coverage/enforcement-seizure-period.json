@@ -1,0 +1,20 @@
+[
+  {
+    "law_id": "cn_04_057",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SeizurePeriod",
+    "theorem": "CnLaw.Semantics.EnforcementSeizurePeriod.actual_unbounded"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "27",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SeizurePeriod",
+    "theorem": "CnLaw.Semantics.EnforcementSeizurePeriod.decision_deadline_unbounded"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SeizurePeriod",
+    "theorem": "CnLaw.Semantics.EnforcementSeizurePeriod.release_deferred_by_inspection"
+  }
+]
