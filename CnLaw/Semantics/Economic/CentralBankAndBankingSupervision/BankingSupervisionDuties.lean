@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.Interpretation
 import CnLaw.Semantics.Economic.CentralBankAndBankingSupervision.BankingSupervisionOrg
@@ -41,7 +42,7 @@ def withinDays (limit : Nat) : Option Nat → FactStatus
 /-- 第 15 条：国务院银行业监督管理机构依照法律、行政法规制定并发布规章、规则。 -/
 @[legal_model] def rulemakingAuthority :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_035", "2007-01-01"⟩ (.ordinary 15) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 15) "1"
         "国务院银行业监督管理机构依照法律、行政法规制定并发布对银行业金融机构及其业务活动监督管理的规章、规则。"
      methods := [.literal]
      conclusion := "制定并发布监管规章、规则的权限归属于国务院银行业监督管理机构，且须依照法律、行政法规并公开发布。"
@@ -67,7 +68,7 @@ theorem art15_rulemaking_requires_national_and_law (n l p : FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def licensingMatters : LegalModel (List LicensingMatter) :=
-  ⟨{ source := .inEdition ⟨"cn_05_035", "2007-01-01"⟩ (.ordinary 16) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 16) "1"
         "国务院银行业监督管理机构依照法律、行政法规规定的条件和程序，审查批准银行业金融机构的设立、变更、终止以及业务范围。"
      methods := [.literal]
      conclusion := "设立、变更、终止以及业务范围四类事项均须由国务院银行业监督管理机构依照法定条件和程序审查批准。"
@@ -106,7 +107,7 @@ theorem art16_licensing_requires_all_three (m : LicensingMatter) (n c p : FactSt
 返回是否构成第 19 条禁止的非法设立或非法经营行为。 -/
 @[legal_model] def unauthorizedBankingProhibition :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_035", "2007-01-01"⟩ (.ordinary 19) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 19) "1"
         "未经国务院银行业监督管理机构批准，任何单位或者个人不得设立银行业金融机构或者从事银行业金融机构的业务活动。"
      methods := [.literal]
      conclusion := "设立银行业金融机构或从事银行业金融机构业务活动任一行为，凡未经国务院银行业监督管理机构批准即构成违禁。"
@@ -126,7 +127,7 @@ theorem art19_unapproved_conduct_prohibited (e b : FactStatus) :
 /-- 第 20 条：对银行业金融机构董事和高级管理人员实行任职资格管理。 -/
 @[legal_model] def executiveQualificationRegime :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_035", "2007-01-01"⟩ (.ordinary 20) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 20) "1"
         "国务院银行业监督管理机构对银行业金融机构的董事和高级管理人员实行任职资格管理。具体办法由国务院银行业监督管理机构制定。"
      methods := [.literal]
      conclusion := "任命董事或高级管理人员须经过国务院银行业监督管理机构依具体办法进行的任职资格审查管理。"
@@ -156,7 +157,7 @@ theorem art20_qualification_required_for_directors_and_executives (r c : FactSta
   deriving DecidableEq, Repr
 
 @[legal_model] def prudentialPillars : LegalModel (List PrudentialPillar) :=
-  ⟨{ source := .inEdition ⟨"cn_05_035", "2007-01-01"⟩ (.ordinary 21) "2"
+  ⟨{ source := .inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 21) "2"
         "前款规定的审慎经营规则，包括风险管理、内部控制、资本充足率、资产质量、损失准备金、风险集中、关联交易、资产流动性等内容。"
      methods := [.literal]
      conclusion := "审慎经营规则明列八项核心内容（含“等内容”开放兜底，不限于此八项）。"
@@ -182,11 +183,11 @@ theorem art20_qualification_required_for_directors_and_executives (r c : FactSta
 @[legal_model] def prudentialRuleCompliance :
     LegalModel (FactStatus → FactStatus → (PrudentialPillar → FactStatus) → FactStatus →
       FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_035", "2007-01-01"⟩ (.ordinary 21) "3"
+  ⟨{ source := .inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 21) "3"
         "银行业金融机构应当严格遵守审慎经营规则。"
      methods := [.literal, .systematic]
      supporting := [
-       ⟨.inEdition ⟨"cn_05_035", "2007-01-01"⟩ (.ordinary 21) "1"
+       ⟨.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 21) "1"
           "银行业金融机构的审慎经营规则，由法律、行政法规规定，也可以由国务院银行业监督管理机构依照法律、行政法规制定。",
           .relatedProvision, "第 21 条第 1 款限定审慎经营规则的制定主体与层级。"⟩,
        ⟨prudentialPillars.reading.source, .relatedProvision, "第 21 条第 2 款列明八项核心内容及开放兜底。"⟩]
@@ -206,7 +207,7 @@ theorem art21_single_pillar_breach_fails_compliance (p : PrudentialPillar) (o : 
 /-- 第 23 条：非现场监管、监管信息系统建设与风险分析评价义务。 -/
 @[legal_model] def offsiteSupervisionDuty :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_035", "2007-01-01"⟩ (.ordinary 23) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 23) "1"
         "银行业监督管理机构应当对银行业金融机构的业务活动及其风险状况进行非现场监管，建立银行业金融机构监督管理信息系统，分析、评价银行业金融机构的风险状况。"
      methods := [.literal]
      conclusion := "非现场监管包含开展持续非现场监管、建立监管信息系统、分析评价风险状况三项连带法定义务。"
@@ -226,10 +227,10 @@ theorem art23_offsite_requires_all_three (a b c : FactStatus) :
 /-- 第 24 条第 1–2 款：现场检查法定职责与中央监管机构制定现场检查程序规范义务。 -/
 @[legal_model] def onsiteInspectionFramework :
     LegalModel (FactStatus → FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_035", "2007-01-01"⟩ (.ordinary 24) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 24) "1"
         "银行业监督管理机构应当对银行业金融机构的业务活动及其风险状况进行现场检查。"
      methods := [.literal]
-     supporting := [⟨.inEdition ⟨"cn_05_035", "2007-01-01"⟩ (.ordinary 24) "2"
+     supporting := [⟨.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 24) "2"
         "国务院银行业监督管理机构应当制定现场检查程序，规范现场检查行为。",
         .relatedProvision, "第 24 条第 2 款要求国务院银行业监督管理机构制定现场检查程序。"⟩]
      conclusion := "各级银行业监督管理机构负有现场检查职责；统一现场检查程序由国务院银行业监督管理机构制定以规范检查行为。"
@@ -243,7 +244,7 @@ theorem art24_framework_exact (i p : FactStatus) :
 /-- 第 25 条：国务院银行业监督管理机构对银行业金融机构实行并表监督管理。 -/
 @[legal_model] def consolidatedSupervisionDuty :
     LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_035", "2007-01-01"⟩ (.ordinary 25) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 25) "1"
         "国务院银行业监督管理机构应当对银行业金融机构实行并表监督管理。"
      methods := [.literal]
      conclusion := "对属于并表监管范围的银行业金融机构，国务院银行业监督管理机构应当实行并表监督管理。"
@@ -263,7 +264,7 @@ theorem art25_consolidated_iff (n c : FactStatus) :
 与《中国人民银行法》第 33 条严格对称：含第 30 日（`elapsed ≤ 30` 及时，`31 ≤ elapsed` 逾期，`none` 未定）。 -/
 @[legal_model] def pbocSuggestionReplyTimeliness :
     LegalModel (FactStatus → FactStatus → Option Nat → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_035", "2007-01-01"⟩ (.ordinary 26) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 26) "1"
         "国务院银行业监督管理机构对中国人民银行提出的检查银行业金融机构的建议，应当自收到建议之日起三十日内予以回复。"
      methods := [.literal]
      conclusion := "国务院银行业监督管理机构收到央行检查建议后，自收到之日起 30 日内（含第 30 日）作出回复方属合规；第 31 日逾期。"
@@ -285,7 +286,7 @@ theorem art26_reply_exact_boundary (d : Nat) :
 /-- 第 27 条：监督管理评级体系和风险预警机制驱动现场检查频率、范围及其他措施。 -/
 @[legal_model] def ratingAndRiskWarningSystem :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_035", "2007-01-01"⟩ (.ordinary 27) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 27) "1"
         "国务院银行业监督管理机构应当建立银行业金融机构监督管理评级体系和风险预警机制，根据银行业金融机构的评级情况和风险状况，确定对其现场检查的频率、范围和需要采取的其他措施。"
      methods := [.literal]
      conclusion := "须建立监管评级体系与风险预警机制，并基于机构的评级情况和风险状况差异化确定现场检查频率、范围与其他措施。"
@@ -310,10 +311,10 @@ theorem art27_rating_system_iff (r w a : FactStatus) :
 @[legal_model] def emergencyReportingChain :
     LegalModel (Bool → FactStatus → FactStatus → FactStatus → FactStatus →
       FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_035", "2007-01-01"⟩ (.ordinary 28) "2"
+  ⟨{ source := .inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 28) "2"
         "银行业监督管理机构发现可能引发系统性银行业风险、严重影响社会稳定的突发事件的，应当立即向国务院银行业监督管理机构负责人报告；国务院银行业监督管理机构负责人认为需要向国务院报告的，应当立即向国务院报告，并告知中国人民银行、国务院财政部门等有关部门。"
      methods := [.literal]
-     supporting := [⟨.inEdition ⟨"cn_05_035", "2007-01-01"⟩ (.ordinary 28) "1"
+     supporting := [⟨.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 28) "1"
         "国务院银行业监督管理机构应当建立银行业突发事件的发现、报告岗位责任制度。",
         .relatedProvision, "第 28 条第 1 款确立岗位责任制基础。"⟩]
      conclusion := "第一层级为发现满足风险门槛的突发事件即须立即向中央监管机构负责人报告；第二层级在负责人认为需要报国务院时，须同时立即报国务院并告知央行、财政部等有关部门。顿号连接的两个触发条件并列保留累积与择一读法。"
@@ -342,7 +343,7 @@ theorem art28_tier2_requires_head_determination (b : Bool) :
 /-- 第 29 条：会同中国人民银行、国务院财政部门等有关部门建立银行业突发事件处置制度并制定处置预案。 -/
 @[legal_model] def emergencyDisposalPlanDuty :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_035", "2007-01-01"⟩ (.ordinary 29) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 29) "1"
         "国务院银行业监督管理机构应当会同中国人民银行、国务院财政部门等有关部门建立银行业突发事件处置制度，制定银行业突发事件处置预案，明确处置机构和人员及其职责、处置措施和处置程序，及时、有效地处置银行业突发事件。"
      methods := [.literal]
      conclusion := "处置制度与处置预案须由中央银行业监管机构会同央行、财政部等部门联合制定，且预案须同时明确处置机构人员职责、处置措施与处置程序。"
@@ -362,7 +363,7 @@ theorem art29_disposal_plan_requires_all_four (j o m p : FactStatus) :
 /-- 第 30 条：国务院银行业监督管理机构统一编制全国银行业金融机构统计数据、报表并按国家规定公布。 -/
 @[legal_model] def nationalBankingStatisticsDuty :
     LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_035", "2007-01-01"⟩ (.ordinary 30) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 30) "1"
         "国务院银行业监督管理机构负责统一编制全国银行业金融机构的统计数据、报表，并按照国家有关规定予以公布。"
      methods := [.literal]
      conclusion := "全国银行业金融机构统计数据、报表由国务院银行业监督管理机构统一编制并依国家规定公布。"
@@ -380,10 +381,10 @@ theorem art30_statistics_iff (u p : FactStatus) :
 /-- 第 31 条第 1–2 款：对银行业自律组织的指导监督与自律组织章程强制备案义务。 -/
 @[legal_model] def selfRegulatoryOrganizationOversight :
     LegalModel (FactStatus → FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_035", "2007-01-01"⟩ (.ordinary 31) "2"
+  ⟨{ source := .inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 31) "2"
         "银行业自律组织的章程应当报国务院银行业监督管理机构备案。"
      methods := [.literal]
-     supporting := [⟨.inEdition ⟨"cn_05_035", "2007-01-01"⟩ (.ordinary 31) "1"
+     supporting := [⟨.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 31) "1"
         "国务院银行业监督管理机构对银行业自律组织的活动进行指导和监督。",
         .relatedProvision, "第 31 条第 1 款确立对自律组织的指导监督权。"⟩]
      conclusion := "中央银行业监管机构指导监督自律组织活动；自律组织章程依法须报中央监管机构备案（非前置审批）。"
@@ -399,7 +400,7 @@ theorem art31_sro_charter_filing_required (f : FactStatus) :
 /-- 第 32 条：国务院银行业监督管理机构开展银行业监管相关国际交流、合作活动。 -/
 @[legal_model] def internationalExchangeAuthority :
     LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_035", "2007-01-01"⟩ (.ordinary 32) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 32) "1"
         "国务院银行业监督管理机构可以开展与银行业监督管理有关的国际交流、合作活动。"
      methods := [.literal]
      conclusion := "开展国际交流与合作活动须由国务院银行业监督管理机构实施且与银行业监督管理事务相关。"
@@ -420,7 +421,7 @@ theorem art32_international_exchange_iff (n r : FactStatus) :
 /-- 第 33 条：要求银行业金融机构按规定报送财务报表、经营管理资料及注册会计师审计报告。 -/
 @[legal_model] def periodicReportSubmissionPower :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_035", "2007-01-01"⟩ (.ordinary 33) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 33) "1"
         "银行业监督管理机构根据履行职责的需要，有权要求银行业金融机构按照规定报送资产负债表、利润表和其他财务会计、统计报表、经营管理资料以及注册会计师出具的审计报告。"
      methods := [.literal]
      conclusion := "监管机构在履职需要范围内，可要求受监管机构按规定报送财务统计报表、经营管理资料以及注册会计师出具的审计报告。"
@@ -442,7 +443,7 @@ theorem art33_reporting_power_iff (n r d : FactStatus) :
 /-- 第 35 条：监管谈话权（约谈董事、高级管理人员就业务活动和风险管理重大事项作出说明）。 -/
 @[legal_model] def supervisoryInterviewPower :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_035", "2007-01-01"⟩ (.ordinary 35) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 35) "1"
         "银行业监督管理机构根据履行职责的需要，可以与银行业金融机构董事、高级管理人员进行监督管理谈话，要求银行业金融机构董事、高级管理人员就银行业金融机构的业务活动和风险管理的重大事项作出说明。"
      methods := [.literal]
      conclusion := "监管谈话对象限定为受监管银行业金融机构的董事和高级管理人员，事项限于履职需要下的业务活动和风险管理重大事项。"
@@ -468,7 +469,7 @@ theorem art35_interview_requires_director_or_exec (n m : FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def publicDisclosureCategories : LegalModel (List PublicDisclosureCategory) :=
-  ⟨{ source := .inEdition ⟨"cn_05_035", "2007-01-01"⟩ (.ordinary 36) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 36) "1"
         "银行业监督管理机构应当责令银行业金融机构按照规定，如实向社会公众披露财务会计报告、风险管理状况、董事和高级管理人员变更以及其他重大事项等信息。"
      methods := [.literal]
      conclusion := "财务会计报告、风险管理状况、董事和高管变更以及其他重大事项均属法定强制公众披露范围，且须“如实”向社会公众披露。"
@@ -524,5 +525,680 @@ theorem art36_disclosure_requires_truthful_and_all_categories (t : FactStatus)
     · rintro (ht | ⟨c, hc⟩)
       · exact Or.inl ht
       · cases c <;> simp [hc]
+
+/-! ### 第 34 条现场检查措施与检查手续（对齐全法 NormVerify 覆盖，不改动既有跨法模块） -/
+
+/-- 第 34 条第 1 款明列的四类现场检查措施。 -/
+@[legal_model, legal_non_action] inductive OnsiteInspectionMeasure where
+  | enterPremises
+  | questionStaff
+  | inspectCopySealFiles
+  | inspectComputerDataSystem
+  deriving DecidableEq, Repr
+
+/-- 第 34 条第 2 款：现场检查负责人批准、至少二人并出示合法证件和检查通知书手续及拒绝检查权。
+参数 `incompleteRefusal` 为 `true` 时按“未完整出示两证即可拒绝”，为 `false` 时按“两证均未出示才触发该项拒绝事由”。
+返回 `(现场检查手续是否完备, 银行业金融机构是否触发本款明示拒绝检查权)`。 -/
+@[legal_model] def onsiteInspectionFormalities :
+    LegalModel (Bool → FactStatus → FactStatus → Option Nat → FactStatus → FactStatus →
+      FactStatus × FactStatus) :=
+  ⟨{ source := .inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 34) "2"
+        "进行现场检查，应当经银行业监督管理机构负责人批准。现场检查时，检查人员不得少于二人，并应当出示合法证件和检查通知书；检查人员少于二人或者未出示合法证件和检查通知书的，银行业金融机构有权拒绝检查。"
+     methods := [.literal]
+     conclusion := "现场检查须经负责人批准、检查人员至少二人且同时出示合法证件与检查通知书；对未出示两件的拒绝权并列保留未完整出示与两件全缺两种候选读法。"
+     scopeNote := "未命中拒绝事由不等同于已获负责人批准，手续完备仍须独立核验批准要件。"
+     externalFacts := ["主体与检查对象一致性、负责人批准、现场检查人数、出示合法证件、出示检查通知书。"] },
+   fun incompleteRefusal scope headApproved inspectorCount credentials notice =>
+     let shortTeam := withinDays 1 inspectorCount
+     let enoughInspectors := shortTeam.not
+     let missingDocs := (combineConsequences incompleteRefusal credentials notice).not
+     (inScope scope (FactStatus.all [headApproved, enoughInspectors, credentials, notice]),
+      inScope scope (shortTeam.or missingDocs))⟩
+
+theorem art34_formalities_and_refusal_boundary (b : Bool) (n : Nat) (a c d : FactStatus) :
+    ((onsiteInspectionFormalities.expected b .established a (some n) c d).1 = .established ↔
+      a = .established ∧ 2 ≤ n ∧ c = .established ∧ d = .established) ∧
+    (onsiteInspectionFormalities.expected b .established a none c d).1 ≠ .established := by
+  constructor
+  · by_cases h : n ≤ 1 <;>
+      simp [onsiteInspectionFormalities, inScope, withinDays, h, FactStatus.all,
+        FactStatus.ofBool, FactStatus.not, FactStatus.and_eq_established_iff] <;>
+      omega
+  · cases b <;> cases a <;> cases c <;> cases d <;> decide
+
+/-! ## NormVerify 原文逐字映射与结构化规范投影（第 15–16、19–21、23–36 条） -/
+
+/-- 本模块（第三、四章）逐款原文对照条款项。 -/
+@[legal_model, legal_non_action] inductive DutiesNormClause where
+  | art15p1Rulemaking
+  | art16p1Licensing
+  | art19p1UnauthorizedProhibition
+  | art20p1QualificationManagement
+  | art20p1QualificationRules
+  | art21p1PrudentialRuleSources
+  | art21p2PrudentialRuleScope
+  | art21p3PrudentialCompliance
+  | art23p1OffsiteSupervision
+  | art24p1OnsiteInspectionDuty
+  | art24p2OnsiteProcedureRules
+  | art25p1ConsolidatedSupervision
+  | art26p1PbocReplyDeadline
+  | art27p1RatingAndWarning
+  | art28p1EmergencyPostSystem
+  | art28p2ReportToHead
+  | art28p2ReportToStateCouncil
+  | art29p1EmergencyDisposalPlan
+  | art30p1NationalStatistics
+  | art31p1SroSupervision
+  | art31p2SroCharterFiling
+  | art32p1InternationalExchange
+  | art33p1PeriodicReports
+  | art34p1InspectionIntro
+  | art34p2InspectionFormalities
+  | art34p2InspectionRefusal
+  | art35p1SupervisoryInterview
+  | art36p1PublicDisclosure
+  deriving DecidableEq, Repr
+
+/-! ### 第 15 条 -/
+
+@[legal_model] def art15p1Scope : LegalModel (List DutiesNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 15) "1"
+      "国务院银行业监督管理机构依照法律、行政法规制定并发布对银行业金融机构及其业务活动监督管理的规章、规则。")
+    "第 15 条规章规则制定权原文逐字映射。"
+    "仅绑定第 15 条第 1 款。"
+    [.art15p1Rulemaking]
+
+@[legal_model] def art15p1Mapping : LegalModel.EnumerationMapping art15p1Scope :=
+  art15p1Scope.mapSingleExplicit
+    "国务院银行业监督管理机构依照法律、行政法规制定并发布对银行业金融机构及其业务活动监督管理的规章、规则。"
+    [.art15p1Rulemaking]
+
+@[norm_projection] def art15p1Projection : LegalModel.EnumerationProjection art15p1Scope :=
+  art15p1Mapping.statement .authority "国务院银行业监督管理机构"
+    (decode := art15p1Mapping.decodeExact
+      "依照法律、行政法规制定并发布对银行业金融机构及其业务活动监督管理的规章、规则"
+      "国务院银行业监督管理机构依照法律、行政法规制定并发布对银行业金融机构及其业务活动监督管理的规章、规则。")
+
+/-! ### 第 16 条 -/
+
+@[legal_model] def art16p1Scope : LegalModel (List DutiesNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 16) "1"
+      "国务院银行业监督管理机构依照法律、行政法规规定的条件和程序，审查批准银行业金融机构的设立、变更、终止以及业务范围。")
+    "第 16 条设立变更终止及业务范围许可权原文逐字映射。"
+    "仅绑定第 16 条第 1 款。"
+    [.art16p1Licensing]
+
+@[legal_model] def art16p1Mapping : LegalModel.EnumerationMapping art16p1Scope :=
+  art16p1Scope.mapSingleExplicit
+    "国务院银行业监督管理机构依照法律、行政法规规定的条件和程序，审查批准银行业金融机构的设立、变更、终止以及业务范围。"
+    [.art16p1Licensing]
+
+@[norm_projection] def art16p1Projection : LegalModel.EnumerationProjection art16p1Scope :=
+  art16p1Mapping.statement .authority "国务院银行业监督管理机构"
+    (decode := art16p1Mapping.decodeExact
+      "审查批准银行业金融机构的设立、变更、终止以及业务范围"
+      "国务院银行业监督管理机构依照法律、行政法规规定的条件和程序，审查批准银行业金融机构的设立、变更、终止以及业务范围。")
+    (prerequisites := ["依照法律、行政法规规定的条件和程序"])
+
+/-! ### 第 19 条 -/
+
+@[legal_model] def art19p1Scope : LegalModel (List DutiesNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 19) "1"
+      "未经国务院银行业监督管理机构批准，任何单位或者个人不得设立银行业金融机构或者从事银行业金融机构的业务活动。")
+    "第 19 条未经批准设立及经营禁令原文逐字映射。"
+    "仅绑定第 19 条第 1 款。"
+    [.art19p1UnauthorizedProhibition]
+
+@[legal_model] def art19p1Mapping : LegalModel.EnumerationMapping art19p1Scope :=
+  art19p1Scope.mapSingleExplicit
+    "未经国务院银行业监督管理机构批准，任何单位或者个人不得设立银行业金融机构或者从事银行业金融机构的业务活动。"
+    [.art19p1UnauthorizedProhibition]
+
+@[norm_projection] def art19p1Projection : LegalModel.EnumerationProjection art19p1Scope :=
+  art19p1Mapping.statement .prohibition "任何单位或者个人"
+    (decode := art19p1Mapping.decodeExact
+      "设立银行业金融机构或者从事银行业金融机构的业务活动"
+      "未经国务院银行业监督管理机构批准，任何单位或者个人不得设立银行业金融机构或者从事银行业金融机构的业务活动。")
+    (prerequisites := ["未经国务院银行业监督管理机构批准"])
+
+/-! ### 第 20 条 -/
+
+@[legal_model] def art20p1MgmtScope : LegalModel (List DutiesNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 20) "1"
+      "国务院银行业监督管理机构对银行业金融机构的董事和高级管理人员实行任职资格管理。")
+    "第 20 条前句任职资格管理权原文逐字映射。"
+    "仅绑定第 20 条第 1 款前句。"
+    [.art20p1QualificationManagement]
+
+@[legal_model] def art20p1MgmtMapping : LegalModel.EnumerationMapping art20p1MgmtScope :=
+  art20p1MgmtScope.mapSingleExplicit
+    "国务院银行业监督管理机构对银行业金融机构的董事和高级管理人员实行任职资格管理。"
+    [.art20p1QualificationManagement]
+
+@[norm_projection] def art20p1MgmtProjection : LegalModel.EnumerationProjection art20p1MgmtScope :=
+  art20p1MgmtMapping.statement .authority "国务院银行业监督管理机构"
+    (decode := art20p1MgmtMapping.decodeExact
+      "对银行业金融机构的董事和高级管理人员实行任职资格管理"
+      "国务院银行业监督管理机构对银行业金融机构的董事和高级管理人员实行任职资格管理。")
+
+@[legal_model] def art20p1RulesScope : LegalModel (List DutiesNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 20) "1"
+      "具体办法由国务院银行业监督管理机构制定。")
+    "第 20 条后句具体办法制定权原文逐字映射。"
+    "仅绑定第 20 条第 1 款后句。"
+    [.art20p1QualificationRules]
+
+@[legal_model] def art20p1RulesMapping : LegalModel.EnumerationMapping art20p1RulesScope :=
+  art20p1RulesScope.mapSingleExplicit
+    "具体办法由国务院银行业监督管理机构制定。"
+    [.art20p1QualificationRules]
+
+@[norm_projection] def art20p1RulesProjection : LegalModel.EnumerationProjection art20p1RulesScope :=
+  art20p1RulesMapping.statement .authority "国务院银行业监督管理机构"
+    (decode := art20p1RulesMapping.decodeExact
+      "制定任职资格管理的具体办法"
+      "具体办法由国务院银行业监督管理机构制定。")
+
+/-! ### 第 21 条（第 1 款因上游 N 遗漏“由法律、行政法规规定”与“也可以由”仅作未投影原文映射；第 2–3 款投影） -/
+
+@[legal_model] def art21p1Scope : LegalModel (List DutiesNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 21) "1"
+      "银行业金融机构的审慎经营规则，由法律、行政法规规定，也可以由国务院银行业监督管理机构依照法律、行政法规制定。")
+    "第 21 条第 1 款审慎经营规则法源原文逐字映射。"
+    "上游 N 遗漏“由法律、行政法规规定”主法源及“也可以由”，第 1 款不予投影。"
+    [.art21p1PrudentialRuleSources]
+
+@[legal_model] def art21p1Mapping : LegalModel.EnumerationMapping art21p1Scope :=
+  art21p1Scope.mapSingleExplicit
+    "银行业金融机构的审慎经营规则，由法律、行政法规规定，也可以由国务院银行业监督管理机构依照法律、行政法规制定。"
+    [.art21p1PrudentialRuleSources]
+
+@[legal_model] def art21p2Scope : LegalModel (List DutiesNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 21) "2"
+      "前款规定的审慎经营规则，包括风险管理、内部控制、资本充足率、资产质量、损失准备金、风险集中、关联交易、资产流动性等内容。")
+    "第 21 条第 2 款审慎经营规则内容原文逐字映射。"
+    "仅绑定第 21 条第 2 款。"
+    [.art21p2PrudentialRuleScope]
+
+@[legal_model] def art21p2Mapping : LegalModel.EnumerationMapping art21p2Scope :=
+  art21p2Scope.mapSingleExplicit
+    "前款规定的审慎经营规则，包括风险管理、内部控制、资本充足率、资产质量、损失准备金、风险集中、关联交易、资产流动性等内容。"
+    [.art21p2PrudentialRuleScope]
+
+@[norm_projection] def art21p2Projection : LegalModel.EnumerationProjection art21p2Scope :=
+  art21p2Mapping.statement .composition "前款规定的审慎经营规则"
+    (decode := art21p2Mapping.decodeExact
+      "包括风险管理、内部控制、资本充足率、资产质量、损失准备金、风险集中、关联交易、资产流动性等内容"
+      "前款规定的审慎经营规则，包括风险管理、内部控制、资本充足率、资产质量、损失准备金、风险集中、关联交易、资产流动性等内容。")
+
+@[legal_model] def art21p3Scope : LegalModel (List DutiesNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 21) "3"
+      "银行业金融机构应当严格遵守审慎经营规则。")
+    "第 21 条第 3 款严格遵守审慎经营规则义务原文逐字映射。"
+    "仅绑定第 21 条第 3 款。"
+    [.art21p3PrudentialCompliance]
+
+@[legal_model] def art21p3Mapping : LegalModel.EnumerationMapping art21p3Scope :=
+  art21p3Scope.mapSingleExplicit
+    "银行业金融机构应当严格遵守审慎经营规则。"
+    [.art21p3PrudentialCompliance]
+
+@[norm_projection] def art21p3Projection : LegalModel.EnumerationProjection art21p3Scope :=
+  art21p3Mapping.statement .duty "银行业金融机构"
+    (decode := art21p3Mapping.decodeExact
+      "严格遵守审慎经营规则"
+      "银行业金融机构应当严格遵守审慎经营规则。")
+
+/-! ### 第 23–33 条 -/
+
+@[legal_model] def art23p1Scope : LegalModel (List DutiesNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 23) "1"
+      "银行业监督管理机构应当对银行业金融机构的业务活动及其风险状况进行非现场监管，建立银行业金融机构监督管理信息系统，分析、评价银行业金融机构的风险状况。")
+    "第 23 条非现场监管义务原文逐字映射。"
+    "仅绑定第 23 条第 1 款。"
+    [.art23p1OffsiteSupervision]
+
+@[legal_model] def art23p1Mapping : LegalModel.EnumerationMapping art23p1Scope :=
+  art23p1Scope.mapSingleExplicit
+    "银行业监督管理机构应当对银行业金融机构的业务活动及其风险状况进行非现场监管，建立银行业金融机构监督管理信息系统，分析、评价银行业金融机构的风险状况。"
+    [.art23p1OffsiteSupervision]
+
+@[norm_projection] def art23p1Projection : LegalModel.EnumerationProjection art23p1Scope :=
+  art23p1Mapping.statement .duty "银行业监督管理机构"
+    (decode := art23p1Mapping.decodeExact
+      "对银行业金融机构的业务活动及其风险状况进行非现场监管，建立银行业金融机构监督管理信息系统，分析、评价银行业金融机构的风险状况"
+      "银行业监督管理机构应当对银行业金融机构的业务活动及其风险状况进行非现场监管，建立银行业金融机构监督管理信息系统，分析、评价银行业金融机构的风险状况。")
+
+@[legal_model] def art24p1Scope : LegalModel (List DutiesNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 24) "1"
+      "银行业监督管理机构应当对银行业金融机构的业务活动及其风险状况进行现场检查。")
+    "第 24 条第 1 款现场检查义务原文逐字映射。"
+    "仅绑定第 24 条第 1 款。"
+    [.art24p1OnsiteInspectionDuty]
+
+@[legal_model] def art24p1Mapping : LegalModel.EnumerationMapping art24p1Scope :=
+  art24p1Scope.mapSingleExplicit
+    "银行业监督管理机构应当对银行业金融机构的业务活动及其风险状况进行现场检查。"
+    [.art24p1OnsiteInspectionDuty]
+
+@[norm_projection] def art24p1Projection : LegalModel.EnumerationProjection art24p1Scope :=
+  art24p1Mapping.statement .duty "银行业监督管理机构"
+    (decode := art24p1Mapping.decodeExact
+      "对银行业金融机构的业务活动及其风险状况进行现场检查"
+      "银行业监督管理机构应当对银行业金融机构的业务活动及其风险状况进行现场检查。")
+
+@[legal_model] def art24p2Scope : LegalModel (List DutiesNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 24) "2"
+      "国务院银行业监督管理机构应当制定现场检查程序，规范现场检查行为。")
+    "第 24 条第 2 款制定现场检查程序义务原文逐字映射。"
+    "仅绑定第 24 条第 2 款。"
+    [.art24p2OnsiteProcedureRules]
+
+@[legal_model] def art24p2Mapping : LegalModel.EnumerationMapping art24p2Scope :=
+  art24p2Scope.mapSingleExplicit
+    "国务院银行业监督管理机构应当制定现场检查程序，规范现场检查行为。"
+    [.art24p2OnsiteProcedureRules]
+
+@[norm_projection] def art24p2Projection : LegalModel.EnumerationProjection art24p2Scope :=
+  art24p2Mapping.statement .duty "国务院银行业监督管理机构"
+    (decode := art24p2Mapping.decodeExact
+      "制定现场检查程序，规范现场检查行为"
+      "国务院银行业监督管理机构应当制定现场检查程序，规范现场检查行为。")
+
+@[legal_model] def art25p1Scope : LegalModel (List DutiesNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 25) "1"
+      "国务院银行业监督管理机构应当对银行业金融机构实行并表监督管理。")
+    "第 25 条并表监督管理义务原文逐字映射。"
+    "仅绑定第 25 条第 1 款。"
+    [.art25p1ConsolidatedSupervision]
+
+@[legal_model] def art25p1Mapping : LegalModel.EnumerationMapping art25p1Scope :=
+  art25p1Scope.mapSingleExplicit
+    "国务院银行业监督管理机构应当对银行业金融机构实行并表监督管理。"
+    [.art25p1ConsolidatedSupervision]
+
+@[norm_projection] def art25p1Projection : LegalModel.EnumerationProjection art25p1Scope :=
+  art25p1Mapping.statement .duty "国务院银行业监督管理机构"
+    (decode := art25p1Mapping.decodeExact
+      "对银行业金融机构实行并表监督管理"
+      "国务院银行业监督管理机构应当对银行业金融机构实行并表监督管理。")
+
+@[legal_model] def art26p1Scope : LegalModel (List DutiesNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 26) "1"
+      "国务院银行业监督管理机构对中国人民银行提出的检查银行业金融机构的建议，应当自收到建议之日起三十日内予以回复。")
+    "第 26 条三十日内回复央行检查建议义务原文逐字映射。"
+    "仅绑定第 26 条第 1 款。"
+    [.art26p1PbocReplyDeadline]
+
+@[legal_model] def art26p1Mapping : LegalModel.EnumerationMapping art26p1Scope :=
+  art26p1Scope.mapSingleExplicit
+    "国务院银行业监督管理机构对中国人民银行提出的检查银行业金融机构的建议，应当自收到建议之日起三十日内予以回复。"
+    [.art26p1PbocReplyDeadline]
+
+@[norm_projection] def art26p1Projection : LegalModel.EnumerationProjection art26p1Scope :=
+  art26p1Mapping.statement .duty "国务院银行业监督管理机构"
+    (decode := art26p1Mapping.decodeExact
+      "对中国人民银行提出的检查银行业金融机构的建议予以回复"
+      "国务院银行业监督管理机构对中国人民银行提出的检查银行业金融机构的建议，应当自收到建议之日起三十日内予以回复。")
+    (prerequisites := ["收到中国人民银行提出的检查银行业金融机构的建议"])
+    (proceduralTiming := some "自收到建议之日起三十日内")
+    (quantityConstraint := some "三十日")
+
+@[legal_model] def art27p1Scope : LegalModel (List DutiesNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 27) "1"
+      "国务院银行业监督管理机构应当建立银行业金融机构监督管理评级体系和风险预警机制，根据银行业金融机构的评级情况和风险状况，确定对其现场检查的频率、范围和需要采取的其他措施。")
+    "第 27 条监管评级与风险预警义务原文逐字映射。"
+    "仅绑定第 27 条第 1 款。"
+    [.art27p1RatingAndWarning]
+
+@[legal_model] def art27p1Mapping : LegalModel.EnumerationMapping art27p1Scope :=
+  art27p1Scope.mapSingleExplicit
+    "国务院银行业监督管理机构应当建立银行业金融机构监督管理评级体系和风险预警机制，根据银行业金融机构的评级情况和风险状况，确定对其现场检查的频率、范围和需要采取的其他措施。"
+    [.art27p1RatingAndWarning]
+
+@[norm_projection] def art27p1Projection : LegalModel.EnumerationProjection art27p1Scope :=
+  art27p1Mapping.statement .duty "国务院银行业监督管理机构"
+    (decode := art27p1Mapping.decodeExact
+      "建立银行业金融机构监督管理评级体系和风险预警机制，并根据评级情况和风险状况确定现场检查的频率、范围和需要采取的其他措施"
+      "国务院银行业监督管理机构应当建立银行业金融机构监督管理评级体系和风险预警机制，根据银行业金融机构的评级情况和风险状况，确定对其现场检查的频率、范围和需要采取的其他措施。")
+
+@[legal_model] def art28p1Scope : LegalModel (List DutiesNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 28) "1"
+      "国务院银行业监督管理机构应当建立银行业突发事件的发现、报告岗位责任制度。")
+    "第 28 条第 1 款突发事件发现报告岗位责任制义务原文逐字映射。"
+    "仅绑定第 28 条第 1 款。"
+    [.art28p1EmergencyPostSystem]
+
+@[legal_model] def art28p1Mapping : LegalModel.EnumerationMapping art28p1Scope :=
+  art28p1Scope.mapSingleExplicit
+    "国务院银行业监督管理机构应当建立银行业突发事件的发现、报告岗位责任制度。"
+    [.art28p1EmergencyPostSystem]
+
+@[norm_projection] def art28p1Projection : LegalModel.EnumerationProjection art28p1Scope :=
+  art28p1Mapping.statement .duty "国务院银行业监督管理机构"
+    (decode := art28p1Mapping.decodeExact
+      "建立银行业突发事件的发现、报告岗位责任制度"
+      "国务院银行业监督管理机构应当建立银行业突发事件的发现、报告岗位责任制度。")
+
+@[legal_model] def art28p2HeadScope : LegalModel (List DutiesNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 28) "2"
+      "银行业监督管理机构发现可能引发系统性银行业风险、严重影响社会稳定的突发事件的，应当立即向国务院银行业监督管理机构负责人报告；")
+    "第 28 条第 2 款前句立即向负责人报告义务原文逐字映射。"
+    "仅绑定第 28 条第 2 款前句。"
+    [.art28p2ReportToHead]
+
+@[legal_model] def art28p2HeadMapping : LegalModel.EnumerationMapping art28p2HeadScope :=
+  art28p2HeadScope.mapSingleExplicit
+    "银行业监督管理机构发现可能引发系统性银行业风险、严重影响社会稳定的突发事件的，应当立即向国务院银行业监督管理机构负责人报告；"
+    [.art28p2ReportToHead]
+
+@[norm_projection] def art28p2HeadProjection : LegalModel.EnumerationProjection art28p2HeadScope :=
+  art28p2HeadMapping.statement .duty "银行业监督管理机构"
+    (decode := art28p2HeadMapping.decodeExact
+      "立即向国务院银行业监督管理机构负责人报告可能引发系统性银行业风险、严重影响社会稳定的突发事件"
+      "银行业监督管理机构发现可能引发系统性银行业风险、严重影响社会稳定的突发事件的，应当立即向国务院银行业监督管理机构负责人报告；")
+    (prerequisites := ["发现可能引发系统性银行业风险、严重影响社会稳定的突发事件"])
+    (proceduralTiming := some "立即")
+
+@[legal_model] def art28p2CouncilScope : LegalModel (List DutiesNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 28) "2"
+      "国务院银行业监督管理机构负责人认为需要向国务院报告的，应当立即向国务院报告，并告知中国人民银行、国务院财政部门等有关部门。")
+    "第 28 条第 2 款后句向国务院报告及部门告知义务原文逐字映射。"
+    "仅绑定第 28 条第 2 款后句。"
+    [.art28p2ReportToStateCouncil]
+
+@[legal_model] def art28p2CouncilMapping : LegalModel.EnumerationMapping art28p2CouncilScope :=
+  art28p2CouncilScope.mapSingleExplicit
+    "国务院银行业监督管理机构负责人认为需要向国务院报告的，应当立即向国务院报告，并告知中国人民银行、国务院财政部门等有关部门。"
+    [.art28p2ReportToStateCouncil]
+
+@[norm_projection] def art28p2CouncilProjection : LegalModel.EnumerationProjection art28p2CouncilScope :=
+  art28p2CouncilMapping.statement .duty "国务院银行业监督管理机构负责人"
+    (decode := art28p2CouncilMapping.decodeExact
+      "立即向国务院报告，并告知中国人民银行、国务院财政部门等有关部门"
+      "国务院银行业监督管理机构负责人认为需要向国务院报告的，应当立即向国务院报告，并告知中国人民银行、国务院财政部门等有关部门。")
+    (prerequisites := ["认为需要向国务院报告"])
+    (proceduralTiming := some "立即")
+
+@[legal_model] def art29p1Scope : LegalModel (List DutiesNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 29) "1"
+      "国务院银行业监督管理机构应当会同中国人民银行、国务院财政部门等有关部门建立银行业突发事件处置制度，制定银行业突发事件处置预案，明确处置机构和人员及其职责、处置措施和处置程序，及时、有效地处置银行业突发事件。")
+    "第 29 条突发事件处置制度与预案义务原文逐字映射。"
+    "仅绑定第 29 条第 1 款。"
+    [.art29p1EmergencyDisposalPlan]
+
+@[legal_model] def art29p1Mapping : LegalModel.EnumerationMapping art29p1Scope :=
+  art29p1Scope.mapSingleExplicit
+    "国务院银行业监督管理机构应当会同中国人民银行、国务院财政部门等有关部门建立银行业突发事件处置制度，制定银行业突发事件处置预案，明确处置机构和人员及其职责、处置措施和处置程序，及时、有效地处置银行业突发事件。"
+    [.art29p1EmergencyDisposalPlan]
+
+@[norm_projection] def art29p1Projection : LegalModel.EnumerationProjection art29p1Scope :=
+  art29p1Mapping.statement .duty "国务院银行业监督管理机构"
+    (decode := art29p1Mapping.decodeExact
+      "会同中国人民银行、国务院财政部门等有关部门建立银行业突发事件处置制度，制定银行业突发事件处置预案，明确处置机构和人员及其职责、处置措施和处置程序，及时、有效地处置银行业突发事件"
+      "国务院银行业监督管理机构应当会同中国人民银行、国务院财政部门等有关部门建立银行业突发事件处置制度，制定银行业突发事件处置预案，明确处置机构和人员及其职责、处置措施和处置程序，及时、有效地处置银行业突发事件。")
+
+@[legal_model] def art30p1Scope : LegalModel (List DutiesNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 30) "1"
+      "国务院银行业监督管理机构负责统一编制全国银行业金融机构的统计数据、报表，并按照国家有关规定予以公布。")
+    "第 30 条全国银行业统计编制公布职责原文逐字映射。"
+    "仅绑定第 30 条第 1 款。"
+    [.art30p1NationalStatistics]
+
+@[legal_model] def art30p1Mapping : LegalModel.EnumerationMapping art30p1Scope :=
+  art30p1Scope.mapSingleExplicit
+    "国务院银行业监督管理机构负责统一编制全国银行业金融机构的统计数据、报表，并按照国家有关规定予以公布。"
+    [.art30p1NationalStatistics]
+
+@[norm_projection] def art30p1Projection : LegalModel.EnumerationProjection art30p1Scope :=
+  art30p1Mapping.statement .duty "国务院银行业监督管理机构"
+    (decode := art30p1Mapping.decodeExact
+      "统一编制全国银行业金融机构的统计数据、报表，并按照国家有关规定予以公布"
+      "国务院银行业监督管理机构负责统一编制全国银行业金融机构的统计数据、报表，并按照国家有关规定予以公布。")
+
+@[legal_model] def art31p1Scope : LegalModel (List DutiesNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 31) "1"
+      "国务院银行业监督管理机构对银行业自律组织的活动进行指导和监督。")
+    "第 31 条第 1 款自律组织指导监督职责原文逐字映射。"
+    "仅绑定第 31 条第 1 款。"
+    [.art31p1SroSupervision]
+
+@[legal_model] def art31p1Mapping : LegalModel.EnumerationMapping art31p1Scope :=
+  art31p1Scope.mapSingleExplicit
+    "国务院银行业监督管理机构对银行业自律组织的活动进行指导和监督。"
+    [.art31p1SroSupervision]
+
+@[norm_projection] def art31p1Projection : LegalModel.EnumerationProjection art31p1Scope :=
+  art31p1Mapping.statement .duty "国务院银行业监督管理机构"
+    (decode := art31p1Mapping.decodeExact
+      "对银行业自律组织的活动进行指导和监督"
+      "国务院银行业监督管理机构对银行业自律组织的活动进行指导和监督。")
+
+@[legal_model] def art31p2Scope : LegalModel (List DutiesNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 31) "2"
+      "银行业自律组织的章程应当报国务院银行业监督管理机构备案。")
+    "第 31 条第 2 款自律组织章程备案义务原文逐字映射。"
+    "仅绑定第 31 条第 2 款。"
+    [.art31p2SroCharterFiling]
+
+@[legal_model] def art31p2Mapping : LegalModel.EnumerationMapping art31p2Scope :=
+  art31p2Scope.mapSingleExplicit
+    "银行业自律组织的章程应当报国务院银行业监督管理机构备案。"
+    [.art31p2SroCharterFiling]
+
+@[norm_projection] def art31p2Projection : LegalModel.EnumerationProjection art31p2Scope :=
+  art31p2Mapping.statement .duty "银行业自律组织"
+    (decode := art31p2Mapping.decodeExact
+      "将章程报国务院银行业监督管理机构备案"
+      "银行业自律组织的章程应当报国务院银行业监督管理机构备案。")
+
+@[legal_model] def art32p1Scope : LegalModel (List DutiesNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 32) "1"
+      "国务院银行业监督管理机构可以开展与银行业监督管理有关的国际交流、合作活动。")
+    "第 32 条国际交流合作授权原文逐字映射。"
+    "仅绑定第 32 条第 1 款。"
+    [.art32p1InternationalExchange]
+
+@[legal_model] def art32p1Mapping : LegalModel.EnumerationMapping art32p1Scope :=
+  art32p1Scope.mapSingleExplicit
+    "国务院银行业监督管理机构可以开展与银行业监督管理有关的国际交流、合作活动。"
+    [.art32p1InternationalExchange]
+
+@[norm_projection] def art32p1Projection : LegalModel.EnumerationProjection art32p1Scope :=
+  art32p1Mapping.statement .permission "国务院银行业监督管理机构"
+    (decode := art32p1Mapping.decodeExact
+      "开展与银行业监督管理有关的国际交流、合作活动"
+      "国务院银行业监督管理机构可以开展与银行业监督管理有关的国际交流、合作活动。")
+
+@[legal_model] def art33p1Scope : LegalModel (List DutiesNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 33) "1"
+      "银行业监督管理机构根据履行职责的需要，有权要求银行业金融机构按照规定报送资产负债表、利润表和其他财务会计、统计报表、经营管理资料以及注册会计师出具的审计报告。")
+    "第 33 条要求报送财务统计报表与审计报告权限原文逐字映射。"
+    "仅绑定第 33 条第 1 款。"
+    [.art33p1PeriodicReports]
+
+@[legal_model] def art33p1Mapping : LegalModel.EnumerationMapping art33p1Scope :=
+  art33p1Scope.mapSingleExplicit
+    "银行业监督管理机构根据履行职责的需要，有权要求银行业金融机构按照规定报送资产负债表、利润表和其他财务会计、统计报表、经营管理资料以及注册会计师出具的审计报告。"
+    [.art33p1PeriodicReports]
+
+@[norm_projection] def art33p1Projection : LegalModel.EnumerationProjection art33p1Scope :=
+  art33p1Mapping.statement .authority "银行业监督管理机构"
+    (decode := art33p1Mapping.decodeExact
+      "要求银行业金融机构按照规定报送资产负债表、利润表和其他财务会计、统计报表、经营管理资料以及注册会计师出具的审计报告"
+      "银行业监督管理机构根据履行职责的需要，有权要求银行业金融机构按照规定报送资产负债表、利润表和其他财务会计、统计报表、经营管理资料以及注册会计师出具的审计报告。")
+    (prerequisites := ["根据履行职责的需要"])
+
+/-! ### 第 34 条（上游 N 引文截断第 1 款四项子项，主句与第 2 款两记录投影，四项子项单独作未投影原文映射） -/
+
+@[legal_model] def art34p1IntroScope : LegalModel (List DutiesNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 34) "1"
+      "银行业监督管理机构根据审慎监管的要求，可以采取下列措施进行现场检查：")
+    "第 34 条第 1 款主句现场检查措施授权原文逐字映射。"
+    "仅绑定第 34 条第 1 款主句（对应上游 N 精确引文范围）。"
+    [.art34p1InspectionIntro]
+
+@[legal_model] def art34p1IntroMapping : LegalModel.EnumerationMapping art34p1IntroScope :=
+  art34p1IntroScope.mapSingleExplicit
+    "银行业监督管理机构根据审慎监管的要求，可以采取下列措施进行现场检查："
+    [.art34p1InspectionIntro]
+
+@[norm_projection] def art34p1IntroProjection : LegalModel.EnumerationProjection art34p1IntroScope :=
+  art34p1IntroMapping.statement .permission "银行业监督管理机构"
+    (decode := art34p1IntroMapping.decodeExact
+      "采取现场检查措施：进入银行业金融机构进行检查；询问工作人员并要求说明；查阅、复制有关文件资料，对可能被转移、隐匿或者毁损的文件资料予以封存；检查电子计算机管理业务数据的系统"
+      "银行业监督管理机构根据审慎监管的要求，可以采取下列措施进行现场检查：")
+    (prerequisites := ["根据审慎监管的要求"])
+
+@[legal_model] def art34p1Item1Scope : LegalModel (List OnsiteInspectionMeasure) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 34) "1.1"
+      "（一）进入银行业金融机构进行检查；")
+    "第 34 条第 1 款第 1 项进入现场检查措施原文逐字映射。"
+    "上游 N 引文截断子项，仅作未投影原文映射。"
+    [.enterPremises]
+
+@[legal_model] def art34p1Item1Mapping : LegalModel.EnumerationMapping art34p1Item1Scope :=
+  art34p1Item1Scope.mapSingleExplicit "（一）进入银行业金融机构进行检查；" [.enterPremises]
+
+@[legal_model] def art34p1Item2Scope : LegalModel (List OnsiteInspectionMeasure) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 34) "1.2"
+      "（二）询问银行业金融机构的工作人员，要求其对有关检查事项作出说明；")
+    "第 34 条第 1 款第 2 项询问工作人员措施原文逐字映射。"
+    "上游 N 引文截断子项，仅作未投影原文映射。"
+    [.questionStaff]
+
+@[legal_model] def art34p1Item2Mapping : LegalModel.EnumerationMapping art34p1Item2Scope :=
+  art34p1Item2Scope.mapSingleExplicit "（二）询问银行业金融机构的工作人员，要求其对有关检查事项作出说明；" [.questionStaff]
+
+@[legal_model] def art34p1Item3Scope : LegalModel (List OnsiteInspectionMeasure) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 34) "1.3"
+      "（三）查阅、复制银行业金融机构与检查事项有关的文件、资料，对可能被转移、隐匿或者毁损的文件、资料予以封存；")
+    "第 34 条第 1 款第 3 项查阅复制与封存措施原文逐字映射。"
+    "上游 N 引文截断子项，仅作未投影原文映射。"
+    [.inspectCopySealFiles]
+
+@[legal_model] def art34p1Item3Mapping : LegalModel.EnumerationMapping art34p1Item3Scope :=
+  art34p1Item3Scope.mapSingleExplicit "（三）查阅、复制银行业金融机构与检查事项有关的文件、资料，对可能被转移、隐匿或者毁损的文件、资料予以封存；" [.inspectCopySealFiles]
+
+@[legal_model] def art34p1Item4Scope : LegalModel (List OnsiteInspectionMeasure) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 34) "1.4"
+      "（四）检查银行业金融机构运用电子计算机管理业务数据的系统。")
+    "第 34 条第 1 款第 4 项检查电子计算机业务数据系统措施原文逐字映射。"
+    "上游 N 引文截断子项，仅作未投影原文映射。"
+    [.inspectComputerDataSystem]
+
+@[legal_model] def art34p1Item4Mapping : LegalModel.EnumerationMapping art34p1Item4Scope :=
+  art34p1Item4Scope.mapSingleExplicit "（四）检查银行业金融机构运用电子计算机管理业务数据的系统。" [.inspectComputerDataSystem]
+
+@[legal_model] def art34p2FormalitiesScope : LegalModel (List DutiesNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 34) "2"
+      "进行现场检查，应当经银行业监督管理机构负责人批准。现场检查时，检查人员不得少于二人，并应当出示合法证件和检查通知书；")
+    "第 34 条第 2 款前句现场检查批准与二人出证手续原文逐字映射。"
+    "仅绑定第 34 条第 2 款前句。"
+    [.art34p2InspectionFormalities]
+
+@[legal_model] def art34p2FormalitiesMapping : LegalModel.EnumerationMapping art34p2FormalitiesScope :=
+  art34p2FormalitiesScope.mapSingleExplicit
+    "进行现场检查，应当经银行业监督管理机构负责人批准。现场检查时，检查人员不得少于二人，并应当出示合法证件和检查通知书；"
+    [.art34p2InspectionFormalities]
+
+@[norm_projection] def art34p2FormalitiesProjection : LegalModel.EnumerationProjection art34p2FormalitiesScope :=
+  art34p2FormalitiesMapping.statement .procedure "银行业监督管理机构"
+    (decode := art34p2FormalitiesMapping.decodeExact
+      "进行现场检查应当经负责人批准，检查人员不得少于二人，并应当出示合法证件和检查通知书"
+      "进行现场检查，应当经银行业监督管理机构负责人批准。现场检查时，检查人员不得少于二人，并应当出示合法证件和检查通知书；")
+    (prerequisites := ["进行现场检查"])
+    (quantityConstraint := some "二人")
+
+@[legal_model] def art34p2RefusalScope : LegalModel (List DutiesNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 34) "2"
+      "检查人员少于二人或者未出示合法证件和检查通知书的，银行业金融机构有权拒绝检查。")
+    "第 34 条第 2 款后句拒绝检查权原文逐字映射。"
+    "仅绑定第 34 条第 2 款后句。"
+    [.art34p2InspectionRefusal]
+
+@[legal_model] def art34p2RefusalMapping : LegalModel.EnumerationMapping art34p2RefusalScope :=
+  art34p2RefusalScope.mapSingleExplicit
+    "检查人员少于二人或者未出示合法证件和检查通知书的，银行业金融机构有权拒绝检查。"
+    [.art34p2InspectionRefusal]
+
+@[norm_projection] def art34p2RefusalProjection : LegalModel.EnumerationProjection art34p2RefusalScope :=
+  art34p2RefusalMapping.statement .right "银行业金融机构"
+    (decode := art34p2RefusalMapping.decodeExact
+      "拒绝检查"
+      "检查人员少于二人或者未出示合法证件和检查通知书的，银行业金融机构有权拒绝检查。")
+    (prerequisites := ["检查人员少于二人或者未出示合法证件和检查通知书"])
+
+/-! ### 第 35–36 条 -/
+
+@[legal_model] def art35p1Scope : LegalModel (List DutiesNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 35) "1"
+      "银行业监督管理机构根据履行职责的需要，可以与银行业金融机构董事、高级管理人员进行监督管理谈话，要求银行业金融机构董事、高级管理人员就银行业金融机构的业务活动和风险管理的重大事项作出说明。")
+    "第 35 条监管谈话权原文逐字映射。"
+    "仅绑定第 35 条第 1 款。"
+    [.art35p1SupervisoryInterview]
+
+@[legal_model] def art35p1Mapping : LegalModel.EnumerationMapping art35p1Scope :=
+  art35p1Scope.mapSingleExplicit
+    "银行业监督管理机构根据履行职责的需要，可以与银行业金融机构董事、高级管理人员进行监督管理谈话，要求银行业金融机构董事、高级管理人员就银行业金融机构的业务活动和风险管理的重大事项作出说明。"
+    [.art35p1SupervisoryInterview]
+
+@[norm_projection] def art35p1Projection : LegalModel.EnumerationProjection art35p1Scope :=
+  art35p1Mapping.statement .permission "银行业监督管理机构"
+    (decode := art35p1Mapping.decodeExact
+      "与银行业金融机构董事、高级管理人员进行监督管理谈话，要求其就业务活动和风险管理的重大事项作出说明"
+      "银行业监督管理机构根据履行职责的需要，可以与银行业金融机构董事、高级管理人员进行监督管理谈话，要求银行业金融机构董事、高级管理人员就银行业金融机构的业务活动和风险管理的重大事项作出说明。")
+    (prerequisites := ["根据履行职责的需要"])
+
+@[legal_model] def art36p1Scope : LegalModel (List DutiesNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_035", "2006-10-31"⟩ (.ordinary 36) "1"
+      "银行业监督管理机构应当责令银行业金融机构按照规定，如实向社会公众披露财务会计报告、风险管理状况、董事和高级管理人员变更以及其他重大事项等信息。")
+    "第 36 条责令信息披露义务原文逐字映射。"
+    "仅绑定第 36 条第 1 款。"
+    [.art36p1PublicDisclosure]
+
+@[legal_model] def art36p1Mapping : LegalModel.EnumerationMapping art36p1Scope :=
+  art36p1Scope.mapSingleExplicit
+    "银行业监督管理机构应当责令银行业金融机构按照规定，如实向社会公众披露财务会计报告、风险管理状况、董事和高级管理人员变更以及其他重大事项等信息。"
+    [.art36p1PublicDisclosure]
+
+@[norm_projection] def art36p1Projection : LegalModel.EnumerationProjection art36p1Scope :=
+  art36p1Mapping.statement .duty "银行业监督管理机构"
+    (decode := art36p1Mapping.decodeExact
+      "责令银行业金融机构按照规定，如实向社会公众披露财务会计报告、风险管理状况、董事和高级管理人员变更以及其他重大事项等信息"
+      "银行业监督管理机构应当责令银行业金融机构按照规定，如实向社会公众披露财务会计报告、风险管理状况、董事和高级管理人员变更以及其他重大事项等信息。")
 
 end CnLaw.Semantics.Economic.CentralBankAndBankingSupervision.BankingSupervisionDuties
