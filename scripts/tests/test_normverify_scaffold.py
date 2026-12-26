@@ -482,6 +482,31 @@ class RegisteredItemPathTests(unittest.TestCase):
 
 
 class NormVerifyScaffoldDiagnoseTests(unittest.TestCase):
+    def test_import_scan_reuses_sources_only_within_one_diagnosis(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            files = {"CnLaw/Semantics/A.lean": "import CnLaw.Semantics.B\ndef a := 1\n",
+                     "CnLaw/Semantics/B.lean": "def b := 2\n",
+                     "CnLaw/Kernel/K.lean": "def k := 3\n"}
+            for name, text in files.items():
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+            source = "import CnLaw.Semantics.A\nimport CnLaw.Kernel.K\n"
+            scan = scaffold._ImportedSourceScan(root)
+            with patch.object(scaffold, "strip_lean_comments_preserving_strings",
+                              wraps=scaffold.strip_lean_comments_preserving_strings) as read:
+                legal = scaffold._collect_transitive_imported_modules(source, root, include_kernel_direct=False, scan=scan)
+                all_sources = scaffold._collect_transitive_imported_modules(source, root, include_kernel_direct=True, scan=scan)
+                again = scaffold._collect_transitive_imported_modules(source, root, include_kernel_direct=False, scan=scan)
+                self.assertEqual(read.call_count, 3)
+            self.assertEqual(legal, again)
+            self.assertEqual([name for name, _ in legal], ["CnLaw.Semantics.B", "CnLaw.Semantics.A"])
+            self.assertEqual(dict(all_sources)["CnLaw.Kernel.K"], files["CnLaw/Kernel/K.lean"])
+            (root / "CnLaw/Semantics/B.lean").write_text("def b := 4\n", encoding="utf-8")
+            fresh = scaffold._collect_transitive_imported_modules(source, root, include_kernel_direct=False)
+            self.assertEqual(dict(fresh)["CnLaw.Semantics.B"], "def b := 4\n")
+
     def test_diagnose_real_deputies_and_powers_reaches_complete_under_200ms(self) -> None:
         lean_path = ROOT / "CnLaw/Semantics/Constitution/StateInstitutions/LocalOrgans/DeputiesAndPowers.lean"
         with patch.object(subprocess, "run", side_effect=AssertionError("lake/subprocess forbidden")):

@@ -1339,10 +1339,16 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
             subprocess.run(["git", "clone", "-q", origin.as_uri(), str(work)], check=True)
             git_run(work, "checkout", "-qb", "main")
             (work / "scripts/generation").mkdir(parents=True, exist_ok=True)
-            shutil.copy2(ROOT / "scripts/build_norm_verify.py", work / "scripts/build_norm_verify.py")
-            shutil.copy2(ROOT / "scripts/generation/build_norm_verify.py", work / "scripts/generation/build_norm_verify.py")
+            # Seed the real current entrypoint and its imported implementation,
+            # rather than a compatibility forwarder without its target module.
+            files = ("scripts/build_norm_verify.py", "scripts/generation/build_norm_verify.py",
+                     "scripts/verification/__init__.py", "scripts/verification/norm_verify_generation.py",
+                     "scripts/lean_module_path.py")
+            for name in files:
+                (work / name).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(ROOT / name, work / name)
             (work / "reports").mkdir(parents=True, exist_ok=True)
-            git_run(work, "add", "--", "scripts/build_norm_verify.py", "scripts/generation/build_norm_verify.py")
+            git_run(work, "add", "--", *files)
             git_run(work, "commit", "-qm", "seed")
             rev_old = git_run(work, "rev-parse", "HEAD")
 

@@ -2440,7 +2440,8 @@ def _tokenize_stripped_lean(cleaned: str) -> list[_Tok]:
     return tokens
 
 
-def _load_imported_edition_families(cleaned_source: str, root: Path) -> dict[str, dict[str, tuple[str, str]]]:
+def _load_imported_edition_families(cleaned_source: str, root: Path, *,
+                                   scan: _ImportedSourceScan | None = None) -> dict[str, dict[str, tuple[str, str]]]:
     """Load `@[legal_edition_family]` constructor -> `(law_id, edition)` maps from transitively imported modules + current file."""
     families: dict[str, dict[str, tuple[str, str]]] = {}
     alias_re = re.compile(r'^abbrev\s+([A-Za-z_][A-Za-z0-9_]*)\s*:=\s*editionFamily\s*$', re.MULTILINE)
@@ -2448,7 +2449,7 @@ def _load_imported_edition_families(cleaned_source: str, root: Path) -> dict[str
     sources_to_scan = [
         imp_clean
         for _, imp_clean in _collect_transitive_imported_modules(
-            cleaned_source, root, include_kernel_direct=False
+            cleaned_source, root, include_kernel_direct=False, scan=scan
         )
         if any(key in imp_clean for key in ("legal_edition_family", "edition_family for", "editionFamily"))
     ]
@@ -2474,7 +2475,7 @@ def _load_imported_edition_families(cleaned_source: str, root: Path) -> dict[str
         if not registries and alias_re.search(text):
             registries = [
                 match
-                for _, src in _collect_transitive_imported_modules(text, root, include_kernel_direct=False)
+                for _, src in _collect_transitive_imported_modules(text, root, include_kernel_direct=False, scan=scan)
                 for match in registry_re.finditer(src)
             ]
             if len(registries) != 1:
@@ -2586,19 +2587,45 @@ def _expose_unambiguous_suffix_aliases(mapping: dict[str, Any]) -> None:
             mapping.setdefault(alias, mapping[next(iter(names))])
 
 
+@dataclass
+class _ImportedSourceScan:
+    """One preflight's source snapshot; never retain across independent calls."""
+    root: Path
+    cleaned: dict[str, str | None] = field(default_factory=dict)
+    imports: dict[str, set[str]] = field(default_factory=dict)
+
+    def read(self, module: str) -> str | None:
+        from lean_module_path import source_path_for_module
+
+        if module not in self.cleaned:
+            path = self.root / source_path_for_module(module)
+            self.cleaned[module] = (strip_lean_comments_preserving_strings(path.read_text(encoding="utf-8"))
+                                    if path.is_file() else None)
+        return self.cleaned[module]
+
+    def direct(self, text: str) -> set[str]:
+        from semantic_mutation_check import direct_imports
+
+        if text not in self.imports:
+            self.imports[text] = direct_imports(text)
+        return self.imports[text]
+
+
 def _collect_transitive_imported_modules(
     cleaned_source: str,
     root: Path,
     *,
     include_kernel_direct: bool = True,
+    scan: _ImportedSourceScan | None = None,
 ) -> list[tuple[str, str]]:
     """Return `(module_name, cleaned_text)` for imported modules in dependency-first topological order.
 
     Follows all transitive `CnLaw.Semantics.*` imports (and direct `CnLaw.Kernel.*` imports when requested).
     """
-    from semantic_mutation_check import direct_imports
-    from lean_module_path import source_path_for_module
-
+    if scan is None:
+        scan = _ImportedSourceScan(root)
+    if scan.root != root:
+        raise ValueError("Imported source scan must use the same repository root")
     visited: set[str] = set()
     ordered: list[tuple[str, str]] = []
 
@@ -2610,18 +2637,16 @@ def _collect_transitive_imported_modules(
         if not mod.startswith(("CnLaw.Semantics.", "CnLaw.Kernel.")):
             return
         visited.add(mod)
-        imp_path = root / source_path_for_module(mod)
-        if not imp_path.is_file():
+        imp_clean = scan.read(mod)
+        if imp_clean is None:
             return
-        imp_raw = imp_path.read_text(encoding="utf-8")
-        imp_clean = strip_lean_comments_preserving_strings(imp_raw)
         if mod.startswith("CnLaw.Semantics."):
-            for sub_imp in direct_imports(imp_clean):
+            for sub_imp in scan.direct(imp_clean):
                 if sub_imp.startswith("CnLaw.Semantics."):
                     _visit(sub_imp, False)
         ordered.append((mod, imp_clean))
 
-    for imp in direct_imports(cleaned_source):
+    for imp in scan.direct(cleaned_source):
         _visit(imp, True)
     return ordered
 
@@ -2646,11 +2671,11 @@ def _extract_opened_namespaces(decls: list[dict[str, Any]]) -> list[str]:
 def _collect_inductive_constructors(
     cleaned_source: str,
     local_decls: list[dict[str, Any]],
-    root: Path,
+    root: Path, *, scan: _ImportedSourceScan | None = None,
 ) -> dict[str, list[str]]:
     """Collect enum constructor lists from builtins, transitively imported `CnLaw.Semantics.*` & `CnLaw.Kernel.*` files, and target file."""
     enum_ctors: dict[str, list[str]] = {k: list(v) for k, v in _BUILTIN_ENUM_CONSTRUCTORS.items()}
-    for _, imp_clean in _collect_transitive_imported_modules(cleaned_source, root, include_kernel_direct=True):
+    for _, imp_clean in _collect_transitive_imported_modules(cleaned_source, root, include_kernel_direct=True, scan=scan):
         if "inductive " in imp_clean:
             imp_toks = _tokenize_stripped_lean(imp_clean)
             imp_decls = _split_top_level_decls(imp_toks, imp_clean)
@@ -4066,8 +4091,9 @@ def diagnose_lean_file(
     tokens = _tokenize_stripped_lean(cleaned)
     decls = _split_top_level_decls(tokens, cleaned)
     opened_namespaces = _extract_opened_namespaces(decls)
-    families = _load_imported_edition_families(cleaned, root)
-    enum_ctors = _collect_inductive_constructors(cleaned, decls, root)
+    scan = _ImportedSourceScan(root)
+    families = _load_imported_edition_families(cleaned, root, scan=scan)
+    enum_ctors = _collect_inductive_constructors(cleaned, decls, root, scan=scan)
     func_list_return_types: dict[str, str] = {}
 
     # Collect imported `CnLaw.Semantics.*` sources, models, function list-return types, and model element types
@@ -4076,7 +4102,7 @@ def diagnose_lean_file(
     imported_models: dict[str, _ExtractedSourceAnchor] = {}
     model_elem_types: dict[str, str] = {}
     model_literal_list_lens: dict[str, int] = {}
-    imported_mods = _collect_transitive_imported_modules(cleaned, root, include_kernel_direct=False)
+    imported_mods = _collect_transitive_imported_modules(cleaned, root, include_kernel_direct=False, scan=scan)
     for _, imp_clean in imported_mods:
         if not any(
             kw in imp_clean

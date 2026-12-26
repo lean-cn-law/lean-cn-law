@@ -42,6 +42,25 @@ class ForkIsolationTests(unittest.TestCase):
         for name in ("verify", "verify-national"):
             job = jobs[name]
             self.assertIn("\n    runs-on: ubuntu-latest\n", job)
+            # The terminology baseline is a read-only artifact from a successful
+            # main run. Only verify can read Actions; its one token is confined
+            # to the retrieval step and removed for all checked-out Python code.
+            if name == "verify":
+                permission = "\n    permissions:\n      contents: read\n      actions: read\n"
+                self.assertEqual(job.count(permission), 1)
+                job = job.replace(permission, "\n", 1)
+                steps = job.split("\n      - name: ")
+                baseline = [step for step in steps if step.startswith("Generate and verify the terminology catalogue\n")]
+                self.assertEqual(len(baseline), 1)
+                baseline = baseline[0]
+                token = "          GH_TOKEN: ${{ github.token }}\n"
+                self.assertEqual(baseline.count(token), 1)
+                self.assertIn("gh run list --repo", baseline)
+                self.assertIn("gh run download", baseline)
+                scripts = [line.strip() for line in baseline.splitlines() if "python3 scripts/" in line]
+                self.assertTrue(scripts)
+                self.assertTrue(all(line.startswith("env -u GH_TOKEN python3 scripts/") for line in scripts))
+                job = job.replace(token, "", 1)
             self.assertNotRegex(job, r"(?m)^    (permissions|environment):")
             self.assertNotRegex(header + job, r"(?i)\bsecrets\b|github\s*(?:\.\s*token|\[)|toJSON\(\s*github\s*\)")
             self.assertEqual(job.count("actions/checkout@"), 1)
@@ -149,6 +168,8 @@ class ForkIsolationTests(unittest.TestCase):
 
         cases = [
             (self.ci, self.check_ci, "contents: read", "contents: write"),
+            (self.ci, self.check_ci, "actions: read", "actions: write"),
+            (self.ci, self.check_ci, "env -u GH_TOKEN python3 scripts/query_terminology.py", "python3 scripts/query_terminology.py"),
             (self.ci, self.check_ci, "contents: read", "contents: read\n\n  actions: write"),
             (self.ci, self.check_ci, "pull_request:", "pull_request_target:"),
             (self.ci, self.check_ci, "persist-credentials: false", "persist-credentials: true"),
