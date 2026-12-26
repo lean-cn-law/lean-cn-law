@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-26T15:16:41.304452+00:00",
+  "repo": "lean-cn-law/lean-cn-law",
+  "open_count": 2,
+  "open_by_law": {},
+  "items": [
+    {
+      "id": "F-a9267199",
+      "kind": "infra_evolution",
+      "status": "open",
+      "target": "scripts/semantic_mutation_check.py 下游声明解析",
+      "law_id": null,
+      "article": null,
+      "goal": "扩展变体在下游带文档注释定理处被证明拦下时，报错锚在文档注释行而下游解析未启用文档注释定位，仍可能记为无效而非被拦下，作者已明示本 PR 不处理下游",
+      "acceptance": "下游解析与扩展运行同口径启用文档注释定位，并补下游文档注释定理正例与屏障负例，core-only 基准不变",
+      "source_prs": [
+        4132
+      ],
+      "authors": [
+        "Juwan-Hwang"
+      ],
+      "created_at": "2026-12-26T10:23:14+00:00",
+      "updated_at": "2026-12-26T10:23:14+00:00"
+    },
+    {
+      "id": "F-03ed2f19",
+      "kind": "law_followup",
+      "status": "open",
+      "target": "network_data_security_regulation#15",
+      "law_id": null,
+      "article": null,
+      "goal": "与同目录多数模块对齐补 NormClause/EnumerationMapping（及 norm_projection）枚举投影",
+      "acceptance": "新增投影后 conformance 与 theorem_map 检查仍通过；当前 CI 未强制、PR 亦未宣称，不构成合入条件",
+      "source_prs": [
+        4009
+      ],
+      "authors": [
+        "Juwan-Hwang"
+      ],
+      "created_at": "2026-12-26T07:39:40+00:00",
+      "updated_at": "2026-12-26T07:39:40+00:00"
+    },
+    {
+      "id": "F-5a23529e",
+      "kind": "infra_evolution",
+      "status": "resolved",
+      "target": "scripts/rsi_self_evolution.py#analyze_governance_bot_health",
+      "law_id": null,
+      "article": null,
+      "goal": "撞题评论取自 comments(last:20) 且已知关闭时间戳仅覆盖近 40 合入与近 15 关闭 PR，滑出评论窗口的评论样本与缺时间戳候选的占比口径在遥测中不可见",
+      "acceptance": "在遥测输出采样窗口截断标记与已知关闭时间戳覆盖说明，并补单测断言 commentsTruncated 场景口径可解释",
+      "source_prs": [
+        3941
+      ],
+      "authors": [
+        "Acfufu"
+      ],
+      "created_at": "2026-12-26T04:39:57+00:00",
+      "updated_at": "2026-12-26T04:39:57+00:00",
+      "closed_by_pr": 4069,
+      "closed_reason": "merged PR #4069",
+      "closed_at": "2026-12-26T11:39:06.172849+00:00"
+    }
+  ]
+}

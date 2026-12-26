@@ -1,0 +1,306 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-26T15:16:41.304452+00:00",
+  "repo": "lean-cn-law/lean-cn-law",
+  "branch": "agent-queue",
+  "counts": {
+    "total": 17,
+    "P0": 0,
+    "P1": 11,
+    "P2": 6
+  },
+  "summary": {
+    "open_prs": 90,
+    "open_ready": 86,
+    "open_drafts": 4,
+    "workflows_healthy": 9,
+    "workflows_total": 9,
+    "norm_verify": {
+      "covered": 2575,
+      "total": 23249,
+      "pct": 11.08,
+      "observed_conclusions": 3874
+    },
+    "defects": {
+      "total": 957,
+      "confirmed": 16,
+      "candidate": 941,
+      "candidate_with_lean": 731
+    }
+  },
+  "telemetry": {
+    "ci": {
+      "sample_count": 3,
+      "verify_median_s": 394,
+      "verify_national_median_s": 457,
+      "max_median_s": 457,
+      "skew_s": 63,
+      "slower_lane": "verify-national",
+      "slow": true,
+      "imbalanced": false
+    },
+    "rework": {
+      "cohort_total": 115,
+      "reviewed_total": 115,
+      "merged_reviewed": 40,
+      "merged_zero_rework": 32,
+      "merged_had_rework": 8,
+      "open_in_rework": 62,
+      "closed_unmerged_reviewed": 13,
+      "one_shot_prs": 32,
+      "one_shot_rate": 0.278,
+      "cohort_first_pass_rate": 0.278,
+      "merged_first_pass_rate": 0.8,
+      "rework_prs": [
+        2678,
+        2284,
+        3735,
+        3880,
+        3982,
+        2669,
+        4034,
+        3445
+      ],
+      "rework_high": true
+    },
+    "norm_verify": {
+      "covered": 2575,
+      "total": 23249,
+      "pct": 11.08,
+      "observed_conclusions": 3874
+    },
+    "semantics_conversion": {
+      "semantics_laws": 299,
+      "registered_laws": 251,
+      "unregistered_count": 48,
+      "sample": [
+        "cn_02_006",
+        "cn_02_008",
+        "cn_02_010",
+        "cn_02_013",
+        "cn_02_024",
+        "cn_02_043",
+        "cn_02_045",
+        "cn_03_002"
+      ]
+    },
+    "defects": {
+      "total": 957,
+      "confirmed": 16,
+      "candidate": 941,
+      "candidate_with_lean": 731
+    },
+    "workflows_healthy": 9,
+    "workflows_total": 9,
+    "governance_bot": {
+      "sampling": {
+        "open_pr_count": 90,
+        "open_set_complete": true,
+        "comment_window": 20,
+        "truncated_pr_count": 1,
+        "truncated_without_bot_count": 1,
+        "merged_pr_count": 40,
+        "closed_pr_count": 15,
+        "closed_ref_count": 17,
+        "dated_ref_count": 0
+      },
+      "comments_sampled": 15,
+      "open_pr_comments": 15,
+      "incomplete_count": 8,
+      "incomplete_ratio": 0.533,
+      "stale_ref_prs": [
+        3709,
+        3813,
+        3819,
+        3887,
+        3889,
+        3942
+      ],
+      "confirmed_frozen_prs": [
+        3709,
+        3813,
+        3819,
+        3887,
+        3889,
+        3942
+      ],
+      "stale_ref_count": 17,
+      "stale_ratio": 0.4,
+      "median_matches": 2.0,
+      "max_matches": 8,
+      "noisy_prs": [
+        3709
+      ],
+      "noisy_ratio": 0.067,
+      "incomplete_degraded": true,
+      "stale_frozen_degraded": true,
+      "noise_degraded": false,
+      "degraded": true,
+      "reasons": [
+        "未完整完成 8/15 (53.3%)",
+        "6/15 个开放 PR 的提示可能未更新（含 17 条已合入或已关闭的引用，6 个 PR 已确认）"
+      ]
+    },
+    "micro_pr_bursts": [],
+    "durable_followups": {
+      "open_total": 2,
+      "open_law": 1,
+      "open_infra": 1
+    }
+  },
+  "tasks": [
+    {
+      "id": "P1-CIRCUIT-BREAKER",
+      "priority": "P1",
+      "category": "circuit_breaker",
+      "target": "#2331(3轮), #3440(3轮), #3441(3轮), #3442(3轮), #3447(3轮)",
+      "fact": "5 个开放 PR 触发 3 轮退修熔断，正在消耗多轮拉扯算力",
+      "acceptance": "维护者按熔断机制直接接力修通收敛、拆小范围或贴阻塞签定性",
+      "action_hint": "对照 maintainer-finish.md 接力收敛或拆单止损"
+    },
+    {
+      "id": "P1-DISCOVERY-#2638",
+      "priority": "P1",
+      "category": "agent_discovery",
+      "target": "Issue #2638（[技术故障] 全国规范库存量数据仍有字段截断，刑法第 140 条的截断金额已进入数值目录）",
+      "fact": "已核标的可执行基建故障/大局观发现（标签：kind:bug, kind:infra, dept:criminal）",
+      "acceptance": "从 origin/main 开独立小 PR 根治并补回归单测，正文写 Closes #2638 合并后自动消项",
+      "action_hint": "核验 Issue #2638 复现步骤后开小 PR 修复并关联 Closes #2638"
+    },
+    {
+      "id": "P1-DISCOVERY-#2639",
+      "priority": "P1",
+      "category": "agent_discovery",
+      "target": "Issue #2639（[技术故障] 复核台账的证明归属依赖输入顺序，劳动合同法第 47 条混入其他争点的定理）",
+      "fact": "已核标的可执行基建故障/大局观发现（标签：kind:bug, kind:infra, dept:social）",
+      "acceptance": "从 origin/main 开独立小 PR 根治并补回归单测，正文写 Closes #2639 合并后自动消项",
+      "action_hint": "核验 Issue #2639 复现步骤后开小 PR 修复并关联 Closes #2639"
+    },
+    {
+      "id": "P1-DISCOVERY-#3468",
+      "priority": "P1",
+      "category": "agent_discovery",
+      "target": "Issue #3468（[技术故障] 主干更新引发批量合并冲突：一次进度同步使 13 条专题 PR 同时冲突，另有公共基建分支受阻）",
+      "fact": "已核标的可执行基建故障/大局观发现（标签：kind:bug, kind:infra）",
+      "acceptance": "从 origin/main 开独立小 PR 根治并补回归单测，正文写 Closes #3468 合并后自动消项",
+      "action_hint": "核验 Issue #3468 复现步骤后开小 PR 修复并关联 Closes #3468"
+    },
+    {
+      "id": "P1-FOLLOWUP-F-a9267199",
+      "priority": "P1",
+      "category": "durable_infra_followup",
+      "target": "scripts/semantic_mutation_check.py 下游声明解析（#4132）",
+      "fact": "持久化基建进化规格：扩展变体在下游带文档注释定理处被证明拦下时，报错锚在文档注释行而下游解析未启用文档注释定位，仍可能记为无效而非被拦下，作者已明示本 PR 不处理下游",
+      "acceptance": "下游解析与扩展运行同口径启用文档注释定位，并补下游文档注释定理正例与屏障负例，core-only 基准不变（合入 PR 正文写 Resolves-Followup: F-a9267199 自动消项）",
+      "action_hint": "从 origin/main 开独立小 PR 落地并写 Resolves-Followup: F-a9267199"
+    },
+    {
+      "id": "P1-GOV-BOT-DEGRADED",
+      "priority": "P1",
+      "category": "governance_bot_degraded",
+      "target": "scripts/repo_rsi_digest.py（PR Governance 跨 PR 撞题检查）",
+      "fact": "工作流绿灯但产出静默降级（抽检 15 条开放 PR 撞题评论：未完整完成 8/15 (53.3%) · 6/15 个开放 PR 的提示可能未更新（含 17 条已合入或已关闭的引用，6 个 PR 已确认））",
+      "acceptance": "修复分页截断/评论冻结并按条文粒度降噪，使抽检未完整率 <25%、开放 PR 冻结引用清零且单条中位命中 <6",
+      "action_hint": "排查 find_path_overlaps / sync_duplicate_comment / report_duplicate_work 并补回归单测"
+    },
+    {
+      "id": "P1-MISSION-NORMVERIFY-GAP",
+      "priority": "P1",
+      "category": "mission_conversion",
+      "target": "scripts/norm_verify_registrations/",
+      "fact": "已有 299 部法律建成 CnLaw/Semantics 语义模型，但尚有 48 部未登记注册兑现逐条核验覆盖（例：cn_02_006, cn_02_008, cn_02_010, cn_02_013, cn_02_024, cn_02_043, cn_02_045, cn_03_002）",
+      "acceptance": "按部门法或单法批次补齐分片注册与完整条文核验，兑现已建语义模型的 NormVerify 覆盖度",
+      "action_hint": "从 origin/main 按单法/相邻章开聚焦 PR 接入 NormVerify 分片"
+    },
+    {
+      "id": "P1-SPEC-PR2649",
+      "priority": "P1",
+      "category": "structured_pr_spec",
+      "target": "目标文件：`scripts/semantic_coverage.py`（并联动 topic 预检入口）（来源 #2649 在途）",
+      "fact": "一线评审提炼的可执行自进化规格：复现现象：`:121-126` 只校验定理存在与 `(module, theorem)` 不重复，不核对 `article` 与定理结论/实际使用的模型要件是否属于该条；本 PR 用结论为 `literalComplete s = false` 且丢弃第 18 条前提的 `abs",
+      "acceptance": "验收标准：对登记条目增加「定理结论或其 `reading` 主/辅法源条款覆盖登记 `article`」的校验或高置信告警规则，使登记第 18 条却仅证第 24 条谓词的条目无法静默通过；以本 PR 原第 18 条分片为负控、改登记 `art18_absent_witness` ",
+      "action_hint": "核实未过期后从 origin/main 开独立小 PR 落地"
+    },
+    {
+      "id": "P1-SPEC-PR2653",
+      "priority": "P1",
+      "category": "structured_pr_spec",
+      "target": "目标位置 `CnLawNormVerify/Conformance.lean`（`legal_source` 引文覆盖分支）与 `scripts/norm_ve（来源 #2653 在途）",
+      "fact": "一线评审提炼的可执行自进化规格：复现现象：某法未登记钉住 `complete_text` 时，定位整款 `\"1\"` 的独立 `legal_source` 即使漏引款内后一句也只输出 REVIEW 提示而退出码为 0（本次 `art27` 即如此）",
+      "acceptance": "验收标准：在 `SourceText` 或属性层区分「整结构单元」与「摘录」，凡声明整款路径却无钉住全文可比对完整性时，给出明确警告摘要或要求摘录内联模型，使审查者与脚本都能区分已验完整引文与未验摘录。",
+      "action_hint": "核实未过期后从 origin/main 开独立小 PR 落地"
+    },
+    {
+      "id": "P1-TELEMETRY-CI-SPEED",
+      "priority": "P1",
+      "category": "telemetry_ci",
+      "target": "CI 主干耗时与分片均衡（慢车道：verify-national）",
+      "fact": "近 3 次完整主干运行中位 verify 6m34s vs verify-national 7m37s（差 1m03s）",
+      "acceptance": "在不跳过任何测试前提下定位慢测/冷编译/分片失衡，将双车道中位压至 <=6m30s 且差值 <=2m30s",
+      "action_hint": "剖析耗时最高的分片与测试，从 origin/main 开独立性能优化 PR"
+    },
+    {
+      "id": "P1-TELEMETRY-REWORK",
+      "priority": "P1",
+      "category": "telemetry_rework",
+      "target": "审查队列一次收敛率偏低（全队列 115 个 PR）",
+      "fact": "全队列一次零退修合入率 27.8%（零退修合入 32 · 返工后合入 8 · 在途退修 62 · 未合关闭 13；样本：#2678, #2284, #3735, #3880, #3982）",
+      "acceptance": "排查高频退修根因：确属真缺陷前移进 scripts/preflight_pr.py，属审稿假阻塞/过度教条则开减法 PR 删减误导 Skill 条款",
+      "action_hint": "对照样本区分支撑质量的真阻塞与误导产生的假阻塞，分别做预检前移或规则减法"
+    },
+    {
+      "id": "P2-EMERGING",
+      "priority": "P2",
+      "category": "emerging_signal",
+      "target": "新涌现演进信号（#1818, #2653, #3440, #3441）",
+      "fact": "捕获 6 条未归类一线建议（例：建议对 `LegalModel` 的 `externalFacts` 与三值函数参数极性建立轻量对照提示（尤其是中文含“是否未…”“是否改变/破坏…”而对应参数未取 `.not` 的情形），这类极性反）",
+      "acceptance": "评估后转为聚焦演进 PR 或补充进本帖战略方向",
+      "action_hint": "核实价值后开小 PR 落地"
+    },
+    {
+      "id": "P2-EXPIRING-anti_bypass",
+      "priority": "P2",
+      "category": "expiring_transition",
+      "target": "scripts/verification/anti_bypass_transition.json",
+      "fact": "将在 2 天内到期（expires_on=2026-12-28，名录 168 条）",
+      "acceptance": "提前排查残留未合入 PR 并准备到期清退 PR",
+      "action_hint": "通知仍在途 PR 作者或到期当日开 PR 清退"
+    },
+    {
+      "id": "P2-EXPIRING-complete_text",
+      "priority": "P2",
+      "category": "expiring_transition",
+      "target": "scripts/verification/complete_text_transition.json",
+      "fact": "将在 2 天内到期（expires_on=2026-12-28，名录 22 条）",
+      "acceptance": "提前排查残留未合入 PR 并准备到期清退 PR",
+      "action_hint": "通知仍在途 PR 作者或到期当日开 PR 清退"
+    },
+    {
+      "id": "P2-EXPIRING-normverify",
+      "priority": "P2",
+      "category": "expiring_transition",
+      "target": "scripts/verification/normverify_transition.json",
+      "fact": "将在 2 天内到期（expires_on=2026-12-28，名录 107 条）",
+      "acceptance": "提前排查残留未合入 PR 并准备到期清退 PR",
+      "action_hint": "通知仍在途 PR 作者或到期当日开 PR 清退"
+    },
+    {
+      "id": "P2-SCRIPT-SUBTRACT",
+      "priority": "P2",
+      "category": "subtraction",
+      "target": "`scripts/normverify_scaffold.py`(5968行), `scripts/repo_rsi_digest.py`(5487行), `scripts/defect_scanner.py`(4969行)",
+      "fact": "超大核心脚本超过 2,000 行，维护与冷读成本高",
+      "acceptance": "评估拆分子模块或删减重叠死代码，保持单测全绿",
+      "action_hint": "优先合并重叠逻辑再拆模块"
+    },
+    {
+      "id": "P2-UNANSWERED-DISC",
+      "priority": "P2",
+      "category": "community_stale",
+      "target": "Discussion #4136",
+      "fact": "1 个开放 Discussion 零回复",
+      "acceptance": "回复明确判断或将成熟共识转为 PR/Issue",
+      "action_hint": "维护者顺手答复收拢"
+    }
+  ]
+}
