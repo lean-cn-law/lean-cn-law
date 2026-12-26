@@ -50,6 +50,8 @@ def fixture(mode="default"):
         data["proofReview"] = SCHEMA
         a["proofVersion"] = dict(schema=SCHEMA, state="unknown", digest=None, graphDigest=None, gaps=["missing_graph"])
     if mode.startswith("known") or mode == "edition-two":
+        a.update(theorems=["Example.main"], other=[],
+                 evidence=dict(files=[a["proof"]], sources=[["fixture", a["id"]]], theorems=["Example.main"]))
         a["proofVersion"].update(state="known", digest=("2" if mode == "known-two" else "1") * 64,
                                  observedDigest=("2" if mode == "known-two" else "1") * 64,
                                  graphDigest="3" * 64, gaps=[],
@@ -70,7 +72,8 @@ def fixture(mode="default"):
 
 def receipt(mode="known-one"):
     a = fixture(mode)["groups"][0][0]
-    return dict(id=a["id"], key=a["key"], edition=a["edition"], state="known", proof=a["proofVersion"]["digest"])
+    return dict(id=a["id"], key=a["key"], edition=a["edition"], state="known", proof=a["proofVersion"]["digest"],
+                proofPacket=review.canonical([None, 0, a]))
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -147,8 +150,9 @@ class BrowserHarness(unittest.TestCase):
 
     def history_note(self):
         b = receipt()
+        packet = b.pop("proofPacket")
         return dict(version="review-2/edition-v1", records=[dict(id=b["id"], key=b["key"], edition=b["edition"],
-                    basis=b, choice="yes", reason="Historical private opinion", finished=True)])
+                    basis=b, proofPacket=packet, choice="yes", reason="Historical private opinion", finished=True)])
 
     def assert_no_notes_read_or_written(self):
         self.assertNotIn(OLD_DRAFTS, self.page.evaluate("receiptReads"))

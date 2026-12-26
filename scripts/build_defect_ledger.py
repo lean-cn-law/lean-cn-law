@@ -1052,7 +1052,56 @@ def _verified_deep_semantics_quote(
     return ""
 
 
-def scan_deep_semantics_conflicts(root: Path = ROOT) -> list[dict[str, Any]]:
+def _scoped_deep_target(
+    entries: list[dict[str, Any]], law: str, articles: list[int], topic: str,
+) -> str:
+    """A shared file cannot override a different topic on the same article."""
+    candidates = [
+        e["id"] for e in entries
+        if e["law"] == law and e["articles"] == articles and e["primary_id"] != "98879a7ec5f6"
+        and _topics_compatible_for_merge(
+            e["source_channels"][0], e["topic_class"], "deep_semantics_exposed", topic,
+            e.get("_raw_kind", ""), topic,
+        )
+    ]
+    return candidates[0] if len(candidates) == 1 else ""
+
+
+def _shard_targets(
+    entries: list[dict[str, Any]], findings: list[dict[str, Any]],
+) -> dict[str, str]:
+    """Resolve both ends before any scan or shard updates the evidence lists."""
+    def scope(finding):
+        return finding["law"], tuple(finding["articles"]), finding["topic_class"]
+
+    counts = Counter(map(scope, findings))
+    targets = {}
+    for finding in findings:
+        law, articles, topic = scope(finding)
+        proofs = _specific_theorems(finding["counterexample_theorems"])
+        owners = [
+            e["id"] for e in entries
+            if e["law"] == law and proofs.intersection(e["lean_theorems"])
+        ]
+        if owners:
+            # A shared proof is not a tie-breaker. Never fall through to a weaker match.
+            if len(owners) == 1:
+                targets[finding["source_id"]] = owners[0]
+            continue
+        # A plain article number cannot locate an inserted article or a paragraph.
+        if (counts[scope(finding)] == 1 and articles and not finding["paragraph_keys"]
+                and all(key.isdecimal() for key in finding["article_keys"])):
+            target = _scoped_deep_target(entries, law, list(articles), topic)
+            if target:
+                targets[finding["source_id"]] = target
+    uses = Counter(targets.values())
+    return {fid: target for fid, target in targets.items() if uses[target] == 1}
+
+
+def scan_deep_semantics_conflicts(
+    root: Path = ROOT, *, entries: list[dict[str, Any]] | None = None,
+    shard_findings: list[dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
     """Deterministically scan CnLaw/Semantics/**/*.lean for exposed statutory conflict theorems.
 
     Enforces the No-Hiding Rule: statutory conflicts, inversions, deadlocks, priority cycles,
@@ -1065,6 +1114,15 @@ def scan_deep_semantics_conflicts(root: Path = ROOT) -> list[dict[str, Any]]:
     if not sem_root.is_dir():
         return []
 
+    owners: dict[tuple[str, str], list[str]] = {}
+    for entry in entries or ():
+        for name in _specific_theorems(entry["lean_theorems"]):
+            owners.setdefault((entry["law"], name), []).append(entry["id"])
+    claimed_by_file: dict[str, set[str]] = {}
+    shard_ids = set()
+    for finding in shard_findings or ():
+        shard_ids.add(finding["source_id"])
+        claimed_by_file.setdefault(finding["lean_file"], set()).update(finding["lean_theorems"])
 
     findings: list[dict[str, Any]] = []
     try:
@@ -1104,7 +1162,10 @@ def scan_deep_semantics_conflicts(root: Path = ROOT) -> list[dict[str, Any]]:
         if disagree_lines:
             in_ed_anchors, reg_law_anchors, art_ord_anchors = _index_source_anchors(source)
 
-        grouped: dict[tuple[str, str], dict[str, Any]] = {}
+        claimed = claimed_by_file.get(rel, set())
+        declarations = []
+        claimed_groups: set[str] = set()
+        group_owners: dict[str, set[str]] = {}
         for full_name, short_name, doc, section_doc in _extract_theorem_blocks(source):
             if _SEM_SAFE_NAME_RE.search(short_name):
                 continue
@@ -1164,6 +1225,27 @@ def scan_deep_semantics_conflicts(root: Path = ROOT) -> list[dict[str, Any]]:
             discriminator = full_name if arts and not explicit else ""
             if discriminator:
                 arts = []
+            # Keep the historical source key while refining this boundary witness.
+            if tcls == "obligation_or_ambiguity_gap" and re.search(r"(?:恰好|等于)[^。；\n]*落空", doc):
+                tcls = "threshold_or_boundary_gap"
+            targets = owners.get((law_for_thm, full_name), [])
+            if full_name in claimed:
+                claimed_groups.add(gkey)
+            else:
+                group_owners.setdefault(gkey, set()).update(targets)
+            if len(targets) > 1 and section_doc == hdr.strip() and not _deep_semantics_topic_group(short_name, doc)[3]:
+                # A module heading alone cannot extend the articles of shared proof owners.
+                explicit = False
+            declarations.append((gkey, discriminator, full_name, law_for_thm, dept_for_thm,
+                                 arts, explicit, tcls, disagree_hit, doc, targets))
+
+        # Keep upstream grouping unless distinct owners would inherit each other's proofs.
+        grouped: dict[tuple[str, str], dict[str, Any]] = {}
+        for (gkey, discriminator, full_name, law_for_thm, dept_for_thm,
+             arts, explicit, tcls, disagree_hit, doc, targets) in declarations:
+            distinct = group_owners.get(gkey, ())
+            if not discriminator and (len(distinct) > 1 or (gkey in claimed_groups and distinct)):
+                discriminator = targets[0] if len(targets) == 1 else full_name
             grp = grouped.setdefault(
                 (gkey, discriminator),
                 {
@@ -1179,6 +1261,10 @@ def scan_deep_semantics_conflicts(root: Path = ROOT) -> list[dict[str, Any]]:
                     "has_disagree_on": False,
                 },
             )
+            # A shard claims only its own theorems and their descriptions.
+            # Retain the group for the scanner ID collision check below.
+            if full_name in claimed:
+                continue
             grp["articles"].update(arts)
             grp["articles_explicit"] = grp["articles_explicit"] or explicit
             grp["has_disagree_on"] = grp["has_disagree_on"] or disagree_hit
@@ -1197,8 +1283,15 @@ def scan_deep_semantics_conflicts(root: Path = ROOT) -> list[dict[str, Any]]:
         # findings referenced by past review records.
         group_counts = Counter(key for key, _ in grouped)
         for (gkey, discriminator), grp in sorted(grouped.items()):
+            residual = gkey in claimed_groups
             if discriminator and group_counts[gkey] > 1:
                 gkey = f"{gkey}|{discriminator}"
+            uid_src = f"deep_semantics_exposed|{rel}|{gkey}"
+            uid = hashlib.sha256(uid_src.encode("utf-8")).hexdigest()[:12]
+            if uid in shard_ids:
+                raise ValueError(f"Shard finding id {uid!r} collides with auto-scanned deep_semantics_exposed id")
+            if not grp["theorems"]:
+                continue
             arts_sorted = sorted(grp["articles"])
             law = grp["law"]
             art_label = _format_articles_zh(arts_sorted)
@@ -1225,33 +1318,40 @@ def scan_deep_semantics_conflicts(root: Path = ROOT) -> list[dict[str, Any]]:
             title_zh = summary_zh.split("。")[0].strip()
             if len(title_zh) > 88:
                 title_zh = title_zh[:85].rstrip("，、：；") + "…"
-            uid_src = f"deep_semantics_exposed|{rel}|{gkey}"
-            uid = hashlib.sha256(uid_src.encode("utf-8")).hexdigest()[:12]
-            findings.append(
-                {
-                    "source_channel": "deep_semantics_exposed",
-                    "source_id": uid,
-                    "law": law,
-                    "articles": arts_sorted,
-                    "citation_zh": citation_zh,
-                    "department": grp["department"],
-                    "topic_class": grp["topic_class"],
-                    "raw_kind": grp["topic_class"],
-                    "priority": "high",
-                    "title_zh": title_zh,
-                    "summary_zh": " ".join(clean_docs[:2]) if clean_docs else summary_zh,
-                    "summary_en": "",
-                    "counterexample_zh": "",
-                    "quote": quote_text,
-                    "official_url": "",
-                    "has_lean_proof": True,
-                    "lean_file": rel,
-                    "lean_theorems": sorted(grp["theorems"]),
-                    "review_bucket": "candidate_to_review",
-                    "taxonomy": None,
-                    "_articles_explicit": grp["articles_explicit"],
-                }
-            )
+            hit = {
+                "source_channel": "deep_semantics_exposed",
+                "source_id": uid,
+                "law": law,
+                "articles": arts_sorted,
+                "citation_zh": citation_zh,
+                "department": grp["department"],
+                "topic_class": grp["topic_class"],
+                "raw_kind": grp["topic_class"],
+                "priority": "high",
+                "title_zh": title_zh,
+                "summary_zh": " ".join(clean_docs[:2]) if clean_docs else summary_zh,
+                "summary_en": "",
+                "counterexample_zh": "",
+                "quote": quote_text,
+                "official_url": "",
+                "has_lean_proof": True,
+                "lean_file": rel,
+                "lean_theorems": sorted(grp["theorems"]),
+                "review_bucket": "candidate_to_review",
+                "taxonomy": None,
+                "_articles_explicit": grp["articles_explicit"],
+            }
+            if residual:
+                hit["_residual"] = True
+            shared = owners.get((law, grp["theorems"][0]), []) if len(grp["theorems"]) == 1 else []
+            if len(shared) < 2:
+                findings.append(hit)
+                continue
+            for owner in sorted(shared):
+                split = hashlib.sha256(f"{uid_src}|{owner}".encode()).hexdigest()[:12]
+                if split in shard_ids:
+                    raise ValueError(f"Shard finding id {split!r} collides with auto-scanned deep_semantics_exposed id")
+                findings.append(dict(hit, source_id=split, _shared_owner=owner))
 
     return findings
 
@@ -3531,31 +3631,9 @@ def build_ledger(root: Path = ROOT, *, include_source_proofs: bool = False) -> d
     # ------------------------------------------------------------------
     # Channel 5: Deep-Semantics Exposed Conflicts Scanner + Sharded Defect Findings
     # ------------------------------------------------------------------
-    raw_deep_exposed = scan_deep_semantics_conflicts(root)
-    if shard_findings:
-        claimed_by_file: dict[str, set[str]] = {}
-        shard_ids = {f["source_id"] for f in shard_findings}
-        for sf in shard_findings:
-            claimed_by_file.setdefault(sf["lean_file"], set()).update(sf["lean_theorems"])
-        deep_exposed = []
-        for auto_inc in raw_deep_exposed:
-            if auto_inc["source_id"] in shard_ids:
-                raise ValueError(
-                    f"Shard finding id {auto_inc['source_id']!r} collides with auto-scanned deep_semantics_exposed id"
-                )
-            claimed_in_file = claimed_by_file.get(auto_inc["lean_file"], set())
-            auto_thms = set(auto_inc["lean_theorems"])
-            if claimed_in_file and auto_thms and (auto_thms <= claimed_in_file or bool(_specific_theorems(list(auto_thms)) & claimed_in_file)):
-                # Explicit shard finding already provides structured metadata for this theorem group
-                continue
-            deep_exposed.append(auto_inc)
-    else:
-        deep_exposed = raw_deep_exposed
-
-    multi_shard_group_counts: Counter[tuple[str, tuple[int, ...], str]] = Counter(
-        (sf["law"], tuple(sorted(set(sf.get("articles") or ()))), sf["topic_class"])
-        for sf in shard_findings
-    )
+    shard_targets = _shard_targets(entries, shard_findings)
+    by_id = {entry["id"]: entry for entry in entries}
+    deep_exposed = scan_deep_semantics_conflicts(root, entries=entries, shard_findings=shard_findings)
     # A scanner hit may repeat a specific proof supplied by a secondary
     # source. Index each original source separately, never the union of all
     # proofs on its owner. Do not use one scanner hit to route another.
@@ -3565,27 +3643,28 @@ def build_ledger(root: Path = ROOT, *, include_source_proofs: bool = False) -> d
     combined_deep_records = list(deep_exposed) + list(shard_findings)
     channel_raw_counts["deep_semantics_exposed"] = len(combined_deep_records)
     deep_exposed_new_unique = 0
-    # Keep scanner groups before curated findings. A curated primary can
-    # claim only one upstream slot, so arbitrate by stable source ID.
     for inc in sorted(combined_deep_records, key=lambda r: ("shard" in r, r["source_id"])):
-        is_explicit_shard_finding = "shard" in inc
-        has_sibling_shard_findings = (
-            is_explicit_shard_finding
-            and multi_shard_group_counts[
-                (inc["law"], tuple(sorted(set(inc.get("articles") or ()))), inc["topic_class"])
-            ]
-            > 1
-        )
+        if "shard" in inc:
+            matched = by_id.get(shard_targets.get(inc["source_id"], ""))
+            target_entry = add_source(inc, matched)
+            if inc.get("legacy_ids"):
+                prev_leg = list(target_entry.get("legacy_ids") or [])
+                target_entry["legacy_ids"] = list(dict.fromkeys([*prev_leg, *inc["legacy_ids"]]))
+            if matched is None:
+                deep_exposed_new_unique += 1
+            continue
+
         def deep_eligible(existing: dict[str, Any]) -> bool:
             # Never collapse two distinct deep_semantics_exposed groups or shard findings into each other
             if existing["source_channels"] == ["deep_semantics_exposed"]:
                 return False
-            if is_explicit_shard_finding and existing.get("_has_explicit_shard_finding"):
-                return False
             return existing["law"] == inc["law"]
 
+        if "_shared_owner" in inc:
+            add_source(inc, by_id[inc["_shared_owner"]])
+            continue
         matched = _pick_exact_theorem_match(entries, inc, deep_eligible)
-        if matched is None and not is_explicit_shard_finding:
+        if matched is None:
             # Retain exact provenance for an unnumbered proof (e.g. the
             # severance example). An explicit article must be compatible.
             def secondary_eligible(source: dict[str, Any]) -> bool:
@@ -3597,41 +3676,24 @@ def build_ledger(root: Path = ROOT, *, include_source_proofs: bool = False) -> d
             origin = _pick_exact_theorem_match(secondary_sources, inc, secondary_eligible)
             if origin is not None:
                 matched = secondary_owners[origin["id"]]
-        if matched is None and not has_sibling_shard_findings:
-            # Explicit shard findings carry author-curated problem identity; only merge on non-theorem
-            # heuristics when they match an upstream candidate without collapsing distinct defects.
-            if not is_explicit_shard_finding and inc.get("_articles_explicit", True):
-                matched = _pick_article_match(
-                    entries,
-                    inc,
-                    lambda existing: deep_eligible(existing)
-                    and inc["lean_file"] in existing["lean_files"],
+        # A shard excluded its own proof. Never use an article or file match
+        # to give the remaining proof the same owner's decision.
+        if matched is None and not inc.get("_residual"):
+            def compatible(existing: dict[str, Any]) -> bool:
+                return deep_eligible(existing) and _topics_compatible_for_merge(
+                    existing["source_channels"][0], existing["topic_class"],
+                    "deep_semantics_exposed", inc["topic_class"],
+                    existing.get("_raw_kind", ""), inc["raw_kind"],
                 )
-            # Same (law, article) + compatible topic class (only when articles are explicitly scoped, not a broad module header)
+
+            matched = _pick_article_match(
+                entries, inc, lambda existing: compatible(existing) and inc["lean_file"] in existing["lean_files"],
+            )
             if matched is None:
                 matched = _pick_article_match(
-                    entries,
-                    inc,
-                    lambda existing: deep_eligible(existing)
-                    and not (
-                        existing["source_ids"]
-                        and existing["source_ids"][0]["id"] == "98879a7ec5f6"
-                    )
-                    and _topics_compatible_for_merge(
-                        existing["source_channels"][0],
-                        existing["topic_class"],
-                        "deep_semantics_exposed",
-                        inc["topic_class"],
-                        existing.get("_raw_kind", ""),
-                        inc["raw_kind"],
-                    ),
+                    entries, inc, lambda existing: compatible(existing) and existing["primary_id"] != "98879a7ec5f6",
                 )
-        target_entry = add_source(inc, matched)
-        if is_explicit_shard_finding:
-            target_entry["_has_explicit_shard_finding"] = True
-            if inc.get("legacy_ids"):
-                prev_leg = list(target_entry.get("legacy_ids") or [])
-                target_entry["legacy_ids"] = list(dict.fromkeys([*prev_leg, *inc["legacy_ids"]]))
+        add_source(inc, matched)
         if matched is None:
             deep_exposed_new_unique += 1
 
@@ -3656,7 +3718,6 @@ def build_ledger(root: Path = ROOT, *, include_source_proofs: bool = False) -> d
     dept_rank = {d: i for i, d in enumerate(DEPARTMENT_ORDER)}
     for e in entries:
         e.pop("_raw_kind", None)
-        e.pop("_has_explicit_shard_finding", None)
         urls = _make_review_urls(e["department"], e["citation_zh"], e["primary_id"], e["review_bucket"])
         e.update(urls)
         e["lean_file_url"] = f"{GITHUB_BLOB}/{e['lean_file']}" if e["lean_file"] else ""

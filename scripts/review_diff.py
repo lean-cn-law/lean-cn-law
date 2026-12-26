@@ -105,6 +105,7 @@ _FIELDS = {
     "theorems": ("全部关联定理（集合）", "All linked theorems (set)"),
     "sources": ("来源通道与编号", "Source channels and IDs"), "files": ("关联文件", "Linked files"),
     "aliases": ("别名编号", "Alias IDs"), "changes": ("材料修订与重开记录", "Revision and reopening records"),
+    "legacy_ids": ("一对一迁移的旧编号", "Former IDs from one-to-one migrations"),
     "type": ("类型摘要指纹", "Type digest fingerprint"), "value": ("定义值摘要指纹", "Value digest fingerprint"),
     "deps": ("直接依赖", "Direct dependencies"),
     "added": ("采集范围内新增", "Added within collected scope"),
