@@ -1,0 +1,1040 @@
+[
+  {
+    "law_id": "cn_04_043",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art9_transfer_bar_and_statutory_exception_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art9_transfer_bar_and_statutory_exception_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art9_transfer_bar_and_statutory_exception_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art9_transfer_bar_and_statutory_exception_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art10_government_supervision_duty_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art10_government_supervision_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art10_government_supervision_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art10_government_supervision_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art10_government_supervision_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art10_authority_activity_supervision_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art10_authority_activity_supervision_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art10_authority_activity_supervision_negated_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art10_authority_activity_supervision_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art10_authority_activity_supervision_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art12_settable_matters_discretion_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art12_settable_matters_discretion_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art12_settable_matters_discretion_negated_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art12_settable_matters_discretion_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art12_settable_matters_discretion_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art13_alternatives_to_licensing_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art13_alternatives_to_licensing_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art13_alternatives_to_licensing_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art14_law_and_regulation_authority_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art14_law_and_regulation_authority_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art14_law_and_regulation_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art14_law_and_regulation_authority_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art14_state_council_decision_authority_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art14_state_council_decision_authority_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art14_state_council_decision_authority_negated_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art14_state_council_decision_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art14_state_council_decision_authority_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art14_state_council_follow_up_duty_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art14_state_council_follow_up_duty_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art14_state_council_follow_up_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art14_state_council_follow_up_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art15_local_regulation_authority_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art15_local_regulation_authority_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art15_local_regulation_authority_negated_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art15_local_regulation_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art15_local_regulation_authority_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art15_provisional_rule_authority_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art15_provisional_rule_authority_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art15_provisional_rule_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art15_provisional_rule_authority_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art15_provisional_renewal_duty_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art15_provisional_renewal_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art15_provisional_renewal_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art15_provisional_renewal_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art15_provisional_renewal_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art15_uniform_qualification_and_registration_bars_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art15_uniform_qualification_and_registration_bars_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art15_uniform_qualification_and_registration_bars_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art15_uniform_qualification_and_registration_bars_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art15_regional_restriction_bars_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art15_regional_restriction_bars_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art15_regional_restriction_bars_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art15_regional_restriction_bars_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art16_admin_regulation_specifics_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art16_admin_regulation_specifics_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art16_admin_regulation_specifics_negated_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art16_admin_regulation_specifics_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art16_admin_regulation_specifics_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art16_local_regulation_specifics_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art16_local_regulation_specifics_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art16_local_regulation_specifics_negated_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art16_local_regulation_specifics_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art16_local_regulation_specifics_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art16_rule_specifics_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art16_rule_specifics_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art16_rule_specifics_negated_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art16_rule_specifics_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art16_rule_specifics_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art16_no_additional_license_or_conditions_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art16_no_additional_license_or_conditions_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art16_no_additional_license_or_conditions_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art16_no_additional_license_or_conditions_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art17_other_normative_documents_bar_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art17_other_normative_documents_bar_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art17_other_normative_documents_bar_negated_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art17_other_normative_documents_bar_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art17_other_normative_documents_bar_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art18_required_setting_elements_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art18_required_setting_elements_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art18_required_setting_elements_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art19_drafting_hearing_and_explanation_duty_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art19_drafting_hearing_and_explanation_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art19_drafting_hearing_and_explanation_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art19_drafting_hearing_and_explanation_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art19_drafting_hearing_and_explanation_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art20_setting_evaluation_and_amendment_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art20_setting_evaluation_and_amendment_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art20_setting_evaluation_and_amendment_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art20_setting_evaluation_and_amendment_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art20_implementation_evaluation_right_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art20_implementation_evaluation_right_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art20_implementation_evaluation_right_negated_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art20_implementation_evaluation_right_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art20_implementation_evaluation_right_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art20_public_suggestion_right_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art20_public_suggestion_right_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art20_public_suggestion_right_negated_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art20_public_suggestion_right_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art20_public_suggestion_right_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art21_suspend_license_by_state_council_approval_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art21_suspend_license_by_state_council_approval_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art21_suspend_license_by_state_council_approval_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art21_suspend_license_by_state_council_approval_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art22_authority_within_statutory_power_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art22_authority_within_statutory_power_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art22_authority_within_statutory_power_negated_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art22_authority_within_statutory_power_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art22_authority_within_statutory_power_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art23_authorized_organization_implementation_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art23_authorized_organization_implementation_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art23_authorized_organization_implementation_negated_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art23_authorized_organization_implementation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art23_authorized_organization_implementation_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art23_authorized_org_agency_rules_referral_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art23_authorized_org_agency_rules_referral_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art23_authorized_org_agency_rules_referral_negated_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art23_authorized_org_agency_rules_referral_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art23_authorized_org_agency_rules_referral_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art24_delegation_authorization_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art24_delegation_authorization_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art24_delegation_authorization_negated_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art24_delegation_authorization_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art24_delegation_authorization_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art24_delegation_publicity_and_supervision_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art24_delegation_publicity_and_supervision_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art24_delegation_publicity_and_supervision_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art24_delegation_publicity_and_supervision_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art24_delegatee_name_and_no_further_delegation_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art24_delegatee_name_and_no_further_delegation_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art24_delegatee_name_and_no_further_delegation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art24_delegatee_name_and_no_further_delegation_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art25_concentrated_licensing_authority_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art25_concentrated_licensing_authority_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art25_concentrated_licensing_authority_negated_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art25_concentrated_licensing_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art25_concentrated_licensing_authority_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "26",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art26_single_intake_and_joint_handling_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "26",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art26_single_intake_and_joint_handling_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "26",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art26_single_intake_and_joint_handling_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "26",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art26_single_intake_and_joint_handling_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "27",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art27_improper_requirements_and_staff_bars_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "27",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art27_improper_requirements_and_staff_bars_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "27",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art27_improper_requirements_and_staff_bars_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "27",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art27_improper_requirements_and_staff_bars_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art28_technical_organization_liability_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art28_technical_organization_liability_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art28_technical_organization_liability_negated_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art28_technical_organization_liability_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art28_technical_organization_liability_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art29_application_duty_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art29_application_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art29_application_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art29_application_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art29_application_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art29_form_text_provision_and_irrelevance_bar_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art29_form_text_provision_and_irrelevance_bar_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art29_form_text_provision_and_irrelevance_bar_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art29_form_text_provision_and_irrelevance_bar_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art29_agent_and_application_channels_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art29_agent_and_application_channels_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art29_agent_and_application_channels_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art29_agent_and_application_channels_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "30",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art30_publicity_and_explanation_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "30",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art30_publicity_and_explanation_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "30",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art30_publicity_and_explanation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "30",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art30_publicity_and_explanation_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "31",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art31_truthful_submission_and_technology_bars_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "31",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art31_truthful_submission_and_technology_bars_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "31",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SettingAndImplementation.art31_truthful_submission_and_technology_bars_provision_article"
+  }
+]
