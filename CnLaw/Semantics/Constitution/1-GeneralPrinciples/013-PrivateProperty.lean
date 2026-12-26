@@ -329,17 +329,15 @@ formalized_article article13
         | ADV "并" =>
             model compensationFollows := FactStatus.and =>
               { explanation := "补偿职责跟随有权且实际实行的同一种措施；权力本身不使补偿职责成立。" }
-        | VERB  -- AI 层级原文：动词短语｜给予补偿
+        | VERB as compensationAction  -- AI 层级原文：动词短语｜给予补偿
           | VERB "给予" =>
               model grant : ObjectId := ⟨"cn.constitution.art13.grantCompensation"⟩ =>
                 { explanation := "在已实行的一支上产生给予补偿的职责，不表示已支付。" }
-          | NOUN "补偿" =>
+          | NOUN "补偿" .obj =>
               model compensation : ObjectId := ⟨"cn.constitution.art13.compensation"⟩ =>
                 { explanation := "补偿附随于实际依法实行的那一支，不限于征用。" }
       , { description := "补偿附随于依法实行征收或征用，不限于后者；权力成立不表示措施已经实施。",
           formalization := fun node =>
-            model compensationAction : (PropertyAttribution ObjectId ObjectId) :=
-              ⟨acquirePrivateProperty.compensation, acquirePrivateProperty.grant⟩ =>
             model acquisitionFor :=
               (fun inScope actor classify condition authorized exercised =>
                 RelationClaims.actionConclusions acquirePrivateProperty.acquisitionModes
@@ -499,6 +497,17 @@ private def removeRightsMarker (tree : ClauseTree ReviewTypeBinding) : ClauseTre
     let bad := removeRightsMarker tree
     (bad.components.map (·.text)) == (tree.components.map (·.text)) &&
     (protectInheritance.retainedSource.evaluate e bad).isNone
+
+#guard acquirePrivateProperty.compensationAction.predicate == some acquirePrivateProperty.grant &&
+  acquirePrivateProperty.compensationAction.membersAt? .obj == some [acquirePrivateProperty.compensation]
+#guard
+  let tree := acquirePrivateProperty.syntax
+  let altered : ClauseTree ReviewTypeBinding := tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``acquirePrivateProperty.compensation then node.withDependency .iobj else node
+  tree.components.map (·.text) == altered.components.map (·.text) &&
+    !(altered.predicateFrameFor? ``acquirePrivateProperty.compensationAction).any
+      (fun frame => frame.membersAt? .obj == some [acquirePrivateProperty.compensation])
 
 private def acquisitions (authorized exercised : ObjectId → FactStatus) :=
   acquirePrivateProperty.acquisitionFor .established acquirePrivateProperty.state

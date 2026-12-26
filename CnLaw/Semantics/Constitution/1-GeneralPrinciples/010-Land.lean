@@ -430,21 +430,15 @@ formalized_article article10
       | ADP .adjunction condition legalBasis  -- AI 层级原文：介词短语·修饰｜依照法律的规定
         | ADP "依照",
             { explanation := "查明适用的法律及该项规定对所问使用权转让的约束，不以土地权属事实替代。", value := .term transferLandUse.legalBasis }
-        | NOUN  -- AI 层级原文：名词短语｜法律的规定
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜法律的
+        | NOUN as transferBasisCharacter  -- AI 层级原文：名词短语｜法律的规定
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜法律的
             | NOUN "法律" =>
                 model transferLaw : ObjectId := ⟨"cn.constitution.art10.applicableLandUseTransferLaw"⟩ =>
                   { explanation := "指对使用权转让适用的法源，不以已有使用权代替。" }
-            | PART "的" =>
-                model provisionOf : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
-                  (fun law provision => ⟨provision, law⟩) =>
-                  { explanation := "规定须出自该项适用法律。" }
+            | PART "的" .case, { explanation := "规定须出自该项适用法律。" }
           | NOUN "规定" =>
               model legalBasis : ObjectId := ⟨"cn.constitution.art10.landUseTransferLegalBasis"⟩ =>
                 { explanation := "对使用权转让适用的法律依据，不能用存在使用权代替。" }
-          , { formalization := fun node =>
-                model transferBasisCharacter : (PropertyAttribution ObjectId ObjectId) :=
-                  (transferLandUse.provisionOf transferLandUse.transferLaw transferLandUse.legalBasis) => node }
       | VERB "转让" =>
           model action : ObjectId := ⟨"cn.constitution.art10.transferLandUseRight"⟩ =>
             { explanation := "区别于前句对土地本身的非法转让。" }
@@ -881,7 +875,22 @@ private def hasCompensationAction (edition : Edition) : Bool :=
 #guard transferLandUse.landUseCharacter.subject == transferLandUse.landUse
 #guard transferLandUse.landUseCharacter.property.1 == urbanLand.land
 #guard transferLandUse.landUse != urbanLand.land
-#guard transferLandUse.transferBasisCharacter.subject == transferLandUse.legalBasis
+#guard transferLandUse.transferBasisCharacter.head == transferLandUse.legalBasis &&
+  (transferLandUse.transferBasisCharacter.modifierAt? .nmod).any
+    (fun binding => binding.value == transferLandUse.transferLaw)
+#guard Observation.ProvisionReference.operands transferLandUse.transferBasisCharacter ==
+  some (transferLandUse.transferLaw, transferLandUse.legalBasis)
+#guard
+  let tree := transferLandUse.syntax
+  let altered : ClauseTree ReviewTypeBinding := tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .nmod && node.children.any
+      (fun child => child.value.cat.fields.contains ``transferLandUse.transferLaw)
+      then node.withDependency .amod else node
+  tree.components.map (·.text) == altered.components.map (·.text) &&
+    !(altered.nominalFrameFor? ``transferLandUse.transferBasisCharacter).any
+      (fun frame => (frame.modifierAt? .nmod).any
+        (fun binding => binding.value == transferLandUse.transferLaw))
 
 private def transferWithSource (object law provision : CnLaw.Objects.ObjectId)
     (effect : Organization.FactStatus) :=
