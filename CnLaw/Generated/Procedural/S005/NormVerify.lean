@@ -3,6 +3,7 @@
 import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Procedural.Maritime.Injunction
 import CnLaw.Semantics.Procedural.Maritime.MaritimeEligibility
+import CnLaw.Semantics.Procedural.Maritime.SecurityAmount
 import CnLaw.Semantics.Procedural.Maritime.ShipArrest
 import CnLawNational.N.Procedural.S005
 import CnLawNational.S.Procedural.S005
@@ -71,6 +72,16 @@ def NormSemanticsPilot.snapshot_cn_09_005 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_09_005","1999-12-25",58,0,"2","利害关系人对海事强制令提出异议，海事法院经审查，认为理由成立的，应当裁定撤销海事强制令。"],"owners":["CnLaw.Semantics.Procedural.Maritime.Injunction"],"spans":[[0,43]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_09_005","1999-12-25",60,0,"1","海事请求人申请海事强制令错误的，应当赔偿被请求人或者利害关系人因此所遭受的损失。"],"owners":["CnLaw.Semantics.Procedural.Maritime.Injunction"],"spans":[[0,39]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_09_005","1999-12-25",76,0,"1","海事请求人要求被请求人就海事请求保全提供担保的数额，应当与其债权数额相当，但不得超过被保全的财产价值。"],"owners":["CnLaw.Semantics.Procedural.Maritime.SecurityAmount"],"spans":[[0,50]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_09_005","1999-12-25",76,0,"2","具体数额由海事法院决定。"],"owners":["CnLaw.Semantics.Procedural.Maritime.SecurityAmount"],"spans":[[0,11]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_09_005","1999-12-25",76,0,"2","海事请求人提供担保的数额，应当相当于因其申请可能给被请求人造成的损失。"],"owners":["CnLaw.Semantics.Procedural.Maritime.SecurityAmount"],"spans":[[0,34]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_09_005","1999-12-25",77,0,"1","担保提供后，提供担保的人有正当理由的，可以向海事法院申请减少、变更或者取消该担保。"],"owners":["CnLaw.Semantics.Procedural.Maritime.SecurityAmount"],"spans":[[0,40]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_09_005","1999-12-25",78,0,"1","海事请求人请求担保的数额过高，造成被请求人损失的，应当承担赔偿责任。"],"owners":["CnLaw.Semantics.Procedural.Maritime.SecurityAmount"],"spans":[[0,33]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_09_005","1999-12-25",86,0,"1","船舶检验、估价应当由国家授权或者其他具有专业资格的机构或者个人承担。"],"owners":["CnLaw.Semantics.Procedural.Maritime.MaritimeEligibility"],"spans":[[0,33]],"unmappedClauses":[]}
 
@@ -172,6 +183,46 @@ def NormSemanticsPilot.snapshot_cn_09_005 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.MaritimeEligibility.art86UndertakingClause
     CnLaw.Semantics.MaritimeEligibility.art86UndertakingProjection
+    NormSemanticsPilot.snapshot_cn_09_005)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Procedural.Maritime.SecurityAmount","key":["cn_09_005","1999-12-25",76,0,"2","海事请求人提供担保的数额，应当相当于因其申请可能给被请求人造成的损失。","List CnLaw.Semantics.Maritime.SecurityAmount.SecurityClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Maritime.SecurityAmount.lossClause
+    CnLaw.Semantics.Maritime.SecurityAmount.lossProjection
+    NormSemanticsPilot.snapshot_cn_09_005)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Procedural.Maritime.SecurityAmount","key":["cn_09_005","1999-12-25",76,0,"1","海事请求人要求被请求人就海事请求保全提供担保的数额，应当与其债权数额相当，但不得超过被保全的财产价值。","List CnLaw.Semantics.Maritime.SecurityAmount.SecurityClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Maritime.SecurityAmount.demandClause
+    CnLaw.Semantics.Maritime.SecurityAmount.demandProjection
+    NormSemanticsPilot.snapshot_cn_09_005)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Procedural.Maritime.SecurityAmount","key":["cn_09_005","1999-12-25",78,0,"1","海事请求人请求担保的数额过高，造成被请求人损失的，应当承担赔偿责任。","List CnLaw.Semantics.Maritime.SecurityAmount.SecurityClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Maritime.SecurityAmount.damagesClause
+    CnLaw.Semantics.Maritime.SecurityAmount.damagesProjection
+    NormSemanticsPilot.snapshot_cn_09_005)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Procedural.Maritime.SecurityAmount","key":["cn_09_005","1999-12-25",77,0,"1","担保提供后，提供担保的人有正当理由的，可以向海事法院申请减少、变更或者取消该担保。","List CnLaw.Semantics.Maritime.SecurityAmount.SecurityClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Maritime.SecurityAmount.adjustmentClause
+    CnLaw.Semantics.Maritime.SecurityAmount.adjustmentProjection
+    NormSemanticsPilot.snapshot_cn_09_005)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Procedural.Maritime.SecurityAmount","key":["cn_09_005","1999-12-25",76,0,"2","具体数额由海事法院决定。","List CnLaw.Semantics.Maritime.SecurityAmount.SecurityClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Maritime.SecurityAmount.courtClause
+    CnLaw.Semantics.Maritime.SecurityAmount.courtProjection
     NormSemanticsPilot.snapshot_cn_09_005)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Procedural.Maritime.ShipArrest","key":["cn_09_005","1999-12-25",23,0,"1","有下列情形之一的，海事法院可以扣押当事船舶：","List CnLaw.Semantics.Maritime.ShipArrest.ShipArrestNormClause","enumeration"]}
