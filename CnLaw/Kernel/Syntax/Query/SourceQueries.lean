@@ -1095,6 +1095,21 @@ private def ClauseTree.predicateExtentFrames? (tree : ClauseTree Component)
       let some (part : ClauseTree Component) := tree.subtreeAt extent | none
       let some (localPath, node) := (ClauseTree.predicateProjectionLayers part).getLast? | none
       let group := extent * localPath
+      -- An explicit clause link supplies two actual clause occurrences.
+      -- Contrast is not itself a positive conjunct or a condition.
+      if let some (.contrast, some support, some focus) := node.value.cat.link then
+        guard (support != focus)
+        let some supporting := node.children[support]? | none
+        let some focal := node.children[focus]? | none
+        guard ([some .S, some (.lex .VERB)].contains supporting.value.cat.linguistic &&
+          [some .S, some (.lex .VERB)].contains focal.value.cat.linguistic)
+        guard (node.children.zipIdx.all fun (child, index) =>
+          index == support || index == focus ||
+            (child.children.isEmpty && child.value.cat.payloads.isEmpty && child.value.cat.fields.isEmpty &&
+              [some (.lex .CCONJ), some (.lex .PUNCT)].contains child.value.cat.linguistic))
+        let left ← readAt fuel (group * ⟨[support]⟩) false
+        let right ← readAt fuel (group * ⟨[focus]⟩) false
+        return if support < focus then left ++ right else right ++ left
       let view ← (ClauseTree.layout node).tree? ((ClauseTree.components node).map (·.text))
       match Tree.coordinationLayout? view with
       | none =>

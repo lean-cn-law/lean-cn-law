@@ -194,6 +194,9 @@ structure GovernedClause (Action Detail : Type) where
   /-- Actual native frames for this grant; compatibility projections do not
   make an argument's order or printed spelling its grammatical role. -/
   sourceFrames : List SourcePredicateFrame := []
+  /-- Independently typed contradictory restrictions connected by the
+  actual clause link, not another affirmative grant or a condition. -/
+  restrictions : List (RoseTree (SelectedNode Detail)) := []
 
 /-- Read a single coordinated object phrase with shared initial modifiers.
 Only explicit distributive readings justify applying the modifiers separately.
@@ -240,7 +243,7 @@ def NumberedAuthority.simpleGrant? [DecidableEq Mode] [DecidableEq Verb] [Decida
   guard (authority.mode = mode)
   let [address] := authority.items.filterMap fun (address, item) => do
     let .governed [clause] := item | none
-    guard clause.conditions.isEmpty
+    guard (clause.conditions.isEmpty && clause.restrictions.isEmpty)
     guard (clause.actionScope.values.all (·.binding.isNone))
     let [action] := clause.actions | none
     let [value] := clause.target.values.filterMap (·.binding) | none
@@ -374,6 +377,18 @@ private def selectedScope (part : RoseTree (SelectedNode SourcePayloadBinding))
           (children.zipIdx.filterMap fun (child, index) => child (path * ⟨[index]⟩)))
   project root
 
+/-- Identify the two actual endpoints of a contrast link within this
+numbered item. An unrelated clause with the same words cannot supply a
+restriction, and mere contrast does not assert a prohibition. -/
+private def ClauseTree.contrastEndpointsAt (tree : ClauseTree Component) (itemPath : GornAddress) :
+    List (GornAddress × GornAddress) :=
+  match tree.subtreeAt itemPath with
+  | none => []
+  | some item => item.positionedSubtrees.filterMap fun (localPath, node) => do
+    let some (.contrast, some supporting, some focal) := node.value.cat.link | none
+    guard (supporting != focal && supporting < node.children.length && focal < node.children.length)
+    return (itemPath * localPath * ⟨[supporting]⟩, itemPath * localPath * ⟨[focal]⟩)
+
 /-- Assemble the existing governed-clause model using native argument paths,
 not a split at the position of a manually distinguished verb. -/
 private def ClauseTree.governedFrames? (tree : ClauseTree Component)
@@ -392,9 +407,24 @@ private def ClauseTree.governedFrames? (tree : ClauseTree Component)
   -- form one clause; distinct occurrences never merge by ObjectId.
   let key := fun (frame : SourcePredicateFrame) =>
     (frame.source, frame.arguments.map (fun argument => (argument.role, argument.source)))
-  let groups := (frames.map key).eraseDups
+  let affirmative := frames.filter (fun frame => frame.modality?.isNone || frame.modality? == some .power)
+  let restrictive := frames.filter (fun frame => frame.modality? == some .prohibition)
+  guard (!affirmative.isEmpty && affirmative.length + restrictive.length == frames.length)
+  let groups := (affirmative.map key).eraseDups
+  let links := tree.contrastEndpointsAt itemPath
+  -- Resolve only the opposite actual endpoint. Do not interpret general
+  -- contrast as a restriction or duplicate it across multiple grants.
+  let assigned ← restrictive.mapM fun frame => do
+    let [(restricted, restriction)] := links.filterMap fun (left, right) =>
+      if sourceContains left frame.source then some (right, left)
+      else if sourceContains right frame.source then some (left, right) else none | none
+    let [group] := groups.filter (fun group => sourceContains restricted group.1) | none
+    return (group, restriction, frame)
   let projections ← groups.mapM fun group => do
-    let localFrames := frames.filter (fun frame => key frame == group)
+    let localFrames := affirmative.filter (fun frame => key frame == group)
+    let restrictions := assigned.filter (fun entry => entry.1 == group)
+    let restrictionPaths := (restrictions.map (·.2.1)).eraseDups
+    let restrictionTrees ← restrictionPaths.mapM (selectedAt? itemPath selected)
     let some first := localFrames.head? | none
     let headPaths := localFrames.map (·.headSource)
     let targets := (first.arguments.filter SourceArgumentBinding.governedTarget).map (·.source)
@@ -411,14 +441,15 @@ private def ClauseTree.governedFrames? (tree : ClauseTree Component)
     let headParent : GornAddress := ⟨first.headSource.toList.dropLast⟩
     guard (headPaths.all (sourceContains headParent))
     let headTree ← selectedAt? itemPath selected headParent
-    let actionScope ← selectedScope headTree headParent (targets ++ scopes) headPaths
+    let actionScope ← selectedScope headTree headParent (targets ++ scopes ++ restrictionPaths) headPaths
     let clauseActions ← localFrames.mapM (·.predicate)
     -- Every interpreted source occurrence must be consumed by a head,
     -- target, actual shared scope or local lexical scope. An unmarked
     -- neighboring payload may not disappear under this projection.
-    let coverage := headParent :: targets ++ scopes
+    let coverage := headParent :: targets ++ scopes ++ restrictionPaths
     let clause : GovernedClause CnLaw.Objects.ObjectId SourcePayloadBinding :=
-      ⟨scopeTrees, clauseActions, actionScope, .node {} targetTrees, localFrames⟩
+      ⟨scopeTrees, clauseActions, actionScope, .node {} targetTrees,
+        localFrames ++ restrictions.map (·.2.2), restrictionTrees⟩
     return (clause, coverage)
   let sourceBindings := selected.positionedSubtrees.filterMap fun (path, node) =>
     if node.value.binding.isSome then some (itemPath * path) else none

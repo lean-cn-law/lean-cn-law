@@ -219,8 +219,8 @@ private def editions : List Edition :=
   let operations := model.expected.items.flatMap fun (_, item) => match item with
     | .governed clauses => clauses.flatMap (·.actions)
     | .openClause _ _ => []
-  ([⟨⟨"cn.action.chooseCabinetNominee"⟩⟩, ⟨⟨"cn.action.decideAwards"⟩⟩, ⟨⟨"cn.action.decideSpecialPardon"⟩⟩, ⟨⟨"cn.action.decideStateOfWar"⟩⟩,
-    ⟨⟨"cn.action.decideMobilization"⟩⟩, ⟨⟨"cn.action.decideEmergencyStatus"⟩⟩] : List (ClauseKey `action)).all operations.contains
+  ([⟨"cn.action.chooseCabinetNominee"⟩, ⟨"cn.action.decideAwards"⟩, ⟨"cn.action.decideSpecialPardon"⟩, ⟨"cn.action.decideStateOfWar"⟩,
+    ⟨"cn.action.decideMobilization"⟩, ⟨"cn.action.decideEmergencyStatus"⟩] : List ObjectId).all operations.contains
 private def event : ObjectId := ⟨"event"⟩
 private def document : ObjectId := ⟨"document"⟩
 private def decision : ObjectId := ⟨"decision"⟩

@@ -156,11 +156,22 @@ formalized_article nativeAuthorityArticle retained_from .enacted2020 source 4 wh
         | VERB source 4 "1[1].1"
           | PUNCT "a)"
           | VERB
-            | VERB "approve" => model approveFirst : ObjectId := ⟨"example.approve"⟩ => { explanation := "" }
-            | NOUN .obj
-              | NOUN "first" => model targetFirst : ObjectId := ⟨"example.first"⟩ => { explanation := "" }
-              | CCONJ "and"
-              | NOUN "additional" .conj => model additionalTarget : ObjectId := ⟨"example.additional"⟩ => { explanation := "" }
+            | VERB .contrast
+              | VERB "perform" .compound
+                , { explanation := "Grammatical support without an independent action." }
+              | VERB
+                | VERB "approve" => model approveFirst : ObjectId := ⟨"example.approve"⟩ => { explanation := "" }
+              | NOUN .obj
+                | NOUN "first" => model targetFirst : ObjectId := ⟨"example.first"⟩ => { explanation := "" }
+                | CCONJ "and"
+                | NOUN "additional" .conj => model additionalTarget : ObjectId := ⟨"example.additional"⟩ => { explanation := "" }
+            | PUNCT ","
+            | CCONJ "but"
+              , { explanation := "A contrasting independent restriction." }
+            | VERB
+              | AUX "must not" .aux => model restrictApproval : CnLaw.NKind := .prohibition => { explanation := "" }
+              | VERB "violate" => model violate : ObjectId := ⟨"example.violate"⟩ => { explanation := "" }
+              | NOUN "principle" .obj => model principle : ObjectId := ⟨"example.principle"⟩ => { explanation := "" }
           | CCONJ "and"
           | VERB .conj
             | NOUN "second" .obj => model targetSecond : ObjectId := ⟨"example.second"⟩ => { explanation := "" }
@@ -188,6 +199,10 @@ formalized_article nativeAuthorityArticle retained_from .enacted2020 source 4 wh
     third.actions == [⟨"example.amend"⟩] &&
     (third.target.values.filterMap (fun n => n.binding.bind (·.identity))) == [⟨"example.law"⟩] &&
     third.sourceFrames.any (fun f => f.arguments.any (fun a => a.role == .obl)) &&
+    first.restrictions.length == 1 && second.restrictions.isEmpty && third.restrictions.isEmpty &&
+    first.sourceFrames.any (fun f => f.modality? == some .prohibition &&
+      f.predicate == some ⟨"example.violate"⟩) &&
+    first.conditions.isEmpty &&
     basis == ⟨"example.remainder"⟩
   | _ => false
 
@@ -204,6 +219,20 @@ formalized_article nativeAuthorityArticle retained_from .enacted2020 source 4 wh
   (ClauseTree.numberedGovernedItems? (mutate `targetSecond .obl) query.value).isNone &&
   (ClauseTree.numberedGovernedItems? (mutate `enumeration .amod) query.value).isNone &&
   (ClauseTree.numberedGovernedItems? (mutate `themeLaw .obj) query.value).isNone
+
+-- The typed prohibition is not enough to manufacture its scope: the
+-- contrast linking endpoints must remain the actual distinct clauses.
+#guard (nativeAuthority.items.queryAt .enacted2020).any fun query =>
+  let change := fun (f : Option Nat → Option Nat → Option (Clause.Linking × Option Nat × Option Nat)) =>
+    RoseTree.map (fun label => match label with
+      | .phrase cat kind =>
+        let link := match cat.link with
+          | some (.contrast, support, focus) => f support focus
+          | other => other
+        .phrase { cat with link } kind
+      | other => other) query.tree
+  (ClauseTree.numberedGovernedItems? (change (fun _ _ => none)) query.value).isNone &&
+  (ClauseTree.numberedGovernedItems? (change (fun support _ => some (.contrast, support, support))) query.value).isNone
 
 -- Even if a target still has another bound member, the native frame
 -- requires every actual member and the exact typed occurrence.

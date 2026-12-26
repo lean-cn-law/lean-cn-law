@@ -397,7 +397,11 @@ def directSeparator (parent : Option IndentedParentRelation)
 named reference, preserving its existing anchor and its own source token. -/
 def inheritParentRelation (parent : Option IndentedParentRelation)
     (line : TSyntax `articleIndentedLine) (owner : Syntax := .missing)
-    (separator : Bool := false) : MacroM (TSyntax `articleIndentedLine) := do
+    (separator : Bool := false) (linkedConnector : Bool := false) : MacroM (TSyntax `articleIndentedLine) := do
+  -- A connective between verified clause-link endpoints is grammar-only,
+  -- not a nominal/coordination model and not a named parent's projection.
+  let parent := if linkedConnector then some (.grammatical none) else parent
+  let separator := separator && !linkedConnector
   -- A reviewed particle inherits a named adjunct. An adposition can
   -- share its projection only with an explicitly linked verb.
   let projectedMarker := fun (pos : Name) => match parent with
@@ -407,13 +411,13 @@ def inheritParentRelation (parent : Option IndentedParentRelation)
   -- Reuse the explicit parent expansion, including its source and facets.
   let line ← match line with
     | `(articleIndentedLine| | $tag:ident $text:str) => do
-      if separator || directGrammarMarker owner tag.getId then
+      if separator || linkedConnector || directGrammarMarker owner tag.getId then
         `(articleIndentedLine| | $tag $text [])
       else pure line
     | `(articleIndentedLine| | $tag:ident $text:str , $review:term) => do
       let `({ $fields:structInstField,* }) := review | pure line
       if hasWordReviewValue fields.getElems then pure line
-      else if separator || directGrammarMarker owner tag.getId || projectedMarker tag.getId then
+      else if separator || linkedConnector || directGrammarMarker owner tag.getId || projectedMarker tag.getId then
         `(articleIndentedLine| | $tag $text [] , $review)
       else if tag.getId == `CCONJ then
         Macro.throwErrorAt tag "expected a direct conjunct for the coordinator"
@@ -906,7 +910,7 @@ def clauseEndpoints (children : TSyntaxArray `articleIndentedLine) :
     if eligible then predicates := predicates.push i
     for mark in c.raw[2].getArgs do
       let id := mark[1]
-      if [`conditional, `purpose].contains id.getId then
+      if [`conditional, `purpose, `contrast].contains id.getId then
         unless eligible do Macro.throwErrorAt id "expected a supporting clause or predicate"
         roles := roles.push (id, i)
   if roles.isEmpty then return none
@@ -1556,9 +1560,16 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
     let `({ $fields:structInstField,* }) := annotation |
       Macro.throwErrorAt annotation "expected named review fields"
     let pos := mkIdentFrom tag (`UD.UPOS ++ tag.getId)
-    let tree ← `(ClauseTree.writtenTokenUsing $pos $text (fun spelling =>
-      ClauseTree.word ({ text := spelling, category := "", $fields,* } :
-        CnLaw.LegalModel.SourceComponent CnLaw.LegalModel.ReviewTypeBinding)))
+    -- A review alone describes the actual written token. It need not
+    -- fabricate an independent model for a grammar-marked source.
+    let tree ← if hasWordReviewValue fields.getElems then
+      `(ClauseTree.writtenTokenUsing $pos $text (fun spelling =>
+        ClauseTree.word ({ text := spelling, category := "", $fields,* } :
+          CnLaw.LegalModel.SourceComponent CnLaw.LegalModel.ReviewTypeBinding)))
+      else
+        `(ClauseTree.writtenTokenUsing $pos $text (fun spelling =>
+          ClauseTree.word ({ text := spelling, category := "", value := .fromSyntax, $fields,* } :
+            CnLaw.LegalModel.SourceComponent CnLaw.LegalModel.ReviewTypeBinding)))
     let tree ← lowerDependency tree relation
     plain `(labelledTree| ($tree))
   | `(articleIndentedLine| | $tag:ident $text:str $[. $relation:ident]?
@@ -1602,7 +1613,7 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
   | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $exports:articlePhraseExport* $[($name:ident := $relation:term)]? $children:articleIndentedLine* $[, $review:term]?) => do
     let endpoints ← clauseEndpoints children
     let linkedPremise := supporting && marks.any (·.getId == `conditional)
-    let marks := if supporting then marks.filter (fun m => !([`conditional, `purpose].contains m.getId)) else marks
+    let marks := if supporting then marks.filter (fun m => !([`conditional, `purpose, `contrast].contains m.getId)) else marks
     let (modes, marks) := marks.partition (fun m => [`not, `all, `any].contains m.getId)
     let negate := modes[0]?.any (·.getId == `not)
     let operation := if negate then modes.extract 1 modes.size else modes
@@ -1747,8 +1758,11 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
         let members := mkIdentFrom id (mapping ++ id.getId)
         return ← lowerLineWithEvidence (← `(articleIndentedLine| | $pos $text ,
           { explanation := "连接本短语内按原文顺序列举的成员。", value := .term $members })) mapping
+      let linkedConnector := endpoints.any (fun (_, supporting, focal) =>
+        [`CCONJ, `SCONJ].contains child.raw[1].getId &&
+          min supporting focal < index && index < max supporting focal)
       lowerLineWithEvidence (← inheritParentRelation parent child line.raw
-          (directSeparator parent children index)) mapping (parent :: ancestors) (path.num index)
+          (directSeparator parent children index) linkedConnector) mapping (parent :: ancestors) (path.num index)
         (governed.isSome && (directPhraseRelation child).isSome) (endpoints.any (·.2.1 == index))
         (if ownInput.isSome || nested[index]! then #[] else if inputs.isEmpty then selections[index]! else inputs) scopes[index]! (scopes.any Option.isSome)
         (predicate || grouped || unary || endpoints.any (fun (role, support, _) =>
