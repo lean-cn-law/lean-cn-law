@@ -142,7 +142,7 @@ theorem cn02038_art4_undetermined_and_pre_effective_boundaries (c : Art4Temporal
 
 @[legal_model] def foreignRelationsEffectiveYmdModel : LegalModel (Ymd → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 45, "1"⟩,
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 45, "1"⟩,
      "本法自2023年7月1日起施行。"⟩
     "以公历 Ymd 精确刻画《对外关系法》2023年7月1日施行起点，便于与其余三部公布即施行法律作精确公历序对照。"
     "本绑定仅用于四法跨法时间窗口对照，不重复登记第45条覆盖分片。"
