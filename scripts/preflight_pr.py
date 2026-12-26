@@ -63,6 +63,7 @@ _FACT_THREE_VALUED_PROOF_RE = re.compile(
     r"|eq_iff_established_and_negated|eq_undetermined_iff"
 )
 _LEGAL_MODEL_RE = re.compile(r"@\[[^\]]*\blegal_model\b[^\]]*\]")
+_LEGAL_SOURCE_RE = re.compile(r"@\[(?:[^\]]*?,)?\s*legal_source\s*(?:,|\])")
 _LEGAL_AUX_RE = re.compile(r"@\[[^\]]*\blegal_auxiliary\b[^\]]*\]")
 _YUAN_PARAM_RE = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*(?:Yuan|yuan)\b")
 
@@ -88,7 +89,12 @@ def is_normverify_input_path(rel: str) -> bool:
 
 
 def parse_norm_verify_report_diagnostics(output: str) -> list[str]:
-    """Extract actionable NormVerify report diagnostics so authors fail-fast before pushing."""
+    """Extract actionable NormVerify report diagnostics so authors fail-fast before pushing.
+
+    Advisory `TEXT COVERAGE` rows explicitly tagged `(not a legal completeness verdict)`
+    with `unmapped clauses=0` report models without enumeration-term lists (e.g. FactStatus
+    rules) and are non-blocking informational output in CI; do not escalate them to FAIL.
+    """
     issues: list[str] = []
     for raw_line in output.splitlines():
         line = raw_line.strip()
@@ -99,6 +105,11 @@ def parse_norm_verify_report_diagnostics(output: str) -> list[str]:
             continue
         if m.group(1) is not None and m.group(2) is not None:
             if int(m.group(1)) >= int(m.group(2)):
+                continue
+        body_line = line[2:] if line.startswith("- ") else line
+        if body_line.startswith("TEXT COVERAGE ") and "(not a legal completeness verdict)" in body_line:
+            um = re.search(r"\bunmapped clauses=(\d+)", body_line)
+            if um and int(um.group(1)) == 0:
                 continue
         issues.append(line[:220])
     return issues
@@ -297,6 +308,17 @@ def scan_static_pitfalls(root: Path, all_paths: list[str]) -> CheckResult:
                 f"{rel}: found {aux_count} `@[legal_auxiliary]` declarations and 0 `@[legal_model]` declarations "
                 "(do not use `@[legal_auxiliary]` to bypass LegalModel source binding)."
             )
+
+        # B2 checks declaration presence only. Source binding is verified separately.
+        if "legal_source" in text:
+            masked = mutation.mask_lean_source(text, referent_docs={})
+            if _LEGAL_SOURCE_RE.search(masked) and not any(
+                decl.kind == "theorem" for decl in mutation.parse_declarations(text, masked)
+            ):
+                errors.append(
+                    f"{rel}: contains `@[legal_source]` but no top-level theorem. "
+                    "Add a theorem or move pure source data to a generated module."
+                )
 
         # C. Detect integer-Yuan arithmetic instead of integer-Fen.
         if _YUAN_PARAM_RE.search(text) and "Fen" not in text and "fen" not in text:
@@ -788,6 +810,31 @@ def run_preflight(
         )
     else:
         results.append(CheckResult("semantics_conformance", "SKIP", "No committed CnLaw/Semantics/*.lean changes"))
+
+    committed_lean_sources = [
+        p for p in changes["committed"]
+        if p.endswith(".lean") and p.startswith(("CnLaw/", "CnLawNormVerify/"))
+    ]
+    if committed_lean_sources:
+        rc_sq, sq_out = _run_subprocess(
+            [py, "scripts/verification/audit_source_quotes.py", "--check-new", "--base", base_sha], root
+        )
+        sq_items = [
+            ln[:220] for ln in sq_out.splitlines()
+            if ln.startswith("[new-quote-mismatch]") or ln.startswith("[source-error]")
+        ]
+        results.append(
+            CheckResult(
+                "source_quote_fidelity",
+                "PASS" if rc_sq == 0 else "FAIL",
+                "No newly introduced non-verbatim SourceText quotations vs base corpus"
+                if rc_sq == 0
+                else f"New non-verbatim quotation(s) or source resolution failure (exit {rc_sq})",
+                sq_items[:12],
+            )
+        )
+    else:
+        results.append(CheckResult("source_quote_fidelity", "SKIP", "No committed CnLaw/CnLawNormVerify .lean changes"))
 
     if committed_nv_inputs:
         nv_rc = 0

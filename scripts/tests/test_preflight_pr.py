@@ -142,6 +142,57 @@ class StaticPitfallScannerTests(unittest.TestCase):
             )
             self.assertEqual(res.status, "PASS", res.items)
 
+    def test_legal_source_requires_top_level_theorem(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            lean = root / "CnLaw/Semantics/Social/Demo/SourceOnly.lean"
+            lean.parent.mkdir(parents=True, exist_ok=True)
+            rel = "CnLaw/Semantics/Social/Demo/SourceOnly.lean"
+            lean.write_text(
+                '@[legal_source] def demoSource : LawSource.SourceText := by sorry\n',
+                encoding="utf-8",
+                newline="\n",
+            )
+            res = preflight_pr.scan_static_pitfalls(root, [rel])
+            self.assertEqual(res.status, "FAIL")
+            self.assertTrue(any("@[legal_source]" in item for item in res.items))
+
+            lean.write_text(
+                '@[legal_source] def demoSource : LawSource.SourceText := by sorry\n'
+                'theorem demo_check : True := True.intro\n',
+                encoding="utf-8",
+                newline="\n",
+            )
+            res = preflight_pr.scan_static_pitfalls(root, [rel])
+            self.assertNotEqual(res.status, "FAIL", res.items)
+
+    def test_legal_source_ignores_inactive_declarations(self) -> None:
+        source = "@[legal_source] def src := 1\n"
+        proof = "theorem ok : True := True.intro\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            rel = "CnLaw/Semantics/Social/Demo.lean"
+            lean = root / rel
+            lean.parent.mkdir(parents=True)
+            for code, expected in [
+                (source + "/- TODO:\n" + proof + "-/\n", "FAIL"),
+                (source + "/- outer /- nested -/\n" + proof + "-/\n", "FAIL"),
+                (source + 'def s := r#"\n' + proof + '"#\n', "FAIL"),
+                (source + "-- " + proof, "FAIL"),
+                (source + 'def s := "note\n' + proof + '"\n', "FAIL"),
+                (source + "def theoremLike := 2\n", "FAIL"),
+                ("/- outer /- nested -/\n" + source + "-/\n", "PASS"),
+                ("-- " + source, "PASS"),
+                ('def s := "@[legal_source] def fake := 1"\n', "PASS"),
+                ("@[legal_source, inline]\ndef src := 1\n", "FAIL"),
+                ("@[inline] @[legal_source]\ndef src := 1\n@[simp] private " + proof, "PASS"),
+                (source + "/- example -/ " + proof, "PASS"),
+            ]:
+                with self.subTest(code=code):
+                    lean.write_text(code, encoding="utf-8", newline="\n")
+                    result = preflight_pr.scan_static_pitfalls(root, [rel])
+                    self.assertEqual(result.status, expected, result.items)
+
     def test_legal_auxiliary_bypass_fails_static_scan(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -255,6 +306,65 @@ class PreflightOrchestrationTests(unittest.TestCase):
             self.assertEqual(check.status, "WARN")
             self.assertIn("outcome", check.items[0])
 
+    def test_source_quote_fidelity_check_pass_fail_and_skip(self) -> None:
+        base_changes = {
+            "mapping": [],
+            "committed": ["CnLaw/Semantics/Social/Demo/Rule.lean"],
+            "uncommitted": [],
+            "all": ["CnLaw/Semantics/Social/Demo/Rule.lean"],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            lean = root / "CnLaw/Semantics/Social/Demo/Rule.lean"
+            lean.parent.mkdir(parents=True, exist_ok=True)
+            lean.write_text("@[legal_model] def ok : Nat := 1\n", encoding="utf-8", newline="\n")
+
+            for rc, out, expected_status in (
+                (0, "Offline source-quote check ... new quote-mismatch=0\n", "PASS"),
+                (1, "[new-quote-mismatch] ×1 Demo 第1条 1：引文未见于所引本条现行原文（错句…）\n", "FAIL"),
+                (2, "[source-error] cn_02_043 固定语料未能通过解析/哈希校验（fail-closed）：sha256 mismatch\n", "FAIL"),
+            ):
+                seen_cmds: list[list[str]] = []
+
+                def fake_run(cmd: list[str], cwd: Path, _rc: int = rc, _out: str = out) -> tuple[int, str]:
+                    seen_cmds.append(cmd)
+                    if "audit_source_quotes.py" in " ".join(cmd):
+                        return _rc, _out
+                    if "--json-out" in cmd:
+                        self.write_mutation(cmd, [])
+                    return 0, "survived=0\n"
+
+                with (
+                    patch.object(preflight_pr, "resolve_base_sha", return_value="b" * 40),
+                    patch.object(preflight_pr, "collect_git_changes", return_value=base_changes),
+                    patch.object(preflight_pr, "_run_subprocess", side_effect=fake_run),
+                ):
+                    _, results = preflight_pr.run_preflight(root, "origin/main", fast=True)
+                sq_calls = [c for c in seen_cmds if "audit_source_quotes.py" in " ".join(c)]
+                self.assertEqual(len(sq_calls), 1)
+                self.assertIn("--check-new", sq_calls[0])
+                self.assertEqual(sq_calls[0][-2:], ["--base", "b" * 40])
+                check = next(r for r in results if r.name == "source_quote_fidelity")
+                self.assertEqual(check.status, expected_status)
+                if expected_status == "FAIL":
+                    self.assertTrue(
+                        check.items
+                        and (check.items[0].startswith("[new-quote-mismatch]") or check.items[0].startswith("[source-error]"))
+                    )
+
+            non_lean_changes = dict(base_changes, committed=["docs/ROADMAP.md"], all=["docs/ROADMAP.md"])
+            with (
+                patch.object(preflight_pr, "resolve_base_sha", return_value="b" * 40),
+                patch.object(preflight_pr, "collect_git_changes", return_value=non_lean_changes),
+                patch.object(preflight_pr, "_run_subprocess") as sub,
+            ):
+                sub.return_value = (0, "")
+                _, results = preflight_pr.run_preflight(root, "origin/main", fast=True)
+            sq_check = next(r for r in results if r.name == "source_quote_fidelity")
+            self.assertEqual(sq_check.status, "SKIP")
+            for call_args in sub.call_args_list:
+                self.assertNotIn("audit_source_quotes.py", " ".join(call_args.args[0]))
+
     def test_run_preflight_fast_chains_all_expected_checks(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -293,9 +403,95 @@ class PreflightOrchestrationTests(unittest.TestCase):
             self.assertTrue(any("check_anti_false_negative.py --check-topic --base" in c for c in joined_cmds))
             self.assertTrue(any("theorem_map_build.py --check-topic --base" in c for c in joined_cmds))
             self.assertTrue(any("check_semantics_conformance.py --base" in c for c in joined_cmds))
+            self.assertTrue(any(f"build_norm_verify.py --check --base {'a' * 40}" in c for c in joined_cmds))
             self.assertTrue(any("build_norm_verify.py --required-base" in c for c in joined_cmds))
             self.assertTrue(any("scripts.tests.test_human_readability" in c for c in joined_cmds))
             self.assertTrue(any("semantic_mutation_check.py --file CnLaw/Semantics/Social/Demo/Rule.lean" in c for c in joined_cmds))
+
+    def test_norm_verify_triggers_on_shard_registration_and_generated_leaf_with_base(self) -> None:
+        base_sha = "b" * 40
+        for rel in (
+            "scripts/norm_verify_registrations/cn_04_004.json",
+            "CnLaw/Generated/Administrative/S004/NormVerify.lean",
+        ):
+            with self.subTest(changed_path=rel), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                target = root / rel
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text("{}\n" if rel.endswith(".json") else "-- @norm-verify-advisory\n", encoding="utf-8", newline="\n")
+                seen_cmds: list[list[str]] = []
+
+                def fake_run(cmd: list[str], cwd: Path) -> tuple[int, str]:
+                    seen_cmds.append(cmd)
+                    return 0, ""
+
+                with (
+                    patch.object(preflight_pr, "resolve_base_sha", return_value=base_sha),
+                    patch.object(
+                        preflight_pr,
+                        "collect_git_changes",
+                        return_value={
+                            "mapping": [],
+                            "committed": [rel],
+                            "uncommitted": [],
+                            "all": [rel],
+                        },
+                    ),
+                    patch.object(preflight_pr, "_run_subprocess", side_effect=fake_run),
+                ):
+                    code, results = preflight_pr.run_preflight(root, "origin/main", fast=True)
+
+                self.assertEqual(code, 0, results)
+                statuses = {r.name: r.status for r in results}
+                self.assertEqual(statuses["semantics_conformance"], "SKIP")
+                self.assertEqual(statuses["norm_verify"], "PASS")
+                joined_cmds = [" ".join(c) for c in seen_cmds]
+                self.assertTrue(
+                    any(f"build_norm_verify.py --check --base {base_sha}" in c for c in joined_cmds),
+                    joined_cmds,
+                )
+                self.assertTrue(
+                    any(f"build_norm_verify.py --required-base {base_sha}" in c for c in joined_cmds),
+                    joined_cmds,
+                )
+                self.assertTrue(
+                    any(f"build_norm_verify.py --require-complete-base {base_sha}" in c for c in joined_cmds),
+                    joined_cmds,
+                )
+
+    def test_unrelated_doc_change_skips_norm_verify(self) -> None:
+        base_sha = "c" * 40
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            doc = root / "docs/notes.md"
+            doc.parent.mkdir(parents=True, exist_ok=True)
+            doc.write_text("# Notes\n", encoding="utf-8", newline="\n")
+            seen_cmds: list[list[str]] = []
+
+            def fake_run(cmd: list[str], cwd: Path) -> tuple[int, str]:
+                seen_cmds.append(cmd)
+                return 0, ""
+
+            with (
+                patch.object(preflight_pr, "resolve_base_sha", return_value=base_sha),
+                patch.object(
+                    preflight_pr,
+                    "collect_git_changes",
+                    return_value={
+                        "mapping": [],
+                        "committed": ["docs/notes.md"],
+                        "uncommitted": [],
+                        "all": ["docs/notes.md"],
+                    },
+                ),
+                patch.object(preflight_pr, "_run_subprocess", side_effect=fake_run),
+            ):
+                code, results = preflight_pr.run_preflight(root, "origin/main", fast=True)
+
+            self.assertEqual(code, 0, results)
+            statuses = {r.name: r.status for r in results}
+            self.assertEqual(statuses["norm_verify"], "SKIP")
+            self.assertFalse(any("build_norm_verify.py" in " ".join(c) for c in seen_cmds))
 
     def test_pr_receipt_current_prose_and_examples(self) -> None:
         receipt = dict(version="merge-base-files-v1", base="a" * 40, head="b" * 40,

@@ -1,15 +1,16 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 
 /-!
-# 《中华人民共和国台湾同胞投资保护法》第2条第2款、第4条
+# 《中华人民共和国台湾同胞投资保护法》第2条、第4条
 
-2019-12-28 第二次修正，2020-01-01 起施行的文本。
+2019-12-28 第二次修正（权威版别 `2019-12-28`），2020-01-01 起施行的文本。
 官方文本：http://www.npc.gov.cn/npc/c2/c30834/201912/t20191231_304364.html
 
-本模块只核验两件事：
+本模块核验两项核心制度：
 
-1. 第2条第2款所称“台湾同胞投资”的投资者来源地与投资目的地；
+1. 第2条所称“台湾同胞投资”的法律适用与兜底转致（第1款）以及投资者来源地与投资目的地范围（第2款）；
 2. 第4条对国有化、征收与征用的文字结构。
 
 第4条前句把“国有化”和“征收”并列禁止，分号后的例外只写“征收”。
@@ -30,7 +31,7 @@ open CnLaw.Organization
 /-! ## 一、第2条第2款：投资者来源地与投资目的地 -/
 
 @[legal_source] def art2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_018", "2020-01-01", 2, "2"⟩
+  provision := ⟨.registered "cn_05_018", "2019-12-28", .ordinary 2, "2"⟩
   quotation := "本法所称台湾同胞投资是指台湾地区的公司、企业、其他经济组织或者个人作为投资者在其他省、自治区和直辖市投资。"
 
 /-- 只区分对本条定义有意义的来源地与目的地。具体主体资格与投资形式另核。 -/
@@ -103,7 +104,7 @@ theorem unresolved_origin_pending :
 /-! ## 二、第4条：国有化、征收与征用的文字结构 -/
 
 @[legal_source] def art4 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_018", "2020-01-01", 4, "1"⟩
+  provision := ⟨.registered "cn_05_018", "2019-12-28", .ordinary 4, "1"⟩
   quotation := "国家对台湾同胞投资者的投资不实行国有化和征收；在特殊情况下，根据社会公共利益的需要，对台湾同胞投资者的投资可以依照法律程序实行征收，并给予相应的补偿。"
 
 /-- 两种竞争读法。功能读法只改变国有化是否进入例外，不改变征收的四项门槛。 -/
@@ -320,5 +321,116 @@ example : permitted .literal .expropriation
 example : permitted .literal .expropriation
     ({ fullFacts with timelyCompensation := .negated, fairReasonableCompensation := .negated }) =
       .established := by decide
+
+/-! ## 三、第2条第1款：本法适用与国家其他有关法律、行政法规转致 -/
+
+/-- 第2条第1款输出：直接适用本法与本法未规定时依其他法律、行政法规执行。 -/
+@[legal_model] structure Art2p1ApplicationResult where
+  thisLawApplies : FactStatus
+  otherNationalLawApplies : FactStatus
+  deriving DecidableEq, Repr
+
+/-- 依第2条第1款判定台湾同胞投资的法律适用：属本法范围时适用本法；本法未规定且国家其他有关法律、行政法规对台湾同胞投资有规定时依照该规定执行。 -/
+@[legal_model] def art2p1EvaluateApplication
+    (i : Investment)
+    (coveredByThisLaw
+     otherLawHasProvision : FactStatus) : Art2p1ApplicationResult :=
+  let scope := inScope i
+  { thisLawApplies := scope
+    otherNationalLawApplies :=
+      scope.and ((coveredByThisLaw.not).and otherLawHasProvision) }
+
+@[legal_model] def art2p1ApplicationModel :
+    LegalModel (Investment → FactStatus → FactStatus → Art2p1ApplicationResult) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_05_018", "2019-12-28", .ordinary 2, "1"⟩,
+     "台湾同胞投资适用本法；本法未规定的，国家其他有关法律、行政法规对台湾同胞投资有规定的，依照该规定执行。"⟩
+    "台湾同胞投资适用本法；本法未规定的事项，若国家其他有关法律、行政法规对台湾同胞投资有规定的，依照该规定执行。"
+    "具体其他法律、行政法规的条款定位及比照适用规则（如实施细则第5条）须另核。"
+    (methods := [.literal, .systematic])
+    (supporting := [⟨art2, .relatedProvision, "第2条第2款界定本法所称台湾同胞投资范围。"⟩])
+    art2p1EvaluateApplication
+
+/-- 第2条第1款全称双输出三态刻画。 -/
+theorem art2p1_application_iff (i : Investment) (c o : FactStatus) :
+    ((art2p1EvaluateApplication i c o).thisLawApplies = .established ↔ inScope i = .established) ∧
+    ((art2p1EvaluateApplication i c o).thisLawApplies = .negated ↔ inScope i = .negated) ∧
+    ((art2p1EvaluateApplication i c o).otherNationalLawApplies = .established ↔
+      inScope i = .established ∧ c = .negated ∧ o = .established) ∧
+    ((art2p1EvaluateApplication i c o).otherNationalLawApplies = .negated ↔
+      inScope i = .negated ∨ c = .established ∨ o = .negated) := by
+  simp only [art2p1EvaluateApplication]
+  cases h : inScope i <;> cases c <;> cases o <;> simp [FactStatus.and, FactStatus.not]
+
+/-! ## 四、NormVerify 类型化规范投影（第2条、第4条） -/
+
+/-- 第2条与第4条规范句及术语限定前缀枚举。 -/
+@[legal_model, legal_non_action] inductive ExpropriationNormClause where
+  | art2p1ApplicableLaw
+  | art2p2StatutoryPrefix
+  | art2p2Definition
+  | art4ExpropriationImmunity
+  deriving DecidableEq, Repr
+
+@[legal_model] def art2p1NormScope : LegalModel (List ExpropriationNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_05_018", "2019-12-28", .ordinary 2, "1"⟩,
+     "台湾同胞投资适用本法；本法未规定的，国家其他有关法律、行政法规对台湾同胞投资有规定的，依照该规定执行。"⟩
+    "第2条第1款确立台湾同胞投资适用本法及未规定事项转致其他法律、行政法规。"
+    "对应 `CnLawNational.N.Economic.S018.i_1[0]`。"
+    [.art2p1ApplicableLaw]
+
+@[legal_model] def art2p1NormMap : LegalModel.EnumerationMapping art2p1NormScope :=
+  art2p1NormScope.mapSingleExplicit
+    "台湾同胞投资适用本法；本法未规定的，国家其他有关法律、行政法规对台湾同胞投资有规定的，依照该规定执行"
+    [.art2p1ApplicableLaw]
+
+@[norm_projection] def art2p1NormProj : LegalModel.EnumerationProjection art2p1NormScope :=
+  art2p1NormMap.statement .purpose "台湾同胞投资"
+    (territorialScope := some "台湾同胞投资")
+    (decode := art2p1NormMap.decodeExact
+      "适用本法；本法未规定的，依照国家其他有关法律、行政法规对台湾同胞投资的规定执行"
+      "台湾同胞投资适用本法；本法未规定的，国家其他有关法律、行政法规对台湾同胞投资有规定的，依照该规定执行")
+
+@[legal_model] def art2p2PrefixScope : LegalModel (List ExpropriationNormClause) :=
+  LegalModel.literal art2
+    "第2条第2款“本法所称”术语作用域限定前缀逐字映射（上游 `S018.i_2[0]` 结构字段未收录该作用域限定，不附加 `@[norm_projection]`）。"
+    "遵循法律术语相对性，不将上游遗漏的作用域前缀掩盖在投影映射中。"
+    [.art2p2StatutoryPrefix]
+
+@[legal_model] def art2p2PrefixMap : LegalModel.EnumerationMapping art2p2PrefixScope :=
+  art2p2PrefixScope.mapSingleExplicit "本法所称" [.art2p2StatutoryPrefix]
+
+@[legal_model] def art2p2NormScope : LegalModel (List ExpropriationNormClause) :=
+  LegalModel.literal art2
+    "第2条第2款台湾同胞投资定义主干（对应 `CnLawNational.N.Economic.S018.i_2[0]` 已抽取字段）。"
+    "“本法所称”由 `art2p2PrefixMap` 独立逐字映射，保持上游省略可见。"
+    [.art2p2Definition]
+
+@[legal_model] def art2p2NormMap : LegalModel.EnumerationMapping art2p2NormScope :=
+  art2p2NormScope.mapSingleExplicit
+    "台湾同胞投资是指台湾地区的公司、企业、其他经济组织或者个人作为投资者在其他省、自治区和直辖市投资"
+    [.art2p2Definition]
+
+@[norm_projection] def art2p2NormProj : LegalModel.EnumerationProjection art2p2NormScope :=
+  art2p2NormMap.statement .composition "台湾同胞投资"
+    (decode := art2p2NormMap.decodeWrapped "台湾同胞投资")
+
+@[legal_model] def art4NormScope : LegalModel (List ExpropriationNormClause) :=
+  LegalModel.literal art4
+    "第4条确立国家对台湾同胞投资者投资不实行国有化和征收之原则及特殊情况公共利益依法征收并予相应补偿例外。"
+    "对应 `CnLawNational.N.Economic.S018.i_5[0]`。"
+    [.art4ExpropriationImmunity]
+
+@[legal_model] def art4NormMap : LegalModel.EnumerationMapping art4NormScope :=
+  art4NormScope.mapSingleExplicit
+    "国家对台湾同胞投资者的投资不实行国有化和征收；在特殊情况下，根据社会公共利益的需要，对台湾同胞投资者的投资可以依照法律程序实行征收，并给予相应的补偿"
+    [.art4ExpropriationImmunity]
+
+@[norm_projection] def art4NormProj : LegalModel.EnumerationProjection art4NormScope :=
+  art4NormMap.statement .exemption "国家"
+    (exceptions := ["在特殊情况下，根据社会公共利益的需要，对台湾同胞投资者的投资可以依照法律程序实行征收，并给予相应的补偿"])
+    (decode := art4NormMap.decodeWrapped "国家"
+      "；在特殊情况下，根据社会公共利益的需要，对台湾同胞投资者的投资可以依照法律程序实行征收，并给予相应的补偿")
 
 end CnLaw.Semantics.Economic.CrossStraitInvestment.Expropriation

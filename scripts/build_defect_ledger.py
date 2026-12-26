@@ -969,6 +969,89 @@ def _index_source_anchors(source: str) -> tuple[list[tuple[int, str, int]], list
     return in_ed, reg_law, art_ord
 
 
+_DEEP_SEM_ENUM_CODE_RE = re.compile(
+    r"\s*(?:[，,、]\s*)?(?<![A-Za-z0-9_])(?:legislativeDefect|interpretiveGap|constructiveLeave|falsePositive)(?![A-Za-z0-9_])(?:\s*(?:线索|候选))?"
+)
+
+
+def _clean_unreviewed_enum_codes(text: str) -> str:
+    """Strip internal classification enum codes from scanner display text (never a legal label)."""
+    if not text:
+        return text or ""
+    cleaned = _DEEP_SEM_ENUM_CODE_RE.sub("", text)
+    cleaned = re.sub(r"（\s*[，,、;；]\s*", "（", cleaned)
+    cleaned = re.sub(r"\(\s*[，,、;；]\s*", "(", cleaned)
+    cleaned = re.sub(r"\s*[，,、;；]\s*）", "）", cleaned)
+    cleaned = re.sub(r"\s*[，,、;；]\s*\)", ")", cleaned)
+    cleaned = re.sub(r"\s*(?:（\s*）|\(\s*\))", "", cleaned)
+    cleaned = re.sub(r"\s+([：；。，）)])", r"\1", cleaned)
+    cleaned = re.sub(r"([（(])\s+", r"\1", cleaned)
+    cleaned = re.sub(r"[ \t]{2,}", " ", cleaned)
+    return cleaned.strip()
+
+
+def _verified_deep_semantics_quote(
+    root: Path,
+    law: str,
+    arts: list[int],
+    candidates: list[str],
+    *,
+    statutes_cache: dict[str, dict[str, Any]],
+    manifest_cache: list[dict[str, Any]] | None = None,
+    parsed_corpus_cache: dict[str, dict[str, str]],
+    official_cache: dict[tuple[str, tuple[int, ...]], tuple[str, ...]],
+) -> str:
+    """Return a candidate quote only when verbatim in a single verified article of the cited law/articles.
+
+    Never surface module-header shorthand, code-symbol joins, cross-article splices, or unrelated
+    law quotes as statutory text. Fails closed to "" when law/article anchors or verified corpus
+    files are unavailable.
+    """
+    if not candidates or not arts:
+        return ""
+    norm_law = normalize_law_name(law)
+    if not norm_law:
+        return ""
+    key = (law, tuple(arts))
+    if key not in official_cache:
+        lid = None
+        for cand_id, st in statutes_cache.items():
+            names = {
+                normalize_law_name(str(st.get("short_title") or "")),
+                normalize_law_name(str(st.get("title_zh") or "")),
+            } - {""}
+            if norm_law in names:
+                lid = cand_id
+                break
+        try:
+            res = extract_verified_article_texts(
+                root,
+                law_id=lid,
+                law=None if lid else law,
+                article_keys=[str(a) for a in arts],
+                statutes_cache=statutes_cache or None,
+                manifest_cache=manifest_cache,
+                parsed_corpus_cache=parsed_corpus_cache,
+            )
+            full_norms = tuple(
+                _norm_ws(str(t)) for t in (res.get("full_texts") or []) if _norm_ws(str(t))
+            )
+        except (FileNotFoundError, OSError):
+            full_norms = ()
+        official_cache[key] = full_norms
+    full_norms = official_cache[key]
+    if not full_norms:
+        return ""
+    max_source_len = max(len(fn) for fn in full_norms)
+    min_len = min(6, max_source_len) if max_source_len > 0 else 6
+    for cand in candidates:
+        c = (cand or "").strip()
+        c_norm = _norm_ws(c)
+        if c and len(c_norm) >= min_len and any(c_norm in fn for fn in full_norms):
+            return c
+    return ""
+
+
 def scan_deep_semantics_conflicts(root: Path = ROOT) -> list[dict[str, Any]]:
     """Deterministically scan CnLaw/Semantics/**/*.lean for exposed statutory conflict theorems.
 
@@ -982,12 +1065,20 @@ def scan_deep_semantics_conflicts(root: Path = ROOT) -> list[dict[str, Any]]:
     if not sem_root.is_dir():
         return []
 
-    try:
-        statutes_by_id = _statutes(root)
-    except Exception:
-        statutes_by_id = {}
 
     findings: list[dict[str, Any]] = []
+    try:
+        statutes_cache = _statutes(root)
+    except (FileNotFoundError, OSError):
+        statutes_cache = {}
+    manifest_cache: list[dict[str, Any]] | None = None
+    manifest_path = root / "corpus" / "manifest.json"
+    if manifest_path.is_file():
+        from corpus_manifest import load_corpus_manifest
+
+        manifest_cache = list(load_corpus_manifest(root).get("corpora", []))
+    parsed_corpus_cache: dict[str, dict[str, str]] = {}
+    official_cache: dict[tuple[str, tuple[int, ...]], tuple[str, ...]] = {}
     for path in sorted(sem_root.rglob("*.lean")):
         if sync_registry.is_advisory_norm_module(path):
             continue
@@ -1054,8 +1145,8 @@ def scan_deep_semantics_conflicts(root: Path = ROOT) -> list[dict[str, Any]]:
                     arts = [anchor_art]
                     explicit = True
                     gkey = f"art{anchor_art}_{tcls}"
-                if anchor_law_id and anchor_law_id in statutes_by_id:
-                    st = statutes_by_id[anchor_law_id]
+                if anchor_law_id and anchor_law_id in statutes_cache:
+                    st = statutes_cache[anchor_law_id]
                     if not law_for_thm:
                         law_for_thm = normalize_law_name(str(st.get("short_title") or ""))
                     dept_for_thm = str(st.get("department") or dept_for_thm)
@@ -1084,7 +1175,7 @@ def scan_deep_semantics_conflicts(root: Path = ROOT) -> list[dict[str, Any]]:
                     "lean_file": rel,
                     "theorems": [],
                     "docs": [],
-                    "quote": hdr_quote,
+                    "doc_quotes": [],
                     "has_disagree_on": False,
                 },
             )
@@ -1097,6 +1188,10 @@ def scan_deep_semantics_conflicts(root: Path = ROOT) -> list[dict[str, Any]]:
                 cleaned_doc = _clean_doc_text(doc)
                 if cleaned_doc and cleaned_doc not in grp["docs"]:
                     grp["docs"].append(cleaned_doc)
+                    for dq in re.findall(r"“([^”]{12,260})”", cleaned_doc):
+                        dq_clean = dq.strip()
+                        if dq_clean and dq_clean not in grp["doc_quotes"]:
+                            grp["doc_quotes"].append(dq_clean)
 
         # Keep existing source IDs for unambiguous groups, including singleton
         # findings referenced by past review records.
@@ -1113,7 +1208,19 @@ def scan_deep_semantics_conflicts(root: Path = ROOT) -> list[dict[str, Any]]:
                 if grp["has_disagree_on"]
                 else f"{citation_zh}存在形式化证成的规则冲突或数值边界问题。"
             )
-            summary_zh = grp["docs"][0] if grp["docs"] else default_summary
+            clean_docs = [_clean_unreviewed_enum_codes(d) for d in grp["docs"]]
+            clean_docs = [d for d in clean_docs if d]
+            summary_zh = clean_docs[0] if clean_docs else default_summary
+            quote_text = _verified_deep_semantics_quote(
+                root,
+                law,
+                arts_sorted,
+                [*grp["doc_quotes"], hdr_quote] if hdr_quote else grp["doc_quotes"],
+                statutes_cache=statutes_cache,
+                manifest_cache=manifest_cache,
+                parsed_corpus_cache=parsed_corpus_cache,
+                official_cache=official_cache,
+            )
             # Keep title crisp (<= 90 chars)
             title_zh = summary_zh.split("。")[0].strip()
             if len(title_zh) > 88:
@@ -1132,10 +1239,10 @@ def scan_deep_semantics_conflicts(root: Path = ROOT) -> list[dict[str, Any]]:
                     "raw_kind": grp["topic_class"],
                     "priority": "high",
                     "title_zh": title_zh,
-                    "summary_zh": " ".join(grp["docs"][:2]) if grp["docs"] else summary_zh,
+                    "summary_zh": " ".join(clean_docs[:2]) if clean_docs else summary_zh,
                     "summary_en": "",
                     "counterexample_zh": "",
-                    "quote": grp["quote"],
+                    "quote": quote_text,
                     "official_url": "",
                     "has_lean_proof": True,
                     "lean_file": rel,
@@ -1545,13 +1652,17 @@ def _parse_corpus_entry_articles(
     if kind == "per_article_dir":
         articles = parse_china_law_dir(cid, path, rel_root=root)
     elif kind in ("single_md", "enumerated_md"):
-        articles = parse_single_markdown(
-            cid,
-            path,
-            local_file,
-            source_bytes=verified[local_file],
-            enumerated=(kind == "enumerated_md"),
-        )
+        parser_name = str(entry.get("parser") or "").strip()
+        if parser_name in UNNUMBERED_PARSERS:
+            articles = UNNUMBERED_PARSERS[parser_name](cid, path, local_file)
+        else:
+            articles = parse_single_markdown(
+                cid,
+                path,
+                local_file,
+                source_bytes=verified[local_file],
+                enumerated=(kind == "enumerated_md"),
+            )
     elif kind in UNNUMBERED_PARSERS:
         articles = UNNUMBERED_PARSERS[kind](cid, path, local_file)
     else:
@@ -1648,15 +1759,38 @@ def extract_verified_article_texts(
                 raise ValueError(f"Invalid corpus source manifest: {nat_source_path}")
             if not source_rows:
                 raise ValueError(f"Empty corpus source manifest: {nat_source_path}")
+            corpus_root_resolved = (root / "corpus").resolve()
             for srow in source_rows:
-                cache_key = (
-                    f"nat_src:{nat_source_path.as_posix()}:"
-                    f"{srow.get('local_file') or srow.get('file')}{para_cache_suffix}"
+                raw_rel = srow.get("local_file") or srow.get("file")
+                if not isinstance(raw_rel, str) or not raw_rel.strip():
+                    raise ValueError(f"Corpus entry missing local_file/file path: {nat_source_path}")
+                rel_clean = raw_rel.strip()
+                if Path(rel_clean).is_absolute():
+                    raise ValueError(f"Corpus entry path must be relative: {rel_clean!r} ({nat_source_path})")
+                cand_path = (
+                    (root / rel_clean) if rel_clean.startswith("corpus/") else (nat_source_path.parent / rel_clean)
                 )
+                resolved = cand_path.resolve()
+                if not resolved.is_relative_to(corpus_root_resolved):
+                    raise ValueError(f"Corpus entry escapes corpus/ boundary: {rel_clean!r} ({nat_source_path})")
+                norm_rel = cand_path.relative_to(root).as_posix()
+                fmt = str(srow.get("format") or ("per_article_dir" if cand_path.is_dir() else "single_md"))
+                sha = str(
+                    srow.get("sha256")
+                    or (srow.get("directory_sha256") if fmt == "per_article_dir" else srow.get("body_sha256"))
+                    or ""
+                ).strip()
+                verify_entry = {
+                    **srow,
+                    "local_file": norm_rel,
+                    "format": fmt,
+                    "sha256": sha,
+                }
+                cache_key = f"nat_src:{nat_source_path.as_posix()}:{norm_rel}{para_cache_suffix}"
                 if parsed_corpus_cache is not None and cache_key in parsed_corpus_cache:
                     art_map = parsed_corpus_cache[cache_key]
                 else:
-                    art_map = _parse_corpus_entry_articles(root, srow, wanted_paras=wanted_para_set)
+                    art_map = _parse_corpus_entry_articles(root, verify_entry, wanted_paras=wanted_para_set)
                     if parsed_corpus_cache is not None:
                         parsed_corpus_cache[cache_key] = art_map
                 for k in wanted:
