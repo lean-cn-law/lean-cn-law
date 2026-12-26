@@ -1316,6 +1316,7 @@ def _load_normverify_article_breakdown(root: Path = ROOT) -> dict[str, int] | No
     upstream_blocked = 0
     lean_incomplete = 0
     source_unavailable = 0
+    other = 0
     for art in articles:
         status = art.get("status")
         if status == "complete":
@@ -1336,13 +1337,19 @@ def _load_normverify_article_breakdown(root: Path = ROOT) -> dict[str, int] | No
                 lean_incomplete += 1
         elif status == "sourceUnavailable":
             source_unavailable += 1
+        else:
+            other += 1
+    observed = len(articles)
+    if complete + upstream_blocked + lean_incomplete + source_unavailable + other != observed:
+        raise ValueError(f"NormVerify breakdown buckets do not sum to observed ({observed})")
     summary = payload.get("summary") if isinstance(payload.get("summary"), dict) else {}
     return {
         "complete": complete,
         "upstream_blocked": upstream_blocked,
         "lean_incomplete": lean_incomplete,
         "source_unavailable": source_unavailable,
-        "observed": len(articles),
+        "other": other,
+        "observed": observed,
         "total": int(summary.get("total", 0) or 0),
     }
 
@@ -1354,12 +1361,12 @@ def _compute_article_semantic_stats(coverage: dict) -> dict:
     en_to_zh = {en: zh for zh, en, _ in DEPT_SPECS}
     dept_cov: Counter[str] = Counter()
     dept_tot: Counter[str] = Counter()
-    for row in coverage.get("statutes", []):
-        if not isinstance(row, dict):
-            continue
-        dept_zh = en_to_zh.get(str(row.get("department_en", "")), "")
+    statutes = [row for row in coverage.get("statutes", []) if isinstance(row, dict)]
+    for row in statutes:
+        dept_en = str(row.get("department_en", ""))
+        dept_zh = en_to_zh.get(dept_en, "")
         if not dept_zh:
-            continue
+            raise ValueError(f"Unknown department_en in semantic_coverage: {dept_en!r}")
         dept_cov[dept_zh] += int(row.get("covered_article_count", 0) or 0)
         dept_tot[dept_zh] += int(row.get("live_article_count", 0) or 0)
     by_dept = {zh_name: (dept_cov[zh_name], dept_tot[zh_name]) for zh_name, _, _ in DEPT_SPECS}
@@ -1377,6 +1384,17 @@ def _compute_article_semantic_stats(coverage: dict) -> dict:
 
     covered_articles = int(coverage.get("covered_articles", len(theorems_by_article)) or 0)
     total_live_articles = int(coverage.get("total_live_articles", sum(dept_tot.values())) or 0)
+    if statutes:
+        dept_cov_sum = sum(dept_cov.values())
+        dept_tot_sum = sum(dept_tot.values())
+        if dept_cov_sum != covered_articles:
+            raise ValueError(
+                f"Per-department covered_articles sum ({dept_cov_sum}) != covered_articles ({covered_articles})"
+            )
+        if dept_tot_sum != total_live_articles:
+            raise ValueError(
+                f"Per-department live_article_count sum ({dept_tot_sum}) != total_live_articles ({total_live_articles})"
+            )
     if coverage.get("article_coverage_pct") is not None:
         article_coverage_pct = float(coverage["article_coverage_pct"])
     else:
@@ -1603,14 +1621,26 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
         nv_upstream = nv_breakdown["upstream_blocked"]
         nv_lean = nv_breakdown["lean_incomplete"]
         nv_unavail = nv_breakdown["source_unavailable"]
+        nv_other = int(nv_breakdown.get("other", 0) or 0)
         nv_observed = nv_breakdown["observed"]
-        nv_total = nv_breakdown.get("total") or int((m.get("norm_verify_article_coverage") or {}).get("total", 0) or 0)
+        nv_bucket_sum = nv_complete + nv_upstream + nv_lean + nv_unavail + nv_other
+        if nv_bucket_sum != nv_observed:
+            raise ValueError(
+                f"NormVerify breakdown buckets ({nv_bucket_sum}) do not sum to observed ({nv_observed})"
+            )
+        nv_total = nv_breakdown.get("total") or int((m.get("normverify_article_coverage") or {}).get("total", 0) or 0)
         issue_3934 = f"{GITHUB_REPO}/issues/3934"
         strict_ratio = f"{nv_complete:,} / {nv_total:,}" if nv_total else f"{nv_complete:,}"
         if zh:
+            other_summary_zh = " / 其他状态" if nv_other > 0 else ""
+            other_li_zh = (
+                f'<li><strong>其他状态</strong>：{nv_other:,} 条 — 其他核验中间状态。</li>'
+                if nv_other > 0
+                else ""
+            )
             normverify_breakdown_html = (
                 '<details class="reading-stats">'
-                f'<summary>查看已检视 {nv_observed:,} 组条文的分项拆解（完整通过 / 待上游补齐 / 待补全建模 / 待接入原文）</summary>'
+                f'<summary>查看已检视 {nv_observed:,} 组条文的分项拆解（完整通过 / 待上游补齐 / 待补全建模 / 待接入原文{other_summary_zh}）</summary>'
                 '<div class="editorial-note">'
                 f'<p>主进度条严格只计入完整通过项（{strict_ratio}），'
                 f'其余已检视条文按成因分账列明，绝不放宽核验标准：</p>'
@@ -1619,6 +1649,7 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
                 f'<li><strong>模型已完整映射、待上游规范库补齐</strong>：{nv_upstream:,} 条 — Lean 模型已覆盖全部实质原文且无漏映射或未校验记录，仅因上游规范抽取卡片截断或漏抽暂列部分通过，详见 <a href="{issue_3934}" target="_blank" rel="noopener">上游规范补齐议题 #3934 ↗</a>。</li>'
                 f'<li><strong>Lean 模型待补全</strong>：{nv_lean:,} 条 — 语义模型尚有未映射原文片段或待校验记录，需继续补全建模。</li>'
                 f'<li><strong>官方全文本待接入</strong>：{nv_unavail:,} 条 — 尚待接入可独立核验的官方全文本语料。</li>'
+                f'{other_li_zh}'
                 '</ul>'
                 '</div>'
                 '</details>'
@@ -1627,9 +1658,15 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
             def _en_articles(n: int) -> str:
                 return f"{n:,} {'article' if n == 1 else 'articles'}"
 
+            other_summary_en = " / other" if nv_other > 0 else ""
+            other_li_en = (
+                f'<li><strong>Other status</strong>: {_en_articles(nv_other)} — other verification statuses.</li>'
+                if nv_other > 0
+                else ""
+            )
             normverify_breakdown_html = (
                 '<details class="reading-stats">'
-                f'<summary>See breakdown of {nv_observed:,} checked article groups (full pass / upstream backfill / model incomplete / source pending)</summary>'
+                f'<summary>See breakdown of {nv_observed:,} checked article groups (full pass / upstream backfill / model incomplete / source pending{other_summary_en})</summary>'
                 '<div class="editorial-note">'
                 f'<p>The main progress figure strictly counts full-pass articles ({strict_ratio}); '
                 f'remaining checked groups are split by cause without relaxing verification criteria:</p>'
@@ -1638,6 +1675,7 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
                 f'<li><strong>Fully mapped in Lean, waiting on upstream card backfill</strong>: {_en_articles(nv_upstream)} — Lean models cover all substantive text with no unmapped spans or unchecked records, held back only by truncation or omissions in the upstream extracted statutory cards (tracked in <a href="{issue_3934}" target="_blank" rel="noopener">upstream extraction backfill issue #3934 ↗</a>).</li>'
                 f'<li><strong>Lean model incomplete</strong>: {_en_articles(nv_lean)} — semantic models still have unmapped text spans or unchecked records to complete.</li>'
                 f'<li><strong>Verified full text not yet onboarded</strong>: {_en_articles(nv_unavail)} — awaiting an independently verified full-text statutory corpus.</li>'
+                f'{other_li_en}'
                 '</ul>'
                 '</div>'
                 '</details>'
@@ -1814,10 +1852,10 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
             <div class="progress-ledger-label">法条级深度语义覆盖</div>
             <div class="progress-ledger-body">
               <div class="progress-ledger-meter">
-                <div class="progress-ledger-track" aria-hidden="true"><span class="progress-ledger-fill is-teal" style="width:{art_width:.2f}%"></span></div>
-                <span class="progress-ledger-pct">{art_pct:.2f}%（{art_cov:,} / {art_tot:,} 条）</span>
+                <div class="progress-ledger-track" aria-hidden="true"><span class="progress-ledger-fill is-teal" style="width:{art_width:.1f}%"></span></div>
+                <span class="progress-ledger-pct">{art_pct:.1f}%（{art_cov:,} / {art_tot:,} 条）</span>
               </div>
-              <p class="progress-ledger-detail">已登记 {art_cov:,} / {art_tot:,} 条现行全国法条的 Lean 4 语义模型（占现行全国法条 {art_pct:.2f}%），其中 {art_single:,} 条为单定理覆盖、{art_multi:,} 条为多定理深度覆盖；按条文去重独立统计，避免仅以定理总数衡量深度。</p>
+              <p class="progress-ledger-detail">已登记 {art_cov:,} / {art_tot:,} 条现行全国法条的 Lean 4 语义模型（占现行全国法条 {art_pct:.1f}%），其中 {art_single:,} 条为单定理覆盖、{art_multi:,} 条为多定理深度覆盖；按条文去重独立统计，避免仅以定理总数衡量深度。</p>
             </div>
           </div>
           <div class="progress-ledger-row">
@@ -1851,6 +1889,7 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
         {normverify_article_html}
         {normverify_breakdown_html}
         {coverage_table}
+        <p class="progress-ledger-detail">注：上表「条文」列为已编译规范库中的实质条文数（{p['baseline_articles_done']:,} 条），「法条级语义覆盖」分母为全国法律骨架目录中的全部现行条文节点数（{art_tot:,} 条）；两者细微差异来自个别无条号正文或空条文节点，各自独立计账。</p>
         {review_table}
         <p><strong>国务院行政法规</strong>　已检查 {admin_regs_n} / {admin_regs_n} 部，共 {admin_arts_n:,} 条，其中 {m['distinct_admin_reg_count']} 部收录在精证语料库。文本与引用核查发现 {admin_faults_n} 处线索，其中 {admin_proved_n} 项已附证明。<a href="{GITHUB_BLOB}/results/admin_regs/summary.json" target="_blank" rel="noopener">查看行政法规核查统计 ↗</a></p>
       </section>
@@ -2043,10 +2082,10 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
             <div class="progress-ledger-label">Article-level Semantic Coverage</div>
             <div class="progress-ledger-body">
               <div class="progress-ledger-meter">
-                <div class="progress-ledger-track" aria-hidden="true"><span class="progress-ledger-fill is-teal" style="width:{art_width:.2f}%"></span></div>
-                <span class="progress-ledger-pct">{art_pct:.2f}% ({art_cov:,} / {art_tot:,})</span>
+                <div class="progress-ledger-track" aria-hidden="true"><span class="progress-ledger-fill is-teal" style="width:{art_width:.1f}%"></span></div>
+                <span class="progress-ledger-pct">{art_pct:.1f}% ({art_cov:,} / {art_tot:,})</span>
               </div>
-              <p class="progress-ledger-detail">{art_cov:,} / {art_tot:,} active national articles have registered Lean 4 semantic models ({art_pct:.2f}%): {art_single:,} with a single registered theorem and {art_multi:,} with multiple theorems; counted per distinct article so theorem count alone does not inflate depth.</p>
+              <p class="progress-ledger-detail">{art_cov:,} / {art_tot:,} active national articles have registered Lean 4 semantic models ({art_pct:.1f}%): {art_single:,} with a single registered theorem and {art_multi:,} with multiple theorems; counted per distinct article so theorem count alone does not inflate depth.</p>
             </div>
           </div>
           <div class="progress-ledger-row">
@@ -2080,6 +2119,7 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
         {normverify_article_html}
         {normverify_breakdown_html}
         {coverage_table}
+        <p class="progress-ledger-detail">Note: the “Articles” column counts substantive articles compiled into the rule index ({p['baseline_articles_done']:,}), while the “Modeled articles” denominator counts all active article nodes in the national statute skeleton ({art_tot:,}); any small gap reflects unnumbered bodies or empty article nodes, tracked separately.</p>
         {review_table}
         <p><strong>State Council regulations</strong> · {admin_regs_n} / {admin_regs_n} regulations screened ({admin_arts_n:,} articles), {m['distinct_admin_reg_count']} listed in the core corpus. Text &amp; reference checks flagged {admin_faults_n} leads, including {admin_proved_n} with proofs. <a href="{GITHUB_BLOB}/results/admin_regs/summary.json" target="_blank" rel="noopener">Admin regs summary ↗</a></p>
       </section>

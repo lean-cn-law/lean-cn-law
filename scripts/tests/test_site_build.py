@@ -465,7 +465,7 @@ class DashboardMultiTierMetricsTests(unittest.TestCase):
             "ji_static": {"mirror_directories_total": 10, "live_jis_scanned": 8},
             "national_skeleton": {"totals": {"lean_files": 4, "public_theorems": 50}},
             "national_norms": {"totals": {"numeric_penalty_rules": 10}},
-            "norm_verify_article_coverage": {"covered": 12, "total": 20, "observed": 18, "available": True},
+            "normverify_article_coverage": {"covered": 12, "total": 20, "revision": "r1", "observedConclusions": 18},
         }
         pub = {
             "live_laws": 2,
@@ -573,6 +573,7 @@ class DashboardMultiTierMetricsTests(unittest.TestCase):
                     {"status": "partial", "material": 40, "mapped": 40, "uncheckedRecords": ["r1"]},
                     {"status": "partial", "material": 0, "mapped": 0},
                     {"status": "sourceUnavailable"},
+                    {"status": "unexpectedFutureStatus"},
                 ],
             }
             report_path.write_text(json.dumps(payload), encoding="utf-8")
@@ -584,10 +585,76 @@ class DashboardMultiTierMetricsTests(unittest.TestCase):
                     "upstream_blocked": 1,
                     "lean_incomplete": 7,
                     "source_unavailable": 1,
-                    "observed": 11,
+                    "other": 1,
+                    "observed": 12,
                     "total": 20,
                 },
             )
+            self.assertEqual(
+                got["complete"] + got["upstream_blocked"] + got["lean_incomplete"]
+                + got["source_unavailable"] + got["other"],
+                got["observed"],
+            )
+
+        # Live conclusions report closure check
+        live_nv = build_site._load_normverify_article_breakdown(ROOT)
+        if live_nv is not None:
+            self.assertEqual(
+                live_nv["complete"] + live_nv["upstream_blocked"] + live_nv["lean_incomplete"]
+                + live_nv["source_unavailable"] + live_nv["other"],
+                live_nv["observed"],
+            )
+
+    def test_normverify_fallback_uses_normverify_article_coverage_total_when_summary_missing(self):
+        nv_no_summary = {
+            "complete": 12,
+            "upstream_blocked": 3,
+            "lean_incomplete": 2,
+            "source_unavailable": 1,
+            "other": 1,
+            "observed": 19,
+            "total": 0,
+        }
+        data = self._mock_dashboard_data(confirmed=3, dismissed=1, pending=6, nv_breakdown=nv_no_summary)
+        data["metrics"]["normverify_article_coverage"]["total"] = 23249
+        zh_page = build_site.render_dashboard_page("zh", data=data)
+        en_page = build_site.render_dashboard_page("en", data=data)
+        self.assertIn("完整通过项（12 / 23,249）", zh_page)
+        self.assertIn("其他状态</strong>：1 条", zh_page)
+        self.assertIn("full-pass articles (12 / 23,249)", en_page)
+        self.assertIn("Other status</strong>: 1 article ", en_page)
+
+    def test_semantic_stats_fail_closed_on_unknown_department_or_mismatch(self):
+        bad_dept = {
+            "total_live_articles": 10,
+            "covered_articles": 2,
+            "statutes": [{"department_en": "UnknownDept", "live_article_count": 10, "covered_article_count": 2}],
+            "records": [],
+        }
+        with self.assertRaisesRegex(ValueError, "Unknown department_en"):
+            build_site._compute_article_semantic_stats(bad_dept)
+        mismatched_cov = {
+            "total_live_articles": 10,
+            "covered_articles": 5,
+            "statutes": [{"department_en": "Constitution", "live_article_count": 10, "covered_article_count": 2}],
+            "records": [],
+        }
+        with self.assertRaisesRegex(ValueError, "covered_articles"):
+            build_site._compute_article_semantic_stats(mismatched_cov)
+        mismatched_tot = {
+            "total_live_articles": 99,
+            "covered_articles": 2,
+            "statutes": [{"department_en": "Constitution", "live_article_count": 10, "covered_article_count": 2}],
+            "records": [],
+        }
+        with self.assertRaisesRegex(ValueError, "live_article_count"):
+            build_site._compute_article_semantic_stats(mismatched_tot)
+        bad_nv = {
+            "complete": 1, "upstream_blocked": 0, "lean_incomplete": 0,
+            "source_unavailable": 0, "other": 0, "observed": 99, "total": 20,
+        }
+        with self.assertRaisesRegex(ValueError, "do not sum"):
+            build_site.render_dashboard_page("zh", data=self._mock_dashboard_data(nv_breakdown=bad_nv))
 
     def test_dashboard_renders_article_coverage_normverify_split_and_dual_review_metrics(self):
         nv = {
@@ -610,6 +677,9 @@ class DashboardMultiTierMetricsTests(unittest.TestCase):
         self.assertIn("确认 3 / 已复核 4，排除误报 1 项", zh_page)
         self.assertIn("https://github.com/lean-cn-law/lean-cn-law/issues/3934", zh_page)
         self.assertIn("完整通过</strong>：12 条", zh_page)
+        self.assertIn("已编译规范库中的实质条文数（20 条）", zh_page)
+        self.assertIn("全国法律骨架目录中的全部现行条文节点数（20 条）", zh_page)
+        self.assertIn("15.0%（3 / 20 条）", zh_page)
         self.assertIn("模型已完整映射、待上游规范库补齐</strong>：3 条", zh_page)
         self.assertIn("Lean 模型待补全</strong>：2 条", zh_page)
         self.assertIn("官方全文本待接入</strong>：1 条", zh_page)
@@ -635,6 +705,9 @@ class DashboardMultiTierMetricsTests(unittest.TestCase):
         self.assertIn("machine-finding confirmation rate 75.0% (3 confirmed / 4 reviewed, 1 dismissed as false positives)", en_page)
         self.assertIn("https://github.com/lean-cn-law/lean-cn-law/issues/3934", en_page)
         self.assertIn("Full pass</strong>: 12 articles", en_page)
+        self.assertIn("compiled into the rule index (20)", en_page)
+        self.assertIn("national statute skeleton (20)", en_page)
+        self.assertIn("15.0% (3 / 20)", en_page)
         self.assertIn("Fully mapped in Lean, waiting on upstream card backfill</strong>: 3 articles", en_page)
         self.assertIn("Lean model incomplete</strong>: 2 articles", en_page)
         self.assertIn("Verified full text not yet onboarded</strong>: 1 article ", en_page)
