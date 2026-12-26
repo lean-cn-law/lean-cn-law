@@ -1,0 +1,1520 @@
+[
+  {
+    "law_id": "cn_04_046",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art3_non_criminal_public_security_sanction_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art3_non_criminal_public_security_sanction_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art3_non_criminal_public_security_sanction_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art3_non_criminal_public_security_sanction_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art3_non_criminal_public_security_sanction_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art4_procedure_referral_to_penalty_and_coercion_laws_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art4_procedure_referral_to_penalty_and_coercion_laws_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art4_procedure_referral_to_penalty_and_coercion_laws_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art4_procedure_referral_to_penalty_and_coercion_laws_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art4_procedure_referral_to_penalty_and_coercion_laws_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art5_territorial_application_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art5_territorial_application_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art5_territorial_application_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art5_territorial_application_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art5_territorial_application_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art5_application_on_prc_ships_and_aircraft_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art5_application_on_prc_ships_and_aircraft_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art5_application_on_prc_ships_and_aircraft_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art5_application_on_prc_ships_and_aircraft_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art5_application_on_prc_ships_and_aircraft_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art5_treaty_jurisdiction_on_foreign_ships_and_aircraft_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art5_treaty_jurisdiction_on_foreign_ships_and_aircraft_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art5_treaty_jurisdiction_on_foreign_ships_and_aircraft_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art5_treaty_jurisdiction_on_foreign_ships_and_aircraft_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art5_treaty_jurisdiction_on_foreign_ships_and_aircraft_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art6_fact_basis_and_proportionality_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art6_fact_basis_and_proportionality_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art6_fact_basis_and_proportionality_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art6_fact_basis_and_proportionality_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art6_fact_basis_and_proportionality_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art6_open_fair_and_human_rights_duty_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art6_open_fair_and_human_rights_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art6_open_fair_and_human_rights_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art6_open_fair_and_human_rights_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art6_open_fair_and_human_rights_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art6_education_and_punishment_combination_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art6_education_and_punishment_combination_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art6_education_and_punishment_combination_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art6_education_and_punishment_combination_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art6_education_and_punishment_combination_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art7_state_council_public_security_authority_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art7_state_council_public_security_authority_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art7_state_council_public_security_authority_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art7_state_council_public_security_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art7_state_council_public_security_authority_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art7_local_public_security_authority_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art7_local_public_security_authority_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art7_local_public_security_authority_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art7_local_public_security_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art7_local_public_security_authority_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art7_jurisdiction_rule_delegation_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art7_jurisdiction_rule_delegation_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art7_jurisdiction_rule_delegation_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art7_jurisdiction_rule_delegation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art7_jurisdiction_rule_delegation_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art8_civil_liability_alongside_punishment_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art8_civil_liability_alongside_punishment_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art8_civil_liability_alongside_punishment_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art8_civil_liability_alongside_punishment_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art8_civil_liability_alongside_punishment_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art8_no_substitution_for_criminal_liability_bar_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art8_no_substitution_for_criminal_liability_bar_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art8_no_substitution_for_criminal_liability_bar_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art8_no_substitution_for_criminal_liability_bar_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art8_no_substitution_for_criminal_liability_bar_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art9_mediation_permission_for_minor_disputes_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art9_mediation_permission_for_minor_disputes_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art9_mediation_permission_for_minor_disputes_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art9_mediation_permission_for_minor_disputes_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art9_mediation_permission_for_minor_disputes_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art9_mediation_principles_duty_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art9_mediation_principles_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art9_mediation_principles_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art9_mediation_principles_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art9_mediation_principles_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art9_agreement_exemption_from_punishment_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art9_agreement_exemption_from_punishment_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art9_agreement_exemption_from_punishment_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art9_agreement_exemption_from_punishment_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art9_agreement_exemption_from_punishment_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art9_failed_mediation_handling_and_civil_suit_notice_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art9_failed_mediation_handling_and_civil_suit_notice_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art9_failed_mediation_handling_and_civil_suit_notice_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art9_failed_mediation_handling_and_civil_suit_notice_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art9_failed_mediation_handling_and_civil_suit_notice_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art9_private_settlement_approval_exemption_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art9_private_settlement_approval_exemption_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art9_private_settlement_approval_exemption_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art9_private_settlement_approval_exemption_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art10_penalty_categories_definition_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art10_penalty_categories_definition_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art10_penalty_categories_definition_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art10_penalty_categories_definition_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art10_penalty_categories_definition_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art10_additional_exit_or_deportation_permission_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art10_additional_exit_or_deportation_permission_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art10_additional_exit_or_deportation_permission_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art10_additional_exit_or_deportation_permission_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art10_additional_exit_or_deportation_permission_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art11_confiscation_of_contraband_and_tools_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art11_confiscation_of_contraband_and_tools_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art11_confiscation_of_contraband_and_tools_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art11_confiscation_of_contraband_and_tools_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art11_confiscation_of_contraband_and_tools_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art11_recovery_of_proceeds_and_unclaimed_property_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art11_recovery_of_proceeds_and_unclaimed_property_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art11_recovery_of_proceeds_and_unclaimed_property_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art11_recovery_of_proceeds_and_unclaimed_property_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art11_recovery_of_proceeds_and_unclaimed_property_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art12_mitigated_punishment_for_fourteen_to_eighteen_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art12_mitigated_punishment_for_fourteen_to_eighteen_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art12_mitigated_punishment_for_fourteen_to_eighteen_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art12_mitigated_punishment_for_fourteen_to_eighteen_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art12_mitigated_punishment_for_fourteen_to_eighteen_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art12_under_fourteen_exemption_and_guardian_duty_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art12_under_fourteen_exemption_and_guardian_duty_components_distinct"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art12_under_fourteen_exemption_and_guardian_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art12_under_fourteen_exemption_and_guardian_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art13_incapacity_exemption_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art13_incapacity_exemption_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art13_incapacity_exemption_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art13_incapacity_exemption_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art13_incapacity_exemption_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art13_guardian_care_and_treatment_duty_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art13_guardian_care_and_treatment_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art13_guardian_care_and_treatment_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art13_guardian_care_and_treatment_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art13_guardian_care_and_treatment_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art13_intermittent_mental_illness_punishment_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art13_intermittent_mental_illness_punishment_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art13_intermittent_mental_illness_punishment_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art13_intermittent_mental_illness_punishment_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art13_intermittent_mental_illness_punishment_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art13_partially_impaired_capacity_punishment_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art13_partially_impaired_capacity_punishment_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art13_partially_impaired_capacity_punishment_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art13_partially_impaired_capacity_punishment_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art13_partially_impaired_capacity_punishment_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art13_partially_impaired_capacity_mitigation_permission_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art13_partially_impaired_capacity_mitigation_permission_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art13_partially_impaired_capacity_mitigation_permission_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art13_partially_impaired_capacity_mitigation_permission_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art13_partially_impaired_capacity_mitigation_permission_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art14_blind_or_deaf_mute_mitigation_permission_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art14_blind_or_deaf_mute_mitigation_permission_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art14_blind_or_deaf_mute_mitigation_permission_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art14_blind_or_deaf_mute_mitigation_permission_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art14_blind_or_deaf_mute_mitigation_permission_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art15_drunken_person_shall_be_punished_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art15_drunken_person_shall_be_punished_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art15_drunken_person_shall_be_punished_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art15_drunken_person_shall_be_punished_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art15_drunken_person_shall_be_punished_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art15_protective_restraint_until_sober_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art15_protective_restraint_until_sober_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art15_protective_restraint_until_sober_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art15_protective_restraint_until_sober_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art15_protective_restraint_until_sober_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art16_separate_decisions_and_combined_execution_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art16_separate_decisions_and_combined_execution_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art16_separate_decisions_and_combined_execution_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art16_separate_decisions_and_combined_execution_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art16_separate_decisions_and_combined_execution_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art16_combined_detention_twenty_day_cap_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art16_combined_detention_twenty_day_cap_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art16_combined_detention_twenty_day_cap_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art16_combined_detention_twenty_day_cap_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art16_combined_detention_twenty_day_cap_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art17_joint_violation_separate_punishment_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art17_joint_violation_separate_punishment_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art17_joint_violation_separate_punishment_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art17_joint_violation_separate_punishment_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art17_joint_violation_separate_punishment_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art17_instigation_coercion_or_enticement_punishment_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art17_instigation_coercion_or_enticement_punishment_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art17_instigation_coercion_or_enticement_punishment_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art17_instigation_coercion_or_enticement_punishment_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art17_instigation_coercion_or_enticement_punishment_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art18_unit_violation_responsible_persons_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art18_unit_violation_responsible_persons_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art18_unit_violation_responsible_persons_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art18_unit_violation_responsible_persons_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art18_unit_violation_responsible_persons_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art18_other_laws_unit_punishment_referral_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art18_other_laws_unit_punishment_referral_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art18_other_laws_unit_punishment_referral_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art18_other_laws_unit_punishment_referral_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art18_other_laws_unit_punishment_referral_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art19_lawful_defensive_act_exemption_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art19_lawful_defensive_act_exemption_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art19_lawful_defensive_act_exemption_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art19_lawful_defensive_act_exemption_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art19_lawful_defensive_act_exemption_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art19_excessive_defence_mitigated_punishment_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art19_excessive_defence_mitigated_punishment_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art19_excessive_defence_mitigated_punishment_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art19_excessive_defence_mitigated_punishment_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art19_excessive_defence_mitigated_punishment_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art19_light_circumstances_exemption_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art19_light_circumstances_exemption_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art19_light_circumstances_exemption_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art19_light_circumstances_exemption_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art19_light_circumstances_exemption_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art20_mitigation_or_exemption_grounds_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art20_mitigation_or_exemption_grounds_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art20_mitigation_or_exemption_grounds_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art20_mitigation_or_exemption_grounds_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art20_mitigation_or_exemption_grounds_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art21_voluntary_confession_leniency_permission_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art21_voluntary_confession_leniency_permission_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art21_voluntary_confession_leniency_permission_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art21_voluntary_confession_leniency_permission_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art21_voluntary_confession_leniency_permission_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art22_aggravated_punishment_grounds_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art22_aggravated_punishment_grounds_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art22_aggravated_punishment_grounds_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art22_aggravated_punishment_grounds_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art22_aggravated_punishment_grounds_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art23_non_execution_of_detention_grounds_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art23_non_execution_of_detention_grounds_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art23_non_execution_of_detention_grounds_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art23_non_execution_of_detention_grounds_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art23_non_execution_of_detention_grounds_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art23_exception_to_non_execution_limitation_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art23_exception_to_non_execution_limitation_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art23_exception_to_non_execution_limitation_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art23_exception_to_non_execution_limitation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art23_exception_to_non_execution_limitation_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art24_juvenile_correctional_education_referral_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art24_juvenile_correctional_education_referral_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art24_juvenile_correctional_education_referral_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art24_juvenile_correctional_education_referral_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art24_juvenile_correctional_education_referral_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art25_six_month_limitation_bar_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art25_six_month_limitation_bar_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art25_six_month_limitation_bar_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art25_six_month_limitation_bar_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art25_six_month_limitation_bar_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art25_limitation_commencement_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art25_limitation_commencement_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art25_limitation_commencement_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art25_limitation_commencement_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art25_limitation_commencement_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "26",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art26_public_order_violation_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "26",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art26_public_order_violation_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "26",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art26_public_order_violation_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "26",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art26_public_order_violation_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "26",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art26_public_order_violation_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "26",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art26_ring_leader_aggravated_penalty_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "26",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art26_ring_leader_aggravated_penalty_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "26",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art26_ring_leader_aggravated_penalty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "26",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art26_ring_leader_aggravated_penalty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "26",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralAndPenaltyApplication.art26_ring_leader_aggravated_penalty_provision_article"
+  }
+]
