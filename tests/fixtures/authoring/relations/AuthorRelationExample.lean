@@ -160,8 +160,14 @@ formalized_article nativeAuthorityArticle retained_from .enacted2020 source 4 wh
             | NOUN "first" .obj => model targetFirst : ObjectId := ⟨"example.first"⟩ => { explanation := "" }
           | CCONJ "and"
           | VERB .conj
-            | VERB "approve" => model approveSecond : ObjectId := ⟨"example.approve"⟩ => { explanation := "" }
             | NOUN "second" .obj => model targetSecond : ObjectId := ⟨"example.second"⟩ => { explanation := "" }
+            | VERB "approve" => model approveSecond : ObjectId := ⟨"example.approve"⟩ => { explanation := "" }
+          | CCONJ "and"
+          | VERB .conj
+            | ADP .adjunction .obl
+              | ADP "concerning" => model themeRole : ArgumentStructure.ThetaRole := .theme => { explanation := "" }
+              | NOUN "law" .obl => model themeLaw : ObjectId := ⟨"example.law"⟩ => { explanation := "" }
+            | VERB "amend" => model amendLaw : ObjectId := ⟨"example.amend"⟩ => { explanation := "" }
         | VERB source 4 "1[1].2"
           | PUNCT "b)"
           | NOUN
@@ -171,10 +177,13 @@ formalized_article nativeAuthorityArticle retained_from .enacted2020 source 4 wh
 
 #guard (nativeAuthority.modelAt .enacted2020).any fun model =>
   match model.expected.items with
-  | [("a)", .governed [first, second]), ("b)", .openClause basis _)] =>
+  | [("a)", .governed [first, second, third]), ("b)", .openClause basis _)] =>
     first.actions == [⟨"example.approve"⟩] && second.actions == first.actions &&
     (first.target.values.filterMap (fun n => n.binding.bind (·.identity))) == [⟨"example.first"⟩] &&
     (second.target.values.filterMap (fun n => n.binding.bind (·.identity))) == [⟨"example.second"⟩] &&
+    third.actions == [⟨"example.amend"⟩] &&
+    (third.target.values.filterMap (fun n => n.binding.bind (·.identity))) == [⟨"example.law"⟩] &&
+    third.sourceFrames.any (fun f => f.arguments.any (fun a => a.role == .obl)) &&
     basis == ⟨"example.remainder"⟩
   | _ => false
 
@@ -189,7 +198,8 @@ formalized_article nativeAuthorityArticle retained_from .enacted2020 source 4 wh
       | other => other) query.tree
   (ClauseTree.numberedGovernedItems? query.tree query.value).isSome &&
   (ClauseTree.numberedGovernedItems? (mutate `targetSecond .obl) query.value).isNone &&
-  (ClauseTree.numberedGovernedItems? (mutate `enumeration .amod) query.value).isNone
+  (ClauseTree.numberedGovernedItems? (mutate `enumeration .amod) query.value).isNone &&
+  (ClauseTree.numberedGovernedItems? (mutate `themeLaw .obj) query.value).isNone
 
 end CnLaw.AuthorRelationExample
 

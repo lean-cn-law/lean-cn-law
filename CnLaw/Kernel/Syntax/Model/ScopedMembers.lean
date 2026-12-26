@@ -191,6 +191,9 @@ structure GovernedClause (Action Detail : Type) where
   /-- Keep qualifiers that modify the action phrase itself. -/
   actionScope : RoseTree (SelectedNode Detail)
   target : RoseTree (SelectedNode Detail)
+  /-- Actual native frames for this grant; compatibility projections do not
+  make an argument's order or printed spelling its grammatical role. -/
+  sourceFrames : List SourcePredicateFrame := []
 
 /-- Read a single coordinated object phrase with shared initial modifiers.
 Only explicit distributive readings justify applying the modifiers separately.
@@ -247,17 +250,19 @@ def NumberedAuthority.simpleGrant? [DecidableEq Mode] [DecidableEq Verb] [Decida
     | none
   return address
 
+/-- A source-selected binding is retyped without reconstructing its grammatical
+metadata. This is an internal projection, not an additional author model. -/
+private def SelectedNode.mapBindingAt (node : SelectedNode A) (binding : Option B) :
+    SelectedNode B :=
+  { spelling := node.spelling, binding := binding, isModifier := node.isModifier,
+    adjunctDistribution := node.adjunctDistribution, sourceAddress := node.sourceAddress,
+    isPunctuation := node.isPunctuation, isCoordinator := node.isCoordinator }
+
 def SelectedNode.governedItem
     (item : RoseTree (SelectedNode (ClauseOperand Action Detail Open))) :
     Option (GovernedItem Action Detail Open) := do
   let detail (node : SelectedNode (ClauseOperand Action Detail Open)) : SelectedNode Detail :=
-    { spelling := node.spelling
-      binding := node.binding.bind fun | .detail value => some value | _ => none
-      isModifier := node.isModifier
-      adjunctDistribution := node.adjunctDistribution
-      sourceAddress := node.sourceAddress
-      isPunctuation := node.isPunctuation
-      isCoordinator := node.isCoordinator }
+    node.mapBindingAt (node.binding.bind fun | .detail value => some value | _ => none)
   let acts (branch : RoseTree (SelectedNode (ClauseOperand Action Detail Open))) :=
     branch.values.filterMap fun node => node.binding.bind fun
       | .action value => some value
@@ -303,14 +308,6 @@ instance : NumberedSentence
         ← source.items.mapM fun (number, item) => (number, ·) <$> SelectedNode.governedItem item⟩
 
 
-/-- A source-selected binding is retyped without reconstructing its grammatical
-metadata. This is an internal projection, not an additional author model. -/
-private def SelectedNode.mapBindingAt (node : SelectedNode A) (binding : Option B) :
-    SelectedNode B :=
-  { spelling := node.spelling, binding := binding, isModifier := node.isModifier,
-    adjunctDistribution := node.adjunctDistribution, sourceAddress := node.sourceAddress,
-    isPunctuation := node.isPunctuation, isCoordinator := node.isCoordinator }
-
 /-- Read the explicit openness of the nominal remainder from its actual
 determiner and head. A failed predicate lookup never establishes openness. -/
 private def ClauseTree.numberedOpenHead? (tree : ClauseTree Component) (path : GornAddress) :
@@ -325,29 +322,93 @@ private def ClauseTree.numberedOpenHead? (tree : ClauseTree Component) (path : G
   guard (extent.value == .nonExhaustive)
   return (path * ⟨[index]⟩ * frame.headBinding.source, frame.headBinding.value)
 
-/-- Use native source occurrences to validate the compatibility projection's
-target boundary. The positional projection may not include a binding not
-actually in a marked argument, or strip a binding from such an argument. -/
-private def validateNumberedTarget (itemPath : GornAddress)
-    (selected : RoseTree (SelectedNode SourcePayloadBinding))
-    (frame : SourcePredicateFrame) : Bool := Id.run do
-  let relative := frame.headSource.toList.drop itemPath.depth
-  let clauseIndex :: headIndex :: _ := relative | return false
-  let some clause := selected.children[clauseIndex]? | return false
-  let targets := frame.arguments.filter fun arg =>
-    ([.obj, .iobj, .ccomp, .xcomp] : List UD.DepRel).contains arg.role
-  if targets.isEmpty then return false
-  let bindings := clause.positionedSubtrees.filterMap fun (localPath, node) =>
-    if node.value.binding.isSome then some (localPath.toList) else none
-  let suffix := bindings.filter fun path => (path.head?).any (· > headIndex)
-  let matched := bindings.filter fun path =>
-    let actual : GornAddress := itemPath * ⟨clauseIndex :: path⟩
-    targets.any fun arg => actual.take arg.source.depth == arg.source
-  return suffix == matched && !matched.isEmpty
+/-- Access the selected payload at its actual absolute source occurrence. -/
+private def selectedAt? (itemPath : GornAddress) (selected : RoseTree (SelectedNode A))
+    (path : GornAddress) : Option (RoseTree (SelectedNode A)) := do
+  guard (path.take itemPath.depth == itemPath)
+  selected.subtreeAt ⟨path.toList.drop itemPath.depth⟩
 
-/-- The role-only operand union is now created solely by the source reader.
-Reuse the existing governed-item projection until its legacy typed consumers
-are migrated; the old author role types do not determine any native head. -/
+private def sourceContains (outer inner : GornAddress) : Bool :=
+  inner.take outer.depth == outer
+
+/-- Keep native syntactic core arguments. A true oblique theme/patient
+requires an independently typed semantic role on its actual adposition;
+a bare oblique alone does not manufacture a target. -/
+private def SourceArgumentBinding.governedTarget (argument : SourceArgumentBinding) : Bool :=
+  ([.obj, .iobj, .ccomp, .xcomp] : List UD.DepRel).contains argument.role ||
+    (argument.role == .obl && argument.adposition.any (fun (_, adposition) =>
+      adposition.any (fun binding =>
+        binding.meaning == some (.participantRole .theme) ||
+          binding.meaning == some (.participantRole .patient))))
+
+/-- Project the head's actual grammatical scope, omitting the separately
+read argument/adjunct subtrees and the independently stored action heads. -/
+private def selectedScope (part : RoseTree (SelectedNode SourcePayloadBinding))
+    (root : GornAddress) (excluded clearBindings : List GornAddress) :
+    Option (RoseTree (SelectedNode SourcePayloadBinding)) :=
+  let project := part.fold
+    (β := GornAddress → Option (RoseTree (SelectedNode SourcePayloadBinding)))
+    fun node children => fun path =>
+      if excluded.any (fun outer => sourceContains outer path) then none else
+        some (.node (node.mapBindingAt (if clearBindings.contains path then none else node.binding))
+          (children.zipIdx.filterMap fun (child, index) => child (path * ⟨[index]⟩)))
+  project root
+
+/-- Assemble the existing governed-clause model using native argument paths,
+not a split at the position of a manually distinguished verb. -/
+private def ClauseTree.governedFrames? (tree : ClauseTree Component)
+    (itemPath : GornAddress) (selected : RoseTree (SelectedNode SourcePayloadBinding))
+    (frames : List SourcePredicateFrame) :
+    Option (List (GovernedClause CnLaw.Objects.ObjectId SourcePayloadBinding)) := do
+  guard (!frames.isEmpty)
+  let actions ← frames.mapM fun frame => do
+    let identity ← frame.predicate
+    let head ← selectedAt? itemPath selected frame.headSource
+    guard (head.value.binding.any (fun payload => payload.identity == some identity))
+    return (frame.headSource, identity)
+  guard ((actions.map Prod.fst).eraseDups.length == actions.length)
+  -- Coordinated lexical heads with the identical realized argument scope
+  -- form one clause; distinct occurrences never merge by ObjectId.
+  let key := fun (frame : SourcePredicateFrame) =>
+    (frame.source, frame.arguments.map (fun argument => (argument.role, argument.source)))
+  let groups := (frames.map key).eraseDups
+  let projections ← groups.mapM fun group => do
+    let localFrames := frames.filter (fun frame => key frame == group)
+    let some first := localFrames.head? | none
+    let headPaths := localFrames.map (·.headSource)
+    let targets := (first.arguments.filter SourceArgumentBinding.governedTarget).map (·.source)
+    guard (!targets.isEmpty)
+    let targetTrees ← targets.mapM (selectedAt? itemPath selected)
+    guard (targetTrees.all (fun target => target.values.any (·.binding.isSome)))
+    let shared := tree.sharedPredicateScopesAt first.source
+    let localScopes := (first.arguments.filter (fun argument =>
+      !argument.governedTarget && !([.nsubj, .csubj] : List UD.DepRel).contains argument.role)).map (·.source)
+    let scopes := (shared ++ localScopes).eraseDups
+    let scopeTrees ← scopes.mapM (selectedAt? itemPath selected)
+    -- A lexical head projection owns its actual local qualifiers; clause
+    -- arguments and shared scopes are not duplicated inside it.
+    let headParent : GornAddress := ⟨first.headSource.toList.dropLast⟩
+    guard (headPaths.all (sourceContains headParent))
+    let headTree ← selectedAt? itemPath selected headParent
+    let actionScope ← selectedScope headTree headParent (targets ++ scopes) headPaths
+    let clauseActions ← localFrames.mapM (·.predicate)
+    -- Every interpreted source occurrence must be consumed by a head,
+    -- target, actual shared scope or local lexical scope. An unmarked
+    -- neighboring payload may not disappear under this projection.
+    let coverage := headParent :: targets ++ scopes
+    let clause : GovernedClause CnLaw.Objects.ObjectId SourcePayloadBinding :=
+      ⟨scopeTrees, clauseActions, actionScope, .node {} targetTrees, localFrames⟩
+    return (clause, coverage)
+  let sourceBindings := selected.positionedSubtrees.filterMap fun (path, node) =>
+    if node.value.binding.isSome then some (itemPath * path) else none
+  -- Shared scopes can deliberately be outside an individual predicate
+  -- extent. Require coverage of the whole item, not just each local part.
+  let covered := projections.flatMap Prod.snd
+  guard (sourceBindings.all (fun path => covered.any (fun outer => sourceContains outer path)))
+  return projections.map Prod.fst
+
+/-- Native source frames, not an author role sum, assemble each actual
+numbered item. Only the legacy typed reader still uses its old projection. -/
 def ClauseTree.numberedGovernedItems? (tree : ClauseTree Component)
     (source : NumberedSource SourcePayloadBinding) :
     Option (List (String × GovernedItem CnLaw.Objects.ObjectId SourcePayloadBinding CnLaw.Objects.ObjectId)) := do
@@ -355,32 +416,15 @@ def ClauseTree.numberedGovernedItems? (tree : ClauseTree Component)
   let items ← tree.numberedPredicateItemsAt? origin
   guard (items.map (fun (_, label, _) => label) == source.items.map Prod.fst)
   items.zip source.items |>.mapM fun ((itemPath, label, frames), (_, selected)) => do
-    let roles : List (GornAddress × ClauseOperand CnLaw.Objects.ObjectId SourcePayloadBinding CnLaw.Objects.ObjectId) ← match frames with
-      | some frames => do
-        guard (!frames.isEmpty && frames.all (validateNumberedTarget itemPath selected))
-        frames.mapM fun frame => do
-          let action ← frame.predicate
-          return (frame.headSource, .action action)
+    let item ← match frames with
+      | some frames => (.governed ·) <$> tree.governedFrames? itemPath selected frames
       | none => do
         let (path, basis) ← tree.numberedOpenHead? itemPath
-        pure [(path, ClauseOperand.openClause basis)]
-    let bindings := selected.positionedSubtrees.filterMap fun (path, node) =>
-      node.value.binding.map (fun payload => (itemPath * path, payload))
-    guard (roles.all fun (path, role) =>
-      match role with
-      | .action value | .openClause value =>
-        (bindings.filter fun (actual, payload) => actual == path && payload.identity == some value).length == 1
-      | .detail _ => false)
-    guard ((roles.map Prod.fst).eraseDups.length == roles.length)
-    let project := selected.fold
-      (β := GornAddress → RoseTree (SelectedNode
-        (ClauseOperand CnLaw.Objects.ObjectId SourcePayloadBinding CnLaw.Objects.ObjectId)))
-      fun node children => fun path =>
-        let value := node.binding.map fun payload =>
-          (roles.find? (·.1 == path)).map Prod.snd |>.getD (.detail payload)
-        .node (node.mapBindingAt value)
-          (children.zipIdx.map fun (child, index) => child (path * ⟨[index]⟩))
-    return (label, ← SelectedNode.governedItem (project itemPath))
+        let basisNode ← selectedAt? itemPath selected path
+        guard (basisNode.value.binding.any (fun payload => payload.identity == some basis))
+        let context ← selectedScope selected itemPath [] [path]
+        pure (.openClause basis context)
+    return (label, item)
 
 instance : NumberedSentence
     ((Anchor × CnLaw.Objects.ObjectRef) × (Anchor × CnLaw.Objects.ObjectId) × (Anchor × Mode) × Unit)
