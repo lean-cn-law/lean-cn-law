@@ -9,7 +9,7 @@ import CnLawNational.N.Constitution.S001.Part003
 /-!
 # CnLawNational.N.Constitution.S001 — 中华人民共和国宪法（Layer-2 霍菲尔德规范语义层）
 
-经 Fail-Closed 路径校验与逐款原文引证校验：289 款规范节点，共 417 条霍菲尔德规范。
+经 Fail-Closed 路径校验与逐款原文引证校验：289 款规范节点，共 419 条霍菲尔德规范。
 -/
 
 namespace CnLawNational.N.Constitution.S001
@@ -41,12 +41,12 @@ theorem item_count : items.length = 289 := by
   have h4 : items_chunk_4.length = 33 := by decide
   simp only [List.length_append, h0, h1, h2, h3, h4]
 
-theorem norm_count : normCount items = 417 := by
+theorem norm_count : normCount items = 419 := by
   unfold items
   have h0 : normCount items_chunk_0 = 79 := by decide
   have h1 : normCount items_chunk_1 = 80 := by decide
   have h2 : normCount items_chunk_2 = 132 := by decide
-  have h3 : normCount items_chunk_3 = 82 := by decide
+  have h3 : normCount items_chunk_3 = 84 := by decide
   have h4 : normCount items_chunk_4 = 44 := by decide
   simp only [normCount_append, h0, h1, h2, h3, h4]
 

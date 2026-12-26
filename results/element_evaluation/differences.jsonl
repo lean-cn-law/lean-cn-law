@@ -2397,7 +2397,7 @@
 {"law_id":"cn_01_001","article":"60","para":2,"split":"supplement","field":"cond","missing":["在非常情况结束后一年内","如果遇到不能进行选举的非常情况"],"extra":["遇到不能进行选举的非常情况","非常情况结束后一年内"]}
 {"law_id":"cn_01_001","article":"60","para":2,"split":"supplement","field":"when","missing":["一年内","两个月以前"],"extra":["任期届满的两个月以前","非常情况结束后一年内"]}
 {"law_id":"cn_01_001","article":"60","para":2,"split":"supplement","field":"amt","missing":["三分之二以上"],"extra":[]}
-{"law_id":"cn_01_001","article":"64","para":1,"split":"supplement","field":"amt","missing":["三分之二以上"],"extra":[]}
+{"law_id":"cn_01_001","article":"64","para":1,"split":"supplement","field":"amt","missing":["三分之二以上","五分之一以上"],"extra":["五分之一以上；三分之二以上"]}
 {"law_id":"cn_01_001","article":"98","para":1,"split":"supplement","field":"kind","missing":["procedure"],"extra":["other"]}
 {"law_id":"cn_01_001","article":"98","para":1,"split":"supplement","field":"when","missing":["五年"],"extra":["每届任期五年"]}
 {"law_id":"cn_01_001","article":"98","para":1,"split":"supplement","field":"amt","missing":[],"extra":["五年"]}
