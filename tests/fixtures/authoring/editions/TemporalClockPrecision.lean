@@ -50,6 +50,35 @@ private def idx := family.windowIndexOn clock windows [Edition.original,Edition.
   [⟨Edition.morning, some (.timed 20260102 32400 .hour : Boundary)⟩,
    ⟨Edition.afternoon, some (.timed 20260102 32400 .minute)⟩]).isNone
 
+-- Independent source records can corroborate the same instant with different
+-- precision. The actual shared retained window and point index must agree.
+private def oldRecorded : ProvisionWindow Boundary :=
+  ⟨.corpus "independent-old-end", .date 20260101,
+    some (.timed 20260102 32400 .minute, .superseded)⟩
+private def newRecorded : ProvisionWindow Boundary :=
+  ⟨.corpus "independent-new-start", .timed 20260102 32400 .second, none⟩
+private def independent (old new : ProvisionWindow Boundary) :=
+  family.prepareWindowLookup clock
+    [⟨Edition.original, old, "independent predecessor end"⟩,
+     ⟨Edition.morning, new, "independent successor start"⟩]
+private def independentPair := independent oldRecorded newRecorded
+private def independentEditions := [Edition.original, Edition.morning]
+private def independentIndex := independentPair.windowIndex independentEditions
+#guard independentIndex.queryAt? some (.timed 20260102 32399 .second) == some Edition.original
+#guard independentIndex.queryAt? some (.timed 20260102 32400 .second) == some Edition.morning
+#guard independentIndex.selectionAtLegalDay 20260102 == .incompleteEvidence
+#guard (independentPair.retainedWindow? independentEditions).any
+  (fun w => w.begins == oldRecorded.begins && w.ending == newRecorded.ending)
+#guard (independentPair.resolve Edition.original).any (fun (_,w) => w.ending == oldRecorded.ending)
+#guard (independentPair.resolve Edition.morning).any (fun (_,w) => w.begins == newRecorded.begins)
+#guard oldRecorded.ending.map Prod.fst != some newRecorded.begins
+#guard ((independent oldRecorded {newRecorded with begins := .timed 20260102 32401 .second}).retainedWindow?
+  independentEditions).isNone
+#guard ((independent {oldRecorded with ending := some (.timed 20260102 32400 .minute, .repealed)} newRecorded).retainedWindow?
+  independentEditions).isNone
+#guard ((independent {oldRecorded with ending := some (.date 20260102, .superseded)} newRecorded).retainedWindow?
+  independentEditions).isNone
+
 -- With an unknown successor, do not extend the predecessor across the gap.
 private def incompleteCatalog : List (CatalogRow "intraday-fixture" Boundary) :=
   [⟨Edition.original, some (.date 20260101)⟩, ⟨Edition.morning, none⟩,

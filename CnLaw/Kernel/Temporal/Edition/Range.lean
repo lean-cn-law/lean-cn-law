@@ -14,7 +14,7 @@ def PreparedWindowLookup.retainedWindow? [DecidableEq α] [Hashable α] [Decidab
     (lookup : PreparedWindowLookup α Time) (editions : List α) :
     Option (TemporalValidity.ProvisionWindow Time) := do
   let windows ← editions.mapM fun edition => (lookup.resolve edition).map Prod.snd
-  TemporalValidity.ProvisionWindow.contiguous? windows
+  TemporalValidity.ProvisionWindow.contiguous? (clock := lookup.clock) windows
 
 def PreparedWindowLookup.retainedWindow [DecidableEq α] [Hashable α] [DecidableEq Time] [LT Time]
     [DecidableRel ((· < ·) : Time → Time → Prop)]

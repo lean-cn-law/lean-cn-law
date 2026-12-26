@@ -72,6 +72,21 @@ abbrev BoundaryClock.legal (basis : String) : BoundaryClock (LegalBoundary basis
   { basis := basis, legalDay := LegalBoundary.legalDay, dateBoundary? := fun d => some (.date d),
     evidenceBoundary? := some, pointFromBoundary? := some }
 
+/-- Two source boundaries may refer to one normalized point with different
+precision metadata. Preserve exact source equality; otherwise require the
+explicit clock to agree on both legal days and positions, and reject any
+contradictory strict ordering. An unavailable normalization is not evidence. -/
+def BoundaryClock.coincident [DecidableEq Time] [LT Time]
+    [DecidableRel ((· < ·) : Time → Time → Prop)]
+    (clock : BoundaryClock Time) (a b : Time) : Bool :=
+  if a == b then true
+  else if clock.basis.isEmpty then false
+  else match clock.evidenceBoundary? a, clock.evidenceBoundary? b with
+    | some x, some y => x.legalDay == clock.legalDay a &&
+        y.legalDay == clock.legalDay b && x.legalDay == y.legalDay &&
+        x.position == y.position && !(a < b) && !(b < a)
+    | _, _ => false
+
 instance : BoundaryClock Day := BoundaryClock.days
 
 instance : BoundaryClock (LegalBoundary basis) := BoundaryClock.legal basis

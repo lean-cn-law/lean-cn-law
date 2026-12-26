@@ -37,3 +37,18 @@ theorem status_samePoint {a b : LegalBoundary basis}
   simp only [LT.lt, h]
 
 end CnLaw.TemporalValidity.LegalBoundary
+
+namespace CnLaw.TemporalValidity
+
+theorem BoundaryClock.coincident_legal_iff {basis : String} (a b : LegalBoundary basis) (nonempty : basis.isEmpty = false) :
+    (BoundaryClock.legal basis).coincident a b = true ↔
+      a.legalDay = b.legalDay ∧ a.position = b.position := by
+  change (if a == b then true else if basis.isEmpty then false else
+    a.legalDay == a.legalDay && b.legalDay == b.legalDay && a.legalDay == b.legalDay &&
+    a.position == b.position && !(a < b) && !(b < a)) = true ↔ _
+  by_cases h : a = b
+  · subst b; simp
+  · simp [h, nonempty, and_assoc, LegalBoundary.samePoint_iff]
+    exact And.intro
+
+end CnLaw.TemporalValidity

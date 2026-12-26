@@ -247,14 +247,18 @@ def validInterval {Time : Type} [LT Time] [DecidableRel ((· < ·) : Time → Ti
 
 /-- Join windows only across an explicitly recorded, gap-free replacement chain.
 Reenactment after repeal, missing ends, overlaps and gaps do not certify retention. -/
-def contiguous? {Time : Type} [DecidableEq Time] [LT Time] [DecidableRel ((· < ·) : Time → Time → Prop)]
+def contiguous? {Time : Type} [DecidableEq Time] [LT Time]
+    [DecidableRel ((· < ·) : Time → Time → Prop)] [clock : BoundaryClock Time]
     (windows : List (ProvisionWindow Time)) : Option (ProvisionWindow Time) := do
   let first :: rest := windows | none
   if !first.validInterval then none
   else rest.foldlM (fun accumulated next =>
-    if next.validInterval && accumulated.ending == some (next.begins, .superseded) then
-      some { accumulated with ending := next.ending }
-    else none) first
+    match accumulated.ending with
+    | some (stop, .superseded) =>
+      if next.validInterval && clock.coincident stop next.begins then
+        some { accumulated with ending := next.ending }
+      else none
+    | _ => none) first
 
 example :
     let first : ProvisionWindow := ⟨.corpus "synthetic", 10, some (20, .superseded)⟩
