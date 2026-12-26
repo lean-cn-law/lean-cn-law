@@ -234,29 +234,6 @@ def Family.between [DecidableEq α] (family : Family α) (first last : α)
     (registered : (family.between? first last).isSome = true := by decide) : List α :=
   (family.between? first last).get registered
 
-/-- AI: Select only the recorded sequence with window evidence, starting at the
-baseline and stopping before any gap in evidence. An absent last end date stays
-open; this does not project the clause into editions not in the register. -/
-def Family.recordedFrom [DecidableEq α] (family : Family α)
-    (evidence : List (WindowEvidence α)) (first : α) : List α :=
-  ((family.registered.dropWhile fun e => e.1 != first).takeWhile fun e =>
-    (family.windowFor? evidence e.2.reference).isSome).map Prod.fst
-
-/-- Derive the window for an explicitly checked list of retaining editions.
-Unknown source windows are not skipped and the given order is not repaired. -/
-def Family.retainedWindow? [DecidableEq α] (family : Family α)
-    (evidence : List (WindowEvidence α)) (editions : List α) : Option TemporalValidity.ProvisionWindow := do
-  let windows ← editions.mapM fun edition => do
-    let ref ← family.reference? edition
-    family.windowFor? evidence ref
-  TemporalValidity.ProvisionWindow.contiguous? windows
-
-def Family.retainedWindow [DecidableEq α] (family : Family α)
-    (evidence : List (WindowEvidence α)) (editions : List α)
-    (verified : (family.retainedWindow? evidence editions).isSome = true := by decide) :
-    TemporalValidity.ProvisionWindow :=
-  (family.retainedWindow? evidence editions).get verified
-
 /-- 选定的任一版缺固定窗口时报告证据不足；不能把缺失解释为未生效。 -/
 def Family.textAt [DecidableEq α] (family : Family α)
     (editions : List α) (day : Day) : Lookup :=

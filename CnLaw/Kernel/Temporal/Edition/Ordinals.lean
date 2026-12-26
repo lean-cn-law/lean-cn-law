@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Temporal.Edition.Prepared.Proofs
+import CnLaw.Kernel.Temporal.Edition.Range
 
 namespace CnLaw.Edition
 

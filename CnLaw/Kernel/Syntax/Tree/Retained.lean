@@ -201,7 +201,7 @@ def RetainedNode.fixedFor (_ : CnLaw.Edition.Family Edition)
 
 /-- AI: Use the same registered range semantics as an article or sentence. The
 explicit end may not leap over a gap of unverified edition windows. -/
-def RetainedNode.byEdition [DecidableEq Edition] (defaults : CnLaw.Edition.ArticleDefaults Edition)
+def RetainedNode.byEdition [DecidableEq Edition] [Hashable Edition] (defaults : CnLaw.Edition.ArticleDefaults Edition)
     (branches : List (RetainedNode.Branch Edition Component)) : RetainedNode Edition Component :=
   let family := defaults.family
   let ranges : List (Option (List Edition) × Option (ClauseTree Component)) :=

@@ -98,6 +98,16 @@ private def structureScale (count : Nat) : IO Unit := do
     unless archiveCount == count do throw (IO.userError "complete archive missing source")
     let archived ← IO.monoMsNow
     IO.println s!"native editions={count}, plan_ms={built-started}, point_ms={point-built}, grouped_ms={grouped-point}, archive_ms={archived-grouped}, point_realizations=1, grouped_realizations={reps.length}, archive_realizations={archiveCount}"
+    let suffixStart ← IO.monoMsNow
+    let suffix := family.recordedFrom windows (count / 2)
+    unless suffix == editions.drop (count / 2) do throw (IO.userError "indexed retained suffix changed the registered order")
+    let suffixEnd ← IO.monoMsNow
+    let gap := windows.filter (fun row => row.edition != count / 2 + 2)
+    unless family.recordedFrom gap (count / 2) == [count / 2, count / 2 + 1] do
+      throw (IO.userError "recorded suffix illegally skips unverified window")
+    unless (family.recordedFrom windows count).isEmpty do
+      throw (IO.userError "unknown first edition selected a suffix")
+    IO.println s!"suffix editions={count}, suffix_ms={suffixEnd-suffixStart}, retained={suffix.length}"
   else throw (IO.userError "synthetic retaining window not verified")
 
 #eval structureScale 32

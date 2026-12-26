@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Reference.Interpretations
+import CnLaw.Kernel.Temporal.Edition.Range
 
 namespace CnLaw.Syntax
 

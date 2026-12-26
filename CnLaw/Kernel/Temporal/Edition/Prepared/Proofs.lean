@@ -82,4 +82,17 @@ theorem Family.prepareWindowLookup_resolve [DecidableEq α] [Hashable α]
     simp [found, Family.reference?, Family.namedReference?, Family.windowForOn?, exactRef,
       Family.pinnedText, same, Option.map_eq_bind, Function.comp_def]
 
+theorem Family.reference_of_member [DecidableEq α] (family : Family α)
+    {row : α × NamedReference} (member : row ∈ family.registered) :
+    family.reference? row.1 = some row.2.reference := by
+  have exactRow := filter_unique_at Prod.fst family.registered family.uniqueValues member
+  rw [filter_unique_toList_find Prod.fst family.registered family.uniqueValues row.1] at exactRow
+  unfold Family.reference? Family.namedReference?
+  cases found : family.registered.find? (fun r => r.1 == row.1) with
+  | none => simp [found] at exactRow
+  | some r =>
+    have eq : r = row := by simpa [found] using exactRow
+    simp [eq]
+
+
 end CnLaw.Edition
