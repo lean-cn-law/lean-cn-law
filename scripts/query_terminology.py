@@ -517,8 +517,25 @@ def lookup_database(path: Path, revision: str, term: str, effective_on: str | No
     from term_binding_index import binding_reader
 
     scoped = any(options.get(key) is not None for key in ("country", "department", "law", "article"))
+    # Location filtering remains in lookup, including exact selected editions,
+    # required windows and moved article locations. Only prune by instrument:
+    # definition_history rejects printed origins from a different instrument.
+    law = options.get("law")
+    department = options.get("department")
+    country = options.get("country")
+    prefix = None
+    if law is not None:
+        prefix = law + ":"
+    elif department is not None:
+        normalized = DEPARTMENT_FILTERS.get(department.casefold(), department)
+        code = next((code for code, name in DEPARTMENTS_BY_CODE.items() if name == normalized), None)
+        if code is not None:
+            prefix = "cn_" + code + "_"
+    elif country is not None and country.upper() == "CN":
+        prefix = "cn_"
     with binding_reader(path, revision) as catalog:
-        result = lookup(catalog.matching_snapshot(term, include_occurrences=scoped),
+        result = lookup(catalog.matching_snapshot(term, include_occurrences=scoped,
+                                                  source_prefix=prefix),
                         term, effective_on, **options)
         if not scoped:
             page, size = options.get("page", 1), options.get("page_size", 20)

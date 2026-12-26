@@ -121,6 +121,69 @@ class TermBindingIndexTests(unittest.TestCase):
             self.assertEqual(catalog.page("entries", after=0, limit=1),
                              [(1, self.payload["entries"][1])])
 
+    def test_instrument_scope_indexes_only_its_occurrences(self):
+        from unittest.mock import patch
+        import term_binding_index as module
+        from query_terminology import lookup, lookup_database
+        subject = {"id": "fixture.common", "term": "common", "source": "cn_01_000:v1:1:1",
+                   "models": [], "occurrences": [
+                       {"source": f"cn_{i // 1000 + 1:02d}_{i % 1000:03d}:v1:1:1",
+                        "recordedWindows": [{"edition": "v1", "window": {"from": 20260101, "until": None}}]}
+                       for i in range(8192)]}
+        self.payload["entries"] = [subject]
+        self.source.write_text(json.dumps(self.payload), encoding="utf-8")
+        build(self.source, self.index, self.revision)
+        self.source.unlink()
+        with patch.object(module, "unpack_record", wraps=module.unpack_record) as decoded:
+            result = lookup_database(self.index, self.revision, "common", "2026-12-26", law="cn_09_191")
+            self.assertEqual(decoded.call_count, 2)
+        self.assertEqual(result, lookup(self.payload, "common", "2026-12-26", law="cn_09_191"))
+        self.assertEqual(result["matches"][0]["occurrenceCount"], 1)
+        with closing(sqlite3.connect(self.index)) as db:
+            plan = db.execute("""EXPLAIN QUERY PLAN SELECT payload FROM term_occurrence
+                WHERE term_id = ? AND source >= ? AND source < ? ORDER BY ordinal""",
+                (subject["id"], "cn_09_191:", "cn_09_191;")).fetchall()
+            self.assertTrue(any("SEARCH" in row[3] and "occurrence_source" in row[3] for row in plan))
+        for scope in ({"department": "Constitution"}, {"country": "CN"},
+                      {"law": "cn_01_000", "country": "CN", "department": "Constitution"}):
+            self.assertEqual(lookup_database(self.index, self.revision, "common", "2026-12-26", **scope),
+                             lookup(self.payload, "common", "2026-12-26", **scope))
+
+    def test_scope_preserves_relocated_precise_source_and_exact_instrument(self):
+        from query_terminology import lookup, lookup_database
+        law = "pending.法律_%"
+        windows = [{"edition": "v1", "window": {"from": 20260101, "until":
+                    {"day": 20260102, "tick": 32400, "precision": "minute"}, "timeBasis": "fixture"}},
+                   {"edition": "v2", "window": {"from": {"day": 20260102, "tick": 32400,
+                     "precision": "second"}, "until": None, "timeBasis": "fixture"}}]
+        occurrence = {"source": f"{law}:v1:5:2", "printedSources": [f"{law}:v1:5:2", f"{law}:v2:6:3"],
+                      "recordedWindows": windows}
+        foreign = {**occurrence, "source": law + "extra:v1:5:2"}
+        self.payload["entries"] = [{"id": "fixture.term", "term": "term", **occurrence,
+                                    "models": [], "occurrences": [foreign, occurrence]}]
+        self.source.write_text(json.dumps(self.payload, ensure_ascii=False), encoding="utf-8")
+        build(self.source, self.index, self.revision)
+        for scope in ({"law": law}, {"law": law, "article": "6", "effective_tick": 32400, "time_basis": "fixture"},
+                      {"law": law, "article": "6"}, {"law": law, "article": "5", "effective_tick": 32399,
+                                                     "time_basis": "fixture"}):
+            actual = lookup_database(self.index, self.revision, "term", "2026-01-02", **scope)
+            expected = lookup(self.payload, "term", "2026-01-02", **scope)
+            self.assertEqual(actual, expected)
+        selected = lookup_database(self.index, self.revision, "term", None, law=law, article="6", edition="v2")
+        self.assertEqual(selected, lookup(self.payload, "term", None, law=law, article="6", edition="v2"))
+        self.assertEqual(selected["matches"][0]["occurrences"], [occurrence])
+
+    def test_old_schema_is_not_silently_read_as_a_scoped_index(self):
+        build(self.source, self.index, self.revision)
+        with closing(sqlite3.connect(self.index)) as db, db:
+            db.execute("UPDATE metadata SET value='4' WHERE key='schema'")
+        with self.assertRaisesRegex(ValueError, "expected SHA"):
+            with binding_reader(self.index, self.revision):
+                pass
+        build(self.source, self.index, self.revision)
+        with binding_reader(self.index, self.revision) as reader:
+            self.assertEqual(reader.resolve("current"), "CnLaw.Exact")
+
     def test_rich_payload_is_compressed_separately_from_binding_rows(self):
         terms = self.payload["entries"]
         terms[0]["models"] = [{"explanation": "原文不丢失" * 1024}]

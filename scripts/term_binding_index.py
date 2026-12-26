@@ -16,7 +16,7 @@ from lean_module_path import valid_module_name
 from terminology_json_stream import CatalogueStream
 
 _SHA = re.compile(r"[0-9a-f]{40}")
-_SCHEMA_VERSION = "4"
+_SCHEMA_VERSION = "5"
 _MAX_RECORD_BYTES = 64 * 1024 * 1024
 CATALOGUE_COLLECTIONS = ("entries", "lexicalDefinitions", "fieldReferences", "nodeCompetitionProofs")
 
@@ -129,12 +129,24 @@ class BindingReader:
             "SELECT payload FROM catalogue_record WHERE term_id = ?", (name,)).fetchone()
         return self.with_occurrences(unpack_record(row[0])) if row is not None else None
 
-    def with_occurrences(self, entry: dict) -> dict:
+    def with_occurrences(self, entry: dict, *, source_prefix: str | None = None) -> dict:
         if "occurrences" not in entry:
             return entry
-        rows = self.connection.execute(
-            "SELECT payload FROM term_occurrence WHERE term_id = ? ORDER BY ordinal",
-            (entry["id"],))
+        if source_prefix is None:
+            rows = self.connection.execute(
+                "SELECT payload FROM term_occurrence WHERE term_id = ? ORDER BY ordinal",
+                (entry["id"],))
+        else:
+            # The prefix ends with an ASCII separator, so the next codepoint is
+            # an exclusive upper bound under SQLite's binary collation. No LIKE
+            # wildcards or case folding: law identities remain exact.
+            if not source_prefix.endswith((":", "_")):
+                raise ValueError("Invalid source location prefix")
+            stop = source_prefix[:-1] + chr(ord(source_prefix[-1]) + 1)
+            rows = self.connection.execute(
+                """SELECT payload FROM term_occurrence WHERE term_id = ?
+                   AND source >= ? AND source < ? ORDER BY ordinal""",
+                (entry["id"], source_prefix, stop))
         return {**entry, "occurrences": [unpack_record(payload) for (payload,) in rows]}
 
     def occurrence_page(self, name: str, after: int, limit: int) -> tuple[int, list[dict]]:
@@ -151,7 +163,8 @@ class BindingReader:
                ORDER BY ordinal LIMIT ?""", (name, after, limit))
         return total, [unpack_record(payload) for (payload,) in rows]
 
-    def matching_snapshot(self, query: str, *, include_occurrences: bool = True) -> dict:
+    def matching_snapshot(self, query: str, *, include_occurrences: bool = True,
+                          source_prefix: str | None = None) -> dict:
         """Retrieve only records that match the same spellings as JSON lookup."""
         snapshot = {"commit": self.revision, "dirty": False, "modules": ["CnLaw"]}
         for collection in ("entries", "lexicalDefinitions"):
@@ -168,7 +181,7 @@ class BindingReader:
                 (query, collection, query.casefold(), collection, collection))
             records = [unpack_record(payload) for (payload,) in rows]
             snapshot[collection] = (
-                [self.with_occurrences(record) for record in records]
+                [self.with_occurrences(record, source_prefix=source_prefix) for record in records]
                 if collection == "entries" and include_occurrences else records)
         return snapshot
 
@@ -243,9 +256,10 @@ def build(index: Path, output: Path, revision: str) -> None:
                 CREATE UNIQUE INDEX catalogue_term ON catalogue_record (term_id)
                     WHERE term_id IS NOT NULL;
                 CREATE TABLE term_occurrence (
-                    term_id TEXT NOT NULL, ordinal INTEGER NOT NULL, payload BLOB NOT NULL,
-                    PRIMARY KEY (term_id, ordinal)
+                    term_id TEXT NOT NULL, ordinal INTEGER NOT NULL, source TEXT NOT NULL,
+                    payload BLOB NOT NULL, PRIMARY KEY (term_id, ordinal)
                 ) WITHOUT ROWID;
+                CREATE INDEX occurrence_source ON term_occurrence (term_id, source, ordinal);
                 CREATE TABLE catalogue_lookup (
                     lookup_mode INTEGER NOT NULL, lookup_key TEXT NOT NULL,
                     collection TEXT NOT NULL, ordinal INTEGER NOT NULL,
@@ -280,10 +294,13 @@ def build(index: Path, output: Path, revision: str) -> None:
                             term_id, owner = owner_entry(value)
                             if "occurrences" in value:
                                 occurrences = value["occurrences"]
-                                if not isinstance(occurrences, list):
+                                if not isinstance(occurrences, list) or any(
+                                        not isinstance(item, dict) or not isinstance(item.get("source", ""), str)
+                                        for item in occurrences):
                                     raise ValueError(f"Invalid occurrences for {term_id}")
-                                db.executemany("INSERT INTO term_occurrence VALUES (?, ?, ?)", (
-                                    (term_id, i, pack_record(item)) for i, item in enumerate(occurrences)
+                                db.executemany("INSERT INTO term_occurrence VALUES (?, ?, ?, ?)", (
+                                    (term_id, i, item.get("source", ""), pack_record(item))
+                                    for i, item in enumerate(occurrences)
                                 ))
                                 value = {**value, "occurrences": []}
                             if owner is not None:
