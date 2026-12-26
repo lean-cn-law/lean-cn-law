@@ -87,7 +87,7 @@ formalized_article article5
       (List (ObjectRelation Bool (ObjectId ⊕ (ObjectId × ObjectId)) NKind)) :=
       (legalUnity.coordinate.map fun quality =>
         ⟨fun isState => if isState then .inl legalUnity.state
-          else .inr (legalUnity.ofSystem legalUnity.system quality), legalUnity.modality⟩)
+          else .inr (legalUnity.ofSystem legalUnity.institutionalSystem quality), legalUnity.modality⟩)
       -- AI 层级原文：动词短语｜维护社会主义法制的统一和尊严
       , { description := "国家维护的是同一个法制的两项性质；不从本句推出个案处置程序。" }
       | VERB "维护" =>
@@ -95,18 +95,14 @@ formalized_article article5
             { explanation := "本句要求维护，不把这项义务缩成单一程序或处罚。" }
       | NOUN  -- AI 层级原文：名词短语｜社会主义法制的统一和尊严
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜社会主义法制的
-          | NOUN export_term socialistLegalSystemTerm  -- AI 层级原文：名词短语｜社会主义法制
-            | NOUN "社会主义" =>
+          | NOUN export_term socialistLegalSystemTerm as systemCharacter : (PropertyAttribution ObjectId ObjectId)  -- AI 层级原文：名词短语｜社会主义法制
+            | NOUN "社会主义" .compound =>
                 use_term stateNature.socialismTerm as socialist =>
                   { explanation := "复用社会主义术语；这里修饰法制而非国家目标。" }
             | NOUN "法制" =>
                 model institutionalSystem : ObjectId := ⟨"cn.constitution.art5.socialistLegalSystem"⟩ =>
                   { explanation := "被维护的是制度；它的统一和尊严分别作为关系对象。" }
-            , { description := "统一和尊严都是社会主义法制的性质；不与「社会主义法治国家」混同。"
-                formalization := fun node =>
-                  model system := legalUnity.institutionalSystem =>
-                  model systemCharacter : (PropertyAttribution ObjectId ObjectId) :=
-                    ⟨system, legalUnity.socialist⟩ => node }
+            , { description := "统一和尊严都是社会主义法制的性质；不与「社会主义法治国家」混同。" }
           | PART "的" =>
               model ofSystem : (ObjectId → ObjectId → ObjectId × ObjectId) :=
                 Prod.mk =>
@@ -466,8 +462,8 @@ open CnLaw.Semantics.Constitution.RuleOfLaw
 #guard
   let targets edition := (legalUnity.modelAt edition).map fun m =>
     m.expected.maintenanceTargets.map (·.participants false)
-  let expected := some [.inr (legalUnity.system, legalUnity.unity),
-    .inr (legalUnity.system, legalUnity.dignity)]
+  let expected := some [.inr (legalUnity.institutionalSystem, legalUnity.unity),
+    .inr (legalUnity.institutionalSystem, legalUnity.dignity)]
   targets .enacted1982 == expected && targets .amended2018 == expected
 private def exactAddresses (edition : String) :=
   (article5.reviewProjection.sentences.filter (·.source.provision.edition == edition)).map
@@ -539,8 +535,8 @@ example : complianceDuty.stateAuthorityTerm.exportedModel.value =
 #guard constitutionalSupremacy.regulationForQualifier ⟨"unsupported-regulation-qualifier"⟩ == none
 #guard legalUnity.maintenanceTargets.map (fun rel =>
   (rel.participants true, rel.participants false, rel.property)) ==
-  [(.inl legalUnity.state, .inr (legalUnity.system, legalUnity.unity), .duty),
-   (.inl legalUnity.state, .inr (legalUnity.system, legalUnity.dignity), .duty)]
+  [(.inl legalUnity.state, .inr (legalUnity.institutionalSystem, legalUnity.unity), .duty),
+   (.inl legalUnity.state, .inr (legalUnity.institutionalSystem, legalUnity.dignity), .duty)]
 #guard ((ruleOfLawState.termEntries.filter (·.declaresTerm)).flatMap
   (fun entry => (entry.fixedSources.getD [entry.source]).map (·.provision.edition))).eraseDups ==
     ["1999-03-15", "2004-03-14", "2018-03-11"]

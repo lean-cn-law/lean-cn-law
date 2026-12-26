@@ -323,7 +323,7 @@ formalized_article article8
             | VERB "经营" =>
                 model operate : ObjectId := ⟨"cn.constitution.art8.householdOperation"⟩ =>
                   { explanation := "本谓语管辖前三个对象，不把饲养归作家庭副业。" }
-            | NOUN .obj as operationScope  -- AI 层级原文：名词短语｜自留地、自留山、家庭副业
+            | NOUN .obj  -- AI 层级原文：名词短语｜自留地、自留山、家庭副业
               | NOUN "自留地" export_term retainedPlotTerm =>
                   model land : ObjectId := ⟨"cn.constitution.art8.retainedPlot"⟩ =>
                     { explanation := "经营的对象之一；不从经营权推出土地所有权。" }
@@ -332,18 +332,14 @@ formalized_article article8
                   model hill : ObjectId := ⟨"cn.constitution.art8.retainedHill"⟩ =>
                     { explanation := "与自留地分别列入经营范围。" }
               | PUNCT "、"
-              | NOUN .conj export_term householdSidelineTerm  -- AI 层级原文：名词短语｜家庭副业
+              | NOUN .conj export_term householdSidelineTerm as sidelineCharacter : (PropertyAttribution ObjectId ObjectId)  -- AI 层级原文：名词短语｜家庭副业
                 | NOUN "家庭" .compound =>
                     model sidelineHousehold := ruralOperatingSystem.operationHousehold =>
                       { explanation := "限定副业是家庭副业，不等同于任意经营。" }
                 | NOUN "副业" =>
                     model sidelineHead : ObjectId := ⟨"cn.constitution.art8.householdSideline"⟩ =>
                       { explanation := "与自留地、自留山各为经营对象，不把饲养并入这一名词。" }
-                , { description := "经营的第三个对象，不解释为无限范围的营业权。"
-                    formalization := fun node =>
-                      model sideline := boundedRuralRights.sidelineHead =>
-                      model sidelineCharacter : (PropertyAttribution ObjectId ObjectId) :=
-                        ⟨sideline, boundedRuralRights.sidelineHousehold⟩ => node }
+                , { description := "经营的第三个对象，不解释为无限范围的营业权。" }
           | CCONJ "和", { explanation := "经营的三项和饲养的一项分别核对，不交叉配对。" }
           | VERB .conj  -- AI 层级原文：动词短语｜饲养自留畜
             | VERB "饲养" =>
@@ -661,7 +657,7 @@ private def byActivityKey (worker legal operate raise : Organization.FactStatus)
 
 #guard [(boundedRuralRights.operate, boundedRuralRights.land),
         (boundedRuralRights.operate, boundedRuralRights.hill),
-        (boundedRuralRights.operate, boundedRuralRights.sideline),
+        (boundedRuralRights.operate, boundedRuralRights.sidelineHead),
         (boundedRuralRights.raise, boundedRuralRights.livestock)].all fun (action, target) =>
   rightFor .established
     (fun holder relation organization =>
@@ -755,11 +751,15 @@ private def movedLawful : ClauseTree LegalModel.ReviewTypeBinding :=
     n.children.map Tree.tokens == [["农村"], ["集体"], ["经济"], ["组织"]] &&
     (n.children.take 3).all (fun child => child.value.cat.dependency == some .compound))) == 2
 open boundedRuralRights in
-#guard operationScope == [(land, none), (hill, none), (sideline, some sidelineHousehold)]
-#guard boundedRuralRights.sidelineCharacter.subject == boundedRuralRights.sideline
+#guard boundedRuralRights.syntax.subtrees.any fun part =>
+  part.value.cat.dependency == some .obj &&
+    ((ClauseTree.nominalFrames part).map fun frames =>
+      frames.map fun frame => (frame.head, frame.qualifiers)) ==
+      some [(land, []), (hill, []), (sidelineHead, [sidelineHousehold])]
+#guard boundedRuralRights.sidelineCharacter.subject == boundedRuralRights.sidelineHead
 #guard rightForScopeSource .established (fun _ _ _ => .established)
   (fun _ _ => .undetermined) (fun _ _ _ => .established)
-  boundedRuralRights.operate boundedRuralRights.sideline == some .undetermined
+  boundedRuralRights.operate boundedRuralRights.sidelineHead == some .undetermined
 #guard rightForScopeSource .established (fun _ _ _ => .established)
   (fun statute provision =>
     if statute == boundedRuralRights.scopeLaw && provision == boundedRuralRights.scopePrescription
@@ -799,7 +799,7 @@ private def ruralHistoricalSlots (edition : Edition) (isCommune isLinkedContract
 private def limitedActions :=
   [(boundedRuralRights.operate, boundedRuralRights.land),
    (boundedRuralRights.operate, boundedRuralRights.hill),
-   (boundedRuralRights.operate, boundedRuralRights.sideline),
+   (boundedRuralRights.operate, boundedRuralRights.sidelineHead),
    (boundedRuralRights.raise, boundedRuralRights.livestock)]
 private def onlyScopeFor (record request : CnLaw.Objects.ObjectId × CnLaw.Objects.ObjectId)
     (lawStatus scopeStatus : Organization.FactStatus) :=
@@ -815,7 +815,7 @@ private def states8 : List Organization.FactStatus := [.established, .negated, .
 #guard limitedActions.eraseDups.length == 4
 private def allPairs :=
   [boundedRuralRights.operate, boundedRuralRights.raise].flatMap fun act =>
-    [boundedRuralRights.land, boundedRuralRights.hill, boundedRuralRights.sideline,
+    [boundedRuralRights.land, boundedRuralRights.hill, boundedRuralRights.sidelineHead,
       boundedRuralRights.livestock].map (act, ·)
 #guard allPairs.eraseDups.length == 8
 #guard allPairs.all fun record => allPairs.all fun request =>

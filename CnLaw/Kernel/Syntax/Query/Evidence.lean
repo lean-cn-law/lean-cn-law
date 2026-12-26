@@ -509,16 +509,16 @@ instance : NominalProjection SourceNominalFrame where
   project := some
 
 /-- An explicitly requested property attribution can be projected from
-one unambiguous actual qualification. A nominal possessor and an
-adjectival property have opposite operand roles. Other structures do
-not become properties by default. -/
+one unambiguous actual qualification. A named possessor and a requested
+adjectival or compound property have opposite operand roles. Other structures
+do not become properties by default; a bare compound asserts no legal property. -/
 instance : NominalProjection (Objects.PropertyAttribution ObjectId ObjectId) where
   project frame := do
     guard (frame.attachments.length == 1 && frame.meanings.isEmpty)
     let [edge] := frame.directQualifications | none
     match edge.role with
     | .nmod => some ⟨edge.modifier.value, edge.governed.value⟩
-    | .amod => some ⟨edge.governed.value, edge.modifier.value⟩
+    | .amod | .compound => some ⟨edge.governed.value, edge.modifier.value⟩
     | _ => none
 
 def ClauseTree.nominalProjectFor? (tree : ClauseTree Component) (key : Lean.Name)

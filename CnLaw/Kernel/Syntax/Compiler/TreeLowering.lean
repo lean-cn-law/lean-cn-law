@@ -985,9 +985,10 @@ private def conditionAnchor? (line : TSyntax `articleIndentedLine) : MacroM (Opt
       if key.isSome then Macro.throwErrorAt line "a collection condition requires a grouped collection"
       return none
     let #[id] := named | Macro.throwErrorAt line "a structural condition needs one named frame"
-    if key.any (·.getId != id.getId) then
-      Macro.throwErrorAt line "a structural condition must refer to its own source frame"
-    return some id.getId
+    if key.all (·.getId == id.getId) then return some id.getId
+    -- An explicitly named different operand remains an independent condition.
+    -- Resolve it below against the actual scoped bindings, just like a phrase
+    -- that does not expose a structural projection.
   if (localOperand? line.raw).isSome then return none
   let models := phraseModels line.raw
   let attached ← attachedModelNames line
@@ -1518,7 +1519,7 @@ private def derivedConditionRule (ns mapping : Name) (id : Ident) (binding effec
 partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
     (mapping : Name := .anonymous) (ancestors : List (Option IndentedParentRelation) := [])
     (path : Name := `inheritedRelation) (shared : Bool := false) (supporting : Bool := false)
-    (inputs : Array Name := #[]) (scopeKey : Option Name := none) (governedGroup := false) (predicate := false)
+    (inputs : Array Name := #[]) (scopeKey : Option Name := none) (governedGroup := false)
     (subject : Option (TSyntax `ident) := none) (requirements : NameMap (Ident × Option (TSyntax `term)) := {})
     (inRule : Bool := false) (ns : Name := .anonymous) (inheritedModifier := false)
     (linkedConditional : Bool := false) (retainedFields : Std.HashMap Nat (List Name) := {}) :
@@ -1594,10 +1595,11 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
       (← `(ClauseTree.writtenTokenUsing $pos $text (fun $spelling => $render))) relation
     let tree ← match condition with
       | some key =>
-        if predicate && !mapping.isAnonymous then
+        if !mapping.isAnonymous then
           let bound := mkIdentFrom key (mapping ++ key.getId)
-          -- Resolve the declaration unconditionally. Only an object-valued
-          -- operand also supports the object-specific evidence reader.
+          -- An explicit source condition binds its actual typed leaf even
+          -- without a synthesized predicate rule. Only an object-valued
+          -- operand supports the object-specific evidence reader.
           `(ClauseTree.withConditionInput $tree $(quote key.getId)
               (let operand := $bound
                by first | exact some operand | exact none))
@@ -1765,8 +1767,7 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
           (directSeparator parent children index) linkedConnector) mapping (parent :: ancestors) (path.num index)
         (governed.isSome && (directPhraseRelation child).isSome) (endpoints.any (·.2.1 == index))
         (if ownInput.isSome || nested[index]! then #[] else if inputs.isEmpty then selections[index]! else inputs) scopes[index]! (scopes.any Option.isSome)
-        (predicate || grouped || unary || endpoints.any (fun (role, support, _) =>
-          role.getId == `Clause.Linking.conditional && support == index)) (requirements := requirements) (inRule := inRule || sharedSubject || unary) (ns := ns)
+        (requirements := requirements) (inRule := inRule || sharedSubject || unary) (ns := ns)
         (inheritedModifier := clauseModifier && children.any directConjunct)
         (linkedConditional := endpoints.any (fun (role, _, focus) =>
           role.getId == `Clause.Linking.conditional && focus == index))
@@ -1835,7 +1836,8 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
       | `(articlePhraseExport| condition $[$_:ident]?) => pure ()
       | `(articlePhraseExport| as $id:ident $[: $target:term]?) =>
         if mapping.isAnonymous then Macro.throwErrorAt id "expected a fixed sentence owner"
-        let observed := exports.any (fun spec => spec.raw[0].getAtomVal == "condition")
+        let observed := exports.any (fun spec => spec.raw[0].getAtomVal == "condition") &&
+          (anchor.isNone || anchor == some id.getId)
         -- The condition already resolved a unique member of each subtree.
         -- Use that same binding for lookup, not all the words of its modifiers.
         let qualifiedNominal := grouping.isNone && tag.getId == `NOUN &&

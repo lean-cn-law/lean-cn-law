@@ -427,7 +427,7 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
           else pure children
           let native ← children.mapIdxM (fun index child => do
             return (← lowerLineWithEvidence child mapping.getId (path := .num `inheritedRelation index) (subject := subject)
-              (requirements := requirements) (predicate := !requirements.isEmpty) (inRule := !requirements.isEmpty) (ns := ns)).1)
+              (requirements := requirements) (inRule := !requirements.isEmpty) (ns := ns)).1)
           let (number, path, declared) ← if inheritedFixed then do
             let some (articleAt, _) := rootReader
               | Macro.throwErrorAt paragraph "a relative sentence source needs an article source"

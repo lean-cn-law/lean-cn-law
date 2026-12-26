@@ -35,11 +35,11 @@ private def validGovernance : Bool :=
      (.inl ruleOfLawState.state, key "buildRuleOfLawState", .inr (key "socialistRuleOfLawState"))]
 
 private def validUnity : Bool :=
-  legalUnity.state == stateNature.subject && legalUnity.system == key "socialistLegalSystem" &&
-  legalUnity.systemCharacter.subject == legalUnity.system && legalUnity.systemCharacter.property == stateNature.ideology &&
+  legalUnity.state == stateNature.subject && legalUnity.institutionalSystem == key "socialistLegalSystem" &&
+  legalUnity.systemCharacter.subject == legalUnity.institutionalSystem && legalUnity.systemCharacter.property == stateNature.ideology &&
   legalUnity.maintenanceTargets.map (fun r => (r.participants true, r.property, r.participants false)) ==
-    [(.inl legalUnity.state, legalUnity.modality, .inr (legalUnity.system, key "legalSystemUnity")),
-     (.inl legalUnity.state, legalUnity.modality, .inr (legalUnity.system, key "legalSystemDignity"))]
+    [(.inl legalUnity.state, legalUnity.modality, .inr (legalUnity.institutionalSystem, key "legalSystemUnity")),
+     (.inl legalUnity.state, legalUnity.modality, .inr (legalUnity.institutionalSystem, key "legalSystemDignity"))]
 
 private def validSupremacy : Bool :=
   let m := supremacy.expected

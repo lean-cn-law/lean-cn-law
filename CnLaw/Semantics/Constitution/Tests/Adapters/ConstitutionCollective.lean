@@ -63,7 +63,7 @@ private def urbanValid : Bool :=
 
 private def rightsValid : Bool :=
   let m := rights.expected
-  let pairs := [(boundedRuralRights.operate, boundedRuralRights.land), (boundedRuralRights.operate, boundedRuralRights.hill), (boundedRuralRights.operate, boundedRuralRights.sideline), (boundedRuralRights.raise, boundedRuralRights.livestock)]
+  let pairs := [(boundedRuralRights.operate, boundedRuralRights.land), (boundedRuralRights.operate, boundedRuralRights.hill), (boundedRuralRights.operate, boundedRuralRights.sidelineHead), (boundedRuralRights.raise, boundedRuralRights.livestock)]
   let basis := (boundedRuralRights.scopeLaw, boundedRuralRights.scopePrescription)
   let check := fun eligible sourced within action target =>
     (boundedRuralRights.rule.query.evaluate (⟨.established,
@@ -83,11 +83,11 @@ private def rightsValid : Bool :=
     boundedRuralRights.modality == m.rule.effect && boundedRuralRights.modality == .right &&
     boundedRuralRights.statutoryScope == key "statutoryActivityScope" &&
     basis == (key "applicableScopeLaw", key "prescribedScope") &&
-    [boundedRuralRights.operate, boundedRuralRights.land, boundedRuralRights.hill, boundedRuralRights.sideline, boundedRuralRights.raise, boundedRuralRights.livestock] ==
+    [boundedRuralRights.operate, boundedRuralRights.land, boundedRuralRights.hill, boundedRuralRights.sidelineHead, boundedRuralRights.raise, boundedRuralRights.livestock] ==
       ["householdOperation", "retainedPlot", "retainedHill", "householdSideline",
        "raiseRetainedLivestock", "retainedLivestock"].map key &&
     [boundedRuralRights.operate, boundedRuralRights.raise].all (fun act =>
-      [boundedRuralRights.land, boundedRuralRights.hill, boundedRuralRights.sideline, boundedRuralRights.livestock].all fun target =>
+      [boundedRuralRights.land, boundedRuralRights.hill, boundedRuralRights.sidelineHead, boundedRuralRights.livestock].all fun target =>
         check participant statute (fun _ _ _ => .established) act target ==
           some (if pairs.contains (act, target) then .established else .negated)) &&
     pairs.all fun (act, target) =>

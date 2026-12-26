@@ -117,17 +117,13 @@ formalized_article article11
           model permissionModality : NKind := .permission =>
             { explanation := "旧版是有条件允许，不推定个案已经获批。" }
       | S .ccomp model permission := permitPrivateEconomy.permissionModality  -- AI 层级原文：从句｜私营经济在法律规定的范围内存在和发展
-        | NOUN .nsubj condition privateHead export_term privateEconomyTerm  -- AI 层级原文：名词短语｜私营经济
-          | ADJ "私营" =>
+        | NOUN .nsubj condition privateHead export_term privateEconomyTerm as privateCharacterization : (PropertyAttribution ObjectId ObjectId)  -- AI 层级原文：名词短语｜私营经济
+          | ADJ "私营" .amod =>
               model privateCharacter : ObjectId := ⟨"cn.constitution.art11.privateCharacter"⟩ =>
                 { explanation := "限定经营形态，不与个体经济同义。" }
           | NOUN "经济" =>
               model privateHead : ObjectId := ⟨"cn.constitution.art11.privateEconomy"⟩ =>
                 { explanation := "句中主体的经济类别，与其存在和发展分别核证。" }
-          , { formalization := fun node =>
-                model privateEconomy := permitPrivateEconomy.privateHead =>
-                model privateCharacterization : (PropertyAttribution ObjectId ObjectId) :=
-                  ⟨privateEconomy, permitPrivateEconomy.privateCharacter⟩ => node }
         | VERB  -- AI 层级原文：动词短语｜在法律规定的范围内存在和发展
           | ADP .adjunction .advmod condition privateScope  -- AI 层级原文：介词短语·修饰｜在法律规定的范围内
             | ADP "在",
@@ -193,7 +189,7 @@ formalized_article article11
                 model listedPrivateCharacter := permitPrivateEconomy.privateCharacter =>
                   { explanation := "复用同条旧句的私营性质。" }
             | NOUN "经济" =>
-                model listedPrivateHead := permitPrivateEconomy.privateEconomy =>
+                model listedPrivateHead := permitPrivateEconomy.privateHead =>
                   { explanation := "是列举中的私营经济一支。" }
             , { formalization := fun node => use_term permitPrivateEconomy.privateEconomyTerm => node }
           | PART "等" =>
@@ -300,7 +296,7 @@ formalized_article article11
                 model privateCharacter := permitPrivateEconomy.privateCharacter =>
                   { explanation := "私营是本项经济的性质，不修饰相邻的个体经济。" }
             | NOUN "经济" =>
-                model privateScope := permitPrivateEconomy.privateEconomy =>
+                model privateScope := permitPrivateEconomy.privateHead =>
                   { explanation := "此句自 1999 年起另列私营经济。" }
           | NOUN retained_from .amended2004
             -- AI 层级原文：名词短语｜等非公有制经济
@@ -353,16 +349,13 @@ formalized_article article11
         | ADP "通过",
             { explanation := "同一行政管理途径分别关联三个行为。"
               value := .term administerIndividual.administrativeMeans }
-        | NOUN export_term administrativeMeansTerm  -- AI 层级原文：名词短语｜行政管理
-          | NOUN "行政" =>
+        | NOUN export_term administrativeMeansTerm as meansKind : (PropertyAttribution ObjectId ObjectId)  -- AI 层级原文：名词短语｜行政管理
+          | NOUN "行政" .compound =>
               model publicAdministration : ObjectId := ⟨"cn.constitution.art11.administrativeCapacity"⟩ =>
                 { explanation := "把管理途径限定为行政管理，而不是泛称一切管理。" }
           | NOUN "管理" =>
               model administrativeMeans : ObjectId := ⟨"cn.constitution.art11.administrativeMeans"⟩ =>
                 { explanation := "三项行为共用的途径是整个行政管理，不是任意管理。" }
-          , { formalization := fun node =>
-                model meansKind : (PropertyAttribution ObjectId ObjectId) :=
-                  ⟨administerIndividual.administrativeMeans, administerIndividual.publicAdministration⟩ => node }
       | PUNCT "，"
       | VERB as administrativeActions  -- AI 层级原文：动词短语｜指导、帮助和监督
         | VERB "指导" =>
@@ -393,7 +386,7 @@ formalized_article article11
           model subjectCharacter := permitPrivateEconomy.privateCharacter =>
             { explanation := "旧版以私营性质限定本句主语，不是个体经济。" }
       | NOUN "经济" =>
-          model subjectEconomy := permitPrivateEconomy.privateEconomy =>
+          model subjectEconomy := permitPrivateEconomy.privateHead =>
             { explanation := "这是补充关系的主体，不是它补充的对象。" }
       , { formalization := fun node => use_term permitPrivateEconomy.privateEconomyTerm => node }
     | AUX "是" =>
@@ -451,7 +444,7 @@ formalized_article article11
                   model protectedCharacter := permitPrivateEconomy.privateCharacter =>
                     { explanation := "限定保护一支的经济性质。" }
               | NOUN "经济" =>
-                  model protectedPrivate := permitPrivateEconomy.privateEconomy =>
+                  model protectedPrivate := permitPrivateEconomy.privateHead =>
                     { explanation := "保护一支对应的私营经济类别。" }
               , { formalization := fun node => use_term permitPrivateEconomy.privateEconomyTerm => node }
             | PART "的" =>
@@ -486,7 +479,7 @@ formalized_article article11
                 model regulatedCharacter := permitPrivateEconomy.privateCharacter =>
                   { explanation := "限定监管一支的经济性质。" }
             | NOUN "经济" =>
-                model regulatedPrivate := permitPrivateEconomy.privateEconomy =>
+                model regulatedPrivate := permitPrivateEconomy.privateHead =>
                   { explanation := "监管一支对应的私营经济类别。" }
             , { formalization := fun node => use_term permitPrivateEconomy.privateEconomyTerm => node }
         | VERB "实行" =>
@@ -542,7 +535,7 @@ formalized_article article11
                 model privateCharacter := permitPrivateEconomy.privateCharacter =>
                   { explanation := "取本句列举的两类经济之一，不扩大到其余类别。" }
             | NOUN "经济" =>
-                model privateObject := permitPrivateEconomy.privateEconomy =>
+                model privateObject := permitPrivateEconomy.privateHead =>
                   { explanation := "取本句列举的两类经济之一，不扩大到其余类别。" }
             , { formalization := fun node => use_term permitPrivateEconomy.privateEconomyTerm => node }
       | VERB "实行" =>
@@ -704,13 +697,13 @@ private def rights := sentences.filter (·.legacyDeclarationKey == `protectRight
 -- are read from the selected tree, not from generic unlinked inputs.
 #guard (protectRights.modelAt .amended1999).any (fun m =>
   m.expected.2 .established protectRights.state
-    (fun id => if id == permitPrivateEconomy.privateEconomy then .established else .negated)
+    (fun id => if id == permitPrivateEconomy.privateHead then .established else .negated)
     (fun law target => if law == protectRights.lawfulness && target == protectRights.right
       then .established else .undetermined)
   == [(.duty, protectRights.right, .established), (.duty, protectRights.interest, .undetermined)])
 #guard (protectRights.modelAt .enacted1982).any (fun m =>
   (m.expected.2 .established protectRights.state
-    (fun id => if id == permitPrivateEconomy.privateEconomy then .established else .negated)
+    (fun id => if id == permitPrivateEconomy.privateHead then .established else .negated)
     (fun _ _ => .established)).all (·.2.2 == .negated))
 
 -- Independent case oracle: the generated rule queries its actual objects.
@@ -809,7 +802,7 @@ private def privatePermissionStatus (party : CnLaw.Objects.ObjectId) (scope : Or
 
 #guard [permitPrivateEconomy.existence, permitPrivateEconomy.development].all (fun branch =>
   privatePermissionStatus permitPrivateEconomy.permittingState .established
-    (fun key => if key == permitPrivateEconomy.privateEconomy then .established else .negated)
+    (fun key => if key == permitPrivateEconomy.privateHead then .established else .negated)
     (fun _ _ _ => .established)
     (fun key => if key == branch then .established else .negated) == some .established)
 #guard privatePermissionStatus permitPrivateEconomy.permittingState .established
@@ -909,11 +902,11 @@ open administerIndividual in
     [(guideIndividual, .established), (helpIndividual, .undetermined), (superviseIndividual, .undetermined)] &&
   (actions .established ⟨"other-actor"⟩ (fun _ => .established) (fun _ _ => .established)).all
     (·.2 == .negated)
-#guard privateSupplement.supplementRelation.subject == permitPrivateEconomy.privateEconomy
-#guard privateSupplement.supplementRelation.property.1 != permitPrivateEconomy.privateEconomy
+#guard privateSupplement.supplementRelation.subject == permitPrivateEconomy.privateHead
+#guard privateSupplement.supplementRelation.property.1 != permitPrivateEconomy.privateHead
 #guard privateSupplement.supplementFromSource .established
   (fun subject character =>
-    if subject == permitPrivateEconomy.privateEconomy && character == permitPrivateEconomy.privateCharacter
+    if subject == permitPrivateEconomy.privateHead && character == permitPrivateEconomy.privateCharacter
       then .established else .negated) == .established
 #guard privateSupplement.supplementFromSource .established
   (fun subject character =>
@@ -923,7 +916,7 @@ open administerIndividual in
 
 #guard (protectAndAdministerPrivate.protection.query.evaluate
   (⟨.established, protectAndAdministerPrivate.state,
-    fun id nature => if id == permitPrivateEconomy.privateEconomy && nature == permitPrivateEconomy.privateCharacter
+    fun id nature => if id == permitPrivateEconomy.privateHead && nature == permitPrivateEconomy.privateCharacter
       then .established else .negated,
     fun _ key => if key == protectAndAdministerPrivate.right then .negated else .undetermined⟩ : PartyQualifiedMemberCase)).toOption
   == some [(.duty, protectAndAdministerPrivate.right, .negated), (.duty, protectAndAdministerPrivate.interest, .undetermined)]
@@ -943,7 +936,7 @@ open administerIndividual in
   | .error .invalidScope => true
   | _ => false
 #guard protectAndAdministerPrivate.regulation .established protectAndAdministerPrivate.state
-  (fun id _ => if id == permitPrivateEconomy.privateEconomy then .established else .negated)
+  (fun id _ => if id == permitPrivateEconomy.privateHead then .established else .negated)
   (fun implementation key => if implementation != protectAndAdministerPrivate.implementation then .negated
     else if key == protectAndAdministerPrivate.supervise then .undetermined else .established)
   == [(protectAndAdministerPrivate.guide, .established), (protectAndAdministerPrivate.supervise, .undetermined),
@@ -966,7 +959,7 @@ open administerIndividual in
 -- Only the private-economy branch is established. The administrative
 -- action and its own evidence remain necessary for every item.
 #guard (administerIndividualAndPrivate.regulation .established administerIndividualAndPrivate.state
-  (fun id kind => if id == permitPrivateEconomy.privateEconomy && kind == permitPrivateEconomy.privateCharacter
+  (fun id kind => if id == permitPrivateEconomy.privateHead && kind == permitPrivateEconomy.privateCharacter
     then .established else .negated)
   (fun _ _ => .established)).map Prod.snd == [.established, .established, .established]
 #guard (administerIndividualAndPrivate.regulation .undetermined administerIndividualAndPrivate.state
@@ -997,7 +990,7 @@ private def classCount : Edition → Nat
 #guard editions11.all fun e =>
   (protectRights.modelAt e).any fun m =>
     let query := m.expected.2
-    let kinds := [individualSupplement.individualEconomy, permitPrivateEconomy.privateEconomy,
+    let kinds := [individualSupplement.individualEconomy, permitPrivateEconomy.privateHead,
       marketComponent.nonPublicEconomy]
     let expected := fun (a b : FactStatus) =>
       [(NKind.duty, protectRights.right, a), (.duty, protectRights.interest, b)]

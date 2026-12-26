@@ -32,16 +32,13 @@ formalized_article article38
                 model citizenship := defineCitizenship.recognition =>
                   { explanation := "沿用第三十三条第一款的公民认定。" }
         | PART "的", { explanation := "公民是人格尊严的享有者。", value := .term dignityInviolable.citizenship }
-      | NOUN export_term personalityDignityTerm  -- AI 层级原文：名词短语｜人格尊严
-        | NOUN "人格" =>
+      | NOUN export_term personalityDignityTerm as dignityScope : (PropertyAttribution ObjectId ObjectId)  -- AI 层级原文：名词短语｜人格尊严
+        | NOUN "人格" .compound =>
             model personality : ObjectId := ⟨"cn.constitution.art38.personality"⟩ =>
               { explanation := "限定为人的人格，不是第五条社会主义法制的尊严。" }
         | NOUN "尊严" =>
             model dignity : ObjectId := ⟨"cn.constitution.art38.personalityDignity"⟩ =>
               { explanation := "此处指公民的人格尊严，不把它缩成第二句的三种行为。" }
-        , { formalization := fun node =>
-              model dignityScope : (PropertyAttribution ObjectId ObjectId) :=
-                ⟨dignityInviolable.dignity, dignityInviolable.personality⟩ => node }
     | VERB  -- AI 层级原文：动词短语｜不受侵犯
       | ADV "不", { explanation := "否定侵犯，确认权利。", value := .term dignityInviolable.rightModality }
       | AUX "受", { explanation := "人格尊严是受保护的对象。", value := .term dignityInviolable.dignity }

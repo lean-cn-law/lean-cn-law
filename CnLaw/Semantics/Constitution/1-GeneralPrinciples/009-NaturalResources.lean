@@ -56,18 +56,14 @@ formalized_article article9
           | PART "等" =>
               model openExamples := true =>
                 { explanation := "开放列举，未列名不等于不属自然资源。" }
-        | NOUN condition resources export_term naturalResourcesTerm  -- AI 层级原文：名词短语｜自然资源
-          | ADJ "自然" =>
+        | NOUN condition resources export_term naturalResourcesTerm as resourceCharacter : (PropertyAttribution ObjectId ObjectId)  -- AI 层级原文：名词短语｜自然资源
+          | ADJ "自然" .amod =>
               model naturalCharacter : ObjectId := ⟨"cn.constitution.art9.naturalCharacter"⟩ =>
                 { explanation := "限定这里所指的资源类别，不把所有财产都并入。" }
           | NOUN "资源" =>
-              model resourceHead : ObjectId := ⟨"cn.constitution.art9.naturalResources"⟩ =>
+              model resources : ObjectId := ⟨"cn.constitution.art9.naturalResources"⟩ =>
                 { explanation := "中心词统摄原文开放列举，不直接认定资产权属。" }
-          , { description := "归属、利用和禁令所指的类别；不由此确认某项资产的权属。"
-              formalization := fun node =>
-                model resources := resourceOwnership.resourceHead =>
-                model resourceCharacter : (PropertyAttribution ObjectId ObjectId) :=
-                  ⟨resources, resourceOwnership.naturalCharacter⟩ => node }
+          , { description := "归属、利用和禁令所指的类别；不由此确认某项资产的权属。" }
       | PUNCT "，"
       | VERB  -- AI 层级原文：动词短语｜都属于国家所有，即全民所有
         | ADV "都" =>
@@ -217,17 +213,14 @@ formalized_article article9
               { explanation := "保障合理利用是国家职责，不等于发给某次利用的许可。" }
         | NOUN  -- AI 层级原文：名词短语｜自然资源的合理利用
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜自然资源的
-            | NOUN condition protectedResourceHead  -- AI 层级原文：名词短语｜自然资源
-              | ADJ "自然" =>
+            | NOUN condition protectedResourceHead as protectedResourceCharacter : (PropertyAttribution ObjectId ObjectId)  -- AI 层级原文：名词短语｜自然资源
+              | ADJ "自然" .amod =>
                   model protectedNatural := resourceOwnership.naturalCharacter =>
                     { explanation := "复用本条限定自然资源的性质，不将其他对象纳入。" }
               | NOUN "资源" =>
                   model protectedResourceHead := resourceOwnership.resources =>
                     { explanation := "复用本条的自然资源类别。" }
-              , { formalization := fun node => use_term resourceOwnership.naturalResourcesTerm =>
-                    model resources := protectResources.protectedResourceHead =>
-                    model protectedResourceCharacter : (PropertyAttribution ObjectId ObjectId) :=
-                      ⟨resources, protectResources.protectedNatural⟩ => node }
+              , { formalization := fun node => use_term resourceOwnership.naturalResourcesTerm => node }
             | PART "的" =>
                 model useOf : (ObjectId → ObjectId → ObjectId → PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
                   (fun resource action quality => ⟨resource, (action, quality)⟩) =>
@@ -242,7 +235,7 @@ formalized_article article9
             , { description := "把合理利用作为职责对象；本句不授权具体利用。"
                 formalization := fun node =>
                   model reasonableUseTarget : (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
-                    (protectResources.useOf protectResources.resources protectResources.useAction protectResources.reasonableness) => node }
+                    (protectResources.useOf protectResources.protectedResourceHead protectResources.useAction protectResources.reasonableness) => node }
         , { description := "用同一自然资源类别的证据判断保障义务。"
             formalization := fun node =>
               model reasonableUseFor : Observation.ScopeEvidence FactStatus :=
@@ -332,17 +325,14 @@ formalized_article article9
             | VERB "破坏" .conj =>
                 model damage : ObjectId := ⟨"cn.constitution.art9.damageResources"⟩ =>
                   { explanation := "破坏是另一分支；不要求侵占同时发生。" }
-          | NOUN condition prohibitedResourceHead  -- AI 层级原文：名词短语｜自然资源
-            | ADJ "自然" =>
+          | NOUN condition prohibitedResourceHead as prohibitedResourceCharacter : (PropertyAttribution ObjectId ObjectId)  -- AI 层级原文：名词短语｜自然资源
+            | ADJ "自然" .amod =>
                 model prohibitedNatural := resourceOwnership.naturalCharacter =>
                   { explanation := "复用本条限定自然资源的性质，不将其他对象纳入。" }
             | NOUN "资源" =>
                 model prohibitedResourceHead := resourceOwnership.resources =>
                   { explanation := "复用本条的自然资源类别。" }
-            , { formalization := fun node => use_term resourceOwnership.naturalResourcesTerm =>
-                model resources := prohibitEncroachment.prohibitedResourceHead =>
-                    model prohibitedResourceCharacter : (PropertyAttribution ObjectId ObjectId) :=
-                      ⟨resources, prohibitEncroachment.prohibitedNatural⟩ => node }
+            , { formalization := fun node => use_term resourceOwnership.naturalResourcesTerm => node }
       , { description := "主体与行为各为析取，资源和法源适用性仍须证据；不推出处罚或执行的授权。",
           formalization := fun node =>
             model prohibitionFor :=
@@ -356,9 +346,9 @@ formalized_article article9
                           prohibitEncroachment.prohibitedMeans.subject == prohibitEncroachment.meansScope)
                         (prohibitEncroachment.rule.activeStatus
                           (force, subject prohibitEncroachment.organization, subject prohibitEncroachment.person,
-                            Observation.read (first, prohibitEncroachment.resources) action,
-                            Observation.read (second, prohibitEncroachment.resources) action,
-                            resource prohibitEncroachment.resources)))))) => node }
+                            Observation.read (first, prohibitEncroachment.prohibitedResourceHead) action,
+                            Observation.read (second, prohibitEncroachment.prohibitedResourceHead) action,
+                            resource prohibitEncroachment.prohibitedResourceHead)))))) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.NaturalResources
@@ -415,8 +405,8 @@ private def rule := prohibitEncroachment.model.expected.rule
 #guard rule.activeStatus (.established, .established, .negated, .negated, .negated, .established)
   == .negated
 
-#guard protectResources.resources == resourceOwnership.resources
-#guard prohibitEncroachment.resources == resourceOwnership.resources
+#guard protectResources.protectedResourceHead == resourceOwnership.resources
+#guard prohibitEncroachment.prohibitedResourceHead == resourceOwnership.resources
 
 #guard resourceOwnership.defaultOwner.subject == resourceOwnership.state
 #guard resourceOwnership.defaultOwner.property ==
@@ -578,9 +568,9 @@ private def forestEvidence (key : CnLaw.Objects.ObjectId) :=
           (prohibitEncroachment.damage, prohibitEncroachment.encroach)].all fun (active, other) =>
   prohibitEncroachment.prohibitionFor .established
     (fun key => if key == prohibitEncroachment.organization then .established else .negated)
-    (fun key => if key == prohibitEncroachment.resources then .established else .negated)
+    (fun key => if key == prohibitEncroachment.prohibitedResourceHead then .established else .negated)
     (fun act place =>
-      if place == prohibitEncroachment.resources && act == active then .established
+      if place == prohibitEncroachment.prohibitedResourceHead && act == active then .established
       else if act == other then .negated else .undetermined) == .established)
 
 #guard resourceOwnership.defaultOwnershipExplanation.subject ==
@@ -625,9 +615,9 @@ private def statuses9 : List FactStatus := [.established, .negated, .undetermine
     prohibitEncroachment.prohibitionFor force
       (fun key => if key == prohibitEncroachment.organization then organization
         else if key == prohibitEncroachment.person then person else .undetermined)
-      (fun key => if key == prohibitEncroachment.resources then resource else .undetermined)
+      (fun key => if key == prohibitEncroachment.prohibitedResourceHead then resource else .undetermined)
       (fun act target =>
-        if target != prohibitEncroachment.resources then .undetermined
+        if target != prohibitEncroachment.prohibitedResourceHead then .undetermined
         else if act == prohibitEncroachment.encroach then encroach
         else if act == prohibitEncroachment.damage then damage else .undetermined) ==
     rule.activeStatus (force, organization, person, encroach, damage, resource)
