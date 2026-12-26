@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 
@@ -29,17 +30,17 @@ open CnLaw CnLaw.Organization
 /-! ## 基础法源（供关联条款引用） -/
 
 @[legal_source] def art4 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_016", "2009-12-26", 4, "1"⟩
+  provision := ⟨.registered "cn_07_016", "2009-12-26", .ordinary 4, "1"⟩
   quotation := "无居民海岛属于国家所有，国务院代表国家行使无居民海岛所有权。"
 
 @[legal_source] def art57item2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_016", "2009-12-26", 57, "1"⟩
+  provision := ⟨.registered "cn_07_016", "2009-12-26", .ordinary 57, "1.2"⟩
   quotation := "（二）无居民海岛，是指不属于居民户籍管理的住址登记地的海岛。"
 
 /-! ## 第一部分：第28条、第29条 — 未经批准利用的无居民海岛禁令与样本采集例外 -/
 
 @[legal_source] def art28 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_016", "2009-12-26", 28, "1"⟩
+  provision := ⟨.registered "cn_07_016", "2009-12-26", .ordinary 28, "1"⟩
   quotation := "未经批准利用的无居民海岛，应当维持现状；禁止采石、挖海砂、采伐林木以及进行生产、建设、旅游等活动。"
 
 /-- 第28条明列禁止在未经批准利用的无居民海岛从事的六类具体活动（不含开放性“等活动”）。 -/
@@ -100,7 +101,7 @@ example : art28Model.expected .established .established .quarrying = .negated �
     art28Model.expected .negated .negated .logging = .negated := by decide
 
 @[legal_source] def art29 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_016", "2009-12-26", 29, "1"⟩
+  provision := ⟨.registered "cn_07_016", "2009-12-26", .ordinary 29, "1"⟩
   quotation := "严格限制在无居民海岛采集生物和非生物样本；因教学、科学研究确需采集的，应当报经海岛所在县级以上地方人民政府海洋主管部门批准。"
 
 /-- 第29条在无居民海岛采集生物或非生物样本的目的分类。 -/
@@ -163,19 +164,19 @@ example : art29Model.expected .teaching .established .negated = .negated ∧
 /-! ## 第二部分：第30条第2—3款、第53条 — 无居民海岛开发利用两级审批权限与批准文件无效 -/
 
 @[legal_source] def art30p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_016", "2009-12-26", 30, "1"⟩
+  provision := ⟨.registered "cn_07_016", "2009-12-26", .ordinary 30, "1"⟩
   quotation := "从事全国海岛保护规划确定的可利用无居民海岛的开发利用活动，应当遵守可利用无居民海岛保护和利用规划，采取严格的生态保护措施，避免造成海岛及其周边海域生态系统破坏。"
 
 @[legal_source] def art30p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_016", "2009-12-26", 30, "2"⟩
+  provision := ⟨.registered "cn_07_016", "2009-12-26", .ordinary 30, "2"⟩
   quotation := "开发利用前款规定的可利用无居民海岛，应当向省、自治区、直辖市人民政府海洋主管部门提出申请，并提交项目论证报告、开发利用具体方案等申请文件，由海洋主管部门组织有关部门和专家审查，提出审查意见，报省、自治区、直辖市人民政府审批。"
 
 @[legal_source] def art30p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_016", "2009-12-26", 30, "3"⟩
+  provision := ⟨.registered "cn_07_016", "2009-12-26", .ordinary 30, "3"⟩
   quotation := "无居民海岛的开发利用涉及利用特殊用途海岛，或者确需填海连岛以及其他严重改变海岛自然地形、地貌的，由国务院审批。"
 
 @[legal_source] def art53 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_016", "2009-12-26", 53, "1"⟩
+  provision := ⟨.registered "cn_07_016", "2009-12-26", .ordinary 53, "1"⟩
   quotation := "无权批准开发利用无居民海岛而批准，超越批准权限批准开发利用无居民海岛，或者违反海岛保护规划批准开发利用无居民海岛的，批准文件无效；对直接负责的主管人员和其他直接责任人员依法给予处分。"
 
 /-- 第30条规定的两级无居民海岛开发利用审批机关及无权审批主体对照标签。 -/
@@ -373,7 +374,7 @@ example : art53Model.expected .provincialGovernment [.specialPurposeIsland] .est
 /-! ## 第三部分：第31条第1款 — 无居民海岛使用金缴纳义务与公益事业免缴例外 -/
 
 @[legal_source] def art31p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_016", "2009-12-26", 31, "1"⟩
+  provision := ⟨.registered "cn_07_016", "2009-12-26", .ordinary 31, "1"⟩
   quotation := "经批准开发利用无居民海岛的，应当依法缴纳使用金。但是，因国防、公务、教学、防灾减灾、非经营性公用基础设施建设和基础测绘、气象观测等公益事业使用无居民海岛的除外。"
 
 /-- 第31条第1款明列免缴无居民海岛使用金的七类公益事业用途。 -/
@@ -469,15 +470,15 @@ example : art31Model.expected ⟨.negated, none, .negated⟩ = .negated ∧
 /-! ## 第四部分：第47条第1—2款、第48条 — 无居民海岛违法活动三档罚则与反隐藏边界证明 -/
 
 @[legal_source] def art47p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_016", "2009-12-26", 47, "1"⟩
+  provision := ⟨.registered "cn_07_016", "2009-12-26", .ordinary 47, "1"⟩
   quotation := "违反本法规定，在无居民海岛采石、挖海砂、采伐林木或者采集生物、非生物样本的，由县级以上人民政府海洋主管部门责令停止违法行为，没收违法所得，可以并处二万元以下的罚款。"
 
 @[legal_source] def art47p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_016", "2009-12-26", 47, "2"⟩
+  provision := ⟨.registered "cn_07_016", "2009-12-26", .ordinary 47, "2"⟩
   quotation := "违反本法规定，在无居民海岛进行生产、建设活动或者组织开展旅游活动的，由县级以上人民政府海洋主管部门责令停止违法行为，没收违法所得，并处二万元以上二十万元以下的罚款。"
 
 @[legal_source] def art48 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_016", "2009-12-26", 48, "1"⟩
+  provision := ⟨.registered "cn_07_016", "2009-12-26", .ordinary 48, "1"⟩
   quotation := "违反本法规定，进行严重改变无居民海岛自然地形、地貌的活动的，由县级以上人民政府海洋主管部门责令停止违法行为，处以五万元以上五十万元以下的罚款。"
 
 /-- 第47条第1款明列的四类无居民海岛违法采掘与样本采集行为。 -/
@@ -696,5 +697,339 @@ example :
       confiscationAsymmetryModel.expected .art47p1 48_000_000 ∧
     confiscationAsymmetryModel.expected .art48 48_000_001 <
       confiscationAsymmetryModel.expected .art47p1 48_000_001 := by decide
+
+/-! ## 第五部分：第30条第4款、第31条第2款 — 配套办法制定主体 -/
+
+/-- 第30条第4款：无居民海岛开发利用审查批准的具体办法由国务院规定。 -/
+@[legal_model] def art30RulemakingModel : LegalModel (ApprovalOrgan → FactStatus) :=
+  ⟨{ source := art30p1.atPosition (.ordinary 30) "4"
+        "无居民海岛开发利用审查批准的具体办法，由国务院规定。"
+     methods := [.literal]
+     conclusion := "无居民海岛开发利用审查批准具体办法的法定制定主体为国务院。"
+     scopeNote := "限第30条第4款授权制定主体，不含地方自行变通。" },
+   fun organ =>
+     match organ with
+     | .stateCouncil => .established
+     | .provincialGovernment | .unauthorizedOrgan => .negated⟩
+
+theorem art30_rulemaking_iff (o : ApprovalOrgan) :
+    art30RulemakingModel.expected o = .established ↔ o = .stateCouncil := by
+  cases o <;> decide
+
+/-- 第31条第2款：无居民海岛使用金征收使用管理办法由国务院财政部门会同国务院海洋主管部门规定。 -/
+@[legal_model] def art31FeeRulesModel : LegalModel (FactStatus → FactStatus → FactStatus) :=
+  ⟨{ source := art31p1.atPosition (.ordinary 31) "2"
+        "无居民海岛使用金征收使用管理办法，由国务院财政部门会同国务院海洋主管部门规定。"
+     methods := [.literal]
+     conclusion := "使用金征收使用管理办法须由国务院财政部门会同国务院海洋主管部门共同规定。"
+     scopeNote := "仅核两部门会同制定要件。"
+     externalFacts := ["是否由国务院财政部门牵头并会同国务院海洋主管部门规定。"] },
+   fun financeDept marineDept => financeDept.and marineDept⟩
+
+theorem art31_fee_rules_iff (f m : FactStatus) :
+    art31FeeRulesModel.expected f m = .established ↔ f = .established ∧ m = .established :=
+  FactStatus.and_eq_established_iff f m
+
+/-! ## 逐条机器核验投影（NormVerify） -/
+
+/-- 本模块对应《海岛保护法》条款分句的逐条机器核验标签。 -/
+@[legal_model, legal_non_action] inductive UninhabitedNormClause where
+  | art28p1r0
+  | art28p1r1
+  | art29p1r0
+  | art29p1r1
+  | art30p1
+  | art30p2r0
+  | art30p2r1
+  | art30p3
+  | art30p4
+  | art31p1Exception
+  | art31p1
+  | art31p2
+  | art47p1
+  | art47p2
+  | art48p1
+  | art53p1CondLead
+  | art53p1r0
+  | art53p1r1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt28p1r0Model : LegalModel (List UninhabitedNormClause) :=
+  (art28.atPosition (.ordinary 28) "1"
+    "未经批准利用的无居民海岛，应当维持现状；").literalModel
+    "第28条第1款/项逐字对照规范分句。"
+    "忠实绑定第28条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art28p1r0]
+
+@[legal_model] def nvArt28p1r0Mapping : LegalModel.EnumerationMapping nvArt28p1r0Model :=
+  nvArt28p1r0Model.mapSingleExplicit "未经批准利用的无居民海岛，应当维持现状；" [.art28p1r0]
+
+@[norm_projection] def nvArt28p1r0Projection : LegalModel.EnumerationProjection nvArt28p1r0Model :=
+  nvArt28p1r0Mapping.statement .duty "任何单位、个人"
+    (decode := nvArt28p1r0Mapping.decodeExact "维持现状" "未经批准利用的无居民海岛，应当维持现状；")
+    (prerequisites := ["未经批准利用的无居民海岛"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt28p1r1Model : LegalModel (List UninhabitedNormClause) :=
+  (art28.atPosition (.ordinary 28) "1"
+    "禁止采石、挖海砂、采伐林木以及进行生产、建设、旅游等活动。").literalModel
+    "第28条第1款/项逐字对照规范分句。"
+    "忠实绑定第28条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art28p1r1]
+
+@[legal_model] def nvArt28p1r1Mapping : LegalModel.EnumerationMapping nvArt28p1r1Model :=
+  nvArt28p1r1Model.mapSingleExplicit "禁止采石、挖海砂、采伐林木以及进行生产、建设、旅游等活动。" [.art28p1r1]
+
+@[norm_projection] def nvArt28p1r1Projection : LegalModel.EnumerationProjection nvArt28p1r1Model :=
+  nvArt28p1r1Mapping.statement .prohibition "任何单位、个人"
+    (decode := nvArt28p1r1Mapping.decodeExact "禁止采石、挖海砂、采伐林木以及进行生产、建设、旅游等活动" "禁止采石、挖海砂、采伐林木以及进行生产、建设、旅游等活动。")
+    (prerequisites := ["未经批准利用的无居民海岛"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt29p1r0Model : LegalModel (List UninhabitedNormClause) :=
+  (art28.atPosition (.ordinary 29) "1"
+    "严格限制在无居民海岛采集生物和非生物样本；").literalModel
+    "第29条第1款/项逐字对照规范分句。"
+    "忠实绑定第29条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art29p1r0]
+
+@[legal_model] def nvArt29p1r0Mapping : LegalModel.EnumerationMapping nvArt29p1r0Model :=
+  nvArt29p1r0Model.mapSingleExplicit "严格限制在无居民海岛采集生物和非生物样本；" [.art29p1r0]
+
+@[norm_projection] def nvArt29p1r0Projection : LegalModel.EnumerationProjection nvArt29p1r0Model :=
+  nvArt29p1r0Mapping.statement .prohibition "任何单位、个人"
+    (decode := nvArt29p1r0Mapping.decodeExact "严格限制在无居民海岛采集生物和非生物样本" "严格限制在无居民海岛采集生物和非生物样本；")
+    (exceptions := ["因教学、科学研究确需采集的，应当报经海岛所在县级以上地方人民政府海洋主管部门批准"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt29p1r1Model : LegalModel (List UninhabitedNormClause) :=
+  (art28.atPosition (.ordinary 29) "1"
+    "因教学、科学研究确需采集的，应当报经海岛所在县级以上地方人民政府海洋主管部门批准。").literalModel
+    "第29条第1款/项逐字对照规范分句。"
+    "忠实绑定第29条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art29p1r1]
+
+@[legal_model] def nvArt29p1r1Mapping : LegalModel.EnumerationMapping nvArt29p1r1Model :=
+  nvArt29p1r1Model.mapSingleExplicit "因教学、科学研究确需采集的，应当报经海岛所在县级以上地方人民政府海洋主管部门批准。" [.art29p1r1]
+
+@[norm_projection] def nvArt29p1r1Projection : LegalModel.EnumerationProjection nvArt29p1r1Model :=
+  nvArt29p1r1Mapping.statement .procedure "采集单位、个人"
+    (decode := nvArt29p1r1Mapping.decodeExact "报经海岛所在县级以上地方人民政府海洋主管部门批准" "因教学、科学研究确需采集的，应当报经海岛所在县级以上地方人民政府海洋主管部门批准。")
+    (prerequisites := ["因教学、科学研究确需采集生物和非生物样本"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt30p1Model : LegalModel (List UninhabitedNormClause) :=
+  (art28.atPosition (.ordinary 30) "1"
+    "从事全国海岛保护规划确定的可利用无居民海岛的开发利用活动，应当遵守可利用无居民海岛保护和利用规划，采取严格的生态保护措施，避免造成海岛及其周边海域生态系统破坏。").literalModel
+    "第30条第1款/项逐字对照规范分句。"
+    "忠实绑定第30条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art30p1]
+
+@[legal_model] def nvArt30p1Mapping : LegalModel.EnumerationMapping nvArt30p1Model :=
+  nvArt30p1Model.mapSingleExplicit "从事全国海岛保护规划确定的可利用无居民海岛的开发利用活动，应当遵守可利用无居民海岛保护和利用规划，采取严格的生态保护措施，避免造成海岛及其周边海域生态系统破坏。" [.art30p1]
+
+@[norm_projection] def nvArt30p1Projection : LegalModel.EnumerationProjection nvArt30p1Model :=
+  nvArt30p1Mapping.statement .duty "从事开发利用活动的单位、个人"
+    (decode := nvArt30p1Mapping.decodeExact "遵守可利用无居民海岛保护和利用规划，采取严格的生态保护措施，避免造成海岛及其周边海域生态系统破坏" "从事全国海岛保护规划确定的可利用无居民海岛的开发利用活动，应当遵守可利用无居民海岛保护和利用规划，采取严格的生态保护措施，避免造成海岛及其周边海域生态系统破坏。")
+    (prerequisites := ["从事全国海岛保护规划确定的可利用无居民海岛的开发利用活动"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt30p2r0Model : LegalModel (List UninhabitedNormClause) :=
+  (art28.atPosition (.ordinary 30) "2"
+    "开发利用前款规定的可利用无居民海岛，应当向省、自治区、直辖市人民政府海洋主管部门提出申请，并提交项目论证报告、开发利用具体方案等申请文件，").literalModel
+    "第30条第2款/项逐字对照规范分句。"
+    "忠实绑定第30条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art30p2r0]
+
+@[legal_model] def nvArt30p2r0Mapping : LegalModel.EnumerationMapping nvArt30p2r0Model :=
+  nvArt30p2r0Model.mapSingleExplicit "开发利用前款规定的可利用无居民海岛，应当向省、自治区、直辖市人民政府海洋主管部门提出申请，并提交项目论证报告、开发利用具体方案等申请文件，" [.art30p2r0]
+
+@[norm_projection] def nvArt30p2r0Projection : LegalModel.EnumerationProjection nvArt30p2r0Model :=
+  nvArt30p2r0Mapping.statement .procedure "开发利用单位、个人"
+    (decode := nvArt30p2r0Mapping.decodeExact "向省、自治区、直辖市人民政府海洋主管部门提出申请，并提交项目论证报告、开发利用具体方案等申请文件" "开发利用前款规定的可利用无居民海岛，应当向省、自治区、直辖市人民政府海洋主管部门提出申请，并提交项目论证报告、开发利用具体方案等申请文件，")
+    (prerequisites := ["开发利用可利用无居民海岛"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt30p2r1Model : LegalModel (List UninhabitedNormClause) :=
+  (art28.atPosition (.ordinary 30) "2"
+    "由海洋主管部门组织有关部门和专家审查，提出审查意见，报省、自治区、直辖市人民政府审批。").literalModel
+    "第30条第2款/项逐字对照规范分句。"
+    "忠实绑定第30条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art30p2r1]
+
+@[legal_model] def nvArt30p2r1Mapping : LegalModel.EnumerationMapping nvArt30p2r1Model :=
+  nvArt30p2r1Model.mapSingleExplicit "由海洋主管部门组织有关部门和专家审查，提出审查意见，报省、自治区、直辖市人民政府审批。" [.art30p2r1]
+
+@[norm_projection] def nvArt30p2r1Projection : LegalModel.EnumerationProjection nvArt30p2r1Model :=
+  nvArt30p2r1Mapping.statement .procedure "海洋主管部门"
+    (decode := nvArt30p2r1Mapping.decodeExact "组织有关部门和专家审查，提出审查意见，报省、自治区、直辖市人民政府审批" "由海洋主管部门组织有关部门和专家审查，提出审查意见，报省、自治区、直辖市人民政府审批。")
+    (prerequisites := ["收到开发利用申请"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt30p3Model : LegalModel (List UninhabitedNormClause) :=
+  (art28.atPosition (.ordinary 30) "3"
+    "无居民海岛的开发利用涉及利用特殊用途海岛，或者确需填海连岛以及其他严重改变海岛自然地形、地貌的，由国务院审批。").literalModel
+    "第30条第3款/项逐字对照规范分句。"
+    "忠实绑定第30条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art30p3]
+
+@[legal_model] def nvArt30p3Mapping : LegalModel.EnumerationMapping nvArt30p3Model :=
+  nvArt30p3Model.mapSingleExplicit "无居民海岛的开发利用涉及利用特殊用途海岛，或者确需填海连岛以及其他严重改变海岛自然地形、地貌的，由国务院审批。" [.art30p3]
+
+@[norm_projection] def nvArt30p3Projection : LegalModel.EnumerationProjection nvArt30p3Model :=
+  nvArt30p3Mapping.statement .procedure "国务院"
+    (decode := nvArt30p3Mapping.decodeExact "审批" "无居民海岛的开发利用涉及利用特殊用途海岛，或者确需填海连岛以及其他严重改变海岛自然地形、地貌的，由国务院审批。")
+    (prerequisites := ["无居民海岛的开发利用涉及利用特殊用途海岛，或者确需填海连岛以及其他严重改变海岛自然地形、地貌"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt30p4Model : LegalModel (List UninhabitedNormClause) :=
+  (art28.atPosition (.ordinary 30) "4"
+    "无居民海岛开发利用审查批准的具体办法，由国务院规定。").literalModel
+    "第30条第4款/项逐字对照规范分句。"
+    "忠实绑定第30条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art30p4]
+
+@[legal_model] def nvArt30p4Mapping : LegalModel.EnumerationMapping nvArt30p4Model :=
+  nvArt30p4Model.mapSingleExplicit "无居民海岛开发利用审查批准的具体办法，由国务院规定。" [.art30p4]
+
+@[norm_projection] def nvArt30p4Projection : LegalModel.EnumerationProjection nvArt30p4Model :=
+  nvArt30p4Mapping.statement .other "国务院"
+    (decode := nvArt30p4Mapping.decodeExact "规定无居民海岛开发利用审查批准的具体办法" "无居民海岛开发利用审查批准的具体办法，由国务院规定。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt31p1ExceptionModel : LegalModel (List UninhabitedNormClause) :=
+  (art28.atPosition (.ordinary 31) "1"
+    "但是，因国防、公务、教学、防灾减灾、非经营性公用基础设施建设和基础测绘、气象观测等公益事业使用无居民海岛的除外。").literalModel
+    "第31条第1款第2句规定七类明列及等公益事业使用无居民海岛免缴使用金例外。"
+    "独立规范抽取快照仅截取本款第1句，第2句保持未投影原文字面映射。"
+    [.art31p1Exception]
+
+@[legal_model] def nvArt31p1ExceptionMapping : LegalModel.EnumerationMapping nvArt31p1ExceptionModel :=
+  nvArt31p1ExceptionModel.mapSingleExplicit "但是，因国防、公务、教学、防灾减灾、非经营性公用基础设施建设和基础测绘、气象观测等公益事业使用无居民海岛的除外。" [.art31p1Exception]
+
+@[legal_model] def nvArt31p1Model : LegalModel (List UninhabitedNormClause) :=
+  (art28.atPosition (.ordinary 31) "1"
+    "经批准开发利用无居民海岛的，应当依法缴纳使用金。").literalModel
+    "第31条第1款/项逐字对照规范分句。"
+    "忠实绑定第31条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art31p1]
+
+@[legal_model] def nvArt31p1Mapping : LegalModel.EnumerationMapping nvArt31p1Model :=
+  nvArt31p1Model.mapSingleExplicit "经批准开发利用无居民海岛的，应当依法缴纳使用金。" [.art31p1]
+
+@[norm_projection] def nvArt31p1Projection : LegalModel.EnumerationProjection nvArt31p1Model :=
+  nvArt31p1Mapping.statement .duty "经批准开发利用无居民海岛的單位、个人"
+    (decode := nvArt31p1Mapping.decodeExact "依法缴纳使用金" "经批准开发利用无居民海岛的，应当依法缴纳使用金。")
+    (prerequisites := ["经批准开发利用无居民海岛"])
+    (exceptions := ["因国防、公务、教学、防灾减灾、非经营性公用基础设施建设和基础测绘、气象观测等公益事业使用无居民海岛的除外"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt31p2Model : LegalModel (List UninhabitedNormClause) :=
+  (art28.atPosition (.ordinary 31) "2"
+    "无居民海岛使用金征收使用管理办法，由国务院财政部门会同国务院海洋主管部门规定。").literalModel
+    "第31条第2款/项逐字对照规范分句。"
+    "忠实绑定第31条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art31p2]
+
+@[legal_model] def nvArt31p2Mapping : LegalModel.EnumerationMapping nvArt31p2Model :=
+  nvArt31p2Model.mapSingleExplicit "无居民海岛使用金征收使用管理办法，由国务院财政部门会同国务院海洋主管部门规定。" [.art31p2]
+
+@[norm_projection] def nvArt31p2Projection : LegalModel.EnumerationProjection nvArt31p2Model :=
+  nvArt31p2Mapping.statement .other "国务院财政部门会同国务院海洋主管部门"
+    (decode := nvArt31p2Mapping.decodeExact "规定无居民海岛使用金征收使用管理办法" "无居民海岛使用金征收使用管理办法，由国务院财政部门会同国务院海洋主管部门规定。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt47p1Model : LegalModel (List UninhabitedNormClause) :=
+  (art28.atPosition (.ordinary 47) "1"
+    "违反本法规定，在无居民海岛采石、挖海砂、采伐林木或者采集生物、非生物样本的，由县级以上人民政府海洋主管部门责令停止违法行为，没收违法所得，可以并处二万元以下的罚款。").literalModel
+    "第47条第1款/项逐字对照规范分句。"
+    "忠实绑定第47条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art47p1]
+
+@[legal_model] def nvArt47p1Mapping : LegalModel.EnumerationMapping nvArt47p1Model :=
+  nvArt47p1Model.mapSingleExplicit "违反本法规定，在无居民海岛采石、挖海砂、采伐林木或者采集生物、非生物样本的，由县级以上人民政府海洋主管部门责令停止违法行为，没收违法所得，可以并处二万元以下的罚款。" [.art47p1]
+
+@[norm_projection] def nvArt47p1Projection : LegalModel.EnumerationProjection nvArt47p1Model :=
+  nvArt47p1Mapping.statement .penalty "县级以上人民政府海洋主管部门"
+    (decode := nvArt47p1Mapping.decodeExact "责令停止违法行为，没收违法所得，可以并处二万元以下的罚款" "违反本法规定，在无居民海岛采石、挖海砂、采伐林木或者采集生物、非生物样本的，由县级以上人民政府海洋主管部门责令停止违法行为，没收违法所得，可以并处二万元以下的罚款。")
+    (prerequisites := ["违反本法规定，在无居民海岛采石、挖海砂、采伐林木或者采集生物、非生物样本"])
+    (quantityConstraint := some "二万元以下")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt47p2Model : LegalModel (List UninhabitedNormClause) :=
+  (art28.atPosition (.ordinary 47) "2"
+    "违反本法规定，在无居民海岛进行生产、建设活动或者组织开展旅游活动的，由县级以上人民政府海洋主管部门责令停止违法行为，没收违法所得，并处二万元以上二十万元以下的罚款。").literalModel
+    "第47条第2款/项逐字对照规范分句。"
+    "忠实绑定第47条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art47p2]
+
+@[legal_model] def nvArt47p2Mapping : LegalModel.EnumerationMapping nvArt47p2Model :=
+  nvArt47p2Model.mapSingleExplicit "违反本法规定，在无居民海岛进行生产、建设活动或者组织开展旅游活动的，由县级以上人民政府海洋主管部门责令停止违法行为，没收违法所得，并处二万元以上二十万元以下的罚款。" [.art47p2]
+
+@[norm_projection] def nvArt47p2Projection : LegalModel.EnumerationProjection nvArt47p2Model :=
+  nvArt47p2Mapping.statement .penalty "县级以上人民政府海洋主管部门"
+    (decode := nvArt47p2Mapping.decodeExact "责令停止违法行为，没收违法所得，并处二万元以上二十万元以下的罚款" "违反本法规定，在无居民海岛进行生产、建设活动或者组织开展旅游活动的，由县级以上人民政府海洋主管部门责令停止违法行为，没收违法所得，并处二万元以上二十万元以下的罚款。")
+    (prerequisites := ["违反本法规定，在无居民海岛进行生产、建设活动或者组织开展旅游活动"])
+    (quantityConstraint := some "二万元以上二十万元以下")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt48p1Model : LegalModel (List UninhabitedNormClause) :=
+  (art28.atPosition (.ordinary 48) "1"
+    "违反本法规定，进行严重改变无居民海岛自然地形、地貌的活动的，由县级以上人民政府海洋主管部门责令停止违法行为，处以五万元以上五十万元以下的罚款。").literalModel
+    "第48条第1款/项逐字对照规范分句。"
+    "忠实绑定第48条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art48p1]
+
+@[legal_model] def nvArt48p1Mapping : LegalModel.EnumerationMapping nvArt48p1Model :=
+  nvArt48p1Model.mapSingleExplicit "违反本法规定，进行严重改变无居民海岛自然地形、地貌的活动的，由县级以上人民政府海洋主管部门责令停止违法行为，处以五万元以上五十万元以下的罚款。" [.art48p1]
+
+@[norm_projection] def nvArt48p1Projection : LegalModel.EnumerationProjection nvArt48p1Model :=
+  nvArt48p1Mapping.statement .penalty "县级以上人民政府海洋主管部门"
+    (decode := nvArt48p1Mapping.decodeExact "责令停止违法行为，处以五万元以上五十万元以下的罚款" "违反本法规定，进行严重改变无居民海岛自然地形、地貌的活动的，由县级以上人民政府海洋主管部门责令停止违法行为，处以五万元以上五十万元以下的罚款。")
+    (prerequisites := ["违反本法规定，进行严重改变无居民海岛自然地形、地貌的活动"])
+    (quantityConstraint := some "五万元以上五十万元以下")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt53p1CondLeadModel : LegalModel (List UninhabitedNormClause) :=
+  (art28.atPosition (.ordinary 53) "1"
+    "无权批准开发利用无居民海岛而批准，超越批准权限批准开发利用无居民海岛，或者违反海岛保护规划批准开发利用无居民海岛的，").literalModel
+    "第53条前段列明无权批准、超越批准权限批准与违反海岛保护规划批准三项前提情形。"
+    "独立规范抽取快照仅截取法律后果部分，前段保持未投影原文字面映射。"
+    [.art53p1CondLead]
+
+@[legal_model] def nvArt53p1CondLeadMapping : LegalModel.EnumerationMapping nvArt53p1CondLeadModel :=
+  nvArt53p1CondLeadModel.mapSingleExplicit "无权批准开发利用无居民海岛而批准，超越批准权限批准开发利用无居民海岛，或者违反海岛保护规划批准开发利用无居民海岛的，" [.art53p1CondLead]
+
+@[legal_model] def nvArt53p1r0Model : LegalModel (List UninhabitedNormClause) :=
+  (art28.atPosition (.ordinary 53) "1"
+    "批准文件无效").literalModel
+    "第53条第1款/项逐字对照规范分句。"
+    "忠实绑定第53条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art53p1r0]
+
+@[legal_model] def nvArt53p1r0Mapping : LegalModel.EnumerationMapping nvArt53p1r0Model :=
+  nvArt53p1r0Model.mapSingleExplicit "批准文件无效" [.art53p1r0]
+
+@[norm_projection] def nvArt53p1r0Projection : LegalModel.EnumerationProjection nvArt53p1r0Model :=
+  nvArt53p1r0Mapping.statement .effect "批准机关"
+    (decode := nvArt53p1r0Mapping.decodeExact "批准文件无效" "批准文件无效")
+    (prerequisites := ["无权批准开发利用无居民海岛而批准", "超越批准权限批准开发利用无居民海岛", "违反海岛保护规划批准开发利用无居民海岛"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt53p1r1Model : LegalModel (List UninhabitedNormClause) :=
+  (art28.atPosition (.ordinary 53) "1"
+    "对直接负责的主管人员和其他直接责任人员依法给予处分。").literalModel
+    "第53条第1款/项逐字对照规范分句。"
+    "忠实绑定第53条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art53p1r1]
+
+@[legal_model] def nvArt53p1r1Mapping : LegalModel.EnumerationMapping nvArt53p1r1Model :=
+  nvArt53p1r1Model.mapSingleExplicit "对直接负责的主管人员和其他直接责任人员依法给予处分。" [.art53p1r1]
+
+@[norm_projection] def nvArt53p1r1Projection : LegalModel.EnumerationProjection nvArt53p1r1Model :=
+  nvArt53p1r1Mapping.statement .penalty "直接负责的主管人员和其他直接责任人员"
+    (decode := nvArt53p1r1Mapping.decodeExact "依法给予处分" "对直接负责的主管人员和其他直接责任人员依法给予处分。")
+    (prerequisites := ["无权批准开发利用无居民海岛而批准", "超越批准权限批准开发利用无居民海岛", "违反海岛保护规划批准开发利用无居民海岛"])
+    (wrongActors := ["无关第三人"])
 
 end CnLaw.Semantics.IslandProtection
