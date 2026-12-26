@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Temporal.Edition.Index
+import CnLaw.Kernel.Temporal.Edition.Index.Proofs
 import CnLaw.Kernel.Syntax.Tree.Retained
 
 open CnLaw CnLaw.Edition CnLaw.Syntax CnLaw.LegalModel
@@ -103,3 +103,25 @@ private def structureScale (count : Nat) : IO Unit := do
 #eval structureScale 512
 #eval structureScale 1024
 #eval structureScale 2048
+
+/-- Validate persistence under adverse overlapping intervals, not only common disjoint editions. -/
+private def conflictScale (count : Nat) : IO Unit := do
+  let some family := syntheticFamily? count | throw (IO.userError "invalid synthetic family")
+  let windows := (syntheticWindows count).map fun row =>
+    { row with window := { row.window with ending := some (row.window.begins + 2 * count, .superseded) } }
+  let start ← IO.monoMsNow
+  let index := family.windowIndex windows (List.range count)
+  let boundaries := index.boundaries.size
+  let built ← IO.monoMsNow
+  let day := 1000 + 2 * (count - 1)
+  unless index.selectionAt day == .conflictingVersions do throw (IO.userError "overlap did not conflict")
+  unless (index.queryAt? (fun _ => some 123) day).isNone do throw (IO.userError "conflict evaluated reader")
+  let point ← IO.monoMsNow
+  let active := index.activeAt day
+  unless active.map Prod.fst == List.range count do throw (IO.userError "active set differs from legal window reference")
+  let enumerated ← IO.monoMsNow
+  unless index.selectionAt (1000 + 2 * (2 * count - 1)) == .outsideRecordedPeriods do throw (IO.userError "expired window remained active")
+  IO.println s!"conflict editions={count}, boundaries={boundaries}, index_ms={built-start}, point_ms={point-built}, enumeration_ms={enumerated-point}, active={active.length}"
+#eval conflictScale 32
+#eval conflictScale 2048
+#eval conflictScale 8192

@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Temporal.Edition
+import Std.Data.TreeMap.Basic
 
 namespace CnLaw.Edition
 
@@ -22,7 +23,7 @@ private structure WindowEvent (α Time : Type) where
 not any realization of the sentence tree or its legal model. -/
 structure WindowIndex (α : Type) (Time : Type := Day) where
   private mk ::
-  boundaries : Array (Time × List (Nat × α × Reference))
+  boundaries : Array (Time × Std.TreeMap Nat (α × Reference))
   incomplete : Bool
 
 /-- Construct one sweep over verified half-open windows. No unknown successor
@@ -47,13 +48,13 @@ private def Family.indexUsing [DecidableEq α] [LT Time]
           if let some (stop, _) := w.ending then
             events := ⟨stop, ordinal, edition, reference, false⟩ :: events
   let orderedEvents := events.mergeSort (fun a b => !(b.boundary < a.boundary))
-  let mut active : List (Nat × α × Reference) := []
-  let mut boundaries : Array (Time × List (Nat × α × Reference)) := #[]
+  let mut active : Std.TreeMap Nat (α × Reference) := ∅
+  let mut boundaries : Array (Time × Std.TreeMap Nat (α × Reference)) := #[]
   for event in orderedEvents do
     if event.begins then
-      active := (event.ordinal, event.edition, event.reference) :: active
+      active := active.insert event.ordinal (event.edition, event.reference)
     else
-      active := active.filter (fun row => row.1 != event.ordinal)
+      active := active.erase event.ordinal
     if boundaries.back?.any (fun row => !(row.1 < event.boundary) && !(event.boundary < row.1)) then
       boundaries := boundaries.pop
     boundaries := boundaries.push (event.boundary, active)
@@ -73,20 +74,30 @@ private def WindowIndex.upperBound (index : WindowIndex α Time)
         else index.upperBound atOrBefore fuel lo mid
       | none => lo
 
-/-- The active references are merely metadata. Callers realize only the
-unique selected edition and evaluate case-specific facts at the full instant. -/
+/-- Persistent balanced snapshots share unchanged branches even across conflicting
+windows. Only an explicit enumeration constructs the active reference list. -/
+def WindowIndex.activeSetAt [LT Time] [DecidableRel ((· < ·) : Time → Time → Prop)]
+    (index : WindowIndex α Time) (point : Time) : Std.TreeMap Nat (α × Reference) :=
+  let stop := index.upperBound (fun boundary => !(point < boundary)) index.boundaries.size 0 index.boundaries.size
+  if stop == 0 then ∅ else (index.boundaries[stop - 1]?.map Prod.snd).getD ∅
+
 def WindowIndex.activeAt [LT Time] [DecidableRel ((· < ·) : Time → Time → Prop)]
     (index : WindowIndex α Time) (point : Time) : List (α × Reference) :=
-  let stop := index.upperBound (fun boundary => !(point < boundary)) index.boundaries.size 0 index.boundaries.size
-  if stop == 0 then [] else
-    (index.boundaries[stop - 1]?.map (fun row => row.2.map Prod.snd)).getD []
+  (index.activeSetAt point).toList.map Prod.snd
+
+def WindowLookup.classifyActiveReferences (incomplete : Bool) : List (α × Reference) → WindowLookup α
+  | [(edition, reference)] => .unique edition reference
+  | [] => if incomplete then .incompleteEvidence else .outsideRecordedPeriods
+  | _ => .conflictingVersions
+
+/-- A conflict does not enumerate thousands of overlapping references. -/
+def WindowLookup.classifyActiveSet (incomplete : Bool) (active : Std.TreeMap Nat (α × Reference)) : WindowLookup α :=
+  if 1 < active.size then .conflictingVersions
+  else WindowLookup.classifyActiveReferences incomplete (active.toList.map Prod.snd)
 
 def WindowIndex.selectionAt [LT Time] [DecidableRel ((· < ·) : Time → Time → Prop)]
     (index : WindowIndex α Time) (point : Time) : WindowLookup α :=
-  match index.activeAt point with
-  | [(edition, reference)] => .unique edition reference
-  | [] => if index.incomplete then .incompleteEvidence else .outsideRecordedPeriods
-  | _ => .conflictingVersions
+  WindowLookup.classifyActiveSet index.incomplete (index.activeSetAt point)
 
 /-- A date-only question about a fine-grained timeline is answerable only
 if the operative selection is the same throughout that legal day. Inspect
