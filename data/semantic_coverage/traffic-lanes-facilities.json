@@ -1,0 +1,116 @@
+[
+  {
+    "law_id": "cn_04_044",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.Indications",
+    "theorem": "CnLaw.Semantics.RoadTrafficIndications.restrictive_change_notice"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "27",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.Indications",
+    "theorem": "CnLaw.Semantics.RoadTrafficIndications.unattended_requires_advance"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "30",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.Facilities",
+    "theorem": "CnLaw.Semantics.RoadTrafficFacilities.police_response_iff"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "32",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.Works",
+    "theorem": "CnLaw.Semantics.RoadTrafficWorks.additional_consent"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "33",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.Facilities",
+    "theorem": "CnLaw.Semantics.RoadTrafficFacilities.marking_scope_difference_iff"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "35",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.LaneAcceptance",
+    "theorem": "CnLaw.Semantics.RoadTrafficLaneAcceptance.role_space"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.LaneAcceptance",
+    "theorem": "CnLaw.Semantics.RoadTrafficLaneAcceptance.dedicated_iff"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "39",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.LaneAcceptance",
+    "theorem": "CnLaw.Semantics.RoadTrafficLaneAcceptance.notice_order"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.LaneAcceptance",
+    "theorem": "CnLaw.Semantics.RoadTrafficLaneAcceptance.control_iff"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "41",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.LaneAcceptance",
+    "theorem": "CnLaw.Semantics.RoadTrafficLaneAcceptance.assignment_iff"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.NonMotorUse",
+    "theorem": "CnLaw.Semantics.RoadTrafficNonMotorUse.borrowing_scope_boundary"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "59",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.NonMotorUse",
+    "theorem": "CnLaw.Semantics.RoadTrafficNonMotorUse.no_parking_place_iff"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.NonMotorUse",
+    "theorem": "CnLaw.Semantics.RoadTrafficNonMotorUse.joint_compliance_iff"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.WalkingAcceptance",
+    "theorem": "CnLaw.Semantics.RoadTrafficWalkingAcceptance.sidewalk_cases"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.WalkingAcceptance",
+    "theorem": "CnLaw.Semantics.RoadTrafficWalkingAcceptance.crossing_cases"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.WalkingAcceptance",
+    "theorem": "CnLaw.Semantics.RoadTrafficWalkingAcceptance.conduct_cases"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.WalkingAcceptance",
+    "theorem": "CnLaw.Semantics.RoadTrafficWalkingAcceptance.escort_cases"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.WalkingAcceptance",
+    "theorem": "CnLaw.Semantics.RoadTrafficWalkingAcceptance.rail_cases"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.WalkingAcceptance",
+    "theorem": "CnLaw.Semantics.RoadTrafficWalkingAcceptance.conduct_controls"
+  }
+]

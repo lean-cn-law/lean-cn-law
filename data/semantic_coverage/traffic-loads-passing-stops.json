@@ -1,0 +1,62 @@
+[
+  {
+    "law_id": "cn_04_044",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.Passing",
+    "theorem": "CnLaw.Semantics.RoadTrafficPassing.zipper_implies_alternation"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.Stops",
+    "theorem": "CnLaw.Semantics.RoadTrafficStops.rail_fallback_iff"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.Loads",
+    "theorem": "CnLaw.Semantics.RoadTrafficLoads.highway_referral_independent"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "49",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.Loads",
+    "theorem": "CnLaw.Semantics.RoadTrafficLoads.full_coach_difference_iff"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "50",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.Loads",
+    "theorem": "CnLaw.Semantics.RoadTrafficLoads.urban_expressway_overlap"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "52",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.Warnings",
+    "theorem": "CnLaw.Semantics.RoadTrafficWarnings.expressway_distance_priority"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "53",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.Special",
+    "theorem": "CnLaw.Semantics.RoadTrafficSpecial.emergency_exemption_iff"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "54",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.Special",
+    "theorem": "CnLaw.Semantics.RoadTrafficSpecial.lane_exception_preserves_direction"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "55",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.Special",
+    "theorem": "CnLaw.Semantics.RoadTrafficSpecial.tractor_expressway_consistency"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.Stops",
+    "theorem": "CnLaw.Semantics.RoadTrafficStops.facility_exception_preserves_landmark"
+  }
+]
