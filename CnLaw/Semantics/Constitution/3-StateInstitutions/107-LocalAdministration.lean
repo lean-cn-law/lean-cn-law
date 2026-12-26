@@ -51,7 +51,7 @@ formalized_article article107
       | VERB model management := (manage, territory, activities, commonHead, construction, matters, openList, work)
         -- AI 层级原文：动词短语｜管理本行政区域内的经济、教育、科学、文化、卫生、体育事业、城乡建设事业和财政、民政、公安、民族事务、司法行政、监察、计划生育等行政工作
         | VERB "管理" =>
-            model manage := StateCouncilPowers.powers.manageBinding74.id =>
+            model manage := StateCouncilPowers.powers.manageBinding74 =>
               { explanation := "沿用管理行为，不移入国务院权限。" }
         | NOUN
           -- AI 层级原文：名词短语｜本行政区域内的经济、教育、科学、文化、卫生、体育事业、城乡建设事业和财政、民政、公安、民族事务、司法行政、监察、计划生育等行政工作
@@ -62,30 +62,30 @@ formalized_article article107
                 | NOUN "经济" => model economy : ObjectId := ⟨"cn.field.economy"⟩ => { explanation := "经济修饰事业。" }
                 | PUNCT "、"
                 | NOUN "教育" .conj =>
-                    model education := StateCouncilPowers.powers.educationBinding82.id =>
+                    model education := StateCouncilPowers.powers.educationBinding82 =>
                       { explanation := "教育修饰事业。" }
                 | PUNCT "、"
                 | NOUN "科学" .conj =>
-                    model science := StateCouncilPowers.powers.scienceBinding83.id =>
+                    model science := StateCouncilPowers.powers.scienceBinding83 =>
                       { explanation := "科学修饰事业。" }
                 | PUNCT "、"
                 | NOUN "文化" .conj =>
-                    model culture := StateCouncilPowers.powers.cultureBinding84.id =>
+                    model culture := StateCouncilPowers.powers.cultureBinding84 =>
                       { explanation := "文化修饰事业。" }
                 | PUNCT "、"
                 | NOUN "卫生" .conj =>
-                    model health := StateCouncilPowers.powers.healthBinding85.id =>
+                    model health := StateCouncilPowers.powers.healthBinding85 =>
                       { explanation := "卫生修饰事业。" }
                 | PUNCT "、"
                 | NOUN "体育" .conj =>
-                    model sports := StateCouncilPowers.powers.sportsBinding86.id =>
+                    model sports := StateCouncilPowers.powers.sportsBinding86 =>
                       { explanation := "体育修饰事业。" }
               | NOUN "事业" =>
                   model commonHead : ObjectId := ⟨"cn.subject.undertakings"⟩ =>
                     { explanation := "前六项共用事业。" }
             | PUNCT "、"
             | NOUN "城乡建设事业" .conj =>
-                model construction := StateCouncilPowers.powers.urbanRuralDevelopmentBinding77.id =>
+                model construction := StateCouncilPowers.powers.urbanRuralDevelopmentBinding77 =>
                   { explanation := "另列城乡建设事业。" }
           | CCONJ "和", { explanation := "两类管理对象。", value := .term countyAdministration.manage }
           | NOUN .conj  -- AI 层级原文：名词短语｜财政、民政、公安、民族事务、司法行政、监察、计划生育等行政工作
@@ -95,23 +95,23 @@ formalized_article article107
                     { explanation := "行政工作领域。" }
               | PUNCT "、"
               | NOUN "民政" .conj =>
-                  model civil := StateCouncilPowers.powers.civilAffairsBinding93.id =>
+                  model civil := StateCouncilPowers.powers.civilAffairsBinding93 =>
                     { explanation := "民政工作。" }
               | PUNCT "、"
               | NOUN "公安" .conj =>
-                  model security := StateCouncilPowers.powers.publicSecurityBinding94.id =>
+                  model security := StateCouncilPowers.powers.publicSecurityBinding94 =>
                     { explanation := "公安工作。" }
               | PUNCT "、"
               | NOUN "民族事务" .conj =>
-                  model ethnic := StateCouncilPowers.powers.ethnicAffairsBinding115.id =>
+                  model ethnic := StateCouncilPowers.powers.ethnicAffairsBinding115 =>
                     { explanation := "民族事务工作。" }
               | PUNCT "、"
               | NOUN "司法行政" .conj =>
-                  model justice := StateCouncilPowers.powers.judicialAdministrationBinding95.id =>
+                  model justice := StateCouncilPowers.powers.judicialAdministrationBinding95 =>
                     { explanation := "不含审判权。" }
               | PUNCT "、"
               | NOUN "监察" .conj through .amended2004 =>
-                  model oversight := StateCouncilPowers.powers.historicalAdministrativeSupervisionBinding97.id =>
+                  model oversight := StateCouncilPowers.powers.historicalAdministrativeSupervisionBinding97 =>
                     { explanation := "旧行政监察。" }
               | PUNCT "、" through .amended2004
               | NOUN "计划生育" .conj =>
@@ -127,34 +127,34 @@ formalized_article article107
       | PUNCT "，"
       | VERB .conj model publication := (issue, documents)  -- AI 层级原文：动词短语｜发布决定和命令
         | VERB "发布" =>
-            model issue := StateCouncilPowers.powers.issueBinding9.id =>
+            model issue := StateCouncilPowers.powers.issueBinding9 =>
               { explanation := "与管理和任免分开。" }
         | NOUN as documents  -- AI 层级原文：名词短语｜决定和命令
           | NOUN "决定" =>
-              model decision := StateCouncilPowers.powers.decisionBinding10.id =>
+              model decision := StateCouncilPowers.powers.decisionBinding10 =>
                 { explanation := "发布决定。" }
           | CCONJ "和"
           | NOUN "命令" .conj =>
-              model order := StateCouncilPowers.powers.orderBinding12.id =>
+              model order := StateCouncilPowers.powers.orderBinding12 =>
                 { explanation := "发布命令。" }
       | PUNCT "，"
       | VERB .conj model personnel := (staffActions, employees)
         -- AI 层级原文：动词短语｜任免、培训、考核和奖惩行政工作人员
         | VERB as staffActions  -- AI 层级原文：动词短语｜任免、培训、考核和奖惩
           | VERB "任免" =>
-              model appoint := StateCouncilPowers.powers.appointRemoveBinding202.id =>
+              model appoint := StateCouncilPowers.powers.appointRemoveBinding202 =>
                 { explanation := "任免。" }
           | PUNCT "、"
           | VERB "培训" .conj =>
-              model train := StateCouncilPowers.powers.trainBinding203.id =>
+              model train := StateCouncilPowers.powers.trainBinding203 =>
                 { explanation := "培训。" }
           | PUNCT "、"
           | VERB "考核" .conj =>
-              model assess := StateCouncilPowers.powers.assessBinding204.id =>
+              model assess := StateCouncilPowers.powers.assessBinding204 =>
                 { explanation := "考核。" }
           | CCONJ "和"
           | VERB "奖惩" .conj =>
-              model discipline := StateCouncilPowers.powers.rewardDisciplineBinding206.id =>
+              model discipline := StateCouncilPowers.powers.rewardDisciplineBinding206 =>
                 { explanation := "奖惩。" }
         | NOUN "行政工作人员" =>
             model employees : ObjectId := ⟨"cn.role.administrativeStaff"⟩ =>
@@ -196,11 +196,11 @@ formalized_article article107
           | PART "的", { explanation := "限定决定和命令。", value := .term townshipDuties.administration }
           | NOUN as orders  -- AI 层级原文：名词短语｜决定和命令
             | NOUN "决定" =>
-                model decision := StateCouncilPowers.powers.decisionBinding10.id =>
+                model decision := StateCouncilPowers.powers.decisionBinding10 =>
                   { explanation := "上级行政机关决定。" }
             | CCONJ "和"
             | NOUN "命令" .conj =>
-                model order := StateCouncilPowers.powers.orderBinding12.id =>
+                model order := StateCouncilPowers.powers.orderBinding12 =>
                   { explanation := "上级行政机关命令。" }
       , { formalization := fun node =>
           model implementation :=
@@ -214,7 +214,7 @@ formalized_article article107
     | PUNCT "，"
     | VERB .conj  -- AI 层级原文：动词短语｜管理本行政区域内的行政工作
       | VERB "管理" =>
-          model manage := StateCouncilPowers.powers.manageBinding74.id =>
+          model manage := StateCouncilPowers.powers.manageBinding74 =>
             { explanation := "另一项管理职责。" }
       | NOUN "本行政区域内的" => model scope := localGuarantee.area => { explanation := "限本行政区域。" }
       | NOUN "行政工作" =>
@@ -254,11 +254,11 @@ formalized_article article107
           | PART "的", { explanation := "三类均涉及两项事项。", value := .term townshipDivision.determine }
         | NOUN as subjects  -- AI 层级原文：名词短语｜建置和区域划分
           | NOUN "建置" =>
-              model establish := StateCouncilPowers.powers.establishmentBinding178.id =>
+              model establish := StateCouncilPowers.powers.establishmentBinding178 =>
                 { explanation := "乡镇建置。" }
           | CCONJ "和"
           | NOUN "区域划分" .conj =>
-              model divide := StateCouncilPowers.powers.territorialDivisionBinding180.id =>
+              model divide := StateCouncilPowers.powers.territorialDivisionBinding180 =>
                 { explanation := "区域划分。" }
       , { formalization := fun node =>
           model authority :=
@@ -290,7 +290,8 @@ open CnLaw.Semantics.Constitution.LocalInstitutions
     .amended1999, .amended2004, .amended2018]
   dates.all fun e => (countyAdministration.modelAt e).any fun m =>
     let (threshold, _, actor, authority, management, publication, personnel) := m.expected
-    let (_, territory, activities, _, _, matters, scope, _) := management
+    let (manage, territory, activities, _, _, matters, scope, _) := management
+    m.reading.source.provision.article == .ordinary 107 && manage == ⟨"cn.action.manage"⟩ &&
     actor == .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_government"⟩ && threshold == ⟨"cn.rank.local.county"⟩ &&
       authority.2 == ⟨"cn.scope.competence"⟩ && territory == ⟨"cn.scope.ownAdministrativeArea"⟩ &&
       activities.length == 6 && scope == ⟨"cn.scope.nonExhaustive"⟩ &&

@@ -38,7 +38,7 @@ formalized_article article108
             { explanation := "不以人大替代。" }
     | VERB  -- AI 层级原文：动词短语｜领导所属各工作部门和下级人民政府的工作
       | VERB "领导" =>
-          model lead := StateCouncilPowers.powers.leadBinding35.id =>
+          model lead := StateCouncilPowers.powers.leadBinding35 =>
             { explanation := "对工作行使领导职能。" }
       | NOUN  -- AI 层级原文：名词短语｜所属各工作部门和下级人民政府的工作
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜所属各工作部门和下级人民政府的
@@ -93,7 +93,7 @@ formalized_article article108
           | PART "的", { explanation := "限定决定的来源。", value := .term governmentDirection.decision }
         | ADJ "不适当的" .amod => model defect := countyOversight.defect => { explanation := "不是仅审查抵触。" }
         | NOUN "决定" =>
-            model decision := StateCouncilPowers.powers.decisionBinding10.id =>
+            model decision := StateCouncilPowers.powers.decisionBinding10 =>
               { explanation := "本句未列命令。" }
       , { formalization := fun node =>
           model competenceAt :=
@@ -130,7 +130,10 @@ open CnLawNational.N.Constitution.S001
   let expected : List (ObjectId × ObjectRef) :=
     [(⟨"cn.relation.attachedTo"⟩, .category ⟨"cn.classification.state-organ"⟩ ⟨"cn.organ.governmentDepartment"⟩),
      (⟨"cn.relation.subordinateLevel"⟩, .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_government"⟩)]
-  governmentDirection.issuers == expected && governmentDirection.agencies == expected
+  governmentDirection.issuers == expected && governmentDirection.agencies == expected &&
+    governmentDirection.actor == .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_government"⟩ &&
+    governmentDirection.lead == ⟨"cn.action.lead"⟩ &&
+    governmentDirection.model.reading.source.provision.article == .ordinary 108
 #guard
   let actor : ObjectId := ⟨"test.government"⟩
   let unit : ObjectId := ⟨"test.department"⟩
