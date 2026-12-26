@@ -305,3 +305,53 @@ private def lexicalObjectPaths (fault : Bool) (conjFault : Bool := false) :=
 #guard (lexicalPredicateFixture false true).numberedPredicateItemsAt? ⟨[1]⟩ |>.any fun items =>
   (items.head?.bind (fun (_, _, frames) => frames)).isNone &&
     (items[1]?.bind (fun (_, _, frames) => frames)).isSome
+
+-- Category-valued source references remain grammatical members even if
+-- their own isolated layout cannot reconstruct the enclosing source.
+private def categoryToken (name : Lean.Name) (category : CnLaw.Objects.ObjectId) :
+    ClauseTree CnLaw.LegalModel.ReviewTypeBinding :=
+  (ClauseTree.writtenToken .PROPN name.toString).withSourcePayload name none
+    (some (.category ⟨"fixture.classification"⟩ category))
+
+private def categoryCoordination : ClauseTree CnLaw.LegalModel.ReviewTypeBinding :=
+  ClauseTree.nativePhrase .NOUN .projection [
+    categoryToken `first ⟨"first"⟩, ClauseTree.writtenToken .CCONJ "or",
+    (categoryToken `second ⟨"second"⟩).withDependency .conj]
+
+#guard categoryCoordination.nominalArgumentBindings?.any fun argument =>
+  argument.frames.isEmpty && argument.members.map (fun binding =>
+    (binding.source.toList, binding.value, binding.referent)) ==
+    [([0], none, some (.category ⟨"fixture.classification"⟩ ⟨"first"⟩)),
+     ([2], none, some (.category ⟨"fixture.classification"⟩ ⟨"second"⟩))]
+
+-- The nominal head list may be established while a qualification still
+-- requires separate resolution. A real category or predicative modifier
+-- must have an exact distributive edge to each head, never a guessed one.
+private def sharedReferenceNominal (mode : AdjunctDistribution) (predicative : Bool)
+    (wrongRole : Bool := false) : ClauseTree CnLaw.LegalModel.ReviewTypeBinding :=
+  let scope := if predicative then
+    PhraseStructure.Tree.adjoin {
+      linguistic := some (.lex .VERB), dependency := some (if wrongRole then .obj else .acl),
+      note := some { description := "", adjunctDistribution := mode }
+    } [(categoryToken `issuer ⟨"issuer"⟩).withDependency .nsubj,
+      (ClauseTree.writtenToken .VERB "issue").withObjectBinding (some (`issue, ⟨"issue"⟩))]
+  else
+    PhraseStructure.Tree.adjoin {
+      linguistic := some (.lex .NOUN), dependency := some (if wrongRole then .obj else .nmod),
+      note := some { description := "", adjunctDistribution := mode }
+    } [categoryToken `issuer ⟨"issuer"⟩]
+  let heads := ClauseTree.nativePhrase .NOUN .projection [
+    (ClauseTree.writtenToken .NOUN "first").withObjectBinding (some (`first, ⟨"first"⟩)),
+    ClauseTree.writtenToken .CCONJ "and",
+    ((ClauseTree.writtenToken .NOUN "second").withObjectBinding (some (`second, ⟨"second"⟩))).withDependency .conj]
+  ClauseTree.nativePhrase .NOUN .projection [scope, heads]
+
+#guard [false, true].all fun predicative =>
+  (sharedReferenceNominal .distributive predicative).nominalArgumentBindings?.any fun argument =>
+    argument.frames.isEmpty && argument.members.map (fun binding => (binding.source.toList, binding.value.map CnLaw.Objects.ObjectId.key)) ==
+      [([1,0], some "first"), ([1,2], some "second")]
+#guard [false, true].all fun predicative =>
+  [AdjunctDistribution.collective, .unresolved].all fun mode =>
+    (sharedReferenceNominal mode predicative).nominalArgumentBindings?.isNone
+#guard [false, true].all fun predicative =>
+  (sharedReferenceNominal .distributive predicative true).nominalArgumentBindings?.isNone

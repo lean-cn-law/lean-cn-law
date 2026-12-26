@@ -185,14 +185,28 @@ private def ClauseTree.nominalMemberBindingsFallback? (node : ClauseTree Compone
   (node.fold fun label (children : List (ClauseTree Component × Option (List (SourceBinding (Option ObjectId))))) =>
     let current : ClauseTree Component := RoseTree.node label (children.map Prod.fst)
     let members : Option (List (SourceBinding (Option ObjectId))) := do
+      -- A real lexical binding has already been verified by its owning
+      -- source. Its isolated layout need not reproduce inherited anchors.
+      if children.isEmpty then
+        return [← current.nominalHeadSourceBinding?]
       let view ← current.layout.tree? (current.components.map (·.text))
-      match Tree.coordinationMembers view with
-      | some positions =>
-        let groups ← positions.mapM fun index => do
+      let graph := view.sharedAdjunctAttachments
+      let modifierAt := fun (index : Nat) =>
+        (children[index]?).any fun (child, _) =>
+          (match child.value with | .phrase _ .adjunction => true | _ => false) &&
+          ([some .nmod, some .compound, some .amod, some .acl] : List (Option UD.DepRel)).contains child.value.cat.dependency
+      let coversHeads := fun index (heads : List (SourceBinding (Option ObjectId))) =>
+        modifierAt index &&
+          SharedAdjunctAttachment.distributesTo graph [index] (heads.map (fun head => head.source.toList))
+      match Tree.coordinationLayout? view with
+      | some layout =>
+        let groups ← layout.members.mapM fun index => do
           let some child := children[index]? | none
           let members ← child.2
           return members.map (·.rebase ⟨[index]⟩)
-        return groups.flatten
+        let heads := groups.flatten
+        guard (layout.shared.all (fun (index, _) => coversHeads index heads))
+        return heads
       | none =>
         if let some binding := current.nominalHeadSourceBinding? then return [binding]
         guard label.cat.payloads.isEmpty
@@ -202,16 +216,15 @@ private def ClauseTree.nominalMemberBindingsFallback? (node : ClauseTree Compone
           let members ← result
           return (index, members)
         let [(index, members)] := candidates | none
+        let heads := members.map (·.rebase ⟨[index]⟩)
         guard (children.zipIdx.all fun ((child, _), i) =>
           i == index || (ClauseTree.nominalScopeMarker? child).isSome ||
-            -- Explicit content clauses attach to the actual enclosing
-            -- nominal, not its head list. Only the shared-adjunct
-            -- geometry can later distribute such a clause.
-            (child.value.cat.dependency == some .acl &&
-              (match child.value with | .phrase _ .adjunction => true | _ => false)) ||
+            (modifierAt i && (heads.length == 1 || coversHeads i heads)) ||
             (!([some (.lex .NOUN), some (.lex .PROPN)].contains child.value.cat.linguistic) &&
               child.subtrees.all (·.value.cat.payloads.isEmpty)))
-        return members.map (·.rebase ⟨[index]⟩)
+        -- Only the grammatical head list is known here; full qualifiers
+        -- still require the native nominal frame and retain unknown status.
+        return heads
     (current, members)).2
 
 /-- The concrete qualification frame already has the actual nominal

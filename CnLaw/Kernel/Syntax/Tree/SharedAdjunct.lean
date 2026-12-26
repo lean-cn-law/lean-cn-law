@@ -161,4 +161,16 @@ def ClauseTree.relativeHeadAt? (tree : ClauseTree Component) (path : GornAddress
     child.value.cat.linguistic.map fun c => PhraseStructure.Tree.terminal c ()
   let head ← PhraseStructure.Tree.headIndex? (PhraseStructure.Tree.node category daughters)
   return ⟨attachment.dropLast ++ [head]⟩
+/-- A shared modifier reaches every actual head by exactly one explicitly
+distributive native attachment. This is a structural check, not a legal
+assertion of a qualification or membership. -/
+def SharedAdjunctAttachment.distributesTo (edges : List SharedAdjunctAttachment)
+    (source : List Nat) (heads : List (List Nat)) : Bool :=
+  let relevant := edges.filter (fun edge => edge.source == source)
+  let covers := fun (edge : SharedAdjunctAttachment) (head : List Nat) =>
+    head.take edge.target.length == edge.target
+  !relevant.isEmpty && !heads.isEmpty &&
+    relevant.all (fun edge => edge.distribution == .distributive && heads.any (covers edge)) &&
+    heads.all (fun head => (relevant.filter (fun edge => covers edge head)).length == 1)
+
 end CnLaw.Syntax

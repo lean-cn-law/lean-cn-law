@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Syntax.Query.Evidence
+import CnLaw.Kernel.Syntax.Query.SourceQueries
 import CnLaw.Kernel.Entity.Organization
 
 namespace CnLaw.Syntax
@@ -301,5 +301,102 @@ instance : NumberedSentence
       let .object identity := actor | none
       return ⟨identity, exercise, mode,
         ← source.items.mapM fun (number, item) => (number, ·) <$> SelectedNode.governedItem item⟩
+
+
+/-- A source-selected binding is retyped without reconstructing its grammatical
+metadata. This is an internal projection, not an additional author model. -/
+private def SelectedNode.mapBindingAt (node : SelectedNode A) (binding : Option B) :
+    SelectedNode B :=
+  { spelling := node.spelling, binding := binding, isModifier := node.isModifier,
+    adjunctDistribution := node.adjunctDistribution, sourceAddress := node.sourceAddress,
+    isPunctuation := node.isPunctuation, isCoordinator := node.isCoordinator }
+
+/-- Read the explicit openness of the nominal remainder from its actual
+determiner and head. A failed predicate lookup never establishes openness. -/
+private def ClauseTree.numberedOpenHead? (tree : ClauseTree Component) (path : GornAddress) :
+    Option (GornAddress × CnLaw.Objects.ObjectId) := do
+  let some (item : ClauseTree Component) := tree.subtreeAt path | none
+  let [(nominal, index)] := item.children.zipIdx.filter fun (child, _) =>
+    child.value.cat.linguistic == some (.lex .NOUN) | none
+  let [frame] ← ClauseTree.nominalFrames nominal | none
+  let extent ← frame.meaningBindingAt? frame.headBinding.source .det (fun meaning => match meaning with
+    | .enumerationExtent value => some value
+    | _ => none)
+  guard (extent.value == .nonExhaustive)
+  return (path * ⟨[index]⟩ * frame.headBinding.source, frame.headBinding.value)
+
+/-- Use native source occurrences to validate the compatibility projection's
+target boundary. The positional projection may not include a binding not
+actually in a marked argument, or strip a binding from such an argument. -/
+private def validateNumberedTarget (itemPath : GornAddress)
+    (selected : RoseTree (SelectedNode SourcePayloadBinding))
+    (frame : SourcePredicateFrame) : Bool := Id.run do
+  let relative := frame.headSource.toList.drop itemPath.depth
+  let clauseIndex :: headIndex :: _ := relative | return false
+  let some clause := selected.children[clauseIndex]? | return false
+  let targets := frame.arguments.filter fun arg =>
+    ([.obj, .iobj, .ccomp, .xcomp] : List UD.DepRel).contains arg.role
+  if targets.isEmpty then return false
+  let bindings := clause.positionedSubtrees.filterMap fun (localPath, node) =>
+    if node.value.binding.isSome then some (localPath.toList) else none
+  let suffix := bindings.filter fun path => (path.head?).any (· > headIndex)
+  let matched := bindings.filter fun path =>
+    let actual : GornAddress := itemPath * ⟨clauseIndex :: path⟩
+    targets.any fun arg => actual.take arg.source.depth == arg.source
+  return suffix == matched && !matched.isEmpty
+
+/-- The role-only operand union is now created solely by the source reader.
+Reuse the existing governed-item projection until its legacy typed consumers
+are migrated; the old author role types do not determine any native head. -/
+def ClauseTree.numberedGovernedItems? (tree : ClauseTree Component)
+    (source : NumberedSource SourcePayloadBinding) :
+    Option (List (String × GovernedItem CnLaw.Objects.ObjectId SourcePayloadBinding CnLaw.Objects.ObjectId)) := do
+  let origin ← source.origin
+  let items ← tree.numberedPredicateItemsAt? origin
+  guard (items.map (fun (_, label, _) => label) == source.items.map Prod.fst)
+  items.zip source.items |>.mapM fun ((itemPath, label, frames), (_, selected)) => do
+    let roles : List (GornAddress × ClauseOperand CnLaw.Objects.ObjectId SourcePayloadBinding CnLaw.Objects.ObjectId) ← match frames with
+      | some frames => do
+        guard (!frames.isEmpty && frames.all (validateNumberedTarget itemPath selected))
+        frames.mapM fun frame => do
+          let action ← frame.predicate
+          return (frame.headSource, .action action)
+      | none => do
+        let (path, basis) ← tree.numberedOpenHead? itemPath
+        pure [(path, ClauseOperand.openClause basis)]
+    let bindings := selected.positionedSubtrees.filterMap fun (path, node) =>
+      node.value.binding.map (fun payload => (itemPath * path, payload))
+    guard (roles.all fun (path, role) =>
+      match role with
+      | .action value | .openClause value =>
+        (bindings.filter fun (actual, payload) => actual == path && payload.identity == some value).length == 1
+      | .detail _ => false)
+    guard ((roles.map Prod.fst).eraseDups.length == roles.length)
+    let project := selected.fold
+      (β := GornAddress → RoseTree (SelectedNode
+        (ClauseOperand CnLaw.Objects.ObjectId SourcePayloadBinding CnLaw.Objects.ObjectId)))
+      fun node children => fun path =>
+        let value := node.binding.map fun payload =>
+          (roles.find? (·.1 == path)).map Prod.snd |>.getD (.detail payload)
+        .node (node.mapBindingAt value)
+          (children.zipIdx.map fun (child, index) => child (path * ⟨[index]⟩))
+    return (label, ← SelectedNode.governedItem (project itemPath))
+
+instance : NumberedSentence
+    ((Anchor × CnLaw.Objects.ObjectRef) × (Anchor × CnLaw.Objects.ObjectId) × (Anchor × Mode) × Unit)
+    SourcePayloadBinding (NumberedAuthority Mode CnLaw.Objects.ObjectId SourcePayloadBinding CnLaw.Objects.ObjectId) where
+  conclusion := "从统领句与各编号项的原生语法关系确定主体、行为和对象。"
+  scopeNote := "只确定职权及实际修饰范围，不判断个案行权。"
+  evaluate
+    | tree, ((subject, actor), (predicate, exercise), (nominal, mode), ()), source => do
+      guard (subject.role == .sentence && predicate.role == .predicate)
+      -- The modality is a nominal source, even when the lexical noun is
+      -- directly attached to the introductory verb. The parent's review
+      -- role is not the lexical category of its child.
+      let [modeNode] := tree.subtrees.filter fun node =>
+        node.value.cat.anchor.any (fun anchor => anchor.slot == nominal.slot) | none
+      guard ([some (.lex .NOUN), some (.lex .PROPN)].contains modeNode.value.cat.linguistic)
+      let .object identity := actor | none
+      return ⟨identity, exercise, mode, ← tree.numberedGovernedItems? source⟩
 
 end CnLaw.Syntax

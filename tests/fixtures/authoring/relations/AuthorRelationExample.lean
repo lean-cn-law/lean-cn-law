@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
+import CnLaw.Kernel.Syntax.Model.ScopedMembers
 import CnLaw.Kernel.Syntax.Tree.Projection
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 import CnLaw.Kernel.Entity.Organization
@@ -138,6 +139,57 @@ formalized_article heterogeneousNumberedArticle retained_from .enacted2020 sourc
       (label, item.values.filterMap (·.binding))
     selected.model.expected.origin.isSome &&
       (mixedNumbered.modelAt .enacted2020).any (fun sentence => sentence.expected == payloads)
+
+-- The governing verb, target and an expressly open remainder are determined
+-- by the actual source tree. Identical verbs in different clauses retain
+-- different target occurrences, not a hand-written role union.
+formalized_article nativeAuthorityArticle retained_from .enacted2020 source 4 where
+  | S nativeAuthority source "1"
+    | PROPN "council" =>
+        model council : ObjectRef := (.object ⟨"example.council"⟩) => { explanation := "" }
+    | VERB
+      | VERB "exercise" =>
+          model exercise : ObjectId := ⟨"example.exercise"⟩ => { explanation := "" }
+      | NOUN "powers" => model modality : CnLaw.NKind := .power => { explanation := "" }
+      | PUNCT ":"
+      | VERB as items
+        | VERB source 4 "1[1].1"
+          | PUNCT "a)"
+          | VERB
+            | VERB "approve" => model approveFirst : ObjectId := ⟨"example.approve"⟩ => { explanation := "" }
+            | NOUN "first" .obj => model targetFirst : ObjectId := ⟨"example.first"⟩ => { explanation := "" }
+          | CCONJ "and"
+          | VERB .conj
+            | VERB "approve" => model approveSecond : ObjectId := ⟨"example.approve"⟩ => { explanation := "" }
+            | NOUN "second" .obj => model targetSecond : ObjectId := ⟨"example.second"⟩ => { explanation := "" }
+        | VERB source 4 "1[1].2"
+          | PUNCT "b)"
+          | NOUN
+            | DET "other" .det =>
+                model enumeration : CnLaw.Interpretation.EnumerationExtent := .nonExhaustive => { explanation := "" }
+            | NOUN "powers" => model remainder : ObjectId := ⟨"example.remainder"⟩ => { explanation := "" }
+
+#guard (nativeAuthority.modelAt .enacted2020).any fun model =>
+  match model.expected.items with
+  | [("a)", .governed [first, second]), ("b)", .openClause basis _)] =>
+    first.actions == [⟨"example.approve"⟩] && second.actions == first.actions &&
+    (first.target.values.filterMap (fun n => n.binding.bind (·.identity))) == [⟨"example.first"⟩] &&
+    (second.target.values.filterMap (fun n => n.binding.bind (·.identity))) == [⟨"example.second"⟩] &&
+    basis == ⟨"example.remainder"⟩
+  | _ => false
+
+-- Keep the selected payloads unchanged while mutating only one actual
+-- dependency. A misplaced target or determiner must not be accepted.
+#guard (nativeAuthority.items.queryAt .enacted2020).any fun query =>
+  let mutate := fun (slot : Lean.Name) (role : UD.DepRel) =>
+    RoseTree.map (fun label => match label with
+      | .terminal category word =>
+        .terminal (if category.anchor.any (fun anchor => anchor.slot == slot) then
+          { category with dependency := some role } else category) word
+      | other => other) query.tree
+  (ClauseTree.numberedGovernedItems? query.tree query.value).isSome &&
+  (ClauseTree.numberedGovernedItems? (mutate `targetSecond .obl) query.value).isNone &&
+  (ClauseTree.numberedGovernedItems? (mutate `enumeration .amod) query.value).isNone
 
 end CnLaw.AuthorRelationExample
 

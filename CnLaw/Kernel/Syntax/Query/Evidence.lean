@@ -270,15 +270,11 @@ private def ClauseTree.distributeNominalModifiers?
     -- argument structure as an independent nominal modifier object.
     guard (child.subtrees.all fun part => !(part.value.cat.dependency.any
       (fun dependency => [UD.DepRel.nsubj, .csubj, .obj, .iobj, .obl, .ccomp, .xcomp, .advcl].contains dependency)))
-    let edges := graph.filter (fun edge => edge.source == [index])
-    let covers := fun (edge : SharedAdjunctAttachment) (frame : SourceNominalFrame) =>
-      frame.headBinding.source.toList.take edge.target.length == edge.target
-    guard (!edges.isEmpty && edges.all (fun edge => edge.distribution == .distributive &&
-      result.any (covers edge)))
+    guard (SharedAdjunctAttachment.distributesTo graph [index]
+      (result.map (fun frame => frame.headBinding.source.toList)))
     let modifiers ← facets ()
     guard (!modifiers.isEmpty)
     result ← result.mapM fun head => do
-      let [_] := edges.filter (fun edge => covers edge head) | none
       let mut attachments := head.attachments
       for modifier in modifiers do
         let frame := modifier.rebase ⟨[index]⟩
