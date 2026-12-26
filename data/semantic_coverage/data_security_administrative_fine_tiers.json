@@ -1,0 +1,44 @@
+[
+  {
+    "law_id": "cn_05_061",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.DataSecurity.AdministrativeFineTiers",
+    "theorem": "CnLaw.Semantics.Economic.DataSecurity.AdministrativeFineTiers.withinBand_iff"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.DataSecurity.AdministrativeFineTiers",
+    "theorem": "CnLaw.Semantics.Economic.DataSecurity.AdministrativeFineTiers.art45_fifty_wan_boundary"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.DataSecurity.AdministrativeFineTiers",
+    "theorem": "CnLaw.Semantics.Economic.DataSecurity.AdministrativeFineTiers.art45_two_million_boundary"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.DataSecurity.AdministrativeFineTiers",
+    "theorem": "CnLaw.Semantics.Economic.DataSecurity.AdministrativeFineTiers.art46_one_million_boundary"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.DataSecurity.AdministrativeFineTiers",
+    "theorem": "CnLaw.Semantics.Economic.DataSecurity.AdministrativeFineTiers.art48_one_million_boundary"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.DataSecurity.AdministrativeFineTiers",
+    "theorem": "CnLaw.Semantics.Economic.DataSecurity.AdministrativeFineTiers.bands_nonempty_and_capped"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.DataSecurity.AdministrativeFineTiers",
+    "theorem": "CnLaw.Semantics.Economic.DataSecurity.AdministrativeFineTiers.boundary_examples"
+  }
+]
