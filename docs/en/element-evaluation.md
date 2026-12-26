@@ -22,6 +22,25 @@ Per-department breakdowns and SHA-256 digests of both inputs are saved in [summa
 
 In the core split, 840 of the 854 paragraphs with a reference condition also have a predicted condition (high presence recall), yet only 116 of the 1,102 reference conditions match verbatim. Always inspect the statute text before interpreting a gap: for [Civil Code Article 1083](https://www.dg.gov.cn/zmt/zwgk/zdly/mzxx/content/post_4073040.html), the automated reference captures only “离婚后” (*after divorce*) and omits the substantive premise that both parties voluntarily resume their marriage. Entries marked `extra` or `missing` in `differences.jsonl` are measured strictly relative to the automated baseline and can reflect reference omissions, prediction errors, or granularity splits. In addition, `who` currently contains only positive labels, and these six fields exclude `what`, `scope`, `refs`, and intra-rule element pairing—so they cannot be read as an overall nationwide semantic accuracy score.
 
+## Condition pairing within two-rule paragraphs
+
+In Article 26 of the Administrative Penalty Law, requesting assistance and providing it have distinct conditions. Swapping those conditions leaves the paragraph's six field sets unchanged. This diagnostic compares two representations using the compiled export and coverage ledger. It requires no human labels.
+
+```sh
+lake build CnLawNational
+python scripts/element_pairing.py
+python scripts/element_pairing.py --details > pairs.json
+```
+
+Start with exactly two rules. Exclude paragraphs with an empty condition set on either side, identical condition sets, or identical modality and actor, in that order. Use the same whitespace normalization and condition deduplication as the six-field evaluation. Group eligible paragraphs by differing modalities or by distinct actors within one modality. Both trials use the same denominator, `tested`.
+
+- `swap_conditions` exchanges only the two condition lists. Count paragraphs with changes in any of the six sets (`fields_changed`) and in the multiset of (modality, actor, condition set) triples (`bindings_changed`).
+- `reverse_rules` reverses the two intact rules. Both counts should be zero.
+
+Use `--details` for locations, original bindings, quotes and individual results. Add `--mirror PATH` to verify all quotes. Swaps change the bindings by construction and preserve the field sets. This measures structural sensitivity only. It cannot establish original accuracy, legal error or a change in legal effect. Actions, internal condition logic and exception targets are outside scope. Keep outputs local.
+
+For `quote_alignment`, every condition fragment must occur in its assigned quote, with the same numeric boundaries as in the six-field evaluation. Counts distinguish `original_only`, `swapped_only`, `both` and `neither`. Start review with `swapped_only`. Quotes come from the predictions themselves. Paraphrases, cross-sentence conditions and shared quotes can affect matching, so check the source independently.
+
 ## Reproduction and plugging in human blind review
 
 Using the pinned Lean 4 toolchain, run these commands from the repository root (substituting the local path to the pinned [mirror revision](element-reference.md)):
