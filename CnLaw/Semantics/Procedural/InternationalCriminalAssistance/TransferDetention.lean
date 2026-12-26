@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Interpretation
 import CnLaw.Kernel.Organization
 
@@ -61,7 +62,7 @@ private theorem ofBool_decide_iff (p : Prop) [Decidable p] :
 /-! ## 第63条：移管回国后先行关押 -/
 
 @[legal_source] def art63Source : LawSource.SourceText where
-  provision := ⟨.registered "cn_09_010", "2018-10-26", 63, "1"⟩
+  provision := ⟨.registered "cn_09_010", "2018-10-26", .ordinary 63, "1"⟩
   quotation := "被判刑人移管回国后，由主管机关指定刑罚执行机关先行关押。"
 
 @[legal_model] structure PreDetentionFacts where
@@ -111,7 +112,7 @@ theorem preDetentionExamples :
 /-! ## 第64条第1款：检察院申请与提请法院裁定 -/
 
 @[legal_source] def art64ApplicationSource : LawSource.SourceText where
-  provision := ⟨.registered "cn_09_010", "2018-10-26", 64, "1"⟩
+  provision := ⟨.registered "cn_09_010", "2018-10-26", .ordinary 64, "1"⟩
   quotation := "人民检察院应当制作刑罚转换申请书并附相关材料，提请刑罚执行机关所在地的中级人民法院作出刑罚转换裁定。"
 
 @[legal_model] structure ApplicationFacts where
@@ -156,28 +157,20 @@ theorem application_time_invariant (f : ApplicationFacts) (d₁ d₂ : Nat) :
 
 /-! ## 第64条第2至4款：刑罚转换条件、羁押折抵与终审裁定 -/
 
-@[legal_source] def art64CourtSource : LawSource.SourceText where
-  provision := ⟨.registered "cn_09_010", "2018-10-26", 64, "2"⟩
-  quotation := "人民法院应当依据外国法院判决认定的事实，根据刑法规定，作出刑罚转换裁定。"
-
-@[legal_source] def art64ConversionSource : LawSource.SourceText where
-  provision := ⟨.registered "cn_09_010", "2018-10-26", 64, "2"⟩
-  quotation := "对于外国法院判处的刑罚性质和期限不符合中华人民共和国法律规定的，按照下列原则确定刑种、刑期："
-
 @[legal_source] def art64Item1Source : LawSource.SourceText where
-  provision := ⟨.registered "cn_09_010", "2018-10-26", 64, "2.1"⟩
+  provision := ⟨.registered "cn_09_010", "2018-10-26", .ordinary 64, "2.1"⟩
   quotation := "（一）转换后的刑罚应当尽可能与外国法院判处的刑罚相一致；"
 
 @[legal_source] def art64Item2Source : LawSource.SourceText where
-  provision := ⟨.registered "cn_09_010", "2018-10-26", 64, "2.2"⟩
+  provision := ⟨.registered "cn_09_010", "2018-10-26", .ordinary 64, "2.2"⟩
   quotation := "（二）转换后的刑罚在性质上或者刑期上不得重于外国法院判处的刑罚，也不得超过中华人民共和国刑法对同类犯罪所规定的最高刑期；"
 
 @[legal_source] def art64Item3Source : LawSource.SourceText where
-  provision := ⟨.registered "cn_09_010", "2018-10-26", 64, "2.3"⟩
+  provision := ⟨.registered "cn_09_010", "2018-10-26", .ordinary 64, "2.3"⟩
   quotation := "（三）不得将剥夺自由的刑罚转换为财产刑；"
 
 @[legal_source] def art64Item4Source : LawSource.SourceText where
-  provision := ⟨.registered "cn_09_010", "2018-10-26", 64, "2.4"⟩
+  provision := ⟨.registered "cn_09_010", "2018-10-26", .ordinary 64, "2.4"⟩
   quotation := "（四）转换后的刑罚不受中华人民共和国刑法对同类犯罪所规定的最低刑期的约束。"
 
 @[legal_model] structure ConversionProposal where
@@ -213,9 +206,12 @@ theorem application_time_invariant (f : ApplicationFacts) (d₁ d₂ : Nat) :
      p.natureNoHeavier]
 
 @[legal_model] def conversionModel : LegalModel (ConversionProposal → FactStatus) :=
-  ⟨{ source := art64ConversionSource
+  ⟨{ source := LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 64) "2"
+       "对于外国法院判处的刑罚性质和期限不符合中华人民共和国法律规定的，按照下列原则确定刑种、刑期:"
      methods := [.literal, .systematic]
-     supporting := [⟨art64CourtSource, .relatedProvision, "法院应依据外国判决认定的事实并根据刑法规定作出裁定。"⟩,
+     supporting := [⟨LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 64) "2"
+         "人民法院应当依据外国法院判决认定的事实，根据刑法规定，作出刑罚转换裁定。",
+         .relatedProvision, "法院应依据外国判决认定的事实并根据刑法规定作出裁定。"⟩,
        ⟨art64Item1Source, .relatedProvision, "转换刑罚应尽可能与外国刑罚一致。"⟩,
        ⟨art64Item2Source, .relatedProvision, "不得重于外国刑罚且不得超过同类犯罪最高刑期。"⟩,
        ⟨art64Item3Source, .relatedProvision, "禁止将剥夺自由刑转换为财产刑。"⟩,
@@ -279,7 +275,7 @@ theorem conversionExamples :
   decide
 
 @[legal_source] def art64OffsetSource : LawSource.SourceText where
-  provision := ⟨.registered "cn_09_010", "2018-10-26", 64, "3"⟩
+  provision := ⟨.registered "cn_09_010", "2018-10-26", .ordinary 64, "3"⟩
   quotation := "被判刑人回国服刑前被羁押的，羁押一日折抵转换后的刑期一日。"
 
 @[legal_model] structure OffsetFacts where
@@ -315,7 +311,7 @@ theorem offsetExamples :
   decide
 
 @[legal_source] def art64FinalSource : LawSource.SourceText where
-  provision := ⟨.registered "cn_09_010", "2018-10-26", 64, "4"⟩
+  provision := ⟨.registered "cn_09_010", "2018-10-26", .ordinary 64, "4"⟩
   quotation := "人民法院作出的刑罚转换裁定，是终审裁定。"
 
 @[legal_model] def rulingIsFinal (rulingMade : FactStatus) : FactStatus :=
@@ -337,7 +333,7 @@ theorem rulingIsFinal_iff (r : FactStatus) :
 /-! ## 期限衔接候选解释：第3条转致刑事诉讼法一般羁押期限 -/
 
 @[legal_source] def art3p2Source : LawSource.SourceText where
-  provision := ⟨.registered "cn_09_010", "2018-10-26", 3, "2"⟩
+  provision := ⟨.registered "cn_09_010", "2018-10-26", .ordinary 3, "2"⟩
   quotation := "执行外国提出的刑事司法协助请求，适用本法、刑事诉讼法及其他相关法律的规定。"
 
 @[legal_model] structure DetentionTimeline where
@@ -473,5 +469,237 @@ theorem transferGapExamples :
     literalPendingGap { c with conversionRulingIssued := true } = false ∧
     systematicPendingGap { c with conversionRulingIssued := true } = false := by
   decide
+
+
+/-! ## 逐条原文—规则机器核验投影与印刷分项逐字映射 -/
+
+/-- 本模块覆盖条文的逐款逐项规范条目枚举。 -/
+@[legal_model, legal_non_action] inductive TransferDetentionNormClause where
+  | nvArt63p1n0
+  | nvArt64p1n0
+  | nvArt64p2n0
+  | nvArt64p2n1
+  | nvArt64p2n2
+  | nvArt64p2_1n3
+  | nvArt64p2_2n4
+  | nvArt64p2_3n5
+  | nvArt64p2_4n6
+  | nvArt64p3n0
+  | nvArt64p4n0
+  deriving DecidableEq, Repr
+
+/-- 第63条（路径 `1`，规范 `i_101[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt63p1n0Model : LegalModel (List TransferDetentionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 63) "1"
+    "被判刑人移管回国后，由主管机关指定刑罚执行机关先行关押。").literalModel
+    "第63条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_101[0] 逐字对照。"
+    [.nvArt63p1n0]
+
+@[legal_model] def nvArt63p1n0Mapping : LegalModel.EnumerationMapping nvArt63p1n0Model :=
+  nvArt63p1n0Model.mapSingleExplicit
+    "被判刑人移管回国后，由主管机关指定刑罚执行机关先行关押"
+    [.nvArt63p1n0]
+
+@[norm_projection] def nvArt63p1n0Projection :
+    LegalModel.EnumerationProjection nvArt63p1n0Model :=
+  nvArt63p1n0Mapping.statement .duty "主管机关"
+    (decode := nvArt63p1n0Mapping.decodeWrapped "被判刑人移管回国后，由主管机关")
+    (prerequisites := ["被判刑人移管回国后"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第64条（路径 `1`，规范 `i_102[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt64p1n0Model : LegalModel (List TransferDetentionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 64) "1"
+    "人民检察院应当制作刑罚转换申请书并附相关材料，提请刑罚执行机关所在地的中级人民法院作出刑罚转换裁定。").literalModel
+    "第64条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_102[0] 逐字对照。"
+    [.nvArt64p1n0]
+
+@[legal_model] def nvArt64p1n0Mapping : LegalModel.EnumerationMapping nvArt64p1n0Model :=
+  nvArt64p1n0Model.mapSingleExplicit
+    "人民检察院应当制作刑罚转换申请书并附相关材料，提请刑罚执行机关所在地的中级人民法院作出刑罚转换裁定"
+    [.nvArt64p1n0]
+
+@[norm_projection] def nvArt64p1n0Projection :
+    LegalModel.EnumerationProjection nvArt64p1n0Model :=
+  nvArt64p1n0Mapping.statement .duty "人民检察院"
+    (decode := nvArt64p1n0Mapping.decodeWrapped "人民检察院应当")
+    (wrongActors := ["被判刑人"])
+
+/-- 第64条（路径 `2`，规范 `i_103[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt64p2n0Model : LegalModel (List TransferDetentionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 64) "2"
+    "人民法院应当依据外国法院判决认定的事实，根据刑法规定，作出刑罚转换裁定。").literalModel
+    "第64条（路径 2）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_103[0] 逐字对照。"
+    [.nvArt64p2n0]
+
+@[legal_model] def nvArt64p2n0Mapping : LegalModel.EnumerationMapping nvArt64p2n0Model :=
+  nvArt64p2n0Model.mapSingleExplicit
+    "人民法院应当依据外国法院判决认定的事实，根据刑法规定，作出刑罚转换裁定"
+    [.nvArt64p2n0]
+
+@[norm_projection] def nvArt64p2n0Projection :
+    LegalModel.EnumerationProjection nvArt64p2n0Model :=
+  nvArt64p2n0Mapping.statement .duty "人民法院"
+    (decode := nvArt64p2n0Mapping.decodeWrapped "人民法院应当")
+    (wrongActors := ["被判刑人"])
+
+/-- 第64条（路径 `2`，规范 `i_103[1]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt64p2n1Model : LegalModel (List TransferDetentionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 64) "2"
+    "对于外国法院判处的刑罚性质和期限符合中华人民共和国法律规定的，按照其判处的刑罚和期限予以转换；").literalModel
+    "第64条（路径 2）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_103[1] 逐字对照。"
+    [.nvArt64p2n1]
+
+@[legal_model] def nvArt64p2n1Mapping : LegalModel.EnumerationMapping nvArt64p2n1Model :=
+  nvArt64p2n1Model.mapSingleExplicit
+    "对于外国法院判处的刑罚性质和期限符合中华人民共和国法律规定的，按照其判处的刑罚和期限予以转换"
+    [.nvArt64p2n1]
+
+@[norm_projection] def nvArt64p2n1Projection :
+    LegalModel.EnumerationProjection nvArt64p2n1Model :=
+  nvArt64p2n1Mapping.statement .procedure "人民法院"
+    (decode := nvArt64p2n1Mapping.decodeWrapped "对于外国法院判处的刑罚性质和期限符合中华人民共和国法律规定的，")
+    (prerequisites := ["外国法院判处的刑罚性质和期限符合中华人民共和国法律规定"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第64条（路径 `2`，规范 `i_103[2]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt64p2n2Model : LegalModel (List TransferDetentionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 64) "2"
+    "对于外国法院判处的刑罚性质和期限不符合中华人民共和国法律规定的，按照下列原则确定刑种、刑期:").literalModel
+    "第64条（路径 2）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_103[2] 逐字对照。"
+    [.nvArt64p2n2]
+
+@[legal_model] def nvArt64p2n2Mapping : LegalModel.EnumerationMapping nvArt64p2n2Model :=
+  nvArt64p2n2Model.mapSingleExplicit
+    "对于外国法院判处的刑罚性质和期限不符合中华人民共和国法律规定的，按照下列原则确定刑种、刑期"
+    [.nvArt64p2n2]
+
+@[norm_projection] def nvArt64p2n2Projection :
+    LegalModel.EnumerationProjection nvArt64p2n2Model :=
+  nvArt64p2n2Mapping.statement .procedure "人民法院"
+    (decode := nvArt64p2n2Mapping.decodeWrapped "对于外国法院判处的刑罚性质和期限不符合中华人民共和国法律规定的，")
+    (prerequisites := ["外国法院判处的刑罚性质和期限不符合中华人民共和国法律规定"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第64条（路径 `2.1`，规范 `i_103[3]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt64p2_1n3Model : LegalModel (List TransferDetentionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 64) "2.1"
+    "（一）转换后的刑罚应当尽可能与外国法院判处的刑罚相一致；").literalModel
+    "第64条（路径 2.1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_103[3] 逐字对照。"
+    [.nvArt64p2_1n3]
+
+@[legal_model] def nvArt64p2_1n3Mapping : LegalModel.EnumerationMapping nvArt64p2_1n3Model :=
+  nvArt64p2_1n3Model.mapSingleExplicit
+    "转换后的刑罚应当尽可能与外国法院判处的刑罚相一致"
+    [.nvArt64p2_1n3]
+
+@[norm_projection] def nvArt64p2_1n3Projection :
+    LegalModel.EnumerationProjection nvArt64p2_1n3Model :=
+  nvArt64p2_1n3Mapping.statement .procedure "人民法院"
+    (decode := nvArt64p2_1n3Mapping.decode)
+    (wrongActors := ["被判刑人"])
+
+/-- 第64条（路径 `2.2`，规范 `i_103[4]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt64p2_2n4Model : LegalModel (List TransferDetentionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 64) "2.2"
+    "（二）转换后的刑罚在性质上或者刑期上不得重于外国法院判处的刑罚，也不得超过中华人民共和国刑法对同类犯罪所规定的最高刑期；").literalModel
+    "第64条（路径 2.2）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_103[4] 逐字对照。"
+    [.nvArt64p2_2n4]
+
+@[legal_model] def nvArt64p2_2n4Mapping : LegalModel.EnumerationMapping nvArt64p2_2n4Model :=
+  nvArt64p2_2n4Model.mapSingleExplicit
+    "转换后的刑罚在性质上或者刑期上不得重于外国法院判处的刑罚，也不得超过中华人民共和国刑法对同类犯罪所规定的最高刑期"
+    [.nvArt64p2_2n4]
+
+@[norm_projection] def nvArt64p2_2n4Projection :
+    LegalModel.EnumerationProjection nvArt64p2_2n4Model :=
+  nvArt64p2_2n4Mapping.statement .prohibition "人民法院"
+    (decode := nvArt64p2_2n4Mapping.decode)
+    (wrongActors := ["被判刑人"])
+
+/-- 第64条（路径 `2.3`，规范 `i_103[5]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt64p2_3n5Model : LegalModel (List TransferDetentionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 64) "2.3"
+    "（三）不得将剥夺自由的刑罚转换为财产刑；").literalModel
+    "第64条（路径 2.3）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_103[5] 逐字对照。"
+    [.nvArt64p2_3n5]
+
+@[legal_model] def nvArt64p2_3n5Mapping : LegalModel.EnumerationMapping nvArt64p2_3n5Model :=
+  nvArt64p2_3n5Model.mapSingleExplicit
+    "不得将剥夺自由的刑罚转换为财产刑"
+    [.nvArt64p2_3n5]
+
+@[norm_projection] def nvArt64p2_3n5Projection :
+    LegalModel.EnumerationProjection nvArt64p2_3n5Model :=
+  nvArt64p2_3n5Mapping.statement .prohibition "人民法院"
+    (decode := nvArt64p2_3n5Mapping.decode)
+    (wrongActors := ["被判刑人"])
+
+/-- 第64条（路径 `2.4`，规范 `i_103[6]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt64p2_4n6Model : LegalModel (List TransferDetentionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 64) "2.4"
+    "（四）转换后的刑罚不受中华人民共和国刑法对同类犯罪所规定的最低刑期的约束。").literalModel
+    "第64条（路径 2.4）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_103[6] 逐字对照。"
+    [.nvArt64p2_4n6]
+
+@[legal_model] def nvArt64p2_4n6Mapping : LegalModel.EnumerationMapping nvArt64p2_4n6Model :=
+  nvArt64p2_4n6Model.mapSingleExplicit
+    "转换后的刑罚不受中华人民共和国刑法对同类犯罪所规定的最低刑期的约束"
+    [.nvArt64p2_4n6]
+
+@[norm_projection] def nvArt64p2_4n6Projection :
+    LegalModel.EnumerationProjection nvArt64p2_4n6Model :=
+  nvArt64p2_4n6Mapping.statement .exemption "人民法院"
+    (decode := nvArt64p2_4n6Mapping.decode)
+    (wrongActors := ["被判刑人"])
+
+/-- 第64条（路径 `3`，规范 `i_104[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt64p3n0Model : LegalModel (List TransferDetentionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 64) "3"
+    "被判刑人回国服刑前被羁押的，羁押一日折抵转换后的刑期一日。").literalModel
+    "第64条（路径 3）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_104[0] 逐字对照。"
+    [.nvArt64p3n0]
+
+@[legal_model] def nvArt64p3n0Mapping : LegalModel.EnumerationMapping nvArt64p3n0Model :=
+  nvArt64p3n0Model.mapSingleExplicit
+    "被判刑人回国服刑前被羁押的，羁押一日折抵转换后的刑期一日"
+    [.nvArt64p3n0]
+
+@[norm_projection] def nvArt64p3n0Projection :
+    LegalModel.EnumerationProjection nvArt64p3n0Model :=
+  nvArt64p3n0Mapping.statement .procedure "被判刑人"
+    (decode := nvArt64p3n0Mapping.decodeWrapped "被判刑人回国服刑前被羁押的，")
+    (prerequisites := ["被判刑人回国服刑前被羁押"])
+    (quantityConstraint := some "羁押一日折抵刑期一日")
+    (wrongActors := ["外国"])
+
+/-- 第64条（路径 `4`，规范 `i_105[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt64p4n0Model : LegalModel (List TransferDetentionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 64) "4"
+    "人民法院作出的刑罚转换裁定，是终审裁定。").literalModel
+    "第64条（路径 4）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_105[0] 逐字对照。"
+    [.nvArt64p4n0]
+
+@[legal_model] def nvArt64p4n0Mapping : LegalModel.EnumerationMapping nvArt64p4n0Model :=
+  nvArt64p4n0Model.mapSingleExplicit
+    "人民法院作出的刑罚转换裁定，是终审裁定"
+    [.nvArt64p4n0]
+
+@[norm_projection] def nvArt64p4n0Projection :
+    LegalModel.EnumerationProjection nvArt64p4n0Model :=
+  nvArt64p4n0Mapping.statement .effect "人民法院"
+    (decode := nvArt64p4n0Mapping.decodeExact "作出的刑罚转换裁定是终审裁定" "人民法院作出的刑罚转换裁定，是终审裁定")
+    (wrongActors := ["被判刑人"])
 
 end CnLaw.Semantics.InternationalCriminalAssistance.TransferDetention
