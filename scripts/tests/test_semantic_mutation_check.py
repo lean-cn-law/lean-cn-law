@@ -835,6 +835,53 @@ class DownstreamExecutionTests(unittest.TestCase):
             self.module, root=self.root, max_mutants=1, jobs=1, check_downstream=True, **kwargs,
         )
 
+    @unittest.skipUnless(shutil.which("lake"), "Lean toolchain required")
+    def test_extended_downstream_documented_proof_rejects_tuple_mutation(self) -> None:
+        shutil.copyfile(ROOT / "lean-toolchain", self.root / "lean-toolchain")
+        (self.root / "lakefile.toml").write_text('name = "downstream"\n', encoding="utf-8")
+        (self.root / self.module).write_text(
+            "def seats (a b : Nat) : Nat × Nat := (a, b)\n", encoding="utf-8",
+        )
+        (self.root / self.plan[0]).write_text(
+            "import CnLaw.Semantics.Target\n\n"
+            "/-- Adding one seat affects only the second count. -/\n"
+            "theorem more (a b : Nat) :\n"
+            "    seats a (b+1) = ((seats a b).1, (seats a b).2 + 1) := rfl\n", encoding="utf-8",
+        )
+        result = self._run_module(include_extended=True)
+        self.assertEqual(result["baseline_downstream_checked"], self.plan)
+        record, = result["mutants"]
+        self.assertEqual((record["status"], record["kill_stage"]), ("KILLED", "downstream"), record)
+        self.assertEqual(record["killed_by_module"], self.plan[0])
+        self.assertEqual(record["killed_by_declarations"], ["more"])
+
+    def test_downstream_doc_ownership_follows_run_mode_and_respects_barriers(self) -> None:
+        # Both threshold edits are core operators, even when selected in an extended run.
+        (self.root / self.module).write_text("def limit : Nat := 2\n", encoding="utf-8")
+        rel = self.plan[0]
+        output = (f"{rel}:2:0: error: Not a definitional equality\n"
+                  f"{rel}:4:34: error: Type mismatch\n")
+        baseline = (0, "", None, "", self.plan)
+        failed = (0, "", rel, output, [rel])
+        for extended, middle, expected in [
+            (False, "", "INVALID"), (True, "", "KILLED"), (True, "@[simp]", "KILLED"),
+            (True, "#check limit", "INVALID"), (True, "/- ordinary -/", "INVALID"),
+            (True, "def unrelated := 0", "INVALID"),
+        ]:
+            (self.root / rel).write_text(
+                f"import CnLaw.Semantics.Target\n/-- Initial limit. -/\n{middle}\n"
+                "theorem exactLimit : limit = 2 := rfl\n", encoding="utf-8",
+            )
+            with self.subTest(extended=extended, middle=middle), patch.object(
+                smc, "_run_isolated_lean_compile", side_effect=[baseline, failed, failed],
+            ):
+                result = smc.run_module_mutation(
+                    self.module, root=self.root, jobs=2, check_downstream=True, include_extended=extended,
+                )
+                self.assertEqual([r["status"] for r in result["mutants"]], [expected, expected])
+                for record in result["mutants"]:
+                    self.assertEqual(record["killed_by_declarations"], ["exactLimit"] if expected == "KILLED" else [])
+
     def test_baseline_and_survivor_must_complete_the_same_plan(self) -> None:
         with patch.object(smc, "_run_isolated_lean_compile", return_value=(0, "", None, "", self.plan)) as compile_lean:
             result = self._run_module()
