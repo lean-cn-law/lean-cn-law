@@ -58,6 +58,7 @@ PROTOCOL_FILES = (
     "scripts/practice_portal.py",
     "scripts/topic_base.py", "scripts/semantic_coverage.py",
     "scripts/verification/__init__.py",
+    "scripts/verification/embedded_article_tests.py",
     *COLLECTOR_FILES,
 )
 RUNNER_FILES = (
