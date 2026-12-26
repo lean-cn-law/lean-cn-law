@@ -9,6 +9,7 @@
     "CnLaw.Semantics.Constitutional.MartialLaw.GeneralAndImplementation",
     "CnLaw.Semantics.Constitutional.MartialLaw.Lifting",
     "CnLaw.Semantics.Constitutional.MartialLaw.Measures",
-    "CnLaw.Semantics.Constitutional.MartialLaw.EnforcementAndSupplementary"
+    "CnLaw.Semantics.Constitutional.MartialLaw.EnforcementAndSupplementary",
+    "CnLaw.Semantics.Constitutional.MartialLaw.CustodyReview"
   ]
 }
