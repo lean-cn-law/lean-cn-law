@@ -367,8 +367,11 @@ example (e : RosterStep → FactStatus) (order : Option (Nat × Nat)) :
   | none => rfl
   | some pair =>
     obtain ⟨d,s⟩ := pair
-    by_cases h : s ≤ d <;>
-      simp [rosterProcess, LegalModel.literal, FactStatus.ofBool, ← Nat.not_le, h]
+    by_cases h : s ≤ d
+    · have hlt : ¬ d < s := Nat.not_lt.mpr h
+      simp [rosterProcess, LegalModel.literal, FactStatus.ofBool, h, hlt]
+    · have hlt : d < s := Nat.lt_of_not_ge h
+      simp [rosterProcess, LegalModel.literal, FactStatus.ofBool, h, hlt]
 
 -- 未证实是否存在其他重要情况时，不因普通分歧和未报告推定已违规。
 example : reportGap.expected (fun | .majorDifference => .negated | _ => .undetermined)
