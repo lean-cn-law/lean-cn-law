@@ -392,6 +392,8 @@ def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `ident) (wo
     `(ClauseTree.localIndexedValueAt $index $anchor $bound)
   let edition := mkIdent (← MonadQuotation.addMacroScope `selectedEdition)
   let editionList := mkIdent (← MonadQuotation.addMacroScope `selectedEditionList)
+  let editionOrdinal := mkIdent (← MonadQuotation.addMacroScope `selectedEditionOrdinal)
+  let expectedTree := mkIdent (← MonadQuotation.addMacroScope `expectedSelectedTree)
   let isActive (windows : SelectedWindows) : MacroM (TSyntax `term) := do
     let mut active ← `(true)
     for (first, last) in windows do
@@ -401,7 +403,7 @@ def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `ident) (wo
       let hi ← match last with
         | some x => `(List.idxOf ($x : RetainedNode.editionType $syntaxAt) $editionList)
         | none => `(List.length $editionList - 1)
-      active ← `($active && decide ($lo ≤ List.idxOf $edition $editionList ∧ List.idxOf $edition $editionList ≤ $hi))
+      active ← `($active && decide ($lo ≤ $editionOrdinal ∧ $editionOrdinal ≤ $hi))
     return active
   let mut body ← if sourceNumbered then `($result $tree) else pure result
   let mut names := NameSet.empty
@@ -425,8 +427,7 @@ def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `ident) (wo
             | _, _ => `(pure $frameId)
           `(do
             let $frameId ← ($resolve:ident $tree $(quote key))
-            let expected ← (($syntaxAt $edition).join).bind (fun source =>
-              $resolve:ident source $(quote key))
+            let expected ← $resolve:ident $expectedTree $(quote key)
             guard ($frameId == expected)
             ($result:term))
       let outside := (words.map (·.name) ++ phrases.map (·.name)).filter fun key =>
@@ -573,9 +574,10 @@ def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `ident) (wo
   `(fun ($edition : RetainedNode.editionType $syntaxAt) ($tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding) =>
     (show Option _ from do
       let $editionList : List (RetainedNode.editionType $syntaxAt) := $editions
-      guard ((($syntaxAt $edition).join).any fun (expected : ClauseTree CnLaw.LegalModel.ReviewTypeBinding) =>
-        expected.layout.requiredAnchors == ($tree).layout.requiredAnchors &&
-        ClauseTree.grammar expected == ClauseTree.grammar $tree)
+      let $editionOrdinal := List.idxOf $edition $editionList
+      let some $expectedTree:ident := ($syntaxAt $edition).join | none
+      guard (($expectedTree).layout.requiredAnchors == ($tree).layout.requiredAnchors &&
+        ClauseTree.grammar $expectedTree == ClauseTree.grammar $tree)
       let $index := ($tree).localAnchorIndex
       letI : RetainedModelContext := ⟨$tree⟩
       ($body:term)))
