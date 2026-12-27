@@ -58,7 +58,7 @@ formalized_article article52
                         use_term ethnicEquality.communityTerm as community =>
                           { explanation := "第四条各民族的同一群体概念。" }
                 | NOUN "团结" =>
-                    model solidarity := ethnicConductBans.unityTarget =>
+                    model solidarity := ethnicConductBans.unityHead =>
                       { explanation := "沿用第四条民族团结的关系，不把禁止破坏当作本条义务的全部内容。" }
           | PART "的", { explanation := "维护及其全部并列对象限定义务内容。", value := .term maintainUnity.maintain }
         | NOUN "义务" => model obligation : NKind := .duty => { explanation := "规定公民的义务，不在本条增设处罚。" }
@@ -139,7 +139,7 @@ private def communityGoal52 :
      (query.evaluate (NormativeMemberCase.mk .established
        (⟨citizen, fun _ _ => .established, fun _ _ _ => .established⟩ : QualifiedNominalEvidence) (.dependency .obj) (fun _ _ _ => .established)) :
        Except ConditionError (FactStatus × List (NKind × List (List NormativeMemberReport)))) |>.toOption |>.isNone)
-#guard solidarity == ethnicConductBans.unityTarget && solidarity != unity
+#guard solidarity == ethnicConductBans.unityHead && solidarity != unity
 #guard citizen == PrivateProperty.protectListedOwnership.citizen
 
 private def event52 : ObjectId := ⟨"event"⟩

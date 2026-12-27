@@ -474,3 +474,134 @@ private def evidence (a r premise actual : FactStatus) : ConditionalClausalCase 
   original.components.map (·.text) == changed.components.map (·.text) &&
     reports.toOption.any (fun rows => rows.map ConditionalClausalReport.applicability == [FactStatus.undetermined])
 end ConditionalClausalPredicates
+
+namespace NativeAdpositionalNominalGeometry
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel
+edition_family for registered "native-adpositional-nominal" titled "Native adpositional nominal geometry" where
+  enacted ("initial",20260101)
+formalized_article fixture retained_from .enactedinitial where
+  | S directed source 1 "1"
+    | NOUN as frames : (List SourceNominalFrame)
+      | ADP .adjunction .nmod
+        | ADP "against", { explanation := "Grammatical marker of the nominal target." }
+        | NOUN .obl
+          | DET "any" .det => model scope : ScopeQuantifier := .universal => { explanation := "Actual quantified domain." }
+          | NOUN "group" => model group : ObjectId := ⟨"fixture.group"⟩ => { explanation := "Only this target." }
+        , { description := "Applies separately to both acts.", adjunctDistribution := .distributive }
+      | NOUN
+        | NOUN "discrimination" => model discriminate : ObjectId := ⟨"fixture.discrimination"⟩ => { explanation := "First act." }
+        | CCONJ "and"
+        | NOUN .conj
+          | NOUN "office" .nmod => model office : ObjectId := ⟨"fixture.office"⟩ => { explanation := "Local modifier only." }
+          | NOUN "coercion" => model coerce : ObjectId := ⟨"fixture.coercion"⟩ => { explanation := "Second act." }
+
+#guard directed.frames.map (·.head) == [directed.discriminate,directed.coerce]
+#guard directed.frames.map (fun frame => frame.directQualifications.filterMap fun q =>
+  if q.role == .nmod then some q.modifier.value else none) ==
+    [[directed.group],[directed.office,directed.group]]
+#guard directed.frames.all (fun frame => frame.directQualifications.any fun edge =>
+  edge.modifier.value == directed.group && edge.modifier.source.toList == [0,0,1,1] &&
+  frame.quantifierAt? edge.modifier.source == some .universal)
+#guard
+  let original := directed.syntax
+  let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .obl then node.withDependency .obj else node
+  original.components.map (·.text) == changed.components.map (·.text) &&
+    (changed.nominalFramesFor? ``directed.frames).isNone
+#guard
+  let original := directed.syntax
+  let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
+    if label.cat.linguistic == some (.lex .ADP) && !children.isEmpty then
+      match children.find? (fun child => child.value.cat.dependency == some .obl) with
+      | some child => RoseTree.node label (children ++ [child.withDependency .iobj])
+      | none => RoseTree.node label children
+    else RoseTree.node label children
+  (changed.nominalFramesFor? ``directed.frames).isNone
+#guard
+  let original := directed.syntax
+  let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
+    let updated := if label.cat.linguistic == some (.lex .ADP) && !children.isEmpty then
+      match label with
+      | .phrase cat kind => .phrase {cat with note := cat.note.map (fun note =>
+        {note with adjunctDistribution := .collective})} kind
+      | _ => label
+      else label
+    RoseTree.node updated children
+  original.components.map (·.text) == changed.components.map (·.text) &&
+    (changed.nominalFramesFor? ``directed.frames).isNone
+end NativeAdpositionalNominalGeometry
+
+namespace NativeSharedConditionGeometry
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
+edition_family for registered "shared-condition-geometry" titled "Shared condition geometry" where
+  enacted ("initial",20260101)
+formalized_article fixture retained_from .enactedinitial where
+  | S directing source 1 "1"
+    | VERB
+      | VERB "prohibit" => model prohibition : NKind := .prohibition => { explanation := "Legal effect." }
+      | NOUN .obj model rule := directing.prohibition
+        | ADP .adjunction .nmod condition audience
+          | ADP "against", { explanation := "Grammar-only target preposition." }
+          | NOUN .obl
+            | DET "any" .det => model scope : ScopeQuantifier := .universal => { explanation := "Actual domain." }
+            | NOUN "group" => model audience : ObjectId := ⟨"fixture.audience"⟩ => { explanation := "Actual shared target." }
+          , { description := "Shared target.", adjunctDistribution := .distributive }
+        | NOUN .any as alternatives condition
+          | NOUN "abuse" => model abuse : ObjectId := ⟨"fixture.abuse"⟩ => { explanation := "First act." }
+          | CCONJ "or"
+          | NOUN "coercion" .conj => model coercion : ObjectId := ⟨"fixture.coercion"⟩ => { explanation := "Second act." }
+  | S relative source 1 "2"
+    | VERB
+      | VERB "prohibit" => model prohibition : NKind := .prohibition => { explanation := "Legal effect." }
+      | NOUN .obj
+        | VERB .adjunction .acl
+          | VERB .any model rule := relative.prohibition
+            | VERB condition disturb
+              | VERB "disturb" => model disturb : ObjectId := ⟨"fixture.disturb"⟩ => { explanation := "First conduct." }
+              | NOUN "order" .obj => model order : ObjectId := ⟨"fixture.order"⟩ => { explanation := "First object." }
+            | CCONJ "or"
+            | VERB .conj condition harm
+              | VERB "harm" => model harm : ObjectId := ⟨"fixture.harm"⟩ => { explanation := "Second conduct." }
+              | NOUN "health" .obj => model health : ObjectId := ⟨"fixture.health"⟩ => { explanation := "Second object." }
+          | PART "that", { explanation := "Restrictive attachment." }
+        | NOUN "conduct" => model conduct : ObjectId := ⟨"fixture.conduct"⟩ => { explanation := "Actual common nominal head." }
+
+#guard (directing.syntax.conditionSource? `audience).any fun condition =>
+  condition.role == .nmod && condition.binding.value == directing.audience &&
+  condition.governed.map (·.value) == [directing.abuse,directing.coercion] &&
+  (condition.governed.map (·.source)).eraseDups.length == 2
+#guard
+  let facts : SourceConditionEvidence := ⟨fun condition =>
+    if condition.binding.value == directing.audience &&
+       condition.governed.map (·.value) == [directing.abuse,directing.coercion] then .established
+    else if condition.binding.value == directing.abuse then .established else .negated⟩
+  (directing.rule.query.evaluate (RuleCase.mk .established facts)).toOption.any (·.status == .established)
+#guard
+  [(`disturb,relative.disturb,relative.order),(`harm,relative.harm,relative.health)].all fun (key, action, object) =>
+    (relative.syntax.conditionSource? key).any fun condition =>
+      condition.role == .acl && condition.binding.value == action &&
+      condition.governed.map (·.value) == [relative.conduct] &&
+      match condition.content with
+      | .predicate f => f.predicate == some action && f.membersAt? .obj == some [object]
+      | _ => false
+#guard
+  let facts : SourceConditionEvidence := ⟨fun condition =>
+    match condition.content with
+    | .predicate f => FactStatus.ofBool (f.predicate == some relative.harm && f.membersAt? .obj == some [relative.health])
+    | _ => .undetermined⟩
+  (relative.rule.query.evaluate (RuleCase.mk .established facts)).toOption.any (·.status == .established)
+#guard
+  let q := relative.rule.query
+  let changed : ClauseTree ReviewTypeBinding := q.tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``relative.health then node.withDependency .iobj else node
+  let facts : SourceConditionEvidence := ⟨fun condition =>
+    match condition.content with
+    | .predicate f => FactStatus.ofBool (f.predicate == some relative.harm && f.membersAt? .obj == some [relative.health])
+    | _ => .undetermined⟩
+  let result : Except ConditionError (ConditionalConclusion NKind) :=
+    ({q with tree := changed}).evaluate (RuleCase.mk .established facts)
+  q.tree.components.map (·.text) == changed.components.map (·.text) &&
+    result.toOption.all (fun answer => answer.status != FactStatus.established)
+end NativeSharedConditionGeometry

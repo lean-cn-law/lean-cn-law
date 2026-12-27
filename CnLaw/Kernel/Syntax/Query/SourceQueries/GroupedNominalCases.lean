@@ -119,9 +119,12 @@ structure QualifiedPredicateBranchReport where
 
 /-- Trace an actual nominal owner chain. An absent role differs from a
 present but ambiguous or unbound attachment. -/
-def SourceNominalMember.ownerAlongChecked (geometry : SourceNominalMember)
-    (roles : List UD.DepRel) : Except ConditionError (Option (SourceBinding (Option ObjectId))) := do
-  let some root := geometry.headBinding | throw .invalidScope
+def SourceNominalMember.ownerAlongFromChecked (geometry : SourceNominalMember)
+    (root : SourceBinding (Option ObjectId)) (roles : List UD.DepRel) :
+    Except ConditionError (Option (SourceBinding (Option ObjectId))) := do
+  unless geometry.headBinding == some root || geometry.attachments.any (fun edge =>
+      edge.appositionScope.isNone && edge.facet == some (.bound root)) do
+    throw .invalidScope
   roles.foldlM (fun current role => do
     let some owner := current | return none
     let edges := geometry.attachments.filter (fun edge =>
@@ -133,6 +136,11 @@ def SourceNominalMember.ownerAlongChecked (geometry : SourceNominalMember)
       let some (.bound child) := edge.facet | throw .invalidScope
       return some child
     | _ => throw .invalidScope) (some root)
+
+def SourceNominalMember.ownerAlongChecked (geometry : SourceNominalMember)
+    (roles : List UD.DepRel) : Except ConditionError (Option (SourceBinding (Option ObjectId))) := do
+  let some root := geometry.headBinding | throw .invalidScope
+  geometry.ownerAlongFromChecked root roles
 
 def SourceNominalMember.ownerAlong? (geometry : SourceNominalMember)
     (roles : List UD.DepRel) : Option (SourceBinding (Option ObjectId)) :=
@@ -158,10 +166,13 @@ instance : SourceQueryEvaluation (List SourcePredicateFrame) QualifiedPredicateB
 
 /-- Unknown branches must not be discarded to manufacture uniqueness. -/
 def QualifiedPredicateBranchCase.select (facts : QualifiedPredicateBranchCase)
-    (query : SourceQuery Component (List SourcePredicateFrame)) : Option QualifiedPredicateBranchReport := do
+    (query : SourceQuery Component (List SourcePredicateFrame))
+    (predicate : Option ObjectId := none) : Option QualifiedPredicateBranchReport := do
   let reports ← (query.evaluate facts).toOption
-  guard (reports.all (fun report => report.applicability != .undetermined))
-  let [selected] := reports.filter (·.applicability == .established) | none
+  let candidates := reports.filter (fun report =>
+    predicate.all (fun action => report.frame.predicate == some action))
+  guard (candidates.all (fun report => report.applicability != .undetermined))
+  let [selected] := candidates.filter (·.applicability == .established) | none
   return selected
 
 end CnLaw.Syntax

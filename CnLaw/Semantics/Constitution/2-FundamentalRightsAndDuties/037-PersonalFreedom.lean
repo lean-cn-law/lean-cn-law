@@ -6,6 +6,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
 
+
 /-!
 # 宪法第二章：人身自由、逮捕程序与禁止非法拘禁、搜查
 
@@ -28,23 +29,20 @@ open CnLaw.Semantics.Constitution.PrivateProperty (protectListedOwnership)
 formalized_article article37
   retained_from .enacted1982
   where
-  | S personalFreedomInviolable source 37 "1"  -- AI 层级原文：句子｜中华人民共和国公民的人身自由不受侵犯。
-    model entitlement := (personalFreedomInviolable.inviolability, personalFreedomInviolable.personalFreedom)
-    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民的人身自由
-      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国公民的
+  | S personalFreedomInviolable source 37 "1" model entitlement  -- AI 层级原文：句子｜中华人民共和国公民的人身自由不受侵犯。
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜中华人民共和国公民的人身自由
+      | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜中华人民共和国公民的
         | NOUN condition citizenClass  -- AI 层级原文：名词短语｜中华人民共和国公民
-          | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+          | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
               { explanation := "公民所属国家复用第三十三条。" }
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
                 model citizenClass := defineCitizenship.citizenClass =>
                   { explanation := "沿用第三十三条第一款的公民身份认定；缺证不作否定。" }
-          , { formalization := fun node =>
-                model citizenForFreedom := defineCitizenship.recognition => node }
         | PART "的",
-          { explanation := "公民是人身自由的享有者。", value := .term personalFreedomInviolable.citizenForFreedom }
+          { explanation := "公民是人身自由的享有者。", value := .term personalFreedomInviolable.citizenClass }
       | NOUN export_term personalFreedomTerm  -- AI 层级原文：名词短语｜人身自由
-        | NOUN "人身" =>
+        | NOUN "人身" .compound =>
             model personalSphere : ObjectId := ⟨"cn.constitution.art37.personalSphere"⟩ =>
               { explanation := "限定本款自由涉及人的人身，不泛指财产或其他自由。" }
         | NOUN "自由" =>
@@ -53,20 +51,11 @@ formalized_article article37
               { explanation := "人身自由是本条保护的权利客体；具体范围和限制另依法源与事实核对。" }
     | VERB  -- AI 层级原文：动词短语｜不受侵犯
       | ADV "不", { explanation := "否定侵犯。", value := .term personalFreedomInviolable.inviolability }
-      | AUX "受", { explanation := "人身自由是受保护对象。", value := .term personalFreedomInviolable.personalFreedom }
+      | AUX "受" .aux => model inviolability : NKind := .right =>
+          { explanation := "公民的人身自由受宪法保护，不预判具体行为是否构成侵犯或引致责任。" }
       | VERB "侵犯" =>
           model infringement : ObjectId := ⟨"action.infringe.personal-freedom"⟩ =>
             { explanation := "被否定的侵害行为，不表示行为已经发生。" }
-      , { description := "公民的人身自由受宪法保护；本句不认定具体行为是否构成侵犯或引致何种责任。",
-          formalization := fun node =>
-            model inviolability : NKind := .right =>
-            model protectedSphere :
-              (PropertyAttribution ObjectId ObjectId) :=
-              ⟨personalFreedomInviolable.personalFreedom, personalFreedomInviolable.personalSphere⟩ =>
-            model protectedFor :=
-              (fun (person : ObjectId) scope identity =>
-                entitlement.activeStatus (scope, Observation.read
-                  (person, personalFreedomInviolable.country, personalFreedomInviolable.citizenClass) identity)) => node }
     | PUNCT "。"
 
   | S arrestProtection source 37 "2"
@@ -137,11 +126,6 @@ formalized_article article37
               { explanation := "逮捕是被规范判断的行为；是否实际发生及执行主体另证。" }
         , { description := "公民享有不受违反法定程序逮捕的保障。个案中没有法定批准或决定，或没有公安机关执行时，不得逮捕。",
             formalization := fun node =>
-              model safeguardFor :=
-                (CnLaw.Syntax.RelationClaims.linkedProhibition (Instant := CnLaw.TemporalValidity.Day)
-                  .right personalFreedomInviolable.entitlement arrestProtection.syntax arrestProtection.model
-                  (clause_field arrestProtection.model.Shape.arrestRuleFromTree)
-                  defineCitizenship.citizenClass) =>
               model arrestStatusFromNationality :=
                 (fun (inScope person prcNationality arrest : FactStatus) (evidence : ObjectId → ObjectRef → FactStatus) =>
                   let citizenship := arrestProtection.citizenForArrest.activeStatus
@@ -461,17 +445,21 @@ private def thirdRows := sentences.filter (·.source.quotation == thirdQuotation
       review.scope.any fun entry => entry.1 == "句法候选（非默认）"
 
 private def firstSentence := personalFreedomInviolable.model.expected
+private def nativeEffect37 (frame : SourceNormativeFrame) : Option (NKind × ObjectId) := do
+  let [position] := frame.positions | none
+  let interest ← frame.governing.subjectBinding?.bind (·.value)
+  return (position.modality.value, interest)
 -- The act is the lexical object. Only the whole negative predicate asserts a right.
 #guard personalFreedomInviolable.infringement ==
   (⟨"action.infringe.personal-freedom"⟩ : CnLaw.Objects.ObjectId)
 #guard personalFreedomInviolable.inviolability == NKind.right
 #guard personalFreedomInviolableHistory.rules.length == 6 &&
   personalFreedomInviolableHistory.rules.all fun rule =>
-    rule.expected.entitlement.effect == (NKind.right, ⟨"cn.constitution.art37.personalFreedom"⟩)
+    nativeEffect37 rule.expected.entitlement.effect == some (NKind.right, ⟨"cn.constitution.art37.personalFreedom"⟩)
 #guard personalFreedomInviolable.personalFreedom ==
   (⟨"cn.constitution.art37.personalFreedom"⟩ : CnLaw.Objects.ObjectId)
-#guard firstSentence.entitlement.effect ==
-  (.right, personalFreedomInviolable.personalFreedom)
+#guard nativeEffect37 firstSentence.entitlement.effect ==
+  some (.right, personalFreedomInviolable.personalFreedom)
 #guard firstSentence.entitlement.activeStatus (.established, .established) == .established
 #guard firstSentence.entitlement.activeStatus (.established, .negated) == .negated
 #guard firstSentence.entitlement.activeStatus (.negated, .established) == .negated
@@ -526,7 +514,7 @@ private def secondSentence := arrestProtection.model.expected
     | _ => false)
 
 -- Each occurrence must resolve the Article 33 definition, not the spelling.
-#guard personalFreedomInviolable.citizenForFreedom.effect == .definition
+#guard personalFreedomInviolable.citizenClass == CnLaw.Semantics.Constitution.CitizenshipAndRights.defineCitizenship.citizenClass
 #guard arrestProtection.citizenForArrest.activeStatus
   (.established, .established, .undetermined) == .undetermined
 #guard arrestProtection.citizenForArrest.activeStatus
@@ -799,7 +787,10 @@ private def detentionVersusDeprivation (action : CnLaw.Objects.ObjectId) (method
   detentionVersusDeprivation prohibitDetentionAndSearch.detentionAction method == some (.established, .negated) &&
   detentionVersusDeprivation prohibitDetentionAndSearch.deprivationAction method == some (method, .negated))
 
-#guard personalFreedomInviolable.protectedSphere.subject == personalFreedomInviolable.personalFreedom
+#guard (firstSentence.entitlement.effect.governing.argumentAt? .nsubj).any fun arg =>
+  arg.nominalStructure.any fun member =>
+    member.headBinding.any (·.value == some personalFreedomInviolable.personalFreedom) &&
+    (member.ownerAlong? [.compound]).any (·.value == some personalFreedomInviolable.personalSphere)
 #guard prohibitDetentionAndSearch.libertyScope.subject == personalFreedomInviolable.personalFreedom
 #guard prohibitDetentionAndSearch.libertyScope.property == personalFreedomInviolable.personalSphere
 
@@ -847,9 +838,12 @@ open CnLaw.Objects CnLaw.Semantics.Constitution
 private def person37 : ObjectId := ⟨"case.person"⟩
 private def event37 : ObjectId := ⟨"case.arrest"⟩
 #guard statuses.all fun status =>
-  personalFreedomInviolable.protectedFor person37 .established
-    (fun who country kind => if who == person37 && country == GeneralPrinciple.stateNature.subject &&
-       kind == PrivateProperty.protectListedOwnership.citizen then status else .undetermined) == status
+  let q : QualifiedNominalEvidence :=
+    ⟨person37, fun _ _ => .undetermined, fun who kind country =>
+      if who == person37 && country == GeneralPrinciple.stateNature.subject &&
+        kind == PrivateProperty.protectListedOwnership.citizen then status else .undetermined⟩
+  (personalFreedomInviolable.entitlement.query.evaluate (NormativeAscriptionCase.mk .established q
+    (fun _ _ => .undetermined))).toOption == some (status, [(.right,[.undetermined])])
 
 -- The holder can invoke the safeguard before any arrest. Its content
 -- is the conditional prohibition, never an individual's power to arrest.
@@ -888,8 +882,12 @@ private def case37 (who : ObjectId) (act : ObjectId) (org : Option CnLaw.Objects
     | some (.category system kind) => [(⟨"role.authoritySystem"⟩, system), (⟨"role.authority"⟩, kind)]
     | _ => []) answer
 
+private def safeguard37 :=
+  CnLaw.Syntax.RelationClaims.linkedProhibition
+    (Instant := Nat) .right personalFreedomInviolable.entitlement.query arrestProtection.arrestRuleFromTree.query
+
 private def result37 (rows : List Observation37) (event := event37) :=
-  match arrestProtection.safeguardFor (data37 (protection37 :: rows)) person37 with
+  match safeguard37 (data37 (protection37 :: rows)) person37 with
   | .ok (.ok (holder, (.right, freedom), effect, check)) =>
     if holder == person37 && freedom == personalFreedomInviolable.personalFreedom &&
         effect == (NKind.prohibition, arrestProtection.arrest) then some (check event) else none
@@ -913,7 +911,7 @@ private def result37 (rows : List Observation37) (event := event37) :=
 #guard
   let data := data37 [protection37]
   let absent := fun facts who status =>
-    match arrestProtection.safeguardFor facts who with
+    match safeguard37 facts who with
     | .ok (.error s) => s == status
     | _ => false
   absent data ⟨"case.other"⟩ .undetermined &&
@@ -928,27 +926,47 @@ private def result37 (rows : List Observation37) (event := event37) :=
     absent (data37 [protection37, link37 ⟨"relation.safeguards"⟩ arrestProtection.arrest false])
       person37 .undetermined
 
--- The citation must follow the supplied effect even when the protected object is unchanged.
-#guard
-  let power := { firstSentence.entitlement with effect := (NKind.power, personalFreedomInviolable.personalFreedom) }
-  let select := personalFreedomInviolable.entitlementRef.field.select
-  (select firstSentence).effect.1 == .right &&
-    (select { firstSentence with entitlement := power }).effect.1 == .power
+-- Citation must preserve the real typed modality even with the same
+-- subject and text. Construct an independent synthetic annotation and
+-- re-read its actual source instead of just pretending a right is a power.
+private def syntheticPower37 :=
+  let original := personalFreedomInviolable.entitlement.query
+  let changed : ClauseTree LegalModel.ReviewTypeBinding := original.tree.fold fun label children =>
+    let update (cat : ClauseCategory LegalModel.ReviewTypeBinding) :=
+      { cat with payloads := cat.payloads.map fun item =>
+          if item.declaration == some ``personalFreedomInviolable.inviolability then
+            { item with meaning := some (.modality .power) }
+          else item }
+    let next := match label with
+      | .terminal c t => .terminal (update c) t
+      | .phrase c k => .phrase (update c) k
+      | .trace n c => .trace n (update c)
+      | .bind n c => .bind n (update c)
+    RoseTree.node next children
+  (changed.normativeFrameFor? original.name).map fun frame =>
+    { original with tree := changed, value := { original.value with effect := frame } }
 
--- Synthetic power, not a grant to arrest. A safeguard cannot stand in for a restriction.
-#guard
-  let power := { firstSentence.entitlement with effect := (NKind.power, personalFreedomInviolable.personalFreedom) }
+#guard syntheticPower37.any fun power =>
+  let original := personalFreedomInviolable.entitlement.query
+  nativeEffect37 (original.field.select original.model.expected).effect ==
+    some (.right, personalFreedomInviolable.personalFreedom) &&
+    nativeEffect37 (power.field.select power.model.expected).effect ==
+      some (.power, personalFreedomInviolable.personalFreedom)
+
+-- Synthetic power, not a grant to arrest. A safeguard cannot stand in for
+-- a restriction. A stale source/model pair may not produce a link.
+#guard syntheticPower37.any fun power =>
   let query := fun kind rule rows =>
-    CnLaw.Syntax.RelationClaims.linkedProhibition kind rule arrestProtection.syntax arrestProtection.model
-      (clause_field arrestProtection.model.Shape.arrestRuleFromTree)
-      PrivateProperty.protectListedOwnership.citizen
+    CnLaw.Syntax.RelationClaims.linkedProhibition kind rule arrestProtection.arrestRuleFromTree.query
       (data37 rows) person37
   let limitation := link37 ⟨"relation.restricts"⟩ arrestProtection.arrest true
   (match query .right power [protection37] with | .error .incompatibleEffects => true | _ => false) &&
     (match query .power power [protection37] with | .ok (.error .undetermined) => true | _ => false) &&
     (match query .power power [limitation] with | .ok (.ok _) => true | _ => false) &&
-    (match query .power { power with blocked := fun _ => .established } [limitation] with
-     | .ok (.error .negated) => true | _ => false)
+    (match query .power { power with value := { power.value with blocked := fun _ => .established } } [limitation] with
+     | .ok (.error .negated) => true | _ => false) &&
+    (match query .power { power with tree := personalFreedomInviolable.syntax } [limitation] with
+     | .error .incompatibleEffects => true | _ => false)
 
 private def procedure37 (record : ObjectId) (issuer : CnLaw.Objects.ObjectRef) (act : ObjectId)
     (execution : FactStatus) : ArrestFacts :=

@@ -231,13 +231,44 @@ def QualifiedMeasureCase.selectNative (facts : QualifiedMeasureCase)
   guard (sources.all (fun source => source.tree.matchesReading source.reading))
   facts.select (sources.map (fun source => some source.tree))
 
+/-- For a selected article, inspect only root nominal predications that can
+state a quantity. A definitely verbal sentence is unrelated; a candidate
+nominal root with an unresolved actual measurement never silently supplies
+another legal source. The selected quantity identity comes from the actual
+comparison endpoint, not an authored list of sentence names. -/
+private def NativeSentenceSource.quantityReport (source : NativeSentenceSource)
+    (quantity : ObjectId) (facts : QualifiedMeasureCase) :
+    Option (Option QualifiedMeasureReport) := do
+  guard (source.tree.matchesReading source.reading)
+  let roots := source.tree.children.filter (fun child =>
+    child.value.cat.dependency.isNone && child.value.cat.isNominalConstituent &&
+      (match child.value with | .phrase _ .adjunction => false | _ => true))
+  if roots.isEmpty || source.tree.children.any (fun child =>
+      child.value.cat.dependency.isNone && [some (.lex .VERB),some (.lex .ADP)].contains child.value.cat.linguistic &&
+        (match child.value with | .phrase _ .adjunction => false | _ => true)) then
+    return none
+  -- A native nominal candidate is checked before reading its head identity.
+  let frame ← source.tree.predicateFrameAt? ⟨[]⟩
+  let member ← frame.nominalHead
+  let head ← member.headBinding
+  if head.value != some quantity then return none
+  return some (← (facts.assess source.tree frame).toOption)
+
+def QualifiedMeasureCase.selectNativeQuantity (facts : QualifiedMeasureCase)
+    (sources : List NativeSentenceSource) (quantity : ObjectId) : Option QualifiedMeasureReport := do
+  let reports ← sources.mapM (fun source => source.quantityReport quantity facts)
+  let candidates := reports.filterMap id
+  guard (candidates.all (fun report => report.applicability != .undetermined))
+  let [actual] := candidates.filter (·.applicability == .established) | none
+  return actual
+
 /-- A case whose evidence concerns one concrete predicate and argument
 may use the declared status only on that actual role. Other qualifications
 remain unresolved rather than being implicitly established. -/
 def QualifiedMeasureCase.forObservedPredicate (subject : ObjectRef) (kind action operand : ObjectId)
     (qualifierRole argumentRole : UD.DepRel) (observation : FactStatus) : QualifiedMeasureCase where
   scope := .established
-  subject binding := FactStatus.ofBool (binding.referent == some subject)
+  subject binding := FactStatus.ofBool (binding.reference? == some subject)
   qualifierRole := some qualifierRole
   qualification := QualifiedNominalSelectionCase.forObservedPredicate kind action operand argumentRole observation
 
@@ -296,12 +327,13 @@ structure QualifiedMeasureComparisonCase where
 
 def QualifiedMeasureComparisonCase.assess (facts : QualifiedMeasureComparisonCase)
     (comparison : SourceMeasureComparison) : Option Bool := do
-  guard (comparison.first.owner.referent == some facts.firstOwner)
-  let other ← comparison.second.owner.referent
+  guard (comparison.first.owner.reference? == some facts.firstOwner)
+  let other ← comparison.second.owner.reference?
+  let quantity ← comparison.second.quantity.value
   let case : QualifiedMeasureCase :=
-    ⟨.established, fun bound => FactStatus.ofBool (bound.referent == some other),
+    ⟨.established, fun bound => FactStatus.ofBool (bound.reference? == some other),
       facts.qualifierRole, facts.qualification⟩
-  let actual ← case.selectNative facts.sources
+  let actual ← case.selectNativeQuantity facts.sources quantity
   guard (comparison.first.quantifier.value == actual.quantifier.value &&
     comparison.second.quantifier.value == actual.quantifier.value &&
     comparison.first.quantity.value.isSome &&
@@ -348,8 +380,8 @@ def DatedMeasureComparisonCase.evaluate [LT Instant]
   guard (window.validInterval && decide (window.statusAt facts.evidence.instant = TemporalValidity.ValidityStatus.inForce))
   let frame ← query.validatedPredicateFrame.toOption
   let comparison ← frame.measureComparison?
-  let first ← comparison.first.owner.referent
-  let second ← comparison.second.owner.referent
+  let first ← comparison.first.owner.reference?
+  let second ← comparison.second.owner.reference?
   let qualification ← comparison.qualification.bind (·.value)
   guard (facts.evidence.classificationAt facts.first first == some true)
   guard (facts.evidence.classificationAt facts.second second == some true)

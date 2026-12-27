@@ -25,31 +25,32 @@ formalized_article article101
 
   | S executiveHeads source "1"
     -- AI 层级原文：句子｜地方各级人民代表大会分别选举并且有权罢免本级人民政府的省长和副省长、市长和副市长、县长和副县长、区长和副区长、乡长和副乡长、镇长和副镇长。
-    | NOUN "地方各级人民代表大会" =>
+    | NOUN "地方各级人民代表大会" .nsubj =>
         use_term powerOrgans.localCongressTerm as congress =>
           { explanation := "依各自层级行使。" }
     | VERB
       -- AI 层级原文：动词短语｜分别选举并且有权罢免本级人民政府的省长和副省长、市长和副市长、县长和副县长、区长和副区长、乡长和副乡长、镇长和副镇长
-      | ADV "分别" =>
+      | ADV "分别" .advmod =>
           model respectively : ObjectId := ⟨"relation.correspondingLevel"⟩ =>
             { explanation := "各级人大只对应本级职位。" }
-      | VERB as actions  -- AI 层级原文：动词短语｜选举并且有权罢免
+      | VERB  -- AI 层级原文：动词短语｜选举并且有权罢免
         | VERB "选举" =>
             model elect := powers.electPresident =>
               { explanation := "复用选举动作，不沿用全国人大或国家主席职位。" }
         | CCONJ "并且"
-        | VERB "有权罢免" .conj =>
-            model remove := removals.removeAction =>
-              { explanation := "罢免职权与实际行使分开。" }
-      | NOUN
+        | VERB .conj
+          | AUX "有权" .aux => model removalPower : NKind := .power => { explanation := "罢免职权与实际行使分开。" }
+          | VERB "罢免" => model remove := removals.removeAction => { explanation := "实际行为。" }
+      | NOUN .obj
         -- AI 层级原文：名词短语｜本级人民政府的省长和副省长、市长和副市长、县长和副县长、区长和副区长、乡长和副乡长、镇长和副镇长
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜本级人民政府的
-          | NOUN "本级" => model same : ObjectId := ⟨"cn.relation.sameLevel"⟩ => { explanation := "不适用于下级政府。" }
+        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜本级人民政府的
+          , { description := "本级政府共同限定所列正副职位。", adjunctDistribution := .distributive }
+          | NOUN "本级" .nmod => model same : ObjectId := ⟨"cn.relation.sameLevel"⟩ => { explanation := "不适用于下级政府。" }
           | NOUN "人民政府" =>
               use_term ordinaryLocal.governmentTerm as government =>
                 { explanation := "职位所属的机关。" }
           | PART "的", { explanation := "限定六组正副职。", value := .term executiveHeads.same }
-        | NOUN as positions
+        | NOUN
           -- AI 层级原文：名词短语｜省长和副省长、市长和副市长、县长和副县长、区长和副区长、乡长和副乡长、镇长和副镇长
           | NOUN  -- AI 层级原文：名词短语｜省长和副省长
             | NOUN "省长" =>
@@ -100,38 +101,33 @@ formalized_article article101
             | NOUN "副镇长" .conj =>
                 model townDeputy : ObjectId := ⟨"cn.office.town.deputy"⟩ =>
                   { explanation := "镇政府副职。" }
-      , { formalization := fun node =>
-          model authority :=
-            (fun (action office : ObjectId) =>
-              if executiveHeads.actions.contains action &&
-                executiveHeads.positions.any (fun pair => pair.1 == office || pair.2 == office) then
-                some (executiveHeads.congress, executiveHeads.respectively, executiveHeads.same, executiveHeads.government)
-              else none) => node }
     | PUNCT "。"
 
   | S localOfficers source "2"
     -- AI 层级原文：句子｜县级以上的地方各级人民代表大会选举并且有权罢免本级人民法院院长和本级人民检察院检察长。
       ({ conclusion := "县级以上地方人大选举并有权罢免本级所列职务。",
          scopeNote := "职务与本级机关配对，检察长报批程序另见下一句。",
-         value := some (actor, inclusive, threshold, actions, supervision.toList ++ [justice, prosecution]) })
-    | NOUN  -- AI 层级原文：名词短语｜县级以上的地方各级人民代表大会
-      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜县级以上的
+         value := some officeFrames })
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜县级以上的地方各级人民代表大会
+      | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜县级以上的
         | NOUN "县级" => use_term localStanding.countyRankTerm as threshold => { explanation := "此款起适用县级门槛。" }
-        | ADP "以上" => model inclusive := localStanding.inclusive => { explanation := "包括县级。" }
+        | ADP "以上" .nmod => model inclusive := localStanding.inclusive => { explanation := "包括县级。" }
         | PART "的", { explanation := "限制人大层级。", value := .term localOfficers.threshold }
       | NOUN "地方各级人民代表大会" =>
           use_term powerOrgans.localCongressTerm as actor =>
             { explanation := "不以同级政府替代。" }
-    | VERB  -- AI 层级原文：动词短语｜选举并且有权罢免本级人民法院院长和本级人民检察院检察长
-      | VERB as actions  -- AI 层级原文：动词短语｜选举并且有权罢免
+    | VERB as officeFrames  -- AI 层级原文：动词短语｜选举并且有权罢免本级人民法院院长和本级人民检察院检察长
+      | VERB  -- AI 层级原文：动词短语｜选举并且有权罢免
         | VERB "选举" => model elect := executiveHeads.elect => { explanation := "选举动作。" }
         | CCONJ "并且"
-        | VERB "有权罢免" .conj => model remove := executiveHeads.remove => { explanation := "罢免职权。" }
-      | NOUN  -- AI 层级原文：名词短语｜本级人民法院院长和本级人民检察院检察长
-        | NOUN retained_from .amended2018 model supervision := (supervisionCommissionLevel, supervisionCommission, supervisionDirectorOffice)
+        | VERB .conj
+          | AUX "有权" .aux => model removalPower : NKind := .power => { explanation := "罢免职权。" }
+          | VERB "罢免" => model remove := executiveHeads.remove => { explanation := "罢免行为。" }
+      | NOUN .obj  -- AI 层级原文：名词短语｜本级人民法院院长和本级人民检察院检察长
+        | NOUN retained_from .amended2018
           -- AI 层级原文：名词短语｜本级监察委员会主任
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜本级监察委员会
-            | NOUN "本级" =>
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜本级监察委员会
+            | NOUN "本级" .nmod =>
                 model supervisionCommissionLevel := executiveHeads.same =>
                   { explanation := "限本级机关。" }
             | NOUN "监察委员会" =>
@@ -141,20 +137,20 @@ formalized_article article101
               model supervisionDirectorOffice := powers.supervisionDirectorOffice =>
                 { explanation := "职位由本级监察委员会限定。" }
         | PUNCT "、" retained_from .amended2018
-        | NOUN model justice := (courtLevel, court, courtPresidentOffice)  -- AI 层级原文：名词短语｜本级人民法院院长
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜本级人民法院
-            | NOUN "本级" => model courtLevel := executiveHeads.same => { explanation := "限本级机关。" }
+        | NOUN category NOUN .conj retained_from .amended2018  -- AI 层级原文：名词短语｜本级人民法院院长
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜本级人民法院
+            | NOUN "本级" .nmod => model courtLevel := executiveHeads.same => { explanation := "限本级机关。" }
             | NOUN "人民法院" =>
                 model court := stateOrganAccountability.court =>
                   { explanation := "地方人民法院，不引用中央机关身份。" }
           | NOUN "院长" =>
               model courtPresidentOffice := powers.courtPresidentOffice =>
                 { explanation := "职位由本级人民法院限定。" }
-        | CCONJ "和", { explanation := "法院院长与检察长均受选举和罢免支配。", value := .term executiveHeads.actions }
-        | NOUN .conj model prosecution := (procuratorateLevel, procuratorate, procuratorGeneralOffice)
+        | CCONJ "和", { explanation := "法院院长与检察长均受选举和罢免支配。" }
+        | NOUN .conj
           -- AI 层级原文：名词短语｜本级人民检察院检察长
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜本级人民检察院
-            | NOUN "本级" => model procuratorateLevel := executiveHeads.same => { explanation := "限本级机关。" }
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜本级人民检察院
+            | NOUN "本级" .nmod => model procuratorateLevel := executiveHeads.same => { explanation := "限本级机关。" }
             | NOUN "人民检察院" =>
                 model procuratorate := stateOrganAccountability.procuratorate =>
                   { explanation := "地方人民检察院，不引用中央机关身份。" }
@@ -239,22 +235,77 @@ open CnLawNational.N.Constitution.S001
     (rows.filter (fun r => r.source.provision.paragraph == "1")).all
       (fun r => String.join r.tree.tokens == String.join (i_218.rules.map (·.quote))) &&
     (i_219.rules.map (·.quote)).all (fun quote => rows.any (fun r => String.join r.tree.tokens == quote))
+private def refOf (binding : SourceBinding (Option ObjectId)) : Option ObjectRef :=
+  binding.referent.orElse (fun _ => binding.value.map ObjectRef.object)
+
+private def owns (member : SourceNominalMember) (organ : ObjectRef) (level : ObjectId) : Bool :=
+  member.attachments.any fun edge =>
+    edge.role == .nmod && edge.governedSource == member.headSource &&
+      (match edge.facet with
+       | some (.bound owner) =>
+         refOf owner == some organ &&
+           member.attachments.any (fun relation =>
+             relation.role == .nmod && relation.governedSource == owner.source &&
+               (match relation.facet with | some (.bound binding) => binding.value == some level | _ => false))
+       | _ => false)
+
 #guard
   let dates := [CnLaw.Semantics.Constitution.Edition.enacted1982, .amended1988, .amended1993,
     .amended1999, .amended2004, .amended2018]
-  let entry := fun (organ office : ObjectId) => ((⟨"cn.relation.sameLevel"⟩ : ObjectId), ObjectRef.category ⟨"cn.classification.state-organ"⟩ organ, office)
-  let fixed := [entry ⟨"prc.people_court"⟩ ⟨"cn.office.courtPresident"⟩,
-    entry ⟨"prc.people_procuratorate"⟩ ⟨"cn.office.procuratorGeneral"⟩]
-  dates.all fun e => (localOfficers.modelAt e).any fun m =>
-    let (actor, inclusive, rank, actions, positions) := m.expected
-    actor == .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩ && inclusive == ⟨"relation.rank.atLeast"⟩ &&
-      rank == ⟨"cn.rank.local.county"⟩ && actions == [⟨"cn.action.elect"⟩, ⟨"cn.action.remove"⟩] &&
-      positions == (if e == .amended2018 then
-        entry ⟨"prc.supervision_organ"⟩ ⟨"cn.office.supervisionDirector"⟩ :: fixed else fixed)
-#guard executiveHeads.positions.length == 6 &&
-  (executiveHeads.authority ⟨"cn.action.elect"⟩ ⟨"cn.office.town.deputy"⟩).isSome &&
-  (executiveHeads.authority ⟨"cn.action.remove"⟩ ⟨"cn.office.city.head"⟩).isSome &&
-  (executiveHeads.authority ⟨"cn.action.elect"⟩ ⟨"cn.office.courtPresident"⟩).isNone
+  dates.all fun e => Id.run do
+    let sources := article101.nativeSourcesAt e
+    let [executive] := sources.filter (·.reading.source.provision.paragraph == "1") | return false
+    let some [elect,remove] := executive.predicateFrames? | return false
+    let expected := ["province","city","county","district","township","town"].flatMap fun place =>
+      ["head","deputy"].map fun kind => ObjectId.ofString ("cn.office." ++ place ++ "." ++ kind)
+    let government : ObjectRef := .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_government"⟩
+    let congress : ObjectRef := .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩
+    let same : ObjectId := ⟨"cn.relation.sameLevel"⟩
+    let applies := [elect,remove].all fun frame =>
+      frame.subjectBinding?.bind (·.referent) == some congress &&
+        frame.membersAt? .obj == some expected &&
+        (frame.argumentAt? .obj).any (fun arg =>
+          arg.nominalStructure.length == 12 && arg.nominalStructure.all (fun member => owns member government same))
+    let wrongReading := sources.find? (fun x => x.reading.source.provision.paragraph == "2")
+    return sources.length == 3 && applies &&
+      elect.predicate == some ⟨"cn.action.elect"⟩ && remove.predicate == some ⟨"cn.action.remove"⟩ &&
+      elect.modality?.isNone && remove.modality? == some .power &&
+      (elect.argumentAt? .obj).map (·.source) == (remove.argumentAt? .obj).map (·.source) &&
+      !(elect.membersAt? .obj).any (·.contains ⟨"cn.office.courtPresident"⟩) &&
+      wrongReading.any (fun other => ({ executive with reading := other.reading }).predicateFrames?.isNone)
+
+#guard
+  let dates := [CnLaw.Semantics.Constitution.Edition.enacted1982, .amended1988, .amended1993,
+    .amended1999, .amended2004, .amended2018]
+  let system : ObjectId := ⟨"cn.classification.state-organ"⟩
+  let same : ObjectId := ⟨"cn.relation.sameLevel"⟩
+  let congress : ObjectRef := .category system ⟨"prc.local_people_congress"⟩
+  let fixed : List (ObjectRef × ObjectId) := [
+    (.category system ⟨"prc.people_court"⟩,⟨"cn.office.courtPresident"⟩),
+    (.category system ⟨"prc.people_procuratorate"⟩,⟨"cn.office.procuratorGeneral"⟩)]
+  dates.all fun e => Id.run do
+    let some selected := localOfficers.modelAt e | return false
+    let [elect,remove] := selected.expected | return false
+    let expected := if e == .amended2018 then
+      (.category system ⟨"prc.supervision_organ"⟩,⟨"cn.office.supervisionDirector"⟩) :: fixed else fixed
+    let applies := [elect,remove].all fun frame =>
+      frame.subjectBinding?.bind (·.referent) == some congress &&
+      frame.membersAt? .obj == some (expected.map Prod.snd) &&
+      (frame.argumentAt? .nsubj).any (fun a => a.nominalStructure.any fun member =>
+        member.attachments.any (fun edge => match edge.facet with
+          | some (.bound binding) => binding.value == some ⟨"cn.rank.local.county"⟩
+          | _ => false) &&
+        member.attachments.any (fun edge => match edge.facet with
+          | some (.bound binding) => binding.value == some ⟨"relation.rank.atLeast"⟩
+          | _ => false)) &&
+      (frame.argumentAt? .obj).any (fun arg =>
+        arg.nominalStructure.length == expected.length &&
+          (arg.nominalStructure.zip expected).all (fun (member, owner, office) =>
+            member.headBinding.bind (·.value) == some office && owns member owner same))
+    return applies && elect.predicate == some ⟨"cn.action.elect"⟩ &&
+      remove.predicate == some ⟨"cn.action.remove"⟩ && elect.modality?.isNone &&
+      remove.modality? == some .power &&
+      (elect.argumentAt? .obj).map (·.source) == (remove.argumentAt? .obj).map (·.source)
 #guard
   let event : ObjectId := ⟨"test.vote"⟩
   let person : ObjectId := ⟨"test.prosecutor"⟩

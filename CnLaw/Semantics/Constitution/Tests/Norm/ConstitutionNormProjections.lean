@@ -121,7 +121,11 @@ private def verdicts4 (base : Snapshot) (articles : List CompiledArticle) :=
     ban.expected.targetedRule.effect == .prohibition &&
     ban.expected.targetedActions == [ethnicConductBans.discrimination, ethnicConductBans.oppression] &&
     ethnicConductBans.targetScope == .universal &&
-    ethnicConductBans.targets.map (·.subject) == [ethnicConductBans.protectedCommunity, ethnicConductBans.protectedCommunity]
+    (ethnicConductBans.syntax.nominalFramesFor? ``ethnicConductBans.targetedRule).any (fun frames =>
+      frames.map (·.head) == [ethnicConductBans.discrimination,ethnicConductBans.oppression] &&
+      frames.all (fun f => (f.modifierAt? .nmod).any (fun target =>
+        target.value == ethnicConductBans.protectedCommunity &&
+        f.quantifierAt? target.source == some .universal)))
   | _ => false
 
 #guard

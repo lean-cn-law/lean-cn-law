@@ -18,25 +18,24 @@ private def ClauseTree.argumentBinding? (node : ClauseTree Component)
     return ⟨role, source, .clause (sourceBindingOf source node.value), [], none⟩
   let adpositional := [.obl, .advmod].contains role &&
     node.value.cat.linguistic == some (.lex .ADP)
-  let adposition : Option (GornAddress × Option (SourceBinding (Option ObjectId))) :=
-    if adpositional then do
-      let [(head, index)] := node.children.zipIdx.filter (fun (child, _) =>
-        child.value.cat.dependency.isNone && child.value.cat.linguistic == some (.lex .ADP)) | none
-      let path := source * (⟨[index]⟩ : GornAddress)
-      return (path, sourceBindingOf path head.value)
-    else none
+  let projection := if adpositional then node.adpositionalNominalProjection? else none
+  -- The same immediate grammar projection supplies both actual source
+  -- occurrences; the nominal reader below does not repeat this selection.
+  let adposition : Option (GornAddress × Option (SourceBinding (Option ObjectId))) := do
+    let some selected := projection | none
+    let some head := node.children[selected.headIndex]? | none
+    let path := source * (⟨[selected.headIndex]⟩ : GornAddress)
+    return (path, sourceBindingOf path head.value)
   let nominal : Option (GornAddress × ClauseTree Component) :=
     if adpositional then do
-      -- The outer dependency belongs to the prepositional phrase. Its
-      -- nominal referent must be the marked oblique, not just any noun.
-      let [(argument, index)] := node.children.zipIdx.filter fun (child, _) =>
-        child.value.cat.dependency == some .obl &&
-          child.value.cat.isNominalConstituent | none
-      if adposition.isSome then some (source * ⟨[index]⟩, argument) else none
+      let some selected := projection | none
+      let some argument := node.children[selected.nominalIndex]? | none
+      return (source * ⟨[selected.nominalIndex]⟩, argument)
     else if [.nsubj, .obj, .iobj, .obl].contains role then some (source, node)
     else none
   -- An adverbial clause or a non-nominal modifier can still be represented
   -- as a dependent; it does not invent a nominal reference.
+  guard (!adpositional || projection.isSome || (role == .advmod && !(node.children.any (·.value.cat.dependency == some .obl))))
   if !([.nsubj, .obj, .iobj, .obl].contains role) && nominal.isNone then
     return ⟨role, source, .dependent (ClauseTree.directModifierBinding? node source), [], adposition⟩
   let some (origin, nominal) := nominal | none
@@ -313,106 +312,6 @@ def ClauseTree.predicateFrame (tree : ClauseTree Component) (key : Lean.Name)
     (valid : (tree.predicateFrameFor? key).isSome = true) : SourcePredicateFrame :=
   (tree.predicateFrameFor? key).get valid
 
-/-- A condition can be an actual qualified nominal, an actual
-predication, or an independently bound atomic object. The case provider
-sees the selected structure and cannot replace its arguments. -/
-inductive SourceConditionContent where
-  | atomic
-  | nominal (frame : SourceNominalFrame)
-  | predicate (frame : SourcePredicateFrame)
-  deriving BEq
-
-structure SourceConditionBinding where
-  binding : SourceBinding ObjectId
-  role : UD.DepRel
-  content : SourceConditionContent
-  governed : Option (SourceBinding ObjectId) := none
-  deriving BEq
-
-private def ClauseTree.conditionNominalProjection? (tree : ClauseTree Component)
-    (binding : SourceBinding ObjectId) (address : GornAddress) : Option SourceNominalFrame :=
-  ((List.range (binding.source.depth + 1)).map binding.source.take |>.filter
-    (fun parent => parent.depth ≥ address.depth)).findSome? fun parent => do
-      let some part := tree.subtreeAt parent | none
-      let resolved ← ClauseTree.nominalArgumentBindings? part
-      let [frame] := (resolved.frames.map (·.rebase parent)).filter (·.headBinding == binding) | none
-      return frame
-
-/-- The actual nominal attachment, not the enclosing norm or an
-unrelated ancestor, gives an explicitly selected modifier its owner.
-A local nominal can appear in several ancestor projections; all such
-views identify the same source occurrence. -/
-private def ClauseTree.nominalConditionSources (tree : ClauseTree Component)
-    (binding : SourceBinding ObjectId) : List SourceConditionBinding := Id.run do
-  let ancestors := (List.range binding.source.depth).reverse.map binding.source.take
-  let candidates : List SourceNominalAttachment := ancestors.flatMap fun parent =>
-    if let some part := tree.subtreeAt parent then
-      if part.value.cat.isNominalConstituent then
-        ((ClauseTree.nominalFrames part |>.getD []).map (·.rebase parent)).flatMap (·.ordinaryAttachments)
-      else []
-    else []
-  let results := candidates.eraseDups.filterMap fun edge => do
-    match edge.facet with
-    | .bound modifier =>
-      guard (modifier == binding.optionalObject)
-      let content := match tree.conditionNominalProjection? binding edge.attachment with
-        | some nominal => .nominal nominal
-        | none => .atomic
-      return (⟨binding, edge.role, content, some edge.governed⟩ : SourceConditionBinding)
-    | .predication _ =>
-      guard (binding.source.take edge.attachment.depth == edge.attachment)
-      let frame ← tree.predicateFrameAt? edge.attachment
-      if frame.headSource == binding.source && frame.headBinding == some binding.optionalObject then
-        return ⟨binding, edge.role, .predicate frame, some edge.governed⟩
-      -- A condition may designate an actual member of the predicate's
-      -- argument rather than the lexical predicate itself. Preserve the
-      -- argument role, complete predication and nominal owner together.
-      let [argument] := frame.arguments.filter (fun arg =>
-        arg.bindings.contains binding.optionalObject) | none
-      return ⟨binding, argument.role, .predicate frame, some edge.governed⟩
-  return results.eraseDups
-
-def ClauseTree.conditionSource? (tree : ClauseTree Component) (key : Lean.Name) :
-    Option SourceConditionBinding := do
-  let (path, object) ← tree.conditionObjectAt? key
-  let some node := tree.subtreeAt path | none
-  let binding ← (sourceBindingOf path node.value).bind SourceBinding.object?
-  guard (binding.value == object)
-  -- Only an actual native nominal-modifier edge can establish its owner.
-  -- Conditions on an argument of the modifier remain independent.
-  let hasModifier := ((List.range (path.depth + 1)).map path.take).any fun parent =>
-    (tree.subtreeAt parent).any (fun part => part.value.cat.dependency.any
-      (fun role => [UD.DepRel.nmod, .compound, .amod, .acl].contains role))
-  if hasModifier then
-    match tree.nominalConditionSources binding with
-    | [qualified] => return qualified
-    | [] => pure ()
-    | _ => none
-  let (role, address) ← tree.conditionAttachment? key [.nsubj, .csubj, .obj, .iobj, .advmod, .advcl]
-  tree.checkConditionArgument? key role address
-  let ancestors := (List.range (path.depth + 1)).map path.take |>.filter
-    (fun parent => parent.depth ≥ address.depth)
-  if let some frame := tree.conditionNominalProjection? binding address then
-    return ⟨binding, role, .nominal frame, none⟩
-  let predicate := ancestors.findSome? fun parent => do
-    let frame ← tree.predicateFrameAt? parent
-    guard (frame.headSource == path && frame.headBinding == some binding.optionalObject)
-    return frame
-  if let some frame := predicate then return ⟨binding, role, .predicate frame, none⟩
-  return ⟨binding, role, .atomic, none⟩
-
-/-- Case providers receive actual condition bindings and frames; the
-same condition evaluator retains its observations and pending facts. -/
-structure SourceConditionEvidence where
-  observe : SourceConditionBinding → FactStatus
-
-instance : ConditionEvidence.{u} SourceConditionEvidence (ObjectId → FactStatus) where
-  reader source _ key := do
-    let bound ← source.conditionSource? key
-    return fun facts => facts.observe bound
-  input source _ observations := source.objectObservationInput observations
-
-
 /-- The normative effect of an explicitly modeled source predicate.
 The type/role checks on the realized tree reject missing or multiple
 modality sources rather than defaulting to a legal effect. -/
@@ -469,17 +368,27 @@ def ClauseTree.predicateExtentFrames? (tree : ClauseTree Component)
           layout.members.mapM fun index =>
             tree.predicateFrameWithHeadAt? extent (some (group * ⟨[index]⟩))
         else do
-          guard (members.all (fun (_, child) => !child.children.isEmpty))
-          let frames ← layout.members.mapM fun index =>
-            readAt fuel (group * ⟨[index]⟩) false
-          -- The validated distributive layout supplies one actual shared
-          -- argument, never an independent copy of its source or meaning.
+          -- Lexical and phrasal members share the one source resolver.
+          -- A locally modal phrase is not forced to borrow another member's
+          -- auxiliary. Only a dependent of a validated enclosing projection
+          -- or the actual distributive group is projected to every member.
+          let frames ← members.mapM fun (index, child) =>
+            if child.children.isEmpty then
+              (tree.predicateFrameWithHeadAt? group (some (group * ⟨[index]⟩))).map fun frame => [frame]
+            else readAt fuel (group * ⟨[index]⟩) false
+          let sharedLayers ← layers.dropLast.mapM fun (path, layer) =>
+            layer.children.zipIdx.filterMapM fun (child, index) => do
+              if let some role := child.value.cat.dependency then
+                if predicateArgumentRole role then
+                  return some (← ClauseTree.argumentBinding? child role (extent * path * ⟨[index]⟩))
+              pure none
           let shared ← layout.shared.filterMapM fun (index, _) => do
             let some child := node.children[index]? | none
             if let some role := child.value.cat.dependency then
               if predicateArgumentRole role then
                 return some (← ClauseTree.argumentBinding? child role (group * ⟨[index]⟩))
             pure none
+          let shared := sharedLayers.flatten ++ shared
           frames.flatten.mapM fun frame => do
             let args := (frame.arguments ++ shared).eraseDups
             guard (((args.filter fun arg => decide arg.role.IsCore).map (·.role)).eraseDups.length ==
@@ -491,6 +400,121 @@ def ClauseTree.predicateExtentFrames? (tree : ClauseTree Component)
 def ClauseTree.predicateFramesAt? (tree : ClauseTree Component) (path : GornAddress) :
     Option (List SourcePredicateFrame) :=
   tree.predicateExtentFrames? path true
+
+/-- A condition can be an actual qualified nominal, an actual
+predication, or an independently bound atomic object. The case provider
+sees the selected structure and cannot replace its arguments. -/
+inductive SourceConditionContent where
+  | atomic
+  | nominal (frame : SourceNominalFrame)
+  | predicate (frame : SourcePredicateFrame)
+  deriving BEq
+
+structure SourceConditionBinding where
+  binding : SourceBinding ObjectId
+  role : UD.DepRel
+  content : SourceConditionContent
+  governed : List (SourceBinding ObjectId) := []
+  deriving BEq
+
+private def ClauseTree.conditionNominalProjection? (tree : ClauseTree Component)
+    (binding : SourceBinding ObjectId) (address : GornAddress) : Option SourceNominalFrame :=
+  ((List.range (binding.source.depth + 1)).map binding.source.take |>.filter
+    (fun parent => parent.depth ≥ address.depth)).findSome? fun parent => do
+      let some part := tree.subtreeAt parent | none
+      let resolved ← ClauseTree.nominalArgumentBindings? part
+      let [frame] := (resolved.frames.map (·.rebase parent)).filter (·.headBinding == binding) | none
+      return frame
+
+/-- The actual nominal attachment, not the enclosing norm or an
+unrelated ancestor, gives an explicitly selected modifier its owner.
+A local nominal can appear in several ancestor projections; all such
+views identify the same source occurrence. -/
+private def ClauseTree.nominalConditionSources (tree : ClauseTree Component)
+    (binding : SourceBinding ObjectId) : List SourceConditionBinding := Id.run do
+  let ancestors := (List.range binding.source.depth).reverse.map binding.source.take
+  let candidates : List SourceNominalAttachment := ancestors.flatMap fun parent =>
+    if let some part := tree.subtreeAt parent then
+      if part.value.cat.isNominalConstituent then
+        ((ClauseTree.nominalFrames part |>.getD []).map (·.rebase parent)).flatMap (·.ordinaryAttachments)
+      else []
+    else []
+  let results := candidates.eraseDups.filterMap fun edge => do
+    match edge.facet with
+    | .bound modifier =>
+      guard (modifier == binding.optionalObject)
+      let content := match tree.conditionNominalProjection? binding edge.attachment with
+        | some nominal => .nominal nominal
+        | none => .atomic
+      return (⟨binding, edge.role, content, [edge.governed]⟩ : SourceConditionBinding)
+    | .predication _ =>
+      guard (binding.source.take edge.attachment.depth == edge.attachment)
+      let frames ← tree.predicateExtentFrames? edge.attachment false
+      -- Resolve the actual condition against exactly one member of the
+      -- existing source predicate extent, never the first conjunct.
+      let [actual] := frames.filterMap (fun frame => do
+        if frame.headSource == binding.source && frame.headBinding == some binding.optionalObject then
+          return (⟨binding, edge.role, .predicate frame, [edge.governed]⟩ : SourceConditionBinding)
+        let [argument] := frame.arguments.filter (fun arg =>
+          arg.bindings.contains binding.optionalObject) | none
+        return (⟨binding, argument.role, .predicate frame, [edge.governed]⟩ : SourceConditionBinding)) | none
+      return actual
+  return results.eraseDups
+
+def ClauseTree.conditionSource? (tree : ClauseTree Component) (key : Lean.Name) :
+    Option SourceConditionBinding := do
+  let (path, object) ← tree.conditionObjectAt? key
+  let some node := tree.subtreeAt path | none
+  let binding ← (sourceBindingOf path node.value).bind SourceBinding.object?
+  guard (binding.value == object)
+  -- Only an actual native nominal-modifier edge can establish its owner.
+  -- Conditions on an argument of the modifier remain independent.
+  let hasModifier := ((List.range (path.depth + 1)).map path.take).any fun parent =>
+    (tree.subtreeAt parent).any (fun part => part.value.cat.dependency.any
+      (fun role => [UD.DepRel.nmod, .compound, .amod, .acl].contains role))
+  if hasModifier then
+    match tree.nominalConditionSources binding with
+    | [] => pure ()
+    | first :: rest =>
+      -- The established shared attachment graph can bind one actual
+      -- modifier to several distinct governed occurrences. Aggregate only
+      -- the identical source binding, role and content; differing
+      -- interpretations remain unresolved.
+      guard (rest.all fun qualified =>
+        qualified.binding == first.binding && qualified.role == first.role &&
+          qualified.content == first.content)
+      return {first with governed := (first.governed ++ rest.flatMap (·.governed)).eraseDups}
+  let (role, address) ← tree.conditionAttachment? key [.nsubj, .csubj, .obj, .iobj, .advmod, .advcl]
+  tree.checkConditionArgument? key role address
+  let ancestors := (List.range (path.depth + 1)).map path.take |>.filter
+    (fun parent => parent.depth ≥ address.depth)
+  if let some frame := tree.conditionNominalProjection? binding address then
+    return ⟨binding, role, .nominal frame, []⟩
+  let predicate := ancestors.findSome? fun parent => do
+    let frame ← tree.predicateFrameAt? parent
+    guard (frame.headSource == path && frame.headBinding == some binding.optionalObject)
+    return frame
+  if let some frame := predicate then return ⟨binding, role, .predicate frame, []⟩
+  return ⟨binding, role, .atomic, []⟩
+
+/-- Case providers receive actual condition bindings and frames; the
+same condition evaluator retains its observations and pending facts. -/
+structure SourceConditionEvidence where
+  observe : SourceConditionBinding → FactStatus
+
+instance [ObservedConditionInput Input] : ConditionEvidence.{u} SourceConditionEvidence Input where
+  reader source _ key := do
+    let bound ← source.conditionSource? key
+    return fun facts => facts.observe bound
+  input source _ observations := ObservedConditionInput.fromObservations source observations
+
+
+/-- A selected actual sentence supplies its native root frames on demand. A stale
+reading cannot validate a different sentence; no other edition is constructed. -/
+def NativeSentenceSource.predicateFrames? (source : NativeSentenceSource) :
+    Option (List SourcePredicateFrame) := do
+  guard (source.tree.matchesReading source.reading)
+  source.tree.predicateExtentFrames? ⟨[]⟩ false
 
 /-- Each actual nominal modality owns its own grammatical content.
 The governing frame already identifies its holder and source assertion.
@@ -610,6 +634,13 @@ def ClauseTree.temporalNominalPremises? (tree : ClauseTree Component)
     for member in argument.bindings do
       if member.meaning == some (.predicativeContent .duringEvent) then
         guard ([UD.DepRel.obl, .advmod].contains argument.role)
+        -- Independent temporal adjuncts are conjunctive. Do not flatten a
+        -- coordinated member or an explicitly non-conjunctive scope.
+        guard (argument.bindings.length == 1)
+        guard ((List.range (member.source.depth - frame.source.depth + 1)).all fun offset =>
+          (tree.subtreeAt (member.source.take (frame.source.depth + offset))).any fun node =>
+            node.value.cat.conditionGrouping.isNone ||
+            node.value.cat.conditionGrouping == some .all)
         let actual ← member.projectMeaning? fun meaning => match meaning with
           | .predicativeContent value => some value
           | _ => none
@@ -710,6 +741,76 @@ def SourceQuery.validatedNormativeFrame
   unless frame.temporalPremises.isEmpty do throw .invalidScope
   let conclusion ← query.tree.queryRule query.model query.field scope facts (agreement := none)
   return (conclusion.status, frame)
+
+/-- A prohibition can safeguard a right or constrain a power. The link needs
+its own dated evidence. Its procedural facts are routed by the subjects of
+the actual source clauses, not by an author-provided argument list. -/
+def RelationClaims.linkedProhibition {Instant : Type} {Component : Type u}
+    (expected : NKind)
+    (base : SourceQuery Component (RulePair.Rule (FactStatus × FactStatus) SourceNormativeFrame FactStatus))
+    (banQuery : SourceQuery Component
+      (RulePair.Rule (FactStatus × (BoundCondition → FactStatus)) (NKind × ObjectId) FactStatus))
+    (evidence : RelationClaims.EvidenceAt Instant) (holder : ObjectId) :
+    Except ConditionError (Except FactStatus (ObjectId × (NKind × ObjectId) ×
+      (NKind × ObjectId) × (ObjectId → FactStatus))) := do
+  let ban := banQuery.value
+  let source := banQuery.tree
+  let model := banQuery.model
+  let field := banQuery.field
+  unless source.matchesReading model.reading && base.tree.matchesReading base.reading do throw .invalidScope
+  let some native := base.tree.normativeFrameFor? base.name | throw .invalidScope
+  unless native == base.value.effect && native.temporalPremises.isEmpty do throw .incompatibleEffects
+  let [position] := native.positions | throw .invalidScope
+  let some interest := native.governing.subjectBinding?.bind (·.value) | throw .invalidScope
+  let plan ← base.tree.compileBoundConditions (Facts := ObjectId → FactStatus)
+  let [key] := plan.inputs | throw .invalidScope
+  let some (categorySource, category) := base.tree.conditionObjectAt? key | throw .invalidScope
+  -- A singular protected nominal must have the marked holder as its actual
+  -- direct possessive/qualifying member. An unrelated subject or adjacent
+  -- condition cannot be silently substituted as the protected interest.
+  let some argument := native.governing.argumentAt? .nsubj | throw .invalidScope
+  let [geometry] := argument.nominalStructure | throw .invalidScope
+  let some head := geometry.headBinding | throw .invalidScope
+  let [owner] := geometry.attachments.filter (fun edge =>
+    edge.appositionScope.isNone && edge.role == .nmod &&
+    edge.governed == some head && edge.governedSource == head.source) | throw .invalidScope
+  let some (.bound holderBinding) := owner.facet | throw .invalidScope
+  unless holderBinding.source == categorySource && holderBinding.value == some category &&
+      head.value == some interest && position.contents == [native.governing] do
+    throw .invalidScope
+  let actorEvidence : ConditionEvidence (ObjectId → Objects.ObjectRef → FactStatus)
+      (BoundCondition → FactStatus) := inferInstance
+  let _ ← source.prepareConditions actorEvidence (sourceNode field.name)
+  let key : ObjectId ← match expected with
+    | .right => pure ⟨"relation.safeguards"⟩
+    | .power => pure ⟨"relation.restricts"⟩
+    | _ => throw ConditionError.incompatibleEffects
+  unless position.modality.value == expected && ban.effect.1 == .prohibition do
+    throw ConditionError.incompatibleEffects
+  let scope := if evidence.hasUniqueMeaning interest && evidence.hasUniqueMeaning ban.effect.2 then
+      ((evidence.answer key [(⟨"role.interest"⟩, interest),
+        (⟨"role.prohibited-action"⟩, ban.effect.2),
+        (⟨"role.holder-category"⟩, category)]).map FactStatus.ofBool).getD .undetermined
+    else FactStatus.undetermined
+  let identity :=
+    ((evidence.classificationAt holder (.category Objects.RelationClaims.identitySystem category)).map
+      FactStatus.ofBool).getD .undetermined
+  let observed := fun event roles action =>
+    ((evidence.answer action ((⟨"role.holder"⟩, holder) :: (⟨"role.event"⟩, event) :: roles)).map
+      FactStatus.ofBool).getD .undetermined
+  let (status, _) ← base.validatedNormativeFrame scope
+    (fun kind : ObjectId => if kind == category then identity else .undetermined)
+  return if status != .established then .error status else .ok
+    (holder, (position.modality.value, interest), ban.effect, fun event =>
+      let read := fun action org => match org with
+        | .category system kind => observed event
+            [(⟨"role.authoritySystem"⟩, system), (⟨"role.authority"⟩, kind)] action
+        | .object id => observed event [(⟨"role.authorityObject"⟩, id)] action
+        | .unidentified => .undetermined
+      let result := source.queryRule model field
+        (scope.and (identity.and (observed event [] ban.effect.2))) read
+        (evidence := actorEvidence) (agreement := none)
+      (result.toOption.map (·.status)).getD .undetermined)
 
 instance [ConditionEvidence.{u} QualifiedNominalEvidence Input] : SourceQueryEvaluation.{u}
     (RulePair.Rule (FactStatus × Input) SourceNormativeFrame FactStatus)
@@ -826,17 +927,12 @@ def QualifiedNominalEvidence.observeQualified (facts : QualifiedNominalEvidence)
 /-- Use the common actual condition compiler for the qualified head and
 its independently checked object facets, including supported predicative
 facets; an unresolved predication cannot masquerade as unqualified. -/
-instance : ConditionEvidence QualifiedNominalEvidence (ObjectId → FactStatus) where
+instance [ObservedConditionInput Input] : ConditionEvidence QualifiedNominalEvidence Input where
   reader source _ key := do
     let (object, modifiers) ← source.qualifiedNominalAt key
     return fun facts => facts.observeQualified object modifiers
-  input source _ observations := source.objectObservationInput observations
+  input source _ observations := ObservedConditionInput.fromObservations source observations
 
-/-- Adapt the identical source evidence to an existing generated rule's
-positional input contract without rebuilding the syntax. -/
-instance [ObservedConditionInput Input] : ConditionEvidence QualifiedNominalEvidence Input where
-  reader := (inferInstance : ConditionEvidence QualifiedNominalEvidence (ObjectId → FactStatus)).reader
-  input _ _ observations := ObservedConditionInput.fromObservations observations
 
 /-- Resolve shared scope from the very same attachment graph, relative
 to the selected realization. An enclosing modifier never becomes an
@@ -1002,6 +1098,38 @@ instance : SourceQueryEvaluation SourcePredicateFrame PredicateParticipationCase
   localOccurrence := true
   evaluate query facts := do
     facts.assess [← query.validatedPredicateFrame]
+
+/-- A conditional rule's applicability is selected by its actual condition
+plan. Participation evidence remains independent of that result; the case
+provider cannot substitute its own rule applicability. -/
+structure RuleParticipationCase (Facts : Type) where
+  scope : FactStatus
+  evidence : Facts
+  selector : NormativeMemberSelector
+  performed : SourcePredicateFrame → SourceBinding (Option ObjectId) →
+    SourceBinding (Option ObjectId) → FactStatus
+
+/-- Single-target conditional participation uses the same actual source
+predicate and participant assessment as the ordinary frame query. The
+whole rule's applicability may not be attributed to several independent
+targets; that requires a separately scoped member rule. -/
+instance [ConditionEvidence.{u} Facts Input] : SourceQueryEvaluation.{u}
+    (RulePair.Rule (FactStatus × Input) Effect FactStatus) (RuleParticipationCase Facts)
+    (Except ConditionError (ConditionalConclusion Effect ×
+      List (SourcePredicateFrame × List PredicateParticipationReport))) where
+  localOccurrence := true
+  evaluate query facts := do
+    let key := sourceNode query.name
+    unless query.tree.matchesReading query.reading do throw .invalidScope
+    let some (path, part) := query.tree.fieldOccurrence? key | throw .missingRoot
+    let some binding := sourceBindingOfNamed path key part.value | throw .invalidScope
+    unless binding.value.isNone && binding.referent.isNone && binding.meaning.isNone do throw .invalidScope
+    let answer ← query.tree.queryRule query.model query.field facts.scope facts.evidence (agreement := none)
+    let some frame := query.tree.predicateFrameFor? key | throw .invalidScope
+    let some [_] := frame.membersFor? facts.selector | throw .invalidScope
+    let assessment : PredicateParticipationCase :=
+      ⟨facts.selector, fun _ _ => answer.status, facts.performed⟩
+    return (answer, ← assessment.assess [frame])
 
 /-- A predicative qualification supplies a separately observable source
 occurrence. The caller supplies the factual interpretation of its link to the

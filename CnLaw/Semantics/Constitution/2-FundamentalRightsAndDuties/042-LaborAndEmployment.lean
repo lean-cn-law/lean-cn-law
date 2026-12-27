@@ -23,10 +23,9 @@ open CnLaw.Semantics.Constitution.EthnicRelations
 formalized_article article42
   retained_from .enacted1982
   where
-  | S laborRights source 42 "1"  -- AI 层级原文：句子｜中华人民共和国公民有劳动的权利和义务。
-    model rightAndDuty := laborRights.laborScope
-    | NOUN condition workerCitizen  -- AI 层级原文：名词短语｜中华人民共和国公民
-      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+  | S laborRights source 42 "1" model rightAndDuty  -- AI 层级原文：句子｜中华人民共和国公民有劳动的权利和义务。
+    | NOUN .nsubj condition workerCitizen  -- AI 层级原文：名词短语｜中华人民共和国公民
+      | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "本句所指国籍。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
@@ -34,26 +33,21 @@ formalized_article article42
               { explanation := "复用公民身份；不把劳动资格等同于国籍。" }
     | VERB  -- AI 层级原文：动词短语｜有劳动的权利和义务
       | VERB "有" =>
-          model links := FactStatus.and =>
+          model ascription : NormativeAscription := .ascribes =>
             { explanation := "同一劳动概念分别承载权利和义务。" }
-      | NOUN as laborScope  -- AI 层级原文：名词短语｜劳动的权利和义务
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜劳动的
-          | NOUN "劳动" export_term laborTerm =>
+      | NOUN .obj  -- AI 层级原文：名词短语｜劳动的权利和义务
+        | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜劳动的
+          | VERB "劳动" export_term laborTerm =>
               model labor : ObjectId := ⟨"cn.constitution.art42.labor"⟩ =>
                 { explanation := "本条针对公民劳动，与劳动者身份、就业阶段分别核对。" }
           | PART "的", { explanation := "劳动同时限定权利与义务。", value := .term laborRights.labor }
-        | NOUN "权利" => model laborRight : NKind := .right => { explanation := "确认公民有劳动的权利。" }
-        | CCONJ "和", { explanation := "两项并存。", value := .term laborRights.links }
-        | NOUN "义务" .conj =>
-            model laborDuty : NKind := .duty =>
-              { explanation := "确认原则性义务，不得从本句推出强制方法或处罚。" }
-      , { formalization := fun node =>
-          model statusFor :=
-            (fun (who : ObjectId) (scope : FactStatus) (identity : ObjectId → ObjectId → ObjectId → FactStatus)
-                evidence =>
-              Observation.actionsBy laborRights.rightAndDuty.effect.1
-                (laborRights.rightAndDuty.activeStatus (scope, identity who country workerCitizen))
-                (fun kind => (kind, who, kind, laborRights.rightAndDuty.effect.2)) none evidence) => node }
+          , { description := "劳动分别限定权利和义务。", adjunctDistribution := .distributive }
+        | NOUN  -- AI 层级原文：名词短语｜权利和义务
+          | NOUN "权利" => model laborRight : NKind := .right => { explanation := "确认公民有劳动的权利。" }
+          | CCONJ "和", { explanation := "两项并存。", value := .term laborRights.ascription }
+          | NOUN "义务" .conj =>
+              model laborDuty : NKind := .duty =>
+                { explanation := "确认原则性义务，不得从本句推出强制方法或处罚。" }
     | PUNCT "。"
   | S employmentMeasures source 42 "2"
     -- AI 层级原文：句子｜国家通过各种途径，创造劳动就业条件，加强劳动保护，改善劳动条件，并在发展生产的基础上，提高劳动报酬和福利待遇。
@@ -433,8 +427,10 @@ private def sentences := article42.reviewProjection.sentences
 
 
 private def firstRule := laborRights.model.expected.rightAndDuty
-#guard laborRights.laborScope == ([NKind.right, NKind.duty], laborRights.labor)
-#guard firstRule.effect.1 == [.right, .duty]
+#guard firstRule.effect.positions.map (·.modality.value) == [.right, .duty]
+#guard firstRule.effect.positions.all fun position =>
+  position.contents.map (·.predicate) == [some laborRights.labor]
+#guard (firstRule.effect.positions.map (·.contents)).eraseDups.length == 1
 #guard firstRule.activeStatus (.established, .established) == .established
 #guard firstRule.activeStatus (.established, .undetermined) == .undetermined
 
@@ -446,7 +442,8 @@ private def firstRule := laborRights.model.expected.rightAndDuty
       (clause_field laborRights.model.Shape.rightAndDuty) scope facts).toOption.any fun answer =>
         answer.status == scope.and citizen &&
         answer.observations == [(`workerCitizen, citizen)] &&
-        answer.candidate.expected == ([.right, .duty], laborRights.labor)
+        answer.candidate.expected.positions.map (·.modality.value) == [.right,.duty] &&
+        answer.candidate.expected.positions.all (fun p => p.contents.map (·.predicate) == [some laborRights.labor])
 
 private def base := employmentMeasures.unconditionalMeasures
 private def qualified := employmentMeasures.model.expected.qualifiedImprovement
@@ -518,7 +515,8 @@ private def employerAt (edition : Edition) (run owned collective : FactStatus) :
     statuses.all fun collective => employerAt e run owned collective)
 
 #guard promoteVolunteering.encouragementRule.effect.1 == .other
-#guard promoteVolunteering.encouragementRule.effect.2 != firstRule.effect.2
+#guard firstRule.effect.positions.all (fun p => p.contents.all (fun content =>
+  content.predicate != some promoteVolunteering.encouragementRule.effect.2))
 #guard promoteAndReward.model.expected.competitionPolicy.activeStatus (.established, state) == .established
 #guard promoteAndReward.model.expected.competitionPolicy.effect.1 == .other
 #guard promoteAndReward.awards.activeStatus (.established, state, fun k =>
@@ -568,8 +566,10 @@ private def spanText (row : SentenceProjection) (span : Nat × Nat) : String :=
   row.source.quotation.endsWith "。" &&
   row.tree.constituentSpans.any (fun modifier =>
     spanText row modifier.span == "劳动的" && modifier.parent.isSome &&
-    ["权利", "义务"].all (fun term => row.tree.constituentSpans.any fun member =>
-      spanText row member.span == term && member.parent == modifier.parent))
+    row.tree.constituentSpans.any (fun group =>
+      spanText row group.span == "权利和义务" && group.parent == modifier.parent &&
+      ["权利", "义务"].all (fun term => row.tree.constituentSpans.any fun member =>
+        spanText row member.span == term && member.parent == some group.id)))
 
 #guard (sentences.filter (·.source.provision.paragraph == "2")).all fun row =>
   row.tree.constituentSpans.any fun foundation =>
@@ -610,10 +610,38 @@ private def worker42 : ObjectId := ⟨"worker"⟩
 private def firm42 : ObjectId := ⟨"employer"⟩
 private def event42 : ObjectId := ⟨"event"⟩
 private def fact42 (b : Bool) : FactStatus := if b then .established else .undetermined
-#guard laborRights.statusFor worker42 .established
-  (fun p c k => fact42 (p == worker42 && c == GeneralPrinciple.stateNature.subject && k == laborRights.workerCitizen))
-  (fun p k o => fact42 (p == worker42 && k == .right && o == laborRights.labor)) ==
-  [(.right, .established, .established), (.duty, .established, .undetermined)]
+#guard
+  let identity : QualifiedNominalEvidence :=
+    ⟨worker42, fun _ _ => .undetermined, fun p k c =>
+      fact42 (p == worker42 && c == GeneralPrinciple.stateNature.subject && k == laborRights.workerCitizen)⟩
+  (laborRights.rightAndDuty.query.evaluate (NormativeAscriptionCase.mk .established identity
+    (fun modality content => fact42 (modality.value == .right && content.predicate == some laborRights.labor)))).toOption ==
+    some (.established, [(.right, [.established]), (.duty, [.undetermined])])
+
+-- A different person cannot inherit the worker's citizenship or the
+-- separately observed exercise of the actual labor right.
+#guard
+  let identity : QualifiedNominalEvidence :=
+    ⟨firm42, fun _ _ => .undetermined, fun p k c =>
+      fact42 (p == worker42 && c == GeneralPrinciple.stateNature.subject && k == laborRights.workerCitizen)⟩
+  (laborRights.rightAndDuty.query.evaluate (NormativeAscriptionCase.mk .established identity
+    (fun _ _ => .undetermined))).toOption ==
+    some (.undetermined, [(.right,[.undetermined]),(.duty,[.undetermined])])
+
+-- The actual shared relative modifier must remain attached to both
+-- rights and duties. Identical text cannot salvage an incorrect scope.
+#guard
+  let original := laborRights.rightAndDuty.query
+  let modified : ClauseTree LegalModel.ReviewTypeBinding := original.tree.fold fun label children =>
+    let update (cat : ClauseCategory LegalModel.ReviewTypeBinding) :=
+      if cat.dependency == some .acl then { cat with dependency := some .nmod } else cat
+    let changed := match label with
+      | .terminal c t => .terminal (update c) t
+      | .phrase c k => .phrase (update c) k
+      | .trace n c => .trace n (update c)
+      | .bind n c => .bind n (update c)
+    RoseTree.node changed children
+  modified.normativeFrameFor? original.name != some original.value.effect
 #guard capableLabor.capacityFor worker42 .established (fun _ _ => .established)
   (fun p a l k => fact42 (p == worker42 && a == capableLabor.capacityPossession &&
     l == laborRights.labor && k == capableLabor.capacity)) == .established

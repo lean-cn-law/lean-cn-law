@@ -1308,7 +1308,16 @@ private def localPredicateGroupShape (children : Array (TSyntax `articleIndented
       child.raw[1].getId == `VERB && directPredicateRole? child == some `verbalPredicate &&
         directMemberSequence heads && members.all (fun member =>
           let dep := if directConjunct member then some `conj else none
-          localWord `VERB member dep || localWord `ADJ member dep)
+          localWord `VERB member dep || localWord `ADJ member dep ||
+          (member.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
+            [`VERB, `ADJ].contains member.raw[1].getId &&
+            (let parts : Array (TSyntax `articleIndentedLine) := member.raw[6].getArgs.map fun p => ⟨p⟩
+             let lexical := parts.filter (fun p => localPredicateWord `VERB p || localPredicateWord `ADJ p)
+             lexical.size == 1 && !parts.any directConjunct &&
+               parts.all (fun p => localPredicateWord `VERB p || localPredicateWord `ADJ p ||
+                 coordinationSeparator p ||
+                 [some `aux, some `advmod, some `obl, some `obj, some `iobj,
+                   some `ccomp, some `xcomp].contains (directPredicateRole? p)))))
     else false)).size == 1
 
 /-- A coordination of actual predications can expose the entire ordered

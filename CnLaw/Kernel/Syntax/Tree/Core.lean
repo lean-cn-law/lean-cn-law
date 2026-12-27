@@ -624,6 +624,12 @@ def SourceBinding.rebase (binding : SourceBinding Value) (origin : GornAddress) 
     SourceBinding Value :=
   { binding with source := origin * binding.source }
 
+/-- A concretely bound object and an explicitly interpreted category use the
+same source reference. An absent identity stays absent. -/
+def SourceBinding.reference? (binding : SourceBinding (Option CnLaw.Objects.ObjectId)) :
+    Option CnLaw.Objects.ObjectRef :=
+  binding.referent.orElse (fun _ => binding.value.map CnLaw.Objects.ObjectRef.object)
+
 def SourceBinding.object? (binding : SourceBinding (Option CnLaw.Objects.ObjectId)) :
     Option (SourceBinding CnLaw.Objects.ObjectId) := do
   let object ← binding.value
@@ -676,6 +682,32 @@ def ClauseTree.uniqueSourceChild? (node : ClauseTree Component)
     Option (Nat × ClauseTree Component) := do
   let [(child, index)] := node.children.zipIdx.filter (fun (child, _) => eligible child) | none
   return (index, child)
+
+/-- Nouns, proper names and pronouns can realize a nominal argument.
+Their grammatical category alone does not invent a referent. -/
+def ClauseCategory.isNominalConstituent (category : ClauseCategory Component) : Bool :=
+  [some (.lex .NOUN), some (.lex .PROPN), some (.lex .PRON)].contains category.linguistic
+
+/-- One actual adpositional head and its nominal complement, both at
+their immediate source occurrences. A competing core argument or extra
+unmarked nominal cannot be silently selected as the complement. -/
+structure AdpositionalNominalProjection where
+  headIndex : Nat
+  nominalIndex : Nat
+
+def ClauseTree.adpositionalNominalProjection? (node : ClauseTree Component) :
+    Option AdpositionalNominalProjection := do
+  guard (node.value.cat.linguistic == some (.lex .ADP))
+  let some (head, _) := node.uniqueSourceChild? (fun part =>
+    part.value.cat.dependency.isNone && part.value.cat.linguistic == some (.lex .ADP)) | none
+  let some (nominal, _) := node.uniqueSourceChild? (fun part =>
+    part.value.cat.dependency == some .obl && part.value.cat.isNominalConstituent) | none
+  guard (node.children.zipIdx.all fun (part, index) =>
+    index == head || index == nominal ||
+    (!part.value.cat.dependency.any (fun role =>
+      [UD.DepRel.nsubj,.csubj,.obj,.iobj,.obl,.ccomp,.xcomp,.advcl].contains role) &&
+      !(part.value.cat.dependency.isNone && part.value.cat.isNominalConstituent)))
+  return ⟨head, nominal⟩
 
 def ClauseTree.uniqueSourceHead? (node : ClauseTree Component)
     (eligible : ClauseTree Component → Bool) :

@@ -74,7 +74,7 @@ private def caseFacts (kind target owner person : ObjectId) (scope event identit
   scope := scope
   holder := ⟨agent, fun _ _ => .undetermined, fun p a q =>
     if p == agent && a == conduct.operator && q == conduct.licensed then identity else .undetermined⟩
-  temporal := some ⟨.dependency .obj,kind,fun p f m =>
+  temporal := some fun _ => some ⟨.dependency .obj,kind,fun p f m =>
     if inSameEvent && p.source.declaration == ``conduct.timing && f.predicate == some conduct.useAction &&
       m.value == some kind then event else .undetermined⟩
   memberRole := .obj
@@ -124,4 +124,74 @@ private def statuses : List FactStatus := [.established,.negated,.undetermined]
     original.components.map (·.text) == changed.components.map (·.text) &&
       (({ conduct.restraint.query with tree := changed }).evaluate
         (caseFacts conduct.permit conduct.rights victim victim .established .established .established .established .established)).toOption.isNone
+formalized_article multipleFixture retained_from .enactedinitial where
+  | S multiple source 1 "1" model restraint
+    | NOUN .nsubj
+      | ADJ "licensed" .amod => model licensed : ObjectId := ⟨"fixture.licensed"⟩ => { explanation := "Independent holder qualification." }
+      | NOUN "operator" => model operator : ObjectId := ⟨"fixture.operator"⟩ => { explanation := "Actual holder category." }
+    | ADP .adjunction .obl
+      | ADP "during", { explanation := "Actual temporal adposition." }
+      | NOUN .obl
+        | NOUN "time" => model timing : PredicativeNominalContent := .duringEvent => { explanation := "Actual event bounds applicability." }
+        | VERB .adjunction .acl
+          | VERB "using" => model useAction : ObjectId := ⟨"fixture.use"⟩ => { explanation := "Actual temporal action." }
+          | NOUN .obj
+            | NOUN "permit" => model permit : ObjectId := ⟨"fixture.permit"⟩ => { explanation := "First type." }
+            | CCONJ "or"
+            | NOUN "license" .conj => model license : ObjectId := ⟨"fixture.license"⟩ => { explanation := "Second type." }
+    | ADP .adjunction .advmod
+      | ADP "while", { explanation := "Independent temporal adposition." }
+      | NOUN .obl
+        | NOUN "time" => model secondTiming : PredicativeNominalContent := .duringEvent => { explanation := "Another actual event bounds applicability." }
+        | VERB .adjunction .acl
+          | VERB "using" => model secondAction : ObjectId := ⟨"fixture.use"⟩ => { explanation := "Same action identity, different occurrence." }
+          | NOUN "permit" .obj => model secondPermit : ObjectId := ⟨"fixture.permit"⟩ => { explanation := "Same object identity, different occurrence." }
+    | VERB
+      | AUX "must not" .aux => model banKind : NKind := .prohibition => { explanation := "Actual prohibition." }
+      | VERB "harm" => model harm : ObjectId := ⟨"fixture.harm"⟩ => { explanation := "Actual harm." }
+      | NOUN .obj
+        | NOUN
+          | NOUN .adjunction .nmod
+            | NOUN "state" => model state : ObjectId := ⟨"fixture.state"⟩ => { explanation := "First owner." }
+            | CCONJ "and"
+            | NOUN "community" .conj => model community : ObjectId := ⟨"fixture.community"⟩ => { explanation := "Second owner." }
+          | NOUN "interests" => model interests : ObjectId := ⟨"fixture.interests"⟩ => { explanation := "One target with two owner occurrences." }
+        | CCONJ "and"
+        | NOUN .conj
+          | NOUN .adjunction .nmod
+            | NOUN
+              | DET "other" .det => model distinct : ReferentConstraint := (.distinctFromDependency .nsubj) => { explanation := "Different from this actual grammatical subject." }
+              | NOUN "operators" => model otherOperator := multiple.operator => { explanation := "Same category, independently selected referent." }
+            , { description := "Applies to each protected right.", adjunctDistribution := .distributive }
+          | NOUN
+            | ADJ .adjunction .amod
+              | ADJ "lawful" => model lawful : ObjectId := ⟨"fixture.lawful"⟩ => { explanation := "Separate qualifier." }
+              , { description := "Applies to each protected right.", adjunctDistribution := .distributive }
+            | NOUN
+              | NOUN "rights" => model rights : ObjectId := ⟨"fixture.rights"⟩ => { explanation := "First private target." }
+              | CCONJ "and"
+              | NOUN "freedoms" .conj => model freedoms : ObjectId := ⟨"fixture.freedoms"⟩ => { explanation := "Second private target." }
+
+#guard (multiple.syntax.normativeFrameFor? ``multiple.restraint).any fun n =>
+  n.temporalPremises.map (·.source.declaration) == [``multiple.timing, ``multiple.secondTiming] &&
+  (n.temporalPremises.map (·.source.source)).eraseDups.length == 2
+
+#guard statuses.all fun first => statuses.all fun second =>
+  let facts := caseFacts conduct.permit conduct.rights victim victim .established .established .established .established .established
+  let facts := { facts with temporal := some (fun p =>
+    if p.source.declaration == ``multiple.timing then
+      some (⟨.dependency .obj, multiple.permit, fun _ _ _ => first⟩ : TemporalNominalMemberEvidence)
+    else if p.source.declaration == ``multiple.secondTiming then
+      some (⟨.dependency .obj, multiple.permit, fun _ _ _ => second⟩ : TemporalNominalMemberEvidence)
+    else none) }
+  (multiple.restraint.query.evaluate facts).toOption.any fun (due, _) => due == first.and second
+
+#guard
+  let facts := caseFacts conduct.permit conduct.rights victim victim .established .established .established .established .established
+  let facts := { facts with temporal := some (fun p =>
+    if p.source.declaration == ``multiple.timing then
+      some (⟨.dependency .obj, multiple.permit, fun _ _ _ => .established⟩ : TemporalNominalMemberEvidence)
+    else none) }
+  (multiple.restraint.query.evaluate facts).toOption.any fun (due, _) => due == .undetermined
+
 end TemporalNominalReference

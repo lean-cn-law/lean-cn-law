@@ -98,12 +98,10 @@ formalized_article article44
                 (implement.activeStatus (scope, actor, belongs, basis event system),
                  implemented event state system, retired event person retirement)) => node }
     | PUNCT "。"
-  | S protectRetiredLife source 44 "1"  -- AI 层级原文：句子｜退休人员的生活受到国家和社会的保障。
-    model protection :=
-        (NKind.right, protectRetiredLife.protectedLife.subject, protectRetiredLife.state, protectRetiredLife.society)
-    | NOUN  -- AI 层级原文：名词短语｜退休人员的生活
-      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜退休人员的
-        | NOUN as retirementStatus condition  -- AI 层级原文：名词短语｜退休人员
+  | S protectRetiredLife source 44 "1" model protection  -- AI 层级原文：句子｜退休人员的生活受到国家和社会的保障。
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜退休人员的生活
+      | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜退休人员的
+        | NOUN condition retiredPerson  -- AI 层级原文：名词短语｜退休人员
           | VERB "退休" .acl =>
               model actualRetirement := implementRetirement.retirement =>
                 { explanation := "须核此人的实际退休身份；不能只据曾属某类单位。" }
@@ -115,33 +113,20 @@ formalized_article article44
           model livelihood : ObjectId := ⟨"cn.constitution.art44.livelihood"⟩ =>
             { explanation := "保障标的是退休人员生活，不在本条直接决定待遇数额。" }
     | VERB  -- AI 层级原文：动词短语｜受到国家和社会的保障
-      | AUX "受到" =>
-          model receives : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
-            PropertyAttribution.mk =>
-            { explanation := "退休人员的生活是受保障对象；国家和社会是提供保障的两方。" }
-      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家和社会的
-        | NOUN  -- AI 层级原文：名词短语｜国家和社会
-          | NOUN "国家" => model state := implementRetirement.state => { explanation := "保障的国家一方。" }
-          | CCONJ "和", { explanation := "分别核对国家和社会的保障。", value := .term protectRetiredLife.support }
-          | NOUN "社会" .conj =>
-              model society : ObjectId := ⟨"cn.constitution.art44.society"⟩ =>
-                { explanation := "社会一方与国家并列；未指定某个组织承担具体款项。" }
-        | PART "的", { explanation := "两个主体共享保障这一中心词。", value := .term protectRetiredLife.support }
-      | NOUN "保障" =>
-          model support : ObjectId := ⟨"cn.constitution.art44.supportForRetiredLife"⟩ =>
-            { explanation := "保障是针对退休人员生活的行为，不预判任何一方已经履行。" }
-      , { formalization := fun node =>
-            model protectedLife :=
-              (protectRetiredLife.receives protectRetiredLife.livelihood protectRetiredLife.support) =>
-            model measuresFor :=
-              (fun (retiree : ObjectId) stateEvidence societyEvidence =>
-                (Observation.read (retiree, protectRetiredLife.state, protectedLife.subject, protectedLife.property) stateEvidence,
-                 Observation.read (retiree, protectRetiredLife.society, protectedLife.subject, protectedLife.property) societyEvidence)) =>
-            model protectionAt :=
-              (fun (person event : ObjectId) scope (status : ObjectId → ObjectId → _) (byState bySociety : ObjectId → _) =>
-                (protection.activeStatus (scope, status event person),
-                 measuresFor person (byState event) (bySociety event))) =>
-              node }
+      | VERB "受到" => model rightModality : NKind := .right =>
+          { explanation := "退休人员生活受保障的权利，分别核对国家和社会的实际保障。" }
+      | NOUN .obj  -- AI 层级原文：名词短语｜国家和社会的保障
+        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜国家和社会的
+          | NOUN  -- AI 层级原文：名词短语｜国家和社会
+            | NOUN "国家" => model state := implementRetirement.state => { explanation := "保障的国家一方。" }
+            | CCONJ "和", { explanation := "分别核对国家和社会的保障。", value := .term protectRetiredLife.support }
+            | NOUN "社会" .conj =>
+                model society : ObjectId := ⟨"cn.constitution.art44.society"⟩ =>
+                  { explanation := "社会一方与国家并列；未指定某个组织承担具体款项。" }
+          | PART "的", { explanation := "两个主体共享保障这一中心词。", value := .term protectRetiredLife.support }
+        | NOUN "保障" =>
+            model support : ObjectId := ⟨"cn.constitution.art44.supportForRetiredLife"⟩ =>
+              { explanation := "保障是针对退休人员生活的行为，不预判任何一方已经履行。" }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.RetirementAndSupport
@@ -172,7 +157,7 @@ private def protection := protectRetiredLife.model.expected.protection
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.map (·.source.quotation)).eraseDups == national.map (·.quote)
 #guard sentences.all (·.source.provision.paragraph == "1")
-#guard national.map (·.kind) == [implement.effect.1, protection.effect.1]
+#guard national.map (·.kind) == ([implement.effect.1] ++ protection.effect.positions.map (·.modality.value))
 
 private def actor (id : ObjectId) : FactStatus :=
   if id == implementRetirement.state then .established else .negated
@@ -194,32 +179,53 @@ private def law (kind prescription : ObjectId) : FactStatus :=
   membership implementRetirement.employees implementRetirement.stateOrgan, law) == .negated
 #guard implement.activeStatus (.established, actor,
   membership implementRetirement.officials implementRetirement.stateOrgan, fun _ _ => .undetermined) == .undetermined
-#guard protection.activeStatus (.established,
-  membership protectRetiredLife.retiredPerson protectRetiredLife.actualRetirement) == .established
-#guard protection.activeStatus (.established,
-  membership protectRetiredLife.retiredPerson protectRetiredLife.actualRetirement .undetermined) == .undetermined
-#guard protection.activeStatus (.established, fun _ _ => .negated) == .negated
-#guard protection.effect.2.2 == (implementRetirement.state, protectRetiredLife.society)
-#guard protectRetiredLife.protectedLife.subject == protectRetiredLife.livelihood
-#guard protectRetiredLife.protectedLife.property == protectRetiredLife.support
+#guard protection.effect.positions.map (·.modality.value) == [.right]
+#guard protection.effect.governing.subjectBinding?.bind (·.value) == some protectRetiredLife.livelihood
+#guard (protection.effect.governing.argumentAt? .obj).any fun arg =>
+  arg.nominalFrames.any (fun nominal => nominal.head == protectRetiredLife.support &&
+    nominal.directQualifications.map (·.modifier.value) ==
+      [implementRetirement.state, protectRetiredLife.society])
 
 private def retiree : ObjectId := ⟨"article44.case.retiree"⟩
 private def otherRetiree : ObjectId := ⟨"article44.case.other"⟩
-private def observedMeasures (subject : ObjectId) (stateStatus societyStatus : FactStatus) :=
-  protectRetiredLife.measuresFor subject
+private def nativeProtection44 (who : ObjectId) (scope : FactStatus)
+    (retirement : ObjectId → ObjectId → ObjectId → FactStatus)
+    (observe : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) : Except ConditionError (FactStatus × List ScopedQualifiedMemberReport) :=
+  let facts : ScopedQualifiedMemberCase :=
+    { scope := scope
+      holder := ⟨who, fun _ _ => .undetermined, retirement⟩
+      memberRole := .obj
+      qualifierRole := .nmod
+      referent := fun edge => some edge.modifier.value
+      identity := fun _ edge actual => FactStatus.ofBool (actual == edge.modifier.value)
+      qualification := fun _ _ _ => .undetermined
+      reference := fun _ => none
+      observe := fun modality content edge provider =>
+        if modality.value == .right then
+          match content.subjectBinding?.bind (·.value) with
+          | some livelihood => observe who provider livelihood edge.governed.value
+          | none => .undetermined
+        else .undetermined }
+  protectRetiredLife.protection.query.evaluate facts
+
+private def observedMeasures (subject : ObjectId) (retired stateStatus societyStatus : FactStatus) :=
+  (nativeProtection44 subject .established
+    (fun who kind action => if who == retiree && kind == protectRetiredLife.retiredPerson &&
+      action == protectRetiredLife.actualRetirement then retired else .undetermined)
     (fun who actor target action =>
-      if who == retiree && actor == implementRetirement.state && target == protectRetiredLife.livelihood &&
-        action == protectRetiredLife.support then stateStatus else .undetermined)
-    (fun who actor target action =>
-      if who == retiree && actor == protectRetiredLife.society && target == protectRetiredLife.livelihood &&
-        action == protectRetiredLife.support then societyStatus else .undetermined)
+      if who != retiree || target != protectRetiredLife.livelihood || action != protectRetiredLife.support then .undetermined
+      else if actor == implementRetirement.state then stateStatus
+      else if actor == protectRetiredLife.society then societyStatus else .undetermined)).toOption.map fun (due,reports) =>
+      (due, reports.map (fun (report : ScopedQualifiedMemberReport) => report.observation))
 
 private def evidenceStatuses : List FactStatus := [.established, .negated, .undetermined]
-#guard evidenceStatuses.all (fun a => evidenceStatuses.all (fun b =>
-  observedMeasures retiree a b == (a,b) &&
-  protection.activeStatus (.established,
-    membership protectRetiredLife.retiredPerson protectRetiredLife.actualRetirement) == .established))
-#guard observedMeasures otherRetiree .established .established == (.undetermined,.undetermined)
+#guard evidenceStatuses.all fun retired => evidenceStatuses.all fun a => evidenceStatuses.all fun b =>
+  observedMeasures retiree retired a b == some (retired, [a,b])
+#guard observedMeasures otherRetiree .established .established .established ==
+  some (.undetermined,[.undetermined,.undetermined])
+#guard protection.activeStatus (.established,.established) == .established
+#guard protection.activeStatus (.established,.undetermined) == .undetermined
+#guard protection.activeStatus (.established,.negated) == .negated
 
 #guard implementRetirement.termEntries.any (fun r => r.spelling == "退休制度" && r.declaresTerm)
 
@@ -299,31 +305,30 @@ open implementRetirement (enterprise institution employees stateOrgan officials)
 
 -- 保障只核退休人员身份，履行情况分别取自同一事件中对同一人的保障。
 private def security44 (e who : ObjectId) (retired publicAid socialAid : FactStatus) :=
-  protectRetiredLife.protectionAt who e .established
-    (fun event person k act => if event == event44 && person == retiree &&
+  (nativeProtection44 who .established
+    (fun person k act => if e == event44 && person == retiree &&
       k == protectRetiredLife.retiredPerson && act == implementRetirement.retirement then retired else .undetermined)
-    (fun event person g obj act => if event == event44 && person == retiree && actor g == .established &&
-      obj == protectRetiredLife.livelihood && act == protectRetiredLife.support then publicAid else .undetermined)
-    (fun event person g obj act => if event == event44 && person == retiree && g == protectRetiredLife.society &&
-      obj == protectRetiredLife.livelihood && act == protectRetiredLife.support then socialAid else .undetermined)
+    (fun person g obj act => if e != event44 || person != retiree ||
+      obj != protectRetiredLife.livelihood || act != protectRetiredLife.support then .undetermined
+      else if actor g == .established then publicAid
+      else if g == protectRetiredLife.society then socialAid else .undetermined)).toOption.map fun (due,reports) =>
+      (due, reports.map (fun (report : ScopedQualifiedMemberReport) => report.observation))
 #guard evidenceStatuses.all fun r => evidenceStatuses.all fun a => evidenceStatuses.all fun b =>
-  security44 event44 retiree r a b == (r,a,b)
+  security44 event44 retiree r a b == some (r,[a,b])
 #guard [(unit44, retiree), (event44, otherRetiree)].all fun (e,p) =>
-  security44 e p .established .established .established == (.undetermined, .undetermined, .undetermined)
+  security44 e p .established .established .established ==
+    some (.undetermined,[.undetermined,.undetermined])
 
--- Retired modifies the person. The typed observation takes the person first.
-#guard protectRetiredLife.retirementStatus.head == protectRetiredLife.retiredPerson &&
-  protectRetiredLife.retirementStatus.qualifiers == [implementRetirement.retirement]
-#guard (protectRetiredLife.syntax.fieldOccurrence? ``protectRetiredLife.protection).any fun (_, part) =>
-  (part.compileTuple ``protectRetiredLife.retirementStatus []).toOption.isSome &&
-  (part.compileTuple `actualRetirement []).toOption.isNone
-
+-- Retired modifies the actual bound person; neither a generic action
+-- nor a neighboring source condition supplies the classification.
+#guard protectRetiredLife.syntax.qualifiedNominalAt `retiredPerson ==
+  some (protectRetiredLife.retiredPerson,[implementRetirement.retirement])
+#guard (protectRetiredLife.syntax.qualifiedNominalAt `actualRetirement).isNone
 #guard
   let original := protectRetiredLife.syntax
   let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
     let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
     if label.cat.fields.contains ``protectRetiredLife.actualRetirement then node.withDependency .obj else node
   changed.components.map (·.text) == original.components.map (·.text) &&
-  (changed.nominalFrameFor? ``protectRetiredLife.retirementStatus).isNone
-
+    (changed.qualifiedNominalAt `retiredPerson).isNone
 CNLAW-END-TESTS -/

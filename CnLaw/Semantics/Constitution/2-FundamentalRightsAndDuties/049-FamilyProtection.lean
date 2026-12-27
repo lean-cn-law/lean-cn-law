@@ -23,36 +23,32 @@ open CnLaw.Semantics.Constitution.EthnicRelations
 formalized_article article49
   retained_from .enacted1982
   where
-  | S protectFamily source 49 "1"  -- AI 层级原文：句子｜婚姻、家庭、母亲和儿童受国家的保护。
-    | NOUN as protectedGroups  -- AI 层级原文：名词短语｜婚姻、家庭、母亲和儿童
+  | S protectFamily source 49 "1" model protectionRule  -- AI 层级原文：句子｜婚姻、家庭、母亲和儿童受国家的保护。
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜婚姻、家庭、母亲和儿童
       | NOUN "婚姻" export_term marriageTerm =>
           model marriage : ObjectId := ⟨"cn.constitution.art49.marriage"⟩ =>
             { explanation := "与家庭并列的保护对象。" }
       | PUNCT "、"
-      | NOUN "家庭" export_term familyTerm =>
+      | NOUN "家庭" .conj export_term familyTerm =>
           model family : ObjectId := ⟨"cn.constitution.art49.family"⟩ =>
             { explanation := "保护家庭本身，区别于家庭生活领域的平等。" }
       | PUNCT "、"
-      | NOUN "母亲" export_term motherTerm =>
+      | NOUN "母亲" .conj export_term motherTerm =>
           model mother : ObjectId := ⟨"cn.constitution.art49.mother"⟩ =>
             { explanation := "母亲是单独列举的保护对象。" }
-      | CCONJ "和", { explanation := "连接最后两项。", value := .term protectFamily.protectedGroups }
-      | NOUN "儿童" export_term childrenTerm =>
+      | CCONJ "和", { explanation := "连接最后两项。" }
+      | NOUN "儿童" .conj export_term childrenTerm =>
           model children := cultivateFullDevelopment.children =>
             { explanation := "沿用第四十六条的儿童，不与亲子关系中的子女混同。" }
-    | VERB model protectionRule := (protectFamily.protection, protectFamily.protectedGroups)  -- AI 层级原文：动词短语｜受国家的保护
-      | VERB "受", { explanation := "前列四项都是受保护对象。", value := .term protectFamily.protection }
-      | NOUN  -- AI 层级原文：名词短语｜国家的保护
-        | NOUN .adjunction condition  -- AI 层级原文：名词短语·修饰｜国家的
+    | VERB  -- AI 层级原文：动词短语｜受国家的保护
+      | VERB "受" => model protection : NKind := .duty =>
+          { explanation := "前列四项都是受保护对象；承担保护义务的是国家。" }
+      | NOUN .obj  -- AI 层级原文：名词短语｜国家的保护
+        | NOUN .adjunction .nmod condition  -- AI 层级原文：名词短语·修饰｜国家的
           | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state => { explanation := "保护职责归于国家。" }
           | PART "的", { explanation := "限定保护的主体。", value := .term protectFamily.state }
-        | NOUN "保护" => model protection : NKind := .duty => { explanation := "国家承担保护职责。" }
-      , { formalization := fun node =>
-          model protectionAt :=
-            (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
-                (observed : ObjectId → ObjectId → ObjectId → FactStatus) =>
-              Observation.assessSharedRule protectionRule (scope, actor state) protectionRule.effect.2
-                (fun target => (target, target)) (observed event state)) => node }
+        | NOUN "保护" => model protectionAction : ObjectId := ⟨"cn.constitution.art49.protection"⟩ =>
+            { explanation := "保护行为，区别于规范所赋予国家的义务。" }
     | PUNCT "。"
   | S spousalPlanning source 49 "2"  -- AI 层级原文：句子｜夫妻双方有实行计划生育的义务。
     | NOUN .nsubj condition spouses  -- AI 层级原文：名词短语｜夫妻双方
@@ -218,9 +214,9 @@ open CnLawNational.N.Constitution.S001
 
 private def national49 := i_113.rules ++ i_114.rules ++ i_115.rules ++ i_116.rules
 #guard national49.map (·.kind) ==
-  [protectFamily.model.expected.protectionRule.effect.1, spousalPlanning.model.expected.planningRule.effect.1,
+  (protectFamily.model.expected.protectionRule.effect.positions.map (·.modality.value) ++ [spousalPlanning.model.expected.planningRule.effect.1,
    familyCare.model.expected.raiseRule.effect.1, familyCare.model.expected.supportRule.effect.1,
-   familyProhibitions.model.expected.disruptRule.effect.1, familyProhibitions.model.expected.abuseRule.effect.1]
+   familyProhibitions.model.expected.disruptRule.effect.1, familyProhibitions.model.expected.abuseRule.effect.1])
 #guard [i_113.rules, i_114.rules, i_115.rules, i_116.rules].map
   (fun rs => String.intercalate "，" (rs.map (·.quote))) == (sentences.map (·.source.quotation)).eraseDups
 
@@ -230,13 +226,39 @@ private def two49 : ObjectId := ⟨"person2"⟩
 private def known49 (ok : Bool) : FactStatus := if ok then .established else .undetermined
 private def statuses49 : List FactStatus := [.established,.undetermined,.negated]
 private def state49 (org : ObjectId) := known49 (org == GeneralPrinciple.stateNature.subject)
-#guard protectFamily.protectedGroups ==
-  [protectFamily.marriage,protectFamily.family,protectFamily.mother,EducationRights.cultivateFullDevelopment.children]
-#guard protectFamily.protectionAt event49 .established state49
+private def protected49 := [protectFamily.marriage,protectFamily.family,protectFamily.mother,
+  EducationRights.cultivateFullDevelopment.children]
+#guard protectFamily.protectionRule.effect.governing.membersAt? .nsubj == some protected49
+#guard (protectFamily.protectionRule.effect.governing.argumentAt? .obj).any fun arg =>
+  arg.nominalFrames.any (fun nominal => nominal.head == protectFamily.protectionAction &&
+    nominal.directQualifications.any (fun edge => edge.role == .nmod && edge.modifier.value == protectFamily.state))
+
+private def nativeFamily49 (event : ObjectId) scope (actor : ObjectId → FactStatus)
+    (observed : ObjectId → ObjectId → ObjectId → FactStatus) :=
+  let facts : NormativeMemberCase (ObjectId → FactStatus) :=
+    ⟨scope, actor, .dependency .nsubj, fun modality frame item =>
+      ((do
+        let arg ← frame.argumentAt? .obj
+        let [nominal] := arg.nominalFrames | none
+        let [owner] := nominal.directQualifications.filter (·.role == .nmod) | none
+        let actual ← item.value
+        if modality.value == .duty then some (observed event owner.modifier.value actual) else none) :
+          Option FactStatus).getD .undetermined⟩
+  let evaluated : Except ConditionError (FactStatus × List (NKind × List (List NormativeMemberReport))) :=
+    protectFamily.protectionRule.query.evaluate facts
+  evaluated.toOption.map fun (due, reports) =>
+    reports.flatMap (fun (entry : NKind × List (List NormativeMemberReport)) => entry.2.flatten.map fun (report : NormativeMemberReport) => (report.member.value, due, report.status))
+
+#guard nativeFamily49 event49 .established state49
     (fun e s t => (state49 s).and (known49 (e == event49 && t == protectFamily.mother))) ==
-  protectFamily.protectedGroups.map fun t => (t, .established, known49 (t == protectFamily.mother))
-#guard (protectFamily.protectionAt event49 .established (fun _ => .negated)
-    (fun _ _ _ => .undetermined)).all (·.2.1 == .negated)
+  some (protected49.map fun t => (some t, .established, known49 (t == protectFamily.mother)))
+#guard (nativeFamily49 event49 .established (fun _ => .negated)
+    (fun _ _ _ => .established)).any (·.all fun r => r.2.1 == .negated)
+#guard (nativeFamily49 event49 .established (fun who => known49 (who == one49))
+    (fun _ _ _ => .undetermined)).any (·.all fun r => r.2.1 == .undetermined)
+#guard (nativeFamily49 event49 .established state49
+    (fun e s _ => known49 (e == two49 && s == protectFamily.state))).any
+      (·.all fun r => r.2.2 == .undetermined)
 
 #guard spousalPlanning.policy == populationPolicy.policy && spousalPlanning.practice != populationPolicy.promote
 #guard populationPolicy.modality == .purpose && spousalPlanning.planningDuty == .duty

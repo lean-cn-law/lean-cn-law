@@ -142,98 +142,69 @@ formalized_article article4
       | VERB "禁止" =>
           model targetedModality : NKind := .prohibition =>
             { explanation := "本分句禁止对任一民族的歧视或压迫，不要求两者同时发生。" }
-      | NOUN model targetedRule := ethnicConductBans.targetedModality  -- AI 层级原文：名词短语｜对任何民族的歧视和压迫
-        | ADP .adjunction condition protectedCommunity  -- AI 层级原文：介词短语·修饰｜对任何民族的
-          | ADP "对" =>
-              model directedAt : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) := PropertyAttribution.mk =>
-                { explanation := "把民族放在受行为指向的一端，不将其当作行为人。" }
-          | NOUN  -- AI 层级原文：名词短语｜任何民族
-            | DET "任何" =>
+      | NOUN .obj model targetedRule := ethnicConductBans.targetedModality  -- AI 层级原文：名词短语｜对任何民族的歧视和压迫
+        | ADP .adjunction .nmod condition protectedCommunity  -- AI 层级原文：介词短语·修饰｜对任何民族的
+          | ADP "对", { explanation := "民族是受行为指向的一端，不作行为人。" }
+          | NOUN .obl  -- AI 层级原文：名词短语｜任何民族
+            | DET "任何" .det =>
                 model targetScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                   { explanation := "不预先排除任何民族；具体个案受对象仍须查证。" }
             | NOUN "民族" =>
                 use_term ethnicEquality.communityTerm as protectedCommunity =>
                   { explanation := "适用对象不因少数民族身份而限缩；具体受对象是否落入范围仍须查证。" }
-          | PART "的" =>
-              model targets : (List (PropertyAttribution ObjectId ObjectId)) :=
-                (ethnicConductBans.targetedActions.map (ethnicConductBans.directedAt ethnicConductBans.protectedCommunity)) =>
-                { explanation := "两个行为都以同一范围的民族为对象。" }
-        | NOUN .any as targetedActions model targeting  -- AI 层级原文：名词短语｜歧视和压迫
+          | PART "的" .case, { explanation := "两个行为都指向各自适用的民族。" }
+          , { description := "共同指向分别适用两个行为。", adjunctDistribution := .distributive }
+        | NOUN .any as targetedActions condition  -- AI 层级原文：名词短语｜歧视和压迫
           | NOUN "歧视" =>
               model discrimination : ObjectId := ⟨"cn.constitution.art4.discrimination"⟩ =>
                 { explanation := "歧视是本句单列的一种行为，不用另一个行为的发生补证。" }
           | CCONJ "和",
-              { explanation := "两类行为分别禁止，核对一项时无需另项也已发生。", value := .term ethnicConductBans.targeting.combinePair }
+              { explanation := "两类行为分别禁止，核对一项时无需另项也已发生。" }
           | NOUN "压迫" .conj =>
               model oppression : ObjectId := ⟨"cn.constitution.art4.oppression"⟩ =>
                 { explanation := "压迫与歧视并列；该词不自行认定具体事实构成压迫。" }
-      , { description := "同一待核行为落入任一分支即可；对象和法源效力另核。不从禁止推出处罚。",
-          formalization := fun node =>
-            model targetedStatus :=
-              (fun force get =>
-                Observation.withNamedPair ethnicConductBans.targets PropertyAttribution.property
-                  ethnicConductBans.discrimination ethnicConductBans.oppression fun first second =>
-                    Observation.onUniversal ethnicConductBans.targetScope
-                      (Observation.onReading
-                        (first.subject == second.subject && ethnicConductBans.targetedModality == .prohibition)
-                        (ethnicConductBans.targetedRule.activeStatus
-                          (force, Observation.read first.subject get, Observation.read first.property get,
-                           Observation.read second.property get)))) => node }
+      , { description := "同一待核行为落入任一分支即可；对象和法源效力另核。不从禁止推出处罚。" }
     | PUNCT "，"
     | VERB .conj  -- AI 层级原文：动词短语｜禁止破坏民族团结和制造民族分裂的行为
       | VERB "禁止" =>
           model divisionModality : NKind := .prohibition =>
             { explanation := "此处的禁止作用于后一组行为，不重复前一分句的行为和对象。" }
-      | NOUN  -- AI 层级原文：名词短语｜破坏民族团结和制造民族分裂的行为
-        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜破坏民族团结和制造民族分裂的
-          | VERB .any as conductObjects model harms model divisionRule := ethnicConductBans.divisionModality
+      | NOUN .obj  -- AI 层级原文：名词短语｜破坏民族团结和制造民族分裂的行为
+        | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜破坏民族团结和制造民族分裂的
+          | VERB .any model divisionRule := ethnicConductBans.divisionModality
             -- AI 层级原文：动词短语｜破坏民族团结和制造民族分裂
-            | VERB  -- AI 层级原文：动词短语｜破坏民族团结
+            | VERB condition undermining  -- AI 层级原文：动词短语｜破坏民族团结
               | VERB "破坏" =>
                   model undermining : ObjectId := ⟨"cn.constitution.art4.undermineEthnicUnity"⟩ =>
                     { explanation := "破坏的宾语在此是民族团结，不因同字复用第一条的行为解释。" }
-              | NOUN export_term ethnicUnityTerm  -- AI 层级原文：名词短语｜民族团结
-                | NOUN "民族" =>
+              | NOUN .obj export_term ethnicUnityTerm  -- AI 层级原文：名词短语｜民族团结
+                | NOUN "民族" .nmod =>
                     use_term ethnicEquality.communityTerm as unityGroup =>
                       { explanation := "限定本短语所涉及的民族群体。" }
                 | NOUN "团结" =>
                     model unityHead := protectionAndRelations.unity =>
                       { explanation := "复用同条前句的团结关系。" }
-                , { description := "把前句民族关系中的团结性质放在破坏的对象位置，不把任意团结都算进来。"
-                    formalization := fun node =>
-                      model unityTarget := ethnicConductBans.unityHead => node }
+                , { description := "破坏的对象是该民族关系的团结性质。" }
             | CCONJ "和",
-                { explanation := "两个动宾短语并列，任一分支可单独满足行为要件。", value := .term ethnicConductBans.harms.combinePair }
-            | VERB .conj  -- AI 层级原文：动词短语｜制造民族分裂
+                { explanation := "两个动宾短语并列，任一分支可单独满足行为要件。" }
+            | VERB .conj condition causing  -- AI 层级原文：动词短语｜制造民族分裂
               | VERB "制造" =>
                   model causing : ObjectId := ⟨"cn.constitution.art4.causeEthnicDivision"⟩ =>
                     { explanation := "另一分支的动作，不要求先发生前一分支。" }
-              | NOUN export_term ethnicDivisionTerm  -- AI 层级原文：名词短语｜民族分裂
-                | NOUN "民族" =>
+              | NOUN .obj export_term ethnicDivisionTerm  -- AI 层级原文：名词短语｜民族分裂
+                | NOUN "民族" .nmod =>
                     use_term ethnicEquality.communityTerm as divisionGroup =>
                       { explanation := "限定本短语所涉及的民族群体。" }
                 | NOUN "分裂" =>
                     model divisionHead : ObjectId := ⟨"cn.constitution.art4.ethnicDivision"⟩ =>
                       { explanation := "指民族之间的分裂，不能从团结证据不足反推。" }
-                , { description := "这里是制造的对象「民族分裂」，不是空间分割，也不能由团结缺证推出。"
-                    formalization := fun node =>
-                      model divisionTarget := ethnicConductBans.divisionHead => node }
+                , { description := "这里是制造的对象「民族分裂」，不从团结缺证推出。" }
           | PART "的",
-            { explanation := "两个动宾短语共同限定行为，保留各自对象。", value := .term ethnicConductBans.conductObjects }
-        | NOUN "行为",
-            { explanation := "承接两个行为分支，任一分支有证据即纳入；不把词语本身判为违法。", value := .term ethnicConductBans.harms.combinePair }
-      , { description := "同一待核行为构成破坏民族团结或制造民族分裂即落入此项；不认定制裁。",
-          formalization := fun node =>
-            model divisionStatus :=
-              (fun (force : FactStatus) (get : ObjectId → ObjectId → FactStatus) =>
-                Observation.withOrderedPair ethnicConductBans.conductObjects
-                  (fun first second => Observation.onReading (ethnicConductBans.divisionModality == .prohibition)
-                    (ethnicConductBans.divisionRule.activeStatus
-                      (force,
-                        (FactStatus.ofBool (ethnicConductBans.unityGroup == ethnicEquality.community)).and
-                          (Observation.read first get),
-                        (FactStatus.ofBool (ethnicConductBans.divisionGroup == ethnicEquality.community)).and
-                          (Observation.read second get))))) => node }
+            { explanation := "两个动宾短语共同限定行为，保留各自对象。" }
+        | NOUN "行为" =>
+            model conduct : ObjectId := ⟨"cn.constitution.art4.conduct"⟩ =>
+              { explanation := "本分句所述行为的实际中心语，涵盖前列两个择一分支；不把词语本身判为违法。" }
+      , { description := "同一待核行为构成破坏民族团结或制造民族分裂即落入此项；不认定制裁。" }
     | PUNCT "。"
 
   | S minorityDevelopment source 4 "2"
@@ -829,14 +800,62 @@ private def localGroups := ethnicConductBans.syntax.subtrees.filterMap fun part 
   (.any, [`discrimination, `oppression]),
   (.any, [`undermining, `causing])]
 
-#guard prohibitions.targetedRule.activeStatus
-  (.established, .established, .established, .negated) == .established
-#guard prohibitions.targetedRule.activeStatus
-  (.established, .established, .negated, .established) == .established
-#guard prohibitions.targetedRule.activeStatus
-  (.established, .undetermined, .established, .negated) == .undetermined
-#guard prohibitions.targetedRule.activeStatus
-  (.negated, .established, .established, .established) == .negated
+open CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
+
+open ethnicConductBans in
+private def targetedNative (scope : FactStatus) (facts : ObjectId → FactStatus) : Option FactStatus :=
+  (targetedRule.query.evaluate (RuleCase.mk scope
+    (⟨fun actual => facts actual.binding.value⟩ : SourceConditionEvidence))).toOption.map (·.status)
+
+-- The generated rule uses the shared source-aware input projection:
+-- one separately observed target, followed by actual group members.
+open ethnicConductBans in
+example (scope target : FactStatus) (facts : ObjectId → FactStatus) :
+    targetedRule.activeStatus (scope,target,facts) =
+      scope.and (target.and ((facts discrimination).or (facts oppression))) := by
+  change (scope.and (target.and ((facts discrimination).or (facts oppression)))).and FactStatus.negated.not = _
+  cases (scope.and (target.and ((facts discrimination).or (facts oppression)))) <;> rfl
+
+open ethnicConductBans in
+#guard [FactStatus.established,.negated,.undetermined].all fun scope =>
+  [FactStatus.established,.negated,.undetermined].all fun target =>
+  [FactStatus.established,.negated,.undetermined].all fun first =>
+  [FactStatus.established,.negated,.undetermined].all fun second =>
+    let observation := fun key : ObjectId =>
+      if key == protectedCommunity then target
+      else if key == discrimination then first
+      else if key == oppression then second else .undetermined
+    targetedNative scope observation == some (targetedRule.activeStatus (scope,target,observation))
+
+-- Repeated object keys cannot be conflated by an object-addressed tail;
+-- a missing actual source occurrence is also rejected by the same input.
+open ethnicConductBans in
+#guard (ethnicConductBans.syntax.nominalFramesFor? ``targetedRule).any fun frames =>
+  frames.map (·.head) == [discrimination,oppression] &&
+  frames.all (fun f =>
+    (f.modifierAt? .nmod).any (fun target =>
+      target.value == protectedCommunity && f.quantifierAt? target.source == some .universal)) &&
+  ((frames.filterMap (fun f => (f.modifierAt? .nmod).map (·.source))).eraseDups.length == 1)
+
+open ethnicConductBans in
+#guard (ethnicConductBans.syntax.conditionSource? `protectedCommunity).any fun condition =>
+  condition.role == .nmod && condition.binding.value == protectedCommunity &&
+  condition.governed.map (·.value) == [discrimination,oppression] &&
+  (condition.governed.map (·.source)).eraseDups.length == 2
+
+open ethnicConductBans in
+#guard
+  let source := targetedRule.query.tree
+  let valid : List (Lean.Name × FactStatus) :=
+    [(`protectedCommunity,.established),(`discrimination,.undetermined),(`oppression,.negated)]
+  ((ObservedConditionInput.fromObservations source valid :
+    Option (FactStatus × (ObjectId → FactStatus))).isSome) &&
+  ((ObservedConditionInput.fromObservations source
+    [(`protectedCommunity,.established),(`discrimination,.established),(`discrimination,.negated)] :
+      Option (FactStatus × (ObjectId → FactStatus))).isNone) &&
+  ((ObservedConditionInput.fromObservations source
+    [(`protectedCommunity,.established),(`noSuchSource,.established)] :
+      Option (FactStatus × (ObjectId → FactStatus))).isNone)
 #guard prohibitions.divisionRule.activeStatus
   (.established, .established, .negated) == .established
 #guard prohibitions.divisionRule.activeStatus
@@ -993,19 +1012,65 @@ private def legacyClass4 (kind : OrgType) : ObjectRef :=
 #guard regionalAutonomy.candidateTypes .amended2018 divisionOutline.kindEthnicTownship == some []
 
 private def institution : ObjectId := ⟨"fixture.institution"⟩
+-- The actual relative condition supplies one predicate and its own
+-- qualified object, not the other member's action or target.
 open ethnicConductBans in
-example (force : FactStatus) (facts : ObjectId → FactStatus) :
-    targetedStatus force facts = targetedRule.activeStatus
-      (force, facts protectedCommunity, facts discrimination, facts oppression) := by rfl
+private def divisionNative (scope : FactStatus) (facts : ObjectId → ObjectId → FactStatus) : Option FactStatus :=
+  (divisionRule.query.evaluate (RuleCase.mk scope (⟨fun actual =>
+    match actual.content with
+    | .predicate frame =>
+      match frame.predicate, frame.argumentAt? .obj with
+      | some action, some argument =>
+        match argument.nominalFrames with
+        | [target] =>
+          match target.modifierAt? .nmod with
+          | some owner => (FactStatus.ofBool (owner.value == ethnicEquality.community)).and
+              (facts action target.head)
+          | none => .undetermined
+        | _ => .undetermined
+      | _, _ => .undetermined
+    | _ => .undetermined⟩ : SourceConditionEvidence))).toOption.map (·.status)
 
 open ethnicConductBans in
-example (force : FactStatus) (facts : ObjectId → ObjectId → FactStatus) :
-    divisionStatus force facts = divisionRule.activeStatus
-      (force, facts undermining unityTarget, facts causing divisionTarget) := by
-  have identity (v : FactStatus) : FactStatus.established.and v = v := by cases v <;> rfl
-  change divisionRule.activeStatus (force, FactStatus.established.and (facts undermining unityTarget),
-    FactStatus.established.and (facts causing divisionTarget)) = _
-  rw [identity, identity]
+example (scope first second : FactStatus) :
+    divisionRule.activeStatus (scope,first,second) = scope.and (first.or second) := by
+  change (scope.and (first.or second)).and FactStatus.negated.not = _
+  cases (scope.and (first.or second)) <;> rfl
+
+open ethnicConductBans in
+#guard [FactStatus.established, .negated, .undetermined].all fun scope =>
+  [FactStatus.established, .negated, .undetermined].all fun first =>
+  [FactStatus.established, .negated, .undetermined].all fun second =>
+    divisionNative scope (fun action object =>
+      if action == undermining && object == unityHead then first
+      else if action == causing && object == divisionHead then second
+      else .undetermined) == some (divisionRule.activeStatus (scope,first,second))
+
+open ethnicConductBans in
+#guard
+  [(`undermining,undermining,unityHead),(`causing,causing,divisionHead)].all fun (key, action, object) =>
+    (ethnicConductBans.syntax.conditionSource? key).any fun condition =>
+      condition.binding.value == action && condition.role == .acl &&
+      condition.governed.map (·.value) == [conduct] &&
+      match condition.content with
+      | .predicate f => f.predicate == some action && f.membersAt? .obj == some [object]
+      | _ => false
+
+-- Preserve ordinary uncertainty for a corrupted relative argument.
+open ethnicConductBans in
+#guard
+  let q := divisionRule.query
+  let altered : ClauseTree ReviewTypeBinding := q.tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``divisionHead then node.withDependency .iobj else node
+  let facts : SourceConditionEvidence := ⟨fun condition =>
+    match condition.content with
+    | .predicate f => if f.predicate == some causing && f.membersAt? .obj == some [divisionHead] then
+        .established else .negated
+    | _ => .undetermined⟩
+  let result : Except ConditionError (ConditionalConclusion NKind) :=
+    ({ q with tree := altered }).evaluate (RuleCase.mk .established facts)
+  result.toOption.all (fun answer => answer.status != FactStatus.established)
 
 open CnLaw.Semantics.Constitution.LocalOrgans (autonomousOrganTypesBinding) in
 open CnLaw.Semantics.Constitution.StateInstitution in
@@ -1069,23 +1134,23 @@ example (org : ObjectId) (e : ObjectId) :
     (minorityDevelopment.speedUp, minorityDevelopment.development))]
 
 
-#guard ethnicConductBans.targetedStatus .established (fun key =>
+#guard targetedNative .established (fun key =>
   if key == ethnicConductBans.protectedCommunity || key == ethnicConductBans.discrimination
-  then .established else .negated) == .established
-#guard ethnicConductBans.targetedStatus .established (fun key =>
+  then .established else .negated) == some .established
+#guard targetedNative .established (fun key =>
   if key == ethnicConductBans.protectedCommunity then .established
-  else if key == ethnicConductBans.discrimination then .undetermined else .negated) == .undetermined
-#guard ethnicConductBans.targetedStatus .established (fun key =>
+  else if key == ethnicConductBans.discrimination then .undetermined else .negated) == some .undetermined
+#guard targetedNative .established (fun key =>
   if key == ethnicConductBans.protectedCommunity || key == ethnicConductBans.causing
-  then .established else .negated) == .negated
-#guard ethnicConductBans.divisionStatus .established (fun key object =>
+  then .established else .negated) == some .negated
+#guard divisionNative .established (fun key object =>
   if key == ethnicConductBans.causing && object == ethnicConductBans.divisionHead
-  then .established else .negated) == .established
-#guard ethnicConductBans.divisionStatus .established (fun key object =>
+  then .established else .negated) == some .established
+#guard divisionNative .established (fun key object =>
   if key == ethnicConductBans.causing && object == ethnicConductBans.unityHead
-  then .established else .negated) == .negated
-#guard ethnicConductBans.divisionStatus .established (fun key _ =>
-  if key == ethnicConductBans.discrimination then .established else .negated) == .negated
+  then .established else .negated) == some .negated
+#guard divisionNative .established (fun key _ =>
+  if key == ethnicConductBans.discrimination then .established else .negated) == some .negated
 
 #guard culturalFreedoms.languageOwner == culturalFreedoms.holders && culturalFreedoms.customsOwner == culturalFreedoms.holders
 #guard culturalFreedoms.languageFreedom != culturalFreedoms.customsFreedom
@@ -1172,5 +1237,7 @@ open CnLaw.Syntax CnLaw.Organization in
     states.all fun group => states.all fun a => states.all fun b =>
       let expected := group.and (a.or b)
       plan.evaluate (group, a, b) == expected &&
-        ethnicConductBans.targetedRule.activeStatus (.established, group, a, b) == expected
+        ethnicConductBans.targetedRule.activeStatus (.established, group, fun key =>
+          if key == ethnicConductBans.discrimination then a
+          else if key == ethnicConductBans.oppression then b else .undetermined) == expected
 CNLAW-END-TESTS -/

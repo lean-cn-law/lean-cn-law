@@ -177,7 +177,7 @@ private def nativeLimitAt (event actor kind other : ObjectId) (scope : FactStatu
   let facts : ScopedQualifiedMemberCase :=
     { scope := scope
       holder := ⟨actor,fun _ _ => .undetermined,fun p h c => identity event p c h⟩
-      temporal := some ⟨.dependency .obj,kind,fun _ frame member =>
+      temporal := some fun _ => some ⟨.dependency .obj,kind,fun _ frame member =>
         match frame.predicate,member.value with
         | some step,some item => action event actor step item
         | _,_ => .undetermined⟩

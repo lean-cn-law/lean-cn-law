@@ -6,12 +6,6 @@ namespace CnLaw.Syntax
 open CnLaw.Organization
 open Objects (ObjectId)
 
-/-- Nouns, proper names and pronouns can realize a nominal argument.
-A pronoun's object or category must be supplied by a real typed binding;
-its spelling does not determine an antecedent. -/
-def ClauseCategory.isNominalConstituent (category : ClauseCategory Component) : Bool :=
-  [some (.lex .NOUN), some (.lex .PROPN), some (.lex .PRON)].contains category.linguistic
-
 /-- A bound object or ordered tuple supplies the arguments of an
 observation. The case provider supplies its status, never the syntax. -/
 class Observation (Args : Type) (Reader : outParam Type) where
@@ -401,11 +395,15 @@ private def ClauseTree.nominalPredication (child : ClauseTree Component) : Bool 
 Its arguments belong to that predicate, not to the enclosing nominal.
 Reject stray core arguments outside this exact predicative boundary. -/
 private def ClauseTree.nominalModifierArgumentsValid (part : ClauseTree Component) : Bool :=
-  (part.fold fun label (children : List (ClauseTree Component × Bool)) =>
+  (part.fold fun label (children : List (ClauseTree Component × Bool × Bool)) =>
     let current : ClauseTree Component := RoseTree.node label (children.map Prod.fst)
     let stray := label.cat.dependency.any fun role =>
       [UD.DepRel.nsubj, .csubj, .obj, .iobj, .obl, .ccomp, .xcomp, .advcl].contains role
-    (current, current.nominalPredication || (!stray && children.all Prod.snd))).2
+    let descendantsValid := if let some projection := current.adpositionalNominalProjection? then
+      children.zipIdx.all fun ((_, childrenValid, valid), index) =>
+        if index == projection.nominalIndex then childrenValid else valid
+      else children.all (·.2.2)
+    (current, descendantsValid, current.nominalPredication || (!stray && descendantsValid))).2.2
 
 private def attachNominalMembers (head : SourceNominalMember)
     (index : Nat) (role : UD.DepRel) (members : List SourceNominalMember) : List SourceNominalEdge :=
@@ -438,7 +436,9 @@ private def ClauseTree.distributeNominalModifiers?
     let some role := child.value.cat.dependency | none
     let predicative := child.nominalPredication
     guard (predicative || ([UD.DepRel.nmod, .compound, .amod, .nummod].contains role &&
-      (child.value.cat.isNominalConstituent || [some (.lex .ADJ), some (.lex .NUM)].contains child.value.cat.linguistic)))
+      (child.value.cat.isNominalConstituent ||
+        [some (.lex .ADJ), some (.lex .NUM)].contains child.value.cat.linguistic ||
+        (child.adpositionalNominalProjection?).isSome)))
     guard (SharedAdjunctAttachment.distributesTo graph [index]
       (result.map (fun frame => frame.headSource.toList)))
     if predicative then
@@ -479,6 +479,19 @@ def ClauseTree.nominalMembersWithAttachments (part : ClauseTree Component) :
         guard (label.cat.payloads.isEmpty &&
           (label.cat.isNominalConstituent || [some (.lex .VERB), some (.lex .ADJ), some (.lex .ADV)].contains label.cat.linguistic))
         return [⟨⟨[]⟩, ⟨[]⟩, none, [], .complete⟩]
+      -- An adpositional nominal modifier retains the actual complement
+      -- head and its facets; grammar-only adpositions/particles do not
+      -- acquire identities. A separately interpreted marker cannot be
+      -- discarded by this nominal projection.
+      if label.cat.linguistic == some (.lex .ADP) then
+        let projection ← current.adpositionalNominalProjection?
+        guard (children.zipIdx.all fun ((child,_),index) =>
+          index == projection.nominalIndex ||
+          (child.children.isEmpty && child.value.cat.payloads.isEmpty &&
+            child.value.cat.fields.isEmpty && child.value.cat.objectReferent.isNone))
+        let some (_, values) := children[projection.nominalIndex]? | none
+        let members ← values ()
+        return members.map (·.rebase ⟨[projection.nominalIndex]⟩)
       if current.children.any (·.value.cat.dependency == some .conj) then
         let view ← current.layout.tree? (current.components.map (·.text))
         let layout ← Tree.coordinationLayout? view
@@ -771,53 +784,6 @@ def ClauseTree.conditionActors (tree : ClauseTree Component) :
   plan.inputs.mapM fun key => do
     return (key, ← tree.conditionActorAt key)
 
-/-- A prohibition can safeguard a right or constrain a power. The link needs
-its own dated evidence. Its procedural facts are routed by the subjects of
-the actual source clauses, not by an author-provided argument list. -/
-def RelationClaims.linkedProhibition {Instant Model : Type} {Component : Type u}
-    (expected : NKind)
-    (base : RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId) FactStatus)
-    (source : ClauseTree Component) (model : LegalModel Model)
-    (field : LegalModel.ClauseField Model
-      (RulePair.Rule (FactStatus × (BoundCondition → FactStatus)) (NKind × ObjectId) FactStatus))
-    (category : ObjectId)
-    (evidence : RelationClaims.EvidenceAt Instant) (holder : ObjectId) :
-    Except ConditionError (Except FactStatus (ObjectId × (NKind × ObjectId) ×
-      (NKind × ObjectId) × (ObjectId → FactStatus))) := do
-  let ban := field.select model.expected
-  unless source.matchesReading model.reading do throw .invalidScope
-  let actorEvidence : ConditionEvidence (ObjectId → Objects.ObjectRef → FactStatus)
-      (BoundCondition → FactStatus) := inferInstance
-  let _ ← source.prepareConditions actorEvidence (sourceNode field.name)
-  let key : ObjectId ← match expected with
-    | .right => pure ⟨"relation.safeguards"⟩
-    | .power => pure ⟨"relation.restricts"⟩
-    | _ => throw ConditionError.incompatibleEffects
-  unless base.effect.1 == expected && ban.effect.1 == .prohibition do
-    throw ConditionError.incompatibleEffects
-  let scope := if evidence.hasUniqueMeaning base.effect.2 && evidence.hasUniqueMeaning ban.effect.2 then
-      ((evidence.answer key [(⟨"role.interest"⟩, base.effect.2),
-        (⟨"role.prohibited-action"⟩, ban.effect.2),
-        (⟨"role.holder-category"⟩, category)]).map FactStatus.ofBool).getD .undetermined
-    else FactStatus.undetermined
-  let identity :=
-    ((evidence.classificationAt holder (.category Objects.RelationClaims.identitySystem category)).map
-      FactStatus.ofBool).getD .undetermined
-  let observed := fun event roles action =>
-    ((evidence.answer action ((⟨"role.holder"⟩, holder) :: (⟨"role.event"⟩, event) :: roles)).map
-      FactStatus.ofBool).getD .undetermined
-  return (base.conclusion (scope, identity)).map fun interest =>
-    (holder, interest, ban.effect, fun event =>
-      let read := fun action org => match org with
-        | .category system kind => observed event
-            [(⟨"role.authoritySystem"⟩, system), (⟨"role.authority"⟩, kind)] action
-        | .object id => observed event [(⟨"role.authorityObject"⟩, id)] action
-        | .unidentified => .undetermined
-      let result := source.queryRule model field
-        (scope.and (identity.and (observed event [] ban.effect.2))) read
-        (evidence := actorEvidence) (agreement := none)
-      (result.toOption.map (·.status)).getD .undetermined)
-
 /-- Read a complete pair by the keys that bind its two facts to the rule.
 Source order can vary; missing, unrelated or duplicate keys leave the
 assessment unknown. -/
@@ -892,37 +858,42 @@ def Observation.forMembers [Observation Args Reader]
     let (key, args) := bind member
     (key, scope.and (Observation.read args evidence))
 
-/-- Adapt resolved observations to the generated rule input. Positional
-legacy consumers respect the source order; a source-addressed rule uses the
-actual occurrence identities and has no fixed number of inputs. -/
+/-- Adapt resolved observations to the generated rule input with the actual
+source binding. Positional fields consume the actual source order. An
+occurrence-addressed tail has no fixed arity, and an object-addressed tail
+resolves each remaining occurrence through the same source object map. -/
 class ObservedConditionInput (Input : Type) where
-  fromObservations : List (Lean.Name × FactStatus) → Option Input
+  fromObservations {Component : Type u} : ClauseTree Component →
+    List (Lean.Name × FactStatus) → Option Input
 
 instance : ObservedConditionInput FactStatus where
-  fromObservations
+  fromObservations _
     | [(_, status)] => some status
     | _ => none
 
 instance [ObservedConditionInput Rest] : ObservedConditionInput (FactStatus × Rest) where
-  fromObservations
-    | (_, status) :: rest => (status, ·) <$> ObservedConditionInput.fromObservations rest
+  fromObservations source
+    | (_, status) :: rest => (status, ·) <$> ObservedConditionInput.fromObservations source rest
     | [] => none
 
 instance : ObservedConditionInput (Lean.Name → FactStatus) where
-  fromObservations observations := do
+  fromObservations _ observations := do
     guard ((observations.map Prod.fst).eraseDups.length == observations.length)
     return fun name => (observations.lookup name).getD .undetermined
+
+instance : ObservedConditionInput (ObjectId → FactStatus) where
+  fromObservations source observations := source.objectObservationInput observations
 
 /-- Identity-addressed observations adapt to the generated typed input
 through exactly the source binding used by all other evidence providers. -/
 instance [ObservedConditionInput Rest] :
     ConditionEvidence (ObjectId → FactStatus) (FactStatus × Rest) where
   reader := (inferInstance : ConditionEvidence (ObjectId → FactStatus)).reader
-  input _ _ observations := ObservedConditionInput.fromObservations observations
+  input source _ observations := ObservedConditionInput.fromObservations source observations
 
 instance : ConditionEvidence (ObjectId → FactStatus) (Lean.Name → FactStatus) where
   reader := (inferInstance : ConditionEvidence (ObjectId → FactStatus)).reader
-  input _ _ observations := ObservedConditionInput.fromObservations observations
+  input source _ observations := ObservedConditionInput.fromObservations source observations
 
 /-- Independent case observations. A paired source qualification uses
 the related source operand, whereas a shared member qualification uses the
@@ -943,7 +914,7 @@ private def ConditionEvidence.forQualifiedMember [ObservedConditionInput Input]
       | [related] => return fun facts => (facts.paired.map (fun read => read object related)).getD .undetermined
       | _ => none
     else return fun facts => facts.perMember object member
-  input _ _ observations := ObservedConditionInput.fromObservations observations
+  input source _ observations := ObservedConditionInput.fromObservations source observations
 
 /-- The positions come from the shared native coordination resolver, and
 each member supplies its own object binding. The calling rule determines

@@ -127,13 +127,10 @@ private def ClauseTree.qualifiedPredicateReader? (tree : ClauseTree Component) (
   let frame ← tree.qualifiedPredicateAt? path object
   return fun facts => facts.observe frame
 
-instance : ConditionEvidence QualifiedPredicateEvidence (ObjectId → FactStatus) where
-  reader source _ key := source.qualifiedPredicateReader? key
-  input source _ observations := source.objectObservationInput observations
-
 instance [ObservedConditionInput Input] : ConditionEvidence QualifiedPredicateEvidence Input where
-  reader := (inferInstance : ConditionEvidence QualifiedPredicateEvidence (ObjectId → FactStatus)).reader
-  input _ _ observations := ObservedConditionInput.fromObservations observations
+  reader source _ key := source.qualifiedPredicateReader? key
+  input source _ observations := ObservedConditionInput.fromObservations source observations
+
 
 /-- Read the actual nominal argument of a local oblique constituent. -/
 private def ClauseTree.obliqueArgument? (node : ClauseTree Component) :
@@ -393,7 +390,7 @@ instance [ObservedConditionInput Input] : ConditionEvidence.{u} ActivityRangeEvi
       let members ← ClauseTree.nominalMembers? target
       return fun facts => FactStatus.ofBool (object == facts.action && members.contains facts.target)
     else none
-  input _ _ observations := ObservedConditionInput.fromObservations observations
+  input source _ observations := ObservedConditionInput.fromObservations source observations
 
 /-- When every source condition names an object, the generated rule is
 identity-addressed. Preserve the same observed statuses through that input

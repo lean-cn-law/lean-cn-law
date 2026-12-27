@@ -30,7 +30,7 @@ and any referential constraint are all resolved from the selected source. -/
 structure ScopedQualifiedMemberCase where
   scope : FactStatus
   holder : QualifiedNominalEvidence
-  temporal : Option TemporalNominalMemberEvidence := none
+  temporal : Option (SourceTemporalNominalPremise → Option TemporalNominalMemberEvidence) := none
   memberRole : UD.DepRel
   qualifierRole : UD.DepRel
   referent : SourceNominalQualification → Option ObjectId
@@ -100,16 +100,12 @@ private def ScopedQualifiedMemberCase.report (facts : ScopedQualifiedMemberCase)
         throw .invalidScope
   return ⟨modality,content,edge,owner,due.and qualification,facts.observe modality content edge actual⟩
 
-private def ScopedQualifiedMemberCase.assess (facts : ScopedQualifiedMemberCase)
-    (tree : ClauseTree Component) (actual : SourcePredicateFrame) :
+/-- One report projection for both an independently scoped predicate
+and a source-derived rule whose actual conditions have already been
+validated. Actual modality and attachment geometry are identical. -/
+private def ScopedQualifiedMemberCase.reports (facts : ScopedQualifiedMemberCase)
+    (normative : SourceNormativeFrame) (due : FactStatus) :
     Except ConditionError (FactStatus × List ScopedQualifiedMemberReport) := do
-  let some (holder, facets) := tree.unconditionedNativeHolder? actual | throw .invalidScope
-  let some normative := tree.normativeFrameFrom? actual | throw .invalidScope
-  let temporal ← match normative.temporalPremises, facts.temporal with
-    | [], none => pure FactStatus.established
-    | [premise], some evidence => pure (evidence.status premise)
-    | _, _ => throw .invalidScope
-  let due := (facts.scope.and (facts.holder.observeQualified holder facets)).and temporal
   let mut reports := []
   for position in normative.positions do
     for content in position.contents do
@@ -121,13 +117,50 @@ private def ScopedQualifiedMemberCase.assess (facts : ScopedQualifiedMemberCase)
         let edges := nominal.directQualifications.filter (·.role == facts.qualifierRole)
         if edges.isEmpty then throw .invalidScope
         for edge in edges do
-          reports := reports ++ [← facts.report actual position.modality content nominal edge due]
+          reports := reports ++ [← facts.report normative.governing position.modality content nominal edge due]
   return (due, reports)
+
+private def ScopedQualifiedMemberCase.assess (facts : ScopedQualifiedMemberCase)
+    (tree : ClauseTree Component) (actual : SourcePredicateFrame) :
+    Except ConditionError (FactStatus × List ScopedQualifiedMemberReport) := do
+  let some (holder, facets) := tree.unconditionedNativeHolder? actual | throw .invalidScope
+  let some normative := tree.normativeFrameFrom? actual | throw .invalidScope
+  let temporal ← match normative.temporalPremises, facts.temporal with
+    | [], none => pure FactStatus.established
+    | [], some _ => throw .invalidScope
+    | _ :: _, none => throw .invalidScope
+    | premises, some evidence =>
+      pure (FactStatus.all (premises.map fun premise =>
+        (evidence premise).map (·.status premise) |>.getD .undetermined))
+  let due := (facts.scope.and (facts.holder.observeQualified holder facets)).and temporal
+  facts.reports normative due
 
 instance : SourceQueryEvaluation SourcePredicateFrame ScopedQualifiedMemberCase
     (Except ConditionError (FactStatus × List ScopedQualifiedMemberReport)) where
   localOccurrence := true
   evaluate query facts := do
     facts.assess query.tree (← query.validatedPredicateFrame)
+
+/-- Read each actual coordinated normative predicate through the same
+qualified-member evaluator; every branch keeps its own scope and evidence. -/
+instance : SourceQueryEvaluation (List SourcePredicateFrame) ScopedQualifiedMemberCase
+    (Except ConditionError (List (FactStatus × List ScopedQualifiedMemberReport))) where
+  localOccurrence := true
+  evaluate query facts := do
+    let frames ← query.validatedPredicateFrames
+    frames.mapM (facts.assess query.tree)
+
+/-- A condition-bearing generated rule uses the existing condition
+compiler to establish the common due status. Qualified members then use
+exactly the same report projection as a native unconditioned predicate. -/
+instance [ConditionEvidence.{u} QualifiedNominalEvidence Input] :
+    SourceQueryEvaluation.{u}
+      (RulePair.Rule (FactStatus × Input) SourceNormativeFrame FactStatus) ScopedQualifiedMemberCase
+      (Except ConditionError (FactStatus × List ScopedQualifiedMemberReport)) where
+  localOccurrence := true
+  evaluate query facts := do
+    unless facts.temporal.isNone do throw .invalidScope
+    let (due, normative) ← query.validatedNormativeFrame facts.scope facts.holder
+    facts.reports normative due
 
 end CnLaw.Syntax

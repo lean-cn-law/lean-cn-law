@@ -1,3 +1,5 @@
+import CnLaw.Kernel.Syntax.Query.Quantifiers
+import CnLaw.Kernel.Syntax.Query.SourceQueries.BranchEvents
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
@@ -22,126 +24,90 @@ formalized_article article93
   source 93
   where
   | S leadership source "1"  -- AI 层级原文：句子｜中华人民共和国中央军事委员会领导全国武装力量。
-    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国中央军事委员会
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜中华人民共和国中央军事委员会
       | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "限定本条规定的国家机关。" }
       | PROPN "中央军事委员会" export_term commissionTerm =>
           model commission := powers.militaryChairInstitution =>
             { explanation := "沿用第六十二条选举军委主席所指的机关，区别于主席本人。" }
-    | VERB  -- AI 层级原文：动词短语｜领导全国武装力量
+    | VERB as mandate model mandateKind : NKind := .power  -- AI 层级原文：动词短语｜领导全国武装力量
       | VERB "领导" =>
           model lead : ObjectId := ⟨"action.lead.armed-forces"⟩ =>
             { explanation := "机关的领导职能，不据此确认具体命令合法或已经实施。" }
-      | NOUN  -- AI 层级原文：名词短语｜全国武装力量
+      | NOUN .obj  -- AI 层级原文：名词短语｜全国武装力量
         | NOUN "全国" .nmod => model nationwide := leadership.country => { explanation := "限定武装力量的国家范围。" }
         | NOUN "武装力量" =>
             use_term complianceDuty.armedForcesTerm as forces =>
               { explanation := "武装力量整体，与某次行动的执行人分开。" }
-      , { formalization := fun node =>
-            model mandate : (NKind × ObjectId × ObjectId × ObjectId × ObjectId) :=
-              (.power, leadership.commission, leadership.lead, leadership.nationwide, leadership.forces) =>
-            model occurrenceAt :=
-              (fun (facts : CnLaw.Syntax.RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) event =>
-                match leadership.mandate with
-                | (_, commission, lead, nationwide, forces) =>
-                  facts.answer lead [(⟨"role.actor"⟩, commission),
-                    (⟨"role.event"⟩, event), (⟨"role.target"⟩, forces),
-                    (⟨"role.country"⟩, nationwide)]) => node }
     | PUNCT "。"
   | S composition source "2"  -- AI 层级原文：句子｜中央军事委员会由下列人员组成：主席，副主席若干人，委员若干人。
-    | PROPN "中央军事委员会" =>
+    | PROPN "中央军事委员会" .nsubj =>
         use_term leadership.commissionTerm as commission =>
           { explanation := "本款列本机关的组成职务。" }
-    | VERB  -- AI 层级原文：动词短语｜由下列人员组成：主席，副主席若干人，委员若干人
+    | VERB as seatsFrame  -- AI 层级原文：动词短语｜由下列人员组成：主席，副主席若干人，委员若干人
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由下列人员
-        | ADP "由", { explanation := "引出组成成员。", value := .term composition.slots }
+        | ADP "由", { explanation := "引出组成成员。" }
         | NOUN  -- AI 层级原文：名词短语｜下列人员
-          | DET "下列", { explanation := "统领冒号以下全部三项。", value := .term composition.slots }
-          | NOUN "人员", { explanation := "按职务列出，不确定具体任职人。", value := .term composition.slots }
+          | DET "下列", { explanation := "统领冒号以下全部三项。" }
+          | NOUN "人员", { explanation := "按职务列出，不确定具体任职人。" }
       | VERB "组成" =>
           model compose : ObjectId := ⟨"relation.office-composition"⟩ =>
             { explanation := "把列出的职务与本机关相联系。" }
       | PUNCT "："
-      | NOUN as slots  -- AI 层级原文：名词短语｜主席，副主席若干人，委员若干人
+      | NOUN .obj  -- AI 层级原文：名词短语｜主席，副主席若干人，委员若干人
         | NOUN "主席" =>
-            model chairSeat : (ObjectId × ObjectId) :=
-              (powers.militaryChairBinding, ⟨"scope.office.listed"⟩) =>
+            model chairSeat : ObjectId := powers.militaryChairBinding =>
               { explanation := "主席单列，未附若干人。" }
         | PUNCT "，"
         | NOUN .conj  -- AI 层级原文：名词短语｜副主席若干人
           | NOUN "副主席" =>
-              model viceSeat : (ObjectId × ObjectId) :=
-                (⟨"cn.office.militaryViceChair"⟩, ⟨"scope.office.unspecifiedNumber"⟩) =>
+              model viceSeat : ObjectId := ⟨"cn.office.militaryViceChair"⟩ =>
                 { explanation := "军委副主席，区别于国家副主席。" }
-          | NUM "若干", { explanation := "未指定确数。", value := .term composition.viceSeat.2 }
-          | NOUN "人", { explanation := "人数只限定副主席。", value := .term composition.viceSeat.2 }
+          | NUM "若干" .nummod => model viceCount : ObjectId := ⟨"scope.office.unspecifiedNumber"⟩ => { explanation := "未指定确数。" }
+          | NOUN "人" .clf, { explanation := "人数只限定副主席。" }
         | PUNCT "，"
         | NOUN .conj  -- AI 层级原文：名词短语｜委员若干人
           | NOUN "委员" =>
-              model memberSeat : (ObjectId × ObjectId) :=
-                (⟨"cn.office.militaryCommissioner"⟩, composition.viceSeat.2) =>
+              model memberSeat : ObjectId := ⟨"cn.office.militaryCommissioner"⟩ =>
                 { explanation := "只指委员，不是第六十二条除主席外的全部组成人员。" }
-          | NUM "若干", { explanation := "委员人数另定，不必等于副主席人数。", value := .term composition.memberSeat.2 }
-          | NOUN "人", { explanation := "人数只限定委员。", value := .term composition.memberSeat.2 }
-      , { formalization := fun node =>
-            model rule :=
-              (composition.commission, composition.compose, composition.slots) =>
-            model seatScope :=
-              (fun body office => if body == composition.commission then
-                composition.slots.lookup office else none) => node }
+          | NUM "若干" .nummod => model memberCount := composition.viceCount => { explanation := "委员人数另定，不必等于副主席人数。" }
+          | NOUN "人" .clf, { explanation := "人数只限定委员。" }
     | PUNCT "。"
   | S responsibility source "3"  -- AI 层级原文：句子｜中央军事委员会实行主席负责制。
-    | PROPN "中央军事委员会" =>
+    | PROPN "中央军事委员会" .nsubj =>
         use_term leadership.commissionTerm as commission =>
           { explanation := "主席负责制适用于军委。" }
-    | VERB  -- AI 层级原文：动词短语｜实行主席负责制
+    | VERB as responsibilityFrame  -- AI 层级原文：动词短语｜实行主席负责制
       | VERB "实行" =>
           model practice : ObjectId := ⟨"action.apply.responsibility-system"⟩ =>
             { explanation := "实行本款指明的负责制度。" }
-      | NOUN  -- AI 层级原文：名词短语｜主席负责制
-        | NOUN "主席" => model head := composition.chairSeat.1 => { explanation := "沿用第二款的军委主席职务。" }
+      | NOUN .obj  -- AI 层级原文：名词短语｜主席负责制
+        | NOUN "主席" .nmod => model head := composition.chairSeat => { explanation := "沿用第二款的军委主席职务。" }
         | NOUN "负责制" =>
             model system : ObjectId := ⟨"institution.chair-responsibility"⟩ =>
               { explanation := "本款未列明主席向谁负责。" }
-      , { formalization := fun node =>
-            model rule : (ObjectId × ObjectId × ObjectId × ObjectId) :=
-              (responsibility.commission, responsibility.practice, responsibility.head, responsibility.system) =>
-            model responsibleHere := (fun body office =>
-              body == responsibility.commission && office == responsibility.head) => node }
     | PUNCT "。"
-  | S duration source "4"  -- AI 层级原文：句子｜中央军事委员会每届任期同全国人民代表大会每届任期相同。
-    | NOUN  -- AI 层级原文：名词短语｜中央军事委员会每届任期
-      | PROPN "中央军事委员会" =>
-          use_term leadership.commissionTerm as commission =>
-            { explanation := "指第一款规定的中央军事委员会。" }
-      | NOUN  -- AI 层级原文：名词短语｜每届任期
-        | DET "每届" =>
-            model everyCommissionTerm := termLength.eachTerm =>
-              { explanation := "逐届适用。" }
-        | NOUN "任期" => use_term termLength.tenureTerm as commissionTerm => { explanation := "同第六十条的任期概念。" }
-    | VERB  -- AI 层级原文：动词短语｜同全国人民代表大会每届任期相同
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜同全国人民代表大会每届任期
-        | ADP "同", { explanation := "引出任期比较的对象。", value := .term duration.legislature }
-        | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会每届任期
-          | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as legislature =>
+  | S duration source "4" ({ conclusion := "两个实际任期的比较。", scopeNote := "每届任期逐届比较。", value := some comparison })  -- AI 层级原文：句子｜中央军事委员会每届任期同全国人民代表大会每届任期相同。
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜中央军事委员会每届任期
+      | PROPN "中央军事委员会" .nmod => use_term leadership.commissionTerm as commission =>
+          { explanation := "实际任期所属机关。" }
+      | DET "每届" .det =>
+          model everyCommissionTerm := termLength.eachTerm =>
+            { explanation := "逐届适用。" }
+      | NOUN "任期" => use_term termLength.tenureTerm as commissionTerm => { explanation := "同第六十条的任期概念。" }
+    | VERB as comparison  -- AI 层级原文：动词短语｜同全国人民代表大会每届任期相同
+      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜同全国人民代表大会每届任期
+        | ADP "同", { explanation := "引出任期比较对象。" }
+        | NOUN .obl  -- AI 层级原文：名词短语｜全国人民代表大会每届任期
+          | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as legislature =>
               { explanation := "沿用第二条的全国人民代表大会。" }
-          | NOUN  -- AI 层级原文：名词短语｜每届任期
-            | DET "每届" =>
-                model everyLegislativeTerm := termLength.eachTerm =>
-                  { explanation := "逐届适用。" }
-            | NOUN "任期" =>
-                use_term termLength.tenureTerm as legislativeTerm =>
-                  { explanation := "同第六十条的任期概念。" }
+          | DET "每届" .det =>
+              model everyLegislativeTerm := termLength.eachTerm =>
+                { explanation := "逐届适用。" }
+          | NOUN "任期" => use_term termLength.tenureTerm as legislativeTerm => { explanation := "同第六十条的任期概念。" }
       | ADJ "相同" =>
-          model equality := NumericComparison.eq.test =>
-            { explanation := "两机关每届任期相同。" }
-      , { formalization := fun node =>
-          model rule :
-            ((ObjectId × CnLaw.LegalModel.ScopeQuantifier × ObjectId) ×
-              (CnLaw.Objects.ObjectRef × CnLaw.LegalModel.ScopeQuantifier × ObjectId)) :=
-            ((duration.commission, duration.everyCommissionTerm, duration.commissionTerm),
-              (duration.legislature, duration.everyLegislativeTerm, duration.legislativeTerm)) =>
-          model sameDuration := duration.equality => node }
+          model equality := (NumericComparison.eq : NumericComparison true true) =>
+            { explanation := "比较两个实际机关任期，不规定同日起止。" }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.MilitaryCommission
@@ -177,8 +143,14 @@ private def cmc93 : ObjectId := ⟨"cn-cmc"⟩
 private def chair93 : ObjectId := ⟨"cn.office.militaryChair"⟩
 private def vice93 : ObjectId := ⟨"cn.office.militaryViceChair"⟩
 private def member93 : ObjectId := ⟨"cn.office.militaryCommissioner"⟩
-#guard leadership.mandate ==
-  (.power, cmc93, ⟨"action.lead.armed-forces"⟩, stateNature.subject, complianceDuty.armedForces)
+#guard leadership.mandateKind == .power
+#guard
+  let frame := leadership.mandate
+  frame.predicate == some leadership.lead && frame.membersAt? .nsubj == some [cmc93] &&
+    frame.membersAt? .obj == some [complianceDuty.armedForces] &&
+    (frame.argumentAt? .obj).any (fun arg =>
+      arg.nominalStructure.any (fun member =>
+        (member.ownerAlong? [.nmod]).any (·.value == some stateNature.subject)))
 #guard
   let reading := leadership.model.reading
   let event : ObjectId := ⟨"test.order"⟩
@@ -189,8 +161,12 @@ private def member93 : ObjectId := ⟨"cn.office.militaryCommissioner"⟩
        (⟨"role.target"⟩, target), (⟨"role.country"⟩, stateNature.subject)]
     ⟨fun role => roles.lookup role,
       ⟨event, [], [⟨event, leadership.lead, answer, ⟨fun t => t == 20201201⟩, .recorded reading.source⟩]⟩⟩
-  let query := fun day records =>
-    leadership.occurrenceAt ⟨day, [⟨leadership.lead, [reading], []⟩], records, fun _ _ => true⟩
+  let query := fun day records occurrence =>
+    leadership.mandate.query.evaluate ({
+      evidence := ⟨day, [⟨leadership.lead, [reading], []⟩], records, fun _ _ => true⟩
+      sourceRoles := [⟨⟨"role.actor"⟩,[.subject],.identity⟩,⟨⟨"role.target"⟩,[.argument .obj],.identity⟩,
+        ⟨⟨"role.country"⟩,[.argument .obj [.nmod]],.identity⟩]
+      observedRoles := [(⟨"role.event"⟩,occurrence)] } : PredicateEventCase Nat)
   let positive := observe cmc93 complianceDuty.armedForces true
   query 20201201 [] event == none &&
     query 20201201 [positive] event == some true &&
@@ -199,27 +175,84 @@ private def member93 : ObjectId := ⟨"cn.office.militaryCommissioner"⟩
     query 20201202 [positive] event == none &&
     query 20201201 [observe complianceDuty.armedForces cmc93 true] event == none
 
-#guard composition.slots.map Prod.fst == [chair93, vice93, member93]
-#guard composition.seatScope cmc93 chair93 == some ⟨"scope.office.listed"⟩
-#guard [vice93, member93].all fun role =>
-  composition.seatScope cmc93 role == some ⟨"scope.office.unspecifiedNumber"⟩
-#guard composition.seatScope cmc93 powers.militaryMemberBinding == none
-#guard composition.seatScope ⟨"cn-state-council"⟩ chair93 == none
-#guard responsibility.responsibleHere cmc93 chair93 &&
-  !responsibility.responsibleHere cmc93 vice93 &&
-  !responsibility.responsibleHere ⟨"cn-state-council"⟩ chair93
--- The operation and its two endpoints must share a dated reading.
+#guard
+  let frame := composition.seatsFrame
+  frame.membersAt? .nsubj == some [cmc93] &&
+    frame.membersAt? .obj == some [chair93,vice93,member93] &&
+    (frame.argumentAt? .obj).any (fun arg =>
+      match arg.nominalStructure with
+      | [chair,vice,ordinary] =>
+          chair.attachments.isEmpty &&
+          (vice.ownerAlong? [.nummod]).any (·.value == some composition.viceCount) &&
+          (ordinary.ownerAlong? [.nummod]).any (·.value == some composition.memberCount) &&
+          (vice.ownerAlong? [.nummod]).map (·.source) != (ordinary.ownerAlong? [.nummod]).map (·.source)
+      | _ => false) &&
+    !(frame.membersAt? .obj).any (·.contains powers.militaryMemberBinding) &&
+    !(frame.membersAt? .nsubj).any (·.contains ⟨"cn-state-council"⟩)
+
+#guard
+  let frame := responsibility.responsibilityFrame
+  let applicable := fun body office =>
+    frame.membersAt? .nsubj == some [body] &&
+      (frame.argumentAt? .obj).any (fun arg =>
+        arg.nominalStructure.any (fun member =>
+          (member.ownerAlong? [.nmod]).any (·.value == some office)))
+  applicable cmc93 chair93 && !applicable cmc93 vice93 &&
+    !applicable ⟨"cn-state-council"⟩ chair93
+-- The operation and its two actual endpoints share one dated reading.
 #guard Id.run do
   let some binding := duration.retainedBinding .amended2004 | return false
   let rel := binding.asRelation article93.sourceWindow TemporalValidity.dateClock ObjectId
   let active := rel.history.attributesAt (fun _ _ => true) binding.view.key
   let [row] := active 20040314 | return false
+  let some comparison := row.value.measureComparison? | return false
   return (active 20040313).isEmpty && (active 20180311).isEmpty &&
-    row.value.rule == duration.rule &&
-    row.value.sameDuration 5 5 && !row.value.sameDuration 5 6 && !row.value.sameDuration 6 5
+    comparison.first.owner.reference? == some (.object ⟨"cn-cmc"⟩) &&
+    comparison.second.owner.reference? == some (.object ⟨"cn-npc"⟩) &&
+    comparison.first.quantifier.value == .universal && comparison.second.quantifier.value == .universal &&
+    comparison.first.quantity.value == some ⟨"cn.constitution.art60.tenure"⟩ &&
+    comparison.second.quantity.value == some ⟨"cn.constitution.art60.tenure"⟩ &&
+    comparison.operation.value.test 5 5 && comparison.operation.value.test 6 6 &&
+    !comparison.operation.value.test 5 6 && !comparison.operation.value.test 6 5
 
-#guard duration.rule ==
-  ((cmc93, .universal, ⟨"cn.constitution.art60.tenure"⟩),
-   (powerOrgans.npc, .universal, ⟨"cn.constitution.art60.tenure"⟩))
-#guard duration.sameDuration 5 5 && !duration.sameDuration 4 5
+open CnLaw.Semantics.Constitution.CongressTerm
+
+private def durationCase (e : CnLaw.Semantics.Constitution.Edition) (body : ObjectRef)
+    (years : Nat) : QualifiedMeasureComparisonCase where
+  firstOwner := body
+  sources := article60.nativeSourcesAt e
+  qualifierRole := none
+  qualification :=
+    { candidate := ⟨"cn-cmc"⟩
+      member := fun _ _ => .undetermined
+      modifier := fun _ _ _ => .undetermined
+      predicate := fun _ _ _ => .undetermined }
+  magnitude := years
+  unit := .calendarYear
+
+#guard
+  let dates := [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,
+    .amended1999,.amended2004,.amended2018]
+  dates.all fun e => (duration.comparison.queryAt e).any (fun query =>
+    (durationCase e (.object ⟨"cn-cmc"⟩) 5).evaluate query == some true &&
+    (durationCase e (.object ⟨"cn-cmc"⟩) 6).evaluate query == some false &&
+    (durationCase e (.object ⟨"another.organ"⟩) 5).evaluate query == none)
+
+#guard Id.run do
+  let some query := duration.comparison.queryAt .amended2018 | return false
+  let facts := durationCase .amended2018 (.object ⟨"cn-cmc"⟩) 5
+  let first :: second :: _ := facts.sources | return false
+  let wrong := { first with reading := second.reading }
+  let malformed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := first.tree.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.payloads.any (fun payload => match payload.meaning with
+      | some (.quantityMagnitude _) => true
+      | _ => false) then node.withDependency .nmod else node
+  let bad := { first with tree := malformed }
+  return ({ facts with sources := facts.sources ++ facts.sources }).evaluate query == none &&
+    ({ facts with sources := [wrong] ++ facts.sources.tail }).evaluate query == none &&
+    ({ facts with sources := [bad] ++ facts.sources.tail }).evaluate query == none &&
+    ({ facts with sources := article60.nativeSourcesAt .enacted1982 }).evaluate query == none &&
+    ({ facts with unit := .calendarMonth }).evaluate query == none
+
 CNLAW-END-TESTS -/

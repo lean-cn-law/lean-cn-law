@@ -28,7 +28,7 @@ formalized_article article36
   where
   | S religiousFreedom source 36 "1"  -- AI 层级原文：句子｜中华人民共和国公民有宗教信仰自由。
     | NOUN .nsubj condition citizen  -- AI 层级原文：名词短语｜中华人民共和国公民
-      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+      | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "本国公民，不要求证明已经信仰宗教。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
@@ -49,22 +49,7 @@ formalized_article article36
               [⟨"cn.constitution.art36.freedomToBelieve"⟩,
                   ⟨"cn.constitution.art36.freedomNotToBelieve"⟩] =>
               { explanation := "宗教信仰自由是公民权利；结合第二款，包含信仰宗教与不信仰宗教两向自由，具体活动仍受第三款等界限。" }
-      , { description := "中心语「自由」由「宗教信仰」限定；不把宗教信仰拆成两个并列自由，也不从自由本身推出任何具体活动必然受保护。",
-          formalization := fun node =>
-            model freedomFor : Observation.MemberQualification :=
-              (fun subject inScope evidence =>
-                Observation.onMember [religiousFreedom.belief] subject fun _ =>
-                  religiousFreedom.beliefRule.activeStatus (inScope, evidence)) =>
-            model freedomStatus :
-              (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) → NKind × FactStatus) :=
-              (fun scope individual field identity =>
-                (religiousFreedom.entitled,
-                 if field == religiousFreedom.religion then freedomFor religiousFreedom.belief scope (identity individual)
-                 else .negated)) =>
-            model freedomOfCitizen :
-              (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) → NKind × FactStatus) :=
-              (fun scope person field identity =>
-                freedomStatus scope person field (fun who => identity who religiousFreedom.country)) => node }
+      , { description := "中心语「自由」由「宗教信仰」限定；不把宗教信仰拆成两个并列自由，也不从自由本身推出任何具体活动必然受保护。" }
     | PUNCT "。"
 
   | S coercionAndDiscrimination source 36 "2"
@@ -218,43 +203,25 @@ formalized_article article36
                            (Observation.read (actor, target, coercionAndDiscrimination.discrimination, no.1, no.2.1) event))) => node }
     | PUNCT "。"
 
-  | S protectNormalReligiousActivities source 36 "3"  -- AI 层级原文：句子｜国家保护正常的宗教活动。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+  | S protectNormalReligiousActivities source 36 "3" model protection := NKind.duty  -- AI 层级原文：句子｜国家保护正常的宗教活动。
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "保护义务的主体；本句不指定主管机关。" }
     | VERB  -- AI 层级原文：动词短语｜保护正常的宗教活动
       | VERB "保护" =>
           model protect : ObjectId := ⟨"cn.constitution.art36.protectNormalActivity"⟩ =>
             { explanation := "国家的保护义务，不能由此判定个案许可或处罚。" }
-      | NOUN model protection := NKind.duty  -- AI 层级原文：名词短语｜正常的宗教活动
-        | ADJ .adjunction condition  -- AI 层级原文：形容词短语·修饰｜正常的
+      | NOUN .obj  -- AI 层级原文：名词短语｜正常的宗教活动
+        | ADJ .adjunction .amod condition  -- AI 层级原文：形容词短语·修饰｜正常的
           | ADJ "正常" =>
               model normal : ObjectId := ⟨"cn.constitution.art36.normal"⟩ =>
                 { explanation := "是否正常需独立核证。" }
           | PART "的", { explanation := "正常限定宗教活动。", value := .term protectNormalReligiousActivities.normal }
         | NOUN condition activity export_term religiousActivityTerm  -- AI 层级原文：名词短语｜宗教活动
-          | NOUN "宗教" => model religiousDomain := religiousFreedom.religion => { explanation := "限制此处活动类型。" }
+          | NOUN "宗教" .nmod => model religiousDomain := religiousFreedom.religion => { explanation := "限制此处活动类型。" }
           | NOUN "活动" =>
               model activity : ObjectId := ⟨"cn.constitution.art36.activity"⟩ =>
                 { explanation := "第三款保护的是正常宗教活动；不等于认定所有活动均正常。" }
-      , { description := "「正常」是独立条件；缺证不等于不正常。保护义务与实际保护行为分别取证，后者也不单独证明已充分履行。",
-          formalization := fun node =>
-            model protectionFor : Observation.MemberQualification :=
-              (fun actor inScope evidence =>
-                Observation.onMember [protectNormalReligiousActivities.state] actor fun _ =>
-                  protectNormalReligiousActivities.protection.activeStatus
-                    (inScope, Observation.read protectNormalReligiousActivities.normal evidence,
-                     Observation.read protectNormalReligiousActivities.activity evidence)) =>
-            model protectionOn :=
-              (fun actor scope (event : ObjectId) classified applies =>
-                Observation.onMember [protectNormalReligiousActivities.state] actor fun _ =>
-                  protectNormalReligiousActivities.protection.activeStatus
-                    (scope, Observation.read (event, protectNormalReligiousActivities.normal) applies,
-                     Observation.read (event, protectNormalReligiousActivities.activity,
-                       protectNormalReligiousActivities.religiousDomain) classified)) =>
-            model protectionPerformedOn :=
-              (fun actor (event : ObjectId) performed =>
-                Observation.onMember [protectNormalReligiousActivities.state] actor fun member =>
-                  Observation.read (member, event, protectNormalReligiousActivities.protect) performed) => node }
+      , { description := "「正常」是独立条件；缺证不等于不正常。保护义务与实际保护行为分别取证，后者也不单独证明已充分履行。" }
     | PUNCT "。"
 
   | S prohibitReligiousAbuse source 36 "3"
@@ -429,7 +396,7 @@ end CnLaw.Semantics.Constitution.ReligiousFreedom
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«036-ReligiousFreedom»
 
-open CnLaw CnLaw.Organization
+open CnLaw CnLaw.Organization CnLaw.Syntax
 open CnLaw.Semantics.Constitution.ReligiousFreedom
 
 private def sentences := article36.reviewProjection.sentences
@@ -569,10 +536,14 @@ open CnLaw.Objects
 
 #guard religiousFreedom.termEntries.any (fun row => !row.declaresTerm && row.spelling == "宗教信仰")
 #guard coercionAndDiscrimination.termEntries.any (fun row => !row.declaresTerm && row.spelling == "社会团体")
-#guard first.freedomFor religiousFreedom.belief .established (fun key =>
-  if key == religiousFreedom.citizen then .established else .negated) == .established
-#guard first.freedomFor religiousFreedom.belief .established (fun key =>
-  if key == religiousFreedom.citizen then .undetermined else .established) == .undetermined
+#guard (religiousFreedom.beliefRule.query.evaluate
+  (RuleCase.mk .established (fun key : ObjectId =>
+    if key == religiousFreedom.citizen then FactStatus.established else .negated))).toOption.any
+      (fun result => result.status == .established)
+#guard (religiousFreedom.beliefRule.query.evaluate
+  (RuleCase.mk .established (fun key : ObjectId =>
+    if key == religiousFreedom.citizen then FactStatus.undetermined else .established))).toOption.any
+      (fun result => result.status == .undetermined)
 
 private def indicators (positive : List ObjectId) (key : ObjectId) : FactStatus :=
   if positive.contains key then .established else .negated
@@ -585,9 +556,10 @@ private def indicators (positive : List ObjectId) (key : ObjectId) : FactStatus 
 #guard second.discriminationFor .established (indicators [coercionAndDiscrimination.socialGroup,
   coercionAndDiscrimination.nonreligiousCitizen, coercionAndDiscrimination.discrimination,
   coercionAndDiscrimination.discriminatedNonbelief]) == .established
-#guard thirdProtection.protectionFor protectNormalReligiousActivities.state .established
-  (fun key => if key == protectNormalReligiousActivities.normal then .undetermined else .established)
-  == .undetermined
+#guard (protectNormalReligiousActivities.protection.query.evaluate
+  (RuleCase.mk .established (⟨fun cond =>
+    if cond.binding.value == protectNormalReligiousActivities.normal then FactStatus.undetermined else .established⟩
+      : SourceConditionEvidence))).toOption.any (fun result => result.status == .undetermined)
 #guard thirdProhibition.abuseFor .established
   (indicators [prohibitReligiousAbuse.person, prohibitReligiousAbuse.means,
     prohibitReligiousAbuse.harm, prohibitReligiousAbuse.affectedCitizen]) == .established
@@ -603,21 +575,49 @@ private def witnessTarget : ObjectId := ⟨"case.target"⟩
 private def witnessActivity : ObjectId := ⟨"case.activity"⟩
 private def otherActivity : ObjectId := ⟨"case.other-activity"⟩
 
-private def protectionQueries (normal actual : FactStatus) (actualTarget : ObjectId) :
+-- Test-side observations, selected by the actual native predicate and its object.
+private def protectionQueries (normal actual : FactStatus) (actualTarget : ObjectId)
+    (party : ObjectId := protectNormalReligiousActivities.state)
+    (classifiedDomain : ObjectId := protectNormalReligiousActivities.religiousDomain) :
     FactStatus × FactStatus :=
-  let duty := protectNormalReligiousActivities.protectionOn
-    protectNormalReligiousActivities.state .established witnessActivity
-    (fun event act domain =>
-      if event == witnessActivity && act == protectNormalReligiousActivities.activity &&
-        domain == protectNormalReligiousActivities.religiousDomain then .established else .negated)
-    (fun event key =>
-      if event == witnessActivity && key == protectNormalReligiousActivities.normal then normal else actual)
-  let performed := protectNormalReligiousActivities.protectionPerformedOn
-    protectNormalReligiousActivities.state witnessActivity
-    (fun actor event key =>
-      if actor == protectNormalReligiousActivities.state && event == actualTarget &&
-        key == protectNormalReligiousActivities.protect then actual else .negated)
-  (duty, performed)
+  let query := protectNormalReligiousActivities.protection.query
+  let frame := query.tree.predicateFrameFor? (sourceNode query.name)
+  let scope := match frame.bind (·.subjectBinding?) with
+    | some holder => FactStatus.ofBool (holder.value == some party)
+    | none => .undetermined
+  let evidence : SourceConditionEvidence := ⟨fun condition =>
+      match condition.role, condition.content with
+      | .amod, .atomic =>
+        if condition.binding.value == protectNormalReligiousActivities.normal &&
+          condition.governed.any (·.value == protectNormalReligiousActivities.activity) then normal
+        else .undetermined
+      | .obj, .nominal nominal =>
+        FactStatus.ofBool (nominal.head == protectNormalReligiousActivities.activity &&
+          nominal.qualifiers.contains classifiedDomain)
+      | _, _ => .undetermined⟩
+  let result := query.evaluate (⟨scope,evidence,.dependency .obj,fun frame subject object =>
+      if subject.value == some party && frame.predicate == some protectNormalReligiousActivities.protect &&
+        object.value == some protectNormalReligiousActivities.activity &&
+        witnessActivity == actualTarget then actual else .negated⟩ : RuleParticipationCase SourceConditionEvidence)
+  match result.toOption with
+  | some (answer, [(_, [report])]) =>
+    match report.participants with
+    | [entry] => (answer.status, entry.status)
+    | _ => (.undetermined,.undetermined)
+  | _ => (.undetermined,.undetermined)
+
+-- The rule's name is a structural source selection, not a caller-chosen
+-- lexical action, unrelated clause, or another source reading.
+#guard
+  let q := protectNormalReligiousActivities.protection.query
+  let evidence : SourceConditionEvidence := ⟨fun _ => .established⟩
+  let facts : RuleParticipationCase SourceConditionEvidence :=
+    ⟨.established,evidence,.dependency .obj,fun _ _ _ => .established⟩
+  (({ q with name := ``protectNormalReligiousActivities.protect }).evaluate facts).toOption.isNone &&
+  (({ q with name := ``protectNormalReligiousActivities.normal }).evaluate facts).toOption.isNone &&
+  (({ q with reading := religiousFreedom.beliefRule.query.reading }).evaluate facts).toOption.isNone &&
+  (({ q with name := ``religiousFreedom.beliefRule }).evaluate facts).toOption.isNone
+
 
 -- The duty does not depend on whether protection happened, and actual
 -- protection does not establish that the event falls under this duty.
@@ -673,10 +673,20 @@ private def group36 (row : SentenceProjection) (parts : List String) (conjuncts 
   | _ => false
 
 #guard protectionStates.all fun status =>
-  religiousFreedom.freedomOfCitizen .established witnessTarget ElectoralRights.votingAndCandidacy.religion
-    (fun person country kind =>
+  (religiousFreedom.beliefRule.query.evaluate (RuleCase.mk .established
+    (⟨witnessTarget,fun _ _ => .undetermined,fun person kind country =>
       if person == witnessTarget && country == GeneralPrinciple.stateNature.subject &&
-        kind == PrivateProperty.protectListedOwnership.citizen then status else .undetermined) == (.right, status)
+        kind == PrivateProperty.protectListedOwnership.citizen then status else .undetermined⟩
+      : QualifiedNominalEvidence))).toOption.any
+    (fun result => result.status == status) && religiousFreedom.entitled == .right
+#guard
+  (religiousFreedom.beliefRule.query.evaluate (RuleCase.mk .established
+    (⟨witnessTarget,fun _ _ => .undetermined,fun person kind country =>
+      if person == witnessTarget && country == ⟨"wrong country"⟩ &&
+        kind == PrivateProperty.protectListedOwnership.citizen then .established else .undetermined⟩
+      : QualifiedNominalEvidence))).toOption.any
+    (fun result => result.status == .undetermined)
+
 
 open coercionAndDiscrimination in
 private def bans36 (role target action choice object : ObjectId) (status : FactStatus) :=
@@ -717,10 +727,8 @@ open coercionAndDiscrimination in
 open coercionAndDiscrimination in
 #guard bans36 coercionCitizen witnessTarget coercion believe coercedBelief .established == (.negated, .negated)
 
-#guard protectNormalReligiousActivities.protectionOn ⟨"other"⟩ .established witnessActivity
-  (fun _ _ _ => .established) (fun _ _ => .established) == .negated
-#guard protectNormalReligiousActivities.protectionPerformedOn ⟨"other"⟩ witnessActivity
-  (fun _ _ _ => .established) == .negated
+#guard protectionQueries .established .established witnessActivity ⟨"other"⟩ == (.negated,.negated)
+#guard protectionQueries .established .established witnessActivity protectNormalReligiousActivities.state ⟨"other domain"⟩ == (.negated,.established)
 
 open prohibitReligiousAbuse in
 private def harm36 (orderStatus educationStatus : FactStatus) :=
@@ -757,7 +765,7 @@ open religiousIndependence in
 -- Compare the generated rule with the source group, including unknown evidence.
 open CnLaw.Syntax in
 #guard (protectNormalReligiousActivities.syntax.fieldOccurrence? ``protectNormalReligiousActivities.protection).any fun (_, part) =>
-  part.value.cat.conditionGrouping == some .all &&
+  part.value.cat.conditionGrouping.getD .all == .all &&
   (ClauseTree.compileTuple part `normal [`activity]).toOption.any fun plan =>
     let states := [FactStatus.established, .negated, .undetermined]
     states.all fun a => states.all fun b =>

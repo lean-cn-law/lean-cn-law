@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Syntax.Query.Quantifiers
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«060-CongressTerm»
@@ -22,37 +23,27 @@ open CnLaw.Semantics.Constitution.StateCouncilOrganization (composition councilR
 formalized_article article87
   retained_from .enacted1982
   where
-  | S duration source 87 "1"  -- AI 层级原文：句子｜国务院每届任期同全国人民代表大会每届任期相同。
-    | NOUN  -- AI 层级原文：名词短语｜国务院每届任期
-      | PROPN "国务院" => use_term identity.cabinetTerm as cabinet => { explanation := "指第八十五条规定的国务院。" }
-      | NOUN  -- AI 层级原文：名词短语｜每届任期
-        | DET "每届" =>
-            model everyCabinetTerm := termLength.eachTerm =>
-              { explanation := "逐届适用。" }
-        | NOUN "任期" => use_term termLength.tenureTerm as cabinetTerm => { explanation := "同第六十条的任期概念。" }
-    | VERB  -- AI 层级原文：动词短语｜同全国人民代表大会每届任期相同
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜同全国人民代表大会每届任期
-        | ADP "同", { explanation := "引出任期比较的对象。", value := .term duration.legislature }
-        | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会每届任期
-          | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as legislature =>
+  | S duration source 87 "1" ({ conclusion := "两个实际任期的比较。", scopeNote := "每届任期逐届比较。", value := some comparison })  -- AI 层级原文：句子｜国务院每届任期同全国人民代表大会每届任期相同。
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜国务院每届任期
+      | PROPN "国务院" .nmod => use_term identity.cabinetTerm as cabinet =>
+          { explanation := "实际任期所属机关。" }
+      | DET "每届" .det =>
+          model everyCabinetTerm := termLength.eachTerm =>
+            { explanation := "逐届适用。" }
+      | NOUN "任期" => use_term termLength.tenureTerm as cabinetTerm => { explanation := "同第六十条的任期概念。" }
+    | VERB as comparison  -- AI 层级原文：动词短语｜同全国人民代表大会每届任期相同
+      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜同全国人民代表大会每届任期
+        | ADP "同", { explanation := "引出任期比较对象。" }
+        | NOUN .obl  -- AI 层级原文：名词短语｜全国人民代表大会每届任期
+          | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as legislature =>
               { explanation := "沿用第二条的全国人民代表大会。" }
-          | NOUN  -- AI 层级原文：名词短语｜每届任期
-            | DET "每届" =>
-                model everyLegislativeTerm := termLength.eachTerm =>
-                  { explanation := "逐届适用。" }
-            | NOUN "任期" =>
-                use_term termLength.tenureTerm as legislativeTerm =>
-                  { explanation := "同第六十条的任期概念。" }
+          | DET "每届" .det =>
+              model everyLegislativeTerm := termLength.eachTerm =>
+                { explanation := "逐届适用。" }
+          | NOUN "任期" => use_term termLength.tenureTerm as legislativeTerm => { explanation := "同第六十条的任期概念。" }
       | ADJ "相同" =>
-          model equality := NumericComparison.eq.test =>
-            { explanation := "两机关每届任期相同。" }
-      , { formalization := fun node =>
-          model rule :
-            ((ObjectId × CnLaw.LegalModel.ScopeQuantifier × ObjectId) ×
-              (CnLaw.Objects.ObjectRef × CnLaw.LegalModel.ScopeQuantifier × ObjectId)) :=
-            ((duration.cabinet, duration.everyCabinetTerm, duration.cabinetTerm),
-              (duration.legislature, duration.everyLegislativeTerm, duration.legislativeTerm)) =>
-          model sameDuration := duration.equality => node }
+          model equality := (NumericComparison.eq : NumericComparison true true) =>
+            { explanation := "比较两个实际机关任期，不规定同日起止。" }
     | PUNCT "。"
   | S limit source 87 "2"  -- AI 层级原文：句子｜总理、副总理、国务委员连续任职不得超过两届。
     | NOUN as offices  -- AI 层级原文：名词短语｜总理、副总理、国务委员
@@ -113,20 +104,62 @@ private def states : List FactStatus := [.established, .negated, .undetermined]
 
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.StateCouncilOrganization (composition)
--- The operation and its two endpoints must share a dated reading.
+-- The operation and its two actual endpoints share one dated reading.
 #guard Id.run do
   let some binding := duration.retainedBinding .amended2004 | return false
   let rel := binding.asRelation article87.sourceWindow TemporalValidity.dateClock ObjectId
   let active := rel.history.attributesAt (fun _ _ => true) binding.view.key
   let [row] := active 20040314 | return false
+  let some comparison := row.value.measureComparison? | return false
   return (active 20040313).isEmpty && (active 20180311).isEmpty &&
-    row.value.rule == duration.rule &&
-    row.value.sameDuration 5 5 && !row.value.sameDuration 5 6 && !row.value.sameDuration 6 5
+    comparison.first.owner.reference? == some (.object ⟨"cn-state-council"⟩) &&
+    comparison.second.owner.reference? == some (.object ⟨"cn-npc"⟩) &&
+    comparison.first.quantifier.value == .universal && comparison.second.quantifier.value == .universal &&
+    comparison.first.quantity.value == some ⟨"cn.constitution.art60.tenure"⟩ &&
+    comparison.second.quantity.value == some ⟨"cn.constitution.art60.tenure"⟩ &&
+    comparison.operation.value.test 5 5 && comparison.operation.value.test 6 6 &&
+    !comparison.operation.value.test 5 6 && !comparison.operation.value.test 6 5
 
-#guard duration.rule ==
-  ((⟨"cn-state-council"⟩, .universal, ⟨"cn.constitution.art60.tenure"⟩),
-    (powerOrgans.npc, .universal, ⟨"cn.constitution.art60.tenure"⟩))
-#guard duration.sameDuration 5 5 && duration.sameDuration 6 6 && !duration.sameDuration 5 6
+open CnLaw.Semantics.Constitution.CongressTerm
+
+private def durationCase (e : CnLaw.Semantics.Constitution.Edition) (body : ObjectRef)
+    (years : Nat) : QualifiedMeasureComparisonCase where
+  firstOwner := body
+  sources := article60.nativeSourcesAt e
+  qualifierRole := none
+  qualification :=
+    { candidate := ⟨"cn-state-council"⟩
+      member := fun _ _ => .undetermined
+      modifier := fun _ _ _ => .undetermined
+      predicate := fun _ _ _ => .undetermined }
+  magnitude := years
+  unit := .calendarYear
+
+#guard
+  let dates := [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,
+    .amended1999,.amended2004,.amended2018]
+  dates.all fun e => (duration.comparison.queryAt e).any (fun query =>
+    (durationCase e (.object ⟨"cn-state-council"⟩) 5).evaluate query == some true &&
+    (durationCase e (.object ⟨"cn-state-council"⟩) 6).evaluate query == some false &&
+    (durationCase e (.object ⟨"another.organ"⟩) 5).evaluate query == none)
+
+#guard Id.run do
+  let some query := duration.comparison.queryAt .amended2018 | return false
+  let facts := durationCase .amended2018 (.object ⟨"cn-state-council"⟩) 5
+  let first :: second :: _ := facts.sources | return false
+  let wrong := { first with reading := second.reading }
+  let malformed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := first.tree.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.payloads.any (fun payload => match payload.meaning with
+      | some (.quantityMagnitude _) => true
+      | _ => false) then node.withDependency .nmod else node
+  let bad := { first with tree := malformed }
+  return ({ facts with sources := facts.sources ++ facts.sources }).evaluate query == none &&
+    ({ facts with sources := [wrong] ++ facts.sources.tail }).evaluate query == none &&
+    ({ facts with sources := [bad] ++ facts.sources.tail }).evaluate query == none &&
+    ({ facts with sources := article60.nativeSourcesAt .enacted1982 }).evaluate query == none &&
+    ({ facts with unit := .calendarMonth }).evaluate query == none
+
 #guard limit.offices == [⟨⟨"cn.office.premier"⟩⟩, ⟨⟨"cn.office.vicePremier"⟩⟩, ⟨⟨"cn.office.stateCouncillor"⟩⟩]
 #guard limit.force == .prohibition
 #guard Id.run do

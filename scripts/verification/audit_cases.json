@@ -52,6 +52,8 @@
     {"file": "tests/fixtures/authoring/syntax/NativeTemporalQualifiedCases.lean", "tag": "native-temporal-qualified-cases", "replay": false},
     {"file": "tests/fixtures/authoring/syntax/NativeExactMeasures.lean", "tag": "native-exact-measures", "replay": false},
     {"file": "tests/fixtures/authoring/syntax/NativeQualifiedAlternatives.lean", "tag": "native-qualified-alternatives", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativePredicateEvents.lean", "tag": "native-predicate-events", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeMixedPredicateScope.lean", "tag": "native-mixed-predicate-scope", "replay": false},
     {"file": "tests/fixtures/authoring/editions/NativeRetainedQualifiedAlternatives.lean", "tag": "native-retained-qualified-alternatives", "replay": false},
     {"file": "tests/fixtures/authoring/syntax/RetainedConditions.lean", "tag": "retained-conditions", "replay": false},
     {"file": "tests/fixtures/authoring/syntax/SharedAdjunct.lean", "tag": "shared-adjunct", "replay": false},
