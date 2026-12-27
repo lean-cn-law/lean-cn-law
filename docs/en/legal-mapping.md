@@ -6375,21 +6375,37 @@ Check reciprocity under Article 26 and treaties and agreements under Article 27 
 
 ---
 
-## Jurisdiction and enforcement for mission administrative and technical staff and their families
+## When can administrative and technical staff of an embassy and their families invoke immunity from jurisdiction and execution?
 
-The [PRC Regulations on Diplomatic Privileges and Immunities](https://www.mfa.gov.cn/wjb_673085/zfxxgk_674865/zcfg/fl/200403/t20040304_9276664.shtml) were adopted, promulgated and effective on 5 September 1986. The [Lean model](../../CnLaw/Semantics/Constitutional/DiplomaticPrivileges/Immunity.lean) covers invocation of civil or administrative immunity and immunity from execution of judgments under the first sentence of Article 20(2). Facts may be established, negated or undetermined. The theorems use the namespace `CnLaw.Semantics.DiplomaticPrivileges`.
+The [PRC Regulations on Diplomatic Privileges and Immunities](https://www.mfa.gov.cn/wjb_673085/zfxxgk_674865/zcfg/fl/200403/t20040304_9276664.shtml) were adopted, promulgated and effective on 5 September 1986. The [Lean model](../../CnLaw/Semantics/Constitutional/DiplomaticPrivileges/Immunity.lean) tests civil and administrative jurisdiction and enforcement under the first sentence of Article 20(2). It checks family eligibility under Article 20(1) separately. Missing evidence can leave a claim undetermined.
+
+Module `CnLaw.Semantics.Constitutional.DiplomaticPrivileges.Immunity`, namespace `CnLaw.Semantics.DiplomaticPrivileges`.
 
 | Provisions | Public theorems | Rule and limits |
 |---|---|---|
-| 20(2) | `eligible_iff` | Staff qualify, as do spouses and minor children living with them. Each claimant must be neither a Chinese citizen nor a permanent resident in China. |
-| 25(3), 14(2) | `prohibited_iff`, `listed_iff` | Private-capacity succession proceedings form a separate exception. The other covers suits concerning professional or commercial activity in China for personal gain outside official duties. |
-| 15(1)–(2), 20(2) | `canInvoke_iff` | Only official acts can qualify. Express waiver by the sending government or a directly related counterclaim after initiating proceedings precludes invocation. |
-| 14(3), 15(3) | `executionImmune_iff`, `execution_unresolved` | In listed suits the exception requires that execution infringe neither person nor residence. Waiver of jurisdictional immunity does not waive execution immunity. For an eligible person in an unlisted suit, uncertainty about separate express waiver leaves the result open. |
+| 20(1) | `diplomatFamilyEligible_iff`, `diplomatFamilyEligible_negated_iff` | A diplomat’s spouse or minor child must live with the diplomat and must not be a Chinese citizen. The permanent residence restriction in paragraph 2 applies to a different group. |
+| 20(2) | `eligible_iff`, `eligible_negated_iff` | This covers administrative and technical staff of the embassy and their spouses and minor children living with them. Each claimant must be neither a Chinese citizen nor a permanent resident in China. |
+| 25(3), 14(2) | `prohibited_iff`, `prohibited_negated_iff`, `listed_iff`, `listed_negated_iff` | Private-capacity succession proceedings form a separate exception. The other covers suits concerning professional or commercial activity in China for personal gain outside official duties. |
+| 15(1)–(2), 20(2) | `canInvoke_iff`, `canInvoke_negated_iff` | Only official acts can qualify. Express waiver by the sending government or a directly related counterclaim after initiating proceedings precludes invocation. |
+| 14(3), 15(3) | `executionImmune_iff`, `executionImmune_negated_iff`, `execution_unresolved` | In listed suits the exception requires that execution infringe neither person nor residence. Waiver of jurisdictional immunity does not waive execution immunity. For an eligible person in an unlisted suit, uncertainty about separate express waiver leaves the result open. |
 | 20(2), 14, 15 | `private_unlisted_split` | For an eligible person, an unofficial act outside the listed suits precludes invocation of jurisdictional immunity while immunity from execution continues unless expressly waived separately. |
+| 14(2)–(3), 15(3), 20(2), 25(3) | `private_gain_split` | For an act outside official duties, the evidence of personal gain affects both the listed exception and immunity from execution. |
+
+### What follows when personal gain is uncertain?
+
+Assume an eligible claimant under Article 20(2). The suit concerns professional or commercial activity in China outside official duties. Private succession has been ruled out. The proposed execution infringes neither person nor residence, and there is no separate express waiver of immunity from execution. Under [Article 14](../../corpus/national/cn_02_011/articles/第014条.md) and [Article 25(3)](../../corpus/national/cn_02_011/articles/第025条.md), varying only the evidence of personal gain gives these results.
+
+| Personal gain | Listed exception applies | Can invoke jurisdictional immunity | Immune from execution |
+| --- | --- | --- | --- |
+| Established | Yes | No | No |
+| Unknown | Undetermined | No | Undetermined |
+| Ruled out | No | No | Yes |
+
+The official duty requirement in Article 20(2) alone precludes invoking immunity from jurisdiction here. Even if immunity from execution falls away, the lawfulness of the particular measure remains a separate question.
 
 **Review question**　Change the private lease in [screening record 76ab3bf5ec4e](../../reports/national_300_semantic_audit/all_screened.jsonl#L220) to private-capacity succession proceedings. If execution infringes neither person nor residence, execution immunity falls away. If it infringes the residence, immunity remains. Removing the residence condition in an isolated test broke both the general proof and the example.
 
-The screening label `constructiveLeave` awaits legal review. Review the scope of the proviso in Article 20 against Articles 31, 32 and 37 of the [Vienna Convention on Diplomatic Relations](https://www.mfa.gov.cn/web/wjb_673085/zfxxgk_674865/gknrlb/tywj/tyqk/200404/t20040408_7949263.shtml). The model leaves reciprocity, treaties, reservations and bilateral agreements under Articles 26–27 open. It does not decide other capacities, actual jurisdiction or lawfulness of execution. Independent Norm comparison is pending.
+The proviso in Article 20(2) lists immunity from civil and administrative jurisdiction but omits immunity from execution. The screening record classifies this omission as deliberate. That classification awaits legal review and does not establish legislative intent. Review the scope of the proviso in Article 20 against Articles 31, 32 and 37 of the [Vienna Convention on Diplomatic Relations](https://www.mfa.gov.cn/web/wjb_673085/zfxxgk_674865/gknrlb/tywj/tyqk/200404/t20040408_7949263.shtml). The model leaves reciprocity, treaties, reservations and bilateral agreements under Articles 26–27 open. It does not decide other capacities, actual jurisdiction or lawfulness of execution.
 
 ---
 
@@ -11210,6 +11226,26 @@ The guarantee on a domestic paper bill has already been validated under Articles
 | 52 | `reimbursement` checks payment by the guarantor and whether the target is the guaranteed party or its predecessor, within the holder's existing rights. | `recourse_iff`, `not_paid` |
 
 Two entries for one guarantor cannot establish liability among guarantors. A single guarantor can still be jointly and severally liable with the guaranteed party. Given lawful acquisition, no Article 49 exception and non-payment at maturity, an unverified demand leaves only the third output unresolved.
+
+---
+
+## Exact Gregorian entry for bill-right limitation periods under Negotiable Instruments Law Arts. 17, 18 and 107
+
+Module `CnLaw.Semantics.CivilCommercial.Bills.BillLimitationPeriodsExact`, namespace `CnLaw.Semantics.BillLimitationExactPeriod`.
+
+The Negotiable Instruments Law of the PRC (`cn_03_009`, amended and effective 2004-08-28) Art. 17 sets four items and five tiers of bill-right limitation periods: two years from maturity for the holder's rights against the drawer and acceptor, two years from issue for sight drafts and promissory notes, six months from issue for rights against a check drawer, six months from dishonor by non-acceptance or non-payment for recourse against prior parties, and three months from settlement or suit for re-recourse against prior parties. Art. 107 provides that calculation of all periods under the Law follows the General Principles of Civil Law rules on period calculation, with monthly periods ending on the corresponding day of the expiry month or the last day of that month when no corresponding day exists; those period-calculation rules are now succeeded by Civil Code Arts. 200–204. This module applies only period-calculation rules and does not mechanically apply the Civil Code Art. 188 general limitation period or Arts. 194–195 suspension and interruption. Art. 18 preserves a civil enrichment-restitution claim for a holder who loses the bill right by limitation expiry or defective particulars. This module leaves the legacy 730/180/90-day approximation interface of `CnLaw.Semantics.BillLimitationPeriods` untouched and adds a default-free exact calendar entry reusing the legacy right-category, limitation-status and restitution input/outcome types, with fail-closed behavior for missing facts, invalid dates and missing calendar coverage.
+
+| Authority | Input and calculation | Theorems |
+| --- | --- | --- |
+| Art. 17, Art. 107 | `billLimitationExactModel` selects the start-fact date by `BillLimitationExactFacts.category`, calls `billPeriodComputationModel` to compute the expiry date under exact Gregorian two-year, six-month or three-month periods plus statutory-holiday rollover, and decides not-yet-started, active-within-period or extinguished-by-limitation; the entry matches its definition, and the period-computation model matches the kernel `computePeriodEnd`. | `billLimitationExactModel_adapter`, `billPeriodComputationModel_adapter`, `billLimitationExactStartDate?_categories`, `billLimitationExactModel_sound` |
+| Art. 17, Art. 107 | Any provided invalid date returns `.unknown .invalidDate`; a missing relevant start fact or exercise date returns `.determined none`; exercise on the start day returns `.notYetStarted` without consulting the holiday calendar; any unknown period-calculation reason propagates unchanged. | `billLimitationExactModel_invalid_date`, `billLimitationExactModel_missing_start`, `billLimitationExactModel_missing_exercise`, `billLimitationExactModel_start_day_excluded`, `billLimitationExactModel_unknown_propagates`, `billLimitationExactModel_invalid_date_witness`, `billLimitationExactModel_missing_relevant_start_witness` |
+| Art. 17, Art. 107 | Divergence between legacy fixed-day approximation and calendar periods: `2024-03-05` plus 180 days is `2024-09-01`, while plus six months is `2024-09-05`; `2023-02-08` plus 90 days is `2023-05-09`, while plus three months is `2023-05-08`. All five right categories have divergence witnesses, and the two-year period crossing a leap year spans 731 days; six-month and three-month periods diverge in both directions. | `billLegacyFixedDayVsCalendarRequestedExamples`, `billLimitationExactModel_two_year_leap_divergence`, `billLimitationExactModel_six_month_divergence`, `billLimitationExactModel_three_month_requested_divergence`, `billLimitationExactModel_three_month_late_divergence` |
+| Art. 17, Art. 107 | Month-end rule when no corresponding day exists: `2024-02-29` plus two years is `2026-02-28`, `2024-08-31` plus six months is `2025-02-28`; cross-year examples: `2024-04-01` plus six months is `2024-10-01`, `2024-07-01` plus six months is `2025-01-01`, and `2023-07-01` plus three months is `2023-10-01`. | `billLimitationExactModel_leap_day_no_corresponding`, `billLimitationExactModel_cross_year_no_corresponding` |
+| Art. 17, Art. 107 | Statutory-holiday rollover: `2024-10-01` National Day holiday rolls over to `2024-10-08`; `2025-01-01` New Year holiday rolls over to `2025-01-02`. Missing calendar coverage returns `.unknown .missingHolidayData`, and notification conflict returns `.unknown .scheduleConflict`. | `billLimitationExactModel_oct2024_rollover`, `billLimitationExactModel_cross_year_rollover`, `billLimitationExactModel_missing_calendar`, `billLimitationExactModel_schedule_conflict` |
+| Art. 17–18 | `billLifecycleExactModel` links the exact Art. 17 result to Art. 18: no restitution claim arises while the bill right remains active without defective particulars; when the right is extinguished by limitation or lost for defective particulars and an unpaid amount remains, the holder has an enrichment-restitution claim against the drawer or acceptor equal to the unpaid amount; unknown reasons propagate unchanged and missing facts never fabricate a claim. | `billLifecycleExactModel_adapter`, `billLifecycleExactModel_active_no_restitution`, `billLifecycleExactModel_extinguished_restitution`, `billLifecycleExactModel_defective_restitution`, `billLifecycleExactModel_unknown_propagates`, `billLifecycleExactModel_missing_none`, `billLifecycleExactModel_old_approx_early_restitution_witness` |
+| Art. 18 | When the paid amount does not exceed the face amount, paid plus unpaid equals the face amount. | `billArticle18_payment_conservation_rechecked` |
+
+This module registers sentence-level NormVerify enumeration projections for Art. 17 (introductory sentence, four items and paragraph 2 date-determination rule), Art. 18 (enrichment-restitution right) and Art. 107 (paragraphs 1 and 2 period-calculation rules). The projections verify source-to-norm-element coverage; concrete date calculation remains in `billLimitationExactModel` and `billLifecycleExactModel`. It also registers a full-paragraph and clause-excerpt term mapping for Art. 17 paragraph 1 to cover term verification of the shared bridge's legacy quotation. The legacy `CnLaw.Semantics.BillLimitationPeriods` retains all public signatures and day-ordinal approximation fields for compatibility; callers needing exact calendar periods, holiday rollover or the exact Art. 17–18 handoff should use this module. `holidayPolicy` defaults to `.rolloverToNextWorkday`; `.noRollover` is used only in explicit regression examples comparing the legacy approximation. This shard adds or modifies no statutory source text and registers no new `data/semantic_coverage` shard.
 
 ---
 
@@ -30845,11 +30881,18 @@ Two handwritten wills bear the same date. Each leaves the same apartment in full
 
 [The PRC Civil Code](https://www.court.gov.cn/zixun/xiangqing/233181.html) was adopted on 28 May 2020 and took effect on 1 January 2021. Article 1142(3) supplies the priority rule. Article 1134 supplies the date requirement for handwritten wills only. See the [item-by-item model](../../CnLaw/Semantics/CivilCommercial/Succession/WillPriority.lean) and [review of same-day wills](https://github.com/lean-cn-law/lean-cn-law/issues/2263#issuecomment-7757024888).
 
+Module `CnLaw.Semantics.CivilCommercial.Succession.WillPriority`, namespace `CnLaw.Semantics.WillPriority`.
+
 | Question | Scope | Public theorems |
 | --- | --- | --- |
 | When does the rule apply? | The candidate and at least one other operative disposition conflict. Different beneficiaries alone do not establish conflict. | `applies_iff`, `no_rival`, `irrelevant_item` |
 | Can execution order be established? | Evidence can order two wills dated the same day. Unknown order and proven simultaneity are separate. A contradiction between verified dates and a separate finding of order requires review. | `pair_order`, `same_date_evidence`, `later_date_check`, `earlier_date` |
 | What if there are three or more wills? | Check every potential conflict. Disregard a withdrawn disposition. If a potentially later rival may have been withdrawn, preserve the uncertainty. Input order has no effect. | `strictly_last_iff`, `third_will`, `permutation`, `strict_priority_asymmetric` |
+| Which facts establish strict priority? | The candidate remains operative and follows at least one operative conflicting disposition. Every other disposition must be excluded, compatible or earlier. | `strictly_last_inputs_iff` |
+| When is comparison unnecessary? | The candidate is excluded, or each other disposition is excluded or compatible with the candidate. | `applies_negated_iff` |
+| When can strict priority be ruled out? | Either comparison is unnecessary or an operative conflicting disposition was executed at the same time as the candidate or later. Uncertainty about order alone does not rule out strict priority. | `strictly_last_negated_iff` |
+| Can dates establish a conflict? | Checking the dates preserves separate findings on whether the rival remains operative and whether it conflicts. Suppose both dispositions remain operative, the candidate bears the later date and there is no other finding on order. An unresolved conflict leaves both comparison and priority open. If the dispositions are compatible, both answers are no. | `dated_rival_fields`, `later_date_scope` |
+| What if the dates contradict other evidence? | Two operative dispositions conflict. The dates place the candidate earlier, but a separate finding places it later or at the same time. Comparison is still necessary and order remains open. | `earlier_date_disputed` |
 
 `priority` tests one candidate disposition for strict priority under this paragraph. Supply all other dispositions relevant to the disputed portion and assess validity, withdrawal, amendment and conflict separately. Compare the candidate with each rival consistently across calls. Use `datedRival` only with verified execution dates. Where dates are uncertain, supply the independently established order to the general model or leave it unknown.
 

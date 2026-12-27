@@ -6401,21 +6401,37 @@ python scripts/semantic_coverage.py --law-id cn_02_038
 
 ---
 
-## 使馆行政技术人员及家属的管辖与执行豁免
+## 使馆行政技术人员及家属何时能援用管辖和执行豁免？
 
-[《中华人民共和国外交特权与豁免条例》](https://www.mfa.gov.cn/wjb_673085/zfxxgk_674865/zcfg/fl/200403/t20040304_9276664.shtml)于1986年9月5日通过、公布并施行。[Lean 模型](../CnLaw/Semantics/Constitutional/DiplomaticPrivileges/Immunity.lean)仅计算第20条第2款首句转引的民事、行政管辖抗辩及判决执行豁免。事实取已证实、已否定或未定。以下定理属于 `CnLaw.Semantics.DiplomaticPrivileges`。
+[《中华人民共和国外交特权与豁免条例》](https://www.mfa.gov.cn/wjb_673085/zfxxgk_674865/zcfg/fl/200403/t20040304_9276664.shtml)于1986年9月5日通过、公布并施行。[Lean 模型](../CnLaw/Semantics/Constitutional/DiplomaticPrivileges/Immunity.lean)核对第20条第2款首句转引的民事、行政管辖抗辩和判决执行豁免。另按第一款核对外交代表家属的资格。已知事实不足以肯定或否定时保留未定。
+
+模块 `CnLaw.Semantics.Constitutional.DiplomaticPrivileges.Immunity`，命名空间 `CnLaw.Semantics.DiplomaticPrivileges`。
 
 | 条款 | 公开定理 | 规则与边界 |
 |---|---|---|
-| 第20条第2款 | `eligible_iff` | 行政技术人员本人或与其共同生活的配偶、未成年子女。请求者须非中国公民且不在中国永久居留。 |
-| 第25条第3项、第14条第2款 | `prohibited_iff`、`listed_iff` | 私人身份继承诉讼独立成项。另一项要求诉涉在中国境内为私人利益从事的公务范围外职业或商业活动。 |
-| 第15条第1、2款、第20条第2款 | `canInvoke_iff` | 仅公务行为可能援用。派遣国政府明示放弃、主动起诉后遭直接相关反诉均阻却援用。 |
-| 第14条第3款、第15条第3款 | `executionImmune_iff`、`execution_unresolved` | 列举诉讼中须人身、寓所均不受侵犯才触发执行例外。管辖放弃不含执行放弃。合资格者在非列举案件中，另行明示放弃未查明时结果未定。 |
+| 第20条第1款 | `diplomatFamilyEligible_iff`、`diplomatFamilyEligible_negated_iff` | 外交代表的配偶或未成年子女须与其共同生活且非中国公民。第二款的永久居留限制不能移用于此。 |
+| 第20条第2款 | `eligible_iff`、`eligible_negated_iff` | 行政技术人员本人或与其共同生活的配偶、未成年子女。请求者须非中国公民且不在中国永久居留。 |
+| 第25条第3项、第14条第2款 | `prohibited_iff`、`prohibited_negated_iff`、`listed_iff`、`listed_negated_iff` | 私人身份继承诉讼独立成项。另一项要求诉涉在中国境内为私人利益从事的公务范围外职业或商业活动。 |
+| 第15条第1、2款、第20条第2款 | `canInvoke_iff`、`canInvoke_negated_iff` | 仅公务行为可能援用。派遣国政府明示放弃、主动起诉后遭直接相关反诉均阻却援用。 |
+| 第14条第3款、第15条第3款 | `executionImmune_iff`、`executionImmune_negated_iff`、`execution_unresolved` | 列举诉讼中须人身、寓所均不受侵犯才触发执行例外。管辖放弃不含执行放弃。合资格者在非列举案件中，另行明示放弃未查明时结果未定。 |
 | 第20条第2款与第14、15条 | `private_unlisted_split` | 合资格者的非公务行为未落入列举诉讼且未另行明示放弃执行豁免时，不能援用管辖豁免，仍享有执行豁免。 |
+| 第14条第2、3款、第15条第3款、第20条第2款、第25条第3项 | `private_gain_split` | 对已确认的非公务行为，私人利益是否查明会影响列举例外及执行豁免的判断。 |
+
+### 私人利益尚未查明时，哪些结论可以确定？
+
+设请求人符合第20条第2款的身份条件。诉讼涉及在中国境内从事的非公务职业或商业活动，已经排除私人身份继承诉讼。拟议执行既不侵犯人身也不侵犯寓所，且未另行明示放弃执行豁免。依[第14条](../corpus/national/cn_02_011/articles/第014条.md)与[第25条第3项](../corpus/national/cn_02_011/articles/第025条.md)，仅改变私人利益这一事实，模型得出下列结果。
+
+| 为私人利益 | 落入列举例外 | 可援用管辖豁免 | 享有执行豁免 |
+| --- | --- | --- | --- |
+| 成立 | 成立 | 否 | 否 |
+| 未查明 | 未定 | 否 | 未定 |
+| 已排除 | 否 | 否 | 是 |
+
+第20条第2款的公务限制已足以阻却援用管辖豁免。即便执行豁免被排除，仍须另行判断具体执行措施是否合法。
 
 **复核线索**　[初筛 76ab3bf5ec4e](../reports/national_300_semantic_audit/all_screened.jsonl#L220) 的私人租房例中，改为私人身份继承诉讼且执行不侵犯人身、寓所，执行豁免即被排除。再改为侵犯寓所，豁免保留。隔离测试删除寓所条件后，全称定理和算例均失败。
 
-初筛标注为 `constructiveLeave`，尚待法学复核。请结合[《维也纳外交关系公约》](https://www.mfa.gov.cn/web/wjb_673085/zfxxgk_674865/gknrlb/tywj/tyqk/200404/t20040408_7949263.shtml)第31、32、37条复核第20条但书的范围。模型未裁定第26、27条的对等措施、条约、保留或双边协议适用，也不判断其他身份、实际管辖权或执行措施合法性。未完成独立 Norm 对照。
+第20条第2款但书只列民事、行政管辖豁免，未列执行豁免。初筛将这一点归入“立法有意留白”。这项分类尚待法学复核，不能据此认定立法意图。请结合[《维也纳外交关系公约》](https://www.mfa.gov.cn/web/wjb_673085/zfxxgk_674865/gknrlb/tywj/tyqk/200404/t20040408_7949263.shtml)第31、32、37条复核第20条但书的范围。模型未裁定第26、27条的对等措施、条约、保留或双边协议适用，也不判断其他身份、实际管辖权或执行措施合法性。
 
 ---
 
@@ -11248,6 +11264,26 @@ lake env lean CnLaw/Semantics/Constitutional/PublicOffice/SanctionPromotion.lean
 | 52 | `reimbursement` 核对保证人已清偿及追索对象为被保证人或其前手。限持票人本有的追索权。 | `recourse_iff`、`not_paid` |
 
 同一保证人的编号重复出现两次，不足以成立保证人之间的连带责任。合法取得且已排除但书时，即使名册中只有一名保证人，他仍与被保证人对外连带。到期未获付款已核定、请求待核时，三项输出依次为成立、成立、待核。
+
+---
+
+## 《票据法》第 17、18、107 条票据权利时效的精确公历入口
+
+模块 `CnLaw.Semantics.CivilCommercial.Bills.BillLimitationPeriodsExact`，命名空间 `CnLaw.Semantics.BillLimitationExactPeriod`。
+
+《中华人民共和国票据法》（`cn_03_009`，2004-08-28 修正施行）第 17 条以四项五档规定票据权利时效：持票人对出票人和承兑人的权利自票据到期日起二年，见票即付的汇票、本票自出票日起二年；对支票出票人的权利自出票日起六个月；对前手的追索权自被拒绝承兑或者被拒绝付款之日起六个月；对前手的再追索权自清偿日或者被提起诉讼之日起三个月。第 107 条规定本法各项期限的计算适用民法通则关于计算期间的规定，并按月计算期限按到期月对日计算、无对日以月末日为到期日；原《民法通则》期间计算规定已由《民法典》第 200—204 条承继，本模块仅适用期间计算规则，不机械套用《民法典》第 188 条普通诉讼时效或第 194、195 条中止、中断。第 18 条规定因超过票据权利时效或者票据记载事项欠缺而丧失票据权利的持票人仍享有民事利益返还请求权。本模块不改动旧模块 `CnLaw.Semantics.BillLimitationPeriods` 的 730/180/90 日近似接口，新增不带固定日数默认值的精确公历入口，复用旧权利类别、时效状态与利益返还请求类型，并保留缺失、非法日期与缺历的失败关闭行为。
+
+| 依据 | 输入与计算 | 可核验的定理 |
+| --- | --- | --- |
+| 第 17 条、第 107 条 | `billLimitationExactModel` 按 `BillLimitationExactFacts.category` 选取对应起算事实日期，调用 `billPeriodComputationModel` 按公历二年、六个月或三个月及末日法定休假日顺延计算届满日，再判定尚未起算、仍在时效内或因超过时效消灭；入口与定义一致，期间计算模型与内核 `computePeriodEnd` 一致。 | `billLimitationExactModel_adapter`、`billPeriodComputationModel_adapter`、`billLimitationExactStartDate?_categories`、`billLimitationExactModel_sound` |
+| 第 17 条、第 107 条 | 任一已提供日期非法时返回 `.unknown .invalidDate`；对应起算事实或行使日缺失时返回 `.determined none`；起算日当日行使直接返回 `.notYetStarted`，不查询节假日历；期间计算返回任一未知原因时原样传播。 | `billLimitationExactModel_invalid_date`、`billLimitationExactModel_missing_start`、`billLimitationExactModel_missing_exercise`、`billLimitationExactModel_start_day_excluded`、`billLimitationExactModel_unknown_propagates`、`billLimitationExactModel_invalid_date_witness`、`billLimitationExactModel_missing_relevant_start_witness` |
+| 第 17 条、第 107 条 | 旧模块固定日数近似与公历期间的偏差：`2024-03-05` 加 180 日为 `2024-09-01`，加六个月为 `2024-09-05`；`2023-02-08` 加 90 日为 `2023-05-09`，加三个月为 `2023-05-08`。五类权利均有公历期间与旧近似分歧见证，二年跨闰年为 731 日，六个月与三个月存在双向长短偏差。 | `billLegacyFixedDayVsCalendarRequestedExamples`、`billLimitationExactModel_two_year_leap_divergence`、`billLimitationExactModel_six_month_divergence`、`billLimitationExactModel_three_month_requested_divergence`、`billLimitationExactModel_three_month_late_divergence` |
+| 第 17 条、第 107 条 | 无对应日取月末日：`2024-02-29` 加二年为 `2026-02-28`，`2024-08-31` 加六个月为 `2025-02-28`；跨年 `2024-04-01` 加六个月为 `2024-10-01`，`2024-07-01` 加六个月为 `2025-01-01`，`2023-07-01` 加三个月为 `2023-10-01`。 | `billLimitationExactModel_leap_day_no_corresponding`、`billLimitationExactModel_cross_year_no_corresponding` |
+| 第 17 条、第 107 条 | 末日法定休假日顺延：`2024-10-01` 国庆假期顺延至 `2024-10-08`；`2025-01-01` 元旦跨年顺延至 `2025-01-02`。日历缺失返回 `.unknown .missingHolidayData`，通知冲突返回 `.unknown .scheduleConflict`。 | `billLimitationExactModel_oct2024_rollover`、`billLimitationExactModel_cross_year_rollover`、`billLimitationExactModel_missing_calendar`、`billLimitationExactModel_schedule_conflict` |
+| 第 17—18 条 | `billLifecycleExactModel` 将第 17 条精确时效结果衔接第 18 条：权利仍在时效内且无记载事项欠缺时不成立利益返还请求权；因超过时效消灭或因记载事项欠缺丧失权利且存在未支付金额时，对出票人或承兑人成立与未支付金额相当的利益返还请求权；未知原因原样传播，缺失事实不伪造请求权。 | `billLifecycleExactModel_adapter`、`billLifecycleExactModel_active_no_restitution`、`billLifecycleExactModel_extinguished_restitution`、`billLifecycleExactModel_defective_restitution`、`billLifecycleExactModel_unknown_propagates`、`billLifecycleExactModel_missing_none`、`billLifecycleExactModel_old_approx_early_restitution_witness` |
+| 第 18 条 | 已付不超过票面金额时，已付金额与未付金额之和等于票面金额。 | `billArticle18_payment_conservation_rechecked` |
+
+本模块为第 17、18、107 条分别登记 NormVerify 逐句枚举投影：第 17 条统领句、四项五档分项与第 2 款日期确定规则，第 18 条利益返还请求权，第 107 条第 1、2 款期间计算规则；逐句投影仅核对原文—规范要素覆盖，具体日期计算仍由 `billLimitationExactModel` 与 `billLifecycleExactModel` 承担。另登记第 17 条第 1 款整款及分句摘录词项映射，覆盖共享桥中旧引文的词项核对。旧模块 `CnLaw.Semantics.BillLimitationPeriods` 保留全部既有公开签名与日序近似字段以兼容既有调用；需要精确公历期间、末日顺延或第 17—18 条精确衔接时，应使用本模块。`holidayPolicy` 默认 `.rolloverToNextWorkday`，`.noRollover` 仅用于显式对照旧近似的回归算例。本分片未新增或修改法条原文，也未新增 `data/semantic_coverage` 覆盖分片。
 
 ---
 
@@ -28868,11 +28904,18 @@ https://github.com/orgs/lean-cn-law/projects/1/views/1?pane=issue&itemId=3396929
 
 [《中华人民共和国民法典》](https://www.court.gov.cn/zixun/xiangqing/233181.html)（2020 年 5 月 28 日通过，2021 年 1 月 1 日起施行）第 1142 条第 3 款为主，第 1134 条仅提供自书遗嘱的日期记载要求。[逐项比较模型](../CnLaw/Semantics/CivilCommercial/Succession/WillPriority.lean)与[同日遗嘱复核意见](https://github.com/lean-cn-law/lean-cn-law/issues/2263#issuecomment-7757024888)对应。
 
+模块 `CnLaw.Semantics.CivilCommercial.Succession.WillPriority`，命名空间 `CnLaw.Semantics.WillPriority`。
+
 | 核验问题 | 判断范围 | 公开定理 |
 | --- | --- | --- |
 | 何时需要比较 | 候选处分与至少一项仍可参与比较的处分抵触。受益人不同不能替代抵触认定。 | `applies_iff`、`no_rival`、`irrelevant_item` |
 | 先后能否确定 | 同日可补充已查明的顺序。顺序未知与确属同时分列。已核实的异日日期与其他顺序认定不一致时退回待核。 | `pair_order`、`same_date_evidence`、`later_date_check`、`earlier_date` |
 | 三份以上如何处理 | 逐项核对所有可能抵触的处分。另一项已撤回则排除，撤回待核且可能在后则保留争议。输入顺序不影响结果。 | `strictly_last_iff`、`third_will`、`permutation`、`strict_priority_asymmetric` |
+| 如何直接查明候选严格在后 | 候选可参与比较，至少有一项可参与比较的抵触处分早于候选。其余每项也须已被排除、互不抵触或早于候选。 | `strictly_last_inputs_iff` |
+| 为什么无需比较 | 候选处分已被排除，或每一项其他处分均已被排除或与候选互不抵触。 | `applies_negated_iff` |
+| 何时能否定严格在后 | 无需比较，或至少一项可参与比较的抵触处分已证实与候选同时或晚于候选。仅凭先后不明无法得出否定结论。 | `strictly_last_negated_iff` |
+| 日期能否决定抵触范围 | 日期核查保留另一项能否参与比较及是否抵触两项认定。两项都可参与、候选日期较晚且未提供其他顺序认定时，若抵触待核，是否需要比较及候选能否优先都待核。若确认互不抵触，两问均为否。 | `dated_rival_fields`、`later_date_scope` |
+| 日期与其他证据矛盾时怎么办 | 两项仍可参与比较且确有抵触。日期显示候选较早，其他认定却指向候选较晚或两项同时。仍需比较，但先后待核。 | `earlier_date_disputed` |
 
 `priority` 每次只问一项处分能否据本款严格在后而优先。调用方须列全同一争议部分的其他处分并核定效力、撤回、变更与抵触范围。顺序以候选相对另一项为准，跨次比较须一致。`datedRival` 仅接收已经核实的实际设立日期。日期待核时直接使用全案查明的顺序，仍不明则留空。
 

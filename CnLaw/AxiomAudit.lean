@@ -9866,6 +9866,39 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.BillLimitationPeriods.art18_non_drawer_acceptor_no_restitution
 #print axioms CnLaw.Semantics.BillLimitationPeriods.art18_payment_conservation
 #print axioms CnLaw.Semantics.BillLimitationPeriods.art18_restitution_concrete
+-- CnLaw.Semantics.CivilCommercial.Bills.BillLimitationPeriodsExact
+#print axioms CnLaw.Semantics.BillLimitationExactPeriod.billArticle18_payment_conservation_rechecked
+#print axioms CnLaw.Semantics.BillLimitationExactPeriod.billLegacyFixedDayVsCalendarRequestedExamples
+#print axioms CnLaw.Semantics.BillLimitationExactPeriod.billLifecycleExactModel_active_no_restitution
+#print axioms CnLaw.Semantics.BillLimitationExactPeriod.billLifecycleExactModel_adapter
+#print axioms CnLaw.Semantics.BillLimitationExactPeriod.billLifecycleExactModel_defective_restitution
+#print axioms CnLaw.Semantics.BillLimitationExactPeriod.billLifecycleExactModel_extinguished_restitution
+#print axioms CnLaw.Semantics.BillLimitationExactPeriod.billLifecycleExactModel_missing_none
+#print axioms CnLaw.Semantics.BillLimitationExactPeriod.billLifecycleExactModel_old_approx_early_restitution_witness
+#print axioms CnLaw.Semantics.BillLimitationExactPeriod.billLifecycleExactModel_unknown_propagates
+#print axioms CnLaw.Semantics.BillLimitationExactPeriod.billLimitationExactModel_adapter
+#print axioms CnLaw.Semantics.BillLimitationExactPeriod.billLimitationExactModel_cross_year_no_corresponding
+#print axioms CnLaw.Semantics.BillLimitationExactPeriod.billLimitationExactModel_cross_year_rollover
+#print axioms CnLaw.Semantics.BillLimitationExactPeriod.billLimitationExactModel_invalid_date
+#print axioms CnLaw.Semantics.BillLimitationExactPeriod.billLimitationExactModel_invalid_date_witness
+#print axioms CnLaw.Semantics.BillLimitationExactPeriod.billLimitationExactModel_leap_day_no_corresponding
+#print axioms CnLaw.Semantics.BillLimitationExactPeriod.billLimitationExactModel_missing_calendar
+#print axioms CnLaw.Semantics.BillLimitationExactPeriod.billLimitationExactModel_missing_exercise
+#print axioms CnLaw.Semantics.BillLimitationExactPeriod.billLimitationExactModel_missing_relevant_start_witness
+#print axioms CnLaw.Semantics.BillLimitationExactPeriod.billLimitationExactModel_missing_start
+#print axioms CnLaw.Semantics.BillLimitationExactPeriod.billLimitationExactModel_oct2024_rollover
+#print axioms CnLaw.Semantics.BillLimitationExactPeriod.billLimitationExactModel_schedule_conflict
+#print axioms CnLaw.Semantics.BillLimitationExactPeriod.billLimitationExactModel_six_month_divergence
+#print axioms CnLaw.Semantics.BillLimitationExactPeriod.billLimitationExactModel_sound
+#print axioms CnLaw.Semantics.BillLimitationExactPeriod.billLimitationExactModel_start_day_excluded
+#print axioms CnLaw.Semantics.BillLimitationExactPeriod.billLimitationExactModel_three_month_late_divergence
+#print axioms CnLaw.Semantics.BillLimitationExactPeriod.billLimitationExactModel_three_month_requested_divergence
+#print axioms CnLaw.Semantics.BillLimitationExactPeriod.billLimitationExactModel_two_year_leap_divergence
+#print axioms CnLaw.Semantics.BillLimitationExactPeriod.billLimitationExactModel_unknown_propagates
+#print axioms CnLaw.Semantics.BillLimitationExactPeriod.billLimitationExactStartDate?_categories
+#print axioms CnLaw.Semantics.BillLimitationExactPeriod.billLimitation_exact_provision_locations
+#print axioms CnLaw.Semantics.BillLimitationExactPeriod.billNewYear2025MissingJan1ReplaySchedule_bounds
+#print axioms CnLaw.Semantics.BillLimitationExactPeriod.billPeriodComputationModel_adapter
 -- CnLaw.Semantics.CivilCommercial.Bills.ChoiceOfLaw
 #print axioms CnLaw.Semantics.Bills.ChoiceOfLaw.art100_presentation_and_proof
 #print axioms CnLaw.Semantics.Bills.ChoiceOfLaw.art101_preservation
@@ -20048,15 +20081,21 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.WillFormalityRequirements.art1140_disqualified_witness_never_counts
 -- CnLaw.Semantics.CivilCommercial.Succession.WillPriority
 #print axioms CnLaw.Semantics.WillPriority.applies_iff
+#print axioms CnLaw.Semantics.WillPriority.applies_negated_iff
+#print axioms CnLaw.Semantics.WillPriority.dated_rival_fields
 #print axioms CnLaw.Semantics.WillPriority.earlier_date
+#print axioms CnLaw.Semantics.WillPriority.earlier_date_disputed
 #print axioms CnLaw.Semantics.WillPriority.irrelevant_item
 #print axioms CnLaw.Semantics.WillPriority.later_date_check
+#print axioms CnLaw.Semantics.WillPriority.later_date_scope
 #print axioms CnLaw.Semantics.WillPriority.no_rival
 #print axioms CnLaw.Semantics.WillPriority.pair_order
 #print axioms CnLaw.Semantics.WillPriority.permutation
 #print axioms CnLaw.Semantics.WillPriority.same_date_evidence
 #print axioms CnLaw.Semantics.WillPriority.strict_priority_asymmetric
 #print axioms CnLaw.Semantics.WillPriority.strictly_last_iff
+#print axioms CnLaw.Semantics.WillPriority.strictly_last_inputs_iff
+#print axioms CnLaw.Semantics.WillPriority.strictly_last_negated_iff
 #print axioms CnLaw.Semantics.WillPriority.third_will
 -- CnLaw.Semantics.CivilCommercial.Tort.AnimalLiabilityLadder
 #print axioms CnLaw.Semantics.AnimalLiabilityLadder.art1245_general_proven_intent_or_gross_exempt_or_mitigated
@@ -21445,13 +21484,20 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.Constitutional.DevelopmentPlanning.SupervisionAndSupplementary.art38_enacted_2026_03_12_boundaries
 -- CnLaw.Semantics.Constitutional.DiplomaticPrivileges.Immunity
 #print axioms CnLaw.Semantics.DiplomaticPrivileges.canInvoke_iff
+#print axioms CnLaw.Semantics.DiplomaticPrivileges.canInvoke_negated_iff
 #print axioms CnLaw.Semantics.DiplomaticPrivileges.diplomatFamilyEligible_iff
+#print axioms CnLaw.Semantics.DiplomaticPrivileges.diplomatFamilyEligible_negated_iff
 #print axioms CnLaw.Semantics.DiplomaticPrivileges.eligible_iff
+#print axioms CnLaw.Semantics.DiplomaticPrivileges.eligible_negated_iff
 #print axioms CnLaw.Semantics.DiplomaticPrivileges.executionImmune_iff
+#print axioms CnLaw.Semantics.DiplomaticPrivileges.executionImmune_negated_iff
 #print axioms CnLaw.Semantics.DiplomaticPrivileges.execution_unresolved
 #print axioms CnLaw.Semantics.DiplomaticPrivileges.listed_iff
+#print axioms CnLaw.Semantics.DiplomaticPrivileges.listed_negated_iff
+#print axioms CnLaw.Semantics.DiplomaticPrivileges.private_gain_split
 #print axioms CnLaw.Semantics.DiplomaticPrivileges.private_unlisted_split
 #print axioms CnLaw.Semantics.DiplomaticPrivileges.prohibited_iff
+#print axioms CnLaw.Semantics.DiplomaticPrivileges.prohibited_negated_iff
 -- CnLaw.Semantics.Constitutional.DiplomaticPrivileges.Inviolability
 #print axioms CnLaw.Semantics.DiplomaticPrivileges.Inviolability.diplomatic_bag_compliance_iff
 #print axioms CnLaw.Semantics.DiplomaticPrivileges.Inviolability.diplomatic_bag_incomplete_manifest
