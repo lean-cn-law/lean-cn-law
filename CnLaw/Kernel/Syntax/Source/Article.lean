@@ -572,66 +572,6 @@ def RetainedNode.printedArticle? {Edition : Type} [DecidableEq Edition]
   let [article] := articles.eraseDups | none
   return article
 
-/-- AI: Bind explicit terms in a versioned tree to a shared right endpoint.
-Only absent left slots can be omitted; every relation word and reference must
-be present, and the references must point to the same typed endpoint.
-When supplied, each relation must also bind its own source-level role; the
-ordered role projections witness the selected endpoint and predicate. A
-reader that substitutes either field invalidates the entire binding. -/
-def RetainedInterpretation.binaryRelations {Edition Left Right Relation : Type}
-    [DecidableEq Left] [DecidableEq Right] [DecidableEq Relation]
-    (conclusion scopeNote : String)
-    (lefts : List (ClauseTree ReviewTypeBinding → Option (Option Left)))
-    (right : ClauseTree ReviewTypeBinding → Option (Option Right))
-    (verbs : List (ClauseTree ReviewTypeBinding → Option (Option Relation)))
-    (references : List (ClauseTree ReviewTypeBinding → Option (Option Right)))
-    (universal : Option (ClauseTree ReviewTypeBinding → Option (Option ScopeQuantifier)) := none)
-    (roles : List (ClauseTree ReviewTypeBinding →
-      Option (Option (Right → Relation → CnLaw.Objects.PropertyAttribution Right Relation))) := []) :
-    RetainedInterpretation Edition ReviewTypeBinding
-      (List (CnLaw.Objects.ObjectRelation Bool (Left ⊕ Right) Relation)) where
-  conclusion := conclusion
-  scopeNote := scopeNote
-  methods := [.literal, .systematic]
-  evaluate := fun _ tree => do
-      let [subject, predicate, _] := tree.children | none
-      guard (subject.value.cat.linguistic == some (.lex .NOUN) &&
-        predicate.value.cat.linguistic == some (.lex .VERB))
-      let members := subject.children.filter fun node => node.value.cat.linguistic != some (.lex .PUNCT)
-      guard (members.all fun node => node.children.isEmpty && node.value.cat.linguistic == some (.lex .NOUN))
-      let clauses := predicate.children.filter fun node => node.value.cat.linguistic == some (.lex .VERB)
-      let first :: rest := clauses | none
-      guard (first.value.cat.dependency != some .conj &&
-        rest.all fun clause => clause.value.cat.dependency == some .conj)
-      guard (clauses.length == verbs.length && rest.length == references.length)
-      if let some marker := universal then
-        let head :: _ := predicate.children | none
-        guard (head.value.cat.linguistic == some (.lex .ADV))
-        let quantifier ← (marker head).join
-        guard (quantifier == .universal)
-      -- A subject reader appearing in any predicate is a misplaced or
-      -- duplicate member, even if that reader is optional in this edition.
-      guard ((← lefts.mapM (· predicate)).all Option.isNone)
-      let selected ← members.mapM fun member => do
-        let [value] := (← lefts.mapM (· member)).filterMap id | none
-        return value
-      guard (!selected.isEmpty && selected.eraseDups.length == selected.length)
-      let endpoint ← (right first).join
-      let modes ← (verbs.zip clauses).mapM fun (reader, clause) => (reader clause).join
-      let refers ← (references.zip rest).mapM fun (reader, clause) => (reader clause).join
-      guard (!modes.isEmpty && refers.all (· == endpoint))
-      let pairs ← if roles.isEmpty then
-        some (modes.map fun mode => (endpoint, mode))
-      else do
-        guard (roles.length == modes.length)
-        let functions ← (roles.zip clauses).mapM fun (bind, clause) => (bind clause).join
-        (functions.zip modes).mapM fun (role, mode) => do
-          let linked := role endpoint mode
-          guard (linked.subject == endpoint && linked.property == mode)
-          return (linked.subject, linked.property)
-      return selected.flatMap fun subject => pairs.map fun (right, relation) =>
-        ⟨fun isLeft => if isLeft then .inl subject else .inr right, relation⟩
-
 /-- Check that every claimed retained edition supplies an exact tree and its
 typed model. The checked sub-tree, not a source span count, is the witness. -/
 def ArticleSentence.retainedCoverage {Edition Value : Type} {Component : Type u}

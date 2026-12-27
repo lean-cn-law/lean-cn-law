@@ -1986,3 +1986,58 @@ formalized_article nestedMemberConditionsFixture retained_from .enacted2020 wher
     | _ => false)))
 #guard (fieldWork.syntax.conditionSource? `science).any (fun c => c.binding.value == fieldWork.science)
 #guard (fieldWork.syntax.conditionSource? `art).any (fun c => c.binding.value == fieldWork.art)
+
+
+
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel
+namespace SharedPredicateRoleFixture
+edition_family for registered "shared-predicate-role" titled "Shared predicate roles" where
+  enacted ("initial", 20200101)
+  amended ("later", 20210101)
+
+formalized_article sharedPredicateRoles retained_from .enactedinitial where
+  | S sharedRoles source 995 "1"
+      ({ conclusion := "Actual roles.", scopeNote := "Only selected syntax.", value := some frames })
+    | NOUN .nsubj
+      | NOUN "agency" => model actor : ObjectId := ⟨"fixture.sharedRole.actor"⟩ => { explanation := "Actual subject." }
+      | CCONJ "and" retained_from .amendedlater
+      | NOUN "board" .conj retained_from .amendedlater => model category : ObjectRef := (.category ⟨"fixture.sharedRole.classes"⟩ ⟨"fixture.sharedRole.board"⟩) => { explanation := "Actual category." }
+    | VERB as frames
+      | ADV .adjunction .advmod
+        | ADV "each" => model scope : RelationalNormEffect := ⟨.procedure, some .universal⟩ => { explanation := "Shared quantifier." }
+        , { description := "Each actual predicate.", adjunctDistribution := .distributive }
+      | VERB
+        | ADP .adjunction .obl
+          | ADP "by", { explanation := "Actual oblique." }
+          | NOUN "council" .obl => model council : ObjectId := ⟨"fixture.sharedRole.council"⟩ => { explanation := "Actual endpoint." }
+        | VERB "created" => model created : ObjectId := ⟨"fixture.sharedRole.created"⟩ => { explanation := "Creation." }
+      | CCONJ "and"
+      | VERB .conj
+        | PRON "it" .obl => model referred := sharedRoles.council => { explanation := "Same actual endpoint reference." }
+        | VERB "answer" => model answer : ObjectId := ⟨"fixture.sharedRole.answer"⟩ => { explanation := "Accountability." }
+
+#guard [Edition.enactedinitial, .amendedlater].all fun edition =>
+  (sharedRoles.modelAt edition).any fun m =>
+    m.expected.length == 2 &&
+    m.expected.map (·.predicate) == [some sharedRoles.created, some sharedRoles.answer] &&
+    m.expected.all (fun frame =>
+      frame.quantifierAt? .advmod == some .universal &&
+      (frame.memberBindingsAt? .nsubj).any (fun members =>
+        members.map (fun b => b.referent.orElse (fun _ => b.value.map ObjectRef.object)) ==
+          (if edition == .amendedlater then [some (.object sharedRoles.actor), some sharedRoles.category]
+           else [some (.object sharedRoles.actor)])) &&
+      (frame.quantifierBindingAt? .advmod).any (fun q =>
+        q.declaration == ``sharedRoles.scope &&
+        q.meaning == some (.relationalEffect .procedure (some .universal)) &&
+        q.source.toList == [1,0,0] &&
+        (sharedRoles.retainedSyntax edition).join.any (fun tree =>
+          (tree.sourceBindingAt? q.source).any (fun origin => origin.declaration == q.declaration)))) &&
+    m.expected.all (fun frame => frame.membersAt? .obl == some [sharedRoles.council])
+
+#guard [Edition.enactedinitial, .amendedlater].all fun edition =>
+  (sharedRoles.council.queryAt edition).any fun council =>
+    (sharedRoles.referred.queryAt edition).any fun pronoun =>
+      pronoun.value == council.value && pronoun.referencesExactly council &&
+      !pronoun.referencesExactly pronoun
+
+end SharedPredicateRoleFixture

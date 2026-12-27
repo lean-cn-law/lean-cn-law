@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Reference.Terminology
-import CnLaw.Kernel.Normative.Kind
+import CnLaw.Kernel.Normative.Effect
 import Linglib.Semantics.ArgumentStructure.EntailmentProfile.ThetaRole
 
 namespace CnLaw.Syntax
@@ -45,6 +45,7 @@ not an ObjectId or a grammatical role; the source binding carries the
 actual typed value without relying on a declaration's spelling. -/
 inductive SourceAtomicMeaning where
   | quantifier (value : ScopeQuantifier)
+  | relationalEffect (kind : CnLaw.NKind) (distribution : Option ScopeQuantifier)
   | modality (value : CnLaw.NKind)
   | ascription (value : CnLaw.NormativeAscription)
   | legalBasis (value : CnLaw.NormativeBasis)
@@ -55,6 +56,13 @@ inductive SourceAtomicMeaning where
   | enumerationExtent (value : CnLaw.Interpretation.EnumerationExtent)
   | appositionReading (value : CnLaw.Interpretation.AppositionReading)
   deriving BEq
+
+/-- A relational norm can carry its actual quantifier without erasing its
+independent legal interpretation or duplicating a semantic source node. -/
+def SourceAtomicMeaning.quantifier? : SourceAtomicMeaning → Option ScopeQuantifier
+  | .quantifier value => some value
+  | .relationalEffect _ distribution => distribution
+  | _ => none
 
 /-- An actual typed source model can carry a stable legal object identity
 or an independently typed referent, including a category. An unbound name
@@ -315,6 +323,9 @@ class SourceAtomicValue (Payload : Type) where
 
 instance : SourceAtomicValue ScopeQuantifier where
   meaning := .quantifier
+
+instance : SourceAtomicValue RelationalNormEffect where
+  meaning effect := .relationalEffect effect.kind effect.distribution
 
 instance : SourceAtomicValue CnLaw.NKind where
   meaning := .modality

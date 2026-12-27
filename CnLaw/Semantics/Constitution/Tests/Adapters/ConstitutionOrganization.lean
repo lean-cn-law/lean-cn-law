@@ -40,6 +40,16 @@ private def representatives (fields : representativeOrigin.model.Shape) : Bool :
      (popularSovereignty.holder, id3 "accountableToPeople"),
      (popularSovereignty.holder, id3 "supervisedByPeople")]
 
+-- Verify the independent actor list, typed quantifier, predicate and
+-- endpoint together on every actual frame. No author-side expansion.
+private def accountabilityFrames (frames : List SourcePredicateFrame) (actors : List ObjectRef) : Bool :=
+  frames.map (·.predicate) ==
+    [some (id3 "formedByCongress"), some (id3 "accountableToCongress"), some (id3 "supervisedByCongress")] &&
+  frames.all (fun frame =>
+    (frame.memberBindingsAt? .nsubj).any (fun members => members.map (·.referent) == actors.map some) &&
+    frame.membersAt? .obl == some [id3 "peopleCongress"] &&
+    frame.quantifierAt? .advmod == some .universal)
+
 private def accountable (sentence : SentenceProjection) (subject : Tree) : Bool := Id.run do
   let [(edition, _)] := CnLaw.Semantics.Constitution.editionFamily.registered.filter
     (·.2.reference.key == sentence.source.provision.edition) | return false
@@ -47,12 +57,9 @@ private def accountable (sentence : SentenceProjection) (subject : Tree) : Bool 
   let actors := if edition == .amended2018 then
       [stateAdministrativeType, supervisionType, peopleCourtType, peopleProcuratorateType]
     else [stateAdministrativeType, peopleCourtType, peopleProcuratorateType]
-  let congress := id3 "peopleCongress"
   return model.reading.source == sentence.source &&
     (subject.tokens.contains "监察机关" == (edition == .amended2018)) &&
-    covers model.expected actors
-      [(congress, id3 "formedByCongress"), (congress, id3 "accountableToCongress"),
-       (congress, id3 "supervisedByCongress")]
+    accountabilityFrames model.expected actors
 
 /- Leadership constrains the exercise of local initiative and enthusiasm.
 The division itself is governed by a principle, not an individual permission. -/
@@ -231,16 +238,13 @@ def modes : Aspect second ObjectId where
     { relation := .procedure,actor := "全国人民代表大会和地方各级人民代表大会",prerequisites := [],auditModelOmissions := true
       decode := fun text => mapping.decode ("全国人民代表大会和地方各级人民代表大会都" ++ text) }
 
-private def currentEdges (edges : List (ObjectRelation Bool (ObjectRef ⊕ ObjectId) ObjectId)) : Bool :=
-  let congress := id3 "peopleCongress"
-  covers edges [stateAdministrativeType, supervisionType, peopleCourtType, peopleProcuratorateType]
-    [(congress, id3 "formedByCongress"), (congress, id3 "accountableToCongress"),
-     (congress, id3 "supervisedByCongress")]
+private def currentFrames (frames : List SourcePredicateFrame) : Bool :=
+  accountabilityFrames frames [stateAdministrativeType, supervisionType, peopleCourtType, peopleProcuratorateType]
 
 set_option maxRecDepth 2048 in
 def classes : Aspect accountability ObjectRef where
-  select edges := if currentEdges edges then
-    (edges.filterMap (fun rel => (rel.participants true).getLeft?)).eraseDups else []
+  select frames := if currentFrames frames then
+    ((frames.head?.bind (·.memberBindingsAt? .nsubj)).getD []).filterMap (·.referent) else []
   mapping :=
     { entries := [("国家行政机关", [stateAdministrativeType]), ("监察机关", [supervisionType]),
         ("审判机关", [peopleCourtType]), ("检察机关", [peopleProcuratorateType])] }
@@ -250,7 +254,7 @@ def classes : Aspect accountability ObjectRef where
 
 set_option maxRecDepth 2048 in
 def duties : Aspect accountability ObjectId where
-  select edges := if currentEdges edges then (edges.map (·.property)).eraseDups else []
+  select frames := if currentFrames frames then frames.filterMap (·.predicate) else []
   mapping :=
     { entries := [("都由人民代表大会产生，对它负责，受它监督",
         [id3 "formedByCongress", id3 "accountableToCongress", id3 "supervisedByCongress"])]

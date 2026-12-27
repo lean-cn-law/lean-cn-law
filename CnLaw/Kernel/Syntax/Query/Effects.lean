@@ -180,8 +180,7 @@ instance [ConditionEvidence.{u} Facts Input] : SourceQueryEvaluation.{u}
     let membership ← query.tree.enumerationStatus scope facts.membership
     let quantifiers := scope.meanings.filterMap fun edge =>
       if edge.governed.source == scope.headBinding.source && edge.role == .det then
-        edge.modifier.projectMeaning? (fun meaning => match meaning with
-          | .quantifier value => some value | _ => none)
+        edge.modifier.projectMeaning? SourceAtomicMeaning.quantifier?
       else none
     let applicable ← match quantifiers with
       | [] => pure (status.and membership)

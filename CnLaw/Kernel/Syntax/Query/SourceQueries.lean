@@ -321,9 +321,7 @@ def SourceNominalFrame.meaningBindingAt? (frame : SourceNominalFrame)
 
 def SourceNominalFrame.quantifierAt? (frame : SourceNominalFrame) (governed : GornAddress)
     (role : UD.DepRel := .det) : Option LegalModel.ScopeQuantifier :=
-  (frame.meaningBindingAt? governed role (fun meaning => match meaning with
-    | .quantifier value => some value
-    | _ => none)).map (·.value)
+  (frame.meaningBindingAt? governed role SourceAtomicMeaning.quantifier?).map (·.value)
 
 def SourcePredicateFrame.meaningBindingsAt (frame : SourcePredicateFrame) (role : UD.DepRel)
     (project : SourceAtomicMeaning → Option Value) : List (SourceBinding Value) :=
@@ -341,9 +339,7 @@ def SourcePredicateFrame.meaningBindingAt? (frame : SourcePredicateFrame) (role 
 or an accidental unique adverbial label. -/
 def SourcePredicateFrame.quantifierBindingAt? (frame : SourcePredicateFrame) (role : UD.DepRel) :
     Option (SourceBinding LegalModel.ScopeQuantifier) :=
-  frame.meaningBindingAt? role (fun meaning => match meaning with
-    | .quantifier value => some value
-    | _ => none)
+  frame.meaningBindingAt? role SourceAtomicMeaning.quantifier?
 
 def SourcePredicateFrame.quantifierAt? (frame : SourcePredicateFrame) (role : UD.DepRel) :
     Option LegalModel.ScopeQuantifier :=
@@ -509,6 +505,40 @@ def Observation.qualifiedPredicateObject (frame : SourcePredicateFrame) (expecte
     else .negated
   | _, _ => .undetermined
 
+/-- A one-word lexical modifier may have a phrase-level attachment review.
+Its actual lexical payload still belongs to the child occurrence. Do not
+resolve a compound, a distinct grammatical role, or an explicitly named
+but unbound phrase by guessing from its contents. -/
+def ClauseTree.directModifierBinding? (node : ClauseTree Component)
+    (source : GornAddress) : Option (SourceBinding (Option ObjectId)) :=
+  match sourceBindingOf source node.value with
+  | some binding => some binding
+  | none =>
+    match node.children with
+    | [child] =>
+      if node.value.cat.fields.isEmpty && child.children.isEmpty &&
+          child.value.cat.linguistic == node.value.cat.linguistic &&
+          child.value.cat.dependency.isNone then
+        sourceBindingOf (source * ⟨[0]⟩) child.value
+      else none
+    | _ => none
+
+/-- Explicit bindings never lose their own source to a lexical child. -/
+theorem ClauseTree.directModifierBinding_explicit (node : ClauseTree Component)
+    (source : GornAddress) (binding : SourceBinding (Option ObjectId))
+    (actual : sourceBindingOf source node.value = some binding) :
+    node.directModifierBinding? source = some binding := by
+  simp [ClauseTree.directModifierBinding?, actual]
+
+/-- A compound without a local binding cannot manufacture a unique source
+by taking whichever embedded word happens to carry a payload. -/
+theorem ClauseTree.directModifierBinding_compound (node : ClauseTree Component)
+    (source : GornAddress) (first second : ClauseTree Component) (rest : List (ClauseTree Component))
+    (actual : sourceBindingOf source node.value = none)
+    (children : node.children = first :: second :: rest) :
+    node.directModifierBinding? source = none := by
+  simp [ClauseTree.directModifierBinding?, actual, children]
+
 private def ClauseTree.argumentBinding? (node : ClauseTree Component)
     (role : UD.DepRel) (source : GornAddress) : Option SourceArgumentBinding := do
   if [.csubj, .ccomp, .xcomp].contains role then
@@ -541,7 +571,7 @@ private def ClauseTree.argumentBinding? (node : ClauseTree Component)
   -- An adverbial clause or a non-nominal modifier can still be represented
   -- as a dependent; it does not invent a nominal reference.
   if !([.nsubj, .obj, .iobj, .obl].contains role) && nominal.isNone then
-    return ⟨role, source, .dependent (sourceBindingOf source node.value), [], adposition⟩
+    return ⟨role, source, .dependent (ClauseTree.directModifierBinding? node source), [], adposition⟩
   let some (origin, nominal) := nominal | none
   let resolved ← ClauseTree.nominalArgumentBindings? nominal
   guard (!resolved.members.isEmpty)
@@ -1139,13 +1169,26 @@ private def ClauseTree.predicateExtentFrames? (tree : ClauseTree Component)
         let some members := layout.members.mapM (fun index =>
           (node.children[index]?).map (index, ·)) | none
         if members.all (fun (_, child) => child.children.isEmpty) then
+          -- A shared local argument is already read at the lexical group.
           layout.members.mapM fun index =>
             tree.predicateFrameWithHeadAt? extent (some (group * ⟨[index]⟩))
         else do
           guard (members.all (fun (_, child) => !child.children.isEmpty))
           let frames ← layout.members.mapM fun index =>
             readAt fuel (group * ⟨[index]⟩) false
-          return frames.flatten
+          -- The validated distributive layout supplies one actual shared
+          -- argument, never an independent copy of its source or meaning.
+          let shared ← layout.shared.filterMapM fun (index, _) => do
+            let some child := node.children[index]? | none
+            if let some role := child.value.cat.dependency then
+              if predicateArgumentRole role then
+                return some (← ClauseTree.argumentBinding? child role (group * ⟨[index]⟩))
+            pure none
+          frames.flatten.mapM fun frame => do
+            let args := (frame.arguments ++ shared).eraseDups
+            guard (((args.filter fun arg => decide arg.role.IsCore).map (·.role)).eraseDups.length ==
+              (args.filter fun arg => decide arg.role.IsCore).length)
+            return { frame with arguments := args }
   readAt (tree.height + 1) path coordinated
 
 def ClauseTree.predicateFramesAt? (tree : ClauseTree Component) (path : GornAddress) :

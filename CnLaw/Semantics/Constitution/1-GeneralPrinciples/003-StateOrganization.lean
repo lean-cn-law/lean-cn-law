@@ -173,16 +173,10 @@ formalized_article article3
   -- 分版原文由下列同一棵树产生；2018 年版只在主语内增加一个成员。
   | S stateOrganAccountability source 3 "3"
     -- AI 层级原文：句子｜国家行政机关、审判机关、检察机关都由人民代表大会产生，对它负责，受它监督。
-      (open stateOrganAccountability in
-        CnLaw.Syntax.RetainedInterpretation.binaryRelations
-          "列名机关均与人民代表大会具有本款的三项关系。"
-          "不由这三项关系推断同级机关或个案任免、报告及监督程序。"
-          listedOrgans
-          congressCategoryAtNode [formationAtNode, accountabilityAtNode, supervisionAtNode]
-          [pronounResponsibleAtNode, pronounSupervisedAtNode]
-          (some fun tree => (allOrgansAtNode tree).map (·.bind (·.distribution)))
-          [formationByAtNode, responsibilityTowardsAtNode, oversightThroughAtNode])
-    | NOUN as listedOrgans  -- AI 层级原文：名词短语｜国家行政机关、审判机关、检察机关
+      ({ conclusion := "列名机关均与人民代表大会具有本款的三项关系。",
+         scopeNote := "不由这三项关系推断同级机关或个案任免、报告及监督程序。",
+         value := some relations })
+    | NOUN .nsubj as listedOrgans  -- AI 层级原文：名词短语｜国家行政机关、审判机关、检察机关
       | NOUN "国家行政机关" =>
           model administration : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.state_administrative_organ"⟩) =>
             { explanation := "国家行政机关属于本款列明的机关类别；不在此认定个案中的行政权限。" }
@@ -198,40 +192,33 @@ formalized_article article3
       | NOUN "检察机关" .conj =>
           model procuratorate : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.people_procuratorate"⟩) =>
             { explanation := "检察机关是本款列名的机关类别，不表示具体案件的管辖权。" }
-    | VERB  -- AI 层级原文：动词短语｜都由人民代表大会产生，对它负责，受它监督
-      | ADV "都" =>
-          model allOrgans : RelationalNormEffect := ⟨.procedure, some .universal⟩ =>
-              { explanation := "「都」使三项关系分别适用于这一版列出的每类机关。" }
+    | VERB as relations  -- AI 层级原文：动词短语｜都由人民代表大会产生，对它负责，受它监督
+      | ADV .adjunction .advmod
+        | ADV "都" => model allOrgans : RelationalNormEffect := ⟨.procedure, some .universal⟩ => { explanation := "各类机关分别承担三项关系。" }
+        , { description := "「都」共同限定本句三个并列谓词。", adjunctDistribution := .distributive }
       | VERB  -- AI 层级原文：动词短语｜由人民代表大会产生
-        | ADP "由" =>
-            model formationBy : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
-              PropertyAttribution.mk =>
-                { explanation := "由人民代表大会产生，不把原文增读为本级人大。" }
-        | NOUN "人民代表大会" =>
-            model congressCategory : ObjectId := ⟨"cn.constitution.art3.peopleCongress"⟩ =>
-              { explanation := "三项关系共同指向人民代表大会；本款文字未加「本级」。" }
+        | ADP .adjunction .obl
+          | ADP "由", { explanation := "由人民代表大会产生，不增读为本级人大。" }
+          | NOUN "人民代表大会" .obl =>
+              model congressCategory : ObjectId := ⟨"cn.constitution.art3.peopleCongress"⟩ =>
+                { explanation := "三项关系共同指向人民代表大会；本款文字未加「本级」。" }
         | VERB "产生" =>
             model formation : ObjectId := ⟨"cn.constitution.art3.formedByCongress"⟩ =>
               { explanation := "表示列名机关由人民代表大会产生，不等同具体任免程序。" }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜对它负责
-        | ADP "对" =>
-            model responsibilityTowards : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
-              PropertyAttribution.mk =>
-                { explanation := "所负责的对象是同句回指的人大。" }
-        | PRON "它" =>
-            model pronounResponsible := stateOrganAccountability.congressCategory =>
-              { explanation := "这个「它」回指前面同句的人民代表大会，是负责的对象。" }
+        | ADP .adjunction .obl
+          | ADP "对", { explanation := "所负责的对象是同句回指的人大。" }
+          | PRON "它" .obl =>
+              model pronounResponsible := stateOrganAccountability.congressCategory =>
+                { explanation := "这个「它」回指前面同句的人民代表大会，是负责的对象。" }
         | VERB "负责" =>
             model accountability : ObjectId := ⟨"cn.constitution.art3.accountableToCongress"⟩ =>
               { explanation := "表示列名机关对人民代表大会负责，具体追责程序不由本款单独决定。" }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜受它监督
-        | AUX "受" =>
-            model oversightThrough : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
-              PropertyAttribution.mk =>
-                { explanation := "所列机关受监督，人大是监督方。" }
-        | PRON "它" =>
+        | AUX "受" .aux, { explanation := "所列机关受监督，人大是监督方。" }
+        | PRON "它" .obl =>
             model pronounSupervised := stateOrganAccountability.congressCategory =>
               { explanation := "这个「它」仍回指同一个人民代表大会，是监督的主体。" }
         | VERB "监督" =>
@@ -540,7 +527,8 @@ private def wrongOrganScope (duplicate : Bool)
   let [subject, predicate, stop] := tree.children | return tree
   let a :: sep :: commission :: punct :: court :: tail := subject.children | return tree
   let marker :: formation :: more := predicate.children | return tree
-  let byWord :: congress :: rest := formation.children | return tree
+  let adposition :: rest := formation.children | return tree
+  let byWord :: congress :: adpRest := adposition.children | return tree
   let .terminal category commissionWord := commission.value | return tree
   let .terminal _ word := court.value | return tree
   if duplicate then
@@ -553,7 +541,7 @@ private def wrongOrganScope (duplicate : Bool)
       RoseTree.node (.terminal category { commissionWord with text := "" }) []
     let moved : ClauseTree CnLaw.LegalModel.ReviewTypeBinding :=
       RoseTree.node (.phrase { linguistic := some (.lex .NOUN) } .projection) [congress, misplaced]
-    let shifted := RoseTree.node formation.value (byWord :: moved :: rest)
+    let shifted := RoseTree.node formation.value (RoseTree.node adposition.value (byWord :: moved :: adpRest) :: rest)
     return RoseTree.node tree.value [
       RoseTree.node subject.value (a :: sep :: unbound :: punct :: court :: tail),
       RoseTree.node predicate.value (marker :: shifted :: more), stop]
@@ -618,48 +606,6 @@ private def coversOrgans (change : OrganTree → OrganTree)
 
 #guard organEditions.all fun e => coversOrgans id e && !coversOrgans borrowedCommission e
 
-private abbrev ThirdRoleReader :=
-  ClauseTree CnLaw.LegalModel.ReviewTypeBinding →
-    Option (Option (CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId →
-      CnLaw.Objects.PropertyAttribution CnLaw.Objects.ObjectId CnLaw.Objects.ObjectId))
-
-private def article3RoleReaders : List ThirdRoleReader :=
-  [stateOrganAccountability.formationByAtNode, stateOrganAccountability.responsibilityTowardsAtNode,
-    stateOrganAccountability.oversightThroughAtNode]
-
--- Same-valued role functions are observationally interchangeable. Verify
--- which readers the compiled source actually passes, then their availability.
-open Lean in
-run_cmd do
-  let some actual := (← getConstInfo ``stateOrganAccountability.retainedSource).value?
-    | throwError "Missing retained source"
-  let some expected := (← getConstInfo ``article3RoleReaders).value?
-    | throwError "Missing role control"
-  let names := fun (expr : Lean.Expr) => Id.run do
-    let mut rest := expr
-    let mut result := []
-    for _ in [:3] do
-      unless rest.isAppOf ``List.cons do return none
-      let some name := rest.getAppArgs[1]!.constName? | return none
-      result := name :: result
-      rest := rest.getAppArgs[2]!
-    return if rest.isAppOf ``List.nil then some result else none
-  unless actual.isAppOf ``CnLaw.Syntax.RetainedSource.forGrammar &&
-      actual.getAppArgs[actual.getAppArgs.size - 2]!.isConstOf ``stateOrganAccountability.retainedSyntax do
-    throwError "Article 3(3) must select bindings from its own edition tree"
-  let source := actual.getAppArgs.back!
-  unless source.isAppOf ``CnLaw.Syntax.RetainedSource.fromDeclaredTree do
-    throwError "Article 3(3) must use the declared source address"
-  let actual := source.getAppArgs.back!
-  unless actual.isAppOf ``CnLaw.Syntax.RetainedInterpretation.binaryRelations &&
-      (names expected).isSome && names actual.getAppArgs.back! == names expected do
-    throwError "Article 3(3) needs the distinct role readers in predicate order"
-
-#guard [CnLaw.Semantics.Constitution.Edition.enacted1982, .amended1988, .amended1993,
-    .amended1999, .amended2004, .amended2018].all fun edition =>
-  (stateOrganAccountability.retainedSyntax edition).join.any fun tree =>
-    article3RoleReaders.all fun read => (read tree).join.isSome
-
 private def supervisionClass3 : CnLaw.Objects.ObjectRef :=
   .category ⟨"cn.classification.state-organ"⟩ ⟨supervisionType.key⟩
 private def stateAdministrativeClass3 : CnLaw.Objects.ObjectRef :=
@@ -669,80 +615,66 @@ private def peopleCourtClass3 : CnLaw.Objects.ObjectRef :=
 private def peopleProcuratorateClass3 : CnLaw.Objects.ObjectRef :=
   .category ⟨"cn.classification.state-organ"⟩ ⟨peopleProcuratorateType.key⟩
 
-private def withThirdQuantifier (q : Option CnLaw.LegalModel.ScopeQuantifier)
-    (roles : List ThirdRoleReader := article3RoleReaders) :=
-  match (stateOrganAccountability.retainedSyntax .amended2018).join with
-  | none => none
-  | some tree =>
-    let source := RetainedInterpretation.binaryRelations (Edition := CnLaw.Semantics.Constitution.Edition)
-      "测试" "只替换量词，保持机关类别、端点和谓词不变。"
-      [stateOrganAccountability.administrationAtNode, stateOrganAccountability.supervisionCommissionAtNode,
-        stateOrganAccountability.courtAtNode, stateOrganAccountability.procuratorateAtNode]
-      stateOrganAccountability.congressCategoryAtNode
-      [stateOrganAccountability.formationAtNode, stateOrganAccountability.accountabilityAtNode,
-        stateOrganAccountability.supervisionAtNode]
-      [stateOrganAccountability.pronounResponsibleAtNode, stateOrganAccountability.pronounSupervisedAtNode]
-      (some (fun _ => some q)) roles
-    source.evaluate .amended2018 tree
+-- Each distinct predicate retains the complete source category group, not
+-- a Cartesian expansion or a separately authored role function.
+private def expectedOrganClasses (edition : CnLaw.Semantics.Constitution.Edition) :=
+  if edition == .amended2018 then
+    [stateAdministrativeClass3, supervisionClass3, peopleCourtClass3, peopleProcuratorateClass3]
+  else [stateAdministrativeClass3, peopleCourtClass3, peopleProcuratorateClass3]
 
-#guard (withThirdQuantifier (some .universal)).any (·.length == 12)
-#guard (withThirdQuantifier (some .existential)).isNone
-#guard (withThirdQuantifier none).isNone
-#guard (withThirdQuantifier (some .universal) [stateOrganAccountability.formationByAtNode]).isNone
-#guard (withThirdQuantifier (some .universal)
-  [stateOrganAccountability.formationByAtNode, (fun _ => some none),
-    stateOrganAccountability.oversightThroughAtNode]).isNone
+private def actualAccountability (edition : CnLaw.Semantics.Constitution.Edition)
+    (frames : List SourcePredicateFrame) : Bool :=
+  frames.map (fun f => f.predicate.map (·.key)) ==
+    [some "cn.constitution.art3.formedByCongress", some "cn.constitution.art3.accountableToCongress",
+     some "cn.constitution.art3.supervisedByCongress"] &&
+  frames.all (fun f =>
+    (f.memberBindingsAt? .nsubj).any (fun members =>
+      members.map (·.referent) == (expectedOrganClasses edition).map some) &&
+    f.membersAt? .obl == some [⟨"cn.constitution.art3.peopleCongress"⟩] &&
+    (f.quantifierBindingAt? .advmod).any (fun q => q.value == .universal &&
+      q.declaration == ``stateOrganAccountability.allOrgans && q.source == ⟨[1,0,0]⟩))
 
-
--- Role readers witness the source pair. A reader can typecheck yet replace
--- either field because the predicate and endpoint both use ObjectId.
-private def firstRoleAccepted
-    (bind : CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId →
-      CnLaw.Objects.PropertyAttribution CnLaw.Objects.ObjectId CnLaw.Objects.ObjectId) : Bool :=
-  (withThirdQuantifier (some .universal)
-    [fun _ => some (some bind), stateOrganAccountability.responsibilityTowardsAtNode,
-      stateOrganAccountability.oversightThroughAtNode]).isSome
-
-#guard firstRoleAccepted (fun congress formation => ⟨congress, formation⟩)
-#guard !firstRoleAccepted (fun congress formation => ⟨formation, congress⟩)
-#guard !firstRoleAccepted (fun _ formation => ⟨popularSovereignty.holder, formation⟩)
-#guard !firstRoleAccepted (fun congress _ => ⟨congress, stateOrganAccountability.supervision⟩)
-
--- The optional typed word is bound once, and is not available in earlier
--- editions merely because its stable declaration exists.
+#guard organEditions.all fun e =>
+  (stateOrganAccountability.modelAt e).any fun model => actualAccountability e model.expected
+#guard (stateOrganAccountability.modelAt .amended1980).isNone
 #guard ((stateOrganAccountability.retainedSyntax .enacted1982).join.bind
   stateOrganAccountability.supervisionCommissionAtNode) == some none
 #guard ((stateOrganAccountability.retainedSyntax .amended2018).join.bind
   stateOrganAccountability.supervisionCommissionAtNode) == some (some supervisionClass3)
-#guard ((stateOrganAccountability.retainedSyntax .amended2018).join.bind
-  stateOrganAccountability.pronounSupervisedAtNode) ==
-    some (some stateOrganAccountability.congressCategory)
 
-#guard (stateOrganAccountability.modelAt .enacted1982).map (fun row => (row.expected.filterMap (fun rel => (rel.participants true).getLeft?)).eraseDups) ==
-  some [stateAdministrativeClass3, peopleCourtClass3, peopleProcuratorateClass3]
-#guard (stateOrganAccountability.modelAt .amended2018).map (fun row => (row.expected.filterMap (fun rel => (rel.participants true).getLeft?)).eraseDups) ==
-  some [stateAdministrativeClass3, supervisionClass3, peopleCourtClass3, peopleProcuratorateClass3]
-#guard (stateOrganAccountability.modelAt .enacted1982).any (fun row => row.expected.length == 9)
-#guard (stateOrganAccountability.modelAt .amended2018).any (fun row =>
-  row.expected.length == 12 &&
-  row.expected.all (fun rel => rel.participants false == .inr stateOrganAccountability.congressCategory) &&
-  (row.expected.map (·.property)).eraseDups.length == 3)
-#guard (stateOrganAccountability.modelAt .amended1980).isNone
--- One category was inserted; no real endpoint or existing norm changes.
-private def accountabilityEdges (edition : CnLaw.Semantics.Constitution.Edition) :=
-  ((stateOrganAccountability.modelAt edition).map fun row =>
-    row.expected.map fun rel => (rel.participants true, rel.participants false, rel.property)).getD []
+-- Both pronouns explicitly point to the exact selected antecedent.
+#guard organEditions.all fun e =>
+  (stateOrganAccountability.congressCategory.queryAt e).any fun congress =>
+    (stateOrganAccountability.pronounResponsible.queryAt e).any fun responsible =>
+      (stateOrganAccountability.pronounSupervised.queryAt e).any fun supervised =>
+        responsible.referencesExactly congress && supervised.referencesExactly congress
 
-private def earlyAccountability := accountabilityEdges .amended2004
-private def revisedAccountability := accountabilityEdges .amended2018
-#guard earlyAccountability.eraseDups.length == 9
-#guard revisedAccountability.eraseDups.length == 12
-#guard revisedAccountability.filter (·.1 != .inl supervisionClass3) == earlyAccountability
-#guard revisedAccountability.filter (·.1 == .inl supervisionClass3) ==
-  ([stateOrganAccountability.formation, stateOrganAccountability.accountability,
-      stateOrganAccountability.supervision].map fun mode =>
-    (.inl supervisionClass3, .inr stateOrganAccountability.congressCategory, mode))
+-- Same spelling does not justify moving the shared scope to a different
+-- grammatical role. The invalid tree is not the selected source model.
+#guard (stateOrganAccountability.retainedSyntax .amended2018).join.any fun tree =>
+  let changed := tree.fold fun label children =>
+    let node : OrganTree := RoseTree.node label children
+    if label.cat.fields.contains ``stateOrganAccountability.allOrgans then node.withDependency .obj else node
+  changed.components.map (·.text) == tree.components.map (·.text) &&
+    !(stateOrganAccountability.retainedSource.evaluate .amended2018 changed).any
+      (actualAccountability .amended2018)
 
+-- Relocation to one predicate preserves the actual typed lexical
+-- quantifier and every printed token, but destroys the shared scope.
+private def narrowOrganScope (tree : OrganTree) : Option OrganTree := do
+  let [subject, group, stop] := tree.children | none
+  let marker :: first :: rest := group.children | none
+  let shifted := RoseTree.node first.value (marker :: first.children)
+  return RoseTree.node tree.value [subject, RoseTree.node group.value (shifted :: rest), stop]
+
+#guard organEditions.all fun e =>
+  (stateOrganAccountability.retainedSyntax e).join.any fun tree =>
+    (narrowOrganScope tree).any fun changed =>
+      changed.components.map (·.text) == tree.components.map (·.text) &&
+      ClauseTree.grammar changed != ClauseTree.grammar tree &&
+      !(stateOrganAccountability.retainedSource.evaluate e changed).any (actualAccountability e) &&
+      !(changed.predicateFramesFor? `CnLaw.Semantics.Constitution.GeneralPrinciple.stateOrganAccountability.relations).any
+        (actualAccountability e)
 
 #guard fourthRows.all fun row => siblings row "中央和地方的" "国家机构"
 #guard centralLocalDivision.leadingTier == centralLocalDivision.centralTier
@@ -806,10 +738,7 @@ private def revisedAccountability := accountabilityEdges .amended2018
 -- The expected identifiers are independent of the slots being checked.
 private def accountabilityRolesStable (edition : CnLaw.Semantics.Constitution.Edition) : Bool :=
   (stateOrganAccountability.modelAt edition).any fun row =>
-    (row.expected.map (·.property.key)).eraseDups ==
-      ["cn.constitution.art3.formedByCongress",
-       "cn.constitution.art3.accountableToCongress",
-       "cn.constitution.art3.supervisedByCongress"]
+    actualAccountability edition row.expected
 
 #guard [CnLaw.Semantics.Constitution.Edition.enacted1982, .amended1988, .amended1993, .amended1999,
   .amended2004, .amended2018].all accountabilityRolesStable
@@ -832,8 +761,8 @@ private def accountabilityRolesStable (edition : CnLaw.Semantics.Constitution.Ed
 -- second paragraph's distinct relations to the people.
 #guard (stateOrganAccountability.modelAt .amended2018).any (fun row =>
   row.expected.all (fun rel =>
-    rel.property != representativeOrigin.accountability &&
-    rel.property != representativeOrigin.supervision))
+    rel.predicate != some representativeOrigin.accountability &&
+    rel.predicate != some representativeOrigin.supervision))
 
 private def declared (entries : List CnLaw.Syntax.Terminology.Entry) :=
   entries.filter (·.declaresTerm)
@@ -1037,19 +966,17 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.
      { m with leadership := { m.leadership with attachments := [] } }].all
       (fun wrong => (check wrong).isEmpty)
 
--- Keep both deduplicated lists intact while changing one of twelve edges.
+-- A single malformed frame must not pass merely because the combined
+-- actor and action sets are unchanged across its siblings.
 open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
   CnLaw.Semantics.Constitution.GeneralPrinciple in
 #guard
-  let edges := accountability.expected
-  let changed := edges.map fun edge =>
-    if edge.participants true == .inl ConstitutionArticle3Checks.supervisionClass3 &&
-        edge.property == stateOrganAccountability.supervision then
-      { edge with property := stateOrganAccountability.accountability }
-    else edge
-  (edges.zip changed).countP (fun pair => pair.1.property != pair.2.property) == 1 &&
-  (changed.map (·.property)).eraseDups == (edges.map (·.property)).eraseDups &&
-  (changed.map (·.participants true)).eraseDups == (edges.map (·.participants true)).eraseDups &&
+  let frames := accountability.expected
+  let changed := frames.map fun frame =>
+    if frame.predicate == some stateOrganAccountability.supervision then
+      { frame with arguments := frame.arguments.filter (·.role != .nsubj) }
+    else frame
+  (changed.map (·.predicate)) == (frames.map (·.predicate)) &&
   (classes.select changed).isEmpty && (duties.select changed).isEmpty
 
 private def evidenceState {α β : Type} [DecidableEq β] {model : LegalModel α}
