@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Tree.Retained
+import CnLaw.Kernel.Syntax.Source.DeclaredGeometry
 import CnLaw.Kernel.Temporal.Edition.Index
 import CnLaw.Kernel.Temporal.Edition.Ordinals.Proofs
 
@@ -339,7 +340,12 @@ private def ArticleSentence.retainedTreeBinding? {Edition Value : Type} {Compone
     (edition : Edition) (interpretations : Component → List ArticleSubreading := fun _ => []) :
     Option (RetainedSentenceBinding Value) :=
   match readingAt edition, (syntaxAt edition).join with
-  | some reading, some authored => selectedTreeBinding? key (family.reference? edition) authored reading evaluate edition interpretations
+  | some reading, some authored =>
+    let source := reading.source
+    if authored.checkedSourceQuotation? source.provision.article source.provision.paragraph ==
+        some source.quotation then
+      selectedTreeBinding? key (family.reference? edition) authored reading evaluate edition interpretations
+    else none
   | _, _ => none
 
 def ArticleSentence.atRetainedTreeWith? {Edition Value : Type} {Component : Type u}
@@ -404,7 +410,7 @@ def RetainedSource.fromDeclaredTree {Edition Value : Type} {Component : Type u}
     | some tree => do
       let some reference := lookup.referenceFor? edition | none
       let some (article, paragraph) := addressAt edition | none
-      let quotation := String.join ((ClauseTree.components tree).map SourceComponent.text)
+      let some quotation := tree.checkedSourceQuotation? article paragraph | none
       return (some tree, {
         source := CnLaw.LawSource.SourceText.inEdition reference article paragraph quotation
         methods := interpretation.methods
@@ -553,7 +559,9 @@ def RetainedSource.fromPrintedTree {Edition Value : Type} {Component : Type u} [
       let some reference := lookup.referenceFor? edition | none
       let quotation := String.join ((ClauseTree.components tree).map SourceComponent.text)
       let some source := archive.find? reference article quotation | none
-      return (some tree, { source := source, methods := [.literal], conclusion := conclusion, scopeNote := scopeNote }),
+      if tree.checkedSourceQuotation? source.provision.article source.provision.paragraph == some source.quotation then
+        return (some tree, { source := source, methods := [.literal], conclusion := conclusion, scopeNote := scopeNote })
+      else none,
    evaluate⟩
 
 def RetainedNode.printedArticle? {Edition : Type} [DecidableEq Edition]

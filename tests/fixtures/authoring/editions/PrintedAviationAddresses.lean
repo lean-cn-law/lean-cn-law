@@ -55,7 +55,22 @@ formalized_article explicitWrong retained_from .enactedinitial source "121.09" w
     | NOUN source "121.9" "b[1].1"
       | NOUN "actor"
     | VERB "acts"
-#guard explicitWrong.reviewProjection.locatedSources?.isNone
+#guard (wordsWrong.readingAt .enactedinitial).isNone &&
+  (wordsWrong.modelAt .enactedinitial).isNone &&
+  (wordsWrong.queryAt .enactedinitial).isNone
+#guard explicitWrong.reviewProjection.sentences.isEmpty
+#guard (editionFamily.reference? .enactedinitial).any fun edition =>
+  (explicitWrong.reviewProjection.findSource? edition (.dotted 121 "09") "b[1].1").isNone
+
+formalized_article wrongParagraph retained_from .enactedinitial source "121.09" where
+  | S wrongParagraphWords source "b" ({ conclusion := "Wrong paragraph control.", scopeNote := "Synthetic.", value := some () })
+    | NOUN source "a[1].1"
+      | NOUN "actor"
+    | VERB "acts"
+#guard (wrongParagraphWords.readingAt .enactedinitial).isNone &&
+  (wrongParagraphWords.modelAt .enactedinitial).isNone &&
+  (wrongParagraphWords.queryAt .enactedinitial).isNone
+#guard wrongParagraph.reviewProjection.sentences.isEmpty
 
 formalized_article insertedLabel retained_from .enactedinitial source "17_2" where
   | S insertedWords source "a" ({ conclusion := "Printed identity.", scopeNote := "Synthetic.", value := some () })

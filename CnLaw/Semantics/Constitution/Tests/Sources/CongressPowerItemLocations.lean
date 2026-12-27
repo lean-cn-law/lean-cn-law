@@ -274,3 +274,23 @@ example {Matter : Type} :
 
 set_option linter.deprecated false in
 example : LegislativePowers.holder = LegislativePowers.legislativePowerHolder := rfl
+
+-- Direct typed source lookup, independently of the compatibility item index.
+private def sarPrintedLocations := [Edition.enacted1982, .amended1988, .amended1993,
+  .amended1999, .amended2004, .amended2018].filterMap fun e =>
+  (editionFamily.reference? e).map fun ref =>
+    (ref, if e == .amended2018 then "1[1].14" else "1[1].13")
+
+#guard sarPrintedLocations.length == 6
+#guard sarPrintedLocations.all fun (ref, addr) =>
+  (StateInstitution.article62.reviewProjection.findSource? ref (.ordinary 62) addr).any
+    (fun source => source.quotation.contains '区' && source.quotation.endsWith "制度；")
+
+-- A duplicate within one exact printed edition rejects that edition only.
+#guard (sarPrintedLocations.head?).any fun (first, addr) =>
+  let projection := StateInstitution.article62.reviewProjection
+  (projection.sentences.find? (fun row => row.source.provision.edition == first.key)).any fun row =>
+    let duplicate : ArticleProjection := ⟨row :: projection.sentences⟩
+    (duplicate.findSource? first (.ordinary 62) addr).isNone &&
+      sarPrintedLocations.tail.all fun (other, path) =>
+        (duplicate.findSource? other (.ordinary 62) path).isSome
