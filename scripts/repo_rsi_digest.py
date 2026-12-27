@@ -4372,6 +4372,8 @@ _AUDIT_V2_STATUS = re.compile(
 _AUDIT_SLASH_BLOCK = re.compile(
     r"^[/／|｜ \t\u3000\x00]*(?:\*\*|__)?(?:BLOCK|FAIL|CHANGES_REQUIRED|阻塞)(?:\*\*|__)?(?![A-Za-z0-9])"
 )
+# An unspaced PASS/FAIL pair enumerates pass-or-fail outcomes rather than asserting a failure.
+_AUDIT_PASS_FAIL_ENUM = re.compile(r"(?<![A-Za-z0-9])PASS/FAIL(?![A-Za-z0-9])")
 _AUDIT_SLASH_UNVERIFIED = re.compile(
     r"^[/／|｜ \t\u3000\x00]*(?:\*\*|__)?(?:UNVERIFIED|未核实)(?:\*\*|__)?(?![A-Za-z0-9])"
 )
@@ -4546,16 +4548,17 @@ def _bullet_objection(text: str) -> str | None:
     status = _V2_STATUS_MAP[ms.group(1)] if ms else None
     lead = (ms.group(2) or "").lstrip(" \t\u3000\x00") if ms else ""
     slash = status == "PASS" and lead[:1] in {"/", "／", "|", "｜"}
-    if status == "BLOCK" or _AUDIT_CONFLICT.search(text) or (slash and _AUDIT_SLASH_BLOCK.match(lead)):
+    scan_text = _AUDIT_PASS_FAIL_ENUM.sub("STATUS", text)
+    if status == "BLOCK" or _AUDIT_CONFLICT.search(scan_text) or (slash and _AUDIT_SLASH_BLOCK.match(lead)):
         return "BLOCK"
     unverified = bool(
-        status == "UNVERIFIED" or _AUDIT_UNVERIFIED.search(text)
+        status == "UNVERIFIED" or _AUDIT_UNVERIFIED.search(scan_text)
         or (slash and _AUDIT_SLASH_UNVERIFIED.match(lead))
     )
     # Search only the gap since the last token, even in a long list.
     start = 0
-    for match in _AUDIT_ZH_STATUS.finditer(text):
-        clause = _AUDIT_ZH_CLAUSE_BREAK.split(text[start:match.start()])[-1]
+    for match in _AUDIT_ZH_STATUS.finditer(scan_text):
+        clause = _AUDIT_ZH_CLAUSE_BREAK.split(scan_text[start:match.start()])[-1]
         prefix = re.sub(r"[\s*_]+", "", clause)
         start = match.end()
         denial = _AUDIT_ZH_DENIAL.search(prefix)

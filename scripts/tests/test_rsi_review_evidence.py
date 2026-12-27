@@ -1330,6 +1330,55 @@ class ReviewEvidenceV2Tests(unittest.TestCase):
                     body = AUDIT_V2_ZH_HIGH_IMPACT.replace(suggestion, item)
                     self.assertEqual(rsi._audit_verdict(body, HEAD), expected)
 
+    def test_pass_fail_enum_pair_in_pass_rationale_is_not_an_objection(self):
+        key = "- **工程与自动化**："
+        old = next(line for line in AUDIT_V2_ZH_HIGH_IMPACT.splitlines() if line.startswith(key))
+
+        def as_node(body):
+            return {
+                "headRefOid": HEAD,
+                "reviews": {"pageInfo": {"hasPreviousPage": False}, "nodes": [{
+                    "author": {"login": "reviewer", "__typename": "User"},
+                    "state": "COMMENTED", "commit": {"oid": HEAD}, "body": body,
+                }]},
+            }
+
+        for rationale in (
+            "输出解析 PASS/FAIL/未知回退等回归均已核对，互斥分支有效。",
+            "边界样例按 (PASS/FAIL) 两类归档后逐项核对。",
+            "覆盖 PASS/FAIL 两类取值并确认原始判定不变。",
+        ):
+            with self.subTest(rationale=rationale):
+                body = AUDIT_V2_ZH_HIGH_IMPACT.replace(old, key + "通过 — " + rationale)
+                self.assertEqual(rsi._audit_details(body, HEAD), ("CONVERGED", "v2", True))
+                self.assertEqual(rsi._audit_verdict(body, HEAD), "CONVERGED")
+                conv, text_conv, proto, hi_ok, _, has_obj = rsi._evaluate_head_reviews(
+                    as_node(body), "author", high_impact_needed=True,
+                )
+                self.assertTrue(conv and text_conv and hi_ok)
+                self.assertFalse(has_obj)
+
+        eng_old = "- **G**: PASS — 保持中文单语内部规范与零重复路由。"
+        eng_body = AUDIT_V2.replace(eng_old, "- **G**: PASS — 校验 PASS/FAIL 两类输出分支均符合契约。")
+        self.assertEqual(rsi._audit_details(eng_body, HEAD)[0], "CONVERGED")
+
+        self.assertIsNone(rsi._bullet_objection("PASS — 覆盖 PASS/FAIL 两类输出"))
+        self.assertIsNone(rsi._bullet_objection("- 建议补充 PASS/FAIL 回归测试"))
+
+        for bad_tail, expected in (
+            ("PASS/FAIL", "CHANGES_REQUIRED"),
+            ("PASS / FAIL", "CHANGES_REQUIRED"),
+            ("通过 — 覆盖 PASS/FAIL 两类输出，复核仍为 FAIL。", "CHANGES_REQUIRED"),
+            ("通过 — 覆盖 PASS/FAIL 两类输出，后续步骤 BLOCK。", "CHANGES_REQUIRED"),
+            ("通过 — 覆盖 PASS/FAIL 两类输出，另有 CHANGES_REQUIRED。", "CHANGES_REQUIRED"),
+            ("通过 — 覆盖 PASS/FAIL 两类输出，另有 UNVERIFIED。", None),
+            ("通过 — 覆盖 PASS/FAIL 两类输出，另有 阻塞。", "CHANGES_REQUIRED"),
+            ("通过，阻塞", "CHANGES_REQUIRED"),
+        ):
+            with self.subTest(bad_tail=bad_tail):
+                body = AUDIT_V2_ZH_HIGH_IMPACT.replace(old, key + bad_tail)
+                self.assertEqual(rsi._audit_details(body, HEAD), (expected, "v2", False))
+
     def test_chinese_status_tokens_and_micro_objections_fail_closed(self):
         hi_line = "- **高影响基建**：通过 — 已核对在途开放 PR 路径重叠与过渡兼容性，确认无阻塞风险。"
         hi_files = [".agents/skills/lean-cn-law-pr-review/protocol.md"]
