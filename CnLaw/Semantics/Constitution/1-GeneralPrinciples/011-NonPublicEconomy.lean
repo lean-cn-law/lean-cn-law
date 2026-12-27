@@ -131,7 +131,7 @@ formalized_article article11
             | NOUN model withinPrivateScope := Observation.inProvision  -- AI 层级原文：名词短语｜法律规定的范围
               | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜法律规定的
                 | NOUN model privateScopeAuthority := PropertyAttribution.mk  -- AI 层级原文：名词短语｜法律规定
-                  | NOUN "法律" .compound =>
+                  | NOUN "法律" .nmod =>
                       model privateScopeLaw : ObjectId := ⟨"cn.constitution.art11.privateScopeLaw"⟩ =>
                         { explanation := "须为适用于私营经济活动的法源。" }
                   | NOUN "规定" =>

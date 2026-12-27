@@ -402,35 +402,29 @@ formalized_article article10
 
   | S transferLandUse source 10 "4" retained_from .amended1988
     -- AI 层级原文：句子｜土地的使用权可以依照法律的规定转让。
-    | NOUN export_term landUseRightTerm  -- AI 层级原文：名词短语｜土地的使用权
-      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜土地的
+    model rule
+    | NOUN .nsubj export_term landUseRightTerm as landUseCharacter  -- AI 层级原文：名词短语｜土地的使用权
+      | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜土地的
         | NOUN "土地" =>
             use_term urbanLand.landTerm as landObject =>
               { explanation := "复用土地术语，但在这里限定使用权的客体。" }
-        | PART "的" =>
-            model useOf : (ObjectId → ObjectId → ObjectId → PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
-              (fun parcel action right => ⟨right, (parcel, action)⟩) =>
-              { explanation := "使用权指向土地，转让对象仍是权利。" }
+        | PART "的" .case, { explanation := "使用权指向土地，转让对象仍是权利。" }
       | NOUN  -- AI 层级原文：名词短语｜使用权
-        | VERB "使用" =>
+        | VERB "使用" .compound =>
             model landUseAction : ObjectId := ⟨"cn.constitution.art10.landUse"⟩ =>
               { explanation := "是被赋权的使用行为，并非获得土地所有权。" }
         | NOUN "权" =>
             model landUseHead : ObjectId := ⟨"cn.constitution.art10.landUseRight"⟩ =>
               { explanation := "权利客体是使用权本身，不能替换成土地。" }
-      , { description := "依法可转让的是土地使用权，不是土地本体或所有权。"
-          formalization := fun node =>
-            model landUse := transferLandUse.landUseHead =>
-            model landUseCharacter : (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
-              (transferLandUse.useOf transferLandUse.landObject transferLandUse.landUseAction landUse) => node }
-    | VERB model rule := transferLandUse.modality condition  -- AI 层级原文：动词短语｜可以依照法律的规定转让
-      | AUX "可以" =>
+      , { description := "依法可转让的是土地使用权，不是土地本体或所有权。" }
+    | VERB  -- AI 层级原文：动词短语｜可以依照法律的规定转让
+      | AUX "可以" .aux =>
           model modality : NKind := .permission =>
             { explanation := "有法律依据时的允许，并非所有转让都已获批准。" }
-      | ADP .adjunction condition legalBasis  -- AI 层级原文：介词短语·修饰｜依照法律的规定
-        | ADP "依照",
-            { explanation := "查明适用的法律及该项规定对所问使用权转让的约束，不以土地权属事实替代。", value := .term transferLandUse.legalBasis }
-        | NOUN as transferBasisCharacter  -- AI 层级原文：名词短语｜法律的规定
+      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜依照法律的规定
+        | ADP "依照" => model requiredSource : NormativeBasis := .sourceRequired =>
+            { explanation := "查明适用的法律及该项规定对所问使用权转让的约束，不以土地权属事实替代。" }
+        | NOUN .obl as transferBasisCharacter  -- AI 层级原文：名词短语｜法律的规定
           | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜法律的
             | NOUN "法律" =>
                 model transferLaw : ObjectId := ⟨"cn.constitution.art10.applicableLandUseTransferLaw"⟩ =>
@@ -442,16 +436,6 @@ formalized_article article10
       | VERB "转让" =>
           model action : ObjectId := ⟨"cn.constitution.art10.transferLandUseRight"⟩ =>
             { explanation := "区别于前句对土地本身的非法转让。" }
-      , { formalization := fun node =>
-            model transferStatus :=
-              (fun force action basis =>
-                Observation.onMember [NKind.permission] transferLandUse.modality
-                  (fun _ => transferLandUse.rule.activeStatus
-                    (force, Observation.read transferLandUse.legalBasis basis,
-                     Observation.read (transferLandUse.action, transferLandUse.landUse) action))
-                  .undetermined) =>
-            model transferStatusFromSource :=
-              (Observation.withInstrument transferStatus transferLandUse.transferLaw) => node }
     | PUNCT "。"
 
   | S useLandReasonably source 10 "5"  -- AI 层级原文：句子｜一切使用土地的组织和个人必须合理地利用土地。
@@ -525,7 +509,7 @@ import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionLand
 import CnLawNational.N.Constitution.S001
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«010-Land»
 
-open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.LegalModel CnLaw.Semantics.Constitution
+open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.LegalModel CnLaw.Objects CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.Land
 
 private def rows := article10.reviewProjection.sentences
@@ -600,12 +584,10 @@ private def rentalOnly : FactStatus × FactStatus × FactStatus × FactStatus ×
 
 #guard (transferLandUse.retainedBinding .enacted1982).isNone
 #guard [Edition.amended1988, .amended1993, .amended1999, .amended2004, .amended2018].all fun ed =>
-  (transferLandUse.retainedBinding ed).any fun m => m.model.expected.rule.effect == .permission &&
+  (transferLandUse.retainedBinding ed).any fun m => m.model.expected.rule.modality? == some .permission &&
     m.model.reading.source.quotation == "土地的使用权可以依照法律的规定转让。" &&
     (editionFamily.reference? ed).any fun ref => m.model.reading.source.provision.edition == ref.key
-#guard transferLandUse.model.expected.rule.effect == .permission
-#guard transferLandUse.model.expected.rule.activeStatus (.established, .negated, .established) == .negated
-#guard transferLandUse.model.expected.rule.activeStatus (.established, .established, .undetermined) == .undetermined
+#guard transferLandUse.rule.modality? == some .permission
 #guard useLandReasonably.model.expected.rule.effect == .duty
 #guard useLandReasonably.model.expected.rule.activeStatus (.established, .negated, .established, .established)
   == .established
@@ -744,18 +726,28 @@ private def rejectsMissingOrMovedRequisition (e : Edition) (move : Bool) : Bool 
   m.expected (.established, .established, .established, .negated, .established, .undetermined)
     == (.established, .undetermined))
 
-#guard transferLandUse.landUse != urbanLand.land
-#guard transferLandUse.transferStatus .established
+#guard transferLandUse.landUseHead != urbanLand.land
+
+private def transferCase (edition : Edition) (force : FactStatus)
+    (action : ObjectId → ObjectId → FactStatus)
+    (basis : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) : Option FactStatus := do
+  let some query := transferLandUse.rule.queryAt edition | none
+  let (modality, [report]) ← (query.evaluate
+    (ProvisionActionCase.mk force .nsubj action basis)).toOption | none
+  guard (modality == .permission && report.member.value == some transferLandUse.landUseHead)
+  return report.status
+
+#guard transferCase .amended2018 .established
   (fun action target =>
-    if action == transferLandUse.action && target == transferLandUse.landUse
+    if action == transferLandUse.action && target == transferLandUse.landUseHead
     then .established else .negated)
-  (fun key => if key == transferLandUse.legalBasis then .established else .undetermined)
-  == .established
-#guard transferLandUse.transferStatus .established
+  (fun _ rule _ _ => if rule == transferLandUse.legalBasis then .established else .undetermined)
+  == some .established
+#guard transferCase .amended2018 .established
   (fun _ target => if target == urbanLand.land then .established else .negated)
-  (fun _ => .established) == .negated
-#guard transferLandUse.transferStatus .established
-  (fun _ _ => .established) (fun _ => .undetermined) == .undetermined
+  (fun _ _ _ _ => .established) == some .negated
+#guard transferCase .amended2018 .established
+  (fun _ _ => .established) (fun _ _ _ _ => .undetermined) == some .undetermined
 
 #guard [useLandReasonably.organization, useLandReasonably.person].all fun subject =>
   useLandReasonably.dutyFor .established
@@ -872,9 +864,10 @@ private def hasCompensationAction (edition : Edition) : Bool :=
 #guard [Edition.enacted1982, .amended1988, .amended1993, .amended1999].all
   (fun e => !hasCompensationAction e)
 #guard [Edition.amended2004, .amended2018].all hasCompensationAction
-#guard transferLandUse.landUseCharacter.subject == transferLandUse.landUse
-#guard transferLandUse.landUseCharacter.property.1 == urbanLand.land
-#guard transferLandUse.landUse != urbanLand.land
+#guard transferLandUse.landUseCharacter.head == transferLandUse.landUseHead &&
+  transferLandUse.landUseCharacter.qualifiers.contains urbanLand.land &&
+  transferLandUse.landUseCharacter.qualifiers.contains transferLandUse.landUseAction
+#guard transferLandUse.landUseHead != urbanLand.land
 #guard transferLandUse.transferBasisCharacter.head == transferLandUse.legalBasis &&
   (transferLandUse.transferBasisCharacter.modifierAt? .nmod).any
     (fun binding => binding.value == transferLandUse.transferLaw)
@@ -894,24 +887,55 @@ private def hasCompensationAction (edition : Edition) : Bool :=
 
 private def transferWithSource (object law provision : CnLaw.Objects.ObjectId)
     (effect : Organization.FactStatus) :=
-  transferLandUse.transferStatusFromSource .established
+  transferCase .amended2018 .established
     (fun action target =>
       if action == transferLandUse.action && target == object then .established else .negated)
-    (fun statute rule =>
-      if statute == law && rule == provision then effect else .undetermined)
+    (fun statute rule action target =>
+      if statute == law && rule == provision && action == transferLandUse.action &&
+          target == object then effect else .undetermined)
 
-#guard transferWithSource transferLandUse.landUse transferLandUse.transferLaw
-  transferLandUse.legalBasis .established == .established
-#guard transferWithSource transferLandUse.landUse transferLandUse.transferLaw
-  transferLandUse.legalBasis .negated == .negated
-#guard transferWithSource transferLandUse.landUse transferLandUse.transferLaw
-  transferLandUse.legalBasis .undetermined == .undetermined
-#guard transferWithSource transferLandUse.landUse ⟨"case.unrelated-statute"⟩
-  transferLandUse.legalBasis .established == .undetermined
-#guard transferWithSource transferLandUse.landUse transferLandUse.transferLaw
-  ⟨"case.unrelated-provision"⟩ .established == .undetermined
+#guard transferWithSource transferLandUse.landUseHead transferLandUse.transferLaw
+  transferLandUse.legalBasis .established == some .established
+#guard transferWithSource transferLandUse.landUseHead transferLandUse.transferLaw
+  transferLandUse.legalBasis .negated == some .negated
+#guard transferWithSource transferLandUse.landUseHead transferLandUse.transferLaw
+  transferLandUse.legalBasis .undetermined == some .undetermined
+#guard transferWithSource transferLandUse.landUseHead ⟨"case.unrelated-statute"⟩
+  transferLandUse.legalBasis .established == some .undetermined
+#guard transferWithSource transferLandUse.landUseHead transferLandUse.transferLaw
+  ⟨"case.unrelated-provision"⟩ .established == some .undetermined
 #guard transferWithSource urbanLand.land transferLandUse.transferLaw
-  transferLandUse.legalBasis .established == .negated
+  transferLandUse.legalBasis .established == some .negated
+
+-- Same original words and factual evidence, but different attachment.
+-- Reject both stale values and a newly realized frame with a wrong role.
+#guard
+  (transferLandUse.rule.queryAt .amended2018).any fun query =>
+    let facts := ProvisionActionCase.mk .established .nsubj
+      (fun _ _ => .established) (fun _ _ _ _ => .established)
+    let moved : ClauseTree ReviewTypeBinding := query.tree.fold fun label children =>
+      let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+      if label.cat.dependency == some .nmod && children.any
+        (fun child => child.value.cat.fields.contains ``transferLandUse.transferLaw)
+        then node.withDependency .amod else node
+    query.tree.components.map (·.text) == moved.components.map (·.text) &&
+      (query.evaluate facts).toOption.any (fun (_, reports) => reports.all (·.status == .established)) &&
+      ({ query with tree := moved }.evaluate facts).toOption.isNone &&
+      (moved.predicateFrameFor? ``transferLandUse.rule).any (fun fresh =>
+        fresh.legalProvision?.isNone &&
+        ({ query with tree := moved, value := fresh }.evaluate facts).toOption.isNone)
+
+#guard
+  (transferLandUse.rule.queryAt .amended2018).any fun query =>
+    let facts := ProvisionActionCase.mk .established .nsubj
+      (fun _ _ => .established) (fun _ _ _ _ => .established)
+    let moved : ClauseTree ReviewTypeBinding := query.tree.fold fun label children =>
+      let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+      if label.cat.dependency == some .nsubj then node.withDependency .obj else node
+    query.tree.components.map (·.text) == moved.components.map (·.text) &&
+      ({ query with tree := moved }.evaluate facts).toOption.isNone &&
+      (moved.predicateFrameFor? ``transferLandUse.rule).any (fun fresh =>
+        ({ query with tree := moved, value := fresh }.evaluate facts).toOption.isNone)
 
 #guard [Edition.amended2004, .amended2018].all (fun edition =>
   (acquireLand.modelAt edition).any fun m =>
@@ -933,11 +957,6 @@ example (force : FactStatus) (facts : ObjectId → FactStatus) :
   change Observation.conclusion
     (urbanLand.ownership.activeStatus (force, facts urbanLand.city, facts urbanLand.land)) urbanLand.state = _
   cases force <;> cases facts urbanLand.land <;> cases facts urbanLand.city <;> rfl
-
-open transferLandUse in
-example (force : FactStatus) (action evidence : ObjectId → ObjectId → FactStatus) :
-    transferStatusFromSource force action evidence =
-      transferStatus force action (evidence transferLaw) := rfl
 
 open collectiveLand in
 example (force : FactStatus) (classify rights : ObjectId → FactStatus)
@@ -994,15 +1013,13 @@ private def verdict (base : Snapshot) (bindings : List CompiledRelation)
 
 end UrbanOwnershipChecks
 
--- Compare the generated rule with the source group, including unknown evidence.
-open CnLaw.Syntax in
-#guard (transferLandUse.syntax.fieldOccurrence? ``transferLandUse.rule).any fun (_, part) =>
-  part.value.cat.conditionGrouping == some .all &&
-  (ClauseTree.compileTuple part `legalBasis [`action]).toOption.any fun plan =>
-    let states := [FactStatus.established, .negated, .undetermined]
-    states.all fun a => states.all fun b =>
-      transferLandUse.rule.activeStatus (.established, a, b) ==
-        plan.evaluate (a, b)
+-- Preserve the original independent conditions for every actual edition
+-- and every three-valued combination, without a positional author tuple.
+#guard [Edition.amended1988, .amended1993, .amended1999, .amended2004, .amended2018].all
+  fun edition => states10.all fun force => states10.all fun authority => states10.all fun action =>
+    transferCase edition force (fun _ _ => action) (fun _ _ _ _ => authority) ==
+      some (force.and (authority.and action))
+#guard (transferLandUse.rule.queryAt .enacted1982).isNone
 
 #guard (collectiveLand.syntax.fieldOccurrence? ``collectiveLand.exceptionLaw).any fun (address, _) =>
   (collectiveLand.syntax.enclosingClauseAt? address).any fun path =>

@@ -2620,7 +2620,7 @@ formalized_article scopedPredicateFixture retained_from .enacted2020 where
             | ADP "within", { explanation := "Scope.", value := .fromSyntax }
             | NOUN
               | NOUN .adjunction .nmod
-                | NOUN "law" .compound => model law : ObjectId := ⟨"fixture.law"⟩ => { explanation := "Instrument." }
+                | NOUN "law" .nmod => model law : ObjectId := ⟨"fixture.law"⟩ => { explanation := "Instrument." }
                 | NOUN "provision" => model provision : ObjectId := ⟨"fixture.provision"⟩ => { explanation := "Provision." }
               | NOUN "scope" => model scope : ObjectId := ⟨"fixture.scope"⟩ => { explanation := "Scope." }
           | VERB .any

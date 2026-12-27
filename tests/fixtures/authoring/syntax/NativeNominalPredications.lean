@@ -158,3 +158,47 @@ formalized_article fixture retained_from .enactedinitial where
   original.components.map (·.text) == crossed.components.map (·.text) &&
     (crossed.predicateFrameFor? ``implement.content).isNone
 end NativeNestedPredicateProjection
+
+namespace NativeProvisionAction
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel CnLaw.Organization
+edition_family for registered "native-provision-action" titled "Source-authorized action" where
+  enacted ("initial", 20260101)
+formalized_article fixture retained_from .enactedinitial where
+  | S authorize source 1 "1"
+    model rule
+    | NOUN "agency" .nsubj => model agency : ObjectId := ⟨"fixture.agency"⟩ => { explanation := "Actual actor." }
+    | VERB
+      | AUX "may" .aux => model modality : NKind := .permission => { explanation := "Permitted, not performed." }
+      | ADP .adjunction .obl
+        | ADP "under" => model legalBasis : NormativeBasis := .sourceRequired => { explanation := "Requires legal authority." }
+        | NOUN .obl
+          | NOUN "statute" .nmod => model statute : ObjectId := ⟨"fixture.statute"⟩ => { explanation := "Actual instrument." }
+          | NOUN "provision" => model provision : ObjectId := ⟨"fixture.provision"⟩ => { explanation := "Actual provision." }
+      | VERB "transfer" => model transfer : ObjectId := ⟨"fixture.transfer"⟩ => { explanation := "Actual conduct." }
+      | NOUN .obj
+        | NOUN "parcel" => model parcel : ObjectId := ⟨"fixture.parcel"⟩ => { explanation := "First target." }
+        | CCONJ "and"
+        | NOUN "building" .conj => model building : ObjectId := ⟨"fixture.building"⟩ => { explanation := "Second target." }
+
+#guard authorize.rule.legalProvision? == some (authorize.statute, authorize.provision)
+#guard
+  let facts := ProvisionActionCase.mk .established .obj
+    (fun action target => if action == authorize.transfer && target == authorize.parcel then .established else .negated)
+    (fun law provision action target => if law == authorize.statute && provision == authorize.provision &&
+      action == authorize.transfer && target == authorize.parcel then .established else .undetermined)
+  (authorize.rule.query.evaluate facts).toOption.any fun (kind, results) =>
+    kind == .permission && results.map (fun report => (report.member.value, report.status)) ==
+      [(some authorize.parcel, .established), (some authorize.building, .negated)]
+#guard
+  let query := authorize.rule.query
+  let facts := ProvisionActionCase.mk .established .obj (fun _ _ => .established) (fun _ _ _ _ => .established)
+  let changed : ClauseTree ReviewTypeBinding := query.tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``authorize.statute then node.withDependency .amod else node
+  query.tree.components.map (·.text) == changed.components.map (·.text) &&
+    ({ query with tree := changed }.evaluate facts).toOption.isNone &&
+    (changed.predicateFrameFor? ``authorize.rule).any fun frame =>
+      frame.legalProvision?.isNone &&
+      ({ query with tree := changed, value := frame }.evaluate facts).toOption.isNone
+
+end NativeProvisionAction

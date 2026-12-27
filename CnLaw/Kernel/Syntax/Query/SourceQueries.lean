@@ -361,11 +361,27 @@ def SourcePredicateFrame.participantRole? (frame : SourcePredicateFrame) :
 /-- Only an actual interpreted legal-source preposition, in a resolved
 adpositional argument, supplies this basis. Multiple source requirements
 need their own scope, not a silently chosen instrument. -/
-def SourcePredicateFrame.legalBasisBinding? (frame : SourcePredicateFrame) : Option (SourceBinding ObjectId) := do
+private def SourcePredicateFrame.legalBasisArgument? (frame : SourcePredicateFrame) :
+    Option SourceArgumentBinding := do
   let [argument] := frame.arguments.filter (fun argument => argument.adposition.any (fun (_, head) =>
     head.any (fun binding => binding.meaning == some (.legalBasis .sourceRequired)))) | none
+  return argument
+
+def SourcePredicateFrame.legalBasisBinding? (frame : SourcePredicateFrame) : Option (SourceBinding ObjectId) := do
+  let argument ← frame.legalBasisArgument?
   let .nominal [member] := argument.value | none
   member.object?
+
+/-- A provision-specific authority is the actual legal-source argument's
+unique qualified nominal. Reading a generic law does not invent a provision,
+nor can an adjectival or another predicate's modifier supply its instrument. -/
+def SourcePredicateFrame.legalProvision? (frame : SourcePredicateFrame) :
+    Option (ObjectId × ObjectId) := do
+  let argument ← frame.legalBasisArgument?
+  let .nominal [member] := argument.value | none
+  let [nominal] := argument.nominalFrames | none
+  guard (nominal.headBinding.source == member.source && some nominal.head == member.value)
+  Observation.ProvisionReference.operands nominal
 
 def SourcePredicateFrame.subjectBinding? (frame : SourcePredicateFrame) :
     Option (SourceBinding (Option ObjectId)) := do
@@ -1641,6 +1657,36 @@ instance : SourceQueryEvaluation (List SourcePredicateFrame) PredicateMemberCase
         let some members := frame.memberReports? facts.selector (facts.observe frame) | throw .invalidScope
         reports := reports ++ [(frame, members)]
     return reports
+
+/-- A case about authorization under a particular legal provision.
+The evidence providers receive the source action and actual member as well
+as the law and provision. The case does not supply any of those source IDs.
+The selected syntactic role may denote a patient subject or another overt
+core participant; a legal basis is not a substitute for a participant. -/
+structure ProvisionActionCase where
+  scope : FactStatus
+  participant : UD.DepRel
+  applicable : ObjectId → ObjectId → FactStatus
+  authority : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus
+
+instance : SourceQueryEvaluation SourcePredicateFrame ProvisionActionCase
+    (Except ConditionError (CnLaw.NKind × List NormativeMemberReport)) where
+  localOccurrence := true
+  evaluate query facts := do
+    unless query.tree.matchesReading query.reading do throw .invalidScope
+    let some frame := query.tree.predicateFrameFor? (sourceNode query.name) | throw .invalidScope
+    unless frame == query.value do throw .invalidScope
+    let some kind := frame.modality? | throw .invalidScope
+    unless [CnLaw.NKind.permission, .power].contains kind &&
+        [.nsubj, .obj, .iobj].contains facts.participant do throw .invalidScope
+    let some action := frame.predicate | throw .invalidScope
+    let some (law, provision) := frame.legalProvision? | throw .invalidScope
+    let some reports := frame.memberReports? (.dependency facts.participant) (fun member =>
+      match member.value with
+      | some target => facts.scope.and
+          ((facts.authority law provision action target).and (facts.applicable action target))
+      | none => .undetermined) | throw .invalidScope
+    return (kind, reports)
 
 /-- Observe the lexical qualifications of the actual member occurrence,
 or its bare head when there is no qualification. Relative predicates have

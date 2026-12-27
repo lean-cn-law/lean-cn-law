@@ -192,9 +192,10 @@ instance : Observation.ProvisionReference (Objects.PropertyAttribution ObjectId 
   operands ref := some (ref.property, ref.subject)
 
 instance : Observation.ProvisionReference SourceNominalFrame where
-  operands frame := match frame.qualifiers with
-    | [instrument] => some (instrument, frame.head)
-    | _ => none
+  operands frame := do
+    let [edge] := frame.qualifications | none
+    guard (edge.role == .nmod && edge.governed.source == frame.headBinding.source)
+    return (edge.modifier.value, frame.head)
 
 /-- A scope is supported by one provision of one instrument. The scope
 head and its provision modifier supply the ordered evidence arguments. -/
