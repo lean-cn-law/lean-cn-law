@@ -45,7 +45,7 @@
 | `Subrogation.lean` | 第 60 至 62 条（`docs/legal-mapping.md` 第 4582 行） | 未登记于台账；与本专题 `PropertyInsuranceContracts.lean` 第 60 至 62 条并存 | 旧模块侧重赔付时整数分代位限额计算，本专题覆盖第 60 至 62 条全款三态要件与家庭成员/组成人员故意例外；暂行并存，后续统一建立台账索引。 |
 | `LiabilityInsurance.lean` | 第 65 条（结合保险法解释四第 14、15 条；`docs/legal-mapping.md` 第 769 行） | 未登记于台账；与本专题 `PropertyInsuranceContracts.lean` 第 65 条并存 | 主干旧模块结合司法解释四第 15 条以 `mayFindDelay` 刻画诉讼阶段的法院认定路径并已在 `docs/legal-mapping.md` 第 769 行对外说明；本专题仅锚定《保险法》第 65 条第 2 款成文法文义，并列保留“客观未请求即触发”与“须第三者先行催告”两项 `.unverified` 候选读法。两轨暂行并存、不覆写既有公布口径，后续在法学复核及民商法专题整合 PR 中统一说明“成文法正文双候选 vs. 司法解释四诉讼细化路径”的衔接关系。 |
 
-### 跨模型一致性验证（W09：第60–62、65条金额模型与三态事实模型）
+### 跨模型一致性验证（第60–62、65条金额模型与三态事实模型）
 
 以下定理不新增法条规则，只在共同定义域上建立本专题三态事实模型与主干 `Subrogation.lean`（`CnLaw.Semantics.InsuranceSubrogation` 金额模型，第60–62条）及 `LiabilityInsurance.lean`（`CnLaw.Semantics.LiabilityInsurance`，第65条、司法解释（四）第15条路径）的逐项对应、边界与未知事实传播；跨模型边界回归同时落入 `tests/semantics/ReviewOutputs.lean`。
 

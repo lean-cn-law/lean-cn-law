@@ -639,7 +639,7 @@ example (accepted : PlainDate) (extensionDays : Nat) (discovered : Int) (filed :
 
 end CnLaw.Semantics.ConsumerDefect
 
-/-! 保险法第60–62、65条跨模型边界回归（W09）：金额模型 `claims` 与三态事实模型
+/-! 保险法第60–62、65条跨模型边界回归：金额模型 `claims` 与三态事实模型
 `art60/61/62/65*`、责任保险 `assess` 的公开输出核对。覆盖零金额、一分钱差额、
 恰好赔足、第三者先赔后保险赔付、超额赔付封顶以及未知事实传播。 -/
 
