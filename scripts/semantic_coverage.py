@@ -19,6 +19,7 @@ SECTION = re.compile(
     r'"(?P=law)", \d+, \.inForce,', re.MULTILINE
 )
 _MODULE_NAME = r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*"
+_MODULE_FULL_RE = re.compile(rf"{_MODULE_NAME}\Z")
 _GENERATED_LINE = re.compile(
     rf'^(?:import (?P<module>{_MODULE_NAME})|namespace {_MODULE_NAME}|'
     rf'open {_MODULE_NAME}(?: {_MODULE_NAME})*|def s_\w+ : Sec := ⟨(?:'
@@ -191,28 +192,37 @@ def _missing_theorem_error(
     theorems: dict[str, list[str]],
 ) -> ValueError:
     msg = f"{where}: missing public semantic or findings theorem {theorem} in {module}"
-    discover_by_module, _, _ = _load_sync_registry_helpers()
-    referenced_known = any(theorem in names for names in theorems.values())
-    full_theorems = theorems if referenced_known else discover_by_module(root)
-    owners = sorted(m for m, names in full_theorems.items() if m != module and theorem in names)
-    hints: list[str] = []
-    if owners:
-        hints.append(f"该定理实际声明于模块 {', '.join(owners[:5])}")
-    module_rel = Path(*module.split(".")).with_suffix(".lean").as_posix()
-    module_file_ok = (
-        module.startswith(("CnLaw.Semantics.", "CnLaw.Findings."))
-        and root.joinpath(*module.split(".")).with_suffix(".lean").is_file()
-    )
-    if not module_file_ok:
-        hints.append(
-            f"module 对应的 Lean 文件 {module_rel} 不存在；module 字段应填文件模块路径"
-            "（如 CnLaw.Semantics.<Dept>.<Dir>.<Module>），theorem 字段才填含命名空间的定理全名"
-        )
-    elif not owners:
-        hints.append(
-            "该模块文件存在但未在公开 theorem 列表中命中此定理全名；"
-            "请核对 theorem 的命名空间前缀是否等于模块内实际 namespace，且声明为非 private 的 theorem"
-        )
+    if not _MODULE_FULL_RE.fullmatch(module):
+        return ValueError(msg)
+    try:
+        discover_by_module, _, _ = _load_sync_registry_helpers()
+        referenced_known = any(theorem in names for names in theorems.values())
+        full_theorems = theorems if referenced_known else discover_by_module(root)
+        owners = sorted(m for m, names in full_theorems.items() if m != module and theorem in names)
+        hints: list[str] = []
+        if owners:
+            hints.append(f"该定理实际声明于模块 {', '.join(owners[:5])}")
+        parts = module.split(".")
+        module_rel = Path(*parts).with_suffix(".lean").as_posix()
+        module_exists = root.joinpath(*parts).with_suffix(".lean").is_file()
+        scope_ok = module.startswith(("CnLaw.Semantics.", "CnLaw.Findings."))
+        if not scope_ok:
+            hints.append(
+                "module 不在允许登记范围内（仅限 CnLaw.Semantics.* 或 CnLaw.Findings.*），"
+                "范围外模块的真实声明不能用来登记覆盖，请改填其所属的 Semantics 或 Findings 模块"
+            )
+        if not module_exists:
+            hints.append(
+                f"module 对应的 Lean 文件 {module_rel} 不存在；module 字段应填文件模块路径"
+                "（如 CnLaw.Semantics.<Dept>.<Dir>.<Module>），theorem 字段才填含命名空间的定理全名"
+            )
+        elif scope_ok and not owners:
+            hints.append(
+                "该模块文件存在但未在公开 theorem 列表中命中此定理全名；"
+                "请核对 theorem 的命名空间前缀是否等于模块内实际 namespace，且声明为非 private 的 theorem"
+            )
+    except Exception as exc:
+        return ValueError(f"{msg}（附加提示生成失败：{type(exc).__name__}）")
     if hints:
         msg += "；" + "；".join(hints)
     return ValueError(msg)
