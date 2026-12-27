@@ -533,6 +533,25 @@ class NormVerifyFastUnitTest(unittest.TestCase):
         self.assertIn("CnLawNormVerify.enumerationProjectionRegressions", driver)
         self.assertIn("CnLawNormVerify.articleRecordCoverage", driver)
 
+    def test_complete_source_chunks_precede_the_single_evaluation(self):
+        rows = [f"row_{index:03d}" for index in range(65)]
+        definitions, reference = nf.check_semantics_conformance.render_chunked_complete_sources(rows)
+        driver = nf.render_combined_fast_driver(
+            target_mod="CnLaw.Semantics.Dept.Topic.ModA",
+            eval_modules=["CnLaw.Semantics.Dept.Topic.ModA"],
+            driver_imports=["CnLaw.Semantics.Dept.Topic.ModA"],
+            selected_sources=[],
+            structures_lean="[]",
+            complete_sources_lean=reference,
+            complete_source_defs=definitions,
+            registered_catalog_lean="[]",
+        )
+        prelude, evaluation = driver.split("#eval ")
+        self.assertIn(definitions, prelude)
+        self.assertEqual(re.findall(r"row_[0-9]+", prelude), rows)
+        self.assertNotIn("row_", evaluation)
+        self.assertIn(f"(completeSources := {reference})", evaluation)
+
     def test_sibling_co_owner_discovery_without_conclusions_and_law_preflight(self):
         import contextlib
         import io
@@ -1365,6 +1384,16 @@ end CnLaw.Semantics.FastLoopOverlayTestFixture
             self.assertFalse(root_fixture_olean.exists())
             self.assertFalse((ROOT / fixture_rel).exists())
             self.assertEqual(_snapshot_lake_state(ROOT / ".lake", dep_closure), before_root_lake)
+
+    def test_criminal_code_evidence_compiles_in_the_combined_driver(self):
+        # The full criminal code used to overflow Lean code generation before the audit ran.
+        report = nf.run_fast_verification(
+            "CnLaw.Semantics.Criminal.GeneralProvisions.SurrenderAndMerit",
+            root=ROOT,
+        )
+        self.assertEqual(report["conformanceErrors"], [])
+        self.assertIn(report["status"], {"partial", "complete"})
+        self.assertGreater(report["discoveredBindings"], 0)
 
     def test_isolated_lake_workspace_preserves_source_root_lake_on_rebuild(self):
         """Real Lake negative control: rebuilding a seeded dependency in scratch never mutates source_root/.lake."""
