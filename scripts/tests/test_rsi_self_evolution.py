@@ -1194,6 +1194,442 @@ class PreflightParityAndWorkflowSafetyTests(unittest.TestCase):
                 {item_a["id"], item_b["id"], item_c["id"]},
             )
 
+    def test_governance_bot_health_detects_silent_degradation_and_clears_when_healthy(self) -> None:
+        noisy_lines = "\n".join(f"- #{2000 + i}：同一部法律 《刑法》" for i in range(9))
+        degraded_body = (
+            f"{rse.DUPLICATE_BOT_MARKER}\n### 跨 PR 撞题检查\n\n"
+            f"{noisy_lines}\n\n"
+            "注意：本次重叠检索未完整完成，以上为已发现的部分结果。\n"
+        )
+        open_prs = [
+            {
+                "number": 3900 + i,
+                "isDraft": False,
+                "author": "alice",
+                "title": f"feat(criminal): 核验刑法第{250 + i}条",
+                "lastCommitAt": "2026-12-25T20:00:00Z",
+                "comments": [
+                    {
+                        "author": "github-actions",
+                        "createdAt": "2026-12-25T18:00:00Z",
+                        "updatedAt": "2026-12-25T18:00:00Z",
+                        "body": degraded_body,
+                    }
+                ],
+            }
+            for i in range(5)
+        ]
+        health = rse.analyze_governance_bot_health(open_prs, open_set_complete=True)
+        self.assertTrue(health["degraded"])
+        self.assertTrue(health["incomplete_degraded"])
+        self.assertTrue(health["stale_frozen_degraded"])
+        self.assertTrue(health["noise_degraded"])
+        self.assertEqual(health["comments_sampled"], 5)
+        self.assertEqual(health["incomplete_ratio"], 1.0)
+        self.assertEqual(len(health["stale_ref_prs"]), 5)
+        self.assertEqual(health["median_matches"], 9.0)
+
+        # Fail-closed stale check when open_set_complete=False: unknown PRs are NOT
+        # flagged as stale unless explicitly present in merged_prs/closed_prs.
+        health_partial = rse.analyze_governance_bot_health(
+            open_prs, merged_prs=[{"number": 2000, "comments": []}], open_set_complete=False
+        )
+        self.assertEqual(health_partial["stale_ref_count"], 5)
+        health_partial_none = rse.analyze_governance_bot_health(open_prs, open_set_complete=False)
+        self.assertEqual(health_partial_none["stale_ref_count"], 0)
+        self.assertFalse(health_partial_none["stale_frozen_degraded"])
+
+        # Reopened PR present in both open_prs and closed_prs must NOT be flagged stale.
+        reopened_open = [
+            {
+                "number": 5000,
+                "lastCommitAt": "2026-12-25T20:00:00Z",
+                "comments": [
+                    {
+                        "author": "github-actions",
+                        "updatedAt": "2026-12-25T18:00:00Z",
+                        "body": f"{rse.DUPLICATE_BOT_MARKER}\n\n- #5001：同路径\n",
+                    }
+                ],
+            },
+            {"number": 5001, "comments": []},
+        ]
+        reopened_h = rse.analyze_governance_bot_health(
+            reopened_open, closed_prs=[{"number": 5001, "comments": []}], open_set_complete=True
+        )
+        self.assertEqual(reopened_h["stale_ref_count"], 0)
+
+        # Normal event-driven peer merge (no new push on waiting open PRs, complete comments)
+        # must NOT falsely trigger stale_frozen_degraded.
+        waiting_after_peer_merge = [
+            {
+                "number": 7001 + i,
+                "lastCommitAt": "2026-12-25T18:00:00Z",
+                "comments": [
+                    {
+                        "author": "github-actions",
+                        "createdAt": "2026-12-25T18:01:00Z",
+                        "updatedAt": "2026-12-25T18:01:00Z",
+                        "body": f"{rse.DUPLICATE_BOT_MARKER}\n\n- #7000：同路径修改 1 个文件\n",
+                    }
+                ],
+            }
+            for i in range(4)
+        ]
+        peer_merge_h = rse.analyze_governance_bot_health(
+            waiting_after_peer_merge,
+            merged_prs=[{"number": 7000, "comments": []}],
+            open_set_complete=True,
+        )
+        self.assertFalse(peer_merge_h["stale_frozen_degraded"])
+        self.assertFalse(peer_merge_h["degraded"])
+
+        # Same PRs AFTER receiving a review-fix push BEFORE #7000 merged must NOT false-positive!
+        pushed_before_peer_merge = [
+            {**pr, "isDraft": False, "lastCommitAt": "2026-12-25T19:00:00Z"}
+            for pr in waiting_after_peer_merge
+        ]
+        pre_merge_push_h = rse.analyze_governance_bot_health(
+            pushed_before_peer_merge,
+            merged_prs=[{"number": 7000, "mergedAt": "2026-12-25T20:00:00Z", "comments": []}],
+            open_set_complete=True,
+        )
+        self.assertFalse(pre_merge_push_h["stale_frozen_degraded"])
+        self.assertEqual(pre_merge_push_h["stale_ref_count"], 0)
+
+        # Converted-to-Draft PR pushed AFTER peer merge must also NOT false-positive (workflow skips drafts).
+        draft_pushed_after = [
+            {**pr, "isDraft": True, "lastCommitAt": "2026-12-25T21:00:00Z"}
+            for pr in waiting_after_peer_merge
+        ]
+        draft_after_h = rse.analyze_governance_bot_health(
+            draft_pushed_after,
+            merged_prs=[{"number": 7000, "mergedAt": "2026-12-25T20:00:00Z", "comments": []}],
+            open_set_complete=True,
+        )
+        self.assertFalse(draft_after_h["stale_frozen_degraded"])
+
+        # Non-draft PRs pushed strictly AFTER #7000 merged (+ grace) without refreshing -> confirmed frozen!
+        pushed_without_refresh = [
+            {**pr, "isDraft": False, "lastCommitAt": "2026-12-25T21:00:00Z"}
+            for pr in waiting_after_peer_merge
+        ]
+        frozen_h = rse.analyze_governance_bot_health(
+            pushed_without_refresh,
+            merged_prs=[{"number": 7000, "mergedAt": "2026-12-25T20:00:00Z", "comments": []}],
+            open_set_complete=True,
+        )
+        self.assertTrue(frozen_h["stale_frozen_degraded"])
+        self.assertEqual(len(frozen_h["confirmed_frozen_prs"]), 4)
+        self.assertTrue(frozen_h["degraded"])
+
+        # Historical degraded merged/closed PRs MUST NOT lock P1-GOV-BOT-DEGRADED on
+        # once live open PRs are healthy (and non-bot spoofing is ignored).
+        healthy_open = [
+            {
+                "number": 4000 + i,
+                "isDraft": False,
+                "author": "bob",
+                "title": "docs: update",
+                "lastCommitAt": "2026-12-25T18:00:00Z",
+                "comments": [
+                    {"author": "spoof-user", "body": degraded_body},
+                    {
+                        "author": "github-actions[bot]",
+                        "updatedAt": "2026-12-25T18:01:00Z",
+                        "body": f"{rse.DUPLICATE_BOT_MARKER}\n### 跨 PR 撞题检查\n\n- #{4000 + ((i + 1) % 4)}：同路径修改 1 个文件\n",
+                    },
+                ],
+            }
+            for i in range(4)
+        ]
+        old_closed = [
+            {"number": 1000 + i, "comments": [{"author": "github-actions", "body": degraded_body}]}
+            for i in range(8)
+        ]
+        healthy = rse.analyze_governance_bot_health(
+            healthy_open, merged_prs=old_closed[:4], closed_prs=old_closed[4:], open_set_complete=True
+        )
+        self.assertFalse(healthy["degraded"])
+        self.assertEqual(healthy["comments_sampled"], 4)
+        self.assertEqual(healthy["incomplete_count"], 0)
+        self.assertEqual(healthy["median_matches"], 1.0)
+
+        # Queue & telemetry rendering (both degraded and healthy states)
+        an = rse.analyze_collaboration_friction([], now_utc=NOW)
+        q_bad = rse.build_agent_evolution_queue(an, [], governance_bot_health=health)
+        self.assertIn("P1-GOV-BOT-DEGRADED", [t["id"] for t in q_bad])
+        md_bad = rse.render_agent_queue_markdown(
+            q_bad, generated_at=NOW.isoformat(), telemetry=rse.build_macro_telemetry(governance_bot_health=health)
+        )
+        self.assertIn("静默降级", md_bad)
+        q_ok = rse.build_agent_evolution_queue(an, [], governance_bot_health=healthy)
+        self.assertNotIn("P1-GOV-BOT-DEGRADED", [t["id"] for t in q_ok])
+        md_ok = rse.render_agent_queue_markdown(
+            q_ok, generated_at=NOW.isoformat(), telemetry=rse.build_macro_telemetry(governance_bot_health=healthy)
+        )
+        self.assertIn("治理机器人产出**：正常", md_ok)
+
+    def test_duplicate_sampling_reports_truncated_windows_even_without_visible_bot(self) -> None:
+        comments = {"pageInfo": {"hasPreviousPage": True}, "nodes": [
+            {"author": {"login": "human"}, "body": rse.DUPLICATE_BOT_MARKER},
+        ]}
+        response = {"data": {"repository": {"pullRequests": {
+            "pageInfo": {"hasNextPage": False}, "nodes": [{"number": 10, "comments": comments}],
+        }}}}
+        with patch.object(rse, "_gh_graphql", return_value=response) as query:
+            prs = rse.fetch_open_prs("owner/repo")
+        self.assertTrue(prs[0]["commentsTruncated"])
+        health = rse.analyze_governance_bot_health(prs + prs, open_set_complete=False)
+        self.assertEqual(health["comments_sampled"], 0)
+        self.assertFalse(health["degraded"])
+        sample = health["sampling"]
+        self.assertEqual(sample["comment_window"], query.call_args.args[1]["commentWindow"])
+        self.assertIn("comments(last:$commentWindow)", query.call_args.args[0])
+        self.assertEqual(sample["open_pr_count"], 1)
+        self.assertEqual(sample["truncated_pr_count"], 1)
+        self.assertEqual(sample["truncated_without_bot_count"], 1)
+        md = rse.render_agent_queue_markdown(
+            [], generated_at=NOW.isoformat(), telemetry=rse.build_macro_telemetry(governance_bot_health=health)
+        )
+        self.assertIn("最近 20 条评论", md)
+        self.assertIn("1 个窗口被截断，其中 1 个未见撞题提示", md)
+        self.assertIn("开放列表可能不全", md)
+        self.assertNotIn("治理机器人产出**：正常", md)
+        self.assertNotIn("0/0", md)
+
+    def test_duplicate_sampling_separates_timestamp_coverage_from_frozen_decisions(self) -> None:
+        def source(num: int, *refs: int, draft: bool = False) -> dict:
+            return {
+                "number": num, "isDraft": draft, "commentsTruncated": True,
+                "lastCommitAt": "2026-12-25T22:00:00Z",
+                "comments": [{
+                    "author": "github-actions", "updatedAt": "2026-12-25T19:00:00Z",
+                    "body": rse.DUPLICATE_BOT_MARKER + "".join(f"\n- #{r}：同路径" for r in refs),
+                }],
+            }
+
+        # Reopened #3 is never closed. #21 closed after the last push, so it
+        # counts toward timestamp coverage but cannot prove a frozen warning.
+        prs = [source(1, 3, 20, 99), source(2, 21, 22), source(3, 99, draft=True)]
+        merged = [{"number": 20, "mergedAt": "2026-12-25T20:00:00Z"}]
+        closed = [{"number": 3}, {"number": 21, "closedAt": "2026-12-25T23:00:00Z"},
+                  {"number": 22, "closedAt": "invalid"}]
+        health = rse.analyze_governance_bot_health(prs, merged_prs=merged, closed_prs=closed)
+        sample = health["sampling"]
+        self.assertEqual(sample["closed_ref_count"], 5)
+        self.assertEqual(sample["dated_ref_count"], 2)
+        self.assertEqual(sample["truncated_without_bot_count"], 0)
+        self.assertEqual(health["comments_sampled"], 3)
+        self.assertEqual(health["confirmed_frozen_prs"], [1])
+        self.assertEqual(health["stale_ref_prs"], [1, 2])
+        self.assertEqual(health["stale_ref_count"], 2)
+        self.assertEqual(health["stale_ratio"], 0.667)
+        self.assertFalse(health["degraded"])
+        md = rse.render_agent_queue_markdown(
+            [], generated_at=NOW.isoformat(), telemetry=rse.build_macro_telemetry(governance_bot_health=health)
+        )
+        self.assertIn("已合入 1 个、已关闭 3 个", md)
+        self.assertIn("5 条指向已结束 PR 的引用中，2 条有关闭时间", md)
+        self.assertIn("疑似未更新的 PR 占 2/3", md)
+        self.assertIn("确认 1 个，缺少关闭时间待核 1 个", md)
+        partial = rse.analyze_governance_bot_health(
+            prs, merged_prs=merged, closed_prs=closed, open_set_complete=False,
+        )
+        self.assertEqual(partial["sampling"]["closed_ref_count"], 3)
+        self.assertEqual(partial["sampling"]["dated_ref_count"], 2)
+        self.assertEqual(partial["stale_ref_prs"], [1, 2])
+
+    def test_duplicate_sampling_keeps_undated_candidates_out_of_confirmed_count(self) -> None:
+        prs = [{
+            "number": n, "lastCommitAt": "2026-12-25T22:00:00Z",
+            "comments": [{"author": "github-actions", "updatedAt": "2026-12-25T19:00:00Z",
+                          "body": f"{rse.DUPLICATE_BOT_MARKER}\n- #99：同路径"}],
+        } for n in (1, 2, 3)]
+        health = rse.analyze_governance_bot_health(prs)
+        self.assertTrue(health["stale_frozen_degraded"])
+        self.assertEqual(health["confirmed_frozen_prs"], [])
+        self.assertEqual(health["sampling"]["dated_ref_count"], 0)
+        md = rse.render_agent_queue_markdown(
+            [], generated_at=NOW.isoformat(), telemetry={"governance_bot": health}
+        )
+        self.assertIn("确认 0 个，缺少关闭时间待核 3 个", md)
+        self.assertNotIn("冻结挂死", md)
+        # Reports built from stored pre-upgrade telemetry still render.
+        del health["sampling"]
+        old = rse.render_agent_queue_markdown(
+            [], generated_at=NOW.isoformat(), telemetry={"governance_bot": health}
+        )
+        self.assertIn("静默降级", old)
+        self.assertNotIn("撞题抽样范围", old)
+
+    def test_micro_pr_burst_detection_respects_exemptions_and_batches(self) -> None:
+        # 5 single-article Criminal Law PRs by one human author -> burst detected.
+        # Below-threshold (4 PRs), Drafts, chapter titles, multi-article lists/ranges,
+        # defect labels/titles, bot/ branches, department phrases, and shared app account -> exempt.
+        open_prs = [
+            {
+                "number": 3910 + i,
+                "isDraft": False,
+                "author": "alice",
+                "headRefName": f"feat/crim-{i}",
+                "labels": ["dept:criminal", "kind:formalization"],
+                "title": f"feat(criminal): 核验刑法第{250 + i}条某罪",
+            }
+            for i in range(5)
+        ] + [
+            # Below threshold (4 PRs -> must not trigger)
+            {
+                "number": 3920 + i,
+                "isDraft": False,
+                "author": "below4",
+                "headRefName": f"feat/b4-{i}",
+                "labels": ["dept:criminal", "kind:formalization"],
+                "title": f"feat(criminal): 核验刑法第{260 + i}条",
+            }
+            for i in range(4)
+        ] + [
+            # Draft PRs (must be skipped)
+            {
+                "number": 3930 + i,
+                "isDraft": True,
+                "author": "drafter",
+                "headRefName": f"draft/crim-{i}",
+                "labels": ["dept:criminal", "kind:formalization"],
+                "title": f"feat(criminal): 核验刑法第{270 + i}条",
+            }
+            for i in range(5)
+        ] + [
+            # Legitimate chapter / multi-article batches in diverse formats (must NEVER trigger)
+            {
+                "number": 3940,
+                "isDraft": False,
+                "author": "batcher",
+                "headRefName": "feat/c1",
+                "labels": ["dept:civil-commercial", "kind:formalization"],
+                "title": "feat(civil): 核验《民法典》第1章一般规定",
+            },
+            {
+                "number": 3941,
+                "isDraft": False,
+                "author": "batcher",
+                "headRefName": "feat/c2",
+                "labels": ["dept:civil-commercial", "kind:formalization"],
+                "title": "feat(civil): 核验《民法典》第100条至第120条",
+            },
+            {
+                "number": 3942,
+                "isDraft": False,
+                "author": "batcher",
+                "headRefName": "feat/c3",
+                "labels": ["dept:civil-commercial", "kind:formalization"],
+                "title": "feat(civil): 核验《民法典》（第38、40至42条）",
+            },
+            {
+                "number": 3943,
+                "isDraft": False,
+                "author": "batcher",
+                "headRefName": "feat/c4",
+                "labels": ["dept:civil-commercial", "kind:formalization"],
+                "title": "feat(civil): 核验《民法典》（第8、16、17、20、21条）",
+            },
+            {
+                "number": 3944,
+                "isDraft": False,
+                "author": "batcher",
+                "headRefName": "feat/c5",
+                "labels": ["dept:civil-commercial", "kind:formalization"],
+                "title": "feat(civil): 核验《民法典》第100条、第101条、第102条",
+            },
+            {
+                "number": 3945,
+                "isDraft": False,
+                "author": "batcher",
+                "headRefName": "feat/c6",
+                "labels": ["dept:civil-commercial", "kind:formalization"],
+                "title": "feat(civil): 核验《民法典》第 100 至 120 条",
+            },
+            {
+                "number": 3946,
+                "isDraft": False,
+                "author": "batcher",
+                "headRefName": "feat/c7",
+                "labels": ["dept:civil-commercial", "kind:formalization"],
+                "title": "feat(civil): 核验《民法典》第1条至第250条",
+            },
+            {
+                "number": 3947,
+                "isDraft": False,
+                "author": "batcher",
+                "headRefName": "feat/c8",
+                "labels": ["dept:civil-commercial", "kind:formalization"],
+                "title": "feat(civil): 核验《民法典》第一百条至第一百二十条",
+            },
+        ] + [
+            # Label-only defect exemption
+            {
+                "number": 3960 + i,
+                "isDraft": False,
+                "author": "carol_label",
+                "headRefName": f"feat/def-{i}",
+                "labels": ["dept:criminal", "kind:defect"],
+                "title": f"feat(criminal): 核验刑法第{100 + i}条冲突",
+            }
+            for i in range(5)
+        ] + [
+            # Title-only fix exemption
+            {
+                "number": 3965 + i,
+                "isDraft": False,
+                "author": "carol_title",
+                "headRefName": f"fix/art-{i}",
+                "labels": ["dept:criminal"],
+                "title": f"fix(criminal): 修正刑法第{110 + i}条边界",
+            }
+            for i in range(5)
+        ] + [
+            # Shared multi-contributor app account & bot/ branches
+            {
+                "number": 3970 + i,
+                "isDraft": False,
+                "author": "lean-cn-law-agent",
+                "headRefName": f"agent/crim-{i}",
+                "labels": ["dept:criminal", "kind:formalization"],
+                "title": f"feat(criminal): 核验刑法第{300 + i}条",
+            }
+            for i in range(5)
+        ] + [
+            {
+                "number": 3980 + i,
+                "isDraft": False,
+                "author": "botuser",
+                "headRefName": f"bot/sync-{i}",
+                "labels": ["dept:criminal"],
+                "title": f"feat(criminal): 核验刑法第{310 + i}条",
+            }
+            for i in range(5)
+        ]
+        bursts = rse.analyze_micro_pr_bursts(open_prs)
+        self.assertEqual(len(bursts), 1)
+        self.assertEqual(bursts[0]["author"], "alice")
+        self.assertEqual(bursts[0]["law_name"], "刑法")
+        self.assertEqual(bursts[0]["count"], 5)
+
+        # Non-dict skeleton index JSON must degrade cleanly to [] rather than raising.
+        with tempfile.TemporaryDirectory() as td:
+            bad_root = Path(td)
+            (bad_root / "reports").mkdir()
+            (bad_root / "reports" / "national_300_skeleton_index.json").write_text("[]", encoding="utf-8")
+            self.assertEqual(rse.analyze_micro_pr_bursts(open_prs, repo_root=bad_root), [])
+
+        an = rse.analyze_collaboration_friction([], now_utc=NOW)
+        q = rse.build_agent_evolution_queue(an, [], micro_pr_bursts=bursts)
+        self.assertIn("P2-MICRO-PR-BATCH", [t["id"] for t in q])
+        tel = rse.build_macro_telemetry(micro_pr_bursts=bursts)
+        md = rse.render_agent_queue_markdown(q, generated_at=NOW.isoformat(), telemetry=tel)
+        self.assertIn("单条微 PR 聚集", md)
+        self.assertIn("alice/《刑法》5个", md)
+
 
 if __name__ == "__main__":
     unittest.main()

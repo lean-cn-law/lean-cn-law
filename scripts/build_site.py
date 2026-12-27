@@ -2532,6 +2532,13 @@ def check_phase3_isolated(root: Path = ROOT, *, base: str | None = None) -> list
     return check_isolated_pages(root, phase3_targets, base)
 
 
+def check_mapping_relative_links(root: Path, base: str | None) -> list[str]:
+    """Check repository-relative links in mapping docs (ratchet vs base, or all links when base is None)."""
+    from theorem_map_build import mapping_relative_link_errors
+
+    return mapping_relative_link_errors(root, base)
+
+
 def check_isolated_pages(root: Path, targets: list[tuple[Path, str, str]], base: str | None) -> list[str]:
     """Allow an untouched base page or the exact regenerated output."""
     errors: list[str] = []
@@ -2671,6 +2678,10 @@ def main(argv: list[str] | None = None) -> int:
         errors = check_isolated_pages(ROOT, isolated_targets, args.base)
         if errors:
             print(*errors, sep="\n", file=sys.stderr)
+            return 1
+        link_errors = check_mapping_relative_links(ROOT, args.base)
+        if link_errors:
+            print(*link_errors, sep="\n", file=sys.stderr)
             return 1
 
     tracked = volatile_outputs + outputs

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -242,6 +243,298 @@ class TopicMappingFenceHygieneTests(unittest.TestCase):
         errors = self._raw_enum_errors(body)
         self.assertEqual(len(errors), 1, errors)
         self.assertIn("legislativeDefect", errors[0])
+
+
+class TopicMappingRelativeLinkTests(unittest.TestCase):
+    def _git(self, root: Path, *args: str) -> str:
+        return subprocess.check_output(
+            [
+                "git", "-C", str(root), "-c", "user.name=Fixture", "-c",
+                "user.email=t@example.org", "-c", "commit.gpgSign=false", *args,
+            ],
+            text=True,
+        ).strip()
+
+    def _commit(self, root: Path, rel_paths: list[str], message: str) -> str:
+        if rel_paths:
+            self._git(root, "add", "--", *rel_paths)
+        self._git(root, "commit", "-qm", message)
+        return self._git(root, "rev-parse", "HEAD")
+
+    def test_pr3778_broken_json_link_caught_by_both_entry_points(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs/en/mapping/civil-commercial").mkdir(parents=True)
+            (root / "data/semantic_coverage").mkdir(parents=True)
+            (root / "data/semantic_coverage/consumer-rights-chapter2.json").write_text("[]\n", encoding="utf-8")
+            self._git(root, "init", "-q")
+            base = self._commit(root, ["data/semantic_coverage/consumer-rights-chapter2.json"], "base")
+
+            rel = "docs/en/mapping/civil-commercial/consumer-rights-chapter2.md"
+            bad_doc = "# 映射\n\n见 [覆盖分片](../../../data/semantic_coverage/consumer-rights-chapter2.json)。\n"
+            (root / rel).write_text(bad_doc, encoding="utf-8", newline="\n")
+
+            link_errors = tmb.mapping_relative_link_errors(root, base)
+            self.assertEqual(len(link_errors), 1, link_errors)
+            self.assertIn("broken relative Markdown link", link_errors[0])
+            self.assertIn("../../../data/semantic_coverage/consumer-rights-chapter2.json", link_errors[0])
+
+            tmb_errors, _ = tmb.check_topic_mapping_bindings(root, base, changed_paths=[rel])
+            self.assertEqual(len(tmb_errors), 1, tmb_errors)
+            self.assertIn("broken relative Markdown link", tmb_errors[0])
+
+            good_doc = bad_doc.replace("../../../data/", "../../../../data/")
+            (root / rel).write_text(good_doc, encoding="utf-8", newline="\n")
+            self.assertEqual(tmb.mapping_relative_link_errors(root, base), [])
+            tmb_errors_after, _ = tmb.check_topic_mapping_bindings(root, base, changed_paths=[rel])
+            self.assertEqual(tmb_errors_after, [])
+
+    def test_ratchet_allows_legacy_debt_but_rejects_new_and_outside_links(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs/mapping/ecology").mkdir(parents=True)
+            self._git(root, "init", "-q")
+            rel = "docs/mapping/ecology/demo.md"
+            (root / rel).write_text("- [历史旧链](../../../legacy-missing.md)\n", encoding="utf-8", newline="\n")
+            base = self._commit(root, [rel], "base with legacy broken link")
+
+            (root / rel).write_text(
+                "- [历史旧链](../../../legacy-missing.md)\n\n补一段不含链接的说明。\n",
+                encoding="utf-8", newline="\n",
+            )
+            self.assertEqual(tmb.mapping_relative_link_errors(root, base), [])
+
+            (root / rel).write_text(
+                (root / rel).read_text(encoding="utf-8") + "- [新增死链](../../../brand-new.json)\n",
+                encoding="utf-8", newline="\n",
+            )
+            errors = tmb.mapping_relative_link_errors(root, base)
+            self.assertEqual(len(errors), 1, errors)
+            self.assertIn("brand-new.json", errors[0])
+            self.assertNotIn("legacy-missing.md", errors[0])
+
+            (root / rel).write_text(
+                (root / rel).read_text(encoding="utf-8") + "- [越界](../../../../../../outside-repo.md)\n",
+                encoding="utf-8", newline="\n",
+            )
+            errors_two = tmb.mapping_relative_link_errors(root, base)
+            self.assertEqual(len(errors_two), 2, errors_two)
+            self.assertTrue(any("outside repository root" in e for e in errors_two), errors_two)
+
+            (root / rel).write_text("全部修复，无死链。\n", encoding="utf-8", newline="\n")
+            self.assertEqual(tmb.mapping_relative_link_errors(root, base), [])
+
+    def test_urls_anchors_code_and_comments_ignored_while_valid_links_pass(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            doc_dir = root / "docs/mapping/ecology"
+            doc_dir.mkdir(parents=True)
+            rel = "docs/mapping/ecology/links.md"
+            (doc_dir / "target.md").write_text("ok\n", encoding="utf-8")
+            (doc_dir / "same dir.md").write_text("ok\n", encoding="utf-8")
+            (doc_dir / "target x.md").write_text("ok\n", encoding="utf-8")
+            (doc_dir / "file(1).md").write_text("ok\n", encoding="utf-8")
+            body = "\n".join([
+                "[https](https://example.com/missing.md) [HTTPS](HTTPS://example.com/a)",
+                "[mailto](mailto:a@example.org) [tel](tel:123) [ftp](ftp://example.com/a)",
+                "[锚点](#本地锚点) [协议相对](//cdn.example.com/a) [站点根](/docs/index.html)",
+                "[带片段](target.md#第一节) [带查询](target.md?x=1#f)",
+                "[带标题](target.md \"标题文字\") [尖括号带标题](<same dir.md> '标题')",
+                "[尖括号空格](<same dir.md>) [百分号](target%20x.md) [括号](file(1).md)",
+                "",
+                "```markdown",
+                "[围栏内死链](fenced-missing.md)",
+                "```",
+                "~~~~",
+                "[波浪围栏死链](tilde-missing.md)",
+                "~~~~",
+                "`[行内代码死链](inline-code-missing.md)`",
+                "`` ` `` `[双反引号死链](double-code-missing.md)`",
+                "[有效引用式][ref-ok]",
+                "[ref-ok]: target.md",
+                "[ref-ext]: https://example.com/doc",
+                "[^脚注]: 这是一段脚注说明而非链接目标",
+                "[失效引用式][ref-bad]",
+                "<!-- [单行注释死链](comment-missing.md) -->",
+                "<!--",
+                "[多行注释死链](multi-comment-missing.md)",
+                "-->",
+                "    [缩进代码死链](indent-missing.md)",
+                "\t[Tab 死链](tab-missing.md)",
+                "",
+            ])
+            (root / rel).write_text(body, encoding="utf-8", newline="\n")
+            self.assertGreater(len(tmb.extract_mapping_link_targets(body)), 5)
+            self.assertEqual(tmb.mapping_relative_link_errors(root, None, [rel]), [])
+            (root / rel).write_text(body + "\n[ref-bad]: missing-ref-def.md\n", encoding="utf-8", newline="\n")
+            ref_errors = tmb.mapping_relative_link_errors(root, None, [rel])
+            self.assertEqual(len(ref_errors), 1, ref_errors)
+            self.assertIn("missing-ref-def.md", ref_errors[0])
+
+    def test_build_site_check_mapping_relative_links_modes_and_ratchet(self) -> None:
+        import build_site
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs/mapping/ecology").mkdir(parents=True)
+            self._git(root, "init", "-q")
+            rel = "docs/mapping/ecology/a.md"
+            (root / rel).write_text("[死链](missing.md)\n", encoding="utf-8", newline="\n")
+            base = self._commit(root, [rel], "base")
+
+            self.assertEqual(build_site.check_mapping_relative_links(root, base), [])
+            full_errors = build_site.check_mapping_relative_links(root, None)
+            self.assertEqual(len(full_errors), 1, full_errors)
+
+            (root / rel).write_text("[修复后](ok.md)\n", encoding="utf-8", newline="\n")
+            (root / "docs/mapping/ecology/ok.md").write_text("ok\n", encoding="utf-8")
+            self.assertEqual(build_site.check_mapping_relative_links(root, None), [])
+
+    def _assert_both_entry_counts(
+        self, root: Path, base: str, expected_inc: int, expected_full: int
+    ) -> None:
+        import build_site
+
+        tmb_errors, _ = tmb.check_topic_mapping_bindings(root, base)
+        self.assertEqual(len(tmb_errors), expected_inc, tmb_errors)
+        bs_inc = build_site.check_mapping_relative_links(root, base)
+        self.assertEqual(len(bs_inc), expected_inc, bs_inc)
+        bs_full = build_site.check_mapping_relative_links(root, None)
+        self.assertEqual(len(bs_full), expected_full, bs_full)
+        tmb_full = tmb.mapping_relative_link_errors(root, None)
+        self.assertEqual(len(tmb_full), expected_full, tmb_full)
+
+    def test_b1_same_line_broken_links_consumed_by_occurrence_count(self) -> None:
+        import build_site  # noqa: F401
+
+        for label, new_line in (
+            ("different targets on one line", "[新](b.md) [旧](a.md)\n"),
+            ("duplicate target twice on one line", "[新](a.md) [旧](a.md)\n"),
+        ):
+            with self.subTest(case=label), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                (root / "docs/en/mapping/economic").mkdir(parents=True)
+                self._git(root, "init", "-q")
+                rel = "docs/en/mapping/economic/links.md"
+                (root / rel).write_text("[旧](a.md)\n", encoding="utf-8", newline="\n")
+                base = self._commit(root, [rel], "base with one legacy broken link")
+
+                (root / rel).write_text(new_line, encoding="utf-8", newline="\n")
+                self._commit(root, [rel], "second commit")
+
+                self._assert_both_entry_counts(root, base, expected_inc=1, expected_full=2)
+
+    def test_b2_base_existence_checked_against_base_git_tree(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            doc_dir = root / "docs/en/mapping/economic"
+            doc_dir.mkdir(parents=True)
+            self._git(root, "init", "-q")
+            rel = "docs/en/mapping/economic/doc.md"
+            target_rel = "docs/en/mapping/economic/file.json"
+            (doc_dir / "file.json").write_text("{}\n", encoding="utf-8")
+            (root / rel).write_text("[ok](file.json)\n", encoding="utf-8", newline="\n")
+            base = self._commit(root, [rel, target_rel], "base with existing target")
+
+            (doc_dir / "file.json").unlink()
+            (root / rel).write_text("[still](file.json)\n", encoding="utf-8", newline="\n")
+            self._git(root, "add", "-u", "--", rel, target_rel)
+            self._commit(root, [], "remove target and reword link")
+
+            self._assert_both_entry_counts(root, base, expected_inc=1, expected_full=1)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs/en/mapping/economic").mkdir(parents=True)
+            self._git(root, "init", "-q")
+            rel = "docs/en/mapping/economic/doc.md"
+            (root / rel).write_text("[旧](file.json)\n", encoding="utf-8", newline="\n")
+            base = self._commit(root, [rel], "base already missing target")
+
+            (root / rel).write_text("[新文字](file.json)\n", encoding="utf-8", newline="\n")
+            self._commit(root, [rel], "reword legacy broken link")
+
+            self._assert_both_entry_counts(root, base, expected_inc=0, expected_full=1)
+
+    def test_b3_cross_directory_rename_destination_checked(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            eco = root / "docs/en/mapping/economic"
+            tax = root / "docs/en/mapping/tax"
+            eco.mkdir(parents=True)
+            tax.mkdir(parents=True)
+            self._git(root, "init", "-q")
+            src_rel = "docs/en/mapping/economic/probe.md"
+            dst_rel = "docs/en/mapping/tax/probe.md"
+            target_rel = "docs/en/mapping/economic/file.json"
+            (eco / "file.json").write_text("{}\n", encoding="utf-8")
+            (eco / "probe.md").write_text("# Probe\n\nSee [data](file.json).\n", encoding="utf-8")
+            base = self._commit(root, [src_rel, target_rel], "base")
+
+            self._git(root, "mv", src_rel, dst_rel)
+            self._commit(root, [], "rename doc only")
+
+            self.assertIn(dst_rel, tmb._topic_changed_paths(root, base))
+            self._assert_both_entry_counts(root, base, expected_inc=1, expected_full=1)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            eco = root / "docs/en/mapping/economic"
+            tax = root / "docs/en/mapping/tax"
+            eco.mkdir(parents=True)
+            tax.mkdir(parents=True)
+            self._git(root, "init", "-q")
+            src_rel = "docs/en/mapping/economic/probe.md"
+            dst_rel = "docs/en/mapping/tax/probe.md"
+            src_target = "docs/en/mapping/economic/file.json"
+            dst_target = "docs/en/mapping/tax/file.json"
+            (eco / "file.json").write_text("{}\n", encoding="utf-8")
+            (eco / "probe.md").write_text("# Probe\n\nSee [data](file.json).\n", encoding="utf-8")
+            base = self._commit(root, [src_rel, src_target], "base")
+
+            self._git(root, "mv", src_rel, dst_rel)
+            self._git(root, "mv", src_target, dst_target)
+            self._commit(root, [], "rename doc together with target")
+
+            self._assert_both_entry_counts(root, base, expected_inc=0, expected_full=0)
+
+    def test_b4_indented_comment_close_and_escaped_open_bracket(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs/en/mapping/economic").mkdir(parents=True)
+            self._git(root, "init", "-q")
+            rel = "docs/en/mapping/economic/comment.md"
+            (root / rel).write_text("placeholder\n", encoding="utf-8", newline="\n")
+            base = self._commit(root, [rel], "base")
+
+            body = "<!-- note\n    -->\n[新](c.md)\n"
+            (root / rel).write_text(body, encoding="utf-8", newline="\n")
+            self._commit(root, [rel], "comment closed on indented line")
+
+            self.assertEqual(tmb.extract_mapping_link_targets(body), [(3, "c.md")])
+            import build_site
+
+            tmb_errors, _ = tmb.check_topic_mapping_bindings(root, base)
+            self.assertEqual(len(tmb_errors), 1, tmb_errors)
+            self.assertIn(f"{rel}:3:", tmb_errors[0])
+            bs_errors = build_site.check_mapping_relative_links(root, base)
+            self.assertEqual(len(bs_errors), 1, bs_errors)
+            self.assertIn(f"{rel}:3:", bs_errors[0])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs/en/mapping/economic").mkdir(parents=True)
+            self._git(root, "init", "-q")
+            rel = "docs/en/mapping/economic/escaped.md"
+            (root / rel).write_text("placeholder\n", encoding="utf-8", newline="\n")
+            base = self._commit(root, [rel], "base")
+
+            (root / rel).write_text("\\[text](missing.md)\n", encoding="utf-8", newline="\n")
+            self._commit(root, [rel], "escaped opening bracket")
+
+            self._assert_both_entry_counts(root, base, expected_inc=0, expected_full=0)
+            (root / rel).write_text("\\\\[text](even.md)\n", encoding="utf-8", newline="\n")
+            self.assertEqual(len(tmb.mapping_relative_link_errors(root, None, [rel])), 1)
 
 
 if __name__ == "__main__":
