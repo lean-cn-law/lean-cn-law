@@ -279,21 +279,29 @@ example :
   LegalModel.literal mandatory.reading.source "达到县级的地方人民政府当日未办，才在本路径确认漏办。"
     "针对地方人民政府，不作军队部门身份推断。"
     (fun date rank held =>
-      let roles : Capacity → FactStatus := fun
-        | .countyOrHigherLocalGovernment => localGrade.expected rank
-        | .militaryDepartment => .negated
-        | _ => .undetermined
-      (mustHold.expected date roles).and held.not)
+      ((memorialDay.expected date).and (localGrade.expected rank)).and held.not)
     (assumptions := ["考察地方人民政府本身，无军队有关部门身份。"])
     (externalFacts := ["活动日期、层级及是否举行纪念活动"])
+
+/-- 原实现中其他身份不在第5条第2款列表内；无论其状态为何，结果均相同。 -/
+theorem local_omission_roles_equivalent (date : Option Ymd) (rank : Option Ordering)
+    (held other : FactStatus) :
+    localOmission.expected date rank held =
+      (mustHold.expected date (fun
+        | .countyOrHigherLocalGovernment => localGrade.expected rank
+        | .militaryDepartment => .negated
+        | _ => other)).and held.not := by
+  change ((memorialDay.expected date).and (localGrade.expected rank)).and held.not =
+    ((memorialDay.expected date).and ((localGrade.expected rank).or .negated)).and held.not
+  rw [FactStatus.or_negated]
 
 theorem local_omission_iff (date : Option Ymd) (rank : Option Ordering) (held : FactStatus) :
     localOmission.expected date rank held = .established ↔
       (memorialDay.expected date = .established ∧ (rank = some .eq ∨ rank = some .gt)) ∧
       held = .negated := by
-  change ((memorialDay.expected date).and ((localGrade.expected rank).or (.negated : FactStatus))).and
+  change ((memorialDay.expected date).and (localGrade.expected rank)).and
     held.not = .established ↔ _
-  rw [FactStatus.or_negated, FactStatus.and_eq_established_iff, FactStatus.and_eq_established_iff,
+  rw [FactStatus.and_eq_established_iff, FactStatus.and_eq_established_iff,
     (grade_iff rank).1, FactStatus.not_eq_established_iff]
 
 /-- 同一场活动，不能既确认未办又确认实际举行但漏邀。 -/
@@ -325,5 +333,38 @@ example :
     dayOnlyGap.expected none .established (fun _ => .established) = .negated ∧
     stateGap.expected (some ⟨2026, 9, 30⟩) .undetermined .negated = .established ∧
     stateGap.expected (some ⟨2026, 9, 30⟩) .undetermined .established = .undetermined := by decide
+
+/-- 限日期对照只额外合取纪念日状态，覆盖全部三态。 -/
+theorem day_only_complete (date : Option Ymd) (held : FactStatus) (invited : Invitee → FactStatus) :
+    dayOnlyGap.expected date held invited =
+      (memorialDay.expected date).and (invitationGap.expected held invited) := by
+  rfl
+
+/-- 漏办的明确排除条件，未知层级不等于低于县级。 -/
+theorem local_omission_negated_iff (date : Option Ymd) (rank : Option Ordering) (held : FactStatus) :
+    localOmission.expected date rank held = .negated ↔
+      memorialDay.expected date = .negated ∨ rank = some .lt ∨ held = .established := by
+  change ((memorialDay.expected date).and (localGrade.expected rank)).and held.not = .negated ↔ _
+  rw [FactStatus.and_eq_negated_iff, FactStatus.and_eq_negated_iff,
+    FactStatus.not_eq_negated_iff]
+  have hr : localGrade.expected rank = .negated ↔ rank = some .lt := by
+    cases rank with
+    | none => decide
+    | some r => cases r <;> decide
+  rw [hr]
+  exact or_assoc
+
+/-- 时点均排除或七类身份均排除时，才排除第6条范围。 -/
+theorem assessment_negated_iff (q i : FactStatus) (roles : Capacity → FactStatus) :
+    assess.expected q i roles = .negated ↔
+      (q = .negated ∧ i = .negated) ∨
+      (roles .organ = .negated ∧ roles .group = .negated ∧
+       roles .village = .negated ∧ roles .community = .negated ∧
+       roles .school = .negated ∧ roles .enterpriseOrInstitution = .negated ∧
+       roles .militaryUnit = .negated) := by
+  change (q.or i).and (.any ([Capacity.organ, .group, .village, .community, .school,
+    .enterpriseOrInstitution, .militaryUnit].map roles)) = .negated ↔ _
+  simp only [List.map_cons, List.map_nil, FactStatus.any, FactStatus.or_negated,
+    FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff]
 
 end CnLaw.Semantics.HeroesMartyrs.Commemorations

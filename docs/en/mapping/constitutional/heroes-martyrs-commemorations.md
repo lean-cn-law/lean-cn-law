@@ -9,12 +9,14 @@ Suppose a school holds a Qingming commemoration for heroes and martyrs without i
 | Provision and projection | Test | Public theorems |
 | --- | --- | --- |
 | 5(1) `annualProjection` | Every September 30 the State holds a memorial ceremony before the Monument to the People's Heroes in Tiananmen Square, Beijing. Invalid dates remain unresolved. Either a missing ceremony or a wrong venue establishes a gap on that day. | `annual_iff`, `invalid_pending`, `state_gap_iff` |
-| 5(2) `mandatoryProjection` | County level is inclusive for local people's governments. Relevant military departments qualify independently. A missed event cannot also count as a held event with a missing invitation. | `grade_iff`, `duty_iff`, `local_omission_iff`, `distinct_omissions` |
-| 5(3) `guestProjection` | Check whether the event took place and representatives were invited. The extracted organizer label is a paraphrase checked as a fixed actor field. | `invitation_iff`, `reading_split` |
-| 6(1) `contextualProjection` | Qingming or an important anniversary brings any of seven listed capacities within scope for contextual arrangements. A qualifying military unit may independently have a department's duty under Article 5(2). | `assessment_iff`, `occasion_pending`, `concurrent` |
+| 5(2) `mandatoryProjection` | County level is inclusive for local people's governments. Relevant military departments qualify independently. A missed event cannot also count as a held event with a missing invitation. | `grade_iff`, `duty_iff`, `local_omission_iff`, `local_omission_negated_iff`, `local_omission_roles_equivalent`, `distinct_omissions` |
+| 5(3) `guestProjection` | Check whether the event took place and representatives were invited. The extracted organizer label is a paraphrase checked as a fixed actor field. | `invitation_iff`, `day_only_complete`, `reading_split` |
+| 6(1) `contextualProjection` | Qingming or an important anniversary brings any of seven listed capacities within scope for contextual arrangements. A qualifying military unit may independently have a department's duty under Article 5(2). | `assessment_iff`, `assessment_negated_iff`, `occasion_pending`, `concurrent` |
 
 Article 6 retains the extraction label `permission` and the condition “根据实际情况”. Occasion, roles and conduct require evidence. Missing or conflicting facts remain unresolved unless other facts decide the result. No finding of exemption, sanction or attendance quota follows.
 
 Article 5(2) restores the duty and date after the last actor. Article 5(3) restores the event condition before the invitation. Article 6 attaches the occasion to the first actor and the conjunction, qualification and action to the last. The decoder splits the actor field before restoring the occasion so that the two uses of “和” stay distinct.
 
 Run `python3 -B scripts/normverify_scaffold.py inspect --law-id cn_02_045 --articles 5 6` and then `lake env lean CnLaw/Semantics/Constitutional/HeroesMartyrs/Commemorations.lean` to check the proofs and examples.
+
+`local_omission_roles_equivalent` proves that, on the local-government path excluding military-department capacity, all three states of other capacities leave the omission result unchanged. Other paths still allow multiple capacities.
