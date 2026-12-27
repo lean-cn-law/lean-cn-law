@@ -6,6 +6,18 @@ namespace CnLaw.Syntax
 open CnLaw.Organization
 open Objects (ObjectId)
 
+/-- Check the complete declared reference path against the selected target
+query, including each actual source edition. Equal endpoint values or
+spellings do not imply equal source occurrences. -/
+def SourceQuery.referencesExactly (query target : SourceQuery Component Value) : Bool :=
+  match query.reference, (query.withReference target).reference with
+  | some actual, some expected =>
+    actual.name == expected.name && actual.reading.source == expected.reading.source &&
+      actual.path.map (fun (name, reading) => (name, reading.source)) ==
+        expected.path.map (fun (name, reading) => (name, reading.source)) &&
+      query.tree.matchesReading query.reading && target.tree.matchesReading target.reading
+  | _, _ => false
+
 /-- A caller selects a factual case contract, not a source wiring
 procedure. The ordinary and shared-member evaluations use the same
 source rule and its actual node identity. -/
@@ -192,7 +204,7 @@ def SourceNominalArgument.frames (argument : SourceNominalArgument) : List Sourc
 
 def ClauseTree.nominalArgumentBindings? (node : ClauseTree Component) :
     Option SourceNominalArgument := do
-  guard ([some (.lex .NOUN), some (.lex .PROPN)].contains node.value.cat.linguistic)
+  guard (node.value.cat.isNominalConstituent)
   let raw ← node.nominalMembersWithAttachments
   let members ← raw.mapM (·.headBinding)
   guard (!members.isEmpty)
@@ -522,7 +534,7 @@ private def ClauseTree.argumentBinding? (node : ClauseTree Component)
       -- nominal referent must be the marked oblique, not just any noun.
       let [(argument, index)] := node.children.zipIdx.filter fun (child, _) =>
         child.value.cat.dependency == some .obl &&
-          [some (.lex .NOUN), some (.lex .PROPN)].contains child.value.cat.linguistic | none
+          child.value.cat.isNominalConstituent | none
       if adposition.isSome then some (source * ⟨[index]⟩, argument) else none
     else if [.nsubj, .obj, .iobj, .obl].contains role then some (source, node)
     else none
@@ -621,7 +633,7 @@ private def ClauseTree.predicateFrameWithHeadAt? (tree : ClauseTree Component) (
   let eligible : ClauseTree Component → Bool := fun child =>
     child.value.cat.dependency.isNone &&
       (if copular then
-        [some (.lex .NOUN), some (.lex .PROPN), some (.lex .ADJ)].contains child.value.cat.linguistic
+        (child.value.cat.isNominalConstituent || child.value.cat.linguistic == some (.lex .ADJ))
        else if node.value.cat.linguistic == some (.lex .ADP) then
          child.value.cat.linguistic == some (.lex .ADP)
        else [some (.lex .VERB), some (.lex .ADJ)].contains child.value.cat.linguistic) &&
@@ -629,9 +641,9 @@ private def ClauseTree.predicateFrameWithHeadAt? (tree : ClauseTree Component) (
   let nominalHead : Option SourceNominalMember ← if copular then do
     let projections := node.children.zipIdx.filter fun (child, _) =>
       child.value.cat.dependency.isNone &&
-        [some (.lex .NOUN), some (.lex .PROPN), some (.lex .ADJ)].contains child.value.cat.linguistic
+        (child.value.cat.isNominalConstituent || child.value.cat.linguistic == some (.lex .ADJ))
     let [(part, index)] := projections | none
-    if [some (.lex .NOUN), some (.lex .PROPN)].contains part.value.cat.linguistic then
+    if part.value.cat.isNominalConstituent then
       let resolved ← ClauseTree.nominalArgumentBindings? part
       let [member] := resolved.geometry | none
       guard member.headBinding.isSome
@@ -717,44 +729,13 @@ def ClauseTree.predicateFrameAt? (tree : ClauseTree Component) (path : GornAddre
 /-- A marked dependent of a nominal head's own projection. The head may
 carry an independent typed meaning instead of an object identity. Do not
 borrow a content clause from a different nominal or change legal effect. -/
-private def ClauseTree.nominalMemberDependentsFrom? (tree : ClauseTree Component)
-    (actual : ClauseTree Component) (argument : SourceArgumentBinding) (member : SourceBinding (Option ObjectId))
+private def ClauseTree.nominalMemberDependentsFrom? (actual : ClauseTree Component)
+    (argument : SourceArgumentBinding) (member : SourceBinding (Option ObjectId))
     (role : UD.DepRel) : Option (List GornAddress) := do
   guard (actual.value.cat.dependency == some argument.role && argument.bindings.contains member)
-  let some head := tree.subtreeAt member.source | none
-  let parent := if head.children.isEmpty && member.source.depth > argument.source.depth then
-    member.source.take (member.source.depth - 1) else member.source
-  guard (parent.depth ≥ argument.source.depth && parent.take argument.source.depth == argument.source)
-  let some nominal := tree.subtreeAt parent | none
-  -- A local projection has its own dependent. A coordinated lexical
-  -- head has none locally; use the same actual distributive attachment
-  -- geometry as every other shared modifier. An unresolved or collective
-  -- modifier does not assert individual positions.
-  let localPaths := match ClauseTree.nominalHeadSourceBinding? nominal with
-    | some binding => if binding.rebase parent == member then
-        nominal.children.zipIdx.filterMap (fun (child, index) =>
-          if child.value.cat.dependency == some role then some (parent * (⟨[index]⟩ : GornAddress)) else none)
-        else []
-    | none => []
-  -- Shared distribution needs a genuine multi-member argument.
-  -- Otherwise its own local projection completely determines attachment.
-  -- For coordination, inspect only the actual argument subtree and
-  -- rebase the existing attachment geometry, not the entire sentence.
-  if argument.bindings.length == 1 then return localPaths
-  let actualTree : ClauseTree Component := actual
-  let view ← actualTree.layout.tree? (actualTree.components.map (·.text))
-  let sharedPaths := view.sharedAdjunctAttachments.filterMap fun edge => do
-    let target : GornAddress := argument.source * ⟨edge.target⟩
-    let origin : GornAddress := argument.source * ⟨edge.source⟩
-    guard (edge.distribution == .distributive &&
-      member.source.depth ≥ target.depth && member.source.take target.depth == target)
-    let some targetNode := tree.subtreeAt target | none
-    let targetMembers ← ClauseTree.nominalArgumentBindings? targetNode
-    guard (targetMembers.members.any (fun bound => bound.rebase target == member))
-    let some source := tree.subtreeAt origin | none
-    guard (source.value.cat.dependency == some role)
-    return origin
-  return (localPaths ++ sharedPaths).eraseDups
+  let [geometry] := argument.nominalStructure.filter (·.headBinding == some member) | none
+  guard (geometry.headSource == member.source)
+  return geometry.dependentAddresses role
 
 /-- Public queries may receive an arbitrary candidate binding. Resolve
 and check it against the actual argument once; internal frame construction
@@ -765,7 +746,7 @@ def ClauseTree.nominalMemberDependents? (tree : ClauseTree Component)
   let some actual := tree.subtreeAt argument.source | none
   let resolved ← ClauseTree.argumentBinding? actual argument.role argument.source
   guard (resolved == argument)
-  tree.nominalMemberDependentsFrom? actual resolved member role
+  ClauseTree.nominalMemberDependentsFrom? actual resolved member role
 
 def ClauseTree.predicateFrameFor? (tree : ClauseTree Component) (key : Lean.Name) :
     Option SourcePredicateFrame := do
@@ -810,7 +791,7 @@ private def ClauseTree.nominalConditionSources (tree : ClauseTree Component)
   let ancestors := (List.range binding.source.depth).reverse.map binding.source.take
   let candidates : List SourceNominalAttachment := ancestors.flatMap fun parent =>
     if let some part := tree.subtreeAt parent then
-      if [some (.lex .NOUN), some (.lex .PROPN)].contains part.value.cat.linguistic then
+      if part.value.cat.isNominalConstituent then
         ((ClauseTree.nominalFrames part |>.getD []).map (·.rebase parent)).flatMap (·.ordinaryAttachments)
       else []
     else []
@@ -917,35 +898,15 @@ private def ClauseTree.qualifyingPredications? (tree : ClauseTree Component)
     Option (List SourceNominalPredication) := do
   let mut qualifications : List SourceNominalPredication := []
   for arg in frame.arguments do
-    if let .nominal members := arg.value then
-      if !arg.nominalFrames.isEmpty then
-        -- The one actual nominal attachment frame already records
-        -- each qualifier's own governed head, including nested heads.
-        -- Resolve precisely those predicative source occurrences.
-        for nominal in arg.nominalFrames do
-          for attachment in nominal.predications do
-            unless alreadyContent.contains attachment.attachment do
-              let actual ← tree.predicateFrameAt? attachment.attachment
-              qualifications := qualifications ++
-                [⟨attachment.governed.optionalObject, attachment.role, actual⟩]
-      else
-        -- A typed nominal modality/category may lack object identity;
-        -- use the same existing actual local/shared role resolver.
-        let some argumentNode := tree.subtreeAt arg.source | none
-        let candidates := argumentNode.positionedSubtrees.filterMap (fun (localPath, node) => do
-          let role ← node.value.cat.dependency
-          guard ([UD.DepRel.acl, .amod].contains role && !node.children.isEmpty &&
-            [some .S, some (.lex .VERB), some (.lex .ADJ)].contains node.value.cat.linguistic)
-          let path := arg.source * localPath
-          guard (!alreadyContent.contains path)
-          return (role, path))
-        for member in members do
-          for role in (candidates.map Prod.fst).eraseDups do
-            let paths ← tree.nominalMemberDependentsFrom? argumentNode arg member role
-            for path in paths do
-              if candidates.contains (role, path) then
-                let actual ← tree.predicateFrameAt? path
-                qualifications := qualifications ++ [⟨member, role, actual⟩]
+    -- Concrete objects, categories and independently typed meanings all
+    -- retain the same actual governed occurrence and attachment geometry.
+    for member in arg.nominalStructure do
+      for attachment in member.attachments do
+        if let some (.predication _) := attachment.facet then
+          unless attachment.appositionScope.isSome || alreadyContent.contains attachment.attachment do
+            let governed ← attachment.governed
+            let actual ← tree.predicateFrameAt? attachment.attachment
+            qualifications := qualifications ++ [⟨governed, attachment.role, actual⟩]
   return qualifications
 
 private def ClauseTree.normativeQualifications? (tree : ClauseTree Component)
@@ -979,7 +940,7 @@ private def ClauseTree.ascribedPositions? (tree : ClauseTree Component) (frame :
     let modality ← member.projectMeaning? (fun value => match value with
       | .modality kind => some kind
       | _ => none)
-    let paths ← tree.nominalMemberDependentsFrom? argumentNode argument member .acl
+    let paths ← ClauseTree.nominalMemberDependentsFrom? argumentNode argument member .acl
     guard (!paths.isEmpty)
     let contents ← paths.mapM (tree.predicateFrameAt? ·)
     return (⟨modality, contents⟩ : SourceNormativePosition)
@@ -1102,7 +1063,7 @@ def ClauseTree.qualifiedNominalAt (tree : ClauseTree Component) (key : Lean.Name
     Option (ObjectId × List ObjectId) := do
   let (path, object) ← tree.conditionObjectAt? key
   let some head := tree.subtreeAt path | none
-  guard ([some (.lex .NOUN), some (.lex .PROPN)].contains head.value.cat.linguistic)
+  guard (head.value.cat.isNominalConstituent)
   guard (head.value.cat.dependency.isNone)
   let index ← path.toList.getLast?
   let parentPath : GornAddress := ⟨path.toList.dropLast⟩

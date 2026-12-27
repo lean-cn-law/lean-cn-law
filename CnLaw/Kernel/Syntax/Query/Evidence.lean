@@ -6,6 +6,12 @@ namespace CnLaw.Syntax
 open CnLaw.Organization
 open Objects (ObjectId)
 
+/-- Nouns, proper names and pronouns can realize a nominal argument.
+A pronoun's object or category must be supplied by a real typed binding;
+its spelling does not determine an antecedent. -/
+def ClauseCategory.isNominalConstituent (category : ClauseCategory Component) : Bool :=
+  [some (.lex .NOUN), some (.lex .PROPN), some (.lex .PRON)].contains category.linguistic
+
 /-- A bound object or ordered tuple supplies the arguments of an
 observation. The case provider supplies its status, never the syntax. -/
 class Observation (Args : Type) (Reader : outParam Type) where
@@ -339,6 +345,15 @@ def SourceNominalMember.rebase (member : SourceNominalMember) (origin : GornAddr
   ⟨origin * member.source, origin * member.headSource, member.headBinding.map (·.rebase origin),
     member.attachments.map (·.rebase origin), member.resolution⟩
 
+/-- Read dependents from the already resolved occurrence geometry. Local
+and distributed modifiers use the same edges; an identically bound object
+elsewhere is not a substitute for this head. -/
+def SourceNominalMember.dependentAddresses (member : SourceNominalMember) (role : UD.DepRel) :
+    List GornAddress :=
+  (member.attachments.filterMap fun edge =>
+    if edge.role == role && edge.governedSource == member.headSource &&
+        edge.governed == member.headBinding then some edge.attachment else none).eraseDups
+
 def SourceNominalMember.frame? (member : SourceNominalMember) : Option SourceNominalFrame := do
   guard (member.resolution == .complete)
   let head ← member.headBinding.bind SourceBinding.object?
@@ -421,7 +436,7 @@ private def ClauseTree.distributeNominalModifiers?
     let some role := child.value.cat.dependency | none
     let predicative := child.nominalPredication
     guard (predicative || ([UD.DepRel.nmod, .compound, .amod].contains role &&
-      [some (.lex .NOUN), some (.lex .PROPN), some (.lex .ADJ)].contains child.value.cat.linguistic))
+      (child.value.cat.isNominalConstituent || child.value.cat.linguistic == some (.lex .ADJ))))
     guard (SharedAdjunctAttachment.distributesTo graph [index]
       (result.map (fun frame => frame.headSource.toList)))
     if predicative then
@@ -460,8 +475,7 @@ def ClauseTree.nominalMembersWithAttachments (part : ClauseTree Component) :
         label.cat.objectReferent.isNone)
       if children.isEmpty then
         guard (label.cat.payloads.isEmpty &&
-          [some (.lex .NOUN), some (.lex .PROPN), some (.lex .VERB),
-            some (.lex .ADJ), some (.lex .ADV)].contains label.cat.linguistic)
+          (label.cat.isNominalConstituent || [some (.lex .VERB), some (.lex .ADJ), some (.lex .ADV)].contains label.cat.linguistic))
         return [⟨⟨[]⟩, ⟨[]⟩, none, [], .complete⟩]
       if current.children.any (·.value.cat.dependency == some .conj) then
         let view ← current.layout.tree? (current.components.map (·.text))
@@ -478,8 +492,7 @@ def ClauseTree.nominalMembersWithAttachments (part : ClauseTree Component) :
         child.value.cat.linguistic == some (.lex .CCONJ)))
       let some (headIndex, _) := current.uniqueSourceChild? (fun child =>
         child.value.cat.dependency.isNone &&
-          ([some (.lex .NOUN), some (.lex .PROPN), some (.lex .VERB),
-            some (.lex .ADJ), some (.lex .ADV)].contains child.value.cat.linguistic ||
+          (child.value.cat.isNominalConstituent || [some (.lex .VERB), some (.lex .ADJ), some (.lex .ADV)].contains child.value.cat.linguistic ||
             (child.value.cat.linguistic == some (.lex .AUX) && !child.value.cat.objectBindings.isEmpty)) &&
           (match child.value with | .phrase _ .adjunction => false | _ => true)) | none
       let some (headNode, headValues) := children[headIndex]? | none
@@ -567,7 +580,7 @@ condition input. Its head and modifiers are resolved by the same
 typed local traversal. -/
 def ClauseTree.nominalWithQualifiers? (node : ClauseTree Component) :
     Option (ObjectId × List ObjectId) := do
-  guard ([some (.lex .NOUN), some (.lex .PROPN)].contains node.value.cat.linguistic)
+  guard (node.value.cat.isNominalConstituent)
   let head :: modifiers ← ClauseTree.nominalModifierBindings node | none
   return (head.value, modifiers.map (·.value))
 
@@ -576,7 +589,7 @@ or an independently supplied matching identifier. -/
 def ClauseTree.nominalFramesFor? (tree : ClauseTree Component) (key : Lean.Name) :
     Option (List SourceNominalFrame) := do
   let some (source, part) := tree.fieldOccurrence? key | none
-  guard ([some (.lex .NOUN), some (.lex .PROPN)].contains part.value.cat.linguistic)
+  guard (part.value.cat.isNominalConstituent)
   -- A selected named condition belongs to this root. Ignore only
   -- that root marker during structural lookup, never a nested condition.
   let selected := if part.value.cat.conditionInput == some key then
@@ -938,22 +951,9 @@ object mentioned inside a modifier. A directly bound nominal owns its value;
 an otherwise unbound phrase must have exactly one actual nominal head. -/
 def ClauseTree.nominalHeadSourceBinding? (node : ClauseTree Component) :
     Option (SourceBinding (Option ObjectId)) := do
-  let category := node.value.cat
-  guard (category.linguistic == some (.lex .NOUN) || category.linguistic == some (.lex .PROPN))
-  if let some own := sourceBindingOf ⟨[]⟩ node.value then
-    if own.value.isSome || own.referent.isSome || own.meaning.isSome then return own
-  guard category.payloads.isEmpty
-  let .phrase _ .projection := node.value | none
-  let binding ← node.uniqueSourceHead? (fun child =>
-    child.value.cat.dependency.isNone &&
-      (child.value.cat.linguistic == some (.lex .NOUN) ||
-       child.value.cat.linguistic == some (.lex .PROPN) ||
-       child.value.cat.linguistic == some (.lex .VERB) ||
-       (child.value.cat.linguistic == some (.lex .AUX) && !child.value.cat.objectBindings.isEmpty)) &&
-      (match child.value with | .phrase _ .adjunction => false | _ => true))
-  guard (!node.children.any (fun child => child.value.cat.dependency == some .conj))
-  guard (binding.value.isSome || binding.referent.isSome || binding.meaning.isSome)
-  return binding
+  guard node.value.cat.isNominalConstituent
+  let [member] ← node.nominalMembersWithAttachments | none
+  member.headBinding
 
 def ClauseTree.nominalHeadBinding? (node : ClauseTree Component) :
     Option (SourceBinding ObjectId) :=

@@ -416,6 +416,15 @@ private def protection := protectEntities.protection
         answer.status == .established && answer.candidate.expected == .duty)
 
 
+-- Cross-sentence references keep the collective qualification rule, not
+-- a concrete entity or a different edition with an identical quotation.
+#guard [Edition.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018].all fun edition =>
+  (protectEntities.entityScope.queryAt edition).any fun citing =>
+    (entitiesComply.rule.queryAt edition).any fun actual =>
+      citing.referencesExactly actual &&
+      (entitiesComply.rule.queryAt (if edition == .enacted1982 then .amended2018 else .enacted1982)).any fun other =>
+        !citing.referencesExactly other
+
 -- The automatically generated named rule can be evaluated under the
 -- requested printed edition; identical text is not identical law source.
 #guard

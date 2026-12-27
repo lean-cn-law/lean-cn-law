@@ -38,7 +38,8 @@ formalized_article article66
             { explanation := "用同一口径核对两届任期长度的相等关系。" }
     | PUNCT "，"
     | VERB  -- AI 层级原文：动词短语｜它行使职权到下届全国人民代表大会选出新的常务委员会为止
-      | PRON "它", { explanation := "回指本届常委会。", value := .term duration.committee }
+      | PRON "它" .nsubj => model outgoingCommittee := duration.committee =>
+          { explanation := "回指本届常委会，不回指后文新一届常委会。" }
       | VERB "行使", { explanation := "本届常委会继续履职，截止条件另核。", value := .term duration.continuesAt }
       | NOUN "职权", { explanation := "延续的是现有职权范围。", value := .term duration.continuesAt }
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜到下届全国人民代表大会选出新的常务委员会为止
@@ -109,7 +110,7 @@ end CnLaw.Semantics.Constitution.StandingCommitteeDuration
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«066-StandingCommitteeDuration»
 import CnLawNational.N.Constitution.S001.Part002
 
-open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution CnLaw.Syntax
 open CnLaw.Semantics.Constitution.StandingCommitteeComposition (offices)
 open CnLaw.Semantics.Constitution.StandingCommitteeDuration
 open CnLawNational.N.Constitution.S001
@@ -133,6 +134,20 @@ example : duration.successorElector = GeneralPrinciple.powerOrgans.npcTerm.expor
   consecutiveTenure.prohibition == .prohibition && consecutiveTenure.limit == 2
 
 #guard duration.equalDuration 6 6 && !duration.equalDuration 5 6
+
+-- The pronoun and the successor institution have the same legal identity,
+-- but distinct source positions. The compiler's ordinary direct reference
+-- must resolve to the outgoing occurrence, not the later lexical occurrence.
+#guard [Edition.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018].all fun edition =>
+  (duration.outgoingCommittee.queryAt edition).any fun pronoun =>
+    (duration.committee.queryAt edition).any fun outgoing =>
+      (duration.electedBody.queryAt edition).any fun successor =>
+        pronoun.value == successor.value && pronoun.value == outgoing.value &&
+        pronoun.referencesExactly outgoing && !pronoun.referencesExactly successor &&
+        (let redirected := pronoun.withReference successor
+         redirected.tree.components.map (·.text) == pronoun.tree.components.map (·.text) &&
+         redirected.value == pronoun.value && !redirected.referencesExactly outgoing)
+
 
 private def election : ObjectId := ⟨"successor election"⟩
 private def outgoing : ObjectId := ⟨"outgoing standing committee"⟩

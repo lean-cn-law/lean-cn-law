@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
+import CnLaw.Kernel.Syntax.Query.Evidence.Proofs
 import CnLaw.Kernel.Syntax.Tree.SharedAdjunct.Proofs
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 
@@ -287,3 +288,57 @@ private def actualFrames (frames : List SourcePredicateFrame) : Bool :=
     frame.nominalHead.any (fun head => head.resolution == .unresolved &&
       !head.attachments.any (fun edge => edge.role == .nmod)))
 end CopularSharedSubject
+
+namespace PronominalArguments
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel
+edition_family for registered "pronominal-arguments" titled "Actual pronominal argument roles" where
+  enacted ("initial", 20260101)
+  amended ("later", 20270101)
+formalized_article fixture retained_from .enactedinitial where
+  | S antecedent source 1 "1"
+    | NOUN "committee" => model body : ObjectRef :=
+        (.category ⟨"fixture.organ"⟩ ⟨"fixture.committee"⟩) => { explanation := "Interpreted legal category." }
+    | VERB "acts", { explanation := "Independent source." }
+  | S roles source 2 "1" model frame
+    | PRON "they" .nsubj => model actor := antecedent.body =>
+        { explanation := "Explicitly identified antecedent; not guessed from the word." }
+    | VERB "notify" => model action : ObjectId := ⟨"fixture.notify"⟩ => { explanation := "Governing act." }
+    | PRON "them" .obj => model target : ObjectId := ⟨"fixture.recipient"⟩ => { explanation := "Separate recipient." }
+    | ADP .adjunction .obl
+      | ADP "through", { explanation := "Introduces intermediary." }
+      | PRON "them" .obl => model intermediary : ObjectRef :=
+          (.category ⟨"fixture.organ"⟩ ⟨"fixture.intermediary"⟩) => { explanation := "Distinct occurrence, same spelling." }
+  | S nominal source 3 "1"
+    | NOUN as qualified
+      | PRON .adjunction .nmod
+        | PRON "their" => model owner : ObjectId := ⟨"fixture.owner"⟩ => { explanation := "Explicit owner." }
+      | NOUN "Office" => model head : ObjectId := ⟨"fixture.office"⟩ => { explanation := "Qualified object." }
+    | VERB "acts", { explanation := "Governing act." }
+
+private def valid (f : SourcePredicateFrame) : Bool :=
+  f.subjectBinding?.bind (·.referent) == some roles.actor &&
+  f.predicate == some roles.action && f.membersAt? .obj == some [roles.target] &&
+  (f.singleBindingAt? .obl).bind (·.referent) == some roles.intermediary &&
+  (f.singleBindingAt? .obj).map (·.source) != (f.singleBindingAt? .obl).map (·.source)
+
+#guard valid roles.frame
+#guard [Edition.enactedinitial, .amendedlater].all fun edition =>
+  (roles.frame.queryAt edition).any fun query =>
+    (query.evaluate SourceNodeCase.selected).toOption.any fun result => valid result.model.expected
+#guard nominal.qualified.head == nominal.head &&
+  nominal.qualified.qualifiers == [nominal.owner]
+#guard
+  let tree := roles.syntax
+  let changed : ClauseTree ReviewTypeBinding := tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``roles.target then node.withObjectBinding none else node
+  changed.components.map (·.text) == tree.components.map (·.text) &&
+    (changed.predicateFrameFor? ``roles.frame).isNone
+#guard
+  let tree := roles.syntax
+  let changed : ClauseTree ReviewTypeBinding := tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``roles.target then node.withDependency .obl else node
+  changed.components.map (·.text) == tree.components.map (·.text) &&
+    !(changed.predicateFrameFor? ``roles.frame).any valid
+end PronominalArguments

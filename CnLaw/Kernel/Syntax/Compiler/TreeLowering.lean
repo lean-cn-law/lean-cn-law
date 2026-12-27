@@ -99,7 +99,7 @@ private def lowerNativePhrase (tag : TSyntax `ident) (attachment : Option (TSynt
     let attachment := mkIdentFrom attachment.get! (`PhraseStructure.Tree.PhraseKind ++ attachment.get!.getId)
     let children ← children.mapM fun child => `(ltree% $child)
     `(ClauseTree.nativeClause $attachment [$children,*])
-  else if attachment.isSome || [`NOUN, `VERB, `ADJ, `PROPN].contains tag.getId then
+  else if attachment.isSome || [`NOUN, `VERB, `ADJ, `PROPN, `PRON].contains tag.getId then
     let pos := mkIdentFrom tag (`UD.UPOS ++ tag.getId)
     let attachment := attachment.getD (mkIdentFrom tag `projection)
     let attachment := mkIdentFrom attachment (`PhraseStructure.Tree.PhraseKind ++ attachment.getId)
@@ -701,7 +701,7 @@ private def clauseCoordinationMembers? (mapping : Name)
     unless window.isNone && exports.isEmpty && marks.all (·.getId == `conj) do return none
     let children := children.filter (fun child => !coordinationSeparator child)
     let subjects := children.filter (fun child =>
-      localWord `NOUN child (some `nsubj) || localWord `PROPN child (some `nsubj))
+      localWord `NOUN child (some `nsubj) || localWord `PROPN child (some `nsubj) || localWord `PRON child (some `nsubj))
     if subjects.isEmpty then return none
     let #[subject] := subjects | Macro.throwErrorAt clause "expected one subject of a coordinated clause"
     let predicates := children.filter (fun child => child.raw[1].getId == `VERB)
@@ -1155,13 +1155,13 @@ private def directPredicateRole? (node : TSyntax `articleIndentedLine) : Option 
   | `(articleIndentedLine| | $pos:ident $_:str $[. $dep:ident]? $[export_term $_:ident]? => $_:term) =>
     if dep.isSome then dep.map (·.getId)
     else if pos.getId == `VERB then some `verbalPredicate
-    else if [`NOUN, `PROPN, `ADJ].contains pos.getId then some `nominalPredicate
+    else if [`NOUN, `PROPN, `PRON, `ADJ].contains pos.getId then some `nominalPredicate
     else none
   | `(articleIndentedLine| | $pos:ident $[. $marks:ident]* $_:articlePhraseExport* $_:articleIndentedLine* $[, $_:term]?) =>
     let relations := marks.filter fun mark => ![`adjunction, `projection].contains mark.getId
     if let #[mark] := relations then some mark.getId
     else if relations.isEmpty && !marks.any (·.getId == `adjunction) then
-      if [`NOUN, `PROPN, `ADJ].contains pos.getId then some `nominalPredicate
+      if [`NOUN, `PROPN, `PRON, `ADJ].contains pos.getId then some `nominalPredicate
       else if pos.getId == `VERB then some `verbalPredicate else none
     else none
   | _ => none
@@ -1308,7 +1308,7 @@ collection without role-bearing members keeps its own value semantics. -/
 def nominalCoordinationProjectionShape (children : Array (TSyntax `articleIndentedLine)) : Bool :=
   directMemberSequence children &&
     (children.filter (fun child => !coordinationSeparator child)).all
-      (fun child => [`NOUN, `PROPN].contains child.raw[1].getId) &&
+      (fun child => [`NOUN, `PROPN, `PRON].contains child.raw[1].getId) &&
     children.any fun child =>
       child.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
         nominalFrameShape (child.raw[6].getArgs.map fun part => ⟨part⟩)

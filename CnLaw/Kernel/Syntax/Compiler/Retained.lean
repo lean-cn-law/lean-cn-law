@@ -99,7 +99,7 @@ partial def anchorSelectedLine (wanted : Option (Name → Bool)) (parent : TSynt
   let role ← if tag.getId == `S then `(PhraseKind.sentence)
     else if children.any (fun c => directConjunct c && !containsVersionedNode c.raw) then `(PhraseKind.coordination)
     else if marks.any (·.getId == `adjunction) then `(PhraseKind.modifier)
-    else if [`NOUN, `PROPN].contains tag.getId then `(PhraseKind.nominal)
+    else if [`NOUN, `PROPN, `PRON].contains tag.getId then `(PhraseKind.nominal)
     else if [`VERB, `AUX, `ADJ].contains tag.getId then `(PhraseKind.predicate)
     else pure parent
   let nested ← children.mapM (anchorSelectedLine wanted role)
@@ -782,7 +782,7 @@ private partial def lowerNormalizedRetainedLine (inlineModel : Bool) (defaults d
     let native ← if tag.getId == `S then
         `(ClauseTree.nativeClause $attachment $selected)
       else do
-        unless kinds.size == 1 || [`NOUN, `VERB, `ADJ, `PROPN].contains tag.getId do
+        unless kinds.size == 1 || [`NOUN, `VERB, `ADJ, `PROPN, `PRON].contains tag.getId do
           Macro.throwErrorAt tag "the varied parent requires S or a native phrase category"
         let pos := mkIdentFrom tag (`UD.UPOS ++ tag.getId)
         `(ClauseTree.nativePhrase $pos $attachment $selected)
