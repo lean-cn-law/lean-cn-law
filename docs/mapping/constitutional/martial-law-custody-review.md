@@ -12,7 +12,7 @@
 | 第24条引句及第1至4项 | 须为戒严执勤人员并依实施机关规定。分别核本项犯罪正在实施或有重大嫌疑、阻挠或抗拒执行戒严任务、抗拒交通管制或宵禁规定、其他抗拒戒严令的活动。任一成立即可满足事由条件，不要求其余查清。 | `statutory_items`、`martial_detention_iff`、`detention_excluded_iff`、`detention_pending_iff` |
 | 第27条第1款 | 对依本法拘留的人，执勤人员须及时登记和讯问，发现无需继续拘留即应立即释放。登记讯问不构成释放前提。仅有第23条扣留不能触发本款。 | `detention_duties`、`hold_alone`、`release_and_registration` |
 | 第27条第2款 | 戒严期间仅拘留、逮捕的程序和期限可不受刑事诉讼法有关规定的限制。逮捕仍须人民检察院批准或决定，任一路径成立即可。 | `exception_by_kind`、`arrest_proviso`、`procedure_for_all` |
-| 第27条两款 | 对同一次实际措施列全候选性质。各输出分别在非空且一致肯定或一致否定时确定，空表、分歧或未核定时保留未定。 | `single_measure`、`candidates_established_iff`、`candidates_negated_iff`、`candidates_pending_iff`、`mixed_review` |
+| 第27条两款 | 对同一次实际措施列全候选性质。各输出分别在非空且一致肯定或一致否定时确定，空表、分歧或未核定时保留未定。 | `procedural_review_components`、`single_measure`、`candidates_established_iff`、`candidates_negated_iff`、`candidates_pending_iff`、`mixed_review` |
 
 第23条整句（含人身搜查、携带物品检查）沿用 `Measures.art23Projection`。第24条引句、四项及第27条两款沿用 `EnforcementAndSupplementary` 的 `art24IntroProjection`、`art24Item1Projection` 至 `art24Item4Projection`、`art27p1Projection` 和 `art27p2Projection`。第23条搜查检查另见 `martial_curfew_inspection_iff`，须核实际扣留等事实。
 

@@ -214,6 +214,14 @@ theorem exception_by_kind (r : Review) (s : FactStatus) :
       across (fun c => detaineeImmediateReleaseDue (facts r c)) cs,
       across (exceptionApplies.expected r) cs⟩⟩
 
+/-- 三项后果分别汇总全部候选；空表及不一致的三态由 `across` 保留。 -/
+theorem procedural_review_components (r : Review) (cs : List Classification) :
+    proceduralReview.expected r cs =
+      ⟨across (fun c => detaineeRegisterAndQuestionDue (facts r c)) cs,
+       across (fun c => detaineeImmediateReleaseDue (facts r c)) cs,
+       across (exceptionApplies.expected r) cs⟩ := by
+  rfl
+
 theorem candidates_established_iff (test : Classification → FactStatus) (cs : List Classification) :
     across test cs = .established ↔ cs ≠ [] ∧ ∀ c ∈ cs, test c = .established := by
   cases cs with

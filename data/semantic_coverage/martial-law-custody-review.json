@@ -51,6 +51,12 @@
     "law_id": "cn_02_028",
     "article": "27",
     "module": "CnLaw.Semantics.Constitutional.MartialLaw.CustodyReview",
+    "theorem": "CnLaw.Semantics.Constitutional.MartialLaw.CustodyReview.procedural_review_components"
+  },
+  {
+    "law_id": "cn_02_028",
+    "article": "27",
+    "module": "CnLaw.Semantics.Constitutional.MartialLaw.CustodyReview",
     "theorem": "CnLaw.Semantics.Constitutional.MartialLaw.CustodyReview.candidates_established_iff"
   },
   {
