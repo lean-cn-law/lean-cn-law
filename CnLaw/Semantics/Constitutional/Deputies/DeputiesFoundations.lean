@@ -12,7 +12,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 
 ## 已建模条款与阅读导航
 - **第1条**：宪法立法依据与依法履职、履行义务、发挥代表作用三项立法目的。
-- **第2条（第1—3款）**：依法选举产生、最高/地方国家权力机关组成人员身份区分，以及“每届任期五年”与“从本届第一次会议开始到下届第一次会议为止”的公历五年边界及多解释分歧检验（复用 `CnLaw.Kernel.TimePeriod` 与 `CnLaw.Interpretation.Candidate`）。
+- **第2条（第1—3款）**：依法选举产生、最高与地方国家权力机关组成人员身份区分、代表每届任期五年及两届本级人大第一次会议之间的任期起止。
 - **第3—6条**：政治方向与民主集中制原则（第3条）、人民代表大会制度与“四个机关”建设履职定位（第4条）、以人民为中心与全过程人民民主（第5条）、忠于宪法与维护社会主义法制统一（第6条）。
 - **第7条**：代表八项法定权利完整明列与行使核验。
 - **第8条**：代表八项法定义务完整明列、履行核验及与会议发言表决免责（第38条）的作用域正交界定。
@@ -21,7 +21,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 
 ## 口径与外部事实边界
 - 各项事实前提均采用三值 `FactStatus`（已证实、已否定、未定），避免将尚待核查的事实压缩为布尔值。
-- 公历五年任期边界严格使用 `CnLaw.Kernel.TimePeriod` 的 `Ymd`、`PeriodSpec.years 5` 与 `computePeriodEnd`，不采用固定天数近似。
+- 公历五周年参考日期使用 `CnLaw.Kernel.TimePeriod` 的 `Ymd`、`PeriodSpec.years 5` 与 `computePeriodEnd`，不采用固定天数近似。
 - 本模块仅建模第一章（第1—12条），不重复修改或登记既有 `Deputies.Duties` 中的条文。
 -/
 
@@ -99,7 +99,7 @@ theorem art1_purpose_iff (a : PurposeAssessment) :
   rcases a with ⟨c, p, d, r⟩
   cases c <;> cases p <;> cases d <;> cases r <;> decide
 
-/-! ## 第2条：选举产生、机关组成地位与五年任期多解释边界 -/
+/-! ## 第2条：选举产生、机关组成地位与五年任期起止 -/
 
 /-- 第2条第1—2款代表资格与所属权力机关组成地位的核验事实。 -/
 @[legal_model] structure DeputyCompositionFacts where
@@ -144,24 +144,24 @@ theorem art2_local_composition_iff (f : DeputyCompositionFacts) :
   queryDate : Ymd
   deriving DecidableEq, Repr
 
-/-- 第2条第3款按公历“每届任期五年”计算无顺延的对应周年止日（调用 `CnLaw.Kernel.TimePeriod.computePeriodEnd`）。 -/
+/-- 第2条第3款的五周年参考日期。任期止点另由下届本级人大第一次会议确定。 -/
 @[legal_model] def art2CalendarFiveYearEnd : LegalModel (Ymd → TimeOutcome Ymd) :=
   ⟨{ source := .inEdition ⟨"cn_02_023", "2025-03-12"⟩ (.ordinary 2) "3"
        "全国人民代表大会和地方各级人民代表大会代表每届任期五年，从每届本级人民代表大会举行第一次会议开始，到下届本级人民代表大会举行第一次会议为止。"
      methods := [.literal]
      conclusion := "按公历五年周年规则，从本届第一次会议日起计算五年对应日（闰日自动截齐至目标年2月28日），不采用固定天数折算。"
-     scopeNote := "仅刻画“每届任期五年”的精确公历五年期限终点，需与“到下届本级人民代表大会举行第一次会议为止”的事件止点对照。"
+     scopeNote := "五周年日期只用于核对届期长度，不能单独据此判断代表任期是否结束。"
      assumptions := ["使用公历周年对应日且不作节假日顺延。"]
      externalFacts := ["本届本级人民代表大会举行第一次会议的公历日期。"] },
    fun start => computePeriodEnd start (.years 5) .excludeStartDay .noRollover (fun _ => .unknown)⟩
 
-/-- 第2条第3款事件止点读法：查询日期落入 `[本届第一次会议, 下届第一次会议)` 区间（闭开区间，下届第一次会议举行时本届任期止）。 -/
+/-- 第2条第3款按日核验任期。计入本届本级人大第一次会议日，至下届本级人大第一次会议日切换。 -/
 @[legal_model] def art2SessionBoundedInTerm : LegalModel (TermQuery → TimeOutcome Bool) :=
   ⟨{ source := .inEdition ⟨"cn_02_023", "2025-03-12"⟩ (.ordinary 2) "3"
        "全国人民代表大会和地方各级人民代表大会代表每届任期五年，从每届本级人民代表大会举行第一次会议开始，到下届本级人民代表大会举行第一次会议为止。"
      methods := [.literal, .constitutional]
      conclusion := "依“从每届本级人民代表大会举行第一次会议开始，到下届本级人民代表大会举行第一次会议为止”，任期实际起止以两届第一次会议日期界定。"
-     scopeNote := "日期非法或下届第一次会议不晚于本届第一次会议时返回未决错误，不静默返回布尔值。"
+     scopeNote := "仅核对日期所属届次，不判断会议当日开会前的状态、会议安排是否合法或个别代表资格是否已终止。"
      externalFacts := ["本届与下届本级人大第一次会议实际举行日期及核查日期。"] },
    fun q =>
      if !q.currentFirstSession.valid || !q.nextFirstSession.valid || !q.queryDate.valid then
@@ -171,14 +171,15 @@ theorem art2_local_composition_iff (f : DeputyCompositionFacts) :
      else
        .determined (q.currentFirstSession.le q.queryDate && q.queryDate.lt q.nextFirstSession)⟩
 
-/-- 第2条第3款公历五年读法：查询日期落入 `[本届第一次会议, 公历满五年日)` 区间。 -/
+/-- 反事实对照：若用五周年日替换下届第一次会议日，查询日期是否仍在计算区间内？ -/
 @[legal_model] def art2CalendarBoundedInTerm : LegalModel (TermQuery → TimeOutcome Bool) :=
   ⟨{ source := .inEdition ⟨"cn_02_023", "2025-03-12"⟩ (.ordinary 2) "3"
        "全国人民代表大会和地方各级人民代表大会代表每届任期五年，从每届本级人民代表大会举行第一次会议开始，到下届本级人民代表大会举行第一次会议为止。"
-     methods := [.literal]
-     conclusion := "按“每届任期五年”字面公历满五年界定任期终点，与下届第一次会议日期提前或推迟召开时可能出现边界分歧。"
-     scopeNote := "仅用于与事件止点读法对照，不主张公历满五年可脱离下届第一次会议自动产生空窗期。"
-     externalFacts := ["本届第一次会议实际日期与核查日期。"] },
+     methods := [.custom "反事实对照"]
+     conclusion := "计算从本届第一次会议日到公历五周年日前的区间，供检验替换终点的影响。"
+     scopeNote := "沿用任期核验的日期与时序检查，仅作算例对照。"
+     assumptions := ["假设用五周年日代替条文明示的下届第一次会议日。"]
+     externalFacts := ["本届与下届本级人大第一次会议实际举行日期及核查日期。"] },
    fun q =>
      if !q.currentFirstSession.valid || !q.nextFirstSession.valid || !q.queryDate.valid then
        .unknown .invalidDate
@@ -190,8 +191,8 @@ theorem art2_local_composition_iff (f : DeputyCompositionFacts) :
        | .determined fiveYearEnd =>
          .determined (q.currentFirstSession.le q.queryDate && q.queryDate.lt fiveYearEnd)⟩
 
-/-- 第2条第3款并列候选解释：事件止点读法（宪政实务主线）与字面公历五年读法。 -/
-@[legal_auxiliary "第2条第3款并列候选解释集合（对照已绑定的事件止点与公历五年两套法律模型，非原文明列范围）"]
+/-- 第2条第3款的任期规则与反事实对照。两者使用相同的日期有效性和先后顺序条件。 -/
+@[legal_auxiliary "将按会议核验的任期规则与替换终点的反事实计算分别标记，供筛选现行规则"]
 def art2TermCandidates : List (Candidate TermQuery) :=
    [ { id := "art2_session_bounded"
        provisionId := "cn_02_023#art2.3"
@@ -206,46 +207,44 @@ def art2TermCandidates : List (Candidate TermQuery) :=
        holds := fun q => art2SessionBoundedInTerm.expected q = .determined true },
      { id := "art2_calendar_five_years"
        provisionId := "cn_02_023#art2.3"
-       methods := [.literal]
-       basis := { kind := .statutoryText
-                  sourceTitle := "中华人民共和国全国人民代表大会和地方各级人民代表大会代表法（2025年修正）第2条第3款"
-                  effectiveDate := some 20250312
-                  scopeNote := "严格按公历五年周年计算任期止日。" }
-       status := .admissibleOpen
+       methods := [.custom "反事实对照"]
+       basis := { kind := .counterfactualOrDraft
+                  sourceTitle := "假设代表任期在公历五周年日自动结束"
+                  scopeNote := "检验忽略下届第一次会议日期的影响。" }
+       status := .counterfactual
        applies := fun q => q.currentFirstSession.valid = true ∧ q.nextFirstSession.valid = true ∧
          q.queryDate.valid = true ∧ q.currentFirstSession.lt q.nextFirstSession = true
        holds := fun q => art2CalendarBoundedInTerm.expected q = .determined true } ]
 
-/-- 闰年周年截齐定理：2024-02-29 开始的公历五年满期日为 2029-02-28，非闰年不越月。 -/
+/-- 闰日开始的公历五周年参考日期截齐至目标年二月末。 -/
 theorem art2_leap_year_five_year_clamp :
     art2CalendarFiveYearEnd.expected ⟨2024, 2, 29⟩ = .determined ⟨2029, 2, 28⟩ := by
   decide
 
-/-- 任期起止多解释分歧定理：当下届第一次会议晚于公历五年周年召开（例如 2023-03-05 至 2028-03-10，查 2028-03-06），
-事件止点读法与公历五年读法在共同有效域上严格分歧（`DisagreeOn`）。 -/
-theorem art2_term_readings_diverge :
-    DisagreeOn
-      (fun q => q.currentFirstSession.valid = true ∧ q.nextFirstSession.valid = true ∧
-        q.queryDate.valid = true ∧ q.currentFirstSession.lt q.nextFirstSession = true)
-      (fun q => art2SessionBoundedInTerm.expected q = .determined true)
-      (fun q => art2CalendarBoundedInTerm.expected q = .determined true) := by
-  refine ⟨⟨⟨2023, 3, 5⟩, ⟨2028, 3, 10⟩, ⟨2028, 3, 6⟩⟩, ?_, ?_⟩
-  · decide
-  · left
-    constructor <;> decide
+/-- 对每次查询，现行规则集中恰有按两届第一次会议核验的规则。 -/
+theorem art2_current_term_rule (q : TermQuery) :
+    (art2TermCandidates.filter Candidate.isCurrent).map (fun c => (c.id, c.holds q)) =
+      [("art2_session_bounded", art2SessionBoundedInTerm.expected q = .determined true)] := by
+  rfl
+
+/-- 同一五周年日，若下届第一次会议晚于周年日，机械截断会提前结束任期；
+若会议早于周年日，机械截断反而会延长任期。日期均为假设。 -/
+theorem art2_term_calendar_comparison :
+    let later : TermQuery := ⟨⟨2023, 3, 5⟩, ⟨2028, 3, 10⟩, ⟨2028, 3, 6⟩⟩
+    let earlier : TermQuery := ⟨⟨2023, 3, 5⟩, ⟨2028, 3, 3⟩, ⟨2028, 3, 4⟩⟩
+    art2SessionBoundedInTerm.expected later = .determined true ∧
+    art2CalendarBoundedInTerm.expected later = .determined false ∧
+    art2SessionBoundedInTerm.expected earlier = .determined false ∧
+    art2CalendarBoundedInTerm.expected earlier = .determined true := by
+  decide
 
 theorem art2_session_invalid_date (q : TermQuery)
     (h : q.currentFirstSession.valid = false ∨ q.nextFirstSession.valid = false ∨ q.queryDate.valid = false) :
     art2SessionBoundedInTerm.expected q = .unknown .invalidDate := by
   rcases h with h | h | h <;> simp [art2SessionBoundedInTerm, h]
 
-/-- 第2条第3款两套任期入口全称闭开区间与异常刻画定理：
-对任意 `q : TermQuery`，完整连接 `art2SessionBoundedInTerm`（事件止点读法）与 `art2CalendarBoundedInTerm`（公历五年读法）至各自闭开区间与异常分支：
-1. 任一日期非法时，两入口均返回 `.unknown .invalidDate`；
-2. 三日期均合法且下届第一次会议不晚于本届第一次会议（含同日，`q.currentFirstSession.lt q.nextFirstSession = false`）时，两入口均返回 `.unknown .chronologyViolation`；
-3. 三日期均合法且 `q.currentFirstSession.lt q.nextFirstSession = true` 的有效域内：
-   - 事件止点入口精确返回 `.determined (q.currentFirstSession.le q.queryDate && q.queryDate.lt q.nextFirstSession)`（半开区间 `[本届, 下届)`）；
-   - 公历五年入口按独立公历五年终点计算结果分流：若 `computePeriodEnd q.currentFirstSession (.years 5) .excludeStartDay .noRollover (fun _ => .unknown)` 返回 `.unknown r`，则原样透传 `.unknown r`；若返回 `.determined fiveYearEnd`，则精确返回 `.determined (q.currentFirstSession.le q.queryDate && q.queryDate.lt fiveYearEnd)`（半开区间 `[本届, 公历五年周年日)`）。 -/
+/-- 对任意日期，任期核验与反事实对照均先排除非法日期，再排除同日或倒序的两届会议。
+有效时，两者起点相同。任期以换届会议为界，对照只用五周年日期并保留日期计算错误。 -/
 theorem art2_term_entries_complete_spec (q : TermQuery) :
     ((q.currentFirstSession.valid = false ∨ q.nextFirstSession.valid = false ∨ q.queryDate.valid = false) →
       art2SessionBoundedInTerm.expected q = .unknown .invalidDate ∧
@@ -276,9 +275,11 @@ theorem art2_term_entries_complete_spec (q : TermQuery) :
     · intro fiveYearEnd hfe
       simp [art2CalendarBoundedInTerm, art2CalendarFiveYearEnd, hv1, hv2, hv3, hlt, hfe]
 
-/-- 第2条第3款任期止点与同日时序异常回归对照：2023-03-05 至 2028-03-10，事件说 3 月 9 日是、10 日否；
-周年说 3 月 4 日是、5 日否；两届同为 2025-03-01 时两入口均报 `.unknown .chronologyViolation`。 -/
+/-- 本届首日、五周年日、换届前一日与换届当日，以及两届会议同日的时序错误。 -/
 example :
+    art2SessionBoundedInTerm.expected ⟨⟨2023, 3, 5⟩, ⟨2028, 3, 10⟩, ⟨2023, 3, 5⟩⟩ = .determined true ∧
+    art2SessionBoundedInTerm.expected ⟨⟨2023, 3, 5⟩, ⟨2028, 3, 10⟩, ⟨2028, 3, 5⟩⟩ = .determined true ∧
+    art2SessionBoundedInTerm.expected ⟨⟨2023, 3, 5⟩, ⟨2028, 3, 5⟩, ⟨2028, 3, 5⟩⟩ = .determined false ∧
     art2SessionBoundedInTerm.expected ⟨⟨2023, 3, 5⟩, ⟨2028, 3, 10⟩, ⟨2028, 3, 9⟩⟩ = .determined true ∧
     art2SessionBoundedInTerm.expected ⟨⟨2023, 3, 5⟩, ⟨2028, 3, 10⟩, ⟨2028, 3, 10⟩⟩ = .determined false ∧
     art2CalendarBoundedInTerm.expected ⟨⟨2023, 3, 5⟩, ⟨2028, 3, 10⟩, ⟨2028, 3, 4⟩⟩ = .determined true ∧
@@ -286,6 +287,18 @@ example :
     art2SessionBoundedInTerm.expected ⟨⟨2025, 3, 1⟩, ⟨2025, 3, 1⟩, ⟨2025, 3, 1⟩⟩ = .unknown .chronologyViolation ∧
     art2CalendarBoundedInTerm.expected ⟨⟨2025, 3, 1⟩, ⟨2025, 3, 1⟩, ⟨2025, 3, 1⟩⟩ = .unknown .chronologyViolation := by
   decide
+
+-- 核对第2条法源、现行规则的生效日，以及任期核验与对照共同适用的日期条件。
+example : organTierDualList.provision.article = .ordinary 2 ∧
+    art2CompositionStatus.provision.article = .ordinary 2 ∧
+    art2CalendarFiveYearEnd.provision.article = .ordinary 2 := by decide
+
+example : art2TermCandidates.map (·.basis.effectiveDate) = [some 20250312, none] := by decide
+
+example (q : TermQuery) :
+    let valid := q.currentFirstSession.valid = true ∧ q.nextFirstSession.valid = true ∧
+                q.queryDate.valid = true ∧ q.currentFirstSession.lt q.nextFirstSession = true
+    art2TermCandidates.map (fun c => c.applies q) = [valid, valid] := by rfl
 
 /-! ## 第3—6条：政治指导、制度使命、人民中心与宪法忠诚 -/
 
