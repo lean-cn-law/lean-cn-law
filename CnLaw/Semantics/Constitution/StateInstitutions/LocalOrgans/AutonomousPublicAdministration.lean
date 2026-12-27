@@ -308,10 +308,9 @@ example (means : SupportMeans) (basis : Option FactStatus)
 /-- “大量”使用公共开放数量条件，具体判断来自本条适用解释及事实。
 既不把任意正数当大量，也不借他次人数的认定或别的计数口径补证。 -/
 @[legal_model] def trainingScaleCriterion : LegalModel
-    (CnLaw.Semantics.ComparisonConditions.QuantityCriterion (Option CnLaw.Semantics.ComparisonConditions.QuantityFinding)) :=
+    (CnLaw.Semantics.ComparisonConditions.QuantityCriterion) :=
   ⟨trainingRequirements.reading,
-    .qualitative .count ⟨"从当地民族中培养的本条人才", "按适用培养安排及人才范围计人数"⟩
-      CnLaw.Semantics.ComparisonConditions.reportedQuantity⟩
+    .qualitative .count ⟨"从当地民族中培养的本条人才", "按适用培养安排及人才范围计人数"⟩⟩
 
 /-- 职类识别不能代替受助地域、民族来源或“大量”的认定。
 数量及外部认定必须使用本条口径；未提供认定或口径不符时保持未决。

@@ -258,7 +258,7 @@ structure QualifiedNominalEvidence where
   qualified : ObjectId → ObjectId → ObjectId → FactStatus
 
 private def nominalModifierRole (role : Option UD.DepRel) : Bool :=
-  [some .amod, some .compound, some .nmod, some .acl, some .advmod].contains role
+  [some .amod, some .compound, some .nmod, some .acl, some .advmod, some .nummod].contains role
 
 /-- An actual typed determiner contributes scope to the containing nominal,
 not a second head or another member of its coordination. The lexical POS
@@ -435,8 +435,8 @@ private def ClauseTree.distributeNominalModifiers?
     let some (child, facets) := children[index]? | none
     let some role := child.value.cat.dependency | none
     let predicative := child.nominalPredication
-    guard (predicative || ([UD.DepRel.nmod, .compound, .amod].contains role &&
-      (child.value.cat.isNominalConstituent || child.value.cat.linguistic == some (.lex .ADJ))))
+    guard (predicative || ([UD.DepRel.nmod, .compound, .amod, .nummod].contains role &&
+      (child.value.cat.isNominalConstituent || [some (.lex .ADJ), some (.lex .NUM)].contains child.value.cat.linguistic)))
     guard (SharedAdjunctAttachment.distributesTo graph [index]
       (result.map (fun frame => frame.headSource.toList)))
     if predicative then

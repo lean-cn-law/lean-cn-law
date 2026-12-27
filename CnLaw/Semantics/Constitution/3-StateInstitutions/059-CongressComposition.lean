@@ -81,43 +81,34 @@ formalized_article article59
           model compose : ObjectId := ⟨"cn.constitution.art59.compose"⟩ =>
             { explanation := "代表组成全国人民代表大会。" }
     | PUNCT "。"
-  | S minoritySeats source 59 "1"  -- AI 层级原文：句子｜各少数民族都应当有适当名额的代表。
-    | NOUN  -- AI 层级原文：名词短语｜各少数民族
-      | DET "各" =>
+  | S minoritySeats source 59 "1" model frame  -- AI 层级原文：句子｜各少数民族都应当有适当名额的代表。
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜各少数民族
+      | DET "各" .det =>
           model eachGroup := protectionAndRelations.minorityScope =>
             { explanation := "逐一涉及各少数民族。" }
       | NOUN "少数民族" =>
           use_term protectionAndRelations.minorityTerm as minority =>
             { explanation := "名额保障的受益群体。" }
     | VERB  -- AI 层级原文：动词短语｜都应当有适当名额的代表
-      | ADV "都", { explanation := "全称范围覆盖每一个少数民族。", value := .term minoritySeats.eachGroup }
-      | AUX "应当" =>
+      | ADV "都" .advmod, { explanation := "全称范围覆盖每一个少数民族。", value := .term minoritySeats.eachGroup }
+      | AUX "应当" .aux =>
           model obligation : NKind := .duty =>
             { explanation := "要求保障代表名额，不向少数民族课以自行产生代表的义务。" }
-      | VERB "有", { explanation := "名额要求指向代表。", value := .term minoritySeats.seats }
-      | NOUN  -- AI 层级原文：名词短语｜适当名额的代表
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜适当名额的
+      | VERB "有" => model representation : ObjectId := ⟨"cn.constitution.art59.hasRepresentation"⟩ => { explanation := "名额要求指向代表。" }
+      | NOUN .obj  -- AI 层级原文：名词短语｜适当名额的代表
+        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜适当名额的
           | NOUN  -- AI 层级原文：名词短语｜适当名额
             | ADJ "适当" .amod =>
-                model appropriate : (QuantitySample → Option QuantityFinding → FactStatus) :=
-                  (assessQuantity (some (.qualitative .count
-                    ⟨"本民族全国人大代表名额", "按本条适用解释核定的代表人数"⟩ reportedQuantity))) =>
+                model appropriate : CnLaw.Semantics.ComparisonConditions.QuantityCriterion :=
+                  (.qualitative .count ⟨"本民族全国人大代表名额", "按本条适用解释核定的代表人数"⟩) =>
                   { explanation := "沿用名额认定标准，具体数量不能自行推定。" }
             | NOUN "名额" =>
                 model seats : ObjectId := ⟨"cn.constitution.art59.seats"⟩ =>
                   { explanation := "各少数民族的代表名额。" }
-          | PART "的", { explanation := "适当名额限定代表。", value := .term minoritySeats.seats }
+          | PART "的" .case, { explanation := "适当名额限定代表。", value := .term minoritySeats.seats }
         | NOUN "代表" => use_term composition.deputyTerm as deputy => { explanation := "本条所称全国人大代表。" }
-      , { formalization := fun node =>
-          model standard :
-            (NKind × CnLaw.LegalModel.ScopeQuantifier × ObjectId × ObjectId × ObjectId) :=
-            (minoritySeats.obligation, minoritySeats.eachGroup, minoritySeats.minority,
-              minoritySeats.seats, minoritySeats.deputy) =>
-          model assessment :=
-            (fun (group : String) (sample : QuantitySample) (finding : Option QuantityFinding) =>
-              if group.isEmpty || sample.caseKey != group then FactStatus.undetermined
-              else appropriate sample finding) => node }
     | PUNCT "。"
+
   | S presiding source 59 "2"  -- AI 层级原文：句子｜全国人民代表大会代表的选举由全国人民代表大会常务委员会主持。
     | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会代表的选举
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜全国人民代表大会代表的
@@ -185,7 +176,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Con
 import CnLawNational.N.Constitution.S001.Part001
 import CnLawNational.N.Constitution.S001.Part002
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.LegalModel
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.CongressComposition
 open CnLaw.Semantics.Constitution.GeneralPrinciple (divisionOutline establishSpecialRegion)
@@ -249,17 +240,53 @@ private def other59 : ObjectId := ⟨"other"⟩
   query event59 person59 (.object establishSpecialRegion.region)
     (fun _ _ _ _ _ _ => .established) == (false,.established)
 
-#guard minoritySeats.model.expected.standard ==
-  (.duty,.universal,EthnicRelations.protectionAndRelations.minority,⟨"cn.constitution.art59.seats"⟩,
-    composition.deputy)
+
+private def minorityValid (frame : SourcePredicateFrame) : Bool :=
+  frame.modality? == some .duty && frame.predicate == some minoritySeats.representation &&
+  frame.membersAt? .obj == some [minoritySeats.deputy] &&
+  (match frame.quantifiedArguments? with
+   | some [binder] => binder.role == .nsubj && binder.domain.value == some minoritySeats.minority &&
+       binder.quantifier.value == .universal
+   | _ => false) &&
+  (match frame.quantityBindings? with
+   | some [criterion] => criterion.role == .obj && criterion.owner.value == some minoritySeats.seats &&
+       criterion.criterion.value == minoritySeats.appropriate &&
+       criterion.criterion.declaration == ``minoritySeats.appropriate
+   | _ => false)
+#guard minorityValid minoritySeats.frame
+-- No numerical amount supplies the absent authorized qualitative finding.
+example (sample : QuantitySample) :
+    CnLaw.Semantics.ComparisonConditions.assessQuantity (some minoritySeats.appropriate) sample none =
+      FactStatus.undetermined := by
+  simp [minoritySeats.appropriate, CnLaw.Semantics.ComparisonConditions.assessQuantity,
+    CnLaw.Semantics.ComparisonConditions.QuantityCriterion.unit,
+    CnLaw.Semantics.ComparisonConditions.QuantityCriterion.basis,
+    CnLaw.Semantics.ComparisonConditions.reportedQuantity]
+#guard
+  let tree := minoritySeats.syntax
+  let changed : ClauseTree ReviewTypeBinding := tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``minoritySeats.appropriate then node.withDependency .advmod else node
+  changed.components.map (·.text) == tree.components.map (·.text) &&
+    !(changed.predicateFrameFor? ``minoritySeats.frame).any minorityValid
 private def sample59 : QuantitySample :=
-  ⟨1,.count,Congress.minoritySeatCriterion.expected.basis,"group-a"⟩
-#guard minoritySeats.assessment "group-a" sample59 none == .undetermined
-#guard minoritySeats.assessment "group-b" sample59 (some ⟨sample59,.established⟩) == .undetermined
-#guard minoritySeats.assessment "group-a" sample59 (some ⟨{sample59 with amount := 2},.established⟩) ==
-  .undetermined
-#guard [FactStatus.established,.negated,.undetermined].all fun status =>
-  minoritySeats.assessment "group-a" sample59 (some ⟨sample59,status⟩) == status
+  ⟨1,.count,minoritySeats.appropriate.basis,"group-a"⟩
+private def case59 (complete : Bool) (membership : FactStatus)
+    (finding : Option CnLaw.Semantics.ComparisonConditions.QuantityFinding) : QuantifiedQuantityCase :=
+  { candidates := ["group-a"], complete := complete,
+    membership := fun binder _ => if binder.domain.value == some minoritySeats.minority then membership else .undetermined,
+    observe := fun criterion _ => if criterion.owner.value == some minoritySeats.seats then
+      some ⟨sample59,finding⟩ else none }
+#guard editions59.all fun e =>
+  (minoritySeats.frame.queryAt e).any fun q =>
+    (q.evaluate SourceNodeCase.selected).toOption.any (fun result => minorityValid result.model.expected) &&
+    q.evaluate (case59 true .established none) == .ok .undetermined &&
+    q.evaluate (case59 true .established (some ⟨sample59,.established⟩)) == .ok .established &&
+    q.evaluate (case59 false .established (some ⟨sample59,.established⟩)) == .ok .undetermined &&
+    q.evaluate (case59 true .undetermined (some ⟨sample59,.negated⟩)) == .ok .undetermined &&
+    q.evaluate (case59 true .established (some ⟨{sample59 with amount := 2},.established⟩)) == .ok .undetermined &&
+    q.evaluate { case59 true .established (some ⟨sample59,.established⟩) with candidates := ["group-a","group-b"] } ==
+      .ok .undetermined
 #guard presiding.model.expected.procedure ==
   (.object npcscOrgId,⟨"cn.constitution.art59.presideDeputyElection"⟩,.object npcOrgId,composition.deputy,
     ⟨"cn.constitution.art59.election"⟩)

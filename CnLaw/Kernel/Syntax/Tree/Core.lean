@@ -1,5 +1,6 @@
 import CnLaw.Kernel.Syntax.Reference.Terminology
 import CnLaw.Kernel.Normative.Effect
+import CnLaw.Kernel.Quantitative.QuantityCriteria
 import Linglib.Semantics.ArgumentStructure.EntailmentProfile.ThetaRole
 
 namespace CnLaw.Syntax
@@ -45,6 +46,7 @@ not an ObjectId or a grammatical role; the source binding carries the
 actual typed value without relying on a declaration's spelling. -/
 inductive SourceAtomicMeaning where
   | quantifier (value : ScopeQuantifier)
+  | quantity (value : CnLaw.Semantics.ComparisonConditions.QuantityCriterion)
   | relationalEffect (kind : CnLaw.NKind) (distribution : Option ScopeQuantifier)
   | modality (value : CnLaw.NKind)
   | ascription (value : CnLaw.NormativeAscription)
@@ -323,6 +325,9 @@ class SourceAtomicValue (Payload : Type) where
 
 instance : SourceAtomicValue ScopeQuantifier where
   meaning := .quantifier
+
+instance : SourceAtomicValue CnLaw.Semantics.ComparisonConditions.QuantityCriterion where
+  meaning := .quantity
 
 instance : SourceAtomicValue RelationalNormEffect where
   meaning effect := .relationalEffect effect.kind effect.distribution

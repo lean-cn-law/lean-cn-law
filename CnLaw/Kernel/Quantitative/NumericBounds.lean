@@ -22,7 +22,9 @@ Equal identifiers are an explicit test assumption, not a conclusion of parsing. 
   value : Nat
   unit : Unit
   basis : Basis
-  deriving Repr
+  deriving DecidableEq, Repr
+
+instance : BEq Bound := ⟨fun a b => decide (a = b)⟩
 
 @[legal_auxiliary "纯数值比较，既不决定法定单位也不认定事实"] def Bound.holds (b : Bound) (x : Nat) : Bool :=
   b.op.test x b.value

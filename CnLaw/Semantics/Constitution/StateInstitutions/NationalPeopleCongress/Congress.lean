@@ -112,29 +112,6 @@ Group 由调用者表示需要考察的少数民族群体；全称要求每个�
   assumptions := ["模型仅消费逐群组的适当性认定，不以最低一席代替该认定。"]
   externalFacts := ["群组及其人口资格、实际席位、适当性认定和配套法的适用日期。"]
 
-/-- 公共数量机制只核对人数、单位和口径，并消费针对该人数的外部认定。
-本条不由最低一席推出适当，也不在这里自行给“适当”确定统一人数。 -/
-@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def minoritySeatCriterion : CnLaw.LegalModel (QuantityCriterion (Option CnLaw.Semantics.ComparisonConditions.QuantityFinding)) :=
-  ⟨minorityRepresentationReading,
-    .qualitative .count ⟨"本民族全国人大代表名额", "按本条适用解释核定的代表人数"⟩ reportedQuantity⟩
-
-@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def minoritySeatAssessment (sample : QuantitySample)
-    (finding : Option CnLaw.Semantics.ComparisonConditions.QuantityFinding) : FactStatus :=
-  assessQuantity (some minoritySeatCriterion.expected) sample finding
-
-@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def minoritySeatAssessmentBinding :
-    CnLaw.LegalModel (QuantitySample → Option CnLaw.Semantics.ComparisonConditions.QuantityFinding → FactStatus) :=
-  ⟨minorityRepresentationReading,minoritySeatAssessment⟩
-
-/-- 无认定时，不论给出多少席位都不能自动推出适当；有数值不等于有解释依据。 -/
-example (sample : QuantitySample) : minoritySeatAssessment sample none = .undetermined := by
-  by_cases h : sample.unit = minoritySeatCriterion.expected.unit ∧
-      sample.basis = minoritySeatCriterion.expected.basis
-  all_goals
-    dsimp only [minoritySeatAssessment,minoritySeatCriterion,assessQuantity,
-      QuantityCriterion.unit,QuantityCriterion.basis,reportedQuantity] at *
-    simp [h]
-
 /-- 用单一抽象群组检查本条认定接口，不预设现实群组名册或适当名额。 -/
 @[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def minorityRepresentationBinding : CnLaw.LegalModel (FactStatus → Prop) :=
   ⟨minorityRepresentationReading, fun assessment => minorityRepresentationSupported (fun _ : _root_.Unit => assessment)⟩

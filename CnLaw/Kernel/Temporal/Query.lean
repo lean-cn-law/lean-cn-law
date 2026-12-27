@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Source.EditionBindings
+import CnLaw.Kernel.Logic.Quantifier
 
 /-! Generic temporal classification and clause-query combinators. -/
 namespace CnLaw.LegalModel
@@ -234,21 +235,6 @@ def ObjectClassificationQuery.agreesWithRecordedRoleAt [DecidableEq Identity]
   window.inForceAt query.clock query.instant ∧ interpretation.judgesObjectAt query answer ∧
     Facts.uniqueVerifiedValueAt recorded query.classification.sourceValid
       (query.object, subject) property query.instant = some answer
-
-/-- AI: A scoped object quantifier. The domain is a resolved predicate,
-not missing evidence. Its body can bind another, possibly dependent, domain. -/
-inductive ScopeQuantifier where
-  | universal
-  | existential
-  deriving DecidableEq
-
-/-- AI: Universal quantification guards the body; existential quantification
-requires a witness satisfying both the domain and the body. -/
-def ScopeQuantifier.holds (quantifier : ScopeQuantifier) {α : Type u}
-    (domain body : α → Prop) : Prop :=
-  match quantifier with
-  | .universal => ∀ subject, domain subject → body subject
-  | .existential => ∃ subject, domain subject ∧ body subject
 
 /-- Quantify over the effective instants of the supplied source window. -/
 def holdsDuring {Instant : Type} (window : TemporalValidity.ProvisionWindow)

@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Syntax.Query.SourceQueries
+import CnLaw.Kernel.Syntax.Query.Quantifiers
 
 /-! Observation of legal effects and reusable structured action relations. -/
 namespace CnLaw.Syntax
