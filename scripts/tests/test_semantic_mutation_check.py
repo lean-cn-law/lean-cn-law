@@ -1635,6 +1635,56 @@ theorem more (a b : Nat) :
                                 text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_fact_edits_keep_projected_operands_intact(self) -> None:
+        for lhs, op, rhs in [
+            ("(id x).not", "or", "y"),
+            ("(x, y).1", "and", "y"),
+            ("(y, (x, z)).2.1", "or", "y"),
+            ("(pack x).status", "or", "y"),
+            ("(pack x).status.not", "and", "y"),
+            ("x", "and", "(x, y).2"),
+            ("x", "or", "(z, (y, z)).2.1.not"),
+            ("(id x).not", "and", "(y, z).1"),
+        ]:
+            with self.subTest(lhs=lhs, op=op, rhs=rhs):
+                expression = f"{lhs}.{op} {rhs}"
+                before = "def rule (x y z : FactStatus) : FactStatus := ("
+                after = ").not\n"
+                src = before + expression + after
+                swap, neutral = ("or", ".established") if op == "and" else ("and", ".negated")
+                expected = [
+                    f"(match ({expression}) with | v@.negated => v | .undetermined => .negated | v => v)",
+                    f"{lhs}.{op} {neutral}" if rhs == "y" else lhs,
+                    rhs,
+                    f"{lhs}.{swap} {rhs}",
+                ]
+                _, edits = smc.generate_mutants_for_source(src, "Demo.lean", include_extended=True)
+                self.assertCountEqual(
+                    [smc.apply_mutant(src, m) for m in edits if m.sub_operator.startswith(f"fact_{op}_")],
+                    [before + replacement + after for replacement in expected],
+                )
+
+    def test_projection_boundaries_in_prefix_and_shorthand_forms(self) -> None:
+        before = "def rule (p q : FactStatus × FactStatus) : FactStatus := "
+        expr = "CnLaw.Organization.FactStatus.and (p).2 (q).1.not"
+        src = before + expr
+        _, edits = smc.generate_mutants_for_source(src, "Demo.lean", include_extended=True)
+        self.assertCountEqual([smc.apply_mutant(src, m) for m in edits], [
+            before + "(p).2", before + "(q).1.not", before + expr.replace(".and", ".or"),
+            before + f"(match ({expr}) with | v@.negated => v | .undetermined => .negated | v => v)",
+        ])
+        for text, lhs, rhs in [
+            ("(p) .negated.or x next", ".negated", "x"),
+            ("(p)/- gap -/.negated.or x.field next", ".negated", "x.field"),
+            ("prev (p).2.1.or /- ) -/\n (q).1.not next", "(p).2.1", "(q).1.not"),
+        ]:
+            masked = smc.mask_lean_source(text)
+            dot = masked.index(".or")
+            start = smc._parse_dotted_expr_backward(masked, dot, 0)
+            end = smc._parse_dotted_expr_forward(masked, dot + 3, len(masked))
+            self.assertEqual(text[start:dot], lhs)
+            self.assertEqual(text[masked.index(rhs, dot):end], rhs)
+
     def test_prefix_and_dot_notation_produce_one_mutant_per_edit(self) -> None:
         for op, swap in [("and", "or"), ("or", "and")]:
             for form in ("FactStatus.{} a b", "CnLaw.Organization.FactStatus.{} a b", "a.{} b"):
