@@ -1147,15 +1147,41 @@ end CompleteSourceFixture
         complete = """[⟨⟨⟨.registered "complete_fixture","v1",(.ordinary 1),"1.2"⟩,
                          "（二）完整示例；"⟩,["1"],[[1,2]]⟩]"""
         kwargs = dict(strict_validity=True, structures=structures, complete_sources=complete)
+
+        def summaries(result):
+            return [line for line in result.stdout.splitlines() if line.startswith("STANDALONE SOURCES ")]
+
+        full = f"STANDALONE SOURCES COMPLETE {MODULE}: "
+        review = f"STANDALONE SOURCES REVIEW {MODULE}: "
         good = self.audit(fixture, **kwargs)
         self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
+        self.assertEqual(summaries(good), [full + "complete=1 excerpt=0 mismatch=0 unavailable=0"])
         excerpt = fixture.replace("完整示例；", "完整示例")
         bad = self.audit(excerpt, **kwargs)
         self.assertNotEqual(bad.returncode, 0)
         self.assertIn("standalone legal_source must quote the complete", bad.stdout)
+        self.assertEqual(summaries(bad), [review + "complete=0 excerpt=1 mismatch=0 unavailable=0"])
         missing = self.audit(excerpt, strict_validity=True, structures=structures, complete_sources="[]")
         self.assertEqual(missing.returncode, 0, missing.stdout + missing.stderr)
         self.assertIn("completeness not verified", missing.stdout)
+        self.assertEqual(summaries(missing), [review + "complete=0 excerpt=0 mismatch=0 unavailable=1"])
+        self.assertIn('article "1", path "1.2"', missing.stdout)
+        self.assertIn(f"ARCHITECTURE PASS {MODULE}: 0 issue(s)", missing.stdout)
+
+        # Reuse one anchor for three declarations. Evidence for an item does not
+        # verify its parent paragraph, even when the words occur in that item.
+        paragraph = fixture.replace("def cited", "def paragraph").replace('"1.2"', '"1"').replace("（二）", "")
+        mixed = (fixture + excerpt.replace("def cited", "def shortQuote")
+                 + fixture.replace("def cited", "def different").replace("完整示例", "不同示例")
+                 + paragraph)
+        result = self.audit(mixed, **kwargs)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(summaries(result), [review + "complete=1 excerpt=1 mismatch=1 unavailable=1"])
+        self.assertIn('article "1", path "1"', result.stdout)
+        for name in ("shortQuote", "different"):
+            self.assertIn(f"ERROR CompleteSourceFixture.{name}: standalone legal_source must quote", result.stdout)
+        self.assertIn(f"ARCHITECTURE REVIEW {MODULE}: 2 issue(s)", result.stdout)
+
         inline = """
 namespace CompleteSourceFixture
 @[legal_model] def cited : LegalModel Nat :=
@@ -1166,9 +1192,11 @@ end CompleteSourceFixture
         accepted = self.audit(inline, **kwargs)
         self.assertEqual(accepted.returncode, 0, accepted.stdout + accepted.stderr)
         self.assertIn("verified source excerpt", accepted.stdout)
+        self.assertEqual(summaries(accepted), [])
         wrong_inline = self.audit(inline.replace("完整示例", "错误示例"), **kwargs)
         self.assertEqual(wrong_inline.returncode, 0, wrong_inline.stdout + wrong_inline.stderr)
         self.assertIn("quotation differs", wrong_inline.stdout)
+        self.assertEqual(summaries(wrong_inline), [])
 
     def test_source_projection_is_not_a_normative_model_dependency(self):
         fixture = """
