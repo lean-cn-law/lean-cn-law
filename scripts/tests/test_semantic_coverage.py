@@ -359,6 +359,63 @@ theorem sample : let p := absence; p → delivery := fun _ => True.intro
             with self.assertRaises(ValueError):
                 sc.witness_article_advisories(Path(tmp), [path.name])
 
+    def load_real_fixture(self):
+        fixture_path = Path(__file__).resolve().parent / "fixtures" / "witness_article_discovery.json"
+        return json.loads(fixture_path.read_text(encoding="utf-8"))
+
+    def run_pure_fixture(self, rows, discovery):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "contract.json"
+            path.write_text(json.dumps(rows), encoding="utf-8")
+            with patch.object(sc, "_witness_discovery", return_value=discovery) as query, \
+                    patch("subprocess.run", side_effect=AssertionError("fixture test must not spawn subprocess")) as run_mock:
+                result = sc.witness_article_advisories(Path(tmp), ["contract.json"])
+            query.assert_called_once_with(Path(tmp), sorted({r["module"] for r in rows if r["module"].startswith("CnLaw.Semantics.")}))
+            run_mock.assert_not_called()
+            return result
+
+    def test_real_discovery_fixture_matches_recorded_live_result_without_lake(self):
+        fixture = self.load_real_fixture()
+        discovery = fixture["discovery"]
+        scope_rows = [it for it in discovery if it["kind"] in ("scope", "value")]
+        self.assertTrue(any(isinstance(it["article"], int) for it in scope_rows))
+        self.assertTrue(any(isinstance(it.get("suffix"), int) and it["suffix"] != 0 for it in scope_rows))
+        for it in scope_rows:
+            self.assertIsInstance(it["article"], (int, str))
+            self.assertIsInstance(it["suffix"], int)
+            self.assertIn(".", it["declaration"])
+            for name in it["models"]:
+                self.assertIn(".", name)
+        expected = fixture["expected"]
+        result = self.run_pure_fixture(fixture["rows"], discovery)
+        self.assertEqual((result[0], result[1], result[2]), (expected["checked"], expected["unresolved"], expected["warnings"]))
+        self.assertGreater(result[0], 0)
+        self.assertGreaterEqual(result[1], 1)
+        self.assertTrue(any("37_1" in w for w in result[2]))
+
+    def test_real_fixture_detects_short_name_format_mismatch(self):
+        fixture = self.load_real_fixture()
+        baseline = self.run_pure_fixture(fixture["rows"], fixture["discovery"])
+        self.assertGreater(baseline[0], 0)
+
+        short_models = []
+        for item in fixture["discovery"]:
+            copied = json.loads(json.dumps(item, ensure_ascii=False))
+            if copied.get("kind") in ("scope", "value"):
+                copied["declaration"] = copied["declaration"].split(".")[-1]
+                copied["models"] = [name.split(".")[-1] for name in copied.get("models", [])]
+            short_models.append(copied)
+        self.assertEqual(self.run_pure_fixture(fixture["rows"], short_models), (0, len(fixture["rows"]), []))
+
+    def test_real_fixture_numeric_suffix_composition_is_required(self):
+        fixture = self.load_real_fixture()
+        suffix_clean_rows = [r for r in fixture["rows"] if "_" in r["article"] and self.run_pure_fixture([r], fixture["discovery"]) == (1, 0, [])]
+        self.assertTrue(suffix_clean_rows)
+        for row in suffix_clean_rows:
+            stripped = dict(row, article=row["article"].split("_")[0])
+            checked, unresolved, warnings = self.run_pure_fixture([stripped], fixture["discovery"])
+            self.assertEqual((checked, unresolved, len(warnings)), (1, 0, 1))
+
 
 if __name__ == "__main__":
     unittest.main()

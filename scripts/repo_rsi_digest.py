@@ -3747,6 +3747,31 @@ def _is_cleared_duplicate_comment(body: str) -> bool:
     return "当前没有检测到" in body or "暂未能确认" in body
 
 
+def _bot_duplicate_markers(comments: Sequence[Any]) -> list[dict[str, Any]]:
+    markers: list[dict[str, Any]] = []
+    for comment in comments:
+        if not isinstance(comment, dict):
+            continue
+        login = str((comment.get("user") or {}).get("login") or "")
+        if login.endswith("[bot]") and str(comment.get("body") or "").startswith(DUPLICATE_COMMENT_MARKER):
+            markers.append(comment)
+    return markers
+
+
+def _delete_extra_duplicate_comments(
+    repo: str,
+    number: int,
+    extras: Sequence[dict[str, Any]],
+    token: str,
+) -> None:
+    for comment in extras:
+        cid = comment.get("id")
+        if not isinstance(cid, int):
+            continue
+        _gh_request("DELETE", f"{API_BASE}/repos/{repo}/issues/comments/{cid}", token)
+        print(f"Deleted duplicate duplicate-work comment {cid} on #{number}")
+
+
 def sync_duplicate_comment(
     repo: str,
     number: int,
@@ -3763,16 +3788,8 @@ def sync_duplicate_comment(
     is_sweep_complete = complete if sweep_complete is None else sweep_complete
     trunc_set = {int(n) for n in truncated_prs if type(n) is int and n > 0}
     url = f"{API_BASE}/repos/{repo}/issues/{number}/comments?per_page=100"
-    comments = _gh_paginate(url, token)
-    existing: dict[str, Any] | None = None
-    for comment in comments:
-        if not isinstance(comment, dict):
-            continue
-        login = str((comment.get("user") or {}).get("login") or "")
-        body = str(comment.get("body") or "")
-        if login.endswith("[bot]") and body.startswith(DUPLICATE_COMMENT_MARKER):
-            existing = comment
-            break
+    markers = _bot_duplicate_markers(_gh_paginate(url, token))
+    existing: dict[str, Any] | None = markers[0] if markers else None
     if not matches and existing is None:
         return "unchanged"
     body = render_duplicate_comment(
@@ -3801,6 +3818,8 @@ def sync_duplicate_comment(
     if existing is not None:
         comment_id = existing.get("id")
         if str(existing.get("body") or "") == body or not isinstance(comment_id, int):
+            if not dry_run and isinstance(comment_id, int) and len(markers) > 1:
+                _delete_extra_duplicate_comments(repo, number, markers[1:], token)
             return "unchanged"
     if source_pr is not None and not dry_run:
         # Manual and event jobs can overlap. Recheck after both the sweep and
@@ -3814,6 +3833,20 @@ def sync_duplicate_comment(
         if dry_run:
             print(f"[dry-run] Would post duplicate-work warning on #{number}")
             return "dry-run"
+        # Another writer (e.g. a per-PR event run in a different concurrency group)
+        # may have posted the marker after our first listing; reuse it instead of POST.
+        recheck_markers = _bot_duplicate_markers(_gh_paginate(url, token))
+        if recheck_markers and isinstance(recheck_markers[0].get("id"), int):
+            canonical = recheck_markers[0]
+            if str(canonical.get("body") or "") != body:
+                _gh_request(
+                    "PATCH", f"{API_BASE}/repos/{repo}/issues/comments/{canonical['id']}", token, {"body": body}
+                )
+                _delete_extra_duplicate_comments(repo, number, recheck_markers[1:], token)
+                print(f"Updated concurrent duplicate-work comment on #{number}")
+                return "updated"
+            _delete_extra_duplicate_comments(repo, number, recheck_markers[1:], token)
+            return "unchanged"
         _gh_request(
             "POST", f"{API_BASE}/repos/{repo}/issues/{number}/comments", token, {"body": body}
         )
@@ -3826,6 +3859,9 @@ def sync_duplicate_comment(
     _gh_request(
         "PATCH", f"{API_BASE}/repos/{repo}/issues/comments/{comment_id}", token, {"body": body}
     )
+    # Remove extras only after the canonical marker comment is up to date, so a failed
+    # PATCH never leaves the PR without a warning comment.
+    _delete_extra_duplicate_comments(repo, number, markers[1:], token)
     print(f"Updated duplicate-work comment on #{number}")
     return "updated"
 
@@ -4372,6 +4408,8 @@ _AUDIT_V2_STATUS = re.compile(
 _AUDIT_SLASH_BLOCK = re.compile(
     r"^[/／|｜ \t\u3000\x00]*(?:\*\*|__)?(?:BLOCK|FAIL|CHANGES_REQUIRED|阻塞)(?:\*\*|__)?(?![A-Za-z0-9])"
 )
+# An unspaced PASS/FAIL pair enumerates pass-or-fail outcomes rather than asserting a failure.
+_AUDIT_PASS_FAIL_ENUM = re.compile(r"(?<![A-Za-z0-9])PASS/FAIL(?![A-Za-z0-9])")
 _AUDIT_SLASH_UNVERIFIED = re.compile(
     r"^[/／|｜ \t\u3000\x00]*(?:\*\*|__)?(?:UNVERIFIED|未核实)(?:\*\*|__)?(?![A-Za-z0-9])"
 )
@@ -4546,16 +4584,17 @@ def _bullet_objection(text: str) -> str | None:
     status = _V2_STATUS_MAP[ms.group(1)] if ms else None
     lead = (ms.group(2) or "").lstrip(" \t\u3000\x00") if ms else ""
     slash = status == "PASS" and lead[:1] in {"/", "／", "|", "｜"}
-    if status == "BLOCK" or _AUDIT_CONFLICT.search(text) or (slash and _AUDIT_SLASH_BLOCK.match(lead)):
+    scan_text = _AUDIT_PASS_FAIL_ENUM.sub("STATUS", text)
+    if status == "BLOCK" or _AUDIT_CONFLICT.search(scan_text) or (slash and _AUDIT_SLASH_BLOCK.match(lead)):
         return "BLOCK"
     unverified = bool(
-        status == "UNVERIFIED" or _AUDIT_UNVERIFIED.search(text)
+        status == "UNVERIFIED" or _AUDIT_UNVERIFIED.search(scan_text)
         or (slash and _AUDIT_SLASH_UNVERIFIED.match(lead))
     )
     # Search only the gap since the last token, even in a long list.
     start = 0
-    for match in _AUDIT_ZH_STATUS.finditer(text):
-        clause = _AUDIT_ZH_CLAUSE_BREAK.split(text[start:match.start()])[-1]
+    for match in _AUDIT_ZH_STATUS.finditer(scan_text):
+        clause = _AUDIT_ZH_CLAUSE_BREAK.split(scan_text[start:match.start()])[-1]
         prefix = re.sub(r"[\s*_]+", "", clause)
         start = match.end()
         denial = _AUDIT_ZH_DENIAL.search(prefix)

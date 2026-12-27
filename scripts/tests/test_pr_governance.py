@@ -2446,6 +2446,150 @@ class DuplicatesBackfillTests(unittest.TestCase):
                 self.assertEqual(ctx.exception.code, 2)
 
 
+class DuplicateCommentSyncDedupTests(unittest.TestCase):
+    def setUp(self):
+        self.matches = {8: {"statutes": ["海商法"], "files": ["scripts/a.py"]}}
+        self.expected_body = pg.render_duplicate_comment(self.matches)
+        self.source_pr = {
+            "number": 7, "state": "open", "draft": False, "title": "test",
+            "head": {"sha": "a" * 40, "ref": "feat/test"},
+            "base": {"sha": "b" * 40, "ref": "main"}, "changed_files": 2,
+        }
+
+    def make_env(self, initial=None, live_pr=None, on_paginate=None, on_post=None):
+        store = {c["id"]: dict(c) for c in (initial or [])}
+        state = {"next_id": 1000, "page_calls": 0, "calls": []}
+
+        def fake_paginate(url, token, **kwargs):
+            state["page_calls"] += 1
+            if on_paginate is not None:
+                on_paginate(store, state["page_calls"])
+            return [json.loads(json.dumps(store[k])) for k in sorted(store)]
+
+        def fake_request(method, url, token, payload=None):
+            state["calls"].append((method, url, payload))
+            if method == "GET" and "/pulls/" in url:
+                pr = live_pr if live_pr is not None else self.source_pr
+                return json.loads(json.dumps(pr)), {}
+            if method == "POST" and url.endswith("/issues/7/comments"):
+                if on_post is not None:
+                    on_post(store)
+                state["next_id"] += 1
+                cid = state["next_id"]
+                store[cid] = {"id": cid, "user": {"login": "github-actions[bot]"}, "body": payload["body"]}
+                return dict(store[cid]), {}
+            if method == "PATCH" and "/issues/comments/" in url:
+                cid = int(url.rsplit("/", 1)[1])
+                store[cid]["body"] = payload["body"]
+                return dict(store[cid]), {}
+            if method == "DELETE" and "/issues/comments/" in url:
+                cid = int(url.rsplit("/", 1)[1])
+                store.pop(cid, None)
+                return None, {}
+            raise AssertionError(f"unexpected request {method} {url}")
+
+        return store, state, fake_paginate, fake_request
+
+    def markers_in(self, store):
+        return [
+            c for c in store.values()
+            if str(c["user"]["login"]).endswith("[bot]") and str(c["body"]).startswith(pg.DUPLICATE_COMMENT_MARKER)
+        ]
+
+    def test_concurrent_post_between_listings_is_reused_not_duplicated(self):
+        concurrent = {
+            "id": 555, "user": {"login": "github-actions[bot]"},
+            "body": pg.DUPLICATE_COMMENT_MARKER + "\nconcurrent stale",
+        }
+
+        def on_paginate(store, n):
+            if n == 2 and not self.markers_in(store):
+                store[555] = dict(concurrent)
+
+        store, state, paginate, request = self.make_env(on_paginate=on_paginate)
+        with patch.object(pg, "_gh_paginate", side_effect=paginate), \
+                patch.object(pg, "_gh_request", side_effect=request):
+            result = pg.sync_duplicate_comment(
+                "o/r", 7, self.matches, "token", source_pr=self.source_pr,
+            )
+        self.assertEqual(result, "updated")
+        markers = self.markers_in(store)
+        self.assertEqual(len(markers), 1)
+        self.assertEqual(markers[0]["id"], 555)
+        self.assertEqual(markers[0]["body"], self.expected_body)
+        methods = [c[0] for c in state["calls"] if c[0] != "GET"]
+        self.assertEqual(methods, ["PATCH"])
+
+    def test_preexisting_duplicates_converge_and_are_idempotent(self):
+        initial = [
+            DuplicateCommentTests.bot_comment(pg.DUPLICATE_COMMENT_MARKER + "\nstale 10", comment_id=10),
+            DuplicateCommentTests.bot_comment(pg.DUPLICATE_COMMENT_MARKER + "\nstale 11", comment_id=11),
+            DuplicateCommentTests.bot_comment(pg.DUPLICATE_COMMENT_MARKER + "\nhuman copy", comment_id=12, login="alice"),
+            DuplicateCommentTests.bot_comment("unrelated bot", comment_id=13),
+        ]
+        store, state, paginate, request = self.make_env(initial=initial)
+        with patch.object(pg, "_gh_paginate", side_effect=paginate), \
+                patch.object(pg, "_gh_request", side_effect=request):
+            r1 = pg.sync_duplicate_comment("o/r", 7, self.matches, "token")
+            calls_after_1 = list(state["calls"])
+            r2 = pg.sync_duplicate_comment("o/r", 7, self.matches, "token")
+        self.assertEqual((r1, r2), ("updated", "unchanged"))
+        self.assertEqual(len(calls_after_1), 2)  # 1 PATCH + 1 DELETE, human/other-bot untouched
+        self.assertEqual(state["calls"], calls_after_1)  # second run made zero writes
+        self.assertEqual(len(self.markers_in(store)), 1)
+        self.assertEqual(store[10]["body"], self.expected_body)
+        self.assertEqual(store[12]["body"], pg.DUPLICATE_COMMENT_MARKER + "\nhuman copy")
+        self.assertNotIn(11, store)
+        self.assertIn(12, store)
+        self.assertIn(13, store)
+
+    def test_clean_duplicates_on_unchanged_canonical_and_respect_dry_run_and_holds(self):
+        body = pg.render_duplicate_comment(self.matches)
+        initial = [
+            DuplicateCommentTests.bot_comment(body, comment_id=20),
+            DuplicateCommentTests.bot_comment(body, comment_id=21),
+        ]
+        store, state, paginate, request = self.make_env(initial=initial)
+        with patch.object(pg, "_gh_paginate", side_effect=paginate), \
+                patch.object(pg, "_gh_request", side_effect=request):
+            self.assertEqual(pg.sync_duplicate_comment("o/r", 7, self.matches, "token", dry_run=True), "unchanged")
+            self.assertEqual(state["calls"], [])
+            self.assertEqual(pg.sync_duplicate_comment("o/r", 7, self.matches, "token"), "unchanged")
+        self.assertEqual(len(self.markers_in(store)), 1)
+        self.assertEqual(store[20]["body"], body)
+        self.assertEqual([c[0] for c in state["calls"]], ["DELETE"])
+
+        # Incomplete-sweep hold must stay strictly zero-write even with duplicates present.
+        store2, state2, paginate2, request2 = self.make_env(initial=initial)
+        with patch.object(pg, "_gh_paginate", side_effect=paginate2), \
+                patch.object(pg, "_gh_request", side_effect=request2):
+            res = pg.sync_duplicate_comment("o/r", 7, {}, "token", complete=False, source_pr=self.source_pr)
+        self.assertEqual(res, "unchanged")
+        self.assertEqual(state2["calls"], [])
+        self.assertEqual(len(self.markers_in(store2)), 2)
+
+    def test_double_post_race_converges_to_single_marker_on_next_sync(self):
+        # Simulate both writers having already POSTed (two concurrent POSTs landed).
+        store, state, paginate, request = self.make_env()
+
+        def on_post(st):
+            if not self.markers_in(st):
+                # Another runner's POST lands just after ours in the store.
+                st[901] = DuplicateCommentTests.bot_comment(
+                    pg.render_duplicate_comment({9: {"statutes": ["证券法"], "files": []}}), comment_id=901,
+                )
+
+        store, state, paginate, request = self.make_env(on_post=on_post)
+        with patch.object(pg, "_gh_paginate", side_effect=paginate), \
+                patch.object(pg, "_gh_request", side_effect=request):
+            r1 = pg.sync_duplicate_comment("o/r", 7, self.matches, "token")
+            self.assertGreaterEqual(len(self.markers_in(store)), 1)
+            r2 = pg.sync_duplicate_comment("o/r", 7, self.matches, "token")
+        self.assertIn(r1, ("created", "updated"))
+        self.assertIn(r2, ("unchanged", "updated"))
+        self.assertEqual(len(self.markers_in(store)), 1)
+
+
 class PrGovernanceWorkflowSecurityTests(unittest.TestCase):
     def setUp(self):
         self.path = ROOT / ".github" / "workflows" / "pr-governance.yml"
