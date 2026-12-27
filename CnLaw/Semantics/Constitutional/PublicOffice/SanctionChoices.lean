@@ -92,6 +92,21 @@ open CnLaw CnLaw.Organization
      ⟨made, made.and (.ofBool (immediate.expected.contains g)), released,
       released.and (.ofBool (noReturn.expected.contains g))⟩⟩
 
+/-- 处分决定作出即生效，开除触发解约，其余处分按期限、悔改和再犯情况核解除，降级撤职解除后不恢复原待遇。 -/
+theorem effects_status (g : Grade) (made : FactStatus) (m : Nat) (repent again : FactStatus) :
+    effects.expected g made m repent again =
+      let due := match g with
+        | .warning => decide (6 ≤ m)
+        | .demerit => decide (12 ≤ m)
+        | .major => decide (18 ≤ m)
+        | .downgrade | .removal => decide (24 ≤ m)
+        | .expulsion => false
+      let release := FactStatus.all [made, .ofBool due, repent, again.not]
+      ⟨made, if g = .expulsion then made else .negated, release,
+        if g = .downgrade ∨ g = .removal then release else .negated⟩ := by
+  cases g <;> simp [effects, periods, immediate, noReturn, FactStatus.all,
+    FactStatus.and_established, FactStatus.and_negated, List.any_cons, FactStatus.ofBool]
+
 theorem release_iff (g : Grade) (made repent again : FactStatus) (m : Nat) :
     (effects.expected g made m repent again).released = .established ↔
       made = .established ∧ repent = .established ∧ again = .negated ∧
@@ -186,6 +201,16 @@ theorem release_without_restoration (g : Grade) (m : Nat)
    fun drawn coerced educated laterRepentance =>
      (drawn.or coerced).and (educated.and laterRepentance)⟩
 
+/-- 被裹挟或胁迫参与者须经批评教育且事后确有悔改表现才满足宽处条件。 -/
+theorem participation_status (drawn coerced educated repent : FactStatus) :
+    participation.expected drawn coerced educated repent =
+      if drawn = .negated ∧ coerced = .negated ∨ educated = .negated ∨ repent = .negated
+      then .negated
+      else if (drawn = .established ∨ coerced = .established) ∧
+          educated = .established ∧ repent = .established then .established
+      else .undetermined := by
+  cases drawn <;> cases coerced <;> cases educated <;> cases repent <;> decide
+
 theorem ground_iff (f : Ground → FactStatus) :
     leniency.expected f = .established ↔ ∃ g, f g = .established := by
   have step (a b : FactStatus) : a.or b = .established ↔ a = .established ∨ b = .established :=
@@ -272,6 +297,16 @@ example : minorRelief.expected .established (fun _ => .undetermined) = .undeterm
      ⟨deprived.or (intentional.or long), ordinary,
       ordinary.and (special.and (moreSuitable.and approved))⟩⟩
 
+/-- 分别核对开除、过失犯罪一般开除和经批准可例外处理的条件，零月刑期保留待核。 -/
+theorem sentence_status (k : Sentence) (m : Nat) (intent deprived special suitable approved : FactStatus) :
+    sentenceRule.expected k m intent deprived special suitable approved =
+      let over := if k ≠ .fixedTerm then FactStatus.negated
+        else if m = 0 then .undetermined else .ofBool (decide (36 < m))
+      let ordinary := intent.not.and over.not
+      ⟨.any [deprived, intent, over], ordinary, .all [ordinary, special, suitable, approved]⟩ := by
+  cases k <;> simp [sentenceRule, shortKinds, FactStatus.all, FactStatus.any,
+    FactStatus.and_established, FactStatus.or_negated, FactStatus.ofBool]
+
 @[legal_model] def otherMandatory : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := ⟨⟨.registered "cn_02_046", "2020-06-20", 14, "1"⟩,
         "公职人员犯罪，有下列情形之一的，予以开除："⟩
@@ -285,6 +320,15 @@ example : minorRelief.expected .established (fun _ => .undetermined) = .undeterm
      scopeNote := "单核三种刑种之外的第一款依据，输入第三项也包括并处。"
      externalFacts := ["故意、较重刑罚、剥夺政治权利。"] },
    fun intentional higher deprived => (intentional.and higher).or deprived⟩
+
+/-- 故意犯罪判处更重刑罚或被剥夺政治权利均能独立触发开除。 -/
+theorem other_mandatory_status (intent higher deprived : FactStatus) :
+    otherMandatory.expected intent higher deprived =
+      if deprived = .established ∨ (intent = .established ∧ higher = .established)
+      then .established
+      else if deprived = .negated ∧ (intent = .negated ∨ higher = .negated)
+      then .negated else .undetermined := by
+  cases intent <;> cases higher <;> cases deprived <;> decide
 
 theorem intentional_or_deprived (k : Sentence) (n : Nat) (i d s r a : FactStatus)
     (h : i = .established ∨ d = .established) :
@@ -354,6 +398,13 @@ example : otherMandatory.expected .undetermined .negated .established = .establi
        ((FactStatus.ofBool (decide (outcome = .fineAlone))).or minor)
      (trigger.and adverse.not, trigger.and adverse)⟩
 
+/-- 单处罚金无需另证情节轻微，另两种处理须核轻微程度，再依不良影响区分撤职和开除。 -/
+theorem minor_crime_status (d : Disposition) (minor adverse : FactStatus) :
+    minorCrime.expected d minor adverse =
+      if d = .fineAlone then (adverse.not, adverse)
+      else (minor.and adverse.not, minor.and adverse) := by
+  cases d <;> cases minor <;> cases adverse <;> decide
+
 theorem adverse_switch (o : Disposition) (m a : FactStatus) :
     ((minorCrime.expected o m a).1 = .established ↔
       (o = .fineAlone ∨ m = .established) ∧ a = .negated) ∧
@@ -408,6 +459,12 @@ example : minorCrime.expected .nonProsecution .established .undetermined =
          (duplicateBar.expected same prior).not)
      else .undetermined⟩
 
+/-- 四种失去领导职务的情形均须另核违法事实和同一行为重复处分禁令。 -/
+theorem parallel_status (leader violation : FactStatus) (loss : LeadershipLoss) (same prior : FactStatus) :
+    parallel.expected leader violation loss same prior =
+      if leader = .established then violation.and (same.and prior).not else .undetermined := by
+  cases loss <;> simp [parallel, losses, duplicateBar, FactStatus.ofBool, FactStatus.established_and]
+
 theorem duplicate_iff (s p : FactStatus) :
     duplicateBar.expected s p = .established ↔ s = .established ∧ p = .established :=
   FactStatus.and_eq_established_iff s p
@@ -457,6 +514,13 @@ theorem office_loss_not_discipline (l : LeadershipLoss) (p : FactStatus) :
      if manages = .established then violation.and (.ofBool (grassroots.expected.contains g))
      else .undetermined⟩
 
+/-- 管理身份确定后仅警告、记过和记大过随违法事实取值。 -/
+theorem grassroots_status (manages violation : FactStatus) (g : Grade) :
+    grassrootsChoice.expected manages violation g =
+      if manages ≠ .established then .undetermined
+      else if g = .warning ∨ g = .demerit ∨ g = .major then violation else .negated := by
+  cases manages <;> cases g <;> cases violation <;> decide
+
 /-- 第23条第二款排除转用前款的四类任职。 -/
 @[legal_model, legal_non_action] inductive Post where
   | civil | comparable | institution | enterprise
@@ -492,6 +556,24 @@ theorem office_loss_not_discipline (l : LeadershipLoss) (p : FactStatus) :
      else if itemSix.or (itemTwo.and absent) = .established then
        (violation.and (.ofBool (sixth.expected.contains g)), violation.and serious)
      else (.undetermined, .undetermined)⟩
+
+/-- 第六项直接适用，第二项须排除四类任职，身份重叠待核，处分和严重情节处理分开判断。 -/
+theorem special_choice_status (six two : FactStatus) (holds : Post → FactStatus)
+    (violation serious : FactStatus) (g : Grade) :
+    specialChoice.expected six two holds violation serious g =
+      if (six = .established ∧ two ≠ .established) ∨
+          (six ≠ .established ∧ two = .established ∧
+           holds .civil = .negated ∧ holds .comparable = .negated ∧
+           holds .institution = .negated ∧ holds .enterprise = .negated) then
+        (if g = .warning ∨ g = .demerit ∨ g = .major then violation else .negated,
+         violation.and serious)
+      else (.undetermined, .undetermined) := by
+  have grades : violation.and (.ofBool (sixth.expected.contains g)) =
+      if g = .warning ∨ g = .demerit ∨ g = .major then violation else .negated := by
+    cases g <;> cases violation <;> decide
+  simp [specialChoice, posts, FactStatus.all, FactStatus.or_eq_established_iff,
+    FactStatus.and_eq_established_iff, FactStatus.not_eq_established_iff]
+  grind
 
 theorem grassroots_limits (g : Grade) (v : FactStatus) :
     grassrootsChoice.expected .established v g = .established ↔

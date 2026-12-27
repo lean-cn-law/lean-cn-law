@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 
 /-!
@@ -29,7 +30,7 @@ open CnLaw CnLaw.Organization
 无被否定而有未定则未定，不把未定当作不成立。 -/
 @[legal_model] def taxpayerStatus :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_05_058", "2021-09-01", 1, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_05_058", "2020-08-11", .ordinary 1, "1"⟩,
         "在中华人民共和国境内转移土地、房屋权属，承受的单位和个人为契税的纳税人，应当依照本法规定缴纳契税。"⟩
      methods := [.literal]
      conclusion := "纳税人须同时满足在境内转移土地房屋权属、属于本法规定的转移行为且为承受方。"
@@ -66,13 +67,13 @@ theorem taxpayer_negated_of_recipient_negated (a b : FactStatus) :
 当作不征税；排除情形已成立时恒不征税。 -/
 @[legal_model] def taxableTransfer :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_05_058", "2021-09-01", 2, "1"⟩,
-        "本法所称转移土地、房屋权属，是指下列行为："⟩
+  ⟨{ source := ⟨⟨.registered "cn_05_058", "2020-08-11", .ordinary 2, "1"⟩,
+        "本法所称转移土地、房屋权属，是指下列行为：\n（一）土地使用权出让；\n（二）土地使用权转让，包括出售、赠与、互换；\n（三）房屋买卖、赠与、互换。"⟩
      supporting :=
-       [⟨⟨⟨.registered "cn_05_058", "2021-09-01", 2, "2"⟩,
+       [⟨⟨⟨.registered "cn_05_058", "2020-08-11", .ordinary 2, "2"⟩,
           "前款第二项土地使用权转让，不包括土地承包经营权和土地经营权的转移。"⟩,
          .relatedProvision, "土地承包经营权和土地经营权的转移不属于土地使用权转让。"⟩,
-        ⟨⟨⟨.registered "cn_05_058", "2021-09-01", 2, "3"⟩,
+        ⟨⟨⟨.registered "cn_05_058", "2020-08-11", .ordinary 2, "3"⟩,
           "以作价投资（入股）、偿还债务、划转、奖励等方式转移土地、房屋权属的，应当依照本法规定征收契税。"⟩,
          .relatedProvision, "作价投资入股、偿还债务、划转、奖励等方式转移权属应当征收契税。"⟩]
      methods := [.literal]
@@ -115,7 +116,7 @@ theorem taxableTransfer_undetermined_propagates :
 @[legal_model] def rateProcedure :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus →
       RateProcedureResult) :=
-  ⟨{ source := ⟨⟨.registered "cn_05_058", "2021-09-01", 3, "2"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_05_058", "2020-08-11", .ordinary 3, "2"⟩,
         "契税的具体适用税率，由省、自治区、直辖市人民政府在前款规定的税率幅度内提出，报同级人民代表大会常务委员会决定，并报全国人民代表大会常务委员会和国务院备案。"⟩
      methods := [.literal]
      conclusion := "具体适用税率经省级人民政府提出、同级人大常委会决定后确定，并须报全国人大常委会和国务院备案。"
@@ -158,7 +159,7 @@ theorem rateProcedure_undetermined_propagates :
 已成立而一要件未定时地位未定，任一要件被否定时恒不成立。 -/
 @[legal_model] def differentialRate :
     LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_05_058", "2021-09-01", 3, "3"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_05_058", "2020-08-11", .ordinary 3, "3"⟩,
         "省、自治区、直辖市可以依照前款规定的程序对不同主体、不同地区、不同类型的住房的权属转移确定差别税率。"⟩
      methods := [.literal]
      conclusion := "差别税率须依照第3条第2款程序，并针对不同主体、不同地区或者不同类型的住房权属转移确定。"
@@ -197,7 +198,7 @@ theorem differentialRate_undetermined_propagates :
 @[legal_model] def councilRelief :
     LegalModel (FactStatus → FactStatus → FactStatus →
       CouncilReliefResult) :=
-  ⟨{ source := ⟨⟨.registered "cn_05_058", "2021-09-01", 6, "2"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_05_058", "2020-08-11", .ordinary 6, "2"⟩,
         "根据国民经济和社会发展的需要，国务院对居民住房需求保障、企业改制重组、灾后重建等情形可以规定免征或者减征契税，报全国人民代表大会常务委员会备案。"⟩
      methods := [.literal]
      conclusion := "国务院根据国民经济和社会发展的需要可以规定其他免征或者减征情形；已作出的此类规定须报全国人大常委会备案。"
@@ -233,8 +234,8 @@ theorem councilRelief_uncertain_report :
 时，地位才未定。 -/
 @[legal_model] def provincialRelief :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_05_058", "2021-09-01", 7, "1"⟩,
-        "省、自治区、直辖市可以决定对下列情形免征或者减征契税：（一）因土地、房屋被县级以上人民政府征收、征用，重新承受土地、房屋权属；（二）因不可抗力灭失住房，重新承受住房权属。"⟩
+  ⟨{ source := ⟨⟨.registered "cn_05_058", "2020-08-11", .ordinary 7, "1"⟩,
+        "省、自治区、直辖市可以决定对下列情形免征或者减征契税：\n（一）因土地、房屋被县级以上人民政府征收、征用，重新承受土地、房屋权属；\n（二）因不可抗力灭失住房，重新承受住房权属。"⟩
      methods := [.literal]
      conclusion := "两类情形之一符合且省级已决定免征或者减征的，才取得本款免减征地位。"
      scopeNote := "免征与减征的具体选择按省级具体办法另核；情形符合本身不推出已免减征；未定只在可能影响结果时传播，一情形与决定均已成立时另一情形未定不影响成立。"
@@ -282,7 +283,7 @@ theorem provincialRelief_established_despite_undetermined_other :
 @[legal_model] def provincialProcedure :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus →
       ProvincialProcedureResult) :=
-  ⟨{ source := ⟨⟨.registered "cn_05_058", "2021-09-01", 7, "2"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_05_058", "2020-08-11", .ordinary 7, "2"⟩,
         "前款规定的免征或者减征契税的具体办法，由省、自治区、直辖市人民政府提出，报同级人民代表大会常务委员会决定，并报全国人民代表大会常务委员会和国务院备案。"⟩
      methods := [.literal]
      conclusion := "省级免减征具体办法经省级人民政府提出、同级人大常委会决定后确定，并须报全国人大常委会和国务院备案。"
@@ -319,7 +320,7 @@ theorem provincialProcedure_filingGap_iff
 （分），否则不给出补缴金额。 -/
 @[legal_model] def clawback :
     LegalModel (FactStatus → FactStatus → Nat → FactStatus × Option Nat) :=
-  ⟨{ source := ⟨⟨.registered "cn_05_058", "2021-09-01", 8, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_05_058", "2020-08-11", .ordinary 8, "1"⟩,
         "纳税人改变有关土地、房屋的用途，或者有其他不再属于本法第六条规定的免征、减征契税情形的，应当缴纳已经免征、减征的税款。"⟩
      methods := [.literal]
      conclusion := "纳税人改变有关土地、房屋的用途，或者有其他不再属于本法第六条规定的免征、减征契税情形的，应当缴纳已经免征、减征的税款。"
@@ -565,5 +566,243 @@ example : clawback.expected .undetermined .established 800 =
     (.established, some 800) := rfl
 example : clawback.expected .undetermined .undetermined 800 =
     (.undetermined, none) := rfl
+
+/-! ## 逐条机器核验投影（第1、2、3(2–3)、6(2)、7、8条） -/
+
+@[legal_model, legal_non_action] inductive DeedTaxScopeNormClause where
+  | art1p1TaxpayerDuty
+  | art2p1Lead
+  | art2p1Item1LandGrant
+  | art2p1Item2LandTransfer
+  | art2p1Item3HouseTransfer
+  | art2p2RuralLandExcluded
+  | art2p3DeemedTransferTaxable
+  | art3p2RateProcedure
+  | art3p3DifferentialRate
+  | art6p2CouncilReliefPower
+  | art6p2NpcFilingGap
+  | art7p1ProvincialReliefLead
+  | art7p1Item1Expropriation
+  | art7p1Item2ForceMajeure
+  | art7p2ProvincialProcedure
+  | art8p1ClawbackDuty
+  deriving DecidableEq, Repr
+
+@[legal_model] def art1p1Model : LegalModel (List DeedTaxScopeNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_058", "2020-08-11"⟩ (.ordinary 1) "1"
+    "在中华人民共和国境内转移土地、房屋权属，承受的单位和个人为契税的纳税人，应当依照本法规定缴纳契税。").literalModel
+    "第1条确立境内转移土地、房屋权属承受方的契税纳税义务。"
+    "仅核对第1条第1款。"
+    [.art1p1TaxpayerDuty]
+
+@[legal_model] def art1p1Mapping : LegalModel.EnumerationMapping art1p1Model :=
+  art1p1Model.mapSingleExplicit
+    "在中华人民共和国境内转移土地、房屋权属，承受的单位和个人为契税的纳税人，应当依照本法规定缴纳契税"
+    [.art1p1TaxpayerDuty]
+
+@[norm_projection] def art1p1Projection : LegalModel.EnumerationProjection art1p1Model :=
+  art1p1Mapping.statement .duty "承受土地、房屋权属的单位和个人"
+    (decode := art1p1Mapping.decodeExact
+      "缴纳契税"
+      "在中华人民共和国境内转移土地、房屋权属，承受的单位和个人为契税的纳税人，应当依照本法规定缴纳契税")
+    (prerequisites := ["在中华人民共和国境内转移土地、房屋权属", "承受土地、房屋权属"])
+    (territorialScope := some "中华人民共和国境内")
+
+-- 第2条第1款：上游 `i_1[0]` 仅引用冒号前统领句（截断第（一）至（三）项原文），仅投影统领句并保留三项逐字映射。
+@[legal_model] def art2p1LeadModel : LegalModel (List DeedTaxScopeNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_058", "2020-08-11"⟩ (.ordinary 2) "1"
+    "本法所称转移土地、房屋权属，是指下列行为：").literalModel
+    "第2条第1款统领句界定转移土地、房屋权属的范围。"
+    "仅核对第2条第1款上游截断后的统领句记录。"
+    [.art2p1Lead]
+
+@[legal_model] def art2p1LeadMapping : LegalModel.EnumerationMapping art2p1LeadModel :=
+  art2p1LeadModel.mapSingleExplicit "本法所称转移土地、房屋权属，是指下列行为：" [.art2p1Lead]
+
+@[norm_projection] def art2p1LeadProjection : LegalModel.EnumerationProjection art2p1LeadModel :=
+  art2p1LeadMapping.statement .composition "转移土地、房屋权属"
+    (decode := art2p1LeadMapping.decodeExact
+      "是指土地使用权出让、土地使用权转让（包括出售、赠与、互换）、房屋买卖、赠与、互换"
+      "本法所称转移土地、房屋权属，是指下列行为：")
+    (territorialScope := some "本法")
+
+@[legal_model] def art2p1FullItemsModel : LegalModel (List DeedTaxScopeNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_058", "2020-08-11"⟩ (.ordinary 2) "1"
+    "本法所称转移土地、房屋权属，是指下列行为：\n（一）土地使用权出让；\n（二）土地使用权转让，包括出售、赠与、互换；\n（三）房屋买卖、赠与、互换。").literalModel
+    "第2条第1款统领句与三项列举逐字映射。"
+    "保留三项列举原文映射，不伪造未提取的分项投影。"
+    [.art2p1Lead, .art2p1Item1LandGrant, .art2p1Item2LandTransfer, .art2p1Item3HouseTransfer]
+
+@[legal_model] def art2p1FullItemsMapping : LegalModel.EnumerationMapping art2p1FullItemsModel :=
+  art2p1FullItemsModel.mapAtoms
+    [ ("本法所称转移土地、房屋权属，是指下列行为：", .art2p1Lead)
+    , ("（一）土地使用权出让；", .art2p1Item1LandGrant)
+    , ("（二）土地使用权转让，包括出售、赠与、互换；", .art2p1Item2LandTransfer)
+    , ("（三）房屋买卖、赠与、互换。", .art2p1Item3HouseTransfer) ]
+
+@[legal_model] def art2p2Model : LegalModel (List DeedTaxScopeNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_058", "2020-08-11"⟩ (.ordinary 2) "2"
+    "前款第二项土地使用权转让，不包括土地承包经营权和土地经营权的转移。").literalModel
+    "第2条第2款排除土地承包经营权与土地经营权转移。"
+    "仅核对第2条第2款。"
+    [.art2p2RuralLandExcluded]
+
+@[legal_model] def art2p2Mapping : LegalModel.EnumerationMapping art2p2Model :=
+  art2p2Model.mapSingleExplicit
+    "前款第二项土地使用权转让，不包括土地承包经营权和土地经营权的转移"
+    [.art2p2RuralLandExcluded]
+
+@[norm_projection] def art2p2Projection : LegalModel.EnumerationProjection art2p2Model :=
+  art2p2Mapping.statement .exemption "土地使用权转让"
+    (decode := art2p2Mapping.decodeExact
+      "不包括土地承包经营权和土地经营权的转移"
+      "前款第二项土地使用权转让，不包括土地承包经营权和土地经营权的转移")
+    (prerequisites := ["前款第二项土地使用权转让"])
+    (exceptions := ["土地承包经营权和土地经营权的转移"])
+
+-- 第2条第3款：上游 `i_3[0]` 将无主语被动句“应当依照本法规定征收契税”归为“转移土地、房屋权属的单位和个人”的“征收契税”义务，
+-- 既混淆税务机关征税职责与纳税人纳税义务，亦未区分第1条“承受”方，故保留逐字映射而不建立 `@[norm_projection]`。
+@[legal_model] def art2p3VerbatimModel : LegalModel (List DeedTaxScopeNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_058", "2020-08-11"⟩ (.ordinary 2) "3"
+    "以作价投资（入股）、偿还债务、划转、奖励等方式转移土地、房屋权属的，应当依照本法规定征收契税。").literalModel
+    "第2条第3款作价投资等方式转移权属征税逐字映射（不背书上游主体错配记录）。"
+    "上游 `S058.i_3[0]` 将“征收契税”义务归于转移方单位和个人，存在主谓与纳税人归属偏差，故保持未投影。"
+    [.art2p3DeemedTransferTaxable]
+
+@[legal_model] def art2p3VerbatimMapping : LegalModel.EnumerationMapping art2p3VerbatimModel :=
+  art2p3VerbatimModel.mapSingleExplicit
+    "以作价投资（入股）、偿还债务、划转、奖励等方式转移土地、房屋权属的，应当依照本法规定征收契税"
+    [.art2p3DeemedTransferTaxable]
+
+@[legal_model] def art3p2Model : LegalModel (List DeedTaxScopeNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_058", "2020-08-11"⟩ (.ordinary 3) "2"
+    "契税的具体适用税率，由省、自治区、直辖市人民政府在前款规定的税率幅度内提出，报同级人民代表大会常务委员会决定，并报全国人民代表大会常务委员会和国务院备案。").literalModel
+    "第3条第2款规定契税具体适用税率的提出、决定与备案程序。"
+    "仅核对第3条第2款。"
+    [.art3p2RateProcedure]
+
+@[legal_model] def art3p2Mapping : LegalModel.EnumerationMapping art3p2Model :=
+  art3p2Model.mapSingleExplicit
+    "契税的具体适用税率，由省、自治区、直辖市人民政府在前款规定的税率幅度内提出，报同级人民代表大会常务委员会决定，并报全国人民代表大会常务委员会和国务院备案"
+    [.art3p2RateProcedure]
+
+@[norm_projection] def art3p2Projection : LegalModel.EnumerationProjection art3p2Model :=
+  art3p2Mapping.statement .procedure "省、自治区、直辖市人民政府"
+    (decode := art3p2Mapping.decodeExact
+      "在税率幅度内提出具体适用税率，报同级人民代表大会常务委员会决定，并报全国人民代表大会常务委员会和国务院备案"
+      "契税的具体适用税率，由省、自治区、直辖市人民政府在前款规定的税率幅度内提出，报同级人民代表大会常务委员会决定，并报全国人民代表大会常务委员会和国务院备案")
+    (prerequisites := ["在前款规定的税率幅度内"])
+
+@[legal_model] def art3p3Model : LegalModel (List DeedTaxScopeNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_058", "2020-08-11"⟩ (.ordinary 3) "3"
+    "省、自治区、直辖市可以依照前款规定的程序对不同主体、不同地区、不同类型的住房的权属转移确定差别税率。").literalModel
+    "第3条第3款授权省级依照法定程序确定住房权属转移差别税率。"
+    "仅核对第3条第3款。"
+    [.art3p3DifferentialRate]
+
+@[legal_model] def art3p3Mapping : LegalModel.EnumerationMapping art3p3Model :=
+  art3p3Model.mapSingleExplicit
+    "省、自治区、直辖市可以依照前款规定的程序对不同主体、不同地区、不同类型的住房的权属转移确定差别税率"
+    [.art3p3DifferentialRate]
+
+@[norm_projection] def art3p3Projection : LegalModel.EnumerationProjection art3p3Model :=
+  art3p3Mapping.statement .authority "省、自治区、直辖市"
+    (decode := art3p3Mapping.decodeExact
+      "对不同主体、不同地区、不同类型的住房的权属转移确定差别税率"
+      "省、自治区、直辖市可以依照前款规定的程序对不同主体、不同地区、不同类型的住房的权属转移确定差别税率")
+    (prerequisites := ["依照前款规定的程序"])
+
+-- 第6条第2款：上游 `i_11[0]` 结构化字段省略了“报全国人民代表大会常务委员会备案”强制报备义务，
+-- 故将投影收窄至已提取的国务院减免税授权分句，并将全国人大常委会备案分句留在未投影的逐字映射中以保持省略可见。
+@[legal_model] def art6p2PowerModel : LegalModel (List DeedTaxScopeNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_058", "2020-08-11"⟩ (.ordinary 6) "2"
+    "根据国民经济和社会发展的需要，国务院对居民住房需求保障、企业改制重组、灾后重建等情形可以规定免征或者减征契税，报全国人民代表大会常务委员会备案。").literalModel
+    "第6条第2款前半句授权国务院规定免征或者减征契税。"
+    "仅对上游结构化字段已覆盖的国务院减免税授权分句建立投影。"
+    [.art6p2CouncilReliefPower]
+
+@[legal_model] def art6p2PowerMapping : LegalModel.EnumerationMapping art6p2PowerModel :=
+  art6p2PowerModel.mapSingleExplicit
+    "根据国民经济和社会发展的需要，国务院对居民住房需求保障、企业改制重组、灾后重建等情形可以规定免征或者减征契税"
+    [.art6p2CouncilReliefPower]
+
+@[norm_projection] def art6p2PowerProjection : LegalModel.EnumerationProjection art6p2PowerModel :=
+  art6p2PowerMapping.statement .authority "国务院"
+    (decode := art6p2PowerMapping.decodeExact
+      "规定免征或者减征契税"
+      "根据国民经济和社会发展的需要，国务院对居民住房需求保障、企业改制重组、灾后重建等情形可以规定免征或者减征契税")
+    (prerequisites := ["根据国民经济和社会发展的需要", "居民住房需求保障、企业改制重组、灾后重建等情形"])
+
+@[legal_model] def art6p2NpcFilingGapModel : LegalModel (List DeedTaxScopeNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_058", "2020-08-11"⟩ (.ordinary 6) "2"
+    "根据国民经济和社会发展的需要，国务院对居民住房需求保障、企业改制重组、灾后重建等情形可以规定免征或者减征契税，报全国人民代表大会常务委员会备案。").literalModel
+    "第6条第2款“报全国人民代表大会常务委员会备案”未投影逐字映射。"
+    "保持上游结构化字段遗漏的全国人大常委会备案义务可见。"
+    [.art6p2NpcFilingGap]
+
+@[legal_model] def art6p2NpcFilingGapMapping : LegalModel.EnumerationMapping art6p2NpcFilingGapModel :=
+  art6p2NpcFilingGapModel.mapSingleExplicit "报全国人民代表大会常务委员会备案" [.art6p2NpcFilingGap]
+
+@[legal_model] def art7p1Model : LegalModel (List DeedTaxScopeNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_058", "2020-08-11"⟩ (.ordinary 7) "1"
+    "省、自治区、直辖市可以决定对下列情形免征或者减征契税：\n（一）因土地、房屋被县级以上人民政府征收、征用，重新承受土地、房屋权属；\n（二）因不可抗力灭失住房，重新承受住房权属。").literalModel
+    "第7条第1款授权省、自治区、直辖市对两类情形决定免征或者减征契税。"
+    "通过 `joinPrintedLines := true` 核对上游合并换行的第7条第1款记录。"
+    [.art7p1ProvincialReliefLead, .art7p1Item1Expropriation, .art7p1Item2ForceMajeure]
+
+@[legal_model] def art7p1Mapping : LegalModel.EnumerationMapping art7p1Model :=
+  art7p1Model.mapAtoms
+    [ ("省、自治区、直辖市可以决定对下列情形免征或者减征契税：", .art7p1ProvincialReliefLead)
+    , ("（一）因土地、房屋被县级以上人民政府征收、征用，重新承受土地、房屋权属；", .art7p1Item1Expropriation)
+    , ("（二）因不可抗力灭失住房，重新承受住房权属。", .art7p1Item2ForceMajeure) ]
+
+@[norm_projection] def art7p1Projection : LegalModel.EnumerationProjection art7p1Model :=
+  art7p1Mapping.statement .authority "省、自治区、直辖市"
+    (decode := fun text =>
+      if text == "决定免征或者减征契税" then
+        some [.art7p1ProvincialReliefLead, .art7p1Item1Expropriation, .art7p1Item2ForceMajeure]
+      else none)
+    (prerequisites :=
+      [ "因土地、房屋被县级以上人民政府征收、征用，重新承受土地、房屋权属"
+      , "因不可抗力灭失住房，重新承受住房权属" ])
+    (joinPrintedLines := true)
+
+@[legal_model] def art7p2Model : LegalModel (List DeedTaxScopeNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_058", "2020-08-11"⟩ (.ordinary 7) "2"
+    "前款规定的免征或者减征契税的具体办法，由省、自治区、直辖市人民政府提出，报同级人民代表大会常务委员会决定，并报全国人民代表大会常务委员会和国务院备案。").literalModel
+    "第7条第2款规定省级免征或者减征契税具体办法的提出、决定与备案程序。"
+    "仅核对第7条第2款。"
+    [.art7p2ProvincialProcedure]
+
+@[legal_model] def art7p2Mapping : LegalModel.EnumerationMapping art7p2Model :=
+  art7p2Model.mapSingleExplicit
+    "前款规定的免征或者减征契税的具体办法，由省、自治区、直辖市人民政府提出，报同级人民代表大会常务委员会决定，并报全国人民代表大会常务委员会和国务院备案"
+    [.art7p2ProvincialProcedure]
+
+@[norm_projection] def art7p2Projection : LegalModel.EnumerationProjection art7p2Model :=
+  art7p2Mapping.statement .procedure "省、自治区、直辖市人民政府"
+    (decode := art7p2Mapping.decodeExact
+      "提出免征或者减征契税的具体办法，报同级人民代表大会常务委员会决定，并报全国人民代表大会常务委员会和国务院备案"
+      "前款规定的免征或者减征契税的具体办法，由省、自治区、直辖市人民政府提出，报同级人民代表大会常务委员会决定，并报全国人民代表大会常务委员会和国务院备案")
+    (prerequisites := ["前款规定的免征或者减征契税的具体办法"])
+
+@[legal_model] def art8p1Model : LegalModel (List DeedTaxScopeNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_058", "2020-08-11"⟩ (.ordinary 8) "1"
+    "纳税人改变有关土地、房屋的用途，或者有其他不再属于本法第六条规定的免征、减征契税情形的，应当缴纳已经免征、减征的税款。").literalModel
+    "第8条规定改变用途或不再符合第6条免减征情形时的补税义务。"
+    "仅核对第8条第1款。"
+    [.art8p1ClawbackDuty]
+
+@[legal_model] def art8p1Mapping : LegalModel.EnumerationMapping art8p1Model :=
+  art8p1Model.mapSingleExplicit
+    "纳税人改变有关土地、房屋的用途，或者有其他不再属于本法第六条规定的免征、减征契税情形的，应当缴纳已经免征、减征的税款"
+    [.art8p1ClawbackDuty]
+
+@[norm_projection] def art8p1Projection : LegalModel.EnumerationProjection art8p1Model :=
+  art8p1Mapping.statement .duty "纳税人"
+    (decode := art8p1Mapping.decodeExact
+      "缴纳已经免征、减征的税款"
+      "纳税人改变有关土地、房屋的用途，或者有其他不再属于本法第六条规定的免征、减征契税情形的，应当缴纳已经免征、减征的税款")
+    (prerequisites := ["改变有关土地、房屋的用途", "或者有其他不再属于本法第六条规定的免征、减征契税情形"])
 
 end CnLaw.Semantics.Economic.Taxation.DeedTaxScopeAndRelief

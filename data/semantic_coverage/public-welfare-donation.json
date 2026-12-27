@@ -45,6 +45,18 @@
     "law_id": "cn_06_014",
     "article": "12",
     "module": "CnLaw.Semantics.Social.PublicWelfareDonation.AcceptanceAndUse",
+    "theorem": "CnLaw.Semantics.PublicWelfareDonation.agreement_discretion_status"
+  },
+  {
+    "law_id": "cn_06_014",
+    "article": "12",
+    "module": "CnLaw.Semantics.Social.PublicWelfareDonation.AcceptanceAndUse",
+    "theorem": "CnLaw.Semantics.PublicWelfareDonation.agreement_discretion_iff"
+  },
+  {
+    "law_id": "cn_06_014",
+    "article": "12",
+    "module": "CnLaw.Semantics.Social.PublicWelfareDonation.AcceptanceAndUse",
     "theorem": "CnLaw.Semantics.PublicWelfareDonation.performance_iff"
   },
   {
@@ -94,6 +106,18 @@
     "article": "15",
     "module": "CnLaw.Semantics.Social.PublicWelfareDonation.AcceptanceAndUse",
     "theorem": "CnLaw.Semantics.PublicWelfareDonation.entry_without_license_duty"
+  },
+  {
+    "law_id": "cn_06_014",
+    "article": "15",
+    "module": "CnLaw.Semantics.Social.PublicWelfareDonation.AcceptanceAndUse",
+    "theorem": "CnLaw.Semantics.PublicWelfareDonation.overseas_chinese_assistance_iff"
+  },
+  {
+    "law_id": "cn_06_014",
+    "article": "15",
+    "module": "CnLaw.Semantics.Social.PublicWelfareDonation.AcceptanceAndUse",
+    "theorem": "CnLaw.Semantics.PublicWelfareDonation.overseas_chinese_county_boundary"
   },
   {
     "law_id": "cn_06_014",

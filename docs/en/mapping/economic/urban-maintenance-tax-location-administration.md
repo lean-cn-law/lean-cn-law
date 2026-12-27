@@ -1,6 +1,6 @@
 ## Urban maintenance and construction tax: taxpayer location, tax-base method delegation, collection and liability
 
-Urban Maintenance and Construction Tax Law of the People's Republic of China · cn_05_057 · effective 2021-09-01 · checked 2026-12-18
+Urban Maintenance and Construction Tax Law of the People's Republic of China · cn_05_057 · edition 2020-08-11 (effective 2021-09-01) · checked 2026-12-26
 
 Module `CnLaw.Semantics.Economic.Taxation.MaintenanceTaxLocationAndAdministration` · namespace `CnLaw.Semantics.Economic.Taxation.MaintenanceTaxLocationAndAdministration`
 

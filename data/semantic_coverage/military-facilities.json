@@ -43,6 +43,12 @@
   },
   {
     "law_id": "cn_04_016",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.MilitaryFacilities.ProtectionAndApprovals",
+    "theorem": "CnLaw.Semantics.Administrative.MilitaryFacilities.zone_activity_permitted_status"
+  },
+  {
+    "law_id": "cn_04_016",
     "article": "19",
     "module": "CnLaw.Semantics.Administrative.MilitaryFacilities.ProtectionAndApprovals",
     "theorem": "CnLaw.Semantics.Administrative.MilitaryFacilities.art11_art19_literal_vs_systematic_divergence"
@@ -208,6 +214,54 @@
     "article": "56",
     "module": "CnLaw.Semantics.Administrative.MilitaryFacilities.ProtectionAndApprovals",
     "theorem": "CnLaw.Semantics.Administrative.MilitaryFacilities.art56_direct_sanctions"
+  },
+  {
+    "law_id": "cn_04_016",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.MilitaryFacilities.HandlingAndCompensation",
+    "theorem": "CnLaw.Semantics.Administrative.MilitaryFacilities.HandlingAndCompensation.art66_coast_iff"
+  },
+  {
+    "law_id": "cn_04_016",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.MilitaryFacilities.HandlingAndCompensation",
+    "theorem": "CnLaw.Semantics.Administrative.MilitaryFacilities.HandlingAndCompensation.art66_department_iff"
+  },
+  {
+    "law_id": "cn_04_016",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.MilitaryFacilities.HandlingAndCompensation",
+    "theorem": "CnLaw.Semantics.Administrative.MilitaryFacilities.HandlingAndCompensation.art66_allocation"
+  },
+  {
+    "law_id": "cn_04_016",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.MilitaryFacilities.HandlingAndCompensation",
+    "theorem": "CnLaw.Semantics.Administrative.MilitaryFacilities.HandlingAndCompensation.art66_other_divergence_iff"
+  },
+  {
+    "law_id": "cn_04_016",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.MilitaryFacilities.HandlingAndCompensation",
+    "theorem": "CnLaw.Semantics.Administrative.MilitaryFacilities.HandlingAndCompensation.art66_independent_overlap"
+  },
+  {
+    "law_id": "cn_04_016",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.MilitaryFacilities.HandlingAndCompensation",
+    "theorem": "CnLaw.Semantics.Administrative.MilitaryFacilities.HandlingAndCompensation.art66_exclusion_iff"
+  },
+  {
+    "law_id": "cn_04_016",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.MilitaryFacilities.HandlingAndCompensation",
+    "theorem": "CnLaw.Semantics.Administrative.MilitaryFacilities.HandlingAndCompensation.art67_liability_iff"
+  },
+  {
+    "law_id": "cn_04_016",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.MilitaryFacilities.HandlingAndCompensation",
+    "theorem": "CnLaw.Semantics.Administrative.MilitaryFacilities.HandlingAndCompensation.art66_art67_pending_power"
   },
   {
     "law_id": "cn_04_016",
