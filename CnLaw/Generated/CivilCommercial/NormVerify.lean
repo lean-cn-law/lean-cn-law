@@ -23,6 +23,7 @@ import CnLaw.Semantics.CivilCommercial.Contracts.LeaseHazard
 import CnLaw.Semantics.CivilCommercial.Contracts.LoanExtension
 import CnLaw.Semantics.CivilCommercial.Contracts.LoanProvision
 import CnLaw.Semantics.CivilCommercial.Contracts.MandateLoss
+import CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod
 import CnLaw.Semantics.CivilCommercial.Contracts.PropertyFeeCollection
 import CnLaw.Semantics.CivilCommercial.Contracts.SaleTitleDefense
 import CnLaw.Semantics.CivilCommercial.Contracts.SampleSale
@@ -99,6 +100,14 @@ def NormSemanticsPilot.civilCode : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",295,0,"1","不动产权利人挖掘土地、建造建筑物、铺设管线以及安装设备等，不得危及相邻不动产的安全。"],"owners":["CnLaw.Semantics.CivilCommercial.Property.NeighboringLandDuties"],"spans":[[0,28],[29,41]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",296,0,"1","不动产权利人因用水、排水、通行、铺设管线等利用相邻不动产的，应当尽量避免对相邻的不动产权利人造成损害。"],"owners":["CnLaw.Semantics.CivilCommercial.Property.NeighboringLandDuties"],"spans":[[0,29],[30,50]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",574,0,"1","但是，债权人对债务人负有到期债务的，在债权人未履行债务或者提供担保之前，提存部门根据债务人的要求应当拒绝其领取提存物。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod"],"spans":[[0,58]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",574,0,"1","债权人可以随时领取提存物。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod"],"spans":[[0,12]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",574,0,"2","但是，债权人未履行对债务人的到期债务，或者债权人向提存部门书面表示放弃领取提存物权利的，债务人负担提存费用后有权取回提存物。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod"],"spans":[[0,61]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",574,0,"2","债权人领取提存物的权利，自提存之日起五年内不行使而消灭，提存物扣除提存费用后归国家所有。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod"],"spans":[[0,43]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",612,0,"1","出卖人就交付的标的物，负有保证第三人对该标的物不享有任何权利的义务，但是法律另有规定的除外。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.SaleTitleDefense"],"spans":[[0,10],[11,33],[34,45]],"unmappedClauses":[]}
 
@@ -867,6 +876,38 @@ end
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.MandateLoss.art929P1PaidClauses
     CnLaw.Semantics.MandateLoss.art929P1PaidProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod","key":["cn_03_001","2020-05-28",574,0,"2","债权人领取提存物的权利，自提存之日起五年内不行使而消灭，提存物扣除提存费用后归国家所有。","List CnLaw.Semantics.PerformanceDepositExactPeriod.Article574Clause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.PerformanceDepositExactPeriod.article574P2ExtinctionClauses
+    CnLaw.Semantics.PerformanceDepositExactPeriod.article574P2ExtinctionProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod","key":["cn_03_001","2020-05-28",574,0,"1","债权人可以随时领取提存物。","List CnLaw.Semantics.PerformanceDepositExactPeriod.Article574Clause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.PerformanceDepositExactPeriod.article574P1ClaimClauses
+    CnLaw.Semantics.PerformanceDepositExactPeriod.article574P1ClaimProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod","key":["cn_03_001","2020-05-28",574,0,"1","但是，债权人对债务人负有到期债务的，在债权人未履行债务或者提供担保之前，提存部门根据债务人的要求应当拒绝其领取提存物。","List CnLaw.Semantics.PerformanceDepositExactPeriod.Article574Clause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.PerformanceDepositExactPeriod.article574P1RefusalClauses
+    CnLaw.Semantics.PerformanceDepositExactPeriod.article574P1RefusalProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod","key":["cn_03_001","2020-05-28",574,0,"2","但是，债权人未履行对债务人的到期债务，或者债权人向提存部门书面表示放弃领取提存物权利的，债务人负担提存费用后有权取回提存物。","List CnLaw.Semantics.PerformanceDepositExactPeriod.Article574Clause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.PerformanceDepositExactPeriod.article574P2RetrievalClauses
+    CnLaw.Semantics.PerformanceDepositExactPeriod.article574P2RetrievalProjection
     NormSemanticsPilot.civilCode)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.PropertyDelegation","key":["cn_03_001","2020-05-28",942,0,"1","物业服务人应当按照约定和物业的使用性质，妥善维修、养护、清洁、绿化和经营管理物业服务区域内的业主共有部分，维护物业服务区域内的基本秩序，采取合理措施保护业主的人身、财产安全。","List CnLaw.Semantics.PropertyDelegation.PropertyServiceClause","enumeration"]}
