@@ -109,6 +109,26 @@ private def structureScale (count : Nat) : IO Unit := do
     unless (family.recordedFrom windows count).isEmpty do
       throw (IO.userError "unknown first edition selected a suffix")
     IO.println s!"suffix editions={count}, suffix_ms={suffixEnd-suffixStart}, retained={suffix.length}"
+    -- An additional category change precedes every change of the text.
+    -- It must identify a new shape without duplicating the children or
+    -- losing the independently selected source address.
+    let labelled := plan.withLabels domain
+      [RetainedPhraseLabelWindow.within domain (some (count / 8)) none
+        ⟨.lex .NOUN, .projection, some .appos⟩]
+    let labelStarted ← IO.monoMsNow
+    let labelPoint := (labelled (count / 8)).join
+    unless labelPoint.any (fun tree => textOf tree == "甲" &&
+        tree.value.cat.linguistic == some (.lex .NOUN) &&
+        tree.value.cat.dependency == some .appos) do
+      throw (IO.userError "native label-only point mismatch")
+    let labelPointEnd ← IO.monoMsNow
+    let labelReps := labelled.structuralSelections editions
+    unless labelReps.map Prod.fst == [0, count / 8, count / 4, count / 2, 3 * count / 4] &&
+        labelReps.filterMap (fun row => (row.2.realize ()).map textOf) == ["甲", "甲", "甲乙", "甲丙", "甲丙"] do
+      throw (IO.userError "native label-only structural grouping mismatch")
+    let labelsEnd ← IO.monoMsNow
+    IO.println s!"label editions={count}, point_ms={labelPointEnd-labelStarted}, grouped_ms={labelsEnd-labelPointEnd}, grouped_realizations={labelReps.length}"
+
   else throw (IO.userError "synthetic retaining window not verified")
 
 #eval structureScale 32

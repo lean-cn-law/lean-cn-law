@@ -37,14 +37,13 @@ formalized_article article36
     | VERB model beliefRule := religiousFreedom.freedoms  -- AI 层级原文：动词短语｜有宗教信仰自由
       | VERB "有" => model entitled : NKind := .right => { explanation := "公民具有信仰自由，不以有信仰为条件。" }
       | NOUN  -- AI 层级原文：名词短语｜宗教信仰自由
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜宗教信仰
+        | NOUN .adjunction use_term votingAndCandidacy.religiousBeliefTerm  -- AI 层级原文：名词短语·修饰｜宗教信仰
           | NOUN "宗教" =>
               model religion := votingAndCandidacy.religion =>
                 { explanation := "复用上一条的宗教限定，作为信仰自由的范围。" }
           | NOUN "信仰" =>
               model belief := votingAndCandidacy.religiousBelief =>
                 { explanation := "信仰是受保障的自由范围，不是公民资格。" }
-          , { formalization := fun node => use_term votingAndCandidacy.religiousBeliefTerm => node }
         | NOUN "自由" =>
             model freedoms : List ObjectId :=
               [⟨"cn.constitution.art36.freedomToBelieve"⟩,
@@ -74,21 +73,19 @@ formalized_article article36
       | DET "任何" =>
           model quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "逐一覆盖国家机关、社会团体和个人三类主体，不要求同一主体同时属于所有类别。" }
-      | NOUN  -- AI 层级原文：名词短语｜国家机关
+      | NOUN use_term complianceDuty.stateAuthorityTerm  -- AI 层级原文：名词短语｜国家机关
         | NOUN "国家" =>
             model organCountry := complianceDuty.organState =>
               { explanation := "区分国家机关和国家本身。" }
         | NOUN "机关" =>
             model stateOrgan := complianceDuty.stateOrgans =>
               { explanation := "名单中的国家机关类别，不是国家本身。" }
-        , { formalization := fun node => use_term complianceDuty.stateAuthorityTerm => node }
       | PUNCT "、"
-      | NOUN .conj  -- AI 层级原文：名词短语｜社会团体
+      | NOUN .conj use_term complianceDuty.socialAssociationsTerm  -- AI 层级原文：名词短语｜社会团体
         | NOUN "社会" =>
             model associationScope : ObjectId := ⟨"cn.constitution.art36.socialOrganizationScope"⟩ =>
               { explanation := "社会限定团体的种类。" }
         | NOUN "团体" => model socialGroup := complianceDuty.associations => { explanation := "名单中的社会团体类别。" }
-        , { formalization := fun node => use_term complianceDuty.socialAssociationsTerm => node }
       | CCONJ "和" =>
           model actorAlternative := FactStatus.or =>
             { explanation := "任何同时限定三类行为主体。", value := .term coercionAndDiscrimination.quantified }

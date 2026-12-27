@@ -10,6 +10,50 @@ def ClauseTree.withAuthoredSource (tree : ClauseTree Component) (article : Nat)
     let note := c.note.getD { description := "" }
     { c with note := some { note with sourceAddress := some (article, address) } }) tree
 
+/-- Edition-specific native metadata shares the same source children.
+An override changes only the linguistic category, attachment and dependency. -/
+structure RetainedPhraseLabel where
+  category : PhraseStructure.Cat
+  attachment : PhraseStructure.Tree.PhraseKind
+  dependency : Option UD.DepRel := none
+
+namespace RetainedPhraseLabel
+
+def apply (label : RetainedPhraseLabel) (tree : ClauseTree Component) : Option (ClauseTree Component) :=
+  match tree.value with
+  | .phrase cat _ =>
+    let kind := if label.category == .S then
+      some (if label.attachment == .adjunction then .modifier else .sentence)
+      else none
+    let metadata : ClauseCategory Component :=
+      { cat with
+        linguistic := some label.category
+        dependency := none
+        kind := kind }
+    let native : ClauseTree Component := RoseTree.node (.phrase metadata label.attachment) tree.children
+    let actual := label.dependency.map (native.withDependency ·) |>.getD native
+    let role : Option RetainedRoleSelection := do
+      let original ← ClauseTree.reviewPhraseKind tree.value false
+      let selected ← ClauseTree.reviewPhraseKind actual.value (actual.children.any (·.value.cat.dependency == some .conj))
+      return ⟨original, selected⟩
+    some (actual.annotate fun category => { category with retainedRole := role })
+  | _ => none
+end RetainedPhraseLabel
+
+structure RetainedPhraseLabelWindow where
+  first : Nat
+  last : Nat
+  label : RetainedPhraseLabel
+
+/-- Zero denotes the unchanged authored header; positive ordinals denote one
+verified override. Overlap or invalid bounds is not a default selection. -/
+private def retainedLabelOrdinal (size index : Nat) (rows : List RetainedPhraseLabelWindow) : Option Nat :=
+  if index >= size || rows.any (fun row => row.first > row.last || row.last >= size) then none
+  else match rows.zipIdx.filter (fun (row, _) => row.first <= index && index <= row.last) with
+    | [] => some 0
+    | [(_, ordinal)] => some (ordinal + 1)
+    | _ => none
+
 /-- A retained sentence is a shared structural plan, not a function that hides
 all version choices. Fixed subtrees remain single objects; only selected
 children enter the native tree. The two options distinguish unknown from
@@ -22,6 +66,8 @@ inductive RetainedNode (Edition : Type) (Component : Type u) where
       (first last : Nat) (child : RetainedNode Edition Component)
   | assembled (children : List (RetainedNode Edition Component))
       (build : List (ClauseTree Component) → ClauseTree Component)
+  | labelled (domain : CnLaw.Edition.RetainedEditionDomain Edition)
+      (rows : List RetainedPhraseLabelWindow) (child : RetainedNode Edition Component)
   | sourced (child : RetainedNode Edition Component) (article : Nat)
       (addressAt : Edition → Option CnLaw.LawSource.ArticlePosition)
 
@@ -31,6 +77,7 @@ positions are part of the key, independently of the printing. -/
 inductive RetainedShapeMark where
   | fixed
   | alternative (ordinal : Nat)
+  | label (ordinal : Nat)
   | assembled (arity : Nat)
   | absent
   | sourced (article : Nat) (address : CnLaw.LawSource.ArticlePosition)
@@ -57,6 +104,10 @@ private def RetainedNode.shapeCore (edition : Edition) : RetainedNode Edition Co
   | .assembled children _ => do
       let selected ← shapeList edition children
       return some (.assembled selected.length :: selected.flatMap (·.getD [.absent]))
+  | .labelled domain rows child => do
+      let ordinal ← retainedLabelOrdinal domain.ordinals.size (domain.ordinals.ordinal edition) rows
+      let selected ← shapeCore edition child
+      return selected.map fun shape => .label ordinal :: shape
   | .sourced child article addressAt => do
       match ← shapeCore edition child with
       | none => return none
@@ -98,6 +149,16 @@ private def RetainedNode.realizeKeyAux : RetainedNode Edition Component → Reta
         | .assembled arity :: rest => if arity != children.length then none else do
           let (selected, remaining) ← realizeKeyList children rest
           return (some (build selected), remaining)
+        | _ => none
+      | .labelled _ rows child =>
+        match marks with
+        | .label ordinal :: rest => do
+          let (selected, remaining) ← realizeKeyAux child rest
+          let tree ← selected
+          if ordinal == 0 then return (some tree, remaining)
+          match rows[ordinal - 1]? with
+          | none => none
+          | some row => (row.label.apply tree).map fun result => (some result, remaining)
         | _ => none
       | .sourced child article _ =>
         match marks with
@@ -249,6 +310,21 @@ def RetainedNode.phrase (kind : PhraseKind) (description : String)
     (model : Option Lean.Name := none) (examples : List (String × Lean.Name) := [])
     (scope : List (String × String) := []) : RetainedNode Edition Component :=
   assemble children fun selected => .phrase kind description selected model examples scope
+
+/-- Use the same registered bounds as retained children. An unknown explicit
+end remains outside the domain and is rejected by label selection. -/
+def RetainedPhraseLabelWindow.within (domain : CnLaw.Edition.RetainedEditionDomain Edition)
+    (first last : Option Edition) (label : RetainedPhraseLabel) : RetainedPhraseLabelWindow :=
+  { first := (first.map domain.ordinals.ordinal).getD 0
+    last := (last.map domain.ordinals.ordinal).getD (domain.ordinals.size - 1)
+    label := label }
+
+/-- Reuse the existing ordinal domain. The source children are neither
+copied nor materialized to select the active label. -/
+def RetainedNode.withLabels (node : RetainedNode Edition Component)
+    (domain : CnLaw.Edition.RetainedEditionDomain Edition)
+    (rows : List RetainedPhraseLabelWindow) : RetainedNode Edition Component :=
+  .labelled domain rows node
 
 def RetainedNode.withAuthoredSource (node : RetainedNode Edition Component) (article : Nat)
     (addressAt : Edition → Option CnLaw.LawSource.ArticlePosition) : RetainedNode Edition Component :=

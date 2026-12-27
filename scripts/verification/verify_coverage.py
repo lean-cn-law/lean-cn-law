@@ -26,7 +26,7 @@ from dataclasses import dataclass, replace
 import fnmatch
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import shlex
 import shutil
@@ -395,6 +395,42 @@ def _python_test_blob_has_unittest_cases(source: str, rel_path: str) -> bool:
     return False
 
 
+AUDIT_REGISTRY = "scripts/verification/audit_cases.json"
+AUDIT_RUNNER = "scripts/verification/run_registered_audits.py"
+
+
+def _discoverable_package_path(rel_path: str, blobs: dict[str, str]) -> bool:
+    """Every nested directory must be a Python package in the fixed tree."""
+    parts = PurePosixPath(rel_path).parts
+    directories = parts[2:-1]
+    return all(
+        component.isidentifier()
+        and "/".join((*parts[:2], *directories[:index + 1], "__init__.py")) in blobs
+        for index, component in enumerate(directories)
+    )
+
+
+def _registered_standalone_paths(snapshot: TreeSnapshot, blob_texts: dict[str, str]) -> set[str]:
+    sha = snapshot.blobs.get(AUDIT_REGISTRY)
+    if sha is None:
+        return set()
+    rows = json.loads(blob_texts[sha]).get("standalone", [])
+    if not isinstance(rows, list) or (rows and AUDIT_RUNNER not in snapshot.blobs):
+        raise RuntimeError("Fixed-tree standalone audit registry has no runner or invalid rows")
+    paths: set[str] = set()
+    for row in rows:
+        path = row.get("file") if isinstance(row, dict) else None
+        tag = row.get("tag") if isinstance(row, dict) else None
+        if (not isinstance(path, str) or not path.startswith("tests/")
+            or PurePosixPath(path).as_posix() != path or ".." in PurePosixPath(path).parts
+            or not path.endswith(".lean") or path not in snapshot.blobs
+            or not isinstance(tag, str) or not tag.strip()
+            or not isinstance(row.get("replay", False), bool) or path in paths):
+            raise RuntimeError(f"Invalid fixed-tree standalone audit entry: {row}")
+        paths.add(path)
+    return paths
+
+
 def classify_tree(snapshot: TreeSnapshot, root: Path = ROOT) -> CoveragePlan:
     core_cnlaw: dict[str, str] = {}
     core_axiom_audit: dict[str, str] = {}
@@ -414,6 +450,8 @@ def classify_tree(snapshot: TreeSnapshot, root: Path = ROOT) -> CoveragePlan:
     zero_case_tests: list[str] = []
 
     needed_shas: list[str] = []
+    if AUDIT_REGISTRY in snapshot.blobs:
+        needed_shas.append(snapshot.blobs[AUDIT_REGISTRY])
     for rel_path, blob_sha in sorted(snapshot.blobs.items()):
         if rel_path.endswith(".lean"):
             if rel_path == "CnLawNormVerify/AxiomAudit.lean":
@@ -429,7 +467,7 @@ def classify_tree(snapshot: TreeSnapshot, root: Path = ROOT) -> CoveragePlan:
             name = Path(rel_path).name
             stem = Path(rel_path).stem
             if (
-                "/" not in rel_path[len("scripts/tests/"):]
+                _discoverable_package_path(rel_path, snapshot.blobs)
                 and name != "__init__.py"
                 and rel_path not in EXPLICIT_E2E_TESTS
                 and rel_path not in DOCUMENTED_EXEMPTIONS
@@ -439,6 +477,7 @@ def classify_tree(snapshot: TreeSnapshot, root: Path = ROOT) -> CoveragePlan:
             ):
                 needed_shas.append(blob_sha)
     blob_texts = _read_blobs_batch(needed_shas, root)
+    registered_standalone = _registered_standalone_paths(snapshot, blob_texts)
 
     for rel_path, blob_sha in sorted(snapshot.blobs.items()):
         if rel_path.endswith(".lean"):
@@ -477,6 +516,13 @@ def classify_tree(snapshot: TreeSnapshot, root: Path = ROOT) -> CoveragePlan:
                 draft_replays[rel_path] = blob_sha
             elif rel_path in DOCUMENTED_EXEMPTIONS:
                 exemptions[rel_path] = {**DOCUMENTED_EXEMPTIONS[rel_path], "blob_sha": blob_sha}
+            elif rel_path in registered_standalone:
+                exemptions[rel_path] = {
+                    "scope": "Registered standalone Lean regression outside lean_lib roots",
+                    "reason": "The fixed-tree audit registry assigns this exact file to the standalone runner.",
+                    "alternative_check": f"{AUDIT_RUNNER} ({AUDIT_REGISTRY}) + fixed-blob purity scan",
+                    "blob_sha": blob_sha,
+                }
             elif rel_path.startswith("docs/research/interpretation-impact/"):
                 exemptions[rel_path] = {
                     "scope": "Committed interpretation-impact research replay package outside lean_lib roots",
@@ -489,7 +535,7 @@ def classify_tree(snapshot: TreeSnapshot, root: Path = ROOT) -> CoveragePlan:
         elif rel_path.startswith("scripts/tests/") and rel_path.endswith(".py"):
             name = Path(rel_path).name
             stem = Path(rel_path).stem
-            if "/" in rel_path[len("scripts/tests/"):]:
+            if not _discoverable_package_path(rel_path, snapshot.blobs):
                 unclassified_tests.append(rel_path)
             elif name == "__init__.py":
                 default_unit_tests[rel_path] = blob_sha

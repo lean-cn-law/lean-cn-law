@@ -333,7 +333,7 @@ formalized_article article19
             { explanation := "鼓励是政策规范效果，不能当作准入许可。" }
       | S model support := NKind.purpose  -- AI 层级原文：从句｜集体经济组织、国家企业事业组织和其他社会力量依照法律规定举办各种教育事业
         | NOUN .any model providerAlternative  -- AI 层级原文：名词短语｜集体经济组织、国家企业事业组织和其他社会力量
-          | NOUN condition collectiveOrganization  -- AI 层级原文：名词短语｜集体经济组织
+          | NOUN condition collectiveOrganization use_term economicAutonomy.collectiveOrganizationTerm  -- AI 层级原文：名词短语｜集体经济组织
             | ADJ "集体" =>
                 model collectiveCharacter := economicAutonomy.collectiveCharacter =>
                   { explanation := "与第十七条同一集体性质。" }
@@ -343,7 +343,6 @@ formalized_article article19
             | NOUN "组织" =>
                 model collectiveOrganization := economicAutonomy.organization =>
                   { explanation := "复用前条集体经济组织概念。" }
-            , { formalization := fun node => use_term economicAutonomy.collectiveOrganizationTerm => node }
           | PUNCT "、"
           | NOUN .conj condition stateInstitution export_term stateEnterpriseInstitutionTerm  -- AI 层级原文：名词短语｜国家企业事业组织
             | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家

@@ -205,7 +205,7 @@ formalized_article article37
                       { explanation := "沿用第三十三条第一款的公民身份认定；缺证不作否定。" }
               | PART "的",
                 { explanation := "公民的人身自由。", value := .term prohibitDetentionAndSearch.citizenForDeprivation }
-            | NOUN  -- AI 层级原文：名词短语｜人身自由
+            | NOUN use_term personalFreedomInviolable.personalFreedomTerm  -- AI 层级原文：名词短语｜人身自由
               | NOUN "人身" =>
                   model libertySphere := personalFreedomInviolable.personalSphere =>
                     { explanation := "复用第一款的人身范围，仍需核对同一公民是否遭受剥夺或限制。" }
@@ -213,7 +213,6 @@ formalized_article article37
                   model libertyObject :=
                     personalFreedomInviolable.personalFreedom =>
                     { explanation := "复用第一款的人身自由概念；本款禁止对其非法剥夺或限制。" }
-              , { formalization := fun node => use_term personalFreedomInviolable.personalFreedomTerm => node }
           , { description := "「非法拘禁」单列，不以已证公民身份为前提；「公民的人身自由」限定以其他方法剥夺或限制的一项。",
               syntaxCandidates := [{
                 key := some `onlyDeprivation

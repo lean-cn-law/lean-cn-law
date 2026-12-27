@@ -744,24 +744,14 @@ def main(argv: list[str] | None = None) -> int:
     check_no_sorry_or_custom_axiom(replays)
     modules = project_lean_modules()
     build_project_modules(modules)
-    run_cmd(lean_cmd("lake env lean tests/fixtures/authoring/syntax/ArticleExactText.lean"))
-    run_cmd(lean_cmd("lake env lean tests/fixtures/authoring/relations/AuthorRelationExample.lean"))
-    run_cmd(lean_cmd("lake env lean tests/fixtures/authoring/relations/ScopedMembers.lean"))
     run_cmd(lean_cmd("lake build CnLawNormVerify.SyntaxStructure"))
-    run_cmd(lean_cmd("lake env lean tests/fixtures/authoring/editions/EditionCommencementGaps.lean"))
     for article in discover_embedded_articles(ROOT):
         run_embedded_article(article.relative_to(ROOT / SEMANTICS_TEST_ROOT).as_posix())
-    run_cmd(lean_cmd("lake env lean tests/fixtures/authoring/syntax/AuthorMinimalArticle.lean"))
     run_cmd([sys.executable, "scripts/verification/run_registered_audits.py"])
     run_cmd([sys.executable, "scripts/verification/run_registered_audits.py", "--tag", "source-concordance"])
-    run_cmd(lean_cmd("lake env lean tests/fixtures/authoring/syntax/SharedAdjunct.lean"))
-    run_cmd(lean_cmd("lake env lean tests/fixtures/authoring/terms/DerivedTerminology.lean"))
     run_cmd(lean_cmd("lake build CnLaw.Kernel.Interpretation.Authority.CitedSelection "
                      "CnLaw.Kernel.Normative.ConductScope "
                      "CnLaw.Semantics.Constitutional.Legislation.Promulgation"))
-    run_cmd(lean_cmd("lake env lean tests/fixtures/authoring/terms/AuthoritativeTerminology.lean"))
-    run_cmd(lean_cmd("lake env lean tests/fixtures/authoring/relations/ConductScope.lean"))
-    run_cmd(lean_cmd("lake env lean tests/fixtures/authoring/relations/ScopedDefaultSelection.lean"))
     verify_live_skeleton_proofs()
     # Keep local verification sequential. The CI examples use stdin, no
     # output modules, and none depend on the inventory helper's Lake target.

@@ -33,6 +33,27 @@
     ]
   },
   "standalone": [
+    {"file": "tests/fixtures/authoring/editions/EditionCommencementGaps.lean", "tag": "edition-commencement-gaps", "replay": false},
+    {"file": "tests/fixtures/authoring/editions/RetainedWindows.lean", "tag": "retained-windows", "replay": false},
+    {"file": "tests/fixtures/authoring/editions/TemporalClockPrecision.lean", "tag": "temporal-clock-precision", "replay": false},
+    {"file": "tests/fixtures/authoring/editions/TemporalWindowIndexScale.lean", "tag": "temporal-window-index-scale", "replay": false},
+    {"file": "tests/fixtures/authoring/relations/AuthorRelationExample.lean", "tag": "author-relation-example", "replay": false},
+    {"file": "tests/fixtures/authoring/relations/ConductScope.lean", "tag": "conduct-scope", "replay": false},
+    {"file": "tests/fixtures/authoring/relations/ScopedDefaultSelection.lean", "tag": "scoped-default-selection", "replay": false},
+    {"file": "tests/fixtures/authoring/relations/ScopedMembers.lean", "tag": "scoped-members", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/ArticleExactText.lean", "tag": "article-exact-text", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/AuthorMinimalArticle.lean", "tag": "author-minimal-article", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeNominalConditions.lean", "tag": "native-nominal-conditions", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeNominalGroups.lean", "tag": "native-nominal-groups", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/RetainedConditions.lean", "tag": "retained-conditions", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/SharedAdjunct.lean", "tag": "shared-adjunct", "replay": false},
+    {"file": "tests/fixtures/authoring/terms/AuthoritativeTerminology.lean", "tag": "authoritative-terminology", "replay": false},
+    {"file": "tests/fixtures/authoring/terms/DerivedTerminology.lean", "tag": "derived-terminology", "replay": false},
+    {
+      "file": "tests/fixtures/authoring/editions/RetainedPhraseLabels.lean",
+      "tag": "retained-phrase-labels",
+      "replay": false
+    },
     {
       "file": "tests/fixtures/authoring/syntax/NativeApposition.lean",
       "tag": "native-apposition",

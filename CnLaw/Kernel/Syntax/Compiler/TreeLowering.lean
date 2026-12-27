@@ -52,10 +52,12 @@ syntax (name := articleSourceParagraphWindows) atomic(
 declare_syntax_cat articlePhraseExport (behavior := both)
 syntax (name := articlePhraseSource) &"source " num articleSourceParagraph : articlePhraseExport
 syntax &"condition" (ppSpace ident)? : articlePhraseExport
+syntax (name := articleRetainedPhraseCategory) &"category " ident ("." ident)* articleNodeWindow : articlePhraseExport
 syntax &"as " ident (" : " term:max)? : articlePhraseExport
 syntax articleModelIntro ident (" : " term:max)? " := " term:max : articlePhraseExport
 syntax articleModelIntro ident : articlePhraseExport
 syntax &"export_term " ident ("[" str,+ "]")? : articlePhraseExport
+syntax "use_term " ident : articlePhraseExport
 syntax (name := articleIndentedPhrase) withPosition(
   "|" ident ("." ident)* (articleNodeWindow)?
   articlePhraseExport* ("(" ident " := " term ")")?
@@ -539,7 +541,10 @@ def localPair? (category : Name) (line : TSyntax `articleIndentedLine) :
   let `(articleIndentedLine| | $pos:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $exports:articlePhraseExport* $[($name:ident := $_model:term)]? $children:articleIndentedLine* $[, $_note:term]?) := line | none
   if marks.any (·.getId != `conj) || window.isSome || name.isSome then failure
   for spec in exports do
-    unless (match spec with | `(articlePhraseExport| export_term $_:ident) => true | _ => false) do failure
+    unless (match spec with
+      | `(articlePhraseExport| export_term $_:ident) => true
+      | `(articlePhraseExport| use_term $_:ident) => true
+      | _ => false) do failure
   if pos.getId != category || children.any directConjunct then failure
   let #[first, second] := children | none
   return (first, second)
@@ -579,6 +584,7 @@ partial def nominalFields? (line : TSyntax `articleIndentedLine) :
     exports.all (fun e => match e with
       | `(articlePhraseExport| export_term $_:ident [$_parts:str,*]) => true
       | `(articlePhraseExport| export_term $_:ident) => true
+      | `(articlePhraseExport| use_term $_:ident) => true
       | _ => false) && name.isNone && !children.any directConjunct)
   let mut head := none
   let mut fields := #[]
@@ -657,8 +663,11 @@ private def memberBindings (line : TSyntax `articleIndentedLine) :
     let models := phraseModels line.raw
     if let #[id] := models then return #[id]
     unless models.isEmpty do Macro.throwErrorAt line "ambiguous coordinated phrase model"
-  if let `(articleIndentedLine| | $_:ident $[. $_:ident]* $_:articlePhraseExport* $_:articleIndentedLine* , $note:term) := line then
-    if let some id ← memberRoot? note true then return #[id]
+  if let `(articleIndentedLine| | $_:ident $[. $_:ident]* $exports:articlePhraseExport* $_:articleIndentedLine* , $note:term) := line then
+    let hasNativeReuse := exports.any fun spec => match spec with
+      | `(articlePhraseExport| use_term $_:ident) => true
+      | _ => false
+    if let some id ← memberRoot? note (!hasNativeReuse) then return #[id]
     -- A coordinated predicate may supply its own entire, typed effect.
     if line.raw[1].getId == `VERB then
       if let some id ← memberRoot? note false then return #[id]
@@ -1913,6 +1922,8 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
         child ← `(export_term $id [$parts:str,*] => $child)
       | `(articlePhraseExport| export_term $id:ident) =>
         child ← `(export_term $id => $child)
+      | `(articlePhraseExport| use_term $id:ident) =>
+        child ← `(use_term $id:ident => $child)
       | `(articlePhraseExport| condition $[$_:ident]?) => pure ()
       | `(articlePhraseExport| as $id:ident $[: $target:term]?) =>
         if mapping.isAnonymous then Macro.throwErrorAt id "expected a fixed sentence owner"

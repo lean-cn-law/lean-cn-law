@@ -79,7 +79,7 @@ formalized_article article21
                 { explanation := "与鼓励共用举办设施的从句。" }
         | S model support := NKind.purpose  -- AI 层级原文：从句｜农村集体经济组织、国家企业事业组织和街道组织举办各种医疗卫生设施
           | NOUN .any model providerAlternative  -- AI 层级原文：名词短语｜农村集体经济组织、国家企业事业组织和街道组织
-            | NOUN condition ruralOrganization  -- AI 层级原文：名词短语｜农村集体经济组织
+            | NOUN condition ruralOrganization use_term boundedRuralRights.ruralCollectiveOrganizationTerm  -- AI 层级原文：名词短语｜农村集体经济组织
               | ADJ "农村" =>
                   model ruralScope := ruralOperatingSystem.ruralScope =>
                     { explanation := "复用第八条的农村范围。" }
@@ -92,9 +92,8 @@ formalized_article article21
               | NOUN "组织" =>
                   model ruralOrganization := boundedRuralRights.participatingOrganization =>
                     { explanation := "第一类承接第八条农村集体经济组织。" }
-              , { formalization := fun node => use_term boundedRuralRights.ruralCollectiveOrganizationTerm => node }
             | PUNCT "、"
-            | NOUN .conj condition stateInstitution  -- AI 层级原文：名词短语｜国家企业事业组织
+            | NOUN .conj condition stateInstitution use_term encourageSocialEducation.stateEnterpriseInstitutionTerm  -- AI 层级原文：名词短语｜国家企业事业组织
               | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家
                 | NOUN "国家" =>
                     model nationalProvider := stateNature.subject =>
@@ -110,7 +109,6 @@ formalized_article article21
                 | NOUN "组织" =>
                     model stateInstitution := encourageSocialEducation.stateInstitution =>
                       { explanation := "第二类组织承接第十九条的范围。" }
-              , { formalization := fun node => use_term encourageSocialEducation.stateEnterpriseInstitutionTerm => node }
             | CCONJ "和", { explanation := "三类举办主体任选其一，非要求共同举办。", value := .term promotePublicHealth.providerAlternative.combinePair }
             | NOUN .conj condition streetOrganization export_term streetOrganizationsTerm  -- AI 层级原文：名词短语｜街道组织
               | NOUN "街道" =>

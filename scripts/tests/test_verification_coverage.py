@@ -192,6 +192,50 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
         )
         return plan, expected_theorems, evidence
 
+    def test_registered_standalone_and_packaged_tests_are_fixed_tree_bound(self) -> None:
+        fixture = "tests/fixtures/authoring/syntax/Registered.lean"
+        package = "scripts/tests/authoring"
+        registry = verify_coverage.AUDIT_REGISTRY
+        files = {
+            fixture: "example : True := True.intro\n",
+            registry: json.dumps({"standalone": [{"file": fixture, "tag": "registered", "replay": False}]}),
+            verify_coverage.AUDIT_RUNNER: "# registered runner\n",
+            f"{package}/__init__.py": "",
+            f"{package}/test_nested.py": (
+                "import unittest\nclass Nested(unittest.TestCase):\n"
+                "    def test_ok(self): self.assertTrue(True)\n"
+            ),
+        }
+        for rel, body in files.items():
+            path = self.root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(body, encoding="utf-8")
+        _git(self.root, "add", *files)
+        _git(self.root, "commit", "-qm", "register standalone and nested test")
+        snapshot = verify_coverage.git_tree_snapshot("HEAD", self.root)
+        plan = verify_coverage.classify_tree(snapshot, self.root)
+        verify_coverage.assert_all_classified(plan)
+        self.assertIn(verify_coverage.AUDIT_RUNNER, plan.exemptions[fixture]["alternative_check"])
+        self.assertIn(f"{package}/test_nested.py", plan.default_unit_tests)
+
+        # A live edit cannot register or unregister a fixture in the pinned tree.
+        (self.root / registry).write_text('{"standalone": []}', encoding="utf-8")
+        self.assertEqual(plan.exemptions, verify_coverage.classify_tree(snapshot, self.root).exemptions)
+        orphan = "tests/fixtures/authoring/syntax/Orphan.lean"
+        bad_test = "scripts/tests/unpackaged/test_orphan.py"
+        for rel, body in ((orphan, "example : True := True.intro\n"),
+                          (bad_test, files[f"{package}/test_nested.py"])):
+            path = self.root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(body, encoding="utf-8")
+        _git(self.root, "add", orphan, bad_test)
+        _git(self.root, "commit", "-qm", "unregistered file and missing package")
+        bad_plan = verify_coverage.classify_tree(verify_coverage.git_tree_snapshot("HEAD", self.root), self.root)
+        self.assertIn(orphan, bad_plan.unclassified_lean)
+        self.assertIn(bad_test, bad_plan.unclassified_tests)
+        with self.assertRaises(RuntimeError):
+            verify_coverage.assert_all_classified(bad_plan)
+
     def test_classifies_all_buckets_and_rejects_unclassified_files(self) -> None:
         plan, expected_theorems, evidence = self._baseline_plan_and_evidence()
         self.assertEqual(

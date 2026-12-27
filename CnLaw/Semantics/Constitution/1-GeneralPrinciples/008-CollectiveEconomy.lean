@@ -246,7 +246,7 @@ formalized_article article8
       | NOUN "社会主义" =>
           model socialistCharacter := stateNature.ideology =>
               { explanation := "限定所分类到的所有制经济，不推断单项产权。" }
-      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜劳动群众集体所有制
+      | NOUN .adjunction use_term publicOwnershipFoundation.collectiveOwnershipTerm  -- AI 层级原文：名词短语·修饰｜劳动群众集体所有制
         | NOUN "劳动群众" =>
             model ownersAsGroup := publicOwnershipFoundation.workersAsGroup =>
                 { explanation := "复用第六条的集体来源，非事实上的个人成员。" }
@@ -256,7 +256,6 @@ formalized_article article8
         | NOUN "所有制" =>
             model category := publicOwnershipFoundation.collectiveOwnership =>
               { explanation := "引用第六条的劳动群众集体所有制；在本句作为被分类经济的所有制性质。" }
-        , { formalization := fun node => use_term publicOwnershipFoundation.collectiveOwnershipTerm => node }
       | NOUN "经济" =>
           model economicCategoryHead := publicOwnershipFoundation.economicDomain =>
               { explanation := "所分类的是经济，不能把属性当作主体资格。" }
@@ -430,7 +429,7 @@ formalized_article article8
         | NOUN "社会主义" =>
             model urbanIdeology := stateNature.ideology =>
               { explanation := "修饰分类结果所指的所有制经济，不等同于资产权属认定。" }
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜劳动群众集体所有制
+        | NOUN .adjunction use_term publicOwnershipFoundation.collectiveOwnershipTerm  -- AI 层级原文：名词短语·修饰｜劳动群众集体所有制
           | NOUN "劳动群众" =>
               model urbanWorkers := publicOwnershipFoundation.workersAsGroup =>
                 { explanation := "复用第六条的劳动群众概念，不认定个案成员。" }
@@ -440,7 +439,6 @@ formalized_article article8
           | NOUN "所有制" =>
               model category := publicOwnershipFoundation.collectiveOwnership =>
                 { explanation := "复用第六条的同一所有制性质，不据此认定单个企业的法律登记。" }
-          , { formalization := fun node => use_term publicOwnershipFoundation.collectiveOwnershipTerm => node }
         | NOUN "经济" =>
             model urbanClassHead := publicOwnershipFoundation.economicDomain =>
               { explanation := "分类结果是经济领域的所有制类别。" }

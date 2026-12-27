@@ -267,7 +267,7 @@ formalized_article article6
             | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜按劳分配为主体、多种分配方式并存的
               | VERB as distributionAttributes  -- AI 层级原文：动词短语｜按劳分配为主体、多种分配方式并存
                 | S  -- AI 层级原文：从句｜按劳分配为主体
-                  | S .csubj model workBasedDistribution : ObjectId := primaryStageSystems.primaryWorkDistribution  -- AI 层级原文：动词短语｜按劳分配
+                  | S .csubj use_term publicOwnershipPrinciples.workBasedDistributionTerm model workBasedDistribution : ObjectId := primaryStageSystems.primaryWorkDistribution  -- AI 层级原文：动词短语｜按劳分配
                     | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜按劳
                       | ADP "按", { explanation := "沿用按劳修饰分配的关系。" }
                       | NOUN "劳" =>
@@ -276,8 +276,7 @@ formalized_article article6
                     | VERB "分配" =>
                         model primaryWorkDistribution := publicOwnershipPrinciples.distribution =>
                           { explanation := "术语所指仍是此前按劳分配原则。" }
-                    , { description := "沿用此前的按劳分配原则；这里说明它在分配制度中的主体地位。"
-                        formalization := fun node => use_term publicOwnershipPrinciples.workBasedDistributionTerm => node }
+                    , { description := "沿用此前的按劳分配原则；这里说明它在分配制度中的主体地位。" }
                   | AUX "为" .cop, { explanation := "按劳分配在分配制度中居主体地位。" }
                   | NOUN "主体" =>
                       model workDistributionPriority : ObjectId := ⟨"cn.constitution.art6.workDistributionPriority"⟩ =>

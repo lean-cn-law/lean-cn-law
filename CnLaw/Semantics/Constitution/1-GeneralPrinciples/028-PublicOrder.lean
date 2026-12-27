@@ -108,14 +108,13 @@ formalized_article article28
                   | VERB "危害" =>
                       model securityHarm : ObjectId := ⟨"cn.constitution.art28.securityHarm"⟩ =>
                           { explanation := "危害国家安全只是现代分类的一部分。" }
-                  | NOUN .obj  -- AI 层级原文：名词短语｜国家安全
+                  | NOUN .obj use_term nationalSecurityTerm  -- AI 层级原文：名词短语｜国家安全
                     | NOUN "国家" .compound =>
                         model securityCountry := stateNature.subject =>
                           { explanation := "国家安全中的归属方，并非个案行为主体。" }
                     | NOUN "安全" =>
                         model nationalSecurity := noCommunicationInterference.nationalSecurity =>
                           { explanation := "现代分支的安全客体，须另有犯罪证据。" }
-                    , { formalization := fun node => use_term nationalSecurityTerm => node }
                 | PART "的", { explanation := "危害关系以国家安全为客体。" }
           | NOUN through .amended1993  -- AI 层级原文：名词短语｜活动
             | NOUN "活动" =>

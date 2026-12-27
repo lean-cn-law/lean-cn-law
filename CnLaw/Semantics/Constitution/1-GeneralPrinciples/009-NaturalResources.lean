@@ -84,14 +84,13 @@ formalized_article article9
           | NOUN .appos  -- AI 层级原文：名词短语｜即全民所有
             | ADV "即" .advmod => model ownershipReading : CnLaw.Interpretation.AppositionReading := .specifies =>
                 { explanation := "解释国家所有的性质，不增加第二个所有人。" }
-            | NOUN  -- AI 层级原文：名词短语｜全民所有
+            | NOUN use_term publicOwnershipFoundation.ownershipByAllTerm  -- AI 层级原文：名词短语｜全民所有
               | NOUN "全民" .nmod =>
                   model allPeople := publicOwnershipFoundation.allPeopleOwner =>
                     { explanation := "归属在本句由国家所有说明，不等于另一个并列所有人。" }
               | NOUN "所有" =>
                   model ownershipByAll : ObjectId := publicOwnershipFoundation.ownershipByAll =>
                     { explanation := "沿用第六条所有制概念，句中用来说明国家所有。" }
-              , { formalization := fun node => use_term publicOwnershipFoundation.ownershipByAllTerm => node }
         , { description := "「全民所有」同位说明本句中的国家所有，不增加并列所有人。" }
     | PUNCT "；"
     | S  -- AI 层级原文：从句｜由法律规定属于集体所有的森林和山岭、草原、荒地、滩涂除外
@@ -199,14 +198,13 @@ formalized_article article9
         | NOUN  -- AI 层级原文：名词短语｜自然资源的合理利用
           | VERB as reasonableUseTarget
             | NOUN .obj  -- AI 层级原文：名词短语·修饰｜自然资源的
-              | NOUN condition protectedResourceHead as protectedResourceCharacter  -- AI 层级原文：名词短语｜自然资源
+              | NOUN condition protectedResourceHead as protectedResourceCharacter use_term resourceOwnership.naturalResourcesTerm  -- AI 层级原文：名词短语｜自然资源
                 | ADJ "自然" .amod =>
                     model protectedNatural := resourceOwnership.naturalCharacter =>
                       { explanation := "复用本条限定自然资源的性质，不将其他对象纳入。" }
                 | NOUN "资源" =>
                     model protectedResourceHead := resourceOwnership.resources =>
                       { explanation := "复用本条的自然资源类别。" }
-                , { formalization := fun node => use_term resourceOwnership.naturalResourcesTerm => node }
               | PART "的", { explanation := "名词性行为的对象是自然资源。" }
             | ADJ "合理" .advmod =>
                 model reasonableness : ObjectId := ⟨"cn.constitution.art9.reasonableUseQuality"⟩ =>
@@ -304,14 +302,13 @@ formalized_article article9
             | VERB "破坏" .conj =>
                 model damage : ObjectId := ⟨"cn.constitution.art9.damageResources"⟩ =>
                   { explanation := "破坏是另一分支；不要求侵占同时发生。" }
-          | NOUN condition prohibitedResourceHead as prohibitedResourceCharacter  -- AI 层级原文：名词短语｜自然资源
+          | NOUN condition prohibitedResourceHead as prohibitedResourceCharacter use_term resourceOwnership.naturalResourcesTerm  -- AI 层级原文：名词短语｜自然资源
             | ADJ "自然" .amod =>
                 model prohibitedNatural := resourceOwnership.naturalCharacter =>
                   { explanation := "复用本条限定自然资源的性质，不将其他对象纳入。" }
             | NOUN "资源" =>
                 model prohibitedResourceHead := resourceOwnership.resources =>
                   { explanation := "复用本条的自然资源类别。" }
-            , { formalization := fun node => use_term resourceOwnership.naturalResourcesTerm => node }
       , { description := "主体与行为各为析取，资源和法源适用性仍须证据；不推出处罚或执行的授权。",
           formalization := fun node =>
             model prohibitionFor :=

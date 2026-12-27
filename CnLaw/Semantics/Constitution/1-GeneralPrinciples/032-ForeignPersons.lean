@@ -95,14 +95,13 @@ formalized_article article32
                 model complianceTerritory := protectAndComply.territory =>
                   { explanation := "守法分句也要求境内；不要求当事人另行主张利益。" }
           | PART "的", { explanation := "在中国境内限定守法主体。", value := .term protectAndComply.compliancePerson }
-        | NOUN condition compliancePerson  -- AI 层级原文：名词短语｜外国人
+        | NOUN condition compliancePerson use_term protectAndComply.foreignPersonTerm  -- AI 层级原文：名词短语｜外国人
           | ADJ "外国" =>
               model complianceForeignLink := protectAndComply.foreignLink =>
                 { explanation := "守法分句复用同一外国自然人范围。" }
           | NOUN "人" =>
               model compliancePerson := protectAndComply.foreignPerson =>
                 { explanation := "与保护分句相同的身份类别。" }
-          , { formalization := fun node => use_term protectAndComply.foreignPersonTerm => node }
       | VERB  -- AI 层级原文：动词短语｜必须遵守中华人民共和国的法律
         | AUX "必须" => model mandatory : NKind := .duty => { explanation := "必须遵守是义务。" }
         | VERB "遵守" =>
@@ -163,14 +162,13 @@ formalized_article article32
                   model refuge : ObjectId := ⟨"cn.constitution.art32.refugeSought"⟩ =>
                     { explanation := "被请求的是避难；与实际授予的权利分开。" }
             | PART "的", { explanation := "请求行为限定申请人。", value := .term asylum.asylumRequest }
-          | NOUN condition applicant  -- AI 层级原文：名词短语｜外国人
+          | NOUN condition applicant use_term protectAndComply.foreignPersonTerm  -- AI 层级原文：名词短语｜外国人
             | ADJ "外国" =>
                 model applicantForeignLink := protectAndComply.foreignLink =>
                   { explanation := "复用外国人身份条件，不从第一款引入属地限制。" }
             | NOUN "人" =>
                 model applicant := protectAndComply.foreignPerson =>
                   { explanation := "复用本条第一款的外国自然人类别，不继承境内条件。" }
-            , { formalization := fun node => use_term protectAndComply.foreignPersonTerm => node }
       | PUNCT "，"
       | AUX "可以" => model discretion : NKind := .permission => { explanation := "可以授予，不是必须授予。" }
       | VERB "给予" =>

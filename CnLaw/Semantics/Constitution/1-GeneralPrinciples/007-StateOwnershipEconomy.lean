@@ -42,7 +42,7 @@ formalized_article article7
       | NOUN "经济" =>
           model stateOwnedEconomyHead := publicOwnershipFoundation.economicDomain =>
               { explanation := "沿用经济领域的范围，国有是本版所有制表述。" }
-    | VERB  -- AI 层级原文：动词短语｜是社会主义全民所有制经济
+    | VERB category NOUN .appos retained_from .amended1993  -- AI 层级原文：动词短语｜是社会主义全民所有制经济
       | VERB through .amended1988 as copula  -- AI 层级原文：动词短语｜是
         | AUX "是" =>
             model equality : ObjectId := ⟨"cn.constitution.art7.ownershipIsPredicated"⟩ =>
@@ -56,21 +56,16 @@ formalized_article article7
         | NOUN "社会主义" =>
             use_term stateNature.socialismTerm as socialist =>
               { explanation := "限定版内所说的全民所有制经济，不推断存量资产的归属。" }
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜全民所有制
+        | NOUN .adjunction use_term publicOwnershipFoundation.ownershipByAllTerm  -- AI 层级原文：名词短语·修饰｜全民所有制
           | NOUN "全民" =>
               model allPeopleHolder := publicOwnershipFoundation.allPeopleOwner =>
                   { explanation := "复用第六条对全民归属的表达，不确认个人持有份额。" }
           | NOUN "所有制" =>
               model ownership := publicOwnershipFoundation.ownershipByAll =>
                 { explanation := "沿用第六条全民所有制概念；此处限定所说明的经济。" }
-          , { formalization := fun node => use_term publicOwnershipFoundation.ownershipByAllTerm => node }
         | NOUN "经济" =>
             model ownershipEconomyHead := publicOwnershipFoundation.economicDomain =>
                 { explanation := "经济是被说明其所有制的对象，不替换前面的主体。" }
-      , { formalization := fun node =>
-          if (economicRole.explanationAtNode node).join.isSome then
-            (ClauseTree.nativePhrase .NOUN .projection node.children).withDependency .appos
-          else node }
     | PUNCT "，"
     | VERB model leadership :=  -- AI 层级原文：动词短语｜是国民经济中的主导力量
         (withinEconomy scopedForce.subject scopedForce.property.1 leadershipLink)

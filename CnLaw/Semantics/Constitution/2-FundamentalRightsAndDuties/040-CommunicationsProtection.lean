@@ -188,19 +188,17 @@ formalized_article article40
                   { explanation := "确认被侵犯权利所属的公民，不是行为人的身份。" }
           | PART "的", { explanation := "公民是两项权利的享有者。", value := .term noCommunicationInterference.citizen }
         | NOUN as rights  -- AI 层级原文：名词短语｜通信自由和通信秘密
-          | NOUN  -- AI 层级原文：名词短语｜通信自由
+          | NOUN use_term protectCommunication.communicationFreedomTerm  -- AI 层级原文：名词短语｜通信自由
             | NOUN "通信" =>
                 model freedomScope := protectCommunication.communication =>
                   { explanation := "同一通信类型的自由。" }
             | NOUN "自由" => model freedom := protectCommunication.freedom => { explanation := "复用首句的自由。" }
-            , { formalization := fun node => use_term protectCommunication.communicationFreedomTerm => node }
           | CCONJ "和"
-          | NOUN .conj  -- AI 层级原文：名词短语｜通信秘密
+          | NOUN .conj use_term protectCommunication.communicationSecrecyTerm  -- AI 层级原文：名词短语｜通信秘密
             | NOUN "通信" =>
                 model secrecyScope := protectCommunication.communication =>
                   { explanation := "同一通信类型的秘密。" }
             | NOUN "秘密" => model secrecy := protectCommunication.secrecy => { explanation := "复用首句的秘密。" }
-            , { formalization := fun node => use_term protectCommunication.communicationSecrecyTerm => node }
       , { formalization := fun node =>
             model prohibition :=
               (ruleFor noCommunicationInterference.banModality

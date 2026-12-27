@@ -139,7 +139,7 @@ formalized_article article17
          scopeNote := "旧版明列全体劳动者。新版不从本文直接确定参加主体，也不以引文位置代替法律依据。",
          value := assessGovernance organization domain collectiveCharacter democracy before
            democraticCharacter management })
-    | NOUN  -- AI 层级原文：名词短语｜集体经济组织
+    | NOUN use_term economicAutonomy.collectiveOrganizationTerm  -- AI 层级原文：名词短语｜集体经济组织
       | ADJ "集体" =>
           model collectiveCharacter := economicAutonomy.collectiveCharacter =>
             { explanation := "复用首款的集体性质。" }
@@ -149,7 +149,6 @@ formalized_article article17
       | NOUN "组织" =>
           model organization := economicAutonomy.organization =>
               { explanation := "直接复用首款的同一组织类别。" }
-      , { formalization := fun node => use_term economicAutonomy.collectiveOrganizationTerm => node }
     | VERB  -- AI 层级原文：动词短语｜依照法律规定实行民主管理
       | ADP .adjunction through .amended1988 model before := (Observation.read (oldStatute, oldLaw))
         -- AI 层级原文：介词短语·修饰｜依照法律规定
@@ -167,14 +166,13 @@ formalized_article article17
             (fun (expressBasis : Bool) => scopedRule NKind.duty
               (fun (group, basis) => FactStatus.and group (if expressBasis then basis else .established))) =>
               { explanation := "新版仍有民主管理职责；「依照法律规定」在新版接后续人事与决策。" }
-      | NOUN  -- AI 层级原文：名词短语｜民主管理
+      | NOUN use_term democraticManagement.democraticManagementTerm  -- AI 层级原文：名词短语｜民主管理
         | ADJ "民主" =>
             model democraticCharacter : ObjectId := ⟨"cn.constitution.art17.democraticCharacter"⟩ =>
               { explanation := "限定实行的是民主管理。" }
         | NOUN "管理" =>
             model management : ObjectId := ⟨"cn.constitution.art17.democraticManagement"⟩ =>
               { explanation := "制度性管理不代替具体人事和经营管理决定。" }
-        , { formalization := fun node => use_term democraticManagement.democraticManagementTerm => node }
     | PUNCT "，"
     | VERB model assessGovernance :=
       -- AI 层级原文：动词短语｜由它的全体劳动者选举和罢免管理人员，决定经营管理的重大问题

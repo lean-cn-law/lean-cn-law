@@ -86,8 +86,8 @@ formalized_article article3
           { explanation := "「全国人民代表大会」复用第二条第二款的具名机关身份。"
             scopeFacets := [⟨"机关身份", "不复核某一届的组成或现实履职记录。"⟩] }
       | CCONJ "和"
-      | NOUN .conj  -- AI 层级原文：名词短语｜地方各级人民代表大会
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜地方各级
+      | NOUN .conj use_term powerOrgans.localCongressTerm  -- AI 层级原文：名词短语｜地方各级人民代表大会
+        | NOUN .adjunction use_term powerOrgans.localLevelsTerm  -- AI 层级原文：名词短语·修饰｜地方各级
           | NOUN "地方" =>
               use_term powerOrgans.localLevelTerm as representativeLocalLevel =>
                 { explanation := "复用第二条的地方层级。" }
@@ -100,13 +100,13 @@ formalized_article article3
                 model representativeLevelScope := powerOrgans.localLevels =>
                   { explanation := "「级」承接本短语的层级范围，不另设层级名单。" }
           , { description := "复用第二条的地方各级范围，不在本款枚举人大层级。"
-              formalization := fun node => use_term powerOrgans.localLevelsTerm =>
+              formalization := fun node =>
                 model representativeLocalLevels := representativeOrigin.representativeLevelScope => node }
         | NOUN "人民代表大会" =>
             model representativeLocalCongress := powerOrgans.localCongress =>
               { explanation := "中心词实指由本短语所限定的机关类别，不是任一具名机关。" }
         , { description := "复用第二条已限定的地方各级人民代表大会类别，不另枚举层级。"
-            formalization := fun node => use_term powerOrgans.localCongressTerm =>
+            formalization := fun node =>
               model localCongress := representativeOrigin.representativeLocalCongress => node }
     | VERB  -- AI 层级原文：动词短语｜都由民主选举产生，对人民负责，受人民监督
       | ADV "都" =>

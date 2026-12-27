@@ -758,7 +758,11 @@ private partial def lowerNormalizedRetainedLine (inlineModel : Bool) (defaults d
     let anchor ← conditionAnchor? line
     let sources := exports.filterMap phraseSource?
     let conditionExports := exports.filter fun spec => spec.raw[0].getAtomVal == "condition"
-    unless sources.size + conditionExports.size == exports.size && sources.size ≤ 1 &&
+    let labels := exports.filter (·.raw.isOfKind `CnLaw.Syntax.articleRetainedPhraseCategory)
+    let termRefs := exports.filterMap fun spec => match spec with
+      | `(articlePhraseExport| use_term $id:ident) => some id
+      | _ => none
+    unless sources.size + conditionExports.size + labels.size + termRefs.size == exports.size && sources.size ≤ 1 &&
         conditionExports.size ≤ 1 && name.isNone && relation.isNone do
       Macro.throwErrorAt line "edition-dependent export or model binding is not yet supported on the varied parent"
     let (modes, marks, negate, operation) ← conditionModes line marks
@@ -791,6 +795,7 @@ private partial def lowerNormalizedRetainedLine (inlineModel : Bool) (defaults d
       some <$> nodeReading review (← `({ adjunctDistribution := .distributive }))
       else pure review
     let built ← attachPhraseReview built review
+    let built ← termRefs.reverse.foldlM (fun child termId => `(use_term $termId:ident => $child)) built
     let built ← match scopeKey with
       | some key => `(ClauseTree.withConditionInput $built $(quote key))
       | none => pure built
@@ -823,6 +828,32 @@ private partial def lowerNormalizedRetainedLine (inlineModel : Bool) (defaults d
         lowerNormalizedRetainedLine inlineModel defaults domain (← inheritParentRelation parent child line.raw
           (directSeparator parent children index)) retainedFields prepared childInputs childScope
     let tree ← `(RetainedNode.assemble [$retained,*] (fun $selected => $built))
+    let tree ← if labels.isEmpty then pure tree else do
+      let rows ← labels.mapM fun spec => do
+        let `(articlePhraseExport| category $tag:ident $[. $marks:ident]* $window:articleNodeWindow) := spec
+          | Macro.throwErrorAt spec "expected a retained native phrase category"
+        let (kinds, relations) := marks.partition fun mark => [`adjunction, `projection].contains mark.getId
+        unless kinds.size ≤ 1 && relations.size ≤ 1 do
+          Macro.throwErrorAt spec "expected at most one attachment and one dependency"
+        let category ← if tag.getId == `S then `(PhraseStructure.Cat.S) else do
+          let pos := mkIdentFrom tag (`UD.UPOS ++ tag.getId)
+          `(PhraseStructure.Cat.lex $pos)
+        let attachment := kinds[0]?.getD (mkIdentFrom tag `projection)
+        let attachment := mkIdentFrom attachment (`PhraseStructure.Tree.PhraseKind ++ attachment.getId)
+        let dependency ← match (relations[0]? : Option (TSyntax `ident)) with
+          | none => `(none)
+          | some rel =>
+            let dep := mkIdentFrom rel (`UD.DepRel ++ rel.getId)
+            `(some $dep)
+        let (first, last) ← nodeWindowBounds window
+        let first ← match first with
+          | some edition => `(some $edition)
+          | none => `(none)
+        let last ← match last with
+          | some edition => `(some $edition)
+          | none => `(none)
+        `(RetainedPhraseLabelWindow.within $domain $first $last ⟨$category, $attachment, $dependency⟩)
+      `(RetainedNode.withLabels $tree $domain [$rows,*])
     if let some (article, address) := sources[0]? then
       let family := mkIdent (← MonadQuotation.addMacroScope `sourceFamily)
       let windows ← `(CnLaw.Edition.ArticleDefaults.windows $defaults)

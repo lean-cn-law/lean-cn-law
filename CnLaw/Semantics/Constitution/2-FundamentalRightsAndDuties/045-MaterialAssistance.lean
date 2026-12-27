@@ -139,7 +139,7 @@ formalized_article article45
               model relief : ObjectId := ⟨"cn.constitution.art45.relief"⟩ =>
                 { explanation := "社会救济是另一项事业，不被社会保险吸收。" }
           | CCONJ "和", { explanation := "并列第三项事业。", value := .term developAssistanceSystems.development }
-          | NOUN .conj  -- AI 层级原文：名词短语｜医疗卫生事业
+          | NOUN .conj use_term promotePublicHealth.healthServicesTerm  -- AI 层级原文：名词短语｜医疗卫生事业
             | NOUN  -- AI 层级原文：名词短语｜医疗卫生
               | NOUN "医疗",
                 { explanation := "沿用第二十一条医疗方面。", value := .term promotePublicHealth.serviceCare }
@@ -148,7 +148,6 @@ formalized_article article45
             | NOUN "事业" =>
                 model medical := promotePublicHealth.healthServices =>
                   { explanation := "医疗卫生事业整体承接第二十一条。" }
-            , { formalization := fun node => use_term promotePublicHealth.healthServicesTerm => node }
       , { formalization := fun node =>
           model systemsAt :=
             (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus) developed =>

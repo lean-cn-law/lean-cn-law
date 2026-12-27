@@ -71,14 +71,13 @@ formalized_article article31
       | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜在特别行政区内实行的
         | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在特别行政区内
           | ADP "在", { explanation := "引出实行制度的地域。", value := .term prescribeSpecialRegionSystem.region }
-          | NOUN  -- AI 层级原文：名词短语｜特别行政区
+          | NOUN use_term establishSpecialRegion.specialRegionTerm  -- AI 层级原文：名词短语｜特别行政区
             | ADJ "特别" =>
                 model specialCategory := establishSpecialRegion.specialCategory =>
                   { explanation := "沿用首句的特区类别性质，不确认制度已经实施。" }
             | NOUN "行政区" =>
                 model region := establishSpecialRegion.region =>
                   { explanation := "复用首句类别；这里限定区内实行的制度。" }
-            , { formalization := fun node => use_term establishSpecialRegion.specialRegionTerm => node }
           | ADP "内", { explanation := "范围限于该特别行政区内。", value := .term prescribeSpecialRegionSystem.region }
         | VERB "实行" =>
             model implementedRegime : ObjectId := ⟨"cn.constitution.art31.regionImplementation"⟩ =>

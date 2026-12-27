@@ -113,13 +113,12 @@ formalized_article article47
                 | NOUN .conj  -- AI 层级原文：名词短语｜其他文化事业
                   | DET "其他" .det,
                     { explanation := "限定开放事业范围。", value := .term encourageCreativeWork.otherUndertaking }
-                  | NOUN  -- AI 层级原文：名词短语｜文化事业
+                  | NOUN use_term publicManagement.culturalAffairs  -- AI 层级原文：名词短语｜文化事业
                     | NOUN "文化" .nmod,
                       { explanation := "限定剩余事业范围是文化。", value := .term developCulture.culturalDomain }
                     | NOUN "事业" =>
                         model otherUndertaking : ObjectId := ⟨"cn.constitution.art47.otherUndertaking"⟩ =>
                           { explanation := "其他文化事业须另有适用证据，不限于前列五项。" }
-                    , { formalization := fun node => use_term publicManagement.culturalAffairs => node }
               | PART "的", { explanation := "从事所列事业的公民。", value := .term encourageCreativeWork.holder }
             | NOUN condition holder
               | NOUN "公民" =>

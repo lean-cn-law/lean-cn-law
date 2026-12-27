@@ -28,14 +28,13 @@ formalized_article article29
         | PROPN "中华人民共和国" => use_term stateNature.prcTerm as state =>
             { explanation := "复用第一条的国家组织身份。" }
         | PART "的", { explanation := "限定武装力量的国家归属。", value := .term armedForcesBelong.state }
-      | NOUN  -- AI 层级原文：名词短语｜武装力量
+      | NOUN use_term complianceDuty.armedForcesTerm  -- AI 层级原文：名词短语｜武装力量
         | ADJ "武装" =>
             model armed : ObjectId := ⟨"cn.constitution.art29.armedForcesCharacter"⟩ =>
               { explanation := "用于区分法律所指机构类别，不描述装备或活动实施。" }
         | NOUN "力量" =>
             model forces := complianceDuty.armedForces =>
               { explanation := "本款所指武装力量整体，不能由类别名称推出具体机关或指挥关系。" }
-        , { formalization := fun node => use_term complianceDuty.armedForcesTerm => node }
     | VERB  -- AI 层级原文：动词短语｜属于人民
       | VERB "属于" =>
           model institutionalBelonging : ObjectId := ⟨"cn.constitution.art29.constitutionalBelonging"⟩ =>
@@ -180,14 +179,13 @@ formalized_article article29
         | NOUN  -- AI 层级原文：名词短语｜武装力量的革命化、现代化、正规化的建设
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜武装力量的革命化、现代化、正规化的
             | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜武装力量的
-              | NOUN  -- AI 层级原文：名词短语｜武装力量
+              | NOUN use_term complianceDuty.armedForcesTerm  -- AI 层级原文：名词短语｜武装力量
                 | ADJ "武装" =>
                     model armed := armedForcesBelong.armed =>
                       { explanation := "复用同条第一款的机构类别限定。" }
                 | NOUN "力量" =>
                     model forces := armedForcesBelong.forces =>
                       { explanation := "复用第一款的对象；此处职责主体仍是国家。" }
-                , { formalization := fun node => use_term complianceDuty.armedForcesTerm => node }
               | PART "的",
                 { explanation := "三个方向均为武装力量建设方向。", value := .term buildDefenseInstitutions.forces }
             | NOUN as directions  -- AI 层级原文：名词短语｜革命化、现代化、正规化

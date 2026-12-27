@@ -175,23 +175,21 @@ formalized_article article11
               { explanation := "法律范围修饰整个列举及其上位类别。" }
       | NOUN  -- AI 层级原文：名词短语｜个体经济、私营经济等非公有制经济
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜个体经济、私营经济等
-          | NOUN  -- AI 层级原文：名词短语｜个体经济
+          | NOUN use_term individualSupplement.individualEconomyTerm  -- AI 层级原文：名词短语｜个体经济
             | ADJ "个体" =>
                 model listedIndividualCharacter := individualSupplement.individualCharacter =>
                   { explanation := "复用本条旧句的个体性质，不能据此推出劳动者身份。" }
             | NOUN "经济" =>
                 model listedIndividualHead := individualSupplement.individualEconomy =>
                   { explanation := "是列举中的个体经济一支。" }
-            , { formalization := fun node => use_term individualSupplement.individualEconomyTerm => node }
           | PUNCT "、"
-          | NOUN .conj  -- AI 层级原文：名词短语｜私营经济
+          | NOUN .conj use_term permitPrivateEconomy.privateEconomyTerm  -- AI 层级原文：名词短语｜私营经济
             | ADJ "私营" =>
                 model listedPrivateCharacter := permitPrivateEconomy.privateCharacter =>
                   { explanation := "复用同条旧句的私营性质。" }
             | NOUN "经济" =>
                 model listedPrivateHead := permitPrivateEconomy.privateHead =>
                   { explanation := "是列举中的私营经济一支。" }
-            , { formalization := fun node => use_term permitPrivateEconomy.privateEconomyTerm => node }
           | PART "等" =>
               model includingOthers : (FactStatus → FactStatus → FactStatus → FactStatus) :=
                 (fun individual privateEconomy other => individual.or (privateEconomy.or other)) =>
@@ -273,14 +271,13 @@ formalized_article article11
       | NOUN .obj model protection := NKind.duty
         | NOUN .adjunction .nmod
           | NOUN .any
-            | NOUN condition individualScope as individualCoverage  -- AI 层级原文：名词短语｜个体经济
+            | NOUN condition individualScope as individualCoverage use_term individualSupplement.individualEconomyTerm  -- AI 层级原文：名词短语｜个体经济
               | ADJ "个体" .amod =>
                   model individualCharacter := individualSupplement.individualCharacter =>
                     { explanation := "此项是个体经济，不把它和后来增加的私营、其他经济混同。" }
               | NOUN "经济" =>
                   model individualScope := individualSupplement.individualEconomy =>
                     { explanation := "保护对象所属的第一个经济类别，历版沿用。" }
-              , { formalization := fun node => use_term individualSupplement.individualEconomyTerm => node }
             | NOUN .conj retained_from .amended1999 condition privateScope as privateEconomy
               -- AI 层级原文：名词短语｜、私营经济
               | PUNCT "、"
@@ -355,26 +352,24 @@ formalized_article article11
         | VERB "监督" .conj =>
             model superviseIndividual : ObjectId := ⟨"cn.constitution.art11.superviseIndividual"⟩ =>
               { explanation := "通过行政管理，针对个体经济采取本项行为。" }
-      | NOUN  -- AI 层级原文：名词短语｜个体经济
+      | NOUN use_term individualSupplement.individualEconomyTerm  -- AI 层级原文：名词短语｜个体经济
         | ADJ "个体" =>
             model objectCharacter := individualSupplement.individualCharacter =>
               { explanation := "旧款只列个体经济，不能扩大到全部非公有制经济。" }
         | NOUN "经济" =>
             model regulatedEconomy := individualSupplement.individualEconomy =>
               { explanation := "三项行为共享的是这一个经济类别。" }
-        , { formalization := fun node => use_term individualSupplement.individualEconomyTerm => node }
     | PUNCT "。"
 
   | S privateSupplement source 11 "3" retained_from .amended1988 through .amended1993
     -- AI 层级原文：句子｜私营经济是社会主义公有制经济的补充。
-    | NOUN  -- AI 层级原文：名词短语｜私营经济
+    | NOUN use_term permitPrivateEconomy.privateEconomyTerm  -- AI 层级原文：名词短语｜私营经济
       | ADJ "私营" =>
           model subjectCharacter := permitPrivateEconomy.privateCharacter =>
             { explanation := "旧版以私营性质限定本句主语，不是个体经济。" }
       | NOUN "经济" =>
           model subjectEconomy := permitPrivateEconomy.privateHead =>
             { explanation := "这是补充关系的主体，不是它补充的对象。" }
-      , { formalization := fun node => use_term permitPrivateEconomy.privateEconomyTerm => node }
     | AUX "是" =>
         model attributeSupplement :
           (ObjectId → ObjectId × ObjectId × ObjectId →
@@ -425,14 +420,13 @@ formalized_article article11
         | NOUN model protection := protectAndAdministerPrivate.protectionKind  -- AI 层级原文：名词短语｜私营经济的合法的权利和利益
           | NOUN .adjunction condition protectedPrivate  -- AI 层级原文：名词短语·修饰｜私营经济的
             , { description := "同一私营经济归属限定两项保护对象。", adjunctDistribution := .distributive }
-            | NOUN  -- AI 层级原文：名词短语｜私营经济
+            | NOUN use_term permitPrivateEconomy.privateEconomyTerm  -- AI 层级原文：名词短语｜私营经济
               | ADJ "私营" .amod =>
                   model protectedCharacter := permitPrivateEconomy.privateCharacter =>
                     { explanation := "限定保护一支的经济性质。" }
               | NOUN "经济" =>
                   model protectedPrivate := permitPrivateEconomy.privateHead =>
                     { explanation := "保护一支对应的私营经济类别。" }
-              , { formalization := fun node => use_term permitPrivateEconomy.privateEconomyTerm => node }
             | PART "的" =>
                 model rightsHolder :
                   ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
@@ -460,14 +454,13 @@ formalized_article article11
           | ADP "对" =>
               model regulatedTarget := protectAndAdministerPrivate.rightsHolder =>
                   { explanation := "监管分支独立判定其对象。" }
-          | NOUN  -- AI 层级原文：名词短语｜私营经济
+          | NOUN use_term permitPrivateEconomy.privateEconomyTerm  -- AI 层级原文：名词短语｜私营经济
             | ADJ "私营" =>
                 model regulatedCharacter := permitPrivateEconomy.privateCharacter =>
                   { explanation := "限定监管一支的经济性质。" }
             | NOUN "经济" =>
                 model regulatedPrivate := permitPrivateEconomy.privateHead =>
                   { explanation := "监管一支对应的私营经济类别。" }
-            , { formalization := fun node => use_term permitPrivateEconomy.privateEconomyTerm => node }
         | VERB "实行" =>
             model implementation : ObjectId := ⟨"cn.constitution.art11.oldRegulatoryImplementation"⟩ =>
               { explanation := "支配后列三个行为，和其中的管理不是同一项。" }
@@ -507,23 +500,21 @@ formalized_article article11
             model twoRegulatoryTargets := FactStatus.or =>
               { explanation := "两个列明对象各自核对，任一类别满足即可。" }
         | NOUN  -- AI 层级原文：名词短语｜个体经济、私营经济
-          | NOUN  -- AI 层级原文：名词短语｜个体经济
+          | NOUN use_term individualSupplement.individualEconomyTerm  -- AI 层级原文：名词短语｜个体经济
             | ADJ "个体" =>
                 model individualCharacter := individualSupplement.individualCharacter =>
                   { explanation := "取本句列举的两类经济之一，不扩大到其余类别。" }
             | NOUN "经济" =>
                 model individualObject := individualSupplement.individualEconomy =>
                   { explanation := "取本句列举的两类经济之一，不扩大到其余类别。" }
-            , { formalization := fun node => use_term individualSupplement.individualEconomyTerm => node }
           | PUNCT "、"
-          | NOUN .conj  -- AI 层级原文：名词短语｜私营经济
+          | NOUN .conj use_term permitPrivateEconomy.privateEconomyTerm  -- AI 层级原文：名词短语｜私营经济
             | ADJ "私营" =>
                 model privateCharacter := permitPrivateEconomy.privateCharacter =>
                   { explanation := "取本句列举的两类经济之一，不扩大到其余类别。" }
             | NOUN "经济" =>
                 model privateObject := permitPrivateEconomy.privateHead =>
                   { explanation := "取本句列举的两类经济之一，不扩大到其余类别。" }
-            , { formalization := fun node => use_term permitPrivateEconomy.privateEconomyTerm => node }
       | VERB "实行" =>
           model implementation : ObjectId := ⟨"cn.constitution.art11.newRegulatoryImplementation"⟩ =>
             { explanation := "支配后列三个行为，和其中的管理不是同一项。" }
@@ -589,14 +580,13 @@ formalized_article article11
                   { explanation := "此处是促进发展，不是依法监管。" }
         | NOUN model goal := (developmentOf promotionEconomy development)  -- AI 层级原文：名词短语｜非公有制经济的发展
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜非公有制经济的
-            | NOUN  -- AI 层级原文：名词短语｜非公有制经济
+            | NOUN use_term marketComponent.nonPublicEconomyTerm  -- AI 层级原文：名词短语｜非公有制经济
               | ADJ "非公有制" =>
                   model promotionCharacter := marketComponent.nonPublicCharacter =>
                     { explanation := "限定经济类别，不由动作是否具有法律依据反推。" }
               | NOUN "经济" =>
                   model promotionEconomy := marketComponent.nonPublicEconomy =>
                     { explanation := "本分支的经济对象，与另一分支分别由树定位。" }
-              , { formalization := fun node => use_term marketComponent.nonPublicEconomyTerm => node }
             | PART "的" =>
                 model developmentOf : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
                   PropertyAttribution.mk =>
@@ -618,14 +608,13 @@ formalized_article article11
         | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对非公有制经济
           | ADP "对",
               { explanation := "依法监管指向本分支的经济对象，不读取另一分支的发展结果。", value := .term promoteAndSupervise.supervisionEconomy }
-          | NOUN  -- AI 层级原文：名词短语｜非公有制经济
+          | NOUN use_term marketComponent.nonPublicEconomyTerm  -- AI 层级原文：名词短语｜非公有制经济
             | ADJ "非公有制" =>
                 model supervisionCharacter := marketComponent.nonPublicCharacter =>
                   { explanation := "限定经济类别，不由动作是否具有法律依据反推。" }
             | NOUN "经济" =>
                 model supervisionEconomy := marketComponent.nonPublicEconomy =>
                   { explanation := "本分支的经济对象，与另一分支分别由树定位。" }
-            , { formalization := fun node => use_term marketComponent.nonPublicEconomyTerm => node }
         | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜依法
           | ADP "依",
               { explanation := "分别核对监督、管理的法律依据；两项不能互借，也不约束促进发展。", value := .term promoteAndSupervise.legalBasis }

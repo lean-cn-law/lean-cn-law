@@ -221,20 +221,36 @@ private def independentListedPairs :=
   let outline : NormSemanticsPilot.SourceStructure := ⟨reference, law, law.effectiveDate, digest, digest⟩
   let source : NormSemanticsPilot.CompleteSourceEvidence :=
     ⟨paragraph, articleOutline.subs.map Prod.fst, articleOutline.childPaths⟩
-  let bindings ← CnLawNormVerify.checkedRetainedKeys [outline] [source]
-  unless bindings.contains (`disposition, ⟨"cn.action.decide"⟩) &&
-      bindings.contains (`lawClass, ⟨"cn.lawClass.otherBasicLaw"⟩) &&
-      bindings.contains (`nominator, ⟨"cn.office.militaryChair"⟩) &&
-      bindings.contains (`office, ⟨"cn.office.militaryChair"⟩) &&
-      !bindings.contains (`nominator, ⟨"cn.office.vicePresident"⟩) &&
-      !bindings.contains (`personnelAction, ⟨"cn.action.remove"⟩) do
-    throwError "Incorrect formal role or object identity for Article 62"
-  let wrongDigest ← CnLawNormVerify.checkedRetainedKeys
-    [{ outline with expectedDigest := "other"}] [source]
-  let wrongPrint ← CnLawNormVerify.checkedRetainedKeys [outline]
-    [{ source with full := { paragraph with quotation := paragraph.quotation ++ "另句。" }}]
-  unless wrongDigest.isEmpty && wrongPrint.isEmpty do
-    throwError "Unpinned or mismatched quotations supplied role coverage"
+  let some query := StateInstitution.powers.items.queryAt .amended2018
+    | throwError "Article 62 has no selected native numbered query"
+  let some items := CnLawNormVerify.checkedNumberedItems? query [outline] [source]
+    | throwError "Article 62 native roles lack pinned source coverage"
+  let clauses := items.flatMap fun (_, item) =>
+    match item with | .governed clauses => clauses | .openClause _ _ => []
+  unless clauses.any (fun clause => clause.actions.contains ⟨"cn.action.decide"⟩) &&
+      clauses.any (fun clause =>
+        clause.actions.contains ⟨"cn.action.enactBasicLaw"⟩ &&
+        clause.actions.contains ⟨"cn.action.amendBasicLaw"⟩ &&
+        clause.targetIdentities.contains ⟨"cn.lawClass.otherBasicLaw"⟩) &&
+      clauses.any (fun clause =>
+        clause.actions.contains ⟨"cn.action.decideNominee"⟩ &&
+        clause.conditionIdentities.contains ⟨"cn.office.militaryChair"⟩ &&
+        clause.targetIdentities.contains ⟨"cn.office.militaryMember"⟩) &&
+      clauses.any (fun clause =>
+        clause.actions.contains ⟨"cn.action.elect"⟩ &&
+        clause.targetIdentities.contains ⟨"cn.office.militaryChair"⟩) &&
+      clauses.all (fun clause =>
+        !clause.conditionIdentities.contains ⟨"cn.office.vicePresident"⟩ &&
+        !clause.actions.contains ⟨"cn.action.remove"⟩) do
+    throwError "Incorrect native predicate, argument or condition identity for Article 62"
+  let wrongDigest := CnLawNormVerify.checkedNumberedItems? query
+    [{ outline with expectedDigest := "other" }] [source]
+  let wrongPrint := CnLawNormVerify.checkedNumberedItems? query [outline]
+    [{ source with full := { paragraph with quotation := paragraph.quotation ++ "另句。" } }]
+  let wrongItems := CnLawNormVerify.checkedNumberedItems?
+    { query with value := { query.value with origin := none } } [outline] [source]
+  unless wrongDigest.isNone && wrongPrint.isNone && wrongItems.isNone do
+    throwError "Unpinned, mismatched or unbound source supplied native role coverage"
 
 -- 保留旧签名和定义等价性，生产调用经新入口读取同一条文模型。
 set_option linter.deprecated false in

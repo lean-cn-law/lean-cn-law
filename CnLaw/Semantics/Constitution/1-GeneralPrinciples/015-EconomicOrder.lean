@@ -22,63 +22,48 @@ formalized_article article15
   where
   | S establishSystem source 15 "1"  -- AI 层级原文：句子｜国家在社会主义公有制基础上实行计划经济。
       ({ conclusion := "国家实行当版规定的经济体制。",
-         scopeNote := "旧版计划经济的制度基础不能自动套用于 1993 年的新句。",
-         value := match foundation, oldSystem, newSystem with
-           | some (ownership, ideology, relation), some old, none => do
-             let system ← old.modifierAt? .compound
-             guard (old.qualifications.length == 1 && ideology == stateNature.ideology &&
-               relation == establishSystem.institutionalBasis &&
-               old.head == publicOwnershipFoundation.economicDomain && implement == establishSystem.implement)
-             return (state, system.value, some ownership)
-           | none, none, some new => do
-             let system ← new.modifierAt? .compound
-             let qualifier ← new.modifierAt? .nmod
-             guard (new.qualifications.length == 2 && qualifier.value == stateNature.ideology &&
-               new.head == publicOwnershipFoundation.economicDomain && implement == establishSystem.implement)
-             return (state, system.value, none)
-           | _, _, _ => none })
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state => { explanation := "历版共用的规范主体。" }
-    | ADP .adjunction through .amended1988 model foundation := (onFoundation basis oldIdeology institutionalBasis)
-      -- AI 层级原文：介词短语·修饰｜在社会主义公有制基础上
-      | ADP "在", { explanation := "与「上」共同引出下述制度基础。", value := .term establishSystem.onFoundation }
-      | NOUN  -- AI 层级原文：名词短语｜社会主义公有制基础
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜社会主义公有制
-          | NOUN "社会主义" => model oldIdeology := stateNature.ideology => { explanation := "修饰旧句的公有制基础。" }
-          | NOUN "公有制" =>
-              model basis := publicOwnershipFoundation.publicOwnership =>
-                  { explanation := "旧版明确的制度基础，复用第六条所指的社会主义公有制。" }
-        | NOUN "基础" =>
-            model institutionalBasis : ObjectId := ⟨"cn.constitution.art15.institutionalBasis"⟩ =>
-              { explanation := "旧句说明实行体制的制度基础。" }
-      | ADP "上" =>
-          model onFoundation : (ObjectId → ObjectId → ObjectId → ObjectId × ObjectId × ObjectId) :=
-            (fun ownership ideology relation => (ownership, ideology, relation)) =>
-              { explanation := "把旧句中列明的所有制、修饰语和基础关系一起读入。" }
-    | VERB  -- AI 层级原文：动词短语｜实行计划经济
-      | VERB "实行" =>
-          model implement : ObjectId := ⟨"cn.constitution.art15.implementEconomicSystem"⟩ =>
-            { explanation := "是国家实行制度，而非允许某一主体自行选择制度。" }
-      | NOUN through .amended1988 as oldSystem
-        -- AI 层级原文：名词短语｜计划经济
-        | NOUN "计划" .compound =>
-            model planned : ObjectId := ⟨"cn.constitution.art15.plannedEconomy"⟩ =>
-                { explanation := "整个计划经济是旧版实行的体制。" }
-        | NOUN "经济" =>
-            model plannedDomain := publicOwnershipFoundation.economicDomain =>
-              { explanation := "计划经济属于经济体制。" }
-        , { formalization := fun node => export_term plannedEconomyTerm => node }
-      | NOUN retained_from .amended1993 as newSystem
-        -- AI 层级原文：名词短语｜社会主义市场经济
-        | NOUN "社会主义" .nmod =>
-            model marketIdeology := stateNature.ideology =>
-              { explanation := "只修饰本分支所实行的市场经济，不恢复旧版公有制基础状语。" }
-        | NOUN "市场" .compound =>
-            model market : ObjectId := ⟨"cn.constitution.art11.socialistMarketEconomy"⟩ =>
-                { explanation := "1993 年首次在宪法正文使用这一术语；保留已有术语标识，使用处各取本条法源。" }
-        | NOUN "经济" =>
-            model marketDomain := publicOwnershipFoundation.economicDomain =>
-              { explanation := "是实行的经济体制。" }
-        , { formalization := fun node => export_term _root_.CnLaw.Semantics.Constitution.NonPublicEconomy.marketComponent.marketEconomyTerm => node }
+         scopeNote := "旧版计划经济的制度基础不能自动套用于后版。",
+         value := some implementation })
+    | S as implementation
+      | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state => { explanation := "历版共用的规范主体。" }
+      | ADP .adjunction .advmod through .amended1988
+        -- AI 层级原文：介词短语·修饰｜在社会主义公有制基础上
+        | ADP "在", { explanation := "与「上」共同引出下述制度基础。" }
+        | NOUN .obl as foundation  -- AI 层级原文：名词短语｜社会主义公有制基础
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜社会主义公有制
+            | NOUN "社会主义" .nmod => model oldIdeology := stateNature.ideology => { explanation := "修饰旧句的公有制基础。" }
+            | NOUN "公有制" =>
+                model basis := publicOwnershipFoundation.publicOwnership =>
+                    { explanation := "旧版明确的制度基础，复用第六条所指的社会主义公有制。" }
+          | NOUN "基础" =>
+              model institutionalBasis : ObjectId := ⟨"cn.constitution.art15.institutionalBasis"⟩ =>
+                { explanation := "旧句说明实行体制的制度基础。" }
+        | ADP "上", { explanation := "与「在」共同限定制度实行的基础，不延伸到新版。" }
+      | VERB  -- AI 层级原文：动词短语｜实行计划经济
+        | VERB "实行" =>
+            model implement : ObjectId := ⟨"cn.constitution.art15.implementEconomicSystem"⟩ =>
+              { explanation := "是国家实行制度，而非允许某一主体自行选择制度。" }
+        | NOUN .obj through .amended1988 as oldSystem
+          -- AI 层级原文：名词短语｜计划经济
+          | NOUN "计划" .compound =>
+              model planned : ObjectId := ⟨"cn.constitution.art15.plannedEconomy"⟩ =>
+                  { explanation := "整个计划经济是旧版实行的体制。" }
+          | NOUN "经济" =>
+              model plannedDomain := publicOwnershipFoundation.economicDomain =>
+                { explanation := "计划经济属于经济体制。" }
+          , { formalization := fun node => export_term plannedEconomyTerm => node }
+        | NOUN .obj retained_from .amended1993 as newSystem
+          -- AI 层级原文：名词短语｜社会主义市场经济
+          | NOUN "社会主义" .nmod =>
+              model marketIdeology := stateNature.ideology =>
+                { explanation := "只修饰本分支所实行的市场经济，不恢复旧版公有制基础状语。" }
+          | NOUN "市场" .compound =>
+              model market : ObjectId := ⟨"cn.constitution.art11.socialistMarketEconomy"⟩ =>
+                  { explanation := "1993 年首次在宪法正文使用这一术语；保留已有术语标识，使用处各取本条法源。" }
+          | NOUN "经济" =>
+              model marketDomain := publicOwnershipFoundation.economicDomain =>
+                { explanation := "是实行的经济体制。" }
+          , { formalization := fun node => export_term _root_.CnLaw.Semantics.Constitution.NonPublicEconomy.marketComponent.marketEconomyTerm => node }
     | PUNCT "。"
 
   | S coordinateWithPlanning source 15 "1" retained_from .enacted1982 through .amended1988
@@ -142,12 +127,11 @@ formalized_article article15
           model ensure : ObjectId := ⟨"cn.constitution.art15.ensureEconomicGrowth"⟩ =>
             { explanation := "目的限定国民经济的协调发展，不能从保证推出目标已经达到。" }
       | S  -- AI 层级原文：从句｜国民经济按比例地协调发展
-        | NOUN  -- AI 层级原文：名词短语｜国民经济
+        | NOUN use_term economicRole.nationalEconomyTerm  -- AI 层级原文：名词短语｜国民经济
           | NOUN "国民" =>
               model nationalScope : ObjectId := ⟨"cn.constitution.art15.nationalEconomyScope"⟩ =>
                 { explanation := "修饰整个经济，不是公民资格判定。" }
           | NOUN "经济" => model economy := economicRole.context => { explanation := "沿用第七条国民经济概念。" }
-          , { formalization := fun node => use_term economicRole.nationalEconomyTerm => node }
         | VERB  -- AI 层级原文：动词短语｜按比例地协调发展
           | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜按比例地
             | ADP "按" =>
@@ -344,10 +328,21 @@ private def prohibitions := sentences.filter (·.legacyDeclarationKey == `prohib
 #guard prohibitions.length == 6
 #guard prohibitions.map (·.source.provision.paragraph) == ["2", "2", "3", "3", "3", "3"]
 
-#guard (establishSystem.modelAt .enacted1982).any (fun m =>
-  m.expected.2.1 == establishSystem.planned && m.expected.2.2 == some publicOwnershipFoundation.publicOwnership)
-#guard (establishSystem.modelAt .amended1993).any (fun m =>
-  m.expected.2.1 == establishSystem.market && m.expected.2.2.isNone)
+#guard [Edition.enacted1982, .amended1988].all fun edition =>
+  (establishSystem.foundation.queryAt edition).any fun query =>
+    (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
+      let frame := selected.model.expected
+      frame.head == establishSystem.institutionalBasis &&
+      (frame.modifierAt? .nmod).map (·.value) == some establishSystem.basis &&
+      frame.qualifiers.contains establishSystem.oldIdeology
+#guard [Edition.amended1993,.amended1999,.amended2004,.amended2018].all fun edition =>
+  (establishSystem.foundation.queryAt edition).isNone
+#guard [Edition.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018].all fun edition =>
+  (establishSystem.implementation.queryAt edition).any fun query =>
+    (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
+      selected.model.expected.predicate == some establishSystem.implement &&
+      (selected.model.expected.subjectBinding?.bind (·.value)) == some establishSystem.state &&
+      selected.model.expected.membersAt? .obj == some [publicOwnershipFoundation.economicDomain]
 #guard [Edition.enacted1982, .amended1988].all fun edition =>
   (establishSystem.newSystem.queryAt edition).isNone &&
   (establishSystem.oldSystem.queryAt edition).any fun query =>
@@ -525,4 +520,30 @@ run_cmd do
   m.expected.2 .established (fun _ _ => .established)
     (fun who => if who == prohibitDisorder.organization then .established else .undetermined)
     (fun _ _ => .established) == .established
+-- Independently evidence the two coordinated actor categories, while
+-- keeping the issuer, legal authority and actual disruption fixed.
+private def actorOnly (organization person : FactStatus)
+    (observe : FactStatus → (ObjectId → ObjectId → FactStatus) →
+      (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) → FactStatus) : FactStatus :=
+  observe .established
+    (fun who basis => if who == prohibitDisorder.prohibitingState &&
+      basis == prohibitDisorder.legalBasis then .established else .negated)
+    (fun who => if who == prohibitDisorder.organization then organization
+      else if who == prohibitDisorder.person then person else .negated)
+    (fun action target => if action == prohibitDisorder.disruption &&
+      target == prohibitDisorder.socialOrder then .established else .negated)
+
+#guard (prohibitDisorder.modelAt .amended2018).any fun model =>
+  actorOnly .established .negated model.expected.2 == .established &&
+  actorOnly .negated .established model.expected.2 == .established &&
+  actorOnly .negated .negated model.expected.2 == .negated &&
+  actorOnly .undetermined .negated model.expected.2 == .undetermined
+
+#guard ((prohibitDisorder.retainedSyntax .amended2018).join).any fun tree =>
+  let wrong : ClauseTree ReviewTypeBinding := tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.anchor.any (·.slot == `person) then node.withDependency .obj else node
+  tree.components.map (·.text) == wrong.components.map (·.text) &&
+    (prohibitDisorder.retainedSource.evaluate .amended2018 wrong).all
+      (fun model => actorOnly .negated .established model.2 != .established)
 CNLAW-END-TESTS -/

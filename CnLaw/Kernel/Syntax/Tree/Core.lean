@@ -66,12 +66,22 @@ structure SourcePayloadBinding where
   meaning : Option SourceAtomicMeaning := none
   deriving BEq
 
+/-- Only a selected native label change authorizes an edition-local change
+of the immediate parent role used by a shared lexical anchor. The original
+anchor stays attached to the same child, and the actual selected role is
+independently checked, not inferred from its spelling. -/
+structure RetainedRoleSelection where
+  original : PhraseKind
+  selected : PhraseKind
+  deriving BEq
+
 /-- AI: Review policies and terminology belong to a node's category metadata.
 Neither is a constituent, and adding either must not shift Linglib positions. -/
 structure ClauseCategory (Component : Type u) where
   linguistic : Option PhraseStructure.Cat := none
   dependency : Option UD.DepRel := none
   kind : Option PhraseKind := none
+  retainedRole : Option RetainedRoleSelection := none
   conditionGrouping : Option ConditionGrouping := none
   conditionInput : Option Lean.Name := none
   /-- A generated edge, not a copy of the subject's condition or its value. -/
@@ -836,6 +846,18 @@ def validateSyntaxReferences (key : Lean.Name) (tree : ClauseTree ReviewTypeBind
   unless problems.isEmpty do
     throwError "{key}: {String.intercalate "; " problems}"
 
+/-- Present a shared child's lexical anchor under the checked native parent
+role. Only direct lexical layouts are affected; nested phrases retain their
+own independent anchors and all underlying source payloads. -/
+private def RetainedRoleSelection.layout (selection : RetainedRoleSelection) : Layout → Layout
+  | .anchored anchor =>
+    if anchor.role == selection.original || anchor.role == .coordination then
+      .anchored { anchor with role := selection.selected }
+    else .anchored anchor
+  | .native category none inner note dependency =>
+    .native category none (selection.layout inner) note dependency
+  | other => other
+
 def ClauseTree.layout (node : ClauseTree Component) : Layout :=
   let resolve := fun (name : Lean.Name) =>
     match node.syntaxReferenceMatches name with
@@ -871,8 +893,13 @@ def ClauseTree.layout (node : ClauseTree Component) : Layout :=
     let note := if alternatives.isEmpty then label.cat.note else
       let note := label.cat.note.getD { description := "" }
       some { note with scope := note.scope ++ alternatives }
-    let layout := match ClauseTree.reviewPhraseKind label (children.any (·.2.1)) with
-      | some kind => .phrase kind (children.map Prod.fst) note
+    let childLayouts := children.map Prod.fst
+    let kind := ClauseTree.reviewPhraseKind label (children.any (·.2.1))
+    let childLayouts := match label.cat.retainedRole with
+      | some selection => if kind == some selection.selected then childLayouts.map selection.layout else childLayouts
+      | none => childLayouts
+    let layout := match kind with
+      | some kind => .phrase kind childLayouts note
       | none => label.cat.tokenLayout
     let layout := match label, label.cat.linguistic with
       | .phrase _ kind, some category => Layout.native category (some kind) layout (dependency := label.cat.dependency)
@@ -926,25 +953,28 @@ def ClauseTree.selectConjuncts (tree : ClauseTree Component) : ClauseTree Compon
 /-- Actual lexical occurrences indexed once for a retained sentence evaluation.
 Keep every duplicate and the independently computed direct-parent roles. -/
 def ClauseTree.localAnchorIndex (tree : ClauseTree Component) :
-    List (Anchor × Option PhraseKind × Option PhraseKind × Bool) :=
+    List (Anchor × Option PhraseKind × Option PhraseKind × Bool × Option RetainedRoleSelection) :=
   tree.subtrees.flatMap fun parent =>
     let coordinated := parent.children.any (·.value.cat.dependency == some .conj)
     let role := ClauseTree.reviewPhraseKind parent.value coordinated
     let base := ClauseTree.reviewPhraseKind parent.value false
     parent.children.filterMap fun child =>
-      child.value.cat.anchor.map fun actual => (actual, role, base, coordinated)
+      child.value.cat.anchor.map fun actual => (actual, role, base, coordinated, parent.value.cat.retainedRole)
 
 /-- Match the authored role against the indexed selected occurrence. Missing,
 ambiguous and misattached slots retain their different outcomes. -/
 def ClauseTree.localIndexedValueAt
-    (index : List (Anchor × Option PhraseKind × Option PhraseKind × Bool))
+    (index : List (Anchor × Option PhraseKind × Option PhraseKind × Bool × Option RetainedRoleSelection))
     (anchor : Anchor) (value : Value) : Option (Option Value) := do
   match index.filter (fun hit => hit.1.slot == anchor.slot) with
   | [] => return none
-  | [(actual, some role, base, coordinated)] =>
+  | [(actual, some role, base, coordinated, selectedRole)] =>
     let selected := anchor.inSelection coordinated
-    guard (actual == selected && role == selected.role)
-    guard (anchor.role == .coordination || base == some anchor.role)
+    guard (actual == selected)
+    let expectedRole := (selectedRole.map (·.selected)).getD selected.role
+    let originalBase := (selectedRole.map (·.original)).orElse fun _ => base
+    guard (role == expectedRole)
+    guard (anchor.role == .coordination || originalBase == some anchor.role)
     return some value
   | _ => none
 

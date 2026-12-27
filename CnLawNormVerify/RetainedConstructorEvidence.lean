@@ -9,15 +9,19 @@ namespace CnLawNormVerify
 
 /-- Accept the formal tree's compact print only when it reconstructs the
 independently pinned complete structural unit. -/
-def retainsFullPrint (sentence : SentenceProjection)
+private def retainsPrint (source : SourceText) (tree : Tree)
     (structures : List NormSemanticsPilot.SourceStructure)
     (sources : List NormSemanticsPilot.CompleteSourceEvidence) : Bool :=
-  let source := sentence.source
   match NormSemanticsPilot.verifiedCompleteSource? source structures sources with
   | none => false
   | some full =>
-    !source.quotation.isEmpty && String.join sentence.tree.tokens == source.quotation &&
+    !source.quotation.isEmpty && String.join tree.tokens == source.quotation &&
       (full.quotation == source.quotation || full.quotation.replace "\n" "" == source.quotation)
+
+def retainsFullPrint (sentence : SentenceProjection)
+    (structures : List NormSemanticsPilot.SourceStructure)
+    (sources : List NormSemanticsPilot.CompleteSourceEvidence) : Bool :=
+  retainsPrint sentence.source sentence.tree structures sources
 
 private structure RetainedBinding (α : Type) where
   reader : Name
@@ -92,18 +96,17 @@ unsafe def checkedRetainedConstructors (typeModules : Std.HashSet String)
     unless constructorInfo.induct == typeName do return none
     return some constructor) structures sources
 
-/-- The role and identity are evaluated on the actual generated payload.
-A constructor shared by all keys cannot establish any particular binding. -/
-unsafe def checkedRetainedKeys
+/-- A verified numbered source must reconstruct the independently pinned
+complete printing. The native resolver checks the actual predicate, argument,
+condition and object occurrences against the selected source. Coverage is
+returned as the existing governed clauses rather than reintroducing artificial
+role keys or recovering such keys from declaration names. -/
+def checkedNumberedItems? (query : SourceQuery Component (NumberedSource SourcePayloadBinding))
     (structures : List NormSemanticsPilot.SourceStructure)
     (sources : List NormSemanticsPilot.CompleteSourceEvidence) :
-    MetaM (Std.HashSet (Name × CnLaw.Objects.ObjectId)) :=
-  checkedBindings (fun payload => do
-    let type ← Meta.whnf (← getConstInfo payload).type
-    unless type.isAppOfArity ``ClauseKey 1 do return none
-    let role ← Meta.evalExpr Name (mkConst ``Name) type.appArg!
-    let value ← Meta.mkAppM ``ClauseKey.id #[mkConst payload]
-    let id ← Meta.evalExpr CnLaw.Objects.ObjectId (mkConst ``CnLaw.Objects.ObjectId) value
-    return some (role, id)) structures sources
+    Option (List (String × GovernedItem CnLaw.Objects.ObjectId SourcePayloadBinding CnLaw.Objects.ObjectId)) := do
+  let tree ← query.tree.layout.tree? (query.tree.components.map (·.text))
+  guard (retainsPrint query.reading.source tree structures sources)
+  query.tree.numberedGovernedItems? query.value
 
 end CnLawNormVerify

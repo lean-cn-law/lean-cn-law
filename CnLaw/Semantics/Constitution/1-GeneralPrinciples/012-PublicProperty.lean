@@ -79,7 +79,7 @@ formalized_article article12
       | VERB "保护" =>
           model protection : ObjectId := ⟨"cn.constitution.art12.protectPublicProperty"⟩ =>
             { explanation := "国家对首款所涉公共财产负保护职责。" }
-      | NOUN  -- AI 层级原文：名词短语｜社会主义的公共财产
+      | NOUN use_term inviolability.socialistPublicPropertyTerm  -- AI 层级原文：名词短语｜社会主义的公共财产
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜社会主义的
           | NOUN "社会主义" =>
               use_term stateNature.socialismTerm as protectedIdeology =>
@@ -92,7 +92,6 @@ formalized_article article12
           | NOUN "财产" =>
               model protectedProperty := inviolability.property =>
                 { explanation := "保护职责指向首款的整个公共财产类别。" }
-        , { formalization := fun node => use_term inviolability.socialistPublicPropertyTerm => node }
       , { formalization := fun node =>
             model protectedClass :
               (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=

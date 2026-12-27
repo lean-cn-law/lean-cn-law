@@ -223,15 +223,14 @@ formalized_article article42
     | NOUN  -- AI 层级原文：名词短语｜国营企业和城乡集体经济组织的劳动者
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国营企业和城乡集体经济组织的
         | NOUN  -- AI 层级原文：名词短语｜国营企业和城乡集体经济组织
-          | NOUN through .amended1988 as earlier  -- AI 层级原文：名词短语｜国营企业
+          | NOUN through .amended1988 as earlier use_term operateAutonomously.stateRunTerm  -- AI 层级原文：名词短语｜国营企业
             | ADJ "国营" .amod =>
                 model stateRun := operateAutonomously.stateRun =>
                   { explanation := "旧版按国营性质核对。" }
             | NOUN "企业" =>
                 model runEnterprise := operateAutonomously.runEnterprise =>
                   { explanation := "沿用第十六条的企业类别。" }
-            , { formalization := fun node => use_term operateAutonomously.stateRunTerm => node }
-          | NOUN retained_from .amended1993 as later
+          | NOUN retained_from .amended1993 as later use_term operateAutonomously.stateOwnedTerm
             -- AI 层级原文：名词短语｜国有企业
             | ADJ "国有" .amod =>
                 model stateOwned := operateAutonomously.stateOwned =>
@@ -239,7 +238,6 @@ formalized_article article42
             | NOUN "企业" =>
                 model ownedEnterprise := operateAutonomously.ownedEnterprise =>
                   { explanation := "企业同类不代表性质相同。" }
-            , { formalization := fun node => use_term operateAutonomously.stateOwnedTerm => node }
           | CCONJ "和" =>
               model eitherEmployer := FactStatus.or =>
                 { explanation := "两类均列入，个别劳动者所属组织符合其中一类即可。" }

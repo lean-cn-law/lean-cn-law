@@ -24,12 +24,11 @@ formalized_article article27
       | DET "一切" =>
           model allOrgans : ScopeQuantifier := .universal =>
             { explanation := "各国家机关均适用，不把培训对象当作机构职责主体。" }
-      | NOUN  -- AI 层级原文：名词短语｜国家机关
+      | NOUN use_term complianceDuty.stateAuthorityTerm  -- AI 层级原文：名词短语｜国家机关
         | NOUN "国家" => model organsState := complianceDuty.organState => { explanation := "限定国家机关的归属。" }
         | NOUN "机关" =>
             model stateOrgan := complianceDuty.stateOrgans =>
               { explanation := "复用第五条机关类型，不把工作人员当作机关。" }
-        , { formalization := fun node => use_term complianceDuty.stateAuthorityTerm => node }
     | VERB as administrationActions model governance := NKind.duty
       -- AI 层级原文：动词短语｜实行精简的原则，实行工作责任制，实行工作人员的培训和考核制度，不断提高工作质量和工作效率，反对官僚主义
       | VERB model streamliningAction := Observation.ActionPlan.implementationOf  -- AI 层级原文：动词短语｜实行精简的原则
@@ -136,21 +135,19 @@ formalized_article article27
           model allServiceActors : ScopeQuantifier := .universal =>
             { explanation := "对国家机关和国家工作人员均适用，不是两类身份必须同时成立。" }
       | NOUN .any model service := serveAndAnswer.obligatory  -- AI 层级原文：名词短语｜国家机关和国家工作人员
-        | NOUN condition stateOrgan  -- AI 层级原文：名词短语｜国家机关
+        | NOUN condition stateOrgan use_term complianceDuty.stateAuthorityTerm  -- AI 层级原文：名词短语｜国家机关
           | NOUN "国家" =>
               model organState := complianceDuty.organState =>
                 { explanation := "机关的国家归属与工作人员的任职关系分开。" }
           | NOUN "机关" => model stateOrgan := complianceDuty.stateOrgans => { explanation := "第一类职责主体。" }
-          , { formalization := fun node => use_term complianceDuty.stateAuthorityTerm => node }
         | CCONJ "和",
           { explanation := "机关与工作人员均受必须支配。", value := .term (serveAndAnswer.stateOrgan, serveAndAnswer.stateStaff) }
-        | NOUN .conj condition stateStaff  -- AI 层级原文：名词短语｜国家工作人员
+        | NOUN .conj condition stateStaff use_term widerEducation.stateWorkerTerm  -- AI 层级原文：名词短语｜国家工作人员
           | NOUN "国家" => model staffState := widerEducation.staffState => { explanation := "限定第二类人员。" }
           | NOUN "工作" => model staffWork := widerEducation.publicWork => { explanation := "承接工作人员的工作身份。" }
           | NOUN "人员" =>
               model stateStaff := widerEducation.stateStaff =>
                 { explanation := "复用第十九条国家工作人员。" }
-          , { formalization := fun node => use_term widerEducation.stateWorkerTerm => node }
     | VERB
       -- AI 层级原文：动词短语｜必须依靠人民的支持，经常保持同人民的密切联系，倾听人民的意见和建议，接受人民的监督，努力为人民服务
       | AUX "必须" => model obligatory : NKind := .duty => { explanation := "统辖后续五组义务。" }
@@ -251,7 +248,7 @@ formalized_article article27
   | S constitutionalOath source 27 "3" retained_from .amended2018
     -- AI 层级原文：句子｜国家工作人员就职时应当依照法律规定公开进行宪法宣誓。
     model oath
-    | NOUN .nsubj condition stateWorker  -- AI 层级原文：名词短语｜国家工作人员
+    | NOUN .nsubj condition stateWorker use_term widerEducation.stateWorkerTerm  -- AI 层级原文：名词短语｜国家工作人员
       | NOUN .compound  -- AI 层级原文：名词短语·修饰｜国家工作
         | NOUN "国家" .compound =>
             model staffState := widerEducation.staffState =>
@@ -262,7 +259,6 @@ formalized_article article27
       | NOUN "人员" =>
           model stateWorker := widerEducation.stateStaff =>
             { explanation := "复用第十九条，不另起一组适用人员。" }
-      , { formalization := fun node => use_term widerEducation.stateWorkerTerm => node }
     | VERB  -- AI 层级原文：动词短语｜就职时应当依照法律规定公开进行宪法宣誓
       | NOUN .adjunction .advmod condition takingOffice  -- AI 层级原文：名词短语·修饰｜就职时
         , { description := "明确时间条件是就职时，不把任何在职期间都当作发生了新的宣誓义务。" }
