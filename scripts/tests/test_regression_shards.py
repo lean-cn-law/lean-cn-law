@@ -124,6 +124,75 @@ class RegressionShardTests(unittest.TestCase):
                 self.assertEqual(runner.case_group(case), name)
                 self.assertEqual(sum(name in group for group in groups), 1)
 
+    def test_seed_copy_command_keeps_linux_and_supports_macos(self):
+        from scripts.verification import run_ci_workers as ci
+
+        source, destination = Path("/tmp/seed-src"), Path("/tmp/dst-dir")
+        self.assertEqual(
+            ci.seed_copy_command(source, destination, platform="linux"),
+            ["cp", "-a", "--reflink=auto", str(source) + "/.", str(destination)],
+        )
+        darwin_cmd = ci.seed_copy_command(source, destination, platform="darwin")
+        self.assertEqual(
+            darwin_cmd, ["cp", "-c", "-R", str(source) + "/.", str(destination)]
+        )
+        self.assertNotIn("--reflink=auto", darwin_cmd)
+        self.assertNotIn("-a", darwin_cmd)
+        with patch.object(sys, "platform", "darwin"):
+            self.assertEqual(ci.seed_copy_command(source, destination), darwin_cmd)
+        with patch.object(sys, "platform", "linux"):
+            self.assertEqual(
+                ci.seed_copy_command(source, destination),
+                ci.seed_copy_command(source, destination, platform="linux"),
+            )
+        with patch.object(ci.subprocess, "run") as run:
+            ci.copy_seed_tree(source, destination)
+            run.assert_called_once_with(
+                ci.seed_copy_command(source, destination), check=True
+            )
+
+    def test_copy_seed_tree_roundtrip_isolation_and_links(self):
+        from scripts.verification import run_ci_workers as ci
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            source, destination = base / "seed", base / "dst"
+            (source / "lib/sub").mkdir(parents=True)
+            destination.mkdir()
+            (source / "lib/sub/a.txt").write_text("original", encoding="utf-8")
+            (source / ".fixture").write_text("dotfile", encoding="utf-8")
+            script = source / "run.sh"
+            script.write_text("#!/bin/sh\n", encoding="utf-8")
+            os.chmod(script, 0o755)
+            os.symlink("lib/sub/a.txt", source / "link-file")
+            os.symlink("missing-target", source / "rel-broken")
+
+            ci.copy_seed_tree(source, destination)
+
+            self.assertEqual(
+                (destination / "lib/sub/a.txt").read_text(encoding="utf-8"), "original"
+            )
+            self.assertEqual(
+                (destination / ".fixture").read_text(encoding="utf-8"), "dotfile"
+            )
+            if os.name == "posix":
+                self.assertEqual(script.stat().st_mode & 0o777, 0o755)
+                self.assertEqual(destination.joinpath("run.sh").stat().st_mode & 0o777, 0o755)
+            self.assertTrue((destination / "link-file").is_symlink())
+            self.assertEqual(os.readlink(destination / "link-file"), "lib/sub/a.txt")
+            self.assertTrue((destination / "rel-broken").is_symlink())
+            self.assertEqual(os.readlink(destination / "rel-broken"), "missing-target")
+            self.assertFalse(
+                os.path.samestat(
+                    (source / "lib/sub/a.txt").stat(),
+                    (destination / "lib/sub/a.txt").stat(),
+                )
+            )
+            (destination / "lib/sub/a.txt").write_text("mutated", encoding="utf-8")
+            self.assertEqual(
+                (source / "lib/sub/a.txt").read_text(encoding="utf-8"), "original"
+            )
+
     def test_shallow_seed_has_private_objects_and_falls_back_on_loose_commits(self):
         from scripts.verification import run_ci_workers as ci
 
