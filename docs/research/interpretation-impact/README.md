@@ -1,5 +1,9 @@
 # 从最小区分见证到法律后果追踪与安全复用
 
+[换版后先看哪几题？](impact/README.md) · [最小重算集合的证明](impact/proofs.md) · [七案对照](impact/cases.md) · [离线复验](impact/replay.py)
+
+沿用下方的旧值复用判据，加入模块依赖、外部计算与完整重算的逐项对照。说明为什么 1,296 组都要保留换版记录、只有 8 组年龄条件改变，以及何时可以仅重算这 8 项。
+
 [旧结论还能用吗？](continuity/README.md) · [最小复核与证据连续性](continuity/proofs.md) · [公开文书的作用范围](continuity/cases.md) · [离线复验](continuity/replay.py)
 
 从旧值是否还能沿用，推到来源可能相关、撤销历史未收齐时怎样判断。区分结论不变、凭据连续和理由可复用。

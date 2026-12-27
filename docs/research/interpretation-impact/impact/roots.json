@@ -1,0 +1,178 @@
+{
+  "closures": {
+    "AgeCert.tight": [
+      "AgeCert.bitMeaning",
+      "AgeCert.full",
+      "CnLaw.Semantics.CriminalApplicability.age_bands",
+      "GateCert.fixes_iff",
+      "GateCert.oneBlock",
+      "GateCert.sufficient",
+      "ImpactAge.agreed",
+      "ImpactAge.band"
+    ],
+    "Hearing.provenance": [
+      "Recheck.impossible"
+    ],
+    "ImpactAge.incompleteCannotCollapse": [
+      "CnLaw.Semantics.CriminalApplicability.age_bands",
+      "CnLaw.Semantics.CriminalApplicability.lower_band_requires_approval",
+      "ImpactAge.staysIfNotApproved",
+      "ImpactAge.unknownApproval"
+    ],
+    "Joint.different_iff": [
+      "Joint.coarsen",
+      "Joint.consistency",
+      "Joint.separate",
+      "Joint.sound",
+      "Joint.transport"
+    ],
+    "Joint.undecided": [
+      "Joint.coarsen",
+      "Joint.consistency",
+      "Joint.finest",
+      "Joint.sound",
+      "Joint.transport"
+    ],
+    "PartialGate.ageAlternatives": [
+      "AgeCert.full",
+      "ImpactDispatch.signal_iff",
+      "PartialGate.lower",
+      "PartialGate.possible",
+      "PartialGate.possibleNot",
+      "PartialGate.residual",
+      "PartialGate.upper"
+    ],
+    "Routing.retract": [
+      "Routing.ask_iff",
+      "Routing.clear",
+      "Routing.compare",
+      "Safe46.subset_clear",
+      "Signed.along",
+      "Signed.ambiguous",
+      "Signed.bit_comp",
+      "Signed.bit_self",
+      "Signed.bit_swap",
+      "Signed.bit_zero",
+      "Signed.entails_iff",
+      "Signed.sound",
+      "Signed.toggle_ok"
+    ],
+    "Routing.unlinked": [
+      "Recheck.mixed_of_diff",
+      "Signed.along",
+      "Signed.ambiguous",
+      "Signed.bit_comp",
+      "Signed.bit_self",
+      "Signed.bit_swap",
+      "Signed.sound",
+      "Signed.toggle_ok"
+    ],
+    "Screen.verifiedPolicy": [
+      "AgeCert.bitMeaning",
+      "Channel.fixedGate",
+      "CnLaw.Semantics.CriminalApplicability.age_bands",
+      "ImpactAge.agreed",
+      "ImpactAge.band",
+      "ImpactAge.mask19",
+      "ImpactAge.mask38",
+      "ImpactDispatch.aligned",
+      "ImpactDispatch.correct",
+      "ImpactDispatch.endToEnd",
+      "ImpactDispatch.signal_iff",
+      "Registered.actual",
+      "Registered.anchor",
+      "Registered.extensionFits",
+      "Registered.invert",
+      "Registered.live",
+      "Registered.minimal",
+      "Registered.orient",
+      "Registered.output",
+      "Registered.sizeOne",
+      "Routing.ask_iff",
+      "Routing.clear",
+      "Routing.compare",
+      "Routing.route_iff",
+      "Safe46.correct_iff",
+      "Screen.reopen_iff",
+      "Signed.along",
+      "Signed.ambiguous",
+      "Signed.bit_comp",
+      "Signed.bit_one",
+      "Signed.bit_self",
+      "Signed.bit_swap",
+      "Signed.bit_zero",
+      "Signed.entails_iff",
+      "Signed.sound",
+      "Signed.toggle_ok"
+    ],
+    "ShortOrder.agePolicy": [
+      "AgeCert.bitMeaning",
+      "AgeCert.full",
+      "CnLaw.Semantics.CriminalApplicability.age_bands",
+      "ImpactAge.agreed",
+      "ImpactAge.band",
+      "ShortOrder.cheaper",
+      "ShortOrder.complete",
+      "ShortOrder.dominance",
+      "ShortOrder.how",
+      "ShortOrder.less",
+      "ShortOrder.noRepeat",
+      "ShortOrder.onSpine",
+      "ShortOrder.retained"
+    ]
+  },
+  "required": {
+    "AgeCert.tight": [
+      "GateCert.fixes_iff",
+      "AgeCert.full",
+      "AgeCert.bitMeaning"
+    ],
+    "Hearing.provenance": [
+      "Recheck.impossible"
+    ],
+    "ImpactAge.incompleteCannotCollapse": [
+      "CnLaw.Semantics.CriminalApplicability.lower_band_requires_approval"
+    ],
+    "Joint.different_iff": [
+      "Joint.coarsen",
+      "Joint.separate"
+    ],
+    "Joint.undecided": [
+      "Joint.coarsen",
+      "Joint.finest"
+    ],
+    "PartialGate.ageAlternatives": [
+      "PartialGate.possible",
+      "PartialGate.possibleNot",
+      "AgeCert.full"
+    ],
+    "Routing.retract": [
+      "Safe46.subset_clear"
+    ],
+    "Routing.unlinked": [
+      "Recheck.mixed_of_diff",
+      "Signed.ambiguous"
+    ],
+    "Screen.verifiedPolicy": [
+      "ImpactDispatch.endToEnd",
+      "Registered.output",
+      "Registered.minimal",
+      "Routing.route_iff",
+      "Safe46.correct_iff",
+      "Signed.entails_iff",
+      "Signed.ambiguous",
+      "ImpactDispatch.correct",
+      "ImpactAge.mask19",
+      "ImpactAge.mask38",
+      "ImpactAge.band",
+      "CnLaw.Semantics.CriminalApplicability.age_bands"
+    ],
+    "ShortOrder.agePolicy": [
+      "ShortOrder.dominance",
+      "ShortOrder.cheaper",
+      "ShortOrder.complete",
+      "AgeCert.full",
+      "AgeCert.bitMeaning"
+    ]
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "first_in_pair": [
+    "base",
+    "ranked",
+    "base",
+    "ranked",
+    "base",
+    "ranked",
+    "base",
+    "ranked",
+    "base",
+    "ranked",
+    "base",
+    "ranked"
+  ],
+  "grid_sha256": "dcceca6c019baf48082347c92a4a26dc4ef7bbe12bbed76a8f2ec581d924467d",
+  "observed_on_all_rows": {
+    "desk": true,
+    "missing_queued": false,
+    "old_opinion_eligible": false,
+    "old_refused": true,
+    "source_changed": true,
+    "source_queued": true,
+    "verified_queued": true
+  },
+  "original_crosscheck_sha256": "aba86d86352f73741bd11bfdd10454592dc79537856608d5d7c00289cb28eb02",
+  "original_handoff_sha256": "391ef57521abd57c3c8e46a86d16c852b2f22fb1527d73941d14c1aa8b342572",
+  "original_timing_sha256": "742bc06718027e196f5cf182869b4bf8027226b4719f77907c83bbed149c2023",
+  "paired_ns": [
+    [
+      411439976,
+      412914477,
+      1474501
+    ],
+    [
+      410228562,
+      409950277,
+      -278285
+    ],
+    [
+      474826017,
+      494697777,
+      19871760
+    ],
+    [
+      417344044,
+      433053729,
+      15709685
+    ],
+    [
+      408580939,
+      414235752,
+      5654813
+    ],
+    [
+      413660750,
+      421059038,
+      7398288
+    ],
+    [
+      423777962,
+      415725322,
+      -8052640
+    ],
+    [
+      423761161,
+      426033236,
+      2272075
+    ],
+    [
+      419214660,
+      425174750,
+      5960090
+    ],
+    [
+      417643360,
+      425786432,
+      8143072
+    ],
+    [
+      413678401,
+      434278489,
+      20600088
+    ],
+    [
+      414707162,
+      464711325,
+      50004163
+    ]
+  ],
+  "revision": "e334693ca13d9ed0361838d14ee5b96f65f8778e",
+  "scope": "Projection of a local workbench run on synthetic inputs. No claim about deployment, sign-off or approval."
+}
