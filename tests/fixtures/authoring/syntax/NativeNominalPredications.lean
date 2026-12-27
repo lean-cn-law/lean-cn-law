@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
+import CnLaw.Kernel.Syntax.Tree.SharedAdjunct.Proofs
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 
 namespace NativeNominalPredications
@@ -202,3 +203,87 @@ formalized_article fixture retained_from .enactedinitial where
       ({ query with tree := changed, value := frame }.evaluate facts).toOption.isNone
 
 end NativeProvisionAction
+
+namespace CopularSharedSubject
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel
+edition_family for registered "copular-shared-subject" titled "Shared subject and qualified nominal predications" where
+  enacted ("initial", 20260101)
+  amended ("later", 20270101)
+formalized_article fixture retained_from .enactedinitial where
+  | S identity source 1 "1"
+    | PROPN "Office" .nsubj => model office : ObjectId := ⟨"fixture.office"⟩ => { explanation := "Actual subject." }
+    | PUNCT ","
+    | S as frames
+      | S
+        | AUX "is" .cop, { explanation := "Copula.", value := .fromSyntax }
+        | NOUN
+          | NOUN .nmod
+            | NOUN "council" => model council : ObjectId := ⟨"fixture.council"⟩ => { explanation := "Principal." }
+            | PART "'s" .case, { explanation := "Genitive marker.", value := .fromSyntax }
+          | NOUN "executor" => model executive : ObjectId := ⟨"fixture.executor"⟩ => { explanation := "Qualified role." }
+      | PUNCT ","
+      | S .conj
+        | AUX "is" .cop, { explanation := "Copula.", value := .fromSyntax }
+        | NOUN
+          | ADJ "highest" .amod => model rank : ObjectId := ⟨"fixture.rank"⟩ => { explanation := "Independent qualification." }
+          | NOUN "agency" => model agency : ObjectRef  := (.category ⟨"fixture.org"⟩ ⟨"fixture.agency"⟩) => { explanation := "Predicated legal category." }
+  | S contrast source 2 "1"
+    | PROPN "Office" .nsubj => model office : ObjectId := ⟨"fixture.office"⟩ => { explanation := "Overt outer subject." }
+    | S as frames
+      | S
+        | AUX "is" .cop, { explanation := "Copula.", value := .fromSyntax }
+        | NOUN "executor" => model executive : ObjectId := ⟨"fixture.executor"⟩ => { explanation := "First role." }
+      | CCONJ "and"
+      | S .conj
+        | PROPN "Board" .nsubj => model board : ObjectId := ⟨"fixture.board"⟩ => { explanation := "Independent local subject." }
+        | AUX "is" .cop, { explanation := "Copula.", value := .fromSyntax }
+        | NOUN "authority" => model authority : ObjectId := ⟨"fixture.authority"⟩ => { explanation := "Separate role." }
+
+private def actualFrames (frames : List SourcePredicateFrame) : Bool :=
+  match frames with
+  | [execution, administration] =>
+    execution.subjectBinding?.bind (·.value) == some identity.office &&
+    execution.subjectBinding?.map (·.source) == administration.subjectBinding?.map (·.source) &&
+    execution.predicate == some identity.executive &&
+    execution.nominalHead.any (fun head => head.resolution == .complete &&
+      head.attachments.any (fun edge => edge.role == .nmod &&
+        edge.governedSource == head.headSource &&
+        (match edge.facet with | some (.bound binding) => binding.value == some identity.council | _ => false))) &&
+    administration.headBinding.bind (·.referent) == some identity.agency &&
+    administration.nominalHead.any (fun head => head.resolution == .complete &&
+      head.attachments.any (fun edge => edge.role == .amod &&
+        edge.governedSource == head.headSource &&
+        (match edge.facet with | some (.bound binding) => binding.value == some identity.rank | _ => false)))
+  | _ => false
+
+#guard actualFrames identity.frames
+#guard [Edition.enactedinitial, .amendedlater].all fun e =>
+  (identity.frames.queryAt e).any fun query =>
+    (query.evaluate SourceNodeCase.selected).toOption.any fun result => actualFrames result.model.expected
+#guard contrast.frames.map (fun frame => frame.subjectBinding?.bind (·.value)) == [some contrast.office, some contrast.board]
+#guard
+  let source := identity.syntax
+  let changed : ClauseTree ReviewTypeBinding := source.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .conj then node.withDependency .ccomp else node
+  changed.components.map (·.text) == source.components.map (·.text) &&
+  (changed.predicateFramesFor? ``identity.frames).isNone &&
+  ((changed.predicateFrameAt? ⟨[2,2]⟩).any fun f => f.subjectBinding?.isNone)
+#guard
+  let source := identity.syntax
+  let changed : ClauseTree ReviewTypeBinding := source.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .nsubj then node.withDependency .obj else node
+  changed.components.map (·.text) == source.components.map (·.text) &&
+  (changed.predicateFramesAt? ⟨[2]⟩).all (fun frames => frames.all (fun f => f.subjectBinding?.isNone))
+#guard
+  let source := identity.syntax
+  let changed : ClauseTree ReviewTypeBinding := source.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .nmod then node.withDependency .obj else node
+  changed.components.map (·.text) == source.components.map (·.text) &&
+  (changed.predicateFrameAt? ⟨[2,0]⟩).any (fun frame =>
+    frame.predicate == some identity.executive &&
+    frame.nominalHead.any (fun head => head.resolution == .unresolved &&
+      !head.attachments.any (fun edge => edge.role == .nmod)))
+end CopularSharedSubject

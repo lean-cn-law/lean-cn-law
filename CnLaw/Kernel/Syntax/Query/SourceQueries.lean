@@ -240,6 +240,9 @@ structure SourcePredicateFrame where
   headSource : GornAddress
   headBinding : Option (SourceBinding (Option ObjectId))
   arguments : List SourceArgumentBinding
+  /-- When the predicate is a nominal constituent, retain its actual head and
+  qualification geometry (including a typed category referent). -/
+  nominalHead : Option SourceNominalMember := none
   deriving BEq
 
 def SourcePredicateFrame.head (frame : SourcePredicateFrame) : Option Lean.Name :=
@@ -581,6 +584,7 @@ phrase or an ambiguous group cannot borrow that subject. -/
 private def ClauseTree.governingSubjectClause? (tree : ClauseTree Component)
     (path : GornAddress) (origin : ClauseTree Component) : Option GornAddress := do
   let clause ← tree.enclosingClauseAt? path
+  if path == clause then return ← tree.coordinatedClauseSubject? path
   guard (path.depth > clause.depth)
   if path.depth == clause.depth + 1 && origin.value.cat.dependency.isNone then return clause
   let steps := List.range (path.depth - clause.depth)
@@ -622,6 +626,18 @@ private def ClauseTree.predicateFrameWithHeadAt? (tree : ClauseTree Component) (
          child.value.cat.linguistic == some (.lex .ADP)
        else [some (.lex .VERB), some (.lex .ADJ)].contains child.value.cat.linguistic) &&
       (!child.value.cat.fields.isEmpty || !child.value.cat.payloads.isEmpty)
+  let nominalHead : Option SourceNominalMember ← if copular then do
+    let projections := node.children.zipIdx.filter fun (child, _) =>
+      child.value.cat.dependency.isNone &&
+        [some (.lex .NOUN), some (.lex .PROPN), some (.lex .ADJ)].contains child.value.cat.linguistic
+    let [(part, index)] := projections | none
+    if [some (.lex .NOUN), some (.lex .PROPN)].contains part.value.cat.linguistic then
+      let resolved ← ClauseTree.nominalArgumentBindings? part
+      let [member] := resolved.geometry | none
+      guard member.headBinding.isSome
+      pure (some (member.rebase (nodePath * (⟨[index]⟩ : GornAddress))))
+    else pure none
+  else pure none
   let heads := node.children.filter eligible
   let directLexical := heads.filter (·.children.isEmpty)
   let selected : Option (GornAddress × Option (SourceBinding (Option ObjectId))) ← match chosenHead with
@@ -646,6 +662,7 @@ private def ClauseTree.predicateFrameWithHeadAt? (tree : ClauseTree Component) (
       pure (some (head, binding))
   let candidate : Option (SourceBinding (Option ObjectId)) :=
     if let some (_, binding) := selected then binding
+    else if let some member := nominalHead then member.headBinding
     else if !copular && node.value.cat.linguistic == some (.lex .VERB) &&
         directLexical.isEmpty then do
       -- An explicit model on the whole predicate is authoritative
@@ -689,7 +706,7 @@ private def ClauseTree.predicateFrameWithHeadAt? (tree : ClauseTree Component) (
           let argument ← ClauseTree.argumentBinding? child role (layerPath * ⟨[index]⟩)
           if decide role.IsCore then guard (!(arguments.any (·.role == role)))
           arguments := arguments ++ [argument]
-  return ⟨path, headSource, candidate, arguments⟩
+  return ⟨path, headSource, candidate, arguments, nominalHead⟩
 
 /-- Resolve a unique grammatical predicate without guessing a coordinated
 member from token order. The plural source resolver uses the same function. -/

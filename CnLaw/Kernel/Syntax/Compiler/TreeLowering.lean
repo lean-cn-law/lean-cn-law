@@ -1200,12 +1200,14 @@ private def directCopularOrder? (children : Array (TSyntax `articleIndentedLine)
 
 /-- One clause's direct predicate or copular complement is a grammatical
 frame, not a positional product of its semantic children. -/
-private def directSourcePredicateShape (children : Array (TSyntax `articleIndentedLine)) : Bool :=
+private def directSourcePredicateShape (children : Array (TSyntax `articleIndentedLine))
+    (withinCoordination : Bool := false) : Bool :=
   let roles := children.map directPredicateRole?
-  (roles.filter (fun role => [some `nsubj, some `csubj].contains role)).size == 1 &&
-    (children.any (localPredicateWord `VERB) ||
-      ((roles.filter (· == some `cop)).size == 1 &&
-        (roles.filter (· == some `nominalPredicate)).size == 1))
+  let subjects := (roles.filter (fun role => [some `nsubj, some `csubj].contains role)).size
+  let copular := (roles.filter (· == some `cop)).size == 1 &&
+    (roles.filter (· == some `nominalPredicate)).size == 1
+  (subjects == 1 && (children.any (localPredicateWord `VERB) || copular)) ||
+    (withinCoordination && subjects == 0 && copular)
 
 def sourcePredicateShape (children : Array (TSyntax `articleIndentedLine)) : Bool :=
   directSourcePredicateShape children ||
@@ -1284,7 +1286,7 @@ def predicateCoordinationShape (children : Array (TSyntax `articleIndentedLine))
   directMemberSequence children && members.all (fun member =>
     if member.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase then
       let parts := member.raw[6].getArgs.map fun child => ⟨child⟩
-      if member.raw[1].getId == `S then directSourcePredicateShape parts
+      if member.raw[1].getId == `S then directSourcePredicateShape parts true
       else member.raw[1].getId == `VERB &&
         (localPredicateShape parts || localPredicateGroupShape parts ||
           (hasClause && !(phraseModels member.raw).isEmpty))

@@ -141,6 +141,40 @@ def ClauseTree.enclosingClauseAt? (tree : ClauseTree Component) (path : GornAddr
   return ← ((List.range (path.depth + 1)).reverse.map path.take).find? fun p =>
     (tree.subtreeAt p).any (fun clause => clause.value.cat.linguistic == some .S)
 
+/-- A subjectless complete clause may share an overt subject only through
+the actual distributive coordination containing it. A local overt subject,
+a dependent clause, and an unrelated sibling never borrow that subject. -/
+def ClauseTree.coordinatedClauseSubject? (tree : ClauseTree Component)
+    (path : GornAddress) : Option GornAddress := do
+  let some (origin : ClauseTree Component) := tree.subtreeAt path | none
+  let isSubject := fun (node : ClauseTree Component) =>
+    [some UD.DepRel.nsubj, some UD.DepRel.csubj].contains node.value.cat.dependency
+  guard (origin.value.cat.linguistic == some .S && !origin.children.any isSubject)
+  let rec walk (fuel : Nat) (current : GornAddress) (inGroup : Bool) : Option GornAddress := do
+    match fuel with
+    | 0 => none
+    | fuel + 1 =>
+      guard (current.depth > 0)
+      let parentPath := current.take (current.depth - 1)
+      let index ← current.toList.getLast?
+      let some (parent : ClauseTree Component) := tree.subtreeAt parentPath | none
+      let some (child : ClauseTree Component) := parent.children[index]? | none
+      let layout := ((ClauseTree.layout parent).tree? ((ClauseTree.components parent).map (·.text))).bind Tree.coordinationLayout?
+      if let some group := layout then
+        guard (group.members.contains index && group.shared.all (fun (_, mode) => mode == .distributive))
+        walk fuel parentPath true
+      else do
+        guard (inGroup && parent.value.cat.linguistic == some .S &&
+          child.value.cat.dependency.isNone)
+        guard ((parent.children.filter isSubject).length == 1)
+        guard (parent.children.zipIdx.all fun (sibling, i) =>
+          i == index || isSubject sibling ||
+            (sibling.children.isEmpty && sibling.value.cat.fields.isEmpty &&
+              sibling.value.cat.payloads.isEmpty &&
+              sibling.value.cat.linguistic == some (.lex .PUNCT)))
+        return parentPath
+  walk path.depth path false
+
 /-- Resolve overt arguments of one clause in the supplied source tree. An
 embedded clause can fill an argument position, but owns its own arguments. -/
 def ClauseTree.argumentsAt? (tree : ClauseTree Component) (path : GornAddress) :
