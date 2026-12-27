@@ -173,23 +173,16 @@ formalized_article article15
     | PUNCT "。"
 
   | S regulateEconomy source 15 "2" retained_from .amended1993
-    model duties :
-      (FactStatus → ObjectId → List (NKind × ObjectId × FactStatus)) :=
-      (fun inScope who =>
-        let rule := regulateEconomy.duty
-        let applies := if who == regulateEconomy.state then rule.activeStatus inScope else .negated
-        [(rule.effect, regulateEconomy.legislation, applies),
-         (rule.effect, regulateEconomy.coordination, applies)])
     -- AI 层级原文：句子｜国家加强经济立法，完善宏观调控。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "两项职责的国家主体，不是个案授权机关。" }
-    | VERB  -- AI 层级原文：动词短语｜加强经济立法，完善宏观调控
+    | VERB as duties model duty : NKind := .duty  -- AI 层级原文：动词短语｜加强经济立法，完善宏观调控
       | VERB  -- AI 层级原文：动词短语｜加强经济立法
         | VERB "加强" =>
             model strengthen : ObjectId := ⟨"cn.constitution.art15.strengthenLegislation"⟩ =>
               { explanation := "支配经济立法这一项，不支配下一并列项。" }
-        | NOUN  -- AI 层级原文：名词短语｜经济立法
-          | NOUN "经济" =>
+        | NOUN .obj  -- AI 层级原文：名词短语｜经济立法
+          | NOUN "经济" .compound =>
               model legislationDomain := publicOwnershipFoundation.economicDomain =>
                 { explanation := "限定立法的领域。" }
           | NOUN "立法" =>
@@ -200,24 +193,13 @@ formalized_article article15
         | VERB "完善" =>
             model improve : ObjectId := ⟨"cn.constitution.art15.improveMacroRegulation"⟩ =>
               { explanation := "支配宏观调控，是与前项不同的动作。" }
-        | NOUN  -- AI 层级原文：名词短语｜宏观调控
-          | ADJ "宏观" =>
+        | NOUN .obj  -- AI 层级原文：名词短语｜宏观调控
+          | ADJ "宏观" .amod =>
               model macroScope : ObjectId := ⟨"cn.constitution.art15.macroScope"⟩ =>
                 { explanation := "限定调控的层级，不把微观经营活动当本条的整体调控。" }
           | NOUN "调控" =>
               model coordination : ObjectId := ⟨"cn.constitution.art15.macroRegulation"⟩ =>
                 { explanation := "完善宏观调控与加强经济立法并列，不替代后者的法源依据。" }
-      , { formalization := fun node =>
-            model duty := (CnLaw.Syntax.ruleFor NKind.duty) =>
-            model assessDuties :=
-              (fun (applies : FactStatus) (who : ObjectId)
-                  (evidence : ObjectId → ObjectId → ObjectId → FactStatus) =>
-                (Observation.forMembers
-                    (Observation.partyScope (regulateEconomy.duty.activeStatus applies) regulateEconomy.state who)
-                    [(regulateEconomy.strengthen, regulateEconomy.legislation, regulateEconomy.legislationDomain),
-                     (regulateEconomy.improve, regulateEconomy.coordination, regulateEconomy.macroScope)]
-                    (fun triple => (triple.2.1, triple)) evidence).map
-                  (fun (measure, status) => (regulateEconomy.duty.effect, measure, status))) => node }
     | PUNCT "。"
 
   | S prohibitDisorder source 15 "2" retained_from .enacted1982 through .amended1988
@@ -359,7 +341,7 @@ private def prohibitions := sentences.filter (·.legacyDeclarationKey == `prohib
       (selected.model.expected.modifierAt? .nmod).map (·.value) == some establishSystem.marketIdeology
 #guard establishSystem.planned != establishSystem.market
 #guard coordinateWithPlanning.planningBalance != coordinateWithPlanning.marketAid
-#guard regulateEconomy.duty.effect == .duty
+#guard regulateEconomy.duty == .duty
 
 #guard (prohibitDisorder.modelAt .amended1988).any (fun m =>
   m.expected.1.activeStatus (.established, .undetermined, .established, .negated, .negated, .established)
@@ -400,8 +382,26 @@ private def subordinateQuotes (edition : CnLaw.Semantics.Constitution.Edition) :
 #guard !(establishSystem.termOccurrencesAt .amended1988).any (fun e => e.spelling == "社会主义市场经济")
 #guard CnLaw.Semantics.Constitution.NonPublicEconomy.marketComponent.marketEconomyTerm.declaration ==
   `CnLaw.Semantics.Constitution.NonPublicEconomy.marketComponent.marketEconomyTerm
-#guard regulateEconomy.duties .established regulateEconomy.state
-  == [(.duty, regulateEconomy.legislation, .established), (.duty, regulateEconomy.coordination, .established)]
+private def economicDuties (e : Edition) (scope : FactStatus) (party : CnLaw.Objects.ObjectId)
+    (evidence : CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → FactStatus) :
+    Option (List (NKind × CnLaw.Objects.ObjectId × FactStatus)) := do
+  let some q := regulateEconomy.duties.queryAt e | none
+  let some mode := regulateEconomy.duty.queryAt e | none
+  let rows : List (SourcePredicateFrame × List NormativeMemberReport) ← (q.evaluate
+    (⟨party, .dependency .obj, fun frame member => Observation.predicateMemberQualifications frame member evidence,
+      some scope⟩ : PredicateMemberCase)).toOption
+  return rows.flatMap fun (_, members) => members.filterMap fun member => do
+    let target ← member.member.value
+    return (mode.value, target, member.status)
+
+private def assessEconomicDuties (scope : FactStatus) (party : CnLaw.Objects.ObjectId)
+    (evidence : CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → FactStatus) :=
+  (economicDuties .amended2018 scope party evidence).getD []
+
+#guard [Edition.amended1993,.amended1999,.amended2004,.amended2018].all fun e =>
+  economicDuties e .established regulateEconomy.state (fun _ _ _ => .established)
+  == some [(.duty, regulateEconomy.legislation, .established), (.duty, regulateEconomy.coordination, .established)]
+#guard (economicDuties .amended1988 .established regulateEconomy.state (fun _ _ _ => .established)).isNone
 
 private def queriedDisorder (e : Edition) (s : FactStatus) (action : ObjectId)
     (target : ObjectId := if action == prohibitDisorder.planHarm then prohibitDisorder.nationalPlan
@@ -476,7 +476,7 @@ run_cmd do
   (fun _ _ _ _ => .undetermined)
   == ([(coordinateWithPlanning.planningBalance, .negated), (coordinateWithPlanning.marketAid, .established)],
     .undetermined)
-#guard regulateEconomy.assessDuties .established regulateEconomy.state
+#guard assessEconomicDuties .established regulateEconomy.state
   (fun action object aspect =>
     if action == regulateEconomy.strengthen && object == regulateEconomy.legislation &&
       aspect == regulateEconomy.legislationDomain then .established
@@ -505,9 +505,9 @@ run_cmd do
 #guard sentences.all fun row =>
   String.join (Tree.tokens row.tree) == row.source.quotation
 
-#guard regulateEconomy.assessDuties .established ⟨"other"⟩ (fun _ _ _ => .established)
+#guard assessEconomicDuties .established ⟨"other"⟩ (fun _ _ _ => .established)
   == [(.duty, regulateEconomy.legislation, .negated), (.duty, regulateEconomy.coordination, .negated)]
-#guard regulateEconomy.assessDuties .undetermined regulateEconomy.state (fun _ _ _ => .established)
+#guard assessEconomicDuties .undetermined regulateEconomy.state (fun _ _ _ => .established)
   == [(.duty, regulateEconomy.legislation, .undetermined), (.duty, regulateEconomy.coordination, .undetermined)]
 #guard (prohibitDisorder.modelAt .amended1993).any fun m =>
   m.expected.2 .established (fun _ _ => .established)

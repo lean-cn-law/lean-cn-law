@@ -298,3 +298,66 @@ formalized_article fixture retained_from .enactedinitial where
   original.components.map (·.text) == changed.components.map (·.text) &&
     (changed.predicateFramesFor? ``administer.actions).isNone
 end DirectSupportedPredicateGroup
+
+namespace PredicateParticipation
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel
+edition_family for registered "predicate-participation" titled "Independent participant evidence" where
+  enacted ("initial", 20260101)
+formalized_article fixture retained_from .enactedinitial where
+  | S providers source 1 "1"
+    | NOUN .nsubj
+      | NOUN "Agency" => model agency : ObjectId := ⟨"fixture.agency"⟩ => { explanation := "First provider." }
+      | CCONJ "and"
+      | NOUN "Community" .conj => model community : ObjectId := ⟨"fixture.community"⟩ => { explanation := "Second provider." }
+    | VERB as actions model duty : NKind := .duty
+      | VERB
+        | VERB "maintain" => model maintain : ObjectId := ⟨"fixture.maintain"⟩ => { explanation := "First action." }
+        | NOUN "parks" .obj => model parks : ObjectId := ⟨"fixture.parks"⟩ => { explanation := "First target." }
+      | CCONJ "and"
+      | VERB .conj
+        | VERB "repair" => model repair : ObjectId := ⟨"fixture.repair"⟩ => { explanation := "Second action." }
+        | NOUN "roads" .obj => model roads : ObjectId := ⟨"fixture.roads"⟩ => { explanation := "Second target." }
+
+private def assess : PredicateParticipationCase :=
+  ⟨.dependency .obj,
+    fun _ target => if target.value == some providers.parks then .negated else .established,
+    fun frame subject target =>
+      if subject.value == some providers.agency && frame.predicate == some providers.maintain &&
+          target.value == some providers.parks then .established
+      else if subject.value == some providers.community && frame.predicate == some providers.repair &&
+          target.value == some providers.roads then .negated
+      else .undetermined⟩
+
+#guard providers.actions.length == 2 && providers.actions.all fun frame =>
+  frame.subjectBinding?.isNone &&
+  (frame.subjectBindings?.bind (List.mapM (·.value))) == some [providers.agency, providers.community]
+#guard (providers.actions.query.evaluate assess).toOption.any fun rows =>
+  rows.map (fun (frame, members) =>
+    (frame.predicate, members.map (fun member =>
+      (member.member.value, member.applicability, member.participants.map (fun report =>
+        (report.member.value, report.status)))))) ==
+    [(some providers.maintain, [(some providers.parks, .negated,
+      [(some providers.agency, .established), (some providers.community, .undetermined)])]),
+     (some providers.repair, [(some providers.roads, .established,
+      [(some providers.agency, .undetermined), (some providers.community, .negated)])])]
+
+-- A party-selecting query cannot assert one of several subjects is the
+-- sole statutory provider merely because it occurs in the text.
+#guard (providers.actions.query.evaluate
+  (⟨providers.agency, .dependency .obj, fun _ _ => .established, some .established⟩ :
+    PredicateMemberCase)).toOption.isNone
+
+#guard
+  let original := providers.syntax
+  let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .nsubj then node.withDependency .obj else node
+  original.components.map (·.text) == changed.components.map (·.text) &&
+    (({ providers.actions.query with tree := changed }).evaluate assess).toOption.isNone
+
+-- Existing one-subject frames go through the same selection.
+#guard DirectSupportedPredicateGroup.administer.actions.all fun frame =>
+  (frame.subjectBindings?.bind (List.mapM (·.value))) ==
+    some [DirectSupportedPredicateGroup.administer.agency] &&
+  frame.subjectBinding?.bind (·.value) == some DirectSupportedPredicateGroup.administer.agency
+end PredicateParticipation

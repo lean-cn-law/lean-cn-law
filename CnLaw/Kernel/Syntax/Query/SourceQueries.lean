@@ -394,10 +394,20 @@ def SourcePredicateFrame.legalProvision? (frame : SourcePredicateFrame) :
   guard (nominal.headBinding.source == member.source && some nominal.head == member.value)
   Observation.ProvisionReference.operands nominal
 
+/-- A single grammatical subject argument may contain several actual
+nominal members. Their source occurrences are distinct; this does not
+interpret coordination as individual legal responsibility. -/
+def SourcePredicateFrame.subjectBindings? (frame : SourcePredicateFrame) :
+    Option (List (SourceBinding (Option ObjectId))) := do
+  let [subject] := frame.arguments.filter (fun arg => [.nsubj, .csubj].contains arg.role) | none
+  let bindings := subject.bindings
+  guard (!bindings.isEmpty)
+  return bindings
+
 def SourcePredicateFrame.subjectBinding? (frame : SourcePredicateFrame) :
     Option (SourceBinding (Option ObjectId)) := do
-  let [subject] := frame.arguments.filter (fun arg => [.nsubj, .csubj].contains arg.role) | none
-  frame.singleBindingAt? subject.role
+  let [binding] ← frame.subjectBindings? | none
+  return binding
 
 /-- Resolve one actual coordinated qualifier group adjacent to the
 independently interpreted extent marker at the nominal scope. Both come
@@ -1101,11 +1111,17 @@ structure NormativeMemberReport where
   status : FactStatus
   deriving BEq
 
+/-- Every member observation uses the same validated selector and does
+not synthesize an operand from its value or spelling. -/
+def SourcePredicateFrame.observeMembers? (frame : SourcePredicateFrame)
+    (selector : NormativeMemberSelector)
+    (observe : SourceBinding (Option ObjectId) → Value) : Option (List Value) :=
+  (frame.membersFor? selector).map (List.map observe)
+
 def SourcePredicateFrame.memberReports? (frame : SourcePredicateFrame)
     (selector : NormativeMemberSelector)
-    (observe : SourceBinding (Option ObjectId) → FactStatus) : Option (List NormativeMemberReport) := do
-  let members ← frame.membersFor? selector
-  return members.map fun member => ⟨member, observe member⟩
+    (observe : SourceBinding (Option ObjectId) → FactStatus) : Option (List NormativeMemberReport) :=
+  frame.observeMembers? selector fun member => ⟨member, observe member⟩
 
 instance [ConditionEvidence.{u} Facts Input] : SourceQueryEvaluation.{u}
     (RulePair.Rule (FactStatus × Input) SourceNormativeFrame FactStatus) (NormativeMemberCase Facts)
@@ -1716,23 +1732,70 @@ private def PredicateMemberCase.assess (facts : PredicateMemberCase)
       reports := reports ++ [(frame, members)]
   return reports
 
+private def SourceQuery.validatedPredicateFrames (query : SourceQuery Component (List SourcePredicateFrame)) :
+    Except ConditionError (List SourcePredicateFrame) := do
+  unless query.tree.matchesReading query.reading do throw .invalidScope
+  let some frames := query.tree.predicateFramesFor? (sourceNode query.name) | throw .invalidScope
+  unless frames == query.value do throw .invalidScope
+  return frames
+
+private def SourceQuery.validatedPredicateFrame (query : SourceQuery Component SourcePredicateFrame) :
+    Except ConditionError SourcePredicateFrame := do
+  unless query.tree.matchesReading query.reading do throw .invalidScope
+  let some frame := query.tree.predicateFrameFor? (sourceNode query.name) | throw .invalidScope
+  unless frame == query.value do throw .invalidScope
+  return frame
+
 instance : SourceQueryEvaluation (List SourcePredicateFrame) PredicateMemberCase
     (Except ConditionError (List (SourcePredicateFrame × List NormativeMemberReport))) where
   localOccurrence := true
   evaluate query facts := do
-    unless query.tree.matchesReading query.reading do throw .invalidScope
-    let some frames := query.tree.predicateFramesFor? (sourceNode query.name) | throw .invalidScope
-    unless frames == query.value do throw .invalidScope
-    facts.assess frames
+    facts.assess (← query.validatedPredicateFrames)
 
 instance : SourceQueryEvaluation SourcePredicateFrame PredicateMemberCase
     (Except ConditionError (List (SourcePredicateFrame × List NormativeMemberReport))) where
   localOccurrence := true
   evaluate query facts := do
-    unless query.tree.matchesReading query.reading do throw .invalidScope
-    let some frame := query.tree.predicateFrameFor? (sourceNode query.name) | throw .invalidScope
-    unless frame == query.value do throw .invalidScope
-    facts.assess [frame]
+    facts.assess [← query.validatedPredicateFrame]
+
+/-- A case that asks about actual participants and observed performance,
+rather than treating the presence of a subject as proof of an individual
+legal duty. Applicability belongs to the selected target; performance
+observations remain separate for every actual subject occurrence. -/
+structure PredicateParticipationCase where
+  selector : NormativeMemberSelector
+  applicable : SourcePredicateFrame → SourceBinding (Option ObjectId) → FactStatus
+  performed : SourcePredicateFrame → SourceBinding (Option ObjectId) →
+    SourceBinding (Option ObjectId) → FactStatus
+
+structure PredicateParticipationReport where
+  member : SourceBinding (Option ObjectId)
+  applicability : FactStatus
+  participants : List NormativeMemberReport
+  deriving BEq
+
+private def PredicateParticipationCase.assess (facts : PredicateParticipationCase)
+    (frames : List SourcePredicateFrame) :
+    Except ConditionError (List (SourcePredicateFrame × List PredicateParticipationReport)) :=
+  frames.mapM fun frame => do
+    let some subjects := frame.subjectBindings? | throw .invalidScope
+    let some members := frame.observeMembers? facts.selector (fun member =>
+      ({ member, applicability := facts.applicable frame member,
+         participants := subjects.map fun subject =>
+           ⟨subject, facts.performed frame subject member⟩ } : PredicateParticipationReport)) | throw .invalidScope
+    return (frame, members)
+
+instance : SourceQueryEvaluation (List SourcePredicateFrame) PredicateParticipationCase
+    (Except ConditionError (List (SourcePredicateFrame × List PredicateParticipationReport))) where
+  localOccurrence := true
+  evaluate query facts := do
+    facts.assess (← query.validatedPredicateFrames)
+
+instance : SourceQueryEvaluation SourcePredicateFrame PredicateParticipationCase
+    (Except ConditionError (List (SourcePredicateFrame × List PredicateParticipationReport))) where
+  localOccurrence := true
+  evaluate query facts := do
+    facts.assess [← query.validatedPredicateFrame]
 
 /-- A case about authorization under a particular legal provision.
 The evidence providers receive the source action and actual member as well

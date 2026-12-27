@@ -317,22 +317,14 @@ formalized_article article11
 
   | S administerIndividual source 11 "2" retained_from .enacted1982 through .amended1993
     -- AI 层级原文：句子｜国家通过行政管理，指导、帮助和监督个体经济。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state => { explanation := "国家是本句三项行为的主体。" }
-    | VERB model actions : _ :=
-        (fun inScope actor classify means =>
-          Observation.forMembers
-            ((Observation.partyScope inScope administerIndividual.state actor).and
-              (Observation.read administerIndividual.regulatedEconomy classify))
-            administerIndividual.administrativeActions
-            (fun action => (action, (action, administerIndividual.administrativeMeans)))
-            means)
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state => { explanation := "国家是本句三项行为的主体。" }
+    | VERB as actions
       -- AI 层级原文：动词短语｜通过行政管理，指导、帮助和监督个体经济
       , { description := "指导、帮助和监督共享对象和途径；不据此赋予任意措施。" }
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜通过行政管理
-        | ADP "通过",
-            { explanation := "同一行政管理途径分别关联三个行为。"
-              value := .term administerIndividual.administrativeMeans }
-        | NOUN export_term administrativeMeansTerm as meansKind : (PropertyAttribution ObjectId ObjectId)  -- AI 层级原文：名词短语｜行政管理
+      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜通过行政管理
+        | ADP "通过" => model instrumentRole : ArgumentStructure.ThetaRole := .instrument =>
+            { explanation := "同一行政管理途径分别关联三个行为。" }
+        | NOUN .obl export_term administrativeMeansTerm as meansKind : (PropertyAttribution ObjectId ObjectId)  -- AI 层级原文：名词短语｜行政管理
           | NOUN "行政" .compound =>
               model publicAdministration : ObjectId := ⟨"cn.constitution.art11.administrativeCapacity"⟩ =>
                 { explanation := "把管理途径限定为行政管理，而不是泛称一切管理。" }
@@ -340,7 +332,7 @@ formalized_article article11
               model administrativeMeans : ObjectId := ⟨"cn.constitution.art11.administrativeMeans"⟩ =>
                 { explanation := "三项行为共用的途径是整个行政管理，不是任意管理。" }
       | PUNCT "，"
-      | VERB as administrativeActions  -- AI 层级原文：动词短语｜指导、帮助和监督
+      | VERB  -- AI 层级原文：动词短语｜指导、帮助和监督
         | VERB "指导" =>
             model guideIndividual : ObjectId := ⟨"cn.constitution.art11.guideIndividual"⟩ =>
               { explanation := "通过行政管理，针对个体经济采取本项行为。" }
@@ -352,8 +344,8 @@ formalized_article article11
         | VERB "监督" .conj =>
             model superviseIndividual : ObjectId := ⟨"cn.constitution.art11.superviseIndividual"⟩ =>
               { explanation := "通过行政管理，针对个体经济采取本项行为。" }
-      | NOUN use_term individualSupplement.individualEconomyTerm  -- AI 层级原文：名词短语｜个体经济
-        | ADJ "个体" =>
+      | NOUN .obj use_term individualSupplement.individualEconomyTerm  -- AI 层级原文：名词短语｜个体经济
+        | ADJ "个体" .amod =>
             model objectCharacter := individualSupplement.individualCharacter =>
               { explanation := "旧款只列个体经济，不能扩大到全部非公有制经济。" }
         | NOUN "经济" =>
@@ -427,11 +419,7 @@ formalized_article article11
               | NOUN "经济" =>
                   model protectedPrivate := permitPrivateEconomy.privateHead =>
                     { explanation := "保护一支对应的私营经济类别。" }
-            | PART "的" =>
-                model rightsHolder :
-                  ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
-                  (fun classify economy character => classify economy character) =>
-                    { explanation := "保护客体归属于相应私营经济。" }
+            | PART "的" .case, { explanation := "保护客体归属于相应私营经济。" }
           | ADJ .adjunction condition lawfulness  -- AI 层级原文：形容词短语·修饰｜合法的
             , { description := "两项对象的合法性分别核查。", adjunctDistribution := .distributive }
             | ADJ "合法" =>
@@ -448,23 +436,20 @@ formalized_article article11
                   { explanation := "保护利益并不由权利的证据代替。" }
 
       | PUNCT "，"
-      | VERB .conj model administration : (FactStatus → FactStatus → FactStatus) := FactStatus.and
+      | VERB .conj as regulation
         -- AI 层级原文：动词短语｜对私营经济实行引导、监督和管理
-        | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对私营经济
-          | ADP "对" =>
-              model regulatedTarget := protectAndAdministerPrivate.rightsHolder =>
+        | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜对私营经济
+          | ADP "对" => model targetRole : ArgumentStructure.ThetaRole := .theme =>
                   { explanation := "监管分支独立判定其对象。" }
-          | NOUN use_term permitPrivateEconomy.privateEconomyTerm  -- AI 层级原文：名词短语｜私营经济
-            | ADJ "私营" =>
+          | NOUN .obl use_term permitPrivateEconomy.privateEconomyTerm  -- AI 层级原文：名词短语｜私营经济
+            | ADJ "私营" .amod =>
                 model regulatedCharacter := permitPrivateEconomy.privateCharacter =>
                   { explanation := "限定监管一支的经济性质。" }
             | NOUN "经济" =>
                 model regulatedPrivate := permitPrivateEconomy.privateHead =>
                   { explanation := "监管一支对应的私营经济类别。" }
-        | VERB "实行" =>
-            model implementation : ObjectId := ⟨"cn.constitution.art11.oldRegulatoryImplementation"⟩ =>
-              { explanation := "支配后列三个行为，和其中的管理不是同一项。" }
-        | VERB as regulatoryActions  -- AI 层级原文：动词短语｜引导、监督和管理
+        | VERB "实行" .compound, { explanation := "语法支撑词，非另一个监管行为。" }
+        | VERB  -- AI 层级原文：动词短语｜引导、监督和管理
           | VERB "引导" =>
               model guide : ObjectId := ⟨"cn.constitution.art11.guideRegulated"⟩ =>
                 { explanation := "是本版监管并列中的独立行为。" }
@@ -476,18 +461,7 @@ formalized_article article11
           | VERB "管理" .conj =>
               model manage : ObjectId := ⟨"cn.constitution.art11.manageRegulated"⟩ =>
                 { explanation := "是本版监管并列中的独立行为。" }
-        , { description := "此分支共同适用于私营经济，不以前项个案权益的合法性作为监管条件。",
-            formalization := fun node =>
-              model regulation :=
-                (fun inScope actor classify applies =>
-                  Observation.forMembers
-                    (protectAndAdministerPrivate.administration
-                      (Observation.partyScope inScope protectAndAdministerPrivate.state actor)
-                      (protectAndAdministerPrivate.regulatedTarget classify
-                        protectAndAdministerPrivate.regulatedPrivate protectAndAdministerPrivate.regulatedCharacter))
-                    protectAndAdministerPrivate.regulatoryActions
-                    (fun action => (action, (protectAndAdministerPrivate.implementation, action)))
-                    applies) => node }
+        , { description := "此分支共同适用于私营经济，不以前项个案权益的合法性作为监管条件。" }
     | PUNCT "。"
 
   | S administerIndividualAndPrivate source 11 "2" retained_from .amended1999 through .amended1999
@@ -664,7 +638,6 @@ private def privatePermissionFacts (who basis first second : FactStatus) (object
   (.established, privatePermissionFacts .established .undetermined .established .negated) == .undetermined
 #guard protectAndAdministerPrivate.model.expected.protection.activeStatus
   (.established, .established, .negated) == .negated
-#guard protectAndAdministerPrivate.model.expected.administration .established .established == .established
 
 private def competenceExample (e : Edition) (supervise manage : FactStatus) (development : FactStatus := .established) :
     Option (List (NKind × CnLaw.Objects.ObjectId × FactStatus) × List (NKind × CnLaw.Objects.ObjectId × FactStatus)) := do
@@ -743,13 +716,39 @@ private def withoutLegalMarker (tree : ClauseTree ReviewTypeBinding) : ClauseTre
   CnLaw.Semantics.Constitution.EconomicOrder.establishSystem.market
 
 
-#guard administerIndividual.model.expected.actions .established administerIndividual.state
+private def individualRegulation (e : Edition) (scope : FactStatus) (party : CnLaw.Objects.ObjectId)
+    (classify : CnLaw.Objects.ObjectId → FactStatus)
+    (means : CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → FactStatus) :
+    Option (List (CnLaw.Objects.ObjectId × FactStatus)) := do
+  let some q := administerIndividual.actions.queryAt e | none
+  let rows : List (SourcePredicateFrame × List NormativeMemberReport) ← (q.evaluate
+    (⟨party, .dependency .obj, fun frame member =>
+      match frame.predicate, member.value, frame.membersFor? (.thematic .instrument) with
+      | some action, some target, some [method] =>
+        match method.value with
+        | some id => (classify target).and (means action id)
+        | none => .undetermined
+      | _, _, _ => .undetermined, some scope⟩ : PredicateMemberCase)).toOption
+  return rows.filterMap fun (frame, members) => do
+    let action ← frame.predicate
+    let [member] := members | none
+    return (action, member.status)
+
+private def assessIndividualRegulation (scope : FactStatus) (party : CnLaw.Objects.ObjectId)
+    (classify : CnLaw.Objects.ObjectId → FactStatus)
+    (means : CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → FactStatus) :=
+  (individualRegulation .enacted1982 scope party classify means).getD []
+
+#guard [Edition.enacted1982, .amended1988, .amended1993].all fun e =>
+  individualRegulation e .established administerIndividual.state
     (fun id => if id == individualSupplement.individualEconomy then .established else .negated)
     (fun action means => if means != administerIndividual.administrativeMeans then .negated
       else if action == administerIndividual.helpIndividual then .undetermined else .established)
-  == [(administerIndividual.guideIndividual, .established),
+  == some [(administerIndividual.guideIndividual, .established),
       (administerIndividual.helpIndividual, .undetermined),
       (administerIndividual.superviseIndividual, .established)]
+#guard (individualRegulation .amended1999 .established administerIndividual.state
+  (fun _ => .established) (fun _ _ => .established)).isNone
 #guard administerIndividual.termEntries.any (fun e =>
   e.declaresTerm && e.spelling == "行政管理" && e.source.provision.edition == "1982-12-04")
 
@@ -859,16 +858,16 @@ private def otherRightsAt (edition : Edition) (rightsStatus interestsStatus : Fa
   == some [(.duty, protectRights.right, .undetermined), (.duty, protectRights.interest, .established)]
 
 #guard administerIndividual.meansKind.subject == administerIndividual.administrativeMeans
-#guard (administerIndividual.actions .established administerIndividual.state (fun _ => .established)
+#guard (assessIndividualRegulation .established administerIndividual.state (fun _ => .established)
   (fun _ means => if means == administerIndividual.publicAdministration then .established else .undetermined)).all
   (fun (_, status) => status == .undetermined)
 open administerIndividual in
 #guard
-  actions .established state (fun _ => .established) (fun action method =>
+  assessIndividualRegulation .established state (fun _ => .established) (fun action method =>
     if action == guideIndividual && method == administrativeMeans then .established
     else .undetermined) ==
     [(guideIndividual, .established), (helpIndividual, .undetermined), (superviseIndividual, .undetermined)] &&
-  (actions .established ⟨"other-actor"⟩ (fun _ => .established) (fun _ _ => .established)).all
+  (assessIndividualRegulation .established ⟨"other-actor"⟩ (fun _ => .established) (fun _ _ => .established)).all
     (·.2 == .negated)
 #guard privateSupplement.supplementRelation.subject == permitPrivateEconomy.privateHead
 #guard privateSupplement.supplementRelation.property.1 != permitPrivateEconomy.privateHead
@@ -903,15 +902,37 @@ open administerIndividual in
       fun _ _ => .established, fun _ _ => .established⟩ : PartyQualifiedMemberCase) with
   | .error .invalidScope => true
   | _ => false
-#guard protectAndAdministerPrivate.regulation .established protectAndAdministerPrivate.state
-  (fun id _ => if id == permitPrivateEconomy.privateHead then .established else .negated)
-  (fun implementation key => if implementation != protectAndAdministerPrivate.implementation then .negated
-    else if key == protectAndAdministerPrivate.supervise then .undetermined else .established)
-  == [(protectAndAdministerPrivate.guide, .established), (protectAndAdministerPrivate.supervise, .undetermined),
+private def privateRegulation (e : Edition) (scope : FactStatus) (party : CnLaw.Objects.ObjectId)
+    (classify : CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → FactStatus)
+    (applies : CnLaw.Objects.ObjectId → FactStatus) : Option (List (CnLaw.Objects.ObjectId × FactStatus)) := do
+  let some q := protectAndAdministerPrivate.regulation.queryAt e | none
+  let rows : List (SourcePredicateFrame × List NormativeMemberReport) ← (q.evaluate
+    (⟨party, .thematic .theme, fun frame member =>
+      match frame.predicate with
+      | some action =>
+        (Observation.predicateMemberQualifications frame member (fun _ target facet => classify target facet)).and
+          (applies action)
+      | none => .undetermined, some scope⟩ : PredicateMemberCase)).toOption
+  return rows.filterMap fun (frame, members) => do
+    let action ← frame.predicate
+    let [member] := members | none
+    return (action, member.status)
+
+#guard [Edition.amended1988, .amended1993].all fun e =>
+  privateRegulation e .established protectAndAdministerPrivate.state
+    (fun id _ => if id == permitPrivateEconomy.privateHead then .established else .negated)
+    (fun key => if key == protectAndAdministerPrivate.supervise then .undetermined else .established)
+  == some [(protectAndAdministerPrivate.guide, .established), (protectAndAdministerPrivate.supervise, .undetermined),
       (protectAndAdministerPrivate.manage, .established)]
-#guard (protectAndAdministerPrivate.regulation .established protectAndAdministerPrivate.state
+#guard (privateRegulation .amended1988 .established protectAndAdministerPrivate.state
   (fun id _ => if id == individualSupplement.individualEconomy then .established else .negated)
-  (fun _ _ => .established)).all (·.2 == .negated)
+  (fun _ => .established)).any (fun rows => rows.map (·.2) == [.negated,.negated,.negated])
+#guard (privateRegulation .amended1988 .established protectAndAdministerPrivate.state
+  (fun _ _ => .established) (fun _ => .established)).any
+    (fun rows => rows.map (·.2) == [.established,.established,.established])
+#guard (privateRegulation .amended1999 .established protectAndAdministerPrivate.state
+  (fun _ _ => .established) (fun _ => .established)).isNone
+
 private def historicalRegulation (scope : FactStatus) (party : CnLaw.Objects.ObjectId)
     (classify : CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → FactStatus)
     (applies : CnLaw.Objects.ObjectId → FactStatus) : Option (List (CnLaw.Objects.ObjectId × FactStatus)) := do

@@ -156,29 +156,25 @@ formalized_article article45
                   (fun system => (system, system, needed, recipient, enjoy, aid)) none developed) developmentRule.effect) => node }
     | PUNCT "。"
   | S servicesForMilitaryFamilies source 45 "2"
-    model applicableServices : (type_of% (Observation.classifiedActions servicesForMilitaryFamilies.services)) :=
-      (Observation.classifiedActions servicesForMilitaryFamilies.services)
     -- AI 层级原文：句子｜国家和社会保障残废军人的生活，抚恤烈士家属，优待军人家属。
     | NOUN .nsubj as serviceProviders  -- AI 层级原文：名词短语｜国家和社会
       | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as supporterState =>
           { explanation := "国家作为所列责任或保障来源之一。" }
-      | CCONJ "和",
-        { explanation := "两方共同对应三项职责。", value := .term servicesForMilitaryFamilies.serviceProviders }
+      | CCONJ "和", { explanation := "两方共同对应三项职责。" }
       | NOUN "社会" .conj =>
           model supporterSociety := protectRetiredLife.society =>
             { explanation := "社会作为另一来源，不预先指定某一社会组织或给付数额。" }
-    | VERB as services : Observation.ClassifiedAction model serviceDuty : NKind := .duty  -- AI 层级原文：动词短语｜保障残废军人的生活，抚恤烈士家属，优待军人家属
+    | VERB as services model serviceDuty : NKind := .duty  -- AI 层级原文：动词短语｜保障残废军人的生活，抚恤烈士家属，优待军人家属
       | VERB  -- AI 层级原文：动词短语｜保障残废军人的生活
         | VERB "保障" =>
             model support : ObjectId := ⟨"cn.constitution.art45.support"⟩ =>
               { explanation := "保障相应群体生活。" }
-        | NOUN model livingRecipient := PropertyAttribution.mk  -- AI 层级原文：名词短语｜残废军人的生活
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜残废军人的
+        | NOUN .obj  -- AI 层级原文：名词短语｜残废军人的生活
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜残废军人的
             | NOUN "残废军人" =>
                 model disabledServiceMember : ObjectId := ⟨"cn.constitution.art45.disabledServiceMember"⟩ =>
                   { explanation := "法条原文。此处指相关有残疾的军人，不由本条认定具体资格。" }
-            | PART "的",
-              { explanation := "保障对象是该类人员的生活。", value := .term servicesForMilitaryFamilies.livelihood }
+            | PART "的" .case, { explanation := "保障对象是该类人员的生活。" }
           | NOUN "生活" =>
               model livelihood : ObjectId := ⟨"cn.constitution.art45.livelihood"⟩ =>
                 { explanation := "生活是保障的对象，不在本句给出定额。" }
@@ -187,7 +183,7 @@ formalized_article article45
         | VERB "抚恤" =>
             model bereavementSupport : ObjectId := ⟨"cn.constitution.art45.bereavementSupport"⟩ =>
               { explanation := "抚恤这一措施单独指向烈士家属。" }
-        | NOUN "烈士家属" =>
+        | NOUN "烈士家属" .obj =>
             model martyrFamily : ObjectId := ⟨"cn.constitution.art45.martyrFamily"⟩ =>
               { explanation := "资格须依法核定，不以军人家属身份直接替代。" }
       | PUNCT "，"
@@ -195,18 +191,9 @@ formalized_article article45
         | VERB "优待" =>
             model preferentialCare : ObjectId := ⟨"cn.constitution.art45.preferentialCare"⟩ =>
               { explanation := "本项是对军人家属的优待。" }
-        | NOUN "军人家属" =>
+        | NOUN "军人家属" .obj =>
             model serviceFamily : ObjectId := ⟨"cn.constitution.art45.serviceFamily"⟩ =>
               { explanation := "与前一项的烈士家属区分，不假定互斥。" }
-      , { formalization := fun node =>
-          model servicesAt :=
-            (fun (event person : ObjectId) (scope : FactStatus)
-                (eligible : ObjectId → ObjectId → ObjectId → FactStatus)
-                (performed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → Option ObjectId → FactStatus) =>
-              services.map fun service =>
-                (service.action, scope.and (Observation.inOccurrence (event, person) service.recipient eligible),
-                  Observation.forMembers .established serviceProviders
-                    (fun provider => (provider, (event, person, provider, service))) performed)) => node }
     | PUNCT "。"
   | S disabilitySupport source 45 "3"
     -- AI 层级原文：句子｜国家和社会帮助安排盲、聋、哑和其他有残疾的公民的劳动、生活和教育。
@@ -419,7 +406,37 @@ private def possibilities : List FactStatus := [.negated, .established, .undeter
 #guard systems.activeStatus (.established, fun _ => .established) == .established
 #guard systems.activeStatus (.established, fun _ => .undetermined) == .undetermined
 
-private def supports := servicesForMilitaryFamilies.applicableServices
+-- Independent test oracle: a directly attached possessor is the
+-- recipient of the supported property; otherwise the target is the recipient.
+private def serviceRecipient (frame : SourcePredicateFrame)
+    (member : SourceBinding (Option CnLaw.Objects.ObjectId)) :
+    Option (CnLaw.Objects.ObjectId × Option CnLaw.Objects.ObjectId) := do
+  let target ← member.value
+  let nominal ← frame.qualifiedObject?
+  guard (nominal.headBinding.source == member.source && nominal.head == target)
+  match nominal.directQualifications with
+  | [] => some (target, none)
+  | [edge] =>
+    if edge.role == .nmod then some (edge.modifier.value, some target) else none
+  | _ => none
+
+private def serviceAssessment (scope : FactStatus) (eligible : CnLaw.Objects.ObjectId → FactStatus)
+    (performed : CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId →
+      Option CnLaw.Objects.ObjectId → FactStatus) :=
+  (servicesForMilitaryFamilies.services.query.evaluate
+    (⟨.dependency .obj,
+      fun frame member => match serviceRecipient frame member with
+        | some (recipient, _) => scope.and (eligible recipient)
+        | none => .undetermined,
+      fun frame provider member =>
+        match frame.predicate, provider.value, serviceRecipient frame member with
+        | some action, some who, some (recipient, target) => performed who action recipient target
+        | _, _, _ => .undetermined⟩ : PredicateParticipationCase)).toOption
+
+private def supports (scope : FactStatus) (eligible : CnLaw.Objects.ObjectId → FactStatus) :=
+  ((serviceAssessment scope eligible (fun _ _ _ _ => .undetermined)).map fun rows =>
+    rows.flatMap fun (frame, members) =>
+      members.filterMap fun member => frame.predicate.map (fun action => (action, member.applicability))).getD []
 #guard (supports .established (one servicesForMilitaryFamilies.disabledServiceMember)).map Prod.snd ==
   [.established, .negated, .negated]
 #guard (supports .established (one servicesForMilitaryFamilies.martyrFamily)).map Prod.snd ==
@@ -554,14 +571,37 @@ open developAssistanceSystems (insurance relief)
 
 open servicesForMilitaryFamilies (support disabledServiceMember livelihood bereavementSupport martyrFamily
   preferentialCare serviceFamily)
-#guard servicesForMilitaryFamilies.services ==
-  [⟨support,disabledServiceMember,some livelihood⟩,⟨bereavementSupport,martyrFamily,none⟩,
-   ⟨preferentialCare,serviceFamily,none⟩]
+#guard servicesForMilitaryFamilies.services.filterMap (fun frame => do
+  let action ← frame.predicate
+  let [member] ← frame.membersFor? (.dependency .obj) | none
+  let (recipient, target) ← serviceRecipient frame member
+  return (action, recipient, target)) ==
+  [(support,disabledServiceMember,some livelihood),(bereavementSupport,martyrFamily,none),
+   (preferentialCare,serviceFamily,none)]
 #guard [disabledServiceMember, martyrFamily, serviceFamily].eraseDups.length == 3 &&
   [support, bereavementSupport, preferentialCare].eraseDups.length == 3
-#guard servicesForMilitaryFamilies.serviceProviders ==
-  [servicesForMilitaryFamilies.supporterState, servicesForMilitaryFamilies.supporterSociety]
-#guard servicesForMilitaryFamilies.servicesAt case45 citizen45 .established
+#guard servicesForMilitaryFamilies.services.length == 3 &&
+  servicesForMilitaryFamilies.services.all (fun frame =>
+    (frame.subjectBindings?.bind (List.mapM (·.value))) ==
+      some [servicesForMilitaryFamilies.supporterState, servicesForMilitaryFamilies.supporterSociety] &&
+    frame.subjectBinding?.isNone)
+
+-- Independent case evidence stays indexed by the actual event/person/
+-- provider/target; applicability and performed actions are separate.
+private def assessServicesAt (event person : CnLaw.Objects.ObjectId) (scope : FactStatus)
+    (eligible : CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → FactStatus)
+    (performed : CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId →
+      CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → Option CnLaw.Objects.ObjectId → FactStatus) :=
+  ((serviceAssessment scope (eligible event person) (performed event person)).map fun rows =>
+    rows.flatMap fun (frame, members) =>
+      members.filterMap fun member => do
+        let action ← frame.predicate
+        let participants ← member.participants.mapM fun report => do
+          let id ← report.member.value
+          return (id, report.status)
+        return (action, member.applicability, participants)).getD []
+
+#guard assessServicesAt case45 citizen45 .established
   (fun e p group => if e == case45 && p == citizen45 then one martyrFamily .established group else .undetermined)
   (fun e p provider act group target => if e == case45 && p == citizen45 &&
     act == bereavementSupport && group == martyrFamily && target.isNone then
