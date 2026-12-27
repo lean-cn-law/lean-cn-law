@@ -112,6 +112,21 @@ class RegressionShardTests(unittest.TestCase):
                                   ["probes", "replays", "corpus", "other"])
             for name, identifier in (("probes", runner.PROBE_CLASS), ("probes", "test_repo_infra.T"),
                                      ("probes", "test_legal_model_builders.LegalModelBuildersLeanVerificationTest"),
+                                     ("probes", "test_bonus_tax_comparison.T"),
+                                     ("probes", "test_cooperative_exit_projection.T"),
+                                     ("probes", "test_criminal_reconciliation_projection.T"),
+                                     ("probes", "test_fisheries_licensing_projection.T"),
+                                     ("probes", "test_forced_blood_injury_projection.T"),
+                                     ("probes", "test_normverify_fast.NormVerifyFastLeanIntegrationTest"),
+                                     ("probes", "test_normverify_fast.NormVerifyFastUnitTest"),
+                                     ("probes", "test_notarization_effects_projection.T"),
+                                     ("probes", "test_occupational_ban_projection.T"),
+                                     ("probes", "test_preschool_funding_projection.T"),
+                                     ("probes", "test_rural_land_use_projection.T"),
+                                     ("other", "test_future_projection.T"),
+                                     ("other", "test_occupational_ban_projection_report.T"),
+                                     ("other", "test_bonus_tax_comparison_notes.T"),
+                                     ("other", "test_normverify_fast_report.T"),
                                      ("replays", "test_semantic_counterexample_agent.T"),
                                      ("corpus", "test_review_followup.T"),
                                      ("corpus", "test_national_z3_summary.T"),
@@ -121,7 +136,7 @@ class RegressionShardTests(unittest.TestCase):
                                      ("corpus", "test_sweep_sources.T"), ("other", "test_future_cases.T")):
                 case = unittest.FunctionTestCase(lambda: None)
                 case.id = lambda: f"{identifier}.test_case"
-                self.assertEqual(runner.case_group(case), name)
+                self.assertEqual(runner.case_group(case), name, identifier)
                 self.assertEqual(sum(name in group for group in groups), 1)
 
     def test_shallow_seed_has_private_objects_and_falls_back_on_loose_commits(self):
