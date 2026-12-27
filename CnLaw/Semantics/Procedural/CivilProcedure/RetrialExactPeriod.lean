@@ -297,6 +297,51 @@ theorem retrialApplicationExactModel_mediation_short_circuit
   simp [retrialApplicationExactModel, LegalModel.literal, retrialApplicationExactInput,
     evalRetrialApplication, hkind, hvol, hlaw, hvalid.1, hvalid.2.1, hvalid.2.2]
 
+/-- 第 216 条缺历或计算未定传播证明：三个日期均合法、非短路、起算日已知、基础六个月末日计算成功，
+但按节假日政策计算最终末日返回任意 `.unknown reason` 时，再审申请精确入口返回同一未知原因。 -/
+theorem retrialApplicationExactModel_final_unknown
+    {sched : DaySchedule} {f : RetrialApplicationExactFacts}
+    {s rawEnd : Ymd} {reason : TimeUnknownReason}
+    (hvalid : retrialExactOptionYmdValid f.effectiveDate = true ∧
+      retrialExactOptionYmdValid f.knowledgeDate = true ∧
+      retrialExactOptionYmdValid f.applicationDate = true)
+    (hshort : (match f.instrumentKind with
+      | .divorceJudgmentOrMediation => true
+      | .mediationStatement =>
+        !f.mediationViolatedVoluntariness && !f.mediationContentViolatedLaw
+      | .judgmentOrRuling => false) = false)
+    (hs : (match f.specialGround with
+      | none => f.effectiveDate
+      | some _ => f.knowledgeDate) = some s)
+    (hraw : computePeriodEnd s (.months 6) .excludeStartDay .noRollover sched = .determined rawEnd)
+    (hfin : computePeriodEnd s (.months 6) .excludeStartDay f.holidayPolicy sched = .unknown reason) :
+    retrialApplicationExactModel.expected sched f = .unknown reason := by
+  rw [retrialApplicationExactModel_adapter]
+  unfold retrialApplicationExactInput
+  simp [hvalid.1, hvalid.2.1, hvalid.2.2, hshort, hs, hraw, hfin]
+
+/-- 第 216 条缺历传播特例：在上述前提下，按节假日政策计算最终末日返回 `.unknown .missingHolidayData`
+时，再审申请精确入口也返回 `.unknown .missingHolidayData`。 -/
+theorem retrialApplicationExactModel_missing_holiday_data
+    {sched : DaySchedule} {f : RetrialApplicationExactFacts}
+    {s rawEnd : Ymd}
+    (hvalid : retrialExactOptionYmdValid f.effectiveDate = true ∧
+      retrialExactOptionYmdValid f.knowledgeDate = true ∧
+      retrialExactOptionYmdValid f.applicationDate = true)
+    (hshort : (match f.instrumentKind with
+      | .divorceJudgmentOrMediation => true
+      | .mediationStatement =>
+        !f.mediationViolatedVoluntariness && !f.mediationContentViolatedLaw
+      | .judgmentOrRuling => false) = false)
+    (hs : (match f.specialGround with
+      | none => f.effectiveDate
+      | some _ => f.knowledgeDate) = some s)
+    (hraw : computePeriodEnd s (.months 6) .excludeStartDay .noRollover sched = .determined rawEnd)
+    (hfin : computePeriodEnd s (.months 6) .excludeStartDay f.holidayPolicy sched =
+      .unknown .missingHolidayData) :
+    retrialApplicationExactModel.expected sched f = .unknown .missingHolidayData :=
+  retrialApplicationExactModel_final_unknown hvalid hshort hs hraw hfin
+
 /-- 第 216 条六个月公历跨度与期限一致性全称定理：当起算日 `s` 与节假日历可用时，适配器
 算出的 `sixMonthDays` 联合 `holidayExtensionDays` 恰等于调整后届满日。 -/
 theorem retrialApplicationExactModel_six_month_sound
