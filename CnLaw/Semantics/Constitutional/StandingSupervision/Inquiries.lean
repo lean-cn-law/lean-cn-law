@@ -196,6 +196,24 @@ attribute [legal_auxiliary "第49条第2款发材料的办事机构，用于检�
     (fun scope e => withinScope scope (assess special.expected e))
     (externalFacts := ["实际专题询问及对应本级机关范围、负责人到会、听取意见、回答询问。"])
 
+/-- 普通审议按场景及派员、听取意见和回答询问的情况给出完整结果。 -/
+theorem ordinary_attendance_complete (s : FactStatus) (e : DutyPoint → FactStatus) :
+    ordinaryAttendance.expected s e = (match s with
+      | .established => some ((e .dispatch).and ((e .listen).and (e .answer)))
+      | .negated => none
+      | .undetermined => some .undetermined) := by
+  change withinScope s (assess [.dispatch, .listen, .answer] e) = _
+  cases s <;> simp [withinScope, assess, FactStatus.all, FactStatus.and_established]
+
+/-- 专题询问分别核对负责人本人到会、听取意见和回答询问。 -/
+theorem special_attendance_complete (s : FactStatus) (e : DutyPoint → FactStatus) :
+    specialAttendance.expected s e = (match s with
+      | .established => some ((e .head).and ((e .listen).and (e .answer)))
+      | .negated => none
+      | .undetermined => some .undetermined) := by
+  change withinScope s (assess [.head, .listen, .answer] e) = _
+  cases s <;> simp [withinScope, assess, FactStatus.all, FactStatus.and_established]
+
 theorem attendance_criteria (s : FactStatus) (e : DutyPoint → FactStatus) :
     (ordinaryAttendance.expected s e = some .established ↔
       s = .established ∧ e .dispatch = .established ∧ e .listen = .established ∧
@@ -242,6 +260,12 @@ theorem meeting_iff (t : FactStatus) (v : Option Venue) :
     (assess quality.expected)
     (externalFacts := ["问题导向、增强针对性和实效性、积极回应社会关切的外部评价。"])
 
+/-- Canonical output is ordered and contains each selected category once. -/
+theorem agenda_complete (rs : List Report) :
+    agenda.expected rs = [Report.work, .inspection, .other].filter
+      (fun r => decide (r ∈ rs)) := by
+  rfl
+
 theorem report_choices (rs : List Report) (r : Report) :
     r ∈ agenda.expected rs ↔ r ∈ rs := by
   change r ∈ [Report.work, .inspection, .other].filter (fun x => decide (x ∈ rs)) ↔ _
@@ -268,6 +292,13 @@ theorem standards_iff (e : DutyPoint → FactStatus) :
     "对有关材料查办事机构履行，材料有无未明则相应项未定。"
     (assess circulation.expected)
     (externalFacts := ["办事机构及时发送调研报告、及时发送汇总意见。"])
+
+/-- Unknown order cannot establish the path; a disproved act still defeats it. -/
+theorem prior_unknown_complete (e : DutyPoint → FactStatus) :
+    priorStudy.expected none e =
+      FactStatus.undetermined.and ((e .study).and ((e .depth).and (e .breadth))) := by
+  change FactStatus.undetermined.and (assess [.study, .depth, .breadth] e) = _
+  simp [assess, FactStatus.all, FactStatus.and_established]
 
 theorem prior_iff (r q : Nat) (e : DutyPoint → FactStatus) :
     priorStudy.expected (some (r,q)) e = .established ↔ r < q ∧

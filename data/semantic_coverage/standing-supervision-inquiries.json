@@ -106,5 +106,29 @@
     "article": "50",
     "module": "CnLaw.Semantics.Constitutional.StandingSupervision.Inquiries",
     "theorem": "CnLaw.Semantics.StandingSupervision.Inquiries.referral_excluded"
+  },
+  {
+    "law_id": "cn_02_039",
+    "article": "46",
+    "module": "CnLaw.Semantics.Constitutional.StandingSupervision.Inquiries",
+    "theorem": "CnLaw.Semantics.StandingSupervision.Inquiries.ordinary_attendance_complete"
+  },
+  {
+    "law_id": "cn_02_039",
+    "article": "47",
+    "module": "CnLaw.Semantics.Constitutional.StandingSupervision.Inquiries",
+    "theorem": "CnLaw.Semantics.StandingSupervision.Inquiries.special_attendance_complete"
+  },
+  {
+    "law_id": "cn_02_039",
+    "article": "48",
+    "module": "CnLaw.Semantics.Constitutional.StandingSupervision.Inquiries",
+    "theorem": "CnLaw.Semantics.StandingSupervision.Inquiries.agenda_complete"
+  },
+  {
+    "law_id": "cn_02_039",
+    "article": "49",
+    "module": "CnLaw.Semantics.Constitutional.StandingSupervision.Inquiries",
+    "theorem": "CnLaw.Semantics.StandingSupervision.Inquiries.prior_unknown_complete"
   }
 ]
