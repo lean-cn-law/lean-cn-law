@@ -671,7 +671,8 @@ def _load_dedicated_source_articles(
             "sha256": row.get("sha256", ""),
             "files_sha256": row.get("files_sha256"),
         }
-        verified = corpus_checksums.read_verified_corpus(root.resolve(), entry)
+        resolved_root = root.resolve()
+        verified_bytes = corpus_checksums.read_verified_corpus(resolved_root, entry)
         pins = row["files_sha256"]
         body_pairs = [
             (name, pins[name])
@@ -685,7 +686,9 @@ def _load_dedicated_source_articles(
             not is_official_override and body_digest != source.get("sha256")
         ):
             raise ValueError(f"Complete source instrument body digest mismatch: {rel_dir}")
-        articles = parsers.parse_china_law_dir(source["law"], target, root.resolve(), verified_bytes=verified)
+        articles = parsers.parse_china_law_dir(
+            source["law"], target, resolved_root, verified_bytes=verified_bytes
+        )
         if meta is not None and source.get("sha256") == meta["sha256"]:
             _verify_national_completeness(articles, meta, root, rel_dir)
         return articles

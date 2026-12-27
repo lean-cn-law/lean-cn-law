@@ -527,23 +527,30 @@ def _parse_verified_manifest_entry(
     if not (title_matches or mirror_matches or link_matches):
         raise ValueError(f"{entry.get('id')}: corpus identity does not match {source['law']} ({meta['title_zh']})")
 
-    verified_bytes = corpus_checksums.read_verified_corpus(root, entry)
+    resolved_root = root.resolve()
+    verified_bytes = corpus_checksums.read_verified_corpus(resolved_root, entry)
     if entry.get("format") == "per_article_dir":
-        body_pairs = sorted(
-            (Path(rel).name, hashlib.sha256(raw).hexdigest())
-            for rel, raw in verified_bytes.items()
-            if Path(rel).name not in {"README.md", "目录.md"}
-        )
+        pins = entry["files_sha256"]
+        body_pairs = [
+            (name, pins[name])
+            for name in sorted(pins)
+            if name not in ("README.md", "目录.md")
+        ]
         actual_body_digest = statute_catalog.instrument_body_digest(body_pairs)
         if actual_body_digest != source["sha256"]:
             raise ValueError(
                 f"{entry.get('id')}: per_article_dir body digest {actual_body_digest} != {source['sha256']}"
             )
-        parsed = parse_china_law_dir(entry["id"], root / entry["local_file"], rel_root=root)
+        parsed = parse_china_law_dir(
+            entry["id"],
+            resolved_root / entry["local_file"],
+            rel_root=resolved_root,
+            verified_bytes=verified_bytes,
+        )
     else:
         rel_file = entry["local_file"]
         raw = verified_bytes[rel_file]
-        parsed = parse_single_markdown(entry["id"], root / rel_file, rel_file, source_bytes=raw)
+        parsed = parse_single_markdown(entry["id"], resolved_root / rel_file, rel_file, source_bytes=raw)
     for art in parsed:
         art.law_id = source["law"]
     return parsed
@@ -740,12 +747,14 @@ def verified_complete_articles(
             "files_sha256": row.get("files_sha256"),
             "sha256": row.get("directory_sha256") or row.get("sha256", ""),
         }
-        verified_bytes = corpus_checksums.read_verified_corpus(root, synth_entry)
-        body_pairs = sorted(
-            (Path(rel).name, hashlib.sha256(raw).hexdigest())
-            for rel, raw in verified_bytes.items()
-            if Path(rel).name not in {"README.md", "目录.md"}
-        )
+        resolved_root = root.resolve()
+        verified_bytes = corpus_checksums.read_verified_corpus(resolved_root, synth_entry)
+        pins = row["files_sha256"]
+        body_pairs = [
+            (name, pins[name])
+            for name in sorted(pins)
+            if name not in ("README.md", "目录.md")
+        ]
         actual_body_digest = statute_catalog.instrument_body_digest(body_pairs)
         if actual_body_digest != source["sha256"]:
             raise ValueError(
@@ -755,7 +764,12 @@ def verified_complete_articles(
             raise ValueError(
                 f"per_article_dir body_sha256 {actual_body_digest} != {row['body_sha256']}"
             )
-        parsed = parse_china_law_dir(source["law"], root / rel_dir, rel_root=root)
+        parsed = parse_china_law_dir(
+            source["law"],
+            resolved_root / rel_dir,
+            rel_root=resolved_root,
+            verified_bytes=verified_bytes,
+        )
         if meta is not None:
             _verify_live_completeness(parsed, source, meta, root)
         return parsed
@@ -2533,7 +2547,7 @@ def _collect_family_editions_for_law(law_id: str, owner_idx: dict[str, dict[str,
     for mod, info in owner_idx.items():
         if not info.get("is_ed") or law_id not in info.get("laws", []):
             continue
-        p = root.joinpath(*mod.split(".")).with_suffix(".lean")
+        p = root / source_path_for_module(mod)
         if not p.is_file():
             continue
         body = p.read_text(encoding="utf-8")
@@ -2686,7 +2700,7 @@ def run_law_preflight(
         for mod in owner_idx:
             if mod in candidate_mods:
                 continue
-            p = root.joinpath(*mod.split(".")).with_suffix(".lean")
+            p = root / source_path_for_module(mod)
             if not p.is_file():
                 continue
             txt = p.read_text(encoding="utf-8")
@@ -2701,7 +2715,7 @@ def run_law_preflight(
         info = owner_idx.get(mod)
         if info is None:
             continue
-        p = root.joinpath(*mod.split(".")).with_suffix(".lean")
+        p = root / source_path_for_module(mod)
         mod_eds = set(info.get("editions_by_law", {}).get(law_id, []))
         mod_arts = {ak for lid, ak in info.get("bound_articles", []) if lid == law_id}
         for lid, ak in mod_to_cov_pairs.get(mod, set()):

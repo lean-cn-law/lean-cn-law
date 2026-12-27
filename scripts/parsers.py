@@ -17,7 +17,7 @@ import pathlib
 import re
 from dataclasses import dataclass, field
 from itertools import chain
-from typing import Dict, Iterator, List, Optional, Tuple, Union
+from typing import Dict, Iterator, List, Mapping, Optional, Tuple, Union
 
 from civil_sources import civil_section_headings, civil_self_scopes
 
@@ -601,13 +601,14 @@ def is_china_law_article_filename(name: str) -> bool:
     return stem.endswith("条") or bool(ARTICLE_LABEL_RE.fullmatch(stem))
 
 
-def china_law_article_paths(dir_path: pathlib.Path) -> List[pathlib.Path]:
-    """List the article files consumed from a lexifina/china-law directory."""
-    return sorted(
-        (p for p in dir_path.glob("第*条*.md")
-         if p.is_file() and is_china_law_article_filename(p.name)),
-        key=_china_law_article_sort_key,
-    )
+def china_law_article_paths(dir_path: pathlib.Path, *, verified: bool = False) -> List[pathlib.Path]:
+    """List actual article locators once; verified mode rejects symlink drift."""
+    candidates = [p for p in dir_path.glob("第*条*.md") if is_china_law_article_filename(p.name)]
+    if verified:
+        for candidate in candidates:
+            if candidate.is_symlink():
+                raise ValueError(f"Symlinked article file not allowed with verified_bytes: {candidate}")
+    return sorted((p for p in candidates if p.is_file()), key=_china_law_article_sort_key)
 
 
 def _china_law_article_sort_key(p: pathlib.Path) -> tuple:
@@ -619,7 +620,7 @@ def parse_china_law_dir(
     dir_path: pathlib.Path,
     rel_root: Optional[pathlib.Path] = None,
     *,
-    verified_bytes: Optional[Dict[str, bytes]] = None,
+    verified_bytes: Optional[Mapping[str, bytes]] = None,
 ) -> List[Article]:
     """Parse a lexifina/china-law per-article directory (第001条.md, ...)."""
     articles = _parse_ordered_articles(law_id, dir_path, rel_root, verified_bytes=verified_bytes)
@@ -631,7 +632,7 @@ def _parse_ordered_articles(
     dir_path: pathlib.Path,
     rel_root: Optional[pathlib.Path],
     *,
-    verified_bytes: Optional[Dict[str, bytes]] = None,
+    verified_bytes: Optional[Mapping[str, bytes]] = None,
 ) -> List[Article]:
     dir_rel_prefix: Optional[str] = None
     if rel_root is not None and dir_path.is_relative_to(rel_root):
@@ -643,21 +644,47 @@ def _parse_ordered_articles(
             return f"{dir_rel_prefix}{art_file.name}"
         return art_file.as_posix()
 
-    documents = []
-    if verified_bytes is None:
-        for p in china_law_article_paths(dir_path):
-            documents.append((p, p.read_text(encoding="utf-8").splitlines()))
-    else:
-        # Verification owns the directory snapshot: do not enumerate or read
-        # the live filesystem again after checking its hashes.
-        paths = []
+    if verified_bytes is not None:
+        if not isinstance(verified_bytes, Mapping):
+            raise ValueError("verified_bytes must be a mapping of relative path to verified bytes")
+        if rel_root is not None and dir_rel_prefix is None:
+            raise ValueError(
+                f"Verified article directory {dir_path} is not relative to rel_root {rel_root}"
+            )
+        # Preserve the validated source locator and check live directory
+        # membership, never re-read verified article content.
         for source in verified_bytes:
+            if not isinstance(source, str):
+                raise ValueError(f"Unexpected verified article locator: {source}")
             p = dir_path / pathlib.Path(source).name
             if _rel_for(p) != source or not is_china_law_article_filename(p.name):
                 raise ValueError(f"Unexpected verified article locator: {source}")
-            paths.append(p)
-        for p in sorted(paths, key=_china_law_article_sort_key):
-            documents.append((p, verified_bytes[_rel_for(p)].decode("utf-8").splitlines()))
+        article_paths = china_law_article_paths(dir_path, verified=True)
+        enumerated_keys = {_rel_for(p) for p in article_paths}
+        verified_keys = set(verified_bytes.keys())
+        unverified = sorted(enumerated_keys - verified_keys)
+        missing = sorted(verified_keys - enumerated_keys)
+        if unverified or missing:
+            details = []
+            if unverified:
+                details.append(f"unverified={unverified[:5]}")
+            if missing:
+                details.append(f"missing={missing[:5]}")
+            raise ValueError(
+                f"Verified article snapshot mismatch for {dir_path}: {', '.join(details)}"
+            )
+        documents = []
+        for p in article_paths:
+            rel_path = _rel_for(p)
+            raw = verified_bytes[rel_path]
+            if not isinstance(raw, (bytes, bytearray)):
+                raise ValueError(f"verified_bytes[{rel_path!r}] must be bytes")
+            documents.append((p, raw.decode("utf-8").splitlines()))
+    else:
+        documents = [
+            (p, p.read_text(encoding="utf-8").splitlines())
+            for p in china_law_article_paths(dir_path)
+        ]
     section_headings = _section_heading_lines(law_id, documents, require_all=False)
 
     articles: List[Article] = []

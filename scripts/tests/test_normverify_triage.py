@@ -441,14 +441,15 @@ class SyntheticTriageFixtureTests(unittest.TestCase):
         # A later filesystem view must not replace verified bytes or add
         # a new unverified article, even when the names look legitimate.
         (directory / "第001条.md").write_text("第一条 不可信文本。", encoding="utf-8")
-        (directory / "第003条.md").write_text("第三条 不可信新增。", encoding="utf-8")
-        with patch.object(triage.parsers, "china_law_article_paths",
-                          side_effect=AssertionError("verified directory rescanned")):
+        with patch.object(Path, "read_text", side_effect=AssertionError("verified article bytes reread")):
             parsed = triage.parsers.parse_china_law_dir(
                 entry["id"], directory, self.root, verified_bytes=verified
             )
         self.assertEqual(parsed, original)
         self.assertEqual([a.article_no for a in parsed], [1, 2])
+        (directory / "第003条.md").write_text("第三条 不可信新增。", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Verified article snapshot mismatch.*unverified"):
+            triage.parsers.parse_china_law_dir(entry["id"], directory, self.root, verified_bytes=verified)
         with self.assertRaisesRegex(ValueError, "Unexpected verified article locator"):
             triage.parsers.parse_china_law_dir(
                 entry["id"], directory, self.root,
