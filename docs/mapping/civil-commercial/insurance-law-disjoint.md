@@ -44,3 +44,12 @@
 | `DoubleInsurance.lean` | 第 56(2)、(4) 条（配套仓内 `corpus/insurance_law_2015_article_56.md`；`docs/legal-mapping.md` 第 1279 行） | 未登记于台账；第 56 条已在本专题排除 | 主干已有 `DoubleInsurance.lean` 与节录语料，连同在途审校安排一并保留于排除集，不在此专题重复建模，留待后续登记补录专项处理。 |
 | `Subrogation.lean` | 第 60 至 62 条（`docs/legal-mapping.md` 第 4582 行） | 未登记于台账；与本专题 `PropertyInsuranceContracts.lean` 第 60 至 62 条并存 | 旧模块侧重赔付时整数分代位限额计算，本专题覆盖第 60 至 62 条全款三态要件与家庭成员/组成人员故意例外；暂行并存，后续统一建立台账索引。 |
 | `LiabilityInsurance.lean` | 第 65 条（结合保险法解释四第 14、15 条；`docs/legal-mapping.md` 第 769 行） | 未登记于台账；与本专题 `PropertyInsuranceContracts.lean` 第 65 条并存 | 主干旧模块结合司法解释四第 15 条以 `mayFindDelay` 刻画诉讼阶段的法院认定路径并已在 `docs/legal-mapping.md` 第 769 行对外说明；本专题仅锚定《保险法》第 65 条第 2 款成文法文义，并列保留“客观未请求即触发”与“须第三者先行催告”两项 `.unverified` 候选读法。两轨暂行并存、不覆写既有公布口径，后续在法学复核及民商法专题整合 PR 中统一说明“成文法正文双候选 vs. 司法解释四诉讼细化路径”的衔接关系。 |
+
+### 跨模型一致性验证（W09：第60–62、65条金额模型与三态事实模型）
+
+以下定理不新增法条规则，只在共同定义域上建立本专题三态事实模型与主干 `Subrogation.lean`（`CnLaw.Semantics.InsuranceSubrogation` 金额模型，第60–62条）及 `LiabilityInsurance.lean`（`CnLaw.Semantics.LiabilityInsurance`，第65条、司法解释（四）第15条路径）的逐项对应、边界与未知事实传播；跨模型边界回归同时落入 `tests/semantics/ReviewOutputs.lean`。
+
+- 第60条：`art60FactsOfPayment` 把 `Payment` 投影为三态事实；`art60_payment_status_agreement` 证明取得代位⇔实赔>0、可扣减⇔先赔>0、余损保留⇔未获赔额>0；`art60_acquisition_without_positive` 见证先赔已覆盖全部损失时“取得代位权 ≠ 有正的可追偿额”；`art60_acquired_positive_iff`、`art60_recoverable_double_bound`、`art60_overpayment_boundary`、`art60_one_fen_short`、`art60_unpaid`、`art60_prior_covers_all` 给出双重限制与零金额、一分钱、恰好赔足、超赔封顶边界。
+- 第61条：`art61FactsOfPayment` 投射事实；`art61_waiver_void_agreement` 在事故已发生且确有放弃行为的共同前提下证明 `waiverVoidUnder61_2` 与 `postPayoutWaiverInvalid` 一致；`art61_waiver_helper_hidden_premise` 见证帮助函数的隐藏前提（放弃事实待核时帮助函数仍为 true，完整模型待核；无放弃则否定）。
+- 第62条：`art62FactsOfParty` 投射 `Party`；`art62_barred_iff_party`、`art62_barred_negated_iff_not_barred`、`art62_permitted_iff`、`art62_claims_positive_iff` 证明第60条一般条件与第62条特殊限制的组合；`art62_insured_remainder_unaffected` 证明身份限制不作用于被保险人的剩余请求权；`art62_undetermined_iff`、`art62_permitted_undetermined_iff` 补全待核分支（未知不塌缩为否定）。
+- 第65条：`art65FactsOnScope` 投射 `LiabilityInsurance.Facts`；`art65_request_duty_agreement`、`art65_delay_path_agreement`、`art65_delay_implies_objective_candidate`、`art65_objective_without_art15_witness`、`art65_unpaid_bar_agreement`、`art65_prior_demand_candidate_never_established`、`art65_assess_none_iff_not_inScope`、`art65_partial_compensation_out_of_scope` 证明第65条第2款直付义务、第15条路径与客观候选的单向关系，以及第3款给付禁止、范围外与部分赔偿的边界；`LiabilityInsurance` 未建“第三者先行催告”事实，该候选保持待核。
