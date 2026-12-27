@@ -408,6 +408,13 @@ theorem radio_both_iff (s : FactStatus) (e : RadioRequirement → FactStatus) :
   cases s <;> simp [radioCompliance, radioEntry, radioConsent, radioImport, LawSource.SourceText.literalModel,
     LegalModel.literal, FactStatus.all, FactStatus.and_eq_established_iff]
 
+/-- 对所有范围和手续事实，单独运进检查的完整三态结果。 -/
+theorem radio_entry_complete (s : FactStatus) (e : RadioRequirement → FactStatus) :
+    radioEntry.expected s e =
+      if s = .established then e .importFormalities else .undetermined := by
+  cases s <;> simp [radioEntry, radioImport, LawSource.SourceText.literalModel,
+    LegalModel.literal, FactStatus.all, FactStatus.and_established]
+
 theorem radio_entry_alone (e : RadioRequirement → FactStatus) :
     radioEntry.expected .established e = e .importFormalities := by
   change (e .importFormalities).and .established = _
@@ -502,5 +509,49 @@ example : attendanceProjection.decode "查验时须有领事官员或者其授�
     some attendance.expected := by decide
 example : attendanceProjection.decode "查验时须有领事官员并且其授权的人员到场" = none := by decide
 example : armsProjection.decode "携带自用的枪支、子弹入出境按照有关规定办理" = none := by decide
+
+/-- 税种分类和主体期间分别决定结果；未定项仍与否定项作强 Kleene 合取。 -/
+theorem tax_basis_complete (k : Option Consignment) (w : Option Window)
+    (f : Option Charge) (r : FactStatus) :
+    taxBasis.expected k w f r =
+      ((match k with
+        | none => FactStatus.undetermined
+        | some .postOfficial | some .officerPersonal => .established
+        | some .staffPersonal => halfYear.expected w).and r).and
+      (match f with
+        | none => FactStatus.undetermined
+        | some .duty | some .otherTax => .established
+        | some .storage | some .transport | some .similarService => .negated) := by
+  cases k with
+  | none => cases f with
+    | none => rfl
+    | some f => cases f <;> rfl
+  | some k => cases k <;> cases f with
+    | none => rfl
+    | some f => cases f <;> rfl
+
+/-- 两种转引口径的完整三态结果；数量相等归入不超量。 -/
+theorem quantity_readings_complete (k : Option Consignment) (w : Option Window)
+    (q : Option (Nat × Nat)) :
+    let personal := match k with
+      | none => FactStatus.undetermined
+      | some .postOfficial => .negated
+      | some .officerPersonal | some .staffPersonal => .established
+    let over := match q with
+      | none => FactStatus.undetermined
+      | some (actual, need) => if need < actual then .established else .negated
+    let period := match k with
+      | none => FactStatus.undetermined
+      | some .postOfficial | some .officerPersonal => .established
+      | some .staffPersonal => halfYear.expected w
+    categoryExcess.expected k q = personal.and over ∧
+      excess.expected k w q = (personal.and over).and period := by
+  cases k with
+  | none => cases q with
+    | none => constructor <;> rfl
+    | some q => rcases q with ⟨a, n⟩; by_cases h : n < a <;> simp [categoryExcess, excess, coveredGoods, h, FactStatus.and]
+  | some k => cases k <;> cases q with
+    | none => simp [categoryExcess, excess, coveredGoods, personalLimit, imports, LawSource.SourceText.literalModel, LegalModel.literal, FactStatus.and]
+    | some q => rcases q with ⟨a, n⟩; by_cases h : n < a <;> simp [categoryExcess, excess, coveredGoods, personalLimit, imports, LawSource.SourceText.literalModel, LegalModel.literal, h, FactStatus.and]
 
 end CnLaw.Semantics.Constitutional.ConsularPrivileges.BorderClearance

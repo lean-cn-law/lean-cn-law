@@ -94,5 +94,23 @@
     "article": "20",
     "module": "CnLaw.Semantics.Constitutional.ConsularPrivileges.BorderClearance",
     "theorem": "CnLaw.Semantics.Constitutional.ConsularPrivileges.BorderClearance.approval_without_formalities"
+  },
+  {
+    "law_id": "cn_02_019",
+    "article": "19",
+    "module": "CnLaw.Semantics.Constitutional.ConsularPrivileges.BorderClearance",
+    "theorem": "CnLaw.Semantics.Constitutional.ConsularPrivileges.BorderClearance.tax_basis_complete"
+  },
+  {
+    "law_id": "cn_02_019",
+    "article": "19",
+    "module": "CnLaw.Semantics.Constitutional.ConsularPrivileges.BorderClearance",
+    "theorem": "CnLaw.Semantics.Constitutional.ConsularPrivileges.BorderClearance.quantity_readings_complete"
+  },
+  {
+    "law_id": "cn_02_019",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.ConsularPrivileges.BorderClearance",
+    "theorem": "CnLaw.Semantics.Constitutional.ConsularPrivileges.BorderClearance.radio_entry_complete"
   }
 ]
