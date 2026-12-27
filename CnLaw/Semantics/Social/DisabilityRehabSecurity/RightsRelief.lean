@@ -394,4 +394,58 @@ example : unmet.expected .established .established (fun _ => .negated)
     (fun _ => .established) (fun _ => .established) (fun _ => .undetermined)
     .legalAid = .undetermined := by rfl
 
+/-! 完整否定判据与原有肯定判据共同区分三态。 -/
+theorem complaint_negated (d i : FactStatus) :
+    mayComplain.expected d i = .negated ↔ d = .negated ∨ i = .negated := by
+  simp only [mayComplain, LawSource.SourceText.literalModel, LegalModel.literal,
+    FactStatus.and_eq_negated_iff]
+
+theorem advocate_negated (d i b u : FactStatus) :
+    ((advocate.expected d i b u).1 = .negated ↔ d = .negated ∨ i = .negated) ∧
+    ((advocate.expected d i b u).2 = .negated ↔
+      (d = .negated ∨ i = .negated) ∨ (b = .negated ∧ u = .negated)) := by
+  simp only [advocate, mayComplain, LawSource.SourceText.literalModel, LegalModel.literal,
+    FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff, true_and]
+
+theorem handling_negated (b u x y : FactStatus) :
+    ((handling.expected b u x y).1 = .negated ↔ b = .negated ∧ u = .negated) ∧
+    ((handling.expected b u x y).2 = .negated ↔
+      (b = .negated ∧ u = .negated) ∨ (x = .established ∧ y = .established)) := by
+  simp only [handling, LawSource.SourceText.literalModel, LegalModel.literal,
+    FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff,
+    FactStatus.not_eq_negated_iff, FactStatus.and_eq_established_iff, true_and]
+
+theorem support_negated (d l n : FactStatus) :
+    litigationSupport.expected d l n = .negated ↔
+      d = .negated ∨ l = .negated ∨ n = .negated := by
+  simp only [litigationSupport, LawSource.SourceText.literalModel, LegalModel.literal,
+    FactStatus.and_eq_negated_iff]
+
+theorem group_negated (g h b : FactStatus) :
+    groupRequest.expected g h b = .negated ↔
+      (g = .negated ∨ h = .negated) ∨ b = .negated := by
+  simp only [groupRequest, LawSource.SourceText.literalModel, LegalModel.literal,
+    FactStatus.and_eq_negated_iff]
+
+theorem access_negated (d i : FactStatus) (f : Route → FactStatus) (r : Route) :
+    access.expected d i f r = .negated ↔
+      (d = .negated ∨ i = .negated) ∨ f r = .negated := by
+  simp only [access, mayComplain, LawSource.SourceText.literalModel, LegalModel.literal,
+    FactStatus.and_eq_negated_iff]
+
+theorem direct_negated (d i : FactStatus) (f : Route → FactStatus) :
+    anyDirect.expected d i f = .negated ↔
+      d = .negated ∨ i = .negated ∨
+        (f .departmental = .negated ∧ f .arbitral = .negated ∧ f .judicial = .negated) := by
+  simp only [anyDirect, access, mayComplain, LawSource.SourceText.literalModel, LegalModel.literal,
+    FactStatus.or_eq_negated_iff, FactStatus.and_eq_negated_iff]
+  cases d <;> cases i <;> cases (f .departmental) <;> cases (f .arbitral) <;> cases (f .judicial) <;> decide
+
+theorem unmet_negated (d e : FactStatus) (o n p v : HelpKind → FactStatus) (k : HelpKind) :
+    unmet.expected d e o n p v k = .negated ↔
+      (d = .negated ∨ ((e = .negated ∧ o k = .negated) ∨ n k = .negated)) ∨
+        p k = .negated ∨ v k = .established := by
+  simp only [unmet, assistance, LawSource.SourceText.literalModel, LegalModel.literal,
+    FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff, FactStatus.not_eq_negated_iff, or_assoc]
+
 end CnLaw.Semantics.Social.DisabilityRehabSecurity.RightsRelief

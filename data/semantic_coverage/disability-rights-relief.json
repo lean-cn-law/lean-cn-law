@@ -82,5 +82,53 @@
     "article": "60",
     "module": "CnLaw.Semantics.Social.DisabilityRehabSecurity.RightsRelief",
     "theorem": "CnLaw.Semantics.Social.DisabilityRehabSecurity.RightsRelief.unmet_iff"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "59",
+    "module": "CnLaw.Semantics.Social.DisabilityRehabSecurity.RightsRelief",
+    "theorem": "CnLaw.Semantics.Social.DisabilityRehabSecurity.RightsRelief.complaint_negated"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "59",
+    "module": "CnLaw.Semantics.Social.DisabilityRehabSecurity.RightsRelief",
+    "theorem": "CnLaw.Semantics.Social.DisabilityRehabSecurity.RightsRelief.advocate_negated"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "59",
+    "module": "CnLaw.Semantics.Social.DisabilityRehabSecurity.RightsRelief",
+    "theorem": "CnLaw.Semantics.Social.DisabilityRehabSecurity.RightsRelief.handling_negated"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "59",
+    "module": "CnLaw.Semantics.Social.DisabilityRehabSecurity.RightsRelief",
+    "theorem": "CnLaw.Semantics.Social.DisabilityRehabSecurity.RightsRelief.support_negated"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "59",
+    "module": "CnLaw.Semantics.Social.DisabilityRehabSecurity.RightsRelief",
+    "theorem": "CnLaw.Semantics.Social.DisabilityRehabSecurity.RightsRelief.group_negated"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "60",
+    "module": "CnLaw.Semantics.Social.DisabilityRehabSecurity.RightsRelief",
+    "theorem": "CnLaw.Semantics.Social.DisabilityRehabSecurity.RightsRelief.access_negated"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "60",
+    "module": "CnLaw.Semantics.Social.DisabilityRehabSecurity.RightsRelief",
+    "theorem": "CnLaw.Semantics.Social.DisabilityRehabSecurity.RightsRelief.direct_negated"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "60",
+    "module": "CnLaw.Semantics.Social.DisabilityRehabSecurity.RightsRelief",
+    "theorem": "CnLaw.Semantics.Social.DisabilityRehabSecurity.RightsRelief.unmet_negated"
   }
 ]
