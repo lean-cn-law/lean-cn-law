@@ -15,12 +15,14 @@ import argparse
 import glob
 import json
 import math
+import posixpath
 import re
 import subprocess
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Iterator
+from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -897,6 +899,176 @@ def _topic_changed_paths(root: Path, base: str) -> list[str]:
     return paths
 
 
+_URI_SCHEME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
+
+
+def _mask_inline_code_and_comments(line: str, in_comment: bool) -> tuple[str, bool]:
+    out: list[str] = []
+    i = 0
+    n = len(line)
+    while i < n:
+        if in_comment:
+            end = line.find("-->", i)
+            if end == -1:
+                return "".join(out), True
+            i = end + 3
+            in_comment = False
+            continue
+        if line.startswith("<!--", i):
+            in_comment = True
+            i += 4
+            continue
+        if line[i] == "`":
+            j = i
+            while j < n and line[j] == "`":
+                j += 1
+            marker = line[i:j]
+            end = line.find(marker, j)
+            if end == -1:
+                out.append(" " * (n - i))
+                return "".join(out), in_comment
+            out.append(" " * (end + len(marker) - i))
+            i = end + len(marker)
+            continue
+        out.append(line[i])
+        i += 1
+    return "".join(out), in_comment
+
+
+_LINK_DEF_RE = re.compile(r"^[ \t]{0,3}\[([^\]]+)\]:[ \t]*(?P<target>.*)$")
+
+
+def _link_target_at(text: str, start: int) -> str:
+    if start >= len(text):
+        return ""
+    if text[start] == "<":
+        end = text.find(">", start + 1)
+        return text[start + 1:end].strip() if end != -1 else ""
+    depth = 0
+    k = start
+    while k < len(text):
+        ch = text[k]
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            if depth == 0:
+                break
+            depth -= 1
+        elif ch.isspace() and depth == 0:
+            break
+        k += 1
+    return text[start:k].strip()
+
+
+def extract_mapping_link_targets(text: str) -> list[tuple[int, str]]:
+    """Extract (lineno, target) of Markdown links outside code spans, fences and HTML comments.
+
+    Covers inline links `[label](target)` (including images and optional titles) and reference
+    link definitions `[id]: target` (excluding footnote definitions `[^id]: ...`).
+    """
+    links: list[tuple[int, str]] = []
+    in_comment = False
+    for lineno, line, in_fence in _iter_lines_with_fence_state(text):
+        if in_fence or line.startswith("    ") or line.startswith("\t"):
+            continue
+        masked, in_comment = _mask_inline_code_and_comments(line, in_comment)
+        def_match = _LINK_DEF_RE.match(masked)
+        if def_match and not def_match.group(1).startswith("^"):
+            target = _link_target_at(masked, def_match.start("target"))
+            if target:
+                links.append((lineno, target))
+            continue
+        for m in re.finditer(r"\]\(\s*", masked):
+            target = _link_target_at(masked, m.end())
+            if target:
+                links.append((lineno, target))
+    return links
+
+
+def _broken_relative_links(root: Path, rel: str, text: str) -> dict[int, tuple[str, str]]:
+    """Return lineno -> (raw target, normalized missing target key) for broken repository-relative links."""
+    broken: dict[int, tuple[str, str]] = {}
+    doc_dir = posixpath.dirname(rel)
+    for lineno, raw in extract_mapping_link_targets(text):
+        t = raw.strip()
+        if not t or t.startswith("#") or t.startswith("//") or t.startswith("/"):
+            continue
+        if _URI_SCHEME_RE.match(t):
+            continue
+        path_part = t.split("#", 1)[0].split("?", 1)[0]
+        if not path_part:
+            continue
+        decoded = unquote(path_part)
+        norm_rel = posixpath.normpath(posixpath.join(doc_dir, decoded))
+        if norm_rel == ".." or norm_rel.startswith("../"):
+            broken[lineno] = (raw, norm_rel)
+            continue
+        if not (root / Path(*norm_rel.split("/"))).exists():
+            broken[lineno] = (raw, norm_rel)
+    return broken
+
+
+def mapping_relative_link_errors(
+    root: Path,
+    base: str | None,
+    paths: list[str] | None = None,
+) -> list[str]:
+    """Check repository-relative inline Markdown links in mapping docs.
+
+    External URI schemes, protocol-relative URLs (`//`), site-root paths (`/`), pure `#fragment`
+    links and fragments/queries on existing files are handled by design; code spans, fenced code
+    blocks (fenced or 4-space/tab indented) and HTML comments are ignored. With `base` set, pre-existing broken targets in the base
+    version of the same file are tolerated (only new broken targets or extra occurrences fail), so
+    unrelated edits are not blocked by legacy debt. With `base=None`, every broken link is reported.
+    """
+    from topic_base import TopicBaseError, read_base_file
+
+    can_use_git_base = base is not None and (root / ".git").exists()
+    if paths is None:
+        candidates = (
+            _topic_changed_paths(root, base)
+            if can_use_git_base and base is not None else sorted(
+                p.relative_to(root).as_posix()
+                for folder in ("docs/mapping", "docs/en/mapping")
+                for p in (root / folder).rglob("*.md")
+            )
+        )
+    else:
+        candidates = list(paths)
+    selected = sorted({
+        p for p in candidates
+        if (p.startswith("docs/mapping/") or p.startswith("docs/en/mapping/"))
+        and p.endswith(".md") and Path(p).name != "README.md" and (root / p).is_file()
+    })
+
+    errors: list[str] = []
+    for rel in selected:
+        text = (root / rel).read_text(encoding="utf-8")
+        current_broken = _broken_relative_links(root, rel, text)
+        remaining = Counter()
+        if can_use_git_base and base is not None:
+            try:
+                prev_text = read_base_file(root, base, rel)
+            except TopicBaseError as exc:
+                errors.append(f"{rel}: cannot read base version for link ratchet: {exc}")
+                continue
+            if prev_text is not None:
+                prev_broken = _broken_relative_links(root, rel, prev_text)
+                remaining = Counter(key for _, key in prev_broken.values())
+        for lineno in sorted(current_broken):
+            raw, norm_rel = current_broken[lineno]
+            if remaining[norm_rel] > 0:
+                remaining[norm_rel] -= 1
+                continue
+            extra = " outside repository root" if (norm_rel == ".." or norm_rel.startswith("../")) else ""
+            errors.append(
+                f"{rel}:{lineno}: broken relative Markdown link `{raw}` "
+                f"(resolved repository target `{norm_rel}` does not exist{extra}); "
+                "fix the relative path depth or point to an existing repository file"
+            )
+    return errors
+
+
 def check_topic_mapping_bindings(
     root: Path,
     base: str,
@@ -913,6 +1085,7 @@ def check_topic_mapping_bindings(
        dropped by the PR's changed Chinese mapping doc
     5. Mapping hygiene regressions (`verify_all.py --stage topic` missing `--base`, raw English
        defect enum names leaked into Chinese mapping docs)
+    6. New broken repository-relative Markdown links in changed mapping docs (base-ratcheted; shared with `build_site.py --check-topic`)
     """
     import sync_registry  # noqa: E402
 
@@ -1043,6 +1216,8 @@ def check_topic_mapping_bindings(
                 f"{rel}: {len(unbound)} registered theorem(s) were not bound by any Chinese mapping doc "
                 f"(first 5: {unbound[:5]}); check `模块`/`命名空间` header and table theorem names."
             )
+
+    errors.extend(mapping_relative_link_errors(root, base, [*zh_mappings, *en_mappings]))
 
     return errors, summary
 

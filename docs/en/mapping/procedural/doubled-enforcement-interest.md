@@ -1,6 +1,6 @@
 ## Doubled interest for delayed performance (CPL Art. 264; SPC Interpretation 法释〔2014〕8号)
 
-Corresponding semantic module: [`DoubledEnforcementInterest.lean`](../../../CnLaw/Semantics/Procedural/CivilProcedure/DoubledEnforcementInterest.lean) (module `CnLaw.Semantics.Procedural.CivilProcedure.DoubledEnforcementInterest`, namespace `CnLaw.Semantics.DoubledEnforcementInterest`).
+Corresponding semantic module: [`DoubledEnforcementInterest.lean`](../../../../CnLaw/Semantics/Procedural/CivilProcedure/DoubledEnforcementInterest.lean) (module `CnLaw.Semantics.Procedural.CivilProcedure.DoubledEnforcementInterest`, namespace `CnLaw.Semantics.DoubledEnforcementInterest`).
 
 Source: SPC full text of [法释〔2014〕8号](https://www.court.gov.cn/zixun/xiangqing/6628.html) (effective 2014-08-01), Arts. 1, 2, 3, 4 and 7 checked verbatim; Civil Procedure Law (2023 amendment, effective 2024-01-01) Art. 264. The pinned national skeleton registers this duty as `cn_09_003#art264`, kept distinct from the former Art. 253 numbering. This topic is a positive verification of the current rule, asserting no defect, and complements `Contracts/Payment.lean`, which explicitly excludes execution-stage doubled interest. Amounts are whole fen: the doubled part is scaled by 40000 (daily rate 万分之一点七五 = 7/40000), general interest by 1000000; their sum is normalized to fen × 1000000, with the doubled part multiplied by the factor 25. No rounding rule is introduced.
 
