@@ -64,5 +64,29 @@
     "article": "9",
     "module": "CnLaw.Semantics.Constitutional.DiplomaticPrivileges.Communications",
     "theorem": "CnLaw.Semantics.DiplomaticPrivileges.Communications.existing_radio_use"
+  },
+  {
+    "law_id": "cn_02_011",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.DiplomaticPrivileges.Communications",
+    "theorem": "CnLaw.Semantics.DiplomaticPrivileges.Communications.public_plan_iff"
+  },
+  {
+    "law_id": "cn_02_011",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.DiplomaticPrivileges.Communications",
+    "theorem": "CnLaw.Semantics.DiplomaticPrivileges.Communications.public_plan_failure_iff"
+  },
+  {
+    "law_id": "cn_02_011",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.DiplomaticPrivileges.Communications",
+    "theorem": "CnLaw.Semantics.DiplomaticPrivileges.Communications.communication_source"
+  },
+  {
+    "law_id": "cn_02_011",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.DiplomaticPrivileges.Communications",
+    "theorem": "CnLaw.Semantics.DiplomaticPrivileges.Communications.radio_plan_source"
   }
 ]

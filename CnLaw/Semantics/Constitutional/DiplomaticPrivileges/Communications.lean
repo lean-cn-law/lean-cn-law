@@ -139,6 +139,17 @@ attribute [legal_auxiliary "能否归入明列方法尚待查明的证据状态"
        externalFacts := communication.reading.externalFacts ++ radio.reading.externalFacts },
    planBasis⟩
 
+/-- 第8条整条来源与公开通讯模型绑定。 -/
+theorem communication_source : communication.reading.source =
+    LawSource.SourceText.inEdition ⟨"cn_02_011", "1986-09-05"⟩ (.ordinary 8) "1"
+      "使馆为公务目的可以与派遣国政府以及派遣国其他使馆和领事馆自由通讯。通讯可以采用一切适当方法，包括外交信使、外交邮袋和明码、密码电信在内。" := rfl
+
+/-- 第9条整条来源同时绑定设备模型与公开方案主来源。 -/
+theorem radio_plan_source : radio.reading.source =
+    LawSource.SourceText.inEdition ⟨"cn_02_011", "1986-09-05"⟩ (.ordinary 9) "1"
+      "使馆设置和使用供通讯用的无线电收发信机，必须经中国政府同意。使馆运进上述设备，按中国政府的有关规定办理。" ∧
+    plan.reading.source = radio.reading.source := ⟨rfl, rfl⟩
+
 theorem communication_iff (o : FactStatus) (p : Partner) (m : Medium) (s : FactStatus) :
     communication.expected o p m s = .established ↔
       (o = .established ∧ (p = .government ∨ p = .otherEmbassy ∨ p = .consulate)) ∧
@@ -227,6 +238,25 @@ theorem plan_pending_iff (o : FactStatus) (p : Partner) (m : Medium) (s : FactSt
       (communication.expected o p m s = .undetermined ∧ radio.expected i h ≠ .negated) ∨
       (communication.expected o p m s ≠ .negated ∧ radio.expected i h = .undetermined) :=
   FactStatus.and_eq_undetermined_iff _ _
+
+/-- 公开方案的肯定结果直接由公务、相对方、方法和各项手续刻画。 -/
+theorem public_plan_iff (o : FactStatus) (p : Partner) (m : Medium) (s : FactStatus)
+    (i h : Requirement → FactStatus) :
+    plan.expected o p m s i h = .established ↔
+      ((o = .established ∧ (p = .government ∨ p = .otherEmbassy ∨ p = .consulate)) ∧
+       (m = .courier ∨ m = .bag ∨ m = .plainTelecom ∨ m = .codedTelecom ∨ s = .established)) ∧
+      ∀ r, i r = .negated ∨ h r = .established := by
+  change planBasis o p m s i h = .established ↔ _
+  rw [plan_iff, communication_iff]
+
+/-- 一项明确不满足即否定；其余未知事实不掩盖该结果。 -/
+theorem public_plan_failure_iff (o : FactStatus) (p : Partner) (m : Medium) (s : FactStatus)
+    (i h : Requirement → FactStatus) :
+    plan.expected o p m s i h = .negated ↔
+      ((o = .negated ∨ p = .other) ∨ (m = .unlisted ∧ s = .negated)) ∨
+      ∃ r, i r = .established ∧ h r = .negated := by
+  change planBasis o p m s i h = .negated ↔ _
+  rw [plan_failure_iff, communication_failure_iff]
 
 -- 仅使用既有设备，其他手续的事实不改变使用同意的三态。
 theorem existing_radio_use (h : Requirement → FactStatus) :
