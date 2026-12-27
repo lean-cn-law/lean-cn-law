@@ -1130,6 +1130,27 @@ end ItemStructureFixture
         with self.assertRaisesRegex(ValueError, "registered law edition"):
             complete_source_rows(dict(source, edition="2004-03-14"))
 
+    def test_complete_source_article_ids_compile_without_opening_cnlaw(self):
+        from unittest.mock import patch
+        with patch.object(sys, "path", [str(ROOT / "scripts"), *sys.path]):
+            from parsers import Article, ArticleId, Paragraph
+            from verification import check_semantics_conformance as csc
+
+            numbers = (0, 12, ArticleId(12, 1), ArticleId(12, dot="03"))
+            articles = [Article("fixture", n, "", [Paragraph(1, "text")], [], "", 1)
+                        for n in numbers]
+            with patch.object(csc, "complete_source_articles", return_value=articles):
+                rows = csc.complete_source_rows({"law": "fixture", "edition": "v1"})
+        prelude, ref = csc.render_chunked_complete_sources(rows, chunk_size=3)
+        # Each source supplies the whole text and its first paragraph.
+        expected = ["CnLaw.ArticleId.body", ".ordinary 12", ".inserted 12 1", '.dotted 12 "03"']
+        ids = ", ".join(value for value in expected for _ in range(2))
+        driver = ("import CnLawNormVerify.Comparison\n" + prelude
+                  + f"#guard {ref}.map (·.full.provision.article) == [{ids}]\n")
+        proc = subprocess.run(["lean", "--stdin"], cwd=ROOT, input=driver, text=True, encoding="utf-8",
+                              env={**os.environ, "LEAN_PATH": self.lean_path}, capture_output=True)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
     def test_standalone_source_must_be_complete_when_independently_known(self):
         fixture = """
 namespace CompleteSourceFixture

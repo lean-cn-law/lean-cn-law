@@ -6277,10 +6277,12 @@ python scripts/semantic_coverage.py --law-id cn_02_038
 
 | 模块 | 覆盖条款 | 核心制度要件、法定边界与已证结论 | 代表性公开定理 |
 | --- | --- | --- | --- |
-| `DeputiesFoundations` | 第 1—12 条 | 宪法依据与三项保障目标（第 1 条）；最高与地方权力机关组成地位互斥及五年任期事件止点与公历周年双入口闭开区间与异常全称刻画、公历周年截齐及会期起止双读法分歧（第 2 条）；政治原则、“四个机关”明列、人民中心与宪法忠诚（第 3—6 条）；八项权利与八项义务完整明列及第 8 条义务与第 38 条会议免责作用域正交界定（第 7—8 条）；执行代表职务范围与优先履职（第 9 条）；直接/间接选举监督匹配 3×2 完整三态刻画、常委会/主席团与一府一委两院联系义务及县级以上设代表工作委员会边界（第 10—12 条）。 | `art2_leap_year_five_year_clamp` `art2_term_readings_diverge` `art2_term_entries_complete_spec` `art7_catchall_requires_other_law` `art8_compatible_with_art38_and_nonmeeting_breach` `art10_supervision_match_iff` `art12_committee_required_iff` |
+| `DeputiesFoundations` | 第 1—12 条 | 宪法依据与三项保障目标（第 1 条）；最高与地方权力机关组成地位互斥、代表任期起止、异常日期与闰日处理（第 2 条）；政治原则、“四个机关”明列、人民中心与宪法忠诚（第 3—6 条）；八项权利与八项义务完整明列及第 8 条义务与第 38 条会议免责作用域正交界定（第 7—8 条）；执行代表职务范围与优先履职（第 9 条）；直接/间接选举监督匹配 3×2 完整三态刻画、常委会/主席团与一府一委两院联系义务及县级以上设代表工作委员会边界（第 10—12 条）。 | `art2_leap_year_five_year_clamp` `art2_current_term_rule` `art2_term_calendar_comparison` `art2_term_entries_complete_spec` `art7_catchall_requires_other_law` `art8_compatible_with_art38_and_nonmeeting_breach` `art10_supervision_match_iff` `art12_committee_required_iff` |
 | `DeputiesSessionWork` | 第 14、16—19、21—24 条 | 县级以上必设代表团与乡镇裁量设立不对称（第 14 条）；全国人大代表专属修宪提案权（第 16 条）；三级选举提名与提意见权限矩阵、第 17 条第 6 款 3×2 完整选票边界（三种票均可不另选、仅表示反对时可另选他人）与第 23 条一般表决无另选他人的不对称边界（第 17、18、23 条）；审议期间询问答复（第 19 条）；三级罢免案对象矩阵与写明理由强制要件（第 21 条）；县级以上专属提议特定问题调查委员会权（第 22 条）；会期建议质量要求（第 24 条）。 | `art14_delegation_asymmetry` `art16_npc_exclusive_iff` `art17_nomination_asymmetry` `art17_election_ballot_complete` `art17_vs_art23_writein_boundary` `art21_missing_reasons_fails` `art22_inquiry_county_plus_iff` |
 | `DeputiesRecessActivities` | 第 25—37 条 | 三轨闭会活动组织主体（第 25 条）；第 26 条闭会活动形式（集体为主、小组为基本形式）与多种方式听取反映意见许可分立核验、代表小组与就地就近联系群众（第 26—28 条）；设区的市级以上跨原选举单位视察与专题调研阈值、约见负责人答复与持证就地视察（第 29—30 条）；视察调研报告转交反馈与“不直接处理问题”绝对禁令（第 31 条）；临时召集提议与执法检查（第 32—33 条）；间接选举列席原选举单位人大与应邀列席其常委会、县级列席原选区乡镇人大跨级列席分流（第 34 条）；参加调查委员会、闭会建议渠道与乡镇代表调研分组（第 35—37 条）。 | `art25_delegated_requires_indirect_and_mandate` `art26_recess_form_iff` `art29_cross_unit_threshold` `art30_cross_unit_research_iff` `art31_direct_handling_prohibited` `art34_sc_requires_invitation_unlike_congress` `art34_county_vs_township_split` |
 | `DeputiesGuaranteesSupervision` | 第 42—60、63—65 条 | 经费列入本级预算并专款专用、年度计划通过通报公开、联系机制与网络平台（第 42—45 条）；第 46 条第 1 款通报义务独立输出与第 2 款乡镇统筹条件落空及体系类推主席团候选分歧（第 46 条）；第 47 条按三款主体分立组织、学习与乡镇参训（第 47 条）；集体服务机构、代表证与议案沟通（第 48—50 条）；第 51 条自判说与核准说全称连接独立三／六公历月判据（含无效日、倒序、止日与次日）、月末截齐及限全国法文本的延期主体分歧、办理情况强制公开（第 51—52 条）；少数民族与残疾代表照顾、**第 55 条四种行为×两种主体×构罪与否完整三分量责任矩阵**（明确第 3 款前两路为按情节可走的处分或治安处罚路径而非必然同时科处，锁定第 4 款明示追刑须同时满足“国家工作人员”与“构成犯罪”两要件并限定与刑法衔接边界）、典型宣传（第 53—56 条）；第 58 条第 2 款履职公示未列全国人大常委会、第 59 条与第 9 条第 3 款等 17 组《代表法》跨条张力候选（区分 13 组直接对应真实入口、2 组依赖第 8 条第 2 项合并事实、2 组未纳入）、第 60 条区分可用渠道与代表自主选择的申辩权保障（第 57—60 条）；资格终止公告主体区分、省级实施办法权限与第 65 条原法 1992-04-03 公布施行及 2025-03-11 主席令第四十五号公布 / 2025-03-12 第四次修正施行界分（第 63—65 条）。 | `art46_township_vacuum_and_divergence` `art47_training_compliance_complete_iff` `art51_both_readings_complete` `art51_approval_and_deadline_boundaries` `art51_extension_authority_divergence` `art55_liability_matrix_complete` `art58_national_disclosure_asymmetry` `art9_and_art59_joint_compatibility_and_counterfactual` `art60_defense_disjunction_iff` `art65_commencement_rule_complete` |
+
+**第 2 条第 3 款如何确定代表任期？** 同一款规定每届任期五年，并以本级人大前后两届第一次会议为起止点。按日核验时，计入本届第一次会议日，到下届第一次会议日切换。若只按公历五周年截断，换届会议较晚时会提前结束本届任期，较早时又会延长本届任期。模型只把这种算法用于反事实对照，不判断会议安排是否合法或个别代表资格是否已终止。
 
 ### 二、《民族区域自治法》（`cn_02_009`）模块与核心证明
 
@@ -6297,7 +6299,7 @@ python scripts/semantic_coverage.py --law-id cn_02_038
 
 1. **《代表法》第 46 条第 2 款乡镇统筹主体空白（待补解释空白，对应既有初筛线索 `585d3bbcd547`）**：条文主语为“各级人民政府……”，但条件限定“根据本级人民代表大会常务委员会的统筹安排”。按《宪法》第 96 条，县级以上地方各级人大设常委会，乡、民族乡、镇不设人大常委会，且本款未像第 28、30、51、52、58 条那样并列写明“或者乡、民族乡、镇的人民代表大会主席团”。`art46_township_vacuum_and_divergence` 在纯内核中严格证出：(a) 第 1 款知情权通报义务对乡镇独立成立，绝不因第 2 款统筹前提落空而免除；(b) 文义读法下第 2 款乡镇统筹条件恒不成立（但不据此推出乡镇违反邀请义务）；(c) 文义读法与体系类推主席团候选读法之间存在 `DisagreeOn` 分歧，两套候选解释均交法学复核定性。
 2. **《代表法》第 51 条第 2 款延期认定主体未明（限全国法文本的待补解释空白，交法学复核）**：全国《代表法》将一般建议答复期限定为自交办之日起三个公历月、涉及面广且处理难度大的定为六个公历月，但未规定由承办机关自行认定还是须经交办机关事先核准。`art51_both_readings_complete` 全称连接两读法至独立的三／六公历月判据（含无效日期、倒序日期及任意有效日期），`art51_approval_and_deadline_boundaries` 锁定获准/未获准在止日与次日的正反对照，`art51_extension_authority_divergence` 证出第 3 至第 6 个月未获核准情形下的双读法分歧。注意：本分歧严格限于全国《代表法》文本本身，不宜推广到已有明确地方性法规规定的情形（例如北京市代表建议办理条例 2026 年修订文本第 23、37 条已明定须经交办机关同意）。
-3. **《代表法》第 2 条第 3 款任期起止、第 55 条第 3—4 款责任路径与刑法衔接边界、第 58 条第 2 款公示主体及《民族区域自治法》第 57 条第 1 款修饰范围**：第 2 条第 3 款“每届任期五年”与“到下届第一次会议为止”的过渡窗口分歧（`art2_term_readings_diverge`）在宪政实务中以换届会议衔接防止权力空窗；第 55 条第 3 款前两项布尔值刻画的是“根据情节”可分别走的处分路径或者治安管理处罚路径（而非必然同时科处），第 55 条第 4 款前段责令改正或处分不以构罪为前提，后段明示追刑须同时满足“国家工作人员”与“构成犯罪”两要件（`art55_liability_matrix_complete`、`art55_retaliation_conjunction_counterfactuals`）；提示与《刑法》第 93、254 条的跨法衔接边界：国有公司中从事公务者依刑法第 93 条可属“国家工作人员”但并非当然属于刑法第 254 条报复陷害罪的“国家机关工作人员”，不能仅凭本款身份满足刑法第 254 条特殊主体，另须依刑法核定对象及行为，本矩阵仅核《代表法》本身；第 58 条第 2 款第二句履职公示未列全国人大常委会（`art58_national_disclosure_asymmetry`）以及《民族区域自治法》第 57 条第 1 款“符合国家产业政策”是否跨项修饰“固定资产投资项目”（`art57_financial_support_complete_iff`）均保留双读法或层级边界交法学复核。
+3. **《代表法》第 55 条第 3—4 款责任路径与刑法衔接边界、第 58 条第 2 款公示主体及《民族区域自治法》第 57 条第 1 款修饰范围**：第 55 条第 3 款前两项布尔值刻画的是“根据情节”可分别走的处分路径或者治安管理处罚路径（而非必然同时科处），第 55 条第 4 款前段责令改正或处分不以构罪为前提，后段明示追刑须同时满足“国家工作人员”与“构成犯罪”两要件（`art55_liability_matrix_complete`、`art55_retaliation_conjunction_counterfactuals`）；提示与《刑法》第 93、254 条的跨法衔接边界：国有公司中从事公务者依刑法第 93 条可属“国家工作人员”但并非当然属于刑法第 254 条报复陷害罪的“国家机关工作人员”，不能仅凭本款身份满足刑法第 254 条特殊主体，另须依刑法核定对象及行为，本矩阵仅核《代表法》本身；第 58 条第 2 款第二句履职公示未列全国人大常委会（`art58_national_disclosure_asymmetry`）以及《民族区域自治法》第 57 条第 1 款“符合国家产业政策”是否跨项修饰“固定资产投资项目”（`art57_financial_support_complete_iff`）均保留双读法或层级边界交法学复核。
 4. **《民族区域自治法》第 33—34 条程序不对称与第 42 条第 2 款自治县对外交流限制（制度层级分工与跨法衔接提示）**：第 33 条对自治区开支标准补充规定要求报国务院备案，而第 34 条自身授权文本对自治区减免税未设备案或批准；跨法衔接提示：《企业所得税法》第 29 条仅限企业所得税的地方分享部分并支持自治州、自治县报省级政府批准，不能据此推及所有税种的处理，具体税种须逐法另核；第 42 条第 2 款将直接对外交流权限定于自治区与自治州，属于明确的分级授权设计。
 5. **批量自动化规范张力线索的真实跨条机证范围（28 组明细）**：
    - **《民族区域自治法》全部 11 组（已全部真函数机证）**：`art68_joint_compatibility_with_all_11_superior_aid_pairs` 直接调用第一章第 8 条及第六章第 54、55（第 1、3 款）、58（第 1、2 款）、60、63、64、66（第 1 款）、70 条全部 9 个真实入口函数并将产出合取代入第 68 条，严格证出 11 组帮扶义务与不擅改企业隶属关系可联合满足，且未经同意改隶属即使帮扶齐备仍被第 68 条否决；
@@ -6305,6 +6307,24 @@ python scripts/semantic_coverage.py --law-id cn_02_038
      - **13 组直接对应真实入口机证**：`art9_and_art59_joint_compatibility_and_counterfactual` 真实接入第 9 条第 3 款与第 59 条（1 组，含未安排本职工作时的反事实对照，不以第 59 条替代第 9 条证明）；`deputies_art38_joint_compatibility_with_11_modeled_pairs` 中 9 组直接对应真实入口（`Deputies.Duties.immunity` 与第 7.1、8.1、9.3、23.1、24.1、30.1、32.1、36.1、47.2 条）；`deputies_art39_joint_compatibility_with_3_modeled_pairs` 中 3 组直接对应真实入口（`Deputies.Duties.safeguards` 与第 18.2、27.2、33.1 条）。
      - **2 组依赖第 8 条第 2 项合并履行事实**：第 13 条第 1 款按时出席 ↔ 第 38 条第 1 款（既有 `Deputies.Duties.leaveRequest` 仅核请假条件，无特殊原因未请假时不区分按时出席与无故迟到）与第 17 条第 1 款参加各项选举 ↔ 第 38 条第 1 款（`art17ElectionParticipation` 第二输出仅核提意见权，不逐项核验是否漏参加某次选举），两处相容场景均以第 8 条第 2 项整体履行事实支撑，不计为独立目标行为入口的直接核验。
      - **2 组未纳入本 PR 机证联合范围**：第 13 条第 2 款 ↔ 第 59 条、第 15 条第 1 款 ↔ 第 38 条第 1 款，因既有模块 `Deputies.Duties` 分别仅建模第 13 条第 1 款与第 15 条第 3 款、本 PR 不修改既有模块而未纳入（明确区分“尚未机证联合”与“发现真实法律冲突”）。
+
+<details>
+<summary>按模块查找登记定理</summary>
+
+下表列出本专题登记的定理。各模块共用命名空间 `CnLaw.Semantics.Constitutional.DeputiesAndRegionalAutonomy`，定理名中的 `art` 后接条号。
+
+| 法律与条号 | 模块 | 登记定理 |
+| --- | --- | --- |
+| 《代表法》 第 1—12 条 | `DeputiesFoundations` | `art1_purpose_iff` `art2_composition_partition` `art2_leap_year_five_year_clamp` `art2_term_entries_complete_spec` `art3_principle_iff` `art4_mandate_iff` `art5_people_mandate_iff` `art6_loyalty_iff` `art7_enumerated_right_iff` `art7_catchall_requires_other_law` `art8_compatible_with_art38_and_nonmeeting_breach` `art8_all_obligations_iff` `art9_duty_and_priority_iff` `art9_priority_when_scheduled` `art10_supervision_match_iff` `art11_township_uses_presidium` `art11_county_plus_uses_sc` `art12_committee_required_iff` |
+| 《代表法》 第 14、16—19、21—24 条 | `DeputiesSessionWork` | `art14_delegation_asymmetry` `art14_discipline_iff` `art16_npc_exclusive_iff` `art17_nomination_asymmetry` `art17_election_ballot_complete` `art17_vs_art23_writein_boundary` `art18_competence_iff` `art19_inquiry_duty_iff` `art21_missing_reasons_fails` `art21_township_scope_iff` `art22_inquiry_county_plus_iff` `art23_general_vote_no_writein` `art24_suggestion_iff` |
+| 《代表法》 第 25—37 条 | `DeputiesRecessActivities` | `art25_delegated_requires_indirect_and_mandate` `art25_township_organizer_iff` `art26_recess_form_iff` `art27_county_plus_group_iff` `art28_local_organs_only` `art29_cross_unit_threshold` `art30_cross_unit_research_iff` `art31_direct_handling_prohibited` `art32_all_levels_eligible` `art33_township_no_sc_attendance` `art34_sc_requires_invitation_unlike_congress` `art34_county_vs_township_split` `art35_join_inquiry_iff` `art36_channel_matches_level` `art37_township_only_iff` |
+| 《代表法》 第 42—60、63—65 条 | `DeputiesGuaranteesSupervision` | `art42_budget_iff` `art43_plan_approval_split` `art44_township_recess_duty` `art45_local_duty_vs_platform_auth` `art46_township_vacuum_and_divergence` `art47_township_dual_organizer_iff` `art48_county_plus_only` `art49_all_levels_must_issue` `art50_referred_requires_three_steps` `art51_calendar_month_clamping` `art51_both_readings_complete` `art51_extension_authority_divergence` `art51_disclosure_mandatory` `art52_key_designation_split` `art53_care_required_iff` `art54_care_when_needed` `art55_liability_matrix_complete` `art56_publicity_channel_split` `art57_integrity_iff` `art58_national_disclosure_asymmetry` `art9_and_art59_joint_compatibility_and_counterfactual` `art60_defense_disjunction_iff` `art63_announcement_organ_split` `art64_provincial_only_iff` `art65_commencement_rule_complete` `art65_promulgation_day_boundary` |
+| 《民族区域自治法》 第 1—13 条 | `AutonomyFoundations` | `art1_basis_iff` `art2_status_iff` `art3_centralism_iff` `art4_prefecture_city_equivalence_iff` `art5_unity_iff` `art6_contravening_law_barred` `art7_national_interest_iff` `art8_superior_duty_iff` `art9_prohibitions_absolute` `art10_dual_freedoms_iff` `art11_regime_iff` `art12_zero_minority_compact_rejected` `art13_standard_and_exception` |
+| 《民族区域自治法》 第 21—35 条 | `AutonomyGovernanceEconomy` | `art21_requires_at_least_one_language` `art22_recruiting_requires_care` `art23_priority_iff` `art24_state_council_approval_mandatory` `art25_economic_plan_iff` `art26_structure_iff` `art27_destruction_or_reclamation_barred` `art28_local_priority_requires_plan` `art29_construction_iff` `art30_subordinate_only_iff` `art31_border_trade_requires_border_and_approval` `art32_equal_reserve_ratio_insufficient` `art32_higher_reserve_ratio_passes` `art33_spending_standards_iff` `art33_vs_art34_tier_asymmetry` `art35_banking_iff` |
+| 《民族区域自治法》 第 36—53 条 | `AutonomySocialJudicialRelations` | `art36_education_iff` `art37_nine_year_and_subsidy_trigger` `art38_culture_iff` `art39_science_iff` `art40_health_iff` `art41_sports_iff` `art42_county_excluded_from_foreign_exchange` `art43_floating_pop_iff` `art44_family_planning_iff` `art45_environment_iff` `art46_court_vs_procuratorate_asymmetry` `art47_missing_translation_breaches` `art48_equal_rights_iff` `art49_bilingual_threshold_iff` `art50_three_duties_iff` `art51_special_issue_requires_consultation` `art52_citizen_rights_iff` `art53_education_iff` |
+| 《民族区域自治法》 第 54—74 条 | `AutonomySuperiorOrgans` | `art54_directive_suitability_iff` `art55_aid_iff` `art56_matching_funds_relief_triggered` `art57_financial_support_complete_iff` `art58_upgrade_iff` `art59_non_offset_conservation` `art59_positive_offset_violates_and_reduces` `art60_trade_support_iff` `art61_foreign_trade_iff` `art62_progressive_transfer_complete` `art63_support_iff` `art64_paired_iff` `art65_export_triggers_compensation` `art66_developer_env_duty_universal` `art67_must_obey_local_ordinances` `art68_joint_compatibility_with_all_11_superior_aid_pairs` `art69_poverty_aid_iff` `art70_secondment_requires_care` `art71_small_minority_special_care_triggered` `art72_inspection_iff` `art73_province_requires_autonomous_subdivision` `art74_historical_date_retention_window` |
+
+</details>
 
 ---
 
@@ -39328,6 +39348,28 @@ python scripts/semantic_coverage.py --law-id cn_04_040
 
 ---
 
+## 中医医疗机构已定点，院内中药制剂就能报销吗？
+
+模块 `CnLaw.Semantics.Administrative.TraditionalChineseMedicine.Insurance`，命名空间 `CnLaw.Semantics.TCM.Insurance`。
+
+仅凭机构定点不能推出制剂已纳入基金支付范围。即便应当纳入，也还不能据此判断某张处方能否报销。
+
+[《中华人民共和国中医药法》](mapping/administrative/<https:/www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_6955e10a898d449b8b8adb3b0f25f25d.html>)（cn_04_063）2016-12-25 通过，依第63条自 2017-07-01 施行。[截至 2026-08-28 的现行有效法律目录](mapping/administrative/<https:/www.samr.gov.cn/fgs/sjdt/art/2026/art_93a4fbac2ce14ab6baab60b0cd452ef4.html>)列为 2016 年通过。以下两款按固定语料同版全文建模。
+
+| 条款 | 判断方法 | 定理 |
+| --- | --- | --- |
+| 第49条第1款 | 县级以上地方人民政府有关部门应当按照国家规定，把符合条件的中医医疗机构纳入基本医保定点范围，把符合条件的中医诊疗项目、中药饮片、中成药和医疗机构中药制剂纳入基本医保基金支付范围。符合条件不能证明已经纳入。抽取记录中两组资格条件分别适用。 | `destination`、`inclusion_yes`、`inclusion_no` |
+| 第49条第1款 | 同一部门只要有一件应纳而未履行，本批即有遗漏。每件每个范围都排除义务或证实履行，才能排除本批遗漏。 | `omission_yes`、`omission_no`、`designation_alone` |
+| 第53条第1款 | 判断县级以上人民政府中医药主管部门及其他有关部门是否失职时，审查者还要核实该部门在本批事项之外是否有未履行本法规定职责的情形。与第49条相比，第53条未限定“地方”，模型据此将中央层级纳入审查。本级政府或上级政府有关部门可分别作为责令改正机关。情节严重另对直接负责的主管人员和其他直接责任人员依法处分。 | `failure_yes`、`failure_no`、`basis_yes`、`basis_no`、`slices_omitted` |
+
+复现时在模块中查找 `designation_alone`。设县级主管部门已办妥机构定点，未履行相应制剂纳入事项。依国家规定将制剂资格依次设为成立、排除、待核，本批遗漏也依次成立、排除、待核。再按 `slices_omitted` 加入一件确定应纳而未纳的饮片，即使其他材料未齐，已能确认上级政府有关部门责令改正的依据。对已确认直接负责的主管人员，情节是否严重仍决定处分依据。
+
+对象类别和被查部门身份按已查明场景给定。权限、资格、履行、情节和具体身份缺证或冲突时取未定。已排除的必要条件可否定该路径，独立充分的遗漏可确定失职。尚不能判断是否已到履行节点时不能直接认定遗漏。空批次仅排除批内遗漏。模型不设资格标准、处分幅度或救济期限，不裁定具体报销请求。
+
+若其他本法职责已确认未履行，部门层级仍待核，本级政府责令改正的依据也待核。已确认不属两类机关的，即使情节严重也不能据本条责令改正。上级政府有关部门须实际存在且身份相符。情节严重与人员直接责任须针对同一失职事项核实。
+
+---
+
 ## 中医执业、用药手续与学术传承
 
 [《中华人民共和国中医药法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_6955e10a898d449b8b8adb3b0f25f25d.html)于 2016-12-25 通过，2017-07-01 施行。[截至 2026-08-28 的现行有效法律目录](https://www.samr.gov.cn/fgs/sjdt/art/2026/art_93a4fbac2ce14ab6baab60b0cd452ef4.html)列为 2016 年通过版本。逐款核对市场监管总局网页与固定镜像，所选 7 条正文一致。
@@ -39876,6 +39918,35 @@ python scripts/check_semantics_conformance.py --base origin/main
 第58条未写统一百分比。工资总额口径的计提、使用是否达标由外部核定。一线职工占比按同口径职工教育经费总额作分母，用整数交叉相乘。学校审批权限、专业条件、考核、就业妨碍和中介违规依据也须另核。证据不足不据此认定法律缺陷。
 
 《高等教育法》第29条的专家评议仍查 `HigherEducation.Establishment`。本专题不处理《民办教育促进法》的终止清算（`PrivateEducation.SchoolClosure`）或《教育法》的国家教育考试责任（`Education.Examinations`）。
+
+---
+
+[《中华人民共和国职业教育法》](https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/202304/t20230428_3083946.html)第55、60条，2022-04-20 修订，依第69条自 2022-05-01 施行。 `cn_04_029`
+
+模块 `CnLaw.Semantics.Administrative.VocationalEducation.Funding`，命名空间 `CnLaw.Semantics.Administrative.VocationalEducation.Funding`
+
+假设一所民办职业学校按已核定标准应获拨款 10000 分，举办者按时实拨 9999 分，又用学费冲抵生均拨款 1 分。学校收到的指定捐赠另被克扣，实际用途待查。此时拨付不足、冲抵和克扣均可分别识别，第60条用途问题仍待核。该数额仅供复现。
+
+| 条款 | 核验口径 | 定理 |
+|---|---|---|
+| [第55条第1款](../CnLaw/Semantics/Administrative/VocationalEducation/Funding.lean#L100) | `budget` 核查各级政府是否按事权和支出责任相适应的原则，结合规模、培养成本、办学质量等落实经费，并加强预算绩效管理、提高资金使用效益。 | `budget_met_iff`、`budget_fails_iff` |
+| [第55条第2款](../CnLaw/Semantics/Administrative/VocationalEducation/Funding.lean#L112) | `standards` 省级政府制定生均、公用任一标准即可，两者可并存。 | `standards_met_iff`、`standards_fail_iff` |
+| [第55条第2款](../CnLaw/Semantics/Administrative/VocationalEducation/Funding.lean#L120) | `allocation` 按适用标准比较实拨与应拨（分），还要按时并持续改善条件。应拨未知，或应拨为正而实拨未知，金额待核。应拨为零，即使实拨未知也满足金额下限。已确认逾期或未持续改善条件，任一项都足以判定未满足。 | `allocation_met_iff`、`allocation_fails_iff`、`missing_payment`、`missing_standard` |
+| [第55条第2款](../CnLaw/Semantics/Administrative/VocationalEducation/Funding.lean#L148) | `offset` 另查是否以学费或社会服务收入冲抵生均拨款。实拨少一分即不足，账面冲抵不能补足。 | `offset_banned_iff`、`offset_excluded_iff`、`one_fen_short` |
+| [第55条第3款](../CnLaw/Semantics/Administrative/VocationalEducation/Funding.lean#L169) | `privateFunding` 民办举办者须参照同层次生均标准并多渠道筹资。仅有公用标准且已多渠道筹资时，结论仍取决于是否另有适格参照并已采用。此项待核时，筹资结论也待核。 | `private_met_iff`、`private_fails_iff`、`operating_only` |
+| [第55条第4款](../CnLaw/Semantics/Administrative/VocationalEducation/Funding.lean#L188) | `protection` 任何组织或个人对财政专项或社会捐赠指定的职业教育经费挪用、克扣，任一行为即可触发。 | `protection_breached_iff`、`protection_excluded_iff` |
+| [第60条第1款](../CnLaw/Semantics/Administrative/VocationalEducation/Funding.lean#L202) | `encouragement` 分别核对企业、事业单位、社会组织及公民个人捐资助学，境外组织和个人资助捐赠。鼓励不产生捐资义务。 | `encouragement_in_iff`、`encouragement_out_iff` |
+| [第60条第1款](../CnLaw/Semantics/Administrative/VocationalEducation/Funding.lean#L212) | `useGap` 本条资助或捐赠已提供且未用于职业教育才肯定用途问题。 | `use_gap_iff`、`use_gap_excluded_iff` |
+| [第60条第1款](../CnLaw/Semantics/Administrative/VocationalEducation/Funding.lean#L228) | 合看第55条第4款。指定捐赠被克扣，用途待查仍可提示。即使排除两类专项、指定经费，已提供的资助也须核用途。两项问题任一查实即可提示，均被排除才排除合并提示。 | `withheld_gift`、`aid_outside_earmarks`、`either_gap_iff`、`both_excluded_iff` |
+
+预算、标准、拨付和民办筹资输出是否满足，冲抵、保护和用途输出是否查出具体问题。单项排除不能证明全面合规。省级选择承接 `vocEd_art55_public_only_standard_leaves_private_reference_empty` 的例子，其他参照来源另核。标准适用、数额、期限、来源资格、渠道划分和事实认定由外部提供。两条未据以推导标准优先次序、处罚或救济。
+
+依赖就绪后在仓库根目录复现。
+
+```sh
+python3 -B scripts/normverify_scaffold.py inspect --law-id cn_04_029 --articles 55 60
+lake env lean CnLaw/Semantics/Administrative/VocationalEducation/Funding.lean
+```
 
 ---
 
@@ -43736,6 +43807,59 @@ lake env lean CnLaw/Semantics/Economic/HainanFreeTradePort/Rulemaking.lean
 
 ---
 
+## 农村自宰是否须定点，屠宰企业何时被责令关闭
+
+[《中华人民共和国畜牧法》全文](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_a0ccfd3dfa904c05833fbf9733c0f62d.html)（`cn_05_037`，2022-10-30 修订，第94条规定自 2023-03-01 施行）。模块和命名空间均为 `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl`。
+
+设一非猪屠宰企业原具条件，县级以上地方人民政府农业农村主管部门发现运载工具不合规，已责令停业整顿并限期整改。设有效末日为日序20，其他条件均满足。第20日仍欠缺运载工具时尚未逾期，第21日仍欠缺则进入关闭分支。当地没有实行该类定点管理时，关闭仍成立。当地制度未查明时，吊证分支待定。若已补正，第90条的逾期仍不达标要件不成立。
+
+第65条第1款的全款读法（`required true`）把农村地区个人自宰自食例外也用于生猪。[《生猪屠宰管理条例》第2条第2款](https://www.mee.gov.cn/zcwj/gwywj/202107/t20210722_849583.shtml)（国务院令第742号，2021-06-25 第四次修订，2021-08-01 施行）明确排除了这种情形。仅将例外用于紧邻非猪句的 `required false` 只作文句对照，不能据此对生猪转致处罚。条例第30条对生猪定点屠宰厂（场）另有规定，本模型未将其并入畜牧法第90条。
+
+例如，省级办法已对某种非猪畜禽实行定点，农村地区个人未经定点自行屠宰。两种读法下，确认自食均不转致，确认非自食均转致，自食未查明则均待核。
+
+未知种类时，地方规则输入须反映所有可能非猪种类，结果不一致则待定。第65条第2款规划履行不能代替地方定点办法。第89条仅转致，未推算罚种或金额。第90条限同一企业同次整改的持续缺陷，单凭复查时点不能确定期间一直未补正。补正后新发违法另核。输入有效末日，不自设天数。实际吊证还需核实证书与发证机关，处罚程序和救济另查。
+
+| 法条与证明 | 判断边界 | 定理 |
+| --- | --- | --- |
+| [第65条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L48) | 全款读法下，生猪或适用地方定点办法，且例外至少一项被否定，才确定须定点。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.required_iff` |
+| [第65条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L57) | 全款读法下，确认非猪且无适用制度，或农村、个人、自宰、自食四项均成立，即不须定点。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.required_negated_iff` |
+| [第65条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L65) | 句法对照有两种肯定情形，一是生猪，二是地方已实行定点且例外至少一项不成立。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.adjacent_required_iff` |
+| [第65条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L73) | 句法对照仅对确认非猪的情形排除义务，还须确认当地未实行定点或例外四项齐备。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.adjacent_negated_iff` |
+| [第65条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L82) | 农村个人自宰自食生猪，两种例外读法结论相反。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.exception_disagreement` |
+| [第65条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L117) | 第2款的四原则、实际情况、制定与组织实施须一并核实。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.planning_iff` |
+| [第65条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L126) | 一项原则、应考虑的实际情况、制定或组织实施明确未落实即可否定履行。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.planning_negated_iff` |
+| [第67条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L162) | 五项齐备，含适应规模的供水、合规水质、设备与运载工具、两类人员及全部法定证明。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.meets_iff` |
+| [第67条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L170) | 一个子条件明确不合即可否定齐备，缺证本身不足。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.deficiency_iff` |
+| [第89条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L193) | 须定点且确定未经定点，才转致其他法律法规。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.referral_iff` |
+| [第89条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L197) | 定点义务待定且未确认获定点，或义务明确而定点事实待定，结论待定。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.referral_pending` |
+| [第89条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L205) | 已知非猪时，两种读法下第65条定点义务与第89条转致结果逐一相同，包括待核。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.nonpig_agreement` |
+| [第90条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L252) | 原具条件、法定机关发现、初查不合格共同触发停业整顿和限期整改。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.rectify_iff` |
+| [第90条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L258) | 确认原不具条件、法定机关未发现或初查合格，均排除本条的整改触发。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.rectify_negated_iff` |
+| [第90条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L264) | 复查日严格晚于已知有效末日才成立逾期。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.overdue_iff` |
+| [第90条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L270) | 已知末日且复查日不晚于末日，才确定未逾期。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.overdue_negated_iff` |
+| [第90条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L276) | 任意末日均含当日，次日逾期，缺失末日则待定。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.last_day_boundary` |
+| [第90条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L281) | 已责令整改、逾期仍不合格才在整改分支上触发关闭。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.closure_iff` |
+| [第90条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L288) | 整改条件不成立、未下令、尚未逾期或复查合格，任一明确即可排除本次关闭。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.closure_negated_iff` |
+| [第90条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L295) | 其余关闭要件成立，末日不明则关闭待定。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.missing_deadline` |
+| [第90条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L302) | 同案仍不合格，末日不能以逾期关闭，次日满足。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.closure_boundary` |
+| [第90条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L311) | 关闭且实行定点管理时，另由发证机关依法吊销定点屠宰证书。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.revocation_iff` |
+| [第90条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L317) | 关闭条件明确不成立，或确认非猪且无适用定点制度，即排除本条吊证。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.revocation_negated_iff` |
+| [第65条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L324) | 公开入口按单次定点与企业制度排列。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.designation_expected` |
+| [第90条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L328) | 公开入口按整改、逾期、关闭与吊证排列。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.enforcement_expected` |
+| [第65条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L332) | 句法对照、规划、条件和转致入口绑定各自判断。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.other_expected` |
+| [第90条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L338) | 关闭成立及吊证否定由案件事实刻画。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.enforcement_public_conditions` |
+| [第90条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L354) | 主引和附引按条款及顺序固定。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.rule_sources` |
+
+可用以下命令复核。第67条保留引句和各项，逐项补回项号解码，只在引文对照时合行。
+
+```sh
+python3 -B scripts/normverify_scaffold.py inspect --law-id cn_05_037 --articles 65 67 89 90
+lake build CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl
+python3 -B scripts/normverify_fast.py --module CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl
+```
+
+---
+
 ## 畜牧法中销售附证、标识禁令与运输检查的否定条件
 
 [《中华人民共和国畜牧法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_a0ccfd3dfa904c05833fbf9733c0f62d.html)（2023-03-01 起施行的版本，`cn_05_037`）
@@ -44463,6 +44587,18 @@ python3 -B scripts/normverify_scaffold.py diagnose --law-id cn_05_005 --articles
 
 ---
 
+模块 `CnLaw.Semantics.Economic.ECommerce.NoticeGoodFaith`。依据[最高人民法院《关于涉网络知识产权侵权纠纷几个法律适用问题的批复》](https://www.court.gov.cn/fabu/xiangqing/254921.html)，法释〔2020〕9号，2020年8月24日审判委员会第1810次会议通过，2020年9月12日署名公布，9月14日起施行；法院网页发布时间为9月13日。使用公布初版，后续修改、废止及案件适用须另核，不能由本地检索无结果推定全部现行。第六点按批复**作出时**是否终审区分适用，再审情形须按其原文另核，模型不自动判断时际适用。
+
+第二点要求网络服务提供者、电子商务平台经营者收到权利人依法发出的通知后及时转送，并根据侵权初步证据和服务类型采取必要措施。模型分别输出转送义务、转送履行、措施义务以及未依法采取措施且权利人提出扩大损害连带责任主张时的裁量入口；后者为“可以依法予以支持”，不等于判决支持，侵权、损害扩大、因果关系等仍须依法查明。必要性由外部结合证据和服务类型判断；未及时转送不自动等于未采取必要措施。此入口以收到依法通知为共同条件，是将第二点前后句放在同一通知语境的建模假设，需要法学复核。
+
+第五点要求权利人通知客观不符、在诉讼中主张善意并请求免责、能够举证证明、法院依法审查属实；模型分别输入这些事实，成立时输出法院应支持该特定请求。输出为否定只表示本规则条件不成立，不代表其他依据不能支持；待核不等于否定。客观错误不推定恶意，未获善意免责也不证明恶意或加倍赔偿成立。既有 `PlatformIP` 的电子商务法措施及恶意加倍模型独立保留，不能把其结果等同本司法解释。
+
+组合的五项输出依次为转送义务、转送履行、措施义务、连带责任请求裁量入口及免责请求支持；全称定理 `combined_established`、`combined_negated` 给出每项成立与否定的完整要件，`combined_undetermined` 配合三值穷尽刻画待核，`forwarding_independent` 固定变更转送事实不改变措施与免责分量。事实输入指向同一通知，但事实关系及个案证据由外部认定。
+
+来源身份 `.pending "spc_network_ip_reply_2020_9"` 是本解释尚待登记的自定义键，使用准确全名与2020-08-24通过版本；`ordinary 2/5` 仅编码正文第二、五点，`paragraph "1"` 是单段位置编码，不是全国法条号或司法解释原文中的“第2条”。本专题没有声称全国法条覆盖或 NormVerify 核验。`exact_source_texts`、`source_locations`、`source_mismatch` 固定原文和位置；这不代替法学复核及后续登记。
+
+---
+
 ## 《旅游法》包价旅游合同的五组规则
 
 适用《中华人民共和国旅游法》2018 年 10 月 26 日第二次修正本。先按第 111 条第（三）、（四）、（六）项核定合同与主体，并核定个案适用的法律版本。第 35 条本身涵盖旅行社组织、接待旅游者的活动，本专题取包价旅游子域。全国库经济法第 45 号的结构与规范层已有上述条款，本模块补充可执行核验。[市场监管总局全文](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_55b4bbc9a30547a9912e7ed61ffa7e20.html) · [Lean 模型与算例](../CnLaw/Semantics/Economic/Tourism/PackageTourContract.lean)
@@ -44651,6 +44787,36 @@ python3 -B scripts/normverify_scaffold.py diagnose --law-id cn_05_005 --articles
 - 以整数厘米计各自基准的距离，不舍入。按保护范围包括外缘理解各上限，另对5米单独比较两条的含界与不含界读法。两端都计入才会在该修渠场景重叠，两端都排除则两项都不触发。这是对读法的检验，未认定许可与禁止冲突。第35条的两处地域按分别保护线路和设施理解。隧道属第58条第2项，不能直接拿隧道距离代替第1项设施距离。
 - 开工和批准均确证同时，两项排序原则不能指定后方，服从和增费分配待定。时间精度不足另作未知。双方协商、提供便利及第3款共同手续仍可独立核对。第45条只处理预留或预建增费，不合并不同费用。通知提前量由外部按适用口径核定，未计算日历或推定批准。
 - 已对照北京市政府全文与固定镜像，项号括号分别为半角和全角，九条正文一致。[嘉峪关市政府转载本](https://www.jyg.gov.cn/yjj/zwxxgk/zc/zcfg/art/2025/art_07f7019657bd4be281a8d6ab8ab72997.html)第32、33、35、37条相关距离和日数用阿拉伯数字，数值相同。引文采用北京文本，印刷项号单独定位。[国家能源局关于保护方案审批的答复](https://zfxxgk.nea.gov.cn/auto86/201812/t20181206_3401.htm)供核对协商程序。检索行政法规、部门规章及司法解释时未找到直接裁定上述端点或双重同时问题的依据，暂不认定法律缺陷。
+
+---
+
+## 矿区和水工工程中，谁承担管道防护增加的费用？
+
+管道穿过开采区，矿企按要求采取预防措施。后来矿企未按约落实其他防护，导致地灾，管道因此需要搬迁。两笔新增费用可以同时成立。管道企业承担前一笔，矿企承担后一笔。若地灾与未依约防护无关，仅凭发生地灾不能将搬迁增费归给矿企。
+
+[《中华人民共和国石油天然气管道保护法》全文](https://www.bjhr.gov.cn/zt/xzzfxxgs/ztqzfbm/bjhrcsglw/cgwzfyj/202606/t20260630_4739471.html)第46、47条，按[公布文本](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=1598)于2010-06-25通过，依第61条自2010-10-01施行。[全国人大现行有效法律目录](https://www.npc.gov.cn/c2/c30834/202603/P020260316580245162685.pdf#page=20)列为2010年通过。核对至2026-12-26，未检得后续修改这两条的决定。四款与固定语料 `corpus/national/cn_05_043`（镜像 8cfb75cf）一致。
+
+模块 `CnLaw.Semantics.Economic.PipelineProtection.ProtectionCosts`，命名空间 `CnLaw.Semantics.Economic.PipelineProtection.ProtectionCosts`。
+
+| 条款 | 如何判断 | 定理 |
+| --- | --- | --- |
+| 第46条第1款 | 管道企业须与矿企协商确定方案。沿用同款通过矿区的背景，按安全防护要求需要矿企预建或采取其他措施，任一需要成立，管道企业即承担由此增加的费用。 | `plan_status`、`prevention_status` |
+| 第46条第2款 | 先核未依约防护是否造成地灾，再核是否因此需要改建、搬迁或其他防护。两段因果均成立时，矿企承担由此增加的费用。地灾类型开放，不另要求协商记录。 | `response_status`、`mining_costs_distinct` |
+| 第47条第1款 | 铁路、公路等工程修建防洪、分流等水工防护设施，可能影响管道保护时须事先通知管道企业并注意保护下游已建成的管道水工防护设施。 | `precautions_status`、`strict_notice`、`omission_status`、`notice_edges` |
+| 第47条第2款 | 修建造成上述下游设施功能受影响且因此需要新建、改建或扩建，工程建设单位负担相应增费。已尽通知保护义务仍可能触发。 | `works_status`、`expansion_despite_care` |
+| 第46条（联查第47条第2款） | 按证据状态列出管道企业、矿企和工程建设单位各自承担的全部匹配费用项目。协商方案和通知保护义务不列为费用。 | `cost_assignment` |
+
+联查定理只在第46条登记。用 `costs.expected m h .established` 查已确认的费用项目及承担者，改用 `.undetermined` 查待核项。仅有风险且功能影响被排除时，即使施工方未通知，也不能据第47条第2款转嫁费用。
+
+`Mining` 中的 `failedAgreement` 指矿企未按约定落实防护措施。履行情况不明时，该项待核。`causedDisaster` 判断该行为是否造成地灾，`requiresRebuild`、`requiresMove`、`requiresOther` 分别判断地灾是否导致改建、搬迁、其他防护的需要。
+
+同一适用工程的矿区和水工情形分别录入。证据冲突或不足的要件留待核定。通知时间减相关水工设施开始修建时间，用同一精度的整数差表示。“事先”取严格小于零，确证同时不满足，同日不明先后用 `.unresolved`。该起点是解释选择，未引入固定提前天数。约定内容、注意保护、因果及工程必要性由外部认定。不计算金额、不裁定重复费用或其他责任。
+
+### 复现四款五条抽取记录的预检
+
+```sh
+python3 -B scripts/normverify_scaffold.py diagnose --law-id cn_05_043 --articles 46 47 --file CnLaw/Semantics/Economic/PipelineProtection/ProtectionCosts.lean
+```
 
 ---
 

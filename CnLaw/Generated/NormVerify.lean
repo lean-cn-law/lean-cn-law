@@ -8,6 +8,7 @@ import CnLaw.Generated.Constitutional.S003.NormVerify
 import CnLaw.Generated.Constitutional.S004.NormVerify
 import CnLaw.Generated.Constitutional.S005.NormVerify
 import CnLaw.Generated.Constitutional.S009.NormVerify
+import CnLaw.Generated.Constitutional.S010.NormVerify
 import CnLaw.Generated.Constitutional.S011.NormVerify
 import CnLaw.Generated.Constitutional.S012.NormVerify
 import CnLaw.Generated.Constitutional.S014.NormVerify

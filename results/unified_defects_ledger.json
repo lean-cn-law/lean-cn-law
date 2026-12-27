@@ -71,10 +71,10 @@
       "slug": "constitutional-related",
       "issue_number": 442,
       "issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/442",
-      "total": 76,
+      "total": 75,
       "confirmed": 0,
-      "candidate_to_review": 76,
-      "candidate_with_lean_proof": 71,
+      "candidate_to_review": 75,
+      "candidate_with_lean_proof": 70,
       "candidate_doctrinal_only": 5
     },
     {
@@ -107,10 +107,10 @@
       "slug": "economic",
       "issue_number": 445,
       "issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
-      "total": 196,
+      "total": 197,
       "confirmed": 2,
-      "candidate_to_review": 194,
-      "candidate_with_lean_proof": 149,
+      "candidate_to_review": 195,
+      "candidate_with_lean_proof": 150,
       "candidate_doctrinal_only": 45
     },
     {
@@ -1473,51 +1473,6 @@
       "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/442",
       "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E4%BA%BA%E6%B0%91%E9%99%AA%E5%AE%A1%E5%91%98%E6%B3%95%E3%80%8B%E7%AC%AC29%E6%9D%A1%20%28b2bd4e1c9853%29",
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Constitutional/PeopleAssessors/RightsManagementAndGuarantees.lean"
-    },
-    {
-      "id": "deep_semantics_exposed:a8862198ac88",
-      "primary_id": "a8862198ac88",
-      "review_bucket": "candidate_to_review",
-      "taxonomy": null,
-      "law": "全国人民代表大会和地方各级人民代表大会代表法",
-      "articles": [
-        2
-      ],
-      "citation_zh": "《全国人民代表大会和地方各级人民代表大会代表法》第2条",
-      "department": "宪法相关法",
-      "department_en": "Constitutional-Related Law",
-      "topic_class": "obligation_or_ambiguity_gap",
-      "topic_label_zh": "权利义务、解释口径或救济空白",
-      "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
-      "priority": "high",
-      "title_zh": "任期起止多解释分歧定理：当下届第一次会议晚于公历五年周年召开（例如 2023-03-05 至 2028-03-10，查 2028-03-06）， 事件止点读法与公历五年读…",
-      "summary_zh": "任期起止多解释分歧定理：当下届第一次会议晚于公历五年周年召开（例如 2023-03-05 至 2028-03-10，查 2028-03-06）， 事件止点读法与公历五年读法在共同有效域上严格分歧（DisagreeOn）。",
-      "summary_en": "",
-      "counterexample_zh": "",
-      "skeptic_reason_zh": "",
-      "quote": "",
-      "official_url": "",
-      "has_lean_proof": true,
-      "lean_file": "CnLaw/Semantics/Constitutional/Deputies/DeputiesFoundations.lean",
-      "lean_files": [
-        "CnLaw/Semantics/Constitutional/Deputies/DeputiesFoundations.lean"
-      ],
-      "lean_theorems": [
-        "CnLaw.Semantics.Constitutional.DeputiesAndRegionalAutonomy.DeputiesFoundations.art2_term_readings_diverge"
-      ],
-      "source_channels": [
-        "deep_semantics_exposed"
-      ],
-      "source_ids": [
-        {
-          "channel": "deep_semantics_exposed",
-          "id": "a8862198ac88"
-        }
-      ],
-      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/442",
-      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/442",
-      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E5%85%A8%E5%9B%BD%E4%BA%BA%E6%B0%91%E4%BB%A3%E8%A1%A8%E5%A4%A7%E4%BC%9A%E5%92%8C%E5%9C%B0%E6%96%B9%E5%90%84%E7%BA%A7%E4%BA%BA%E6%B0%91%E4%BB%A3%E8%A1%A8%E5%A4%A7%E4%BC%9A%E4%BB%A3%E8%A1%A8%E6%B3%95%E3%80%8B%E7%AC%AC2%E6%9D%A1%20%28a8862198ac88%29",
-      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Constitutional/Deputies/DeputiesFoundations.lean"
     },
     {
       "id": "deep_semantics_exposed:58cb236796bf",
@@ -21764,6 +21719,51 @@
       "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
       "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E7%95%9C%E7%89%A7%E6%B3%95%E3%80%8B%E7%AC%AC16%E6%9D%A1%E3%80%81%E7%AC%AC24%E6%9D%A1%E3%80%81%E7%AC%AC31%E6%9D%A1%E3%80%81%E7%AC%AC32%E6%9D%A1%20%28134d2534e76e%29",
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Findings/NationalAudit/Economic.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:7afc5c734646",
+      "primary_id": "7afc5c734646",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "畜牧法",
+      "articles": [
+        65
+      ],
+      "citation_zh": "《畜牧法》第65条",
+      "department": "经济法",
+      "department_en": "Economic Law",
+      "topic_class": "obligation_or_ambiguity_gap",
+      "topic_label_zh": "权利义务、解释口径或救济空白",
+      "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
+      "priority": "high",
+      "title_zh": "限定在农村个人自宰自食的生猪上，例外指代改变定点结论",
+      "summary_zh": "限定在农村个人自宰自食的生猪上，例外指代改变定点结论。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "skeptic_reason_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean",
+      "lean_files": [
+        "CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.exception_disagreement"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "7afc5c734646"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E7%95%9C%E7%89%A7%E6%B3%95%E3%80%8B%E7%AC%AC65%E6%9D%A1%20%287afc5c734646%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean"
     },
     {
       "id": "national_semantic_300:123443418d23",
