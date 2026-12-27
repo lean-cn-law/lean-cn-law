@@ -473,6 +473,23 @@ theorem operator_amounts (incident : Incident) (op : FactStatus) (n : Nat) :
     subst n
     exact ⟨rfl, rfl, rfl⟩
 
+/-- 任一加重事由确定成立时，公开金额结果对每种触发状态均取重档。 -/
+theorem aggravated_amount (incident : Incident) (op refused serious : FactStatus) (n : Nat)
+    (h : refused.or serious = .established) :
+    operatorChoice.expected incident op refused serious (some n) =
+      (operatorTrigger.expected incident op).and
+        (.ofBool (decide (5_000_000 ≤ n ∧ n ≤ 50_000_000))) := by
+  by_cases hn : 0 < n
+  · cases refused <;> cases serious <;>
+      simp_all [FactStatus.or, LegalModel.literal, operatorChoice, fits, operatorBandsRules,
+        alternatives]
+  · have hz : n = 0 := by omega
+    subst n
+    cases refused <;> cases serious <;>
+      simp_all [FactStatus.or, LegalModel.literal, operatorChoice, fits, operatorBandsRules,
+        alternatives, FactStatus.ofBool, FactStatus.and_negated]
+
+
 theorem both_discretionary (incident : Incident) (op r s : FactStatus) :
     operatorChoice.expected incident op r s none = operatorTrigger.expected incident op ∧
     operatorChoice.expected incident op r s (some 0) = .negated ∧
@@ -513,6 +530,17 @@ theorem public_amounts (incident : Incident) (timely : FactStatus) (p m : Nat) :
       (t.1.and (.ofBool (decide (0 < p ∧ p ≤ 50_000))),
        t.2.and (.ofBool (decide (0 < m ∧ m ≤ 1_000_000)))) ∧
     publicChoices.expected incident timely none none = (t.1, .negated) := by
+  simp [LegalModel.literal, publicChoices, fits, publicBandsRules, FactStatus.ofBool,
+    FactStatus.and_established, FactStatus.and_negated]
+
+
+/-- 一方不并罚时，另一方的金额范围仍独立判断。 -/
+theorem public_mixed_amounts (incident : Incident) (timely : FactStatus) (p m : Nat) :
+    let t := publicTrigger.expected incident timely
+    publicChoices.expected incident timely (some p) none =
+      (t.1.and (.ofBool (decide (0 < p ∧ p ≤ 50_000))), .negated) ∧
+    publicChoices.expected incident timely none (some m) =
+      (t.1, t.2.and (.ofBool (decide (0 < m ∧ m ≤ 1_000_000)))) := by
   simp [LegalModel.literal, publicChoices, fits, publicBandsRules, FactStatus.ofBool,
     FactStatus.and_established, FactStatus.and_negated]
 
