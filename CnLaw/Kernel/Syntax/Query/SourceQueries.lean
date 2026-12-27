@@ -794,7 +794,7 @@ private def ClauseTree.nominalConditionSources (tree : ClauseTree Component)
   let candidates : List SourceNominalAttachment := ancestors.flatMap fun parent =>
     if let some part := tree.subtreeAt parent then
       if [some (.lex .NOUN), some (.lex .PROPN)].contains part.value.cat.linguistic then
-        ((ClauseTree.nominalFrames part |>.getD []).map (·.rebase parent)).flatMap (·.attachments)
+        ((ClauseTree.nominalFrames part |>.getD []).map (·.rebase parent)).flatMap (·.ordinaryAttachments)
       else []
     else []
   let results := candidates.eraseDups.filterMap fun edge => do
@@ -1687,6 +1687,34 @@ instance : SourceQueryEvaluation SourcePredicateFrame ProvisionActionCase
           ((facts.authority law provision action target).and (facts.applicable action target))
       | none => .undetermined) | throw .invalidScope
     return (kind, reports)
+
+/-- An independently interpreted apposition keeps both actual occurrences;
+missing interpretation never manufactures an identity or legal condition. -/
+structure InterpretedApposition where
+  apposition : SourceNominalApposition
+  reading : Option CnLaw.Interpretation.AppositionReading
+  deriving BEq
+
+inductive AppositionCase where
+  | selected
+
+private def ClauseTree.appositionReadingAt? (tree : ClauseTree Component)
+    (source : GornAddress) : Option CnLaw.Interpretation.AppositionReading := do
+  let some (node : ClauseTree Component) := tree.subtreeAt source | none
+  guard (node.value.cat.dependency == some .appos)
+  let [marker] := node.children.filterMap ClauseTree.nominalAppositionMarker? | none
+  let some (.appositionReading reading) := marker.meaning | none
+  return reading
+
+instance : SourceQueryEvaluation SourceNominalFrame AppositionCase
+    (Except ConditionError (List InterpretedApposition)) where
+  localOccurrence := true
+  evaluate query _ := do
+    unless query.tree.matchesReading query.reading do throw .invalidScope
+    let some [actual] := query.tree.nominalFramesFor? (sourceNode query.name) | throw .invalidScope
+    unless actual == query.value do throw .invalidScope
+    let some appositions := actual.appositions? | throw .invalidScope
+    return appositions.map fun selected => ⟨selected, query.tree.appositionReadingAt? selected.attachment⟩
 
 /-- Observe the lexical qualifications of the actual member occurrence,
 or its bare head when there is no qualification. Relative predicates have

@@ -97,6 +97,13 @@ inductive EnumerationExtent where
   | exhaustive | nonExhaustive
   deriving DecidableEq, Repr
 
+/-- The independently interpreted legal effect of an apposition. A
+syntactic apposition does not by itself identify two legal objects, exhaust
+an enumeration, or create an applicability condition. -/
+inductive AppositionReading where
+  | identifies | specifies | exemplifies
+  deriving DecidableEq, Repr
+
 /-- 字段出处标记。只标作者确知由 AI 生成的字段，不标官方原文或机器推导的类型。 -/
 inductive ReviewAuthoredField where
   | conclusion | scopeNote | scopeFacets | methods | scopeEffect | assumptions | externalFacts

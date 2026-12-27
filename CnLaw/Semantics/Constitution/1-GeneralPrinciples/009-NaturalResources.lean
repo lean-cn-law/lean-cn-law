@@ -65,49 +65,34 @@ formalized_article article9
                 { explanation := "中心词统摄原文开放列举，不直接认定资产权属。" }
           , { description := "归属、利用和禁令所指的类别；不由此确认某项资产的权属。" }
       | PUNCT "，"
-      | VERB  -- AI 层级原文：动词短语｜都属于国家所有，即全民所有
+      | VERB model classification : NKind := .definition  -- AI 层级原文：动词短语｜都属于国家所有，即全民所有
         | ADV "都" =>
             model quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
               { explanation := "逐一覆盖本句范围中的资源；同时保留后面的集体例外。" }
         | VERB "属于" =>
             model defaultRelation : ObjectId := ⟨"cn.constitution.art9.belongsByDefault"⟩ =>
               { explanation := "表达一般归属，仍受后面的法定例外限定。" }
-        | NOUN  -- AI 层级原文：名词短语｜国家所有
-          | NOUN "国家" =>
-              model state := stateNature.subject =>
-                { explanation := "国家所有在本句由「即全民所有」说明。" }
-          | NOUN "所有" =>
-              model stateOwnerMode : ObjectId := ⟨"cn.constitution.art9.stateOwnership"⟩ =>
-                { explanation := "国家所有是本句的默认归属，由后面的全民所有说明。" }
-        | PUNCT "，"
-        | ADV "即" =>
-            model explicates :
-              (ObjectId → ObjectId → ObjectId → PropertyAttribution (ObjectId × ObjectId) ObjectId) :=
-              (fun owner legalMode publicMode => ⟨(owner, legalMode), publicMode⟩) =>
-              { explanation := "全民所有说明国家所有的性质，不增加第二个并列所有人。" }
-        | NOUN .appos  -- AI 层级原文：名词短语｜全民所有
-          | NOUN "全民" =>
-              model allPeople := publicOwnershipFoundation.allPeopleOwner =>
-                { explanation := "归属在本句由国家所有说明，不等于另一个并列所有人。" }
-          | NOUN "所有" =>
-              model allOwnedMode := publicOwnershipFoundation.ownershipByAll =>
-                { explanation := "沿用第六条所有制概念，句中用来说明国家所有。" }
-          , { formalization := fun node => use_term publicOwnershipFoundation.ownershipByAllTerm =>
-                model ownershipByAll := resourceOwnership.allOwnedMode => node }
-        , { description := "「全民所有」同位说明本句中的国家所有，不增加并列所有人。"
-            formalization := fun node =>
-              model classification : NKind := .definition =>
-              model defaultOwnershipExplanation :
-                (PropertyAttribution (ObjectId × ObjectId) ObjectId) :=
-                (resourceOwnership.explicates resourceOwnership.state resourceOwnership.stateOwnerMode
-                  resourceOwnership.ownershipByAll) =>
-              model defaultOwner : (PropertyAttribution ObjectId ObjectId) :=
-                ⟨defaultOwnershipExplanation.subject.1, defaultOwnershipExplanation.property⟩ =>
-              model defaultOwnershipCharacter :
-                (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId × ObjectId)) :=
-                ⟨defaultOwnershipExplanation.subject.1, (resourceOwnership.defaultRelation,
-                  defaultOwnershipExplanation.subject.2, resourceOwnership.allPeople,
-                  defaultOwnershipExplanation.property)⟩ => node }
+        | NOUN as defaultOwnership  -- AI 层级原文：名词短语｜国家所有，即全民所有
+          | NOUN  -- AI 层级原文：名词短语｜国家所有
+            | NOUN "国家" .nmod =>
+                model state := stateNature.subject =>
+                  { explanation := "国家所有在本句由「即全民所有」说明。" }
+            | NOUN "所有" =>
+                model stateOwnerMode : ObjectId := ⟨"cn.constitution.art9.stateOwnership"⟩ =>
+                  { explanation := "国家所有是本句的默认归属，由后面的全民所有说明。" }
+          | PUNCT "，"
+          | NOUN .appos  -- AI 层级原文：名词短语｜即全民所有
+            | ADV "即" .advmod => model ownershipReading : CnLaw.Interpretation.AppositionReading := .specifies =>
+                { explanation := "解释国家所有的性质，不增加第二个所有人。" }
+            | NOUN  -- AI 层级原文：名词短语｜全民所有
+              | NOUN "全民" .nmod =>
+                  model allPeople := publicOwnershipFoundation.allPeopleOwner =>
+                    { explanation := "归属在本句由国家所有说明，不等于另一个并列所有人。" }
+              | NOUN "所有" =>
+                  model ownershipByAll : ObjectId := publicOwnershipFoundation.ownershipByAll =>
+                    { explanation := "沿用第六条所有制概念，句中用来说明国家所有。" }
+              , { formalization := fun node => use_term publicOwnershipFoundation.ownershipByAllTerm => node }
+        , { description := "「全民所有」同位说明本句中的国家所有，不增加并列所有人。" }
     | PUNCT "；"
     | S  -- AI 层级原文：从句｜由法律规定属于集体所有的森林和山岭、草原、荒地、滩涂除外
       | NOUN  -- AI 层级原文：名词短语｜由法律规定属于集体所有的森林和山岭、草原、荒地、滩涂
@@ -402,9 +387,12 @@ private def rule := prohibitEncroachment.model.expected.rule
 #guard protectResources.protectedResourceHead == resourceOwnership.resources
 #guard prohibitEncroachment.prohibitedResourceHead == resourceOwnership.resources
 
-#guard resourceOwnership.defaultOwner.subject == resourceOwnership.state
-#guard resourceOwnership.defaultOwner.property ==
-  CnLaw.Semantics.Constitution.EconomicSystem.publicOwnershipFoundation.ownershipByAll
+#guard resourceOwnership.defaultOwnership.head == resourceOwnership.stateOwnerMode
+#guard (resourceOwnership.defaultOwnership.modifierAt? .nmod).map (·.value) == some resourceOwnership.state
+#guard (resourceOwnership.defaultOwnership.query.evaluate AppositionCase.selected).toOption.any fun results =>
+  results.map (fun result => (result.reading, result.apposition.governor.value, result.apposition.supplement.head)) ==
+    [(some .specifies, resourceOwnership.stateOwnerMode,
+      CnLaw.Semantics.Constitution.EconomicSystem.publicOwnershipFoundation.ownershipByAll)]
 #guard (resourceOwnership.termEntries.filter (·.declaresTerm)).any (·.spelling == "自然资源")
 
 #guard [resourceOwnership.forest, resourceOwnership.mountain, resourceOwnership.grassland,
@@ -575,12 +563,24 @@ private def forestEvidence (key : CnLaw.Objects.ObjectId) :=
       if place == prohibitEncroachment.prohibitedResourceHead && act == active then .established
       else if act == other then .negated else .undetermined) == .established)
 
-#guard resourceOwnership.defaultOwnershipExplanation.subject ==
-  (resourceOwnership.state, resourceOwnership.stateOwnerMode)
-#guard resourceOwnership.defaultOwnershipExplanation.property == resourceOwnership.ownershipByAll
-#guard resourceOwnership.defaultOwnershipCharacter.subject == resourceOwnership.state
-#guard resourceOwnership.defaultOwnershipCharacter.property.2.1 == resourceOwnership.stateOwnerMode
-#guard resourceOwnership.defaultOwnershipCharacter.property.2.2.2 == resourceOwnership.ownershipByAll
+#guard (resourceOwnership.defaultOwnership.query.evaluate AppositionCase.selected).toOption.any fun results =>
+  results.length == 1 && results.all fun result =>
+    result.apposition.supplement.head == resourceOwnership.ownershipByAll &&
+    (result.apposition.supplement.modifierAt? .nmod).map (·.value) == some resourceOwnership.allPeople &&
+    result.apposition.governor.value == resourceOwnership.stateOwnerMode
+#guard !(resourceOwnership.defaultOwnership.qualifiers.contains resourceOwnership.allPeople)
+#guard
+  let query := resourceOwnership.defaultOwnership.query
+  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := query.tree.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .appos then node.withDependency .conj else node
+  query.tree.components.map (·.text) == changed.components.map (·.text) &&
+    ({query with tree := changed}.evaluate AppositionCase.selected).toOption.isNone &&
+    (match changed.nominalFramesFor? ``resourceOwnership.defaultOwnership with
+     | some [fresh] => ({query with tree := changed, value := fresh}.evaluate AppositionCase.selected).toOption.all
+        (fun (results : List InterpretedApposition) => results.isEmpty)
+     | _ => true)
+#guard resourceOwnership.termEntries.any (fun entry => entry.spelling == "全民所有" && !entry.declaresTerm)
 -- 不能用同一个证据键同时测试两个分支。
 #guard prohibitEncroachment.organization != prohibitEncroachment.person
 #guard prohibitEncroachment.encroach != prohibitEncroachment.damage
@@ -633,7 +633,7 @@ private def hasModifier (t : Tree) (path : List Nat) :=
   match row.legacyDeclarationKey with
   | `resourceOwnership =>
     (t.subtrees.filter (·.value.cat.dependency == some .appos)).map (String.join ∘ Tree.tokens) ==
-      ["全民所有"] && (t.atPath? [2,0,0]).any (fun clause =>
+      ["即全民所有"] && (t.atPath? [2,0,0]).any (fun clause =>
         clause.value.cat.linguistic == some .S && clause.value.cat.dependency == some .acl &&
         clause.value.cat.kind == some .modifier) &&
     (t.atPath? [2,0,1]).any fun group =>

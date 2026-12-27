@@ -95,13 +95,17 @@ structure SourceNominalAttachment where
   role : UD.DepRel
   governed : SourceBinding ObjectId
   facet : SourceNominalFacet
+  /-- Outermost independently resolved supplement member for this edge.
+  A supplement is not an ordinary qualification of the governing head. -/
+  appositionScope : Option GornAddress := none
   deriving BEq
 
 def SourceNominalAttachment.rebase (edge : SourceNominalAttachment) (origin : GornAddress) : SourceNominalAttachment :=
   ⟨origin * edge.attachment, edge.role, edge.governed.rebase origin,
-    match edge.facet with
+    (match edge.facet with
     | .bound modifier => .bound (modifier.rebase origin)
-    | .predication interpretation => .predication (interpretation.map (·.rebase origin))⟩
+    | .predication interpretation => .predication (interpretation.map (·.rebase origin))),
+    edge.appositionScope.map (origin * ·)⟩
 
 /-- The bound semantic view of one actual attachment. -/
 structure SourceNominalMeaning where
@@ -119,17 +123,22 @@ structure SourceNominalFrame where
   attachments : List SourceNominalAttachment
   deriving BEq
 
+/-- Ordinary qualification excludes the entire independently scoped
+apposition branch, including its own internal modifiers. -/
+def SourceNominalFrame.ordinaryAttachments (frame : SourceNominalFrame) : List SourceNominalAttachment :=
+  frame.attachments.filter (·.appositionScope.isNone)
+
 /-- Object-qualified and independently typed views are projections of
 one actual attachment list, not independent representations of the tree. -/
 def SourceNominalFrame.qualifications (frame : SourceNominalFrame) : List SourceNominalQualification :=
-  frame.attachments.filterMap fun edge => do
+  frame.ordinaryAttachments.filterMap fun edge => do
     guard (edge.role != .det)
     let .bound binding := edge.facet | none
     let modifier ← binding.object?
     return ⟨edge.attachment, edge.role, edge.governed, modifier⟩
 
 def SourceNominalFrame.meanings (frame : SourceNominalFrame) : List SourceNominalMeaning :=
-  frame.attachments.filterMap fun edge => do
+  frame.ordinaryAttachments.filterMap fun edge => do
     let modifier ← match edge.facet with
       | .bound binding => some binding
       | .predication interpretation => interpretation
@@ -137,7 +146,26 @@ def SourceNominalFrame.meanings (frame : SourceNominalFrame) : List SourceNomina
     return ⟨edge.attachment, edge.role, edge.governed, modifier⟩
 
 def SourceNominalFrame.predications (frame : SourceNominalFrame) : List SourceNominalAttachment :=
-  frame.attachments.filter (fun edge => match edge.facet with | .predication _ => true | _ => false)
+  frame.ordinaryAttachments.filter (fun edge => match edge.facet with | .predication _ => true | _ => false)
+
+/-- The actual apposition supplies distinct source occurrences and its own
+qualifications. Distinct or equal object identities alone do not decide the
+legal interpretation of an apposition. -/
+structure SourceNominalApposition where
+  attachment : GornAddress
+  governor : SourceBinding ObjectId
+  supplement : SourceNominalFrame
+  deriving BEq
+
+def SourceNominalFrame.appositions? (frame : SourceNominalFrame) :
+    Option (List SourceNominalApposition) := do
+  (frame.attachments.filter (·.role == .appos)).mapM fun edge => do
+    let scope ← edge.appositionScope
+    let .bound binding := edge.facet | none
+    let head ← binding.object?
+    let own := (frame.attachments.filter (fun other => other.role != .appos &&
+      other.appositionScope == some scope)).map (fun other => {other with appositionScope := none})
+    return ⟨edge.attachment, edge.governed, ⟨scope, head, own⟩⟩
 
 def SourceBinding.optionalObject (binding : SourceBinding ObjectId) : SourceBinding (Option ObjectId) :=
   ⟨binding.source, binding.declaration, binding.dependency, binding.semanticSlot,
@@ -242,6 +270,26 @@ def ClauseTree.nominalScopeMarker? (part : ClauseTree Component) :
   let some (.quantifier _) := binding.meaning | none
   return binding
 
+/-- An independently marked grammatical adverb at the apposition is not
+an ordinary nominal qualification, even without a legal interpretation. -/
+private def ClauseTree.isNominalAppositionMarker (part : ClauseTree Component) : Bool :=
+  part.children.isEmpty && part.value.cat.dependency == some .advmod &&
+    part.value.cat.linguistic == some (.lex .ADV) && part.value.cat.conditionInput.isNone &&
+    part.value.cat.objectBindings.isEmpty && part.value.cat.objectReferent.isNone &&
+    part.value.cat.payloads.all (fun payload => match payload.meaning with
+      | none | some (.appositionReading _) => true
+      | _ => false)
+
+/-- A typed marker at an appositive constituent belongs to the relation,
+not to the local nominal head or any of its ordinary modifiers. -/
+def ClauseTree.nominalAppositionMarker? (part : ClauseTree Component) :
+    Option (SourceBinding (Option ObjectId)) := do
+  guard part.isNominalAppositionMarker
+  let binding ← sourceBindingOf ⟨[]⟩ part.value
+  guard (binding.value.isNone && binding.referent.isNone)
+  let some (.appositionReading _) := binding.meaning | none
+  return binding
+
 /-- The grammar retains an actual modifier edge even when no independent
 semantic value or concrete governed object has been established. -/
 structure SourceNominalEdge where
@@ -250,14 +298,16 @@ structure SourceNominalEdge where
   governedSource : GornAddress
   governed : Option (SourceBinding (Option ObjectId))
   facet : Option SourceNominalFacet
+  appositionScope : Option GornAddress := none
   deriving BEq
 
 def SourceNominalEdge.rebase (edge : SourceNominalEdge) (origin : GornAddress) : SourceNominalEdge :=
   ⟨origin * edge.attachment, edge.role, origin * edge.governedSource,
     edge.governed.map (·.rebase origin),
-    edge.facet.map fun facet => match facet with
+    (edge.facet.map fun facet => match facet with
       | .bound binding => .bound (binding.rebase origin)
-      | .predication meaning => .predication (meaning.map (·.rebase origin))⟩
+      | .predication meaning => .predication (meaning.map (·.rebase origin))),
+    edge.appositionScope.map (origin * ·)⟩
 
 /-- Keep the reason for an incomplete whole nominal: an independently
 read relative predicate is not a malformed lexical qualification. -/
@@ -294,7 +344,7 @@ def SourceNominalMember.frame? (member : SourceNominalMember) : Option SourceNom
   let head ← member.headBinding.bind SourceBinding.object?
   let edges ← member.attachments.mapM fun edge => do
     return (⟨edge.attachment, edge.role, ← edge.governed.bind SourceBinding.object?,
-      ← edge.facet⟩ : SourceNominalAttachment)
+      ← edge.facet, edge.appositionScope⟩ : SourceNominalAttachment)
   return ⟨member.source, head, edges⟩
 
 /-- An explicitly lexical-only view omits independently read relative
@@ -309,7 +359,7 @@ def SourceNominalMember.lexicalFrame? (member : SourceNominalMember) : Option So
 private def SourceNominalMember.uniqueIdentities (member : SourceNominalMember) : Bool :=
   let head := (member.headBinding.bind (·.value)).map (fun value => (member.headSource, value))
   let ids := head.toList ++ member.attachments.filterMap (fun edge => do
-    guard (edge.role != .det)
+    guard (edge.role != .det && edge.role != .appos)
     let some (.bound binding) := edge.facet | none
     let value ← binding.value
     return (edge.governedSource, value))
@@ -347,8 +397,12 @@ private def attachNominalMembers (head : SourceNominalMember)
   let origin : GornAddress := ⟨[index]⟩
   members.flatMap fun member =>
     let frame := member.rebase origin
+    let scope := if role == .appos then some frame.source else none
+    let attachments := if scope.isSome then frame.attachments.map fun edge =>
+      { edge with appositionScope := edge.appositionScope.or scope }
+      else frame.attachments
     ⟨origin, role, head.headSource, head.headBinding,
-      frame.headBinding.map SourceNominalFacet.bound⟩ :: frame.attachments
+      frame.headBinding.map SourceNominalFacet.bound, scope⟩ :: attachments
 
 /-- The shared native attachment graph is the sole authority for
 distributing independently bound nominal modifiers. Both direct and nested
@@ -373,7 +427,7 @@ private def ClauseTree.distributeNominalModifiers?
     if predicative then
       let meaning := (sourceBindingOf ⟨[index]⟩ child.value).filter (·.meaning.isSome)
       result := result.map fun head =>
-        let edge : SourceNominalEdge := ⟨⟨[index]⟩, role, head.headSource, head.headBinding, some (.predication meaning)⟩
+        let edge : SourceNominalEdge := ⟨⟨[index]⟩, role, head.headSource, head.headBinding, some (.predication meaning), none⟩
         { head with
           attachments := head.attachments ++ [edge]
           resolution := head.resolution.merge (NominalResolution.when meaning.isNone .relative) }
@@ -438,6 +492,7 @@ def ClauseTree.nominalMembersWithAttachments (part : ClauseTree Component) :
       if heads.length > 1 then
         let modifiers := children.zipIdx.filterMap fun ((child, _), index) =>
           if index == headIndex || (ClauseTree.nominalScopeMarker? child).isSome ||
+            (current.value.cat.dependency == some .appos && child.isNominalAppositionMarker) ||
             (child.children.isEmpty && child.value.cat.payloads.isEmpty &&
               child.value.cat.fields.isEmpty &&
               [some (.lex .PART), some (.lex .PUNCT)].contains child.value.cat.linguistic) then
@@ -447,8 +502,10 @@ def ClauseTree.nominalMembersWithAttachments (part : ClauseTree Component) :
       let mut attachments := head.attachments
       let mut resolution := head.resolution
       for ((child, facets), index) in children.zipIdx do
-        if index == headIndex then continue
+        if index == headIndex || (current.value.cat.dependency == some .appos &&
+            child.isNominalAppositionMarker) then continue
         let meaning := (sourceBindingOf ⟨[index]⟩ child.value).filter (·.meaning.isSome)
+        let appositive := child.value.cat.dependency == some .appos
         let modifier := nominalModifierRole child.value.cat.dependency
         let scopeMarker := ClauseTree.nominalScopeMarker? child
         let determiner := child.value.cat.dependency == some .det || scopeMarker.isSome
@@ -459,8 +516,8 @@ def ClauseTree.nominalMembersWithAttachments (part : ClauseTree Component) :
           let some role := child.value.cat.dependency | none
           resolution := resolution.merge (NominalResolution.when child.value.cat.conditionInput.isSome .relative)
           attachments := attachments ++ [⟨⟨[index]⟩, role, head.headSource,
-            head.headBinding, some (.predication meaning)⟩]
-        else if modifier && !onlyMeaning then
+            head.headBinding, some (.predication meaning), none⟩]
+        else if (modifier || appositive) && !onlyMeaning then
           let some role := child.value.cat.dependency | none
           match facets () with
           | some values =>
@@ -468,7 +525,7 @@ def ClauseTree.nominalMembersWithAttachments (part : ClauseTree Component) :
             resolution := values.foldl (fun (acc : NominalResolution) value => acc.merge value.resolution) resolution
           | none =>
             attachments := attachments ++ [⟨⟨[index]⟩, role, head.headSource,
-              head.headBinding, none⟩]
+              head.headBinding, none, if appositive then some ⟨[index]⟩ else none⟩]
             resolution := .unresolved
         else if !determiner && !modifier then
           -- A malformed dependent cannot qualify the head, but an
@@ -484,7 +541,7 @@ def ClauseTree.nominalMembersWithAttachments (part : ClauseTree Component) :
               | some role => some role
               | none => if scopeMarker.isSome then some .det else none
             let edge : SourceNominalEdge := ⟨⟨[index]⟩, role, head.headSource,
-              head.headBinding, some (.bound binding)⟩
+              head.headBinding, some (.bound binding), none⟩
             unless attachments.contains edge do attachments := attachments ++ [edge]
       let member : SourceNominalMember := ⟨⟨[]⟩, head.headSource, head.headBinding, attachments, resolution⟩
       guard member.uniqueIdentities
@@ -564,7 +621,7 @@ do not become properties by default; a bare compound asserts no legal property. 
 instance : NominalProjection (Objects.PropertyAttribution ObjectId ObjectId) where
   project frames := do
     let [frame] := frames | none
-    guard (frame.attachments.length == 1 && frame.meanings.isEmpty)
+    guard (frame.ordinaryAttachments.length == 1 && frame.meanings.isEmpty)
     let [edge] := frame.directQualifications | none
     match edge.role with
     | .nmod => some ⟨edge.modifier.value, edge.governed.value⟩

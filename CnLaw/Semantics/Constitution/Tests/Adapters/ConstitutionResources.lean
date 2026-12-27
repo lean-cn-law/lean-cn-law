@@ -31,10 +31,14 @@ private def ownershipValid : Bool :=
     [resourceOwnership.forest, resourceOwnership.mountain, resourceOwnership.grassland, resourceOwnership.wasteland, resourceOwnership.tidalFlat] == groups &&
     [resourceOwnership.exceptionForest, resourceOwnership.exceptionMountain, resourceOwnership.exceptionGrassland, resourceOwnership.exceptionWasteland,
       resourceOwnership.exceptionTidalFlat] == groups &&
-    resourceOwnership.defaultOwnershipCharacter.subject == resourceOwnership.state &&
-    resourceOwnership.defaultOwnershipCharacter.property ==
-      (key "belongsByDefault", key "stateOwnership", publicOwnershipFoundation.allPeopleOwner,
-       publicOwnershipFoundation.ownershipByAll) &&
+    resourceOwnership.defaultRelation == key "belongsByDefault" &&
+    resourceOwnership.defaultOwnership.head == key "stateOwnership" &&
+    (resourceOwnership.defaultOwnership.modifierAt? .nmod).map (·.value) == some resourceOwnership.state &&
+    (resourceOwnership.defaultOwnership.query.evaluate AppositionCase.selected).toOption.any (fun results =>
+      results.length == 1 && results.all fun result =>
+        result.reading == some .specifies && result.apposition.governor.value == resourceOwnership.stateOwnerMode &&
+        result.apposition.supplement.head == publicOwnershipFoundation.ownershipByAll &&
+        (result.apposition.supplement.modifierAt? .nmod).map (·.value) == some publicOwnershipFoundation.allPeopleOwner) &&
     resourceOwnership.collectiveOwnerMode == key "legallyCollectiveOwnership" &&
     resourceOwnership.collectiveOwnershipCharacter.subject == resourceOwnership.collectiveOwnerMode &&
     resourceOwnership.collectiveOwnershipCharacter.property ==
@@ -105,7 +109,8 @@ private def project (name : Lean.Name) (s : SentenceProjection) (kind : NKind) :
     let [general, separator, exception, _] := s.tree.children | none
     let [subject, comma, predicate] := general.children | none
     let [restricted, except] := exception.children | none
-    let [_, _, _, _, _, publicMode] := predicate.children | none
+    let [_, _, nominal] := predicate.children | none
+    let [_, _, publicMode] := nominal.children | none
     guard (publicMode.value.cat.dependency == some .appos && qualified restricted &&
       text comma == "，" && text separator == "；" && text except == "除外")
     return {

@@ -53,6 +53,7 @@ inductive SourceAtomicMeaning where
   -- a grammatical subject is not automatically the agent.
   | participantRole (value : ArgumentStructure.ThetaRole)
   | enumerationExtent (value : CnLaw.Interpretation.EnumerationExtent)
+  | appositionReading (value : CnLaw.Interpretation.AppositionReading)
   deriving BEq
 
 /-- An actual typed source model can carry a stable legal object identity
@@ -322,6 +323,9 @@ instance : SourceAtomicValue ArgumentStructure.ThetaRole where
 
 instance : SourceAtomicValue CnLaw.Interpretation.EnumerationExtent where
   meaning := .enumerationExtent
+
+instance : SourceAtomicValue CnLaw.Interpretation.AppositionReading where
+  meaning := .appositionReading
 
 /-- Register the actual typed model of a word or phrase at that exact
 occurrence. Multiple models do not overwrite one another. -/

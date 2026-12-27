@@ -1286,7 +1286,7 @@ coordination. Support any number of actual dependent roles, without
 selecting a two-argument constructor or inventing an unmarked qualifier. -/
 def nominalFrameShape (children : Array (TSyntax `articleIndentedLine)) : Bool := Id.run do
   let roles := (children.filter (fun child => !coordinationSeparator child)).map directPredicateRole?
-  let modifiers := [some `amod, some `nmod, some `compound, some `acl, some `advmod, some `det]
+  let modifiers := [some `amod, some `nmod, some `compound, some `acl, some `advmod, some `det, some `appos]
   return (roles.filter (· == some `nominalPredicate)).size == 1 &&
     roles.any modifiers.contains &&
     roles.all (fun role => role == some `nominalPredicate || modifiers.contains role)

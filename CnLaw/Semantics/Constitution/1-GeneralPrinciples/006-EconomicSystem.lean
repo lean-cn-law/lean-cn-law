@@ -48,10 +48,10 @@ formalized_article article6
     | AUX "是" =>
         model modality : CnLaw.NKind := .definition =>
           { explanation := "界定社会主义经济制度的基础，不是对个案的许可。" }
-    | NOUN model ownershipForms := PropertyAttribution.mk  -- AI 层级原文：名词短语｜生产资料的社会主义公有制，即全民所有制和劳动群众集体所有制
-      | NOUN model ownershipOf := PropertyAttribution.mk  -- AI 层级原文：名词短语｜生产资料的社会主义公有制
+    | NOUN as ownershipForms  -- AI 层级原文：名词短语｜生产资料的社会主义公有制，即全民所有制和劳动群众集体所有制
+      | NOUN  -- AI 层级原文：名词短语｜生产资料的社会主义公有制
         | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜生产资料的
-          | NOUN export_term productionMeansTerm model productionPurpose := PropertyAttribution.mk  -- AI 层级原文：名词短语｜生产资料
+          | NOUN export_term productionMeansTerm as productionPurpose  -- AI 层级原文：名词短语｜生产资料
             , { description := "限定公有制所指的财产对象范围，不指认个案资产归属。" }
             | NOUN "生产" .compound =>
                 model productiveUse : ObjectId := ⟨"cn.constitution.art6.productionUse"⟩ =>
@@ -60,7 +60,7 @@ formalized_article article6
                 model productionMeans : ObjectId := ⟨"cn.constitution.art6.meansOfProduction"⟩ =>
                   { explanation := "中心词是资料；生产用途限定其在本句中的对象范围。" }
           | PART "的", { explanation := "把公有制的客体限定为生产资料。" }
-        | NOUN export_term publicOwnershipTerm model publicOwnershipCharacter := PropertyAttribution.mk  -- AI 层级原文：名词短语｜社会主义公有制
+        | NOUN export_term publicOwnershipTerm as publicOwnershipCharacter  -- AI 层级原文：名词短语｜社会主义公有制
           , { description := "本句把生产资料的社会主义公有制设为制度基础，后面再说明两种形式。" }
           | NOUN "社会主义" .nmod =>
               use_term stateNature.socialismTerm as publicOwnershipQualifier =>
@@ -71,42 +71,34 @@ formalized_article article6
       | PUNCT "，"
       | NOUN .appos  -- AI 层级原文：名词短语｜即全民所有制和劳动群众集体所有制
         , { description := "「即」说明社会主义公有制在本句中的两种构成形式。" }
-        | ADV "即", { explanation := "指回本句的社会主义公有制并引出两种形式，不是追加一个治理目标。" }
-        | NOUN as bothForms  -- AI 层级原文：名词短语｜全民所有制和劳动群众集体所有制
-          | NOUN export_term ownershipByAllTerm model ownershipByAll : ObjectId := publicOwnershipFoundation.allOwnershipHead  -- AI 层级原文：名词短语｜全民所有制
+        | ADV "即" .advmod => model ownershipReading : CnLaw.Interpretation.AppositionReading := .specifies =>
+            { explanation := "指回本句的社会主义公有制并引出两种形式，不是追加一个治理目标。" }
+        | NOUN  -- AI 层级原文：名词短语｜全民所有制和劳动群众集体所有制
+          | NOUN export_term ownershipByAllTerm  -- AI 层级原文：名词短语｜全民所有制
             , { description := "公有制形式之一，不推出每个人对具体资产有同一份额。" }
-            | NOUN "全民" =>
+            | NOUN "全民" .nmod =>
                 model allPeopleOwner : ObjectId := ⟨"cn.constitution.art6.allPeopleOwner"⟩ =>
                   { explanation := "归属表述为全民，不等同于各个人各自持有资产份额。" }
             | NOUN "所有制" =>
-                model allOwnershipHead : ObjectId := ⟨"cn.constitution.art6.ownershipByAllPeople"⟩ =>
+                model ownershipByAll : ObjectId := ⟨"cn.constitution.art6.ownershipByAllPeople"⟩ =>
                   { explanation := "在全民限定下的所有制形式，不推定个人份额。" }
           | CCONJ "和", { explanation := "两种形式都接到前面的社会主义公有制。" }
-          | NOUN .conj export_term collectiveOwnershipTerm model collectiveOwnership : ObjectId := publicOwnershipFoundation.collectiveOwnershipHead  -- AI 层级原文：名词短语｜劳动群众集体所有制
+          | NOUN .conj export_term collectiveOwnershipTerm  -- AI 层级原文：名词短语｜劳动群众集体所有制
             , { description := "公有制的另一种形式，不确认具体集体或资产权利。" }
-            | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜劳动群众
-              | NOUN "劳动" =>
-                  model workerQualifier : ObjectId := ⟨"cn.constitution.art6.labourQualifier"⟩ =>
-                    { explanation := "限定群众的语义范围，不用此句认定个人身份。" }
-              | NOUN "群众" =>
-                  model workersAsGroup : ObjectId := ⟨"cn.constitution.art6.workingPeople"⟩ =>
-                    { explanation := "劳动群众是集体的来源，不能反推某人或某单位的成员。" }
-            | NOUN "集体" =>
-                model collectiveOwner : ObjectId := ⟨"cn.constitution.art6.collectiveOwner"⟩ =>
-                  { explanation := "所有制的归属单位是劳动群众集体，区别于每个人。" }
+            | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜劳动群众集体
+              | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜劳动群众
+                | NOUN "劳动" .amod =>
+                    model workerQualifier : ObjectId := ⟨"cn.constitution.art6.labourQualifier"⟩ =>
+                      { explanation := "限定群众的语义范围，不用此句认定个人身份。" }
+                | NOUN "群众" =>
+                    model workersAsGroup : ObjectId := ⟨"cn.constitution.art6.workingPeople"⟩ =>
+                      { explanation := "劳动群众是集体的来源，不能反推某人或某单位的成员。" }
+              | NOUN "集体" =>
+                  model collectiveOwner : ObjectId := ⟨"cn.constitution.art6.collectiveOwner"⟩ =>
+                    { explanation := "所有制的归属单位是劳动群众集体，区别于每个人。" }
             | NOUN "所有制" =>
-                model collectiveOwnershipHead : ObjectId := ⟨"cn.constitution.art6.collectiveOwnershipByWorkers"⟩ =>
+                model collectiveOwnership : ObjectId := ⟨"cn.constitution.art6.collectiveOwnershipByWorkers"⟩ =>
                   { explanation := "劳动群众集体的所有制形式，不等同于全民所有制。" }
-          , { formalization := fun node =>
-              model ownershipBeneficiary :
-                (ObjectId → Option (ObjectId × Option (ObjectId × ObjectId))) :=
-                (fun form =>
-                  if form == publicOwnershipFoundation.ownershipByAll then
-                    some (publicOwnershipFoundation.allPeopleOwner, none)
-                  else if form == publicOwnershipFoundation.collectiveOwnership then
-                    some (publicOwnershipFoundation.collectiveOwner,
-                      some (publicOwnershipFoundation.workersAsGroup, publicOwnershipFoundation.workerQualifier))
-                  else none) => node }
       , { description := "生产资料限定公有制的宾域；公有制构成经济制度的基础，不等同于全部制度。"
           formalization := fun node =>
             model foundation :
@@ -456,8 +448,8 @@ private def stageRows := rows.filter (fun row =>
   row.sharedAdjunctAttachments.all (·.distribution == .distributive)
 #guard primaryStageSystems.basicEconomicSystem !=
   primaryStageSystems.distributionSystem
-#guard publicOwnershipFoundation.model.expected.ownershipByAll !=
-  publicOwnershipFoundation.model.expected.collectiveOwnership
+#guard publicOwnershipFoundation.ownershipByAll !=
+  publicOwnershipFoundation.collectiveOwnership
 
 #guard publicOwnershipFoundation.modality == .definition
 #guard publicOwnershipFoundation.nationalSystem.subject.subject.subject ==
@@ -465,8 +457,9 @@ private def stageRows := rows.filter (fun row =>
   publicOwnershipFoundation.nationalSystem.property == GeneralPrinciple.stateNature.subject &&
   publicOwnershipFoundation.basisOf.subject == publicOwnershipFoundation.basisRelation &&
   publicOwnershipFoundation.basisOf.property == publicOwnershipFoundation.nationalSystem &&
-  publicOwnershipFoundation.ownershipOf.subject.subject == publicOwnershipFoundation.publicOwnership &&
-  publicOwnershipFoundation.ownershipOf.property.subject == publicOwnershipFoundation.productionMeans
+  publicOwnershipFoundation.ownershipForms.head == publicOwnershipFoundation.publicOwnership &&
+  (publicOwnershipFoundation.ownershipForms.modifierAt? .nmod).isNone &&
+  publicOwnershipFoundation.ownershipForms.qualifiers.contains publicOwnershipFoundation.productionMeans
 #guard primaryStageSystems.together == .collective
 #guard stageRows.all fun row => row.tree.subtrees.any fun node =>
   node.value.cat.dependency == some .advmod &&
@@ -498,10 +491,25 @@ private def ownershipRows :=
       (String.join (Tree.tokens node)).startsWith "生产资料的社会主义公有制" &&
         node.children.any (fun child => child.value.cat.dependency == some .appos &&
           String.join (Tree.tokens child) == "即全民所有制和劳动群众集体所有制")
-#guard publicOwnershipFoundation.ownershipForms.subject == publicOwnershipFoundation.ownershipOf &&
-  publicOwnershipFoundation.ownershipForms.subject.subject.subject == publicOwnershipFoundation.publicOwnership &&
-  publicOwnershipFoundation.ownershipForms.property ==
-    [publicOwnershipFoundation.ownershipByAll, publicOwnershipFoundation.collectiveOwnership]
+#guard editions.all fun edition =>
+  (publicOwnershipFoundation.ownershipForms.queryAt edition).any fun query =>
+    (query.evaluate AppositionCase.selected).toOption.any fun results =>
+      results.map (fun result => (result.reading, result.apposition.governor.value, result.apposition.supplement.head)) ==
+        [(some .specifies, publicOwnershipFoundation.publicOwnership, publicOwnershipFoundation.ownershipByAll),
+         (some .specifies, publicOwnershipFoundation.publicOwnership, publicOwnershipFoundation.collectiveOwnership)]
+#guard !(publicOwnershipFoundation.ownershipForms.qualifiers.contains publicOwnershipFoundation.allPeopleOwner)
+#guard !(publicOwnershipFoundation.ownershipForms.qualifiers.contains publicOwnershipFoundation.collectiveOwner)
+#guard
+  let query := publicOwnershipFoundation.ownershipForms.query
+  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := query.tree.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .appos then node.withDependency .nmod else node
+  changed.components.map (·.text) == query.tree.components.map (·.text) &&
+    ({query with tree := changed}.evaluate AppositionCase.selected).toOption.isNone &&
+    (match changed.nominalFramesFor? ``publicOwnershipFoundation.ownershipForms with
+     | some [fresh] => ({query with tree := changed, value := fresh}.evaluate AppositionCase.selected).toOption.all
+        (fun (results : List InterpretedApposition) => results.isEmpty)
+     | _ => true)
 #guard ["生产资料", "社会主义公有制", "全民所有制", "劳动群众集体所有制", "社会主义经济制度"].all
   (fun term => (publicOwnershipFoundation.termEntries.filter (·.declaresTerm)).any (·.spelling == term))
 #guard primaryStageSystems.termEntries.any fun e =>
@@ -552,14 +560,27 @@ private def ownershipRows :=
     publicOwnershipFoundation.economicSystem &&
   publicOwnershipFoundation.economicSystemCharacter.subject.property == publicOwnershipFoundation.economicDomain &&
   publicOwnershipFoundation.economicSystemCharacter.property == publicOwnershipFoundation.systemDescription
-#guard publicOwnershipFoundation.productionPurpose.subject == publicOwnershipFoundation.productionMeans
-#guard publicOwnershipFoundation.productionPurpose.property == publicOwnershipFoundation.productiveUse
-#guard publicOwnershipFoundation.ownershipBeneficiary publicOwnershipFoundation.ownershipByAll ==
+#guard publicOwnershipFoundation.productionPurpose.head == publicOwnershipFoundation.productionMeans
+#guard (publicOwnershipFoundation.productionPurpose.modifierAt? .compound).map (·.value) == some publicOwnershipFoundation.productiveUse
+
+private def ownershipBeneficiaryCase (form : ObjectId) : Option (ObjectId × Option (ObjectId × ObjectId)) := do
+  let some results := (publicOwnershipFoundation.ownershipForms.query.evaluate AppositionCase.selected).toOption | none
+  let [entry] := results.filter (fun entry => entry.reading == some .specifies && entry.apposition.supplement.head == form) | none
+  let frame := entry.apposition.supplement
+  let owner ← frame.modifierAt? .nmod
+  let group := frame.qualifications.filter (fun edge => edge.governed.source == owner.source && edge.role == .nmod)
+  match group with
+  | [] => some (owner.value, none)
+  | [edge] => do
+    let [qualification] := frame.qualifications.filter (fun qualifier => qualifier.governed.source == edge.modifier.source && qualifier.role == .amod) | none
+    return (owner.value, some (edge.modifier.value, qualification.modifier.value))
+  | _ => none
+#guard ownershipBeneficiaryCase publicOwnershipFoundation.ownershipByAll ==
   some (publicOwnershipFoundation.allPeopleOwner, none)
-#guard publicOwnershipFoundation.ownershipBeneficiary publicOwnershipFoundation.collectiveOwnership ==
+#guard ownershipBeneficiaryCase publicOwnershipFoundation.collectiveOwnership ==
   some (publicOwnershipFoundation.collectiveOwner,
     some (publicOwnershipFoundation.workersAsGroup, publicOwnershipFoundation.workerQualifier))
-#guard publicOwnershipFoundation.ownershipBeneficiary ⟨"unlisted-ownership"⟩ == none
+#guard ownershipBeneficiaryCase ⟨"unlisted-ownership"⟩ == none
 
 #guard editions.all fun edition =>
   ((publicOwnershipPrinciples.retainedSyntax edition).join).any fun tree =>
