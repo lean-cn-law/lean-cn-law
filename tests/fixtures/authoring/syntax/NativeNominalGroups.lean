@@ -417,3 +417,60 @@ private def observe : PredicateQualificationCase :=
   let corrupt := { source.value with arguments := [] }
   (({ source with value := corrupt }).evaluate observe).toOption.isNone
 end PredicativeQualification
+
+namespace ConditionalClausalPredicates
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel CnLaw.Organization
+edition_family for registered "conditional-clausal" titled "Independent comparative case evidence" where
+  enacted ("initial", 20260101)
+formalized_article fixture retained_from .enactedinitial where
+  | S benefits source 1 "1"
+    | NOUN "Agency" .nsubj => model agency : ObjectId := ⟨"fixture.agency"⟩ => { explanation := "Governing actor." }
+    | VERB as requirement
+      | VERB "ensures" => model duty : NKind := .duty => { explanation := "The actual duty." }
+      | S .ccomp as content
+        | NOUN .nsubj
+          | NOUN "applicants" => model applicants : ObjectId := ⟨"fixture.applicants"⟩ => { explanation := "First category." }
+          | CCONJ "and"
+          | NOUN "residents" .conj => model residents : ObjectId := ⟨"fixture.residents"⟩ => { explanation := "Second category." }
+        | VERB
+          | VERB .adjunction .advcl as eligibility condition
+            | SCONJ "when", { explanation := "The eligibility predicate is a condition." }
+            | VERB "showing" => model showProof : ObjectId := ⟨"fixture.showProof"⟩ => { explanation := "The actual premise." }
+            | NOUN "certificates" .obj => model certificate : ObjectId := ⟨"fixture.certificate"⟩ => { explanation := "The evidence object." }
+          | VERB
+            | VERB "receive" => model receive : ObjectId := ⟨"fixture.receive"⟩ => { explanation := "The actual content action." }
+            | NOUN "aid" .obj => model aid : ObjectId := ⟨"fixture.aid"⟩ => { explanation := "The content object." }
+
+private def evidence (a r premise actual : FactStatus) : ConditionalClausalCase :=
+  ⟨.established,
+    fun f => if f.subjectBinding?.bind (·.value) == some benefits.agency then .established else .undetermined,
+    fun f => match f.subjectBindings? with
+      | some subjects => FactStatus.all (subjects.map fun subject =>
+          if subject.value == some benefits.applicants then a
+          else if subject.value == some benefits.residents then r else .undetermined)
+      | none => .undetermined,
+    fun _ fs => match fs with
+      | [f] => if f.predicate == some benefits.showProof && f.membersAt? .obj == some [benefits.certificate] then premise else .undetermined
+      | _ => .undetermined,
+    fun f => if f.predicate == some benefits.receive && f.membersAt? .obj == some [benefits.aid] then actual else .undetermined⟩
+
+#guard [FactStatus.established,.negated,.undetermined].all fun a =>
+  [FactStatus.established,.negated,.undetermined].all fun r =>
+  [FactStatus.established,.negated,.undetermined].all fun p =>
+  [FactStatus.established,.negated,.undetermined].all fun v =>
+    (benefits.requirement.query.evaluate (evidence a r p v)).toOption.any fun reports =>
+      reports.map (fun report => (report.applicability,report.observation)) == [((a.and r).and p,v)]
+
+-- Same text, wrong attachment of the condition's actual evidence object:
+-- the premise is no longer established, even if case evidence is affirmative.
+#guard
+  let original := benefits.syntax
+  let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``benefits.certificate then node.withDependency .advmod else node
+  let reports : Except ConditionError (List ConditionalClausalReport) :=
+    ({ benefits.requirement.query with tree := changed }).evaluate
+      (evidence .established .established .established .established)
+  original.components.map (·.text) == changed.components.map (·.text) &&
+    reports.toOption.any (fun rows => rows.map ConditionalClausalReport.applicability == [FactStatus.undetermined])
+end ConditionalClausalPredicates

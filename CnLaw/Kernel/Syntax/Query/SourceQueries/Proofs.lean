@@ -56,4 +56,18 @@ theorem SourcePredicateFrame.observeMembers_sound
     obtain ⟨binding, inMembers, equality⟩ := List.mem_map.mp present
     exact ⟨members, binding, rfl, inMembers, equality⟩
 
+/-- A typed modality at a shared predicate extent is not the independently
+interpreted modality of its lexical member. Changing the enclosing group
+binding cannot turn an otherwise unmodalized member into its own norm. -/
+theorem SourcePredicateFrame.modalityBinding_ignores_scoped
+    (frame : SourcePredicateFrame) (group : List (SourceBinding CnLaw.NKind)) :
+    ({ frame with scopedModalities := group }).modalityBinding? = frame.modalityBinding? := by
+  rfl
+
+theorem SourcePredicateFrame.modality_ignores_scoped
+    (frame : SourcePredicateFrame) (group : List (SourceBinding CnLaw.NKind)) :
+    ({ frame with scopedModalities := group }).modality? = frame.modality? := by
+  rw [SourcePredicateFrame.modality?, SourcePredicateFrame.modalityBinding_ignores_scoped]
+  rfl
+
 end CnLaw.Syntax
