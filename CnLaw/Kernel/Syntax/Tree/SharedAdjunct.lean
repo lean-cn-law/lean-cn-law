@@ -98,10 +98,38 @@ private def sharedEdges (group : List Nat) (members : List Nat)
     | .distributive => members.map fun target => ⟨[source], group ++ [target], mode⟩
     | .collective | .unresolved => [⟨[source], group, mode⟩]
 
+/- Find the actual coordination reached through an unambiguous chain
+of same-category head projections. Intervening adjuncts do not hide
+the coordination, but an overt competing head, unrelated conjunct,
+dependent clause or unattached punctuation breaks the chain. -/
+mutual
+  private def Tree.projectedCoordination? : Tree → Option (List Nat × CoordinationLayout)
+    | RoseTree.node label children => do
+      let tree : Tree := RoseTree.node label children
+      match tree.coordinationLayout? with
+      | some layout => return ([], layout)
+      | none =>
+        let pos ← coordinationCategory? tree
+        projectedChildCoordination? pos 0 children
+
+  private def projectedChildCoordination? (pos : UD.UPOS) (index : Nat) :
+      List Tree → Option (List Nat × CoordinationLayout)
+    | [] => none
+    | child :: rest => do
+      if isAdjunct child || attachedPunctuation child then
+        projectedChildCoordination? pos (index + 1) rest
+      else
+        guard (rest.all fun sibling => isAdjunct sibling || attachedPunctuation sibling)
+        guard (sameProjection pos child && child.value.cat.dependency.isNone &&
+          child.value.cat.linguistic != some .S)
+        let (path, layout) ← child.projectedCoordination?
+        return (index :: path, layout)
+end
+
 /-- The same native layout supports modifiers preceding direct conjuncts and
 a run of adjacent modifiers preceding a nested coordination. Group attachment
 is preserved for collective or unresolved readings. -/
-private def Tree.directSharedAdjunctAttachments (parent : Tree) : List SharedAdjunctAttachment :=
+def Tree.localSharedAdjunctAttachments (parent : Tree) : List SharedAdjunctAttachment :=
   -- An adjunct can itself have internal coordination and attachments.
   -- Its external role does not change the syntax it governs inside.
   if (coordinationCategory? parent).isNone then [] else
@@ -113,15 +141,19 @@ private def Tree.directSharedAdjunctAttachments (parent : Tree) : List SharedAdj
       if isAdjunct part then (pending ++ [(part, i)], edges)
       else
         let newEdges := match Tree.coordinationLayout? part with
-          | none => []
           | some layout => sharedEdges [i] layout.members (pending.map fun (adjunct, j) =>
               (j, (adjunct.value.cat.review.map (·.adjunctDistribution)).getD .unresolved))
+          | none => if pending.isEmpty then [] else
+            match Tree.projectedCoordination? part with
+            | none => []
+            | some (path, layout) => sharedEdges (i :: path) layout.members (pending.map fun (adjunct, j) =>
+                (j, (adjunct.value.cat.review.map (·.adjunctDistribution)).getD .unresolved))
         ([], edges ++ newEdges)) ([], [])).2
 
 /-- Inspect all predicate parents while retaining distinct full occurrence paths. -/
 def Tree.sharedAdjunctAttachments (tree : Tree) : List SharedAdjunctAttachment :=
   tree.positionedSubtrees.flatMap fun (path, parent) =>
-    (Tree.directSharedAdjunctAttachments parent).map fun edge =>
+    (Tree.localSharedAdjunctAttachments parent).map fun edge =>
       { edge with source := path.toList ++ edge.source, target := path.toList ++ edge.target }
 
 /-- Keep the public list of child indices, delegating traversal to Linglib. -/

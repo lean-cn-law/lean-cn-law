@@ -21,57 +21,57 @@ open CnLaw.Semantics.Constitution.OverseasChinese (protectOverseas)
 formalized_article article51
   retained_from .enacted1982
   where
-  | S exerciseLimits source 51 "1"
+  | S exerciseLimits source 51 "1" model restriction
     -- AI 层级原文：句子｜中华人民共和国公民在行使自由和权利的时候，不得损害国家的、社会的、集体的利益和其他公民的合法的自由和权利。
-    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
-      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜中华人民共和国公民
+      | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "限定行使者的公民身份。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
               { explanation := "本条禁令的主体。" }
-    | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜在行使自由和权利的时候
+    | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜在行使自由和权利的时候
       | ADP "在", { explanation := "引入禁令适用的情境。", value := .term exerciseLimits.exercise }
-      | NOUN  -- AI 层级原文：名词短语｜行使自由和权利的时候
-        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜行使自由和权利的
-          | VERB  -- AI 层级原文：动词短语｜行使自由和权利
+      | NOUN .obl  -- AI 层级原文：名词短语｜行使自由和权利的时候
+        | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜行使自由和权利的
+          | VERB as exerciseFrame  -- AI 层级原文：动词短语｜行使自由和权利
             | VERB "行使" =>
                 model exercise : ObjectId := ⟨"cn.constitution.art51.exercise"⟩ =>
                   { explanation := "须有该公民在该事件中实际行使的证据。" }
-            | NOUN as kinds  -- AI 层级原文：名词短语｜自由和权利
+            | NOUN .obj  -- AI 层级原文：名词短语｜自由和权利
               | NOUN "自由" export_term freedomTerm =>
                   model freedom : ObjectId := ⟨"cn.constitution.art51.freedom"⟩ =>
                     { explanation := "可单独行使自由，不要求同时行使两类。" }
-              | CCONJ "和", { explanation := "并列两类行使对象。", value := .term exerciseLimits.kinds }
-              | NOUN "权利" export_term rightTerm =>
+              | CCONJ "和", { explanation := "并列两类行使对象。" }
+              | NOUN "权利" .conj export_term rightTerm =>
                   model entitlement := protectOverseas.right =>
                     { explanation := "权利本身与行使权利的行为有别。" }
           | PART "的", { explanation := "以行使行为限定时候。", value := .term exerciseLimits.exercise }
-        | NOUN "时候", { explanation := "以同一事件和行使者为限。", value := .term exerciseLimits.exercise }
+        | NOUN "时候" => model eventTime : PredicativeNominalContent := .duringEvent => { explanation := "以实际行使行为的时段为适用范围。" }
     | PUNCT "，"
     | VERB  -- AI 层级原文：动词短语｜不得损害国家的、社会的、集体的利益和其他公民的合法的自由和权利
-      | AUX "不得" => model ban : NKind := .prohibition => { explanation := "统摄损害行为及其两组对象。" }
+      | AUX "不得" .aux => model ban : NKind := .prohibition => { explanation := "统摄损害行为及其两组对象。" }
       | VERB  -- AI 层级原文：动词短语｜损害国家的、社会的、集体的利益和其他公民的合法的自由和权利
         | VERB "损害" =>
             model harm : ObjectId := ⟨"cn.constitution.art51.harm"⟩ =>
               { explanation := "须分别证明本次行使造成的损害。" }
-        | NOUN  -- AI 层级原文：名词短语｜国家的、社会的、集体的利益和其他公民的合法的自由和权利
+        | NOUN .obj  -- AI 层级原文：名词短语｜国家的、社会的、集体的利益和其他公民的合法的自由和权利
           | NOUN  -- AI 层级原文：名词短语｜国家的、社会的、集体的利益
-            | NOUN .adjunction as holders  -- AI 层级原文：名词短语·修饰｜国家的、社会的、集体的
-              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家的
+            | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜国家的、社会的、集体的
+              | NOUN  -- AI 层级原文：名词短语·修饰｜国家的
                 | NOUN "国家" =>
                     model state := stateNature.subject =>
                       { explanation := "国家作为利益归属者，沿用国家主体标识。" }
-                | PART "的", { explanation := "与其余归属者共用利益这一中心词。", value := .term exerciseLimits.state }
+                | PART "的" .case, { explanation := "与其余归属者共用利益这一中心词。", value := .term exerciseLimits.state }
               | PUNCT "、"
-              | NOUN .adjunction .conj  -- AI 层级原文：名词短语·修饰｜社会的
+              | NOUN .conj  -- AI 层级原文：名词短语·修饰｜社会的
                 | NOUN "社会" =>
                     model society := protectRetiredLife.society =>
                       { explanation := "社会的利益不等同于国家的利益。" }
                 | PART "的",
                   { explanation := "与其余归属者共用利益这一中心词。", value := .term exerciseLimits.society }
               | PUNCT "、"
-              | NOUN .adjunction .conj  -- AI 层级原文：名词短语·修饰｜集体的
+              | NOUN .conj  -- AI 层级原文：名词短语·修饰｜集体的
                 | NOUN "集体" =>
                     model collective : ObjectId := ⟨"cn.constitution.art51.collective"⟩ =>
                       { explanation := "不限于特定所有制中的集体。" }
@@ -80,56 +80,36 @@ formalized_article article51
             | NOUN "利益" => model interest := protectOverseas.interest => { explanation := "三项归属均限定利益。" }
           | CCONJ "和", { explanation := "连接利益与其他公民的合法自由和权利。", value := .term exerciseLimits.harm }
           | NOUN .conj  -- AI 层级原文：名词短语｜其他公民的合法的自由和权利
-            | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜其他公民的
+            | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜其他公民的
               | NOUN  -- AI 层级原文：名词短语｜其他公民
-                | DET "其他" =>
-                    model distinct : (ObjectId → ObjectId → Bool) := (fun a b => a != b) =>
-                      { explanation := "受损公民须异于行使者。" }
+                | DET "其他" .det => model otherReferent : ReferentConstraint := (.distinctFromDependency .nsubj) => { explanation := "受损公民须异于行使者。" }
                 | NOUN "公民" =>
                     use_term protectListedOwnership.citizenTerm =>
                       model otherCitizen := exerciseLimits.citizen =>
                         { explanation := "独立核对受损人的公民身份。" }
-              | PART "的",
+              | PART "的" .case,
                 { explanation := "限定受保护的自由和权利的归属。", value := .term exerciseLimits.otherCitizen }
+              , { description := "两项共同限定。", adjunctDistribution := .distributive }
             | NOUN  -- AI 层级原文：名词短语｜合法的自由和权利
-              | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜合法的
+              | ADJ .adjunction .amod  -- AI 层级原文：形容词短语·修饰｜合法的
                 | ADJ "合法" =>
                     model lawful := protectOverseas.lawful =>
                       { explanation := "同时限定其他公民的自由和权利，不扩及前组利益。" }
-                | PART "的", { explanation := "修饰后接的并列短语。", value := .term exerciseLimits.lawful }
-              | NOUN as personalTargets  -- AI 层级原文：名词短语｜自由和权利
+                | PART "的" .case, { explanation := "修饰后接的并列短语。", value := .term exerciseLimits.lawful }
+                , { description := "两项共同限定。", adjunctDistribution := .distributive }
+              | NOUN  -- AI 层级原文：名词短语｜自由和权利
                 | NOUN "自由" =>
                     use_term exerciseLimits.freedomTerm as otherFreedom =>
                       { explanation := "他人的自由，独立于本次行使的对象。" }
                 | CCONJ "和",
-                  { explanation := "两类对象各自核对合法性。", value := .term exerciseLimits.personalTargets }
-                | NOUN "权利" =>
+                  { explanation := "两类对象各自核对合法性。" }
+                | NOUN "权利" .conj =>
                     use_term exerciseLimits.rightTerm as otherRight =>
                       { explanation := "他人的权利亦受合法限定。" }
-      , { formalization := fun node =>
-          model restriction :=
-            (scopedRule (exerciseLimits.ban, exerciseLimits.harm, exerciseLimits.holders, exerciseLimits.personalTargets)
-              (fun (actor, kind, exercised) => FactStatus.and actor (FactStatus.and (FactStatus.ofBool (exerciseLimits.kinds.contains kind)) exercised))) =>
-          model limitAt :=
-            (fun (event actor kind other : ObjectId) (scope : FactStatus)
-                (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                (action : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                (valid : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                (damage : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              (fun ((_, act, interests, personal) : NKind × ObjectId × List ObjectId × List ObjectId)
-                   (due : FactStatus) =>
-                (due, Observation.forMembers due interests (fun owner => (owner, (owner, interest)))
-                  (damage event actor kind act),
-                  Observation.forMembers due personal (fun target => (target, target))
-                    (fun target => (FactStatus.ofBool (distinct actor other)).and
-                      ((identity event other country otherCitizen).and
-                        ((valid event other lawful target).and (damage event actor kind act other target))))))
-                restriction.effect (restriction.activeStatus (scope,
-                  Observation.inOccurrence (event, actor) (country, citizen) identity, kind,
-                  Observation.inOccurrence (event, actor) (exercise, kind) action))) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.ExerciseLimits
+
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«051-ExerciseLimits»
@@ -144,7 +124,12 @@ private def sentences := article51.reviewProjection.sentences
 open exerciseLimits
 private def national51 := CnLawNational.N.Constitution.S001.i_118.rules
 #guard national51.map (·.quote) == (sentences.map (·.source.quotation)).eraseDups
-#guard national51.map (·.kind) == [exerciseLimits.model.expected.restriction.effect.1]
+#guard national51.map (·.kind) == [NKind.prohibition] && restriction.modality? == some .prohibition
+#guard (exerciseLimits.syntax.normativeFrameFor? ``exerciseLimits.restriction).any (fun norm =>
+  norm.positions.map (·.modality.value) == [.prohibition] &&
+  norm.temporalPremises.all (fun p => p.source.declaration == ``exerciseLimits.eventTime &&
+    p.contents.map (·.predicate) == [some exercise]))
+
 #guard sentences.all fun row =>
   let parts := row.tree.subtrees.map fun n => n.children.map (String.join ∘ Tree.tokens)
   parts.contains ["中华人民共和国公民","在行使自由和权利的时候","，",
@@ -165,15 +150,69 @@ private def statuses51 : List FactStatus := [.established,.negated,.undetermined
 private def owners51 : List ObjectId :=
   [⟨GeneralPrinciple.stateNature.subject.key⟩, RetirementAndSupport.protectRetiredLife.society, collective]
 private def types51 := [freedom, OverseasChinese.protectOverseas.right]
-#guard holders == owners51 && holders.eraseDups.length == 3
-#guard kinds == types51 && personalTargets == types51 && freedom != entitlement
+#guard (restriction.argumentAt? .obj).any (fun arg =>
+  arg.nominalFrames.any (fun f => f.head == interest &&
+    (f.directQualifications.filter (·.role == .nmod)).map (·.modifier.value) == owners51))
+#guard owners51.eraseDups.length == 3
+#guard exerciseFrame.membersAt? .obj == some types51 && freedom != entitlement
+#guard (restriction.argumentAt? .obj).any (fun arg => arg.nominalFrames.map (·.head) == interest :: types51 &&
+  arg.nominalFrames.all (fun f => if f.head == interest then true else
+    f.directQualifications.map (fun e => (e.role,e.modifier.value)) == [(.amod,lawful),(.nmod,otherCitizen)] &&
+    f.meanings.any (fun m => m.role == .det && m.governed.value == otherCitizen &&
+      m.modifier.meaning == some (.referentConstraint (.distinctFromDependency .nsubj)))))
+
 #guard citizen == PrivateProperty.protectListedOwnership.citizen && otherCitizen == citizen
 #guard interest == OverseasChinese.protectOverseas.interest && lawful == OverseasChinese.protectOverseas.lawful
 private def citizen51 (e person org category : ObjectId) :=
   known51 (e == event51 && [actor51,victim51].contains person &&
     org == GeneralPrinciple.stateNature.subject && category == citizen)
+-- Actual source geometry supplies every selected legal role; these are
+-- case adapters for the original independent evidence assertions only.
+private def nativeLimitAt (event actor kind other : ObjectId) (scope : FactStatus)
+    (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
+    (action : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
+    (valid : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
+    (damage : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :
+    FactStatus × List (ObjectId × FactStatus) × List (ObjectId × FactStatus) :=
+  let facts : ScopedQualifiedMemberCase :=
+    { scope := scope
+      holder := ⟨actor,fun _ _ => .undetermined,fun p h c => identity event p c h⟩
+      temporal := some ⟨.dependency .obj,kind,fun _ frame member =>
+        match frame.predicate,member.value with
+        | some step,some item => action event actor step item
+        | _,_ => .undetermined⟩
+      memberRole := .obj
+      qualifierRole := .nmod
+      referent := fun edge => if edge.modifier.value == otherCitizen then some other else some edge.modifier.value
+      identity := fun governor edge actual =>
+        if edge.modifier.value != otherCitizen then FactStatus.ofBool (actual == edge.modifier.value)
+        else
+          match governor.argumentAt? .nsubj with
+          | some subject =>
+            match subject.nominalFrames with
+            | [holder] =>
+              match holder.modifierAt? .nmod with
+              | some nation => identity event actual nation.value edge.modifier.value
+              | none => .undetermined
+            | _ => .undetermined
+          | none => .undetermined
+      qualification := fun edge q actual => valid event actual q.modifier.value edge.governed.value
+      reference := fun _ => none
+      observe := fun _ frame edge actual =>
+        match frame.predicate with
+        | some act => damage event actor kind act actual edge.governed.value
+        | none => .undetermined }
+  match restriction.query.evaluate facts with
+  | .error _ => (.undetermined,[],[])
+  | .ok (due, reports) =>
+    let publicCases := reports.filterMap fun r =>
+      if r.edge.governed.value == interest then some (r.edge.modifier.value,r.status) else none
+    let personalCases := reports.filterMap fun r =>
+      if r.edge.governed.value != interest then some (r.edge.governed.value,r.status) else none
+    (due,publicCases,personalCases)
+
 private def query51 (kind other owner target : ObjectId) (exercised valid injury : FactStatus) :=
-  limitAt event51 actor51 kind other .established citizen51
+  nativeLimitAt event51 actor51 kind other .established citizen51
     (fun e p step item => if e == event51 && p == actor51 && step == exercise && item == kind
       then exercised else .undetermined)
     (fun e p criterion item => if e == event51 && p == victim51 && criterion == lawful && item == target
@@ -196,25 +235,25 @@ private def query51 (kind other owner target : ObjectId) (exercised valid injury
 #guard (query51 freedom actor51 actor51 entitlement .established .established .established).2.2.all
   (·.2 == .negated)
 #guard (query51 interest victim51 state interest .established .established .established).1 == .negated
-#guard (limitAt event51 actor51 freedom victim51 .established (fun _ _ _ _ => .negated)
+#guard (nativeLimitAt event51 actor51 freedom victim51 .established (fun _ _ _ _ => .negated)
   (fun _ _ _ _ => .established) (fun _ _ _ _ => .established)
   (fun _ _ _ _ _ _ => .established)).1 == .negated
 
 -- 对应的是权利存在、另一个人、另一次行使或另一类行使的事实，均不能拼入本案。
-#guard (limitAt event51 actor51 entitlement victim51 .established citizen51
+#guard (nativeLimitAt event51 actor51 entitlement victim51 .established citizen51
   (fun _ _ step _ => known51 (step == entitlement)) (fun _ _ _ _ => .established)
   (fun _ _ _ _ _ _ => .established)).1 == .undetermined
 #guard [(missing51,actor51,freedom),(event51,missing51,freedom),(event51,actor51,entitlement)].all
   fun key =>
-    let (due, pubHits, personalHits) := limitAt event51 actor51 freedom victim51 .established citizen51
+    let (due, pubHits, personalHits) := nativeLimitAt event51 actor51 freedom victim51 .established citizen51
       (fun _ _ _ _ => .established) (fun _ _ _ _ => .established)
       (fun e p item _ _ _ => known51 ((e,p,item) == key))
     due == .established && (pubHits ++ personalHits).all (·.2 == .undetermined)
-#guard (limitAt event51 missing51 freedom victim51 .established citizen51
+#guard (nativeLimitAt event51 missing51 freedom victim51 .established citizen51
   (fun _ _ _ _ => .established) (fun _ _ _ _ => .established)
   (fun _ _ _ _ _ _ => .established)).1 == .undetermined
 #guard (query51 freedom missing51 state interest .established .undetermined .established).1 == .established
-#guard (limitAt event51 actor51 freedom missing51 .established citizen51
+#guard (nativeLimitAt event51 actor51 freedom missing51 .established citizen51
   (fun _ _ _ _ => .established) (fun _ _ _ _ => .established)
   (fun _ _ _ _ _ _ => .established)).2.2.all (·.2 == .undetermined)
 CNLAW-END-TESTS -/

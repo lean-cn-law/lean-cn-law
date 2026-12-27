@@ -36,11 +36,4 @@ inductive NormativeTrigger where
   | authorizedExercise (consequence : NKind)
   deriving DecidableEq, Repr, Inhabited
 
-/-- An explicitly interpreted nominal that reifies conduct expressed by its
-own predicative attachment. The grammatical attachment alone does not
-distinguish event content from an ordinary restrictive qualification. -/
-inductive PredicativeNominalContent where
-  | conduct
-  deriving DecidableEq, Repr, Inhabited
-
 end CnLaw

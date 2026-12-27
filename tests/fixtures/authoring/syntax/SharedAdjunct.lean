@@ -38,6 +38,30 @@ private def sentence := verb [adjunct "分项" .distributive, comma, adjunct "�
   [⟨[0], [1, 0], .distributive⟩, ⟨[0], [1, 2], .distributive⟩]
 #guard (compile sentence).tokens == ["分项", "，", "共同", "，", "甲", "，", "乙", "，", "丙"]
 
+-- A shared modifier may govern the same actual coordination through
+-- intervening unambiguous projections with additional local modifiers.
+private def deeplyShared := verb [adjunct "outer" .distributive,
+  verb [adjunct "inner" .distributive, verb [coordinated]]]
+#guard (compile deeplyShared).sharedAdjunctAttachments ==
+  [⟨[0], [1, 1, 0, 0], .distributive⟩, ⟨[0], [1, 1, 0, 2], .distributive⟩,
+   ⟨[0], [1, 1, 0, 4], .distributive⟩, ⟨[1, 0], [1, 1, 0, 0], .distributive⟩,
+   ⟨[1, 0], [1, 1, 0, 2], .distributive⟩, ⟨[1, 0], [1, 1, 0, 4], .distributive⟩]
+-- A root-bound consumer must get precisely the root edges, never
+-- descendants' same-shaped sibling sources.
+#guard [sentence, deeplyShared, verb [sentence, deeplyShared]].all fun original =>
+  let tree := compile original
+  tree.localSharedAdjunctAttachments ==
+    tree.sharedAdjunctAttachments.filter (fun edge => edge.source.length == 1)
+#guard (compile deeplyShared).localSharedAdjunctAttachments ==
+  [⟨[0], [1, 1, 0, 0], .distributive⟩, ⟨[0], [1, 1, 0, 2], .distributive⟩,
+   ⟨[0], [1, 1, 0, 4], .distributive⟩]
+#guard (compile (verb [adjunct "collective" .collective, verb [verb [coordinated]]])).sharedAdjunctAttachments ==
+  [⟨[0], [1, 0, 0], .collective⟩]
+#guard (compile (verb [adjunct "outer" .distributive, verb [first, coordinated]])).sharedAdjunctAttachments.isEmpty
+#guard (compile (verb [adjunct "outer" .distributive, verb [coordinated.withDependency .xcomp]])).sharedAdjunctAttachments.isEmpty
+#guard (compile (verb [adjunct "outer" .distributive,
+  verb [ClauseTree.nativeClause (Component := ReviewTypeBinding) .projection [coordinated]]])).sharedAdjunctAttachments.isEmpty
+
 private def twoOccurrences :=
   ClauseTree.nativePhrase .NOUN .projection [sentence, comma, sentence]
 #guard (compile twoOccurrences).sharedAdjunctAttachments.map (fun e => (e.source, e.target)) ==

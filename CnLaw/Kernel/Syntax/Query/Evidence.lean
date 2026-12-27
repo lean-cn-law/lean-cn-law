@@ -429,7 +429,9 @@ private def ClauseTree.distributeNominalModifiers?
     Option (List SourceNominalMember) := do
   if indices.isEmpty then return heads
   let view ← current.layout.tree? (current.components.map (·.text))
-  let graph := view.sharedAdjunctAttachments
+  -- The consumer owns an immediate modifier of this root. Descendant
+  -- sources cannot match a singleton source path.
+  let graph := view.localSharedAdjunctAttachments
   let mut result := heads
   for index in indices do
     let some (child, facets) := children[index]? | none
@@ -1024,7 +1026,7 @@ private def ClauseTree.qualifiedMemberObjects (tree : ClauseTree Component)
     let conditions := part.positionedSubtrees.filterMap fun (path, node) =>
       if node.value.cat.conditionInput.isSome then some path.toList else none
     if conditions.isEmpty then throw .missingOperand
-    let edges := view.sharedAdjunctAttachments
+    let edges := view.localSharedAdjunctAttachments
     unless conditions.all (fun path => positions.all (fun target =>
       edges.any (fun edge => edge.distribution == .distributive && edge.target == [index, target] &&
         edge.source.length == 1 && edge.source == path.take 1))) do throw .invalidScope

@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Reference.Terminology
+import CnLaw.Kernel.Syntax.Reference.PredicativeReference
 import CnLaw.Kernel.Normative.Effect
 import CnLaw.Kernel.Quantitative.QuantityCriteria
 import Linglib.Semantics.ArgumentStructure.EntailmentProfile.ThetaRole
@@ -58,6 +59,7 @@ inductive SourceAtomicMeaning where
   | enumerationExtent (value : CnLaw.Interpretation.EnumerationExtent)
   | appositionReading (value : CnLaw.Interpretation.AppositionReading)
   | predicativeContent (value : CnLaw.PredicativeNominalContent)
+  | referentConstraint (value : ReferentConstraint)
   deriving BEq
 
 /-- A relational norm can carry its actual quantifier without erasing its
@@ -356,6 +358,9 @@ instance : SourceAtomicValue CnLaw.Interpretation.AppositionReading where
 
 instance : SourceAtomicValue CnLaw.PredicativeNominalContent where
   meaning := .predicativeContent
+
+instance : SourceAtomicValue ReferentConstraint where
+  meaning := .referentConstraint
 
 /-- Register the actual typed model of a word or phrase at that exact
 occurrence. Multiple models do not overwrite one another. -/

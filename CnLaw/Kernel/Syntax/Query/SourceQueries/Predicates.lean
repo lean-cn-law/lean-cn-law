@@ -499,10 +499,16 @@ structure SourceNominalPredication where
   predicate : SourcePredicateFrame
   deriving BEq
 
+structure SourceTemporalNominalPremise where
+  source : SourceBinding CnLaw.PredicativeNominalContent
+  contents : List SourcePredicateFrame
+  deriving BEq
+
 structure SourceNormativeFrame where
   governing : SourcePredicateFrame
   positions : List SourceNormativePosition
   qualifyingPredications : List SourceNominalPredication
+  temporalPremises : List SourceTemporalNominalPremise := []
   deriving BEq
 
 /-- Read marked predicative qualifications of actual core nominal
@@ -527,9 +533,10 @@ private def ClauseTree.qualifyingPredications? (tree : ClauseTree Component)
   return qualifications
 
 private def ClauseTree.normativeQualifications? (tree : ClauseTree Component)
-    (frame : SourcePredicateFrame) (positions : List SourceNormativePosition) :
+    (frame : SourcePredicateFrame) (positions : List SourceNormativePosition)
+    (premises : List SourceTemporalNominalPremise := []) :
     Option (List SourceNominalPredication) := do
-  let contents := positions.flatMap (·.contents)
+  let contents := positions.flatMap (·.contents) ++ premises.flatMap (·.contents)
   let frames := (frame :: contents).eraseDups
   let qualifications ← frames.mapM (fun predicate =>
     tree.qualifyingPredications? predicate (contents.map (·.source)))
@@ -545,6 +552,24 @@ private def ClauseTree.nominalContentPredicates? (tree : ClauseTree Component)
   guard (!paths.isEmpty)
   let contents ← paths.mapM (fun path => tree.predicateExtentFrames? path false)
   return contents.flatten
+
+/-- Read temporal content from the same actual nominal geometry as
+normative conduct. A marked event-time nominal must be an actual
+oblique or adverbial dependent; a relative qualifier alone is not a
+temporal premise. -/
+def ClauseTree.temporalNominalPremises? (tree : ClauseTree Component)
+    (frame : SourcePredicateFrame) : Option (List SourceTemporalNominalPremise) := do
+  let mut premises := []
+  for argument in frame.arguments do
+    for member in argument.bindings do
+      if member.meaning == some (.predicativeContent .duringEvent) then
+        guard ([UD.DepRel.obl, .advmod].contains argument.role)
+        let actual ← member.projectMeaning? fun meaning => match meaning with
+          | .predicativeContent value => some value
+          | _ => none
+        let contents ← tree.nominalContentPredicates? argument member
+        premises := premises ++ [⟨actual, contents⟩]
+  return premises
 
 /-- Only an independent typed ascription on the governing head can turn
 mentioned nominal modalities into an asserted normative position. Read
@@ -575,8 +600,9 @@ def ClauseTree.normativeAscriptionFor? (tree : ClauseTree Component) (key : Lean
     Option SourceNormativeFrame := do
   let frame ← tree.predicateFrameFor? key
   let positions ← tree.ascribedPositions? frame
-  let qualifiers ← tree.normativeQualifications? frame positions
-  return ⟨frame, positions, qualifiers⟩
+  let premises ← tree.temporalNominalPremises? frame
+  let qualifiers ← tree.normativeQualifications? frame positions premises
+  return ⟨frame, positions, qualifiers, premises⟩
 
 /-- Derive the normative content from one already resolved governing
 predicate. Explicitly interpreted eventive nominals can realize the
@@ -606,8 +632,9 @@ def ClauseTree.normativeFrameFrom? (tree : ClauseTree Component)
           let contents ← members.mapM (tree.nominalContentPredicates? argument)
           pure contents.flatten
       pure [⟨modality, contents⟩]
-  let qualifiers ← tree.normativeQualifications? frame positions
-  return ⟨frame, positions, qualifiers⟩
+  let premises ← tree.temporalNominalPremises? frame
+  let qualifiers ← tree.normativeQualifications? frame positions premises
+  return ⟨frame, positions, qualifiers, premises⟩
 
 /-- Resolve the actual source occurrence exactly once. -/
 def ClauseTree.normativeFrameFor? (tree : ClauseTree Component) (key : Lean.Name) :
@@ -634,6 +661,7 @@ def SourceQuery.validatedNormativeFrame
     Except ConditionError (FactStatus × SourceNormativeFrame) := do
   let some frame := query.tree.normativeFrameFor? query.name | throw .invalidScope
   unless frame == query.value.effect do throw .incompatibleEffects
+  unless frame.temporalPremises.isEmpty do throw .invalidScope
   let conclusion ← query.tree.queryRule query.model query.field scope facts (agreement := none)
   return (conclusion.status, frame)
 
@@ -743,7 +771,7 @@ def ClauseTree.qualifiedNominalAt (tree : ClauseTree Component) (key : Lean.Name
   let frame := localFrame.rebase parentPath
   return (object, ← tree.qualifiedNominalFacets? frame)
 
-private def QualifiedNominalEvidence.observeQualified (facts : QualifiedNominalEvidence)
+def QualifiedNominalEvidence.observeQualified (facts : QualifiedNominalEvidence)
     (object : ObjectId) (modifiers : List ObjectId) : FactStatus :=
   if modifiers.isEmpty then facts.unqualified facts.participant object
   else FactStatus.all (modifiers.map (facts.qualified facts.participant object))
@@ -826,7 +854,7 @@ private def SourceQuery.validatedPredicateFrames (query : SourceQuery Component 
   unless frames == query.value do throw .invalidScope
   return frames
 
-private def SourceQuery.validatedPredicateFrame (query : SourceQuery Component SourcePredicateFrame) :
+def SourceQuery.validatedPredicateFrame (query : SourceQuery Component SourcePredicateFrame) :
     Except ConditionError SourcePredicateFrame := do
   unless query.tree.matchesReading query.reading do throw .invalidScope
   let some frame := query.tree.predicateFrameFor? (sourceNode query.name) | throw .invalidScope
@@ -838,7 +866,7 @@ nominal subject, with no independent source conditions. If a selected
 predicate owns or inherits marked conditions, use the generated
 rule's condition plan instead of treating their absence from this
 contract as established. -/
-private def ClauseTree.unconditionedNativeHolder? (tree : ClauseTree Component)
+def ClauseTree.unconditionedNativeHolder? (tree : ClauseTree Component)
     (frame : SourcePredicateFrame) : Option (ObjectId × List ObjectId) := do
   -- A supporting conditional clause may lie outside the member's own
   -- constituent. Never bypass it through the unconditioned native contract.
@@ -867,6 +895,7 @@ instance : SourceQueryEvaluation SourcePredicateFrame (NormativeMemberCase Quali
     let actual ← query.validatedPredicateFrame
     let some (holder, modifiers) := query.tree.unconditionedNativeHolder? actual | throw .invalidScope
     let some frame := query.tree.normativeFrameFrom? actual | throw .invalidScope
+    unless frame.temporalPremises.isEmpty do throw .invalidScope
     return (facts.scope.and (facts.facts.observeQualified holder modifiers), ← facts.reports frame)
 
 instance : SourceQueryEvaluation (List SourcePredicateFrame) PredicateMemberCase

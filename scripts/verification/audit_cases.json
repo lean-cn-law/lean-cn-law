@@ -49,6 +49,7 @@
     {"file": "tests/fixtures/authoring/syntax/NativeNominalConditions.lean", "tag": "native-nominal-conditions", "replay": false},
     {"file": "tests/fixtures/authoring/syntax/NativeNominalGroups.lean", "tag": "native-nominal-groups", "replay": false},
     {"file": "tests/fixtures/authoring/syntax/NativeNominalConduct.lean", "tag": "native-nominal-conduct", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeTemporalQualifiedCases.lean", "tag": "native-temporal-qualified-cases", "replay": false},
     {"file": "tests/fixtures/authoring/syntax/RetainedConditions.lean", "tag": "retained-conditions", "replay": false},
     {"file": "tests/fixtures/authoring/syntax/SharedAdjunct.lean", "tag": "shared-adjunct", "replay": false},
     {"file": "tests/fixtures/authoring/terms/AuthoritativeTerminology.lean", "tag": "authoritative-terminology", "replay": false},
