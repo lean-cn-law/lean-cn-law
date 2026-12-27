@@ -11,35 +11,35 @@
     }
   },
   "summary": {
-    "total_deduplicated": 956,
+    "total_deduplicated": 957,
     "confirmed_total": 16,
     "confirmed_by_taxonomy": {
       "legislativeDefect": 4,
       "interpretiveGap": 7,
       "constructiveLeave": 5
     },
-    "candidate_to_review_total": 940,
-    "candidate_with_lean_proof": 730,
+    "candidate_to_review_total": 941,
+    "candidate_with_lean_proof": 731,
     "candidate_doctrinal_only": 210,
-    "total_with_lean_proof": 746,
+    "total_with_lean_proof": 747,
     "review_progress_pct": 1.67,
     "raw_channel_counts": {
       "core_deep_audit": 22,
       "national_semantic_300": 393,
       "national_z3_300": 36,
       "national_static_300": 137,
-      "deep_semantics_exposed": 278,
+      "deep_semantics_exposed": 279,
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
-    "raw_total_before_dedup": 1041,
+    "raw_total_before_dedup": 1042,
     "deduplicated_merged_count": 85,
     "channel_dedup_presence": {
       "core_deep_audit": 22,
       "national_semantic_300": 393,
       "national_z3_300": 32,
       "national_static_300": 134,
-      "deep_semantics_exposed": 272,
+      "deep_semantics_exposed": 273,
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
@@ -49,8 +49,8 @@
     "admin_regs_z3_proved_raw": 95,
     "ji_static_proved_raw": 71,
     "ji_static_mechanical_raw": 9,
-    "deep_semantics_exposed_scanned": 278,
-    "deep_semantics_exposed_new_unique": 240
+    "deep_semantics_exposed_scanned": 279,
+    "deep_semantics_exposed_new_unique": 241
   },
   "by_department": [
     {
@@ -107,10 +107,10 @@
       "slug": "economic",
       "issue_number": 445,
       "issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
-      "total": 196,
+      "total": 197,
       "confirmed": 2,
-      "candidate_to_review": 194,
-      "candidate_with_lean_proof": 149,
+      "candidate_to_review": 195,
+      "candidate_with_lean_proof": 150,
       "candidate_doctrinal_only": 45
     },
     {
@@ -21719,6 +21719,51 @@
       "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
       "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E7%95%9C%E7%89%A7%E6%B3%95%E3%80%8B%E7%AC%AC16%E6%9D%A1%E3%80%81%E7%AC%AC24%E6%9D%A1%E3%80%81%E7%AC%AC31%E6%9D%A1%E3%80%81%E7%AC%AC32%E6%9D%A1%20%28134d2534e76e%29",
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Findings/NationalAudit/Economic.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:7afc5c734646",
+      "primary_id": "7afc5c734646",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "畜牧法",
+      "articles": [
+        65
+      ],
+      "citation_zh": "《畜牧法》第65条",
+      "department": "经济法",
+      "department_en": "Economic Law",
+      "topic_class": "obligation_or_ambiguity_gap",
+      "topic_label_zh": "权利义务、解释口径或救济空白",
+      "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
+      "priority": "high",
+      "title_zh": "限定在农村个人自宰自食的生猪上，例外指代改变定点结论",
+      "summary_zh": "限定在农村个人自宰自食的生猪上，例外指代改变定点结论。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "skeptic_reason_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean",
+      "lean_files": [
+        "CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.exception_disagreement"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "7afc5c734646"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E7%95%9C%E7%89%A7%E6%B3%95%E3%80%8B%E7%AC%AC65%E6%9D%A1%20%287afc5c734646%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean"
     },
     {
       "id": "national_semantic_300:123443418d23",

@@ -21101,7 +21101,7 @@ liability for maritime claims. The article texts used here come from the pinned 
 compared with the [official revised text published by the National People's Congress](http://www.npc.gov.cn/npc/c2/c30834/202510/t20251028_449061.html)
 (2025-10-28); the enactment date and revising session were checked against the Presidential Order.
 
-[Lean model](../CnLaw/Semantics/CivilCommercial/Maritime/Limitation.lean), module and namespace
+[Lean model](../../CnLaw/Semantics/CivilCommercial/Maritime/Limitation.lean), module and namespace
 `CnLaw.Semantics.Maritime.Limitation`. Only the computable relations listed below are
 tested. Unverified external facts stay unresolved, and a negative finding covers only the route tested.
 
@@ -41484,6 +41484,28 @@ Ad classification, institution, valid approval, publication, content comparison,
 
 ---
 
+## Does designation of a traditional Chinese medicine provider guarantee reimbursement for its preparations?
+
+Module `CnLaw.Semantics.Administrative.TraditionalChineseMedicine.Insurance`, namespace `CnLaw.Semantics.TCM.Insurance`.
+
+Designation alone does not establish that a preparation falls within the payment scope of the basic medical insurance fund. A duty to include it also leaves payment for an individual prescription unresolved.
+
+The [Traditional Chinese Medicine Law of the People’s Republic of China](mapping/administrative/<https:/www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_6955e10a898d449b8b8adb3b0f25f25d.html>) (cn_04_063) was adopted on 2016-12-25 and took effect on 2017-07-01 under Article 63. The [list of laws in force on 2026-08-28](mapping/administrative/<https:/www.samr.gov.cn/fgs/sjdt/art/2026/art_93a4fbac2ce14ab6baab60b0cd452ef4.html>) lists the 2016 enactment. Both paragraphs use the corresponding pinned text.
+
+| Provision | Test | Theorems |
+| --- | --- | --- |
+| 49(1) | Under national rules, relevant local government departments at county level or above must include eligible traditional Chinese medicine institutions in the list of designated providers for basic medical insurance. They must include eligible Chinese medicine diagnostic and treatment services, decoction pieces, Chinese patent medicines and institutional Chinese medicine preparations in the scope of payment by the basic medical insurance fund. Eligibility alone does not establish actual inclusion. The two eligibility clauses in the extracted record apply separately. | `destination`, `inclusion_yes`, `inclusion_no` |
+| 49(1) | For one department a single unfulfilled inclusion duty suffices. Excluding omissions requires performance or exclusion of the duty for every object and scope. | `omission_yes`, `omission_no`, `designation_alone` |
+| 53(1) | Check failures outside the batch under this law too. The provision covers TCM and other relevant government departments at county level or above, with the central level included in this reading because Article 53 omits the local qualifier in Article 49. Either the same-level government or a relevant department of a higher government can order correction. Serious cases additionally entail discipline under law for directly responsible supervisors and other directly responsible persons. | `failure_yes`, `failure_no`, `basis_yes`, `basis_no`, `slices_omitted` |
+
+To reproduce `designation_alone`, take a competent county department that completed designation but did not include a preparation. Set eligibility under national rules to confirmed, excluded or unresolved. The omission follows the same three outcomes. In `slices_omitted`, add a proven failure to include eligible decoction pieces. There is now a basis for a relevant higher government department to order correction even with other records pending. Discipline of a confirmed directly responsible supervisor still depends on seriousness.
+
+The object category and department under review are given. Missing or conflicting evidence of competence, eligibility, performance, seriousness or a particular role remains unresolved. A failed necessary condition defeats its route. An independent proven omission suffices for failure. If it is unclear whether performance was due, do not infer an omission. An empty batch excludes only omissions within that batch. The model supplies no eligibility criteria, disciplinary scale, remedy deadlines or individual payment decisions.
+
+With a proven failure of another statutory duty and the department’s level unresolved, the basis for its own government to order correction remains unresolved. An authority known to fall outside both categories is excluded even in a serious case. A higher government department must actually exist and have the relevant role. Assess seriousness and direct responsibility for the same failure.
+
+---
+
 ## Traditional Chinese medicine practice, medicines and transmission
 
 The [Traditional Chinese Medicine Law of the People’s Republic of China](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_6955e10a898d449b8b8adb3b0f25f25d.html) was adopted on 2016-12-25 and took effect on 2017-07-01. The [list of laws in force on 2026-08-28](https://www.samr.gov.cn/fgs/sjdt/art/2026/art_93a4fbac2ce14ab6baab60b0cd452ef4.html) lists the 2016 enactment. All 7 articles matched the fixed mirror paragraph by paragraph against the State Administration for Market Regulation webpage.
@@ -42023,6 +42045,35 @@ For Article 50(1), the host’s on-post agreement and appropriate pay remain cov
 Article 58 gives no uniform percentage. Compliance with the payroll standard for appropriation and use requires external findings. The frontline share uses total employee education funds on the same accounting basis and integer cross multiplication. Competence, program qualifications, assessment, employment barriers and applicable intermediary rules also require evidence. Missing facts do not establish a statutory defect.
 
 For expert review under Article 29 of the Higher Education Law see `HigherEducation.Establishment`. Termination and liquidation under the Private Education Promotion Law (`PrivateEducation.SchoolClosure`) and national examination liability under the Education Law (`Education.Examinations`) remain separate.
+
+---
+
+[Vocational Education Law of the People's Republic of China](https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/202304/t20230428_3083946.html), Articles 55 and 60, revised 2022-04-20 and effective 2022-05-01 under Article 69. `cn_04_029`
+
+Module `CnLaw.Semantics.Administrative.VocationalEducation.Funding`, namespace `CnLaw.Semantics.Administrative.VocationalEducation.Funding`
+
+Suppose a private vocational school is due 10,000 fen under the applicable standard. Its sponsor pays 9,999 fen on time and offsets one fen of tuition against the per-student appropriation. Part of a designated gift is withheld and its actual use remains unknown. The shortfall, offset and withholding can each be identified while the Article 60 use question remains open. The amounts are illustrative.
+
+| Provision | Test | Theorems |
+|---|---|---|
+| [Art. 55(1)](../../CnLaw/Semantics/Administrative/VocationalEducation/Funding.lean#L100) | `budget` checks whether governments at all levels allocate funds in line with powers and spending responsibilities, taking account of scale, training costs and quality, alongside budget performance management and efficiency. | `budget_met_iff`, `budget_fails_iff` |
+| [Art. 55(2)](../../CnLaw/Semantics/Administrative/VocationalEducation/Funding.lean#L112) | `standards` accepts either provincial standard, per student or operating expenses, including both. | `standards_met_iff`, `standards_fail_iff` |
+| [Art. 55(2)](../../CnLaw/Semantics/Administrative/VocationalEducation/Funding.lean#L120) | `allocation` checks actual payment against the applicable amount in fen, timeliness and continuing improvements. The amount remains open if the amount due is unknown or if a positive amount is due and payment is unknown. A zero threshold is met even if payment is unknown. A confirmed delay or failure to keep improving conditions defeats compliance. | `allocation_met_iff`, `allocation_fails_iff`, `missing_payment`, `missing_standard` |
+| [Art. 55(2)](../../CnLaw/Semantics/Administrative/VocationalEducation/Funding.lean#L148) | `offset` checks whether tuition fees or income from social services have been used to offset per-student appropriations. A book offset cannot cure a one-fen shortfall. | `offset_banned_iff`, `offset_excluded_iff`, `one_fen_short` |
+| [Art. 55(3)](../../CnLaw/Semantics/Administrative/VocationalEducation/Funding.lean#L169) | `privateFunding` checks actual use of a same-level per-student reference and multiple funding channels. With only an operating standard and several channels, the result turns on evidence of another qualifying reference actually used. If this is unresolved, so is the result. | `private_met_iff`, `private_fails_iff`, `operating_only` |
+| [Art. 55(4)](../../CnLaw/Semantics/Administrative/VocationalEducation/Funding.lean#L188) | `protection` flags diversion or withholding by any organization or person of earmarked fiscal funds or designated donations for vocational education. | `protection_breached_iff`, `protection_excluded_iff` |
+| [Art. 60(1)](../../CnLaw/Semantics/Administrative/VocationalEducation/Funding.lean#L202) | `encouragement` covers educational donations by enterprises, public institutions, social organizations and individual citizens, and aid or donations from overseas organizations and individuals. Giving remains voluntary. | `encouragement_in_iff`, `encouragement_out_iff` |
+| [Art. 60(1)](../../CnLaw/Semantics/Administrative/VocationalEducation/Funding.lean#L212) | `useGap` flags a problem only when aid or a donation under this provision has been provided and it is established that the funds were not used for vocational education. If the funds were provided but their use is unknown, the result remains unresolved. | `use_gap_iff`, `use_gap_excluded_iff` |
+| [Art. 60(1)](../../CnLaw/Semantics/Administrative/VocationalEducation/Funding.lean#L228) | Read with Art. 55(4). Withholding a designated gift can be established while its use remains unresolved. Aid outside both protected categories still requires a use check. Either confirmed problem triggers an alert. Both must be ruled out to exclude it. | `withheld_gift`, `aid_outside_earmarks`, `either_gap_iff`, `both_excluded_iff` |
+
+The first three checks and private fundraising report satisfaction. Offset, protection and use checks report specific problems. An excluded problem gives no general clearance. The provincial choice follows the example in `vocEd_art55_public_only_standard_leaves_private_reference_empty`. Verify any other reference independently. Applicable rates, dates, qualifying sources, channel classification and factual findings are external. No priority between standards, sanctions or remedies is inferred.
+
+Reproduce from the repository root after building dependencies.
+
+```sh
+python3 -B scripts/normverify_scaffold.py inspect --law-id cn_04_029 --articles 55 60
+lake env lean CnLaw/Semantics/Administrative/VocationalEducation/Funding.lean
+```
 
 ---
 
@@ -45857,6 +45908,59 @@ These checks do not decide individual permit validity, sanctions or legislative 
 
 ---
 
+## When does slaughter require designation, and when must a business close?
+
+[Animal Husbandry Law of the People's Republic of China, official Chinese text](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_a0ccfd3dfa904c05833fbf9733c0f62d.html) (`cn_05_037`, revised 2022-10-30, effective 2023-03-01 under Article 94). The module and namespace are `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl`.
+
+A previously qualified business slaughtering animals other than pigs lacks compliant vehicles. The local agriculture and rural affairs authority at county level or above discovers the defect and orders suspension and correction by day 20. All other conditions hold. Continued failure on day 20 is within time. On day 21 it triggers closure even without a local designation regime. If that regime is uncertain, revocation remains unresolved. Timely correction removes the continuing defect.
+
+Article 65(1) applies the rural exception to the whole paragraph in `required true`. [Article 2(2) of the Regulations on Pig Slaughter (State Council Order No. 742)](https://www.mee.gov.cn/zcwj/gwywj/202107/t20210722_849583.shtml), revised on 2021-06-25 and effective from 2021-08-01, expressly exempts rural individuals slaughtering pigs themselves for personal consumption. The narrower `required false` isolates the preceding sentence for comparison only. Its pig result cannot support enforcement or referral. Article 30 of the Regulations has separate rules for designated pig slaughter plants.
+
+Consider a non-pig species covered by a provincial designation rule. A rural individual slaughters the animal without designation. Under both readings, personal consumption excludes referral, confirmed absence of personal consumption triggers it, and uncertain use leaves it unresolved.
+
+If species is uncertain, the local input covers all possible non-pig species and stays open if their rules differ. Planning under paragraph 2 cannot establish local designation. Article 89 refers to other laws and regulations without setting a fine. Article 90 concerns continuing failure in one proceeding. A review alone cannot establish uninterrupted failure. A new failure after correction needs separate review. Supply the legally effective deadline. Actual revocation requires checking the certificate and issuer. Other procedures and remedies are outside this model.
+
+| Article | Boundary | Theorem |
+| --- | --- | --- |
+| [Art. 65](../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L48) | Under the broad exception, the pig or local rule must apply and at least one exemption element must fail. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.required_iff` |
+| [Art. 65](../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L57) | Under the whole-paragraph reading, designation is unnecessary for an unregulated non-pig species or when all four exemption elements hold. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.required_negated_iff` |
+| [Art. 65](../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L65) | The sentence-only comparison returns a duty for pigs or when local designation applies and an exemption element fails. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.adjacent_required_iff` |
+| [Art. 65](../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L73) | The comparison excludes the duty only for confirmed non-pigs with no applicable local regime or with all four exemption elements met. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.adjacent_negated_iff` |
+| [Art. 65](../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L82) | A rural individual slaughtering a pig for personal consumption separates the two readings. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.exception_disagreement` |
+| [Art. 65](../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L117) | Paragraph 2 covers four principles, local circumstances, adoption and implementation. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.planning_iff` |
+| [Art. 65](../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L126) | A confirmed failure on any principle, relevant circumstance, adoption or implementation rules out compliance. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.planning_negated_iff` |
+| [Art. 67](../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L162) | All five items must hold, including water capacity and quality, equipment and vehicles, both staff categories and all required documents. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.meets_iff` |
+| [Art. 67](../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L170) | One confirmed defect suffices. Missing evidence alone does not. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.deficiency_iff` |
+| [Art. 89](../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L193) | Referral requires both a designation requirement and confirmed absence of designation. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.referral_iff` |
+| [Art. 89](../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L197) | Referral remains open when the duty is unresolved and designation unconfirmed, or when a required designation is uncertain. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.referral_pending` |
+| [Art. 89](../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L205) | For confirmed non-pigs both readings agree on the Article 65 duty and Article 89 referral, including unresolved outcomes. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.nonpig_agreement` |
+| [Art. 90](../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L252) | Prior qualification, discovery by the competent authority and initial failure trigger suspension and time-limited correction. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.rectify_iff` |
+| [Art. 90](../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L258) | No prior qualification, no discovery by the competent authority, or confirmed initial compliance excludes this correction trigger. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.rectify_negated_iff` |
+| [Art. 90](../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L264) | The review day must fall strictly after a known deadline. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.overdue_iff` |
+| [Art. 90](../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L270) | Review on or before a known deadline establishes that the period has not expired. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.overdue_negated_iff` |
+| [Art. 90](../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L276) | Every last day is included. The next day is late. A missing deadline leaves timing open. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.last_day_boundary` |
+| [Art. 90](../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L281) | Closure requires an actual correction order and continued failure after expiry in the same proceeding. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.closure_iff` |
+| [Art. 90](../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L288) | A failed correction trigger, no order, review within time or confirmed compliance at review rules out closure in this proceeding. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.closure_negated_iff` |
+| [Art. 90](../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L295) | If the other elements hold, an unknown deadline leaves closure unresolved. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.missing_deadline` |
+| [Art. 90](../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L302) | Holding continuing failure fixed, closure changes from negative on the last day to positive the next day. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.closure_boundary` |
+| [Art. 90](../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L311) | Closure under a designation regime also triggers revocation by the issuing authority. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.revocation_iff` |
+| [Art. 90](../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L317) | Revocation is ruled out if closure is excluded or the species is confirmed to be non-pig and outside local designation. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.revocation_negated_iff` |
+| [Art. 65](../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L324) | The public entry orders the activity and enterprise regime. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.designation_expected` |
+| [Art. 90](../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L328) | The public entry orders correction, expiry, closure and revocation. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.enforcement_expected` |
+| [Art. 65](../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L332) | The comparison, planning, conditions and referral entries bind their judgments. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.other_expected` |
+| [Art. 90](../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L338) | Closure and exclusion of revocation are characterized by case facts. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.enforcement_public_conditions` |
+| [Art. 90](../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L354) | Primary and supporting provisions are fixed in order. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.rule_sources` |
+
+Reproduce the review with the following commands. The Article 67 projection keeps the introductory text and restores each item number. Only the quotation comparison joins printed lines.
+
+```sh
+python3 -B scripts/normverify_scaffold.py inspect --law-id cn_05_037 --articles 65 67 89 90
+lake build CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl
+python3 -B scripts/normverify_fast.py --module CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl
+```
+
+---
+
 ## When sale documentation fails, a marking ban is excluded or a transport check lacks a basis
 
 [Official text in Chinese](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_a0ccfd3dfa904c05833fbf9733c0f62d.html) · version effective 2023-03-01 · `cn_05_037`
@@ -46580,6 +46684,18 @@ The model checks only treaty-route availability; conflict with domestic law, sco
 
 ---
 
+Module `CnLaw.Semantics.Economic.ECommerce.NoticeGoodFaith` models points 2 and 5 of the [Supreme People's Court Reply on Several Legal Issues in Online Intellectual Property Infringement Disputes](https://www.court.gov.cn/fabu/xiangqing/254921.html), Judicial Interpretation No. 9 of 2020, adopted August 24, signed September 12 and effective September 14, 2020. The court webpage was published September 13. The model uses the original edition; later amendments, repeal and case-specific temporal application require further checking. Point 6 distinguishes finality when the reply was **issued**, with a separate rule for retrials; this module does not decide temporal applicability.
+
+Point 2 requires timely forwarding of a lawfully issued notice received by a network service provider or e-commerce platform and necessary measures based on preliminary evidence and service type. Outputs distinguish the forwarding duty, its performance, the duty to take measures, and the entry to judicial discretion where measures were not lawfully taken and the right holder claims joint liability for enlarged harm. “May support according to law” does not predict support; infringement, increased harm and causation still require legal assessment. Necessity is assessed externally, including evidence and service type. Failure to forward does not by itself establish failure to take measures. Applying receipt of a lawful notice as the common condition for the liability entry is a same-notice modeling assumption requiring legal review.
+
+Point 5 separately requires an objectively inaccurate notice, a litigation claim of good faith, a request for exemption, proof, and verification by the court. When established, the output means the court must support that specific right holder's request. A negated output excludes only this modeled ground; undetermined is not negated. Error does not establish malice, and failure of this exemption does not prove malice or doubled damages. The existing `PlatformIP` model of the E-Commerce Law remains separate.
+
+The five combined outputs are the forwarding duty, forwarding performance, measures duty, discretionary liability-claim entry, and support of the exemption request. `combined_established` and `combined_negated` characterize every output universally; `combined_undetermined` and three-valued exhaustiveness characterize pending outcomes. `forwarding_independent` fixes the measures and exemption components when forwarding alone changes. Inputs refer to the same notice but facts and evidence must be established externally.
+
+The source identity `.pending "spc_network_ip_reply_2020_9"` is an unregistered custom key with the full official title and the August 24, 2020 edition. `ordinary 2/5` encodes the two numbered points and `paragraph "1"` their single-paragraph positions; neither represents a national-law article registration or a literal article number in the reply. No national-law coverage or NormVerify completion is claimed. `exact_source_texts`, `source_locations`, and `source_mismatch` fix source text and location; they do not replace legal review or later registration.
+
+---
+
 ## Five package tour rules under the Tourism Law
 
 The model applies the second amendment of the Tourism Law of the People's Republic of China, dated October 26, 2018. Establish the applicable edition and the contract and party classifications in Article 111(3), (4) and (6) first. Article 35 covers travel agencies organizing and receiving tourists more broadly. This model checks package tours. Economic Law statute 45 in the national corpus supplies the structural and normative anchors. [Official SAMR text](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_55b4bbc9a30547a9912e7ed61ffa7e20.html) · [Lean model and examples](../../CnLaw/Semantics/Economic/Tourism/PackageTourContract.lean)
@@ -46768,6 +46884,36 @@ Check each activity separately. For a composite operation, check all applicable 
 - Distances use integer centimetres from each relevant reference point without rounding. The protective zones include their outer limits under the tested reading. At 5 m the model varies inclusion independently. Both checks apply to the canal only when both endpoints count. Neither applies when both exclude the endpoint. This sensitivity test establishes no conflict between permission and prohibition. Article 35 treats the two zones as protecting lines and facilities separately. Article 58 lists tunnels in item 2, so their distances cannot stand in for item 1 measurements.
 - If both starts and both approvals are demonstrably simultaneous, neither ordering rule identifies a later party. Deference and additional cost allocation remain unresolved. Insufficient time precision is separately unknown. Negotiations, mutual assistance and the joint steps in paragraph 3 can still be checked. Article 45 addresses only the additional costs of reservation or advance construction. The model keeps cost categories separate and takes the verified notice interval externally without computing calendar dates or inferring approval.
 - The Beijing government text and the pinned mirror agree across the nine provisions apart from half-width and full-width parentheses around item numbers. The [Jiayuguan government copy](https://www.jyg.gov.cn/yjj/zwxxgk/zc/zcfg/art/2025/art_07f7019657bd4be281a8d6ab8ab72997.html) uses Arabic numerals for the corresponding distances and days in Articles 32, 33, 35 and 37, with the same values. Quotations follow Beijing, recording item numbers separately. The [National Energy Administration response on safety plan approval](https://zfxxgk.nea.gov.cn/auto86/201812/t20181206_3401.htm) provides context for negotiations. Searches of administrative regulations, departmental rules and judicial interpretations did not identify authority resolving the endpoint or double tie. No statutory defect is asserted.
+
+---
+
+## Who pays for additional pipeline protection at mines and hydraulic works?
+
+A pipeline crosses a mining area. The mine operator takes a required precaution but fails to provide another agreed safeguard. That failure causes a geological disaster that makes relocation necessary. The pipeline operator bears the added prevention cost and the mine operator bears the added relocation cost. An unrelated disaster breaks the second chain.
+
+[Pipeline Protection Law of the People’s Republic of China, full Chinese text](https://www.bjhr.gov.cn/zt/xzzfxxgs/ztqzfbm/bjhrcsglw/cgwzfyj/202606/t20260630_4739471.html), Articles 46 and 47. [Promulgation](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=1598) records adoption on 25 June 2010. Article 61 sets 1 October 2010 as the effective date. The [NPC catalogue](https://www.npc.gov.cn/c2/c30834/202603/P020260316580245162685.pdf#page=20) lists the 2010 enactment. A search through 26 December 2026 found no subsequent amendment to these provisions. All four paragraphs match `corpus/national/cn_05_043` at mirror revision 8cfb75cf.
+
+Module `CnLaw.Semantics.Economic.PipelineProtection.ProtectionCosts`, namespace `CnLaw.Semantics.Economic.PipelineProtection.ProtectionCosts`.
+
+| Provision | Decision | Theorems |
+| --- | --- | --- |
+| 46(1) | When a pipeline construction project crosses a mining area, the pipeline operator must consult the mine operator to agree on a pipeline safety plan. If pipeline safety requirements call for the mine operator to build protective facilities in advance or take other protective measures, the pipeline operator must bear the resulting additional costs. | `plan_status`, `prevention_status` |
+| 46(2) | If the mine operator’s failure to take agreed protective measures causes a geological disaster that in turn makes it necessary to alter or relocate the pipeline or take other measures to protect it, the mine operator must bear the resulting additional costs. Disaster types remain open. No separate consultation record is required as input. | `response_status`, `mining_costs_distinct` |
+| 47(1) | When building flood control, diversion or similar works may affect pipeline protection, the party carrying out the project must notify the pipeline operator in advance and take care to protect completed downstream pipeline hydraulic safeguards. | `precautions_status`, `strict_notice`, `omission_status`, `notice_edges` |
+| 47(2) | If construction affects those safeguards’ function and thereby requires new works, alteration or expansion, the project owner bears the additional cost even after complying with both precautions. | `works_status`, `expansion_despite_care` |
+| 46 (also uses 47(2)) | For each evidence status, list all matching costs borne by the pipeline operator, mine operator and project owner. Exclude planning and precautionary duties. | `cost_assignment` |
+
+The combined query is registered once under Article 46. Query `costs.expected m h .established` for confirmed items and payers or use `.undetermined` for open items. If an impact on function is ruled out, omitted notice alone cannot shift costs under Article 47(2).
+
+In `Mining`, `failedAgreement` means failure to take agreed protective measures. Inconclusive evidence on performance leaves this fact open. `causedDisaster` links that failure to the disaster. Each of `requiresRebuild`, `requiresMove` and `requiresOther` links the disaster to the corresponding need.
+
+Enter mining and hydraulic facts separately for the same covered project. Leave conflicting or missing evidence unresolved. Subtract the start time of the relevant hydraulic work from the notice time in exact common units. This reading of advance notice requires a negative difference. Confirmed simultaneity fails. Same-day records without a known order give `.unresolved`. The reference event is an interpretive choice. No minimum day count is assumed. Agreement terms, care, causation and necessity require external findings. The model leaves valuation, duplicate claims and other liabilities open.
+
+### Reproduce the preflight for four paragraphs and five records
+
+```sh
+python3 -B scripts/normverify_scaffold.py diagnose --law-id cn_05_043 --articles 46 47 --file CnLaw/Semantics/Economic/PipelineProtection/ProtectionCosts.lean
+```
 
 ---
 
@@ -47111,7 +47257,7 @@ For any marked and actual counts, `within_iff` covers the single-package result 
 
 Module `CnLaw.Semantics.Economic.Price.Conduct`, namespace `CnLaw.Semantics.PriceConduct`
 
-[Formal model](../CnLaw/Semantics/Economic/Price/Conduct.lean)
+[Formal model](../../CnLaw/Semantics/Economic/Price/Conduct.lean)
 
 This topic covers Articles 14, 18, 23, 30, 31, 39, 40 and 41 of the Price Law of the PRC (in force 1 May 1998, `cn_05_030`), separating four questions: what conduct is prohibited, when the government may set a price, what measures are available during a surge, and how far a sanction may go. All 57 public theorems compile against the Lean 4.36.0 kernel; money is an integer number of yuan and multipliers are exact `Nat` relations. Quotations, enumerations and models are bound with `@[legal_source]`, `@[legal_auxiliary]` and `@[legal_model]` respectively. Article 42 (price marking) is modelled in `FixedFines.Economic` and is not repeated here.
 
@@ -59499,7 +59645,7 @@ Transition cases, corrections, fines and detention, general evidence under Artic
 
 ## Doubled interest for delayed performance (CPL Art. 264; SPC Interpretation 法释〔2014〕8号)
 
-Corresponding semantic module: [`DoubledEnforcementInterest.lean`](../CnLaw/Semantics/Procedural/CivilProcedure/DoubledEnforcementInterest.lean) (module `CnLaw.Semantics.Procedural.CivilProcedure.DoubledEnforcementInterest`, namespace `CnLaw.Semantics.DoubledEnforcementInterest`).
+Corresponding semantic module: [`DoubledEnforcementInterest.lean`](../../CnLaw/Semantics/Procedural/CivilProcedure/DoubledEnforcementInterest.lean) (module `CnLaw.Semantics.Procedural.CivilProcedure.DoubledEnforcementInterest`, namespace `CnLaw.Semantics.DoubledEnforcementInterest`).
 
 Source: SPC full text of [法释〔2014〕8号](https://www.court.gov.cn/zixun/xiangqing/6628.html) (effective 2014-08-01), Arts. 1, 2, 3, 4 and 7 checked verbatim; Civil Procedure Law (2023 amendment, effective 2024-01-01) Art. 264. The pinned national skeleton registers this duty as `cn_09_003#art264`, kept distinct from the former Art. 253 numbering. This topic is a positive verification of the current rule, asserting no defect, and complements `Contracts/Payment.lean`, which explicitly excludes execution-stage doubled interest. Amounts are whole fen: the doubled part is scaled by 40000 (daily rate 万分之一点七五 = 7/40000), general interest by 1000000; their sum is normalized to fen × 1000000, with the doubled part multiplied by the factor 25. No rounding rule is introduced.
 

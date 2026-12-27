@@ -919,7 +919,9 @@ def _match_balanced_backward(masked: str, end: int, floor: int) -> int | None:
         ch = masked[pos]
         if ch in open_map:
             stack.append(open_map[ch])
-        elif ch == stack[-1]:
+        elif ch in open_map.values():
+            if ch != stack[-1]:
+                return None
             stack.pop()
         pos -= 1
     return pos + 1 if not stack else None
@@ -942,7 +944,7 @@ def _parse_dotted_expr_backward(masked: str, dot_pos: int, floor: int) -> int | 
         return None
     # A suffix such as .2.1.not belongs to the adjacent receiver. A space
     # (including a masked comment) leaves a shorthand like .negated separate.
-    if token.startswith(".") and pos > floor and masked[pos - 1] == ")":
+    if token.startswith(".") and pos > floor and masked[pos - 1] in ")}⟩":
         return _match_balanced_backward(masked, pos, floor)
     return pos
 

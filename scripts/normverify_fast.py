@@ -829,13 +829,6 @@ def complete_source_rows_for_articles(
     return result
 
 
-def _render_chunked_list(items: list[str], chunk_size: int = 64) -> str:
-    if not items:
-        return "[]"
-    chunks = ["[" + ",\n".join(items[i:i + chunk_size]) + "]" for i in range(0, len(items), chunk_size)]
-    return "(List.flatten [" + ",\n".join(chunks) + "])"
-
-
 def _is_candidate_org_term(token: str) -> bool:
     s = token.strip()
     if len(s) < 2:
@@ -1639,6 +1632,7 @@ def render_combined_fast_driver(
     structures_lean: str,
     complete_sources_lean: str,
     registered_catalog_lean: str,
+    complete_source_defs: str = "",
     article_filters: set[tuple[int | str, int]] | None = None,
     source_root: str = ".",
 ) -> str:
@@ -1652,6 +1646,9 @@ def render_combined_fast_driver(
     ]))
     lines = [f"import {build_norm_verify.module_import(m)}" for m in unique_imports]
     lines.extend(["", "open Lean CnLaw CnLaw.LawSource CnLaw.LegalModel", ""])
+
+    if complete_source_defs:
+        lines.extend([complete_source_defs, ""])
 
     snap_entries: list[str] = []
     for idx, src in enumerate(selected_sources):
@@ -2171,7 +2168,10 @@ def run_fast_verification(
     selected_sources = verified_selected_sources
 
     structures_lean = "[" + ", ".join(structure_values) + "]"
-    complete_sources_lean = _render_chunked_list(complete_rows)
+    # Inline list chunks still share one code-generation stack inside #eval.
+    complete_defs, complete_sources_lean = check_semantics_conformance.render_chunked_complete_sources(
+        complete_rows
+    )
     registered_catalog_lean = check_semantics_conformance.registered_law_catalog_inputs(root=root)
 
     eval_modules = [norm_mod, *scope["co_owners"]]
@@ -2247,6 +2247,7 @@ def run_fast_verification(
         selected_sources=selected_sources,
         structures_lean=structures_lean,
         complete_sources_lean=complete_sources_lean,
+        complete_source_defs=complete_defs,
         registered_catalog_lean=registered_catalog_lean,
         article_filters=article_filters,
     )

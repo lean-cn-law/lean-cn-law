@@ -39348,6 +39348,28 @@ python scripts/semantic_coverage.py --law-id cn_04_040
 
 ---
 
+## 中医医疗机构已定点，院内中药制剂就能报销吗？
+
+模块 `CnLaw.Semantics.Administrative.TraditionalChineseMedicine.Insurance`，命名空间 `CnLaw.Semantics.TCM.Insurance`。
+
+仅凭机构定点不能推出制剂已纳入基金支付范围。即便应当纳入，也还不能据此判断某张处方能否报销。
+
+[《中华人民共和国中医药法》](mapping/administrative/<https:/www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_6955e10a898d449b8b8adb3b0f25f25d.html>)（cn_04_063）2016-12-25 通过，依第63条自 2017-07-01 施行。[截至 2026-08-28 的现行有效法律目录](mapping/administrative/<https:/www.samr.gov.cn/fgs/sjdt/art/2026/art_93a4fbac2ce14ab6baab60b0cd452ef4.html>)列为 2016 年通过。以下两款按固定语料同版全文建模。
+
+| 条款 | 判断方法 | 定理 |
+| --- | --- | --- |
+| 第49条第1款 | 县级以上地方人民政府有关部门应当按照国家规定，把符合条件的中医医疗机构纳入基本医保定点范围，把符合条件的中医诊疗项目、中药饮片、中成药和医疗机构中药制剂纳入基本医保基金支付范围。符合条件不能证明已经纳入。抽取记录中两组资格条件分别适用。 | `destination`、`inclusion_yes`、`inclusion_no` |
+| 第49条第1款 | 同一部门只要有一件应纳而未履行，本批即有遗漏。每件每个范围都排除义务或证实履行，才能排除本批遗漏。 | `omission_yes`、`omission_no`、`designation_alone` |
+| 第53条第1款 | 判断县级以上人民政府中医药主管部门及其他有关部门是否失职时，审查者还要核实该部门在本批事项之外是否有未履行本法规定职责的情形。与第49条相比，第53条未限定“地方”，模型据此将中央层级纳入审查。本级政府或上级政府有关部门可分别作为责令改正机关。情节严重另对直接负责的主管人员和其他直接责任人员依法处分。 | `failure_yes`、`failure_no`、`basis_yes`、`basis_no`、`slices_omitted` |
+
+复现时在模块中查找 `designation_alone`。设县级主管部门已办妥机构定点，未履行相应制剂纳入事项。依国家规定将制剂资格依次设为成立、排除、待核，本批遗漏也依次成立、排除、待核。再按 `slices_omitted` 加入一件确定应纳而未纳的饮片，即使其他材料未齐，已能确认上级政府有关部门责令改正的依据。对已确认直接负责的主管人员，情节是否严重仍决定处分依据。
+
+对象类别和被查部门身份按已查明场景给定。权限、资格、履行、情节和具体身份缺证或冲突时取未定。已排除的必要条件可否定该路径，独立充分的遗漏可确定失职。尚不能判断是否已到履行节点时不能直接认定遗漏。空批次仅排除批内遗漏。模型不设资格标准、处分幅度或救济期限，不裁定具体报销请求。
+
+若其他本法职责已确认未履行，部门层级仍待核，本级政府责令改正的依据也待核。已确认不属两类机关的，即使情节严重也不能据本条责令改正。上级政府有关部门须实际存在且身份相符。情节严重与人员直接责任须针对同一失职事项核实。
+
+---
+
 ## 中医执业、用药手续与学术传承
 
 [《中华人民共和国中医药法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_6955e10a898d449b8b8adb3b0f25f25d.html)于 2016-12-25 通过，2017-07-01 施行。[截至 2026-08-28 的现行有效法律目录](https://www.samr.gov.cn/fgs/sjdt/art/2026/art_93a4fbac2ce14ab6baab60b0cd452ef4.html)列为 2016 年通过版本。逐款核对市场监管总局网页与固定镜像，所选 7 条正文一致。
@@ -39896,6 +39918,35 @@ python scripts/check_semantics_conformance.py --base origin/main
 第58条未写统一百分比。工资总额口径的计提、使用是否达标由外部核定。一线职工占比按同口径职工教育经费总额作分母，用整数交叉相乘。学校审批权限、专业条件、考核、就业妨碍和中介违规依据也须另核。证据不足不据此认定法律缺陷。
 
 《高等教育法》第29条的专家评议仍查 `HigherEducation.Establishment`。本专题不处理《民办教育促进法》的终止清算（`PrivateEducation.SchoolClosure`）或《教育法》的国家教育考试责任（`Education.Examinations`）。
+
+---
+
+[《中华人民共和国职业教育法》](https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/202304/t20230428_3083946.html)第55、60条，2022-04-20 修订，依第69条自 2022-05-01 施行。 `cn_04_029`
+
+模块 `CnLaw.Semantics.Administrative.VocationalEducation.Funding`，命名空间 `CnLaw.Semantics.Administrative.VocationalEducation.Funding`
+
+假设一所民办职业学校按已核定标准应获拨款 10000 分，举办者按时实拨 9999 分，又用学费冲抵生均拨款 1 分。学校收到的指定捐赠另被克扣，实际用途待查。此时拨付不足、冲抵和克扣均可分别识别，第60条用途问题仍待核。该数额仅供复现。
+
+| 条款 | 核验口径 | 定理 |
+|---|---|---|
+| [第55条第1款](../CnLaw/Semantics/Administrative/VocationalEducation/Funding.lean#L100) | `budget` 核查各级政府是否按事权和支出责任相适应的原则，结合规模、培养成本、办学质量等落实经费，并加强预算绩效管理、提高资金使用效益。 | `budget_met_iff`、`budget_fails_iff` |
+| [第55条第2款](../CnLaw/Semantics/Administrative/VocationalEducation/Funding.lean#L112) | `standards` 省级政府制定生均、公用任一标准即可，两者可并存。 | `standards_met_iff`、`standards_fail_iff` |
+| [第55条第2款](../CnLaw/Semantics/Administrative/VocationalEducation/Funding.lean#L120) | `allocation` 按适用标准比较实拨与应拨（分），还要按时并持续改善条件。应拨未知，或应拨为正而实拨未知，金额待核。应拨为零，即使实拨未知也满足金额下限。已确认逾期或未持续改善条件，任一项都足以判定未满足。 | `allocation_met_iff`、`allocation_fails_iff`、`missing_payment`、`missing_standard` |
+| [第55条第2款](../CnLaw/Semantics/Administrative/VocationalEducation/Funding.lean#L148) | `offset` 另查是否以学费或社会服务收入冲抵生均拨款。实拨少一分即不足，账面冲抵不能补足。 | `offset_banned_iff`、`offset_excluded_iff`、`one_fen_short` |
+| [第55条第3款](../CnLaw/Semantics/Administrative/VocationalEducation/Funding.lean#L169) | `privateFunding` 民办举办者须参照同层次生均标准并多渠道筹资。仅有公用标准且已多渠道筹资时，结论仍取决于是否另有适格参照并已采用。此项待核时，筹资结论也待核。 | `private_met_iff`、`private_fails_iff`、`operating_only` |
+| [第55条第4款](../CnLaw/Semantics/Administrative/VocationalEducation/Funding.lean#L188) | `protection` 任何组织或个人对财政专项或社会捐赠指定的职业教育经费挪用、克扣，任一行为即可触发。 | `protection_breached_iff`、`protection_excluded_iff` |
+| [第60条第1款](../CnLaw/Semantics/Administrative/VocationalEducation/Funding.lean#L202) | `encouragement` 分别核对企业、事业单位、社会组织及公民个人捐资助学，境外组织和个人资助捐赠。鼓励不产生捐资义务。 | `encouragement_in_iff`、`encouragement_out_iff` |
+| [第60条第1款](../CnLaw/Semantics/Administrative/VocationalEducation/Funding.lean#L212) | `useGap` 本条资助或捐赠已提供且未用于职业教育才肯定用途问题。 | `use_gap_iff`、`use_gap_excluded_iff` |
+| [第60条第1款](../CnLaw/Semantics/Administrative/VocationalEducation/Funding.lean#L228) | 合看第55条第4款。指定捐赠被克扣，用途待查仍可提示。即使排除两类专项、指定经费，已提供的资助也须核用途。两项问题任一查实即可提示，均被排除才排除合并提示。 | `withheld_gift`、`aid_outside_earmarks`、`either_gap_iff`、`both_excluded_iff` |
+
+预算、标准、拨付和民办筹资输出是否满足，冲抵、保护和用途输出是否查出具体问题。单项排除不能证明全面合规。省级选择承接 `vocEd_art55_public_only_standard_leaves_private_reference_empty` 的例子，其他参照来源另核。标准适用、数额、期限、来源资格、渠道划分和事实认定由外部提供。两条未据以推导标准优先次序、处罚或救济。
+
+依赖就绪后在仓库根目录复现。
+
+```sh
+python3 -B scripts/normverify_scaffold.py inspect --law-id cn_04_029 --articles 55 60
+lake env lean CnLaw/Semantics/Administrative/VocationalEducation/Funding.lean
+```
 
 ---
 
@@ -43756,6 +43807,59 @@ lake env lean CnLaw/Semantics/Economic/HainanFreeTradePort/Rulemaking.lean
 
 ---
 
+## 农村自宰是否须定点，屠宰企业何时被责令关闭
+
+[《中华人民共和国畜牧法》全文](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_a0ccfd3dfa904c05833fbf9733c0f62d.html)（`cn_05_037`，2022-10-30 修订，第94条规定自 2023-03-01 施行）。模块和命名空间均为 `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl`。
+
+设一非猪屠宰企业原具条件，县级以上地方人民政府农业农村主管部门发现运载工具不合规，已责令停业整顿并限期整改。设有效末日为日序20，其他条件均满足。第20日仍欠缺运载工具时尚未逾期，第21日仍欠缺则进入关闭分支。当地没有实行该类定点管理时，关闭仍成立。当地制度未查明时，吊证分支待定。若已补正，第90条的逾期仍不达标要件不成立。
+
+第65条第1款的全款读法（`required true`）把农村地区个人自宰自食例外也用于生猪。[《生猪屠宰管理条例》第2条第2款](https://www.mee.gov.cn/zcwj/gwywj/202107/t20210722_849583.shtml)（国务院令第742号，2021-06-25 第四次修订，2021-08-01 施行）明确排除了这种情形。仅将例外用于紧邻非猪句的 `required false` 只作文句对照，不能据此对生猪转致处罚。条例第30条对生猪定点屠宰厂（场）另有规定，本模型未将其并入畜牧法第90条。
+
+例如，省级办法已对某种非猪畜禽实行定点，农村地区个人未经定点自行屠宰。两种读法下，确认自食均不转致，确认非自食均转致，自食未查明则均待核。
+
+未知种类时，地方规则输入须反映所有可能非猪种类，结果不一致则待定。第65条第2款规划履行不能代替地方定点办法。第89条仅转致，未推算罚种或金额。第90条限同一企业同次整改的持续缺陷，单凭复查时点不能确定期间一直未补正。补正后新发违法另核。输入有效末日，不自设天数。实际吊证还需核实证书与发证机关，处罚程序和救济另查。
+
+| 法条与证明 | 判断边界 | 定理 |
+| --- | --- | --- |
+| [第65条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L48) | 全款读法下，生猪或适用地方定点办法，且例外至少一项被否定，才确定须定点。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.required_iff` |
+| [第65条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L57) | 全款读法下，确认非猪且无适用制度，或农村、个人、自宰、自食四项均成立，即不须定点。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.required_negated_iff` |
+| [第65条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L65) | 句法对照有两种肯定情形，一是生猪，二是地方已实行定点且例外至少一项不成立。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.adjacent_required_iff` |
+| [第65条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L73) | 句法对照仅对确认非猪的情形排除义务，还须确认当地未实行定点或例外四项齐备。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.adjacent_negated_iff` |
+| [第65条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L82) | 农村个人自宰自食生猪，两种例外读法结论相反。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.exception_disagreement` |
+| [第65条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L117) | 第2款的四原则、实际情况、制定与组织实施须一并核实。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.planning_iff` |
+| [第65条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L126) | 一项原则、应考虑的实际情况、制定或组织实施明确未落实即可否定履行。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.planning_negated_iff` |
+| [第67条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L162) | 五项齐备，含适应规模的供水、合规水质、设备与运载工具、两类人员及全部法定证明。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.meets_iff` |
+| [第67条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L170) | 一个子条件明确不合即可否定齐备，缺证本身不足。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.deficiency_iff` |
+| [第89条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L193) | 须定点且确定未经定点，才转致其他法律法规。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.referral_iff` |
+| [第89条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L197) | 定点义务待定且未确认获定点，或义务明确而定点事实待定，结论待定。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.referral_pending` |
+| [第89条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L205) | 已知非猪时，两种读法下第65条定点义务与第89条转致结果逐一相同，包括待核。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.nonpig_agreement` |
+| [第90条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L252) | 原具条件、法定机关发现、初查不合格共同触发停业整顿和限期整改。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.rectify_iff` |
+| [第90条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L258) | 确认原不具条件、法定机关未发现或初查合格，均排除本条的整改触发。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.rectify_negated_iff` |
+| [第90条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L264) | 复查日严格晚于已知有效末日才成立逾期。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.overdue_iff` |
+| [第90条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L270) | 已知末日且复查日不晚于末日，才确定未逾期。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.overdue_negated_iff` |
+| [第90条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L276) | 任意末日均含当日，次日逾期，缺失末日则待定。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.last_day_boundary` |
+| [第90条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L281) | 已责令整改、逾期仍不合格才在整改分支上触发关闭。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.closure_iff` |
+| [第90条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L288) | 整改条件不成立、未下令、尚未逾期或复查合格，任一明确即可排除本次关闭。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.closure_negated_iff` |
+| [第90条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L295) | 其余关闭要件成立，末日不明则关闭待定。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.missing_deadline` |
+| [第90条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L302) | 同案仍不合格，末日不能以逾期关闭，次日满足。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.closure_boundary` |
+| [第90条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L311) | 关闭且实行定点管理时，另由发证机关依法吊销定点屠宰证书。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.revocation_iff` |
+| [第90条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L317) | 关闭条件明确不成立，或确认非猪且无适用定点制度，即排除本条吊证。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.revocation_negated_iff` |
+| [第65条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L324) | 公开入口按单次定点与企业制度排列。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.designation_expected` |
+| [第90条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L328) | 公开入口按整改、逾期、关闭与吊证排列。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.enforcement_expected` |
+| [第65条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L332) | 句法对照、规划、条件和转致入口绑定各自判断。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.other_expected` |
+| [第90条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L338) | 关闭成立及吊证否定由案件事实刻画。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.enforcement_public_conditions` |
+| [第90条](../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L354) | 主引和附引按条款及顺序固定。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.rule_sources` |
+
+可用以下命令复核。第67条保留引句和各项，逐项补回项号解码，只在引文对照时合行。
+
+```sh
+python3 -B scripts/normverify_scaffold.py inspect --law-id cn_05_037 --articles 65 67 89 90
+lake build CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl
+python3 -B scripts/normverify_fast.py --module CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl
+```
+
+---
+
 ## 畜牧法中销售附证、标识禁令与运输检查的否定条件
 
 [《中华人民共和国畜牧法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_a0ccfd3dfa904c05833fbf9733c0f62d.html)（2023-03-01 起施行的版本，`cn_05_037`）
@@ -44483,6 +44587,18 @@ python3 -B scripts/normverify_scaffold.py diagnose --law-id cn_05_005 --articles
 
 ---
 
+模块 `CnLaw.Semantics.Economic.ECommerce.NoticeGoodFaith`。依据[最高人民法院《关于涉网络知识产权侵权纠纷几个法律适用问题的批复》](https://www.court.gov.cn/fabu/xiangqing/254921.html)，法释〔2020〕9号，2020年8月24日审判委员会第1810次会议通过，2020年9月12日署名公布，9月14日起施行；法院网页发布时间为9月13日。使用公布初版，后续修改、废止及案件适用须另核，不能由本地检索无结果推定全部现行。第六点按批复**作出时**是否终审区分适用，再审情形须按其原文另核，模型不自动判断时际适用。
+
+第二点要求网络服务提供者、电子商务平台经营者收到权利人依法发出的通知后及时转送，并根据侵权初步证据和服务类型采取必要措施。模型分别输出转送义务、转送履行、措施义务以及未依法采取措施且权利人提出扩大损害连带责任主张时的裁量入口；后者为“可以依法予以支持”，不等于判决支持，侵权、损害扩大、因果关系等仍须依法查明。必要性由外部结合证据和服务类型判断；未及时转送不自动等于未采取必要措施。此入口以收到依法通知为共同条件，是将第二点前后句放在同一通知语境的建模假设，需要法学复核。
+
+第五点要求权利人通知客观不符、在诉讼中主张善意并请求免责、能够举证证明、法院依法审查属实；模型分别输入这些事实，成立时输出法院应支持该特定请求。输出为否定只表示本规则条件不成立，不代表其他依据不能支持；待核不等于否定。客观错误不推定恶意，未获善意免责也不证明恶意或加倍赔偿成立。既有 `PlatformIP` 的电子商务法措施及恶意加倍模型独立保留，不能把其结果等同本司法解释。
+
+组合的五项输出依次为转送义务、转送履行、措施义务、连带责任请求裁量入口及免责请求支持；全称定理 `combined_established`、`combined_negated` 给出每项成立与否定的完整要件，`combined_undetermined` 配合三值穷尽刻画待核，`forwarding_independent` 固定变更转送事实不改变措施与免责分量。事实输入指向同一通知，但事实关系及个案证据由外部认定。
+
+来源身份 `.pending "spc_network_ip_reply_2020_9"` 是本解释尚待登记的自定义键，使用准确全名与2020-08-24通过版本；`ordinary 2/5` 仅编码正文第二、五点，`paragraph "1"` 是单段位置编码，不是全国法条号或司法解释原文中的“第2条”。本专题没有声称全国法条覆盖或 NormVerify 核验。`exact_source_texts`、`source_locations`、`source_mismatch` 固定原文和位置；这不代替法学复核及后续登记。
+
+---
+
 ## 《旅游法》包价旅游合同的五组规则
 
 适用《中华人民共和国旅游法》2018 年 10 月 26 日第二次修正本。先按第 111 条第（三）、（四）、（六）项核定合同与主体，并核定个案适用的法律版本。第 35 条本身涵盖旅行社组织、接待旅游者的活动，本专题取包价旅游子域。全国库经济法第 45 号的结构与规范层已有上述条款，本模块补充可执行核验。[市场监管总局全文](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_55b4bbc9a30547a9912e7ed61ffa7e20.html) · [Lean 模型与算例](../CnLaw/Semantics/Economic/Tourism/PackageTourContract.lean)
@@ -44671,6 +44787,36 @@ python3 -B scripts/normverify_scaffold.py diagnose --law-id cn_05_005 --articles
 - 以整数厘米计各自基准的距离，不舍入。按保护范围包括外缘理解各上限，另对5米单独比较两条的含界与不含界读法。两端都计入才会在该修渠场景重叠，两端都排除则两项都不触发。这是对读法的检验，未认定许可与禁止冲突。第35条的两处地域按分别保护线路和设施理解。隧道属第58条第2项，不能直接拿隧道距离代替第1项设施距离。
 - 开工和批准均确证同时，两项排序原则不能指定后方，服从和增费分配待定。时间精度不足另作未知。双方协商、提供便利及第3款共同手续仍可独立核对。第45条只处理预留或预建增费，不合并不同费用。通知提前量由外部按适用口径核定，未计算日历或推定批准。
 - 已对照北京市政府全文与固定镜像，项号括号分别为半角和全角，九条正文一致。[嘉峪关市政府转载本](https://www.jyg.gov.cn/yjj/zwxxgk/zc/zcfg/art/2025/art_07f7019657bd4be281a8d6ab8ab72997.html)第32、33、35、37条相关距离和日数用阿拉伯数字，数值相同。引文采用北京文本，印刷项号单独定位。[国家能源局关于保护方案审批的答复](https://zfxxgk.nea.gov.cn/auto86/201812/t20181206_3401.htm)供核对协商程序。检索行政法规、部门规章及司法解释时未找到直接裁定上述端点或双重同时问题的依据，暂不认定法律缺陷。
+
+---
+
+## 矿区和水工工程中，谁承担管道防护增加的费用？
+
+管道穿过开采区，矿企按要求采取预防措施。后来矿企未按约落实其他防护，导致地灾，管道因此需要搬迁。两笔新增费用可以同时成立。管道企业承担前一笔，矿企承担后一笔。若地灾与未依约防护无关，仅凭发生地灾不能将搬迁增费归给矿企。
+
+[《中华人民共和国石油天然气管道保护法》全文](https://www.bjhr.gov.cn/zt/xzzfxxgs/ztqzfbm/bjhrcsglw/cgwzfyj/202606/t20260630_4739471.html)第46、47条，按[公布文本](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=1598)于2010-06-25通过，依第61条自2010-10-01施行。[全国人大现行有效法律目录](https://www.npc.gov.cn/c2/c30834/202603/P020260316580245162685.pdf#page=20)列为2010年通过。核对至2026-12-26，未检得后续修改这两条的决定。四款与固定语料 `corpus/national/cn_05_043`（镜像 8cfb75cf）一致。
+
+模块 `CnLaw.Semantics.Economic.PipelineProtection.ProtectionCosts`，命名空间 `CnLaw.Semantics.Economic.PipelineProtection.ProtectionCosts`。
+
+| 条款 | 如何判断 | 定理 |
+| --- | --- | --- |
+| 第46条第1款 | 管道企业须与矿企协商确定方案。沿用同款通过矿区的背景，按安全防护要求需要矿企预建或采取其他措施，任一需要成立，管道企业即承担由此增加的费用。 | `plan_status`、`prevention_status` |
+| 第46条第2款 | 先核未依约防护是否造成地灾，再核是否因此需要改建、搬迁或其他防护。两段因果均成立时，矿企承担由此增加的费用。地灾类型开放，不另要求协商记录。 | `response_status`、`mining_costs_distinct` |
+| 第47条第1款 | 铁路、公路等工程修建防洪、分流等水工防护设施，可能影响管道保护时须事先通知管道企业并注意保护下游已建成的管道水工防护设施。 | `precautions_status`、`strict_notice`、`omission_status`、`notice_edges` |
+| 第47条第2款 | 修建造成上述下游设施功能受影响且因此需要新建、改建或扩建，工程建设单位负担相应增费。已尽通知保护义务仍可能触发。 | `works_status`、`expansion_despite_care` |
+| 第46条（联查第47条第2款） | 按证据状态列出管道企业、矿企和工程建设单位各自承担的全部匹配费用项目。协商方案和通知保护义务不列为费用。 | `cost_assignment` |
+
+联查定理只在第46条登记。用 `costs.expected m h .established` 查已确认的费用项目及承担者，改用 `.undetermined` 查待核项。仅有风险且功能影响被排除时，即使施工方未通知，也不能据第47条第2款转嫁费用。
+
+`Mining` 中的 `failedAgreement` 指矿企未按约定落实防护措施。履行情况不明时，该项待核。`causedDisaster` 判断该行为是否造成地灾，`requiresRebuild`、`requiresMove`、`requiresOther` 分别判断地灾是否导致改建、搬迁、其他防护的需要。
+
+同一适用工程的矿区和水工情形分别录入。证据冲突或不足的要件留待核定。通知时间减相关水工设施开始修建时间，用同一精度的整数差表示。“事先”取严格小于零，确证同时不满足，同日不明先后用 `.unresolved`。该起点是解释选择，未引入固定提前天数。约定内容、注意保护、因果及工程必要性由外部认定。不计算金额、不裁定重复费用或其他责任。
+
+### 复现四款五条抽取记录的预检
+
+```sh
+python3 -B scripts/normverify_scaffold.py diagnose --law-id cn_05_043 --articles 46 47 --file CnLaw/Semantics/Economic/PipelineProtection/ProtectionCosts.lean
+```
 
 ---
 
