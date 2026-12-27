@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Query.Conditions

@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Syntax.Compiler.Grammar
 import CnLaw.Kernel.Syntax.Reference.Interpretations
 import CnLaw.Kernel.Temporal.Edition.Range
 
@@ -7,11 +8,6 @@ open Lean
 
 /-! Compiler implementation; the stable author-facing entry is `CnLaw.Syntax.Article`. -/
 
-syntax (name := articleExportTerm) "export_term " ident (&" models " term:max)? " => " term : term
-syntax (name := articleExportTermParts) "export_term " ident "[" str,+ "]" " => " term : term
-syntax (name := articleRegisterTermModels)
-  "register_term_models " term:max &" models " term:max " => " term : term
-syntax "use_term " term:max " => " term : term
 macro_rules
   | `(use_term $termId:term => $node:term) => `(ClauseTree.terminology $node $termId false [])
 
@@ -62,7 +58,6 @@ partial def bindTermExports (mapping : Name) (tree : Syntax) :
     return (.node info kind children, commands)
   | other => return (other, #[])
 
-declare_syntax_cat articleSentenceSpec
 /-- AI: A sentence may name the reading it declares for reuse by its own nodes
 and by a later sentence. A named reading also exposes its retained variants for
 the exact family and editions bound by this sentence. -/
@@ -115,13 +110,9 @@ partial def replaceGeneratedModelFields (fields : Array Syntax) : Syntax → Syn
 /-- AI: Infer a time-dependent field's type from its already typed node. -/
 abbrev composedFieldAt {Field : Type → Type} (_ : (Instant : Type) → Field Instant)
     (instant : Type) : Type := Field instant
-declare_syntax_cat generatedModelOutput
 -- No parser produces this marker. It carries an output decision between lowering passes.
 def generatedOutput : Option (TSyntax `generatedModelOutput) :=
   some ⟨Syntax.node .none `CnLaw.Syntax.generatedModelOutput #[]⟩
-
-syntax (name := articleUseModel) "use_term " ident " as " (generatedModelOutput)? ident
-  (&" only " "[" term:max,+ "]" (&" default " term:max)?)? " => " term : term
 
 def exportedValueName (termName : Name) : Name := termName.str "exportedModel"
 
@@ -133,13 +124,6 @@ private def reuseEditionEvidence (scope : Option (TSyntax `term)) (site : Syntax
   let some editions := scope |
     Macro.throwErrorAt site "typed use_term requires registered editions"
   return editions
-
--- The containing tree marks lexical bindings during lowering.
-def articleModelIntro := Lean.Parser.nonReservedSymbol "model" (includeIdent := true)
-
-syntax (name := articleNodeModel)
-  atomic(articleModelIntro (generatedModelOutput)? ident (":" term)? " := ") term:max
-  (" at_slot " term:max)? ("," term:max)? " => " term : term
 
 /-- Parentheses from earlier author files are accepted as ordinary Lean grouping. -/
 def articleModelTerm? (s : Syntax) : Option (TSyntax `term) :=
@@ -203,8 +187,6 @@ structure OwnedOrganizationWord where
   categoryReadings : Option (TSyntax `term) := none
 
 -- Internal lowering marker; only a lexical leaf with its own export creates it.
-syntax "owned_organization_word% " str " in " term : term
-
 /-- AI: Typed data and model role from the authored node; only words can carry a citation slot. -/
 structure NamedModelWord where
   name : TSyntax `ident

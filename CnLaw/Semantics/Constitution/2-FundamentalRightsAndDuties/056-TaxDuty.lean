@@ -49,6 +49,7 @@ formalized_article article56
 end CnLaw.Semantics.Constitution.TaxDuty
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«056-TaxDuty»
 import CnLawNational.N.Constitution.S001.Part001
 

@@ -568,6 +568,7 @@ formalized_article article11
 end CnLaw.Semantics.Constitution.NonPublicEconomy
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«011-NonPublicEconomy»
 

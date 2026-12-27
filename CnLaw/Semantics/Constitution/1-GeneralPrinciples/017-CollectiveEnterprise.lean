@@ -135,185 +135,129 @@ formalized_article article17
 
   | S democraticGovernance source 17 "2"
     -- AI 层级原文：句子｜集体经济组织依照法律规定实行民主管理，由它的全体劳动者选举和罢免管理人员，决定经营管理的重大问题。
-      ({ conclusion := "集体经济组织实行民主管理；选举、罢免与重大决策的行动者和限定按各版查证。",
-         scopeNote := "旧版明列全体劳动者。新版不从本文直接确定参加主体，也不以引文位置代替法律依据。",
-         value := assessGovernance organization domain collectiveCharacter democracy before
-           democraticCharacter management })
-    | NOUN use_term economicAutonomy.collectiveOrganizationTerm  -- AI 层级原文：名词短语｜集体经济组织
-      | ADJ "集体" =>
-          model collectiveCharacter := economicAutonomy.collectiveCharacter =>
-            { explanation := "复用首款的集体性质。" }
-      | NOUN "经济" =>
-          model domain := publicOwnershipFoundation.economicDomain =>
-            { explanation := "与首款是同一组织所属领域。" }
-      | NOUN "组织" =>
-          model organization := economicAutonomy.organization =>
-              { explanation := "直接复用首款的同一组织类别。" }
-    | VERB  -- AI 层级原文：动词短语｜依照法律规定实行民主管理
-      | ADP .adjunction through .amended1988 model before := (Observation.read (oldStatute, oldLaw))
-        -- AI 层级原文：介词短语·修饰｜依照法律规定
-        | ADP "依照",
-            { explanation := "旧版直接限定实行民主管理。", value := .term democraticGovernance.oldLaw }
-        | NOUN  -- AI 层级原文：名词短语｜法律规定
-          | NOUN "法律" =>
-              model oldStatute : ObjectId := ⟨"cn.constitution.art17.managementStatute"⟩ =>
-                { explanation := "旧版法律限定实行民主管理这一支。" }
-          | NOUN "规定" =>
-              model oldLaw : ObjectId := ⟨"cn.constitution.art17.managementLegalBasis"⟩ =>
-                { explanation := "旧版「依照法律规定」直接连接实行民主管理。" }
-      | VERB "实行" =>
-          model democracy :=
-            (fun (expressBasis : Bool) => scopedRule NKind.duty
-              (fun (group, basis) => FactStatus.and group (if expressBasis then basis else .established))) =>
-              { explanation := "新版仍有民主管理职责；「依照法律规定」在新版接后续人事与决策。" }
-      | NOUN use_term democraticManagement.democraticManagementTerm  -- AI 层级原文：名词短语｜民主管理
-        | ADJ "民主" =>
-            model democraticCharacter : ObjectId := ⟨"cn.constitution.art17.democraticCharacter"⟩ =>
-              { explanation := "限定实行的是民主管理。" }
-        | NOUN "管理" =>
-            model management : ObjectId := ⟨"cn.constitution.art17.democraticManagement"⟩ =>
-              { explanation := "制度性管理不代替具体人事和经营管理决定。" }
-    | PUNCT "，"
-    | VERB model assessGovernance :=
-      -- AI 层级原文：动词短语｜由它的全体劳动者选举和罢免管理人员，决定经营管理的重大问题
-        (fun (organization domain collectiveCharacter : ObjectId)
-            (democracy : type_of% democraticGovernance.democracy)
-            (before : Option ((ObjectId → ObjectId → FactStatus) → FactStatus))
-            (democraticCharacter management : ObjectId) => do
-           guard (before.isSome == actor.isSome && actor.isSome != after.isSome &&
-             domain == publicOwnershipFoundation.economicDomain &&
-             collectiveCharacter == economicAutonomy.collectiveCharacter)
-           let (business, oversight) := concerns operations administration
-           guard (business != oversight && democraticCharacter != management)
-           let typedDuty := democracy before.isSome
-           let operation := decisions.1
-           let decide := operation actor.isSome after.isSome
-           some (organization, typedDuty, decide, fun (majorRequiresBasis : Bool) (scope : FactStatus) (identity : ObjectId → FactStatus)
-                 (body : ObjectId → ObjectId → ScopeQuantifier → FactStatus)
-                 (legal : ObjectId → ObjectId → FactStatus)
-                 (conduct : ObjectId → ObjectId → List ObjectId → FactStatus) =>
-               let category := identity organization
-               let members := actor.elim FactStatus.established fun membership =>
-                 body membership.property membership.subject.subject membership.subject.property
-               let (election, removal) := both (conduct elect personnel [personnelRole])
-                 (conduct remove personnel [personnelRole])
-               let facts := (scope, category, members, after.elim FactStatus.established (· legal),
-                 election, removal, conduct democraticGovernance.decisionAction majorQuestion [major, business, oversight])
-               let result := decide facts
-               let issue := if majorRequiresBasis then result.2.2 else (operation actor.isSome false facts).2.2
-               (typedDuty.activeStatus (scope, category, before.elim FactStatus.established (· legal)),
-                 (result.1, result.2.1, issue))))
-      | ADP .adjunction through .amended1988  -- AI 层级原文：介词短语·修饰｜由它的全体劳动者
-        | ADP "由", { explanation := "标明后续行为由该组织的全体劳动者实施。" }
-        | NOUN model actor := PropertyAttribution.mk  -- AI 层级原文：名词短语｜它的全体劳动者
-          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜它的
-            | PRON "它" =>
-                model antecedent := democraticGovernance.organization =>
-                  { explanation := "指本句的集体经济组织。" }
-            | PART "的", { explanation := "劳动者须属于代词回指的那个组织。" }
-          | NOUN model quantifiedWorkers := PropertyAttribution.mk  -- AI 层级原文：名词短语｜全体劳动者
-            | DET "全体" .det =>
-                model everyone : ScopeQuantifier := .universal =>
-                  { explanation := "限定该组织劳动者整体，未规定表决一致。" }
-            | NOUN "劳动者" =>
-                model workers : ObjectId := ⟨"cn.constitution.art17.allWorkersOfOrganization"⟩ =>
-                  { explanation := "旧版明列该组织全体劳动者共同参与，不指每一个人可单独决定。" }
-      | ADP .adjunction retained_from .amended1993 model after := (Observation.read (newStatute, newLaw))
-        -- AI 层级原文：介词短语·修饰｜依照法律规定
-        , { description := "新版「依照法律规定」的可比较修饰范围。"
-            syntaxCandidates := [{
-              key := some `personnelOnly
-              fromTargets := [`collectiveOperations]
-              target := `personnelOperations
-              reason := "近接「选举和罢免」允许较窄读法；默认把两个并列谓语都放入同一修饰范围。" }] }
-        | ADP "依照",
-            { explanation := "新版限定后续人事行为，是否及于重大问题按句法读法选择。", value := .term democraticGovernance.newLaw }
-        | NOUN  -- AI 层级原文：名词短语｜法律规定
-          | NOUN "法律" =>
-              model newStatute : ObjectId := ⟨"cn.constitution.art17.decisionStatute"⟩ =>
-                { explanation := "新版法律依据关联后续人事与决定。" }
-          | NOUN "规定" =>
-              model newLaw : ObjectId := ⟨"cn.constitution.art17.decisionLegalBasis"⟩ =>
-                { explanation := "新版明确给人事和重大决策组留下法定依据。" }
-      | VERB  -- AI 层级原文：动词短语｜选举和罢免管理人员，决定经营管理的重大问题
-        | VERB  -- AI 层级原文：动词短语｜选举和罢免管理人员
-          | VERB  -- AI 层级原文：动词短语｜选举和罢免
-            | VERB "选举" =>
-                model elect : ObjectId := ⟨"cn.constitution.art17.elect"⟩ =>
-                    { explanation := "选举管理人员。" }
-            | CCONJ "和" =>
-                  model both : (FactStatus → FactStatus → FactStatus × FactStatus) :=
-                    (fun election removal => (election, removal)) =>
-                      { explanation := "两种行为各自取证，互不代答。" }
-            | VERB "罢免" .conj =>
-                model remove : ObjectId := ⟨"cn.constitution.art17.remove"⟩ =>
-                    { explanation := "罢免管理人员；与选举分开。" }
-          | NOUN  -- AI 层级原文：名词短语｜管理人员
+      ({ conclusion := "集体经济组织实行民主管理；选举罢免和重大决策按实际版次核对。", scopeNote := "旧版明确全体劳动者。新版主体不据本句自动认定；法律依据按实际附着读法。", value := some governanceFrames })
+    | S as governanceFrames
+      | S
+        | NOUN .nsubj use_term economicAutonomy.collectiveOrganizationTerm  -- AI 层级原文：名词短语｜集体经济组织
+          | ADJ "集体" .amod =>
+              model collectiveCharacter := economicAutonomy.collectiveCharacter =>
+                { explanation := "复用首款的集体性质。" }
+          | NOUN "经济" .compound =>
+              model domain := publicOwnershipFoundation.economicDomain =>
+                { explanation := "与首款是同一组织所属领域。" }
+          | NOUN "组织" =>
+              model organization := economicAutonomy.organization =>
+                  { explanation := "直接复用首款的同一组织类别。" }
+        | VERB model democracy : NKind := .duty  -- AI 层级原文：动词短语｜依照法律规定实行民主管理
+          | ADP .adjunction .obl through .amended1988
+            -- AI 层级原文：介词短语·修饰｜依照法律规定
+            | ADP "依照",
+                { explanation := "旧版直接限定实行民主管理。", value := .term democraticGovernance.oldLaw }
+            | NOUN .obl  -- AI 层级原文：名词短语｜法律规定
+              | NOUN "法律" .nmod =>
+                  model oldStatute : ObjectId := ⟨"cn.constitution.art17.managementStatute"⟩ =>
+                    { explanation := "旧版法律限定实行民主管理这一支。" }
+              | NOUN "规定" =>
+                  model oldLaw : ObjectId := ⟨"cn.constitution.art17.managementLegalBasis"⟩ =>
+                    { explanation := "旧版「依照法律规定」直接连接实行民主管理。" }
+          | VERB "实行" =>
+              model manage : ObjectId := ⟨"cn.constitution.art17.practiceDemocraticManagement"⟩ =>
+                { explanation := "各版保留实行民主管理职责。" }
+          | NOUN .obj use_term democraticManagement.democraticManagementTerm  -- AI 层级原文：名词短语｜民主管理
+            | ADJ "民主" .amod =>
+                model democraticCharacter : ObjectId := ⟨"cn.constitution.art17.democraticCharacter"⟩ =>
+                  { explanation := "限定实行的是民主管理。" }
             | NOUN "管理" =>
-                model personnelRole : ObjectId := ⟨"cn.constitution.art17.managingPersonnelRole"⟩ =>
-                  { explanation := "选任和罢免限于具有管理角色的人员。" }
-            | NOUN "人员" =>
-                model personnel : ObjectId := ⟨"cn.constitution.art17.managingPersonnel"⟩ =>
-                  { explanation := "两项人事行为共享这个客体。" }
-          , { description := "选举、罢免共用管理人员这一对象。"
-              syntaxRef := some `personnelOperations }
-        | PUNCT "，"
-        | VERB .conj  -- AI 层级原文：动词短语｜决定经营管理的重大问题
-          | VERB "决定" =>
-              model decisions :
-                ((Bool → Bool →
-                  FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus →
-                  FactStatus × FactStatus × FactStatus) ×
-                  SyntaxModelAlternative true
-                    (fun requireBasis (basis : FactStatus) => if requireBasis then basis else .established)) :=
-                ((fun namesWorkers expressBasis (inScope, group, workerBody, basis, election, removal, majorDecision) =>
-                  let actor := if namesWorkers then workerBody else .established
-                  let law := if expressBasis then basis else .established
-                  let covered := inScope.and ((group.and actor).and law)
-                  (covered.and election, covered.and removal, covered.and majorDecision)),
-                 { key := `personnelOnly, model := false, evidence := .different .undetermined (by decide) }) =>
-                  { explanation := "三项行动各自核对；共同限定不把选举、罢免和决定错误地写成互为条件。" }
-          | NOUN  -- AI 层级原文：名词短语｜经营管理的重大问题
-            | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜经营管理的
-              | NOUN  -- AI 层级原文：名词短语｜经营管理
-                | NOUN "经营" =>
-                    model operations : ObjectId := ⟨"cn.constitution.art17.businessOperations"⟩ =>
-                      { explanation := "限定重大问题涉及经营管理。" }
-                | NOUN "管理" =>
-                    model administration : ObjectId := ⟨"cn.constitution.art17.businessAdministration"⟩ =>
-                      { explanation := "与经营共同限定重大问题。" }
-              | PART "的" =>
-                  model concerns : (ObjectId → ObjectId → ObjectId × ObjectId) :=
-                    (fun business management => (business, management)) =>
-                      { explanation := "问题限于经营管理中的重大事项。" }
-            | ADJ "重大" =>
-                model major : ObjectId := ⟨"cn.constitution.art17.majorCharacter"⟩ =>
-                  { explanation := "不是任意日常经营管理问题。" }
-            | NOUN "问题" =>
-                model majorQuestion : ObjectId := ⟨"cn.constitution.art17.majorQuestion"⟩ =>
-                    { explanation := "决策限于经营管理的重大问题。" }
-        , { description := "人事与重大经营决策构成并列谓语组。"
-            syntaxRef := some `collectiveOperations
-            formalization := fun node =>
-              model decisionAction : ObjectId := ⟨"cn.constitution.art17.decide"⟩ =>
-              model selectBasis :
-                (ClauseTree ReviewTypeBinding → Option Lean.Name →
-                  Except SyntaxSelectionError Bool) :=
-                (fun tree choice => do
-                  let alternate := democraticGovernance.decisions.2
-                  if choice == some alternate.key then
-                    let candidates ← tree.checkedSyntaxCandidates
-                    if (candidates.any fun c => c.key == choice) &&
-                        !tree.matchesSyntaxAttachment alternate.key []
-                          ["选举和罢免管理人员，决定经营管理的重大问题"] "选举和罢免管理人员" then
-                      throw .invalidCandidateTree
-                  tree.selectSyntaxModel choice true [alternate]) => node }
+                model management : ObjectId := ⟨"cn.constitution.art17.democraticManagement"⟩ =>
+                  { explanation := "制度性管理不代替具体人事和经营管理决定。" }
+          , { description := "实行民主管理的职责按其实际法源范围。",
+              formalization := fun node => model democracy : NKind := .duty => node }
+      | PUNCT "，"
+      | S .conj
+        | VERB
+          | ADP .adjunction .obl through .amended1988  -- AI 层级原文：介词短语·修饰｜由它的全体劳动者
+            | ADP "由" => model actorRole : ArgumentStructure.ThetaRole := .agent =>
+                { explanation := "旧版明确后续行为由该组织的全体劳动者实施。" }
+            | NOUN .obl  -- AI 层级原文：名词短语｜它的全体劳动者
+              | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜它的
+                | PRON "它" =>
+                    model antecedent := democraticGovernance.organization =>
+                      { explanation := "指本句的集体经济组织。" }
+                | PART "的" .case, { explanation := "劳动者须属于代词回指的那个组织。" }
+              | NOUN  -- AI 层级原文：名词短语｜全体劳动者
+                | DET "全体" .det =>
+                    model everyone : ScopeQuantifier := .universal =>
+                      { explanation := "限定该组织劳动者整体，未规定表决一致。" }
+                | NOUN "劳动者" =>
+                    model workers : ObjectId := ⟨"cn.constitution.art17.allWorkersOfOrganization"⟩ =>
+                      { explanation := "旧版明列该组织全体劳动者共同参与，不指每一个人可单独决定。" }
+          | ADP .adjunction .obl retained_from .amended1993
+            -- AI 层级原文：介词短语·修饰｜依照法律规定
+            , { description := "新版「依照法律规定」的可比较修饰范围。"
+                syntaxCandidates := [{
+                  key := some `personnelOnly
+                  fromTargets := [`collectiveOperations]
+                  target := `personnelOperations
+                  reason := "近接「选举和罢免」允许较窄读法；默认把两个并列谓语都放入同一修饰范围。" }] }
+            | ADP "依照",
+                { explanation := "新版限定后续人事行为，是否及于重大问题按句法读法选择。", value := .term democraticGovernance.newLaw }
+            | NOUN .obl  -- AI 层级原文：名词短语｜法律规定
+              | NOUN "法律" .nmod =>
+                  model newStatute : ObjectId := ⟨"cn.constitution.art17.decisionStatute"⟩ =>
+                    { explanation := "新版法律依据关联后续人事与决定。" }
+              | NOUN "规定" =>
+                  model newLaw : ObjectId := ⟨"cn.constitution.art17.decisionLegalBasis"⟩ =>
+                    { explanation := "新版明确给人事和重大决策组留下法定依据。" }
+          | VERB  -- AI 层级原文：动词短语｜选举和罢免管理人员，决定经营管理的重大问题
+            | VERB  -- AI 层级原文：动词短语｜选举和罢免管理人员
+              | VERB  -- AI 层级原文：动词短语｜选举和罢免
+                | VERB "选举" =>
+                    model elect : ObjectId := ⟨"cn.constitution.art17.elect"⟩ =>
+                        { explanation := "选举管理人员。" }
+                | CCONJ "和", { explanation := "两种行为各自取证。" }
+                | VERB "罢免" .conj =>
+                    model remove : ObjectId := ⟨"cn.constitution.art17.remove"⟩ =>
+                        { explanation := "罢免管理人员；与选举分开。" }
+              | NOUN .obj  -- AI 层级原文：名词短语｜管理人员
+                | NOUN "管理" .compound =>
+                    model personnelRole : ObjectId := ⟨"cn.constitution.art17.managingPersonnelRole"⟩ =>
+                      { explanation := "选任和罢免限于具有管理角色的人员。" }
+                | NOUN "人员" =>
+                    model personnel : ObjectId := ⟨"cn.constitution.art17.managingPersonnel"⟩ =>
+                      { explanation := "两项人事行为共享这个客体。" }
+              , { description := "选举、罢免共用管理人员这一对象。"
+                  syntaxRef := some `personnelOperations }
+            | PUNCT "，"
+            | VERB .conj  -- AI 层级原文：动词短语｜决定经营管理的重大问题
+              | VERB "决定" =>
+                  model decisionAction : ObjectId := ⟨"cn.constitution.art17.decide"⟩ =>
+                    { explanation := "决定重大经营管理问题，和选举罢免分开核对。" }
+              | NOUN .obj  -- AI 层级原文：名词短语｜经营管理的重大问题
+                | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜经营管理的
+                  | NOUN  -- AI 层级原文：名词短语｜经营管理
+                    | NOUN "经营" =>
+                        model operations : ObjectId := ⟨"cn.constitution.art17.businessOperations"⟩ =>
+                          { explanation := "限定重大问题涉及经营管理。" }
+                    | NOUN "管理" .conj =>
+                        model administration : ObjectId := ⟨"cn.constitution.art17.businessAdministration"⟩ =>
+                          { explanation := "与经营共同限定重大问题。" }
+                  | PART "的" .case, { explanation := "问题限于经营管理中的重大事项。" }
+                | ADJ "重大" .amod =>
+                    model major : ObjectId := ⟨"cn.constitution.art17.majorCharacter"⟩ =>
+                      { explanation := "不是任意日常经营管理问题。" }
+                | NOUN "问题" =>
+                    model majorQuestion : ObjectId := ⟨"cn.constitution.art17.majorQuestion"⟩ =>
+                        { explanation := "决策限于经营管理的重大问题。" }
+            , { description := "人事与重大经营决策构成并列谓语组。"
+                syntaxRef := some `collectiveOperations }
 
-    | PUNCT "。"
+      | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.CollectiveEnterprise
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.Quantifiers
+import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«017-CollectiveEnterprise»
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.LegalModel CnLaw.Semantics.Constitution
@@ -331,18 +275,6 @@ private def sentences := article17.reviewProjection.sentences
   m.expected.2.1.activeStatus (.established, .established, .established, .negated) == .established)
 #guard (economicAutonomy.modelAt .amended2018).any (fun m =>
   m.expected.2.1.activeStatus (.established, .established, .undetermined, .established) == .undetermined)
-
-#guard (democraticGovernance.modelAt .amended1988).any (fun m =>
-  m.expected.2.2.1 (.established, .established, .undetermined, .established, .established, .negated, .negated)
-    == (.undetermined, .negated, .negated))
-#guard (democraticGovernance.modelAt .amended1993).any (fun m =>
-  m.expected.2.2.1 (.established, .established, .undetermined, .established, .negated, .established, .established)
-    == (.negated, .established, .established))
-#guard (democraticGovernance.modelAt .amended2018).any (fun m =>
-  m.expected.2.1.effect == .duty &&
-  m.expected.2.1.activeStatus (.established, .established, .undetermined) == .established &&
-  m.expected.2.2.1 (.established, .established, .established, .undetermined, .established, .negated, .established)
-    == (.undetermined, .negated, .undetermined))
 
 private def economicActivity (e : Edition) (law plan : FactStatus) :=
   (economicAutonomy.modelAt e).map fun m =>
@@ -365,15 +297,51 @@ private def economicActivity (e : Edition) (law plan : FactStatus) :=
 #guard (democraticGovernance.termOccurrencesAt .amended2018).any
   (fun e => !e.declaresTerm && e.spelling == "民主管理")
 
+private def nativeGovernanceSource (edition : Edition) : Option NativeSentenceSource :=
+  ((article17.nativeSourcesAt edition).filter (·.name == `democraticGovernance)).head?
+
 private def governanceForSyntax (edition : Edition) (choice : Option Lean.Name) :
     Except SyntaxSelectionError
       (FactStatus → (ObjectId → FactStatus) → (ObjectId → ObjectId → ScopeQuantifier → FactStatus) →
        (ObjectId → ObjectId → FactStatus) → (ObjectId → ObjectId → List ObjectId → FactStatus) →
        FactStatus × FactStatus × FactStatus × FactStatus) := do
-  let some tree := (democraticGovernance.retainedSyntax edition).join | throw SyntaxSelectionError.invalidCandidateTree
-  let some model := democraticGovernance.modelAt edition | throw SyntaxSelectionError.invalidCandidateTree
-  let basis ← democraticGovernance.selectBasis tree choice
-  return model.expected.2.2.2 basis
+  let some source := nativeGovernanceSource edition | throw .invalidCandidateTree
+  let some frames := source.predicateFramesForChoice? choice | throw .invalidCandidateTree
+  let [management] := frames.filter (·.predicate == some democraticGovernance.manage) |
+    throw .invalidCandidateTree
+  let some organization := management.subjectBinding?.bind (·.value) | throw .invalidCandidateTree
+  return fun scope identity body legal conduct =>
+    let report := source.predicateObservations
+      { party := .observed (fun _ => .established)
+        scope := scope.and (identity organization)
+        context := fun frame argument _ =>
+          match argument.nominalFrames with
+          | [target] =>
+            if argument.role == .obl then
+              if argument.adposition.any (fun head =>
+                  head.2.any (·.meaning == some (.participantRole .agent))) then
+                match target.modifierAt? .nmod, frame.quantifiedArguments? with
+                | some owner, some [binder] =>
+                  if binder.role == .obl && binder.domain == target.headBinding.optionalObject
+                  then body owner.value target.head binder.quantifier.value else .undetermined
+                | _, _ => .undetermined
+              else
+                match target.modifierAt? .nmod with
+                | some statute => legal statute.value target.head
+                | none => .undetermined
+            else .undetermined
+          | _ => .undetermined
+        performed := fun frame target =>
+          if frame.predicate == some democraticGovernance.manage then .established
+          else frame.predicate.map (fun action =>
+            conduct action target.head target.qualifiers) |>.getD .undetermined
+        qualification := fun _ _ => .established } choice
+    let result := report.toOption.getD []
+    let status := fun action => match result.filter (·.frame.predicate == some action) with
+      | [row] => FactStatus.all (row.targets.map (·.observation))
+      | _ => .undetermined
+    (status democraticGovernance.manage,status democraticGovernance.elect,
+      status democraticGovernance.remove,status democraticGovernance.decisionAction)
 
 private def governance (edition : Edition) (which : Option Lean.Name) (basis workers : FactStatus) :=
   (governanceForSyntax edition which).toOption.map fun run =>
@@ -387,8 +355,8 @@ private def governance (edition : Edition) (which : Option Lean.Name) (basis wor
       (fun act obj role => if obj == democraticGovernance.personnel && role == [democraticGovernance.personnelRole] &&
           [democraticGovernance.elect, democraticGovernance.remove].contains act then .established
         else if act == democraticGovernance.decisionAction && obj == democraticGovernance.majorQuestion &&
-          role == [democraticGovernance.major, democraticGovernance.operations,
-            democraticGovernance.administration] then .established else .negated)
+          role.length == 3 && [democraticGovernance.major, democraticGovernance.operations,
+            democraticGovernance.administration].all role.contains then .established else .negated)
 
 #guard governance .enacted1982 none .negated .established ==
   some (.negated, .established, .established, .established)
@@ -428,13 +396,11 @@ private def redirectPersonnelTarget (tree : ClauseTree ReviewTypeBinding) :
       | _ => label
     RoseTree.node result children
 
-#guard ((democraticGovernance.retainedSyntax .amended2018).join).any fun original =>
-  let redirected := redirectPersonnelTarget original
-  (original.components.map (·.text)) == (redirected.components.map (·.text)) &&
+#guard (nativeGovernanceSource .amended2018).any fun source =>
+  let redirected := redirectPersonnelTarget source.tree
+  (source.tree.components.map (·.text)) == (redirected.components.map (·.text)) &&
   redirected.syntaxReferenceProblems.isEmpty &&
-  match democraticGovernance.selectBasis redirected (some `personnelOnly) with
-  | .error .invalidCandidateTree => true
-  | _ => false
+  ({source with tree := redirected}).predicateFramesForChoice? (some `personnelOnly) == none
 
 #guard (governanceForSyntax .amended2018 none).toOption.any (fun query =>
   query .established
@@ -457,11 +423,14 @@ private def redirectPersonnelTarget (tree : ClauseTree ReviewTypeBinding) :
 #guard ((democraticGovernance.retainedSyntax .amended1993).join).any fun newer =>
   (democraticGovernance.retainedSource.evaluate .amended1988 newer).isNone
 
--- 同文错挂：把依照法律规定挪出人事和决策谓语组。
-#guard ((democraticGovernance.retainedSyntax .amended2018).join).any fun original => Id.run do
-  let .node root [who, management, comma, .node verb (basis :: rest), stop] := original | return false
-  let bad := PhraseStructure.Tree.node root [who, management, comma, basis, .node verb rest, stop]
-  return (original.components.map (·.text)) == (ClauseTree.components bad).map (·.text) &&
+-- 同文错挂：把依照法律规定移作另一个角色，而不改变原文。
+#guard (nativeGovernanceSource .amended2018).any fun source =>
+  let bad : ClauseTree ReviewTypeBinding := source.tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if (node.value.cat.note.any (fun note => note.syntaxCandidates.any (·.key == some `personnelOnly)))
+    then node.withDependency .obj else node
+  source.tree.components.map (·.text) == bad.components.map (·.text) &&
+    ({source with tree := bad}).predicateFramesForChoice? (some `personnelOnly) == none &&
     (democraticGovernance.retainedSource.evaluate .amended2018 bad).isNone
 
 #guard [.enacted1982, .amended1988].all fun e =>
@@ -496,4 +465,48 @@ open CnLaw.Semantics.Constitution.StateEnterprise in
       else if act == democraticGovernance.remove then .undetermined
       else if act == democraticGovernance.majorQuestion then .established else .negated)
     == (.established, .established, .undetermined, .negated)
+open democraticGovernance in
+#guard article17.retainedEditions.all fun ed =>
+  (nativeGovernanceSource ed).any fun source =>
+    source.predicateFrames?.any fun frames =>
+      frames.map (·.predicate) == [some manage,some elect,some remove,some decisionAction] &&
+      (frames[0]?).any (fun frame =>
+        frame.modality?.isNone &&
+        frame.subjectBinding?.any (·.value == some organization) &&
+        match frame.scopedModalities with
+        | [binding] =>
+          binding.value == .duty &&
+          binding.declaration == ``democraticGovernance.democracy &&
+          binding.source.depth < frame.headSource.depth &&
+          binding.source == frame.headSource.take binding.source.depth &&
+          (source.tree.subtreeAt binding.source).any
+            (fun actual => actual.value.cat.fields.contains binding.declaration)
+        | _ => false) &&
+      let remaining := frames.drop 1
+      remaining.all (fun frame => frame.subjectBindings?.isNone &&
+        frame.modality?.isNone && frame.scopedModalities.isEmpty) &&
+      if [.enacted1982,.amended1988].contains ed then
+        remaining.all (fun frame =>
+          frame.quantifiedArguments?.any fun q => q.length == 1 && q.all
+            (fun actor => actor.domain.value == some workers && actor.quantifier.value == .universal)) &&
+        (source.predicateFramesForChoice? (some `personnelOnly)).isNone
+      else remaining.all (fun frame =>
+        frame.quantifiedArguments?.any List.isEmpty) &&
+        (source.predicateFramesForChoice? (some `personnelOnly)).any fun selected =>
+          selected.length == frames.length &&
+          selected.all (fun frame =>
+            let basis := frame.arguments.any (fun argument =>
+              argument.bindings.any (·.value == some newLaw))
+            basis == [elect,remove].contains (frame.predicate.getD manage))
+
+#guard (governanceForSyntax .amended1988 none).toOption.any fun query =>
+  [FactStatus.established,.negated,.undetermined].all fun election =>
+  [FactStatus.established,.negated,.undetermined].all fun removal =>
+  [FactStatus.established,.negated,.undetermined].all fun decision =>
+    query .established (fun _ => .established) (fun _ _ _ => .established)
+      (fun _ _ => .established)
+      (fun action _ _ => if action == democraticGovernance.elect then election
+        else if action == democraticGovernance.remove then removal else decision) ==
+      (.established,election,removal,decision)
+
 CNLAW-END-TESTS -/

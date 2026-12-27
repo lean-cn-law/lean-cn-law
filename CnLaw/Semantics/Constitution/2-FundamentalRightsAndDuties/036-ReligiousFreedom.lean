@@ -394,6 +394,7 @@ formalized_article article36
 end CnLaw.Semantics.Constitution.ReligiousFreedom
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«036-ReligiousFreedom»
 
 open CnLaw CnLaw.Organization CnLaw.Syntax

@@ -218,6 +218,7 @@ formalized_article article22
 end CnLaw.Semantics.Constitution.CultureAndHeritage
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Relations
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«022-CultureAndHeritage»
 

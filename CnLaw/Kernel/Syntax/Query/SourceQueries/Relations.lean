@@ -84,26 +84,23 @@ instance {defaultModel : Model} {observeModel : Model → Input → Output} :
       ScopedModifierGoalsCase (Except SyntaxSelectionError (List (ObjectId × Option FactStatus))) where
   evaluate query facts := do
     let _ ← query.evaluate (⟨facts.choice⟩ : SyntaxChoiceCase)
-    let some attachments := query.tree.resolvedSyntaxAttachments? | throw .invalidCandidateTree
-    let [attachment] := attachments.filter (·.origin.key == query.value.key) | throw .invalidCandidateTree
-    let [original] := (query.syntaxOrigins.getD []).filter (·.key == query.value.key) | throw .invalidCandidateTree
-    unless original == attachment.origin do throw .invalidCandidateTree
-    let [baseline] := attachment.fromTargets | throw .invalidCandidateTree
+    let some attachment := query.checkedSyntaxAttachment? query.value.key | throw .invalidCandidateTree
+    let [baseline] := attachment.fromTargetPaths | throw .invalidCandidateTree
     let some origin := query.tree.subtreeAt baseline | throw .invalidCandidateTree
     let some allMembers := (ClauseTree.nominalMembers? origin) | throw .invalidCandidateTree
-    let target := if facts.choice.isSome then attachment.target else baseline
+    let target := if facts.choice.isSome then attachment.targetPath else baseline
     let some targeted := query.tree.subtreeAt target | throw .invalidCandidateTree
     let some covered := (ClauseTree.nominalMembers? targeted) | throw .invalidCandidateTree
     unless allMembers.eraseDups.length == allMembers.length && covered.all allMembers.contains do
       throw .invalidCandidateTree
-    let [modifiers] := attachment.modifiers | throw .invalidCandidateTree
+    let [modifiers] := attachment.modifierPaths | throw .invalidCandidateTree
     let goals ← modifiers.mapM fun path => do
       let some frames := query.tree.predicateExtentFrames? path false | throw .invalidCandidateTree
       frames.mapM fun frame => do
         let some action := frame.predicate | throw .invalidCandidateTree
         let some recipient := (frame.singleBindingAt? .obl).bind (·.value) | throw .invalidCandidateTree
         return (action, recipient)
-    let some clause := query.tree.enclosingClauseAt? attachment.host | throw .invalidCandidateTree
+    let some clause := query.tree.enclosingClauseAt? attachment.hostPath | throw .invalidCandidateTree
     let some party := query.tree.subjectObject? clause | throw .invalidCandidateTree
     if party != facts.party then return []
     return allMembers.map fun member =>

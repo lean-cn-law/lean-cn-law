@@ -302,6 +302,7 @@ formalized_article article37
 end CnLaw.Semantics.Constitution.PersonalFreedom
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«037-PersonalFreedom»
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 

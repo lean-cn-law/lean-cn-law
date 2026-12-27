@@ -1,4 +1,5 @@
-import CnLaw.Kernel.Syntax.Article
+import CnLaw.Kernel.Syntax.Compiler.Grammar
+import CnLaw.Kernel.Syntax.Reference.Interpretations
 import CnLaw.Kernel.Syntax.Tree.Projection
 import CnLaw.Kernel.Syntax.Source.Continuity
 import CnLaw.Kernel.Syntax.Tree.SharedAdjunct

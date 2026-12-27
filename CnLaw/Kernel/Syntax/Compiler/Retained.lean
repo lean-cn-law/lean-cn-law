@@ -875,12 +875,6 @@ def lowerRetainedLine (inlineModel : Bool) (defaults domain : TSyntax `term)
   let normalized ← normalizeConditionScopes (normalizeArticleReviewOrder line.raw)
   lowerNormalizedRetainedLine inlineModel defaults domain ⟨normalized⟩ retainedFields prepared
 
-declare_syntax_cat articleRootSource
-syntax articleSourceNumber : articleRootSource
-syntax (name := articleRootSourceWindows) atomic(
-  articleSourceNumber articleSourceWindow
-  (ppLine colGt &" source " articleSourceNumber articleSourceWindow)+) : articleRootSource
-
 def rootArticleAt (source : TSyntax `articleRootSource) (family : TSyntax `ident)
     (windows : TSyntax `term) (prepared : Option Ident := none) : MacroM (TSyntax `term) := do
   let first : TSyntax `articleSourceNumber := ⟨source.raw[0]⟩
@@ -896,9 +890,5 @@ def rootArticleAt (source : TSyntax `articleRootSource) (family : TSyntax `ident
     let number : TSyntax `articleSourceNumber := ⟨row[1]⟩
     entries := entries.push (← articleIdTerm number, ⟨row[2]⟩)
   sourceAddressWindows (some (family, windows)) entries prepared
-
-syntax (name := formalizedArticleCmd) "formalized_article " ident
-  (" retained_from " term:max (&" through " term:max)? (" in " ident " with_windows " term)?)?
-  (&" source " articleRootSource)? " where " articleSentenceSpec+ : command
 
 end CnLaw.Syntax

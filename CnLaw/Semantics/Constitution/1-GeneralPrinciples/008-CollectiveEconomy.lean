@@ -22,7 +22,7 @@ formalized_article article8
   where
   | S ruralOperatingSystem source 8 "1" retained_from .amended1999 model operatingSystem
     -- AI 层级原文：句子｜农村集体经济组织实行家庭承包经营为基础、统分结合的双层经营体制。
-    | NOUN .nsubj model actor : ObjectId := ⟨"cn.constitution.art8.ruralCollectiveEconomicOrganization"⟩
+    | NOUN .nsubj
       -- AI 层级原文：名词短语｜农村集体经济组织
       | NOUN "农村" .compound =>
           model ruralScope : ObjectId := ⟨"cn.constitution.art8.ruralScope"⟩ =>
@@ -33,14 +33,15 @@ formalized_article article8
       | NOUN "经济" .compound =>
           model economicScope := publicOwnershipFoundation.economicDomain =>
             { explanation := "限定组织的活动领域。" }
-      | NOUN "组织",
-          { explanation := "中心词指组织类别，不认定具体成员或法人登记。", value := .term ruralOperatingSystem.actor }
+      | NOUN "组织" =>
+          model actor : ObjectId := ⟨"cn.constitution.art8.ruralCollectiveEconomicOrganization"⟩ =>
+            { explanation := "中心词指组织类别，不认定具体成员或法人登记。" }
       , { description := "整个农村集体经济组织是本句主体，不推定其成员身份或法人登记。" }
     | VERB  -- AI 层级原文：动词短语｜实行家庭承包经营为基础、统分结合的双层经营体制
       | VERB "实行" =>
           model implement : ObjectId := ⟨"cn.constitution.art8.implementsRuralOperatingSystem"⟩ =>
             { explanation := "农村集体经济组织实行后接的双层经营体制，不推定某项合同已成立。" }
-      | NOUN .obj model systemSpecification := PropertyAttribution.mk  -- AI 层级原文：名词短语｜家庭承包经营为基础、统分结合的双层经营体制
+      | NOUN .obj  -- AI 层级原文：名词短语｜家庭承包经营为基础、统分结合的双层经营体制
         | S .adjunction .acl  -- AI 层级原文：从句·修饰｜家庭承包经营为基础、统分结合的
           | S as systemFeatures  -- AI 层级原文：从句｜家庭承包经营为基础、统分结合
             | S  -- AI 层级原文：从句｜家庭承包经营为基础
@@ -75,16 +76,21 @@ formalized_article article8
                   { explanation := "统与分结合是同一双层体制的另一特征，不另建第三层。"
                     value := .term ruralOperatingSystem.integration }
           | PART "的", { explanation := "基础和统分结合共同限定双层经营体制。" }
-        | NOUN export_term twoTierOperationTerm model system : ObjectId := ⟨"cn.constitution.art8.twoTierOperation"⟩
+        | NOUN export_term twoTierOperationTerm
           -- AI 层级原文：名词短语｜双层经营体制
-          | ADJ "双层" =>
-              model levelCount : Nat := 2 =>
-                { explanation := "体制是双层，不把「统分结合」另外计作第三层。" }
-          | NOUN "经营" =>
+          | NOUN .nmod  -- AI 层级原文：名词短语｜双层
+            | NUM "双" .nummod =>
+                model levelCount : Nat := 2 =>
+                  { explanation := "法律明定经营体制的层数为二。" }
+            | NOUN "层" =>
+                model layerUnit : CnLaw.Semantics.ComparisonConditions.Unit := .count =>
+                  { explanation := "计量的是经营体制的层数，不是两项产权或两个独立体制。" }
+          | NOUN "经营" .compound =>
               model operationDomain : ObjectId := ⟨"cn.constitution.art8.operationDomain"⟩ =>
                 { explanation := "层次划分属于经营体制，不规定两个所有权层级。" }
-          | NOUN "体制",
-              { explanation := "整个体制承接基础与统分结合，不把两个特征当成两个独立体制。", value := .term ruralOperatingSystem.system }
+          | NOUN "体制" =>
+              model system : ObjectId := ⟨"cn.constitution.art8.twoTierOperation"⟩ =>
+                { explanation := "整个体制承接基础与统分结合，不把两个特征当成两个独立体制。" }
           , { description := "中心词共同承接前面两项规定，不直接决定某项承包合同。" }
       , { description := "区分实施主体、所实行的体制、体制基础和统分结合特征。" }
     | PUNCT "。"
@@ -552,8 +558,9 @@ formalized_article article8
 end CnLaw.Semantics.Constitution.CollectiveEconomy
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
+import CnLaw.Kernel.Syntax.Query.Quantifiers
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Relations
+import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«008-CollectiveEconomy»
 import CnLaw.Kernel.Syntax.Tree.SharedAdjunct
 
@@ -643,8 +650,15 @@ private def byActivityKey (worker legal operate raise : Organization.FactStatus)
 #guard (ruralOperatingSystem.operatingSystem.subjectBinding?.bind (·.value)) == some ruralOperatingSystem.actor
 #guard ruralOperatingSystem.operatingSystem.predicate == some ruralOperatingSystem.implement
 #guard ruralOperatingSystem.operatingSystem.membersAt? .obj == some [ruralOperatingSystem.system]
-#guard ruralOperatingSystem.systemSpecification.subject == ruralOperatingSystem.system
-#guard ruralOperatingSystem.systemSpecification.property == ruralOperatingSystem.systemFeatures
+open ruralOperatingSystem in
+#guard (operatingSystem.argumentAt? .obj).any fun argument =>
+  argument.nominalStructure.any fun member =>
+    member.headBinding.any (fun head =>
+      head.value == some system &&
+      member.attachments.any (fun edge =>
+        edge.governed == some head && edge.role == .acl &&
+          (ruralOperatingSystem.syntax.nominalPredicateGroup? head edge.role edge.attachment).any
+            (fun group => group.target == head && group.predicates == systemFeatures)))
 #guard ruralOperatingSystem.systemFeatures.length == 2 &&
   (ruralOperatingSystem.systemFeatures[0]?).any (fun frame =>
     frame.subjectBinding?.bind (·.value) == some ruralOperatingSystem.householdOperation &&
@@ -737,7 +751,30 @@ private def movedLawful : ClauseTree LegalModel.ReviewTypeBinding :=
      | .error .missingRoot => true
      | _ => false)
 
-#guard ruralOperatingSystem.levelCount == 2
+open ruralOperatingSystem in
+private def writtenLayers8 (frame : SourcePredicateFrame) : Bool :=
+  (frame.argumentAt? .obj).any fun argument =>
+    argument.nominalStructure.length == 1 && argument.nominalStructure.all fun member =>
+      member.headBinding.any (·.value == some system) &&
+      member.exactMeasures?.any fun measures =>
+        measures.length == 1 && measures.all fun measure =>
+          measure.magnitude.value == 2 && measure.unit.value == .count &&
+          measure.magnitude.source != measure.unit.source &&
+          measure.magnitude.source.take (measure.magnitude.source.depth - 1) ==
+            measure.unit.source.take (measure.unit.source.depth - 1) &&
+          [1,3].all (· != measure.magnitude.value)
+
+#guard writtenLayers8 ruralOperatingSystem.operatingSystem
+
+open ruralOperatingSystem in
+#guard editions.all fun edition =>
+  let selected := (article8.nativeSourcesAt edition).filter (fun source => source.predicateFrames?.any (fun frames => frames.any (·.predicate == some implement)))
+  if [.enacted1982,.amended1988,.amended1993].contains edition then selected.isEmpty
+  else selected.length == 1 && selected.all fun source =>
+    source.predicateFrames?.any fun frames =>
+      frames.length == 1 && frames.all fun frame =>
+        frame.predicate == some implement && frame.subjectBinding?.any (·.value == some actor) &&
+          writtenLayers8 frame
 #guard ruralOperatingSystem.operationModes ==
   [ruralOperatingSystem.unifiedOperation, ruralOperatingSystem.separateOperation]
 #guard ruralOperatingSystem.unifiedOperation != ruralOperatingSystem.separateOperation

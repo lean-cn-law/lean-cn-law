@@ -97,6 +97,7 @@ formalized_article article43
 end CnLaw.Semantics.Constitution.RestAndLeave
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«043-RestAndLeave»
 import CnLawNational.N.Constitution.S001.Part001
 

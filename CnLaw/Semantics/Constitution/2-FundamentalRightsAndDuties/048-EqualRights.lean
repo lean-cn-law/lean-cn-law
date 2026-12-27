@@ -169,6 +169,8 @@ formalized_article article48
 end CnLaw.Semantics.Constitution.EqualRights
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«048-EqualRights»
 import CnLawNational.N.Constitution.S001.Part001
 

@@ -472,16 +472,10 @@ private def RetainedSource.nativeReadingAt? [DecidableEq Edition] [Hashable Edit
     | _ => none
   else none
 
-/-- Native selected source for article-wide queries; no review tree or
-other edition is materialized. The key preserves occurrence identity. -/
-structure NativeSentenceSource where
-  key : Lean.Name
-  tree : ClauseTree ReviewTypeBinding
-  reading : ConceptReading
-  selectedProvision : Option LawSource.Provision := some reading.source.provision
-
-def NativeSentenceSource.hasSelectedProvision (source : NativeSentenceSource) : Bool :=
-  source.selectedProvision == some source.reading.source.provision
+/-- An article-wide selected source is an ordinary verified source query with
+an erased semantic value. The source identity, candidate origins and selected
+provision have exactly the same representation as every other source query. -/
+abbrev NativeSentenceSource := SourceQuery ReviewTypeBinding Unit
 
 def RetainedSource.nativeSentenceAt? {Edition Value : Type}
     [DecidableEq Edition] [Hashable Edition] (key : Lean.Name)
@@ -489,10 +483,11 @@ def RetainedSource.nativeSentenceAt? {Edition Value : Type}
     (source : RetainedSource Edition ReviewTypeBinding Value) (edition : Edition) :
     Option NativeSentenceSource := do
   let (tree, reading) ← source.nativeReadingAt? scope edition
-  return ⟨key,tree,reading,some reading.source.provision⟩
+  return SourceQuery.forNode tree reading key ()
 
 def SourceQuery.nativeSentence (query : SourceQuery ReviewTypeBinding Value) : NativeSentenceSource :=
-  ⟨query.name,query.tree,query.reading,query.selectedProvision⟩
+  { tree := query.tree, reading := query.reading, name := query.name, value := (),
+    syntaxOrigins := query.syntaxOrigins, selectedProvision := query.selectedProvision }
 
 private def RetainedSource.declaredSelection? {Edition Value : Type} {Component : Type u}
     [DecidableEq Edition] [Hashable Edition] (scope : CnLaw.Edition.QueryScope Edition Time)

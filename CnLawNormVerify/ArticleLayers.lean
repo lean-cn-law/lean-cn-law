@@ -1,4 +1,5 @@
-import CnLaw.Kernel.Syntax.Article
+import CnLaw.Kernel.Syntax.Compiler.Grammar
+import CnLaw.Kernel.Syntax.Reference.Interpretations
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 open Lean Elab Command CnLaw.Syntax
 private def leaves := [

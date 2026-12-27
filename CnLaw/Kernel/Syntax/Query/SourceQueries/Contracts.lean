@@ -220,11 +220,7 @@ instance {defaultModel : Model} {observe : Model → Input → Output} :
     unless query.tree.matchesReading query.reading do throw .invalidCandidateTree
     let selected ← query.tree.selectSyntaxModel facts.choice defaultModel [query.value]
     if let some key := facts.choice then
-      let some expected := query.syntaxOrigins | throw .invalidCandidateTree
-      let some actual := query.tree.syntaxOrigins? | throw .invalidCandidateTree
-      unless (expected.filter (·.key == key)) == (actual.filter (·.key == key)) &&
-          (expected.filter (·.key == key)).length == 1 do
-        throw .invalidCandidateTree
+      unless (query.checkedSyntaxAttachment? key).isSome do throw .invalidCandidateTree
     return selected
 
 end CnLaw.Syntax

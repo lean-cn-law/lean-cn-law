@@ -270,6 +270,7 @@ formalized_article article45
 end CnLaw.Semantics.Constitution.MaterialAssistance
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«045-MaterialAssistance»
 import CnLawNational.N.Constitution.S001.Part001
 

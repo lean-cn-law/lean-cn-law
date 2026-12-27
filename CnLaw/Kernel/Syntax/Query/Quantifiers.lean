@@ -236,7 +236,7 @@ state a quantity. A definitely verbal sentence is unrelated; a candidate
 nominal root with an unresolved actual measurement never silently supplies
 another legal source. The selected quantity identity comes from the actual
 comparison endpoint, not an authored list of sentence names. -/
-private def NativeSentenceSource.quantityReport (source : NativeSentenceSource)
+private def SourceQuery.quantityReport (source : NativeSentenceSource)
     (quantity : ObjectId) (facts : QualifiedMeasureCase) :
     Option (Option QualifiedMeasureReport) := do
   guard (source.hasSelectedProvision && source.tree.matchesReading source.reading)

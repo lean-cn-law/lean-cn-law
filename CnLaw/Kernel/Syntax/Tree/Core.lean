@@ -195,7 +195,11 @@ structure SyntaxCandidateOrigin where
   modifiers : List (List (Nat × Nat))
   fromTargets : List (Nat × Nat)
   target : Nat × Nat
-  deriving BEq
+  hostPath : GornAddress
+  modifierPaths : List (List GornAddress)
+  fromTargetPaths : List GornAddress
+  targetPath : GornAddress
+  deriving BEq, DecidableEq
 
 /-- The typed, selected source of a directly referenced payload.
 The citing occurrence is kept on the query itself; the reference path
@@ -836,18 +840,13 @@ def ClauseTree.checkedSyntaxCandidates (tree : ClauseTree Component) :
   return tree.subtrees.flatMap fun part =>
     part.value.cat.note.toList.flatMap (·.syntaxCandidates)
 
-/-- The resolved paths and printed spans of the same candidate, computed
-from the actual source references. Paths are never reused across trees. -/
-structure ResolvedSyntaxAttachment where
-  origin : SyntaxCandidateOrigin
-  host : GornAddress
-  modifiers : List (List GornAddress)
-  fromTargets : List GornAddress
-  target : GornAddress
-
+/-- The single resolved candidate origin retains both actual tree paths and
+printed spans. The latter additionally disambiguate the visible occurrence;
+an identical span never substitutes another node's path. -/
 def ClauseTree.resolvedSyntaxAttachments? (tree : ClauseTree Component) :
-    Option (List ResolvedSyntaxAttachment) := do
-  let .ok _ := tree.checkedSyntaxCandidates | none
+    Option (List SyntaxCandidateOrigin) := do
+  let .ok candidates := tree.checkedSyntaxCandidates | none
+  if candidates.isEmpty then return []
   let occurrences := sourceOccurrences tree
   let resolve (ref : Lean.Name) : Option (GornAddress × CandidateSpan) :=
     match occurrences.filter (fun (_, _, label) => hasSyntaxReference label ref) with
@@ -860,14 +859,70 @@ def ClauseTree.resolvedSyntaxAttachments? (tree : ClauseTree Component) :
         else candidate.modifiers.mapM (·.mapM resolve)
       let fromTargets ← candidate.fromTargets.mapM resolve
       let target ← resolve candidate.target
-      return ⟨⟨key, host.2, modifiers.map (·.map Prod.snd), fromTargets.map Prod.snd, target.2⟩,
+      return ⟨key, host.2, modifiers.map (·.map Prod.snd), fromTargets.map Prod.snd, target.2,
         host.1, modifiers.map (·.map Prod.fst), fromTargets.map Prod.fst, target.1⟩
 
 /-- Capture the original endpoints using the same checked candidate
 locations. A later supplied realization cannot silently move a reference
 to a different span of otherwise identical text. -/
 def ClauseTree.syntaxOrigins? (tree : ClauseTree Component) : Option (List SyntaxCandidateOrigin) :=
-  (tree.resolvedSyntaxAttachments?).map (·.map ResolvedSyntaxAttachment.origin)
+  tree.resolvedSyntaxAttachments?
+
+/-- Resolve a selected attachment only against the actual selected source's
+recorded origins. The selected provision and complete origin equivalence are
+both required; neither lexical text nor a repeated reference name attests
+the original endpoint. Missing selection is not a new interpretation. -/
+def SourceQuery.checkedSyntaxAttachment? (query : SourceQuery Component Value)
+    (key : Lean.Name) : Option SyntaxCandidateOrigin :=
+  if query.hasSelectedProvision = true ∧ query.tree.syntaxOrigins? = query.syntaxOrigins then do
+    let origins ← query.syntaxOrigins
+    let [origin] := origins.filter (·.key == key) | none
+    return origin
+  else none
+
+/-- Successful selection certifies exact selected-provision identity and
+original resolved endpoint equality, including all actual Gorn paths. -/
+theorem SourceQuery.checkedSyntaxAttachment_selected (query : SourceQuery Component Value)
+    (key : Lean.Name) (origin : SyntaxCandidateOrigin)
+    (success : query.checkedSyntaxAttachment? key = some origin) :
+    query.hasSelectedProvision = true ∧ query.tree.syntaxOrigins? = query.syntaxOrigins := by
+  unfold checkedSyntaxAttachment? at success
+  split at success
+  · assumption
+  · simp at success
+
+/-- A correctly selected unique candidate can be used without constructing a
+second tree or replaying historical modifications. -/
+theorem SourceQuery.checkedSyntaxAttachment_exact (query : SourceQuery Component Value)
+    (key : Lean.Name) (origin : SyntaxCandidateOrigin) (origins : List SyntaxCandidateOrigin)
+    (provision : query.hasSelectedProvision = true)
+    (actual : query.tree.syntaxOrigins? = query.syntaxOrigins)
+    (recorded : query.syntaxOrigins = some origins)
+    (unique : origins.filter (·.key == key) = [origin]) :
+    query.checkedSyntaxAttachment? key = some origin := by
+  simp [checkedSyntaxAttachment?, provision, actual, recorded, unique]
+
+theorem SourceQuery.checkedSyntaxAttachment_wrongProvision (query : SourceQuery Component Value)
+    (key : Lean.Name) (wrong : query.hasSelectedProvision = false) :
+    query.checkedSyntaxAttachment? key = none := by
+  simp [checkedSyntaxAttachment?, wrong]
+
+theorem SourceQuery.checkedSyntaxAttachment_wrongOrigin (query : SourceQuery Component Value)
+    (key : Lean.Name) (wrong : query.tree.syntaxOrigins? ≠ query.syntaxOrigins) :
+    query.checkedSyntaxAttachment? key = none := by
+  simp [checkedSyntaxAttachment?, wrong]
+
+theorem SourceQuery.checkedSyntaxAttachment_missing (query : SourceQuery Component Value)
+    (key : Lean.Name) (missing : query.syntaxOrigins = none) :
+    query.checkedSyntaxAttachment? key = none := by
+  unfold checkedSyntaxAttachment?
+  split <;> simp [missing]
+
+/-- Identical source spans are not equal origin witnesses when the actual
+tree paths differ. -/
+theorem SyntaxCandidateOrigin.ne_of_targetPath_ne {first second : SyntaxCandidateOrigin}
+    (different : first.targetPath ≠ second.targetPath) : first ≠ second :=
+  fun equal => different (congrArg SyntaxCandidateOrigin.targetPath equal)
 
 /-- Use the actual declaration and its source-derived attachment evidence.
 No author-supplied parallel list of candidate endpoints is needed. -/

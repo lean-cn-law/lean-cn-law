@@ -399,6 +399,8 @@ formalized_article article14
 end CnLaw.Semantics.Constitution.EconomicDevelopment
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«014-EconomicDevelopment»
 
 open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.Semantics.Constitution CnLaw.LegalModel

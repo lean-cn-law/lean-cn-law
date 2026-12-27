@@ -1,3 +1,6 @@
+import CnLaw.Kernel.Syntax.Query.Quantifiers
+import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 
@@ -685,3 +688,116 @@ open exercise in
   (src.instrumentalPathways (observe exercise.agencies)).toOption.isNone
 
 end NativeInstrumentalObservation
+
+namespace CoordinatedContextReading
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
+edition_family for registered "context-reading" titled "Context reading" where
+  enacted ("initial", 20260101)
+  amended ("later", 20270101)
+formalized_article fixture retained_from .enactedinitial where
+  | S governance source 1 "1"
+      ({ conclusion := "Two coordinated clauses.", scopeNote := "The second clause does not name an actor.", value := some frames })
+    | S as frames
+      | S
+        | NOUN "board" .nsubj => model board : ObjectId := ⟨"fixture.board"⟩ => { explanation := "First actor." }
+        | VERB "maintains" => model maintain : ObjectId := ⟨"fixture.maintain"⟩ => { explanation := "Independent clause." }
+        | NOUN "services" .obj => model services : ObjectId := ⟨"fixture.services"⟩ => { explanation := "Actual target." }
+      | PUNCT ";"
+      | S .conj
+        | VERB
+          | ADP .adjunction .obl through .enactedinitial
+            | ADP "by" => model actorRole : ArgumentStructure.ThetaRole := .agent => { explanation := "Actual agent." }
+            | NOUN .obl
+              | DET "all" .det => model every : ScopeQuantifier := .universal => { explanation := "No single member can substitute for all." }
+              | NOUN "workers" => model workers : ObjectId := ⟨"fixture.workers"⟩ => { explanation := "Earlier actual agent." }
+          | ADP .adjunction .obl retained_from .amendedlater
+            , { description := "Alternative narrower scope."
+                syntaxCandidates := [{
+                  key := some `onlyFirst
+                  fromTargets := [`bothActions]
+                  target := `firstAction
+                  reason := "Narrower possible attachment of the same legal basis." }] }
+            | ADP "under"
+            | NOUN "law" .obl => model law : ObjectId := ⟨"fixture.law"⟩ => { explanation := "Legal basis." }
+          | VERB
+            | VERB
+              | VERB
+                | VERB "elect" => model elect : ObjectId := ⟨"fixture.elect"⟩ => { explanation := "First action." }
+                | NOUN "officers" .obj => model officers : ObjectId := ⟨"fixture.officers"⟩ => { explanation := "First target." }
+                , { description := "Narrower target.", syntaxRef := some `firstAction }
+              , { description := "Outer actual verbal projection with the same printed span." }
+            | PUNCT ","
+            | VERB .conj
+              | VERB "decide" => model resolveIssue : ObjectId := ⟨"fixture.resolveIssue"⟩ => { explanation := "Second action." }
+              | NOUN "issues" .obj => model issues : ObjectId := ⟨"fixture.issues"⟩ => { explanation := "Second target." }
+            , { description := "Default shared target extent.", syntaxRef := some `bothActions }
+open governance in
+#guard fixture.retainedEditions.all fun ed =>
+  (fixture.nativeSourcesAt ed).any fun source =>
+    source.predicateFrames?.any fun frames =>
+      frames.map (·.predicate) == [some maintain,some elect,some resolveIssue] &&
+      (frames[0]?).any (fun first => first.subjectBinding?.any (·.value == some board)) &&
+      (frames.drop 1).all (·.subjectBindings?.isNone)
+open governance in
+private def observations (source : NativeSentenceSource) (choice : Option Lean.Name) (evidence : FactStatus) :=
+  (source.predicateObservations ⟨.observed (fun _ => .established),.established,
+    fun _ argument _ => if argument.role == .obl then evidence else .undetermined,
+    fun _ _ => .established,fun _ _ => .established⟩ choice).toOption.map fun rows =>
+      rows.map (·.applicability)
+#guard (fixture.nativeSourcesAt .enactedinitial).any fun source =>
+  observations source none .negated == some [.established,.negated,.negated] &&
+  (source.predicateFramesForChoice? (some `onlyFirst)).isNone
+#guard (fixture.nativeSourcesAt .amendedlater).any fun source =>
+  observations source none .undetermined == some [.established,.undetermined,.undetermined] &&
+  observations source (some `onlyFirst) .undetermined == some [.established,.undetermined,.established] &&
+  (source.predicateFramesForChoice? (some `unknown)).isNone
+/-- Move a reference to another real tree node covering the same text. The
+selected origin must retain the actual node, not only its lexical span. -/
+private def moveSameSpan (tree : ClauseTree ReviewTypeBinding) : ClauseTree ReviewTypeBinding :=
+  tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    let note := label.cat.note.getD { description := "" }
+    let changed := if note.syntaxRef == some `firstAction then
+        some {note with syntaxRef := none}
+      else if children.length == 1 && String.join (node.components.map (·.text)) == "electofficers" &&
+        label.cat.linguistic == some (.lex .VERB) then
+        some {note with syntaxRef := some `firstAction}
+      else label.cat.note
+    let result := match label with
+      | .phrase cat kind => .phrase {cat with note := changed} kind
+      | other => other
+    RoseTree.node result children
+
+#guard (fixture.nativeSourcesAt .amendedlater).any fun selected =>
+  let changed := moveSameSpan selected.tree
+  (selected.checkedSyntaxAttachment? `onlyFirst).any (fun original =>
+    (changed.syntaxOrigins?).any (fun choices =>
+      (choices.find? (·.key == `onlyFirst)).any (fun moved =>
+        moved.target == original.target && moved.targetPath != original.targetPath))) &&
+  (selected.tree.components.map (·.text)) == (changed.components.map (·.text)) &&
+  ({selected with tree := changed}).checkedSyntaxAttachment? `onlyFirst == none &&
+  ({selected with syntaxOrigins := none}).checkedSyntaxAttachment? `onlyFirst == none &&
+  (fixture.nativeSourcesAt .enactedinitial).any (fun old =>
+    ({selected with reading := old.reading}).checkedSyntaxAttachment? `onlyFirst == none)
+
+formalized_article contrastFixture retained_from .enactedinitial where
+  | S ordinary source 2 "1" model frame
+    | NOUN "board" .nsubj => model actor : ObjectId := ⟨"contrast.board"⟩ => { explanation := "Ordinary actor." }
+    | VERB "reviews" => model action : ObjectId := ⟨"contrast.review"⟩ => { explanation := "Ordinary action." }
+    | NOUN "files" .obj => model object : ObjectId := ⟨"contrast.files"⟩ => { explanation := "Actual object." }
+  | S entitlement source 2 "2" model frame
+    | NOUN "board" .nsubj => model actor := ordinary.actor => { explanation := "Actual actor." }
+    | AUX "may" .aux => model modality : NKind := .right => { explanation := "Independent right." }
+    | VERB "review" => model action := ordinary.action => { explanation := "Actual action." }
+    | NOUN "files" .obj => model object := ordinary.object => { explanation := "Actual object." }
+  | S forbidden source 2 "3" model frame
+    | NOUN "board" .nsubj => model actor := ordinary.actor => { explanation := "Actual actor." }
+    | AUX "must not" .aux => model modality : NKind := .prohibition => { explanation := "Explicit prohibition." }
+    | VERB "review" => model action := ordinary.action => { explanation := "Actual action." }
+    | NOUN "files" .obj => model object := ordinary.object => { explanation := "Actual object." }
+
+#guard (contrastFixture.nativeSourcesAt .enactedinitial).map (fun source =>
+  source.predicateFrames?.map (List.map SourcePredicateFrame.modality?)) ==
+  [some [none],some [some .right],some [some .prohibition]]
+
+end CoordinatedContextReading

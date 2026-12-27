@@ -1,0 +1,265 @@
+import Lean
+import CnLaw.Kernel.Normative.Conditions
+
+/-! The shared article parser and pure source-structure helpers. Both
+the authored-structure checker and the compiler use the same syntax and
+coordination decisions, without importing the elaboration implementation. -/
+namespace CnLaw.Syntax
+open Lean
+
+syntax (name := articleExportTerm) "export_term " ident (&" models " term:max)? " => " term : term
+syntax (name := articleExportTermParts) "export_term " ident "[" str,+ "]" " => " term : term
+syntax (name := articleRegisterTermModels)
+  "register_term_models " term:max &" models " term:max " => " term : term
+syntax "use_term " term:max " => " term : term
+declare_syntax_cat articleSentenceSpec
+declare_syntax_cat generatedModelOutput
+syntax (name := articleUseModel) "use_term " ident " as " (generatedModelOutput)? ident
+  (&" only " "[" term:max,+ "]" (&" default " term:max)?)? " => " term : term
+
+-- The containing tree marks lexical bindings during lowering.
+def articleModelIntro := Lean.Parser.nonReservedSymbol "model" (includeIdent := true)
+
+syntax (name := articleNodeModel)
+  atomic(articleModelIntro (generatedModelOutput)? ident (":" term)? " := ") term:max
+  (" at_slot " term:max)? ("," term:max)? " => " term : term
+
+syntax "owned_organization_word% " str " in " term : term
+
+declare_syntax_cat articleEditionScope
+syntax " inserted_from " term:max (&" through " term:max)? : articleEditionScope
+syntax " retained_from " term:max (&" through " term:max)? : articleEditionScope
+declare_syntax_cat articleIndentedLine
+declare_syntax_cat articleNodeWindow (behavior := symbol)
+syntax (name := articleNodeWindowRetainedFrom)
+  &" retained_from " term:max (&" through " term:max)? : articleNodeWindow
+syntax (name := articleNodeWindowThrough) &" through " term:max : articleNodeWindow
+syntax (name := articleWindowedLeaf) "|" ident str ("." ident)?
+  articleNodeWindow (" => " term)? : articleIndentedLine
+syntax (name := articleCollectedTerm) "|" ident str (articleNodeWindow)? " use_term " ident
+  (colGt "," term:max)? : articleIndentedLine
+syntax (name := articleWrittenLeaf) "|" ident str ("." ident)? : articleIndentedLine
+syntax (name := articleNamedLeaf) "|" ident str ("." ident)? (articleNodeWindow)?
+  &"as " ident : articleIndentedLine
+
+syntax (name := articleWrittenReviewedLeaf) "|" ident str ("." ident)?
+  (&" export_term " ident)? " => " term : articleIndentedLine
+-- A lexical node may point to one local relation.
+-- Only distinct, reused source anchors need an explicit slot.
+syntax (name := articleWrittenLinkedLeaf) "|" ident str "[" ident "]"
+  (&" at_slot " ident)? colGt "," term:max : articleIndentedLine
+-- An empty reference is an explicit request for the direct parent's relation.
+-- It is never inferred from the POS or spelling of the leaf.
+syntax (name := articleParentRelationLeaf) "|" ident str "[" "]"
+  (articleNodeWindow)? (&" at_slot " ident)? (colGt "," term:max)? : articleIndentedLine
+-- [-n] starts from the same parent as [] and climbs n more tree edges.
+syntax (name := articleAncestorRelationLeaf) "|" ident str "[" "-" num "]"
+  (colGt "," term:max)? : articleIndentedLine
+syntax (name := articleWrittenFieldsLeaf) "|" ident str ("." ident)?
+  colGt "," term:max : articleIndentedLine
+syntax "|" ident "⟨" term "⟩" : articleIndentedLine
+declare_syntax_cat articleSourceNumber
+syntax num : articleSourceNumber
+syntax str : articleSourceNumber
+
+declare_syntax_cat articleSourceWindow (behavior := both)
+syntax &" retained_from " term:max (&" through " term:max)? : articleSourceWindow
+
+declare_syntax_cat articleSourceParagraph
+syntax str : articleSourceParagraph
+syntax (name := articleSourceParagraphWindows) atomic(
+  str articleSourceWindow
+  (ppLine colGt &" source " (atomic(articleSourceNumber lookahead(str)))? str articleSourceWindow)+) : articleSourceParagraph
+
+-- Contextual keywords here leave ordinary Lean identifiers available.
+declare_syntax_cat articlePhraseExport (behavior := both)
+syntax (name := articlePhraseSource) &"source " atomic(articleSourceNumber lookahead(str)) articleSourceParagraph : articlePhraseExport
+syntax (name := articleRelativePhraseSource) &"source " articleSourceParagraph : articlePhraseExport
+syntax &"condition" (ppSpace ident)? : articlePhraseExport
+syntax (name := articleRetainedPhraseCategory) &"category " ident ("." ident)* articleNodeWindow : articlePhraseExport
+syntax &"as " ident (" : " term:max)? : articlePhraseExport
+syntax articleModelIntro ident (" : " term:max)? " := " term:max : articlePhraseExport
+syntax articleModelIntro ident : articlePhraseExport
+syntax &"export_term " ident ("[" str,+ "]")? : articlePhraseExport
+syntax "use_term " ident : articlePhraseExport
+syntax (name := articleIndentedPhrase) withPosition(
+  "|" ident ("." ident)* (articleNodeWindow)?
+  articlePhraseExport* ("(" ident " := " term ")")?
+  colGt many1Indent(ppLine colEq articleIndentedLine)
+  (colGt "," term:max)?) : articleIndentedLine
+
+-- A review belongs to the node, not to its last child. Accept it next to
+-- the header and lower it to the same canonical source-node representation.
+declare_syntax_cat articleHeadingReview
+syntax "," term:max : articleHeadingReview
+syntax (name := articleHeadingReviewedPhrase) withPosition(
+  "|" ident ("." ident)* (articleNodeWindow)?
+  articlePhraseExport* ("(" ident " := " term ")")?
+  colGt articleHeadingReview colGt many1Indent(ppLine colEq articleIndentedLine)) : articleIndentedLine
+
+syntax (name := articleSourceAddressInForce) withPosition(
+  "|" &"S" ident &" source " articleSourceNumber articleSourceParagraph (articleEditionScope)?
+  (articleModelIntro ident (":" term:max)? (" := " term:max)?)?
+  colGt many1Indent(ppLine colEq articleIndentedLine)) : articleSentenceSpec
+
+syntax (name := articleDeclaredSourceModel) withPosition(
+  "|" &"S" ident &" source " articleSourceNumber articleSourceParagraph term:max (articleEditionScope)?
+  colGt many1Indent(ppLine colEq articleIndentedLine)) : articleSentenceSpec
+
+syntax (name := articleInheritedSourceAddress) withPosition(
+  "|" &"S" ident &" source " articleSourceParagraph (articleEditionScope)?
+  colGt many1Indent(ppLine colEq articleIndentedLine)) : articleSentenceSpec
+
+syntax (name := articleInheritedSourceModel) withPosition(
+  "|" &"S" ident &" source " articleSourceParagraph term:max (articleEditionScope)?
+  colGt many1Indent(ppLine colEq articleIndentedLine)) : articleSentenceSpec
+
+-- Macro-only forms after resolving the author's source coordinate.
+-- Neither form belongs to the author-facing sentence category.
+declare_syntax_cat loweredArticleSentence
+syntax (name := articleSourceAddressAtRoot) withPosition(
+  "|" &"S" ident &" source " term:max articleSourceNumber articleSourceParagraph (articleEditionScope)?
+  colGt many1Indent(ppLine colEq articleIndentedLine)) : loweredArticleSentence
+
+syntax (name := articleSourceAtRoot) withPosition(
+  "|" &"S" ident &" source " term:max (articleEditionScope)?
+  colGt many1Indent(ppLine colEq articleIndentedLine)) : loweredArticleSentence
+
+declare_syntax_cat articleRootSource
+syntax articleSourceNumber : articleRootSource
+syntax (name := articleRootSourceWindows) atomic(
+  articleSourceNumber articleSourceWindow
+  (ppLine colGt &" source " articleSourceNumber articleSourceWindow)+) : articleRootSource
+
+syntax (name := formalizedArticleCmd) "formalized_article " ident
+  (" retained_from " term:max (&" through " term:max)? (" in " ident " with_windows " term)?)?
+  (&" source " articleRootSource)? " where " articleSentenceSpec+ : command
+
+/-- Normalize author review placement before any structure, model,
+condition or style analysis. The review's original source span is kept. -/
+partial def normalizeArticleReviewOrder (s : Syntax) : Syntax :=
+  match s with
+  | .node info kind args =>
+    let args := args.map normalizeArticleReviewOrder
+    if kind == `CnLaw.Syntax.articleHeadingReviewedPhrase then
+      .node info `CnLaw.Syntax.articleIndentedPhrase
+        (args.extract 0 6 ++ #[args[7]!, mkNullNode args[6]!.getArgs])
+    else .node info kind args
+  | _ => s
+
+def directConjunct (line : TSyntax `articleIndentedLine) : Bool :=
+  match line with
+  | `(articleIndentedLine| | $_tag:ident $_text:str $[. $dep:ident]? $_window:articleNodeWindow
+      $[=> $_review:term]?) => dep.any (·.getId == `conj)
+  | `(articleIndentedLine| | $_tag:ident $_text:str $[. $dep:ident]?) => dep.any (·.getId == `conj)
+  | `(articleIndentedLine| | $_tag:ident $_text:str $[. $dep:ident]? , $_note:term) =>
+    dep.any (·.getId == `conj)
+  | `(articleIndentedLine| | $_tag:ident $_text:str $[. $dep:ident]? $[export_term $_id:ident]? => $_val:term) =>
+    dep.any (·.getId == `conj)
+  | `(articleIndentedLine| | $_tag:ident $[. $marks:ident]* $[$_window:articleNodeWindow]? $_exports:articlePhraseExport* $[($_name:ident := $_model:term)]? $_children:articleIndentedLine* $[, $_note:term]?) =>
+    marks.any (·.getId == `conj)
+  | _ => false
+
+def hasGrammarRelation (marks : Array (TSyntax `ident))
+    (children : Array (TSyntax `articleIndentedLine)) : Bool :=
+  marks.any (·.getId == `adjunction) || children.any directConjunct
+
+partial def containsVersionedNode (stx : Syntax) : Bool :=
+  stx.isOfKind `CnLaw.Syntax.articleNodeWindowRetainedFrom ||
+    stx.isOfKind `CnLaw.Syntax.articleNodeWindowThrough ||
+    stx.isOfKind `CnLaw.Syntax.articleSourceParagraphWindows ||
+    stx.getArgs.any containsVersionedNode
+
+partial def hasStablePrinting (line : TSyntax `articleIndentedLine) : Bool :=
+  match line with
+  | `(articleIndentedLine| | $_tag:ident $[. $_marks:ident]* $[$window:articleNodeWindow]? $_exports:articlePhraseExport* $[($_name:ident := $_relation:term)]? $children:articleIndentedLine* $[, $_review:term]?) =>
+    window.isNone && children.any hasStablePrinting
+  | _ => !containsVersionedNode line.raw
+
+/-- A single group has one head. Only the final separator may be a
+coordinator. No surface token determines grouping or legal meaning.
+An unmarked collection additionally needs uniform, fixed lexical members. -/
+private def simpleCoordination (children : Array (TSyntax `articleIndentedLine))
+    (unmarked : Option Name := none) : Bool :=
+  children.size >= 3 && children.size % 2 == 1 &&
+    children.toList.zipIdx.all fun (child, index) =>
+      let pos := child.raw[1].getId
+      if index % 2 == 0 then
+        match unmarked with
+        | some tag => pos == tag && child.raw.isOfKind `CnLaw.Syntax.articleWrittenReviewedLeaf &&
+            child.raw[3].getArgs.isEmpty
+        | none => ![`CCONJ, `PUNCT].contains pos && directConjunct child == (index != 0) &&
+            hasStablePrinting child
+      else
+        pos == (if index + 2 == children.size then `CCONJ else `PUNCT) &&
+          !containsVersionedNode child.raw &&
+          (unmarked.isNone || ((child.raw.isOfKind `CnLaw.Syntax.articleWrittenLeaf ||
+            child.raw.isOfKind `CnLaw.Syntax.articleWrittenReviewedLeaf ||
+            child.raw.isOfKind `CnLaw.Syntax.articleWrittenFieldsLeaf) && child.raw[3].getArgs.isEmpty))
+
+private def flatCollection (line : Syntax) : Bool := Id.run do
+  unless line.isOfKind `CnLaw.Syntax.articleIndentedPhrase do return false
+  let `(articleIndentedLine| | $tag:ident $[. $_marks:ident]* $specs:articlePhraseExport* $children:articleIndentedLine* $[, $_:term]?) :=
+    (⟨line⟩ : TSyntax `articleIndentedLine) | return false
+  let #[collection] := specs.filter (fun x => x.raw[0].getAtomVal != "condition") | return false
+  let `(articlePhraseExport| as $_:ident) := collection | return false
+  return [`NOUN, `VERB].contains tag.getId && !containsVersionedNode line &&
+    (simpleCoordination children (some tag.getId) ||
+      (tag.getId == `NOUN && simpleCoordination children (some `PROPN)))
+
+def inferCollectedDependencies (line : Syntax) : Syntax := Id.run do
+  unless flatCollection line do return line
+  -- Preserve the original tokens, term exports, evidence and source locations.
+  let parts := line[6].getArgs.mapIdx fun i child =>
+    if i == 0 || i % 2 == 1 then child else
+      child.setArg 3 (mkNullNode #[mkAtomFrom child ".", mkIdentFrom child `conj])
+  return line.setArg 6 (line[6].setArgs parts)
+
+/-- Only structural words marked by the direct phrase's attachment
+can omit a grammatical link. A named projection is a different
+choice. A version-specific conjunct alone cannot license a stable link. -/
+def directGrammarMarker (owner : Syntax) (pos : Name) : Bool :=
+  match (⟨owner⟩ : TSyntax `articleIndentedLine) with
+  | `(articleIndentedLine| | $_:ident $[. $marks:ident]* $[$_:articleNodeWindow]? $_:articlePhraseExport* $children:articleIndentedLine* $[, $_:term]?) =>
+    if pos == `CCONJ then simpleCoordination children
+    else [`PART, `ADP, `DET, `AUX].contains pos && marks.any (·.getId == `adjunction)
+  | _ => false
+
+/-- A coordinator contributes its linguistic role only to the immediate
+condition group. Ordinary coordination has no implication for evidence. -/
+def conditionLink? (line : TSyntax `articleIndentedLine) :
+    Option ConditionGrouping := do
+  let s := line.raw
+  guard (s.isOfKind `CnLaw.Syntax.articleWrittenLeaf || s.isOfKind `CnLaw.Syntax.articleWrittenFieldsLeaf)
+  guard (s[1].getId == `CCONJ)
+  let some role := s[3].getArgs.back? | none
+  match role.getId with
+  | `any => some .any
+  | `all => some .all
+  | _ => none
+
+/-- Erase only the checked evidence operation for the lexical collection
+lookup. Both the source audit and expansion still require a real collection. -/
+def lexicalCoordinator (c : TSyntax `articleIndentedLine) : TSyntax `articleIndentedLine :=
+  if (conditionLink? c).isNone then c else ⟨c.raw.setArg 3 (mkNullNode #[])⟩
+
+/-- A bare coordinator can refer only to the unique fixed collection
+on its immediate parent. Never search through a nested or versioned phrase.
+The source audit uses the same decision as the model expander. -/
+def collectionLink? (parent child : TSyntax `articleIndentedLine) :
+    Option (TSyntax `ident × TSyntax `ident × TSyntax `str) := do
+  let (pos, text, explicit) ← match lexicalCoordinator child with
+    | `(articleIndentedLine| | $pos:ident $text:str) => some (pos, text, false)
+    | `(articleIndentedLine| | $pos:ident $text:str []) => some (pos, text, true)
+    | _ => none
+  guard (pos.getId == `CCONJ)
+  let `(articleIndentedLine| | $_:ident $[. $_:ident]* $exports:articlePhraseExport* $children:articleIndentedLine* $[, $_:term]?) := parent | none
+  let #[id] := exports.filterMap (fun spec => match spec with
+    | `(articlePhraseExport| as $id:ident $[: $_:term]?) => some id
+    | _ => none) | none
+  unless flatCollection parent.raw do
+    guard (!containsVersionedNode parent.raw && children.any directConjunct)
+    guard (explicit || simpleCoordination children)
+  return (id, pos, text)
+
+end CnLaw.Syntax

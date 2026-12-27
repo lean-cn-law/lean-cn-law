@@ -298,6 +298,7 @@ formalized_article article15
 end CnLaw.Semantics.Constitution.EconomicOrder
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«015-EconomicOrder»
 
