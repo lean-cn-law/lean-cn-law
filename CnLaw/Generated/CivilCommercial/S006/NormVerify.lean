@@ -190,7 +190,7 @@ def NormSemanticsPilot.snapshot_cn_03_006 : CnLawNormVerify.Snapshot :=
     CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2.art10p2Projection
     NormSemanticsPilot.snapshot_cn_03_006)
 
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2","key":["cn_03_006","2013-10-25",8,0,"1","消费者享有知悉其购买、使用的商品或者接受的服务的真实情况的权利。","List CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2.Art8ConsumerInfoItem","enumeration"]}
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2","key":["cn_03_006","2013-10-25",8,0,"1","消费者享有知悉其购买、使用的商品或者接受的服务的真实情况的权利。","List CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2.Art8P1RightItem","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions

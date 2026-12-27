@@ -9,25 +9,25 @@
     "law_id": "cn_03_006",
     "article": "7",
     "module": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2",
-    "theorem": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2.art7_safety_intact_iff"
+    "theorem": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2.art7_p1_intact_established_iff"
   },
   {
     "law_id": "cn_03_006",
     "article": "7",
     "module": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2",
-    "theorem": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2.art7_safety_intact_negated_iff"
+    "theorem": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2.art7_p1_intact_negated_iff"
   },
   {
     "law_id": "cn_03_006",
     "article": "7",
     "module": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2",
-    "theorem": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2.art7_compliant_offering_iff"
+    "theorem": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2.art7_safety_req_established_iff"
   },
   {
     "law_id": "cn_03_006",
     "article": "7",
     "module": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2",
-    "theorem": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2.art7_compliant_offering_negated_iff"
+    "theorem": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2.art7_safety_req_negated_iff"
   },
   {
     "law_id": "cn_03_006",
@@ -57,19 +57,31 @@
     "law_id": "cn_03_006",
     "article": "8",
     "module": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2",
-    "theorem": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2.info_scope_member_true_iff"
+    "theorem": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2.info_scope_goods_items_established"
   },
   {
     "law_id": "cn_03_006",
     "article": "8",
     "module": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2",
-    "theorem": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2.info_scope_member_false_iff"
+    "theorem": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2.info_scope_service_items_established"
   },
   {
     "law_id": "cn_03_006",
     "article": "8",
     "module": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2",
-    "theorem": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2.info_scope_member_cases"
+    "theorem": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2.info_scope_cross_class_negated"
+  },
+  {
+    "law_id": "cn_03_006",
+    "article": "8",
+    "module": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2",
+    "theorem": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2.info_scope_other_relevant_eq"
+  },
+  {
+    "law_id": "cn_03_006",
+    "article": "8",
+    "module": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2",
+    "theorem": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2.info_scope_boundary_cases"
   },
   {
     "law_id": "cn_03_006",
@@ -237,7 +249,7 @@
     "law_id": "cn_03_006",
     "article": "14",
     "module": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2",
-    "theorem": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2.art14_dignity_custom_iff"
+    "theorem": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2.art14_dignity_custom_established_iff"
   },
   {
     "law_id": "cn_03_006",
@@ -249,13 +261,13 @@
     "law_id": "cn_03_006",
     "article": "14",
     "module": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2",
-    "theorem": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2.art14_info_in_scene_iff"
+    "theorem": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2.art14_info_protected_established_iff"
   },
   {
     "law_id": "cn_03_006",
     "article": "14",
     "module": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2",
-    "theorem": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2.art14_info_in_scene_negated_iff"
+    "theorem": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2.art14_info_protected_negated_iff"
   },
   {
     "law_id": "cn_03_006",
