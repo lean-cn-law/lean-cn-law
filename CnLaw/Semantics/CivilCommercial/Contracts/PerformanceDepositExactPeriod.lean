@@ -314,6 +314,27 @@ theorem depositClaimExactModel_leap_year_divergence :
   simp only [depositClaimExactModel_adapter]
   decide
 
+/-- 五年公历跨度的非闰世纪反向分歧见证：`2097-01-01` 提存，跨 2100 年非闰年，
+五年期间末日为 `2102-01-01`（共 1825 日）；`2102-01-02` 精确入口已认定消灭，
+但旧 1826 日近似仍认为存续（起算日 + 1826 日正好为 `2102-01-02`）。 -/
+theorem depositClaimExactModel_nonleap_century_divergence :
+    let sched := depositWeekdayReplaySchedule.classify
+    let result (f : DepositClaimExactFacts) : Option DepositClaimPeriodStatus :=
+      match depositClaimExactModel.expected sched f with
+      | .determined status => status
+      | .unknown _ => none
+    result
+      { depositDate := some ⟨2097, 1, 1⟩
+      , claimDate := some ⟨2102, 1, 1⟩
+      , holidayPolicy := .noRollover } = some .alive ∧
+    result
+      { depositDate := some ⟨2097, 1, 1⟩
+      , claimDate := some ⟨2102, 1, 2⟩
+      , holidayPolicy := .noRollover } = some .extinguished ∧
+    (⟨2097, 1, 1⟩ : Ymd).toOrdinal + 1826 = (⟨2102, 1, 2⟩ : Ymd).toOrdinal := by
+  simp only [depositClaimExactModel_adapter]
+  decide
+
 /-- 第 574 条第 2 款 + 第二百零三条 2029 年五一假期顺延见证：`2024-05-01` 提存，
 五年期间届满日 `2029-05-01` 逢法定休假日顺延至 `2029-05-02`；当日行使领取权仍存续，
 次日已消灭。 -/

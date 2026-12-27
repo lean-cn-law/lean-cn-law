@@ -9,6 +9,7 @@
 | 第 574 条第 2 款、第 203 条 | `depositClaimExactModel` 接收提存日、领取行使日与休假日历，按公历五年跨度与末日顺延判定 `.excludedStartOrPrior`、`.alive` 或 `.extinguished`；入口与定义一致。 | `depositClaimExactModel_adapter`、`depositClaimExactModel_sound` |
 | 第 574 条第 2 款 | 任一已提供日期无效时返回 `.unknown .invalidDate`；日期合法、提存日与领取日均已知但五年期间计算返回任意未知原因时，公开入口原样传播该原因。 | `depositClaimExactModel_invalid_date`、`depositClaimExactModel_final_unknown` |
 | 第 574 条第 2 款 | 提存日 `2023-03-11`、行使日 `2028-03-11` 的五年跨度为 1827 日，当日领取权仍存续；次日已消灭。旧模块 1826 日近似会提前一日认定消灭。 | `depositClaimExactModel_leap_year_divergence` |
+| 第 574 条第 2 款 | 提存日 `2097-01-01` 跨 2100 年非闰年，五年期间末日为 `2102-01-01`（共 1825 日）；`2102-01-02` 精确入口已消灭，但旧 1826 日近似因起算日加 1826 日正好为该日而误认存续。 | `depositClaimExactModel_nonleap_century_divergence` |
 | 第 574 条第 2 款、第 203 条 | 提存日 `2024-05-01` 的五年届满日 `2029-05-01` 在回归日历中为法定休假日，顺延至 `2029-05-02`：当日行使仍存续，次日已消灭。 | `depositClaimExactModel_may2029_rollover` |
 | 第 574 条第 2 款、第 203 条 | 上述 2029 年算例在日历缺少 `2029-05-01` 时返回 `.unknown .missingHolidayData`，不静默回落到固定日数。 | `depositClaimExactModel_missing_calendar` |
 
