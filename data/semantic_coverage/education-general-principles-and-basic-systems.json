@@ -1,0 +1,1124 @@
+[
+  {
+    "law_id": "cn_04_024",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art2_scope_of_application_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art2_scope_of_application_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art2_scope_of_application_negated_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art2_scope_of_application_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art2_scope_of_application_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art6_ideological_political_education_content_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art6_ideological_political_education_content_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art6_ideological_political_education_content_negated_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art6_ideological_political_education_content_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art6_ideological_political_education_content_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art8_public_interest_compliance_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art8_public_interest_compliance_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art8_public_interest_compliance_negated_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art8_public_interest_compliance_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art8_public_interest_compliance_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art8_religion_separation_prohibition_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art8_religion_separation_prohibition_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art8_religion_separation_prohibition_negated_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art8_religion_separation_prohibition_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art8_religion_separation_prohibition_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art9_right_and_duty_of_education_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art9_right_and_duty_of_education_components_distinct"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art9_right_and_duty_of_education_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art9_right_and_duty_of_education_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art9_equal_education_opportunity_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art9_equal_education_opportunity_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art9_equal_education_opportunity_negated_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art9_equal_education_opportunity_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art9_equal_education_opportunity_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art10_minority_education_support_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art10_minority_education_support_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art10_minority_education_support_negated_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art10_minority_education_support_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art10_minority_education_support_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art10_remote_poverty_support_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art10_remote_poverty_support_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art10_remote_poverty_support_negated_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art10_remote_poverty_support_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art10_remote_poverty_support_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art10_disability_education_support_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art10_disability_education_support_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art10_disability_education_support_negated_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art10_disability_education_support_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art10_disability_education_support_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art11_education_equity_measures_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art11_education_equity_measures_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art11_education_equity_measures_negated_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art11_education_equity_measures_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art11_education_equity_measures_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art11_education_research_promotion_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art11_education_research_promotion_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art11_education_research_promotion_negated_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art11_education_research_promotion_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art11_education_research_promotion_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art12_common_language_instruction_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art12_common_language_instruction_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art12_common_language_instruction_negated_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art12_common_language_instruction_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art12_common_language_instruction_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art12_bilingual_education_permission_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art12_bilingual_education_permission_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art12_bilingual_education_permission_negated_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art12_bilingual_education_permission_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art12_bilingual_education_permission_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art12_bilingual_education_support_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art12_bilingual_education_support_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art12_bilingual_education_support_negated_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art12_bilingual_education_support_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art12_bilingual_education_support_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art13_reward_for_outstanding_contribution_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art13_reward_for_outstanding_contribution_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art13_reward_for_outstanding_contribution_negated_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art13_reward_for_outstanding_contribution_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art13_reward_for_outstanding_contribution_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art14_hierarchical_administration_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art14_hierarchical_administration_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art14_hierarchical_administration_negated_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art14_hierarchical_administration_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art14_hierarchical_administration_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art14_basic_and_secondary_education_management_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art14_basic_and_secondary_education_management_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art14_basic_and_secondary_education_management_negated_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art14_basic_and_secondary_education_management_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art14_basic_and_secondary_education_management_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art14_higher_education_management_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art14_higher_education_management_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art14_higher_education_management_negated_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art14_higher_education_management_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art14_higher_education_management_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art15_national_education_authority_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art15_national_education_authority_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art15_national_education_authority_negated_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art15_national_education_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art15_national_education_authority_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art15_local_education_authority_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art15_local_education_authority_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art15_local_education_authority_negated_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art15_local_education_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art15_local_education_authority_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art15_other_departments_competence_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art15_other_departments_competence_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art15_other_departments_competence_negated_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art15_other_departments_competence_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art15_other_departments_competence_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art16_reporting_and_supervision_duty_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art16_reporting_and_supervision_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art16_reporting_and_supervision_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art16_reporting_and_supervision_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art17_school_education_system_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art17_school_education_system_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art17_school_education_system_negated_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art17_school_education_system_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art17_school_education_system_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art17_school_system_rule_making_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art17_school_system_rule_making_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art17_school_system_rule_making_negated_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art17_school_system_rule_making_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art17_school_system_rule_making_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art18_preschool_access_support_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art18_preschool_access_support_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art18_preschool_access_support_negated_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art18_preschool_access_support_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art18_preschool_access_support_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art19_nine_year_compulsory_education_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art19_nine_year_compulsory_education_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art19_nine_year_compulsory_education_negated_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art19_nine_year_compulsory_education_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art19_nine_year_compulsory_education_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art19_compulsory_attendance_guarantee_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art19_compulsory_attendance_guarantee_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art19_compulsory_attendance_guarantee_negated_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art19_compulsory_attendance_guarantee_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art19_compulsory_attendance_guarantee_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art19_guardian_compulsory_duty_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art19_guardian_compulsory_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art19_guardian_compulsory_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art19_guardian_compulsory_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art19_guardian_compulsory_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art20_vocational_and_continuing_education_systems_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art20_vocational_and_continuing_education_systems_components_distinct"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art20_vocational_and_continuing_education_systems_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art20_vocational_and_continuing_education_systems_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art20_vocational_training_guarantee_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art20_vocational_training_guarantee_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art20_vocational_training_guarantee_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art20_vocational_training_guarantee_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art21_national_education_examination_system_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art21_national_education_examination_system_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art21_national_education_examination_system_negated_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art21_national_education_examination_system_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art21_national_education_examination_system_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art21_examination_type_and_administration_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art21_examination_type_and_administration_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art21_examination_type_and_administration_negated_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art21_examination_type_and_administration_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art21_examination_type_and_administration_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art22_academic_certificate_system_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art22_academic_certificate_system_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art22_academic_certificate_system_negated_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art22_academic_certificate_system_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art22_academic_certificate_system_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art22_certificate_issuance_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art22_certificate_issuance_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art22_certificate_issuance_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art23_degree_system_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art23_degree_system_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art23_degree_system_negated_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art23_degree_system_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art23_degree_system_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art23_degree_conferral_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art23_degree_conferral_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art23_degree_conferral_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art23_degree_conferral_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art24_illiteracy_elimination_duty_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art24_illiteracy_elimination_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art24_illiteracy_elimination_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art24_illiteracy_elimination_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art24_illiteracy_elimination_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art24_illiteracy_education_duty_of_citizens_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art24_illiteracy_education_duty_of_citizens_established_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art24_illiteracy_education_duty_of_citizens_negated_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art24_illiteracy_education_duty_of_citizens_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art24_illiteracy_education_duty_of_citizens_provision_article"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art25_supervision_and_evaluation_systems_states"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art25_supervision_and_evaluation_systems_components_distinct"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art25_supervision_and_evaluation_systems_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems",
+    "theorem": "CnLaw.Semantics.Administrative.Education.GeneralPrinciplesAndBasicSystems.art25_supervision_and_evaluation_systems_provision_article"
+  }
+]
