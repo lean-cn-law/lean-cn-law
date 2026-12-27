@@ -879,14 +879,14 @@ def _extract_doc_declared_scopes(text: str, by_name: dict[str, int]) -> tuple[tu
 
 
 def _topic_changed_paths(root: Path, base: str) -> list[str]:
-    """List repo-relative added/modified paths from `base` (committed + uncommitted + untracked)."""
+    """List repo-relative added/modified/renamed-to paths from `base` (committed + uncommitted + untracked)."""
     base_sha = subprocess.check_output(
         ["git", "rev-parse", "--verify", "--end-of-options", f"{base}^{{commit}}"],
         cwd=root,
         text=True,
     ).strip()
     committed_and_wt = subprocess.check_output(
-        ["git", "diff", "--name-only", "--diff-filter=AM", base_sha],
+        ["git", "diff", "--name-only", "-M", "--diff-filter=AMR", base_sha],
         cwd=root,
         text=True,
     ).splitlines()
@@ -960,16 +960,27 @@ def _link_target_at(text: str, start: int) -> str:
     return text[start:k].strip()
 
 
+def _is_backslash_escaped(text: str, pos: int) -> bool:
+    backslashes = 0
+    i = pos - 1
+    while i >= 0 and text[i] == "\\":
+        backslashes += 1
+        i -= 1
+    return backslashes % 2 == 1
+
+
 def extract_mapping_link_targets(text: str) -> list[tuple[int, str]]:
-    """Extract (lineno, target) of Markdown links outside code spans, fences and HTML comments.
+    """Extract (lineno, target) of Markdown links outside code spans, fences, HTML comments and escapes.
 
     Covers inline links `[label](target)` (including images and optional titles) and reference
-    link definitions `[id]: target` (excluding footnote definitions `[^id]: ...`).
+    link definitions `[id]: target` (excluding footnote definitions `[^id]: ...`). Opening brackets
+    preceded by an odd number of backslashes are treated as escaped text, and an HTML comment's
+    closing `-->` is recognized even on an indented line so trailing text on that line is parsed.
     """
     links: list[tuple[int, str]] = []
     in_comment = False
     for lineno, line, in_fence in _iter_lines_with_fence_state(text):
-        if in_fence or line.startswith("    ") or line.startswith("\t"):
+        if not in_comment and (in_fence or line.startswith("    ") or line.startswith("\t")):
             continue
         masked, in_comment = _mask_inline_code_and_comments(line, in_comment)
         def_match = _LINK_DEF_RE.match(masked)
@@ -979,15 +990,18 @@ def extract_mapping_link_targets(text: str) -> list[tuple[int, str]]:
                 links.append((lineno, target))
             continue
         for m in re.finditer(r"\]\(\s*", masked):
+            open_idx = masked.rfind("[", 0, m.start())
+            if open_idx == -1 or _is_backslash_escaped(masked, open_idx):
+                continue
             target = _link_target_at(masked, m.end())
             if target:
                 links.append((lineno, target))
     return links
 
 
-def _broken_relative_links(root: Path, rel: str, text: str) -> dict[int, tuple[str, str]]:
-    """Return lineno -> (raw target, normalized missing target key) for broken repository-relative links."""
-    broken: dict[int, tuple[str, str]] = {}
+def _relative_link_candidates(rel: str, text: str) -> list[tuple[int, str, str]]:
+    """Return ordered (lineno, raw target, normalized target) for repo-relative link targets."""
+    candidates: list[tuple[int, str, str]] = []
     doc_dir = posixpath.dirname(rel)
     for lineno, raw in extract_mapping_link_targets(text):
         t = raw.strip()
@@ -1000,12 +1014,33 @@ def _broken_relative_links(root: Path, rel: str, text: str) -> dict[int, tuple[s
             continue
         decoded = unquote(path_part)
         norm_rel = posixpath.normpath(posixpath.join(doc_dir, decoded))
-        if norm_rel == ".." or norm_rel.startswith("../"):
-            broken[lineno] = (raw, norm_rel)
-            continue
-        if not (root / Path(*norm_rel.split("/"))).exists():
-            broken[lineno] = (raw, norm_rel)
-    return broken
+        candidates.append((lineno, raw, norm_rel))
+    return candidates
+
+
+def _base_tree_existing_paths(root: Path, base_sha: str, norm_rels: set[str]) -> set[str]:
+    """Return the subset of `norm_rels` that exist in the base Git tree (not the working tree)."""
+    existing: set[str] = set()
+    paths = sorted(
+        p for p in norm_rels
+        if p and p != ".." and not p.startswith("../") and not p.startswith(":") and "\x00" not in p
+    )
+    for i in range(0, len(paths), 200):
+        batch = paths[i:i + 200]
+        proc = subprocess.run(
+            ["git", "ls-tree", "--full-tree", "-z", "--end-of-options", base_sha, "--", *batch],
+            cwd=root,
+            check=True,
+            capture_output=True,
+        )
+        for entry in proc.stdout.split(b"\x00"):
+            if not entry or b"\t" not in entry:
+                continue
+            meta, raw_path = entry.split(b"\t", 1)
+            parts = meta.split()
+            if len(parts) >= 2 and parts[1] in (b"blob", b"tree"):
+                existing.add(raw_path.decode("utf-8", errors="surrogateescape"))
+    return existing
 
 
 def mapping_relative_link_errors(
@@ -1017,13 +1052,22 @@ def mapping_relative_link_errors(
 
     External URI schemes, protocol-relative URLs (`//`), site-root paths (`/`), pure `#fragment`
     links and fragments/queries on existing files are handled by design; code spans, fenced code
-    blocks (fenced or 4-space/tab indented) and HTML comments are ignored. With `base` set, pre-existing broken targets in the base
-    version of the same file are tolerated (only new broken targets or extra occurrences fail), so
-    unrelated edits are not blocked by legacy debt. With `base=None`, every broken link is reported.
+    blocks (fenced or 4-space/tab indented), HTML comments and backslash-escaped link openings are
+    ignored. With `base` set, broken targets that already resolved to missing entries in the base
+    Git tree version of the same file are tolerated by occurrence count (only new broken targets
+    or extra occurrences fail), so unrelated edits are not blocked by legacy debt. With `base=None`,
+    every broken link is reported.
     """
     from topic_base import TopicBaseError, read_base_file
 
     can_use_git_base = base is not None and (root / ".git").exists()
+    base_sha: str | None = None
+    if can_use_git_base and base is not None:
+        base_sha = subprocess.check_output(
+            ["git", "rev-parse", "--verify", "--end-of-options", f"{base}^{{commit}}"],
+            cwd=root,
+            text=True,
+        ).strip()
     if paths is None:
         candidates = (
             _topic_changed_paths(root, base)
@@ -1044,19 +1088,28 @@ def mapping_relative_link_errors(
     errors: list[str] = []
     for rel in selected:
         text = (root / rel).read_text(encoding="utf-8")
-        current_broken = _broken_relative_links(root, rel, text)
-        remaining = Counter()
-        if can_use_git_base and base is not None:
+        current_broken = [
+            (lineno, raw, norm_rel)
+            for lineno, raw, norm_rel in _relative_link_candidates(rel, text)
+            if norm_rel == ".." or norm_rel.startswith("../")
+            or not (root / Path(*norm_rel.split("/"))).exists()
+        ]
+        remaining: Counter[str] = Counter()
+        if base_sha is not None:
             try:
                 prev_text = read_base_file(root, base, rel)
             except TopicBaseError as exc:
                 errors.append(f"{rel}: cannot read base version for link ratchet: {exc}")
                 continue
             if prev_text is not None:
-                prev_broken = _broken_relative_links(root, rel, prev_text)
-                remaining = Counter(key for _, key in prev_broken.values())
-        for lineno in sorted(current_broken):
-            raw, norm_rel = current_broken[lineno]
+                prev_candidates = _relative_link_candidates(rel, prev_text)
+                base_existing = _base_tree_existing_paths(
+                    root, base_sha, {norm_rel for _, _, norm_rel in prev_candidates}
+                )
+                for _, _, norm_rel in prev_candidates:
+                    if norm_rel == ".." or norm_rel.startswith("../") or norm_rel not in base_existing:
+                        remaining[norm_rel] += 1
+        for lineno, raw, norm_rel in current_broken:
             if remaining[norm_rel] > 0:
                 remaining[norm_rel] -= 1
                 continue
