@@ -35,6 +35,11 @@
 | [第90条](../../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L302) | 同案仍不合格，末日不能以逾期关闭，次日满足。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.closure_boundary` |
 | [第90条](../../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L311) | 关闭且实行定点管理时，另由发证机关依法吊销定点屠宰证书。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.revocation_iff` |
 | [第90条](../../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L317) | 关闭条件明确不成立，或确认非猪且无适用定点制度，即排除本条吊证。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.revocation_negated_iff` |
+| [第65条](../../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L324) | 公开入口按单次定点与企业制度排列。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.designation_expected` |
+| [第90条](../../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L328) | 公开入口按整改、逾期、关闭与吊证排列。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.enforcement_expected` |
+| [第65条](../../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L332) | 句法对照、规划、条件和转致入口绑定各自判断。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.other_expected` |
+| [第90条](../../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L338) | 关闭成立及吊证否定由案件事实刻画。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.enforcement_public_conditions` |
+| [第90条](../../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L354) | 主引和附引按条款及顺序固定。 | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.rule_sources` |
 
 可用以下命令复核。第67条保留引句和各项，逐项补回项号解码，只在引文对照时合行。
 

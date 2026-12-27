@@ -136,5 +136,35 @@
   "article": "90",
   "module": "CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl",
   "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.revocation_negated_iff"
+ },
+ {
+  "law_id": "cn_05_037",
+  "article": "65",
+  "module": "CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl",
+  "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.designation_expected"
+ },
+ {
+  "law_id": "cn_05_037",
+  "article": "90",
+  "module": "CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl",
+  "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.enforcement_expected"
+ },
+ {
+  "law_id": "cn_05_037",
+  "article": "65",
+  "module": "CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl",
+  "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.other_expected"
+ },
+ {
+  "law_id": "cn_05_037",
+  "article": "90",
+  "module": "CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl",
+  "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.enforcement_public_conditions"
+ },
+ {
+  "law_id": "cn_05_037",
+  "article": "90",
+  "module": "CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl",
+  "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.rule_sources"
  }
 ]

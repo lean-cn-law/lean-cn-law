@@ -35,6 +35,11 @@ If species is uncertain, the local input covers all possible non-pig species and
 | [Art. 90](../../../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L302) | Holding continuing failure fixed, closure changes from negative on the last day to positive the next day. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.closure_boundary` |
 | [Art. 90](../../../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L311) | Closure under a designation regime also triggers revocation by the issuing authority. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.revocation_iff` |
 | [Art. 90](../../../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L317) | Revocation is ruled out if closure is excluded or the species is confirmed to be non-pig and outside local designation. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.revocation_negated_iff` |
+| [Art. 65](../../../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L324) | The public entry orders the activity and enterprise regime. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.designation_expected` |
+| [Art. 90](../../../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L328) | The public entry orders correction, expiry, closure and revocation. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.enforcement_expected` |
+| [Art. 65](../../../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L332) | The comparison, planning, conditions and referral entries bind their judgments. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.other_expected` |
+| [Art. 90](../../../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L338) | Closure and exclusion of revocation are characterized by case facts. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.enforcement_public_conditions` |
+| [Art. 90](../../../../CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean#L354) | Primary and supporting provisions are fixed in order. | `CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.rule_sources` |
 
 Reproduce the review with the following commands. The Article 67 projection keeps the introductory text and restores each item number. Only the quotation comparison joins printed lines.
 

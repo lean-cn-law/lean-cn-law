@@ -320,6 +320,46 @@ theorem revocation_negated_iff (c : CaseFile) :
   simp only [revocation, enterpriseRegime, FactStatus.and_eq_negated_iff,
     FactStatus.or_eq_negated_iff]
 
+/-- 公开入口的分量绑定：单次行为和企业制度各自保留全部三态。 -/
+theorem designation_expected :
+    designationRule.expected = (required true, enterpriseRegime) := by rfl
+
+/-- 四个公开分量按整改、期限、关闭、吊证排列，适用于全部案件和日期。 -/
+theorem enforcement_expected :
+    enforcementRule.expected = (rectify, overdue, closeOrder, revocation) := by rfl
+
+/-- 其余公开规则也绑定到各自的法律判断，避免错接。 -/
+theorem other_expected :
+    adjacentRule.expected = required false ∧ planningRule.expected = planning ∧
+    conditionsRule.expected = meets ∧ referralRule.expected = referral := by
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
+/-- 公开关闭、吊证分量以原始事实刻画，明确否定优先于待核。 -/
+theorem enforcement_public_conditions (c : CaseFile) :
+    (enforcementRule.expected.2.2.1 c = .established ↔
+      ((c.formerlyQualified = .established ∧ c.discoveredByAuthority = .established) ∧
+        meets c.initial = .negated) ∧ c.correctionOrdered = .established ∧
+      (∃ n, c.lastDay = some n ∧ n < c.reviewDay) ∧ meets c.review = .negated) ∧
+    (enforcementRule.expected.2.2.2 c = .negated ↔
+      ((c.formerlyQualified = .negated ∨ c.discoveredByAuthority = .negated) ∨
+        meets c.initial = .established) ∨ c.correctionOrdered = .negated ∨
+      (∃ n, c.lastDay = some n ∧ c.reviewDay ≤ n) ∨ meets c.review = .established ∨
+      (c.pig = .negated ∧ c.localRegime = .negated)) := by
+  change (closeOrder c = .established ↔ _) ∧ (revocation c = .negated ↔ _)
+  rw [closure_iff, rectify_iff, revocation_negated_iff, closure_negated_iff,
+    rectify_negated_iff]
+  simp only [or_assoc, and_self]
+
+/-- 主引条款与转致、执法的附引按法源顺序固定。 -/
+theorem rule_sources :
+    let cite := fun (n : Nat) (p : String) =>
+      (⟨.registered "cn_05_037", "2022-10-30", .ordinary n, p⟩ : LawSource.Provision)
+    [designationRule.provision, adjacentRule.provision, planningRule.provision,
+      conditionsRule.provision, referralRule.provision, enforcementRule.provision] =
+      [cite 65 "1", cite 65 "1", cite 65 "2", cite 67 "1", cite 89 "1", cite 90 "1"] ∧
+    referralRule.supporting.map (·.provision) = [cite 65 "1"] ∧
+    enforcementRule.supporting.map (·.provision) = [cite 67 "1", cite 65 "1"] := by decide
+
 /-- 地方已实行非猪定点且确认未经定点，仅改变自食证据。 -/
 example (b : Bool) :
     let x : Activity := ⟨.negated, .established, .established, .established,
