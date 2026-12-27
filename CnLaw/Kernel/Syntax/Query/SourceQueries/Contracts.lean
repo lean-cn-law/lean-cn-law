@@ -13,8 +13,10 @@ def SourceQuery.referencesExactly (query target : SourceQuery Component Value) :
   match query.reference, (query.withReference target).reference with
   | some actual, some expected =>
     actual.name == expected.name && actual.reading.source == expected.reading.source &&
+      actual.selectedProvision == expected.selectedProvision &&
       actual.path.map (fun (name, reading) => (name, reading.source)) ==
         expected.path.map (fun (name, reading) => (name, reading.source)) &&
+      query.hasSelectedProvision && target.hasSelectedProvision &&
       query.tree.matchesReading query.reading && target.tree.matchesReading target.reading
   | _, _ => false
 
@@ -25,10 +27,32 @@ class SourceQueryEvaluation (Value Case : Type) (Result : outParam Type) where
   evaluate {Component : Type u} : SourceQuery Component Value → Case → Result
   localOccurrence : Bool := false
 
+/-- A malformed source is not an adverse observation. Each result domain
+retains its existing invalid-source or unknown outcome. -/
+class SourceQueryFailure (Result : Type) where
+  invalidSource : Result
+
+instance : SourceQueryFailure (Except ConditionError Result) where
+  invalidSource := .error .invalidScope
+
+instance : SourceQueryFailure (Except SyntaxSelectionError Result) where
+  invalidSource := .error .invalidCandidateTree
+
+instance : SourceQueryFailure (Option Result) where
+  invalidSource := none
+
 def SourceQuery.evaluate (query : SourceQuery Component Value) (facts : Case)
-    [SourceQueryEvaluation.{u} Value Case Result] : Result :=
-  SourceQueryEvaluation.evaluate
-    (if SourceQueryEvaluation.localOccurrence (Value := Value) (Case := Case) then query else query.resolved) facts
+    [SourceQueryEvaluation.{u} Value Case Result] [SourceQueryFailure Result] : Result :=
+  let selected := if SourceQueryEvaluation.localOccurrence (Value := Value) (Case := Case) then query else query.resolved
+  if query.hasSelectedProvision && selected.hasSelectedProvision then
+    SourceQueryEvaluation.evaluate selected facts
+  else SourceQueryFailure.invalidSource
+
+theorem SourceQuery.evaluate_wrongProvision (query : SourceQuery Component Value) (facts : Case)
+    [SourceQueryEvaluation.{u} Value Case Result] [SourceQueryFailure Result]
+    (invalid : query.hasSelectedProvision = false) :
+    query.evaluate facts = SourceQueryFailure.invalidSource := by
+  simp [SourceQuery.evaluate,invalid]
 
 structure RuleCase (Facts : Type) where
   scope : FactStatus
@@ -66,18 +90,28 @@ instance :
 /-- Once the static source map is certified by the kernel, the public
 evaluation is definitionally the same observed rule. Proofs about all case
 facts need not normalize an entire structural error branch. -/
+private theorem checkedAnd {a b : Bool} (h : (a && b) = true) :
+    a = true ∧ b = true := by
+  simpa only [Bool.and_eq_true] using h
+
 theorem SourceQuery.evaluatePaired_eq
     (query : SourceQuery Component (RulePair.Rule (FactStatus × (ObjectId → FactStatus)) Effect FactStatus))
     (facts : PairedRuleCase)
-    (valid : (query.resolved.tree.matchesReading query.resolved.reading &&
-      (query.resolved.tree.pairedObjectBindings (sourceNode query.resolved.name)).toOption.isSome) = true) :
+    (valid : ((query.hasSelectedProvision && query.resolved.hasSelectedProvision) &&
+      (query.resolved.tree.matchesReading query.resolved.reading &&
+       (query.resolved.tree.pairedObjectBindings (sourceNode query.resolved.name)).toOption.isSome)) = true) :
     query.evaluate facts = .ok
-      (query.resolved.tree.derivePairedQuery query.resolved.model query.resolved.field facts.scope valid facts.observe) := by
-  change (if h : (query.resolved.tree.matchesReading query.resolved.reading &&
-    (query.resolved.tree.pairedObjectBindings (sourceNode query.resolved.name)).toOption.isSome) = true then
-      Except.ok (query.resolved.tree.derivePairedQuery query.resolved.model query.resolved.field facts.scope h facts.observe)
-    else Except.error ConditionError.invalidScope : Except ConditionError FactStatus) = _
-  rw [dite_eq_left valid]
+      (query.resolved.tree.derivePairedQuery query.resolved.model query.resolved.field facts.scope
+        (checkedAnd valid).2 facts.observe) := by
+  have origins := (checkedAnd valid).1
+  have source := (checkedAnd valid).2
+  change (if query.hasSelectedProvision && query.resolved.hasSelectedProvision then
+    (if h : (query.resolved.tree.matchesReading query.resolved.reading &&
+      (query.resolved.tree.pairedObjectBindings (sourceNode query.resolved.name)).toOption.isSome) = true then
+        Except.ok (query.resolved.tree.derivePairedQuery query.resolved.model query.resolved.field facts.scope h facts.observe)
+      else Except.error ConditionError.invalidScope) else Except.error ConditionError.invalidScope :
+        Except ConditionError FactStatus) = _
+  rw [ite_eq_left origins,dite_eq_left source]
 
 /-- The authority of a selected content clause is the overt subject of
 its actual governing verb. A relative, adverbial or other unmodeled
@@ -142,10 +176,13 @@ theorem SourceQuery.evaluateRelation_eq [BEq Actor] [BEq Action] [BEq Matter]
       (RulePair.Rule (FactStatus × (ObjectId → FactStatus))
         (NKind × Actor × List (Action × Matter × Qualifiers)) FactStatus))
     (facts : RelationActionCase Actor Action Matter)
-    (valid : query.resolved.hasRuleSource = true) :
+    (valid : ((query.hasSelectedProvision && query.resolved.hasSelectedProvision) && query.resolved.hasRuleSource) = true) :
     query.evaluate facts = .ok (RelationClaims.inScope query.resolved.value facts.actor facts.action facts.matter facts.facts) := by
-  change (if query.resolved.hasRuleSource then _ else _) = _
-  simp [valid]
+  have origins := (checkedAnd valid).1
+  have source := (checkedAnd valid).2
+  change (if query.hasSelectedProvision && query.resolved.hasSelectedProvision then
+    (if query.resolved.hasRuleSource then _ else _) else _) = _
+  simp [origins,source]
 
 instance :
     SourceQueryEvaluation.{u}

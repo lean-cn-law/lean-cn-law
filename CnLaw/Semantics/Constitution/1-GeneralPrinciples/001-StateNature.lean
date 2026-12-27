@@ -512,6 +512,8 @@ formalized_article article1
 end CnLaw.Semantics.Constitution.GeneralPrinciple
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
+import CnLaw.Kernel.Syntax.Query.SourceQueries.Relations
 import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionStateNature
 import CnLawNational.N.Constitution.S001
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»

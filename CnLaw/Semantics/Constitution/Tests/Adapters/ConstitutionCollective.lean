@@ -1,4 +1,5 @@
 -- @audit-support
+import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
 import CnLawNormVerify.CheckedSentence
 import CnLaw.Kernel.Syntax.Tree.SharedAdjunct
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«008-CollectiveEconomy»

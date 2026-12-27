@@ -552,6 +552,8 @@ formalized_article article8
 end CnLaw.Semantics.Constitution.CollectiveEconomy
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
+import CnLaw.Kernel.Syntax.Query.SourceQueries.Relations
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«008-CollectiveEconomy»
 import CnLaw.Kernel.Syntax.Tree.SharedAdjunct
 

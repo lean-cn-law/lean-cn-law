@@ -170,6 +170,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--fix-term-imports", action="store_true", help="write validated missing Lean imports before building")
     parser.add_argument("--structure", action="store_true", help="run the architecture gate and inspect bindings in selected articles")
     parser.add_argument("--full", action="store_true", help="also run the repository's full local PR suite")
+    parser.add_argument("--affected", action="store_true",
+                        help="also validate all actual downstream modules and tests")
+    parser.add_argument("--affected-cache", type=Path,
+                        help="trusted local dependency index (default: .lake/affected-validation.sqlite; requires --affected)")
     parser.add_argument("paths", nargs="*", help="optionally check only these repository-relative Lean paths")
     args = parser.parse_args(argv)
     try:
@@ -183,6 +187,8 @@ def main(argv: list[str] | None = None) -> int:
                     or not (ROOT / path).is_file()):
                 raise ValueError(f"Expected an existing repository-relative Lean file: {path}")
             paths.add(parsed.as_posix())
+        if args.affected_cache and not args.affected:
+            raise ValueError("--affected-cache requires --affected")
         modules, tests = check_scope(paths)
         if not modules and not tests and not (args.full or args.terminology or args.base_index):
             raise ValueError("No changed Lean module or test. Use --full for non-Lean changes.")
@@ -206,6 +212,33 @@ def main(argv: list[str] | None = None) -> int:
         from verification.article_boundary import check_article_boundary
         check_article_boundary(paths, ROOT)
         embedded_articles = selected_embedded_articles(paths)
+        replay_tests = set()
+        if args.affected:
+            from verification.affected_plan import plan_affected
+            # Explicit paths remain local scope. For a whole PR, preserve
+            # removed paths and non-Lean changes in the affected planner.
+            cache = args.affected_cache or ROOT / ".lake" / "affected-validation.sqlite"
+            if args.affected_cache is None:
+                cache.parent.mkdir(parents=True, exist_ok=True)
+            plan = plan_affected(ROOT, paths, cache,
+                                 base=None if args.paths else base)
+            if plan.status == "full-required":
+                raise ValueError("Affected scope cannot be certified: " + "; ".join(plan.reasons) +
+                                 ". Run --full without --affected.")
+            modules.extend(plan.targets)
+            for test in plan.tests:
+                if test.kind == "embedded":
+                    if test.path not in embedded_articles:
+                        embedded_articles.append(test.path)
+                else:
+                    if test.path not in tests:
+                        tests.append(test.path)
+                    if test.replay:
+                        replay_tests.add(test.path)
+            print(f"Affected: {plan.affected_production} production modules, "
+                  f"{len(plan.tests)} suites; index reuse={plan.graph_reused}; "
+                  f"updated inputs={plan.updated_paths}. Full CI remains required.")
+
         for path in embedded_articles:
             modules.extend(test_imports(read_embedded_article_tests(ROOT / path)))
         if args.terminology or args.base_index:
@@ -215,7 +248,11 @@ def main(argv: list[str] | None = None) -> int:
                     tests.append(path)
         for path in tests:
             modules.extend(test_imports((ROOT / path).read_text(encoding="utf-8")))
+        # Replaying an audit with a main entry point is distinct from
+        # elaboration; preserve the existing registered runner contract.
         for command in quick_commands(list(dict.fromkeys(modules)), tests):
+            if command[-1] in replay_tests and command[:3] == ["lake", "env", "lean"]:
+                command.insert(-1, "--run")
             run(*command)
         for path in embedded_articles:
             run_selected_embedded_article(path)

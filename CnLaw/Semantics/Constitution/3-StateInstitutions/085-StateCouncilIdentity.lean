@@ -66,6 +66,7 @@ formalized_article article85
 end CnLaw.Semantics.Constitution.StateCouncilIdentity
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«085-StateCouncilIdentity»
 import CnLawNational.N.Constitution.S001.Part002
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.LegalModel

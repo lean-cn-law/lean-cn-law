@@ -128,7 +128,7 @@ formalized_article article11
           | ADP .adjunction .advmod condition privateScope  -- AI 层级原文：介词短语·修饰｜在法律规定的范围内
             | ADP "在",
                 { explanation := "与内共同引出存在和发展的法定范围。", value := .term permitPrivateEconomy.withinPrivateScope }
-            | NOUN model withinPrivateScope := Observation.inProvision  -- AI 层级原文：名词短语｜法律规定的范围
+            | NOUN .obl model withinPrivateScope := Observation.inProvision  -- AI 层级原文：名词短语｜法律规定的范围
               | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜法律规定的
                 | NOUN model privateScopeAuthority := PropertyAttribution.mk  -- AI 层级原文：名词短语｜法律规定
                   | NOUN "法律" .nmod =>
@@ -141,7 +141,7 @@ formalized_article article11
               | NOUN "范围" =>
                   model privateScope : ObjectId := ⟨"cn.constitution.art11.privatePermittedScope"⟩ =>
                     { explanation := "法律规定范围共同限定存在和发展。" }
-            | ADP "内", { explanation := "只读取上述法律规定的范围证据。", value := .term permitPrivateEconomy.withinPrivateScope }
+            | ADP "内" .case, { explanation := "只读取上述法律规定的范围证据。", value := .term permitPrivateEconomy.withinPrivateScope }
           | VERB .any  -- AI 层级原文：动词短语｜存在和发展
             | VERB "存在" =>
                 model existence : ObjectId := ⟨"cn.constitution.art11.privateExistence"⟩ =>
@@ -568,6 +568,7 @@ formalized_article article11
 end CnLaw.Semantics.Constitution.NonPublicEconomy
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«011-NonPublicEconomy»
 
 open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.LegalModel CnLaw.Objects CnLaw.Semantics.Constitution

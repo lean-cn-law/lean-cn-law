@@ -478,6 +478,10 @@ structure NativeSentenceSource where
   key : Lean.Name
   tree : ClauseTree ReviewTypeBinding
   reading : ConceptReading
+  selectedProvision : Option LawSource.Provision := some reading.source.provision
+
+def NativeSentenceSource.hasSelectedProvision (source : NativeSentenceSource) : Bool :=
+  source.selectedProvision == some source.reading.source.provision
 
 def RetainedSource.nativeSentenceAt? {Edition Value : Type}
     [DecidableEq Edition] [Hashable Edition] (key : Lean.Name)
@@ -485,10 +489,10 @@ def RetainedSource.nativeSentenceAt? {Edition Value : Type}
     (source : RetainedSource Edition ReviewTypeBinding Value) (edition : Edition) :
     Option NativeSentenceSource := do
   let (tree, reading) ← source.nativeReadingAt? scope edition
-  return ⟨key,tree,reading⟩
+  return ⟨key,tree,reading,some reading.source.provision⟩
 
 def SourceQuery.nativeSentence (query : SourceQuery ReviewTypeBinding Value) : NativeSentenceSource :=
-  ⟨query.name,query.tree,query.reading⟩
+  ⟨query.name,query.tree,query.reading,query.selectedProvision⟩
 
 private def RetainedSource.declaredSelection? {Edition Value : Type} {Component : Type u}
     [DecidableEq Edition] [Hashable Edition] (scope : CnLaw.Edition.QueryScope Edition Time)
@@ -688,13 +692,14 @@ edition-specific reading changes. The compiler invokes this using the
 selected sentence of that same fixed source, never a varying realization. -/
 def SourceQuery.fixedNodeIn? (node : SourceQuery Component Value)
     (sentence : SourceQuery Component (LegalModel Model)) : Option (SourceQuery Component Value) :=
-  if node.reading.source.provision.law == sentence.reading.source.provision.law &&
+  if node.hasSelectedProvision && sentence.hasSelectedProvision &&
+    node.reading.source.provision.law == sentence.reading.source.provision.law &&
     node.reading.source.quotation == sentence.reading.source.quotation &&
     node.tree.grammar == sentence.tree.grammar then
     match node.tree.fieldOccurrence? node.name, sentence.tree.fieldOccurrence? node.name with
     | some (original, _), some (selected, _) =>
       if original == selected && node.syntaxOrigins == sentence.syntaxOrigins then
-        some ⟨sentence.tree, sentence.reading, node.name, node.value, node.syntaxOrigins, none⟩
+        some ⟨sentence.tree, sentence.reading, node.name, node.value, node.syntaxOrigins, none, sentence.selectedProvision⟩
       else none
     | _, _ => none
   else none
@@ -724,6 +729,7 @@ def SourceQuery.retainedNodeIn? (sentence : SourceQuery Component (LegalModel Mo
   let some (_, part) := sentence.tree.fieldOccurrence? name | none
   if let some key := slot then
     unless part.value.cat.anchor.any (·.slot == key) do none
+  unless sentence.hasSelectedProvision do none
   return SourceQuery.forNode sentence.tree sentence.reading name value
 
 end CnLaw.Syntax

@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Syntax.Query.SourceQueries.QualifiedCases
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 namespace TemporalNominalReference

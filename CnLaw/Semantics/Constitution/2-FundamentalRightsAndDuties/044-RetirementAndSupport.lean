@@ -132,6 +132,7 @@ formalized_article article44
 end CnLaw.Semantics.Constitution.RetirementAndSupport
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.QualifiedCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«044-RetirementAndSupport»
 import CnLawNational.N.Constitution.S001.Part001
 

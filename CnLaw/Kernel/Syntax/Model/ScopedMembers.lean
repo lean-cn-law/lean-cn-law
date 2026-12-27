@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Syntax.Query.SourceQueries
+import CnLaw.Kernel.Syntax.Query.SourceQueries.Predicates
 import CnLaw.Kernel.Entity.Organization
 
 namespace CnLaw.Syntax

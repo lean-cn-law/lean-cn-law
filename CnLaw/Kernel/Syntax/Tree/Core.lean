@@ -207,6 +207,7 @@ structure SourceQueryReference (Component : Type u) (Value : Type) where
   value : Value
   syntaxOrigins : Option (List SyntaxCandidateOrigin)
   path : List (Lean.Name × ConceptReading)
+  selectedProvision : Option LawSource.Provision := some reading.source.provision
 
 /-- A query entry for a named source payload, not another sentence field.
 Its model and attachment evidence are derived from the realized source. -/
@@ -217,21 +218,30 @@ structure SourceQuery (Component : Type u) (Value : Type) where
   value : Value
   syntaxOrigins : Option (List SyntaxCandidateOrigin) := none
   reference : Option (SourceQueryReference Component Value) := none
+  /-- The provision retained by the actual source selector. Replacing a
+  reading cannot change this independently of a new source selection. -/
+  selectedProvision : Option LawSource.Provision := some reading.source.provision
+
+def SourceQuery.hasSelectedProvision (query : SourceQuery Component Value) : Bool :=
+  query.selectedProvision == some query.reading.source.provision
 
 /-- A direct reference keeps the citing source and the referenced typed
 source. Alias chains resolve to the actual semantic declaration. -/
 def SourceQuery.withReference (citing target : SourceQuery Component Value) : SourceQuery Component Value :=
   { citing with reference := some (match target.reference with
-    | some origin => { origin with path := (target.name, target.reading) :: origin.path }
+    | some origin => { origin with
+        path := (target.name, target.reading) :: origin.path
+        selectedProvision := if target.hasSelectedProvision then origin.selectedProvision else none }
     | none => ⟨target.tree, target.reading, target.name, target.value, target.syntaxOrigins,
-        [(target.name, target.reading)]⟩) }
+        [(target.name, target.reading)], target.selectedProvision⟩) }
 
 /-- Semantic evaluation uses the same query type and actual source tree,
 not a second evaluator. Local occurrence inspection still has its own source. -/
 def SourceQuery.resolved (query : SourceQuery Component Value) : SourceQuery Component Value :=
   match query.reference with
   | none => query
-  | some origin => ⟨origin.tree, origin.reading, origin.name, origin.value, origin.syntaxOrigins, none⟩
+  | some origin => ⟨origin.tree, origin.reading, origin.name, origin.value, origin.syntaxOrigins, none,
+      if query.hasSelectedProvision then origin.selectedProvision else none⟩
 
 def SourceQuery.model (query : SourceQuery Component Value) : LegalModel Value :=
   ⟨query.reading, query.value⟩
@@ -688,26 +698,31 @@ Their grammatical category alone does not invent a referent. -/
 def ClauseCategory.isNominalConstituent (category : ClauseCategory Component) : Bool :=
   [some (.lex .NOUN), some (.lex .PROPN), some (.lex .PRON)].contains category.linguistic
 
-/-- One actual adpositional head and its nominal complement, both at
-their immediate source occurrences. A competing core argument or extra
-unmarked nominal cannot be silently selected as the complement. -/
-structure AdpositionalNominalProjection where
+/-- One actual adpositional head and its immediate grammatical
+complement. The nominal and clausal readings share this selection. An
+extra core argument or unmarked nominal cannot supply the complement. -/
+structure AdpositionalProjection where
   headIndex : Nat
-  nominalIndex : Nat
+  complementIndex : Nat
 
-def ClauseTree.adpositionalNominalProjection? (node : ClauseTree Component) :
-    Option AdpositionalNominalProjection := do
+def ClauseTree.adpositionalProjection? (node : ClauseTree Component) (role : UD.DepRel) :
+    Option AdpositionalProjection := do
   guard (node.value.cat.linguistic == some (.lex .ADP))
   let some (head, _) := node.uniqueSourceChild? (fun part =>
     part.value.cat.dependency.isNone && part.value.cat.linguistic == some (.lex .ADP)) | none
-  let some (nominal, _) := node.uniqueSourceChild? (fun part =>
-    part.value.cat.dependency == some .obl && part.value.cat.isNominalConstituent) | none
+  let some (complement, _) := node.uniqueSourceChild? (fun part =>
+    part.value.cat.dependency == some role &&
+      match role with
+      | .obl => part.value.cat.isNominalConstituent
+      | .xcomp => [some .S, some (.lex .VERB), some (.lex .ADJ)].contains part.value.cat.linguistic
+      | .ccomp => part.value.cat.linguistic == some .S
+      | _ => false) | none
   guard (node.children.zipIdx.all fun (part, index) =>
-    index == head || index == nominal ||
+    index == head || index == complement ||
     (!part.value.cat.dependency.any (fun role =>
       [UD.DepRel.nsubj,.csubj,.obj,.iobj,.obl,.ccomp,.xcomp,.advcl].contains role) &&
       !(part.value.cat.dependency.isNone && part.value.cat.isNominalConstituent)))
-  return ⟨head, nominal⟩
+  return ⟨head, complement⟩
 
 def ClauseTree.uniqueSourceHead? (node : ClauseTree Component)
     (eligible : ClauseTree Component → Bool) :
@@ -858,7 +873,7 @@ def ClauseTree.syntaxOrigins? (tree : ClauseTree Component) : Option (List Synta
 No author-supplied parallel list of candidate endpoints is needed. -/
 def SourceQuery.forNode (tree : ClauseTree Component) (reading : ConceptReading)
     (name : Lean.Name) (value : Value) : SourceQuery Component Value :=
-  ⟨tree, reading, name, value, tree.syntaxOrigins?, none⟩
+  ⟨tree, reading, name, value, tree.syntaxOrigins?, none, some reading.source.provision⟩
 
 @[simp] theorem SourceQuery.forNode_resolved (tree : ClauseTree Component) (reading : ConceptReading)
     (name : Lean.Name) (value : Value) :

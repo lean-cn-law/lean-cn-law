@@ -19,16 +19,17 @@ formalized_article article24
   where
   | S buildCivicCulture source 24 "1"
     -- AI 层级原文：句子｜国家通过普及理想教育、道德教育、文化教育、纪律和法制教育，通过在城乡不同范围的群众中制定和执行各种守则、公约，加强社会主义精神文明的建设。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "两组建设途径共用主体，不由本款给某团体设立制定罚则的权限。" }
-    | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜通过普及理想教育、道德教育、文化教育、纪律和法制教育
-      | ADP "通过", { explanation := "第一组建设途径是普及教育。", value := .term buildCivicCulture.popularize }
-      | VERB model educationEvidence := Observation.Grouped.mk
+    | ADP .adjunction .advcl  -- AI 层级原文：介词短语·修饰｜通过普及理想教育、道德教育、文化教育、纪律和法制教育
+      | ADP "通过" => model educationRole : ArgumentStructure.ThetaRole := .instrument =>
+          { explanation := "第一组建设途径是普及教育。" }
+      | VERB .xcomp
         -- AI 层级原文：动词短语｜普及理想教育、道德教育、文化教育、纪律和法制教育
         | VERB "普及" =>
             model popularize : ObjectId := ⟨"cn.constitution.art24.promoteCivicTeaching"⟩ =>
               { explanation := "统领五种教育内容，不支配第二组制定执行。" }
-        | NOUN  -- AI 层级原文：名词短语｜理想教育、道德教育、文化教育、纪律和法制教育
+        | NOUN .obj  -- AI 层级原文：名词短语｜理想教育、道德教育、文化教育、纪律和法制教育
           | NOUN  -- AI 层级原文：名词短语｜理想教育
             | NOUN "理想" .compound =>
                 model ideals : ObjectId := ⟨"cn.constitution.art24.ideals"⟩ =>
@@ -54,7 +55,7 @@ formalized_article article24
                   { explanation := "限定文化教育这一项途径，保持同一教育身份。" }
           | PUNCT "、"
           | NOUN .conj  -- AI 层级原文：名词短语｜纪律和法制教育
-            | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜纪律和法制
+            | NOUN .adjunction .compound  -- AI 层级原文：名词短语·修饰｜纪律和法制
               | NOUN "纪律" =>
                   model discipline : ObjectId := ⟨"cn.constitution.art24.discipline"⟩ =>
                       { explanation := "与法制共享教育中心语。" }
@@ -65,20 +66,22 @@ formalized_article article24
             | NOUN "教育" =>
                 model sharedEducation := buildCivicCulture.idealEducation =>
                   { explanation := "纪律与法制共用的教育中心语。" }
+        , { description := "普及教育的实际主体受本句国家主体控制。", controlledSubject := true }
     | PUNCT "，"
-    | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜通过在城乡不同范围的群众中制定和执行各种守则、公约
-      | ADP "通过", { explanation := "第二组途径共同受城乡群众范围限定。", value := .term buildCivicCulture.actions }
-      | VERB  -- AI 层级原文：动词短语｜在城乡不同范围的群众中制定和执行各种守则、公约
-        | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在城乡不同范围的群众中
+    | ADP .adjunction .advcl  -- AI 层级原文：介词短语·修饰｜通过在城乡不同范围的群众中制定和执行各种守则、公约
+      | ADP "通过" => model communityRole : ArgumentStructure.ThetaRole := .instrument =>
+          { explanation := "第二组途径共同受城乡群众范围限定。" }
+      | VERB .xcomp  -- AI 层级原文：动词短语｜在城乡不同范围的群众中制定和执行各种守则、公约
+        | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜在城乡不同范围的群众中
           | ADP "在",
-              { explanation := "与中共同限定制定和执行的范围。", value := .term buildCivicCulture.urbanRuralCommunities }
-          | NOUN  -- AI 层级原文：名词短语｜城乡不同范围的群众
-            | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜城乡不同范围的
+              { explanation := "与中共同限定制定和执行的范围。" }
+          | NOUN .obl  -- AI 层级原文：名词短语｜城乡不同范围的群众
+            | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜城乡不同范围的
               | NOUN  -- AI 层级原文：名词短语｜城乡不同范围
-                | NOUN "城乡" =>
+                | NOUN "城乡" .nmod =>
                     model urbanRural : ObjectId := ⟨"cn.constitution.art24.urbanRuralApplicability"⟩ =>
                       { explanation := "城乡都在本途径范围内。" }
-                | ADJ "不同" =>
+                | ADJ "不同" .amod =>
                     model scopeDiversity : ObjectId := ⟨"cn.constitution.art24.varyingCommunityScopes"⟩ =>
                       { explanation := "不规定一套固定范围适用于所有公约。" }
                 | NOUN "范围" =>
@@ -88,21 +91,19 @@ formalized_article article24
             | NOUN "群众" =>
                 model participants : ObjectId := ⟨"cn.constitution.art24.communityParticipants"⟩ =>
                   { explanation := "制定、执行均在群众中进行。" }
-          | ADP "中" =>
-              model urbanRuralCommunities : ObjectId := ⟨"cn.constitution.art24.urbanRuralCommunities"⟩ =>
-                  { explanation := "仅限定制定和执行公约这条途径。" }
-        | VERB as actions  -- AI 层级原文：动词短语｜制定和执行
+          | ADP "中" .case, { explanation := "与前置词共同限定群众范围。" }
+        | VERB  -- AI 层级原文：动词短语｜制定和执行
           | VERB "制定" =>
               model enact : ObjectId := ⟨"cn.constitution.art24.enact"⟩ =>
                   { explanation := "制定并不证明已经执行。" }
           | CCONJ "和"
-          | VERB "执行" =>
+          | VERB "执行" .conj =>
               model implement : ObjectId := ⟨"cn.constitution.art24.implement"⟩ =>
                   { explanation := "执行不由制定自动推出。" }
-        | NOUN  -- AI 层级原文：名词短语｜各种守则、公约
-          | DET "各种",
-              { explanation := "逐类考察守则、公约，不限定数量。", value := .term CnLaw.LegalModel.ScopeQuantifier.universal }
-          | NOUN as instruments  -- AI 层级原文：名词短语｜守则、公约
+        | NOUN .obj  -- AI 层级原文：名词短语｜各种守则、公约
+          | DET "各种" .det => model instrumentScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
+              { explanation := "逐类考察守则、公约，不限定数量。" }
+          | NOUN  -- AI 层级原文：名词短语｜守则、公约
             | NOUN "守则" =>
                 model codes : ObjectId := ⟨"cn.constitution.art24.codes"⟩ =>
                     { explanation := "规范对象之一，不从此授予罚则权限。" }
@@ -110,38 +111,19 @@ formalized_article article24
             | NOUN "公约" .conj =>
                 model conventions : ObjectId := ⟨"cn.constitution.art24.conventions"⟩ =>
                     { explanation := "与守则分别核对，不等同于法律。" }
-      , { description := "城乡群众只限定本组途径。此处查询制定、执行中任一项是否命中，不证明两项均已完成。",
-          formalization := fun node =>
-            model communityMeasures :
-              (FactStatus × FactStatus × FactStatus × FactStatus → FactStatus) :=
-              (fun (communityContext, enact, implement, codeOrConvention) =>
-                communityContext.and ((enact.or implement).and codeOrConvention)) =>
-            model communityFor :
-              ((ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) →
-                List (ObjectId × ObjectId × FactStatus)) :=
-              (fun context conduct => buildCivicCulture.actions.flatMap fun action =>
-                buildCivicCulture.instruments.map fun object =>
-                  (action, object, (context buildCivicCulture.urbanRuralCommunities).and (conduct action object))) =>
-            model communityForContext :
-              ((ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → FactStatus) → List (ObjectId × ObjectId × FactStatus)) :=
-              (fun belongs conduct =>
-                let context := fun id => if id == buildCivicCulture.urbanRuralCommunities then
-                  belongs buildCivicCulture.urbanRural buildCivicCulture.scopeDiversity
-                    buildCivicCulture.localScope buildCivicCulture.participants else .negated
-                communityFor context conduct) => node }
+        , { description := "城乡群众只限定本组途径；制定执行实际主体受国家主体控制。", controlledSubject := true }
     | PUNCT "，"
     | VERB  -- AI 层级原文：动词短语｜加强社会主义精神文明的建设
       | VERB "加强" =>
           model strengthen : ObjectId := ⟨"cn.constitution.art24.strengthenCivilization"⟩ =>
             { explanation := "两组手段均指向加强建设。" }
-      | NOUN  -- AI 层级原文：名词短语｜社会主义精神文明的建设
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜社会主义精神文明的
+      | NOUN .obj  -- AI 层级原文：名词短语｜社会主义精神文明的建设
+        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜社会主义精神文明的
           | NOUN export_term spiritualCivilizationTerm  -- AI 层级原文：名词短语｜社会主义精神文明
-            | NOUN "社会主义" =>
+            | NOUN "社会主义" .nmod =>
                 model socialistCharacter := stateNature.ideology =>
                   { explanation := "限定精神文明的社会主义性质。" }
-            | NOUN "精神" =>
+            | NOUN "精神" .compound =>
                 model spiritual : ObjectId := ⟨"cn.constitution.art24.spiritualAspect"⟩ =>
                   { explanation := "与其他非此项文明目标有别。" }
             | NOUN "文明" =>
@@ -152,29 +134,7 @@ formalized_article article24
             model construction : ObjectId := ⟨"cn.constitution.art24.civilizationConstruction"⟩ =>
               { explanation := "是加强的宾语，也是前两组活动的共同制度目标。" }
       , { formalization := fun node =>
-            model modality : NKind := .duty =>
-            model programs := buildCivicCulture.educationEvidence.members =>
-            model educationFor := buildCivicCulture.educationEvidence.forMember =>
-            model educationMeasuresFor :=
-              (buildCivicCulture.educationEvidence.forParty buildCivicCulture.state) =>
-            model constructionPurpose :
-              (ObjectId × ObjectId × ObjectId × ObjectId × ObjectId) :=
-              (buildCivicCulture.strengthen, buildCivicCulture.construction,
-                buildCivicCulture.spiritualCivilization, buildCivicCulture.socialistCharacter,
-                buildCivicCulture.spiritual) =>
-            model pathwaysFor :
-              (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → FactStatus) →
-                List (ObjectId × FactStatus) × List (ObjectId × ObjectId × FactStatus)) :=
-              (fun who evidence belongs conduct =>
-                if who != buildCivicCulture.state then ([], []) else
-                let (act, obj, domain, character, aspect) := constructionPurpose
-                let scope := [domain, character, aspect].foldl
-                  (fun status key => status.and (evidence act obj key)) FactStatus.established
-                (educationMeasuresFor scope who evidence,
-                 buildCivicCulture.communityForContext belongs (fun action kind =>
-                   scope.and (conduct action kind)))) => node }
+            model modality : NKind := .duty => node }
     | PUNCT "。"
 
   | S civicAdvocacy source 24 "2"
@@ -393,9 +353,62 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«024-CivicEducation
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.LegalModel CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.CivicEducation
 
+-- Case observations for actual semantic participants and facets;
+-- no author-side mapping of source operands.
 open buildCivicCulture in
-#guard educationEvidence.groups == [(idealEducation, [ideals]), (ethicsEducation, [ethics]),
-    (culturalEducation, [culture]), (sharedEducation, [discipline, legalEducation])]
+private def context24 (state : FactStatus) (frame : SourcePredicateFrame)
+    (argument : SourceArgumentBinding) : FactStatus :=
+  match argument.role, argument.nominalFrames with
+  | .obl, [nominal] =>
+    if [enact,implement].contains (frame.predicate.getD strengthen) &&
+      nominal.head == participants &&
+      nominal.qualifiers == [localScope,urbanRural,scopeDiversity] then state
+    else .undetermined
+  | _, _ => .undetermined
+
+open buildCivicCulture in
+private def native24 (edition : Edition) (actor : ObjectId) (scope context : FactStatus)
+    (evidence : ObjectId → ObjectId → ObjectId → FactStatus)
+    (conduct : ObjectId → ObjectId → FactStatus) : Option (List InstrumentalPathwayReport) := do
+  let [source] := (article24.nativeSourcesAt edition).filter (fun src => src.reading.source.provision.paragraph == "1") | none
+  let facts : InstrumentalPathwaysCase := {
+    party := actor
+    scope := scope
+    governing := fun frame target =>
+      match frame.predicate with
+      | some action => FactStatus.all (target.qualifications.map (fun edge =>
+          evidence action target.head edge.modifier.value))
+      | none => .undetermined
+    context := fun frame argument _ => context24 context frame argument
+    performed := fun frame target =>
+      frame.predicate.map (fun action => conduct action target.head) |>.getD .undetermined
+    qualification := fun frame edge =>
+      frame.predicate.map (fun action => evidence action edge.governed.value edge.modifier.value) |>.getD .undetermined }
+  (source.instrumentalPathways facts).toOption
+
+open buildCivicCulture in
+private def educationRows24 (reports : List InstrumentalPathwayReport) : List (ObjectId × FactStatus) :=
+  (reports.filter (fun r => r.frame.predicate == some popularize)).flatMap fun report =>
+    report.targets.flatMap fun target =>
+      target.qualifications.filterMap fun observed =>
+        observed.member.value.map (fun key => (key,observed.status))
+
+open buildCivicCulture in
+private def communityRows24 (reports : List InstrumentalPathwayReport) :
+    List (ObjectId × ObjectId × FactStatus) :=
+  reports.flatMap fun report =>
+    match report.frame.predicate with
+    | some action => if [enact,implement].contains action then
+        report.targets.map (fun target => (action,target.target.head,target.observation)) else []
+    | none => []
+
+open buildCivicCulture in
+#guard (native24 .enacted1982 state .established .established (fun _ _ _ => .established)
+    (fun _ _ => .established)).any fun reports =>
+  (reports.find? (fun report => report.frame.predicate == some popularize)).any (fun report =>
+    report.targets.map (fun row => (row.target.head,row.target.qualifiers)) ==
+    [(idealEducation,[ideals]),(ethicsEducation,[ethics]),(culturalEducation,[culture]),
+      (sharedEducation,[discipline,legalEducation])])
 
 private def sentences := article24.reviewProjection.sentences
 #guard sentences.length == 12
@@ -405,23 +418,32 @@ private def sentences := article24.reviewProjection.sentences
 
 private def civic := buildCivicCulture.model.expected
 #guard buildCivicCulture.modality == .duty
-#guard buildCivicCulture.communityMeasures (.established, .established, .negated, .established) == .established
-#guard buildCivicCulture.communityMeasures (.established, .negated, .established, .established) == .established
-#guard buildCivicCulture.communityMeasures (.undetermined, .established, .established, .established) == .undetermined
+open buildCivicCulture in
+#guard
+  let status := fun (context a b member : FactStatus) =>
+    (native24 .enacted1982 state .established context (fun _ _ _ => .established)
+      (fun action _ => member.and (if action == enact then a else if action == implement then b
+        else .undetermined))).map (fun rows => FactStatus.any ((communityRows24 rows).map (·.2.2)))
+  status .established .established .negated .established == some .established &&
+  status .established .negated .established .established == some .established &&
+  status .undetermined .established .established .established == some .undetermined
 
 #guard (civicAdvocacy.modelAt .amended2004).any (fun m => m.expected.2.1.isNone && m.expected.2.2.1 == .purpose)
 #guard (civicAdvocacy.modelAt .amended2018).any (fun m =>
   m.expected.2.1 == some civicAdvocacy.coreValues && m.expected.2.2.1 == .purpose)
 
-#guard (buildCivicCulture.educationFor .established (fun word =>
-  if word == buildCivicCulture.discipline then .established else .undetermined)) ==
-  [(buildCivicCulture.ideals, .undetermined), (buildCivicCulture.ethics, .undetermined),
-   (buildCivicCulture.culture, .undetermined), (buildCivicCulture.discipline, .established),
-   (buildCivicCulture.legalEducation, .undetermined)]
-#guard (buildCivicCulture.communityFor (fun id => if id == buildCivicCulture.urbanRuralCommunities then .established else .negated)
-  (fun a o => if a == buildCivicCulture.enact && o == buildCivicCulture.conventions then .established
-    else .undetermined)).filter (fun row => row.2.2 == .established) ==
-  [(buildCivicCulture.enact, buildCivicCulture.conventions, .established)]
+open buildCivicCulture in
+#guard (native24 .enacted1982 state .established .established
+  (fun action _ key => if action == strengthen || key == discipline then .established else .undetermined)
+  (fun _ _ => .established)).any fun reports =>
+  educationRows24 reports ==
+    [(ideals,.undetermined),(ethics,.undetermined),(culture,.undetermined),
+      (discipline,.established),(legalEducation,.undetermined)]
+open buildCivicCulture in
+#guard (native24 .enacted1982 state .established .established (fun _ _ _ => .established)
+  (fun a o => if a == enact && o == conventions then .established else .undetermined)).any fun reports =>
+  (communityRows24 reports).filter (fun row => row.2.2 == .established) ==
+    [(enact,conventions,.established)]
 
 private def policies (e : Edition) :=
   (civicAdvocacy.modelAt e).map fun m => m.expected.2.2.2.1 civicAdvocacy.state
@@ -453,20 +475,18 @@ private def eraseCoreValueModel (tree : ClauseTree ReviewTypeBinding) : ClauseTr
   (tree.components.map (·.text)) == (bad.components.map (·.text)) &&
   (civicAdvocacy.retainedSource.evaluate .amended2018 bad).isNone
 
-#guard (buildCivicCulture.educationMeasuresFor .established buildCivicCulture.state
-    (fun action school subject =>
-      if action == buildCivicCulture.popularize && school == buildCivicCulture.sharedEducation &&
-        subject == buildCivicCulture.legalEducation then .undetermined else .established)).filter
-      (·.2 == .undetermined) == [(buildCivicCulture.legalEducation, .undetermined)]
-#guard (buildCivicCulture.communityForContext
-    (fun rural diversity bounds group =>
-      if rural == buildCivicCulture.urbanRural && diversity == buildCivicCulture.scopeDiversity &&
-        bounds == buildCivicCulture.localScope && group == buildCivicCulture.participants
-        then .established else .negated)
-    (fun action kind =>
-      if action == buildCivicCulture.implement && kind == buildCivicCulture.conventions
-      then .established else .negated)).filter (·.2.2 == .established)
-  == [(buildCivicCulture.implement, buildCivicCulture.conventions, .established)]
+open buildCivicCulture in
+#guard (native24 .enacted1982 state .established .established
+  (fun action school subject =>
+    if action == popularize && school == sharedEducation && subject == legalEducation then .undetermined
+    else .established) (fun _ _ => .established)).any fun reports =>
+  (educationRows24 reports).filter (·.2 == .undetermined) == [(legalEducation,.undetermined)]
+
+open buildCivicCulture in
+#guard (native24 .enacted1982 state .established .established
+  (fun _ _ _ => .established) (fun action kind =>
+    if action == implement && kind == conventions then .established else .negated)).any fun reports =>
+  (communityRows24 reports).filter (·.2.2 == .established) == [(implement,conventions,.established)]
 
 private def detailedCivic (edition : Edition) :=
   (civicAdvocacy.modelAt edition).map fun m => m.expected.2.2.2.2.2 civicAdvocacy.state (fun action object property =>
@@ -561,22 +581,56 @@ open civicAdvocacy in
       else .established)).filter (·.2.2 != .established) == [(.purpose, coreValues, .undetermined)]
 
 open buildCivicCulture in
-#guard (educationMeasuresFor .established ⟨"other"⟩ (fun _ _ _ => .established)).all (·.2 == .negated) &&
-  (communityForContext (fun _ _ _ _ => .undetermined) (fun _ _ => .established)).all
-    (·.2.2 == .undetermined) &&
-  actions == [enact, implement] && instruments == [codes, conventions]
+#guard native24 .enacted1982 ⟨"other"⟩ .established .established (fun _ _ _ => .established)
+    (fun _ _ => .established) == some [] &&
+  (native24 .enacted1982 state .established .undetermined (fun _ _ _ => .established)
+    (fun _ _ => .established)).any (fun rows =>
+      (communityRows24 rows).all (·.2.2 == .undetermined) &&
+      (rows.filter (fun report => [enact,implement].contains (report.frame.predicate.getD strengthen))).map
+        (fun r => (r.frame.predicate,r.targets.map (·.target.head))) ==
+          [(some enact,[codes,conventions]),(some implement,[codes,conventions])])
 
 open buildCivicCulture in
 #guard
   let review := fun actor area aim =>
-    pathwaysFor actor
+    native24 .enacted1982 actor .established area
       (fun action obj key => if action == strengthen && obj == construction && key == spiritual
-        then aim else .established)
-      (fun _ _ _ _ => area) (fun _ _ => .established)
-  let (topics, rules) := review state .undetermined .established
-  let (unproven, pending) := review state .established .undetermined
-  review ⟨"other"⟩ .established .established == ([], []) &&
-  topics.length == 5 && topics.all (·.2 == .established) &&
-  rules.length == 4 && rules.all (·.2.2 == .undetermined) &&
-  unproven.all (·.2 == .undetermined) && pending.all (·.2.2 == .undetermined)
+        then aim else .established) (fun _ _ => .established)
+  review ⟨"other"⟩ .established .established == some [] &&
+  (review state .undetermined .established).any (fun reports =>
+    let topics := educationRows24 reports
+    let rules := communityRows24 reports
+    topics.length == 5 && topics.all (·.2 == .established) &&
+    rules.length == 4 && rules.all (·.2.2 == .undetermined)) &&
+  (review state .established .undetermined).any (fun reports =>
+    (educationRows24 reports).all (·.2 == .undetermined) &&
+    (communityRows24 reports).all (·.2.2 == .undetermined))
+
+-- The six actual source selections retain the same controlled pathways;
+-- changing the control or the adpositional complement cannot pass merely
+-- because all evidence providers answer affirmatively.
+#guard article24.retainedEditions.all fun edition =>
+  (native24 edition buildCivicCulture.state .established .established
+    (fun _ _ _ => .established) (fun _ _ => .established)).any fun reports =>
+      reports.map (·.frame.predicate) ==
+      [some buildCivicCulture.popularize,some buildCivicCulture.enact,some buildCivicCulture.implement]
+#guard
+  match ((article24.nativeSourcesAt .enacted1982).filter (fun source => source.reading.source.provision.paragraph == "1")).head? with
+  | none => false
+  | some src =>
+    let facts : InstrumentalPathwaysCase :=
+      ⟨⟨buildCivicCulture.state,.established,fun _ _ _ => .established,
+        fun _ _ => .established,fun _ _ => .established⟩,fun _ _ => .established⟩
+    let changed : ClauseTree ReviewTypeBinding := src.tree.fold fun label children =>
+      let node := (RoseTree.node label children : ClauseTree ReviewTypeBinding)
+      if label.cat.dependency == some .xcomp then ClauseTree.withDependency node .obj else node
+    let unbound : ClauseTree ReviewTypeBinding := src.tree.fold fun label children =>
+      let updated := match label with
+        | .phrase cat kind => .phrase {cat with note := cat.note.map (fun note =>
+            {note with controlledSubject := false})} kind
+        | _ => label
+      RoseTree.node updated children
+    (({src with tree := changed}).instrumentalPathways facts).toOption.isNone &&
+    (({src with tree := unbound}).instrumentalPathways facts).toOption.isNone
+
 CNLAW-END-TESTS -/

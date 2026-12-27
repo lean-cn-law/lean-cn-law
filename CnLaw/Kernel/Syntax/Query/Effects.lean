@@ -1,10 +1,144 @@
-import CnLaw.Kernel.Syntax.Query.Quantifiers
+import CnLaw.Kernel.Syntax.Query.SourceQueries.Predicates
 
 /-! Observation of legal effects and reusable structured action relations. -/
 namespace CnLaw.Syntax
 
 open CnLaw.Organization
 open Objects (ObjectId)
+
+/-- Observations of a selected actual predicate's local context, object,
+and individual source qualifications. Contextual observations are about
+the complete stated occurrence; they do not create legal applicability
+conditions merely because a grammatical dependent exists. -/
+structure NativePredicateObservationCase where
+  party : ObjectId
+  scope : FactStatus
+  context : SourcePredicateFrame → SourceArgumentBinding → List SourceNominalPredicateGroup → FactStatus
+  performed : SourcePredicateFrame → SourceNominalFrame → FactStatus
+  qualification : SourcePredicateFrame → SourceNominalQualification → FactStatus
+
+structure SourcePredicateTargetReport where
+  target : SourceNominalFrame
+  observation : FactStatus
+  /-- Distinct actual qualifications are independently observable evidence.
+  A shared center noun does not collapse their source occurrences. -/
+  qualifications : List NormativeMemberReport
+  deriving BEq
+
+structure SourcePredicateObservationReport where
+  frame : SourcePredicateFrame
+  applicability : FactStatus
+  targets : List SourcePredicateTargetReport
+  deriving BEq
+
+/-- Context predications use the same actual nominal attachment and grouping
+reader used in normative and qualified-nominal cases. Non-conjunctive groups
+remain grouped, never flattened into an author's argument list. -/
+private def ClauseTree.contextPredications? (tree : ClauseTree Component)
+    (argument : SourceArgumentBinding) : Option (List SourceNominalPredicateGroup) := do
+  let mut groups := []
+  for member in argument.nominalStructure do
+    for edge in member.attachments do
+      if edge.appositionScope.isSome then continue
+      if let some (.predication _) := edge.facet then
+        let target ← edge.governed
+        let group ← tree.nominalPredicateGroup? target edge.role edge.attachment
+        groups := groups ++ [group]
+  return groups
+
+
+/-- A scope reads every actual local non-core argument except explicitly
+selected pathway arguments, which have their own observation. -/
+private def NativePredicateObservationCase.contextStatus (facts : NativePredicateObservationCase)
+    (tree : ClauseTree Component) (frame : SourcePredicateFrame)
+    (excluded : List GornAddress := []) : Except ConditionError FactStatus := do
+  let contexts := frame.arguments.filter (fun actual =>
+    ![UD.DepRel.nsubj,.csubj,.obj,.aux,.cop].contains actual.role &&
+      !excluded.contains actual.source)
+  let statuses ← contexts.mapM fun actual => do
+    let some groups := tree.contextPredications? actual | throw .invalidScope
+    return facts.context frame actual groups
+  return facts.scope.and (FactStatus.all statuses)
+
+/-- One source-based observation reader is shared by ordinary predications
+and the controlled instrumental pathway contract. The caller cannot
+select a different target, context or actor to fill a source slot. -/
+private def NativePredicateObservationCase.assess (facts : NativePredicateObservationCase)
+    (tree : ClauseTree Component) (frame : SourcePredicateFrame) :
+    Except ConditionError (Option SourcePredicateObservationReport) := do
+  let some actualSubjects := frame.subjectBindings? | throw .invalidScope
+  let party := actualSubjects.filter (·.value == some facts.party)
+  if party.isEmpty then return none
+  unless party.length == 1 do throw .invalidScope
+  let some members := frame.argumentAt? .obj | throw .invalidScope
+  let targets := members.nominalFrames
+  unless !targets.isEmpty && targets.map (·.headBinding.optionalObject) == members.bindings do
+    throw .invalidScope
+  let applicability ← facts.contextStatus tree frame
+  let targets := targets.map fun target =>
+    ({ target
+       observation := applicability.and (facts.performed frame target)
+       qualifications := target.qualifications.map (fun edge =>
+         ⟨edge.modifier.optionalObject, applicability.and (facts.qualification frame edge)⟩) }
+       : SourcePredicateTargetReport)
+  return some ⟨frame,applicability,targets⟩
+
+/-- Ask about the actual predications of one selected legal sentence,
+retaining independent local contexts even when actions share a subject. -/
+def NativeSentenceSource.predicateObservations (source : NativeSentenceSource)
+    (facts : NativePredicateObservationCase) : Except ConditionError (List SourcePredicateObservationReport) := do
+  unless source.tree.matchesReading source.reading do throw .invalidScope
+  let some frames := source.tree.predicateExtentFrames? ⟨[]⟩ false | throw .invalidScope
+  return (← frames.mapM (facts.assess source.tree)).filterMap id
+
+/-- A case asks what has been observed about each actual instrumental
+pathway. The governing target and local contexts are factual inputs about
+the realized source. The same legal actor is required by this controlled
+pathway contract. -/
+structure InstrumentalPathwaysCase extends NativePredicateObservationCase where
+  governing : SourcePredicateFrame → SourceNominalFrame → FactStatus
+
+structure InstrumentalPathwayReport extends SourcePredicateObservationReport where
+  marker : SourceBinding ArgumentStructure.ThetaRole
+  governing : SourcePredicateFrame
+  governingTarget : SourceNominalFrame
+  deriving BEq
+
+/-- Each actual governing target is retained independently. An instrumental
+method may be shared by coordinated governing predicates only through the
+actual attachment graph. The case concerns participation of the chosen
+actor; other actual actors are retained in both frames, not discarded. -/
+def NativeSentenceSource.instrumentalPathways (source : NativeSentenceSource)
+    (facts : InstrumentalPathwaysCase) : Except ConditionError (List InstrumentalPathwayReport) := do
+  unless source.tree.matchesReading source.reading do throw .invalidScope
+  let some governingFrames := source.tree.predicateExtentFrames? ⟨[]⟩ false | throw .invalidScope
+  let mut reports := []
+  let mut participates := false
+  for governing in governingFrames do
+    let some actualSubjects := governing.subjectBindings? | throw .invalidScope
+    let party := actualSubjects.filter (·.value == some facts.party)
+    if party.isEmpty then continue
+    unless party.length == 1 do throw .invalidScope
+    participates := true
+    let some pathways := source.tree.instrumentalPathways? governing | throw .invalidScope
+    if pathways.isEmpty then continue
+    let some goal := governing.argumentAt? .obj | throw .invalidScope
+    let targets := goal.nominalFrames
+    unless !targets.isEmpty && targets.map (·.headBinding.optionalObject) == goal.bindings do
+      throw .invalidScope
+    let governingScope ← facts.toNativePredicateObservationCase.contextStatus source.tree governing
+      (pathways.map (·.source))
+    for target in targets do
+      let observation := { facts.toNativePredicateObservationCase with
+        scope := governingScope.and (facts.governing governing target) }
+      for pathway in pathways do
+        for frame in pathway.predicates do
+          -- Exact source identities, not just the same actor's legal name.
+          unless frame.subjectBindings? == some actualSubjects do throw .invalidScope
+          let some report ← observation.assess source.tree frame | throw .invalidScope
+          reports := reports ++ [⟨report,pathway.marker,governing,target⟩]
+  if participates && reports.isEmpty then throw .invalidScope
+  return reports
 
 /-- Run one source rule for the directly selected objects. The case scope
 and classification are shared; a qualification must be observed separately

@@ -330,6 +330,7 @@ formalized_article article9
 end CnLaw.Semantics.Constitution.NaturalResources
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«009-NaturalResources»
 import CnLaw.Kernel.Syntax.Tree.SharedAdjunct
 

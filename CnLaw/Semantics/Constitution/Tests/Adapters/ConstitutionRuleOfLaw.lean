@@ -1,4 +1,5 @@
 -- @audit-support
+import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
 import CnLawNormVerify.CheckedSentence
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 

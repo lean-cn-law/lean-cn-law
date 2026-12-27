@@ -196,6 +196,7 @@ formalized_article article70
 end CnLaw.Semantics.Constitution.SpecialCommittees
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«070-SpecialCommittees»
 import CnLawNational.N.Constitution.S001.Part002
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax

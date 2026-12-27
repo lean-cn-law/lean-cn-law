@@ -178,7 +178,7 @@ def require_generic_imports(graph: dict[str, set[str]], generic: set[str]) -> No
 
 
 def require_syntax_runtime_boundary(graph: dict[str, set[str]]) -> None:
-    """Kernel runtime modules may not depend on the syntax compiler or its public entry."""
+    """Separate the syntax compiler from runtime-only case evaluation in both directions."""
     authoring = {module for module in graph if module == 'CnLaw.Kernel.Syntax.Article'
                  or module.startswith('CnLaw.Kernel.Syntax.Compiler.')}
     runtime = {module for module in graph if module.startswith('CnLaw.Kernel.')} - authoring
@@ -186,6 +186,22 @@ def require_syntax_runtime_boundary(graph: dict[str, set[str]]) -> None:
     if reachable:
         details = "\n".join(" → ".join(path) for _, path in sorted(reachable.items()))
         raise ValueError("Runtime syntax imports authoring:\n" + details)
+
+    # The structural readers are used to derive and certify authored models.
+    # Runtime case adapters depend on them, but are not compiler inputs.
+    prefix = "CnLaw.Kernel.Syntax.Query.SourceQueries"
+    geometry = {prefix + "." + suffix for suffix in (
+        "Bindings", "Contracts", "Predicates", "RelationFrames")}
+    available = set(graph) | {x for deps in graph.values() for x in deps}
+    case_queries = {module for module in available
+                    if module == prefix or module.startswith(prefix + ".")} - geometry
+    case_queries |= {module for module in available
+                     if module == "CnLaw.Kernel.Syntax.Query.Quantifiers"
+                     or module.startswith("CnLaw.Kernel.Syntax.Query.Quantifiers.")}
+    reachable, _ = paths_to_legacy(graph, authoring, case_queries)
+    if reachable:
+        details = "\n".join(" → ".join(path) for _, path in sorted(reachable.items()))
+        raise ValueError("Authoring compiler imports runtime-only case queries:\n" + details)
 
 
 def deprecated_kernel_modules(root: Path, sources: list[Path]) -> set[str]:

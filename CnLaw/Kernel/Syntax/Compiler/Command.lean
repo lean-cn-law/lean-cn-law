@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Compiler.Queries
+import CnLaw.Kernel.Syntax.Query.SourceQueries.RelationFrames
 
 namespace CnLaw.Syntax
 

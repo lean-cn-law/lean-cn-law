@@ -94,6 +94,22 @@ class ArchitectureImports(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Runtime syntax imports authoring"):
             require_syntax_runtime_boundary({**graph, tree: {"Bridge"}, "Bridge": {entry}})
 
+    def test_authoring_compiler_does_not_import_runtime_case_adapters(self):
+        prefix = "CnLaw.Kernel.Syntax.Query.SourceQueries"
+        geometry = prefix + ".RelationFrames"
+        cases = prefix + ".FutureCaseAdapter"
+        quantifiers = "CnLaw.Kernel.Syntax.Query.Quantifiers"
+        compiler = "CnLaw.Kernel.Syntax.Compiler.Command"
+        entry = "CnLaw.Kernel.Syntax.Article"
+        author = "CnLaw.Semantics.Sample"
+        graph = {geometry: set(), cases: {geometry}, quantifiers: {geometry},
+                 compiler: {geometry}, entry: {compiler}, author: {entry, cases}}
+        require_syntax_runtime_boundary(graph)
+        for target in (cases, quantifiers, prefix):
+            with self.subTest(target=target), self.assertRaisesRegex(
+                    ValueError, "Authoring compiler imports runtime-only case queries"):
+                require_syntax_runtime_boundary({**graph, compiler: {"Bridge"}, "Bridge": {target}})
+
     def test_canonical_kernel_cannot_reach_a_deprecated_entry(self):
         shim, model, compiler = ("CnLaw.Kernel.Old", "CnLaw.Kernel.Normative.Model", "CnLaw.Kernel.Syntax.Compiler.Command")
         graph = {shim: {model}, model: set(), compiler: {model}, "OldLaw": {shim}}

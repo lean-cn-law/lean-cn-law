@@ -117,24 +117,30 @@ structure QualifiedPredicateBranchReport where
   applicability : FactStatus
   deriving BEq
 
-/-- Trace an actual nominal owner chain. An absent role differs from a
-present but ambiguous or unbound attachment. -/
-def SourceNominalMember.ownerAlongFromChecked (geometry : SourceNominalMember)
-    (root : SourceBinding (Option ObjectId)) (roles : List UD.DepRel) :
-    Except ConditionError (Option (SourceBinding (Option ObjectId))) := do
+/-- Read the complete actual owner group at a selected nominal role. An
+unbound edge is not silently omitted; source occurrence, not legal identity,
+distinguishes repeated members. -/
+def SourceNominalMember.ownersAtChecked (geometry : SourceNominalMember)
+    (root : SourceBinding (Option ObjectId)) (role : UD.DepRel) :
+    Except ConditionError (List (SourceBinding (Option ObjectId))) := do
   unless geometry.headBinding == some root || geometry.attachments.any (fun edge =>
       edge.appositionScope.isNone && edge.facet == some (.bound root)) do
     throw .invalidScope
+  let edges := geometry.attachments.filter (fun edge =>
+    edge.role == role && edge.governedSource == root.source &&
+    edge.governed == some root && edge.appositionScope.isNone)
+  edges.mapM fun edge => do
+    let some (.bound child) := edge.facet | throw .invalidScope
+    return child
+
+def SourceNominalMember.ownerAlongFromChecked (geometry : SourceNominalMember)
+    (root : SourceBinding (Option ObjectId)) (roles : List UD.DepRel) :
+    Except ConditionError (Option (SourceBinding (Option ObjectId))) :=
   roles.foldlM (fun current role => do
     let some owner := current | return none
-    let edges := geometry.attachments.filter (fun edge =>
-      edge.role == role && edge.governedSource == owner.source &&
-        edge.governed == some owner && edge.appositionScope.isNone)
-    match edges with
+    match ← geometry.ownersAtChecked owner role with
     | [] => return none
-    | [edge] =>
-      let some (.bound child) := edge.facet | throw .invalidScope
-      return some child
+    | [child] => return some child
     | _ => throw .invalidScope) (some root)
 
 def SourceNominalMember.ownerAlongChecked (geometry : SourceNominalMember)

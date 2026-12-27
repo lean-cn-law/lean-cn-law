@@ -125,7 +125,7 @@ formalized_article article42
       | ADV "并", { explanation := "另列有前提的提高待遇措施。", value := .term employmentMeasures.raise }
       | ADP .adjunction .advmod condition productionBasis  -- AI 层级原文：介词短语·修饰｜在发展生产的基础上
         | ADP "在", { explanation := "提高待遇的前提。", value := .term employmentMeasures.productionBasis }
-        | NOUN  -- AI 层级原文：名词短语｜发展生产的基础
+        | NOUN .obl  -- AI 层级原文：名词短语｜发展生产的基础
           | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜发展生产的
             | VERB "发展" =>
                 model developProduction : ObjectId := ⟨"cn.constitution.art42.developProduction"⟩ =>
@@ -137,7 +137,7 @@ formalized_article article42
           | NOUN "基础" =>
               model productionBasis : ObjectId := ⟨"cn.constitution.art42.productionBasis"⟩ =>
                 { explanation := "限定提高劳动报酬和福利待遇，不及前列三个动词。" }
-        | ADP "上", { explanation := "前提到此为止。", value := .term employmentMeasures.productionBasis }
+        | ADP "上" .case, { explanation := "前提到此为止。", value := .term employmentMeasures.productionBasis }
       | PUNCT "，"
       | VERB  -- AI 层级原文：动词短语｜提高劳动报酬和福利待遇
         | VERB "提高" =>
@@ -411,6 +411,7 @@ formalized_article article42
 end CnLaw.Semantics.Constitution.LaborAndEmployment
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«042-LaborAndEmployment»
 import CnLawNational.N.Constitution.S001.Part001
 import CnLaw.Kernel.Syntax.Tree.SharedAdjunct

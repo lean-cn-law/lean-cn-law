@@ -18,7 +18,7 @@ private def ClauseTree.argumentBinding? (node : ClauseTree Component)
     return ⟨role, source, .clause (sourceBindingOf source node.value), [], none⟩
   let adpositional := [.obl, .advmod].contains role &&
     node.value.cat.linguistic == some (.lex .ADP)
-  let projection := if adpositional then node.adpositionalNominalProjection? else none
+  let projection := if adpositional then node.adpositionalProjection? .obl else none
   -- The same immediate grammar projection supplies both actual source
   -- occurrences; the nominal reader below does not repeat this selection.
   let adposition : Option (GornAddress × Option (SourceBinding (Option ObjectId))) := do
@@ -29,8 +29,8 @@ private def ClauseTree.argumentBinding? (node : ClauseTree Component)
   let nominal : Option (GornAddress × ClauseTree Component) :=
     if adpositional then do
       let some selected := projection | none
-      let some argument := node.children[selected.nominalIndex]? | none
-      return (source * ⟨[selected.nominalIndex]⟩, argument)
+      let some argument := node.children[selected.complementIndex]? | none
+      return (source * ⟨[selected.complementIndex]⟩, argument)
     else if [.nsubj, .obj, .iobj, .obl].contains role then some (source, node)
     else none
   -- An adverbial clause or a non-nominal modifier can still be represented
@@ -513,7 +513,7 @@ instance [ObservedConditionInput Input] : ConditionEvidence.{u} SourceConditionE
 reading cannot validate a different sentence; no other edition is constructed. -/
 def NativeSentenceSource.predicateFrames? (source : NativeSentenceSource) :
     Option (List SourcePredicateFrame) := do
-  guard (source.tree.matchesReading source.reading)
+  guard (source.hasSelectedProvision && source.tree.matchesReading source.reading)
   source.tree.predicateExtentFrames? ⟨[]⟩ false
 
 /-- Each actual nominal modality owns its own grammatical content.
@@ -757,7 +757,8 @@ def RelationClaims.linkedProhibition {Instant : Type} {Component : Type u}
   let source := banQuery.tree
   let model := banQuery.model
   let field := banQuery.field
-  unless source.matchesReading model.reading && base.tree.matchesReading base.reading do throw .invalidScope
+  unless banQuery.hasSelectedProvision && base.hasSelectedProvision &&
+      source.matchesReading model.reading && base.tree.matchesReading base.reading do throw .invalidScope
   let some native := base.tree.normativeFrameFor? base.name | throw .invalidScope
   unless native == base.value.effect && native.temporalPremises.isEmpty do throw .incompatibleEffects
   let [position] := native.positions | throw .invalidScope
@@ -934,6 +935,43 @@ instance [ObservedConditionInput Input] : ConditionEvidence QualifiedNominalEvid
   input source _ observations := ObservedConditionInput.fromObservations source observations
 
 
+/-- An independently interpreted instrument introduces actual clausal
+means. The interpretation is on the source adposition, not on an
+unrelated predicate or a word-spelling convention. -/
+structure SourceInstrumentalPathway where
+  marker : SourceBinding ArgumentStructure.ThetaRole
+  source : GornAddress
+  complement : GornAddress
+  predicates : List SourcePredicateFrame
+  deriving BEq
+
+/-- Project actual instrumental clausal arguments from the governing
+frame, using the shared adpositional head/complement and predicate extent
+readers. Keep each path and each constituent's own actual participants. -/
+def ClauseTree.instrumentalPathways? (tree : ClauseTree Component)
+    (governing : SourcePredicateFrame) : Option (List SourceInstrumentalPathway) := do
+  let mut pathways : List SourceInstrumentalPathway := []
+  for argument in governing.arguments do
+    if argument.role != .advcl then continue
+    let some (node : ClauseTree Component) := tree.subtreeAt argument.source | none
+    if node.value.cat.linguistic != some (.lex .ADP) then continue
+    let hasInstrument := node.children.any fun child =>
+      (sourceBindingOf ⟨[]⟩ child.value).any fun binding =>
+        binding.meaning == some (.participantRole .instrument)
+    if !hasInstrument then continue
+    let some selected := node.adpositionalProjection? .xcomp | none
+    let some head := node.children[selected.headIndex]? | none
+    let headPath := argument.source * ⟨[selected.headIndex]⟩
+    let marker ← (sourceBindingOf headPath head.value).bind (fun binding =>
+      binding.projectMeaning? fun meaning => match meaning with
+        | .participantRole .instrument => some ArgumentStructure.ThetaRole.instrument
+        | _ => none)
+    let complement := argument.source * ⟨[selected.complementIndex]⟩
+    let frames ← tree.predicateExtentFrames? complement false
+    guard (!frames.isEmpty)
+    pathways := pathways ++ [⟨marker,argument.source,complement,frames⟩]
+  return pathways
+
 /-- Resolve shared scope from the very same attachment graph, relative
 to the selected realization. An enclosing modifier never becomes an
 independent condition solely because the syntax permits attachment. -/
@@ -992,25 +1030,23 @@ private def PredicateMemberCase.assess (facts : PredicateMemberCase)
 
 def SourceQuery.validatedPredicateFrames (query : SourceQuery Component (List SourcePredicateFrame)) :
     Except ConditionError (List SourcePredicateFrame) := do
-  unless query.tree.matchesReading query.reading do throw .invalidScope
+  unless query.hasSelectedProvision && query.tree.matchesReading query.reading do throw .invalidScope
   let some frames := query.tree.predicateFramesFor? (sourceNode query.name) | throw .invalidScope
   unless frames == query.value do throw .invalidScope
   return frames
 
 def SourceQuery.validatedPredicateFrame (query : SourceQuery Component SourcePredicateFrame) :
     Except ConditionError SourcePredicateFrame := do
-  unless query.tree.matchesReading query.reading do throw .invalidScope
+  unless query.hasSelectedProvision && query.tree.matchesReading query.reading do throw .invalidScope
   let some frame := query.tree.predicateFrameFor? (sourceNode query.name) | throw .invalidScope
   unless frame == query.value do throw .invalidScope
   return frame
 
-/-- This native holder contract is for an actual singular qualified
-nominal subject, with no independent source conditions. If a selected
-predicate owns or inherits marked conditions, use the generated
-rule's condition plan instead of treating their absence from this
-contract as established. -/
-def ClauseTree.unconditionedNativeHolder? (tree : ClauseTree Component)
-    (frame : SourcePredicateFrame) : Option (ObjectId × List ObjectId) := do
+/-- An unconditioned source projection may not bypass a marked inherited
+condition or a condition inside any actual argument. This check is shared
+by source contracts with different grammatical participant shapes. -/
+def ClauseTree.unconditionedNativeFrame? (tree : ClauseTree Component)
+    (frame : SourcePredicateFrame) : Option Unit := do
   -- A supporting conditional clause may lie outside the member's own
   -- constituent. Never bypass it through the unconditioned native contract.
   for depth in List.range (frame.source.depth + 1) do
@@ -1024,6 +1060,16 @@ def ClauseTree.unconditionedNativeHolder? (tree : ClauseTree Component)
     let some part := tree.subtreeAt root | none
     guard (part.positionedSubtrees.all (fun (_, node) => node.value.cat.conditionInput.isNone &&
       node.value.cat.conditionSubject.isNone))
+  return ()
+
+/-- This native holder contract is for an actual singular qualified
+nominal subject, with no independent source conditions. If a selected
+predicate owns or inherits marked conditions, use the generated
+rule's condition plan instead of treating their absence from this
+contract as established. -/
+def ClauseTree.unconditionedNativeHolder? (tree : ClauseTree Component)
+    (frame : SourcePredicateFrame) : Option (ObjectId × List ObjectId) := do
+  tree.unconditionedNativeFrame? frame
   let subject ← frame.argumentAt? .nsubj
   guard (frame.argumentAt? .csubj |>.isNone)
   let [nominal] := subject.nominalFrames | none
@@ -1120,7 +1166,7 @@ instance [ConditionEvidence.{u} Facts Input] : SourceQueryEvaluation.{u}
   localOccurrence := true
   evaluate query facts := do
     let key := sourceNode query.name
-    unless query.tree.matchesReading query.reading do throw .invalidScope
+    unless query.hasSelectedProvision && query.tree.matchesReading query.reading do throw .invalidScope
     let some (path, part) := query.tree.fieldOccurrence? key | throw .missingRoot
     let some binding := sourceBindingOfNamed path key part.value | throw .invalidScope
     unless binding.value.isNone && binding.referent.isNone && binding.meaning.isNone do throw .invalidScope

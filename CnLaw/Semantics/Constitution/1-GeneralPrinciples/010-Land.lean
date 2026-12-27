@@ -505,6 +505,7 @@ formalized_article article10
 end CnLaw.Semantics.Constitution.Land
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
 import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionLand
 import CnLawNational.N.Constitution.S001
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«010-Land»

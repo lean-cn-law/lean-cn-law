@@ -399,9 +399,9 @@ private def ClauseTree.nominalModifierArgumentsValid (part : ClauseTree Componen
     let current : ClauseTree Component := RoseTree.node label (children.map Prod.fst)
     let stray := label.cat.dependency.any fun role =>
       [UD.DepRel.nsubj, .csubj, .obj, .iobj, .obl, .ccomp, .xcomp, .advcl].contains role
-    let descendantsValid := if let some projection := current.adpositionalNominalProjection? then
+    let descendantsValid := if let some projection := current.adpositionalProjection? .obl then
       children.zipIdx.all fun ((_, childrenValid, valid), index) =>
-        if index == projection.nominalIndex then childrenValid else valid
+        if index == projection.complementIndex then childrenValid else valid
       else children.all (·.2.2)
     (current, descendantsValid, current.nominalPredication || (!stray && descendantsValid))).2.2
 
@@ -438,7 +438,7 @@ private def ClauseTree.distributeNominalModifiers?
     guard (predicative || ([UD.DepRel.nmod, .compound, .amod, .nummod].contains role &&
       (child.value.cat.isNominalConstituent ||
         [some (.lex .ADJ), some (.lex .NUM)].contains child.value.cat.linguistic ||
-        (child.adpositionalNominalProjection?).isSome)))
+        (child.adpositionalProjection? .obl).isSome)))
     guard (SharedAdjunctAttachment.distributesTo graph [index]
       (result.map (fun frame => frame.headSource.toList)))
     if predicative then
@@ -484,14 +484,14 @@ def ClauseTree.nominalMembersWithAttachments (part : ClauseTree Component) :
       -- acquire identities. A separately interpreted marker cannot be
       -- discarded by this nominal projection.
       if label.cat.linguistic == some (.lex .ADP) then
-        let projection ← current.adpositionalNominalProjection?
+        let projection ← current.adpositionalProjection? .obl
         guard (children.zipIdx.all fun ((child,_),index) =>
-          index == projection.nominalIndex ||
+          index == projection.complementIndex ||
           (child.children.isEmpty && child.value.cat.payloads.isEmpty &&
             child.value.cat.fields.isEmpty && child.value.cat.objectReferent.isNone))
-        let some (_, values) := children[projection.nominalIndex]? | none
+        let some (_, values) := children[projection.complementIndex]? | none
         let members ← values ()
-        return members.map (·.rebase ⟨[projection.nominalIndex]⟩)
+        return members.map (·.rebase ⟨[projection.complementIndex]⟩)
       if current.children.any (·.value.cat.dependency == some .conj) then
         let view ← current.layout.tree? (current.components.map (·.text))
         let layout ← Tree.coordinationLayout? view

@@ -415,6 +415,8 @@ formalized_article article5
 end CnLaw.Semantics.Constitution.RuleOfLaw
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
+import CnLaw.Kernel.Syntax.Query.SourceQueries.Relations
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 
 namespace CnLaw.ConstitutionArticle5Checks

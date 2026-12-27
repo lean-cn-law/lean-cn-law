@@ -82,6 +82,7 @@ formalized_article article50
 end CnLaw.Semantics.Constitution.OverseasChinese
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.QualifiedCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«050-OverseasChinese»
 import CnLawNational.N.Constitution.S001.Part001
 

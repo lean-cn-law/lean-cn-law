@@ -38,7 +38,7 @@ formalized_article article15
           | NOUN "基础" =>
               model institutionalBasis : ObjectId := ⟨"cn.constitution.art15.institutionalBasis"⟩ =>
                 { explanation := "旧句说明实行体制的制度基础。" }
-        | ADP "上", { explanation := "与「在」共同限定制度实行的基础，不延伸到新版。" }
+        | ADP "上" .case, { explanation := "与「在」共同限定制度实行的基础，不延伸到新版。" }
       | VERB  -- AI 层级原文：动词短语｜实行计划经济
         | VERB "实行" =>
             model implement : ObjectId := ⟨"cn.constitution.art15.implementEconomicSystem"⟩ =>
@@ -298,6 +298,7 @@ formalized_article article15
 end CnLaw.Semantics.Constitution.EconomicOrder
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«015-EconomicOrder»
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.LegalModel CnLaw.Semantics.Constitution

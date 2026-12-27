@@ -6,6 +6,8 @@ from dataclasses import dataclass
 from collections import deque
 from contextlib import nullcontext
 import json
+import hashlib
+import sqlite3
 from pathlib import Path, PurePosixPath
 import re
 import subprocess
@@ -201,6 +203,83 @@ class HeaderCache:
             else:
                 self.saved[path] = (stamps[path], current[path])
         return [current[path] for path in paths]
+
+class PersistentHeaderCache(HeaderCache):
+    """Content-addressed header cache for an affected validation plan.
+
+    This extends the same exact Lean parser used by the editor. A cached
+    header is never evidence that Lean compiled a module or passed a test.
+    Entries are keyed by toolchain, dependency-lock and input bytes.
+    """
+
+    def __init__(self, database: sqlite3.Connection):
+        super().__init__(prefer_native=True)
+        self.database = database
+        database.execute("""CREATE TABLE IF NOT EXISTS affected_headers (
+            key TEXT PRIMARY KEY, payload TEXT NOT NULL, receipt TEXT NOT NULL)""")
+
+    @staticmethod
+    def digest(data: bytes) -> str:
+        return hashlib.sha256(data).hexdigest()
+
+    @classmethod
+    def environment_key(cls, root: Path) -> str:
+        version = subprocess.check_output(["lean", "--version"], cwd=root)
+        toolchain = (root / "lean-toolchain").read_text(encoding="utf-8").strip()
+        # Do not use a different direct parser after a toolchain switch.
+        if ":v" not in toolchain or not version.startswith(
+                ("Lean (version " + toolchain.rsplit(":v", 1)[1] + ",").encode()):
+            raise ValueError("direct Lean parser does not match pinned toolchain")
+        settings = [version, Path(__file__).read_bytes()]
+        for name in ("lean-toolchain", "lakefile.toml", "lakefile.lean", "lake-manifest.json"):
+            path = root / name
+            settings.extend((name.encode(), path.read_bytes() if path.is_file() else b""))
+        return cls.digest(b"\0".join(settings))
+
+    def read_content(self, root: Path, paths: list[str], buffers: dict[str, str],
+                     environment: str) -> tuple[list[set[str]], list[str], int]:
+        keys, contents, current, missing = [], [], {}, []
+        hits = 0
+        stamps = {p: _fingerprint(root / p) for p in paths if p not in buffers}
+        for i, path in enumerate(paths):
+            data = buffers[path].encode("utf-8") if path in buffers else (root / path).read_bytes()
+            content = self.digest(data)
+            key = self.digest((environment + ":" + content).encode())
+            contents.append(content)
+            keys.append(key)
+            row = self.database.execute(
+                "SELECT payload,receipt FROM affected_headers WHERE key=?", (key,)).fetchone()
+            if row is None:
+                missing.append(i)
+                continue
+            payload, receipt = row
+            if self.digest((key + ":" + payload).encode()) != receipt:
+                raise ValueError("corrupt cached Lean header")
+            value = json.loads(payload)
+            if not isinstance(value, list) or any(not isinstance(x, str) for x in value):
+                raise ValueError("invalid cached Lean header")
+            current[i] = set(value)
+            hits += 1
+        # Only actual unsaved/embedded buffers are copied. Ordinary files
+        # use the already validated native parser and are rehashed afterwards.
+        for start in range(0, len(missing), 512):
+            batch = missing[start:start + 512]
+            names = [paths[i] for i in batch]
+            parsed = _read_snapshot_headers(root, names,
+                {name: buffers[name] for name in names if name in buffers}, native=True)
+            for i, imports in zip(batch, parsed, strict=True):
+                if paths[i] not in buffers and self.digest((root / paths[i]).read_bytes()) != contents[i]:
+                    raise ValueError("Lean source changed during dependency scan")
+                current[i] = imports
+                payload = json.dumps(sorted(imports), ensure_ascii=False, separators=(",", ":"))
+                key = keys[i]
+                self.database.execute("INSERT OR REPLACE INTO affected_headers VALUES (?,?,?)",
+                    (key, payload, self.digest((key + ":" + payload).encode())))
+        if self.environment_key(root) != environment or any(
+                _fingerprint(root / path) != stamp for path, stamp in stamps.items()):
+            raise ValueError("Lean source or toolchain changed during dependency scan")
+        return [current[i] for i in range(len(paths))], contents, hits
+
 
 def header_imports(root: Path, paths: list[str], *, native: bool = False) -> list[set[str]]:
     """Read real Lean module headers without compiling a module."""

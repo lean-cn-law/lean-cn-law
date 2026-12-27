@@ -42,46 +42,35 @@ formalized_article article87
                 { explanation := "逐届适用。" }
           | NOUN "任期" => use_term termLength.tenureTerm as legislativeTerm => { explanation := "同第六十条的任期概念。" }
       | ADJ "相同" =>
-          model equality := (NumericComparison.eq : NumericComparison true true) =>
+          model equality : NumericComparison true true := .eq =>
             { explanation := "比较两个实际机关任期，不规定同日起止。" }
     | PUNCT "。"
   | S limit source 87 "2"  -- AI 层级原文：句子｜总理、副总理、国务委员连续任职不得超过两届。
-    | NOUN as offices  -- AI 层级原文：名词短语｜总理、副总理、国务委员
-      | NOUN "总理" =>
-          model premier := councilResponsibility.head =>
-            { explanation := "与国务院组成中的对应职务一致。" }
-      | PUNCT "、", { explanation := "连接同一谓语支配的职务。", value := .term offices }
-      | NOUN "副总理" .conj =>
-          model vice : (ClauseKey `office) := composition.viceSeat.1 =>
-            { explanation := "与国务院组成中的对应职务一致。" }
-      | PUNCT "、", { explanation := "连接同一谓语支配的职务。", value := .term offices }
-      | NOUN "国务委员" .conj =>
-          model councillor : (ClauseKey `office) := composition.councillorSeat.1 =>
-            { explanation := "与国务院组成中的对应职务一致。" }
-    | VERB  -- AI 层级原文：动词短语｜连续任职不得超过两届
-      | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜连续任职
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜总理、副总理、国务委员
+      | NOUN "总理" => model premier := councilResponsibility.head.id =>
+          { explanation := "与国务院组成中的对应职务一致。" }
+      | PUNCT "、", { explanation := "连接同一谓语支配的职务。" }
+      | NOUN "副总理" .conj => model vice := composition.viceSeat.1.id =>
+          { explanation := "与国务院组成中的对应职务一致。" }
+      | PUNCT "、", { explanation := "连接同一谓语支配的职务。" }
+      | NOUN "国务委员" .conj => model councillor := composition.councillorSeat.1.id =>
+          { explanation := "与国务院组成中的对应职务一致。" }
+    | VERB as limitFrame  -- AI 层级原文：动词短语｜连续任职不得超过两届
+      | VERB .adjunction .advcl  -- AI 层级原文：动词短语·修饰｜连续任职
         | ADV "连续" .advmod =>
             model consecutive : ObjectId := ⟨"cn.constitution.art87.consecutive"⟩ =>
               { explanation := "限制的是连续任职。" }
         | VERB "任职" =>
             model holding : ObjectId := ⟨"cn.constitution.art87.holding"⟩ =>
               { explanation := "计数对象为连续任职的届数。" }
-      | VERB  -- AI 层级原文：动词短语｜不得超过两届
-        | AUX "不得" => model force : NKind := .prohibition => { explanation := "禁止超出两届。" }
-        | VERB "超过" =>
-            model exceed : NumericComparison true false := .gt =>
-              { explanation := "恰好两届在本上限以内。" }
-        | NOUN  -- AI 层级原文：名词短语｜两届
-          | NUM "两" => model maximum : Nat := 2 => { explanation := "连续届数的上限。" }
-          | NOUN "届", { explanation := "届数是任职期间的计数。", value := .term limit.holding }
-      , { formalization := fun node =>
-          model rule :=
-            (limit.offices, limit.consecutive, limit.holding, limit.maximum, limit.force, limit.exceed) =>
-          model exceedsLimit :=
-            (fun (office : (ClauseKey `office)) (consecutiveTerms : Nat) =>
-              match limit.rule with
-              | (offices, _, _, maximum, _, op) =>
-                if offices.contains office then some (op.test consecutiveTerms maximum) else none) => node }
+      | AUX "不得" .aux => model force : NKind := .prohibition => { explanation := "禁止超出两届。" }
+      | VERB "超过" =>
+          model exceed : NumericComparison true true := .gt =>
+            { explanation := "恰好两届在本上限以内。" }
+      | NOUN .obj  -- AI 层级原文：名词短语｜两届
+        | NUM "两" .nummod => model maximum : Nat := 2 => { explanation := "连续届数的上限。" }
+        | NOUN "届" => model termCount : CnLaw.Semantics.ComparisonConditions.Unit := .count =>
+            { explanation := "按连续任职的届数计。" }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.StateCouncilTerm
@@ -160,21 +149,66 @@ private def durationCase (e : CnLaw.Semantics.Constitution.Edition) (body : Obje
     ({ facts with sources := article60.nativeSourcesAt .enacted1982 }).evaluate query == none &&
     ({ facts with unit := .calendarMonth }).evaluate query == none
 
-#guard limit.offices == [⟨⟨"cn.office.premier"⟩⟩, ⟨⟨"cn.office.vicePremier"⟩⟩, ⟨⟨"cn.office.stateCouncillor"⟩⟩]
 #guard limit.force == .prohibition
 #guard Id.run do
-  let some b := limit.retainedBinding .amended2018 | return false
-  let rel := b.asRelation article87.sourceWindow TemporalValidity.dateClock ObjectId
-  let active := rel.history.attributesAt (fun _ _ => true) b.view.key
+  let some binding := limit.retainedBinding .amended2018 | return false
+  let rel := binding.asRelation article87.sourceWindow TemporalValidity.dateClock ObjectId
+  let active := rel.history.attributesAt (fun _ _ => true) binding.view.key
   let [row] := active 20180311 | return false
-  let (offices, consecutive, holding, bound, kind, op) := row.value.rule
-  return (active 20180310).isEmpty && offices == limit.offices && consecutive == limit.consecutive &&
-    holding == limit.holding && bound == 2 && kind == NKind.prohibition && !op.test 2 bound && op.test 3 bound
-#guard limit.exceedsLimit ⟨⟨"cn.office.premier"⟩⟩ 2 == some false && limit.exceedsLimit ⟨⟨"cn.office.premier"⟩⟩ 3 == some true
-#guard limit.exceedsLimit ⟨⟨"cn.office.vicePremier"⟩⟩ 3 == some true &&
-  limit.exceedsLimit ⟨⟨"cn.office.stateCouncillor"⟩⟩ 3 == some true
-#guard (composition.seatScope ⟨⟨"cn.office.secretaryGeneral"⟩⟩).isSome &&
-  limit.exceedsLimit ⟨⟨"cn.office.secretaryGeneral"⟩⟩ 3 == none
-#guard limit.exceedsLimit ⟨⟨"cn.office.minister"⟩⟩ 3 == none
+  let frame := row.value.limitFrame
+  let some boundary := limit.syntax.numericBoundaryFor? frame .obj | return false
+  return (active 20180310).isEmpty && frame == limit.limitFrame &&
+    frame.membersAt? .nsubj == some [⟨"cn.office.premier"⟩,⟨"cn.office.vicePremier"⟩,⟨"cn.office.stateCouncillor"⟩] &&
+    boundary.operation.value == .gt && boundary.modality.value == .prohibition &&
+    boundary.measure.magnitude.value == 2 && boundary.measure.unit.value == .count &&
+    !boundary.operation.value.test 2 2 && boundary.operation.value.test 3 2
 
+private def countingBasis (office : ObjectId) : CnLaw.Semantics.ComparisonConditions.Basis :=
+  ⟨office.key,"consecutive-terms"⟩
+
+private def boundFacts (office : ObjectId) (n : Nat) : NumericMemberBoundCase where
+  participant := .object office
+  caseKey := "test.term"
+  sample := ⟨n,.count,countingBasis office,"test.term"⟩
+  observeParticipant member := if member.attachments.isEmpty then .established else .undetermined
+  observeBasis _ contexts :=
+    match contexts with
+    | [frame] =>
+      if frame.predicate == some limit.holding &&
+          (frame.singleBindingAt? .advmod).any (·.value == some limit.consecutive) then
+        some (countingBasis office)
+      else none
+    | _ => none
+
+private def exceeds (facts : NumericMemberBoundCase) : Option FactStatus :=
+  (((limit.limitFrame.query.evaluate facts).toOption).join).map (·.status)
+
+#guard
+  let premier : ObjectId := ⟨"cn.office.premier"⟩
+  let vice : ObjectId := ⟨"cn.office.vicePremier"⟩
+  let councillor : ObjectId := ⟨"cn.office.stateCouncillor"⟩
+  exceeds (boundFacts premier 2) == some .negated &&
+    exceeds (boundFacts premier 3) == some .established &&
+    exceeds (boundFacts vice 3) == some .established &&
+    exceeds (boundFacts councillor 3) == some .established &&
+    (composition.seatScope ⟨⟨"cn.office.secretaryGeneral"⟩⟩).isSome &&
+    exceeds (boundFacts ⟨"cn.office.secretaryGeneral"⟩ 3) == none &&
+    exceeds (boundFacts ⟨"cn.office.minister"⟩ 3) == none
+
+#guard
+  let facts := boundFacts ⟨"cn.office.premier"⟩ 3
+  exceeds ({ facts with sample := { facts.sample with unit := .calendarYear } }) == some .undetermined &&
+    exceeds ({ facts with sample := { facts.sample with basis := ⟨"other","nonconsecutive"⟩ } }) == some .undetermined &&
+    exceeds ({ facts with sample := { facts.sample with caseKey := "other.case" } }) == some .undetermined &&
+    exceeds ({ facts with observeBasis := fun _ _ => none }) == some .undetermined
+
+#guard
+  let q := limit.limitFrame.query
+  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := q.tree.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``limit.consecutive then node.withDependency .nmod else node
+  q.tree.components.map (·.text) == changed.components.map (·.text) &&
+    (match ({ q with tree := changed }).evaluate (boundFacts ⟨"cn.office.premier"⟩ 3) with
+     | .error _ | .ok none => true
+     | .ok (some report) => report.status == .undetermined)
 CNLAW-END-TESTS -/

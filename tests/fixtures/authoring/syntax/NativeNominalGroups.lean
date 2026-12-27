@@ -605,3 +605,83 @@ formalized_article fixture retained_from .enactedinitial where
   q.tree.components.map (·.text) == changed.components.map (·.text) &&
     result.toOption.all (fun answer => answer.status != FactStatus.established)
 end NativeSharedConditionGeometry
+
+namespace NativeInstrumentalObservation
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel CnLaw.Organization
+edition_family for registered "native-instrumental-observation" titled "Native instrumental observation" where
+  enacted ("initial", 20260101)
+  amended ("later", 20270101)
+formalized_article fixture retained_from .enactedinitial where
+  | S exercise source 1 "1"
+      ({ conclusion := "Joint actions.", scopeNote := "Actual instrumental and noninstrumental contexts.", value := some protect })
+    | NOUN .nsubj
+      | NOUN "agencies" => model agencies : ObjectId := ⟨"fixture.agencies"⟩ => { explanation := "First actual actor." }
+      | CCONJ "and"
+      | NOUN "councils" .conj => model councils : ObjectId := ⟨"fixture.councils"⟩ => { explanation := "Second actual actor." }
+    | ADP .adjunction .advcl
+      | ADP "through" => model channel : ArgumentStructure.ThetaRole := .instrument => { explanation := "Instrumental." }
+      | VERB .xcomp
+        | VERB
+          | VERB "reviewing" => model review : ObjectId := ⟨"fixture.review"⟩ => { explanation := "Review filed items." }
+          | CCONJ "and"
+          | VERB "auditing" .conj => model audit : ObjectId := ⟨"fixture.audit"⟩ => { explanation := "Independent action." }
+        | NOUN "files" .obj => model files : ObjectId := ⟨"fixture.files"⟩ => { explanation := "Shared argument." }
+        , { description := "Shared actual actor control.", controlledSubject := true }
+    | ADP .adjunction .advcl
+      | ADP "after"
+      | VERB .xcomp
+        | VERB "receiving" => model receive : ObjectId := ⟨"fixture.receive"⟩ => { explanation := "Not an instrumental channel." }
+        | NOUN "applications" .obj => model applications : ObjectId := ⟨"fixture.applications"⟩ => { explanation := "Actual noninstrumental object." }
+        , { description := "Temporal adjunct.", controlledSubject := true }
+    | VERB "protect" => model protect : ObjectId := ⟨"fixture.protect"⟩ => { explanation := "Main action." }
+    | NOUN .obj
+      | NOUN "records" => model records : ObjectId := ⟨"fixture.records"⟩ => { explanation := "First governing target." }
+      | CCONJ "and"
+      | NOUN "rights" .conj => model rights : ObjectId := ⟨"fixture.rights"⟩ => { explanation := "Second governing target." }
+  | S wrongControl source 1 "2"
+      ({ conclusion := "Different actor.", scopeNote := "Independent actor not inherited.", value := some protect })
+    | NOUN "agencies" .nsubj => model actor := exercise.agencies => { explanation := "Actual governing actor." }
+    | ADP .adjunction .advcl
+      | ADP "through" => model channel : ArgumentStructure.ThetaRole := .instrument => { explanation := "Instrumental." }
+      | VERB .xcomp
+        | NOUN "councils" .nsubj => model actor2 := exercise.councils => { explanation := "Different actor." }
+        | VERB "reviewing" => model review := exercise.review => { explanation := "Explicit method." }
+        | NOUN "files" .obj => model files := exercise.files => { explanation := "Actual target." }
+    | VERB "protect" => model protect := exercise.protect => { explanation := "Main action." }
+    | NOUN "records" .obj => model records := exercise.records => { explanation := "Actual governing target." }
+
+open exercise in
+private def observe (actor : ObjectId) : InstrumentalPathwaysCase :=
+  ⟨⟨actor,.established,fun _ _ _ => .established,
+    fun frame _ => if frame.predicate == some review then .established else .negated,
+    fun _ _ => .established⟩,fun _ target => if target.head == records then .established else .undetermined⟩
+
+open exercise in
+#guard fixture.retainedEditions.all fun edition =>
+  let sources := (fixture.nativeSourcesAt edition).filter (fun src => src.reading.source.provision.paragraph == "1")
+  sources.length == 1 && sources.all fun src =>
+    [agencies,councils].all fun actor =>
+      (src.instrumentalPathways (observe actor)).toOption.any fun rows =>
+        rows.length == 4 &&
+        rows.map (fun row => (row.governingTarget.head,row.frame.predicate,row.targets.map (·.observation))) ==
+          [(records,some review,[.established]),(records,some audit,[.negated]),
+           (rights,some review,[.undetermined]),(rights,some audit,[.negated])] &&
+        rows.all (fun row => row.frame.subjectBindings? == row.governing.subjectBindings? &&
+          row.frame.subjectBindings?.any (fun actual => actual.map (·.value) == [some agencies,some councils]) &&
+          row.targets.map (·.target.head) == [files]) &&
+        (src.instrumentalPathways (observe ⟨"unrelated"⟩)).toOption.any List.isEmpty
+
+open exercise in
+#guard ((fixture.nativeSourcesAt .enactedinitial).filter (fun src =>
+    src.reading.source.provision.paragraph == "1")).any fun src =>
+  let base := observe agencies
+  let unavailable := { base with context := fun _ actual _ =>
+    if actual.role == .advcl then .negated else .established }
+  (src.instrumentalPathways unavailable).toOption.any fun rows =>
+    rows.length == 4 && rows.all (fun row => row.applicability == .negated && row.targets.all (·.observation == .negated))
+
+#guard ((fixture.nativeSourcesAt .enactedinitial).filter (fun src =>
+    src.reading.source.provision.paragraph == "2")).any fun src =>
+  (src.instrumentalPathways (observe exercise.agencies)).toOption.isNone
+
+end NativeInstrumentalObservation

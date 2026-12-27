@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Syntax.Query.SourceQueries
+import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 
 /-! Native quantified arguments and quantity evidence, projected from existing source geometry. -/
 namespace CnLaw.Syntax
@@ -228,7 +228,7 @@ def QualifiedMeasureCase.select (facts : QualifiedMeasureCase)
 reconstruct a list of historical sentence queries at a citing author. -/
 def QualifiedMeasureCase.selectNative (facts : QualifiedMeasureCase)
     (sources : List NativeSentenceSource) : Option QualifiedMeasureReport := do
-  guard (sources.all (fun source => source.tree.matchesReading source.reading))
+  guard (sources.all (fun source => source.hasSelectedProvision && source.tree.matchesReading source.reading))
   facts.select (sources.map (fun source => some source.tree))
 
 /-- For a selected article, inspect only root nominal predications that can
@@ -239,7 +239,7 @@ comparison endpoint, not an authored list of sentence names. -/
 private def NativeSentenceSource.quantityReport (source : NativeSentenceSource)
     (quantity : ObjectId) (facts : QualifiedMeasureCase) :
     Option (Option QualifiedMeasureReport) := do
-  guard (source.tree.matchesReading source.reading)
+  guard (source.hasSelectedProvision && source.tree.matchesReading source.reading)
   let roots := source.tree.children.filter (fun child =>
     child.value.cat.dependency.isNone && child.value.cat.isNominalConstituent &&
       (match child.value with | .phrase _ .adjunction => false | _ => true))
@@ -278,6 +278,104 @@ instance : SourceQueryEvaluation SourcePredicateFrame QualifiedMeasureCase
   evaluate query facts := do
     facts.assess query.tree (← query.validatedPredicateFrame)
 
+/-- The one construed comparison operator appears at the actual predicate
+head. The same projection serves exact boundaries and measured endpoints. -/
+def SourcePredicateFrame.numericOperation? (frame : SourcePredicateFrame) :
+    Option (SourceBinding (NumericComparison true true)) :=
+  frame.headBinding.bind fun binding => binding.projectMeaning? fun meaning => match meaning with
+    | .numericComparison op => some op
+    | _ => none
+
+/-- An exact bound stated in the native quantity argument and its actual
+counting context. A unit-only nominal need not invent a legal object. -/
+structure SourceNumericBoundary where
+  operation : SourceBinding (NumericComparison true true)
+  measure : SourceExactMeasure
+  contexts : List SourcePredicateFrame
+  modality : SourceBinding NKind
+  deriving BEq
+
+/-- Construct the existing exact quantity criterion from the actual source
+number, unit and comparator, with the independently verified counting basis. -/
+def SourceNumericBoundary.criterion (boundary : SourceNumericBoundary)
+    (basis : CnLaw.Semantics.ComparisonConditions.Basis) : QuantityCriterion :=
+  .exact ⟨boundary.operation.value,boundary.measure.magnitude.value,boundary.measure.unit.value,basis⟩
+
+/-- A valid sample in the same case, unit and basis computes exactly the
+typed source comparison; no second numerical rule is introduced. -/
+theorem SourceNumericBoundary.assessExact (boundary : SourceNumericBoundary)
+    (basis : CnLaw.Semantics.ComparisonConditions.Basis) (amount : Nat)
+    (caseKey : String) (nonempty : caseKey.isEmpty = false) :
+    (boundary.criterion basis).assessFor caseKey
+      ⟨amount,boundary.measure.unit.value,basis,caseKey⟩ none =
+        FactStatus.ofBool (boundary.operation.value.test amount boundary.measure.magnitude.value) := by
+  simp [criterion,QuantityCriterion.assessFor,nonempty,
+    CnLaw.Semantics.ComparisonConditions.assessQuantity,
+    QuantityCriterion.unit, QuantityCriterion.basis,
+    CnLaw.Semantics.ComparisonConditions.Bound.holds]
+
+/-- A sample owned by a different case cannot satisfy the native boundary. -/
+theorem SourceNumericBoundary.otherCase (boundary : SourceNumericBoundary)
+    (basis : CnLaw.Semantics.ComparisonConditions.Basis) (caseKey : String)
+    (sample : QuantitySample) (other : sample.caseKey ≠ caseKey) :
+    (boundary.criterion basis).assessFor caseKey sample none = .undetermined :=
+  QuantityCriterion.assessFor_other_case _ _ _ _ other
+
+def ClauseTree.numericBoundaryFor? (tree : ClauseTree Component)
+    (frame : SourcePredicateFrame) (quantityRole : UD.DepRel) :
+    Option SourceNumericBoundary := do
+  tree.unconditionedNativeFrame? frame
+  let operation ← frame.numericOperation?
+  let modality ← frame.modalityBinding?
+  let quantity ← frame.argumentAt? quantityRole
+  let [member] := quantity.nominalStructure | none
+  let [measure] ← member.exactMeasures? | none
+  let contexts ← (frame.arguments.filter (·.role == .advcl)).mapM fun arg =>
+    tree.predicateExtentFrames? arg.source false
+  return ⟨operation,measure,contexts.flatten,modality⟩
+
+/-- The actual member, legal comparator and stated unit/count are native
+source values. The observation supplies only this case's own sample and the
+verified counting convention of its actual context. -/
+structure NumericMemberBoundCase where
+  participant : ObjectRef
+  participantRole : UD.DepRel := .nsubj
+  quantityRole : UD.DepRel := .obj
+  caseKey : String
+  sample : QuantitySample
+  observeParticipant : SourceNominalMember → FactStatus
+  observeBasis : SourceNominalMember → List SourcePredicateFrame →
+    Option CnLaw.Semantics.ComparisonConditions.Basis
+
+structure NumericMemberBoundReport where
+  participant : SourceBinding (Option ObjectId)
+  boundary : SourceNumericBoundary
+  criterion : Option QuantityCriterion
+  status : FactStatus
+
+def NumericMemberBoundCase.assess (facts : NumericMemberBoundCase)
+    (tree : ClauseTree Component) (frame : SourcePredicateFrame) :
+    Except ConditionError (Option NumericMemberBoundReport) := do
+  let some argument := frame.argumentAt? facts.participantRole | throw .invalidScope
+  let members := argument.nominalStructure.filter (fun member =>
+    member.headBinding.bind SourceBinding.reference? == some facts.participant)
+  let member ← match members with
+    | [] => return none
+    | [member] => pure member
+    | _ => throw .invalidScope
+  let some participant := member.headBinding | throw .invalidScope
+  let some boundary := tree.numericBoundaryFor? frame facts.quantityRole | throw .invalidScope
+  let criterion := (facts.observeBasis member boundary.contexts).map boundary.criterion
+  let status := facts.observeParticipant member |>.and
+    ((criterion.map (fun c => c.assessFor facts.caseKey facts.sample none)).getD .undetermined)
+  return some ⟨participant,boundary,criterion,status⟩
+
+instance : SourceQueryEvaluation SourcePredicateFrame NumericMemberBoundCase
+    (Except ConditionError (Option NumericMemberBoundReport)) where
+  localOccurrence := true
+  evaluate query facts := do
+    facts.assess query.tree (← query.validatedPredicateFrame)
+
 /-- Compare two actual quantified quantities; each endpoint retains its
 nominal head, owner and determiner. No author-provided positional list. -/
 structure SourceMeasureEndpoint where
@@ -293,29 +391,36 @@ structure SourceMeasureComparison where
   qualification : Option (SourceBinding (Option ObjectId))
   deriving BEq
 
-private def SourcePredicateFrame.measureEndpoint? (frame : SourcePredicateFrame)
-    (role : UD.DepRel) : Option SourceMeasureEndpoint := do
+private def SourcePredicateFrame.measureEndpoints? (frame : SourcePredicateFrame)
+    (role : UD.DepRel) : Option (List SourceMeasureEndpoint) := do
   let argument ← frame.argumentAt? role
   let [geometry] := argument.nominalStructure | none
   let some quantity := geometry.headBinding | none
-  let owner ← geometry.ownerAlong? [.nmod]
+  let owners ← (geometry.ownersAtChecked quantity .nmod).toOption
+  guard (!owners.isEmpty)
   let binders ← frame.quantifiedArguments?
   let [binder] := binders.filter (fun b => b.role == role && b.domain == quantity) | none
-  return ⟨quantity,owner,binder.quantifier⟩
+  return owners.map fun owner => ⟨quantity,owner,binder.quantifier⟩
 
-/-- A comparison's two operands and optional relation qualification belong
-to the actual governing predicate, never an earlier same-named quantity. -/
-def SourcePredicateFrame.measureComparison? (frame : SourcePredicateFrame) :
-    Option SourceMeasureComparison := do
+/-- One comparison source has independent endpoints and a single operator.
+An explicitly selected owner from a coordinated source group must be unique;
+the other endpoint and qualification remain independently source-checked. -/
+def SourcePredicateFrame.measureComparisonFor? (frame : SourcePredicateFrame)
+    (selected : Option ObjectRef := none) : Option SourceMeasureComparison := do
   guard (frame.arguments.length == 2)
-  let first ← frame.measureEndpoint? .nsubj
-  let second ← frame.measureEndpoint? .obl
-  let operation ← frame.headBinding.bind fun binding => binding.projectMeaning? fun meaning =>
-    match meaning with | .numericComparison op => some op | _ => none
+  let left ← frame.measureEndpoints? .nsubj
+  let [first] := left.filter (fun e => selected.all (fun ref => e.owner.reference? == some ref)) | none
+  let [second] ← frame.measureEndpoints? .obl | none
+  let operation ← frame.numericOperation?
   let right ← frame.argumentAt? .obl
   let [geometry] := right.nominalStructure | none
   let qualification ← (geometry.ownerAlongChecked [.nmod,.amod]).toOption
   return ⟨first,second,operation,qualification⟩
+
+/-- Unselected comparison is still required to have unique endpoints. -/
+def SourcePredicateFrame.measureComparison? (frame : SourcePredicateFrame) :
+    Option SourceMeasureComparison :=
+  frame.measureComparisonFor?
 
 structure QualifiedMeasureComparisonCase where
   firstOwner : ObjectRef
@@ -349,7 +454,7 @@ supplied under its separately verified operative window. -/
 def QualifiedMeasureComparisonCase.evaluate (facts : QualifiedMeasureComparisonCase)
     (query : SourceQuery Component SourcePredicateFrame) : Option Bool := do
   let frame ← query.validatedPredicateFrame.toOption
-  let comparison ← frame.measureComparison?
+  let comparison ← frame.measureComparisonFor? (some facts.firstOwner)
   guard (facts.sources.all fun source =>
     source.reading.source.provision.law == query.reading.source.provision.law &&
     source.reading.source.provision.edition == query.reading.source.provision.edition)

@@ -257,8 +257,8 @@ formalized_article article14
         | VERB "兼顾" =>
             model balance : ObjectId := ⟨"cn.constitution.art14.balance"⟩ =>
               { explanation := "三个利益主体都纳入考量，不预定优先次序。" }
-        | NOUN  -- AI 层级原文：名词短语｜国家、集体和个人的利益
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家、集体和个人的
+        | NOUN .obj  -- AI 层级原文：名词短语｜国家、集体和个人的利益
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜国家、集体和个人的
             | NOUN  -- AI 层级原文：名词短语｜国家、集体和个人
               | NOUN "国家" =>
                   model nationalInterestHolder := stateNature.subject =>
@@ -267,128 +267,63 @@ formalized_article article14
               | NOUN "集体" .conj =>
                   model collectiveInterestHolder : ObjectId := ⟨"cn.constitution.art14.collectiveInterestHolder"⟩ =>
                     { explanation := "独立核对集体一类人的利益。" }
-              | CCONJ "和" =>
-                  model interestHolders : (ObjectId → ObjectId → ObjectId → List (Sum ObjectId ObjectId)) :=
-                    (fun a b c => [.inl a, .inr b, .inr c]) =>
-                      { explanation := "国家、集体、个人并列，不引入优先次序。" }
+              | CCONJ "和", { explanation := "国家、集体、个人并列，不引入优先次序。" }
               | NOUN "个人" .conj =>
                   model personalInterestHolder : ObjectId := ⟨"cn.constitution.art14.personalInterestHolder"⟩ =>
                     { explanation := "按个人一类利益核对，不依列表次序设优先权。" }
-            | PART "的" =>
-                model interestsOf : (ObjectId → List (Sum ObjectId ObjectId) → PropertyAttribution ObjectId (List (Sum ObjectId ObjectId))) :=
-                  PropertyAttribution.mk =>
-                    { explanation := "三类主体共享利益中心词。" }
+            | PART "的" .case, { explanation := "三类主体共享利益中心词。" }
           | NOUN "利益" =>
               model interest : ObjectId := ⟨"cn.constitution.art14.interestsForBalance"⟩ =>
                 { explanation := "兼顾的是三类主体利益，不是给三类主体分别下命令。" }
-        , { description := "三类利益都纳入兼顾，不得仅凭并列顺序推出优先级。"
-            formalization := fun node =>
-              model interests :
-                (PropertyAttribution ObjectId (List (Sum ObjectId ObjectId))) :=
-                (improveLiving.interestsOf improveLiving.interest (improveLiving.interestHolders
-                  improveLiving.nationalInterestHolder improveLiving.collectiveInterestHolder
-                  improveLiving.personalInterestHolder)) =>
-              model balanceByHolder :
-                (FactStatus → ObjectId → (ObjectId → ObjectId → Sum ObjectId ObjectId → FactStatus) →
-                  List (Sum ObjectId ObjectId × FactStatus)) :=
-                (fun inScope who considered =>
-                  let status := if who == improveLiving.state then inScope else .negated
-                  (interests).property.map
-                    (fun holder => (holder, status.and (considered improveLiving.balance (interests).subject holder)))) =>
-                  node }
+        , { description := "三类利益都纳入兼顾，不得仅凭并列顺序推出优先级。" }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜在发展生产的基础上，逐步改善人民的物质生活和文化生活
-        model improvement :
-          (FactStatus × FactStatus × FactStatus → FactStatus × FactStatus) :=
-          (fun (productionBasis, material, cultural) =>
-            (improveLiving.onProductionBasis productionBasis material,
-              improveLiving.onProductionBasis productionBasis cultural))
-        | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在发展生产的基础上
-          | ADP "在",
-              { explanation := "与上共同标出只限定改善生活的生产基础。", value := .term improveLiving.onProductionBasis }
-          | NOUN  -- AI 层级原文：名词短语｜发展生产的基础
-            | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜发展生产的
+        | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜在发展生产的基础上
+          | ADP "在", { explanation := "与上共同标出只限定改善生活的生产基础。" }
+          | NOUN .obl  -- AI 层级原文：名词短语｜发展生产的基础
+            | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜发展生产的
               | VERB "发展" =>
                   model developProduction : ObjectId := ⟨"cn.constitution.art14.developProduction"⟩ =>
                     { explanation := "使生产发展，形成改善生活的共同基础。" }
-              | NOUN "生产" =>
+              | NOUN "生产" .obj =>
                   model production : ObjectId := ⟨"cn.constitution.art14.production"⟩ =>
                     { explanation := "发展生产事实不能用经济增长这一单一表述或消费代替。" }
-              | PART "的" =>
-                  model basisOf : (ObjectId → ObjectId → ObjectId × ObjectId) :=
-                    Prod.mk =>
-                      { explanation := "发展生产整体作为改善生活的基础。" }
+              | PART "的" .case, { explanation := "发展生产整体作为改善生活的基础。" }
             | NOUN "基础" =>
                 model productionBasis : ObjectId := ⟨"cn.constitution.art14.productionBasis"⟩ =>
                   { explanation := "本分支共同的生产发展基础，不前移到另两项政策。" }
-          | ADP "上" =>
-              model onProductionBasis := FactStatus.and =>
-                { explanation := "生产发展是物质与文化生活两项改善的共同基础，不是安排积累消费或兼顾利益的前提。" }
+          | ADP "上" .case, { explanation := "生产发展只限定物质与文化生活两项改善。" }
         | PUNCT "，"
-        | ADV "逐步" =>
+        | ADV "逐步" .advmod =>
             model progressively : ObjectId := ⟨"cn.constitution.art14.progressively"⟩ =>
               { explanation := "说明发展的过程性，不给出自定期限。" }
         | VERB "改善" =>
             model improve : ObjectId := ⟨"cn.constitution.art14.improvePeopleLife"⟩ =>
               { explanation := "改善统领两种生活；不是独立的资格或待遇。" }
-        | NOUN  -- AI 层级原文：名词短语｜人民的物质生活和文化生活
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜人民的
+        | NOUN .obj  -- AI 层级原文：名词短语｜人民的物质生活和文化生活
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜人民的
             | NOUN "人民" =>
                 use_term popularSovereignty.peopleTerm as people =>
                   { explanation := "两类生活均属人民，复用第二条的主体概念。" }
-            | PART "的" =>
-                model livesOf : (ObjectId → List (ObjectId × ObjectId) → PropertyAttribution ObjectId (List (ObjectId × ObjectId))) :=
-                  PropertyAttribution.mk =>
-                    { explanation := "人民同时限定物质生活和文化生活。" }
+            | PART "的" .case, { explanation := "人民共同限定两类生活。" }
+            , { description := "共同归属。", adjunctDistribution := .distributive }
           | NOUN  -- AI 层级原文：名词短语｜物质生活和文化生活
             | NOUN  -- AI 层级原文：名词短语｜物质生活
-              | ADJ "物质" =>
+              | ADJ "物质" .amod =>
                   model materialAspect : ObjectId := ⟨"cn.constitution.art14.materialAspect"⟩ =>
                     { explanation := "此处限定生活的物质方面。" }
               | NOUN "生活" =>
                   model materialLife : ObjectId := ⟨"cn.constitution.art14.materialLife"⟩ =>
                     { explanation := "改善的独立方面，事实不能由另一方面代替。" }
-            | CCONJ "和" =>
-                model jointLives : (ObjectId → ObjectId → ObjectId → ObjectId → List (ObjectId × ObjectId)) :=
-                  (fun a x b y => [(a, x), (b, y)]) =>
-                    { explanation := "物质生活与文化生活分开取证。" }
+            | CCONJ "和", { explanation := "物质生活与文化生活分开取证。" }
             | NOUN .conj  -- AI 层级原文：名词短语｜文化生活
-              | ADJ "文化" =>
+              | ADJ "文化" .amod =>
                   model culturalAspect : ObjectId := ⟨"cn.constitution.art14.culturalAspect"⟩ =>
                     { explanation := "此处限定生活的文化方面。" }
               | NOUN "生活" =>
                   model culturalLife : ObjectId := ⟨"cn.constitution.art14.culturalLife"⟩ =>
                     { explanation := "改善的独立方面，事实不能由另一方面代替。" }
-        , { description := "发展生产是改善两类生活的基础；不作为安排积累消费或兼顾利益的前置条件。",
-            formalization := fun node =>
-              model beneficiary :
-                (PropertyAttribution ObjectId (List (ObjectId × ObjectId))) :=
-                (improveLiving.livesOf improveLiving.people (improveLiving.jointLives
-                  improveLiving.materialLife improveLiving.materialAspect
-                  improveLiving.culturalLife improveLiving.culturalAspect)) =>
-              model lifeAspects :
-                (FactStatus → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
-                  (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → List (ObjectId × FactStatus)) :=
-                (fun inScope who basis evidence =>
-                  let status := if who == improveLiving.state then inScope else .negated
-                  let (act, target) := improveLiving.basisOf improveLiving.developProduction improveLiving.production
-                  let ready := status.and (basis improveLiving.productionBasis act target)
-                  (beneficiary).property.map fun (life, kind) =>
-                      (life, improveLiving.onProductionBasis ready
-                        (evidence improveLiving.improve improveLiving.progressively life kind))) => node }
-      , { description := "生产基础只进入末支；证据不足不抹去合理安排、兼顾利益两个独立判断。"
-          formalization := fun node =>
-            model policies :
-              (FactStatus → ObjectId → (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) →
-                List (ObjectId × FactStatus)) :=
-              (fun inScope who basis evidence =>
-                let scope := if who == improveLiving.state then inScope else .negated
-                let develop := (basis improveLiving.productionBasis).and scope
-                let detail := evidence improveLiving.progressively
-                [(improveLiving.arrange, scope.and (basis improveLiving.arrange)),
-                 (improveLiving.balance, scope.and (basis improveLiving.balance)),
-                 (improveLiving.materialLife, improveLiving.onProductionBasis develop (detail improveLiving.materialLife)),
-                 (improveLiving.culturalLife, improveLiving.onProductionBasis develop (detail improveLiving.culturalLife))]) => node }
+        , { description := "发展生产只限定末支，不作为安排积累消费或兼顾利益的前置条件。" }
     | PUNCT "。"
 
   | S establishSocialSecurity source 14 "4" retained_from .amended2004
@@ -490,10 +425,44 @@ private def actualTargets := means.flatMap fun frame =>
 #guard [developProductivity.productivity, developProductivity.economicBenefit, developProductivity.productiveForces].eraseDups.length == 3
 #guard economize.modality == .purpose
 
-private def improvement := improveLiving.model.expected.improvement
-#guard improvement (.established, .established, .negated) == (.established, .negated)
-#guard improvement (.established, .negated, .established) == (.negated, .established)
-#guard improvement (.undetermined, .established, .established) == (.undetermined, .undetermined)
+private def native14 (edition : Edition) (basis material cultural : FactStatus)
+    (party : CnLaw.Objects.ObjectId := improveLiving.state)
+    (holder : CnLaw.Objects.ObjectId → FactStatus := fun _ => .established) :=
+  ((article14.nativeSourcesAt edition).filter (fun source => source.reading.source.provision.paragraph == "3")).head?.bind
+    fun source =>
+      (source.predicateObservations ⟨party,.established,
+        fun frame argument groups =>
+          if frame.predicate == some improveLiving.improve then
+            if argument.role == .advmod && argument.bindings.map (·.value) == [some improveLiving.progressively]
+              && groups.isEmpty then .established
+            else if argument.role == .obl && argument.bindings.map (·.value) == [some improveLiving.productionBasis]
+              && groups.length == 1 && groups.all (fun group =>
+                group.target.value == some improveLiving.productionBasis && group.role == .acl &&
+                group.predicates.length == 1 && group.predicates.all (fun actual =>
+                  actual.predicate == some improveLiving.developProduction &&
+                  actual.membersAt? .obj == some [improveLiving.production])) then basis
+            else .negated
+          else if frame.predicate == some improveLiving.arrange && argument.role == .advmod &&
+              argument.bindings.map (·.value) == [some improveLiving.reasonable] && groups.isEmpty
+            then .established else .negated,
+        fun frame target =>
+          if frame.predicate == some improveLiving.improve then
+            if target.head == improveLiving.materialLife && target.qualifiers.contains improveLiving.materialAspect then material
+            else if target.head == improveLiving.culturalLife && target.qualifiers.contains improveLiving.culturalAspect then cultural
+            else .negated
+          else .established,
+        fun frame edge => if frame.predicate == some improveLiving.balance &&
+            edge.governed.value == improveLiving.interest && edge.role == .nmod then holder edge.modifier.value
+          else .established⟩).toOption
+
+private def lifeResults14 (basis material cultural : FactStatus) :=
+  (native14 .enacted1982 basis material cultural).map fun rows =>
+    (rows.filter (fun row => row.frame.predicate == some improveLiving.improve)).flatMap fun row =>
+      row.targets.map (·.observation)
+
+#guard lifeResults14 .established .established .negated == some [.established,.negated]
+#guard lifeResults14 .established .negated .established == some [.negated,.established]
+#guard lifeResults14 .undetermined .established .established == some [.undetermined,.undetermined]
 
 private def security := establishSocialSecurity.model.expected
 open establishSocialSecurity in
@@ -561,19 +530,20 @@ open establishSocialSecurity in
       fitAt14 1 fitRelation level false target == .undetermined
 
 private def policyResults (production : FactStatus) :=
-  improveLiving.policies .established improveLiving.state (fun id =>
-    if id == improveLiving.productionBasis then production
-    else if id == improveLiving.arrange || id == improveLiving.balance then .established else .negated)
-    (fun relation destination => if relation != improveLiving.progressively then .negated else
-      if destination == improveLiving.materialLife then .established else .undetermined)
+  (native14 .enacted1982 production .established .undetermined).map fun rows =>
+    rows.flatMap fun row =>
+      if row.frame.predicate == some improveLiving.improve then
+        row.targets.map (fun target => (target.target.head,target.observation))
+      else row.frame.predicate.toList.map fun action =>
+        (action,FactStatus.all (row.targets.map (·.observation)))
 
-#guard policyResults .undetermined ==
+#guard policyResults .undetermined == some
   [(improveLiving.arrange, .established), (improveLiving.balance, .established),
    (improveLiving.materialLife, .undetermined), (improveLiving.culturalLife, .undetermined)]
-#guard policyResults .established ==
+#guard policyResults .established == some
   [(improveLiving.arrange, .established), (improveLiving.balance, .established),
    (improveLiving.materialLife, .established), (improveLiving.culturalLife, .undetermined)]
-#guard policyResults .negated ==
+#guard policyResults .negated == some
   [(improveLiving.arrange, .established), (improveLiving.balance, .established),
    (improveLiving.materialLife, .negated), (improveLiving.culturalLife, .negated)]
 
@@ -668,20 +638,20 @@ private def measuresWithSkills (skillEvidence : FactStatus) :=
   (fun rows => rows.map (fun (frame, members) => (frame.predicate, members.map (·.status))) ==
     [(some economize.practiceThrift, [.established]), (some economize.opposeWaste, [.undetermined])])
 
-#guard improveLiving.balanceByHolder .established improveLiving.state
-  (fun act kind holder => if act == improveLiving.balance && kind == improveLiving.interest
-    then if holder == Sum.inr improveLiving.collectiveInterestHolder then .undetermined else .established
-    else .negated) ==
-  [(Sum.inl improveLiving.nationalInterestHolder, .established),
-   (Sum.inr improveLiving.collectiveInterestHolder, .undetermined),
-   (Sum.inr improveLiving.personalInterestHolder, .established)]
-#guard improveLiving.lifeAspects .established improveLiving.state
-  (fun foundation develop production => if foundation == improveLiving.productionBasis &&
-    develop == improveLiving.developProduction && production == improveLiving.production then .established else .negated)
-  (fun act manner life kind =>
-    if act != improveLiving.improve || manner != improveLiving.progressively then .negated
-    else if life == improveLiving.materialLife && kind == improveLiving.materialAspect then .established
-    else .undetermined) == [(improveLiving.materialLife, .established), (improveLiving.culturalLife, .undetermined)]
+open improveLiving in
+#guard (native14 .enacted1982 .established .established .undetermined state
+    (fun holder => if holder == collectiveInterestHolder then .undetermined else .established)).any fun rows =>
+  (rows.filter (fun row => row.frame.predicate == some balance)).flatMap (fun row =>
+    row.targets.flatMap (fun target => target.qualifications.map (fun report =>
+      (report.member.value,report.status)))) ==
+    [(some nationalInterestHolder,.established),(some collectiveInterestHolder,.undetermined),
+     (some personalInterestHolder,.established)]
+
+open improveLiving in
+#guard (native14 .enacted1982 .established .established .undetermined).any fun rows =>
+  (rows.filter (fun row => row.frame.predicate == some improve)).flatMap (fun row =>
+    row.targets.map (fun target => (target.target.head,target.observation))) ==
+    [(materialLife,.established),(culturalLife,.undetermined)]
 
 #guard establishSocialSecurity.actionsForSystem .established establishSocialSecurity.state
   (fun act sys => if act == establishSocialSecurity.establish && sys == establishSocialSecurity.system
@@ -736,8 +706,20 @@ private def group14 (row : SentenceProjection) (whole : String) (parts : List St
       nominal.meanings.any (fun edge =>
         edge.role == .det && edge.governed.value == developProductivity.responsibilityForm &&
         edge.modifier.meaning == some (.enumerationExtent .nonExhaustive))
-#guard improveLiving.beneficiary.subject == CnLaw.Semantics.Constitution.GeneralPrinciple.popularSovereignty.holder
-#guard improveLiving.beneficiary.property.map (·.1) == [improveLiving.materialLife, improveLiving.culturalLife]
+open improveLiving in
+#guard article14.retainedEditions.all fun edition =>
+  (native14 edition .established .established .undetermined).any fun rows =>
+    let life := rows.filter (fun row => row.frame.predicate == some improve)
+    life.length == 1 && (life.flatMap (·.targets)).map (·.target.head) == [materialLife,culturalLife] &&
+    (life.flatMap (·.targets)).all (fun target =>
+      target.target.qualifications.any (fun edge => edge.role == .nmod &&
+        edge.modifier.value == CnLaw.Semantics.Constitution.GeneralPrinciple.popularSovereignty.holder)) &&
+    (life.flatMap (·.targets)).map (fun target =>
+      target.target.qualifications.filterMap (fun edge => if edge.role == .amod then some edge.modifier.value else none))
+      == [[materialAspect],[culturalAspect]]
+
+open improveLiving in
+#guard native14 .enacted1982 .established .established .established ⟨"wrong"⟩ == some []
 
 private def states14 := [FactStatus.established, .negated, .undetermined]
 private def arrangementStatuses (scope : FactStatus) (party : CnLaw.Objects.ObjectId)

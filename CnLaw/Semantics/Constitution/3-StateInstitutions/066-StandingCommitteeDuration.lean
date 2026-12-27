@@ -1,5 +1,7 @@
+import CnLaw.Kernel.Syntax.Query.Quantifiers
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«060-CongressTerm»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«065-StandingCommitteeComposition»
 
 /-!
@@ -14,28 +16,33 @@ open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
 open CnLaw.Semantics.Constitution.StandingCommitteeComposition (offices)
+open CnLaw.Semantics.Constitution.CongressTerm (termLength)
 
 formalized_article article66
   retained_from .enacted1982
   where
   | S duration source 66 "1"
     -- AI 层级原文：句子｜全国人民代表大会常务委员会每届任期同全国人民代表大会每届任期相同，它行使职权到下届全国人民代表大会选出新的常务委员会为止。
-    | VERB  -- AI 层级原文：动词短语｜全国人民代表大会常务委员会每届任期同全国人民代表大会每届任期相同
-      | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会常务委员会每届任期
-        | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committee =>
-            { explanation := "第五十七条所指常委会。" }
-        | DET "每届", { explanation := "逐届配对比较。", value := .term duration.equalDuration }
-        | NOUN "任期", { explanation := "常委会当届的任期长度。", value := .term duration.equalDuration }
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜同全国人民代表大会每届任期
-        | ADP "同"
-        | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会每届任期
-          | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
-              { explanation := "对应的同届全国人大。" }
-          | DET "每届", { explanation := "与常委会同一届次比较。", value := .term duration.equalDuration }
-          | NOUN "任期", { explanation := "全国人大对应届次的任期长度。", value := .term duration.equalDuration }
+    | VERB as comparison
+      | NOUN .nsubj  -- AI 层级原文：名词短语｜全国人民代表大会常务委员会每届任期
+        | PROPN "全国人民代表大会常务委员会" .nmod => use_term standing.npcscTerm as committee =>
+            { explanation := "实际任期所属机关。" }
+        | DET "每届" .det =>
+            model everyCommitteeTerm := termLength.eachTerm =>
+              { explanation := "逐届适用。" }
+        | NOUN "任期" => use_term termLength.tenureTerm as committeeTerm => { explanation := "同第六十条的任期概念。" }
+      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜同全国人民代表大会每届任期
+        | ADP "同", { explanation := "引出任期比较对象。" }
+        | NOUN .obl  -- AI 层级原文：名词短语｜全国人民代表大会每届任期
+          | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as congress =>
+              { explanation := "沿用第二条的全国人民代表大会。" }
+          | DET "每届" .det =>
+              model everyLegislativeTerm := termLength.eachTerm =>
+                { explanation := "逐届适用。" }
+          | NOUN "任期" => use_term termLength.tenureTerm as legislativeTerm => { explanation := "同第六十条的任期概念。" }
       | ADJ "相同" =>
-          model equalDuration := NumericComparison.eq.test =>
-            { explanation := "用同一口径核对两届任期长度的相等关系。" }
+          model equality : NumericComparison true true := .eq =>
+            { explanation := "比较两个实际机关任期，不规定同日起止。" }
     | PUNCT "，"
     | VERB  -- AI 层级原文：动词短语｜它行使职权到下届全国人民代表大会选出新的常务委员会为止
       | PRON "它" .nsubj => model outgoingCommittee := duration.committee =>
@@ -73,35 +80,28 @@ formalized_article article66
                   incomingCommittee duration.electedBody)) => node }
     | PUNCT "。"
   | S consecutiveTenure source 66 "2"  -- AI 层级原文：句子｜委员长、副委员长连续任职不得超过两届。
-    | NOUN as chairOffices  -- AI 层级原文：名词短语｜委员长、副委员长
-      | NOUN "委员长" => use_term offices.chairTerm as chair => { explanation := "常委会委员长适用连续任职限制。" }
-      | PUNCT "、"
-      | NOUN "副委员长" .conj =>
-          use_term offices.viceChairTerm as viceChair =>
-            { explanation := "同一连续任职限制也适用于常委会副委员长。" }
-    | VERB  -- AI 层级原文：动词短语｜连续任职不得超过两届
-      | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜连续任职
-        | ADJ "连续",
-          { explanation := "须统计连续届数；累计但不连续的届数不能代入。", value := .term consecutiveTenure.withinLimitAt }
-        | VERB "任职",
-          { explanation := "核查实际任职，并限定到被查询的人和职务。", value := .term consecutiveTenure.withinLimitAt }
-      | AUX "不得" =>
-          model prohibition : NKind := .prohibition =>
-            { explanation := "有超过法定届数的禁止。" }
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜委员长、副委员长
+      | NOUN "委员长" => use_term offices.chairTerm as chair =>
+          { explanation := "对应常委会职务。" }
+      | PUNCT "、", { explanation := "连接同一谓语支配的职务。" }
+      | NOUN "副委员长" .conj => use_term offices.viceChairTerm as viceChair =>
+          { explanation := "对应常委会职务。" }
+    | VERB as limitFrame  -- AI 层级原文：动词短语｜连续任职不得超过两届
+      | VERB .adjunction .advcl  -- AI 层级原文：动词短语·修饰｜连续任职
+        | ADV "连续" .advmod =>
+            model consecutive : ObjectId := ⟨"cn.constitution.art66.consecutive"⟩ =>
+              { explanation := "限制的是连续任职。" }
+        | VERB "任职" =>
+            model holding : ObjectId := ⟨"cn.constitution.art66.holding"⟩ =>
+              { explanation := "计数对象为连续任职的届数。" }
+      | AUX "不得" .aux => model force : NKind := .prohibition => { explanation := "禁止超出两届。" }
       | VERB "超过" =>
-          model exceeds : (Nat → Nat → Bool) := (NumericComparison.gt (upper := true) (equality := true)).test =>
-            { explanation := "恰为两届不超过上限。" }
-      | NUM "两" => model limit : Nat := 2 => { explanation := "连续任职上限为两届。" }
-      | NOUN "届", { explanation := "计量的是连续任职届数。", value := .term consecutiveTenure.limit }
-      , { formalization := fun node =>
-          model withinLimitAt :
-              (ObjectId → ObjectId → (ObjectId → ObjectId → Option Nat) → Option FactStatus) :=
-            (fun person office known =>
-              if consecutiveTenure.chairOffices.contains office then
-                some ((known person office).elim .undetermined
-                  (fun count => FactStatus.ofBool
-                    (!consecutiveTenure.exceeds count consecutiveTenure.limit)))
-              else none) => node }
+          model exceed : NumericComparison true true := .gt =>
+            { explanation := "恰好两届在本上限以内。" }
+      | NOUN .obj  -- AI 层级原文：名词短语｜两届
+        | NUM "两" .nummod => model maximum : Nat := 2 => { explanation := "连续届数的上限。" }
+        | NOUN "届" => model termCount : CnLaw.Semantics.ComparisonConditions.Unit := .count =>
+            { explanation := "按连续任职的届数计。" }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.StandingCommitteeDuration
@@ -131,9 +131,9 @@ example : duration.successorElector = GeneralPrinciple.powerOrgans.npcTerm.expor
     item.loc.sec.articleId == .ordinary 66 && item.loc.path == row.source.provision.paragraph
   | _ => false
 #guard i_147.rules.any (·.kind == .prohibition) &&
-  consecutiveTenure.prohibition == .prohibition && consecutiveTenure.limit == 2
+  consecutiveTenure.force == .prohibition && consecutiveTenure.maximum == 2
 
-#guard duration.equalDuration 6 6 && !duration.equalDuration 5 6
+#guard duration.equality.test 6 6 && !duration.equality.test 5 6
 
 -- The pronoun and the successor institution have the same legal identity,
 -- but distinct source positions. The compiler's ordinary direct reference
@@ -168,15 +168,105 @@ private def incomingCommittee : ObjectId := ⟨"new standing committee"⟩
   run election outgoing incomingCommittee incomingCongress observed == .undetermined &&
   run election outgoing incomingCongress outgoing observed == .undetermined
 
-#guard [offices.chair, offices.viceChair].all fun office =>
-  let person : ObjectId := ⟨"person with consecutive terms"⟩
-  let run := consecutiveTenure.withinLimitAt
-  let witnessed := fun count subject role =>
-    if subject == person && role == office then some count else none
-  run person office (witnessed 2) == some .established &&
-  run person office (witnessed 3) == some .negated &&
-  run person office (fun _ _ => none) == some .undetermined &&
-  run incomingCommittee office (witnessed 3) == some .undetermined &&
-  run person offices.ordinaryMember (fun _ _ => some 3) == none
+open CnLaw.Semantics.Constitution
+-- The operation and its two actual endpoints share one dated reading.
+open CnLaw.Semantics.Constitution.CongressTerm
 
+private def durationCase (e : CnLaw.Semantics.Constitution.Edition) (body : ObjectRef)
+    (years : Nat) : QualifiedMeasureComparisonCase where
+  firstOwner := body
+  sources := article60.nativeSourcesAt e
+  qualifierRole := none
+  qualification :=
+    { candidate := ⟨"cn-npcsc"⟩
+      member := fun _ _ => .undetermined
+      modifier := fun _ _ _ => .undetermined
+      predicate := fun _ _ _ => .undetermined }
+  magnitude := years
+  unit := .calendarYear
+
+#guard
+  let dates := [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,
+    .amended1999,.amended2004,.amended2018]
+  dates.all fun e => (duration.comparison.queryAt e).any (fun query =>
+    (durationCase e (.object ⟨"cn-npcsc"⟩) 5).evaluate query == some true &&
+    (durationCase e (.object ⟨"cn-npcsc"⟩) 6).evaluate query == some false &&
+    (durationCase e (.object ⟨"another.organ"⟩) 5).evaluate query == none)
+
+#guard Id.run do
+  let some query := duration.comparison.queryAt .amended2018 | return false
+  let facts := durationCase .amended2018 (.object ⟨"cn-npcsc"⟩) 5
+  let first :: second :: _ := facts.sources | return false
+  let wrong := { first with reading := second.reading }
+  let malformed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := first.tree.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.payloads.any (fun payload => match payload.meaning with
+      | some (.quantityMagnitude _) => true
+      | _ => false) then node.withDependency .nmod else node
+  let bad := { first with tree := malformed }
+  return ({ facts with sources := facts.sources ++ facts.sources }).evaluate query == none &&
+    ({ facts with sources := [wrong] ++ facts.sources.tail }).evaluate query == none &&
+    ({ facts with sources := [bad] ++ facts.sources.tail }).evaluate query == none &&
+    ({ facts with sources := article60.nativeSourcesAt .enacted1982 }).evaluate query == none &&
+    ({ facts with unit := .calendarMonth }).evaluate query == none
+
+#guard consecutiveTenure.force == .prohibition
+#guard Id.run do
+  let some binding := consecutiveTenure.retainedBinding .amended2018 | return false
+  let rel := binding.asRelation article66.sourceWindow TemporalValidity.dateClock ObjectId
+  let active := rel.history.attributesAt (fun _ _ => true) binding.view.key
+  let [row] := active 20180311 | return false
+  let frame := row.value.limitFrame
+  let some boundary := consecutiveTenure.syntax.numericBoundaryFor? frame .obj | return false
+  return (active 20180310).isEmpty && frame == consecutiveTenure.limitFrame &&
+    frame.membersAt? .nsubj == some [⟨"cn.constitution.art65.chair"⟩,⟨"cn.constitution.art65.viceChair"⟩] &&
+    boundary.operation.value == .gt && boundary.modality.value == .prohibition &&
+    boundary.measure.magnitude.value == 2 && boundary.measure.unit.value == .count &&
+    !boundary.operation.value.test 2 2 && boundary.operation.value.test 3 2
+
+private def countingBasis (office : ObjectId) : CnLaw.Semantics.ComparisonConditions.Basis :=
+  ⟨office.key,"consecutive-terms"⟩
+
+private def boundFacts (office : ObjectId) (n : Nat) : NumericMemberBoundCase where
+  participant := .object office
+  caseKey := "test.term"
+  sample := ⟨n,.count,countingBasis office,"test.term"⟩
+  observeParticipant member := if member.attachments.isEmpty then .established else .undetermined
+  observeBasis _ contexts :=
+    match contexts with
+    | [frame] =>
+      if frame.predicate == some consecutiveTenure.holding &&
+          (frame.singleBindingAt? .advmod).any (·.value == some consecutiveTenure.consecutive) then
+        some (countingBasis office)
+      else none
+    | _ => none
+
+private def exceeds (facts : NumericMemberBoundCase) : Option FactStatus :=
+  (((consecutiveTenure.limitFrame.query.evaluate facts).toOption).join).map (·.status)
+
+#guard
+  let premier : ObjectId := ⟨"cn.constitution.art65.chair"⟩
+  let vice : ObjectId := ⟨"cn.constitution.art65.viceChair"⟩
+  exceeds (boundFacts premier 2) == some .negated &&
+    exceeds (boundFacts premier 3) == some .established &&
+    exceeds (boundFacts vice 3) == some .established &&
+    exceeds (boundFacts ⟨"cn.constitution.art65.ordinaryMember"⟩ 3) == none &&
+    exceeds (boundFacts ⟨"other.office"⟩ 3) == none
+
+#guard
+  let facts := boundFacts ⟨"cn.constitution.art65.chair"⟩ 3
+  exceeds ({ facts with sample := { facts.sample with unit := .calendarYear } }) == some .undetermined &&
+    exceeds ({ facts with sample := { facts.sample with basis := ⟨"other","nonconsecutive"⟩ } }) == some .undetermined &&
+    exceeds ({ facts with sample := { facts.sample with caseKey := "other.case" } }) == some .undetermined &&
+    exceeds ({ facts with observeBasis := fun _ _ => none }) == some .undetermined
+
+#guard
+  let q := consecutiveTenure.limitFrame.query
+  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := q.tree.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``consecutiveTenure.consecutive then node.withDependency .nmod else node
+  q.tree.components.map (·.text) == changed.components.map (·.text) &&
+    (match ({ q with tree := changed }).evaluate (boundFacts ⟨"cn.constitution.art65.chair"⟩ 3) with
+     | .error _ | .ok none => true
+     | .ok (some report) => report.status == .undetermined)
 CNLAW-END-TESTS -/
