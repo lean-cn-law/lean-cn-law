@@ -285,7 +285,7 @@ theorem patched_proportional_with_floor_allows_positive_at_zero
   simp only [Nat.mul_zero, Nat.max_zero]
   exact ⟨Nat.le_refl _, h1⟩
 
-/-! ## 5. 资源税法第3、4条（跨从价/从量“从高适用税率”不可比）与第6、16条（稠油粘度量纲误写）（高优先级 #14 #26 #37） -/
+/-! ## 5. 资源税法第3、4条（跨从价/从量“从高适用税率”不可比）与第6、16条（稠油粘度单位疑点）（高优先级 #14 #26 #37） -/
 
 /-- #14 《资源税法》第3条、第4条：
 从价税额（按百倍精确计，避免除法截断）为 `adValoremPct * unitPrice * qty`，
@@ -319,7 +319,7 @@ theorem resourceTax_art4_advalorem_vs_specific_incomparable (rPct rUnit qty : Na
 /-- #26 & #37 《资源税法》第6条、第16条第（五）项：SI 国际单位制基本量纲指数三元组 `(M, L, T)`。
 - 压强 `Pa = kg·m⁻¹·s⁻²` 对应 `(1, -1, -2)`；
 - 动力粘度正确单位 `Pa·s`（即 `mPa·s`，毫帕·秒）对应 `(1, -1, -1)`；
-- 第16条字面误写“每秒五十毫帕”（`mPa/s`）为压强变化率量纲 `(1, -1, -3)`。 -/
+- 第16条按字面理解“每秒五十毫帕”（`mPa/s`）为压强变化率量纲 `(1, -1, -3)`。 -/
 structure SIDim where
   mass   : Int
   length : Int
@@ -339,7 +339,7 @@ def dimDynamicViscosity : SIDim := siMul dimPressure dimTime      -- Pa·s = (1,
 def dimStatuteLiteral   : SIDim := siDiv dimPressure dimTime      -- Pa/s = (1, -1, -3)
 
 /-- 严格量纲不匹配定理：条文“每秒五十毫帕”的时间指数为 `-3`，与原油动力粘度时间指数 `-1` 不等，
-致使低密度（`< 0.92 g/cm³`）高粘度（`≥ 50 mPa·s`）原油字面上无法通过粘度分支命中第6条 40% 减征。 -/
+仅说明两者无法直接比较。第六条第二款第三项还需核对密度、高凝油及第八条核算条件，见 ResourceTaxOil。 -/
 theorem resourceTax_art16_viscosity_dimension_mismatch :
     dimDynamicViscosity = ⟨1, -1, -1⟩ ∧
     dimStatuteLiteral = ⟨1, -1, -3⟩ ∧
