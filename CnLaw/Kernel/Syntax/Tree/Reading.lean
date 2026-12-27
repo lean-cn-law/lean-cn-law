@@ -53,6 +53,10 @@ structure PhraseReview where
   syntaxRef : Option Lean.Name := none
   syntaxCandidates : List LocalSyntaxCandidate := []
   adjunctDistribution : AdjunctDistribution := .unresolved
+  /-- An explicitly interpreted nonfinite complement or adjunct shares
+  the enclosing clause's subject. The kernel validates its attachment
+  path; no lexical spelling or default inheritance establishes control. -/
+  controlledSubject : Bool := false
   sourceAddress : Option (Option CnLaw.ArticleId × CnLaw.LawSource.ArticlePosition) := none
   deriving Repr
 

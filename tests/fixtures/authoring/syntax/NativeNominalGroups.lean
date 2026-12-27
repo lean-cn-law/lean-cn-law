@@ -145,7 +145,7 @@ private def evidence (action target facet : ObjectId) : FactStatus :=
   if action == exampleFrame.protect && target == exampleFrame.assets && facet == exampleFrame.publicKind then .undetermined
   else .established
 private def observe : PredicateMemberCase := ⟨exampleFrame.agency, .dependency .obj,
-  fun frame member => Observation.predicateMemberQualifications frame member evidence⟩
+  fun frame member => Observation.predicateMemberQualifications frame member evidence, none⟩
 #guard (exampleFrame.actions.query.evaluate observe).toOption.any fun result =>
   result.map (fun (frame, members) => (frame.predicate, members.map fun row => (row.member.value,row.status))) ==
     [(some exampleFrame.protect, [(some exampleFrame.assets,.undetermined),(some exampleFrame.records,.established)]),
@@ -169,3 +169,59 @@ private def observe : PredicateMemberCase := ⟨exampleFrame.agency, .dependency
            (nominal.headBinding.bind (·.value)) == some exampleFrame.assets &&
            nominal.resolution == .unresolved && nominal.lexicalFrame?.isNone)
 end NativePredicateMemberObservations
+
+namespace ControlledPredicateGroup
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel
+edition_family for registered "controlled-predicate-group" titled "Controlled nonfinite subject" where
+  enacted ("initial", 20260101)
+formalized_article controlled retained_from .enactedinitial where
+  | S measures source 1 "1"
+    | NOUN "Agency" .nsubj => model agency : ObjectId := ⟨"fixture.agency"⟩ => { explanation := "Overt controller." }
+    | ADP .adjunction .advcl
+      | ADP "by", { explanation := "Means marker.", value := .fromSyntax }
+      | VERB .xcomp as actions
+        | VERB
+          | VERB "collect" => model collect : ObjectId := ⟨"fixture.collect"⟩ => { explanation := "First means." }
+          | NOUN "records" .obj => model records : ObjectId := ⟨"fixture.records"⟩ => { explanation := "Actual object." }
+        | CCONJ "and"
+        | VERB .conj
+          | VERB "publish" => model publish : ObjectId := ⟨"fixture.publish"⟩ => { explanation := "Second means." }
+          | NOUN "notices" .obj => model notices : ObjectId := ⟨"fixture.notices"⟩ => { explanation := "Actual object." }
+        , { description := "Both nonfinite actions have the overt clause controller.", controlledSubject := true }
+    | VERB "informs" => model informs : ObjectId := ⟨"fixture.informs"⟩ => { explanation := "Separate matrix verb." }
+
+#guard measures.actions.length == 2 &&
+  measures.actions.all (fun frame => frame.subjectBinding?.bind (·.value) == some measures.agency)
+
+private def assess : PredicateMemberCase :=
+  ⟨measures.agency, .dependency .obj,
+    fun frame _ => if frame.predicate == some measures.collect then .established else .undetermined,
+    some .established⟩
+#guard (measures.actions.query.evaluate assess).toOption.any fun rows =>
+  rows.map (fun (frame, members) => (frame.predicate, members.map (·.status))) ==
+    [(some measures.collect, [.established]), (some measures.publish, [.undetermined])]
+#guard (measures.actions.query.evaluate ({ assess with party := ⟨"fixture.other"⟩ } : PredicateMemberCase)).toOption.any fun (rows : List (SourcePredicateFrame × List NormativeMemberReport)) =>
+  rows.length == 2 && rows.all (fun (_, members) => members.all (·.status == .negated))
+#guard (measures.actions.query.evaluate ({ assess with scope := some .negated } : PredicateMemberCase)).toOption.any fun (rows : List (SourcePredicateFrame × List NormativeMemberReport)) =>
+  rows.length == 2 && rows.all (fun (_, members) => members.all (·.status == .negated))
+
+private def changeControl (tree : ClauseTree ReviewTypeBinding) (changeRole : Bool) :
+    ClauseTree ReviewTypeBinding := tree.fold fun label children =>
+  let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+  if label.cat.fields.contains ``measures.actions then
+    if changeRole then node.withDependency .obj
+    else
+      match label with
+      | .phrase category kind =>
+        let note := category.note.map (fun review => { review with controlledSubject := false })
+        RoseTree.node (.phrase { category with note := note } kind) children
+      | _ => node
+  else node
+
+#guard [false, true].all fun role =>
+  let original := measures.syntax
+  let changed := changeControl original role
+  original.components.map (·.text) == changed.components.map (·.text) &&
+  ({ measures.actions.query with tree := changed }.evaluate assess).toOption.isNone &&
+  (changed.predicateFramesFor? ``measures.actions).all (·.all (·.subjectBinding?.isNone))
+end ControlledPredicateGroup

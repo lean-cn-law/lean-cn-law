@@ -523,7 +523,8 @@ def ClauseTree.conditionSignature (tree : ClauseTree Component) :=
   tree.positionedSubtrees.map fun (path, node) =>
     let cat := node.value.cat
     (path.toList, cat.conditionInput, cat.conditionGrouping, cat.conditionSubject,
-      cat.payloads, cat.fields, cat.note.map PhraseReview.adjunctDistribution, cat.link)
+      cat.payloads, cat.fields, cat.note.map PhraseReview.adjunctDistribution,
+      cat.note.any PhraseReview.controlledSubject, cat.link)
 
 /-- Bind a generated effect against the selected source, before any
 sentence result exists. Reject invalid scopes during elaboration. -/

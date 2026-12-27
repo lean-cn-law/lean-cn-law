@@ -619,30 +619,60 @@ private def ClauseTree.predicateProjectionLayers (origin : ClauseTree Component)
   -- content subtrees. The input tree's height bounds every descent.
   walk (origin.height + 1) origin
 
+/-- The same checked predicate-head and conjunct edges govern subject
+inheritance within a main or explicitly controlled predicate projection. -/
+private def ClauseTree.predicateProjectionPath (tree : ClauseTree Component)
+    (fromPath path : GornAddress) : Bool :=
+  path.depth ≥ fromPath.depth && path.take fromPath.depth == fromPath &&
+    (List.range (path.depth - fromPath.depth)).all fun offset => Id.run do
+      let depth := fromPath.depth + offset
+      let parentPath := path.take depth
+      let childPath := path.take (depth + 1)
+      let some index := childPath.toList.getLast? | return false
+      let some (parent : ClauseTree Component) := tree.subtreeAt parentPath | return false
+      let projected := (ClauseTree.predicateProjectionLayers parent).any
+        (fun (localPath, _) => localPath.toList == [index])
+      if projected then return true
+      unless parent.value.cat.linguistic == some (.lex .VERB) do return false
+      let some view := (ClauseTree.layout parent).tree? ((ClauseTree.components parent).map (·.text)) | return false
+      let some layout := Tree.coordinationLayout? view | return false
+      return layout.members.contains index && layout.shared.all (fun (_, mode) => mode == .distributive)
+
+/-- An author may settle genuine implicit-subject control at the actual
+nonfinite clause boundary. The ordinary projection path remains independent:
+a detached, finite, nominal or overt-subject construction cannot use this mark. -/
+private def ClauseTree.controlledProjection? (tree : ClauseTree Component)
+    (clause path : GornAddress) : Option GornAddress := do
+  let candidates := (List.range (path.depth - clause.depth)).filterMap fun offset => do
+    let root := path.take (clause.depth + offset + 1)
+    match tree.subtreeAt root with
+    | some node =>
+      if node.value.cat.note.any PhraseReview.controlledSubject then some (root, node) else none
+    | none => none
+  let [(root, node)] := candidates | none
+  guard (node.value.cat.linguistic == some (.lex .VERB) &&
+    ([some .xcomp, some .advcl] : List (Option UD.DepRel)).contains node.value.cat.dependency &&
+    !(node.children.any (fun child => [some .nsubj, some .csubj].contains child.value.cat.dependency)))
+  -- Each intervening nonfinite verbal/adpositional projection belongs
+  -- to this enclosing clause. A nominal or finite host is not a controller.
+  guard ((List.range (root.depth - clause.depth - 1)).all fun offset => Id.run do
+    let some host := tree.subtreeAt (root.take (clause.depth + offset + 1)) | return false
+    return [some (.lex .VERB), some (.lex .ADP)].contains host.value.cat.linguistic &&
+      !([some .ccomp, some .csubj, some .acl, some .obj, some .iobj, some .nmod].contains host.value.cat.dependency) &&
+      !(host.children.any (fun child => [some .nsubj, some .csubj].contains child.value.cat.dependency)))
+  guard (tree.predicateProjectionPath root path)
+  return root
+
 /-- A clause's overt subject belongs to its predicate projection. A nested
-member can inherit it only along actual head-projection steps or validated
-native conjunct edges. An attached clause, a nominal modifier, an unrelated
-phrase or an ambiguous group cannot borrow that subject. -/
+member can inherit it only along actual head-projection steps, validated
+native conjunct edges, or an explicitly interpreted nonfinite controller. -/
 private def ClauseTree.governingSubjectClause? (tree : ClauseTree Component)
     (path : GornAddress) (origin : ClauseTree Component) : Option GornAddress := do
   let clause ← tree.enclosingClauseAt? path
   if path == clause then return ← tree.coordinatedClauseSubject? path
   guard (path.depth > clause.depth)
   if path.depth == clause.depth + 1 && origin.value.cat.dependency.isNone then return clause
-  let steps := List.range (path.depth - clause.depth)
-  guard (steps.all fun offset => Id.run do
-    let depth := clause.depth + offset
-    let parentPath := path.take depth
-    let childPath := path.take (depth + 1)
-    let some index := childPath.toList.getLast? | return false
-    let some (parent : ClauseTree Component) := tree.subtreeAt parentPath | return false
-    let projected := (ClauseTree.predicateProjectionLayers parent).any
-      (fun (localPath, _) => localPath.toList == [index])
-    if projected then return true
-    unless parent.value.cat.linguistic == some (.lex .VERB) do return false
-    let some view := (ClauseTree.layout parent).tree? ((ClauseTree.components parent).map (·.text)) | return false
-    let some layout := Tree.coordinationLayout? view | return false
-    return layout.members.contains index && layout.shared.all (fun (_, mode) => mode == .distributive))
+  guard (tree.predicateProjectionPath clause path || (tree.controlledProjection? clause path).isSome)
   return clause
 
 /-- Resolve named dependent roles at an actual predicate occurrence.
@@ -1664,6 +1694,22 @@ structure PredicateMemberCase where
   party : ObjectId
   selector : NormativeMemberSelector
   observe : SourcePredicateFrame → SourceBinding (Option ObjectId) → FactStatus
+  /-- None selects the party's actual actions. Some assesses every source
+  member under the supplied applicability scope, retaining negated rows. -/
+  scope : Option FactStatus := none
+
+private def PredicateMemberCase.assess (facts : PredicateMemberCase)
+    (frames : List SourcePredicateFrame) :
+    Except ConditionError (List (SourcePredicateFrame × List NormativeMemberReport)) := do
+  let mut reports := []
+  for frame in frames do
+    let some holder := frame.subjectBinding?.bind (·.value) | throw .invalidScope
+    if holder == facts.party || facts.scope.isSome then
+      let status := Observation.partyScope (facts.scope.getD .established) holder facts.party
+      let some members := frame.memberReports? facts.selector
+        (fun member => status.and (facts.observe frame member)) | throw .invalidScope
+      reports := reports ++ [(frame, members)]
+  return reports
 
 instance : SourceQueryEvaluation (List SourcePredicateFrame) PredicateMemberCase
     (Except ConditionError (List (SourcePredicateFrame × List NormativeMemberReport))) where
@@ -1672,13 +1718,16 @@ instance : SourceQueryEvaluation (List SourcePredicateFrame) PredicateMemberCase
     unless query.tree.matchesReading query.reading do throw .invalidScope
     let some frames := query.tree.predicateFramesFor? (sourceNode query.name) | throw .invalidScope
     unless frames == query.value do throw .invalidScope
-    let mut reports := []
-    for frame in frames do
-      let some holder := frame.subjectBinding?.bind (·.value) | throw .invalidScope
-      if holder == facts.party then
-        let some members := frame.memberReports? facts.selector (facts.observe frame) | throw .invalidScope
-        reports := reports ++ [(frame, members)]
-    return reports
+    facts.assess frames
+
+instance : SourceQueryEvaluation SourcePredicateFrame PredicateMemberCase
+    (Except ConditionError (List (SourcePredicateFrame × List NormativeMemberReport))) where
+  localOccurrence := true
+  evaluate query facts := do
+    unless query.tree.matchesReading query.reading do throw .invalidScope
+    let some frame := query.tree.predicateFrameFor? (sourceNode query.name) | throw .invalidScope
+    unless frame == query.value do throw .invalidScope
+    facts.assess [frame]
 
 /-- A case about authorization under a particular legal provision.
 The evidence providers receive the source action and actual member as well

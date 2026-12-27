@@ -323,7 +323,7 @@ private def coverage (party : ObjectId)
     Option (List (NKind × ObjectId × ObjectId × FactStatus)) := do
   let rows ← (developCulture.actions.query.evaluate
     (⟨party, .dependency .obj, fun frame member =>
-      Observation.predicateMemberQualifications frame member evidence⟩ : PredicateMemberCase)).toOption
+      Observation.predicateMemberQualifications frame member evidence, none⟩ : PredicateMemberCase)).toOption
   let grouped ← rows.mapM fun (frame, members) => do
     let action ← frame.predicate
     members.mapM fun report => do
