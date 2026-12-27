@@ -9,6 +9,12 @@
     "law_id": "cn_07_016",
     "article": "32",
     "module": "CnLaw.Semantics.Ecology.IslandProtection.ConstructionReview",
+    "theorem": "CnLaw.Semantics.Ecology.IslandProtection.ConstructionReview.limit_original_equiv"
+  },
+  {
+    "law_id": "cn_07_016",
+    "article": "32",
+    "module": "CnLaw.Semantics.Ecology.IslandProtection.ConstructionReview",
     "theorem": "CnLaw.Semantics.Ecology.IslandProtection.ConstructionReview.limit_unknown"
   },
   {
@@ -34,6 +40,12 @@
     "article": "34",
     "module": "CnLaw.Semantics.Ecology.IslandProtection.ConstructionReview",
     "theorem": "CnLaw.Semantics.Ecology.IslandProtection.ConstructionReview.permanent_overrides"
+  },
+  {
+    "law_id": "cn_07_016",
+    "article": "35",
+    "module": "CnLaw.Semantics.Ecology.IslandProtection.ConstructionReview",
+    "theorem": "CnLaw.Semantics.Ecology.IslandProtection.ConstructionReview.tourism_components_status"
   },
   {
     "law_id": "cn_07_016",

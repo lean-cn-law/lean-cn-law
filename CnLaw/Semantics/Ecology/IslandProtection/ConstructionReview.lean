@@ -98,16 +98,32 @@ open CnLaw.Semantics.Ecology.IslandProtection.IslandSpecialProtectionAndLiabilit
    fun evidence => match evidence with
    | none => .undetermined
    | some b =>
-     if b.measured = b.threshold then
-       if b.inclusive then .established else .negated
-     else if (if b.minimum then b.measured > b.threshold else b.measured < b.threshold)
+     if (if b.minimum then
+           if b.inclusive then b.threshold ≤ b.measured else b.threshold < b.measured
+         else if b.inclusive then b.measured ≤ b.threshold else b.measured < b.threshold)
        then .established else .negated⟩
 
 theorem limit_iff (m n : Nat) (lower closed : Bool) :
     withinLimit.expected (some ⟨m, n, lower, closed⟩) = .established ↔
       (if lower then (if closed then n ≤ m else n < m)
        else (if closed then m ≤ n else m < n)) := by
-  cases lower <;> cases closed <;> by_cases h : m = n <;> simp [withinLimit, h] <;> omega
+  cases lower <;> cases closed <;> simp [withinLimit]
+
+/-- 对任意证据，简化后的判断与原先先判相等的实现完全一致。 -/
+theorem limit_original_equiv (e : Option Limit) :
+    withinLimit.expected e = (match e with
+      | none => .undetermined
+      | some b =>
+        if b.measured = b.threshold then
+          if b.inclusive then .established else .negated
+        else if (if b.minimum then b.measured > b.threshold else b.measured < b.threshold)
+          then .established else .negated) := by
+  cases e with
+  | none => rfl
+  | some b =>
+    cases b with
+    | mk m n lower closed =>
+      cases lower <;> cases closed <;> by_cases h : m = n <;> simp [withinLimit, h] <;> split <;> split <;> simp_all <;> omega
 
 theorem limit_unknown (e : Option Limit) :
     withinLimit.expected e = .undetermined ↔ e = none := by
@@ -191,6 +207,19 @@ theorem controls_clear_iff (p : Project) :
   simp [review, art32Model, art32Dimensions, FactStatus.all,
     FactStatus.and_eq_established_iff, FactStatus.not_eq_negated_iff,
     FactStatus.and_eq_negated_iff]
+
+/-- 两项旅游禁令分别由旅游指定和对应行为确定，适用于全部位置状态。 -/
+theorem tourism_components_status (p : Project) :
+    review.expected p .residence =
+      (if p.tourismDesignation = .negated ∨ p.buildsResidence = .negated then .negated
+       else if p.tourismDesignation = .established ∧ p.buildsResidence = .established then .established
+       else .undetermined) ∧
+    review.expected p .farming =
+      (if p.tourismDesignation = .negated ∨ p.conductsFarming = .negated then .negated
+       else if p.tourismDesignation = .established ∧ p.conductsFarming = .established then .established
+       else .undetermined) := by
+  simp only [review]
+  cases p.tourismDesignation <;> cases p.buildsResidence <;> cases p.conductsFarming <;> decide
 
 open CnLaw.Findings.NationalAudit.Ecological in
 /-- 对照全国审计第5项的两种区域、两种行为。禁令覆盖该组合时，
