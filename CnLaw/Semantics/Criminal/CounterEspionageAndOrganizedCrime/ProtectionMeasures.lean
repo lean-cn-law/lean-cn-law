@@ -20,7 +20,7 @@ open CnLaw CnLaw.Organization
 @[legal_model] def police : LegalModel (FactStatus → FactStatus → FactStatus) :=
   LegalModel.literal
     ⟨⟨.registered "cn_08_003", "2021-12-24", .ordinary 62, "1"⟩,
-      "采取本法第六十一条第三项、第四项规定的保护措施，由公安机关执行。"⟩
+      "采取本法第六十一条第三项、第四项规定的保护措施，由公安机关执行。根据本法第六十一条第五项规定，变更被保护人员身份的，由国务院公安部门批准和组织实施。"⟩
     "第三项禁止接触、第四项人身和住宅专门保护分别核公安机关执行缺口。"
     "就每项措施核对第61条项次依据。其他依据下同名措施不自动归入。"
     (fun applies executed =>
@@ -29,7 +29,7 @@ open CnLaw CnLaw.Organization
 @[legal_model] def identity : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
   LegalModel.literal
     ⟨⟨.registered "cn_08_003", "2021-12-24", .ordinary 62, "1"⟩,
-      "根据本法第六十一条第五项规定，变更被保护人员身份的，由国务院公安部门批准和组织实施。"⟩
+      "采取本法第六十一条第三项、第四项规定的保护措施，由公安机关执行。根据本法第六十一条第五项规定，变更被保护人员身份的，由国务院公安部门批准和组织实施。"⟩
     "第五项变更身份时，国务院公安部门批准与组织实施任缺一项即有缺口。"
     "变更身份依据及两环节的机关归属分别外核，不凭住所或工作变化认定变更身份。"
     (fun change approved organized =>
@@ -62,6 +62,26 @@ open CnLaw CnLaw.Organization
     (fun handling enforcement judicial self closeKin =>
       (handling.and (enforcement.or judicial)).and (self.or closeKin))
 
+/-- 第62条第1款完整原文与两个实际计算入口同源。 -/
+theorem procedure_sources_exact : police.reading.source =
+    ⟨⟨.registered "cn_08_003", "2021-12-24", .ordinary 62, "1"⟩,
+      "采取本法第六十一条第三项、第四项规定的保护措施，由公安机关执行。根据本法第六十一条第五项规定，变更被保护人员身份的，由国务院公安部门批准和组织实施。"⟩ ∧ identity.reading.source = police.reading.source := by exact ⟨rfl, rfl⟩
+
+/-- 第62条第2款的实际配合缺口计算入口的来源。 -/
+theorem assistance_source_exact : assistance.reading.source =
+    ⟨⟨.registered "cn_08_003", "2021-12-24", .ordinary 62, "2"⟩,
+      "公安机关、人民检察院、人民法院依法采取保护措施，有关单位和个人应当配合。"⟩ := rfl
+
+/-- 人大常委会公报 2022 年第 1 期第 8 页的第 63 条来源定位及原文。 -/
+theorem reference_source_exact : reference.reading.source =
+    ⟨⟨.registered "cn_08_003", "2021-12-24", .ordinary 63, "1"⟩,
+      "实施有组织犯罪的人员配合侦查、起诉、审判等工作，对侦破案件或者查明案件事实起到重要作用的，可以参照证人保护的规定执行。"⟩ := rfl
+
+/-- 同一公报第 8 页的第 64 条来源定位及原文。 -/
+theorem staff_source_exact : staff.reading.source =
+    ⟨⟨.registered "cn_08_003", "2021-12-24", .ordinary 64, "1"⟩,
+      "对办理有组织犯罪案件的执法、司法工作人员及其近亲属，可以采取人身保护、禁止特定的人接触等保护措施。"⟩ := rfl
+
 /-- 同一保护方案中各项的适用与执行。第（三）（四）项分别核对，互不代替。 -/
 @[legal_model] structure Plan where
   contactBan : FactStatus
@@ -80,6 +100,11 @@ open CnLaw CnLaw.Organization
           (identity.expected p.identityChange p.ministryApproved p.ministryOrganized)))
     (conclusion := "并用时逐项查第62条第1款程序，任一确定缺口不被其他项履行或待核抵消。")
     (scopeNote := "仅核第61条第三至五项对应的执行、批准和组织实施。")
+
+/-- 并用计算入口继承公安执行的完整款来源，并关联身份程序来源。 -/
+theorem procedure_gap_source_exact :
+    procedureGap.reading.source = police.reading.source ∧
+    procedureGap.supporting = [identity.reading.source] := by exact ⟨rfl, rfl⟩
 
 open CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.OrganizedCrimeOfficialLiabilityAndCooperation in
 /-- 第61条保护条件已满足且第三至五项并用、第五项确有身份变更时，
@@ -117,6 +142,20 @@ theorem no_gap_iff (p : Plan) :
   simp only [procedureGap, LegalModel.withRelatedSources, police, identity, LegalModel.literal,
     FactStatus.or_eq_negated_iff, FactStatus.and_eq_negated_iff,
     FactStatus.not_eq_negated_iff, FactStatus.and_eq_established_iff]
+
+/-- 全部方案的待核边界：没有已证实缺口，但也不能排除每一项缺口。 -/
+theorem gap_pending_iff (p : Plan) :
+    procedureGap.expected p = .undetermined ↔
+      ¬ ((p.contactBan = .established ∧ p.contactByPolice = .negated) ∨
+        (p.personalAndHome = .established ∧ p.specialByPolice = .negated) ∨
+        (p.identityChange = .established ∧
+          (p.ministryApproved = .negated ∨ p.ministryOrganized = .negated))) ∧
+      ¬ ((p.contactBan = .negated ∨ p.contactByPolice = .established) ∧
+        (p.personalAndHome = .negated ∨ p.specialByPolice = .established) ∧
+        (p.identityChange = .negated ∨
+          p.ministryApproved = .established ∧ p.ministryOrganized = .established)) := by
+  rw [FactStatus.eq_undetermined_iff_not_established_and_not_negated]
+  simp only [Ne, gap_iff, no_gap_iff]
 
 /-- 身份变更成立且批准待核时，仅组织实施确定缺失或其他措施已出错才能确定缺口。 -/
 theorem approval_pending (p : Plan) (hc : p.identityChange = .established)
@@ -260,7 +299,11 @@ example :
   deriving DecidableEq, Repr
 
 @[legal_model] def policeClause : LegalModel (List Facet) :=
-  police.withExpected [.contactPolice, .homePolice]
+  LegalModel.literal
+    ⟨⟨.registered "cn_08_003", "2021-12-24", .ordinary 62, "1"⟩,
+      "采取本法第六十一条第三项、第四项规定的保护措施，由公安机关执行。"⟩
+    "第三项、第四项保护措施由公安机关执行。"
+    "分别核对两项措施。" [.contactPolice, .homePolice]
 
 @[legal_model] def policeMap : LegalModel.EnumerationMapping policeClause :=
   policeClause.mapSingleExplicit
@@ -274,7 +317,11 @@ example :
     (prerequisites := ["采取本法第六十一条第三项、第四项规定的保护措施"])
 
 @[legal_model] def identityClause : LegalModel (List Facet) :=
-  identity.withExpected [.centralApproval, .centralOrganization]
+  LegalModel.literal
+    ⟨⟨.registered "cn_08_003", "2021-12-24", .ordinary 62, "1"⟩,
+      "根据本法第六十一条第五项规定，变更被保护人员身份的，由国务院公安部门批准和组织实施。"⟩
+    "变更身份由国务院公安部门批准和组织实施。"
+    "分别核对批准与组织实施。" [.centralApproval, .centralOrganization]
 
 @[legal_model] def identityMap : LegalModel.EnumerationMapping identityClause :=
   identityClause.mapSingleExplicit
@@ -309,12 +356,6 @@ example :
     "实施有组织犯罪的人员配合侦查、起诉、审判等工作，对侦破案件或者查明案件事实起到重要作用的，可以参照证人保护的规定执行"
     [.witnessReference]
 
-@[norm_projection] def referenceProjection : LegalModel.EnumerationProjection referenceClause :=
-  referenceMap.statement .permission "实施有组织犯罪的人员"
-    (decode := referenceMap.decodeExact "参照证人保护的规定执行"
-      "实施有组织犯罪的人员配合侦查、起诉、审判等工作，对侦破案件或者查明案件事实起到重要作用的，可以参照证人保护的规定执行")
-    (prerequisites := ["配合侦查、起诉、审判等工作", "对侦破案件或者查明案件事实起到重要作用"])
-
 @[legal_model] def staffClause : LegalModel (List Facet) :=
   staff.withExpected [.personalScope, .contactScope, .openScope]
 
@@ -323,10 +364,51 @@ example :
     "对办理有组织犯罪案件的执法、司法工作人员及其近亲属，可以采取人身保护、禁止特定的人接触等保护措施"
     [.personalScope, .contactScope, .openScope]
 
-@[norm_projection] def staffProjection : LegalModel.EnumerationProjection staffClause :=
-  staffMap.statement .permission "执法、司法工作人员及其近亲属"
-    (decode := staffMap.decodeExact "采取人身保护、禁止特定的人接触等保护措施"
-      "对办理有组织犯罪案件的执法、司法工作人员及其近亲属，可以采取人身保护、禁止特定的人接触等保护措施")
-    (prerequisites := ["对办理有组织犯罪案件的执法、司法工作人员及其近亲属"])
+/-- 精确锁定同一完整款中的两个摘录及各自的维度，防止交叉绑定。 -/
+theorem paragraph62_facet_binding :
+    policeClause.reading.source = ⟨⟨.registered "cn_08_003", "2021-12-24", .ordinary 62, "1"⟩,
+      "采取本法第六十一条第三项、第四项规定的保护措施，由公安机关执行。"⟩ ∧
+    identityClause.reading.source = ⟨⟨.registered "cn_08_003", "2021-12-24", .ordinary 62, "1"⟩,
+      "根据本法第六十一条第五项规定，变更被保护人员身份的，由国务院公安部门批准和组织实施。"⟩ ∧
+    policeMap.entries = [("采取本法第六十一条第三项、第四项规定的保护措施，由公安机关执行", [.contactPolice, .homePolice])] ∧
+    identityMap.entries = [("根据本法第六十一条第五项规定，变更被保护人员身份的，由国务院公安部门批准和组织实施", [.centralApproval, .centralOrganization])] := by
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
+/-- 两个映射条目按原顺序加句号，恰好还原两个实际计算入口所引用的完整款。 -/
+theorem paragraph62_exact_decomposition :
+    ∃ first second : String,
+      policeMap.entries = [(first, [.contactPolice, .homePolice])] ∧
+      identityMap.entries = [(second, [.centralApproval, .centralOrganization])] ∧
+      policeClause.reading.source.quotation = first ++ "。" ∧
+      identityClause.reading.source.quotation = second ++ "。" ∧
+      police.reading.source.quotation = policeClause.reading.source.quotation ++ identityClause.reading.source.quotation ∧
+      police.reading.source.quotation = first ++ "。" ++ second ++ "。" ∧
+      identity.reading.source.quotation = first ++ "。" ++ second ++ "。" ∧
+      procedureGap.reading.source.quotation = first ++ "。" ++ second ++ "。" := by
+  refine ⟨"采取本法第六十一条第三项、第四项规定的保护措施，由公安机关执行",
+    "根据本法第六十一条第五项规定，变更被保护人员身份的，由国务院公安部门批准和组织实施", ?_⟩
+  simp only [String.reduceAppend]
+  refine ⟨rfl, rfl, rfl, rfl, ?_, rfl, rfl, rfl⟩
+  simp [police, policeClause, identityClause, LegalModel.literal]
+
+/-- 第二款映射原文加句号，恰好还原配合义务计算入口所引用的完整款。 -/
+theorem paragraph62_assistance_decomposition :
+    ∃ excerpt : String,
+      assistanceMap.entries = [(excerpt, [.relatedParty])] ∧
+      assistance.reading.source.quotation = excerpt ++ "。" := by
+  refine ⟨"公安机关、人民检察院、人民法院依法采取保护措施，有关单位和个人应当配合", ?_⟩
+  simp only [String.reduceAppend]
+  exact ⟨rfl, rfl⟩
+
+/-- 两个句子投影分别解码自己的维度并拒绝交叉解码。 -/
+theorem paragraph62_projection_decode : policeProjection.decode "执行本法第六十一条第三项、第四项规定的保护措施" =
+    some [.contactPolice, .homePolice] ∧
+    identityProjection.decode "批准和组织实施变更被保护人员身份" =
+    some [.centralApproval, .centralOrganization] ∧
+    policeProjection.decode "批准和组织实施变更被保护人员身份" = none ∧
+    identityProjection.decode "执行本法第六十一条第三项、第四项规定的保护措施" = none := by
+  simp [policeProjection, identityProjection, LegalModel.EnumerationMapping.statement,
+    LegalModel.EnumerationProjection.statement, LegalModel.EnumerationMapping.decodeExact,
+    LegalModel.EnumerationMapping.decode, policeMap, identityMap, LegalModel.mapSingleExplicit, LegalModel.EnumerationMapping.singleExplicit, guard]
 
 end CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures

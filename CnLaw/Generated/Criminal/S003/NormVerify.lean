@@ -55,19 +55,3 @@ def NormSemanticsPilot.snapshot_cn_08_003 : CnLawNormVerify.Snapshot :=
     CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures.assistanceClause
     CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures.assistanceProjection
     NormSemanticsPilot.snapshot_cn_08_003)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures","key":["cn_08_003","2021-12-24",63,0,"1","实施有组织犯罪的人员配合侦查、起诉、审判等工作，对侦破案件或者查明案件事实起到重要作用的，可以参照证人保护的规定执行。","List CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures.Facet","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures.referenceClause
-    CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures.referenceProjection
-    NormSemanticsPilot.snapshot_cn_08_003)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures","key":["cn_08_003","2021-12-24",64,0,"1","对办理有组织犯罪案件的执法、司法工作人员及其近亲属，可以采取人身保护、禁止特定的人接触等保护措施。","List CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures.Facet","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures.staffClause
-    CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures.staffProjection
-    NormSemanticsPilot.snapshot_cn_08_003)

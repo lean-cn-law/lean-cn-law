@@ -15,6 +15,12 @@
     "law_id": "cn_08_003",
     "article": "62",
     "module": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures",
+    "theorem": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures.gap_pending_iff"
+  },
+  {
+    "law_id": "cn_08_003",
+    "article": "62",
+    "module": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures",
     "theorem": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures.concurrent_eq_individual"
   },
   {
@@ -88,5 +94,59 @@
     "article": "64",
     "module": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures",
     "theorem": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures.incomplete_pending"
+  },
+  {
+    "law_id": "cn_08_003",
+    "article": "63",
+    "module": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures",
+    "theorem": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures.reference_source_exact"
+  },
+  {
+    "law_id": "cn_08_003",
+    "article": "64",
+    "module": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures",
+    "theorem": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures.staff_source_exact"
+  },
+  {
+    "law_id": "cn_08_003",
+    "article": "62",
+    "module": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures",
+    "theorem": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures.procedure_sources_exact"
+  },
+  {
+    "law_id": "cn_08_003",
+    "article": "62",
+    "module": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures",
+    "theorem": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures.procedure_gap_source_exact"
+  },
+  {
+    "law_id": "cn_08_003",
+    "article": "62",
+    "module": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures",
+    "theorem": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures.assistance_source_exact"
+  },
+  {
+    "law_id": "cn_08_003",
+    "article": "62",
+    "module": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures",
+    "theorem": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures.paragraph62_facet_binding"
+  },
+  {
+    "law_id": "cn_08_003",
+    "article": "62",
+    "module": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures",
+    "theorem": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures.paragraph62_exact_decomposition"
+  },
+  {
+    "law_id": "cn_08_003",
+    "article": "62",
+    "module": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures",
+    "theorem": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures.paragraph62_assistance_decomposition"
+  },
+  {
+    "law_id": "cn_08_003",
+    "article": "62",
+    "module": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures",
+    "theorem": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeasures.paragraph62_projection_decode"
   }
 ]
