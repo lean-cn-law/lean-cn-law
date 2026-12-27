@@ -68,11 +68,13 @@ def NormSemanticsPilot.snapshot_cn_09_004 : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_09_004","2025-09-12",49,0,"2","是否准许，由仲裁庭决定；仲裁庭也可以自行决定已进行的仲裁程序是否重新进行。"],"owners":["CnLaw.Semantics.Procedural.Arbitration.TribunalAndRecusal"],"spans":[[0,36]],"unmappedClauses":[]}
 
+-- @norm-verify-text-mapping {"key":["cn_09_004","2025-09-12",62,0,"1","也可以撤回仲裁申请"],"owners":["CnLaw.Semantics.Procedural.Arbitration.Settlement"],"spans":[[0,9]],"unmappedClauses":[]}
+
 -- @norm-verify-text-mapping {"key":["cn_09_004","2025-09-12",62,0,"1","当事人申请仲裁后，可以自行和解。"],"owners":["CnLaw.Semantics.Procedural.Arbitration.Settlement"],"spans":[[0,15]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_09_004","2025-09-12",62,0,"1","当事人申请仲裁后，可以自行和解。达成和解协议的，可以请求仲裁庭根据和解协议作出裁决书，也可以撤回仲裁申请。"],"owners":["CnLaw.Semantics.Procedural.Arbitration.Settlement"],"spans":[[0,15],[16,52]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_09_004","2025-09-12",62,0,"1","当事人申请仲裁后，可以自行和解。达成和解协议的，可以请求仲裁庭根据和解协议作出裁决书，也可以撤回仲裁申请。"],"owners":["CnLaw.Semantics.Procedural.Arbitration.Settlement"],"spans":[[0,15],[16,42],[43,52]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_09_004","2025-09-12",62,0,"1","达成和解协议的，可以请求仲裁庭根据和解协议作出裁决书，也可以撤回仲裁申请。"],"owners":["CnLaw.Semantics.Procedural.Arbitration.Settlement"],"spans":[[0,36]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_09_004","2025-09-12",62,0,"1","达成和解协议的，可以请求仲裁庭根据和解协议作出裁决书，也可以撤回仲裁申请。"],"owners":["CnLaw.Semantics.Procedural.Arbitration.Settlement"],"spans":[[0,26],[27,36]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_09_004","2025-09-12",63,0,"1","当事人达成和解协议，撤回仲裁申请后反悔的，可以根据仲裁协议申请仲裁。"],"owners":["CnLaw.Semantics.Procedural.Arbitration.Settlement"],"spans":[[0,33]],"unmappedClauses":[]}
 

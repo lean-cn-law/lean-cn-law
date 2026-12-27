@@ -202,20 +202,49 @@ theorem distinct_routes :
       "当事人申请仲裁后，可以自行和解")
     (prerequisites := ["申请仲裁后"])
 
+/-- 第62条第1款后句投影模型：引文与上游记录全句一致以便逐字对照，但映射词项仅覆盖上游已抽取的请求裁决区间。 -/
 @[legal_model] def settlementChoicesText : LegalModel (List Clause) :=
   (LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ 62 "1"
-    "达成和解协议的，可以请求仲裁庭根据和解协议作出裁决书，也可以撤回仲裁申请。").literalModel "达成和解协议的，可以请求仲裁庭根据和解协议作出裁决书，也可以撤回仲裁申请"
-    "仅核第62条第1款中本分量的文本对应。" [.settlementChoices]
+    "达成和解协议的，可以请求仲裁庭根据和解协议作出裁决书，也可以撤回仲裁申请。").literalModel
+    "第62条第1款后句的请求裁决权限（投影映射限定于已抽取区间）。"
+    "上游引文为全句而事项栏遗漏撤回申请；投影只映射「达成和解协议的，可以请求仲裁庭根据和解协议作出裁决书」区间，撤回分句另作无投影字符映射。" [.settlementChoices]
 
 @[legal_model] def settlementChoicesMap : LegalModel.EnumerationMapping settlementChoicesText :=
-  settlementChoicesText.mapSingleExplicit "达成和解协议的，可以请求仲裁庭根据和解协议作出裁决书，也可以撤回仲裁申请" [.settlementChoices]
+  settlementChoicesText.mapSingleExplicit
+    "达成和解协议的，可以请求仲裁庭根据和解协议作出裁决书" [.settlementChoices]
 
 @[norm_projection] def settlementChoicesProjection : LegalModel.EnumerationProjection settlementChoicesText :=
   settlementChoicesMap.statement .permission "当事人"
     (decode := settlementChoicesMap.decodeExact
       "请求仲裁庭根据和解协议作出裁决书"
-      "达成和解协议的，可以请求仲裁庭根据和解协议作出裁决书，也可以撤回仲裁申请")
+      "达成和解协议的，可以请求仲裁庭根据和解协议作出裁决书")
     (prerequisites := ["达成和解协议"])
+
+@[legal_model, legal_non_action] inductive SettlementWithdrawalGapClause where
+  | withdrawApplication
+  deriving DecidableEq, Repr
+
+@[legal_model] def settlementWithdrawalGapScope : LegalModel (List SettlementWithdrawalGapClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_004", "2025-09-12"⟩ 62 "1"
+    "也可以撤回仲裁申请").literalModel
+    "撤回仲裁申请选择权对应原文分句。"
+    "上游结构化事项字段遗漏该分句，仅补原文字符映射而不附投影，使第62条诚实保留部分覆盖与抽取漏项复核提示。"
+    [.withdrawApplication]
+
+@[legal_model] def settlementWithdrawalGapMapping :
+    LegalModel.EnumerationMapping settlementWithdrawalGapScope :=
+  settlementWithdrawalGapScope.mapSingle "也可以撤回仲裁申请"
+
+theorem settlementChoicesMap_decode_pinned :
+    settlementChoicesMap.decode "达成和解协议的，可以请求仲裁庭根据和解协议作出裁决书" =
+      some [.settlementChoices] ∧
+    settlementChoicesMap.decode "也可以撤回仲裁申请" = none := by
+  decide
+
+theorem settlementWithdrawalGapMapping_decode_pinned :
+    settlementWithdrawalGapMapping.decode "也可以撤回仲裁申请" = some [.withdrawApplication] ∧
+    settlementWithdrawalGapMapping.decode "请求仲裁庭根据和解协议作出裁决书" = none := by
+  decide
 
 @[legal_model] def renewedApplicationText : LegalModel (List Clause) :=
   art63p1.literalModel "当事人达成和解协议，撤回仲裁申请后反悔的，可以根据仲裁协议申请仲裁"

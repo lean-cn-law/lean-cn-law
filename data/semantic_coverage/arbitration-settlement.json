@@ -7,6 +7,18 @@
   },
   {
     "law_id": "cn_09_004",
+    "article": "62",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.Settlement",
+    "theorem": "CnLaw.Semantics.Arbitration.Settlement.settlementChoicesMap_decode_pinned"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "62",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.Settlement",
+    "theorem": "CnLaw.Semantics.Arbitration.Settlement.settlementWithdrawalGapMapping_decode_pinned"
+  },
+  {
+    "law_id": "cn_09_004",
     "article": "63",
     "module": "CnLaw.Semantics.Procedural.Arbitration.Settlement",
     "theorem": "CnLaw.Semantics.Arbitration.Settlement.renewal_iff"
