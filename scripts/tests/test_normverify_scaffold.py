@@ -24,6 +24,75 @@ from parsers import ArticleId  # noqa: E402
 from statute_catalog import instrument_body_digest  # noqa: E402
 
 
+class NormVerifyScaffoldSnapshotTests(unittest.TestCase):
+    def test_verified_article_directory_snapshots(self) -> None:
+        for layout in ("corpus", "separate", "adjacent"):
+            for change in ("none", "add", "remove", "rewrite", "bad_readme"):
+                with self.subTest(layout=layout, change=change), tempfile.TemporaryDirectory() as tmp:
+                    self._check_snapshot(Path(tmp).resolve(), layout, change)
+
+    def _check_snapshot(self, root: Path, layout: str, change: str) -> None:
+        law, edition = "cn_04_999", "2024-01-15"
+        base = root / "corpus/national" / law
+        directory = base if layout == "adjacent" else base / "articles"
+        (directory / "notes").mkdir(parents=True)
+        members = {
+            "第001条.md": "第一条 原文。",
+            "第001条之一.md": "第一条之一 补文。",
+            "README.md": "说明",
+            "目录.md": "目录",
+            "notes/第003条.md": "第三条 非正文。",
+        }
+        for name, text in members.items():
+            (directory / name).write_text(text, encoding="utf-8")
+        pins = {name: hashlib.sha256(text.encode()).hexdigest() for name, text in members.items()}
+        metadata = dict(format="per_article_dir", files_sha256=pins, sha256=article_directory_digest(pins))
+        relative = directory.relative_to(root).as_posix()
+        row = dict(metadata, law_id=law, edition=edition, kind="consolidated_edition",
+                   file=directory.relative_to(base).as_posix())
+        manifest = base / "source.json"
+        manifest.write_text(json.dumps(row, ensure_ascii=False), encoding="utf-8")
+
+        def resolve():
+            if layout == "corpus":
+                entry = dict(metadata, id=law, local_file=relative)
+                return scaffold._parse_corpus_manifest_entry(root, entry)
+            return scaffold._verify_consolidated_sources_json_row(root, manifest, row, law, edition)
+
+        if change == "bad_readme":
+            (directory / "README.md").write_text("改写", encoding="utf-8")
+            with self.assertRaisesRegex(scaffold.SourceResolutionError, "README"):
+                resolve()
+            return
+
+        parse = scaffold.parse_china_law_dir
+
+        def parse_after_change(*args, **kwargs):
+            if change == "add":
+                (directory / "第002条.md").write_text("第二条 未登记。", encoding="utf-8")
+            elif change == "remove":
+                (directory / "第001条之一.md").unlink()
+            elif change == "rewrite":
+                (directory / "第001条.md").write_text("第一条 改写。", encoding="utf-8")
+            return parse(*args, **kwargs)
+
+        with (
+            patch.object(Path, "read_bytes", autospec=True, side_effect=Path.read_bytes) as reads,
+            patch.object(scaffold, "parse_china_law_dir", side_effect=parse_after_change) as call,
+        ):
+            if change in ("add", "remove"):
+                reason = "unverified=.*第002条" if change == "add" else "missing=.*第001条之一"
+                with self.assertRaisesRegex(ValueError, reason):
+                    resolve()
+            else:
+                result = resolve()
+                self.assertEqual([article.paragraphs[0].text for article in result], ["原文。", "补文。"])
+        call.assert_called_once()
+        self.assertCountEqual([c.args[0] for c in reads.call_args_list], [directory / name for name in members])
+        expected = {f"{relative}/{name}": members[name].encode() for name in ("第001条.md", "第001条之一.md")}
+        self.assertEqual(call.call_args.kwargs.get("verified_bytes"), expected)
+
+
 class NormVerifyScaffoldInspectTests(unittest.TestCase):
     def test_parse_article_specs_supports_ordinary_ranges_inserted_dotted_and_cn_labels(self) -> None:
         parsed = scaffold.parse_article_specs(["97-99", "17_1", "91.03", "第九十八条", "body"])

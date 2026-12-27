@@ -18058,12 +18058,18 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.PrivateFunds.DelegationAndConflicts.provision_locations
 #print axioms CnLaw.Semantics.PrivateFunds.DelegationAndConflicts.recipients_separate
 -- CnLaw.Semantics.CivilCommercial.PrivateFunds.Fundraising
+#print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.Fundraising.art18_binding_results
 #print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.Fundraising.art18_iff
+#print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.Fundraising.art20_binding_result
 #print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.Fundraising.art20_iff
+#print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.Fundraising.art20_negated_iff
 #print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.Fundraising.cap_exceeded
 #print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.Fundraising.cap_inclusive
+#print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.Fundraising.compliant_binding_result
 #print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.Fundraising.compliant_iff
+#print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.Fundraising.compliant_negated_iff
 #print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.Fundraising.compliant_witness
+#print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.Fundraising.eligibility_at_limit
 #print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.Fundraising.guarantee_violates
 #print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.Fundraising.guarantee_witness
 #print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.Fundraising.nominee_unknown_witness
@@ -19220,6 +19226,13 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.CivilCommercial.SecuritiesInvestmentFundDisjoint.OperationAndPublicOffering.art56_disclosure_promotion_iff
 #print axioms CnLaw.Semantics.CivilCommercial.SecuritiesInvestmentFundDisjoint.OperationAndPublicOffering.art57_overall_compliant_iff
 #print axioms CnLaw.Semantics.CivilCommercial.SecuritiesInvestmentFundDisjoint.OperationAndPublicOffering.art57_raising_period_iff
+-- CnLaw.Semantics.CivilCommercial.SecuritiesFunds.PrivateTransferEligibility
+#print axioms CnLaw.Semantics.CivilCommercial.SecuritiesFunds.PrivateTransferEligibility.contract_result
+#print axioms CnLaw.Semantics.CivilCommercial.SecuritiesFunds.PrivateTransferEligibility.statutory_cap_applied
+#print axioms CnLaw.Semantics.CivilCommercial.SecuritiesFunds.PrivateTransferEligibility.transfer_established_iff
+#print axioms CnLaw.Semantics.CivilCommercial.SecuritiesFunds.PrivateTransferEligibility.transfer_negated_iff
+#print axioms CnLaw.Semantics.CivilCommercial.SecuritiesFunds.PrivateTransferEligibility.transfer_result
+#print axioms CnLaw.Semantics.CivilCommercial.SecuritiesFunds.PrivateTransferEligibility.transfer_undetermined_iff
 -- CnLaw.Semantics.CivilCommercial.SecuritiesFunds.ProhibitedActs
 #print axioms CnLaw.Semantics.SecuritiesFunds.ProhibitedActs.lending_prohibited_iff
 #print axioms CnLaw.Semantics.SecuritiesFunds.ProhibitedActs.major_requires_board
@@ -43387,12 +43400,20 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions.applicableLaw_special
 #print axioms CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions.applicableLaw_special_priority
 #print axioms CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions.applicableLaw_this
+#print axioms CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions.ascertainment_referents
+#print axioms CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions.ascertainment_terms
 #print axioms CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions.characterizationLaw_eq
+#print axioms CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions.chinaLawTrigger_iff
+#print axioms CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions.choice_source_positions
+#print axioms CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions.choice_source_sentences
+#print axioms CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions.closestConnectionTrigger_iff
+#print axioms CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions.closestConnection_on_resolved_inputs
 #print axioms CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions.excludeRenvoi_body
 #print axioms CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions.excludeRenvoi_eq
 #print axioms CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions.expressChoice_iff
 #print axioms CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions.expressChoice_no_permission
 #print axioms CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions.expressChoice_not_express
+#print axioms CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions.fallback_conditions
 #print axioms CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions.laterLawOverride_consistent
 #print axioms CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions.laterLawOverride_inconsistent
 #print axioms CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions.laterLawPriority_consistent
@@ -43415,8 +43436,10 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions.multiRegionLaw_same
 #print axioms CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions.multiRegionLaw_singleRegion
 #print axioms CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions.partyProvisionDuty_iff
+#print axioms CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions.priority_terms
 #print axioms CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions.publicOrderOverride_iff
 #print axioms CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions.publicOrder_beats_foreign
+#print axioms CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions.statuteModel_results
 -- CnLaw.Semantics.Procedural.ForeignRelated.PersonalStatus
 #print axioms CnLaw.Semantics.Procedural.ForeignRelated.PersonalStatus.agencyLaw_external
 #print axioms CnLaw.Semantics.Procedural.ForeignRelated.PersonalStatus.agencyLaw_iff

@@ -940,6 +940,10 @@ def _parse_dotted_expr_backward(masked: str, dot_pos: int, floor: int) -> int | 
     token = masked[pos:dot_pos]
     if token in {".", "let", "in", "then", "else", "match", "with", "if", "fun"}:
         return None
+    # A suffix such as .2.1.not belongs to the adjacent receiver. A space
+    # (including a masked comment) leaves a shorthand like .negated separate.
+    if token.startswith(".") and pos > floor and masked[pos - 1] == ")":
+        return _match_balanced_backward(masked, pos, floor)
     return pos
 
 
@@ -954,9 +958,9 @@ def _parse_dotted_expr_forward(masked: str, start: int, limit: int) -> int | Non
         end = _match_balanced_forward(masked, pos, limit)
         if end is None:
             return None
-        # Include trailing `.not` or field projections like `(x).not`.
+        # Named and numeric projections may alternate, e.g. (pair).2.status.not.
         while end < limit and masked[end] == ".":
-            m = re.match(r"\.[A-Za-z_][A-Za-z0-9_']*", masked[end:limit])
+            m = re.match(r"\.(?:[A-Za-z_][A-Za-z0-9_'₀-₉]*|[0-9]+)", masked[end:limit])
             if not m:
                 break
             end += m.end()

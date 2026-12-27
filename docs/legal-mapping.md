@@ -17993,11 +17993,11 @@ https://www.court.gov.cn/zixun/xiangqing/419382.html
 
 `statuteModel` 只是模块总览索引：主法源列第 2 条，`supporting` 完整列第 3 至 10 条（含第 10 条分款法源）与第 51 条，**不替代任何逐项判断的独立法源绑定**。`lawAfterAscertainment_source_not_article2` 直接核验第 10 条判断的 `reading.source` 等于 `article10Text` 且不等于 `article2Text`；若误将关联换为第 2 条，该定理与 `scripts/tests/test_foreign_related_general_provisions.py`（内嵌 `LEAN_CONTRACT` 回归测试）的来源绑定回归均不可通过。
 
-| 条款与边界 | 可执行模型（均为 `LegalModel`，定理约束 `.expected`） | 全称定理 |
+| 条款与边界 | 判断模型或词项映射 | 定理 |
 |---|---|---|
 | 第 2 条（主法源 `article2Text`）：其他法律特别规定优先，其次本法规定，皆无规定时适用最密切联系法 | `applicableLaw` | `applicableLaw_special`, `applicableLaw_this`, `applicableLaw_closest`, `applicableLaw_gap_iff`, `applicableLaw_some_iff`, `applicableLaw_special_priority` |
 | 第 3 条（主法源 `article3Text`）：法律允许且以明示方式作出的选择产生所选择的准据法 | `expressChoice` | `expressChoice_iff`, `expressChoice_no_permission`, `expressChoice_not_express` |
-| 第 4 条（主法源 `article4Text`）：强制性规定存在时直接适用中国法，越过当事人选择 | `mandatoryOverride` | `mandatoryOverride_iff`, `mandatory_beats_choice` |
+| 第 4 条（主法源 `article4Text`）：中国法的强制性规定在其范围内直接适用，优先于当事人选择 | `mandatoryOverride` | `mandatoryOverride_iff`, `mandatory_beats_choice` |
 | 第 5 条（主法源 `article5Text`）：适用外国法损害社会公共利益时改适用中国法 | `publicOrderOverride` | `publicOrderOverride_iff`, `publicOrder_beats_foreign` |
 | 第 6 条（主法源 `article6Text`）：外国法律区域不同的，适用最密切联系区域法，否则适用该国法 | `multiRegionLaw` | `multiRegionLaw_closest`, `multiRegionLaw_same`, `multiRegionLaw_singleRegion`, `multiRegionLaw_iff` |
 | 第 7 条（主法源 `article7Text`）：诉讼时效适用相关涉外民事关系应当适用的法律 | `limitationLaw` | `limitationLaw_eq` |
@@ -18006,10 +18006,33 @@ https://www.court.gov.cn/zixun/xiangqing/419382.html
 | 第 10 条第一款（主法源 `article10Paragraph1Text`）：当事人选择外国法时负提供义务 | `partyProvisionDuty` | `partyProvisionDuty_iff` |
 | 第 10 条（主法源 `article10Text`，第二款为关联法源 `article10Paragraph2Text`）：已查明且该国有规定时适用外国法，查明失败或者该国无规定时适用中国法 | `lawAfterAscertainment` | `lawAfterAscertainment_useForeign`, `lawAfterAscertainment_unascertained`, `lawAfterAscertainment_noProvision`, `lawAfterAscertainment_iff`, `lawAfterAscertainment_source_not_article2` |
 | 第 51 条（主法源 `article51Text`）：所列旧法规定与本法不一致时，适用本法；一致时本条不触发，仅保留第 51 条之外已核定的原适用结果 `established`（旧法不可用时为 `none`） | `laterLawOverride`, `laterLawPriority` | `laterLawOverride_inconsistent`, `laterLawOverride_consistent`, `laterLawPriority_inconsistent`, `laterLawPriority_consistent`, `laterLawPriority_iff`, `laterLawPriority_consistent_external_this`, `laterLawPriority_consistent_external_controls`, `laterLawPriority_consistent_old_unavailable`, `laterLawPriority_inconsistent_old_unavailable` |
+| 第 2 条第二款，本法和其他法律的规定是否都已排除 | `closestConnectionTrigger` | `closestConnectionTrigger_iff`、`closestConnection_on_resolved_inputs` |
+| 第 10 条第二款，何时可以确定转而适用中国法 | `chinaLawTrigger` | `chinaLawTrigger_iff` |
+| 所有选法判断及其对应条款，逐项核对 12 个判断和 14 条记录的位置 | 上列模型和逐款记录 | `choice_source_positions` |
+| 第 2、10 条，将分句引文按款拼回，与判断所引原文逐字比较 | `applicableLaw`、`partyProvisionDuty`、`lawAfterAscertainment` | `choice_source_sentences` |
+| 第 10 条第一款，核对人民法院和行政机关的类别，保留仲裁机构原称 | `ascertainmentOrganizations` | `ascertainment_referents` |
+| 第 2 至 10 条、第 51 条，各项事实分别输入总览的 12 个位置 | `statuteModel` | `statuteModel_results` |
+| 第 10 条，核对三类查明主体、两种条件及适用中国法的结果 | `ascertainmentMap`、`fallbackMap` | `ascertainment_terms` |
+| 第 10 条第二款，分别检验触发条件和选法结果 | `fallbackMap`、`lawAfterAscertainment` | `fallback_conditions` |
+| 第 51 条，逐项核对三个旧条号、不一致条件及适用本法的结果 | `priorityMap` | `priority_terms` |
 
-上表共登记本模块 36 条公开定理（含 1 条法源绑定自检定理）。强制性规定的识别标准、社会公共利益损害、最密切联系、外国不同区域的划分、外国法的查明程序及第 51 条之外原适用结果的核定均留作外部事实与裁量，不由本模块判定。一致时本条不强制返回旧法标签：`laterLawPriority_consistent_external_this` 与 `laterLawPriority_consistent_external_controls` 显示结果随外部既定结果而定，`laterLawPriority_consistent_old_unavailable` 给出旧法不可用时保持 `none` 的对照。
+### 怎样核对条文和判断结果
 
-旧法不可用时的对照另见 `reports/outdated_references.json`：《民法通则》《继承法》已列入依《民法典》第 1260 条生成的废止法律清单，本法第 51 条的条文级待复核线索将在合入后由自动扫描（`scripts/scan_outdated_references.py`）同步写入，不据此正面认定旧法可用；模型在 `established = none` 时不补选旧法或本法，并仅把旧法是否仍可用留作外部核定。
+[法律原文](https://www.jinan.gov.cn/col22236/art/2023/art_22236_4944612.html)与本模块的 46 条公开定理可按上表对读。逐条原文与规则核验（NormVerify）只统计表内 10 条。第 2 条分一般规则、特别规定和兜底三项，第 10 条分机关查明、当事人提供和转而适用中国法三项。其余八条各一项，共 14 项，覆盖所选条文的 425 个实质字符。第 2 条和第 10 条的第一款均分两句取原文。第 51 条按原文还原抽取时省去的第三十六条后的逗号。
+
+**本法没有规定，是否就适用最密切联系法**？如果其他法律尚未查清，结论待核。如果其他法律确有可适用的规定，排除兜底。只有两处都确认无规定，才满足第二款。三项选择函数只用于各层已经核实且没有其他普通规定须另行适用的情形。两个候选结果相同，无法据此推断适用依据。
+
+在人民法院审理的案件中，还须核对[最高人民法院司法解释（一）2020 年修正文本第 3 至 6、8 条](https://www.court.gov.cn/fabu/xiangqing/282631.html)。例如，本法未规定而其他法律有规定的，另行适用其他法律的规定。各方援引同一国家法律且对法律适用没有异议时，法院可以认定已作选择。第 3 条模型只处理已核定的授权和明示选择，不自行评价诉讼行为。
+
+**外国法尚待查明会怎样**？在尚未确认该国无相关规定时，不能把正在查明当成查明失败。已经确认不能查明时，即使该国有无规定待核，第 10 条第二款的条件也已满足。两处兜底判断均区分成立、不成立和待核，原来的二值判断仅用于事实已核定的情形。
+
+**当事人没有提供外国法，能否直接改用中国法**？ 先核实是否由当事人选法。即使由当事人选择，人民法院仍有查明职责。对无正当理由逾法院所定期限未提供的情形，法院可以认定不能查明，须另核该认定。参见[最高人民法院司法解释（二）第 1、2、9、10 条](https://www.court.gov.cn/fabu/xiangqing/419042.html)。模型只接收已经核定的查明结果。即使外国法已查明，只要对系争事项没有规定，第二款仍会触发。两个候选法域都缺失时，输出相同也能单独检查触发条件。
+
+**旧法已废止如何处理**？ [《民法典》第 1260 条](https://fgw.sh.gov.cn/cmsres/db/dbb0bc6aa18e450090ccd88dd6a6b019/cb357307b40e4d278e664a22a3331252.pdf#page=206)列明《民法通则》《继承法》自 2021 年 1 月 1 日起废止。第 51 条所引旧条文在个案中的时际效力仍须另核。未发生不一致时，保留外部既定结果。如果该结果空缺，仍为空缺。发生不一致但本法指向的法域待核时，优先规则已触发，不能退回原结果。[仓库 2026 年 12 月 14 日实务复核记录第 114 项](https://github.com/lean-cn-law/lean-cn-law/blob/ae55b2d2748286d7298406a5612756a34850db97/reports/practice-review/verdicts-726/verdicts.jsonl#L114)将这一旧法援引线索列为证据不足。
+
+第 4 条只在强制性规定所及范围内直接适用该规定。第 5 条另以公共利益受损为条件。第 7 条和第 9 条分别接收基础关系的准据法和已排除冲突规范的外国实体法。两组判断各自具有相同的输入输出行为。总览定理能核验结果，区分其法律依据还须逐项核对法源和词项。
+
+另见[最高人民法院司法解释（三）第 1、12、13 条](https://www.court.gov.cn/fabu/xiangqing/520771.html)。该解释自 2027 年 1 月 1 日起施行。当事人依法选用外国法时，另行明确纳入该国法律适用法的约定无效，其他约定的效力不受影响。过渡规则区分尚未审结的一、二审与施行前已终审案件的再审。第 9 条模型只接收已排除外国冲突规范的实体法，不处理约定的部分无效和过渡程序。
 
 ---
 
@@ -22143,17 +22166,29 @@ https://github.com/orgs/lean-cn-law/projects/1/views/1?pane=issue&itemId=3396830
 
 ---
 
-## 私募基金：合格投资者募集、二百人上限、禁止保本保收益与登记备案期限
+## 私募基金的募集、份额转让与登记备案
 
-[募集模型](../CnLaw/Semantics/CivilCommercial/PrivateFunds/Fundraising.lean)与[登记备案模型](../CnLaw/Semantics/CivilCommercial/PrivateFunds/RegistrationFiling.lean)以[《私募投资基金监督管理条例》](https://flk.npc.gov.cn/detail?id=ff80818188c8b06b01898afbf07b6a96)（国务院令第 762 号，2023 年 9 月 1 日施行，见[条例语料](../corpus/private_fund_regulation.md)）的仓库语料骨架为依据，募集模型并以版本化法源引用《证券投资基金法》（2015 年修正，全国目录 cn_03_018）第 87 条第 1 款作为二百人上限的依据。判定型事实一般以 FactStatus 输入（未核定的事实保留未定结果），人数与经过的工作日数、月数以 Nat 输入，第 22 条第 1 款备案情形的募集是否完毕与是否已备案两个状态以 Bool 输入。两个模型的 sources_live 分别检查条例生效日和相关条文的现行有效状态。关联赛道见 [#2112](https://github.com/lean-cn-law/lean-cn-law/issues/2112)。
+[募集模型](../CnLaw/Semantics/CivilCommercial/PrivateFunds/Fundraising.lean)与[登记备案模型](../CnLaw/Semantics/CivilCommercial/PrivateFunds/RegistrationFiling.lean)以[《私募投资基金监督管理条例》](https://flk.npc.gov.cn/detail?id=ff80818188c8b06b01898afbf07b6a96)（国务院令第 762 号，2023 年 9 月 1 日施行，见[条例语料](../corpus/private_fund_regulation.md)）的仓库语料骨架为依据，募集模型并以版本化法源引用《证券投资基金法》（2015 年修正，全国目录 cn_03_018）第 87 条第 1 款作为二百人上限的依据。判定型事实一般以 FactStatus 输入（未核定的事实标为未定，结论还取决于其他事实），人数与经过的工作日数、月数以 Nat 输入，第 22 条第 1 款备案情形的募集是否完毕与是否已备案两个状态以 Bool 输入。两个模型的 sources_live 分别检查条例生效日和相关条文的现行有效状态。关联赛道见 [#2112](https://github.com/lean-cn-law/lean-cn-law/issues/2112)。
+
+份额转让和募集核对使用[语料清单](../corpus/manifest.json)中的条例编号 `private_fund_regulation`。版本日期为 2023 年 7 月 3 日，施行日期为 2023 年 9 月 1 日。条例第 18 条第 1 款的引文保留全款，募集条件只检查首句。法源登记和原文完整性分别核对。
+
+募集模块 `CnLaw.Semantics.CivilCommercial.PrivateFunds.Fundraising`，命名空间 `CnLaw.Semantics.CivilCommercial.PrivateFunds.Fundraising`。
+
+[份额转让](../CnLaw/Semantics/CivilCommercial/SecuritiesFunds/PrivateTransferEligibility.lean)的模块 `CnLaw.Semantics.CivilCommercial.SecuritiesFunds.PrivateTransferEligibility`，命名空间 `CnLaw.Semantics.CivilCommercial.SecuritiesFunds.PrivateTransferEligibility`。
+
+登记备案模块 `CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling`，命名空间 `CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling`。
 
 合格投资者身份、是否为他人代持、是否向不特定对象宣传推介、是否已经登记、是否进行投资活动、是否属于名称使用的除外情形、是否全部清算完毕、12 个月内是否已备案首只或新基金，以及经过的工作日数和月数，均由调用方事先核定后作为输入。累计投资者人数按条例第 18 条第 1 款的“累计”口径输入，穿透核查和合并计算由外部完成。模型不处理合格投资者的具体标准（第 18 条第 3 款），不处理第 19 条适当性匹配，也不计算工作日和日历期间。
 
 | 条文 | 核验规则 | Lean 证明 |
 |---|---|---|
-| 条例第 18 条第 1 款、基金法第 87 条第 1 款 | 只向合格投资者募集或转让，累计投资者不超过法律规定的人数。对非公开募集基金，人数上限为二百人；上限本身不违规。 | art18_iff、cap_inclusive、cap_exceeded、statutory_cap_boundary |
-| 条例第 20 条 | 向合格投资者以外的人募集或转让、向为他人代持的投资者募集或转让、向不特定对象宣传推介、虚假片面夸大宣传推介、以托管人名义宣传推介、承诺本金不受损失或最低收益，出现其中之一即违反第 20 条。承诺保本保收益与投资者是否合格、人数是否超限无关。 | art20_iff、guarantee_violates、guarantee_witness、non_qualified_witness |
-| 条例第 18 条、第 20 条合并 | 合规募集须同时满足第 18 条第 1 款且不存在第 20 条所列情形。 | compliant_iff、compliant_witness |
+| 条例第 18 条第 1 款首句 | 第一项只查累计人数是否超限。第二项还查是否只向合格投资者募集或转让。人数未超限时，若资格待核，只有第二项待核。超限则两项均为否。 | `art18_iff`、`art18_binding_results`、`cap_inclusive`、`cap_exceeded`、`nonQualified_fails` |
+| 基金法第 87 条第 1 款 | 对适用本款的非公开募集基金，须向合格投资者募集，合格投资者累计不得超过二百人。全部合格时，二百人符合人数要求，二百零一人超限。 | `statutory_cap_applied`、`statutory_cap_boundary` |
+| 条例第 20 条 | 向不合格者或代持者募集或转让、向不特定对象宣传推介、虚假片面夸大宣传推介、以托管人名义宣传推介、承诺保本或最低收益，六项中任一项成立即违反。全部排除才可否定违反，其余情形待核。 | `art20_iff`、`art20_negated_iff`、`art20_binding_result`、`guarantee_violates`、`guarantee_witness`、`non_qualified_witness`、`nominee_unknown_witness` |
+| 条例第 18 条第 1 款首句与第 20 条 | 人数未超限且六项禁止情形均已排除，才满足合并条件。超限或已查实任一禁止情形，合并条件不成立。其余情形待核。 | `compliant_iff`、`compliant_negated_iff`、`compliant_binding_result`、`compliant_witness` |
+| 仅投资者资格影响结论时 | 人数恰好达到上限且其余五项禁止情形均已排除。即使参与者资格待核，人数条件仍成立，另三项判断待核。 | `eligibility_at_limit` |
+| 基金法第 92 条第 2 款转引第 87、91 条 | 实际转让须满足对象和人数要求，还须排除第 91 条所列禁止情形。超限、存在不合格者参与或查实任一禁止情形，均可否定转让条件。人数未超限、没有查实阻却条件但仍有事实待核时，转让判断待核。 | `transfer_established_iff`、`transfer_negated_iff`、`transfer_undetermined_iff` |
+| 基金法第 92 条两款的不同作用 | 合同判断只查签约和合同条款。转让判断另查转让事实及两条转引条件。未发生转让时，条件式为真仅表示本款未触发。 | `contract_result`、`transfer_result` |
 | 条例第 10 条第 4 款 | 未经登记使用“基金”或者“基金管理”字样或者近似名称进行投资活动的，受该款禁止，但法律、行政法规和国家另有规定的除外。已登记、未进行投资活动或适用除外规定的，不因该款被禁止。 | name_use_prohibited_iff、registered_name_allowed、non_investment_name_allowed、name_without_investment_not_prohibited、exception_name_allowed |
 | 条例第 22 条第 1 款 | 募集完毕之日起 20 个工作日内办理备案。“内”按含第 20 个工作日理解；第 21 个工作日起为逾期，并区分逾期已备案与逾期未备案；募集尚未完毕时期限尚未起算，募集未完毕却出现已备案或正工作日数时返回无结果以防误判。 | filing_boundary、filing_none_iff、not_started_iff、filed_in_time_iff、within_period_iff、overdue_filed_iff、overdue_unfiled_iff、contradictory_not_completed_filed |
 | 条例第 14 条第 1 款第（四）、（五）项 | 登记之日起 12 个月内未备案首只私募基金，或者所管理的私募基金全部清算后自清算完毕之日起 12 个月内未备案新的私募基金的，登记备案机构应注销登记；全部清算或 12 个月内备案状态未定时保留未定。这里的 12 个月是模型中的整数月边界（满 12 个月时仍在期间内），不代表已实现日历期限计算。 | noFirstFundWithinYear_iff、twelve_month_boundary、first_fund_unknown、noNewFundAfterLiquidation_iff、liquidation_twelve_month_boundary、liquidation_requires_all、liquidation_unknown_preserved、new_fund_unknown_after_liquidation |
@@ -22162,9 +22197,19 @@ https://github.com/orgs/lean-cn-law/projects/1/views/1?pane=issue&itemId=3396830
 
 **私募基金专题 · [#2112](https://github.com/lean-cn-law/lean-cn-law/issues/2112)**
 
-- 第 18 条第 1 款的“法律规定的人数”，对契约型等非公开募集基金即基金法第 87 条第 1 款的累计不超过二百人；以公司、合伙企业形式设立的，还应结合相关法律规定的人数。模型以参数 cap 表示这一人数（函数本身无默认参数），按基金法口径显式传入 statutoryCap（200）。
+- 调用方先核定适用的人数上限 `cap`。仅在适用[《证券投资基金法》第 87 条第 1 款](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_f70635e95c74402c878c9f9a0a362c16.html)时，按该款传入二百人。公司、合伙企业等组织形式另须核对相应法律的人数限制。
+- 条例输入是已核定的单只基金累计投资者总数。基金法本款另问合格投资者累计人数。两项人数按同一范围统计，只有排除不合格者参与时，才在证明中将两者等同。资格待核或有不合格者参与时，不能从总人数推出合格投资者人数。
+- `compliant` 只检查条例第 18 条第 1 款首句和第 20 条。未覆盖为单一融资项目设立多只基金、拆分转让等规避行为，不能据此认定募集全面合规。
 - 第 20 条再次规定“不得向合格投资者以外的单位和个人募集或者转让”，与第 18 条第 1 款重叠；模型中 nonQualified 同时进入第 18 条合规判断和第 20 条违反判断，见 non_qualified_witness。
 - 第 32 条第（三）项也禁止提供、报送信息时承诺保本保收益，并由第 56 条规定罚则，与第 20 条、第 48 条的适用范围不同。本模型只处理第 20 条。
+
+### 份额转让的两项判断
+
+[基金法第 92 条第 2 款](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_f70635e95c74402c878c9f9a0a362c16.html)要求份额转让符合第 87 条和第 91 条。`transferReview` 沿用第 92 条的合同事实和是否发生转让的认定，重新计算两项转引条件，覆盖输入中的原有判断。
+
+- 先核定受让资格和转让后的累计人数。第 87 条第 2 款所涉资格条件由外部核定。
+- 另查第 91 条所列募集对象、公众媒体及讲座等推介事实。该条的模型输出为是表示存在禁止行为，因此须取反后再交给转让判断。两组事实由外部核定，涉及同一事实时口径须一致。
+- 条例第 20 条还涉及代持、承诺保本等情形。仅查实保本承诺可以认定违反该条，不能据此直接推定违反基金法第 91 条。合同条款齐备也不能补正违规推介。
 
 ---
 

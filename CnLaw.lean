@@ -1125,6 +1125,7 @@ import CnLaw.Semantics.CivilCommercial.SecuritiesFunds.InvestorSuitability
 import CnLaw.Semantics.CivilCommercial.SecuritiesFunds.LegalLiabilityAndSupplementary
 import CnLaw.Semantics.CivilCommercial.SecuritiesFunds.LegalLiabilityCore
 import CnLaw.Semantics.CivilCommercial.SecuritiesFunds.OperationAndPublicOffering
+import CnLaw.Semantics.CivilCommercial.SecuritiesFunds.PrivateTransferEligibility
 import CnLaw.Semantics.CivilCommercial.SecuritiesFunds.ProhibitedActs
 import CnLaw.Semantics.CivilCommercial.SecuritiesFunds.PublicOffering
 import CnLaw.Semantics.CivilCommercial.SecuritiesFunds.ServiceProvidersAndAssociation
