@@ -51,7 +51,7 @@ private def Tree.inheritedSourceNodes? (tree : Tree) (root : CnLaw.LawSource.Sou
         let located ← children.mapM fun (_, child) => child parent
         return located.flatten
       | some (article, target) =>
-        guard (root.provision.article == .ordinary article)
+        guard (article.all (root.provision.article == ·))
         let .sentence _ _ nodes := target | none
         let last ← nodes.getLast?
         guard (parent.child? last == some target)

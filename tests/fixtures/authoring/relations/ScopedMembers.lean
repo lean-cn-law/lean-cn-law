@@ -48,11 +48,12 @@ private def governors (tree : RoseTree (SelectedNode Nat)) : List Nat :=
 
 /-- The actual numbered source is resolved before selecting a typed operand.
 Printed labels are not authority for scope or order. -/
-private def sourceItem (address : CnLaw.LawSource.ArticlePosition) (label verb : String) :
+private def sourceItem (address : CnLaw.LawSource.ArticlePosition) (label verb : String)
+    (article : Option CnLaw.ArticleId := some 900) :
     ClauseTree CnLaw.LegalModel.ReviewTypeBinding :=
   PhraseStructure.Tree.node {
     linguistic := some (.lex .VERB)
-    note := some { description := "", sourceAddress := some (900, address) }
+    note := some { description := "", sourceAddress := some (article, address) }
   } [ClauseTree.writtenToken .PUNCT label, ClauseTree.writtenToken .VERB verb]
 
 private def sourceGroup (items : List (ClauseTree CnLaw.LegalModel.ReviewTypeBinding)) :=
@@ -68,6 +69,13 @@ private def numberedSource := sourceGroup
   items.map (fun (_, label, _) => label) == ["(different label)", ""] &&
   items.map (fun (_, _, item) => item.components.map (·.text)) ==
     [["(different label)", "first"], ["", "second"]]
+-- Relative and explicitly checked source siblings share one parent;
+-- two incompatible explicit article identities cannot form a group.
+#guard ((sourceGroup [sourceItem (.sentence "1" 1 [1]) "" "first" none,
+  sourceItem (.sentence "1" 1 [2]) "" "second" (some 900)]).numberedItemsAt? ⟨[1]⟩).isSome
+#guard ((sourceGroup [sourceItem (.sentence "1" 1 [1]) "" "first" none,
+  sourceItem (.sentence "1" 1 [2]) "" "second" (some 900),
+  sourceItem (.sentence "1" 1 [3]) "" "third" (some 901)]).numberedItemsAt? ⟨[1]⟩).isNone
 #guard (numberedSource.numberedItemsAt? ⟨[]⟩).isNone
 #guard (numberedSource.numberedItemsAt? ⟨[0]⟩).isNone
 #guard ((sourceGroup [sourceItem (.sentence "1" 1 [1]) "(one)" "first",
@@ -139,11 +147,11 @@ private def numberedNominalFixture (mode : AdjunctDistribution) (fault : Nat := 
   sourceGroup [
     PhraseStructure.Tree.node {
       linguistic := some (.lex .NOUN)
-      note := some { description := "", sourceAddress := some (900, .sentence "1" 1 [1]) }
+      note := some { description := "", sourceAddress := some (some 900, .sentence "1" 1 [1]) }
     } [ClauseTree.writtenToken .PUNCT "a)", sharedNominalFixture mode fault],
     PhraseStructure.Tree.node {
       linguistic := some (.lex .NOUN)
-      note := some { description := "", sourceAddress := some (900, .sentence "1" 1 [2]) }
+      note := some { description := "", sourceAddress := some (some 900, .sentence "1" 1 [2]) }
     } [ClauseTree.writtenToken .PUNCT "b)", other]]
 
 private def selectedNominal (values : List String := ["owner", "first", "second"])
@@ -195,7 +203,7 @@ private def numberedPredicateFixture (fault : Bool := false)
       bound .VERB "act" verb, (bound .NOUN "object" target).withDependency role]
   let item := fun n children => PhraseStructure.Tree.node {
     linguistic := some (.lex .VERB)
-    note := some { description := "", sourceAddress := some (900, .sentence "1" 1 [n]) }
+    note := some { description := "", sourceAddress := some (some 900, .sentence "1" 1 [n]) }
   } children
   let shared := match mode with
     | none => []
@@ -298,7 +306,7 @@ private def lexicalPredicateFixture (objectFault : Bool := false) (conjFault : B
   let independent := verb [bound .VERB "act" `act, (bound .NOUN "object" `other).withDependency .obj]
   let item := fun n children => PhraseStructure.Tree.node {
     linguistic := some (.lex .VERB)
-    note := some { description := "", sourceAddress := some (900, .sentence "1" 1 [n]) }
+    note := some { description := "", sourceAddress := some (some 900, .sentence "1" 1 [n]) }
   } children
   sourceGroup [item 1 [ClauseTree.writtenToken .PUNCT "a)", paired],
     item 2 [ClauseTree.writtenToken .PUNCT "b)", independent]]

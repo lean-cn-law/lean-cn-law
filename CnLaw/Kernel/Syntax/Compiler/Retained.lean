@@ -703,7 +703,7 @@ private def sourceAddressWindows (context : Option (TSyntax `ident × TSyntax `t
     `(($editions, $coordinate))
   `(RetainedSource.addressInWindows [$alternatives,*])
 
-def articleParagraphAt (path : TSyntax `articleSourceParagraph) (article : TSyntax `num)
+def articleParagraphAt (path : TSyntax `articleSourceParagraph) (article : Option (TSyntax `articleSourceNumber))
     (context : Option (TSyntax `ident × TSyntax `term))
     (lower : TSyntax `str → MacroM (TSyntax `term) := fun spelling => pure ⟨spelling.raw⟩)
     (prepared : Option Ident := none) :
@@ -717,9 +717,11 @@ def articleParagraphAt (path : TSyntax `articleSourceParagraph) (article : TSynt
       Macro.throwErrorAt path "expected a source address or edition windows"
     let mut entries := #[(← lower ⟨path.raw[0]⟩, ⟨path.raw[1]⟩)]
     for row in path.raw[2].getArgs do
-      let number : Option (TSyntax `num) := (row[1].getArgs[0]?).map fun stx => ⟨stx⟩
-      if number.any (·.getNat != article.getNat) then
-        Macro.throwErrorAt row "declare article number changes at the article source"
+      if let some number := row[1].getArgs[0]? then
+        let some declared := article |
+          Macro.throwErrorAt row "relative descendant positions inherit the selected article"
+        unless (← articleIdValue ⟨number⟩) == (← articleIdValue declared) do
+          Macro.throwErrorAt row "declare article number changes at the article source"
       entries := entries.push (← lower ⟨row[2]⟩, ⟨row[3]⟩)
     sourceAddressWindows context entries prepared
 
@@ -859,7 +861,7 @@ private partial def lowerNormalizedRetainedLine (inlineModel : Bool) (defaults d
       let windows ← `(CnLaw.Edition.ArticleDefaults.windows $defaults)
       let addressAt ← articleParagraphAt address article (some (family, windows)) positionTerm prepared
       `(let $family := CnLaw.Edition.ArticleDefaults.family $defaults
-        RetainedNode.withAuthoredSource $tree $article $addressAt)
+        RetainedNode.withAuthoredSource $tree $(← optionalArticleIdTerm article) $addressAt)
     else pure tree
   | _ => Macro.throwErrorAt line "put the edition range on the changed word or phrase"
 
@@ -872,24 +874,25 @@ def lowerRetainedLine (inlineModel : Bool) (defaults domain : TSyntax `term)
   lowerNormalizedRetainedLine inlineModel defaults domain ⟨normalized⟩ retainedFields prepared
 
 declare_syntax_cat articleRootSource
-syntax num : articleRootSource
+syntax articleSourceNumber : articleRootSource
 syntax (name := articleRootSourceWindows) atomic(
-  num articleSourceWindow
-  (ppLine colGt &" source " num articleSourceWindow)+) : articleRootSource
+  articleSourceNumber articleSourceWindow
+  (ppLine colGt &" source " articleSourceNumber articleSourceWindow)+) : articleRootSource
 
 def rootArticleAt (source : TSyntax `articleRootSource) (family : TSyntax `ident)
     (windows : TSyntax `term) (prepared : Option Ident := none) : MacroM (TSyntax `term) := do
-  let first : TSyntax `num := ⟨source.raw[0]⟩
+  let first : TSyntax `articleSourceNumber := ⟨source.raw[0]⟩
+  let firstId ← articleIdTerm first
   if !source.raw.isOfKind `CnLaw.Syntax.articleRootSourceWindows then
     let reference ← match prepared with
       | some lookup => `(CnLaw.Edition.PreparedWindowLookup.referenceFor? $lookup)
       | none => `(CnLaw.Edition.Family.reference? $family)
     return ← `(fun edition => if ($reference edition).isSome then
-      some (CnLaw.ArticleId.ordinary $first) else none)
-  let mut entries := #[(← `(CnLaw.ArticleId.ordinary $first), ⟨source.raw[1]⟩)]
+      some $firstId else none)
+  let mut entries := #[(firstId, ⟨source.raw[1]⟩)]
   for row in source.raw[2].getArgs do
-    let number : TSyntax `num := ⟨row[1]⟩
-    entries := entries.push (← `(CnLaw.ArticleId.ordinary $number), ⟨row[2]⟩)
+    let number : TSyntax `articleSourceNumber := ⟨row[1]⟩
+    entries := entries.push (← articleIdTerm number, ⟨row[2]⟩)
   sourceAddressWindows (some (family, windows)) entries prepared
 
 syntax (name := formalizedArticleCmd) "formalized_article " ident

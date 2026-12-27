@@ -39,7 +39,7 @@ formalized_article article63
       | PUNCT "："
       | NOUN as offices
         -- AI 层级原文：名词短语｜（一）中华人民共和国主席、副主席；（二）国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长；（三）中央军事委员会主席和中央军事委员会其他组成人员；（四）最高人民法院院长；（五）最高人民检察院检察长。
-        | NOUN source 63 "1[1].1"  -- AI 层级原文：名词短语｜（一）中华人民共和国主席、副主席；
+        | NOUN source "1[1].1"  -- AI 层级原文：名词短语｜（一）中华人民共和国主席、副主席；
           | PUNCT "（一）"
           | NOUN  -- AI 层级原文：名词短语｜中华人民共和国主席、副主席
             | NOUN .adjunction .nmod
@@ -57,7 +57,7 @@ formalized_article article63
                   model vicePresidentOffice : ObjectId := ⟨"cn.office.vicePresident"⟩ =>
                     { explanation := "罢免权所列职位。" }
           | PUNCT "；"
-        | NOUN source 63 "1[1].2"
+        | NOUN source "1[1].2"
           -- AI 层级原文：名词短语｜（二）国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长；
           | PUNCT "（二）"
           | NOUN  -- AI 层级原文：名词短语｜国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长
@@ -95,7 +95,7 @@ formalized_article article63
                   model secretaryGeneralOffice : ObjectId := ⟨"cn.office.secretaryGeneral"⟩ =>
                     { explanation := "罢免权所列职位。" }
           | PUNCT "；"
-        | NOUN source 63 "1[1].3"  -- AI 层级原文：名词短语｜（三）中央军事委员会主席和中央军事委员会其他组成人员；
+        | NOUN source "1[1].3"  -- AI 层级原文：名词短语｜（三）中央军事委员会主席和中央军事委员会其他组成人员；
           | PUNCT "（三）"
           | NOUN  -- AI 层级原文：名词短语｜中央军事委员会主席和中央军事委员会其他组成人员
             | NOUN  -- AI 层级原文：名词短语｜中央军事委员会主席
@@ -116,7 +116,7 @@ formalized_article article63
                   model militaryMemberOffice : ObjectId := ⟨"cn.office.militaryMember"⟩ =>
                     { explanation := "罢免权所列职位。" }
           | PUNCT "；"
-        | NOUN retained_from .amended2018 source 63 "1[1].4"  -- AI 层级原文：名词短语｜（四）国家监察委员会主任；
+        | NOUN retained_from .amended2018 source "1[1].4"  -- AI 层级原文：名词短语｜（四）国家监察委员会主任；
           | PUNCT "（四）"
           | NOUN  -- AI 层级原文：名词短语｜国家监察委员会主任
             | NOUN .adjunction .nmod
@@ -127,9 +127,9 @@ formalized_article article63
                 model supervisionDirectorOffice : ObjectId := ⟨"cn.office.supervisionDirector"⟩ =>
                   { explanation := "罢免权所列职位。" }
           | PUNCT "；"
-        | NOUN source 63 "1[1].4" retained_from .enacted1982 through .amended2004
+        | NOUN source "1[1].4" retained_from .enacted1982 through .amended2004
           -- AI 层级原文：名词短语｜（四）最高人民法院院长；
-            source 63 "1[1].5" retained_from .amended2018
+            source "1[1].5" retained_from .amended2018
           | PUNCT "（四）" through .amended2004
           | PUNCT "（五）" retained_from .amended2018
           | NOUN  -- AI 层级原文：名词短语｜最高人民法院院长
@@ -141,9 +141,9 @@ formalized_article article63
                 model courtPresidentOffice : ObjectId := ⟨"cn.office.courtPresident"⟩ =>
                   { explanation := "罢免权所列职位。" }
           | PUNCT "；"
-        | NOUN source 63 "1[1].5" retained_from .enacted1982 through .amended2004
+        | NOUN source "1[1].5" retained_from .enacted1982 through .amended2004
           -- AI 层级原文：名词短语｜（五）最高人民检察院检察长。
-            source 63 "1[1].6" retained_from .amended2018
+            source "1[1].6" retained_from .amended2018
           | PUNCT "（五）" through .amended2004
           | PUNCT "（六）" retained_from .amended2018
           | NOUN  -- AI 层级原文：名词短语｜最高人民检察院检察长

@@ -43,7 +43,7 @@ formalized_article article89
       | PUNCT "："
       | VERB as items
         -- AI 层级原文：动词短语｜（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；（二）向全国人民代表大会或者全国人民代表大会常务委员会提出议案；（三）规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作；（四）统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分；（五）编制和执行国民经济和社会发展计划和国家预算；（六）领导和管理经济工作和城乡建设；（七）领导和管理教育、科学、文化、卫生、体育和计划生育工作；（八）领导和管理民政、公安、司法行政和监察等工作；（九）管理对外事务，同外国缔结条约和协定；（十）领导和管理国防建设事业；（十一）领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利；（十二）保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益；（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；（十五）批准省、自治区、直辖市的区域划分，批准自治州、县、自治县、市的建置和区域划分；（十六）决定省、自治区、直辖市的范围内部分地区的戒严；（十七）审定行政机构的编制，依照法律规定任免、培训、考核和奖惩行政人员；（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。
-        | VERB source 89 "1[1].1"
+        | VERB source "1[1].1"
           -- AI 层级原文：动词短语｜（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；
           | PUNCT "（一）"
           | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜根据宪法和法律
@@ -89,7 +89,7 @@ formalized_article article89
                   model orderBinding12 : ObjectId := ⟨"cn.qualifier.order"⟩ =>
                     { explanation := "此处限定本分句的命令。" }
           | PUNCT "；"
-        | VERB source 89 "1[1].2"
+        | VERB source "1[1].2"
           -- AI 层级原文：动词短语｜（二）向全国人民代表大会或者全国人民代表大会常务委员会提出议案；
           | PUNCT "（二）"
           | VERB  -- AI 层级原文：动词短语｜向全国人民代表大会或者全国人民代表大会常务委员会提出议案
@@ -109,7 +109,7 @@ formalized_article article89
                   model billBinding18 : ObjectId := ⟨"cn.qualifier.bill"⟩ =>
                     { explanation := "此处限定本分句的议案。" }
           | PUNCT "；"
-        | VERB source 89 "1[1].3"
+        | VERB source "1[1].3"
           -- AI 层级原文：动词短语｜（三）规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作；
           | PUNCT "（三）"
           | VERB  -- AI 层级原文：动词短语｜规定各部和各委员会的任务和职责
@@ -188,7 +188,7 @@ formalized_article article89
                   model administrativeWorkBinding43 : ObjectId := ⟨"cn.qualifier.administrativeWork"⟩ =>
                     { explanation := "此处限定本分句的行政工作。" }
           | PUNCT "；"
-        | VERB source 89 "1[1].4"
+        | VERB source "1[1].4"
           -- AI 层级原文：动词短语｜（四）统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分；
           | PUNCT "（四）"
           | VERB  -- AI 层级原文：动词短语｜统一领导全国地方各级国家行政机关的工作
@@ -255,7 +255,7 @@ formalized_article article89
                   model allocationBinding62 : ObjectId := ⟨"cn.qualifier.allocation"⟩ =>
                     { explanation := "此处限定本分句的划分。" }
           | PUNCT "；"
-        | VERB source 89 "1[1].5"  -- AI 层级原文：动词短语｜（五）编制和执行国民经济和社会发展计划和国家预算；
+        | VERB source "1[1].5"  -- AI 层级原文：动词短语｜（五）编制和执行国民经济和社会发展计划和国家预算；
           | PUNCT "（五）"
           | VERB  -- AI 层级原文：动词短语｜编制和执行国民经济和社会发展计划和国家预算
             | VERB  -- AI 层级原文：动词短语｜编制和执行
@@ -284,7 +284,7 @@ formalized_article article89
                   model stateBudgetBinding71 : ObjectId := ⟨"cn.qualifier.stateBudget"⟩ =>
                     { explanation := "此处限定本分句的国家预算。" }
           | PUNCT "；"
-        | VERB source 89 "1[1].6"  -- AI 层级原文：动词短语｜（六）领导和管理经济工作和城乡建设；
+        | VERB source "1[1].6"  -- AI 层级原文：动词短语｜（六）领导和管理经济工作和城乡建设；
           | PUNCT "（六）"
           | VERB  -- AI 层级原文：动词短语｜领导和管理经济工作和城乡建设
             | VERB  -- AI 层级原文：动词短语｜领导和管理
@@ -309,7 +309,7 @@ formalized_article article89
                     model ecologicalCivilizationBinding78 : ObjectId := ⟨"cn.qualifier.ecologicalCivilization"⟩ =>
                       { explanation := "此处限定本分句的生态文明建设。" }
           | PUNCT "；"
-        | VERB source 89 "1[1].7"
+        | VERB source "1[1].7"
           -- AI 层级原文：动词短语｜（七）领导和管理教育、科学、文化、卫生、体育和计划生育工作；
           | PUNCT "（七）"
           | VERB  -- AI 层级原文：动词短语｜领导和管理教育、科学、文化、卫生、体育和计划生育工作
@@ -350,7 +350,7 @@ formalized_article article89
                   model workBinding89 : ObjectId := ⟨"cn.qualifier.work"⟩ =>
                     { explanation := "此处限定本分句的工作。" }
           | PUNCT "；"
-        | VERB source 89 "1[1].8"  -- AI 层级原文：动词短语｜（八）领导和管理民政、公安、司法行政和监察等工作；
+        | VERB source "1[1].8"  -- AI 层级原文：动词短语｜（八）领导和管理民政、公安、司法行政和监察等工作；
           | PUNCT "（八）"
           | VERB  -- AI 层级原文：动词短语｜领导和管理民政、公安、司法行政和监察等工作
             | VERB  -- AI 层级原文：动词短语｜领导和管理
@@ -386,7 +386,7 @@ formalized_article article89
                   model workBinding99 : ObjectId := ⟨"cn.qualifier.work"⟩ =>
                     { explanation := "此处限定本分句的工作。" }
           | PUNCT "；"
-        | VERB source 89 "1[1].9"  -- AI 层级原文：动词短语｜（九）管理对外事务，同外国缔结条约和协定；
+        | VERB source "1[1].9"  -- AI 层级原文：动词短语｜（九）管理对外事务，同外国缔结条约和协定；
           | PUNCT "（九）"
           | VERB  -- AI 层级原文：动词短语｜管理对外事务
             | VERB "管理" =>
@@ -415,7 +415,7 @@ formalized_article article89
                   model agreementBinding107 : ObjectId := ⟨"cn.qualifier.agreement"⟩ =>
                     { explanation := "此处限定本分句的协定。" }
           | PUNCT "；"
-        | VERB source 89 "1[1].10"  -- AI 层级原文：动词短语｜（十）领导和管理国防建设事业；
+        | VERB source "1[1].10"  -- AI 层级原文：动词短语｜（十）领导和管理国防建设事业；
           | PUNCT "（十）"
           | VERB  -- AI 层级原文：动词短语｜领导和管理国防建设事业
             | VERB  -- AI 层级原文：动词短语｜领导和管理
@@ -431,7 +431,7 @@ formalized_article article89
                   model defenseDevelopmentBinding111 : ObjectId := ⟨"cn.qualifier.defenseDevelopment"⟩ =>
                     { explanation := "此处限定本分句的国防建设事业。" }
           | PUNCT "；"
-        | VERB source 89 "1[1].11"
+        | VERB source "1[1].11"
           -- AI 层级原文：动词短语｜（十一）领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利；
           | PUNCT "（十一）"
           | VERB  -- AI 层级原文：动词短语｜领导和管理民族事务
@@ -473,7 +473,7 @@ formalized_article article89
                     model autonomyRightsBinding123 : ObjectId := ⟨"cn.qualifier.autonomyRights"⟩ =>
                       { explanation := "此处限定本分句的自治权利。" }
           | PUNCT "；"
-        | VERB source 89 "1[1].12"
+        | VERB source "1[1].12"
           -- AI 层级原文：动词短语｜（十二）保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益；
           | PUNCT "（十二）"
           | VERB  -- AI 层级原文：动词短语｜保护华侨的正当的权利和利益
@@ -533,7 +533,7 @@ formalized_article article89
                     model interestBinding141 : ObjectId := ⟨"cn.qualifier.interest"⟩ =>
                       { explanation := "此处限定本分句的利益。" }
           | PUNCT "；"
-        | VERB source 89 "1[1].13"
+        | VERB source "1[1].13"
           -- AI 层级原文：动词短语｜（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；
           | PUNCT "（十三）"
           | VERB  -- AI 层级原文：动词短语｜改变或者撤销各部、各委员会发布的不适当的命令、指示和规章
@@ -579,7 +579,7 @@ formalized_article article89
                     model ruleBinding154 : ObjectId := ⟨"cn.qualifier.rule"⟩ =>
                       { explanation := "此处限定本分句的规章。" }
           | PUNCT "；"
-        | VERB source 89 "1[1].14"
+        | VERB source "1[1].14"
           -- AI 层级原文：动词短语｜（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；
           | PUNCT "（十四）"
           | VERB  -- AI 层级原文：动词短语｜改变或者撤销地方各级国家行政机关的不适当的决定和命令
@@ -617,7 +617,7 @@ formalized_article article89
                     model orderBinding165 : ObjectId := ⟨"cn.qualifier.order"⟩ =>
                       { explanation := "此处限定本分句的命令。" }
           | PUNCT "；"
-        | VERB source 89 "1[1].15"
+        | VERB source "1[1].15"
           -- AI 层级原文：动词短语｜（十五）批准省、自治区、直辖市的区域划分，批准自治州、县、自治县、市的建置和区域划分；
           | PUNCT "（十五）"
           | VERB  -- AI 层级原文：动词短语｜批准省、自治区、直辖市的区域划分
@@ -676,7 +676,7 @@ formalized_article article89
                     model territorialDivisionBinding180 : ObjectId := ⟨"cn.qualifier.territorialDivision"⟩ =>
                       { explanation := "此处限定本分句的区域划分。" }
           | PUNCT "；"
-        | VERB source 89 "1[1].16"  -- AI 层级原文：动词短语｜（十六）决定省、自治区、直辖市的范围内部分地区的戒严；
+        | VERB source "1[1].16"  -- AI 层级原文：动词短语｜（十六）决定省、自治区、直辖市的范围内部分地区的戒严；
           | PUNCT "（十六）"
           | VERB  -- AI 层级原文：动词短语｜决定省、自治区、直辖市的范围内部分地区的戒严
             | ADP .adjunction .advmod retained_from .amended2004  -- AI 层级原文：介词短语·修饰｜依照法律规定
@@ -746,7 +746,7 @@ formalized_article article89
                   model emergencyStatusBinding194 : ObjectId := ⟨"cn.qualifier.emergencyStatus"⟩ =>
                     { explanation := "此处限定本分句的紧急状态。" }
           | PUNCT "；"
-        | VERB source 89 "1[1].17"
+        | VERB source "1[1].17"
           -- AI 层级原文：动词短语｜（十七）审定行政机构的编制，依照法律规定任免、培训、考核和奖惩行政人员；
           | PUNCT "（十七）"
           | VERB  -- AI 层级原文：动词短语｜审定行政机构的编制
@@ -793,7 +793,7 @@ formalized_article article89
                   model administrativePersonnelBinding207 : ObjectId := ⟨"cn.qualifier.administrativePersonnel"⟩ =>
                     { explanation := "此处限定本分句的行政人员。" }
           | PUNCT "；"
-        | VERB source 89 "1[1].18"
+        | VERB source "1[1].18"
           -- AI 层级原文：动词短语｜（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。
           | PUNCT "（十八）"
           | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会授予的其他职权

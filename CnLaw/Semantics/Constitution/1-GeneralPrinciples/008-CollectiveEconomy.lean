@@ -857,6 +857,7 @@ private def ruralPrinting (e : Edition) : Nat :=
 -- The node itself is now a generated, edition-specific query entrance.
 #guard [Edition.enacted1982, .amended1988].all fun edition =>
   (ruralCooperatives.communeScope.queryAt edition).any fun query =>
+    query.reference.isNone &&
     (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
       selected.model.expected == ruralCooperatives.communeScope &&
       selected.model.reading.source == query.reading.source &&
@@ -864,6 +865,7 @@ private def ruralPrinting (e : Edition) : Nat :=
 #guard [Edition.amended1993, .amended1999, .amended2004, .amended2018].all fun edition =>
   (ruralCooperatives.communeScope.queryAt edition).isNone
 #guard (ruralCooperatives.historicContracting.queryAt .amended1993).any fun query =>
+  query.reference.isNone &&
   (query.evaluate SourceNodeCase.selected).toOption.any
     (fun selected => selected.model.expected == ruralCooperatives.historicContracting)
 #guard (ruralCooperatives.historicContracting.queryAt .enacted1982).isNone &&

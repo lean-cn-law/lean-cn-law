@@ -243,7 +243,7 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
           def $prepared := $domain))
         pure (some prepared)
       | none => pure none
-    let mut rootReader : Option (TSyntax `ident × TSyntax `num) := none
+    let mut rootReader : Option (TSyntax `ident × TSyntax `articleSourceNumber) := none
     if let some source := rootSource then
       let some (family, retainedWindows) := articleWindows
         | Macro.throwErrorAt source "article source requires a registered edition family"
@@ -328,10 +328,11 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
             Macro.throwErrorAt normalized "unexpected declared source structure"
           let sentence := Syntax.node normalized.raw.getHeadInfo `CnLaw.Syntax.articleSourceAtRoot
             (args.extract 0 4 ++ args.extract 6 9)
-          let number : TSyntax `num := ⟨args[4]!⟩
-          let paragraphAt ← articleParagraphAt ⟨args[5]!⟩ number articleWindows (prepared := articlePrepared)
+          let number : TSyntax `articleSourceNumber := ⟨args[4]!⟩
+          let identity ← articleIdTerm number
+          let paragraphAt ← articleParagraphAt ⟨args[5]!⟩ (some number) articleWindows (prepared := articlePrepared)
           let address ← `(fun edition => ($paragraphAt edition).map
-            (fun path => (CnLaw.ArticleId.ordinary $number, path)))
+            (fun path => ($identity, path)))
           pure (⟨sentence⟩, some address)
         else if inferred || normalized.raw.isOfKind `CnLaw.Syntax.articleInheritedSourceModel then do
           let some (articleAt, firstNumber) := rootReader
@@ -342,7 +343,7 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
             pure (args.extract 0 4 ++ #[emptyModel.raw] ++ args.extract 5 7)
           else pure (args.extract 0 4 ++ args.extract 5 8)
           let sentence := Syntax.node normalized.raw.getHeadInfo `CnLaw.Syntax.articleSourceAtRoot fields
-          let paragraphAt ← articleParagraphAt ⟨args[4]!⟩ firstNumber articleWindows (prepared := articlePrepared)
+          let paragraphAt ← articleParagraphAt ⟨args[4]!⟩ (some firstNumber) articleWindows (prepared := articlePrepared)
           let address ← `(fun edition => do
             let article ← ($articleAt edition)
             let path ← ($paragraphAt edition)
@@ -399,7 +400,7 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
           continue
       let (mapping, reading, evidence, editions, family, tree, declaredAddress, directChildren) ←
         match (⟨authoredItem.raw⟩ : TSyntax `loweredArticleSentence) with
-        | `(loweredArticleSentence| | S $mapping:ident source $edition:term $article:num $paragraph:articleSourceParagraph
+        | `(loweredArticleSentence| | S $mapping:ident source $edition:term $article:articleSourceNumber $paragraph:articleSourceParagraph
             $[$editionScope:articleEditionScope]? $children:articleIndentedLine*) => do
           let some family := retainedFamily |
             Macro.throwErrorAt authoredItem "a compact source requires the article's registered family"
@@ -431,18 +432,19 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
           let (number, path, declared) ← if inheritedFixed then do
             let some (articleAt, _) := rootReader
               | Macro.throwErrorAt paragraph "a relative sentence source needs an article source"
-            let paragraphAt ← articleParagraphAt paragraph article articleWindows (prepared := articlePrepared)
+            let paragraphAt ← articleParagraphAt paragraph (some article) articleWindows (prepared := articlePrepared)
             let addressAt ← `(fun edition => do
               let article ← ($articleAt edition)
               let path ← ($paragraphAt edition)
               return (article, path))
-            let number ← `(($articleAt $edition).getD (CnLaw.ArticleId.ordinary $article))
+            let identity ← articleIdTerm article
+            let number ← `(($articleAt $edition).getD $identity)
             pure (number, ← `(RetainedSource.baseParagraph $family $paragraphAt $edition), some addressAt)
           else if let `(articleSourceParagraph| $literal:str) := paragraph then
-            pure (← `(CnLaw.ArticleId.ordinary $article), ⟨literal.raw⟩, none)
+            pure (← articleIdTerm article, ⟨literal.raw⟩, none)
           else do
-            let paragraphAt ← articleParagraphAt paragraph article articleWindows (prepared := articlePrepared)
-            let number ← `(CnLaw.ArticleId.ordinary $article)
+            let paragraphAt ← articleParagraphAt paragraph (some article) articleWindows (prepared := articlePrepared)
+            let number ← articleIdTerm article
             let addressAt ← `(fun edition => ($paragraphAt edition).map (fun path => ($number, path)))
             pure (number, ← `(RetainedSource.baseParagraph $family $paragraphAt $edition), some addressAt)
           let evidence ← `(

@@ -19,6 +19,21 @@ import normverify_fast as nf  # noqa: E402
 
 
 class NormVerifyFastUnitTest(unittest.TestCase):
+    def test_unknown_candidate_bases_do_not_prune_item_or_source_rows(self):
+        from parsers import Article, ArticleId, Paragraph
+        source = {"law": "fixture", "edition": "2024-01-01"}
+        def row(number):
+            return Article(law_id="fixture", article_no=number, header_raw="fixture",
+                           paragraphs=[Paragraph(para_no=1, text="完整原文。", line_no=1)],
+                           source_file="fixture.md", line_no=1, open_texture=[])
+        articles = [row(66), row(ArticleId(121, dot="370a"))]
+        self.assertEqual(nf._articles_for_bases(articles, None), articles)
+        self.assertEqual(nf._articles_for_bases(articles, set()), [])
+        self.assertEqual(nf._articles_for_bases(articles, {"121.370a"}), articles[1:])
+        self.assertTrue(nf.complete_source_rows_for_articles(source, articles, None))
+        self.assertEqual(nf.complete_source_rows_for_articles(source, articles, set()), [])
+        self.assertIn("121.370a", nf._candidate_article_bases('source "121.370a" "a"', None))
+
     def test_normalize_module_name_and_reject_invalid(self):
         expected = "CnLaw.Semantics.CivilCommercial.Contracts.PropertyBinding"
         self.assertEqual(nf.normalize_module_name(expected, root=ROOT), expected)

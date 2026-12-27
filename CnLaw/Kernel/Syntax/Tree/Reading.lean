@@ -53,7 +53,7 @@ structure PhraseReview where
   syntaxRef : Option Lean.Name := none
   syntaxCandidates : List LocalSyntaxCandidate := []
   adjunctDistribution : AdjunctDistribution := .unresolved
-  sourceAddress : Option (Nat × CnLaw.LawSource.ArticlePosition) := none
+  sourceAddress : Option (Option CnLaw.ArticleId × CnLaw.LawSource.ArticlePosition) := none
   deriving Repr
 
 /-- AI: Source display annotations belong to constituents, not to a second

@@ -93,8 +93,8 @@ class ArticleId:
     def __post_init__(self) -> None:
         if self.base <= 0 or self.suffix < 0:
             raise ValueError("条号的基本号须为正数，后缀须为非负数")
-        if self.dot and (self.suffix or not re.fullmatch(r"[0-9]+", self.dot)):
-            raise ValueError("点号条文不能带增设后缀，点后须为数字")
+        if self.dot and (self.suffix or not re.fullmatch(r"[0-9]+[A-Za-z]*", self.dot)):
+            raise ValueError("点号条文不能带增设后缀，点后须由数字起始，可带字母子号")
 
     def __str__(self) -> str:
         if self.dot:
@@ -150,7 +150,7 @@ def article_label(number: ArticleNumber) -> str:
 
 
 NUMERAL = r"[零〇一二三四五六七八九十百千万两0-9]+"
-DOTTED = r"[1-9][0-9]*\.[0-9]+"
+DOTTED = r"[1-9][0-9]*\.[0-9]+[A-Za-z]*"
 ARTICLE_LABEL = rf"第(?:{DOTTED}条(?!之{NUMERAL})|{NUMERAL}条(?:之{NUMERAL})?)"
 ARTICLE_LABEL_RE = re.compile(rf"第(?:({NUMERAL})条(?:之({NUMERAL}))?|({DOTTED})条)")
 ARTICLE_RE = re.compile(rf"^(?P<label>{ARTICLE_LABEL})(?:\s+(?P<body>.*))?$")

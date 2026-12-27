@@ -164,17 +164,15 @@ private def declareFixedSourceNodeQueryAt (queryAtName selectedName nodeName : N
         def $queryAt := fun edition => do
           let some sentence := $selected edition | none
           let some citing := SourceQuery.fixedNodeIn? $query sentence | none
-          let some referredQuery := $referred edition | none
-          return citing.withReference referredQuery))
+          return ($referred edition).map (citing.withReference ·) |>.getD citing))
     else
       let referred := mkIdent (target.str "query")
       Lean.Elab.Command.elabCommand (← `(@[legal_auxiliary "AI: direct reference in the same selected source occurrence"]
         def $queryAt := fun edition => do
           let some sentence := $selected edition | none
           let some citing := SourceQuery.fixedNodeIn? $query sentence | none
-          if ($referred).reference.isSome then none else
-            let some referredQuery := SourceQuery.fixedNodeIn? $referred sentence | none
-            return citing.withReference referredQuery))
+          if ($referred).reference.isSome then return citing else
+            return (SourceQuery.fixedNodeIn? $referred sentence).map (citing.withReference ·) |>.getD citing))
   else
     Lean.Elab.Command.elabCommand (← `(@[legal_auxiliary "AI: typed source node in the selected printed edition"]
       def $queryAt := fun edition => ($selected edition).bind (SourceQuery.fixedNodeIn? $query)))
@@ -228,8 +226,7 @@ private def declareRetainedWordQueryAt (queryName selectedName nodeName : Name)
         let referred := mkIdent targetAt
         `(fun edition => do
           let some citing := ($body) edition | none
-          let some targetQuery := $referred edition | none
-          return citing.withReference targetQuery)
+          return ($referred edition).map (citing.withReference ·) |>.getD citing)
       else pure body
     else pure body
   else pure body

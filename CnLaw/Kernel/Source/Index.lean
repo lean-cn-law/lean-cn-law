@@ -151,7 +151,7 @@ def numbered (a : ArticleId) : ArticleId := a
 
 @[deprecated ArticleId.dotted (since := "2026-12-14")]
 abbrev dotted (part : Nat) (digits : String)
-    (valid : validArticleDigits digits = true := by decide) := ArticleId.dotted part digits valid
+    (valid : validDottedArticleLabel digits = true := by decide) := ArticleId.dotted part digits valid
 
 end ArticleKey
 

@@ -391,6 +391,10 @@ class NativeInventoryPayloadTests(unittest.TestCase):
             "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»",
             "CnLaw.Kernel.Normative.Effect",
         ]
+        # Regression shards run in an isolated tree, not the main build cache.
+        # The inventory helper deliberately does not compile its imported targets.
+        verify.run_cmd(verify.lean_cmd("lake build " + " ".join(shlex.quote(m) for m in modules)),
+                       display_output=False)
         with verify.inventory_request_file(modules) as req_literal:
             result = verify.run_native_inventory_query(
                 "run_cmd do\n"

@@ -94,15 +94,18 @@ def labelZh : OpenTextureTag → String
 
 end OpenTextureTag
 
-/-- 点号后的字符是印刷编号，不是小数值。保留所有零。 -/
-def validArticleDigits (digits : String) : Bool :=
-  !digits.isEmpty && digits.toList.all Char.isDigit
+/-- A printed dotted segment begins with an ASCII digit. Its suffix is kept
+verbatim, including leading zeroes and optional alphabetic subdivision. -/
+def validDottedArticleLabel (label : String) : Bool :=
+  let chars := label.toList
+  let digits := chars.takeWhile Char.isDigit
+  !digits.isEmpty && (chars.drop digits.length).all Char.isAlpha
 
 /-- 正式条号的互斥形态。普通条号没有增设号，点号也不是增设号。 -/
 inductive ArticleExtension where
   | plain
   | inserted (number : Nat) (positive : 0 < number)
-  | dotted (digits : String) (valid : validArticleDigits digits = true)
+  | dotted (digits : String) (valid : validDottedArticleLabel digits = true)
   deriving DecidableEq, Repr, Inhabited
 
 namespace ArticleExtension
@@ -135,7 +138,7 @@ def body : ArticleId := ordinary 0
 def inserted (n suffix : Nat) (positive : 0 < suffix := by decide) : ArticleId :=
   ⟨n, .inserted suffix positive⟩
 
-def dotted (part : Nat) (digits : String) (valid : validArticleDigits digits = true := by decide) :
+def dotted (part : Nat) (digits : String) (valid : validDottedArticleLabel digits = true := by decide) :
     ArticleId := ⟨part, .dotted digits valid⟩
 
 instance (n : Nat) : OfNat ArticleId n := ⟨ordinary n⟩
@@ -146,6 +149,32 @@ def numberedParts? (a : ArticleId) : Option (Nat × Nat) :=
   | .plain => some (a.base, 0)
   | .inserted n _ => some (a.base, n)
   | .dotted .. => none
+
+private def canonicalArticleNat? (label : String) : Option Nat := do
+  let n ← label.toNat?
+  guard (toString n == label)
+  return n
+
+/-- Parse the canonical typed identity key, not a decimal number or a
+language-specific printed heading. -/
+def parseKey? (key : String) : Option ArticleId := do
+  match key.splitOn "." with
+  | [base, suffix] =>
+    let n ← canonicalArticleNat? base
+    guard (n != 0)
+    if h : validDottedArticleLabel suffix = true then
+      return ArticleId.dotted n suffix h
+    else none
+  | [plain] =>
+    match plain.splitOn "_" with
+    | [base] => return ArticleId.ordinary (← canonicalArticleNat? base)
+    | [base, suffix] =>
+      let n ← canonicalArticleNat? base
+      let s ← canonicalArticleNat? suffix
+      guard (n != 0)
+      if h : 0 < s then return ArticleId.inserted n s h else none
+    | _ => none
+  | _ => none
 
 /-- 兼容旧外部键的显示，不用于比较或推定正文顺序。 -/
 def key (a : ArticleId) : String :=

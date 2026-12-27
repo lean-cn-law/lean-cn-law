@@ -81,7 +81,7 @@ private def structureScale (count : Nat) : IO Unit := do
       (some (count / 2 - 1)) (RetainedNode.fixed (ClauseTree.writtenToken .NOUN "乙"))
     let second := RetainedNode.within domain (some (count / 2))
       none (RetainedNode.fixed (ClauseTree.writtenToken .NOUN "丙"))
-    let plan := (RetainedNode.phrase .sentence "synthetic" [fixed, first, second]).withAuthoredSource 1
+    let plan := (RetainedNode.phrase .sentence "synthetic" [fixed, first, second]).withAuthoredSource (some 1)
       (fun edition => some (.sentence "1" 1 [if edition < 3 * count / 4 then 1 else 2]))
     let built ← IO.monoMsNow
     let selected := (plan (count / 2)).join

@@ -4,7 +4,7 @@ import CnLaw.Kernel.Temporal.Edition.Ordinals
 namespace CnLaw.Syntax
 open CnLaw.LegalModel
 
-def ClauseTree.withAuthoredSource (tree : ClauseTree Component) (article : Nat)
+def ClauseTree.withAuthoredSource (tree : ClauseTree Component) (article : Option CnLaw.ArticleId)
     (address : CnLaw.LawSource.ArticlePosition) : ClauseTree Component :=
   ClauseTree.annotate (fun c =>
     let note := c.note.getD { description := "" }
@@ -68,7 +68,7 @@ inductive RetainedNode (Edition : Type) (Component : Type u) where
       (build : List (ClauseTree Component) → ClauseTree Component)
   | labelled (domain : CnLaw.Edition.RetainedEditionDomain Edition)
       (rows : List RetainedPhraseLabelWindow) (child : RetainedNode Edition Component)
-  | sourced (child : RetainedNode Edition Component) (article : Nat)
+  | sourced (child : RetainedNode Edition Component) (article : Option CnLaw.ArticleId)
       (addressAt : Edition → Option CnLaw.LawSource.ArticlePosition)
 
 /-- Exact choices of a selected structure, encoded in preorder. Arity markers
@@ -80,7 +80,7 @@ inductive RetainedShapeMark where
   | label (ordinal : Nat)
   | assembled (arity : Nat)
   | absent
-  | sourced (article : Nat) (address : CnLaw.LawSource.ArticlePosition)
+  | sourced (article : Option CnLaw.ArticleId) (address : CnLaw.LawSource.ArticlePosition)
   deriving DecidableEq
 
 abbrev RetainedShape := List RetainedShapeMark
@@ -326,7 +326,7 @@ def RetainedNode.withLabels (node : RetainedNode Edition Component)
     (rows : List RetainedPhraseLabelWindow) : RetainedNode Edition Component :=
   .labelled domain rows node
 
-def RetainedNode.withAuthoredSource (node : RetainedNode Edition Component) (article : Nat)
+def RetainedNode.withAuthoredSource (node : RetainedNode Edition Component) (article : Option CnLaw.ArticleId)
     (addressAt : Edition → Option CnLaw.LawSource.ArticlePosition) : RetainedNode Edition Component :=
   .sourced node article addressAt
 /-- AI: Check reference endpoints and segmented exports after selecting each retained tree, but

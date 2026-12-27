@@ -56,7 +56,7 @@ PART_MOD_RE = re.compile(r"^CnLawNational\.[SN]\.[A-Za-z0-9_.]+\.Part\d{3}$")
 LEGAL_ORG_OWNER_RE = re.compile(r"\blegal_organization(?:_distinction)?\b")
 LEGAL_EDITION_OWNER_RE = re.compile(r"\blegal_edition_family\b")
 INT_LITERAL_RE = re.compile(r"\b([1-9][0-9]*)\b")
-DOTTED_LITERAL_RE = re.compile(r"\b([1-9][0-9]*\.[0-9]+)\b")
+DOTTED_LITERAL_RE = re.compile(r"\b([1-9][0-9]*\.[0-9]+[A-Za-z]*)\b")
 VALIDITY_SYMBOL_RE = re.compile(
     r"\b(?:ValidityEvents|EditionHistory)\.([A-Za-z_][A-Za-z0-9_']*)\b"
 )
@@ -780,6 +780,13 @@ def verified_complete_articles(
     return parsed
 
 
+def _articles_for_bases(articles: list[Article], candidate_bases: set[int | str] | None) -> list[Article]:
+    """Unknown coverage is unpruned; an explicit empty set selects no articles."""
+    if candidate_bases is None:
+        return articles
+    return [article for article in articles if _article_base_tag(article.article_no) in candidate_bases]
+
+
 def complete_source_rows_for_articles(
     source: dict,
     articles: list[Article],
@@ -788,9 +795,7 @@ def complete_source_rows_for_articles(
     """Render Lean `CompleteSourceEvidence` tuples, optionally scoped to candidate article numbers."""
     q = lambda x: json.dumps(x, ensure_ascii=False)
     result: list[str] = []
-    for article in articles:
-        if candidate_bases is not None and _article_base_tag(article.article_no) not in candidate_bases:
-            continue
+    for article in _articles_for_bases(articles, candidate_bases):
         article_id = "ArticleId.body" if article.article_no == 0 else lean_article_id(article.article_no)
         paragraphs = "[" + ", ".join(q(str(p.para_no)) for p in article.paragraphs) + "]"
         children = json.dumps(child_paths(article))
@@ -2133,8 +2138,7 @@ def run_fast_verification(
             if src.get("_autodiscovered"):
                 continue
             raise
-        item_articles = [article for article in parsed_arts
-                         if _article_base_tag(article.article_no) in scope["candidate_article_bases"]]
+        item_articles = _articles_for_bases(parsed_arts, scope["candidate_article_bases"])
         src = {**src, "_item_sources": build_norm_verify.render_item_sources(src, item_articles)}
         verified_selected_sources.append(src)
         identity = (src["law"], src["edition"])

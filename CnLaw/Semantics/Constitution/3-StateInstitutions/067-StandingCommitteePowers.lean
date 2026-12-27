@@ -40,7 +40,7 @@ formalized_article article67
       | PUNCT "："
       | VERB as items
         -- AI 层级原文：动词短语｜（一）解释宪法，监督宪法的实施；（二）制定和修改除应当由全国人民代表大会制定的法律以外的其他法律；（三）在全国人民代表大会闭会期间，对全国人民代表大会制定的法律进行部分补充和修改，但是不得同该法律的基本原则相抵触；（四）解释法律；（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；（六）监督国务院、中央军事委员会、最高人民法院和最高人民检察院的工作；（七）撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令；（八）撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议；（九）在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选；（十）在全国人民代表大会闭会期间，根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；（十一）根据最高人民法院院长的提请，任免最高人民法院副院长、审判员、审判委员会委员和军事法院院长；（十二）根据最高人民检察院检察长的提请，任免最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长，并且批准省、自治区、直辖市的人民检察院检察长的任免；（十三）决定驻外全权代表的任免；（十四）决定同外国缔结的条约和重要协定的批准和废除；（十五）规定军人和外交人员的衔级制度和其他专门衔级制度；（十六）规定和决定授予国家的勋章和荣誉称号；（十七）决定特赦；（十八）在全国人民代表大会闭会期间，如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况，决定战争状态的宣布；（十九）决定全国总动员或者局部动员；（二十）决定全国或者个别省、自治区、直辖市的戒严；（二十一）全国人民代表大会授予的其他职权。
-        | VERB source 67 "1[1].1"  -- AI 层级原文：动词短语｜（一）解释宪法，监督宪法的实施；
+        | VERB source "1[1].1"  -- AI 层级原文：动词短语｜（一）解释宪法，监督宪法的实施；
           | PUNCT "（一）"
           | VERB  -- AI 层级原文：动词短语｜解释宪法
             | VERB "解释" =>
@@ -65,7 +65,7 @@ formalized_article article67
                   model implementation : ObjectId := ⟨"cn.constitution.art67.implementation"⟩ =>
                     { explanation := "监督对象是宪法的实施。" }
           | PUNCT "；"
-        | VERB source 67 "1[1].2"
+        | VERB source "1[1].2"
           -- AI 层级原文：动词短语｜（二）制定和修改除应当由全国人民代表大会制定的法律以外的其他法律；
           | PUNCT "（二）"
           | VERB  -- AI 层级原文：动词短语｜制定和修改除应当由全国人民代表大会制定的法律以外的其他法律
@@ -113,7 +113,7 @@ formalized_article article67
                   use_term constitutionalSupremacy.nationalLawTerm as nationalLaw2_2 =>
                     { explanation := "此处引用法律，保留本项对范围的限定。" }
           | PUNCT "；"
-        | VERB source 67 "1[1].3"
+        | VERB source "1[1].3"
           -- AI 层级原文：动词短语｜（三）在全国人民代表大会闭会期间，对全国人民代表大会制定的法律进行部分补充和修改，但是不得同该法律的基本原则相抵触；
           | PUNCT "（三）"
           | VERB
@@ -194,7 +194,7 @@ formalized_article article67
                   model conflictWithBasicPrinciplesBinding : ObjectId := ⟨"cn.qualifier.conflictWithBasicPrinciples"⟩ =>
                     { explanation := "抵触该法基本原则的补充或修改被排除。" }
           | PUNCT "；"
-        | VERB source 67 "1[1].4"  -- AI 层级原文：动词短语｜（四）解释法律；
+        | VERB source "1[1].4"  -- AI 层级原文：动词短语｜（四）解释法律；
           | PUNCT "（四）"
           | VERB  -- AI 层级原文：动词短语｜解释法律
             | VERB "解释" =>
@@ -204,7 +204,7 @@ formalized_article article67
                 use_term constitutionalSupremacy.nationalLawTerm as interpretedStatute =>
                   { explanation := "此处引用法律，保留本项对范围的限定。" }
           | PUNCT "；"
-        | VERB source 67 "1[1].5"
+        | VERB source "1[1].5"
           -- AI 层级原文：动词短语｜（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；
           | PUNCT "（五）"
           | VERB
@@ -280,7 +280,7 @@ formalized_article article67
                   model adjustmentProposalBinding : ObjectId := ⟨"cn.qualifier.adjustmentProposal"⟩ =>
                     { explanation := "审查批准的直接对象是调整方案，不是原计划或整份预算。" }
           | PUNCT "；"
-        | VERB source 67 "1[1].6"
+        | VERB source "1[1].6"
           -- AI 层级原文：动词短语｜（六）监督国务院、中央军事委员会、最高人民法院和最高人民检察院的工作；
           | PUNCT "（六）"
           | VERB  -- AI 层级原文：动词短语｜监督国务院、中央军事委员会、最高人民法院和最高人民检察院的工作
@@ -316,7 +316,7 @@ formalized_article article67
                   model institutionalWorkBinding : ObjectId := ⟨"cn.qualifier.institutionalWork"⟩ =>
                     { explanation := "监督对象是明列机关的工作。" }
           | PUNCT "；"
-        | VERB source 67 "1[1].7"
+        | VERB source "1[1].7"
           -- AI 层级原文：动词短语｜（七）撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令；
           | PUNCT "（七）"
           | VERB  -- AI 层级原文：动词短语｜撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令
@@ -368,7 +368,7 @@ formalized_article article67
                     model stateCouncilOrderBinding : ObjectId := ⟨"cn.qualifier.stateCouncilOrder"⟩ =>
                       { explanation := "国务院所制定的命令。" }
           | PUNCT "；"
-        | VERB source 67 "1[1].8"
+        | VERB source "1[1].8"
           -- AI 层级原文：动词短语｜（八）撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议；
           | PUNCT "（八）"
           | VERB
@@ -436,7 +436,7 @@ formalized_article article67
                     model localResolutionBinding : ObjectId := ⟨"cn.qualifier.localResolution"⟩ =>
                       { explanation := "第二类撤销对象为决议。" }
           | PUNCT "；"
-        | VERB source 67 "1[1].9"
+        | VERB source "1[1].9"
           -- AI 层级原文：动词短语｜（九）在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选；
           | PUNCT "（九）"
           | VERB
@@ -497,7 +497,7 @@ formalized_article article67
                   model personToBeChosenBinding : ObjectId := ⟨"cn.qualifier.personToBeChosen"⟩ =>
                     { explanation := "只决定所列职位的人选。" }
           | PUNCT "；"
-        | VERB source 67 "1[1].10"
+        | VERB source "1[1].10"
           -- AI 层级原文：动词短语｜（十）在全国人民代表大会闭会期间，根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；
           | PUNCT "（十）"
           | VERB
@@ -552,7 +552,7 @@ formalized_article article67
                   model personToBeChosen2Binding : ObjectId := ⟨"cn.qualifier.personToBeChosen"⟩ =>
                     { explanation := "只决定军委其他组成人员的人选。" }
           | PUNCT "；"
-        | VERB retained_from .amended2018 source 67 "1[1].11"
+        | VERB retained_from .amended2018 source "1[1].11"
           -- AI 层级原文：动词短语｜（十一）根据国家监察委员会主任的提请，任免国家监察委员会副主任、委员；
 
           | PUNCT "（十一）"
@@ -593,9 +593,9 @@ formalized_article article67
                     model supervisionMemberBinding : ObjectId := ⟨"cn.qualifier.supervisionMember"⟩ =>
                       { explanation := "国家监察委员会的委员。" }
           | PUNCT "；"
-        | VERB source 67 "1[1].11" retained_from .enacted1982 through .amended2004
+        | VERB source "1[1].11" retained_from .enacted1982 through .amended2004
           -- AI 层级原文：动词短语｜（十一）根据最高人民法院院长的提请，任免最高人民法院副院长、审判员、审判委员会委员和军事法院院长；
-            source 67 "1[1].12" retained_from .amended2018
+            source "1[1].12" retained_from .amended2018
           | PUNCT "（十一）" through .amended2004
           | PUNCT "（十二）" retained_from .amended2018
           | VERB
@@ -651,9 +651,9 @@ formalized_article article67
                     model militaryCourtPresidentBinding : ObjectId := ⟨"cn.qualifier.militaryCourtPresident"⟩ =>
                       { explanation := "军事法院院长。" }
           | PUNCT "；"
-        | VERB source 67 "1[1].12" retained_from .enacted1982 through .amended2004
+        | VERB source "1[1].12" retained_from .enacted1982 through .amended2004
           -- AI 层级原文：动词短语｜（十二）根据最高人民检察院检察长的提请，任免最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长，并且批准省、自治区、直辖市的人民检察院检察长的任免；
-            source 67 "1[1].13" retained_from .amended2018
+            source "1[1].13" retained_from .amended2018
           | PUNCT "（十二）" through .amended2004
           | PUNCT "（十三）" retained_from .amended2018
           | VERB
@@ -745,9 +745,9 @@ formalized_article article67
                   model underlyingProvincialAppointment : ObjectId := ⟨"cn.constitution.art67.underlyingProvincialAppointment"⟩ =>
                     { explanation := "本次被批准的省级检察长任免事项；不得以别案、别职或中央直接任免代入。" }
           | PUNCT "；"
-        | VERB source 67 "1[1].13" retained_from .enacted1982 through .amended2004
+        | VERB source "1[1].13" retained_from .enacted1982 through .amended2004
           -- AI 层级原文：动词短语｜（十三）决定驻外全权代表的任免；
-            source 67 "1[1].14" retained_from .amended2018
+            source "1[1].14" retained_from .amended2018
           | PUNCT "（十三）" through .amended2004
           | PUNCT "（十四）" retained_from .amended2018
           | VERB  -- AI 层级原文：动词短语｜决定驻外全权代表的任免
@@ -765,9 +765,9 @@ formalized_article article67
                   model underlyingAppointmentAndRemovalBinding : ObjectId := ⟨"cn.qualifier.underlyingAppointmentAndRemoval"⟩ =>
                     { explanation := "作为决定对象的任免。" }
           | PUNCT "；"
-        | VERB source 67 "1[1].14" retained_from .enacted1982 through .amended2004
+        | VERB source "1[1].14" retained_from .enacted1982 through .amended2004
           -- AI 层级原文：动词短语｜（十四）决定同外国缔结的条约和重要协定的批准和废除；
-            source 67 "1[1].15" retained_from .amended2018
+            source "1[1].15" retained_from .amended2018
           | PUNCT "（十四）" through .amended2004
           | PUNCT "（十五）" retained_from .amended2018
           | VERB  -- AI 层级原文：动词短语｜决定同外国缔结的条约和重要协定的批准和废除
@@ -817,9 +817,9 @@ formalized_article article67
                     model abrogationOfAgreementBinding : ObjectId := ⟨"cn.qualifier.abrogationOfAgreement"⟩ =>
                       { explanation := "决定事项之一是废除。" }
           | PUNCT "；"
-        | VERB source 67 "1[1].15" retained_from .enacted1982 through .amended2004
+        | VERB source "1[1].15" retained_from .enacted1982 through .amended2004
           -- AI 层级原文：动词短语｜（十五）规定军人和外交人员的衔级制度和其他专门衔级制度；
-            source 67 "1[1].16" retained_from .amended2018
+            source "1[1].16" retained_from .amended2018
           | PUNCT "（十五）" through .amended2004
           | PUNCT "（十六）" retained_from .amended2018
           | VERB  -- AI 层级原文：动词短语｜规定军人和外交人员的衔级制度和其他专门衔级制度
@@ -854,9 +854,9 @@ formalized_article article67
                     model specialRankSystem2Binding : ObjectId := ⟨"cn.qualifier.specialRankSystem"⟩ =>
                       { explanation := "保留其他专门衔级制度。" }
           | PUNCT "；"
-        | VERB source 67 "1[1].16" retained_from .enacted1982 through .amended2004
+        | VERB source "1[1].16" retained_from .enacted1982 through .amended2004
           -- AI 层级原文：动词短语｜（十六）规定和决定授予国家的勋章和荣誉称号；
-            source 67 "1[1].17" retained_from .amended2018
+            source "1[1].17" retained_from .amended2018
           | PUNCT "（十六）" through .amended2004
           | PUNCT "（十七）" retained_from .amended2018
           | VERB  -- AI 层级原文：动词短语｜规定和决定授予国家的勋章和荣誉称号
@@ -891,9 +891,9 @@ formalized_article article67
                       model honoraryTitleBinding : ObjectId := ⟨"cn.qualifier.honoraryTitle"⟩ =>
                         { explanation := "授予对象之一。" }
           | PUNCT "；"
-        | VERB source 67 "1[1].17" retained_from .enacted1982 through .amended2004
+        | VERB source "1[1].17" retained_from .enacted1982 through .amended2004
           -- AI 层级原文：动词短语｜（十七）决定特赦；
-            source 67 "1[1].18" retained_from .amended2018
+            source "1[1].18" retained_from .amended2018
           | PUNCT "（十七）" through .amended2004
           | PUNCT "（十八）" retained_from .amended2018
           | VERB  -- AI 层级原文：动词短语｜决定特赦
@@ -904,9 +904,9 @@ formalized_article article67
                 model specialPardonBinding : ObjectId := ⟨"cn.qualifier.specialPardon"⟩ =>
                   { explanation := "该项明列决定特赦。" }
           | PUNCT "；"
-        | VERB source 67 "1[1].18" retained_from .enacted1982 through .amended2004
+        | VERB source "1[1].18" retained_from .enacted1982 through .amended2004
           -- AI 层级原文：动词短语｜（十八）在全国人民代表大会闭会期间，如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况，决定战争状态的宣布；
-            source 67 "1[1].19" retained_from .amended2018
+            source "1[1].19" retained_from .amended2018
           | PUNCT "（十八）" through .amended2004
           | PUNCT "（十九）" retained_from .amended2018
           | VERB
@@ -994,9 +994,9 @@ formalized_article article67
                   model declarationOfStateOfWarBinding : ObjectId := ⟨"cn.qualifier.declarationOfStateOfWar"⟩ =>
                     { explanation := "宣布本身和决定权限是不同事实。" }
           | PUNCT "；"
-        | VERB source 67 "1[1].19" retained_from .enacted1982 through .amended2004
+        | VERB source "1[1].19" retained_from .enacted1982 through .amended2004
           -- AI 层级原文：动词短语｜（十九）决定全国总动员或者局部动员；
-            source 67 "1[1].20" retained_from .amended2018
+            source "1[1].20" retained_from .amended2018
           | PUNCT "（十九）" through .amended2004
           | PUNCT "（二十）" retained_from .amended2018
           | VERB  -- AI 层级原文：动词短语｜决定全国总动员或者局部动员
@@ -1018,9 +1018,9 @@ formalized_article article67
                     model partialMobilization2Binding : ObjectId := ⟨"cn.qualifier.partialMobilization"⟩ =>
                       { explanation := "该分支以局部动员为对象。" }
           | PUNCT "；"
-        | VERB source 67 "1[1].20" retained_from .enacted1982 through .amended2004
+        | VERB source "1[1].20" retained_from .enacted1982 through .amended2004
           -- AI 层级原文：动词短语｜（二十）决定全国或者个别省、自治区、直辖市的戒严；
-            source 67 "1[1].21" retained_from .amended2018
+            source "1[1].21" retained_from .amended2018
           | PUNCT "（二十）" through .amended2004
           | PUNCT "（二十一）" retained_from .amended2018
           | VERB  -- AI 层级原文：动词短语｜决定全国或者个别省、自治区、直辖市的戒严
@@ -1089,9 +1089,9 @@ formalized_article article67
                     model emergencyStatusBinding : ObjectId := ⟨"cn.qualifier.emergencyStatus"⟩ =>
                       { explanation := "2004 年起采用的法定状态。" }
           | PUNCT "；"
-        | VERB source 67 "1[1].21" retained_from .enacted1982 through .amended2004
+        | VERB source "1[1].21" retained_from .enacted1982 through .amended2004
           -- AI 层级原文：动词短语｜（二十一）全国人民代表大会授予的其他职权。
-            source 67 "1[1].22" retained_from .amended2018
+            source "1[1].22" retained_from .amended2018
           | PUNCT "（二十一）" through .amended2004
           | PUNCT "（二十二）" retained_from .amended2018
           | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会授予的其他职权
@@ -1332,7 +1332,7 @@ private def numberedNodes (tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding)
     List (Nat × String) :=
   tree.subtrees.filterMap fun node =>
     match node.value.cat.note.bind (·.sourceAddress) with
-    | some (67, .sentence "1" 1 [n]) => some (n, String.join (material node))
+    | some (none, .sentence "1" 1 [n]) => some (n, String.join (material node))
     | _ => none
 
 #guard editions.all fun edition =>

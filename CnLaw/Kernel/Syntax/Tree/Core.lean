@@ -1006,7 +1006,7 @@ structure SelectedNode (Value : Type u) where
   binding : Option Value := none
   isModifier : Bool := false
   adjunctDistribution : AdjunctDistribution := .unresolved
-  sourceAddress : Option (Nat × CnLaw.LawSource.ArticlePosition) := none
+  sourceAddress : Option (Option CnLaw.ArticleId × CnLaw.LawSource.ArticlePosition) := none
   isPunctuation : Bool := false
   isCoordinator : Bool := false
 
@@ -1027,11 +1027,11 @@ class NumberedSentence (Context Operand : Type) (Value : outParam Type) where
 numbering token, determine the direct numbered items of a constituent. Both
 retained typed projections and direct source-frame readers use this check. -/
 private def numberedChildren? {Label : Type u} (parent : RoseTree Label)
-    (address : Label → Option (Nat × CnLaw.LawSource.ArticlePosition))
+    (address : Label → Option (Option CnLaw.ArticleId × CnLaw.LawSource.ArticlePosition))
     (display : Label → Option String) : Option (List (String × RoseTree Label)) :=
   if parent.children.length ≤ 1 then none else do
     let item (node : RoseTree Label) :
-        Option ((Nat × String × Nat × List Nat) × Nat × String × RoseTree Label) := do
+        Option ((Option CnLaw.ArticleId × String × Nat × List Nat) × Nat × String × RoseTree Label) := do
       let some (article, .sentence paragraph sentence path) := address node.value | none
       let some number := path.getLast? | none
       let label := match node.children.head? with
@@ -1040,7 +1040,13 @@ private def numberedChildren? {Label : Type u} (parent : RoseTree Label)
       return ((article, paragraph, sentence, path.dropLast), number, label, node)
     let items ← parent.children.mapM item
     let some (owner, _, _, _) := items.head? | none
-    if items.all (fun (actual, _, _, _) => actual == owner) &&
+    -- A relative address inherits the selected article. It does not
+    -- conflict with an explicit identity for another child of the same
+    -- source parent. Conflicting explicit identities cannot form a group;
+    -- the selected root is checked when resolving the printed source.
+    let explicitArticles := items.filterMap (fun (actual, _, _, _) => actual.1)
+    if items.all (fun (actual, _, _, _) => actual.2 == owner.2) &&
+        explicitArticles.eraseDups.length ≤ 1 &&
         (items.map (fun (_, number, _, _) => number) == List.range' 1 items.length) then
       return items.map (fun (_, _, label, node) => (label, node))
     else none

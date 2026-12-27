@@ -39,18 +39,23 @@ syntax (name := articleAncestorRelationLeaf) "|" ident str "[" "-" num "]"
 syntax (name := articleWrittenFieldsLeaf) "|" ident str ("." ident)?
   colGt "," term:max : articleIndentedLine
 syntax "|" ident "⟨" term "⟩" : articleIndentedLine
-declare_syntax_cat articleSourceWindow
+declare_syntax_cat articleSourceNumber
+syntax num : articleSourceNumber
+syntax str : articleSourceNumber
+
+declare_syntax_cat articleSourceWindow (behavior := both)
 syntax &" retained_from " term:max (&" through " term:max)? : articleSourceWindow
 
 declare_syntax_cat articleSourceParagraph
 syntax str : articleSourceParagraph
 syntax (name := articleSourceParagraphWindows) atomic(
   str articleSourceWindow
-  (ppLine colGt &" source " (num)? str articleSourceWindow)+) : articleSourceParagraph
+  (ppLine colGt &" source " (atomic(articleSourceNumber lookahead(str)))? str articleSourceWindow)+) : articleSourceParagraph
 
 -- Contextual keywords here leave ordinary Lean identifiers available.
 declare_syntax_cat articlePhraseExport (behavior := both)
-syntax (name := articlePhraseSource) &"source " num articleSourceParagraph : articlePhraseExport
+syntax (name := articlePhraseSource) &"source " atomic(articleSourceNumber lookahead(str)) articleSourceParagraph : articlePhraseExport
+syntax (name := articleRelativePhraseSource) &"source " articleSourceParagraph : articlePhraseExport
 syntax &"condition" (ppSpace ident)? : articlePhraseExport
 syntax (name := articleRetainedPhraseCategory) &"category " ident ("." ident)* articleNodeWindow : articlePhraseExport
 syntax &"as " ident (" : " term:max)? : articlePhraseExport
@@ -122,6 +127,22 @@ private def lowerPhraseTags (tag : TSyntax `ident) (marks : Array (TSyntax `iden
     Macro.throwErrorAt tag "expected at most one attachment and one dependency"
   lowerDependency (← lowerNativePhrase tag kinds[0]? children) relations[0]?
 
+def articleIdValue (source : TSyntax `articleSourceNumber) : MacroM CnLaw.ArticleId := do
+  match source with
+  | `(articleSourceNumber| $number:num) => return .ordinary number.getNat
+  | `(articleSourceNumber| $label:str) =>
+      let some article := CnLaw.ArticleId.parseKey? label.getString |
+        Macro.throwErrorAt label "invalid printed article identity"
+      return article
+  | _ => Macro.throwErrorAt source "expected an article identity"
+
+def articleIdTerm (source : TSyntax `articleSourceNumber) : MacroM (TSyntax `term) := do
+  let article ← articleIdValue source
+  match article.extension with
+  | .plain => `(CnLaw.ArticleId.ordinary $(quote article.base))
+  | .inserted suffix _ => `(CnLaw.ArticleId.inserted $(quote article.base) $(quote suffix))
+  | .dotted label _ => `(CnLaw.ArticleId.dotted $(quote article.base) $(quote label))
+
 def positionTerm (spelling : TSyntax `str) : MacroM (TSyntax `term) := do
   match CnLaw.LawSource.ArticlePosition.parse? spelling.getString with
   | some .article => `(CnLaw.LawSource.ArticlePosition.article)
@@ -130,12 +151,23 @@ def positionTerm (spelling : TSyntax `str) : MacroM (TSyntax `term) := do
     `(CnLaw.LawSource.ArticlePosition.sentence $(quote label) $(quote ordinal) $(quote nodes))
   | none => Macro.throwErrorAt spelling "invalid structural source address"
 
+def optionalArticleIdTerm (source : Option (TSyntax `articleSourceNumber)) :
+    MacroM (TSyntax `term) := do
+  match source with
+  | none => `((none : Option CnLaw.ArticleId))
+  | some number =>
+    let identity ← articleIdTerm number
+    `(some $identity)
+
 def phraseSource? (spec : TSyntax `articlePhraseExport) :
-    Option (TSyntax `num × TSyntax `articleSourceParagraph) :=
-  match spec with
-  | `(articlePhraseExport| source $article:num $address:articleSourceParagraph) =>
-    some (article, address)
-  | _ => none
+    Option (Option (TSyntax `articleSourceNumber) × TSyntax `articleSourceParagraph) :=
+  -- Lookahead only disambiguates the quoted article identity from a
+  -- relative position. It adds no syntax node to the source export.
+  if spec.raw.isOfKind `CnLaw.Syntax.articlePhraseSource then
+    some (some ⟨spec.raw[1]⟩, ⟨spec.raw[2]⟩)
+  else if spec.raw.isOfKind `CnLaw.Syntax.articleRelativePhraseSource then
+    some (none, ⟨spec.raw[1]⟩)
+  else none
 
 private def withPhraseNote (tree : ClauseTree Component) (note : PhraseReview) :
     ClauseTree Component :=
@@ -1916,12 +1948,14 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
     if (exports.filterMap phraseSource?).size > 1 then
       Macro.throwErrorAt line "use one source binding per node"
     for spec in exports.reverse do
-      match spec with
-      | `(articlePhraseExport| source $article:num $address:articleSourceParagraph) =>
+      if let some (article, address) := phraseSource? spec then
         let `(articleSourceParagraph| $position:str) := address
           | Macro.throwErrorAt spec "edition-specific source requires a retained clause"
         let declared ← positionTerm position
-        child ← `(ClauseTree.withAuthoredSource $child $article $declared)
+        let identity ← optionalArticleIdTerm article
+        child ← `(ClauseTree.withAuthoredSource $child $identity $declared)
+        continue
+      match spec with
       | `(articlePhraseExport| export_term $id:ident [$parts:str,*]) =>
         -- Validate selectors once against the elaborated tree and its exact offsets.
         child ← `(export_term $id [$parts:str,*] => $child)
@@ -2115,12 +2149,12 @@ def lowerIndentedLine (line : TSyntax `articleIndentedLine)
     (inputs := inputs) (scopeKey := scopeKey) (retainedFields := retainedFields)).1
 
 syntax (name := articleSourceAddressInForce) withPosition(
-  "|" &"S" ident &" source " num articleSourceParagraph (articleEditionScope)?
+  "|" &"S" ident &" source " articleSourceNumber articleSourceParagraph (articleEditionScope)?
   (articleModelIntro ident (":" term:max)? (" := " term:max)?)?
   colGt many1Indent(ppLine colEq articleIndentedLine)) : articleSentenceSpec
 
 syntax (name := articleDeclaredSourceModel) withPosition(
-  "|" &"S" ident &" source " num articleSourceParagraph term:max (articleEditionScope)?
+  "|" &"S" ident &" source " articleSourceNumber articleSourceParagraph term:max (articleEditionScope)?
   colGt many1Indent(ppLine colEq articleIndentedLine)) : articleSentenceSpec
 
 syntax (name := articleInheritedSourceAddress) withPosition(
@@ -2135,7 +2169,7 @@ syntax (name := articleInheritedSourceModel) withPosition(
 -- Neither form belongs to the author-facing sentence category.
 declare_syntax_cat loweredArticleSentence
 syntax (name := articleSourceAddressAtRoot) withPosition(
-  "|" &"S" ident &" source " term:max num articleSourceParagraph (articleEditionScope)?
+  "|" &"S" ident &" source " term:max articleSourceNumber articleSourceParagraph (articleEditionScope)?
   colGt many1Indent(ppLine colEq articleIndentedLine)) : loweredArticleSentence
 
 syntax (name := articleSourceAtRoot) withPosition(

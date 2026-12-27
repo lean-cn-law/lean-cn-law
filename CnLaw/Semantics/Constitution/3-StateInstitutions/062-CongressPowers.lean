@@ -41,7 +41,7 @@ formalized_article article62
       | PUNCT "："
       | VERB as items
         -- AI 层级原文：动词短语｜（一）修改宪法；（二）监督宪法的实施；（三）制定和修改刑事、民事、国家机构的和其他的基本法律；（四）选举中华人民共和国主席、副主席；（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；（六）选举中央军事委员会主席；根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；（七）选举最高人民法院院长；（八）选举最高人民检察院检察长；（九）审查和批准国民经济和社会发展计划和计划执行情况的报告；（十）审查和批准国家的预算和预算执行情况的报告；（十一）改变或者撤销全国人民代表大会常务委员会不适当的决定；（十二）批准省、自治区和直辖市的建置；（十三）决定特别行政区的设立及其制度；（十四）决定战争和和平的问题；（十五）应当由最高国家权力机关行使的其他职权。
-        | VERB source 62 "1[1].1"  -- AI 层级原文：动词短语｜（一）修改宪法；
+        | VERB source "1[1].1"  -- AI 层级原文：动词短语｜（一）修改宪法；
           | PUNCT "（一）"
           | VERB  -- AI 层级原文：动词短语｜修改宪法
             | VERB "修改" =>
@@ -51,7 +51,7 @@ formalized_article article62
                 use_term constitutionalSupremacy.constitutionTerm as constitution =>
                   { explanation := "修改的对象为宪法。" }
           | PUNCT "；"
-        | VERB source 62 "1[1].2"  -- AI 层级原文：动词短语｜（二）监督宪法的实施；
+        | VERB source "1[1].2"  -- AI 层级原文：动词短语｜（二）监督宪法的实施；
           | PUNCT "（二）"
           | VERB  -- AI 层级原文：动词短语｜监督宪法的实施
             | VERB "监督" =>
@@ -67,7 +67,7 @@ formalized_article article62
                   model implementation : ObjectId := ⟨"cn.constitution.art62.constitutionalImplementation"⟩ =>
                     { explanation := "监督所指为宪法的实施，不是修改宪法。" }
           | PUNCT "；"
-        | VERB source 62 "1[1].3"  -- AI 层级原文：动词短语｜（三）制定和修改刑事、民事、国家机构的和其他的基本法律；
+        | VERB source "1[1].3"  -- AI 层级原文：动词短语｜（三）制定和修改刑事、民事、国家机构的和其他的基本法律；
           | PUNCT "（三）"
           | VERB  -- AI 层级原文：动词短语｜制定和修改刑事、民事、国家机构的和其他的基本法律
             | VERB  -- AI 层级原文：动词短语｜制定和修改
@@ -92,13 +92,13 @@ formalized_article article62
                   | NOUN "国家机构" =>
                       model governmentLaw : ObjectId := ⟨"cn.lawClass.stateInstitutions"⟩ =>
                         { explanation := "受共同中心语基本法律限定。" }
-                  | PART "的"
+                  | PART "的" .case, { explanation := "标明本并列领域对共同中心语基本法律的限定关系。" }
                 | CCONJ "和"
                 | NOUN .conj  -- AI 层级原文：名词短语｜其他的
                   | NOUN "其他" =>
                       model otherBasic : ObjectId := ⟨"cn.lawClass.otherBasicLaw"⟩ =>
                         { explanation := "受共同中心语基本法律限定。" }
-                  | PART "的"
+                  | PART "的" .case, { explanation := "标明本并列领域对共同中心语基本法律的限定关系。" }
               | NOUN  -- AI 层级原文：名词短语｜基本法律
                 | ADJ "基本" .amod =>
                     model basicLawRestriction : ObjectId := ⟨"cn.constitution.art62.basicLawRestriction"⟩ =>
@@ -107,7 +107,7 @@ formalized_article article62
                     use_term constitutionalSupremacy.nationalLawTerm as basicLawCategory =>
                       { explanation := "共同中心语中的法律，区别于行政法规与地方性法规。" }
           | PUNCT "；"
-        | VERB source 62 "1[1].4"  -- AI 层级原文：动词短语｜（四）选举中华人民共和国主席、副主席；
+        | VERB source "1[1].4"  -- AI 层级原文：动词短语｜（四）选举中华人民共和国主席、副主席；
           | PUNCT "（四）"
           | VERB  -- AI 层级原文：动词短语｜选举中华人民共和国主席、副主席
             | VERB "选举" =>
@@ -127,7 +127,7 @@ formalized_article article62
                     model vicePresidentBinding : ObjectId := ⟨"cn.office.vicePresident"⟩ =>
                       { explanation := "该项指明的职位。" }
           | PUNCT "；"
-        | VERB source 62 "1[1].5"
+        | VERB source "1[1].5"
           -- AI 层级原文：动词短语｜（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；
           | PUNCT "（五）"
           | VERB  -- AI 层级原文：动词短语｜根据中华人民共和国主席的提名，决定国务院总理的人选
@@ -214,7 +214,7 @@ formalized_article article62
                   use_term powers.candidateTerm as cabinetCandidate =>
                     { explanation := "指本分句列出的国务院职务人选。" }
           | PUNCT "；"
-        | VERB source 62 "1[1].6"
+        | VERB source "1[1].6"
           -- AI 层级原文：动词短语｜（六）选举中央军事委员会主席；根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；
           | PUNCT "（六）"
           | VERB  -- AI 层级原文：动词短语｜选举中央军事委员会主席
@@ -259,7 +259,7 @@ formalized_article article62
                   use_term powers.candidateTerm as militaryCandidate =>
                     { explanation := "指本分句明列的军委其他组成人员人选。" }
           | PUNCT "；"
-        | VERB retained_from .amended2018 source 62 "1[1].7"  -- AI 层级原文：动词短语｜（七）选举国家监察委员会主任；
+        | VERB retained_from .amended2018 source "1[1].7"  -- AI 层级原文：动词短语｜（七）选举国家监察委员会主任；
           | PUNCT "（七）"
           | VERB  -- AI 层级原文：动词短语｜选举国家监察委员会主任
             | VERB "选举" =>
@@ -273,9 +273,9 @@ formalized_article article62
                   model supervisionDirectorOffice : ObjectId := ⟨"cn.office.supervisionDirector"⟩ =>
                     { explanation := "该项指明的职位。" }
           | PUNCT "；"
-        | VERB source 62 "1[1].7" retained_from .enacted1982 through .amended2004
+        | VERB source "1[1].7" retained_from .enacted1982 through .amended2004
           -- AI 层级原文：动词短语｜（七）选举最高人民法院院长；
-            source 62 "1[1].8" retained_from .amended2018
+            source "1[1].8" retained_from .amended2018
           | PUNCT "（七）" through .amended2004
           | PUNCT "（八）" retained_from .amended2018
           | VERB  -- AI 层级原文：动词短语｜选举最高人民法院院长
@@ -290,9 +290,9 @@ formalized_article article62
                   model courtPresidentOffice : ObjectId := ⟨"cn.office.courtPresident"⟩ =>
                     { explanation := "该项指明的职位。" }
           | PUNCT "；"
-        | VERB source 62 "1[1].8" retained_from .enacted1982 through .amended2004
+        | VERB source "1[1].8" retained_from .enacted1982 through .amended2004
           -- AI 层级原文：动词短语｜（八）选举最高人民检察院检察长；
-            source 62 "1[1].9" retained_from .amended2018
+            source "1[1].9" retained_from .amended2018
           | PUNCT "（八）" through .amended2004
           | PUNCT "（九）" retained_from .amended2018
           | VERB  -- AI 层级原文：动词短语｜选举最高人民检察院检察长
@@ -307,9 +307,9 @@ formalized_article article62
                   model procuratorGeneralOffice : ObjectId := ⟨"cn.office.procuratorGeneral"⟩ =>
                     { explanation := "该项指明的职位。" }
           | PUNCT "；"
-        | VERB source 62 "1[1].9" retained_from .enacted1982 through .amended2004
+        | VERB source "1[1].9" retained_from .enacted1982 through .amended2004
           -- AI 层级原文：动词短语｜（九）审查和批准国民经济和社会发展计划和计划执行情况的报告；
-            source 62 "1[1].10" retained_from .amended2018
+            source "1[1].10" retained_from .amended2018
           | PUNCT "（九）" through .amended2004
           | PUNCT "（十）" retained_from .amended2018
           | VERB  -- AI 层级原文：动词短语｜审查和批准国民经济和社会发展计划和计划执行情况的报告
@@ -349,9 +349,9 @@ formalized_article article62
                     model planReport : ObjectId := ⟨"cn.subject.planExecutionReport"⟩ =>
                       { explanation := "该并列组的具体事项。" }
           | PUNCT "；"
-        | VERB source 62 "1[1].10" retained_from .enacted1982 through .amended2004
+        | VERB source "1[1].10" retained_from .enacted1982 through .amended2004
           -- AI 层级原文：动词短语｜（十）审查和批准国家的预算和预算执行情况的报告；
-            source 62 "1[1].11" retained_from .amended2018
+            source "1[1].11" retained_from .amended2018
           | PUNCT "（十）" through .amended2004
           | PUNCT "（十一）" retained_from .amended2018
           | VERB  -- AI 层级原文：动词短语｜审查和批准国家的预算和预算执行情况的报告
@@ -390,9 +390,9 @@ formalized_article article62
                       model budgetReport : ObjectId := ⟨"cn.subject.budgetExecutionReport"⟩ =>
                         { explanation := "该并列组的具体事项。" }
           | PUNCT "；"
-        | VERB source 62 "1[1].11" retained_from .enacted1982 through .amended2004
+        | VERB source "1[1].11" retained_from .enacted1982 through .amended2004
           -- AI 层级原文：动词短语｜（十一）改变或者撤销全国人民代表大会常务委员会不适当的决定；
-            source 62 "1[1].12" retained_from .amended2018
+            source "1[1].12" retained_from .amended2018
           | PUNCT "（十一）" through .amended2004
           | PUNCT "（十二）" retained_from .amended2018
           | VERB  -- AI 层级原文：动词短语｜改变或者撤销全国人民代表大会常务委员会不适当的决定
@@ -418,9 +418,9 @@ formalized_article article62
                     model decision : ObjectId := ⟨"cn.subject.standingCommitteeDecision"⟩ =>
                       { explanation := "该并列组的具体事项。" }
           | PUNCT "；"
-        | VERB source 62 "1[1].12" retained_from .enacted1982 through .amended2004
+        | VERB source "1[1].12" retained_from .enacted1982 through .amended2004
           -- AI 层级原文：动词短语｜（十二）批准省、自治区和直辖市的建置；
-            source 62 "1[1].13" retained_from .amended2018
+            source "1[1].13" retained_from .amended2018
           | PUNCT "（十二）" through .amended2004
           | PUNCT "（十三）" retained_from .amended2018
           | VERB  -- AI 层级原文：动词短语｜批准省、自治区和直辖市的建置
@@ -446,9 +446,9 @@ formalized_article article62
                   model divisionEstablishment : ObjectId := ⟨"cn.constitution.art62.divisionEstablishment"⟩ =>
                     { explanation := "共同限定三个省级类别的建置事项。" }
           | PUNCT "；"
-        | VERB source 62 "1[1].13" retained_from .enacted1982 through .amended2004
+        | VERB source "1[1].13" retained_from .enacted1982 through .amended2004
           -- AI 层级原文：动词短语｜（十三）决定特别行政区的设立及其制度；
-            source 62 "1[1].14" retained_from .amended2018
+            source "1[1].14" retained_from .amended2018
           | PUNCT "（十三）" through .amended2004
           | PUNCT "（十四）" retained_from .amended2018
           | VERB  -- AI 层级原文：动词短语｜决定特别行政区的设立及其制度
@@ -476,9 +476,9 @@ formalized_article article62
                       model regionSystem : ObjectId := ⟨"cn.subject.sarSystem"⟩ =>
                         { explanation := "该并列组的具体事项。" }
           | PUNCT "；"
-        | VERB source 62 "1[1].14" retained_from .enacted1982 through .amended2004
+        | VERB source "1[1].14" retained_from .enacted1982 through .amended2004
           -- AI 层级原文：动词短语｜（十四）决定战争和和平的问题；
-            source 62 "1[1].15" retained_from .amended2018
+            source "1[1].15" retained_from .amended2018
           | PUNCT "（十四）" through .amended2004
           | PUNCT "（十五）" retained_from .amended2018
           | VERB  -- AI 层级原文：动词短语｜决定战争和和平的问题
@@ -500,9 +500,9 @@ formalized_article article62
                   model warAndPeaceBinding : ObjectId := ⟨"cn.subject.warAndPeace"⟩ =>
                     { explanation := "该并列组的具体事项。" }
           | PUNCT "；"
-        | VERB source 62 "1[1].15" retained_from .enacted1982 through .amended2004
+        | VERB source "1[1].15" retained_from .enacted1982 through .amended2004
           -- AI 层级原文：动词短语｜（十五）应当由最高国家权力机关行使的其他职权。
-            source 62 "1[1].16" retained_from .amended2018
+            source "1[1].16" retained_from .amended2018
           | PUNCT "（十五）" through .amended2004
           | PUNCT "（十六）" retained_from .amended2018
           | NOUN  -- AI 层级原文：名词短语｜应当由最高国家权力机关行使的其他职权
@@ -748,8 +748,8 @@ private def moveFirstItemAddress (destination : LawSource.ArticlePosition) : Art
       let next := match label with
         | .phrase category kind =>
           let review := category.review.map fun note =>
-            if note.sourceAddress == some (62, .sentence "1" 1 [1]) then
-              { note with sourceAddress := some (62, destination) }
+            if note.sourceAddress == some (none, .sentence "1" 1 [1]) then
+              { note with sourceAddress := some (none, destination) }
             else note
           .phrase { category with review } kind
         | other => other
