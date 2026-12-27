@@ -171,6 +171,42 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         self.assertEqual(v.reviewed_sentence(candidate), name)
         self.assertIsNone(v.reviewed_sentence(dict(candidate, paragraph="2")))
 
+    def test_checked_aspect_uses_exact_native_printed_reader(self):
+        from generation import build_norm_verify as v
+        from copy import deepcopy
+        owner = "Fixture.Article"
+        sentence = "Fixture.statement"
+        aspect = "Fixture.Tests.Reader.aspect"
+        source = dict(module=owner, registration="registered", law="fixture", edition="v4",
+                      article=37, suffix=2, paragraph="1", quotation="unchanged")
+        position = dict(source, kind="realized_positions", sentence=sentence,
+                        declaration="Fixture.article.reviewProjection",
+                        retainedReader=sentence + ".modelAt",
+                        selectionWindow="Fixture.article.retainedEditions",
+                        selectionIndex=3, selectionEditions=["v1","v2","v3","v4"],
+                        mappedText=[{"kind":"ordered"}])
+        row = dict(source, declaration=aspect, retained="Fixture.Tests.Reader.selected",
+                   reader=sentence, terms=["actor"])
+        reviewers = {aspect: ("fixture", "v4")}
+        for change in (dict(edition="v3"), dict(paragraph="2"), dict(module="Fixture.Other"),
+                       dict(quotation="other"), dict(sentence="Fixture.other"),
+                       dict(retainedReader="Fixture.other.modelAt"), dict(selectionIndex=2),
+                       dict(selectionEditions=["v4","v2","v3","v4"]), dict(mappedText=[])):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                v.attach_reviews([], [row], [dict(deepcopy(position), **change)], reviewers=reviewers)
+        with self.assertRaises(ValueError):
+            v.attach_reviews([], [row], [deepcopy(position), deepcopy(position)], reviewers=reviewers)
+        with self.assertRaises(ValueError):
+            v.attach_reviews([], [row, row], [deepcopy(position)], reviewers=reviewers)
+        with self.assertRaises(ValueError):
+            v.attach_reviews([], [dict(row, terms=[])], [deepcopy(position)], reviewers=reviewers)
+        actual = deepcopy(position)
+        v.attach_reviews([], [row], [actual], reviewers=reviewers)
+        self.assertEqual(actual["checkedAspects"], [aspect])
+        self.assertEqual(actual["mappedText"][-1], dict(kind="enumeration", terms=["actor"], mapping=aspect))
+        self.assertEqual(v.model_argument(actual), dict(
+            printed_reader=sentence+".modelAt", window="Fixture.article.retainedEditions", index=3))
+
     def test_registered_sentence_checker_alone_triggers_required_discovery(self):
         from generation import build_norm_verify as v
 

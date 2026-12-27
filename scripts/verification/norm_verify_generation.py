@@ -1820,6 +1820,19 @@ def attach_reviews(bindings, rows, positions=(), *, reviewers):
                    and b["registration"] == "registered"
                    and (b["declaration"] == row["retained"] if "retained" in row else b.get("models") == [row["reader"]])
                    and sum(m["kind"] == "ordered" for m in b["mappedText"]) == 1]
+        # A checked native retained aspect may reference the actual selected
+        # sentence model without a separate tagged direct-model adapter.
+        # Match the exact compiled reader, edition, source and unique index.
+        if not matches and "retained" in row:
+            matches = [b for b in indexed.get(review_address(row), [])
+                       if b.get("kind") == "realized_positions"
+                       and b.get("registration") == "registered"
+                       and b.get("sentence") == row["reader"]
+                       and b.get("retainedReader") in (row["reader"] + ".modelInEdition",
+                                                       row["reader"] + ".modelAt")
+                       and sum(m["kind"] == "ordered" for m in b["mappedText"]) == 1]
+            for candidate in matches:
+                model_argument(candidate)
         if len(matches) != 1 or name in seen or not row["terms"]:
             raise ValueError(f"Missing or ambiguous checked aspect: {name}")
         seen.add(name)
@@ -1900,7 +1913,7 @@ def resolve_discovered(bindings: list[dict], sources: dict[str, dict], registrat
         if b.get("kind") == "realized_positions":
             # Only explicitly reviewed checked readers enter semantic dispatch.
             # All other positions remain available for text coverage alone.
-            if not reviewed_sentence(b):
+            if not reviewed_sentence(b) and not b.get("checkedAspects"):
                 continue
         if b.get("kind") == "historical_projection":
             for i, claim in enumerate(b["sources"]):
@@ -2007,7 +2020,7 @@ def resolve_discovered(bindings: list[dict], sources: dict[str, dict], registrat
                         raise ValueError(f"Missing reviewed comparison owner: {owner}")
                     checks.setdefault(owner, []).append({
                         "function": name.rsplit(".", 1)[0] + ".regressions",
-                        "arguments": [{"declaration": lean_name(b["declaration"])},
+                        "arguments": [model_argument(b),
                                       {"declaration": name}, {"declaration": source["declaration"]}],
                         "ownerImport": b["module"], "comparisonImport": name.rsplit(".", 1)[0],
                         "projectionKey": projection_identity(dict(b, meaningType=name), "typedAspect")})

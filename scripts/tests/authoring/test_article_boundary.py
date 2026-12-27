@@ -435,7 +435,7 @@ class ArticleBoundary(unittest.TestCase):
                 result = subprocess.run(["lake", "env", "lean", "--stdin"], input=driver, cwd=ROOT,
                                         encoding="utf-8", capture_output=True)
                 self.assertNotEqual(result.returncode, 0)
-                self.assertIn("expected articleSourceParagraph or numeral", result.stdout)
+                self.assertIn("expected articleSourceNumber or articleSourceParagraph", result.stdout)
 
     def test_adjacent_query_cannot_hide_in_an_unmarked_file(self):
         with tempfile.TemporaryDirectory() as folder:
