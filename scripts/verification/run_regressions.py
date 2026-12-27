@@ -140,6 +140,23 @@ CORPUS_MODULES = {
     "test_national_z3_summary", "test_national_z3_status",
 }
 
+# Both probes and other get private Lake-ready checkouts. Move these suites
+# as a unit within each shard, including both parts of the fast check.
+# Match exact module names so new projection reports keep their default group.
+PROBE_MODULES = {
+    "test_bonus_tax_comparison",
+    "test_cooperative_exit_projection",
+    "test_criminal_reconciliation_projection",
+    "test_fisheries_licensing_projection",
+    "test_forced_blood_injury_projection",
+    "test_normverify_fast",
+    "test_notarization_effects_projection",
+    "test_occupational_ban_projection",
+    "test_preschool_funding_projection",
+    "test_repo_infra",
+    "test_rural_land_use_projection",
+}
+
 
 def case_group(case):
     name = case.id()
@@ -148,7 +165,7 @@ def case_group(case):
     if cls == PROBE_CLASS:
         return "replays" if method in REPLAY_PROBES else "probes"
     # Builder probes use the same compiled helpers as conformance tests.
-    if module == "test_repo_infra" or cls == "test_legal_model_builders.LegalModelBuildersLeanVerificationTest":
+    if module in PROBE_MODULES or cls == "test_legal_model_builders.LegalModelBuildersLeanVerificationTest":
         return "probes"
     if module == "test_semantic_counterexample_agent":
         return "replays"

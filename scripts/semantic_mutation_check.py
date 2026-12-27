@@ -2277,6 +2277,7 @@ def _evaluate_one_mutant(
     root: Path,
     timeout_sec: int,
     downstream_rels: list[str],
+    include_extended: bool = False,
 ) -> dict[str, Any]:
     mutated_source = apply_mutant(source, mutant)
     line_delta = mutant.replacement.count("\n") - mutant.original.count("\n")
@@ -2294,7 +2295,9 @@ def _evaluate_one_mutant(
     ds_path = root / rel if rel is not None else None
     ds_source = (_embedded_body(root, rel) if embedded else ds_path.read_text(encoding="utf-8")) \
         if ds_path is not None and ds_path.is_file() else None
-    ds_declarations = (parse_declarations(ds_source, doc_starts={} if mutant.operator == REFERENT_OPERATOR else None)
+    # Match local proof boundaries even for a core operator selected in an extended run.
+    track_docs = include_extended or mutant.operator == REFERENT_OPERATOR
+    ds_declarations = (parse_declarations(ds_source, doc_starts={} if track_docs else None)
                        if ds_source is not None else None)
     ds_guards = ({i for i, line in enumerate(mask_lean_source(ds_source).splitlines(), 1)
                   if re.match(r"^[ \t]*#guard(?:\s|$)", line)}
@@ -2429,6 +2432,7 @@ def run_module_mutation(
                 root=root,
                 timeout_sec=timeout_sec,
                 downstream_rels=downstream_rels,
+                include_extended=include_extended,
             )
             results_by_id[mutant.mutant_id] = rec
     else:
@@ -2442,6 +2446,7 @@ def run_module_mutation(
                     root=root,
                     timeout_sec=timeout_sec,
                     downstream_rels=downstream_rels,
+                    include_extended=include_extended,
                 ): mutant.mutant_id
                 for mutant in selected
             }

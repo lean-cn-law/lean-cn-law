@@ -10,6 +10,8 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
+from collections.abc import Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -80,6 +82,97 @@ _AT_POS_CALL_RE = re.compile(rf"\b([A-Za-z_]\w*)\.atPosition\s+{_ARTICLE_EXPR}")
 _ATTR_HEAD_RE = re.compile(r"^\s*@\[[^\]]*\b(?:legal_source|legal_model)\b[^\]]*\]")
 _REG_LAW_ONLY_RE = re.compile(r'\bregistered\s+"([^"]+)"')
 _SUPPORTING_HEAD_RE = re.compile(r"\bsupporting\s*:=\s*\[")
+
+
+# A let can hide an implication. Expose it *before* dropping the binders.
+# Only constant names are needed, so no local context or proof body is opened.
+_WITNESS_REFS = """import Lean.Meta.Transform
+open Lean
+private def witnessConclusionRefs (type : Expr) : MetaM (Array String) := do
+  return (← Meta.zetaReduce type).getForallBody.getUsedConstants.map Name.toString
+"""
+
+
+def _witness_discovery(root: Path, modules: list[str]) -> Iterator[dict]:
+    """Read direct conclusion references and LegalModel sources from the same environment."""
+    # Only validated module names enter the driver. Theorem names remain data.
+    if any(not re.fullmatch(r"CnLaw\.Semantics\." + _MODULE_NAME, m) for m in modules):
+        raise ValueError("invalid witness module")
+    for start in range(0, len(modules), 32):
+        batch = modules[start:start + 32]
+        subprocess.run(
+            ["lake", "build", "CnLawNormVerify.Discovery", *batch],
+            cwd=root, check=True, capture_output=True,
+        )
+        imports = "".join(f"import {m}\n" for m in batch)
+        driver = imports + "import CnLawNormVerify.Discovery\n" + _WITNESS_REFS + """
+#eval show Lean.MetaM Unit from do
+  let targets : List String := """ + json.dumps(batch, ensure_ascii=False) + """
+  discoverNormVerifyFor targets
+  let env ← getEnv
+  for i in [:env.header.moduleNames.size] do
+    let m := env.header.moduleNames[i]!.toString
+    unless targets.contains m do continue
+    for n in env.header.moduleData[i]!.constNames do
+      let some (.thmInfo info) := env.find? n | continue
+      if isPrivateName n then continue
+      let refs ← witnessConclusionRefs info.type
+      IO.println (Json.mkObj [("kind", toJson "conclusion"), ("module", toJson m),
+        ("theorem", toJson n.toString), ("refs", toJson refs)]).compress
+"""
+        run = subprocess.run(
+            ["lake", "env", "lean", "--stdin"], cwd=root, input=driver,
+            capture_output=True, text=True, encoding="utf-8", check=True,
+        )
+        for line in run.stdout.splitlines():
+            if line.strip():
+                yield json.loads(line)
+
+
+def witness_article_advisories(root: Path, shards: list[str]) -> tuple[int, int, list[str]]:
+    """Flag same-law discrepancies for review. A match does not establish legal relevance."""
+    entries = [
+        (shard, i, row)
+        for shard in sorted(shards)
+        for i, row in enumerate(json.loads((root / shard).read_text(encoding="utf-8")), 1)
+    ]
+    modules = sorted({row["module"] for _, _, row in entries
+                      if row["module"].startswith("CnLaw.Semantics.")})
+    wanted = {(row["module"], row["theorem"]) for _, _, row in entries}
+    conclusions = {}
+    sources = {}
+    for item in _witness_discovery(root, modules):
+        module = item["module"]
+        if item["kind"] == "conclusion":
+            key = module, item["theorem"]
+            if key in wanted:
+                conclusions[key] = item["refs"]
+        elif item["kind"] in ("scope", "value"):
+            for source in [item, *item["supporting"]]:
+                if source["registration"] != "registered":
+                    continue
+                article = str(source["article"] or "body")
+                if source["suffix"]:
+                    article += "_" + str(source["suffix"])
+                for name in [item["declaration"], *item["models"]]:
+                    sources.setdefault((module, name, source["law"]), set()).add(article)
+    warnings = []
+    checked = 0
+    for shard, i, row in entries:
+        module, theorem, law = row["module"], row["theorem"], row["law_id"]
+        refs = conclusions.get((module, theorem), ())
+        found = {name: sources[module, name, law] for name in refs if (module, name, law) in sources}
+        if not found:
+            continue  # No direct same-law evidence. Do not guess from names or assume a match.
+        checked += 1
+        if not any(row["article"] in articles for articles in found.values()):
+            cited = ", ".join(f"{n} ({', '.join(sorted(found[n]))})" for n in sorted(found))
+            warnings.append(
+                f"{shard} row {i}: {theorem} registered for {law}#{row['article']}, "
+                f"but direct conclusion models cite other articles of that law: {cited}. "
+                "Review cross-article dependencies and any premise-only link."
+            )
+    return checked, len(entries) - checked, warnings
 
 
 def _article_sort_key(key: str) -> tuple:

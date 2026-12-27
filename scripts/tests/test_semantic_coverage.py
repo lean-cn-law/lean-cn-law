@@ -4,6 +4,8 @@ import contextlib
 import io
 import json
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -223,6 +225,139 @@ class CoverageTests(unittest.TestCase):
             number = next(i for i, line in enumerate((ROOT / src).read_text(encoding="utf-8").splitlines(), 1)
                           if "theorem ceiling_drop_iff " in line)
             self.assertIn(f"/{src}#L{number}", page)
+
+
+class WitnessArticleTests(unittest.TestCase):
+    module = "CnLaw.Semantics.Administrative.Delivery"
+    law = "cn_04_057"
+
+    def source(self, article, suffix=0, law=None, registration="registered"):
+        return dict(registration=registration, law=law or self.law, article=article, suffix=suffix)
+
+    def examine(self, rows, emitted):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "delivery.json"
+            path.write_text(json.dumps(rows), encoding="utf-8")
+            with patch.object(sc, "_witness_discovery", return_value=emitted) as query:
+                result = sc.witness_article_advisories(Path(tmp), [path.name])
+            query.assert_called_once_with(Path(tmp), [self.module])
+            return result
+
+    def witness(self, name, article="18"):
+        return dict(module=self.module, theorem="Case." + name, law_id=self.law, article=article)
+
+    def conclusion(self, name, *refs):
+        return dict(kind="conclusion", module=self.module, theorem="Case." + name, refs=list(refs))
+
+    def model(self, predicate, article, **kwargs):
+        return dict(self.source(article), kind="value", declaration=predicate + "Model",
+                    module=self.module, models=[predicate], supporting=kwargs.get("supporting", []))
+
+    def test_premise_alone_does_not_silence_other_article_warning(self):
+        # A premise mentions Art. 18. The conclusion only mentions Art. 24.
+        rows = [self.witness("deadlock"), self.witness("literal", "24")]
+        emitted = [self.model("Case.absence", 18), self.model("Case.delivery", 24),
+                   self.conclusion("deadlock", "Case.delivery"),
+                   self.conclusion("literal", "Case.deliveryModel")]
+        checked, unresolved, warnings = self.examine(rows, emitted)
+        self.assertEqual((checked, unresolved, len(warnings)), (2, 0, 1))
+        for token in ("delivery.json", "Case.deadlock", "cn_04_057#18", "Case.delivery", "24"):
+            self.assertIn(token, warnings[0])
+        self.assertEqual(self.examine(rows, list(reversed(emitted))), (checked, unresolved, warnings))
+
+    def test_multiple_models_support_and_conjuncts_are_not_conflicts(self):
+        rows = [self.witness("joint"), self.witness("systematic"), self.witness("shared")]
+        emitted = [
+            self.model("Case.absence", 18), self.model("Case.delivery", 24),
+            self.model("Case.reading", 24, supporting=[self.source(18)]),
+            self.model("Case.p", 24), dict(self.model("Case.p", 18), declaration="Case.second"),
+            self.conclusion("joint", "Case.absence", "Case.delivery"),
+            self.conclusion("systematic", "Case.reading"),
+            self.conclusion("shared", "Case.p"),
+        ]
+        self.assertEqual(self.examine(rows, emitted), (3, 0, []))
+
+    def test_unlinked_results_and_other_laws_are_not_inferred_from_names(self):
+        rows = [self.witness("art18_absent_witness"), self.witness("unresolved")]
+        emitted = [
+            self.model("Case.delivery", 24),
+            dict(self.model("Case.witness", 24), law="cn_05_001"),
+            self.conclusion("art18_absent_witness", "Scene.witnessPresent", "Case.witness"),
+        ]
+        self.assertEqual(self.examine(rows, emitted), (0, 2, []))
+
+    def test_preserve_suffix_body_registration_law_and_module_identity(self):
+        rows = [self.witness("inserted", "18_1"), self.witness("plain"), self.witness("body", "body")]
+        emitted = [
+            dict(self.model("Case.delivery", 18), suffix=1,
+                 supporting=[self.source(18, registration="pending"), self.source(18, law="cn_02_011")]),
+            dict(self.model("Case.delivery", 18), module="CnLaw.Semantics.Other"),
+            self.model("Case.entire", 0),
+            self.conclusion("inserted", "Case.delivery"), self.conclusion("plain", "Case.delivery"),
+            self.conclusion("body", "Case.entire"),
+        ]
+        checked, unresolved, warnings = self.examine(rows, emitted)
+        self.assertEqual((checked, unresolved, len(warnings)), (3, 0, 1))
+        self.assertIn("Case.plain", warnings[0])
+        self.assertIn("18_1", warnings[0])
+
+    @unittest.skipUnless(shutil.which("lake"), "Lean toolchain required")
+    def test_let_at_the_head_cannot_hide_a_premise(self):
+        source = sc._WITNESS_REFS + """
+def absence : Prop := True
+def delivery : Prop := True
+theorem sample : let p := absence; p → delivery := fun _ => True.intro
+#eval show MetaM Unit from do
+  let refs ← witnessConclusionRefs (← getConstInfo ``sample).type
+  IO.println (toJson refs).compress
+"""
+        result = subprocess.run(
+            ["lake", "env", "lean", "--stdin"], cwd=ROOT, input=source,
+            text=True, encoding="utf-8", capture_output=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(json.loads(result.stdout), ["delivery"])
+
+    @unittest.skipUnless(shutil.which("lake"), "Lean toolchain required")
+    def test_compiled_cross_article_implication(self):
+        # A legitimate cross-article theorem. Art. 95 is in the premise.
+        # The conclusion uses Art. 96, supported by Art. 94. This is a review cue only.
+        entry = dict(law_id="cn_09_002",
+                     module="CnLaw.Semantics.Procedural.AdministrativeLitigation.RetrialExecution",
+                     theorem="CnLaw.Semantics.AdministrativeLitigation.RetrialExecution.refusal_routes_exclusive")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "cross.json"
+            rows = [dict(entry, article=article) for article in ("94", "95", "96")]
+            path.write_text(json.dumps(rows), encoding="utf-8")
+            checked, other, warnings = sc.witness_article_advisories(ROOT, [str(path.resolve())])
+        self.assertEqual((checked, other, len(warnings)), (3, 0, 1))
+        self.assertIn("cn_09_002#95", warnings[0])
+        self.assertIn("agencyRefusal (94, 96)", warnings[0])
+
+    def test_driver_never_interpolates_shard_declarations_or_invalid_module_text(self):
+        with patch("subprocess.run") as execute:
+            with self.assertRaises(ValueError):
+                list(sc._witness_discovery(ROOT, [self.module + "\n#eval false"]))
+            execute.assert_not_called()
+
+    def test_compiled_driver_uses_only_the_target_module_and_no_user_theorem_text(self):
+        row = self.witness("never_put_this_in_Lean_code")
+        with tempfile.TemporaryDirectory() as tmp, patch("subprocess.run") as execute:
+            path = Path(tmp) / "case.json"
+            path.write_text(json.dumps([row]), encoding="utf-8")
+            execute.return_value.stdout = "\n".join(map(json.dumps, [
+                self.conclusion("never_put_this_in_Lean_code", "Case.delivery"),
+                self.model("Case.delivery", 24),
+            ]))
+            self.assertEqual(sc.witness_article_advisories(Path(tmp), [path.name])[:2], (1, 0))
+            build, query = execute.call_args_list
+            self.assertEqual(build.args[0], ["lake", "build", "CnLawNormVerify.Discovery", self.module])
+            self.assertEqual(query.args[0], ["lake", "env", "lean", "--stdin"])
+            self.assertIn("import " + self.module + "\n", query.kwargs["input"])
+            self.assertNotIn(row["theorem"], query.kwargs["input"])
+            execute.return_value.stdout = "unexpected diagnostic"
+            with self.assertRaises(ValueError):
+                sc.witness_article_advisories(Path(tmp), [path.name])
 
 
 if __name__ == "__main__":
