@@ -206,6 +206,25 @@ example (p yes no : FactStatus) :
       (p = .undetermined ∨ yes = .undetermined ∨ no = .undetermined)) := by
   cases p <;> cases yes <;> cases no <;> decide
 
+/-- 对任一路径和任意时间输入，四种核查结果由本次卷宗的独立事实完整确定。 -/
+theorem decision_complete (r : Route) (a b : Option Nat)
+    (files : Route → Field → FactStatus) :
+    let p := (files r .reviewedByCommittee).and (earlier a b) |>.and (files r .basedOnReport)
+    let y := files r .confirmedBySC
+    let n := files r .individuallyInvalidBySC
+    decisionModel.expected r a b files =
+      if p = .negated ∨ (y = n ∧ y ≠ .undetermined) then .mismatch
+      else if p = .established ∧ y = .established ∧ n = .negated then .confirmation
+      else if p = .established ∧ y = .negated ∧ n = .established then .individualInvalidity
+      else .pending := by
+  simp only
+  change resolve (((files r .reviewedByCommittee).and (earlier a b)).and
+    (files r .basedOnReport)) (files r .confirmedBySC) (files r .individuallyInvalidBySC) = _
+  generalize ((files r .reviewedByCommittee).and (earlier a b)).and (files r .basedOnReport) = p
+  generalize files r .confirmedBySC = y
+  generalize files r .individuallyInvalidBySC = n
+  cases p <;> cases y <;> cases n <;> decide
+
 /-- 缺少报告依据的证据时，即使已知审查合规且有唯一的确认记录，也不能确认程序完备。 -/
 theorem missing_report_pending (r : Route) (a b : Nat) (files : Route → Field → FactStatus)
     (order : a < b) (review : files r .reviewedByCommittee = .established)
@@ -339,6 +358,14 @@ theorem by_election_deadline_open (publisher : FactStatus) (n o : Moment) :
     (assumptions := ["周年用公历对应日，无对应日取当月末日，同一日内位置，不作节假日顺延。"])
     (externalFacts := ["两届首次会议和查询时点，日内先后不明时保留缺证。"])
 
+/-- 任期判断和节录投影引用同一法定条款：2021 年修正版第 42 条第 1 款。
+条款定位依据官方公布的全文；节录去掉句末标点，不改变其条款位置。 -/
+theorem term_source_binding :
+    termSource.provision = ⟨.registered "cn_02_006", "2021-03-11", .ordinary 42, "1"⟩ ∧
+    inTerm.reading.source = termSource ∧
+    termFields.reading.source.provision = termSource.provision := by
+  exact ⟨rfl, rfl, rfl⟩
+
 /-- 会前公布不能提前开启新届任期，两个止点均如此，且不要求下届日期已知。 -/
 theorem timely_notice_precedes_term (publisher : FactStatus) (n o : Moment)
     (s : Option Moment) (e : Endpoint)
@@ -375,12 +402,32 @@ theorem anniversary_end_iff (q : TermQuery) (d : Ymd)
   rw [in_term_iff]
   simp [untilEnd, h]
 
+/-- 五周年无法算出时，仍保留起点检查及三态合取。 -/
+theorem anniversary_unknown_complete (q : TermQuery) (reason : TimeUnknownReason)
+    (h : computePeriodEnd q.opening.date (.years 5) .excludeStartDay .noRollover
+      (fun _ => .unknown) = .unknown reason) :
+    inTerm.expected .anniversary q = (before q.query q.opening).not.and .undetermined := by
+  change (before q.query q.opening).not.and (untilEnd .anniversary q) = _
+  simp [untilEnd, h]
+
 theorem meeting_end_iff (o s t : Moment) :
     inTerm.expected .meeting ⟨o, some s, t⟩ = .established ↔
       before t o = .negated ∧ before o s = .established ∧ before t s = .established := by
   rw [in_term_iff]
   simp [untilEnd]
   split <;> simp_all
+
+/-- 下届首会缺失，起点前为否，其他情况按三态合取保留缺证。 -/
+theorem meeting_missing_complete (o t : Moment) :
+    inTerm.expected .meeting ⟨o, none, t⟩ = (before t o).not.and .undetermined := by
+  rfl
+
+/-- 下届首会未确认晚于本届时，同样保留缺证，包括倒序与日内顺序未知。 -/
+theorem meeting_unverified_complete (o s t : Moment)
+    (h : before o s ≠ .established) :
+    inTerm.expected .meeting ⟨o, some s, t⟩ = (before t o).not.and .undetermined := by
+  change (before t o).not.and (if before o s = .established then before t s else .undetermined) = _
+  simp only [h, ↓reduceIte]
 
 /-- 提前换届时，在下届开会这一刻，会议读法已止，周年读法尚未届满。 -/
 theorem early_transition_diverges :

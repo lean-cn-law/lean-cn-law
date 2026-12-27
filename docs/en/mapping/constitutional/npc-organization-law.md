@@ -38,10 +38,12 @@ Suppose the Standing Committee publishes the roster earlier on opening day. Publ
 | Provision | Evidence and limits | Theorems |
 | --- | --- | --- |
 | 9(1) | The credentials committee reviews after election. Equal instants fail. | `review_after_iff` |
-| 9(2) | The Standing Committee relies on the report and either confirms credentials or finds the individual election invalid. Both findings or neither fail the single-decision test. Unverified reliance stays open. Check publisher and time separately. | `resolve_iff`, `individual_invalidity_iff`, `missing_report_pending`, `publication_iff`, `same_day_publication_iff` |
+| 9(2) | The Standing Committee relies on the report and either confirms credentials or finds the individual election invalid. Both findings or neither fail the single-decision test. Unverified reliance stays open. Check publisher and time separately. | `resolve_iff`, `decision_complete`, `individual_invalidity_iff`, `missing_report_pending`, `publication_iff`, `same_day_publication_iff` |
 | 9(3) | Use the by-election’s own review, report and decision. Its publication deadline remains open. | `by_election_confirmation_iff`, `by_election_deadline_open` |
-| 42(1) | Include the opening of the first session. Exclude either the next Congress’s first opening or the fifth anniversary. A missing or non-increasing next opening leaves the meeting endpoint unresolved. | `in_term_iff`, `meeting_end_iff`, `anniversary_end_iff`, `early_transition_diverges` |
+| 42(1) | Include the opening of the first session. Exclude either the next Congress’s first opening or the fifth anniversary. A missing or non-increasing next opening leaves the meeting endpoint unresolved. | `in_term_iff`, `meeting_end_iff`, `meeting_missing_complete`, `meeting_unverified_complete`, `anniversary_end_iff`, `early_transition_diverges` |
 | 9(2), 42(1) | Timely publication of the incoming roster precedes the new term under both readings, even if the next opening is unknown. | `timely_notice_precedes_term` |
+| 42(1) | The term assessment cites the full source for Article 42(1) of the 2021 revision, and the excerpt projection has the same provision reference. This binding does not replace independent verification of the text and edition. | `term_source_binding` |
+| 42(1) | For any query and reason the fifth anniversary cannot be computed, the opening is still checked when the anniversary endpoint is unresolved: a query before the current first opening is negated; otherwise the result is the three-valued conjunction of the opening check and the unresolved endpoint. | `anniversary_unknown_complete` |
 
 The calendar reading uses the same time on the anniversary, clamping to month-end without holiday adjustment. Early and late transitions can separate the readings. Neither takes priority here. The term window alone cannot establish individual tenure or backdate a replacement’s service. Report merits, substantive eligibility, remedies and legal consequences of procedural defects remain outside scope. The term model cites Article 42 in full. Only the projection uses the excerpt in `i_68`, which omits the final full stop.
 
@@ -51,3 +53,9 @@ Run the preliminary and targeted formal checks from the repository root.
 python3 -B scripts/normverify_scaffold.py diagnose --law-id cn_02_006 --articles 9 42 --file CnLaw/Semantics/Constitutional/NPCOrganization/Credentials.lean --strict
 python3 -B scripts/normverify_fast.py --module CnLaw.Semantics.Constitutional.NPCOrganization.Credentials
 ```
+
+`decision_complete` fixes all four review outcomes for both routes, arbitrary election and review times, and three-valued facts, including procedural mismatch, conflicting records and missing evidence. `meeting_missing_complete` and `meeting_unverified_complete` fix the three-valued result when the next opening is missing or not established to be later: before the current opening the result is negated; otherwise the conjunction retains missing evidence.
+
+`term_source_binding` connects the term model and excerpt projection to article 42(1) of the 2021 revision; article 43 addresses representatives’ duties to observe the Constitution and laws. Source: [NPC Standing Committee Gazette](https://czt.ln.gov.cn/czt/attachDir/2022/12/2022121214164096706.pdf). This binding does not replace independent verification of the text and edition.
+
+`anniversary_unknown_complete` characterizes all three outcomes for any query and reason the fifth anniversary cannot be computed: before the opening it is negated; otherwise the opening check is conjoined with an unresolved endpoint.

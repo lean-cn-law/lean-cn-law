@@ -38,10 +38,12 @@
 | 条款 | 卷宗核对与边界 | 定理 |
 | --- | --- | --- |
 | 第9条第1款 | 选出后由代表资格审查委员会审查，时点相等不通过。 | `review_after_iff` |
-| 第9条第2款 | 常委会依报告对同一人确认资格或确定当选无效。两种记录均肯定或均否定均不支持唯一决定。报告依据未核不能补作否定。名单另核发布机关和时序。 | `resolve_iff`、`individual_invalidity_iff`、`missing_report_pending`、`publication_iff`、`same_day_publication_iff` |
+| 第9条第2款 | 常委会依报告对同一人确认资格或确定当选无效。两种记录均肯定或均否定均不支持唯一决定。报告依据未核不能补作否定。名单另核发布机关和时序。 | `resolve_iff`、`decision_complete`、`individual_invalidity_iff`、`missing_report_pending`、`publication_iff`、`same_day_publication_iff` |
 | 第9条第3款 | 补选取本次卷宗，沿用审查、报告及决定，补选公布期限留待核实。 | `by_election_confirmation_iff`、`by_election_deadline_open` |
-| 第42条第1款 | 从本届首次会议起算，分别以下届首次会议和公历五周年为不含的止点。下届时间缺失或倒置时会议止点待核。 | `in_term_iff`、`meeting_end_iff`、`anniversary_end_iff`、`early_transition_diverges` |
+| 第42条第1款 | 从本届首次会议起算，分别以下届首次会议和公历五周年为不含的止点。下届时间缺失或倒置时会议止点待核。 | `in_term_iff`、`meeting_end_iff`、`meeting_missing_complete`、`meeting_unverified_complete`、`anniversary_end_iff`、`early_transition_diverges` |
 | 第9条第2款、第42条第1款 | 常委会按时公布换届名单时，新届任期在两种止点下都尚未开始。无需已知下届开会时点。 | `timely_notice_precedes_term` |
+| 第42条第1款 | 任期判断引用2021年修正版第42条第1款完整法源，节录投影与其条款位置一致；该绑定不替代独立核验原文和版本。 | `term_source_binding` |
+| 第42条第1款 | 对任意查询及五周年计算未知的原因，周年止点为待核时仍检查起点：查询在本届首次会议前则结果为否，否则按起点判据与待核的三态合取计算。 | `anniversary_unknown_complete` |
 
 公历候选按对应日同一日内位置计算，无对应日取月末，不顺延。两种止点可因提前或推迟开会而分歧，模型不选择优先口径。届期不能单独证明个人在任，也不倒推补选代表从本届首次会议起履职。报告内容、资格实质、救济与瑕疵后果均未判断。第42条的任期模型引用完整原文。抽取记录 `i_68` 缺末尾句号，仅投影使用止于“为止”的节录。
 
@@ -51,3 +53,9 @@
 python3 -B scripts/normverify_scaffold.py diagnose --law-id cn_02_006 --articles 9 42 --file CnLaw/Semantics/Constitutional/NPCOrganization/Credentials.lean --strict
 python3 -B scripts/normverify_fast.py --module CnLaw.Semantics.Constitutional.NPCOrganization.Credentials
 ```
+
+`decision_complete` 对两类卷宗、任意选出与审查时点及三态事实完整刻画四种核查结果，包括程序不符、冲突与缺证。`meeting_missing_complete` 和 `meeting_unverified_complete` 刻画下届首会缺失或未确认晚于本届时的完整三态：本届首会前为否，其他情况按三态合取，不能把缺证当作否定。
+
+`term_source_binding` 将任期判断的完整法源及节录投影定位到 2021 年修正版第42条第1款；第43条另规定代表遵守宪法和法律等义务。法源：[全国人大常委会公报](https://czt.ln.gov.cn/czt/attachDir/2022/12/2022121214164096706.pdf)。该绑定不替代对原文和版本的独立核验。
+
+`anniversary_unknown_complete` 对任意查询及五周年计算失败原因刻画完整三态：起点前为否，其余由起点判据与待核合取决定。
