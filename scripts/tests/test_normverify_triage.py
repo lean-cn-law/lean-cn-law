@@ -503,6 +503,40 @@ class SyntheticTriageFixtureTests(unittest.TestCase):
         finally:
             const_file.write_bytes(orig_const)
 
+    def test_summary_quote_counts_preserve_detailed_overlap_and_multiline_rules(self) -> None:
+        article = triage.parsers.Article(
+            "cn_01_001", 1, "第一条",
+            [triage.parsers.Paragraph(1, "甲甲甲"), triage.parsers.Paragraph(2, "乙丙")],
+            [], "fixture.md", 1,
+        )
+        for quote, expected_gap in (("乙", 4), ("甲甲甲乙丙", 0)):
+            with self.subTest(quote=quote):
+                rows = [{"read": True, "rules": [
+                    {"path": "0", "quote": quote}, {"path": "1", "quote": "甲甲"},
+                ]}]
+                detail = triage.evaluate_article_quote_coverage(article, rows)
+                summary = triage.evaluate_article_quote_coverage(article, rows, include_spans=False)
+                self.assertEqual(detail["unlocated_quotes"], 1)  # overlapping matches
+                self.assertEqual(detail["quote_gap_chars"], expected_gap)
+                self.assertEqual(summary, {**detail, "uncovered_spans": []})
+                self.assertEqual(sum(span["end"] - span["start"] for span in detail["uncovered_spans"]), expected_gap)
+
+    def test_advisory_marker_uses_the_same_source_snapshot(self) -> None:
+        path = self.root / "fixture.lean"
+        # A marker on a later line is not an advisory opt-in.
+        for contents, expected in (
+            ("  -- @norm-verify-advisory  \nimport X\n", True),
+            ("import X\n-- @norm-verify-advisory\n", False),
+            ("", False),
+        ):
+            with self.subTest(contents=contents):
+                path.write_text(contents, encoding="utf-8")
+                self.assertEqual(triage.sync_registry.is_advisory_norm_module(path), expected)
+                with patch.object(Path, "open", side_effect=AssertionError("source reopened")):
+                    self.assertEqual(
+                        triage.sync_registry.is_advisory_norm_module(path, contents=contents), expected
+                    )
+
     def test_per_article_readiness_tiers_and_extraction_defects(self) -> None:
         # 1) Constitution: Art 1 strict clean; Art 2 corpus quote gap + clause omission
         const_rep = triage.law_readiness_report("cn_01_001", root=self.root)

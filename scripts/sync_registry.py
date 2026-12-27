@@ -134,10 +134,12 @@ _LEAN_SCAN_RE = re.compile(
 _MD_LINK_RE = re.compile(r"(?<!!)\[([^\]]+)\]\(([^)]+)\)")
 
 
-def is_advisory_norm_module(path: Path) -> bool:
-    """Explicit opt-in marker for cross-layer advisory modules beside semantics."""
-    with path.open(encoding="utf-8") as source:
-        return source.readline().strip() == "-- @norm-verify-advisory"
+def is_advisory_norm_module(path: Path, *, contents: str | None = None) -> bool:
+    """Explicit opt-in marker, using an already read source snapshot if provided."""
+    if contents is None:
+        with path.open(encoding="utf-8") as source:
+            contents = source.readline()
+    return contents.partition("\n")[0].strip() == "-- @norm-verify-advisory"
 
 
 def is_semantics_test(path: Path, root: Path) -> bool:

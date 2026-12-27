@@ -1041,6 +1041,8 @@ def _discover_verified_corpora(
 def evaluate_article_quote_coverage(
     article_obj: parsers.Article,
     item_rows: list[dict[str, Any]],
+    *,
+    include_spans: bool = True,
 ) -> dict[str, Any]:
     """Check character-level material quote coverage against a verified corpus Article.
 
@@ -1108,9 +1110,10 @@ def evaluate_article_quote_coverage(
         if "\n" in unit and unit.replace("\n", "") == quote:
             original = [i for i, ch in enumerate(unit) if ch != "\n"]
             return {start + original[i] for i in range(len(original))}
-        if quote not in unit or unit.find(quote) != unit.rfind(quote):
+        first = unit.find(quote)
+        if first < 0 or unit.find(quote, first + 1) >= 0:
             return set()
-        pos = start + unit.index(quote)
+        pos = start + first
         return set(range(pos, pos + len(quote)))
 
     quote_covered: set[int] = set()
@@ -1134,22 +1137,23 @@ def evaluate_article_quote_coverage(
                     quote_covered |= locate_quote(path, first_line)
 
     covered_material = material & quote_covered
-    uncovered = sorted(material - quote_covered)
-    runs: list[list[int]] = []
-    for idx in uncovered:
-        if runs and runs[-1][1] == idx:
-            runs[-1][1] += 1
-        else:
-            runs.append([idx, idx + 1])
-    spans = [{"start": a, "end": b, "text": whole[a:b]} for a, b in runs]
     total_mat = len(material)
     cov_mat = len(covered_material)
+    spans = []
+    if include_spans:
+        runs: list[list[int]] = []
+        for idx in sorted(material - quote_covered):
+            if runs and runs[-1][1] == idx:
+                runs[-1][1] += 1
+            else:
+                runs.append([idx, idx + 1])
+        spans = [{"start": a, "end": b, "text": whole[a:b]} for a, b in runs]
     return {
         "corpus_available": True,
         "material_chars": total_mat,
         "quote_covered_chars": cov_mat,
         "coverage_ratio": round(cov_mat / total_mat, 4) if total_mat else 1.0,
-        "quote_gap_chars": len(uncovered),
+        "quote_gap_chars": total_mat - cov_mat,
         "unlocated_quotes": unlocated_quotes,
         "uncovered_spans": spans,
     }
@@ -1201,6 +1205,7 @@ def _triage_single_article(
     corpus_art: parsers.Article | None = None,
     *,
     check_clause_omissions: bool = False,
+    include_quote_spans: bool = True,
 ) -> dict[str, Any]:
     live_paras: list[str] = sec["live_paragraphs"]
     cpaths: list[list[int]] = sec["child_paths"]
@@ -1240,7 +1245,9 @@ def _triage_single_article(
     non_verbatim_who = any(r["who"] not in r["quote"] for r in all_rules)
     non_verbatim_what = any(r["what"] not in r["quote"] for r in all_rules)
 
-    quote_cov = evaluate_article_quote_coverage(corpus_art, item_rows) if corpus_art is not None else None
+    quote_cov = evaluate_article_quote_coverage(
+        corpus_art, item_rows, include_spans=include_quote_spans
+    ) if corpus_art is not None else None
     has_corpus_quote_gap = bool(
         quote_cov and quote_cov["corpus_available"] and (quote_cov["quote_gap_chars"] > 0 or quote_cov["unlocated_quotes"] > 0)
     )
@@ -1421,11 +1428,13 @@ def _scan_semantics_modules(
 
     for path in sorted(sem_dir.rglob("*.lean")):
         rel_sem = path.relative_to(sem_dir)
-        if len(rel_sem.parts) < 2 or sync_registry.is_semantics_test(path, root) or sync_registry.is_advisory_norm_module(path):
+        if len(rel_sem.parts) < 2 or sync_registry.is_semantics_test(path, root):
+            continue
+        raw = path.read_text(encoding="utf-8")
+        if sync_registry.is_advisory_norm_module(path, contents=raw):
             continue
         dept = rel_sem.parts[0]
         mod_name = module_name_for_path(path.relative_to(root))
-        raw = path.read_text(encoding="utf-8")
         if only_statute is not None and "legal_edition_family" not in raw:
             if not _raw_mentions_statute(raw, dept, only_statute, mod_to_laws.get(mod_name, set())):
                 if ".source" not in raw and "fromEditions" not in raw:
@@ -1692,7 +1701,7 @@ def scan_summary(*, root: Path = ROOT) -> dict[str, Any]:
                 continue
             extraction_totals["numbered_live_articles"] += 1
             c_art = corpus_info["articles"].get(akey) if corpus_info else None
-            tri = _triage_single_article(sec, item_rows, c_art)
+            tri = _triage_single_article(sec, item_rows, c_art, include_quote_spans=False)
             if tri["has_readable_records"]:
                 extraction_totals["articles_with_readable_records"] += 1
             if tri["missing_paragraphs"]:
