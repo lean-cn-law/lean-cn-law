@@ -21,24 +21,21 @@ private def peopleCourtType : ObjectRef := (.category ⟨"cn.classification.stat
 private def peopleProcuratorateType : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.people_procuratorate"⟩)
 
 
-/-- A list of actors and a list of predicates checked separately would miss
-a swapped endpoint or a missing edge for just one actor. -/
-def covers [DecidableEq α] (edges : List (ObjectRelation Bool (α ⊕ ObjectId) ObjectId))
-    (actors : List α) (roles : List (ObjectId × ObjectId)) : Bool :=
-  !actors.isEmpty && !roles.isEmpty &&
-  (edges.map fun edge => (edge.participants true, edge.participants false, edge.property)) ==
-    actors.flatMap fun actor => roles.map fun (target, role) => (.inl actor, .inr target, role)
+private def representativeActors : List ObjectRef :=
+  [.object npcOrgId, .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩]
 
-private def representatives (fields : representativeOrigin.model.Shape) : Bool :=
-  representativeOrigin.quantifier == .universal &&
-  fields.representativeOrgans == [representativeOrigin.npcOrgans, representativeOrigin.localCongress] &&
-  fields.representativeOrgans == powerOrgans.organs &&
-  representativeOrigin.representativeLocalLevels == powerOrgans.localLevels &&
+private def representatives (frames : List SourcePredicateFrame) : Bool :=
+  frames.map (·.predicate) ==
+    [some (id3 "formedByDemocraticElection"), some (id3 "accountableToPeople"), some (id3 "supervisedByPeople")] &&
+  frames.map (fun frame => frame.membersAt? .obl) ==
+    [some [id3 "democraticElection"], some [popularSovereignty.holder], some [popularSovereignty.holder]] &&
+  representativeOrigin.representativeLevelScope == powerOrgans.localLevels &&
   representativeOrigin.representativeLevelQuantifier == .universal &&
-  covers representativeOrigin.representativeRelations fields.representativeOrgans
-    [(id3 "democraticElection", id3 "formedByDemocraticElection"),
-     (popularSovereignty.holder, id3 "accountableToPeople"),
-     (popularSovereignty.holder, id3 "supervisedByPeople")]
+  frames.all (fun frame =>
+    (frame.memberBindingsAt? .nsubj).any (fun members => members.map (·.referent) == representativeActors.map some) &&
+    frame.quantifierAt? .advmod == some .universal &&
+    (frame.argumentAt? .nsubj).any (fun argument => argument.nominalStructure.any fun member =>
+      member.attachments.any (fun edge => edge.role == .nmod)))
 
 -- Verify the independent actor list, typed quantifier, predicate and
 -- endpoint together on every actual frame. No author-side expansion.
@@ -124,8 +121,10 @@ def project (fields : Fields) (name : Lean.Name) (sentence : SentenceProjection)
     Tree.tokens comma == ["，"] && Tree.tokens comma' == ["，"])
   let who := String.join (Tree.tokens subject)
   if name == `CnLaw.Semantics.Constitution.GeneralPrinciple.representativeOrigin then
-    let [rule] := representativeOriginHistory.rules.filter (·.reading.source == source) | none
-    guard (representatives rule.expected)
+    let [(edition, _)] := CnLaw.Semantics.Constitution.editionFamily.registered.filter
+      (·.2.reference.key == source.provision.edition) | none
+    let rule ← representativeOrigin.modelAt edition
+    guard (rule.reading.source == source && representatives rule.expected)
     if let .extraction := fields then
       return { kind, quote, who,
                what := String.join ([formation, comma, responsible, comma', supervised].flatMap Tree.tokens) }
@@ -183,7 +182,7 @@ def regressions {α β : Type} [DecidableEq β] (model : LegalModel α)
   agrees model.reading.source snapshot :: CnLawNormVerify.CheckedAspect.regressions model aspect snapshot
 
 private def first := democraticCentralismHistory.ruleAt ⟨.amended2018, by decide⟩
-private def second := representativeOriginHistory.ruleAt ⟨.amended2018, by decide⟩
+private def second := representativeOrigin.modelInEdition ⟨.amended2018, by decide⟩
 private def fourth := centralLocalDivisionHistory.ruleAt ⟨.amended2018, by decide⟩
 
 /-- Specialize the retained reader without rebuilding its source or its edges. -/
@@ -207,11 +206,8 @@ def centralism : Aspect first ObjectId where
       decode := fun text => mapping.decode ("中华人民共和国的国家机构" ++ text) }
 
 def actors : Aspect second ObjectRef where
-  select fields :=
-    if representatives fields &&
-        representativeOrigin.normEffect.kind == .procedure then
-      fields.representativeOrgans
-    else []
+  select frames := if representatives frames then
+    ((frames.head?.bind (·.memberBindingsAt? .nsubj)).getD []).filterMap (·.referent) else []
   mapping :=
     { entries := [("全国人民代表大会", [.object npcOrgId]),
         ("地方各级人民代表大会", [.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩])] }
@@ -219,20 +215,11 @@ def actors : Aspect second ObjectRef where
     { relation := .procedure,focus := .subject "由民主选举产生，对人民负责，受人民监督",prerequisites := []
       decode := decodeCoveredClauses "和" mapping.decode }
 
-def representativeModes (fields : representativeOrigin.model.Shape)
-    (edges : List (ObjectRelation Bool (ObjectRef ⊕ ObjectId) ObjectId)) : List ObjectId :=
-  let roles := [(id3 "democraticElection", id3 "formedByDemocraticElection"),
-    (popularSovereignty.holder, id3 "accountableToPeople"),
-    (popularSovereignty.holder, id3 "supervisedByPeople")]
-  if representatives fields && representativeOrigin.normEffect.kind == .procedure &&
-      covers edges fields.representativeOrgans roles then
-    roles.map Prod.snd
-  else []
-
 def modes : Aspect second ObjectId where
-  select fields := representativeModes fields representativeOrigin.representativeRelations
+  select frames := if representatives frames then frames.filterMap (·.predicate) else []
   mapping :=
-    { entries := [(String.join (representativeOrigin.components.dropLast.map (·.text)),
+    { entries := [(String.join (((representativeOrigin.retainedSyntax .amended2018).join.map
+        (fun tree => tree.components.dropLast.map (·.text))).getD []),
         [id3 "formedByDemocraticElection", id3 "accountableToPeople", id3 "supervisedByPeople"])] }
   compare mapping :=
     { relation := .procedure,actor := "全国人民代表大会和地方各级人民代表大会",prerequisites := [],auditModelOmissions := true

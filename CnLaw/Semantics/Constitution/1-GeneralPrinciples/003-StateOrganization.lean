@@ -79,7 +79,9 @@ formalized_article article3
 
   | S representativeOrigin source 3 "2"
     -- AI 层级原文：句子｜全国人民代表大会和地方各级人民代表大会都由民主选举产生，对人民负责，受人民监督。
-    | NOUN as representativeOrgans  -- AI 层级原文：名词短语｜全国人民代表大会和地方各级人民代表大会
+      ({ conclusion := "全国及地方各级人民代表大会皆经民主选举产生，对人民负责，受人民监督。",
+         scopeNote := "不由本款推断具体选举方式、追责程序或监督渠道。", value := some frames })
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜全国人民代表大会和地方各级人民代表大会
       , { description := "全国人民代表大会和地方各级人民代表大会共同作主语，后面的三项谓语均由二者承担。" }
       | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm =>
           model npcOrgans := powerOrgans.npc =>
@@ -87,55 +89,48 @@ formalized_article article3
             scopeFacets := [⟨"机关身份", "不复核某一届的组成或现实履职记录。"⟩] }
       | CCONJ "和"
       | NOUN .conj use_term powerOrgans.localCongressTerm  -- AI 层级原文：名词短语｜地方各级人民代表大会
-        | NOUN .adjunction use_term powerOrgans.localLevelsTerm  -- AI 层级原文：名词短语·修饰｜地方各级
+        | NOUN .adjunction .nmod use_term powerOrgans.localLevelsTerm  -- AI 层级原文：名词短语·修饰｜地方各级
           | NOUN "地方" =>
               use_term powerOrgans.localLevelTerm as representativeLocalLevel =>
                 { explanation := "复用第二条的地方层级。" }
           | NOUN  -- AI 层级原文：名词短语｜各级
-            | DET "各" =>
+            | DET "各" .det =>
                 model representativeLevelQuantifier :=
                   powerOrgans.levelQuantifier =>
                     { explanation := "复用第二条的逐级量化；不列举具体层级。" }
             | NOUN "级" =>
                 model representativeLevelScope := powerOrgans.localLevels =>
                   { explanation := "「级」承接本短语的层级范围，不另设层级名单。" }
-          , { description := "复用第二条的地方各级范围，不在本款枚举人大层级。"
-              formalization := fun node =>
-                model representativeLocalLevels := representativeOrigin.representativeLevelScope => node }
+          , { description := "复用第二条的地方各级范围，不在本款枚举人大层级。" }
         | NOUN "人民代表大会" =>
             model representativeLocalCongress := powerOrgans.localCongress =>
               { explanation := "中心词实指由本短语所限定的机关类别，不是任一具名机关。" }
-        , { description := "复用第二条已限定的地方各级人民代表大会类别，不另枚举层级。"
-            formalization := fun node =>
-              model localCongress := representativeOrigin.representativeLocalCongress => node }
-    | VERB  -- AI 层级原文：动词短语｜都由民主选举产生，对人民负责，受人民监督
-      | ADV "都" =>
-          model quantifier : CnLaw.LegalModel.ScopeQuantifier := .universal =>
+        , { description := "复用第二条已限定的地方各级人民代表大会类别，不另枚举层级。" }
+    | VERB as frames  -- AI 层级原文：动词短语｜都由民主选举产生，对人民负责，受人民监督
+      | ADV .adjunction .advmod
+        | ADV "都" => model quantifier : RelationalNormEffect := ⟨.procedure, some .universal⟩ =>
             { explanation := "「都」把后面的产生、负责和监督关系一并覆盖到两类人民代表大会。"
               scopeFacets := [⟨"量化范围", "覆盖本款列出的两类机关，不把某一类的属性误读为另一类的属性。"⟩] }
+        , { description := "量化共同作用于以下三项谓词。", adjunctDistribution := .distributive }
       | VERB  -- AI 层级原文：动词短语｜由民主选举产生
-        | ADP "由" =>
-            model formationBy : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
-              PropertyAttribution.mk =>
-              { explanation := "民主选举是产生的方式，不是负责或监督的对象。" }
-        | NOUN "民主选举" export_term democraticElectionTerm =>
-            model election : ObjectId :=
-              ⟨"cn.constitution.art3.democraticElection"⟩ =>
-                { explanation := "「民主选举」是本款产生人民代表大会的方式；本款不区分直接选举与间接选举。"
-                  scopeFacets := [⟨"方式范围", "具体选民、候选人和选举程序另依选举法律及事实核对，不由本款直接证明。"⟩] }
+        | ADP .adjunction .obl
+          | ADP "由", { explanation := "民主选举是产生的方式，不是负责或监督的对象。" }
+          | NOUN "民主选举" .obl export_term democraticElectionTerm =>
+              model election : ObjectId :=
+                ⟨"cn.constitution.art3.democraticElection"⟩ =>
+                  { explanation := "「民主选举」是本款产生人民代表大会的方式；本款不区分直接选举与间接选举。"
+                    scopeFacets := [⟨"方式范围", "具体选民、候选人和选举程序另依选举法律及事实核对，不由本款直接证明。"⟩] }
         | VERB "产生" =>
             model elected : ObjectId := ⟨"cn.constitution.art3.formedByDemocraticElection"⟩ =>
               { explanation := "把人大作为产生的机关、民主选举作为产生方式。" }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜对人民负责
-        | ADP "对" =>
-            model accountableTowards : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
-              PropertyAttribution.mk =>
-              { explanation := "人民是负责所指向的对象。" }
-        | NOUN "人民" =>
-            use_term popularSovereignty.peopleTerm as people =>
-              { explanation := "「人民」复用第二条第一款的整体政治主体身份，不缩减为单个公民或机关。"
-                scopeFacets := [⟨"主体范围", "同一人民同时是负责的对象和之后监督关系的主体。"⟩] }
+        | ADP .adjunction .obl
+          | ADP "对", { explanation := "人民是负责所指向的对象。" }
+          | NOUN "人民" .obl =>
+              use_term popularSovereignty.peopleTerm as people =>
+                { explanation := "「人民」复用第二条第一款的整体政治主体身份，不缩减为单个公民或机关。"
+                  scopeFacets := [⟨"主体范围", "同一人民同时是负责的对象和之后监督关系的主体。"⟩] }
         | VERB "负责" =>
             model accountability : ObjectId :=
               ⟨"cn.constitution.art3.accountableToPeople"⟩ =>
@@ -143,11 +138,8 @@ formalized_article article3
                   scopeFacets := [⟨"关系范围", "责任关系的具体实现方式、法律后果和救济程序另核。"⟩] }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜受人民监督
-        | AUX "受" =>
-            model supervisedThrough : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
-              PropertyAttribution.mk =>
-              { explanation := "人民是监督方，人大这一侧是受监督方。" }
-        | NOUN "人民" =>
+        | AUX "受" .aux, { explanation := "人民是监督方，人大这一侧是受监督方。" }
+        | NOUN "人民" .obl =>
             use_term popularSovereignty.peopleTerm as supervisingPeople =>
               { explanation := "这里的「人民」仍指前一谓语所及的人民，是本分句监督的主体。" }
         | VERB "监督" =>
@@ -155,19 +147,6 @@ formalized_article article3
               ⟨"cn.constitution.art3.supervisedByPeople"⟩ =>
                 { explanation := "「受人民监督」表示人民代表大会处于人民监督之下的宪法关系。"
                   scopeFacets := [⟨"关系范围", "「监督」不等于具体罢免或诉讼程序；本款也未限定唯一监督渠道。"⟩] }
-      , { description := "「都」把三项关系分别施加于两类人民代表大会；三项各取自己的关系和对象。"
-          formalization := fun node =>
-            model normEffect : RelationalNormEffect := ⟨.procedure, some representativeOrigin.quantifier⟩ =>
-            model representativeRelations :
-              (List (CnLaw.Objects.ObjectRelation Bool (CnLaw.Objects.ObjectRef ⊕ ObjectId) ObjectId)) :=
-              (if representativeOrigin.quantifier == .universal then
-                representativeOrigin.representativeOrgans.flatMap fun organ =>
-                  [representativeOrigin.formationBy representativeOrigin.election representativeOrigin.elected,
-                   representativeOrigin.accountableTowards representativeOrigin.people representativeOrigin.accountability,
-                   representativeOrigin.supervisedThrough representativeOrigin.supervisingPeople representativeOrigin.supervision].map
-                    fun link =>
-                      ⟨fun isOrgan => if isOrgan then .inl organ else .inr link.subject, link.property⟩
-               else []) => node }
     | PUNCT "。"
 
   -- 分版原文由下列同一棵树产生；2018 年版只在主语内增加一个成员。
@@ -399,7 +378,7 @@ private def siblings (row : SentenceProjection) (a b : String) : Bool :=
 private def secondRows := rows.filter (·.source.quotation == secondQuotation)
 
 #guard (secondRows.filter (·.source.provision.edition == "2018-03-11")).map (·.source) ==
-  [(representativeOriginHistory.ruleAt ⟨.amended2018, by decide⟩).reading.source]
+  [(representativeOrigin.modelInEdition ⟨.amended2018, by decide⟩).reading.source]
 
 -- The two organ names share the same subject and the three consequence phrases
 -- are coordinated predications, not three separate subjects.
@@ -496,10 +475,12 @@ private def firstRows := rows.filter (·.source.quotation == firstQuotation)
 #guard democraticCentralism.principleRelation.participants false == .inr democraticCentralism.principle
 #guard democraticCentralism.principleRelation.property == democraticCentralism.implementation
 
-#guard representativeOrigin.quantifier == .universal
-#guard representativeOrigin.representativeOrgans == powerOrgans.organs
-#guard representativeOrigin.representativeOrgans ==
+private def expectedRepresentatives : List CnLaw.Objects.ObjectRef :=
   [.object npcOrgId, .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩]
+
+#guard expectedRepresentatives == powerOrgans.organs
+#guard representativeOrigin.quantifier.kind == .procedure &&
+  representativeOrigin.quantifier.distribution == some .universal
 #guard representativeOrigin.people == popularSovereignty.holder
 #guard representativeOrigin.election ==
   (⟨"cn.constitution.art3.democraticElection"⟩ : CnLaw.Objects.ObjectId)
@@ -682,11 +663,11 @@ private def narrowOrganScope (tree : OrganTree) : Option OrganTree := do
 #guard article3.reviewProjection.sentences.filter (fun row => row.source.quotation == secondQuotation)
     |>.all (fun row =>
       siblings row "地方各级" "人民代表大会" && siblings row "各" "级")
-#guard representativeOrigin.representativeOrgans ==
-  [representativeOrigin.npcOrgans, representativeOrigin.localCongress]
+#guard expectedRepresentatives ==
+  [representativeOrigin.npcOrgans, representativeOrigin.representativeLocalCongress]
 #guard representativeOrigin.representativeLocalLevel == powerOrgans.localLevel
-#guard representativeOrigin.representativeLocalLevels.1 == powerOrgans.localLevels.1
-#guard representativeOrigin.representativeLocalLevels.2 == powerOrgans.localLevels.2
+#guard representativeOrigin.representativeLevelScope.1 == powerOrgans.localLevels.1
+#guard representativeOrigin.representativeLevelScope.2 == powerOrgans.localLevels.2
 #guard centralLocalDivision.localTier == powerOrgans.localLevel
 #guard centralLocalDivision.organsInDivision == democraticCentralism.organs
 #guard centralLocalDivision.leadershipScope.predicate == some centralLocalDivision.localExercise
@@ -743,19 +724,22 @@ private def accountabilityRolesStable (edition : CnLaw.Semantics.Constitution.Ed
 #guard [CnLaw.Semantics.Constitution.Edition.enacted1982, .amended1988, .amended1993, .amended1999,
   .amended2004, .amended2018].all accountabilityRolesStable
 
--- The author tree drives all three predicates, with the distinct right endpoint
--- for formation and the correct People's reference for each later predicate.
-#guard representativeOrigin.representativeRelations.map (fun row => row.participants true) ==
-  powerOrgans.organs.flatMap (fun organ => List.replicate 3 (.inl organ))
-#guard representativeOrigin.representativeRelations.map (fun rel =>
-  (rel.participants true, rel.participants false, rel.property)) ==
-  representativeOrigin.representativeOrgans.flatMap (fun organ =>
-    [(.inl organ, .inr representativeOrigin.election, representativeOrigin.elected),
-     (.inl organ, .inr representativeOrigin.people, representativeOrigin.accountability),
-     (.inl organ, .inr representativeOrigin.supervisingPeople, representativeOrigin.supervision)])
-#guard (representativeOrigin.representativeRelations.map (·.property)).eraseDups ==
-  [representativeOrigin.elected, representativeOrigin.accountability, representativeOrigin.supervision]
-#guard representativeOrigin.representativeOrgans == powerOrgans.organs
+-- The retained source has three independent local endpoints, a shared
+-- subject group and one actual distributive quantifier.
+private def actualRepresentatives (frames : List SourcePredicateFrame) : Bool :=
+  frames.map (·.predicate) == [some representativeOrigin.elected,
+    some representativeOrigin.accountability, some representativeOrigin.supervision] &&
+  frames.map (fun f => f.membersAt? .obl) ==
+    [some [representativeOrigin.election], some [popularSovereignty.holder],
+     some [popularSovereignty.holder]] &&
+  frames.all (fun f =>
+    (f.memberBindingsAt? .nsubj).any (fun members => members.map (·.referent) == expectedRepresentatives.map some) &&
+    f.quantifierAt? .advmod == some .universal &&
+    (f.argumentAt? .nsubj).any (fun arg => arg.nominalStructure.any (fun member =>
+      member.attachments.any (fun edge => edge.role == .nmod))))
+
+#guard organEditions.all fun e => (representativeOrigin.modelAt e).any
+  (fun m => actualRepresentatives m.expected)
 
 -- The current article 3(3) relationship roles cannot collapse into the
 -- second paragraph's distinct relations to the people.
@@ -769,7 +753,8 @@ private def declared (entries : List CnLaw.Syntax.Terminology.Entry) :=
 
 #guard (declared democraticCentralism.termEntries).map (·.spelling) ==
   ["国家机构", "民主集中制"]
-#guard (declared representativeOrigin.termEntries).map (·.spelling) == ["民主选举"]
+#guard organEditions.all fun e =>
+  (declared (representativeOrigin.termOccurrencesAt e)).map (·.spelling) == ["民主选举"]
 -- Contextual facets keep their typed models without widening the public vocabulary.
 #guard (declared centralLocalDivision.termEntries).isEmpty
 #guard centralLocalDivision.localInitiative != centralLocalDivision.localEnthusiasm
@@ -777,8 +762,7 @@ private def declared (entries : List CnLaw.Syntax.Terminology.Entry) :=
 
 -- The two head leaves use Article 2's contextual meanings. The surrounding
 -- phrase must consume these typed leaves, not pass on a grammar-only label.
-#guard representativeOrigin.representativeLocalLevels == representativeOrigin.representativeLevelScope
-#guard representativeOrigin.localCongress == representativeOrigin.representativeLocalCongress
+
 
 end CnLaw.ConstitutionArticle3Checks
 
@@ -921,29 +905,38 @@ private def changeFields (edit : Norm → Norm) : Snapshot :=
 #guard !(checkedEvidence accountability classes snapshot).isEmpty
 #guard (checkedEvidence accountability classes (changeFields fun r => { r with exc := ["unsupported"] })).isEmpty
 
--- Keep both individual nodes intact. Check the supplied collection and its scope.
+-- Mutate one actual subject group while all predicates and sibling
+-- frames retain their values; the independent verifier must reject it.
 open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization in
 #guard
-  let actual := representativeOrigin.model.expected
-  let organs := actual.representativeOrgans
-  actors.select actual == organs && organs.length == 2 &&
-    [organs.reverse, organs.take 1, organs ++ organs].all fun changed =>
-      let wrong := { actual with representativeOrgans := changed }
+  let actual := (representativeOrigin.modelInEdition ⟨.amended2018, by decide⟩).expected
+  let subjects := actual.head?.bind (·.memberBindingsAt? .nsubj) |>.getD []
+  actors.select actual == ConstitutionArticle3Checks.expectedRepresentatives && subjects.length == 2 &&
+    [subjects.reverse, subjects.take 1, subjects ++ subjects].all fun changed =>
+      let wrong := actual.map fun f =>
+        if f.predicate == some representativeOrigin.accountability then
+          { f with arguments := f.arguments.map fun a =>
+            if a.role == .nsubj then { a with value := .nominal changed } else a }
+        else f
       (actors.select wrong).isEmpty && (modes.select wrong).isEmpty
 
--- Changing whom the organs answer to invalidates the mode, not the list of organs.
-open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.Tests.Adapters in
+-- Change only the actual local endpoint identity while preserving every
+-- predicate and subject list.
+open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization in
 #guard
-  let actual := representativeOrigin.model.expected
-  let edges := representativeOrigin.representativeRelations
-  let wrong := edges.map fun edge =>
-    if edge.property == representativeOrigin.accountability then
-      { edge with participants := fun side =>
-          if side then edge.participants true else .inr ⟨"example.wrong"⟩ }
-    else edge
-  !(ConstitutionOrganization.modes.select actual).isEmpty &&
-  (ConstitutionOrganization.representativeModes actual wrong).isEmpty &&
-  ConstitutionOrganization.actors.select actual == actual.representativeOrgans
+  let actual := (representativeOrigin.modelInEdition ⟨.amended2018, by decide⟩).expected
+  let wrong := actual.map fun f =>
+    if f.predicate == some representativeOrigin.accountability then
+      { f with arguments := f.arguments.map fun a =>
+        if a.role == .obl then
+          match a.value with
+          | .nominal members => { a with value := .nominal (members.map fun m =>
+              {m with value := some ⟨"example.wrong"⟩ }) }
+          | _ => a
+        else a }
+    else f
+  !(modes.select actual).isEmpty && (modes.select wrong).isEmpty &&
+    (actors.select wrong).isEmpty
 
 -- Only vary one role in the supplied record. Keep all source nodes intact.
 open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.Tests.Adapters in
