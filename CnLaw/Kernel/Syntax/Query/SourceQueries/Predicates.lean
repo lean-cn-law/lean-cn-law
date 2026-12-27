@@ -535,6 +535,17 @@ private def ClauseTree.normativeQualifications? (tree : ClauseTree Component)
     tree.qualifyingPredications? predicate (contents.map (·.source)))
   return qualifications.flatten.eraseDups
 
+/-- Both nominal modalities and explicitly interpreted conduct nouns
+obtain content from the same actual nominal attachment geometry. -/
+private def ClauseTree.nominalContentPredicates? (tree : ClauseTree Component)
+    (argument : SourceArgumentBinding) (member : SourceBinding (Option ObjectId)) :
+    Option (List SourcePredicateFrame) := do
+  let some argumentNode := tree.subtreeAt argument.source | none
+  let paths ← ClauseTree.nominalMemberDependentsFrom? argumentNode argument member .acl
+  guard (!paths.isEmpty)
+  let contents ← paths.mapM (fun path => tree.predicateExtentFrames? path false)
+  return contents.flatten
+
 /-- Only an independent typed ascription on the governing head can turn
 mentioned nominal modalities into an asserted normative position. Read
 all actual nominal members and their actual content, never a sibling's
@@ -552,15 +563,11 @@ private def ClauseTree.ascribedPositions? (tree : ClauseTree Component) (frame :
   let argument ← frame.argumentAt? .obj
   let .nominal members := argument.value | none
   guard (!members.isEmpty)
-  let some argumentNode := tree.subtreeAt argument.source | none
   let positions ← members.mapM fun member => do
     let modality ← member.projectMeaning? (fun value => match value with
       | .modality kind => some kind
       | _ => none)
-    let paths ← ClauseTree.nominalMemberDependentsFrom? argumentNode argument member .acl
-    guard (!paths.isEmpty)
-    let contents ← paths.mapM (fun path => tree.predicateExtentFrames? path false)
-    let contents := contents.flatten
+    let contents ← tree.nominalContentPredicates? argument member
     return (⟨modality, contents⟩ : SourceNormativePosition)
   return positions
 
@@ -571,24 +578,42 @@ def ClauseTree.normativeAscriptionFor? (tree : ClauseTree Component) (key : Lean
   let qualifiers ← tree.normativeQualifications? frame positions
   return ⟨frame, positions, qualifiers⟩
 
-/-- Every realized normative position retains its actual governing
-predicate and content. A directly interpreted modality is not just a
-bare NKind that loses the content's source identity. Ascribed nominal
-modalities and directly marked predications share this frame. -/
+/-- Derive the normative content from one already resolved governing
+predicate. Explicitly interpreted eventive nominals can realize the
+content of a marked modality, but ordinary relative qualifications do
+not. Ambiguous mixtures of direct clauses and nominal conduct are
+rejected rather than silently dropping a source. -/
+def ClauseTree.normativeFrameFrom? (tree : ClauseTree Component)
+    (frame : SourcePredicateFrame) : Option SourceNormativeFrame := do
+  let positions : List SourceNormativePosition ← if frame.headBinding.any (fun head => head.meaning == some (.ascription .ascribes)) then
+      tree.ascribedPositions? frame
+    else do
+      let modality ← frame.modalityBinding?
+      let clauses := frame.arguments.filter (fun argument => [.xcomp, .ccomp].contains argument.role)
+      let nominalContents := frame.arguments.filterMap fun argument => do
+        let .nominal members := argument.value | none
+        if members.any (fun member => member.meaning == some (.predicativeContent .conduct)) then
+          some (argument, members)
+        else none
+      let contents ← if nominalContents.isEmpty then do
+          let contents ← clauses.mapM (fun argument => tree.predicateExtentFrames? argument.source false)
+          pure (if contents.isEmpty then [frame] else contents.flatten)
+        else do
+          guard clauses.isEmpty
+          let [(argument, members)] := nominalContents | none
+          guard (argument.role == .obj)
+          guard (members.all (fun member => member.meaning == some (.predicativeContent .conduct)))
+          let contents ← members.mapM (tree.nominalContentPredicates? argument)
+          pure contents.flatten
+      pure [⟨modality, contents⟩]
+  let qualifiers ← tree.normativeQualifications? frame positions
+  return ⟨frame, positions, qualifiers⟩
+
+/-- Resolve the actual source occurrence exactly once. -/
 def ClauseTree.normativeFrameFor? (tree : ClauseTree Component) (key : Lean.Name) :
     Option SourceNormativeFrame := do
   let frame ← tree.predicateFrameFor? key
-  if frame.headBinding.any (fun head => head.meaning == some (.ascription .ascribes)) then
-    let positions ← tree.ascribedPositions? frame
-    let qualifiers ← tree.normativeQualifications? frame positions
-    return ⟨frame, positions, qualifiers⟩
-  let modality ← frame.modalityBinding?
-  let contents ← (frame.arguments.filter (fun argument => [.xcomp, .ccomp].contains argument.role)).mapM
-    (fun argument => tree.predicateExtentFrames? argument.source false)
-  let contents := if contents.isEmpty then [frame] else contents.flatten
-  let positions : List SourceNormativePosition := [⟨modality, contents⟩]
-  let qualifiers ← tree.normativeQualifications? frame positions
-  return ⟨frame, positions, qualifiers⟩
+  tree.normativeFrameFrom? frame
 
 def ClauseTree.normativeFrame (tree : ClauseTree Component) (key : Lean.Name)
     (valid : (tree.normativeFrameFor? key).isSome = true) : SourceNormativeFrame :=
@@ -665,24 +690,45 @@ def SourcePredicateFrame.memberReports? (frame : SourcePredicateFrame)
     (observe : SourceBinding (Option ObjectId) → FactStatus) : Option (List NormativeMemberReport) :=
   frame.observeMembers? selector fun member => ⟨member, observe member⟩
 
+/-- The same report projection is used by a generated rule and by an
+actual native normative predicate. Applicability is established separately
+from observations of performance. -/
+def NormativeMemberCase.reports (facts : NormativeMemberCase Facts) (frame : SourceNormativeFrame) :
+    Except ConditionError (List (CnLaw.NKind × List (List NormativeMemberReport))) :=
+  frame.positions.mapM fun position => do
+    let contents ← position.contents.mapM fun content => do
+      let some reports := content.memberReports? facts.selector (facts.observe position.modality content) | throw .invalidScope
+      return reports
+    return (position.modality.value, contents)
+
 instance [ConditionEvidence.{u} Facts Input] : SourceQueryEvaluation.{u}
     (RulePair.Rule (FactStatus × Input) SourceNormativeFrame FactStatus) (NormativeMemberCase Facts)
     (Except ConditionError (FactStatus × List (CnLaw.NKind × List (List NormativeMemberReport)))) where
   evaluate query facts := do
     let (status, frame) ← query.validatedNormativeFrame facts.scope facts.facts
-    let reports ← frame.positions.mapM fun position => do
-      let contents ← position.contents.mapM fun content => do
-        let some reports := content.memberReports? facts.selector (facts.observe position.modality content) | throw .invalidScope
-        return reports
-      return (position.modality.value, contents)
-    return (status, reports)
+    return (status, ← facts.reports frame)
 
-/-- A condition bound to a concrete nominal retains the exact local head
-and its actual qualifications. A predicative qualifier is a genuine
-predicate, never an absent modifier. The object-facet provider can read
-an intransitive qualifying predicate and its bound local modifiers; if
-there are core arguments or unresolved operands, that provider cannot
-stand in for the richer source-predicate interpretation. -/
+/-- Read lexical and supported predicative facets of the actual nominal
+frame. Both condition evidence and native holder qualification use this
+same projection. Unresolved predicate arguments are not omitted. -/
+private def ClauseTree.qualifiedNominalFacets? (tree : ClauseTree Component)
+    (frame : SourceNominalFrame) : Option (List ObjectId) := do
+  let predicates ← frame.predications.mapM fun edge => do
+    guard (edge.governed.source == frame.headBinding.source)
+    let predicates ← tree.predicateExtentFrames? edge.attachment false
+    let facets ← predicates.mapM fun predicate => do
+      let action ← predicate.predicate
+      guard (predicate.arguments.all (fun arg => [.advmod, .amod, .nmod].contains arg.role))
+      let facets ← predicate.arguments.mapM fun argument => do
+        guard (!argument.bindings.isEmpty)
+        argument.bindings.mapM (·.value)
+      return action :: facets.flatten
+    return facets.flatten
+  return frame.qualifiers ++ predicates.flatten
+
+
+/-- A condition bound to a concrete nominal retains its exact local head
+and actual qualifications. -/
 def ClauseTree.qualifiedNominalAt (tree : ClauseTree Component) (key : Lean.Name) :
     Option (ObjectId × List ObjectId) := do
   let (path, object) ← tree.conditionObjectAt? key
@@ -695,18 +741,12 @@ def ClauseTree.qualifiedNominalAt (tree : ClauseTree Component) (key : Lean.Name
   let [localFrame] ← ClauseTree.nominalFrames parent | none
   guard (localFrame.headBinding.source == ⟨[index]⟩ && localFrame.head == object)
   let frame := localFrame.rebase parentPath
-  let predicates ← frame.predications.mapM fun edge => do
-    guard (edge.governed.source == frame.headBinding.source)
-    let predicates ← tree.predicateExtentFrames? edge.attachment false
-    let facets ← predicates.mapM fun predicate => do
-      let action ← predicate.predicate
-      guard (predicate.arguments.all (fun arg => [.advmod, .amod, .nmod].contains arg.role))
-      let facets ← predicate.arguments.mapM fun argument => do
-        guard (!argument.bindings.isEmpty)
-        argument.bindings.mapM (·.value)
-      return action :: facets.flatten
-    return facets.flatten
-  return (object, frame.qualifiers ++ predicates.flatten)
+  return (object, ← tree.qualifiedNominalFacets? frame)
+
+private def QualifiedNominalEvidence.observeQualified (facts : QualifiedNominalEvidence)
+    (object : ObjectId) (modifiers : List ObjectId) : FactStatus :=
+  if modifiers.isEmpty then facts.unqualified facts.participant object
+  else FactStatus.all (modifiers.map (facts.qualified facts.participant object))
 
 /-- Use the common actual condition compiler for the qualified head and
 its independently checked object facets, including supported predicative
@@ -714,9 +754,7 @@ facets; an unresolved predication cannot masquerade as unqualified. -/
 instance : ConditionEvidence QualifiedNominalEvidence (ObjectId → FactStatus) where
   reader source _ key := do
     let (object, modifiers) ← source.qualifiedNominalAt key
-    return fun facts =>
-      if modifiers.isEmpty then facts.unqualified facts.participant object
-      else FactStatus.all (modifiers.map (facts.qualified facts.participant object))
+    return fun facts => facts.observeQualified object modifiers
   input source _ observations := source.objectObservationInput observations
 
 /-- Adapt the identical source evidence to an existing generated rule's
@@ -794,6 +832,42 @@ private def SourceQuery.validatedPredicateFrame (query : SourceQuery Component S
   let some frame := query.tree.predicateFrameFor? (sourceNode query.name) | throw .invalidScope
   unless frame == query.value do throw .invalidScope
   return frame
+
+/-- This native holder contract is for an actual singular qualified
+nominal subject, with no independent source conditions. If a selected
+predicate owns or inherits marked conditions, use the generated
+rule's condition plan instead of treating their absence from this
+contract as established. -/
+private def ClauseTree.unconditionedNativeHolder? (tree : ClauseTree Component)
+    (frame : SourcePredicateFrame) : Option (ObjectId × List ObjectId) := do
+  -- A supporting conditional clause may lie outside the member's own
+  -- constituent. Never bypass it through the unconditioned native contract.
+  for depth in List.range (frame.source.depth + 1) do
+    let some ancestor := tree.subtreeAt (frame.source.take depth) | none
+    guard (ancestor.value.cat.conditionSubject.isNone)
+    guard (not (ancestor.value.cat.link.any (fun link => match link with
+      | (.conditional, _, _) => true
+      | _ => false)))
+  let roots := (frame.source :: frame.arguments.map (·.source)).eraseDups
+  for root in roots do
+    let some part := tree.subtreeAt root | none
+    guard (part.positionedSubtrees.all (fun (_, node) => node.value.cat.conditionInput.isNone &&
+      node.value.cat.conditionSubject.isNone))
+  let subject ← frame.argumentAt? .nsubj
+  guard (frame.argumentAt? .csubj |>.isNone)
+  let [nominal] := subject.nominalFrames | none
+  let [member] := subject.bindings | none
+  guard (member == nominal.headBinding.optionalObject)
+  return (nominal.head, ← tree.qualifiedNominalFacets? nominal)
+
+instance : SourceQueryEvaluation SourcePredicateFrame (NormativeMemberCase QualifiedNominalEvidence)
+    (Except ConditionError (FactStatus × List (CnLaw.NKind × List (List NormativeMemberReport)))) where
+  localOccurrence := true
+  evaluate query facts := do
+    let actual ← query.validatedPredicateFrame
+    let some (holder, modifiers) := query.tree.unconditionedNativeHolder? actual | throw .invalidScope
+    let some frame := query.tree.normativeFrameFrom? actual | throw .invalidScope
+    return (facts.scope.and (facts.facts.observeQualified holder modifiers), ← facts.reports frame)
 
 instance : SourceQueryEvaluation (List SourcePredicateFrame) PredicateMemberCase
     (Except ConditionError (List (SourcePredicateFrame × List NormativeMemberReport))) where

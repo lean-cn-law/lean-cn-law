@@ -57,6 +57,7 @@ inductive SourceAtomicMeaning where
   | participantRole (value : ArgumentStructure.ThetaRole)
   | enumerationExtent (value : CnLaw.Interpretation.EnumerationExtent)
   | appositionReading (value : CnLaw.Interpretation.AppositionReading)
+  | predicativeContent (value : CnLaw.PredicativeNominalContent)
   deriving BEq
 
 /-- A relational norm can carry its actual quantifier without erasing its
@@ -352,6 +353,9 @@ instance : SourceAtomicValue CnLaw.Interpretation.EnumerationExtent where
 
 instance : SourceAtomicValue CnLaw.Interpretation.AppositionReading where
   meaning := .appositionReading
+
+instance : SourceAtomicValue CnLaw.PredicativeNominalContent where
+  meaning := .predicativeContent
 
 /-- Register the actual typed model of a word or phrase at that exact
 occurrence. Multiple models do not overwrite one another. -/
