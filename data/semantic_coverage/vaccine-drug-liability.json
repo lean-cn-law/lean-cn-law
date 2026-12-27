@@ -88,5 +88,17 @@
     "article": "80",
     "module": "CnLaw.Semantics.Administrative.VaccineAdministration.DrugLiability",
     "theorem": "CnLaw.Semantics.VaccineAdministration.DrugLiability.personal_result"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.DrugLiability",
+    "theorem": "CnLaw.Semantics.VaccineAdministration.DrugLiability.unit_fine_absolute_minimum"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.DrugLiability",
+    "theorem": "CnLaw.Semantics.VaccineAdministration.DrugLiability.unit_unknown_at_minimum"
   }
 ]

@@ -117,8 +117,24 @@ valueFen 是违法货值，incomeFen 仅取违法期间个人自该单位所获�
   | none => .undetermined
   | some n => .ofBool (decide (low * n ≤ proposed ∧ proposed ≤ high * n))
 
+/-- 货值及计算基数均以分计；未知货值保持未知。 -/
 @[legal_model] def Record.valuation (r : Record) : Option Nat :=
   r.valueFen.map fun v => max 50000000 v
+
+@[legal_model] def valuationModel : LegalModel (Record → Option Nat) :=
+  ⟨{ source := art80p1.reading.source
+     methods := [.literal]
+     supporting := [⟨art80p2.reading.source, .relatedProvision, "劣药档同样以五十万元为最低计价基数。"⟩]
+     conclusion := "违法生产、销售疫苗货值不足五十万元时按五十万元计，已知货值不低于该值时按实际货值计。"
+     scopeNote := "仅第80条第一、二款单位罚款计价基数；金额以分计，未知货值不视为零，不单独决定处罚。"
+     externalFacts := ["同一行为的违法生产、销售疫苗货值及假药或劣药认定。"] },
+   Record.valuation⟩
+
+/-- 单位罚款的计价基数至少为五十万元；货值缺证时仍可排除低于绝对下限的方案。 -/
+@[legal_model] def unitBand (r : Record) (low high proposed : Nat) : FactStatus :=
+  match valuationModel.expected r with
+  | none => if proposed < low * 50000000 then .negated else .undetermined
+  | some v => withinBand (some v) low high proposed
 
 @[legal_model] def Record.conduct (r : Record) : FactStatus :=
   r.production.or r.sale
@@ -131,7 +147,7 @@ valueFen 是违法货值，incomeFen 仅取违法期间个人自该单位所获�
      externalFacts := ["生产、销售、假药定性与违法货值。"] },
    fun r proposed =>
      let trigger := r.conduct.and r.counterfeit
-     ⟨trigger, trigger, trigger.and (withinBand r.valuation 15 50 proposed)⟩⟩
+     ⟨trigger, trigger, trigger.and (unitBand r 15 50 proposed)⟩⟩
 
 @[legal_model] def poor : LegalModel (Record → Nat → UnitResult) :=
   ⟨{ source := art80p2.reading.source
@@ -141,7 +157,7 @@ valueFen 是违法货值，incomeFen 仅取违法期间个人自该单位所获�
      externalFacts := ["生产、销售、劣药定性、违法货值及情节严重性。"] },
    fun r proposed =>
      let trigger := r.conduct.and r.inferior
-     ⟨trigger, trigger.and r.serious, trigger.and (withinBand r.valuation 10 30 proposed)⟩⟩
+     ⟨trigger, trigger.and r.serious, trigger.and (unitBand r 10 30 proposed)⟩⟩
 
 /-- 首列为省级以上药监部门没收收入、并处罚款及终身禁业和公安机关拘留的共同前提。
 后两列分别核验拟罚款（分）与拟拘留日数，各自包含该前提。 -/
@@ -185,14 +201,14 @@ theorem unit_results (r : Record) (n : Nat) :
     let inferior := act.and r.inferior
     fake.expected r n = ⟨counterfeit, counterfeit, counterfeit.and
       (match r.valueFen with
-       | none => .undetermined
+       | none => if n < 750000000 then .negated else .undetermined
        | some v => .ofBool (decide (15 * max 50000000 v ≤ n ∧ n ≤ 50 * max 50000000 v)))⟩ ∧
     poor.expected r n = ⟨inferior, inferior.and r.serious, inferior.and
       (match r.valueFen with
-       | none => .undetermined
+       | none => if n < 500000000 then .negated else .undetermined
        | some v => .ofBool (decide (10 * max 50000000 v ≤ n ∧ n ≤ 30 * max 50000000 v)))⟩ := by
   cases h : r.valueFen <;>
-    simp only [fake, poor, Record.conduct, Record.valuation, h, Option.map, withinBand, and_self]
+    simp only [fake, poor, Record.conduct, h, unitBand, valuationModel, Record.valuation, Option.map, withinBand, and_self]
 
 /-- 同一人的五类身份分别取证。收入待核不改变拘留日数核验。 -/
 theorem personal_result (r : Record) (o : Office) (n d : Nat) :
@@ -235,23 +251,23 @@ theorem personal_certificate_link (r : Record) (o : Office) (n d unitFine : Nat)
     (splitGrounds r.conduct r.counterfeit r.inferior r.serious)
 
 theorem valuation_split (r : Record) (v : Nat) (hv : r.valueFen = some v) :
-    r.valuation = some (if v < 50000000 then 50000000 else v) ∧
-    (r.valuation = some v ↔ 50000000 ≤ v) := by
-  simp only [Record.valuation, hv, Option.map_some, Option.some.injEq]
+    valuationModel.expected r = some (if v < 50000000 then 50000000 else v) ∧
+    (valuationModel.expected r = some v ↔ 50000000 ≤ v) := by
+  simp only [valuationModel, Record.valuation, hv, Option.map_some, Option.some.injEq]
   split <;> omega
 
 theorem fake_fine_iff (r : Record) (v n : Nat) (hv : r.valueFen = some v) :
     (fake.expected r n).fineFits = .established ↔
       ((r.production = .established ∨ r.sale = .established) ∧ r.counterfeit = .established) ∧
       15 * max 50000000 v ≤ n ∧ n ≤ 50 * max 50000000 v := by
-  simp [fake, Record.conduct, Record.valuation, hv, withinBand, FactStatus.ofBool_eq_established_iff,
+  simp [fake, Record.conduct, hv, unitBand, valuationModel, Record.valuation, withinBand, FactStatus.ofBool_eq_established_iff,
     FactStatus.and_eq_established_iff, FactStatus.or_eq_established_iff]
 
 theorem poor_fine_iff (r : Record) (v n : Nat) (hv : r.valueFen = some v) :
     (poor.expected r n).fineFits = .established ↔
       ((r.production = .established ∨ r.sale = .established) ∧ r.inferior = .established) ∧
       10 * max 50000000 v ≤ n ∧ n ≤ 30 * max 50000000 v := by
-  simp [poor, Record.conduct, Record.valuation, hv, withinBand, FactStatus.ofBool_eq_established_iff,
+  simp [poor, Record.conduct, hv, unitBand, valuationModel, Record.valuation, withinBand, FactStatus.ofBool_eq_established_iff,
     FactStatus.and_eq_established_iff, FactStatus.or_eq_established_iff]
 
 theorem personal_fine_iff (r : Record) (o : Office) (income n d : Nat)
@@ -269,10 +285,36 @@ theorem detention_iff (r : Record) (o : Office) (n d : Nat) :
 
 theorem unknown_value (r : Record) (n : Nat) (hv : r.valueFen = none)
     (h : (poor.expected r n).basic = .established) :
-    (poor.expected r n).fineFits = .undetermined ∧
+    (poor.expected r n).fineFits = (if n < 500000000 then .negated else .undetermined) ∧
     (poor.expected r n).certificates = r.serious := by
   change r.conduct.and r.inferior = .established at h
-  simp [poor, h, FactStatus.established_and, Record.valuation, hv, withinBand]
+  simp [poor, h, FactStatus.established_and, hv, unitBand, valuationModel, Record.valuation]
+
+/-- 低于绝对最低额的拟罚，无论责任和货值是否确定均不能通过。 -/
+theorem unit_fine_absolute_minimum (r : Record) (n : Nat) :
+    (n < 750000000 → (fake.expected r n).fineFits = .negated) ∧
+    (n < 500000000 → (poor.expected r n).fineFits = .negated) := by
+  constructor
+  · intro hn
+    cases hv : r.valueFen with
+    | none => simp [fake, unitBand, valuationModel, Record.valuation, hv, hn, FactStatus.and_negated]
+    | some v =>
+      have hm : 50000000 ≤ max 50000000 v := Nat.le_max_left _ _
+      have hf : ¬ 15 * max 50000000 v ≤ n := by omega
+      simp [fake, unitBand, valuationModel, Record.valuation, withinBand, hv, hf, FactStatus.ofBool, FactStatus.and_negated]
+  · intro hn
+    cases hv : r.valueFen with
+    | none => simp [poor, unitBand, valuationModel, Record.valuation, hv, hn, FactStatus.and_negated]
+    | some v =>
+      have hm : 50000000 ≤ max 50000000 v := Nat.le_max_left _ _
+      have hf : ¬ 10 * max 50000000 v ≤ n := by omega
+      simp [poor, unitBand, valuationModel, Record.valuation, withinBand, hv, hf, FactStatus.ofBool, FactStatus.and_negated]
+
+/-- 货值缺证时，恰达绝对下限且责任成立仍须核实货值。 -/
+theorem unit_unknown_at_minimum (r : Record) (hv : r.valueFen = none) :
+    (fake.expected r 750000000).fineFits = (r.conduct.and r.counterfeit).and .undetermined ∧
+    (poor.expected r 500000000).fineFits = (r.conduct.and r.inferior).and .undetermined := by
+  simp [fake, poor, hv, unitBand, valuationModel, Record.valuation]
 
 theorem missing_income (r : Record) (o : Office) (n d : Nat)
     (hi : r.incomeFen = none) (hp : (personal.expected r o n d).liable = .established) :
