@@ -251,6 +251,15 @@ structure QualifiedNominalEvidence where
   unqualified : ObjectId → ObjectId → FactStatus
   qualified : ObjectId → ObjectId → ObjectId → FactStatus
 
+/-- An explicitly typed numerical expression may itself be the head of a
+nominal measure or proportion. Untyped numerals and marked modifiers are
+not promoted to an independent legal participant. -/
+private def ClauseCategory.isTypedNumericHead (category : ClauseCategory Component) : Bool :=
+  category.linguistic == some (.lex .NUM) && category.dependency.isNone &&
+    category.payloads.any (fun payload => match payload.meaning with
+      | some (.quantityMagnitude _) | some (.ratioFraction _) | some (.ratioThreshold _) => true
+      | _ => false)
+
 private def nominalModifierRole (role : Option UD.DepRel) : Bool :=
   [some .amod, some .compound, some .nmod, some .acl, some .advmod, some .nummod].contains role
 
@@ -290,6 +299,21 @@ def ClauseTree.nominalAppositionMarker? (part : ClauseTree Component) :
   let some (.appositionReading _) := binding.meaning | none
   return binding
 
+/-- The operation of the actual native nominal group, with its
+selected branch occurrence. A repeated legal identity cannot merge the
+branches of different scopes. The paths rebase with existing geometry. -/
+structure SourceNominalChoiceScope where
+  groupSource : GornAddress
+  operation : ConditionGrouping
+  branchSource : GornAddress
+  deriving BEq
+
+def SourceNominalChoiceScope.rebase (scope : SourceNominalChoiceScope)
+    (origin : GornAddress) : SourceNominalChoiceScope :=
+  { scope with
+    groupSource := origin * scope.groupSource
+    branchSource := origin * scope.branchSource }
+
 /-- The grammar retains an actual modifier edge even when no independent
 semantic value or concrete governed object has been established. -/
 structure SourceNominalEdge where
@@ -299,6 +323,7 @@ structure SourceNominalEdge where
   governed : Option (SourceBinding (Option ObjectId))
   facet : Option SourceNominalFacet
   appositionScope : Option GornAddress := none
+  choiceScopes : List SourceNominalChoiceScope := []
   deriving BEq
 
 def SourceNominalEdge.rebase (edge : SourceNominalEdge) (origin : GornAddress) : SourceNominalEdge :=
@@ -307,7 +332,7 @@ def SourceNominalEdge.rebase (edge : SourceNominalEdge) (origin : GornAddress) :
     (edge.facet.map fun facet => match facet with
       | .bound binding => .bound (binding.rebase origin)
       | .predication meaning => .predication (meaning.map (·.rebase origin))),
-    edge.appositionScope.map (origin * ·)⟩
+    edge.appositionScope.map (origin * ·), edge.choiceScopes.map (·.rebase origin)⟩
 
 /-- Keep the reason for an incomplete whole nominal: an independently
 read relative predicate is not a malformed lexical qualification. -/
@@ -333,11 +358,13 @@ structure SourceNominalMember where
   headBinding : Option (SourceBinding (Option ObjectId))
   attachments : List SourceNominalEdge
   resolution : NominalResolution := .complete
+  choiceScopes : List SourceNominalChoiceScope := []
   deriving BEq
 
 def SourceNominalMember.rebase (member : SourceNominalMember) (origin : GornAddress) : SourceNominalMember :=
   ⟨origin * member.source, origin * member.headSource, member.headBinding.map (·.rebase origin),
-    member.attachments.map (·.rebase origin), member.resolution⟩
+    member.attachments.map (·.rebase origin), member.resolution,
+    member.choiceScopes.map (·.rebase origin)⟩
 
 /-- Read dependents from the already resolved occurrence geometry. Local
 and distributed modifiers use the same edges; an identically bound object
@@ -415,7 +442,7 @@ private def attachNominalMembers (head : SourceNominalMember)
       { edge with appositionScope := edge.appositionScope.or scope }
       else frame.attachments
     ⟨origin, role, head.headSource, head.headBinding,
-      frame.headBinding.map SourceNominalFacet.bound, scope⟩ :: attachments
+      frame.headBinding.map SourceNominalFacet.bound, scope, frame.choiceScopes⟩ :: attachments
 
 /-- The shared native attachment graph is the sole authority for
 distributing independently bound nominal modifiers. Both direct and nested
@@ -444,7 +471,7 @@ private def ClauseTree.distributeNominalModifiers?
     if predicative then
       let meaning := (sourceBindingOf ⟨[index]⟩ child.value).filter (·.meaning.isSome)
       result := result.map fun head =>
-        let edge : SourceNominalEdge := ⟨⟨[index]⟩, role, head.headSource, head.headBinding, some (.predication meaning), none⟩
+        let edge : SourceNominalEdge := ⟨⟨[index]⟩, role, head.headSource, head.headBinding, some (.predication meaning), none, []⟩
         { head with
           attachments := head.attachments ++ [edge]
           resolution := head.resolution.merge (NominalResolution.when meaning.isNone .relative) }
@@ -472,13 +499,13 @@ def ClauseTree.nominalMembersWithAttachments (part : ClauseTree Component) :
         binding.value.isSome || binding.referent.isSome || binding.meaning.isSome)
       if let some binding := direct then
         guard (label.cat.conditionInput.isNone || binding.value.isSome && label.cat.conditionObject == binding.value)
-        return [⟨⟨[]⟩, ⟨[]⟩, some binding, [], NominalResolution.when (!children.isEmpty)⟩]
+        return [⟨⟨[]⟩, ⟨[]⟩, some binding, [], NominalResolution.when (!children.isEmpty), []⟩]
       guard (label.cat.conditionInput.isNone && label.cat.objectBindings.isEmpty &&
         label.cat.objectReferent.isNone)
       if children.isEmpty then
         guard (label.cat.payloads.isEmpty &&
           (label.cat.isNominalConstituent || [some (.lex .VERB), some (.lex .ADJ), some (.lex .ADV)].contains label.cat.linguistic))
-        return [⟨⟨[]⟩, ⟨[]⟩, none, [], .complete⟩]
+        return [⟨⟨[]⟩, ⟨[]⟩, none, [], .complete, []⟩]
       -- An adpositional nominal modifier retains the actual complement
       -- head and its facets; grammar-only adpositions/particles do not
       -- acquire identities. A separately interpreted marker cannot be
@@ -498,7 +525,14 @@ def ClauseTree.nominalMembersWithAttachments (part : ClauseTree Component) :
         let groups ← layout.members.mapM fun index => do
           let some (_, values) := children[index]? | none
           let frames ← values ()
-          return frames.map (·.rebase ⟨[index]⟩)
+          let origin : GornAddress := ⟨[index]⟩
+          return frames.map fun frame =>
+            let rebased := frame.rebase origin
+            match label.cat.conditionGrouping with
+            | none => rebased
+            | some operation =>
+              { rebased with choiceScopes :=
+                ⟨⟨[]⟩, operation, origin⟩ :: rebased.choiceScopes }
         return ← current.distributeNominalModifiers? children groups.flatten (layout.shared.map Prod.fst)
       -- An explicit coordinator without a valid coordinated member is
       -- not an independently selected single head. Reject the broken group
@@ -507,13 +541,15 @@ def ClauseTree.nominalMembersWithAttachments (part : ClauseTree Component) :
         child.value.cat.linguistic == some (.lex .CCONJ)))
       let some (headIndex, _) := current.uniqueSourceChild? (fun child =>
         child.value.cat.dependency.isNone &&
-          (child.value.cat.isNominalConstituent || [some (.lex .VERB), some (.lex .ADJ), some (.lex .ADV)].contains child.value.cat.linguistic ||
+          (child.value.cat.isNominalConstituent ||
+            (current.value.cat.isNominalConstituent && child.value.cat.isTypedNumericHead) ||
+            [some (.lex .VERB), some (.lex .ADJ), some (.lex .ADV)].contains child.value.cat.linguistic ||
             (child.value.cat.linguistic == some (.lex .AUX) && !child.value.cat.objectBindings.isEmpty)) &&
           (match child.value with | .phrase _ .adjunction => false | _ => true)) | none
       let some (headNode, headValues) := children[headIndex]? | none
       let heads : List SourceNominalMember ← match (sourceBindingOf ⟨[headIndex]⟩ headNode.value).filter
           (fun binding => binding.value.isSome || binding.referent.isSome || binding.meaning.isSome) with
-        | some binding => some [⟨⟨[headIndex]⟩, ⟨[headIndex]⟩, some binding, [], NominalResolution.when (!headNode.children.isEmpty)⟩]
+        | some binding => some [⟨⟨[headIndex]⟩, ⟨[headIndex]⟩, some binding, [], NominalResolution.when (!headNode.children.isEmpty), []⟩]
         | none => do
           let values ← headValues ()
           pure (values.map (·.rebase ⟨[headIndex]⟩))
@@ -534,7 +570,13 @@ def ClauseTree.nominalMembersWithAttachments (part : ClauseTree Component) :
             child.isNominalAppositionMarker) then continue
         let meaning := (sourceBindingOf ⟨[index]⟩ child.value).filter (·.meaning.isSome)
         let appositive := child.value.cat.dependency == some .appos
-        let modifier := nominalModifierRole child.value.cat.dependency
+        -- A genuine interpreted case marker retains its attachment to
+        -- the nominal governor. Do not invent an object for an unbound
+        -- particle, and do not repeat the adpositional traversal.
+        let typedCase := child.value.cat.dependency == some .case &&
+          meaning.isSome && child.children.isEmpty &&
+          child.value.cat.objectBindings.isEmpty && child.value.cat.objectReferent.isNone
+        let modifier := nominalModifierRole child.value.cat.dependency || typedCase
         let scopeMarker := ClauseTree.nominalScopeMarker? child
         let determiner := child.value.cat.dependency == some .det || scopeMarker.isSome
         let onlyMeaning := child.children.isEmpty && meaning.isSome &&
@@ -544,7 +586,7 @@ def ClauseTree.nominalMembersWithAttachments (part : ClauseTree Component) :
           let some role := child.value.cat.dependency | none
           resolution := resolution.merge (NominalResolution.when child.value.cat.conditionInput.isSome .relative)
           attachments := attachments ++ [⟨⟨[index]⟩, role, head.headSource,
-            head.headBinding, some (.predication meaning), none⟩]
+            head.headBinding, some (.predication meaning), none, []⟩]
         else if (modifier || appositive) && !onlyMeaning then
           let some role := child.value.cat.dependency | none
           match facets () with
@@ -553,7 +595,7 @@ def ClauseTree.nominalMembersWithAttachments (part : ClauseTree Component) :
             resolution := values.foldl (fun (acc : NominalResolution) value => acc.merge value.resolution) resolution
           | none =>
             attachments := attachments ++ [⟨⟨[index]⟩, role, head.headSource,
-              head.headBinding, none, if appositive then some ⟨[index]⟩ else none⟩]
+              head.headBinding, none, (if appositive then some ⟨[index]⟩ else none), []⟩]
             resolution := .unresolved
         else if !determiner && !modifier then
           -- A malformed dependent cannot qualify the head, but an
@@ -569,9 +611,9 @@ def ClauseTree.nominalMembersWithAttachments (part : ClauseTree Component) :
               | some role => some role
               | none => if scopeMarker.isSome then some .det else none
             let edge : SourceNominalEdge := ⟨⟨[index]⟩, role, head.headSource,
-              head.headBinding, some (.bound binding), none⟩
+              head.headBinding, some (.bound binding), none, []⟩
             unless attachments.contains edge do attachments := attachments ++ [edge]
-      let member : SourceNominalMember := ⟨⟨[]⟩, head.headSource, head.headBinding, attachments, resolution⟩
+      let member : SourceNominalMember := ⟨⟨[]⟩, head.headSource, head.headBinding, attachments, resolution, head.choiceScopes⟩
       guard member.uniqueIdentities
       return [member]
     (current, members)).2 ()

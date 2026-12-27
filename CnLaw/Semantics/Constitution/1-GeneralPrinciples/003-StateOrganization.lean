@@ -315,6 +315,7 @@ formalized_article article3
 end CnLaw.Semantics.Constitution.GeneralPrinciple
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.Contracts
 import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization
 import CnLawNational.N.Constitution.S001
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»

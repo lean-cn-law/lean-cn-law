@@ -221,6 +221,7 @@ formalized_article article101
 end CnLaw.Semantics.Constitution.LocalPersonnel
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«101-LocalPersonnel»
 import CnLawNational.N.Constitution.S001.Part002
 open CnLaw CnLaw.Syntax CnLaw.Objects

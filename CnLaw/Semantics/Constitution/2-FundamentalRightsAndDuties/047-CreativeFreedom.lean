@@ -161,6 +161,7 @@ formalized_article article47
 end CnLaw.Semantics.Constitution.CreativeFreedom
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«047-CreativeFreedom»
 import CnLawNational.N.Constitution.S001.Part001
 

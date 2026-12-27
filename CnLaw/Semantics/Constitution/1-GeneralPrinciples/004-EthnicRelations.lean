@@ -199,7 +199,7 @@ formalized_article article4
                     model divisionHead : ObjectId := ⟨"cn.constitution.art4.ethnicDivision"⟩ =>
                       { explanation := "指民族之间的分裂，不能从团结证据不足反推。" }
                 , { description := "这里是制造的对象「民族分裂」，不从团结缺证推出。" }
-          | PART "的",
+          | PART "的" .mark,
             { explanation := "两个动宾短语共同限定行为，保留各自对象。" }
         | NOUN "行为" =>
             model conduct : ObjectId := ⟨"cn.constitution.art4.conduct"⟩ =>
@@ -637,6 +637,7 @@ formalized_article article4
 end CnLaw.Semantics.Constitution.EthnicRelations
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.Contracts
 import CnLaw.Kernel.Syntax.Source.SentenceAddress
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization

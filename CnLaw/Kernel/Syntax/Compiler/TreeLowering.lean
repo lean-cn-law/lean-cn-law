@@ -1483,14 +1483,14 @@ evaluator still rejects an empty realized group. -/
 def conditionGroupTerm (line : TSyntax `articleIndentedLine)
     (children : Array (TSyntax `articleIndentedLine)) (negate : Bool)
     (operation : Array Ident) (links : Array ConditionGrouping)
-    (operands : Array Bool) : MacroM (Option (TSyntax `term)) := do
+    (operands : Array Bool) (finalCoordinator : Bool := false) : MacroM (Option (TSyntax `term)) := do
   if (operands.filter id).size < (if negate && links.isEmpty && operation[0]?.any (·.getId == `all) then 1 else 2) then
     Macro.throwErrorAt line "expected separate condition operands"
   let disjunction := links.contains .any || operation.any (·.getId == `any)
   if links.contains .any && links.contains .all then
     Macro.throwErrorAt line "nest mixed condition groups explicitly"
   if !links.isEmpty && !operation.isEmpty then Macro.throwErrorAt line "duplicate condition reading"
-  if !links.isEmpty then
+  if !links.isEmpty && !finalCoordinator then
     let mut pending := false
     for c in children, operand in operands do
       if (conditionLink? c).isSome then
@@ -1504,6 +1504,33 @@ def conditionGroupTerm (line : TSyntax `articleIndentedLine)
   let group ← if disjunction then `(ConditionGrouping.any) else `(ConditionGrouping.all)
   let group ← if negate then `(ConditionGrouping.not $group) else pure group
   return some group
+
+/-- A native nominal choice carries its explicit operation on its real
+group without manufacturing old condition inputs for the member nouns.
+An ordinary nominal list, an anchored condition, or a condition already
+supplying explicit operands keeps its existing behavior. The same helper is
+used for ordinary and retained syntax. -/
+def nominalConditionGrouping? (line : TSyntax `articleIndentedLine)
+    (children : Array (TSyntax `articleIndentedLine)) (negate : Bool)
+    (operation : Array Ident) (links : Array ConditionGrouping)
+    (hasAnchor : Bool) : MacroM (Option (TSyntax `term)) := do
+  -- An operation carried by the actual lexical coordinator selects native
+  -- nominal members; a group-level mode is an authored condition scope.
+  -- Keep that distinction before selecting any observed predicate inputs.
+  if hasAnchor || links.isEmpty ||
+      ![`NOUN,`PROPN,`PRON].contains line.raw[1].getId then return none
+  let some members := nominalChoiceMembers? children | return none
+  -- A structural choice is not an implicit list of observed predicates.
+  -- Explicit observations, including nested free anchors or an authored
+  -- condition-model result on this group, still take precedence.
+  let anchors ← children.mapM conditionAnchor?
+  if !(phraseModels line.raw).isEmpty ||
+      line.raw[4].getArgs.any (·[0].getAtomVal == "condition") ||
+      anchors.any Option.isSome || children.any (fun child => hasFreeCondition child.raw) then return none
+  -- The actual final coordinator of the already checked native ordered
+  -- group supplies the operation to its complete set of members.
+  conditionGroupTerm line children negate operation links members
+    (finalCoordinator := true)
 
 /-- Selection of condition operands depends on actual grammatical occurrence,
 not on the number of declared historical editions. -/
@@ -1689,12 +1716,16 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
           if let `({ conditionGrouping := $_:term }) := (← `({ $field:structInstField })) then
             Macro.throwErrorAt field "put the operation on its condition node"
     let relative ← relativeConditionGrouping? line marks modes operation negate links anchor.isSome
-    let grouped := relative.isNone && (!operation.isEmpty || !links.isEmpty)
-    let plan ← conditionSelections line tag children anchor grouped linkedPremise
+    let requested := relative.isNone && (!operation.isEmpty || !links.isEmpty)
+    let nominal ← if relative.isSome then pure none else
+      nominalConditionGrouping? line children negate operation links
+        (anchor.isSome || ownInput.isSome || !inputs.isEmpty)
+    let grouped := requested && nominal.isNone
+    let plan ← conditionSelections line tag children anchor grouped (linkedPremise && nominal.isNone)
     let { anchors, nested, selections, scopes } := plan
-    if let some value := relative then grouping := some value
+    let operands := selections.mapIdx (fun i keys => nested[i]! || !keys.isEmpty)
+    if let some value := relative.or nominal then grouping := some value
     else if !modes.isEmpty || !links.isEmpty then
-      let operands := selections.mapIdx (fun i keys => nested[i]! || !keys.isEmpty)
       grouping ← conditionGroupTerm line children negate operation links operands
     let children := children.map lexicalCoordinator
     if scopeKey.isSome then
@@ -1754,7 +1785,7 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
       for (_, parts) in native, c in children do
         if parts.size > 1 then Macro.throwErrorAt c "ambiguous condition predicates require a grouping"
     let mut evidence := native.flatMap Prod.snd
-    if grouping.isSome && relative.isNone then
+    if grouping.isSome && relative.isNone && nominal.isNone then
       if evidence.isEmpty then Macro.throwErrorAt tag "missing condition model"
       evidence := #[evidence.toList.flatten]
     let tree ← match ownInput with
@@ -1832,7 +1863,7 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
           let source := mkIdentFrom id (mapping.str "syntax")
           let derive := mkIdentFrom id (if predicateGroup then `CnLaw.Syntax.ClauseTree.predicateFrames
             else `CnLaw.Syntax.ClauseTree.predicateFrame)
-          `($derive $source $(quote (ns ++ mapping ++ id.getId)) (by decide))
+          `($derive $source $(quote (ns ++ mapping ++ id.getId)) (by decide +kernel))
         else if qualifiedNominal then
           let source := mkIdentFrom id (mapping.str "syntax")
           match target with
@@ -1841,7 +1872,7 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
             `($derive (Value := $ty) $source $(quote (ns ++ mapping ++ id.getId)) (by decide))
           | none =>
             let derive := mkIdentFrom id `CnLaw.Syntax.ClauseTree.nominalFrame
-            `($derive $source $(quote (ns ++ mapping ++ id.getId)) (by decide))
+            `($derive $source $(quote (ns ++ mapping ++ id.getId)) (by decide +kernel))
         else if observed then
           fixedCoordination mapping id children (fun c => do
             if let some key ← conditionAnchor? c then return #[mkIdentFrom c key]

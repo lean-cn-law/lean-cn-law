@@ -116,6 +116,8 @@ end CnLaw.Semantics.Constitution.PersonalityDignity
 
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«038-PersonalityDignity»
 import CnLawNational.N.Constitution.S001.Part001
 

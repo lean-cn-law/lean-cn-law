@@ -665,6 +665,29 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         repeat = text_mapping_inventory([b], paragraphs={anchor:"乙。乙。"})
         self.assertEqual(next(r for r in repeat if r["key"][-1]=="乙。乙。")["spans"],[])
 
+    def test_structural_positions_merge_with_legacy_ordered_values_without_a_second_reader(self):
+        from generation.build_norm_verify import attach_reviews, reviewed_sentence, text_mapping_inventory
+        anchor = dict(module="Fixture.Owner", registration="registered", law="fixture", edition="v1",
+                      article=1, suffix=0, paragraph="1", quotation="to A.")
+        model = dict(anchor, kind="value", directModel=True, declaration="Fixture.rule",
+                     models=["Fixture.history"], mappedText=[dict(kind="ordered", terms=[],
+                         pieces=[["to ", False], ["A", True], [".", False]])])
+        structural = dict(anchor, kind="realized_positions", declaration="Fixture.article.reviewProjection",
+                          sentence="Fixture.statement", mappedText=[dict(kind="ordered", terms=[],
+                              pieces=[["to", True], [" A.", False]])])
+        def spans(*rows):
+            return next(r["spans"] for r in text_mapping_inventory(list(rows)) if r["key"][1] == "v1")
+        self.assertEqual(spans(model), [[3, 4]])
+        self.assertEqual(spans(model, structural), [[0, 2], [3, 4]])
+        self.assertEqual(spans(model, dict(structural, edition="v2")), [[3, 4]])
+        self.assertEqual(spans(model, dict(structural, registration="pending")), [[3, 4]])
+        reviewer = "Fixture.Tests.Reader.current"
+        row = dict(anchor, declaration=reviewer, reader="Fixture.history")
+        attach_reviews([model], [row], [structural], reviewers={reviewer: ("fixture", "v1")})
+        self.assertEqual(reviewed_sentence(model), reviewer)
+        self.assertIsNone(reviewed_sentence(structural))
+        self.assertNotIn("checkedReader", structural)
+
     def test_ordered_coverage_projects_only_bound_offsets_to_same_version_numbered_items(self):
         from generation.build_norm_verify import text_mapping_inventory
         anchor = ("fixture", "v1", 62, 0, "1")

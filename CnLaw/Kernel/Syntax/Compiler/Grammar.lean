@@ -180,7 +180,7 @@ partial def hasStablePrinting (line : TSyntax `articleIndentedLine) : Bool :=
 coordinator. No surface token determines grouping or legal meaning.
 An unmarked collection additionally needs uniform, fixed lexical members. -/
 private def simpleCoordination (children : Array (TSyntax `articleIndentedLine))
-    (unmarked : Option Name := none) : Bool :=
+    (unmarked : Option Name := none) (stable : Bool := true) : Bool :=
   children.size >= 3 && children.size % 2 == 1 &&
     children.toList.zipIdx.all fun (child, index) =>
       let pos := child.raw[1].getId
@@ -189,13 +189,24 @@ private def simpleCoordination (children : Array (TSyntax `articleIndentedLine))
         | some tag => pos == tag && child.raw.isOfKind `CnLaw.Syntax.articleWrittenReviewedLeaf &&
             child.raw[3].getArgs.isEmpty
         | none => ![`CCONJ, `PUNCT].contains pos && directConjunct child == (index != 0) &&
-            hasStablePrinting child
+            (!stable || hasStablePrinting child)
       else
         pos == (if index + 2 == children.size then `CCONJ else `PUNCT) &&
           !containsVersionedNode child.raw &&
           (unmarked.isNone || ((child.raw.isOfKind `CnLaw.Syntax.articleWrittenLeaf ||
             child.raw.isOfKind `CnLaw.Syntax.articleWrittenReviewedLeaf ||
             child.raw.isOfKind `CnLaw.Syntax.articleWrittenFieldsLeaf) && child.raw[3].getArgs.isEmpty))
+
+/-- The explicit logical choice of a native nominal uses the same
+authored coordination shape as ordinary lexical groups. Its realized
+member paths are resolved later by the native coordination layout. -/
+def nominalChoiceMembers? (children : Array (TSyntax `articleIndentedLine)) :
+    Option (Array Bool) := do
+  guard (simpleCoordination children (stable := false))
+  let operands := children.mapIdx fun index child =>
+    index % 2 == 0 && [`NOUN,`PROPN,`PRON].contains child.raw[1].getId
+  guard ((operands.filter id).size == (children.size + 1) / 2)
+  return operands
 
 private def flatCollection (line : Syntax) : Bool := Id.run do
   unless line.isOfKind `CnLaw.Syntax.articleIndentedPhrase do return false

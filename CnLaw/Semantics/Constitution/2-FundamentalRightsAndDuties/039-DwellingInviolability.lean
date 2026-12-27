@@ -100,6 +100,7 @@ formalized_article article39
 end CnLaw.Semantics.Constitution.DwellingInviolability
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«039-DwellingInviolability»
 import CnLawNational.N.Constitution.S001.Part001
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«037-PersonalFreedom»

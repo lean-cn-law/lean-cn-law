@@ -771,7 +771,7 @@ open Lean.Elab Lean.Elab.Term Lean.Meta Command in
           else if sourcePredicateShape lines then
             let frame := mkIdentFrom id `CnLaw.Syntax.SourcePredicateFrame
             let derive := mkIdentFrom id `CnLaw.Syntax.ClauseTree.predicateFrame
-            let value ← `($derive $tree $(quote (namespaceName ++ owner ++ id.getId)) (by decide))
+            let value ← `($derive $tree $(quote (namespaceName ++ owner ++ id.getId)) (by decide +kernel))
             return (some ⟨frame.raw⟩, value)
           else
             Macro.throwErrorAt id "a source-derived sentence model requires a grammatical predicate or semantic relation slots"

@@ -63,6 +63,11 @@ inductive SourceAtomicMeaning where
   | predicativeContent (value : CnLaw.PredicativeNominalContent)
   | referentConstraint (value : ReferentConstraint)
   | numericComparison (value : CnLaw.NumericComparison true true)
+  | ratioRole (value : CnLaw.VotingThreshold.RatioTokenRole)
+  | ratioFraction (value : CnLaw.VotingThreshold.RatioFraction)
+  | ratioBoundary (value : CnLaw.VotingThreshold.ThresholdKind)
+  | ratioThreshold (value : CnLaw.VotingThreshold.RatioThreshold)
+  | denominatorBase (value : CnLaw.VotingThreshold.DenominatorBase)
   deriving BEq
 
 /-- A relational norm can carry its actual quantifier without erasing its
@@ -335,6 +340,21 @@ instance : SourceAtomicValue ReferentConstraint where
 /-- Preserve the actual numerical relation independently of its operands. -/
 instance : SourceAtomicValue (CnLaw.NumericComparison true true) where
   meaning := .numericComparison
+
+instance : SourceAtomicValue CnLaw.VotingThreshold.RatioTokenRole where
+  meaning := .ratioRole
+
+instance : SourceAtomicValue CnLaw.VotingThreshold.RatioFraction where
+  meaning := .ratioFraction
+
+instance : SourceAtomicValue CnLaw.VotingThreshold.ThresholdKind where
+  meaning := .ratioBoundary
+
+instance : SourceAtomicValue CnLaw.VotingThreshold.RatioThreshold where
+  meaning := .ratioThreshold
+
+instance : SourceAtomicValue CnLaw.VotingThreshold.DenominatorBase where
+  meaning := .denominatorBase
 
 /-- Register the actual typed model of a word or phrase at that exact
 occurrence. Multiple models do not overwrite one another. -/
@@ -656,24 +676,36 @@ structure AdpositionalProjection where
   headIndex : Nat
   complementIndex : Nat
 
-def ClauseTree.adpositionalProjection? (node : ClauseTree Component) (role : UD.DepRel) :
-    Option AdpositionalProjection := do
-  guard (node.value.cat.linguistic == some (.lex .ADP))
-  let some (head, _) := node.uniqueSourceChild? (fun part =>
-    part.value.cat.dependency.isNone && part.value.cat.linguistic == some (.lex .ADP)) | none
-  let some (complement, _) := node.uniqueSourceChild? (fun part =>
-    part.value.cat.dependency == some role &&
+/-- The typed source tree and its checked printed review tree use the
+same immediate grammatical head/complement geometry. Neither the text nor
+a legal payload participates in this selection. -/
+def AdpositionalProjection.fromCategories? {Category : Type u}
+    (linguistic : Category → Option PhraseStructure.Cat)
+    (dependency : Category → Option UD.DepRel) (host : Category)
+    (children : List Category) (role : UD.DepRel) : Option AdpositionalProjection := do
+  guard (linguistic host == some (.lex .ADP))
+  let nominal := fun cat => [some (.lex .NOUN), some (.lex .PROPN), some (.lex .PRON)].contains
+    (linguistic cat)
+  let [(_, head)] := children.zipIdx.filter (fun (part, _) =>
+    (dependency part).isNone && linguistic part == some (.lex .ADP)) | none
+  let [(_, complement)] := children.zipIdx.filter (fun (part, _) =>
+    dependency part == some role &&
       match role with
-      | .obl => part.value.cat.isNominalConstituent
-      | .xcomp => [some .S, some (.lex .VERB), some (.lex .ADJ)].contains part.value.cat.linguistic
-      | .ccomp => part.value.cat.linguistic == some .S
+      | .obl => nominal part
+      | .xcomp => [some .S, some (.lex .VERB), some (.lex .ADJ)].contains (linguistic part)
+      | .ccomp => linguistic part == some .S
       | _ => false) | none
-  guard (node.children.zipIdx.all fun (part, index) =>
+  guard (children.zipIdx.all fun (part, index) =>
     index == head || index == complement ||
-    (!part.value.cat.dependency.any (fun role =>
-      [UD.DepRel.nsubj,.csubj,.obj,.iobj,.obl,.ccomp,.xcomp,.advcl].contains role) &&
-      !(part.value.cat.dependency.isNone && part.value.cat.isNominalConstituent)))
+    (!(dependency part).any (fun relation =>
+      [UD.DepRel.nsubj,.csubj,.obj,.iobj,.obl,.ccomp,.xcomp,.advcl].contains relation) &&
+      !((dependency part).isNone && nominal part)))
   return ⟨head, complement⟩
+
+def ClauseTree.adpositionalProjection? (node : ClauseTree Component) (role : UD.DepRel) :
+    Option AdpositionalProjection :=
+  AdpositionalProjection.fromCategories? ClauseCategory.linguistic ClauseCategory.dependency
+    node.value.cat (node.children.map (·.value.cat)) role
 
 def ClauseTree.uniqueSourceHead? (node : ClauseTree Component)
     (eligible : ClauseTree Component → Bool) :

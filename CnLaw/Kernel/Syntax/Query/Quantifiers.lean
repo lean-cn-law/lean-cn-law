@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Quantitative.VotingEvidence
 import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 
 /-! Native quantified arguments and quantity evidence, projected from existing source geometry. -/
@@ -495,5 +496,336 @@ def DatedMeasureComparisonCase.evaluate [LT Instant]
   guard (facts.evidence.answer qualification [(facts.firstRole,facts.first),
     (facts.secondRole,facts.second),(facts.placeRole,facts.place)] == some true)
   facts.comparison.evaluate query
+
+/-! A ratio uses actual source occurrences and the existing exact voting
+    arithmetic. Neither a text pattern nor a count from a different
+    population can supply the fraction or denominator. -/
+open CnLaw.VotingThreshold
+
+structure SourceRatioOperand where
+  source : SourceBinding (Option ObjectId)
+  threshold : RatioThreshold
+  fraction : Option (SourceBinding RatioFraction)
+  boundary : Option (SourceBinding ThresholdKind)
+  numerator : Option (SourceBinding Nat) := none
+  denominator : Option (SourceBinding Nat) := none
+  relation : Option (SourceBinding RatioTokenRole) := none
+  deriving BEq
+
+private def SourceBinding.isRatioOperand (binding : SourceBinding (Option ObjectId)) : Bool :=
+  match binding.meaning with
+  | some (.ratioThreshold _) | some (.ratioFraction _) => true
+  | _ => false
+
+private def SourceBinding.magnitude? (binding : SourceBinding (Option ObjectId)) :
+    Option (SourceBinding Nat) :=
+  binding.projectMeaning? fun meaning => match meaning with
+    | .quantityMagnitude value => some value
+    | _ => none
+
+private def SourceBinding.isDivisionMarker (binding : SourceBinding (Option ObjectId)) : Bool :=
+  match binding.meaning with
+  | some (.ratioRole .division) => true
+  | _ => false
+
+private def SourceNominalMember.hasDivisionMarker (geometry : SourceNominalMember) : Bool :=
+  geometry.attachments.any fun edge => match edge.facet with
+    | some (.bound binding) => binding.isDivisionMarker
+    | _ => false
+
+/-- The two real numbers of a compositional fraction are independently
+bound to its actual numeric head and denominator. Its own typed case
+marker identifies the fractional relationship; a generic number or
+uninterpreted preposition cannot construct a legal ratio. -/
+private def SourceNominalMember.decomposedFraction? (geometry : SourceNominalMember)
+    (head : SourceBinding (Option ObjectId)) :
+    Option (SourceBinding Nat × SourceBinding Nat × SourceBinding RatioTokenRole) := do
+  let numerator ← head.magnitude?
+  let owners ← (geometry.ownersAtChecked head .nmod).toOption
+  let [denominator] := owners.filterMap SourceBinding.magnitude? | none
+  let [source] := owners.filter (fun owner => owner.source == denominator.source) | none
+  let markers ← (geometry.ownersAtChecked source .case).toOption
+  let [marker] := markers | none
+  let relation ← marker.projectMeaning? fun meaning => match meaning with
+    | .ratioRole .division => some RatioTokenRole.division
+    | _ => none
+  return (numerator,denominator,relation)
+
+/-- A ratio may be fused, a single interpreted fraction with a boundary,
+or decomposed from its actual numerator, denominator and fractional
+relation. All three use the same already resolved nominal geometry. -/
+def SourceNominalMember.ratioOperand? (geometry : SourceNominalMember) :
+    Option SourceRatioOperand := do
+  guard (geometry.resolution == .complete)
+  let root ← geometry.headBinding
+  let modifiers ← (geometry.ownersAtChecked root .nummod).toOption
+  let candidates := root :: modifiers
+  let [actual] := candidates.filter (fun candidate => candidate.isRatioOperand ||
+    geometry.hasDivisionMarker && candidate.magnitude?.isSome) | none
+  let operators ← (geometry.ownersAtChecked actual .advmod).toOption
+  guard (geometry.attachments.all fun edge => match edge.facet with
+    | some (.bound binding) =>
+      match binding.meaning with
+      | some (.ratioBoundary _) => edge.governed == some actual && edge.role == .advmod
+      | _ => true
+    | _ => true)
+  if let some (.ratioThreshold threshold) := actual.meaning then
+    guard (threshold.valid && operators.isEmpty && !geometry.hasDivisionMarker)
+    return { source := actual, threshold := threshold, fraction := none, boundary := none }
+  let [operator] := operators | none
+  let boundary ← operator.projectMeaning? fun meaning => match meaning with
+    | .ratioBoundary value => some value
+    | _ => none
+  if let some fraction := actual.projectMeaning? (fun meaning => match meaning with
+      | .ratioFraction value => some value
+      | _ => none) then
+    guard (!geometry.hasDivisionMarker)
+    let threshold := fraction.value.withBoundary boundary.value
+    guard threshold.valid
+    return { source := actual, threshold := threshold, fraction := some fraction, boundary := some boundary }
+  let (numerator,denominator,relation) ← geometry.decomposedFraction? actual
+  -- Every typed fractional marker belongs to the selected denominator,
+  -- not an arbitrary neighboring quantity or another conjunct.
+  guard (geometry.attachments.all fun edge => match edge.facet with
+    | some (.bound binding) =>
+      !binding.isDivisionMarker || (edge.role == .case && edge.governedSource == denominator.source &&
+        binding.source == relation.source)
+    | _ => true)
+  let fraction : RatioFraction := { numerator := numerator.value, denominator := denominator.value }
+  let threshold := fraction.withBoundary boundary.value
+  guard threshold.valid
+  return {
+    source := actual
+    threshold := threshold
+    fraction := none
+    boundary := some boundary
+    numerator := some numerator
+    denominator := some denominator
+    relation := some relation }
+
+structure SourceRatioCriterion where
+  operand : SourceRatioOperand
+  domain : SourceBinding (Option ObjectId)
+  base : Option (SourceBinding DenominatorBase)
+  deriving BEq
+
+/-- A grammatical ratio modifier may restrict its own population or a
+separately stated denominator nominal. The latter is read through the same
+checked owner edges. An expressed total/present scope has exact provenance. -/
+def SourceNominalMember.ratioCriterion? (geometry : SourceNominalMember)
+    (domainRole : Option UD.DepRel) : Option SourceRatioCriterion := do
+  let root ← geometry.headBinding
+  let operand ← geometry.ratioOperand?
+  let domain : SourceBinding (Option ObjectId) ← match domainRole with
+    | none => some root
+    | some role => do
+        let owners ← (geometry.ownersAtChecked root role).toOption
+        let [domain] := owners.filter (fun owner =>
+          operand.denominator.all (fun denominator => denominator.source != owner.source)) | none
+        pure domain
+  guard domain.reference?.isSome
+  let markers ← (geometry.ownersAtChecked domain .det).toOption
+  guard (geometry.attachments.all fun edge => match edge.facet with
+    | some (.bound binding) =>
+      match binding.meaning with
+      | some (.denominatorBase _) => edge.governed == some domain && edge.role == .det
+      | _ => true
+    | _ => true)
+  let bases := markers.filterMap fun marker =>
+    marker.projectMeaning? fun meaning => match meaning with
+      | .denominatorBase base => some base
+      | .quantifier .universal => some .totalEligible
+      | _ => none
+  let base ← match markers,bases with
+    | [],[] => some none
+    | [_],[base] => some (some base)
+    | _,_ => none
+  return ⟨operand,domain,base⟩
+
+structure RatioCountSample where
+  caseKey : String
+  count : Nat
+  total : Nat
+
+/-- Counting/proposal thresholds do not manufacture a vote or its quorum.
+The supplied population must describe the actual domain. An independently
+stated denominator policy is checked, never guessed from the number. -/
+structure NativeRatioCountCase where
+  predicate : Option ObjectId := none
+  role : UD.DepRel
+  domainRole : Option UD.DepRel := none
+  domain : ObjectRef
+  caseKey : String
+  base : Option DenominatorBase := none
+  observe : SourcePredicateFrame → SourceRatioCriterion → Option RatioCountSample
+
+/-- Each actual member declares its own ratio intent. A malformed ratio
+is not the same as an independently unquantified institution. -/
+private def SourceNominalMember.ratioSelection? (member : SourceNominalMember)
+    (domainRole : Option UD.DepRel) : Option (Option SourceRatioCriterion) := do
+  let candidates := member.headBinding.toList ++ member.attachments.filterMap (fun edge => do
+    guard edge.appositionScope.isNone
+    let some (.bound binding) := edge.facet | none
+    return binding)
+  let intended := candidates.any (fun binding => binding.isRatioOperand ||
+    (match binding.meaning with | some (.ratioBoundary _) | some (.ratioRole _) => true | _ => false))
+  if intended then return some (← member.ratioCriterion? domainRole)
+  return none
+
+/-- A coordinated argument may have a ratio on only one member (e.g.
+an institutional route OR a membership threshold). Every actual ratio
+candidate must resolve, while independently unquantified members do not
+inherit that ratio. -/
+def SourcePredicateFrame.ratioCriteria? (frame : SourcePredicateFrame)
+    (role : UD.DepRel) (domainRole : Option UD.DepRel) : Option (List SourceRatioCriterion) := do
+  let argument ← frame.argumentAt? role
+  return (← argument.nominalStructure.mapM (·.ratioSelection? domainRole)).filterMap id
+
+def SourcePredicateFrame.ratioCriterionFor? (frame : SourcePredicateFrame)
+    (role : UD.DepRel) (domainRole : Option UD.DepRel) : Option SourceRatioCriterion := do
+  let [criterion] ← frame.ratioCriteria? role domainRole | none
+  return criterion
+
+def SourcePredicateFrame.ratioForDomain? (frame : SourcePredicateFrame)
+    (role : UD.DepRel) (domainRole : Option UD.DepRel) (domain : ObjectRef) :
+    Option SourceRatioCriterion := do
+  let criteria ← frame.ratioCriteria? role domainRole
+  let [criterion] := criteria.filter (fun criterion => criterion.domain.reference? == some domain) | none
+  return criterion
+
+private def NativeRatioCountCase.criterionStatus (facts : NativeRatioCountCase)
+    (frame : SourcePredicateFrame) (criterion : SourceRatioCriterion) : FactStatus :=
+  if criterion.domain.reference? != some facts.domain || criterion.base.map (·.value) != facts.base then
+    .undetermined
+  else match facts.observe frame criterion with
+    | none => .undetermined
+    | some sample =>
+      if facts.caseKey.isEmpty || sample.caseKey != facts.caseKey then .undetermined
+      else criterion.operand.threshold.status (some (sample.count,sample.total))
+
+def NativeRatioCountCase.assess (facts : NativeRatioCountCase)
+    (frame : SourcePredicateFrame) : Option FactStatus := do
+  guard (facts.predicate.all (fun action => frame.predicate == some action))
+  let criterion ← frame.ratioForDomain? facts.role facts.domainRole facts.domain
+  guard (criterion.base.map (·.value) == facts.base)
+  return facts.criterionStatus frame criterion
+
+/-- Resolve the actual ratio and unquantified members once, then apply their
+independently observed statuses to the shared native choice geometry.  A
+malformed ratio is still an error, not an unquantified alternative. -/
+def SourcePredicateFrame.ratioChoice? (frame : SourcePredicateFrame)
+    (role : UD.DepRel) (domainRole : Option UD.DepRel)
+    (observeRatio : SourceRatioCriterion → FactStatus)
+    (observeAlternative : SourceNominalMember → FactStatus) : Option FactStatus := do
+  let argument ← frame.argumentAt? role
+  SourceNominalMember.evaluateChoice? argument.nominalStructure fun member => do
+    let criterion ← member.ratioSelection? domainRole
+    if let some actual := criterion then return observeRatio actual
+    return observeAlternative member
+
+/-- Evaluate an explicitly marked actual nominal choice, using the same
+criterion/evidence evaluator for its quantified branches. Other actual
+members require their own same-case observations, never a guessed count. -/
+def NativeRatioCountCase.assessChoice (facts : NativeRatioCountCase)
+    (frame : SourcePredicateFrame)
+    (observeAlternative : SourcePredicateFrame → SourceNominalMember → Option SourceCaseFactSample) :
+    Option FactStatus := do
+  guard (facts.predicate.all (fun action => frame.predicate == some action))
+  frame.ratioChoice? facts.role facts.domainRole (facts.criterionStatus frame) fun member =>
+    match observeAlternative frame member with
+    | none => .undetermined
+    | some observation =>
+      if facts.caseKey.isEmpty || observation.caseKey != facts.caseKey ||
+          observation.source != member.headSource then .undetermined
+      else observation.status
+
+/-- Case evaluation is anchored to the actual edition and immutable source
+frame; a substituted frame or wrong interpretation is rejected. -/
+def NativeRatioCountCase.evaluateChoice (facts : NativeRatioCountCase)
+    (query : SourceQuery Component SourcePredicateFrame)
+    (observeAlternative : SourcePredicateFrame → SourceNominalMember → Option SourceCaseFactSample) :
+    Option FactStatus := do
+  let frame ← query.validatedPredicateFrame.toOption
+  facts.assessChoice frame observeAlternative
+
+instance : SourceQueryEvaluation SourcePredicateFrame NativeRatioCountCase (Option FactStatus) where
+  localOccurrence := true
+  evaluate query facts := do
+    let frame ← query.validatedPredicateFrame.toOption
+    facts.assess frame
+
+instance : SourceQueryEvaluation (List SourcePredicateFrame) NativeRatioCountCase (Option FactStatus) where
+  localOccurrence := true
+  evaluate query facts := do
+    let frames ← query.validatedPredicateFrames.toOption
+    let [frame] := frames.filter (fun frame =>
+      facts.predicate.all (fun action => frame.predicate == some action)) | none
+    facts.assess frame
+
+/-- Approval threshold only. Other independent quorum or authority
+conditions still require their own source and case evidence. -/
+def SourceRatioCriterion.approvalStatus (criterion : SourceRatioCriterion)
+    (tally : Tally) : FactStatus :=
+  if tally.excluded != 0 then .undetermined else
+  match criterion.base with
+  | none => .undetermined
+  | some base =>
+    let rule : VoteRule := {
+      quorum := none
+      approval := criterion.operand.threshold
+      approvalBase := base.value }
+    match evaluateVote rule tally with
+    | some .approved => .established
+    | some .rejected => .negated
+    | _ => .undetermined
+
+/-- An observed tally belongs to one motion. Unknown excluded voters are
+not filled by the numerical evaluator's default zero. -/
+structure RatioTallySample where
+  caseKey : String
+  total : Nat
+  excluded : Option Nat
+  present : Nat
+  yes : Nat
+
+def RatioTallySample.tally? (sample : RatioTallySample) : Option Tally := do
+  let excluded ← sample.excluded
+  return { total := sample.total, excluded := excluded, present := sample.present, yes := sample.yes }
+
+/-- The same native ratio selection is used for a voting tally, rather
+than a second grammatical parser. The observation callback can verify the
+actual governing act, institution, denominator and motion. -/
+structure NativeRatioApprovalCase where
+  predicate : Option ObjectId := none
+  role : UD.DepRel
+  domainRole : Option UD.DepRel := none
+  domain : ObjectRef
+  base : DenominatorBase
+  caseKey : String
+  observe : SourcePredicateFrame → SourceRatioCriterion → Option RatioTallySample
+
+def NativeRatioApprovalCase.assess (facts : NativeRatioApprovalCase)
+    (frame : SourcePredicateFrame) : Option FactStatus := do
+  guard (facts.predicate.all (fun action => frame.predicate == some action))
+  let criterion ← frame.ratioForDomain? facts.role facts.domainRole facts.domain
+  guard (criterion.base.map (·.value) == some facts.base)
+  let some sample := facts.observe frame criterion | return .undetermined
+  if facts.caseKey.isEmpty || sample.caseKey != facts.caseKey then return .undetermined
+  let some tally := sample.tally? | return .undetermined
+  return criterion.approvalStatus tally
+
+instance : SourceQueryEvaluation SourcePredicateFrame NativeRatioApprovalCase (Option FactStatus) where
+  localOccurrence := true
+  evaluate query facts := do
+    let frame ← query.validatedPredicateFrame.toOption
+    facts.assess frame
+
+instance : SourceQueryEvaluation (List SourcePredicateFrame) NativeRatioApprovalCase (Option FactStatus) where
+  localOccurrence := true
+  evaluate query facts := do
+    let frames ← query.validatedPredicateFrames.toOption
+    let [frame] := frames.filter (fun frame =>
+      facts.predicate.all (fun action => frame.predicate == some action)) | none
+    facts.assess frame
 
 end CnLaw.Syntax

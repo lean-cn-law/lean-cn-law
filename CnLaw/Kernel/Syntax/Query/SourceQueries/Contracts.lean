@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Syntax.Source.Query.Validation
 import CnLaw.Kernel.Syntax.Query.Evidence
 
 /-! Source queries: contracts. -/

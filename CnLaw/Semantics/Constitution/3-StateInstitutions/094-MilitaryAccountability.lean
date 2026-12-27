@@ -50,6 +50,7 @@ formalized_article article94
 end CnLaw.Semantics.Constitution.MilitaryAccountability
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«094-MilitaryAccountability»
 import CnLawNational.N.Constitution.S001.Part002
 open CnLaw CnLaw.Objects CnLaw.Syntax

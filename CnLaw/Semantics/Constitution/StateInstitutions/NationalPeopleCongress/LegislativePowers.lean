@@ -34,7 +34,7 @@ open CnLaw.Semantics.Constitution.CongressVoting
 
 /-! ## 第62条第1—3项：立法及监督职权 -/
 
-open CnLaw.Syntax CnLaw.Objects
+open CnLaw.Syntax CnLaw.Objects CnLaw.VotingThreshold
 /- 此处识别本条明列的职权主体。第67条另行规定常委会的监督权；议案是否属于基本法律须另行认定。 -/
 
 @[legal_auxiliary "The native authority supplies the actual legislative predicates"]
@@ -74,10 +74,70 @@ abbrev holder : Function → Option OrgId := legislativePowerHolder
 
 /-! ### 修宪提议 -/
 
+-- The existing independent cross-law count models project the actual
+-- native 2018 source. No author-side threshold tuple is maintained.
+private def proposalCriterion64? : Option SourceRatioCriterion :=
+  (amendment.proposalFrame.queryAt .amended2018).bind fun query =>
+    query.value.ratioForDomain? .obl none (.object amendment.proposingDeputy)
+
+private def amendedVoteCriterion64? : Option SourceRatioCriterion :=
+  (amendment.adoptionFrame.queryAt .amended2018).bind fun query =>
+    query.value.ratioCriterionFor? .advmod (some .nmod)
+
+private def ordinaryVoteCriterion64? : Option SourceRatioCriterion :=
+  (ordinaryMotion.adoptionFrame.queryAt .amended2018).bind fun query =>
+    query.value.ratioCriterionFor? .advmod (some .nmod)
+
+private def proposalCriterion64 : SourceRatioCriterion :=
+  proposalCriterion64?.get (by decide +kernel)
+
+private def amendedVoteCriterion64 : SourceRatioCriterion :=
+  amendedVoteCriterion64?.get (by decide +kernel)
+
+private def ordinaryVoteCriterion64 : SourceRatioCriterion :=
+  ordinaryVoteCriterion64?.get (by decide +kernel)
+
+-- The independent count adapter has one fixed edition, event, population
+-- and institution. Resolve that actual source before the open arithmetic
+-- proof; no numeric evidence is provided by the caller as a status.
+private def proposalChoiceStatus (institution countStatus : FactStatus) : Option FactStatus := do
+  let some query := amendment.proposalFrame.queryAt .amended2018 | none
+  let frame ← query.validatedPredicateFrame.toOption
+  guard (frame.predicate == some amendment.propose)
+  frame.ratioChoice? .obl none (fun criterion =>
+    if criterion.domain.reference? == some (.object amendment.proposingDeputy) &&
+        criterion.base.isNone &&
+        criterion.operand.threshold == proposalCriterion64.operand.threshold
+    then countStatus else .undetermined) fun member =>
+      if member.headBinding.any (fun binding => binding.reference? == some amendment.committee)
+      then institution else .undetermined
+
+private theorem proposalChoiceStatus_eq (institution countStatus : FactStatus) :
+    proposalChoiceStatus institution countStatus = some (institution.or countStatus) := by
+  cases institution <;> cases countStatus <;> decide +kernel
+
+private theorem proposalThreshold_eq :
+    proposalCriterion64.operand.threshold = (⟨1, 5, .atLeast⟩ : RatioThreshold) := by
+  decide +kernel
+
 /-- 第64条的修宪提议与临时会议提议虽可复用比例计算，法律事件各异。首项输入指常委会实际提出修宪提议。
 常委会提出修宪可满足提议条件，独立代表路径要求总人数正、提议人数合法且五倍提议人数不小于总数；不要求两个路径同时满足。 -/
 @[legal_model] def amendmentProposalForCounts (committeeProposes : Bool) (deputies total : Nat) : Bool :=
-  amendment.proposalFrom (FactStatus.ofBool committeeProposes) (some (deputies, total)) == .established
+  proposalChoiceStatus (FactStatus.ofBool committeeProposes)
+    (proposalCriterion64.operand.threshold.status (some (deputies,total))) == some .established
+
+/-- Exact source-certified reduction to arithmetic for all observed counts.
+The closed source certificate proves the native alternative geometry;
+this theorem does not need to normalize article syntax with open counts. -/
+theorem amendmentProposalForCounts_eq (committeeProposes : Bool) (deputies total : Nat) :
+    amendmentProposalForCounts committeeProposes deputies total =
+      (committeeProposes || (total > 0 && deputies ≤ total && total ≤ deputies * 5)) := by
+  unfold amendmentProposalForCounts
+  rw [proposalChoiceStatus_eq, proposalThreshold_eq]
+  cases committeeProposes <;> by_cases pos : 0 < total <;>
+    by_cases bound : deputies ≤ total <;> by_cases votes : total ≤ 5 * deputies <;>
+    simp [RatioThreshold.status, RatioThreshold.valid, RatioThreshold.meets,
+      FactStatus.ofBool, FactStatus.or, NumericComparison.test, pos, bound, votes, Nat.mul_comm deputies 5]
 
 @[deprecated amendmentProposalForCounts (since := "2026-12-20"),
   legal_auxiliary "旧的计数参数转发到第六十四条的正式提议模型"]
@@ -105,8 +165,8 @@ motion 决定严格或包含等号的门槛；actor 须为全国人大，yes 不
 @[legal_model] def voteAcceptedForCounts (motion : Motion) (actor : OrgId) (yes total : Nat) : Bool :=
   some actor == orgIdOfBody .npc && total > 0 && yes ≤ total &&
     match motion with
-    | .constitutionalAmendment => amendment.voteThreshold.meets yes total
-    | .lawOrOtherBill => ordinaryMotion.threshold.meets yes total
+    | .constitutionalAmendment => amendedVoteCriterion64.operand.threshold.meets yes total
+    | .lawOrOtherBill => ordinaryVoteCriterion64.operand.threshold.meets yes total
 
 @[deprecated voteAcceptedForCounts (since := "2026-12-20"),
   legal_auxiliary "旧的计数参数转发到第六十四条的正式表决模型"]
@@ -141,12 +201,13 @@ open CnLaw.VotingThreshold
   deriving DecidableEq
 
 @[legal_model] def amendmentProposerAlternatives : CnLaw.LegalModel (List AmendmentProposer) :=
-  ⟨amendmentProposalModelBinding.reading,[.standingCommittee,.deputies amendment.proposalThreshold]⟩
+  ⟨amendmentProposalModelBinding.reading,[.standingCommittee,.deputies proposalCriterion64.operand.threshold]⟩
 
 @[legal_model] def amendmentProposerMapping : EnumerationMapping amendmentProposerAlternatives :=
   { entries := [("宪法的修改，由全国人民代表大会常务委员会或者五分之一以上的全国人民代表大会代表提议",
     [.standingCommittee,.deputies ⟨1,5,.atLeast⟩])]
-    termsPresent := by simp }
+    termsPresent := by simp
+    complete := by decide +kernel }
 
 @[norm_projection] def amendmentProposerProjection : EnumerationProjection amendmentProposerAlternatives :=
   { relation := .procedure,focus := .subject "提议修改宪法",prerequisites := [],quantityConstraint := some "五分之一以上"
@@ -155,8 +216,8 @@ open CnLaw.VotingThreshold
 /-- 第64条赞成票的法定比例，基数为全体代表。共享计算本身没有法律
 分母；这里约定基数恰为全体法定代表数，不能扣减或换成出席人数。 -/
 @[legal_model] def adoptionThreshold : Motion → RatioThreshold
-  | .constitutionalAmendment => amendment.voteThreshold
-  | .lawOrOtherBill => ordinaryMotion.threshold
+  | .constitutionalAmendment => amendedVoteCriterion64.operand.threshold
+  | .lawOrOtherBill => ordinaryVoteCriterion64.operand.threshold
 
 @[legal_model] def adoptionThresholdBinding : CnLaw.LegalModel (Motion → RatioThreshold) :=
   ⟨adoptionVoteModelBinding.reading,adoptionThreshold⟩
@@ -173,13 +234,13 @@ theorem adoptedByVote_matches_threshold (motion : Motion) (actor : OrgId) (yes t
 example : voteAcceptedForCounts .lawOrOtherBill npcOrgId 6 12 = false ∧
     voteAcceptedForCounts .lawOrOtherBill npcOrgId 7 12 = true ∧
     voteAcceptedForCounts .constitutionalAmendment npcOrgId 7 12 = false ∧
-    voteAcceptedForCounts .constitutionalAmendment npcOrgId 8 12 = true := by decide
+    voteAcceptedForCounts .constitutionalAmendment npcOrgId 8 12 = true := by decide +kernel
 
 /-- 提议与通过不能相互替代：常委会路径独立成立，代表路径须达到全体五分之一。
 这个算例只检查已核定的提议事实；不将提议成立推出修宪已通过。 -/
 example : amendmentProposalForCounts true 0 12 = true ∧
     amendmentProposalForCounts false 2 12 = false ∧
-    amendmentProposalForCounts false 3 12 = true := by decide
+    amendmentProposalForCounts false 3 12 = true := by decide +kernel
 
 @[legal_model] def ordinaryMotionVote : CnLaw.LegalModel (List (Motion × RatioThreshold)) :=
   ⟨{ source := editionFamily.source .amended2018 64 "2" ordinaryMotion.model.quotation
@@ -188,7 +249,8 @@ example : amendmentProposalForCounts true 0 12 = true ∧
     [(.lawOrOtherBill,adoptionThreshold .lawOrOtherBill)]⟩
 
 @[legal_model] def ordinaryMotionVoteMapping : EnumerationMapping ordinaryMotionVote :=
-  { entries := [("法律和其他议案由全国人民代表大会以全体代表的过半数通过",[(.lawOrOtherBill,⟨1,2,.strictlyMore⟩)])] }
+  { entries := [("法律和其他议案由全国人民代表大会以全体代表的过半数通过",[(.lawOrOtherBill,⟨1,2,.strictlyMore⟩)])]
+    complete := by decide +kernel }
 
 @[norm_projection] def ordinaryMotionVoteProjection : EnumerationProjection ordinaryMotionVote :=
   { relation := .procedure,actor := "全国人民代表大会",prerequisites := [],quantityConstraint := some "过半数"
@@ -202,6 +264,7 @@ example : amendmentProposalForCounts true 0 12 = true ∧
   ⟨adoptionThresholdBinding.reading,[(.constitutionalAmendment,adoptionThreshold .constitutionalAmendment)]⟩
 
 @[legal_model] def constitutionalAmendmentVoteMapping : EnumerationMapping constitutionalAmendmentVote :=
-  { entries := [("并由全国人民代表大会以全体代表的三分之二以上的多数通过",[(.constitutionalAmendment,⟨2,3,.atLeast⟩)])] }
+  { entries := [("并由全国人民代表大会以全体代表的三分之二以上的多数通过",[(.constitutionalAmendment,⟨2,3,.atLeast⟩)])]
+    complete := by decide +kernel }
 
 end CnLaw.Semantics.Constitution.LegislativePowers

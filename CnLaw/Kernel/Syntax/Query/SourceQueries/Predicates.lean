@@ -510,42 +510,6 @@ instance [ObservedConditionInput Input] : ConditionEvidence.{u} SourceConditionE
   input source _ observations := ObservedConditionInput.fromObservations source observations
 
 
-/-- A selected actual sentence supplies its native root frames on demand. A stale
-reading cannot validate a different sentence; no other edition is constructed. -/
-def SourceQuery.predicateFrames? (source : NativeSentenceSource) :
-    Option (List SourcePredicateFrame) := do
-  guard (source.hasSelectedProvision && source.tree.matchesReading source.reading)
-  source.tree.predicateExtentFrames? ⟨[]⟩ false
-
-/-- Apply a checked contextual-attachment reading to the actual source frames
-without rebuilding another sentence tree. The recorded modifier occurrence
-is moved, not reintroduced by its legal object name. Unsupported non-local
-or structural argument transfers remain unavailable. -/
-def SourceQuery.predicateFramesForChoice? (source : NativeSentenceSource)
-    (choice : Option Lean.Name) : Option (List SourcePredicateFrame) := do
-  let frames ← source.predicateFrames?
-  let some key := choice | return frames
-  let selection ← source.checkedSyntaxAttachment? key
-  let covered := fun (path : GornAddress) (frame : SourcePredicateFrame) =>
-    frame.headSource.take path.depth == path && frame.headSource.depth ≥ path.depth
-  let targeted := frames.filter (covered selection.targetPath)
-  guard (!targeted.isEmpty)
-  let mut adjusted := frames
-  for (baseline, modifiers) in selection.fromTargetPaths.zip selection.modifierPaths do
-    let original := frames.filter (covered baseline)
-    let some first := original.head? | none
-    for modifier in modifiers do
-      let [argument] := first.arguments.filter (·.source == modifier) | none
-      guard ([UD.DepRel.obl,.advmod,.advcl].contains argument.role)
-      guard (frames.all fun frame =>
-        (frame.arguments.filter (·.source == modifier)) ==
-          (if covered baseline frame then [argument] else []))
-      adjusted := adjusted.map fun frame =>
-        { frame with arguments :=
-          (frame.arguments.filter (·.source != modifier)) ++
-            (if covered selection.targetPath frame then [argument] else []) }
-  return adjusted
-
 /-- Each actual nominal modality owns its own grammatical content.
 The governing frame already identifies its holder and source assertion.
 No author needs to enumerate roles or reconstruct a tuple of effects. -/
@@ -753,167 +717,6 @@ def ClauseTree.normativeFrame (tree : ClauseTree Component) (key : Lean.Name)
     (valid : (tree.normativeFrameFor? key).isSome = true) : SourceNormativeFrame :=
   (tree.normativeFrameFor? key).get valid
 
-/-- A caller supplies factual qualification and occurrence observations;
-actual modality, holder, and content paths come only from the source.
-Applicability and actual exercise/fulfillment are reported separately. -/
-structure NormativeAscriptionCase where
-  scope : FactStatus
-  subject : QualifiedNominalEvidence
-  observe : SourceBinding CnLaw.NKind → SourcePredicateFrame → FactStatus
-
-def SourceQuery.validatedNormativeFrame
-    [ConditionEvidence.{u} Facts Input]
-    (query : SourceQuery Component (RulePair.Rule (FactStatus × Input) SourceNormativeFrame FactStatus))
-    (scope : FactStatus) (facts : Facts) :
-    Except ConditionError (FactStatus × SourceNormativeFrame) := do
-  let some frame := query.tree.normativeFrameFor? query.name | throw .invalidScope
-  unless frame == query.value.effect do throw .incompatibleEffects
-  unless frame.temporalPremises.isEmpty do throw .invalidScope
-  let conclusion ← query.tree.queryRule query.model query.field scope facts (agreement := none)
-  return (conclusion.status, frame)
-
-/-- A prohibition can safeguard a right or constrain a power. The link needs
-its own dated evidence. Its procedural facts are routed by the subjects of
-the actual source clauses, not by an author-provided argument list. -/
-def RelationClaims.linkedProhibition {Instant : Type} {Component : Type u}
-    (expected : NKind)
-    (base : SourceQuery Component (RulePair.Rule (FactStatus × FactStatus) SourceNormativeFrame FactStatus))
-    (banQuery : SourceQuery Component
-      (RulePair.Rule (FactStatus × (BoundCondition → FactStatus)) (NKind × ObjectId) FactStatus))
-    (evidence : RelationClaims.EvidenceAt Instant) (holder : ObjectId) :
-    Except ConditionError (Except FactStatus (ObjectId × (NKind × ObjectId) ×
-      (NKind × ObjectId) × (ObjectId → FactStatus))) := do
-  let ban := banQuery.value
-  let source := banQuery.tree
-  let model := banQuery.model
-  let field := banQuery.field
-  unless banQuery.hasSelectedProvision && base.hasSelectedProvision &&
-      source.matchesReading model.reading && base.tree.matchesReading base.reading do throw .invalidScope
-  let some native := base.tree.normativeFrameFor? base.name | throw .invalidScope
-  unless native == base.value.effect && native.temporalPremises.isEmpty do throw .incompatibleEffects
-  let [position] := native.positions | throw .invalidScope
-  let some interest := native.governing.subjectBinding?.bind (·.value) | throw .invalidScope
-  let plan ← base.tree.compileBoundConditions (Facts := ObjectId → FactStatus)
-  let [key] := plan.inputs | throw .invalidScope
-  let some (categorySource, category) := base.tree.conditionObjectAt? key | throw .invalidScope
-  -- A singular protected nominal must have the marked holder as its actual
-  -- direct possessive/qualifying member. An unrelated subject or adjacent
-  -- condition cannot be silently substituted as the protected interest.
-  let some argument := native.governing.argumentAt? .nsubj | throw .invalidScope
-  let [geometry] := argument.nominalStructure | throw .invalidScope
-  let some head := geometry.headBinding | throw .invalidScope
-  let [owner] := geometry.attachments.filter (fun edge =>
-    edge.appositionScope.isNone && edge.role == .nmod &&
-    edge.governed == some head && edge.governedSource == head.source) | throw .invalidScope
-  let some (.bound holderBinding) := owner.facet | throw .invalidScope
-  unless holderBinding.source == categorySource && holderBinding.value == some category &&
-      head.value == some interest && position.contents == [native.governing] do
-    throw .invalidScope
-  let actorEvidence : ConditionEvidence (ObjectId → Objects.ObjectRef → FactStatus)
-      (BoundCondition → FactStatus) := inferInstance
-  let _ ← source.prepareConditions actorEvidence (sourceNode field.name)
-  let key : ObjectId ← match expected with
-    | .right => pure ⟨"relation.safeguards"⟩
-    | .power => pure ⟨"relation.restricts"⟩
-    | _ => throw ConditionError.incompatibleEffects
-  unless position.modality.value == expected && ban.effect.1 == .prohibition do
-    throw ConditionError.incompatibleEffects
-  let scope := if evidence.hasUniqueMeaning interest && evidence.hasUniqueMeaning ban.effect.2 then
-      ((evidence.answer key [(⟨"role.interest"⟩, interest),
-        (⟨"role.prohibited-action"⟩, ban.effect.2),
-        (⟨"role.holder-category"⟩, category)]).map FactStatus.ofBool).getD .undetermined
-    else FactStatus.undetermined
-  let identity :=
-    ((evidence.classificationAt holder (.category Objects.RelationClaims.identitySystem category)).map
-      FactStatus.ofBool).getD .undetermined
-  let observed := fun event roles action =>
-    ((evidence.answer action ((⟨"role.holder"⟩, holder) :: (⟨"role.event"⟩, event) :: roles)).map
-      FactStatus.ofBool).getD .undetermined
-  let (status, _) ← base.validatedNormativeFrame scope
-    (fun kind : ObjectId => if kind == category then identity else .undetermined)
-  return if status != .established then .error status else .ok
-    (holder, (position.modality.value, interest), ban.effect, fun event =>
-      let read := fun action org => match org with
-        | .category system kind => observed event
-            [(⟨"role.authoritySystem"⟩, system), (⟨"role.authority"⟩, kind)] action
-        | .object id => observed event [(⟨"role.authorityObject"⟩, id)] action
-        | .unidentified => .undetermined
-      let result := source.queryRule model field
-        (scope.and (identity.and (observed event [] ban.effect.2))) read
-        (evidence := actorEvidence) (agreement := none)
-      (result.toOption.map (·.status)).getD .undetermined)
-
-instance [ConditionEvidence.{u} QualifiedNominalEvidence Input] : SourceQueryEvaluation.{u}
-    (RulePair.Rule (FactStatus × Input) SourceNormativeFrame FactStatus)
-    NormativeAscriptionCase (Except ConditionError (FactStatus × List (CnLaw.NKind × List FactStatus))) where
-  evaluate query facts := do
-    let (status, frame) ← query.validatedNormativeFrame facts.scope facts.subject
-    return (status, frame.positions.map (fun position =>
-      (position.modality.value, position.contents.map (facts.observe position.modality))))
-
-/-- Select actual members either by their native dependency or the
-independent thematic role interpreted on the real adpositional head.
-The latter distinguishes e.g. a source provider from a circumstance
-with the same grammatical adverbial dependency. -/
-inductive NormativeMemberSelector where
-  | dependency (role : UD.DepRel)
-  | thematic (role : ArgumentStructure.ThetaRole)
-  deriving BEq
-
-def SourcePredicateFrame.membersFor? (frame : SourcePredicateFrame) (selector : NormativeMemberSelector) :
-    Option (List (SourceBinding (Option ObjectId))) := do
-  match selector with
-  | .dependency role => frame.memberBindingsAt? role
-  | .thematic role =>
-    let [argument] := frame.arguments.filter (fun argument => argument.adposition.any (fun (_, head) =>
-      head.any (fun binding => binding.meaning == some (.participantRole role)))) | none
-    let .nominal members := argument.value | none
-    return members
-
-/-- A member case observes the actual nominal members in a requested
-role of each normative content occurrence, not an author-owned operand
-list. The common rule applicability remains distinct from performance. -/
-structure NormativeMemberCase (Facts : Type) where
-  scope : FactStatus
-  facts : Facts
-  selector : NormativeMemberSelector
-  observe : SourceBinding CnLaw.NKind → SourcePredicateFrame → SourceBinding (Option ObjectId) → FactStatus
-
-structure NormativeMemberReport where
-  member : SourceBinding (Option ObjectId)
-  status : FactStatus
-  deriving BEq
-
-/-- Every member observation uses the same validated selector and does
-not synthesize an operand from its value or spelling. -/
-def SourcePredicateFrame.observeMembers? (frame : SourcePredicateFrame)
-    (selector : NormativeMemberSelector)
-    (observe : SourceBinding (Option ObjectId) → Value) : Option (List Value) :=
-  (frame.membersFor? selector).map (List.map observe)
-
-def SourcePredicateFrame.memberReports? (frame : SourcePredicateFrame)
-    (selector : NormativeMemberSelector)
-    (observe : SourceBinding (Option ObjectId) → FactStatus) : Option (List NormativeMemberReport) :=
-  frame.observeMembers? selector fun member => ⟨member, observe member⟩
-
-/-- The same report projection is used by a generated rule and by an
-actual native normative predicate. Applicability is established separately
-from observations of performance. -/
-def NormativeMemberCase.reports (facts : NormativeMemberCase Facts) (frame : SourceNormativeFrame) :
-    Except ConditionError (List (CnLaw.NKind × List (List NormativeMemberReport))) :=
-  frame.positions.mapM fun position => do
-    let contents ← position.contents.mapM fun content => do
-      let some reports := content.memberReports? facts.selector (facts.observe position.modality content) | throw .invalidScope
-      return reports
-    return (position.modality.value, contents)
-
-instance [ConditionEvidence.{u} Facts Input] : SourceQueryEvaluation.{u}
-    (RulePair.Rule (FactStatus × Input) SourceNormativeFrame FactStatus) (NormativeMemberCase Facts)
-    (Except ConditionError (FactStatus × List (CnLaw.NKind × List (List NormativeMemberReport)))) where
-  evaluate query facts := do
-    let (status, frame) ← query.validatedNormativeFrame facts.scope facts.facts
-    return (status, ← facts.reports frame)
-
 /-- Read lexical and supported predicative facets of the actual nominal
 frame. Both condition evidence and native holder qualification use this
 same projection. Unresolved predicate arguments are not omitted. -/
@@ -1034,20 +837,6 @@ def ClauseTree.predicateFrames (tree : ClauseTree Component) (key : Lean.Name)
 def ClauseTree.localPredicateFrame? (tree : ClauseTree Component) : Option SourcePredicateFrame :=
   tree.predicateFrameAt? ⟨[]⟩
 
-def SourceQuery.validatedPredicateFrames (query : SourceQuery Component (List SourcePredicateFrame)) :
-    Except ConditionError (List SourcePredicateFrame) := do
-  unless query.hasSelectedProvision && query.tree.matchesReading query.reading do throw .invalidScope
-  let some frames := query.tree.predicateFramesFor? (sourceNode query.name) | throw .invalidScope
-  unless frames == query.value do throw .invalidScope
-  return frames
-
-def SourceQuery.validatedPredicateFrame (query : SourceQuery Component SourcePredicateFrame) :
-    Except ConditionError SourcePredicateFrame := do
-  unless query.hasSelectedProvision && query.tree.matchesReading query.reading do throw .invalidScope
-  let some frame := query.tree.predicateFrameFor? (sourceNode query.name) | throw .invalidScope
-  unless frame == query.value do throw .invalidScope
-  return frame
-
 /-- An unconditioned source projection may not bypass a marked inherited
 condition or a condition inside any actual argument. This check is shared
 by source contracts with different grammatical participant shapes. -/
@@ -1082,30 +871,5 @@ def ClauseTree.unconditionedNativeHolder? (tree : ClauseTree Component)
   let [member] := subject.bindings | none
   guard (member == nominal.headBinding.optionalObject)
   return (nominal.head, ← tree.qualifiedNominalFacets? nominal)
-
-instance : SourceQueryEvaluation SourcePredicateFrame (NormativeMemberCase QualifiedNominalEvidence)
-    (Except ConditionError (FactStatus × List (CnLaw.NKind × List (List NormativeMemberReport)))) where
-  localOccurrence := true
-  evaluate query facts := do
-    let actual ← query.validatedPredicateFrame
-    let some (holder, modifiers) := query.tree.unconditionedNativeHolder? actual | throw .invalidScope
-    let some frame := query.tree.normativeFrameFrom? actual | throw .invalidScope
-    unless frame.temporalPremises.isEmpty do throw .invalidScope
-    return (facts.scope.and (facts.facts.observeQualified holder modifiers), ← facts.reports frame)
-
-/-- Observe the lexical qualifications of the actual member occurrence,
-or its bare head when there is no qualification. Relative predicates have
-their own independent observation and are not evaluated as lexical facts. -/
-def Observation.predicateMemberQualifications (frame : SourcePredicateFrame)
-    (member : SourceBinding (Option ObjectId))
-    (observe : ObjectId → ObjectId → ObjectId → FactStatus) : FactStatus := Id.run do
-  let some action := frame.predicate | return .undetermined
-  let some target := member.value | return .undetermined
-  let [selected] := (frame.arguments.flatMap (·.nominalStructure)).filter
-    (fun nominal => nominal.headBinding == some member) | return .undetermined
-  let some nominal := selected.lexicalFrame? | return .undetermined
-  let facets := nominal.qualifiers
-  if facets.isEmpty then return observe action target target
-  return FactStatus.all (facets.map (observe action target))
 
 end CnLaw.Syntax

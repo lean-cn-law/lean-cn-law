@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Contracts
+import CnLaw.Kernel.Syntax.Query.Evidence
 
 /-! Source queries: bindings. -/
 namespace CnLaw.Syntax
@@ -264,28 +264,6 @@ def ClauseTree.enumerationFor? (tree : ClauseTree Component) (frame : SourceNomi
     return members
   let [members] := groups | none
   return (extent, members)
-
-/-- Additional membership is independent evidence keyed by the actual
-scope category and the candidate. An open list does not settle that
-evidence, and an exhaustive list cannot be expanded by it. -/
-structure EnumerationMembershipCase where
-  candidate : ObjectId
-  additional : ObjectId → ObjectId → FactStatus
-
-def ClauseTree.enumerationStatus (tree : ClauseTree Component)
-    (frame : SourceNominalFrame) (facts : EnumerationMembershipCase) : Except ConditionError FactStatus := do
-  let some (extent, members) := tree.enumerationFor? frame | throw .invalidScope
-  if members.any (·.value == facts.candidate) then return .established
-  match extent.value with
-  | .exhaustive => return .negated
-  | .nonExhaustive => return facts.additional frame.head facts.candidate
-
-instance : SourceQueryEvaluation.{u} SourceNominalFrame EnumerationMembershipCase
-    (Except ConditionError FactStatus) where
-  evaluate query facts := do
-    let some frame := query.tree.nominalFrameFor? query.name | throw .invalidScope
-    unless frame == query.value do throw .incompatibleEffects
-    query.tree.enumerationStatus frame facts
 
 /-- The qualified object shares the nominal resolver, retaining local
 governing heads and the actual qualification edges. -/

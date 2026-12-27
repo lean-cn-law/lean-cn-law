@@ -149,10 +149,11 @@ private def clauseMarkerHost (cat : CnLaw.Syntax.ReviewCategory) : Bool :=
 
 private def structuralMarkerPieces (tree : CnLaw.Syntax.Tree) : List (String × Bool) :=
   let walk := tree.fold fun label children =>
-    let visit := fun (parent : Option (CnLaw.Syntax.ReviewCategory × Bool × Bool)) =>
+    let visit := fun (parent : Option (CnLaw.Syntax.ReviewCategory × Bool × Bool × Bool)) =>
       match label with
       | .terminal cat text =>
-        let bound := parent.any fun (p, nominalChild, clauseChild) =>
+        let bound := parent.any fun (p, nominalChild, clauseChild, adpositionalMarker) =>
+          adpositionalMarker ||
           match cat.dependency with
           | some .case =>
             [some (.lex .PART), some (.lex .ADP)].contains cat.linguistic &&
@@ -171,7 +172,21 @@ private def structuralMarkerPieces (tree : CnLaw.Syntax.Tree) : List (String × 
           child.1.dependency != some .case && child.1.dependency != some .mark
         let clauseChild := children.any fun child => clauseMarkerHost child.1 &&
           child.1.dependency != some .case && child.1.dependency != some .mark
-        children.flatMap (fun child => child.2 (some (p, nominalChild, clauseChild)))
+        -- A direct preposition or case marker is structural evidence only
+        -- in a checked adpositional projection with an actual nominal
+        -- complement and an appropriate native attachment. Use the same
+        -- head/complement resolver as the actual typed source tree.
+        let projection := if [some .nmod, some .obl, some .advmod].contains p.dependency then
+            CnLaw.Syntax.AdpositionalProjection.fromCategories?
+              CnLaw.Syntax.ReviewCategory.linguistic CnLaw.Syntax.ReviewCategory.dependency
+              p (children.map Prod.fst) .obl
+          else none
+        children.zipIdx.flatMap fun (child, index) =>
+          let marker := projection.any fun actual =>
+            index == actual.headIndex ||
+              (child.1.dependency == some .case &&
+                [some (.lex .PART), some (.lex .ADP)].contains child.1.linguistic)
+          child.2 (some (p, nominalChild, clauseChild, marker))
     (label.cat, visit)
   (walk.2 none)
 
@@ -196,6 +211,38 @@ example : structuralMarkerPieces (testHost .S .advcl
 example : structuralMarkerPieces (testHost (.lex .ADJ) .amod
     [testMarker .ADJ none, testMarker .PART (some .mark)]) == [("same", false), ("same", true)] := by decide
 example : structuralMarkerPieces (testMarker .PART (some .case)) == [("same", false)] := by decide
+
+-- The actual adposition and its explicit case marker share a validated
+-- nominal complement. The nominal itself needs its own semantic evidence.
+example : structuralMarkerPieces (testHost (.lex .ADP) .nmod
+    [testMarker .ADP none, testMarker .NOUN (some .obl), testMarker .PART (some .case)]) ==
+    [("same", true), ("same", false), ("same", true)] := by decide
+-- No valid projection: competing heads, wrong complement, extra argument,
+-- wrong host role, or a bare preposition all remain uncovered.
+example : structuralMarkerPieces (testHost (.lex .ADP) .nmod
+    [testMarker .ADP none, testMarker .ADP none, testMarker .NOUN (some .obl),
+      testMarker .PART (some .case)]) == [("same", false), ("same", false), ("same", false),
+      ("same", false)] := by decide
+example : structuralMarkerPieces (testHost (.lex .ADP) .nmod
+    [testMarker .ADP none, testMarker .NOUN (some .obj), testMarker .PART (some .case)]) ==
+    [("same", false), ("same", false), ("same", false)] := by decide
+example : structuralMarkerPieces (testHost (.lex .ADP) .nmod
+    [testMarker .ADP none, testMarker .NOUN (some .obl), testMarker .NOUN (some .nsubj),
+      testMarker .PART (some .case)]) == [("same", false), ("same", false), ("same", false),
+      ("same", false)] := by decide
+example : structuralMarkerPieces (testHost (.lex .ADP) .obj
+    [testMarker .ADP none, testMarker .NOUN (some .obl), testMarker .PART (some .case)]) ==
+    [("same", false), ("same", false), ("same", false)] := by decide
+example : structuralMarkerPieces (testHost (.lex .ADP) .nmod
+    [testMarker .ADP none, testMarker .NOUN (some .obl), testMarker .PART none]) ==
+    [("same", true), ("same", false), ("same", false)] := by decide
+example : structuralMarkerPieces (testMarker .ADP none) == [("same", false)] := by decide
+example : structuralMarkerPieces (testHost (.lex .VERB) .acl
+    [testMarker .VERB none, testMarker .PART (some .mark)]) ==
+    [("same", false), ("same", true)] := by decide
+example : structuralMarkerPieces (testHost (.lex .VERB) .acl
+    [testMarker .VERB none, testMarker .PART none]) ==
+    [("same", false), ("same", false)] := by decide
 
 private def withStructuralCoverage (tree : CnLaw.Syntax.Tree)
     (pieces : Array (String × Bool)) : MetaM (Array (String × Bool)) := do
@@ -413,7 +460,13 @@ private unsafe def realizedMappings (i : ModuleIdx)
                 | _, _ => false
               (text, bound || reviewed)) review
             pure (piecesJson (← withStructuralCoverage tree cells))
-        else continue
+        else
+          -- Legacy versioned mappings already publish their typed legal values
+          -- separately. The checked review projection still supplies exact
+          -- grammatical positions; do not make this a second model/reader.
+          let structural := (structuralMarkerPieces tree).toArray
+          unless structural.any Prod.snd do continue
+          pure (piecesJson structural)
       let p := src.provision
       IO.println (Json.mkObj (identityFields p.law ++ extra ++ [
         ("kind", toJson "realized_positions"), ("sentence", toJson owner.toString), ("declaration", toJson decl.toString),

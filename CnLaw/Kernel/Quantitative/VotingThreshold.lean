@@ -44,11 +44,35 @@ structure RatioThreshold where
   num : Nat
   den : Nat
   kind : ThresholdKind
-  deriving DecidableEq, Repr
+  deriving DecidableEq, BEq, Repr
+
+/-- Meaning of a genuine lexical fractional relation (e.g. a
+partitive/denominator marker). It is distinct from either operand and
+from the later strict/inclusive comparison. -/
+inductive RatioTokenRole where
+  /-- Actual connector relating the stated denominator to the numerator. -/
+  | division
+  /-- The genuine nominal head of an explicitly quantified proportion.
+  This supplies grammatical geometry, not a legal object or a default
+  numerical threshold. -/
+  | proportionHead
+  deriving DecidableEq, BEq, Repr
+
+/-- A fraction stated separately from its comparison boundary. Named
+components preserve the numerator and denominator without a positional
+author-side tuple. -/
+structure RatioFraction where
+  numerator : Nat
+  denominator : Nat
+  deriving DecidableEq, BEq, Repr
+
+def RatioFraction.withBoundary (fraction : RatioFraction) (kind : ThresholdKind) :
+    RatioThreshold :=
+  ⟨fraction.numerator,fraction.denominator,kind⟩
 
 /-- Preserve the ratio as a single operand when applying its boundary. -/
 def RatioThreshold.ofRatio (ratio : Nat × Nat) (kind : ThresholdKind) : RatioThreshold :=
-  ⟨ratio.1, ratio.2, kind⟩
+  (⟨ratio.1,ratio.2⟩ : RatioFraction).withBoundary kind
 
 /-- A ratio threshold is well-formed when `den > 0` and `num ≤ den`
 (and if `.strictlyMore`, `num < den` so that achieving `count ≤ base` is possible). -/
@@ -268,7 +292,7 @@ present eligible voters. -/
 inductive DenominatorBase where
   | totalEligible
   | presentEligible
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq, BEq, Repr, Inhabited
 
 /-- Single-dimension voting tally with explicit statutory exclusion count (e.g. related directors,
 forfeited shares, or disqualified interested voters). -/

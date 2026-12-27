@@ -1,10 +1,32 @@
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Predicates
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 
 /-! Case evidence of actual qualified nominal alternatives. -/
 namespace CnLaw.Syntax
 
 open CnLaw.Organization
 open CnLaw.Objects
+
+/-- Additional membership is independent evidence keyed by the actual
+scope category and the candidate. An open list does not settle that
+evidence, and an exhaustive list cannot be expanded by it. -/
+structure EnumerationMembershipCase where
+  candidate : ObjectId
+  additional : ObjectId → ObjectId → FactStatus
+
+def ClauseTree.enumerationStatus (tree : ClauseTree Component)
+    (frame : SourceNominalFrame) (facts : EnumerationMembershipCase) : Except ConditionError FactStatus := do
+  let some (extent, members) := tree.enumerationFor? frame | throw .invalidScope
+  if members.any (·.value == facts.candidate) then return .established
+  match extent.value with
+  | .exhaustive => return .negated
+  | .nonExhaustive => return facts.additional frame.head facts.candidate
+
+instance : SourceQueryEvaluation.{u} SourceNominalFrame EnumerationMembershipCase
+    (Except ConditionError FactStatus) where
+  evaluate query facts := do
+    let some frame := query.tree.nominalFrameFor? query.name | throw .invalidScope
+    unless frame == query.value do throw .incompatibleEffects
+    query.tree.enumerationStatus frame facts
 
 instance : NominalProjection SourceNominalMember where
   project members := do
@@ -34,6 +56,89 @@ def QualifiedNominalSelectionCase.forObservedPredicate
       frame.membersAt? argumentRole == some [operand] &&
       frame.arguments.all (fun argument => argument.role == argumentRole)
     then observation else .undetermined
+
+/-- Only the actual already resolved member scopes contribute to this
+logical condition. This folds scope metadata, not another syntax traversal. -/
+private structure ObservedNominalChoice where
+  scopes : List SourceNominalChoiceScope
+  status : FactStatus
+
+private def observedNominalChoices (fuel : Nat) (rows : List ObservedNominalChoice) :
+    Option FactStatus :=
+  match fuel with
+  | 0 => do
+    guard (!rows.isEmpty && rows.all (fun row => row.scopes.isEmpty))
+    return FactStatus.all (rows.map (·.status))
+  | fuel + 1 => do
+    guard (!rows.isEmpty)
+    let mut remaining := rows
+    let mut results : Array FactStatus := #[]
+    for _ in rows do
+      let row :: rest := remaining | break
+      match row.scopes.head? with
+      | none =>
+        results := results.push row.status
+        remaining := rest
+      | some outer =>
+        let (group, tail) := remaining.span (fun row =>
+          row.scopes.head?.any (fun scope => scope.groupSource == outer.groupSource))
+        guard (group.all fun row => row.scopes.head?.any (fun scope =>
+          scope.operation == outer.operation))
+        let mut pending := group
+        let mut branches : Array FactStatus := #[]
+        let mut previous : Option Nat := none
+        for _ in group do
+          let branch :: _ := pending | break
+          let actual ← branch.scopes.head?
+          let position ← actual.branchSource.toList.getLast?
+          guard (actual.branchSource.toList.dropLast == actual.groupSource.toList &&
+            previous.all (· < position))
+          let (members, next) := pending.span (fun row =>
+            row.scopes.head?.any (fun scope => scope.branchSource == actual.branchSource))
+          let value ← observedNominalChoices fuel
+            (members.map fun member => { member with scopes := member.scopes.drop 1 })
+          branches := branches.push value
+          previous := some position
+          pending := next
+        guard pending.isEmpty
+        let first :: rest := branches.toList | none
+        results := results.push (outer.operation.evaluate first rest)
+        remaining := tail
+    guard (remaining.isEmpty && !results.isEmpty)
+    return FactStatus.all results.toList
+
+/-- A typed case may evaluate an explicitly selected nominal group.
+An ordinary list is not an implicit condition. Nested marked groups
+keep their own operation; multiple ordinary members within an already
+selected branch use the shared default conjunction. -/
+private def SourceNominalMember.evaluateChoiceObservations?
+    (observations : List (SourceNominalMember × FactStatus)) : Option FactStatus := do
+  let members := observations.map Prod.fst
+  let first ← members.head?
+  let outer ← first.choiceScopes.head?
+  guard (members.all fun member =>
+    member.resolution != .unresolved && member.headBinding.isSome &&
+    member.choiceScopes.head?.any (fun scope => scope.groupSource == outer.groupSource &&
+      scope.operation == outer.operation) &&
+    member.choiceScopes.all (fun scope =>
+      member.headSource.toList.take scope.branchSource.depth == scope.branchSource.toList))
+  let fuel := members.foldl (fun count member => max count member.choiceScopes.length) 0
+  observedNominalChoices fuel (observations.map fun (member, status) => ⟨member.choiceScopes, status⟩)
+
+/-- Missing factual evidence is an explicit unknown; a malformed selected
+source is none and cannot accidentally become a legal alternative. -/
+def SourceNominalMember.evaluateChoice? (members : List SourceNominalMember)
+    (observe : SourceNominalMember → Option FactStatus) : Option FactStatus := do
+  let observations ← members.mapM (fun member => do
+    return (member, ← observe member))
+  SourceNominalMember.evaluateChoiceObservations? observations
+
+/-- An observed alternative is bound to the same concrete case and actual
+legal source member. It is not a new author condition parameter. -/
+structure SourceCaseFactSample where
+  caseKey : String
+  source : GornAddress
+  status : FactStatus
 
 structure QualifiedNominalSelectionReport where
   member : SourceBinding (Option ObjectId)
@@ -161,7 +266,15 @@ def QualifiedPredicateBranchCase.assess (facts : QualifiedPredicateBranchCase)
   let some owner := geometry.ownerAlong? facts.ownerRoles | throw .invalidScope
   let some alternatives := tree.qualifiedAlternatives? argument owner facts.qualificationRole | throw .invalidScope
   let reports ← alternatives.mapM (facts.qualification.assess tree)
-  return ⟨frame,subject,owner,reports,FactStatus.any (reports.map (·.status))⟩
+  let applicability ← if alternatives.any (fun member => !member.choiceScopes.isEmpty) then
+    let paired := alternatives.zip reports
+    unless paired.all (fun (member, report) => some report.member == member.headBinding) do
+      throw .invalidScope
+    let some result := SourceNominalMember.evaluateChoiceObservations?
+      (paired.map fun (member, report) => (member, report.status)) | throw .invalidScope
+    pure result
+  else pure (FactStatus.any (reports.map (·.status)))
+  return ⟨frame,subject,owner,reports,applicability⟩
 
 instance : SourceQueryEvaluation (List SourcePredicateFrame) QualifiedPredicateBranchCase
     (Except ConditionError (List QualifiedPredicateBranchReport)) where

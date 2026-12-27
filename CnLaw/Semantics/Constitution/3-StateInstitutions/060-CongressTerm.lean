@@ -105,105 +105,82 @@ formalized_article article60
     | PUNCT "。"
   | S exceptional source 60 "2"
     -- AI 层级原文：句子｜如果遇到不能进行选举的非常情况，由全国人民代表大会常务委员会以全体组成人员的三分之二以上的多数通过，可以推迟选举，延长本届全国人民代表大会的任期。
-    | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜如果遇到不能进行选举的非常情况
-      | ADV "如果", { explanation := "以下条件约束推迟选举和延长任期。", value := .term exceptional.emergency }
-      | VERB "遇到", { explanation := "须有非常情况发生。", value := .term exceptional.emergency }
-      | NOUN  -- AI 层级原文：名词短语｜不能进行选举的非常情况
-        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜不能进行选举的
-          | VERB  -- AI 层级原文：动词短语｜不能进行选举
-            | AUX "不能" =>
-                model prevent : ObjectId := ⟨"cn.constitution.art60.prevent"⟩ =>
-                  { explanation := "须达到不能进行选举的程度，非仅有困难。" }
-            | VERB "进行", { explanation := "不能进行的事项是选举。", value := .term exceptional.prevent }
-            | NOUN "选举" =>
-                use_term presiding.electionTerm as election =>
-                  { explanation := "不能选举的事实须关联本次换届。" }
-          | PART "的", { explanation := "限定非常情况。", value := .term exceptional.prevent }
-        | NOUN "非常情况" export_term emergencyTerm =>
-            model emergency : ObjectId := ⟨"cn.constitution.art60.emergency"⟩ =>
-              { explanation := "须核实具体情形与不能进行本次选举的关系。" }
-    | PUNCT "，"
-    | VERB .adjunction
-      -- AI 层级原文：动词短语·修饰｜由全国人民代表大会常务委员会以全体组成人员的三分之二以上的多数通过
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由全国人民代表大会常务委员会
-        | ADP "由", { explanation := "由常委会表决。", value := .term exceptional.committee }
-        | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committee =>
-            { explanation := "不将常委会替换为大会或其他机关。" }
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜以全体组成人员的三分之二以上的多数
-        | ADP "以", { explanation := "引入表决要求。", value := .term exceptional.approve }
-        | NOUN  -- AI 层级原文：名词短语｜全体组成人员的三分之二以上的多数
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜全体组成人员的
-            | NOUN  -- AI 层级原文：名词短语｜全体组成人员
-              | DET "全体" =>
-                  model base : DenominatorBase := .totalEligible =>
-                    { explanation := "以全体为分母，不以出席者为分母。" }
-              | NOUN "组成人员" =>
-                  model members : ObjectId := ⟨"cn.constitution.art60.members"⟩ =>
-                    { explanation := "这里限常委会组成人员。" }
-            | PART "的", { explanation := "全体成员为计算基数。", value := .term exceptional.members }
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜三分之二以上的
-            | NOUN model approval  -- AI 层级原文：名词短语｜三分之二以上
-              | NUM "三分之二" => model ratio : (Nat × Nat) := (2, 3) => { explanation := "按整数交叉相乘核对比例。" }
-              | ADV "以上" => model inclusive : ThresholdKind := .ge => { explanation := "恰好达到门槛也通过。" }
-            | PART "的", { explanation := "修饰多数。", value := .term exceptional.inclusive }
-          | NOUN "多数", { explanation := "合并基数、比例与边界。", value := .term exceptional.approve }
-      | VERB "通过" =>
-          model approve : ObjectId := ⟨"cn.constitution.art60.approve"⟩ =>
-            { explanation := "表决必须针对本次换届的推迟与延任。" }
-      , { formalization := fun node =>
-          model threshold : VoteRule :=
-            { quorum := none, approvalBase := exceptional.base
-              approval := exceptional.approval } => node }
-    | PUNCT "，"
-    | VERB  -- AI 层级原文：动词短语｜可以推迟选举，延长本届全国人民代表大会的任期
-      | AUX "可以" => model allowance : NKind := .permission => { explanation := "通过后的许可，不说明已经执行。" }
-      | VERB  -- AI 层级原文：动词短语｜推迟选举，延长本届全国人民代表大会的任期
-        | VERB  -- AI 层级原文：动词短语｜推迟选举
-          | VERB "推迟" =>
-              model deferElection : ObjectId := ⟨"cn.constitution.art60.deferElection"⟩ =>
-                { explanation := "对象为选举，不是大会会议。" }
-          | NOUN "选举" => use_term presiding.electionTerm as deferred => { explanation := "前述同一次选举。" }
+    | VERB
+      | S .conditional
+        | VERB .adjunction condition emergency  -- AI 层级原文：动词短语·修饰｜如果遇到不能进行选举的非常情况
+          | ADV "如果", { explanation := "以下条件约束推迟选举和延长任期。", value := .term exceptional.emergency }
+          | VERB "遇到", { explanation := "须有非常情况发生。", value := .term exceptional.emergency }
+          | NOUN  -- AI 层级原文：名词短语｜不能进行选举的非常情况
+            | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜不能进行选举的
+              | VERB  -- AI 层级原文：动词短语｜不能进行选举
+                | AUX "不能" =>
+                    model prevent : ObjectId := ⟨"cn.constitution.art60.prevent"⟩ =>
+                      { explanation := "须达到不能进行选举的程度，非仅有困难。" }
+                | VERB "进行", { explanation := "不能进行的事项是选举。", value := .term exceptional.prevent }
+                | NOUN "选举" =>
+                    use_term presiding.electionTerm as election =>
+                      { explanation := "不能选举的事实须关联本次换届。" }
+              | PART "的", { explanation := "限定非常情况。", value := .term exceptional.prevent }
+            | NOUN "非常情况" export_term emergencyTerm =>
+                model emergency : ObjectId := ⟨"cn.constitution.art60.emergency"⟩ =>
+                  { explanation := "须核实具体情形与不能进行本次选举的关系。" }
         | PUNCT "，"
-        | VERB .conj  -- AI 层级原文：动词短语｜延长本届全国人民代表大会的任期
-          | VERB "延长" =>
-              model extend : ObjectId := ⟨"cn.constitution.art60.extend"⟩ =>
-                { explanation := "延长本届任期，不能推出下届任期变更。" }
-          | NOUN  -- AI 层级原文：名词短语｜本届全国人民代表大会的任期
-            | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜本届全国人民代表大会的
-              | NOUN  -- AI 层级原文：名词短语｜本届全国人民代表大会
-                | DET "本届" =>
-                    model current : ObjectId := ⟨"cn.constitution.art60.current"⟩ =>
-                      { explanation := "指向本届全国人大。" }
-                | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
-                    { explanation := "本条任期及换届所涉的全国人大。" }
-              | PART "的", { explanation := "限定任期所属。", value := .term exceptional.current }
-            | NOUN "任期" =>
-                use_term termLength.tenureTerm as tenure =>
-                  { explanation := "本届任期，不推断延长的具体长度。" }
-      , { formalization := fun node =>
-          model authorization :
-            (NKind × CnLaw.Objects.ObjectRef × VoteRule × (ObjectId × ObjectId) ×
-              (ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId)) :=
-            (exceptional.allowance, exceptional.committee, exceptional.threshold,
-              (exceptional.deferElection, exceptional.deferred),
-              (exceptional.extend, exceptional.current, exceptional.congress, exceptional.tenure)) =>
-          model permissionAt :=
-            (fun (event : ObjectId)
-                (blocked : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                (ballot : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → (ObjectId × ObjectId) →
-                  (ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId) → Option Tally) =>
-              let (mode, actor, rule, delay, extension) := authorization
-              let obstacle := blocked event emergency prevent election
-              let vote : FactStatus :=
-                match ballot event actor members approve delay extension with
-                | some t =>
-                  if t.excluded != 0 then .undetermined else
-                  match evaluateVote rule t with
-                  | some .approved => .established
-                  | some .rejected => .negated
-                  | _ => .undetermined
-                | none => .undetermined
-              (mode, obstacle.and vote)) => node }
+        | VERB .adjunction as voteFrame condition approve
+          -- AI 层级原文：动词短语·修饰｜由全国人民代表大会常务委员会以全体组成人员的三分之二以上的多数通过
+          | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜由全国人民代表大会常务委员会
+            | ADP "由", { explanation := "由常委会表决。", value := .term exceptional.committee }
+            | PROPN "全国人民代表大会常务委员会" .obl => use_term standing.npcscTerm as committee =>
+                { explanation := "不将常委会替换为大会或其他机关。" }
+          | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜以全体组成人员的三分之二以上的多数
+            | ADP "以", { explanation := "引入表决要求。", value := .term exceptional.approve }
+            | NOUN .obl  -- AI 层级原文：名词短语｜全体组成人员的三分之二以上的多数
+              | NOUN .nmod  -- AI 层级原文：名词短语·修饰｜全体组成人员的
+                | NOUN  -- AI 层级原文：名词短语｜全体组成人员
+                  | DET "全体" .det =>
+                      model base : DenominatorBase := .totalEligible =>
+                        { explanation := "以全体为分母，不以出席者为分母。" }
+                  | NOUN "组成人员" =>
+                      model members : ObjectId := ⟨"cn.constitution.art60.members"⟩ =>
+                        { explanation := "这里限常委会组成人员。" }
+                | PART "的", { explanation := "全体成员为计算基数。" }
+              | NOUN .nummod  -- AI 层级原文：名词短语·修饰｜三分之二以上的
+                | NOUN  -- AI 层级原文：名词短语｜三分之二以上
+                  | NOUN .nmod
+                    | NUM "三" => model ratioDenominator : Nat := 3 => { explanation := "法定分母的实际数词。" }
+                    | PART "分之" .case => model ratioRole : RatioTokenRole := .division => { explanation := "真实分数关系。" }
+                  | NUM "二" => model ratio : Nat := 2 => { explanation := "按整数交叉相乘核对比例。" }
+                  | ADV "以上" .advmod => model inclusive : ThresholdKind := .ge => { explanation := "恰好达到门槛也通过。" }
+                | PART "的", { explanation := "修饰多数。" }
+              | NOUN "多数" => model majority : RatioTokenRole := .proportionHead => { explanation := "实际比例短语的名词中心，不提供独立门槛。" }
+          | VERB "通过" =>
+              model approve : ObjectId := ⟨"cn.constitution.art60.approve"⟩ =>
+                { explanation := "表决必须针对本次换届的推迟与延任。" }
+        | PUNCT "，"
+      | VERB  -- AI 层级原文：动词短语｜可以推迟选举，延长本届全国人民代表大会的任期
+        | AUX "可以" => model allowance : NKind := .permission => { explanation := "通过后的许可，不说明已经执行。" }
+        | VERB  -- AI 层级原文：动词短语｜推迟选举，延长本届全国人民代表大会的任期
+          | VERB  -- AI 层级原文：动词短语｜推迟选举
+            | VERB "推迟" =>
+                model deferElection : ObjectId := ⟨"cn.constitution.art60.deferElection"⟩ =>
+                  { explanation := "对象为选举，不是大会会议。" }
+            | NOUN "选举" .obj => use_term presiding.electionTerm as deferred => { explanation := "前述同一次选举。" }
+          | PUNCT "，"
+          | VERB .conj  -- AI 层级原文：动词短语｜延长本届全国人民代表大会的任期
+            | VERB "延长" =>
+                model extend : ObjectId := ⟨"cn.constitution.art60.extend"⟩ =>
+                  { explanation := "延长本届任期，不能推出下届任期变更。" }
+            | NOUN .obj  -- AI 层级原文：名词短语｜本届全国人民代表大会的任期
+              | NOUN .nmod  -- AI 层级原文：名词短语·修饰｜本届全国人民代表大会的
+                | NOUN  -- AI 层级原文：名词短语｜本届全国人民代表大会
+                  | DET "本届" .det =>
+                      model current : ObjectId := ⟨"cn.constitution.art60.current"⟩ =>
+                        { explanation := "指向本届全国人大。" }
+                  | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
+                      { explanation := "本条任期及换届所涉的全国人大。" }
+                | PART "的", { explanation := "限定任期所属。" }
+              | NOUN "任期" =>
+                  use_term termLength.tenureTerm as tenure =>
+                    { explanation := "本届任期，不推断延长的具体长度。" }
     | PUNCT "。"
   | S recovery source 60 "2"  -- AI 层级原文：句子｜在非常情况结束后一年内，必须完成下届全国人民代表大会代表的选举。
     | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在非常情况结束后一年内
@@ -295,7 +272,8 @@ private def national60 := i_130.rules ++ i_131.rules
     parts.contains ["由全国人民代表大会常务委员会","以全体组成人员的三分之二以上的多数","通过"] &&
     parts.contains ["全体组成人员的","三分之二以上的","多数"] &&
     parts.contains ["全体组成人员","的"] && parts.contains ["全体","组成人员"] &&
-    parts.contains ["三分之二以上","的"] && parts.contains ["三分之二","以上"] &&
+    parts.contains ["三分之二以上","的"] &&
+    parts.contains ["三分之","二","以上"] && parts.contains ["三","分之"] &&
     parts.contains ["本届","全国人民代表大会"] && parts.contains ["本届全国人民代表大会的","任期"] &&
     parts.contains ["不能","进行","选举"] && parts.contains ["非常情况","结束"] &&
     parts.contains ["可以","推迟选举，延长本届全国人民代表大会的任期"] &&
@@ -373,9 +351,56 @@ private def ballot60 (key : ObjectId) (actor : ObjectId) (t : Tally)
         .object npcOrgId,termLength.tenure)
   then some t else none
 private def tally60 (yes : Nat) : Tally := {total := 30, present := 24, yes}
-private def decide60 := exceptional.permissionAt event60 (blocked60 event60 .established)
-#guard exceptional.threshold.approval == atLeastTwoThirds &&
-  exceptional.threshold.approvalBase == .totalEligible && exceptional.threshold.quorum.isNone
+-- The old independently authored authorization tuple is gone. The
+-- factual callbacks are kept as independent oracles, and the actual
+-- ratio, source actor, outcome occurrences and condition plan are read.
+private def permission60 (event : ObjectId)
+    (blocked : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
+    (ballot : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId →
+      (ObjectId × ObjectId) → (ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId) → Option Tally)
+    (edition : Edition := .amended2018) : NKind × FactStatus :=
+  let selected := exceptional.voteFrame.queryAt edition
+  let result : Option FactStatus := do
+    let some q := selected | none
+    let facts : NativeRatioApprovalCase := {
+      predicate := some exceptional.approve
+      role := .advmod
+      domainRole := some .nmod
+      domain := .object exceptional.members
+      base := .totalEligible
+      caseKey := event.key
+      observe := fun frame criterion => do
+        let actor ← frame.singleBindingAt? .obl
+        let actor ← actor.reference?
+        let member ← criterion.domain.value
+        let vote ← frame.predicate
+        let t ← ballot event actor member vote
+          (exceptional.deferElection,exceptional.deferred)
+          (exceptional.extend,exceptional.current,exceptional.congress,exceptional.tenure)
+        return ({ caseKey := event.key, total := t.total, excluded := some t.excluded, present := t.present, yes := t.yes } : RatioTallySample) }
+    let vote ← q.evaluate facts
+    let plan : CompiledCondition (ObjectId → FactStatus) ←
+      (q.tree.compileBoundConditions (Facts := ObjectId → FactStatus)).toOption
+    let operands ← List.mapM q.tree.conditionObjectAt? plan.inputs
+    guard (List.map Prod.snd operands == [exceptional.emergency, exceptional.approve])
+    return plan.evaluate (fun object =>
+      if object == exceptional.emergency then
+        blocked event exceptional.emergency exceptional.prevent exceptional.election
+      else if object == exceptional.approve then vote else FactStatus.undetermined)
+  (exceptional.allowance, result.getD .undetermined)
+
+private def decide60 := permission60 event60 (blocked60 event60 .established)
+#guard (exceptional.voteFrame.queryAt .amended2018).any fun q =>
+  (q.value.ratioCriterionFor? .advmod (some .nmod)).any fun threshold =>
+    threshold.operand.threshold == atLeastTwoThirds &&
+    threshold.base.any (·.value == .totalEligible)
+#guard [Edition.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018].all fun edition =>
+  permission60 event60 (blocked60 event60 .established)
+    (ballot60 event60 npcscOrgId (tally60 20)) edition == (.permission,.established) &&
+  permission60 event60 (blocked60 event60 .established)
+    (ballot60 event60 npcscOrgId (tally60 19)) edition == (.permission,.negated) &&
+  permission60 event60 (blocked60 meeting60 .established)
+    (ballot60 event60 npcscOrgId (tally60 20)) edition == (.permission,.undetermined)
 #guard (List.range 25).all fun yes =>
   let pass := yes >= 20
   decide60 (ballot60 event60 npcscOrgId (tally60 yes)) ==
@@ -386,9 +411,9 @@ private def decide60 := exceptional.permissionAt event60 (blocked60 event60 .est
     decide60 (ballot60 event60 npcscOrgId t) == (.permission,.undetermined)
 #guard [npcOrgId,stateCouncilOrgId].all fun who =>
   decide60 (ballot60 event60 who (tally60 20)) == (.permission,.undetermined)
-#guard exceptional.permissionAt event60 (blocked60 event60 .negated)
+#guard permission60 event60 (blocked60 event60 .negated)
   (ballot60 event60 npcscOrgId (tally60 20)) == (.permission,.negated)
-#guard exceptional.permissionAt event60 (blocked60 meeting60 .established)
+#guard permission60 event60 (blocked60 meeting60 .established)
   (ballot60 event60 npcscOrgId (tally60 20)) == (.permission,.undetermined)
 -- 推迟本届第三次会议与推迟换届选举不同。下列票数仅用于假设的错事件测试。
 #guard decide60 (ballot60 meeting60 npcscOrgId (tally60 20)) == (.permission,.undetermined)
@@ -400,8 +425,8 @@ private def decide60 := exceptional.permissionAt event60 (blocked60 event60 .est
   let relation := binding.asRelation article60.sourceWindow TemporalValidity.dateClock ObjectRef
   let rows := fun day => relation.history.attributesAt (fun _ _ => true) binding.view.key day
   let [rule] := rows 19821204 | return false
-  let threshold := rule.value.authorization.2.2.1.approval
-  return threshold == atLeastTwoThirds &&
+  let some threshold := rule.value.voteFrame.ratioCriterionFor? .advmod (some .nmod) | return false
+  return threshold.operand.threshold == atLeastTwoThirds &&
     (rows 19821203).isEmpty && (rows 19880412).isEmpty
 
 CNLAW-END-TESTS -/

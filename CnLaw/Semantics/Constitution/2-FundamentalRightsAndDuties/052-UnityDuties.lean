@@ -67,6 +67,7 @@ formalized_article article52
 end CnLaw.Semantics.Constitution.UnityDuties
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«052-UnityDuties»
 import CnLawNational.N.Constitution.S001.Part001
 

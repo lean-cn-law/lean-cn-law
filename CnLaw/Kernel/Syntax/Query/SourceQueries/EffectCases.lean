@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Kernel.Syntax.Query.Effects
 
 /-! Source-scoped evidence and performance case adapters, independent
@@ -5,6 +6,29 @@ of the core authoring compiler's effect-construction helpers. -/
 namespace CnLaw.Syntax
 open CnLaw.Organization
 open Objects (ObjectId)
+
+/-- Check the selected occurrence. All observations use the same actor and
+event, but class membership is an independent observation of the actor. -/
+def Observation.fulfillmentAt
+    [Observation (ObjectId × Subject) SubjectReader]
+    [Observation (ObjectId × ObjectId × Trigger) TriggerReader]
+    [Observation.ProvisionReference Basis]
+    [Observation (ObjectId × ObjectId × Performance) PerformanceReader]
+    [Observation (ObjectId × ObjectId × Manner) MannerReader]
+    (query : SourceQuery Component (RulePair.Rule (FactStatus × (ObjectId → FactStatus)) Effect FactStatus))
+    (subject : Subject) (trigger : Trigger) (basis : Basis) (performance : Performance) (manner : Manner)
+    (scope : FactStatus) (actor event : ObjectId) (classify : SubjectReader)
+    (occurred : TriggerReader) (authorized : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
+    (performed : PerformanceReader)
+    (qualified : MannerReader) : Except ConditionError (FactStatus × FactStatus × FactStatus) := do
+  let duty ← query.subjectTriggerStatus scope
+    (fun _ => Observation.read (actor, subject) classify)
+    (fun _ => Observation.inOccurrence (actor, event) trigger occurred)
+  let basisEvidence := match Observation.ProvisionReference.operands basis with
+    | some (law, provision) => authorized actor event law provision
+    | none => .undetermined
+  let act := Observation.inOccurrence (actor, event) performance performed
+  return Observation.fulfillment duty basisEvidence (act.and (Observation.inOccurrence (actor, event) manner qualified))
 
 /-- A selected actor can only match a real source subject. A source-observed
 predication may instead report participation evidence on the actual frame,

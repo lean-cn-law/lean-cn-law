@@ -770,11 +770,15 @@ private partial def lowerNormalizedRetainedLine (inlineModel : Bool) (defaults d
     let (modes, marks, negate, operation) ← conditionModes line marks
     let links := children.filterMap conditionLink?
     let relative ← relativeConditionGrouping? line marks modes operation negate links anchor.isSome
-    let grouped := relative.isNone && (!operation.isEmpty || !links.isEmpty)
+    let requested := relative.isNone && (!operation.isEmpty || !links.isEmpty)
+    let nominal ← if relative.isSome then pure none else
+      nominalConditionGrouping? line children negate operation links
+        (anchor.isSome || !inputs.isEmpty)
+    let grouped := requested && nominal.isNone
     let plan ← conditionSelections line tag children anchor grouped false
-    let grouping ← if relative.isSome then pure relative
-      else if modes.isEmpty && links.isEmpty then pure none else do
-        let operands := plan.selections.mapIdx (fun i keys => plan.nested[i]! || !keys.isEmpty)
+    let operands := plan.selections.mapIdx (fun i keys => plan.nested[i]! || !keys.isEmpty)
+    let grouping ← if (relative.or nominal).isSome then pure (relative.or nominal)
+      else if modes.isEmpty && links.isEmpty then pure none else
         conditionGroupTerm line children negate operation links operands
     let children := children.map lexicalCoordinator
     let (kinds, relations) := marks.partition fun mark => [`adjunction, `projection].contains mark.getId

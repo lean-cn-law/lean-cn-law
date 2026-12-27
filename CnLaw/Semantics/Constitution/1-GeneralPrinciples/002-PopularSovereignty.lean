@@ -238,6 +238,7 @@ formalized_article article2
 end CnLaw.Semantics.Constitution.GeneralPrinciple
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.Contracts
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 import CnLawNormVerify.ArticleAlignment
 import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionSovereignty

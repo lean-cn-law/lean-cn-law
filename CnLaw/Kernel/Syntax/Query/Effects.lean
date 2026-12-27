@@ -237,29 +237,6 @@ def Observation.fulfillment (duty procedure performance : FactStatus) :
     FactStatus × FactStatus × FactStatus :=
   (duty, procedure, duty.and (procedure.and performance))
 
-/-- Check the selected occurrence. All observations use the same actor and
-event, but class membership is an independent observation of the actor. -/
-def Observation.fulfillmentAt
-    [Observation (ObjectId × Subject) SubjectReader]
-    [Observation (ObjectId × ObjectId × Trigger) TriggerReader]
-    [Observation.ProvisionReference Basis]
-    [Observation (ObjectId × ObjectId × Performance) PerformanceReader]
-    [Observation (ObjectId × ObjectId × Manner) MannerReader]
-    (query : SourceQuery Component (RulePair.Rule (FactStatus × (ObjectId → FactStatus)) Effect FactStatus))
-    (subject : Subject) (trigger : Trigger) (basis : Basis) (performance : Performance) (manner : Manner)
-    (scope : FactStatus) (actor event : ObjectId) (classify : SubjectReader)
-    (occurred : TriggerReader) (authorized : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-    (performed : PerformanceReader)
-    (qualified : MannerReader) : Except ConditionError (FactStatus × FactStatus × FactStatus) := do
-  let duty ← query.subjectTriggerStatus scope
-    (fun _ => Observation.read (actor, subject) classify)
-    (fun _ => Observation.inOccurrence (actor, event) trigger occurred)
-  let basisEvidence := match Observation.ProvisionReference.operands basis with
-    | some (law, provision) => authorized actor event law provision
-    | none => .undetermined
-  let act := Observation.inOccurrence (actor, event) performance performed
-  return Observation.fulfillment duty basisEvidence (act.and (Observation.inOccurrence (actor, event) manner qualified))
-
 /-- A classification-based duty can be assessed against one observed act
 and its source operands without treating performance as a premise of duty. -/
 def Observation.performanceOf [Observation (ObjectId × Action × Basis) Reader]

@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Predicates
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Kernel.Syntax.Query.SourceQueries.RelationFrames
 
 /-! Source queries: relations. -/

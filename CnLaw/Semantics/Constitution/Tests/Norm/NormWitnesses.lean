@@ -1547,17 +1547,7 @@ private def proposal (byCommittee : Bool) (n total : Nat) : List Norm → Option
 
 example (committee : Bool) (n total : Nat) :
     (src 64).decode (proposal committee n total) = some (amendmentProposalForCounts committee n total) := by
-  have comparison :
-      amendmentProposalForCounts committee n total =
-        (committee || (total > 0 && n ≤ total && total ≤ n * 5)) := by
-    change ((FactStatus.ofBool committee).or
-      (if total > 0 && n ≤ total then
-        FactStatus.ofBool ((⟨1, 5, .atLeast⟩ : RatioThreshold).meets n total)
-      else .undetermined) == .established) = _
-    cases committee <;> by_cases pos : 0 < total <;> by_cases bound : n ≤ total <;>
-      by_cases votes : total ≤ 5 * n <;>
-      simp [RatioThreshold.meets, FactStatus.ofBool, FactStatus.or, pos, bound, votes, Nat.mul_comm n 5]
-  rw [comparison]
+  rw [amendmentProposalForCounts_eq]
   simp only [src, lookup, constitution, CnLawNational.N.Constitution.S001.items, List.filter_append]
   rfl
 
