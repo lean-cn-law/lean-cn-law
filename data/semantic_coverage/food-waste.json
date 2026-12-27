@@ -94,5 +94,11 @@
     "article": "28",
     "module": "CnLaw.Semantics.Administrative.FoodWaste.Enforcement",
     "theorem": "CnLaw.Semantics.FoodWaste.production_status"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.Enforcement",
+    "theorem": "CnLaw.Semantics.FoodWaste.production_first"
   }
 ]

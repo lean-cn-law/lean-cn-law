@@ -509,6 +509,15 @@ theorem excess_range (c : ExcessCase) (proposedFen : Nat) :
   refine ⟨rfl, ?_⟩
   exact required_band_status _ 1000 10000 proposedFen
 
+/-- 公开首项完整保留改正条件的三态；肯定状态由各法定要件独立刻画。 -/
+theorem production_first (c : ProductionFacts) (proposedFen : Nat) :
+    (sanctions.expected c proposedFen).1 = correction c ∧
+    ((sanctions.expected c proposedFen).1 = .established ↔
+      (c.operator = .established ∧ c.causedWasteInProcess = .established ∧
+        c.serious = .established) ∧
+      (c.marketRegulator = .established ∨ c.designated = .established)) := by
+  exact ⟨rfl, correction_iff c⟩
+
 /-- 第三款没有警告分量。严重浪费与拒改分别控制改正和罚款。 -/
 theorem production_status (c : ProductionFacts) (proposedFen : Nat) :
     let out := sanctions.expected c proposedFen

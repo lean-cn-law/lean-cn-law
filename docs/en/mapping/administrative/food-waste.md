@@ -30,7 +30,7 @@ The [promulgation order](https://wb.flk.npc.gov.cn/flfg/PDF/7855f9007baf46bdafa3
 | Art. 10(1), sentences 1 and 2 | Platforms must conspicuously prompt moderate ordering. Restaurants serving through a platform must give customers information on the page. Under the alternative reading used here, portion, specification, suggested party size or other adequate information suffices. Adequacy is assessed externally. | `delivery_criteria` |
 | Art. 28(1) | A market regulator or designated department of a local government at or above county level orders correction and warns a restaurant for failing to give an active reminder. A platform acting solely as such falls outside both readings even if it breaches sentence 1. Check any restaurant role separately. | `reminder_routes`, `page_effect`, `reminder_disagreement` |
 | Art. 28(2) | The same authority test applies. Inducing or misleading customers into excessive orders causing obvious waste triggers correction and a warning. Refusal triggers a mandatory fine of 100000 to 1000000 fen inclusive. | `excess_action`, `excess_range` |
-| Art. 28(3) | The production rule above lists correction without a warning. Refusal triggers a fine of 500000 to 5000000 fen inclusive. | `production_status` |
+| Art. 28(3) | The production rule above lists correction without a warning. Refusal triggers a fine of 500000 to 5000000 fen inclusive. | `production_first`, `production_status` |
 
 Article 7(1)(2) addresses active reminders. Whether a particular message qualifies is assessed separately. The platform’s prompt does not establish that the restaurant gave a reminder.
 
