@@ -508,6 +508,40 @@ structure SourceNominalPredication where
   predicate : SourcePredicateFrame
   deriving BEq
 
+/-- One actual restrictive predicate group of a nominal occurrence.
+Group polarity applies to the whole locally attached predicate, not to
+the surrounding legal rule or to a different nominal member. -/
+structure SourceNominalPredicateGroup where
+  target : SourceBinding (Option ObjectId)
+  role : UD.DepRel
+  attachment : GornAddress
+  grouping : ConditionGrouping
+  predicates : List SourcePredicateFrame
+
+/-- Use the actual local relative attachment and the existing condition
+algebra. Unsupported nested grouping is not flattened silently. -/
+def ClauseTree.nominalPredicateGroup? (tree : ClauseTree Component)
+    (target : SourceBinding (Option ObjectId)) (role : UD.DepRel)
+    (attachment : GornAddress) : Option SourceNominalPredicateGroup := do
+  guard ([UD.DepRel.acl,.amod].contains role)
+  let some node := tree.subtreeAt attachment | none
+  guard (node.value.cat.dependency == some role)
+  let predicates ← tree.predicateExtentFrames? attachment false
+  guard (!predicates.isEmpty)
+  -- A grouped argument is not a nested predicate operation. Inspect only
+  -- the actual head projection, not descendants belonging to its arguments.
+  guard (predicates.all fun frame =>
+    (List.range (frame.headSource.depth - attachment.depth)).all fun offset =>
+      (tree.subtreeAt (frame.headSource.take (attachment.depth + offset + 1))).any fun child =>
+        child.value.cat.conditionGrouping.isNone)
+  return ⟨target,role,attachment,node.value.cat.conditionGrouping.getD .all,predicates⟩
+
+def SourceNominalPredicateGroup.evaluate (group : SourceNominalPredicateGroup)
+    (observe : SourcePredicateFrame → FactStatus) : FactStatus :=
+  match group.predicates.map observe with
+  | [] => .undetermined
+  | first :: rest => group.grouping.evaluate first rest
+
 structure SourceTemporalNominalPremise where
   source : SourceBinding CnLaw.PredicativeNominalContent
   contents : List SourcePredicateFrame
@@ -535,8 +569,11 @@ private def ClauseTree.qualifyingPredications? (tree : ClauseTree Component)
         if let some (.predication _) := attachment.facet then
           unless attachment.appositionScope.isSome || alreadyContent.contains attachment.attachment do
             let governed ← attachment.governed
-            let actual ← tree.predicateExtentFrames? attachment.attachment false
-            qualifications := qualifications ++ (actual.filter fun predicate =>
+            let group ← tree.nominalPredicateGroup? governed attachment.role attachment.attachment
+            -- The legacy flattened view has conjunction semantics only.
+            -- A negative/disjunctive group must use the grouped query.
+            guard (group.grouping = .all)
+            qualifications := qualifications ++ (group.predicates.filter fun predicate =>
               !alreadyContent.contains predicate.source).map fun predicate =>
                 ⟨governed, attachment.role, predicate⟩
   return qualifications
@@ -752,8 +789,9 @@ private def ClauseTree.qualifiedNominalFacets? (tree : ClauseTree Component)
     (frame : SourceNominalFrame) : Option (List ObjectId) := do
   let predicates ← frame.predications.mapM fun edge => do
     guard (edge.governed.source == frame.headBinding.source)
-    let predicates ← tree.predicateExtentFrames? edge.attachment false
-    let facets ← predicates.mapM fun predicate => do
+    let group ← tree.nominalPredicateGroup? edge.governed.optionalObject edge.role edge.attachment
+    guard (group.grouping = .all)
+    let facets ← group.predicates.mapM fun predicate => do
       let action ← predicate.predicate
       guard (predicate.arguments.all (fun arg => [.advmod, .amod, .nmod].contains arg.role))
       let facets ← predicate.arguments.mapM fun argument => do
@@ -856,7 +894,7 @@ private def PredicateMemberCase.assess (facts : PredicateMemberCase)
       reports := reports ++ [(frame, members)]
   return reports
 
-private def SourceQuery.validatedPredicateFrames (query : SourceQuery Component (List SourcePredicateFrame)) :
+def SourceQuery.validatedPredicateFrames (query : SourceQuery Component (List SourcePredicateFrame)) :
     Except ConditionError (List SourcePredicateFrame) := do
   unless query.tree.matchesReading query.reading do throw .invalidScope
   let some frames := query.tree.predicateFramesFor? (sourceNode query.name) | throw .invalidScope

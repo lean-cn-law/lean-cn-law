@@ -1191,6 +1191,9 @@ private def directPredicateRole? (node : TSyntax `articleIndentedLine) : Option 
     else none
   | `(articleIndentedLine| | $pos:ident $[. $marks:ident]* $_:articlePhraseExport* $_:articleIndentedLine* $[, $_:term]?) =>
     let relations := marks.filter fun mark => ![`adjunction, `projection].contains mark.getId
+    let relations := if relations.any (fun mark => [`acl,`amod].contains mark.getId) then
+      relations.filter (fun mark => ![`not,`all,`any].contains mark.getId)
+      else relations
     if let #[mark] := relations then some mark.getId
     else if relations.isEmpty && !marks.any (·.getId == `adjunction) then
       if [`NOUN, `PROPN, `PRON, `ADJ].contains pos.getId then some `nominalPredicate
@@ -1322,7 +1325,8 @@ def predicateCoordinationShape (children : Array (TSyntax `articleIndentedLine))
   directMemberSequence members && members.all (fun member =>
     if member.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase then
       let parts := member.raw[6].getArgs.map fun child => ⟨child⟩
-      if member.raw[1].getId == `S then directSourcePredicateShape parts true
+      if member.raw[1].getId == `S then
+        directSourcePredicateShape parts true || sourcePredicateShape parts
       else member.raw[1].getId == `VERB &&
         (localPredicateShape parts || localPredicateGroupShape parts ||
           (hasClause && !(phraseModels member.raw).isEmpty))
@@ -1632,6 +1636,20 @@ def conditionModes (line : TSyntax `articleIndentedLine) (marks : Array Ident) :
     Macro.throwErrorAt line "expected one operation optionally preceded by negation"
   return (modes, marks, negate, operation)
 
+/-- A restrictive relative predicate carries its own logical operation
+without introducing a new rule-condition operand. The actual relative
+scope is validated by the nominal predicate reader. -/
+def relativeConditionGrouping? (line : TSyntax `articleIndentedLine) (marks modes operation : Array Ident)
+    (negate : Bool) (links : Array ConditionGrouping) (hasAnchor : Bool) :
+    MacroM (Option (TSyntax `term)) := do
+  if modes.isEmpty || hasAnchor ||
+      !(marks.any (fun m => [`acl,`amod].contains m.getId)) ||
+      marks.any (fun m => [`conditional,`purpose,`contrast].contains m.getId) then return none
+  unless links.isEmpty && operation.size == 1 do
+    Macro.throwErrorAt line "relative predicate requires one actual operation"
+  let group ← if operation[0]!.getId == `any then `(ConditionGrouping.any) else `(ConditionGrouping.all)
+  return some (← if negate then `(ConditionGrouping.not $group) else pure group)
+
 /-- Validate the authored logical group at its own source. Its realized
 operands may later be restricted by an edition window. The condition
 evaluator still rejects an empty realized group. -/
@@ -1843,10 +1861,12 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
         for field in fields do
           if let `({ conditionGrouping := $_:term }) := (← `({ $field:structInstField })) then
             Macro.throwErrorAt field "put the operation on its condition node"
-    let grouped := !operation.isEmpty || !links.isEmpty
+    let relative ← relativeConditionGrouping? line marks modes operation negate links anchor.isSome
+    let grouped := relative.isNone && (!operation.isEmpty || !links.isEmpty)
     let plan ← conditionSelections line tag children anchor grouped linkedPremise
     let { anchors, nested, selections, scopes } := plan
-    if !modes.isEmpty || !links.isEmpty then
+    if let some value := relative then grouping := some value
+    else if !modes.isEmpty || !links.isEmpty then
       let operands := selections.mapIdx (fun i keys => nested[i]! || !keys.isEmpty)
       grouping ← conditionGroupTerm line children negate operation links operands
     let children := children.map lexicalCoordinator
@@ -1907,7 +1927,7 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
       for (_, parts) in native, c in children do
         if parts.size > 1 then Macro.throwErrorAt c "ambiguous condition predicates require a grouping"
     let mut evidence := native.flatMap Prod.snd
-    if grouping.isSome then
+    if grouping.isSome && relative.isNone then
       if evidence.isEmpty then Macro.throwErrorAt tag "missing condition model"
       evidence := #[evidence.toList.flatten]
     let tree ← match ownInput with

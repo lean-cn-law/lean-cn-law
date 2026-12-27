@@ -152,4 +152,211 @@ instance : SourceQueryEvaluation SourcePredicateFrame QuantifiedQuantityCase
         | none => .undetermined
         | some observation => criterion.criterion.value.assessFor member observation.sample observation.finding)
 
+/-- The report concerns the stated scope of an actual measured predicate.
+The selected case's observed subject and qualification facts are separate
+from the number and unit stated by the law. -/
+structure QualifiedMeasureCase where
+  scope : FactStatus
+  subject : SourceBinding (Option ObjectId) → FactStatus
+  qualifierRole : Option UD.DepRel := none
+  qualification : QualifiedNominalSelectionCase
+
+structure QualifiedMeasureReport where
+  subject : SourceBinding (Option ObjectId)
+  quantifier : SourceBinding ScopeQuantifier
+  measurement : SourceMeasuredNominal
+  applicability : FactStatus
+  deriving BEq
+
+private def QualifiedMeasureCase.assess (facts : QualifiedMeasureCase)
+    (tree : ClauseTree Component) (frame : SourcePredicateFrame) :
+    Except ConditionError QualifiedMeasureReport := do
+  let some subject := frame.argumentAt? .nsubj | throw .invalidScope
+  let [owner] := subject.bindings | throw .invalidScope
+  let [geometry] := subject.nominalStructure | throw .invalidScope
+  let some [binder] := frame.quantifiedArguments? | throw .invalidScope
+  unless binder.role == .nsubj && binder.domain == owner do throw .invalidScope
+  let some member := frame.nominalHead | throw .invalidScope
+  let some measurement := NominalProjection.project (Value := SourceMeasuredNominal) [member] | throw .invalidScope
+  let status ← match facts.qualifierRole with
+    | none => do
+      -- No stated qualification may silently disappear in this view.
+      unless geometry.attachments.all (fun edge =>
+        edge.appositionScope.isSome ||
+        (edge.role == .det && edge.governed == some owner &&
+          (match edge.facet with
+          | some (.bound b) => b.source == binder.quantifier.source
+          | _ => false))) do throw .invalidScope
+      pure FactStatus.established
+    | some role => do
+      let paths := geometry.dependentAddresses role
+      if paths.isEmpty then
+        -- The selected edition can state an unrestricted subject. Only
+        -- an actual absence of other restrictive source edges permits this.
+        unless geometry.resolution == .complete && geometry.attachments.all (fun edge =>
+          edge.appositionScope.isSome ||
+          (edge.role == .det && edge.governed == some owner &&
+            (match edge.facet with
+            | some (.bound b) => b.source == binder.quantifier.source
+            | _ => false))) do throw .invalidScope
+        pure FactStatus.established
+      else
+        let some alternatives := tree.qualifiedAlternatives? subject owner role | throw .invalidScope
+        let cases ← alternatives.mapM (facts.qualification.assess tree)
+        pure (FactStatus.any (cases.map QualifiedNominalSelectionReport.status))
+  return ⟨owner,binder.quantifier,measurement,(facts.scope.and (facts.subject owner)).and status⟩
+
+/-- Read an actual selected clause without a redundant author function,
+using the same case evaluator as an independently named source query. -/
+def ClauseTree.qualifiedMeasureAt (tree : ClauseTree Component) (path : GornAddress)
+    (facts : QualifiedMeasureCase) : Except ConditionError QualifiedMeasureReport := do
+  let some frame := tree.predicateFrameAt? path | throw .invalidScope
+  facts.assess tree frame
+
+/-- Select one actual applicable statement among the caller's already
+selected edition trees. A missing edition contributes no sentence, but a
+failed or unknown observation must not be erased to manufacture uniqueness. -/
+def QualifiedMeasureCase.select (facts : QualifiedMeasureCase)
+    (selected : List (Option (ClauseTree Component))) : Option QualifiedMeasureReport := do
+  let reports ← (selected.filterMap id).mapM (fun tree =>
+    (tree.qualifiedMeasureAt ⟨[]⟩ facts).toOption)
+  guard (reports.all (fun report => report.applicability != .undetermined))
+  let [actual] := reports.filter (·.applicability == .established) | none
+  return actual
+
+/-- A law article supplies its actual selected source occurrences. Do not
+reconstruct a list of historical sentence queries at a citing author. -/
+def QualifiedMeasureCase.selectNative (facts : QualifiedMeasureCase)
+    (sources : List NativeSentenceSource) : Option QualifiedMeasureReport := do
+  guard (sources.all (fun source => source.tree.matchesReading source.reading))
+  facts.select (sources.map (fun source => some source.tree))
+
+/-- A case whose evidence concerns one concrete predicate and argument
+may use the declared status only on that actual role. Other qualifications
+remain unresolved rather than being implicitly established. -/
+def QualifiedMeasureCase.forObservedPredicate (subject : ObjectRef) (kind action operand : ObjectId)
+    (qualifierRole argumentRole : UD.DepRel) (observation : FactStatus) : QualifiedMeasureCase where
+  scope := .established
+  subject binding := FactStatus.ofBool (binding.referent == some subject)
+  qualifierRole := some qualifierRole
+  qualification := QualifiedNominalSelectionCase.forObservedPredicate kind action operand argumentRole observation
+
+instance : SourceQueryEvaluation SourcePredicateFrame QualifiedMeasureCase
+    (Except ConditionError QualifiedMeasureReport) where
+  localOccurrence := true
+  evaluate query facts := do
+    facts.assess query.tree (← query.validatedPredicateFrame)
+
+/-- Compare two actual quantified quantities; each endpoint retains its
+nominal head, owner and determiner. No author-provided positional list. -/
+structure SourceMeasureEndpoint where
+  quantity : SourceBinding (Option ObjectId)
+  owner : SourceBinding (Option ObjectId)
+  quantifier : SourceBinding ScopeQuantifier
+  deriving BEq
+
+structure SourceMeasureComparison where
+  first : SourceMeasureEndpoint
+  second : SourceMeasureEndpoint
+  operation : SourceBinding (NumericComparison true true)
+  qualification : Option (SourceBinding (Option ObjectId))
+  deriving BEq
+
+private def SourcePredicateFrame.measureEndpoint? (frame : SourcePredicateFrame)
+    (role : UD.DepRel) : Option SourceMeasureEndpoint := do
+  let argument ← frame.argumentAt? role
+  let [geometry] := argument.nominalStructure | none
+  let some quantity := geometry.headBinding | none
+  let owner ← geometry.ownerAlong? [.nmod]
+  let binders ← frame.quantifiedArguments?
+  let [binder] := binders.filter (fun b => b.role == role && b.domain == quantity) | none
+  return ⟨quantity,owner,binder.quantifier⟩
+
+/-- A comparison's two operands and optional relation qualification belong
+to the actual governing predicate, never an earlier same-named quantity. -/
+def SourcePredicateFrame.measureComparison? (frame : SourcePredicateFrame) :
+    Option SourceMeasureComparison := do
+  guard (frame.arguments.length == 2)
+  let first ← frame.measureEndpoint? .nsubj
+  let second ← frame.measureEndpoint? .obl
+  let operation ← frame.headBinding.bind fun binding => binding.projectMeaning? fun meaning =>
+    match meaning with | .numericComparison op => some op | _ => none
+  let right ← frame.argumentAt? .obl
+  let [geometry] := right.nominalStructure | none
+  let qualification ← (geometry.ownerAlongChecked [.nmod,.amod]).toOption
+  return ⟨first,second,operation,qualification⟩
+
+structure QualifiedMeasureComparisonCase where
+  firstOwner : ObjectRef
+  sources : List NativeSentenceSource
+  qualifierRole : Option UD.DepRel := some .nmod
+  qualification : QualifiedNominalSelectionCase
+  magnitude : Nat
+  unit : CnLaw.Semantics.ComparisonConditions.Unit
+
+def QualifiedMeasureComparisonCase.assess (facts : QualifiedMeasureComparisonCase)
+    (comparison : SourceMeasureComparison) : Option Bool := do
+  guard (comparison.first.owner.referent == some facts.firstOwner)
+  let other ← comparison.second.owner.referent
+  let case : QualifiedMeasureCase :=
+    ⟨.established, fun bound => FactStatus.ofBool (bound.referent == some other),
+      facts.qualifierRole, facts.qualification⟩
+  let actual ← case.selectNative facts.sources
+  guard (comparison.first.quantifier.value == actual.quantifier.value &&
+    comparison.second.quantifier.value == actual.quantifier.value &&
+    comparison.first.quantity.value.isSome &&
+    comparison.first.quantity.value == actual.measurement.head.value &&
+    comparison.second.quantity.value == actual.measurement.head.value)
+  let [measure] := actual.measurement.measures | none
+  guard (measure.unit.value == facts.unit)
+  return comparison.operation.value.test facts.magnitude measure.magnitude.value
+
+/-- A same-instrument comparison uses the requested actual edition, not an
+author-maintained list of history. Dated foreign-source evidence must be
+supplied under its separately verified operative window. -/
+def QualifiedMeasureComparisonCase.evaluate (facts : QualifiedMeasureComparisonCase)
+    (query : SourceQuery Component SourcePredicateFrame) : Option Bool := do
+  let frame ← query.validatedPredicateFrame.toOption
+  let comparison ← frame.measureComparison?
+  guard (facts.sources.all fun source =>
+    source.reading.source.provision.law == query.reading.source.provision.law &&
+    source.reading.source.provision.edition == query.reading.source.provision.edition)
+  facts.assess comparison
+
+/-- Case-side roles are named observation roles. The legal relationship,
+both legal kinds and both quantified measurements come from the source. -/
+structure DatedMeasureComparisonCase (Instant : Type) where
+  comparison : QualifiedMeasureComparisonCase
+  evidence : RelationClaims.EvidenceAt Instant
+  first : ObjectId
+  second : ObjectId
+  place : ObjectId
+  placeKind : ObjectRef
+  firstRole : ObjectId
+  secondRole : ObjectId
+  placeRole : ObjectId
+
+def DatedMeasureComparisonCase.evaluate [LT Instant]
+    [DecidableRel ((· < ·) : Instant → Instant → Prop)]
+    [DecidableEq Edition] [Hashable Edition]
+    (facts : DatedMeasureComparisonCase Instant)
+    (lookup : CnLaw.Edition.PreparedWindowLookup Edition Instant)
+    (query : SourceQuery Component SourcePredicateFrame) : Option Bool := do
+  let .registered instrument := query.reading.source.provision.law | none
+  let ref : CnLaw.Edition.Reference := ⟨instrument,query.reading.source.provision.edition⟩
+  let window ← lookup.windowForReference? ref
+  guard (window.validInterval && decide (window.statusAt facts.evidence.instant = TemporalValidity.ValidityStatus.inForce))
+  let frame ← query.validatedPredicateFrame.toOption
+  let comparison ← frame.measureComparison?
+  let first ← comparison.first.owner.referent
+  let second ← comparison.second.owner.referent
+  let qualification ← comparison.qualification.bind (·.value)
+  guard (facts.evidence.classificationAt facts.first first == some true)
+  guard (facts.evidence.classificationAt facts.second second == some true)
+  guard (facts.evidence.classificationAt facts.place facts.placeKind == some true)
+  guard ([facts.firstRole,facts.secondRole,facts.placeRole].eraseDups.length == 3)
+  guard (facts.evidence.answer qualification [(facts.firstRole,facts.first),
+    (facts.secondRole,facts.second),(facts.placeRole,facts.place)] == some true)
+  facts.comparison.evaluate query
+
 end CnLaw.Syntax

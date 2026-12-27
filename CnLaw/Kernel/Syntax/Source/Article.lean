@@ -472,6 +472,24 @@ private def RetainedSource.nativeReadingAt? [DecidableEq Edition] [Hashable Edit
     | _ => none
   else none
 
+/-- Native selected source for article-wide queries; no review tree or
+other edition is materialized. The key preserves occurrence identity. -/
+structure NativeSentenceSource where
+  key : Lean.Name
+  tree : ClauseTree ReviewTypeBinding
+  reading : ConceptReading
+
+def RetainedSource.nativeSentenceAt? {Edition Value : Type}
+    [DecidableEq Edition] [Hashable Edition] (key : Lean.Name)
+    (scope : CnLaw.Edition.QueryScope Edition Time)
+    (source : RetainedSource Edition ReviewTypeBinding Value) (edition : Edition) :
+    Option NativeSentenceSource := do
+  let (tree, reading) ← source.nativeReadingAt? scope edition
+  return ⟨key,tree,reading⟩
+
+def SourceQuery.nativeSentence (query : SourceQuery ReviewTypeBinding Value) : NativeSentenceSource :=
+  ⟨query.name,query.tree,query.reading⟩
+
 private def RetainedSource.declaredSelection? {Edition Value : Type} {Component : Type u}
     [DecidableEq Edition] [Hashable Edition] (scope : CnLaw.Edition.QueryScope Edition Time)
     (source : RetainedSource Edition Component Value) (edition : Edition) :

@@ -62,6 +62,7 @@ inductive SourceAtomicMeaning where
   | appositionReading (value : CnLaw.Interpretation.AppositionReading)
   | predicativeContent (value : CnLaw.PredicativeNominalContent)
   | referentConstraint (value : ReferentConstraint)
+  | numericComparison (value : CnLaw.NumericComparison true true)
   deriving BEq
 
 /-- A relational norm can carry its actual quantifier without erasing its
@@ -369,6 +370,10 @@ instance : SourceAtomicValue CnLaw.PredicativeNominalContent where
 
 instance : SourceAtomicValue ReferentConstraint where
   meaning := .referentConstraint
+
+/-- Preserve the actual numerical relation independently of its operands. -/
+instance : SourceAtomicValue (CnLaw.NumericComparison true true) where
+  meaning := .numericComparison
 
 /-- Register the actual typed model of a word or phrase at that exact
 occurrence. Multiple models do not overwrite one another. -/

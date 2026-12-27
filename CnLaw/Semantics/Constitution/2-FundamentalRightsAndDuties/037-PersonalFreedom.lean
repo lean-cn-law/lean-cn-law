@@ -86,7 +86,7 @@ formalized_article article37
             scope := [("共同条件", "不论采用哪一种批准或决定路径，均须由公安机关执行。")] }
         | ADV "非" .advmod,
           { explanation := "否定本从句的程序条件整体，缺证时保留未知。", value := .term FactStatus.not }
-        | ADP "经", { explanation := "引出法定批准或决定的途径。", value := .term arrestProtection.authorizationRoutes }
+        | ADP "经", { explanation := "引出法定批准或决定的途径。" }
         | S as authorizationRoutes  -- AI 层级原文：从句｜人民检察院批准或者决定或者人民法院决定
           , { description := "「或者」连接两类机关的三条择一授权路径。" }
           | S  -- AI 层级原文：从句｜人民检察院批准或者决定
@@ -105,7 +105,7 @@ formalized_article article37
                     ⟨"cn.constitution.art37.procuratorateDecision"⟩ =>
                       { explanation := "人民检察院决定逮捕这一授权路径，与批准并列而非同一动作。" }
           | CCONJ "或者" .any,
-            { explanation := "检察院的两条路径与法院决定择一。", value := .term arrestProtection.authorizationRoutes }
+            { explanation := "检察院的两条路径与法院决定择一。" }
           | S .conj  -- AI 层级原文：从句｜人民法院决定
             | PROPN "人民法院" .nsubj =>
                 model courtOrganization := stateOrganAccountability.court =>
@@ -414,8 +414,9 @@ example : (personalFreedomInviolable.syntax.components[7]?).map (·.value) =
     some (.term personalFreedomInviolable.infringement) := by rfl
 example : (arrestProtection.syntax.components[3]?).map (·.value) =
     some (.term CnLaw.Organization.FactStatus.not) := by rfl
-example : (arrestProtection.syntax.components[4]?).map (·.value) =
-    some (.term arrestProtection.authorizationRoutes) := by rfl
+#guard (arrestProtection.syntax.components[4]?).map (·.text) == some "经"
+#guard arrestProtection.syntax.predicateFramesFor? ``arrestProtection.authorizationRoutes ==
+    some arrestProtection.authorizationRoutes
 
 private def secondRows := sentences.filter (·.source.quotation == secondQuotation)
 
@@ -501,10 +502,11 @@ private def secondSentence := arrestProtection.model.expected
 #guard arrestProtection.procuratorateRoutes ==
   [arrestProtection.procuratorateApproval, arrestProtection.procuratorateDecision] &&
   !arrestProtection.procuratorateRoutes.contains arrestProtection.courtDecision
-#guard arrestProtection.authorizationRoutes ==
-  [(arrestProtection.procuratorateOrganization,
-    [arrestProtection.procuratorateApproval, arrestProtection.procuratorateDecision]),
-   (arrestProtection.courtOrganization, [arrestProtection.courtDecision])]
+#guard arrestProtection.authorizationRoutes.map (fun frame =>
+    (frame.subjectBinding?.bind (·.referent), frame.predicate)) ==
+  [(some arrestProtection.procuratorateOrganization, some arrestProtection.procuratorateApproval),
+   (some arrestProtection.procuratorateOrganization, some arrestProtection.procuratorateDecision),
+   (some arrestProtection.courtOrganization, some arrestProtection.courtDecision)]
 #guard arrestRuleFromTree.effect == (NKind.prohibition, arrestProtection.arrest)
 
 -- A proven arrest does not establish the procedure. A complete

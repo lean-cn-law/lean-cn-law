@@ -769,11 +769,13 @@ private partial def lowerNormalizedRetainedLine (inlineModel : Bool) (defaults d
       Macro.throwErrorAt line "edition-dependent export or model binding is not yet supported on the varied parent"
     let (modes, marks, negate, operation) ← conditionModes line marks
     let links := children.filterMap conditionLink?
-    let grouped := !operation.isEmpty || !links.isEmpty
+    let relative ← relativeConditionGrouping? line marks modes operation negate links anchor.isSome
+    let grouped := relative.isNone && (!operation.isEmpty || !links.isEmpty)
     let plan ← conditionSelections line tag children anchor grouped false
-    let grouping ← if modes.isEmpty && links.isEmpty then pure none else do
-      let operands := plan.selections.mapIdx (fun i keys => plan.nested[i]! || !keys.isEmpty)
-      conditionGroupTerm line children negate operation links operands
+    let grouping ← if relative.isSome then pure relative
+      else if modes.isEmpty && links.isEmpty then pure none else do
+        let operands := plan.selections.mapIdx (fun i keys => plan.nested[i]! || !keys.isEmpty)
+        conditionGroupTerm line children negate operation links operands
     let children := children.map lexicalCoordinator
     let (kinds, relations) := marks.partition fun mark => [`adjunction, `projection].contains mark.getId
     unless kinds.size ≤ 1 && relations.size ≤ 1 do

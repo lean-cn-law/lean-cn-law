@@ -1,0 +1,167 @@
+import CnLaw.Kernel.Syntax.Query.SourceQueries.Predicates
+
+/-! Case evidence of actual qualified nominal alternatives. -/
+namespace CnLaw.Syntax
+
+open CnLaw.Organization
+open CnLaw.Objects
+
+instance : NominalProjection SourceNominalMember where
+  project members := do
+    let [member] := members | none
+    guard (member.resolution != .unresolved && member.headBinding.isSome)
+    return member
+
+/-- Observations identify an actual candidate and a real source occurrence.
+Neither a grammatical relative clause nor a category name supplies the
+unobserved fact; the shared three-valued condition algebra decides polarity. -/
+structure QualifiedNominalSelectionCase where
+  candidate : ObjectId
+  member : SourceBinding (Option ObjectId) → ObjectId → FactStatus
+  modifier : SourceBinding (Option ObjectId) → SourceBinding (Option ObjectId) → ObjectId → FactStatus
+  predicate : SourceNominalPredicateGroup → SourcePredicateFrame → ObjectId → FactStatus
+
+/-- Case evidence for a single observed relative predicate and its actual
+argument role, independent of the particular law or noun group. -/
+def QualifiedNominalSelectionCase.forObservedPredicate
+    (kind action operand : ObjectId) (argumentRole : UD.DepRel)
+    (observation : FactStatus) : QualifiedNominalSelectionCase where
+  candidate := kind
+  member binding candidate := FactStatus.ofBool (binding.value == some candidate)
+  modifier _ _ _ := .undetermined
+  predicate _ frame _ :=
+    if frame.predicate == some action &&
+      frame.membersAt? argumentRole == some [operand] &&
+      frame.arguments.all (fun argument => argument.role == argumentRole)
+    then observation else .undetermined
+
+structure QualifiedNominalSelectionReport where
+  member : SourceBinding (Option ObjectId)
+  status : FactStatus
+  deriving BEq
+
+def QualifiedNominalSelectionCase.assess (facts : QualifiedNominalSelectionCase)
+    (tree : ClauseTree Component) (nominal : SourceNominalMember) :
+    Except ConditionError QualifiedNominalSelectionReport := do
+  unless nominal.resolution != .unresolved do throw .invalidScope
+  let some head := nominal.headBinding | throw .invalidScope
+  let mut status := facts.member head facts.candidate
+  for edge in nominal.attachments do
+    -- The independently apposed member has no restrictive effect here.
+    if edge.appositionScope.isSome then continue
+    unless edge.governedSource == nominal.headSource && edge.governed == some head do
+      throw .invalidScope
+    match edge.facet with
+    | some (.predication _) =>
+      let some group := tree.nominalPredicateGroup? head edge.role edge.attachment | throw .invalidScope
+      status := status.and (group.evaluate fun frame => facts.predicate group frame facts.candidate)
+    | some (.bound modifier) =>
+      -- A typed interpretation is not mere lexical membership evidence.
+      unless modifier.meaning.isNone && (modifier.value.isSome || modifier.referent.isSome) do
+        throw .invalidScope
+      status := status.and (facts.modifier head modifier facts.candidate)
+    | none => throw .invalidScope
+  return ⟨head,status⟩
+
+instance : SourceQueryEvaluation (List SourceNominalMember) QualifiedNominalSelectionCase
+    (Except ConditionError (List QualifiedNominalSelectionReport)) where
+  localOccurrence := true
+  evaluate query facts := do
+    let some members := query.tree.nominalProjectFor? (Value := List SourceNominalMember) (sourceNode query.name) |
+      throw .invalidScope
+    unless members == query.value do throw .incompatibleEffects
+    members.mapM (facts.assess query.tree)
+
+/-- Resolve only the actual nominal alternatives governed by the selected
+argument member and role. The underlying geometry is shared with the
+ordinary nominal and qualified case projections. -/
+def ClauseTree.qualifiedAlternatives? (tree : ClauseTree Component)
+    (argument : SourceArgumentBinding) (owner : SourceBinding (Option ObjectId))
+    (role : UD.DepRel) : Option (List SourceNominalMember) := do
+  let [geometry] := argument.nominalStructure.filter (fun member =>
+    member.headBinding == some owner || member.attachments.any (fun edge =>
+      edge.appositionScope.isNone && edge.facet == some (.bound owner))) | none
+  let root ← geometry.headBinding
+  -- Revalidate the whole actual argument once, even for a nested owner.
+  let _ ← tree.nominalMemberDependents? argument root role
+  let actual := geometry.attachments.filter (fun edge => edge.role == role &&
+    edge.governed == some owner && edge.governedSource == owner.source && edge.appositionScope.isNone)
+  let paths := (actual.map (·.attachment)).eraseDups
+  guard (!paths.isEmpty)
+  let groups ← paths.mapM fun path => do
+    let some node := tree.subtreeAt path | none
+    let group ← ClauseTree.nominalArgumentBindings? node
+    let members := group.geometry.map (·.rebase path)
+    let heads ← members.mapM (·.headBinding)
+    let expected ← (actual.filter (·.attachment == path)).mapM fun edge => do
+      let some (.bound binding) := edge.facet | none
+      return binding
+    guard (heads == expected)
+    return members
+  return groups.flatten
+
+/-- A structural branch selection follows a named grammatical argument,
+then zero or more uniquely attached nominal roles to its qualified owner.
+This is a case query over the actual source, not an author-maintained routing table. -/
+structure QualifiedPredicateBranchCase where
+  argumentRole : UD.DepRel
+  ownerRoles : List UD.DepRel := []
+  qualificationRole : UD.DepRel
+  qualification : QualifiedNominalSelectionCase
+
+structure QualifiedPredicateBranchReport where
+  frame : SourcePredicateFrame
+  subject : SourceBinding (Option ObjectId)
+  owner : SourceBinding (Option ObjectId)
+  alternatives : List QualifiedNominalSelectionReport
+  applicability : FactStatus
+  deriving BEq
+
+/-- Trace an actual nominal owner chain. An absent role differs from a
+present but ambiguous or unbound attachment. -/
+def SourceNominalMember.ownerAlongChecked (geometry : SourceNominalMember)
+    (roles : List UD.DepRel) : Except ConditionError (Option (SourceBinding (Option ObjectId))) := do
+  let some root := geometry.headBinding | throw .invalidScope
+  roles.foldlM (fun current role => do
+    let some owner := current | return none
+    let edges := geometry.attachments.filter (fun edge =>
+      edge.role == role && edge.governedSource == owner.source &&
+        edge.governed == some owner && edge.appositionScope.isNone)
+    match edges with
+    | [] => return none
+    | [edge] =>
+      let some (.bound child) := edge.facet | throw .invalidScope
+      return some child
+    | _ => throw .invalidScope) (some root)
+
+def SourceNominalMember.ownerAlong? (geometry : SourceNominalMember)
+    (roles : List UD.DepRel) : Option (SourceBinding (Option ObjectId)) :=
+  (geometry.ownerAlongChecked roles).toOption.join
+
+def QualifiedPredicateBranchCase.assess (facts : QualifiedPredicateBranchCase)
+    (tree : ClauseTree Component) (frame : SourcePredicateFrame) :
+    Except ConditionError QualifiedPredicateBranchReport := do
+  let some argument := frame.argumentAt? facts.argumentRole | throw .invalidScope
+  let [geometry] := argument.nominalStructure | throw .invalidScope
+  let some subject := geometry.headBinding | throw .invalidScope
+  let some owner := geometry.ownerAlong? facts.ownerRoles | throw .invalidScope
+  let some alternatives := tree.qualifiedAlternatives? argument owner facts.qualificationRole | throw .invalidScope
+  let reports ← alternatives.mapM (facts.qualification.assess tree)
+  return ⟨frame,subject,owner,reports,FactStatus.any (reports.map (·.status))⟩
+
+instance : SourceQueryEvaluation (List SourcePredicateFrame) QualifiedPredicateBranchCase
+    (Except ConditionError (List QualifiedPredicateBranchReport)) where
+  localOccurrence := true
+  evaluate query facts := do
+    let frames ← query.validatedPredicateFrames
+    frames.mapM (facts.assess query.tree)
+
+/-- Unknown branches must not be discarded to manufacture uniqueness. -/
+def QualifiedPredicateBranchCase.select (facts : QualifiedPredicateBranchCase)
+    (query : SourceQuery Component (List SourcePredicateFrame)) : Option QualifiedPredicateBranchReport := do
+  let reports ← (query.evaluate facts).toOption
+  guard (reports.all (fun report => report.applicability != .undetermined))
+  let [selected] := reports.filter (·.applicability == .established) | none
+  return selected
+
+end CnLaw.Syntax

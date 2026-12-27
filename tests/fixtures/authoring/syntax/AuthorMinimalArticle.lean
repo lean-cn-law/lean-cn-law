@@ -2002,12 +2002,13 @@ formalized_article clauseMemberExample retained_from .enacted2020 where
 
 #guard groupMembers.syntax.subtrees.any fun part =>
   part.value.cat.note.any (·.description == "Subject-specific action choices.")
-#guard groupMembers.routes ==
-  [(groupMembers.actorA, [groupMembers.actionA, groupMembers.actionB]),
-   (groupMembers.actorB, [groupMembers.actionC])]
-#guard groupMembers.routes !=
-  [(groupMembers.actorB, [groupMembers.actionA, groupMembers.actionB]),
-   (groupMembers.actorA, [groupMembers.actionC])]
+#guard groupMembers.routes.map (·.predicate) ==
+  [some groupMembers.actionA, some groupMembers.actionB, some groupMembers.actionC]
+#guard groupMembers.routes.map (·.membersAt? .nsubj) ==
+  [some [groupMembers.actorA], some [groupMembers.actorA], some [groupMembers.actorB]]
+#guard (groupMembers.routes.map (·.headSource)).eraseDups.length == 3
+#guard groupMembers.routes.map (·.membersAt? .nsubj) !=
+  [some [groupMembers.actorB], some [groupMembers.actorB], some [groupMembers.actorA]]
 
 -- Different word classes can be local heads of the same logical group.
 -- Its membership and the conjuncts supply the condition operands; the

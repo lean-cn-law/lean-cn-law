@@ -14,6 +14,7 @@ private structure RetainedExpansionState where
   competitionCommands : Array (TSyntax `command)
   reviewFamily : Option (TSyntax `ident)
   views : Array (TSyntax `term)
+  nativeViews : Array (TSyntax `term)
   inheritedChecks : Array (TSyntax `term)
   collectedSources : Array CollectedSource
 
@@ -28,6 +29,7 @@ private structure RetainedExpansionState where
   let mut competitionCommands := state.competitionCommands
   let mut reviewFamily := state.reviewFamily
   let mut views := state.views
+  let mut nativeViews := state.nativeViews
   let mut inheritedChecks := state.inheritedChecks
   let mut collectedSources := state.collectedSources
   let some (family, windows) := articleWindows |
@@ -144,6 +146,10 @@ private structure RetainedExpansionState where
   clauseCommands := clauseCommands.push (← `(
     @[legal_auxiliary "AI: one retained source and evaluation for all article projections"]
     def $retainedSource := ($history : RetainedSource _ CnLaw.LegalModel.ReviewTypeBinding _)))
+  let native := mkIdentFrom mapping (mapping.getId.str "nativeSourceAt")
+  clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "Selected native source occurrence without a review projection"]
+    def $native := RetainedSource.nativeSentenceAt? $(quote mapping.getId) $queryScope $retainedSource))
+  nativeViews := nativeViews.push ⟨native.raw⟩
   let readingAt := mkIdentFrom mapping (mapping.getId.str "readingAt")
   clauseCommands := clauseCommands.push (← `(
     @[legal_auxiliary "AI: exact source lookup without reducing the typed model"]
@@ -208,7 +214,7 @@ private structure RetainedExpansionState where
   inheritedChecks := inheritedChecks.push (← `(
     ArticleSentence.checkProjectedModels $editions
       (fun edition => (($retainedSyntax edition).join).map ClauseTree.layout) $view))
-  return ⟨commands, clauseCommands, competitionCommands, reviewFamily, views, inheritedChecks, collectedSources⟩
+  return ⟨commands, clauseCommands, competitionCommands, reviewFamily, views, nativeViews, inheritedChecks, collectedSources⟩
 
 private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModels : NameSet) (ruleKeys conditionEffects : NameSet) (domains : NameMap QueryDomain) (stx : Syntax) : MacroM Syntax :=
   match stx with
@@ -275,6 +281,7 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
     let mut competitionCommands : Array (TSyntax `command) := #[]
     let mut reviewFamily : Option (TSyntax `ident) := none
     let mut views : Array (TSyntax `term) := #[]
+    let mut nativeViews : Array (TSyntax `term) := #[]
     let mut inheritedChecks : Array (TSyntax `term) := #[]
     let mut insertions : Array (TSyntax `term) := #[]
     let mut collectedSources : Array CollectedSource := #[]
@@ -389,12 +396,13 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
         if sourceAddress.isSome || inlineModel || children.any (fun node => containsVersionedNode node.raw) then
           let updated ← expandRetainedSentence ns functions (conditionEffects.foldl (fun acc key => if key.getPrefix == mapping.getId then acc.insert (Name.mkSimple key.getString!) else acc) ({} : NameSet)) projections authoredItem sourceAddress
             mapping history editionScope children inferred inlineModel articleWindows declared articlePrepared temporalQueries
-            ⟨commands, clauseCommands, competitionCommands, reviewFamily, views, inheritedChecks, collectedSources⟩
+            ⟨commands, clauseCommands, competitionCommands, reviewFamily, views, nativeViews, inheritedChecks, collectedSources⟩
           commands := updated.commands
           clauseCommands := updated.clauseCommands
           competitionCommands := updated.competitionCommands
           reviewFamily := updated.reviewFamily
           views := updated.views
+          nativeViews := updated.nativeViews
           inheritedChecks := updated.inheritedChecks
           collectedSources := updated.collectedSources
           continue
@@ -614,6 +622,8 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
           clauseCommands := #[]
           deferredNodes := #[]
         views := views.push ⟨view.raw⟩
+        let nativeQuery := mkIdentFrom mapping (mapping.getId.str "queryAt")
+        nativeViews := nativeViews.push (← `(fun edition => ($nativeQuery edition).map SourceQuery.nativeSentence))
         inheritedChecks := inheritedChecks.push (← `(
           ArticleSentence.checkProjectedModels $editions
             (fun edition => (($fixed edition).join).map ClauseTree.layout) $view))
@@ -662,13 +672,17 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
         clauseCommands := #[]
         deferredNodes := #[]
       views := views.push view
+      nativeViews := nativeViews.push (← `(fun edition => ($queryAt edition).map SourceQuery.nativeSentence))
       inheritedChecks := inheritedChecks.push (← `(
         ArticleSentence.checkProjectedModels $editions
           (fun _ => some (ClauseTree.layout $authored)) $view))
     let grouped ← `(@[legal_auxiliary "同一个条文的各版句法、类型化模型和定序复核字段"]
       def $name := fun edition =>
         ([$views,*]).filterMap fun clause => clause edition)
-    let compiled := ((commands ++ clauseCommands).push grouped) ++ competitionCommands
+    let nativeAt := mkIdentFrom name (name.getId.str "nativeSourcesAt")
+    let nativeEntry ← `(@[legal_auxiliary "Select actual native source occurrences in the requested edition"]
+      def $nativeAt := fun edition => ([$nativeViews,*]).filterMap fun source => source edition)
+    let compiled := (((commands ++ clauseCommands).push grouped).push nativeEntry) ++ competitionCommands
     if let some family := reviewFamily then
       let published := mkIdentFrom name (name.getId.str "reviewProjection")
       let entry ← `(@[article_review_projection] def $published : ArticleProjection :=
