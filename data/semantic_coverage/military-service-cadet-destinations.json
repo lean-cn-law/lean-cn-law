@@ -52,5 +52,11 @@
     "article": "42",
     "module": "CnLaw.Semantics.Administrative.MilitaryService.CadetDestinations",
     "theorem": "CnLaw.Semantics.MilitaryService.CadetDestinations.intake_equivalence"
+  },
+  {
+    "law_id": "cn_04_006",
+    "article": "39",
+    "module": "CnLaw.Semantics.Administrative.MilitaryService.CadetDestinations",
+    "theorem": "CnLaw.Semantics.MilitaryService.CadetDestinations.combined_models_expected"
   }
 ]

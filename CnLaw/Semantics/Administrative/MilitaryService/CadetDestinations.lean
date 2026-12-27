@@ -223,6 +223,33 @@ open CnLaw CnLaw.Organization
     (decode := soldierExtensionMap.decodeExact "适用本法第三十九条、第四十条、第四十一条的规定" "军队院校从现役士兵中招收的学员，适用本法第三十九条、第四十条、第四十一条的规定")
 
 
+/-- 四个组合模型的每个位置都由原始事实确定，保留全部三态。 -/
+theorem combined_models_expected (r : Record) :
+    graduationModel.expected r =
+      (r.youthIntake.or r.servingIntake).and (r.completed.and r.metGoal) ∧
+    (diversionModel.expected.1 r, diversionModel.expected.2 r) =
+      ((r.youthIntake.or r.servingIntake).and (r.metGoal.not.or r.meetsRequirements.not),
+       ((r.youthIntake.or r.servingIntake).and (r.metGoal.not.or r.meetsRequirements.not)).and r.routedHome) ∧
+    (homeModel.expected.1 r, homeModel.expected.2.1 r, homeModel.expected.2.2 r) =
+      ((r.youthIntake.or r.servingIntake).and r.expelled,
+       ((((r.youthIntake.or r.servingIntake).and (r.metGoal.not.or r.meetsRequirements.not)).and r.routedHome).or
+         ((r.youthIntake.or r.servingIntake).and r.expelled)).and r.parentsTransferredDuringStudy,
+       ((((r.youthIntake.or r.servingIntake).and (r.metGoal.not.or r.meetsRequirements.not)).and r.routedHome).or
+         ((r.youthIntake.or r.servingIntake).and r.expelled)).and
+         (r.parentsTransferredDuringStudy.and r.choseParents).not) ∧
+    applicabilityModel.expected.1 r = r.youthIntake.or r.servingIntake ∧
+    (∀ i, applicabilityModel.expected.2 r i = applies r i) := by
+  exact ⟨rfl, rfl, rfl, rfl, fun _ => rfl⟩
+
+/-- 组合模型的主法源与辅助法源顺序。 -/
+theorem combined_model_sources :
+    let p := fun n => LawSource.Provision.mk (.registered "cn_04_006")
+      "2021-08-20" (.ordinary n) "1"
+    let refs := fun {α : Type} (m : LegalModel α) => m.provision :: m.supporting.map (·.provision)
+    [refs graduationModel, refs diversionModel, refs homeModel, refs applicabilityModel] =
+      [[p 39, p 42], [p 40, p 42], [p 41, p 40, p 42], [p 42, p 39, p 40, p 41]] := by
+  rfl
+
 /-- 第39至42条逐项肯定判据。特别是第40条不要求先完成学业。 -/
 theorem issue_established_iff (r : Record) (i : Issue) :
     applies r i = .established ↔

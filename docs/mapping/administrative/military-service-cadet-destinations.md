@@ -12,8 +12,11 @@
 | 40 第1款 i_64[0–2] | `certificateAndDiversion` 由未达标或不符合要求触发，院校依国家和军队规定发相应证书并多途径分流。`diversionOption` 还要回籍分流和在读期间父母已办迁户。`reception` 查询已选父母处的接收安置。 | `issue_negated_iff`、`option_union`、`both_local_matters_iff` |
 | 41 第1款 i_65[0–2] | `expulsionDefault` 以开除为回原籍依据。`expulsionOption` 同样核迁户，不要求分流。`processing` 查询已选父母处的办理。 | `original_destination_criteria`、`separate_local_matters`、`choice_and_transfer` |
 | 42 第1款 i_66[0] | `soldierExtension` 核从现役士兵中招收。前三条各项输出与青年学生来源一致。 | `intake_equivalence` |
+| 39–42 各第1款 | 对任意输入，依次确定毕业、分流、回籍和适用范围四个组合模型的输出及分量顺序；保留肯定、否定和待核三态。登记以首个结论所涉第39条为入口，并不局限于该条。 | `combined_models_expected` |
 
 第38条说明青年学生来源，第42条把前三条适用于从现役士兵中招收的学员。这里的“原籍”专指入学前户口所在地。
+
+`combined_models_expected` 对全部输入锁定四个组合模型的返回值和分量顺序；`combined_model_sources` 核对主法源和辅助法源的条号及顺序。前者与逐项判据一起保留肯定、否定和待核三种状态。
 
 `applies` 逐项判断。每项同名的 `Model`、`Map`、`Projection` 对应同款节录。`parentsOption` 合并选择依据，`originalDestination` 计算两条路径下选择后的原籍去向。回籍依据成立时，若学员表示要去父母处，迁户手续的办理时间待核则选择资格和去向均待核，确认不在就读期间办理则仍回入学前户口所在地。若手续符合条件但学员明确不选，选择资格仍成立，去向也仍是入学前户口所在地。
 
