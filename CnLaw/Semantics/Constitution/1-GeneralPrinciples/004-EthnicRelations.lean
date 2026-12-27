@@ -1069,7 +1069,7 @@ open ethnicConductBans in
         .established else .negated
     | _ => .undetermined⟩
   let result : Except ConditionError (ConditionalConclusion NKind) :=
-    ({ q with tree := altered }).evaluate (RuleCase.mk .established facts)
+    ({ q with originCertificate := none, tree := altered }).evaluate (RuleCase.mk .established facts)
   result.toOption.all (fun answer => answer.status != FactStatus.established)
 
 open CnLaw.Semantics.Constitution.LocalOrgans (autonomousOrganTypesBinding) in

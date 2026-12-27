@@ -700,7 +700,7 @@ private def withoutLegalMarker (tree : ClauseTree ReviewTypeBinding) : ClauseTre
   (promoteAndSupervise.regulation.queryAt e).any fun q =>
     let bad := withoutLegalMarker q.tree
     bad.components.map (·.text) == q.tree.components.map (·.text) &&
-      match ({ q with tree := bad }).evaluate
+      match ({ q with originCertificate := none, tree := bad }).evaluate
         (⟨promoteAndSupervise.state, .thematic .theme, fun _ _ => .established,
           some .established⟩ : PredicateMemberCase) with
       | .error .invalidScope => true
@@ -809,7 +809,7 @@ private def privatePermissionStatus (party : CnLaw.Objects.ObjectId) (scope : Or
     let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
     if label.cat.fields.contains ``permitPrivateEconomy.permission then node.withDependency .acl else node
   changed.components.map (·.text) == query.tree.components.map (·.text) &&
-  (match ({ query with tree := changed }).evaluate
+  (match ({ query with originCertificate := none, tree := changed }).evaluate
     (⟨.established, permitPrivateEconomy.permittingState,
       ⟨fun _ => .established, fun _ _ _ => .established, fun _ => .established⟩⟩ : ScopedAuthorityCase) with
    | .error .invalidScope => true
@@ -899,7 +899,7 @@ open administerIndividual in
   let altered : ClauseTree LegalModel.ReviewTypeBinding := tree.fold fun label children =>
     let node : ClauseTree LegalModel.ReviewTypeBinding := RoseTree.node label children
     if label.cat.fields.contains ``protectAndAdministerPrivate.protectedCharacter then node.withDependency .obj else node
-  match ({ protectAndAdministerPrivate.protection.query with tree := altered }).evaluate
+  match ({ protectAndAdministerPrivate.protection.query with originCertificate := none, tree := altered }).evaluate
     (⟨.established, protectAndAdministerPrivate.state,
       fun _ _ => .established, fun _ _ => .established⟩ : PartyQualifiedMemberCase) with
   | .error .invalidScope => true

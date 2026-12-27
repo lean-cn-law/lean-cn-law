@@ -400,7 +400,7 @@ private def redirectPersonnelTarget (tree : ClauseTree ReviewTypeBinding) :
   let redirected := redirectPersonnelTarget source.tree
   (source.tree.components.map (·.text)) == (redirected.components.map (·.text)) &&
   redirected.syntaxReferenceProblems.isEmpty &&
-  ({source with tree := redirected}).predicateFramesForChoice? (some `personnelOnly) == none
+  ({source with originCertificate := none, tree := redirected}).predicateFramesForChoice? (some `personnelOnly) == none
 
 #guard (governanceForSyntax .amended2018 none).toOption.any (fun query =>
   query .established
@@ -430,7 +430,7 @@ private def redirectPersonnelTarget (tree : ClauseTree ReviewTypeBinding) :
     if (node.value.cat.note.any (fun note => note.syntaxCandidates.any (·.key == some `personnelOnly)))
     then node.withDependency .obj else node
   source.tree.components.map (·.text) == bad.components.map (·.text) &&
-    ({source with tree := bad}).predicateFramesForChoice? (some `personnelOnly) == none &&
+    ({source with originCertificate := none, tree := bad}).predicateFramesForChoice? (some `personnelOnly) == none &&
     (democraticGovernance.retainedSource.evaluate .amended2018 bad).isNone
 
 #guard [.enacted1982, .amended1988].all fun e =>

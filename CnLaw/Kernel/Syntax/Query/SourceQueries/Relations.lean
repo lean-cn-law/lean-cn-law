@@ -83,6 +83,7 @@ instance {defaultModel : Model} {observeModel : Model → Input → Output} :
     SourceQueryEvaluation.{u} (SyntaxModelAlternative defaultModel observeModel)
       ScopedModifierGoalsCase (Except SyntaxSelectionError (List (ObjectId × Option FactStatus))) where
   evaluate query facts := do
+    let some query := query.validatedOrigins? | throw .invalidCandidateTree
     let _ ← query.evaluate (⟨facts.choice⟩ : SyntaxChoiceCase)
     let some attachment := query.checkedSyntaxAttachment? query.value.key | throw .invalidCandidateTree
     let [baseline] := attachment.fromTargetPaths | throw .invalidCandidateTree

@@ -123,7 +123,7 @@ private def statuses : List FactStatus := [.established,.negated,.undetermined]
       else label
       RoseTree.node updated children
     original.components.map (·.text) == changed.components.map (·.text) &&
-      (({ conduct.restraint.query with tree := changed }).evaluate
+      (({ conduct.restraint.query with originCertificate := none, tree := changed }).evaluate
         (caseFacts conduct.permit conduct.rights victim victim .established .established .established .established .established)).toOption.isNone
 formalized_article multipleFixture retained_from .enactedinitial where
   | S multiple source 1 "1" model restraint

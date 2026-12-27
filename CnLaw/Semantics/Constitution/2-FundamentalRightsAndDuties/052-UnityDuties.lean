@@ -135,7 +135,7 @@ private def communityGoal52 :
     RoseTree.node updated children
   original.components.map (·.text) == changed.components.map (·.text) &&
     (changed.normativeAscriptionFor? ``maintainUnity.maintenance).any (fun updated => updated != maintenance.effect) &&
-    (let query := { maintenance.query with tree := changed }
+    (let query := { maintenance.query with originCertificate := none, tree := changed }
      (query.evaluate (NormativeMemberCase.mk .established
        (⟨citizen, fun _ _ => .established, fun _ _ _ => .established⟩ : QualifiedNominalEvidence) (.dependency .obj) (fun _ _ _ => .established)) :
        Except ConditionError (FactStatus × List (NKind × List (List NormativeMemberReport)))) |>.toOption |>.isNone)

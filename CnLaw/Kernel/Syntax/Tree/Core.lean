@@ -201,59 +201,6 @@ structure SyntaxCandidateOrigin where
   targetPath : GornAddress
   deriving BEq, DecidableEq
 
-/-- The typed, selected source of a directly referenced payload.
-The citing occurrence is kept on the query itself; the reference path
-records intermediate declarations, not just the terminal spelling. -/
-structure SourceQueryReference (Component : Type u) (Value : Type) where
-  tree : ClauseTree Component
-  reading : ConceptReading
-  name : Lean.Name
-  value : Value
-  syntaxOrigins : Option (List SyntaxCandidateOrigin)
-  path : List (Lean.Name × ConceptReading)
-  selectedProvision : Option LawSource.Provision := some reading.source.provision
-
-/-- A query entry for a named source payload, not another sentence field.
-Its model and attachment evidence are derived from the realized source. -/
-structure SourceQuery (Component : Type u) (Value : Type) where
-  tree : ClauseTree Component
-  reading : ConceptReading
-  name : Lean.Name
-  value : Value
-  syntaxOrigins : Option (List SyntaxCandidateOrigin) := none
-  reference : Option (SourceQueryReference Component Value) := none
-  /-- The provision retained by the actual source selector. Replacing a
-  reading cannot change this independently of a new source selection. -/
-  selectedProvision : Option LawSource.Provision := some reading.source.provision
-
-def SourceQuery.hasSelectedProvision (query : SourceQuery Component Value) : Bool :=
-  query.selectedProvision == some query.reading.source.provision
-
-/-- A direct reference keeps the citing source and the referenced typed
-source. Alias chains resolve to the actual semantic declaration. -/
-def SourceQuery.withReference (citing target : SourceQuery Component Value) : SourceQuery Component Value :=
-  { citing with reference := some (match target.reference with
-    | some origin => { origin with
-        path := (target.name, target.reading) :: origin.path
-        selectedProvision := if target.hasSelectedProvision then origin.selectedProvision else none }
-    | none => ⟨target.tree, target.reading, target.name, target.value, target.syntaxOrigins,
-        [(target.name, target.reading)], target.selectedProvision⟩) }
-
-/-- Semantic evaluation uses the same query type and actual source tree,
-not a second evaluator. Local occurrence inspection still has its own source. -/
-def SourceQuery.resolved (query : SourceQuery Component Value) : SourceQuery Component Value :=
-  match query.reference with
-  | none => query
-  | some origin => ⟨origin.tree, origin.reading, origin.name, origin.value, origin.syntaxOrigins, none,
-      if query.hasSelectedProvision then origin.selectedProvision else none⟩
-
-def SourceQuery.model (query : SourceQuery Component Value) : LegalModel Value :=
-  ⟨query.reading, query.value⟩
-
-def SourceQuery.field (query : SourceQuery Component Value) : ClauseField Value Value :=
-  ⟨query.name, id⟩
-
-
 namespace ClauseTree
 
 def word (component : SourceComponent Component) : ClauseTree Component :=
@@ -868,79 +815,11 @@ to a different span of otherwise identical text. -/
 def ClauseTree.syntaxOrigins? (tree : ClauseTree Component) : Option (List SyntaxCandidateOrigin) :=
   tree.resolvedSyntaxAttachments?
 
-/-- Resolve a selected attachment only against the actual selected source's
-recorded origins. The selected provision and complete origin equivalence are
-both required; neither lexical text nor a repeated reference name attests
-the original endpoint. Missing selection is not a new interpretation. -/
-def SourceQuery.checkedSyntaxAttachment? (query : SourceQuery Component Value)
-    (key : Lean.Name) : Option SyntaxCandidateOrigin :=
-  if query.hasSelectedProvision = true ∧ query.tree.syntaxOrigins? = query.syntaxOrigins then do
-    let origins ← query.syntaxOrigins
-    let [origin] := origins.filter (·.key == key) | none
-    return origin
-  else none
-
-/-- Successful selection certifies exact selected-provision identity and
-original resolved endpoint equality, including all actual Gorn paths. -/
-theorem SourceQuery.checkedSyntaxAttachment_selected (query : SourceQuery Component Value)
-    (key : Lean.Name) (origin : SyntaxCandidateOrigin)
-    (success : query.checkedSyntaxAttachment? key = some origin) :
-    query.hasSelectedProvision = true ∧ query.tree.syntaxOrigins? = query.syntaxOrigins := by
-  unfold checkedSyntaxAttachment? at success
-  split at success
-  · assumption
-  · simp at success
-
-/-- A correctly selected unique candidate can be used without constructing a
-second tree or replaying historical modifications. -/
-theorem SourceQuery.checkedSyntaxAttachment_exact (query : SourceQuery Component Value)
-    (key : Lean.Name) (origin : SyntaxCandidateOrigin) (origins : List SyntaxCandidateOrigin)
-    (provision : query.hasSelectedProvision = true)
-    (actual : query.tree.syntaxOrigins? = query.syntaxOrigins)
-    (recorded : query.syntaxOrigins = some origins)
-    (unique : origins.filter (·.key == key) = [origin]) :
-    query.checkedSyntaxAttachment? key = some origin := by
-  simp [checkedSyntaxAttachment?, provision, actual, recorded, unique]
-
-theorem SourceQuery.checkedSyntaxAttachment_wrongProvision (query : SourceQuery Component Value)
-    (key : Lean.Name) (wrong : query.hasSelectedProvision = false) :
-    query.checkedSyntaxAttachment? key = none := by
-  simp [checkedSyntaxAttachment?, wrong]
-
-theorem SourceQuery.checkedSyntaxAttachment_wrongOrigin (query : SourceQuery Component Value)
-    (key : Lean.Name) (wrong : query.tree.syntaxOrigins? ≠ query.syntaxOrigins) :
-    query.checkedSyntaxAttachment? key = none := by
-  simp [checkedSyntaxAttachment?, wrong]
-
-theorem SourceQuery.checkedSyntaxAttachment_missing (query : SourceQuery Component Value)
-    (key : Lean.Name) (missing : query.syntaxOrigins = none) :
-    query.checkedSyntaxAttachment? key = none := by
-  unfold checkedSyntaxAttachment?
-  split <;> simp [missing]
-
 /-- Identical source spans are not equal origin witnesses when the actual
 tree paths differ. -/
 theorem SyntaxCandidateOrigin.ne_of_targetPath_ne {first second : SyntaxCandidateOrigin}
     (different : first.targetPath ≠ second.targetPath) : first ≠ second :=
   fun equal => different (congrArg SyntaxCandidateOrigin.targetPath equal)
-
-/-- Use the actual declaration and its source-derived attachment evidence.
-No author-supplied parallel list of candidate endpoints is needed. -/
-def SourceQuery.forNode (tree : ClauseTree Component) (reading : ConceptReading)
-    (name : Lean.Name) (value : Value) : SourceQuery Component Value :=
-  ⟨tree, reading, name, value, tree.syntaxOrigins?, none, some reading.source.provision⟩
-
-@[simp] theorem SourceQuery.forNode_resolved (tree : ClauseTree Component) (reading : ConceptReading)
-    (name : Lean.Name) (value : Value) :
-    (SourceQuery.forNode tree reading name value).resolved = SourceQuery.forNode tree reading name value := rfl
-
-@[simp] theorem SourceQuery.forNode_value (tree : ClauseTree Component) (reading : ConceptReading)
-    (name : Lean.Name) (value : Value) : (SourceQuery.forNode tree reading name value).value = value := rfl
-
-/-- An edition query exposes the actual selected typed model and reading. -/
-def SourceQuery.forModel (tree : ClauseTree Component) (name : Lean.Name)
-    (model : LegalModel Value) : SourceQuery Component (LegalModel Value) :=
-  SourceQuery.forNode tree model.reading name model
 
 /-- Verify the ordered, source-present endpoints used by a rule for a candidate.
 Reject duplicate occurrences of an expected quotation: spelling is only an
@@ -965,20 +844,33 @@ def ClauseTree.matchesSyntaxAttachment (tree : ClauseTree Component) (key : Lean
     (candidate.modifiers.zip modifiers).all (fun (refs, texts) => matchesList refs texts) &&
     matchesList candidate.fromTargets current && matchesEndpoint candidate.target target
 
-/-- Verify the structural candidate on this tree before looking up its typed
-model. A syntax-only candidate is visible but explicitly unavailable to reasoning.
-The caller supplies the tree for the selected edition. -/
-def ClauseTree.selectSyntaxModel {Component : Type u} {Model Input Output : Type} (tree : ClauseTree Component) (key : Option Lean.Name)
+/-- Select the typed legal model only for a unique actual source origin.
+The caller supplies either the freshly derived origins or their certified
+identical selected-source view; neither can fabricate an alternative model. -/
+def SyntaxModelAlternative.selectFromOrigins {Model Input Output : Type}
+    (origins : Option (List SyntaxCandidateOrigin)) (name : Lean.Name)
+    (defaultModel : Model) {observe : Model → Input → Output}
+    (alternatives : List (SyntaxModelAlternative defaultModel observe)) :
+    Except SyntaxSelectionError Model := do
+  let some candidates := origins | throw .invalidCandidateTree
+  match candidates.filter (·.key == name) with
+  | [] => throw .unknownCandidate
+  | [_] =>
+    match alternatives.filter (·.key == name) with
+    | [alternative] => return alternative.model
+    | [] => throw .noRuleForCandidate
+    | _ => throw .invalidCandidateTree
+  | _ => throw .invalidCandidateTree
+
+/-- Verify the actual source origins before looking up the typed model.
+A syntax-only candidate is visible but unavailable to legal reasoning. -/
+def ClauseTree.selectSyntaxModel {Component : Type u} {Model Input Output : Type}
+    (tree : ClauseTree Component) (key : Option Lean.Name)
     (defaultModel : Model) {observe : Model → Input → Output}
     (alternatives : List (SyntaxModelAlternative defaultModel observe)) :
     Except SyntaxSelectionError Model := do
   let some name := key | return defaultModel
-  let candidates ← tree.checkedSyntaxCandidates
-  unless candidates.any (fun candidate => candidate.key == some name) do throw .unknownCandidate
-  match alternatives.filter (·.key == name) with
-  | [alternative] => return alternative.model
-  | [] => throw .noRuleForCandidate
-  | _ => throw .invalidCandidateTree
+  SyntaxModelAlternative.selectFromOrigins tree.syntaxOrigins? name defaultModel alternatives
 
 def validateSyntaxReferences (key : Lean.Name) (tree : ClauseTree ReviewTypeBinding) :
     Lean.Elab.Command.CommandElabM Unit := do

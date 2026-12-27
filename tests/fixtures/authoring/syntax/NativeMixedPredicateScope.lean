@@ -48,7 +48,7 @@ private def valid (frames : List SourcePredicateFrame) : Bool :=
     let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
     if label.cat.fields.contains ``mixed.document then node.withDependency .advmod else node
   return selected.tree.components.map (·.text) == changed.components.map (·.text) &&
-    !(({ selected with tree := changed }).predicateFrames?.any valid)
+    !(({ selected with originCertificate := none, tree := changed }).predicateFrames?.any valid)
 
 #guard Id.run do
   let some selected := (fixture.nativeSourcesAt .amendedlater).head? | return false
@@ -56,6 +56,6 @@ private def valid (frames : List SourcePredicateFrame) : Bool :=
     let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
     if label.cat.fields.contains ``mixed.modal then node.withDependency .advmod else node
   return selected.tree.components.map (·.text) == changed.components.map (·.text) &&
-    !(({ selected with tree := changed }).predicateFrames?.any valid)
+    !(({ selected with originCertificate := none, tree := changed }).predicateFrames?.any valid)
 
 end NativeMixedPredicateScope

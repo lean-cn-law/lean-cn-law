@@ -52,9 +52,9 @@ private def evidence (allowed performed : ObjectId) (proof : FactStatus) : Autho
       node.annotate (fun cat => {cat with payloads := cat.payloads.map (fun binding => {binding with meaning := none})})
     else node
   query.tree.components.map (·.text) == tree.components.map (·.text) &&
-    ({query with tree := tree}.evaluate facts).toOption.isNone &&
+    ({query with originCertificate := none, tree := tree}.evaluate facts).toOption.isNone &&
     (tree.predicateFramesFor? ``activity.conduct).any (fun frames =>
-      ({query with tree := tree, value := frames}.evaluate facts).toOption.isNone) &&
-    ({exercise with tree := tree}.evaluate facts).toOption.any (fun (result : AuthorizedExerciseConclusion) => result.authorized == FactStatus.established)
+      ({query with originCertificate := none, tree := tree, value := frames}.evaluate facts).toOption.isNone) &&
+    ({exercise with originCertificate := none, tree := tree}.evaluate facts).toOption.any (fun (result : AuthorizedExerciseConclusion) => result.authorized == FactStatus.established)
 
 end NativeExerciseConsequence

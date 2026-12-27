@@ -89,7 +89,7 @@ private def exceeds (facts : NumericMemberBoundCase) : Option Organization.FactS
     let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
     if label.cat.fields.contains ``limit.consecutive then node.withDependency .nmod else node
   q.tree.components.map (·.text) == changed.components.map (·.text) &&
-    (match ({ q with tree := changed }).evaluate (boundFacts ⟨"fixture.officer"⟩ 3) with
+    (match ({ q with originCertificate := none, tree := changed }).evaluate (boundFacts ⟨"fixture.officer"⟩ 3) with
      | .error _ | .ok none => true
      | .ok (some report) => report.status == .undetermined)
 

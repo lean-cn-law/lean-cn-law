@@ -374,7 +374,7 @@ private def equalityMutationFacts :=
       else label
     RoseTree.node updated children
   changed.components.map (·.text) == original.components.map (·.text) &&
-    ({ equalLifeRights.equalityRule.query with tree := changed }.evaluate equalityMutationFacts).toOption.isNone
+    ({ equalLifeRights.equalityRule.query with originCertificate := none, tree := changed }.evaluate equalityMutationFacts).toOption.isNone
 #guard
   let original := equalLifeRights.syntax
   let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
@@ -383,7 +383,7 @@ private def equalityMutationFacts :=
       children.any (fun child => child.value.cat.fields.contains ``equalLifeRights.men)
     then node.withDependency .advmod else node
   changed.components.map (·.text) == original.components.map (·.text) &&
-    ({ equalLifeRights.equalityRule.query with tree := changed }.evaluate equalityMutationFacts).toOption.isNone
+    ({ equalLifeRights.equalityRule.query with originCertificate := none, tree := changed }.evaluate equalityMutationFacts).toOption.isNone
 
 open stateEqualityMeasures (womenRights womenInterests training selection cadres)
 #guard womenRights != womenInterests && training != selection
@@ -449,7 +449,7 @@ private def comparisonMutationFacts : ConditionalClausalCase :=
     let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
     if label.cat.fields.contains ``stateEqualityMeasures.work then node.withDependency .advmod else node
   let result : Except ConditionError (List ConditionalClausalReport) :=
-    ({ stateEqualityMeasures.equalPayRule.query with tree := changed }).evaluate comparisonMutationFacts
+    ({ stateEqualityMeasures.equalPayRule.query with originCertificate := none, tree := changed }).evaluate comparisonMutationFacts
   changed.components.map (·.text) == original.components.map (·.text) &&
     result.toOption.any (fun rows => rows.map ConditionalClausalReport.applicability == [.undetermined])
 #guard
@@ -458,7 +458,7 @@ private def comparisonMutationFacts : ConditionalClausalCase :=
     let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
     if label.cat.fields.contains ``stateEqualityMeasures.workComparison then node.withDependency .obj else node
   let result : Except ConditionError (List ConditionalClausalReport) :=
-    ({ stateEqualityMeasures.equalPayRule.query with tree := changed }).evaluate comparisonMutationFacts
+    ({ stateEqualityMeasures.equalPayRule.query with originCertificate := none, tree := changed }).evaluate comparisonMutationFacts
   changed.components.map (·.text) == original.components.map (·.text) && result.toOption.isNone
 
 CNLAW-END-TESTS -/

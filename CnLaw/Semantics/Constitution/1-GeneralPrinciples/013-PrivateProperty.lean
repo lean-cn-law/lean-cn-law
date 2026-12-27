@@ -424,9 +424,9 @@ private def prerequisiteQuery (scope : FactStatus) (facts : FactStatus × FactSt
     else node
   let facts := prerequisiteFacts .established (.established, .established)
   changed.components.map (·.text) == query.tree.components.map (·.text) &&
-    ({query with tree := changed}.evaluate facts).toOption.isNone &&
+    ({query with originCertificate := none, tree := changed}.evaluate facts).toOption.isNone &&
     (changed.predicateFrameFor? ``acquirePrivateProperty.exercise).any (fun frame =>
-      ({query with tree := changed, value := frame}.evaluate facts).toOption.isNone)
+      ({query with originCertificate := none, tree := changed, value := frame}.evaluate facts).toOption.isNone)
 
 #guard protectListedOwnership.termEntries.any (fun e =>
   e.declaresTerm && e.spelling == "公民" && e.source.provision.edition == "1982-12-04")
@@ -817,10 +817,10 @@ private def establishedExercise13 : AuthorizedExerciseCase :=
       else node
     [malformed, missingTrigger].all fun tree =>
       query.tree.components.map (·.text) == tree.components.map (·.text) &&
-      ({query with tree := tree}.evaluate establishedExercise13).toOption.isNone &&
+      ({query with originCertificate := none, tree := tree}.evaluate establishedExercise13).toOption.isNone &&
       (match tree.predicateFramesFor? ``acquirePrivateProperty.conduct with
        | none => true
-       | some frames => ({query with tree := tree, value := frames}.evaluate establishedExercise13).toOption.isNone) &&
-      ({power with tree := tree}.evaluate establishedExercise13).toOption.any
+       | some frames => ({query with originCertificate := none, tree := tree, value := frames}.evaluate establishedExercise13).toOption.isNone) &&
+      ({power with originCertificate := none, tree := tree}.evaluate establishedExercise13).toOption.any
         (fun (result : AuthorizedExerciseConclusion) => result.authorized == FactStatus.established)
 CNLAW-END-TESTS -/

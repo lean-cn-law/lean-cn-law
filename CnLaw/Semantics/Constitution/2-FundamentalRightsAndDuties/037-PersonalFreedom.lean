@@ -945,7 +945,7 @@ private def syntheticPower37 :=
       | .bind n c => .bind n (update c)
     RoseTree.node next children
   (changed.normativeFrameFor? original.name).map fun frame =>
-    { original with tree := changed, value := { original.value with effect := frame } }
+    { original with originCertificate := none, tree := changed, value := { original.value with effect := frame } }
 
 #guard syntheticPower37.any fun power =>
   let original := personalFreedomInviolable.entitlement.query
@@ -966,7 +966,7 @@ private def syntheticPower37 :=
     (match query .power power [limitation] with | .ok (.ok _) => true | _ => false) &&
     (match query .power { power with value := { power.value with blocked := fun _ => .established } } [limitation] with
      | .ok (.error .negated) => true | _ => false) &&
-    (match query .power { power with tree := personalFreedomInviolable.syntax } [limitation] with
+    (match query .power { power with originCertificate := none, tree := personalFreedomInviolable.syntax } [limitation] with
      | .error .incompatibleEffects => true | _ => false)
 
 private def procedure37 (record : ObjectId) (issuer : CnLaw.Objects.ObjectRef) (act : ObjectId)

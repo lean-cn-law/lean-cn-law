@@ -730,7 +730,7 @@ private def movedLawful : ClauseTree LegalModel.ReviewTypeBinding :=
     else RoseTree.node label children
 
 #guard movedLawful.components.map (·.text) == protectAndSupport.syntax.components.map (·.text) &&
-  (match ({ protectAndSupport.protection.query with tree := movedLawful }).evaluate
+  (match ({ protectAndSupport.protection.query with originCertificate := none, tree := movedLawful }).evaluate
       (⟨.established, protectionEvidence⟩ : QualifiedMemberCase) with
    | .error .invalidScope => true
    | _ => false)
@@ -747,7 +747,7 @@ private def movedLawful : ClauseTree LegalModel.ReviewTypeBinding :=
     let node : ClauseTree LegalModel.ReviewTypeBinding := RoseTree.node label children
     if label.cat.fields.contains ``protectAndSupport.developmentCharacter then node.withDependency .obl else node
   changed.components.map (·.text) == tree.components.map (·.text) &&
-    (match ({ protectAndSupport.query with tree := changed }).evaluate SourceStructureCase.predicateFrames with
+    (match ({ protectAndSupport.query with originCertificate := none, tree := changed }).evaluate SourceStructureCase.predicateFrames with
      | .error .missingRoot => true
      | _ => false)
 
@@ -1031,7 +1031,7 @@ open boundedRuralRights in
   (query.evaluate facts).toOption.any (·.status == .established) &&
   wrongObject.components.map (·.text) == query.tree.components.map (·.text) &&
   wrongRange.components.map (·.text) == query.tree.components.map (·.text) &&
-  (({query with tree := wrongObject}).evaluate facts).toOption.isNone &&
-  (({query with tree := wrongRange}).evaluate facts).toOption.isNone
+  (({query with originCertificate := none, tree := wrongObject}).evaluate facts).toOption.isNone &&
+  (({query with originCertificate := none, tree := wrongRange}).evaluate facts).toOption.isNone
 
 CNLAW-END-TESTS -/

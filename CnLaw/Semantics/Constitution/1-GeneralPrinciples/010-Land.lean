@@ -921,10 +921,10 @@ private def transferWithSource (object law provision : CnLaw.Objects.ObjectId)
         then node.withDependency .amod else node
     query.tree.components.map (·.text) == moved.components.map (·.text) &&
       (query.evaluate facts).toOption.any (fun (_, reports) => reports.all (·.status == .established)) &&
-      ({ query with tree := moved }.evaluate facts).toOption.isNone &&
+      ({ query with originCertificate := none, tree := moved }.evaluate facts).toOption.isNone &&
       (moved.predicateFrameFor? ``transferLandUse.rule).any (fun fresh =>
         fresh.legalProvision?.isNone &&
-        ({ query with tree := moved, value := fresh }.evaluate facts).toOption.isNone)
+        ({ query with originCertificate := none, tree := moved, value := fresh }.evaluate facts).toOption.isNone)
 
 #guard
   (transferLandUse.rule.queryAt .amended2018).any fun query =>
@@ -934,9 +934,9 @@ private def transferWithSource (object law provision : CnLaw.Objects.ObjectId)
       let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
       if label.cat.dependency == some .nsubj then node.withDependency .obj else node
     query.tree.components.map (·.text) == moved.components.map (·.text) &&
-      ({ query with tree := moved }.evaluate facts).toOption.isNone &&
+      ({ query with originCertificate := none, tree := moved }.evaluate facts).toOption.isNone &&
       (moved.predicateFrameFor? ``transferLandUse.rule).any (fun fresh =>
-        ({ query with tree := moved, value := fresh }.evaluate facts).toOption.isNone)
+        ({ query with originCertificate := none, tree := moved, value := fresh }.evaluate facts).toOption.isNone)
 
 #guard [Edition.amended2004, .amended2018].all (fun edition =>
   (acquireLand.modelAt edition).any fun m =>

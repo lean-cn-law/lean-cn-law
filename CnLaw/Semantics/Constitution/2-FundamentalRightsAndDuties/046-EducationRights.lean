@@ -280,7 +280,7 @@ private def cultivate46 (e who age field : ObjectId) (other : FactStatus) :=
   let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
     let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
     if label.cat.dependency == some .xcomp then node.withDependency .advmod else node
-  let query := { cultivateFullDevelopment.cultivationRule.query with tree := changed }
+  let query := { cultivateFullDevelopment.cultivationRule.query with originCertificate := none, tree := changed }
   let facts := ScopedNormativeCase.mk .established
     (cultivationFacts state (fun _ => .established))
     ⟨cultivateFullDevelopment.character, fun _ _ => .established⟩
@@ -295,7 +295,7 @@ private def cultivate46 (e who age field : ObjectId) (other : FactStatus) :=
   let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
     let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
     if label.cat.fields.contains ``cultivateFullDevelopment.groups then node.withDependency .iobj else node
-  let query := { cultivateFullDevelopment.cultivationRule.query with tree := changed }
+  let query := { cultivateFullDevelopment.cultivationRule.query with originCertificate := none, tree := changed }
   let facts := ScopedNormativeCase.mk .established
     (cultivationFacts state (fun _ => .established))
     ⟨cultivateFullDevelopment.character, fun _ _ => .established⟩

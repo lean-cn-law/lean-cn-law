@@ -418,9 +418,34 @@ private def twenty (key : Lean.Name) :
   (query.evaluate (⟨none⟩ : SyntaxChoiceCase)).toOption == some 10 &&
   (query.evaluate (⟨some `alternative⟩ : SyntaxChoiceCase)).toOption == some 20 &&
   moved.syntaxReferenceProblems.isEmpty &&
-  match ({ query with tree := moved }).evaluate (⟨some `alternative⟩ : SyntaxChoiceCase) with
+  match ({ query with originCertificate := none, tree := moved }).evaluate (⟨some `alternative⟩ : SyntaxChoiceCase) with
   | .error .invalidCandidateTree => true
   | _ => false
+
+-- The selected fast path and raw realized tree use the exact same typed
+-- choice. Unknown candidates, missing legal interpretations and bad source
+-- identity must remain distinguishable.
+#guard
+  let source := checkedChoice
+  let query := SourceQuery.forNode source { _root_.reading with
+    source.quotation := String.join (source.components.map (·.text)) } `alternative (twenty `alternative)
+  let raw := { query with originCertificate := none }
+  (raw.selectSyntaxModel (some `alternative)).toOption == some 20 &&
+  (query.selectSyntaxModel none).toOption == some 10 &&
+  (query.selectSyntaxModel (some `alternative)).toOption == some 20 &&
+  (match query.selectSyntaxModel (some `missing) with
+  | .error .unknownCandidate => true
+  | _ => false) &&
+  (match ({ query with value := twenty `missing }).selectSyntaxModel (some `alternative) with
+  | .error .noRuleForCandidate => true
+  | _ => false) &&
+  (match ({ query with selectedProvision := none }).selectSyntaxModel none with
+  | .error .invalidCandidateTree => true
+  | _ => false) &&
+  (match ({ query with reading := { query.reading with source.quotation := "wrong text" } }).evaluate
+      (⟨some `alternative⟩ : SyntaxChoiceCase) with
+  | .error .invalidCandidateTree => true
+  | _ => false)
 
 section ActionConclusions
 open CnLaw.Organization (FactStatus)
@@ -719,7 +744,7 @@ open CnLaw.Objects CnLaw.Organization in
       (⟨"c"⟩, some .undetermined), (⟨"d"⟩, some .established)] &&
   (query.evaluate (⟨some `narrow, ⟨"actor"⟩, evidence⟩ : ScopedModifierGoalsCase)).toOption ==
     some [(⟨"a"⟩, some .established), (⟨"b"⟩, none), (⟨"c"⟩, none), (⟨"d"⟩, none)] &&
-  (({query with tree := scopedGoalFixture .obj}).evaluate
+  (({query with originCertificate := none, tree := scopedGoalFixture .obj}).evaluate
     (⟨none, ⟨"actor"⟩, evidence⟩ : ScopedModifierGoalsCase)).toOption.isNone
 
 -- A purpose link identifies the implemented action and independently
@@ -774,9 +799,9 @@ open CnLaw.Objects CnLaw.Organization in
   [FactStatus.established, .undetermined, .negated].all (fun status =>
     (query.evaluate (⟨⟨"school"⟩, qualified status⟩ : RelationPurposeCase)).toOption ==
       some (.established, status)) &&
-  (({query with tree := relationPurposeFixture true}).evaluate
+  (({query with originCertificate := none, tree := relationPurposeFixture true}).evaluate
     (⟨⟨"school"⟩, direct⟩ : RelationPurposeCase)).toOption.isNone &&
-  (({query with tree := relationPurposeFixture false .obj}).evaluate
+  (({query with originCertificate := none, tree := relationPurposeFixture false .obj}).evaluate
     (⟨⟨"school"⟩, direct⟩ : RelationPurposeCase)).toOption.isNone
 
 -- Independently bound action/target pairs and a shared legal range.
@@ -828,9 +853,9 @@ open CnLaw.Objects CnLaw.Organization in
   status {actual with target := ⟨"vehicle"⟩} == some .undetermined &&
   status {actual with target := ⟨"building"⟩} == some .negated &&
   status {actual with sourced := some (fun _ _ => .undetermined)} == some .undetermined &&
-  (({query with tree := activityRangeFixture .collective}).evaluate
+  (({query with originCertificate := none, tree := activityRangeFixture .collective}).evaluate
     (⟨.established, actual⟩ : RuleCase ActivityRangeEvidence)).toOption.isNone &&
-  (({query with tree := activityRangeFixture .distributive .obl}).evaluate
+  (({query with originCertificate := none, tree := activityRangeFixture .distributive .obl}).evaluate
     (⟨.established, actual⟩ : RuleCase ActivityRangeEvidence)).toOption.isNone
 
 -- Applicability and performance are independent evidence observations.
@@ -877,7 +902,7 @@ open CnLaw.Objects CnLaw.Organization in
   (nominalPerformanceQuery.evaluate {actual with eligibility := {
     actual.eligibility with qualified := fun _ _ _ => .negated }}).toOption ==
       some (.duty, .negated, .negated) &&
-  [1, 2, 3].all fun fault => (({nominalPerformanceQuery with tree := nominalPerformanceFixture fault}).evaluate actual).toOption.isNone
+  [1, 2, 3].all fun fault => (({nominalPerformanceQuery with originCertificate := none, tree := nominalPerformanceFixture fault}).evaluate actual).toOption.isNone
 
 -- The local source and the actual referred source are distinct, even
 -- when the payloads are definitionally equal. Alias chains preserve
@@ -1790,7 +1815,7 @@ formalized_article enumerationFixture retained_from .enacted2020 where
   let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
     let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
     if label.cat.fields.contains ``aspectsOpen.extent then node.withDependency .obj else node
-  let query := { aspectsOpen.range.query with tree := changed }
+  let query := { aspectsOpen.range.query with originCertificate := none, tree := changed }
   changed.components.map (·.text) == original.components.map (·.text) &&
     (query.evaluate (EnumerationMembershipCase.mk ⟨"fixture.otherAspect"⟩
       (fun _ _ => .established))).toOption.isNone
@@ -1799,7 +1824,7 @@ formalized_article enumerationFixture retained_from .enacted2020 where
   let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
     let duplicate := children.filter (fun child => child.value.cat.fields.contains ``aspectsOpen.extent)
     RoseTree.node label (children ++ duplicate)
-  let query := { aspectsOpen.range.query with tree := changed }
+  let query := { aspectsOpen.range.query with originCertificate := none, tree := changed }
   (query.evaluate (EnumerationMembershipCase.mk ⟨"fixture.otherAspect"⟩
     (fun _ _ => .established))).toOption.isNone
 

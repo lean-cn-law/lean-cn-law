@@ -142,7 +142,7 @@ private def durationCase (e : CnLaw.Semantics.Constitution.Edition) (body : Obje
     if label.cat.payloads.any (fun payload => match payload.meaning with
       | some (.quantityMagnitude _) => true
       | _ => false) then node.withDependency .nmod else node
-  let bad := { first with tree := malformed }
+  let bad := { first with originCertificate := none, tree := malformed }
   return ({ facts with sources := facts.sources ++ facts.sources }).evaluate query == none &&
     ({ facts with sources := [wrong] ++ facts.sources.tail }).evaluate query == none &&
     ({ facts with sources := [bad] ++ facts.sources.tail }).evaluate query == none &&
@@ -208,7 +208,7 @@ private def exceeds (facts : NumericMemberBoundCase) : Option FactStatus :=
     let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
     if label.cat.fields.contains ``limit.consecutive then node.withDependency .nmod else node
   q.tree.components.map (·.text) == changed.components.map (·.text) &&
-    (match ({ q with tree := changed }).evaluate (boundFacts ⟨"cn.office.premier"⟩ 3) with
+    (match ({ q with originCertificate := none, tree := changed }).evaluate (boundFacts ⟨"cn.office.premier"⟩ 3) with
      | .error _ | .ok none => true
      | .ok (some report) => report.status == .undetermined)
 CNLAW-END-TESTS -/

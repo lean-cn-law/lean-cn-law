@@ -72,7 +72,7 @@ private def facts (holder positive negative : FactStatus) : NormativeMemberCase 
     else label
     RoseTree.node updated children
   original.components.map (·.text) == changed.components.map (·.text) &&
-    (({ norms.forbidden.query with tree := changed }).evaluate (facts .established .established .negated)).toOption.isNone
+    (({ norms.forbidden.query with originCertificate := none, tree := changed }).evaluate (facts .established .established .negated)).toOption.isNone
 
 -- A wrong source occurrence / relation cannot borrow the other normative content.
 #guard
@@ -81,5 +81,5 @@ private def facts (holder positive negative : FactStatus) : NormativeMemberCase 
     let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
     if label.cat.fields.contains ``norms.disclose then node.withDependency .obj else node
   original.components.map (·.text) == changed.components.map (·.text) &&
-    (({ norms.forbidden.query with tree := changed }).evaluate (facts .established .established .negated)).toOption.isNone
+    (({ norms.forbidden.query with originCertificate := none, tree := changed }).evaluate (facts .established .established .negated)).toOption.isNone
 end PredicativeNominalConduct

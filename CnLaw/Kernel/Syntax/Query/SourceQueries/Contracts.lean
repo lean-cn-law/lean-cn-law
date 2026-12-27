@@ -218,9 +218,6 @@ instance {defaultModel : Model} {observe : Model → Input → Output} :
       (Except SyntaxSelectionError Model) where
   evaluate query facts := do
     unless query.tree.matchesReading query.reading do throw .invalidCandidateTree
-    let selected ← query.tree.selectSyntaxModel facts.choice defaultModel [query.value]
-    if let some key := facts.choice then
-      unless (query.checkedSyntaxAttachment? key).isSome do throw .invalidCandidateTree
-    return selected
+    query.selectSyntaxModel facts.choice
 
 end CnLaw.Syntax

@@ -505,9 +505,9 @@ private def ownershipRows :=
     let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
     if label.cat.dependency == some .appos then node.withDependency .nmod else node
   changed.components.map (·.text) == query.tree.components.map (·.text) &&
-    ({query with tree := changed}.evaluate AppositionCase.selected).toOption.isNone &&
+    ({query with originCertificate := none, tree := changed}.evaluate AppositionCase.selected).toOption.isNone &&
     (match changed.nominalFramesFor? ``publicOwnershipFoundation.ownershipForms with
-     | some [fresh] => ({query with tree := changed, value := fresh}.evaluate AppositionCase.selected).toOption.all
+     | some [fresh] => ({query with originCertificate := none, tree := changed, value := fresh}.evaluate AppositionCase.selected).toOption.all
         (fun (results : List InterpretedApposition) => results.isEmpty)
      | _ => true)
 #guard ["生产资料", "社会主义公有制", "全民所有制", "劳动群众集体所有制", "社会主义经济制度"].all

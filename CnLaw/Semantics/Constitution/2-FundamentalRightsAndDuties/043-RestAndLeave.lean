@@ -250,6 +250,6 @@ private def actor43 (g : ObjectId) : FactStatus :=
     let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
     if label.cat.dependency == some .acl then node.withDependency .obj else node
   original.components.map (·.text) == changed.components.map (·.text) &&
-    (({ supportRest.developFacilities.query with tree := changed }).evaluate
+    (({ supportRest.developFacilities.query with originCertificate := none, tree := changed }).evaluate
       (⟨fun _ _ => .established,fun _ _ _ => .established⟩ : PredicateQualificationCase)).toOption.isNone
 CNLAW-END-TESTS -/

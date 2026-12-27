@@ -121,7 +121,7 @@ private def reversePurpose (tree : ClauseTree ReviewTypeBinding) : ClauseTree Re
 #guard
   let wrong := reversePurpose populationPolicy.syntax
   (wrong.components.map (·.text)) == (populationPolicy.syntax.components.map (·.text)) &&
-  (({populationPolicy.query with tree := wrong}).evaluate (⟨populationPolicy.state,
+  (({populationPolicy.query with originCertificate := none, tree := wrong}).evaluate (⟨populationPolicy.state,
     .direct (fun _ => .established) (fun _ _ => .established) (fun _ _ _ => .established)⟩ :
       RelationPurposeCase)).toOption.isNone
 #guard ["计划生育", "经济和社会发展计划"].all fun text =>

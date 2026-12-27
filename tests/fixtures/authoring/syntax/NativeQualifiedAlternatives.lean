@@ -49,6 +49,6 @@ private def facts (kind : ObjectId) (districtStatus : FactStatus) : QualifiedNom
     let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
     if label.cat.fields.contains ``route.secondDistricts then node.withDependency .obl else node
   original.components.map (·.text) == changed.components.map (·.text) &&
-    (({ route.areas.query with tree := changed }).evaluate (facts route.firstCity .negated)).toOption.any
+    (({ route.areas.query with originCertificate := none, tree := changed }).evaluate (facts route.firstCity .negated)).toOption.any
       (fun (reports : List QualifiedNominalSelectionReport) => List.map QualifiedNominalSelectionReport.status reports == [FactStatus.negated,FactStatus.negated,FactStatus.undetermined])
 end QualifiedAlternatives

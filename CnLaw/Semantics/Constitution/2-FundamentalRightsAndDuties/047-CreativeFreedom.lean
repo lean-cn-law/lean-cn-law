@@ -387,6 +387,6 @@ open encourageCreativeWork (encouragement assistance)
       then node.withDependency .advmod else node
     changed.components.map (·.text) == query.tree.components.map (·.text) &&
       (query.evaluate facts).toOption.any (fun (scope, _) => scope == .established) &&
-      (({ query with tree := changed }).evaluate facts).toOption.isNone
+      (({ query with originCertificate := none, tree := changed }).evaluate facts).toOption.isNone
 
 CNLAW-END-TESTS -/

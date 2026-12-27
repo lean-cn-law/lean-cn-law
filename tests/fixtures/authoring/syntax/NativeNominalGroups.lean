@@ -163,7 +163,7 @@ private def observe : PredicateMemberCase := ⟨exampleFrame.agency, .dependency
     let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
     if label.cat.fields.contains ``exampleFrame.publicKind then node.withDependency .obj else node
   original.components.map (·.text) == changed.components.map (·.text) &&
-    ({exampleFrame.actions.query with tree := changed}.evaluate observe).toOption.isNone &&
+    ({exampleFrame.actions.query with originCertificate := none, tree := changed}.evaluate observe).toOption.isNone &&
     (match changed.predicateFramesFor? ``exampleFrame.actions with
      | none => true
      | some frames => frames.any fun frame =>
@@ -225,7 +225,7 @@ private def changeControl (tree : ClauseTree ReviewTypeBinding) (changeRole : Bo
   let original := measures.syntax
   let changed := changeControl original role
   original.components.map (·.text) == changed.components.map (·.text) &&
-  ({ measures.actions.query with tree := changed }.evaluate assess).toOption.isNone &&
+  ({ measures.actions.query with originCertificate := none, tree := changed }.evaluate assess).toOption.isNone &&
   (changed.predicateFramesFor? ``measures.actions).all (·.all (·.subjectBinding?.isNone))
 end ControlledPredicateGroup
 
@@ -356,7 +356,7 @@ private def assess : PredicateParticipationCase :=
     let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
     if label.cat.dependency == some .nsubj then node.withDependency .obj else node
   original.components.map (·.text) == changed.components.map (·.text) &&
-    (({ providers.actions.query with tree := changed }).evaluate assess).toOption.isNone
+    (({ providers.actions.query with originCertificate := none, tree := changed }).evaluate assess).toOption.isNone
 
 -- Existing one-subject frames go through the same selection.
 #guard DirectSupportedPredicateGroup.administer.actions.all fun frame =>
@@ -411,7 +411,7 @@ private def observe : PredicateQualificationCase :=
     let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
     if label.cat.dependency == some .acl then node.withDependency .obj else node
   original.components.map (·.text) == changed.components.map (·.text) &&
-    (({ services.development.query with tree := changed }).evaluate observe).toOption.isNone
+    (({ services.development.query with originCertificate := none, tree := changed }).evaluate observe).toOption.isNone
 
 -- A competing query value must not be accepted merely because it contains
 -- the same lexical source text and actual outer subject.
@@ -472,7 +472,7 @@ private def evidence (a r premise actual : FactStatus) : ConditionalClausalCase 
     let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
     if label.cat.fields.contains ``benefits.certificate then node.withDependency .advmod else node
   let reports : Except ConditionError (List ConditionalClausalReport) :=
-    ({ benefits.requirement.query with tree := changed }).evaluate
+    ({ benefits.requirement.query with originCertificate := none, tree := changed }).evaluate
       (evidence .established .established .established .established)
   original.components.map (·.text) == changed.components.map (·.text) &&
     reports.toOption.any (fun rows => rows.map ConditionalClausalReport.applicability == [FactStatus.undetermined])
@@ -604,7 +604,7 @@ formalized_article fixture retained_from .enactedinitial where
     | .predicate f => FactStatus.ofBool (f.predicate == some relative.harm && f.membersAt? .obj == some [relative.health])
     | _ => .undetermined⟩
   let result : Except ConditionError (ConditionalConclusion NKind) :=
-    ({q with tree := changed}).evaluate (RuleCase.mk .established facts)
+    ({q with originCertificate := none, tree := changed}).evaluate (RuleCase.mk .established facts)
   q.tree.components.map (·.text) == changed.components.map (·.text) &&
     result.toOption.all (fun answer => answer.status != FactStatus.established)
 end NativeSharedConditionGeometry
@@ -770,13 +770,17 @@ private def moveSameSpan (tree : ClauseTree ReviewTypeBinding) : ClauseTree Revi
 
 #guard (fixture.nativeSourcesAt .amendedlater).any fun selected =>
   let changed := moveSameSpan selected.tree
+  let raw : NativeSentenceSource := {selected with originCertificate := none}
+  (selected.validatedOrigins?).any (fun q => q.originCertificate.isSome) &&
+  (raw.validatedOrigins?).any (fun q =>
+    q.originCertificate.isSome && q.checkedSyntaxAttachment? `onlyFirst == selected.checkedSyntaxAttachment? `onlyFirst) &&
   (selected.checkedSyntaxAttachment? `onlyFirst).any (fun original =>
     (changed.syntaxOrigins?).any (fun choices =>
       (choices.find? (·.key == `onlyFirst)).any (fun moved =>
         moved.target == original.target && moved.targetPath != original.targetPath))) &&
   (selected.tree.components.map (·.text)) == (changed.components.map (·.text)) &&
-  ({selected with tree := changed}).checkedSyntaxAttachment? `onlyFirst == none &&
-  ({selected with syntaxOrigins := none}).checkedSyntaxAttachment? `onlyFirst == none &&
+  ({selected with originCertificate := none, tree := changed}).checkedSyntaxAttachment? `onlyFirst == none &&
+  ({selected with originCertificate := none, syntaxOrigins := none}).checkedSyntaxAttachment? `onlyFirst == none &&
   (fixture.nativeSourcesAt .enactedinitial).any (fun old =>
     ({selected with reading := old.reading}).checkedSyntaxAttachment? `onlyFirst == none)
 

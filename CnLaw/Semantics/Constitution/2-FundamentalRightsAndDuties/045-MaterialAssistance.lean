@@ -658,7 +658,7 @@ open disabilitySupport (life education)
           RoseTree.node label (children.flatMap fun child =>
             if child.value.cat.fields.contains ``materialAssistance.ascription then [child, provider] else [child])
         else RoseTree.node label children
-      let query := { materialAssistance.rightToAssistance.query with tree := changed }
+      let query := { materialAssistance.rightToAssistance.query with originCertificate := none, tree := changed }
       changed.components.map (·.text) == original.components.map (·.text) &&
         (query.evaluate (NormativeMemberCase.mk .established (eligibility45 case45 citizen45 .established .negated .negated)
           (.thematic .source) (fun _ content member => receipts45 case45 citizen45 content member))).toOption.isNone
@@ -677,7 +677,7 @@ open disabilitySupport (life education)
       | _ => label
       else label
     RoseTree.node updated children
-  let query := { materialAssistance.rightToAssistance.query with tree := changed }
+  let query := { materialAssistance.rightToAssistance.query with originCertificate := none, tree := changed }
   changed.components.map (·.text) == original.components.map (·.text) &&
     (query.evaluate (NormativeMemberCase.mk .established (eligibility45 case45 citizen45 .undetermined .established .undetermined)
       (.thematic .source) (fun _ content member => receipts45 case45 citizen45 content member))).toOption.isNone

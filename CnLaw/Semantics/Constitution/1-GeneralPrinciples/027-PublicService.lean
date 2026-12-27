@@ -531,7 +531,7 @@ open CnLaw.Syntax CnLaw.Organization in
   let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
     let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
     if label.cat.dependency == some .advmod then node.withDependency .amod else node
-  let query := { constitutionalOath.oath.query with tree := changed }
+  let query := { constitutionalOath.oath.query with originCertificate := none, tree := changed }
   changed.components.map (·.text) == original.components.map (·.text) &&
     (query.subjectTriggerStatus .established (fun _ => .established) (fun _ => .established)).toOption.isNone
 

@@ -51,7 +51,7 @@ formalized_article fixture retained_from .enactedinitial where
   query.tree.components.map (·.text) == changed.components.map (·.text) &&
     (changed.nominalFramesFor? ``identity.subject).any (fun frames =>
       match frames with
-      | [fresh] => ({query with tree := changed, value := fresh}.evaluate AppositionCase.selected).toOption.any
+      | [fresh] => ({query with originCertificate := none, tree := changed, value := fresh}.evaluate AppositionCase.selected).toOption.any
           (fun (results : List InterpretedApposition) => results.length == 1 && results.all (fun result => result.reading.isNone))
       | _ => false)
 #guard
@@ -60,9 +60,9 @@ formalized_article fixture retained_from .enactedinitial where
     let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
     if label.cat.dependency == some .appos then node.withDependency .conj else node
   query.tree.components.map (·.text) == wrong.components.map (·.text) &&
-    ({query with tree := wrong}.evaluate AppositionCase.selected).toOption.isNone &&
+    ({query with originCertificate := none, tree := wrong}.evaluate AppositionCase.selected).toOption.isNone &&
     (match wrong.nominalFramesFor? ``forms.subject with
-     | some [fresh] => ({query with tree := wrong, value := fresh}.evaluate AppositionCase.selected).toOption.all
+     | some [fresh] => ({query with originCertificate := none, tree := wrong, value := fresh}.evaluate AppositionCase.selected).toOption.all
         (fun (results : List InterpretedApposition) => results.isEmpty)
      | _ => true)
 end NativeApposition

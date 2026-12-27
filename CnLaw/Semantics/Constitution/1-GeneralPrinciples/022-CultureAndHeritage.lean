@@ -313,7 +313,7 @@ private def misattach (tree : ClauseTree ReviewTypeBinding) : ClauseTree ReviewT
   let wrong := misattach original
   (original.components.map (·.text)) == (wrong.components.map (·.text)) &&
   wrong.syntaxReferenceProblems.isEmpty &&
-  match ({ developCulture.narrowerGoals.query with tree := wrong }).evaluate
+  match ({ developCulture.narrowerGoals.query with originCertificate := none, tree := wrong }).evaluate
     (⟨some `onlyLiterature⟩ : SyntaxChoiceCase) with
   | .error .invalidCandidateTree => true
   | _ => false

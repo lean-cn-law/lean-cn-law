@@ -248,7 +248,7 @@ private def durationCase (e : CnLaw.Semantics.Constitution.Edition) (body : Obje
     if label.cat.payloads.any (fun payload => match payload.meaning with
       | some (.quantityMagnitude _) => true
       | _ => false) then node.withDependency .nmod else node
-  let bad := { first with tree := malformed }
+  let bad := { first with originCertificate := none, tree := malformed }
   return ({ facts with sources := facts.sources ++ facts.sources }).evaluate query == none &&
     ({ facts with sources := [wrong] ++ facts.sources.tail }).evaluate query == none &&
     ({ facts with sources := [bad] ++ facts.sources.tail }).evaluate query == none &&

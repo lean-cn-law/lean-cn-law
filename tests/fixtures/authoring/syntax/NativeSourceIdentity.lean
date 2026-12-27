@@ -29,6 +29,11 @@ formalized_article fixture retained_from .enactedinitial where
   (earlier.act1.queryAt .enactedinitial).any fun first =>
     (later.act2.queryAt .enactedinitial).any fun second =>
       (first.withReference second).resolved.hasSelectedProvision &&
+      first.originCertificate.isSome && second.originCertificate.isSome &&
+      (first.withReference second).resolved.originCertificate.isSome &&
+      (second.withReference (first.withReference second)).resolved.originCertificate.isSome &&
+      first.nativeSentence.originCertificate.isSome &&
+      ({first with originCertificate := none, reading := second.reading}).validatedOrigins?.isNone &&
       !(first.withReference {second with reading := first.reading}).resolved.hasSelectedProvision &&
       !({first.withReference second with reading := second.reading}).resolved.hasSelectedProvision &&
       !(SourceQuery.nativeSentence {first with reading := second.reading}).hasSelectedProvision

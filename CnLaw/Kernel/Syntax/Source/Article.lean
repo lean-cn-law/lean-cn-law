@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Syntax.Source.Query
 import CnLaw.Kernel.Syntax.Tree.Retained
 import CnLaw.Kernel.Syntax.Source.DeclaredGeometry
 import CnLaw.Kernel.Temporal.Edition.Index
@@ -487,7 +488,8 @@ def RetainedSource.nativeSentenceAt? {Edition Value : Type}
 
 def SourceQuery.nativeSentence (query : SourceQuery ReviewTypeBinding Value) : NativeSentenceSource :=
   { tree := query.tree, reading := query.reading, name := query.name, value := (),
-    syntaxOrigins := query.syntaxOrigins, selectedProvision := query.selectedProvision }
+    syntaxOrigins := query.syntaxOrigins, selectedProvision := query.selectedProvision,
+    originCertificate := query.originCertificate }
 
 private def RetainedSource.declaredSelection? {Edition Value : Type} {Component : Type u}
     [DecidableEq Edition] [Hashable Edition] (scope : CnLaw.Edition.QueryScope Edition Time)
@@ -694,7 +696,8 @@ def SourceQuery.fixedNodeIn? (node : SourceQuery Component Value)
     match node.tree.fieldOccurrence? node.name, sentence.tree.fieldOccurrence? node.name with
     | some (original, _), some (selected, _) =>
       if original == selected && node.syntaxOrigins == sentence.syntaxOrigins then
-        some ⟨sentence.tree, sentence.reading, node.name, node.value, node.syntaxOrigins, none, sentence.selectedProvision⟩
+        some ⟨sentence.tree, sentence.reading, node.name, node.value, sentence.syntaxOrigins, none,
+          sentence.selectedProvision, sentence.originCertificate⟩
       else none
     | _, _ => none
   else none

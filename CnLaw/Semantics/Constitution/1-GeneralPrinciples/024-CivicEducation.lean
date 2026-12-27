@@ -631,7 +631,7 @@ open buildCivicCulture in
             {note with controlledSubject := false})} kind
         | _ => label
       RoseTree.node updated children
-    (({src with tree := changed}).instrumentalPathways facts).toOption.isNone &&
-    (({src with tree := unbound}).instrumentalPathways facts).toOption.isNone
+    (({src with originCertificate := none, tree := changed}).instrumentalPathways facts).toOption.isNone &&
+    (({src with originCertificate := none, tree := unbound}).instrumentalPathways facts).toOption.isNone
 
 CNLAW-END-TESTS -/

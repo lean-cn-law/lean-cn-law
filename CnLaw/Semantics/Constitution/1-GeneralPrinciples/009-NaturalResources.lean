@@ -573,9 +573,9 @@ private def forestEvidence (key : CnLaw.Objects.ObjectId) :=
     let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
     if label.cat.dependency == some .appos then node.withDependency .conj else node
   query.tree.components.map (·.text) == changed.components.map (·.text) &&
-    ({query with tree := changed}.evaluate AppositionCase.selected).toOption.isNone &&
+    ({query with originCertificate := none, tree := changed}.evaluate AppositionCase.selected).toOption.isNone &&
     (match changed.nominalFramesFor? ``resourceOwnership.defaultOwnership with
-     | some [fresh] => ({query with tree := changed, value := fresh}.evaluate AppositionCase.selected).toOption.all
+     | some [fresh] => ({query with originCertificate := none, tree := changed, value := fresh}.evaluate AppositionCase.selected).toOption.all
         (fun (results : List InterpretedApposition) => results.isEmpty)
      | _ => true)
 #guard resourceOwnership.termEntries.any (fun entry => entry.spelling == "全民所有" && !entry.declaresTerm)

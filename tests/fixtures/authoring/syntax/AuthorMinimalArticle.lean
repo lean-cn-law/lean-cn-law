@@ -2661,7 +2661,7 @@ open CnLaw.Organization in
   (query.evaluate (⟨.established, scopedPermission.authority, facts⟩ : ScopedAuthorityCase)).toOption.map (·.status) == some .established &&
   (query.evaluate (⟨.established, scopedPermission.member, facts⟩ : ScopedAuthorityCase)).toOption.map (·.status) == some .negated &&
   (query.evaluate (⟨.established, facts⟩ : RuleCase ScopedPredicateEvidence)).toOption.map (·.status) == some .established &&
-  (match ({ query with tree := moved }).evaluate (⟨.established, scopedPermission.authority, facts⟩ : ScopedAuthorityCase) with
+  (match ({ query with originCertificate := none, tree := moved }).evaluate (⟨.established, scopedPermission.authority, facts⟩ : ScopedAuthorityCase) with
    | .error .invalidScope => true
    | _ => false)
 
@@ -2721,7 +2721,7 @@ formalized_article editionRuleFixture retained_from .amended2021 where
       | .terminal category word => .terminal { category with fields := category.fields.erase query.name } word
       | other => other
     (RoseTree.node label children : ClauseTree CnLaw.LegalModel.ReviewTypeBinding)
-  match ({ query with tree := wrong }).evaluate SourceNodeCase.selected with
+  match ({ query with originCertificate := none, tree := wrong }).evaluate SourceNodeCase.selected with
   | .error .missingRoot => true
   | _ => false
 #guard (laterRule.rule.queryAt .enacted2020).isNone
@@ -2739,7 +2739,7 @@ formalized_article editionRuleFixture retained_from .amended2021 where
     let wrong := sentence.tree.fold fun label children =>
       let tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
       if label.cat.conditionInput.isSome then tree.withDependency .obj else tree
-    (laterRule.rule.query.fixedNodeIn? { sentence with tree := wrong }).isNone
+    (laterRule.rule.query.fixedNodeIn? { sentence with originCertificate := none, tree := wrong }).isNone
   | none => false
 
 -- An ordinary syntactic frame is bound by grammatical role, not token order.
@@ -3059,7 +3059,7 @@ formalized_article typedChanging retained_from .enacted2020 where
     (later.evaluate SourceModelCase.selected).toOption.any
       (fun model => model.expected == ([1,2,3] : List Int) &&
         model.reading.source.provision.edition == "2021-01-01") &&
-    (({ early with tree := later.tree }).evaluate SourceModelCase.selected).isOk == false
+    (({ early with originCertificate := none, tree := later.tree }).evaluate SourceModelCase.selected).isOk == false
   | _, _ => false
 
 #guard
@@ -3355,7 +3355,7 @@ formalized_article sharedPredicateFramesFixture retained_from .enacted2020 where
     let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
     if label.cat.objectBinding.any (fun pair => pair.2 == key) then node.withObjectBinding none else node
   [sharedFrames.body, sharedFrames.matter, sharedFrames.help].all fun key =>
-    match ({ sharedFrames.query with tree := makeMissing key }).evaluate SourceStructureCase.predicateFrames with
+    match ({ sharedFrames.query with originCertificate := none, tree := makeMissing key }).evaluate SourceStructureCase.predicateFrames with
     | .error .invalidScope => true
     | _ => false
 

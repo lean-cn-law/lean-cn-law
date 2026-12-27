@@ -1461,6 +1461,17 @@ def relativeConditionGrouping? (line : TSyntax `articleIndentedLine) (marks mode
   if modes.isEmpty || hasAnchor ||
       !(marks.any (fun m => [`acl,`amod].contains m.getId)) ||
       marks.any (fun m => [`conditional,`purpose,`contrast].contains m.getId) then return none
+  -- A local condition anchor still supplies an actual observed operand.
+  -- The default conjunction may have been inserted during normalization.
+  -- Do not reinterpret that conjunction as a relative-predicate-only
+  -- grouping and thereby drop the lexical head's evidence. A closed
+  -- nested rule or an unrelated marked nominal is not sufficient.
+  let children : Array (TSyntax `articleIndentedLine) :=
+    line.raw[6].getArgs.map fun child => ⟨child⟩
+  let explicit ← children.mapM conditionAnchor?
+  if explicit.any Option.isSome ||
+      (children.filter fun child => hasFreeCondition child.raw).size >= 2 then
+    return none
   unless links.isEmpty && operation.size == 1 do
     Macro.throwErrorAt line "relative predicate requires one actual operation"
   let group ← if operation[0]!.getId == `any then `(ConditionGrouping.any) else `(ConditionGrouping.all)

@@ -594,7 +594,7 @@ private def movePurposeTarget (tree : ClauseTree ReviewTypeBinding) : ClauseTree
   let moved := movePurposeTarget input
   (input.components.map (·.text)) == (moved.components.map (·.text)) &&
   moved.syntaxReferenceProblems.isEmpty &&
-  match ({ developProductivity.sharedPurpose.query with tree := moved }).evaluate (⟨some `sharedProductivityPurpose⟩ : SyntaxChoiceCase) with
+  match ({ developProductivity.sharedPurpose.query with originCertificate := none, tree := moved }).evaluate (⟨some `sharedProductivityPurpose⟩ : SyntaxChoiceCase) with
   | .error .invalidCandidateTree => true
   | _ => false
 

@@ -197,7 +197,7 @@ private def assessNative54 (event person : ObjectId) (scope : FactStatus)
   statuses54.all fun status =>
     let facts := nativeFacts54 event54 person54 .established (member54 status) (fun _ _ _ _ _ => .undetermined)
     [safeguardHomeland.positive.query,safeguardHomeland.negative.query].all fun query =>
-      ({query with tree := altered}.evaluate facts).toOption.isNone &&
+      ({query with originCertificate := none, tree := altered}.evaluate facts).toOption.isNone &&
       (query.evaluate facts).toOption.any fun (applies, reports) =>
         applies == status && reports.length == 1 && reports.all (fun (_, contents) => contents.flatten.length == 3)
 

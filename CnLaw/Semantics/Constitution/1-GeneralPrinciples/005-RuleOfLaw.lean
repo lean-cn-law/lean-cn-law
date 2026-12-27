@@ -616,7 +616,7 @@ private def privilegeStatus (scope : Organization.FactStatus)
     let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
     if label.cat.dependency == some .acl then node.withDependency .advmod else node
   changed.components.map (·.text) == query.tree.components.map (·.text) &&
-  (({query with tree := changed}).evaluate
+  (({query with originCertificate := none, tree := changed}).evaluate
     (⟨.established, { classify := fun _ => .established, observe := fun _ => .established }⟩ :
       RuleCase QualifiedPredicateEvidence)).toOption.isNone
 

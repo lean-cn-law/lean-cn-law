@@ -199,10 +199,10 @@ formalized_article fixture retained_from .enactedinitial where
     let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
     if label.cat.fields.contains ``authorize.statute then node.withDependency .amod else node
   query.tree.components.map (·.text) == changed.components.map (·.text) &&
-    ({ query with tree := changed }.evaluate facts).toOption.isNone &&
+    ({ query with originCertificate := none, tree := changed }.evaluate facts).toOption.isNone &&
     (changed.predicateFrameFor? ``authorize.rule).any fun frame =>
       frame.legalProvision?.isNone &&
-      ({ query with tree := changed, value := frame }.evaluate facts).toOption.isNone
+      ({ query with originCertificate := none, tree := changed, value := frame }.evaluate facts).toOption.isNone
 
 end NativeProvisionAction
 

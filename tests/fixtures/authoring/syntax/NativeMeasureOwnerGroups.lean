@@ -43,7 +43,7 @@ formalized_article fixture retained_from .enactedinitial where
     let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
     if label.cat.fields.contains ``same.deputy then node.withDependency .obj else node
   return query.tree.components.map (·.text) == changed.components.map (·.text) &&
-    (match ({ query with tree := changed }).validatedPredicateFrame with
+    (match ({ query with originCertificate := none, tree := changed }).validatedPredicateFrame with
      | .error _ => true
      | .ok frame => (frame.measureComparisonFor? (some (.object same.deputy))).isNone)
 
