@@ -156,6 +156,90 @@ def Tree.sharedAdjunctAttachments (tree : Tree) : List SharedAdjunctAttachment :
     (Tree.localSharedAdjunctAttachments parent).map fun edge =>
       { edge with source := path.toList ++ edge.source, target := path.toList ++ edge.target }
 
+/-- Every locally derived attachment originates at an immediate child. -/
+private theorem sharedEdges_source_length
+    (group : List Nat) (members : List Nat) (modifiers : List (Nat × AdjunctDistribution)) :
+    ∀ edge ∈ sharedEdges group members modifiers, edge.source.length = 1 := by
+  intro edge h
+  unfold sharedEdges at h
+  obtain ⟨⟨source, mode⟩, _, h⟩ := List.mem_flatMap.mp h
+  cases mode
+  · simp only [List.mem_map] at h
+    obtain ⟨target, _, rfl⟩ := h
+    rfl
+  · simp only [List.mem_singleton] at h
+    subst edge
+    rfl
+  · simp only [List.mem_singleton] at h
+    subst edge
+    rfl
+
+theorem Tree.localSharedAdjunctAttachments_source_length (tree : Tree) :
+    ∀ edge ∈ tree.localSharedAdjunctAttachments, edge.source.length = 1 := by
+  unfold Tree.localSharedAdjunctAttachments
+  split
+  · simp
+  · split
+    · exact sharedEdges_source_length _ _ _
+    · rename_i h
+      generalize (List.filter (fun part : Tree × Nat => !attachedPunctuation part.1) tree.children.zipIdx) = children
+      generalize hinit : ([], []) = initial
+      have init : ∀ edge ∈ (initial : List (Tree × Nat) × List SharedAdjunctAttachment).2, edge.source.length = 1 := by
+        rw [← hinit]
+        simp
+      clear hinit
+      induction children generalizing initial with
+      | nil => exact init
+      | cons child children ih =>
+        simp only [List.foldl_cons]
+        apply ih
+        rcases initial with ⟨pending, edges⟩
+        rcases child with ⟨part, i⟩
+        dsimp
+        split
+        · exact init
+        · intro edge he
+          rw [List.mem_append] at he
+          rcases he with he | he
+          · exact init edge he
+          · split at he
+            · exact sharedEdges_source_length _ _ _ edge he
+            · split at he
+              · simp at he
+              · split at he
+                · simp at he
+                · exact sharedEdges_source_length _ _ _ edge he
+
+/-- A one-child source query may skip every descendant without losing or
+duplicating any attachment: local edges are precisely the singleton-source
+part of the complete graph, in the same occurrence order. -/
+theorem Tree.localSharedAdjunctAttachments_eq_filter (tree : Tree) :
+    tree.sharedAdjunctAttachments.filter (fun edge => edge.source.length == 1) =
+      tree.localSharedAdjunctAttachments := by
+  cases tree with
+  | node label children =>
+    simp only [Tree.sharedAdjunctAttachments, RoseTree.positionedSubtrees_node,
+      List.flatMap_cons, GornAddress.toList_one, List.nil_append, List.filter_append]
+    have root : (Tree.localSharedAdjunctAttachments (RoseTree.node label children)).filter
+        (fun edge => edge.source.length == 1) =
+        Tree.localSharedAdjunctAttachments (RoseTree.node label children) := by
+      apply List.filter_eq_self.mpr
+      intro edge h
+      simp [Tree.localSharedAdjunctAttachments_source_length (RoseTree.node label children) edge h]
+    have rest : ((RoseTree.positionedSubtreesList children).flatMap fun (path, parent) =>
+        (Tree.localSharedAdjunctAttachments parent).map fun edge =>
+          { edge with source := path.toList ++ edge.source, target := path.toList ++ edge.target }).filter
+            (fun edge => edge.source.length == 1) = [] := by
+      apply List.filter_eq_nil_iff.mpr
+      intro edge h
+      obtain ⟨⟨path, parent⟩, hp, h⟩ := List.mem_flatMap.mp h
+      obtain ⟨localEdge, hl, rfl⟩ := List.mem_map.mp h
+      obtain ⟨j, q, c, rfl, _, _⟩ := RoseTree.mem_positionedSubtreesList.mp hp
+      have hlen := Tree.localSharedAdjunctAttachments_source_length parent localEdge hl
+      simp [hlen]
+    simp only [rest, List.append_nil]
+    simpa using root
+
 /-- Keep the public list of child indices, delegating traversal to Linglib. -/
 def Tree.atPath? (tree : Tree) (path : List Nat) : Option Tree :=
   tree.subtreeAt ⟨path⟩

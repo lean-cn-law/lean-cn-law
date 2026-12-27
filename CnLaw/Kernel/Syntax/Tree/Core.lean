@@ -48,6 +48,8 @@ actual typed value without relying on a declaration's spelling. -/
 inductive SourceAtomicMeaning where
   | quantifier (value : ScopeQuantifier)
   | quantity (value : CnLaw.Semantics.ComparisonConditions.QuantityCriterion)
+  | quantityMagnitude (value : Nat)
+  | quantityUnit (value : CnLaw.Semantics.ComparisonConditions.Unit)
   | relationalEffect (kind : CnLaw.NKind) (distribution : Option ScopeQuantifier)
   | modality (value : CnLaw.NKind)
   | ascription (value : CnLaw.NormativeAscription)
@@ -331,6 +333,12 @@ instance : SourceAtomicValue ScopeQuantifier where
 
 instance : SourceAtomicValue CnLaw.Semantics.ComparisonConditions.QuantityCriterion where
   meaning := .quantity
+
+instance : SourceAtomicValue Nat where
+  meaning := .quantityMagnitude
+
+instance : SourceAtomicValue CnLaw.Semantics.ComparisonConditions.Unit where
+  meaning := .quantityUnit
 
 instance : SourceAtomicValue RelationalNormEffect where
   meaning effect := .relationalEffect effect.kind effect.distribution

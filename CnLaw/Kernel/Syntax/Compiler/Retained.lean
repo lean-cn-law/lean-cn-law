@@ -433,7 +433,7 @@ def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `ident) (wo
               (inferInstance : ConditionEvidence (Lean.Name → CnLaw.Organization.FactStatus)) $authored).toOption)
         | some (key, kind) => do
           let resolve ← match kind, phrase.operandType with
-            | .nominal, some _ => pure (mkIdent `CnLaw.Syntax.ClauseTree.nominalFramesFor?)
+            | .nominal, some _ => pure (mkIdent `CnLaw.Syntax.ClauseTree.nominalMembersFor?)
             | .nominal, none => pure (mkIdent `CnLaw.Syntax.ClauseTree.nominalFrameFor?)
             | .predicate, _ => pure (mkIdent `CnLaw.Syntax.ClauseTree.predicateFrameFor?)
             | .predicateGroup, _ => pure (mkIdent `CnLaw.Syntax.ClauseTree.predicateFramesFor?)

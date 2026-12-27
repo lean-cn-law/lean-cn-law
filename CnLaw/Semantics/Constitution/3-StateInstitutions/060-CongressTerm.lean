@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Syntax.Query.Quantifiers
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Kernel.Quantitative.VotingThreshold
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
@@ -16,7 +17,7 @@ import CnLaw.Kernel.Temporal.TimePeriod
 
 namespace CnLaw.Semantics.Constitution.CongressTerm
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.LegalModel
 open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
@@ -28,25 +29,22 @@ formalized_article article60
   retained_from .enacted1982
   where
   | S termLength source 60 "1"  -- AI 层级原文：句子｜全国人民代表大会每届任期五年。
-    | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会每届
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜全国人民代表大会每届
       | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
           { explanation := "本条任期及换届所涉的全国人大。" }
-      | DET "每届" =>
+      | DET "每届" .det =>
           model eachTerm : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "每届分别适用。" }
-    | NOUN  -- AI 层级原文：名词短语｜任期五年
+    | NOUN as duration : SourceMeasuredNominal  -- AI 层级原文：名词短语｜任期五年
       | NOUN "任期" export_term tenureTerm =>
           model tenure : ObjectId := ⟨"cn.constitution.art60.tenure"⟩ =>
             { explanation := "通常任期，不预断是否依法延长。" }
-      | NOUN  -- AI 层级原文：名词短语｜五年
-        | NUM "五" => model years : Nat := 5 => { explanation := "通常任期的数量。" }
+      | NOUN .nmod  -- AI 层级原文：名词短语｜五年
+        | NUM "五" .nummod => model years : Nat := 5 => { explanation := "通常任期的数量。" }
         | NOUN "年" =>
             model year : CnLaw.Semantics.ComparisonConditions.Unit := .calendarYear =>
               { explanation := "按公历年计。" }
-      , { formalization := fun node =>
-          model duration :
-            (CnLaw.Objects.ObjectRef × CnLaw.LegalModel.ScopeQuantifier × ObjectId × Nat × CnLaw.Semantics.ComparisonConditions.Unit) :=
-            (termLength.congress, termLength.eachTerm, termLength.tenure, termLength.years, termLength.year) => node }
+
     | PUNCT "。"
   | S ordinary source 60 "2"
     -- AI 层级原文：句子｜全国人民代表大会任期届满的两个月以前，全国人民代表大会常务委员会必须完成下届全国人民代表大会代表的选举。
@@ -271,7 +269,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Con
 import CnLawNational.N.Constitution.S001.Part001
 import CnLawNational.N.Constitution.S001.Part002
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.LegalModel
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.CongressTerm
 private def sentences := article60.reviewProjection.sentences
@@ -304,8 +302,25 @@ private def national60 := i_130.rules ++ i_131.rules
     parts.contains ["推迟选举","，","延长本届全国人民代表大会的任期"] &&
     parts.contains ["在非常情况结束后一年内","，","必须完成下届全国人民代表大会代表的选举","。"] &&
     parts.count ["下届","全国人民代表大会代表"] == 2
-#guard termLength.model.expected.duration ==
-  (.object npcOrgId,.universal,⟨"cn.constitution.art60.tenure"⟩,Congress.ordinaryTermYears,.calendarYear)
+#guard (termLength.syntax.predicateFrameAt? ⟨[]⟩).any fun frame =>
+  frame.predicate == some termLength.tenure &&
+  (frame.quantifiedArguments?).any (fun args => args.length == 1 && args.all
+    (fun a => a.domain.referent == some (.object npcOrgId) && a.quantifier.value == .universal)) &&
+  (frame.nominalHead.bind (·.exactMeasures?)).any (fun ms =>
+    ms.map (fun m => (m.magnitude.value,m.unit.value)) == [(Congress.ordinaryTermYears,.calendarYear)])
+#guard termLength.congress == .object npcOrgId && termLength.eachTerm == .universal &&
+  termLength.model.expected.duration.head.value == some ⟨"cn.constitution.art60.tenure"⟩ &&
+  (termLength.model.expected.duration.measures.map fun m => (m.magnitude.value,m.unit.value)) ==
+    [(Congress.ordinaryTermYears,.calendarYear)] &&
+  (termLength.model.expected.duration.measures.all fun m =>
+    m.magnitude.declaration == ``termLength.years && m.unit.declaration == ``termLength.year)
+#guard
+  let original := termLength.syntax
+  let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``termLength.years then node.withDependency .amod else node
+  original.components.map (·.text) == changed.components.map (·.text) &&
+    (changed.nominalProjectFor? (Value := SourceMeasuredNominal) ``termLength.duration).isNone
 #guard i_130.rules.all fun r =>
   Congress.congressTermQuantityProjection.decode r.what == some [(termLength.years,termLength.year)] &&
     Congress.congressTermOrganProjection.decode r.who == some [npcOrgId]

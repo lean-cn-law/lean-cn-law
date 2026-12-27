@@ -172,7 +172,16 @@ private def ClauseTree.predicateFrameWithHeadAt? (tree : ClauseTree Component) (
   let copulas := origin.children.filter (·.value.cat.dependency == some .cop)
   guard (copulas.length ≤ 1 && copulas.all (fun child =>
     [some (.lex .AUX), some (.lex .VERB)].contains child.value.cat.linguistic))
-  let copular := sentence && !copulas.isEmpty
+  -- A language need not print a copula. A genuine overt subject and
+  -- exactly one unmarked nominal/adjectival predicate license the same
+  -- actual predicate geometry, without inventing a lexical verb.
+  let zeroCopular := sentence && copulas.isEmpty &&
+    (origin.children.filter (fun child => child.value.cat.dependency == some .nsubj)).length == 1 &&
+    (origin.children.filter (fun child => child.value.cat.dependency.isNone &&
+      (child.value.cat.isNominalConstituent || child.value.cat.linguistic == some (.lex .ADJ)))).length == 1 &&
+    !(origin.children.any fun child => child.value.cat.dependency.isNone &&
+      [some (.lex .VERB),some (.lex .ADP)].contains child.value.cat.linguistic)
+  let copular := sentence && (!copulas.isEmpty || zeroCopular)
   let layers := if copular then [(path, origin)] else
     ((ClauseTree.predicateProjectionLayers origin).map fun (localPath, layer) => (path * localPath, layer))
   let some (nodePath, node) := layers.getLast? | none

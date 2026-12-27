@@ -588,8 +588,8 @@ def ClauseTree.nominalWithQualifiers? (node : ClauseTree Component) :
 
 /-- Resolve the actual named constituent, never its copied result
 or an independently supplied matching identifier. -/
-def ClauseTree.nominalFramesFor? (tree : ClauseTree Component) (key : Lean.Name) :
-    Option (List SourceNominalFrame) := do
+def ClauseTree.nominalMembersFor? (tree : ClauseTree Component) (key : Lean.Name) :
+    Option (List SourceNominalMember) := do
   let some (source, part) := tree.fieldOccurrence? key | none
   guard (part.value.cat.isNominalConstituent)
   -- A selected named condition belongs to this root. Ignore only
@@ -597,9 +597,15 @@ def ClauseTree.nominalFramesFor? (tree : ClauseTree Component) (key : Lean.Name)
   let selected := if part.value.cat.conditionInput == some key then
       ClauseTree.annotate (fun category => { category with conditionInput := none }) part
     else part
-  let frames ← selected.nominalFrames
-  guard (!frames.isEmpty)
-  return frames.map (·.rebase source)
+  let members ← selected.nominalMembersWithAttachments
+  guard (!members.isEmpty)
+  return members.map (·.rebase source)
+
+/-- The concrete object view projects the same actual nominal occurrence. -/
+def ClauseTree.nominalFramesFor? (tree : ClauseTree Component) (key : Lean.Name) :
+    Option (List SourceNominalFrame) := do
+  let members ← tree.nominalMembersFor? key
+  members.mapM (·.frame?)
 
 /-- Singular projection of the same constituent and occurrence resolver. -/
 def ClauseTree.nominalFrameFor? (tree : ClauseTree Component) (key : Lean.Name) :
@@ -615,12 +621,12 @@ def ClauseTree.nominalFrame (tree : ClauseTree Component) (key : Lean.Name)
 caller chooses an independent legal interpretation by the result type;
 no positional author tuple or second grammatical resolver is needed. -/
 class NominalProjection (Value : Type) where
-  project : List SourceNominalFrame → Option Value
+  project : List SourceNominalMember → Option Value
 
 instance : NominalProjection SourceNominalFrame where
   project frames := do
-    let [frame] := frames | none
-    return frame
+    let [member] := frames | none
+    member.frame?
 
 /-- Project each actual nominal member, not the spelling or position of its
 fields. Reuse the same scalar interpretation and reject partial projections. -/
@@ -635,7 +641,8 @@ adjectival or compound property have opposite operand roles. Other structures
 do not become properties by default; a bare compound asserts no legal property. -/
 instance : NominalProjection (Objects.PropertyAttribution ObjectId ObjectId) where
   project frames := do
-    let [frame] := frames | none
+    let [member] := frames | none
+    let frame ← member.frame?
     guard (frame.ordinaryAttachments.length == 1 && frame.meanings.isEmpty)
     let [edge] := frame.directQualifications | none
     match edge.role with
@@ -645,7 +652,7 @@ instance : NominalProjection (Objects.PropertyAttribution ObjectId ObjectId) whe
 
 def ClauseTree.nominalProjectFor? (tree : ClauseTree Component) (key : Lean.Name)
     [NominalProjection Value] : Option Value :=
-  (tree.nominalFramesFor? key).bind NominalProjection.project
+  (tree.nominalMembersFor? key).bind NominalProjection.project
 
 def ClauseTree.nominalProject (tree : ClauseTree Component) (key : Lean.Name)
     [NominalProjection Value] (valid : (tree.nominalProjectFor? (Value := Value) key).isSome = true) : Value :=
