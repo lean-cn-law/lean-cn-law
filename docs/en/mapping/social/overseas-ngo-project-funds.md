@@ -8,9 +8,9 @@ A temporary project uses the Chinese partner’s account and spends the funds so
 
 | Article | Test | Theorem |
 | --- | --- | --- |
-| 22(1–2) | The office account must be on file with the registration authority. Temporary projects require the Chinese partner’s account, separate books and dedicated use. | `management_paths` |
+| 22(1–2) | The office account must be on file with the registration authority. Temporary projects require the Chinese partner’s account, separate books and dedicated use. | `management_paths`, `unresolved_management` |
 | 22(3) | The restriction covers domestic project receipts and payments by the NGO, its Chinese partner and individuals. If the route is unknown and only one account qualifies, bypass remains unresolved. | `payment_identity`, `unresolved_account` |
-| 23 | Check both registered business scope and area for the office route. Check the cooperation agreement for temporary activities. | `use_paths` |
+| 23 | Check both registered business scope and area for the office route. Check the cooperation agreement for temporary activities. | `use_paths`, `unresolved_use` |
 | 22–23 | Combine management and use within each route. An unknown route fails only when both alternatives fail. | `project_paths`, `unresolved_project` |
 | 24 | The office must apply China’s unified accounting system and have its financial reports audited by an accounting firm in China. | `accounting_requirements` |
 | 42 | Police may query accounts of entities and individuals connected to the investigation. A query triggers cooperation by relevant financial institutions and financial regulators. | `inquiry_and_cooperation` |

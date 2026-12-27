@@ -287,6 +287,31 @@ theorem management_paths (f : Criterion → FactStatus) :
   simp only [FactStatus.and_established, FactStatus.and_eq_established_iff,
     FactStatus.and_eq_negated_iff, and_self]
 
+/-- 路径未定时，单独管理检查的两个确定结论均须由两条路径一致支持。 -/
+theorem unresolved_management (f : Criterion → FactStatus) :
+    (management.expected .unresolved f = .established ↔
+      f .recordedAccount = .established ∧ f .partnerAccount = .established ∧
+      f .separateBooks = .established ∧ f .dedicated = .established) ∧
+    (management.expected .unresolved f = .negated ↔
+      f .recordedAccount = .negated ∧
+      (f .partnerAccount = .negated ∨ f .separateBooks = .negated ∨
+        f .dedicated = .negated)) := by
+  simp only [management, selectRoute, officeScope, temporaryScope, LegalModel.literal,
+    List.map, FactStatus.all, FactStatus.and_established]
+  cases f .recordedAccount <;> cases f .partnerAccount <;>
+    cases f .separateBooks <;> cases f .dedicated <;> decide
+
+/-- 用途单查亦需两条路径一致；其余组合保留待核。 -/
+theorem unresolved_use (f : Criterion → FactStatus) :
+    (permittedUse.expected .unresolved f = .established ↔
+      f .business = .established ∧ f .area = .established ∧
+      f .agreement = .established) ∧
+    (permittedUse.expected .unresolved f = .negated ↔
+      (f .business = .negated ∨ f .area = .negated) ∧
+      f .agreement = .negated) := by
+  simp only [permittedUse, selectRoute]
+  cases f .business <;> cases f .area <;> cases f .agreement <;> decide
+
 theorem payment_identity (r : Route) (f : Criterion → FactStatus) :
     let account := selectRoute r (f .recordedAccount) (f .partnerAccount)
     bypass.expected r .ngo f = account.not ∧

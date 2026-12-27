@@ -64,5 +64,17 @@
     "article": "44",
     "module": "CnLaw.Semantics.Social.OverseasNGO.ProjectFunds",
     "theorem": "CnLaw.Semantics.Social.OverseasNGO.ProjectFunds.supervision_scope"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "22",
+    "module": "CnLaw.Semantics.Social.OverseasNGO.ProjectFunds",
+    "theorem": "CnLaw.Semantics.Social.OverseasNGO.ProjectFunds.unresolved_management"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "23",
+    "module": "CnLaw.Semantics.Social.OverseasNGO.ProjectFunds",
+    "theorem": "CnLaw.Semantics.Social.OverseasNGO.ProjectFunds.unresolved_use"
   }
 ]
