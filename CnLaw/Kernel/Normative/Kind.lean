@@ -29,4 +29,11 @@ inductive NormativeBasis where
   | sourceRequired
   deriving DecidableEq, Repr, Inhabited
 
+/-- An interpreted consequence follows an established exercise of a legal
+power or permission. Coordination by itself supplies neither this trigger
+nor the legal kind of its consequence. -/
+inductive NormativeTrigger where
+  | authorizedExercise (consequence : NKind)
+  deriving DecidableEq, Repr, Inhabited
+
 end CnLaw

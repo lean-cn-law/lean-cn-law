@@ -257,116 +257,79 @@ formalized_article article13
 
   | S acquirePrivateProperty source 13 "3" retained_from .amended2004
     -- AI 层级原文：句子｜国家为了公共利益的需要，可以依照法律规定对公民的私有财产实行征收或者征用并给予补偿。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "本款授予国家有条件的权力，不由此指定具体执行机关。" }
-    | VERB model acquisitionPrerequisites := acquirePrivateProperty.acquisitionModality
-      -- AI 层级原文：动词短语｜为了公共利益的需要，可以依照法律规定对公民的私有财产实行征收或者征用并给予补偿
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜为了公共利益的需要
-        | ADP "为了", { explanation := "本次措施必须对应这一财产的公共利益需要，不能用另一财产的需要替代。" }
-        | NOUN condition need  -- AI 层级原文：名词短语｜公共利益的需要
-          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜公共利益的
-            | NOUN as publicNeedOf : (PropertyAttribution ObjectId ObjectId)  -- AI 层级原文：名词短语｜公共利益
-              | ADJ "公共" .amod =>
-                  model publicPurpose := acquireLand.publicQualifier =>
-                    { explanation := "此处的目的也必须是公共的，不以执行者自己的利益代替。" }
-              | NOUN "利益" =>
-                  model interest := acquireLand.interestHead =>
-                    { explanation := "复用第十条公共利益，但仍须核对本次措施的具体需要。" }
-              , { formalization := fun node => use_term acquireLand.publicInterestTerm => node }
-            | PART "的" .case, { explanation := "需要指向公共利益，不能借用其他目的。" }
-          | NOUN "需要" =>
-              model need : ObjectId := ⟨"cn.constitution.art13.publicInterestNeed"⟩ =>
-                { explanation := "公共利益的实际需要；并不由某个行动名称证成。" }
-      | PUNCT "，"
-      | AUX "可以" =>
-          model acquisitionModality : NKind := .power =>
-            { explanation := "条件成立才有权力；有权本身不是已行使。" }
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜依照法律规定
-        | ADP "依照", { explanation := "须核对同一财产、同一措施及具体适用规定；不能借用另一措施的依据。" }
-        | NOUN condition basis  -- AI 层级原文：名词短语｜法律规定
-          | NOUN "法律" =>
-              model statute : ObjectId := ⟨"cn.constitution.art13.statuteForAcquisition"⟩ =>
-                { explanation := "须为本次征收或征用适用的法律，不得从土地规则自动转用。" }
-          | NOUN "规定" =>
-              model basis : ObjectId := ⟨"cn.constitution.art13.acquisitionLegalBasis"⟩ =>
-                { explanation := "两种取得方式都须另有法律依据。" }
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对公民的私有财产
-        | ADP "对" =>
-            model directedAt :
-              ((ObjectId → ObjectId → FactStatus) → (ObjectId → ObjectId → ObjectId → FactStatus) →
-                ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :=
-              (fun identity title owner asset citizen privateClass =>
-                (identity owner citizen).and (privatePropertyRight.titleOf title owner asset privateClass)) =>
-              { explanation := "公民身份和私有权属必须指向这一权利人和这一财产。" }
-        | NOUN  -- AI 层级原文：名词短语｜公民的私有财产
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜公民的
-            | NOUN "公民" =>
-                use_term protectListedOwnership.citizenTerm =>
-                  model citizenScope := protectListedOwnership.citizen =>
-                    { explanation := "核对同一财产的权利人是否为公民。" }
-            | PART "的", { explanation := "公民与财产之间的私有权属。", value := .term privatePropertyRight.titleOf }
-          | NOUN  -- AI 层级原文：名词短语｜私有财产
-            | ADJ "私有" =>
-                model privateCharacter := privatePropertyRight.privateCharacter =>
-                  { explanation := "连接本条的私有权属条件，不从公民身份推定所有权。" }
-            | NOUN "财产" =>
-                model property := privatePropertyRight.property =>
-                  { explanation := "复用所指财产概念；本款的适用条件以本款法源证据为准。" }
-      | VERB .root  -- AI 层级原文：动词短语｜实行征收或者征用并给予补偿
-        | VERB "实行" =>
-            model implementation : ObjectId := ⟨"cn.constitution.art13.implementation"⟩ =>
-              { explanation := "补偿依附于已实行的行为，而不是仅有权实行。" }
-        | VERB as acquisitionModes  -- AI 层级原文：动词短语｜征收或者征用
-          | VERB "征收" =>
-              model taking : ObjectId := ⟨"cn.constitution.art13.expropriation"⟩ =>
-                { explanation := "私有财产征收；不从土地征收的个案事实推断。" }
-          | CCONJ "或者" =>
-              model alternatives := FactStatus.or =>
-                { explanation := "征收、征用各自成立即可，不要求同时具备。" }
-          | VERB "征用" .conj =>
-              model requisition : ObjectId := ⟨"cn.constitution.art13.requisition"⟩ =>
-                { explanation := "私有财产征用；与征收分别核证。" }
-        | ADV "并" =>
-            model compensationFollows := FactStatus.and =>
-              { explanation := "补偿职责跟随有权且实际实行的同一种措施；权力本身不使补偿职责成立。" }
-        | VERB as compensationAction  -- AI 层级原文：动词短语｜给予补偿
-          | VERB "给予" =>
-              model grant : ObjectId := ⟨"cn.constitution.art13.grantCompensation"⟩ =>
-                { explanation := "在已实行的一支上产生给予补偿的职责，不表示已支付。" }
-          | NOUN "补偿" .obj =>
-              model compensation : ObjectId := ⟨"cn.constitution.art13.compensation"⟩ =>
-                { explanation := "补偿附随于实际依法实行的那一支，不限于征用。" }
-      , { description := "补偿附随于依法实行征收或征用，不限于后者；权力成立不表示措施已经实施。",
-          formalization := fun node =>
-            model acquisitionFor :=
-              (fun inScope actor classify condition authorized exercised =>
-                RelationClaims.actionConclusions acquirePrivateProperty.acquisitionModes
-                  acquirePrivateProperty.acquisitionPrerequisites.effect NKind.duty acquirePrivateProperty.compensation
-                  acquirePrivateProperty.alternatives acquirePrivateProperty.compensationFollows
-                  (fun action => (acquirePrivateProperty.acquisitionPrerequisites.activeStatus
-                    (if actor == acquirePrivateProperty.state then inScope else .negated,
-                      Observation.read acquirePrivateProperty.need condition,
-                      Observation.read acquirePrivateProperty.basis condition)).and
-                    ((Observation.read acquirePrivateProperty.citizenScope classify).and
-                      ((Observation.read acquirePrivateProperty.property classify).and
-                        (Observation.read action authorized))))
-                  exercised) =>
-            model acquisitionForAsset :=
-              (fun inScope actor owner asset identity hasPrivateTitle purpose legal authorizes exercises =>
-                RelationClaims.actionConclusions acquirePrivateProperty.acquisitionModes
-                  acquirePrivateProperty.acquisitionPrerequisites.effect NKind.duty acquirePrivateProperty.compensation
-                  acquirePrivateProperty.alternatives acquirePrivateProperty.compensationFollows
-                  (fun action => (acquirePrivateProperty.acquisitionPrerequisites.activeStatus
-                    (if actor == acquirePrivateProperty.state then inScope else .negated,
-                      Observation.read (asset, acquirePrivateProperty.publicNeedOf.subject,
-                        acquirePrivateProperty.publicNeedOf.property, acquirePrivateProperty.need) purpose,
-                      Observation.read (asset, action, acquirePrivateProperty.statute,
-                        acquirePrivateProperty.basis) legal)).and
-                    ((acquirePrivateProperty.directedAt identity hasPrivateTitle owner asset
-                      acquirePrivateProperty.citizenScope acquirePrivateProperty.privateCharacter).and
-                      (Observation.read (owner, asset, action) authorizes)))
-                  (fun action => Observation.read
-                    (asset, acquirePrivateProperty.implementation, action) exercises)) => node }
+    | VERB as conduct  -- AI 层级原文：动词短语｜为了公共利益的需要，可以依照法律规定对公民的私有财产实行征收或者征用并给予补偿
+      | VERB as exercise
+        -- AI 层级原文：动词短语｜为了公共利益的需要，可以依照法律规定对公民的私有财产实行征收或者征用并给予补偿
+        | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜为了公共利益的需要
+          | ADP "为了" => model purposeRole : ArgumentStructure.ThetaRole := .goal => { explanation := "本次措施必须对应这一财产的公共利益需要，不能用另一财产的需要替代。" }
+          | NOUN .obl  -- AI 层级原文：名词短语｜公共利益的需要
+            | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜公共利益的
+              | NOUN  -- AI 层级原文：名词短语｜公共利益
+                | ADJ "公共" .amod =>
+                    model publicPurpose := acquireLand.publicQualifier =>
+                      { explanation := "此处的目的也必须是公共的，不以执行者自己的利益代替。" }
+                | NOUN "利益" =>
+                    model interest := acquireLand.interestHead =>
+                      { explanation := "复用第十条公共利益，但仍须核对本次措施的具体需要。" }
+                , { formalization := fun node => use_term acquireLand.publicInterestTerm => node }
+              | PART "的" .case, { explanation := "需要指向公共利益，不能借用其他目的。" }
+            | NOUN "需要" =>
+                model need : ObjectId := ⟨"cn.constitution.art13.publicInterestNeed"⟩ =>
+                  { explanation := "公共利益的实际需要；并不由某个行动名称证成。" }
+        | PUNCT "，"
+        | AUX "可以" .aux =>
+            model acquisitionModality : NKind := .power =>
+              { explanation := "条件成立才有权力；有权本身不是已行使。" }
+        | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜依照法律规定
+          | ADP "依照" => model authorityBasis : NormativeBasis := .sourceRequired => { explanation := "须核对同一财产、同一措施及具体适用规定；不能借用另一措施的依据。" }
+          | NOUN .obl  -- AI 层级原文：名词短语｜法律规定
+            | NOUN "法律" .nmod =>
+                model statute : ObjectId := ⟨"cn.constitution.art13.statuteForAcquisition"⟩ =>
+                  { explanation := "须为本次征收或征用适用的法律，不得从土地规则自动转用。" }
+            | NOUN "规定" =>
+                model basis : ObjectId := ⟨"cn.constitution.art13.acquisitionLegalBasis"⟩ =>
+                  { explanation := "两种取得方式都须另有法律依据。" }
+        | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜对公民的私有财产
+          | ADP "对" => model targetRole : ArgumentStructure.ThetaRole := .theme =>
+              { explanation := "指向该权利人与财产，而非另一财产。" }
+          | NOUN .obl  -- AI 层级原文：名词短语｜公民的私有财产
+            | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜公民的
+              | NOUN "公民" =>
+                  use_term protectListedOwnership.citizenTerm =>
+                    model citizenScope := protectListedOwnership.citizen =>
+                      { explanation := "核对同一财产的权利人是否为公民。" }
+              | PART "的", { explanation := "公民与财产之间的私有权属。" }
+            | NOUN  -- AI 层级原文：名词短语｜私有财产
+              | ADJ "私有" .amod =>
+                  model privateCharacter := privatePropertyRight.privateCharacter =>
+                    { explanation := "连接本条的私有权属条件，不从公民身份推定所有权。" }
+              | NOUN "财产" =>
+                  model property := privatePropertyRight.property =>
+                    { explanation := "复用所指财产概念；本款的适用条件以本款法源证据为准。" }
+        | VERB  -- AI 层级原文：动词短语｜实行征收或者征用
+          | VERB "实行" =>
+              model implementation : ObjectId := ⟨"cn.constitution.art13.implementation"⟩ =>
+                { explanation := "补偿依附于已实行的行为，而不是仅有权实行。" }
+          | VERB .xcomp  -- AI 层级原文：动词短语｜征收或者征用
+            | VERB "征收" =>
+                model taking : ObjectId := ⟨"cn.constitution.art13.expropriation"⟩ =>
+                  { explanation := "私有财产征收；不从土地征收的个案事实推断。" }
+            | CCONJ "或者" .any, { explanation := "征收、征用各自成立即可，不要求同时具备。" }
+            | VERB "征用" .conj =>
+                model requisition : ObjectId := ⟨"cn.constitution.art13.requisition"⟩ =>
+                  { explanation := "私有财产征用；与征收分别核证。" }
+      | CCONJ "并" => model consequenceTrigger : NormativeTrigger := (.authorizedExercise .duty) =>
+          { explanation := "实际依法实行时才产生补偿职责，不以单纯并列或授权推定已经实施。" }
+      | VERB .conj as compensationAction  -- AI 层级原文：动词短语｜给予补偿
+        | VERB "给予" =>
+            model grant : ObjectId := ⟨"cn.constitution.art13.grantCompensation"⟩ =>
+              { explanation := "在已实行的一支上产生给予补偿的职责，不表示已支付。" }
+        | NOUN "补偿" .obj =>
+            model compensation : ObjectId := ⟨"cn.constitution.art13.compensation"⟩ =>
+              { explanation := "补偿附随于实际依法实行的那一支，不限于征用。" }
+
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.PrivateProperty
@@ -436,33 +399,34 @@ example (facts : FactStatus × FactStatus × FactStatus × FactStatus × FactSta
 
 #guard acquirePrivateProperty.property == privatePropertyRight.property
 
-private def prerequisiteQuery (scope : FactStatus) (facts : FactStatus × FactStatus) :=
-  acquirePrivateProperty.syntax.queryRule acquirePrivateProperty.model
-    (clause_field acquirePrivateProperty.model.Shape.acquisitionPrerequisites) scope facts
+private def prerequisiteFacts (scope : FactStatus) (facts : FactStatus × FactStatus) : AuthorizedExerciseCase :=
+  ⟨scope, acquirePrivateProperty.state,
+    (fun role frame => if role == .goal && frame.head == acquirePrivateProperty.need then facts.1
+      else if role == .theme && frame.head == acquirePrivateProperty.property then .established else .undetermined),
+    (fun law provision _ => if law == acquirePrivateProperty.statute && provision == acquirePrivateProperty.basis then facts.2 else .undetermined),
+    fun _ => .established, fun _ _ => .established⟩
 
-#guard (prerequisiteQuery .established (.established, .established)).toOption.any
-  (·.status == .established)
-#guard (prerequisiteQuery .established (.negated, .established)).toOption.any
-  (·.status == .negated)
-#guard (prerequisiteQuery .established (.established, .undetermined)).toOption.any
-  (·.status == .undetermined)
+private def prerequisiteQuery (scope : FactStatus) (facts : FactStatus × FactStatus) : Option AuthorizedExerciseConclusion :=
+  (acquirePrivateProperty.exercise.queryAt .amended2018).bind fun query =>
+    (query.evaluate (prerequisiteFacts scope facts)).toOption
 
--- The same words with the public-need evidence attached to the wrong key
--- cannot satisfy the generated prerequisite.
-#guard
-  let tree := acquirePrivateProperty.syntax
-  let changed : ClauseTree ReviewTypeBinding := tree.fold fun label children =>
-    let move := fun (cat : ClauseCategory ReviewTypeBinding) =>
-      if cat.conditionInput == some `need then { cat with conditionInput := some `basis } else cat
-    match label with
-    | .terminal cat token => RoseTree.node (.terminal (move cat) token) children
-    | .phrase cat kind => RoseTree.node (.phrase (move cat) kind) children
-    | .trace name cat => RoseTree.node (.trace name (move cat)) children
-    | .bind name cat => RoseTree.node (.bind name (move cat)) children
-  changed.components.map (·.text) == tree.components.map (·.text) &&
-    (changed.queryRule acquirePrivateProperty.model
-      (clause_field acquirePrivateProperty.model.Shape.acquisitionPrerequisites)
-      .established ((.established, .established) : FactStatus × FactStatus)).toOption.isNone
+#guard (prerequisiteQuery .established (.established, .established)).any (·.authorized == .established)
+#guard (prerequisiteQuery .established (.negated, .established)).any (·.authorized == .negated)
+#guard (prerequisiteQuery .established (.established, .undetermined)).any (·.authorized == .undetermined)
+
+-- An unchanged quotation cannot substitute an untyped source for its actual
+-- independently interpreted public-purpose qualification.
+#guard (acquirePrivateProperty.exercise.queryAt .amended2018).any fun query =>
+  let changed : ClauseTree ReviewTypeBinding := query.tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``acquirePrivateProperty.purposeRole then
+      node.annotate (fun cat => {cat with payloads := cat.payloads.map (fun binding => {binding with meaning := none})})
+    else node
+  let facts := prerequisiteFacts .established (.established, .established)
+  changed.components.map (·.text) == query.tree.components.map (·.text) &&
+    ({query with tree := changed}.evaluate facts).toOption.isNone &&
+    (changed.predicateFrameFor? ``acquirePrivateProperty.exercise).any (fun frame =>
+      ({query with tree := changed, value := frame}.evaluate facts).toOption.isNone)
 
 #guard protectListedOwnership.termEntries.any (fun e =>
   e.declaresTerm && e.spelling == "公民" && e.source.provision.edition == "1982-12-04")
@@ -509,8 +473,50 @@ private def removeRightsMarker (tree : ClauseTree ReviewTypeBinding) : ClauseTre
     !(altered.predicateFrameFor? ``acquirePrivateProperty.compensationAction).any
       (fun frame => frame.membersAt? .obj == some [acquirePrivateProperty.compensation])
 
+private def conclusion13 (facts : AuthorizedExerciseCase) :
+    Option ((NKind × FactStatus) × (NKind × ObjectId × FactStatus)) := do
+  let some query := acquirePrivateProperty.conduct.queryAt .amended2018 | none
+  let some (result : TriggeredConsequenceConclusion) := (query.evaluate facts).toOption | none
+  guard (result.predicate == acquirePrivateProperty.grant)
+  return ((result.exercise.kind, result.exercise.authorized), (result.kind, result.target, result.due))
+
+/-- Only case data is supplied to the native query, never a source operand.
+The original observations independently check the actual roles. -/
+private def acquisitionForCase (scope : FactStatus) (actor : ObjectId)
+    (classify condition allows exercised : ObjectId → FactStatus) :=
+  conclusion13 ⟨scope, actor,
+    (fun role frame => match role with
+      | .goal => condition frame.head
+      | .theme => (match frame.modifierAt? .nmod with
+        | some owner => (classify owner.value).and (classify frame.head)
+        | none => .undetermined)
+      | _ => .undetermined),
+    (fun _ basis _ => condition basis), allows,
+    (fun _ mode => exercised mode)⟩
+
+private def acquisitionForAssetCase (scope : FactStatus) (actor owner asset : ObjectId)
+    (identity : ObjectId → ObjectId → FactStatus)
+    (hasTitle : ObjectId → ObjectId → ObjectId → FactStatus)
+    (purpose legal : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
+    (authorizes exercises : ObjectId → ObjectId → ObjectId → FactStatus) :=
+  conclusion13 ⟨scope, actor,
+    (fun role frame => match role with
+      | .goal => match frame.modifierAt? .nmod with
+        | none => .undetermined
+        | some reason =>
+          match frame.qualifications.filter (fun edge => edge.governed.source == reason.source && edge.role == .amod) with
+          | [qualifier] => purpose asset reason.value qualifier.modifier.value frame.head
+          | _ => .undetermined
+      | .theme => match frame.modifierAt? .nmod, frame.modifierAt? .amod with
+        | some citizen, some kind => (identity owner citizen.value).and (hasTitle owner asset kind.value)
+        | _, _ => .undetermined
+      | _ => .undetermined),
+    (fun law provision action => legal asset action law provision),
+    (fun action => authorizes owner asset action),
+    (fun implementation action => exercises asset implementation action)⟩
+
 private def acquisitions (authorized exercised : ObjectId → FactStatus) :=
-  acquirePrivateProperty.acquisitionFor .established acquirePrivateProperty.state
+  acquisitionForCase .established acquirePrivateProperty.state
     (fun key => if key == protectListedOwnership.citizen || key == privatePropertyRight.property
       then .established else .negated)
     (fun key => if key == acquirePrivateProperty.need || key == acquirePrivateProperty.basis
@@ -521,15 +527,15 @@ private def only (target : ObjectId) (key : ObjectId) : FactStatus :=
   if key == target then .established else .negated
 
 #guard acquisitions (only acquirePrivateProperty.taking) (only acquirePrivateProperty.taking)
-  == ((.power, .established), (.duty, acquirePrivateProperty.compensation, .established))
+  == some ((.power, .established), (.duty, acquirePrivateProperty.compensation, .established))
 #guard acquisitions (only acquirePrivateProperty.requisition) (only acquirePrivateProperty.requisition)
-  == ((.power, .established), (.duty, acquirePrivateProperty.compensation, .established))
+  == some ((.power, .established), (.duty, acquirePrivateProperty.compensation, .established))
 -- An established exercise of the other, unproven action is not evidence that
 -- this action was ever exercised. It cannot trigger its compensation duty.
 #guard acquisitions (only acquirePrivateProperty.taking) (only acquirePrivateProperty.requisition)
-  == ((.power, .established), (.duty, acquirePrivateProperty.compensation, .negated))
+  == some ((.power, .established), (.duty, acquirePrivateProperty.compensation, .negated))
 #guard acquisitions (only acquirePrivateProperty.requisition) (fun _ => .undetermined)
-  == ((.power, .established), (.duty, acquirePrivateProperty.compensation, .undetermined))
+  == some ((.power, .established), (.duty, acquirePrivateProperty.compensation, .undetermined))
 
 private def childrenHave (row : SentenceProjection) (whole : String) (parts : List String) : Bool :=
   row.tree.subtrees.any (fun node => String.join (Tree.tokens node) == whole &&
@@ -542,7 +548,9 @@ private def childrenHave (row : SentenceProjection) (whole : String) (parts : Li
     childrenHave row "私有财产的继承权" ["私有财产的", "继承权"]
 
 #guard (sentences.filter (·.legacyDeclarationKey == `acquirePrivateProperty)).all fun row =>
-  childrenHave row "实行征收或者征用并给予补偿" ["实行", "征收或者征用", "并", "给予补偿"]
+  childrenHave row "为了公共利益的需要，可以依照法律规定对公民的私有财产实行征收或者征用并给予补偿"
+    ["为了公共利益的需要，可以依照法律规定对公民的私有财产实行征收或者征用", "并", "给予补偿"] &&
+  childrenHave row "实行征收或者征用" ["实行", "征收或者征用"]
 
 #guard privatePropertyRight.termEntries.any (fun e =>
   !e.declaresTerm && e.spelling == "公民" &&
@@ -579,7 +587,7 @@ private def modernProtection (owned : ObjectId) (valid : FactStatus) :=
 
 open acquirePrivateProperty in
 private def modernAcquisition (lawfulAction exercisedAction exercisedAsset : ObjectId) :=
-  acquisitionForAsset .established state olderOwner olderHome
+  acquisitionForAssetCase .established state olderOwner olderHome
     (fun owner id => if owner == olderOwner && id == citizenScope then .established else .negated)
     (fun owner asset cls => if owner == olderOwner && asset == olderHome && cls == privateCharacter
       then .established else .negated)
@@ -592,14 +600,14 @@ private def modernAcquisition (lawfulAction exercisedAction exercisedAsset : Obj
       then .established else .negated)
 
 #guard modernAcquisition acquirePrivateProperty.taking acquirePrivateProperty.taking olderHome
-  == ((.power, .established), (.duty, acquirePrivateProperty.compensation, .established))
+  == some ((.power, .established), (.duty, acquirePrivateProperty.compensation, .established))
 #guard modernAcquisition acquirePrivateProperty.taking acquirePrivateProperty.requisition olderHome
-  == ((.power, .established), (.duty, acquirePrivateProperty.compensation, .negated))
+  == some ((.power, .established), (.duty, acquirePrivateProperty.compensation, .negated))
 #guard modernAcquisition acquirePrivateProperty.taking acquirePrivateProperty.taking otherHome
-  == ((.power, .established), (.duty, acquirePrivateProperty.compensation, .negated))
+  == some ((.power, .established), (.duty, acquirePrivateProperty.compensation, .negated))
 open acquirePrivateProperty in
 private def assetSourceCheck (titleAsset purposeAsset basisAsset : ObjectId) :=
-  acquisitionForAsset .established state olderOwner olderHome
+  acquisitionForAssetCase .established state olderOwner olderHome
     (fun owner kind => if owner == olderOwner && kind == citizenScope then .established else .negated)
     (fun owner asset kind => if owner == olderOwner && asset == titleAsset && kind == privateCharacter
       then .established else .negated)
@@ -611,10 +619,10 @@ private def assetSourceCheck (titleAsset purposeAsset basisAsset : ObjectId) :=
     (fun _ _ _ => .established)
     (fun _ _ _ => .established)
 
-#guard (assetSourceCheck olderHome olderHome olderHome).1 == (.power, .established)
-#guard (assetSourceCheck otherHome olderHome olderHome).1 == (.power, .negated)
-#guard (assetSourceCheck olderHome otherHome olderHome).1 == (.power, .negated)
-#guard (assetSourceCheck olderHome olderHome otherHome).1 == (.power, .negated)
+#guard (assetSourceCheck olderHome olderHome olderHome).map Prod.fst == some (.power, .established)
+#guard (assetSourceCheck otherHome olderHome olderHome).map Prod.fst == some (.power, .negated)
+#guard (assetSourceCheck olderHome otherHome olderHome).map Prod.fst == some (.power, .negated)
+#guard (assetSourceCheck olderHome olderHome otherHome).map Prod.fst == some (.power, .negated)
 
 private def editions13 := [Edition.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018]
 private def revised13 (e : Edition) := [Edition.amended2004, .amended2018].contains e
@@ -625,7 +633,7 @@ private def states13 := [FactStatus.established, .negated, .undetermined]
 #guard states13.all fun need => states13.all fun basis =>
   states13.all fun take => states13.all fun request =>
   states13.all fun executeTake => states13.all fun executeRequest =>
-    let q := acquirePrivateProperty.acquisitionFor .established acquirePrivateProperty.state
+    let q := acquisitionForCase .established acquirePrivateProperty.state
       (fun _ => .established)
       (fun key => if key == acquirePrivateProperty.need then need
         else if key == acquirePrivateProperty.basis then basis else .undetermined)
@@ -635,7 +643,7 @@ private def states13 := [FactStatus.established, .negated, .undetermined]
         else if action == acquirePrivateProperty.requisition then executeRequest else .undetermined)
     let takeAllowed := (need.and basis).and take
     let requestAllowed := (need.and basis).and request
-    q == ((.power, takeAllowed.or requestAllowed), (.duty, acquirePrivateProperty.compensation,
+    q == some ((.power, takeAllowed.or requestAllowed), (.duty, acquirePrivateProperty.compensation,
       (takeAllowed.and executeTake).or (requestAllowed.and executeRequest)))
 
 
@@ -698,7 +706,7 @@ open acquirePrivateProperty in
   [taking, requisition].all fun done =>
     states13.all fun evidence =>
       let result := acquisitions (only act) (fun key => if key == done then evidence else .negated)
-      result == ((.power, .established), (.duty, compensation, if act == done then evidence else .negated))
+      result == some ((.power, .established), (.duty, compensation, if act == done then evidence else .negated))
 
 open acquirePrivateProperty in
 #guard [olderOwner, otherHome].all fun authorizedOwner =>
@@ -706,7 +714,7 @@ open acquirePrivateProperty in
     [taking, requisition].all fun authorizedAct =>
       [taking, requisition].all fun actualAct =>
         states13.all fun proof =>
-          let result := acquisitionForAsset .established state olderOwner olderHome
+          let result := acquisitionForAssetCase .established state olderOwner olderHome
             (fun _ _ => .established) (fun _ _ _ => .established) (fun _ _ _ _ => .established)
             (fun _ _ _ _ => .established)
             (fun owner asset act => if owner == authorizedOwner && asset == authorizedAsset && act == authorizedAct
@@ -714,7 +722,7 @@ open acquirePrivateProperty in
             (fun asset scope act => if asset == olderHome && scope == implementation && act == actualAct
               then .established else .negated)
           let power := if authorizedOwner == olderOwner && authorizedAsset == olderHome then proof else .negated
-          result == ((.power, power), (.duty, compensation, if authorizedAct == actualAct then power else .negated))
+          result == some ((.power, power), (.duty, compensation, if authorizedAct == actualAct then power else .negated))
 
 -- 分别固定权利词、连词、修饰及同一主体下的位置，保留字面而移除并列也必须失败。
 private def attached13 (row : SentenceProjection) (whole : String) (parts : List String)
@@ -782,4 +790,37 @@ open CnLaw.Syntax in
       answer.pending == [`house] && answer.candidate.expected == .duty &&
       (answer.conditions? protectListedOwnership.model protectListedOwnership.syntax).isSome)
 
+
+private def establishedExercise13 : AuthorizedExerciseCase :=
+  ⟨.established, acquirePrivateProperty.state, fun _ _ => .established,
+    fun _ _ _ => .established, fun _ => .established, fun _ _ => .established⟩
+
+#guard [Edition.amended2004, .amended2018].all fun edition =>
+  (acquirePrivateProperty.conduct.queryAt edition).any fun query =>
+    (query.evaluate establishedExercise13).toOption.any fun result =>
+      result.exercise.kind == .power && result.exercise.authorized == .established &&
+      result.kind == .duty && result.predicate == acquirePrivateProperty.grant &&
+      result.target == acquirePrivateProperty.compensation && result.due == .established
+#guard (acquirePrivateProperty.conduct.queryAt .amended1999).isNone
+
+-- Identical source words are insufficient: a malformed consequence must not
+-- invalidate independently established authorization or supply a duty.
+#guard (acquirePrivateProperty.conduct.queryAt .amended2018).any fun query =>
+  (acquirePrivateProperty.exercise.queryAt .amended2018).any fun power =>
+    let malformed : ClauseTree ReviewTypeBinding := query.tree.fold fun label children =>
+      let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+      if label.cat.fields.contains ``acquirePrivateProperty.compensation then node.withDependency .iobj else node
+    let missingTrigger : ClauseTree ReviewTypeBinding := query.tree.fold fun label children =>
+      let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+      if label.cat.fields.contains ``acquirePrivateProperty.consequenceTrigger then
+        node.annotate (fun cat => {cat with payloads := cat.payloads.map (fun binding => {binding with meaning := none})})
+      else node
+    [malformed, missingTrigger].all fun tree =>
+      query.tree.components.map (·.text) == tree.components.map (·.text) &&
+      ({query with tree := tree}.evaluate establishedExercise13).toOption.isNone &&
+      (match tree.predicateFramesFor? ``acquirePrivateProperty.conduct with
+       | none => true
+       | some frames => ({query with tree := tree, value := frames}.evaluate establishedExercise13).toOption.isNone) &&
+      ({power with tree := tree}.evaluate establishedExercise13).toOption.any
+        (fun (result : AuthorizedExerciseConclusion) => result.authorized == FactStatus.established)
 CNLAW-END-TESTS -/

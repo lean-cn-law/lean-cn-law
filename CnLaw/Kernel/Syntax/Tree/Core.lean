@@ -48,6 +48,7 @@ inductive SourceAtomicMeaning where
   | modality (value : CnLaw.NKind)
   | ascription (value : CnLaw.NormativeAscription)
   | legalBasis (value : CnLaw.NormativeBasis)
+  | normativeTrigger (value : CnLaw.NormativeTrigger)
   -- The lexical predication determines its understood participant role;
   -- a grammatical subject is not automatically the agent.
   | participantRole (value : ArgumentStructure.ThetaRole)
@@ -312,6 +313,9 @@ instance : SourceAtomicValue CnLaw.NormativeAscription where
 
 instance : SourceAtomicValue CnLaw.NormativeBasis where
   meaning := .legalBasis
+
+instance : SourceAtomicValue CnLaw.NormativeTrigger where
+  meaning := .normativeTrigger
 
 instance : SourceAtomicValue ArgumentStructure.ThetaRole where
   meaning := .participantRole

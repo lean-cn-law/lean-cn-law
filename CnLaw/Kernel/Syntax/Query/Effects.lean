@@ -605,21 +605,145 @@ abbrev performance (rule : RulePair.Rule Facts (NKind × List ObjectId × Qualif
 
 /-- Evaluate alternatives separately before aggregating their effects. The
 observation of one action cannot establish performance of another. -/
+def actionStatuses (actions : List Action)
+    (combine onExercise : FactStatus → FactStatus → FactStatus)
+    (applies performed : Action → FactStatus) : FactStatus × FactStatus :=
+  let observe := fun action =>
+    let allowed := applies action
+    (allowed, onExercise allowed (performed action))
+  match actions.map observe with
+  | [] => (FactStatus.negated, FactStatus.negated)
+  | first :: rest =>
+    rest.foldl (fun summary (allowed, due) =>
+      (combine summary.1 allowed, combine summary.2 due)) first
+
 def actionConclusions (actions : List Action) (authorization : Authorization)
     (consequence : Consequence) (target : Target)
     (combine onExercise : FactStatus → FactStatus → FactStatus)
     (applies performed : Action → FactStatus) :
     (Authorization × FactStatus) × (Consequence × Target × FactStatus) :=
-  let observe := fun action =>
-    let allowed := applies action
-    (allowed, onExercise allowed (performed action))
-  let (authorized, triggered) := match (actions.map observe) with
-    | [] => (FactStatus.negated, FactStatus.negated)
-    | first :: rest =>
-      rest.foldl (fun summary (allowed, due) =>
-        (combine summary.1 allowed, combine summary.2 due)) first
-  ((authorization, authorized), (consequence, target, triggered))
+  let (allowed, triggered) := actionStatuses actions combine onExercise applies performed
+  ((authorization, allowed), (consequence, target, triggered))
 
 end RelationClaims
+
+/-- A case supplies observations for the actual parties, qualifications,
+legal provision and individual action. It cannot replace any source operand.
+The implementation event is distinct from the selected action. -/
+structure AuthorizedExerciseCase where
+  scope : FactStatus
+  actor : ObjectId
+  qualify : ArgumentStructure.ThetaRole → SourceNominalFrame → FactStatus
+  authority : ObjectId → ObjectId → ObjectId → FactStatus
+  allows : ObjectId → FactStatus
+  performed : ObjectId → ObjectId → FactStatus
+
+structure AuthorizedExerciseConclusion where
+  kind : CnLaw.NKind
+  authorized : FactStatus
+  exercised : FactStatus
+  deriving BEq
+
+/-- The actual typed oblique argument, rather than an author-supplied pair,
+provides the qualification. Ambiguous or unmarked obliques must not silently
+vanish from the authorization. -/
+private def SourcePredicateFrame.exerciseQualifications? (frame : SourcePredicateFrame) :
+    Option (List (ArgumentStructure.ThetaRole × SourceNominalFrame)) := do
+  let mut qualifications := []
+  for argument in frame.arguments do
+    if argument.role == .obl then
+      let some (_, some adposition) := argument.adposition | none
+      match adposition.meaning with
+      | some (.legalBasis .sourceRequired) => pure ()
+      | some (.participantRole role) =>
+        let .nominal [member] := argument.value | none
+        let [nominal] := argument.nominalFrames | none
+        guard (nominal.headBinding.source == member.source && some nominal.head == member.value)
+        qualifications := qualifications ++ [(role, nominal)]
+      | _ => none
+    else guard ([.nsubj, .aux, .xcomp].contains argument.role)
+  return qualifications
+
+/-- Resolve the controlled actions and their actual coordination once;
+legal power is not evidence that any action was performed. -/
+private def ClauseTree.evaluateAuthorizedExercise? (tree : ClauseTree Component)
+    (frame : SourcePredicateFrame) (facts : AuthorizedExerciseCase) :
+    Option AuthorizedExerciseConclusion := do
+  let kind ← frame.modality?
+  guard ([CnLaw.NKind.permission, .power].contains kind)
+  let actor ← frame.subjectBinding?.bind (·.value)
+  let implementation ← frame.predicate
+  let (law, provision) ← frame.legalProvision?
+  let qualifications ← frame.exerciseQualifications?
+  let path ← frame.clauseAt? .xcomp
+  let some (node : ClauseTree Component) := tree.subtreeAt path | none
+  let group ← node.value.cat.conditionGrouping
+  let combine ← match group with
+    | .any => some FactStatus.or
+    | .all => some FactStatus.and
+    | _ => none
+  let modes ← tree.predicateFramesAt? path
+  let actions ← modes.mapM (·.predicate)
+  guard (!actions.isEmpty && actions.eraseDups.length == actions.length)
+  guard (modes.all (fun mode => mode.arguments.all (fun arg => arg.role == .nsubj)))
+  let scope := Observation.partyScope facts.scope actor facts.actor
+  let shared := scope.and (FactStatus.all (qualifications.map fun (role, nominal) => facts.qualify role nominal))
+  let (authorized, exercised) := RelationClaims.actionStatuses actions combine FactStatus.and
+    (fun action => (shared.and (facts.authority law provision action)).and (facts.allows action))
+    (facts.performed implementation)
+  return ⟨kind, authorized, exercised⟩
+
+/-- The authorization may be queried without relying on the interpretation
+or well-formedness of a separate following legal consequence. -/
+instance : SourceQueryEvaluation SourcePredicateFrame AuthorizedExerciseCase
+    (Except ConditionError AuthorizedExerciseConclusion) where
+  localOccurrence := true
+  evaluate query facts := do
+    unless query.tree.matchesReading query.reading do throw .invalidScope
+    let some frame := query.tree.predicateFrameFor? (sourceNode query.name) | throw .invalidScope
+    unless frame == query.value do throw .invalidScope
+    let some result := query.tree.evaluateAuthorizedExercise? frame facts | throw .invalidScope
+    return result
+
+structure TriggeredConsequenceConclusion where
+  exercise : AuthorizedExerciseConclusion
+  kind : CnLaw.NKind
+  predicate : ObjectId
+  target : ObjectId
+  due : FactStatus
+  deriving BEq
+
+/-- A legal consequence must be independently interpreted at the actual
+coordinator between the two peer occurrences. A marker elsewhere in the
+sentence, a bare conjunction or a second unrelated predicate is not a trigger. -/
+private def ClauseTree.exerciseTrigger? (tree : ClauseTree Component)
+    (prior next : SourcePredicateFrame) : Option CnLaw.NKind := do
+  let parent := prior.source.take (prior.source.depth - 1)
+  guard (parent == next.source.take (next.source.depth - 1))
+  let left ← prior.source.toList.getLast?
+  let right ← next.source.toList.getLast?
+  guard (left < right)
+  let some (node : ClauseTree Component) := tree.subtreeAt parent | none
+  let [marker] := node.children.zipIdx.filterMap (fun (child, index) => do
+    guard (left < index && index < right && child.children.isEmpty &&
+      child.value.cat.linguistic == some (.lex .CCONJ))
+    let binding ← sourceBindingOf (parent * ⟨[index]⟩) child.value
+    let some (.normativeTrigger (.authorizedExercise kind)) := binding.meaning | none
+    return kind) | none
+  return marker
+
+instance : SourceQueryEvaluation (List SourcePredicateFrame) AuthorizedExerciseCase
+    (Except ConditionError TriggeredConsequenceConclusion) where
+  localOccurrence := true
+  evaluate query facts := do
+    unless query.tree.matchesReading query.reading do throw .invalidScope
+    let some frames := query.tree.predicateFramesFor? (sourceNode query.name) | throw .invalidScope
+    unless frames == query.value do throw .invalidScope
+    let [prior, next] := frames | throw .invalidScope
+    let some kind := query.tree.exerciseTrigger? prior next | throw .invalidScope
+    let some predicate := next.predicate | throw .invalidScope
+    let some [target] := next.membersAt? .obj | throw .invalidScope
+    let some result := query.tree.evaluateAuthorizedExercise? prior facts | throw .invalidScope
+    return ⟨result, kind, predicate, target, result.exercised⟩
 
 end CnLaw.Syntax

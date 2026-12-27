@@ -34,6 +34,16 @@
   },
   "standalone": [
     {
+      "file": "tests/fixtures/authoring/syntax/NativeNominalPredications.lean",
+      "tag": "native-predicate-structure",
+      "replay": false
+    },
+    {
+      "file": "tests/fixtures/authoring/syntax/NativeExerciseConsequence.lean",
+      "tag": "native-exercise-consequence",
+      "replay": false
+    },
+    {
       "file": "tests/semantics/RelicEvidence.lean",
       "tag": "relic-evidence",
       "replay": false
