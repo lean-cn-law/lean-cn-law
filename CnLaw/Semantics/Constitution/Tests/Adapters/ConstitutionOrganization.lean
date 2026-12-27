@@ -57,19 +57,29 @@ private def accountable (sentence : SentenceProjection) (subject : Tree) : Bool 
 /- Leadership constrains the exercise of local initiative and enthusiasm.
 The division itself is governed by a principle, not an individual permission. -/
 open centralLocalDivision in
-private def divisionRoles : Bool :=
-  allocationRule.participants true == .inl (id3 "divisionOfFunctionsAndPowers") &&
-  allocationRule.participants false == .inr (id3 "centralLocalDivisionPrinciple") &&
-  allocationRule.property == id3 "governedByPrinciple" &&
+private def divisionRoles (fields : centralLocalDivision.model.Shape) : Bool :=
+  fields.allocationRule.predicate == some (id3 "governedByPrinciple") &&
+  fields.allocationRule.membersAt? .nsubj == some [id3 "divisionOfFunctionsAndPowers"] &&
+  fields.allocationRule.membersAt? .obj == some [id3 "centralLocalDivisionPrinciple"] &&
   centralLocalOrgans == id3 "centralAndLocalStateOrgans" &&
   competence == id3 "institutionalCompetence" && organsInDivision == democraticCentralism.organs &&
-  leadership.subject == centralTier && centralTier == id3 "centralTier" &&
-  localQualities.subject == localTier && localTier == powerOrgans.localLevel &&
-  leadership.subject != localQualities.subject &&
-  leadershipScope.subject == localExercise && localExercise == id3 "givePlayToLocalInitiative" &&
-  leadershipScope.property == leadership.property && leadership.property == id3 "centralUnifiedLeadership" &&
-  exerciseExtent.subject == localExercise && exerciseExtent.property == id3 "fullExercise" &&
-  localQualities.previous == id3 "localInitiative" && localQualities.next == id3 "localEnthusiasm"
+  fields.leadership.head == id3 "centralUnifiedLeadership" &&
+  (fields.leadership.modifierAt? .nmod).any (fun binding => binding.value == centralTier) &&
+  centralTier == id3 "centralTier" && localTier == powerOrgans.localLevel &&
+  centralTier != localTier &&
+  fields.leadershipScope.predicate == some (id3 "givePlayToLocalInitiative") &&
+  (fields.leadershipScope.singleBindingAt? .obl).any (fun binding =>
+    binding.value == some fields.leadership.head) &&
+  (fields.leadershipScope.argumentAt? .obl).any (fun binding =>
+    binding.adposition.isSome && binding.nominalFrames == [fields.leadership]) &&
+  (fields.leadershipScope.singleBindingAt? .advmod).any
+    (fun binding => binding.value == some (id3 "fullExercise")) &&
+  fields.leadershipScope.membersAt? .obj == some [id3 "localInitiative", id3 "localEnthusiasm"] &&
+  fields.localQualities.map (·.head) == [id3 "localInitiative", id3 "localEnthusiasm"] &&
+  fields.localQualities.all (fun frame =>
+    (frame.modifierAt? .nmod).any (fun binding => binding.value == localTier)) &&
+  fields.allocationRule == allocationRule && fields.leadershipScope == leadershipScope &&
+  fields.leadership == leadership && fields.localQualities == localQualities
 
 inductive Fields where
   | syntax
@@ -88,7 +98,7 @@ def project (fields : Fields) (name : Lean.Name) (sentence : SentenceProjection)
   let kind := effect.kind
   let quote := source.quotation
   if name == `CnLaw.Semantics.Constitution.GeneralPrinciple.centralLocalDivision then
-    guard (effect.distribution.isNone && divisionRoles)
+    guard (effect.distribution.isNone && divisionRoles centralLocalDivision.model.expected)
     let [topic, comma, predicate, stop] := sentence.tree.children | none
     guard (Tree.tokens comma == ["，"] && Tree.tokens stop == ["。"])
     let [modifier, division] := topic.children | none
@@ -251,20 +261,8 @@ def duties : Aspect accountability ObjectId where
 
 def division : Aspect fourth ObjectId where
   select fields :=
-    let rule := centralLocalDivision.allocationRule
-    let leadership := centralLocalDivision.leadership
-    let localPair := centralLocalDivision.localQualities
-    let scope := centralLocalDivision.leadershipScope
-    if divisionRoles && centralLocalDivision.normEffect.kind == .purpose &&
-        rule.participants true == .inl fields.division &&
-        rule.participants false == .inr fields.divisionPrinciple &&
-        rule.property == centralLocalDivision.compliance &&
-        leadership.subject == centralLocalDivision.centralTier &&
-        leadership.property == fields.centralLeadership &&
-        scope.subject == fields.localExercise && scope.property == leadership.property &&
-        localPair.subject == centralLocalDivision.localTier &&
-        localPair.previous == fields.localInitiative && localPair.next == fields.localEnthusiasm then
-      [leadership.property, localPair.previous, localPair.next]
+    if divisionRoles fields && centralLocalDivision.normEffect.kind == .purpose then
+      fields.leadership.head :: fields.localQualities.map (·.head)
     else []
   mapping :=
     { entries := [(String.join (centralLocalDivision.components.dropLast.map (·.text)),

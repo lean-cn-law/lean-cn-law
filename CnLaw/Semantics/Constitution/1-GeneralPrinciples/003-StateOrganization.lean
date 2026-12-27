@@ -14,7 +14,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSoverei
 
 namespace CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLaw CnLaw.Organization
-open CnLaw.Syntax (ClauseTree NodeProjection)
+open CnLaw.Syntax (ClauseTree NodeProjection SourceNominalFrame)
 open CnLaw.Interpretation (Candidate)
 open CnLaw.Semantics.Shared.LegalIdentityRelations
 
@@ -241,7 +241,7 @@ formalized_article article3
 
   | S centralLocalDivision source 3 "4"
     -- AI 层级原文：句子｜中央和地方的国家机构职权的划分，遵循在中央的统一领导下，充分发挥地方的主动性、积极性的原则。
-    | NOUN  -- AI 层级原文：名词短语｜中央和地方的国家机构职权的划分
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜中央和地方的国家机构职权的划分
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中央和地方的国家机构职权的
         | NOUN  -- AI 层级原文：名词短语｜中央和地方的国家机构职权
           | NOUN  -- AI 层级原文：名词短语｜中央和地方的国家机构
@@ -274,14 +274,14 @@ formalized_article article3
       , { description := "本句被规范的对象是中央和地方国家机构的职权划分。",
           syntaxRef := some `divisionTopic }
     | PUNCT "，"
-    | VERB  -- AI 层级原文：动词短语｜遵循在中央的统一领导下，充分发挥地方的主动性、积极性的原则
+    | VERB as allocationRule  -- AI 层级原文：动词短语｜遵循在中央的统一领导下，充分发挥地方的主动性、积极性的原则
       | VERB "遵循" =>
           model compliance : ObjectId := ⟨"cn.constitution.art3.governedByPrinciple"⟩ =>
             { explanation := "连接职权划分及其遵循的原则，不是具体职权的授予。" }
-      | NOUN  -- AI 层级原文：名词短语｜在中央的统一领导下，充分发挥地方的主动性、积极性的原则
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜在中央的统一领导下，充分发挥地方的主动性、积极性的
-          | VERB  -- AI 层级原文：动词短语｜在中央的统一领导下，充分发挥地方的主动性、积极性
-            | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在中央的统一领导下
+      | NOUN .obj  -- AI 层级原文：名词短语｜在中央的统一领导下，充分发挥地方的主动性、积极性的原则
+        | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜在中央的统一领导下，充分发挥地方的主动性、积极性的
+          | VERB as leadershipScope  -- AI 层级原文：动词短语｜在中央的统一领导下，充分发挥地方的主动性、积极性
+            | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜在中央的统一领导下
               , { description := "默认直接限定「充分发挥」；不是独立的授权依据。"
                   syntaxCandidates := [{
                     key := some `divisionBackground
@@ -290,8 +290,8 @@ formalized_article article3
                     reason := "逗号容许读成划分的总体背景；语序与中国政府网英译更支持限定「充分发挥」。" }] }
               | ADP "在"
                 , { explanation := "与「下」成对，引出后面行为所处的领导背景。" }
-              | NOUN  -- AI 层级原文：名词短语｜中央的统一领导
-                | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中央的
+              | NOUN .obl as leadership  -- AI 层级原文：名词短语｜中央的统一领导
+                | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜中央的
                   | NOUN "中央" =>
                       model leadingTier := centralLocalDivision.centralTier =>
                         { explanation := "复用本句的中央一端，是领导关系的主体。" }
@@ -300,27 +300,25 @@ formalized_article article3
                     model centralLeadership : ObjectId :=
                       ⟨"cn.constitution.art3.centralUnifiedLeadership"⟩ =>
                         { explanation := "领导关系由同层的「中央的」限定；不等于对具体行为授权。" }
-                , { description := "「中央的统一领导」是「在……下」所引出的领导体制限定。"
-                    formalization := fun node =>
-                      model leadership : (PropertyAttribution ObjectId ObjectId) :=
-                        ⟨leadingTier, centralLeadership⟩ => node }
-              | ADP "下"
+                , { description := "「中央的统一领导」是「在……下」所引出的领导体制限定。" }
+              | ADP "下" .fixed
                 , { explanation := "与「在」成对，闭合统摄「充分发挥」的领导背景。" }
             | PUNCT "，"
             | VERB  -- AI 层级原文：动词短语｜充分发挥地方的主动性、积极性
-              | ADV "充分" =>
+              | ADV "充分" .advmod =>
                   model extent : ObjectId := ⟨"cn.constitution.art3.fullExercise"⟩ =>
                     { explanation := "定性限定「发挥」的程度，不规定任何数值门槛。" }
               | VERB "发挥" =>
                   model localExercise : ObjectId :=
                     ⟨"cn.constitution.art3.givePlayToLocalInitiative"⟩ =>
                       { explanation := "发挥地方主动性、积极性，不在此设立具体权力。" }
-              | NOUN  -- AI 层级原文：名词短语｜地方的主动性、积极性
-                | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜地方的
+              | NOUN .obj as localQualities : (List SourceNominalFrame)  -- AI 层级原文：名词短语｜地方的主动性、积极性
+                | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜地方的
                   | NOUN "地方" =>
                       model localActor := centralLocalDivision.localTier =>
                         { explanation := "复用本句的地方一端；主动性与积极性同属地方。" }
-                  | PART "的"
+                  | PART "的" .case, { explanation := "本次归属修饰两项性质。" }
+                  , { description := "地方的归属分别限定两项地方性质。", adjunctDistribution := .distributive }
                 | NOUN  -- AI 层级原文：名词短语｜主动性、积极性
                   | NOUN "主动性" =>
                       model localInitiative : ObjectId :=
@@ -333,19 +331,10 @@ formalized_article article3
                         ⟨"cn.constitution.art3.localEnthusiasm"⟩ =>
                           { explanation := "「积极性」与「主动性」并列，是同一原则下并列要求充分发挥的另一个面向。"
                             scopeFacets := [⟨"关系范围", "不把两个并列词读成互相替代，也不当成具体职权清单。"⟩] }
-                , { description := "地方的主动性和积极性共同作为发挥的对象。"
-                    formalization := fun node =>
-                      model localQualities : (PropertyCoordination ObjectId ObjectId) :=
-                        ⟨localActor, localInitiative, localEnthusiasm⟩ => node }
+                , { description := "地方的主动性和积极性共同作为发挥的对象。" }
               , { description := "「充分」限定「发挥」；这一活动也是外层领导状语的修饰对象。"
-                  syntaxRef := some `localExercisePhrase
-                  formalization := fun node =>
-                    model exerciseExtent : (PropertyAttribution ObjectId ObjectId) :=
-                      ⟨centralLocalDivision.localExercise, centralLocalDivision.extent⟩ => node }
-            , { description := "在中央统一领导下发挥地方主动性、积极性。"
-                formalization := fun node =>
-                  model leadershipScope : (PropertyAttribution ObjectId ObjectId) :=
-                    ⟨localExercise, centralLeadership⟩ => node }
+                  syntaxRef := some `localExercisePhrase }
+            , { description := "在中央统一领导下发挥地方主动性、积极性。" }
           | PART "的"
         | NOUN "原则" =>
             model divisionPrinciple : ObjectId :=
@@ -354,11 +343,7 @@ formalized_article article3
                   scopeFacets := [⟨"规范性质", "本款规定划分原则，不自行列举任何机关的权限。"⟩] }
       , { description := "职权划分遵循原文明示的一项复合原则。"
           formalization := fun node =>
-            model normEffect : RelationalNormEffect := ⟨.purpose, none⟩ =>
-            model allocationRule :
-              (CnLaw.Objects.ObjectRelation Bool (ObjectId ⊕ ObjectId) ObjectId) :=
-              ⟨(fun isDivision => if isDivision then .inl centralLocalDivision.division
-                else .inr centralLocalDivision.divisionPrinciple), centralLocalDivision.compliance⟩ => node }
+            model normEffect : RelationalNormEffect := ⟨.purpose, none⟩ => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.GeneralPrinciple
@@ -492,15 +477,19 @@ private def fourthRows := rows.filter (·.source.quotation == fourthQuotation)
     part.value.cat.review.any fun review =>
       review.scope.any fun entry => entry.1 == "句法候选（非默认）"
 
-example : centralLocalDivision.leadershipScope =
-  (⟨centralLocalDivision.localExercise, centralLocalDivision.centralLeadership⟩ :
-    CnLaw.Objects.PropertyAttribution CnLaw.Objects.ObjectId CnLaw.Objects.ObjectId) := rfl
-example : centralLocalDivision.leadershipScope ≠
-  (⟨centralLocalDivision.division, centralLocalDivision.centralLeadership⟩ :
-    CnLaw.Objects.PropertyAttribution CnLaw.Objects.ObjectId CnLaw.Objects.ObjectId) := by
-  intro equal
-  have target := congrArg CnLaw.Objects.PropertyAttribution.subject equal
-  exact (by decide : centralLocalDivision.localExercise ≠ centralLocalDivision.division) target
+#guard centralLocalDivision.leadershipScope.predicate == some centralLocalDivision.localExercise &&
+  centralLocalDivision.leadershipScope.predicate != some centralLocalDivision.division &&
+  (centralLocalDivision.leadershipScope.singleBindingAt? .obl).any
+    (fun binding => binding.value == some centralLocalDivision.centralLeadership) &&
+  (centralLocalDivision.leadershipScope.argumentAt? .obl).any (fun binding =>
+    binding.adposition.isSome && binding.nominalFrames == [centralLocalDivision.leadership])
+#guard
+  let tree := centralLocalDivision.syntax
+  let altered : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := tree.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .fixed then ClauseTree.annotate (fun category => { category with dependency := none }) node else node
+  tree.components.map (·.text) == altered.components.map (·.text) &&
+    (altered.predicateFrameFor? ``centralLocalDivision.leadershipScope).isNone
 
 #guard democraticCentralism.model.expected.subject == stateNature.subject
 #guard democraticCentralism.model.expected.organs ==
@@ -768,24 +757,51 @@ private def revisedAccountability := accountabilityEdges .amended2018
 #guard representativeOrigin.representativeLocalLevels.2 == powerOrgans.localLevels.2
 #guard centralLocalDivision.localTier == powerOrgans.localLevel
 #guard centralLocalDivision.organsInDivision == democraticCentralism.organs
-#guard centralLocalDivision.exerciseExtent.subject == centralLocalDivision.localExercise
-#guard centralLocalDivision.exerciseExtent.property == centralLocalDivision.extent
-#guard centralLocalDivision.allocationRule.participants true == .inl centralLocalDivision.division
-#guard centralLocalDivision.allocationRule.participants false == .inr centralLocalDivision.divisionPrinciple
-#guard centralLocalDivision.allocationRule.property == centralLocalDivision.compliance
+#guard centralLocalDivision.leadershipScope.predicate == some centralLocalDivision.localExercise
+#guard (centralLocalDivision.leadershipScope.singleBindingAt? .advmod).any
+  (fun binding => binding.value == some centralLocalDivision.extent)
+#guard centralLocalDivision.leadershipScope.membersAt? .obj ==
+  some [centralLocalDivision.localInitiative, centralLocalDivision.localEnthusiasm]
+#guard centralLocalDivision.leadership.head == centralLocalDivision.centralLeadership &&
+  (centralLocalDivision.leadership.modifierAt? .nmod).any
+    (fun binding => binding.value == centralLocalDivision.centralTier)
+#guard centralLocalDivision.localQualities.map (·.head) ==
+  [centralLocalDivision.localInitiative, centralLocalDivision.localEnthusiasm] &&
+  centralLocalDivision.localQualities.all (fun frame =>
+    (frame.modifierAt? .nmod).any (fun binding => binding.value == centralLocalDivision.localTier))
+#guard
+  let tree := centralLocalDivision.syntax
+  let altered : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := tree.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``centralLocalDivision.localQualities then node.withDependency .iobj else node
+  tree.components.map (·.text) == altered.components.map (·.text) &&
+    !(altered.predicateFrameFor? ``centralLocalDivision.leadershipScope).any
+      (fun frame => frame.membersAt? .obj == some [centralLocalDivision.localInitiative, centralLocalDivision.localEnthusiasm])
+#guard
+  let tree := centralLocalDivision.syntax
+  let altered : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := tree.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .nmod && children.any
+      (fun child => child.value.cat.fields.contains ``centralLocalDivision.localActor)
+      then node.withDependency .amod else node
+  tree.components.map (·.text) == altered.components.map (·.text) &&
+    !(altered.nominalFramesFor? ``centralLocalDivision.localQualities).any
+      (fun frames => frames.all (fun frame =>
+        (frame.modifierAt? .nmod).any (fun binding => binding.value == centralLocalDivision.localTier)))
+#guard centralLocalDivision.allocationRule.predicate == some centralLocalDivision.compliance
+#guard centralLocalDivision.allocationRule.membersAt? .nsubj == some [centralLocalDivision.division]
+#guard centralLocalDivision.allocationRule.membersAt? .obj == some [centralLocalDivision.divisionPrinciple]
 
 #guard centralLocalDivision.centralLocalOrgans ==
   (⟨"cn.constitution.art3.centralAndLocalStateOrgans"⟩ : CnLaw.Objects.ObjectId)
-#guard centralLocalDivision.model.expected.division ==
-  (⟨"cn.constitution.art3.divisionOfFunctionsAndPowers"⟩ : CnLaw.Objects.ObjectId)
-#guard centralLocalDivision.model.expected.centralLeadership ==
-  (⟨"cn.constitution.art3.centralUnifiedLeadership"⟩ : CnLaw.Objects.ObjectId)
-#guard centralLocalDivision.model.expected.localInitiative ==
-  (⟨"cn.constitution.art3.localInitiative"⟩ : CnLaw.Objects.ObjectId)
-#guard centralLocalDivision.model.expected.localEnthusiasm ==
-  (⟨"cn.constitution.art3.localEnthusiasm"⟩ : CnLaw.Objects.ObjectId)
-#guard centralLocalDivision.model.expected.divisionPrinciple ==
-  (⟨"cn.constitution.art3.centralLocalDivisionPrinciple"⟩ : CnLaw.Objects.ObjectId)
+#guard
+  let m := centralLocalDivision.model.expected
+  m.allocationRule.predicate == some ⟨"cn.constitution.art3.governedByPrinciple"⟩ &&
+    m.allocationRule.membersAt? .nsubj == some [⟨"cn.constitution.art3.divisionOfFunctionsAndPowers"⟩] &&
+    m.allocationRule.membersAt? .obj == some [⟨"cn.constitution.art3.centralLocalDivisionPrinciple"⟩] &&
+    m.leadership.head == ⟨"cn.constitution.art3.centralUnifiedLeadership"⟩ &&
+    m.localQualities.map (·.head) ==
+      [⟨"cn.constitution.art3.localInitiative"⟩, ⟨"cn.constitution.art3.localEnthusiasm"⟩]
 
 -- The expected identifiers are independent of the slots being checked.
 private def accountabilityRolesStable (edition : CnLaw.Semantics.Constitution.Edition) : Bool :=
@@ -1005,10 +1021,20 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.
 #guard
   let m := centralLocalDivision.model.expected
   let check := ConstitutionOrganization.division.select
-  check m == [m.centralLeadership, m.localInitiative, m.localEnthusiasm] &&
-    [{ m with division := m.divisionPrinciple }, { m with divisionPrinciple := m.division },
-     { m with centralLeadership := m.localExercise }, { m with localExercise := m.centralLeadership },
-     { m with localInitiative := m.localEnthusiasm }, { m with localEnthusiasm := m.localInitiative }].all
+  let swappedSubject := m.allocationRule.arguments.map
+    (fun arg => if arg.role == .nsubj then { arg with role := .obj } else arg)
+  let swappedObject := m.allocationRule.arguments.map
+    (fun arg => if arg.role == .obj then { arg with role := .nsubj } else arg)
+  let missingBackground := m.leadershipScope.arguments.filter (fun arg => arg.role != .obl)
+  check m == (m.leadership.head :: m.localQualities.map (·.head)) &&
+    [{ m with allocationRule := { m.allocationRule with headBinding := none } },
+     { m with allocationRule := { m.allocationRule with arguments := swappedSubject } },
+     { m with allocationRule := { m.allocationRule with arguments := swappedObject } },
+     { m with leadershipScope := { m.leadershipScope with headBinding := none } },
+     { m with leadershipScope := { m.leadershipScope with arguments := missingBackground } },
+     { m with localQualities := m.localQualities.reverse },
+     { m with localQualities := m.localQualities.drop 1 },
+     { m with leadership := { m.leadership with attachments := [] } }].all
       (fun wrong => (check wrong).isEmpty)
 
 -- Keep both deduplicated lists intact while changing one of twelve edges.
