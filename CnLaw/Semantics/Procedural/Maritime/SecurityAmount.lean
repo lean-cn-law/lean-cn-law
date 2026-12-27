@@ -30,9 +30,9 @@ theorem cap_rule (a : Nat → Nat → FactStatus) (r d v : Nat) :
     demand.expected a r d (some v) = if v < r then .negated else a r d := by
   change (a r d).and (if r ≤ v then .established else .negated) = _
   by_cases h : v < r
-  · rw [if_pos h, if_neg (Nat.not_le.mpr h)]
+  · rw [ite_eq_left h, ite_eq_right (Nat.not_le.mpr h)]
     cases a r d <;> decide
-  · rw [if_neg h, if_pos (Nat.le_of_not_gt h)]
+  · rw [ite_eq_right h, ite_eq_left (Nat.le_of_not_gt h)]
     cases a r d <;> decide
 
 theorem at_and_above (a : Nat → Nat → FactStatus) (d v : Nat) :
@@ -77,9 +77,9 @@ theorem court_amount (a : Nat → Nat → FactStatus) (s l n : Nat) :
   change (a s l).and (if n = s then .established else .negated) = _
   by_cases h : s = n
   · subst n
-    simp only [if_pos (Eq.refl s)]
+    simp only [ite_true]
     cases a s l <;> decide
-  · rw [if_neg h, if_neg (Ne.symm h)]
+  · rw [ite_eq_right h, ite_eq_right (Ne.symm h)]
     cases a s l <;> decide
 
 theorem pending_amount (a : Nat → Nat → FactStatus) (s l : Nat) :
@@ -119,6 +119,14 @@ theorem adjustment_rule (p e b x : FactStatus) :
       else if p = .established ∧ (e = .established ∨ b = .established ∨ x = .established)
         then .established else .undetermined := by
   cases p <;> cases e <;> cases b <;> cases x <;> decide
+
+/-- 任一理由均可独立成立；提供事实待核时不自动视为已经提供。 -/
+theorem independent_grounds (b x : FactStatus) :
+    adjustment.expected .established ⟨.established,b,x⟩ = .established ∧
+    adjustment.expected .established ⟨b,.established,x⟩ = .established ∧
+    adjustment.expected .established ⟨b,x,.established⟩ = .established ∧
+    adjustment.expected .undetermined ⟨.established,b,x⟩ = .undetermined := by
+  cases b <;> cases x <;> decide
 
 theorem damages_rule (g : Grounds) (c : FactStatus) :
     compensation.expected g c =
@@ -210,6 +218,13 @@ example :
 
 @[legal_model] def damagesClause : LegalModel (List SecurityClause) :=
   compensation.withExpected [.causalDamages]
+
+theorem clause_outputs :
+    demandClause.expected = [.debtAndCeiling] ∧
+    lossClause.expected = [.potentialLoss] ∧
+    courtClause.expected = [.courtDetermination] ∧
+    adjustmentClause.expected = [.providerApplication] ∧
+    damagesClause.expected = [.causalDamages] := by decide
 
 @[legal_model] def damagesMap : LegalModel.EnumerationMapping damagesClause :=
   damagesClause.mapSingleExplicit "海事请求人请求担保的数额过高，造成被请求人损失的，应当承担赔偿责任" [.causalDamages]
