@@ -160,5 +160,23 @@
     "article": "54",
     "module": "CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation",
     "theorem": "CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation.compared_fines"
+  },
+  {
+    "law_id": "cn_04_018",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation",
+    "theorem": "CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation.filing_required_iff"
+  },
+  {
+    "law_id": "cn_04_018",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation",
+    "theorem": "CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation.filing_compliant_routes"
+  },
+  {
+    "law_id": "cn_04_018",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation",
+    "theorem": "CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation.security_breach_iff"
   }
 ]

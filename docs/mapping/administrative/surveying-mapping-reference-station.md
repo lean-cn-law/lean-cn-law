@@ -6,10 +6,10 @@
 
 | 条款 | 判断 | 公开定理 |
 | --- | --- | --- |
-| 13(1) | 建设单位向国务院或省级主管部门按国家有关规定备案。程序有瑕疵时保留是否未报的问题。 | `missing_iff`, `missing_negated_iff`, `filing_routes`, `defective_submission` |
+| 13(1) | 建设单位向国务院或省级主管部门按国家有关规定备案。程序有瑕疵时保留是否未报的问题。 | `filing_required_iff`, `filing_compliant_routes`, `missing_iff`, `missing_negated_iff`, `filing_routes`, `defective_submission` |
 | 13(1) | 国务院主管部门须汇总全国备案并定期向军队测绘部门通报。 | `notification_iff` |
 | 13(2) | 地面固定站长期连续观测卫星导航信号，经通信设施向数据中心实时或定时传送观测数据。 | `station_iff`, `station_negated_iff`, `transmission_boundary` |
-| 14(1) | 标准与要求均须满足。危害国家安全单独判断，不能据此自动推断技术不合格。 | `breach_iff`, `breach_negated_iff`, `security_independent` |
+| 14(1) | 标准与要求均须满足。危害国家安全单独判断，不能据此自动推断技术不合格。 | `breach_iff`, `breach_negated_iff`, `security_breach_iff`, `security_independent` |
 | 14(2) | 建设和运维单位均须建立数据安全保障制度并遵守保密法律、行政法规。 | `safeguards_iff` |
 | 14(3) | 县级以上主管部门会同本级其他有关部门加强规范和指导。 | `guidance_iff` |
 | 53(1) | 未报触发警告、责令限期改正。逾期不改才罚 10 万至 30 万元。没有决定不能从时间流逝推导逾期。 | `filing_fine_iff`, `no_order`, `unresolved_deadline` |

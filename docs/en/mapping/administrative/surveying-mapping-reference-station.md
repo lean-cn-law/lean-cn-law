@@ -6,10 +6,10 @@ A fixed ground station continuously observes satellite navigation signals over t
 
 | Provision | Test | Public theorems |
 | --- | --- | --- |
-| 13(1) | For builders either national or provincial filing can suffice under the applicable national rules. Defective submissions leave non-filing unresolved. | `missing_iff`, `missing_negated_iff`, `filing_routes`, `defective_submission` |
+| 13(1) | For builders either national or provincial filing can suffice under the applicable national rules. Defective submissions leave non-filing unresolved. | `filing_required_iff`, `filing_compliant_routes`, `missing_iff`, `missing_negated_iff`, `filing_routes`, `defective_submission` |
 | 13(1) | The national authority must aggregate filings nationwide and periodically notify the military surveying department. | `notification_iff` |
 | 13(2) | A fixed ground station continuously observes satellite navigation signals over the long term and sends observations via communications facilities to a data center in real time or on a schedule. | `station_iff`, `station_negated_iff`, `transmission_boundary` |
-| 14(1) | Both national standards and requirements apply. Endangering national security alone does not establish technical noncompliance. | `breach_iff`, `breach_negated_iff`, `security_independent` |
+| 14(1) | Both national standards and requirements apply. Endangering national security alone does not establish technical noncompliance. | `breach_iff`, `breach_negated_iff`, `security_breach_iff`, `security_independent` |
 | 14(2) | Builders and operators must establish data safeguards and comply with secrecy laws and administrative regulations. | `safeguards_iff` |
 | 14(3) | County or higher surveying authorities must work with relevant same-level departments on regulation and guidance. | `guidance_iff` |
 | 53(1) | Non-filing triggers a warning and a correction order. Only failure to comply by its deadline triggers a CNY 100,000–300,000 fine. Time alone cannot replace an order. | `filing_fine_iff`, `no_order`, `unresolved_deadline` |

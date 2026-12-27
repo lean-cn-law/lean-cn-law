@@ -85,6 +85,23 @@ attribute [legal_auxiliary "证据不足时的输入占位，法条未列为第�
     [("国务院测绘地理信息主管部门", .national .established),
      ("省、自治区、直辖市人民政府测绘地理信息主管部门", .provincial .established)]
 
+/-- 备案义务取决于站点及建设身份，与报送状态无关。 -/
+theorem filing_required_iff (s : Observation) (b : FactStatus) (r : RecordState) :
+    ((filing.expected s b r).required = .established ↔
+      station.expected s = .established ∧ b = .established) ∧
+    ((filing.expected s b r).required = .negated ↔
+      station.expected s = .negated ∨ b = .negated) := by
+  cases r <;> exact ⟨FactStatus.and_eq_established_iff _ _,
+    FactStatus.and_eq_negated_iff _ _⟩
+
+/-- 按记录类型分别核验报送适规性；待核不得当作未报。 -/
+theorem filing_compliant_routes (s : Observation) (b ok : FactStatus) :
+    (filing.expected s b (.national ok)).compliantReport = ok ∧
+    (filing.expected s b (.provincial ok)).compliantReport = ok ∧
+    (filing.expected s b .noReport).compliantReport = .negated ∧
+    (filing.expected s b .unresolved).compliantReport = .undetermined := by
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
 theorem missing_iff (s : Observation) (b : FactStatus) (r : RecordState) :
     (filing.expected s b r).missing = .established ↔
       station.expected s = .established ∧ b = .established ∧ r = .noReport := by
@@ -153,6 +170,14 @@ theorem breach_negated_iff (s : Observation) (a x y : FactStatus) :
      scopeNote := "危害认定与技术不符合分别核验。"
      externalFacts := ["站点要素、建设或运维活动、危害国家安全的认定。"] },
    fun s activity harm => ((station.expected s).and activity).and harm⟩
+
+theorem security_breach_iff (s : Observation) (a h : FactStatus) :
+    (securityBreach.expected s a h = .established ↔
+      station.expected s = .established ∧ a = .established ∧ h = .established) ∧
+    (securityBreach.expected s a h = .negated ↔
+      station.expected s = .negated ∨ a = .negated ∨ h = .negated) := by
+  simp only [securityBreach, FactStatus.and_eq_established_iff,
+    FactStatus.and_eq_negated_iff, and_assoc, or_assoc, and_self]
 
 @[legal_model] def safeguards :
     LegalModel (FactStatus → FactStatus → FactStatus) :=
