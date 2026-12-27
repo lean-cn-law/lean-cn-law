@@ -61,6 +61,18 @@
   },
   {
     "law_id": "cn_06_016",
+    "article": "55",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.HazardResponseDuties",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.HazardResponseDuties.rights_status"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "55",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.HazardResponseDuties",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.HazardResponseDuties.reprisal_status"
+  },
+  {
+    "law_id": "cn_06_016",
     "article": "59",
     "module": "CnLaw.Semantics.Social.WorkplaceSafety.HazardResponse",
     "theorem": "CnLaw.Semantics.WorkplaceSafety.HazardResponse.immediate_routes"
@@ -70,6 +82,30 @@
     "article": "59",
     "module": "CnLaw.Semantics.Social.WorkplaceSafety.HazardResponse",
     "theorem": "CnLaw.Semantics.WorkplaceSafety.HazardResponse.worker_report_status"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "59",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.HazardResponseDuties",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.HazardResponseDuties.reporting_status"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "59",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.HazardResponseDuties",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.HazardResponseDuties.handling_status"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "59",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.HazardResponseDuties",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.HazardResponseDuties.recipient_qualification"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "59",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.HazardResponseDuties",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.HazardResponseDuties.report_and_receipt"
   },
   {
     "law_id": "cn_06_016",

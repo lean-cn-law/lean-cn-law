@@ -50,6 +50,13 @@ theorem register_steps (d n p l f : FactStatus) :
      let duty := fresh.and identified.not
      (duty, duty.and (FactStatus.all [plan, measures, filed]).not)⟩
 
+/-- 鉴定前的保护义务与违反状态分开判断，缺少任一履行事项还须有保护义务。 -/
+theorem interim_status (fresh identified plan measures filed : FactStatus) :
+    interim.expected fresh identified plan measures filed =
+      let duty := fresh.and identified.not
+      (duty, duty.and (plan.not.or (measures.not.or filed.not))) := by
+  cases plan <;> cases measures <;> cases filed <;> rfl
+
 theorem interim_omission (p m f : FactStatus) :
     (interim.expected .established .negated p m f).2 = .established ↔
       p = .negated ∨ m = .negated ∨ f = .negated := by
@@ -72,6 +79,17 @@ theorem interim_omission (p m f : FactStatus) :
      else if reviewed = .negated ∧ assessedApproval = .established then .undetermined
      else FactStatus.all [applied, reviewed, assessedApproval]⟩
 
+/-- 特别审批未排除或程序记录矛盾时待核，通常程序须申请、审核及评估批准齐备。 -/
+theorem inbound_status (special applied reviewed approved : FactStatus) :
+    inbound.expected special applied reviewed approved =
+      if special = .negated then
+        if (applied = .negated ∧ (reviewed = .established ∨ approved = .established)) ∨
+           (reviewed = .negated ∧ approved = .established) then .undetermined
+        else applied.and (reviewed.and approved)
+      else .undetermined := by
+  simp only [inbound, FactStatus.all, FactStatus.and_established]
+  grind
+
 theorem ordinary_import (s a r c : FactStatus) :
     inbound.expected s a r c = .established ↔
       s = .negated ∧ a = .established ∧ r = .established ∧ c = .established := by
@@ -91,6 +109,12 @@ theorem other_authority (s a r c : FactStatus) (h : s ≠ .negated) :
      scopeNote := "只判断本条前两款义务，未触发不表示准许输出。"
      externalFacts := ["属于适用的保护名录、向境外输出、在境内与境外机构或个人合作研究利用。"] },
    fun listed abroad domesticCoop => (listed.and (abroad.or domesticCoop), abroad)⟩
+
+/-- 名录内输出或境内涉外合作须申请，输出检疫义务独立于名录。 -/
+theorem outbound_status (listed abroad coop : FactStatus) :
+    outbound.expected listed abroad coop =
+      ((listed.and abroad).or (listed.and coop), abroad) := by
+  cases listed <;> cases abroad <;> cases coop <;> rfl
 
 theorem listed_routes (l e c : FactStatus) :
     (outbound.expected l e c).1 = .established ↔
@@ -116,6 +140,16 @@ theorem unlisted_export (c : FactStatus) :
      else if reviewed = .negated ∧ approved = .established then .undetermined
      else FactStatus.all [applied, simultaneous, reviewed, approved]⟩
 
+/-- 共享惠益程序须同时提交方案并经审核批准，前后记录矛盾时待核。 -/
+theorem benefitProcedure_status (applied plan reviewed approved : FactStatus) :
+    benefitProcedure.expected applied plan reviewed approved =
+      if (applied = .negated ∧
+          (plan = .established ∨ reviewed = .established ∨ approved = .established)) ∨
+         (reviewed = .negated ∧ approved = .established) then .undetermined
+      else applied.and (plan.and (reviewed.and approved)) := by
+  simp only [benefitProcedure, FactStatus.all, FactStatus.and_established]
+  grind
+
 theorem benefit_steps (a b r c : FactStatus) :
     benefitProcedure.expected a b r c = .established ↔
       a = .established ∧ b = .established ∧ r = .established ∧ c = .established := by
@@ -138,6 +172,16 @@ example : benefitProcedure.expected .established .negated .established .establis
      scopeNote := "仅核本款禁令，不从已鉴定推出可输出。"
      externalFacts := ["新发现、委员会已鉴定、向境外输出、与境外机构或个人合作研究利用。"] },
    fun fresh identified abroad coop => (fresh.and identified.not).and (abroad.or coop)⟩
+
+/-- 鉴定前的新资源只要输出或涉外合作之一成立即触发禁令。 -/
+theorem preIdentificationBan_status (fresh identified abroad coop : FactStatus) :
+    preIdentificationBan.expected fresh identified abroad coop =
+      let pending := fresh.and identified.not
+      (pending.and abroad).or (pending.and coop) := by
+  have distribute (p : FactStatus) :
+      p.and (abroad.or coop) = (p.and abroad).or (p.and coop) := by
+    cases p <;> cases abroad <;> cases coop <;> rfl
+  exact distribute _
 
 theorem protection_and_ban (n i e c p m f : FactStatus) :
     preIdentificationBan.expected n i e c = .established ↔
@@ -319,6 +363,15 @@ example : records.expected .established (fun i =>
        (complete, complete.and code)
      else (.undetermined, .undetermined)⟩
 
+/-- 兴办者身份确认后核对备案机关和四项内容，取得代码另查。 -/
+theorem filing_status (founder county : FactStatus) (f : FilingField → FactStatus) (code : FactStatus) :
+    filing.expected founder county f code =
+      let complete := FactStatus.all [county, f .name, f .address, f .breeds, f .scale]
+      match founder with
+      | .established => (complete, complete.and code)
+      | _ => (.undetermined, .undetermined) := by
+  cases founder <;> rfl
+
 theorem filing_and_code (c k : FactStatus) (s : FilingField → FactStatus) :
     (filing.expected .established c s k).2 = .established ↔
       (c = .established ∧ ∀ i, s i = .established) ∧ k = .established := by
@@ -385,6 +438,13 @@ example : farmSite.expected .established .undetermined .established .established
      if producer = .established then
        (FactStatus.all (beeArticles.expected.map fun i => (harmfulUse i).not)).not
      else .undetermined⟩
+
+/-- 养蜂生产者使用有害药品或容器均触发禁令，主体未确认时待核。 -/
+theorem beeBan_status (producer : FactStatus) (use : BeeArticle → FactStatus) :
+    beeBan.expected producer use =
+      if producer = .established then (use .drug).or (use .container) else .undetermined := by
+  simp only [beeBan, beeArticles, List.map, FactStatus.all, FactStatus.and_established]
+  cases use .drug <;> cases use .container <;> rfl
 
 theorem either_harmful_use (u : BeeArticle → FactStatus) :
     beeBan.expected .established u = .established ↔

@@ -142,6 +142,16 @@ theorem recheck_outside (b : FactStatus) (d : Destination → FactStatus) (n : O
        | .performance => x.lacksPerformance.not.or explained
        | .conformity => (x.markedStandardMismatch.or x.representedQualityMismatch).not)⟩
 
+/-- 说明只影响使用性能瑕疵，安全和明示质量两项仍须满足。 -/
+theorem quality_status (x : Shortfall) (danger breach explained : FactStatus) :
+    quality.expected x danger breach explained =
+      (danger.or breach).not.and
+        ((x.lacksPerformance.and explained.not).not.and
+          (x.markedStandardMismatch.or x.representedQualityMismatch).not) := by
+  have performance (a b : FactStatus) : a.not.or b = (a.and b.not).not := by
+    cases a <;> cases b <;> rfl
+  simp only [quality, requirements, List.map, all, and_established, performance]
+
 theorem disclosed_quality (x : Shortfall) (d b : FactStatus) :
     quality.expected x d b .established = .established ↔
       (d = .negated ∧ b = .negated) ∧
@@ -223,6 +233,15 @@ theorem intake_iff (a b c d : FactStatus) :
        | .representation => x.representedQualityMismatch.not)).not
      (duty, duty.and loss)⟩
 
+/-- 性能欠缺且事先未说明、违反注明标准、不符表明质量任一成立即负售后责任，赔偿另须消费者受损。 -/
+theorem warranty_status (x : Shortfall) (prior loss : FactStatus) :
+    warranty.expected x prior loss =
+      let fault := any [x.lacksPerformance.and prior.not,
+        x.markedStandardMismatch, x.representedQualityMismatch]
+      (fault, all [fault, loss]) := by
+  obtain ⟨performance, standard, representation⟩ := x
+  cases performance <;> cases prior <;> cases standard <;> cases representation <;> cases loss <;> rfl
+
 theorem warranty_iff (x : Shortfall) (prior loss : FactStatus) :
     (warranty.expected x prior loss).2 = .established ↔
       ((x.lacksPerformance = .established ∧ prior = .negated) ∨
@@ -256,6 +275,17 @@ theorem later_explanation (loss : FactStatus) :
    fun x prior performed responsible different =>
      let base := ((warranty.expected x prior .undetermined).1.and performed).and responsible
      (base, if different = .negated then base else .undetermined)⟩
+
+/-- 销售者履责且责任归他方才有法定追偿基础，另约未排除时合同结论待核。 -/
+theorem reimbursement_status (x : Shortfall) (prior performed responsible different : FactStatus) :
+    reimbursement.expected x prior performed responsible different =
+      let recourse := all [(warranty.expected x prior .undetermined).1, performed, responsible]
+      match different with
+      | .negated => (recourse, recourse)
+      | _ => (recourse, .undetermined) := by
+  have assoc (a b c : FactStatus) : (a.and b).and c = a.and (b.and c) := by
+    cases a <;> cases b <;> cases c <;> rfl
+  cases different <;> simp [reimbursement, all, and_established, assoc]
 
 theorem recourse_order (x : Shortfall) (p r c : FactStatus) :
     (reimbursement.expected x p .negated r c).1 = .negated ∧
@@ -325,6 +355,17 @@ theorem recourse_order (x : Shortfall) (p r c : FactStatus) :
        | .notReleased => p.notReleased.not
        | .later => p.later.not
        | .undetectable => p.undetectable.not))⟩
+
+/-- 生产者身份未确认或免责证据冲突时待核，其余按损害及三项免责举证判断。 -/
+theorem producer_status (actor injury other : FactStatus) (p : Proofs) :
+    producer.expected actor injury other p =
+      if actor ≠ .established ∨
+         (p.notReleased = .established ∧ p.later = .established) ∨
+         (p.notReleased = .established ∧ p.undetectable = .established) ∨
+         (p.later = .established ∧ p.undetectable = .established) then .undetermined
+      else (injury.or other).and (any [p.notReleased, p.later, p.undetectable]).not := by
+  obtain ⟨unreleased, later, unknown⟩ := p
+  cases actor <;> cases unreleased <;> cases later <;> cases unknown <;> rfl
 
 theorem producer_iff (a i o : FactStatus) (p : Proofs) :
     producer.expected a i o p = .established ↔
@@ -464,6 +505,29 @@ theorem competing_periods (n m : Nat) (h : 2 ≤ n) (k : m < 3) :
        | none => .undetermined
        | some none => .established
        | some (some offset) => ofBool (decide (0 < offset)))⟩
+
+/-- 交付未满十年或仍在明示安全期内即不丧失，两项均无阻却才确认丧失。 -/
+theorem extinction_status (years : Option Nat) (safety : Option (Option Int)) :
+    extinction.expected years safety =
+      let expired : FactStatus := match safety with
+        | none => .undetermined
+        | some none => .established
+        | some (some d) => if 0 < d then .established else .negated
+      match years with
+      | some n => if 10 ≤ n then expired else .negated
+      | none => if expired = .negated then .negated else .undetermined := by
+  have combine (t e : FactStatus) :
+      t.and e = match t with
+        | .established => e
+        | .negated => .negated
+        | .undetermined => if e = .negated then .negated else .undetermined := by
+    cases t <;> cases e <;> rfl
+  have test (p : Prop) [Decidable p] :
+      ofBool (decide p) = if p then .established else .negated := by
+    by_cases h : p <;> simp [ofBool, h]
+  cases years with
+  | none => simp only [extinction, combine, test]
+  | some n => by_cases h : 10 ≤ n <;> simp only [extinction, combine, test, h, ite_true, ite_false]
 
 theorem extinction_iff (n : Nat) (d : Int) :
     extinction.expected (some n) (some (some d)) = .established ↔ 10 ≤ n ∧ 0 < d := by

@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.TimePeriod
 
@@ -96,7 +97,7 @@ theorem taxpayerStatus_undetermined_cases :
     LegalModel (FactStatus → FactStatus → FactStatus →
       FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := ⟨⟨.registered "cn_05_044", "2019-04-23", 3, "1"⟩,
-        "下列车船免征车船税：（一）捕捞、养殖渔船；（二）军队、武装警察部队专用的车船；（三）警用车船；（四）悬挂应急救援专用号牌的国家综合性消防救援车辆和国家综合性消防救援专用船舶；（五）依照法律规定应当予以免税的外国驻华使领馆、国际组织驻华代表机构及其有关人员的车船。"⟩
+        "下列车船免征车船税：\n（一）捕捞、养殖渔船；\n（二）军队、武装警察部队专用的车船；\n（三）警用车船；\n（四）悬挂应急救援专用号牌的国家综合性消防救援车辆和国家综合性消防救援专用船舶；\n（五）依照法律规定应当予以免税的外国驻华使领馆、国际组织驻华代表机构及其有关人员的车船。"⟩
      methods := [.literal]
      conclusion := "属于五类法定免征车船任一类的，免征车船税；五类均不属于的，不依本条免征。"
      scopeNote := "只判定第3条法定免征资格；第4、5条减征或者免征的授权与认定不在本模型内，五类均被否定不排除依第4、5条减免。"
@@ -387,5 +388,193 @@ theorem assistanceDuty_undetermined_cases :
       assistanceDuty.expected .undetermined .negated .negated =
         .undetermined := by
   exact ⟨rfl, rfl, rfl⟩
+
+/-! ## 逐条机器核验映射与投影（第1、3、6、8、9条及第10条第1款） -/
+
+/-- 第3条明列的五类法定免征车船。 -/
+@[legal_model, legal_non_action] inductive ExemptAssetCategory where
+  | fishingAquaculture
+  | militaryArmedPoliceDedicated
+  | policeUse
+  | fireRescue
+  | diplomaticLegallyExempt
+  deriving DecidableEq, Repr
+
+@[legal_model] def art3ExemptCategoriesModel : LegalModel (List ExemptAssetCategory) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_044", "2019-04-23"⟩ (.ordinary 3) "1"
+      "下列车船免征车船税：\n（一）捕捞、养殖渔船；\n（二）军队、武装警察部队专用的车船；\n（三）警用车船；\n（四）悬挂应急救援专用号牌的国家综合性消防救援车辆和国家综合性消防救援专用船舶；\n（五）依照法律规定应当予以免税的外国驻华使领馆、国际组织驻华代表机构及其有关人员的车船。")
+    "第3条明列五类免征车船税的车船类别。"
+    "仅核对第3条五类法定免征车船的逐项列举。"
+    [.fishingAquaculture, .militaryArmedPoliceDedicated, .policeUse, .fireRescue,
+      .diplomaticLegallyExempt]
+
+@[legal_model] def art3ExemptCategoriesMapping :
+    LegalModel.EnumerationMapping art3ExemptCategoriesModel :=
+  art3ExemptCategoriesModel.mapAtoms [
+    ("捕捞、养殖渔船", .fishingAquaculture),
+    ("军队、武装警察部队专用的车船", .militaryArmedPoliceDedicated),
+    ("警用车船", .policeUse),
+    ("悬挂应急救援专用号牌的国家综合性消防救援车辆和国家综合性消防救援专用船舶", .fireRescue),
+    ("依照法律规定应当予以免税的外国驻华使领馆、国际组织驻华代表机构及其有关人员的车船",
+      .diplomaticLegallyExempt)]
+
+@[norm_projection] def art3ExemptCategoriesProjection :
+    LegalModel.EnumerationProjection art3ExemptCategoriesModel :=
+  art3ExemptCategoriesMapping.subject .exemption "免征车船税"
+    (decode := art3ExemptCategoriesMapping.decodeSplit "；")
+    (joinPrintedLines := true)
+
+@[legal_model, legal_non_action] inductive TaxpayerFilingNormClause where
+  | art1TaxpayerDuty
+  | art3ExemptionLead
+  | art6WithholdingAgentStatus
+  | art6WithholdingDuty
+  | art8ObligationTime
+  | art9AnnualFiling
+  | art10p1AssistanceDuty
+  deriving DecidableEq, Repr
+
+@[legal_model] def art1ClauseModel : LegalModel (List TaxpayerFilingNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_044", "2019-04-23"⟩ (.ordinary 1) "1"
+      "在中华人民共和国境内属于本法所附《车船税税目税额表》规定的车辆、船舶（以下简称车船）的所有人或者管理人，为车船税的纳税人，应当依照本法缴纳车船税。")
+    "第1条规定中华人民共和国境内附表税目车船的所有人或管理人为纳税人并应当依法缴纳车船税。"
+    "仅核对第1条原文与结构化记录。"
+    [.art1TaxpayerDuty]
+
+@[legal_model] def art1ClauseMapping : LegalModel.EnumerationMapping art1ClauseModel :=
+  art1ClauseModel.mapSingleExplicit
+    "在中华人民共和国境内属于本法所附《车船税税目税额表》规定的车辆、船舶（以下简称车船）的所有人或者管理人，为车船税的纳税人，应当依照本法缴纳车船税"
+    [.art1TaxpayerDuty]
+
+@[norm_projection] def art1Projection : LegalModel.EnumerationProjection art1ClauseModel :=
+  art1ClauseMapping.statement .duty "车辆、船舶的所有人或者管理人"
+    (decode := art1ClauseMapping.decodeExact
+      "缴纳车船税"
+      "在中华人民共和国境内属于本法所附《车船税税目税额表》规定的车辆、船舶（以下简称车船）的所有人或者管理人，为车船税的纳税人，应当依照本法缴纳车船税")
+    (prerequisites :=
+      ["在中华人民共和国境内",
+       "属于本法所附《车船税税目税额表》规定的车辆、船舶"])
+
+@[legal_model] def art3LeadClauseModel : LegalModel (List TaxpayerFilingNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_044", "2019-04-23"⟩ (.ordinary 3) "1"
+      "下列车船免征车船税：\n（一）捕捞、养殖渔船；\n（二）军队、武装警察部队专用的车船；\n（三）警用车船；\n（四）悬挂应急救援专用号牌的国家综合性消防救援车辆和国家综合性消防救援专用船舶；\n（五）依照法律规定应当予以免税的外国驻华使领馆、国际组织驻华代表机构及其有关人员的车船。")
+    "第3条统领句规定所列五类车船免征车船税。"
+    "与 art3ExemptCategoriesProjection 共同核对第3条统领句及五类免征车船。"
+    [.art3ExemptionLead]
+
+@[legal_model] def art3LeadClauseMapping : LegalModel.EnumerationMapping art3LeadClauseModel :=
+  art3LeadClauseModel.mapSingleExplicit "下列车船免征车船税" [.art3ExemptionLead]
+
+@[norm_projection] def art3LeadProjection : LegalModel.EnumerationProjection art3LeadClauseModel :=
+  art3LeadClauseMapping.statement .exemption
+    "捕捞、养殖渔船；军队、武装警察部队专用的车船；警用车船；悬挂应急救援专用号牌的国家综合性消防救援车辆和国家综合性消防救援专用船舶；依照法律规定应当予以免税的外国驻华使领馆、国际组织驻华代表机构及其有关人员的车船"
+    (decode := art3LeadClauseMapping.decodeExact "免征车船税" "下列车船免征车船税")
+    (joinPrintedLines := true)
+
+-- 第6条上游记录 `i_7` 结构化字段仅抽取主语与代收出具凭证义务，未结构化抽取“为机动车车船税的扣缴义务人”身份界定；
+-- 投影严格限缩至已抽取的代收义务与主语，身份界定单独作无投影逐字映射以如实保留上游字段遗漏。
+@[legal_model] def art6StatusClauseModel : LegalModel (List TaxpayerFilingNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_044", "2019-04-23"⟩ (.ordinary 6) "1"
+      "从事机动车第三者责任强制保险业务的保险机构为机动车车船税的扣缴义务人，应当在收取保险费时依法代收车船税，并出具代收税款凭证。")
+    "第6条前段明确从事交强险业务的保险机构为机动车车船税的扣缴义务人。"
+    "上游抽取记录未结构化覆盖扣缴义务人身份界定分句，保留无投影逐字映射。"
+    [.art6WithholdingAgentStatus]
+
+@[legal_model] def art6StatusClauseMapping : LegalModel.EnumerationMapping art6StatusClauseModel :=
+  art6StatusClauseModel.mapSingleExplicit "为机动车车船税的扣缴义务人" [.art6WithholdingAgentStatus]
+
+@[legal_model] def art6DutyClauseModel : LegalModel (List TaxpayerFilingNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_044", "2019-04-23"⟩ (.ordinary 6) "1"
+      "从事机动车第三者责任强制保险业务的保险机构为机动车车船税的扣缴义务人，应当在收取保险费时依法代收车船税，并出具代收税款凭证。")
+    "第6条后段规定从事交强险业务的保险机构应当在收取保险费时依法代收车船税并出具代收税款凭证。"
+    "投影映射仅覆盖主语及代收出具凭证义务分句，不掩盖扣缴义务人身份界定分句。"
+    [.art6WithholdingDuty]
+
+@[legal_model] def art6DutyClauseMapping : LegalModel.EnumerationMapping art6DutyClauseModel :=
+  art6DutyClauseModel.mapSingleExplicit
+    "应当在收取保险费时依法代收车船税，并出具代收税款凭证" [.art6WithholdingDuty]
+
+@[norm_projection] def art6DutyProjection : LegalModel.EnumerationProjection art6DutyClauseModel :=
+  art6DutyClauseMapping.statement .duty "从事机动车第三者责任强制保险业务的保险机构"
+    (decode := art6DutyClauseMapping.decodeWrapped "应当" "")
+    (proceduralTiming := some "收取保险费时")
+
+@[legal_model] def art6ActorClauseModel : LegalModel (List TaxpayerFilingNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_044", "2019-04-23"⟩ (.ordinary 6) "1"
+      "从事机动车第三者责任强制保险业务的保险机构为机动车车船税的扣缴义务人，应当在收取保险费时依法代收车船税，并出具代收税款凭证。")
+    "第6条主语界定为从事机动车第三者责任强制保险业务的保险机构。"
+    "仅绑定第6条主语原文与上游记录 `who` 字段。"
+    [.art6WithholdingDuty]
+
+@[legal_model] def art6ActorClauseMapping : LegalModel.EnumerationMapping art6ActorClauseModel :=
+  art6ActorClauseModel.mapSingleExplicit
+    "从事机动车第三者责任强制保险业务的保险机构" [.art6WithholdingDuty]
+
+@[norm_projection] def art6ActorProjection : LegalModel.EnumerationProjection art6ActorClauseModel :=
+  art6ActorClauseMapping.subject .duty "在收取保险费时依法代收车船税，并出具代收税款凭证"
+    (decode := art6ActorClauseMapping.decode)
+    (proceduralTiming := some "收取保险费时")
+
+@[legal_model] def art8ClauseModel : LegalModel (List TaxpayerFilingNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_044", "2019-04-23"⟩ (.ordinary 8) "1"
+      "车船税纳税义务发生时间为取得车船所有权或者管理权的当月。")
+    "第8条规定车船税纳税义务发生时间为取得车船所有权或者管理权的当月。"
+    "仅核对第8条原文与结构化记录。"
+    [.art8ObligationTime]
+
+@[legal_model] def art8ClauseMapping : LegalModel.EnumerationMapping art8ClauseModel :=
+  art8ClauseModel.mapSingleExplicit
+    "车船税纳税义务发生时间为取得车船所有权或者管理权的当月" [.art8ObligationTime]
+
+@[norm_projection] def art8Projection : LegalModel.EnumerationProjection art8ClauseModel :=
+  art8ClauseMapping.statement .procedure "纳税人"
+    (decode := art8ClauseMapping.decode)
+    (proceduralTiming := some "取得车船所有权或者管理权的当月")
+
+@[legal_model] def art9ClauseModel : LegalModel (List TaxpayerFilingNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_044", "2019-04-23"⟩ (.ordinary 9) "1"
+      "车船税按年申报缴纳。具体申报纳税期限由省、自治区、直辖市人民政府规定。")
+    "第9条规定车船税按年申报缴纳，具体申报纳税期限由省级人民政府规定。"
+    "仅核对第9条原文与结构化记录。"
+    [.art9AnnualFiling]
+
+@[legal_model] def art9ClauseMapping : LegalModel.EnumerationMapping art9ClauseModel :=
+  art9ClauseModel.mapSingleExplicit
+    "车船税按年申报缴纳。具体申报纳税期限由省、自治区、直辖市人民政府规定" [.art9AnnualFiling]
+
+@[norm_projection] def art9Projection : LegalModel.EnumerationProjection art9ClauseModel :=
+  art9ClauseMapping.statement .procedure "纳税人"
+    (decode := art9ClauseMapping.decodeExact
+      "车船税按年申报缴纳；具体申报纳税期限由省、自治区、直辖市人民政府规定"
+      "车船税按年申报缴纳。具体申报纳税期限由省、自治区、直辖市人民政府规定")
+    (proceduralTiming := some "按年")
+
+@[legal_model] def art10p1ClauseModel : LegalModel (List TaxpayerFilingNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_044", "2019-04-23"⟩ (.ordinary 10) "1"
+      "公安、交通运输、农业、渔业等车船登记管理部门、船舶检验机构和车船税扣缴义务人的行业主管部门应当在提供车船有关信息等方面，协助税务机关加强车船税的征收管理。")
+    "第10条第1款规定相关登记管理部门、船舶检验机构和扣缴义务人行业主管部门协助税务机关加强车船税征收管理。"
+    "仅核对第10条第1款原文与结构化记录。"
+    [.art10p1AssistanceDuty]
+
+@[legal_model] def art10p1ClauseMapping : LegalModel.EnumerationMapping art10p1ClauseModel :=
+  art10p1ClauseModel.mapSingleExplicit
+    "公安、交通运输、农业、渔业等车船登记管理部门、船舶检验机构和车船税扣缴义务人的行业主管部门应当在提供车船有关信息等方面，协助税务机关加强车船税的征收管理"
+    [.art10p1AssistanceDuty]
+
+@[norm_projection] def art10p1Projection : LegalModel.EnumerationProjection art10p1ClauseModel :=
+  art10p1ClauseMapping.statement .duty
+    "公安、交通运输、农业、渔业等车船登记管理部门、船舶检验机构和车船税扣缴义务人的行业主管部门"
+    (decode := art10p1ClauseMapping.decodeExact
+      "在提供车船有关信息等方面，协助税务机关加强车船税的征收管理"
+      "公安、交通运输、农业、渔业等车船登记管理部门、船舶检验机构和车船税扣缴义务人的行业主管部门应当在提供车船有关信息等方面，协助税务机关加强车船税的征收管理")
 
 end CnLaw.Semantics.Economic.VehicleVesselTax.TaxpayerAndFiling

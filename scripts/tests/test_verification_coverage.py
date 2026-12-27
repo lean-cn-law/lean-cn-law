@@ -258,6 +258,24 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
         self.assertIn("Tests/Semantics/CreditorRevocationDeadline.lean", plan4.exemptions)
         self.assertIn("docs/research/interpretation-impact/v1/Audit.lean", plan4.exemptions)
 
+    def test_dirty_checkout_reports_isolation_without_claiming_negative_control(self) -> None:
+        from contextlib import redirect_stdout
+        from io import StringIO
+
+        snap = verify_coverage.git_tree_snapshot("HEAD", self.root)
+        original = (self.root / "CnLaw.lean").read_bytes()
+        (self.root / "CnLaw.lean").write_text("-- dirty\n", encoding="utf-8")
+        output = StringIO()
+        with redirect_stdout(output), verify_coverage.isolated_commit_workspace(snap, self.root) as work:
+            self.assertNotEqual(work, self.root)
+            self.assertEqual((work / "CnLaw.lean").read_bytes(), original)
+        log = output.getvalue()
+        self.assertIn("[isolated fixed-tree]", log)
+        self.assertIn(snap.commit_sha[:10], log)
+        self.assertIn("1 working-tree difference", log)
+        self.assertNotIn("negative-control", log)
+        self.assertNotIn("self-check", log)
+
     def test_classification_reads_fixed_git_blob_not_dirty_worktree(self) -> None:
         advisory = self.root / "CnLaw/Generated/CivilCommercial/NormVerify.lean"
         advisory.write_text("-- marker removed only in dirty working tree\n", encoding="utf-8", newline="\n")
@@ -417,13 +435,30 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
         # the same suites separately with Lake, here we inspect the commands.
         from unittest.mock import patch
 
+        from semantic_mutation_check import direct_imports
+
+        def emulate_lean_index(cmd, **kwargs):
+            # This command-count test mocks Lean. Supply the side file requested
+            # by the real runner, using one import from the contract under test.
+            if cmd[:4] != ["lake", "env", "lean", "-i"]:
+                return
+            source = (Path(kwargs["cwd"]) / cmd[-1]).read_text(encoding="utf-8")
+            name = min(m for m in direct_imports(source) if m.startswith("CnLaw.Semantics."))
+            key = json.dumps({"c": {"m": name, "n": "example"}})
+            index = {
+                "directImports": [[name, False, False, False]],
+                "references": {key: {"usages": [[1, 0, 1, 7, "_example"]]}},
+            }
+            with Path(cmd[4]).open("x", encoding="utf-8") as output:
+                json.dump(index, output)
+
         by_runner = _semantic_runner_contracts(ROOT)
         self.assertTrue(by_runner)
         for runner, contracts in by_runner.items():
             with self.subTest(runner=runner):
                 suite = unittest.TestLoader().discover(str(ROOT / "scripts/tests"), pattern=Path(runner).name)
                 result = unittest.TestResult()
-                with patch.object(subprocess, "run") as run:
+                with patch.object(subprocess, "run", side_effect=emulate_lean_index) as run:
                     suite.run(result)
                 self.assertTrue(result.wasSuccessful(), result.errors + result.failures)
                 self.assertFalse(result.skipped)

@@ -56,6 +56,8 @@ def edition_consumer_protection_impl_2024_03_15 : CnLaw.Edition.Reference := ⟨
 
 def edition_facial_recognition_rules_2021_06_08 : CnLaw.Edition.Reference := ⟨"facial_recognition_rules", "2021-06-08"⟩
 
+def edition_foreign_related_civil_law_2010_10_28 : CnLaw.Edition.Reference := ⟨"foreign_related_civil_law", "2010-10-28"⟩
+
 def edition_income_tax_impl_2018_12_18 : CnLaw.Edition.Reference := ⟨"income_tax_impl", "2018-12-18"⟩
 
 def edition_ip_punitive_interp_2026_04_07 : CnLaw.Edition.Reference := ⟨"ip_punitive_interp", "2026-04-07"⟩
@@ -71,6 +73,8 @@ def edition_labor_dispute_interp1_2020_12_29 : CnLaw.Edition.Reference := ⟨"la
 def edition_labor_dispute_interp2_2025_07_31 : CnLaw.Edition.Reference := ⟨"labor_dispute_interp2", "2025-07-31"⟩
 
 def edition_litigation_fee_measures_2006_12_19 : CnLaw.Edition.Reference := ⟨"litigation_fee_measures", "2006-12-19"⟩
+
+def edition_medical_insurance_law_2026_08_28 : CnLaw.Edition.Reference := ⟨"medical_insurance_law", "2026-08-28"⟩
 
 def edition_medical_security_fund_regulation_2021_01_15 : CnLaw.Edition.Reference := ⟨"medical_security_fund_regulation", "2021-01-15"⟩
 
@@ -113,6 +117,7 @@ def knownEditions : List CnLaw.Edition.Reference := [
   edition_construction_wage_guarantee_2021_08_17,
   edition_consumer_protection_impl_2024_03_15,
   edition_facial_recognition_rules_2021_06_08,
+  edition_foreign_related_civil_law_2010_10_28,
   edition_income_tax_impl_2018_12_18,
   edition_ip_punitive_interp_2026_04_07,
   edition_labor_arbitration_law_2007_12_29,
@@ -121,6 +126,7 @@ def knownEditions : List CnLaw.Edition.Reference := [
   edition_labor_dispute_interp1_2020_12_29,
   edition_labor_dispute_interp2_2025_07_31,
   edition_litigation_fee_measures_2006_12_19,
+  edition_medical_insurance_law_2026_08_28,
   edition_medical_security_fund_regulation_2021_01_15,
   edition_migrant_worker_wage_payment_regulation_2019_12_30,
   edition_network_data_security_regulation_2024_09_24,
@@ -195,6 +201,9 @@ def review_consumer_protection_impl_2024_03_15_53_1 : ReviewedValidity :=
 def review_facial_recognition_rules_2021_06_08_16_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_facial_recognition_rules_2021_06_08 ⟨16, 0⟩ "1" "本规定自2021年8月1日起施行。"), ⟨[⟨.corpus "facial_recognition_rules", 20210801, .commencement⟩]⟩, true⟩
 
+def review_foreign_related_civil_law_2010_10_28_52_1 : ReviewedValidity :=
+  ⟨(SourceText.inEdition edition_foreign_related_civil_law_2010_10_28 ⟨52, 0⟩ "1" "本法自2011年4月1日起施行。"), ⟨[⟨.corpus "foreign_related_civil_law", 20110401, .commencement⟩]⟩, true⟩
+
 def review_income_tax_impl_2018_12_18_36_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_income_tax_impl_2018_12_18 ⟨36, 0⟩ "1" "本条例自2019年1月1日起施行。"), ⟨[⟨.corpus "income_tax_impl", 20190101, .commencement⟩]⟩, true⟩
 
@@ -218,6 +227,9 @@ def review_labor_dispute_interp2_2025_07_31_21_1 : ReviewedValidity :=
 
 def review_litigation_fee_measures_2006_12_19_56_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_litigation_fee_measures_2006_12_19 ⟨56, 0⟩ "1" "本办法自2007年4月1日起施行。"), ⟨[⟨.corpus "litigation_fee_measures", 20070401, .commencement⟩]⟩, true⟩
+
+def review_medical_insurance_law_2026_08_28_56_1 : ReviewedValidity :=
+  ⟨(SourceText.inEdition edition_medical_insurance_law_2026_08_28 ⟨56, 0⟩ "1" "本法自2027年1月1日起施行。"), ⟨[⟨.corpus "medical_insurance_law", 20270101, .commencement⟩]⟩, true⟩
 
 def review_medical_security_fund_regulation_2021_01_15_50_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_medical_security_fund_regulation_2021_01_15 ⟨50, 0⟩ "1" "本条例自2021年5月1日起施行。"), ⟨[⟨.corpus "medical_security_fund_regulation", 20210501, .commencement⟩]⟩, true⟩
@@ -270,6 +282,7 @@ def reviewed : List ReviewedValidity := [
   review_construction_wage_guarantee_2021_08_17_29_1,
   review_consumer_protection_impl_2024_03_15_53_1,
   review_facial_recognition_rules_2021_06_08_16_1,
+  review_foreign_related_civil_law_2010_10_28_52_1,
   review_income_tax_impl_2018_12_18_36_1,
   review_ip_punitive_interp_2026_04_07_14_1,
   review_labor_arbitration_law_2007_12_29_54_1,
@@ -278,6 +291,7 @@ def reviewed : List ReviewedValidity := [
   review_labor_dispute_interp1_2020_12_29_54_1,
   review_labor_dispute_interp2_2025_07_31_21_1,
   review_litigation_fee_measures_2006_12_19_56_1,
+  review_medical_insurance_law_2026_08_28_56_1,
   review_medical_security_fund_regulation_2021_01_15_50_1,
   review_migrant_worker_wage_payment_regulation_2019_12_30_64_1,
   review_network_data_security_regulation_2024_09_24_64_1,
@@ -292,6 +306,7 @@ def reviewed : List ReviewedValidity := [
 
 -- Fixed original text with unresolved commencement metadata; advisory only.
 def unresolved : List (SourceText × String) := [
+  (SourceText.inEdition ⟨"auction_law", "2015-04-24"⟩ ⟨68, 0⟩ "1" "本法自1997年1月1日起施行。", "exact clause and version commencement metadata disagree"),
   (SourceText.inEdition ⟨"condominium_ownership_interp", "2020-12-23"⟩ ⟨19, 0⟩ "1" "本解释自2009年10月1日起施行。", "exact clause and version commencement metadata disagree"),
   (SourceText.inEdition ⟨"consumer_protection_law", "2013-10-25"⟩ ⟨63, 0⟩ "1" "本法自1994年1月1日起施行。", "exact clause and version commencement metadata disagree"),
   (SourceText.inEdition ⟨"ecological_punitive_interp", "2026-07-27"⟩ ⟨13, 0⟩ "1" "本规定自2022年1月20日起施行。", "exact clause and version commencement metadata disagree"),
@@ -302,11 +317,13 @@ def unresolved : List (SourceText × String) := [
   (SourceText.inEdition ⟨"labor_law", "2018-12-29"⟩ ⟨107, 0⟩ "1" "本法自1995年1月1日起施行。", "exact clause and version commencement metadata disagree"),
   (SourceText.inEdition ⟨"legislation_law", "2015-03-15"⟩ ⟨105, 0⟩ "1" "本法自2000年7月1日起施行。", "exact clause and version commencement metadata disagree"),
   (SourceText.inEdition ⟨"legislation_law", "2023-03-13"⟩ ⟨120, 0⟩ "1" "本法自2000年7月1日起施行。", "exact clause and version commencement metadata disagree"),
+  (SourceText.inEdition ⟨"patent_law", "2020-10-17"⟩ ⟨82, 0⟩ "1" "本法自1985年4月1日起施行。", "exact clause and version commencement metadata disagree"),
   (SourceText.inEdition ⟨"property_service_interp", "2020-12-23"⟩ ⟨5, 0⟩ "1" "本解释自2009年10月1日起施行。", "exact clause and version commencement metadata disagree"),
   (SourceText.inEdition ⟨"road_traffic_safety_law", "2021-04-29"⟩ ⟨124, 0⟩ "1" "本法自2004年5月1日起施行。", "exact clause and version commencement metadata disagree"),
   (SourceText.inEdition ⟨"shenzhen_wage_payment", "2025-10-30"⟩ ⟨60, 0⟩ "1" "本条例自2004年12月1日起施行。", "exact clause and version commencement metadata disagree"),
   (SourceText.inEdition ⟨"social_insurance_fund_advance_measures", "2018-12-14"⟩ ⟨18, 0⟩ "1" "本办法自2011年7月1日起施行。", "exact clause and version commencement metadata disagree"),
   (SourceText.inEdition ⟨"social_insurance_law", "2018-12-29"⟩ ⟨98, 0⟩ "1" "本法自2011年7月1日起施行。", "exact clause and version commencement metadata disagree"),
+  (SourceText.inEdition ⟨"tender_bidding_law", "2017-12-27"⟩ ⟨68, 0⟩ "1" "本法自2000年1月1日起施行。", "exact clause and version commencement metadata disagree"),
 ]
 
 end CnLaw.Generated.ValidityEvents

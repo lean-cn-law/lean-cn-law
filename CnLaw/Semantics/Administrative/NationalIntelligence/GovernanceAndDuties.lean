@@ -1209,4 +1209,503 @@ example :
     (art32CalendarPhases.expected 20180427).in2018AmendedEdition = true := by
   decide
 
+/-! ## 逐条机器核验投影（第1–4、6–14、20–22、26–27、32条） -/
+
+/-- 本模块所覆盖全部条文及分句的逐款规范子句索引（第 1–4、6–14、20–22、26–27、32 条）。 -/
+@[legal_model, legal_non_action] inductive GovernanceNormClause where
+  | art1p1Enact
+  | art1p1Purpose
+  | art1p1ConstBasis
+  | art2p1Guideline
+  | art3p1System
+  | art3p2CentralSecurityLeadership
+  | art3p3MilitaryCommission
+  | art4p1Principles
+  | art6p1StaffCode
+  | art7p1CitizenDuty
+  | art7p2StateProtection
+  | art8p1LegalityRights
+  | art9p1MajorReward
+  | art10p1Operations
+  | art11p1ForeignCollection
+  | art12p1Cooperation
+  | art13p1ForeignExchange
+  | art14p1RequestAssist
+  | art20p1LawfulProtection
+  | art21p1SpecialGuarantee
+  | art21p2PersonnelSystem
+  | art22p1Capability
+  | art22p2SciTechAnalysis
+  | art26p1InternalReview
+  | art27p1ReportRight
+  | art27p1OrganHandle
+  | art27p2NoRetaliation
+  | art27p3ChannelConfidential
+  | art32p1EffectiveDate
+  deriving DecidableEq, Repr
+
+/-- 第 1 条上游规范层（`S065.i_0`）已抽取部分（立法目的与制定本法），不含被上游遗漏的“根据宪法”。 -/
+@[legal_model] def art1p1ExtractedModel : LegalModel (List GovernanceNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 1) "1"
+    "为了加强和保障国家情报工作，维护国家安全和利益，根据宪法，制定本法。").literalModel
+    "核对第 1 条中被上游规范记录抽取的立法目的与制定本法两项分句。"
+    "仅绑定上游记录已抽取的“为了加强和保障国家情报工作，维护国家安全和利益”与“制定本法”；“根据宪法”另以未投影词项保留。"
+    [.art1p1Enact, .art1p1Purpose]
+
+@[legal_model] def art1p1ExtractedMap : EnumerationMapping art1p1ExtractedModel :=
+  art1p1ExtractedModel.mapAtoms
+    [("制定本法", .art1p1Enact),
+     ("为了加强和保障国家情报工作，维护国家安全和利益", .art1p1Purpose)]
+
+@[norm_projection] def art1p1NormProjection : EnumerationProjection art1p1ExtractedModel :=
+  art1p1ExtractedMap.statement .purpose "国家"
+    (decode := art1p1ExtractedMap.decodeWrappedParts "以" [("", ""), ("为了", "")])
+
+/-- 第 1 条宪法依据分句（未投影）：上游 `CnLawNational.N.Administrative.S065.i_0` 未在结构化字段中保留“根据宪法”，
+故仅作原文词项忠实映射，不伪造覆盖该依据的规范投影。 -/
+@[legal_model] def art1p1ConstBasisModel : LegalModel (List GovernanceNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 1) "1"
+    "为了加强和保障国家情报工作，维护国家安全和利益，根据宪法，制定本法。").literalModel
+    "保留第 1 条“根据宪法”立法依据原文词项。"
+    "因上游规范记录未抽取“根据宪法”，本映射故意不附加 `@[norm_projection]`，如实保持第 1 条为部分核验状态。"
+    [.art1p1ConstBasis]
+
+@[legal_model] def art1p1ConstBasisMap : EnumerationMapping art1p1ConstBasisModel :=
+  art1p1ConstBasisModel.mapSingleExplicit "根据宪法" [.art1p1ConstBasis]
+
+@[legal_model] def art2p1ClauseModel : LegalModel (List GovernanceNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 2) "1"
+    "国家情报工作坚持总体国家安全观，为国家重大决策提供情报参考，为防范和化解危害国家安全的风险提供情报支持，维护国家政权、主权、统一和领土完整、人民福祉、经济社会可持续发展和国家其他重大利益。").literalModel
+    "核对第 2 条国家情报工作总体国家安全观与基本职能宗旨。"
+    "仅核对第 2 条第 1 款。"
+    [.art2p1Guideline]
+
+@[legal_model] def art2p1ClauseMap : EnumerationMapping art2p1ClauseModel :=
+  art2p1ClauseModel.mapSingleExplicit
+    "国家情报工作坚持总体国家安全观，为国家重大决策提供情报参考，为防范和化解危害国家安全的风险提供情报支持，维护国家政权、主权、统一和领土完整、人民福祉、经济社会可持续发展和国家其他重大利益"
+    [.art2p1Guideline]
+
+@[norm_projection] def art2p1NormProjection : EnumerationProjection art2p1ClauseModel :=
+  art2p1ClauseMap.statement .purpose "国家情报工作"
+    (decode := art2p1ClauseMap.decodeWrapped "国家情报工作" "")
+
+@[legal_model] def art3p1ClauseModel : LegalModel (List GovernanceNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 3) "1"
+    "国家建立健全集中统一、分工协作、科学高效的国家情报体制。").literalModel
+    "核对第 3 条第 1 款国家情报体制建设义务。"
+    "仅核对第 3 条第 1 款。"
+    [.art3p1System]
+
+@[legal_model] def art3p1ClauseMap : EnumerationMapping art3p1ClauseModel :=
+  art3p1ClauseModel.mapSingleExplicit
+    "国家建立健全集中统一、分工协作、科学高效的国家情报体制"
+    [.art3p1System]
+
+@[norm_projection] def art3p1NormProjection : EnumerationProjection art3p1ClauseModel :=
+  art3p1ClauseMap.statement .duty "国家"
+    (decode := art3p1ClauseMap.decodeWrapped "国家" "")
+
+@[legal_model] def art3p2ClauseModel : LegalModel (List GovernanceNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 3) "2"
+    "中央国家安全领导机构对国家情报工作实行统一领导，制定国家情报工作方针政策，规划国家情报工作整体发展，建立健全国家情报工作协调机制，统筹协调各领域国家情报工作，研究决定国家情报工作中的重大事项。").literalModel
+    "核对第 3 条第 2 款中央国家安全领导机构统一领导与统筹协调职权。"
+    "仅核对第 3 条第 2 款。"
+    [.art3p2CentralSecurityLeadership]
+
+@[legal_model] def art3p2ClauseMap : EnumerationMapping art3p2ClauseModel :=
+  art3p2ClauseModel.mapSingleExplicit
+    "中央国家安全领导机构对国家情报工作实行统一领导，制定国家情报工作方针政策，规划国家情报工作整体发展，建立健全国家情报工作协调机制，统筹协调各领域国家情报工作，研究决定国家情报工作中的重大事项"
+    [.art3p2CentralSecurityLeadership]
+
+@[norm_projection] def art3p2NormProjection : EnumerationProjection art3p2ClauseModel :=
+  art3p2ClauseMap.statement .authority "中央国家安全领导机构"
+    (decode := art3p2ClauseMap.decodeWrapped "中央国家安全领导机构" "")
+
+@[legal_model] def art3p3ClauseModel : LegalModel (List GovernanceNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 3) "3"
+    "中央军事委员会统一领导和组织军队情报工作。").literalModel
+    "核对第 3 条第 3 款中央军事委员会统一领导和组织军队情报工作职权。"
+    "仅核对第 3 条第 3 款。"
+    [.art3p3MilitaryCommission]
+
+@[legal_model] def art3p3ClauseMap : EnumerationMapping art3p3ClauseModel :=
+  art3p3ClauseModel.mapSingleExplicit
+    "中央军事委员会统一领导和组织军队情报工作"
+    [.art3p3MilitaryCommission]
+
+@[norm_projection] def art3p3NormProjection : EnumerationProjection art3p3ClauseModel :=
+  art3p3ClauseMap.statement .authority "中央军事委员会"
+    (decode := art3p3ClauseMap.decodeWrapped "中央军事委员会" "")
+
+@[legal_model] def art4p1ClauseModel : LegalModel (List GovernanceNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 4) "1"
+    "国家情报工作坚持公开工作与秘密工作相结合、专门工作与群众路线相结合、分工负责与协作配合相结合的原则。").literalModel
+    "核对第 4 条国家情报工作三组结合原则。"
+    "仅核对第 4 条第 1 款。"
+    [.art4p1Principles]
+
+@[legal_model] def art4p1ClauseMap : EnumerationMapping art4p1ClauseModel :=
+  art4p1ClauseModel.mapSingleExplicit
+    "国家情报工作坚持公开工作与秘密工作相结合、专门工作与群众路线相结合、分工负责与协作配合相结合的原则"
+    [.art4p1Principles]
+
+@[norm_projection] def art4p1NormProjection : EnumerationProjection art4p1ClauseModel :=
+  art4p1ClauseMap.statement .purpose "国家情报工作"
+    (decode := art4p1ClauseMap.decodeWrapped "国家情报工作" "")
+
+@[legal_model] def art6p1ClauseModel : LegalModel (List GovernanceNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 6) "1"
+    "国家情报工作机构及其工作人员应当忠于国家和人民，遵守宪法和法律，忠于职守，纪律严明，清正廉洁，无私奉献，坚决维护国家安全和利益。").literalModel
+    "核对第 6 条国家情报工作机构及其工作人员职业准则义务。"
+    "仅核对第 6 条第 1 款。"
+    [.art6p1StaffCode]
+
+@[legal_model] def art6p1ClauseMap : EnumerationMapping art6p1ClauseModel :=
+  art6p1ClauseModel.mapSingleExplicit
+    "国家情报工作机构及其工作人员应当忠于国家和人民，遵守宪法和法律，忠于职守，纪律严明，清正廉洁，无私奉献，坚决维护国家安全和利益"
+    [.art6p1StaffCode]
+
+@[norm_projection] def art6p1NormProjection : EnumerationProjection art6p1ClauseModel :=
+  art6p1ClauseMap.statement .duty "国家情报工作机构及其工作人员"
+    (decode := art6p1ClauseMap.decodeWrapped "国家情报工作机构及其工作人员应当" "")
+
+@[legal_model] def art7p1ClauseModel : LegalModel (List GovernanceNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 7) "1"
+    "任何组织和公民都应当依法支持、协助和配合国家情报工作，保守所知悉的国家情报工作秘密。").literalModel
+    "核对第 7 条第 1 款任何组织和公民支持协助配合与保守国家情报工作秘密义务。"
+    "仅核对第 7 条第 1 款。"
+    [.art7p1CitizenDuty]
+
+@[legal_model] def art7p1ClauseMap : EnumerationMapping art7p1ClauseModel :=
+  art7p1ClauseModel.mapSingleExplicit
+    "任何组织和公民都应当依法支持、协助和配合国家情报工作，保守所知悉的国家情报工作秘密"
+    [.art7p1CitizenDuty]
+
+@[norm_projection] def art7p1NormProjection : EnumerationProjection art7p1ClauseModel :=
+  art7p1ClauseMap.statement .duty "任何组织和公民"
+    (decode := art7p1ClauseMap.decodeWrapped "任何组织和公民都应当" "")
+
+@[legal_model] def art7p2ClauseModel : LegalModel (List GovernanceNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 7) "2"
+    "国家对支持、协助和配合国家情报工作的个人和组织给予保护。").literalModel
+    "核对第 7 条第 2 款支持、协助和配合国家情报工作的个人和组织获得国家保护的权利。"
+    "仅核对第 7 条第 2 款。"
+    [.art7p2StateProtection]
+
+@[legal_model] def art7p2ClauseMap : EnumerationMapping art7p2ClauseModel :=
+  art7p2ClauseModel.mapSingleExplicit
+    "国家对支持、协助和配合国家情报工作的个人和组织给予保护"
+    [.art7p2StateProtection]
+
+@[norm_projection] def art7p2NormProjection : EnumerationProjection art7p2ClauseModel :=
+  art7p2ClauseMap.statement .right "支持、协助和配合国家情报工作的个人和组织"
+    (decode := art7p2ClauseMap.decodeExact
+      "获得国家保护"
+      "国家对支持、协助和配合国家情报工作的个人和组织给予保护")
+
+@[legal_model] def art8p1ClauseModel : LegalModel (List GovernanceNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 8) "1"
+    "国家情报工作应当依法进行，尊重和保障人权，维护个人和组织的合法权益。").literalModel
+    "核对第 8 条国家情报工作依法进行、尊重保障人权与维护合法权益义务。"
+    "仅核对第 8 条第 1 款。"
+    [.art8p1LegalityRights]
+
+@[legal_model] def art8p1ClauseMap : EnumerationMapping art8p1ClauseModel :=
+  art8p1ClauseModel.mapSingleExplicit
+    "国家情报工作应当依法进行，尊重和保障人权，维护个人和组织的合法权益"
+    [.art8p1LegalityRights]
+
+@[norm_projection] def art8p1NormProjection : EnumerationProjection art8p1ClauseModel :=
+  art8p1ClauseMap.statement .duty "国家情报工作"
+    (decode := art8p1ClauseMap.decodeWrapped "国家情报工作应当" "")
+
+@[legal_model] def art9p1ClauseModel : LegalModel (List GovernanceNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 9) "1"
+    "国家对在国家情报工作中作出重大贡献的个人和组织给予表彰和奖励。").literalModel
+    "核对第 9 条作出重大贡献的个人和组织获得国家表彰和奖励权利。"
+    "仅核对第 9 条第 1 款。"
+    [.art9p1MajorReward]
+
+@[legal_model] def art9p1ClauseMap : EnumerationMapping art9p1ClauseModel :=
+  art9p1ClauseModel.mapSingleExplicit
+    "国家对在国家情报工作中作出重大贡献的个人和组织给予表彰和奖励"
+    [.art9p1MajorReward]
+
+@[norm_projection] def art9p1NormProjection : EnumerationProjection art9p1ClauseModel :=
+  art9p1ClauseMap.statement .right "在国家情报工作中作出重大贡献的个人和组织"
+    (decode := art9p1ClauseMap.decodeExact
+      "获得国家表彰和奖励"
+      "国家对在国家情报工作中作出重大贡献的个人和组织给予表彰和奖励")
+
+@[legal_model] def art10p1ClauseModel : LegalModel (List GovernanceNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 10) "1"
+    "国家情报工作机构根据工作需要，依法使用必要的方式、手段和渠道，在境内外开展情报工作。").literalModel
+    "核对第 10 条国家情报工作机构境内外依法开展情报工作职权。"
+    "仅核对第 10 条第 1 款。"
+    [.art10p1Operations]
+
+@[legal_model] def art10p1ClauseMap : EnumerationMapping art10p1ClauseModel :=
+  art10p1ClauseModel.mapSingleExplicit
+    "国家情报工作机构根据工作需要，依法使用必要的方式、手段和渠道，在境内外开展情报工作"
+    [.art10p1Operations]
+
+@[norm_projection] def art10p1NormProjection : EnumerationProjection art10p1ClauseModel :=
+  art10p1ClauseMap.statement .authority "国家情报工作机构"
+    (decode := art10p1ClauseMap.decodeWrapped "国家情报工作机构" "")
+    (prerequisites := ["根据工作需要"])
+
+@[legal_model] def art11p1ClauseModel : LegalModel (List GovernanceNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 11) "1"
+    "国家情报工作机构应当依法搜集和处理境外机构、组织、个人实施或者指使、资助他人实施的，或者境内外机构、组织、个人相勾结实施的危害中华人民共和国国家安全和利益行为的相关情报，为防范、制止和惩治上述行为提供情报依据或者参考。").literalModel
+    "核对第 11 条国家情报工作机构涉外危害国家安全行为情报搜集处理义务。"
+    "仅核对第 11 条第 1 款。"
+    [.art11p1ForeignCollection]
+
+@[legal_model] def art11p1ClauseMap : EnumerationMapping art11p1ClauseModel :=
+  art11p1ClauseModel.mapSingleExplicit
+    "国家情报工作机构应当依法搜集和处理境外机构、组织、个人实施或者指使、资助他人实施的，或者境内外机构、组织、个人相勾结实施的危害中华人民共和国国家安全和利益行为的相关情报，为防范、制止和惩治上述行为提供情报依据或者参考"
+    [.art11p1ForeignCollection]
+
+@[norm_projection] def art11p1NormProjection : EnumerationProjection art11p1ClauseModel :=
+  art11p1ClauseMap.statement .duty "国家情报工作机构"
+    (decode := art11p1ClauseMap.decodeWrapped "国家情报工作机构应当" "")
+
+@[legal_model] def art12p1ClauseModel : LegalModel (List GovernanceNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 12) "1"
+    "国家情报工作机构可以按照国家有关规定，与有关个人和组织建立合作关系，委托开展相关工作。").literalModel
+    "核对第 12 条建立合作关系与委托开展相关工作许可。"
+    "仅核对第 12 条第 1 款。"
+    [.art12p1Cooperation]
+
+@[legal_model] def art12p1ClauseMap : EnumerationMapping art12p1ClauseModel :=
+  art12p1ClauseModel.mapSingleExplicit
+    "国家情报工作机构可以按照国家有关规定，与有关个人和组织建立合作关系，委托开展相关工作"
+    [.art12p1Cooperation]
+
+@[norm_projection] def art12p1NormProjection : EnumerationProjection art12p1ClauseModel :=
+  art12p1ClauseMap.statement .permission "国家情报工作机构"
+    (decode := art12p1ClauseMap.decodeWrapped "国家情报工作机构可以" "")
+    (prerequisites := ["按照国家有关规定"])
+
+@[legal_model] def art13p1ClauseModel : LegalModel (List GovernanceNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 13) "1"
+    "国家情报工作机构可以按照国家有关规定，开展对外交流与合作。").literalModel
+    "核对第 13 条国家情报工作机构开展对外交流与合作许可。"
+    "仅核对第 13 条第 1 款。"
+    [.art13p1ForeignExchange]
+
+@[legal_model] def art13p1ClauseMap : EnumerationMapping art13p1ClauseModel :=
+  art13p1ClauseModel.mapSingleExplicit
+    "国家情报工作机构可以按照国家有关规定，开展对外交流与合作"
+    [.art13p1ForeignExchange]
+
+@[norm_projection] def art13p1NormProjection : EnumerationProjection art13p1ClauseModel :=
+  art13p1ClauseMap.statement .permission "国家情报工作机构"
+    (decode := art13p1ClauseMap.decodeWrapped "国家情报工作机构可以按照国家有关规定，" "")
+    (prerequisites := ["按照国家有关规定"])
+
+@[legal_model] def art14p1ClauseModel : LegalModel (List GovernanceNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 14) "1"
+    "国家情报工作机构依法开展情报工作，可以要求有关机关、组织和公民提供必要的支持、协助和配合。").literalModel
+    "核对第 14 条国家情报工作机构要求有关机关、组织和公民提供必要支持协助配合许可。"
+    "仅核对第 14 条第 1 款。"
+    [.art14p1RequestAssist]
+
+@[legal_model] def art14p1ClauseMap : EnumerationMapping art14p1ClauseModel :=
+  art14p1ClauseModel.mapSingleExplicit
+    "国家情报工作机构依法开展情报工作，可以要求有关机关、组织和公民提供必要的支持、协助和配合"
+    [.art14p1RequestAssist]
+
+@[norm_projection] def art14p1NormProjection : EnumerationProjection art14p1ClauseModel :=
+  art14p1ClauseMap.statement .permission "国家情报工作机构"
+    (decode := art14p1ClauseMap.decodeWrapped "国家情报工作机构依法开展情报工作，可以" "")
+    (prerequisites := ["依法开展情报工作"])
+
+@[legal_model] def art20p1ClauseModel : LegalModel (List GovernanceNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 20) "1"
+    "国家情报工作机构及其工作人员依法开展情报工作，受法律保护。").literalModel
+    "核对第 20 条国家情报工作机构及其工作人员依法开展情报工作受法律保护权利。"
+    "仅核对第 20 条第 1 款。"
+    [.art20p1LawfulProtection]
+
+@[legal_model] def art20p1ClauseMap : EnumerationMapping art20p1ClauseModel :=
+  art20p1ClauseModel.mapSingleExplicit
+    "国家情报工作机构及其工作人员依法开展情报工作，受法律保护"
+    [.art20p1LawfulProtection]
+
+@[norm_projection] def art20p1NormProjection : EnumerationProjection art20p1ClauseModel :=
+  art20p1ClauseMap.statement .right "国家情报工作机构及其工作人员"
+    (decode := art20p1ClauseMap.decodeExact
+      "依法开展情报工作受法律保护"
+      "国家情报工作机构及其工作人员依法开展情报工作，受法律保护")
+    (prerequisites := ["依法开展情报工作"])
+
+@[legal_model] def art21p1ClauseModel : LegalModel (List GovernanceNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 21) "1"
+    "国家加强国家情报工作机构建设，对其机构设置、人员、编制、经费、资产实行特殊管理，给予特殊保障。").literalModel
+    "核对第 21 条第 1 款国家对国家情报工作机构实行特殊管理与特殊保障义务。"
+    "仅核对第 21 条第 1 款。"
+    [.art21p1SpecialGuarantee]
+
+@[legal_model] def art21p1ClauseMap : EnumerationMapping art21p1ClauseModel :=
+  art21p1ClauseModel.mapSingleExplicit
+    "国家加强国家情报工作机构建设，对其机构设置、人员、编制、经费、资产实行特殊管理，给予特殊保障"
+    [.art21p1SpecialGuarantee]
+
+@[norm_projection] def art21p1NormProjection : EnumerationProjection art21p1ClauseModel :=
+  art21p1ClauseMap.statement .duty "国家"
+    (decode := art21p1ClauseMap.decodeWrapped "国家" "")
+
+@[legal_model] def art21p2ClauseModel : LegalModel (List GovernanceNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 21) "2"
+    "国家建立适应情报工作需要的人员录用、选调、考核、培训、待遇、退出等管理制度。").literalModel
+    "核对第 21 条第 2 款国家建立专门情报人员管理制度义务。"
+    "仅核对第 21 条第 2 款。"
+    [.art21p2PersonnelSystem]
+
+@[legal_model] def art21p2ClauseMap : EnumerationMapping art21p2ClauseModel :=
+  art21p2ClauseModel.mapSingleExplicit
+    "国家建立适应情报工作需要的人员录用、选调、考核、培训、待遇、退出等管理制度"
+    [.art21p2PersonnelSystem]
+
+@[norm_projection] def art21p2NormProjection : EnumerationProjection art21p2ClauseModel :=
+  art21p2ClauseMap.statement .duty "国家"
+    (decode := art21p2ClauseMap.decodeWrapped "国家" "")
+
+@[legal_model] def art22p1ClauseModel : LegalModel (List GovernanceNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 22) "1"
+    "国家情报工作机构应当适应情报工作需要，提高开展情报工作的能力。").literalModel
+    "核对第 22 条第 1 款提高开展情报工作能力义务。"
+    "仅核对第 22 条第 1 款。"
+    [.art22p1Capability]
+
+@[legal_model] def art22p1ClauseMap : EnumerationMapping art22p1ClauseModel :=
+  art22p1ClauseModel.mapSingleExplicit
+    "国家情报工作机构应当适应情报工作需要，提高开展情报工作的能力"
+    [.art22p1Capability]
+
+@[norm_projection] def art22p1NormProjection : EnumerationProjection art22p1ClauseModel :=
+  art22p1ClauseMap.statement .duty "国家情报工作机构"
+    (decode := art22p1ClauseMap.decodeWrapped "国家情报工作机构应当" "")
+
+@[legal_model] def art22p2ClauseModel : LegalModel (List GovernanceNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 22) "2"
+    "国家情报工作机构应当运用科学技术手段，提高对情报信息的鉴别、筛选、综合和研判分析水平。").literalModel
+    "核对第 22 条第 2 款运用科学技术手段提高情报研判分析水平义务。"
+    "仅核对第 22 条第 2 款。"
+    [.art22p2SciTechAnalysis]
+
+@[legal_model] def art22p2ClauseMap : EnumerationMapping art22p2ClauseModel :=
+  art22p2ClauseModel.mapSingleExplicit
+    "国家情报工作机构应当运用科学技术手段，提高对情报信息的鉴别、筛选、综合和研判分析水平"
+    [.art22p2SciTechAnalysis]
+
+@[norm_projection] def art22p2NormProjection : EnumerationProjection art22p2ClauseModel :=
+  art22p2ClauseMap.statement .duty "国家情报工作机构"
+    (decode := art22p2ClauseMap.decodeWrapped "国家情报工作机构应当" "")
+
+@[legal_model] def art26p1ClauseModel : LegalModel (List GovernanceNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 26) "1"
+    "国家情报工作机构应当建立健全严格的监督和安全审查制度，对其工作人员遵守法律和纪律等情况进行监督，并依法采取必要措施，定期或者不定期进行安全审查。").literalModel
+    "核对第 26 条国家情报工作机构建立监督与安全审查制度义务。"
+    "仅核对第 26 条第 1 款。"
+    [.art26p1InternalReview]
+
+@[legal_model] def art26p1ClauseMap : EnumerationMapping art26p1ClauseModel :=
+  art26p1ClauseModel.mapSingleExplicit
+    "国家情报工作机构应当建立健全严格的监督和安全审查制度，对其工作人员遵守法律和纪律等情况进行监督，并依法采取必要措施，定期或者不定期进行安全审查"
+    [.art26p1InternalReview]
+
+@[norm_projection] def art26p1NormProjection : EnumerationProjection art26p1ClauseModel :=
+  art26p1ClauseMap.statement .duty "国家情报工作机构"
+    (decode := art26p1ClauseMap.decodeWrapped "国家情报工作机构应当" "")
+    (proceduralTiming := some "定期或者不定期")
+
+@[legal_model] def art27p1ReportModel : LegalModel (List GovernanceNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 27) "1"
+    "任何个人和组织对国家情报工作机构及其工作人员超越职权、滥用职权和其他违法违纪行为，有权检举、控告。").literalModel
+    "核对第 27 条第 1 款前句任何个人和组织的检举、控告权。"
+    "仅核对第 27 条第 1 款第一句。"
+    [.art27p1ReportRight]
+
+@[legal_model] def art27p1ReportMap : EnumerationMapping art27p1ReportModel :=
+  art27p1ReportModel.mapSingleExplicit
+    "任何个人和组织对国家情报工作机构及其工作人员超越职权、滥用职权和其他违法违纪行为，有权检举、控告"
+    [.art27p1ReportRight]
+
+@[norm_projection] def art27p1ReportProjection : EnumerationProjection art27p1ReportModel :=
+  art27p1ReportMap.statement .right "任何个人和组织"
+    (decode := art27p1ReportMap.decodeWrapped "任何个人和组织" "")
+    (prerequisites := ["国家情报工作机构及其工作人员存在超越职权、滥用职权和其他违法违纪行为"])
+
+@[legal_model] def art27p1HandleModel : LegalModel (List GovernanceNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 27) "1"
+    "受理检举、控告的有关机关应当及时查处，并将查处结果告知检举人、控告人。").literalModel
+    "核对第 27 条第 1 款后句受理机关及时查处并告知结果义务。"
+    "仅核对第 27 条第 1 款第二句。"
+    [.art27p1OrganHandle]
+
+@[legal_model] def art27p1HandleMap : EnumerationMapping art27p1HandleModel :=
+  art27p1HandleModel.mapSingleExplicit
+    "受理检举、控告的有关机关应当及时查处，并将查处结果告知检举人、控告人"
+    [.art27p1OrganHandle]
+
+@[norm_projection] def art27p1HandleProjection : EnumerationProjection art27p1HandleModel :=
+  art27p1HandleMap.statement .duty "受理检举、控告的有关机关"
+    (decode := art27p1HandleMap.decodeWrapped "受理检举、控告的有关机关应当" "")
+    (prerequisites := ["受理检举、控告"])
+    (proceduralTiming := some "及时")
+
+@[legal_model] def art27p2ClauseModel : LegalModel (List GovernanceNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 27) "2"
+    "对依法检举、控告国家情报工作机构及其工作人员的个人和组织，任何个人和组织不得压制和打击报复。").literalModel
+    "核对第 27 条第 2 款禁止压制和打击报复检举人、控告人规范。"
+    "仅核对第 27 条第 2 款。"
+    [.art27p2NoRetaliation]
+
+@[legal_model] def art27p2ClauseMap : EnumerationMapping art27p2ClauseModel :=
+  art27p2ClauseModel.mapSingleExplicit
+    "对依法检举、控告国家情报工作机构及其工作人员的个人和组织，任何个人和组织不得压制和打击报复"
+    [.art27p2NoRetaliation]
+
+@[norm_projection] def art27p2NormProjection : EnumerationProjection art27p2ClauseModel :=
+  art27p2ClauseMap.statement .prohibition "任何个人和组织"
+    (decode := art27p2ClauseMap.decodeExact
+      "不得压制和打击报复依法检举、控告国家情报工作机构及其工作人员的个人和组织"
+      "对依法检举、控告国家情报工作机构及其工作人员的个人和组织，任何个人和组织不得压制和打击报复")
+    (prerequisites := ["个人和组织依法检举、控告国家情报工作机构及其工作人员"])
+
+@[legal_model] def art27p3ClauseModel : LegalModel (List GovernanceNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 27) "3"
+    "国家情报工作机构应当为个人和组织检举、控告、反映情况提供便利渠道，并为检举人、控告人保密。").literalModel
+    "核对第 27 条第 3 款提供便利渠道与为检举人、控告人保密义务。"
+    "仅核对第 27 条第 3 款。"
+    [.art27p3ChannelConfidential]
+
+@[legal_model] def art27p3ClauseMap : EnumerationMapping art27p3ClauseModel :=
+  art27p3ClauseModel.mapSingleExplicit
+    "国家情报工作机构应当为个人和组织检举、控告、反映情况提供便利渠道，并为检举人、控告人保密"
+    [.art27p3ChannelConfidential]
+
+@[norm_projection] def art27p3NormProjection : EnumerationProjection art27p3ClauseModel :=
+  art27p3ClauseMap.statement .duty "国家情报工作机构"
+    (decode := art27p3ClauseMap.decodeWrapped "国家情报工作机构应当" "")
+
+@[legal_model] def art32p1ClauseModel : LegalModel (List GovernanceNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 32) "1"
+    "本法自2017年6月28日起施行。").literalModel
+    "核对第 32 条本法施行日期效力规范。"
+    "仅核对第 32 条第 1 款。"
+    [.art32p1EffectiveDate]
+
+@[legal_model] def art32p1ClauseMap : EnumerationMapping art32p1ClauseModel :=
+  art32p1ClauseModel.mapSingleExplicit
+    "本法自2017年6月28日起施行"
+    [.art32p1EffectiveDate]
+
+@[norm_projection] def art32p1NormProjection : EnumerationProjection art32p1ClauseModel :=
+  art32p1ClauseMap.statement .effect "本法"
+    (decode := art32p1ClauseMap.decodeWrapped "本法" "")
+    (proceduralTiming := some "2017年6月28日")
+
 end CnLaw.Semantics.Administrative.NationalIntelligence.GovernanceAndDuties

@@ -7,6 +7,12 @@
   },
   {
     "law_id": "cn_04_065",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.NationalIntelligence.NationalIntelligence",
+    "theorem": "CnLaw.Semantics.NationalIntelligence.art5p2_cooperation_iff"
+  },
+  {
+    "law_id": "cn_04_065",
     "article": "15",
     "module": "CnLaw.Semantics.Administrative.NationalIntelligence.NationalIntelligence",
     "theorem": "CnLaw.Semantics.NationalIntelligence.art15_authorized_iff"
@@ -88,6 +94,12 @@
     "article": "23",
     "module": "CnLaw.Semantics.Administrative.NationalIntelligence.NationalIntelligence",
     "theorem": "CnLaw.Semantics.NationalIntelligence.art23_protection_status"
+  },
+  {
+    "law_id": "cn_04_065",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.NationalIntelligence.NationalIntelligence",
+    "theorem": "CnLaw.Semantics.NationalIntelligence.art24p1_resettlement_iff"
   },
   {
     "law_id": "cn_04_065",

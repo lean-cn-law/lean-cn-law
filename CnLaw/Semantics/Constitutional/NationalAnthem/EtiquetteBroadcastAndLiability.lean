@@ -8,9 +8,9 @@ import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment
 /-!
 # 《中华人民共和国国歌法》礼仪、禁区、教育宣传、播放、监管与责任（第1–3、5、7–9、11–16条）
 
-2017 年 9 月 1 日第十二届全国人民代表大会常务委员会第二十九次会议通过，依第十六条自
-2017 年 10 月 1 日起施行（全国目录 `cn_02_042`，官方文本锚点
-`lexifina/china-law@8cfb75cfc5/法律/国歌法`）。
+2017 年 9 月 1 日第十二届全国人民代表大会常务委员会第二十九次会议通过并公布（权威版别 `2017-09-01`，
+见 `corpus/national/cn_02_042/source.json`），依第十六条自 2017 年 10 月 1 日起施行（全国目录 `cn_02_042`，
+官方文本锚点 `lexifina/china-law@8cfb75cfc5/法律/国歌法`）。
 
 ## 已建模条款与阅读导航
 1. **第1条（立法目的与宪法依据）**：`purposeModel` 核对宪法依据与五项目标。
@@ -100,7 +100,7 @@ private theorem anyOf_established_iff {α : Type} (xs : List α) (f : α → Fac
   deriving DecidableEq, Repr
 
 @[legal_model] def purposeModel : LegalModel (AnthemPurposeFacts → FactStatus) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-10-01"⟩ (.ordinary 1) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-09-01"⟩ (.ordinary 1) "1"
     "为了维护国歌的尊严，规范国歌的奏唱、播放和使用，增强公民的国家观念，弘扬爱国主义精神，培育和践行社会主义核心价值观，根据宪法，制定本法。").literalModel
     "本法根据宪法制定，旨在维护国歌尊严、规范奏唱播放与使用、增强国家观念、弘扬爱国主义及培育践行社会主义核心价值观。"
     "仅刻画第1条立法目的与宪法依据核对框架。"
@@ -137,7 +137,7 @@ theorem art1_purpose_iff (f : AnthemPurposeFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def statutoryAnthemWorks : LegalModel (List StatutoryAnthemWork) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-10-01"⟩ (.ordinary 2) "1" "中华人民共和国国歌是《义勇军进行曲》。").literalModel
+  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-09-01"⟩ (.ordinary 2) "1" "中华人民共和国国歌是《义勇军进行曲》。").literalModel
     "中华人民共和国国歌唯一确定为《义勇军进行曲》。"
     "具体歌词和曲谱依本法附件五线谱版、简谱版确定。"
     [.marchOfTheVolunteers]
@@ -160,17 +160,46 @@ theorem art2_anthem_identity_cases (x : FactStatus) :
 
 /-! ## 第3条：象征地位与一切公民和组织的尊重维护尊严义务 -/
 
+@[legal_model] structure AnthemSymbolStatusFacts where
+  isNationalAnthem : FactStatus
+  recognizedAsNationalSymbol : FactStatus
+  recognizedAsNationalSign : FactStatus
+  deriving DecidableEq, Repr
+
+@[legal_model] def symbolAndEmblemModel : LegalModel (AnthemSymbolStatusFacts → FactStatus) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-09-01"⟩ (.ordinary 3) "1"
+    "中华人民共和国国歌是中华人民共和国的象征和标志。").literalModel
+    "中华人民共和国国歌兼具中华人民共和国象征和标志双重宪制地位。"
+    "仅刻画第3条第1款象征与标志地位核对。"
+    (fun f => FactStatus.all [f.isNationalAnthem, f.recognizedAsNationalSymbol, f.recognizedAsNationalSign])
+
+theorem art3_symbol_and_emblem_iff (f : AnthemSymbolStatusFacts) :
+    (symbolAndEmblemModel.expected f = .established ↔
+      f.isNationalAnthem = .established ∧
+      f.recognizedAsNationalSymbol = .established ∧
+      f.recognizedAsNationalSign = .established) ∧
+    (symbolAndEmblemModel.expected f = .negated ↔
+      f.isNationalAnthem = .negated ∨
+      f.recognizedAsNationalSymbol = .negated ∨
+      f.recognizedAsNationalSign = .negated) := by
+  constructor
+  · simp only [symbolAndEmblemModel, LawSource.SourceText.literalModel, LegalModel.literal,
+      FactStatus.all_eq_established_iff, List.mem_cons, List.not_mem_nil, or_false,
+      forall_eq_or_imp, forall_eq]
+  · simp only [symbolAndEmblemModel, LawSource.SourceText.literalModel, LegalModel.literal,
+      all_cons_negated, all_nil_negated, or_false]
+
 @[legal_model, legal_non_action] inductive AnthemObligorKind where
   | citizen
   | organization
   deriving DecidableEq, Repr
 
 @[legal_model] def anthemObligors : LegalModel (List AnthemObligorKind) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-10-01"⟩ (.ordinary 3) "2" "一切公民和组织都应当尊重国歌，维护国歌的尊严。").literalModel
+  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-09-01"⟩ (.ordinary 3) "2" "一切公民和组织都应当尊重国歌，维护国歌的尊严。").literalModel
     "一切公民和组织均负有尊重国歌和维护国歌尊严的义务。"
     "结合第一款国歌作为中华人民共和国象征和标志的宪法性地位。"
     [.citizen, .organization]
-    (supporting := [.related (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-10-01"⟩ (.ordinary 3) "1" "中华人民共和国国歌是中华人民共和国的象征和标志。")
+    (supporting := [.related (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-09-01"⟩ (.ordinary 3) "1" "中华人民共和国国歌是中华人民共和国的象征和标志。")
       "第一款确立国歌的象征与标志地位。"])
 
 @[legal_model] def anthemObligorsMap : EnumerationMapping anthemObligors :=
@@ -215,7 +244,7 @@ theorem art3_respect_duty_iff (f : AnthemRespectFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def advocatedPerformanceModel : LegalModel (AdvocatedPerformanceFacts → FactStatus) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-10-01"⟩ (.ordinary 5) "1" "国家倡导公民和组织在适宜的场合奏唱国歌，表达爱国情感。").literalModel
+  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-09-01"⟩ (.ordinary 5) "1" "国家倡导公民和组织在适宜的场合奏唱国歌，表达爱国情感。").literalModel
     "公民和组织在适宜场合奏唱国歌以表达爱国情感的，属于国家倡导许可范围。"
     "本条属倡导性规范而非第4条意义上的强制奏唱义务；不适宜场合仍受第8条禁止规范约束。"
     (fun f =>
@@ -246,7 +275,7 @@ theorem art5_advocated_iff (f : AdvocatedPerformanceFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def etiquetteRequirements : LegalModel (List EtiquetteRequirement) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-10-01"⟩ (.ordinary 7) "1" "奏唱国歌时，在场人员应当肃立，举止庄重，不得有不尊重国歌的行为。").literalModel
+  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-09-01"⟩ (.ordinary 7) "1" "奏唱国歌时，在场人员应当肃立，举止庄重，不得有不尊重国歌的行为。").literalModel
     "奏唱国歌时，在场人员须同时做到肃立、举止庄重及不得有不尊重国歌的行为。"
     "以正在奏唱国歌且主体系在场人员为前提；外交与军队特别礼仪另依第9条核对。"
     [.standAtAttention, .solemnDemeanor, .refrainFromDisrespect]
@@ -316,7 +345,7 @@ theorem art7_etiquette_iff (f : Art7EtiquetteFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def prohibitedAnthemUses : LegalModel (List ProhibitedAnthemUse) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-10-01"⟩ (.ordinary 8) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-09-01"⟩ (.ordinary 8) "1"
     "国歌不得用于或者变相用于商标、商业广告，不得在私人丧事活动等不适宜的场合使用，不得作为公共场所的背景音乐等。").literalModel
     "国歌既不得直接也不得变相用于商标或商业广告，不得在私人丧事活动等不适宜场合使用，亦不得作为公共场所背景音乐等。"
     "“变相用于”与两处“等”字保留实质性规避与同类不适宜情形的开放边界。"
@@ -362,11 +391,11 @@ theorem art8_prohibited_use_iff (u : ProhibitedAnthemUse → FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def anthemSpecialDomains : LegalModel (List AnthemSpecialDomain) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-10-01"⟩ (.ordinary 9) "1" "外交活动中奏唱国歌的场合和礼仪，由外交部规定。").literalModel
+  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-09-01"⟩ (.ordinary 9) "1" "外交活动中奏唱国歌的场合和礼仪，由外交部规定。").literalModel
     "外交活动与军队两类特殊领域奏唱国歌的场合和礼仪分别由外交部和中央军事委员会规定。"
     "两项规则制定权按领域严格分立，互不替代。"
     [.diplomaticActivities, .military]
-    (supporting := [.related (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-10-01"⟩ (.ordinary 9) "2" "军队奏唱国歌的场合和礼仪，由中央军事委员会规定。")
+    (supporting := [.related (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-09-01"⟩ (.ordinary 9) "2" "军队奏唱国歌的场合和礼仪，由中央军事委员会规定。")
       "第二款授权中央军事委员会规定军队奏唱国歌的场合和礼仪。"])
 
 @[legal_model] def anthemSpecialDomainsMap : EnumerationMapping anthemSpecialDomains :=
@@ -416,6 +445,28 @@ theorem art9_special_authority_iff (d : AnthemSpecialDomain) (m : AnthemSpecialR
 
 /-! ## 第11条与第12条：中小学四项教学职责与新闻媒体双项宣传职责 -/
 
+@[legal_model] structure Art11CurriculumInclusionFacts where
+  isPrimaryOrSecondaryEducation : FactStatus
+  includesNationalAnthem : FactStatus
+  deriving DecidableEq, Repr
+
+@[legal_model] def curriculumInclusionModel :
+    LegalModel (Art11CurriculumInclusionFacts → FactStatus) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-09-01"⟩ (.ordinary 11) "1"
+    "国歌纳入中小学教育。").literalModel
+    "中小学教育体系须将国歌纳入其中。"
+    "刻画第11条第1款制度纳入要求；学校层面的四项具体教学职责见第2款模型。"
+    (fun f => f.isPrimaryOrSecondaryEducation.and f.includesNationalAnthem)
+
+theorem art11_curriculum_inclusion_iff (f : Art11CurriculumInclusionFacts) :
+    (curriculumInclusionModel.expected f = .established ↔
+      f.isPrimaryOrSecondaryEducation = .established ∧
+      f.includesNationalAnthem = .established) ∧
+    (curriculumInclusionModel.expected f = .negated ↔
+      f.isPrimaryOrSecondaryEducation = .negated ∨
+      f.includesNationalAnthem = .negated) := by
+  exact ⟨FactStatus.and_eq_established_iff _ _, and_negated_iff _ _⟩
+
 @[legal_model, legal_action] inductive AnthemSchoolDuty where
   | treatAsPatrioticEducation
   | organizeLearnSinging
@@ -424,13 +475,13 @@ theorem art9_special_authority_iff (d : AnthemSpecialDomain) (m : AnthemSpecialR
   deriving DecidableEq, Repr
 
 @[legal_model] def anthemSchoolDuties : LegalModel (List AnthemSchoolDuty) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-10-01"⟩ (.ordinary 11) "2"
+  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-09-01"⟩ (.ordinary 11) "2"
     "中小学应当将国歌作为爱国主义教育的重要内容，组织学生学唱国歌，教育学生了解国歌的历史和精神内涵、遵守国歌奏唱礼仪。").literalModel
     "中小学负有将国歌作为爱国主义教育重要内容、组织学唱、讲授历史和精神内涵以及教育遵守奏唱礼仪四项并发义务。"
     "结合第一款“国歌纳入中小学教育”的制度安排。"
     [.treatAsPatrioticEducation, .organizeLearnSinging,
      .teachHistoryAndSpirit, .teachEtiquetteCompliance]
-    (supporting := [.related (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-10-01"⟩ (.ordinary 11) "1" "国歌纳入中小学教育。") "第一款确立国歌纳入中小学教育。"])
+    (supporting := [.related (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-09-01"⟩ (.ordinary 11) "1" "国歌纳入中小学教育。") "第一款确立国歌纳入中小学教育。"])
 
 @[legal_model] def anthemSchoolDutiesMap : EnumerationMapping anthemSchoolDuties :=
   anthemSchoolDuties.mapAtoms
@@ -491,7 +542,7 @@ theorem art11_school_education_iff (f : Art11SchoolFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def mediaPublicityModel : LegalModel (Art12MediaFacts → FactStatus) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-10-01"⟩ (.ordinary 12) "1" "新闻媒体应当积极开展对国歌的宣传，普及国歌奏唱礼仪知识。").literalModel
+  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-09-01"⟩ (.ordinary 12) "1" "新闻媒体应当积极开展对国歌的宣传，普及国歌奏唱礼仪知识。").literalModel
     "新闻媒体须同时积极开展国歌宣传和普及国歌奏唱礼仪知识两项职责。"
     "不限定具体媒体形态或宣传频次。"
     (fun f => FactStatus.all [f.isNewsMedia, f.publicizesAnthem, f.popularizesEtiquette])
@@ -528,7 +579,7 @@ attribute [legal_auxiliary "广播电视台行政层级尚未核定状态，非�
   BroadcastStationTier.undetermined
 
 @[legal_model] def mandatoryBroadcastTiers : LegalModel (List BroadcastStationTier) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-10-01"⟩ (.ordinary 13) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-09-01"⟩ (.ordinary 13) "1"
     "国庆节、国际劳动节等重要的国家法定节日、纪念日，中央和省、自治区、直辖市的广播电台、电视台应当按照国务院广播电视主管部门规定的时点播放国歌。").literalModel
     "第13条将法定强制播放国歌义务限定于中央和省、自治区、直辖市的广播电台、电视台。"
     "地市级、县级广播电视台不直接落入本条法定强制范围，但不排除其自愿播放或依地方安排播放。"
@@ -545,7 +596,7 @@ attribute [legal_auxiliary "广播电视台行政层级尚未核定状态，非�
   deriving DecidableEq, Repr
 
 @[legal_model] def broadcastHolidays : LegalModel (List BroadcastHolidayKind) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-10-01"⟩ (.ordinary 13) "1" "国庆节、国际劳动节等重要的国家法定节日、纪念日").literalModel
+  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-09-01"⟩ (.ordinary 13) "1" "国庆节、国际劳动节等重要的国家法定节日、纪念日").literalModel
     "第13条明列国庆节、国际劳动节，并以“等重要的国家法定节日、纪念日”保留其他重要法定节日和纪念日。"
     "是否属于其他重要国家法定节日、纪念日须由外部核定。"
     [.nationalDay, .internationalLaborDay]
@@ -629,7 +680,7 @@ theorem art13_broadcast_duty_iff (f : Art13BroadcastFacts) :
 /-! ## 第14条：县级以上各级人民政府及其有关部门监督管理 -/
 
 @[legal_model] def art14SupervisingGov : LegalModel (List OrgType) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-10-01"⟩ (.ordinary 14) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-09-01"⟩ (.ordinary 14) "1"
     "县级以上各级人民政府及其有关部门在各自职责范围内，对国歌的奏唱、播放和使用进行监督管理。").literalModel
     "国歌监督管理主体为县级以上各级人民政府及其有关部门，乡级人民政府不具备本条监督管理主体资格。"
     "各有关部门须在各自职责范围内履职，不得超越职责范围。"
@@ -690,7 +741,7 @@ theorem art14_supervision_iff (f : Art14SupervisionFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def anthemInsultModes : LegalModel (List AnthemInsultMode) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-10-01"⟩ (.ordinary 15) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-09-01"⟩ (.ordinary 15) "1"
     "在公共场合，故意篡改国歌歌词、曲谱，以歪曲、贬损方式奏唱国歌，或者以其他方式侮辱国歌的，由公安机关处以警告或者十五日以下拘留；构成犯罪的，依法追究刑事责任。").literalModel
     "第15条涵摄故意篡改国歌歌词曲谱、以歪曲贬损方式奏唱以及以其他方式侮辱国歌三类情形，且须发生在公共场合并具备故意。"
     "不同于国旗法第23条与国徽法第18条，本条将公安机关“警告或者十五日以下拘留”作为基础行政处罚档次，另以“构成犯罪的”衔接刑事责任。"
@@ -710,7 +761,7 @@ theorem art14_supervision_iff (f : Art14SupervisionFacts) :
     (scopeNote := "无意唱错、跑调等非故意情形不构成第15条行为。")
 
 @[legal_model] def art15SanctionAuthority : LegalModel (List OrgType) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-10-01"⟩ (.ordinary 15) "1" "公安机关").literalModel
+  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-09-01"⟩ (.ordinary 15) "1" "公安机关").literalModel
     "行政警告或十五日以下拘留的处罚主体限定为公安机关。"
     "不判断个案地域管辖。"
     [publicSecurityType]
@@ -729,7 +780,7 @@ theorem art14_supervision_iff (f : Art14SupervisionFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def anthemAdminSanctions : LegalModel (List AnthemAdminSanctionKind) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-10-01"⟩ (.ordinary 15) "1" "警告或者十五日以下拘留").literalModel
+  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-09-01"⟩ (.ordinary 15) "1" "警告或者十五日以下拘留").literalModel
     "公安机关可处以警告或者十五日以下拘留两类行政处罚。"
     "十五日以下含本数 15 日。"
     [.warning, .detentionUpTo15Days]
@@ -892,7 +943,7 @@ theorem art15_detention_limit_iff (issuer : Option OrgType) (kind : AnthemAdminS
 @[legal_model] def commencementDate : Ymd := ⟨2017, 10, 1⟩
 
 @[legal_model] def commencementModel : LegalModel (Ymd → FactStatus) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-10-01"⟩ (.ordinary 16) "1" "本法自2017年10月1日起施行。").literalModel
+  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-09-01"⟩ (.ordinary 16) "1" "本法自2017年10月1日起施行。").literalModel
     "本法自 2017 年 10 月 1 日（含当日）起施行；此前尚未施行，非法公历日期失败关闭为未定。"
     "仅刻画整法施行起算日，不推定个案溯及力。"
     (fun d => if !d.valid then .undetermined else FactStatus.ofBool (commencementDate.le d))
@@ -911,6 +962,356 @@ theorem art16_in_force_iff (d : Ymd) :
     (commencementModel.expected d = .undetermined ↔ d.valid = false) := by
   simp only [commencementModel, LawSource.SourceText.literalModel, LegalModel.literal]
   cases hv : d.valid <;> cases hle : commencementDate.le d <;> simp [FactStatus.ofBool]
+
+/-! ## 逐条机器核验投影（第1–3、5、7–9、11–16条）
+
+注：上游 `CnLawNational.N.Constitutional.S042` 第1条记录 `i_0[0]` 在结构化行为字段中遗漏了“根据宪法”四字；
+依诚实核验准则，对已抽取的制定本法及五项目标执行精确类型化投影，对“根据宪法”单列原文词项映射而不伪造投影。
+其余第2、3、5、7、8、9、11、12、13、14、15、16条全部 19 条抽取记录均逐条完成精确类型化投影。
+-/
+
+@[legal_model, legal_non_action] inductive AnthemNormClause where
+  | art1EnactThisLaw
+  | art1UpholdDignity
+  | art1RegulatePerformanceBroadcastUse
+  | art1EnhanceNationalAwareness
+  | art1PromotePatriotism
+  | art1PracticeCoreValues
+  | art1ConstitutionalBasis
+  | art2p1AnthemDefinition
+  | art3p1SymbolAndSignDefinition
+  | art3p2RespectAndDignityDuty
+  | art5p1AdvocatedPerformance
+  | art7p1StandSolemnDuty
+  | art7p1NoDisrespectProhibition
+  | art8p1CommercialProhibition
+  | art8p1FuneralProhibition
+  | art8p1BackgroundMusicProhibition
+  | art9p1ForeignMinistryAuthority
+  | art9p2CmcAuthority
+  | art11p1CurriculumInclusion
+  | art11p2SchoolEducationDuty
+  | art12p1MediaPublicityDuty
+  | art13p1BroadcastDuty
+  | art14p1SupervisionAuthority
+  | art15p1AdminPenalty
+  | art15p1CriminalLiability
+  | art16p1CommencementEffect
+  deriving DecidableEq, Repr
+
+@[legal_model] def art1PurposeExtractedModel : LegalModel (List AnthemNormClause) :=
+  purposeModel.withExpected
+    [.art1EnactThisLaw, .art1UpholdDignity, .art1RegulatePerformanceBroadcastUse,
+     .art1EnhanceNationalAwareness, .art1PromotePatriotism, .art1PracticeCoreValues]
+    (conclusion := "第1条结构化抽取覆盖制定本法及维护国歌尊严等五项立法目的。")
+    (scopeNote := "不含上游 S042.i_0[0] 结构化字段漏抽的“根据宪法”。")
+
+@[legal_model] def art1PurposeExtractedMapping :
+    EnumerationMapping art1PurposeExtractedModel :=
+  art1PurposeExtractedModel.mapAtoms
+    [("制定本法", .art1EnactThisLaw),
+     ("为了维护国歌的尊严", .art1UpholdDignity),
+     ("规范国歌的奏唱、播放和使用", .art1RegulatePerformanceBroadcastUse),
+     ("增强公民的国家观念", .art1EnhanceNationalAwareness),
+     ("弘扬爱国主义精神", .art1PromotePatriotism),
+     ("培育和践行社会主义核心价值观", .art1PracticeCoreValues)]
+
+@[norm_projection] def art1PurposeExtractedProjection :
+    EnumerationProjection art1PurposeExtractedModel :=
+  art1PurposeExtractedMapping.statement .purpose "国家"
+    (decode := fun text => do
+      let afterHead ← text.dropPrefix? "制定本法以维护国歌尊严，"
+      let head ← art1PurposeExtractedMapping.decode "制定本法"
+      let dignity ← art1PurposeExtractedMapping.decode "为了维护国歌的尊严"
+      let tail ← art1PurposeExtractedMapping.decodeSplit "，" "" "" afterHead.toString
+      return head ++ dignity ++ tail)
+
+@[legal_model] def art1ConstitutionalBasisModel : LegalModel (List AnthemNormClause) :=
+  purposeModel.withExpected
+    [.art1ConstitutionalBasis]
+    (conclusion := "第1条明文规定“根据宪法”，确立本法的宪法依据。")
+    (scopeNote := "上游 S042.i_0[0] 结构化字段遗漏“根据宪法”，仅作原文词项映射，不伪造结构化投影。")
+
+@[legal_model] def art1ConstitutionalBasisMapping :
+    EnumerationMapping art1ConstitutionalBasisModel :=
+  art1ConstitutionalBasisModel.mapSingleExplicit "根据宪法" [.art1ConstitutionalBasis]
+
+@[legal_model] def art2p1NormModel : LegalModel (List AnthemNormClause) :=
+  statutoryAnthemWorks.withExpected
+    [.art2p1AnthemDefinition]
+    (conclusion := "中华人民共和国国歌是《义勇军进行曲》。")
+    (scopeNote := "核对第2条第1款国歌法定名称定义。")
+
+@[legal_model] def art2p1NormMapping : EnumerationMapping art2p1NormModel :=
+  art2p1NormModel.mapSingleExplicit "中华人民共和国国歌是《义勇军进行曲》" [.art2p1AnthemDefinition]
+
+@[norm_projection] def art2p1NormProjection : EnumerationProjection art2p1NormModel :=
+  art2p1NormMapping.statement .composition "中华人民共和国"
+    (decode := art2p1NormMapping.decodeWrapped "中华人民共和国")
+
+@[legal_model] def art3p1NormModel : LegalModel (List AnthemNormClause) :=
+  symbolAndEmblemModel.withExpected
+    [.art3p1SymbolAndSignDefinition]
+    (conclusion := "中华人民共和国国歌是中华人民共和国的象征和标志。")
+    (scopeNote := "核对第3条第1款国歌象征和标志地位定义。")
+
+@[legal_model] def art3p1NormMapping : EnumerationMapping art3p1NormModel :=
+  art3p1NormModel.mapSingleExplicit "中华人民共和国国歌是中华人民共和国的象征和标志" [.art3p1SymbolAndSignDefinition]
+
+@[norm_projection] def art3p1NormProjection : EnumerationProjection art3p1NormModel :=
+  art3p1NormMapping.statement .composition "中华人民共和国国歌"
+    (decode := art3p1NormMapping.decodeWrapped "中华人民共和国国歌")
+
+@[legal_model] def art3p2NormModel : LegalModel (List AnthemNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-09-01"⟩ (.ordinary 3) "2"
+    "一切公民和组织都应当尊重国歌，维护国歌的尊严。").literalModel
+    "一切公民和组织都应当尊重国歌，维护国歌的尊严。"
+    "核对第3条第2款尊重国歌与维护尊严义务。"
+    [.art3p2RespectAndDignityDuty]
+
+@[legal_model] def art3p2NormMapping : EnumerationMapping art3p2NormModel :=
+  art3p2NormModel.mapSingleExplicit "一切公民和组织都应当尊重国歌，维护国歌的尊严" [.art3p2RespectAndDignityDuty]
+
+@[norm_projection] def art3p2NormProjection : EnumerationProjection art3p2NormModel :=
+  art3p2NormMapping.statement .duty "一切公民和组织"
+    (decode := art3p2NormMapping.decodeWrapped "一切公民和组织都")
+
+@[legal_model] def art5p1NormModel : LegalModel (List AnthemNormClause) :=
+  advocatedPerformanceModel.withExpected
+    [.art5p1AdvocatedPerformance]
+    (conclusion := "国家倡导公民和组织在适宜的场合奏唱国歌，表达爱国情感。")
+    (scopeNote := "核对第5条第1款倡导性规范。")
+
+@[legal_model] def art5p1NormMapping : EnumerationMapping art5p1NormModel :=
+  art5p1NormModel.mapSingleExplicit "国家倡导公民和组织在适宜的场合奏唱国歌，表达爱国情感" [.art5p1AdvocatedPerformance]
+
+@[norm_projection] def art5p1NormProjection : EnumerationProjection art5p1NormModel :=
+  art5p1NormMapping.statement .purpose "国家"
+    (decode := art5p1NormMapping.decodeWrapped "国家")
+
+@[legal_model] def art7p1DutyNormModel : LegalModel (List AnthemNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-09-01"⟩ (.ordinary 7) "1"
+    "奏唱国歌时，在场人员应当肃立，举止庄重").literalModel
+    "奏唱国歌时，在场人员应当肃立，举止庄重。"
+    "核对第7条第1款前段在场人员肃立与举止庄重义务。"
+    [.art7p1StandSolemnDuty]
+
+@[legal_model] def art7p1DutyNormMapping : EnumerationMapping art7p1DutyNormModel :=
+  art7p1DutyNormModel.mapSingleExplicit "奏唱国歌时，在场人员应当肃立，举止庄重" [.art7p1StandSolemnDuty]
+
+@[norm_projection] def art7p1DutyNormProjection : EnumerationProjection art7p1DutyNormModel :=
+  art7p1DutyNormMapping.statement .duty "在场人员"
+    (decode := art7p1DutyNormMapping.decodeWrapped "奏唱国歌时，在场人员")
+    (prerequisites := ["奏唱国歌时"])
+
+@[legal_model] def art7p1BanNormModel : LegalModel (List AnthemNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-09-01"⟩ (.ordinary 7) "1"
+    "不得有不尊重国歌的行为。").literalModel
+    "奏唱国歌时，在场人员不得有不尊重国歌的行为。"
+    "核对第7条第1款后段在场人员禁止不尊重国歌行为。"
+    [.art7p1NoDisrespectProhibition]
+
+@[legal_model] def art7p1BanNormMapping : EnumerationMapping art7p1BanNormModel :=
+  art7p1BanNormModel.mapSingleExplicit "不得有不尊重国歌的行为" [.art7p1NoDisrespectProhibition]
+
+@[norm_projection] def art7p1BanNormProjection : EnumerationProjection art7p1BanNormModel :=
+  art7p1BanNormMapping.statement .prohibition "在场人员"
+    (prerequisites := ["奏唱国歌时"])
+
+@[legal_model] def art8p1CommercialNormModel : LegalModel (List AnthemNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-09-01"⟩ (.ordinary 8) "1"
+    "国歌不得用于或者变相用于商标、商业广告").literalModel
+    "国歌不得用于或者变相用于商标、商业广告。"
+    "核对第8条第1款第一分句商标与商业广告禁用规范。"
+    [.art8p1CommercialProhibition]
+
+@[legal_model] def art8p1CommercialNormMapping : EnumerationMapping art8p1CommercialNormModel :=
+  art8p1CommercialNormModel.mapSingleExplicit "国歌不得用于或者变相用于商标、商业广告" [.art8p1CommercialProhibition]
+
+@[norm_projection] def art8p1CommercialNormProjection :
+    EnumerationProjection art8p1CommercialNormModel :=
+  art8p1CommercialNormMapping.statement .prohibition "任何组织和个人"
+    (decode := art8p1CommercialNormMapping.decodeStripped (dropPre := "不得将国歌") (rePre := "国歌不得"))
+
+@[legal_model] def art8p1FuneralNormModel : LegalModel (List AnthemNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-09-01"⟩ (.ordinary 8) "1"
+    "不得在私人丧事活动等不适宜的场合使用").literalModel
+    "不得在私人丧事活动等不适宜的场合使用国歌。"
+    "核对第8条第1款第二分句私人丧事等不适宜场合禁用规范。"
+    [.art8p1FuneralProhibition]
+
+@[legal_model] def art8p1FuneralNormMapping : EnumerationMapping art8p1FuneralNormModel :=
+  art8p1FuneralNormModel.mapSingleExplicit "不得在私人丧事活动等不适宜的场合使用" [.art8p1FuneralProhibition]
+
+@[norm_projection] def art8p1FuneralNormProjection : EnumerationProjection art8p1FuneralNormModel :=
+  art8p1FuneralNormMapping.statement .prohibition "任何组织和个人"
+    (decode := art8p1FuneralNormMapping.decodeStripped (dropSuf := "国歌"))
+
+@[legal_model] def art8p1BackgroundNormModel : LegalModel (List AnthemNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-09-01"⟩ (.ordinary 8) "1"
+    "不得作为公共场所的背景音乐等。").literalModel
+    "不得将国歌作为公共场所的背景音乐等。"
+    "核对第8条第1款第三分句公共场所背景音乐等禁用规范。"
+    [.art8p1BackgroundMusicProhibition]
+
+@[legal_model] def art8p1BackgroundNormMapping : EnumerationMapping art8p1BackgroundNormModel :=
+  art8p1BackgroundNormModel.mapSingleExplicit "不得作为公共场所的背景音乐等" [.art8p1BackgroundMusicProhibition]
+
+@[norm_projection] def art8p1BackgroundNormProjection :
+    EnumerationProjection art8p1BackgroundNormModel :=
+  art8p1BackgroundNormMapping.statement .prohibition "任何组织和个人"
+    (decode := art8p1BackgroundNormMapping.decodeStripped (dropPre := "不得将国歌") (rePre := "不得"))
+
+@[legal_model] def art9p1NormModel : LegalModel (List AnthemNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-09-01"⟩ (.ordinary 9) "1"
+    "外交活动中奏唱国歌的场合和礼仪，由外交部规定。").literalModel
+    "外交活动中奏唱国歌的场合和礼仪，由外交部规定。"
+    "核对第9条第1款外交部制定权。"
+    [.art9p1ForeignMinistryAuthority]
+
+@[legal_model] def art9p1NormMapping : EnumerationMapping art9p1NormModel :=
+  art9p1NormModel.mapSingleExplicit "外交活动中奏唱国歌的场合和礼仪，由外交部规定" [.art9p1ForeignMinistryAuthority]
+
+@[norm_projection] def art9p1NormProjection : EnumerationProjection art9p1NormModel :=
+  art9p1NormMapping.statement .authority "外交部"
+    (decode := art9p1NormMapping.decodeStripped (dropPre := "规定") (reSuf := "，由外交部规定"))
+
+@[legal_model] def art9p2NormModel : LegalModel (List AnthemNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-09-01"⟩ (.ordinary 9) "2"
+    "军队奏唱国歌的场合和礼仪，由中央军事委员会规定。").literalModel
+    "军队奏唱国歌的场合和礼仪，由中央军事委员会规定。"
+    "核对第9条第2款中央军事委员会制定权。"
+    [.art9p2CmcAuthority]
+
+@[legal_model] def art9p2NormMapping : EnumerationMapping art9p2NormModel :=
+  art9p2NormModel.mapSingleExplicit "军队奏唱国歌的场合和礼仪，由中央军事委员会规定" [.art9p2CmcAuthority]
+
+@[norm_projection] def art9p2NormProjection : EnumerationProjection art9p2NormModel :=
+  art9p2NormMapping.statement .authority "中央军事委员会"
+    (decode := art9p2NormMapping.decodeStripped (dropPre := "规定") (reSuf := "，由中央军事委员会规定"))
+
+@[legal_model] def art11p1NormModel : LegalModel (List AnthemNormClause) :=
+  curriculumInclusionModel.withExpected
+    [.art11p1CurriculumInclusion]
+    (conclusion := "国歌纳入中小学教育。")
+    (scopeNote := "核对第11条第1款纳入中小学教育条款。")
+
+@[legal_model] def art11p1NormMapping : EnumerationMapping art11p1NormModel :=
+  art11p1NormModel.mapSingleExplicit "国歌纳入中小学教育" [.art11p1CurriculumInclusion]
+
+@[norm_projection] def art11p1NormProjection : EnumerationProjection art11p1NormModel :=
+  art11p1NormMapping.statement .other "国家"
+    (decode := art11p1NormMapping.decodeStripped (dropPre := "将"))
+
+@[legal_model] def art11p2NormModel : LegalModel (List AnthemNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-09-01"⟩ (.ordinary 11) "2"
+    "中小学应当将国歌作为爱国主义教育的重要内容，组织学生学唱国歌，教育学生了解国歌的历史和精神内涵、遵守国歌奏唱礼仪。").literalModel
+    "中小学应当将国歌作为爱国主义教育的重要内容，组织学生学唱国歌，教育学生了解国歌的历史和精神内涵、遵守国歌奏唱礼仪。"
+    "核对第11条第2款中小学教学职责。"
+    [.art11p2SchoolEducationDuty]
+
+@[legal_model] def art11p2NormMapping : EnumerationMapping art11p2NormModel :=
+  art11p2NormModel.mapSingleExplicit
+    "中小学应当将国歌作为爱国主义教育的重要内容，组织学生学唱国歌，教育学生了解国歌的历史和精神内涵、遵守国歌奏唱礼仪"
+    [.art11p2SchoolEducationDuty]
+
+@[norm_projection] def art11p2NormProjection : EnumerationProjection art11p2NormModel :=
+  art11p2NormMapping.statement .duty "中小学"
+    (decode := art11p2NormMapping.decodeWrapped "中小学")
+
+@[legal_model] def art12p1NormModel : LegalModel (List AnthemNormClause) :=
+  mediaPublicityModel.withExpected
+    [.art12p1MediaPublicityDuty]
+    (conclusion := "新闻媒体应当积极开展对国歌的宣传，普及国歌奏唱礼仪知识。")
+    (scopeNote := "核对第12条第1款新闻媒体宣传普及职责。")
+
+@[legal_model] def art12p1NormMapping : EnumerationMapping art12p1NormModel :=
+  art12p1NormModel.mapSingleExplicit "新闻媒体应当积极开展对国歌的宣传，普及国歌奏唱礼仪知识" [.art12p1MediaPublicityDuty]
+
+@[norm_projection] def art12p1NormProjection : EnumerationProjection art12p1NormModel :=
+  art12p1NormMapping.statement .duty "新闻媒体"
+    (decode := art12p1NormMapping.decodeWrapped "新闻媒体")
+
+@[legal_model] def art13p1NormModel : LegalModel (List AnthemNormClause) :=
+  mandatoryBroadcastTiers.withExpected
+    [.art13p1BroadcastDuty]
+    (conclusion := "重要国家法定节日、纪念日，中央和省、自治区、直辖市广播电视台应当按规定时点播放国歌。")
+    (scopeNote := "核对第13条第1款法定播放职责。")
+
+@[legal_model] def art13p1NormMapping : EnumerationMapping art13p1NormModel :=
+  art13p1NormModel.mapSingleExplicit
+    "国庆节、国际劳动节等重要的国家法定节日、纪念日，中央和省、自治区、直辖市的广播电台、电视台应当按照国务院广播电视主管部门规定的时点播放国歌"
+    [.art13p1BroadcastDuty]
+
+@[norm_projection] def art13p1NormProjection : EnumerationProjection art13p1NormModel :=
+  art13p1NormMapping.statement .duty "中央和省、自治区、直辖市的广播电台、电视台"
+    (decode := art13p1NormMapping.decodeWrapped
+      "国庆节、国际劳动节等重要的国家法定节日、纪念日，中央和省、自治区、直辖市的广播电台、电视台应当")
+    (prerequisites := ["国庆节、国际劳动节等重要的国家法定节日、纪念日"])
+    (proceduralTiming := some "国庆节、国际劳动节等重要的国家法定节日、纪念日")
+
+@[legal_model] def art14p1NormModel : LegalModel (List AnthemNormClause) :=
+  art14SupervisingGov.withExpected
+    [.art14p1SupervisionAuthority]
+    (conclusion := "县级以上各级人民政府及其有关部门在各自职责范围内对国歌奏唱、播放和使用进行监督管理。")
+    (scopeNote := "核对第14条第1款监督管理职责权限。")
+
+@[legal_model] def art14p1NormMapping : EnumerationMapping art14p1NormModel :=
+  art14p1NormModel.mapSingleExplicit
+    "县级以上各级人民政府及其有关部门在各自职责范围内，对国歌的奏唱、播放和使用进行监督管理"
+    [.art14p1SupervisionAuthority]
+
+@[norm_projection] def art14p1NormProjection : EnumerationProjection art14p1NormModel :=
+  art14p1NormMapping.statement .authority "县级以上各级人民政府及其有关部门"
+    (decode := art14p1NormMapping.decodeWrapped "县级以上各级人民政府及其有关部门")
+    (territorialScope := some "各自职责范围内")
+
+@[legal_model] def art15p1AdminNormModel : LegalModel (List AnthemNormClause) :=
+  anthemInsultModes.withExpected
+    [.art15p1AdminPenalty]
+    (conclusion := "公共场合故意侮辱国歌的，由公安机关处以警告或者十五日以下拘留。")
+    (scopeNote := "核对第15条第1款前段公安机关行政处罚记录。")
+
+@[legal_model] def art15p1AdminNormMapping : EnumerationMapping art15p1AdminNormModel :=
+  art15p1AdminNormModel.mapSingleExplicit
+    "在公共场合，故意篡改国歌歌词、曲谱，以歪曲、贬损方式奏唱国歌，或者以其他方式侮辱国歌的，由公安机关处以警告或者十五日以下拘留"
+    [.art15p1AdminPenalty]
+
+@[norm_projection] def art15p1AdminNormProjection : EnumerationProjection art15p1AdminNormModel :=
+  art15p1AdminNormMapping.statement .penalty "公安机关"
+    (decode := art15p1AdminNormMapping.decodeWrapped
+      "在公共场合，故意篡改国歌歌词、曲谱，以歪曲、贬损方式奏唱国歌，或者以其他方式侮辱国歌的，由公安机关")
+    (prerequisites := ["在公共场合，故意篡改国歌歌词、曲谱，以歪曲、贬损方式奏唱国歌，或者以其他方式侮辱国歌"])
+    (quantityConstraint := some "警告或者十五日以下拘留")
+
+@[legal_model] def art15p1CrimeNormModel : LegalModel (List AnthemNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_042", "2017-09-01"⟩ (.ordinary 15) "1"
+    "构成犯罪的，依法追究刑事责任。").literalModel
+    "公共场合故意侮辱国歌构成犯罪的，依法追究刑事责任。"
+    "核对第15条第1款后段刑事责任衔接记录；上游 S042.i_21[1] 将名词化分句“构成犯罪的”记入主体字段，是否构成犯罪依刑法外部另行认定。"
+    [.art15p1CriminalLiability]
+
+@[legal_model] def art15p1CrimeNormMapping : EnumerationMapping art15p1CrimeNormModel :=
+  art15p1CrimeNormModel.mapSingleExplicit "构成犯罪的，依法追究刑事责任" [.art15p1CriminalLiability]
+
+@[norm_projection] def art15p1CrimeNormProjection : EnumerationProjection art15p1CrimeNormModel :=
+  art15p1CrimeNormMapping.statement .penalty "构成犯罪的"
+    (decode := art15p1CrimeNormMapping.decodeWrapped "构成犯罪的，")
+    (prerequisites := ["在公共场合，故意篡改国歌歌词、曲谱，以歪曲、贬损方式奏唱国歌，或者以其他方式侮辱国歌，构成犯罪的"])
+
+@[legal_model] def art16p1NormModel : LegalModel (List AnthemNormClause) :=
+  commencementModel.withExpected
+    [.art16p1CommencementEffect]
+    (conclusion := "本法自2017年10月1日起施行。")
+    (scopeNote := "核对第16条第1款施行生效规范。")
+
+@[legal_model] def art16p1NormMapping : EnumerationMapping art16p1NormModel :=
+  art16p1NormModel.mapSingleExplicit "本法自2017年10月1日起施行" [.art16p1CommencementEffect]
+
+@[norm_projection] def art16p1NormProjection : EnumerationProjection art16p1NormModel :=
+  art16p1NormMapping.statement .effect "本法"
+    (decode := art16p1NormMapping.decodeWrapped "本法")
+    (proceduralTiming := some "2017年10月1日")
 
 /-! ## 合成边界回归示例 -/
 
