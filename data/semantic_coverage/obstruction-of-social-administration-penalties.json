@@ -1,0 +1,1424 @@
+[
+  {
+    "law_id": "cn_04_046",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art61_obstructing_official_duties_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art61_obstructing_official_duties_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art61_obstructing_official_duties_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art61_obstructing_official_duties_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art61_obstructing_official_duties_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art61_obstructing_people_police_aggravated_penalty_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art61_obstructing_people_police_aggravated_penalty_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art61_obstructing_people_police_aggravated_penalty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art61_obstructing_people_police_aggravated_penalty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art61_obstructing_people_police_aggravated_penalty_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art62_impersonating_state_personnel_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art62_impersonating_state_personnel_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art62_impersonating_state_personnel_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art62_impersonating_state_personnel_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art62_impersonating_state_personnel_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art62_impersonating_military_police_aggravated_penalty_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art62_impersonating_military_police_aggravated_penalty_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art62_impersonating_military_police_aggravated_penalty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art62_impersonating_military_police_aggravated_penalty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art62_impersonating_military_police_aggravated_penalty_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art62_usurping_identity_or_false_identity_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art62_usurping_identity_or_false_identity_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art62_usurping_identity_or_false_identity_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art62_usurping_identity_or_false_identity_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art62_usurping_identity_or_false_identity_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art63_forgery_and_trading_official_documents_seals_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art63_forgery_and_trading_official_documents_seals_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art63_forgery_and_trading_official_documents_seals_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art63_forgery_and_trading_official_documents_seals_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art63_forgery_and_trading_official_documents_seals_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art64_ship_unauthorized_entry_into_restricted_waters_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art64_ship_unauthorized_entry_into_restricted_waters_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art64_ship_unauthorized_entry_into_restricted_waters_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art64_ship_unauthorized_entry_into_restricted_waters_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art64_ship_unauthorized_entry_into_restricted_waters_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art65_unregistered_social_organization_activities_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art65_unregistered_social_organization_activities_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art65_unregistered_social_organization_activities_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art65_unregistered_social_organization_activities_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art65_unregistered_social_organization_activities_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art65_ban_and_repeat_violation_within_one_year_penalty_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art65_ban_and_repeat_violation_within_one_year_penalty_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art65_ban_and_repeat_violation_within_one_year_penalty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art65_ban_and_repeat_violation_within_one_year_penalty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art65_ban_and_repeat_violation_within_one_year_penalty_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art65_discretionary_license_revocation_for_serious_violation_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art65_discretionary_license_revocation_for_serious_violation_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art65_discretionary_license_revocation_for_serious_violation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art65_discretionary_license_revocation_for_serious_violation_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art66_instigating_unlawful_assembly_not_listening_to_dissuasion_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art66_instigating_unlawful_assembly_not_listening_to_dissuasion_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art66_instigating_unlawful_assembly_not_listening_to_dissuasion_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art66_instigating_unlawful_assembly_not_listening_to_dissuasion_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art66_instigating_unlawful_assembly_not_listening_to_dissuasion_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art67_hotel_registration_omission_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art67_hotel_registration_omission_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art67_hotel_registration_omission_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art67_hotel_registration_omission_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art67_hotel_registration_omission_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art67_counter_terrorism_law_referral_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art67_counter_terrorism_law_referral_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art67_counter_terrorism_law_referral_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art67_counter_terrorism_law_referral_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art67_hotel_knowing_omission_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art67_hotel_knowing_omission_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art67_hotel_knowing_omission_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art67_hotel_knowing_omission_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art67_hotel_knowing_omission_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art68_landlord_registration_omission_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art68_landlord_registration_omission_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art68_landlord_registration_omission_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art68_landlord_registration_omission_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art68_landlord_registration_omission_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art68_landlord_failure_to_report_tenant_crime_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art68_landlord_failure_to_report_tenant_crime_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art68_landlord_failure_to_report_tenant_crime_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art68_landlord_failure_to_report_tenant_crime_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art68_landlord_failure_to_report_tenant_crime_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art69_special_trade_information_registration_omission_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art69_special_trade_information_registration_omission_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art69_special_trade_information_registration_omission_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art69_special_trade_information_registration_omission_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art69_special_trade_information_registration_omission_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art70_illegal_surveillance_devices_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art70_illegal_surveillance_devices_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art70_illegal_surveillance_devices_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art70_illegal_surveillance_devices_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art70_illegal_surveillance_devices_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art71_pawn_and_recycling_violations_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art71_pawn_and_recycling_violations_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art71_pawn_and_recycling_violations_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art71_pawn_and_recycling_violations_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art71_pawn_and_recycling_violations_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art72_evidence_and_seized_property_interference_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art72_evidence_and_seized_property_interference_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art72_evidence_and_seized_property_interference_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art72_evidence_and_seized_property_interference_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art72_evidence_and_seized_property_interference_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art73_violation_of_prohibition_orders_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art73_violation_of_prohibition_orders_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art73_violation_of_prohibition_orders_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art73_violation_of_prohibition_orders_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art73_violation_of_prohibition_orders_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art74_escape_of_lawfully_detained_offender_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art74_escape_of_lawfully_detained_offender_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art74_escape_of_lawfully_detained_offender_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art74_escape_of_lawfully_detained_offender_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art74_escape_of_lawfully_detained_offender_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art75_damage_to_cultural_relics_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art75_damage_to_cultural_relics_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art75_damage_to_cultural_relics_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art75_damage_to_cultural_relics_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art75_damage_to_cultural_relics_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art76_unauthorized_driving_of_vehicles_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art76_unauthorized_driving_of_vehicles_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art76_unauthorized_driving_of_vehicles_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art76_unauthorized_driving_of_vehicles_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art76_unauthorized_driving_of_vehicles_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art77_desecration_of_tombs_and_corpse_placement_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art77_desecration_of_tombs_and_corpse_placement_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art77_desecration_of_tombs_and_corpse_placement_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art77_desecration_of_tombs_and_corpse_placement_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art77_desecration_of_tombs_and_corpse_placement_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art78_prostitution_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art78_prostitution_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art78_prostitution_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art78_prostitution_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art78_prostitution_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art78_soliciting_in_public_place_penalty_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art78_soliciting_in_public_place_penalty_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art78_soliciting_in_public_place_penalty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art78_soliciting_in_public_place_penalty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art78_soliciting_in_public_place_penalty_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art79_inducing_or_harboring_prostitution_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art79_inducing_or_harboring_prostitution_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art79_inducing_or_harboring_prostitution_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art79_inducing_or_harboring_prostitution_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art79_inducing_or_harboring_prostitution_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art80_obscene_materials_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art80_obscene_materials_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art80_obscene_materials_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art80_obscene_materials_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art80_obscene_materials_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art80_obscene_materials_involving_minors_aggravated_penalty_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art80_obscene_materials_involving_minors_aggravated_penalty_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art80_obscene_materials_involving_minors_aggravated_penalty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art80_obscene_materials_involving_minors_aggravated_penalty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art80_obscene_materials_involving_minors_aggravated_penalty_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art81_organizing_obscene_performances_penalty_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art81_organizing_obscene_performances_penalty_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art81_organizing_obscene_performances_penalty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art81_organizing_obscene_performances_penalty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art81_organizing_obscene_performances_penalty_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art81_knowingly_providing_conditions_referral_penalty_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art81_knowingly_providing_conditions_referral_penalty_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art81_knowingly_providing_conditions_referral_penalty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art81_knowingly_providing_conditions_referral_penalty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art81_knowingly_providing_conditions_referral_penalty_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art81_organizing_minors_aggravated_penalty_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art81_organizing_minors_aggravated_penalty_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art81_organizing_minors_aggravated_penalty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art81_organizing_minors_aggravated_penalty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art81_organizing_minors_aggravated_penalty_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art82_gambling_conditions_and_large_stakes_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art82_gambling_conditions_and_large_stakes_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art82_gambling_conditions_and_large_stakes_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art82_gambling_conditions_and_large_stakes_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art82_gambling_conditions_and_large_stakes_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "83",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art83_small_scale_drug_source_plants_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "83",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art83_small_scale_drug_source_plants_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "83",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art83_small_scale_drug_source_plants_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "83",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art83_small_scale_drug_source_plants_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "83",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art83_small_scale_drug_source_plants_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "83",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art83_voluntary_removal_before_maturity_exemption_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "83",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art83_voluntary_removal_before_maturity_exemption_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "83",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art83_voluntary_removal_before_maturity_exemption_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "83",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art83_voluntary_removal_before_maturity_exemption_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "83",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art83_voluntary_removal_before_maturity_exemption_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art84_small_scale_drug_possession_and_use_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art84_small_scale_drug_possession_and_use_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art84_small_scale_drug_possession_and_use_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art84_small_scale_drug_possession_and_use_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art84_small_scale_drug_possession_and_use_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art84_organizing_group_drug_use_aggravated_penalty_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art84_organizing_group_drug_use_aggravated_penalty_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art84_organizing_group_drug_use_aggravated_penalty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art84_organizing_group_drug_use_aggravated_penalty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art84_organizing_group_drug_use_aggravated_penalty_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art84_discretionary_venue_ban_and_violation_penalty_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art84_discretionary_venue_ban_and_violation_penalty_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art84_discretionary_venue_ban_and_violation_penalty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art84_discretionary_venue_ban_and_violation_penalty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art84_discretionary_venue_ban_and_violation_penalty_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "85",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art85_inducing_or_forcing_drug_use_penalty_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "85",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art85_inducing_or_forcing_drug_use_penalty_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "85",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art85_inducing_or_forcing_drug_use_penalty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "85",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art85_inducing_or_forcing_drug_use_penalty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "85",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art85_inducing_or_forcing_drug_use_penalty_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "85",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art85_harboring_drug_use_or_brokering_deals_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "85",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art85_harboring_drug_use_or_brokering_deals_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "85",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art85_harboring_drug_use_or_brokering_deals_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "85",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art85_harboring_drug_use_or_brokering_deals_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "85",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art85_harboring_drug_use_or_brokering_deals_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "86",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art86_illegal_precursor_chemicals_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "86",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art86_illegal_precursor_chemicals_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "86",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art86_illegal_precursor_chemicals_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "86",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art86_illegal_precursor_chemicals_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "86",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art86_illegal_precursor_chemicals_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "87",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art87_tipping_off_during_police_inspections_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "87",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art87_tipping_off_during_police_inspections_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "87",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art87_tipping_off_during_police_inspections_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "87",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art87_tipping_off_during_police_inspections_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "87",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art87_tipping_off_during_police_inspections_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "88",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art88_social_life_noise_after_failed_mediation_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "88",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art88_social_life_noise_after_failed_mediation_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "88",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art88_social_life_noise_after_failed_mediation_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "88",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art88_social_life_noise_after_failed_mediation_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "89",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art89_animal_nuisance_and_warning_non_correction_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "89",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art89_animal_nuisance_and_warning_non_correction_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "89",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art89_animal_nuisance_and_warning_non_correction_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "89",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art89_animal_nuisance_and_warning_non_correction_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "89",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art89_animal_nuisance_and_warning_non_correction_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "89",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art89_dangerous_animals_sale_and_keeping_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "89",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art89_dangerous_animals_sale_and_keeping_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "89",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art89_dangerous_animals_sale_and_keeping_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "89",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art89_dangerous_animals_sale_and_keeping_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "89",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art89_dangerous_animals_sale_and_keeping_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "89",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art89_failure_to_restrain_animal_causing_injury_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "89",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art89_failure_to_restrain_animal_causing_injury_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "89",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art89_failure_to_restrain_animal_causing_injury_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "89",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art89_failure_to_restrain_animal_causing_injury_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "89",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art89_failure_to_restrain_animal_causing_injury_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "89",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art89_instigating_animal_injury_referral_penalty_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "89",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art89_instigating_animal_injury_referral_penalty_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "89",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art89_instigating_animal_injury_referral_penalty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "89",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art89_instigating_animal_injury_referral_penalty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "89",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ObstructionOfSocialAdministrationPenalties.art89_instigating_animal_injury_referral_penalty_provision_article"
+  }
+]
