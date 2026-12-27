@@ -1,0 +1,1046 @@
+[
+  {
+    "law_id": "cn_07_024",
+    "article": "2",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art2_energy_definition_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "2",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art2_energy_definition_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "2",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art2_energy_definition_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "2",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art2_energy_definition_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "11",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art11_government_leadership_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "11",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art11_government_leadership_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "11",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art11_government_leadership_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "11",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art11_government_leadership_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "11",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art11_government_leadership_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "11",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art11_planning_inclusion_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "11",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art11_planning_inclusion_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "11",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art11_planning_inclusion_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "11",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art11_planning_inclusion_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "11",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art11_planning_inclusion_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art12_state_council_energy_authority_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art12_state_council_energy_authority_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art12_state_council_energy_authority_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art12_state_council_energy_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art12_state_council_energy_authority_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art12_other_state_council_departments_authority_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art12_other_state_council_departments_authority_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art12_other_state_council_departments_authority_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art12_other_state_council_departments_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art12_other_state_council_departments_authority_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art12_local_energy_authority_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art12_local_energy_authority_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art12_local_energy_authority_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art12_local_energy_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art12_local_energy_authority_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art12_other_local_departments_authority_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art12_other_local_departments_authority_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art12_other_local_departments_authority_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art12_other_local_departments_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "12",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art12_other_local_departments_authority_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "13",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art13_government_publicity_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "13",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art13_government_publicity_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "13",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art13_government_publicity_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "13",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art13_government_publicity_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "13",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art13_media_publicity_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "13",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art13_media_publicity_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "13",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art13_media_publicity_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "13",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art13_media_publicity_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "13",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art13_media_publicity_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "14",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art14_commendation_and_reward_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "14",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art14_commendation_and_reward_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "14",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art14_commendation_and_reward_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "14",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art14_commendation_and_reward_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "14",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art14_commendation_and_reward_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "15",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art15_plan_formulation_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "15",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art15_plan_formulation_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "15",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art15_plan_formulation_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "15",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art15_plan_formulation_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "15",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art15_plan_formulation_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "15",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art15_plan_category_definition_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "15",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art15_plan_category_definition_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "15",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art15_plan_category_definition_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "16",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art16_comprehensive_plan_compilation_authority_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "16",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art16_comprehensive_plan_compilation_authority_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "16",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art16_comprehensive_plan_compilation_authority_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "16",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art16_comprehensive_plan_compilation_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "16",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art16_comprehensive_plan_compilation_authority_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "16",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art16_comprehensive_plan_basis_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "16",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art16_comprehensive_plan_basis_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "16",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art16_comprehensive_plan_basis_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "16",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art16_comprehensive_plan_basis_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "16",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art16_comprehensive_plan_basis_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "16",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art16_sectoral_plan_compilation_authority_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "16",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art16_sectoral_plan_compilation_authority_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "16",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art16_sectoral_plan_compilation_authority_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "16",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art16_sectoral_plan_compilation_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "16",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art16_sectoral_plan_compilation_authority_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "16",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art16_regional_plan_discretion_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "16",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art16_regional_plan_discretion_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "16",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art16_regional_plan_discretion_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "16",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art16_regional_plan_discretion_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "16",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art16_regional_plan_discretion_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "16",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art16_regional_plan_conformity_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "16",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art16_regional_plan_conformity_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "16",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art16_regional_plan_conformity_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "16",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art16_regional_plan_conformity_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "16",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art16_regional_plan_conformity_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "17",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art17_provincial_plan_compilation_authority_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "17",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art17_provincial_plan_compilation_authority_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "17",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art17_provincial_plan_compilation_authority_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "17",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art17_provincial_plan_compilation_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "17",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art17_provincial_plan_compilation_authority_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "17",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art17_city_county_plan_procedure_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "17",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art17_city_county_plan_procedure_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "17",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art17_city_county_plan_procedure_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "17",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art17_city_county_plan_procedure_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "17",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art17_city_county_plan_procedure_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "18",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art18_compilation_principles_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "18",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art18_compilation_principles_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "18",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art18_compilation_principles_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "18",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art18_compilation_principles_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "18",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art18_solicit_opinions_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "18",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art18_solicit_opinions_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "18",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art18_solicit_opinions_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "18",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art18_solicit_opinions_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "18",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art18_solicit_opinions_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "18",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art18_plan_content_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "18",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art18_plan_content_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "18",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art18_plan_content_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "18",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art18_plan_content_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "19",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art19_plan_approval_procedure_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "19",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art19_plan_approval_procedure_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "19",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art19_plan_approval_procedure_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "19",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art19_plan_approval_procedure_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "19",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art19_plan_approval_procedure_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "19",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art19_approved_plan_publication_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "19",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art19_approved_plan_publication_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "19",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art19_approved_plan_publication_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "19",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art19_approved_plan_publication_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "19",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art19_approved_plan_publication_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "20",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art20_implementation_evaluation_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "20",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art20_implementation_evaluation_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "20",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art20_implementation_evaluation_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "20",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art20_implementation_evaluation_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "20",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art20_implementation_evaluation_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "20",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art20_plan_adjustment_procedure_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "20",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art20_plan_adjustment_procedure_components_distinct"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "20",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art20_plan_adjustment_procedure_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "20",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art20_plan_adjustment_procedure_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "21",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art21_development_and_utilisation_policy_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "21",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art21_development_and_utilisation_policy_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "21",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art21_development_and_utilisation_policy_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "21",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art21_development_and_utilisation_policy_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "22",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art22_non_fossil_target_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "22",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art22_non_fossil_target_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "22",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art22_non_fossil_target_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "22",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art22_non_fossil_target_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "23",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art23_renewable_minimum_share_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "23",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art23_renewable_minimum_share_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "23",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art23_renewable_minimum_share_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "23",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art23_renewable_minimum_share_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "23",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art23_renewable_minimum_share_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "23",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art23_consumption_guarantee_mechanism_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "23",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art23_consumption_guarantee_mechanism_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "23",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art23_consumption_guarantee_mechanism_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "23",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art23_consumption_guarantee_mechanism_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "23",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art23_consumption_guarantee_mechanism_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "23",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art23_consumption_responsibility_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "23",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art23_consumption_responsibility_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "23",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art23_consumption_responsibility_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "23",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art23_consumption_responsibility_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "23",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art23_monitoring_and_assessment_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "23",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art23_monitoring_and_assessment_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "23",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art23_monitoring_and_assessment_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "23",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art23_monitoring_and_assessment_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "23",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art23_monitoring_and_assessment_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "24",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art24_hydropower_coordination_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "24",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art24_hydropower_coordination_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "24",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art24_hydropower_coordination_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "24",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art24_hydropower_coordination_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "24",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art24_hydropower_coordination_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "24",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art24_hydropower_planning_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "24",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art24_hydropower_planning_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "24",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art24_hydropower_planning_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "24",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art24_hydropower_planning_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "27",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art27_nuclear_power_management_authority_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "27",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art27_nuclear_power_management_authority_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "27",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art27_nuclear_power_management_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "27",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art27_nuclear_power_management_authority_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "34",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art34_public_institution_procurement_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "34",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art34_public_institution_procurement_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "34",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art34_public_institution_procurement_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "34",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art34_public_institution_procurement_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "35",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art35_metering_devices_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "35",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art35_metering_devices_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "35",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art35_metering_devices_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "35",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art35_metering_devices_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "35",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art35_user_rational_use_duty_states"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "35",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art35_user_rational_use_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "35",
+    "module": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.Energy.GeneralPrinciplesPlanningAndDevelopment.art35_user_rational_use_duty_provision_article"
+  }
+]
