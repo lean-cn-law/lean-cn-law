@@ -294,3 +294,30 @@ private def sarPrintedLocations := [Edition.enacted1982, .amended1988, .amended1
     (duplicate.findSource? first (.ordinary 62) addr).isNone &&
       sarPrintedLocations.tail.all fun (other, path) =>
         (duplicate.findSource? other (.ordinary 62) path).isSome
+
+-- Prepared lookup and the archive must agree at each actual printed item.
+#guard sarPrintedLocations.all fun (ref, sarAddr) =>
+  let projection := StateInstitution.article62.reviewProjection
+  (projection.prepareSourceLookup? ref (.ordinary 62)).any fun (lookup : PreparedArticleSources) =>
+    (projection.locatedSources?).any fun (archive : List LocatedSource) =>
+      let limit := if sarAddr == "1[1].14" then 16 else 15
+      ((List.range limit).all fun i =>
+        let address := s!"1[1].{i+1}"
+        let expected : Option SourceText := (archive.find? fun row =>
+          row.source.provision.edition == ref.key &&
+          row.source.provision.article == .ordinary 62 &&
+          row.position.key == address).map (·.source)
+        expected.isSome && decide (lookup.findSource? address = expected) &&
+          decide (projection.findSource? ref (.ordinary 62) address = expected))
+      && (lookup.findSource? "1[1].99").isNone
+      && decide (lookup.findSource? "" = projection.findSource? ref (.ordinary 62) "")
+      && decide (lookup.findSource? "1" = projection.findSource? ref (.ordinary 62) "1")
+
+#guard (sarPrintedLocations.head?).any fun (first, _) =>
+  let projection := StateInstitution.article62.reviewProjection
+  (projection.sentences.find? (fun row => row.source.provision.edition == first.key)).any fun row =>
+    let duplicate : ArticleProjection := ⟨row :: projection.sentences⟩
+    (duplicate.prepareSourceLookup? first (.ordinary 62)).isNone &&
+      sarPrintedLocations.tail.all fun (other, path) =>
+        (duplicate.prepareSourceLookup? other (.ordinary 62)).any fun lookup =>
+          (lookup.findSource? path).isSome

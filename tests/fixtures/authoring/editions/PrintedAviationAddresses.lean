@@ -146,4 +146,9 @@ private def excerpt : ArticleProjection := ⟨[row cnTarget,row cnCiting]⟩
 #guard (excerpt.findSource? cn a10 "").isNone
 #guard (excerpt.findSource? us a3 "").isNone
 #guard (excerpt.findSource? {cn with key := "different-edition"} a3 "").isNone
+#guard (excerpt.prepareSourceLookup? cn a21).any fun lookup =>
+  (lookup.findSource? "a[1]").any (·.quotation == cnCiting.quotation) &&
+  (lookup.findSource? "a[2]").isNone
+#guard (excerpt.prepareSourceLookup? us a21).any fun lookup =>
+  (lookup.findSource? "a[1]").isNone
 end AviationPrintedAddressFixture
