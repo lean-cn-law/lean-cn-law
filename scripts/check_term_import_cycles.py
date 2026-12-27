@@ -237,7 +237,10 @@ class PersistentHeaderCache(HeaderCache):
         return cls.digest(b"\0".join(settings))
 
     def read_content(self, root: Path, paths: list[str], buffers: dict[str, str],
-                     environment: str) -> tuple[list[set[str]], list[str], int]:
+                     environment: str, *, verify_environment: bool = True) -> tuple[list[set[str]], list[str], int]:
+        # Multi-chunk transactional callers verify the same environment
+        # once after the full scan, instead of invoking lean --version in
+        # every chunk. Source fingerprints are still checked per call.
         keys, contents, current, missing = [], [], {}, []
         hits = 0
         stamps = {p: _fingerprint(root / p) for p in paths if p not in buffers}
@@ -275,7 +278,7 @@ class PersistentHeaderCache(HeaderCache):
                 key = keys[i]
                 self.database.execute("INSERT OR REPLACE INTO affected_headers VALUES (?,?,?)",
                     (key, payload, self.digest((key + ":" + payload).encode())))
-        if self.environment_key(root) != environment or any(
+        if (verify_environment and self.environment_key(root) != environment) or any(
                 _fingerprint(root / path) != stamp for path, stamp in stamps.items()):
             raise ValueError("Lean source or toolchain changed during dependency scan")
         return [current[i] for i in range(len(paths))], contents, hits

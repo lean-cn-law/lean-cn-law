@@ -146,6 +146,112 @@ class AffectedPlanTests(unittest.TestCase):
                 self.assertEqual(count,len(expected))
                 self.assertTrue(expected<=graph.closure(targets,False))
 
+    def test_chunked_cold_scan_matches_single_batch_and_counts_paths(self):
+        from verification import affected_plan as planner
+        with patch.object(planner, "REFRESH_PATH_BATCH", 1), patch.object(
+                planner, "REFRESH_BYTE_BUDGET", 32):
+            small = self.plan("CnLaw/Core.lean")
+        separate = self.cache.with_name("comparison.sqlite")
+        full = plan_affected(self.root, {"CnLaw/Core.lean"}, separate)
+        self.assertEqual((small.targets,small.tests,small.affected_production,
+                          small.updated_paths,small.header_hits),
+                         (full.targets,full.tests,full.affected_production,
+                          full.updated_paths,full.header_hits))
+        self.assertGreater(small.updated_paths,1)
+        self.assertTrue(self.plan("CnLaw/Core.lean").graph_reused)
+
+    def test_dirty_file_change_during_plan_fails_closed_and_rolls_back(self):
+        self.plan("CnLaw/Core.lean")
+        article=self.root/"CnLaw/Semantics/A.lean"
+        original=article.read_text(encoding="utf-8")
+        article.write_text(original.replace("CnLaw.TestDep","CnLaw.Other"),encoding="utf-8")
+        actual=ImportGraph.plan
+        def mutate(graph,requested):
+            result=actual(graph,requested)
+            article.write_text(article.read_text(encoding="utf8")+"\n-- concurrent change\n",encoding="utf8")
+            return result
+        with patch.object(ImportGraph,"plan",mutate), self.assertRaisesRegex(ValueError,"source changed"):
+            self.plan("CnLaw/Other.lean")
+        article.write_text(original,encoding="utf8")
+        self.assertEqual(len(self.plan("CnLaw/TestDep.lean").tests),1)
+
+    def test_changed_path_cap_stops_stream_early(self):
+        from verification import affected_plan as planner
+        visited=[]
+        def fake(*args):
+            for i in range(100):
+                visited.append(i)
+                yield f"CnLaw/N{i}.lean"
+        with patch.object(planner,"MAX_FOCUSED_NODES",3), patch.object(planner,"git_paths",fake):
+            with self.assertRaises(ScopeTooBroad):
+                planner.changed_paths(self.root,self.base)
+        self.assertEqual(visited,list(range(4)))
+        visited.clear()
+        already={"CnLaw/X.lean","CnLaw/Y.lean","CnLaw/Z.lean"}
+        with patch.object(planner,"MAX_FOCUSED_NODES",3), patch.object(planner,"git_paths",fake):
+            with self.assertRaises(ScopeTooBroad):
+                planner.changed_paths(self.root,self.base,into=already)
+        self.assertEqual(visited,[0])
+
+    def test_no_cache_uses_temporary_disk_database(self):
+        from verification import affected_plan as planner
+        actual=sqlite3.connect
+        seen=[]
+        def connect(path,*args,**kwargs):
+            seen.append(Path(path))
+            self.assertNotEqual(path,":memory:")
+            return actual(path,*args,**kwargs)
+        with patch.object(planner.sqlite3,"connect",connect):
+            result=plan_affected(self.root,{"CnLaw/Core.lean"},None)
+        self.assertEqual(result.status,"focused-advisory")
+        self.assertEqual(len(seen),1)
+        self.assertFalse(seen[0].exists())
+
+    def test_large_committed_delta_can_rebuild_cold_without_large_set(self):
+        from verification import affected_plan as planner
+        self.plan("CnLaw/Core.lean")
+        for name in ("Core","TestDep","Other"):
+            with (self.root/f"CnLaw/{name}.lean").open("a",encoding="utf8") as handle:
+                handle.write("-- changed\n")
+        self.commit()
+        with patch.object(planner,"MAX_FOCUSED_NODES",2):
+            result=self.plan("CnLaw/Other.lean")
+        self.assertEqual(result.status,"focused-advisory")
+        self.assertFalse(result.graph_reused)
+        self.assertEqual(result.updated_paths,5)
+
+    def test_header_receipt_corruption_fails_closed_on_cold_refresh(self):
+        self.plan("CnLaw/Core.lean")
+        with closing(sqlite3.connect(self.cache)) as db, db:
+            db.execute("DELETE FROM affected_snapshot")
+            db.execute("UPDATE affected_headers SET receipt='corrupt'")
+        with self.assertRaisesRegex(ValueError,"corrupt cached Lean header"):
+            self.plan("CnLaw/Core.lean")
+        # Reset and repair were in one transaction, including all node/edge writes.
+        with closing(sqlite3.connect(self.cache)) as db:
+            self.assertEqual(db.execute("SELECT count(*) FROM affected_nodes").fetchone()[0],6)
+
+    def test_environment_change_during_cold_scan_never_commits(self):
+        from verification import affected_plan as planner
+        with patch.object(planner.PersistentHeaderCache,"environment_key",
+                          side_effect=["before","after"]):
+            with self.assertRaisesRegex(ValueError,"toolchain changed"):
+                self.plan("CnLaw/Core.lean")
+        with closing(sqlite3.connect(self.cache)) as db:
+            self.assertEqual(db.execute("SELECT count(*) FROM affected_nodes").fetchone()[0],0)
+            self.assertIsNone(db.execute("SELECT revision FROM affected_snapshot").fetchone())
+
+    def test_support_marker_preserves_exact_first_line_contract(self):
+        from verification.affected_plan import file_nodes
+        path = "CnLaw/Semantics/Tests/Support.lean"
+        write(self.root, path, "-- @audit-support\n")
+        self.assertEqual(len(file_nodes(self.root, path, {})), 1)
+        for invalid in (" -- @audit-support", "-- @audit-support "):
+            with self.subTest(invalid=invalid):
+                write(self.root, path, invalid + "\n")
+                with self.assertRaisesRegex(ValueError, "Missing audit registration"):
+                    file_nodes(self.root, path, {})
+
     def test_missing_provider_fails_closed(self):
         self.plan("CnLaw/Core.lean")
         write(self.root,"CnLaw/Semantics/B.lean","import CnLaw.DoesNotExist\n")
