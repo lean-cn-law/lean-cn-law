@@ -397,9 +397,17 @@ private def parseModuleName (raw : String) : Except String Name := do
   if raw.isEmpty then
     throw "Empty module name in JSON request"
   let parts := raw.splitOn "."
-  if parts.any String.isEmpty then
-    throw s!"Malformed module name in JSON request: {raw}"
-  return parts.foldl (fun acc part => Name.str acc part) .anonymous
+  let decoded ← parts.mapM fun part => do
+    let chars := part.toList
+    let content ← match chars with
+      | '«' :: tail =>
+        if tail.getLast? == some '»' then pure tail.dropLast
+        else throw s!"Unclosed escaped module component in JSON request: {raw}"
+      | _ => pure chars
+    if content.isEmpty || content.any (fun c => c == '«' || c == '»') then
+      throw s!"Malformed module name in JSON request: {raw}"
+    return String.ofList content
+  return decoded.foldl (fun acc part => Name.str acc part) .anonymous
 
 /-- Read an array of dot-separated Lean module names from a JSON request file. -/
 def readModuleNamesFile (reqPath : System.FilePath) : IO (Array Name) := do

@@ -386,6 +386,25 @@ class NativeInventoryPayloadTests(unittest.TestCase):
         self.assertEqual(len(captured["payload"]["modules"]), 3000)
 
     @unittest.skipUnless(shutil.which("lake") or (Path.home() / ".elan/bin/lake").exists(), "Lean toolchain required")
+    def test_numbered_module_names_match_actual_imported_environment(self) -> None:
+        modules = [
+            "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»",
+            "CnLaw.Kernel.Normative.Effect",
+        ]
+        with verify.inventory_request_file(modules) as req_literal:
+            result = verify.run_native_inventory_query(
+                "run_cmd do\n"
+                f"  let mods ← liftIO <| CnLawAudit.readModuleNamesFile {req_literal}\n"
+                "  let env ← getEnv\n"
+                "  let imported := mods.all env.header.moduleNames.contains\n"
+                "  let exact := mods == #[`CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature», "
+                "`CnLaw.Kernel.Normative.Effect]\n"
+                "  liftIO <| IO.println <| Lean.Json.compress <| Lean.toJson (imported && exact)",
+                modules,
+            )
+        self.assertTrue(result)
+
+    @unittest.skipUnless(shutil.which("lake") or (Path.home() / ".elan/bin/lake").exists(), "Lean toolchain required")
     def test_read_module_names_file_handles_3000_entries_in_real_lean_without_maxrecdepth(self) -> None:
         many_mods = [f"CnLaw.Generated.M{i}" for i in range(3000)]
         with verify.inventory_request_file(many_mods) as req_literal:
