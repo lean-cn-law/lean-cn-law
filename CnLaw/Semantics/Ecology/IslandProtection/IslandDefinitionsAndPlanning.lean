@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.Interpretation
 import CnLaw.Kernel.TemporalValidity
@@ -477,6 +478,20 @@ theorem art8_procedure_iff (e p a s pub : FactStatus) :
   have hor : s.or pub = .established ↔ s = .established ∨ pub = .established := by
     cases s <;> cases pub <;> decide
   simp only [FactStatus.all, FactStatus.and_eq_established_iff, and_true, hor]
+
+/-- 第8条第2款：制定海岛保护规划应当遵循保护改善生态系统与促进经济社会可持续发展原则。 -/
+@[legal_model] def art8PrincipleModel : LegalModel (FactStatus → FactStatus → FactStatus) :=
+  ⟨{ source := art1Purposes.reading.source.atPosition (.ordinary 8) "2"
+        "制定海岛保护规划应当遵循有利于保护和改善海岛及其周边海域生态系统，促进海岛经济社会可持续发展的原则。"
+     methods := [.literal]
+     conclusion := "制定海岛保护规划须同时有利于保护和改善海岛及其周边海域生态系统并促进海岛经济社会可持续发展。"
+     scopeNote := "仅核第8条第2款规划制定原则，具体审批程序见第8条第3款及第9—13条。"
+     externalFacts := ["规划是否有利于保护和改善海岛及其周边海域生态系统、是否促进海岛经济社会可持续发展。"] },
+   fun improvesEco promotesSustainableDev => improvesEco.and promotesSustainableDev⟩
+
+theorem art8_principle_iff (e d : FactStatus) :
+    art8PrincipleModel.expected e d = .established ↔ e = .established ∧ d = .established :=
+  FactStatus.and_eq_established_iff e d
 
 /-- 第11条：沿海市镇海岛保护专项规划与县域海岛保护规划的合规及审批备案要件。 -/
 @[legal_model] structure Art11CountyPlanFacts where
@@ -980,5 +995,794 @@ example :
     art8Procedure.expected .established .established .established .established .negated = .established ∧
     art8Procedure.expected .established .established .established .negated .negated = .negated := by
   decide
+
+/-! ## 逐条机器核验投影（NormVerify） -/
+
+/-- 本模块对应《海岛保护法》条款分句的逐条机器核验标签。 -/
+@[legal_model, legal_non_action] inductive DefPlanNormClause where
+  | art1p1
+  | art2p1
+  | art2p2
+  | art2p3
+  | art3p1
+  | art3p2
+  | art4p1
+  | art5p1Local
+  | art5p2Local
+  | art5p1
+  | art5p2
+  | art6p1
+  | art6p2
+  | art6p3
+  | art7p2Full
+  | art7p1
+  | art8p1
+  | art8p2
+  | art8p3
+  | art11p1
+  | art11p2
+  | art11p3
+  | art11p4
+  | art12p1
+  | art13p1
+  | art14p1r0
+  | art14p1r1
+  | art15p1
+  | art17p1r0
+  | art17p1r1
+  | art18p1r0
+  | art18p1r1
+  | art19p1
+  | art20p1
+  | art21p1
+  | art22p1r0
+  | art22p1r1
+  | art22p2r0
+  | art22p2r1
+  | art23p1
+  | art56p1
+  | art57p1r0
+  | art57p1r1
+  | art57p1r2
+  | art57p1r3
+  | art57p1r4
+  | art57p1r5
+  | art58p1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt1p1Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 1) "1"
+    "为了保护海岛及其周边海域生态系统，合理开发利用海岛自然资源，维护国家海洋权益，促进经济社会可持续发展，制定本法。").literalModel
+    "第1条第1款/项逐字对照规范分句。"
+    "忠实绑定第1条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art1p1]
+
+@[legal_model] def nvArt1p1Mapping : LegalModel.EnumerationMapping nvArt1p1Model :=
+  nvArt1p1Model.mapSingleExplicit "为了保护海岛及其周边海域生态系统，合理开发利用海岛自然资源，维护国家海洋权益，促进经济社会可持续发展，制定本法。" [.art1p1]
+
+@[norm_projection] def nvArt1p1Projection : LegalModel.EnumerationProjection nvArt1p1Model :=
+  nvArt1p1Mapping.statement .purpose "国家"
+    (decode := nvArt1p1Mapping.decodeExact "制定本法以保护海岛及其周边海域生态系统，合理开发利用海岛自然资源，维护国家海洋权益，促进经济社会可持续发展" "为了保护海岛及其周边海域生态系统，合理开发利用海岛自然资源，维护国家海洋权益，促进经济社会可持续发展，制定本法。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt2p1Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 2) "1"
+    "从事中华人民共和国所属海岛的保护、开发利用及相关管理活动，适用本法。").literalModel
+    "第2条第1款/项逐字对照规范分句。"
+    "忠实绑定第2条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art2p1]
+
+@[legal_model] def nvArt2p1Mapping : LegalModel.EnumerationMapping nvArt2p1Model :=
+  nvArt2p1Model.mapSingleExplicit "从事中华人民共和国所属海岛的保护、开发利用及相关管理活动，适用本法。" [.art2p1]
+
+@[norm_projection] def nvArt2p1Projection : LegalModel.EnumerationProjection nvArt2p1Model :=
+  nvArt2p1Mapping.statement .purpose "从事中华人民共和国所属海岛的保护、开发利用及相关管理活动的单位和个人"
+    (decode := nvArt2p1Mapping.decodeExact "适用本法" "从事中华人民共和国所属海岛的保护、开发利用及相关管理活动，适用本法。")
+    (territorialScope := some "中华人民共和国所属海岛的保护、开发利用及相关管理活动")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt2p2Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 2) "2"
+    "本法所称海岛，是指四面环海水并在高潮时高于水面的自然形成的陆地区域，包括有居民海岛和无居民海岛。").literalModel
+    "第2条第2款/项逐字对照规范分句。"
+    "忠实绑定第2条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art2p2]
+
+@[legal_model] def nvArt2p2Mapping : LegalModel.EnumerationMapping nvArt2p2Model :=
+  nvArt2p2Model.mapSingleExplicit "本法所称海岛，是指四面环海水并在高潮时高于水面的自然形成的陆地区域，包括有居民海岛和无居民海岛。" [.art2p2]
+
+@[norm_projection] def nvArt2p2Projection : LegalModel.EnumerationProjection nvArt2p2Model :=
+  nvArt2p2Mapping.statement .composition "本法"
+    (decode := nvArt2p2Mapping.decodeExact "界定海岛是指四面环海水并在高潮时高于水面的自然形成的陆地区域，包括有居民海岛和无居民海岛" "本法所称海岛，是指四面环海水并在高潮时高于水面的自然形成的陆地区域，包括有居民海岛和无居民海岛。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt2p3Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 2) "3"
+    "本法所称海岛保护，是指海岛及其周边海域生态系统保护，无居民海岛自然资源保护和特殊用途海岛保护。").literalModel
+    "第2条第3款/项逐字对照规范分句。"
+    "忠实绑定第2条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art2p3]
+
+@[legal_model] def nvArt2p3Mapping : LegalModel.EnumerationMapping nvArt2p3Model :=
+  nvArt2p3Model.mapSingleExplicit "本法所称海岛保护，是指海岛及其周边海域生态系统保护，无居民海岛自然资源保护和特殊用途海岛保护。" [.art2p3]
+
+@[norm_projection] def nvArt2p3Projection : LegalModel.EnumerationProjection nvArt2p3Model :=
+  nvArt2p3Mapping.statement .composition "本法"
+    (decode := nvArt2p3Mapping.decodeExact "界定海岛保护是指海岛及其周边海域生态系统保护，无居民海岛自然资源保护和特殊用途海岛保护" "本法所称海岛保护，是指海岛及其周边海域生态系统保护，无居民海岛自然资源保护和特殊用途海岛保护。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt3p1Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 3) "1"
+    "国家对海岛实行科学规划、保护优先、合理开发、永续利用的原则。").literalModel
+    "第3条第1款/项逐字对照规范分句。"
+    "忠实绑定第3条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art3p1]
+
+@[legal_model] def nvArt3p1Mapping : LegalModel.EnumerationMapping nvArt3p1Model :=
+  nvArt3p1Model.mapSingleExplicit "国家对海岛实行科学规划、保护优先、合理开发、永续利用的原则。" [.art3p1]
+
+@[norm_projection] def nvArt3p1Projection : LegalModel.EnumerationProjection nvArt3p1Model :=
+  nvArt3p1Mapping.statement .purpose "国家"
+    (decode := nvArt3p1Mapping.decodeExact "对海岛实行科学规划、保护优先、合理开发、永续利用的原则" "国家对海岛实行科学规划、保护优先、合理开发、永续利用的原则。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt3p2Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 3) "2"
+    "国务院和沿海地方各级人民政府应当将海岛保护和合理开发利用纳入国民经济和社会发展规划，采取有效措施，加强对海岛的保护和管理，防止海岛及其周边海域生态系统遭受破坏。").literalModel
+    "第3条第2款/项逐字对照规范分句。"
+    "忠实绑定第3条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art3p2]
+
+@[legal_model] def nvArt3p2Mapping : LegalModel.EnumerationMapping nvArt3p2Model :=
+  nvArt3p2Model.mapSingleExplicit "国务院和沿海地方各级人民政府应当将海岛保护和合理开发利用纳入国民经济和社会发展规划，采取有效措施，加强对海岛的保护和管理，防止海岛及其周边海域生态系统遭受破坏。" [.art3p2]
+
+@[norm_projection] def nvArt3p2Projection : LegalModel.EnumerationProjection nvArt3p2Model :=
+  nvArt3p2Mapping.statement .duty "国务院和沿海地方各级人民政府"
+    (decode := nvArt3p2Mapping.decodeExact "将海岛保护和合理开发利用纳入国民经济和社会发展规划，采取有效措施，加强对海岛的保护和管理，防止海岛及其周边海域生态系统遭受破坏" "国务院和沿海地方各级人民政府应当将海岛保护和合理开发利用纳入国民经济和社会发展规划，采取有效措施，加强对海岛的保护和管理，防止海岛及其周边海域生态系统遭受破坏。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt4p1Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 4) "1"
+    "无居民海岛属于国家所有，国务院代表国家行使无居民海岛所有权。").literalModel
+    "第4条第1款/项逐字对照规范分句。"
+    "忠实绑定第4条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art4p1]
+
+@[legal_model] def nvArt4p1Mapping : LegalModel.EnumerationMapping nvArt4p1Model :=
+  nvArt4p1Model.mapSingleExplicit "无居民海岛属于国家所有，国务院代表国家行使无居民海岛所有权。" [.art4p1]
+
+@[norm_projection] def nvArt4p1Projection : LegalModel.EnumerationProjection nvArt4p1Model :=
+  nvArt4p1Mapping.statement .other "国家"
+    (decode := nvArt4p1Mapping.decodeExact "无居民海岛属于国家所有，国务院代表国家行使无居民海岛所有权" "无居民海岛属于国家所有，国务院代表国家行使无居民海岛所有权。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt5p1LocalModel : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 5) "1"
+    "沿海县级以上地方人民政府海洋主管部门和其他有关部门按照各自的职责，负责本行政区域内有居民海岛及其周边海域生态保护工作。").literalModel
+    "第5条第1款第2句规定沿海县级以上地方海洋主管部门及其他有关部门负责本行政区域内有居民海岛生态保护。"
+    "独立规范抽取快照仅截取本款第1句，第2句保持未投影原文字面映射。"
+    [.art5p1Local]
+
+@[legal_model] def nvArt5p1LocalMapping : LegalModel.EnumerationMapping nvArt5p1LocalModel :=
+  nvArt5p1LocalModel.mapSingleExplicit "沿海县级以上地方人民政府海洋主管部门和其他有关部门按照各自的职责，负责本行政区域内有居民海岛及其周边海域生态保护工作。" [.art5p1Local]
+
+@[legal_model] def nvArt5p2LocalModel : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 5) "2"
+    "沿海县级以上地方人民政府海洋主管部门负责本行政区域内无居民海岛保护和开发利用管理的有关工作。").literalModel
+    "第5条第2款第2句规定沿海县级以上地方海洋主管部门负责本行政区域内无居民海岛保护和开发利用管理有关工作。"
+    "独立规范抽取快照仅截取本款第1句，第2句保持未投影原文字面映射。"
+    [.art5p2Local]
+
+@[legal_model] def nvArt5p2LocalMapping : LegalModel.EnumerationMapping nvArt5p2LocalModel :=
+  nvArt5p2LocalModel.mapSingleExplicit "沿海县级以上地方人民政府海洋主管部门负责本行政区域内无居民海岛保护和开发利用管理的有关工作。" [.art5p2Local]
+
+@[legal_model] def nvArt5p1Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 5) "1"
+    "国务院海洋主管部门和国务院其他有关部门依照法律和国务院规定的职责分工，负责全国有居民海岛及其周边海域生态保护工作。").literalModel
+    "第5条第1款/项逐字对照规范分句。"
+    "忠实绑定第5条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art5p1]
+
+@[legal_model] def nvArt5p1Mapping : LegalModel.EnumerationMapping nvArt5p1Model :=
+  nvArt5p1Model.mapSingleExplicit "国务院海洋主管部门和国务院其他有关部门依照法律和国务院规定的职责分工，负责全国有居民海岛及其周边海域生态保护工作。" [.art5p1]
+
+@[norm_projection] def nvArt5p1Projection : LegalModel.EnumerationProjection nvArt5p1Model :=
+  nvArt5p1Mapping.statement .authority "国务院海洋主管部门和国务院其他有关部门；沿海县级以上地方人民政府海洋主管部门和其他有关部门"
+    (decode := nvArt5p1Mapping.decodeExact "依照法律和国务院规定的职责分工，负责全国有居民海岛及其周边海域生态保护工作；按照各自的职责，负责本行政区域内有居民海岛及其周边海域生态保护工作" "国务院海洋主管部门和国务院其他有关部门依照法律和国务院规定的职责分工，负责全国有居民海岛及其周边海域生态保护工作。")
+    (territorialScope := some "全国有居民海岛及其周边海域生态保护工作；本行政区域内有居民海岛及其周边海域生态保护工作")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt5p2Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 5) "2"
+    "国务院海洋主管部门负责全国无居民海岛保护和开发利用的管理工作。").literalModel
+    "第5条第2款/项逐字对照规范分句。"
+    "忠实绑定第5条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art5p2]
+
+@[legal_model] def nvArt5p2Mapping : LegalModel.EnumerationMapping nvArt5p2Model :=
+  nvArt5p2Model.mapSingleExplicit "国务院海洋主管部门负责全国无居民海岛保护和开发利用的管理工作。" [.art5p2]
+
+@[norm_projection] def nvArt5p2Projection : LegalModel.EnumerationProjection nvArt5p2Model :=
+  nvArt5p2Mapping.statement .authority "国务院海洋主管部门；沿海县级以上地方人民政府海洋主管部门"
+    (decode := nvArt5p2Mapping.decodeExact "负责全国无居民海岛保护和开发利用的管理工作；负责本行政区域内无居民海岛保护和开发利用管理的有关工作" "国务院海洋主管部门负责全国无居民海岛保护和开发利用的管理工作。")
+    (territorialScope := some "全国无居民海岛保护和开发利用的管理工作；本行政区域内无居民海岛保护和开发利用管理的有关工作")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt6p1Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 6) "1"
+    "海岛的名称，由国家地名管理机构和国务院海洋主管部门按照国务院有关规定确定和发布。").literalModel
+    "第6条第1款/项逐字对照规范分句。"
+    "忠实绑定第6条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art6p1]
+
+@[legal_model] def nvArt6p1Mapping : LegalModel.EnumerationMapping nvArt6p1Model :=
+  nvArt6p1Model.mapSingleExplicit "海岛的名称，由国家地名管理机构和国务院海洋主管部门按照国务院有关规定确定和发布。" [.art6p1]
+
+@[norm_projection] def nvArt6p1Projection : LegalModel.EnumerationProjection nvArt6p1Model :=
+  nvArt6p1Mapping.statement .authority "国家地名管理机构和国务院海洋主管部门"
+    (decode := nvArt6p1Mapping.decodeExact "按照国务院有关规定确定和发布海岛的名称" "海岛的名称，由国家地名管理机构和国务院海洋主管部门按照国务院有关规定确定和发布。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt6p2Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 6) "2"
+    "沿海县级以上地方人民政府应当按照国家规定，在需要设置海岛名称标志的海岛设置海岛名称标志。").literalModel
+    "第6条第2款/项逐字对照规范分句。"
+    "忠实绑定第6条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art6p2]
+
+@[legal_model] def nvArt6p2Mapping : LegalModel.EnumerationMapping nvArt6p2Model :=
+  nvArt6p2Model.mapSingleExplicit "沿海县级以上地方人民政府应当按照国家规定，在需要设置海岛名称标志的海岛设置海岛名称标志。" [.art6p2]
+
+@[norm_projection] def nvArt6p2Projection : LegalModel.EnumerationProjection nvArt6p2Model :=
+  nvArt6p2Mapping.statement .duty "沿海县级以上地方人民政府"
+    (decode := nvArt6p2Mapping.decodeExact "按照国家规定，在需要设置海岛名称标志的海岛设置海岛名称标志" "沿海县级以上地方人民政府应当按照国家规定，在需要设置海岛名称标志的海岛设置海岛名称标志。")
+    (prerequisites := ["需要设置海岛名称标志的海岛"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt6p3Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 6) "3"
+    "禁止损毁或者擅自移动海岛名称标志。").literalModel
+    "第6条第3款/项逐字对照规范分句。"
+    "忠实绑定第6条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art6p3]
+
+@[legal_model] def nvArt6p3Mapping : LegalModel.EnumerationMapping nvArt6p3Model :=
+  nvArt6p3Model.mapSingleExplicit "禁止损毁或者擅自移动海岛名称标志。" [.art6p3]
+
+@[norm_projection] def nvArt6p3Projection : LegalModel.EnumerationProjection nvArt6p3Model :=
+  nvArt6p3Mapping.statement .prohibition "任何单位和个人"
+    (decode := nvArt6p3Mapping.decodeExact "禁止损毁或者擅自移动海岛名称标志" "禁止损毁或者擅自移动海岛名称标志。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt7p2FullModel : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 7) "2"
+    "任何单位和个人都有遵守海岛保护法律的义务，并有权向海洋主管部门或者其他有关部门举报违反海岛保护法律、破坏海岛生态的行为。").literalModel
+    "第7条第2款规定任何单位和个人的普遍守法义务及违法行为举报权。"
+    "独立规范抽取快照在同一款内以完全相同的整款引句重复拆出义务与权利两条记录，受失败关闭引句唯一性校验限制，保持未投影原文字面映射。"
+    [.art7p2Full]
+
+@[legal_model] def nvArt7p2FullMapping : LegalModel.EnumerationMapping nvArt7p2FullModel :=
+  nvArt7p2FullModel.mapSingleExplicit "任何单位和个人都有遵守海岛保护法律的义务，并有权向海洋主管部门或者其他有关部门举报违反海岛保护法律、破坏海岛生态的行为。" [.art7p2Full]
+
+@[legal_model] def nvArt7p1Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 7) "1"
+    "国务院和沿海地方各级人民政府应当加强对海岛保护的宣传教育工作，增强公民的海岛保护意识，并对在海岛保护以及有关科学研究工作中做出显著成绩的单位和个人予以奖励。").literalModel
+    "第7条第1款/项逐字对照规范分句。"
+    "忠实绑定第7条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art7p1]
+
+@[legal_model] def nvArt7p1Mapping : LegalModel.EnumerationMapping nvArt7p1Model :=
+  nvArt7p1Model.mapSingleExplicit "国务院和沿海地方各级人民政府应当加强对海岛保护的宣传教育工作，增强公民的海岛保护意识，并对在海岛保护以及有关科学研究工作中做出显著成绩的单位和个人予以奖励。" [.art7p1]
+
+@[norm_projection] def nvArt7p1Projection : LegalModel.EnumerationProjection nvArt7p1Model :=
+  nvArt7p1Mapping.statement .duty "国务院和沿海地方各级人民政府"
+    (decode := nvArt7p1Mapping.decodeExact "加强对海岛保护的宣传教育工作，增强公民的海岛保护意识，并对在海岛保护以及有关科学研究工作中做出显著成绩的单位和个人予以奖励" "国务院和沿海地方各级人民政府应当加强对海岛保护的宣传教育工作，增强公民的海岛保护意识，并对在海岛保护以及有关科学研究工作中做出显著成绩的单位和个人予以奖励。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt8p1Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 8) "1"
+    "国家实行海岛保护规划制度。海岛保护规划是从事海岛保护、利用活动的依据。").literalModel
+    "第8条第1款/项逐字对照规范分句。"
+    "忠实绑定第8条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art8p1]
+
+@[legal_model] def nvArt8p1Mapping : LegalModel.EnumerationMapping nvArt8p1Model :=
+  nvArt8p1Model.mapSingleExplicit "国家实行海岛保护规划制度。海岛保护规划是从事海岛保护、利用活动的依据。" [.art8p1]
+
+@[norm_projection] def nvArt8p1Projection : LegalModel.EnumerationProjection nvArt8p1Model :=
+  nvArt8p1Mapping.statement .other "国家"
+    (decode := nvArt8p1Mapping.decodeExact "实行海岛保护规划制度。海岛保护规划是从事海岛保护、利用活动的依据" "国家实行海岛保护规划制度。海岛保护规划是从事海岛保护、利用活动的依据。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt8p2Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 8) "2"
+    "制定海岛保护规划应当遵循有利于保护和改善海岛及其周边海域生态系统，促进海岛经济社会可持续发展的原则。").literalModel
+    "第8条第2款/项逐字对照规范分句。"
+    "忠实绑定第8条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art8p2]
+
+@[legal_model] def nvArt8p2Mapping : LegalModel.EnumerationMapping nvArt8p2Model :=
+  nvArt8p2Model.mapSingleExplicit "制定海岛保护规划应当遵循有利于保护和改善海岛及其周边海域生态系统，促进海岛经济社会可持续发展的原则。" [.art8p2]
+
+@[norm_projection] def nvArt8p2Projection : LegalModel.EnumerationProjection nvArt8p2Model :=
+  nvArt8p2Mapping.statement .purpose "制定海岛保护规划"
+    (decode := nvArt8p2Mapping.decodeExact "应当遵循有利于保护和改善海岛及其周边海域生态系统，促进海岛经济社会可持续发展的原则" "制定海岛保护规划应当遵循有利于保护和改善海岛及其周边海域生态系统，促进海岛经济社会可持续发展的原则。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt8p3Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 8) "3"
+    "海岛保护规划报送审批前，应当征求有关专家和公众的意见，经批准后应当及时向社会公布。但是，涉及国家秘密的除外。").literalModel
+    "第8条第3款/项逐字对照规范分句。"
+    "忠实绑定第8条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art8p3]
+
+@[legal_model] def nvArt8p3Mapping : LegalModel.EnumerationMapping nvArt8p3Model :=
+  nvArt8p3Model.mapSingleExplicit "海岛保护规划报送审批前，应当征求有关专家和公众的意见，经批准后应当及时向社会公布。但是，涉及国家秘密的除外。" [.art8p3]
+
+@[norm_projection] def nvArt8p3Projection : LegalModel.EnumerationProjection nvArt8p3Model :=
+  nvArt8p3Mapping.statement .procedure "海岛保护规划制定机关"
+    (decode := nvArt8p3Mapping.decodeExact "报送审批前应当征求有关专家和公众的意见，经批准后应当及时向社会公布" "海岛保护规划报送审批前，应当征求有关专家和公众的意见，经批准后应当及时向社会公布。但是，涉及国家秘密的除外。")
+    (exceptions := ["涉及国家秘密的除外"])
+    (proceduralTiming := some "报送审批前；经批准后")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt11p1Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 11) "1"
+    "省、自治区人民政府根据实际情况，可以要求本行政区域内的沿海城市、县、镇人民政府组织编制海岛保护专项规划，并纳入城市总体规划、镇总体规划；可以要求沿海县人民政府组织编制县域海岛保护规划。").literalModel
+    "第11条第1款/项逐字对照规范分句。"
+    "忠实绑定第11条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art11p1]
+
+@[legal_model] def nvArt11p1Mapping : LegalModel.EnumerationMapping nvArt11p1Model :=
+  nvArt11p1Model.mapSingleExplicit "省、自治区人民政府根据实际情况，可以要求本行政区域内的沿海城市、县、镇人民政府组织编制海岛保护专项规划，并纳入城市总体规划、镇总体规划；可以要求沿海县人民政府组织编制县域海岛保护规划。" [.art11p1]
+
+@[norm_projection] def nvArt11p1Projection : LegalModel.EnumerationProjection nvArt11p1Model :=
+  nvArt11p1Mapping.statement .permission "省、自治区人民政府"
+    (decode := nvArt11p1Mapping.decodeExact "根据实际情况，可以要求本行政区域内的沿海城市、县、镇人民政府组织编制海岛保护专项规划，并纳入城市总体规划、镇总体规划；可以要求沿海县人民政府组织编制县域海岛保护规划" "省、自治区人民政府根据实际情况，可以要求本行政区域内的沿海城市、县、镇人民政府组织编制海岛保护专项规划，并纳入城市总体规划、镇总体规划；可以要求沿海县人民政府组织编制县域海岛保护规划。")
+    (prerequisites := ["根据实际情况"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt11p2Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 11) "2"
+    "沿海城市、镇海岛保护专项规划和县域海岛保护规划，应当符合全国海岛保护规划和省域海岛保护规划。").literalModel
+    "第11条第2款/项逐字对照规范分句。"
+    "忠实绑定第11条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art11p2]
+
+@[legal_model] def nvArt11p2Mapping : LegalModel.EnumerationMapping nvArt11p2Model :=
+  nvArt11p2Model.mapSingleExplicit "沿海城市、镇海岛保护专项规划和县域海岛保护规划，应当符合全国海岛保护规划和省域海岛保护规划。" [.art11p2]
+
+@[norm_projection] def nvArt11p2Projection : LegalModel.EnumerationProjection nvArt11p2Model :=
+  nvArt11p2Mapping.statement .duty "沿海城市、镇海岛保护专项规划和县域海岛保护规划"
+    (decode := nvArt11p2Mapping.decodeExact "应当符合全国海岛保护规划和省域海岛保护规划" "沿海城市、镇海岛保护专项规划和县域海岛保护规划，应当符合全国海岛保护规划和省域海岛保护规划。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt11p3Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 11) "3"
+    "编制沿海城市、镇海岛保护专项规划，应当征求上一级人民政府海洋主管部门的意见。").literalModel
+    "第11条第3款/项逐字对照规范分句。"
+    "忠实绑定第11条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art11p3]
+
+@[legal_model] def nvArt11p3Mapping : LegalModel.EnumerationMapping nvArt11p3Model :=
+  nvArt11p3Model.mapSingleExplicit "编制沿海城市、镇海岛保护专项规划，应当征求上一级人民政府海洋主管部门的意见。" [.art11p3]
+
+@[norm_projection] def nvArt11p3Projection : LegalModel.EnumerationProjection nvArt11p3Model :=
+  nvArt11p3Mapping.statement .procedure "编制沿海城市、镇海岛保护专项规划的机关"
+    (decode := nvArt11p3Mapping.decodeExact "应当征求上一级人民政府海洋主管部门的意见" "编制沿海城市、镇海岛保护专项规划，应当征求上一级人民政府海洋主管部门的意见。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt11p4Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 11) "4"
+    "县域海岛保护规划报省、自治区人民政府审批，并报国务院海洋主管部门备案。").literalModel
+    "第11条第4款/项逐字对照规范分句。"
+    "忠实绑定第11条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art11p4]
+
+@[legal_model] def nvArt11p4Mapping : LegalModel.EnumerationMapping nvArt11p4Model :=
+  nvArt11p4Model.mapSingleExplicit "县域海岛保护规划报省、自治区人民政府审批，并报国务院海洋主管部门备案。" [.art11p4]
+
+@[norm_projection] def nvArt11p4Projection : LegalModel.EnumerationProjection nvArt11p4Model :=
+  nvArt11p4Mapping.statement .procedure "县域海岛保护规划"
+    (decode := nvArt11p4Mapping.decodeExact "报省、自治区人民政府审批，并报国务院海洋主管部门备案" "县域海岛保护规划报省、自治区人民政府审批，并报国务院海洋主管部门备案。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt12p1Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 12) "1"
+    "沿海县级人民政府可以组织编制全国海岛保护规划确定的可利用无居民海岛的保护和利用规划。").literalModel
+    "第12条第1款/项逐字对照规范分句。"
+    "忠实绑定第12条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art12p1]
+
+@[legal_model] def nvArt12p1Mapping : LegalModel.EnumerationMapping nvArt12p1Model :=
+  nvArt12p1Model.mapSingleExplicit "沿海县级人民政府可以组织编制全国海岛保护规划确定的可利用无居民海岛的保护和利用规划。" [.art12p1]
+
+@[norm_projection] def nvArt12p1Projection : LegalModel.EnumerationProjection nvArt12p1Model :=
+  nvArt12p1Mapping.statement .permission "沿海县级人民政府"
+    (decode := nvArt12p1Mapping.decodeExact "可以组织编制全国海岛保护规划确定的可利用无居民海岛的保护和利用规划" "沿海县级人民政府可以组织编制全国海岛保护规划确定的可利用无居民海岛的保护和利用规划。")
+    (territorialScope := some "全国海岛保护规划确定的可利用无居民海岛")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt13p1Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 13) "1"
+    "修改海岛保护规划，应当依照本法第九条、第十条、第十一条规定的审批程序报经批准。").literalModel
+    "第13条第1款/项逐字对照规范分句。"
+    "忠实绑定第13条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art13p1]
+
+@[legal_model] def nvArt13p1Mapping : LegalModel.EnumerationMapping nvArt13p1Model :=
+  nvArt13p1Model.mapSingleExplicit "修改海岛保护规划，应当依照本法第九条、第十条、第十一条规定的审批程序报经批准。" [.art13p1]
+
+@[norm_projection] def nvArt13p1Projection : LegalModel.EnumerationProjection nvArt13p1Model :=
+  nvArt13p1Mapping.statement .procedure "修改海岛保护规划的单位"
+    (decode := nvArt13p1Mapping.decodeExact "依照本法第九条、第十条、第十一条规定的审批程序报经批准" "修改海岛保护规划，应当依照本法第九条、第十条、第十一条规定的审批程序报经批准。")
+    (prerequisites := ["修改海岛保护规划"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt14p1r0Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 14) "1"
+    "国家建立完善海岛统计调查制度。").literalModel
+    "第14条第1款/项逐字对照规范分句。"
+    "忠实绑定第14条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art14p1r0]
+
+@[legal_model] def nvArt14p1r0Mapping : LegalModel.EnumerationMapping nvArt14p1r0Model :=
+  nvArt14p1r0Model.mapSingleExplicit "国家建立完善海岛统计调查制度。" [.art14p1r0]
+
+@[norm_projection] def nvArt14p1r0Projection : LegalModel.EnumerationProjection nvArt14p1r0Model :=
+  nvArt14p1r0Mapping.statement .duty "国家"
+    (decode := nvArt14p1r0Mapping.decodeExact "建立完善海岛统计调查制度" "国家建立完善海岛统计调查制度。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt14p1r1Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 14) "1"
+    "国务院海洋主管部门会同有关部门拟定海岛综合统计调查计划，依法经批准后组织实施，并发布海岛统计调查公报。").literalModel
+    "第14条第1款/项逐字对照规范分句。"
+    "忠实绑定第14条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art14p1r1]
+
+@[legal_model] def nvArt14p1r1Mapping : LegalModel.EnumerationMapping nvArt14p1r1Model :=
+  nvArt14p1r1Model.mapSingleExplicit "国务院海洋主管部门会同有关部门拟定海岛综合统计调查计划，依法经批准后组织实施，并发布海岛统计调查公报。" [.art14p1r1]
+
+@[norm_projection] def nvArt14p1r1Projection : LegalModel.EnumerationProjection nvArt14p1r1Model :=
+  nvArt14p1r1Mapping.statement .authority "国务院海洋主管部门会同有关部门"
+    (decode := nvArt14p1r1Mapping.decodeExact "拟定海岛综合统计调查计划，依法经批准后组织实施，并发布海岛统计调查公报" "国务院海洋主管部门会同有关部门拟定海岛综合统计调查计划，依法经批准后组织实施，并发布海岛统计调查公报。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt15p1Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 15) "1"
+    "国家建立海岛管理信息系统，开展海岛自然资源的调查评估，对海岛的保护与利用等状况实施监视、监测。").literalModel
+    "第15条第1款/项逐字对照规范分句。"
+    "忠实绑定第15条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art15p1]
+
+@[legal_model] def nvArt15p1Mapping : LegalModel.EnumerationMapping nvArt15p1Model :=
+  nvArt15p1Model.mapSingleExplicit "国家建立海岛管理信息系统，开展海岛自然资源的调查评估，对海岛的保护与利用等状况实施监视、监测。" [.art15p1]
+
+@[norm_projection] def nvArt15p1Projection : LegalModel.EnumerationProjection nvArt15p1Model :=
+  nvArt15p1Mapping.statement .duty "国家"
+    (decode := nvArt15p1Mapping.decodeExact "建立海岛管理信息系统，开展海岛自然资源的调查评估，对海岛的保护与利用等状况实施监视、监测" "国家建立海岛管理信息系统，开展海岛自然资源的调查评估，对海岛的保护与利用等状况实施监视、监测。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt17p1r0Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 17) "1"
+    "国家保护海岛植被，促进海岛淡水资源的涵养；").literalModel
+    "第17条第1款/项逐字对照规范分句。"
+    "忠实绑定第17条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art17p1r0]
+
+@[legal_model] def nvArt17p1r0Mapping : LegalModel.EnumerationMapping nvArt17p1r0Model :=
+  nvArt17p1r0Model.mapSingleExplicit "国家保护海岛植被，促进海岛淡水资源的涵养；" [.art17p1r0]
+
+@[norm_projection] def nvArt17p1r0Projection : LegalModel.EnumerationProjection nvArt17p1r0Model :=
+  nvArt17p1r0Mapping.statement .duty "国家"
+    (decode := nvArt17p1r0Mapping.decodeExact "保护海岛植被，促进海岛淡水资源的涵养" "国家保护海岛植被，促进海岛淡水资源的涵养；")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt17p1r1Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 17) "1"
+    "支持有居民海岛淡水储存、海水淡化和岛外淡水引入工程设施的建设。").literalModel
+    "第17条第1款/项逐字对照规范分句。"
+    "忠实绑定第17条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art17p1r1]
+
+@[legal_model] def nvArt17p1r1Mapping : LegalModel.EnumerationMapping nvArt17p1r1Model :=
+  nvArt17p1r1Model.mapSingleExplicit "支持有居民海岛淡水储存、海水淡化和岛外淡水引入工程设施的建设。" [.art17p1r1]
+
+@[norm_projection] def nvArt17p1r1Projection : LegalModel.EnumerationProjection nvArt17p1r1Model :=
+  nvArt17p1r1Mapping.statement .permission "国家"
+    (decode := nvArt17p1r1Mapping.decodeExact "支持有居民海岛淡水储存、海水淡化和岛外淡水引入工程设施的建设" "支持有居民海岛淡水储存、海水淡化和岛外淡水引入工程设施的建设。")
+    (territorialScope := some "有居民海岛")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt18p1r0Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 18) "1"
+    "国家支持利用海岛开展科学研究活动。").literalModel
+    "第18条第1款/项逐字对照规范分句。"
+    "忠实绑定第18条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art18p1r0]
+
+@[legal_model] def nvArt18p1r0Mapping : LegalModel.EnumerationMapping nvArt18p1r0Model :=
+  nvArt18p1r0Model.mapSingleExplicit "国家支持利用海岛开展科学研究活动。" [.art18p1r0]
+
+@[norm_projection] def nvArt18p1r0Projection : LegalModel.EnumerationProjection nvArt18p1r0Model :=
+  nvArt18p1r0Mapping.statement .permission "国家"
+    (decode := nvArt18p1r0Mapping.decodeExact "支持利用海岛开展科学研究活动" "国家支持利用海岛开展科学研究活动。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt18p1r1Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 18) "1"
+    "在海岛从事科学研究活动不得造成海岛及其周边海域生态系统破坏。").literalModel
+    "第18条第1款/项逐字对照规范分句。"
+    "忠实绑定第18条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art18p1r1]
+
+@[legal_model] def nvArt18p1r1Mapping : LegalModel.EnumerationMapping nvArt18p1r1Model :=
+  nvArt18p1r1Model.mapSingleExplicit "在海岛从事科学研究活动不得造成海岛及其周边海域生态系统破坏。" [.art18p1r1]
+
+@[norm_projection] def nvArt18p1r1Projection : LegalModel.EnumerationProjection nvArt18p1r1Model :=
+  nvArt18p1r1Mapping.statement .prohibition "在海岛从事科学研究活动的单位或个人"
+    (decode := nvArt18p1r1Mapping.decodeExact "造成海岛及其周边海域生态系统破坏" "在海岛从事科学研究活动不得造成海岛及其周边海域生态系统破坏。")
+    (prerequisites := ["在海岛从事科学研究活动"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt19p1Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 19) "1"
+    "国家开展海岛物种登记，依法保护和管理海岛生物物种。").literalModel
+    "第19条第1款/项逐字对照规范分句。"
+    "忠实绑定第19条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art19p1]
+
+@[legal_model] def nvArt19p1Mapping : LegalModel.EnumerationMapping nvArt19p1Model :=
+  nvArt19p1Model.mapSingleExplicit "国家开展海岛物种登记，依法保护和管理海岛生物物种。" [.art19p1]
+
+@[norm_projection] def nvArt19p1Projection : LegalModel.EnumerationProjection nvArt19p1Model :=
+  nvArt19p1Mapping.statement .duty "国家"
+    (decode := nvArt19p1Mapping.decodeExact "开展海岛物种登记，依法保护和管理海岛生物物种" "国家开展海岛物种登记，依法保护和管理海岛生物物种。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt20p1Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 20) "1"
+    "国家支持在海岛建立可再生能源开发利用、生态建设等实验基地。").literalModel
+    "第20条第1款/项逐字对照规范分句。"
+    "忠实绑定第20条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art20p1]
+
+@[legal_model] def nvArt20p1Mapping : LegalModel.EnumerationMapping nvArt20p1Model :=
+  nvArt20p1Model.mapSingleExplicit "国家支持在海岛建立可再生能源开发利用、生态建设等实验基地。" [.art20p1]
+
+@[norm_projection] def nvArt20p1Projection : LegalModel.EnumerationProjection nvArt20p1Model :=
+  nvArt20p1Mapping.statement .permission "国家"
+    (decode := nvArt20p1Mapping.decodeExact "支持在海岛建立可再生能源开发利用、生态建设等实验基地" "国家支持在海岛建立可再生能源开发利用、生态建设等实验基地。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt21p1Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 21) "1"
+    "国家安排海岛保护专项资金，用于海岛的保护、生态修复和科学研究活动。").literalModel
+    "第21条第1款/项逐字对照规范分句。"
+    "忠实绑定第21条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art21p1]
+
+@[legal_model] def nvArt21p1Mapping : LegalModel.EnumerationMapping nvArt21p1Model :=
+  nvArt21p1Model.mapSingleExplicit "国家安排海岛保护专项资金，用于海岛的保护、生态修复和科学研究活动。" [.art21p1]
+
+@[norm_projection] def nvArt21p1Projection : LegalModel.EnumerationProjection nvArt21p1Model :=
+  nvArt21p1Mapping.statement .duty "国家"
+    (decode := nvArt21p1Mapping.decodeExact "安排海岛保护专项资金，用于海岛的保护、生态修复和科学研究活动" "国家安排海岛保护专项资金，用于海岛的保护、生态修复和科学研究活动。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt22p1r0Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 22) "1"
+    "国家保护设置在海岛的军事设施，").literalModel
+    "第22条第1款/项逐字对照规范分句。"
+    "忠实绑定第22条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art22p1r0]
+
+@[legal_model] def nvArt22p1r0Mapping : LegalModel.EnumerationMapping nvArt22p1r0Model :=
+  nvArt22p1r0Model.mapSingleExplicit "国家保护设置在海岛的军事设施，" [.art22p1r0]
+
+@[norm_projection] def nvArt22p1r0Projection : LegalModel.EnumerationProjection nvArt22p1r0Model :=
+  nvArt22p1r0Mapping.statement .duty "国家"
+    (decode := nvArt22p1r0Mapping.decodeExact "保护设置在海岛的军事设施" "国家保护设置在海岛的军事设施，")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt22p1r1Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 22) "1"
+    "禁止破坏、危害军事设施的行为。").literalModel
+    "第22条第1款/项逐字对照规范分句。"
+    "忠实绑定第22条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art22p1r1]
+
+@[legal_model] def nvArt22p1r1Mapping : LegalModel.EnumerationMapping nvArt22p1r1Model :=
+  nvArt22p1r1Model.mapSingleExplicit "禁止破坏、危害军事设施的行为。" [.art22p1r1]
+
+@[norm_projection] def nvArt22p1r1Projection : LegalModel.EnumerationProjection nvArt22p1r1Model :=
+  nvArt22p1r1Mapping.statement .prohibition "任何单位或个人"
+    (decode := nvArt22p1r1Mapping.decodeExact "破坏、危害军事设施的行为" "禁止破坏、危害军事设施的行为。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt22p2r0Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 22) "2"
+    "国家保护依法设置在海岛的助航导航、测量、气象观测、海洋监测和地震监测等公益设施，").literalModel
+    "第22条第2款/项逐字对照规范分句。"
+    "忠实绑定第22条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art22p2r0]
+
+@[legal_model] def nvArt22p2r0Mapping : LegalModel.EnumerationMapping nvArt22p2r0Model :=
+  nvArt22p2r0Model.mapSingleExplicit "国家保护依法设置在海岛的助航导航、测量、气象观测、海洋监测和地震监测等公益设施，" [.art22p2r0]
+
+@[norm_projection] def nvArt22p2r0Projection : LegalModel.EnumerationProjection nvArt22p2r0Model :=
+  nvArt22p2r0Mapping.statement .duty "国家"
+    (decode := nvArt22p2r0Mapping.decodeExact "保护依法设置在海岛的助航导航、测量、气象观测、海洋监测和地震监测等公益设施" "国家保护依法设置在海岛的助航导航、测量、气象观测、海洋监测和地震监测等公益设施，")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt22p2r1Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 22) "2"
+    "禁止损毁或者擅自移动，妨碍其正常使用。").literalModel
+    "第22条第2款/项逐字对照规范分句。"
+    "忠实绑定第22条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art22p2r1]
+
+@[legal_model] def nvArt22p2r1Mapping : LegalModel.EnumerationMapping nvArt22p2r1Model :=
+  nvArt22p2r1Model.mapSingleExplicit "禁止损毁或者擅自移动，妨碍其正常使用。" [.art22p2r1]
+
+@[norm_projection] def nvArt22p2r1Projection : LegalModel.EnumerationProjection nvArt22p2r1Model :=
+  nvArt22p2r1Mapping.statement .prohibition "任何单位或个人"
+    (decode := nvArt22p2r1Mapping.decodeExact "损毁或者擅自移动，妨碍其正常使用" "禁止损毁或者擅自移动，妨碍其正常使用。")
+    (territorialScope := some "依法设置在海岛的助航导航、测量、气象观测、海洋监测和地震监测等公益设施")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt23p1Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 23) "1"
+    "有居民海岛的开发、建设应当遵守有关城乡规划、环境保护、土地管理、海域使用管理、水资源和森林保护等法律、法规的规定，保护海岛及其周边海域生态系统。").literalModel
+    "第23条第1款/项逐字对照规范分句。"
+    "忠实绑定第23条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art23p1]
+
+@[legal_model] def nvArt23p1Mapping : LegalModel.EnumerationMapping nvArt23p1Model :=
+  nvArt23p1Model.mapSingleExplicit "有居民海岛的开发、建设应当遵守有关城乡规划、环境保护、土地管理、海域使用管理、水资源和森林保护等法律、法规的规定，保护海岛及其周边海域生态系统。" [.art23p1]
+
+@[norm_projection] def nvArt23p1Projection : LegalModel.EnumerationProjection nvArt23p1Model :=
+  nvArt23p1Mapping.statement .duty "有居民海岛的开发、建设单位"
+    (decode := nvArt23p1Mapping.decodeExact "遵守有关城乡规划、环境保护、土地管理、海域使用管理、水资源和森林保护等法律、法规的规定，保护海岛及其周边海域生态系统" "有居民海岛的开发、建设应当遵守有关城乡规划、环境保护、土地管理、海域使用管理、水资源和森林保护等法律、法规的规定，保护海岛及其周边海域生态系统。")
+    (prerequisites := ["有居民海岛的开发、建设"])
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt56p1Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 56) "1"
+    "低潮高地的保护及相关管理活动，比照本法有关规定执行。").literalModel
+    "第56条第1款/项逐字对照规范分句。"
+    "忠实绑定第56条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art56p1]
+
+@[legal_model] def nvArt56p1Mapping : LegalModel.EnumerationMapping nvArt56p1Model :=
+  nvArt56p1Model.mapSingleExplicit "低潮高地的保护及相关管理活动，比照本法有关规定执行。" [.art56p1]
+
+@[norm_projection] def nvArt56p1Projection : LegalModel.EnumerationProjection nvArt56p1Model :=
+  nvArt56p1Mapping.statement .other "低潮高地的保护及相关管理活动"
+    (decode := nvArt56p1Mapping.decodeExact "比照本法有关规定执行" "低潮高地的保护及相关管理活动，比照本法有关规定执行。")
+    (territorialScope := some "低潮高地的保护及相关管理活动")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt57p1FullModel : LegalModel (List DefPlanNormClause) :=
+  art57Model.reading.source.literalModel
+    "第57条整款由导语与（一）至（五）五项法定用语定义共同构成。"
+    "将第57条第1款整款文本与五项子项定义同步映射至已核验原文，逐项投影分别锚定在 1 及 1.1—1.5。"
+    [.art57p1r0, .art57p1r1, .art57p1r2, .art57p1r3, .art57p1r4, .art57p1r5]
+
+@[legal_model] def nvArt57p1FullMapping : LegalModel.EnumerationMapping nvArt57p1FullModel :=
+  nvArt57p1FullModel.mapAtoms
+    [("本法中下列用语的含义：", .art57p1r0),
+     ("（一）海岛及其周边海域生态系统，是指由维持海岛存在的岛体、海岸线、沙滩、植被、淡水和周边海域等生物群落和非生物环境组成的有机复合体。", .art57p1r1),
+     ("（二）无居民海岛，是指不属于居民户籍管理的住址登记地的海岛。", .art57p1r2),
+     ("（三）低潮高地，是指在低潮时四面环海水并高于水面但在高潮时没入水中的自然形成的陆地区域。", .art57p1r3),
+     ("（四）填海连岛，是指通过填海造地等方式将海岛与陆地或者海岛与海岛连接起来的行为。", .art57p1r4),
+     ("（五）临时性利用无居民海岛，是指因公务、教学、科学调查、救灾、避险等需要而短期登临、停靠无居民海岛的行为。", .art57p1r5)]
+
+@[legal_model] def nvArt57p1r0Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 57) "1"
+    "本法中下列用语的含义：").literalModel
+    "第57条第1款/项逐字对照规范分句。"
+    "忠实绑定第57条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art57p1r0]
+
+@[legal_model] def nvArt57p1r0Mapping : LegalModel.EnumerationMapping nvArt57p1r0Model :=
+  nvArt57p1r0Model.mapSingleExplicit "本法中下列用语的含义：" [.art57p1r0]
+
+@[norm_projection] def nvArt57p1r0Projection : LegalModel.EnumerationProjection nvArt57p1r0Model :=
+  nvArt57p1r0Mapping.statement .composition "本法"
+    (decode := nvArt57p1r0Mapping.decodeExact "界定海岛及其周边海域生态系统、无居民海岛、低潮高地、填海连岛、临时性利用无居民海岛等用语的含义" "本法中下列用语的含义：")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt57p1r1Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 57) "1.1"
+    "（一）海岛及其周边海域生态系统，是指由维持海岛存在的岛体、海岸线、沙滩、植被、淡水和周边海域等生物群落和非生物环境组成的有机复合体。").literalModel
+    "第57条第1.1款/项逐字对照规范分句。"
+    "忠实绑定第57条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art57p1r1]
+
+@[legal_model] def nvArt57p1r1Mapping : LegalModel.EnumerationMapping nvArt57p1r1Model :=
+  nvArt57p1r1Model.mapSingleExplicit "（一）海岛及其周边海域生态系统，是指由维持海岛存在的岛体、海岸线、沙滩、植被、淡水和周边海域等生物群落和非生物环境组成的有机复合体。" [.art57p1r1]
+
+@[norm_projection] def nvArt57p1r1Projection : LegalModel.EnumerationProjection nvArt57p1r1Model :=
+  nvArt57p1r1Mapping.statement .composition "本法"
+    (decode := nvArt57p1r1Mapping.decodeExact "界定海岛及其周边海域生态系统是指由维持海岛存在的岛体、海岸线、沙滩、植被、淡水和周边海域等生物群落和非生物环境组成的有机复合体" "（一）海岛及其周边海域生态系统，是指由维持海岛存在的岛体、海岸线、沙滩、植被、淡水和周边海域等生物群落和非生物环境组成的有机复合体。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt57p1r2Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 57) "1.2"
+    "（二）无居民海岛，是指不属于居民户籍管理的住址登记地的海岛。").literalModel
+    "第57条第1.2款/项逐字对照规范分句。"
+    "忠实绑定第57条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art57p1r2]
+
+@[legal_model] def nvArt57p1r2Mapping : LegalModel.EnumerationMapping nvArt57p1r2Model :=
+  nvArt57p1r2Model.mapSingleExplicit "（二）无居民海岛，是指不属于居民户籍管理的住址登记地的海岛。" [.art57p1r2]
+
+@[norm_projection] def nvArt57p1r2Projection : LegalModel.EnumerationProjection nvArt57p1r2Model :=
+  nvArt57p1r2Mapping.statement .composition "本法"
+    (decode := nvArt57p1r2Mapping.decodeExact "界定无居民海岛是指不属于居民户籍管理的住址登记地的海岛" "（二）无居民海岛，是指不属于居民户籍管理的住址登记地的海岛。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt57p1r3Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 57) "1.3"
+    "（三）低潮高地，是指在低潮时四面环海水并高于水面但在高潮时没入水中的自然形成的陆地区域。").literalModel
+    "第57条第1.3款/项逐字对照规范分句。"
+    "忠实绑定第57条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art57p1r3]
+
+@[legal_model] def nvArt57p1r3Mapping : LegalModel.EnumerationMapping nvArt57p1r3Model :=
+  nvArt57p1r3Model.mapSingleExplicit "（三）低潮高地，是指在低潮时四面环海水并高于水面但在高潮时没入水中的自然形成的陆地区域。" [.art57p1r3]
+
+@[norm_projection] def nvArt57p1r3Projection : LegalModel.EnumerationProjection nvArt57p1r3Model :=
+  nvArt57p1r3Mapping.statement .composition "本法"
+    (decode := nvArt57p1r3Mapping.decodeExact "界定低潮高地是指在低潮时四面环海水并高于水面但在高潮时没入水中的自然形成的陆地区域" "（三）低潮高地，是指在低潮时四面环海水并高于水面但在高潮时没入水中的自然形成的陆地区域。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt57p1r4Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 57) "1.4"
+    "（四）填海连岛，是指通过填海造地等方式将海岛与陆地或者海岛与海岛连接起来的行为。").literalModel
+    "第57条第1.4款/项逐字对照规范分句。"
+    "忠实绑定第57条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art57p1r4]
+
+@[legal_model] def nvArt57p1r4Mapping : LegalModel.EnumerationMapping nvArt57p1r4Model :=
+  nvArt57p1r4Model.mapSingleExplicit "（四）填海连岛，是指通过填海造地等方式将海岛与陆地或者海岛与海岛连接起来的行为。" [.art57p1r4]
+
+@[norm_projection] def nvArt57p1r4Projection : LegalModel.EnumerationProjection nvArt57p1r4Model :=
+  nvArt57p1r4Mapping.statement .composition "本法"
+    (decode := nvArt57p1r4Mapping.decodeExact "界定填海连岛是指通过填海造地等方式将海岛与陆地或者海岛与海岛连接起来的行为" "（四）填海连岛，是指通过填海造地等方式将海岛与陆地或者海岛与海岛连接起来的行为。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt57p1r5Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 57) "1.5"
+    "（五）临时性利用无居民海岛，是指因公务、教学、科学调查、救灾、避险等需要而短期登临、停靠无居民海岛的行为。").literalModel
+    "第57条第1.5款/项逐字对照规范分句。"
+    "忠实绑定第57条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art57p1r5]
+
+@[legal_model] def nvArt57p1r5Mapping : LegalModel.EnumerationMapping nvArt57p1r5Model :=
+  nvArt57p1r5Model.mapSingleExplicit "（五）临时性利用无居民海岛，是指因公务、教学、科学调查、救灾、避险等需要而短期登临、停靠无居民海岛的行为。" [.art57p1r5]
+
+@[norm_projection] def nvArt57p1r5Projection : LegalModel.EnumerationProjection nvArt57p1r5Model :=
+  nvArt57p1r5Mapping.statement .composition "本法"
+    (decode := nvArt57p1r5Mapping.decodeExact "界定临时性利用无居民海岛是指因公务、教学、科学调查、救灾、避险等需要而短期登临、停靠无居民海岛的行为" "（五）临时性利用无居民海岛，是指因公务、教学、科学调查、救灾、避险等需要而短期登临、停靠无居民海岛的行为。")
+    (wrongActors := ["无关第三人"])
+
+@[legal_model] def nvArt58p1Model : LegalModel (List DefPlanNormClause) :=
+  (art1Purposes.reading.source.atPosition (.ordinary 58) "1"
+    "本法自2010年3月1日起施行。").literalModel
+    "第58条第1款/项逐字对照规范分句。"
+    "忠实绑定第58条官方原文该规范分句，与既有语义规则模型并行校验。"
+    [.art58p1]
+
+@[legal_model] def nvArt58p1Mapping : LegalModel.EnumerationMapping nvArt58p1Model :=
+  nvArt58p1Model.mapSingleExplicit "本法自2010年3月1日起施行。" [.art58p1]
+
+@[norm_projection] def nvArt58p1Projection : LegalModel.EnumerationProjection nvArt58p1Model :=
+  nvArt58p1Mapping.statement .effect "本法"
+    (decode := nvArt58p1Mapping.decodeExact "自2010年3月1日起施行" "本法自2010年3月1日起施行。")
+    (proceduralTiming := some "2010年3月1日")
+    (wrongActors := ["无关第三人"])
 
 end CnLaw.Semantics.Ecology.IslandProtection.IslandDefinitionsAndPlanning
