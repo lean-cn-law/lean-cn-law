@@ -1016,7 +1016,7 @@ example :
     (prerequisites := ["假冒授权品种"])
     (quantityConstraint := some "货值金额不足五万元的，并处一万元以上二十五万元以下罚款；货值金额五万元以上的，并处货值金额五倍以上十倍以下罚款")
 
-/-- 第90条用语定义与新颖性例外/视为丧失（上游 N 截断第1、3款子项并触发300字截断上限，三项记录全覆盖）。 -/
+/-- 第90条用语定义、新颖性例外与视为丧失情形。第1、3款的引文只含统领句。 -/
 @[legal_model, legal_non_action] inductive Art90DefinitionsRule where
   | termsLead
   | newlyListedFourYearNovelty
@@ -1025,13 +1025,13 @@ example :
 
 @[legal_model] def art90p1Scope : LegalModel (List Art90DefinitionsRule) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 90 "1" "本法下列用语的含义是：").literalModel
-    "本法用语含义统领句（上游 N 截断第1至6项引文并触发旧版300字字段截断）。" "对应第90条第1款。" [.termsLead]
+    "本法用语含义统领句。上游行为字段包含六项定义，引文仅含统领句。" "对应第90条第1款。" [.termsLead]
 @[legal_model] def art90p1Mapping : LegalModel.EnumerationMapping art90p1Scope :=
   art90p1Scope.mapSingleExplicit "本法下列用语的含义是" [.termsLead]
 @[norm_projection] def art90p1Projection : LegalModel.EnumerationProjection art90p1Scope :=
   art90p1Mapping.statement .composition "本法"
     (decode := art90p1Mapping.decodeExact
-      "本法下列用语的含义是：（一）种质资源是指选育植物新品种的基础材料，包括各种植物的栽培种、野生种的繁殖材料以及利用上述繁殖材料人工创造的各种植物的遗传材料。（二）品种是指经过人工选育或者发现并经过改良，形态特征和生物学特性一致，遗传性状相对稳定的植物群体。（三）主要农作物是指稻、小麦、玉米、棉花、大豆。（四）主要林木由国务院林业草原主管部门确定并公布；省、自治区、直辖市人民政府林业草原主管部门可以在国务院林业草原主管部门确定的主要林木之外确定其他八种以下的主要林木。（五）林木良种是指通过审定的主要林木品种，在一定的区域内，其产量、适应性、抗性等方面明显优于当前主栽材料的繁殖材料和种植材料。（六）"
+      "本法下列用语的含义是：（一）种质资源是指选育植物新品种的基础材料，包括各种植物的栽培种、野生种的繁殖材料以及利用上述繁殖材料人工创造的各种植物的遗传材料。（二）品种是指经过人工选育或者发现并经过改良，形态特征和生物学特性一致，遗传性状相对稳定的植物群体。（三）主要农作物是指稻、小麦、玉米、棉花、大豆。（四）主要林木由国务院林业草原主管部门确定并公布；省、自治区、直辖市人民政府林业草原主管部门可以在国务院林业草原主管部门确定的主要林木之外确定其他八种以下的主要林木。（五）林木良种是指通过审定的主要林木品种，在一定的区域内，其产量、适应性、抗性等方面明显优于当前主栽材料的繁殖材料和种植材料。（六）新颖性是指申请植物新品种权的品种在申请日前，经申请权人自行或者同意销售、推广其种子，在中国境内未超过一年；在境外，木本或者藤本植物未超过六年，其他植物未超过四年"
       "本法下列用语的含义是")
 
 @[legal_model] def art90p2Scope : LegalModel (List Art90DefinitionsRule) :=

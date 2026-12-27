@@ -2,6 +2,7 @@
 
 import contextlib
 import io
+import json
 import sys
 import tempfile
 import unittest
@@ -10,7 +11,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import national_norm_limits as limits
-from parsers import Article, Paragraph
+from parsers import Article, Paragraph, parse_china_law_dir
 
 
 def rule(**changes):
@@ -216,3 +217,67 @@ class LimitTests(unittest.TestCase):
             self.assertEqual(limits.main(), 1)
         self.assertEqual(out.getvalue(), "")
         self.assertIn("bad snapshot", err.getvalue())
+
+
+class StoredFieldTests(unittest.TestCase):
+    """Check repairs to records from the old extractor against the corresponding pinned paragraphs."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.rules = {}
+        cls.articles = {}
+        for dept, law in (("Criminal", "cn_08_001"), ("Ecology", "cn_07_001")):
+            root = limits.ROOT / "CnLawNational/N" / dept / "S001"
+            for path in root.glob("*.lean"):
+                for line in path.read_text(encoding="utf-8").splitlines():
+                    match = limits.ITEM.fullmatch(line)
+                    if match:
+                        key = law, match[2], int(match[3])
+                        cls.rules[key] = limits.parse_rules(match[4])
+            articles = parse_china_law_dir(law, limits.ROOT / "corpus/national" / law / "articles")
+            for article in articles:
+                cls.articles[law, limits.art_key(article.article_no)] = article.paragraphs
+        with limits.numeric.CATALOG.open(encoding="utf-8") as lines:
+            cls.catalog = [json.loads(line) for line in lines]
+
+    def criminal(self, article, para=1):
+        key = "cn_08_001", article, para
+        rule, = self.rules[key]
+        return rule, self.articles[key[:2]][para - 1]
+
+    def test_penalty_quotes_and_last_bracket(self):
+        for article in ("140", "388_1"):
+            with self.subTest(article=article):
+                rule, paragraph = self.criminal(article)
+                self.assertEqual(rule["quote"], paragraph.text)
+        rule, paragraph = self.criminal("140")
+        self.assertTrue(rule["amt"].endswith("并处销售金额百分之五十以上二倍以下罚金或者没收财产"))
+        self.assertIn(rule["amt"].split("：")[-1], paragraph.text)
+
+    def test_all_three_production_safety_conditions(self):
+        rule, paragraph = self.criminal("134_1")
+        bodies = [item.split("）", 1)[1] for item in paragraph.items]
+        self.assertEqual(rule["cond"][-1], "有下列情形之一：" + "".join(bodies).removesuffix("。"))
+
+    def test_seventh_conditions_are_retained(self):
+        for article, para in (("182", 1), ("390", 2)):
+            with self.subTest(article=article):
+                rule, paragraph = self.criminal(article, para)
+                self.assertEqual(len(paragraph.items), 7)
+                self.assertEqual(rule["cond"], [item.split("）", 1)[1][:-1] for item in paragraph.items])
+
+    def test_all_repealed_statute_titles(self):
+        key = "cn_07_001", "1242", 1
+        repeal = self.rules[key][1]
+        text = self.articles[key[:2]][0].text
+        self.assertEqual(repeal["who"] + "同时废止。", text.split("。", 1)[1])
+        self.assertEqual(repeal["who"].count("》"), 10)
+
+    def test_numeric_catalog_matches_the_same_rules(self):
+        for article, para in (("134_1", 1), ("140", 1), ("182", 1), ("388_1", 1), ("390", 2)):
+            with self.subTest(article=article):
+                rule, _ = self.criminal(article, para)
+                key = "cn_08_001", article, para
+                row, = [r for r in self.catalog if (r["law_id"], r["article"], r["para"]) == key]
+                self.assertEqual(limits.catalog_key(row), limits.catalog_key(
+                    dict(rule, law_id=key[0], article=article, para=para)))

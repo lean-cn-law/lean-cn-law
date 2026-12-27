@@ -113,34 +113,35 @@ def load_manifest(root: pathlib.Path) -> Tuple[List[Dict[str, Any]], List[Dict[s
     return corpora, historical
 
 
-def verify_corpus_checksums(root: pathlib.Path, corpora: Iterable[Dict[str, Any]]) -> None:
+def verify_corpus_checksums(
+    root: pathlib.Path, corpora: Iterable[Dict[str, Any]],
+) -> Dict[str, Dict[str, bytes]]:
     """Verify every current corpus against the repository's pinned-digest helper.
 
     `read_verified_corpus` supports both single files and `per_article_dir`
     directory digests and fails closed on missing, added or mismatched members.
     """
-    checked = 0
-    for entry in corpora:
-        read_verified_corpus(root, entry)
-        checked += 1
-    if not checked:
+    snapshots = {entry["id"]: read_verified_corpus(root, entry) for entry in corpora}
+    if not snapshots:
         raise ValueError("No corpus files to verify")
+    return snapshots
 
 
-def parse_corpus(entry: Dict[str, Any], root: pathlib.Path) -> List[Article]:
-    """Parse one corpus entry with the repository's shared parser."""
+def parse_corpus(
+    entry: Dict[str, Any], root: pathlib.Path, *, verified: Optional[Dict[str, bytes]] = None,
+) -> List[Article]:
+    """Use the scan's snapshot. Standalone callers can still parse unpinned drafts."""
     law_id = entry["id"]
     rel = entry["local_file"]
     path = root / rel
     fmt = entry.get("format", "single_md")
     if fmt == "per_article_dir":
-        return parse_china_law_dir(law_id, path, rel_root=root)
+        return parse_china_law_dir(law_id, path, rel_root=root, verified_bytes=verified)
+    raw = None if verified is None else verified[rel]
     if fmt in UNNUMBERED_PARSERS:
-        return UNNUMBERED_PARSERS[fmt](law_id, path, rel)
-    if fmt == "enumerated_md":
-        return parse_single_markdown(law_id, path, rel, enumerated=True)
-    if fmt == "single_md":
-        return parse_single_markdown(law_id, path, rel)
+        return UNNUMBERED_PARSERS[fmt](law_id, path, rel, source_bytes=raw)
+    if fmt in ("single_md", "enumerated_md"):
+        return parse_single_markdown(law_id, path, rel, source_bytes=raw, enumerated=fmt == "enumerated_md")
     raise ValueError(f"Unsupported corpus format for {law_id}: {fmt}")
 
 
@@ -318,7 +319,7 @@ def _sort_key(row: Dict[str, Any]) -> Tuple[Any, ...]:
 def build_report(root: pathlib.Path = ROOT) -> Dict[str, Any]:
     """Build the deterministic outdated-reference report for all current corpora."""
     corpora, historical = load_manifest(root)
-    verify_corpus_checksums(root, corpora)
+    snapshots = verify_corpus_checksums(root, corpora)
 
     authority = [c for c in corpora if c["id"] == REPEAL_AUTHORITY_CORPUS]
     if len(authority) != 1:
@@ -326,7 +327,10 @@ def build_report(root: pathlib.Path = ROOT) -> Dict[str, Any]:
             f"Expected exactly one {REPEAL_AUTHORITY_CORPUS} corpus, found {len(authority)}"
         )
 
-    parsed = {entry["id"]: parse_corpus(entry, root) for entry in corpora}
+    parsed = {
+        entry["id"]: parse_corpus(entry, root, verified=snapshots[entry["id"]])
+        for entry in corpora
+    }
     repealed = extract_repealed_titles(parsed[REPEAL_AUTHORITY_CORPUS])
     variants = _title_variants(repealed)
 

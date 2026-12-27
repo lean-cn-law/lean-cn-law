@@ -15,3 +15,20 @@ The Negotiable Instruments Law of the PRC (`cn_03_009`, amended and effective 20
 | Art. 18 | When the paid amount does not exceed the face amount, paid plus unpaid equals the face amount. | `billArticle18_payment_conservation_rechecked` |
 
 This module registers sentence-level NormVerify enumeration projections for Art. 17 (introductory sentence, four items and paragraph 2 date-determination rule), Art. 18 (enrichment-restitution right) and Art. 107 (paragraphs 1 and 2 period-calculation rules). The projections verify source-to-norm-element coverage; concrete date calculation remains in `billLimitationExactModel` and `billLifecycleExactModel`. It also registers a full-paragraph and clause-excerpt term mapping for Art. 17 paragraph 1 to cover term verification of the shared bridge's legacy quotation. The legacy `CnLaw.Semantics.BillLimitationPeriods` retains all public signatures and day-ordinal approximation fields for compatibility; callers needing exact calendar periods, holiday rollover or the exact Art. 17–18 handoff should use this module. `holidayPolicy` defaults to `.rolloverToNextWorkday`; `.noRollover` is used only in explicit regression examples comparing the legacy approximation. This shard adds or modifies no statutory source text and registers no new `data/semantic_coverage` shard.
+
+### Which parties are affected by an interruption?
+
+Consider a cheque issued on 30 June 2024 and an exercise date of 2 January 2025. The original six months end on 30 December 2024. An interruption on 1 July affecting only other parties leaves this date unchanged. If it is verified to affect this pair, the new period starts counting the next day. The corresponding date of 1 January 2025 moves to 2 January under the [New Year holiday schedule](https://www.gov.cn/zhengce/zhengceku/202411/content_6986383.htm). Exercise on that date remains timely.
+
+Articles 17 and 107 of the [Negotiable Instruments Law](https://cicc.court.gov.cn/html/1/380/385/12912.html) supply the period and calendar rules. Article 19 of the [SPC provisions on bill disputes](https://cicc.court.gov.cn/html/1/380/385/12842.html) (2020 revision, effective 1 January 2021) limits interruption to the parties affected. The next-day restart with the original category follows [SPC Q&A, collection 35, question 3](https://www.court.gov.cn/zixun/xiangqing/485941.html). The Q&A serves as practical guidance and has a different status from the judicial interpretation.
+
+Evaluate one instrument, one right category and one pair of parties per call to `billLimitationWithInterruptionModel`. Verify timeliness, earlier interruptions and the most recent effective event externally. Pass the event day itself. The calculation excludes that day once and preserves the original instrument dates. An independently verified event can supply the restart even if the original start is missing. Invalid dates and inconsistent sequencing yield an unknown result.
+
+| Input | Effect | Proof |
+| --- | --- | --- |
+| No interruption input, or other parties only | Preserve the exact calculation | `billLimitationWithInterruptionModel_none`, `billLimitationWithInterruptionModel_relative` |
+| Effect unresolved, or effective event without a date | Keep the outcome unknown | `billLimitationWithInterruptionModel_unverified`, `billLimitationWithInterruptionModel_undated` |
+| Verified event for this pair | Use the same category, exclude the event day and include the adjusted last day | `billLimitationWithInterruptionModel_recomputed`, `billLimitationWithInterruptionModel_rollover` |
+| Article 18 handoff | `billLifecycleWithInterruptionModel` passes the resulting status to restitution, preserving missing facts and unknowns | `billLifecycleWithInterruptionModel_link`, `billLifecycleWithInterruptionModel_unchanged` |
+
+For Article 18, separately establish the loss of the relevant rights by expiry or defective particulars. Expiry against a particular prior party alone cannot establish loss of all rights. The model leaves the restitution claim's own limitation period outside its scope.

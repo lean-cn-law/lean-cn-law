@@ -81,6 +81,19 @@ class ShardedRegistrationsAndCompleteTextTests(unittest.TestCase):
         self.assertEqual(len(art939), 1)
         self.assertIn("建设单位依法与物业服务人订立的前期物业服务合同", art939[0])
 
+    def test_unnumbered_evidence_uses_the_body_name_in_an_isolated_driver(self) -> None:
+        # The generated audit imports Conformance without opening CnLaw. The
+        # maritime courts decision includes a full body and twelve paragraphs.
+        source, = [s for s in nvr.load_registrations()["sources"] if s["law"] == "cn_02_010"]
+        rows = csc.complete_source_rows(source)
+        self.assertGreaterEqual(len(rows), 13)
+        self.assertTrue(all("CnLaw.ArticleId.body, " in row for row in rows))
+        prelude, ref = csc.render_chunked_complete_sources(rows, chunk_size=4)
+        self.assertEqual(prelude.count("CnLaw.ArticleId.body, "), len(rows))
+        self.assertIn('CnLaw.ArticleId.body, "0"', prelude)
+        self.assertIn('CnLaw.ArticleId.body, "12"', prelude)
+        self.assertIn(ref, prelude)
+
     def test_fail_closed_partial_excerpts_and_tampered_manifests(self) -> None:
         statutes = nvr._load_national_statutes(ROOT)
         assert statutes is not None

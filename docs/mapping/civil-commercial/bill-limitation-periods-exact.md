@@ -15,3 +15,20 @@
 | 第 18 条 | 已付不超过票面金额时，已付金额与未付金额之和等于票面金额。 | `billArticle18_payment_conservation_rechecked` |
 
 本模块为第 17、18、107 条分别登记 NormVerify 逐句枚举投影：第 17 条统领句、四项五档分项与第 2 款日期确定规则，第 18 条利益返还请求权，第 107 条第 1、2 款期间计算规则；逐句投影仅核对原文—规范要素覆盖，具体日期计算仍由 `billLimitationExactModel` 与 `billLifecycleExactModel` 承担。另登记第 17 条第 1 款整款及分句摘录词项映射，覆盖共享桥中旧引文的词项核对。旧模块 `CnLaw.Semantics.BillLimitationPeriods` 保留全部既有公开签名与日序近似字段以兼容既有调用；需要精确公历期间、末日顺延或第 17—18 条精确衔接时，应使用本模块。`holidayPolicy` 默认 `.rolloverToNextWorkday`，`.noRollover` 仅用于显式对照旧近似的回归算例。本分片未新增或修改法条原文，也未新增 `data/semantic_coverage` 覆盖分片。
+
+### 票据时效中断对谁有效
+
+假设支票于 2024 年 6 月 30 日出票，持票人在 2025 年 1 月 2 日行使权利。基础期间于 2024 年 12 月 30 日届满。若 7 月 1 日的中断仅涉及其他当事人，结论不变。若已核定该日的中断对本次双方有效，则从次日计入新的六个月期间。对应日是 2025 年 1 月 1 日，按[元旦放假安排](https://www.gov.cn/zhengce/zhengceku/202411/content_6986383.htm)顺延到 1 月 2 日，当天仍在期内。
+
+[《票据法》](https://cicc.court.gov.cn/html/1/380/385/12912.html)第 17、107 条规定权利类别、期间和计算方法。[票据纠纷司法解释](https://cicc.court.gov.cn/html/1/380/385/12842.html)（2020 年修正，2021 年 1 月 1 日施行）第 19 条规定中断的相对效力。中断后从次日起按原类别重算的处理参照[最高人民法院法答网精选答问第三十五批第 3 问](https://www.court.gov.cn/zixun/xiangqing/485941.html)。答问作为实务参考，和司法解释区分使用。
+
+在 `billLimitationWithInterruptionModel` 中，每次核对同一票据、同一类权利的双方。先在模型外核定中断是否及时、历次中断的衔接和最近一次有效中断日期。日期输入为中断事由发生日，计算时只排除一次当日。模型保留原始票据日期，已独立核定有效中断日时可直接重算。所给日期非法或顺序矛盾时返回未知。
+
+| 中断输入 | 时效处理 | 证明 |
+| --- | --- | --- |
+| 无中断输入，或效力不及本次双方 | 沿用原精确入口 | `billLimitationWithInterruptionModel_none`、`billLimitationWithInterruptionModel_relative` |
+| 是否有效待核，或有效但未提供日期 | 返回未知，避免误用原届满日 | `billLimitationWithInterruptionModel_unverified`、`billLimitationWithInterruptionModel_undated` |
+| 对双方有效且日期已核定 | 仍按原权利类别计算。重算当日尚未进入新期间，顺延后的末日计入期间 | `billLimitationWithInterruptionModel_recomputed`、`billLimitationWithInterruptionModel_rollover` |
+| 第 18 条联动 | `billLifecycleWithInterruptionModel` 将本次时效状态传给原利益返还模型，保留缺失和未知 | `billLifecycleWithInterruptionModel_link`、`billLifecycleWithInterruptionModel_unchanged` |
+
+使用第 18 条入口前须另核持票人是否因时效或记载事项欠缺丧失相应权利。对某一前手时效届满本身不足以说明全部权利消灭。该入口不计算利益返还请求权自身的诉讼时效。

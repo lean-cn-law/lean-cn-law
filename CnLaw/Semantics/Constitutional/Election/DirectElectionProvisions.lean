@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Semantics.Shared.ActionVocabulary
 
@@ -54,15 +55,11 @@ open CnLaw CnLaw.Organization
   deriving DecidableEq, Repr
 
 @[legal_source] def sourceItem1p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "一(1)"⟩
+  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "2"⟩
   quotation := "一、县、自治县、不设区的市、市辖区、乡、民族乡、镇设立选举委员会。县、自治县、不设区的市、市辖区的选举委员会的组成人员由本级人民代表大会常务委员会任命。乡、民族乡、镇的选举委员会的组成人员由县、自治县、不设区的市、市辖区的人民代表大会常务委员会任命。"
 
-@[legal_source] def sourceItem2p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "二(1)"⟩
-  quotation := "二、选举委员会的职权是：\n（一）主持本级人民代表大会代表的选举；\n（二）进行选民登记，审查选民资格，公布选民名单；受理对于选民名单不同意见的申诉，并做出决定；\n（三）划分选举本级人民代表大会代表的选区，分配各选区应选代表的名额；\n（四）根据较多数选民的意见，确定和公布正式代表候选人的名单；\n（五）规定选举日期；\n（六）确定选举结果是否有效，公布当选代表名单。"
-
 @[legal_source] def sourceItem2p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "二(2)"⟩
+  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "11"⟩
   quotation := "县、自治县、不设区的市、市辖区的选举委员会指导乡、民族乡、镇的选举委员会的工作。"
 
 /-- 县级四类行政单位。 -/
@@ -127,8 +124,10 @@ def item1Reading : Interpretation.Reading LawSource.SourceText where
 @[legal_model] def item1ModelBinding :=
   LegalModel.mk item1Reading (countyLevelUnits, townshipLevelUnits, allDirectElectionUnits, appointingBody)
 
+/-- 第 4 至 10 段连续构成一组列举。以全文路径 0 定位唯一的跨段节录，保留各段之间的换行。 -/
 def item2CoreReading : Interpretation.Reading LawSource.SourceText where
-  source := sourceItem2p1
+  source := ⟨⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "0"⟩,
+    "二、选举委员会的职权是：\n（一）主持本级人民代表大会代表的选举；\n（二）进行选民登记，审查选民资格，公布选民名单；受理对于选民名单不同意见的申诉，并做出决定；\n（三）划分选举本级人民代表大会代表的选区，分配各选区应选代表的名额；\n（四）根据较多数选民的意见，确定和公布正式代表候选人的名单；\n（五）规定选举日期；\n（六）确定选举结果是否有效，公布当选代表名单。"⟩
   methods := [.literal]
   conclusion := "选举委员会享有主持选举、选民登记与申诉决定、划分选区与分配名额、确定公布正式候选人名单、规定选举日期、确定选举结果有效性并公布当选名单六项职权。"
   scopeNote := "仅刻画1983年本规定第二项第一款明列六项职权，不含后续《选举法》新增职权或个案合法性审查。"
@@ -155,7 +154,7 @@ def item2GuidanceReading : Interpretation.Reading LawSource.SourceText where
   methods := [.literal, .systematic]
   conclusion := "县、自治县、不设区的市、市辖区的选举委员会指导乡、民族乡、镇的选举委员会的工作。"
   scopeNote := "仅刻画1983年原文之“指导”职权；2020年《选举法》第9条第2款已规定乡级选举委员会受县级人大常委会领导，领导主体与县级选举委员会不同，不推定替代指导职权。"
-  supporting := [⟨sourceItem2p1, .relatedProvision, "同条第一款明列选举委员会的六项通用职权。"⟩]
+  supporting := [⟨item2CoreReading.source, .relatedProvision, "同条第一款明列选举委员会的六项通用职权。"⟩]
 
 @[legal_model] def committeeGuidanceBinding : LegalModel (List CommitteePower) :=
   ⟨item2GuidanceReading, [.guideTownshipCommittee]⟩
@@ -170,15 +169,283 @@ def item2GuidanceReading : Interpretation.Reading LawSource.SourceText where
 @[legal_model] def item2ModelBinding :=
   LegalModel.mk item2GuidanceReading (guidesLowerCommittee, powersOfCommittee)
 
+/-! ## 规范记录与既有模型的逐段对照 -/
+
+/-- 正文中涉及的制度目的、工作机构、列举范围及第九、十项的程序保障。 -/
+@[legal_model, legal_non_action] inductive ElectionSafeguard where
+  | implementationOfElectionLaw
+  | committeeOffice
+  | listedCommitteePowers
+  | specifiedEligibleGroups
+  | writtenProxyInOriginalDistrict
+  | residenceWithCertificate
+  | nominationCap
+  | candidateListIntegrity
+  | descendingPreselectionVotes
+  deriving DecidableEq, Repr
+
+@[legal_model] def implementationOfElectionLaw : LegalModel (List ElectionSafeguard) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_008", "1983-03-05"⟩ ArticleId.body "1"
+        "为了便于实施《中华人民共和国全国人民代表大会和地方各级人民代表大会选举法》，对县级以下人民代表大会代表直接选举中的若干问题作如下规定：").literalModel
+    "为便于实施选举法，规定县级以下人大代表直接选举中的若干问题。" "限本规定第 1 段。"
+    [.implementationOfElectionLaw]
+
+@[legal_model] def implementationOfElectionLawTerms : LegalModel.EnumerationMapping implementationOfElectionLaw :=
+  implementationOfElectionLaw.mapSingle "为了便于实施《中华人民共和国全国人民代表大会和地方各级人民代表大会选举法》，对县级以下人民代表大会代表直接选举中的若干问题作如下规定："
+
+@[norm_projection] def implementationOfElectionLawProjection : LegalModel.EnumerationProjection implementationOfElectionLaw :=
+  implementationOfElectionLawTerms.statement .purpose "全国人民代表大会常务委员会"
+    (decode := implementationOfElectionLawTerms.decodeExact "对县级以下人民代表大会代表直接选举中的若干问题作出规定以便于实施选举法"
+      "为了便于实施《中华人民共和国全国人民代表大会和地方各级人民代表大会选举法》，对县级以下人民代表大会代表直接选举中的若干问题作如下规定：")
+    (territorialScope := some "县级以下人民代表大会代表直接选举")
+    (wrongActors := ["选举委员会"])
+    (variants := [(fun s => s.replace "直接选举" "间接选举", none)])
+
+/-! ## 第一项的设立范围、任命层级和办事机构 -/
+
+@[legal_model] def committeeUnits : LegalModel (List AdministrativeUnit) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_008", "1983-03-05"⟩ ArticleId.body "2"
+        "县、自治县、不设区的市、市辖区、乡、民族乡、镇设立选举委员会。").literalModel
+    "七类单位均设立选举委员会。" "限本规定第 2 段。"
+    [.county, .autonomousCounty, .nonDistrictedCity, .municipalDistrict, .township, .ethnicTownship, .town]
+
+@[legal_model] def committeeUnitsTerms : LegalModel.EnumerationMapping committeeUnits :=
+  committeeUnits.mapSingleExplicit
+    "县、自治县、不设区的市、市辖区、乡、民族乡、镇设立选举委员会。"
+    [.county, .autonomousCounty, .nonDistrictedCity, .municipalDistrict, .township, .ethnicTownship, .town]
+
+@[norm_projection] def committeeUnitsProjection : LegalModel.EnumerationProjection committeeUnits :=
+  committeeUnitsTerms.statement .procedure "县、自治县、不设区的市、市辖区、乡、民族乡、镇"
+    (decode := committeeUnitsTerms.decodeWrapped "县、自治县、不设区的市、市辖区、乡、民族乡、镇" "。")
+    (territorialScope := some "县级以下人民代表大会代表直接选举")
+    (wrongActors := ["省、自治区"])
+    (variants := [(fun s => s.replace "设立" "撤销", none)])
+
+@[legal_model] def ownLevelAppointments : LegalModel (List AdministrativeUnit) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_008", "1983-03-05"⟩ ArticleId.body "2"
+        "县、自治县、不设区的市、市辖区的选举委员会的组成人员由本级人民代表大会常务委员会任命。").literalModel
+    "县级四类单位由本级人大常委会任命委员会组成人员。" "限本规定第 2 段。"
+    [.county, .autonomousCounty, .nonDistrictedCity, .municipalDistrict]
+
+@[legal_model] def ownLevelAppointmentsTerms : LegalModel.EnumerationMapping ownLevelAppointments :=
+  ownLevelAppointments.mapSingleExplicit
+    "县、自治县、不设区的市、市辖区的选举委员会的组成人员由本级人民代表大会常务委员会任命。"
+    [.county, .autonomousCounty, .nonDistrictedCity, .municipalDistrict]
+
+@[norm_projection] def ownLevelAppointmentsProjection : LegalModel.EnumerationProjection ownLevelAppointments :=
+  ownLevelAppointmentsTerms.statement .authority "本级人民代表大会常务委员会"
+    (decode := ownLevelAppointmentsTerms.decodeExact "任命县、自治县、不设区的市、市辖区的选举委员会的组成人员"
+      "县、自治县、不设区的市、市辖区的选举委员会的组成人员由本级人民代表大会常务委员会任命。")
+    (territorialScope := some "县级以下人民代表大会代表直接选举")
+    (wrongActors := ["上一级人民代表大会常务委员会"])
+    (variants := [(fun s => s.replace "任命" "推荐", none)])
+
+@[legal_model] def countyLevelAppointments : LegalModel (List AdministrativeUnit) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_008", "1983-03-05"⟩ ArticleId.body "2"
+        "乡、民族乡、镇的选举委员会的组成人员由县、自治县、不设区的市、市辖区的人民代表大会常务委员会任命。").literalModel
+    "乡级三类单位由县级人大常委会任命委员会组成人员。" "限本规定第 2 段。"
+    [.township, .ethnicTownship, .town]
+
+@[legal_model] def countyLevelAppointmentsTerms : LegalModel.EnumerationMapping countyLevelAppointments :=
+  countyLevelAppointments.mapSingleExplicit
+    "乡、民族乡、镇的选举委员会的组成人员由县、自治县、不设区的市、市辖区的人民代表大会常务委员会任命。"
+    [.township, .ethnicTownship, .town]
+
+@[norm_projection] def countyLevelAppointmentsProjection : LegalModel.EnumerationProjection countyLevelAppointments :=
+  countyLevelAppointmentsTerms.statement .authority "县、自治县、不设区的市、市辖区的人民代表大会常务委员会"
+    (decode := countyLevelAppointmentsTerms.decodeExact "任命乡、民族乡、镇的选举委员会的组成人员"
+      "乡、民族乡、镇的选举委员会的组成人员由县、自治县、不设区的市、市辖区的人民代表大会常务委员会任命。")
+    (territorialScope := some "县级以下人民代表大会代表直接选举")
+    (wrongActors := ["乡、民族乡、镇的人民政府"])
+    (variants := [(fun s => s.replace "任命" "推荐", none)])
+
+theorem appointment_clauses_match (u : AdministrativeUnit) :
+    u ∈ committeeUnits.expected ∧
+    (u ∈ ownLevelAppointments.expected ↔ appointingBody u = .ownLevelStandingCommittee) ∧
+    (u ∈ countyLevelAppointments.expected ↔ appointingBody u = .countyLevelStandingCommittee) := by
+  cases u <;> decide
+
+@[legal_model] def committeeOffice : LegalModel (List ElectionSafeguard) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_008", "1983-03-05"⟩ ArticleId.body "3"
+        "选举委员会设立办事机构，办理选举的具体事务。").literalModel
+    "办事机构由选举委员会设立，负责办理具体选举事务。" "限本规定第 3 段。"
+    [.committeeOffice]
+
+@[legal_model] def committeeOfficeTerms : LegalModel.EnumerationMapping committeeOffice :=
+  committeeOffice.mapSingle "选举委员会设立办事机构，办理选举的具体事务。"
+
+@[norm_projection] def committeeOfficeProjection : LegalModel.EnumerationProjection committeeOffice :=
+  committeeOfficeTerms.statement .duty "选举委员会"
+    (decode := committeeOfficeTerms.decodeWrapped "选举委员会" "。")
+    (territorialScope := some "县级以下人民代表大会代表直接选举")
+    (wrongActors := ["选民"])
+    (variants := [(fun s => s.replace "设立" "撤销", none)])
+
+/-! ## 第二项的六项法定职权 -/
+
+@[legal_model] def listedCommitteePowers : LegalModel (List ElectionSafeguard) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_008", "1983-03-05"⟩ ArticleId.body "4"
+        "选举委员会的职权是：").literalModel
+    "该句引出后列的六项职权，不授权委员会自行增加职权。" "限本规定第 4 段。"
+    [.listedCommitteePowers]
+
+@[legal_model] def listedCommitteePowersTerms : LegalModel.EnumerationMapping listedCommitteePowers :=
+  listedCommitteePowers.mapSingle "选举委员会的职权是："
+
+@[norm_projection] def listedCommitteePowersProjection : LegalModel.EnumerationProjection listedCommitteePowers :=
+  listedCommitteePowersTerms.statement .authority "选举委员会"
+    (decode := listedCommitteePowersTerms.decodeExact "行使法定职权"
+      "选举委员会的职权是：")
+    (territorialScope := some "县级以下人民代表大会代表直接选举")
+    (wrongActors := ["办事机构"])
+    (variants := [(fun s => s.replace "法定" "任意", none)])
+
+@[legal_model] def presideElectionClause : LegalModel (List CommitteePower) :=
+  ⟨{ source := LawSource.SourceText.inEdition ⟨"cn_02_008", "1983-03-05"⟩ ArticleId.body "5"
+        "（一）主持本级人民代表大会代表的选举；"
+     methods := [.literal, .systematic]
+     supporting := [⟨listedCommitteePowers.reading.source, .relatedProvision, "第二项列明职权主体。"⟩]
+     conclusion := "主持本级选举。"
+     scopeNote := "仅核对1983年原文所列情形及其限制。" },
+    [.presideElection]⟩
+
+@[legal_model] def presideElectionClauseTerms : LegalModel.EnumerationMapping presideElectionClause :=
+  presideElectionClause.mapSingle "（一）主持本级人民代表大会代表的选举；"
+
+@[norm_projection] def presideElectionClauseProjection : LegalModel.EnumerationProjection presideElectionClause :=
+  presideElectionClauseTerms.statement .authority "选举委员会"
+    (decode := presideElectionClauseTerms.decodeWrapped "（一）" "；")
+    (territorialScope := some "县级以下人民代表大会代表直接选举")
+    (wrongActors := ["办事机构"])
+    (variants := [(fun s => s.replace "本级" "上一级", none)])
+
+@[legal_model] def registerAndReviewVotersClause : LegalModel (List CommitteePower) :=
+  ⟨{ source := LawSource.SourceText.inEdition ⟨"cn_02_008", "1983-03-05"⟩ ArticleId.body "6"
+        "（二）进行选民登记，审查选民资格，公布选民名单；受理对于选民名单不同意见的申诉，并做出决定；"
+     methods := [.literal, .systematic]
+     supporting := [⟨listedCommitteePowers.reading.source, .relatedProvision, "第二项列明职权主体。"⟩]
+     conclusion := "登记选民、审核资格并公布名单，受理申诉并作决定。"
+     scopeNote := "仅核对1983年原文所列情形及其限制。" },
+    [.registerAndReviewVoters]⟩
+
+@[legal_model] def registerAndReviewVotersClauseTerms : LegalModel.EnumerationMapping registerAndReviewVotersClause :=
+  registerAndReviewVotersClause.mapSingle "（二）进行选民登记，审查选民资格，公布选民名单；受理对于选民名单不同意见的申诉，并做出决定；"
+
+@[norm_projection] def registerAndReviewVotersClauseProjection : LegalModel.EnumerationProjection registerAndReviewVotersClause :=
+  registerAndReviewVotersClauseTerms.statement .authority "选举委员会"
+    (decode := registerAndReviewVotersClauseTerms.decodeWrapped "（二）" "；")
+    (territorialScope := some "县级以下人民代表大会代表直接选举")
+    (wrongActors := ["办事机构"])
+    (variants := [(fun s => s.replace "受理" "拒绝受理", none)])
+
+@[legal_model] def divideConstituenciesAndAllocateSeatsClause : LegalModel (List CommitteePower) :=
+  ⟨{ source := LawSource.SourceText.inEdition ⟨"cn_02_008", "1983-03-05"⟩ ArticleId.body "7"
+        "（三）划分选举本级人民代表大会代表的选区，分配各选区应选代表的名额；"
+     methods := [.literal, .systematic]
+     supporting := [⟨listedCommitteePowers.reading.source, .relatedProvision, "第二项列明职权主体。"⟩]
+     conclusion := "划分选区并分配名额。"
+     scopeNote := "仅核对1983年原文所列情形及其限制。" },
+    [.divideConstituenciesAndAllocateSeats]⟩
+
+@[legal_model] def divideConstituenciesAndAllocateSeatsClauseTerms : LegalModel.EnumerationMapping divideConstituenciesAndAllocateSeatsClause :=
+  divideConstituenciesAndAllocateSeatsClause.mapSingle "（三）划分选举本级人民代表大会代表的选区，分配各选区应选代表的名额；"
+
+@[norm_projection] def divideConstituenciesAndAllocateSeatsClauseProjection : LegalModel.EnumerationProjection divideConstituenciesAndAllocateSeatsClause :=
+  divideConstituenciesAndAllocateSeatsClauseTerms.statement .authority "选举委员会"
+    (decode := divideConstituenciesAndAllocateSeatsClauseTerms.decodeWrapped "（三）" "；")
+    (territorialScope := some "县级以下人民代表大会代表直接选举")
+    (wrongActors := ["办事机构"])
+    (variants := [(fun s => s.replace "各选区" "各乡镇", none)])
+
+@[legal_model] def determineFormalCandidatesClause : LegalModel (List CommitteePower) :=
+  ⟨{ source := LawSource.SourceText.inEdition ⟨"cn_02_008", "1983-03-05"⟩ ArticleId.body "8"
+        "（四）根据较多数选民的意见，确定和公布正式代表候选人的名单；"
+     methods := [.literal, .systematic]
+     supporting := [⟨listedCommitteePowers.reading.source, .relatedProvision, "第二项列明职权主体。"⟩]
+     conclusion := "按较多数选民的意见确定并公布正式候选人。"
+     scopeNote := "仅核对1983年原文所列情形及其限制。" },
+    [.determineFormalCandidates]⟩
+
+@[legal_model] def determineFormalCandidatesClauseTerms : LegalModel.EnumerationMapping determineFormalCandidatesClause :=
+  determineFormalCandidatesClause.mapSingle "（四）根据较多数选民的意见，确定和公布正式代表候选人的名单；"
+
+@[norm_projection] def determineFormalCandidatesClauseProjection : LegalModel.EnumerationProjection determineFormalCandidatesClause :=
+  determineFormalCandidatesClauseTerms.statement .authority "选举委员会"
+    (decode := determineFormalCandidatesClauseTerms.decodeWrapped "（四）" "；")
+    (prerequisites := ["根据较多数选民的意见"])
+    (territorialScope := some "县级以下人民代表大会代表直接选举")
+    (wrongActors := ["办事机构"])
+    (variants := [(fun s => s.replace "较多数" "少数", none)])
+
+@[legal_model] def setElectionDateClause : LegalModel (List CommitteePower) :=
+  ⟨{ source := LawSource.SourceText.inEdition ⟨"cn_02_008", "1983-03-05"⟩ ArticleId.body "9"
+        "（五）规定选举日期；"
+     methods := [.literal, .systematic]
+     supporting := [⟨listedCommitteePowers.reading.source, .relatedProvision, "第二项列明职权主体。"⟩]
+     conclusion := "规定选举日期。"
+     scopeNote := "仅核对1983年原文所列情形及其限制。" },
+    [.setElectionDate]⟩
+
+@[legal_model] def setElectionDateClauseTerms : LegalModel.EnumerationMapping setElectionDateClause :=
+  setElectionDateClause.mapSingle "（五）规定选举日期；"
+
+@[norm_projection] def setElectionDateClauseProjection : LegalModel.EnumerationProjection setElectionDateClause :=
+  setElectionDateClauseTerms.statement .authority "选举委员会"
+    (decode := setElectionDateClauseTerms.decodeWrapped "（五）" "；")
+    (territorialScope := some "县级以下人民代表大会代表直接选举")
+    (wrongActors := ["办事机构"])
+    (variants := [(fun s => s.replace "规定" "建议", none)])
+
+@[legal_model] def determineValidityAndPublishElectedClause : LegalModel (List CommitteePower) :=
+  ⟨{ source := LawSource.SourceText.inEdition ⟨"cn_02_008", "1983-03-05"⟩ ArticleId.body "10"
+        "（六）确定选举结果是否有效，公布当选代表名单。"
+     methods := [.literal, .systematic]
+     supporting := [⟨listedCommitteePowers.reading.source, .relatedProvision, "第二项列明职权主体。"⟩]
+     conclusion := "确定选举结果是否有效并公布当选名单。"
+     scopeNote := "仅核对1983年原文所列情形及其限制。" },
+    [.determineValidityAndPublishElected]⟩
+
+@[legal_model] def determineValidityAndPublishElectedClauseTerms : LegalModel.EnumerationMapping determineValidityAndPublishElectedClause :=
+  determineValidityAndPublishElectedClause.mapSingle "（六）确定选举结果是否有效，公布当选代表名单。"
+
+@[norm_projection] def determineValidityAndPublishElectedClauseProjection : LegalModel.EnumerationProjection determineValidityAndPublishElectedClause :=
+  determineValidityAndPublishElectedClauseTerms.statement .authority "选举委员会"
+    (decode := determineValidityAndPublishElectedClauseTerms.decodeWrapped "（六）" "。")
+    (territorialScope := some "县级以下人民代表大会代表直接选举")
+    (wrongActors := ["办事机构"])
+    (variants := [(fun s => s.replace "公布" "隐匿", none)])
+
+theorem six_clauses_match_core_powers :
+    presideElectionClause.expected ++ registerAndReviewVotersClause.expected ++
+    divideConstituenciesAndAllocateSeatsClause.expected ++ determineFormalCandidatesClause.expected ++
+    setElectionDateClause.expected ++ determineValidityAndPublishElectedClause.expected =
+      committeeCorePowersBinding.expected := by rfl
+
+@[legal_model] def committeeDirectionTerms : LegalModel.EnumerationMapping committeeGuidanceBinding :=
+  committeeGuidanceBinding.mapSingle "县、自治县、不设区的市、市辖区的选举委员会指导乡、民族乡、镇的选举委员会的工作。"
+
+@[norm_projection] def committeeDirectionProjection : LegalModel.EnumerationProjection committeeGuidanceBinding :=
+  committeeDirectionTerms.statement .authority "县、自治县、不设区的市、市辖区的选举委员会"
+    (decode := committeeDirectionTerms.decodeWrapped "县、自治县、不设区的市、市辖区的选举委员会" "。")
+    (territorialScope := some "县级以下人民代表大会代表直接选举")
+    (wrongActors := ["乡、民族乡、镇的选举委员会"])
+    (variants := [(fun s => s.replace "指导" "任命", none)])
+
 /-- 选举委员会职权到共享抽象动作概念的本规定解释适配器。 -/
 @[legal_model] def committeePowerActionConcepts :
     LegalModel (CommitteePower → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
   LegalModel.mk
-    { source := sourceItem2p1
+    { source := item2CoreReading.source
       methods := [.literal]
       conclusion := "将第二项明列的七项选举委员会职权拆解为共享抽象动作成分，不扩大原条文职权主体或对象。"
       scopeNote := "仅作本规定第二项职权的动作成分映射。"
-      supporting := [⟨sourceItem2p2, .relatedProvision, "第二项第二款明列县级选举委员会对乡级选举委员会的指导职权。"⟩] }
+      supporting := [⟨sourceItem2p2, .relatedProvision, "第二项第二款明列县级选举委员会对乡级选举委员会的指导职权。"⟩,
+        ⟨presideElectionClause.reading.source, .relatedProvision, "第 5 段列明对应职权。"⟩,
+        ⟨registerAndReviewVotersClause.reading.source, .relatedProvision, "第 6 段列明对应职权。"⟩,
+        ⟨divideConstituenciesAndAllocateSeatsClause.reading.source, .relatedProvision, "第 7 段列明对应职权。"⟩,
+        ⟨determineFormalCandidatesClause.reading.source, .relatedProvision, "第 8 段列明对应职权。"⟩,
+        ⟨setElectionDateClause.reading.source, .relatedProvision, "第 9 段列明对应职权。"⟩,
+        ⟨determineValidityAndPublishElectedClause.reading.source, .relatedProvision, "第 10 段列明对应职权。"⟩] }
     (fun
       | .presideElection => [.preside]
       | .registerAndReviewVoters => [.examine, .publish, .decide]
@@ -236,19 +503,15 @@ attribute [legal_auxiliary "确认、决定或前置事实未核定时保留未�
   deriving DecidableEq, Repr
 
 @[legal_source] def sourceItem3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "三"⟩
+  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "12"⟩
   quotation := "三、精神病患者不能行使选举权利的，经选举委员会确认，不行使选举权利。"
 
 @[legal_source] def sourceItem4 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "四"⟩
+  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "13"⟩
   quotation := "四、因反革命案或者其他严重刑事犯罪案被羁押，正在受侦查、起诉、审判的人，经人民检察院或者人民法院决定，在被羁押期间停止行使选举权利。"
 
-@[legal_source] def sourceItem5p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "五(1)"⟩
-  quotation := "五、下列人员准予行使选举权利：\n（一）被判处有期徒刑、拘役、管制而没有附加剥夺政治权利的；\n（二）被羁押，正在受侦查、起诉、审判，人民检察院或者人民法院没有决定停止行使选举权利的；\n（三）正在取保候审或者被监视居住的；\n（四）正在被劳动教养的；\n（五）正在受拘留处罚的。"
-
 @[legal_source] def sourceItem5p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "五(2)"⟩
+  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "20"⟩
   quotation := "以上所列人员参加选举，由选举委员会和执行监禁、羁押、拘留或者劳动教养的机关共同决定，可以在流动票箱投票，或者委托有选举权的亲属或者其他选民代为投票。被判处拘役、受拘留处罚或者被劳动教养的人也可以在选举日回原选区参加选举。"
 
 /-- 第三项：精神病患者不能行使选举权利且经选举委员会确认时不行使选举权利；任一要件否定则不依本项排除，否则有未核定要件则保持未定。 -/
@@ -325,12 +588,20 @@ def item3Reading : Interpretation.Reading LawSource.SourceText where
 @[legal_model] def item3ModelBinding :=
   LegalModel.mk item3Reading mentalIllnessRightStatus
 
+/-- 第 14 至 19 段连续构成一组列举。以全文路径 0 定位唯一的跨段节录，保留各段之间的换行。 -/
+def item5p1Reading : Interpretation.Reading LawSource.SourceText where
+  source := ⟨⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "0"⟩,
+    "五、下列人员准予行使选举权利：\n（一）被判处有期徒刑、拘役、管制而没有附加剥夺政治权利的；\n（二）被羁押，正在受侦查、起诉、审判，人民检察院或者人民法院没有决定停止行使选举权利的；\n（三）正在取保候审或者被监视居住的；\n（四）正在被劳动教养的；\n（五）正在受拘留处罚的。"⟩
+  methods := [.literal]
+  conclusion := "五项八类人员准予行使选举权利；第（一）项以没有附加剥夺政治权利为前提，第（二）项以被羁押、正在受侦查、起诉或审判且检法未决定停止为前提。"
+  scopeNote := "劳动教养制度已于2013-12-28经全国人大常委会决定废止，本模型忠实保留1983年原文类别以供历史与现行对照。"
+
 def item4Reading : Interpretation.Reading LawSource.SourceText where
   source := sourceItem4
   methods := [.literal, .systematic]
   conclusion := "停止行使选举权利须同时满足被羁押、所涉案件为反革命案或其他严重刑事犯罪案、正在受侦查、起诉或审判及检法作出停止决定四要件；仅限被羁押期间。"
   scopeNote := "公安机关无权单独决定停止；1997年《刑法》已将“反革命罪”改为“危害国家安全罪”，本模型保留1983年原文用语。"
-  supporting := [⟨sourceItem5p1, .relatedProvision, "第五项（二）独立规定：正在受侦查、起诉或审判且检法未决定停止的被羁押人准予行使选举权利。"⟩]
+  supporting := [⟨item5p1Reading.source, .relatedProvision, "第五项（二）独立规定：正在受侦查、起诉或审判且检法未决定停止的被羁押人准予行使选举权利。"⟩]
   externalFacts := ["案件性质、羁押与诉讼阶段、以及人民检察院或人民法院决定。"]
 
 @[legal_model] def item4OutcomeList : LegalModel (List (SpecialVoterCategory × VotingRightStatus)) :=
@@ -345,12 +616,6 @@ def item4Reading : Interpretation.Reading LawSource.SourceText where
 
 @[legal_model] def item4ModelBinding :=
   LegalModel.mk item4Reading detainedSuspensionStatus
-
-def item5p1Reading : Interpretation.Reading LawSource.SourceText where
-  source := sourceItem5p1
-  methods := [.literal]
-  conclusion := "五项八类人员准予行使选举权利；第（一）项以没有附加剥夺政治权利为前提，第（二）项以被羁押、正在受侦查、起诉或审判且检法未决定停止为前提。"
-  scopeNote := "劳动教养制度已于2013-12-28经全国人大常委会决定废止，本模型忠实保留1983年原文类别以供历史与现行对照。"
 
 @[legal_model] def item5PermittedPairs : LegalModel (List (SpecialVoterCategory × VotingRightStatus)) :=
   ⟨item5p1Reading, permittedSpecialCategories.map fun c => (c, .permitted)⟩
@@ -376,7 +641,7 @@ def item5p2Reading : Interpretation.Reading LawSource.SourceText where
   methods := [.literal, .systematic]
   conclusion := "准予行使选举权利人员可在流动票箱投票或委托代为投票；仅拘役、拘留处罚、劳动教养三类明文允许在选举日回原选区参加选举。"
   scopeNote := "第一句“执行监禁、羁押、拘留或者劳动教养的机关”字面未涵盖管制、取保候审、监视居住三类非羁押人员，属待复核规范空白。"
-  supporting := [⟨sourceItem5p1, .relatedProvision, "第五项第一款界定“以上所列人员”的全部八类范围。"⟩]
+  supporting := [⟨item5p1Reading.source, .relatedProvision, "第五项第一款界定“以上所列人员”的全部八类范围。"⟩]
 
 @[legal_model] def item5MethodsBinding : LegalModel (List SpecialVotingMethod) :=
   ⟨item5p2Reading, [.mobileBallotBox, .proxyVote, .returnToOriginalConstituency]⟩
@@ -451,11 +716,11 @@ attribute [legal_auxiliary "前置驻地或隶属事实否定时的不适用状�
 attribute [legal_auxiliary "前置驻地或隶属事实未核定时的未定状态，非原文明列后果"] EmployeeElectionParticipation.undetermined
 
 @[legal_source] def sourceItem6 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "六"⟩
+  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "21"⟩
   quotation := "六、县、自治县的人民政府驻地在市区内的，其所属机关、团体和企业事业组织的职工，参加县、自治县的人民代表大会代表的选举，不参加市、市辖区的人民代表大会代表的选举。"
 
 @[legal_source] def sourceItem7 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "七"⟩
+  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "22"⟩
   quotation := "七、驻在乡、民族乡、镇的不属于县级以下人民政府领导的企业事业组织的职工，可以只参加县级人民代表大会代表的选举，不参加乡、民族乡、镇的人民代表大会代表的选举。"
 
 /-- 第六项：县/自治县政府驻市区内且为所属机关团体企事业组织职工的，强制仅参加县/自治县选举、不参加市/市辖区选举。 -/
@@ -523,38 +788,38 @@ theorem employee_participation_iff (a b : FactStatus) :
 /-! ## 第八、九、十项：选区名额、外出委托/迁居投票与候选人推荐边界（含跨法谓词分歧证明） -/
 
 @[legal_source] def sourceItem8 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "八"⟩
+  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "23"⟩
   quotation := "八、选区的大小，按照每一选区选一至三名代表划分。"
 
 @[legal_source] def sourceItem9p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "九(1)"⟩
+  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "24"⟩
   quotation := "九、选民在选举期间临时在外地劳动、工作或者居住，不能回原选区参加选举的，经原居住地的选举委员会认可，可以书面委托有选举权的亲属或者其他选民在原选区代为投票。"
 
 @[legal_source] def sourceItem9p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "九(2)"⟩
+  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "25"⟩
   quotation := "选民实际上已经迁居外地但是没有转出户口的，在取得原选区选民资格的证明后，可以在现居住地的选区参加选举。"
 
 @[legal_source] def sourceItem10p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "十(1)"⟩
+  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "26"⟩
   quotation := "十、每一选民（三人以上附议）推荐的代表候选人的名额，不得超过本选区应选代表的名额。"
 
 @[legal_source] def sourceItem10p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "十(2)"⟩
+  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "27"⟩
   quotation := "选民和各政党、各人民团体推荐的代表候选人都应当列入代表候选人名单，选举委员会不得调换或者增减。"
 
 @[legal_source] def sourceItem10p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "十(3)"⟩
+  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "28"⟩
   quotation := "正式代表候选人名单，经过预选确定的，按得票多少的顺序排列。"
 
 /-- 对比法源：2020年修正《选举法》第30条第2款（选民十人以上联名推荐代表候选人）。 -/
 @[legal_source] def sourceElectoralLaw2020Art30p2 : LawSource.SourceText where
   provision := ⟨.registered "cn_02_002", "2020-10-17", 30, "2"⟩
-  quotation := "各政党、各人民团体，可以联合或者单独推荐代表候选人。选民或者代表，十人以上联名，也可以推荐代表候选人。"
+  quotation := "各政党、各人民团体，可以联合或者单独推荐代表候选人。选民或者代表，十人以上联名，也可以推荐代表候选人。推荐者应向选举委员会或者大会主席团介绍代表候选人的情况。接受推荐的代表候选人应当向选举委员会或者大会主席团如实提供个人身份、简历等基本情况。提供的基本情况不实的，选举委员会或者大会主席团应当向选民或者代表通报。"
 
 /-- 对比法源：2020年修正《选举法》第42条（每一选民接受的委托不得超过三人）。 -/
 @[legal_source] def sourceElectoralLaw2020Art42 : LawSource.SourceText where
   provision := ⟨.registered "cn_02_002", "2020-10-17", 42, "1"⟩
-  quotation := "每一选民接受的委托不得超过三人，并应当按照委托人的意愿代为投票。"
+  quotation := "选民如果在选举期间外出，经选举委员会同意，可以书面委托其他选民代为投票。每一选民接受的委托不得超过三人，并应当按照委托人的意愿代为投票。"
 
 /-- 第八项：每一选区应选代表名额须在 1 至 3 名（含端点）之间。 -/
 @[legal_model] def validConstituencySeats (seats : Nat) : Bool :=
@@ -575,6 +840,28 @@ theorem valid_constituency_seats_iff (seats : Nat) :
   unfold validConstituencySeats
   simp only [Bool.and_eq_true, decide_eq_true_eq]
   omega
+
+/-- 第八项原文的名额区间，与可执行边界判断共用同一解读。 -/
+@[legal_model] def constituencySeatCounts : LegalModel (List Nat) :=
+  -- 独立抽取保留第 23 段的规范句，不含项首的“八、”。
+  ⟨{ item8Reading with
+      source := sourceItem8.atPosition ArticleId.body "23" "选区的大小，按照每一选区选一至三名代表划分。" },
+    [1, 2, 3]⟩
+
+theorem constituency_seat_counts_iff (seats : Nat) :
+    seats ∈ constituencySeatCounts.expected ↔ validConstituencySeats seats = true := by
+  simp [constituencySeatCounts, valid_constituency_seats_iff]
+
+@[legal_model] def constituencySeatMapping : LegalModel.EnumerationMapping constituencySeatCounts :=
+  constituencySeatCounts.mapSingleExplicit "选区的大小，按照每一选区选一至三名代表划分。" [1, 2, 3]
+
+@[norm_projection] def constituencySeatProjection : LegalModel.EnumerationProjection constituencySeatCounts :=
+  constituencySeatMapping.statement .procedure "选区"
+    (decode := constituencySeatMapping.decodeWrapped "选区的大小，" "。")
+    (quantityConstraint := some "一至三名代表")
+    (wrongActors := ["选举委员会"])
+    (variants := [(fun s => s.replace "三名" "四名", none),
+                  (fun s => s.replace "一至" "二至", none)])
 
 /-- 第九项第一款：临时外出选民书面委托代为投票的四项文本条件，未判断受托人数或最终许可。 -/
 @[legal_model] def item9ProxyConditions
@@ -784,5 +1071,400 @@ example : candidateListUnaltered ["甲", "乙"] ["乙", "甲"] = true ∧
 -- 第十项第三款：预选按得票多少排序正例与逆序反例
 example : orderedByVotesDesc [120, 95, 95, 40] = true ∧
     orderedByVotesDesc [120, 80, 95] = false := by decide
+
+/-! ## 第三至五项的权利状态与特别投票方式 -/
+
+@[legal_model] def incapacityConfirmed : LegalModel (List (SpecialVoterCategory × VotingRightStatus)) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_008", "1983-03-05"⟩ ArticleId.body "12"
+        "精神病患者不能行使选举权利的，经选举委员会确认，不行使选举权利。").literalModel
+    "须不能行使权利并经选举委员会确认。" "限本规定第 12 段。"
+    [(.mentalIllnessIncapable, .notExercised)]
+
+@[legal_model] def incapacityConfirmedTerms : LegalModel.EnumerationMapping incapacityConfirmed :=
+  incapacityConfirmed.mapSingle "精神病患者不能行使选举权利的，经选举委员会确认，不行使选举权利。"
+
+@[norm_projection] def incapacityConfirmedProjection : LegalModel.EnumerationProjection incapacityConfirmed :=
+  incapacityConfirmedTerms.statement .exemption "精神病患者"
+    (decode := incapacityConfirmedTerms.decodeExact "不行使选举权利"
+      "精神病患者不能行使选举权利的，经选举委员会确认，不行使选举权利。")
+    (prerequisites := ["不能行使选举权利", "经选举委员会确认"])
+    (territorialScope := some "县级以下人民代表大会代表直接选举")
+    (wrongActors := ["被羁押的人"])
+    (variants := [(fun s => s.replace "不行使" "行使", none)])
+
+@[legal_model] def suspensionOrdered : LegalModel (List (SpecialVoterCategory × VotingRightStatus)) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_008", "1983-03-05"⟩ ArticleId.body "13"
+        "因反革命案或者其他严重刑事犯罪案被羁押，正在受侦查、起诉、审判的人，经人民检察院或者人民法院决定，在被羁押期间停止行使选举权利。").literalModel
+    "须经检察院或法院决定，停止行使仅限羁押期间。" "限本规定第 13 段。"
+    [(.detainedSeriousCrimeWithSuspension, .suspendedDuringDetention)]
+
+@[legal_model] def suspensionOrderedTerms : LegalModel.EnumerationMapping suspensionOrdered :=
+  suspensionOrdered.mapSingle "因反革命案或者其他严重刑事犯罪案被羁押，正在受侦查、起诉、审判的人，经人民检察院或者人民法院决定，在被羁押期间停止行使选举权利。"
+
+@[norm_projection] def suspensionOrderedProjection : LegalModel.EnumerationProjection suspensionOrdered :=
+  suspensionOrderedTerms.statement .exemption "因反革命案或者其他严重刑事犯罪案被羁押，正在受侦查、起诉、审判的人"
+    (decode := suspensionOrderedTerms.decodeExact "停止行使选举权利"
+      "因反革命案或者其他严重刑事犯罪案被羁押，正在受侦查、起诉、审判的人，经人民检察院或者人民法院决定，在被羁押期间停止行使选举权利。")
+    (prerequisites := ["因反革命案或者其他严重刑事犯罪案被羁押", "正在受侦查、起诉、审判", "经人民检察院或者人民法院决定"])
+    (territorialScope := some "县级以下人民代表大会代表直接选举")
+    (proceduralTiming := some "在被羁押期间")
+    (wrongActors := ["取保候审的人"])
+    (variants := [(fun s => s.replace "停止" "恢复", none)])
+
+@[legal_model] def specifiedEligibleGroups : LegalModel (List ElectionSafeguard) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_008", "1983-03-05"⟩ ArticleId.body "14"
+        "五、下列人员准予行使选举权利：").literalModel
+    "本项准予其后列出的五类人员行使选举权利。" "限本规定第 14 段。"
+    [.specifiedEligibleGroups]
+
+@[legal_model] def specifiedEligibleGroupsTerms : LegalModel.EnumerationMapping specifiedEligibleGroups :=
+  specifiedEligibleGroups.mapSingle "五、下列人员准予行使选举权利："
+
+@[norm_projection] def specifiedEligibleGroupsProjection : LegalModel.EnumerationProjection specifiedEligibleGroups :=
+  specifiedEligibleGroupsTerms.statement .permission "下列人员"
+    (decode := specifiedEligibleGroupsTerms.decodeWrapped "五、下列人员" "：")
+    (territorialScope := some "县级以下人民代表大会代表直接选举")
+    (wrongActors := ["所有人"])
+    (variants := [(fun s => s.replace "准予" "停止", none)])
+
+@[legal_model] def convictedRightsIntact : LegalModel (List (SpecialVoterCategory × VotingRightStatus)) :=
+  ⟨{ source := LawSource.SourceText.inEdition ⟨"cn_02_008", "1983-03-05"⟩ ArticleId.body "15"
+        "被判处有期徒刑、拘役、管制而没有附加剥夺政治权利的；"
+     methods := [.literal, .systematic]
+     supporting := [⟨specifiedEligibleGroups.reading.source, .relatedProvision, "第五项统领句确定准予行使权利的效果。"⟩]
+     conclusion := "三类刑罚均以没有附加剥夺政治权利为前提。"
+     scopeNote := "仅核对1983年原文所列情形及其限制。" },
+    [(.fixedTermImprisonmentNoDeprivation, .permitted), (.criminalDetentionNoDeprivation, .permitted), (.publicSurveillanceNoDeprivation, .permitted)]⟩
+
+@[legal_model] def convictedRightsIntactTerms : LegalModel.EnumerationMapping convictedRightsIntact :=
+  convictedRightsIntact.mapSingleExplicit
+    "被判处有期徒刑、拘役、管制而没有附加剥夺政治权利的；"
+    [(.fixedTermImprisonmentNoDeprivation, .permitted), (.criminalDetentionNoDeprivation, .permitted), (.publicSurveillanceNoDeprivation, .permitted)]
+
+@[norm_projection] def convictedRightsIntactProjection : LegalModel.EnumerationProjection convictedRightsIntact :=
+  convictedRightsIntactTerms.statement .permission "被判处有期徒刑、拘役、管制而没有附加剥夺政治权利的人"
+    (decode := convictedRightsIntactTerms.decodeExact "行使选举权利"
+      "被判处有期徒刑、拘役、管制而没有附加剥夺政治权利的；")
+    (prerequisites := ["被判处有期徒刑、拘役、管制", "没有附加剥夺政治权利"])
+    (wrongActors := ["被剥夺政治权利的人"])
+    (variants := [(fun s => s.replace "行使" "停止行使", none)])
+
+@[legal_model] def detainedNoOrder : LegalModel (List (SpecialVoterCategory × VotingRightStatus)) :=
+  ⟨{ source := LawSource.SourceText.inEdition ⟨"cn_02_008", "1983-03-05"⟩ ArticleId.body "16"
+        "被羁押，正在受侦查、起诉、审判，人民检察院或者人民法院没有决定停止行使选举权利的；"
+     methods := [.literal, .systematic]
+     supporting := [⟨specifiedEligibleGroups.reading.source, .relatedProvision, "第五项统领句确定准予行使权利的效果。"⟩]
+     conclusion := "仅适用于检法未决定停止行使选举权利的情形。"
+     scopeNote := "仅核对1983年原文所列情形及其限制。" },
+    [(.detainedWithoutSuspensionDecision, .permitted)]⟩
+
+@[legal_model] def detainedNoOrderTerms : LegalModel.EnumerationMapping detainedNoOrder :=
+  detainedNoOrder.mapSingle "被羁押，正在受侦查、起诉、审判，人民检察院或者人民法院没有决定停止行使选举权利的；"
+
+@[norm_projection] def detainedNoOrderProjection : LegalModel.EnumerationProjection detainedNoOrder :=
+  detainedNoOrderTerms.statement .permission "被羁押，正在受侦查、起诉、审判的人"
+    (decode := detainedNoOrderTerms.decodeExact "行使选举权利"
+      "被羁押，正在受侦查、起诉、审判，人民检察院或者人民法院没有决定停止行使选举权利的；")
+    (prerequisites := ["被羁押", "正在受侦查、起诉、审判", "人民检察院或者人民法院没有决定停止行使选举权利"])
+    (wrongActors := ["被剥夺政治权利的人"])
+    (variants := [(fun s => s.replace "行使" "停止行使", none)])
+
+@[legal_model] def nonCustodialMeasures : LegalModel (List (SpecialVoterCategory × VotingRightStatus)) :=
+  ⟨{ source := LawSource.SourceText.inEdition ⟨"cn_02_008", "1983-03-05"⟩ ArticleId.body "17"
+        "正在取保候审或者被监视居住的；"
+     methods := [.literal, .systematic]
+     supporting := [⟨specifiedEligibleGroups.reading.source, .relatedProvision, "第五项统领句确定准予行使权利的效果。"⟩]
+     conclusion := "取保候审和监视居住均在列举中。"
+     scopeNote := "仅核对1983年原文所列情形及其限制。" },
+    [(.bailPendingTrial, .permitted), (.residentialSurveillance, .permitted)]⟩
+
+@[legal_model] def nonCustodialMeasuresTerms : LegalModel.EnumerationMapping nonCustodialMeasures :=
+  nonCustodialMeasures.mapSingleExplicit
+    "正在取保候审或者被监视居住的；"
+    [(.bailPendingTrial, .permitted), (.residentialSurveillance, .permitted)]
+
+@[norm_projection] def nonCustodialMeasuresProjection : LegalModel.EnumerationProjection nonCustodialMeasures :=
+  nonCustodialMeasuresTerms.statement .permission "正在取保候审或者被监视居住的人"
+    (decode := nonCustodialMeasuresTerms.decodeExact "行使选举权利"
+      "正在取保候审或者被监视居住的；")
+    (prerequisites := ["正在取保候审或者被监视居住"])
+    (wrongActors := ["被剥夺政治权利的人"])
+    (variants := [(fun s => s.replace "行使" "停止行使", none)])
+
+@[legal_model] def historicalReeducation : LegalModel (List (SpecialVoterCategory × VotingRightStatus)) :=
+  ⟨{ source := LawSource.SourceText.inEdition ⟨"cn_02_008", "1983-03-05"⟩ ArticleId.body "18"
+        "正在被劳动教养的；"
+     methods := [.literal, .systematic]
+     supporting := [⟨specifiedEligibleGroups.reading.source, .relatedProvision, "第五项统领句确定准予行使权利的效果。"⟩]
+     conclusion := "仅对应历史文本列明的劳动教养情形。"
+     scopeNote := "仅核对1983年原文所列情形及其限制。" },
+    [(.reeducationThroughLabor, .permitted)]⟩
+
+@[legal_model] def historicalReeducationTerms : LegalModel.EnumerationMapping historicalReeducation :=
+  historicalReeducation.mapSingle "正在被劳动教养的；"
+
+@[norm_projection] def historicalReeducationProjection : LegalModel.EnumerationProjection historicalReeducation :=
+  historicalReeducationTerms.statement .permission "正在被劳动教养的人"
+    (decode := historicalReeducationTerms.decodeExact "行使选举权利"
+      "正在被劳动教养的；")
+    (prerequisites := ["正在被劳动教养"])
+    (wrongActors := ["被剥夺政治权利的人"])
+    (variants := [(fun s => s.replace "行使" "停止行使", none)])
+
+@[legal_model] def administrativeDetention : LegalModel (List (SpecialVoterCategory × VotingRightStatus)) :=
+  ⟨{ source := LawSource.SourceText.inEdition ⟨"cn_02_008", "1983-03-05"⟩ ArticleId.body "19"
+        "正在受拘留处罚的。"
+     methods := [.literal, .systematic]
+     supporting := [⟨specifiedEligibleGroups.reading.source, .relatedProvision, "第五项统领句确定准予行使权利的效果。"⟩]
+     conclusion := "拘留处罚有独立的准予依据。"
+     scopeNote := "仅核对1983年原文所列情形及其限制。" },
+    [(.administrativeDetention, .permitted)]⟩
+
+@[legal_model] def administrativeDetentionTerms : LegalModel.EnumerationMapping administrativeDetention :=
+  administrativeDetention.mapSingle "正在受拘留处罚的。"
+
+@[norm_projection] def administrativeDetentionProjection : LegalModel.EnumerationProjection administrativeDetention :=
+  administrativeDetentionTerms.statement .permission "正在受拘留处罚的人"
+    (decode := administrativeDetentionTerms.decodeExact "行使选举权利"
+      "正在受拘留处罚的。")
+    (prerequisites := ["正在受拘留处罚"])
+    (wrongActors := ["被剥夺政治权利的人"])
+    (variants := [(fun s => s.replace "行使" "停止行使", none)])
+
+theorem special_status_clauses_match :
+    incapacityConfirmed.expected = item3OutcomeList.expected ∧
+    suspensionOrdered.expected = item4OutcomeList.expected ∧
+    convictedRightsIntact.expected ++ detainedNoOrder.expected ++ nonCustodialMeasures.expected ++
+      historicalReeducation.expected ++ administrativeDetention.expected = item5PermittedPairs.expected := by
+  decide
+
+@[legal_model] def jointVotingMethods : LegalModel (List SpecialVotingMethod) :=
+  ⟨{ source := LawSource.SourceText.inEdition ⟨"cn_02_008", "1983-03-05"⟩ ArticleId.body "20"
+        "以上所列人员参加选举，由选举委员会和执行监禁、羁押、拘留或者劳动教养的机关共同决定，可以在流动票箱投票，或者委托有选举权的亲属或者其他选民代为投票。"
+     methods := [.literal, .systematic]
+     supporting := [⟨item5p1Reading.source, .relatedProvision, "限定参加选举的人员。"⟩]
+     conclusion := "共同决定参加方式，不推定非羁押人员已有对应执行机关。"
+     scopeNote := "仅核对1983年原文所列情形及其限制。" },
+    [.mobileBallotBox, .proxyVote]⟩
+
+@[legal_model] def jointVotingMethodsTerms : LegalModel.EnumerationMapping jointVotingMethods :=
+  jointVotingMethods.mapSingleExplicit
+    "以上所列人员参加选举，由选举委员会和执行监禁、羁押、拘留或者劳动教养的机关共同决定，可以在流动票箱投票，或者委托有选举权的亲属或者其他选民代为投票。"
+    [.mobileBallotBox, .proxyVote]
+
+@[norm_projection] def jointVotingMethodsProjection : LegalModel.EnumerationProjection jointVotingMethods :=
+  jointVotingMethodsTerms.statement .procedure "选举委员会和执行监禁、羁押、拘留或者劳动教养的机关"
+    (decode := jointVotingMethodsTerms.decodeExact "共同决定上述人员参加选举的方式（在流动票箱投票或委托投票）"
+      "以上所列人员参加选举，由选举委员会和执行监禁、羁押、拘留或者劳动教养的机关共同决定，可以在流动票箱投票，或者委托有选举权的亲属或者其他选民代为投票。")
+    (prerequisites := ["以上所列人员参加选举"])
+    (wrongActors := ["选举委员会"])
+    (variants := [(fun s => s.replace "共同决定" "单独决定", none)])
+
+@[legal_model] def returnOnPollingDay : LegalModel (List SpecialVotingMethod) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_008", "1983-03-05"⟩ ArticleId.body "20"
+        "被判处拘役、受拘留处罚或者被劳动教养的人也可以在选举日回原选区参加选举。").literalModel
+    "仅三类人员明列可以回原选区。" "限本规定第 20 段。"
+    [.returnToOriginalConstituency]
+
+@[legal_model] def returnOnPollingDayTerms : LegalModel.EnumerationMapping returnOnPollingDay :=
+  returnOnPollingDay.mapSingle "被判处拘役、受拘留处罚或者被劳动教养的人也可以在选举日回原选区参加选举。"
+
+@[norm_projection] def returnOnPollingDayProjection : LegalModel.EnumerationProjection returnOnPollingDay :=
+  returnOnPollingDayTerms.statement .permission "被判处拘役、受拘留处罚或者被劳动教养的人"
+    (decode := returnOnPollingDayTerms.decodeExact "在选举日回原选区参加选举"
+      "被判处拘役、受拘留处罚或者被劳动教养的人也可以在选举日回原选区参加选举。")
+    (prerequisites := ["被判处拘役、受拘留处罚或者被劳动教养"])
+    (proceduralTiming := some "选举日")
+    (wrongActors := ["所有人员"])
+    (variants := [(fun s => s.replace "原选区" "任一选区", none)])
+
+theorem voting_clauses_match_methods :
+    jointVotingMethods.expected ++ returnOnPollingDay.expected = item5MethodsBinding.expected := by
+  rfl
+
+/-! ## 第六至八项的选区归属和名额 -/
+
+@[legal_model] def countySeatEmployee : LegalModel (List EmployeeElectionParticipation) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_008", "1983-03-05"⟩ ArticleId.body "21"
+        "县、自治县的人民政府驻地在市区内的，其所属机关、团体和企业事业组织的职工，参加县、自治县的人民代表大会代表的选举，不参加市、市辖区的人民代表大会代表的选举。").literalModel
+    "县级政府驻地在市区内的所属单位职工参加县级选举。" "限本规定第 21 段。"
+    [.countyOnlyMandatory]
+
+@[legal_model] def countySeatEmployeeTerms : LegalModel.EnumerationMapping countySeatEmployee :=
+  countySeatEmployee.mapSingle "县、自治县的人民政府驻地在市区内的，其所属机关、团体和企业事业组织的职工，参加县、自治县的人民代表大会代表的选举，不参加市、市辖区的人民代表大会代表的选举。"
+
+@[norm_projection] def countySeatEmployeeProjection : LegalModel.EnumerationProjection countySeatEmployee :=
+  countySeatEmployeeTerms.statement .procedure "县、自治县的人民政府驻地在市区内的，其所属机关、团体和企业事业组织的职工"
+    (decode := countySeatEmployeeTerms.decodeExact "参加县、自治县的人民代表大会代表的选举，不参加市、市辖区的人民代表大会代表的选举"
+      "县、自治县的人民政府驻地在市区内的，其所属机关、团体和企业事业组织的职工，参加县、自治县的人民代表大会代表的选举，不参加市、市辖区的人民代表大会代表的选举。")
+    (prerequisites := ["县、自治县的人民政府驻地在市区内"])
+    (wrongActors := ["市属机关职工"])
+    (variants := [(fun s => s.replace "不参加" "也参加", none)])
+
+@[legal_model] def higherUnitEmployee : LegalModel (List EmployeeElectionParticipation) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_008", "1983-03-05"⟩ ArticleId.body "22"
+        "驻在乡、民族乡、镇的不属于县级以下人民政府领导的企业事业组织的职工，可以只参加县级人民代表大会代表的选举，不参加乡、民族乡、镇的人民代表大会代表的选举。").literalModel
+    "本项允许符合条件的职工仅参加县级选举。" "限本规定第 22 段。"
+    [.countyOnlyOptional]
+
+@[legal_model] def higherUnitEmployeeTerms : LegalModel.EnumerationMapping higherUnitEmployee :=
+  higherUnitEmployee.mapSingle "驻在乡、民族乡、镇的不属于县级以下人民政府领导的企业事业组织的职工，可以只参加县级人民代表大会代表的选举，不参加乡、民族乡、镇的人民代表大会代表的选举。"
+
+@[norm_projection] def higherUnitEmployeeProjection : LegalModel.EnumerationProjection higherUnitEmployee :=
+  higherUnitEmployeeTerms.statement .permission "驻在乡、民族乡、镇的不属于县级以下人民政府领导的企业事业组织的职工"
+    (decode := higherUnitEmployeeTerms.decodeExact "只参加县级人民代表大会代表的选举，不参加乡、民族乡、镇的人民代表大会代表的选举"
+      "驻在乡、民族乡、镇的不属于县级以下人民政府领导的企业事业组织的职工，可以只参加县级人民代表大会代表的选举，不参加乡、民族乡、镇的人民代表大会代表的选举。")
+    (prerequisites := ["驻在乡、民族乡、镇", "不属于县级以下人民政府领导"])
+    (wrongActors := ["乡政府所属企业职工"])
+    (variants := [(fun s => s.replace "只参加" "必须参加", none)])
+
+theorem employee_clauses_match :
+    countySeatEmployee.expected = item6OutcomeBinding.expected ∧
+    higherUnitEmployee.expected = item7OutcomeBinding.expected := by decide
+
+/-! ## 第九、十项的委托、迁居和候选人程序 -/
+
+@[legal_model] def writtenProxyInOriginalDistrict : LegalModel (List ElectionSafeguard) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_008", "1983-03-05"⟩ ArticleId.body "24"
+        "选民在选举期间临时在外地劳动、工作或者居住，不能回原选区参加选举的，经原居住地的选举委员会认可，可以书面委托有选举权的亲属或者其他选民在原选区代为投票。").literalModel
+    "须经原居住地选举委员会认可，书面委托合格受托人在原选区投票。" "限本规定第 24 段。"
+    [.writtenProxyInOriginalDistrict]
+
+@[legal_model] def writtenProxyInOriginalDistrictTerms : LegalModel.EnumerationMapping writtenProxyInOriginalDistrict :=
+  writtenProxyInOriginalDistrict.mapSingle "选民在选举期间临时在外地劳动、工作或者居住，不能回原选区参加选举的，经原居住地的选举委员会认可，可以书面委托有选举权的亲属或者其他选民在原选区代为投票。"
+
+@[norm_projection] def writtenProxyInOriginalDistrictProjection : LegalModel.EnumerationProjection writtenProxyInOriginalDistrict :=
+  writtenProxyInOriginalDistrictTerms.statement .permission "选民在选举期间临时在外地劳动、工作或者居住，不能回原选区参加选举的"
+    (decode := writtenProxyInOriginalDistrictTerms.decodeExact "经原居住地的选举委员会认可，书面委托有选举权的亲属或者其他选民在原选区代为投票"
+      "选民在选举期间临时在外地劳动、工作或者居住，不能回原选区参加选举的，经原居住地的选举委员会认可，可以书面委托有选举权的亲属或者其他选民在原选区代为投票。")
+    (prerequisites := ["临时在外地劳动、工作或者居住", "不能回原选区参加选举", "经原居住地的选举委员会认可"])
+    (proceduralTiming := some "选举期间")
+    (wrongActors := ["所有外出选民"])
+    (variants := [(fun s => s.replace "书面" "口头", none)])
+
+@[legal_model] def residenceWithCertificate : LegalModel (List ElectionSafeguard) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_008", "1983-03-05"⟩ ArticleId.body "25"
+        "选民实际上已经迁居外地但是没有转出户口的，在取得原选区选民资格的证明后，可以在现居住地的选区参加选举。").literalModel
+    "实际迁居但未转户口时，取得原选区资格证明后可以在现居住地参选。" "限本规定第 25 段。"
+    [.residenceWithCertificate]
+
+@[legal_model] def residenceWithCertificateTerms : LegalModel.EnumerationMapping residenceWithCertificate :=
+  residenceWithCertificate.mapSingle "选民实际上已经迁居外地但是没有转出户口的，在取得原选区选民资格的证明后，可以在现居住地的选区参加选举。"
+
+@[norm_projection] def residenceWithCertificateProjection : LegalModel.EnumerationProjection residenceWithCertificate :=
+  residenceWithCertificateTerms.statement .permission "选民实际上已经迁居外地但是没有转出户口的"
+    (decode := residenceWithCertificateTerms.decodeExact "在现居住地的选区参加选举"
+      "选民实际上已经迁居外地但是没有转出户口的，在取得原选区选民资格的证明后，可以在现居住地的选区参加选举。")
+    (prerequisites := ["取得原选区选民资格的证明"])
+    (wrongActors := ["临时外出的选民"])
+    (variants := [(fun s => s.replace "现居住地" "任意地点", none)])
+
+@[legal_model] def nominationCap : LegalModel (List ElectionSafeguard) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_008", "1983-03-05"⟩ ArticleId.body "26"
+        "每一选民（三人以上附议）推荐的代表候选人的名额，不得超过本选区应选代表的名额。").literalModel
+    "按1983年文本，三人以上附议，推荐人数不得超过本选区应选名额。" "限本规定第 26 段。"
+    [.nominationCap]
+
+@[legal_model] def nominationCapTerms : LegalModel.EnumerationMapping nominationCap :=
+  nominationCap.mapSingle "每一选民（三人以上附议）推荐的代表候选人的名额，不得超过本选区应选代表的名额。"
+
+@[norm_projection] def nominationCapProjection : LegalModel.EnumerationProjection nominationCap :=
+  nominationCapTerms.statement .prohibition "每一选民（三人以上附议）"
+    (decode := nominationCapTerms.decodeExact "推荐的代表候选人的名额不得超过本选区应选代表的名额"
+      "每一选民（三人以上附议）推荐的代表候选人的名额，不得超过本选区应选代表的名额。")
+    (wrongActors := ["选民十人以上联名"])
+    (variants := [(fun s => s.replace "不得超过" "可以超过", none)])
+
+@[legal_model] def candidateListIntegrity : LegalModel (List ElectionSafeguard) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_008", "1983-03-05"⟩ ArticleId.body "27"
+        "选民和各政党、各人民团体推荐的代表候选人都应当列入代表候选人名单，选举委员会不得调换或者增减。").literalModel
+    "所有推荐人选均应入列，委员会不得调换、增减。" "限本规定第 27 段。"
+    [.candidateListIntegrity]
+
+@[legal_model] def candidateListIntegrityTerms : LegalModel.EnumerationMapping candidateListIntegrity :=
+  candidateListIntegrity.mapSingle "选民和各政党、各人民团体推荐的代表候选人都应当列入代表候选人名单，选举委员会不得调换或者增减。"
+
+@[norm_projection] def candidateListIntegrityProjection : LegalModel.EnumerationProjection candidateListIntegrity :=
+  candidateListIntegrityTerms.statement .duty "选举委员会"
+    (decode := candidateListIntegrityTerms.decodeExact "将选民和各政党、各人民团体推荐的代表候选人都列入代表候选人名单，不得调换或者增减"
+      "选民和各政党、各人民团体推荐的代表候选人都应当列入代表候选人名单，选举委员会不得调换或者增减。")
+    (wrongActors := ["选民"])
+    (variants := [(fun s => s.replace "不得调换" "可以调换", none)])
+
+@[legal_model] def descendingPreselectionVotes : LegalModel (List ElectionSafeguard) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_008", "1983-03-05"⟩ ArticleId.body "28"
+        "正式代表候选人名单，经过预选确定的，按得票多少的顺序排列。").literalModel
+    "预选确定名单时按得票多少排列。" "限本规定第 28 段。"
+    [.descendingPreselectionVotes]
+
+@[legal_model] def descendingPreselectionVotesTerms : LegalModel.EnumerationMapping descendingPreselectionVotes :=
+  descendingPreselectionVotes.mapSingle "正式代表候选人名单，经过预选确定的，按得票多少的顺序排列。"
+
+@[norm_projection] def descendingPreselectionVotesProjection : LegalModel.EnumerationProjection descendingPreselectionVotes :=
+  descendingPreselectionVotesTerms.statement .procedure "正式代表候选人名单"
+    (decode := descendingPreselectionVotesTerms.decodeWrapped "正式代表候选人名单，" "。")
+    (prerequisites := ["经过预选确定"])
+    (wrongActors := ["原始提名名单"])
+    (variants := [(fun s => s.replace "得票多少" "姓名笔画", none)])
+
+/-! ## 各项的完整引文与分句核对
+
+独立抽取的记录有的省去了项号，有的把一项拆成多个主体或多个投票方式。
+以下按原有解读核对完整段落，保留项号与原文换行。分句核验仍使用抽取记录中
+实际保留的引文，不能由整项映射推出分句已经核验。
+-/
+
+@[legal_model] def appointmentText : LegalModel.EnumerationMapping unitAppointmentPairs :=
+  unitAppointmentPairs.mapSingleExplicit
+    "一、县、自治县、不设区的市、市辖区、乡、民族乡、镇设立选举委员会。县、自治县、不设区的市、市辖区的选举委员会的组成人员由本级人民代表大会常务委员会任命。乡、民族乡、镇的选举委员会的组成人员由县、自治县、不设区的市、市辖区的人民代表大会常务委员会任命。"
+    unitAppointmentPairs.expected
+
+@[legal_model] def committeeText : LegalModel.EnumerationMapping committeeCorePowersBinding :=
+  committeeCorePowersBinding.mapSingleExplicit
+    "二、选举委员会的职权是：\n（一）主持本级人民代表大会代表的选举；\n（二）进行选民登记，审查选民资格，公布选民名单；受理对于选民名单不同意见的申诉，并做出决定；\n（三）划分选举本级人民代表大会代表的选区，分配各选区应选代表的名额；\n（四）根据较多数选民的意见，确定和公布正式代表候选人的名单；\n（五）规定选举日期；\n（六）确定选举结果是否有效，公布当选代表名单。"
+    committeeCorePowersBinding.expected
+
+@[legal_model] def incapacityText : LegalModel.EnumerationMapping item3OutcomeList :=
+  item3OutcomeList.mapSingle
+    "三、精神病患者不能行使选举权利的，经选举委员会确认，不行使选举权利。"
+
+@[legal_model] def suspensionText : LegalModel.EnumerationMapping item4OutcomeList :=
+  item4OutcomeList.mapSingle
+    "四、因反革命案或者其他严重刑事犯罪案被羁押，正在受侦查、起诉、审判的人，经人民检察院或者人民法院决定，在被羁押期间停止行使选举权利。"
+
+@[legal_model] def eligibilityText : LegalModel.EnumerationMapping item5PermittedPairs :=
+  item5PermittedPairs.mapSingleExplicit
+    "五、下列人员准予行使选举权利：\n（一）被判处有期徒刑、拘役、管制而没有附加剥夺政治权利的；\n（二）被羁押，正在受侦查、起诉、审判，人民检察院或者人民法院没有决定停止行使选举权利的；\n（三）正在取保候审或者被监视居住的；\n（四）正在被劳动教养的；\n（五）正在受拘留处罚的。"
+    item5PermittedPairs.expected
+
+@[legal_model] def countySeatInCityText : LegalModel.EnumerationMapping item6OutcomeBinding :=
+  item6OutcomeBinding.mapSingle
+    "六、县、自治县的人民政府驻地在市区内的，其所属机关、团体和企业事业组织的职工，参加县、自治县的人民代表大会代表的选举，不参加市、市辖区的人民代表大会代表的选举。"
+
+@[legal_model] def employeeChoiceText : LegalModel.EnumerationMapping item7OutcomeBinding :=
+  item7OutcomeBinding.mapSingle
+    "七、驻在乡、民族乡、镇的不属于县级以下人民政府领导的企业事业组织的职工，可以只参加县级人民代表大会代表的选举，不参加乡、民族乡、镇的人民代表大会代表的选举。"
+
+@[legal_model] def printedSeatCounts : LegalModel (List Nat) :=
+  ⟨item8Reading, constituencySeatCounts.expected⟩
+
+@[legal_model] def printedSeatCountsText : LegalModel.EnumerationMapping printedSeatCounts :=
+  printedSeatCounts.mapSingleExplicit
+    "八、选区的大小，按照每一选区选一至三名代表划分。"
+    printedSeatCounts.expected
+
+@[legal_model] def printedProxySafeguard : LegalModel (List ElectionSafeguard) :=
+  ⟨item9Reading, writtenProxyInOriginalDistrict.expected⟩
+
+@[legal_model] def printedProxySafeguardText : LegalModel.EnumerationMapping printedProxySafeguard :=
+  printedProxySafeguard.mapSingle
+    "九、选民在选举期间临时在外地劳动、工作或者居住，不能回原选区参加选举的，经原居住地的选举委员会认可，可以书面委托有选举权的亲属或者其他选民在原选区代为投票。"
+
+@[legal_model] def printedNominationCap : LegalModel (List ElectionSafeguard) :=
+  ⟨item10Reading, nominationCap.expected⟩
+
+@[legal_model] def printedNominationCapText : LegalModel.EnumerationMapping printedNominationCap :=
+  printedNominationCap.mapSingle
+    "十、每一选民（三人以上附议）推荐的代表候选人的名额，不得超过本选区应选代表的名额。"
 
 end CnLaw.Semantics.Constitutional.DirectElection

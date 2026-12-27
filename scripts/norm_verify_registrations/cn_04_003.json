@@ -1,0 +1,11 @@
+{
+  "law": "cn_04_003",
+  "edition": "1980-09-29",
+  "models": [
+    "CnLaw.Semantics.Administrative.RetiredCadres.ProvisionalRules"
+  ],
+  "complete_text": {
+    "manifest": "corpus/national/cn_04_003/source.json",
+    "file": "cn_04_003.md"
+  }
+}

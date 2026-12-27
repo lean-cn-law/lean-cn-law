@@ -521,12 +521,16 @@ class NormVerifyFastUnitTest(unittest.TestCase):
                 }
             ],
             structures_lean="[]",
-            complete_sources_lean="[]",
+            complete_sources_lean="[firstEvidence, secondEvidence]",
             registered_catalog_lean='[("cn_03_001", "中华人民共和国民法典")]',
             article_filters={(939, 0)},
         )
         self.assertEqual(driver.count("#eval "), 1)
         self.assertIn("auditSemantics", driver)
+        declarations, action = driver.split("#eval ", 1)
+        self.assertIn("private def fastCompleteSources", declarations)
+        self.assertIn("[firstEvidence, secondEvidence]", declarations)
+        self.assertIn("(completeSources := fastCompleteSources)", action)
         self.assertIn('(registeredCatalog := [("cn_03_001", "中华人民共和国民法典")])', driver)
         self.assertIn("(antiBypassAdvisory := false)", driver)
         self.assertIn("discoverNormVerifyFor evalModules", driver)
@@ -1167,6 +1171,19 @@ class NormVerifyFastLeanIntegrationTest(unittest.TestCase):
         self.assertTrue(len(report["unmappedSourceSpans"]) > 0)
         self.assertTrue(len(report["unverifiedSourceSpans"]) > 0)
         self.assertEqual(len(report["uncheckedRecords"]), 1)
+
+    def test_real_cross_law_driver_reaches_record_coverage(self):
+        # A long complete-source input plus multiple statutory snapshots used to
+        # exhaust Lean's code generator before even the first audit could run.
+        module = "CnLaw.Semantics.Procedural.Extradition.RequestAssessment"
+        report = nf.run_fast_verification(module, root=ROOT, articles=["8"])
+        self.assertEqual(report["conformanceErrors"], [])
+        self.assertEqual(report["projectionFailures"], [])
+        self.assertGreater(report["discoveredBindings"], 0)
+        articles = [a for a in report["articles"] if a["law"] == "cn_09_006" and a["article"] == 8]
+        self.assertEqual(len(articles), 1)
+        self.assertTrue(articles[0]["currentSnapshot"])
+        self.assertGreater(articles[0]["material"], 0)
 
     def test_worker_overlay_penalty_and_effect_projections_pass_and_fail_closed(self):
         def render_fixture(penalty_rel: str, effect_rel: str) -> str:

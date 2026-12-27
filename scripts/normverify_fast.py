@@ -788,7 +788,7 @@ def verified_complete_articles(
     raw = verified_bytes[rel_file]
     if meta is not None and meta.get("is_unnumbered_body"):
         from parsers import parse_unnumbered_decision
-        return parse_unnumbered_decision(source["law"], file_path, rel_file)
+        return parse_unnumbered_decision(source["law"], file_path, rel_file, source_bytes=raw)
     parsed = parse_single_markdown(source["law"], file_path, rel_file, source_bytes=raw)
     return parsed
 
@@ -1690,12 +1690,17 @@ def render_combined_fast_driver(
 
     lines.extend([
         "",
+        # Keep the complete source list out of the audit action's inlining
+        # stack. Large multi-law scopes otherwise fail during code generation.
+        "private def fastCompleteSources : List NormSemanticsPilot.CompleteSourceEvidence :=",
+        f"  {complete_sources_lean}",
+        "",
         "#eval show Lean.MetaM Unit from do",
         '  IO.println "=== FAST_STAGE:CONFORMANCE ==="',
         "  try",
         f"    auditSemantics [{q(target_mod)}] {q(source_root)} (advisory := false) (strictValidity := false)",
         f"      (structures := {structures_lean})",
-        f"      (completeSources := {complete_sources_lean})",
+        "      (completeSources := fastCompleteSources)",
         "      (newGateAdvisory := false)",
         f"      (registeredCatalog := {registered_catalog_lean})",
         "      (antiBypassAdvisory := false)",

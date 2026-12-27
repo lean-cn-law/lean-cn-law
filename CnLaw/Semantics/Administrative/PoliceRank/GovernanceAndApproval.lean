@@ -172,6 +172,22 @@ theorem art4_post_rank_band_iff (c : Art2Art4RankSystemCase) :
      ("标志", .insigniaSign),
      ("国家给予人民警察的荣誉", .stateHonor)]
 
+/-- 第一项称号内部也有顿号，按“的称号、”分界后再读取标志和荣誉。 -/
+@[norm_projection] def rankAttributesProjection : EnumerationProjection art3RankAttributes :=
+  art3RankAttributeTerms.statement .composition "警衔"
+    (decode := fun text => do
+      let body ← text.dropPrefix? "是"
+      let [title, rest] := body.toString.splitOn "的称号、" | none
+      let [sign, honor] := rest.splitOn "和" | none
+      let first ← art3RankAttributeTerms.decode (title ++ "的称号")
+      let second ← art3RankAttributeTerms.decode sign
+      let third ← art3RankAttributeTerms.decode honor
+      return first ++ second ++ third)
+    (wrongActors := ["职务"])
+    (variants := [(fun s => s.replace "表明人民警察身份" "", none),
+                  (fun s => s.replace "标志和" "", none),
+                  (fun s => s.replace "和国家给予人民警察的荣誉" "", none)])
+
 /-- 第 3 条警衔三重属性核验输入。 -/
 @[legal_model] structure Art3NatureCase where
   isValidPoliceRank : FactStatus
@@ -366,6 +382,24 @@ theorem art11_grant_criteria_iff (c : Art11GrantBasisCase) :
     [("从学校毕业", .schoolGraduate),
      ("从社会上招考录用", .publicRecruitment),
      ("从其他部门调任", .transferFromOther)]
+
+/-- 记录的条件栏保留原来的两组表述。主体中的“或者”区分调任与另两类来源。 -/
+@[norm_projection] def intakeChannelsProjection : EnumerationProjection art12IntakeChannels :=
+  art12IntakeChannelTerms.subject .other "根据确定的职务，授予相应的警衔"
+    (decode := fun text => do
+      let body ← text.dropSuffix? "人民警察的"
+      let [recruits, transfer] := body.toString.splitOn "担任人民警察的，或者" | none
+      let [graduate, recruitment] := recruits.splitOn "和" | none
+      let first ← art12IntakeChannelTerms.decode graduate
+      let second ← art12IntakeChannelTerms.decode recruitment
+      let third ← art12IntakeChannelTerms.decode transfer
+      return first ++ second ++ third)
+    (prerequisites := ["从学校毕业和从社会上招考录用担任人民警察", "从其他部门调任人民警察"])
+    (wrongStatements := ["根据工作年限，授予相应的警衔"])
+    (variants := [(fun s => s.replace "从学校毕业和" "", none),
+                  (fun s => s.replace "和从社会上招考录用" "", none),
+                  (fun s => s.replace "或者" "并且", none),
+                  (fun s => s.replace "从其他部门调任" "从本部门调任", none)])
 
 /-- 第 12 条新进与调任授衔核验输入。 -/
 @[legal_model] structure Art12IntakeGrantCase where
@@ -836,6 +870,12 @@ example :
 @[legal_model] def nvArt2P1Mapping : LegalModel.EnumerationMapping nvArt2P1Scope :=
   nvArt2P1Scope.mapSingle "人民警察实行警衔制度。"
 
+@[norm_projection] def rankSystemProjection : EnumerationProjection nvArt2P1Scope :=
+  nvArt2P1Mapping.statement .other "人民警察"
+    (decode := nvArt2P1Mapping.decodeWrapped "人民警察" "。")
+    (wrongActors := ["人民警察学校学员"])
+    (variants := [(fun _ => "实行警察职务等级编制警衔", none)])
+
 /-- 第 3 条第 1 款原文分句逐字对照项。 -/
 @[legal_model, legal_non_action] inductive NVArt3P1Clause where
   | clause1
@@ -850,6 +890,33 @@ example :
 
 @[legal_model] def nvArt3P1Mapping : LegalModel.EnumerationMapping nvArt3P1Scope :=
   nvArt3P1Scope.mapSingle "警衔是区分人民警察等级、表明人民警察身份的称号、标志和国家给予人民警察的荣誉。"
+
+/-- 与三项属性的逐项核验并用，另核对定义的主语与连接词。 -/
+@[norm_projection] def rankDefinitionProjection : EnumerationProjection nvArt3P1Scope :=
+  nvArt3P1Mapping.statement .composition "警衔"
+    (decode := nvArt3P1Mapping.decodeWrapped "警衔" "。")
+    (wrongActors := ["职务"])
+    (variants := [(fun s => s.replace "标志和" "标志或", none)])
+
+/-- 第 4 条和第 25 条在合并模型中是辅助法源。另按各自条号核对独立记录。 -/
+@[legal_model, legal_non_action] inductive SupplementaryRankClause where
+  | postBand
+  | implementingRules
+  deriving DecidableEq, Repr
+
+@[legal_model] def postBandClause : LegalModel (List SupplementaryRankClause) :=
+  (SourceText.inEdition ⟨"cn_04_017", "2009-08-27"⟩ (.ordinary 4) "1"
+    "人民警察实行警察职务等级编制警衔。").literalModel
+    "警衔按警察职务等级编制。" "具体等级幅度由第八、九条规定。" [.postBand]
+
+@[legal_model] def postBandMapping : EnumerationMapping postBandClause :=
+  postBandClause.mapSingle "人民警察实行警察职务等级编制警衔。"
+
+@[norm_projection] def postBandProjection : EnumerationProjection postBandClause :=
+  postBandMapping.statement .other "人民警察"
+    (decode := postBandMapping.decodeWrapped "人民警察" "。")
+    (wrongActors := ["公安部"])
+    (variants := [(fun _ => "实行警衔制度", none)])
 
 /-- 第 5 条第 1 款原文分句逐字对照项。 -/
 @[legal_model, legal_non_action] inductive NVArt5P1Clause where
@@ -866,6 +933,15 @@ example :
 @[legal_model] def nvArt5P1Mapping : LegalModel.EnumerationMapping nvArt5P1Scope :=
   nvArt5P1Scope.mapSingle "警衔高的人民警察对警衔低的人民警察，警衔高的为上级。当警衔高的人民警察在职务上隶属于警衔低的人民警察时，职务高的为上级。"
 
+@[norm_projection] def rankHierarchyProjection : EnumerationProjection nvArt5P1Scope :=
+  nvArt5P1Mapping.statement .composition "人民警察"
+    (decode := fun text => do
+      let [general, exception] := text.splitOn "；" | none
+      nvArt5P1Mapping.decode (general ++ "。" ++ exception ++ "。"))
+    (wrongActors := ["人民警察学校学员"])
+    (variants := [(fun s => s.replace "职务高的为上级" "警衔高的为上级", none),
+                  (fun s => s.replace "警衔高的为上级" "职务高的为上级", none)])
+
 /-- 第 6 条第 1 款原文分句逐字对照项。 -/
 @[legal_model, legal_non_action] inductive NVArt6P1Clause where
   | clause1
@@ -880,6 +956,12 @@ example :
 
 @[legal_model] def nvArt6P1Mapping : LegalModel.EnumerationMapping nvArt6P1Scope :=
   nvArt6P1Scope.mapSingle "公安部主管人民警察警衔工作。"
+
+@[norm_projection] def competentAuthorityProjection : EnumerationProjection nvArt6P1Scope :=
+  nvArt6P1Mapping.statement .authority "公安部"
+    (decode := nvArt6P1Mapping.decodeWrapped "公安部" "。")
+    (wrongActors := ["国务院", "公安部政治部主任"])
+    (variants := [(fun _ => "主管本地区人民警察警衔工作", none)])
 
 /-- 第 10 条第 1 款原文分句逐字对照项。 -/
 @[legal_model, legal_non_action] inductive NVArt10P1Clause where
@@ -896,6 +978,12 @@ example :
 @[legal_model] def nvArt10P1Mapping : LegalModel.EnumerationMapping nvArt10P1Scope :=
   nvArt10P1Scope.mapSingle "人民警察警衔按照人民警察职务等级编制警衔授予。"
 
+@[norm_projection] def grantByPostProjection : EnumerationProjection nvArt10P1Scope :=
+  nvArt10P1Mapping.statement .other "人民警察"
+    (decode := nvArt10P1Mapping.decodeWrapped "人民警察" "。")
+    (wrongActors := ["公安部"])
+    (variants := [(fun _ => "警衔按照工作年限授予", none)])
+
 /-- 第 11 条第 1 款原文分句逐字对照项。 -/
 @[legal_model, legal_non_action] inductive NVArt11P1Clause where
   | clause1
@@ -911,6 +999,17 @@ example :
 @[legal_model] def nvArt11P1Mapping : LegalModel.EnumerationMapping nvArt11P1Scope :=
   nvArt11P1Scope.mapSingle "授予人民警察警衔，以人民警察现任职务、德才表现、担任现职时间和工作年限为依据。"
 
+/-- 记录将“授予警衔”移至句尾。还原语序后核对四项依据，任缺一项均无法解码。 -/
+@[norm_projection] def grantCriteriaProjection : EnumerationProjection nvArt11P1Scope :=
+  nvArt11P1Mapping.statement .other "授予人民警察警衔的机关"
+    (decode := nvArt11P1Mapping.decodeStripped "" "授予警衔" "授予人民警察警衔，" "。")
+    (wrongActors := ["人民警察本人"])
+    (variants := [
+      (fun s => s.replace "现任职务、" "", none),
+      (fun s => s.replace "德才表现、" "", none),
+      (fun s => s.replace "担任现职时间和" "", none),
+      (fun s => s.replace "和工作年限" "", none)])
+
 /-- 第 12 条第 1 款原文分句逐字对照项。 -/
 @[legal_model, legal_non_action] inductive NVArt12P1Clause where
   | clause1
@@ -925,6 +1024,16 @@ example :
 
 @[legal_model] def nvArt12P1Mapping : LegalModel.EnumerationMapping nvArt12P1Scope :=
   nvArt12P1Scope.mapSingle "从学校毕业和从社会上招考录用担任人民警察的，或者从其他部门调任人民警察的，根据确定的职务，授予相应的警衔。"
+
+/-- 与三类人员的逐项核验并用，另核对确定职务与授予相应警衔之间的关系。 -/
+@[norm_projection] def intakeGrantProjection : EnumerationProjection nvArt12P1Scope :=
+  nvArt12P1Mapping.statement .other
+    "从学校毕业和从社会上招考录用担任人民警察的，或者从其他部门调任人民警察的"
+    (decode := nvArt12P1Mapping.decodeWrapped
+      "从学校毕业和从社会上招考录用担任人民警察的，或者从其他部门调任人民警察的，" "。")
+    (prerequisites := ["从学校毕业和从社会上招考录用担任人民警察", "从其他部门调任人民警察"])
+    (wrongActors := ["从其他部门调任人民警察的"])
+    (variants := [(fun s => s.replace "根据确定的职务，" "", none)])
 
 /-- 第 13 条第 1 款原文分句逐字对照项。 -/
 @[legal_model, legal_non_action] inductive NVArt13P1Clause where
@@ -979,6 +1088,42 @@ example :
 
 @[legal_model] def nvArt18P1Mapping : LegalModel.EnumerationMapping nvArt18P1Scope :=
   nvArt18P1Scope.mapSingle "人民警察警衔晋级的批准权限适用第十三条批准权限的规定。警司、警员提前晋升的，由公安部政治部主任批准。"
+
+/-- 第 18 条同款分列一般批准权限与提前晋升的特别规定。 -/
+@[legal_model, legal_non_action] inductive PromotionApprovalClause where
+  | general
+  | early
+  deriving DecidableEq, Repr
+
+@[legal_model] def generalApprovalClause : LegalModel (List PromotionApprovalClause) :=
+  (SourceText.inEdition ⟨"cn_04_017", "2009-08-27"⟩ (.ordinary 18) "1"
+    "人民警察警衔晋级的批准权限适用第十三条批准权限的规定。").literalModel
+    "一般晋级的批准权限援引第十三条。" "仅核对第一句所指向的条文。" [.general]
+
+@[legal_model] def generalApprovalMapping : EnumerationMapping generalApprovalClause :=
+  generalApprovalClause.mapSingle "人民警察警衔晋级的批准权限适用第十三条批准权限的规定。"
+
+@[norm_projection] def generalApprovalProjection : EnumerationProjection generalApprovalClause :=
+  generalApprovalMapping.statement .procedure "人民警察"
+    (decode := generalApprovalMapping.decodeWrapped "人民警察" "。")
+    (wrongActors := ["公安部政治部主任"])
+    (variants := [(fun s => s.replace "第十三条" "第十二条", none)])
+
+@[legal_model] def earlyApprovalClause : LegalModel (List PromotionApprovalClause) :=
+  (SourceText.inEdition ⟨"cn_04_017", "2009-08-27"⟩ (.ordinary 18) "1"
+    "警司、警员提前晋升的，由公安部政治部主任批准。").literalModel
+    "警司、警员提前晋升由公安部政治部主任批准。" "仅核对第二句的对象、条件和批准人。" [.early]
+
+@[legal_model] def earlyApprovalMapping : EnumerationMapping earlyApprovalClause :=
+  earlyApprovalClause.mapSingle "警司、警员提前晋升的，由公安部政治部主任批准。"
+
+@[norm_projection] def earlyApprovalProjection : EnumerationProjection earlyApprovalClause :=
+  earlyApprovalMapping.statement .procedure "公安部政治部主任"
+    (decode := earlyApprovalMapping.decodeStripped "批准" "" "" "的，由公安部政治部主任批准。")
+    (prerequisites := ["警司、警员提前晋升"])
+    (territorialScope := some "警司、警员")
+    (wrongActors := ["公安部部长", "省公安厅政治部主任"])
+    (variants := [(fun s => s.replace "提前" "", none), (fun s => s.replace "警员" "警督", none)])
 
 /-- 第 23 条第 1 款原文分句逐字对照项。 -/
 @[legal_model, legal_non_action] inductive NVArt23P1Clause where
@@ -1055,6 +1200,27 @@ example :
 @[legal_model] def nvArt24P1Mapping : LegalModel.EnumerationMapping nvArt24P1Scope :=
   nvArt24P1Scope.mapSingle "人民警察警衔标志的式样和佩带办法，由国务院制定。"
 
+@[norm_projection] def insigniaRulesProjection : EnumerationProjection nvArt24P1Scope :=
+  nvArt24P1Mapping.statement .authority "国务院"
+    (decode := nvArt24P1Mapping.decodeStripped "制定" "" "" "，由国务院制定。")
+    (wrongActors := ["公安部"])
+    (variants := [(fun s => s.replace "和佩带办法" "", none),
+                  (fun s => s.replace "式样和" "", none)])
+
+@[legal_model] def implementingRulesClause : LegalModel (List SupplementaryRankClause) :=
+  (SourceText.inEdition ⟨"cn_04_017", "2009-08-27"⟩ (.ordinary 25) "1"
+    "本条例的实施办法由国务院制定。").literalModel
+    "国务院制定本条例的实施办法。" "与第二十四条的警衔标志制定权分别核对。" [.implementingRules]
+
+@[legal_model] def implementingRulesMapping : EnumerationMapping implementingRulesClause :=
+  implementingRulesClause.mapSingle "本条例的实施办法由国务院制定。"
+
+@[norm_projection] def implementingRulesProjection : EnumerationProjection implementingRulesClause :=
+  implementingRulesMapping.statement .authority "国务院"
+    (decode := implementingRulesMapping.decodeStripped "制定" "" "" "由国务院制定。")
+    (wrongActors := ["公安部"])
+    (variants := [(fun _ => "制定人民警察警衔标志的式样和佩带办法", none)])
+
 /-- 第 26 条第 1 款原文分句逐字对照项。 -/
 @[legal_model, legal_non_action] inductive NVArt26P1Clause where
   | clause1
@@ -1069,5 +1235,12 @@ example :
 
 @[legal_model] def nvArt26P1Mapping : LegalModel.EnumerationMapping nvArt26P1Scope :=
   nvArt26P1Scope.mapSingle "本条例自公布之日起施行。"
+
+@[norm_projection] def effectiveDateProjection : EnumerationProjection nvArt26P1Scope :=
+  nvArt26P1Mapping.statement .effect "本条例"
+    (decode := nvArt26P1Mapping.decodeWrapped "本条例" "。")
+    (proceduralTiming := some "自公布之日起")
+    (wrongActors := ["实施办法"])
+    (variants := [(fun s => s.replace "公布" "通过", none)])
 
 end CnLaw.Semantics.Administrative.PoliceRank.GovernanceAndApproval

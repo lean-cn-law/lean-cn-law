@@ -1,0 +1,11 @@
+{
+  "law": "cn_05_001",
+  "edition": "1980-08-26",
+  "models": [
+    "CnLaw.Semantics.Economic.GuangdongSEZ.Employment"
+  ],
+  "complete_text": {
+    "manifest": "corpus/national/cn_05_001/source.json",
+    "file": "cn_05_001.md"
+  }
+}

@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 
 /-!
@@ -15,6 +16,42 @@ open CnLaw CnLaw.Organization
 @[legal_source] def approval : LawSource.SourceText where
   provision := ⟨.registered "cn_06_001", "1978-05-24", .body, "2"⟩
   quotation := "第五届全国人民代表大会常务委员会第二次会议决定：原则批准《国务院关于工人退休、退职的暂行办法》。"
+
+/-- 括注只确定本文件的通过日。被批准文件的公布和施行时间须另外核对。 -/
+@[legal_model] def adoptionDay : LegalModel (List (Nat × Nat × Nat)) :=
+  (approval.atPosition ArticleId.body "1" "（1978年5月24日通过）").literalModel
+    "本文件于1978年5月24日通过。" "按年、月、日记录通过时间，不推定被批准文件的施行日。"
+    [(1978, 5, 24)]
+
+@[legal_model] def adoptionDayMapping : LegalModel.EnumerationMapping adoptionDay :=
+  adoptionDay.mapSingle "（1978年5月24日通过）"
+
+@[norm_projection] def adoptionDayProjection : LegalModel.EnumerationProjection adoptionDay :=
+  adoptionDayMapping.statement .other "第五届全国人民代表大会常务委员会"
+    (decode := adoptionDayMapping.decodeExact "通过决议的日期为1978年5月24日" "（1978年5月24日通过）")
+    (proceduralTiming := some "1978年5月24日")
+    (wrongActors := ["国务院"])
+    (variants := [(fun s => s.replace "通过" "施行", none)])
+
+/-- 决议只载明对工人办法的原则批准。具体待遇须另查被批准的办法。 -/
+@[legal_model, legal_non_action] inductive ApprovalScope where
+  | workersMeasuresInPrinciple
+  deriving DecidableEq, Repr
+
+@[legal_model] def approvalScope : LegalModel (List ApprovalScope) :=
+  approval.literalModel "第五届全国人大常委会第二次会议原则批准工人退休、退职办法。"
+    "仅核对批准机关、批准程度和文件名称，不从决议推定待遇或施行日期。"
+    [.workersMeasuresInPrinciple]
+
+@[legal_model] def approvalMapping : LegalModel.EnumerationMapping approvalScope :=
+  approvalScope.mapSingle "第五届全国人民代表大会常务委员会第二次会议决定：原则批准《国务院关于工人退休、退职的暂行办法》。"
+
+@[norm_projection] def approvalProjection : LegalModel.EnumerationProjection approvalScope :=
+  approvalMapping.statement .authority "第五届全国人民代表大会常务委员会"
+    (decode := approvalMapping.decodeWrapped "第五届全国人民代表大会常务委员会第二次会议决定：" "。")
+    (wrongActors := ["国务院"])
+    (variants := [(fun s => s.replace "原则批准" "批准", none),
+                  (fun s => s.replace "工人退休、退职" "安置老弱病残干部", none)])
 
 /-- 同一工人的完全丧失劳动能力事实及两项证明手续。 -/
 @[legal_model] structure Evidence where

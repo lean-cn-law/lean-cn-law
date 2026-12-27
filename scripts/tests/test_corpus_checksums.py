@@ -268,6 +268,100 @@ class CorpusChecksumsTests(unittest.TestCase):
                                  + '","第二条.md":"' + "2" * 64 + '"}').encode()).hexdigest()
         self.assertEqual(article_directory_digest({"第二条.md": "2" * 64, "第一条.md": "1" * 64}), digest)
 
+    def test_checked_sources_cannot_be_replaced_between_read_and_parse(self):
+        import build_defect_ledger as ledger
+        import normverify_scaffold as scaffold
+        import normverify_triage as triage
+
+        self.single_file.write_bytes("<!-- INFO END -->\n甲决定。\n".encode())
+        self.single.update(format="unnumbered_decision", sha256=hashlib.sha256(self.single_file.read_bytes()).hexdigest())
+        self.write_manifest()
+        root = self.root.resolve()
+        manifest = root / "corpus" / "manifest.json"
+        row = dict(self.single, file="single.md", body_sha256=self.single["sha256"])
+        read = Path.read_text
+        def second_read(path, *args, **kwargs):
+            if path.resolve() == self.single_file.resolve():
+                return "<!-- INFO END -->\n乙决定。\n"
+            if path.resolve() == self.second.resolve():
+                return "# 第二条\n已替换。\n"
+            return read(path, *args, **kwargs)
+
+        with patch.object(Path, "read_text", second_read):
+            checks = {
+                "scaffold": lambda: scaffold._parse_corpus_manifest_entry(root, self.single)[0].paragraphs[0].text,
+                "triage": lambda: triage._verify_and_load_source_row(root, manifest, row, "single")[0][0].paragraphs[0].text,
+                "ledger": lambda: ledger._parse_corpus_entry_articles(root, self.single)["body"],
+                "ledger parser": lambda: ledger._parse_corpus_entry_articles(
+                    root, dict(self.single, format="single_md", parser="unnumbered_decision"))["body"],
+                "index": lambda: CorpusIndex(root).articles["single", 0, 0].paragraphs[0].text,
+            }
+            for name, result in checks.items():
+                with self.subTest(consumer=name):
+                    self.assertEqual(result(), "甲决定。")
+            with self.subTest(consumer="ledger directory"):
+                self.assertEqual(ledger._parse_corpus_entry_articles(root, self.current)["2"], "乙的说明。")
+            with self.subTest(consumer="index directory"):
+                self.assertEqual(CorpusIndex(root).articles["demo", 2, 0].paragraphs[0].text, "乙的说明。")
+
+    def test_unnumbered_parsers_accept_only_the_supplied_bytes(self):
+        from parsers import UNNUMBERED_PARSERS
+
+        root = Path(__file__).resolve().parents[2]
+        entries = json.loads((root / "corpus/manifest.json").read_bytes())["corpora"]
+        seen = set()
+        for entry in entries:
+            fmt = entry.get("format")
+            if fmt not in UNNUMBERED_PARSERS:
+                continue
+            seen.add(fmt)
+            with self.subTest(format=fmt, corpus=entry["id"]):
+                rel = entry["local_file"]
+                raw = read_verified_corpus(root, entry)[rel]
+                args = entry["id"], root / rel, rel
+                parse = UNNUMBERED_PARSERS[fmt]
+                expected = parse(*args)
+                with patch.object(Path, "read_text", side_effect=AssertionError("re-read body")):
+                    self.assertEqual(parse(*args, source_bytes=raw), expected)
+                    with self.assertRaises(ValueError):
+                        parse(*args, source_bytes=b"")
+                    with self.assertRaises(UnicodeDecodeError):
+                        parse(*args, source_bytes=b"\xff")
+        self.assertEqual(seen, set(UNNUMBERED_PARSERS))
+
+    def test_dedicated_decision_uses_digest_checked_body_in_both_loaders(self):
+        import norm_verify_registrations as registrations
+        import normverify_fast as fast
+
+        root = self.root.resolve()
+        self.single_file.write_bytes("<!-- INFO END -->\n原文。\n".encode())
+        row = dict(law_id="sample", edition="2026-01-01", file="single.md", kind="consolidated_edition",
+                   parser="unnumbered_decision", body_sha256=hashlib.sha256(self.single_file.read_bytes()).hexdigest())
+        manifest = root / "corpus/sources.json"
+        manifest.write_text(json.dumps([row]), encoding="utf-8")
+        source = dict(law="sample", edition=row["edition"], complete_text={"manifest": "corpus/sources.json"})
+        original = Path.read_bytes
+        def replace(path):
+            data = original(path)
+            if path == self.single_file.resolve():
+                path.write_bytes(data.replace("原文".encode(), "改写".encode()))
+            return data
+
+        for fallback in (False, True):
+            with self.subTest(fallback=fallback):
+                self.single_file.write_bytes("<!-- INFO END -->\n原文。\n".encode())
+                def load():
+                    if not fallback:
+                        return registrations.complete_source_articles(source, root=root)
+                    with patch.dict(sys.modules, {"norm_verify_registrations": None}):
+                        return fast.verified_complete_articles(
+                            source, root=root, national_by_id={"sample": {"is_unnumbered_body": True}})
+                with patch.object(Path, "read_bytes", replace):
+                    article, = load()
+                self.assertEqual(article.paragraphs[0].text, "原文。")
+                with self.assertRaisesRegex(ValueError, "digest mismatch|Checksum mismatch"):
+                    load()
+
     def test_norm_quote_checks_use_the_matching_article_file(self):
         self.write_manifest()
         index = CorpusIndex(self.root)

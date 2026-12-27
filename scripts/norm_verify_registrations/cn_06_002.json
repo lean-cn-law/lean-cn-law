@@ -1,0 +1,11 @@
+{
+  "law": "cn_06_002",
+  "edition": "1981-03-06",
+  "models": [
+    "CnLaw.Semantics.Social.HomeLeave.Entitlement"
+  ],
+  "complete_text": {
+    "manifest": "corpus/national/cn_06_002/source.json",
+    "file": "cn_06_002.md"
+  }
+}

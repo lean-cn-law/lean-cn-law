@@ -6,6 +6,10 @@
 
 模块：`CnLaw.Semantics.Constitutional.Election.DirectElectionProvisions`（[源码](../../../CnLaw/Semantics/Constitutional/Election/DirectElectionProvisions.lean)），命名空间 `CnLaw.Semantics.Constitutional.DirectElection`，[登记分片](../../../data/semantic_coverage/direct-election-provisions.json)（首次登记 `cn_02_008` 全文 `body`）。
 
+正文按一个无条号单元登记。第二项的六项职权跨第 4 至 10 段，第五项第一款的五类人员跨第 14 至 19 段。两组节录均保留换行，在全文中逐字定位。第 11 段的指导职权和第 23 段的名额区间另与独立抽取结果核对。定理 `constituency_seat_counts_iff` 证明列出的三个名额与原有判断对任意人数一致。
+
+核验器逐一比对 31 条独立记录中的职权、权利状态、投票方式、选区和候选人程序。六项职权、八类人员及投票方式分别与既有清单核对。原文已全部映射，但独立引文未保留 14 个项号数字，全文仍列为部分完成。该文件不计入有条号法条的完成数。
+
 | 条项 | 核验规则与关键边界 | Lean 证明 |
 |---|---|---|
 | 第一、二项 | 七类县级以下行政单位设立选举委员会；县级四类选委会组成人员由本级人大常委会任命，县级选委会指导乡级选委会（7 项职权），乡级三类由县级人大常委会任命（6 项核心职权）。 | `appointing_and_guidance_iff`、`committee_power_count_by_level` |

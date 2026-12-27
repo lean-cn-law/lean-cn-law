@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Shared.ActionVocabulary
 
@@ -38,7 +39,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
 /-! ## 一、全国人大常委会决议本体（1980-09-29，cn_04_003） -/
 
 @[legal_source] def resolutionSource : SourceText where
-  provision := ⟨.registered "cn_04_003", "1980-09-29", ArticleId.body, "body"⟩
+  provision := ⟨.registered "cn_04_003", "1980-09-29", ArticleId.body, "2"⟩
   quotation := "第五届全国人民代表大会常务委员会第十六次会议决定：批准《国务院关于老干部离职休养的暂行规定》，由国务院公布施行。"
 
 /-- 决议本体明列的两类行为机关。 -/
@@ -93,13 +94,6 @@ def resolutionReading : Interpretation.Reading SourceText where
   distinctValues := by decide
   complete := by decide
 
-/-- 决议本体动作向跨专题共享动作词汇的适配。 -/
-@[legal_model] def resolutionActionAdapter :
-    LegalModel (ResolutionAction → List Action) :=
-  ⟨resolutionReading, fun
-    | .approveRegulation => [.decide, .approve]
-    | .promulgateAndImplement => [.publish, .implement]⟩
-
 /-- 核验决议本体中批准权与公布施行权的机关归属。 -/
 @[legal_model] def resolutionAuthority (organ : ResolutionOrgan) (action : ResolutionAction) : Bool :=
   match organ, action with
@@ -110,6 +104,74 @@ def resolutionReading : Interpretation.Reading SourceText where
 @[legal_model] def resolutionAuthorityModel :
     LegalModel (ResolutionOrgan → ResolutionAction → Bool) :=
   ⟨resolutionReading, resolutionAuthority⟩
+
+/-- 括注只确定本文件的通过日。被批准文件的公布和施行时间须另外核对。 -/
+@[legal_model] def adoptionDay : LegalModel (List (Nat × Nat × Nat)) :=
+  (resolutionSource.atPosition ArticleId.body "1" "（1980年9月29日通过）").literalModel
+    "本文件于1980年9月29日通过。" "按年、月、日记录通过时间，不推定被批准文件的施行日。"
+    [(1980, 9, 29)]
+
+@[legal_model] def adoptionDayMapping : LegalModel.EnumerationMapping adoptionDay :=
+  adoptionDay.mapSingle "（1980年9月29日通过）"
+
+@[norm_projection] def adoptionDayProjection : LegalModel.EnumerationProjection adoptionDay :=
+  adoptionDayMapping.statement .other "第五届全国人民代表大会常务委员会"
+    (decode := adoptionDayMapping.decodeExact "通过决议" "（1980年9月29日通过）")
+    (proceduralTiming := some "1980年9月29日")
+    (wrongActors := ["国务院"])
+    (variants := [(fun s => s.replace "通过" "施行", none)])
+
+/-- 第二段前半句确定批准机关及所批准的文件。 -/
+@[legal_model] def approvalClause : LegalModel (List (ResolutionOrgan × ResolutionAction)) :=
+  (resolutionSource.atPosition ArticleId.body "2"
+    "第五届全国人民代表大会常务委员会第十六次会议决定：批准《国务院关于老干部离职休养的暂行规定》").literalModel
+    "全国人大常委会作出批准决定。" "仅核对前半句的批准行为，不据此判断公布机关。"
+    [(.npcscFifthSixteenth, .approveRegulation)]
+
+@[legal_model] def approvalClauseMapping : LegalModel.EnumerationMapping approvalClause :=
+  approvalClause.mapSingle "第五届全国人民代表大会常务委员会第十六次会议决定：批准《国务院关于老干部离职休养的暂行规定》"
+
+@[norm_projection] def approvalClauseProjection : LegalModel.EnumerationProjection approvalClause :=
+  approvalClauseMapping.statement .authority "第五届全国人民代表大会常务委员会"
+    (decode := approvalClauseMapping.decodeExact "决定批准《国务院关于老干部离职休养的暂行规定》"
+      "第五届全国人民代表大会常务委员会第十六次会议决定：批准《国务院关于老干部离职休养的暂行规定》")
+    (prerequisites := ["第五届全国人民代表大会常务委员会第十六次会议"])
+    (wrongActors := ["国务院"])
+    (variants := [(fun s => s.replace "批准" "公布", none)])
+
+/-- 第二段后半句指定公布施行机关，所指文件由同段的批准决定限定。 -/
+@[legal_model] def publicationClause : LegalModel (List (ResolutionOrgan × ResolutionAction)) :=
+  ⟨{ source := resolutionSource.atPosition ArticleId.body "2" "由国务院公布施行。"
+     methods := [.literal, .systematic]
+     supporting := [⟨approvalClause.reading.source, .relatedProvision, "前半句指定获批文件。"⟩]
+     conclusion := "由国务院公布施行获批文件。"
+     scopeNote := "仅核对公布施行机关，不推定实际公布日。" },
+   [(.stateCouncil, .promulgateAndImplement)]⟩
+
+@[legal_model] def publicationClauseMapping : LegalModel.EnumerationMapping publicationClause :=
+  publicationClause.mapSingleExplicit "由国务院公布施行。" [(.stateCouncil, .promulgateAndImplement)]
+
+@[norm_projection] def publicationClauseProjection : LegalModel.EnumerationProjection publicationClause :=
+  publicationClauseMapping.statement .effect "国务院"
+    (decode := publicationClauseMapping.decodeExact "公布施行《国务院关于老干部离职休养的暂行规定》" "由国务院公布施行。")
+    (prerequisites := ["经第五届全国人民代表大会常务委员会批准"])
+    (wrongActors := ["第五届全国人民代表大会常务委员会"])
+    (variants := [(fun s => s.replace "公布施行" "批准", none)])
+
+/-- 决议本体动作向跨专题共享动作词汇的适配。 -/
+@[legal_model] def resolutionActionAdapter :
+    LegalModel (ResolutionAction → List Action) :=
+  ⟨{ resolutionReading with
+     supporting := [⟨approvalClause.reading.source, .relatedProvision, "前半句说明批准行为。"⟩,
+       ⟨publicationClause.reading.source, .relatedProvision, "后半句说明公布和施行行为。"⟩] },
+    fun
+    | .approveRegulation => [.decide, .approve]
+    | .promulgateAndImplement => [.publish, .implement]⟩
+
+theorem clauses_match_authority (organ : ResolutionOrgan) (action : ResolutionAction) :
+    (organ, action) ∈ approvalClause.expected ++ publicationClause.expected ↔
+      resolutionAuthority organ action = true := by
+  cases organ <;> cases action <;> decide
 
 /-- 决议本体中，批准权专属于第五届全国人大常委会第十六次会议，公布施行权专属于国务院，二者互不替代。 -/
 theorem resolutionAuthority_iff (organ : ResolutionOrgan) (action : ResolutionAction) :

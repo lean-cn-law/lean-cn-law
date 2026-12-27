@@ -104,6 +104,27 @@ class OutdatedReferenceScanTests(unittest.TestCase):
         self.ws.write_manifest()
         return self.ws.build()["candidates"]
 
+    def test_scan_uses_the_same_notice_and_law_bytes_it_verified(self):
+        self._add_current("sample_law", "第一条 适用《中华人民共和国婚姻法》。")
+        self.ws.add("notice", "corpus/notice.md", "<!-- INFO END -->\n一、适用《中华人民共和国继承法》。",
+                    format="unnumbered_notice")
+        self.ws.write_manifest()
+        expected = self.ws.build()
+        self.assertEqual(len(expected["candidates"]), 2)
+        def read_then_replace(root, entry):
+            snapshot = read(root, entry)
+            if entry["id"] in {"notice", "sample_law"}:
+                path = root / entry["local_file"]
+                path.write_text("<!-- INFO END -->\n一、改写。" if entry["id"] == "notice" else "第一条 改写。",
+                                encoding="utf-8")
+            return snapshot
+        read = scan.read_verified_corpus
+        with patch.object(scan, "read_verified_corpus", side_effect=read_then_replace) as checked:
+            self.assertEqual(self.ws.build(), expected)
+        self.assertEqual(checked.call_count, len(self.ws.corpora))
+        with self.assertRaisesRegex(ValueError, "Checksum mismatch"):
+            self.ws.build()
+
     # --- matching behaviour -------------------------------------------------
 
     def test_bracketed_citation_of_repealed_law_is_a_candidate(self) -> None:

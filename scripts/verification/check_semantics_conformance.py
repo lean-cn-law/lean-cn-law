@@ -78,6 +78,9 @@ def complete_source_rows(source: dict, root: Path | None = None) -> list[str]:
     result = []
     for article in articles:
         article_id = lean_article_id(article.article_no)
+        # The standalone audit imports Conformance without opening CnLaw.
+        if article_id == "ArticleId.body":
+            article_id = "CnLaw.ArticleId.body"
         paragraphs = "[" + ", ".join(q(str(p.para_no)) for p in article.paragraphs) + "]"
         children = json.dumps(child_paths(article))
         def add(path: str, quote: str) -> None:

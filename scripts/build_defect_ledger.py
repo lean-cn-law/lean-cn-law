@@ -1650,11 +1650,11 @@ def _parse_corpus_entry_articles(
     verified = read_verified_corpus(root, entry_for_verify)
     cid = str(entry.get("id") or entry.get("law_id") or path.stem)
     if kind == "per_article_dir":
-        articles = parse_china_law_dir(cid, path, rel_root=root)
+        articles = parse_china_law_dir(cid, path, rel_root=root, verified_bytes=verified)
     elif kind in ("single_md", "enumerated_md"):
         parser_name = str(entry.get("parser") or "").strip()
         if parser_name in UNNUMBERED_PARSERS:
-            articles = UNNUMBERED_PARSERS[parser_name](cid, path, local_file)
+            articles = UNNUMBERED_PARSERS[parser_name](cid, path, local_file, source_bytes=verified[local_file])
         else:
             articles = parse_single_markdown(
                 cid,
@@ -1664,7 +1664,7 @@ def _parse_corpus_entry_articles(
                 enumerated=(kind == "enumerated_md"),
             )
     elif kind in UNNUMBERED_PARSERS:
-        articles = UNNUMBERED_PARSERS[kind](cid, path, local_file)
+        articles = UNNUMBERED_PARSERS[kind](cid, path, local_file, source_bytes=verified[local_file])
     else:
         raise ValueError(f"Unsupported corpus format {kind!r} for {local_file}")
     out: dict[str, str] = {}

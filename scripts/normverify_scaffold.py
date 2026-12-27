@@ -757,7 +757,9 @@ def _parse_corpus_manifest_entry(root: Path, entry: dict[str, Any]) -> list[Arti
     if fmt == "per_article_dir":
         return parse_china_law_dir(entry["id"], local_path, rel_root=root, verified_bytes=verified_bytes)
     if fmt in UNNUMBERED_PARSERS:
-        return UNNUMBERED_PARSERS[fmt](entry["id"], local_path, entry["local_file"])
+        return UNNUMBERED_PARSERS[fmt](
+            entry["id"], local_path, entry["local_file"], source_bytes=verified_bytes[entry["local_file"]],
+        )
     if fmt in ("single_md", "enumerated_md"):
         raw = verified_bytes[entry["local_file"]]
         return parse_single_markdown(
@@ -908,12 +910,24 @@ def _verify_national_sharded_source_json(
     law_id: str,
     edition: str | None,
     expected_mirror_sha256: str | None = None,
+    *,
+    meta: dict[str, Any] | None,
 ) -> tuple[str, str, list[Article]]:
     """Support Wave-2 `corpus/national/<law_id>/source.json` across `{'sources': [row]}`, `[row]`, and flat dict."""
     corpus_root = (root.resolve() / "corpus").resolve()
     manifest_resolved = manifest_path.resolve()
     if not manifest_resolved.is_relative_to(corpus_root) or not manifest_resolved.is_file():
         raise SourceResolutionError(f"Invalid national source manifest: {manifest_path}")
+    if meta and meta.get("is_unnumbered_body"):
+        from norm_verify_registrations import read_current_decision
+
+        if expected_mirror_sha256 is not None and expected_mirror_sha256 != meta["sha256"]:
+            raise SourceResolutionError(f"Decision snapshot mismatch for {law_id}")
+        try:
+            return read_current_decision(meta, manifest_resolved, root, edition=edition)
+        except ValueError as exc:
+            raise SourceResolutionError(str(exc)) from exc
+
     raw_meta = json.loads(manifest_resolved.read_text(encoding="utf-8"))
     rows = [
         r
@@ -1190,7 +1204,8 @@ def resolve_official_articles(
                 parsed = parsed_via_nvr
             else:
                 _, _, parsed = _verify_national_sharded_source_json(
-                    root, manifest_path, law_id, snap_ed, expected_mirror_sha256=matched_snapshot.get("sha256")
+                    root, manifest_path, law_id, snap_ed, expected_mirror_sha256=matched_snapshot.get("sha256"),
+                    meta=meta,
                 )
         articles_map = _articles_dict(parsed)
         is_current = bool(meta and matched_snapshot.get("sha256") == meta.get("sha256"))
@@ -1221,6 +1236,7 @@ def resolve_official_articles(
             law_id,
             target_edition,
             expected_mirror_sha256=meta["sha256"] if (meta and target_edition is None) else None,
+            meta=meta,
         )
         articles_map = _articles_dict(parsed)
         is_current = bool(meta and res_eff == meta.get("effective_date"))

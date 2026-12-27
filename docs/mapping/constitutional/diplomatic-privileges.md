@@ -8,11 +8,19 @@
 |---|---|---|
 | 第20条第1款 | `diplomatFamilyEligible_iff`、`diplomatFamilyEligible_negated_iff` | 外交代表的配偶或未成年子女须与其共同生活且非中国公民。第二款的永久居留限制不能移用于此。 |
 | 第20条第2款 | `eligible_iff`、`eligible_negated_iff` | 行政技术人员本人或与其共同生活的配偶、未成年子女。请求者须非中国公民且不在中国永久居留。 |
+| 第14条第2款第1项 | `successionException_iff`、`successionException_negated_iff`、`successionException_undetermined_iff` | 私人身份与遗产继承诉讼须同时成立。任一项已排除，第一项例外即不成立。其余缺证情形保留未定。 |
+| 第14条第2款 | `withSuccession_eq_self_iff`、`listed_withSuccession_iff`、`listed_withSuccession_negated_iff` | 分项核定与原合并值一致时，案件输入不变。适用第一项或第二项均足以构成列举例外，只有两项均能排除时才作否定判断。 |
 | 第25条第3项、第14条第2款 | `prohibited_iff`、`prohibited_negated_iff`、`listed_iff`、`listed_negated_iff` | 私人身份继承诉讼独立成项。另一项要求诉涉在中国境内为私人利益从事的公务范围外职业或商业活动。 |
 | 第15条第1、2款、第20条第2款 | `canInvoke_iff`、`canInvoke_negated_iff` | 仅公务行为可能援用。派遣国政府明示放弃、主动起诉后遭直接相关反诉均阻却援用。 |
 | 第14条第3款、第15条第3款 | `executionImmune_iff`、`executionImmune_negated_iff`、`execution_unresolved` | 列举诉讼中须人身、寓所均不受侵犯才触发执行例外。管辖放弃不含执行放弃。合资格者在非列举案件中，另行明示放弃未查明时结果未定。 |
 | 第20条第2款与第14、15条 | `private_unlisted_split` | 合资格者的非公务行为未落入列举诉讼且未另行明示放弃执行豁免时，不能援用管辖豁免，仍享有执行豁免。 |
 | 第14条第2、3款、第15条第3款、第20条第2款、第25条第3项 | `private_gain_split` | 对已确认的非公务行为，私人利益是否查明会影响列举例外及执行豁免的判断。 |
+
+### 私人租房纠纷和遗产继承诉讼有何区别？
+
+依[第14条第2款第1项](../../../corpus/national/cn_02_011/articles/第014条.md)，先分别查明参与本案的身份和诉讼标的。私人租房纠纷已排除遗产继承。遗产继承诉讼中，若已查明当事人并非以私人身份参与，也能排除第一项。若只有私人身份未查明，第一项仍待核实。第二项规定的职业或商业活动须另行判断。
+
+旧接口可继续接收已合并的判断。使用 `Suit.withSuccession` 时，分项判断会替换原合并值，其余事实保持不变。`exceptionFromFactsModel` 只判断两项列举例外。判断管辖抗辩和执行豁免时，仍须分别核对身份、行为性质、放弃表示和执行措施等条件。
 
 ### 私人利益尚未查明时，哪些结论可以确定？
 
