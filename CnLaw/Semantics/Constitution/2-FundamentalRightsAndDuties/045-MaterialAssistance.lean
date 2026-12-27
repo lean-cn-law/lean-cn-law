@@ -99,19 +99,19 @@ formalized_article article45
     | PUNCT "。"
   | S developAssistanceSystems source 45 "1"
     -- AI 层级原文：句子｜国家发展为公民享受这些权利所需要的社会保险、社会救济和医疗卫生事业。
-    | NOUN .nsubj condition  -- AI 层级原文：名词短语｜国家
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜国家
       | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as stateActor =>
           { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
-    | VERB model developmentRule := (developAssistanceSystems.development, developAssistanceSystems.supportedRight, developAssistanceSystems.systems)  -- AI 层级原文：动词短语｜发展为公民享受这些权利所需要的社会保险、社会救济和医疗卫生事业
+    | VERB as developmentRule  -- AI 层级原文：动词短语｜发展为公民享受这些权利所需要的社会保险、社会救济和医疗卫生事业
       | VERB "发展" =>
           model development : NKind := .duty =>
             { explanation := "国家发展三项保障事业，区别给付权的取得条件。" }
-      | NOUN  -- AI 层级原文：名词短语｜为公民享受这些权利所需要的社会保险、社会救济和医疗卫生事业
-        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜为公民享受这些权利所需要的
-          | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜为公民享受这些权利
-            | ADP "为", { explanation := "三项事业的共同目的。", value := .term developAssistanceSystems.enjoy }
-            | S  -- AI 层级原文：从句｜公民享受这些权利
-              | NOUN "公民" =>
+      | NOUN .obj  -- AI 层级原文：名词短语｜为公民享受这些权利所需要的社会保险、社会救济和医疗卫生事业
+        | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜为公民享受这些权利所需要的
+          | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜为公民享受这些权利
+            | ADP "为", { explanation := "三项事业的共同目的。" }
+            | S .advcl as enjoyFrame  -- AI 层级原文：从句｜公民享受这些权利
+              | NOUN "公民" .nsubj =>
                   use_term protectListedOwnership.citizenTerm =>
                     model recipient := protectListedOwnership.citizen =>
                       { explanation := "复用公民身份；不把劳动资格等同于国籍。" }
@@ -119,18 +119,18 @@ formalized_article article45
                 | VERB "享受" =>
                     model enjoy : ObjectId := ⟨"cn.constitution.art45.enjoy"⟩ =>
                       { explanation := "以公民能够享受权利为目标。" }
-                | NOUN  -- AI 层级原文：名词短语｜这些权利
-                  | DET "这些",
-                    { explanation := "回指前句权利。", value := .term developAssistanceSystems.supportedRight }
+                | NOUN .obj  -- AI 层级原文：名词短语｜这些权利
+                  | DET "这些" .det, { explanation := "回指前句权利。" }
                   | NOUN "权利" =>
                       model supportedRight := materialAssistance.assistance =>
                         { explanation := "承接首句物质帮助的权利。" }
-          | PART "所", { explanation := "连接需要与事业。", value := .term developAssistanceSystems.needed }
+          | PART "所", { explanation := "连接需要与事业。" }
           | VERB "需要" =>
               model needed : ObjectId := ⟨"cn.constitution.art45.needed"⟩ =>
                 { explanation := "三项事业共同服务于实现该项权利。" }
-          | PART "的", { explanation := "修饰全部三项事业。", value := .term developAssistanceSystems.needed }
-        | NOUN as systems  -- AI 层级原文：名词短语｜社会保险、社会救济和医疗卫生事业
+          | PART "的" .case, { explanation := "修饰全部三项事业。" }
+          , { description := "三项事业均受共同需要关系限定。", adjunctDistribution := .distributive }
+        | NOUN  -- AI 层级原文：名词短语｜社会保险、社会救济和医疗卫生事业
           | NOUN "社会保险" export_term socialInsuranceTerm =>
               model insurance : ObjectId := ⟨"cn.constitution.art45.insurance"⟩ =>
                 { explanation := "社会保险是一项独立事业，不能与社会救济相互替代。" }
@@ -138,22 +138,16 @@ formalized_article article45
           | NOUN "社会救济" .conj export_term socialReliefTerm =>
               model relief : ObjectId := ⟨"cn.constitution.art45.relief"⟩ =>
                 { explanation := "社会救济是另一项事业，不被社会保险吸收。" }
-          | CCONJ "和", { explanation := "并列第三项事业。", value := .term developAssistanceSystems.development }
+          | CCONJ "和", { explanation := "并列第三项事业。" }
           | NOUN .conj use_term promotePublicHealth.healthServicesTerm  -- AI 层级原文：名词短语｜医疗卫生事业
-            | NOUN  -- AI 层级原文：名词短语｜医疗卫生
-              | NOUN "医疗",
-                { explanation := "沿用第二十一条医疗方面。", value := .term promotePublicHealth.serviceCare }
-              | NOUN "卫生",
-                { explanation := "沿用第二十一条卫生方面。", value := .term promotePublicHealth.serviceHygiene }
+            | NOUN .compound  -- AI 层级原文：名词短语｜医疗卫生
+              | NOUN "医疗" =>
+                  model medicalCare := promotePublicHealth.serviceCare => { explanation := "沿用医疗方面。" }
+              | NOUN "卫生" .conj =>
+                  model medicalHygiene := promotePublicHealth.serviceHygiene => { explanation := "沿用卫生方面。" }
             | NOUN "事业" =>
                 model medical := promotePublicHealth.healthServices =>
                   { explanation := "医疗卫生事业整体承接第二十一条。" }
-      , { formalization := fun node =>
-          model systemsAt :=
-            (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus) developed =>
-              (fun (_, aid, targets) =>
-                Observation.eventActionsBy targets (event, stateActor) (developmentRule.activeStatus (scope, actor))
-                  (fun system => (system, system, needed, recipient, enjoy, aid)) none developed) developmentRule.effect) => node }
     | PUNCT "。"
   | S servicesForMilitaryFamilies source 45 "2"
     -- AI 层级原文：句子｜国家和社会保障残废军人的生活，抚恤烈士家属，优待军人家属。
@@ -286,17 +280,17 @@ private def sentences := article45.reviewProjection.sentences
 private def national := CnLawNational.N.Constitution.S001.i_105.rules ++
   CnLawNational.N.Constitution.S001.i_106.rules ++ CnLawNational.N.Constitution.S001.i_107.rules
 private def right := materialAssistance.model.expected.rightToAssistance
-private def systems := developAssistanceSystems.model.expected.developmentRule
+private def systems := developAssistanceSystems.developmentRule
 private def arrangements := disabilitySupport.model.expected.arrangementRule
 
 #guard sentences.length == 24
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.map (·.source.quotation)).eraseDups == national.map (·.quote)
 #guard national.map (·.kind) == right.effect.positions.map (·.modality.value) ++
-  [systems.effect.1, servicesForMilitaryFamilies.serviceDuty, arrangements.effect.1]
+  systems.modality?.toList ++ [servicesForMilitaryFamilies.serviceDuty, arrangements.effect.1]
 #guard right.effect.positions.any (fun position => position.contents.any (fun content =>
-  content.membersAt? .obj == some [systems.effect.2.1]))
-#guard systems.effect.2.2.eraseDups.length == 3
+  content.membersAt? .obj == developAssistanceSystems.enjoyFrame.membersAt? .obj))
+#guard (systems.membersAt? .obj).any (fun members => members.eraseDups.length == 3)
 #guard materialAssistance.oldAge.key == "cn.constitution.art45.oldAge"
 #guard servicesForMilitaryFamilies.martyrFamily.key == "cn.constitution.art45.martyrFamily"
 
@@ -399,12 +393,17 @@ private def possibilities : List FactStatus := [.negated, .established, .undeter
   claim reason .undetermined .established == .undetermined &&
   claim reason .established .undetermined == .undetermined)
 #guard claim materialAssistance.ability .established .established == .negated
-#guard systems.activeStatus (.established, fun who =>
-  if who == CnLaw.Semantics.Constitution.RetirementAndSupport.protectRetiredLife.society then .established else .undetermined) == .undetermined
-#guard systems.activeStatus (.established, fun who =>
-  .ofBool (who == CnLaw.Semantics.Constitution.GeneralPrinciple.stateNature.subject)) == .established
-#guard systems.activeStatus (.established, fun _ => .established) == .established
-#guard systems.activeStatus (.established, fun _ => .undetermined) == .undetermined
+private def systemsApplicability (scope : FactStatus) (actor : ObjectId → FactStatus) :=
+  (developAssistanceSystems.developmentRule.query.evaluate (⟨fun frame _ => scope.and
+    ((frame.subjectBinding?.bind (·.value)).map actor |>.getD .undetermined),
+    fun _ _ _ => .undetermined⟩ : PredicateQualificationCase)).toOption.map (fun rows =>
+      rows.flatMap fun row => row.2.map (·.applicability))
+#guard systemsApplicability .established (fun who =>
+  if who == CnLaw.Semantics.Constitution.RetirementAndSupport.protectRetiredLife.society then .established else .undetermined) == some [.undetermined,.undetermined,.undetermined]
+#guard systemsApplicability .established (fun who =>
+  .ofBool (who == CnLaw.Semantics.Constitution.GeneralPrinciple.stateNature.subject)) == some [.established,.established,.established]
+#guard systemsApplicability .established (fun _ => .established) == some [.established,.established,.established]
+#guard systemsApplicability .established (fun _ => .undetermined) == some [.undetermined,.undetermined,.undetermined]
 
 -- Independent test oracle: a directly attached possessor is the
 -- recipient of the supported property; otherwise the target is the recipient.
@@ -560,14 +559,32 @@ private def results45 (e who : ObjectId) (age sick unable : FactStatus) :
     receiptReport45 .undetermined .undetermined .undetermined
 
 open developAssistanceSystems (insurance relief)
-#guard systems.effect.2.2 == [insurance, relief, promotePublicHealth.healthServices]
-#guard developAssistanceSystems.systemsAt case45 .established (fun g => from45 (.inl g))
-  (fun e g system need who act aid =>
-    if e != case45 || from45 (.inl g) != .established || need != developAssistanceSystems.needed ||
-      who != citizen || act != developAssistanceSystems.enjoy || aid != materialAssistance.assistance then .undetermined
-    else if system == insurance then .established else if system == relief then .negated else .undetermined) ==
-  [(insurance,.established,.established),(relief,.established,.negated),
-    (promotePublicHealth.healthServices,.established,.undetermined)]
+#guard systems.membersAt? .obj == some [insurance, relief, promotePublicHealth.healthServices]
+#guard developAssistanceSystems.enjoyFrame.subjectBinding?.bind (·.value) == some citizen
+#guard developAssistanceSystems.enjoyFrame.predicate == some developAssistanceSystems.enjoy
+#guard developAssistanceSystems.enjoyFrame.membersAt? .obj == some [materialAssistance.assistance]
+-- Each of the three actual object members shares the very same needed
+-- qualification and nested purpose clause; case observations stay separate.
+#guard [case45,citizen45].all fun e =>
+  let reports := developAssistanceSystems.developmentRule.query.evaluate (⟨fun frame _ =>
+    (frame.subjectBinding?.bind (·.value)).map (fun g => from45 (.inl g)) |>.getD .undetermined,
+    fun frame subject q =>
+      let enjoy := developAssistanceSystems.enjoyFrame
+      if e != case45 || frame.modality? != some .duty || subject.value != some developAssistanceSystems.stateActor ||
+        q.predicate.predicate != some developAssistanceSystems.needed || q.role != .acl ||
+        !(q.predicate.arguments.any fun argument => argument.role == .advmod &&
+          enjoy.source.take argument.source.depth == argument.source && enjoy.source != argument.source) ||
+        enjoy.subjectBinding?.bind (·.value) != some citizen || enjoy.predicate != some developAssistanceSystems.enjoy ||
+        enjoy.membersAt? .obj != some [materialAssistance.assistance] then .undetermined
+      else if q.target.value == some insurance then .established
+      else if q.target.value == some relief then .negated else .undetermined⟩ : PredicateQualificationCase)
+  reports.toOption.any (fun rows =>
+    let flat := rows.flatMap (·.2)
+    (flat.map (·.qualification.predicate.source)).eraseDups.length == 1 &&
+    flat.map (fun q => (q.qualification.target.value,q.applicability,q.participants.map (·.status))) ==
+      [(some insurance,.established,[if e == case45 then .established else .undetermined]),
+       (some relief,.established,[if e == case45 then .negated else .undetermined]),
+       (some promotePublicHealth.healthServices,.established,[.undetermined])])
 
 open servicesForMilitaryFamilies (support disabledServiceMember livelihood bereavementSupport martyrFamily
   preferentialCare serviceFamily)

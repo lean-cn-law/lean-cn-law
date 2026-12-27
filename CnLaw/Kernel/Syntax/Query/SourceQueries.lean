@@ -944,6 +944,72 @@ def ClauseTree.predicateModality (tree : ClauseTree Component) (key : Lean.Name)
     (valid : (tree.predicateModalityFor? key).isSome = true) : CnLaw.NKind :=
   (tree.predicateModalityFor? key).get valid
 
+/-- The coordinated source predicate reader is independent of declaration
+names. Both named phrases and structural item locations use the same
+native coordination and per-member frame resolution. -/
+private def ClauseTree.predicateExtentFrames? (tree : ClauseTree Component)
+    (path : GornAddress) (coordinated : Bool) : Option (List SourcePredicateFrame) :=
+  let rec readAt (fuel : Nat) (extent : GornAddress) (requiresGroup : Bool) :
+      Option (List SourcePredicateFrame) := do
+    match fuel with
+    | 0 => none
+    | fuel + 1 =>
+      let some (part : ClauseTree Component) := tree.subtreeAt extent | none
+      let some (localPath, node) := (ClauseTree.predicateProjectionLayers part).getLast? | none
+      let group := extent * localPath
+      -- An explicit clause link supplies two actual clause occurrences.
+      -- Contrast is not itself a positive conjunct or a condition.
+      if let some (.contrast, some support, some focus) := node.value.cat.link then
+        guard (support != focus)
+        let some supporting := node.children[support]? | none
+        let some focal := node.children[focus]? | none
+        guard ([some .S, some (.lex .VERB)].contains supporting.value.cat.linguistic &&
+          [some .S, some (.lex .VERB)].contains focal.value.cat.linguistic)
+        guard (node.children.zipIdx.all fun (child, index) =>
+          index == support || index == focus ||
+            (child.children.isEmpty && child.value.cat.payloads.isEmpty && child.value.cat.fields.isEmpty &&
+              [some (.lex .CCONJ), some (.lex .PUNCT)].contains child.value.cat.linguistic))
+        let left ← readAt fuel (group * ⟨[support]⟩) false
+        let right ← readAt fuel (group * ⟨[focus]⟩) false
+        return if support < focus then left ++ right else right ++ left
+      let view ← (ClauseTree.layout node).tree? ((ClauseTree.components node).map (·.text))
+      match Tree.coordinationLayout? view with
+      | none =>
+        guard (!requiresGroup)
+        guard (!(node.children.any (fun child => child.value.cat.dependency == some .conj &&
+          [some (.lex .VERB), some (.lex .ADJ)].contains child.value.cat.linguistic)))
+        (tree.predicateFrameAt? extent).map (fun frame => [frame])
+      | some layout =>
+        guard (layout.shared.all fun (_, mode) => mode == .distributive)
+        let some members := layout.members.mapM (fun index =>
+          (node.children[index]?).map (index, ·)) | none
+        if members.all (fun (_, child) => child.children.isEmpty) then
+          -- A shared local argument is already read at the lexical group.
+          layout.members.mapM fun index =>
+            tree.predicateFrameWithHeadAt? extent (some (group * ⟨[index]⟩))
+        else do
+          guard (members.all (fun (_, child) => !child.children.isEmpty))
+          let frames ← layout.members.mapM fun index =>
+            readAt fuel (group * ⟨[index]⟩) false
+          -- The validated distributive layout supplies one actual shared
+          -- argument, never an independent copy of its source or meaning.
+          let shared ← layout.shared.filterMapM fun (index, _) => do
+            let some child := node.children[index]? | none
+            if let some role := child.value.cat.dependency then
+              if predicateArgumentRole role then
+                return some (← ClauseTree.argumentBinding? child role (group * ⟨[index]⟩))
+            pure none
+          frames.flatten.mapM fun frame => do
+            let args := (frame.arguments ++ shared).eraseDups
+            guard (((args.filter fun arg => decide arg.role.IsCore).map (·.role)).eraseDups.length ==
+              (args.filter fun arg => decide arg.role.IsCore).length)
+            return { frame with arguments := args }
+  readAt (tree.height + 1) path coordinated
+
+def ClauseTree.predicateFramesAt? (tree : ClauseTree Component) (path : GornAddress) :
+    Option (List SourcePredicateFrame) :=
+  tree.predicateExtentFrames? path true
+
 /-- Each actual nominal modality owns its own grammatical content.
 The governing frame already identifies its holder and source assertion.
 No author needs to enumerate roles or reconstruct a tuple of effects. -/
@@ -981,8 +1047,10 @@ private def ClauseTree.qualifyingPredications? (tree : ClauseTree Component)
         if let some (.predication _) := attachment.facet then
           unless attachment.appositionScope.isSome || alreadyContent.contains attachment.attachment do
             let governed ← attachment.governed
-            let actual ← tree.predicateFrameAt? attachment.attachment
-            qualifications := qualifications ++ [⟨governed, attachment.role, actual⟩]
+            let actual ← tree.predicateExtentFrames? attachment.attachment false
+            qualifications := qualifications ++ (actual.filter fun predicate =>
+              !alreadyContent.contains predicate.source).map fun predicate =>
+                ⟨governed, attachment.role, predicate⟩
   return qualifications
 
 private def ClauseTree.normativeQualifications? (tree : ClauseTree Component)
@@ -1018,7 +1086,8 @@ private def ClauseTree.ascribedPositions? (tree : ClauseTree Component) (frame :
       | _ => none)
     let paths ← ClauseTree.nominalMemberDependentsFrom? argumentNode argument member .acl
     guard (!paths.isEmpty)
-    let contents ← paths.mapM (tree.predicateFrameAt? ·)
+    let contents ← paths.mapM (fun path => tree.predicateExtentFrames? path false)
+    let contents := contents.flatten
     return (⟨modality, contents⟩ : SourceNormativePosition)
   return positions
 
@@ -1042,8 +1111,8 @@ def ClauseTree.normativeFrameFor? (tree : ClauseTree Component) (key : Lean.Name
     return ⟨frame, positions, qualifiers⟩
   let modality ← frame.modalityBinding?
   let contents ← (frame.arguments.filter (fun argument => [.xcomp, .ccomp].contains argument.role)).mapM
-    (fun argument => tree.predicateFrameAt? argument.source)
-  let contents := if contents.isEmpty then [frame] else contents
+    (fun argument => tree.predicateExtentFrames? argument.source false)
+  let contents := if contents.isEmpty then [frame] else contents.flatten
   let positions : List SourceNormativePosition := [⟨modality, contents⟩]
   let qualifiers ← tree.normativeQualifications? frame positions
   return ⟨frame, positions, qualifiers⟩
@@ -1155,13 +1224,15 @@ def ClauseTree.qualifiedNominalAt (tree : ClauseTree Component) (key : Lean.Name
   let frame := localFrame.rebase parentPath
   let predicates ← frame.predications.mapM fun edge => do
     guard (edge.governed.source == frame.headBinding.source)
-    let predicate ← tree.predicateFrameAt? edge.attachment
-    let action ← predicate.predicate
-    guard (predicate.arguments.all (fun arg => [.advmod, .amod, .nmod].contains arg.role))
-    let facets ← predicate.arguments.mapM fun argument => do
-      guard (!argument.bindings.isEmpty)
-      argument.bindings.mapM (·.value)
-    return action :: facets.flatten
+    let predicates ← tree.predicateExtentFrames? edge.attachment false
+    let facets ← predicates.mapM fun predicate => do
+      let action ← predicate.predicate
+      guard (predicate.arguments.all (fun arg => [.advmod, .amod, .nmod].contains arg.role))
+      let facets ← predicate.arguments.mapM fun argument => do
+        guard (!argument.bindings.isEmpty)
+        argument.bindings.mapM (·.value)
+      return action :: facets.flatten
+    return facets.flatten
   return (object, frame.qualifiers ++ predicates.flatten)
 
 /-- Use the common actual condition compiler for the qualified head and
@@ -1180,72 +1251,6 @@ positional input contract without rebuilding the syntax. -/
 instance [ObservedConditionInput Input] : ConditionEvidence QualifiedNominalEvidence Input where
   reader := (inferInstance : ConditionEvidence QualifiedNominalEvidence (ObjectId → FactStatus)).reader
   input _ _ observations := ObservedConditionInput.fromObservations observations
-
-/-- The coordinated source predicate reader is independent of declaration
-names. Both named phrases and structural item locations use the same
-native coordination and per-member frame resolution. -/
-private def ClauseTree.predicateExtentFrames? (tree : ClauseTree Component)
-    (path : GornAddress) (coordinated : Bool) : Option (List SourcePredicateFrame) :=
-  let rec readAt (fuel : Nat) (extent : GornAddress) (requiresGroup : Bool) :
-      Option (List SourcePredicateFrame) := do
-    match fuel with
-    | 0 => none
-    | fuel + 1 =>
-      let some (part : ClauseTree Component) := tree.subtreeAt extent | none
-      let some (localPath, node) := (ClauseTree.predicateProjectionLayers part).getLast? | none
-      let group := extent * localPath
-      -- An explicit clause link supplies two actual clause occurrences.
-      -- Contrast is not itself a positive conjunct or a condition.
-      if let some (.contrast, some support, some focus) := node.value.cat.link then
-        guard (support != focus)
-        let some supporting := node.children[support]? | none
-        let some focal := node.children[focus]? | none
-        guard ([some .S, some (.lex .VERB)].contains supporting.value.cat.linguistic &&
-          [some .S, some (.lex .VERB)].contains focal.value.cat.linguistic)
-        guard (node.children.zipIdx.all fun (child, index) =>
-          index == support || index == focus ||
-            (child.children.isEmpty && child.value.cat.payloads.isEmpty && child.value.cat.fields.isEmpty &&
-              [some (.lex .CCONJ), some (.lex .PUNCT)].contains child.value.cat.linguistic))
-        let left ← readAt fuel (group * ⟨[support]⟩) false
-        let right ← readAt fuel (group * ⟨[focus]⟩) false
-        return if support < focus then left ++ right else right ++ left
-      let view ← (ClauseTree.layout node).tree? ((ClauseTree.components node).map (·.text))
-      match Tree.coordinationLayout? view with
-      | none =>
-        guard (!requiresGroup)
-        guard (!(node.children.any (fun child => child.value.cat.dependency == some .conj &&
-          [some (.lex .VERB), some (.lex .ADJ)].contains child.value.cat.linguistic)))
-        (tree.predicateFrameAt? extent).map (fun frame => [frame])
-      | some layout =>
-        guard (layout.shared.all fun (_, mode) => mode == .distributive)
-        let some members := layout.members.mapM (fun index =>
-          (node.children[index]?).map (index, ·)) | none
-        if members.all (fun (_, child) => child.children.isEmpty) then
-          -- A shared local argument is already read at the lexical group.
-          layout.members.mapM fun index =>
-            tree.predicateFrameWithHeadAt? extent (some (group * ⟨[index]⟩))
-        else do
-          guard (members.all (fun (_, child) => !child.children.isEmpty))
-          let frames ← layout.members.mapM fun index =>
-            readAt fuel (group * ⟨[index]⟩) false
-          -- The validated distributive layout supplies one actual shared
-          -- argument, never an independent copy of its source or meaning.
-          let shared ← layout.shared.filterMapM fun (index, _) => do
-            let some child := node.children[index]? | none
-            if let some role := child.value.cat.dependency then
-              if predicateArgumentRole role then
-                return some (← ClauseTree.argumentBinding? child role (group * ⟨[index]⟩))
-            pure none
-          frames.flatten.mapM fun frame => do
-            let args := (frame.arguments ++ shared).eraseDups
-            guard (((args.filter fun arg => decide arg.role.IsCore).map (·.role)).eraseDups.length ==
-              (args.filter fun arg => decide arg.role.IsCore).length)
-            return { frame with arguments := args }
-  readAt (tree.height + 1) path coordinated
-
-def ClauseTree.predicateFramesAt? (tree : ClauseTree Component) (path : GornAddress) :
-    Option (List SourcePredicateFrame) :=
-  tree.predicateExtentFrames? path true
 
 /-- Resolve shared scope from the very same attachment graph, relative
 to the selected realization. An enclosing modifier never becomes an
@@ -1768,6 +1773,13 @@ structure PredicateParticipationCase where
   performed : SourcePredicateFrame → SourceBinding (Option ObjectId) →
     SourceBinding (Option ObjectId) → FactStatus
 
+/-- Observe each actual subject occurrence without turning a grammatical
+participant into a separate duty. Both nominal members and their predicative
+qualifications use this participant reader. -/
+private def participantReports (subjects : List (SourceBinding (Option ObjectId)))
+    (observe : SourceBinding (Option ObjectId) → FactStatus) : List NormativeMemberReport :=
+  subjects.map fun subject => ⟨subject, observe subject⟩
+
 structure PredicateParticipationReport where
   member : SourceBinding (Option ObjectId)
   applicability : FactStatus
@@ -1781,8 +1793,8 @@ private def PredicateParticipationCase.assess (facts : PredicateParticipationCas
     let some subjects := frame.subjectBindings? | throw .invalidScope
     let some members := frame.observeMembers? facts.selector (fun member =>
       ({ member, applicability := facts.applicable frame member,
-         participants := subjects.map fun subject =>
-           ⟨subject, facts.performed frame subject member⟩ } : PredicateParticipationReport)) | throw .invalidScope
+         participants := participantReports subjects (fun subject => facts.performed frame subject member) } :
+         PredicateParticipationReport)) | throw .invalidScope
     return (frame, members)
 
 instance : SourceQueryEvaluation (List SourcePredicateFrame) PredicateParticipationCase
@@ -1796,6 +1808,43 @@ instance : SourceQueryEvaluation SourcePredicateFrame PredicateParticipationCase
   localOccurrence := true
   evaluate query facts := do
     facts.assess [← query.validatedPredicateFrame]
+
+/-- A predicative qualification supplies a separately observable source
+occurrence. The caller supplies the factual interpretation of its link to the
+governing action, not an author-programmed list of purposes or predicates. -/
+structure PredicateQualificationCase where
+  applicable : SourcePredicateFrame → SourceNominalPredication → FactStatus
+  performed : SourcePredicateFrame → SourceBinding (Option ObjectId) →
+    SourceNominalPredication → FactStatus
+
+structure PredicateQualificationReport where
+  qualification : SourceNominalPredication
+  applicability : FactStatus
+  participants : List NormativeMemberReport
+  deriving BEq
+
+private def PredicateQualificationCase.assess (facts : PredicateQualificationCase)
+    (tree : ClauseTree Component) (frames : List SourcePredicateFrame) :
+    Except ConditionError (List (SourcePredicateFrame × List PredicateQualificationReport)) := do
+  frames.mapM fun frame => do
+    let some subjects := frame.subjectBindings? | throw .invalidScope
+    let some qualifications := tree.qualifyingPredications? frame [] | throw .invalidScope
+    return (frame, qualifications.map fun qualification =>
+      { qualification, applicability := facts.applicable frame qualification,
+        participants := participantReports subjects (fun subject => facts.performed frame subject qualification) })
+
+instance : SourceQueryEvaluation SourcePredicateFrame PredicateQualificationCase
+    (Except ConditionError (List (SourcePredicateFrame × List PredicateQualificationReport))) where
+  localOccurrence := true
+  evaluate query facts := do
+    facts.assess query.tree [← query.validatedPredicateFrame]
+
+instance : SourceQueryEvaluation (List SourcePredicateFrame) PredicateQualificationCase
+    (Except ConditionError (List (SourcePredicateFrame × List PredicateQualificationReport))) where
+  localOccurrence := true
+  evaluate query facts := do
+    facts.assess query.tree (← query.validatedPredicateFrames)
+
 
 /-- A case about authorization under a particular legal provision.
 The evidence providers receive the source action and actual member as well

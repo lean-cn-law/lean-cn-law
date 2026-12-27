@@ -361,3 +361,59 @@ private def assess : PredicateParticipationCase :=
     some [DirectSupportedPredicateGroup.administer.agency] &&
   frame.subjectBinding?.bind (·.value) == some DirectSupportedPredicateGroup.administer.agency
 end PredicateParticipation
+
+namespace PredicativeQualification
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel
+edition_family for registered "predicative-qualification" titled "Nested qualification evidence" where
+  enacted ("initial", 20260101)
+formalized_article fixture retained_from .enactedinitial where
+  | S services source 1 "1"
+    | NOUN .nsubj
+      | NOUN "Agency" => model agency : ObjectId := ⟨"fixture.agency"⟩ => { explanation := "First provider." }
+      | CCONJ "and"
+      | NOUN "Community" .conj => model community : ObjectId := ⟨"fixture.community"⟩ => { explanation := "Second provider." }
+    | VERB as development
+      | VERB "develop" => model duty : NKind := .duty => { explanation := "The genuine duty." }
+      | NOUN .obj
+        | NOUN "facilities" => model facilities : ObjectId := ⟨"fixture.facilities"⟩ => { explanation := "One actual object." }
+        | S .adjunction .acl
+          | NOUN "workers" .nsubj => model workers : ObjectId := ⟨"fixture.workers"⟩ => { explanation := "The embedded subject." }
+          | VERB as purposes
+            | VERB "rest" => model rest : ObjectId := ⟨"fixture.rest"⟩ => { explanation := "First purpose." }
+            | CCONJ "and"
+            | VERB "recover" .conj => model recover : ObjectId := ⟨"fixture.recover"⟩ => { explanation := "Second purpose." }
+
+private def observe : PredicateQualificationCase :=
+  ⟨fun _ q => if q.predicate.predicate == some services.rest then .negated else .established,
+   fun _ subject q =>
+     if q.target.value != some services.facilities || q.predicate.subjectBinding?.bind (·.value) != some services.workers
+       then .undetermined
+     else if subject.value == some services.agency && q.predicate.predicate == some services.rest then .established
+     else if subject.value == some services.community && q.predicate.predicate == some services.recover then .negated
+     else .undetermined⟩
+
+#guard (services.development.query.evaluate observe).toOption.any fun rows =>
+  rows.flatMap (fun row => row.2.map fun q => (q.qualification.predicate.predicate,q.applicability,
+    q.participants.map (fun p => (p.member.value,p.status)))) ==
+    [(some services.rest,.negated,[(some services.agency,.established),(some services.community,.undetermined)]),
+     (some services.recover,.established,[(some services.agency,.undetermined),(some services.community,.negated)])]
+#guard (services.development.query.evaluate observe).toOption.any fun rows =>
+  let qualifications := rows.flatMap (·.2)
+  (qualifications.map (·.qualification.target.source)).eraseDups.length == 1 &&
+  (qualifications.map (·.qualification.predicate.headSource)).eraseDups.length == 2
+
+#guard
+  let original := services.syntax
+  let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .acl then node.withDependency .obj else node
+  original.components.map (·.text) == changed.components.map (·.text) &&
+    (({ services.development.query with tree := changed }).evaluate observe).toOption.isNone
+
+-- A competing query value must not be accepted merely because it contains
+-- the same lexical source text and actual outer subject.
+#guard
+  let source := services.development.query
+  let corrupt := { source.value with arguments := [] }
+  (({ source with value := corrupt }).evaluate observe).toOption.isNone
+end PredicativeQualification

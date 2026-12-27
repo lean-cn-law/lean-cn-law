@@ -41,67 +41,57 @@ formalized_article article43
         | NOUN "权利" => model kind : NKind := .right => { explanation := "确认劳动者休息的权利，不意味着已行使权利。" }
     | PUNCT "。"
   | S supportRest source 43 "2"  -- AI 层级原文：句子｜国家发展劳动者休息和休养的设施，规定职工的工作时间和休假制度。
-    | NOUN .nsubj condition  -- AI 层级原文：名词短语｜国家
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜国家
       | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
           { explanation := "两项制度措施的主体，未指定某一执行机关。" }
     | VERB  -- AI 层级原文：动词短语｜发展劳动者休息和休养的设施，规定职工的工作时间和休假制度
-      | VERB model developFacilities := (supportRest.development, supportRest.beneficiary, supportRest.facilities, supportRest.purposes)  -- AI 层级原文：动词短语｜发展劳动者休息和休养的设施
+      | VERB as developFacilities  -- AI 层级原文：动词短语｜发展劳动者休息和休养的设施
         | VERB "发展" => model development : NKind := .duty => { explanation := "对两种用途的设施承担发展职责。" }
-        | NOUN  -- AI 层级原文：名词短语｜劳动者休息和休养的设施
-          | S .adjunction  -- AI 层级原文：从句·修饰｜劳动者休息和休养的
-            | NOUN "劳动者" =>
+        | NOUN .obj  -- AI 层级原文：名词短语｜劳动者休息和休养的设施
+          | S .adjunction .acl  -- AI 层级原文：从句·修饰｜劳动者休息和休养的
+            | NOUN "劳动者" .nsubj =>
                 model beneficiary := rightToRest.worker =>
                   { explanation := "设施服务于劳动者；不以职工身份作额外条件。" }
             | VERB as purposes  -- AI 层级原文：动词短语｜休息和休养
               | VERB "休息" =>
                   use_term rightToRest.restTerm as resting =>
                     { explanation := "设施供休息使用，复用第一款概念。" }
-              | CCONJ "和", { explanation := "两项活动共享劳动者与设施。", value := .term supportRest.purposes }
-              | VERB "休养" =>
+              | CCONJ "和", { explanation := "两项活动共享劳动者与设施。" }
+              | VERB "休养" .conj =>
                   model recuperation : ObjectId := ⟨"cn.constitution.art43.recuperation"⟩ =>
                     { explanation := "与休息并列的设施用途，不据此确定医疗待遇。" }
-            | PART "的", { explanation := "设施供劳动者休息和休养。", value := .term supportRest.facilities }
+            | PART "的" .case, { explanation := "设施供劳动者休息和休养。" }
           | NOUN "设施" =>
               model facilities : ObjectId := ⟨"cn.constitution.art43.facilities"⟩ =>
                 { explanation := "同一中心语承载休息和休养两项用途，不必是两座不同设施。" }
-        , { formalization := fun node =>
-              model facilitiesAt :=
-                (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus) developed =>
-                  (fun (_, workers, site, uses) =>
-                    Observation.eventActionsBy uses (event, state) (developFacilities.activeStatus (scope, actor))
-                      (fun purpose => (purpose, workers, site, purpose)) none developed) developFacilities.effect) => node }
       | PUNCT "，"
-      | VERB .conj model regulateTimeAndLeave := (supportRest.regulation, supportRest.employee, supportRest.subjects.map Prod.snd)  -- AI 层级原文：动词短语｜规定职工的工作时间和休假制度
+      | VERB .conj as regulateTimeAndLeave  -- AI 层级原文：动词短语｜规定职工的工作时间和休假制度
         | VERB "规定" =>
             model regulation : NKind := .duty =>
               { explanation := "国家需规定工时和休假制度，不能用发展设施替代。" }
-        | NOUN  -- AI 层级原文：名词短语｜职工的工作时间和休假制度
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜职工的
+        | NOUN .obj  -- AI 层级原文：名词短语｜职工的工作时间和休假制度
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜职工的
             | NOUN "职工" =>
                 model employee := democraticManagement.workers =>
                   { explanation := "本句制度所指职工，复用第十六条的职工概念，不缩限第一款休息权。" }
-            | PART "的", { explanation := "职工限定后列两项。", value := .term supportRest.employee }
-          | NOUN as subjects  -- AI 层级原文：名词短语｜工作时间和休假制度
+            | PART "的" .case, { explanation := "职工限定后列两项。" }
+            , { description := "共享所属限定分别作用两项制度。", adjunctDistribution := .distributive }
+          | NOUN  -- AI 层级原文：名词短语｜工作时间和休假制度
             | NOUN export_term workingTimeTerm  -- AI 层级原文：名词短语｜工作时间
-              | VERB "工作" =>
+              | VERB "工作" .compound =>
                   model work : ObjectId := ⟨"cn.constitution.art43.work"⟩ =>
                     { explanation := "限定制度中的时间为工作时间，不是休假时段。" }
               | NOUN "时间" =>
                   model workingTime : ObjectId := ⟨"cn.constitution.art43.workingTime"⟩ =>
                     { explanation := "应规定工作时间，不由本条填入数值。" }
-            | CCONJ "和", { explanation := "并列工作时间、休假制度。", value := .term supportRest.subjects }
+            | CCONJ "和", { explanation := "并列工作时间、休假制度。" }
             | NOUN .conj export_term leaveSystemTerm  -- AI 层级原文：名词短语｜休假制度
-              | VERB "休假" =>
+              | VERB "休假" .compound =>
                   model leave : ObjectId := ⟨"cn.constitution.art43.leave"⟩ =>
                     { explanation := "独立制度事项，不等于所有休息方式。" }
               | NOUN "制度" =>
                   model leaveSystem : ObjectId := ⟨"cn.constitution.art43.leaveSystem"⟩ =>
                     { explanation := "应规定休假制度，不由本条判断具体假种和天数。" }
-        , { formalization := fun node =>
-              model rulesAt :=
-                (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus) regulated =>
-                  Observation.eventActionsBy subjects (event, state) (regulateTimeAndLeave.activeStatus (scope, actor))
-                    (fun (activity, target) => (target, regulateTimeAndLeave.effect.2.1, activity, target)) none regulated) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.RestAndLeave
@@ -123,11 +113,11 @@ private def sentences := article43.reviewProjection.sentences
 #guard (sentences.filter (·.source.provision.paragraph == "2")).length == 6
 
 private def entitlement := rightToRest.entitlement
-private def facilities := supportRest.model.expected.developFacilities
-private def regulation := supportRest.model.expected.regulateTimeAndLeave
+private def facilities := supportRest.developFacilities
+private def regulation := supportRest.regulateTimeAndLeave
 
-#guard national.map (·.kind) == entitlement.effect.positions.map (·.modality.value) ++ [facilities.effect.1]
-#guard facilities.effect.1 == regulation.effect.1
+#guard national.map (·.kind) == entitlement.effect.positions.map (·.modality.value) ++ facilities.modality?.toList
+#guard facilities.modality? == some .duty && regulation.modality? == some .duty
 #guard entitlement.effect.positions.map (fun position => position.contents.map (·.predicate)) == [[some rightToRest.rest]]
 -- The actual grammatical carrier, nominal modality and content have
 -- separate source positions. The typed assertion is independent of the
@@ -140,31 +130,33 @@ private def regulation := supportRest.model.expected.regulateTimeAndLeave
       contents.length == 1 && contents.all (fun path =>
         (rightToRest.syntax.predicateFrameAt? path).any (fun content =>
           content.predicate == some rightToRest.rest)))))
-#guard facilities.effect.2.1 == rightToRest.worker
-#guard regulation.effect.2.1 == supportRest.employee
+#guard facilities.subjectBinding?.bind (·.value) == some supportRest.state
+#guard regulation.subjectBinding?.bind (·.value) == some supportRest.state
+#guard facilities.qualifiedObject?.map (·.head) == some supportRest.facilities
+#guard (supportRest.syntax.predicateFramesFor? ``supportRest.purposes).any fun rows =>
+  rows.map (·.predicate) == [some rightToRest.rest, some supportRest.recuperation] &&
+  rows.all (fun frame => frame.subjectBinding?.bind (·.value) == some rightToRest.worker)
 #guard rightToRest.worker != supportRest.employee
-#guard facilities.effect.2.2.2 == [rightToRest.rest, supportRest.recuperation]
-#guard regulation.effect.2.2 == [supportRest.workingTime, supportRest.leaveSystem]
-#guard regulation.effect.2.2.eraseDups.length == 2
+#guard (regulation.argumentAt? .obj).any fun arg =>
+  arg.nominalFrames.map (·.head) == [supportRest.workingTime, supportRest.leaveSystem] &&
+  arg.nominalFrames.map (·.qualifiers) == [[supportRest.work, supportRest.employee], [supportRest.leave, supportRest.employee]]
 
 #guard entitlement.activeStatus (.established, .established) == .established
 #guard entitlement.activeStatus (.established, .undetermined) == .undetermined
 #guard entitlement.activeStatus (.established, .negated) == .negated
-#guard facilities.activeStatus (.established, fun id =>
-  if id == supportRest.state then .established else .negated) == .established
-#guard facilities.activeStatus (.established, fun _ => .undetermined) == .undetermined
-#guard regulation.activeStatus (.established, fun id =>
-  if id == supportRest.state then .established else .negated) == .established
-#guard regulation.activeStatus (.established, fun _ => .negated) == .negated
 
--- One subject supplies both duties, but proof of performance is separate.
-#guard (supportRest.syntax.compileCondition (Facts := Unit) fun name =>
-    if name == `state then some (fun _ => .undetermined) else none).toOption.any fun plan =>
-  plan.inputs == [`state] && plan.evaluate () == .undetermined
+-- One subject supplies both duties, but applicability and observations of
+-- the individual source occurrences are separate.
 #guard [FactStatus.established, .negated, .undetermined].all fun status =>
   let actor := fun id => if id == supportRest.state then status else FactStatus.established
-  facilities.activeStatus (.established, actor) == status &&
-    regulation.activeStatus (.established, actor) == status
+  let applicability := fun frame : SourcePredicateFrame =>
+    (frame.subjectBinding?.bind (·.value)).map actor |>.getD .undetermined
+  let qualification := supportRest.developFacilities.query.evaluate
+    (⟨fun frame _ => applicability frame, fun _ _ _ => .undetermined⟩ : PredicateQualificationCase)
+  let members := supportRest.regulateTimeAndLeave.query.evaluate
+    (⟨.dependency .obj, fun frame _ => applicability frame, fun _ _ _ => .undetermined⟩ : PredicateParticipationCase)
+  qualification.toOption.any (fun rows => rows.flatMap (fun row => row.2.map (·.applicability)) == [status,status]) &&
+  members.toOption.any (fun rows => rows.flatMap (fun row => row.2.map (·.applicability)) == [status,status])
 #guard (supportRest.syntax.fieldOccurrence? ``supportRest.developFacilities).any fun (i, group) =>
   (supportRest.syntax.fieldOccurrence? ``supportRest.regulateTimeAndLeave).any fun (j, other) =>
     i != j && group.value.cat.dependency.isNone && other.value.cat.dependency == some .conj
@@ -223,16 +215,40 @@ private def actor43 (g : ObjectId) : FactStatus :=
 
 -- 同一事件中，两项用途与两项制度的履行证据分别读，不能用其中一项补另一项。
 #guard states43.all fun scope => states43.all fun first => states43.all fun second =>
-  let sites := supportRest.facilitiesAt event43 scope actor43 fun e g who site use =>
-    if e != event43 || actor43 g != .established || who != rightToRest.worker ||
-      site != ⟨"cn.constitution.art43.facilities"⟩ then .undetermined
-    else if use == ⟨"cn.constitution.art43.rest"⟩ then first
-    else if use == ⟨"cn.constitution.art43.recuperation"⟩ then second else .undetermined
-  let rules := supportRest.rulesAt event43 scope actor43 fun e g who act target =>
-    if e != event43 || actor43 g != .established || who != StateEnterprise.democraticManagement.workers then .undetermined
-    else if act == ⟨"cn.constitution.art43.work"⟩ && target == ⟨"cn.constitution.art43.workingTime"⟩ then first
-    else if act == ⟨"cn.constitution.art43.leave"⟩ && target == ⟨"cn.constitution.art43.leaveSystem"⟩ then second
-    else .undetermined
-  sites == [(rightToRest.rest, scope, first), (supportRest.recuperation, scope, second)] &&
-    rules == [(supportRest.workingTime, scope, first), (supportRest.leaveSystem, scope, second)]
+  [event43,person43].all fun e =>
+  let firstExpected := if e == event43 then first else .undetermined
+  let secondExpected := if e == event43 then second else .undetermined
+  let sites := supportRest.developFacilities.query.evaluate (⟨fun _ _ => scope,
+    fun frame subject q =>
+      if e != event43 || frame.modality? != some .duty || subject.value != some supportRest.state ||
+          q.role != .acl || q.target.value != some supportRest.facilities ||
+          q.predicate.subjectBinding?.bind (·.value) != some rightToRest.worker then .undetermined
+      else if q.predicate.predicate == some rightToRest.rest then first
+      else if q.predicate.predicate == some supportRest.recuperation then second else .undetermined⟩ : PredicateQualificationCase)
+  let rules := supportRest.regulateTimeAndLeave.query.evaluate (⟨.dependency .obj, fun _ _ => scope,
+    fun frame subject member =>
+      if e != event43 || frame.modality? != some .duty || subject.value != some supportRest.state then .undetermined
+      else match frame.argumentAt? .obj with
+        | none => .undetermined
+        | some arg =>
+          match arg.nominalFrames.filter (fun n => n.headBinding.source == member.source && some n.head == member.value) with
+          | [n] => if n.head == supportRest.workingTime && n.qualifiers == [supportRest.work, supportRest.employee] then first
+                   else if n.head == supportRest.leaveSystem && n.qualifiers == [supportRest.leave, supportRest.employee] then second
+                   else .undetermined
+          | _ => .undetermined⟩ : PredicateParticipationCase)
+  sites.toOption.any (fun rows => rows.flatMap (fun row => row.2.map fun q =>
+    (q.qualification.predicate.predicate, q.applicability, q.participants.map (·.status))) ==
+      [(some rightToRest.rest,scope,[firstExpected]),(some supportRest.recuperation,scope,[secondExpected])]) &&
+  rules.toOption.any (fun rows => rows.flatMap (fun row => row.2.map fun q =>
+    (q.member.value,q.applicability,q.participants.map (·.status))) ==
+      [(some supportRest.workingTime,scope,[firstExpected]),(some supportRest.leaveSystem,scope,[secondExpected])])
+-- A same-text wrong attachment is not a valid substitute for the source.
+#guard
+  let original := supportRest.syntax
+  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .acl then node.withDependency .obj else node
+  original.components.map (·.text) == changed.components.map (·.text) &&
+    (({ supportRest.developFacilities.query with tree := changed }).evaluate
+      (⟨fun _ _ => .established,fun _ _ _ => .established⟩ : PredicateQualificationCase)).toOption.isNone
 CNLAW-END-TESTS -/
