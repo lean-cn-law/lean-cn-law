@@ -3747,6 +3747,31 @@ def _is_cleared_duplicate_comment(body: str) -> bool:
     return "当前没有检测到" in body or "暂未能确认" in body
 
 
+def _bot_duplicate_markers(comments: Sequence[Any]) -> list[dict[str, Any]]:
+    markers: list[dict[str, Any]] = []
+    for comment in comments:
+        if not isinstance(comment, dict):
+            continue
+        login = str((comment.get("user") or {}).get("login") or "")
+        if login.endswith("[bot]") and str(comment.get("body") or "").startswith(DUPLICATE_COMMENT_MARKER):
+            markers.append(comment)
+    return markers
+
+
+def _delete_extra_duplicate_comments(
+    repo: str,
+    number: int,
+    extras: Sequence[dict[str, Any]],
+    token: str,
+) -> None:
+    for comment in extras:
+        cid = comment.get("id")
+        if not isinstance(cid, int):
+            continue
+        _gh_request("DELETE", f"{API_BASE}/repos/{repo}/issues/comments/{cid}", token)
+        print(f"Deleted duplicate duplicate-work comment {cid} on #{number}")
+
+
 def sync_duplicate_comment(
     repo: str,
     number: int,
@@ -3763,16 +3788,8 @@ def sync_duplicate_comment(
     is_sweep_complete = complete if sweep_complete is None else sweep_complete
     trunc_set = {int(n) for n in truncated_prs if type(n) is int and n > 0}
     url = f"{API_BASE}/repos/{repo}/issues/{number}/comments?per_page=100"
-    comments = _gh_paginate(url, token)
-    existing: dict[str, Any] | None = None
-    for comment in comments:
-        if not isinstance(comment, dict):
-            continue
-        login = str((comment.get("user") or {}).get("login") or "")
-        body = str(comment.get("body") or "")
-        if login.endswith("[bot]") and body.startswith(DUPLICATE_COMMENT_MARKER):
-            existing = comment
-            break
+    markers = _bot_duplicate_markers(_gh_paginate(url, token))
+    existing: dict[str, Any] | None = markers[0] if markers else None
     if not matches and existing is None:
         return "unchanged"
     body = render_duplicate_comment(
@@ -3801,6 +3818,8 @@ def sync_duplicate_comment(
     if existing is not None:
         comment_id = existing.get("id")
         if str(existing.get("body") or "") == body or not isinstance(comment_id, int):
+            if not dry_run and isinstance(comment_id, int) and len(markers) > 1:
+                _delete_extra_duplicate_comments(repo, number, markers[1:], token)
             return "unchanged"
     if source_pr is not None and not dry_run:
         # Manual and event jobs can overlap. Recheck after both the sweep and
@@ -3814,6 +3833,20 @@ def sync_duplicate_comment(
         if dry_run:
             print(f"[dry-run] Would post duplicate-work warning on #{number}")
             return "dry-run"
+        # Another writer (e.g. a per-PR event run in a different concurrency group)
+        # may have posted the marker after our first listing; reuse it instead of POST.
+        recheck_markers = _bot_duplicate_markers(_gh_paginate(url, token))
+        if recheck_markers and isinstance(recheck_markers[0].get("id"), int):
+            canonical = recheck_markers[0]
+            if str(canonical.get("body") or "") != body:
+                _gh_request(
+                    "PATCH", f"{API_BASE}/repos/{repo}/issues/comments/{canonical['id']}", token, {"body": body}
+                )
+                _delete_extra_duplicate_comments(repo, number, recheck_markers[1:], token)
+                print(f"Updated concurrent duplicate-work comment on #{number}")
+                return "updated"
+            _delete_extra_duplicate_comments(repo, number, recheck_markers[1:], token)
+            return "unchanged"
         _gh_request(
             "POST", f"{API_BASE}/repos/{repo}/issues/{number}/comments", token, {"body": body}
         )
@@ -3826,6 +3859,9 @@ def sync_duplicate_comment(
     _gh_request(
         "PATCH", f"{API_BASE}/repos/{repo}/issues/comments/{comment_id}", token, {"body": body}
     )
+    # Remove extras only after the canonical marker comment is up to date, so a failed
+    # PATCH never leaves the PR without a warning comment.
+    _delete_extra_duplicate_comments(repo, number, markers[1:], token)
     print(f"Updated duplicate-work comment on #{number}")
     return "updated"
 
