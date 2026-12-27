@@ -1,4 +1,6 @@
 from pathlib import Path, PurePosixPath
+from types import SimpleNamespace
+from unittest.mock import patch
 import unittest
 import tempfile
 
@@ -78,3 +80,73 @@ class EmbeddedArticleTests(unittest.TestCase):
         body = "-- an empty suite\n/- outer\n/- inner -/\n-/\n"
         with self.assertRaisesRegex(ValueError, "empty"):
             extract_embedded_tests(f"{START}\n{body}{END}\n")
+
+
+class EmbeddedArticlePrerequisiteTests(unittest.TestCase):
+    def setUp(self):
+        from scripts.verification import verify
+        self.verify = verify
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        self.articles = ["Law/001-First.lean", "Law/002-Second.lean"]
+        self.sources = []
+        for index, article in enumerate(self.articles):
+            path = self.root / SEMANTICS_TEST_ROOT / article
+            path.parent.mkdir(parents=True, exist_ok=True)
+            source = f"import Init\n{START}\nimport CnLaw.Shared\n#guard {index} == {index}\n{END}\n"
+            path.write_text(source, encoding="utf-8")
+            self.sources.append(extract_embedded_tests(source))
+        for rel in ["CnLaw/Shared.lean", "CnLaw/Extra.lean", "CnLaw/Other.lean"]:
+            path = self.root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.touch()
+        for attr, value in (("ROOT", self.root), ("os", SimpleNamespace(name="posix")),
+                            ("lean_cmd", lambda inner: [inner])):
+            patcher = patch.object(verify, attr, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def prerequisites(self, *names):
+        return "\n".join(str(self.root / ("CnLaw/" + name + ".lean")) for name in names)
+
+    def test_native_scans_then_one_deduplicated_build_then_exact_separate_stdin(self):
+        with patch.object(self.verify, "run_cmd") as run:
+            run.side_effect = [self.prerequisites("Shared", "Extra", "Shared"),
+                               self.prerequisites("Shared", "Other"), "", "", ""]
+            self.verify.run_embedded_articles(iter(self.articles))
+        self.assertEqual([(call.args[0], call.kwargs) for call in run.call_args_list], [
+            (["lake env lean --src-deps --stdin"], dict(input_text=self.sources[0], display_output=False)),
+            (["lake env lean --src-deps --stdin"], dict(input_text=self.sources[1], display_output=False)),
+            (["lake build CnLaw.Shared CnLaw.Extra CnLaw.Other"], {}),
+            (["lake env lean --stdin"], dict(input_text=self.sources[0])),
+            (["lake env lean --stdin"], dict(input_text=self.sources[1])),
+        ])
+
+    def test_missing_or_failed_native_scan_stops_before_build_or_tests(self):
+        for result, message in (("/external/Init.lean", "No repository imports"),
+                                (self.prerequisites("Missing"), "Missing repository import"),
+                                (RuntimeError("native scan failed"), "native scan failed")):
+            with self.subTest(result=result), patch.object(self.verify, "run_cmd") as run:
+                run.side_effect = [self.prerequisites("Shared"), result]
+                with self.assertRaisesRegex(RuntimeError, message):
+                    self.verify.run_embedded_articles(self.articles)
+                self.assertEqual(run.call_count, 2)
+                self.assertTrue(all(call.args[0] == ["lake env lean --src-deps --stdin"]
+                                    for call in run.call_args_list))
+
+    def test_single_entrypoint_and_no_tests_after_failed_shared_build(self):
+        with patch.object(self.verify, "run_cmd") as run:
+            self.verify.run_embedded_articles([])
+            run.assert_not_called()
+            run.side_effect = [self.prerequisites("Shared"), "", ""]
+            self.verify.run_embedded_article(self.articles[0])
+            self.assertEqual(run.call_count, 3)
+            self.assertEqual(run.call_args_list[-1].kwargs, dict(input_text=self.sources[0]))
+            run.reset_mock()
+            run.side_effect = [self.prerequisites("Shared"), self.prerequisites("Other"),
+                               RuntimeError("shared build failed")]
+            with self.assertRaisesRegex(RuntimeError, "shared build failed"):
+                self.verify.run_embedded_articles(self.articles)
+            self.assertEqual(run.call_count, 3)
+            self.assertEqual(run.call_args_list[-1].args[0], ["lake build CnLaw.Shared CnLaw.Other"])

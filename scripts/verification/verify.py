@@ -16,7 +16,7 @@ Runs:
 from __future__ import annotations
 
 import argparse
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 import contextlib
 import json
@@ -85,19 +85,41 @@ def lean_cmd(inner: str) -> list[str]:
     return ["bash", "-lc", f'export PATH="$HOME/.elan/bin:$PATH"; {inner}']
 
 
-def run_embedded_article(article: str) -> None:
-    embedded = ROOT / SEMANTICS_TEST_ROOT / article
-    source = read_embedded_article_tests(embedded)
-    dependencies = run_cmd(lean_cmd("lake env lean --src-deps --stdin"),
-                           input_text=source, display_output=False)
+def run_embedded_articles(articles: Iterable[str]) -> None:
+    """Build the union of actual suite imports once, then check each suite separately.
+
+    The same extracted stdin goes to Lean's native dependency scanner and the
+    eventual test invocation. Spool it instead of retaining every suite in memory.
+    A failed or empty dependency scan aborts before any test is run.
+    """
     lean_root = (pathlib.PurePosixPath("/mnt/" + ROOT.drive[0].lower() + ROOT.as_posix()[2:])
                  if os.name == "nt" else None)
-    prerequisites = project_modules_from_sources(ROOT, dependencies, lean_root=lean_root)
-    if not prerequisites:
-        raise RuntimeError(f"No repository imports found in {embedded.relative_to(ROOT)}")
-    run_cmd(lean_cmd("lake build " + " ".join(prerequisites)))
-    print(f"Embedded article tests: {embedded.relative_to(ROOT)}", flush=True)
-    run_cmd(lean_cmd("lake env lean --stdin"), input_text=source)
+    prerequisites: dict[str, None] = {}
+    with tempfile.TemporaryDirectory(prefix="cnlaw-embedded-tests-") as directory:
+        staged: list[tuple[pathlib.Path, pathlib.Path]] = []
+        for index, article in enumerate(articles):
+            embedded = ROOT / SEMANTICS_TEST_ROOT / article
+            source = read_embedded_article_tests(embedded)
+            dependencies = run_cmd(lean_cmd("lake env lean --src-deps --stdin"),
+                                   input_text=source, display_output=False)
+            targets = project_modules_from_sources(ROOT, dependencies, lean_root=lean_root)
+            if not targets:
+                raise RuntimeError(f"No repository imports found in {embedded.relative_to(ROOT)}")
+            for target in targets:
+                if not (ROOT / source_path_for_module(target)).is_file():
+                    raise RuntimeError(f"Missing repository import {target} in {embedded.relative_to(ROOT)}")
+                prerequisites[target] = None
+            payload = pathlib.Path(directory) / f"{index}.lean"
+            payload.write_bytes(source.encode("utf-8"))
+            staged.append((embedded.relative_to(ROOT), payload))
+        _build_batched_targets(list(prerequisites))
+        for embedded, payload in staged:
+            print(f"Embedded article tests: {embedded}", flush=True)
+            run_cmd(lean_cmd("lake env lean --stdin"), input_text=payload.read_bytes().decode("utf-8"))
+
+
+def run_embedded_article(article: str) -> None:
+    run_embedded_articles([article])
 
 
 POSIX_ARG_STRLEN_BUDGET = 98304  # Safe byte budget below Linux MAX_ARG_STRLEN (131072).
@@ -745,8 +767,8 @@ def main(argv: list[str] | None = None) -> int:
     modules = project_lean_modules()
     build_project_modules(modules)
     run_cmd(lean_cmd("lake build CnLawNormVerify.SyntaxStructure"))
-    for article in discover_embedded_articles(ROOT):
-        run_embedded_article(article.relative_to(ROOT / SEMANTICS_TEST_ROOT).as_posix())
+    run_embedded_articles(article.relative_to(ROOT / SEMANTICS_TEST_ROOT).as_posix()
+                          for article in discover_embedded_articles(ROOT))
     run_cmd([sys.executable, "scripts/verification/run_registered_audits.py"])
     run_cmd([sys.executable, "scripts/verification/run_registered_audits.py", "--tag", "source-concordance"])
     run_cmd(lean_cmd("lake build CnLaw.Kernel.Interpretation.Authority.CitedSelection "
