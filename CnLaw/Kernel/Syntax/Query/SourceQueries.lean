@@ -346,7 +346,7 @@ def SourcePredicateFrame.quantifierAt? (frame : SourcePredicateFrame) (role : UD
   (frame.quantifierBindingAt? role).map (·.value)
 
 /-- The explicit legal modality can be realized by the head or by its
-actual auxiliary. A syntactic auxiliary without a modality payload does
+actual auxiliary or copula. A grammatical marker without a modality payload does
 not create one; simultaneous typed sources stay ambiguous. -/
 def SourcePredicateFrame.modalityBinding? (frame : SourcePredicateFrame) :
     Option (SourceBinding CnLaw.NKind) := do
@@ -354,7 +354,7 @@ def SourcePredicateFrame.modalityBinding? (frame : SourcePredicateFrame) :
     | SourceAtomicMeaning.modality value => some value
     | _ => none
   let candidates := (frame.headBinding.bind (·.projectMeaning? project)).toList ++
-    frame.meaningBindingsAt .aux project
+    frame.meaningBindingsAt .aux project ++ frame.meaningBindingsAt .cop project
   let [binding] := candidates | none
   return binding
 
@@ -655,7 +655,8 @@ private def ClauseTree.predicateFrameWithHeadAt? (tree : ClauseTree Component) (
   let sentence := origin.value.cat.linguistic == some .S
   guard (sentence || [some (.lex .VERB), some (.lex .ADJ), some (.lex .ADP)].contains origin.value.cat.linguistic)
   let copulas := origin.children.filter (·.value.cat.dependency == some .cop)
-  guard (copulas.length ≤ 1)
+  guard (copulas.length ≤ 1 && copulas.all (fun child =>
+    [some (.lex .AUX), some (.lex .VERB)].contains child.value.cat.linguistic))
   let copular := sentence && !copulas.isEmpty
   let layers := if copular then [(path, origin)] else
     ((ClauseTree.predicateProjectionLayers origin).map fun (localPath, layer) => (path * localPath, layer))
@@ -744,7 +745,7 @@ private def ClauseTree.predicateFrameWithHeadAt? (tree : ClauseTree Component) (
   for (layerPath, layer) in layers do
     for (child, index) in layer.children.zipIdx do
       if let some role := child.value.cat.dependency then
-        if predicateArgumentRole role then
+        if predicateArgumentRole role || (copular && role == .cop) then
           let argument ← ClauseTree.argumentBinding? child role (layerPath * ⟨[index]⟩)
           if decide role.IsCore then guard (!(arguments.any (·.role == role)))
           arguments := arguments ++ [argument]

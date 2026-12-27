@@ -51,7 +51,8 @@ def residualBasesFor
   authority.openRows.filterMap fun (_, basis, context) => do
     let bound := context.values.filterMap fun node => node.binding.bind (·.identity)
     guard ([highest.rank, highest.power, highest.category, authority.exercise].all bound.contains &&
-      highest.holds (.organization authority.actor))
+      highest.frame.modality? == some .definition &&
+      highest.frame.subjectBinding?.bind (·.referent) == some (.organization authority.actor))
     ResidualPowerBasis.ofObjectId basis
 
 @[legal_auxiliary "The actual decision qualifier remains attached to its own source frame"]

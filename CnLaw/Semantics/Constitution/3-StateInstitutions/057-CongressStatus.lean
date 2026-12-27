@@ -14,38 +14,32 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature powerOrgans)
 formalized_article article57
   retained_from .enacted1982
   where
-  | S highest source 57 "1"  -- AI 层级原文：句子｜中华人民共和国全国人民代表大会是最高国家权力机关。
-    | PROPN  -- AI 层级原文：专名短语｜中华人民共和国全国人民代表大会
-      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+  | S highest source 57 "1" model frame  -- AI 层级原文：句子｜中华人民共和国全国人民代表大会是最高国家权力机关。
+    | PROPN .nsubj  -- AI 层级原文：专名短语｜中华人民共和国全国人民代表大会
+      | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "全国人大法定全称中的国名。" }
       | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm =>
           model congress := powerOrgans.npc =>
           { explanation := "第二条列明的全国人民代表大会。" }
-    | VERB  -- AI 层级原文：动词短语｜是最高国家权力机关
-      | VERB "是" => model classification : NKind := .definition => { explanation := "界定机关地位，不授予具体权限。" }
-      | NOUN  -- AI 层级原文：名词短语｜最高国家权力机关
-        | ADJ "最高" .amod =>
-            model rank : ObjectId := ⟨"cn.constitution.art57.highest"⟩ =>
-              { explanation := "限定国家权力机关的地位。" }
-        | NOUN  -- AI 层级原文：名词短语｜国家权力机关
-          | NOUN "国家权力" =>
-              use_term powerOrgans.statePowerTerm =>
-                model power := powerOrgans.statePower =>
-                  { explanation := "第二条的国家权力，限定机关类别。" }
-          | NOUN "机关" =>
-              model category := powerOrgans.organKind =>
-                { explanation := "承接第二条行使国家权力的机关。" }
-      , { formalization := fun node =>
-          model status :
-            (PropertyAttribution CnLaw.Objects.ObjectRef (NKind × ObjectId × ObjectId × ObjectId)) :=
-            ⟨highest.congress, highest.classification, highest.rank, highest.power, highest.category⟩ =>
-          model holds := (fun (actor : CnLaw.Objects.ObjectRef) => actor == status.subject) => node }
+    | AUX "是" .cop => model classification : NKind := .definition => { explanation := "界定机关地位，不授予具体权限。" }
+    | NOUN  -- AI 层级原文：名词短语｜最高国家权力机关
+      | ADJ "最高" .amod =>
+          model rank : ObjectId := ⟨"cn.constitution.art57.highest"⟩ =>
+            { explanation := "限定国家权力机关的地位。" }
+      | NOUN  -- AI 层级原文：名词短语｜国家权力机关
+        | NOUN "国家权力" .nmod =>
+            use_term powerOrgans.statePowerTerm =>
+              model power := powerOrgans.statePower =>
+                { explanation := "第二条的国家权力，限定机关类别。" }
+        | NOUN "机关" =>
+            model category := powerOrgans.organKind =>
+              { explanation := "承接第二条行使国家权力的机关。" }
     | PUNCT "。"
-  | S standing source 57 "1"  -- AI 层级原文：句子｜它的常设机关是全国人民代表大会常务委员会。
-    | NOUN  -- AI 层级原文：名词短语｜它的常设机关
-      | PRON .adjunction  -- AI 层级原文：PRON·修饰｜它的
-        | PRON "它" => model principal := highest.status.subject => { explanation := "回指上句全国人大。" }
-        | PART "的", { explanation := "限定常设机关所属的机关。", value := .term standing.principal }
+  | S standing source 57 "1" model frame  -- AI 层级原文：句子｜它的常设机关是全国人民代表大会常务委员会。
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜它的常设机关
+      | PRON .adjunction .nmod  -- AI 层级原文：PRON·修饰｜它的
+        | PRON "它" => model principal := highest.congress => { explanation := "回指上句全国人大。" }
+        | PART "的" .case, { explanation := "限定常设机关所属的机关。" }
       | NOUN  -- AI 层级原文：名词短语｜常设机关
         | ADJ "常设" .amod =>
             model permanent : ObjectId := ⟨"cn.constitution.art57.standing"⟩ =>
@@ -53,19 +47,13 @@ formalized_article article57
         | NOUN "机关" =>
             model organ : ObjectId := ⟨"cn.constitution.art57.organ"⟩ =>
               { explanation := "所指是常设机关，不沿用上句最高地位。" }
-    | VERB  -- AI 层级原文：动词短语｜是全国人民代表大会常务委员会
-      | VERB "是" => model identification : NKind := .definition => { explanation := "明定常设机关的身份。" }
-      | PROPN "全国人民代表大会常务委员会" export_term npcscTerm =>
+    | AUX "是" .cop => model identification : NKind := .definition => { explanation := "明定常设机关的身份。" }
+    | PROPN export_term npcscTerm
+      | PROPN "全国人民代表大会常务委员会" =>
           model committeeInstitution : ObjectId := (CnLaw.Organization.named ⟨"cn-npcsc"⟩) =>
             { explanation := "沿用已有全国人大常委会标识。" }
       , { formalization := fun node =>
-          model committee : CnLaw.Objects.ObjectRef := (.object standing.committeeInstitution) =>
-          model relation :
-            (PropertyAttribution CnLaw.Objects.ObjectRef (NKind × ObjectId × ObjectId × CnLaw.Objects.ObjectRef)) :=
-            ⟨standing.committee, standing.identification, standing.permanent, standing.organ,
-              standing.principal⟩ =>
-          model standingOf := (fun (body owner : CnLaw.Objects.ObjectRef) =>
-            body == relation.subject && owner == relation.property.2.2.2) => node }
+          model committee : CnLaw.Objects.ObjectRef := (.object standing.committeeInstitution) => node }
     | PUNCT "。"
 end CnLaw.Semantics.Constitution.CongressStatus
 
@@ -73,10 +61,11 @@ end CnLaw.Semantics.Constitution.CongressStatus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 import CnLawNational.N.Constitution.S001.Part001
-open CnLaw CnLaw.Organization CnLaw.Semantics.Constitution CnLaw.Semantics.OrganizationAuthority
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.Organization CnLaw.LegalModel CnLaw.Semantics.Constitution CnLaw.Semantics.OrganizationAuthority
 open CnLaw.Semantics.Constitution.CongressStatus
 #guard standing.committeeInstitution.key == "cn-npcsc"
 #guard standing.committee == .object standing.committeeInstitution
+example : standing.npcscTerm.exportedModel.value = standing.committee := rfl
 
 private def rows57 := article57.reviewProjection.sentences
 #guard rows57.length == 12
@@ -85,50 +74,64 @@ private def rows57 := article57.reviewProjection.sentences
   let src := row.source.provision
   let same := rows57.filter (·.source.provision.edition == src.edition)
   src.paragraph == "1" && same.length == 2
--- “它”回指前一句确定的机关。核对谓语整体的定位和同一版次的指称。
-#guard highest.statusRef.firstToken == some 2 && highest.statusRef.tokenCount == 4 &&
-  highest.statusRef.span == some (15, 24)
-#guard
-  let uses := rows57.filter (·.source.quotation == "它的常设机关是全国人民代表大会常务委员会。")
-  uses.length == 6 && uses.all fun row =>
-    (highest.statusRef.resolve? row.source).any fun use =>
-      use.target.provision.edition == row.source.provision.edition &&
-      use.target.quotation == "中华人民共和国全国人民代表大会是最高国家权力机关。" &&
-      use.value.subject == standing.principal && use.value.subject == .object npcOrgId
--- Keep the property unchanged and substitute only the subject of the supplied record.
-#guard
-  let m := highest.model.expected
-  let altered := { m with status := { m.status with subject := standing.committee } }
-  let select := highest.statusRef.field.select
-  (select m).subject == .object npcOrgId && (select altered).subject == .object npcscOrgId
+-- The two native predications and the pronoun resolve in each selected edition.
+private def highestFrameValid (f : SourcePredicateFrame) : Bool :=
+  f.subjectBinding?.bind (·.referent) == some highest.congress &&
+  f.predicate == some highest.category &&
+  f.modality? == some .definition &&
+  f.nominalHead.any (fun head =>
+    [highest.rank, highest.power].all (fun value => head.attachments.any (fun edge =>
+      edge.governedSource == head.headSource &&
+      match edge.facet with | some (.bound b) => b.value == some value | _ => false)))
 
-#guard highest.holds (.object npcOrgId) && !(highest.holds (.object npcscOrgId))
-#guard standing.standingOf (.object npcscOrgId) (.object npcOrgId) &&
-  !(standing.standingOf (.object npcOrgId) (.object npcscOrgId)) &&
-  !(standing.standingOf (.object npcscOrgId) (.object npcscOrgId))
+private def standingFrameValid (f : SourcePredicateFrame) : Bool :=
+  f.headBinding.bind (·.referent) == some standing.committee &&
+  f.modality? == some .definition &&
+  (f.argumentAt? .nsubj).any (fun arg => arg.nominalStructure.any (fun head =>
+    head.headBinding.bind (·.value) == some standing.organ &&
+    head.attachments.any (fun edge => edge.role == .amod &&
+      match edge.facet with | some (.bound b) => b.value == some standing.permanent | _ => false) &&
+    head.attachments.any (fun edge => edge.role == .nmod &&
+      match edge.facet with | some (.bound b) => b.referent == some standing.principal | _ => false)))
+
+#guard highestFrameValid highest.frame && standingFrameValid standing.frame
+#guard [Edition.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018].all fun edition =>
+  (highest.frame.queryAt edition).any (fun q =>
+    (q.evaluate SourceNodeCase.selected).toOption.any fun r => highestFrameValid r.model.expected) &&
+  (standing.frame.queryAt edition).any (fun q =>
+    (q.evaluate SourceNodeCase.selected).toOption.any fun r => standingFrameValid r.model.expected) &&
+  (standing.principal.queryAt edition).any fun pronoun =>
+    (highest.congress.queryAt edition).any fun antecedent =>
+      pronoun.value == antecedent.value && pronoun.referencesExactly antecedent &&
+      (standing.committee.queryAt edition).any fun other =>
+        !pronoun.referencesExactly other &&
+        !(pronoun.withReference other).referencesExactly antecedent
+#guard
+  let tree := standing.syntax
+  let changed : ClauseTree ReviewTypeBinding := tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .nmod then node.withDependency .obj else node
+  changed.components.map (·.text) == tree.components.map (·.text) &&
+    !(changed.predicateFrameFor? ``standing.frame).any standingFrameValid
 #guard CnLawNational.N.Constitution.S001.i_125.rules.all fun r =>
-  match highest.status.subject, standing.relation.subject, standing.relation.property.2.2.2 with
-  | .object h, .object s, .object p =>
+  match highest.frame.subjectBinding?.bind (·.referent), standing.frame.headBinding.bind (·.referent),
+      standing.principal with
+  | some (.object h), some (.object s), .object p =>
     statePowerRelationProjection.decode r.what == some [.highest h,.standingOf s p]
   | _,_,_ => false
 #guard rows57.all fun row =>
   let parts := row.tree.subtrees.map fun n => n.children.map (String.join ∘ CnLaw.Syntax.Tree.tokens)
   if row.source.quotation.startsWith "中华人民共和国" then
-    parts.contains ["中华人民共和国全国人民代表大会","是最高国家权力机关","。"] &&
+    parts.contains ["中华人民共和国全国人民代表大会","是","最高国家权力机关","。"] &&
     parts.contains ["最高","国家权力机关"] && parts.contains ["国家权力","机关"]
   else
-    parts.contains ["它的常设机关","是全国人民代表大会常务委员会","。"] &&
+    parts.contains ["它的常设机关","是","全国人民代表大会常务委员会","。"] &&
     parts.contains ["它的","常设机关"] && parts.contains ["它","的"] &&
     parts.contains ["常设","机关"]
 
-#guard highest.model.expected.status.property ==
-  (.definition, ⟨"cn.constitution.art57.highest"⟩, GeneralPrinciple.powerOrgans.statePower,
-    GeneralPrinciple.powerOrgans.organKind)
-#guard standing.model.expected.relation.property ==
-  (.definition, ⟨"cn.constitution.art57.standing"⟩, ⟨"cn.constitution.art57.organ"⟩,
-    GeneralPrinciple.powerOrgans.npc)
 #guard highest.country == GeneralPrinciple.stateNature.subject
-#guard !highest.holds .unidentified && !standing.standingOf .unidentified GeneralPrinciple.powerOrgans.npc
+#guard highest.congress == .object npcOrgId && standing.principal == .object npcOrgId &&
+  standing.committee == .object npcscOrgId && standing.principal != standing.committee
 #guard statePowerRelations.expected == [.highest npcOrgId,.standingOf npcscOrgId npcOrgId]
 #guard statePowerRelationProjection.decode "是最高国家权力机关；它的常设机关是全国人民代表大会" == none
 example : highestOrganOfStatePower npcOrgId := rfl

@@ -44,7 +44,7 @@ formalized_article article85
           | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜最高国家权力机关的
             | ADJ "最高" .amod => model rank := highest.rank => { explanation := "引用第五十七条的最高地位。" }
             | NOUN "国家权力机关" =>
-                model principal := highest.status.subject =>
+                model principal := highest.congress =>
                   { explanation := "第五十七条认定的全国人大。" }
             | PART "的" .case, { explanation := "限定执行关系的相对机关。" }
           | NOUN "执行机关" =>

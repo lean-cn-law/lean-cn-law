@@ -342,3 +342,36 @@ private def valid (f : SourcePredicateFrame) : Bool :=
   changed.components.map (·.text) == tree.components.map (·.text) &&
     !(changed.predicateFrameFor? ``roles.frame).any valid
 end PronominalArguments
+
+namespace TypedCopulaFixture
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel
+edition_family for registered "typed-copula" titled "Typed copula" where
+  enacted ("initial", 20260101)
+  amended ("later", 20270101)
+formalized_article fixture retained_from .enactedinitial where
+  | S status source 1 "1" model frame
+    | NOUN "council" .nsubj => model actor : ObjectRef := (.category ⟨"fixture.classes"⟩ ⟨"fixture.council"⟩) => { explanation := "Actual subject." }
+    | AUX "is" .cop => model classification : NKind := .definition => { explanation := "The actual legal effect." }
+    | NOUN
+      | ADJ "highest" .amod => model rank : ObjectId := ⟨"fixture.rank"⟩ => { explanation := "Actual qualification." }
+      | NOUN "body" => model body : ObjectId := ⟨"fixture.body"⟩ => { explanation := "Actual predicate." }
+  | S neutral source 2 "1" model frame
+    | NOUN "actor" .nsubj => model actor : ObjectId := ⟨"fixture.otherActor"⟩ => { explanation := "Actual subject." }
+    | AUX "is" .cop, { explanation := "Grammar alone is not modality." }
+    | NOUN "body" => model body : ObjectId := ⟨"fixture.otherBody"⟩ => { explanation := "Actual predicate." }
+#guard [Edition.enactedinitial, .amendedlater].all fun e =>
+  (status.frame.queryAt e).any fun query =>
+    (query.evaluate SourceNodeCase.selected).toOption.any fun r =>
+      let f := r.model.expected
+      f.predicate == some status.body && f.subjectBinding?.bind (·.referent) == some status.actor &&
+      (f.modalityBinding?).any (fun b => b.value == .definition &&
+        b.source == ⟨[1]⟩ && b.dependency == some .cop && b.declaration == ``status.classification)
+#guard neutral.frame.modality?.isNone
+#guard
+  let tree := status.syntax
+  let changed : ClauseTree ReviewTypeBinding := tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``status.classification then node.withDependency .obj else node
+  changed.components.map (·.text) == tree.components.map (·.text) &&
+    (changed.predicateFrameFor? ``status.frame).all (fun f => f.modality?.isNone)
+end TypedCopulaFixture
