@@ -605,6 +605,11 @@ private def ClauseTree.predicateProjectionLayers (origin : ClauseTree Component)
             i == index || (sibling.value.cat.dependency.any predicateArgumentRole) ||
               (sibling.children.isEmpty && sibling.value.cat.payloads.isEmpty && sibling.value.cat.fields.isEmpty &&
                 ([some (.lex .PART), some (.lex .PUNCT)].contains sibling.value.cat.linguistic ||
+                  -- The connective belongs to this actual conjunct; it is
+                  -- not an independent predicate or a lexical qualification.
+                  (label.cat.dependency == some .conj &&
+                    sibling.value.cat.linguistic == some (.lex .CCONJ) &&
+                    sibling.value.cat.dependency == some .cc) ||
                   -- An explicitly marked grammatical support verb carries
                   -- the independently interpreted content projection, not
                   -- another action. A bound lexical verb is never transparent.

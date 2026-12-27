@@ -1313,6 +1313,7 @@ collection of role frames, even for a nominal predicate and a verb
 predicate in the same group. Pure lexical collections retain their own
 meaning; only actual clause or verbal-argument projections select frames. -/
 def predicateCoordinationShape (children : Array (TSyntax `articleIndentedLine)) : Bool :=
+  if localPredicateGroupShape children then true else
   let substantive := children.filter (fun child => !coordinationSeparator child)
   let modifiers := substantive.takeWhile (fun child => child.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
     child.raw[2].getArgs.any (fun mark => mark[1].getId == `adjunction))

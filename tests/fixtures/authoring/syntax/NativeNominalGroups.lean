@@ -225,3 +225,76 @@ private def changeControl (tree : ClauseTree ReviewTypeBinding) (changeRole : Bo
   ({ measures.actions.query with tree := changed }.evaluate assess).toOption.isNone &&
   (changed.predicateFramesFor? ``measures.actions).all (·.all (·.subjectBinding?.isNone))
 end ControlledPredicateGroup
+
+namespace DirectSupportedPredicateGroup
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel
+edition_family for registered "direct-supported-group" titled "Shared predicate arguments" where
+  enacted ("initial", 20260101)
+formalized_article fixture retained_from .enactedinitial where
+  | S administer source 1 "1"
+    | NOUN "Agency" .nsubj => model agency : ObjectId := ⟨"fixture.agency"⟩ => { explanation := "Actual subject." }
+    | VERB as actions
+      | ADP .adjunction .obl
+        | ADP "over" => model targetRole : ArgumentStructure.ThetaRole := .theme => { explanation := "Target role." }
+        | NOUN "entities" .obl => model entities : ObjectId := ⟨"fixture.entities"⟩ => { explanation := "Actual target." }
+      | ADP .adjunction .obl
+        | ADP "under" => model basisRole : CnLaw.NormativeBasis := .sourceRequired => { explanation := "Legal source required." }
+        | NOUN "law" .obl => model law : ObjectId := ⟨"fixture.law"⟩ => { explanation := "Actual legal basis." }
+      | VERB "perform" .compound, { explanation := "Grammatical support, not another action." }
+      | VERB
+        | VERB "inspect" => model inspect : ObjectId := ⟨"fixture.inspect"⟩ => { explanation := "First action." }
+        | CCONJ "and"
+        | VERB "regulate" .conj => model regulate : ObjectId := ⟨"fixture.regulate"⟩ => { explanation := "Second action." }
+
+  | S distinctBranches source 2 "1"
+    | NOUN "Agency" .nsubj => model agency : ObjectId := ⟨"fixture.agency"⟩ => { explanation := "Actual subject." }
+    | VERB
+      | VERB
+        | VERB "publish" => model publish : ObjectId := ⟨"fixture.publish"⟩ => { explanation := "Independent act." }
+        | NOUN "notices" .obj => model notices : ObjectId := ⟨"fixture.notices"⟩ => { explanation := "Only first branch." }
+      | VERB .conj as actions
+        | CCONJ "and" .cc, { explanation := "Actual conjunct marker." }
+        | ADP .adjunction .obl
+          | ADP "over" => model targetRole : ArgumentStructure.ThetaRole := .theme => { explanation := "Target role." }
+          | NOUN "entities" .obl => model entities : ObjectId := ⟨"fixture.entities"⟩ => { explanation := "Actual target." }
+        | VERB "perform" .compound, { explanation := "Grammatical support." }
+        | VERB
+          | VERB "inspect" => model inspect : ObjectId := ⟨"fixture.inspect"⟩ => { explanation := "First action." }
+          | CCONJ "and"
+          | VERB "regulate" .conj => model regulate : ObjectId := ⟨"fixture.regulate"⟩ => { explanation := "Second action." }
+
+#guard distinctBranches.actions.map (·.predicate) == [some distinctBranches.inspect, some distinctBranches.regulate]
+#guard distinctBranches.actions.all fun frame =>
+  frame.subjectBinding?.bind (·.value) == some distinctBranches.agency &&
+  (frame.membersFor? (.thematic .theme)).map (·.map (·.value)) == some [some distinctBranches.entities] &&
+  (frame.membersAt? .obj).isNone
+
+#guard
+  let original := distinctBranches.syntax
+  let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .cc && label.terminal?.any (fun (_, word) => word.text == "and")
+    then node.withDependency .obj else node
+  original.components.map (·.text) == changed.components.map (·.text) &&
+    (changed.predicateFramesFor? ``distinctBranches.actions).isNone
+
+#guard administer.actions.map (·.predicate) == [some administer.inspect, some administer.regulate]
+#guard administer.actions.all fun frame =>
+  frame.subjectBinding?.bind (·.value) == some administer.agency &&
+  (frame.membersFor? (.thematic .theme)).map (·.map (·.value)) == some [some administer.entities] &&
+  frame.legalBasisBinding?.map (·.value) == some administer.law &&
+  (frame.membersAt? .obl).isNone
+#guard (administer.actions.query.evaluate
+  (⟨administer.agency, .thematic .theme,
+    fun frame _ => if frame.legalBasisBinding?.map (·.value) == some administer.law then .established else .undetermined,
+    some .established⟩ : PredicateMemberCase)).toOption.any fun rows =>
+      rows.length == 2 && rows.all (fun (_, members) => members.map (·.status) == [.established])
+
+#guard
+  let original := administer.syntax
+  let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.terminal?.any (fun (_, word) => word.text == "perform") then node.withDependency .obj else node
+  original.components.map (·.text) == changed.components.map (·.text) &&
+    (changed.predicateFramesFor? ``administer.actions).isNone
+end DirectSupportedPredicateGroup

@@ -492,16 +492,14 @@ formalized_article article11
 
   | S administerIndividualAndPrivate source 11 "2" retained_from .amended1999 through .amended1999
     -- AI 层级原文：句子｜国家对个体经济、私营经济实行引导、监督和管理。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "这是该版句中的义务主体，并未指出具体执法机关。" }
-    | VERB  -- AI 层级原文：动词短语｜对个体经济、私营经济实行引导、监督和管理
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对个体经济、私营经济
-        | ADP "对" =>
-            model twoRegulatoryTargets := FactStatus.or =>
-              { explanation := "两个列明对象各自核对，任一类别满足即可。" }
-        | NOUN  -- AI 层级原文：名词短语｜个体经济、私营经济
+    | VERB as regulation  -- AI 层级原文：动词短语｜对个体经济、私营经济实行引导、监督和管理
+      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜对个体经济、私营经济
+        | ADP "对" => model targetRole : ArgumentStructure.ThetaRole := .theme => { explanation := "两个实际监管对象。" }
+        | NOUN .obl  -- AI 层级原文：名词短语｜个体经济、私营经济
           | NOUN use_term individualSupplement.individualEconomyTerm  -- AI 层级原文：名词短语｜个体经济
-            | ADJ "个体" =>
+            | ADJ "个体" .amod =>
                 model individualCharacter := individualSupplement.individualCharacter =>
                   { explanation := "取本句列举的两类经济之一，不扩大到其余类别。" }
             | NOUN "经济" =>
@@ -509,16 +507,14 @@ formalized_article article11
                   { explanation := "取本句列举的两类经济之一，不扩大到其余类别。" }
           | PUNCT "、"
           | NOUN .conj use_term permitPrivateEconomy.privateEconomyTerm  -- AI 层级原文：名词短语｜私营经济
-            | ADJ "私营" =>
+            | ADJ "私营" .amod =>
                 model privateCharacter := permitPrivateEconomy.privateCharacter =>
                   { explanation := "取本句列举的两类经济之一，不扩大到其余类别。" }
             | NOUN "经济" =>
                 model privateObject := permitPrivateEconomy.privateHead =>
                   { explanation := "取本句列举的两类经济之一，不扩大到其余类别。" }
-      | VERB "实行" =>
-          model implementation : ObjectId := ⟨"cn.constitution.art11.newRegulatoryImplementation"⟩ =>
-            { explanation := "支配后列三个行为，和其中的管理不是同一项。" }
-      | VERB as regulatoryActions  -- AI 层级原文：动词短语｜引导、监督和管理
+      | VERB "实行" .compound, { explanation := "语法支撑词，不另造独立监管行为。" }
+      | VERB  -- AI 层级原文：动词短语｜引导、监督和管理
         | VERB "引导" =>
             model guide := protectAndAdministerPrivate.guide =>
               { explanation := "是本版监管并列中的独立行为。" }
@@ -530,41 +526,15 @@ formalized_article article11
         | VERB "管理" .conj =>
             model manage := protectAndAdministerPrivate.manage =>
               { explanation := "是本版监管并列中的独立行为。" }
-      , { description := "三项行为共用两个所列对象；不把 2004 年才采用的对象表述带回这一版。",
-          formalization := fun node =>
-            model administration :
-              (FactStatus × FactStatus × FactStatus → FactStatus) :=
-              (fun (inScope, individual, privateEconomy) =>
-                inScope.and (administerIndividualAndPrivate.twoRegulatoryTargets individual privateEconomy)) =>
-            model regulation :=
-              (fun inScope actor classify applies =>
-                Observation.forMembers
-                  (administerIndividualAndPrivate.administration
-                    (Observation.partyScope inScope administerIndividualAndPrivate.state actor,
-                     Observation.read (administerIndividualAndPrivate.individualObject,
-                       administerIndividualAndPrivate.individualCharacter) classify,
-                     Observation.read (administerIndividualAndPrivate.privateObject,
-                       administerIndividualAndPrivate.privateCharacter) classify))
-                  administerIndividualAndPrivate.regulatoryActions
-                  (fun action => (action, (administerIndividualAndPrivate.implementation, action)))
-                  applies) => node }
     | PUNCT "。"
 
-  | S promoteAndSupervise source 11 "2"
+  | S promoteAndSupervise source 11 "2" retained_from .amended2004
     -- AI 层级原文：句子｜国家鼓励、支持和引导非公有制经济的发展，并对非公有制经济依法实行监督和管理。
-      ({ conclusion := "国家促进非公有制经济发展，依法监督和管理非公有制经济。",
-         scopeNote := "同一主体，两支分别取证。依法只限定监督和管理，不能用引导代替管理。",
-         value := some (fun (inScope : FactStatus) (who : ObjectId) (nonPublic : ObjectId → FactStatus)
-             (promotes : ObjectId → ObjectId → FactStatus)
-             (byLaw : ObjectId → ObjectId → ObjectId → FactStatus) =>
-           concurrent (fun force => promotion force nonPublic promotes)
-             (fun force => regulation force nonPublic byLaw)
-             (if who == state then inScope else .negated)) })
-      retained_from .amended2004
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+    -- 同一主体，两支分别取证；依法只限定监管。
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "国家是两支的主体；本句不指定具体机关。" }
-    | VERB  -- AI 层级原文：动词短语｜鼓励、支持和引导非公有制经济的发展，并对非公有制经济依法实行监督和管理
-      | VERB model promotion := Observation.dutiesFor
+    | VERB model policyModality : NKind := .duty  -- AI 层级原文：动词短语｜鼓励、支持和引导非公有制经济的发展，并对非公有制经济依法实行监督和管理
+      | VERB as promotion
         -- AI 层级原文：动词短语｜鼓励、支持和引导非公有制经济的发展
         | VERB  -- AI 层级原文：动词短语｜鼓励、支持和引导
           | VERB "鼓励" =>
@@ -578,53 +548,39 @@ formalized_article article11
           | VERB "引导" .conj =>
               model guide : ObjectId := ⟨"cn.constitution.art11.guide"⟩ =>
                   { explanation := "此处是促进发展，不是依法监管。" }
-        | NOUN model goal := (developmentOf promotionEconomy development)  -- AI 层级原文：名词短语｜非公有制经济的发展
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜非公有制经济的
+        | NOUN .obj  -- AI 层级原文：名词短语｜非公有制经济的发展
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜非公有制经济的
             | NOUN use_term marketComponent.nonPublicEconomyTerm  -- AI 层级原文：名词短语｜非公有制经济
-              | ADJ "非公有制" =>
+              | ADJ "非公有制" .amod =>
                   model promotionCharacter := marketComponent.nonPublicCharacter =>
                     { explanation := "限定经济类别，不由动作是否具有法律依据反推。" }
               | NOUN "经济" =>
                   model promotionEconomy := marketComponent.nonPublicEconomy =>
                     { explanation := "本分支的经济对象，与另一分支分别由树定位。" }
-            | PART "的" =>
-                model developmentOf : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
-                  PropertyAttribution.mk =>
-                    { explanation := "限定发展的经济类别。" }
+            | PART "的" .case, { explanation := "发展的类别归属。" }
           | NOUN "发展" =>
               model development : ObjectId := ⟨"cn.constitution.art11.nonPublicDevelopment"⟩ =>
                   { explanation := "三项促进动作共同指向发展，不要求发展结果已经发生。" }
       | PUNCT "，"
-      | VERB .conj model regulation :=
-        (Observation.dutiesWithIndividualBasis measures supervisionEconomy implementation legalBasis)
+      | VERB .conj as regulation
         -- AI 层级原文：动词短语｜并对非公有制经济依法实行监督和管理
-        | ADV "并" =>
-            model concurrent :
-              ((FactStatus → List (NKind × ObjectId × FactStatus)) →
-                (FactStatus → List (NKind × ObjectId × FactStatus)) → FactStatus →
-                List (NKind × ObjectId × FactStatus) × List (NKind × ObjectId × FactStatus)) :=
-              (fun promote regulate subjectScope => (promote subjectScope, regulate subjectScope)) =>
-                { explanation := "两支并行，各自保留证据结果。" }
-        | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对非公有制经济
-          | ADP "对",
-              { explanation := "依法监管指向本分支的经济对象，不读取另一分支的发展结果。", value := .term promoteAndSupervise.supervisionEconomy }
-          | NOUN use_term marketComponent.nonPublicEconomyTerm  -- AI 层级原文：名词短语｜非公有制经济
-            | ADJ "非公有制" =>
+        | CCONJ "并" .cc, { explanation := "两支并列，各自取证。" }
+        | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜对非公有制经济
+          | ADP "对" => model targetRole : ArgumentStructure.ThetaRole := .theme => { explanation := "依法监管指向本分支的经济对象，不读取另一分支的发展结果。" }
+          | NOUN .obl use_term marketComponent.nonPublicEconomyTerm  -- AI 层级原文：名词短语｜非公有制经济
+            | ADJ "非公有制" .amod =>
                 model supervisionCharacter := marketComponent.nonPublicCharacter =>
                   { explanation := "限定经济类别，不由动作是否具有法律依据反推。" }
             | NOUN "经济" =>
                 model supervisionEconomy := marketComponent.nonPublicEconomy =>
                   { explanation := "本分支的经济对象，与另一分支分别由树定位。" }
-        | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜依法
-          | ADP "依",
-              { explanation := "分别核对监督、管理的法律依据；两项不能互借，也不约束促进发展。", value := .term promoteAndSupervise.legalBasis }
-          | NOUN "法" =>
+        | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜依法
+          | ADP "依" => model basisMarker : CnLaw.NormativeBasis := .sourceRequired => { explanation := "分别核对监督、管理的法律依据。" }
+          | NOUN "法" .obl =>
               model legalBasis : ObjectId := ⟨"cn.constitution.art11.legalBasis"⟩ =>
                   { explanation := "依法限定监督和管理；由实际法律依据取证。" }
-        | VERB "实行" =>
-            model implementation : ObjectId := ⟨"cn.constitution.art11.lawfulImplementation"⟩ =>
-                { explanation := "两项监管行为的实行须有适用的法律依据。" }
-        | VERB as measures  -- AI 层级原文：动词短语｜监督和管理
+        | VERB "实行" .compound, { explanation := "语法支撑词。" }
+        | VERB  -- AI 层级原文：动词短语｜监督和管理
           | VERB "监督" =>
               model supervise : ObjectId := ⟨"cn.constitution.art11.supervise"⟩ =>
                   { explanation := "对非公有制经济依法实施监督。" }
@@ -632,6 +588,7 @@ formalized_article article11
           | VERB "管理" .conj =>
               model manage : ObjectId := ⟨"cn.constitution.art11.manage"⟩ =>
                   { explanation := "对非公有制经济依法实施管理。" }
+      , { description := "两支政策职责各自取证。" }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.NonPublicEconomy
@@ -709,18 +666,43 @@ private def privatePermissionFacts (who basis first second : FactStatus) (object
   (.established, .established, .negated) == .negated
 #guard protectAndAdministerPrivate.model.expected.administration .established .established == .established
 
-private def competenceExamples (e : Edition) (supervise manage : FactStatus) (development : FactStatus := .established) :
-    List (List (NKind × ObjectId × FactStatus) × List (NKind × ObjectId × FactStatus)) :=
-  (promoteAndSupervise.modelAt e).toList.map fun m =>
-    m.expected
-      .established promoteAndSupervise.state
-      (fun id => if id == marketComponent.nonPublicEconomy then .established else .negated)
-      (fun id target => if id == marketComponent.nonPublicEconomy && target == promoteAndSupervise.development
-        then development else .negated)
-      (fun implementation act basis =>
-        if implementation != promoteAndSupervise.implementation || basis != promoteAndSupervise.legalBasis then .negated
-        else if act == promoteAndSupervise.supervise then supervise
-        else if act == promoteAndSupervise.manage then manage else .undetermined)
+private def competenceExample (e : Edition) (supervise manage : FactStatus) (development : FactStatus := .established) :
+    Option (List (NKind × CnLaw.Objects.ObjectId × FactStatus) × List (NKind × CnLaw.Objects.ObjectId × FactStatus)) := do
+    let some promotion := promoteAndSupervise.promotion.queryAt e | none
+    let some regulation := promoteAndSupervise.regulation.queryAt e | none
+    let promotes : List (SourcePredicateFrame × List NormativeMemberReport) ← (promotion.evaluate
+      (⟨promoteAndSupervise.state, .dependency .obj, fun frame member =>
+        match frame.qualifiedObject? with
+        | some nominal =>
+          if nominal.head == promoteAndSupervise.development &&
+             member.value == some nominal.head &&
+             (nominal.modifierAt? .nmod).map (fun (binding : SourceBinding CnLaw.Objects.ObjectId) => binding.value) == some marketComponent.nonPublicEconomy &&
+             nominal.qualifiers.contains marketComponent.nonPublicCharacter
+          then development else .negated
+        | none => .undetermined, some .established⟩ : PredicateMemberCase)).toOption
+    let regulates : List (SourcePredicateFrame × List NormativeMemberReport) ← (regulation.evaluate
+      (⟨promoteAndSupervise.state, .thematic .theme, fun frame member =>
+        if member.value != some marketComponent.nonPublicEconomy ||
+           frame.legalBasisBinding?.map (fun (binding : SourceBinding CnLaw.Objects.ObjectId) => binding.value) != some promoteAndSupervise.legalBasis
+        then .negated
+        else
+          (Observation.predicateMemberQualifications frame member
+            (fun _ target qualifier =>
+              if target == marketComponent.nonPublicEconomy && qualifier == marketComponent.nonPublicCharacter
+              then .established else .negated)).and
+            (if frame.predicate == some promoteAndSupervise.supervise then supervise
+             else if frame.predicate == some promoteAndSupervise.manage then manage else .undetermined),
+        some .established⟩ : PredicateMemberCase)).toOption
+    let some modality := promoteAndSupervise.policyModality.queryAt e | none
+    let outputs (rows : List (SourcePredicateFrame × List NormativeMemberReport)) : List (NKind × CnLaw.Objects.ObjectId × FactStatus) :=
+      rows.filterMap fun (frame, members) => do
+        let action ← frame.predicate
+        let [member] := members | none
+        return (modality.value, action, member.status)
+    return (outputs promotes, outputs regulates)
+
+private def competenceExamples (e : Edition) (supervise manage : FactStatus) (development : FactStatus := .established) :=
+  (competenceExample e supervise manage development).toList
 
 #guard (competenceExamples .amended1999 .established .established).isEmpty
 #guard (competenceExamples .amended2004 .negated .established).any (fun (promote, supervise) =>
@@ -734,19 +716,20 @@ private def competenceExamples (e : Edition) (supervise manage : FactStatus) (de
 
 private def withoutLegalMarker (tree : ClauseTree ReviewTypeBinding) : ClauseTree ReviewTypeBinding :=
   tree.fold fun tag children =>
-    let label := match tag with
-      | .terminal category token =>
-        if token.text == "法" then
-          .terminal { category with tokenLayout := .token, anchor := none } token
-        else tag
-      | _ => tag
-    RoseTree.node label children
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node tag children
+    if tag.terminal?.any (fun (_, token) => token.text == "法") then
+      node.withDependency .obj
+    else node
 
 #guard [Edition.amended2004, .amended2018].all fun e =>
-  ((promoteAndSupervise.retainedSyntax e).join).any fun tree =>
-    let bad := withoutLegalMarker tree
-    bad.components.map (·.text) == tree.components.map (·.text) &&
-      (promoteAndSupervise.retainedSource.evaluate e bad).isNone
+  (promoteAndSupervise.regulation.queryAt e).any fun q =>
+    let bad := withoutLegalMarker q.tree
+    bad.components.map (·.text) == q.tree.components.map (·.text) &&
+      match ({ q with tree := bad }).evaluate
+        (⟨promoteAndSupervise.state, .thematic .theme, fun _ _ => .established,
+          some .established⟩ : PredicateMemberCase) with
+      | .error .invalidScope => true
+      | _ => false
 
 #guard individualSupplement.termEntries.any (fun e => e.declaresTerm && e.spelling == "个体经济" &&
   e.source.provision.edition == "1982-12-04")
@@ -929,27 +912,48 @@ open administerIndividual in
 #guard (protectAndAdministerPrivate.regulation .established protectAndAdministerPrivate.state
   (fun id _ => if id == individualSupplement.individualEconomy then .established else .negated)
   (fun _ _ => .established)).all (·.2 == .negated)
-#guard (administerIndividualAndPrivate.regulation .established administerIndividualAndPrivate.state
+private def historicalRegulation (scope : FactStatus) (party : CnLaw.Objects.ObjectId)
+    (classify : CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → FactStatus)
+    (applies : CnLaw.Objects.ObjectId → FactStatus) : Option (List (CnLaw.Objects.ObjectId × FactStatus)) := do
+    let some q := administerIndividualAndPrivate.regulation.queryAt .amended1999 | none
+    let rows : List (SourcePredicateFrame × List NormativeMemberReport) ← (q.evaluate
+      (⟨party, .thematic .theme, fun frame member =>
+        match frame.predicate with
+        | some action =>
+          (Observation.predicateMemberQualifications frame member (fun _ target facet => classify target facet)).and
+            (applies action)
+        | none => .undetermined, some scope⟩ : PredicateMemberCase)).toOption
+    return rows.filterMap fun (frame, members) => do
+      let action ← frame.predicate
+      guard (members.length == 2)
+      return (action, FactStatus.any (members.map (·.status)))
+
+private def assessHistoricalRegulation (scope : FactStatus) (party : CnLaw.Objects.ObjectId)
+    (classify : CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → FactStatus)
+    (applies : CnLaw.Objects.ObjectId → FactStatus) :=
+  (historicalRegulation scope party classify applies).getD []
+
+#guard assessHistoricalRegulation .established administerIndividualAndPrivate.state
   (fun id nature => if id == individualSupplement.individualEconomy && nature == individualSupplement.individualCharacter
     then .established else .negated)
-  (fun implementation key => if implementation == administerIndividualAndPrivate.implementation
-    then if key == protectAndAdministerPrivate.manage then .undetermined else .established else .negated))
+  (fun key => if key == protectAndAdministerPrivate.manage then .undetermined else .established)
   == [(protectAndAdministerPrivate.guide, .established), (protectAndAdministerPrivate.supervise, .established),
       (protectAndAdministerPrivate.manage, .undetermined)]
-#guard (administerIndividualAndPrivate.regulation .established administerIndividualAndPrivate.state
+#guard (assessHistoricalRegulation .established administerIndividualAndPrivate.state
   (fun id _ => if id == marketComponent.nonPublicEconomy then .established else .negated)
-  (fun _ _ => .established)).all (·.2 == .negated)
+  (fun _ => .established)).map Prod.snd == [.negated, .negated, .negated]
 
-
--- Only the private-economy branch is established. The administrative
--- action and its own evidence remain necessary for every item.
-#guard (administerIndividualAndPrivate.regulation .established administerIndividualAndPrivate.state
+-- Only the private-economy branch is established. Each regulatory action
+-- still needs its own evidence.
+#guard (assessHistoricalRegulation .established administerIndividualAndPrivate.state
   (fun id kind => if id == permitPrivateEconomy.privateHead && kind == permitPrivateEconomy.privateCharacter
     then .established else .negated)
-  (fun _ _ => .established)).map Prod.snd == [.established, .established, .established]
-#guard (administerIndividualAndPrivate.regulation .undetermined administerIndividualAndPrivate.state
-  (fun _ _ => .established) (fun _ _ => .established)).map Prod.snd ==
+  (fun _ => .established)).map Prod.snd == [.established, .established, .established]
+#guard (assessHistoricalRegulation .undetermined administerIndividualAndPrivate.state
+  (fun _ _ => .established) (fun _ => .established)).map Prod.snd ==
     [.undetermined, .undetermined, .undetermined]
+#guard (assessHistoricalRegulation .established ⟨"fixture.otherParty"⟩
+  (fun _ _ => .established) (fun _ => .established)).map Prod.snd == [.negated, .negated, .negated]
 
 -- Unknown development scope affects every promotion duty, not either regulatory duty.
 #guard (competenceExamples .amended2018 .established .established .undetermined).any (fun (promotion, regulation) =>
