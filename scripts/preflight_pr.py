@@ -38,6 +38,7 @@ from generated_hotspots import (  # noqa: E402
     check_generated_hotspot_isolation,
     collect_topic_git_paths,
 )
+import semantic_coverage  # noqa: E402
 import semantic_mutation_check as mutation  # noqa: E402
 from mapping_semantics import scan_mapping_semantics  # noqa: E402
 
@@ -400,6 +401,20 @@ def scan_static_pitfalls(root: Path, all_paths: list[str]) -> CheckResult:
     if warnings:
         return CheckResult("static_pitfalls", "WARN", f"{len(warnings)} review-risk warning(s)", warnings)
     return CheckResult("static_pitfalls", "PASS", "No static three-valued, Kleene-prose, or bypass pitfalls detected")
+
+
+def check_witness_articles(root: Path, changed_cov: list[str]) -> CheckResult:
+    """Advisory only. Preserve ordinary shard validation and its failure status."""
+    name = "witness_articles"
+    try:
+        checked, unresolved, warnings = semantic_coverage.witness_article_advisories(root, changed_cov)
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError) as error:
+        return CheckResult(name, "WARN", f"Compiled witness comparison unavailable: {error}")
+    status = "WARN" if warnings else "PASS" if checked else "SKIP"
+    return CheckResult(
+        name, status, f"{checked} direct same-law comparison(s), {unresolved} unassessed, "
+        f"{len(warnings)} discrepancy warning(s); not proof of legal relevance", warnings,
+    )
 
 
 def check_article_dedup_and_quality(
@@ -819,6 +834,11 @@ def run_preflight(
                 "Semantic coverage shards valid" if rc_cov == 0 else f"Failed (exit {rc_cov})",
             )
         )
+
+        # collect_coverage validates only the direct *.json children.
+        shards = [p for p in changed_cov if Path(p).parent == Path("data/semantic_coverage")]
+        if rc_cov == 0 and shards:
+            results.append(check_witness_articles(root, shards))
 
     # 5. Semantics architecture conformance & NormVerify read-only parity checks (on committed base..HEAD)
     if committed_sem:

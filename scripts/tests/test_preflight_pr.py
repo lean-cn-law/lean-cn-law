@@ -755,5 +755,56 @@ class PreflightOrchestrationTests(unittest.TestCase):
             self.assertTrue(any("AFN-2" in item for item in res.items))
 
 
+class WitnessAdvisoryTests(unittest.TestCase):
+    def test_witness_mismatch_warns_without_replacing_coverage_validation(self):
+        with patch.object(preflight_pr.semantic_coverage, "witness_article_advisories",
+                          return_value=(2, 1, ["conflicting direct anchors"])):
+            result = preflight_pr.check_witness_articles(ROOT, ["changed.json"])
+        self.assertEqual(result.status, "WARN")
+        self.assertEqual(result.items, ["conflicting direct anchors"])
+        self.assertIn("1", result.detail)
+
+    def test_unavailable_evidence_is_not_a_pass(self):
+        with patch.object(preflight_pr.semantic_coverage, "witness_article_advisories",
+                          side_effect=ValueError("bad discovery")):
+            result = preflight_pr.check_witness_articles(ROOT, ["changed.json"])
+        self.assertEqual(result.status, "WARN")
+        self.assertIn("bad discovery", result.detail)
+        with patch.object(preflight_pr.semantic_coverage, "witness_article_advisories",
+                          return_value=(0, 2, [])):
+            self.assertEqual(preflight_pr.check_witness_articles(ROOT, ["changed.json"]).status, "SKIP")
+
+    def test_fast_preflight_preserves_the_shard_exit_status(self):
+        rel = "data/semantic_coverage/example.json"
+        nested = "data/semantic_coverage/examples/other.json"
+        changes = dict(mapping=[], committed=[rel], uncommitted=[nested], all=[rel, nested])
+        for rc in (0, 1):
+            with self.subTest(rc=rc), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                (root / nested).parent.mkdir(parents=True)
+                (root / nested).write_text('{"other":true}\n', encoding="utf-8")
+                (root / rel).write_text("[]\n", encoding="utf-8")
+
+                def fake_run(cmd, cwd):
+                    return (rc if "scripts/semantic_coverage.py" in cmd else 0), ""
+
+                with (
+                    patch.object(preflight_pr, "resolve_base_sha", return_value="a" * 40),
+                    patch.object(preflight_pr, "collect_git_changes", return_value=changes),
+                    patch.object(preflight_pr, "_run_subprocess", side_effect=fake_run),
+                    patch.object(preflight_pr.semantic_coverage, "witness_article_advisories",
+                                 return_value=(1, 0, ["check the premise"])) as advisory,
+                ):
+                    code, results = preflight_pr.run_preflight(root, "origin/main", fast=True)
+                statuses = {r.name: r.status for r in results}
+                self.assertEqual(code, rc, results)
+                if rc:
+                    self.assertEqual(statuses["semantic_coverage"], "FAIL")
+                    advisory.assert_not_called()
+                else:
+                    advisory.assert_called_once_with(root, [rel])
+                    self.assertEqual(statuses["witness_articles"], "WARN")
+
+
 if __name__ == "__main__":
     unittest.main()
