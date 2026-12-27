@@ -128,17 +128,16 @@ open CnLaw.Semantics.Administrative.ExitEntryAndPassport.PassportAdministration
    fun f fen =>
      let powers := art15CaseSeizure.expected f.proceedings
      let grounds := declarationGround.expected f.missing f.lostNationality f.otherGround
-     -- 两种刑事认定下的法定金额档相同，取共同范围，不代填犯罪认定。
-     let inBand := fun crime =>
-       let band := art17FraudPassportPenalty.expected crime
-       decide (band.policeFineMinFen ≤ fen ∧ fen ≤ band.policeFineMaxFen)
+     -- 两种刑事认定下金额范围相同；不代填犯罪认定。
+     let band := art17FraudPassportPenalty.expected false
+     let inBand := decide (band.policeFineMinFen ≤ fen ∧ fen ≤ band.policeFineMaxFen)
      { seizurePower := powers.maySeizePassport.and f.belongsToParty
        requestPower := powers.mayRequestIssuerDeclareInvalid.and f.belongsToParty
        declarationOutstanding := grounds.and f.declaredByIssuer.not
        fraudRemedyOutstanding := f.obtainedByFraud.and (f.collectedByIssuer.or f.declaredByIssuer).not
        invalidUnder16 := invalid.expected f.forged f.altered f.obtainedByFraud f.declaredByIssuer
        fineWithinArticle17 := f.obtainedByFraud.and
-         (.ofBool (inBand false && inBand true))
+         (.ofBool inBand)
        criminalReservationApplies := f.obtainedByFraud.and f.constitutesCrime }⟩
 
 theorem request_for_this_passport_iff (f : PassportFile) (n : Nat) :
@@ -251,5 +250,50 @@ example :
     (reviewPassport.expected f 500000).fineWithinArticle17 = .established ∧
     (reviewPassport.expected f 500001).fineWithinArticle17 = .negated ∧
     (reviewPassport.expected f 500000).criminalReservationApplies = .undetermined := by decide
+
+/-- 第15条两项权限在全部三态输入下分别取决于法定机关、办案需要、归属和拒交。 -/
+theorem same_passport_powers (f : PassportFile) (n : Nat) :
+    let r := f.proceedings
+    let organ := FactStatus.any [r.isPeoplesCourt, r.isPeoplesProcuratorate,
+      r.isPublicSecurityOrgan, r.isStateSecurityOrgan, r.isAdminSupervisionOrgan]
+    (reviewPassport.expected f n).seizurePower =
+      (organ.and r.neededForCaseHandling).and f.belongsToParty ∧
+    (reviewPassport.expected f n).requestPower =
+      ((organ.and r.neededForCaseHandling).and r.partyRefusesToSurrender).and f.belongsToParty := by
+  simp only [reviewPassport, art15CaseSeizure, FactStatus.any, FactStatus.or_negated]
+  cases f.proceedings.isPeoplesCourt <;> cases f.proceedings.isPeoplesProcuratorate <;>
+    cases f.proceedings.isPublicSecurityOrgan <;> cases f.proceedings.isStateSecurityOrgan <;>
+    cases f.proceedings.isAdminSupervisionOrgan <;> constructor <;> rfl
+
+/-- 第16条四个独立无效事由均参与最终的三态判断。 -/
+theorem same_passport_invalidity (f : PassportFile) (n : Nat) :
+    (reviewPassport.expected f n).invalidUnder16 =
+      FactStatus.any [f.forged, f.altered, f.obtainedByFraud, f.declaredByIssuer] := by
+  simp only [reviewPassport, invalid, FactStatus.any, FactStatus.or_negated]
+  cases f.forged <;> cases f.altered <;> cases f.obtainedByFraud <;>
+    cases f.declaredByIssuer <;> rfl
+
+/-- 两种犯罪认定的罚款区间一致，原来的合取与析取及单次判断等价。 -/
+theorem fine_band_equivalence (n : Nat) :
+    let inBand := fun crime =>
+      let band := art17FraudPassportPenalty.expected crime
+      decide (band.policeFineMinFen ≤ n ∧ n ≤ band.policeFineMaxFen)
+    (inBand false && inBand true) = inBand false ∧
+    (inBand false || inBand true) = inBand false := by
+  simp [art17FraudPassportPenalty] <;> exact ⟨id, id⟩
+
+/-- 对所有金额和骗取事实的三态，完整刻画第17条罚款范围判断。 -/
+theorem fine_status (f : PassportFile) (n : Nat) :
+    (reviewPassport.expected f n).fineWithinArticle17 =
+      f.obtainedByFraud.and (.ofBool (decide (200000 ≤ n ∧ n ≤ 500000))) := by
+  rfl
+
+/-- 收缴与宣布分别排除尚待处置；二者均未明时不推定已经处置。 -/
+theorem fraud_remedy_status (f : PassportFile) (n : Nat) :
+    (reviewPassport.expected f n).fraudRemedyOutstanding =
+      (f.obtainedByFraud.and f.collectedByIssuer.not).and f.declaredByIssuer.not := by
+  simp only [reviewPassport]
+  cases f.obtainedByFraud <;> cases f.collectedByIssuer <;>
+    cases f.declaredByIssuer <;> rfl
 
 end CnLaw.Semantics.Administrative.Passport.IssuanceEvidence

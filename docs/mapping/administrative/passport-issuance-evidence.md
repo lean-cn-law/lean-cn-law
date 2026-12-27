@@ -32,12 +32,17 @@
 
 | 条文 | 场景 | 核验边界 | Lean 定理 |
 | --- | --- | --- | --- |
-| [第15条](../../../CnLaw/Semantics/Administrative/Passport/IssuanceEvidence.lean#L144) | 第1、2款的提请权限 | 核对本证可扣押后，还须当事人拒交。 | `CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.request_for_this_passport_iff` |
-| [第15条](../../../CnLaw/Semantics/Administrative/Passport/IssuanceEvidence.lean#L151) | 第1、2款的对象 | 已排除属于案件当事人的证件，两项授权均不成立。 | `CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.third_party_excluded` |
-| [第16条](../../../CnLaw/Semantics/Administrative/Passport/IssuanceEvidence.lean#L156) | 第2款与提请的区别 | 可以提请时，伪造、变造、骗取、实际宣布四项仍可全部排除。 | `CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.request_without_invalidity_iff` |
-| [第16条](../../../CnLaw/Semantics/Administrative/Passport/IssuanceEvidence.lean#L165) | 第1、2款与收缴 | 骗取后已收缴，仍须独立检查另有宣布事由且尚未宣布的情形。 | `CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.collection_leaves_declaration` |
-| [第17条](../../../CnLaw/Semantics/Administrative/Passport/IssuanceEvidence.lean#L178) | 第1款的处置与责任 | 收缴与宣布都未实施才肯定尚待处置。拟罚款含两端，刑事责任另核。 | `CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.fraud_measures_iff` |
-| [第17条](../../../CnLaw/Semantics/Administrative/Passport/IssuanceEvidence.lean#L191) | 第1款的拟罚金额 | 金额在档内而骗取未明，适用该档仍待定。 | `CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.uncertain_fraud_inside_band` |
-| [第17条](../../../CnLaw/Semantics/Administrative/Passport/IssuanceEvidence.lean#L197) | 第1款与第16条第2款 | 确认骗取而宣布待核，证件无效已成立，收缴证据决定处置是否仍待核。 | `CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.pending_declaration_after_fraud` |
+| [第15条](../../../CnLaw/Semantics/Administrative/Passport/IssuanceEvidence.lean#L143) | 第1、2款的提请权限 | 核对本证可扣押后，还须当事人拒交。 | `CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.request_for_this_passport_iff` |
+| [第15条](../../../CnLaw/Semantics/Administrative/Passport/IssuanceEvidence.lean#L150) | 第1、2款的对象 | 已排除属于案件当事人的证件，两项授权均不成立。 | `CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.third_party_excluded` |
+| [第16条](../../../CnLaw/Semantics/Administrative/Passport/IssuanceEvidence.lean#L155) | 第2款与提请的区别 | 可以提请时，伪造、变造、骗取、实际宣布四项仍可全部排除。 | `CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.request_without_invalidity_iff` |
+| [第16条](../../../CnLaw/Semantics/Administrative/Passport/IssuanceEvidence.lean#L164) | 第1、2款与收缴 | 骗取后已收缴，仍须独立检查另有宣布事由且尚未宣布的情形。 | `CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.collection_leaves_declaration` |
+| [第17条](../../../CnLaw/Semantics/Administrative/Passport/IssuanceEvidence.lean#L177) | 第1款的处置与责任 | 收缴与宣布都未实施才肯定尚待处置。拟罚款含两端，刑事责任另核。 | `CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.fraud_measures_iff` |
+| [第17条](../../../CnLaw/Semantics/Administrative/Passport/IssuanceEvidence.lean#L190) | 第1款的拟罚金额 | 金额在档内而骗取未明，适用该档仍待定。 | `CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.uncertain_fraud_inside_band` |
+| [第17条](../../../CnLaw/Semantics/Administrative/Passport/IssuanceEvidence.lean#L196) | 第1款与第16条第2款 | 确认骗取而宣布待核，证件无效已成立，收缴证据决定处置是否仍待核。 | `CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.pending_declaration_after_fraud` |
+| [第15条](../../../CnLaw/Semantics/Administrative/Passport/IssuanceEvidence.lean#L255) | 三态完整刻画 | 五类机关、办案需要、归属和拒交分别决定两项权限的全部三态。 | `CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.same_passport_powers` |
+| [第16条](../../../CnLaw/Semantics/Administrative/Passport/IssuanceEvidence.lean#L269) | 三态完整刻画 | 伪造、变造、骗取和实际宣布四项共同决定无效判断的全部三态。 | `CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.same_passport_invalidity` |
+| [第17条](../../../CnLaw/Semantics/Administrative/Passport/IssuanceEvidence.lean#L292) | 三态完整刻画 | 骗取、收缴和宣布分别决定尚待处置的全部三态。 | `CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.fraud_remedy_status` |
+| [第17条](../../../CnLaw/Semantics/Administrative/Passport/IssuanceEvidence.lean#L277) | 金额范围等价 | 两种刑事认定下范围相同，原先合取、析取与单次判断等价。 | `CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.fine_band_equivalence` |
+| [第17条](../../../CnLaw/Semantics/Administrative/Passport/IssuanceEvidence.lean#L286) | 罚款范围三态 | 对所有金额，骗取三态与含端点金额范围共同决定结果。 | `CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.fine_status` |
 
 在仓库根目录运行 `python3 -B scripts/normverify_scaffold.py inspect --law-id cn_04_048 --articles 15 16 17` 检查五款原文，再用 `lake env lean CnLaw/Semantics/Administrative/Passport/IssuanceEvidence.lean` 复现证件归属、宣布、收缴及 199999、200000、500000、500001 分对照例。逐款投影沿用 `PassportAdministration`（第15、17条）和 `Issuance`（第16条）。

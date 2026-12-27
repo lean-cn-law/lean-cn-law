@@ -106,5 +106,35 @@
   "article": "17",
   "module": "CnLaw.Semantics.Administrative.Passport.IssuanceEvidence",
   "theorem": "CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.pending_declaration_after_fraud"
+ },
+ {
+  "law_id": "cn_04_048",
+  "article": "15",
+  "module": "CnLaw.Semantics.Administrative.Passport.IssuanceEvidence",
+  "theorem": "CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.same_passport_powers"
+ },
+ {
+  "law_id": "cn_04_048",
+  "article": "16",
+  "module": "CnLaw.Semantics.Administrative.Passport.IssuanceEvidence",
+  "theorem": "CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.same_passport_invalidity"
+ },
+ {
+  "law_id": "cn_04_048",
+  "article": "17",
+  "module": "CnLaw.Semantics.Administrative.Passport.IssuanceEvidence",
+  "theorem": "CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.fraud_remedy_status"
+ },
+ {
+  "law_id": "cn_04_048",
+  "article": "17",
+  "module": "CnLaw.Semantics.Administrative.Passport.IssuanceEvidence",
+  "theorem": "CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.fine_band_equivalence"
+ },
+ {
+  "law_id": "cn_04_048",
+  "article": "17",
+  "module": "CnLaw.Semantics.Administrative.Passport.IssuanceEvidence",
+  "theorem": "CnLaw.Semantics.Administrative.Passport.IssuanceEvidence.fine_status"
  }
 ]
