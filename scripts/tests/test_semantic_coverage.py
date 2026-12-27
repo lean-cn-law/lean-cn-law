@@ -116,6 +116,50 @@ class CoverageTests(unittest.TestCase):
                 self.write_records({**self.first, **change})
                 sc.collect_coverage(self.root)
 
+    def test_missing_theorem_hint_distinguishes_namespace_from_module(self):
+        for wrong_module, expected_file_hint in (
+            ("CnLaw.Semantics.Economic.Rules", "CnLaw/Semantics/Economic/Rules.lean"),
+            ("Rules", "Rules.lean"),
+        ):
+            with self.subTest(wrong_module=wrong_module):
+                self.write_records({**self.first, "module": wrong_module, "theorem": "Rules.double"})
+                with self.assertRaises(ValueError) as ctx:
+                    sc.collect_coverage(self.root)
+                msg = str(ctx.exception)
+                self.assertIn(
+                    f"first.json row 1: missing public semantic or findings theorem Rules.double in {wrong_module}",
+                    msg,
+                )
+                self.assertIn("CnLaw.Semantics.Economic.Proof", msg)
+                self.assertIn(expected_file_hint, msg)
+                self.assertIn("文件模块路径", msg)
+                full_theorems = sc._load_sync_registry_helpers()[0](self.root)
+                with self.assertRaises(ValueError) as ctx_full:
+                    sc.collect_coverage(self.root, theorems=full_theorems)
+                self.assertIn("CnLaw.Semantics.Economic.Proof", str(ctx_full.exception))
+
+    def test_missing_theorem_hint_for_unknown_module_and_unknown_name(self):
+        self.write_records({
+            **self.first,
+            "module": "CnLaw.Semantics.Economic.MissingModule",
+            "theorem": "Rules.never_declared",
+        })
+        with self.assertRaises(ValueError) as ctx:
+            sc.collect_coverage(self.root)
+        msg = str(ctx.exception)
+        self.assertIn("missing public semantic or findings theorem Rules.never_declared", msg)
+        self.assertIn("CnLaw/Semantics/Economic/MissingModule.lean", msg)
+        self.assertNotIn("实际声明于模块", msg)
+
+    def test_missing_theorem_on_existing_module_gives_namespace_hint(self):
+        self.write_records({**self.first, "theorem": "Proof.double"})
+        with self.assertRaises(ValueError) as ctx:
+            sc.collect_coverage(self.root)
+        msg = str(ctx.exception)
+        self.assertIn("missing public semantic or findings theorem Proof.double in CnLaw.Semantics.Economic.Proof", msg)
+        self.assertIn("命名空间前缀", msg)
+        self.assertIn("非 private 的 theorem", msg)
+
     def test_no_reusing_one_witness_across_shards(self):
         other = self.shard.with_name("second.json")
         for law in ("cn_05_001", "cn_06_001"):
