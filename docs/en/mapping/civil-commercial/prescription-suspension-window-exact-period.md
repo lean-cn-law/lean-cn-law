@@ -1,0 +1,18 @@
+## Exact Gregorian entry for the Civil Code Art. 194 suspension "final six months + six-month grace" window
+
+Module `CnLaw.Semantics.CivilCommercial.GeneralProvisions.PrescriptionSuspensionWindowExactPeriod`, namespace `CnLaw.Semantics.PrescriptionSuspensionWindowExactPeriod`.
+
+The Civil Code of the PRC (`cn_03_001`, adopted 2020-05-28, effective 2021-01-01) Art. 194 provides that limitation is suspended when a statutory obstacle in the final six months prevents the exercise of the claim, and that the limitation period expires six months after the cause of suspension is removed. The legacy module `CnLaw.Semantics.PrescriptionSuspensionWindow` approximates both six-month spans with the fixed `sixMonthsDays = 180` day count. This module leaves the legacy public signature untouched and adds the exact Gregorian entry `evaluateArt194ExactPeriod` taking the multi-year `CnLaw.TimePeriod.StatutoryHolidayCalendar`: the final six-calendar-month window is anchored by `suspensionTailStart?` on the unadjusted expiry (holiday rollover does not shrink the window), and the six-calendar-month post-clearing grace is computed with Art. 203 holiday rollover; missing holiday data or conflicting notices fail closed.
+
+| Authority | Input and calculation | Theorems |
+| --- | --- | --- |
+| Art. 194(1)–(2) | When the obstacle does not precede `periodStart`, this entry agrees pointwise with `StatutoryTimePeriodBridge.evaluateArt194Exact` under `cal.classify`. | `art194_exact_period_agrees_with_bridge` |
+| Art. 194(1) | If the cause is cleared before the first day of the final six calendar months (`c < tailStart`), there is no suspension and expiry stays at the original effective expiry. | `art194_exact_period_cleared_before_window_normal` |
+| Art. 194(2) | Suspension never shortens the period: every `.extended eff` result satisfies `originalEffectiveExpiry ≤ eff`. | `art194_exact_period_extended_not_before_original` |
+| Art. 194(1) | An obstacle arising before `periodStart` (`2021-01-01 < 2021-03-12`) but persisting into the final six months (cleared `2023-10-01`) suspends the period and extends expiry to `2024-04-01`. | `art194_exact_period_preperiod_obstacle_still_suspends` |
+| Art. 194(2) | An obstacle persisting beyond the original expiry (`2024-03-11`) until `2025-01-15` extends expiry to `2025-07-15`. | `art194_exact_period_obstacle_persists_past_expiry` |
+| Art. 194(1), Art. 202 | Month-end clamping backward/forward asymmetry: `2023-08-31` minus six months clamps to `2023-02-28`, adding six months gives `2023-08-28` (3 days earlier); the window starts the next day `2023-03-01`. Leap year `2024-08-31` / `2024-02-29` likewise. | `art194_six_month_backward_forward_asymmetry` |
+| Art. 194(2), Art. 203 | Original expiry `2024-09-30`, cleared `2024-04-01`; the six-month end `2024-10-01` falls in the Oct 1–7 holiday block (synthetic calendar) and rolls over to `2024-10-08`. | `art194_exact_period_grace_holiday_rollover_witness` |
+| Art. 194(2) | When the six-month end `2025-01-02` is outside the supplied 2024 calendar coverage, the entry returns `.unknown .missingHolidayData` instead of falling back to the 180-day approximation. | `art194_exact_period_missing_holiday_data_fails_closed` |
+
+The legacy module retains its 180-day approximation and public signature; callers needing the exact Gregorian window, grace and holiday rollover should use this module's exact entry (or `StatutoryTimePeriodBridge.evaluateArt194Exact`). This shard adds or modifies no statutory source text. All witness calendars in this module are synthetic fixtures for boundary checking, not official holiday notices.
