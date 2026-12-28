@@ -46,6 +46,8 @@ theorem auxiliary_mismatch :
   thirdPerson : FactStatus
   thirdActCausedLoss : FactStatus
   supplementalRequest : FactStatus
+  /-- 未尽义务与本次第三人所致损害的关联，独立于第一款的直接致损判断。 -/
+  linkToThirdPartyHarm : FactStatus
 
 @[legal_model] def directRule : LegalModel (SafetyFacts → FactStatus) :=
   ⟨{ source := { provision := ⟨.pending "spc-fashi-2010-13" "最高人民法院关于审理旅游纠纷案件适用法律若干问题的规定", "2020-12-23", .ordinary 7, "1"⟩
@@ -59,34 +61,34 @@ theorem auxiliary_mismatch :
 @[legal_model] def thirdPersonRule : LegalModel (SafetyFacts → FactStatus × FactStatus) :=
   ⟨{ source := { provision := ⟨.pending "spc-fashi-2010-13" "最高人民法院关于审理旅游纠纷案件适用法律若干问题的规定", "2020-12-23", .ordinary 7, "2"⟩
                  quotation := "因第三人的行为造成旅游者人身损害、财产损失，由第三人承担责任；旅游经营者、旅游辅助服务者未尽安全保障义务，旅游者请求其承担相应补充责任的，人民法院应予支持。" }
-     methods := [.literal]
-     conclusion := "第三人责任与满足其余条件时支持相应补充责任的请求分别输出。"
-     scopeNote := "第三人实体身份及因果独立判断；相应补充责任的具体范围、追偿和其他法源不在本模型内。"
-     externalFacts := ["第三人身份、行为因果、主体、未尽义务与补充责任请求。"] },
+     methods := [.literal, .systematic]
+     conclusion := "第三人致损责任单独判断。补充责任请求还须核实未尽义务与该损害的关联。"
+     scopeNote := "将相应理解为未尽义务与本次第三人所致损害有关，这是解释前提。原因力大小、责任范围与追偿留待另核。"
+     externalFacts := ["第三人身份、行为因果、主体、未尽义务、该违反与本次第三人致损的关联以及补充责任请求。"] },
    fun f =>
      let third := f.thirdPerson.and f.thirdActCausedLoss
-     (third, third.and (f.operatorOrAuxiliary.and (f.breach.and f.supplementalRequest)))⟩
+     (third, third.and (f.operatorOrAuxiliary.and (f.breach.and (f.linkToThirdPartyHarm.and f.supplementalRequest))))⟩
 
 @[legal_model] def combined : LegalModel (SafetyFacts → FactStatus × (FactStatus × FactStatus)) :=
   ⟨{ source := directRule.reading.source
-     methods := [.literal]
+     methods := [.literal, .systematic]
      conclusion := "依次给出直接请求的支持、第三人责任和补充责任请求的支持。"
-     scopeNote := "两款因果输入独立；不预设主体身份或责任范围。"
+     scopeNote := "分别判断违反义务直接致损、第三人行为致损和违反义务与第三人致损的关联。最后一项用于解释相应补充责任。"
      supporting := [{ source := thirdPersonRule.reading.source, role := .relatedProvision
                       scopeNote := "第七条第二款完整规定第三人责任和补充责任请求。" }]
-     externalFacts := ["各项主体、因果、违反义务及各自请求独立核实。"] },
+     externalFacts := ["各项主体、因果、违反义务、与本次第三人致损的关联及各自请求独立核实。"] },
    fun f => (directRule.expected f, thirdPersonRule.expected f)⟩
 
 theorem combined_established (f : SafetyFacts) :
     ((combined.expected f).1 = .established ↔ f.operatorOrAuxiliary = .established ∧ f.breach = .established ∧ f.breachCausedLoss = .established ∧ f.directRequest = .established) ∧
     ((combined.expected f).2.1 = .established ↔ f.thirdPerson = .established ∧ f.thirdActCausedLoss = .established) ∧
-    ((combined.expected f).2.2 = .established ↔ f.thirdPerson = .established ∧ f.thirdActCausedLoss = .established ∧ f.operatorOrAuxiliary = .established ∧ f.breach = .established ∧ f.supplementalRequest = .established) := by
+    ((combined.expected f).2.2 = .established ↔ f.thirdPerson = .established ∧ f.thirdActCausedLoss = .established ∧ f.operatorOrAuxiliary = .established ∧ f.breach = .established ∧ f.linkToThirdPartyHarm = .established ∧ f.supplementalRequest = .established) := by
   simp only [combined, directRule, thirdPersonRule, FactStatus.and_eq_established_iff, and_assoc, iff_self, true_and]
 
 theorem combined_negated (f : SafetyFacts) :
     ((combined.expected f).1 = .negated ↔ f.operatorOrAuxiliary = .negated ∨ f.breach = .negated ∨ f.breachCausedLoss = .negated ∨ f.directRequest = .negated) ∧
     ((combined.expected f).2.1 = .negated ↔ f.thirdPerson = .negated ∨ f.thirdActCausedLoss = .negated) ∧
-    ((combined.expected f).2.2 = .negated ↔ f.thirdPerson = .negated ∨ f.thirdActCausedLoss = .negated ∨ f.operatorOrAuxiliary = .negated ∨ f.breach = .negated ∨ f.supplementalRequest = .negated) := by
+    ((combined.expected f).2.2 = .negated ↔ f.thirdPerson = .negated ∨ f.thirdActCausedLoss = .negated ∨ f.operatorOrAuxiliary = .negated ∨ f.breach = .negated ∨ f.linkToThirdPartyHarm = .negated ∨ f.supplementalRequest = .negated) := by
   simp only [combined, directRule, thirdPersonRule, FactStatus.and_eq_negated_iff, or_assoc, iff_self, true_and]
 
 theorem combined_pending (f : SafetyFacts) :
@@ -96,10 +98,48 @@ theorem combined_pending (f : SafetyFacts) :
   have status (x : FactStatus) : x = .undetermined ↔ x ≠ .established ∧ x ≠ .negated := by cases x <;> decide
   exact ⟨status _, status _, status _⟩
 
-example : combined.expected ⟨.established, .undetermined, .established, .established, .established, .established, .established⟩ = (.undetermined, (.established, .undetermined)) := by decide
-example : combined.expected ⟨.established, .negated, .established, .established, .established, .established, .established⟩ = (.negated, (.established, .negated)) := by decide
-example : combined.expected ⟨.established, .established, .established, .established, .negated, .established, .established⟩ = (.established, (.negated, .negated)) := by decide
-example : combined.expected ⟨.established, .established, .negated, .established, .established, .established, .established⟩ = (.negated, (.established, .established)) := by decide
+/-- 没有明确否定的要件且至少一项待核时，对应的请求或责任判断待核。 -/
+theorem combined_pending_inputs (f : SafetyFacts) :
+    let direct := [f.operatorOrAuxiliary, f.breach, f.breachCausedLoss, f.directRequest]
+    let third := [f.thirdPerson, f.thirdActCausedLoss]
+    let supplement := [f.thirdPerson, f.thirdActCausedLoss, f.operatorOrAuxiliary,
+      f.breach, f.linkToThirdPartyHarm, f.supplementalRequest]
+    ((combined.expected f).1 = .undetermined ↔
+      (∀ x ∈ direct, x ≠ .negated) ∧ ∃ x ∈ direct, x = .undetermined) ∧
+    ((combined.expected f).2.1 = .undetermined ↔
+      (∀ x ∈ third, x ≠ .negated) ∧ ∃ x ∈ third, x = .undetermined) ∧
+    ((combined.expected f).2.2 = .undetermined ↔
+      (∀ x ∈ supplement, x ≠ .negated) ∧ ∃ x ∈ supplement, x = .undetermined) := by
+  simp only [← FactStatus.all_eq_undetermined_iff]
+  simp only [
+    FactStatus.eq_undetermined_iff_not_established_and_not_negated,
+    Ne, FactStatus.all_eq_established_iff, FactStatus.all_eq_negated_iff,
+    combined, directRule, thirdPersonRule, FactStatus.and_eq_established_iff,
+    FactStatus.and_eq_negated_iff]
+  simp [and_assoc, or_assoc, eq_comm]
+
+/-- 其余补充责任要件齐备时，关联性决定第三分量，前两分量不随之改变。 -/
+theorem link_controls_supplement (link loss request : FactStatus) :
+    combined.expected ⟨.established, .established, loss, request, .established,
+      .established, .established, link⟩ =
+      (loss.and request, .established, link) := by
+  cases link <;> cases loss <;> cases request <;> decide
+
+example : combined.expected ⟨.established, .undetermined, .established, .established, .established, .established, .established, .established⟩ = (.undetermined, (.established, .undetermined)) := by decide
+example : combined.expected ⟨.established, .negated, .established, .established, .established, .established, .established, .established⟩ = (.negated, (.established, .negated)) := by decide
+example : combined.expected ⟨.established, .established, .established, .established, .negated, .established, .established, .established⟩ = (.established, (.negated, .negated)) := by decide
+example : combined.expected ⟨.established, .established, .negated, .established, .established, .established, .established, .established⟩ = (.negated, (.established, .established)) := by decide
+
+-- 经营者在别处有疏漏，与本次第三人致损无关，不能据此支持补充责任请求。
+example : combined.expected ⟨.established, .established, .negated, .established,
+    .established, .established, .established, .negated⟩ =
+    (.negated, .established, .negated) := by decide
+example : combined.expected ⟨.established, .established, .negated, .established,
+    .established, .established, .established, .undetermined⟩ =
+    (.negated, .established, .undetermined) := by decide
+example : combined.expected ⟨.established, .established, .negated, .established,
+    .established, .established, .negated, .undetermined⟩ =
+    (.negated, .established, .negated) := by decide
 
 theorem source_exact :
     directRule.reading.source.provision = ⟨.pending "spc-fashi-2010-13" "最高人民法院关于审理旅游纠纷案件适用法律若干问题的规定", "2020-12-23", .ordinary 7, "1"⟩ ∧
