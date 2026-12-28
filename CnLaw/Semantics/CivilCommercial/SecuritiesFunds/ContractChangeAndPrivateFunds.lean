@@ -1044,4 +1044,27 @@ theorem art96_private_to_public_iff (f : Art96Facts) :
     (variants := [(fun s => s.replace "核准" "备案", none),
       (fun s => s.replace "公开募集" "非公开募集", none)])
 
+/- 四款列举只抽取了部分原句。每段摘录都要核对条款位置和整款词表中的对应条目。
+   导语在首位，所以第 79 条第二项对应下标 2。 -/
+example : expansionFilingClauses.provision = expansionClauses.provision ∧
+    (expansionTerms.entries.map Prod.fst).head? = some expansionFilingClauses.quotation :=
+  ⟨rfl, rfl⟩
+
+example : penaltyHistoryClauses.provision =
+      { expansionClauses.provision with paragraph := expansionClauses.provision.paragraph ++ ".2" } ∧
+    (expansionTerms.entries.map Prod.fst)[2]? = some penaltyHistoryClauses.quotation :=
+  ⟨rfl, rfl⟩
+
+example : terminationEffectClauses.provision = terminationClauses.provision ∧
+    (terminationTerms.entries.map Prod.fst).head? = some terminationEffectClauses.quotation :=
+  ⟨rfl, rfl⟩
+
+example : signingClauses.provision = contractTermsClauses.provision ∧
+    (contractTermsTerms.entries.map Prod.fst).head? = some signingClauses.quotation :=
+  ⟨rfl, rfl⟩
+
+example : supplementaryDutyClauses.provision = supplementaryClauses.provision ∧
+    (supplementaryTerms.entries.map Prod.fst).head? = some supplementaryDutyClauses.quotation :=
+  ⟨rfl, rfl⟩
+
 end CnLaw.Semantics.CivilCommercial.SecuritiesInvestmentFundDisjoint.ContractChangeAndPrivateFunds
