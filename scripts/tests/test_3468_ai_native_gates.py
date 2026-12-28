@@ -361,6 +361,56 @@ class TwoClassHotspotIsolationTests(unittest.TestCase):
 
 
 class ArticleDedupAndTestRoutingTests(unittest.TestCase):
+    def test_baseline_batch_large_first_blob_and_many_repeated_oids(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _git(root, "init", "-q")
+            folder = "data/semantic_coverage/"
+            first = [{"text": "x" * 131072}]
+            _write_lf(root / folder / "a.json", json.dumps(first))
+            _write_lf(root / folder / "b.json", "[]")
+            _git(root, "add", "--", folder)
+            _git(root, "commit", "-qm", "base")
+            base = _git(root, "rev-parse", "HEAD")
+            _write_lf(root / folder / "b.json", "[1]")
+            run = subprocess.run
+            batches = []
+
+            def checked_run(cmd, **kwargs):
+                if "ls-tree" in cmd:
+                    # Amplify the list of real object IDs without creating thousands of files.
+                    result = run(cmd, **kwargs)
+                    head, tail, end = result.stdout.split(b"\0")
+                    self.assertEqual(end, b"")
+                    result.stdout = head + b"\0" + b"".join(
+                        tail.replace(b"b.json", f"b{i:04}.json".encode()) + b"\0" for i in range(2048)
+                    )
+                    return result
+                if cmd == ["git", "cat-file", "--batch"]:
+                    self.assertNotIn("input", kwargs)
+                    self.assertTrue(kwargs["stdin"].seekable())
+                    self.assertEqual(kwargs["stdin"].tell(), 0)
+                    batches.append(cmd)
+                return run(cmd, **kwargs)
+
+            with patch.object(article_dedup_index.subprocess, "run", checked_run):
+                result = article_dedup_index._load_base_coverage_shards(root, base)
+            self.assertEqual(len(batches), 1)
+            expected = [(folder + "a.json", first)] + [
+                (folder + f"b{i:04}.json", []) for i in range(2048)
+            ]
+            self.assertEqual(result, expected)
+
+    def test_batch_staging_error_does_not_silently_switch_to_disk(self) -> None:
+        listing = b"100644 blob " + b"a" * 40 + b"\tdata/semantic_coverage/a.json\0"
+        with (
+            patch.object(article_dedup_index.subprocess, "run") as run,
+            patch.object(article_dedup_index.tempfile, "TemporaryFile", side_effect=OSError("no space")),
+        ):
+            run.return_value.stdout = listing
+            with self.assertRaisesRegex(OSError, "no space"):
+                article_dedup_index._load_base_coverage_shards(ROOT, "a" * 40)
+
     def test_duplicate_module_across_zero_path_overlap_shards_detected_while_same_module_allowed(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

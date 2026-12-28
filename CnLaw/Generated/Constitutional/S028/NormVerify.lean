@@ -4,6 +4,7 @@ import CnLaw.Semantics.Constitutional.MartialLaw.GeneralAndImplementation
 import CnLaw.Semantics.Constitutional.MartialLaw.Lifting
 import CnLaw.Semantics.Constitutional.MartialLaw.Measures
 import CnLaw.Semantics.Constitutional.MartialLaw.EnforcementAndSupplementary
+import CnLaw.Semantics.Constitutional.MartialLaw.CustodyReview
 import CnLawNormVerify.Adapter
 import CnLawNational.N.Constitutional.S028
 import CnLawNational.S.Constitutional.S028
@@ -141,9 +142,9 @@ def NormSemanticsPilot.snapshot_cn_02_028 : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_02_028","1996-03-01",22,0,"1","戒严执勤人员依照戒严实施机关的规定，有权对戒严地区公共道路上或者其他公共场所内的人员的证件、车辆、物品进行检查。"],"owners":["CnLaw.Semantics.Constitutional.MartialLaw.EnforcementAndSupplementary"],"spans":[[0,55]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_02_028","1996-03-01",23,0,"1","戒严执勤人员依照戒严实施机关的规定，有权对违反宵禁规定的人予以扣留，直至清晨宵禁结束；并有权对被扣留者的人身进行搜查，对其携带的物品进行检查。"],"owners":["CnLaw.Semantics.Constitutional.MartialLaw.Measures"],"spans":[[0,70]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_02_028","1996-03-01",23,0,"1","戒严执勤人员依照戒严实施机关的规定，有权对违反宵禁规定的人予以扣留，直至清晨宵禁结束；并有权对被扣留者的人身进行搜查，对其携带的物品进行检查。"],"owners":["CnLaw.Semantics.Constitutional.MartialLaw.CustodyReview","CnLaw.Semantics.Constitutional.MartialLaw.Measures"],"spans":[[0,70]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_02_028","1996-03-01",24,0,"1","戒严执勤人员依照戒严实施机关的规定，有权对下列人员立即予以拘留："],"owners":["CnLaw.Semantics.Constitutional.MartialLaw.EnforcementAndSupplementary"],"spans":[[0,31]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_02_028","1996-03-01",24,0,"1","戒严执勤人员依照戒严实施机关的规定，有权对下列人员立即予以拘留："],"owners":["CnLaw.Semantics.Constitutional.MartialLaw.CustodyReview","CnLaw.Semantics.Constitutional.MartialLaw.EnforcementAndSupplementary"],"spans":[[0,31]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_02_028","1996-03-01",24,0,"1.1","（一）正在实施危害国家安全、破坏社会秩序的犯罪或者有重大嫌疑的；"],"owners":["CnLaw.Semantics.Constitutional.MartialLaw.EnforcementAndSupplementary"],"spans":[[3,31]],"unmappedClauses":[]}
 
@@ -167,9 +168,9 @@ def NormSemanticsPilot.snapshot_cn_02_028 : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_02_028","1996-03-01",26,0,"1.5","（五）哄抢或者破坏机关、团体、企业事业组织和公民个人的财产的。"],"owners":["CnLaw.Semantics.Constitutional.MartialLaw.Measures"],"spans":[[3,30]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_02_028","1996-03-01",27,0,"1","戒严执勤人员对于依照本法规定予以拘留的人员，应当及时登记和讯问，发现不需要继续拘留的，应当立即释放。"],"owners":["CnLaw.Semantics.Constitutional.MartialLaw.EnforcementAndSupplementary"],"spans":[[0,49]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_02_028","1996-03-01",27,0,"1","戒严执勤人员对于依照本法规定予以拘留的人员，应当及时登记和讯问，发现不需要继续拘留的，应当立即释放。"],"owners":["CnLaw.Semantics.Constitutional.MartialLaw.CustodyReview","CnLaw.Semantics.Constitutional.MartialLaw.EnforcementAndSupplementary"],"spans":[[0,49]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_02_028","1996-03-01",27,0,"2","戒严期间拘留、逮捕的程序和期限可以不受中华人民共和国刑事诉讼法有关规定的限制，但逮捕须经人民检察院批准或者决定。"],"owners":["CnLaw.Semantics.Constitutional.MartialLaw.EnforcementAndSupplementary"],"spans":[[0,55]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_02_028","1996-03-01",27,0,"2","戒严期间拘留、逮捕的程序和期限可以不受中华人民共和国刑事诉讼法有关规定的限制，但逮捕须经人民检察院批准或者决定。"],"owners":["CnLaw.Semantics.Constitutional.MartialLaw.CustodyReview","CnLaw.Semantics.Constitutional.MartialLaw.EnforcementAndSupplementary"],"spans":[[0,55]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_02_028","1996-03-01",28,0,"1","在戒严地区遇有下列特别紧急情形之一，使用警械无法制止时，戒严执勤人员可以使用枪支等武器："],"owners":["CnLaw.Semantics.Constitutional.MartialLaw.Measures"],"spans":[[0,43]],"unmappedClauses":[]}
 
@@ -196,6 +197,190 @@ def NormSemanticsPilot.snapshot_cn_02_028 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_02_028","1996-03-01",31,0,"1","在个别县、市的局部范围内突然发生严重骚乱，严重危及国家安全、社会公共安全和人民的生命财产安全，国家没有作出戒严决定时，当地省级人民政府报经国务院批准，可以决定并组织人民警察、人民武装警察实施交通管制和现场管制，限制人员进出管制区域，对进出管制区域人员的证件、车辆、物品进行检查，对参与骚乱的人可以强行予以驱散、强行带离现场、搜查，对组织者和拒不服从的人员可以立即予以拘留；在人民警察、人民武装警察力量还不足以维持社会秩序时，可以报请国务院向中央军事委员会提出，由中央军事委员会决定派出人民解放军协助当地人民政府恢复和维持正常社会秩序。"],"owners":["CnLaw.Semantics.Constitutional.MartialLaw.EnforcementAndSupplementary"],"spans":[[0,266]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_02_028","1996-03-01",32,0,"1","本法自公布之日起施行。"],"owners":["CnLaw.Semantics.Constitutional.MartialLaw.EnforcementAndSupplementary"],"spans":[[0,10]],"unmappedClauses":[]}
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",15,0,"1","宵禁期间，在实行宵禁地区的街道或者其他公共场所通行，必须持有本人身份证件和戒严实施机关制发的特别通行证。","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art15PassDutyClauseModel
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art15PassDutyProjection
+    NormSemanticsPilot.snapshot_cn_02_028)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",16,0,"1.2","（二）管制刀具；","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.Goods","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.knives
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art16Item2Projection
+    NormSemanticsPilot.snapshot_cn_02_028)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",13,0,"1.1","（一）禁止或者限制集会、游行、示威、街头讲演以及其他聚众活动；","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art13Item1ClauseModel
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art13Item1Projection
+    NormSemanticsPilot.snapshot_cn_02_028)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",14,0,"1","戒严期间，戒严实施机关可以决定在戒严地区采取交通管制措施，限制人员进出交通管制区域，并对进出交通管制区域人员的证件、车辆、物品进行检查。","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art14ClauseModel
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art14Projection
+    NormSemanticsPilot.snapshot_cn_02_028)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",13,0,"1","戒严期间，戒严实施机关可以决定在戒严地区采取下列措施，并可以制定具体实施办法：","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art13IntroClauseModel
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art13IntroProjection
+    NormSemanticsPilot.snapshot_cn_02_028)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",13,0,"1.4","（四）实行通讯、邮政、电信管制；","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art13Item4ClauseModel
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art13Item4Projection
+    NormSemanticsPilot.snapshot_cn_02_028)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",16,0,"1","戒严期间，戒严实施机关或者戒严指挥机构可以在戒严地区对下列物品采取特别管理措施：","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art16IntroClauseModel
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art16IntroProjection
+    NormSemanticsPilot.snapshot_cn_02_028)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",21,0,"1","执行戒严任务的人民警察、人民武装警察和人民解放军是戒严执勤人员。","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art21p1ClauseModel
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art21p1Projection
+    NormSemanticsPilot.snapshot_cn_02_028)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",26,0,"1","在戒严地区有下列聚众情形之一、阻止无效的，戒严执勤人员根据有关规定，可以使用警械强行制止或者驱散，并将其组织者和拒不服从的人员强行带离现场或者立即予以拘留：","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art26IntroClauseModel
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art26IntroProjection
+    NormSemanticsPilot.snapshot_cn_02_028)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",13,0,"1.6","（六）禁止任何反对戒严的活动。","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art13Item6ClauseModel
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art13Item6Projection
+    NormSemanticsPilot.snapshot_cn_02_028)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",8,0,"1","必要时，国务院可以向中央军事委员会提出，由中央军事委员会决定派出人民解放军协助执行戒严任务。","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art8AssistClauseModel
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art8AssistProjection
+    NormSemanticsPilot.snapshot_cn_02_028)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",16,0,"1.4","（四）化学危险物品、放射性物品、剧毒物品等。","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art16Item4ClauseModel
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art16Item4Projection
+    NormSemanticsPilot.snapshot_cn_02_028)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",15,0,"1","戒严期间，戒严实施机关可以决定在戒严地区采取宵禁措施。","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art15CurfewPowerClauseModel
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art15CurfewPowerProjection
+    NormSemanticsPilot.snapshot_cn_02_028)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",28,0,"2","戒严执勤人员必须严格遵守使用枪支等武器的规定。","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art28p2ClauseModel
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art28p2Projection
+    NormSemanticsPilot.snapshot_cn_02_028)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",23,0,"1","戒严执勤人员依照戒严实施机关的规定，有权对违反宵禁规定的人予以扣留，直至清晨宵禁结束；并有权对被扣留者的人身进行搜查，对其携带的物品进行检查。","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art23ClauseModel
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art23Projection
+    NormSemanticsPilot.snapshot_cn_02_028)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",8,0,"1","戒严任务由人民警察、人民武装警察执行；必要时，国务院可以向中央军事委员会提出，由中央军事委员会决定派出人民解放军协助执行戒严任务。","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art8DutyClauseModel
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art8DutyProjection
+    NormSemanticsPilot.snapshot_cn_02_028)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",13,0,"1.3","（三）实行新闻管制；","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art13Item3ClauseModel
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art13Item3Projection
+    NormSemanticsPilot.snapshot_cn_02_028)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",28,0,"1","在戒严地区遇有下列特别紧急情形之一，使用警械无法制止时，戒严执勤人员可以使用枪支等武器：","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art28p1IntroClauseModel
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art28p1IntroProjection
+    NormSemanticsPilot.snapshot_cn_02_028)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",13,0,"1.2","（二）禁止罢工、罢市、罢课；","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art13Item2ClauseModel
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art13Item2Projection
+    NormSemanticsPilot.snapshot_cn_02_028)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",13,0,"1.5","（五）实行出境入境管制；","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art13Item5ClauseModel
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art13Item5Projection
+    NormSemanticsPilot.snapshot_cn_02_028)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",21,0,"2","戒严执勤人员执行戒严任务时，应当佩带由戒严实施机关统一规定的标志。","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art21p2ClauseModel
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art21p2Projection
+    NormSemanticsPilot.snapshot_cn_02_028)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",16,0,"1.1","（一）武器、弹药；","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.Goods","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.arms
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art16Item1Projection
+    NormSemanticsPilot.snapshot_cn_02_028)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",16,0,"1.3","（三）易燃易爆物品；","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.Goods","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.flammables
+    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art16Item3Projection
+    NormSemanticsPilot.snapshot_cn_02_028)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.EnforcementAndSupplementary","key":["cn_02_028","1996-03-01",18,0,"1.5","（五）与国计民生有重大关系的公用企业和公共设施；","List CnLaw.Semantics.Constitutional.MartialLaw.EnforcementAndSupplementary.GuardedUnitKind","enumeration"]}
 
@@ -563,188 +748,4 @@ def NormSemanticsPilot.snapshot_cn_02_028 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitutional.MartialLaw.art17p1ReceiptClauseModel
     CnLaw.Semantics.Constitutional.MartialLaw.art17p1ReceiptProjection
-    NormSemanticsPilot.snapshot_cn_02_028)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",15,0,"1","宵禁期间，在实行宵禁地区的街道或者其他公共场所通行，必须持有本人身份证件和戒严实施机关制发的特别通行证。","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art15PassDutyClauseModel
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art15PassDutyProjection
-    NormSemanticsPilot.snapshot_cn_02_028)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",16,0,"1.2","（二）管制刀具；","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.Goods","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.knives
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art16Item2Projection
-    NormSemanticsPilot.snapshot_cn_02_028)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",13,0,"1.1","（一）禁止或者限制集会、游行、示威、街头讲演以及其他聚众活动；","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art13Item1ClauseModel
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art13Item1Projection
-    NormSemanticsPilot.snapshot_cn_02_028)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",14,0,"1","戒严期间，戒严实施机关可以决定在戒严地区采取交通管制措施，限制人员进出交通管制区域，并对进出交通管制区域人员的证件、车辆、物品进行检查。","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art14ClauseModel
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art14Projection
-    NormSemanticsPilot.snapshot_cn_02_028)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",13,0,"1","戒严期间，戒严实施机关可以决定在戒严地区采取下列措施，并可以制定具体实施办法：","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art13IntroClauseModel
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art13IntroProjection
-    NormSemanticsPilot.snapshot_cn_02_028)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",13,0,"1.4","（四）实行通讯、邮政、电信管制；","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art13Item4ClauseModel
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art13Item4Projection
-    NormSemanticsPilot.snapshot_cn_02_028)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",16,0,"1","戒严期间，戒严实施机关或者戒严指挥机构可以在戒严地区对下列物品采取特别管理措施：","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art16IntroClauseModel
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art16IntroProjection
-    NormSemanticsPilot.snapshot_cn_02_028)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",21,0,"1","执行戒严任务的人民警察、人民武装警察和人民解放军是戒严执勤人员。","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art21p1ClauseModel
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art21p1Projection
-    NormSemanticsPilot.snapshot_cn_02_028)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",26,0,"1","在戒严地区有下列聚众情形之一、阻止无效的，戒严执勤人员根据有关规定，可以使用警械强行制止或者驱散，并将其组织者和拒不服从的人员强行带离现场或者立即予以拘留：","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art26IntroClauseModel
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art26IntroProjection
-    NormSemanticsPilot.snapshot_cn_02_028)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",13,0,"1.6","（六）禁止任何反对戒严的活动。","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art13Item6ClauseModel
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art13Item6Projection
-    NormSemanticsPilot.snapshot_cn_02_028)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",8,0,"1","必要时，国务院可以向中央军事委员会提出，由中央军事委员会决定派出人民解放军协助执行戒严任务。","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art8AssistClauseModel
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art8AssistProjection
-    NormSemanticsPilot.snapshot_cn_02_028)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",16,0,"1.4","（四）化学危险物品、放射性物品、剧毒物品等。","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art16Item4ClauseModel
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art16Item4Projection
-    NormSemanticsPilot.snapshot_cn_02_028)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",15,0,"1","戒严期间，戒严实施机关可以决定在戒严地区采取宵禁措施。","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art15CurfewPowerClauseModel
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art15CurfewPowerProjection
-    NormSemanticsPilot.snapshot_cn_02_028)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",28,0,"2","戒严执勤人员必须严格遵守使用枪支等武器的规定。","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art28p2ClauseModel
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art28p2Projection
-    NormSemanticsPilot.snapshot_cn_02_028)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",23,0,"1","戒严执勤人员依照戒严实施机关的规定，有权对违反宵禁规定的人予以扣留，直至清晨宵禁结束；并有权对被扣留者的人身进行搜查，对其携带的物品进行检查。","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art23ClauseModel
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art23Projection
-    NormSemanticsPilot.snapshot_cn_02_028)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",8,0,"1","戒严任务由人民警察、人民武装警察执行；必要时，国务院可以向中央军事委员会提出，由中央军事委员会决定派出人民解放军协助执行戒严任务。","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art8DutyClauseModel
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art8DutyProjection
-    NormSemanticsPilot.snapshot_cn_02_028)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",13,0,"1.3","（三）实行新闻管制；","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art13Item3ClauseModel
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art13Item3Projection
-    NormSemanticsPilot.snapshot_cn_02_028)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",28,0,"1","在戒严地区遇有下列特别紧急情形之一，使用警械无法制止时，戒严执勤人员可以使用枪支等武器：","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art28p1IntroClauseModel
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art28p1IntroProjection
-    NormSemanticsPilot.snapshot_cn_02_028)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",13,0,"1.2","（二）禁止罢工、罢市、罢课；","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art13Item2ClauseModel
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art13Item2Projection
-    NormSemanticsPilot.snapshot_cn_02_028)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",13,0,"1.5","（五）实行出境入境管制；","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art13Item5ClauseModel
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art13Item5Projection
-    NormSemanticsPilot.snapshot_cn_02_028)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",21,0,"2","戒严执勤人员执行戒严任务时，应当佩带由戒严实施机关统一规定的标志。","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.MeasuresNormClause","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art21p2ClauseModel
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art21p2Projection
-    NormSemanticsPilot.snapshot_cn_02_028)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",16,0,"1.1","（一）武器、弹药；","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.Goods","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.arms
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art16Item1Projection
-    NormSemanticsPilot.snapshot_cn_02_028)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.MartialLaw.Measures","key":["cn_02_028","1996-03-01",16,0,"1.3","（三）易燃易爆物品；","List CnLaw.Semantics.Constitutional.MartialLaw.Measures.Goods","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.flammables
-    CnLaw.Semantics.Constitutional.MartialLaw.Measures.art16Item3Projection
     NormSemanticsPilot.snapshot_cn_02_028)

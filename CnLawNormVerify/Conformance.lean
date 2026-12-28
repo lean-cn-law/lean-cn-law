@@ -760,6 +760,16 @@ private def extractOrgTypeAuditFields {model : LegalModel CnLaw.Organization.Org
   , key := model.expected.key
   , names := mapping.names }
 
+/-- Count standalone declarations, including distinct declarations at the same
+anchor. Inline quotations have a separate policy. Structural success alone says
+nothing about the availability of an independent complete text. -/
+private def standaloneSourceSummary (m : String)
+    (results : Array NormSemanticsPilot.QuotationCoverage) : String :=
+  let complete := results.count .complete
+  let status := if complete == results.size then "COMPLETE" else "REVIEW"
+  s!"STANDALONE SOURCES {status} {m}: complete={complete} excerpt={results.count .excerpt} " ++
+    s!"mismatch={results.count .mismatch} unavailable={results.count .unavailableEvidence}"
+
 unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (advisory : Bool := false) (strictValidity : Bool := false)
     (structures : List NormSemanticsPilot.SourceStructure := [])
     (completeSources : List NormSemanticsPilot.CompleteSourceEvidence := [])
@@ -1324,6 +1334,7 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
       moduleIndex := moduleIndex.insert key ((moduleIndex.getD key #[]).push name)
   for m in modules do
     let before := errors.size
+    let mut sourceResults : Array NormSemanticsPilot.QuotationCoverage := #[]
     errors := errors ++ incomplete.getD m #[]
     let independent := validityIncomplete.getD m #[]
     strictErrors := strictErrors ++ independent
@@ -1712,15 +1723,18 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
         let s ← Meta.evalExpr SourceText (mkConst ``SourceText) (mkConst n)
         unless validAnchor s.provision s.quotation && knownEdition s.provision do
           errors := errors.push s!"{n}: incomplete source anchor"
-        match NormSemanticsPilot.quotationCoverage s
-            (NormSemanticsPilot.verifiedCompleteSource? s structures completeSources) with
+        let coverage := NormSemanticsPilot.quotationCoverage s
+          (NormSemanticsPilot.verifiedCompleteSource? s structures completeSources)
+        sourceResults := sourceResults.push coverage
+        match coverage with
         | .complete => pure ()
         | .excerpt | .mismatch =>
           let issue := s!"{n}: standalone legal_source must quote the complete verified structural unit; inline a verified excerpt in the model"
           strictErrors := strictErrors.push issue
           errors := errors.push issue
         | .unavailableEvidence =>
-          IO.println s!"REVIEW {n}: independent complete source text unavailable; completeness not verified"
+          IO.println (s!"REVIEW {n}: independent complete source text unavailable; completeness not verified " ++
+            s!"(article {repr s.provision.article.key}, path {repr s.provision.paragraph})")
         let users := (sourceUsers.getD n #[]).filter (fun u => moduleOf env u == m)
         if users.size == 1 then
           IO.println s!"REVIEW {n}: one compiled local source consumer; inline at first binding unless review evidence requires a separate declaration"
@@ -1733,6 +1747,8 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
       else if reading && covered.contains n then pure ()
       else
         errors := errors.push s!"{n}: unclassified authored declaration"
+    unless sourceResults.isEmpty do
+      IO.println (standaloneSourceSummary m sourceResults)
     IO.println s!"ARCHITECTURE {if errors.size == before then "PASS" else "REVIEW"} {m}: {errors.size - before} issue(s)"
   for e in errors do IO.println s!"ERROR {e}"
   if strictValidity && !strictErrors.isEmpty then

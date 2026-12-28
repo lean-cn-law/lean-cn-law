@@ -9,8 +9,8 @@ import CnLaw.Semantics.Constitutional.PublicOffice.Assembly
 https://zhuanti.mct.gov.cn/lianghui2025_lhrdnews/8978.html
 https://www.moe.gov.cn/jyb_xwfb/s6052/moe_838/202503/t20250312_1182503.html
 
-限本版同一代表、席位、任期中已核实曾发生暂停的一次复核。第2条第3款任期
-起止由外部核实，不在此选择 DeputiesFoundations 的两种日期读法。无法确认
+限本版同一代表、席位、任期中已核实曾发生暂停的一次复核。第2条第3款所需的
+本届与下届本级人大第一次会议日期由外部核实。无法确认
 同任期或暂停前史时不能套用恢复结论。终止事实按截至复核时已发生记录。
 -/
 
