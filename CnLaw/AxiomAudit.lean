@@ -19275,16 +19275,25 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.Fundraising.statutory_cap_boundary
 -- CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling
 #print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling.contradictory_not_completed_filed
+#print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling.deregistration_binding_results
 #print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling.exception_name_allowed
 #print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling.filed_in_time_iff
+#print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling.filing_binding_result
 #print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling.filing_boundary
 #print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling.filing_none_iff
+#print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling.first_fund_negated_iff
+#print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling.first_fund_undetermined_iff
 #print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling.first_fund_unknown
 #print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling.liquidation_requires_all
 #print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling.liquidation_twelve_month_boundary
 #print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling.liquidation_unknown_preserved
+#print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling.name_use_binding_result
+#print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling.name_use_negated_iff
 #print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling.name_use_prohibited_iff
+#print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling.name_use_undetermined_iff
 #print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling.name_without_investment_not_prohibited
+#print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling.new_fund_negated_iff
+#print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling.new_fund_undetermined_iff
 #print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling.new_fund_unknown_after_liquidation
 #print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling.noFirstFundWithinYear_iff
 #print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling.noNewFundAfterLiquidation_iff
@@ -19293,6 +19302,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling.overdue_filed_iff
 #print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling.overdue_unfiled_iff
 #print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling.registered_name_allowed
+#print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling.registration_sources
 #print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling.sources_live
 #print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling.twelve_month_boundary
 #print axioms CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling.within_period_iff
@@ -21288,6 +21298,42 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.ReservedShareHeirs.art1141_reserved_le_net_estate
 #print axioms CnLaw.Semantics.ReservedShareHeirs.art1141_sufficient_reservation_compliant
 #print axioms CnLaw.Semantics.ReservedShareHeirs.art1141_work_capacity_excludes
+-- CnLaw.Semantics.CivilCommercial.Succession.ScribedWillWitnesses
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.absent_or_unsigned_witness_rejected
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.baseline_passes
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.checkAllSigned_eq_some_true_iff
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.checkAllSigned_of_none
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.checkAllSigned_of_some
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.checkAllSigned_passes_implies_check
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.checkAllSigned_strictly_stronger
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.check_eq_none_iff
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.check_eq_some_true_iff
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.check_implies_valid
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.check_none_of_duplicate
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.check_none_of_scribe_unknown
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.check_none_of_testator_present
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.check_not_pass_of_missing
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.check_of_none
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.check_of_some
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.duplicate_identity_same_old_verdict
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.identity_conflicts_give_none
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.interested_scribe_rejected
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.length_qualifiedIds
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.mem_presentIds
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.mem_qualifiedIds
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.missing_required_signatures_rejected
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.missing_scribe_and_date_examples
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.old_interface_counts_same_identity_twice
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.order_permutation_example
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.pass_scribe_is_qualified_present
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.pass_signatures
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.pass_two_distinct_qualified
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.perm_present_check
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.repeated_signature_records_do_not_change_verdict
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.scribe_double_signature_is_not_other_witness
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.two_le_length_of_mem_ne
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.unqualified_scribe_rejected
+#print axioms CnLaw.Semantics.ScribedWillWitnesses.valid_iff_check
 -- CnLaw.Semantics.CivilCommercial.Succession.TestamentaryBequestDiscretion
 #print axioms CnLaw.Semantics.TestamentaryBequestDiscretion.art1131_allotment_capped_by_estate
 #print axioms CnLaw.Semantics.TestamentaryBequestDiscretion.art1131_cap_concrete
@@ -42403,6 +42449,12 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.Economic.TonnageTax.Collection.timely_iff
 #print axioms CnLaw.Semantics.Economic.TonnageTax.Collection.valid_without_extension
 #print axioms CnLaw.Semantics.Economic.TonnageTax.Collection.voyage_iff
+-- CnLaw.Semantics.Economic.Tourism.AgencyDisclosure
+#print axioms CnLaw.Semantics.Tourism.AgencyDisclosure.disclosure_scope_pending
+#print axioms CnLaw.Semantics.Tourism.AgencyDisclosure.online_business_pending
+#print axioms CnLaw.Semantics.Tourism.AgencyDisclosure.online_display_defect
+#print axioms CnLaw.Semantics.Tourism.AgencyDisclosure.publishing_without_online_sales
+#print axioms CnLaw.Semantics.Tourism.AgencyDisclosure.website_accuracy_check
 -- CnLaw.Semantics.Economic.Tourism.AgencyOperations
 #print axioms CnLaw.Semantics.Tourism.AgencyOperations.agency_accuracy_matters
 #print axioms CnLaw.Semantics.Tourism.AgencyOperations.agency_arrangement_test
@@ -52640,6 +52692,11 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.WorkplaceSafety.InspectionReports.refusal_steps_missing
 #print axioms CnLaw.Semantics.WorkplaceSafety.InspectionReports.safety_reward_routes
 #print axioms CnLaw.Semantics.WorkplaceSafety.InspectionReports.transfer_without_receipt
+-- CnLaw.Semantics.Social.WorkplaceSafety.PenaltyPublication
+#print axioms CnLaw.Semantics.WorkplaceSafety.PenaltyPublication.safety_publication_edges
+#print axioms CnLaw.Semantics.WorkplaceSafety.PenaltyPublication.safety_publication_missing
+#print axioms CnLaw.Semantics.WorkplaceSafety.PenaltyPublication.safety_publication_pending
+#print axioms CnLaw.Semantics.WorkplaceSafety.PenaltyPublication.safety_publication_window
 -- CnLaw.Semantics.Social.WorkplaceSafety.SiteProtection
 #print axioms CnLaw.Semantics.WorkplaceSafety.SiteProtection.escape_route_requirements
 #print axioms CnLaw.Semantics.WorkplaceSafety.SiteProtection.funded_but_unsupplied

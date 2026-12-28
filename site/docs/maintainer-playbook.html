@@ -111,7 +111,7 @@
 <p><code>python scripts/repo_rsi_digest.py --hours 168</code> 的审查队列区分旧版本批准、合并冲突与状态未知。合入前核实最新提交、审查对话及 CI。</p>
 <p><strong>独立治理工作流部署前</strong>，<code>triage-and-label.yml</code> 在 Verify 工作流收到运行请求时触发分流。用 <code>python scripts/repo_rsi_digest.py --triage-item 编号 --dry-run</code> 预览指定 Issue 或 PR 的标签。</p>
 <p><strong>部署 <code>pr-governance.yml</code> 后</strong>，非草稿 PR 事件直接触发治理，定时任务继续补查缺少赛道标签的 PR。</p>
-<ul><li>用 <code>python scripts/repo_rsi_digest.py --governance-item 编号 --dry-run</code> 预览单个 PR 的处理结果。</li><li>用 <code>python scripts/repo_rsi_digest.py --merge-gate-backfill --dry-run</code> 预览所有开放非草稿 PR 的状态回填。</li><li>手动调度时选中 <code>backfill_merge_gate</code> 并保留默认的 <code>dry_run=true</code> 也可预览同一批状态。</li></ul>
+<ul><li>用 <code>python scripts/repo_rsi_digest.py --governance-item 编号 --dry-run</code> 预览单个 PR 的处理结果。</li><li>用 <code>python scripts/repo_rsi_digest.py --merge-gate-backfill --dry-run</code> 预览所有开放非草稿 PR 的状态回填。</li><li>手动调度时选中 <code>backfill_merge_gate</code> 并保留默认的 <code>dry_run=true</code> 也可预览同一批状态。</li><li>用 <code>python scripts/repo_rsi_digest.py --duplicates-backfill --dry-run</code> 预览所有开放非草稿 PR 的跨 PR 撞题提醒评论回填；<code>pr-governance.yml</code> 每 6 小时（<code>cron: &quot;17 */6 * * *&quot;</code>）自动执行同一回填，对端 PR 合并或关闭后旧提醒可随之更新或清除。手动调度时选中 <code>backfill_duplicates</code> 并保留默认的 <code>dry_run=true</code> 也可预览同一批回填。</li></ul>
 <p>以上预览均不写入 GitHub。规则集将 <code>merge-gate</code> 设为必需检查前，维护者仍须人工核对 <code>do-not-merge</code> 等阻塞标签。</p>
     </article>
   </main>

@@ -1345,6 +1345,7 @@ import CnLaw.Semantics.CivilCommercial.Succession.NonHeirClaim
 import CnLaw.Semantics.CivilCommercial.Succession.PrintedWillWitnesses
 import CnLaw.Semantics.CivilCommercial.Succession.RepresentationRelief
 import CnLaw.Semantics.CivilCommercial.Succession.ReservedShareHeirs
+import CnLaw.Semantics.CivilCommercial.Succession.ScribedWillWitnesses
 import CnLaw.Semantics.CivilCommercial.Succession.TestamentaryBequestDiscretion
 import CnLaw.Semantics.CivilCommercial.Succession.TestamentaryObligations
 import CnLaw.Semantics.CivilCommercial.Succession.Transmission
@@ -2565,6 +2566,7 @@ import CnLaw.Semantics.Economic.TobaccoMonopoly.SupplyPermits
 import CnLaw.Semantics.Economic.TollRoad.Operation
 import CnLaw.Semantics.Economic.TonnageTax.AmountLicencePenalty
 import CnLaw.Semantics.Economic.TonnageTax.Collection
+import CnLaw.Semantics.Economic.Tourism.AgencyDisclosure
 import CnLaw.Semantics.Economic.Tourism.AgencyOperations
 import CnLaw.Semantics.Economic.Tourism.AgencyTermination
 import CnLaw.Semantics.Economic.Tourism.BorderReporting
@@ -3229,6 +3231,7 @@ import CnLaw.Semantics.Social.WorkplaceSafety.HazardResponse
 import CnLaw.Semantics.Social.WorkplaceSafety.HazardResponseDuties
 import CnLaw.Semantics.Social.WorkplaceSafety.HazardResponseEvidence
 import CnLaw.Semantics.Social.WorkplaceSafety.InspectionReports
+import CnLaw.Semantics.Social.WorkplaceSafety.PenaltyPublication
 import CnLaw.Semantics.Social.WorkplaceSafety.SiteProtection
 import CnLaw.Semantics.Social.WorkplaceSafety.TrainingAndEntry
 import CnLaw.Examples.ConstructionPricePriorityPeriod

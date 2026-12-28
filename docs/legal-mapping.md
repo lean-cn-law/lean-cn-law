@@ -23201,7 +23201,7 @@ https://github.com/orgs/lean-cn-law/projects/1/views/1?pane=issue&itemId=3396830
 
 [募集模型](../CnLaw/Semantics/CivilCommercial/PrivateFunds/Fundraising.lean)与[登记备案模型](../CnLaw/Semantics/CivilCommercial/PrivateFunds/RegistrationFiling.lean)以[《私募投资基金监督管理条例》](https://flk.npc.gov.cn/detail?id=ff80818188c8b06b01898afbf07b6a96)（国务院令第 762 号，2023 年 9 月 1 日施行，见[条例语料](../corpus/private_fund_regulation.md)）的仓库语料骨架为依据，募集模型并以版本化法源引用《证券投资基金法》（2015 年修正，全国目录 cn_03_018）第 87 条第 1 款作为二百人上限的依据。判定型事实一般以 FactStatus 输入（未核定的事实标为未定，结论还取决于其他事实），人数与经过的工作日数、月数以 Nat 输入，第 22 条第 1 款备案情形的募集是否完毕与是否已备案两个状态以 Bool 输入。两个模型的 sources_live 分别检查条例生效日和相关条文的现行有效状态。关联赛道见 [#2112](https://github.com/lean-cn-law/lean-cn-law/issues/2112)。
 
-份额转让和募集核对使用[语料清单](../corpus/manifest.json)中的条例编号 `private_fund_regulation`。版本日期为 2023 年 7 月 3 日，施行日期为 2023 年 9 月 1 日。条例第 18 条第 1 款的引文保留全款，募集条件只检查首句。法源登记和原文完整性分别核对。
+份额转让、募集与登记备案核对使用[语料清单](../corpus/manifest.json)中的条例编号 `private_fund_regulation`。版本日期为 2023 年 7 月 3 日，施行日期为 2023 年 9 月 1 日。条例第 18 条第 1 款的引文保留全款，募集条件只检查首句。法源登记和原文完整性分别核对。
 
 募集模块 `CnLaw.Semantics.CivilCommercial.PrivateFunds.Fundraising`，命名空间 `CnLaw.Semantics.CivilCommercial.PrivateFunds.Fundraising`。
 
@@ -23209,7 +23209,7 @@ https://github.com/orgs/lean-cn-law/projects/1/views/1?pane=issue&itemId=3396830
 
 登记备案模块 `CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling`，命名空间 `CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling`。
 
-合格投资者身份、是否为他人代持、是否向不特定对象宣传推介、是否已经登记、是否进行投资活动、是否属于名称使用的除外情形、是否全部清算完毕、12 个月内是否已备案首只或新基金，以及经过的工作日数和月数，均由调用方事先核定后作为输入。累计投资者人数按条例第 18 条第 1 款的“累计”口径输入，穿透核查和合并计算由外部完成。模型不处理合格投资者的具体标准（第 18 条第 3 款），不处理第 19 条适当性匹配，也不计算工作日和日历期间。
+合格投资者身份、是否为他人代持、是否向不特定对象宣传推介、是否已经登记、是否使用相关名称、是否进行投资活动、是否属于名称使用的除外情形、是否全部清算完毕、12 个月内是否已备案首只或新基金，以及经过的工作日数和月数，均由调用方提供。累计投资者人数按条例第 18 条第 1 款的“累计”口径输入，穿透核查和合并计算由外部完成。模型不处理合格投资者的具体标准（第 18 条第 3 款），不处理第 19 条适当性匹配，也不计算工作日和日历期间。
 
 | 条文 | 核验规则 | Lean 证明 |
 |---|---|---|
@@ -23220,9 +23220,19 @@ https://github.com/orgs/lean-cn-law/projects/1/views/1?pane=issue&itemId=3396830
 | 仅投资者资格影响结论时 | 人数恰好达到上限且其余五项禁止情形均已排除。即使参与者资格待核，人数条件仍成立，另三项判断待核。 | `eligibility_at_limit` |
 | 基金法第 92 条第 2 款转引第 87、91 条 | 实际转让须满足对象和人数要求，还须排除第 91 条所列禁止情形。超限、存在不合格者参与或查实任一禁止情形，均可否定转让条件。人数未超限、没有查实阻却条件但仍有事实待核时，转让判断待核。 | `transfer_established_iff`、`transfer_negated_iff`、`transfer_undetermined_iff` |
 | 基金法第 92 条两款的不同作用 | 合同判断只查签约和合同条款。转让判断另查转让事实及两条转引条件。未发生转让时，条件式为真仅表示本款未触发。 | `contract_result`、`transfer_result` |
-| 条例第 10 条第 4 款 | 未经登记使用“基金”或者“基金管理”字样或者近似名称进行投资活动的，受该款禁止，但法律、行政法规和国家另有规定的除外。已登记、未进行投资活动或适用除外规定的，不因该款被禁止。 | name_use_prohibited_iff、registered_name_allowed、non_investment_name_allowed、name_without_investment_not_prohibited、exception_name_allowed |
-| 条例第 22 条第 1 款 | 募集完毕之日起 20 个工作日内办理备案。“内”按含第 20 个工作日理解；第 21 个工作日起为逾期，并区分逾期已备案与逾期未备案；募集尚未完毕时期限尚未起算，募集未完毕却出现已备案或正工作日数时返回无结果以防误判。 | filing_boundary、filing_none_iff、not_started_iff、filed_in_time_iff、within_period_iff、overdue_filed_iff、overdue_unfiled_iff、contradictory_not_completed_filed |
-| 条例第 14 条第 1 款第（四）、（五）项 | 登记之日起 12 个月内未备案首只私募基金，或者所管理的私募基金全部清算后自清算完毕之日起 12 个月内未备案新的私募基金的，登记备案机构应注销登记；全部清算或 12 个月内备案状态未定时保留未定。这里的 12 个月是模型中的整数月边界（满 12 个月时仍在期间内），不代表已实现日历期限计算。 | noFirstFundWithinYear_iff、twelve_month_boundary、first_fund_unknown、noNewFundAfterLiquidation_iff、liquidation_twelve_month_boundary、liquidation_requires_all、liquidation_unknown_preserved、new_fund_unknown_after_liquidation |
+| 条例第 10 条第 4 款 | 任何单位或个人未经登记，使用“基金”或“基金管理”字样或近似名称进行投资活动，且无适用的除外规定时，本款禁止该行为。已登记、适用例外、未使用相关名称或未进行该投资活动，任一项即可排除本款禁止。其余情形待核。 | `name_use_prohibited_iff`、`name_use_negated_iff`、`name_use_undetermined_iff`、`name_use_binding_result`、`registered_name_allowed`、`non_investment_name_allowed`、`name_without_investment_not_prohibited`、`exception_name_allowed` |
+| 条例第 14 条第 1 款第（四）项 | 自管理人登记之日起，超过 12 个月且期内未备案首只私募基金，事由成立。仍在期内或已按期备案，事由不成立。只有超期且期内备案事实待核时，结果才待核。 | `noFirstFundWithinYear_iff`、`first_fund_negated_iff`、`first_fund_undetermined_iff`、`twelve_month_boundary`、`first_fund_unknown` |
+| 条例第 14 条第 1 款第（五）项 | 所管理的私募基金尚未全部清算，事由不成立。是否全部清算待核，结果待核。确认全部清算后，自清算完毕之日起另算 12 个月。超期且期内未备案新基金，事由成立。仍在期内或已按期备案，事由不成立。超期且期内备案事实待核，结果待核。 | `noNewFundAfterLiquidation_iff`、`new_fund_negated_iff`、`new_fund_undetermined_iff`、`liquidation_twelve_month_boundary`、`liquidation_requires_all`、`liquidation_unknown_preserved`、`new_fund_unknown_after_liquidation` |
+| 条例第 14 条第 1 款的两项注销事由 | 第（四）项或第（五）项任一成立，登记备案机构应当及时注销管理人登记并予以公示。两项均排除时仍须另查其他事由。模型分别返回两项结果，不判断第二款的注销前程序。 | `deregistration_binding_results`、`registration_sources` |
+| 条例第 22 条第 1 款 | 私募基金管理人应自募集完毕之日起 20 个工作日内向登记备案机构报送材料，办理备案。第 20 个工作日仍在期内，第 21 个工作日起逾期。期内和逾期都区分已备案与未备案。募集未完毕且尚未备案、经过工作日数为零，期限尚未起算。募集未完毕时，若已备案或经过的工作日数为正，输入矛盾，返回 `none`。 | `filing_binding_result`、`filing_boundary`、`filing_none_iff`、`not_started_iff`、`filed_in_time_iff`、`within_period_iff`、`overdue_filed_iff`、`overdue_unfiled_iff`、`contradictory_not_completed_filed` |
+
+### 登记与备案事实如何核对
+
+登记备案模块的五处引文按[国务院令第 762 号公布文本](https://www.mee.gov.cn/zcwj/gwywj/202307/t20230710_1035724.shtml)核对。第 10 条第 4 款引全款，第 14 条第 1 款引用引领句和第（四）、（五）项，第 22 条第 1 款只引用引领句。[国家行政法规库](https://xzfg.moj.gov.cn/front/law/detail?LawID=1673)第 14 条两项序号用半角括号，此处按固定语料保留全角括号。
+
+- 第 10 条只核同一主体是否在该投资活动中使用相关名称。名称是否近似，以及法律、行政法规和国家另有规定的例外是否适用于该行为，均由外部核定。已确认未经登记并用该名称投资时，例外待核会使结论待核。若查明没有进行该投资活动，即使例外待核也能排除本款禁止。排除本款禁止不能证明投资活动全面合法。
+- 第 14 条由外部分别核定登记和全部清算完毕两个起点、各自是否超期及期内备案事实。12 表示期间末，13 是已超期的示例。超过期间末即按大于 12 输入，无须等满 13 个月。不能截去不足整月的部分来推算是否超期。
+- 第 22 条须查明募集和备案状态，工作日数由外部核定。已备案的计至办理时，未备案的计至核查时。例如第 20 个工作日已备案，第 21 个工作日核查仍属按期办理。模型不计算节假日顺延，也不判断登记或备案材料是否齐备。
 
 罚则对应关系：第 44 条针对未依第 10 条登记而使用相关名称进行投资活动的情形；第 48 条针对违反第 17、18、20 条关于合格投资者管理和募集方式等规定的情形；第 50 条针对违反第 22 条第 1 款未对募集完毕的私募基金办理备案的情形。模型只刻画上述规则条件，不计算罚款数额，也不判断个案责任。第 50 条的“未……办理备案”是否包括逾期办理，条文没有直接写明，模型不作这一认定，因此在输出中分开保留逾期已备案与逾期未备案。
 
@@ -29043,6 +29053,29 @@ https://github.com/orgs/lean-cn-law/projects/1/views/1?pane=issue&itemId=3396929
 | 法源定位 | 核对实体和程序依据。 | `provision_locations` |
 
 同一时点按分核算，仅计两方对受害人的有效赔付。假设执行后的损失缺口就是仍不能履行的部分，学校实付均为有效补充赔付。另有受偿、后续清偿或已追偿时须另核。
+
+---
+
+模块 `CnLaw.Semantics.CivilCommercial.Succession.ScribedWillWitnesses`，命名空间 `CnLaw.Semantics.ScribedWillWitnesses`。
+
+[《民法典》第 1135、1140 条](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_60fb3863b7364b759123a42d1df568ca.html)与[最高人民法院继承编解释（一）第 24 条](https://www.court.gov.cn/zixun/xiangqing/282091.html)均自 2021 年 1 月 1 日施行。[ScribedWillWitnesses.lean](../CnLaw/Semantics/CivilCommercial/Succession/ScribedWillWitnesses.lean)把代书遗嘱中代书人、在场见证人与签名人的身份对应关系展开为可核验模型，见证资格沿用 [PrintedWillWitnesses.lean](../CnLaw/Semantics/CivilCommercial/Succession/PrintedWillWitnesses.lean) 的 `Witness.assessed`。
+
+| 核验内容 | 模型 | 定理 |
+|---|---|---|
+| 第 1140 条与解释第 24 条：继承人、受遗赠人及其债权人、债务人、共同经营合伙人不具有见证资格，保留其他已认定的利害关系 | `qualifiedIds` | `mem_qualifiedIds`、`length_qualifiedIds` |
+| 在场名单身份重复、遗嘱人混入名单或代书人身份未知时返回 `none`，须先核清；不得当作通过或不通过 | `check` | `check_eq_none_iff`、`check_none_of_duplicate`、`check_none_of_testator_present`、`check_none_of_scribe_unknown` |
+| 第 1135 条：代书人须为在场合格见证人之一，遗嘱人和代书人本人签名，另有至少一名身份不同的在场合格见证人签名，年月日齐全，恰好对应 `some true` | `check` | `check_eq_some_true_iff`、`pass_scribe_is_qualified_present`、`pass_signatures`、`pass_two_distinct_qualified` |
+| 缺失签名、日期不全、没有第二名不同身份的在场合格见证人，或代书人不具资格时，不通过 | `check` | `check_not_pass_of_missing` |
+| 全体在场合格见证人均签名的加强核验及其与基本核验的关系 | `checkAllSigned` | `checkAllSigned_eq_some_true_iff`、`checkAllSigned_passes_implies_check`、`checkAllSigned_strictly_stronger` |
+| 在场名单排列顺序不影响核验结果 | `check` | `perm_present_check` |
+| 向旧 `WillForm` 接口投影：通过新核验必通过旧人数检查；名单无冲突时双向等价；重复身份记录使身份核验为 `none` 而旧接口仍判通过；旧接口计数不区分同一身份 | `toCounts` | `check_implies_valid`、`valid_iff_check`、`duplicate_identity_same_old_verdict`、`old_interface_counts_same_identity_twice` |
+| 身份边界回归：不合格人员实际代书、代书人为继承人或利害关系人、代书人与另一签名人为同一人、未在场者签名、代书人或遗嘱人未签名、重复签名记录、名单换序、代书人未知、日期不全 | `Document`、`check` | `baseline_passes`、`unqualified_scribe_rejected`、`interested_scribe_rejected`、`identity_conflicts_give_none`、`scribe_double_signature_is_not_other_witness`、`absent_or_unsigned_witness_rejected`、`missing_required_signatures_rejected`、`repeated_signature_records_do_not_change_verdict`、`order_permutation_example`、`missing_scribe_and_date_examples` |
+
+`check` 的 "其他见证人" 只要求至少一名身份不同的在场合格见证人签名；在场全部合格见证人是否均须签名存在解释空间，`checkAllSigned` 将该条件单列并证明其通过蕴含 `check` 通过。`some false` 表示身份事实一致但第 1135 条必要条件未全部满足。
+
+`toCounts` 把身份事实折算为旧接口与人数条件，不改变既有 `WillFormalityRequirements` 接口。旧接口假定调用者已核定名单为不同身份的合格在场者；在无身份冲突的共同定义域内两套核验一致，重复身份记录与同一人重复签名不增加见证人。
+
+身份归属、签名真伪、行为能力、继承人或者受遗赠人身份及利害关系均由外部核定。模型只检查日期要素是否齐全，不判断公历日期是否合法、遗嘱最终效力及其他人员漏签的后果。
 
 ---
 
@@ -46417,13 +46450,15 @@ python3 -B scripts/normverify_scaffold.py diagnose --law-id cn_05_005 --articles
 | --- | --- | --- |
 | 第46条第1款 | 管道企业须与矿企协商确定方案。沿用同款通过矿区的背景，按安全防护要求需要矿企预建或采取其他措施，任一需要成立，管道企业即承担由此增加的费用。 | `plan_status`、`prevention_status` |
 | 第46条第2款 | 先核未依约防护是否造成地灾，再核是否因此需要改建、搬迁或其他防护。两段因果均成立时，矿企承担由此增加的费用。地灾类型开放，不另要求协商记录。 | `response_status`、`mining_costs_distinct` |
-| 第47条第1款 | 铁路、公路等工程修建防洪、分流等水工防护设施，可能影响管道保护时须事先通知管道企业并注意保护下游已建成的管道水工防护设施。 | `precautions_status`、`strict_notice`、`omission_status`、`notice_edges` |
-| 第47条第2款 | 修建造成上述下游设施功能受影响且因此需要新建、改建或扩建，工程建设单位负担相应增费。已尽通知保护义务仍可能触发。 | `works_status`、`expansion_despite_care` |
+| 第47条第1款 | 铁路、公路等建设工程修建防洪、分流等水工防护设施，可能影响管道保护时须事先通知管道企业并注意保护下游已建成的管道水工防护设施。 | `precautions_status`、`strict_notice`、`omission_status`、`notice_edges` |
+| 第47条第2款 | 建设工程修建防洪、分流等水工防护设施，使上述下游设施功能受影响且因此需要新建、改建或扩建的，工程建设单位负担相应增费。已尽通知保护义务仍可能触发。 | `works_status`、`expansion_despite_care` |
 | 第46条（联查第47条第2款） | 按证据状态列出管道企业、矿企和工程建设单位各自承担的全部匹配费用项目。协商方案和通知保护义务不列为费用。 | `cost_assignment` |
 
 联查定理只在第46条登记。用 `costs.expected m h .established` 查已确认的费用项目及承担者，改用 `.undetermined` 查待核项。仅有风险且功能影响被排除时，即使施工方未通知，也不能据第47条第2款转嫁费用。
 
 `Mining` 中的 `failedAgreement` 指矿企未按约定落实防护措施。履行情况不明时，该项待核。`causedDisaster` 判断该行为是否造成地灾，`requiresRebuild`、`requiresMove`、`requiresOther` 分别判断地灾是否导致改建、搬迁、其他防护的需要。
+
+`Hydraulic.building` 两款共用，但主体口径不同：第47条第1款的主体限于「铁路、公路等建设工程」，第2款的主体为「建设工程」，范围更宽。录入 `building` 时按所适用那一款的主体范围认定；不得用第2款的宽主体认定第1款的通知保护义务。
 
 同一适用工程的矿区和水工情形分别录入。证据冲突或不足的要件留待核定。通知时间减相关水工设施开始修建时间，用同一精度的整数差表示。“事先”取严格小于零，确证同时不满足，同日不明先后用 `.unresolved`。该起点是解释选择，未引入固定提前天数。约定内容、注意保护、因果及工程必要性由外部认定。不计算金额、不裁定重复费用或其他责任。
 
@@ -49045,6 +49080,26 @@ python scripts/semantic_coverage.py
 第12条按同一笔本金一次缴清计算。起算和顺延由外部核准，末日编号为15，之后连续计滞纳日。本金以分输入，滞纳金保留到万分之一分，不决定实收舍入。例中10000分在第17日缴清，滞纳2日，计10分。
 
 第17条以应缴日为起点，输入至海关实施补征或追征的非负日差。起算日是否计入、假日规则及日历须另核。例中不计首日、不顺延，从2023-03-01起经过367日，补征已超期，违规追征仍在期内。违规因果未明时，此例的追征权限未决。追征滞纳金另以依法实施追征及核定日数为输入，不自动与第12条累加。未确认应税身份或负责人资格时，不据此推定免责。
+
+---
+
+## 网络经营旅行社业务与网站发布旅游经营信息
+
+模块 `CnLaw.Semantics.Economic.Tourism.AgencyDisclosure`，命名空间 `CnLaw.Semantics.Tourism.AgencyDisclosure`。
+
+[《中华人民共和国旅游法》](https://lyfw.mct.gov.cn/site/special/details?id=1599)（`cn_05_045`）采用 [2018-10-26 第二次修正并施行的版本](https://www.guide.gov.cn/zwgk/fdzdgknr/flfg/gjfg/content_595519)。2026-12-19 核对，所引文字与固定镜像 `lexifina/china-law@8cfb75cf/法律/旅游法` 一致。[2026-11-06 修改十五部法律的决定](https://legalinfo.moj.gov.cn/zhfxfzzx/fzzxyw/202611/t20261108_541570.html)不涉及本法。检索 2026-08-28 以后公开资料，未发现通过的新版本。
+
+本模块仅核第48条；主干既有旅行社信息、合同与告知模型见[旅行社信息](mapping/economic/tourism-travel-information.md)等对应映射。
+
+| 条款 | 要核实的事实与结果 | 证明 |
+| --- | --- | --- |
+| 48(1) | 网络经营旅行社业务时分别查许可和主页标明。即使有许可，主页未标或位置不显著仍有遗漏。经营待核时，许可与展示各自满足才排除相应欠缺，否则该项待核。 | `online_display_defect`, `online_business_pending` |
+| 48(2) | 网站发布旅游经营信息即须保证真实、准确。仅发布而未经营旅行社业务，信息不准确仍可认定本款要求未满足。 | `website_accuracy_check`, `publishing_without_online_sales` |
+| 48 | 主体不符、适用范围不明或材料冲突时，两项判断返回待核。 | `disclosure_scope_pending` |
+
+**如何读结果**
+
+第48条第1款分别输出两项欠缺，无证也要核对主页标明情况。先看义务是否触发，再看是否已触发而未履行。否定后一项可能仅因义务未触发。首个输入由核验者确认主体、范围和证据一致性，冲突时传待核。第48条第2款只核所发布信息，不判断许可。上述反例针对误读，不据此认定法律缺陷。
 
 ---
 
@@ -53988,6 +54043,24 @@ python3 -B scripts/normverify_scaffold.py diagnose --law-id cn_06_017 --articles
 | 59 前后段 | 从业人员迟报其他不安全因素，两类法定接报人中实际收到报告的人仍须及时处理。立即报告本身不能证明该人已收到。身份符合、接报待核而明确未处理时，只能排除已触发且履行，不能据此判定义务已触发。 | `report_and_receipt` |
 
 “立即”和“及时”分别取证，不换算为固定小时数。第 59 条的接报事实限同一事项，不以第 46 条检查中的内部报告或第 83 条事故发生后的报告替代。上述判断不认定违法或处罚。
+
+---
+
+## 处罚信息何时公开算超期？
+
+模块 `CnLaw.Semantics.Social.WorkplaceSafety.PenaltyPublication`，命名空间 `CnLaw.Semantics.WorkplaceSafety.PenaltyPublication`。
+
+[《中华人民共和国安全生产法》](https://www.mem.gov.cn/fw/flfgbz/fg/202107/t20210716_416558.shtml)（`cn_06_016`）采用[2021-06-10 修正、自 2021-09-01 施行的文本](https://www.jyg.gov.cn/yjj/zwxxgk/zc/zcfg/art/2025/art_82287695941c47e8979e05325f794859.html)。[2026-11-06 修改决定](https://legalinfo.moj.gov.cn/zhfxfzzx/fzzxyw/202611/t20261108_541570.html)自公布之日起施行，仅改本法第8条第1款，与所引条款无关。2026-12-19 核对应急管理部正文，所引文字与固定镜像 `lexifina/china-law@8cfb75cf/法律/安全生产法` 一致。
+
+本模块仅核第78条第2款的处罚信息公示期限；第78条第1款（违法行为信息库、公告及联合惩戒）不在本模块范围。第73、87、88条等既有主干模型分别见[检查与举报](mapping/social/workplace-safety-reports.md)和[事故调查](mapping/social/accident-oversight.md)。
+
+| 条.款 | 事实与后果 | 定理 |
+| --- | --- | --- |
+| 78.2 | 监管部门对生产经营单位作出处罚决定后，在监管部门公示系统曝光的期限为7个工作日。缺计数且先后未被否定，结果待核。 | `safety_publication_window`、`safety_publication_missing`、`safety_publication_edges`、`safety_publication_pending` |
+
+第78条第2款只查已公示事件的时序。按“后”从决定次日起算，按“内”包含第7个工作日。外部按适用日历统计至公示前一日已过的完整工作日。决定当天稍后公示计0，第6、7、8个工作日分别计5、6、7。第7个工作日结束后即使次日休息也已超期。若公示并非在决定之后却填入正数，结果待核。
+
+监管部门指负有安全生产监督管理职责的部门。未核定或证据有冲突的事实填未定。指定主体不符或不明时，对该主体的判断待核。否定仅说明所查条件不成立，不能推出免责。上述证明不判断个案事实认定或处罚。
 
 ---
 

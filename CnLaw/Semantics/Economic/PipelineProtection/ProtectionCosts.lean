@@ -133,8 +133,11 @@ open CnLaw CnLaw.Organization
     m.failedAgreement.and (m.causedDisaster.and
       (m.requiresRebuild.or (m.requiresMove.or m.requiresOther)))
 
-/-- 每一项工程需要均指因相应功能受影响而需要的管道水工防护工程。 -/
+/-- 每一项工程需要均指因相应功能受影响而需要的管道水工防护工程。
+`building` 两款共用，但主体口径不同：第47条第1款为「铁路、公路等建设工程」，第2款为「建设工程」。
+`precautions` 按第1款的主体口径读取，`works` 按第2款的主体口径读取，不得以第2款的宽主体认定第1款的通知保护义务。 -/
 @[legal_model] structure Hydraulic where
+  /-- 正在修建防洪、分流等水工防护设施；第47条第1款主体为「铁路、公路等建设工程」，第2款主体为「建设工程」。 -/
   building : FactStatus
   possibleImpact : FactStatus
   causedFunctionalImpact : FactStatus

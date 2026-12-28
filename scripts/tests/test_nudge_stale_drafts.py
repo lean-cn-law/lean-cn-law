@@ -557,6 +557,37 @@ class ApiPaginationAndApplyTests(unittest.TestCase):
         self.assertEqual(by_num[2].reason, "already_nudged_same_sha")
         self.assertEqual(by_num[3].action, "nudge")
 
+    def test_fetch_open_draft_prs_backfills_truncated_review_history(self) -> None:
+        draft_long = _make_pr(4, is_draft=True, reviews_has_prev=True, reviews=[])
+        rest_reviews = [
+            {
+                "state": "COMMENTED",
+                "body": "LGTM",
+                "submitted_at": _iso(NOW - timedelta(hours=10)),
+                "user": {"login": "peer", "type": "User"},
+            }
+        ]
+        with patch.object(nudge, "_gh_graphql", return_value=self._gql_page([draft_long])) as gql, patch.object(
+            nudge, "_gh_request", return_value=(rest_reviews, {})
+        ) as rest:
+            drafts = nudge.fetch_open_draft_prs(nudge.DEFAULT_REPO, "tok")
+
+        self.assertEqual(gql.call_count, 1)
+        rest.assert_called_once()
+        self.assertIn("/pulls/4/reviews", rest.call_args.args[1])
+        decisions = nudge.plan_draft_nudges(drafts, now=NOW)
+        self.assertEqual(decisions[0].action, "nudge")
+
+        # A failing backfill keeps the truncated reviews connection and skips as incomplete_history.
+        with patch.object(nudge, "_gh_graphql", return_value=self._gql_page([draft_long])), patch.object(
+            nudge, "_gh_request", side_effect=RuntimeError("offline")
+        ) as rest:
+            drafts = nudge.fetch_open_draft_prs(nudge.DEFAULT_REPO, "tok")
+        rest.assert_called_once()
+        decisions = nudge.plan_draft_nudges(drafts, now=NOW)
+        self.assertEqual(decisions[0].action, "skip")
+        self.assertEqual(decisions[0].reason, "incomplete_history")
+
     @staticmethod
     def _gql_live_pr(pr: dict[str, object] | None) -> dict[str, object]:
         return {"repository": {"pullRequest": pr}}
@@ -575,6 +606,7 @@ class ApiPaginationAndApplyTests(unittest.TestCase):
         ]
         with (
             patch.object(nudge, "_gh_graphql", side_effect=pages) as fetch,
+            patch.object(nudge, "_gh_request", side_effect=RuntimeError("offline")) as rest,
             patch.object(nudge, "post_pr_comment", return_value="mock") as post,
         ):
             summary, rc = nudge.execute_nudge_run(repo=nudge.DEFAULT_REPO, token="tok", apply=True, now=NOW)
@@ -582,6 +614,8 @@ class ApiPaginationAndApplyTests(unittest.TestCase):
             query = " ".join(call.args[0].split())
             self.assertRegex(query, r"reviews\(last: \d+\) \{ pageInfo \{ hasPreviousPage \} "
                                     r"nodes \{ state body author \{ login __typename \}")
+        self.assertEqual(rest.call_count, 1)
+        self.assertIn("/pulls/2/reviews", rest.call_args.args[1])
         self.assertEqual(rc, 0)
         self.assertEqual(summary["skip_reasons"], {"opt_out": 1, "incomplete_history": 2})
         post.assert_called_once()
@@ -796,6 +830,7 @@ class ApiPaginationAndApplyTests(unittest.TestCase):
                 with (
                     patch.object(nudge, "fetch_open_draft_prs", return_value=[scanned]),
                     patch.object(nudge, "_gh_graphql", return_value=self._gql_live_pr(live_pr)),
+                    patch.object(nudge, "_gh_request", side_effect=RuntimeError("offline")) as gh,
                     patch.object(nudge, "post_pr_comment") as post,
                 ):
                     summary, rc = nudge.execute_nudge_run(repo=nudge.DEFAULT_REPO, token="tok", apply=True, now=NOW)
@@ -804,10 +839,99 @@ class ApiPaginationAndApplyTests(unittest.TestCase):
                 self.assertEqual(summary["posted_count"], 0)
                 self.assertEqual(len(summary["skipped_at_apply"]), 1)
                 self.assertEqual(summary["skipped_at_apply"][0]["reason"], "incomplete_history")
-                with patch.object(nudge, "_gh_graphql", return_value=self._gql_live_pr(live_pr)):
+                if label in ("comments:truncated", "reviews:truncated"):
+                    # Truncated history is backfilled over REST before giving up; the offline stub keeps it fail-closed.
+                    self.assertEqual(gh.call_count, 1)
+                else:
+                    gh.assert_not_called()
+                with (
+                    patch.object(nudge, "_gh_graphql", return_value=self._gql_live_pr(live_pr)),
+                    patch.object(nudge, "_gh_request", side_effect=RuntimeError("offline")),
+                ):
                     self.assertFalse(
                         nudge.confirm_still_matching_draft(nudge.DEFAULT_REPO, 602, head, "tok", now=NOW)
                     )
+
+    def test_live_recheck_backfills_truncated_history_before_deciding(self) -> None:
+        head = "aaaa7777" + "0" * 32
+        scanned = _make_pr(603, head_oid=head, hours_ago=8.0, ci_state="SUCCESS")
+        truncated = _make_pr(603, head_oid=head, hours_ago=8.0, ci_state="SUCCESS")
+        truncated["comments"] = {"pageInfo": {"hasPreviousPage": True}, "nodes": []}
+        truncated["reviews"] = {"pageInfo": {"hasPreviousPage": True}, "nodes": []}
+
+        def rest_ok(method: str, url: str, token: str) -> tuple[object, dict[str, str]]:
+            if "/issues/603/comments" in url:
+                return (
+                    [
+                        {
+                            "body": f"讨论 {i}",
+                            "created_at": _iso(NOW - timedelta(minutes=30)),
+                            "user": {"login": "contributor1", "type": "User"},
+                        }
+                        for i in range(150)
+                    ],
+                    {},
+                )
+            if "/pulls/603/reviews" in url:
+                return (
+                    [
+                        {
+                            "state": "COMMENTED",
+                            "body": "LGTM",
+                            "user": {"login": "peer", "type": "User"},
+                            "submitted_at": _iso(NOW - timedelta(minutes=20)),
+                        }
+                    ],
+                    {},
+                )
+            raise AssertionError(f"unexpected REST call {method} {url}")
+
+        with (
+            patch.object(nudge, "fetch_open_draft_prs", return_value=[scanned]),
+            patch.object(nudge, "_gh_graphql", return_value=self._gql_live_pr(truncated)),
+            patch.object(nudge, "_gh_request", side_effect=rest_ok) as gh,
+            patch.object(nudge, "post_pr_comment") as post,
+        ):
+            summary, rc = nudge.execute_nudge_run(repo=nudge.DEFAULT_REPO, token="tok", apply=True, now=NOW)
+        self.assertEqual(rc, 0)
+        post.assert_called_once()
+        self.assertEqual(summary["posted_count"], 1)
+        self.assertEqual(gh.call_count, 2)
+        called_urls = [call.args[1] for call in gh.call_args_list]
+        self.assertTrue(any("/issues/603/comments" in url for url in called_urls))
+        self.assertTrue(any("/pulls/603/reviews" in url for url in called_urls))
+
+        def rest_with_reservation(method: str, url: str, token: str) -> tuple[object, dict[str, str]]:
+            if "/issues/603/comments" in url:
+                return (
+                    [
+                        {
+                            "body": "保留草稿，等我补充完再送审。",
+                            "created_at": _iso(NOW - timedelta(minutes=2)),
+                            "user": {"login": "contributor1", "type": "User"},
+                        }
+                    ],
+                    {},
+                )
+            if "/pulls/603/reviews" in url:
+                return ([], {})
+            raise AssertionError(f"unexpected REST call {method} {url}")
+
+        with (
+            patch.object(nudge, "_gh_graphql", return_value=self._gql_live_pr(truncated)),
+            patch.object(nudge, "_gh_request", side_effect=rest_with_reservation),
+        ):
+            decision = nudge.confirm_live_draft_nudge(nudge.DEFAULT_REPO, 603, head, "tok", now=NOW)
+        self.assertEqual(decision.action, "skip")
+        self.assertEqual(decision.reason, "opt_out")
+
+        with (
+            patch.object(nudge, "_gh_graphql", return_value=self._gql_live_pr(truncated)),
+            patch.object(nudge, "_gh_request", side_effect=RuntimeError("offline")),
+        ):
+            decision = nudge.confirm_live_draft_nudge(nudge.DEFAULT_REPO, 603, head, "tok", now=NOW)
+        self.assertEqual(decision.action, "skip")
+        self.assertEqual(decision.reason, "incomplete_history")
 
     def test_cli_json_output_and_flag_validation(self) -> None:
         sample = _make_pr(777, hours_ago=5.0, ci_state="SUCCESS")

@@ -294,7 +294,22 @@ def _missing_theorem_error(
         owners = sorted(m for m, names in full_theorems.items() if m != module and theorem in names)
         hints: list[str] = []
         if owners:
-            hints.append(f"该定理实际声明于模块 {', '.join(owners[:5])}")
+            inside_owners = [
+                m for m in owners if m.startswith(("CnLaw.Semantics.", "CnLaw.Findings."))
+            ]
+            outside_owners = [
+                m for m in owners if not m.startswith(("CnLaw.Semantics.", "CnLaw.Findings."))
+            ]
+            if outside_owners:
+                owner_list = ", ".join(inside_owners[:5] + outside_owners[:5])
+                hints.append(
+                    f"该定理实际声明于模块 {owner_list}；"
+                    f"其中 {', '.join(outside_owners[:5])} 不在允许登记范围内"
+                    "（仅限 CnLaw.Semantics.* 或 CnLaw.Findings.*），"
+                    "范围外模块的真实声明不能用来登记覆盖，请改填其所属的 Semantics 或 Findings 模块"
+                )
+            else:
+                hints.append(f"该定理实际声明于模块 {', '.join(inside_owners[:5])}")
         parts = module.split(".")
         module_rel = Path(*parts).with_suffix(".lean").as_posix()
         module_exists = root.joinpath(*parts).with_suffix(".lean").is_file()

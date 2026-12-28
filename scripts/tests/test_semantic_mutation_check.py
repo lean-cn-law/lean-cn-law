@@ -13,6 +13,7 @@ import contextlib
 import copy
 import io
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -1809,6 +1810,49 @@ theorem more (a b : Nat) :
             self.assertEqual(text[start:dot], lhs)
             self.assertEqual(text[masked.index(rhs, dot):end], rhs)
 
+    def test_corpus_has_no_application_prefix_adjacent_to_parenthesized_receiver(self) -> None:
+        """Lean 4 rejects `f(x)` application without whitespace (`lean` reports `unexpected token '('`),
+        so a fact-status receiver can never be glued to an application prefix such as `prev(p).2.1.or x`.
+        The backward parser therefore keeps the receiver itself as the left operand; this corpus scan
+        fails as soon as `ident(...).field` shows up, which is when the prefix must be folded in."""
+
+        ident_before = re.compile(r"[A-Za-z0-9_'\u2080-\u2089]")
+        keywords = {"if", "then", "else", "match", "with", "fun", "do", "let", "have", "by",
+                    "return", "at", "show", "from", "where", "in", "for", "unless", "mut"}
+
+        def glued_prefix_projections(raw: str) -> list[str]:
+            masked = smc.mask_lean_source(raw)
+            hits: list[str] = []
+            for match in re.finditer(r"\)\s*\.", masked):
+                depth = 0
+                for i in range(match.start(), -1, -1):
+                    if masked[i] == ")":
+                        depth += 1
+                    elif masked[i] == "(":
+                        depth -= 1
+                        if depth == 0:
+                            if i == 0 or not ident_before.match(masked[i - 1]):
+                                break
+                            word = re.search(r"[A-Za-z0-9_'\u2080-\u2089]+$", masked[:i]).group(0)
+                            if word not in keywords:
+                                hits.append(masked[max(0, i - 30):match.end() + 20])
+                            break
+            return hits
+
+        sample = "def rule (p : FactStatus × FactStatus) : FactStatus := prev(p).2.1.or x\n"
+        self.assertTrue(glued_prefix_projections(sample), "scan must detect a glued application prefix")
+        hits: dict[str, list[str]] = {}
+        for path in sorted(ROOT.rglob("*.lean")):
+            if ".lake" in path.parts:
+                continue
+            raw = path.read_text(encoding="utf-8", errors="ignore")
+            if not re.search(r"[A-Za-z0-9_'\u2080-\u2089]\(", raw) or not re.search(r"\)\s*\.", raw):
+                continue
+            found = glued_prefix_projections(raw)
+            if found:
+                hits[str(path.relative_to(ROOT))] = found
+        self.assertEqual(hits, {})
+
     def test_prefix_and_dot_notation_produce_one_mutant_per_edit(self) -> None:
         for op, swap in [("and", "or"), ("or", "and")]:
             for form in ("FactStatus.{} a b", "CnLaw.Organization.FactStatus.{} a b", "a.{} b"):
@@ -1861,6 +1905,68 @@ theorem more (a b : Nat) :
         self.assertCountEqual(offsets, [src.index(".undetermined"),
                                         src.index(".undetermined", src.index("def g")),
                                         src.rindex(".undetermined")])
+
+    def test_dotted_pipe_edits_replace_only_one_step(self):
+        before = "def rule (x y z : FactStatus) : FactStatus :=\n  (id x /- keep -/ "
+        step = "|>.and /- ) -/\n    (x, y).2.not"
+        after = " /- keep -/ |>.or z).not\n"
+        src = before + step + after
+        _, edits = smc.generate_mutants_for_source(src, "Demo.lean", include_extended=True)
+        status = "_root_.CnLaw.Organization.FactStatus"
+        collapse = "(match (v) with | v@.negated => v | .undetermined => .negated | v => v)"
+        expected = [
+            step + f" |> (fun v : {status} => {collapse})",
+            "|> _root_.id",
+            f"|> (fun _ => ((x, y).2.not : {status}))",
+            step.replace(".and", ".or"),
+        ]
+        self.assertCountEqual(
+            [smc.apply_mutant(src, m) for m in edits if m.sub_operator.startswith("fact_and_")],
+            [before + s + after for s in expected],
+        )
+        self.assertEqual(sum(m.sub_operator.startswith("fact_or_") for m in edits), 4)
+        _, core = smc.generate_mutants_for_source(src, "Demo.lean")
+        self.assertFalse(any(m.operator == "fact_status_collapse" for m in core))
+
+    def test_dotted_pipe_ignores_incomplete_steps_and_other_syntax(self):
+        for body in ("x |>.and", "x |>.and /- y -/", "x |>.and <| y", "x |>.and f y",
+                     "x |>.and (f y", "x |>.and ys[i]!", "x |> .and y", "x |>.and y ++ z",
+                     "x -- |>.and y", 'let s := "x |>.and y"\n  x', "|>.and y"):
+            with self.subTest(body=body):
+                src = f"def rule (x y : FactStatus) := {body}\n"
+                _, edits = smc.generate_mutants_for_source(src, "Demo.lean", include_extended=True)
+                self.assertFalse(any(m.sub_operator.startswith("fact_and_") for m in edits))
+        for src in ("def boolean (x y : Bool) : Bool := x |>.and y\n",
+                    "def mixed (x y : Bool) (z : FactStatus) := (x |>.and y, z)\n",
+                    "def mixed (z : FactStatus) := (true |>.and false, z)\n",
+                    "def other (x y : OtherFactStatus) := x |>.and y\n"):
+            _, edits = smc.generate_mutants_for_source(src, "Demo.lean", include_extended=True)
+            self.assertFalse(any(m.operator == "fact_status_collapse" for m in edits), src)
+
+    @unittest.skipUnless(shutil.which("lake"), "Lean toolchain required")
+    def test_dotted_pipe_chain_mutants_match_their_truth_tables(self):
+        src = "def rule (x y z : FactStatus) := x |>.and (id y) |>.or z\n"
+        expected = {
+            "fact_and_collapse_undetermined": "(collapse (x.and y)).or z",
+            "fact_and_drop_rhs": "x.or z", "fact_and_drop_lhs": "y.or z",
+            "fact_and_to_or": "(x.or y).or z",
+            "fact_or_collapse_undetermined": "collapse ((x.and y).or z)",
+            "fact_or_drop_rhs": "x.and y", "fact_or_drop_lhs": "z",
+            "fact_or_to_and": "(x.and y).and z",
+        }
+        probes = ["import CnLaw.Kernel.Organization", "open CnLaw.Organization",
+                  "def collapse (x : FactStatus) := if x = .undetermined then .negated else x"]
+        _, edits = smc.generate_mutants_for_source(src, "Demo.lean", include_extended=True)
+        self.assertCountEqual([m.sub_operator for m in edits], expected.keys())
+        for i, m in enumerate(edits):
+            probes.append(smc.apply_mutant(src, m).replace("def rule ", f"def rule{i} "))
+            probes.append(f"example (x y z : FactStatus) : rule{i} x y z = {expected[m.sub_operator]} := by\n"
+                          "  cases x <;> cases y <;> cases z <;> rfl")
+        subprocess.run(["lake", "build", "CnLaw.Kernel.Organization"], cwd=ROOT, check=True,
+                       stdout=subprocess.DEVNULL)
+        result = subprocess.run(["lake", "env", "lean", "--stdin"], cwd=ROOT, input="\n".join(probes),
+                                text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_multiline_operators_and_list_swaps(self):
         for op, swap, args in [("all", "any", "[a, b]"), ("any", "all", "[a, b]"),

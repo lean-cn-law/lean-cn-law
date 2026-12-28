@@ -24319,7 +24319,7 @@ Amounts use fen. Adviser qualifications, counterparties, connection to a paragra
 
 The [offering model](../../CnLaw/Semantics/CivilCommercial/PrivateFunds/Fundraising.lean) and the [registration and filing model](../../CnLaw/Semantics/CivilCommercial/PrivateFunds/RegistrationFiling.lean) rely on the repository skeleton of the [Regulation on the Supervision and Administration of Private Investment Funds](https://flk.npc.gov.cn/detail?id=ff80818188c8b06b01898afbf07b6a96) (State Council Decree No. 762, effective 1 September 2023; see [the corpus text](../../corpus/private_fund_regulation.md)). The offering model also cites article 87(1) of the Securities Investment Fund Law (2015 amendment, national catalogue cn_03_018) as a versioned source for the 200-investor cap. Predicate facts are generally supplied as FactStatus values (unverified facts are marked as undetermined, and the outcome also depends on the other facts), whereas investor counts and elapsed working days or months are supplied as Nat values, and the completion and filing states for art. 22(1) filing status are supplied as Bool values. Each model's sources_live checks the Regulation's effective date and the in-force status of the relevant articles. The related track is [#2112](https://github.com/lean-cn-law/lean-cn-law/issues/2112).
 
-The transfer and fundraising checks use the identifier `private_fund_regulation` from the [corpus manifest](../../corpus/manifest.json). The Regulation is dated 3 July 2023 and took effect on 1 September 2023. The quotation covers all of art. 18(1), while the fundraising test covers its first sentence only. Source registration and quotation completeness are checked separately.
+The transfer, fundraising, registration and filing checks use the identifier `private_fund_regulation` from the [corpus manifest](../../corpus/manifest.json). The Regulation is dated 3 July 2023 and took effect on 1 September 2023. The quotation covers all of art. 18(1), while the fundraising test covers its first sentence only. Source registration and quotation completeness are checked separately.
 
 Fundraising module `CnLaw.Semantics.CivilCommercial.PrivateFunds.Fundraising`, namespace `CnLaw.Semantics.CivilCommercial.PrivateFunds.Fundraising`.
 
@@ -24327,7 +24327,7 @@ Fundraising module `CnLaw.Semantics.CivilCommercial.PrivateFunds.Fundraising`, n
 
 Registration and filing module `CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling`, namespace `CnLaw.Semantics.CivilCommercial.PrivateFunds.RegistrationFiling`.
 
-Qualified-investor status, holding on behalf of others, promotion to unspecified persons, registration status, conducting investment activities, exceptions to the name restriction, complete liquidation status, filing of the first or a new fund within 12 months, and elapsed working days and months are verified externally and supplied as inputs. The cumulative investor count follows the "cumulative" wording of Regulation art. 18(1); look-through checks and aggregation are done outside the model. The models do not address the specific qualified-investor standards (art. 18(3)), suitability matching under art. 19, or the computation of working days and calendar periods.
+Qualified-investor status, holding on behalf of others, promotion to unspecified persons, registration status, use of a covered name, conducting investment activities, exceptions to the name restriction, complete liquidation status, filing of the first or a new fund within 12 months, and elapsed working days and months are external inputs. The cumulative investor count follows the "cumulative" wording of Regulation art. 18(1). Look-through checks and aggregation are done outside the model. The models do not address the specific qualified-investor standards (art. 18(3)), suitability matching under art. 19, or the computation of working days and calendar periods.
 
 | Source | Test | Lean proofs |
 |---|---|---|
@@ -24338,9 +24338,19 @@ Qualified-investor status, holding on behalf of others, promotion to unspecified
 | Where only eligibility affects the outcome | At the exact limit, with the other five grounds excluded, the count test passes even if eligibility is unresolved. The other three results remain open in that case. | `eligibility_at_limit` |
 | Fund Law art. 92(2), referring to arts. 87 and 91 | An actual transfer requires eligible investors, a count within the cap and all art. 91 prohibitions ruled out. An excess count, an unqualified participant or any established prohibition defeats the test. Within the cap, the result remains open if a disqualifying fact is unresolved and none is established. | `transfer_established_iff`, `transfer_negated_iff`, `transfer_undetermined_iff` |
 | The two paragraphs of Fund Law art. 92 | The contract test checks execution and terms. The transfer test separately checks occurrence and the two cross-references. In the absence of a transfer, a true conditional means only that the provision was not triggered. | `contract_result`, `transfer_result` |
-| Regulation art. 10(4) | Using the words "fund" or "fund management", or similar names, to conduct investment activities without registration is prohibited, unless laws, administrative regulations or the State provide otherwise. Registered managers, non-investment uses, and statutory exceptions are not prohibited by this paragraph. | name_use_prohibited_iff, registered_name_allowed, non_investment_name_allowed, name_without_investment_not_prohibited, exception_name_allowed |
-| Regulation art. 22(1) | File within 20 working days after the offering is completed. "Within" is read as including the 20th working day; the 21st and beyond are overdue, distinguishing overdue-filed from overdue-unfiled cases. The period has not started before completion, and contradictory inputs (not completed yet marked filed or positive elapsed days) fail closed with none. | filing_boundary, filing_none_iff, not_started_iff, filed_in_time_iff, within_period_iff, overdue_filed_iff, overdue_unfiled_iff, contradictory_not_completed_filed |
-| Regulation art. 14(1)(4), (5) | The registration and filing body shall deregister a manager that files no first private fund within 12 months of registration, or files no new private fund within 12 months after all managed funds are liquidated; undetermined liquidation or 12-month filing facts remain undetermined. Here 12 months is an integer-month model boundary (the end of the 12th month is still within the period) rather than a calendar-date duration calculation. | noFirstFundWithinYear_iff, twelve_month_boundary, first_fund_unknown, noNewFundAfterLiquidation_iff, liquidation_twelve_month_boundary, liquidation_requires_all, liquidation_unknown_preserved, new_fund_unknown_after_liquidation |
+| Regulation art. 10(4) | This paragraph prohibits an unregistered entity or individual from using “fund”, “fund management” or a similar name to conduct investment activities if no exception applies. Registration, an applicable exception, no use of a covered name or no such investment activity each rules out this prohibition. Other cases remain undetermined. | `name_use_prohibited_iff`, `name_use_negated_iff`, `name_use_undetermined_iff`, `name_use_binding_result`, `registered_name_allowed`, `non_investment_name_allowed`, `name_without_investment_not_prohibited`, `exception_name_allowed` |
+| Regulation art. 14(1)(4) | This ground arises after expiry if the manager failed to file the first private fund within 12 months of registration. An open period or a timely filing rules it out. The outcome is undetermined only if the period has expired and timely filing remains uncertain. | `noFirstFundWithinYear_iff`, `first_fund_negated_iff`, `first_fund_undetermined_iff`, `twelve_month_boundary`, `first_fund_unknown` |
+| Regulation art. 14(1)(5) | Incomplete liquidation rules out this ground. Uncertainty about whether all managed funds have been liquidated leaves the outcome undetermined. Once liquidation is complete, a separate 12-month period runs from completion. Expiry without timely filing of a new fund triggers this ground. An open period or timely filing rules it out. After expiry, uncertainty about timely filing leaves the outcome undetermined. | `noNewFundAfterLiquidation_iff`, `new_fund_negated_iff`, `new_fund_undetermined_iff`, `liquidation_twelve_month_boundary`, `liquidation_requires_all`, `liquidation_unknown_preserved`, `new_fund_unknown_after_liquidation` |
+| Two grounds under Regulation art. 14(1) | Either item (4) or item (5) requires the registration and filing body to promptly cancel the manager’s registration and make the cancellation public. Other grounds still require review even when both are ruled out. The model returns separate results and does not assess the prior procedure under the second paragraph. | `deregistration_binding_results`, `registration_sources` |
+| Regulation art. 22(1) | The private fund manager must submit materials to the registration and filing body and file within 20 working days of completion of fundraising. The 20th working day is timely and the 21st working day is late. Both cases distinguish filed from unfiled funds. Before completion the period has not started if there is no filing and the day count is zero. A filing or a positive count before completion is inconsistent and returns `none`. | `filing_binding_result`, `filing_boundary`, `filing_none_iff`, `not_started_iff`, `filed_in_time_iff`, `within_period_iff`, `overdue_filed_iff`, `overdue_unfiled_iff`, `contradictory_not_completed_filed` |
+
+### Checking registration and filing facts
+
+The five quotations follow the [text promulgated by State Council Decree No. 762](https://www.mee.gov.cn/zcwj/gwywj/202307/t20230710_1035724.shtml). They cover all of art. 10(4), the opening words and items (4) and (5) of art. 14(1), and only the opening words of art. 22(1). The [national administrative regulations database](https://xzfg.moj.gov.cn/front/law/detail?LawID=1673) uses half-width parentheses for the two item numbers in art. 14. The quotations retain the full-width parentheses of the pinned corpus.
+
+- Article 10 concerns the same entity or individual using the name in the investment activity under review. The caller assesses name similarity and whether an exception under laws, administrative regulations or other State provisions applies to that activity. If an unregistered person used the name to invest, an unresolved exception leaves the outcome undetermined. If no such investment activity occurred, that fact rules out this prohibition even if the exception remains uncertain. Ruling out this prohibition does not establish that the investment activity is lawful in all respects.
+- For article 14 the caller checks registration and completion of liquidation as separate starting points, along with expiry and timely filing for each period. The value 12 represents the end of the period. The value 13 is an example of expiry. Use a value above 12 as soon as the period expires. Do not wait for 13 full months or round elapsed months down to decide expiry.
+- For article 22 the caller must establish the fundraising and filing status and count working days up to filing for a filed fund or up to review for an unfiled fund. A filing on working day 20 is still timely when reviewed on working day 21. The model does not calculate holiday extensions or check the completeness of registration or filing materials.
 
 Penalty links: art. 44 covers using the relevant names to conduct investment activities without registration under art. 10; art. 48 covers violations of arts. 17, 18 and 20 on qualified-investor management and offering methods; art. 50 covers failure to file a completed private fund in violation of art. 22(1). The models describe only the rule conditions; they compute no fines and decide no case liability. Whether "fails to file" in art. 50 includes late filing is not stated directly, and the models take no position on it, keeping overdue-filed and overdue-unfiled outcomes distinct.
 
@@ -31027,6 +31037,29 @@ Module `CnLaw.Semantics.CivilCommercial.Tort.SchoolPaymentAndRecourse`, namespac
 | Sources | Check the substantive and procedural sources. | `provision_locations` |
 
 The snapshot uses fen and only effective payments to the victim by the two parties. The post-enforcement shortfall is assumed uncollectible and payments by the school valid. Other payments and prior recoveries require separate review.
+
+---
+
+Module `CnLaw.Semantics.CivilCommercial.Succession.ScribedWillWitnesses`, namespace `CnLaw.Semantics.ScribedWillWitnesses`.
+
+[Civil Code Articles 1135 and 1140](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_60fb3863b7364b759123a42d1df568ca.html) and [Article 24 of the Supreme People's Court's Interpretation (I) on Succession](https://www.court.gov.cn/zixun/xiangqing/282091.html) took effect on 1 January 2021. [ScribedWillWitnesses.lean](../../CnLaw/Semantics/CivilCommercial/Succession/ScribedWillWitnesses.lean) unfolds the identity correspondence among the scribe, the witnesses present and the signatories of a scribed will into a checkable model, reusing `Witness.assessed` from [PrintedWillWitnesses.lean](../../CnLaw/Semantics/CivilCommercial/Succession/PrintedWillWitnesses.lean).
+
+| Check | Model | Theorems |
+|---|---|---|
+| Article 1140 and Interpretation Article 24: an heir or legatee, and their creditor, debtor or joint business partner, is not a qualified witness; other established interests are retained | `qualifiedIds` | `mem_qualifiedIds`, `length_qualifiedIds` |
+| A duplicate witness ID, the testator on the witness roster, or an unknown scribe returns `none` for clarification and is neither a pass nor a simple failure | `check` | `check_eq_none_iff`, `check_none_of_duplicate`, `check_none_of_testator_present`, `check_none_of_scribe_unknown` |
+| Article 1135: the scribe is one of the qualified witnesses present, the testator and the scribe signed, at least one other qualified witness present with a different identity signed, and the date is complete; exactly `some true` | `check` | `check_eq_some_true_iff`, `pass_scribe_is_qualified_present`, `pass_signatures`, `pass_two_distinct_qualified` |
+| A missing signature, an incomplete date, no second distinct qualified witness present who signed, or an unqualified scribe fails the check | `check` | `check_not_pass_of_missing` |
+| The strengthened check requiring every qualified witness present to sign, and its relation to the basic check | `checkAllSigned` | `checkAllSigned_eq_some_true_iff`, `checkAllSigned_passes_implies_check`, `checkAllSigned_strictly_stronger` |
+| Ordering of the witness roster does not change the result | `check` | `perm_present_check` |
+| Projection to the old `WillForm` interface: passing the new check implies passing the old headcount check; under a conflict-free roster the two are equivalent; duplicate identity records return `none` while the old interface passes; the old headcount does not distinguish one identity recorded twice | `toCounts` | `check_implies_valid`, `valid_iff_check`, `duplicate_identity_same_old_verdict`, `old_interface_counts_same_identity_twice` |
+| Identity boundary regressions: an unqualified outsider scribes, the scribe is an heir or an interested person, the scribe and the other signer are the same person, an absent person signs, the scribe or the testator did not sign, repeated signature records, roster permutation, unknown scribe, incomplete date | `Document`, `check` | `baseline_passes`, `unqualified_scribe_rejected`, `interested_scribe_rejected`, `identity_conflicts_give_none`, `scribe_double_signature_is_not_other_witness`, `absent_or_unsigned_witness_rejected`, `missing_required_signatures_rejected`, `repeated_signature_records_do_not_change_verdict`, `order_permutation_example`, `missing_scribe_and_date_examples` |
+
+Under `check`, "other witnesses" requires at least one other qualified witness present with a different identity who signed. Whether every qualified witness present must sign is left open as an interpretive question; `checkAllSigned` states that condition separately and proves it implies `check`. `some false` means a consistent identity record with an unmet necessary condition of Article 1135.
+
+`toCounts` projects identity facts into the old interface and its headcount condition without changing the existing `WillFormalityRequirements` interface. The old interface assumes the caller has established that the roster lists distinct qualified persons present; on that common conflict-free domain the two checks agree, and neither duplicate identity records nor repeated signatures by the same person add a witness.
+
+Identity attribution, signature authenticity, capacity, heir or legatee status and interest relationships are externally established facts. The model checks date completeness only; calendar validity, the ultimate validity of the will and the effect of other persons not signing remain outside its scope.
 
 ---
 
@@ -48519,13 +48552,15 @@ Module `CnLaw.Semantics.Economic.PipelineProtection.ProtectionCosts`, namespace 
 | --- | --- | --- |
 | 46(1) | When a pipeline construction project crosses a mining area, the pipeline operator must consult the mine operator to agree on a pipeline safety plan. If pipeline safety requirements call for the mine operator to build protective facilities in advance or take other protective measures, the pipeline operator must bear the resulting additional costs. | `plan_status`, `prevention_status` |
 | 46(2) | If the mine operator’s failure to take agreed protective measures causes a geological disaster that in turn makes it necessary to alter or relocate the pipeline or take other measures to protect it, the mine operator must bear the resulting additional costs. Disaster types remain open. No separate consultation record is required as input. | `response_status`, `mining_costs_distinct` |
-| 47(1) | When building flood control, diversion or similar works may affect pipeline protection, the party carrying out the project must notify the pipeline operator in advance and take care to protect completed downstream pipeline hydraulic safeguards. | `precautions_status`, `strict_notice`, `omission_status`, `notice_edges` |
-| 47(2) | If construction affects those safeguards’ function and thereby requires new works, alteration or expansion, the project owner bears the additional cost even after complying with both precautions. | `works_status`, `expansion_despite_care` |
+| 47(1) | When railway, highway or similar construction projects build flood control, diversion or similar hydraulic protection works that may affect pipeline protection, the party carrying out the project must notify the pipeline operator in advance and take care to protect completed downstream pipeline hydraulic safeguards. | `precautions_status`, `strict_notice`, `omission_status`, `notice_edges` |
+| 47(2) | When construction projects build flood control, diversion or similar hydraulic protection works that affect those safeguards’ function and thereby require new works, alteration or expansion, the project owner bears the additional cost even after complying with both precautions. | `works_status`, `expansion_despite_care` |
 | 46 (also uses 47(2)) | For each evidence status, list all matching costs borne by the pipeline operator, mine operator and project owner. Exclude planning and precautionary duties. | `cost_assignment` |
 
 The combined query is registered once under Article 46. Query `costs.expected m h .established` for confirmed items and payers or use `.undetermined` for open items. If an impact on function is ruled out, omitted notice alone cannot shift costs under Article 47(2).
 
 In `Mining`, `failedAgreement` means failure to take agreed protective measures. Inconclusive evidence on performance leaves this fact open. `causedDisaster` links that failure to the disaster. Each of `requiresRebuild`, `requiresMove` and `requiresOther` links the disaster to the corresponding need.
+
+`Hydraulic.building` is shared by both paragraphs, but the subject scope differs: Article 47(1) covers railway, highway or similar construction projects, while Article 47(2) covers construction projects generally. Record `building` under the subject scope of the paragraph at issue; the wider 47(2) scope must not establish the 47(1) notification and care duty.
 
 Enter mining and hydraulic facts separately for the same covered project. Leave conflicting or missing evidence unresolved. Subtract the start time of the relevant hydraulic work from the notice time in exact common units. This reading of advance notice requires a negative difference. Confirmed simultaneity fails. Same-day records without a known order give `.unresolved`. The reference event is an interpretive choice. No minimum day count is assumed. Agreement terms, care, causation and necessity require external findings. The model leaves valuation, duplicate claims and other liabilities open.
 
@@ -51101,6 +51136,26 @@ Article 4 tests one choice per filing. Eligibility under the schedule is supplie
 Article 12 assumes a single settlement with unchanged principal. External counting and rollover rules place the last timely day at index 15. Each subsequent day counts towards arrears. Principal is in fen and charges retain precision of 1/10000 fen without settlement rounding. Payment of 10000 fen on day 17 incurs 2 days of charges totalling 10 fen.
 
 Article 17 takes a nonnegative day offset from the due date to Customs’ action. Start-day inclusion, holiday policy and calendar require external determination. Excluding the first day with no rollover, 367 days after 2023-03-01 the ordinary window has closed while the violation window remains open. If causation is uncertain, authority to recover remains unresolved in this example. Recovery charges require separate confirmation of lawful recovery and chargeable days. There is no automatic addition to Article 12 charges. Unconfirmed taxable status or capacity does not establish an exemption.
+
+---
+
+## Online travel agency business and tourism information websites
+
+Module `CnLaw.Semantics.Economic.Tourism.AgencyDisclosure`, namespace `CnLaw.Semantics.Tourism.AgencyDisclosure`.
+
+The [Tourism Law of the People’s Republic of China](https://lyfw.mct.gov.cn/site/special/details?id=1599) (`cn_05_045`) follows the [second amendment effective 2018-10-26](https://www.guide.gov.cn/zwgk/fdzdgknr/flfg/gjfg/content_595519). On 2026-12-19 the cited passages matched the pinned mirror `lexifina/china-law@8cfb75cf/法律/旅游法`. The [decision amending fifteen laws on 2026-11-06](https://legalinfo.moj.gov.cn/zhfxfzzx/fzzxyw/202611/t20261108_541570.html) did not include this law. A search of public records after 2026-08-28 found no later adopted edition.
+
+This module covers only Article 48. Existing main models for travel agency information, contracts and notices are in the corresponding maps such as [travel information](mapping/economic/tourism-travel-information.md).
+
+| Provision | Facts and results | Proofs |
+| --- | --- | --- |
+| 48(1) | For online travel agency business, a licence alone does not suffice. Missing or inconspicuous licence information on the homepage still fails the display requirement. When online operation is uncertain, each deficiency remains unresolved unless its own requirement is met. | `online_display_defect`, `online_business_pending` |
+| 48(2) | A website publishing tourism business information must ensure truth and accuracy. Even a publisher without online agency sales can fail this test. | `website_accuracy_check`, `publishing_without_online_sales` |
+| 48 | When the actor, scope or evidence is unconfirmed or conflicting, both judgments remain undetermined. | `disclosure_scope_pending` |
+
+**Reading the results**
+
+Article 48(1) outputs two separate deficiencies; a publisher without a licence is still checked for homepage display. Check first whether the duty is triggered, then whether a triggered duty is unmet. A negative second component may mean only that the duty was not triggered. The first input is confirmed by the reviewer for actor, scope and evidentiary consistency; pass undetermined on conflict. Article 48(2) checks only the published information, not licensing. These counterexamples address misreadings and do not establish a statutory defect.
 
 ---
 
@@ -56026,6 +56081,24 @@ Module `CnLaw.Semantics.Social.WorkplaceSafety.HazardResponseDuties`, namespace 
 | 59 both clauses | A worker reports an unsafe condition late. Either designated recipient who receives the report must still act promptly. An immediate report alone does not prove receipt. For a qualified recipient whose receipt remains uncertain, proven inaction rules out performance without settling whether the duty arose. | `report_and_receipt` |
 
 Assess immediacy and promptness separately without assigning fixed hours. Receipt concerns the same Article 59 matter. Internal reporting during inspections under Article 46 and post-accident reporting under Article 83 cannot substitute for it. These results determine neither liability nor penalties.
+
+---
+
+## When is penalty disclosure timely?
+
+Module `CnLaw.Semantics.Social.WorkplaceSafety.PenaltyPublication`, namespace `CnLaw.Semantics.WorkplaceSafety.PenaltyPublication`.
+
+The [Work Safety Law of the People’s Republic of China](https://www.mem.gov.cn/fw/flfgbz/fg/202107/t20210716_416558.shtml) (`cn_06_016`) is cited in the [text amended on 2021-06-10, effective 2021-09-01](https://www.jyg.gov.cn/yjj/zwxxgk/zc/zcfg/art/2025/art_82287695941c47e8979e05325f794859.html). The [decision of 2026-11-06](https://legalinfo.moj.gov.cn/zhfxfzzx/fzzxyw/202611/t20261108_541570.html) took effect upon promulgation and changed only Article 8 paragraph 1 of this law, leaving all cited provisions unchanged. On 2026-12-19 the quotations in the Ministry of Emergency Management text matched the pinned mirror `lexifina/china-law@8cfb75cf/法律/安全生产法`.
+
+This module covers only the publicity deadline in Article 78 paragraph 2. Article 78 paragraph 1 (violation records, public announcements and joint sanctions) is outside this module. Existing main models for Articles 73, 87 and 88 are in [inspection and reporting](mapping/social/workplace-safety-reports.md) and [accident investigations](mapping/social/accident-oversight.md).
+
+| Provision | Facts and results | Proofs |
+| --- | --- | --- |
+| 78.2 | After a regulator makes a penalty decision against a production or business entity, publication in the regulator's disclosure system is due within seven working days. Missing counts without a negative order test leave the result undetermined. | `safety_publication_window`, `safety_publication_missing`, `safety_publication_edges`, `safety_publication_pending` |
+
+Article 78 paragraph 2 checks only the timing of a publication that occurred. Count from the day after the decision and include the seventh working day for "within". The elapsed full working days up to the day before publication are supplied under the applicable calendar. Publication later on the decision day counts 0; the sixth, seventh and eighth working days count 5, 6 and 7. After the seventh working day ends, the deadline has passed even if the next day is a rest day. A positive count when publication is confirmed not to follow the decision is undetermined.
+
+A regulator is a department responsible for work safety supervision. Enter unresolved or conflicting evidence as undetermined. An incorrect or unconfirmed actor leaves the assessment for that actor open. A negative result concerns only the condition tested and establishes no exemption. These proofs do not decide case facts or individual penalties.
 
 ---
 
