@@ -310,33 +310,28 @@ formalized_article article42
     | NOUN .nsubj condition  -- AI 层级原文：名词短语｜国家
       | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as stateActor =>
           { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
-    | VERB model competitionPolicy := (promoteAndReward.encourage, promoteAndReward.competition)  -- AI 层级原文：动词短语｜提倡社会主义劳动竞赛
-      | VERB "提倡" => model encourage : NKind := .other => { explanation := "提倡不是设置强制参加义务。" }
-      | NOUN  -- AI 层级原文：名词短语｜社会主义劳动竞赛
-        | NOUN "社会主义" => model socialism := stateNature.ideology => { explanation := "限定劳动竞赛的性质。" }
-        | NOUN "劳动" => use_term laborRights.laborTerm as competitionLabor => { explanation := "指劳动领域。" }
-        | NOUN "竞赛" =>
-            model competition : ObjectId := ⟨"cn.constitution.art42.competition"⟩ =>
-              { explanation := "所提倡的活动。" }
-    | PUNCT "，"
-    | VERB .conj model awards := promoteAndReward.reward  -- AI 层级原文：动词短语｜奖励劳动模范和先进工作者
-      | VERB "奖励" =>
-          model reward : NKind := .other =>
-            { explanation := "国家奖励的另一规范，不是参加竞赛即当然得奖。" }
-      | NOUN .any as recipients condition  -- AI 层级原文：名词短语｜劳动模范和先进工作者
-        | NOUN "劳动模范" =>
-            model modelWorker : ObjectId := ⟨"cn.constitution.art42.modelWorker"⟩ =>
-              { explanation := "奖励所列主体之一。" }
-        | CCONJ "和"
-        | NOUN "先进工作者" =>
-            model advancedWorker : ObjectId := ⟨"cn.constitution.art42.advancedWorker"⟩ =>
-              { explanation := "独立并列，不要求兼为劳动模范。" }
-      , { formalization := fun node =>
-          model awardAt :=
-            (fun (event person : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
-                (qualifies : ObjectId → ObjectId → ObjectId → FactStatus)
-                (awarded : ObjectId → ObjectId → ObjectId → FactStatus) =>
-              (awards.activeStatus (scope, actor, qualifies event person), awarded event stateActor person)) => node }
+    | VERB
+      | VERB model competitionPolicy := (promoteAndReward.encourage, promoteAndReward.competition)  -- AI 层级原文：动词短语｜提倡社会主义劳动竞赛
+        | VERB "提倡" => model encourage : NKind := .other => { explanation := "提倡不是设置强制参加义务。" }
+        | NOUN  -- AI 层级原文：名词短语｜社会主义劳动竞赛
+          | NOUN "社会主义" => model socialism := stateNature.ideology => { explanation := "限定劳动竞赛的性质。" }
+          | NOUN "劳动" => use_term laborRights.laborTerm as competitionLabor => { explanation := "指劳动领域。" }
+          | NOUN "竞赛" =>
+              model competition : ObjectId := ⟨"cn.constitution.art42.competition"⟩ =>
+                { explanation := "所提倡的活动。" }
+      | PUNCT "，"
+      | VERB .conj model awards := promoteAndReward.reward  -- AI 层级原文：动词短语｜奖励劳动模范和先进工作者
+        | VERB "奖励" =>
+            model reward : NKind := .other =>
+              { explanation := "国家奖励的另一规范，不是参加竞赛即当然得奖。" }
+        | NOUN .obj .any as recipients condition  -- AI 层级原文：名词短语｜劳动模范和先进工作者
+          | NOUN "劳动模范" =>
+              model modelWorker : ObjectId := ⟨"cn.constitution.art42.modelWorker"⟩ =>
+                { explanation := "奖励所列主体之一。" }
+          | CCONJ "和"
+          | NOUN "先进工作者" .conj =>
+              model advancedWorker : ObjectId := ⟨"cn.constitution.art42.advancedWorker"⟩ =>
+                { explanation := "独立并列，不要求兼为劳动模范。" }
     | PUNCT "。"
   | S promoteVolunteering source 42 "3"  -- AI 层级原文：句子｜国家提倡公民从事义务劳动。
     | NOUN .nsubj condition  -- AI 层级原文：名词短语｜国家
@@ -699,14 +694,30 @@ private def employment42 (e : Edition) : Bool :=
       selected.model.expected.head == operateAutonomously.ownedEnterprise &&
       (selected.model.expected.modifierAt? .amod).map (·.value) == some operateAutonomously.stateOwned
 
+#guard
+  let q := promoteAndReward.awards.query
+  (q.tree.predicateFrameFor? ``promoteAndReward.awards).any fun frame =>
+    frame.subjectBinding?.bind (·.value) == some promoteAndReward.stateActor &&
+    frame.membersAt? .obj == some [promoteAndReward.modelWorker,promoteAndReward.advancedWorker] &&
+    frame.modality? == some .other
+
 #guard statuses.all fun received =>
-  let check := fun e p => promoteAndReward.awardAt e p .established state
-    (fun incident who kind => fact42 (incident == event42 && who == worker42 && kind == promoteAndReward.modelWorker))
-    (fun incident g who => if incident == event42 && g == GeneralPrinciple.stateNature.subject && who == worker42
-      then received else .undetermined)
-  check event42 worker42 == (.established, received) &&
-    check firm42 worker42 == (.undetermined, .undetermined) &&
-    check event42 firm42 == (.undetermined, .undetermined)
+  let check := fun e p => do
+    let q := promoteAndReward.awards.query
+    let classify := fun kind : ObjectId =>
+      fact42 (e == event42 && p == worker42 && kind == promoteAndReward.modelWorker)
+    let due ← (q.tree.queryRule q.model q.field .established (state,classify)
+      (evidence := ConditionEvidence.withSubject (inferInstance : ConditionEvidence (ObjectId → FactStatus)))
+      (agreement := none)).toOption
+    let frame ← q.tree.predicateFrameFor? ``promoteAndReward.awards
+    let actual ← frame.subjectBinding?.bind (·.value)
+    guard (frame.membersAt? .obj == some [promoteAndReward.modelWorker,promoteAndReward.advancedWorker])
+    let doneSo := if e == event42 && actual == GeneralPrinciple.stateNature.subject && p == worker42
+      then received else .undetermined
+    return (due.status, doneSo)
+  check event42 worker42 == some (.established, received) &&
+    check firm42 worker42 == some (.undetermined, .undetermined) &&
+    check event42 firm42 == some (.undetermined, .undetermined)
 #guard
   let check := fun p e => preEmploymentTraining.trainingFor p e .established state
     (fun who k => fact42 (who == worker42 && k == preEmploymentTraining.trainee))

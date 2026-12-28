@@ -1,4 +1,3 @@
-import CnLaw.Kernel.Syntax.Query.Quantifiers
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
@@ -142,6 +141,7 @@ formalized_article article61
 end CnLaw.Semantics.Constitution.CongressSessions
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.Quantifiers
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«061-CongressSessions»
 import CnLawNational.N.Constitution.S001.Part001
 import CnLawNational.N.Constitution.S001.Part002

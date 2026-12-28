@@ -1,4 +1,3 @@
-import CnLaw.Kernel.Syntax.Query.SourceQueries.BranchEvents
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«069-StandingCommitteeAccountability»
@@ -50,6 +49,7 @@ formalized_article article94
 end CnLaw.Semantics.Constitution.MilitaryAccountability
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.BranchEvents
 import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«094-MilitaryAccountability»
 import CnLawNational.N.Constitution.S001.Part002

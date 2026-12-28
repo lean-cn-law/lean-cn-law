@@ -31,25 +31,22 @@ formalized_article article53
   | S civicDuties source 53 "1"
     -- AI 层级原文：句子｜中华人民共和国公民必须遵守宪法和法律，保守国家秘密，爱护公共财产，遵守劳动纪律，遵守公共秩序，尊重社会公德。
     | NOUN .nsubj condition citizen  -- AI 层级原文：名词短语｜中华人民共和国公民
-      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+      | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "限定本句的公民身份。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
               { explanation := "全部并列义务的主体。" }
-    | VERB model duties :=
-        (civicDuties.modality, civicDuties.clauses.flatMap fun (act, first, second) =>
-          if act == complianceDuty.compliance then [(act, none, first), (act, none, second)]
-          else [(act, some first, second)])
+    | VERB as clauses model duties := civicDuties.modality
       -- AI 层级原文：动词短语｜必须遵守宪法和法律，保守国家秘密，爱护公共财产，遵守劳动纪律，遵守公共秩序，尊重社会公德
-      | AUX "必须" => model modality : NKind := .duty => { explanation := "六组行为均为一般法定义务。" }
-      | VERB as clauses
+      | AUX "必须" .aux => model modality : NKind := .duty => { explanation := "六组行为均为一般法定义务。" }
+      | VERB
         -- AI 层级原文：动词短语｜遵守宪法和法律，保守国家秘密，爱护公共财产，遵守劳动纪律，遵守公共秩序，尊重社会公德
         | VERB  -- AI 层级原文：动词短语｜遵守宪法和法律
           | VERB "遵守" =>
               model comply := complianceDuty.compliance =>
                 { explanation := "沿用第五条遵守宪法和法律的行为，不移入其组织主体范围。" }
-          | NOUN  -- AI 层级原文：名词短语｜宪法和法律
+          | NOUN .obj  -- AI 层级原文：名词短语｜宪法和法律
             | NOUN "宪法" =>
                 use_term constitutionalSupremacy.constitutionTerm as constitution =>
                   { explanation := "遵守的第一个法源对象。" }
@@ -62,7 +59,7 @@ formalized_article article53
           | VERB "保守" =>
               model keep : ObjectId := ⟨"cn.constitution.art53.keep"⟩ =>
                 { explanation := "保守秘密，不等同行使定密权。" }
-          | NOUN export_term stateSecretTerm  -- AI 层级原文：名词短语｜国家秘密
+          | NOUN .obj export_term stateSecretTerm  -- AI 层级原文：名词短语｜国家秘密
             | NOUN "国家" .nmod =>
                 model state := stateNature.subject =>
                   { explanation := "国家秘密的范围，不能替换为通信秘密。" }
@@ -74,7 +71,7 @@ formalized_article article53
           | VERB "爱护" =>
               model care : ObjectId := ⟨"cn.constitution.art53.care"⟩ =>
                 { explanation := "爱护公共财产与国家保护财产的职责分立。" }
-          | NOUN export_term publicPropertyTerm  -- AI 层级原文：名词短语｜公共财产
+          | NOUN .obj export_term publicPropertyTerm  -- AI 层级原文：名词短语｜公共财产
             | ADJ "公共" .amod =>
                 model publicCharacter := inviolability.publicCharacter =>
                   { explanation := "沿用第十二条的公共性质。" }
@@ -86,7 +83,7 @@ formalized_article article53
           | VERB "遵守" =>
               model observeDiscipline : ObjectId := ⟨"cn.constitution.art53.observeDiscipline"⟩ =>
                 { explanation := "遵守劳动纪律，不能只凭参加劳动推定履行。" }
-          | NOUN export_term laborDisciplineTerm  -- AI 层级原文：名词短语｜劳动纪律
+          | NOUN .obj export_term laborDisciplineTerm  -- AI 层级原文：名词短语｜劳动纪律
             | NOUN "劳动" .nmod => use_term laborRights.laborTerm as labor => { explanation := "限定纪律适用的领域。" }
             | NOUN "纪律" =>
                 model discipline := buildCivicCulture.discipline =>
@@ -96,7 +93,7 @@ formalized_article article53
           | VERB "遵守" =>
               model observeOrder : ObjectId := ⟨"cn.constitution.art53.observeOrder"⟩ =>
                 { explanation := "遵守公共秩序，不移入国家维护社会秩序的职责。" }
-          | NOUN export_term publicOrderTerm  -- AI 层级原文：名词短语｜公共秩序
+          | NOUN .obj export_term publicOrderTerm  -- AI 层级原文：名词短语｜公共秩序
             | ADJ "公共" .amod =>
                 model publicSphere : ObjectId := ⟨"cn.constitution.art53.publicSphere"⟩ =>
                   { explanation := "限定秩序的公共范围，与财产的公共性质有别。" }
@@ -108,24 +105,17 @@ formalized_article article53
           | VERB "尊重" =>
               model respect : ObjectId := ⟨"cn.constitution.art53.respect"⟩ =>
                 { explanation := "明文规定尊重义务，不以道德评价直接判断具体违法。" }
-          | NOUN export_term socialMoralsTerm  -- AI 层级原文：名词短语｜社会公德
+          | NOUN .obj export_term socialMoralsTerm  -- AI 层级原文：名词短语｜社会公德
             | NOUN "社会" .nmod => model society := protectRetiredLife.society => { explanation := "公德的社会范围。" }
             | NOUN "公德" =>
                 model morals := civicAdvocacy.civicVirtue =>
                   { explanation := "复用第二十四条的公德概念，不把国家提倡的内容直接当作违法判据。" }
-      , { formalization := fun node =>
-          model dutiesAt :=
-            (fun event person scope identity basis observed =>
-              (Observation.eventActions duties.effect.2 (event, person)
-                (duties.activeStatus (scope,
-                  fun key => Observation.inOccurrence (event, person) (country, key) identity))
-                (some basis) observed).map fun ((act, qualifier, target), applies, performed) =>
-                  (act, qualifier, target, applies, performed)) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.CivicDuties
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«053-CivicDuties»
 import CnLawNational.N.Constitution.S001.Part001
 
@@ -141,7 +131,7 @@ open RuleOfLaw
 -- i_120 只列一条合并义务。各分支的对应关系另以树形、类型和实际查询验证。
 private def national53 := CnLawNational.N.Constitution.S001.i_120.rules
 #guard national53.map (·.quote) == (sentences.map (·.source.quotation)).eraseDups
-#guard national53.map (·.kind) == [civicDuties.model.expected.duties.effect.1]
+#guard national53.map (·.kind) == [civicDuties.model.expected.duties.effect]
 #guard sentences.all fun row =>
   let parts := row.tree.subtrees.map fun n => n.children.map (String.join ∘ Tree.tokens)
   parts.contains ["必须","遵守宪法和法律，保守国家秘密，爱护公共财产，遵守劳动纪律，遵守公共秩序，尊重社会公德"] &&
@@ -162,7 +152,27 @@ private def branches53 : List (ObjectId × Option ObjectId × ObjectId) :=
    (observeDiscipline, some LaborAndEmployment.laborRights.labor, CivicEducation.buildCivicCulture.discipline),
    (observeOrder, some publicSphere, civicDuties.order),
    (respect, some RetirementAndSupport.protectRetiredLife.society, CivicEducation.civicAdvocacy.civicVirtue)]
-#guard civicDuties.model.expected.duties.effect == (.duty, branches53)
+-- Every output branch comes from its own actual predicate and nominal
+-- target, with its own qualification and exact common grammatical subject.
+private def keyOf53 (frame : SourcePredicateFrame) (target : SourceBinding (Option ObjectId)) :
+    Option (ObjectId × Option ObjectId × ObjectId) := do
+  let action ← frame.predicate
+  let object ← target.value
+  let [member] := (frame.arguments.flatMap (·.nominalStructure)).filter
+    (fun nominal => nominal.headBinding == some target) | none
+  let nominal ← member.lexicalFrame?
+  match nominal.qualifiers with
+  | [] => some (action, none, object)
+  | [facet] => some (action, some facet, object)
+  | _ => none
+
+private def sourceBranches53 :=
+  civicDuties.clauses.flatMap fun frame =>
+    (frame.memberBindingsAt? .obj).getD [] |>.filterMap (keyOf53 frame)
+
+#guard sourceBranches53 == branches53
+#guard civicDuties.clauses.length == 6 && civicDuties.clauses.all (fun frame =>
+  frame.modality? == some .duty && frame.subjectBinding?.bind (·.value) == some citizen)
 #guard branches53.eraseDups.length == 7 && observeDiscipline != observeOrder && respect != CivicEducation.civicAdvocacy.promoteVirtue
 #guard laws != constitutionalSupremacy.nationalLaw && publicSphere != publicCharacter
 
@@ -177,27 +187,71 @@ private def membership53 (s : FactStatus) (e p org group : ObjectId) :=
   if e == event53 && p == person53 && org == GeneralPrinciple.stateNature.subject &&
       group == PrivateProperty.protectListedOwnership.citizen then s else .undetermined
 
+-- Case-side observations remain independent from applicability. The
+-- native RuleCase establishes the shared citizen condition once; the
+-- existing participation reader evaluates each actual predicate and target
+-- with its own source geometry. No legal branch list is authored.
+private def nativeDuties53 (event person : ObjectId) (scope : FactStatus)
+    (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
+    (basis observed : ObjectId → ObjectId → ObjectId → Option ObjectId → ObjectId → FactStatus) :
+    Except ConditionError (List (ObjectId × Option ObjectId × ObjectId × FactStatus × FactStatus)) := do
+  let general ← civicDuties.duties.query.evaluate (RuleCase.mk scope
+    (fun key : ObjectId => identity event person country key))
+  let facts : PredicateParticipationCase :=
+    { selector := .dependency .obj
+      applicable := fun frame target =>
+        match keyOf53 frame target with
+        | some (act, facet, object) => general.status.and (basis event person act facet object)
+        | none => .undetermined
+      performed := fun frame subject target =>
+        if subject.value == some citizen then
+          match keyOf53 frame target with
+          | some (act, facet, object) => observed event person act facet object
+          | none => .undetermined
+        else .undetermined }
+  let reports : List (SourcePredicateFrame × List PredicateParticipationReport) ←
+    civicDuties.clauses.query.evaluate facts
+  let nested ← reports.mapM fun (frame, rows) => rows.mapM fun row => do
+    let some (act, facet, object) := keyOf53 frame row.member | throw .invalidScope
+    let [who] := row.participants | throw .invalidScope
+    unless who.member.value == some citizen do throw .invalidScope
+    return (act, facet, object, row.applicability, who.status)
+  return nested.flatten
+
 #guard branches53.all fun key => statuses53.all fun member =>
   statuses53.all fun basis => statuses53.all fun observed =>
-    dutiesAt event53 person53 .established (membership53 member)
-      (evidence53 event53 person53 key basis) (evidence53 event53 person53 key observed) ==
-      branches53.map fun (act, modifier, obj) =>
+    (nativeDuties53 event53 person53 .established (membership53 member)
+      (evidence53 event53 person53 key basis) (evidence53 event53 person53 key observed)).toOption ==
+      some (branches53.map fun (act, modifier, obj) =>
         let hit := (act, modifier, obj) == key
         (act, modifier, obj, member.and (if hit then basis else .undetermined),
-          if hit then observed else .undetermined)
+          if hit then observed else .undetermined))
 
 #guard branches53.all fun key => [(event53,unrelated53),(unrelated53,person53)].all fun (e,p) =>
-  (dutiesAt event53 person53 .established (membership53 .established)
-    (evidence53 e p key .established) (evidence53 e p key .negated)).all
-      (fun (_, _, _, applies, actual) => applies == .undetermined && actual == .undetermined)
+  (nativeDuties53 event53 person53 .established (membership53 .established)
+    (evidence53 e p key .established) (evidence53 e p key .negated)).toOption.any (fun reports =>
+      reports.length == branches53.length && reports.all
+        (fun (_, _, _, applies, actual) => applies == .undetermined && actual == .undetermined))
 
 -- 有负面评价但没有相应个案适用依据。不得据此认定具体违法。
-#guard (dutiesAt event53 person53 .established (membership53 .established)
+#guard (nativeDuties53 event53 person53 .established (membership53 .established)
     (fun _ _ _ _ _ => .undetermined)
-    (evidence53 event53 person53 (respect, some society, morals) .negated)).getLast? ==
+    (evidence53 event53 person53 (respect, some society, morals) .negated)).toOption.bind List.getLast? ==
   some (respect, some society, morals, .undetermined, .negated)
-#guard (dutiesAt event53 person53 .established (membership53 .established)
+#guard (nativeDuties53 event53 person53 .established (membership53 .established)
     (fun _ _ _ _ _ => .established)
     (evidence53 event53 person53 (CivicEducation.civicAdvocacy.promoteVirtue, some society, morals)
-      .established)).all (fun (_, _, _, applies, actual) => applies == .established && actual == .undetermined)
+      .established)).toOption.any (fun reports =>
+        reports.length == branches53.length &&
+        reports.all (fun (_, _, _, applies, actual) => applies == .established && actual == .undetermined))
+#guard
+  let q := civicDuties.clauses.query
+  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := q.tree.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``civicDuties.publicCharacter then node.withDependency .obj else node
+  q.tree.components.map (·.text) == changed.components.map (·.text) &&
+    (match ({ q with originCertificate := none, tree := changed }).evaluate
+      (PredicateParticipationCase.mk (.dependency .obj) (fun _ _ => .established)
+        (fun _ _ _ => .established)) with
+    | .error _ => true | .ok _ => false)
 CNLAW-END-TESTS -/

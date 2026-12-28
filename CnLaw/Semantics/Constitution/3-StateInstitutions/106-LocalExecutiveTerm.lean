@@ -57,6 +57,8 @@ formalized_article article106
 end CnLaw.Semantics.Constitution.LocalExecutiveTerm
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.Measures
+import CnLaw.Kernel.Syntax.Query.Quantifiers
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«106-LocalExecutiveTerm»
 import CnLawNational.N.Constitution.S001.Part002
 open CnLaw CnLaw.Syntax CnLaw.Objects

@@ -60,3 +60,69 @@ private def valid (frames : List SourcePredicateFrame) : Bool :=
     !(({ selected with originCertificate := none, tree := changed }).predicateFrames?.any valid)
 
 end NativeMixedPredicateScope
+
+namespace NativeTransparentPredicateScope
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
+edition_family for registered "transparent-predicate-scope" titled "Shared modal scope" where
+  enacted ("initial",20260101)
+  amended ("later",20270101)
+formalized_article fixture retained_from .enactedinitial where
+  | S common source 1 "1"
+    | NOUN "authority" .nsubj => model authority : ObjectId := ⟨"fixture.trans.authority"⟩ => { explanation := "Overt common subject." }
+    | VERB as frames
+      | AUX "must" .aux => model modality : NKind := .duty => { explanation := "One actual auxiliary governs both actions." }
+      | VERB
+        | VERB
+          | VERB "inspect" => model inspect : ObjectId := ⟨"fixture.trans.inspect"⟩ => { explanation := "First action." }
+          | NOUN "records" .obj => model records : ObjectId := ⟨"fixture.trans.records"⟩ => { explanation := "First local object." }
+        | CCONJ "and"
+        | VERB .conj
+          | VERB "publish" => model publish : ObjectId := ⟨"fixture.trans.publish"⟩ => { explanation := "Second action." }
+          | NOUN "notices" .obj => model notices : ObjectId := ⟨"fixture.trans.notices"⟩ => { explanation := "Second local object." }
+    | PUNCT "."
+
+private def transparentValid (frames : List SourcePredicateFrame) : Bool :=
+  match frames with
+  | [a,b] =>
+    a.predicate == some common.inspect && b.predicate == some common.publish &&
+      a.membersAt? .obj == some [common.records] && b.membersAt? .obj == some [common.notices] &&
+      a.headSource != b.headSource &&
+      (a.argumentAt? .obj).map (·.source) != (b.argumentAt? .obj).map (·.source) &&
+      [a,b].all (fun f => f.modality? == some .duty &&
+        f.membersAt? .nsubj == some [common.authority]) &&
+      a.modalityBinding? == b.modalityBinding?
+  | _ => false
+
+#guard transparentValid common.frames
+#guard [Edition.enactedinitial, Edition.amendedlater].all fun edition =>
+  (common.frames.queryAt edition).any fun q => transparentValid q.value
+
+private def probe (actor : ObjectId) (first second : FactStatus) : PredicateMemberCase :=
+  ⟨actor, .dependency .obj, fun frame member =>
+    if frame.predicate == some common.inspect && member.value == some common.records then first
+    else if frame.predicate == some common.publish && member.value == some common.notices then second
+    else .undetermined, some .established⟩
+
+#guard [FactStatus.established,.negated,.undetermined].all fun first =>
+  [FactStatus.established,.negated,.undetermined].all fun second =>
+    (common.frames.query.evaluate (probe common.authority first second)).toOption.any fun rows =>
+      rows.map (fun (frame,members) => (frame.predicate,members.map (·.status))) ==
+      [(some common.inspect,[first]), (some common.publish,[second])]
+#guard (common.frames.query.evaluate (probe ⟨"fixture.trans.wrong"⟩ .established .established)).toOption.any fun rows =>
+  rows.length == 2 && rows.all (fun (_,members) => members.map (·.status) == [.negated])
+
+-- Identical printed text is not an excuse to cross a complement boundary
+-- or to borrow an incorrectly attached auxiliary from an enclosing scope.
+#guard [false,true].all fun changeRole =>
+  let q := common.frames.query
+  let changed : ClauseTree ReviewTypeBinding := q.tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if changeRole && label.cat.fields.contains ``common.modality then node.withDependency .advmod
+    else if !changeRole && label.cat.linguistic == some (.lex .VERB) &&
+      children.any (fun child => child.value.cat.dependency == some .conj) then node.withDependency .xcomp
+    else node
+  q.tree.components.map (·.text) == changed.components.map (·.text) &&
+    !(changed.predicateFramesFor? ``common.frames).any transparentValid &&
+    ({ q with originCertificate := none, tree := changed }.evaluate
+      (probe common.authority .established .established)).toOption.isNone
+end NativeTransparentPredicateScope

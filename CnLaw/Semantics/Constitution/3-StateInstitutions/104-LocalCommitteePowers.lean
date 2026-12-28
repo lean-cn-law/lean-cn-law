@@ -1,4 +1,3 @@
-import CnLaw.Kernel.Syntax.Query.SourceQueries.BranchEvents
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
@@ -189,6 +188,7 @@ formalized_article article104
 end CnLaw.Semantics.Constitution.LocalCommitteePowers
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.BranchEvents
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«104-LocalCommitteePowers»
 import CnLawNational.N.Constitution.S001.Part002
 open CnLaw CnLaw.Syntax CnLaw.Objects

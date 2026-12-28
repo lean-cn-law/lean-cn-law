@@ -1,5 +1,3 @@
-import CnLaw.Kernel.Syntax.Query.Quantifiers
-import CnLaw.Kernel.Syntax.Query.SourceQueries.BranchEvents
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
@@ -113,6 +111,8 @@ formalized_article article93
 end CnLaw.Semantics.Constitution.MilitaryCommission
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.BranchEvents
+import CnLaw.Kernel.Syntax.Query.Quantifiers
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«093-MilitaryCommission»
 import CnLawNational.N.Constitution.S001.Part002
 

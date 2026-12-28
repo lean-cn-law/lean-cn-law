@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Syntax.Query.Quantifiers
+import CnLaw.Kernel.Syntax.Query.SourceQueries.Measures
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Kernel.Quantitative.VotingThreshold
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
@@ -241,6 +241,7 @@ formalized_article article60
 end CnLaw.Semantics.Constitution.CongressTerm
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.Quantifiers
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«060-CongressTerm»
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress
 import CnLawNational.N.Constitution.S001.Part001

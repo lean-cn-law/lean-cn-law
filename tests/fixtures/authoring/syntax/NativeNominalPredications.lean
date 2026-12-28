@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Query.Evidence.Proofs
 import CnLaw.Kernel.Syntax.Tree.SharedAdjunct.Proofs
@@ -376,3 +377,92 @@ formalized_article fixture retained_from .enactedinitial where
   changed.components.map (·.text) == tree.components.map (·.text) &&
     (changed.predicateFrameFor? ``status.frame).all (fun f => f.modality?.isNone)
 end TypedCopulaFixture
+
+namespace NativeWholeClausalArguments
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
+edition_family for registered "native-whole-clause" titled "Whole clausal argument" where
+  enacted ("initial", 20260101)
+  amended ("later", 20270101)
+formalized_article fixture retained_from .enactedinitial where
+  | S duties source 1 "1"
+    | NOUN "authority" .nsubj => model authority : ObjectId := ⟨"fixture.whole.authority"⟩ => { explanation := "Shared governing subject." }
+    | VERB as frames
+      | VERB
+        | VERB "organize" => model organize : ObjectId := ⟨"fixture.whole.organize"⟩ => { explanation := "First independent action." }
+        | VERB .xcomp model hiring : ObjectId := ⟨"fixture.whole.hiring"⟩
+          | VERB "hire" => model hire : ObjectId := ⟨"fixture.whole.hire"⟩ => { explanation := "Actual inner predicate." }
+          | NOUN "staff" .obj => model staff : ObjectId := ⟨"fixture.whole.staff"⟩ => { explanation := "Actual inner object." }
+      | CCONJ "and"
+      | VERB .conj
+        | VERB "encourage" => model encourage : ObjectId := ⟨"fixture.whole.encourage"⟩ => { explanation := "Second independent action." }
+        | VERB .xcomp model training : ObjectId := ⟨"fixture.whole.training"⟩
+          | VERB "train" => model train : ObjectId := ⟨"fixture.whole.train"⟩ => { explanation := "Actual inner predicate." }
+          | NOUN "staff" .obj => model trainees := duties.staff => { explanation := "Same object identity, distinct occurrence." }
+  | S reporting source 1 "2" model frame
+    | NOUN "authority" .nsubj => model authority := duties.authority => { explanation := "Actual actor." }
+    | VERB "reports" => model reports : ObjectId := ⟨"fixture.whole.report"⟩ => { explanation := "Governing predicate." }
+    | S .ccomp model contents : ObjectId := ⟨"fixture.whole.contents"⟩
+      | NOUN "staff" .nsubj => model staff := duties.staff => { explanation := "Inner subject." }
+      | VERB "train" => model train := duties.train => { explanation := "Inner predicate." }
+  | S precondition source 1 "3" model frame
+    | S .csubj model conduct : ObjectId := ⟨"fixture.whole.conduct"⟩
+      | VERB "train" => model train := duties.train => { explanation := "Actual subject clause's inner head." }
+    | AUX "is" .cop, { explanation := "Only grammar.", value := .fromSyntax }
+    | NOUN "required" => model requirement : ObjectId := ⟨"fixture.whole.requirement"⟩ => { explanation := "Actual nominal predicate." }
+  | S unresolved source 1 "4" model frame
+    | NOUN "authority" .nsubj => model authority := duties.authority => { explanation := "Actual actor." }
+    | VERB
+      | VERB "organize" => model organize := duties.organize => { explanation := "Independent action." }
+      | VERB .xcomp
+        | VERB "hire" => model hire := duties.hire => { explanation := "Only an inner predicate, no whole-clause identity." }
+        | NOUN "staff" .obj => model staff := duties.staff => { explanation := "Inner object is not the clause." }
+
+private def wholeValid (frames : List SourcePredicateFrame) : Bool :=
+  match frames with
+  | [first,second] =>
+    first.predicate == some duties.organize && second.predicate == some duties.encourage &&
+      first.memberBindingsAt? .xcomp == none && second.memberBindingsAt? .xcomp == none &&
+      (first.membersFor? (.dependency .xcomp)).any (fun bindings =>
+        bindings.map (·.value) == [some duties.hiring] &&
+        bindings.map (·.source) == (first.clauseAt? .xcomp).toList) &&
+      (second.membersFor? (.dependency .xcomp)).any (fun bindings =>
+        bindings.map (·.value) == [some duties.training] &&
+        bindings.map (·.source) == (second.clauseAt? .xcomp).toList) &&
+      first.clauseAt? .xcomp != second.clauseAt? .xcomp
+  | _ => false
+
+#guard wholeValid duties.frames
+#guard [Edition.enactedinitial,Edition.amendedlater].all fun edition =>
+  (duties.frames.queryAt edition).any (fun selected => wholeValid selected.value)
+#guard (reporting.frame.membersFor? (.dependency .ccomp)).any (fun b =>
+  b.map (·.value) == [some reporting.contents] &&
+  b.map (·.source) == (reporting.frame.clauseAt? .ccomp).toList)
+#guard (precondition.frame.membersFor? (.dependency .csubj)).any (fun b =>
+  b.map (·.value) == [some precondition.conduct] &&
+  b.map (·.source) == (precondition.frame.clauseAt? .csubj).toList)
+#guard (unresolved.frame.membersFor? (.dependency .xcomp)).isNone
+
+private def inspect (actor : ObjectId) (first second : FactStatus) : PredicateMemberCase :=
+  ⟨actor, .dependency .xcomp, fun frame member =>
+    if frame.predicate == some duties.organize && member.value == some duties.hiring then first
+    else if frame.predicate == some duties.encourage && member.value == some duties.training then second
+    else .undetermined, some .established⟩
+
+#guard [FactStatus.established,.negated,.undetermined].all fun first =>
+  [FactStatus.established,.negated,.undetermined].all fun second =>
+    (duties.frames.query.evaluate (inspect duties.authority first second)).toOption.any fun rows =>
+      rows.map (fun (frame, members) => (frame.predicate, members.map (·.status))) ==
+      [(some duties.organize,[first]), (some duties.encourage,[second])]
+
+#guard (duties.frames.query.evaluate (inspect ⟨"fixture.whole.wrong"⟩ .established .established)).toOption.any
+  (fun rows => rows.length == 2 && rows.all (fun (_,members) => members.map (·.status) == [.negated]))
+
+#guard
+  let q := duties.frames.query
+  let changed : ClauseTree ReviewTypeBinding := q.tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``duties.training then node.withDependency .advcl else node
+  q.tree.components.map (·.text) == changed.components.map (·.text) &&
+    ({ q with originCertificate := none, tree := changed }.evaluate
+      (inspect duties.authority .established .established)).toOption.isNone
+end NativeWholeClausalArguments

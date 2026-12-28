@@ -1,4 +1,3 @@
-import CnLaw.Kernel.Syntax.Query.Quantifiers
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«060-CongressTerm»
@@ -107,6 +106,7 @@ formalized_article article66
 end CnLaw.Semantics.Constitution.StandingCommitteeDuration
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.Quantifiers
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«066-StandingCommitteeDuration»
 import CnLawNational.N.Constitution.S001.Part002
 

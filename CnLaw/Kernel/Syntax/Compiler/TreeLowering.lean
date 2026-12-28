@@ -1066,6 +1066,35 @@ private def adpositionalArgumentShape (line : TSyntax `articleIndentedLine) : Bo
       (children.filter (fun child => (directPredicateRole? child) == some `obl)).size == 1
   else false
 
+/-- The syntactic dispatcher follows one transparent verbal projection, with
+exactly the same grammatical dependents for a single head or a coordinated
+head. The source resolver still checks actual attachment and identity. -/
+private def transparentPredicateChildren? (children : Array (TSyntax `articleIndentedLine)) :
+    Option (Array (TSyntax `articleIndentedLine)) :=
+  let nested := children.zipIdx.filterMap fun (child, index) =>
+    match child with
+    | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$_:articleNodeWindow]?
+        $exports:articlePhraseExport* $parts:articleIndentedLine* $[, $_:term]?) =>
+      if tag.getId == `VERB && directPredicateRole? child == some `verbalPredicate &&
+          !(marks.any (·.getId == `adjunction)) && (operandExports exports).isEmpty then
+        some (index, parts) else none
+    | _ => none
+  -- Recognize a transparent grammatical head projection for dispatch;
+  -- the actual source resolver still validates every attachment and scope.
+  match nested with
+  | #[(index, parts)] =>
+    if children.zipIdx.all (fun (child, i) =>
+      index == i ||
+        [some `nsubj, some `csubj, some `obj, some `iobj, some `ccomp, some `xcomp,
+          some `obl, some `advmod, some `amod, some `nmod, some `acl, some `advcl, some `aux].contains
+            (directPredicateRole? child) ||
+        (child.raw[1].getId == `PUNCT && coordinationSeparator child) ||
+        (match child with
+          | `(articleIndentedLine| | $pos:ident $_:str , {$fields:structInstField,*}) =>
+            pos.getId == `PART && grammarOnlyWordReview fields.getElems
+          | _ => false)) then some parts else none
+  | _ => none
+
 /-- A verbal phrase with a single overt governing verb and an
 explicit grammatical complement uses the same predicate frame as a clause. -/
 partial def localPredicateShape (children : Array (TSyntax `articleIndentedLine)) (category : Name := `VERB) : Bool :=
@@ -1077,29 +1106,7 @@ partial def localPredicateShape (children : Array (TSyntax `articleIndentedLine)
   if children.any directConjunct then false
   else if lexical.size == 1 then complement
   else if category == `VERB && lexical.isEmpty then
-    let nested := children.zipIdx.filterMap fun (child, index) =>
-      match child with
-      | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$_:articleNodeWindow]?
-          $exports:articlePhraseExport* $parts:articleIndentedLine* $[, $_:term]?) =>
-        if tag.getId == `VERB && directPredicateRole? child == some `verbalPredicate &&
-            !(marks.any (·.getId == `adjunction)) && (operandExports exports).isEmpty then
-          some (index, parts) else none
-      | _ => none
-    -- Recognize a transparent grammatical head projection for dispatch;
-    -- the actual source resolver still validates every attachment and scope.
-    match nested with
-    | #[(index, parts)] =>
-      children.zipIdx.all (fun (child, i) =>
-        index == i ||
-          [some `nsubj, some `csubj, some `obj, some `iobj, some `ccomp, some `xcomp,
-            some `obl, some `advmod, some `amod, some `nmod, some `acl, some `advcl, some `aux].contains
-              (directPredicateRole? child) ||
-          (child.raw[1].getId == `PUNCT && coordinationSeparator child) ||
-          (match child with
-            | `(articleIndentedLine| | $pos:ident $_:str , {$fields:structInstField,*}) =>
-              pos.getId == `PART && grammarOnlyWordReview fields.getElems
-            | _ => false)) && localPredicateShape parts
-    | _ => false
+    (transparentPredicateChildren? children).any (fun parts => localPredicateShape parts)
   else false
 
 /-- A local constituent can have an overt group of lexical predicates
@@ -1131,8 +1138,9 @@ private def localPredicateGroupShape (children : Array (TSyntax `articleIndented
 collection of role frames, even for a nominal predicate and a verb
 predicate in the same group. Pure lexical collections retain their own
 meaning; only actual clause or verbal-argument projections select frames. -/
-def predicateCoordinationShape (children : Array (TSyntax `articleIndentedLine)) : Bool :=
-  if localPredicateGroupShape children then true else
+partial def predicateCoordinationShape (children : Array (TSyntax `articleIndentedLine)) : Bool :=
+  if localPredicateGroupShape children then true
+  else if (transparentPredicateChildren? children).any predicateCoordinationShape then true else
   let substantive := children.filter (fun child => !coordinationSeparator child)
   let modifiers := substantive.takeWhile (fun child => child.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
     child.raw[2].getArgs.any (fun mark => mark[1].getId == `adjunction))
