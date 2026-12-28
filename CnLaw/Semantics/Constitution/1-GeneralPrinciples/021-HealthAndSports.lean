@@ -219,14 +219,14 @@ formalized_article article21
     | PUNCT "。"
 
   | S promoteSports source 21 "2"  -- AI 层级原文：句子｜国家发展体育事业，开展群众性的体育活动，增强人民体质。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state => { explanation := "体育三项职责共同的法定主体。" }
-    | VERB  -- AI 层级原文：动词短语｜发展体育事业，开展群众性的体育活动，增强人民体质
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state => { explanation := "体育三项职责共同的法定主体。" }
+    | VERB as actions model modality : NKind := .duty  -- AI 层级原文：动词短语｜发展体育事业，开展群众性的体育活动，增强人民体质
       | VERB  -- AI 层级原文：动词短语｜发展体育事业
         | VERB "发展" =>
             model developSports : ObjectId := ⟨"cn.constitution.art21.developSports"⟩ =>
               { explanation := "发展体育事业。" }
-        | NOUN export_term sportsServicesTerm  -- AI 层级原文：名词短语｜体育事业
-          | NOUN "体育" =>
+        | NOUN .obj export_term sportsServicesTerm  -- AI 层级原文：名词短语｜体育事业
+          | NOUN "体育" .nmod =>
               model sportsDomain : ObjectId := ⟨"cn.constitution.art21.sportsDomain"⟩ =>
                 { explanation := "体育事业的领域，不沿用医疗卫生事业。" }
           | NOUN "事业" =>
@@ -237,13 +237,13 @@ formalized_article article21
         | VERB "开展" =>
             model runSports : ObjectId := ⟨"cn.constitution.art21.runSports"⟩ =>
               { explanation := "群众性的体育活动，与上款的卫生活动不同。" }
-        | NOUN  -- AI 层级原文：名词短语｜群众性的体育活动
-          | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜群众性的
+        | NOUN .obj  -- AI 层级原文：名词短语｜群众性的体育活动
+          | ADJ .adjunction .amod  -- AI 层级原文：形容词短语·修饰｜群众性的
             | ADJ "群众性" =>
                 model massParticipation : ObjectId := ⟨"cn.constitution.art21.sportsMassParticipation"⟩ =>
                   { explanation := "此处群众性只限定体育活动，不代用卫生活动。" }
-            | PART "的", { explanation := "群众性限定体育活动。", value := .term promoteSports.massParticipation }
-          | NOUN "体育" =>
+            | PART "的", { explanation := "群众性限定体育活动。" }
+          | NOUN "体育" .nmod =>
               model activityDomain := promoteSports.sportsDomain =>
                 { explanation := "体育活动与培养体质目的关联，非卫生设施。" }
           | NOUN "活动" =>
@@ -254,40 +254,19 @@ formalized_article article21
         | VERB "增强" =>
             model strengthenPhysique : ObjectId := ⟨"cn.constitution.art21.strengthenPhysique"⟩ =>
               { explanation := "目标是人民体质，不断言个体已达标。" }
-        | NOUN  -- AI 层级原文：名词短语｜人民体质
-          | NOUN "人民" =>
+        | NOUN .obj  -- AI 层级原文：名词短语｜人民体质
+          | NOUN "人民" .nmod =>
               use_term popularSovereignty.peopleTerm as people =>
                 { explanation := "人民是体质的主体，国家是履行职责的主体。" }
           | NOUN "体质" =>
               model physique : ObjectId := ⟨"cn.constitution.art21.physique"⟩ =>
                 { explanation := "第三项以增强人民体质为目标，不推出具体公民的结果。" }
-      , { formalization := fun node =>
-            model modality : NKind := .duty =>
-            model duties :
-              (ObjectId → List (ObjectId × ObjectId)) :=
-              (fun actor => if actor == promoteSports.state then
-                [(promoteSports.developSports, promoteSports.sportServices),
-                 (promoteSports.runSports, promoteSports.sportsActivities),
-                 (promoteSports.strengthenPhysique, promoteSports.physique)] else []) =>
-            model publicSportsScope :
-              (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) → Option (NKind × FactStatus)) :=
-              (fun actor evidence => if actor == promoteSports.state then
-                some (promoteSports.modality, evidence promoteSports.runSports promoteSports.sportsActivities
-                  promoteSports.massParticipation) else none) =>
-            model sportsEvidence :
-              (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) → List (ObjectId × ObjectId × FactStatus)) :=
-              (fun who observe => (duties who).map fun (act, target) =>
-                let check := observe act target
-                let status := if target == promoteSports.sportServices then check promoteSports.sportsDomain
-                  else if target == promoteSports.sportsActivities then
-                    (check promoteSports.activityDomain).and (check promoteSports.massParticipation)
-                  else check promoteSports.people
-                (act, target, status)) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.HealthAndSports
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«021-HealthAndSports»
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Semantics.Constitution
@@ -302,7 +281,34 @@ private def sentences := article21.reviewProjection.sentences
 #guard (sentences.filter (·.source.provision.paragraph == "2")).length == 6
 
 private def health := promotePublicHealth.model.expected
-private def sport := promoteSports.model.expected
+private def sportsRows21 (actor : ObjectId)
+    (evidence : ObjectId → ObjectId → ObjectId → FactStatus) :
+    Option (List (ObjectId × ObjectId × FactStatus)) := do
+  let rows ← (promoteSports.actions.query.evaluate
+    (PredicateMemberCase.mk actor (.dependency .obj) (fun frame member =>
+      Observation.predicateMemberQualifications frame member evidence) none)).toOption
+  let grouped ← rows.mapM fun (frame, reports) => do
+    let action ← frame.predicate
+    reports.mapM fun report => do
+      let target ← report.member.value
+      return (action,target,report.status)
+  return grouped.flatten
+
+private def sportsScope21 (actor : ObjectId)
+    (evidence : ObjectId → ObjectId → ObjectId → FactStatus) : Option (NKind × FactStatus) := do
+  let [frame] := promoteSports.actions.filter (fun frame =>
+    (frame.argumentAt? .obj).any fun arg =>
+      arg.nominalFrames.any fun target => target.directQualifications.any (·.role == .amod)) | none
+  let subject ← frame.subjectBinding?
+  guard (subject.value == some actor)
+  let action ← frame.predicate
+  let argument ← frame.argumentAt? .obj
+  let [target] := argument.nominalFrames | none
+  let [qualification] := target.directQualifications.filter (·.role == .amod) | none
+  let modality ← frame.modality?.orElse (fun _ => match frame.scopedModalities with
+    | [kind] => some kind.value | _ => none)
+  return (modality,evidence action target.head qualification.modifier.value)
+
 #guard promotePublicHealth.modality == .duty
 #guard promoteSports.modality == .duty
 #guard promotePublicHealth.modernMedicine != promotePublicHealth.traditionalMedicine
@@ -341,8 +347,8 @@ private def facilities (category : ObjectId) (hosts : FactStatus) :=
    (promotePublicHealth.developMedicines, promotePublicHealth.traditionalMedicine),
    (promotePublicHealth.runHealthActivities, promotePublicHealth.healthActivities),
    (promotePublicHealth.protectHealth, promotePublicHealth.publicHealth)]
-#guard (sport.duties promotePublicHealth.state).map (·.2) ==
-  [promoteSports.sportServices, promoteSports.sportsActivities, promoteSports.physique]
+#guard (sportsRows21 promotePublicHealth.state (fun _ _ _ => .established)).map (List.map (·.2.1)) ==
+  some [promoteSports.sportServices, promoteSports.sportsActivities, promoteSports.physique]
 
 private def organizer : ObjectId := ⟨"case.neighborhood-organization"⟩
 private def clinic : ObjectId := ⟨"case.clinic"⟩
@@ -359,7 +365,7 @@ private def testFacilitySupport (classified : ObjectId) (typeEvidence : FactStat
 #guard (testFacilitySupport clinic .established).all (·.2.2 == .established)
 #guard (testFacilitySupport clinic .undetermined).all (·.2.2 == .undetermined)
 #guard (testFacilitySupport organizer .established).all (·.2.2 == .negated)
-#guard promoteSports.publicSportsScope promoteSports.state
+#guard sportsScope21 promoteSports.state
   (fun act target style => if act == promoteSports.runSports && target == promoteSports.sportsActivities &&
     style == promoteSports.massParticipation then .established else .negated) == some (.duty, .established)
 
@@ -395,10 +401,30 @@ open promotePublicHealth in
     (fun _ _ => .established)).filter (·.2.2 != .established) ==
   [(developServices, healthServices, .negated)]
 open promoteSports in
-#guard (sportsEvidence state (fun _ _ key => if key == GeneralPrinciple.popularSovereignty.holder
-    then .undetermined else .established)).filter (·.2.2 != .established) ==
-  [(strengthenPhysique, physique, .undetermined)]
-#guard (health.duties ⟨"other"⟩).isEmpty && (sport.duties ⟨"other"⟩).isEmpty
+#guard (sportsRows21 state (fun _ _ key => if key == GeneralPrinciple.popularSovereignty.holder
+    then .undetermined else .established)).map (List.filter (·.2.2 != .established)) ==
+  some [(strengthenPhysique, physique, .undetermined)]
+#guard (health.duties ⟨"other"⟩).isEmpty &&
+  sportsRows21 ⟨"other"⟩ (fun _ _ _ => .established) == some []
+open promoteSports in
+#guard article21.retainedEditions.all fun edition =>
+  (actions.queryAt edition).any fun q =>
+    q.value.map (·.predicate) == [some developSports,some runSports,some strengthenPhysique] &&
+    q.value.all (fun frame => frame.subjectBinding?.bind (·.value) == some state &&
+      (frame.modality? == some .duty || frame.scopedModalities.map (·.value) == [.duty])) &&
+    (q.value.map fun frame => (frame.argumentAt? .obj).map (fun arg =>
+      arg.nominalFrames.map (fun n => (n.head,n.qualifiers)))) ==
+      [some [(sportServices,[sportsDomain])],some [(sportsActivities,[massParticipation,activityDomain])],
+       some [(physique,[people])]]
+#guard
+  let q := promoteSports.actions.query
+  let changed : ClauseTree LegalModel.ReviewTypeBinding := q.tree.fold fun label children =>
+    let node : ClauseTree LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .obj then node.withDependency .obl else node
+  let bad := {q with originCertificate := none, tree := changed}
+  q.tree.components.map (·.text) == changed.components.map (·.text) &&
+    (bad.evaluate (PredicateMemberCase.mk promoteSports.state (.dependency .obj)
+      (fun _ _ => .established) none)).toOption.isNone
 
 open promotePublicHealth in
 private def observedMeasures (authority : ObjectId) (branch : ObjectId) (missing : ObjectId) :=

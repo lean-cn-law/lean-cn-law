@@ -18,68 +18,51 @@ formalized_article article23
   where
   | S developTalent source 23 "1"
     -- AI 层级原文：句子｜国家培养为社会主义服务的各种专业人才，扩大知识分子的队伍，创造条件，充分发挥他们在社会主义现代化建设中的作用。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "培养、扩大队伍及创造条件均为国家层面的职责。" }
     | VERB
       -- AI 层级原文：动词短语｜培养为社会主义服务的各种专业人才，扩大知识分子的队伍，创造条件，充分发挥他们在社会主义现代化建设中的作用
-      | VERB  -- AI 层级原文：动词短语｜培养为社会主义服务的各种专业人才
+      | VERB as trainingFrame  -- AI 层级原文：动词短语｜培养为社会主义服务的各种专业人才
         | VERB "培养" =>
             model train : ObjectId := ⟨"cn.constitution.art23.train"⟩ =>
               { explanation := "以各种专业人才为培养对象。" }
-        | NOUN  -- AI 层级原文：名词短语｜为社会主义服务的各种专业人才
-          | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜为社会主义服务的
+        | NOUN .obj  -- AI 层级原文：名词短语｜为社会主义服务的各种专业人才
+          | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜为社会主义服务的
             , { description := "服务方向直接限定本项培养对象，不自动改写下文的知识分子类别。" }
-            | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜为社会主义
-              | ADP "为", { explanation := "引出服务的对象。", value := .term developTalent.serviceObject }
-              | NOUN "社会主义" =>
+            | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜为社会主义
+              | ADP "为", { explanation := "引出服务的对象。" }
+              | NOUN "社会主义" .obl =>
                   model serviceObject := stateNature.ideology =>
                     { explanation := "作为培养对象的服务方向，不加在扩大队伍上。" }
             | VERB "服务" =>
                 model service : ObjectId := ⟨"cn.constitution.art23.service"⟩ =>
                   { explanation := "服务方向直接限定专业人才，不自动限定知识分子类别。" }
-            | PART "的", { explanation := "服务方向限定所培养的人才。", value := .term developTalent.service }
-          | DET "各种",
-              { explanation := "对适用专业种类逐项考虑，不指定名额。", value := .term ScopeQuantifier.universal }
+            | PART "的", { explanation := "服务方向限定所培养的人才。" }
+          | DET "各种" .det =>
+              model trainingScope : ScopeQuantifier := .universal =>
+                { explanation := "对适用专业种类逐项考虑，不指定名额。" }
           | NOUN export_term professionalsTerm  -- AI 层级原文：名词短语｜专业人才
-            | ADJ "专业" =>
+            | ADJ "专业" .amod =>
                 model professionalCharacter : ObjectId := ⟨"cn.constitution.art23.professionalCharacter"⟩ =>
                   { explanation := "限定人才的专业性质，不把它和知识分子概念等同。" }
             | NOUN "人才" =>
                 model professionals : ObjectId := ⟨"cn.constitution.art23.professionals"⟩ =>
                   { explanation := "培养对象不因「各种」成为封闭专业名单，也不等同于知识分子队伍。" }
-        , { description := "培养须与其服务方向相合；不把这个条件移到扩大队伍或发挥作用。"
-            formalization := fun node =>
-              model trainingFor :
-                (FactStatus → ObjectId → (ObjectId → FactStatus) → (ObjectId → FactStatus) →
-                  FactStatus × ObjectId) :=
-                (fun scope who category service =>
-                  (if who == developTalent.state then
-                    scope.and ((category developTalent.professionals).and (service developTalent.service))
-                   else .negated, developTalent.train)) =>
-              model trainingOn :
-                (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
-                  (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus × ObjectId) :=
-                (fun scope who trainee classify serves =>
-                  trainingFor scope who
-                    (fun category => classify trainee category developTalent.professionalCharacter)
-                    (fun service => serves trainee service developTalent.serviceObject)) => node }
+        , { description := "培养须与其服务方向相合；不把这个条件移到扩大队伍或发挥作用。" }
       | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜扩大知识分子的队伍
+      | VERB .conj as expansionFrame  -- AI 层级原文：动词短语｜扩大知识分子的队伍
         | VERB "扩大" =>
             model expand : ObjectId := ⟨"cn.constitution.art23.expand"⟩ =>
               { explanation := "扩大知识分子队伍，不视为某人的任职资格。" }
-        | NOUN  -- AI 层级原文：名词短语｜知识分子的队伍
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜知识分子的
+        | NOUN .obj  -- AI 层级原文：名词短语｜知识分子的队伍
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜知识分子的
             | NOUN "知识分子" export_term intellectualsTerm =>
                 model intellectuals : ObjectId := ⟨"cn.constitution.art23.intellectuals"⟩ =>
                   { explanation := "被扩大的队伍所指人员类别；不按某一个职业或学历自动认定身份。" }
-            | PART "的", { explanation := "知识分子限定队伍的构成。", value := .term developTalent.intellectuals }
+            | PART "的", { explanation := "知识分子限定队伍的构成。" }
           | NOUN "队伍" =>
               model intellectualBody : ObjectId := ⟨"cn.constitution.art23.intellectualBody"⟩ =>
                 { explanation := "扩大的是知识分子的整体队伍，而非提升某个个人的资格。" }
-        , { formalization := fun node =>
-              model expansionRole :=
-                (developTalent.expand, developTalent.intellectualBody, developTalent.intellectuals) => node }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜创造条件，充分发挥他们在社会主义现代化建设中的作用
         | VERB  -- AI 层级原文：动词短语｜创造条件
@@ -149,11 +132,6 @@ formalized_article article23
                   | some key => if key == alternative.key then pure alternative.model else throw .unknownCandidate
                 return (developTalent.modernization, developTalent.role,
                   candidates.foldl (fun result actor => result.or (classify actor)) .negated)) =>
-            model expansionOn :
-              (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun who evidence =>
-                let (act, body, members) := developTalent.expansionRole
-                if who == developTalent.state then evidence act body members else .negated) =>
             model conditionsFor :
               (ObjectId → Option Lean.Name → (ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
@@ -170,6 +148,7 @@ formalized_article article23
 end CnLaw.Semantics.Constitution.ProfessionalTalent
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«023-ProfessionalTalent»
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Semantics.Constitution
@@ -180,7 +159,35 @@ private def sentences := article23.reviewProjection.sentences
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard sentences.all (·.source.provision.paragraph == "1")
 
-private def policy := developTalent.model.expected
+private def training23 (scope : FactStatus) (actor trainee : ObjectId)
+    (classify : ObjectId → ObjectId → ObjectId → FactStatus)
+    (serves : ObjectId → ObjectId → ObjectId → FactStatus) : Option (FactStatus × ObjectId) := do
+  let facts : PredicateQualificationCase := {
+    applicable := fun frame q => Id.run do
+      let some subject := frame.subjectBinding? | return .undetermined
+      if subject.value != some actor then return .negated
+      let some argument := frame.argumentAt? .obj | return .undetermined
+      let [target] := argument.nominalFrames.filter (fun member =>
+        member.headBinding.optionalObject == q.target) | return .undetermined
+      let [feature] := target.directQualifications.filter (·.role == .amod) | return .undetermined
+      return scope.and (classify trainee target.head feature.modifier.value)
+    performed := fun frame _ q => Id.run do
+      let some action := q.predicate.predicate | return .undetermined
+      let some [target] := q.predicate.membersAt? .obl | return .undetermined
+      return serves trainee action target }
+  let rows ← (developTalent.trainingFrame.query.evaluate facts).toOption
+  let [(frame,[qualification])] := rows | none
+  let action ← frame.predicate
+  let [performed] := qualification.participants | none
+  return (qualification.applicability.and performed.status, action)
+
+private def expansion23 (actor : ObjectId) (evidence : ObjectId → ObjectId → ObjectId → FactStatus) :
+    Option FactStatus := do
+  let rows ← (developTalent.expansionFrame.query.evaluate
+    (PredicateMemberCase.mk actor (.dependency .obj)
+      (fun frame member => Observation.predicateMemberQualifications frame member evidence) none)).toOption
+  return FactStatus.any (rows.flatMap fun (_, reports) => reports.map (·.status))
+
 #guard developTalent.modality == .duty
 #guard developTalent.referent == developTalent.intellectuals
 #guard developTalent.referent != developTalent.professionals
@@ -194,9 +201,10 @@ private def onlyProfessional (id : ObjectId) : FactStatus :=
 #guard (developTalent.talentRoleFor (some `professionalsAndIntellectuals) onlyProfessional).toOption ==
   some (developTalent.modernization, developTalent.role, .established)
 #guard (developTalent.talentRoleFor (some `unknown) onlyProfessional).toOption.isNone
-#guard policy.trainingFor .established developTalent.state onlyProfessional
-   (fun id => if id == developTalent.service then .undetermined else .negated)
-  == (.undetermined, developTalent.train)
+#guard training23 .established developTalent.state ⟨"case.coarse"⟩
+   (fun _ category _ => onlyProfessional category)
+   (fun _ id _ => if id == developTalent.service then .undetermined else .negated)
+  == some (.undetermined, developTalent.train)
 #guard ["专业人才", "知识分子"].all (fun word =>
   developTalent.termEntries.any (fun occ => occ.declaresTerm && occ.spelling == word))
 
@@ -204,15 +212,17 @@ private def onlyProfessional (id : ObjectId) : FactStatus :=
   (developTalent.enable, developTalent.conditions, developTalent.exercise, developTalent.role)
 
 private def trainedPerson : ObjectId := ⟨"case.professional"⟩
-#guard developTalent.trainingOn .established developTalent.state trainedPerson
+#guard training23 .established developTalent.state trainedPerson
   (fun candidate category facet =>
     if candidate == trainedPerson && category == developTalent.professionals &&
       facet == developTalent.professionalCharacter then .established else .negated)
   (fun candidate action target =>
     if candidate == trainedPerson && action == developTalent.service &&
       target == developTalent.serviceObject then .undetermined else .negated)
-  == (.undetermined, developTalent.train)
-#guard developTalent.expansionRole.2.2 == developTalent.intellectuals
+  == some (.undetermined, developTalent.train)
+#guard (developTalent.expansionFrame.argumentAt? .obj).any fun arg =>
+  arg.nominalFrames.any fun target => target.head == developTalent.intellectualBody &&
+    target.qualifiers == [developTalent.intellectuals]
 #guard developTalent.modernizationScope.subject == developTalent.role
 
 #guard sentences.all fun row =>
@@ -222,12 +232,35 @@ private def trainedPerson : ObjectId := ⟨"case.professional"⟩
       ["创造条件", "，", "充分发挥他们在社会主义现代化建设中的作用"]
 
 open developTalent in
-#guard expansionOn state (fun act body group =>
+#guard expansion23 state (fun act body group =>
   if act == expand && body == intellectualBody && group == intellectuals then .undetermined else .negated)
-    == .undetermined
+    == some .undetermined
 open developTalent in
-#guard expansionOn ⟨"other"⟩ (fun _ _ _ => .established) == .negated &&
-  trainingFor .established ⟨"other"⟩ (fun _ => .established) (fun _ => .established) == (.negated, train)
+#guard expansion23 ⟨"other"⟩ (fun _ _ _ => .established) == some .negated &&
+  training23 .established ⟨"other"⟩ trainedPerson (fun _ _ _ => .established)
+    (fun _ _ _ => .established) == some (.negated, train)
+open developTalent in
+#guard article23.retainedEditions.all fun edition =>
+  (trainingFrame.queryAt edition).any fun training =>
+    training.value.predicate == some train && training.value.subjectBinding?.bind (·.value) == some state &&
+    (training.value.argumentAt? .obj).any (fun arg => arg.nominalFrames.any fun member =>
+      member.head == professionals && member.qualifiers == [professionalCharacter] &&
+      member.quantifierAt? member.headBinding.source == some .universal) &&
+    (training.tree.qualifyingPredications? training.value []).any (fun qs => qs.length == 1 &&
+      qs.all (fun q => q.role == .acl && q.target.value == some professionals &&
+        q.predicate.predicate == some service && q.predicate.membersAt? .obl == some [serviceObject])) &&
+    (expansionFrame.queryAt edition).any (fun expansion =>
+      expansion.value.predicate == some expand && expansion.value.subjectBinding?.bind (·.value) == some state &&
+      (expansion.value.argumentAt? .obj).any (fun arg => arg.nominalFrames.any fun member =>
+        member.head == intellectualBody && member.qualifiers == [intellectuals]))
+#guard
+  let q := developTalent.trainingFrame.query
+  let changed : ClauseTree LegalModel.ReviewTypeBinding := q.tree.fold fun label children =>
+    let node : ClauseTree LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .acl then node.withDependency .obj else node
+  let bad := {q with originCertificate := none, tree := changed}
+  q.tree.components.map (·.text) == changed.components.map (·.text) &&
+    (bad.evaluate (⟨fun _ _ => .established,fun _ _ _ => .established⟩ : PredicateQualificationCase)).toOption.isNone
 
 open developTalent in
 private def supported (issuer : ObjectId) (choice : Option Lean.Name) (expected : ObjectId) (missing : ObjectId) :=

@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Kernel.Syntax.Query.Conditions
+import CnLaw.Kernel.Syntax.Query.Effects
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 
 /-!

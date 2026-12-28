@@ -371,29 +371,7 @@ formalized_article article14
           | NOUN "制度" =>
               model system : ObjectId := ⟨"cn.constitution.art14.socialSecuritySystem"⟩ =>
                 { explanation := "一个制度，不是某种个案社会保障待遇。" }
-      , { description := "适应经济发展水平是制度所应达到的标准，不是国家职责产生的前提；未指定待遇或个人资格。",
-          formalization := fun node =>
-            model evaluate :
-              (FactStatus → ObjectId → (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) →
-                FactStatus × FactStatus × NKind) :=
-              (fun inScope who present fits =>
-                let obligation := establishSocialSecurity.duty
-                let (due, _, qualified, _) := CnLaw.Syntax.RelationClaims.performance
-                  obligation (inScope, who) (fun _ _ => .undetermined) (fun x _ y => fits x y)
-                  (requirements := fun target => [present target.subject])
-                (due, qualified, obligation.effect.1)) =>
-            model systemAxes :
-              (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
-              ⟨establishSocialSecurity.system, (establishSocialSecurity.socialScope,
-                establishSocialSecurity.securityPurpose, establishSocialSecurity.development)⟩ =>
-            model actionsForSystem :
-              (FactStatus → ObjectId → (ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → FactStatus) →
-                FactStatus × List (ObjectId × FactStatus) × FactStatus) :=
-              (fun inScope actor evidence fits =>
-                let (due, observations, standard, _) := CnLaw.Syntax.RelationClaims.performance
-                  establishSocialSecurity.duty (inScope, actor) evidence fits
-                (due, observations, standard)) => node }
+      , { description := "适应经济发展水平是制度所应达到的标准，不是国家职责产生的前提；未指定待遇或个人资格。" }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.EconomicDevelopment
@@ -466,7 +444,22 @@ private def lifeResults14 (basis material cultural : FactStatus) :=
 #guard lifeResults14 .established .negated .established == some [.negated,.established]
 #guard lifeResults14 .undetermined .established .established == some [.undetermined,.undetermined]
 
-private def security := establishSocialSecurity.model.expected
+private def securityEvaluation14 (inScope : FactStatus) (who : CnLaw.Objects.ObjectId)
+    (present : CnLaw.Objects.ObjectId → FactStatus)
+    (fits : CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → FactStatus) :=
+  let obligation := establishSocialSecurity.duty
+  let (due, _, qualified, _) := CnLaw.Syntax.RelationClaims.performance
+    obligation (inScope, who) (fun _ _ => .undetermined) (fun x _ y => fits x y)
+    (requirements := fun target => [present target.subject])
+  (due, qualified, obligation.effect.1)
+
+private def securityActions14 (inScope : FactStatus) (actor : CnLaw.Objects.ObjectId)
+    (evidence : CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → FactStatus)
+    (fits : CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → FactStatus) :=
+  let (due,observations,standard,_) := CnLaw.Syntax.RelationClaims.performance
+    establishSocialSecurity.duty (inScope,actor) evidence fits
+  (due,observations,standard)
+
 open establishSocialSecurity in
 #guard duty.effect.1 == .duty && duty.effect.2.1 == [establish, improveSystem] &&
   duty.effect.2.2.subject == system && duty.effect.2.2.property == ⟨reference, .symmetric, fitRelation⟩
@@ -476,7 +469,7 @@ open establishSocialSecurity in
   duty.activeStatus (.established, ⟨"other"⟩) == .negated
 open establishSocialSecurity in
 #guard [true, false].all fun reverse =>
-  let observed := actionsForSystem .established state (fun _ _ => .established)
+  let observed := securityActions14 .established state (fun _ _ => .established)
     (fun target relation ref => if target == (if reverse then level else system) && relation == fitRelation &&
        ref == (if reverse then system else level) then .established else .undetermined)
   observed.1 == .established && observed.2.2 == .established
@@ -492,7 +485,7 @@ open establishSocialSecurity in
 open establishSocialSecurity in
 #guard [FactStatus.established, .negated, .undetermined].all fun presence =>
   [FactStatus.established, .negated, .undetermined].all fun fit =>
-    evaluate .established state (fun _ => presence) (fun _ _ => fit) ==
+    securityEvaluation14 .established state (fun _ => presence) (fun _ _ => fit) ==
       (.established, presence.and fit, .duty)
 
 private def fitAt14 (day : Nat) (key ref : CnLaw.Objects.ObjectId) (conflict : Bool := false)
@@ -550,7 +543,7 @@ private def policyResults (production : FactStatus) :=
    (improveLiving.materialLife, .negated), (improveLiving.culturalLife, .negated)]
 
 private def securityWithFit (fit : FactStatus) :=
-  security.evaluate .established establishSocialSecurity.state
+  securityEvaluation14 .established establishSocialSecurity.state
     (fun system => if system == establishSocialSecurity.system then .established else .negated)
     (fun system level => if system == establishSocialSecurity.system &&
        level == establishSocialSecurity.level then fit else .undetermined)
@@ -655,7 +648,7 @@ open improveLiving in
     row.targets.map (fun target => (target.target.head,target.observation))) ==
     [(materialLife,.established),(culturalLife,.undetermined)]
 
-#guard establishSocialSecurity.actionsForSystem .established establishSocialSecurity.state
+#guard securityActions14 .established establishSocialSecurity.state
   (fun act sys => if act == establishSocialSecurity.establish && sys == establishSocialSecurity.system
     then .established else .negated)
   (fun _ _ _ => .undetermined) == (.established,
@@ -744,17 +737,17 @@ open improveLiving in
 
 open establishSocialSecurity in
 #guard states14.all fun existsStatus => states14.all fun fit =>
-  evaluate .established state (fun target => if target == system then existsStatus else .negated)
+  securityEvaluation14 .established state (fun target => if target == system then existsStatus else .negated)
     (fun target ref => if target == system && ref == level then fit else .undetermined) ==
       (.established, existsStatus.and fit, .duty) &&
-  evaluate .established ⟨"wrong"⟩ (fun _ => existsStatus) (fun _ _ => fit) ==
+  securityEvaluation14 .established ⟨"wrong"⟩ (fun _ => existsStatus) (fun _ _ => fit) ==
       (.negated, .negated, .duty)
 open establishSocialSecurity in
 #guard states14.all fun a => states14.all fun b =>
   let proof := fun action target =>
     if target != system then FactStatus.undetermined
     else if action == establish then a else if action == improveSystem then b else .undetermined
-  (actionsForSystem .established state proof (fun _ _ _ => .undetermined)).2.1 ==
+  (securityActions14 .established state proof (fun _ _ _ => .undetermined)).2.1 ==
     [(establish, a), (improveSystem, b)]
 open establishSocialSecurity in
 #guard reference.predicate == some compareLevel &&

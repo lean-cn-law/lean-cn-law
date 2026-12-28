@@ -282,6 +282,7 @@ formalized_article article27
 end CnLaw.Semantics.Constitution.PublicService
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«027-PublicService»
 

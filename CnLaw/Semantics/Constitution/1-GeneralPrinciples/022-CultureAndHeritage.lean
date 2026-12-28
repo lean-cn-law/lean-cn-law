@@ -151,73 +151,53 @@ formalized_article article22
     | PUNCT "。"
 
   | S protectHeritage source 22 "2"  -- AI 层级原文：句子｜国家保护名胜古迹、珍贵文物和其他重要历史文化遗产。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state => { explanation := "遗产保护职责的国家主体。" }
-    | VERB  -- AI 层级原文：动词短语｜保护名胜古迹、珍贵文物和其他重要历史文化遗产
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state => { explanation := "遗产保护职责的国家主体。" }
+    | VERB as protectionFrame  -- AI 层级原文：动词短语｜保护名胜古迹、珍贵文物和其他重要历史文化遗产
       | VERB "保护" =>
           model protectionKind : NKind := .duty =>
             { explanation := "规定保护职责，不确认个案登记或处罚。" }
-      | NOUN .any model protection := protectHeritage.protectionKind  -- AI 层级原文：名词短语｜名胜古迹、珍贵文物和其他重要历史文化遗产
+      | NOUN .obj  -- AI 层级原文：名词短语｜名胜古迹、珍贵文物和其他重要历史文化遗产
         , { description := "三类保护对象任一成立即可；其他遗产须有重要历史文化遗产的依据。" }
-        | NOUN condition historicSites  -- AI 层级原文：名词短语｜名胜古迹
-          | NOUN "名胜" =>
+        | NOUN  -- AI 层级原文：名词短语｜名胜古迹
+          | NOUN "名胜" .compound =>
               model landmark : ObjectId := ⟨"cn.constitution.art22.landmark"⟩ =>
                 { explanation := "名胜古迹一支的对象范围，不由本句给出名录。" }
           | NOUN "古迹" =>
               model historicSites : ObjectId := ⟨"cn.constitution.art22.historicSites"⟩ =>
                 { explanation := "名胜古迹属于独立保护类。" }
         | PUNCT "、"
-        | NOUN .conj condition relic  -- AI 层级原文：名词短语｜珍贵文物
-          | ADJ "珍贵" =>
+        | NOUN .conj  -- AI 层级原文：名词短语｜珍贵文物
+          | ADJ "珍贵" .amod =>
               model precious : ObjectId := ⟨"cn.constitution.art22.precious"⟩ =>
                 { explanation := "文物在本条明确由珍贵限定。" }
           | NOUN "文物" =>
               model relic : ObjectId := ⟨"cn.constitution.art22.relic"⟩ =>
                 { explanation := "作为珍贵文物类别的核心对象。" }
-        | CCONJ "和", { explanation := "逐项判断保护类别，一项符合即落入保护范围。", value := .term FactStatus.or }
-        | NOUN .conj condition heritage  -- AI 层级原文：名词短语｜其他重要历史文化遗产
-          | ADJ "其他" =>
+        | CCONJ "和" .any, { explanation := "逐项判断保护类别，一项符合即落入保护范围。" }
+        | NOUN .conj  -- AI 层级原文：名词短语｜其他重要历史文化遗产
+          | ADJ "其他" .det =>
               model other : ObjectId := ⟨"cn.constitution.art22.otherHeritage"⟩ =>
                 { explanation := "开放项仍须有重要历史文化遗产证据。" }
-          | ADJ "重要" =>
+          | ADJ "重要" .amod =>
               model important : ObjectId := ⟨"cn.constitution.art22.important"⟩ =>
                 { explanation := "其他遗产须核对重要性，不由名目代替。" }
           | NOUN export_term heritageTerm  -- AI 层级原文：名词短语｜历史文化遗产
-            | NOUN "历史" =>
+            | NOUN "历史" .nmod =>
                 model historicalCharacter : ObjectId := ⟨"cn.constitution.art22.historicalCharacter"⟩ =>
                   { explanation := "限定遗产的历史方面。" }
-            | NOUN "文化" =>
+            | NOUN "文化" .nmod =>
                 model culturalCharacter : ObjectId := ⟨"cn.constitution.art22.heritageCulturalCharacter"⟩ =>
                   { explanation := "限定遗产的文化方面。" }
             | NOUN "遗产" =>
                 model heritage : ObjectId := ⟨"cn.constitution.art22.heritage"⟩ =>
                   { explanation := "历史文化遗产，作为其他重要遗产的上位类别。" }
-      , { description := "职责并不当然确认个案财物已登记为文物，也未规定处罚。",
-          formalization := fun node =>
-            model dutyFor :=
-              (fun (scope : FactStatus) (actor : ObjectId) (evidence : ObjectId → FactStatus) =>
-                protectHeritage.protection.activeStatus
-                  (Observation.partyScope scope protectHeritage.state actor,
-                   evidence protectHeritage.historicSites,
-                   (evidence protectHeritage.relic).and (evidence protectHeritage.precious),
-                   (evidence protectHeritage.heritage).and (evidence protectHeritage.important))) =>
-            model dutyForObject :
-              (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun scope who object category facet =>
-                let characteristics := fun kind qualities => qualities.foldl
-                  (fun status key => status.and (facet object kind key)) (category object kind)
-                protectHeritage.protection.activeStatus
-                  (if who == protectHeritage.state then scope else .negated,
-                   category object protectHeritage.historicSites,
-                   characteristics protectHeritage.relic [protectHeritage.precious],
-                   characteristics protectHeritage.heritage
-                     [protectHeritage.historicalCharacter, protectHeritage.culturalCharacter, protectHeritage.important])) =>
-              node }
+      , { description := "职责并不当然确认个案财物已登记为文物，也未规定处罚。" }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.CultureAndHeritage
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Relations
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«022-CultureAndHeritage»
@@ -234,13 +214,40 @@ private def sentences := article22.reviewProjection.sentences
 #guard developCulture.modality == .duty
 #guard [developCulture.library, developCulture.museum, developCulture.culturalCenter].eraseDups.length == 3
 
-private def heritage := protectHeritage.protection
-#guard heritage.effect == .duty
-#guard heritage.activeStatus (.established, .established, .negated, .negated) == .established
-#guard heritage.activeStatus (.established, .negated, .established, .negated) == .established
-#guard heritage.activeStatus (.established, .negated, .negated, .established) == .established
-#guard heritage.activeStatus (.established, .negated, .negated, .undetermined) == .undetermined
-#guard heritage.activeStatus (.established, .negated, .negated, .negated) == .negated
+private def heritageStatus22 (scope : FactStatus) (actor : ObjectId)
+    (member : SourceNominalMember → Option FactStatus) : Option FactStatus := do
+  let frame := protectHeritage.protectionFrame
+  guard (frame.modality? == some .duty)
+  let subject ← frame.subjectBinding?
+  let argument ← frame.argumentAt? .obj
+  guard (argument.nominalFrames.map (·.head) ==
+    [protectHeritage.historicSites, protectHeritage.relic, protectHeritage.heritage])
+  guard (argument.nominalStructure.all (fun member => member.choiceScopes.head?.any (·.operation == .any)))
+  let status ← SourceNominalMember.evaluateChoice? argument.nominalStructure member
+  return (FactStatus.ofBool (subject.value == some actor)).and (scope.and status)
+
+private def heritageRaw22 (scope site relic other : FactStatus) : Option FactStatus :=
+  heritageStatus22 scope protectHeritage.state fun member => do
+    let head ← member.headBinding.bind SourceBinding.object?
+    return if head.value == protectHeritage.historicSites then site
+      else if head.value == protectHeritage.relic then relic else other
+
+#guard protectHeritage.protectionKind == .duty
+#guard heritageRaw22 .established .established .negated .negated == some .established
+#guard heritageRaw22 .established .negated .established .negated == some .established
+#guard heritageRaw22 .established .negated .negated .established == some .established
+#guard heritageRaw22 .established .negated .negated .undetermined == some .undetermined
+#guard heritageRaw22 .established .negated .negated .negated == some .negated
+
+private def heritageObject22 (scope : FactStatus) (actor object : ObjectId)
+    (category : ObjectId → ObjectId → FactStatus)
+    (facet : ObjectId → ObjectId → ObjectId → FactStatus) : Option FactStatus :=
+  heritageStatus22 scope actor fun member => do
+    let frame ← member.frame?
+    let required := frame.qualifications.filter fun edge =>
+      [UD.DepRel.amod,.nmod].contains edge.role
+    return (category object frame.head).and
+      (FactStatus.all (required.map (fun edge => facet object frame.head edge.modifier.value)))
 
 private def culturalList :=
   "文学艺术事业、新闻广播电视事业、出版发行事业、图书馆博物馆文化馆和其他文化事业"
@@ -284,17 +291,20 @@ private def goalsFor (choice : Option Lean.Name) (which : ObjectId) : Option (Op
 
 
 private def duty (site artifact precious other important : FactStatus) :=
-  protectHeritage.dutyFor .established protectHeritage.state (fun field =>
-    if field == protectHeritage.historicSites then site
-    else if field == protectHeritage.relic then artifact
-    else if field == protectHeritage.precious then precious
-    else if field == protectHeritage.heritage then other
-    else if field == protectHeritage.important then important else .negated)
+  heritageStatus22 .established protectHeritage.state fun member => do
+    let frame ← member.frame?
+    let evidence := fun key => if key == protectHeritage.historicSites then site
+      else if key == protectHeritage.relic then artifact
+      else if key == protectHeritage.precious then precious
+      else if key == protectHeritage.heritage then other
+      else if key == protectHeritage.important then important else .negated
+    let adjectives := frame.qualifications.filter (·.role == .amod)
+    return (evidence frame.head).and (FactStatus.all (adjectives.map (fun q => evidence q.modifier.value)))
 
-#guard duty .negated .established .undetermined .negated .established == .undetermined
-#guard duty .negated .established .negated .established .negated == .negated
-#guard duty .negated .negated .established .established .established == .established
-#guard duty .established .negated .negated .negated .negated == .established
+#guard duty .negated .established .undetermined .negated .established == some .undetermined
+#guard duty .negated .established .negated .established .negated == some .negated
+#guard duty .negated .negated .established .established .established == some .established
+#guard duty .established .negated .negated .negated .negated == some .established
 
 private def misattach (tree : ClauseTree ReviewTypeBinding) : ClauseTree ReviewTypeBinding :=
   tree.fold fun label children =>
@@ -348,15 +358,15 @@ private def coverage (party : ObjectId)
 
 private def testedRelic : ObjectId := ⟨"case.relic"⟩
 private def relicDuty (matching : Bool) (value : FactStatus) :=
-  protectHeritage.dutyForObject .established protectHeritage.state testedRelic
+  heritageObject22 .established protectHeritage.state testedRelic
     (fun id kind => if id == testedRelic && kind == protectHeritage.relic then .established else .negated)
     (fun id kind facet =>
       if matching && id == testedRelic && kind == protectHeritage.relic &&
         facet == protectHeritage.precious then value else .negated)
 
-#guard relicDuty true .established == .established
-#guard relicDuty true .undetermined == .undetermined
-#guard relicDuty false .established == .negated
+#guard relicDuty true .established == some .established
+#guard relicDuty true .undetermined == some .undetermined
+#guard relicDuty false .established == some .negated
 
 #guard sentences.all fun row => String.join (Tree.tokens row.tree) == row.source.quotation
 open developCulture in
@@ -400,25 +410,40 @@ open developCulture in
 
 open protectHeritage in
 private def protectionOn (who : ObjectId) (target missing : ObjectId) :=
-  dutyForObject .established who testedRelic
+  heritageObject22 .established who testedRelic
     (fun obj kind => if obj == testedRelic && kind == target then .established else .negated)
     (fun obj kind key => if obj != testedRelic || kind != target then .negated
                           else if key == missing then .undetermined else .established)
 open protectHeritage in
-#guard protectionOn state historicSites precious == .established &&
-  protectionOn state relic important == .established &&
-  protectionOn state protectHeritage.heritage precious == .established &&
-  protectionOn ⟨"other"⟩ historicSites precious == .negated &&
+#guard protectionOn state historicSites precious == some .established &&
+  protectionOn state relic important == some .established &&
+  protectionOn state protectHeritage.heritage precious == some .established &&
+  protectionOn ⟨"other"⟩ historicSites precious == some .negated &&
   [important, historicalCharacter, culturalCharacter].all fun key =>
-    protectionOn state protectHeritage.heritage key == .undetermined
+    protectionOn state protectHeritage.heritage key == some .undetermined
 
--- Compare the generated rule with the source group, including unknown evidence.
-open CnLaw.Syntax in
-#guard (protectHeritage.syntax.fieldOccurrence? ``protectHeritage.protection).any fun (_, part) =>
-  part.value.cat.conditionGrouping == some .any &&
-  (ClauseTree.compileTuple part `historicSites [`relic, `heritage]).toOption.any fun plan =>
-    let states := [FactStatus.established, .negated, .undetermined]
-    states.all fun a => states.all fun b => states.all fun c =>
-      protectHeritage.protection.activeStatus (.established, a, b, c) ==
-        plan.evaluate (a, b, c)
+-- Actual grouping and every independent three-valued branch.
+#guard article22.retainedEditions.all fun edition =>
+  (protectHeritage.protectionFrame.queryAt edition).any fun q =>
+    q.value.modality? == some .duty &&
+    (q.value.argumentAt? .obj).any fun argument =>
+      argument.nominalFrames.map (·.head) ==
+        [protectHeritage.historicSites,protectHeritage.relic,protectHeritage.heritage] &&
+      argument.nominalStructure.all (fun member => member.choiceScopes.head?.any (·.operation == .any)) &&
+      let states := [FactStatus.established,.negated,.undetermined]
+      states.all fun a => states.all fun b => states.all fun c =>
+        SourceNominalMember.evaluateChoice? argument.nominalStructure (fun member => do
+          let head ← member.headBinding.bind SourceBinding.object?
+          return if head.value == protectHeritage.historicSites then a
+            else if head.value == protectHeritage.relic then b else c) == some (a.or (b.or c))
+
+#guard
+  let q := protectHeritage.protectionFrame.query
+  let changed : ClauseTree ReviewTypeBinding := q.tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .obj then node.withDependency .obl else node
+  let modified := {q with originCertificate := none, tree := changed}
+  q.tree.components.map (·.text) == changed.components.map (·.text) &&
+    (modified.evaluate (PredicateMemberCase.mk protectHeritage.state (.dependency .obj)
+      (fun _ _ => .established) none)).toOption.isNone
 CNLAW-END-TESTS -/

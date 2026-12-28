@@ -15,75 +15,48 @@ formalized_article article96
   source 96
   where
   | S localStatus source "1"  -- AI 层级原文：句子｜地方各级人民代表大会是地方国家权力机关。
-    | NOUN "地方各级人民代表大会" =>
+    | NOUN "地方各级人民代表大会" .nsubj =>
         use_term powerOrgans.localCongressTerm as body =>
           { explanation := "地方各级人大，不含全国人大或同级政府。" }
-    | VERB  -- AI 层级原文：动词短语｜是地方国家权力机关
-      | VERB "是" => model classification : NKind := .definition => { explanation := "确认机关地位，未列举具体职权。" }
-      | NOUN  -- AI 层级原文：名词短语｜地方国家权力机关
-        | NOUN "地方" .nmod =>
-            use_term powerOrgans.localLevelTerm as level =>
-              { explanation := "限定国家权力机关为地方层次，不能推得全国最高地位。" }
-        | NOUN  -- AI 层级原文：名词短语｜国家权力机关
-          | NOUN "国家权力" =>
-              use_term powerOrgans.statePowerTerm =>
-                model power := powerOrgans.statePower =>
-                  { explanation := "与第二条同指国家权力。" }
-          | NOUN "机关" => model kind := powerOrgans.organKind => { explanation := "承接第二条的行权机关类别。" }
-      , { formalization := fun node =>
-          model status :=
-            (localStatus.classification, localStatus.body, localStatus.level, localStatus.power, localStatus.kind) =>
-          model instanceAt :=
-            (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) institution place => do
-              let .category system kind := localStatus.body | none
-              guard (facts.classificationAt institution localStatus.body == some true)
-              facts.answer localStatus.kind [(⟨"role.institution"⟩, institution), (⟨"role.place"⟩, place),
-                (⟨"role.organSystem"⟩, system), (⟨"role.organKind"⟩, kind),
-                (⟨"role.level"⟩, localStatus.level), (⟨"role.power"⟩, localStatus.power)]) => node }
+    | AUX "是" .cop => model classification : NKind := .definition => { explanation := "确认机关地位，未列举具体职权。" }
+    | NOUN as statusFrame  -- AI 层级原文：名词短语｜地方国家权力机关
+      | NOUN "地方" .nmod =>
+          use_term powerOrgans.localLevelTerm as level =>
+            { explanation := "限定国家权力机关为地方层次，不能推得全国最高地位。" }
+      | NOUN  -- AI 层级原文：名词短语｜国家权力机关
+        | NOUN "国家权力" .compound =>
+            use_term powerOrgans.statePowerTerm =>
+              model power := powerOrgans.statePower =>
+                { explanation := "与第二条同指国家权力。" }
+        | NOUN "机关" => model kind := powerOrgans.organKind => { explanation := "承接第二条的行权机关类别。" }
     | PUNCT "。"
 
   | S localStanding source "2"  -- AI 层级原文：句子｜县级以上的地方各级人民代表大会设立常务委员会。
-    | NOUN  -- AI 层级原文：名词短语｜县级以上的地方各级人民代表大会
-      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜县级以上的
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜县级以上的地方各级人民代表大会
+      | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜县级以上的
         | NOUN "县级" export_term countyRankTerm =>
             model threshold : ObjectId := ⟨"cn.rank.local.county"⟩ =>
               { explanation := "层级标准，不等同于县这一行政区划类别。" }
-        | ADP "以上" =>
+        | ADP "以上" .nmod =>
             model inclusive : ObjectId := ⟨"relation.rank.atLeast"⟩ =>
               { explanation := "包含本级。具体单位是否达到该级要有依据。" }
-        | PART "的", { explanation := "仅限本句设立常委会的主体。", value := .term localStanding.threshold }
+        | PART "的" .case, { explanation := "仅限本句设立常委会的主体。", value := .term localStanding.threshold }
       | NOUN "地方各级人民代表大会" =>
           use_term powerOrgans.localCongressTerm as body =>
             { explanation := "受县级以上限定的地方人大。" }
-    | VERB  -- AI 层级原文：动词短语｜设立常务委员会
+    | VERB as establishmentFrame  -- AI 层级原文：动词短语｜设立常务委员会
       | VERB "设立" =>
           use_term ordinaryLocal.establishLocalTerm as establish =>
             { explanation := "设立规则不证明某地已经设立。" }
-      | NOUN "常务委员会" export_term localCommitteeTerm =>
+      | NOUN "常务委员会" .obj export_term localCommitteeTerm =>
           model committee : ObjectId := ⟨"cn.organ.localCongress.standingCommittee"⟩ =>
             { explanation := "本级地方人大的常委会，不是全国人大常委会。" }
-      , { formalization := fun node =>
-          model mandate :=
-            (localStanding.body, localStanding.inclusive, localStanding.threshold,
-              localStanding.establish, localStanding.committee) =>
-          model appliesAt :=
-            (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) institution => do
-              let .category system kind := localStanding.body | none
-              guard (facts.classificationAt institution localStanding.body == some true)
-              facts.answer localStanding.inclusive [(⟨"role.institution"⟩, institution),
-                (⟨"role.organSystem"⟩, system), (⟨"role.organKind"⟩, kind),
-                (⟨"role.threshold"⟩, localStanding.threshold)]) =>
-          model establishmentAt :=
-            (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) institution committee =>
-              if localStanding.appliesAt facts institution == some true then
-                facts.answer localStanding.establish [(⟨"role.institution"⟩, institution),
-                  (⟨"role.committee"⟩, committee), (⟨"role.organKind"⟩, localStanding.committee)]
-              else none) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.LocalCongressStatus
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«096-LocalCongressStatus»
 import CnLawNational.N.Constitution.S001.Part002
 open CnLaw CnLaw.Syntax CnLaw.Objects
@@ -97,10 +70,69 @@ open CnLawNational.N.Constitution.S001
     i_208.rules.map (·.kind) == [.definition] && rows.all fun r =>
       let rules := if r.source.provision.paragraph == "1" then i_208.rules else i_209.rules
       rules.map (·.quote) == [String.join r.tree.tokens]
-#guard localStatus.status == (.definition, .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩, ⟨"cn.constitution.localLevel"⟩,
-  ⟨"cn.constitution.statePower"⟩, ⟨"cn.constitution.statePowerOrgan"⟩)
-#guard localStanding.mandate == (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩, ⟨"relation.rank.atLeast"⟩,
-  ⟨"cn.rank.local.county"⟩, ⟨"cn.action.establishLocalOrgan"⟩, ⟨"cn.organ.localCongress.standingCommittee"⟩)
+private def sourceFrame? (edition : CnLaw.Semantics.Constitution.Edition) (paragraph : String) :
+    Option SourcePredicateFrame := do
+  let [source] := (article96.nativeSourcesAt edition).filter
+    (·.reading.source.provision.paragraph == paragraph) | none
+  let some [frame] := source.predicateFrames? | none
+  return frame
+
+private def statusGeometry? (edition : CnLaw.Semantics.Constitution.Edition) :
+    Option (NKind × ObjectRef × ObjectId × ObjectId × ObjectId) := do
+  let frame ← sourceFrame? edition "1"
+  let modality ← frame.modality?
+  let body ← frame.subjectBinding?.bind SourceBinding.reference?
+  let nominal ← frame.nominalHead
+  let kind ← nominal.headBinding.bind (·.value)
+  let level ← (nominal.ownerAlong? [.nmod]).bind (·.value)
+  let power ← (nominal.ownerAlong? [.compound]).bind (·.value)
+  return (modality,body,level,power,kind)
+
+private def standingGeometry? (edition : CnLaw.Semantics.Constitution.Edition) :
+    Option (ObjectRef × ObjectId × ObjectId × ObjectId × ObjectId) := do
+  let frame ← sourceFrame? edition "2"
+  let subject ← frame.subjectBinding?
+  let body ← subject.reference?
+  let arg ← frame.argumentAt? .nsubj
+  let [member] := arg.nominalStructure | none
+  let threshold ← (member.ownerAlong? [.nmod]).bind (·.value)
+  let inclusive ← (member.ownerAlong? [.nmod,.nmod]).bind (·.value)
+  let action ← frame.predicate
+  let [committee] ← frame.membersAt? .obj | none
+  return (body,inclusive,threshold,action,committee)
+
+#guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,
+  .amended1999,.amended2004,.amended2018].all fun edition =>
+    statusGeometry? edition == some (.definition, .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩,
+      ⟨"cn.constitution.localLevel"⟩,⟨"cn.constitution.statePower"⟩,⟨"cn.constitution.statePowerOrgan"⟩) &&
+    standingGeometry? edition == some (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩,
+      ⟨"relation.rank.atLeast"⟩,⟨"cn.rank.local.county"⟩,⟨"cn.action.establishLocalOrgan"⟩,
+      ⟨"cn.organ.localCongress.standingCommittee"⟩)
+
+-- Independent case evidence uses actual source geometry for every legal
+-- operand; missing classification/rank/establishment evidence is unchanged.
+private def instanceAt (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day)
+    (institution place : ObjectId) : Option Bool := do
+  let some (kind,body,level,power,relation) := statusGeometry? .amended2018 | none
+  guard (kind == .definition && facts.classificationAt institution body == some true)
+  let .category system cat := body | none
+  facts.answer relation [(⟨"role.institution"⟩,institution),(⟨"role.place"⟩,place),
+    (⟨"role.organSystem"⟩,system),(⟨"role.organKind"⟩,cat),(⟨"role.level"⟩,level),(⟨"role.power"⟩,power)]
+
+private def appliesAt (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day)
+    (institution : ObjectId) : Option Bool := do
+  let some (body,inclusive,threshold,_,_) := standingGeometry? .amended2018 | none
+  guard (facts.classificationAt institution body == some true)
+  let .category system kind := body | none
+  facts.answer inclusive [(⟨"role.institution"⟩,institution),(⟨"role.organSystem"⟩,system),
+    (⟨"role.organKind"⟩,kind),(⟨"role.threshold"⟩,threshold)]
+
+private def establishmentAt (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day)
+    (institution committee : ObjectId) : Option Bool := do
+  let some (_,_,_,action,kind) := standingGeometry? .amended2018 | none
+  guard (appliesAt facts institution == some true)
+  facts.answer action [(⟨"role.institution"⟩,institution),(⟨"role.committee"⟩,committee),
+    (⟨"role.organKind"⟩,kind)]
 #guard
   let owner : ObjectId := ⟨"fixture.local.congress"⟩
   let other : ObjectId := ⟨"fixture.other"⟩
@@ -126,23 +158,23 @@ open CnLawNational.N.Constitution.S001
       RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day)
   let facts := fun rows => evidence (life :: membership system 20201202 :: rows)
   let ok := rank owner ⟨"prc.local_people_congress"⟩ true
-  let check := fun rows => localStanding.establishmentAt (facts rows) owner committee
-  let withProof := fun extra => localStanding.establishmentAt (evidence (ok :: done :: extra)) owner committee
+  let check := fun rows => establishmentAt (facts rows) owner committee
+  let withProof := fun extra => establishmentAt (evidence (ok :: done :: extra)) owner committee
   let place : ObjectId := ⟨"fixture.place"⟩
   let status := observe [(⟨"role.institution"⟩, owner), (⟨"role.place"⟩, place),
     (⟨"role.organSystem"⟩, system), (⟨"role.organKind"⟩, ⟨"prc.local_people_congress"⟩),
     (⟨"role.level"⟩, localStatus.level), (⟨"role.power"⟩, localStatus.power)] localStatus.kind true
-  localStatus.instanceAt (facts [status]) owner place == some true &&
-    localStatus.instanceAt (facts [status]) other place == none &&
-    localStatus.instanceAt (evidence [life,status]) owner place == none &&
+  instanceAt (facts [status]) owner place == some true &&
+    instanceAt (facts [status]) other place == none &&
+    instanceAt (evidence [life,status]) owner place == none &&
     withProof [life, membership system 20201202] == some true &&
     withProof [life, membership ⟨"cn.classification.administrative-division"⟩ 20201202] == none &&
     withProof [life, membership system 20201201] == none &&
     withProof [membership system 20201202] == none &&
-    localStanding.appliesAt (facts [ok]) owner == some true &&
-    localStanding.appliesAt (facts [rank owner ⟨"prc.local_people_congress"⟩ false]) owner == some false &&
+    appliesAt (facts [ok]) owner == some true &&
+    appliesAt (facts [rank owner ⟨"prc.local_people_congress"⟩ false]) owner == some false &&
     check [ok,done] == some true && check [ok] == none && check [done] == none &&
     check [rank owner ⟨"prc.local_people_government"⟩ true,done] == none &&
     check [rank other ⟨"prc.local_people_congress"⟩ true,done] == none &&
-    localStanding.establishmentAt (facts [ok,done]) owner other == none
+    establishmentAt (facts [ok,done]) owner other == none
 CNLAW-END-TESTS -/

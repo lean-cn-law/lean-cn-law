@@ -122,9 +122,11 @@ private def protectionValid : Bool :=
       some ([protectAndSupport.rights, protectAndSupport.interests].map (fun item =>
         (action, item, if item == confirmed then .established else .undetermined)))) &&
     protectAndSupport.development == key "collectiveEconomicDevelopment" &&
-    protectAndSupport.developmentCharacter.subject == protectAndSupport.development &&
-    protectAndSupport.developmentCharacter.property.subject == publicOwnershipFoundation.economicDomain &&
-    protectAndSupport.developmentCharacter.property.property == publicOwnershipFoundation.collectiveOwnership &&
+    protectAndSupport.developmentCharacter.head == protectAndSupport.development &&
+    (protectAndSupport.developmentCharacter.modifierAt? .nmod).any (fun bound =>
+      bound.value == publicOwnershipFoundation.economicDomain &&
+      protectAndSupport.developmentCharacter.qualifications.any (fun edge =>
+        edge.governed == bound && edge.role == .compound && edge.modifier.value == publicOwnershipFoundation.collectiveOwnership)) &&
     support ==
       ["encourageDevelopment", "guideDevelopment", "assistDevelopment"].map key &&
     (protectAndSupport.query.evaluate SourceStructureCase.predicateFrames).toOption ==

@@ -21,87 +21,71 @@ formalized_article article92
   where
   | S accountability source 92 "1"
     -- AI 层级原文：句子｜国务院对全国人民代表大会负责并报告工作；在全国人民代表大会闭会期间，对全国人民代表大会常务委员会负责并报告工作。
-    | PROPN "国务院" => use_term identity.cabinetTerm as cabinet => { explanation := "指第八十五条规定的国务院。" }
+    | PROPN "国务院" .nsubj => use_term identity.cabinetTerm as cabinet => { explanation := "指第八十五条规定的国务院。" }
     | VERB
       -- AI 层级原文：动词短语｜对全国人民代表大会负责并报告工作；在全国人民代表大会闭会期间，对全国人民代表大会常务委员会负责并报告工作
-      | VERB  -- AI 层级原文：动词短语｜对全国人民代表大会负责并报告工作
-        | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对全国人民代表大会
-          | ADP "对", { explanation := "负责与报告均面向这个机关。", value := .term accountability.recipient }
-          | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as recipient =>
+      | VERB model regularDuty : NKind := .duty  -- AI 层级原文：动词短语｜对全国人民代表大会负责并报告工作
+        | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜对全国人民代表大会
+          , { description := "负责与报告共用这一实际受领机关。", adjunctDistribution := .distributive }
+          | ADP "对", { explanation := "负责与报告均面向这个机关。" }
+          | PROPN "全国人民代表大会" .obl => use_term powerOrgans.npcTerm as recipient =>
               { explanation := "沿用第二条的全国人民代表大会。" }
-        | VERB as regularActions  -- AI 层级原文：动词短语｜负责并报告工作
+        | VERB  -- AI 层级原文：动词短语｜负责并报告工作
           | VERB "负责" =>
               model responsibility := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.responsibility =>
                 { explanation := "负责与实际报告是不同义务。" }
-          | CCONJ "并", { explanation := "负责与报告两者并列。", value := .term accountability.regularActions }
+          | CCONJ "并", { explanation := "负责与报告两者并列。" }
           | VERB .conj  -- AI 层级原文：动词短语｜报告工作
             | VERB "报告" =>
                 model report := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.report =>
                   { explanation := "报告指定机关。" }
-            | NOUN "工作" =>
+            | NOUN "工作" .obj =>
                 model work : ObjectId := ⟨"cn.constitution.art92.work"⟩ =>
                   { explanation := "报告国务院的工作。" }
-        , { formalization := fun node =>
-            model regular :=
-              (accountability.recipient, accountability.regularActions, (none : Option ObjectRef)) => node }
+
       | PUNCT "；"
-      | VERB .conj  -- AI 层级原文：动词短语｜在全国人民代表大会闭会期间，对全国人民代表大会常务委员会负责并报告工作
-        | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在全国人民代表大会闭会期间
-          | ADP "在", { explanation := "仅本分句有时间条件。", value := .term accountability.recessOf }
-          | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会闭会期间
-            | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as recessOf =>
-                { explanation := "沿用第二条的全国人民代表大会。" }
-            | VERB "闭会" =>
-                model recess : ObjectId := ⟨"cn.constitution.art92.recess"⟩ =>
-                  { explanation := "形成本分句的全国人大闭会条件。" }
-            | NOUN "期间", { explanation := "当次事项处在该机关闭会期间。", value := .term accountability.recess }
+      | VERB .conj model recessDuty : NKind := .duty  -- AI 层级原文：动词短语｜在全国人民代表大会闭会期间，对全国人民代表大会常务委员会负责并报告工作
+        | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜在全国人民代表大会闭会期间
+          , { description := "该时间条件只共同限定闭会分句内的两项义务。", adjunctDistribution := .distributive }
+          | ADP "在", { explanation := "仅本分句有时间条件。" }
+          | NOUN .obl  -- AI 层级原文：名词短语｜全国人民代表大会闭会期间
+            | VERB .adjunction .acl
+              | PROPN "全国人民代表大会" .nsubj => use_term powerOrgans.npcTerm as recessOf =>
+                  { explanation := "沿用第二条的全国人民代表大会。" }
+              | VERB "闭会" =>
+                  model recess : ObjectId := ⟨"cn.constitution.art92.recess"⟩ =>
+                    { explanation := "形成本分句的全国人大闭会条件。" }
+            | NOUN "期间" =>
+                model timing : PredicativeNominalContent := .duringEvent =>
+                  { explanation := "当次事项处在该机关闭会期间。" }
         | PUNCT "，"
         | VERB  -- AI 层级原文：动词短语｜对全国人民代表大会常务委员会负责并报告工作
-          | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对全国人民代表大会常务委员会
-            | ADP "对", { explanation := "负责与报告均面向这个机关。", value := .term accountability.recipient2 }
-            | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as recipient2 =>
+          | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜对全国人民代表大会常务委员会
+            , { description := "负责与报告共用这一实际受领机关。", adjunctDistribution := .distributive }
+            | ADP "对", { explanation := "负责与报告均面向这个机关。" }
+            | PROPN "全国人民代表大会常务委员会" .obl => use_term standing.npcscTerm as recipient2 =>
                 { explanation := "沿用第五十七条的全国人大常委会。" }
-          | VERB as recessActions  -- AI 层级原文：动词短语｜负责并报告工作
+          | VERB  -- AI 层级原文：动词短语｜负责并报告工作
             | VERB "负责" =>
                 model responsibility2 := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.responsibility =>
                   { explanation := "负责与实际报告是不同义务。" }
-            | CCONJ "并", { explanation := "负责与报告两者并列。", value := .term accountability.recessActions }
+            | CCONJ "并", { explanation := "负责与报告两者并列。" }
             | VERB .conj  -- AI 层级原文：动词短语｜报告工作
               | VERB "报告" =>
                   model report2 := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.report =>
                     { explanation := "报告指定机关。" }
-              | NOUN "工作" => model work2 := accountability.work => { explanation := "报告国务院的工作。" }
-          , { formalization := fun node =>
-              model inRecess :=
-                (accountability.recipient2, accountability.recessActions, some accountability.recessOf) => node }
-      , { formalization := fun node =>
-          model rule : (ObjectId × NKind × List (CnLaw.Objects.ObjectRef × List (ObjectId × Option ObjectId) × Option CnLaw.Objects.ObjectRef)) :=
-            (accountability.cabinet, .duty, [accountability.regular,accountability.inRecess]) =>
-          model dutyAt :=
-            (fun (actor : ObjectId) (recipient : CnLaw.Objects.ObjectRef) (event action : ObjectId)
-                (isInRecess : CnLaw.Objects.ObjectRef → ObjectId → FactStatus) =>
-              let applicable := rule.2.2.filter (fun (target, actions, _) =>
-                target == recipient && (actions.lookup action).isSome)
-              match applicable with
-              | [(_, _, recess)] =>
-                (FactStatus.ofBool (actor == accountability.cabinet)).and
-                  (recess.elim .established (fun organ => isInRecess organ event))
-              | _ => .negated) =>
-          model performanceAt :=
-            (fun (actor : ObjectId) (recipient : CnLaw.Objects.ObjectRef) (event action : ObjectId)
-                (isInRecess : CnLaw.Objects.ObjectRef → ObjectId → FactStatus)
-                (observed : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → Option ObjectId → FactStatus) =>
-              let work := rule.2.2.findSome? fun (target, actions, _) =>
-                if target == recipient then (actions.lookup action).join else none
-              (dutyAt actor recipient event action isInRecess).and (observed actor recipient event action work)) => node }
+              | NOUN "工作" .obj => model work2 := accountability.work => { explanation := "报告国务院的工作。" }
+
+
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.StateCouncilAccountability
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«092-StateCouncilAccountability»
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Organization CnLaw.Objects
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution.StateCouncilAccountability
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
@@ -117,22 +101,75 @@ private def states : List FactStatus := [.established, .negated, .undetermined]
 private def council : ObjectId := ⟨"cn-state-council"⟩
 private def first : ObjectId := ⟨"session-one"⟩
 private def other : ObjectId := ⟨"session-two"⟩
-#guard accountability.regular.1 == powerOrgans.npc &&
-  accountability.regular.2.2 == none &&
-  accountability.inRecess.1 == standing.committee &&
-  accountability.inRecess.2.2 == some powerOrgans.npc
-#guard accountability.regularActions ==
-  [(accountability.responsibility, none), (accountability.report, some accountability.work)] &&
-  accountability.recessActions == accountability.regularActions
+private def actualSource? (edition : CnLaw.Semantics.Constitution.Edition) : Option NativeSentenceSource := do
+  let [source] := article92.nativeSourcesAt edition | none
+  return source
+
+private def selectDuty? (source : NativeSentenceSource) (actor : ObjectId)
+    (recipient : ObjectRef) (action : ObjectId) : Option SourcePredicateFrame := do
+  let frames ← source.predicateFrames?
+  let [frame] := frames.filter (fun frame =>
+    (frame.scopedModalities.map (·.value)).eraseDups == [.duty] &&
+      frame.subjectBinding?.bind SourceBinding.reference? == some (.object actor) &&
+      (frame.singleBindingAt? .obl).bind SourceBinding.reference? == some recipient &&
+      frame.predicate == some action) | none
+  return frame
+
+private def dutyAt (actor : ObjectId) (recipient : ObjectRef) (event action : ObjectId)
+    (isInRecess : ObjectRef → ObjectId → FactStatus) : FactStatus :=
+  Id.run do
+    let some source := actualSource? .amended2018 | return .undetermined
+    let some frame := selectDuty? source actor recipient action | return .negated
+    let some premises := source.tree.temporalNominalPremises? frame | return .undetermined
+    match premises with
+    | [] => return .established
+    | [premise] =>
+      let [content] := premise.contents | return .undetermined
+      let some organ := content.subjectBinding?.bind SourceBinding.reference? | return .undetermined
+      unless content.predicate == some accountability.recess do return .undetermined
+      return isInRecess organ event
+    | _ => return .undetermined
+
+private def performanceAt (actor : ObjectId) (recipient : ObjectRef) (event action : ObjectId)
+    (isInRecess : ObjectRef → ObjectId → FactStatus)
+    (observed : ObjectId → ObjectRef → ObjectId → ObjectId → Option ObjectId → FactStatus) : FactStatus :=
+  Id.run do
+    let some source := actualSource? .amended2018 | return .undetermined
+    let some frame := selectDuty? source actor recipient action | return .negated
+    let target := (frame.singleBindingAt? .obj).bind (·.value)
+    return (dutyAt actor recipient event action isInRecess).and
+      (observed actor recipient event action target)
+
+#guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,
+  .amended1999,.amended2004,.amended2018].all fun edition => Id.run do
+  let some source := actualSource? edition | return false
+  let some frames := source.predicateFrames? | return false
+  let some regularResponsibility := selectDuty? source council powerOrgans.npc accountability.responsibility | return false
+  let some regularReport := selectDuty? source council powerOrgans.npc accountability.report | return false
+  let some recessResponsibility := selectDuty? source council standing.committee accountability.responsibility2 | return false
+  let some recessReport := selectDuty? source council standing.committee accountability.report2 | return false
+  return frames.length == 4 &&
+    [regularResponsibility,recessResponsibility].all (fun frame => (frame.argumentAt? .obj).isNone) &&
+    [regularReport,recessReport].all (fun frame => frame.membersAt? .obj == some [accountability.work]) &&
+    [regularResponsibility,regularReport].all (fun frame =>
+      (source.tree.temporalNominalPremises? frame).any List.isEmpty) &&
+    [recessResponsibility,recessReport].all (fun frame =>
+      (source.tree.temporalNominalPremises? frame).any fun premises =>
+        match premises with
+        | [premise] => match premise.contents with
+          | [content] => content.predicate == some accountability.recess &&
+            content.subjectBinding?.bind SourceBinding.reference? == some powerOrgans.npc
+          | _ => false
+        | _ => false)
 #guard states.all fun state =>
   let recess := fun organ event =>
     if (organ,event) == (powerOrgans.npc,first) then state
     else if (organ,event) == (standing.committee,first) then .established else .undetermined
   [accountability.responsibility,accountability.report].all fun act =>
-    accountability.dutyAt council powerOrgans.npc first act recess == .established &&
-    accountability.dutyAt council standing.committee first act recess == state &&
-    accountability.dutyAt council standing.committee other act recess == .undetermined &&
-    accountability.dutyAt ⟨"another-organ"⟩ standing.committee first act recess == .negated
+    dutyAt council powerOrgans.npc first act recess == .established &&
+    dutyAt council standing.committee first act recess == state &&
+    dutyAt council standing.committee other act recess == .undetermined &&
+    dutyAt ⟨"another-organ"⟩ standing.committee first act recess == .negated
 
 #guard states.all fun state =>
   let recess := fun organ event => FactStatus.ofBool ((organ,event) == (powerOrgans.npc,first))
@@ -140,15 +177,15 @@ private def other : ObjectId := ⟨"session-two"⟩
     if (actor,recipient,event,action,scope) ==
       (council,standing.committee,first,accountability.report2,some accountability.work2)
     then state else .undetermined
-  accountability.performanceAt council standing.committee first accountability.report2 recess observed == state &&
-  accountability.performanceAt council standing.committee first accountability.responsibility2 recess observed ==
+  performanceAt council standing.committee first accountability.report2 recess observed == state &&
+  performanceAt council standing.committee first accountability.responsibility2 recess observed ==
     .undetermined &&
-  accountability.performanceAt council powerOrgans.npc first accountability.report recess observed == .undetermined
+  performanceAt council powerOrgans.npc first accountability.report recess observed == .undetermined
 
 -- 同一事项、同一接收机关，只改变证据中的宾语。
 #guard [powerOrgans.npc, standing.committee].all fun target =>
   let query := fun action =>
-    accountability.performanceAt council target first action (fun _ _ => .established)
+    performanceAt council target first action (fun _ _ => .established)
       (fun _ _ _ _ object => if object == some accountability.work then .established
         else if object == none then .negated else .undetermined)
   query accountability.responsibility == .negated && query accountability.report == .established

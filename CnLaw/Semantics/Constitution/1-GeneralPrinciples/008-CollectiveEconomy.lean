@@ -535,8 +535,8 @@ formalized_article article8
           | VERB "帮助" .conj =>
               model assist : ObjectId := ⟨"cn.constitution.art8.assistDevelopment"⟩ =>
                 { explanation := "促进发展的方式之一，本句没有设定具体给付数额。" }
-        | NOUN .obj model developmentCharacter := PropertyAttribution.mk  -- AI 层级原文：名词短语｜集体经济的发展
-          | NOUN .adjunction model collectiveEconomicScope := PropertyAttribution.mk
+        | NOUN .obj as developmentCharacter  -- AI 层级原文：名词短语｜集体经济的发展
+          | NOUN .adjunction .nmod
             -- AI 层级原文：名词短语·修饰｜集体经济的
             | NOUN "集体" .compound =>
                 model promotedCollective := publicOwnershipFoundation.collectiveOwnership =>
@@ -544,7 +544,7 @@ formalized_article article8
             | NOUN "经济" =>
                 model promotionDomain := publicOwnershipFoundation.economicDomain =>
                   { explanation := "被促进的是集体经济，不是任一户的个案权益。" }
-            | PART "的", { explanation := "发展限于集体经济。" }
+            | PART "的" .case, { explanation := "发展限于集体经济。" }
           | NOUN "发展" =>
               model development : ObjectId := ⟨"cn.constitution.art8.collectiveEconomicDevelopment"⟩ =>
                 { explanation := "发展是鼓励、指导和帮助三个谓语的共同对象。" }
@@ -824,9 +824,29 @@ private def ruralHistoricalSlots (edition : Edition) (isCommune isLinkedContract
 #guard urbanCooperatives.ownershipForIndustryScope false (fun _ => .established)
   (fun aspect _ => if aspect == urbanCooperatives.urbanCooperation then .undetermined else .established) ==
   (.undetermined, none)
-#guard protectAndSupport.developmentCharacter.subject == protectAndSupport.development
-#guard protectAndSupport.developmentCharacter.property.subject == protectAndSupport.protectedEconomicDomain
-#guard protectAndSupport.developmentCharacter.property.property == protectAndSupport.protectedCollective
+#guard protectAndSupport.developmentCharacter.head == protectAndSupport.development
+#guard (protectAndSupport.developmentCharacter.modifierAt? .nmod).any
+  (fun bound => bound.value == protectAndSupport.promotionDomain &&
+    protectAndSupport.developmentCharacter.qualifications.any (fun edge =>
+      edge.governed == bound && edge.role == .compound && edge.modifier.value == protectAndSupport.promotedCollective))
+#guard editions.all fun edition =>
+  (protectAndSupport.developmentCharacter.queryAt edition).any fun query =>
+    query.hasSelectedProvision && query.value.head == protectAndSupport.development &&
+    (query.value.modifierAt? .nmod).any (fun bound =>
+      bound.value == protectAndSupport.promotionDomain &&
+      query.value.qualifications.any (fun edge => edge.governed == bound &&
+        edge.role == .compound && edge.modifier.value == protectAndSupport.promotedCollective))
+-- A same-text wrong nested attachment cannot retain the original legal modifier.
+#guard
+  let tree : ClauseTree LegalModel.ReviewTypeBinding := protectAndSupport.syntax
+  let changed : ClauseTree LegalModel.ReviewTypeBinding := tree.fold fun label children =>
+    let node : ClauseTree LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``protectAndSupport.promotedCollective then node.withDependency .obj else node
+  changed.components.map (·.text) == tree.components.map (·.text) &&
+    !(changed.nominalFrameFor? ``protectAndSupport.developmentCharacter).any fun frame =>
+      (frame.modifierAt? .nmod).any fun bound =>
+        frame.qualifications.any fun edge => edge.governed == bound &&
+          edge.role == .compound && edge.modifier.value == protectAndSupport.promotedCollective
 #guard (article8.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).any
   (fun row => row.tree.subtrees.any (fun n =>
     Tree.tokens n == ["城乡", "集体", "经济", "组织"] &&

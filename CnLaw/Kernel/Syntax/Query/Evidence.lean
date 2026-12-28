@@ -459,14 +459,18 @@ private def ClauseTree.nominalModifierArgumentsValid (part : ClauseTree Componen
 private def attachNominalMembers (head : SourceNominalMember)
     (index : Nat) (role : UD.DepRel) (members : List SourceNominalMember) : List SourceNominalEdge :=
   let origin : GornAddress := ⟨[index]⟩
-  members.flatMap fun member =>
+  -- Distinct distributed members can share one nested modifier occurrence.
+  -- When composing their graphs, keep that exact edge only once. Equality
+  -- includes its actual attachment, governor, binding and scope; a distinct
+  -- source occurrence with the same object identity is still checked below.
+  (members.flatMap fun member =>
     let frame := member.rebase origin
     let scope := if role == .appos then some frame.source else none
     let attachments := if scope.isSome then frame.attachments.map fun edge =>
       { edge with appositionScope := edge.appositionScope.or scope }
       else frame.attachments
     ⟨origin, role, head.headSource, head.headBinding,
-      frame.headBinding.map SourceNominalFacet.bound, scope, frame.choiceScopes⟩ :: attachments
+      frame.headBinding.map SourceNominalFacet.bound, scope, frame.choiceScopes⟩ :: attachments).eraseDups
 
 /-- The shared native attachment graph is the sole authority for
 distributing independently bound nominal modifiers. Both direct and nested

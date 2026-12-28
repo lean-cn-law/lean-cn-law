@@ -66,19 +66,14 @@ formalized_article article10
             | CCONJ "和" =>
                 model eitherArea := FactStatus.or =>
                   { explanation := "就具体土地，农村或城市郊区任一区位即可。" }
-            | NOUN .conj export_term suburbTerm  -- AI 层级原文：名词短语｜城市郊区
-              | NOUN "城市" =>
+            | NOUN .conj export_term suburbTerm as suburbIdentity  -- AI 层级原文：名词短语｜城市郊区
+              | NOUN "城市" .compound =>
                   model cityForSuburb := urbanLand.city =>
                     { explanation := "说明与城市的地理联系；不是把郊区当作城市本身。" }
               | NOUN "郊区" =>
-                  model suburbHead : ObjectId := ⟨"cn.constitution.art10.suburbanArea"⟩ =>
+                  model suburbanArea : ObjectId := ⟨"cn.constitution.art10.suburbanArea"⟩ =>
                     { explanation := "中心词与农村并列，仍须另外证实具体区位。" }
-              , { description := "城市郊区是与农村并列的地域类别，不等同于城市全部土地。"
-                  formalization := fun node =>
-                    model suburbanArea := collectiveLand.suburbHead =>
-                    model suburbIdentity :
-                      (PropertyAttribution ObjectId ObjectId) :=
-                      ⟨suburbanArea, collectiveLand.cityForSuburb⟩ => node }
+              , { description := "城市郊区是与农村并列的地域类别，不等同于城市全部土地。" }
           | PART "的" =>
               model inArea := FactStatus.and =>
                 { explanation := "两类区位共同修饰土地，另需确认客体属于土地。" }
@@ -524,10 +519,14 @@ private def rows := article10.reviewProjection.sentences
   (·.source.provision.paragraph == "4")
 
 #guard urbanLand.model.expected.ownership.activeStatus (.established, .undetermined, .established) == .undetermined
-#guard collectiveLand.model.expected.rural (.established, .negated, .established, .negated) == .established
-#guard collectiveLand.model.expected.rural (.established, .negated, .established, .established) == .negated
-#guard collectiveLand.model.expected.rural (.established, .established, .negated, .undetermined) == .undetermined
-#guard collectiveLand.model.expected.listed (.established, .negated, .established, .negated) == .established
+-- The actual clause-local models retain their source fields; the sentence
+-- now has a native qualified-noun projection instead of the old aggregate.
+#guard (collectiveLand.syntax.fieldOccurrence? ``collectiveLand.rural).isSome
+#guard (collectiveLand.syntax.fieldOccurrence? ``collectiveLand.listed).isSome
+#guard collectiveLand.rural (.established, .negated, .established, .negated) == .established
+#guard collectiveLand.rural (.established, .negated, .established, .established) == .negated
+#guard collectiveLand.rural (.established, .established, .negated, .undetermined) == .undetermined
+#guard collectiveLand.listed (.established, .negated, .established, .negated) == .established
 
 -- The returned statuses are power under this paragraph and the accompanying
 -- compensation duty stated here, not actual compensation or duties under other laws.
@@ -863,8 +862,12 @@ private def suburbanLandEvidence (id : CnLaw.Objects.ObjectId) : FactStatus :=
   if id == collectiveLand.ruralLand || id == collectiveLand.suburbanArea then .established else .negated
 
 #guard urbanLand.urbanHoldingCharacter.subject == urbanLand.state
-#guard collectiveLand.suburbIdentity.subject == collectiveLand.suburbanArea
-#guard collectiveLand.suburbIdentity.property == urbanLand.city
+#guard collectiveLand.suburbIdentity.head == collectiveLand.suburbanArea
+#guard (collectiveLand.suburbIdentity.modifierAt? .compound).any (·.value == urbanLand.city)
+#guard ([.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018] : List Edition).all fun edition =>
+  (collectiveLand.suburbIdentity.queryAt edition).any fun query =>
+    query.hasSelectedProvision && query.value.head == collectiveLand.suburbanArea &&
+    (query.value.modifierAt? .compound).any (·.value == urbanLand.city)
 #guard collectiveLand.suburbanArea != urbanLand.city
 #guard collectiveLand.ruralOwnershipFromLegalEvidence .established suburbanLandEvidence
   (fun _ _ => .undetermined) (fun _ => .established) == .undetermined

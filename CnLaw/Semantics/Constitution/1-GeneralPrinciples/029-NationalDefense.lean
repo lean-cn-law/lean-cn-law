@@ -163,32 +163,29 @@ formalized_article article29
     | PUNCT "。"
 
   | S buildDefenseInstitutions source 29 "2"
-    model buildFor : (ObjectId → List (ObjectId × ObjectId) × Option ObjectId) :=
-      (fun actor => if actor == buildDefenseInstitutions.state then
-          (buildDefenseInstitutions.directions.map (fun aspect => (buildDefenseInstitutions.forces, aspect)),
-          some buildDefenseInstitutions.defenseCapacity) else ([], none))
     -- AI 层级原文：句子｜国家加强武装力量的革命化、现代化、正规化的建设，增强国防力量。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "加强建设和增强国防力量的国家职责。" }
-    | VERB  -- AI 层级原文：动词短语｜加强武装力量的革命化、现代化、正规化的建设，增强国防力量
+    | VERB as actions model modality : NKind := .duty  -- AI 层级原文：动词短语｜加强武装力量的革命化、现代化、正规化的建设，增强国防力量
       | VERB  -- AI 层级原文：动词短语｜加强武装力量的革命化、现代化、正规化的建设
         , { description := "三个方向共同限定建设，不能由方向名称推出具体措施。" }
         | VERB "加强" =>
             model strengthen : ObjectId := ⟨"cn.constitution.art29.strengthenDefenseInstitutions"⟩ =>
               { explanation := "国家义务之一，修饰建设。" }
-        | NOUN  -- AI 层级原文：名词短语｜武装力量的革命化、现代化、正规化的建设
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜武装力量的革命化、现代化、正规化的
-            | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜武装力量的
+        | NOUN .obj  -- AI 层级原文：名词短语｜武装力量的革命化、现代化、正规化的建设
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜武装力量的革命化、现代化、正规化的
+            | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜武装力量的
               | NOUN use_term complianceDuty.armedForcesTerm  -- AI 层级原文：名词短语｜武装力量
-                | ADJ "武装" =>
+                | ADJ "武装" .amod =>
                     model armed := armedForcesBelong.armed =>
                       { explanation := "复用同条第一款的机构类别限定。" }
                 | NOUN "力量" =>
                     model forces := armedForcesBelong.forces =>
                       { explanation := "复用第一款的对象；此处职责主体仍是国家。" }
               | PART "的",
-                { explanation := "三个方向均为武装力量建设方向。", value := .term buildDefenseInstitutions.forces }
-            | NOUN as directions  -- AI 层级原文：名词短语｜革命化、现代化、正规化
+                { explanation := "三个方向均为武装力量建设方向。" }
+              , { description := "武装力量限定三项建设方向。", adjunctDistribution := .distributive }
+            | NOUN  -- AI 层级原文：名词短语｜革命化、现代化、正规化
               | NOUN "革命化" =>
                   model revolutionary : ObjectId := ⟨"cn.constitution.art29.revolutionary"⟩ =>
                     { explanation := "建设方向之一。" }
@@ -200,7 +197,7 @@ formalized_article article29
               | NOUN "正规化" .conj =>
                   model regularized : ObjectId := ⟨"cn.constitution.art29.regularized"⟩ =>
                     { explanation := "独立列举的正规化方向。" }
-            | PART "的", { explanation := "三个方向共享建设。", value := .term buildDefenseInstitutions.directions }
+            | PART "的", { explanation := "三个方向共享建设。" }
           | NOUN "建设" =>
               model building : ObjectId := ⟨"cn.constitution.art29.institutionalBuilding"⟩ =>
                 { explanation := "三个方向共同限定建设，不承诺具体执行手段。" }
@@ -209,23 +206,13 @@ formalized_article article29
         | VERB "增强" =>
             model augment : ObjectId := ⟨"cn.constitution.art29.augmentDefenseCapacity"⟩ =>
               { explanation := "后项独立职责，不等同于前三个建设方向。" }
-        | NOUN export_term defenseCapacityTerm  -- AI 层级原文：名词短语｜国防力量
-          | NOUN "国防" =>
+        | NOUN .obj export_term defenseCapacityTerm  -- AI 层级原文：名词短语｜国防力量
+          | NOUN "国防" .nmod =>
               model defenseDomain : ObjectId := ⟨"cn.constitution.art29.defenseDomain"⟩ =>
                 { explanation := "限定力量的国防领域。" }
           | NOUN "力量" =>
               model defenseCapacity : ObjectId := ⟨"cn.constitution.art29.defenseCapacity"⟩ =>
                 { explanation := "第二项职责的国防力量，不和武装力量概念混同。" }
-      , { formalization := fun node =>
-            model modality : NKind := .duty =>
-            model dutiesWithContext :
-              (ObjectId → List (ObjectId × ObjectId × Option ObjectId)) :=
-              (fun actor => if actor == buildDefenseInstitutions.state then
-                  buildDefenseInstitutions.directions.map (fun aspect =>
-                    (buildDefenseInstitutions.strengthen, buildDefenseInstitutions.building, some aspect)) ++
-                  [(buildDefenseInstitutions.augment, buildDefenseInstitutions.defenseCapacity,
-                    some buildDefenseInstitutions.defenseDomain)]
-                else []) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.NationalDefense
@@ -259,12 +246,26 @@ private def missions := constitutionalMissions.model.expected
 #guard (missions.missionsFor complianceDuty.armedForces).all (·.1 == .purpose)
 #guard (missions.missionsFor popularSovereignty.holder).isEmpty
 
-#guard buildDefenseInstitutions.buildFor armedForcesBelong.state ==
+private def buildRows29 (actor : ObjectId) :
+    Option (List (ObjectId × ObjectId) × Option ObjectId) := do
+  let frames := buildDefenseInstitutions.actions.filter (fun frame =>
+    frame.subjectBinding?.bind (·.value) == some actor)
+  if frames.isEmpty then return ([],none)
+  let [first,second] := frames | none
+  let firstArg ← first.argumentAt? .obj
+  let [target] := firstArg.nominalFrames | none
+  let directions ← target.directQualifications.mapM fun edge => do
+    let [owner] := target.qualifications.filter (fun child => child.governed == edge.modifier && child.role == .nmod) | none
+    return (owner.modifier.value,edge.modifier.value)
+  let some [capacity] := second.membersAt? .obj | none
+  return (directions,some capacity)
+
+#guard buildRows29 armedForcesBelong.state == some
   ([(complianceDuty.armedForces, buildDefenseInstitutions.revolutionary),
     (complianceDuty.armedForces, buildDefenseInstitutions.modernized),
     (complianceDuty.armedForces, buildDefenseInstitutions.regularized)],
    some buildDefenseInstitutions.defenseCapacity)
-#guard (buildDefenseInstitutions.buildFor ⟨"differentActor"⟩) == ([], none)
+#guard buildRows29 ⟨"differentActor"⟩ == some ([],none)
 #guard armedForcesBelong.termEntries.any (fun entry => !entry.declaresTerm && entry.spelling == "武装力量")
 
 #guard armedForcesBelong.owningPrinciple.subject == armedForcesBelong.forces
@@ -273,11 +274,22 @@ private def missions := constitutionalMissions.model.expected
   (fun row => row.2.2.2 == some constitutionalMissions.effort) ==
   [(.purpose, constitutionalMissions.publicService, popularSovereignty.holder,
     some constitutionalMissions.effort)]
-#guard (buildDefenseInstitutions.dutiesWithContext buildDefenseInstitutions.state).filter
-  (fun row => row.1 == buildDefenseInstitutions.augment) ==
-  [(buildDefenseInstitutions.augment, buildDefenseInstitutions.defenseCapacity,
-    some buildDefenseInstitutions.defenseDomain)]
-
+open buildDefenseInstitutions in
+#guard article29.retainedEditions.all fun edition =>
+  (actions.queryAt edition).any fun q =>
+    q.value.map (·.predicate) == [some strengthen,some augment] &&
+    q.value.all (fun frame => frame.subjectBinding?.bind (·.value) == some state &&
+      (frame.modality? == some .duty || frame.scopedModalities.map (·.value) == [.duty])) &&
+    (q.value[1]?).any (fun frame =>
+      (frame.argumentAt? .obj).any fun arg =>
+        arg.nominalFrames.any (fun target => target.head == defenseCapacity &&
+          target.qualifiers == [defenseDomain])) &&
+    (q.value[0]?).any (fun frame =>
+      (frame.argumentAt? .obj).any fun arg =>
+        arg.nominalFrames.any (fun target => target.head == building &&
+          target.directQualifications.map (·.modifier.value) == [revolutionary,modernized,regularized] &&
+          target.directQualifications.all (fun edge => target.qualifications.any (fun child =>
+            child.governed == edge.modifier && child.role == .nmod && child.modifier.value == forces))))
 #guard sentences.all fun row =>
   let groups := row.tree.subtrees.map fun node => node.children.map (String.join ∘ Tree.tokens)
   if row.source.provision.paragraph == "2" then

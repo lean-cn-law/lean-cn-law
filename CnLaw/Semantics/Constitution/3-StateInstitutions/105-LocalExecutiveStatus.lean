@@ -79,7 +79,7 @@ formalized_article article105
 
   | S executiveResponsibility source "2"
     -- AI 层级原文：句子｜地方各级人民政府实行省长、市长、县长、区长、乡长、镇长负责制。
-    | NOUN "地方各级人民政府" =>
+    | NOUN "地方各级人民政府" .nsubj =>
         use_term localOrganization.localGovernmentTerm =>
           model actor := localExecutive.government =>
             { explanation := "各级政府分别适用。" }
@@ -87,8 +87,8 @@ formalized_article article105
       | VERB "实行" =>
           model practice := councilResponsibility.practice =>
             { explanation := "制度规定不证明个人已任职。" }
-      | NOUN  -- AI 层级原文：名词短语｜省长、市长、县长、区长、乡长、镇长负责制
-        | NOUN as heads  -- AI 层级原文：名词短语｜省长、市长、县长、区长、乡长、镇长
+      | NOUN .obj  -- AI 层级原文：名词短语｜省长、市长、县长、区长、乡长、镇长负责制
+        | NOUN .nmod as heads  -- AI 层级原文：名词短语｜省长、市长、县长、区长、乡长、镇长
           | NOUN "省长" =>
               model provinceHead := executiveHeads.provinceHead =>
                 { explanation := "复用第一百零一条的省长职务，未列副职。" }
@@ -115,17 +115,12 @@ formalized_article article105
         | NOUN "负责制" =>
             model system := councilResponsibility.responsibility =>
               { explanation := "共用负责制关系，不引入国务院的负责主体。" }
-      , { formalization := fun node =>
-          model applies :=
-            (fun (organ : CnLaw.Objects.ObjectRef) (office : ObjectId) =>
-              if organ == executiveResponsibility.actor && executiveResponsibility.heads.contains office then
-                some (executiveResponsibility.practice, office, executiveResponsibility.system)
-              else none) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.LocalExecutiveStatus
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«105-LocalExecutiveStatus»
 import CnLawNational.N.Constitution.S001.Part002
 open CnLaw CnLaw.Syntax CnLaw.Objects
@@ -144,12 +139,34 @@ open CnLaw.Semantics.Constitution.LocalInstitutions
 #guard
   let (mode, actor, scope, category) := localExecutive.administrativeStatus
   mode == .definition && actor == .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_government"⟩ &&
-    scope.1 == ⟨"cn.constitution.localLevel"⟩ && category == .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.state_administrative_organ"⟩ &&
-    executiveResponsibility.heads == [⟨"cn.office.province.head"⟩, ⟨"cn.office.city.head"⟩,
+    scope.1 == ⟨"cn.constitution.localLevel"⟩ && category == .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.state_administrative_organ"⟩
+
+private def responsibilityGeometry? (edition : CnLaw.Semantics.Constitution.Edition) :
+    Option (ObjectRef × ObjectId × ObjectId × List ObjectId) := do
+  let [source] := (article105.nativeSourcesAt edition).filter
+    (·.reading.source.provision.paragraph == "2") | none
+  let some [frame] := source.predicateFrames? | none
+  let actor ← frame.subjectBinding?.bind SourceBinding.reference?
+  let action ← frame.predicate
+  let arg ← frame.argumentAt? .obj
+  let [nominal] := arg.nominalStructure | none
+  let head ← nominal.headBinding
+  let system ← head.value
+  let members ← (nominal.ownersAtChecked head .nmod).toOption
+  let offices ← members.mapM (·.value)
+  return (actor,action,system,offices)
+
+#guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,
+  .amended1999,.amended2004,.amended2018].all fun edition =>
+  (responsibilityGeometry? edition).any fun (actor,action,system,offices) =>
+    actor == executiveResponsibility.actor && action == executiveResponsibility.practice &&
+    system == executiveResponsibility.system &&
+    offices == [⟨"cn.office.province.head"⟩, ⟨"cn.office.city.head"⟩,
       ⟨"cn.office.county.head"⟩, ⟨"cn.office.district.head"⟩, ⟨"cn.office.township.head"⟩, ⟨"cn.office.town.head"⟩] &&
-    (executiveResponsibility.applies actor ⟨"cn.office.county.head"⟩).isSome &&
-    (executiveResponsibility.applies actor ⟨"cn.office.county.deputy"⟩).isNone &&
-    (executiveResponsibility.applies ordinaryLocal.congress ⟨"cn.office.county.head"⟩).isNone
+    (let applies := fun organ office => organ == actor && offices.contains office
+     applies actor ⟨"cn.office.county.head"⟩ &&
+       !applies actor ⟨"cn.office.county.deputy"⟩ &&
+       !applies ordinaryLocal.congress ⟨"cn.office.county.head"⟩)
 #guard
   let government : ObjectId := ⟨"test.government"⟩
   let congress : ObjectId := ⟨"test.congress"⟩

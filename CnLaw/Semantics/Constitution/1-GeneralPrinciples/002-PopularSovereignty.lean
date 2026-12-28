@@ -7,7 +7,7 @@ import CnLaw.Kernel.Syntax.Verification.Completeness
 import CnLaw.Kernel.Normative.Norm
 import CnLaw.Kernel.Syntax.Tree.Projection
 import CnLaw.Kernel.Syntax.Source.Continuity
-import CnLaw.Kernel.Syntax.Query.Conditions
+import CnLaw.Kernel.Syntax.Query.Effects
 
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 

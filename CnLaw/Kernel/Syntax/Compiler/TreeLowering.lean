@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Compiler.Bindings
-import CnLaw.Kernel.Syntax.Query.Conditions
+import CnLaw.Kernel.Syntax.Query.Effects
 
 namespace CnLaw.Syntax
 

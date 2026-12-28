@@ -2105,3 +2105,68 @@ formalized_article sharedPredicateRoles retained_from .enactedinitial where
       !pronoun.referencesExactly pronoun
 
 end SharedPredicateRoleFixture
+
+
+namespace SharedNestedModifierFixture
+open CnLaw CnLaw.Objects
+
+-- The same qualified owner is distributed over two distinct directions,
+-- which are themselves modifiers of one actual nominal head. Merging the
+-- inner source graph must not double-count the owner's local qualification.
+formalized_article sharedNestedModifierFixture retained_from .enacted2020 where
+  | S qualifiedSharedOwner source 996 "1"
+    | NOUN as planFrame
+      | NOUN .adjunction .nmod
+        | NOUN .adjunction .nmod
+          , { description := "The owner governs both directions.", adjunctDistribution := .distributive }
+          | ADJ "public" .amod => model publicKind : ObjectId := ⟨"fixture.nestedOwner.public"⟩ => { explanation := "Qualification of the one actual owner." }
+          | NOUN "agency" => model agency : ObjectId := ⟨"fixture.nestedOwner.agency"⟩ => { explanation := "Actual owner." }
+        | NOUN
+          | NOUN "reform" => model reform : ObjectId := ⟨"fixture.nestedOwner.reform"⟩ => { explanation := "First direction." }
+          | CCONJ "and"
+          | NOUN "training" .conj => model training : ObjectId := ⟨"fixture.nestedOwner.training"⟩ => { explanation := "Second direction." }
+      | NOUN "plan" => model plan : ObjectId := ⟨"fixture.nestedOwner.plan"⟩ => { explanation := "Outer nominal head." }
+  | S repeatedQualification source 996 "2"
+    | NOUN as qualificationFrame
+      | ADJ "public" .amod => model first : ObjectId := ⟨"fixture.repeated.public"⟩ => { explanation := "First source occurrence." }
+      | ADJ "public" .amod => model second : ObjectId := ⟨"fixture.repeated.anotherPublic"⟩ => { explanation := "A second independent qualification at a distinct occurrence." }
+      | NOUN "agency" => model agency : ObjectId := ⟨"fixture.repeated.agency"⟩ => { explanation := "Actual owner." }
+
+open qualifiedSharedOwner in
+#guard (qualifiedSharedOwner.syntax.subtreeAt ⟨[0]⟩).any fun (part : ClauseTree ReviewTypeBinding) =>
+  part.nominalFrames.any fun frames =>
+    match frames with
+    | [frame] =>
+      frame.head == plan &&
+      frame.directQualifications.map (·.modifier.value) == [reform,training] &&
+      (frame.qualifications.filter (fun edge => edge.modifier.value == agency)).length == 2 &&
+      (frame.qualifications.filter (fun edge => edge.modifier.value == publicKind)).length == 1 &&
+      frame.qualifications.any (fun edge => edge.role == .amod && edge.governed.value == agency &&
+        edge.governed.source.toList == [0,0,1] && edge.modifier.source.toList == [0,0,0]) &&
+      frame.directQualifications.all (fun direction => frame.qualifications.any (fun edge =>
+        edge.role == .nmod && edge.governed == direction.modifier &&
+        edge.modifier.value == agency && edge.modifier.source.toList == [0,0,1]))
+    | _ => false
+
+-- Same referent at genuinely distinct modifier occurrences remains invalid;
+-- their equal object identity cannot be used to erase either source edge.
+#guard (repeatedQualification.syntax.subtreeAt ⟨[0]⟩).any fun (part : ClauseTree ReviewTypeBinding) =>
+  match part.children with
+  | [first, _, head] =>
+    let malformed : ClauseTree ReviewTypeBinding := RoseTree.node part.value [first,first,head]
+    part.nominalFrames.isSome &&
+    malformed.components.map (·.text) == part.components.map (·.text) &&
+    (malformed.sourceBindingAt? ⟨[0]⟩).any (fun a =>
+      (malformed.sourceBindingAt? ⟨[1]⟩).any (fun b => a.value == b.value && a.source != b.source)) &&
+    malformed.nominalFrames.isNone
+  | _ => false
+
+-- A wrong role is not recovered by the exact-edge union.
+#guard (qualifiedSharedOwner.syntax.subtreeAt ⟨[0]⟩).any fun (part : ClauseTree ReviewTypeBinding) =>
+  let malformed : ClauseTree ReviewTypeBinding := part.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if node.components.map (·.text) == ["public"] then node.withDependency .obj else node
+  malformed.components.map (·.text) == part.components.map (·.text) &&
+    malformed.nominalFrames.isNone
+
+end SharedNestedModifierFixture

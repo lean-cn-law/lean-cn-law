@@ -85,6 +85,30 @@ instance [ConditionEvidence.{u} Facts] :
     (evidence := ConditionEvidence.withSubject (inferInstance : ConditionEvidence Facts))
     (agreement := none)
 
+/-- Actual grammatical roles that may introduce independent condition evidence. -/
+def conditionArgumentRoles : List UD.DepRel := [.nsubj, .csubj, .obj, .iobj, .obl, .advmod, .advcl]
+
+/-- A case provider may distinguish facts by their actual dependency role.
+The compiler still resolves the actual typed condition object and occurrence;
+there is no author-supplied table of node names or positional operands. -/
+structure RoleConditionEvidence where
+  observe : UD.DepRel → ObjectId → FactStatus
+
+instance : ConditionEvidence RoleConditionEvidence (ObjectId → FactStatus) where
+  reader source _ key := do
+    let bound ← (source.boundCondition key).toOption
+    let (role, address) ← source.conditionAttachment? key conditionArgumentRoles
+    source.checkConditionArgument? key role address
+    return fun facts => facts.observe role bound.object
+  input source _ observations := source.objectObservationInput observations
+
+def RoleConditionEvidence.subjectAndTrigger (subject trigger : ObjectId → FactStatus) :
+    RoleConditionEvidence :=
+  ⟨fun role => match role with
+    | .nsubj | .csubj => subject
+    | .advmod | .advcl => trigger
+    | _ => fun _ => .undetermined⟩
+
 /-- Use the same generated rule query when a case supplies subject and
 local trigger facts through separate evidence providers. -/
 def SourceQuery.subjectTriggerStatus

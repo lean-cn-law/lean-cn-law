@@ -73,18 +73,18 @@ formalized_article article12
     | PUNCT "。"
 
   | S protectProperty source 12 "2"  -- AI 层级原文：句子｜国家保护社会主义的公共财产。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "国家负保护职责，不指定一个具体机关承担个案措施。" }
     | VERB model rule := NKind.duty  -- AI 层级原文：动词短语｜保护社会主义的公共财产
       | VERB "保护" =>
           model protection : ObjectId := ⟨"cn.constitution.art12.protectPublicProperty"⟩ =>
             { explanation := "国家对首款所涉公共财产负保护职责。" }
-      | NOUN use_term inviolability.socialistPublicPropertyTerm  -- AI 层级原文：名词短语｜社会主义的公共财产
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜社会主义的
+      | NOUN .obj use_term inviolability.socialistPublicPropertyTerm  -- AI 层级原文：名词短语｜社会主义的公共财产
+        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜社会主义的
           | NOUN "社会主义" =>
               use_term stateNature.socialismTerm as protectedIdeology =>
                 { explanation := "承接第一款的法定修饰范围。" }
-          | PART "的", { explanation := "与首款同一修饰关系。", value := .term inviolability.socialistScope }
+          | PART "的" .case, { explanation := "与首款同一修饰关系。" }
         | NOUN condition protectedProperty  -- AI 层级原文：名词短语｜公共财产
           | ADJ "公共" .amod =>
               model protectedCharacter := inviolability.publicCharacter =>
@@ -92,17 +92,6 @@ formalized_article article12
           | NOUN "财产" =>
               model protectedProperty := inviolability.property =>
                 { explanation := "保护职责指向首款的整个公共财产类别。" }
-      , { formalization := fun node =>
-            model protectedClass :
-              (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
-              (inviolability.socialistScope protectProperty.protectedProperty inviolability.propertyDomain
-                protectProperty.protectedCharacter protectProperty.protectedIdeology) =>
-            model dutyFor :=
-              (fun (inScope : FactStatus) (actor : ObjectId) (classify : ObjectId → FactStatus) =>
-                (protectProperty.rule.activeStatus
-                    (Observation.partyScope inScope protectProperty.state actor,
-                     Observation.read protectProperty.protectedClass.subject classify),
-                 protectProperty.rule.effect, protectProperty.protection)) => node }
     | PUNCT "。"
 
   | S prohibitPropertyHarm source 12 "2"
@@ -206,6 +195,7 @@ formalized_article article12
 end CnLaw.Semantics.Constitution.PublicProperty
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«012-PublicProperty»
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Semantics.Constitution
@@ -222,9 +212,22 @@ example : inviolability.socialistPublicPropertyTerm.exportedModel.value =
     inviolability.publicPropertyClassification := rfl
 #guard inviolability.termEntries.any (fun occ =>
   occ.declaresTerm && occ.spelling == "社会主义的公共财产" && occ.source.provision.edition == "1982-12-04")
-#guard protectProperty.dutyFor .established protectProperty.state
+-- The actual predicate and subject supply the legal holder, rather than
+-- a hand-written duty tuple. Membership evidence belongs to its real object.
+private def dutyFor (force : FactStatus) (party : ObjectId) (classify : ObjectId → FactStatus) := do
+  let query := protectProperty.rule.query
+  let some frame := query.tree.predicateFrameFor? (sourceNode query.name) | none
+  let some holder := frame.subjectBinding? | none
+  let some action := frame.predicate | none
+  let some [member] := frame.membersAt? .obj | none
+  let result := query.evaluate (RuleCase.mk (force.and (FactStatus.ofBool (holder.value == some party)))
+    (fun key : ObjectId => if key == member then classify key else .undetermined))
+  let some answer := result.toOption | none
+  return (answer.status, answer.candidate.expected, action)
+
+#guard dutyFor .established protectProperty.state
     (fun id => if id == inviolability.property then .undetermined else .negated)
-  == (.undetermined, .duty, protectProperty.protection)
+  == some (.undetermined, .duty, protectProperty.protection)
 #guard protectProperty.rule.effect == .duty
 #guard protectProperty.rule.activeStatus (.established, .undetermined) == .undetermined
 
@@ -316,8 +319,23 @@ private def conductKeys12 : List ObjectId :=
 #guard prohibitPropertyHarm.coveredMeans.property.2 == conductKeys12
 #guard [prohibitPropertyHarm.encroach, prohibitPropertyHarm.destroy] == conductKeys12
 
-#guard protectProperty.protectedClass.subject == inviolability.publicPropertyClassification.subject &&
-  protectProperty.protectedClass.property == inviolability.publicPropertyClassification.property
+#guard
+  let query := protectProperty.rule.query
+  (query.tree.predicateFrameFor? (sourceNode query.name)).any fun frame =>
+    frame.membersAt? .obj == some [inviolability.property] &&
+    (frame.argumentAt? .obj).any fun argument =>
+      argument.nominalFrames.any fun member =>
+        member.qualifications.any (fun edge => edge.modifier.value == protectProperty.protectedCharacter) &&
+        member.qualifications.any (fun edge => edge.modifier.value == protectProperty.protectedIdeology)
+
+#guard ([.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018] : List Edition).all fun edition =>
+  (protectProperty.rule.queryAt edition).any fun query =>
+    query.hasSelectedProvision &&
+    (query.tree.predicateFrameFor? (sourceNode query.name)).any fun frame =>
+      frame.subjectBinding?.bind (·.value) == some protectProperty.state &&
+      frame.membersAt? .obj == some [inviolability.property] &&
+      frame.predicate == some protectProperty.protection
+
 #guard prohibitPropertyHarm.ownershipObject.property ==
   (⟨"cn.constitution.art12.stateAssets"⟩, ⟨"cn.constitution.art12.collectiveAssets"⟩)
 
@@ -337,9 +355,9 @@ private def states12 := [FactStatus.established, .negated, .undetermined]
   inviolability.permissionFor force belongs inviolability.infringement ==
     (force.and covered, if force.and covered == .established then some false else none) &&
   inviolability.permissionFor force belongs prohibitPropertyHarm.destroy == (.negated, none) &&
-  protectProperty.dutyFor force protectProperty.state belongs ==
-    (force.and covered, .duty, protectProperty.protection) &&
-  protectProperty.dutyFor force ⟨"other"⟩ belongs == (.negated, .duty, protectProperty.protection)
+  dutyFor force protectProperty.state belongs ==
+    some (force.and covered, .duty, protectProperty.protection) &&
+  dutyFor force ⟨"other"⟩ belongs == some (.negated, .duty, protectProperty.protection)
 
 #guard sentences.all fun row =>
   match row.legacyDeclarationKey with

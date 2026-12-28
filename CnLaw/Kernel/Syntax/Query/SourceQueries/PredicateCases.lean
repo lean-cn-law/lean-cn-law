@@ -55,6 +55,114 @@ def SourceQuery.predicateFramesForChoice? (source : NativeSentenceSource)
             (if covered selection.targetPath frame then [argument] else []) }
   return adjusted
 
+/-- A condition can be an actual qualified nominal, an actual
+predication, or an independently bound atomic object. The case provider
+sees the selected structure and cannot replace its arguments. -/
+inductive SourceConditionContent where
+  | atomic
+  | nominal (frame : SourceNominalFrame)
+  | predicate (frame : SourcePredicateFrame)
+  deriving BEq
+
+structure SourceConditionBinding where
+  binding : SourceBinding ObjectId
+  role : UD.DepRel
+  content : SourceConditionContent
+  governed : List (SourceBinding ObjectId) := []
+  deriving BEq
+
+private def ClauseTree.conditionNominalProjection? (tree : ClauseTree Component)
+    (binding : SourceBinding ObjectId) (address : GornAddress) : Option SourceNominalFrame :=
+  ((List.range (binding.source.depth + 1)).map binding.source.take |>.filter
+    (fun parent => parent.depth ≥ address.depth)).findSome? fun parent => do
+      let some part := tree.subtreeAt parent | none
+      let resolved ← ClauseTree.nominalArgumentBindings? part
+      let [frame] := (resolved.frames.map (·.rebase parent)).filter (·.headBinding == binding) | none
+      return frame
+
+/-- The actual nominal attachment, not the enclosing norm or an
+unrelated ancestor, gives an explicitly selected modifier its owner.
+A local nominal can appear in several ancestor projections; all such
+views identify the same source occurrence. -/
+private def ClauseTree.nominalConditionSources (tree : ClauseTree Component)
+    (binding : SourceBinding ObjectId) : List SourceConditionBinding := Id.run do
+  let ancestors := (List.range binding.source.depth).reverse.map binding.source.take
+  let candidates : List SourceNominalAttachment := ancestors.flatMap fun parent =>
+    if let some part := tree.subtreeAt parent then
+      if part.value.cat.isNominalConstituent then
+        ((ClauseTree.nominalFrames part |>.getD []).map (·.rebase parent)).flatMap (·.ordinaryAttachments)
+      else []
+    else []
+  let results := candidates.eraseDups.filterMap fun edge => do
+    match edge.facet with
+    | .bound modifier =>
+      guard (modifier == binding.optionalObject)
+      let content := match tree.conditionNominalProjection? binding edge.attachment with
+        | some nominal => .nominal nominal
+        | none => .atomic
+      return (⟨binding, edge.role, content, [edge.governed]⟩ : SourceConditionBinding)
+    | .predication _ =>
+      guard (binding.source.take edge.attachment.depth == edge.attachment)
+      let frames ← tree.predicateExtentFrames? edge.attachment false
+      -- Resolve the actual condition against exactly one member of the
+      -- existing source predicate extent, never the first conjunct.
+      let [actual] := frames.filterMap (fun frame => do
+        if frame.headSource == binding.source && frame.headBinding == some binding.optionalObject then
+          return (⟨binding, edge.role, .predicate frame, [edge.governed]⟩ : SourceConditionBinding)
+        let [argument] := frame.arguments.filter (fun arg =>
+          arg.bindings.contains binding.optionalObject) | none
+        return (⟨binding, argument.role, .predicate frame, [edge.governed]⟩ : SourceConditionBinding)) | none
+      return actual
+  return results.eraseDups
+
+def ClauseTree.conditionSource? (tree : ClauseTree Component) (key : Lean.Name) :
+    Option SourceConditionBinding := do
+  let (path, object) ← tree.conditionObjectAt? key
+  let some node := tree.subtreeAt path | none
+  let binding ← (sourceBindingOf path node.value).bind SourceBinding.object?
+  guard (binding.value == object)
+  -- Only an actual native nominal-modifier edge can establish its owner.
+  -- Conditions on an argument of the modifier remain independent.
+  let hasModifier := ((List.range (path.depth + 1)).map path.take).any fun parent =>
+    (tree.subtreeAt parent).any (fun part => part.value.cat.dependency.any
+      (fun role => [UD.DepRel.nmod, .compound, .amod, .acl].contains role))
+  if hasModifier then
+    match tree.nominalConditionSources binding with
+    | [] => pure ()
+    | first :: rest =>
+      -- The established shared attachment graph can bind one actual
+      -- modifier to several distinct governed occurrences. Aggregate only
+      -- the identical source binding, role and content; differing
+      -- interpretations remain unresolved.
+      guard (rest.all fun qualified =>
+        qualified.binding == first.binding && qualified.role == first.role &&
+          qualified.content == first.content)
+      return {first with governed := (first.governed ++ rest.flatMap (·.governed)).eraseDups}
+  let (role, address) ← tree.conditionAttachment? key conditionArgumentRoles
+  tree.checkConditionArgument? key role address
+  let ancestors := (List.range (path.depth + 1)).map path.take |>.filter
+    (fun parent => parent.depth ≥ address.depth)
+  if let some frame := tree.conditionNominalProjection? binding address then
+    return ⟨binding, role, .nominal frame, []⟩
+  let predicate := ancestors.findSome? fun parent => do
+    let frame ← tree.predicateFrameAt? parent
+    guard (frame.headSource == path && frame.headBinding == some binding.optionalObject)
+    return frame
+  if let some frame := predicate then return ⟨binding, role, .predicate frame, []⟩
+  return ⟨binding, role, .atomic, []⟩
+
+/-- Case providers receive actual condition bindings and frames; the
+same condition evaluator retains its observations and pending facts. -/
+structure SourceConditionEvidence where
+  observe : SourceConditionBinding → FactStatus
+
+instance [ObservedConditionInput Input] : ConditionEvidence.{u} SourceConditionEvidence Input where
+  reader source _ key := do
+    let bound ← source.conditionSource? key
+    return fun facts => facts.observe bound
+  input source _ observations := ObservedConditionInput.fromObservations source observations
+
+
 /-- A caller supplies factual qualification and occurrence observations;
 actual modality, holder, and content paths come only from the source.
 Applicability and actual exercise/fulfillment are reported separately. -/

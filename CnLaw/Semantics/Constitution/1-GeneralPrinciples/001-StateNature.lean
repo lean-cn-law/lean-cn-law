@@ -6,7 +6,7 @@ import CnLaw.Kernel.Temporal.Query
 import CnLaw.Kernel.Normative.Norm
 import CnLaw.Kernel.Syntax.Tree.Projection
 import CnLaw.Kernel.Syntax.Source.Continuity
-import CnLaw.Kernel.Syntax.Query.Conditions
+import CnLaw.Kernel.Syntax.Query.Effects
 import CnLaw.Kernel.Syntax.Tree.SharedAdjunct
 import CnLaw.Kernel.Syntax.Model.ReviewVocabulary
 

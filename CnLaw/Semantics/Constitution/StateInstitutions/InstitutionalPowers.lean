@@ -3,6 +3,7 @@ import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.Syntax.Query.SourceQueries.Contracts
 import CnLaw.Semantics.Constitutional.Legislation.InterpretiveCompetence
 import CnLaw.Semantics.Constitutional.Organization.Authority
 import CnLaw.Semantics.Shared.OpenEnumeration
@@ -322,8 +323,10 @@ theorem art89OtherPower_established_iff (e : Option FactStatus) :
 
 /-- 必要性须针对具体设立事项核定；本模型不由一般设立权自动确认必要。 -/
 @[legal_model] def specialRegionEstablishment (necessary : FactStatus) : FactStatus :=
-  GeneralPrinciple.establishSpecialRegion.establishment GeneralPrinciple.establishSpecialRegion.state
-    GeneralPrinciple.establishSpecialRegion.region (fun _ => necessary)
+  let query := GeneralPrinciple.establishSpecialRegion.establishmentRule.query
+  ((query.evaluate (CnLaw.Syntax.RuleCase.mk .established
+    (fun key => if key == GeneralPrinciple.establishSpecialRegion.requirement then necessary
+      else .undetermined))).toOption.map (·.status)).getD .undetermined
 
 @[legal_model] def specialRegionEstablishmentBinding : LegalModel (FactStatus → FactStatus) :=
   ⟨{ source := LocalOrgans.specialRegion.reading.source
