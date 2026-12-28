@@ -48,12 +48,10 @@ formalized_article article57
             model organ : ObjectId := ⟨"cn.constitution.art57.organ"⟩ =>
               { explanation := "所指是常设机关，不沿用上句最高地位。" }
     | AUX "是" .cop => model identification : NKind := .definition => { explanation := "明定常设机关的身份。" }
-    | PROPN export_term npcscTerm
-      | PROPN "全国人民代表大会常务委员会" =>
-          model committeeInstitution : ObjectId := (CnLaw.Organization.named ⟨"cn-npcsc"⟩) =>
+    | PROPN "全国人民代表大会常务委员会" export_term npcscTerm =>
+        model committee : CnLaw.Objects.ObjectRef :=
+          (.object CnLaw.Semantics.OrganizationAuthority.npcscOrgId) =>
             { explanation := "沿用已有全国人大常委会标识。" }
-      , { formalization := fun node =>
-          model committee : CnLaw.Objects.ObjectRef := (.object standing.committeeInstitution) => node }
     | PUNCT "。"
 end CnLaw.Semantics.Constitution.CongressStatus
 
@@ -64,8 +62,12 @@ import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 import CnLawNational.N.Constitution.S001.Part001
 open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.Organization CnLaw.LegalModel CnLaw.Semantics.Constitution CnLaw.Semantics.OrganizationAuthority
 open CnLaw.Semantics.Constitution.CongressStatus
-#guard standing.committeeInstitution.key == "cn-npcsc"
-#guard standing.committee == .object standing.committeeInstitution
+#guard npcscOrgId.key == "cn-npcsc"
+#guard standing.committee == .object npcscOrgId
+#guard npcscNames.decode "全国人民代表大会常务委员会" == some npcscOrgId &&
+  standing.termEntries.any (fun entry =>
+    entry.declaresTerm && entry.term == standing.npcscTerm &&
+      entry.spelling == "全国人民代表大会常务委员会")
 example : standing.npcscTerm.exportedModel.value = standing.committee := rfl
 
 private def rows57 := article57.reviewProjection.sentences

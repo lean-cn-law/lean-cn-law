@@ -197,9 +197,9 @@ private def report : ObjectId := ⟨"report"⟩
 private def resolution : ObjectId := ⟨"resolution"⟩
 private def material : ObjectId := ⟨"record"⟩
 example : powerOrgans.npcTerm.exportedModel.value =
-    CnLaw.Objects.ObjectRef.object powerOrgans.npcInstitution := rfl
+    CnLaw.Objects.ObjectRef.object CnLaw.Semantics.OrganizationAuthority.npcOrgId := rfl
 example : standing.npcscTerm.exportedModel.value =
-    CnLaw.Objects.ObjectRef.object standing.committeeInstitution := rfl
+    CnLaw.Objects.ObjectRef.object CnLaw.Semantics.OrganizationAuthority.npcscOrgId := rfl
 #guard inquiry.authorities == [powerOrgans.npc, standing.committee]
 #guard states.all fun necessity =>
   let assessed := fun body caseId question kind =>

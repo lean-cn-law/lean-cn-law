@@ -601,15 +601,25 @@ private partial def organizationOrigins (kind n : Name) (visited : List Name := 
 /-- AI: Resolve a directly typed organization word of a compiled ordered mapping.
 Follow the actual constructor field to its unique canonical definition; a cited
 organization somewhere in the type or an equal raw string does not prove identity. -/
-private unsafe def syntaxOrganizationWord? (component : Expr) :
+private unsafe def syntaxOrganizationWord? (component : Expr)
+    (canonicalWords : Std.HashSet (Name × String)) :
     MetaM (Option (Name × Name × CnLaw.Objects.ObjectRef × String)) := do
   let binding ← Meta.whnf (← Meta.mkAppM ``SourceComponent.value #[component])
   if !(binding.isAppOf ``ReviewTypeBinding.term || binding.isAppOf ``ReviewTypeBinding.reducedTerm) then
     return none
   let some value := binding.getAppArgs.back? | return none
   let term ← Meta.whnf value
+  let word ← Meta.evalExpr String (mkConst ``String) (← Meta.mkAppM ``SourceComponent.text #[component])
+  if word.isEmpty then return none
+  -- An existing source-bound IdentityNames mapping may witness an ObjectRef
+  -- directly. The argument must be a declaration, not a reconstructed key.
+  let directObject := term.isAppOf ``CnLaw.Objects.ObjectRef.object
   let (kind, id) ←
-    if value.isConst && organizationIdentityType (← Meta.inferType value) then
+    if directObject then
+      let some target := term.getAppArgs.back? | return none
+      unless target.isConst && organizationIdentityType (← Meta.inferType target) do return none
+      pure (``CnLaw.Organization.OrgId, target)
+    else if value.isConst && organizationIdentityType (← Meta.inferType value) then
       -- Only a direct reference chain ending at a registered lexical owner
       -- supplies an organization role. Equal raw object keys are insufficient.
       let some (name, _) := CnLaw.Organization.registeredName? (← getEnv) value.constName?.get!
@@ -627,8 +637,9 @@ private unsafe def syntaxOrganizationWord? (component : Expr) :
       if ← organizationMeaningType kind ty then
         origins := origins ++ (← organizationOrigins kind n)
   let [owner] := origins.eraseDups | return none
-  let word ← Meta.evalExpr String (mkConst ``String) (← Meta.mkAppM ``SourceComponent.text #[component])
-  if word.isEmpty then return none
+  -- This evidence is collected once from the exact canonical, validated
+  -- name mappings below; neither equal strings nor an equal ObjectId suffice.
+  if directObject && !canonicalWords.contains (owner, word) then return none
   let ref : CnLaw.Objects.ObjectRef ←
     if kind == ``CnLaw.Organization.OrgId then
       pure (.organization (← Meta.evalExpr CnLaw.Objects.ObjectId (mkConst kind) id))
@@ -1277,6 +1288,7 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
   let constructorCache : ConstructorCache ← IO.mkRef {}
   let mut mapped : Std.HashSet Name := {}
   let mut mappedConstructors : Std.HashSet Name := {}
+  let mut pendingOrganizationWords : Array (Name × Nat × Expr) := #[]
   for i in AuditUnits.mk [:numMods] do
     let m := modNames[i]!
     if !ordinary m then continue
@@ -1308,10 +1320,7 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
                   | .lit (.strVal category) => pure category
                   | _ => Meta.evalExpr String (mkConst ``String) categoryExpr
                 unless category == "organization" do continue
-                if (← syntaxOrganizationWord? row).isNone then
-                  let term ← Meta.evalExpr String (mkConst ``String)
-                    (← Meta.mkAppM ``LegalModel.SourceComponent.text #[row])
-                  logWarning m!"deprecated organization word '{term}' at {decl}#{ordinal + 1}: no direct reference to a registered organization."
+                pendingOrganizationWords := pendingOrganizationWords.push (decl, ordinal, row)
         continue
       unless mappingType.isAppOf ``LegalModel.EnumerationMapping do continue
       let target := mappingType.getAppArgs.back?.bind Expr.constName?
@@ -1396,6 +1405,7 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
     | .organizationType kind => .organizationType kind
     | .unidentified => .unidentified
   let mut organizationNames : Std.HashMap String (Array (CnLaw.Objects.ObjectRef × Name)) := {}
+  let mut canonicalWords : Std.HashSet (Name × String) := {}
   let mut distinctions : List (CnLaw.Objects.ObjectId × CnLaw.Objects.ObjectId) := []
   let mut organizationUses : Std.HashMap Name (Array Name) := {}
   for i in AuditUnits.mk [:numMods] do
@@ -1463,6 +1473,8 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
                 let ref : CnLaw.Objects.ObjectRef :=
                   if kind == ``CnLaw.Organization.OrgId then .organization ⟨key⟩ else .organizationType ⟨key⟩
                 for name in ofields.names do
+                  if kind == ``CnLaw.Organization.OrgId then
+                    canonicalWords := canonicalWords.insert (owner, name)
                   if kind == ``CnLaw.Organization.OrgId && (CnLaw.Organization.registeredName? env owner).isNone &&
                       (modules.contains m || modules.contains (moduleOf env owner)) then
                     logWarning m!"deprecated organization word '{name}' at {decl}: owner {owner} has no registered lexical role."
@@ -1483,6 +1495,13 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
       if selectedModules.contains m then
         newOrganizationIssues := newOrganizationIssues.insert m ((newOrganizationIssues.getD m #[]).push
           s!"{decl}: organization mapping requires one source-bound identity and nonconflicting canonical name evidence")
+  -- Check explicitly organization-marked review rows only after collecting
+  -- their already validated canonical registrations.
+  for (decl, ordinal, row) in AuditUnits.mk pendingOrganizationWords do
+    if (← syntaxOrganizationWord? row canonicalWords).isNone then
+      let term ← Meta.evalExpr String (mkConst ``String)
+        (← Meta.mkAppM ``LegalModel.SourceComponent.text #[row])
+      logWarning m!"deprecated organization word '{term}' at {decl}#{ordinal + 1}: no direct reference to a registered organization."
   -- AI: Typed words of a versioned ordered mapping already have a proof that
   -- their text reconstructs the exact bound clause. Register their canonical
   -- identity here, not as a second Norm model or an unrelated raw key.
@@ -1508,7 +1527,7 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
       (NormSemanticsPilot.verifiedCompleteSource? source structures completeSources) == .mismatch then continue
     let components ← listValues (← Meta.mkAppM ``OrderedSourceMapping.components #[mkConst decl])
     for component in components do
-      let some (kind, owner, ref, word) ← syntaxOrganizationWord? component | continue
+      let some (kind, owner, ref, word) ← syntaxOrganizationWord? component canonicalWords | continue
       let key := match ref with
         | .organization id => id.key
         | .category _ categoryId => categoryId.key
@@ -1532,7 +1551,9 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
                 if modules.contains affected then
                   newOrganizationIssues := newOrganizationIssues.insert affected
                     ((newOrganizationIssues.getD affected #[]).push message)
-      organizationKeys := organizationKeys.insert (kind, key) (owner, decl)
+      -- Retain the authoritative name mapping when this is another occurrence.
+      if (organizationKeys.get? (kind, key)).isNone then
+        organizationKeys := organizationKeys.insert (kind, key) (owner, decl)
       organizationDefinitions := organizationDefinitions.insert owner
       organizationNames := organizationNames.insert word (names.push (ref, decl))
   -- A deprecated identifier names an organization only if its old type says

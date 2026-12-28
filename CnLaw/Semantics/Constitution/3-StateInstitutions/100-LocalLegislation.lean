@@ -89,7 +89,7 @@ formalized_article article100
             { explanation := "须区分报送目的与接收机关。" }
       | PROPN "全国人民代表大会常务委员会" =>
           use_term standing.npcscTerm =>
-            model recipient := standing.committeeInstitution =>
+            model recipient := CnLaw.Semantics.OrganizationAuthority.npcscOrgId =>
               { explanation := "备案机关。" }
       | VERB "备案" => model file : ObjectId := ⟨"cn.action.fileForRecord"⟩ => { explanation := "备案不等同批准。" }
       , { formalization := fun node =>

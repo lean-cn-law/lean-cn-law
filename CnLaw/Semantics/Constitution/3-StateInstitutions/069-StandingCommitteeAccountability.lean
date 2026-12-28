@@ -80,7 +80,7 @@ private def claim (matter action : ObjectId) (target : Option ObjectId) (state :
   | .undetermined => []
   | value =>
     let roles : List (ObjectId × ObjectId) :=
-      [(⟨"role.actor"⟩,standing.committeeInstitution),(⟨"role.recipient"⟩,powerOrgans.npcInstitution),
+      [(⟨"role.actor"⟩,CnLaw.Semantics.OrganizationAuthority.npcscOrgId),(⟨"role.recipient"⟩,CnLaw.Semantics.OrganizationAuthority.npcOrgId),
         (⟨"role.matter"⟩,matter)] ++ target.toList.map (fun object => (⟨"role.object"⟩,object))
     [⟨fun role => roles.lookup role,
       ⟨matter, [], [⟨matter, action, value == .established, ⟨fun d => d == 20201201⟩,
@@ -103,10 +103,10 @@ private def status (result : Option Bool) : FactStatus :=
 #guard states.all fun responsible => states.all fun reported =>
   let evidence := claim firstMatter accountability.responsibility none responsible ++
     claim firstMatter accountability.report (some accountability.work) reported
-  let npc := powerOrgans.npcInstitution
+  let npc := CnLaw.Semantics.OrganizationAuthority.npcOrgId
   status (perform evidence npc firstMatter accountability.responsibility false) == responsible &&
   status (perform evidence npc firstMatter accountability.report true) == reported &&
   status (perform evidence npc secondMatter accountability.report true) == .undetermined &&
   -- Another institution is not a recipient of this source: no case may select it.
-  (perform evidence standing.committeeInstitution firstMatter accountability.report true).isNone
+  (perform evidence CnLaw.Semantics.OrganizationAuthority.npcscOrgId firstMatter accountability.report true).isNone
 CNLAW-END-TESTS -/

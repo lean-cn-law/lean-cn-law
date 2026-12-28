@@ -34,12 +34,12 @@ formalized_article article94
         | NOUN .obl  -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
           | PROPN "全国人民代表大会" =>
               use_term powerOrgans.npcTerm =>
-                model congress := powerOrgans.npcInstitution =>
+                model congress := CnLaw.Semantics.OrganizationAuthority.npcOrgId =>
                   { explanation := "全国人大是第一项负责对象。" }
           | CCONJ "和"
           | PROPN "全国人民代表大会常务委员会" .conj =>
               use_term standing.npcscTerm =>
-                model committee := standing.committeeInstitution =>
+                model committee := CnLaw.Semantics.OrganizationAuthority.npcscOrgId =>
                   { explanation := "全国人大常委会是独立的第二项负责对象。" }
       | VERB "负责" =>
           model answer := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.responsibility =>
@@ -70,14 +70,14 @@ open CnLaw.Semantics.Constitution.CongressStatus (standing)
   accountability.dutyKind == .duty &&
     frame.predicate == some accountability.answer &&
     frame.membersAt? .nsubj == some [composition.chairSeat] &&
-    frame.membersAt? .obl == some [powerOrgans.npcInstitution,standing.committeeInstitution] &&
+    frame.membersAt? .obl == some [CnLaw.Semantics.OrganizationAuthority.npcOrgId,CnLaw.Semantics.OrganizationAuthority.npcscOrgId] &&
     (frame.argumentAt? .nsubj).any (fun arg =>
       arg.nominalStructure.any (fun member =>
         (member.ownerAlong? [.nmod]).any (·.value == some leadership.commission)))
 #guard
   let reading := accountability.model.reading
-  let npc := powerOrgans.npcInstitution
-  let committee := standing.committeeInstitution
+  let npc := CnLaw.Semantics.OrganizationAuthority.npcOrgId
+  let committee := CnLaw.Semantics.OrganizationAuthority.npcscOrgId
   let matter : ObjectId := ⟨"test.matter"⟩
   let observe (office recipient action : ObjectId) (answer : Bool) :
       CnLaw.Objects.RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText :=

@@ -121,6 +121,27 @@ def _snapshot_lake_state(lake_dir: Path, modules: set[str] | list[str]) -> dict:
 
 
 class NormVerifyFastUnitTest(unittest.TestCase):
+    def test_later_driver_error_after_conformance_is_preserved(self):
+        from normverify_fast import _combined_driver_failure
+        output = ('=== FAST_STAGE:CONFORMANCE ===\nERROR duplicate key\n'
+                  '=== FAST_STAGE:DISCOVERY ===\n{"kind":"realized_positions"}\n'
+                  'FastVerifyDriver.lean:42:0: error: maximum recursion depth has been reached\n'
+                  'diagnostic details')
+        message = _combined_driver_failure(output, "", 1)
+        self.assertIn("DISCOVERY", message)
+        self.assertIn("FastVerifyDriver.lean:42:0: error: maximum recursion depth", message)
+        self.assertNotIn("duplicate key", message)
+        self.assertNotIn('realized_positions', message)
+        self.assertIn("stderr detail", _combined_driver_failure(output, "stderr detail", 1))
+        earlier = ('=== FAST_STAGE:CONFORMANCE ===\n'
+                   'FastVerifyDriver.lean:12:0: error: failure in conformance\n'
+                   '=== FAST_STAGE:DISCOVERY ===\n{"kind":"realized_positions"}\n'
+                   '=== FAST_STAGE:COVERAGE ===\n')
+        preserved = _combined_driver_failure(earlier, "", 1)
+        self.assertIn("CONFORMANCE", preserved)
+        self.assertIn("failure in conformance", preserved)
+        self.assertNotIn("realized_positions", preserved)
+
     def test_unknown_candidate_bases_do_not_prune_item_or_source_rows(self):
         from parsers import Article, ArticleId, Paragraph
         source = {"law": "fixture", "edition": "2024-01-01"}
@@ -572,7 +593,14 @@ class NormVerifyFastUnitTest(unittest.TestCase):
             registered_catalog_lean='[("cn_03_001", "中华人民共和国民法典")]',
             article_filters={(939, 0)},
         )
-        self.assertEqual(driver.count("#eval "), 1)
+        self.assertEqual(driver.count("#eval "), 2)
+        prelude, conformance, discovery = driver.split("#eval ")
+        self.assertIn("auditSemantics", conformance)
+        self.assertNotIn("discoverNormVerifyFor", conformance)
+        self.assertEqual(discovery.count("discoverNormVerifyFor"), 1)
+        self.assertNotIn("auditSemantics", discovery)
+        self.assertIn("FAST_STAGE:COVERAGE", discovery)
+        self.assertNotIn("set_option maxHeartbeats", driver)
         self.assertIn("auditSemantics", driver)
         self.assertIn('(registeredCatalog := [("cn_03_001", "中华人民共和国民法典")])', driver)
         self.assertIn("(antiBypassAdvisory := false)", driver)
@@ -581,7 +609,7 @@ class NormVerifyFastUnitTest(unittest.TestCase):
         self.assertIn("CnLawNormVerify.enumerationProjectionRegressions", driver)
         self.assertIn("CnLawNormVerify.articleRecordCoverage", driver)
 
-    def test_complete_source_chunks_precede_the_single_evaluation(self):
+    def test_complete_source_chunks_precede_independent_evaluations(self):
         rows = [f"row_{index:03d}" for index in range(65)]
         definitions, reference = nf.check_semantics_conformance.render_chunked_complete_sources(rows)
         driver = nf.render_combined_fast_driver(
@@ -594,11 +622,12 @@ class NormVerifyFastUnitTest(unittest.TestCase):
             complete_source_defs=definitions,
             registered_catalog_lean="[]",
         )
-        prelude, evaluation = driver.split("#eval ")
+        prelude, conformance, discovery = driver.split("#eval ")
         self.assertIn(definitions, prelude)
         self.assertEqual(re.findall(r"row_[0-9]+", prelude), rows)
-        self.assertNotIn("row_", evaluation)
-        self.assertIn(f"(completeSources := {reference})", evaluation)
+        self.assertNotIn("row_", conformance + discovery)
+        self.assertIn(f"(completeSources := {reference})", conformance)
+        self.assertNotIn(f"(completeSources := {reference})", discovery)
 
     def test_sibling_co_owner_discovery_without_conclusions_and_law_preflight(self):
         import contextlib

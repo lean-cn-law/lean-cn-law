@@ -119,9 +119,16 @@ private def retainedModelReader? (env : Environment) (value : Expr) : Option Nam
 unsafe def fixedRetainedCoverage? (owner : Name) : MetaM Bool := do
   let env ← getEnv
   let some (scope, review) := fixedRetainedReader? env owner | return false
-  Meta.evalExpr Bool (mkConst ``Bool)
-    (← Meta.mkAppM `CnLaw.Syntax.RetainedSource.fixedAuditCoverage
-      #[mkConst scope, mkConst (owner.str "modelAt"), mkConst review])
+  -- The authenticated concrete reader carries the exact universe, types and
+  -- instances. Applying those arguments directly avoids re-unifying the
+  -- dependent mapping (and reducing its large quotation) during audit.
+  let some reviewBody := (env.find? review).bind (·.value?) | return false
+  let args := reviewBody.getAppArgs
+  unless args.size == 11 do return false
+  let .const _ levels := reviewBody.getAppFn | return false
+  let call := mkAppN (mkConst `CnLaw.Syntax.RetainedSource.fixedAuditCoverage levels)
+    (args.extract 0 6 ++ #[mkConst scope, mkConst (owner.str "modelAt"), mkConst review])
+  Meta.evalExpr Bool (mkConst ``Bool) call
 
 /-- 取实际 LegalModel 构造的 expected 字段；不抽取 Reading 的依赖。 -/
 private def expectedReferences (value : Expr) : MetaM (Array Name) := do

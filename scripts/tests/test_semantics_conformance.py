@@ -399,13 +399,16 @@ def modern : ObjectId := modernId
 abbrev unusedId : ObjectId := legacyId
 attribute [deprecated "Migrate to a temporal object" (since := "2026-12-16")] unusedId
 @[legal_model] def statement : LegalModel Bool :=
-  ⟨{ source := ⟨⟨.pending "fixture" "Fixture", "v1", 1, "4"⟩, "Modern and Modern"⟩,
+  ⟨{ source := ⟨⟨.pending "fixture" "Fixture", "v1", 1, "4"⟩, "Modern and ModernLegacyLegacyModern"⟩,
      methods := [.literal], conclusion := "fixture", scopeNote := "fixture" }, true⟩
 @[legal_model] def words : OrderedSourceMapping statement ReviewTypeBinding :=
   { components := [
       ⟨"Modern", "organization", "object", .term modern, [], []⟩,
       ⟨" and ", "relation", "conjunction", .term true, [], []⟩,
-      ⟨"Modern", "organization", "legacy representation", .term (⟨modern.key⟩ : ObjectId), [], []⟩] }
+      ⟨"Modern", "organization", "legacy representation", .term (⟨modern.key⟩ : ObjectId), [], []⟩,
+      ⟨"Legacy", "organization", "canonical reference", .term (ObjectRef.object legacyId), [], []⟩,
+      ⟨"Legacy", "organization", "computed reference", .term (ObjectRef.object ⟨legacyId.key⟩), [], []⟩,
+      ⟨"Modern", "organization", "wrong registered spelling", .term (ObjectRef.object legacyId), [], []⟩] }
 end DeprecatedOrgWordFixture
 """
         result = self.audit(source)
@@ -415,6 +418,9 @@ end DeprecatedOrgWordFixture
         self.assertIn("deprecated organization declaration DeprecatedOrgWordFixture.unusedId", output)
         self.assertIn("word 'Modern' at DeprecatedOrgWordFixture.words#3", output)
         self.assertNotIn("word 'Modern' at DeprecatedOrgWordFixture.words#1", output)
+        self.assertNotIn("word 'Legacy' at DeprecatedOrgWordFixture.words#4", output)
+        self.assertIn("word 'Legacy' at DeprecatedOrgWordFixture.words#5", output)
+        self.assertIn("word 'Modern' at DeprecatedOrgWordFixture.words#6", output)
         self.assertNotIn("word 'Modern' at DeprecatedOrgWordFixture.modernNames", output)
         self.assertNotIn("deprecated organization word 'Category'", output)
 

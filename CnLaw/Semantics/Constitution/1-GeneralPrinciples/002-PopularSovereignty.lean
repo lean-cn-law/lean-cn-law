@@ -8,6 +8,7 @@ import CnLaw.Kernel.Normative.Norm
 import CnLaw.Kernel.Syntax.Tree.Projection
 import CnLaw.Kernel.Syntax.Source.Continuity
 import CnLaw.Kernel.Syntax.Query.Effects
+import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 
@@ -102,7 +103,8 @@ formalized_article article2
           { explanation := "列明两类行使机关，不授予个案权限。" }
     | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会和地方各级人民代表大会
       | PROPN "全国人民代表大会" export_term npcTerm =>
-          model npcInstitution : ObjectId := (CnLaw.Organization.named ⟨"cn-npc"⟩) =>
+          model npc : CnLaw.Objects.ObjectRef :=
+            (.object CnLaw.Semantics.OrganizationAuthority.npcOrgId) =>
             { explanation := "全国人民代表大会是具名中央机关；「全国人民代表大会」沿用既有机关身份。"
               scopeFacets := [⟨"机关身份", "只引用既有机关标识，不在此核查某一届组成或现实记录。"⟩] }
       | CCONJ "和"
@@ -132,7 +134,6 @@ formalized_article article2
                 (.category ⟨"cn.classification.state-organ"⟩ powerOrgans.localCongressHead) => node }
       , { description := "「是」界定机关范围。两类人大同为人民行使国家权力的机关，不据此断定个案发生或合法。"
           formalization := fun node =>
-            model npc : CnLaw.Objects.ObjectRef := (.object powerOrgans.npcInstitution) =>
             model organs := powerOrgans.exercise.channels =>
             model identificationOf :=
               (powerOrgans.identification, powerOrgans.powerState, powerOrgans.exercise.target, organs) =>
@@ -611,8 +612,15 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple in
 open CnLaw.Semantics.Constitution.GeneralPrinciple in
 #guard !(prohibitUndermine.applicableSystemReading ⟨"unrelated-object-kind"⟩ none).isSome
 open CnLaw.Semantics.Constitution.GeneralPrinciple in
-#guard powerOrgans.npcInstitution.key == "cn-npc" &&
+#guard CnLaw.Semantics.OrganizationAuthority.npcOrgId.key == "cn-npc" &&
+  powerOrgans.npc == .object CnLaw.Semantics.OrganizationAuthority.npcOrgId &&
   powerOrgans.organs.contains (.object CnLaw.Semantics.OrganizationAuthority.npcOrgId)
+open CnLaw.Semantics.Constitution.GeneralPrinciple in
+#guard CnLaw.Semantics.OrganizationAuthority.npcNames.decode "全国人民代表大会" ==
+    some CnLaw.Semantics.OrganizationAuthority.npcOrgId &&
+  powerOrgans.termEntries.any (fun entry =>
+    entry.declaresTerm && entry.term == powerOrgans.npcTerm &&
+      entry.spelling == "全国人民代表大会")
 open CnLaw.Semantics.Constitution.GeneralPrinciple in
 #guard !powerOrgans.organs.contains (.object CnLaw.Semantics.OrganizationAuthority.stateCouncilOrgId)
 open CnLaw.Semantics.Constitution.GeneralPrinciple in

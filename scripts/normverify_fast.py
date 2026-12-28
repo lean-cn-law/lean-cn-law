@@ -1708,6 +1708,7 @@ def render_combined_fast_driver(
         "  catch e =>",
         '    IO.println ("CONFORMANCE_THROW " ++ (← e.toMessageData.toString))',
         "",
+        "#eval show Lean.MetaM Unit from do",
         '  IO.println "=== FAST_STAGE:DISCOVERY ==="',
         f"  let evalModules : List String := {eval_mods_lean}",
         "  let retained ← IO.mkRef (#[] : Array (String × Lean.Name × SourceText))",
@@ -2106,6 +2107,28 @@ def _parse_combined_driver_output(
     }
 
 
+def _combined_driver_failure(stdout: str, stderr: str, returncode: int) -> str:
+    """Keep actual Lean diagnostics from every stage, even after later success."""
+    stage = "before stage initialization"
+    diagnostics: list[str] = []
+    collecting = False
+    for line in stdout.splitlines():
+        if line.startswith("=== FAST_STAGE:"):
+            stage = line
+            collecting = False
+        elif line.lstrip().startswith(("{", "REVIEW ", "ERROR ")):
+            collecting = False
+        elif "error:" in line.lower() or "error(" in line.lower():
+            diagnostics.extend((stage, line))
+            collecting = True
+        elif collecting:
+            diagnostics.append(line)
+    if stderr.strip():
+        diagnostics.append(stderr.strip())
+    diagnostic = "\n".join(diagnostics).strip()
+    return f"Combined Lean driver exited with code {returncode} at {stage}" + (f"\n{diagnostic}" if diagnostic else "")
+
+
 def run_fast_verification(
     target_mod: str,
     *,
@@ -2301,9 +2324,10 @@ def run_fast_verification(
         national_by_id=national_by_id,
         article_filters=article_filters,
     )
-    if driver_proc.returncode != 0 and not report["conformanceErrors"] and not report["projectionFailures"]:
-        err_text = (driver_proc.stderr or driver_proc.stdout).strip()
-        report["conformanceErrors"].append(err_text or f"Lean exited with code {driver_proc.returncode}")
+    if driver_proc.returncode != 0:
+        err_text = _combined_driver_failure(driver_proc.stdout, driver_proc.stderr, driver_proc.returncode)
+        if err_text not in report["conformanceErrors"]:
+            report["conformanceErrors"].append(err_text)
         report["status"] = "failed"
     scope_evid_diags = scope.get("evidenceDiagnostics", [])
     report["evidenceDiagnostics"] = scope_evid_diags
