@@ -139,7 +139,7 @@ open CnLaw.Semantics.Constitution.StateOwnershipEconomy
 
 private def editions : List Edition :=
   [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018]
-private def rows := article7.reviewProjection.sentences
+private def rows := article7.reviewProjection.get.sentences
 
 #guard rows.length == 12
 private def matchingModels (e : Edition) (subject linkage : CnLaw.Objects.ObjectId) : Bool :=

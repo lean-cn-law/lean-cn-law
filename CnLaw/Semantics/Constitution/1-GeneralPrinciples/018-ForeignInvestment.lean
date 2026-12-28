@@ -354,7 +354,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«018-ForeignInvestm
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.ForeignInvestment
 
-private def sentences := article18.reviewProjection.sentences
+private def sentences := article18.reviewProjection.get.sentences
 #guard sentences.length == 18
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "2")).length == 12
@@ -501,7 +501,7 @@ private def protectionOfOrganization (loc organization : FactStatus) :=
 #guard protectionOfOrganization .established .negated ==
   [(.right, protectEntities.lawfulRight, .negated), (.right, protectEntities.lawfulInterest, .negated)]
 
-#guard permitInvestment.termEntries.any (fun e =>
+#guard permitInvestment.termEntries.get.any (fun e =>
   e.declaresTerm && e.spelling == "经济合作" && e.source.provision.edition == "1982-12-04")
 
 #guard [entitiesComply.foreignEnterprise, entitiesComply.otherForeignEconomicOrg,

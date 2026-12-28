@@ -41,8 +41,8 @@ private def itemRows (article : ArticleProjection) :=
     return (row.source.quotation, [([row.source.provision.edition], s!"{paragraph}.{item}")])
 
 private def sentenceIndex : PrintedSentenceIndex :=
-  ⟨"cn_01_001", [(.ordinary 62, itemRows StateInstitution.article62.reviewProjection),
-               (.ordinary 63, itemRows StateInstitution.article63.reviewProjection)]⟩
+  ⟨"cn_01_001", [(.ordinary 62, itemRows StateInstitution.article62.reviewProjection.get),
+               (.ordinary 63, itemRows StateInstitution.article63.reviewProjection.get)]⟩
 
 private def items62 (edition : CnLaw.Edition.Reference) : List SourceText :=
   (List.range 16).filterMap fun position =>
@@ -140,7 +140,7 @@ private def locations62 (n : Nat) := (List.range n).map (fun i => s!"1.{i+1}")
     items.map (·.provision.paragraph) == locations62 expected.length &&
       (items.map (fun item => itemContent item.quotation)) ==
         (expected.map (fun item => itemContent item.quotation)) &&
-      (StateInstitution.article62.reviewProjection.findSource? ref (.ordinary 62) "1[1]").any
+      (StateInstitution.article62.reviewProjection.get.findSource? ref (.ordinary 62) "1[1]").any
         (·.quotation == intro ++ String.join (items.map (·.quotation))) &&
       (items.zipIdx.all fun (item, i) =>
         (item.quotation.splitOn "；").length == (if i == 4 || i == 5 then 3 else
@@ -283,12 +283,12 @@ private def sarPrintedLocations := [Edition.enacted1982, .amended1988, .amended1
 
 #guard sarPrintedLocations.length == 6
 #guard sarPrintedLocations.all fun (ref, addr) =>
-  (StateInstitution.article62.reviewProjection.findSource? ref (.ordinary 62) addr).any
+  (StateInstitution.article62.reviewProjection.get.findSource? ref (.ordinary 62) addr).any
     (fun source => source.quotation.contains '区' && source.quotation.endsWith "制度；")
 
 -- A duplicate within one exact printed edition rejects that edition only.
 #guard (sarPrintedLocations.head?).any fun (first, addr) =>
-  let projection := StateInstitution.article62.reviewProjection
+  let projection := StateInstitution.article62.reviewProjection.get
   (projection.sentences.find? (fun row => row.source.provision.edition == first.key)).any fun row =>
     let duplicate : ArticleProjection := ⟨row :: projection.sentences⟩
     (duplicate.findSource? first (.ordinary 62) addr).isNone &&
@@ -297,7 +297,7 @@ private def sarPrintedLocations := [Edition.enacted1982, .amended1988, .amended1
 
 -- Prepared lookup and the archive must agree at each actual printed item.
 #guard sarPrintedLocations.all fun (ref, sarAddr) =>
-  let projection := StateInstitution.article62.reviewProjection
+  let projection := StateInstitution.article62.reviewProjection.get
   (projection.prepareSourceLookup? ref (.ordinary 62)).any fun (lookup : PreparedArticleSources) =>
     (projection.locatedSources?).any fun (archive : List LocatedSource) =>
       let limit := if sarAddr == "1[1].14" then 16 else 15
@@ -314,7 +314,7 @@ private def sarPrintedLocations := [Edition.enacted1982, .amended1988, .amended1
       && decide (lookup.findSource? "1" = projection.findSource? ref (.ordinary 62) "1")
 
 #guard (sarPrintedLocations.head?).any fun (first, _) =>
-  let projection := StateInstitution.article62.reviewProjection
+  let projection := StateInstitution.article62.reviewProjection.get
   (projection.sentences.find? (fun row => row.source.provision.edition == first.key)).any fun row =>
     let duplicate : ArticleProjection := ⟨row :: projection.sentences⟩
     (duplicate.prepareSourceLookup? first (.ordinary 62)).isNone &&

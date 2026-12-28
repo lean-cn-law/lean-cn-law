@@ -96,7 +96,7 @@ convention permits dropping the corresponding relation from the model. -/
 def project (fields : Fields) (name : Lean.Name) (sentence : SentenceProjection)
     (effect : RelationalNormEffect) : Option Norm := do
   let source := sentence.source
-  let [original] := article3.reviewProjection.sentences.filter (·.source == source) | none
+  let [original] := article3.reviewProjection.get.sentences.filter (·.source == source) | none
   guard (name == (``article3.reviewProjection).getPrefix.getPrefix ++ original.legacyDeclarationKey)
   guard (sentence.key == original.key && sentence.tree.tokens == original.tree.tokens)
   let kind := effect.kind
@@ -136,7 +136,7 @@ def project (fields : Fields) (name : Lean.Name) (sentence : SentenceProjection)
 /-- The first paragraph's simple shape also has an actual typed relation.
 Check both endpoints and its predicate before comparing the surface fields. -/
 def projectPrinciple (name : Lean.Name) (row : SentenceProjection) (effect : SimpleNormEffect) : Option Norm := do
-  let [original] := article3.reviewProjection.sentences.filter (·.source == row.source) | none
+  let [original] := article3.reviewProjection.get.sentences.filter (·.source == row.source) | none
   guard (name == `CnLaw.Semantics.Constitution.GeneralPrinciple.democraticCentralism &&
     row.source.provision.paragraph == "1" && row.key == original.key &&
     row.tree.tokens == original.tree.tokens && democraticCentralism.subject == stateNature.subject &&

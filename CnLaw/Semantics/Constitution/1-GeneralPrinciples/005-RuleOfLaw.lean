@@ -413,15 +413,15 @@ private def maintenanceFrameValid (frame : SourcePredicateFrame) : Bool :=
   (legalUnity.modelAt edition).any (fun m => maintenanceFrameValid m.expected)
 
 private def exactAddresses (edition : String) :=
-  (article5.reviewProjection.sentences.filter (·.source.provision.edition == edition)).map
+  (article5.reviewProjection.get.sentences.filter (·.source.provision.edition == edition)).map
     (·.source.provision.paragraph)
 
 #guard exactAddresses "1982-12-04" == ["1", "2", "3", "3", "4"]
 #guard exactAddresses "1993-03-29" == ["1", "2", "3", "3", "4"]
 #guard exactAddresses "1999-03-15" == ["1", "2", "3", "4", "4", "5"]
 #guard exactAddresses "2018-03-11" == ["1", "2", "3", "4", "4", "5"]
-#guard article5.reviewProjection.sentences.length == 33
-#guard article5.reviewProjection.sentences.all fun row =>
+#guard article5.reviewProjection.get.sentences.length == 33
+#guard article5.reviewProjection.get.sentences.all fun row =>
   String.join row.tree.tokens == row.source.quotation
 
 
@@ -533,10 +533,10 @@ private def conflictForRegulatoryQualifier (force : Organization.FactStatus) (qu
         (frame.modifierAt? .amod).any (·.value == constitutionalSupremacy.localScope)
 #guard legalUnity.modality == .duty &&
   (legalUnity.modelAt .amended2018).any (fun m => maintenanceFrameValid m.expected)
-#guard ((ruleOfLawState.termEntries.filter (·.declaresTerm)).flatMap
+#guard ((ruleOfLawState.termEntries.get.filter (·.declaresTerm)).flatMap
   (fun entry => (entry.fixedSources.getD [entry.source]).map (·.provision.edition))).eraseDups ==
     ["1999-03-15", "2004-03-14", "2018-03-11"]
-#guard (constitutionalSupremacy.termEntries.filter (·.declaresTerm)).any
+#guard (constitutionalSupremacy.termEntries.get.filter (·.declaresTerm)).any
   (fun r => r.spelling == "地方性法规" && r.source.provision.paragraph == "3")
 
 #guard [constitutionalSupremacy.nationalLaw, constitutionalSupremacy.administrativeRegulation,
@@ -779,10 +779,10 @@ example : constitutionalSupremacy.administrativeRegulationTerm.exportedModel.val
     constitutionalSupremacy.administrativeRegulation := rfl
 example : constitutionalSupremacy.localRegulationTerm.exportedModel.value =
     constitutionalSupremacy.localRegulation := rfl
-#guard constitutionalSupremacy.termEntries.any (fun entry =>
+#guard constitutionalSupremacy.termEntries.get.any (fun entry =>
   entry.declaresTerm && entry.term == constitutionalSupremacy.administrativeRegulationTerm &&
     entry.spelling == "行政法规")
-#guard constitutionalSupremacy.termEntries.any (fun entry =>
+#guard constitutionalSupremacy.termEntries.get.any (fun entry =>
   entry.declaresTerm && entry.term == constitutionalSupremacy.localRegulationTerm &&
     entry.spelling == "地方性法规")
 end CnLaw.ConstitutionArticle5Checks

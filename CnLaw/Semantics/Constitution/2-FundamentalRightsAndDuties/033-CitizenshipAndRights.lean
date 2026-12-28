@@ -136,14 +136,14 @@ formalized_article article33
         | VERB "享有" =>
             model enjoy : ObjectId := ⟨"cn.constitution.art33.enjoyRight"⟩ =>
               { explanation := "权利分支，不以前已履行义务为前提。" }
-        | NOUN condition  -- AI 层级原文：名词短语｜宪法和法律规定的权利
-          | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜宪法和法律规定的
-            | NOUN as rightSources  -- AI 层级原文：名词短语｜宪法和法律
+        | NOUN .obj condition  -- AI 层级原文：名词短语｜宪法和法律规定的权利
+          | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜宪法和法律规定的
+            | NOUN .nsubj  -- AI 层级原文：名词短语｜宪法和法律
               | NOUN "宪法" =>
                   use_term constitutionalSupremacy.constitutionTerm as rightConstitution =>
                     { explanation := "宪法作为规定依据。" }
               | CCONJ "和"
-              | NOUN "法律" =>
+              | NOUN "法律" .conj =>
                   use_term constitutionalSupremacy.nationalLawTerm as rightLaw =>
                     { explanation := "法律作为规定依据。" }
             | VERB "规定" =>
@@ -153,39 +153,22 @@ formalized_article article33
           | NOUN "权利" =>
               model sourcedRight : ObjectId := ⟨"cn.constitution.art33.sourcedRight"⟩ =>
                 { explanation := "权利的依据须分别查证，不将履行义务当作前提。" }
-        , { formalization := fun node =>
-              model rightFor :
-                (FactStatus → (ObjectId → FactStatus) → FactStatus) :=
-                (fun inScope evidence =>
-                  rightsAndDuties.right.activeStatus
-                    (inScope, evidence,
-                      evidence rightsAndDuties.sourcedRight)) =>
-              model rightFrom :
-                (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
-                  (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-                (fun scope person claim classify basis =>
-                  right.activeStatus (scope, classify person,
-                    basis person claim rightsAndDuties.enjoy rightsAndDuties.rightPrescription)) =>
-              model rightUnder :=
-                (fun scope person item sourceId classify (evidence : ObjectId → _) =>
-                  Observation.onMember rightsAndDuties.rightSources sourceId fun instrument =>
-                    rightFrom scope person item classify (evidence instrument)) => node }
       | PUNCT "，"
       | VERB .conj model duty := rightsAndDuties.mandatory  -- AI 层级原文：动词短语｜同时必须履行宪法和法律规定的义务
         | ADV "同时",
           { explanation := "承接同一公民，不设权利先决条件。", value := .term rightsAndDuties.entitledCitizen }
-        | AUX "必须" => model mandatory : NKind := .duty => { explanation := "履行义务具有强制性。" }
+        | AUX "必须" .aux => model mandatory : NKind := .duty => { explanation := "履行义务具有强制性。" }
         | VERB "履行" =>
             model perform : ObjectId := ⟨"cn.constitution.art33.performDuty"⟩ =>
               { explanation := "义务分支，不以享有一项具体权利为前提。" }
-        | NOUN condition  -- AI 层级原文：名词短语｜宪法和法律规定的义务
-          | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜宪法和法律规定的
-            | NOUN as dutySources  -- AI 层级原文：名词短语｜宪法和法律
+        | NOUN .obj condition  -- AI 层级原文：名词短语｜宪法和法律规定的义务
+          | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜宪法和法律规定的
+            | NOUN .nsubj  -- AI 层级原文：名词短语｜宪法和法律
               | NOUN "宪法" =>
                   use_term constitutionalSupremacy.constitutionTerm as dutyConstitution =>
                     { explanation := "宪法作为规定依据。" }
               | CCONJ "和"
-              | NOUN "法律" =>
+              | NOUN "法律" .conj =>
                   use_term constitutionalSupremacy.nationalLawTerm as dutyLaw =>
                     { explanation := "法律作为规定依据。" }
             | VERB "规定" =>
@@ -195,24 +178,7 @@ formalized_article article33
           | NOUN "义务" =>
               model sourcedDuty : ObjectId := ⟨"cn.constitution.art33.sourcedDuty"⟩ =>
                 { explanation := "义务的依据须分别查证，不将享有权利当作前提。" }
-        , { description := "「同时」连接同一主体的两类规范，不把先履行义务设为享有权利的条件。",
-            formalization := fun node =>
-              model dutyFor :
-                (FactStatus → (ObjectId → FactStatus) → FactStatus) :=
-                (fun inScope evidence =>
-                  rightsAndDuties.duty.activeStatus
-                    (inScope, evidence,
-                      evidence rightsAndDuties.sourcedDuty)) =>
-              model dutyFrom :
-                (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
-                  (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-                (fun scope person act classify basis =>
-                  duty.activeStatus (scope, classify person,
-                    basis person act rightsAndDuties.perform rightsAndDuties.dutyPrescription)) =>
-              model dutyUnder :=
-                (fun scope person item sourceId classify (evidence : ObjectId → _) =>
-                  Observation.onMember rightsAndDuties.dutySources sourceId fun instrument =>
-                    dutyFrom scope person item classify (evidence instrument)) => node }
+        , { description := "「同时」连接同一主体的两类规范，不把先履行义务设为享有权利的条件。" }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.CitizenshipAndRights
@@ -225,7 +191,7 @@ open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.Objects
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.CitizenshipAndRights
 
-private def sentences := article33.reviewProjection.sentences
+private def sentences := article33.reviewProjection.get.sentences
 example : CnLaw.Semantics.Constitution.CitizenshipAndRights.equalBeforeLaw.citizenshipCountry =
     CnLaw.Semantics.Constitution.CitizenshipAndRights.defineCitizenship.citizenshipState := rfl
 
@@ -284,9 +250,9 @@ private def rightsRows33 (party : ObjectId) (scope : FactStatus)
 
 open CnLaw.Objects
 
-#guard defineCitizenship.termEntries.any (fun row => !row.declaresTerm && row.spelling == "公民")
-#guard defineCitizenship.termEntries.any (fun row => row.declaresTerm && row.spelling == "国籍")
-#guard respectHumanRights.termEntries.any (fun row => row.declaresTerm && row.spelling == "人权")
+#guard defineCitizenship.termEntries.get.any (fun row => !row.declaresTerm && row.spelling == "公民")
+#guard defineCitizenship.termEntries.get.any (fun row => row.declaresTerm && row.spelling == "国籍")
+#guard respectHumanRights.termEntries.get.any (fun row => row.declaresTerm && row.spelling == "人权")
 
 -- Keeping one claimant and instant is independent of which condition slot
 -- the supplied interpretation uses. An asymmetric rule exposes a swap.
@@ -326,10 +292,59 @@ private def responsibility (party action : ObjectId) (scope : FactStatus) (evide
 #guard responsibility respectHumanRights.responsibleState ⟨"other-act"⟩ .established
   (fun _ => .established) == some .negated
 
-private def paired := rightsAndDuties.model.expected
-#guard paired.rightFor .established
+-- A selected rule gets its genuine predicate, the object-relative
+-- prescription and the latter's actual legal source members. No law author
+-- has to declare a second table of matching ObjectIds.
+private def prescribed33 (duty : Bool) := if duty then rightsAndDuties.duty.query else rightsAndDuties.right.query
+
+private def prescribedFrame33 (duty : Bool) :
+    Option (ObjectId × ObjectId × ObjectId × List ObjectId) := do
+  let q := prescribed33 duty
+  let frame ← q.tree.predicateFrameFor? (sourceNode q.name)
+  let action ← frame.predicate
+  let arg ← frame.argumentAt? .obj
+  let [member] := arg.nominalStructure | none
+  let head ← member.headBinding
+  let item ← head.value
+  let [edge] := member.attachments.filter (·.role == .acl) | none
+  let group ← q.tree.nominalPredicateGroup? head edge.role edge.attachment
+  let [relative] := group.predicates | none
+  let prescription ← relative.predicate
+  let instruments ← relative.membersAt? .nsubj
+  return (action, item, prescription, instruments)
+
+private def activity33 (duty : Bool) (scope : FactStatus)
+    (subject : ObjectId → FactStatus) (observe : ObjectId → FactStatus) : FactStatus :=
+  ((do
+    let q := prescribed33 duty
+    let (_, item, _, _) ← prescribedFrame33 duty
+    let slot := if duty then `sourcedDuty else `sourcedRight
+    let result ← (q.tree.queryRule (evidence := .withSubject (.tuple slot []))
+      q.model q.field scope (subject, observe item)).toOption
+    return result.status) : Option FactStatus).getD .undetermined
+
+private def prescribedAt33 (duty : Bool) (scope : FactStatus) (person item : ObjectId)
+    (classify : ObjectId → ObjectId → FactStatus)
+    (basis : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) : FactStatus :=
+  (do
+    let (act, _, prescription, _) ← prescribedFrame33 duty
+    return activity33 duty scope (classify person) (fun _ => basis person item act prescription)).getD .undetermined
+
+private def prescribedUnder33 (duty : Bool) (scope : FactStatus) (person item instrument : ObjectId)
+    (classify : ObjectId → ObjectId → FactStatus)
+    (basis : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) : FactStatus :=
+  (do
+    let (_, _, _, sources) ← prescribedFrame33 duty
+    return Observation.onMember sources instrument fun actual =>
+      prescribedAt33 duty scope person item classify (basis actual)).getD .undetermined
+
+#guard prescribedFrame33 false == some (rightsAndDuties.enjoy, rightsAndDuties.sourcedRight,
+  rightsAndDuties.rightPrescription, [rightsAndDuties.rightConstitution,rightsAndDuties.rightLaw])
+#guard prescribedFrame33 true == some (rightsAndDuties.perform, rightsAndDuties.sourcedDuty,
+  rightsAndDuties.dutyPrescription, [rightsAndDuties.dutyConstitution,rightsAndDuties.dutyLaw])
+#guard activity33 false .established (fun key => if key == rightsAndDuties.sourcedDuty then .negated else .established)
   (fun key => if key == rightsAndDuties.sourcedDuty then .negated else .established) == .established
-#guard paired.dutyFor .established
+#guard activity33 true .established (fun key => if key == rightsAndDuties.sourcedRight then .negated else .established)
   (fun key => if key == rightsAndDuties.sourcedRight then .negated else .established) == .established
 
 private def recognizedPerson : ObjectId := ⟨"case.person"⟩
@@ -344,11 +359,11 @@ private def datedCitizenship (certified : ObjectId) (atTime : Nat) (status : Fac
 #guard datedCitizenship recognizedPerson 2018 .established == .established
 #guard datedCitizenship recognizedPerson 2017 .established == .undetermined
 #guard datedCitizenship otherPerson 2018 .established == .undetermined
-#guard rightsAndDuties.rightFrom .established recognizedPerson otherPerson (fun _ _ => .established)
+#guard prescribedAt33 false .established recognizedPerson otherPerson (fun _ _ => .established)
   (fun _ _ act basis =>
     if act == rightsAndDuties.perform && basis == rightsAndDuties.dutyPrescription then .established else .undetermined)
   == .undetermined
-#guard rightsAndDuties.dutyFrom .established recognizedPerson otherPerson (fun _ _ => .established)
+#guard prescribedAt33 true .established recognizedPerson otherPerson (fun _ _ => .established)
   (fun _ _ act basis =>
     if act == rightsAndDuties.perform && basis == rightsAndDuties.dutyPrescription then .established else .undetermined)
   == .established
@@ -418,7 +433,7 @@ open CnLaw.Syntax.Terminology in
     ⟨respectHumanRights.model.reading, fun _ _ _ => true, fun _ _ _ _ => true,
       fun who _ action => responsibility who action .established (fun _ => .established)⟩
   let check := fun (term : ExportedModel ObjectId) day action =>
-    term.queryUseAt query respectHumanRights.termEntries none CnLaw.TemporalValidity.dateClock day action
+    term.queryUseAt query respectHumanRights.termEntries.get none CnLaw.TemporalValidity.dateClock day action
   origin.value == proper.value && origin.term != proper.term &&
     [respectHumanRights.respect, respectHumanRights.protect].all fun action =>
       check origin 20040314 action == some .established &&
@@ -431,13 +446,13 @@ private def rightEvidence (sourceId person item action basis : ObjectId) : FactS
      item == ⟨"case.item"⟩ && action == rightsAndDuties.enjoy && basis == rightsAndDuties.rightPrescription
   then .established else .undetermined
 private def claimUnder (sourceId : ObjectId) :=
-  rightsAndDuties.rightUnder .established recognizedPerson ⟨"case.item"⟩ sourceId citizenEvidence rightEvidence
+  prescribedUnder33 false .established recognizedPerson ⟨"case.item"⟩ sourceId citizenEvidence rightEvidence
 #guard claimUnder RuleOfLaw.constitutionalSupremacy.nationalLaw == .established
 #guard claimUnder RuleOfLaw.constitutionalSupremacy.constitution == .undetermined
 #guard claimUnder ⟨"other"⟩ == .negated
-#guard rightsAndDuties.dutyUnder .established recognizedPerson ⟨"case.item"⟩
+#guard prescribedUnder33 true .established recognizedPerson ⟨"case.item"⟩
   RuleOfLaw.constitutionalSupremacy.nationalLaw citizenEvidence rightEvidence == .undetermined
-#guard rightsAndDuties.dutyUnder .established recognizedPerson ⟨"case.item"⟩
+#guard prescribedUnder33 true .established recognizedPerson ⟨"case.item"⟩
   RuleOfLaw.constitutionalSupremacy.constitution citizenEvidence
   (fun sourceId person item act basis => .ofBool (sourceId == RuleOfLaw.constitutionalSupremacy.constitution &&
     person == recognizedPerson && item == ⟨"case.item"⟩ && act == rightsAndDuties.perform &&
@@ -449,7 +464,7 @@ namespace CitizenshipUseChecks
 open CnLaw.Syntax.Terminology CnLaw.Objects
 open CnLaw.Semantics.Constitution.GeneralPrinciple
 private def origin := stateNature.prcTerm.exportedModel
-private def sites := defineCitizenship.termEntries.filter (·.term == stateNature.prcTerm)
+private def sites := defineCitizenship.termEntries.get.filter (·.term == stateNature.prcTerm)
 private def alternative : Candidate ObjectId := ⟨stateNature.prcTerm, `fixture, fun _ => ⟨"fixture"⟩⟩
 private def context : QueryContext ObjectId Bool Nat ObjectId :=
   ⟨defineCitizenship.model.reading, fun _ _ _ => true,
@@ -501,8 +516,8 @@ open CnLaw.Syntax in
     let read := fun k => if k == rightsAndDuties.entitledCitizen then citizen
       else if k == rightsAndDuties.sourcedRight then right
       else if k == rightsAndDuties.sourcedDuty then duty else .undetermined
-    paired.rightFor .established read == citizen.and right &&
-      paired.dutyFor .established read == citizen.and duty
+    activity33 false .established read read == citizen.and right &&
+      activity33 true .established read read == citizen.and duty
 
 -- Each direct node model must retain the common identity check while
 -- rejecting the other predicate's local slot, even for equal observations.

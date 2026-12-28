@@ -98,8 +98,8 @@ formalized_article actual60 retained_from .enacted1982 where
 private def editions : List Edition :=
   [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018]
 
-#guard (actual60.reviewProjection.sentences.map (·.source.quotation)).eraseDups ==
-  ((CongressTerm.article60.reviewProjection.sentences.filter
+#guard (actual60.reviewProjection.get.sentences.map (·.source.quotation)).eraseDups ==
+  ((CongressTerm.article60.reviewProjection.get.sentences.filter
     (fun row => row.source.quotation.startsWith "如果遇到")).map (·.source.quotation)).eraseDups
 
  #guard editions.all fun e =>

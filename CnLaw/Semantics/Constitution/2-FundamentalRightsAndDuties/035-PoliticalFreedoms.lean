@@ -103,7 +103,7 @@ import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«035-Polit
 open CnLaw CnLaw.Organization CnLaw.Syntax
 open CnLaw.Semantics.Constitution.PoliticalFreedoms
 
-private def sentences := article35.reviewProjection.sentences
+private def sentences := article35.reviewProjection.get.sentences
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard sentences.all (fun row =>
@@ -155,7 +155,7 @@ private def scopeEditions35 : List CnLaw.Semantics.Constitution.Edition :=
     freedomRule.effect.all (fun item => query item .established (fun _ => .undetermined) == .undetermined) &&
     query ⟨"unlisted-freedom"⟩ .established (fun _ => .established) == .negated
 
-#guard politicalFreedoms.termEntries.any (fun row => !row.declaresTerm && row.spelling == "公民")
+#guard politicalFreedoms.termEntries.get.any (fun row => !row.declaresTerm && row.spelling == "公民")
 
 private def associations := politicalFreedoms.model.expected.freedomsByActivity
 #guard (politicalFreedoms.syntax.fieldOccurrence? ``politicalFreedoms.freedomsByActivity).any fun (_, owner) =>
@@ -167,13 +167,13 @@ private def associations := politicalFreedoms.model.expected.freedomsByActivity
 #guard associations.all (fun (_, activity) =>
   query activity .established (fun _ => .established) == .negated)
 #guard ["言论", "出版", "集会", "结社", "游行", "示威"].all (fun word =>
-  politicalFreedoms.termEntries.any (fun row => row.declaresTerm && row.spelling == word))
+  politicalFreedoms.termEntries.get.any (fun row => row.declaresTerm && row.spelling == word))
 
 private def wordNames := ["言论", "出版", "集会", "结社", "游行", "示威"]
 #guard wordNames.all (fun word =>
-  politicalFreedoms.termEntries.any (fun row => row.declaresTerm &&
+  politicalFreedoms.termEntries.get.any (fun row => row.declaresTerm &&
     row.spelling == word ++ "自由" && row.sourceSegments.map (·.text) == [word, "自由"]))
-#guard (politicalFreedoms.termEntries.filter (fun row => row.declaresTerm &&
+#guard (politicalFreedoms.termEntries.get.filter (fun row => row.declaresTerm &&
   row.spelling == "言论自由")).all (fun row => row.sourceSegments.map (·.firstToken) == [3, 15])
 
 open CnLaw.Objects CnLaw.Semantics.Constitution
@@ -186,7 +186,7 @@ open CnLaw.Objects CnLaw.Semantics.Constitution
   groups.contains ["中华人民共和国公民", "有言论、出版、集会、结社、游行、示威的自由", "。"] &&
   groups.contains ["言论", "、", "出版", "、", "集会", "、", "结社", "、", "游行", "、", "示威", "的"]
 #guard wordNames.zipIdx.all fun (word, idx) =>
-  let terms := politicalFreedoms.termEntries.filter (·.declaresTerm)
+  let terms := politicalFreedoms.termEntries.get.filter (·.declaresTerm)
   terms.any (fun e => e.spelling == word && e.firstToken == 3 + 2 * idx && e.tokenCount == 1) &&
   terms.any (fun e => e.spelling == word ++ "自由" &&
     e.sourceSegments.map (·.firstToken) == [3 + 2 * idx, 15])

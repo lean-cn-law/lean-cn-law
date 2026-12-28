@@ -179,7 +179,7 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLawNational.N.Constitution.S001
 
 #guard
-  let rows := article97.reviewProjection.sentences
+  let rows := article97.reviewProjection.get.sentences
   rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
     i_210.rules.map (·.kind) == [.procedure,.procedure] && rows.all fun r =>
       let rules := if r.source.provision.paragraph == "1" then i_210.rules else i_211.rules

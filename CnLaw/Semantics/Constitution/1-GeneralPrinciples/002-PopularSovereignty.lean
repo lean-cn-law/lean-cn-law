@@ -261,7 +261,7 @@ private def quotations : List String :=
 private def editions :=
   ["1982-12-04", "1988-04-12", "1993-03-29", "1999-03-15", "2004-03-14", "2018-03-11"]
 
-private def rows := article2.reviewProjection.sentences
+private def rows := article2.reviewProjection.get.sentences
 
 #guard rows.length == 18
 #guard editions.all fun edition =>
@@ -376,7 +376,7 @@ private def attachmentText (tree : Tree) (path : List Nat) : Option String :=
 
 -- A separate complement of 禁止 groups the actor with 破坏, not with 禁止.
 private def prohibitionRows :=
-  article1.reviewProjection.sentences.filter
+  article1.reviewProjection.get.sentences.filter
     (·.source.quotation == "禁止任何组织或者个人破坏社会主义制度。")
 
 #guard prohibitionRows.length == 6
@@ -436,12 +436,12 @@ example : powerOrgans.organs =
 -- The modifier can be reused independently of the institution it modifies.
 #guard powerOrgans.localLevels.1 == powerOrgans.localLevel
 #guard powerOrgans.localLevels.2 == .universal
-private def powerOrganExports := (powerOrgans.termEntries.filter (·.declaresTerm)).map (·.spelling)
+private def powerOrganExports := (powerOrgans.termEntries.get.filter (·.declaresTerm)).map (·.spelling)
 #guard (powerOrganExports.filter (fun s => s == "地方" || s == "地方各级")).length == 2
 #guard ["全国人民代表大会", "地方各级人民代表大会", "地方各级", "地方"].all powerOrganExports.contains
 
 -- Export exactly the two terms. Both reuse the same head token from the original.
-private def declaredTerms := publicManagement.termEntries.filter (·.declaresTerm)
+private def declaredTerms := publicManagement.termEntries.get.filter (·.declaresTerm)
 #guard declaredTerms.map (·.term) ==
   [publicManagement.economyAffairs, publicManagement.culturalAffairs]
 #guard declaredTerms.map (·.spelling) == ["经济事业", "文化事业"]
@@ -618,7 +618,7 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple in
 open CnLaw.Semantics.Constitution.GeneralPrinciple in
 #guard CnLaw.Semantics.OrganizationAuthority.npcNames.decode "全国人民代表大会" ==
     some CnLaw.Semantics.OrganizationAuthority.npcOrgId &&
-  powerOrgans.termEntries.any (fun entry =>
+  powerOrgans.termEntries.get.any (fun entry =>
     entry.declaresTerm && entry.term == powerOrgans.npcTerm &&
       entry.spelling == "全国人民代表大会")
 open CnLaw.Semantics.Constitution.GeneralPrinciple in
@@ -676,7 +676,7 @@ private def management := publicManagement.modelAtKnown .amended2018
 -- Preserve the extraction's field boundary without reinterpreting the state as
 -- the holder. The constitution attributes all power to the people.
 private def project (name : Lean.Name) (s : SentenceProjection) (kind : NKind) : Option Norm := do
-  let [row] := article2.reviewProjection.sentences.filter (·.source == s.source) | none
+  let [row] := article2.reviewProjection.get.sentences.filter (·.source == s.source) | none
   guard (s.key == row.key && s.tree.shape == row.tree.shape &&
     name == (``article2.reviewProjection).getPrefix.getPrefix ++ row.legacyDeclarationKey)
   if s.source == principle.reading.source then
@@ -714,7 +714,7 @@ private def results (base : Snapshot) (articles : List CompiledArticle) (values 
 
 -- The second sentence defines the organs. The extractor instead records a power.
 -- The third has two modeled inputs and no typed modality granting a right.
-#guard match align snapshot [article2.reviewProjection] organs.reading.source with
+#guard match align snapshot [article2.reviewProjection.get] organs.reading.source with
   | .aligned [r] => r.kind == .power && powerOrgans.identification == .definition
   | _ => false
 #guard results snapshot compiled effects == [.agrees, .differs, .unavailable]
@@ -751,10 +751,10 @@ private def definitionControl (change : Norm → Norm → Norm) :=
   [.differs, .differs, .unavailable]
 #guard results (altered fun r => { r with cond := ["无关条件"] }) compiled effects ==
   [.differs, .differs, .unavailable]
-#guard (article2.reviewProjection.sentences.filter (·.source.provision.edition != snapshot.edition)).all
-  fun s => align snapshot [article2.reviewProjection] s.source == .positionUnavailable .unavailableEdition
+#guard (article2.reviewProjection.get.sentences.filter (·.source.provision.edition != snapshot.edition)).all
+  fun s => align snapshot [article2.reviewProjection.get] s.source == .positionUnavailable .unavailableEdition
 
-#guard match align snapshot [article2.reviewProjection] management.reading.source with
+#guard match align snapshot [article2.reviewProjection.get] management.reading.source with
   | .aligned [r] => r.kind == .right && management.expected.management.effect.1 == r.kind && r.cond == ["依照法律规定"] &&
       publicManagement.legalBasis.key == "cn.constitution.art2.legalBasis" &&
       publicManagement.channels.key == "cn.constitution.channelsAndForms" &&
@@ -764,7 +764,7 @@ private def definitionControl (change : Norm → Norm → Norm) :=
 -- The second record describes the organs as actors of an exercise. The relative clause
 -- names the people. Check the shared roles without conflating the modalities.
 private def sharedExerciseFields (r : Norm) : Bool := Id.run do
-  let [s] := article2.reviewProjection.sentences.filter (·.source == organs.reading.source) | return false
+  let [s] := article2.reviewProjection.get.sentences.filter (·.source == organs.reading.source) | return false
   let [subject, _, organsPhrase, _] := s.tree.children | return false
   let [modifier, _] := subject.children | return false
   let [_, action, power, _] := modifier.children | return false
@@ -775,7 +775,7 @@ private def sharedExerciseFields (r : Norm) : Bool := Id.run do
     r.refs.isEmpty && m.exercise.channels == [powerOrgans.npc, powerOrgans.localCongress] &&
     m.exercise.channels.all (m.exercise.matchesRoles principle.expected.holder powerOrgans.action powerOrgans.statePower)
 
-#guard match align snapshot [article2.reviewProjection] organs.reading.source with
+#guard match align snapshot [article2.reviewProjection.get] organs.reading.source with
   | .aligned [r] => sharedExerciseFields r && !sharedExerciseFields { r with who := r.what } &&
       !sharedExerciseFields { r with what := r.who } &&
       !sharedExerciseFields { r with kind := .definition } &&
@@ -790,8 +790,8 @@ example (ref : CnLaw.Objects.ObjectRef) :
     (organs.expected.exercise.via? ref).isSome = powerOrgans.identificationOf.2.2.2.contains ref :=
   organs.expected.exercise.sameScope ref
 
-#guard powerOrgans.supportedEditions.length == 6
-#guard powerOrgans.supportedEditions.all fun edition =>
+#guard powerOrgans.supportedEditions.get.length == 6
+#guard powerOrgans.supportedEditions.get.all fun edition =>
   (powerOrgans.modelAt edition).any fun model =>
     let route := model.expected.exercise
     let channels : List CnLaw.Objects.ObjectRef := [.object npcOrgId, .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩]
@@ -898,14 +898,14 @@ private def individual : CnLaw.Objects.ObjectId := ⟨"case.individual"⟩
 
 -- The third record includes the means in what, not as an independent cond entry.
 private def sharedManagementFields (r : Norm) : Bool := Id.run do
-  let [s] := article2.reviewProjection.sentences.filter (·.source == management.reading.source) | return false
+  let [s] := article2.reviewProjection.get.sentences.filter (·.source == management.reading.source) | return false
   let [actor, predicate, _] := s.tree.children | return false
   let [basis, _, means, _, _] := predicate.children | return false
   return management.expected.actor == principle.expected.holder &&
     r.who == String.join (Tree.tokens actor) && r.what == String.join (Tree.tokens predicate) &&
     r.cond == [String.join (Tree.tokens basis)] && !(Tree.tokens means).isEmpty
 
-#guard match align snapshot [article2.reviewProjection] management.reading.source with
+#guard match align snapshot [article2.reviewProjection.get] management.reading.source with
   | .aligned [r] => sharedManagementFields r && !sharedManagementFields { r with who := r.what } &&
       !sharedManagementFields { r with what := r.who } && !sharedManagementFields { r with cond := [] }
   | _ => false

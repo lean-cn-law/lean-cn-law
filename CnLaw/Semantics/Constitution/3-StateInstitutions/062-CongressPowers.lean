@@ -553,7 +553,7 @@ open CnLaw.Semantics.OrganizationAuthority
 
 private def editions62 : List Edition :=
   [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018]
-private def returns62 := article62.reviewProjection.sentences
+private def returns62 := article62.reviewProjection.get.sentences
 #guard returns62.length == 6
 #guard editions62.all fun edition =>
   (editionFamily.reference? edition).any fun ref =>
@@ -738,12 +738,12 @@ private def clauseTokens62 (tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding
 
 -- One address resolves one actual item, including its internal semicolon.
 #guard (editionFamily.reference? .amended2018).any fun ref =>
-  (article62.reviewProjection.findSource? ref (.ordinary 62) "1[1].5").any fun item =>
+  (article62.reviewProjection.get.findSource? ref (.ordinary 62) "1[1].5").any fun item =>
     item.quotation.startsWith "（五）根据中华人民共和国主席的提名" &&
       item.quotation.contains '；' && item.quotation.endsWith "秘书长的人选；"
 
 private def moveFirstItemAddress (destination : LawSource.ArticlePosition) : ArticleProjection :=
-  ⟨article62.reviewProjection.sentences.map fun row =>
+  ⟨article62.reviewProjection.get.sentences.map fun row =>
     let changed := row.tree.fold fun label children =>
       let next := match label with
         | .phrase category kind =>

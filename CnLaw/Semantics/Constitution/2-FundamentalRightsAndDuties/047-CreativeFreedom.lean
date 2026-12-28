@@ -167,7 +167,7 @@ import CnLawNational.N.Constitution.S001.Part001
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution.CreativeFreedom
-private def sentences := article47.reviewProjection.sentences
+private def sentences := article47.reviewProjection.get.sentences
 private def national := CnLawNational.N.Constitution.S001.i_110.rules
 private def freedom := culturalFreedoms.freedomRule
 private def libertyKinds := freedom.effect.positions.map (·.modality.value)
@@ -299,7 +299,7 @@ private def spanText (row : SentenceProjection) (span : Nat × Nat) : String :=
     row.tree.constituentSpans.any (fun modifier =>
       spanText row modifier.span == "有益于人民的" && modifier.parent == some host.id)
 #print axioms encourageCreativeWork.supportRule
-#guard encourageCreativeWork.termEntries.any (fun row => row.spelling == "文化事业" && !row.declaresTerm)
+#guard encourageCreativeWork.termEntries.get.any (fun row => row.spelling == "文化事业" && !row.declaresTerm)
 
 open CnLaw.Semantics.Constitution
 open ScienceAndTechnology CultureAndHeritage

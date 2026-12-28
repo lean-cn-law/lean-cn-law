@@ -49,7 +49,7 @@ open CnLaw.Semantics.Constitution.StandingCommitteeAccountability
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
-private def rows := article69.reviewProjection.sentences
+private def rows := article69.reviewProjection.get.sentences
 private def reference := CnLawNational.N.Constitution.S001.i_151.rules
 #guard rows.length == 6 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (rows.map (·.source.quotation)).eraseDups == reference.map (·.quote)

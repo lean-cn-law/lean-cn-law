@@ -228,7 +228,7 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLawNational.N.Constitution.S001
 
 #guard
-  let rows := article100.reviewProjection.sentences
+  let rows := article100.reviewProjection.get.sentences
   rows.length == 7 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
     i_216.rules.map (·.kind) == [.permission] && i_217.rules.map (·.kind) == [.permission] &&
     rows.all fun r =>

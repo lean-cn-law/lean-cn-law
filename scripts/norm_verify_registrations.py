@@ -1,8 +1,9 @@
 """Sharded NormVerify registration loader, fail-closed full-text verification, and law-closure scoping."""
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 import copy
+from functools import lru_cache
 from datetime import date
 import hashlib
 import json
@@ -566,6 +567,7 @@ def _load_dedicated_source_articles(
     text: dict,
     manifest: Path,
     root: Path,
+    national_statutes: Callable[[], dict[str, dict] | None],
 ) -> list[parsers.Article]:
     corpus_root = (root / "corpus").resolve()
     corpus_checksums._plain_mode(manifest, manifest.relative_to(root.resolve()).as_posix())
@@ -610,7 +612,7 @@ def _load_dedicated_source_articles(
         raise ValueError(f"Complete source does not attest the registered law edition: {target}")
 
     fmt = row.get("format", "single_md")
-    statutes_by_id = _load_national_statutes(root) or {}
+    statutes_by_id = national_statutes() or {}
     meta = statutes_by_id.get(source["law"])
     is_official_override = row.get("official_override", False)
     if not isinstance(is_official_override, bool):
@@ -821,6 +823,26 @@ def _load_manifest_corpora_articles(
 
 def complete_source_articles(source: dict, root: Path = ROOT) -> list[parsers.Article]:
     """Read independently pinned source articles fail-closed; never use model quotes as authority."""
+    return _complete_source_articles(source, root, lambda: _load_national_statutes(root))
+
+
+def complete_source_reader(root: Path = ROOT) -> Callable[[dict], list[parsers.Article]]:
+    """One scan's reader shares only its validated national catalog snapshot.
+
+    Corpus manifests, bytes and SHA-256 checks still run per source; the
+    catalog is never cached across independent scans.
+    """
+    root = root.resolve()
+
+    @lru_cache(maxsize=1)
+    def national_statutes() -> dict[str, dict] | None:
+        return _load_national_statutes(root)
+
+    return lambda source: _complete_source_articles(source, root, national_statutes)
+
+
+def _complete_source_articles(source: dict, root: Path,
+                              national_statutes: Callable[[], dict[str, dict] | None]) -> list[parsers.Article]:
     text = source.get("complete_text")
     if text is None:
         return []
@@ -847,7 +869,7 @@ def complete_source_articles(source: dict, root: Path = ROOT) -> list[parsers.Ar
                 raise ValueError("complete_text.file must be a non-empty string")
             if text["file"] != ".":
                 corpus_checksums._relative_path(text["file"], "complete_text.file")
-        return _load_dedicated_source_articles(source, text, manifest, resolved_root)
+        return _load_dedicated_source_articles(source, text, manifest, resolved_root, national_statutes)
 
     if keys == {"manifest", "corpus_id"} and manifest_rel == "corpus/manifest.json":
         cid = text["corpus_id"]

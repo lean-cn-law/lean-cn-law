@@ -80,7 +80,10 @@ inductive AppositionCase where
   | selected
 
 private def ClauseTree.appositionReadingAt? (tree : ClauseTree Component)
-    (source : GornAddress) : Option CnLaw.Interpretation.AppositionReading := do
+    (anchor source : GornAddress) : Option CnLaw.Interpretation.AppositionReading := do
+  let confirmed ← tree.confirmedAppositionAt? anchor
+  if let some link := confirmed then
+    if link.supplement == source then return link.reading
   let some (node : ClauseTree Component) := tree.subtreeAt source | none
   guard (node.value.cat.dependency == some .appos)
   let [marker] := node.children.filterMap ClauseTree.nominalAppositionMarker? | none
@@ -95,7 +98,7 @@ instance : SourceQueryEvaluation SourceNominalFrame AppositionCase
     let some [actual] := query.tree.nominalFramesFor? (sourceNode query.name) | throw .invalidScope
     unless actual == query.value do throw .invalidScope
     let some appositions := actual.appositions? | throw .invalidScope
-    return appositions.map fun selected => ⟨selected, query.tree.appositionReadingAt? selected.attachment⟩
+    return appositions.map fun selected => ⟨selected, query.tree.appositionReadingAt? actual.source selected.attachment⟩
 
 structure QualifiedMemberCase where
   scope : FactStatus

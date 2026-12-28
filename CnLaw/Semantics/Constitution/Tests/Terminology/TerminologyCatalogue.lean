@@ -138,7 +138,7 @@ private def datedSocialismOffers :=
 
 -- The prohibition's object refers to the existing term and model owner,
 -- without declaring new interpretations at the citing node.
-#guard prohibitUndermine.termEntries.any (fun entry =>
+#guard prohibitUndermine.termEntries.get.any (fun entry =>
   entry.term == fundamentalSystem.socialistSystemTerm &&
   !entry.declaresTerm && entry.models.isEmpty &&
   entry.interpretationSources.isEmpty)
@@ -201,7 +201,7 @@ example : fundamentalSystem.owner =
 private def renamedArticle := fun edition =>
   (article1 edition).map fun sentence => { sentence with key := `renamedForTest }
 
-private def actualSyntax := article1.reviewProjection.sentences
+private def actualSyntax := article1.reviewProjection.get.sentences
 private def renamedSyntax := (Article.projectForReview renamedArticle
   CnLaw.Semantics.Constitution.editionFamily).sentences
 
@@ -209,7 +209,7 @@ private def renamedSyntax := (Article.projectForReview renamedArticle
 #guard (actualSyntax.map (·.key)) == (renamedSyntax.map (·.key))
 #guard (actualSyntax.map (·.legacyDeclarationKey)) != (renamedSyntax.map (·.legacyDeclarationKey))
 #guard (actualSyntax.map (·.key)).eraseDups.length == actualSyntax.length
-#guard article1.readingProjection.all fun candidate =>
+#guard article1.readingProjection.get.all fun candidate =>
   actualSyntax.any fun row => row.key == candidate.key && row.source == candidate.source
 
 example {Instant : Type} (clock : CnLaw.TemporalValidity.EditionClock Instant) :
@@ -232,10 +232,10 @@ private abbrev firstClauseWords := stateNature.components
 #guard firstClauseWords.length == 20
 #guard firstClauseWords.all fun word => !word.explanation.trimAscii.isEmpty
 -- AI: The compositional predicate remains in the tree, not a separate exported term.
-#guard !(stateNature.termEntries.any fun entry => entry.spelling == "社会主义国家")
-#guard stateNature.termEntries.any fun entry =>
+#guard !(stateNature.termEntries.get.any fun entry => entry.spelling == "社会主义国家")
+#guard stateNature.termEntries.get.any fun entry =>
   entry.term == stateNature.socialismTerm && entry.firstToken == 17 && entry.tokenCount == 1
-#guard stateNature.termEntries.any fun entry =>
+#guard stateNature.termEntries.get.any fun entry =>
   entry.term == stateNature.stateTerm && entry.firstToken == 18 && entry.tokenCount == 1
 
 -- Each lexical head has a local binding. The separator inherits its typed
@@ -257,7 +257,7 @@ example : (stateNature.alliance Unit).id.key =
   entry.term == stateNature.workerPeasantAllianceTerm &&
   entry.firstToken == 9 && entry.tokenCount == 3
 -- A fixed layout supplies actual printed locations, including later editions.
-#guard stateNature.termEntries.any fun entry =>
+#guard stateNature.termEntries.get.any fun entry =>
   entry.term == stateNature.workerPeasantAllianceTerm && entry.fixedSources.any fun sources =>
     sources.length == 6 && sources.map (·.provision.edition) == entry.recordedWindows.map Prod.fst &&
     sources.all fun source => source.quotation == entry.source.quotation &&
@@ -652,7 +652,7 @@ private def externalEntries : List Terminology.Entry :=
       [Terminology.Offer.simple reading.key "假设读法，不是有权解释"])).2
 
 #guard (Terminology.candidates
-    (stateNature.termEntries ++ externalEntries) term).any
+    (stateNature.termEntries.get ++ externalEntries) term).any
   (fun (offer, entry) => offer.declaration == reading.key &&
     entry.source == commentary && !entry.declaresTerm)
 

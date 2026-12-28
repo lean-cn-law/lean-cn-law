@@ -269,7 +269,7 @@ open CnLawNational.N.Constitution.S001
 
 open CnLaw.Semantics.Constitution.LocalInstitutions
 #guard
-  let rows := article107.reviewProjection.sentences
+  let rows := article107.reviewProjection.get.sentences
   rows.length == 18 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
     [i_229,i_230,i_231].all fun item => rows.any fun r =>
       String.join r.tree.tokens == String.join (item.rules.map (·.quote))

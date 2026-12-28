@@ -104,7 +104,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«020-ScienceAndTech
 open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.Semantics.Constitution CnLaw.Objects
 open CnLaw.Semantics.Constitution.ScienceAndTechnology
 
-private def sentences := article20.reviewProjection.sentences
+private def sentences := article20.reviewProjection.get.sentences
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard sentences.all (·.source.provision.paragraph == "1")
@@ -187,7 +187,7 @@ private def awardObject20 (scope : FactStatus) (actor object : ObjectId)
       (FactStatus.all (target.qualifications.map (fun edge => facet object target.head edge.modifier.value)))
 
 #guard ["自然科学", "社会科学", "科学研究成果", "技术发明创造"].all fun spelling =>
-  scienceAndTechnology.termEntries.any (fun e => e.declaresTerm && e.spelling == spelling &&
+  scienceAndTechnology.termEntries.get.any (fun e => e.declaresTerm && e.spelling == spelling &&
     e.source.provision.edition == "1982-12-04")
 
 #guard (policyRows20 scienceAndTechnology.state (fun _ _ property =>

@@ -116,6 +116,7 @@
       "tag": "property-overcharge",
       "replay": true
     },
+    {"file": "tests/fixtures/norm-pilot/CheckedKnownReader.lean", "tag": "checked-known-reader", "replay": false},
     {
       "file": "tests/fixtures/norm-pilot/NormPilotCheck.lean",
       "tag": "pilot-provenance",

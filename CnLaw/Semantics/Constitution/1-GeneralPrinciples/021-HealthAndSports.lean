@@ -274,7 +274,7 @@ open CnLaw.Semantics.Constitution.CollectiveEconomy
 open CnLaw.Semantics.Constitution.Education
 open CnLaw.Semantics.Constitution.HealthAndSports
 
-private def sentences := article21.reviewProjection.sentences
+private def sentences := article21.reviewProjection.get.sentences
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "1")).length == 6

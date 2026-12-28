@@ -101,7 +101,7 @@ formalized_article article12
           model prohibitionKind : NKind := .prohibition =>
             { explanation := "本句结论是禁止，不由此推断处罚。" }
       | S model rule := prohibitPropertyHarm.prohibitionKind  -- AI 层级原文：从句｜任何组织或者个人用任何手段侵占或者破坏国家的和集体的财产
-        | NOUN  -- AI 层级原文：名词短语｜任何组织或者个人
+        | NOUN .nsubj  -- AI 层级原文：名词短语｜任何组织或者个人
           | DET "任何" .det =>
               model anyActor : ScopeQuantifier := .universal =>
                 { explanation := "组织和个人共用同一个全称主体范围。" }
@@ -115,18 +115,13 @@ formalized_article article12
                 use_term prohibitUndermine.personTerm =>
                   model person : ObjectId := ⟨"cn.constitution.art12.person"⟩ =>
                     { explanation := "本禁令的法定主体类别之一。" }
-        | VERB as actions  -- AI 层级原文：动词短语｜用任何手段侵占或者破坏国家的和集体的财产
-          | ADP .adjunction (coveredMeans := prohibitPropertyHarm.byMeans prohibitPropertyHarm.means prohibitPropertyHarm.anyMeans prohibitPropertyHarm.actions)
+        | VERB  -- AI 层级原文：动词短语｜用任何手段侵占或者破坏国家的和集体的财产
+          | ADP .adjunction .obl
             -- AI 层级原文：介词短语·修饰｜用任何手段
             , { description := "作用于侵占与破坏两项，不设手段限制。", adjunctDistribution := .distributive }
-            | ADP "用" =>
-                model byMeans :
-                  (ObjectId → ScopeQuantifier → List ObjectId →
-                    PropertyAttribution ObjectId (ScopeQuantifier × List ObjectId)) :=
-                  (fun means quantifier actions => ⟨means, (quantifier, actions)⟩) =>
-                  { explanation := "将手段限定分别连到侵占和破坏；「任何」不增加指定手段的证据条件。" }
-            | NOUN  -- AI 层级原文：名词短语｜任何手段
-              | DET "任何" =>
+            | ADP "用", { explanation := "将手段限定分别连到侵占和破坏；「任何」不增加指定手段的证据条件。" }
+            | NOUN .obl  -- AI 层级原文：名词短语｜任何手段
+              | DET "任何" .det =>
                   model anyMeans : ScopeQuantifier := .universal =>
                     { explanation := "手段不限；不要求某一种手段已有证据。" }
               | NOUN "手段" =>
@@ -140,56 +135,24 @@ formalized_article article12
             | VERB "破坏" .conj =>
                 model destroy : ObjectId := ⟨"cn.constitution.art12.destroy"⟩ =>
                   { explanation := "与侵占择一，适用同样的主体和客体。" }
-          | NOUN  -- AI 层级原文：名词短语｜国家的和集体的财产
-            | NOUN .adjunction .any model ownershipAlternative  -- AI 层级原文：名词短语·修饰｜国家的和集体的
+          | NOUN .obj  -- AI 层级原文：名词短语｜国家的和集体的财产
+            | NOUN .adjunction .nmod .any model ownershipAlternative  -- AI 层级原文：名词短语·修饰｜国家的和集体的
               | NOUN  -- AI 层级原文：名词短语｜国家的
                 | NOUN "国家" =>
                     model stateAssets : ObjectId := ⟨"cn.constitution.art12.stateAssets"⟩ =>
                       { explanation := "国家财产这一权属分支，不据名称推定权属。" }
-                | PART "的" =>
-                    model ownershipOf :
-                      (ObjectId → (ObjectId × ObjectId) → PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
-                      PropertyAttribution.mk =>
-                        { explanation := "国家为权属一支，财产中心词由两支共用。" }
+                | PART "的" .case, { explanation := "国家为权属一支，财产中心词由两支共用。" }
               | CCONJ "和", { explanation := "把国家财产和集体财产都纳入保护，不要求同一财产同时归双方。", value := .term prohibitPropertyHarm.ownershipAlternative.combinePair }
               | NOUN .conj  -- AI 层级原文：名词短语｜集体的
                 | NOUN "集体" =>
                     model collectiveAssets : ObjectId := ⟨"cn.constitution.art12.collectiveAssets"⟩ =>
                       { explanation := "集体财产是独立分支，不要求同时属于国家。" }
-                | PART "的",
-                    { explanation := "集体为另一权属分支，共享财产中心词。", value := .term prohibitPropertyHarm.ownershipOf }
+                | PART "的" .case, { explanation := "集体为另一权属分支，共享财产中心词。" }
             | NOUN "财产" =>
                 model assets := inviolability.propertyDomain =>
                   { explanation := "两类权属均须针对该行为指向的财产，不是针对另一笔资产。" }
-            , { description := "两个修饰语共享「财产」，保护两类财产，不要求个案同时属于国家和集体。",
-                formalization := fun node =>
-                  model ownershipObject :
-                    (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
-                    (prohibitPropertyHarm.ownershipOf prohibitPropertyHarm.assets
-                      (prohibitPropertyHarm.stateAssets, prohibitPropertyHarm.collectiveAssets)) => node }
-      , { description := "两类主体、两项行为、两类权属各自择一；缺乏证据不当作不成立。",
-          formalization := fun node =>
-            model decision :=
-              (fun (inScope : FactStatus) (actor conduct ownership : ObjectId → FactStatus) =>
-                ((Observation.orderedPair? prohibitPropertyHarm.coveredMeans.property.2).filter
-                  (fun (first, second) => first != second && prohibitPropertyHarm.anyActor == .universal &&
-                    prohibitPropertyHarm.coveredMeans.subject == prohibitPropertyHarm.means &&
-                    prohibitPropertyHarm.coveredMeans.property.1 == .universal)).map fun (first, second) =>
-                  (prohibitPropertyHarm.rule.activeStatus
-                    (inScope, Observation.read prohibitPropertyHarm.organization actor,
-                      Observation.read prohibitPropertyHarm.person actor, Observation.read first conduct,
-                      Observation.read second conduct,
-                      Observation.read prohibitPropertyHarm.ownershipObject.property.1 ownership,
-                      Observation.read prohibitPropertyHarm.ownershipObject.property.2 ownership),
-                    prohibitPropertyHarm.rule.effect)) =>
-            model decisionOnAsset :=
-              (fun (inScope : FactStatus) (actor : ObjectId → FactStatus) (subject : Option ObjectId)
-                  (conduct : ObjectId → ObjectId → FactStatus)
-                  (title : ObjectId → ObjectId → ObjectId → FactStatus) =>
-                decision inScope actor
-                  (subject.elim (fun _ => .undetermined) conduct)
-                  (subject.elim (fun _ => .undetermined) fun asset =>
-                    title asset prohibitPropertyHarm.ownershipObject.subject)) => node }
+            , { description := "两个修饰语共享「财产」，保护两类财产，不要求个案同时属于国家和集体。" }
+      , { description := "两类主体、两项行为、两类权属各自择一；缺乏证据不当作不成立。" }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.PublicProperty
@@ -201,7 +164,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«012-PublicProperty
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.PublicProperty
 
-private def sentences := article12.reviewProjection.sentences
+private def sentences := article12.reviewProjection.get.sentences
 #guard sentences.length == 18
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "1")).length == 6
@@ -210,7 +173,7 @@ private def sentences := article12.reviewProjection.sentences
 #guard inviolability.model.expected.principle == .purpose
 example : inviolability.socialistPublicPropertyTerm.exportedModel.value =
     inviolability.publicPropertyClassification := rfl
-#guard inviolability.termEntries.any (fun occ =>
+#guard inviolability.termEntries.get.any (fun occ =>
   occ.declaresTerm && occ.spelling == "社会主义的公共财产" && occ.source.provision.edition == "1982-12-04")
 -- The actual predicate and subject supply the legal holder, rather than
 -- a hand-written duty tuple. Membership evidence belongs to its real object.
@@ -246,7 +209,53 @@ private def rule := prohibitPropertyHarm.rule
   == .undetermined
 
 
-private def decision := prohibitPropertyHarm.decision
+private def harmFrames12 : Option (List SourcePredicateFrame) := do
+  let some (source : NativeSentenceSource) := (article12.nativeSourcesAt .amended2018).find?
+    (fun source => (source.tree.fieldOccurrence? ``prohibitPropertyHarm.encroach).isSome) | none
+  let some [encroach, destroy] := source.tree.predicateFramesFor? ``prohibitPropertyHarm.rule | none
+  guard (encroach.predicate == some prohibitPropertyHarm.encroach &&
+    destroy.predicate == some prohibitPropertyHarm.destroy && encroach.headSource != destroy.headSource)
+  return [encroach, destroy]
+private def ownership12 : Option (ObjectId × List ObjectId) := do
+  let some [first, second] := harmFrames12 | none
+  let a ← first.argumentAt? .obj
+  let b ← second.argumentAt? .obj
+  let [member] := a.nominalFrames | none
+  let [same] := b.nominalFrames | none
+  guard (member == same)
+  return (member.head, (member.directQualifications.filter (·.role == .nmod)).map (·.modifier.value))
+
+-- Quantification is attached to each actual nominal head, not the
+-- argument's identity-bearing head itself.
+private def universalAt12 (frame : SourcePredicateFrame) (role : UD.DepRel) : Bool :=
+  (frame.argumentAt? role).any fun arg =>
+    !arg.nominalFrames.isEmpty && arg.nominalFrames.all fun nominal =>
+      nominal.quantifierAt? nominal.headBinding.source == some .universal
+
+private def method12 : Option (ObjectId × List ObjectId) := do
+  let some [first,second] := harmFrames12 | none
+  let [a] ← first.membersAt? .obl | none
+  let [b] ← second.membersAt? .obl | none
+  guard (a == b && universalAt12 first .obl && universalAt12 second .obl)
+  return (a, ← [first, second].mapM (·.predicate))
+
+private def decision (inScope : FactStatus) (actor conduct ownership : ObjectId → FactStatus) :
+    Option (FactStatus × NKind) := do
+  let some [first,second] := harmFrames12 | none
+  let [who,other] ← first.membersAt? .nsubj | none
+  guard (second.membersAt? .nsubj == some [who,other] &&
+    universalAt12 first .nsubj && universalAt12 second .nsubj)
+  let (_, [action,another]) ← method12 | none
+  let (_, [title,otherTitle]) ← ownership12 | none
+  return (rule.activeStatus (inScope,actor who,actor other,conduct action,conduct another,
+    ownership title,ownership otherTitle),rule.effect)
+
+private def decisionOnAsset12 (inScope : FactStatus) (actor : ObjectId → FactStatus)
+    (subject : Option ObjectId) (conduct : ObjectId → ObjectId → FactStatus)
+    (title : ObjectId → ObjectId → ObjectId → FactStatus) : Option (FactStatus × NKind) := do
+  let (domain, _) ← ownership12
+  decision inScope actor (subject.elim (fun _ => .undetermined) conduct)
+    (subject.elim (fun _ => .undetermined) fun asset => title asset domain)
 
 private def exact (expected : ObjectId) (strength : FactStatus) (actual : ObjectId) :=
   if actual == expected then strength else .negated
@@ -288,7 +297,7 @@ private def attachmentText (tree : Tree) (path : List Nat) : Option String :=
 #guard inviolability.publicPropertyClassification.subject == inviolability.property
 #guard inviolability.publicPropertyClassification.property.1 == inviolability.propertyDomain
 #guard inviolability.inviolableObject.property.2 != prohibitPropertyHarm.encroach
-#guard prohibitPropertyHarm.ownershipObject.subject == inviolability.propertyDomain
+#guard ownership12.map Prod.fst == some inviolability.propertyDomain
 private def house : ObjectId := ⟨"fact.example.house"⟩
 private def otherAsset : ObjectId := ⟨"fact.example.otherAsset"⟩
 
@@ -299,24 +308,23 @@ private def titleOn (expected : ObjectId) (actual domain owner : ObjectId) : Fac
 private def damageOn (actual : ObjectId) : ObjectId → FactStatus :=
   if actual == house then exact prohibitPropertyHarm.destroy .established else fun _ => .negated
 
-#guard prohibitPropertyHarm.decisionOnAsset .established
+#guard decisionOnAsset12 .established
     (exact prohibitPropertyHarm.person .established) (some house) damageOn (titleOn house)
   == some (.established, .prohibition)
 -- Ownership evidence for a different asset cannot be combined with this damage.
-#guard prohibitPropertyHarm.decisionOnAsset .established
+#guard decisionOnAsset12 .established
     (exact prohibitPropertyHarm.person .established) (some house) damageOn (titleOn otherAsset)
   == some (.negated, .prohibition)
-#guard prohibitPropertyHarm.decisionOnAsset .established
+#guard decisionOnAsset12 .established
     (exact prohibitPropertyHarm.person .established) none damageOn (titleOn house)
   == some (.undetermined, .prohibition)
-#guard prohibitPropertyHarm.coveredMeans.subject == prohibitPropertyHarm.means
-#guard prohibitPropertyHarm.coveredMeans.property ==
-  (.universal, [prohibitPropertyHarm.encroach, prohibitPropertyHarm.destroy])
+#guard method12.map Prod.fst == some prohibitPropertyHarm.means
+#guard method12.map Prod.snd == some [prohibitPropertyHarm.encroach, prohibitPropertyHarm.destroy]
 
 -- 原文顺序和事实键独立于被测动作，避免撞键或对调后自证。
 private def conductKeys12 : List ObjectId :=
   [⟨"cn.constitution.art12.encroach"⟩, ⟨"cn.constitution.art12.destroy"⟩]
-#guard prohibitPropertyHarm.coveredMeans.property.2 == conductKeys12
+#guard method12.map Prod.snd == some conductKeys12
 #guard [prohibitPropertyHarm.encroach, prohibitPropertyHarm.destroy] == conductKeys12
 
 #guard
@@ -336,8 +344,8 @@ private def conductKeys12 : List ObjectId :=
       frame.membersAt? .obj == some [inviolability.property] &&
       frame.predicate == some protectProperty.protection
 
-#guard prohibitPropertyHarm.ownershipObject.property ==
-  (⟨"cn.constitution.art12.stateAssets"⟩, ⟨"cn.constitution.art12.collectiveAssets"⟩)
+#guard ownership12.map Prod.snd == some
+  [⟨"cn.constitution.art12.stateAssets"⟩, ⟨"cn.constitution.art12.collectiveAssets"⟩]
 
 private def states12 := [FactStatus.established, .negated, .undetermined]
 #guard conductKeys12.all fun act =>
@@ -346,7 +354,7 @@ private def states12 := [FactStatus.established, .negated, .undetermined]
     let fact := exact act status
     let title := exact prohibitPropertyHarm.collectiveAssets .established
     decision .established who fact title == some (status, .prohibition) &&
-    prohibitPropertyHarm.decisionOnAsset .established who (some house)
+    decisionOnAsset12 .established who (some house)
       (fun asset => if asset == house then fact else fun _ => .negated) (titleOn house)
       == some (status, .prohibition)
 

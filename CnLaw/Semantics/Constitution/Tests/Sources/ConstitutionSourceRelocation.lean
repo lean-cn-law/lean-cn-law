@@ -22,9 +22,9 @@ formalized_article nested retained_from .amended2018 source 7 where
     | PUNCT "。"
 
 #guard (editionFamily.reference? .amended2018).any fun ref =>
-  (nested.reviewProjection.findSource? ref (.ordinary 7) "1[1].2.3.4.5").any
+  (nested.reviewProjection.get.findSource? ref (.ordinary 7) "1[1].2.3.4.5").any
     (·.quotation == "甲") &&
-  (nested.reviewProjection.findSource? ref (.ordinary 7) "1[1].2.4.5").isNone
+  (nested.reviewProjection.get.findSource? ref (.ordinary 7) "1[1].2.4.5").isNone
 
 formalized_article skippedParent retained_from .amended2018 source 7 where
   | S phrase2 source "1"
@@ -34,7 +34,7 @@ formalized_article skippedParent retained_from .amended2018 source 7 where
         | NOUN "甲"
     | PUNCT "。"
 
-#guard skippedParent.reviewProjection.locatedSources?.isNone
+#guard skippedParent.reviewProjection.get.locatedSources?.isNone
 
 end NestedSourcePositions
 
@@ -111,9 +111,9 @@ formalized_article relocationIndexFixture retained_from .enacted1982 source 5 wh
     | NOUN "尊严"
     | PUNCT "。"
 
-#guard sameWords.termEntries.length == 6
-#guard sameWords.termEntries.all (fun entry => entry.term == sameWords.fixtureLegalSystem)
-#guard (sameWords.termEntries.map (·.source.provision.paragraph)) == ["1", "1", "1", "2", "2", "2"]
+#guard sameWords.termEntries.get.length == 6
+#guard sameWords.termEntries.get.all (fun entry => entry.term == sameWords.fixtureLegalSystem)
+#guard (sameWords.termEntries.get.map (·.source.provision.paragraph)) == ["1", "1", "1", "2", "2", "2"]
 
 private def wrongPrintedStart : RetainedSource Edition ReviewTypeBinding String :=
   RetainedSource.atPrintedAddress editionFamily model fun ref article quote =>
@@ -162,17 +162,17 @@ formalized_article renumberedFixture retained_from .enacted1982
   m.expected.value == "unchanged-type-value" &&
   decide (m.reading.source = editionFamily.source .amended2018 6 "3" oldClause)
 #guard (editionFamily.reference? .enacted1982).any fun ref =>
-  (renumberedFixture.reviewProjection.findSource? ref (.ordinary 5) "").any
+  (renumberedFixture.reviewProjection.get.findSource? ref (.ordinary 5) "").any
     (·.quotation == oldClause)
 #guard (editionFamily.reference? .amended2018).any fun ref =>
-  (renumberedFixture.reviewProjection.findSource? ref (.ordinary 6) "").any
+  (renumberedFixture.reviewProjection.get.findSource? ref (.ordinary 6) "").any
     (·.quotation == oldClause) &&
-  (renumberedFixture.reviewProjection.findSource? ref (.ordinary 6) "3[1]").any
+  (renumberedFixture.reviewProjection.get.findSource? ref (.ordinary 6) "3[1]").any
     (·.quotation == oldClause) &&
-  (renumberedFixture.reviewProjection.findSource? ref (.ordinary 5) "3[1]").isNone
+  (renumberedFixture.reviewProjection.get.findSource? ref (.ordinary 5) "3[1]").isNone
 
-#guard renumberedWords.termEntries.length == 6
-#guard (Terminology.lookup renumberedWords.termEntries "社会主义法制").map
+#guard renumberedWords.termEntries.get.length == 6
+#guard (Terminology.lookup renumberedWords.termEntries.get "社会主义法制").map
   (fun (entry, _) => entry.recordedWindows.length) == [6]
 
 private def transition := Article.compareFragmentAcross? renumberedFixture
@@ -193,7 +193,7 @@ private def moving : ClauseAddress := (5, `renumberedWords)
 private def moved : ClauseAddress := (6, `renumberedWords)
 private def checkLinks (ps : List ArticleProjection) :=
   ClauseLineage.complete ps ⟨"cn_01_001", "1982-12-04"⟩ ⟨"cn_01_001", "2018-03-11"⟩
-private def oneMove := checkLinks [renumberedFixture.reviewProjection]
+private def oneMove := checkLinks [renumberedFixture.reviewProjection.get]
 #guard oneMove [.retained moving moved]
 #guard !oneMove []
 #guard !oneMove [.retained moved moving]
@@ -201,11 +201,11 @@ private def oneMove := checkLinks [renumberedFixture.reviewProjection]
 
 -- A second clause exists on just one side of each synthetic event.
 private def extra (edition : String) : ArticleProjection :=
-  ⟨relocationIndexFixture.reviewProjection.sentences.filter
+  ⟨relocationIndexFixture.reviewProjection.get.sentences.filter
     (·.source.provision.edition == edition)⟩
 private def extraKey : ClauseAddress := (5, `sameWords)
-private def division := checkLinks [renumberedFixture.reviewProjection, extra "2018-03-11"]
-private def merger := checkLinks [renumberedFixture.reviewProjection, extra "1982-12-04"]
+private def division := checkLinks [renumberedFixture.reviewProjection.get, extra "2018-03-11"]
+private def merger := checkLinks [renumberedFixture.reviewProjection.get, extra "1982-12-04"]
 #guard division [.split moving moved extraKey]
 #guard merger [.merged moving extraKey moved]
 #guard !division [.retained moving moved]
@@ -213,19 +213,19 @@ private def merger := checkLinks [renumberedFixture.reviewProjection, extra "198
 #guard !division [.split moving moved moved]
 #guard !merger [.merged moving moving moved]
 
-#guard !ClauseLineage.complete [renumberedFixture.reviewProjection]
+#guard !ClauseLineage.complete [renumberedFixture.reviewProjection.get]
   ⟨"cn_01_001", "missing"⟩ ⟨"cn_01_001", "2018-03-11"⟩ [.inserted moved]
-#guard !checkLinks [renumberedFixture.reviewProjection, renumberedFixture.reviewProjection]
+#guard !checkLinks [renumberedFixture.reviewProjection.get, renumberedFixture.reviewProjection.get]
   [.retained moving moved]
 #guard !oneMove [.retained moving moved, .removed moving]
 
 -- Synthetic geometry, not a statement about any constitutional amendment.
 private def earlierSide : LineageSide :=
   ⟨⟨"cn_01_001", "1982-12-04"⟩, some [editionFamily.source .enacted1982 5 "1" oldClause],
-    [renumberedFixture.reviewProjection]⟩
+    [renumberedFixture.reviewProjection.get]⟩
 private def laterSide : LineageSide :=
   ⟨⟨"cn_01_001", "2018-03-11"⟩, some [editionFamily.source .amended2018 6 "3" oldClause],
-    [renumberedFixture.reviewProjection]⟩
+    [renumberedFixture.reviewProjection.get]⟩
 private def oldNode (path : ChildPath := []) : LineageNode := ⟨5, `renumberedWords, path⟩
 private def newNode (path : ChildPath := []) : LineageNode := ⟨6, `renumberedWords, path⟩
 
@@ -252,7 +252,7 @@ formalized_article secondOrigin retained_from .enacted1982 through .amended1993 
 
 private def twoOld : LineageSide :=
   { earlierSide with
-    projections := earlierSide.projections ++ [secondOrigin.reviewProjection]
+    projections := earlierSide.projections ++ [secondOrigin.reviewProjection.get]
     archive := some [editionFamily.source .enacted1982 5 "1" oldClause,
       editionFamily.source .enacted1982 7 "1" "甲。"] }
 private def twoNew : LineageSide :=
@@ -300,7 +300,7 @@ formalized_article successorFixture retained_from .amended1999 through .amended2
 #guard (secondOrigin .amended1993).length == 1 && (secondOrigin .amended1999).isEmpty
 #guard (successorFixture .amended1993).isEmpty && (successorFixture .amended1999).length == 1
 #guard (successorFixture .amended2004).length == 1 && (successorFixture .amended2018).isEmpty
-private def intervalTrees := [secondOrigin.reviewProjection, successorFixture.reviewProjection]
+private def intervalTrees := [secondOrigin.reviewProjection.get, successorFixture.reviewProjection.get]
 private def lastOld : LineageSide :=
   ⟨⟨"cn_01_001", "1993-03-29"⟩, some [editionFamily.source .amended1993 7 "1" "甲。"], intervalTrees⟩
 private def firstNew : LineageSide :=
@@ -309,7 +309,7 @@ private def boundary : LineagePlan :=
   ⟨lastOld, firstNew, [.retained ⟨7, `secondSentence, []⟩ ⟨8, `successorSentence, []⟩]⟩
 #guard boundary.complete
 #guard !{ boundary with changes := [] }.complete
-#guard !{ boundary with next := { firstNew with projections := [secondOrigin.reviewProjection] } }.complete
+#guard !{ boundary with next := { firstNew with projections := [secondOrigin.reviewProjection.get] } }.complete
 
 -- Same words, slot and phrase boundaries, but a changed dependency.
 private def reattach (projection : ArticleProjection) : ArticleProjection :=
@@ -318,10 +318,10 @@ private def reattach (projection : ArticleProjection) : ArticleProjection :=
     { row with tree := RoseTree.map (fun label => match label with
         | .terminal cat "尊严" => .terminal { cat with dependency := some .conj } "尊严"
         | other => other) row.tree }⟩
-private def revisedProjection := reattach renumberedFixture.reviewProjection
+private def revisedProjection := reattach renumberedFixture.reviewProjection.get
 #guard !checkLinks [revisedProjection] [.retained moving moved]
 #guard checkLinks [revisedProjection] [.revised moving moved]
-#guard !checkLinks [reattach relocationIndexFixture.reviewProjection] []
+#guard !checkLinks [reattach relocationIndexFixture.reviewProjection.get] []
 private def revisedTarget : LineageSide := { laterSide with projections := [revisedProjection] }
 #guard !{ changeNumber with next := revisedTarget }.complete
 #guard { changeNumber with
@@ -425,14 +425,14 @@ open CnLaw CnLaw.Syntax CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.EthnicRelations
 
 #guard (editionFamily.reference? .amended2018).any fun edition =>
-  (article4.reviewProjection.findSentenceSource? edition (.ordinary 4) "1[2]").any fun row =>
+  (article4.reviewProjection.get.findSentenceSource? edition (.ordinary 4) "1[2]").any fun row =>
     row.provision.paragraph == "1" &&
     row.quotation.startsWith "国家保障各少数民族的合法的权利和利益" &&
-    (article4.reviewProjection.findSentenceSource? edition (.ordinary 4) "1.2").isNone
+    (article4.reviewProjection.get.findSentenceSource? edition (.ordinary 4) "1.2").isNone
 
 -- Distinct sentences cannot claim the same numbered source address.
 #guard
-  let firstParagraph := article4.reviewProjection.sentences.filter fun row =>
+  let firstParagraph := article4.reviewProjection.get.sentences.filter fun row =>
     row.source.provision.edition == "2018-03-11" && row.source.provision.paragraph == "1"
   match firstParagraph with
   | first :: second :: _ =>

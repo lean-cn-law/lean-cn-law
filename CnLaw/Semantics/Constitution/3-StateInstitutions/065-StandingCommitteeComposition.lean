@@ -208,7 +208,7 @@ open CnLaw.Semantics.Constitution.StandingCommitteeComposition
 
 private def editions65 : List Edition :=
   [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018]
-private def rows65 := article65.reviewProjection.sentences
+private def rows65 := article65.reviewProjection.get.sentences
 #guard rows65.length == 24
 #guard (rows65.map (·.source.provision.edition)).eraseDups.length == 6
 #guard rows65.all fun row =>

@@ -81,7 +81,7 @@ private def compareAt (edition : CnLaw.Semantics.Constitution.Edition) (organ : 
   (measureCase edition organ area district years).evaluate query
 
 #guard
-  let rows := article106.reviewProjection.sentences
+  let rows := article106.reviewProjection.get.sentences
   rows.length == 6 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
     i_228.rules.map (·.kind) == [.other] &&
     rows.all fun r => String.join r.tree.tokens == String.join (i_228.rules.map (·.quote))

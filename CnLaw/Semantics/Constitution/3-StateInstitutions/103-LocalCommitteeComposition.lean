@@ -180,7 +180,7 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLawNational.N.Constitution.S001
 
 #guard
-  let rows := article103.reviewProjection.sentences
+  let rows := article103.reviewProjection.get.sentences
   rows.length == 18 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
     i_222.rules.map (·.kind) == [.other] && i_223.rules.map (·.kind) == [.power] &&
     i_224.rules.map (·.kind) == [.prohibition] &&

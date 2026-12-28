@@ -277,7 +277,7 @@ import CnLawNational.N.Constitution.S001.Part001
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution.MaterialAssistance
 
-private def sentences := article45.reviewProjection.sentences
+private def sentences := article45.reviewProjection.get.sentences
 private def national := CnLawNational.N.Constitution.S001.i_105.rules ++
   CnLawNational.N.Constitution.S001.i_106.rules ++ CnLawNational.N.Constitution.S001.i_107.rules
 private def right := materialAssistance.model.expected.rightToAssistance
@@ -467,9 +467,9 @@ private def supports (scope : FactStatus) (eligible : CnLaw.Objects.ObjectId →
   (.established, (fun _ => .undetermined), .established) == .undetermined
 #guard arrangements.activeStatus (.established, one disabilitySupport.beneficiary, .established) == .negated
 
-#guard materialAssistance.termEntries.any (fun r => r.spelling == "物质帮助" && r.declaresTerm)
-#guard developAssistanceSystems.termEntries.any (fun r => r.spelling == "社会保险" && r.declaresTerm)
-#guard developAssistanceSystems.termEntries.any (fun r => r.spelling == "社会救济" && r.declaresTerm)
+#guard materialAssistance.termEntries.get.any (fun r => r.spelling == "物质帮助" && r.declaresTerm)
+#guard developAssistanceSystems.termEntries.get.any (fun r => r.spelling == "社会保险" && r.declaresTerm)
+#guard developAssistanceSystems.termEntries.get.any (fun r => r.spelling == "社会救济" && r.declaresTerm)
 #print axioms materialAssistance.rightToAssistance
 
 #guard (sentences.filter (·.source.provision.paragraph == "1")).length == 12
@@ -500,9 +500,9 @@ open LaborAndEmployment RetirementAndSupport HealthAndSports
   | "3" => groups.contains ["盲、聋、哑和其他有残疾的公民的", "劳动、生活和教育"] &&
       groups.contains ["其他", "有", "残疾"]
   | _ => false
-#guard developAssistanceSystems.termEntries.any fun t =>
+#guard developAssistanceSystems.termEntries.get.any fun t =>
   !t.declaresTerm && t.term == promotePublicHealth.healthServicesTerm && t.spelling == "医疗卫生事业"
-#guard [materialAssistance.termEntries, disabilitySupport.termEntries].all fun terms =>
+#guard [materialAssistance.termEntries.get, disabilitySupport.termEntries.get].all fun terms =>
   terms.any fun t => !t.declaresTerm && t.term == laborRights.laborTerm && t.spelling == "劳动"
 
 private def case45 : ObjectId := ⟨"case"⟩
@@ -520,16 +520,16 @@ private def eligibility45 (e who : ObjectId) (age sick unable : FactStatus) : So
       if source.role == .nsubj && source.binding.value == citizen && who == citizen45 &&
         nominal.head == citizen && nominal.qualifiers == [materialAssistance.country]
       then .established
-      else if source.role == .advmod && source.binding.value == illness && e == case45 && who == citizen45 then sick
+      else if source.role == .obl && source.binding.value == illness && e == case45 && who == citizen45 then sick
       else .undetermined
     | .predicate pred =>
-      if source.role != .advmod || e != case45 || who != citizen45 then .undetermined
+      if source.role != .obl || e != case45 || who != citizen45 then .undetermined
       else if pred.predicate == some oldAge then age
       else if pred.predicate == some lost && pred.qualifiedObject?.any (fun nominal =>
         nominal.head == capableLabor.capacity && nominal.qualifiers == [laborRights.labor]) then unable
       else .undetermined
     | .atomic =>
-      if source.role == .advmod && e == case45 && who == citizen45 && source.binding.value == illness then sick
+      if source.role == .obl && e == case45 && who == citizen45 && source.binding.value == illness then sick
       else .undetermined⟩
 private def receipts45 (e who : ObjectId) (content : SourcePredicateFrame)
     (member : SourceBinding (Option ObjectId)) : FactStatus :=

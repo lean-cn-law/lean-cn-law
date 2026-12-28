@@ -827,6 +827,7 @@ def _discover_verified_corpora(
     except ImportError:
         nvr = None
 
+    read_registered_source = nvr.complete_source_reader(root) if nvr is not None and hasattr(nvr, "complete_source_reader") else None
     reg_sources = _load_registration_sources(root)
     for src in reg_sources:
         lid = src.get("law")
@@ -853,7 +854,9 @@ def _discover_verified_corpora(
                 source_locator = f"{ct['manifest']}:{ct['file']}"
                 parsed: list[parsers.Article] | None = None
                 chapters: list[dict[str, Any]] = []
-                if nvr is not None and hasattr(nvr, "complete_source_articles"):
+                if read_registered_source is not None:
+                    parsed = read_registered_source(src)
+                elif nvr is not None and hasattr(nvr, "complete_source_articles"):
                     sig = inspect.signature(nvr.complete_source_articles)
                     if "root" in sig.parameters:
                         parsed = nvr.complete_source_articles(src, root=root)
@@ -861,10 +864,10 @@ def _discover_verified_corpora(
                         parsed = nvr.complete_source_articles(src, root)
                     elif root.resolve() == ROOT.resolve():
                         parsed = nvr.complete_source_articles(src)
-                    if parsed is not None:
-                        target_cand = ((root / ct["manifest"]).resolve().parent / ct["file"]).resolve()
-                        if target_cand.is_file():
-                            chapters = _extract_chapters_from_markdown(parsed, target_cand.read_text(encoding="utf-8"))
+                if parsed is not None:
+                    target_cand = ((root / ct["manifest"]).resolve().parent / ct["file"]).resolve()
+                    if target_cand.is_file():
+                        chapters = _extract_chapters_from_markdown(parsed, target_cand.read_text(encoding="utf-8"))
                 if parsed is None:
                     parsed, _, chapters = _verify_and_load_consolidated_file(
                         root, ct["manifest"], ct["file"], lid, src.get("edition")
@@ -1664,7 +1667,7 @@ def scan_summary(*, root: Path = ROOT) -> dict[str, Any]:
         if type(row.get("article")) is not int or row["article"] <= 0:
             continue
         akey = _article_key_from_parts(row["article"], int(row.get("suffix", 0)))
-        if akey not in (live_keys_by_law.get(law, set()) - {"body"}):
+        if akey == "body" or akey not in live_keys_by_law.get(law, ()):
             continue
         if st_name == "complete":
             complete_numbered.add((law, akey))
@@ -1878,7 +1881,7 @@ def rank_high_yield(
         if type(row.get("article")) is not int or row["article"] <= 0:
             continue
         akey = _article_key_from_parts(row["article"], int(row.get("suffix", 0)))
-        if akey not in (live_keys_by_law.get(law, set()) - {"body"}):
+        if akey == "body" or akey not in live_keys_by_law.get(law, ()):
             continue
         if row.get("status") == "complete":
             complete_by_law[law].add(akey)
@@ -2474,7 +2477,7 @@ def list_unregistered_ready(
 
     cov_articles_by_law: Counter[str] = Counter()
     for (lid, akey) in art_to_cov_mods:
-        if lid in by_law_meta and akey in (live_keys_by_law.get(lid, set()) - {"body"}):
+        if lid in by_law_meta and akey != "body" and akey in live_keys_by_law.get(lid, ()):
             cov_articles_by_law[lid] += 1
 
     rows: list[dict[str, Any]] = []
@@ -2594,7 +2597,7 @@ def list_deepen_registered(
 
     cov_articles_by_law: Counter[str] = Counter()
     for (lid, akey) in art_to_cov_mods:
-        if lid in by_law_meta and akey in (live_keys_by_law.get(lid, set()) - {"body"}):
+        if lid in by_law_meta and akey != "body" and akey in live_keys_by_law.get(lid, ()):
             cov_articles_by_law[lid] += 1
 
     rows: list[dict[str, Any]] = []

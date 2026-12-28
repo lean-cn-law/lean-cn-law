@@ -323,7 +323,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivatePropert
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.LegalModel CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.PrivateProperty
 
-private def sentences := article13.reviewProjection.sentences
+private def sentences := article13.reviewProjection.get.sentences
 #guard
   [("2004-03-14", "1"), ("2018-03-11", "1")].all fun (edition, paragraph) =>
     let citing := { privatePropertyRight.model.reading.source with provision.edition := edition }
@@ -411,7 +411,7 @@ private def prerequisiteQuery (scope : FactStatus) (facts : FactStatus × FactSt
     (changed.predicateFrameFor? ``acquirePrivateProperty.exercise).any (fun frame =>
       ({query with originCertificate := none, tree := changed, value := frame}.evaluate facts).toOption.isNone)
 
-#guard protectListedOwnership.termEntries.any (fun e =>
+#guard protectListedOwnership.termEntries.get.any (fun e =>
   e.declaresTerm && e.spelling == "公民" && e.source.provision.edition == "1982-12-04")
 
 #guard protectInheritance.historicalInheritance == protectInheritance.currentInheritance
@@ -535,7 +535,7 @@ private def childrenHave (row : SentenceProjection) (whole : String) (parts : Li
     ["为了公共利益的需要，可以依照法律规定对公民的私有财产实行征收或者征用", "并", "给予补偿"] &&
   childrenHave row "实行征收或者征用" ["实行", "征收或者征用"]
 
-#guard privatePropertyRight.termEntries.any (fun e =>
+#guard privatePropertyRight.termEntries.get.any (fun e =>
   !e.declaresTerm && e.spelling == "公民" &&
   e.recordedWindows.any (fun w => w.1 == "2018-03-11"))
 

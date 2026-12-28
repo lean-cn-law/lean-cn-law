@@ -181,7 +181,7 @@ open CnLaw.Semantics.Constitution.SpecialCommittees
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
-private def rows := article70.reviewProjection.sentences
+private def rows := article70.reviewProjection.get.sentences
 private def reference := CnLawNational.N.Constitution.S001.i_152.rules ++ CnLawNational.N.Constitution.S001.i_153.rules
 #guard rows.length == 18 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
 #guard reference.map (·.kind) == [.power,.procedure,.duty]

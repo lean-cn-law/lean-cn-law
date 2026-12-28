@@ -63,7 +63,7 @@ private def repeatedProjection : ArticleProjection :=
 
 -- The real author entry projects all six editions without another authored tree.
 private def article1Rows :=
-  CnLaw.Semantics.Constitution.GeneralPrinciple.article1.reviewProjection.sentences
+  CnLaw.Semantics.Constitution.GeneralPrinciple.article1.reviewProjection.get.sentences
 
 #guard article1Rows.length == 19
 #guard article1Rows.all fun row =>

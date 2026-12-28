@@ -49,6 +49,7 @@ inductive SourceAtomicMeaning where
   | quantifier (value : ScopeQuantifier)
   | quantity (value : CnLaw.Semantics.ComparisonConditions.QuantityCriterion)
   | quantityMagnitude (value : Nat)
+  | indefiniteCardinality (value : CnLaw.Semantics.ComparisonConditions.IndefiniteCardinality)
   | quantityUnit (value : CnLaw.Semantics.ComparisonConditions.Unit)
   | relationalEffect (kind : CnLaw.NKind) (distribution : Option ScopeQuantifier)
   | modality (value : CnLaw.NKind)
@@ -310,6 +311,9 @@ instance : SourceAtomicValue CnLaw.Semantics.ComparisonConditions.QuantityCriter
 
 instance : SourceAtomicValue Nat where
   meaning := .quantityMagnitude
+
+instance : SourceAtomicValue CnLaw.Semantics.ComparisonConditions.IndefiniteCardinality where
+  meaning := .indefiniteCardinality
 
 instance : SourceAtomicValue CnLaw.Semantics.ComparisonConditions.Unit where
   meaning := .quantityUnit
@@ -596,17 +600,28 @@ abbrev CandidateSpan := Nat × Nat
 private def spanOverlap (a b : CandidateSpan) : Bool :=
   a.1 < b.2 && b.1 < a.2
 
+abbrev SourceOccurrence (Component : Type u) :=
+  GornAddress × CandidateSpan ×
+    PhraseStructure.Tree.Label (ClauseCategory Component) (SourceComponent Component)
+
 /-- Pair native occurrence addresses with the half-open interval in the
 printed token sequence. Structural leaves such as traces consume no tokens. -/
 def sourceOccurrences (node : ClauseTree Component) :
-    List (GornAddress × CandidateSpan ×
-      PhraseStructure.Tree.Label (ClauseCategory Component) (SourceComponent Component)) :=
+    List (SourceOccurrence Component) :=
   let walk := node.fold fun label children => fun (path : GornAddress) (start : Nat) =>
     let (finish, entries) := children.zipIdx.foldl (fun (cursor, entries) (child, i) =>
       let (next, found) := child (path * ⟨[i]⟩) cursor
       (next, entries ++ found)) (start + (if label.terminal?.isSome then 1 else 0), [])
     (finish, (path, (start, finish), label) :: entries)
   (walk ⟨[]⟩ 0).2
+
+/-- Resolve one actual source endpoint. Every source-reference consumer
+uses the same occurrence identity, not a spelling or positional guess. -/
+def resolveSourceEndpoint? (occurrences : List (SourceOccurrence Component))
+    (ref : Lean.Name) : Option (GornAddress × CandidateSpan) :=
+  match occurrences.filter (fun (_, _, label) => hasSyntaxReference label ref) with
+  | [(path, span, _)] => some (path, span)
+  | _ => none
 
 /-- The single source representation of a resolved binding. It is a
 computed view of the realized tree, never a second author-written
@@ -848,10 +863,7 @@ def ClauseTree.resolvedSyntaxAttachments? (tree : ClauseTree Component) :
   let .ok candidates := tree.checkedSyntaxCandidates | none
   if candidates.isEmpty then return []
   let occurrences := sourceOccurrences tree
-  let resolve (ref : Lean.Name) : Option (GornAddress × CandidateSpan) :=
-    match occurrences.filter (fun (_, _, label) => hasSyntaxReference label ref) with
-    | [(path, span, _)] => some (path, span)
-    | _ => none
+  let resolve := resolveSourceEndpoint? occurrences
   (occurrences.flatMap fun (path, span, label) =>
     (label.cat.note.toList.flatMap (·.syntaxCandidates)).map ((path, span), ·)).mapM fun (host, candidate) => do
       let key ← candidate.key

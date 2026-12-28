@@ -34,12 +34,28 @@ elab "terminology_authority_citations" : term => do
   let citations ← declaredAuthorityCitations
   elabTerm (← `(([$citations,*] : List (Lean.Name × InterpretiveAuthority.AuthoritativeTermCitation)))) none
 
+/-- Explicitly force a generated archival projection only in its reader.
+Legacy tagged values may still have their original direct type; the
+consumer's expected type independently checks the result. -/
+def projectionValueExpr (name : Name) : MetaM Expr := do
+  let info ← getConstInfo name
+  let ref := mkConst name
+  if info.type.isAppOf ``Thunk then Meta.mkAppM ``Thunk.get #[ref]
+  else pure ref
+
+open Elab Term in
+def projectionValueTerm (name : Name) : TermElabM (TSyntax `term) := do
+  let info ← getConstInfo name
+  let ref := mkIdent name
+  if info.type.isAppOf ``Thunk then `(Thunk.get $ref)
+  else `($ref)
+
 open Elab Term in
 /-- Aggregate only when the catalogue is queried; contributing articles never import it. -/
 elab "terminology_index" : term => do
   let env ← getEnv
   let names := taggedDeclarations env Terminology.indexTag
-  let refs := names.toArray.map mkIdent
+  let refs ← names.toArray.mapM projectionValueTerm
   let citations ← declaredAuthorityCitations
   elabTerm (← `(Terminology.attachAuthoritativeTermCitations (List.flatten [$refs,*]) [$citations,*]))
     (some (mkApp (mkConst ``List [.zero]) (mkConst ``Terminology.Entry)))
@@ -589,7 +605,7 @@ the articles that define their terminology. -/
 elab "article_review_projections" : term => do
   let env ← getEnv
   let names := taggedDeclarations env articleProjectionTag
-  let refs := names.toArray.map mkIdent
+  let refs ← names.toArray.mapM projectionValueTerm
   elabTerm (← `([$refs,*])) (some (mkApp (mkConst ``List [.zero]) (mkConst ``ArticleProjection)))
 
 open Elab Term in
@@ -597,7 +613,7 @@ open Elab Term in
 elab "article_projected_model_checks" : term => do
   let env ← getEnv
   let names := taggedDeclarations env articleModelCoverageTag
-  let refs := names.toArray.map mkIdent
+  let refs ← names.toArray.mapM projectionValueTerm
   elabTerm (← `([$refs,*])) (some (mkApp (mkConst ``List [.zero])
     (mkApp (mkConst ``List [.zero]) (mkConst ``String))))
 

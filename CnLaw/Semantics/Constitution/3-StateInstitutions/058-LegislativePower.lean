@@ -48,7 +48,7 @@ open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution CnLaw.Semantics.OrganizationAuthority
 open CnLaw.Semantics.Constitution.LegislativePower
 
-private def rows58 := article58.reviewProjection.sentences
+private def rows58 := article58.reviewProjection.get.sentences
 private def norms58 := CnLawNational.N.Constitution.S001.i_126.rules
 #guard rows58.length == 6 && (rows58.map (·.source.provision.edition)).eraseDups.length == 6
 #guard rows58.all fun row =>

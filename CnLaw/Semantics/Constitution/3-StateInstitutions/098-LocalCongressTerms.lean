@@ -190,7 +190,7 @@ open CnLawNational.N.Constitution.S001
 open CnLaw.Semantics.Constitution.LocalInstitutions
 
 #guard
-  let rows := article98.reviewProjection.sentences
+  let rows := article98.reviewProjection.get.sentences
   rows.length == 10 && (rows.filter (fun r => r.source.provision.edition == "2018-03-11")).map
     (fun r => String.join r.tree.tokens) == i_212.rules.map (·.quote)
 #guard

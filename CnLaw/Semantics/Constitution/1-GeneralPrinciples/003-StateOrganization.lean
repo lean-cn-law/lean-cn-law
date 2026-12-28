@@ -346,7 +346,7 @@ private def fourthQuotation :=
 private def editions :=
   ["1982-12-04", "1988-04-12", "1993-03-29", "1999-03-15", "2004-03-14", "2018-03-11"]
 
-private def rows := article3.reviewProjection.sentences
+private def rows := article3.reviewProjection.get.sentences
 
 private def quotationsFor (edition : String) : List String :=
   [firstQuotation, secondQuotation,
@@ -661,7 +661,7 @@ private def narrowOrganScope (tree : OrganTree) : Option OrganTree := do
 #guard fourthRows.all fun row => siblings row "中央和地方的" "国家机构"
 #guard centralLocalDivision.leadingTier == centralLocalDivision.centralTier
 #guard centralLocalDivision.localActor == centralLocalDivision.localTier
-#guard article3.reviewProjection.sentences.filter (fun row => row.source.quotation == secondQuotation)
+#guard article3.reviewProjection.get.sentences.filter (fun row => row.source.quotation == secondQuotation)
     |>.all (fun row =>
       siblings row "地方各级" "人民代表大会" && siblings row "各" "级")
 #guard expectedRepresentatives ==
@@ -752,12 +752,12 @@ private def actualRepresentatives (frames : List SourcePredicateFrame) : Bool :=
 private def declared (entries : List CnLaw.Syntax.Terminology.Entry) :=
   entries.filter (·.declaresTerm)
 
-#guard (declared democraticCentralism.termEntries).map (·.spelling) ==
+#guard (declared democraticCentralism.termEntries.get).map (·.spelling) ==
   ["国家机构", "民主集中制"]
 #guard organEditions.all fun e =>
   (declared (representativeOrigin.termOccurrencesAt e)).map (·.spelling) == ["民主选举"]
 -- Contextual facets keep their typed models without widening the public vocabulary.
-#guard (declared centralLocalDivision.termEntries).isEmpty
+#guard (declared centralLocalDivision.termEntries.get).isEmpty
 #guard centralLocalDivision.localInitiative != centralLocalDivision.localEnthusiasm
 
 
@@ -996,7 +996,7 @@ private def evidenceState {α β : Type} [DecidableEq β] {model : LegalModel α
 
 -- Earlier editions have a model, but no independent historical snapshot here.
 -- Never treat the current edition's records as proof for a previous version.
-private def organizationRows := Semantics.Constitution.GeneralPrinciple.article3.reviewProjection.sentences
+private def organizationRows := Semantics.Constitution.GeneralPrinciple.article3.reviewProjection.get.sentences
 private def checksRow (row : SentenceProjection) : Bool :=
   let name := (``CnLaw.Semantics.Constitution.GeneralPrinciple.article3.reviewProjection).getPrefix.getPrefix ++ row.legacyDeclarationKey
   let wrong := { row with key := `wrongEvidence }

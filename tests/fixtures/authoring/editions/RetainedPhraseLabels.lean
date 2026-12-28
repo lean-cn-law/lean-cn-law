@@ -27,7 +27,7 @@ formalized_article labels retained_from .enacted2000 where
 #guard [Edition.enacted2000, .amended2004, .amended2018].all fun edition =>
   (sharedClause.termOccurrencesAt edition).any (fun term =>
     term.term == termOrigin.sharedTerm && term.spelling == "乙" && !term.declaresTerm) &&
-  fixedUse.termEntries.any (fun term =>
+  fixedUse.termEntries.get.any (fun term =>
     term.term == termOrigin.sharedTerm && term.spelling == "乙" && !term.declaresTerm)
 
 private def textOf (tree : ClauseTree ReviewTypeBinding) : String :=

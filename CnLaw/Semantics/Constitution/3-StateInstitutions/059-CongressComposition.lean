@@ -171,7 +171,7 @@ open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.LegalModel
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.CongressComposition
 open CnLaw.Semantics.Constitution.GeneralPrinciple (divisionOutline establishSpecialRegion)
-private def sentences := article59.reviewProjection.sentences
+private def sentences := article59.reviewProjection.get.sentences
 #guard sentences.length == 24
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 open CnLaw.Semantics.OrganizationAuthority

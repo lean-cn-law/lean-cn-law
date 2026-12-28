@@ -65,12 +65,12 @@ open CnLaw.Semantics.Constitution.CongressStatus
 #guard npcscOrgId.key == "cn-npcsc"
 #guard standing.committee == .object npcscOrgId
 #guard npcscNames.decode "全国人民代表大会常务委员会" == some npcscOrgId &&
-  standing.termEntries.any (fun entry =>
+  standing.termEntries.get.any (fun entry =>
     entry.declaresTerm && entry.term == standing.npcscTerm &&
       entry.spelling == "全国人民代表大会常务委员会")
 example : standing.npcscTerm.exportedModel.value = standing.committee := rfl
 
-private def rows57 := article57.reviewProjection.sentences
+private def rows57 := article57.reviewProjection.get.sentences
 #guard rows57.length == 12
 #guard (rows57.map (·.source.provision.edition)).eraseDups.length == 6
 #guard rows57.all fun row =>

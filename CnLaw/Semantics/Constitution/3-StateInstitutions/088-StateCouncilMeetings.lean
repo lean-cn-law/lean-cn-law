@@ -23,126 +23,103 @@ formalized_article article88
   source 88
   where
   | S leadership source "1"  -- AI 层级原文：句子｜总理领导国务院的工作。
-    | NOUN "总理" =>
+    | NOUN "总理" .nsubj =>
         model premier := councilResponsibility.head =>
           { explanation := "与国务院组成中的对应职务一致。" }
-    | VERB  -- AI 层级原文：动词短语｜领导国务院的工作
+    | VERB model powerKind : NKind := .power  -- AI 层级原文：动词短语｜领导国务院的工作
       | VERB "领导" =>
           model lead : ObjectId := ⟨"cn.constitution.art88.lead"⟩ =>
             { explanation := "由总理领导国务院工作。" }
-      | NOUN  -- AI 层级原文：名词短语｜国务院的工作
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国务院的
+      | NOUN .obj  -- AI 层级原文：名词短语｜国务院的工作
+        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜国务院的
           | PROPN "国务院" =>
               use_term identity.cabinetTerm as cabinet =>
                 { explanation := "指第八十五条规定的国务院。" }
-          | PART "的", { explanation := "工作属于国务院。", value := .term leadership.cabinet }
+          | PART "的", { explanation := "工作属于国务院。" }
         | NOUN "工作" =>
             model work : ObjectId := ⟨"cn.constitution.art88.work"⟩ =>
               { explanation := "总理领导国务院的工作。" }
-      , { formalization := fun node =>
-          model rule : ((ClauseKey `office) × ObjectId × ObjectId × ObjectId) :=
-            (leadership.premier, leadership.lead, leadership.cabinet, leadership.work) => node }
     | PUNCT "。"
   | S assistance source "1"  -- AI 层级原文：句子｜副总理、国务委员协助总理工作。
-    | NOUN as assistants  -- AI 层级原文：名词短语｜副总理、国务委员
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜副总理、国务委员
       | NOUN "副总理" =>
-          model vice : (ClauseKey `office) := composition.viceSeat.1 =>
+          model vice : ObjectId := composition.viceSeat =>
             { explanation := "与国务院组成中的对应职务一致。" }
-      | PUNCT "、", { explanation := "连接同一谓语支配的职务。", value := .term assistants }
+      | PUNCT "、", { explanation := "连接同一谓语支配的职务。" }
       | NOUN "国务委员" .conj =>
-          model councillor : (ClauseKey `office) := composition.councillorSeat.1 =>
+          model councillor : ObjectId := composition.councillorSeat =>
             { explanation := "与国务院组成中的对应职务一致。" }
-    | VERB  -- AI 层级原文：动词短语｜协助总理工作
+    | VERB model dutyKind : NKind := .duty  -- AI 层级原文：动词短语｜协助总理工作
       | VERB "协助" =>
           model assist : ObjectId := ⟨"cn.constitution.art88.assist"⟩ =>
             { explanation := "所列职务协助总理。" }
-      | VERB  -- AI 层级原文：动词短语｜总理工作
-        | NOUN "总理" =>
+      | S .ccomp  -- AI 层级原文：动词短语｜总理工作
+        | NOUN "总理" .nsubj =>
             model recipient := leadership.premier =>
               { explanation := "与国务院组成中的对应职务一致。" }
         | VERB "工作" => model work := leadership.work => { explanation := "协助总理的工作。" }
-      , { formalization := fun node =>
-          model rule : (List (ClauseKey `office) × ObjectId × (ClauseKey `office) × ObjectId) :=
-            (assistance.assistants, assistance.assist, assistance.recipient, assistance.work) =>
-          model appliesTo :=
-            (fun (actor recipient : (ClauseKey `office)) =>
-              assistance.assistants.contains actor && recipient == assistance.recipient) => node }
     | PUNCT "。"
   | S standingMeeting source "2"  -- AI 层级原文：句子｜总理、副总理、国务委员、秘书长组成国务院常务会议。
-    | NOUN as members  -- AI 层级原文：名词短语｜总理、副总理、国务委员、秘书长
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜总理、副总理、国务委员、秘书长
       | NOUN "总理" =>
           model premier := councilResponsibility.head =>
             { explanation := "与国务院组成中的对应职务一致。" }
-      | PUNCT "、", { explanation := "连接同一谓语支配的职务。", value := .term members }
+      | PUNCT "、", { explanation := "连接同一谓语支配的职务。" }
       | NOUN "副总理" .conj =>
-          model vice : (ClauseKey `office) := composition.viceSeat.1 =>
+          model vice : ObjectId := composition.viceSeat =>
             { explanation := "与国务院组成中的对应职务一致。" }
-      | PUNCT "、", { explanation := "连接同一谓语支配的职务。", value := .term members }
+      | PUNCT "、", { explanation := "连接同一谓语支配的职务。" }
       | NOUN "国务委员" .conj =>
-          model councillor : (ClauseKey `office) := composition.councillorSeat.1 =>
+          model councillor : ObjectId := composition.councillorSeat =>
             { explanation := "与国务院组成中的对应职务一致。" }
-      | PUNCT "、", { explanation := "连接同一谓语支配的职务。", value := .term members }
+      | PUNCT "、", { explanation := "连接同一谓语支配的职务。" }
       | NOUN "秘书长" .conj =>
-          model secretary : (ClauseKey `office) := composition.secretarySeat.1 =>
+          model secretary : ObjectId := composition.secretarySeat =>
             { explanation := "与国务院组成中的对应职务一致。" }
-    | VERB  -- AI 层级原文：动词短语｜组成国务院常务会议
+    | VERB model definitionKind : NKind := .definition  -- AI 层级原文：动词短语｜组成国务院常务会议
       | VERB "组成" => model compose := composition.compose => { explanation := "用于本条常务会议成员范围。" }
-      | NOUN  -- AI 层级原文：名词短语｜国务院常务会议
-        | PROPN "国务院" => use_term identity.cabinetTerm as cabinet => { explanation := "指第八十五条规定的国务院。" }
+      | NOUN .obj  -- AI 层级原文：名词短语｜国务院常务会议
+        | PROPN "国务院" .nmod => use_term identity.cabinetTerm as cabinet => { explanation := "指第八十五条规定的国务院。" }
         | NOUN "常务会议" export_term standingMeetingTerm =>
             model meeting : ObjectId := ⟨"cn.constitution.art88.standingMeeting"⟩ =>
               { explanation := "国务院常务会议类别。" }
-      , { formalization := fun node =>
-          model rule : (List (ClauseKey `office) × ObjectId × ObjectId × ObjectId) :=
-            (standingMeeting.members, standingMeeting.compose, standingMeeting.cabinet, standingMeeting.meeting) =>
-          model memberOf :=
-            (fun (organ : ObjectId) (office : (ClauseKey `office)) =>
-              organ == standingMeeting.cabinet && standingMeeting.members.contains office) => node }
     | PUNCT "。"
   | S proceedings source "3"  -- AI 层级原文：句子｜总理召集和主持国务院常务会议和国务院全体会议。
-    | NOUN "总理" =>
+    | NOUN "总理" .nsubj =>
         model premier := councilResponsibility.head =>
           { explanation := "与国务院组成中的对应职务一致。" }
-    | VERB  -- AI 层级原文：动词短语｜召集和主持国务院常务会议和国务院全体会议
-      | VERB as actions  -- AI 层级原文：动词短语｜召集和主持
+    | VERB model powerKind : NKind := .power  -- AI 层级原文：动词短语｜召集和主持国务院常务会议和国务院全体会议
+      | VERB  -- AI 层级原文：动词短语｜召集和主持
         | VERB "召集" =>
             model convene : ObjectId := ⟨"cn.constitution.art88.convene"⟩ =>
               { explanation := "总理召集两类会议。" }
-        | CCONJ "和", { explanation := "两种行动各自适用。", value := .term proceedings.actions }
-        | VERB "主持" =>
+        | CCONJ "和", { explanation := "两种行动各自适用。" }
+        | VERB "主持" .conj =>
             model chair : ObjectId := ⟨"cn.constitution.art88.chair"⟩ =>
               { explanation := "总理主持两类会议。" }
-      | NOUN as meetings  -- AI 层级原文：名词短语｜国务院常务会议和国务院全体会议
+      | NOUN .obj  -- AI 层级原文：名词短语｜国务院常务会议和国务院全体会议
         | NOUN  -- AI 层级原文：名词短语｜国务院常务会议
-          | PROPN "国务院" =>
+          | PROPN "国务院" .nmod =>
               use_term identity.cabinetTerm as standingCouncil =>
                 { explanation := "指第八十五条规定的国务院。" }
           | NOUN "常务会议" =>
               use_term standingMeeting.standingMeetingTerm as standing =>
                 { explanation := "指本条常务会议。" }
-        | CCONJ "和", { explanation := "两类会议都是召集及主持的对象。", value := .term proceedings.meetings }
+        | CCONJ "和", { explanation := "两类会议都是召集及主持的对象。" }
         | NOUN .conj  -- AI 层级原文：名词短语｜国务院全体会议
-          | PROPN "国务院" =>
+          | PROPN "国务院" .nmod =>
               use_term identity.cabinetTerm as plenaryCouncil =>
                 { explanation := "指第八十五条规定的国务院。" }
           | NOUN "全体会议" =>
               model plenary : ObjectId := ⟨"cn.constitution.art88.plenary"⟩ =>
                 { explanation := "国务院全体会议。" }
-      , { formalization := fun node =>
-          model rule :=
-            (proceedings.premier, proceedings.actions, proceedings.meetings) =>
-          model authorizes :=
-            (fun (organ : ObjectId) (office : (ClauseKey `office)) (act meeting : ObjectId) =>
-              match proceedings.rule with
-              | (premier, actions, meetings) =>
-                office == premier && actions.contains act &&
-                  meetings.contains (organ, meeting)) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.StateCouncilMeetings
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Kernel.Syntax.Query.Quantifiers
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«088-StateCouncilMeetings»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«068-StandingCommitteeLeadership»
 import CnLawNational.N.Constitution.S001.Part002
@@ -151,7 +128,7 @@ open CnLaw.Semantics.Constitution.StateCouncilMeetings
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
-private def rows := article88.reviewProjection.sentences
+private def rows := article88.reviewProjection.get.sentences
 private def reference := CnLawNational.N.Constitution.S001.i_188.rules ++ CnLawNational.N.Constitution.S001.i_189.rules ++ CnLawNational.N.Constitution.S001.i_190.rules
 #guard rows.length == 24 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
 #guard ((rows.filter (·.source.provision.edition == "2018-03-11")).map (·.source.quotation)) ==
@@ -163,12 +140,91 @@ open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.StateCouncilOrganization (composition)
 open CnLaw.Semantics.Constitution.StateCouncilTerm (limit)
 private def council : ObjectId := ⟨"cn-state-council"⟩
-#guard leadership.rule == (⟨⟨"cn.office.premier"⟩⟩, ⟨"cn.constitution.art88.lead"⟩, council, ⟨"cn.constitution.art88.work"⟩)
-#guard assistance.assistants == [⟨⟨"cn.office.vicePremier"⟩⟩, ⟨⟨"cn.office.stateCouncillor"⟩⟩]
-#guard assistance.appliesTo ⟨⟨"cn.office.vicePremier"⟩⟩ ⟨⟨"cn.office.premier"⟩⟩ && assistance.appliesTo ⟨⟨"cn.office.stateCouncillor"⟩⟩ ⟨⟨"cn.office.premier"⟩⟩
-#guard !assistance.appliesTo ⟨⟨"cn.office.vicePremier"⟩⟩ ⟨⟨"cn.office.stateCouncillor"⟩⟩ &&
-  !assistance.appliesTo ⟨⟨"cn.office.secretaryGeneral"⟩⟩ ⟨⟨"cn.office.premier"⟩⟩
-#guard standingMeeting.members == [⟨⟨"cn.office.premier"⟩⟩, ⟨⟨"cn.office.vicePremier"⟩⟩, ⟨⟨"cn.office.stateCouncillor"⟩⟩, ⟨⟨"cn.office.secretaryGeneral"⟩⟩]
+private def dates88 : List CnLaw.Semantics.Constitution.Edition :=
+  [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018]
+
+private def sourceFor88? (edition : CnLaw.Semantics.Constitution.Edition) (key : Lean.Name) :
+    Option NativeSentenceSource := do
+  let [source] := (article88.nativeSourcesAt edition).filter
+    (fun source => (source.tree.fieldOccurrence? key).isSome) | none
+  return source
+
+private def frameFor88? (edition : CnLaw.Semantics.Constitution.Edition) (key : Lean.Name) :
+    Option SourcePredicateFrame :=
+  (sourceFor88? edition key).bind (·.nativeFrameFor? key)
+
+private def leadershipGeometry88? (edition : CnLaw.Semantics.Constitution.Edition) :
+    Option (ObjectId × ObjectId × ObjectId × ObjectId) := do
+  let frame ← frameFor88? edition ``leadership.lead
+  guard ((frame.scopedModalities.map (·.value)).eraseDups == [.power])
+  let premier ← frame.subjectBinding?.bind (·.value)
+  let action ← frame.predicate
+  let argument ← frame.argumentAt? .obj
+  let [work] := argument.nominalStructure | none
+  let target ← work.headBinding.bind (·.value)
+  let cabinet ← (work.ownerAlong? [.nmod]).bind (·.value)
+  return (premier,action,cabinet,target)
+
+private def assistanceGeometry88? (edition : CnLaw.Semantics.Constitution.Edition) :
+    Option (List ObjectId × ObjectId × ObjectId × ObjectId) := do
+  let some (source : NativeSentenceSource) := sourceFor88? edition ``assistance.assist | none
+  let frame ← source.nativeFrameFor? ``assistance.assist
+  guard ((frame.scopedModalities.map (·.value)).eraseDups == [.duty])
+  let assistants ← frame.membersAt? .nsubj
+  let action ← frame.predicate
+  let content ← (frame.clauseAt? .ccomp).bind source.tree.predicateFrameAt?
+  let recipient ← content.subjectBinding?.bind (·.value)
+  let work ← content.predicate
+  return (assistants,action,recipient,work)
+
+private def appliesTo88 (actor recipient : ObjectId) : Bool :=
+  (assistanceGeometry88? .amended2018).any (fun (actors,_,target,_) =>
+    actors.contains actor && recipient == target)
+
+private def standingGeometry88? (edition : CnLaw.Semantics.Constitution.Edition) :
+    Option (List ObjectId × ObjectId × ObjectId × ObjectId) := do
+  let frame ← frameFor88? edition ``standingMeeting.compose
+  guard ((frame.scopedModalities.map (·.value)).eraseDups == [.definition])
+  let members ← frame.membersAt? .nsubj
+  let action ← frame.predicate
+  let argument ← frame.argumentAt? .obj
+  let [meeting] := argument.nominalStructure | none
+  let target ← meeting.headBinding.bind (·.value)
+  let cabinet ← (meeting.ownerAlong? [.nmod]).bind (·.value)
+  return (members,action,cabinet,target)
+
+private def memberOf88 (organ office : ObjectId) : Bool :=
+  (standingGeometry88? .amended2018).any (fun (members,_,cabinet,_) =>
+    cabinet == organ && members.contains office)
+
+private def authorization88 (edition : CnLaw.Semantics.Constitution.Edition)
+    (organ office action meeting : ObjectId) : Bool := Id.run do
+  let some source := sourceFor88? edition ``proceedings.convene | return false
+  let some frames := source.predicateFrames? | return false
+  let [frame] := frames.filter (·.predicate == some action) | return false
+  unless (frame.scopedModalities.map (·.value)).eraseDups == [.power] &&
+      frame.membersAt? .nsubj == some [office] do return false
+  let some target := frame.argumentAt? .obj | return false
+  return target.nominalStructure.any (fun member =>
+    member.headBinding.any (·.value == some meeting) &&
+      (member.ownerAlong? [.nmod]).any (·.value == some organ))
+
+#guard dates88.all fun edition =>
+  leadershipGeometry88? edition ==
+    some (⟨"cn.office.premier"⟩, ⟨"cn.constitution.art88.lead"⟩, council, ⟨"cn.constitution.art88.work"⟩)
+#guard dates88.all fun edition =>
+  assistanceGeometry88? edition ==
+    some ([⟨"cn.office.vicePremier"⟩, ⟨"cn.office.stateCouncillor"⟩], assistance.assist,
+      leadership.premier, leadership.work)
+#guard appliesTo88 ⟨"cn.office.vicePremier"⟩ ⟨"cn.office.premier"⟩ &&
+  appliesTo88 ⟨"cn.office.stateCouncillor"⟩ ⟨"cn.office.premier"⟩
+#guard !appliesTo88 ⟨"cn.office.vicePremier"⟩ ⟨"cn.office.stateCouncillor"⟩ &&
+  !appliesTo88 ⟨"cn.office.secretaryGeneral"⟩ ⟨"cn.office.premier"⟩
+#guard dates88.all fun edition =>
+  standingGeometry88? edition ==
+    some ([⟨"cn.office.premier"⟩, ⟨"cn.office.vicePremier"⟩, ⟨"cn.office.stateCouncillor"⟩,
+      ⟨"cn.office.secretaryGeneral"⟩], standingMeeting.compose, council, standingMeeting.meeting)
+
 #guard
   let secretary : ObjectId := ⟨"cn.office.secretaryGeneral"⟩
   let basis : CnLaw.Semantics.ComparisonConditions.Basis := ⟨secretary.key,"consecutive-terms"⟩
@@ -182,8 +238,9 @@ private def council : ObjectId := ⟨"cn-state-council"⟩
         if frame.predicate == some limit.holding &&
             (frame.singleBindingAt? .advmod).any (·.value == some limit.consecutive) then some basis else none
       | _ => none }
-  standingMeeting.memberOf council ⟨secretary⟩ &&
-    (composition.seatScope ⟨secretary⟩).isSome &&
+  memberOf88 council secretary &&
+    (composition.syntax.nominalMembersAtSyntaxRef? `compositionMembers).any (fun members =>
+      members.any (fun member => member.headBinding.any (fun binding => binding.value == some secretary))) &&
       (limit.limitFrame.query.evaluate facts).toOption.any Option.isNone
 #guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,
   .amended1999,.amended2004,.amended2018].all fun edition => Id.run do
@@ -206,12 +263,12 @@ private def council : ObjectId := ⟨"cn-state-council"⟩
     (assistanceFrame.membersAt? .nsubj).any (·.contains
       CnLaw.Semantics.Constitution.StandingCommitteeComposition.offices.secretary)
 #guard match standing.committee with
-  | .object employer => !standingMeeting.memberOf employer ⟨⟨"cn.office.secretaryGeneral"⟩⟩
+  | .object employer => !memberOf88 employer ⟨"cn.office.secretaryGeneral"⟩
   | _ => false
-#guard ([proceedings.convene, proceedings.chair].all fun act =>
+#guard dates88.all fun edition => ([proceedings.convene, proceedings.chair].all fun act =>
   [proceedings.standing, proceedings.plenary].all fun meeting =>
-    proceedings.authorizes council ⟨⟨"cn.office.premier"⟩⟩ act meeting &&
-    !proceedings.authorizes council ⟨⟨"cn.office.secretaryGeneral"⟩⟩ act meeting &&
-    !proceedings.authorizes ⟨"cn-npc-standing-committee"⟩ ⟨⟨"cn.office.premier"⟩⟩ act meeting)
+    authorization88 edition council ⟨"cn.office.premier"⟩ act meeting &&
+    !authorization88 edition council ⟨"cn.office.secretaryGeneral"⟩ act meeting &&
+    !authorization88 edition ⟨"cn-npc-standing-committee"⟩ ⟨"cn.office.premier"⟩ act meeting)
 
 CNLAW-END-TESTS -/

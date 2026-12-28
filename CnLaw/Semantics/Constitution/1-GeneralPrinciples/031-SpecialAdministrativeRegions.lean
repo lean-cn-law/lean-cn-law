@@ -144,7 +144,7 @@ open CnLaw.Semantics.Constitution.LocalOrgans
 open CnLaw.Semantics.Constitution.GeneralPrinciple (article31 divisionOutline establishSpecialRegion prescribeSpecialRegionSystem)
 open CnLaw.Semantics.OrganizationAuthority (npcOrgId)
 
-private def sentences := article31.reviewProjection.sentences
+private def sentences := article31.reviewProjection.get.sentences
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard sentences.all (·.source.provision.paragraph == "1")
@@ -230,8 +230,8 @@ private def regimePath := prescribeSpecialRegionSystem.legislativePath
   == .undetermined
 #guard regimePath (.object npcOrgId) divisionOutline.kindCounty prescribeSpecialRegionSystem.law (fun _ => .established)
   == .negated
-#guard establishSpecialRegion.termEntries.any (fun e => e.declaresTerm && e.spelling == "特别行政区")
-#guard prescribeSpecialRegionSystem.termEntries.any (fun e =>
+#guard establishSpecialRegion.termEntries.get.any (fun e => e.declaresTerm && e.spelling == "特别行政区")
+#guard prescribeSpecialRegionSystem.termEntries.get.any (fun e =>
   !e.declaresTerm && e.spelling == "特别行政区")
 
 private def proposedRegion : ObjectId := ⟨"case.proposed-region"⟩

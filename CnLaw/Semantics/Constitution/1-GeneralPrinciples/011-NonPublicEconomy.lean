@@ -575,7 +575,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«011-NonPublicEcono
 open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.LegalModel CnLaw.Objects CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.NonPublicEconomy
 
-private def sentences := article11.reviewProjection.sentences
+private def sentences := article11.reviewProjection.get.sentences
 #guard sentences.length == 24
 private def rights := sentences.filter (·.legacyDeclarationKey == `protectRights)
 #guard rights.length == 6
@@ -706,13 +706,13 @@ private def withoutLegalMarker (tree : ClauseTree ReviewTypeBinding) : ClauseTre
       | .error .invalidScope => true
       | _ => false
 
-#guard individualSupplement.termEntries.any (fun e => e.declaresTerm && e.spelling == "个体经济" &&
+#guard individualSupplement.termEntries.get.any (fun e => e.declaresTerm && e.spelling == "个体经济" &&
   e.source.provision.edition == "1982-12-04")
-#guard permitPrivateEconomy.termEntries.any (fun e => e.declaresTerm && e.spelling == "私营经济" &&
+#guard permitPrivateEconomy.termEntries.get.any (fun e => e.declaresTerm && e.spelling == "私营经济" &&
   e.source.provision.edition == "1988-04-12")
-#guard marketComponent.termEntries.any (fun e => e.declaresTerm && e.spelling == "非公有制经济" &&
+#guard marketComponent.termEntries.get.any (fun e => e.declaresTerm && e.spelling == "非公有制经济" &&
   e.source.provision.edition == "1999-03-15")
-#guard marketComponent.termEntries.any (fun e => !e.declaresTerm && e.spelling == "社会主义市场经济" &&
+#guard marketComponent.termEntries.get.any (fun e => !e.declaresTerm && e.spelling == "社会主义市场经济" &&
   e.source.provision.edition == "1999-03-15")
 #guard marketComponent.marketEconomy ==
   CnLaw.Semantics.Constitution.EconomicOrder.establishSystem.market
@@ -751,7 +751,7 @@ private def assessIndividualRegulation (scope : FactStatus) (party : CnLaw.Objec
       (administerIndividual.superviseIndividual, .established)]
 #guard (individualRegulation .amended1999 .established administerIndividual.state
   (fun _ => .established) (fun _ _ => .established)).isNone
-#guard administerIndividual.termEntries.any (fun e =>
+#guard administerIndividual.termEntries.get.any (fun e =>
   e.declaresTerm && e.spelling == "行政管理" && e.source.provision.edition == "1982-12-04")
 
 #guard individualSupplement.supplementTarget.subject == individualSupplement.individualEconomy

@@ -111,7 +111,7 @@ private def validPrivilege : Bool :=
     }⟩ : RuleCase QualifiedPredicateEvidence)).toOption.any (·.status == .established)
 
 private def project (name : Lean.Name) (sentence : SentenceProjection) (kind : NKind) : Option Norm := do
-  let [original] := article5.reviewProjection.sentences.filter (·.source == sentence.source) | none
+  let [original] := article5.reviewProjection.get.sentences.filter (·.source == sentence.source) | none
   guard (original.tree.shape == sentence.tree.shape && original.key == sentence.key &&
     name == `CnLaw.Semantics.Constitution.RuleOfLaw ++ original.legacyDeclarationKey)
   if sentence.source == governance.reading.source || sentence.source == unity.reading.source then
@@ -149,7 +149,7 @@ def compareArticle (snapshot : Snapshot) (articles : List CompiledArticle)
     select ``noPrivilege.modality validPrivilege noPrivilege.modality
   ].filterMap id
   let results := comparePayloads snapshot articles effects project
-  let expected := article5.reviewProjection.sentences.filter
+  let expected := article5.reviewProjection.get.sentences.filter
     (·.source.provision.edition == governance.provision.edition)
   expected.map fun sentence =>
     let result := match results.filter (·.1 == sentence.source) with

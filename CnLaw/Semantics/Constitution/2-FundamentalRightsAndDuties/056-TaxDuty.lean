@@ -56,7 +56,7 @@ import CnLawNational.N.Constitution.S001.Part001
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.TaxDuty
-private def sentences := article56.reviewProjection.sentences
+private def sentences := article56.reviewProjection.get.sentences
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 open taxation

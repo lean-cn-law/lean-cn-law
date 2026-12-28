@@ -328,7 +328,7 @@ def appendRetainedBinding (mapping authored family adapter : TSyntax `ident)
   let supported := mkIdentFrom mapping (mapping.getId.str "supportedEditions")
   clauseCommands := clauseCommands.push (← `(
     @[legal_auxiliary "Explicit enumeration of available printings, without a historical model array"]
-    def $supported := ($scope).ordinals.editions.filter (fun e => ($modelAt e).isSome)))
+    def $supported := Thunk.mk fun _ => ($scope).ordinals.editions.filter (fun e => ($modelAt e).isSome)))
   let queryAt := mkIdentFrom mapping (mapping.getId.str "queryAt")
   clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: edition-specific query from the selected model"]
     def $queryAt := RetainedSource.declaredQueryAt? ``$modelAt $scope $source))
@@ -419,7 +419,7 @@ def appendDeclaredSentence (mapping authored family : Ident)
   let supported := mkIdentFrom mapping (mapping.getId.str "supportedEditions")
   clauseCommands := clauseCommands.push (← `(
     @[legal_auxiliary "Explicit enumeration of available printings, without a historical model array"]
-    def $supported := ($queryScope).ordinals.editions.filter (fun e => ($modelAt e).isSome)))
+    def $supported := Thunk.mk fun _ => ($queryScope).ordinals.editions.filter (fun e => ($modelAt e).isSome)))
   let queryAt := mkIdentFrom mapping (mapping.getId.str "queryAt")
   clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: generated query at the exact printed edition"]
     def $queryAt := RetainedSource.declaredQueryAt? ``$modelAt $queryScope $source))
@@ -431,8 +431,9 @@ def appendDeclaredSentence (mapping authored family : Ident)
     let name := mkIdentFrom mapping (mapping.getId.str "termEntries")
     clauseCommands := clauseCommands.push (← `(
       @[terminology_projection, legal_auxiliary "AI: exact edition-specific terminology occurrences"]
-      def $name := (($editions).flatMap (ArticleSentence.retainedTermEntries $lookup $fixed $view)).map
-        fun occurrence => { occurrence with printedProjection := some $(quote name.getId) }))
+      def $name : Thunk (List Terminology.Entry) := Thunk.mk fun _ =>
+        (($editions).flatMap (ArticleSentence.retainedTermEntries $lookup $fixed $view)).map fun occurrence =>
+          { occurrence with printedProjection := some $(quote name.getId) }))
   -- Match the selected reading at its own printed address, including moves.
   let targets ← `(($editions).filterMap $modelAt)
   let reader ← `(citationTargetsAt $lookup $modelAt)

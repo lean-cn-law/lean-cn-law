@@ -42,6 +42,14 @@ inductive AdjunctDistribution where
   | distributive | collective | unresolved
   deriving DecidableEq, Repr
 
+/-- A confirmed specification of this actual nominal occurrence by
+a syntactically displaced appositive. Unlike LocalSyntaxCandidate this
+is the selected source relation, not a hypothetical attachment. -/
+structure ConfirmedApposition where
+  supplement : Lean.Name
+  reading : CnLaw.Interpretation.AppositionReading
+  deriving Repr
+
 /-- AI: A phrase's own source note and optional typed Lean declaration.
 No child model or reading is inherited by this annotation. -/
 structure PhraseReview where
@@ -52,6 +60,10 @@ structure PhraseReview where
   termStartsAt : Option Lean.Name := none
   syntaxRef : Option Lean.Name := none
   syntaxCandidates : List LocalSyntaxCandidate := []
+  confirmedApposition : Option ConfirmedApposition := none
+  /-- The explicitly settled correspondent of this actual member. Its reader
+  checks both real argument/member paths, rather than pairing list positions. -/
+  pairedWith : Option Lean.Name := none
   adjunctDistribution : AdjunctDistribution := .unresolved
   /-- An explicitly interpreted nonfinite complement or adjunct shares
   the enclosing clause's subject. The kernel validates its attachment

@@ -1,8 +1,9 @@
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«086-StateCouncilOrganization»
+import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.StableData
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Kernel.LegalModel.Attributes
-import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
-import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.OfficeVocabulary
+import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.TermComparison
 import CnLaw.Kernel.Quantitative.NumericBounds
 import CnLaw.Semantics.Shared.ActionVocabulary
 
@@ -65,7 +66,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-- 第86条七类组成职务，以类型列表保留明列范围，不把数量和实际任职身份编码为名单。 -/
 @[legal_model] def councilOffices : List Office :=
-  [.premier, .vicePremier, .stateCouncillor, .minister, .commissionDirector, .auditorGeneral, .secretaryGeneral]
+  StableData.offices
 
 
 /-- 此处七段原文只用于本项；在同一解释中声明，不另建七个顶层名字。 -/
@@ -102,9 +103,9 @@ example : councilOffices.contains .president = false := by decide
 国务院实行总理负责制，各部、各委员会各自实行部长、主任负责制。不同负责制度不可互相替代。 -/
 @[legal_model, deprecated "Use StateCouncilOrganization's typed responsibility rules." (since := "2026-12-21")]
 def responsibleOffice : Body → Office
-  | .council => (Office.ofClauseKey StateCouncilOrganization.councilResponsibility.head).get (by decide +kernel)
-  | .ministry => (Office.ofClauseKey StateCouncilOrganization.departmentResponsibility.ministerOffice).get (by decide +kernel)
-  | .commission => (Office.ofClauseKey StateCouncilOrganization.departmentResponsibility.directorOffice).get (by decide +kernel)
+  | .council => StableData.councilHead
+  | .ministry => StableData.ministryHead
+  | .commission => StableData.commissionHead
 
 
 @[legal_model] def councilResponsibilityModelBinding : LegalModel (Body → Office) :=

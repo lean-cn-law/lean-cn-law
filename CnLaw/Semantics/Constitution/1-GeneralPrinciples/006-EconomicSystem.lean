@@ -327,7 +327,7 @@ private def editions : List Edition :=
     tree.layout.requiredAnchors == expected.flatMap fun (role, keys) =>
       keys.map fun key => ⟨key, role⟩
 
-private def rows := article6.reviewProjection.sentences
+private def rows := article6.reviewProjection.get.sentences
 
 #guard rows.length == 15
 #guard (publicOwnershipPrinciples.modelAt .enacted1982).any fun model =>
@@ -487,8 +487,8 @@ private def ownershipRows :=
         (fun (results : List InterpretedApposition) => results.isEmpty)
      | _ => true)
 #guard ["生产资料", "社会主义公有制", "全民所有制", "劳动群众集体所有制", "社会主义经济制度"].all
-  (fun term => (publicOwnershipFoundation.termEntries.filter (·.declaresTerm)).any (·.spelling == term))
-#guard primaryStageSystems.termEntries.any fun e =>
+  (fun term => (publicOwnershipFoundation.termEntries.get.filter (·.declaresTerm)).any (·.spelling == term))
+#guard primaryStageSystems.termEntries.get.any fun e =>
   e.declaresTerm && e.spelling == "社会主义初级阶段" &&
     e.source.provision.edition == "1999-03-15" &&
     e.recordedWindows.map (·.1) == ["1999-03-15","2004-03-14","2018-03-11"]

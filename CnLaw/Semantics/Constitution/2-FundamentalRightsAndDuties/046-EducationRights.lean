@@ -112,7 +112,7 @@ import CnLawNational.N.Constitution.S001.Part001
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax
 open CnLaw.Semantics.Constitution.EducationRights
 
-private def sentences := article46.reviewProjection.sentences
+private def sentences := article46.reviewProjection.get.sentences
 private def national := CnLawNational.N.Constitution.S001.i_108.rules ++ CnLawNational.N.Constitution.S001.i_109.rules
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6

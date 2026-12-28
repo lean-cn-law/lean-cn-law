@@ -171,8 +171,8 @@ private def article4Check (e : Edition) := (article4Prototype e).head?
 
 -- The public author-command projection uses the same key and exact versioned
 -- source, rather than reshaping one copied sentence per edition.
-#guard article4Prototype.reviewProjection.sentences.length == 6
-#guard article4Prototype.reviewProjection.sentences.all fun row =>
+#guard article4Prototype.reviewProjection.get.sentences.length == 6
+#guard article4Prototype.reviewProjection.get.sentences.all fun row =>
   String.join row.tree.tokens == row.source.quotation
 #guard (article4Prototype .amended1980).isEmpty
 
@@ -185,7 +185,7 @@ private def editionOccurrences (e : Edition) :=
   [(relationsPrototype.harmony.declaration, "和谐", 8, "2018-03-11"), (relationsPrototype.relation.declaration, "关系", 9, "2018-03-11")]
 #guard (editionOccurrences .amended1980).isEmpty
 
-#guard article3Prototype.reviewProjection.sentences.length == 6
+#guard article3Prototype.reviewProjection.get.sentences.length == 6
 
 #guard (organsPrototype.modelAt .enacted1982).map (·.expected) ==
   some [stateAdministrativeType, peopleCourtType, peopleProcuratorateType]
@@ -198,7 +198,7 @@ private def editionOccurrences (e : Edition) :=
 -- A formal-tree lookup stays within its declared law, edition, and paragraph.
 private def corpusSource (edition : CnLaw.Edition.Reference) (article : CnLaw.ArticleId)
     (paragraph : Nat) :=
-  article3Prototype.reviewProjection.findSource? edition article s!"{paragraph}[1]"
+  article3Prototype.reviewProjection.get.findSource? edition article s!"{paragraph}[1]"
 #guard (corpusSource ⟨"cn_01_001", "1982-12-04"⟩ 3 3).any (·.quotation == older)
 #guard (corpusSource ⟨"cn_01_001", "2018-03-11"⟩ 3 3).any (·.quotation == newer)
 #guard (corpusSource ⟨"different-instrument", "2018-03-11"⟩ 3 3).isNone

@@ -171,7 +171,7 @@ example : localRule.actualTerm.exportedModel.value = localRule.head := rfl
 example : otherRule.actualTerm.exportedModel.value = otherRule.head := rfl
 example : reuse.reused = localRule.head := rfl
 #guard localRule.actualTerm.exportedModel.value != otherRule.actualTerm.exportedModel.value
-#guard localRule.termEntries.any (fun entry =>
+#guard localRule.termEntries.get.any (fun entry =>
   entry.spelling == "localrule" && entry.term == localRule.actualTerm && entry.declaresTerm)
 #guard localRule.syntax.exportedNominalHead? localRule.actualTerm.declaration == some ``localRule.head
 #guard otherRule.syntax.exportedNominalHead? localRule.actualTerm.declaration == none

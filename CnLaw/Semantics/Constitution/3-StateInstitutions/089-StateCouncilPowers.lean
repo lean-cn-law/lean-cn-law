@@ -930,7 +930,7 @@ open CnLaw.Objects.RelationClaims in
       | _ => false
 
 -- 连词和助词只有挂在实际并列或修饰层级才继承该层关系。
-#guard article89.reviewProjection.sentences.all fun row =>
+#guard article89.reviewProjection.get.sentences.all fun row =>
   let phrases := row.tree.subtrees.map fun phrase => phrase.children.map (String.join ∘ Tree.tokens)
   phrases.contains ["各部和各委员会的", "任务和职责"] &&
     phrases.contains ["华侨的", "正当的", "权利和利益"] &&
@@ -948,7 +948,7 @@ open CnLaw.Objects.RelationClaims in
     phrases.contains [String.join fields ++ "等", "工作"] &&
     phrases.contains ["省、自治区、直辖市的", "范围内", "部分地区", "的"] == oldMartialLaw
 private def reference := CnLawNational.N.Constitution.S001.i_191.rules
-#guard (article89.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+#guard (article89.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
    (·.source.quotation) == ["国务院行使下列职权：" ++ String.join (reference.map (·.quote))]
 
 CNLAW-END-TESTS -/

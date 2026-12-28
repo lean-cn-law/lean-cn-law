@@ -13,11 +13,28 @@ structure SourceExactMeasure where
   unit : SourceBinding CnLaw.Semantics.ComparisonConditions.Unit
   deriving BEq
 
-/-- Read a typed numeric dependent of its exact typed unit from the same
-resolved nominal edges used for all other argument views. A second number,
-a missing unit, or an unsupported attachment cannot be silently dropped. -/
-private def SourceNominalMember.exactMeasure? (member : SourceNominalMember)
-    (unitBinding : SourceBinding (Option ObjectId)) : Option SourceExactMeasure := do
+/-- Both exact and explicitly indefinite lexical amounts use these same
+source occurrences and relation checks. This is not a numerical threshold. -/
+structure SourceWrittenMeasure where
+  amount : SourceBinding (Option ObjectId)
+  unit : SourceBinding CnLaw.Semantics.ComparisonConditions.Unit
+  deriving BEq
+
+structure SourceIndefiniteMeasure where
+  amount : SourceBinding CnLaw.Semantics.ComparisonConditions.IndefiniteCardinality
+  unit : SourceBinding CnLaw.Semantics.ComparisonConditions.Unit
+  deriving BEq
+
+private def isWrittenAmount (binding : SourceBinding (Option ObjectId)) : Bool :=
+  match binding.meaning with
+  | some (.quantityMagnitude _) | some (.indefiniteCardinality _) => true
+  | _ => false
+
+/-- Read a typed amount dependent of its actual counted unit from the
+same resolved nominal edges. Duplicate, missing and foreign attachments
+are rejected before selecting a typed numerical/indefinite projection. -/
+private def SourceNominalMember.writtenMeasure? (member : SourceNominalMember)
+    (unitBinding : SourceBinding (Option ObjectId)) : Option SourceWrittenMeasure := do
   guard (member.resolution == .complete)
   let unit ← unitBinding.projectMeaning? fun m => match m with
     | .quantityUnit u => some u
@@ -27,16 +44,14 @@ private def SourceNominalMember.exactMeasure? (member : SourceNominalMember)
       e.governed == some unitBinding) | none
   guard (edge.role == .nummod)
   let some (.bound binding) := edge.facet | none
-  let magnitude ← binding.projectMeaning? fun m => match m with
-    | .quantityMagnitude n => some n
-    | _ => none
-  return ⟨magnitude, unit⟩
+  guard (isWrittenAmount binding)
+  return ⟨binding, unit⟩
 
-/-- Collect actual measure units, including a nested measurement of a
-legal quantity. Every typed unit must have a resolved numerical dependent;
-a different member or an apposition cannot supply it. -/
-def SourceNominalMember.exactMeasures? (member : SourceNominalMember) :
-    Option (List SourceExactMeasure) := do
+/-- One source traversal validates all amounts and units, including
+nested measurements. The selected semantic meaning cannot manufacture
+a missing source unit or take one from another member. -/
+def SourceNominalMember.writtenMeasures? (member : SourceNominalMember) :
+    Option (List SourceWrittenMeasure) := do
   guard (member.resolution != .unresolved)
   let candidates := member.headBinding.toList ++ member.attachments.filterMap (fun e => do
     guard e.appositionScope.isNone
@@ -45,13 +60,33 @@ def SourceNominalMember.exactMeasures? (member : SourceNominalMember) :
   let units := candidates.eraseDups.filter (fun b => match b.meaning with
     | some (.quantityUnit _) => true
     | _ => false)
-  let measures ← units.mapM member.exactMeasure?
-  let magnitudes := candidates.eraseDups.filter (fun b => match b.meaning with
-    | some (.quantityMagnitude _) => true
-    | _ => false)
-  guard (magnitudes.all fun b => measures.any (fun m =>
-    m.magnitude.source == b.source && m.magnitude.declaration == b.declaration))
+  let measures ← units.mapM member.writtenMeasure?
+  let amounts := candidates.eraseDups.filter isWrittenAmount
+  guard (amounts.all fun b => measures.any (fun m =>
+    m.amount.source == b.source && m.amount.declaration == b.declaration))
   return measures
+
+/-- Preserve the strict existing exact-measure contract: an indefinite
+amount cannot discharge a request for an exact number. -/
+def SourceNominalMember.exactMeasures? (member : SourceNominalMember) :
+    Option (List SourceExactMeasure) := do
+  let measures ← member.writtenMeasures?
+  measures.mapM fun measure => do
+    let magnitude ← measure.amount.projectMeaning? fun m => match m with
+      | .quantityMagnitude n => some n
+      | _ => none
+    return ⟨magnitude, measure.unit⟩
+
+/-- The independent lexical property of an explicitly unspecified
+amount is not a bound and is never evaluated as a concrete number. -/
+def SourceNominalMember.indefiniteMeasures? (member : SourceNominalMember) :
+    Option (List SourceIndefiniteMeasure) := do
+  let measures ← member.writtenMeasures?
+  return measures.filterMap fun measure => do
+    let amount ← measure.amount.projectMeaning? fun m => match m with
+      | .indefiniteCardinality value => some value
+      | _ => none
+    return ⟨amount, measure.unit⟩
 
 /-- A measured nominal retains its actual binding and every exact stated
 measure. It is a projection of the same shared nominal geometry. -/

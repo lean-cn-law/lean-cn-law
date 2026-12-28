@@ -569,7 +569,7 @@ open CnLaw.Semantics.Constitution.CollectiveEconomy
 
 private def editions : List Edition :=
   [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018]
-private def rows := article8.reviewProjection.sentences
+private def rows := article8.reviewProjection.get.sentences
 private def textOfRight := boundedRuralRights.model.reading.source.quotation
 private def paragraphOne (edition : String) := rows.filter fun row =>
   row.source.provision.edition == edition && row.source.provision.paragraph == "1"
@@ -666,7 +666,7 @@ open ruralOperatingSystem in
   (ruralOperatingSystem.systemFeatures[1]?).any
     (fun frame => frame.predicate == some ruralOperatingSystem.integration)
 #guard boundedRuralRights.participatingOrganization == ruralOperatingSystem.actor
-#guard (boundedRuralRights.termEntries.filter (·.declaresTerm)).any (fun e =>
+#guard (boundedRuralRights.termEntries.get.filter (·.declaresTerm)).any (fun e =>
   e.spelling == "农村集体经济组织" && e.source.provision.edition == "1982-12-04")
 
 #guard [(boundedRuralRights.operate, boundedRuralRights.land),
@@ -782,7 +782,7 @@ open ruralOperatingSystem in
 #guard boundedRuralRights.rightsRuralScope == ruralOperatingSystem.ruralScope
 #guard boundedRuralRights.rightsCollectiveScope == ruralOperatingSystem.collectiveScope
 #guard boundedRuralRights.rightsEconomicScope == ruralOperatingSystem.economicScope
-#guard (article8.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).countP
+#guard (article8.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).countP
   (fun row => row.tree.subtrees.any (fun n =>
     Tree.tokens n == ["农村", "集体", "经济", "组织"] &&
     n.children.map Tree.tokens == [["农村"], ["集体"], ["经济"], ["组织"]] &&
@@ -847,7 +847,7 @@ private def ruralHistoricalSlots (edition : Edition) (isCommune isLinkedContract
       (frame.modifierAt? .nmod).any fun bound =>
         frame.qualifications.any fun edge => edge.governed == bound &&
           edge.role == .compound && edge.modifier.value == protectAndSupport.promotedCollective
-#guard (article8.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).any
+#guard (article8.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).any
   (fun row => row.tree.subtrees.any (fun n =>
     Tree.tokens n == ["城乡", "集体", "经济", "组织"] &&
     n.children.map Tree.tokens == [["城乡"], ["集体"], ["经济"], ["组织"]] &&

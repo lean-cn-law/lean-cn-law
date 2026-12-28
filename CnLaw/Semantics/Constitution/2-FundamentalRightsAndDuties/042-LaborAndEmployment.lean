@@ -54,117 +54,97 @@ formalized_article article42
     | NOUN .nsubj condition  -- AI 层级原文：名词短语｜国家
       | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as stateActor =>
           { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
-    | VERB as measures model unconditionalMeasures := (employmentMeasures.measureDuty, employmentMeasures.measures.map (·.2.2))  -- AI 层级原文：动词短语｜通过各种途径，创造劳动就业条件，加强劳动保护，改善劳动条件
-      | ADP .adjunction (channelScope := PropertyAttribution.mk employmentMeasures.channels employmentMeasures.openChannelScope)
-        -- AI 层级原文：介词短语·修饰｜通过各种途径
-        , { description := "通过各种途径直接统领以下三项措施；不指定唯一途径，也不预断措施已实施。"
-            adjunctDistribution := .distributive }
-        | ADP "通过", { explanation := "引出采用的途径。", value := .term employmentMeasures.channelScope.subject }
-        | NOUN  -- AI 层级原文：名词短语｜各种途径
-          | DET "各种" =>
-              model openChannelScope : ObjectId := ⟨"cn.constitution.art42.openChannelScope"⟩ =>
-                { explanation := "途径为开放范围，不列举或限定单一方式。" }
-          | NOUN "途径" =>
-              model channels : ObjectId := ⟨"cn.constitution.art42.channels"⟩ =>
-                { explanation := "核对具体措施采用的途径，不能用来判定义务是否存在。" }
-      | PUNCT "，" .punct
-      | VERB  -- AI 层级原文：动词短语｜创造劳动就业条件，加强劳动保护，改善劳动条件
-        | VERB  -- AI 层级原文：动词短语｜创造劳动就业条件
-          | VERB "创造" =>
-              model create : ObjectId := ⟨"cn.constitution.art42.create"⟩ =>
-                { explanation := "国家创造就业条件，不预先判定某人已获工作。" }
-          | NOUN  -- AI 层级原文：名词短语｜劳动就业条件
-            | NOUN "劳动" => use_term laborRights.laborTerm => { explanation := "复用本条劳动概念。" }
-            | NOUN "就业" export_term employmentTerm =>
-                model employment : ObjectId := ⟨"cn.constitution.art42.employment"⟩ =>
-                  { explanation := "与就业相关的制度环境，不同于单笔雇佣。" }
-            | NOUN "条件" =>
-                model employmentConditions : ObjectId := ⟨"cn.constitution.art42.employmentConditions"⟩ =>
-                  { explanation := "就业条件作为国家措施的对象。" }
-        | PUNCT "，"
-        | VERB .conj  -- AI 层级原文：动词短语｜加强劳动保护
-          | VERB "加强" =>
-              model strengthen : ObjectId := ⟨"cn.constitution.art42.strengthen"⟩ =>
-                { explanation := "加强劳动保护是单独提出的措施。" }
-          | NOUN  -- AI 层级原文：名词短语｜劳动保护
-            | NOUN "劳动" =>
-                use_term laborRights.laborTerm as protectedLabor =>
-                  { explanation := "与本条第一款劳动相连。" }
-            | NOUN "保护" =>
-                model laborProtection : ObjectId := ⟨"cn.constitution.art42.laborProtection"⟩ =>
-                  { explanation := "劳动保护，不等同于改善所有工作条件。" }
-        | PUNCT "，"
-        | VERB .conj  -- AI 层级原文：动词短语｜改善劳动条件
-          | VERB "改善" =>
-              model improve : ObjectId := ⟨"cn.constitution.art42.improve"⟩ =>
-                { explanation := "劳动条件改善独立于前两项。" }
-          | NOUN  -- AI 层级原文：名词短语｜劳动条件
-            | NOUN "劳动" =>
-                use_term laborRights.laborTerm as conditionsLabor =>
-                  { explanation := "与第一款劳动同义。" }
-            | NOUN "条件" =>
-                model workingConditions : ObjectId := ⟨"cn.constitution.art42.workingConditions"⟩ =>
-                  { explanation := "这里是从事劳动的工作条件。" }
-      , { formalization := fun node =>
-          model measureDuty : NKind := .duty =>
-          model measureMethodStatus :=
-            (fun target evidence =>
-              Observation.onMember unconditionalMeasures.effect.2 target
-                (fun member => Observation.read (member, employmentMeasures.channelScope.subject) evidence)
-                .undetermined) =>
-          model measuresAt :=
-            (fun event scope actor evidence =>
-              (Observation.eventActions employmentMeasures.measures (event, stateActor)
-                (unconditionalMeasures.activeStatus (scope, actor)) none
-                (fun currentEvent state action _ object =>
-                  measureMethodStatus object fun target channel =>
-                    Observation.inOccurrence (currentEvent, state) (action, target, channel) evidence)).map
-                      fun ((_, _, object), duty, observed) => (object, duty, observed)) => node }
-    | PUNCT "，"
-    | VERB .conj model qualifiedImprovement := (employmentMeasures.measureDuty, employmentMeasures.improvements.map Prod.snd)  -- AI 层级原文：动词短语｜并在发展生产的基础上，提高劳动报酬和福利待遇
-      | ADV "并", { explanation := "另列有前提的提高待遇措施。", value := .term employmentMeasures.raise }
-      | ADP .adjunction .advmod condition productionBasis  -- AI 层级原文：介词短语·修饰｜在发展生产的基础上
-        | ADP "在", { explanation := "提高待遇的前提。", value := .term employmentMeasures.productionBasis }
-        | NOUN .obl  -- AI 层级原文：名词短语｜发展生产的基础
-          | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜发展生产的
-            | VERB "发展" =>
-                model developProduction : ObjectId := ⟨"cn.constitution.art42.developProduction"⟩ =>
-                  { explanation := "生产发展属于提高待遇的基础。" }
-            | NOUN "生产" =>
-                model production : ObjectId := ⟨"cn.constitution.art42.production"⟩ =>
-                  { explanation := "社会生产；不能把另一阶段或无关产业的记录直接作为本项证据。" }
-            | PART "的", { explanation := "以发展生产为基础。", value := .term employmentMeasures.developProduction }
-          | NOUN "基础" =>
-              model productionBasis : ObjectId := ⟨"cn.constitution.art42.productionBasis"⟩ =>
-                { explanation := "限定提高劳动报酬和福利待遇，不及前列三个动词。" }
-        | ADP "上" .case, { explanation := "前提到此为止。", value := .term employmentMeasures.productionBasis }
+    | VERB  -- 两组并列谓语共享本句显式主语。
+      | VERB model unconditionalMeasures := NKind.duty  -- AI 层级原文：动词短语｜通过各种途径，创造劳动就业条件，加强劳动保护，改善劳动条件
+        | ADP .adjunction .obl
+          -- AI 层级原文：介词短语·修饰｜通过各种途径
+          , { description := "通过各种途径直接统领以下三项措施；不指定唯一途径，也不预断措施已实施。"
+              adjunctDistribution := .distributive }
+          | ADP "通过", { explanation := "引出采用的途径。", value := .term employmentMeasures.channels }
+          | NOUN .obl  -- AI 层级原文：名词短语｜各种途径
+            | DET "各种" .det =>
+                model openChannelScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
+                  { explanation := "途径为开放范围，不列举或限定单一方式。" }
+            | NOUN "途径" =>
+                model channels : ObjectId := ⟨"cn.constitution.art42.channels"⟩ =>
+                  { explanation := "核对具体措施采用的途径，不能用来判定义务是否存在。" }
+        | PUNCT "，" .punct
+        | VERB  -- AI 层级原文：动词短语｜创造劳动就业条件，加强劳动保护，改善劳动条件
+          | VERB  -- AI 层级原文：动词短语｜创造劳动就业条件
+            | VERB "创造" =>
+                model create : ObjectId := ⟨"cn.constitution.art42.create"⟩ =>
+                  { explanation := "国家创造就业条件，不预先判定某人已获工作。" }
+            | NOUN .obj  -- AI 层级原文：名词短语｜劳动就业条件
+              | NOUN "劳动" .nmod => use_term laborRights.laborTerm => { explanation := "复用本条劳动概念。" }
+              | NOUN "就业" .nmod export_term employmentTerm =>
+                  model employment : ObjectId := ⟨"cn.constitution.art42.employment"⟩ =>
+                    { explanation := "与就业相关的制度环境，不同于单笔雇佣。" }
+              | NOUN "条件" =>
+                  model employmentConditions : ObjectId := ⟨"cn.constitution.art42.employmentConditions"⟩ =>
+                    { explanation := "就业条件作为国家措施的对象。" }
+          | PUNCT "，"
+          | VERB .conj  -- AI 层级原文：动词短语｜加强劳动保护
+            | VERB "加强" =>
+                model strengthen : ObjectId := ⟨"cn.constitution.art42.strengthen"⟩ =>
+                  { explanation := "加强劳动保护是单独提出的措施。" }
+            | NOUN .obj  -- AI 层级原文：名词短语｜劳动保护
+              | NOUN "劳动" .nmod =>
+                  use_term laborRights.laborTerm as protectedLabor =>
+                    { explanation := "与本条第一款劳动相连。" }
+              | NOUN "保护" =>
+                  model laborProtection : ObjectId := ⟨"cn.constitution.art42.laborProtection"⟩ =>
+                    { explanation := "劳动保护，不等同于改善所有工作条件。" }
+          | PUNCT "，"
+          | VERB .conj  -- AI 层级原文：动词短语｜改善劳动条件
+            | VERB "改善" =>
+                model improve : ObjectId := ⟨"cn.constitution.art42.improve"⟩ =>
+                  { explanation := "劳动条件改善独立于前两项。" }
+            | NOUN .obj  -- AI 层级原文：名词短语｜劳动条件
+              | NOUN "劳动" .nmod =>
+                  use_term laborRights.laborTerm as conditionsLabor =>
+                    { explanation := "与第一款劳动同义。" }
+              | NOUN "条件" =>
+                  model workingConditions : ObjectId := ⟨"cn.constitution.art42.workingConditions"⟩ =>
+                    { explanation := "这里是从事劳动的工作条件。" }
+        , { description := "三项措施共享同一职责主体和开放途径，但分别观察履行。" }
       | PUNCT "，"
-      | VERB  -- AI 层级原文：动词短语｜提高劳动报酬和福利待遇
-        | VERB "提高" =>
-            model raise : ObjectId := ⟨"cn.constitution.art42.raise"⟩ =>
-              { explanation := "两个待遇对象共享提高这一措施。" }
-        | NOUN as improvements  -- AI 层级原文：名词短语｜劳动报酬和福利待遇
-          | NOUN  -- AI 层级原文：名词短语｜劳动报酬
-            | NOUN "劳动" => use_term laborRights.laborTerm as rewardedLabor => { explanation := "复用第一款劳动。" }
-            | NOUN "报酬" =>
-                model remuneration : ObjectId := ⟨"cn.constitution.art42.remuneration"⟩ =>
-                  { explanation := "劳动报酬，独立于福利待遇。" }
-          | CCONJ "和"
-          | NOUN .conj  -- AI 层级原文：名词短语｜福利待遇
-            | NOUN "福利" =>
-                model welfare : ObjectId := ⟨"cn.constitution.art42.welfare"⟩ =>
-                  { explanation := "福利是这里待遇的类别。" }
-            | NOUN "待遇" =>
-                model benefits : ObjectId := ⟨"cn.constitution.art42.benefits"⟩ =>
-                  { explanation := "福利待遇与劳动报酬并列。" }
-      , { formalization := fun node =>
-          model improvementAt :=
-            (fun event scope actor foundation performance =>
-              (Observation.eventActions (qualifiedImprovement.effect.2.map (employmentMeasures.raise, ·))
-                (event, stateActor)
-                (qualifiedImprovement.activeStatus (scope, actor,
-                  fun key => Observation.inOccurrence (event, developProduction) (production, key) foundation))
-                none performance).map fun ((_, object), duty, observed) => (object, duty, observed)) => node }
+      | VERB .conj model qualifiedImprovement := NKind.duty  -- AI 层级原文：动词短语｜并在发展生产的基础上，提高劳动报酬和福利待遇
+        | CCONJ "并" .cc, { explanation := "另列有前提的提高待遇措施。" }
+        | ADP .adjunction .advmod condition productionBasis  -- AI 层级原文：介词短语·修饰｜在发展生产的基础上
+          | ADP "在", { explanation := "提高待遇的前提。", value := .term employmentMeasures.productionBasis }
+          | NOUN .obl  -- AI 层级原文：名词短语｜发展生产的基础
+            | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜发展生产的
+              | VERB "发展" =>
+                  model developProduction : ObjectId := ⟨"cn.constitution.art42.developProduction"⟩ =>
+                    { explanation := "生产发展属于提高待遇的基础。" }
+              | NOUN "生产" .obj =>
+                  model production : ObjectId := ⟨"cn.constitution.art42.production"⟩ =>
+                    { explanation := "社会生产；不能把另一阶段或无关产业的记录直接作为本项证据。" }
+              | PART "的", { explanation := "以发展生产为基础。", value := .term employmentMeasures.developProduction }
+            | NOUN "基础" =>
+                model productionBasis : ObjectId := ⟨"cn.constitution.art42.productionBasis"⟩ =>
+                  { explanation := "限定提高劳动报酬和福利待遇，不及前列三个动词。" }
+          | ADP "上" .case, { explanation := "前提到此为止。", value := .term employmentMeasures.productionBasis }
+        | PUNCT "，"
+        | VERB  -- AI 层级原文：动词短语｜提高劳动报酬和福利待遇
+          | VERB "提高" =>
+              model raise : ObjectId := ⟨"cn.constitution.art42.raise"⟩ =>
+                { explanation := "两个待遇对象共享提高这一措施。" }
+          | NOUN .obj  -- AI 层级原文：名词短语｜劳动报酬和福利待遇
+            | NOUN  -- AI 层级原文：名词短语｜劳动报酬
+              | NOUN "劳动" .nmod => use_term laborRights.laborTerm as rewardedLabor => { explanation := "复用第一款劳动。" }
+              | NOUN "报酬" =>
+                  model remuneration : ObjectId := ⟨"cn.constitution.art42.remuneration"⟩ =>
+                    { explanation := "劳动报酬，独立于福利待遇。" }
+            | CCONJ "和"
+            | NOUN .conj  -- AI 层级原文：名词短语｜福利待遇
+              | NOUN "福利" .nmod =>
+                  model welfare : ObjectId := ⟨"cn.constitution.art42.welfare"⟩ =>
+                    { explanation := "福利是这里待遇的类别。" }
+              | NOUN "待遇" =>
+                  model benefits : ObjectId := ⟨"cn.constitution.art42.benefits"⟩ =>
+                    { explanation := "福利待遇与劳动报酬并列。" }
+        , { description := "两项待遇共有发展生产的前提，分别观察履行。" }
     | PUNCT "。"
   | S capableLabor source 42 "3"  -- AI 层级原文：句子｜劳动是一切有劳动能力的公民的光荣职责。
     | NOUN "劳动" => use_term laborRights.laborTerm as coveredLabor => { explanation := "复用第一款的劳动。" }
@@ -408,7 +388,7 @@ open CnLaw.Semantics.Constitution.LaborAndEmployment
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.StateEnterprise
 
-private def sentences := article42.reviewProjection.sentences
+private def sentences := article42.reviewProjection.get.sentences
 #guard sentences.length == 42
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "3")).length == 24
@@ -435,6 +415,15 @@ private def firstRule := laborRights.model.expected.rightAndDuty
 
 private def base := employmentMeasures.unconditionalMeasures
 private def qualified := employmentMeasures.model.expected.qualifiedImprovement
+private def baseFrames42 := employmentMeasures.syntax.predicateFramesFor? ``employmentMeasures.unconditionalMeasures
+private def improvedFrames42 : Option (List SourcePredicateFrame) := do
+  let some (path, _) := employmentMeasures.syntax.fieldOccurrence? ``employmentMeasures.qualifiedImprovement | none
+  employmentMeasures.syntax.predicateExtentFrames? path false
+private def actualTargets42 (frames : Option (List SourcePredicateFrame)) : List ObjectId :=
+  (frames.getD []).flatMap (fun frame => (frame.membersAt? .obj).getD [])
+private def baseTargets42 := actualTargets42 baseFrames42
+private def improvementTargets42 := actualTargets42 improvedFrames42
+
 private def state (id : ObjectId) : FactStatus :=
   if id == GeneralPrinciple.stateNature.subject then .established else .negated
 -- Identifying a particular implementing institution is not evidence
@@ -443,18 +432,61 @@ private def state (id : ObjectId) : FactStatus :=
   if who == (⟨"fixture.implementingBody"⟩ : ObjectId) then .established else .undetermined) == .undetermined
 #guard base.activeStatus (.established, fun who =>
   .ofBool (who == GeneralPrinciple.stateNature.subject)) == .established
-#guard base.effect.2.length == 3
-#guard qualified.effect.2.length == 2
-#guard qualified.effect.2.all (fun o => !(base.effect.2.contains o))
+#guard baseTargets42.length == 3
+#guard improvementTargets42.length == 2
+#guard improvementTargets42.all (fun o => !(baseTargets42.contains o))
 #guard base.activeStatus (.established, state) == .established
 #guard qualified.activeStatus (.established, state, fun _ => .negated) == .negated
 #guard qualified.activeStatus (.established, state, fun _ => .undetermined) == .undetermined
 #guard qualified.activeStatus (.established, state, fun id =>
   if id == employmentMeasures.productionBasis then .established else .negated) == .established
 
-private def methodStatus := employmentMeasures.measureMethodStatus
+private def methodStatus (target : ObjectId) (observe : ObjectId → ObjectId → FactStatus) : FactStatus :=
+  ((do
+    let frames ← baseFrames42
+    let [frame] := frames.filter (fun frame => (frame.membersAt? .obj).any (·.contains target)) | none
+    let [method] ← frame.membersAt? .obl | none
+    return observe target method) : Option FactStatus).getD .undetermined
+
+private def measuresAt42 (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
+    (observe : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :
+    List (ObjectId × FactStatus × FactStatus) :=
+  ((do
+    let frames ← baseFrames42
+    frames.flatMapM fun frame => do
+      let who ← frame.subjectBinding?.bind (·.value)
+      let action ← frame.predicate
+      let [channel] ← frame.membersAt? .obl | none
+      let objects ← frame.membersAt? .obj
+      return objects.map fun target =>
+        (target, base.activeStatus (scope, actor), observe event who action target channel)) :
+        Option (List (ObjectId × FactStatus × FactStatus))).getD []
+
+private def improvementAt42 (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
+    (foundation : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
+    (performance : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :
+    List (ObjectId × FactStatus × FactStatus) :=
+  ((do
+    let [frame] ← improvedFrames42 | none
+    let who ← frame.subjectBinding?.bind (·.value)
+    let action ← frame.predicate
+    let targets ← frame.membersAt? .obj
+    let argument ← frame.argumentAt? .advmod
+    let [member] := argument.nominalStructure | none
+    let head ← member.headBinding
+    let basis ← head.value
+    let [edge] := member.attachments.filter (·.role == .acl) | none
+    let group ← employmentMeasures.syntax.nominalPredicateGroup? head edge.role edge.attachment
+    let [premise] := group.predicates | none
+    let develop ← premise.predicate
+    let [production] ← premise.membersAt? .obj | none
+    let due := qualified.activeStatus (scope, actor,
+      fun key => foundation event develop production key)
+    guard (basis == employmentMeasures.productionBasis)
+    return targets.map fun target => (target,due,performance event who action target)) :
+        Option (List (ObjectId × FactStatus × FactStatus))).getD []
 private def evidenceStates : List FactStatus := [.established, .negated, .undetermined]
-#guard base.effect.2.all (fun target => evidenceStates.all (fun status =>
+#guard baseTargets42.all (fun target => evidenceStates.all (fun status =>
   methodStatus target (fun object channel =>
     if object == target && channel == employmentMeasures.channels then status else .negated) == status))
 #guard (employmentMeasures.syntax.fieldOccurrence? ``employmentMeasures.qualifiedImprovement).any fun (_, part) =>
@@ -467,9 +499,9 @@ private def evidenceStates : List FactStatus := [.established, .negated, .undete
 #guard (employmentMeasures.syntax.fieldOccurrence? ``employmentMeasures.unconditionalMeasures).any fun (_, part) =>
   (part.compileTuple `productionBasis []).toOption.isNone
 
-#guard base.effect.2.all (fun target => methodStatus target
+#guard baseTargets42.all (fun target => methodStatus target
   (fun _ channel => if channel == employmentMeasures.channels then .negated else .established) == .negated)
-#guard qualified.effect.2.all fun target =>
+#guard improvementTargets42.all fun target =>
   methodStatus target (fun _ _ => .established) == .undetermined
 #guard (sentences.filter (·.source.provision.paragraph == "2")).all fun row =>
   row.sharedAdjunctAttachments.map (fun edge =>
@@ -477,7 +509,12 @@ private def evidenceStates : List FactStatus := [.established, .negated, .undete
       (row.tree.atPath? edge.target).map (String.join ∘ Tree.tokens), edge.distribution)) ==
     ["创造劳动就业条件", "加强劳动保护", "改善劳动条件"].map fun phrase =>
       (some "通过各种途径", some phrase, .distributive)
-#guard employmentMeasures.channelScope.subject == employmentMeasures.channels
+#guard baseFrames42.any (fun frames => frames.all (fun frame =>
+  frame.membersAt? .obl == some [employmentMeasures.channels] &&
+    (frame.scopedModalities.map (·.value)).eraseDups == [.duty] &&
+    (frame.argumentAt? .obl).any (fun arg => arg.nominalFrames.any fun nominal =>
+      nominal.head == employmentMeasures.channels &&
+      nominal.quantifierAt? nominal.headBinding.source == some .universal)))
 
 #guard capableLabor.capacityDuty.activeStatus (.established, .established, fun _ => .negated) == .negated
 #guard capableLabor.capacityDuty.activeStatus (.established, .established, fun _ => .undetermined) == .undetermined
@@ -609,15 +646,15 @@ private def spanText (row : SentenceProjection) (span : Nat × Nat) : String :=
       row.source.quotation.endsWith "态度对待自己的劳动。")
     let expected := if e == .enacted1982 || e == .amended1988 then "国营企业" else "国有企业"
     workforce.length == 1 && workforce.all (fun row => row.source.quotation.startsWith expected))
-#guard laborRights.termEntries.any (fun r => r.spelling == "劳动" && r.declaresTerm)
-#guard employmentMeasures.termEntries.any (fun r => r.spelling == "劳动" && !r.declaresTerm)
+#guard laborRights.termEntries.get.any (fun r => r.spelling == "劳动" && r.declaresTerm)
+#guard employmentMeasures.termEntries.get.any (fun r => r.spelling == "劳动" && !r.declaresTerm)
 example : laborRights.laborTerm.exportedModel.value = laborRights.labor := rfl
 #guard employmentMeasures.syntax.components.any fun component =>
   component.text == "劳动" && component.explanation == "复用本条劳动概念。" &&
     match component.value with
     | .term _ => true
     | _ => false
-#guard preEmploymentTraining.termEntries.any (fun r => r.spelling == "就业" && !r.declaresTerm)
+#guard preEmploymentTraining.termEntries.get.any (fun r => r.spelling == "就业" && !r.declaresTerm)
 
 -- 独立列出各措施的取证键，避免用被测清单本身生成预期。
 private def targets42 : List ObjectId :=
@@ -625,7 +662,7 @@ private def targets42 : List ObjectId :=
    ⟨"cn.constitution.art42.workingConditions"⟩]
 private def benefits42 : List ObjectId :=
   [⟨"cn.constitution.art42.remuneration"⟩, ⟨"cn.constitution.art42.benefits"⟩]
-#guard base.effect.2 == targets42 && qualified.effect.2 == benefits42
+#guard baseTargets42 == targets42 && improvementTargets42 == benefits42
 #guard benefits42.all fun o => methodStatus o (fun _ _ => .established) == .undetermined
 #guard national1[0]!.kind == .right
 
@@ -670,16 +707,16 @@ private def fact42 (b : Bool) : FactStatus := if b then .established else .undet
     l == laborRights.labor && k == capableLabor.capacity)) == .established
 #guard capableLabor.capacityFor firm42 .established (fun _ _ => .established)
   (fun p _ _ _ => fact42 (p == worker42)) == .undetermined
-#guard employmentMeasures.measuresAt event42 .established state
+#guard measuresAt42 event42 .established state
   (fun _ _ _ _ _ => .undetermined) ==
   targets42.map (fun o => (o, FactStatus.established, FactStatus.undetermined))
-#guard employmentMeasures.measuresAt event42 .established state
+#guard measuresAt42 event42 .established state
   (fun e g a o c => fact42 (e == event42 && g == GeneralPrinciple.stateNature.subject &&
     c == employmentMeasures.channels && [(employmentMeasures.create, targets42[0]),
       (employmentMeasures.strengthen, targets42[1]), (employmentMeasures.improve, targets42[2])].contains (a,o))) ==
   targets42.map (fun o => (o, FactStatus.established, FactStatus.established))
 #guard statuses.all fun basis =>
-  employmentMeasures.improvementAt event42 .established state
+  improvementAt42 event42 .established state
     (fun e a o k => if e == event42 && a == employmentMeasures.developProduction &&
       o == employmentMeasures.production && k == employmentMeasures.productionBasis then basis else .negated)
     (fun e g a o => fact42 (e == event42 && g == GeneralPrinciple.stateNature.subject &&

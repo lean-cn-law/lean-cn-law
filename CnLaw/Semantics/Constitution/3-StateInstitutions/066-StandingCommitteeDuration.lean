@@ -115,7 +115,7 @@ open CnLaw.Semantics.Constitution.StandingCommitteeComposition (offices)
 open CnLaw.Semantics.Constitution.StandingCommitteeDuration
 open CnLawNational.N.Constitution.S001
 
-private def rows := article66.reviewProjection.sentences
+private def rows := article66.reviewProjection.get.sentences
 example : duration.congress = GeneralPrinciple.powerOrgans.npcTerm.exportedModel.value := rfl
 example : duration.successorElector = GeneralPrinciple.powerOrgans.npcTerm.exportedModel.value := rfl
 

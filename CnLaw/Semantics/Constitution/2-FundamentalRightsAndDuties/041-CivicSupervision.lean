@@ -370,7 +370,7 @@ private def response := CnLawNational.N.Constitution.S001.i_96.rules
 private def recovery := CnLawNational.N.Constitution.S001.i_97.rules
 private def independentWritten : List String :=
   [String.intercalate "，" (earlier.map (·.quote))] ++ response.map (·.quote) ++ recovery.map (·.quote)
-private def sentences := article41.reviewProjection.sentences
+private def sentences := article41.reviewProjection.get.sentences
 
 #guard sentences.length == 24
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
@@ -480,8 +480,8 @@ private def splitClaim (actorCase infringementCase damageCase causeCase basisCas
 #guard splitClaim key key key otherCase key == .undetermined
 #guard splitClaim key key key key otherCase == .undetermined
 
-#guard seekCompensation.termEntries.any (fun t => t.spelling == "赔偿" && t.declaresTerm)
-#guard handlePetitions.termEntries.any (fun t => t.spelling == "申诉" && !t.declaresTerm)
+#guard seekCompensation.termEntries.get.any (fun t => t.spelling == "赔偿" && t.declaresTerm)
+#guard handlePetitions.termEntries.get.any (fun t => t.spelling == "申诉" && !t.declaresTerm)
 #print axioms seekCompensation.compensationFor
 
 #guard (sentences.filter (·.source.provision.paragraph == "1")).length == 6

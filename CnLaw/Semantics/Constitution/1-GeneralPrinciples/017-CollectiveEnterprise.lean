@@ -19,115 +19,76 @@ formalized_article article17
   where
   | S economicAutonomy source 17 "1"
     -- AI 层级原文：句子｜集体经济组织在接受国家计划指导和遵守有关法律的前提下，有独立进行经济活动的自主权。
-      ({ conclusion := "符合当版所列条件的集体经济组织有独立进行经济活动的自主权。",
-         scopeNote := "1993 年删除接受国家计划指导的前提；保留须遵守有关法律。",
-         value := assessAutonomy organization domain collectiveCharacter prerequisites })
-    | NOUN export_term collectiveOrganizationTerm  -- AI 层级原文：名词短语｜集体经济组织
-      | ADJ "集体" =>
+    model autonomyRight
+    | NOUN .nsubj condition organization export_term collectiveOrganizationTerm  -- AI 层级原文：名词短语｜集体经济组织
+      | ADJ "集体" .amod =>
           model collectiveCharacter : ObjectId := ⟨"cn.constitution.art17.collectiveCharacter"⟩ =>
             { explanation := "限定组织的集体性质，不要求是第八条的农村组织。" }
-      | NOUN "经济" =>
+      | NOUN "经济" .compound =>
           model domain := publicOwnershipFoundation.economicDomain =>
             { explanation := "限定组织所在的经济领域。" }
       | NOUN "组织" =>
           model organization : ObjectId := ⟨"cn.constitution.art17.collectiveEconomicOrganization"⟩ =>
-              { explanation := "这里是一般组织类别，不限于第八条农村经济组织，也不由名称推定已归类。" }
-    | ADP .adjunction model prerequisites :=  -- AI 层级原文：介词短语·修饰｜在接受国家计划指导和遵守有关法律的前提下
-        (if historical.isSome != legacyConjunction.isSome then none else
-          some (legacyConjunction, fun (scope : FactStatus) (lawEvidence : ObjectId → ObjectId → ObjectId → FactStatus)
-              (planEvidence : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-            (withinScope scope, underCondition (asCondition precondition
-              (lawEvidence compatibleLaw law relevance)),
-              historical.elim .established (fun (accept, target, plan, issuer) =>
-                planEvidence accept target plan issuer))))
-      | ADP "在" =>
-          model withinScope := FactStatus.and =>
-            { explanation := "在该前提下的权利限于本款活动。" }
-      | NOUN  -- AI 层级原文：名词短语｜接受国家计划指导和遵守有关法律的前提
-        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜接受国家计划指导和遵守有关法律的
-          | VERB through .amended1988 model historical :=  -- AI 层级原文：动词短语｜接受国家计划指导
-              (planDirection, guidance, guidancePlan, guidanceIssuer)
-            | VERB "接受" =>
-                model planDirection : ObjectId := ⟨"cn.constitution.art17.planGuidance"⟩ =>
-                  { explanation := "旧版额外要求接受国家计划指导，删除后不再是本句条件。" }
-            | NOUN  -- AI 层级原文：名词短语｜国家计划指导
-              | NOUN "国家" =>
-                  model guidanceIssuer := stateNature.subject =>
-                    { explanation := "国家为旧版计划指导所属主体。" }
-              | NOUN "计划" =>
-                  model guidancePlan : ObjectId := ⟨"cn.constitution.art17.guidancePlan"⟩ =>
-                    { explanation := "旧版的计划对象，不延续到 1993 年后的本款条件。" }
-              | NOUN "指导" =>
-                  model guidance : ObjectId := ⟨"cn.constitution.art17.nationalPlanGuidance"⟩ =>
-                    { explanation := "接受的客体是计划指导，不是全面完成计划。" }
-          | CCONJ "和" through .amended1988 =>
-              model legacyConjunction := FactStatus.and =>
-                { explanation := "旧版的两项前提共同成立。" }
-          | VERB  -- AI 层级原文：动词短语｜遵守有关法律
-            | VERB "遵守" =>
-                model compatibleLaw : ObjectId := ⟨"cn.constitution.art17.complyRelevantLaw"⟩ =>
+            { explanation := "这里是一般组织类别，不限于第八条农村经济组织，也不由名称推定已归类。" }
+    | ADP .adjunction .advmod
+      | ADP "在", { explanation := "引出本句自主权的当版前提。" }
+      | NOUN .obl
+        | VERB .adjunction
+          | VERB .all
+            | VERB through .amended1988
+              | VERB "接受" =>
+                  model planDirection : ObjectId := ⟨"cn.constitution.art17.planGuidance"⟩ =>
+                    { explanation := "旧版额外要求接受国家计划指导，删除后不再是本句条件。" }
+              | NOUN .obj
+                | NOUN .nmod
+                  | NOUN "国家" .nmod =>
+                      model guidanceIssuer := stateNature.subject =>
+                        { explanation := "国家为旧版计划指导所属主体。" }
+                  | NOUN "计划" =>
+                      model guidancePlan : ObjectId := ⟨"cn.constitution.art17.guidancePlan"⟩ =>
+                        { explanation := "旧版的计划对象，不延续到 1993 年后的本款条件。" }
+                | NOUN "指导" =>
+                    model guidance : ObjectId := ⟨"cn.constitution.art17.nationalPlanGuidance"⟩ =>
+                      { explanation := "接受的客体是计划指导，不是全面完成计划。" }
+            | CCONJ "和" through .amended1988 => { explanation := "在当时版次连接两个共同成立的条件。" }
+            | VERB
+              | VERB "遵守" =>
+                  model compatibleLaw : ObjectId := ⟨"cn.constitution.art17.complyRelevantLaw"⟩ =>
                     { explanation := "各版均要求遵守有关法律。" }
-            | NOUN  -- AI 层级原文：名词短语｜有关法律
-              | ADJ "有关" =>
-                  model relevance : ObjectId := ⟨"cn.constitution.art17.legalRelevance"⟩ =>
-                    { explanation := "只要求遵守有关法律，不把不相干的法律当证据。" }
-              | NOUN "法律" =>
-                  model law : ObjectId := ⟨"cn.constitution.art17.relevantStatute"⟩ =>
-                    { explanation := "与该经济活动有关的法律。" }
-          | PART "的" =>
-              model asCondition : (ObjectId → FactStatus → PropertyAttribution ObjectId FactStatus) :=
-                (fun key status => ⟨key, status⟩) =>
-                  { explanation := "前提所限定的是本款自主权，不是第二款的管理职责。" }
+              | NOUN .obj
+                | ADJ "有关" .amod =>
+                    model relevance : ObjectId := ⟨"cn.constitution.art17.legalRelevance"⟩ =>
+                      { explanation := "只要求遵守有关法律，不把不相干的法律当证据。" }
+                | NOUN "法律" =>
+                    model law : ObjectId := ⟨"cn.constitution.art17.relevantStatute"⟩ =>
+                      { explanation := "与该经济活动有关的法律。" }
+          | PART "的", { explanation := "前提所限定的是本款自主权，不是第二款的管理职责。" }
         | NOUN "前提" =>
             model precondition : ObjectId := ⟨"cn.constitution.art17.autonomyPrecondition"⟩ =>
               { explanation := "新旧版列明的前提不同，不能自动沿用已删条件。" }
-      | ADP "下" =>
-          model underCondition : (PropertyAttribution ObjectId FactStatus → FactStatus) :=
-            (fun premise => if premise.subject == economicAutonomy.precondition then premise.property else .negated) =>
-            { explanation := "回指在字引出的整组前提。" }
+      | ADP "下" .«case», { explanation := "回指在字引出的整组前提。" }
     | PUNCT "，"
-    | VERB model assessAutonomy :=  -- AI 层级原文：动词短语｜有独立进行经济活动的自主权
-        (fun organization domain collectiveCharacter (prerequisites :
-            Option (Option (FactStatus → FactStatus → FactStatus) ×
-              (FactStatus → (ObjectId → ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
-                (FactStatus → FactStatus) × FactStatus × FactStatus))) => do
-          guard (domain == activityDomain && collectiveCharacter == economicAutonomy.collectiveCharacter)
-          let (joinConditions, evidence) ← prerequisites
-          let entitlement := attributed conduct autonomyModality
-          let effective := { (autonomy joinConditions) with effect := entitlement.property }
-          return (organization, effective, fun (scope : FactStatus) (identity : ObjectId → FactStatus)
-              lawEvidence planEvidence (requested : ObjectId → ObjectId → ObjectId → FactStatus) =>
-            let (restrictedScope, lawful, planned) := evidence scope lawEvidence planEvidence
-            effective.activeStatus
-              (restrictedScope (independent requested entitlement.subject activity activityDomain),
-                identity organization, lawful, planned)))
+    | VERB
       | VERB "有" =>
-          model autonomy :=
-            (fun (joinConditions : Option (FactStatus → FactStatus → FactStatus)) => scopedRule NKind.right
-              (fun (actor, law, plan) => FactStatus.and actor ((joinConditions.getD fun law _ => law) law plan))) =>
-              { explanation := "旧版两项前提须共同具备；新版不使用计划指导证据作为本句前提。" }
-      | NOUN  -- AI 层级原文：名词短语｜独立进行经济活动的自主权
-        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜独立进行经济活动的
-          | ADV "独立" =>
-              model independent :=
-                (fun requested (act target field : ObjectId) =>
-                  Observation.read (act, target, field) requested) =>
+          model ascription : NormativeAscription := .ascribes =>
+            { explanation := "符合当版前提时享有自主权。" }
+      | NOUN .obj
+        | VERB .adjunction .acl
+          | VERB
+            | ADV "独立" .advmod =>
+                model independent : ObjectId := ⟨"cn.constitution.art17.independentConduct"⟩ =>
                   { explanation := "核所问是否属独立进行经济活动；不以已实际进行为享有权利的条件。" }
-          | VERB "进行" =>
-              model conduct : ObjectId := ⟨"cn.constitution.art17.conductActivity"⟩ =>
-                { explanation := "自主权指行为的独立进行，不另设给付。" }
-          | NOUN  -- AI 层级原文：名词短语｜经济活动
-            | NOUN "经济" =>
-                model activityDomain := publicOwnershipFoundation.economicDomain =>
-                  { explanation := "所进行的是经济活动。" }
-            | NOUN "活动" =>
-                model activity : ObjectId := ⟨"cn.constitution.art17.economicActivity"⟩ =>
-                  { explanation := "是权利指向的活动，不等同于企业身份。" }
-          | PART "的" =>
-              model attributed : (ObjectId → NKind → PropertyAttribution ObjectId NKind) :=
-                (fun act kind => ⟨act, kind⟩) =>
-                  { explanation := "将自主权限于独立进行经济活动。" }
+            | VERB "进行" =>
+                model conduct : ObjectId := ⟨"cn.constitution.art17.conductActivity"⟩ =>
+                  { explanation := "自主权指行为的独立进行，不另设给付。" }
+            | NOUN .obj
+              | NOUN "经济" .compound =>
+                  model activityDomain := publicOwnershipFoundation.economicDomain =>
+                    { explanation := "所进行的是经济活动。" }
+              | NOUN "活动" =>
+                  model activity : ObjectId := ⟨"cn.constitution.art17.economicActivity"⟩ =>
+                    { explanation := "是权利指向的活动，不等同于企业身份。" }
+          | PART "的", { explanation := "将自主权限于独立进行经济活动。" }
         | NOUN "自主权" =>
             model autonomyModality : NKind := .right =>
               { explanation := "组织有独立进行经济活动的自主权，适用条件取各版原文。" }
@@ -263,31 +224,64 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«017-CollectiveEnte
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.LegalModel CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.CollectiveEnterprise
 
-private def sentences := article17.reviewProjection.sentences
+private def sentences := article17.reviewProjection.get.sentences
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "2")).length == 6
 
-#guard (economicAutonomy.modelAt .enacted1982).any (fun m =>
-  m.expected.2.1.effect == .right &&
-  m.expected.2.1.activeStatus (.established, .established, .established, .negated) == .negated)
-#guard (economicAutonomy.modelAt .amended1993).any (fun m =>
-  m.expected.2.1.activeStatus (.established, .established, .established, .negated) == .established)
-#guard (economicAutonomy.modelAt .amended2018).any (fun m =>
-  m.expected.2.1.activeStatus (.established, .established, .undetermined, .established) == .undetermined)
+private def autonomyScope (edition : Edition) (scope : FactStatus)
+    (identity : ObjectId → FactStatus)
+    (legal : ObjectId → ObjectId → ObjectId → FactStatus)
+    (planned : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
+    (requested : ObjectId → ObjectId → ObjectId → FactStatus) : Option FactStatus := do
+  let some query := economicAutonomy.autonomyRight.queryAt edition | none
+  let facts : SourceConditionEvidence := ⟨fun source =>
+    match source.role, source.content with
+    | .nsubj, .nominal nominal =>
+      if nominal.head == economicAutonomy.organization &&
+          nominal.qualifiers.contains economicAutonomy.collectiveCharacter &&
+          nominal.qualifiers.contains economicAutonomy.domain then identity nominal.head
+      else .undetermined
+    | .obl, .predicate frame =>
+      match frame.predicate, frame.qualifiedObject? with
+      | some action, some target =>
+        if action == economicAutonomy.compatibleLaw then
+          match target.modifierAt? .amod with
+          | some relevance => legal action target.head relevance.value
+          | none => .undetermined
+        else if action == economicAutonomy.planDirection then
+          match target.modifierAt? .nmod with
+          | some plan =>
+            match target.qualifications.filter (fun edge => edge.governed == plan && edge.role == .nmod) with
+            | [issuer] => planned action target.head plan.value issuer.modifier.value
+            | _ => .undetermined
+          | none => .undetermined
+        else .undetermined
+      | _, _ => .undetermined
+    | _, _ => .undetermined⟩
+  let (status, frame) ← (query.validatedNormativeFrame scope facts).toOption
+  let [position] := frame.positions | none
+  guard (position.modality.value == .right)
+  let [content] := position.contents | none
+  let action ← content.predicate
+  let target ← content.qualifiedObject?
+  let domain ← target.modifierAt? .compound
+  return status.and (requested action target.head domain.value)
 
 private def economicActivity (e : Edition) (law plan : FactStatus) :=
-  (economicAutonomy.modelAt e).map fun m =>
-    m.expected.2.2 .established (fun id => if id == economicAutonomy.organization then .established else .negated)
-      (fun condition statute scope =>
-        if condition == economicAutonomy.compatibleLaw && statute == economicAutonomy.law &&
-          scope == economicAutonomy.relevance then law else .negated)
-      (fun condition guidance planId issuer =>
-        if condition == economicAutonomy.planDirection && guidance == economicAutonomy.guidance &&
-          planId == economicAutonomy.guidancePlan && issuer == economicAutonomy.guidanceIssuer then plan else .negated)
-      (fun act obj field => if act == economicAutonomy.conduct && obj == economicAutonomy.activity &&
-        field == CnLaw.Semantics.Constitution.EconomicSystem.publicOwnershipFoundation.economicDomain then .established else .negated)
+  autonomyScope e .established (fun id => if id == economicAutonomy.organization then .established else .negated)
+    (fun condition statute scope =>
+      if condition == economicAutonomy.compatibleLaw && statute == economicAutonomy.law &&
+        scope == economicAutonomy.relevance then law else .negated)
+    (fun condition guidance planId issuer =>
+      if condition == economicAutonomy.planDirection && guidance == economicAutonomy.guidance &&
+        planId == economicAutonomy.guidancePlan && issuer == economicAutonomy.guidanceIssuer then plan else .negated)
+    (fun act obj field => if act == economicAutonomy.conduct && obj == economicAutonomy.activity &&
+      field == CnLaw.Semantics.Constitution.EconomicSystem.publicOwnershipFoundation.economicDomain then .established else .negated)
 
+#guard economicActivity .enacted1982 .established .negated == some .negated
+#guard economicActivity .amended1993 .established .negated == some .established
+#guard economicActivity .amended2018 .undetermined .established == some .undetermined
 
 #guard economicActivity .enacted1982 .established .undetermined == some .undetermined
 #guard economicActivity .amended1993 .established .undetermined == some .established
@@ -444,18 +438,18 @@ private def redirectPersonnelTarget (tree : ClauseTree ReviewTypeBinding) :
   governance e (some `personnelOnly) .negated .negated == some (.established, .negated, .negated, .established)
 
 open CnLaw.Semantics.Constitution.StateEnterprise in
-#guard (economicAutonomy.modelAt .enacted1982).any fun m =>
-  let assess := m.expected.2.2 .established
+#guard
+  let assess := autonomyScope .enacted1982 .established
   let yes := fun (_ : ObjectId) => FactStatus.established
   let evidence := fun (_ _ _ : ObjectId) => FactStatus.established
   let planned := fun (_ _ _ : ObjectId) (_ : ObjectId) => FactStatus.established
   assess (fun id => if id == operateAutonomously.stateRun then .established else .negated)
-    evidence planned evidence == .negated &&
+    evidence planned evidence == some .negated &&
   assess yes evidence (fun act _ _ _ =>
-    if act == operateAutonomously.fulfill then .established else .negated) evidence == .negated &&
-  assess yes evidence planned (fun _ _ _ => .undetermined) == .undetermined &&
+    if act == operateAutonomously.fulfill then .established else .negated) evidence == some .negated &&
+  assess yes evidence planned (fun _ _ _ => .undetermined) == some .undetermined &&
   assess yes evidence planned (fun _ obj _ =>
-    if obj == operateAutonomously.oldManagement then .established else .negated) == .negated
+    if obj == operateAutonomously.oldManagement then .established else .negated) == some .negated
 
 #guard (governanceForSyntax .amended2018 none).toOption.any fun query =>
   query .established (fun _ => .established) (fun _ _ _ => .negated)

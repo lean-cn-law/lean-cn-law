@@ -122,7 +122,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«026-Environment»
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Semantics.Constitution CnLaw.Objects
 open CnLaw.Semantics.Constitution.Environment
 
-private def sentences := article26.reviewProjection.sentences
+private def sentences := article26.reviewProjection.get.sentences
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "2")).length == 6
@@ -291,7 +291,7 @@ private def selectPlanting26 (organize encourage target : FactStatus) : Option F
    (.duty, forests.encouragePlanting, forests.plantingTrees, .negated),
    (.duty, forests.protectTrees, forests.trees, .established)]
 #guard ["生活环境", "生态环境", "污染"].all fun word =>
-  protectEnvironment.termEntries.any (fun e => e.declaresTerm && e.spelling == word)
+  protectEnvironment.termEntries.get.any (fun e => e.declaresTerm && e.spelling == word)
 
 private def testedEnvironment : ObjectId := ⟨"case.environment"⟩
 private def inquiryOn (entity : ObjectId) (knownNature : FactStatus) :=

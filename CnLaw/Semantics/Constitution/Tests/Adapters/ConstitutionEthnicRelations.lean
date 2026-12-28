@@ -109,7 +109,7 @@ private def freedomEffect : Option NKind := do
   return culturalFreedoms.languageModality
 
 private def project (name : Lean.Name) (sentence : SentenceProjection) (kind : NKind) : Option Norm := do
-  let [original] := article4.reviewProjection.sentences.filter (·.source == sentence.source) | none
+  let [original] := article4.reviewProjection.get.sentences.filter (·.source == sentence.source) | none
   guard (sentence.tree.shape == original.tree.shape && sentence.key == original.key &&
     name == `CnLaw.Semantics.Constitution.EthnicRelations ++ original.legacyDeclarationKey)
   if sentence.source == assistance.reading.source then
@@ -145,7 +145,7 @@ def compareArticle (snapshot : Snapshot) (articles : List CompiledArticle)
     select ``culturalFreedoms.languageModality [``culturalFreedoms.customsModality] freedomEffect
   ].filterMap id
   let results := comparePayloads snapshot articles effects project
-  let expected := article4.reviewProjection.sentences.filter
+  let expected := article4.reviewProjection.get.sentences.filter
     (·.source.provision.edition == areas.provision.edition)
   expected.map fun sentence =>
     let result := match results.filter (·.1 == sentence.source) with

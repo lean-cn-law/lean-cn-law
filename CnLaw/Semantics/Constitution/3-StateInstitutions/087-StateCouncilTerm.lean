@@ -46,13 +46,13 @@ formalized_article article87
     | PUNCT "。"
   | S limit source 87 "2"  -- AI 层级原文：句子｜总理、副总理、国务委员连续任职不得超过两届。
     | NOUN .nsubj  -- AI 层级原文：名词短语｜总理、副总理、国务委员
-      | NOUN "总理" => model premier := councilResponsibility.head.id =>
+      | NOUN "总理" => model premier := councilResponsibility.head =>
           { explanation := "与国务院组成中的对应职务一致。" }
       | PUNCT "、", { explanation := "连接同一谓语支配的职务。" }
-      | NOUN "副总理" .conj => model vice := composition.viceSeat.1.id =>
+      | NOUN "副总理" .conj => model vice := composition.viceSeat =>
           { explanation := "与国务院组成中的对应职务一致。" }
       | PUNCT "、", { explanation := "连接同一谓语支配的职务。" }
-      | NOUN "国务委员" .conj => model councillor := composition.councillorSeat.1.id =>
+      | NOUN "国务委员" .conj => model councillor := composition.councillorSeat =>
           { explanation := "与国务院组成中的对应职务一致。" }
     | VERB as limitFrame  -- AI 层级原文：动词短语｜连续任职不得超过两届
       | VERB .adjunction .advcl  -- AI 层级原文：动词短语·修饰｜连续任职
@@ -75,6 +75,7 @@ formalized_article article87
 end CnLaw.Semantics.Constitution.StateCouncilTerm
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Kernel.Syntax.Query.Quantifiers
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«087-StateCouncilTerm»
 import CnLawNational.N.Constitution.S001.Part002
@@ -83,7 +84,7 @@ open CnLaw.Semantics.Constitution.StateCouncilTerm
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
-private def rows := article87.reviewProjection.sentences
+private def rows := article87.reviewProjection.get.sentences
 private def reference := CnLawNational.N.Constitution.S001.i_186.rules ++ CnLawNational.N.Constitution.S001.i_187.rules
 #guard rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
 #guard ((rows.filter (·.source.provision.edition == "2018-03-11")).map (·.source.quotation)) ==
@@ -191,7 +192,9 @@ private def exceeds (facts : NumericMemberBoundCase) : Option FactStatus :=
     exceeds (boundFacts premier 3) == some .established &&
     exceeds (boundFacts vice 3) == some .established &&
     exceeds (boundFacts councillor 3) == some .established &&
-    (composition.seatScope ⟨⟨"cn.office.secretaryGeneral"⟩⟩).isSome &&
+    (composition.syntax.nominalMembersAtSyntaxRef? `compositionMembers).any (fun members =>
+      members.any (fun member =>
+        member.headBinding.any (fun binding => binding.value == some ⟨"cn.office.secretaryGeneral"⟩))) &&
     exceeds (boundFacts ⟨"cn.office.secretaryGeneral"⟩ 3) == none &&
     exceeds (boundFacts ⟨"cn.office.minister"⟩ 3) == none
 

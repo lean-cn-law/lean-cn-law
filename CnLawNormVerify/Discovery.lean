@@ -59,9 +59,18 @@ unsafe def discoverCheckedReader (decl : Name) : MetaM Json := do
         | throwError "Expected one versioned input: {model}"
       pure (key, key)
     else do
-      unless fn.getString! == "modelInEdition" || fn.getString! == "modelAt" do
-        throwError "Unsupported reader: {model}"
-      pure (fn, fn.getPrefix)
+      if fn.getString! == "modelAtKnown" then
+        let selected := fn.getPrefix.str "modelAt"
+        let some (.defnInfo known) := env.find? fn | throwError "Missing checked reader: {fn}"
+        unless env.contains selected && known.type.getUsedConstants.contains selected &&
+            (known.value.getUsedConstants.contains ``CnLaw.Syntax.RetainedSource.constantModelKnown ||
+             known.value.getUsedConstants.contains ``Option.get) do
+          throwError "Unsupported checked reader: {model}"
+        pure (selected, fn.getPrefix)
+      else
+        unless fn.getString! == "modelInEdition" || fn.getString! == "modelAt" do
+          throwError "Unsupported reader: {model}"
+        pure (fn, fn.getPrefix)
   let some idx := env.getModuleIdxFor? origin | throwError "Missing owner: {origin}"
   let metadataExpr ← Meta.mkAppM ``readingMetadata #[mkConst model]
   let reading ← Meta.evalExpr ReadingMetadata (mkConst ``ReadingMetadata) metadataExpr
@@ -427,7 +436,7 @@ private unsafe def realizedMappings (i : ModuleIdx)
   let env ← getEnv
   for decl in CnLaw.Syntax.articleProjectionTag.ext.getModuleEntries env i do
     let article ← Meta.evalExpr CnLaw.Syntax.ArticleProjection
-      (mkConst ``CnLaw.Syntax.ArticleProjection) (mkConst decl)
+      (mkConst ``CnLaw.Syntax.ArticleProjection) (← CnLaw.Syntax.projectionValueExpr decl)
     let mut printed : NameMap (List (Option SourceText)) := {}
     let mut selections : NameMap (List SourceText) := {}
     -- Only policy-free compact mappings have edition-independent typed pieces.

@@ -214,8 +214,9 @@ private structure RetainedExpansionState where
   let entries := mkIdentFrom mapping (mapping.getId.str "termEntries")
   clauseCommands := clauseCommands.push (← `(
     @[terminology_projection, legal_auxiliary "AI: selected retained trees and edition-local term spans"]
-    def $entries := (($editions).flatMap $occurrences).map fun occurrence =>
-      { occurrence with printedProjection := some $(quote entries.getId), varyingTree := true }))
+    def $entries : Thunk (List Terminology.Entry) := Thunk.mk fun _ =>
+      (($editions).flatMap $occurrences).map fun occurrence =>
+        { occurrence with printedProjection := some $(quote entries.getId), varyingTree := true }))
   views := views.push ⟨view.raw⟩
   inheritedChecks := inheritedChecks.push (← `(
     ArticleSentence.checkProjectedModels $editions
@@ -725,7 +726,7 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
           | none => `(CnLaw.Edition.Family.prepareWindowLookup $family inferInstance $evidence)
         clauseCommands := clauseCommands.push (← `(@[terminology_projection,
             legal_auxiliary "AI: term and model discovery derived from the authored syntax node"]
-          def $registered : List Terminology.Entry :=
+          def $registered : Thunk (List Terminology.Entry) := Thunk.mk fun _ =>
             let source := ($base).reading.source
             -- The same prepared layout and token sequence determine the same tree.
             -- Keep only actual bindings, never a location inferred from a window.
@@ -761,15 +762,22 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
     let compiled := (((commands ++ clauseCommands).push grouped).push nativeEntry) ++ competitionCommands
     if let some family := reviewFamily then
       let published := mkIdentFrom name (name.getId.str "reviewProjection")
-      let entry ← `(@[article_review_projection] def $published : ArticleProjection :=
-        Article.projectForReview $name $family [$insertions,*])
+      let entry ← `(@[article_review_projection] def $published : Thunk ArticleProjection :=
+        Thunk.mk fun _ => Article.projectForReview $name $family [$insertions,*])
+      let pointReview := mkIdentFrom name (name.getId.str "reviewProjectionAt")
+      let pointEntry ← `(@[legal_auxiliary "Review the requested printing only"]
+        def $pointReview := Article.projectForReviewAt $name $family [$insertions,*] [])
       let readings := mkIdentFrom name (name.getId.str "readingProjection")
       let typedEntry ← `(@[legal_auxiliary "AI: per-edition typed candidates with their word coordinates"]
-        def $readings : List SentenceReadingProjection := Article.projectReadings $name $family)
+        def $readings : Thunk (List SentenceReadingProjection) :=
+          Thunk.mk fun _ => Article.projectReadings $name $family)
+      let pointReadings := mkIdentFrom name (name.getId.str "readingProjectionAt")
+      let pointTypedEntry ← `(@[legal_auxiliary "Read typed candidates at the requested printing only"]
+        def $pointReadings := Article.projectReadingsAt $name $family)
       let coverage := mkIdentFrom name (name.getId.str "projectedModelCoverage")
       let checked ← `(@[article_projected_model_coverage, legal_auxiliary "AI: verify inherited models at each actual edition occurrence"]
-        def $coverage : List String := List.flatten [$inheritedChecks,*])
-      return mkNullNode (compiled.push entry |>.push typedEntry |>.push checked)
+        def $coverage : Thunk (List String) := Thunk.mk fun _ => List.flatten [$inheritedChecks,*])
+      return mkNullNode (compiled.push entry |>.push pointEntry |>.push typedEntry |>.push pointTypedEntry |>.push checked)
     else
       return mkNullNode compiled
   | _ => Macro.throwUnsupported

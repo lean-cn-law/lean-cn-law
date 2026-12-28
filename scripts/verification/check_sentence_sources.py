@@ -22,6 +22,7 @@ def formal_rows(modules: list[str], law: str | None, articles: list[str]) -> lis
     selected_law = "none" if law is None else "(some " + json.dumps(law, ensure_ascii=False) + ")"
     selected_articles = ", ".join(json.dumps(article, ensure_ascii=False) for article in articles)
     driver = f"""import CnLaw.Kernel.Syntax.Source.SentenceAddress
+import CnLaw.Kernel.Syntax.Reference.Interpretations
 {imports}
 open CnLaw CnLaw.Syntax Lean
 set_option maxRecDepth 8192 in
@@ -33,7 +34,7 @@ set_option maxHeartbeats 9000000 in
   let mut rows : Array Json := #[]
   for idx in [:env.header.moduleNames.size] do
     for decl in articleProjectionTag.ext.getModuleEntries env idx do
-      let article ← Meta.evalExpr ArticleProjection (mkConst ``ArticleProjection) (mkConst decl)
+      let article ← Meta.evalExpr ArticleProjection (mkConst ``ArticleProjection) (← projectionValueExpr decl)
       let some first := article.sentences.head?
         | throwError "Empty formal article projection {{decl}}"
       let .registered law := first.source.provision.law

@@ -71,7 +71,8 @@ private unsafe def checkedBindings [BEq α] [Hashable α] (resolve : Name → Me
         bindings := bindings.insert evidence.reader ((bindings.get? evidence.reader).getD #[] |>.push evidence)
     if bindings.isEmpty then continue
     for decl in projections do
-      let article ← Meta.evalExpr ArticleProjection (mkConst ``ArticleProjection) (mkConst decl)
+      let article ← Meta.evalExpr ArticleProjection (mkConst ``ArticleProjection)
+        (← projectionValueExpr decl)
       for sentence in article.sentences do
         let reader := decl.getPrefix.getPrefix ++ sentence.legacyDeclarationKey
         let some candidates := bindings.get? reader | continue

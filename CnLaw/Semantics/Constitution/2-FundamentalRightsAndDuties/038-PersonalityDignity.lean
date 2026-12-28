@@ -133,7 +133,7 @@ open CnLaw.Semantics.Constitution.PersonalityDignity
       let actual := dignityInviolable.protection.activeStatus (scope, input)
       actual == scope.and (person.and nationality)
 
-private def sentences := article38.reviewProjection.sentences
+private def sentences := article38.reviewProjection.get.sentences
 
 example : CnLaw.Semantics.Constitution.PersonalityDignity.dignityInviolable.country =
     CnLaw.Semantics.Constitution.CitizenshipAndRights.defineCitizenship.citizenshipState := rfl
@@ -179,7 +179,7 @@ private def evidenceOnly (act : ObjectId) (status : FactStatus) : ObjectId → F
   ban.activeStatus (.established, .negated, evidenceOnly act .established) == .negated)
 #guard ban.activeStatus (.established, .established,
   evidenceOnly ⟨"not-an-enumerated-act"⟩ .established) == .negated
-#guard dignityInviolable.termEntries.any (fun row => row.declaresTerm && row.spelling == "人格尊严")
+#guard dignityInviolable.termEntries.get.any (fun row => row.declaresTerm && row.spelling == "人格尊严")
 
 
 private def subject : ObjectId := ⟨"subject"⟩
@@ -224,8 +224,8 @@ private def spanText (row : SentenceProjection) (span : Nat × Nat) : String :=
       spanText row acts.span == "侮辱、诽谤和诬告陷害" && acts.parent == means.parent)
 
 #print axioms prohibitedDignityActs.prohibitAt
-#print axioms article38.reviewProjection
-#guard prohibitedDignityActs.termEntries.any (fun row => !row.declaresTerm && row.spelling == "公民")
+#print axioms article38.reviewProjection.get
+#guard prohibitedDignityActs.termEntries.get.any (fun row => !row.declaresTerm && row.spelling == "公民")
 
 open CnLaw.Semantics.Constitution
 #guard sentences.all fun row =>

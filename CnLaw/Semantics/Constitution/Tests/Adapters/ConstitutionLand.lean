@@ -11,7 +11,7 @@ open CnLaw.Semantics.Constitution.Land
 open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
 open CnLawNormVerify.ArticleAlignment
 
-def projection := article10.reviewProjection
+def projection := article10.reviewProjection.get
 def current := urbanLand.modelAtKnown .amended2018
 private def articles : List CompiledArticle := normverify_compiled_articles
 

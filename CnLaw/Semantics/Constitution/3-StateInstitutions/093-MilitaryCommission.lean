@@ -123,7 +123,7 @@ open CnLaw.Semantics.Constitution.RuleOfLaw
 open CnLaw.Semantics.Constitution.StateInstitution
 open CnLawNational.N.Constitution.S001
 
-private def rows93 := article93.reviewProjection.sentences
+private def rows93 := article93.reviewProjection.get.sentences
 private def reference93 := [i_197, i_198, i_199, i_200, i_201, i_202, i_203].flatMap (·.rules)
 
 -- The independent 2018 extraction has seven printed spans, including

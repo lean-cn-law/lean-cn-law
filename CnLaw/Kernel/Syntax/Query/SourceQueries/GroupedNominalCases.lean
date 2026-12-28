@@ -6,6 +6,79 @@ namespace CnLaw.Syntax
 open CnLaw.Organization
 open CnLaw.Objects
 
+
+/-- Corresponding members of two real predicate roles. The binding paths
+are retained so same-spelling members remain distinct. -/
+structure SourceNominalAssociation where
+  left : SourceBinding (Option ObjectId)
+  right : SourceBinding (Option ObjectId)
+  deriving BEq
+
+private def containsSource (host member : GornAddress) : Bool :=
+  member.depth ≥ host.depth && member.take host.depth == host
+
+/-- Select corresponding members from the already resolved predicate frame.
+A single left/right member is unambiguous; larger groups require one genuine
+source reference per right member. No positional pairing or Cartesian product
+is a fallback. Extra, duplicate, foreign and ambiguous links fail closed. -/
+private def SourceQuery.associatedNominalMembersFor? (source : NativeSentenceSource)
+    (predicate : Lean.Name) (leftRole rightRole : UD.DepRel)
+    (qualifier : Option UD.DepRel) (bijective : Bool) :
+    Option (List SourceNominalAssociation) := do
+  guard (leftRole != rightRole)
+  let frame ← source.nativeFrameFor? predicate
+  let leftArgument ← frame.argumentAt? leftRole
+  let rightArgument ← frame.argumentAt? rightRole
+  let left ← leftArgument.nominalStructure.mapM (·.headBinding)
+  let rightGroups ← rightArgument.nominalStructure.mapM (fun member => do
+    let head ← member.headBinding
+    match qualifier with
+    | none => some [head]
+    | some role =>
+      (member.attachments.filter (fun edge => edge.governedSource == head.source &&
+        edge.role == role)).mapM fun edge => do
+        let some (.bound binding) := edge.facet | none
+        return binding)
+  let right := rightGroups.flatten
+  guard (!left.isEmpty && !right.isEmpty && (!bijective || left.length == right.length) &&
+    (left.map (·.source)).eraseDups.length == left.length &&
+    (right.map (·.source)).eraseDups.length == right.length &&
+    (left ++ right).all (fun binding => binding.reference?.isSome))
+  let some rightTree := source.tree.subtreeAt rightArgument.source | none
+  let marked := (sourceOccurrences rightTree).filterMap fun (path, _, label) => do
+    let ref ← label.cat.note.bind (·.pairedWith)
+    return (rightArgument.source * path, ref)
+  if marked.isEmpty then
+    let [a] := left | none
+    let [b] := right | none
+    return [⟨a,b⟩]
+  guard (marked.length == right.length)
+  let occurrences := sourceOccurrences source.tree
+  let related ← right.mapM fun b => do
+    let [(host, ref)] := marked.filter (fun (host, _) => containsSource host b.source) | none
+    guard ((right.filter (fun other => containsSource host other.source)).length == 1)
+    let (target, _) ← resolveSourceEndpoint? occurrences ref
+    let [a] := left.filter (fun binding => containsSource target binding.source) | none
+    return (⟨a,b⟩ : SourceNominalAssociation)
+  guard ((related.map (·.left.source)).eraseDups.length == left.length)
+  return related
+
+/-- For a genuine one-to-one correspondence of argument members and a
+qualifier of the other argument, require the original complete bijection. -/
+def SourceQuery.pairedNominalMembers? (source : NativeSentenceSource)
+    (predicate : Lean.Name) (leftRole rightRole qualifier : UD.DepRel) :
+    Option (List SourceNominalAssociation) :=
+  source.associatedNominalMembersFor? predicate leftRole rightRole (some qualifier) true
+
+/-- For explicitly related direct members, several actual right members
+may refer to the same left member. Every right member must have one
+source endpoint, and every actual left member must be represented.
+The same reader enforces all endpoint and source-scope constraints. -/
+def SourceQuery.associatedNominalMembers? (source : NativeSentenceSource)
+    (predicate : Lean.Name) (leftRole rightRole : UD.DepRel) :
+    Option (List SourceNominalAssociation) :=
+  source.associatedNominalMembersFor? predicate leftRole rightRole none false
+
 /-- Additional membership is independent evidence keyed by the actual
 scope category and the candidate. An open list does not settle that
 evidence, and an exhaustive list cannot be expanded by it. -/

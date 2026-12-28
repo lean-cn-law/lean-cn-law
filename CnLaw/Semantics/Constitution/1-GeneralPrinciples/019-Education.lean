@@ -483,7 +483,7 @@ private def promotionEvidence19 (actor : ObjectId)
   let [observed] := qualification.participants | none
   return (modality,observed.status)
 
-private def sentences := article19.reviewProjection.sentences
+private def sentences := article19.reviewProjection.get.sentences
 #guard sentences.length == 30
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard [1, 2, 3, 4, 5].all fun p => (sentences.filter (·.source.provision.paragraph == toString p)).length == 6
@@ -582,7 +582,7 @@ private def sameObjectConditions := educationalConditions fun c =>
       ``encourageSocialEducation.support ``encourageSocialEducation.schoolLegalBasis
       .established (fun _ => .established) (fun _ => .established) == .undetermined
 
-#guard promotePutonghua.termEntries.any (fun e => e.declaresTerm && e.spelling == "普通话")
+#guard promotePutonghua.termEntries.get.any (fun e => e.declaresTerm && e.spelling == "普通话")
 
 open developEducation in
 #guard article19.retainedEditions.all fun edition =>

@@ -91,7 +91,7 @@ private def prohibition (s : SentenceProjection) (kind : NKind) : Option Norm :=
            what := String.join (Tree.tokens operator ++ Tree.tokens predicate) }
 
 private def project (name : Lean.Name) (s : SentenceProjection) (kind : NKind) : Option Norm := do
-  let [original] := article1.reviewProjection.sentences.filter (·.source == s.source) | none
+  let [original] := article1.reviewProjection.get.sentences.filter (·.source == s.source) | none
   guard (s.tree.shape == original.tree.shape && s.key == original.key &&
     name == (``article1.reviewProjection).getPrefix.getPrefix ++ original.legacyDeclarationKey)
   if s.source == ban.reading.source then return ← prohibition s kind

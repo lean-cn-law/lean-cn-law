@@ -582,7 +582,7 @@ formalized_article demo retained_from .amended2004 where
                 fixture = source.replace(old, new)
                 if "此处的用法" in new:
                     fixture += r'''
-#guard demo.reviewProjection.sentences.any fun row =>
+#guard demo.reviewProjection.get.sentences.any fun row =>
   row.tree.children.any fun node =>
     (node.value.cat.review.any (·.description == "此处的用法")) && node.children.length == 2
 '''

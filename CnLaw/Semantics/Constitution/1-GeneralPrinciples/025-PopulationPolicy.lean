@@ -84,7 +84,7 @@ open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.LegalModel CnLaw.Semantics.Cons
 open CnLaw.Semantics.Constitution.PopulationPolicy
 open populationPolicy
 
-private def sentences := article25.reviewProjection.sentences
+private def sentences := article25.reviewProjection.get.sentences
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard sentences.all (·.source.provision.paragraph == "1")
@@ -125,7 +125,7 @@ private def reversePurpose (tree : ClauseTree ReviewTypeBinding) : ClauseTree Re
     .direct (fun _ => .established) (fun _ _ => .established) (fun _ _ _ => .established)⟩ :
       RelationPurposeCase)).toOption.isNone
 #guard ["计划生育", "经济和社会发展计划"].all fun text =>
-  populationPolicy.termEntries.any (fun occ => occ.declaresTerm && occ.spelling == text)
+  populationPolicy.termEntries.get.any (fun occ => occ.declaresTerm && occ.spelling == text)
 
 private def typedAlignment (social : FactStatus) :=
   (populationPolicy.query.evaluate (⟨populationPolicy.state, .qualified

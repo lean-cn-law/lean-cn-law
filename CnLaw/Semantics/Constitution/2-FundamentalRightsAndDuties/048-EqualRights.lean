@@ -176,7 +176,7 @@ import CnLawNational.N.Constitution.S001.Part001
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution.EqualRights
-private def sentences := article48.reviewProjection.sentences
+private def sentences := article48.reviewProjection.get.sentences
 private def national := CnLawNational.N.Constitution.S001.i_111.rules ++ CnLawNational.N.Constitution.S001.i_112.rules
 private def equality := equalLifeRights.equalityRule
 private def protection := stateEqualityMeasures.protectionRule
@@ -295,8 +295,8 @@ private def roleStatuses : List FactStatus := [.established, .negated, .undeterm
     | .error .missingRoot => true
     | _ => false
 
-#guard equalLifeRights.termEntries.any (fun t => t.spelling == "妇女" && t.declaresTerm)
-#guard stateEqualityMeasures.termEntries.any (fun t => t.spelling == "同工同酬" && t.declaresTerm)
+#guard equalLifeRights.termEntries.get.any (fun t => t.spelling == "妇女" && t.declaresTerm)
+#guard stateEqualityMeasures.termEntries.get.any (fun t => t.spelling == "同工同酬" && t.declaresTerm)
 #print axioms stateEqualityMeasures.equalPayRule
 
 private def spanText (row : SentenceProjection) (span : Nat × Nat) : String :=

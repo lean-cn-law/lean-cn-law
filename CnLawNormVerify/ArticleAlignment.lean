@@ -138,10 +138,18 @@ elab "normverify_compiled_articles" : term => do
   let names := (env.constants.toList.filterMap fun (name, _) =>
     if articleProjectionTag.hasTag env name then some name else none).mergeSort Name.quickLt
   let rows ← names.toArray.mapM fun n => do
-    let ref := mkIdent n
+    let ref ← projectionValueTerm n
     let owner := quote n.getPrefix.getPrefix
     `((⟨$owner, $ref⟩ : CompiledArticle))
   elabTerm (← `([$rows,*])) (some (mkApp (mkConst ``List [.zero]) (mkConst ``CompiledArticle)))
+
+/- Internal generated NormVerify driver entrance. The actual declaration's
+type decides whether this is the old direct projection or a deferred one;
+the output is checked as ArticleProjection in either case. -/
+open Lean Elab Term in
+elab "normverify_projection_value% " ref:ident : term => do
+  let name ← realizeGlobalConstNoOverloadWithInfo ref
+  elabTerm (← projectionValueTerm name) (some (mkConst ``ArticleProjection))
 
 open Lean Elab Term in
 private def discoverEffects (payload row : Name) : TermElabM Expr := do

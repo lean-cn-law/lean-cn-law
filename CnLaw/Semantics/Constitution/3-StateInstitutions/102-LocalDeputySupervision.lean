@@ -162,7 +162,7 @@ open CnLawNational.N.Constitution.S001
 
 open CnLaw.Semantics.Constitution.LocalDeputyElections
 #guard
-  let rows := article102.reviewProjection.sentences
+  let rows := article102.reviewProjection.get.sentences
   rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
     i_220.rules.map (·.kind) == [.duty,.duty] && i_221.rules.map (·.kind) == [.power] &&
     rows.all fun r =>

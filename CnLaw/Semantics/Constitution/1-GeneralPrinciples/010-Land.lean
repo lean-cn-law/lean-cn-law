@@ -487,7 +487,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«010-Land»
 open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.LegalModel CnLaw.Objects CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.Land
 
-private def rows := article10.reviewProjection.sentences
+private def rows := article10.reviewProjection.get.sentences
 #guard
   ["1982-12-04", "1988-04-12", "1993-03-29", "1999-03-15", "2004-03-14", "2018-03-11"].all fun edition =>
     let citing := { urbanLand.model.reading.source with provision.edition := edition }
@@ -846,7 +846,7 @@ open prohibitLandTransfer in
 #guard (rows.filter (fun row => row.legacyDeclarationKey == `acquireLand &&
   row.source.quotation.endsWith "并给予补偿。")).all fun row =>
   childrenHave row "征收或者征用并给予补偿" ["征收或者征用", "并", "给予补偿"]
-#guard transferLandUse.termEntries.any (fun occurrence =>
+#guard transferLandUse.termEntries.get.any (fun occurrence =>
   occurrence.declaresTerm && occurrence.spelling == "土地的使用权" &&
     occurrence.source.provision.edition == "1988-04-12" &&
     !(occurrence.recordedWindows.any (fun window => window.1 == "1982-12-04")))

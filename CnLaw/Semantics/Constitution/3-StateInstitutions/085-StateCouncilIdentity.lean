@@ -75,7 +75,7 @@ open CnLaw.Semantics.Constitution.StateCouncilIdentity
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
-private def rows := article85.reviewProjection.sentences
+private def rows := article85.reviewProjection.get.sentences
 private def reference := CnLawNational.N.Constitution.S001.i_175.rules
 #guard rows.length == 6 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
 #guard ((rows.filter (·.source.provision.edition == "2018-03-11")).map (·.source.quotation)) ==

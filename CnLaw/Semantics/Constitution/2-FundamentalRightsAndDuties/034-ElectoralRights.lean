@@ -247,7 +247,7 @@ import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«034-Elect
 open CnLaw CnLaw.Organization
 open CnLaw.Semantics.Constitution.ElectoralRights
 
-private def sentences := article34.reviewProjection.sentences
+private def sentences := article34.reviewProjection.get.sentences
 example : CnLaw.Semantics.Constitution.ElectoralRights.votingAndCandidacy.country =
     CnLaw.Semantics.Constitution.CitizenshipAndRights.defineCitizenship.citizenshipState := rfl
 
@@ -327,8 +327,8 @@ private def ordinary (key : ObjectId) : FactStatus :=
 #guard eligibility votingAndCandidacy.candidacyRight .established (some 18) (fun key =>
   if key == votingAndCandidacy.deprivationAct then .negated else .established) == .established
 #guard eligibility ⟨"other-right"⟩ .established (some 18) ordinary == .negated
-#guard votingAndCandidacy.termEntries.any (fun row => !row.declaresTerm && row.spelling == "公民")
-#guard votingAndCandidacy.termEntries.any (fun row => row.declaresTerm && row.spelling == "被选举权")
+#guard votingAndCandidacy.termEntries.get.any (fun row => !row.declaresTerm && row.spelling == "公民")
+#guard votingAndCandidacy.termEntries.get.any (fun row => row.declaresTerm && row.spelling == "被选举权")
 #guard votingAndCandidacy.disregardedFacets.eraseDups.length == 9
 #guard votingAndCandidacy.disregardedFacets.all (fun ignored =>
   eligibility votingAndCandidacy.voteRight .established (some 18)

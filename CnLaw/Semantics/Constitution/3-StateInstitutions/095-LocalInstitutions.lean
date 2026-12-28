@@ -181,7 +181,7 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLawNational.N.Constitution.S001
 
 #guard
-  let rows := article95.reviewProjection.sentences
+  let rows := article95.reviewProjection.get.sentences
   let quotes := (i_205.rules ++ i_206.rules ++ i_207.rules).map (·.quote)
   rows.length == 24 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
     rows.all fun r =>

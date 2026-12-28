@@ -353,6 +353,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.SourcePredicateFrame.subjectBindings_of_unique
 -- CnLaw.Kernel.Syntax.Source.Article
 #print axioms CnLaw.Syntax.RetainedSource.addressInWindows_compiled
+#print axioms CnLaw.Syntax.RetainedSource.constantModelKnown_eq_selected
+#print axioms CnLaw.Syntax.RetainedSource.declaredModelAt_expected_of_constant
 -- CnLaw.Kernel.Syntax.Source.DeclaredGeometry
 #print axioms CnLaw.Syntax.ClauseTree.checkedSourceQuotation_eq
 #print axioms CnLaw.Syntax.ClauseTree.components_text_eq_yield
@@ -416,6 +418,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Edition.EditionOrdinals.ordinal_getD_eq_idxOf
 -- CnLaw.Kernel.Temporal.Edition.Prepared
 #print axioms CnLaw.Edition.Family.prepareWindowLookup_resolve
+#print axioms CnLaw.Edition.PreparedWindowLookup.editionForReference_compiled
 #print axioms CnLaw.Edition.PreparedWindowLookup.reference_compiled
 #print axioms CnLaw.Edition.PreparedWindowLookup.resolve_compiled
 #print axioms CnLaw.Edition.PreparedWindowLookup.windowForReference_compiled
@@ -22286,6 +22289,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.Constitution.ListedPowers.actionUniverse_complete
 -- CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
 #print axioms CnLaw.Semantics.Constitution.Personnel.officeUniverse_complete
+-- CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.StableDataCertificate
+#print axioms CnLaw.Semantics.Constitution.StateCouncil.stableData_agrees_with_selected_source
 -- CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions
 #print axioms CnLaw.Semantics.Constitution.SupervisionCommissions.amendmentDateBoundary
 #print axioms CnLaw.Semantics.Constitution.SupervisionCommissions.courtRenumbering

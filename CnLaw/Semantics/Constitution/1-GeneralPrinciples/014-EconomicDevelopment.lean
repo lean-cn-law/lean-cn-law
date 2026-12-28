@@ -384,7 +384,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«014-EconomicDevelo
 open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.Semantics.Constitution CnLaw.LegalModel
 open CnLaw.Semantics.Constitution.EconomicDevelopment
 
-private def sentences := article14.reviewProjection.sentences
+private def sentences := article14.reviewProjection.get.sentences
 #guard sentences.length == 20
 #guard (sentences.filter (·.source.provision.paragraph == "4")).map (·.source.provision.edition)
   == ["2004-03-14", "2018-03-11"]
@@ -551,7 +551,7 @@ private def securityWithFit (fit : FactStatus) :=
 #guard securityWithFit .undetermined == (.established, .undetermined, .duty)
 #guard securityWithFit .negated == (.established, .negated, .duty)
 #guard securityWithFit .established == (.established, .established, .duty)
-#guard establishSocialSecurity.termEntries.any
+#guard establishSocialSecurity.termEntries.get.any
   (fun occ => occ.declaresTerm && occ.spelling == "社会保障制度" &&
     occ.source.provision.edition == "2004-03-14" &&
     !(occ.recordedWindows.any (fun w => w.1 == "1999-03-15")))

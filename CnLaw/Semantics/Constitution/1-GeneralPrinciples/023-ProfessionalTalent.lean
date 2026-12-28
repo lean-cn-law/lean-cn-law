@@ -154,7 +154,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«023-ProfessionalTa
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.ProfessionalTalent
 
-private def sentences := article23.reviewProjection.sentences
+private def sentences := article23.reviewProjection.get.sentences
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard sentences.all (·.source.provision.paragraph == "1")
@@ -206,7 +206,7 @@ private def onlyProfessional (id : ObjectId) : FactStatus :=
    (fun _ id _ => if id == developTalent.service then .undetermined else .negated)
   == some (.undetermined, developTalent.train)
 #guard ["专业人才", "知识分子"].all (fun word =>
-  developTalent.termEntries.any (fun occ => occ.declaresTerm && occ.spelling == word))
+  developTalent.termEntries.get.any (fun occ => occ.declaresTerm && occ.spelling == word))
 
 #guard developTalent.enablingRole ==
   (developTalent.enable, developTalent.conditions, developTalent.exercise, developTalent.role)

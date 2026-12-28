@@ -529,7 +529,7 @@ private def system := "社会主义制度是中华人民共和国的根本制度
 private def feature := "中国共产党领导是中国特色社会主义最本质的特征。"
 private def ban := "禁止任何组织或者个人破坏社会主义制度。"
 
-private def rows := article1.reviewProjection.sentences
+private def rows := article1.reviewProjection.get.sentences
 
 #guard rows.length == 19
 
@@ -629,7 +629,7 @@ private def misplacedClassification : ClauseTree LegalModel.ReviewTypeBinding :=
 -- Six actual projections. The common root keys carry unchanged clauses.
 -- The new sentence needs its own mark even though the paragraph survives.
 private def succession (a b : String) (changes : List ClauseLineage) :=
-  ClauseLineage.complete [article1.reviewProjection] ⟨"cn_01_001", a⟩ ⟨"cn_01_001", b⟩ changes
+  ClauseLineage.complete [article1.reviewProjection.get] ⟨"cn_01_001", a⟩ ⟨"cn_01_001", b⟩ changes
 
 #guard [("1982-12-04", "1988-04-12"), ("1988-04-12", "1993-03-29"),
     ("1993-03-29", "1999-03-15"), ("1999-03-15", "2004-03-14")].all

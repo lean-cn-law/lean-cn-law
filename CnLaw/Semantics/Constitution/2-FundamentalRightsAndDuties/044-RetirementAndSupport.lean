@@ -125,7 +125,7 @@ open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution.RetirementAndSupport
 
 private def national := CnLawNational.N.Constitution.S001.i_104.rules
-private def sentences := article44.reviewProjection.sentences
+private def sentences := article44.reviewProjection.get.sentences
 private def implementationStatus44 (scope : FactStatus) (actor : ObjectId → FactStatus)
     (membership : ObjectId → ObjectId → ObjectId → FactStatus)
     (basis : ObjectId → ObjectId → FactStatus) : Option FactStatus := do
@@ -233,7 +233,7 @@ private def evidenceStatuses : List FactStatus := [.established, .negated, .unde
 #guard protection.activeStatus (.established,.undetermined) == .undetermined
 #guard protection.activeStatus (.established,.negated) == .negated
 
-#guard implementRetirement.termEntries.any (fun r => r.spelling == "退休制度" && r.declaresTerm)
+#guard implementRetirement.termEntries.get.any (fun r => r.spelling == "退休制度" && r.declaresTerm)
 
 private def spanText (row : SentenceProjection) (span : Nat × Nat) : String :=
   ((row.source.quotation.drop span.1).take (span.2 - span.1)).toString
@@ -278,7 +278,7 @@ open CnLaw.Semantics.Constitution
       groups.contains ["企业事业", "组织"] &&
       groups.contains ["企业事业组织的职工和国家机关工作人员的", "退休制度"]
     else groups.contains ["退休人员的", "生活"] && groups.contains ["国家", "和", "社会"]
-#guard implementRetirement.termEntries.any fun r =>
+#guard implementRetirement.termEntries.get.any fun r =>
   !r.declaresTerm && r.term == RuleOfLaw.constitutionalSupremacy.nationalLawTerm
 
 private def event44 : ObjectId := ⟨"case"⟩

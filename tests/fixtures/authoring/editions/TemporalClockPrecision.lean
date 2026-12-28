@@ -163,11 +163,11 @@ private def caseClock : EditionClock (TemporalValidity.Day × Nat) where
   timed.sourceInForceAt caseClock (20260102, 55799) q.reading.source &&
     !(timed.sourceInForceAt caseClock (20260102, 55800) q.reading.source) &&
     !(timed.sourceInForceAt dateClock 20260102 q.reading.source)
-#guard fixed.termEntries.any fun e => e.recordedWindows.any fun (name,w) =>
+#guard fixed.termEntries.get.any fun e => e.recordedWindows.any fun (name,w) =>
   name == "afternoon" && w.any (fun window =>
     window.basis == "UTC+08 synthetic seconds" && window.value.begins.position == some 55800)
-#guard (Terminology.toJson fixed.termEntries).compress.contains "timeBasis"
-#guard (Terminology.toJson fixed.termEntries).compress.contains "55800"
+#guard (Terminology.toJson fixed.termEntries.get).compress.contains "timeBasis"
+#guard (Terminology.toJson fixed.termEntries.get).compress.contains "55800"
 
 open Lean in
 run_cmd do

@@ -26,6 +26,17 @@ def ClauseTree.nominalArgumentBindings? (node : ClauseTree Component) :
   guard (!members.isEmpty)
   return ⟨members, raw⟩
 
+/-- Same source-bound argument geometry, with confirmed nonlocal
+specification included when the actual selected anchor carries it. -/
+def ClauseTree.locatedNominalArgumentBindings? (tree : ClauseTree Component)
+    (source : GornAddress) : Option SourceNominalArgument := do
+  let some (node : ClauseTree Component) := tree.subtreeAt source | none
+  guard node.value.cat.isNominalConstituent
+  let raw ← tree.locatedNominalMembers? source
+  let members ← raw.mapM (·.headBinding)
+  guard (!members.isEmpty)
+  return ⟨members, raw⟩
+
 private def ClauseTree.nominalMemberBindings? (node : ClauseTree Component) :
     Option (List (SourceBinding (Option ObjectId))) :=
   (ClauseTree.nominalArgumentBindings? node).map (·.members)

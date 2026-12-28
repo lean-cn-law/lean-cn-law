@@ -352,7 +352,7 @@ example : CnLaw.Semantics.Constitution.PersonalFreedom.personalFreedomInviolable
 #guard prohibitDetentionAndSearch.syntax.matchesSyntaxAttachment `onlyDeprivation
   [["以其他方法"]] ["剥夺或者限制"] "剥夺"
 
-private def sentences := article37.reviewProjection.sentences
+private def sentences := article37.reviewProjection.get.sentences
 
 private def editions :=
   ["1982-12-04", "1988-04-12", "1993-03-29", "1999-03-15", "2004-03-14", "2018-03-11"]
@@ -454,8 +454,8 @@ private def nativeEffect37 (frame : SourceNormativeFrame) : Option (NKind × Obj
 #guard personalFreedomInviolable.infringement ==
   (⟨"action.infringe.personal-freedom"⟩ : CnLaw.Objects.ObjectId)
 #guard personalFreedomInviolable.inviolability == NKind.right
-#guard personalFreedomInviolable.supportedEditions.length == 6 &&
-  personalFreedomInviolable.supportedEditions.all fun edition =>
+#guard personalFreedomInviolable.supportedEditions.get.length == 6 &&
+  personalFreedomInviolable.supportedEditions.get.all fun edition =>
     (personalFreedomInviolable.modelAt edition).any fun rule =>
       nativeEffect37 rule.expected.entitlement.effect == some (NKind.right, ⟨"cn.constitution.art37.personalFreedom"⟩)
 #guard personalFreedomInviolable.personalFreedom ==
@@ -732,9 +732,9 @@ private def searchBan := thirdSentence.bodySearchBan
   | .error .unknownCandidate => true
   | _ => false
 
-#guard personalFreedomInviolable.termEntries.any (fun row => row.declaresTerm && row.spelling == "人身自由")
-#guard prohibitDetentionAndSearch.termEntries.any (fun row => !row.declaresTerm && row.spelling == "人身自由")
-#guard arrestProtection.termEntries.any (fun row => !row.declaresTerm && row.spelling == "公民")
+#guard personalFreedomInviolable.termEntries.get.any (fun row => row.declaresTerm && row.spelling == "人身自由")
+#guard prohibitDetentionAndSearch.termEntries.get.any (fun row => !row.declaresTerm && row.spelling == "人身自由")
+#guard arrestProtection.termEntries.get.any (fun row => !row.declaresTerm && row.spelling == "公民")
 
 #guard (arrestNationalityTest .established .established .established .established
   .negated .negated .negated .negated).toOption == some .established

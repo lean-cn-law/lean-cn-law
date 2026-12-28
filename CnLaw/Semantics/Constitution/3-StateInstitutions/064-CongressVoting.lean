@@ -150,7 +150,7 @@ open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.CongressVoting
 open CnLawNational.N.Constitution.S001
 open CnLaw.VotingThreshold
 
-private def sentences64 := article64.reviewProjection.sentences
+private def sentences64 := article64.reviewProjection.get.sentences
 #guard sentences64.length == 12
 #guard (sentences64.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences64.map (·.source.quotation)).eraseDups == (i_136.rules ++ i_137.rules).map (·.quote)

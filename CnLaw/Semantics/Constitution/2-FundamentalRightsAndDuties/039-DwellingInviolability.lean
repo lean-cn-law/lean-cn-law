@@ -109,7 +109,7 @@ open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution.DwellingInviolability
 open CnLaw.Semantics.Constitution.CitizenshipAndRights
 
-private def sentences := article39.reviewProjection.sentences
+private def sentences := article39.reviewProjection.get.sentences
 private def protectedText := "中华人民共和国公民的住宅不受侵犯。"
 private def prohibitionText := "禁止非法搜查或者非法侵入公民的住宅。"
 example : CnLaw.Semantics.Constitution.DwellingInviolability.dwellingInviolable.country =
@@ -119,8 +119,8 @@ example : CnLaw.Semantics.Constitution.DwellingInviolability.dwellingInviolable.
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.quotation == protectedText)).length == 6
 #guard (sentences.filter (·.source.quotation == prohibitionText)).length == 6
-#guard dwellingInviolable.termEntries.any (fun row => row.declaresTerm && row.spelling == "住宅")
-#guard prohibitDwellingIntrusions.termEntries.any (fun row => !row.declaresTerm && row.spelling == "住宅")
+#guard dwellingInviolable.termEntries.get.any (fun row => row.declaresTerm && row.spelling == "住宅")
+#guard prohibitDwellingIntrusions.termEntries.get.any (fun row => !row.declaresTerm && row.spelling == "住宅")
 
 private def resident : ObjectId := ⟨"resident"⟩
 private def other : ObjectId := ⟨"other-person"⟩

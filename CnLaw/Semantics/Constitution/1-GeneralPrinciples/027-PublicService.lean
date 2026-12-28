@@ -291,7 +291,7 @@ open CnLaw.Semantics.Constitution.RuleOfLaw
 open CnLaw.Semantics.Constitution.Education
 open CnLaw.Semantics.Constitution.PublicService
 
-private def sentences := article27.reviewProjection.sentences
+private def sentences := article27.reviewProjection.get.sentences
 #guard sentences.length == 13
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "3")).map (·.source.provision.edition) == ["2018-03-11"]
@@ -500,7 +500,7 @@ private def oathEvidence (inForce office law publicProof : FactStatus) :=
   .ok (.negated, .established, .negated)
 #guard oathEvidence .established .established .established .established ==
   .ok (.established, .established, .established)
-#guard constitutionalOath.termEntries.any (fun t => t.declaresTerm && t.spelling == "宪法宣誓" &&
+#guard constitutionalOath.termEntries.get.any (fun t => t.declaresTerm && t.spelling == "宪法宣誓" &&
   t.source.provision.edition == "2018-03-11")
 
 #guard

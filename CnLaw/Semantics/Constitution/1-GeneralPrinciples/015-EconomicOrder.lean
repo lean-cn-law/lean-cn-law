@@ -271,7 +271,7 @@ open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.LegalModel CnLaw.
 open CnLaw.Semantics.Constitution.EconomicOrder
 open CnLaw.Semantics.Constitution.EconomicSystem (publicOwnershipFoundation)
 
-private def sentences := article15.reviewProjection.sentences
+private def sentences := article15.reviewProjection.get.sentences
 #guard sentences.length == 18
 private def prohibitions := sentences.filter (·.legacyDeclarationKey == `prohibitDisorder)
 #guard prohibitions.length == 6

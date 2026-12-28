@@ -211,7 +211,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«028-PublicOrder»
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.LegalModel CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.PublicOrder
 
-private def sentences := article28.reviewProjection.sentences
+private def sentences := article28.reviewProjection.get.sentences
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard sentences.all (·.source.provision.paragraph == "1")

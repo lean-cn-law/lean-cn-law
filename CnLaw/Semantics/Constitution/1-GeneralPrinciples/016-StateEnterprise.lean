@@ -18,153 +18,104 @@ formalized_article article16
   where
   | S operateAutonomously source 16 "1"
     -- AI 层级原文：句子｜国营企业在服从国家的统一领导和全面完成国家计划的前提下，在法律规定的范围内，有经营管理的自主权。
-      ({ conclusion := "在法定范围内，旧版规定附前提的经营管理自主权，1993 年起明定自主经营权。",
-         scopeNote := "1993 年删除服从统一领导和全面完成国家计划这两项列明前提，不代表其他法律不设约束。",
-         value := operatingAssessment stateRunTerm stateOwnedTerm conditions })
-    | NOUN through .amended1988 export_term stateRunTerm  -- AI 层级原文：名词短语｜国营企业
+    model operatingRight
+    | NOUN .nsubj through .amended1988 condition runEnterprise export_term stateRunTerm  -- AI 层级原文：名词短语｜国营企业
       | ADJ "国营" .amod =>
           model stateRun : ObjectId := ⟨"cn.constitution.art16.stateRunEnterprise"⟩ =>
               { explanation := "「国营」在「国营企业」中限定企业性质，可读作「国家经营」。本条规定适用范围，具体企业的经营关系另需证据。" }
       | NOUN "企业" =>
           model runEnterprise : ObjectId := ⟨"cn.constitution.art16.enterpriseCategory"⟩ =>
             { explanation := "旧版的主体仍是企业，须按国营性质核对。" }
-    | NOUN retained_from .amended1993 export_term stateOwnedTerm  -- AI 层级原文：名词短语｜国有企业
+    | NOUN .nsubj retained_from .amended1993 condition ownedEnterprise export_term stateOwnedTerm  -- AI 层级原文：名词短语｜国有企业
       | ADJ "国有" .amod =>
           model stateOwned : ObjectId := ⟨"cn.constitution.art16.stateOwnedEnterprise"⟩ =>
               { explanation := "「国有」在「国有企业」中限定企业性质，可读作「国家所有」。本条规定适用范围，具体企业的所有关系另需证据。" }
       | NOUN "企业" =>
           model ownedEnterprise := operateAutonomously.runEnterprise =>
             { explanation := "新版的主体仍是企业，不能以国有资产代替。" }
-    | ADP .adjunction through .amended1988 model conditions :=
-      -- AI 层级原文：介词短语·修饰｜在服从国家的统一领导和全面完成国家计划的前提下，
-        ((follow, leadership, leader), (fulfill, plan, planIssuer), unity, precondition, legacyConditions)
+    | ADP .adjunction .advmod through .amended1988
       | ADP "在",
-          { explanation := "引出同句旧版列明的两项共同前提。", value := .term operateAutonomously.legacyConditions }
-      | NOUN  -- AI 层级原文：名词短语｜服从国家的统一领导和全面完成国家计划的前提
+          { explanation := "引出同句旧版列明的两项共同前提。", value := .term operateAutonomously.precondition }
+      | NOUN .obl  -- AI 层级原文：名词短语｜服从国家的统一领导和全面完成国家计划的前提
         | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜服从国家的统一领导和全面完成国家计划的
-          | VERB  -- AI 层级原文：动词短语｜服从国家的统一领导
-            | VERB "服从" =>
-                model follow : ObjectId := ⟨"cn.constitution.art16.followUnifiedStateLeadership"⟩ =>
-                    { explanation := "服从国家统一领导是旧版独立条件。" }
-            | NOUN  -- AI 层级原文：名词短语｜国家的统一领导
-              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家的
-                | NOUN "国家" =>
-                    model leader := stateNature.subject =>
-                      { explanation := "旧版服从的是国家的统一领导。" }
-                | PART "的"
-              | ADJ "统一" =>
-                  model unity : ObjectId := ⟨"cn.constitution.art16.unifiedLeadership"⟩ =>
-                    { explanation := "限定被服从的领导的统一性。" }
-              | NOUN "领导" =>
-                  model leadership : ObjectId := ⟨"cn.constitution.art16.stateLeadership"⟩ =>
-                    { explanation := "旧版第一项前提的客体。" }
-          | CCONJ "和" =>
-              model listedForms : (FactStatus → FactStatus → FactStatus × FactStatus) :=
-                (fun congress other => (congress, other)) =>
-                  { explanation := "保留两支各自证据，核某种方式时不要求两者同时采用。" }
-          | VERB .conj  -- AI 层级原文：动词短语｜全面完成国家计划
-            | ADV "全面" =>
-                model completePlan : ObjectId := ⟨"cn.constitution.art16.fulfillStatePlanCompletely"⟩ =>
-                  { explanation := "限定所需完成国家计划的程度，不能以部分完成替代。" }
-            | VERB "完成" =>
-                model fulfill := operateAutonomously.completePlan =>
-                    { explanation := "全面完成国家计划是另一项旧版条件。" }
-            | NOUN  -- AI 层级原文：名词短语｜国家计划
-              | NOUN "国家" =>
-                  model planIssuer := stateNature.subject =>
-                    { explanation := "限定计划所属的主体，而非完成计划的企业。" }
-              | NOUN "计划" =>
-                  model plan : ObjectId := ⟨"cn.constitution.art16.statePlan"⟩ =>
-                    { explanation := "另一旧版前提要求全面完成国家计划。" }
+          | VERB .all  -- 旧版两项并列前提；外层「的」限定整个词组。
+            | VERB  -- AI 层级原文：动词短语｜服从国家的统一领导
+              | VERB "服从" =>
+                  model follow : ObjectId := ⟨"cn.constitution.art16.followUnifiedStateLeadership"⟩ =>
+                      { explanation := "服从国家统一领导是旧版独立条件。" }
+              | NOUN .obj  -- AI 层级原文：名词短语｜国家的统一领导
+                | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜国家的
+                  | NOUN "国家" =>
+                      model leader := stateNature.subject =>
+                        { explanation := "旧版服从的是国家的统一领导。" }
+                  | PART "的" .case , { explanation := "标明国家对领导的所属限定。" }
+                | ADJ "统一" .amod =>
+                    model unity : ObjectId := ⟨"cn.constitution.art16.unifiedLeadership"⟩ =>
+                      { explanation := "限定被服从的领导的统一性。" }
+                | NOUN "领导" =>
+                    model leadership : ObjectId := ⟨"cn.constitution.art16.stateLeadership"⟩ =>
+                      { explanation := "旧版第一项前提的客体。" }
+            | CCONJ "和", { explanation := "旧版的两个前提共同成立。" }
+            | VERB .conj  -- AI 层级原文：动词短语｜全面完成国家计划
+              | ADV "全面" .advmod =>
+                  model completePlan : ObjectId := ⟨"cn.constitution.art16.fulfillStatePlanCompletely"⟩ =>
+                    { explanation := "限定所需完成国家计划的程度，不能以部分完成替代。" }
+              | VERB "完成" =>
+                  model fulfill := operateAutonomously.completePlan =>
+                      { explanation := "全面完成国家计划是另一项旧版条件。" }
+              | NOUN .obj  -- AI 层级原文：名词短语｜国家计划
+                | NOUN "国家" .nmod =>
+                    model planIssuer := stateNature.subject =>
+                      { explanation := "限定计划所属的主体，而非完成计划的企业。" }
+                | NOUN "计划" =>
+                    model plan : ObjectId := ⟨"cn.constitution.art16.statePlan"⟩ =>
+                      { explanation := "另一旧版前提要求全面完成国家计划。" }
           | PART "的"
         | NOUN "前提" =>
             model precondition : ObjectId := ⟨"cn.constitution.art16.historicalPreconditions"⟩ =>
               { explanation := "旧版并列的两个前提，不能只查其一。" }
-      | ADP "下" =>
-          model legacyConditions : Bool := true =>
-            { explanation := "旧版明确要求两项共同成立；此处不引用别条同形的「领导」解释。" }
+      | ADP "下" .«case», { explanation := "旧版前提范围止于此。" }
       | PUNCT "，"
-    | VERB model operatingAssessment :=  -- AI 层级原文：动词短语｜在法律规定的范围内，有经营管理的自主权
-        (fun (earlier later : Option (ObjectId × ObjectId)) (conditions : Option
-          ((ObjectId × ObjectId × ObjectId) × (ObjectId × ObjectId × ObjectId) × ObjectId × ObjectId × Bool)) => do
-           let [(kind, enterprise)] := [earlier, later].reduceOption | none
-           guard (earlier.isSome == conditions.isSome && earlier.isSome == original.isSome &&
-             later.isSome == revised.isSome)
-           let modality ← match original, revised with
-             | some (holding, operation, management, modality), none => do
-               guard (holding == operateAutonomously.holding && operation != management)
-               pure modality
-             | none, some claim => do
-               guard (claim.subject == operateAutonomously.oldOperation)
-               pure claim.property
-             | _, _ => none
-           let validConditions : Bool := match conditions with
-             | some (_, _, uniform, premise, required) =>
-               uniform == operateAutonomously.unity && premise == operateAutonomously.precondition && required
-             | none => true
-           guard validConditions
-           let rule := { (right conditions.isSome) with effect := modality }
-           some (enterprise, rule, fun (inScope : FactStatus)
-               (category : ObjectId → ObjectId → FactStatus)
-               (legal : ObjectId → ObjectId → ObjectId → FactStatus)
-               (fulfills : ObjectId → ObjectId → ObjectId → FactStatus) =>
-             let (follows, meetsPlan) := match conditions with
-               | some ((act, target, leader), (complete, plan, issuer), _, _, _) =>
-                 (fulfills act target leader, fulfills complete plan issuer)
-               | none => (.established, .established)
-             rule.activeStatus (inScope, category kind enterprise,
-               withinStatute (prescribedBy statute prescription) legalScope legal, follows, meetsPlan)))
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在法律规定的范围内
-        | ADP "在" =>
-            model withinStatute :=
-              (fun (norm : PropertyAttribution ObjectId ObjectId) (extent : ObjectId) evidence =>
-                Observation.inProvision extent (norm.subject, norm.property) evidence) =>
-                { explanation := "在与内合读，适用范围须由该法律规定支持。" }
-        | NOUN  -- AI 层级原文：名词短语｜法律规定的范围
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜法律规定的
+    | VERB
+      | ADP .adjunction .advmod
+        | ADP "在", { explanation := "在与内合读，适用范围须由该法律规定支持。" }
+        | NOUN .obl condition legalScope  -- AI 层级原文：名词短语｜法律规定的范围
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜法律规定的
             | NOUN  -- AI 层级原文：名词短语｜法律规定
-              | NOUN "法律" =>
+              | NOUN "法律" .nmod =>
                   model statute : ObjectId := ⟨"cn.constitution.art16.managementStatute"⟩ =>
                     { explanation := "法定范围来自适用的法律。" }
               | NOUN "规定" =>
                   model prescription : ObjectId := ⟨"cn.constitution.art16.managementPrescription"⟩ =>
                     { explanation := "须有适用于经营的规定。" }
-            | PART "的" =>
-                model prescribedBy : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
-                  (fun law provision => ⟨law, provision⟩) =>
-                    { explanation := "将范围限定在该法所作规定之内。" }
+            | PART "的" .case, { explanation := "范围限定在该法所作规定之内。" }
           | NOUN "范围" =>
               model legalScope : ObjectId := ⟨"cn.constitution.art16.statutoryManagementScope"⟩ =>
                   { explanation := "新版仍须在法律规定的范围内。" }
-        | ADP "内" =>
-            model right :=
-              (fun (hasLegacy : Bool) => scopedRule NKind.right
-                (fun (a, b, c, d) => FactStatus.and (FactStatus.and a b) (if hasLegacy then FactStatus.and c d else .established))) =>
-                { explanation := "各版均保留法律范围条件；旧版另要求服从统一领导并全面完成国家计划。" }
-      | VERB through .amended1988 model original :=  -- AI 层级原文：动词短语｜，有经营管理的自主权
-          (holding, oldOperation, oldManagement, oldRight)
+        | ADP "内" .«case», { explanation := "各版都保留法律范围。" }
+      | VERB through .amended1988
         | PUNCT "，"
         | VERB "有" =>
-            model holding : ObjectId := ⟨"cn.constitution.art16.holdsAutonomy"⟩ =>
+            model holding : NormativeAscription := .ascribes =>
               { explanation := "动词指向旧版的自主权。" }
-        | NOUN  -- AI 层级原文：名词短语｜经营管理的自主权
-          | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜经营管理的
-            | VERB "经营" =>
-                model oldOperation : ObjectId := ⟨"cn.constitution.art16.enterpriseOperation"⟩ =>
-                  { explanation := "旧版自主权的经营方面。" }
-            | VERB "管理" =>
-                model oldManagement : ObjectId := ⟨"cn.constitution.art16.enterpriseManagement"⟩ =>
-                  { explanation := "旧版自主权的管理方面。" }
+        | NOUN .obj  -- AI 层级原文：名词短语｜经营管理的自主权
+          | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜经营管理的
+            | VERB
+              | VERB "经营" =>
+                  model oldOperation : ObjectId := ⟨"cn.constitution.art16.enterpriseOperation"⟩ =>
+                    { explanation := "旧版自主权的经营方面。" }
+              | VERB "管理" .conj =>
+                  model oldManagement : ObjectId := ⟨"cn.constitution.art16.enterpriseManagement"⟩ =>
+                    { explanation := "旧版自主权的管理方面。" }
             | PART "的"
           | NOUN "自主权" =>
               model oldRight : NKind := .right =>
                 { explanation := "旧版以名词「自主权」明示权利；条件仍由原文限定。" }
-      | VERB retained_from .amended1993 model revised := (autonomous operation newRight)
+      | VERB retained_from .amended1993
         -- AI 层级原文：动词短语｜有权自主经营
-        | AUX "有权" => model newRight : NKind := .right => { explanation := "新版在法定范围内有自主经营的权利。" }
-        | ADV "自主" =>
-            model autonomous : (ObjectId → NKind → PropertyAttribution ObjectId NKind) :=
-              (fun action modality => ⟨action, modality⟩) =>
+        | AUX "有权" .aux => model newRight : NKind := .right => { explanation := "新版在法定范围内有自主经营的权利。" }
+        | ADV "自主" .advmod =>
+            model autonomous : ObjectId := ⟨"cn.constitution.art16.independentOperation"⟩ =>
                 { explanation := "自主限定经营，权利不因此扩张到所有管理事项。" }
         | VERB "经营" =>
             model operation := operateAutonomously.oldOperation =>
@@ -244,28 +195,17 @@ formalized_article article16
 end CnLaw.Semantics.Constitution.StateEnterprise
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«016-StateEnterprise»
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.LegalModel CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.StateEnterprise
 
-private def sentences := article16.reviewProjection.sentences
+private def sentences := article16.reviewProjection.get.sentences
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "2")).length == 6
 #guard operateAutonomously.stateRun != operateAutonomously.stateOwned
-
-#guard (operateAutonomously.modelAt .enacted1982).any (fun m =>
-  m.expected.2.1.effect == .right &&
-  m.expected.2.1.activeStatus (.established, .established, .established, .established, .negated) == .negated)
-#guard (operateAutonomously.modelAt .amended1988).any (fun m =>
-  m.expected.2.1.activeStatus (.established, .established, .established, .undetermined, .established)
-    == .undetermined)
-#guard (operateAutonomously.modelAt .amended1993).any (fun m =>
-  m.expected.2.1.activeStatus (.established, .established, .established, .undetermined, .negated) == .established)
-#guard (operateAutonomously.modelAt .amended2018).any (fun m =>
-  m.expected.2.1.activeStatus (.established, .established, .undetermined, .established, .established)
-    == .undetermined)
 
 #guard (democraticManagement.modelAt .enacted1982).any (fun m => m.expected.1 == operateAutonomously.stateRun)
 #guard (democraticManagement.modelAt .amended2018).any (fun m =>
@@ -275,17 +215,71 @@ private def sentences := article16.reviewProjection.sentences
   m.expected.2.2.1 (.established, .negated, .undetermined) == .undetermined &&
   m.expected.2.2.1 (.negated, .established, .negated) == .negated)
 
+private def autonomyObserved (edition : Edition) (scope : FactStatus)
+    (category : ObjectId → ObjectId → FactStatus)
+    (legal : ObjectId → ObjectId → ObjectId → FactStatus)
+    (fulfills : ObjectId → ObjectId → ObjectId → FactStatus) : Option FactStatus := do
+  let some query := operateAutonomously.operatingRight.queryAt edition | none
+  let facts : SourceConditionEvidence := ⟨fun source =>
+    match source.role, source.content with
+    | .nsubj, .nominal nominal =>
+      match nominal.modifierAt? .amod with
+      | some kind => category nominal.head kind.value
+      | none => .undetermined
+    | .advmod, .nominal nominal | .obl, .nominal nominal =>
+      match nominal.modifierAt? .nmod with
+      | some prescription =>
+        match nominal.qualifications.filter (fun edge => edge.governed == prescription && edge.role == .nmod) with
+        | [statute] => legal statute.modifier.value prescription.value nominal.head
+        | _ => .undetermined
+      | none => .undetermined
+    | .obl, .predicate pred =>
+      match pred.predicate, pred.qualifiedObject? with
+      | some act, some target =>
+        match target.modifierAt? .nmod with
+        | some holder => fulfills act target.head holder.value
+        | none => .undetermined
+      | _, _ => .undetermined
+    | _, _ => .undetermined⟩
+  let (status,frame) ← (query.validatedNormativeFrame scope facts).toOption
+  guard (frame.positions.map (·.modality.value) == [.right])
+  return status
+
 private def autonomy (e : Edition) (law leads plan : FactStatus) :=
-  (operateAutonomously.modelAt e).map fun m =>
-    m.expected.2.2 .established
-      (fun kind id => if kind == operateAutonomously.runEnterprise && id == m.expected.1 then .established else .negated)
-      (fun statute prescription id => if id == operateAutonomously.legalScope && statute == operateAutonomously.statute &&
-        prescription == operateAutonomously.prescription then law else .negated)
-      (fun id object who =>
-        if id == operateAutonomously.follow && object == operateAutonomously.leadership &&
-          who == operateAutonomously.leader then leads
-        else if id == operateAutonomously.fulfill && object == operateAutonomously.plan &&
-          who == operateAutonomously.planIssuer then plan else .negated)
+  autonomyObserved e .established
+    (fun kind id => if kind == operateAutonomously.runEnterprise &&
+      id == (if e == .enacted1982 || e == .amended1988 then operateAutonomously.stateRun else operateAutonomously.stateOwned) then .established else .negated)
+    (fun statute prescription id => if id == operateAutonomously.legalScope && statute == operateAutonomously.statute &&
+      prescription == operateAutonomously.prescription then law else .negated)
+    (fun id object who =>
+      if id == operateAutonomously.follow && object == operateAutonomously.leadership &&
+        who == operateAutonomously.leader then leads
+      else if id == operateAutonomously.fulfill && object == operateAutonomously.plan &&
+        who == operateAutonomously.planIssuer then plan else .negated)
+
+-- The degree is a qualification of the actual completion predicate,
+-- not a second independent proposition substituted for completion.
+#guard [.enacted1982, .amended1988].all fun edition =>
+  (operateAutonomously.operatingRight.queryAt edition).any fun query =>
+    (query.tree.conditionSource? `fulfill).any (fun condition =>
+      condition.role == .obl &&
+      match condition.content with
+      | .predicate frame =>
+        frame.predicate == some operateAutonomously.fulfill &&
+        frame.membersAt? .obj == some [operateAutonomously.plan] &&
+        (frame.argumentAt? .advmod).any (fun argument =>
+          argument.bindings.map (·.value) == [some operateAutonomously.completePlan])
+      | _ => false) &&
+    (query.tree.conditionSource? `completePlan).isNone
+#guard [.amended1993,.amended1999,.amended2004,.amended2018].all fun edition =>
+  (operateAutonomously.operatingRight.queryAt edition).any fun query =>
+    (query.tree.conditionSource? `fulfill).isNone &&
+    (query.tree.conditionSource? `completePlan).isNone
+
+#guard autonomy .enacted1982 .established .established .negated == some .negated
+#guard autonomy .amended1988 .established .undetermined .established == some .undetermined
+#guard autonomy .amended1993 .established .undetermined .negated == some .established
+#guard autonomy .amended2018 .undetermined .established .established == some .undetermined
 
 #guard autonomy .amended1988 .established .negated .established == some .negated
 #guard autonomy .amended1988 .established .established .undetermined == some .undetermined
@@ -345,12 +339,11 @@ private def removeBound (slot : Lean.Name) (tree : ClauseTree ReviewTypeBinding)
   (real.components.map (·.text)) == (bad.components.map (·.text)) &&
   (operateAutonomously.retainedSource.evaluate .amended1993 bad).isNone
 
-#guard (operateAutonomously.modelAt .amended1988).any (fun m =>
-  m.expected.2.2 .established (fun _ _ => .established) (fun _ _ _ => .established)
+#guard autonomyObserved .amended1988 .established (fun _ _ => .established) (fun _ _ _ => .established)
     (fun act target _ =>
       if act == operateAutonomously.follow && target == operateAutonomously.plan then .established
       else if act == operateAutonomously.fulfill && target == operateAutonomously.plan then .established
-      else .negated) == .negated)
+      else .negated) == some .negated
 #guard (democraticManagement.modelAt .amended2018).any (fun m =>
   m.expected.2.2.2 .established (fun _ _ => .established) (fun _ _ => .established)
     (fun mode facet =>
@@ -370,23 +363,30 @@ private def removeBound (slot : Lean.Name) (tree : ClauseTree ReviewTypeBinding)
 
 -- 保持词序不变，错误地把法定范围从经营谓语中提到主语一层。
 #guard ((operateAutonomously.retainedSyntax .amended2018).join).any fun tree => Id.run do
-  let .node root [owner, .node verb (scope :: rest), stop] := tree | return false
-  let bad := PhraseStructure.Tree.node root [owner, scope, .node verb rest, stop]
+  let bad : ClauseTree ReviewTypeBinding := tree.fold fun root children =>
+    match children with
+    | [owner, RoseTree.node verb (scope :: rest), stop] =>
+        if owner.value.cat.dependency == some .nsubj &&
+            scope.value.cat.dependency == some .advmod &&
+            (ClauseTree.components scope).map (·.text) == ["在", "法律", "规定", "的", "范围", "内"] then
+          RoseTree.node root [owner, scope, RoseTree.node verb rest, stop]
+        else RoseTree.node root children
+    | _ => RoseTree.node root children
   return (tree.components.map (·.text)) == (ClauseTree.components bad).map (·.text) &&
+    tree.conditionSignature != bad.conditionSignature &&
+    (operateAutonomously.retainedSource.evaluate .amended2018 tree).isSome &&
     (operateAutonomously.retainedSource.evaluate .amended2018 bad).isNone
 
 -- 以独立版次分界核对两款主体。旧版任一前提缺证不能按新版省去。
 private def checkEnterprise (e : Edition) (early : Bool) : Bool := Id.run do
-  let some first := operateAutonomously.modelAt e | return false
   let some second := democraticManagement.modelAt e | return false
   let owner := if early then operateAutonomously.stateRun else operateAutonomously.stateOwned
   let other := if early then operateAutonomously.stateOwned else operateAutonomously.stateRun
   let classify := fun (key value : ObjectId) =>
     if key == operateAutonomously.runEnterprise && value == other then FactStatus.established else .negated
-  return first.expected.1 == owner && second.expected.1 == owner &&
-    first.expected.2.1.effect == .right && second.expected.2.1.effect == .duty &&
-    first.expected.2.2 .established classify (fun _ _ _ => .established)
-      (fun _ _ _ => .established) == .negated &&
+  return second.expected.1 == owner && second.expected.2.1.effect == .duty &&
+    autonomyObserved e .established classify (fun _ _ _ => .established)
+      (fun _ _ _ => .established) == some .negated &&
     second.expected.2.2.2 .established classify (fun _ _ => .established)
       (fun _ _ => .established) == (.negated, .negated) &&
     autonomy e .established .undetermined .established == some (if early then .undetermined else .established) &&
@@ -399,7 +399,7 @@ private def checkEnterprise (e : Edition) (early : Bool) : Bool := Id.run do
 #guard [.enacted1982, .amended1988].all (fun e => checkEnterprise e true)
 #guard [.amended1993, .amended1999, .amended2004, .amended2018].all (fun e => checkEnterprise e false)
 
-#guard [`unity, `precondition, `legacyConditions, `oldManagement].all fun slot =>
+#guard [`unity, `precondition, `oldManagement].all fun slot =>
   ((operateAutonomously.retainedSyntax .amended1988).join).any fun real =>
     (operateAutonomously.retainedSource.evaluate .amended1988 (removeBound slot real)).isNone
 -- A different grouping on the same printed and anchored tree changes the

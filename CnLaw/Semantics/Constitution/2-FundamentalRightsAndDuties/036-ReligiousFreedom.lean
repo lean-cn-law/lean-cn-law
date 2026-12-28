@@ -382,7 +382,7 @@ import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«036-Relig
 open CnLaw CnLaw.Organization CnLaw.Syntax
 open CnLaw.Semantics.Constitution.ReligiousFreedom
 
-private def sentences := article36.reviewProjection.sentences
+private def sentences := article36.reviewProjection.get.sentences
 #guard sentences.length == 30
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "1")).length == 6
@@ -552,8 +552,8 @@ private def independenceOn36 (scope : FactStatus) (outside target : CnLaw.Object
 
 open CnLaw.Objects
 
-#guard religiousFreedom.termEntries.any (fun row => !row.declaresTerm && row.spelling == "宗教信仰")
-#guard coercionAndDiscrimination.termEntries.any (fun row => !row.declaresTerm && row.spelling == "社会团体")
+#guard religiousFreedom.termEntries.get.any (fun row => !row.declaresTerm && row.spelling == "宗教信仰")
+#guard coercionAndDiscrimination.termEntries.get.any (fun row => !row.declaresTerm && row.spelling == "社会团体")
 #guard (religiousFreedom.beliefRule.query.evaluate
   (RuleCase.mk .established (fun key : ObjectId =>
     if key == religiousFreedom.citizen then FactStatus.established else .negated))).toOption.any

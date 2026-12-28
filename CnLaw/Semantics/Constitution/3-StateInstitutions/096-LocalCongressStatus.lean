@@ -65,7 +65,7 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLawNational.N.Constitution.S001
 
 #guard
-  let rows := article96.reviewProjection.sentences
+  let rows := article96.reviewProjection.get.sentences
   rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
     i_208.rules.map (·.kind) == [.definition] && rows.all fun r =>
       let rules := if r.source.provision.paragraph == "1" then i_208.rules else i_209.rules

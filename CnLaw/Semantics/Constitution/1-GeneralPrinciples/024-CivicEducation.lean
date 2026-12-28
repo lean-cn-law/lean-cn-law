@@ -411,7 +411,7 @@ open buildCivicCulture in
     [(idealEducation,[ideals]),(ethicsEducation,[ethics]),(culturalEducation,[culture]),
       (sharedEducation,[discipline,legalEducation])])
 
-private def sentences := article24.reviewProjection.sentences
+private def sentences := article24.reviewProjection.get.sentences
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "1")).length == 6

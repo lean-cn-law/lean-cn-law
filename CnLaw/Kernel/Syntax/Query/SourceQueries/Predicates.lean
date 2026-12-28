@@ -6,7 +6,7 @@ namespace CnLaw.Syntax
 open CnLaw.Organization
 open Objects (ObjectId)
 
-private def ClauseTree.argumentBinding? (node : ClauseTree Component)
+private def ClauseTree.argumentBinding? (tree node : ClauseTree Component)
     (role : UD.DepRel) (source : GornAddress) : Option SourceArgumentBinding := do
   if [.csubj, .ccomp, .xcomp].contains role then
     -- An open complement may realize a verbal phrase; an actual
@@ -38,11 +38,10 @@ private def ClauseTree.argumentBinding? (node : ClauseTree Component)
   guard (!adpositional || projection.isSome || (role == .advmod && !(node.children.any (·.value.cat.dependency == some .obl))))
   if !([.nsubj, .obj, .iobj, .obl].contains role) && nominal.isNone then
     return ⟨role, source, .dependent (ClauseTree.directModifierBinding? node source), [], adposition⟩
-  let some (origin, nominal) := nominal | none
-  let resolved ← ClauseTree.nominalArgumentBindings? nominal
+  let some (origin, _) := nominal | none
+  let resolved ← tree.locatedNominalArgumentBindings? origin
   guard (!resolved.members.isEmpty)
-  return ⟨role, source, .nominal (resolved.members.map (·.rebase origin)),
-    resolved.geometry.map (·.rebase origin), adposition⟩
+  return ⟨role, source, .nominal resolved.members, resolved.geometry, adposition⟩
 
 private abbrev predicateArgumentRole := predicateProjectionArgumentRole
 
@@ -254,14 +253,14 @@ private def ClauseTree.predicateFrameWithHeadAt? (tree : ClauseTree Component) (
     for (child, index) in surrounding.children.zipIdx do
       if let some role := child.value.cat.dependency then
         if [.nsubj, .csubj].contains role then
-          let argument ← ClauseTree.argumentBinding? child role (clause * ⟨[index]⟩)
+          let argument ← ClauseTree.argumentBinding? tree child role (clause * ⟨[index]⟩)
           guard (!(arguments.any (·.role == role)))
           arguments := arguments ++ [argument]
   for (layerPath, layer) in layers do
     for (child, index) in layer.children.zipIdx do
       if let some role := child.value.cat.dependency then
         if predicateArgumentRole role || (copular && role == .cop) then
-          let argument ← ClauseTree.argumentBinding? child role (layerPath * ⟨[index]⟩)
+          let argument ← ClauseTree.argumentBinding? tree child role (layerPath * ⟨[index]⟩)
           if decide role.IsCore then guard (!(arguments.any (·.role == role)))
           arguments := arguments ++ [argument]
   let scopeBindings := layers.filterMap (fun (layerPath, layer) => projectionModality? layer.value layerPath)
@@ -291,7 +290,7 @@ def ClauseTree.nominalMemberDependents? (tree : ClauseTree Component)
     (argument : SourceArgumentBinding) (member : SourceBinding (Option ObjectId))
     (role : UD.DepRel) : Option (List GornAddress) := do
   let some actual := tree.subtreeAt argument.source | none
-  let resolved ← ClauseTree.argumentBinding? actual argument.role argument.source
+  let resolved ← ClauseTree.argumentBinding? tree actual argument.role argument.source
   guard (resolved == argument)
   ClauseTree.nominalMemberDependentsFrom? actual resolved member role
 
@@ -372,13 +371,13 @@ def ClauseTree.predicateExtentFrames? (tree : ClauseTree Component)
             layer.children.zipIdx.filterMapM fun (child, index) => do
               if let some role := child.value.cat.dependency then
                 if predicateArgumentRole role then
-                  return some (← ClauseTree.argumentBinding? child role (extent * path * ⟨[index]⟩))
+                  return some (← ClauseTree.argumentBinding? tree child role (extent * path * ⟨[index]⟩))
               pure none
           let shared ← layout.shared.filterMapM fun (index, _) => do
             let some child := node.children[index]? | none
             if let some role := child.value.cat.dependency then
               if predicateArgumentRole role then
-                return some (← ClauseTree.argumentBinding? child role (group * ⟨[index]⟩))
+                return some (← ClauseTree.argumentBinding? tree child role (group * ⟨[index]⟩))
             pure none
           let shared := sharedLayers.flatten ++ shared
           frames.flatten.mapM fun frame => do

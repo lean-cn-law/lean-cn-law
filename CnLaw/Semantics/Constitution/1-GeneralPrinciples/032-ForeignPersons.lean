@@ -19,18 +19,19 @@ formalized_article article32
   | S protectAndComply source 32 "1"
     -- AI 层级原文：句子｜中华人民共和国保护在中国境内的外国人的合法权利和利益，在中国境内的外国人必须遵守中华人民共和国的法律。
     | S  -- AI 层级原文：从句｜中华人民共和国保护在中国境内的外国人的合法权利和利益
-      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as state =>
+      | PROPN "中华人民共和国" .nsubj => use_term stateNature.prcTerm as state =>
           { explanation := "第一分句的保护主体；不是确定的案件办理机构。" }
-      | VERB  -- AI 层级原文：动词短语｜保护在中国境内的外国人的合法权利和利益
+      | VERB model protection := NKind.right  -- AI 层级原文：动词短语｜保护在中国境内的外国人的合法权利和利益
         | VERB "保护" =>
             model protect : ObjectId := ⟨"cn.constitution.art32.protect"⟩ =>
               { explanation := "保护适用于符合本分句条件的具体合法权利或利益。" }
-        | NOUN model protection := NKind.right  -- AI 层级原文：名词短语｜在中国境内的外国人的合法权利和利益
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜在中国境内的外国人的
-            | ADP .adjunction condition territory  -- AI 层级原文：介词短语·修饰｜在中国境内的
+        | NOUN .obj  -- AI 层级原文：名词短语｜在中国境内的外国人的合法权利和利益
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜在中国境内的外国人的
+            , { description := "权利和利益共同属于同一受限定的外国人。", adjunctDistribution := .distributive }
+            | ADP .adjunction .nmod condition territory  -- AI 层级原文：介词短语·修饰｜在中国境内的
               | ADP "在", { explanation := "引入属地限定。", value := .term protectAndComply.territory }
-              | NOUN  -- AI 层级原文：名词短语｜中国境内
-                | PROPN "中国" =>
+              | NOUN .obl  -- AI 层级原文：名词短语｜中国境内
+                | PROPN "中国" .nmod =>
                     model territoryCountry := stateNature.subject =>
                       { explanation := "属地证据要对应中华人民共和国。" }
                 | NOUN "境内" =>
@@ -40,7 +41,7 @@ formalized_article article32
                 { explanation := "在中国境内限定受保护的外国人。", value := .term protectAndComply.territory }
             | NOUN export_term foreignPersonTerm condition foreignPerson  -- AI 层级原文：名词短语｜外国人
               , { description := "境内与外国人身份是两个证据项；无证据不能预设国籍、身份或在境内。" }
-              | ADJ "外国" =>
+              | ADJ "外国" .amod =>
                   model foreignLink : ObjectId := ⟨"cn.constitution.art32.foreignIdentityCharacter"⟩ =>
                     { explanation := "外籍自然人身份单独查证。" }
               | NOUN "人" =>
@@ -48,10 +49,12 @@ formalized_article article32
                     { explanation := "外国自然人；不把第十八条的外国企业、组织并入。" }
             | PART "的", { explanation := "权利和利益属于该外国人。", value := .term protectAndComply.foreignPerson }
           | NOUN condition lawfulness  -- AI 层级原文：名词短语｜合法权利和利益
-            | ADJ "合法" =>
-                model lawfulness : ObjectId := ⟨"cn.constitution.art32.lawfulItem"⟩ =>
-                  { explanation := "合法同时修饰权利和利益，证据须对应所主张的那一项。" }
-            | NOUN as protectedItems  -- AI 层级原文：名词短语｜权利和利益
+            | ADJ .adjunction .amod
+              , { description := "合法同时修饰权利和利益，证据须对应所主张的那一项。", adjunctDistribution := .distributive }
+              | ADJ "合法" =>
+                  model lawfulness : ObjectId := ⟨"cn.constitution.art32.lawfulItem"⟩ =>
+                    { explanation := "证据对应所主张的权益。" }
+            | NOUN  -- AI 层级原文：名词短语｜权利和利益
               | NOUN "权利" =>
                   model protectedRight : ObjectId := ⟨"cn.constitution.art32.protectedRight"⟩ =>
                     { explanation := "独立核证的受保护对象类别。" }
@@ -59,29 +62,7 @@ formalized_article article32
               | NOUN "利益" .conj =>
                   model protectedInterest : ObjectId := ⟨"cn.constitution.art32.protectedInterest"⟩ =>
                     { explanation := "独立核证的受保护对象类别。" }
-        , { description := "合法同时限定权利和利益；查清一项权利是否合法，不等于核实所有其他权益。",
-            formalization := fun node =>
-              model protectionFor : (ObjectId → Observation.ScopeEvidence ObjectId) :=
-                (fun who item evidence =>
-                  Observation.onMember [protectAndComply.state] who fun _ =>
-                    Observation.onMember protectAndComply.protectedItems item fun _ =>
-                      protectAndComply.protection.activeStatus
-                        (Observation.read protectAndComply.protect evidence,
-                         Observation.read protectAndComply.territory evidence,
-                         Observation.read protectAndComply.foreignPerson evidence,
-                         Observation.read protectAndComply.lawfulness evidence)) =>
-              model rightOfHolder :=
-                (fun who scope (holder : ObjectId) key classify locate lawful =>
-                  Observation.onMember [protectAndComply.state] who fun _ =>
-                    Observation.onMember protectAndComply.protectedItems key fun member =>
-                      protectAndComply.protection.activeStatus (scope,
-                        Observation.read (holder, protectAndComply.territoryCountry, protectAndComply.territory) locate,
-                        Observation.read (holder, protectAndComply.foreignPerson, protectAndComply.foreignLink) classify,
-                        Observation.read (holder, member, protectAndComply.lawfulness) lawful)) =>
-              model protectedInFact :=
-                (fun (holder : ObjectId) key evidence =>
-                  Observation.onMember protectAndComply.protectedItems key fun member =>
-                    Observation.read (protectAndComply.state, protectAndComply.protect, holder, member) evidence) => node }
+        , { description := "合法同时限定权利和利益；查清一项权利是否合法，不等于核实所有其他权益。" }
     | PUNCT "，"
     | S .conj  -- AI 层级原文：从句｜在中国境内的外国人必须遵守中华人民共和国的法律
       | NOUN .nsubj model compliance := protectAndComply.mandatory  -- AI 层级原文：名词短语｜在中国境内的外国人
@@ -204,12 +185,11 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«032-ForeignPersons
 open CnLaw CnLaw.Organization CnLaw.Syntax
 open CnLaw.Semantics.Constitution.ForeignPersons
 
-private def sentences := article32.reviewProjection.sentences
+private def sentences := article32.reviewProjection.get.sentences
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "2")).length == 6
 
-private def territorial := protectAndComply.model.expected
 #guard protectAndComply.protection.effect == .right
 #guard protectAndComply.compliance.effect == .duty
 #guard protectAndComply.protection.activeStatus (.established, .established, .established, .undetermined)
@@ -229,10 +209,34 @@ private def decision := asylum.model.expected
 
 open CnLaw.Objects
 
-#guard protectAndComply.termEntries.any (fun row => row.declaresTerm && row.spelling == "外国人")
-#guard asylum.termEntries.any (fun row => !row.declaresTerm && row.spelling == "外国人")
+#guard protectAndComply.termEntries.get.any (fun row => row.declaresTerm && row.spelling == "外国人")
+#guard asylum.termEntries.get.any (fun row => !row.declaresTerm && row.spelling == "外国人")
 
-private def protection := territorial.protectionFor
+private def protectionFrame32 :=
+  protectAndComply.syntax.predicateFrameFor? ``protectAndComply.protection
+private def protectedItems32 : List ObjectId :=
+  (protectionFrame32.bind (·.membersAt? .obj)).getD []
+
+private def protectedMember32 (key : ObjectId) : Option SourceNominalFrame := do
+  let frame ← protectionFrame32
+  let arg ← frame.argumentAt? .obj
+  let [member] := arg.nominalFrames.filter (·.head == key) | none
+  return member
+
+private def protection (who item : ObjectId) (evidence : ObjectId → FactStatus) : FactStatus :=
+  ((do
+    let frame ← protectionFrame32
+    let actor ← frame.subjectBinding?.bind (·.value)
+    let action ← frame.predicate
+    if actor != who || !protectedItems32.contains item then return .negated
+    let member ← protectedMember32 item
+    let [holder] := member.directQualifications.filter (·.role == .nmod) | none
+    let [lawful] := member.directQualifications.filter (·.role == .amod) | none
+    let [place] := member.qualifications.filter (fun edge =>
+      edge.governed == holder.modifier && edge.role == .nmod) | none
+    return protectAndComply.protection.activeStatus
+      (evidence action, evidence place.modifier.value, evidence holder.modifier.value,
+        evidence lawful.modifier.value)) : Option FactStatus).getD .undetermined
 private def compliance (law : ObjectId) (evidence : ObjectId → FactStatus) : FactStatus :=
   ((do
     let frame := protectAndComply.complianceFrame
@@ -298,7 +302,7 @@ private def linkedRequest (motivatedRequest effectiveGrant : ObjectId) :=
     groups.contains ["受庇护的", "权利"]
 
 open CnLaw.Semantics.Constitution
-#guard protectAndComply.protectedItems ==
+#guard protectedItems32 ==
   [protectAndComply.protectedRight, protectAndComply.protectedInterest]
 
 private def identityFor (holder category aspect : ObjectId) : FactStatus :=
@@ -311,10 +315,24 @@ private def presenceEvidence (status : FactStatus) (holder : ObjectId) (country 
     location == protectAndComply.territory then status else .undetermined
 
 private def covered (who : ObjectId) (holder key : ObjectId) (inside : FactStatus) :=
-  protectAndComply.rightOfHolder who .established holder key identityFor (presenceEvidence inside)
-    fun person item basis =>
-      if person == claimant && item == protectAndComply.protectedInterest &&
-        basis == protectAndComply.lawfulness then .established else .undetermined
+  ((do
+    let frame ← protectionFrame32
+    let actor ← frame.subjectBinding?.bind (·.value)
+    if actor != who || !protectedItems32.contains key then return .negated
+    let item ← protectedMember32 key
+    let [person] := item.directQualifications.filter (·.role == .nmod) | none
+    let [lawful] := item.directQualifications.filter (·.role == .amod) | none
+    let [place] := item.qualifications.filter (fun edge =>
+      edge.governed == person.modifier && edge.role == .nmod) | none
+    let [identity] := item.qualifications.filter (fun edge =>
+      edge.governed == person.modifier && edge.role == .amod) | none
+    let [country] := item.qualifications.filter (fun edge => edge.governed == place.modifier) | none
+    let memberStatus := if holder == claimant && item.head == protectAndComply.protectedInterest &&
+      lawful.modifier.value == protectAndComply.lawfulness then FactStatus.established else .undetermined
+    return protectAndComply.protection.activeStatus (.established,
+      presenceEvidence inside holder country.modifier.value place.modifier.value,
+      identityFor holder person.modifier.value identity.modifier.value, memberStatus)) :
+      Option FactStatus).getD .undetermined
 
 private def dutyOf (holder law : ObjectId) (inside : FactStatus) :=
   ((do
@@ -340,9 +358,16 @@ private def dutyOf (holder law : ObjectId) (inside : FactStatus) :=
 
 -- 规范适用与实际保护、实际守法分开取证。
 private def observedProtection (key : ObjectId) :=
-  protectAndComply.protectedInFact claimant key fun who act person item =>
-    if who == GeneralPrinciple.stateNature.subject && act == protectAndComply.protect &&
-       person == claimant && item == protectAndComply.protectedRight then .established else .undetermined
+  ((do
+    let frame ← protectionFrame32
+    let actor ← frame.subjectBinding?.bind (·.value)
+    let act ← frame.predicate
+    if !protectedItems32.contains key then return .negated
+    let item ← protectedMember32 key
+    return if actor == GeneralPrinciple.stateNature.subject && act == protectAndComply.protect &&
+      item.head == protectAndComply.protectedRight then FactStatus.established else .undetermined) :
+        Option FactStatus).getD .undetermined
+
 #guard observedProtection protectAndComply.protectedRight == .established
 #guard observedProtection protectAndComply.protectedInterest == .undetermined
 #guard observedProtection asylum.right == .negated
@@ -374,7 +399,7 @@ open CnLaw.Syntax in
 -- Compare the generated rule with the source group, including unknown evidence.
 open CnLaw.Syntax in
 #guard (protectAndComply.syntax.fieldOccurrence? ``protectAndComply.protection).any fun (_, part) =>
-  part.value.cat.conditionGrouping == some .all &&
+  part.value.cat.conditionGrouping.isNone &&
   (ClauseTree.compileTuple part `territory [`foreignPerson, `lawfulness]).toOption.any fun plan =>
     let states := [FactStatus.established, .negated, .undetermined]
     states.all fun a => states.all fun b => states.all fun c =>

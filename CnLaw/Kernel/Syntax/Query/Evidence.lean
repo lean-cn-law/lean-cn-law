@@ -457,9 +457,9 @@ private def ClauseTree.nominalModifierArgumentsValid (part : ClauseTree Componen
       else children.all (·.2.2)
     (current, descendantsValid, current.nominalPredication || (!stray && descendantsValid))).2.2
 
-private def attachNominalMembers (head : SourceNominalMember)
-    (index : Nat) (role : UD.DepRel) (members : List SourceNominalMember) : List SourceNominalEdge :=
-  let origin : GornAddress := ⟨[index]⟩
+private def attachNominalMembersAt (head : SourceNominalMember)
+    (origin : GornAddress) (role : UD.DepRel) (members : List SourceNominalMember) :
+    List SourceNominalEdge :=
   -- Distinct distributed members can share one nested modifier occurrence.
   -- When composing their graphs, keep that exact edge only once. Equality
   -- includes its actual attachment, governor, binding and scope; a distinct
@@ -510,7 +510,7 @@ private def ClauseTree.distributeNominalModifiers?
       guard (!modifiers.isEmpty)
       result ← result.mapM fun head => do
         let extended : SourceNominalMember := { head with
-          attachments := head.attachments ++ attachNominalMembers head index role modifiers
+          attachments := head.attachments ++ attachNominalMembersAt head ⟨[index]⟩ role modifiers
           resolution := modifiers.foldl (fun (acc : NominalResolution) value => acc.merge value.resolution) head.resolution }
         guard extended.uniqueIdentities
         return extended
@@ -629,7 +629,7 @@ def ClauseTree.nominalMembersWithAttachments (part : ClauseTree Component) :
           let some role := child.value.cat.dependency | none
           match facets () with
           | some values =>
-            attachments := attachments ++ attachNominalMembers head index role values
+            attachments := attachments ++ attachNominalMembersAt head ⟨[index]⟩ role values
             resolution := values.foldl (fun (acc : NominalResolution) value => acc.merge value.resolution) resolution
           | none =>
             attachments := attachments ++ [⟨⟨[index]⟩, role, head.headSource,
@@ -655,6 +655,100 @@ def ClauseTree.nominalMembersWithAttachments (part : ClauseTree Component) :
       guard member.uniqueIdentities
       return [member]
     (current, members)).2 ()
+
+/-- A checked nonlocal apposition keeps the actual selected source
+coordinates and independent reading. It is not a legal object alias. -/
+structure ResolvedConfirmedApposition where
+  anchor : GornAddress
+  supplement : GornAddress
+  reading : CnLaw.Interpretation.AppositionReading
+
+/-- Restrict nonlocal specification to a real argument of the same
+immediate predicate projection. A direct argument or its checked
+adpositional complement can be specified; another clause, a nested
+modifier or a competing predicate cannot donate an apposition. -/
+private def ClauseTree.confirmedAppositionArgument? (tree : ClauseTree Component)
+    (anchor supplement : GornAddress) : Bool := Id.run do
+  unless supplement.depth > 0 do return false
+  let scope := supplement.take (supplement.depth - 1)
+  let some predicate := tree.subtreeAt scope | return false
+  unless [some .S, some (.lex .VERB), some (.lex .ADJ)].contains predicate.value.cat.linguistic do
+    return false
+  -- This pilot owns one immediate lexical predicate projection. A group
+  -- with several unmarked lexical heads cannot silently supply ownership.
+  let heads := predicate.children.filter fun child =>
+    child.children.isEmpty && child.value.cat.dependency.isNone &&
+      [some (.lex .VERB), some (.lex .ADJ)].contains child.value.cat.linguistic
+  unless heads.length == 1 do return false
+  unless anchor.depth > scope.depth && anchor.take scope.depth == scope do return false
+  let branch := anchor.take (scope.depth + 1)
+  unless branch != supplement do return false
+  let some actual := tree.subtreeAt anchor | return false
+  unless actual.value.cat.isNominalConstituent do return false
+  if anchor == branch then
+    return [some .nsubj, some .obj, some .iobj, some .obl].contains actual.value.cat.dependency
+  unless anchor.depth == scope.depth + 2 do return false
+  let some adposition := tree.subtreeAt branch | return false
+  unless adposition.value.cat.dependency == some .obl &&
+    adposition.value.cat.linguistic == some (.lex .ADP) do return false
+  let some projected := ClauseTree.adpositionalProjection? adposition .obl | return false
+  return anchor == branch * ⟨[projected.complementIndex]⟩ &&
+    actual.value.cat.dependency == some .obl
+
+/-- Resolve the marked anchor only. Ordinary nominative queries take the
+fast path without walking the sentence. A marked source cannot select an
+ambiguous endpoint, claim a supplement twice, or create a cycle. -/
+def ClauseTree.confirmedAppositionAt? (tree : ClauseTree Component) (anchor : GornAddress) :
+    Option (Option ResolvedConfirmedApposition) := do
+  let some (actual : ClauseTree Component) := tree.subtreeAt anchor | none
+  let some link := actual.value.cat.note.bind (·.confirmedApposition) | return none
+  let occurrences := sourceOccurrences tree
+  let (target, _) ← resolveSourceEndpoint? occurrences link.supplement
+  let some (supplement : ClauseTree Component) := tree.subtreeAt target | none
+  guard (target != anchor && supplement.value.cat.dependency == some .appos &&
+    supplement.value.cat.isNominalConstituent)
+  guard (tree.confirmedAppositionArgument? anchor target)
+  guard ((tree.enclosingClauseAt? anchor).isSome &&
+    tree.enclosingClauseAt? anchor == tree.enclosingClauseAt? target)
+  guard (supplement.subtrees.all (fun node =>
+    (node.value.cat.note.bind (·.confirmedApposition)).isNone))
+  let claims := occurrences.filter fun (_, _, label) =>
+    (label.cat.note.bind (·.confirmedApposition)).any fun other =>
+      (resolveSourceEndpoint? occurrences other.supplement).any (fun endpoint => endpoint.1 == target)
+  guard ((claims.map (·.1)) == [anchor])
+  let readings := supplement.children.filterMap ClauseTree.nominalAppositionMarker?
+  guard (readings.isEmpty || (readings.length == 1 &&
+    readings.all (fun marker => marker.meaning == some (.appositionReading link.reading))))
+  return some ⟨anchor, target, link.reading⟩
+
+/-- The shared located nominal reader gives both argument generation and
+named queries the same edges. A confirmed apposition uses the same
+attachment/rebase implementation as an adjacent nominal apposition. -/
+def ClauseTree.locatedNominalMembers? (tree : ClauseTree Component) (source : GornAddress)
+    (condition : Option Lean.Name := none) : Option (List SourceNominalMember) := do
+  let some (actual : ClauseTree Component) := tree.subtreeAt source | none
+  -- A link on a lexical child is not a link on this nominal argument.
+  -- Do not silently drop a malformed direct child marker.
+  guard (!(actual.children.any (fun child => child.children.isEmpty &&
+    (child.value.cat.note.bind (·.confirmedApposition)).isSome)))
+  let selected := if condition.isSome && actual.value.cat.conditionInput == condition then
+      ClauseTree.annotate (fun category => { category with conditionInput := none }) actual
+    else actual
+  let members ← ClauseTree.nominalMembersWithAttachments selected
+  guard (!members.isEmpty)
+  let members := members.map (·.rebase source)
+  let link ← tree.confirmedAppositionAt? source
+  let some link := link | return members
+  let [head] := members | none
+  guard (head.resolution == .complete && head.headBinding.isSome)
+  let some (supplement : ClauseTree Component) := tree.subtreeAt link.supplement | none
+  let supplements ← ClauseTree.nominalMembersWithAttachments supplement
+  guard (!supplements.isEmpty && supplements.all (fun member =>
+    member.resolution == .complete && member.headBinding.isSome))
+  let attached := head.attachments ++ attachNominalMembersAt head link.supplement .appos supplements
+  let result := { head with attachments := attached }
+  guard result.uniqueIdentities
+  return [result]
 
 /-- The stricter concrete-object view is a projection of the same structure. -/
 def ClauseTree.nominalFrames (part : ClauseTree Component) : Option (List SourceNominalFrame) := do
@@ -685,14 +779,17 @@ def ClauseTree.nominalMembersFor? (tree : ClauseTree Component) (key : Lean.Name
     Option (List SourceNominalMember) := do
   let some (source, part) := tree.fieldOccurrence? key | none
   guard (part.value.cat.isNominalConstituent)
-  -- A selected named condition belongs to this root. Ignore only
-  -- that root marker during structural lookup, never a nested condition.
-  let selected := if part.value.cat.conditionInput == some key then
-      ClauseTree.annotate (fun category => { category with conditionInput := none }) part
-    else part
-  let members ← selected.nominalMembersWithAttachments
-  guard (!members.isEmpty)
-  return members.map (·.rebase source)
+  tree.locatedNominalMembers? source (some key)
+
+/-- Read a uniquely named structural endpoint using the same located nominal
+member projection as typed fields. A structural anchor need not manufacture
+an aggregate model merely to make its actual members queryable. -/
+def ClauseTree.nominalMembersAtSyntaxRef? (tree : ClauseTree Component) (ref : Lean.Name) :
+    Option (List SourceNominalMember) := do
+  let (source, _) ← resolveSourceEndpoint? (sourceOccurrences tree) ref
+  let some (part : ClauseTree Component) := tree.subtreeAt source | none
+  guard part.value.cat.isNominalConstituent
+  tree.locatedNominalMembers? source
 
 /-- The concrete object view projects the same actual nominal occurrence. -/
 def ClauseTree.nominalFramesFor? (tree : ClauseTree Component) (key : Lean.Name) :
@@ -1024,10 +1121,6 @@ class ObservedConditionInput (Input : Type) where
   typed product it denotes one actual native collection slot. -/
   fromSlots : (productSlot : Bool) → List ObservedConditionSlot → Option Input
 
-/-- Adapt resolved observations to the generated rule input with the actual
-source binding. Positional fields consume the actual source order. An
-occurrence-addressed tail has no fixed arity, and an object-addressed tail
-resolves each remaining occurrence through the same source object map. -/
 def ObservedConditionInput.fromObservations [ObservedConditionInput Input]
     (source : ClauseTree Component) (observations : List (Lean.Name × FactStatus)) : Option Input := do
   let slots ← source.observedConditionSlots? observations

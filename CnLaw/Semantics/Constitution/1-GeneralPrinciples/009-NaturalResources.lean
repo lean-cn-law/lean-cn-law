@@ -328,7 +328,7 @@ open resourceOwnership in
 #guard listedResources == [mineralDeposit, waters, forest, mountain, grassland, wasteland, tidalFlat] &&
   exceptionResources == [forest, mountain, grassland, wasteland, tidalFlat] && openExamples
 
-private def rows := article9.reviewProjection.sentences
+private def rows := article9.reviewProjection.get.sentences
 #guard rows.length == 18
 #guard (rows.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (rows.filter (·.source.provision.paragraph == "1")).length == 6
@@ -389,7 +389,7 @@ private def rule := prohibitEncroachment.model.expected.rule
   results.map (fun result => (result.reading, result.apposition.governor.value, result.apposition.supplement.head)) ==
     [(some .specifies, resourceOwnership.stateOwnerMode,
       CnLaw.Semantics.Constitution.EconomicSystem.publicOwnershipFoundation.ownershipByAll)]
-#guard (resourceOwnership.termEntries.filter (·.declaresTerm)).any (·.spelling == "自然资源")
+#guard (resourceOwnership.termEntries.get.filter (·.declaresTerm)).any (·.spelling == "自然资源")
 
 #guard [resourceOwnership.forest, resourceOwnership.mountain, resourceOwnership.grassland,
   resourceOwnership.wasteland, resourceOwnership.tidalFlat].all fun kind =>
@@ -576,7 +576,7 @@ private def forestEvidence (key : CnLaw.Objects.ObjectId) :=
      | some [fresh] => ({query with originCertificate := none, tree := changed, value := fresh}.evaluate AppositionCase.selected).toOption.all
         (fun (results : List InterpretedApposition) => results.isEmpty)
      | _ => true)
-#guard resourceOwnership.termEntries.any (fun entry => entry.spelling == "全民所有" && !entry.declaresTerm)
+#guard resourceOwnership.termEntries.get.any (fun entry => entry.spelling == "全民所有" && !entry.declaresTerm)
 -- 不能用同一个证据键同时测试两个分支。
 #guard prohibitEncroachment.organization != prohibitEncroachment.person
 #guard prohibitEncroachment.encroach != prohibitEncroachment.damage

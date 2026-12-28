@@ -891,11 +891,15 @@ private partial def lowerNormalizedRetainedLine (inlineModel : Bool) (defaults d
       if let `(articleIndentedLine| | $tag:ident $text:str $window:articleNodeWindow => $review:term) :=
           (child : TSyntax `articleIndentedLine) then
         if let `({ $fields:structInstField,* }) := review then
-          let separator := parent.isSome && finalCoordinator children index (some window)
+          let conditionSeparator := grouped && grouping.isSome && !operation.isEmpty &&
+            windowedConditionCoordinator children operands index window
+          let separator := conditionSeparator || (parent.isSome && finalCoordinator children index (some window))
           if !hasWordReviewValue fields.getElems &&
               (directGrammarMarker line.raw tag.getId || separator) then
             let plain ← `(articleIndentedLine| | $tag $text [] , $review)
-            let inherited ← inheritParentRelation parent plain (separator := separator)
+            let markerParent : Option IndentedParentRelation :=
+              if conditionSeparator then some (.grammatical none) else parent
+            let inherited ← inheritParentRelation markerParent plain (separator := separator)
             return ← restrict window (← lowerNormalizedRetainedLine inlineModel defaults domain inherited retainedFields prepared childInputs childScope)
       if let `(articleIndentedLine| | $tag:ident $text:str [] $window:articleNodeWindow
           $[at_slot $slot:ident]? $[, $note:term]?) := (child : TSyntax `articleIndentedLine) then

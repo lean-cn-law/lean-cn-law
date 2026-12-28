@@ -19,12 +19,12 @@ formalized_article excerpts retained_from .enactedinitial where
     | VERB "实施本规则第121.3条规定的运行，应当向其主运行基地所在地的民航地区管理局申请颁发运行合格证及其运行规范。"
 
 #guard (editionFamily.reference? .enactedinitial).any fun edition =>
-  (excerpts.reviewProjection.findSource? edition (.dotted 121 "3") "b[1].1").any
+  (excerpts.reviewProjection.get.findSource? edition (.dotted 121 "3") "b[1].1").any
       (·.quotation == "对于适用于本条(a)款规定的航空运营人，") &&
-  (excerpts.reviewProjection.findSource? edition (.dotted 121 "21") "a[1]").any
+  (excerpts.reviewProjection.get.findSource? edition (.dotted 121 "21") "a[1]").any
       (·.provision.article == .dotted 121 "21") &&
-  (excerpts.reviewProjection.findSource? {edition with instrument := "fixture.us.14cfr121"} (.dotted 121 "3") "").isNone &&
-  (excerpts.reviewProjection.findSource? edition (.dotted 121 "10") "").isNone
+  (excerpts.reviewProjection.get.findSource? {edition with instrument := "fixture.us.14cfr121"} (.dotted 121 "3") "").isNone &&
+  (excerpts.reviewProjection.get.findSource? edition (.dotted 121 "10") "").isNone
 
 end AviationAuthoredAddressFixture
 
@@ -43,12 +43,12 @@ formalized_article retained retained_from .enactedinitial
       | NOUN "actor" => model marker : String := "stable" => { explanation := "Stable meaning." }
     | VERB "acts"
 #guard (editionFamily.reference? .enactedinitial).any fun edition =>
-  (retained.reviewProjection.findSource? edition (.dotted 121 "3") "b[1].1").any (·.quotation == "actor") &&
-  (retained.reviewProjection.findSource? edition (.dotted 121 "09") "b[1].1").isNone
+  (retained.reviewProjection.get.findSource? edition (.dotted 121 "3") "b[1].1").any (·.quotation == "actor") &&
+  (retained.reviewProjection.get.findSource? edition (.dotted 121 "09") "b[1].1").isNone
 #guard (editionFamily.reference? .amendedlater).any fun edition =>
-  (retained.reviewProjection.findSource? edition (.dotted 121 "09") "b[1].1").any (·.quotation == "actor") &&
-  (retained.reviewProjection.findSource? edition (.dotted 121 "9") "b[1].1").isNone &&
-  (retained.reviewProjection.findSource? edition (.dotted 121 "3") "b[1].1").isNone
+  (retained.reviewProjection.get.findSource? edition (.dotted 121 "09") "b[1].1").any (·.quotation == "actor") &&
+  (retained.reviewProjection.get.findSource? edition (.dotted 121 "9") "b[1].1").isNone &&
+  (retained.reviewProjection.get.findSource? edition (.dotted 121 "3") "b[1].1").isNone
 
 formalized_article explicitWrong retained_from .enactedinitial source "121.09" where
   | S wordsWrong source "b" ({ conclusion := "Wrong label control.", scopeNote := "Synthetic.", value := some () })
@@ -58,9 +58,9 @@ formalized_article explicitWrong retained_from .enactedinitial source "121.09" w
 #guard (wordsWrong.readingAt .enactedinitial).isNone &&
   (wordsWrong.modelAt .enactedinitial).isNone &&
   (wordsWrong.queryAt .enactedinitial).isNone
-#guard explicitWrong.reviewProjection.sentences.isEmpty
+#guard explicitWrong.reviewProjection.get.sentences.isEmpty
 #guard (editionFamily.reference? .enactedinitial).any fun edition =>
-  (explicitWrong.reviewProjection.findSource? edition (.dotted 121 "09") "b[1].1").isNone
+  (explicitWrong.reviewProjection.get.findSource? edition (.dotted 121 "09") "b[1].1").isNone
 
 formalized_article wrongParagraph retained_from .enactedinitial source "121.09" where
   | S wrongParagraphWords source "b" ({ conclusion := "Wrong paragraph control.", scopeNote := "Synthetic.", value := some () })
@@ -70,7 +70,7 @@ formalized_article wrongParagraph retained_from .enactedinitial source "121.09" 
 #guard (wrongParagraphWords.readingAt .enactedinitial).isNone &&
   (wrongParagraphWords.modelAt .enactedinitial).isNone &&
   (wrongParagraphWords.queryAt .enactedinitial).isNone
-#guard wrongParagraph.reviewProjection.sentences.isEmpty
+#guard wrongParagraph.reviewProjection.get.sentences.isEmpty
 
 formalized_article insertedLabel retained_from .enactedinitial source "17_2" where
   | S insertedWords source "a" ({ conclusion := "Printed identity.", scopeNote := "Synthetic.", value := some () })
@@ -78,8 +78,8 @@ formalized_article insertedLabel retained_from .enactedinitial source "17_2" whe
       | NOUN "actor"
     | VERB "acts"
 #guard (editionFamily.reference? .enactedinitial).any fun edition =>
-  (insertedLabel.reviewProjection.findSource? edition (.inserted 17 2) "a[1].1").any (·.quotation == "actor") &&
-  (insertedLabel.reviewProjection.findSource? edition (.ordinary 17) "a[1].1").isNone
+  (insertedLabel.reviewProjection.get.findSource? edition (.inserted 17 2) "a[1].1").any (·.quotation == "actor") &&
+  (insertedLabel.reviewProjection.get.findSource? edition (.ordinary 17) "a[1].1").isNone
 #guard ArticleId.parseKey? "121.370a" == some (.dotted 121 "370a")
 #guard ArticleId.parseKey? "121.370" != ArticleId.parseKey? "121.370a"
 #guard ArticleId.parseKey? "121.370a2" == none

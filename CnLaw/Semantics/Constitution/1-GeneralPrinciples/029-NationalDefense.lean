@@ -225,7 +225,7 @@ open CnLaw.Semantics.Constitution.RuleOfLaw
 open CnLaw.Semantics.Constitution.NationalDefense
 open CnLaw.Semantics.Constitution.GeneralPrinciple (popularSovereignty)
 
-private def sentences := article29.reviewProjection.sentences
+private def sentences := article29.reviewProjection.get.sentences
 #guard sentences.length == 18
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "1")).length == 12
@@ -266,7 +266,7 @@ private def buildRows29 (actor : ObjectId) :
     (complianceDuty.armedForces, buildDefenseInstitutions.regularized)],
    some buildDefenseInstitutions.defenseCapacity)
 #guard buildRows29 ⟨"differentActor"⟩ == some ([],none)
-#guard armedForcesBelong.termEntries.any (fun entry => !entry.declaresTerm && entry.spelling == "武装力量")
+#guard armedForcesBelong.termEntries.get.any (fun entry => !entry.declaresTerm && entry.spelling == "武装力量")
 
 #guard armedForcesBelong.owningPrinciple.subject == armedForcesBelong.forces
 #guard armedForcesBelong.owningPrinciple.property.2.1 == armedForcesBelong.holder

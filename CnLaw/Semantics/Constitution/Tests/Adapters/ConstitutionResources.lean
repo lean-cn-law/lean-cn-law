@@ -15,7 +15,7 @@ open CnLaw.Semantics.Constitution.EconomicSystem (publicOwnershipFoundation)
 open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
 open CnLawNormVerify.ArticleAlignment
 
-def projection := article9.reviewProjection
+def projection := article9.reviewProjection.get
 def ownership := resourceOwnership.modelAtKnown .amended2018
 def duties := protectResources.modelAtKnown .amended2018
 def ban := prohibitEncroachment.modelAtKnown .amended2018

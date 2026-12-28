@@ -143,4 +143,28 @@ private def inputKey (tree : ClauseTree ReviewTypeBinding) (field : Lean.Name) :
     changed.components.map (·.text) == q.tree.components.map (·.text) &&
       ({q with originCertificate := none, tree := changed}.evaluate
         (RuleCase.mk .established (observe .established .negated .established))).toOption.isNone
+-- An edition-specific coordinator belongs to the matching actual condition
+-- operand. The stable condition is not assigned a spurious conjunct role.
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let parseLine := fun text => (Parser.runParserCategory env `articleIndentedLine text).toOption
+  let parseWindow := fun text => (Parser.runParserCategory env `articleNodeWindow text).toOption
+  let some old := parseLine "| VERB through .enactedinitial\n  | VERB \"qualify\"" | throwError "old condition syntax"
+  let some stable := parseLine "| VERB\n  | VERB \"comply\"" | throwError "stable condition syntax"
+  let some newer := parseLine "| VERB retained_from .amendedlater\n  | VERB \"qualify\"" | throwError "new condition syntax"
+  let some separator := parseLine "| CCONJ \" and \" through .enactedinitial => { explanation := \"Historical connector.\" }" | throwError "coordinator syntax"
+  let some newerSeparator := parseLine "| CCONJ \" and \" retained_from .amendedlater => { explanation := \"Later connector.\" }" | throwError "new coordinator syntax"
+  let some window := parseWindow "through .enactedinitial" | throwError "old window syntax"
+  let some nextWindow := parseWindow "retained_from .amendedlater" | throwError "new window syntax"
+  let actual (left connector right : Syntax) : Array (TSyntax `articleIndentedLine) :=
+    #[⟨left⟩, ⟨connector⟩, ⟨right⟩]
+  unless windowedConditionCoordinator (actual old separator stable) #[true,false,true] 1 ⟨window⟩ &&
+      windowedConditionCoordinator (actual stable separator old) #[true,false,true] 1 ⟨window⟩ &&
+      windowedConditionCoordinator (actual newer newerSeparator stable) #[true,false,true] 1 ⟨nextWindow⟩ &&
+      !windowedConditionCoordinator (actual newer separator stable) #[true,false,true] 1 ⟨window⟩ &&
+      !windowedConditionCoordinator (actual stable separator stable) #[true,false,true] 1 ⟨window⟩ &&
+      !windowedConditionCoordinator (actual old separator stable) #[true,false,false] 1 ⟨window⟩ do
+    throwError "a retained connective must match its actual adjacent condition operands"
+
 end NativeMixedConditionInputs

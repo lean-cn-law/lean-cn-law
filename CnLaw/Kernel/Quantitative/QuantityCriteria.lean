@@ -12,6 +12,14 @@ namespace CnLaw.Semantics.ComparisonConditions
 
 open CnLaw.Organization
 
+/-- A source explicitly leaves a quantity unspecified. This is an
+indefinite cardinal expression, not a numerical threshold or a case
+observation, and it supplies no invented bound. The counting unit is
+a separate actual source dependency. -/
+inductive IndefiniteCardinality where
+  | unspecified
+  deriving DecidableEq, BEq, Repr
+
 @[legal_auxiliary "跨法数量输入，实际单位和计数口径由调用法律解释确定"]
 structure QuantitySample where
   amount : Nat

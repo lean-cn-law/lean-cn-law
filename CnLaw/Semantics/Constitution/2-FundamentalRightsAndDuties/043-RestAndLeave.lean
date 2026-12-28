@@ -106,7 +106,7 @@ open CnLaw.Semantics.Constitution.RestAndLeave
 
 private def national :=
   CnLawNational.N.Constitution.S001.i_102.rules ++ CnLawNational.N.Constitution.S001.i_103.rules
-private def sentences := article43.reviewProjection.sentences
+private def sentences := article43.reviewProjection.get.sentences
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.map (·.source.quotation)).eraseDups == national.map (·.quote)
@@ -162,10 +162,10 @@ private def regulation := supportRest.regulateTimeAndLeave
   (supportRest.syntax.fieldOccurrence? ``supportRest.regulateTimeAndLeave).any fun (j, other) =>
     i != j && group.value.cat.dependency.isNone && other.value.cat.dependency == some .conj
 
-#guard rightToRest.termEntries.any (fun t => t.spelling == "休息" && t.declaresTerm)
-#guard supportRest.termEntries.any (fun t => t.spelling == "休息" && !t.declaresTerm)
-#guard supportRest.termEntries.any (fun t => t.spelling == "工作时间" && t.declaresTerm)
-#guard supportRest.termEntries.any (fun t => t.spelling == "休假制度" && t.declaresTerm)
+#guard rightToRest.termEntries.get.any (fun t => t.spelling == "休息" && t.declaresTerm)
+#guard supportRest.termEntries.get.any (fun t => t.spelling == "休息" && !t.declaresTerm)
+#guard supportRest.termEntries.get.any (fun t => t.spelling == "工作时间" && t.declaresTerm)
+#guard supportRest.termEntries.get.any (fun t => t.spelling == "休假制度" && t.declaresTerm)
 
 private def spanText (row : SentenceProjection) (span : Nat × Nat) : String :=
   ((row.source.quotation.drop span.1).take (span.2 - span.1)).toString

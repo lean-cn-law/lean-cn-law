@@ -104,6 +104,7 @@ import CnLaw.Kernel.Syntax.Source.Article
 import CnLaw.Kernel.Syntax.Source.Continuity
 import CnLaw.Kernel.Syntax.Source.DeclaredGeometry
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
+import CnLaw.Kernel.Syntax.Source.FixedRetained
 import CnLaw.Kernel.Syntax.Source.Query
 import CnLaw.Kernel.Syntax.Source.Query.Validation
 import CnLaw.Kernel.Syntax.Source.SentenceAddress
@@ -1451,12 +1452,16 @@ import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Off
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.PowerVocabulary
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.TermComparison
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Constitution.StateInstitutions.Presidency
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.DepartmentalWork
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization
+import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.StableData
+import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.StableDataCertificate
+import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.StableDataSource
 import CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions
 import CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»

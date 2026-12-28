@@ -16,7 +16,7 @@ def guarantee := protectEconomy.modelInEdition ⟨.amended2018, by decide⟩
 
 private def project (owner : Lean.Name) (sentence : SentenceProjection) (kind : NKind) : Option Norm := do
   guard (owner == (``protectEconomy.guarantee).getPrefix && sentence.source == guarantee.reading.source)
-  let [original] := article7.reviewProjection.sentences.filter (·.source == sentence.source) | none
+  let [original] := article7.reviewProjection.get.sentences.filter (·.source == sentence.source) | none
   guard (original.tree.shape == sentence.tree.shape && original.key == sentence.key)
   let (actor, target, aspects, modality) := guarantee.expected
   guard (actor == stateNature.subject && target == economicRole.stateOwned &&
@@ -43,7 +43,7 @@ def compareArticle (snapshot : Snapshot) (articles : List CompiledArticle) (payl
     | [row] => if row.declaration == ``protectEconomy.guarantee then [row] else []
     | _ => []
   let comparisons := comparePayloads snapshot articles effects project
-  let expected := article7.reviewProjection.sentences.filter (·.source.provision.edition == snapshot.edition)
+  let expected := article7.reviewProjection.get.sentences.filter (·.source.provision.edition == snapshot.edition)
   expected.map fun sentence =>
     let answer := match comparisons.filter (·.1 == sentence.source) with
       | [(_, result)] => result

@@ -210,19 +210,37 @@ private def sourceSentenceKeys (sentences : List ArticleSentence) :
     let key := Lean.Name.num (.str `source p.referenceKey) ordinal
     ((p, ordinal) :: seen, (key, sentence) :: result)) ([], [])).2.reverse
 
+private def Article.reviewRowsAt (article : Article Edition) (family : CnLaw.Edition.Family Edition)
+    (edition : Edition) (reference : CnLaw.Edition.Reference)
+    (insertions : List (Lean.Name × Option CnLaw.Edition.Reference))
+    (branches : List (Lean.Name × List (Edition × Edition × List BranchMark))) [DecidableEq Edition] :
+    List SentenceProjection :=
+  (sourceSentenceKeys (article edition)).map fun (key, sentence) =>
+    ⟨key, sentence.tree.reading.source, sentence.tree.tree, sentence.fieldUses.map (fun use =>
+      ⟨use.reference.citing, use.reference.target, use.reference.field, use.reference.policy,
+       sentence.tree.tree.uniqueSlotSpan? use.slot, use.readingId, use.readingLabel⟩), sentence.key,
+       insertions.contains (sentence.key, some reference),
+       (branches.flatMap fun (name, marks) => if name == sentence.key then
+         marks.flatMap (fun (e, peer, ms) => if e == edition then
+           (family.reference? peer).toList.flatMap fun ref => ms.map (ref, ·)
+         else []) else [])⟩
+
+/-- A selected printing uses exactly the same review rows as the archive;
+an unregistered edition cannot silently select a different printing. -/
+def Article.projectForReviewAt (article : Article Edition) (family : CnLaw.Edition.Family Edition)
+    (insertions : List (Lean.Name × Option CnLaw.Edition.Reference) := [])
+    (branches : List (Lean.Name × List (Edition × Edition × List BranchMark)) := []) [DecidableEq Edition]
+    (edition : Edition) : ArticleProjection :=
+  ⟨match family.reference? edition with
+   | some reference => article.reviewRowsAt family edition reference insertions branches
+   | none => []⟩
+
 def Article.projectForReview (article : Article Edition) (family : CnLaw.Edition.Family Edition)
     (insertions : List (Lean.Name × Option CnLaw.Edition.Reference) := [])
     (branches : List (Lean.Name × List (Edition × Edition × List BranchMark)) := []) [DecidableEq Edition] :
     ArticleProjection :=
-  ⟨family.registered.flatMap fun (edition, registered) => (sourceSentenceKeys (article edition)).map fun (key, sentence) =>
-    ⟨key, sentence.tree.reading.source, sentence.tree.tree, sentence.fieldUses.map (fun use =>
-      ⟨use.reference.citing, use.reference.target, use.reference.field, use.reference.policy,
-       sentence.tree.tree.uniqueSlotSpan? use.slot, use.readingId, use.readingLabel⟩), sentence.key,
-       insertions.contains (sentence.key, some registered.reference),
-       (branches.flatMap fun (name, marks) => if name == sentence.key then
-         marks.flatMap (fun (e, peer, ms) => if e == edition then
-           (family.reference? peer).toList.flatMap fun ref => ms.map (ref, ·)
-         else []) else [])⟩⟩
+  ⟨family.registered.flatMap fun (edition, registered) =>
+    article.reviewRowsAt family edition registered.reference insertions branches⟩
 
 /-- AI: A reverse edge starts from the exact typed reference. A matching
 term, spelling, or candidate proposal alone does not produce an edge. -/
@@ -239,12 +257,19 @@ structure SentenceReadingProjection where
   subreadings : List (Nat × ArticleSubreading)
   legacyDeclarationKey : Lean.Name
 
+private def Article.readingRowsAt (article : Article Edition) (edition : Edition) :
+    List SentenceReadingProjection :=
+  (sourceSentenceKeys (article edition)).filterMap fun (key, sentence) =>
+    if sentence.subreadings.isEmpty then none
+    else some ⟨key, sentence.tree.reading.source, sentence.subreadings, sentence.key⟩
+
+def Article.projectReadingsAt (article : Article Edition) (family : CnLaw.Edition.Family Edition)
+    [DecidableEq Edition] (edition : Edition) : List SentenceReadingProjection :=
+  if (family.reference? edition).isSome then article.readingRowsAt edition else []
+
 def Article.projectReadings (article : Article Edition) (family : CnLaw.Edition.Family Edition) :
     List SentenceReadingProjection :=
-  family.registered.flatMap fun (edition, _) =>
-    (sourceSentenceKeys (article edition)).filterMap fun (key, sentence) =>
-      if sentence.subreadings.isEmpty then none
-      else some ⟨key, sentence.tree.reading.source, sentence.subreadings, sentence.key⟩
+  family.registered.flatMap fun (edition, _) => article.readingRowsAt edition
 
 def ArticleSentence.checkProjectedModels (editions : List Edition)
     (layoutAt : Edition → Option Layout) (viewAt : Edition → Option ArticleSentence) :

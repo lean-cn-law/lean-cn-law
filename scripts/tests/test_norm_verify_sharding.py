@@ -1233,6 +1233,18 @@ class NormVerifyShardingTest(unittest.TestCase):
                 self.assertEqual([a.article_no for a in parsed], [1, 2])
                 self.assertEqual(parsed[0].full_text, "国家保护公民合法权益。")
 
+            # A batch reuses only the independently validated statute index.
+            # Fresh readers load a fresh index; neither reader caches corpus bytes.
+            import norm_verify_registrations as nvr
+            with patch.object(nvr, "_load_national_statutes", wraps=nvr._load_national_statutes) as load_index:
+                with patch("semantic_coverage._live_articles", return_value={"1", "2"}):
+                    read_source = nvr.complete_source_reader(root)
+                    self.assertEqual(read_source(source_file_mode), baseline_reg)
+                    self.assertEqual(read_source(source_file_mode), baseline_reg)
+                    self.assertEqual(load_index.call_count, 1)
+                    self.assertEqual(nvr.complete_source_reader(root)(source_file_mode), baseline_reg)
+                    self.assertEqual(load_index.call_count, 2)
+
             # 1) Unpinned article file added BEFORE verification -> rejected by digest check
             injected = nat_dir / "第三条.md"
             injected.write_bytes(art3)
@@ -1241,6 +1253,8 @@ class NormVerifyShardingTest(unittest.TestCase):
                     nv._complete_source_articles_inline(source_file_mode, root)
                 with self.assertRaisesRegex(ValueError, "Unexpected corpus file"):
                     nv._complete_source_articles(source_file_mode, root=root)
+                with self.assertRaisesRegex(ValueError, "Unexpected corpus file"):
+                    read_source(source_file_mode)
                 with self.assertRaisesRegex(ValueError, "Unexpected corpus file"):
                     nv._complete_source_articles_inline(source_corpus_mode, root)
             injected.unlink()

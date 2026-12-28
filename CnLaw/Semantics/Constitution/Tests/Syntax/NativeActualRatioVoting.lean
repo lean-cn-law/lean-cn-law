@@ -148,8 +148,8 @@ open CnLaw.Semantics.Constitution.CongressSessions (annual)
 private def editions : List Edition :=
   [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018]
 
-#guard (actual64.reviewProjection.sentences.map (·.source.quotation)).eraseDups ==
-  (CongressVoting.article64.reviewProjection.sentences.map (·.source.quotation)).eraseDups
+#guard (actual64.reviewProjection.get.sentences.map (·.source.quotation)).eraseDups ==
+  (CongressVoting.article64.reviewProjection.get.sentences.map (·.source.quotation)).eraseDups
 
  #guard editions.all fun e =>
   (amendment.proposalFrame.queryAt e).any fun q =>

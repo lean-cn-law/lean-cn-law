@@ -172,7 +172,7 @@ open CnLaw.Semantics.OrganizationAuthority
 
 private def editions63 : List Edition :=
   [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018]
-private def rows63 := article63.reviewProjection.sentences
+private def rows63 := article63.reviewProjection.get.sentences
 #guard rows63.length == 6
 #guard editions63.all fun edition =>
   (editionFamily.reference? edition).any fun ref =>

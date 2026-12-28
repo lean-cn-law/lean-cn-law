@@ -55,64 +55,54 @@ formalized_article article49
       | NOUN "夫妻" export_term spousesTerm =>
           model spouses : ObjectId := ⟨"cn.constitution.art49.spouses"⟩ =>
             { explanation := "配偶关系须由个案证据确定。" }
-      | NUM "双方" => model both : Nat := 2 => { explanation := "分别核对每一方，不以一方行为替代另一方。" }
-    | VERB model planningRule := (spousalPlanning.planningDuty, spousalPlanning.practice, spousalPlanning.policy)  -- AI 层级原文：动词短语｜有实行计划生育的义务
+      | NUM "双方" .nummod => model both : Nat := 2 => { explanation := "分别核对每一方，不以一方行为替代另一方。" }
+    | VERB model planningRule := spousalPlanning.planningDuty  -- AI 层级原文：动词短语｜有实行计划生育的义务
       | VERB "有", { explanation := "将义务归于双方。", value := .term spousalPlanning.planningDuty }
-      | NOUN  -- AI 层级原文：名词短语｜实行计划生育的义务
-        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜实行计划生育的
-          | VERB  -- AI 层级原文：动词短语｜实行计划生育
+      | NOUN .obj  -- AI 层级原文：名词短语｜实行计划生育的义务
+        | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜实行计划生育的
+          | VERB as planningContents  -- AI 层级原文：动词短语｜实行计划生育
             | VERB "实行" =>
                 model practice : ObjectId := ⟨"cn.constitution.art49.practice"⟩ =>
                   { explanation := "夫妻实行，与国家推行是不同的行为。" }
-            | NOUN "计划生育" =>
+            | NOUN "计划生育" .obj =>
                 use_term populationPolicy.familyPlanningTerm =>
                   model policy := populationPolicy.policy =>
                     { explanation := "沿用第二十五条的政策对象。" }
           | PART "的", { explanation := "限定义务内容。", value := .term spousalPlanning.practice }
         | NOUN "义务" => model planningDuty : NKind := .duty => { explanation := "未规定具体生育数量或处罚。" }
-      , { formalization := fun node =>
-          model planningAt :=
-            (fun (event first second : ObjectId) (scope : FactStatus)
-                (relation : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                (observed : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              Observation.assessSharedRule planningRule
-                (scope, fun kind =>
-                  if [first, second].eraseDups.length == both then
-                    Observation.read (event, kind, first, second) relation else .negated)
-                [first, second] (fun person => (person, (person, practice, policy))) (observed event)) => node }
+      , { description := "夫妻双方分别履行，同一证据不得替代另一方。" }
     | PUNCT "。"
   | S familyCare source 49 "3"  -- AI 层级原文：句子｜父母有抚养教育未成年子女的义务，成年子女有赡养扶助父母的义务。
     | VERB  -- AI 层级原文：动词短语｜父母有抚养教育未成年子女的义务
-      | NOUN "父母" export_term parentTerm =>
+      | NOUN "父母" .nsubj export_term parentTerm =>
           model parent : ObjectId := ⟨"cn.constitution.art49.parent"⟩ =>
             { explanation := "以对应亲子关系确定父母。" }
       | VERB  -- AI 层级原文：动词短语｜有抚养教育未成年子女的义务
         | VERB "有", { explanation := "义务归于本分句主语。", value := .term familyCare.raiseDuty }
-        | NOUN  -- AI 层级原文：名词短语｜抚养教育未成年子女的义务
-          | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜抚养教育未成年子女的
+        | NOUN .obj  -- AI 层级原文：名词短语｜抚养教育未成年子女的义务
+          | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜抚养教育未成年子女的
             | VERB  -- AI 层级原文：动词短语｜抚养教育未成年子女
-              | VERB as careSteps  -- AI 层级原文：动词短语｜抚养教育
+              , { description := "实际义务内容的句法范围。", syntaxRef := some `careContents }
+              | VERB  -- AI 层级原文：动词短语｜抚养教育
                 | VERB "抚养" =>
                     model nurture : ObjectId := ⟨"cn.constitution.art49.nurture"⟩ =>
                       { explanation := "抚养义务单独核对。" }
                 | VERB "教育" .conj =>
                     model educate : ObjectId := ⟨"cn.constitution.art49.educate"⟩ =>
                       { explanation := "教育义务单独核对。" }
-              | NOUN model raiseRule := (familyCare.raiseDuty, familyCare.careSteps) condition  -- AI 层级原文：名词短语｜未成年子女
+              | NOUN .obj model raiseRule := familyCare.raiseDuty condition  -- AI 层级原文：名词短语｜未成年子女
                 | ADJ "未成年" .amod =>
                     model minor : ObjectId := ⟨"cn.constitution.art49.minor"⟩ =>
                       { explanation := "仅限定本分句的子女。" }
                 | NOUN "子女" export_term childTerm =>
                     model child : ObjectId := ⟨"cn.constitution.art49.child"⟩ =>
                       { explanation := "子女由亲子关系确定，不等同于儿童。" }
-            | PART "的", { explanation := "两项行为均属义务内容。", value := .term familyCare.careSteps }
+            | PART "的", { explanation := "两项行为均属义务内容。", value := .term familyCare.nurture }
           | NOUN "义务" => model raiseDuty : NKind := .duty => { explanation := "本分句的法定义务。" }
-      , { formalization := fun node =>
-          model raiseAt :=
-            (Observation.relativeActionsAt familyCare.raiseRule familyCare.minor id) => node }
+      , { description := "未成年是亲子关系中该子女的资格，各自观察抚养和教育。" }
     | PUNCT "，"
     | VERB .conj  -- AI 层级原文：动词短语｜成年子女有赡养扶助父母的义务
-      | NOUN model supportRule := (familyCare.supportDuty, familyCare.supportSteps) condition  -- AI 层级原文：名词短语｜成年子女
+      | NOUN .nsubj model supportRule := familyCare.supportDuty condition  -- AI 层级原文：名词短语｜成年子女
         | ADJ "成年" .amod =>
             model adult : ObjectId := ⟨"cn.constitution.art49.adult"⟩ =>
               { explanation := "仅限定本分句的子女。" }
@@ -121,24 +111,23 @@ formalized_article article49
               { explanation := "子女由亲子关系确定，不等同于儿童。" }
       | VERB  -- AI 层级原文：动词短语｜有赡养扶助父母的义务
         | VERB "有", { explanation := "义务归于本分句主语。", value := .term familyCare.supportDuty }
-        | NOUN  -- AI 层级原文：名词短语｜赡养扶助父母的义务
-          | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜赡养扶助父母的
+        | NOUN .obj  -- AI 层级原文：名词短语｜赡养扶助父母的义务
+          | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜赡养扶助父母的
             | VERB  -- AI 层级原文：动词短语｜赡养扶助父母
-              | VERB as supportSteps  -- AI 层级原文：动词短语｜赡养扶助
+              , { description := "实际义务内容的句法范围。", syntaxRef := some `supportContents }
+              | VERB  -- AI 层级原文：动词短语｜赡养扶助
                 | VERB "赡养" =>
                     model maintain : ObjectId := ⟨"cn.constitution.art49.maintain"⟩ =>
                       { explanation := "赡养义务单独核对。" }
                 | VERB "扶助" .conj =>
                     model assist : ObjectId := ⟨"cn.constitution.art49.assist"⟩ =>
                       { explanation := "扶助义务单独核对。" }
-              | NOUN "父母" =>
+              | NOUN "父母" .obj =>
                   use_term familyCare.parentTerm as recipient =>
                     { explanation := "以对应亲子关系确定父母。" }
-            | PART "的", { explanation := "两项行为均属义务内容。", value := .term familyCare.supportSteps }
+            | PART "的", { explanation := "两项行为均属义务内容。", value := .term familyCare.maintain }
           | NOUN "义务" => model supportDuty : NKind := .duty => { explanation := "本分句的法定义务。" }
-      , { formalization := fun node =>
-          model supportAt :=
-            (Observation.relativeActionsAt familyCare.supportRule familyCare.adult Prod.swap) => node }
+      , { description := "成年是亲子关系中该子女的资格，各自观察赡养和扶助。" }
     | PUNCT "。"
   | S familyProhibitions source 49 "4"  -- AI 层级原文：句子｜禁止破坏婚姻自由，禁止虐待老人、妇女和儿童。
     | VERB as prohibitionFrames  -- AI 层级原文：动词短语｜禁止破坏婚姻自由，禁止虐待老人、妇女和儿童
@@ -183,7 +172,7 @@ import CnLawNational.N.Constitution.S001.Part001
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.FamilyProtection
-private def sentences := article49.reviewProjection.sentences
+private def sentences := article49.reviewProjection.get.sentences
 #guard sentences.length == 24
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 open PopulationPolicy
@@ -203,8 +192,8 @@ open CnLawNational.N.Constitution.S001
 
 private def national49 := i_113.rules ++ i_114.rules ++ i_115.rules ++ i_116.rules
 #guard national49.map (·.kind) ==
-  (protectFamily.model.expected.protectionRule.effect.positions.map (·.modality.value) ++ [spousalPlanning.model.expected.planningRule.effect.1,
-   familyCare.model.expected.raiseRule.effect.1, familyCare.model.expected.supportRule.effect.1,
+  (protectFamily.model.expected.protectionRule.effect.positions.map (·.modality.value) ++ [spousalPlanning.model.expected.planningRule.effect,
+   familyCare.model.expected.raiseRule.effect, familyCare.model.expected.supportRule.effect,
    familyProhibitions.disruptBan, familyProhibitions.abuseBan])
 #guard [i_113.rules, i_114.rules, i_115.rules, i_116.rules].map
   (fun rs => String.intercalate "，" (rs.map (·.quote))) == (sentences.map (·.source.quotation)).eraseDups
@@ -251,8 +240,54 @@ private def nativeFamily49 (event : ObjectId) scope (actor : ObjectId → FactSt
 
 #guard spousalPlanning.policy == populationPolicy.policy && spousalPlanning.practice != populationPolicy.promote
 #guard populationPolicy.modality == .purpose && spousalPlanning.planningDuty == .duty
+private def planningAt49 (event first second : ObjectId) (scope : FactStatus)
+    (relation : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
+    (observed : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :=
+  ((do
+    let frame := spousalPlanning.planningContents
+    let action ← frame.predicate
+    let [target] ← frame.membersAt? .obj | none
+    let [party] ← (spousalPlanning.syntax.fieldOccurrence? ``spousalPlanning.spouses).bind
+      (fun (_, part) => part.nominalMembers?) | none
+    guard (spousalPlanning.planningRule.effect == .duty)
+    let due := spousalPlanning.planningRule.activeStatus (scope, fun kind =>
+      if [first,second].eraseDups.length == spousalPlanning.both && kind == party
+      then relation event kind first second else .negated)
+    return Observation.assessMembers [first,second]
+      (fun person => (person, (person, action, target))) (fun _ _ => due) (observed event)) :
+      Option (List (ObjectId × FactStatus × FactStatus))).getD []
+
+-- The same native action/member reader supplies the independent family
+-- obligations. Kinship orientation selects the child in the case, not
+-- a copied author list of actions or invented legal object.
+private def careContents49 (support : Bool) : Option (List SourcePredicateFrame) := do
+  let ref := if support then `supportContents else `careContents
+  let (path, _) ← resolveSourceEndpoint? (sourceOccurrences familyCare.syntax) ref
+  familyCare.syntax.predicateExtentFrames? path true
+
+private def relativeCare49 (support : Bool) (event actor recipient : ObjectId) (scope : FactStatus)
+    (relation qualify : ObjectId → ObjectId → ObjectId → FactStatus)
+    (performed : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :=
+  ((do
+    let frames ← careContents49 support
+    let rule := if support then familyCare.supportRule else familyCare.raiseRule
+    let (parent, child) := if support then (recipient, actor) else (actor, recipient)
+    let source := if support then ``familyCare.supportRule else ``familyCare.raiseRule
+    let [qualified] ← familyCare.syntax.nominalFramesFor? source | none
+    let [criterion] := qualified.directQualifications.filter (·.role == .amod) | none
+    let due := rule.activeStatus (scope, qualify event child criterion.modifier.value,
+      relation event parent child)
+    let actions ← frames.mapM fun frame => do
+      let action ← frame.predicate
+      return action
+    return Observation.assessMembers actions (fun action => (action,(actor,action,recipient)))
+      (fun _ _ => due) (performed event)) :
+      Option (List (ObjectId × FactStatus × FactStatus))).getD []
+
+#guard (careContents49 false).map (·.map (·.predicate)) == some [some familyCare.nurture,some familyCare.educate]
+#guard (careContents49 true).map (·.map (·.predicate)) == some [some familyCare.maintain,some familyCare.assist]
 private def planning49 (other action : ObjectId) :=
-  spousalPlanning.planningAt event49 one49 other .established
+  planningAt49 event49 one49 other .established
     (fun e rel a b => known49 (e == event49 && rel == spousalPlanning.spouses && a == one49 && b == two49))
     (fun e who step obj => known49 (e == event49 && who == one49 && step == action && obj == populationPolicy.policy))
 #guard planning49 two49 spousalPlanning.practice ==
@@ -270,17 +305,17 @@ private def care49 (e actor step recipient : ObjectId) :=
 #guard familyCare.minor != familyCare.adult && familyCare.child == familyCare.adultChild &&
   familyCare.parent == familyCare.recipient && familyCare.child != protectFamily.children
 #guard statuses49.all fun s =>
-  familyCare.raiseAt event49 one49 two49 .established kin49 (age49 familyCare.minor s) care49 ==
+  relativeCare49 false event49 one49 two49 .established kin49 (age49 familyCare.minor s) care49 ==
     [(familyCare.nurture,s,.established),(familyCare.educate,s,.undetermined)] &&
-  familyCare.supportAt event49 two49 one49 .established kin49 (age49 familyCare.adult s) care49 ==
+  relativeCare49 true event49 two49 one49 .established kin49 (age49 familyCare.adult s) care49 ==
     [(familyCare.maintain,s,.undetermined),(familyCare.assist,s,.established)]
-#guard (familyCare.raiseAt event49 two49 one49 .established kin49
+#guard (relativeCare49 false event49 two49 one49 .established kin49
     (fun _ _ _ => .established) care49).all (·.2 == (.undetermined,.undetermined))
-#guard (familyCare.supportAt event49 one49 two49 .established kin49
+#guard (relativeCare49 true event49 one49 two49 .established kin49
     (fun _ _ _ => .established) care49).all (·.2 == (.undetermined,.undetermined))
-#guard (familyCare.raiseAt event49 one49 two49 .established kin49
+#guard (relativeCare49 false event49 one49 two49 .established kin49
     (age49 familyCare.adult .established) care49).all (·.2.1 == .undetermined)
-#guard (familyCare.supportAt event49 two49 one49 .established kin49
+#guard (relativeCare49 true event49 two49 one49 .established kin49
     (age49 familyCare.minor .established) care49).all (·.2.1 == .undetermined)
 
 private def familyBans49 (edition : Edition) : Option NativeSentenceSource :=

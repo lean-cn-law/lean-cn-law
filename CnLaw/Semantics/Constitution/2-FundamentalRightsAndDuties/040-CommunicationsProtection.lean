@@ -251,7 +251,7 @@ private structure CommunicationKey (Time : Type) where
   communication : ObjectId
   deriving DecidableEq
 
-private def sentences := article40.reviewProjection.sentences
+private def sentences := article40.reviewProjection.get.sentences
 private def national := CnLawNational.N.Constitution.S001.i_94.rules
 private def rights := protectCommunication.protection
 private def ban := noCommunicationInterference.model.expected.prohibition
@@ -271,8 +271,8 @@ private def independentWritten : List String :=
 #guard rights.effect.2.all (fun right =>
   protectCommunication.protectionFor right .established (fun key =>
     if key == protectCommunication.citizen then .established else .negated) == .established)
-#guard noCommunicationInterference.termEntries.any (fun row => !row.declaresTerm && row.spelling == "通信自由")
-#guard noCommunicationInterference.termEntries.any (fun row => !row.declaresTerm && row.spelling == "通信秘密")
+#guard noCommunicationInterference.termEntries.get.any (fun row => !row.declaresTerm && row.spelling == "通信自由")
+#guard noCommunicationInterference.termEntries.get.any (fun row => !row.declaresTerm && row.spelling == "通信秘密")
 private def CommunicationCase.evidence (f : CommunicationCase) :=
   ((fun object right => if object == protectCommunication.communication then f.infringes right
     else .undetermined), f.constitutes, f.necessaryFor, f.byOrgan, f.follows)
@@ -339,7 +339,7 @@ private def query (k : CommunicationKey Nat) : FactStatus :=
 #guard query { key with instant := 2 } == .undetermined
 #print axioms noCommunicationInterference.prohibitionAt
 
-#guard noCommunicationInterference.termEntries.any (fun row =>
+#guard noCommunicationInterference.termEntries.get.any (fun row =>
   row.declaresTerm && row.spelling == "国家安全" && row.source.provision.edition == "1982-12-04")
 
 open Lean Elab Command in

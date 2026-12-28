@@ -186,26 +186,36 @@ def promoteResults (selected : NameSet) (tree : Syntax) : MacroM Syntax :=
     unless selected.contains name.getId do return stx
     return (← `(model $[$generatedOutput:generatedModelOutput]? $name:ident $[: $ty:term]? := $value => $body)).raw
 
-def predicateArguments? (children : Array (TSyntax `articleIndentedLine)) :
-    Option (TSyntax `ident × TSyntax `articleIndentedLine) := do
-  let subjects := children.filterMap fun c => do
-    let `(articleIndentedLine| | $_:ident $_:str . $rel:ident => $term:term) := c | none
+/-- A grammatical subject has either one lexical head or a native nominal
+coordination. The latter preserves every actual member head without a
+synthetic typed list or a fabricated singular subject. -/
+private def subjectHeads? (line : TSyntax `articleIndentedLine) : Option (Array Ident) := do
+  if let `(articleIndentedLine| | $_:ident $_:str . $rel:ident => $term:term) := line then
     guard (rel.getId == `nsubj)
-    if let `(use_term $_:ident as $key:ident => $_:term) := term then return key
-    conditionWordName? term
-  let #[agent] := subjects | none
-  let #[predicate] := children.filter (fun c => c.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
-    c.raw[1].getId == `VERB) | none
-  return (agent, predicate)
+    if let `(use_term $_:ident as $key:ident => $_:term) := term then return #[key]
+    return #[← conditionWordName? term]
+  let `(articleIndentedLine| | $tag:ident . $rel:ident $parts:articleIndentedLine* $[, $_:term]?) := line | none
+  guard (tag.getId == `NOUN && rel.getId == `nsubj)
+  let parts := parts.filter (fun member => !coordinationSeparator member)
+  guard (!parts.isEmpty && (parts.toList.map directConjunct == false :: List.replicate (parts.size - 1) true))
+  parts.mapM fun member => return (← nominalFields? member).1
+
+def predicateArguments? (children : Array (TSyntax `articleIndentedLine)) :
+    Option (Array Ident × TSyntax `articleIndentedLine) := do
+  let #[agents] := children.filterMap subjectHeads? | none
+  let #[predicate] := children.filter (fun c => localWord `VERB c ||
+    (c.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase && c.raw[1].getId == `VERB)) | none
+  return (agents, predicate)
 
 /-- Project grammatical arguments before lowering the words. Only actual
 subject, predicate and object heads participate. A qualified nominal
 contributes its head, never every word in its subtree. -/
 def grammaticalArguments (mapping : Name) (children : Array (TSyntax `articleIndentedLine)) :
     MacroM (Array (TSyntax `articleIndentedLine) × Option (TSyntax `ident)) := do
-  let some (agent, predicate) := predicateArguments? children | return (children, none)
-  let mut slots := ({} : NameSet).insert agent.getId
-  let parts := predicate.raw[6].getArgs.map fun n => (⟨n⟩ : TSyntax `articleIndentedLine)
+  let some (agents, predicate) := predicateArguments? children | return (children, none)
+  let mut slots := agents.foldl (fun set agent => set.insert agent.getId) ({} : NameSet)
+  let parts := if localWord `VERB predicate then #[predicate] else
+    predicate.raw[6].getArgs.map fun n => (⟨n⟩ : TSyntax `articleIndentedLine)
   for part in parts do
     if localWord `VERB part then
       if let #[verb] := selectedWordIds part.raw then slots := slots.insert verb.getId
@@ -227,7 +237,8 @@ def grammaticalArguments (mapping : Name) (children : Array (TSyntax `articleInd
         if ref.getId.getPrefix == mapping && slots.contains id.getId && slots.contains (Name.mkSimple ref.getId.getString!) then
           slots := slots.erase id.getId
   let result ← children.mapM fun child => return (⟨← promoteResults slots child.raw⟩ : TSyntax `articleIndentedLine)
-  return (result, some (mkIdentFrom agent (mapping ++ agent.getId)))
+  let subject := if let #[agent] := agents then some (mkIdentFrom agent (mapping ++ agent.getId)) else none
+  return (result, subject)
 
 /-- Project the participants of a unique relation. For an attribution
     nested inside another attribution, the enclosing one fixes the scope.

@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.TermComparison
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress
@@ -110,9 +111,7 @@ def committeeTermReading : CnLaw.Interpretation.Reading SourceText where
   supporting := [⟨(constitutionFamily.source .amended2018 60 "2" "全国人民代表大会任期届满的两个月以前，全国人民代表大会常务委员会必须完成下届全国人民代表大会代表的选举。如果遇到不能进行选举的非常情况，由全国人民代表大会常务委员会以全体组成人员的三分之二以上的多数通过，可以推迟选举，延长本届全国人民代表大会的任期。在非常情况结束后一年内，必须完成下届全国人民代表大会代表的选举。"),.relatedProvision,"非常情况可依法延长本届全国人大届期；实际是否延长须核定。"⟩]
   externalFacts := ["对应两机关实际届期、下届人大是否已经选出新常委会。"]
 
-/-- 第66条第一款以相应全国人大的届期为输入；届期可能依第60条延长。
-两届长度用同一已核定数值口径比较。相等并不意味着起止日期已得到证明。 -/
-@[legal_model] def sameTerm (committeeTerm congressTerm : Nat) : Bool := committeeTerm == congressTerm
+
 
 /-- 上一届常委会行使职权至下届全国人大选出新的常委会为止；证据须对应该次选举。
 下一届全国人大尚未选出新常委会时，原常委会继续行权；选举事实未知则延续判断也未知。 -/

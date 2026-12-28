@@ -2582,13 +2582,15 @@ def render_article_coverage(bindings: list[dict], discovered: dict[str, list[dic
                        "    (" + " ++\n     ".join(claims) + ")",
                        '  let mut sentenceComparisons : Array Lean.Json := #[]' if reports else
                        '  let sentenceComparisons : Array Lean.Json := #[]'])
+        if reports:
+            imports.append("CnLawNormVerify.ArticleAlignment")
         for comparator, projection in sorted(reports):
             # Keep the verdict and its source together. Never infer an agreement
             # from the presence of an extracted record or parse the display line.
             report.extend([
                 f'  for (src, verdict) in {comparator}.results {name} do',
                 '    IO.println ("SENTENCE " ++ src.provision.edition ++ " " ++ src.quotation ++ " " ++ reprStr verdict)',
-                f'    let keys := ({projection}.sentences.filter (·.source == src)).map (·.key.toString)',
+                f'    let keys := ((normverify_projection_value% {projection}).sentences.filter (·.source == src)).map (·.key.toString)',
                 '    let status := match verdict with',
                 '      | .agrees => "agrees"',
                 '      | .differs => "differs"',

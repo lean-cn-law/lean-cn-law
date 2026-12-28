@@ -197,7 +197,7 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLawNational.N.Constitution.S001
 
 #guard
-  let rows := article104.reviewProjection.sentences
+  let rows := article104.reviewProjection.get.sentences
   rows.length == 6 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
     i_225.rules.length == 6 && i_225.rules.all (fun r => r.kind == .power) &&
     rows.any fun r => String.join r.tree.tokens == String.join (i_225.rules.map (·.quote))

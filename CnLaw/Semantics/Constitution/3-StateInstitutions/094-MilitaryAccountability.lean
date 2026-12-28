@@ -60,7 +60,7 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
 #guard
-  let rows := article94.reviewProjection.sentences
+  let rows := article94.reviewProjection.get.sentences
   let rules := CnLawNational.N.Constitution.S001.i_204.rules
   rows.length == 6 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
     rules.map (·.kind) == [.duty] && rows.all fun row =>

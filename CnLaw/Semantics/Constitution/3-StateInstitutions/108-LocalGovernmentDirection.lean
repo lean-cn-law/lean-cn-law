@@ -108,7 +108,7 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLawNational.N.Constitution.S001
 
 #guard
-  let rows := article108.reviewProjection.sentences
+  let rows := article108.reviewProjection.get.sentences
   rows.length == 6 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
     rows.all fun r => String.join r.tree.tokens == String.join (i_232.rules.map (·.quote))
 private def referenceOf (binding : SourceBinding (Option ObjectId)) : Option ObjectRef :=

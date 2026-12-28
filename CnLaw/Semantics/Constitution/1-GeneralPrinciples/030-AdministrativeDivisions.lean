@@ -291,7 +291,7 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.LocalOrgans
 
-private def sentences := article30.reviewProjection.sentences
+private def sentences := article30.reviewProjection.get.sentences
 #guard cityDivision.parentScope ==
   [(divisionOutline.kindMunicipality, none),
    (divisionOutline.kindCity, some cityDivision.qualifiedCity)]
@@ -321,7 +321,7 @@ private def sentences := article30.reviewProjection.sentences
 #guard (sentences.filter (·.source.provision.paragraph == "1")).all fun r =>
   r.tree.children.length == 4 && String.join r.tree.tokens == String.join printedDivisionParts
 #guard ["自治区", "直辖市", "自治州", "自治县", "民族乡"].all fun term =>
-  divisionOutline.termEntries.any (fun entry => entry.declaresTerm && entry.spelling == term)
+  divisionOutline.termEntries.get.any (fun entry => entry.declaresTerm && entry.spelling == term)
 
 #guard subdivisionFor .city .county (fun condition =>
   if condition == cityDivision.qualifiedCity then .undetermined else .established) == .undetermined

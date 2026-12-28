@@ -205,7 +205,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«022-CultureAndHeri
 open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.CultureAndHeritage
 
-private def sentences := article22.reviewProjection.sentences
+private def sentences := article22.reviewProjection.get.sentences
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "1")).length == 6
@@ -347,7 +347,7 @@ private def coverage (party : ObjectId)
   rows.filterMap (fun (kind, action, target, _) =>
     if kind == .duty && action == developCulture.conductCulture then some target else none)
     == [developCulture.publicCulture]
-#guard (protectHeritage.termEntries.any fun e => e.declaresTerm && e.spelling == "历史文化遗产")
+#guard (protectHeritage.termEntries.get.any fun e => e.declaresTerm && e.spelling == "历史文化遗产")
 
 #guard (coverage developCulture.state
   (fun action obj feature =>

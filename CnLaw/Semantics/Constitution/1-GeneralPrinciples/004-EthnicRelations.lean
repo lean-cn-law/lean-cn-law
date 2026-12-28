@@ -629,7 +629,7 @@ private def retained : List Edition :=
 
 private def sourceSentence (edition : Edition) (ordinal : Nat) :=
   (editionFamily.reference? edition).bind fun ref =>
-    article4.reviewProjection.findSource? ref (.ordinary 4) s!"1[{ordinal + 1}]"
+    article4.reviewProjection.get.findSource? ref (.ordinary 4) s!"1[{ordinal + 1}]"
 
 -- A local index exercises compatibility lookup; independent printings are checked externally.
 private def articleSentenceIndex : CnLaw.LawSource.PrintedSentenceIndex :=
@@ -846,7 +846,7 @@ private def assistanceGeometry4 : Bool := Id.run do
 #guard assistanceGeometry4
 #guard minorityDevelopment.economic != minorityDevelopment.cultural
 
-private def rows := article4.reviewProjection.sentences
+private def rows := article4.reviewProjection.get.sentences
 #guard rows.length == 42
 #guard retained.all fun edition =>
   let actual := rows.filter fun row =>
@@ -1208,7 +1208,7 @@ example (org : ObjectId) (e : ObjectId) :
 private def terms (entries : List CnLaw.Syntax.Terminology.Entry) :=
   (entries.filter (·.declaresTerm)).map (·.spelling)
 
-#guard (terms ethnicEquality.termEntries).contains "民族"
+#guard (terms ethnicEquality.termEntries.get).contains "民族"
 #guard (terms (protectionAndRelations.termOccurrencesAt .enacted1982)).contains "少数民族"
 -- Same spelling, different semantic roles. The actor defaults to the
 -- state itself, without registering a new organization or an executing body.
@@ -1220,7 +1220,7 @@ private def terms (entries : List CnLaw.Syntax.Terminology.Entry) :=
   match definitions with
   | [one] => one.declaresTerm && one.spelling == "国家" && one.organizationKey.isNone &&
     (editionFamily.reference? era).any fun ref =>
-      minorityDevelopment.termEntries.any fun e =>
+      minorityDevelopment.termEntries.get.any fun e =>
         !e.declaresTerm && e.term == one.term && e.spelling == one.spelling &&
         (e.fixedSources.getD []).any fun src => src.provision.edition == ref.key
   | _ => false
@@ -1229,17 +1229,17 @@ example : minorityDevelopment.state = GeneralPrinciple.stateNature.subject := rf
 -- The first occurrence qualifies the grounds, the second qualifies the areas.
 #guard retained.all fun era =>
   (editionFamily.reference? era).any fun ref =>
-    (minorityDevelopment.termEntries.filter fun e =>
+    (minorityDevelopment.termEntries.get.filter fun e =>
       !e.declaresTerm && e.term == protectionAndRelations.minorityTerm &&
       e.spelling == "少数民族" && (e.fixedSources.getD []).any fun src =>
         src.provision.edition == ref.key && src.provision.paragraph == "2").map (·.firstToken) == [3, 11]
 
-#guard (terms ethnicConductBans.termEntries).contains "民族团结"
-#guard (terms ethnicConductBans.termEntries).contains "民族分裂"
-#guard !(terms ethnicConductBans.termEntries).contains "分裂"
-#guard ["区域自治", "自治机关", "自治权"].all (terms regionalAutonomy.termEntries).contains
-#guard !(terms regionalAutonomy.termEntries).contains "自治"
-#guard (terms autonomousAreasInState.termEntries).contains "民族自治地方"
+#guard (terms ethnicConductBans.termEntries.get).contains "民族团结"
+#guard (terms ethnicConductBans.termEntries.get).contains "民族分裂"
+#guard !(terms ethnicConductBans.termEntries.get).contains "分裂"
+#guard ["区域自治", "自治机关", "自治权"].all (terms regionalAutonomy.termEntries.get).contains
+#guard !(terms regionalAutonomy.termEntries.get).contains "自治"
+#guard (terms autonomousAreasInState.termEntries.get).contains "民族自治地方"
 
 -- Same subject category, but separate holders and their own objects.
 private def freedomEndpoints (holder : CnLaw.Objects.ObjectId) :=

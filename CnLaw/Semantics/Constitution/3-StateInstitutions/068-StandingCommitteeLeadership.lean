@@ -125,7 +125,7 @@ open CnLaw.Semantics.Constitution.StandingCommitteeLeadership
 open CnLaw.Semantics.Constitution.StandingCommitteeComposition (offices)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
-private def rows := article68.reviewProjection.sentences
+private def rows := article68.reviewProjection.get.sentences
 private def reference := CnLawNational.N.Constitution.S001.i_149.rules ++ CnLawNational.N.Constitution.S001.i_150.rules
 #guard rows.length == 18 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (rows.map (·.source.quotation)).eraseDups == reference.map (·.quote)

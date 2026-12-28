@@ -136,7 +136,7 @@ formalized_article exampleArticle retained_from .enacted2020 where
     | PUNCT "。"
 
 #guard registration.model.quotation == "机关登记事项。"
-#guard exampleArticle.reviewProjection.sentences.length == 1
+#guard exampleArticle.reviewProjection.get.sentences.length == 1
 
 /-! Relative selections distinguish a direct relation from a non-nearest
 ancestor. Intervening nodes need not themselves declare a model. -/
@@ -307,10 +307,10 @@ example : inheritedRoute.route = ((⟨"a"⟩ : ObjectId), (⟨"b"⟩ : ObjectId)
 -- edition to inspect its ordered constituents without exporting them again.
 #guard let citing := inheritedRoute.syntax
   citing.components.map (·.text) == ["AB"] &&
-  match inheritedRoute.termEntries with
+  match inheritedRoute.termEntries.get with
   | [ref] =>
     !ref.declaresTerm && ref.term == directed.routeTerm &&
-    match directed.termEntries.filter (fun entry =>
+    match directed.termEntries.get.filter (fun entry =>
         entry.declaresTerm && entry.term == ref.term &&
         entry.source.provision.law == ref.source.provision.law &&
         entry.source.provision.edition == ref.source.provision.edition) with
@@ -2429,9 +2429,9 @@ formalized_article registeredObjects retained_from .enacted2020 where
 
 #guard namedObjects.authority == namedObjects.place
 #guard namedObjects.authority.organizationNames.sourceTermsPresent
-#guard namedObjects.termEntries.any (fun row =>
+#guard namedObjects.termEntries.get.any (fun row =>
   row.term == namedObjects.organTerm && row.organizationKey == some "fixture.alpha")
-#guard namedObjects.termEntries.any (fun row =>
+#guard namedObjects.termEntries.get.any (fun row =>
   row.term == namedObjects.placeTerm && row.organizationKey.isNone)
 
 -- A private typed view defines the exported reference independently of
@@ -2853,7 +2853,7 @@ formalized_article composedExportFixture retained_from .enacted2020 where
 #guard composedExport.full.subject.subject == composedExport.head &&
   composedExport.full.subject.property == composedExport.qualification &&
   composedExport.full.property == composedExport.owner
-#guard composedExport.termEntries.any (fun row =>
+#guard composedExport.termEntries.get.any (fun row =>
   row.declaresTerm && row.spelling == "qualifiedasset")
 #guard composedExport.qualifiedAsset.exportedModel.value == composedExport.asset
 

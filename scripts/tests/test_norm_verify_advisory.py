@@ -1168,7 +1168,8 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
                       statute="Fixture.S.statute", fingerprint="Fixture.S.sha256")
         driver, _, _ = v.render_article_coverage([row], {"Fixture":[check]}, {"Fixture.snapshot":source},
                                                  {row["module"]})
-        self.assertIn("article5.reviewProjection.sentences.filter", driver)
+        self.assertIn("article5.reviewProjection).sentences.filter", driver)
+        self.assertIn("normverify_projection_value%", driver)
         self.assertIn('("sentenceComparisons",Lean.toJson sentenceComparisons)', driver)
         for verdict in ("agrees", "differs", "unavailable"):
             self.assertIn(f'| .{verdict} => "{verdict}"', driver)
@@ -1340,7 +1341,8 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         self.assertEqual(count, 1)
         self.assertIn(LAND_CHECK + ".checkedEvidence", driver)
         self.assertEqual(driver.count(LAND_CHECK + ".results Fixture.snapshot"), 1)
-        self.assertIn(LAND_CHECK + ".projection.sentences.filter", driver)
+        self.assertIn(LAND_CHECK + ".projection).sentences.filter", driver)
+        self.assertIn("normverify_projection_value%", driver)
         for change in (dict(edition="2004-03-14"), dict(models=binding["models"] * 2),
                        dict(models=[ns + "collectiveLandHistory"]), dict(mappedText=[])):
             self.assertIsNone(v.sentence_projection(dict(binding, **change), "Fixture.snapshot"))

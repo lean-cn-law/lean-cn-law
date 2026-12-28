@@ -81,8 +81,26 @@ formalized_article actual retained_from .enacted2000 through .amended2003 where
 #guard (fixedClause.queryAtDay 20030329).any fun q =>
   q.reading.source.provision.edition == "2003-03-29"
 #guard (fixedClause.queryAt .amended2004).isNone
-#guard fixedClause.supportedEditions == [.enacted2000, .amended2003]
+#guard fixedClause.supportedEditions.get == [.enacted2000, .amended2003]
 #guard (fixedClause.archive ()).length == 2
+-- A single printing and the explicitly forced archive share exact source keys,
+-- text and structure; the archive is not required to get the point view.
+#guard (actual.reviewProjectionAt .amended2003).sentences.map (fun row => (row.key, row.source, row.tree.tokens)) ==
+  (actual.reviewProjection.get.sentences.filter (·.source.provision.edition == "2003-03-29")).map
+      (fun row => (row.key, row.source, row.tree.tokens))
+#guard (actual.reviewProjectionAt .amended2004).sentences.isEmpty
+#guard actual.projectedModelCoverage.get.isEmpty
+
+-- The same typed metadata reader accepts the genuine old direct value and
+-- explicitly forces the new compiler-owned archive without guessing names.
+private def legacyProjection : ArticleProjection := actual.reviewProjection.get
+open Lean in
+run_cmd do
+  Lean.Elab.Command.liftTermElabM do
+    let legacy ← projectionValueExpr ``legacyProjection
+    let deferred ← projectionValueExpr ``actual.reviewProjection
+    unless legacy.isConstOf ``legacyProjection && deferred.isAppOf ``Thunk.get do
+      throwError "Projection metadata reader did not distinguish the actual legacy and deferred types"
 
 -- The proved constant projection is definitionally the authored value; it
 -- keeps the original model's exact selected reading and all existence gates.

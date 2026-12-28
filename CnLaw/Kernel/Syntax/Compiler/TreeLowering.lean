@@ -251,6 +251,30 @@ def finalCoordinator (children : Array (TSyntax `articleIndentedLine)) (index : 
     | return false
   return w.raw == window.raw
 
+/-- A dated connective in an already checked logical condition group
+belongs to the two actual adjacent operands. A connective may disappear
+with either operand, but cannot remain when neither neighbouring operand
+is selected. It supplies no additional condition or model. -/
+def windowedConditionCoordinator (children : Array (TSyntax `articleIndentedLine))
+    (operands : Array Bool) (index : Nat) (window : TSyntax `articleNodeWindow) : Bool := Id.run do
+  unless index > 0 && index + 1 < children.size &&
+      children[index]!.raw[1].getId == `CCONJ &&
+      !operands[index]! && operands[index - 1]! && operands[index + 1]! do return false
+  let sameWindow (line : TSyntax `articleIndentedLine) : Bool :=
+    match line with
+    | `(articleIndentedLine| | $_:ident $_:str $[. $_:ident]? $w:articleNodeWindow $[=> $_:term]?) =>
+      w.raw == window.raw
+    | `(articleIndentedLine| | $_:ident $[. $_:ident]* $[$w:articleNodeWindow]? $_:articlePhraseExport*
+        $[($_:ident := $_:term)]? $_:articleIndentedLine* $[, $_:term]?) =>
+      w.any (fun selected => selected.raw == window.raw)
+    | _ => false
+  let left := children[index - 1]!
+  let right := children[index + 1]!
+  let leftWindow := sameWindow left
+  let rightWindow := sameWindow right
+  return (leftWindow || rightWindow) &&
+    (leftWindow || hasStablePrinting left) && (rightWindow || hasStablePrinting right)
+
 /-- Only a separator between stable siblings, immediately before a direct
 conjunct, inherits a grammatical scope. Do not inspect its spelling or
 infer the legal interpretation of coordination. -/
@@ -464,7 +488,7 @@ partial def nominalFields? (line : TSyntax `articleIndentedLine) :
       | `(articleIndentedLine| | $_:ident . $mark:ident $_:articlePhraseExport* $_:articleIndentedLine* $[, $_:term]?) =>
         mark.getId == `adjunction
       | _ => localWord `ADJ child || localWord `NOUN child (some `compound) ||
-        localWord `VERB child (some `acl)
+        localWord `VERB child (some `acl) || localWord `DET child (some `det)
     if modifier then
       let keys := selectedWordIds child.raw
       guard (!keys.isEmpty)
@@ -775,7 +799,9 @@ private def qualifiedConditionHead? (line : TSyntax `articleIndentedLine) : Opti
   let mut heads := #[]
   for child in line.raw[6].getArgs do
     if child.isOfKind `CnLaw.Syntax.articleIndentedPhrase then
-      guard (child[2].getArgs.map (·[1].getId) == #[`adjunction])
+      let marks := child[2].getArgs.map (·[1].getId)
+      guard (marks.contains `adjunction && marks.all (fun mark =>
+        [`adjunction, `amod, `nmod, `acl, `advmod, `det, `compound].contains mark))
       continue
     let `(articleIndentedLine| | $pos:ident $_:str $[export_term $_:ident]? => $rhs:term) :=
       (⟨child⟩ : TSyntax `articleIndentedLine) | none

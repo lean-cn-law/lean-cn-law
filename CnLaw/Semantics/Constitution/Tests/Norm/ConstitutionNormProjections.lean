@@ -83,7 +83,7 @@ open ConstitutionOrganization in
 -- not evidence identifying the person or authority committing the conduct.
 open CnLaw.Semantics.Constitution.EthnicRelations in
 private def article4Texts :=
-  (article4.reviewProjection.sentences.filter
+  (article4.reviewProjection.get.sentences.filter
     (·.source.provision.edition == "2018-03-11")).map (·.source.quotation)
 
 private def article4National := source.items.filter fun row =>
@@ -114,7 +114,7 @@ private def verdicts4 (base : Snapshot) (articles : List CompiledArticle) :=
 -- The place of settlement is a territorial topic. Neither names an actor.
 #guard
   let ban := ethnicConductBans.modelAtKnown .amended2018
-  match align source [article4.reviewProjection] ban.reading.source with
+  match align source [article4.reviewProjection.get] ban.reading.source with
   | .aligned [r] =>
     r == ({ kind := .prohibition, who := "任何民族",
             what := ban.quotation.dropEnd 1 |>.toString, quote := ban.quotation } : CnLaw.Norm) &&
@@ -130,7 +130,7 @@ private def verdicts4 (base : Snapshot) (articles : List CompiledArticle) :=
 
 #guard
   let territory := regionalAutonomy.modelAtKnown .amended2018
-  match align source [article4.reviewProjection] territory.reading.source with
+  match align source [article4.reviewProjection.get] territory.reading.source with
   | .aligned [r] =>
     let m := territory.expected
     r == ({ kind := .power, who := "各少数民族聚居的地方",
@@ -161,8 +161,8 @@ private def repeatedBranch (name : Lean.Name) (count : Nat) :=
 #guard verdicts4 source [] == List.replicate 7 .unavailable
 #guard verdicts4 source (compiled4 ++ compiled4) == List.replicate 7 .unavailable
 #guard verdicts4 { source with edition := "2004-03-14" } compiled4 == List.replicate 7 .unavailable
-#guard article4.reviewProjection.sentences.filter (·.source.provision.edition != source.edition)
-  |>.all fun row => align source [article4.reviewProjection] row.source == .positionUnavailable .unavailableEdition
+#guard article4.reviewProjection.get.sentences.filter (·.source.provision.edition != source.edition)
+  |>.all fun row => align source [article4.reviewProjection.get] row.source == .positionUnavailable .unavailableEdition
 
 private def changeRecord4 (quote : String) (alter : CnLaw.Norm → List CnLaw.Norm) : Snapshot :=
   { source with items := source.items.map fun item =>
@@ -206,7 +206,7 @@ end
 -- emits only the duty to pursue responsibility, with no sanction supplied.
 open CnLaw.Semantics.Constitution.RuleOfLaw in
 private def article5Texts :=
-  (article5.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  (article5.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article5National := source.items.filter fun row =>
@@ -267,7 +267,7 @@ end
 
 open CnLaw.Semantics.Constitution.EconomicSystem in
 private def article6Texts :=
-  (article6.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  (article6.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article6National := source.items.filter fun row =>
@@ -283,7 +283,7 @@ private def article6Records := article6National.flatMap fun row =>
 
 open CnLaw.Semantics.Constitution.StateOwnershipEconomy in
 private def article7Texts :=
-  (article7.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  (article7.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
     (·.source.quotation)
 
 private def article7National := source.items.filter fun row =>
@@ -296,7 +296,7 @@ private def article7National := source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.CollectiveEconomy in
 private def article8Texts :=
-  (article8.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  (article8.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article8National := source.items.filter fun row =>
@@ -311,7 +311,7 @@ private def article8Records := article8National.flatMap fun row =>
 
 open CnLaw.Semantics.Constitution.NaturalResources in
 private def article9Texts :=
-  (article9.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  (article9.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article9National := source.items.filter fun row =>
@@ -328,7 +328,7 @@ private def article9Records := article9National.flatMap fun row =>
 
 open CnLaw.Semantics.Constitution.Land in
 private def article10Texts :=
-  (article10.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  (article10.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article10Records := (source.items.filter fun row =>
@@ -343,7 +343,7 @@ private def article10Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.NonPublicEconomy in
 private def article11Texts :=
-  (article11.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  (article11.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article11Records := (source.items.filter fun row =>
@@ -356,7 +356,7 @@ private def article11Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.PublicProperty in
 private def article12Texts :=
-  (article12.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  (article12.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article12Records := (source.items.filter fun row =>
@@ -370,7 +370,7 @@ private def article12Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.PrivateProperty in
 private def article13Texts :=
-  (article13.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  (article13.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article13Records := (source.items.filter fun row =>
@@ -385,7 +385,7 @@ private def article13Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.EconomicDevelopment in
 private def article14Texts :=
-  (article14.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  (article14.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article14Records := (source.items.filter fun row =>
@@ -398,7 +398,7 @@ private def article14Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.EconomicOrder in
 private def article15Texts :=
-  (article15.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  (article15.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article15Records := (source.items.filter fun row =>
@@ -412,7 +412,7 @@ private def article15Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.StateEnterprise in
 private def article16Texts :=
-  (article16.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  (article16.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article16Records := (source.items.filter fun row =>
@@ -426,7 +426,7 @@ private def article16Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.CollectiveEnterprise in
 private def article17Texts :=
-  (article17.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  (article17.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article17Records := (source.items.filter fun row =>
@@ -440,7 +440,7 @@ private def article17Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.ForeignInvestment in
 private def article18Texts :=
-  (article18.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  (article18.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article18Records := (source.items.filter fun row =>
@@ -455,7 +455,7 @@ private def article18Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.Education in
 private def article19Texts :=
-  (article19.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  (article19.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article19Records := (source.items.filter fun row =>
@@ -471,7 +471,7 @@ private def article19Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.ScienceAndTechnology in
 private def article20Texts :=
-  (article20.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  (article20.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article20Records := (source.items.filter fun row =>
@@ -484,7 +484,7 @@ private def article20Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.HealthAndSports in
 private def article21Texts :=
-  (article21.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  (article21.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article21Records := (source.items.filter fun row =>
@@ -497,7 +497,7 @@ private def article21Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.CultureAndHeritage in
 private def article22Texts :=
-  (article22.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  (article22.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article22Records := (source.items.filter fun row =>
@@ -510,7 +510,7 @@ private def article22Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.ProfessionalTalent in
 private def article23Texts :=
-  (article23.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  (article23.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article23Records := (source.items.filter fun row =>
@@ -523,7 +523,7 @@ private def article23Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.CivicEducation in
 private def article24Texts :=
-  (article24.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  (article24.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article24Records := (source.items.filter fun row =>
@@ -536,7 +536,7 @@ private def article24Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.PopulationPolicy in
 private def article25Texts :=
-  (article25.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  (article25.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article25Records := (source.items.filter fun row =>
@@ -549,7 +549,7 @@ private def article25Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.Environment in
 private def article26Texts :=
-  (article26.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  (article26.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article26Records := (source.items.filter fun row =>
@@ -562,7 +562,7 @@ private def article26Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.PublicService in
 private def article27Texts :=
-  (article27.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  (article27.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article27Records := (source.items.filter fun row =>
@@ -575,7 +575,7 @@ private def article27Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.PublicOrder in
 private def article28Texts :=
-  (article28.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  (article28.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article28Records := (source.items.filter fun row =>
@@ -588,7 +588,7 @@ private def article28Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.NationalDefense in
 private def article29Texts :=
-  let rows := article29.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")
+  let rows := article29.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")
   ["1", "2"].map fun p =>
     (p, String.join ((rows.filter (·.source.provision.paragraph == p)).map (·.source.quotation)))
 
@@ -606,7 +606,7 @@ open CnLaw.Objects
 
 @[legal_auxiliary "第30条 Norm 与正式树的引句对照"]
 private def article30Texts :=
-  let rows := article30.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")
+  let rows := article30.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")
   ["1", "2", "3"].map fun p =>
     (p, String.join ((rows.filter (fun r =>
       r.source.provision.paragraph == p || r.source.provision.paragraph.startsWith (p ++ "."))).map
@@ -727,7 +727,7 @@ end Article30
 
 open CnLaw.Semantics.Constitution.GeneralPrinciple in
 private def article31Text :=
-  String.join ((article31.reviewProjection.sentences.filter
+  String.join ((article31.reviewProjection.get.sentences.filter
     (·.source.provision.edition == "2018-03-11")).map (·.source.quotation))
 
 private def article31Records := (source.items.filter fun row =>
@@ -743,7 +743,7 @@ open CnLaw.Semantics.Constitution in
 
 open CnLaw.Semantics.Constitution.ForeignPersons in
 private def article32Texts :=
-  (article32.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  (article32.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article32Records := (source.items.filter fun row =>
@@ -762,7 +762,7 @@ private def article32Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.CitizenshipAndRights in
 private def article33Texts :=
-  (article33.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  (article33.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article33Records := (source.items.filter fun row =>
@@ -775,7 +775,7 @@ private def article33Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.ElectoralRights in
 private def article34Texts :=
-  (article34.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  (article34.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article34Records := (source.items.filter fun row =>
@@ -795,7 +795,7 @@ private def electoralFieldsMatch (who what : String) (conditions exceptions : Li
   | [age, disregard], [loss] =>
     let body := who ++ "，" ++ disregard ++ "，" ++ what ++ "；但是" ++ loss ++ "。"
     article34Texts == [("1", body)] &&
-      article34.reviewProjection.sentences.all fun row =>
+      article34.reviewProjection.get.sentences.all fun row =>
         let groups := row.tree.subtrees.map fun n => n.children.map (String.join ∘ CnLaw.Syntax.Tree.tokens)
         groups.contains ["中华人民共和国", age ++ "的", "公民"] &&
         groups.any fun
@@ -811,7 +811,7 @@ private def electoralFieldsMatch (who what : String) (conditions exceptions : Li
 
 open CnLaw.Semantics.Constitution.PoliticalFreedoms in
 private def article35Texts :=
-  (article35.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  (article35.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article35Records := (source.items.filter fun row =>
@@ -824,7 +824,7 @@ private def article35Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.ReligiousFreedom in
 private def article36Texts :=
-  (article36.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  (article36.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article36Records := (source.items.filter fun row =>
@@ -842,7 +842,7 @@ private def article36Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.PersonalFreedom in
 private def article37Texts :=
-  (article37.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  (article37.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
     (fun row => (row.source.provision.paragraph, row.source.quotation))
 
 private def article37Norms := (source.items.filter fun row =>

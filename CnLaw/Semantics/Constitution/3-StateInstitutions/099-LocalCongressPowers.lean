@@ -251,7 +251,7 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLawNational.N.Constitution.S001
 
 #guard
-  let rows := article99.reviewProjection.sentences
+  let rows := article99.reviewProjection.get.sentences
   rows.length == 18 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
     i_213.rules.map (·.kind) == [.duty,.power] && i_214.rules.map (·.kind) == [.power,.power] &&
     i_215.rules.map (·.kind) == [.permission] && rows.all fun r =>

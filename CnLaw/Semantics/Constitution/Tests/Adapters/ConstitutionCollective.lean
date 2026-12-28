@@ -14,7 +14,7 @@ open CnLaw.Semantics.Constitution.EconomicSystem (publicOwnershipFoundation)
 open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
 open CnLawNormVerify.ArticleAlignment
 
-def projection := article8.reviewProjection
+def projection := article8.reviewProjection.get
 def rural := ruralCooperatives.modelInEdition ⟨.amended2018, by decide⟩
 def rights := boundedRuralRights.modelAtKnown .amended2018
 def urban := urbanCooperatives.modelAtKnown .amended2018

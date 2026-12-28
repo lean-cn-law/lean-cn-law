@@ -130,7 +130,7 @@ open CnLawNational.N.Constitution.S001
 
 open CnLaw.Semantics.Constitution.LocalInstitutions
 #guard
-  let rows := article105.reviewProjection.sentences
+  let rows := article105.reviewProjection.get.sentences
   rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
     i_226.rules.map (·.kind) == [.definition] && i_227.rules.map (·.kind) == [.other] &&
     rows.all fun r =>
