@@ -902,40 +902,82 @@ def _topic_changed_paths(root: Path, base: str) -> list[str]:
 _URI_SCHEME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
 
 
-def _mask_inline_code_and_comments(line: str, in_comment: bool) -> tuple[str, bool]:
-    out: list[str] = []
+def _mask_inline_code_and_comments(text: str, in_comment: bool) -> tuple[str, bool]:
+    """Mask a text block without moving links to different source lines."""
+    if not in_comment and "`" not in text and "<!--" not in text:
+        return text, False
+    # Index the next complete run of each length once. An unmatched opener is
+    # literal. A backslash can escape the first tick outside code, never inside.
+    next_end: dict[int, int] = {}
+    code_end: dict[int, int] = {}
+    for run in reversed(list(re.finditer(r"`+", text))):
+        start, end = run.span()
+        opener = start + int(_is_backslash_escaped(text, start))
+        if end - opener in next_end:
+            code_end[opener] = next_end[end - opener]
+        next_end[end - start] = end
+
+    out = list(text)
     i = 0
-    n = len(line)
-    while i < n:
-        if in_comment:
-            end = line.find("-->", i)
-            if end == -1:
-                return "".join(out), True
-            i = end + 3
-            in_comment = False
+    while i < len(text):
+        if in_comment or text.startswith("<!--", i):
+            close = text.find("-->", i if in_comment else i + 4)
+            in_comment = close < 0
+            end = len(text) if in_comment else close + 3
+        elif i in code_end:
+            end = code_end[i]
+        else:
+            i += 1
             continue
-        if line.startswith("<!--", i):
-            in_comment = True
-            i += 4
-            continue
-        if line[i] == "`":
-            j = i
-            while j < n and line[j] == "`":
-                j += 1
-            marker = line[i:j]
-            end = line.find(marker, j)
-            if end == -1:
-                out.append(" " * (n - i))
-                return "".join(out), in_comment
-            out.append(" " * (end + len(marker) - i))
-            i = end + len(marker)
-            continue
-        out.append(line[i])
-        i += 1
+        for j in range(i, end):
+            if text[j] != "\n":
+                out[j] = " "
+        i = end
     return "".join(out), in_comment
 
 
-_LINK_DEF_RE = re.compile(r"^[ \t]{0,3}\[([^\]]+)\]:[ \t]*(?P<target>.*)$")
+_LINK_DEF_RE = re.compile(r"^ {0,3}\[(?!\^)((?:\\.|[^\[\]\\]){1,999})\]:[ \t]*(?P<target>.*)$")
+_REF_TITLE = r"""(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\((?:\\.|[^()\\])*\))"""
+_REF_DEST_RE = re.compile(rf"(?:<(?P<angle>[^<>]+)>|(?P<bare>[^\s<>]+))(?:[ \t]+(?P<title>{_REF_TITLE}))?")
+
+
+def _reference_target(text: str) -> tuple[str, bool] | None:
+    """Return the destination and whether a title is present, never just the first word of prose."""
+    text = text.strip(" \t")
+    match = _REF_DEST_RE.fullmatch(text)
+    if not match or text.startswith(("<!--", "`")) or re.match(r"!?\[[^\]]*\][(:\[]", text):
+        return None
+    if target := match["bare"]:
+        unescaped = re.sub(r"\\[\\()]", "", target)
+        if unescaped.count("(") != unescaped.count(")") or _link_target_at(unescaped, 0) != unescaped:
+            return None
+    return re.sub(r"\\([\\()])", r"\1", target or match["angle"]), bool(match["title"])
+
+
+def _mapping_text_blocks(text: str) -> Iterator[tuple[int, list[str]]]:
+    """Keep soft breaks within prose, isolating fences, headings, list items and table rows."""
+    lines: list[str] = []
+    start = 1
+    for lineno, line, fenced in _iter_lines_with_fence_state(text):
+        separate = bool(re.match(r"^ {0,3}(?:#{1,6}(?:[ \t]|$)|[|>]|<!--|(?:[-+*]|\d+[.)])[ \t])", line))
+        if line.startswith(("    ", "\t")):
+            # A definition can continue with an indented destination (CommonMark 4.7).
+            previous = _LINK_DEF_RE.match(lines[-1]) if lines else None
+            separate = not (previous and not previous["target"] and _reference_target(line))
+        if "-->" in line:
+            separate = True
+        if fenced or not line.strip() or separate:
+            if lines:
+                yield start, lines
+                lines = []
+            if separate and not fenced:
+                yield lineno, [line]
+            continue
+        if not lines:
+            start = lineno
+        lines.append(line)
+    if lines:
+        yield start, lines
 
 
 def _link_target_at(text: str, start: int) -> str:
@@ -972,30 +1014,42 @@ def _is_backslash_escaped(text: str, pos: int) -> bool:
 def extract_mapping_link_targets(text: str) -> list[tuple[int, str]]:
     """Extract (lineno, target) of Markdown links outside code spans, fences, HTML comments and escapes.
 
-    Covers inline links `[label](target)` (including images and optional titles) and reference
-    link definitions `[id]: target` (excluding footnote definitions `[^id]: ...`). Opening brackets
+    Covers inline links `[label](target)` (including images and optional titles) and leading
+    reference definitions `[id]: target`, including targets on the immediately following line
+    (excluding footnote definitions `[^id]: ...`). Opening brackets
     preceded by an odd number of backslashes are treated as escaped text, and an HTML comment's
     closing `-->` is recognized even on an indented line so trailing text on that line is parsed.
     """
     links: list[tuple[int, str]] = []
     in_comment = False
-    for lineno, line, in_fence in _iter_lines_with_fence_state(text):
-        if not in_comment and (in_fence or line.startswith("    ") or line.startswith("\t")):
+    for start, lines in _mapping_text_blocks(text):
+        if not in_comment and lines[0].startswith(("    ", "\t")):
             continue
-        masked, in_comment = _mask_inline_code_and_comments(line, in_comment)
-        def_match = _LINK_DEF_RE.match(masked)
-        if def_match and not def_match.group(1).startswith("^"):
-            target = _link_target_at(masked, def_match.start("target"))
-            if target:
-                links.append((lineno, target))
-            continue
-        for m in re.finditer(r"\]\(\s*", masked):
-            open_idx = masked.rfind("[", 0, m.start())
-            if open_idx == -1 or _is_backslash_escaped(masked, open_idx):
-                continue
-            target = _link_target_at(masked, m.end())
-            if target:
-                links.append((lineno, target))
+        i = 0
+        # Definitions precede inline parsing. Ticks in their titles are literal.
+        while not in_comment and i < len(lines) and (definition := _LINK_DEF_RE.match(lines[i])):
+            if not definition[1].strip():
+                break
+            dest = i if definition["target"] else i + 1
+            if dest == len(lines):
+                break
+            result = _reference_target(definition["target"] or lines[dest])
+            if result is None:
+                break
+            target, has_title = result
+            links.append((start + dest, target))
+            i = dest + 1
+            if not has_title and i < len(lines) and re.fullmatch(_REF_TITLE, lines[i].strip(" \t")):
+                i += 1
+        masked, in_comment = _mask_inline_code_and_comments("\n".join(lines[i:]), in_comment)
+        for lineno, line in enumerate(masked.split("\n"), start + i):
+            for m in re.finditer(r"\]\(\s*", line):
+                open_idx = line.rfind("[", 0, m.start())
+                if open_idx == -1 or _is_backslash_escaped(line, open_idx):
+                    continue
+                target = _link_target_at(line, m.end())
+                if target:
+                    links.append((lineno, target))
     return links
 
 
@@ -1027,8 +1081,11 @@ def _base_tree_existing_paths(root: Path, base_sha: str, norm_rels: set[str]) ->
     )
     for i in range(0, len(paths), 200):
         batch = paths[i:i + 200]
+        # A batch can name a directory and a file inside it. Keep the directory
+        # when Git descends into it, but ignore incidental ancestors/siblings.
         proc = subprocess.run(
-            ["git", "ls-tree", "--full-tree", "-z", "--end-of-options", base_sha, "--", *batch],
+            ["git", "--literal-pathspecs", "ls-tree", "--full-tree", "-t", "-z",
+             "--end-of-options", base_sha, "--", *batch],
             cwd=root,
             check=True,
             capture_output=True,
@@ -1040,7 +1097,7 @@ def _base_tree_existing_paths(root: Path, base_sha: str, norm_rels: set[str]) ->
             parts = meta.split()
             if len(parts) >= 2 and parts[1] in (b"blob", b"tree"):
                 existing.add(raw_path.decode("utf-8", errors="surrogateescape"))
-    return existing
+    return existing & norm_rels
 
 
 def mapping_relative_link_errors(

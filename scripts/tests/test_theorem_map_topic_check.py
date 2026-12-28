@@ -404,6 +404,100 @@ class TopicMappingRelativeLinkTests(unittest.TestCase):
         tmb_full = tmb.mapping_relative_link_errors(root, None)
         self.assertEqual(len(tmb_full), expected_full, tmb_full)
 
+    def test_only_matching_backtick_runs_hide_links(self) -> None:
+        body = "\n\n".join([
+            "Lone ` [a](one.md) ``[code](hidden.md)`` [b](two.md)",
+            "Long `` [c](three.md) `[code](hidden.md)`",
+            "`One `` [code](hidden.md) `` close` [d](four.md)",
+            r"\` [e](five.md) `[code](hidden.md)`",
+            r"\\`[code](hidden.md)` [f](six.md)",
+            "`[code](hidden.md)\nnext line` [g](seven.md)",
+            "    ` [code](hidden.md)\n[h](eight.md) `",
+            "<!-- ` -->\n[i](nine.md) `",
+        ])
+        self.assertEqual(tmb.extract_mapping_link_targets(body), [
+            (1, "one.md"), (1, "two.md"), (3, "three.md"), (5, "four.md"),
+            (7, "five.md"), (9, "six.md"), (12, "seven.md"), (15, "eight.md"), (18, "nine.md"),
+        ])
+
+    def test_continued_definitions_preserve_titles_and_following_targets(self) -> None:
+        body = "\n".join([
+            r"[one]: data\(1\).md '`label`'",
+            "[two]:",
+            "    <long path.md>",
+            '    "`title`"',
+            "[three]: last.md",
+            "[four]:",
+            "  leaf.md (title)",
+            '"[prose](visible.md)"',
+        ])
+        self.assertEqual(tmb.extract_mapping_link_targets(body), [
+            (1, "data(1).md"), (3, "long path.md"), (5, "last.md"), (7, "leaf.md"), (8, "visible.md"),
+        ])
+
+    def test_reference_destination_must_immediately_follow_a_definition(self) -> None:
+        body = "\n\n".join([
+            "[blank]:\n\nnot-a-target.md",
+            "[^note]:\nfootnote.md",
+            "    [code]:\nindented.md",
+            "    --> [code](indented.md)",
+            "```\n[fenced]:\ninside.md\n```",
+            "<!--\n[comment]:\ninside.md\n-->",
+            "[end]:\n<!-- break -->\nnot-a-target.md",
+            "[span]:\n`code.md`",
+            "[paragraph]:\nordinary prose continues",
+            "paragraph\n[interruption]:\nnot-a-target.md",
+            "[unbalanced]:\nnot(a-path.md",
+            "[bad title]:\n<not a path.md> extra text",
+            "[inline]:\n[real](visible.md)",
+        ])
+        self.assertEqual(tmb.extract_mapping_link_targets(body), [(len(body.splitlines()), "visible.md")])
+
+    def test_unclosed_ticks_and_continued_destinations_in_both_checks(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            rel = "docs/mapping/economic/doc.md"
+            doc = root / rel
+            doc.parent.mkdir(parents=True)
+            self._git(root, "init", "-q")
+            old = "[old]:\n  legacy.md\n\n"
+            doc.write_text(old, encoding="utf-8")
+            base = self._commit(root, [rel], "legacy reference")
+            body = old + (
+                "Literal ` [inline](one.md)\n\n"
+                "  [two]: \t\n    <two docs.md> \"Title\"\n"
+                "[three]:\n\tthree(1).md 'Title'\n"
+            )
+            doc.write_text(body, encoding="utf-8")
+            self.assertEqual(tmb.extract_mapping_link_targets(body), [
+                (2, "legacy.md"), (4, "one.md"), (7, "two docs.md"), (9, "three(1).md"),
+            ])
+            self._assert_both_entry_counts(root, base, expected_inc=3, expected_full=4)
+            for name in ("one.md", "two docs.md", "three(1).md"):
+                (doc.parent / name).touch()
+            self._assert_both_entry_counts(root, base, expected_inc=0, expected_full=1)
+
+    def test_deleted_directory_and_literal_child_are_both_new_breaks(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            rel = "docs/en/mapping/economic/doc.md"
+            doc = root / rel
+            folder = doc.parent / "sources"
+            folder.mkdir(parents=True)
+            self._git(root, "init", "-q")
+            doc.write_text("[folder](sources/)\n[file](sources/law%5B1%5D.json)\n", encoding="utf-8")
+            (folder / "law[1].json").touch()
+            (folder / "law1.json").touch()
+            base = self._commit(root, [rel, "docs/en/mapping/economic/sources"], "directory with siblings")
+            requested = {"docs/en/mapping/economic/sources", "docs/en/mapping/economic/sources/law[1].json"}
+            self.assertEqual(tmb._base_tree_existing_paths(root, base, requested), requested)
+            doc.write_text(doc.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+            (folder / "law[1].json").unlink()
+            self._assert_both_entry_counts(root, base, expected_inc=1, expected_full=1)
+            (folder / "law1.json").unlink()
+            folder.rmdir()
+            self._assert_both_entry_counts(root, base, expected_inc=2, expected_full=2)
+
     def test_b1_same_line_broken_links_consumed_by_occurrence_count(self) -> None:
         import build_site  # noqa: F401
 
