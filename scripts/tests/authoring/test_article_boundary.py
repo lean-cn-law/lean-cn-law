@@ -19,7 +19,30 @@ from verification.article_layer_advisory import render_layer, run_article_layer_
 CHAPTER = "CnLaw/Semantics/ExampleLaw/1-Intro/"
 
 
+def build_fixture_imports(source: str, *additional: str) -> None:
+    """Do not rely on another test or a broad compiler import warming this fixture."""
+    from semantic_mutation_check import direct_imports
+    targets = sorted(direct_imports(source) | set(additional))
+    if not targets:
+        raise RuntimeError("No imports found for authoring fixture")
+    subprocess.run(["lake", "build", *targets], cwd=ROOT, check=True)
+
+
 class ArticleBoundary(unittest.TestCase):
+    def test_retained_fixture_prerequisites_follow_actual_imports(self):
+        source = (ROOT / "tests/fixtures/authoring/editions/RetainedWindows.lean").read_text(encoding="utf-8")
+        header = source.split("namespace IndexShadow", 1)[0]
+        with patch.object(subprocess, "run") as run:
+            build_fixture_imports(header, "CnLawNormVerify.Discovery", "CnLaw.Kernel.Syntax.Article")
+        run.assert_called_once_with(["lake", "build",
+            "CnLaw.Kernel.Syntax.Article", "CnLaw.Kernel.Syntax.Query.SourceQueries.Cases",
+            "CnLaw.Kernel.Syntax.Source.EditionRegistry", "CnLaw.Kernel.Syntax.Source.SentenceAddress",
+            "CnLawNormVerify.Discovery"], cwd=ROOT, check=True)
+        with patch.object(subprocess, "run") as run:
+            with self.assertRaisesRegex(RuntimeError, "No imports found"):
+                build_fixture_imports("-- import CnLaw.Missing\n")
+            run.assert_not_called()
+
     def test_label_follows_its_own_header(self):
         header = "    | NOUN as members"
         short = TAG + "phrase｜A & B"
@@ -126,8 +149,7 @@ class ArticleBoundary(unittest.TestCase):
         source = (source[:prelude_end] + "\n" + group
                   + declaration("reviewedExample") + "\nend CnLaw.AuthorMinimalArticle\n")
         self.assertEqual(group.count(marker), 1)
-        from semantic_mutation_check import direct_imports
-        subprocess.run(["lake", "build", *direct_imports(source)], cwd=ROOT, check=True)
+        build_fixture_imports(source)
 
         def change_group(old, new):
             self.assertEqual(group.count(old), 1)
@@ -181,8 +203,7 @@ class ArticleBoundary(unittest.TestCase):
 
     def test_modifier_does_not_borrow_an_ancestor_attachment(self):
         source = (ROOT / "tests/fixtures/authoring/syntax/AuthorMinimalArticle.lean").read_text(encoding="utf8")
-        from semantic_mutation_check import direct_imports
-        subprocess.run(["lake", "build", *direct_imports(source)], cwd=ROOT, check=True)
+        build_fixture_imports(source)
         marker = '        | ADP "of"'
         self.assertEqual(source.count(marker), 1)
         nested = source.replace(marker, '        | NOUN\n  ' + marker)
@@ -519,10 +540,9 @@ run_cmd do
             self.assertIn("extend kernel inference", errors[2])
 
     def test_collected_term_reuses_only_matching_members(self):
-        subprocess.run(["lake", "build", "CnLaw.Kernel.Syntax.Article", "CnLaw.Kernel.Syntax.Source.SentenceAddress"],
-                       cwd=ROOT, check=True)
         header = (ROOT / "tests/fixtures/authoring/editions/RetainedWindows.lean").read_text(
             encoding="utf-8").split("namespace IndexShadow", 1)[0]
+        build_fixture_imports(header)
         source = header + r'''
 formalized_article demo retained_from .amended2004 where
   | S origin source 1 "1" ({ conclusion := "定义", scopeNote := "示例", value := some exampleTerm })
@@ -583,11 +603,9 @@ formalized_article demo retained_from .amended2004 where
     def test_first_conjunct_enters_and_leaves_the_export(self):
         # Use the formal-tree address and the compiled payload reader. A word still
         # printed outside a closed window must not inherit its expired binding.
-        subprocess.run(["lake", "build", "CnLawNormVerify.Discovery",
-                        "CnLaw.Kernel.Syntax.Source.SentenceAddress"],
-                       cwd=ROOT, check=True)
         source = (ROOT / "tests/fixtures/authoring/editions/RetainedWindows.lean").read_text(encoding="utf-8")
         header = source.split("namespace IndexShadow", 1)[0]
+        build_fixture_imports(header, "CnLawNormVerify.Discovery")
         fixture = source.split("namespace IndexShadow\n", 1)[1].split("end IndexShadow", 1)[0]
         reverse = fixture.split('    | NOUN "团结"', 1)[0] + r'''    | NOUN as qualities
       | NOUN "团结" =>
@@ -629,11 +647,10 @@ formalized_article demo retained_from .amended2004 where
         ])
 
     def test_phrase_windows_against_independent_printings(self):
-        subprocess.run(["lake", "build", "CnLaw.Kernel.Syntax.Article",
-                        "CnLaw.Kernel.Syntax.Source.SentenceAddress"], cwd=ROOT, check=True)
         src = (ROOT / "tests/fixtures/authoring/editions/RetainedWindows.lean").read_text(encoding="utf-8")
         body = src.split("namespace ReorderedModifiers\n", 1)[1].split("end ReorderedModifiers", 1)[0]
         header = src.split("namespace IndexShadow", 1)[0]
+        build_fixture_imports(header)
         first = "retained_from .amended2004 through .amended2004"
         second = "retained_from .amended2018"
         cases = {
