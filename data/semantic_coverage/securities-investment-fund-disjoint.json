@@ -567,6 +567,18 @@
     "law_id": "cn_03_018",
     "article": "93",
     "module": "CnLaw.Semantics.CivilCommercial.SecuritiesFunds.ContractChangeAndPrivateFunds",
+    "theorem": "CnLaw.Semantics.CivilCommercial.SecuritiesInvestmentFundDisjoint.ContractChangeAndPrivateFunds.art93_joint_exposure_iff"
+  },
+  {
+    "law_id": "cn_03_018",
+    "article": "93",
+    "module": "CnLaw.Semantics.CivilCommercial.SecuritiesFunds.ContractChangeAndPrivateFunds",
+    "theorem": "CnLaw.Semantics.CivilCommercial.SecuritiesInvestmentFundDisjoint.ContractChangeAndPrivateFunds.art93_joint_exposure_when_adopted"
+  },
+  {
+    "law_id": "cn_03_018",
+    "article": "93",
+    "module": "CnLaw.Semantics.CivilCommercial.SecuritiesFunds.ContractChangeAndPrivateFunds",
     "theorem": "CnLaw.Semantics.CivilCommercial.SecuritiesInvestmentFundDisjoint.ContractChangeAndPrivateFunds.art93_unlimited_joint_iff_and_conservation"
   },
   {

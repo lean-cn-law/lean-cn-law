@@ -29,9 +29,18 @@
 4. **第 150 条民事赔偿优先清偿是否涵盖“没收违法所得”（`interpretiveGap` 开放候选 `.unverified`）**：对比第 150 条明文仅写“罚款、罚金”与第 151 条第 2 款并列写“罚款、罚金和没收的违法所得”，`art150LiteralFinesOnlyCandidate`（`0 < finesDue ∧ assets < civilDue + finesDue`）与 `art150SystematicIncludesConfiscationCandidate`（`assets < civilDue + finesDue + confiscationDue`）均非恒真恒假，在 `(finesDue = 0 ∨ civilDue + finesDue ≤ assets) ∧ assets < civilDue + finesDue + confiscationDue` 域精确分歧（`art150_confiscation_priority_candidates_disagree_iff`、`art150_confiscation_priority_disagreement_witness`）。
 5. **第 154 条历史留存原施行日（非立法瑕疵）**：2015 年 4 月 24 日修正决定自公布之日起施行，修正后文本第 154 条仍保留 2012 年修订原施行日“本法自2013年6月1日起施行”；模型忠实刻画 `2013-06-01` 边界并显性标注 2015 年修正条文效力区别。
 
+### 合同变更、清算与私募基金的逐条核验
+
+[2015 年 4 月 24 日修正文本](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_f70635e95c74402c878c9f9a0a362c16.html)第 78–82、88–96 条对应 19 段正文。模块按整款对照原文，逐条核对已有抽取记录中的主体、行为、条件和例外。
+
+- 第 78、81、82、88–91、94–96 条可以整条核验。第 79、80、92、93 条的部分列举项只有原文映射。第 79 条第二项另有独立记录，按第一款第二项定位。
+- 第 81 条位于公募基金章节。私募基金依第 88 条另约托管，第 92 条第一款第十项要求合同写明清算方式。[私募条例第 34 条](https://www.mee.gov.cn/zcwj/gwywj/202307/t20230710_1035724.shtml)还规定了管理人无法正常履职等特定情形下其他专业机构组织清算的安排。私募基金不设托管人时，能否适用第 81 条、如果适用该怎样组成清算组，仍[待法学复核](https://github.com/lean-cn-law/lean-cn-law/issues/443#issuecomment-7720127121)。
+- 第 82 条原句未点名分配主体，抽取记录沿用上条的清算组。第 94 条第一款由管理人向协会备案，达到规定标准时由协会向监管机构报告。
+- 第 93 条原入口的 `unlimitedJointDeficitFen` 计算基金财产不足额。`art93JointExposureFen` 单独核对本款下的责任差额。财产 80 分、债务 100 分时，合同采用该安排得到 20 分，明确未采用得到 0 分，安排待核得到 `none`。足额时差额为 0。附加记载事项另行判断，不分摊个人数额，也不判断其他责任。对应定理为 `art93_joint_exposure_iff` 和 `art93_joint_exposure_when_adopted`。
+
 ### 全部 141 条 / 200 处引文与仓内 `S018` 分层比对及差异说明
 
-- **200 处引文可复现计数口径**：统计 9 个专题模块中全部 `LawSource.SourceText.inEdition` 原文字面量（`Common.lean` 0 处）：`ContractChangeAndPrivateFunds.lean` 19 + `FundCustodians.lean` 17 + `FundManagers.lean` 30 + `GeneralProvisions.lean` 18 + `LegalLiabilityAndSupplementary.lean` 22 + `LegalLiabilityCore.lean` 18 + `OperationAndPublicOffering.lean` 26 + `ServiceProvidersAndAssociation.lean` 27 + `TradingAndDisclosure.lean` 23 = **200 处**。
+- **200 处引文可复现计数口径**：统计 9 个专题模块中基础模型的 `LawSource.SourceText.inEdition` 原文字面量。逐条核验另用的 5 处摘录均来自这批正文，不重复计数。`Common.lean` 没有引文。`ContractChangeAndPrivateFunds.lean` 19 + `FundCustodians.lean` 17 + `FundManagers.lean` 30 + `GeneralProvisions.lean` 18 + `LegalLiabilityAndSupplementary.lean` 22 + `LegalLiabilityCore.lean` 18 + `OperationAndPublicOffering.lean` 26 + `ServiceProvidersAndAssociation.lean` 27 + `TradingAndDisclosure.lean` 23 = **200 处**。
 - **仓内 `S018` 分层核验与显性差异清单**：全部 200 处引文源自现行官方全文及固定镜像 `lexifina/china-law@8cfb75cfc5/法律/证券投资基金法`（`corpus/catalog/mirror_8cfb75c.json`，`sha256: e72bf4ccf175c48c...`），经程序逐条与仓内 `CnLawNational/N/CivilCommercial/S018/Part001.lean`（`L8–L135`）及 `Part002.lean`（`L8–L98`）比对，分层结果如下：
   1. **逐字完全一致 125 处**：与仓内 `S018` 的 `quote` 字段（单条或同款多规范拼接）零字符差异。
   2. **标点与排版归一（零字差）25 处**：包括 `S018` 省略句末句号 8 处（第 65、66(1)、67(2)–(3)、69、70(2)、71(1)–(2) 条）、多规范拆分省略句间标点 15 处（含复审提及的 `TradingAndDisclosure.lean:607`、`:704`、`:723` 第 70 条第 1 款 ↔ `S018/Part001.lean:114`，以及第 61、63、66(2)–(3)、68、100(2)、101、102(3)、103、104、107、108(2) 条）及换行排版差异 2 处（第 13 条 `FundManagers.lean:84`、第 77 条 `TradingAndDisclosure.lean:875`）。
@@ -123,9 +132,9 @@
 | 第 91 条 | `ContractChangeAndPrivateFunds.lean`: `L323` | `S018/Part002.lean:20`（1 处：骨架逐字完全一致） |
 | 第 92 条 | `ContractChangeAndPrivateFunds.lean`: `L360`/`L371` | `S018/Part002.lean:21`、`S018/Part002.lean:22`（1×骨架导语逐字+分项载于 cond/固定镜像；1×骨架逐字完全一致） |
 | 第 93 条 | `ContractChangeAndPrivateFunds.lean`: `L413`/`L427` | `S018/Part002.lean:23`、`S018/Part002.lean:24`（1×骨架逐字完全一致；1×骨架导语逐字+分项载于 cond/固定镜像） |
-| 第 94 条 | `ContractChangeAndPrivateFunds.lean`: `L468`/`L479` | `S018/Part002.lean:25`、`S018/Part002.lean:26`（2 处：骨架逐字完全一致） |
-| 第 95 条 | `ContractChangeAndPrivateFunds.lean`: `L510` | `S018/Part002.lean:27`（1 处：骨架逐字完全一致） |
-| 第 96 条 | `ContractChangeAndPrivateFunds.lean`: `L535` | `S018/Part002.lean:28`（1 处：骨架逐字完全一致） |
+| 第 94 条 | `ContractChangeAndPrivateFunds.lean`: `L512`/`L523` | `S018/Part002.lean:25`、`S018/Part002.lean:26`（2 处：骨架逐字完全一致） |
+| 第 95 条 | `ContractChangeAndPrivateFunds.lean`: `L554` | `S018/Part002.lean:27`（1 处：骨架逐字完全一致） |
+| 第 96 条 | `ContractChangeAndPrivateFunds.lean`: `L579` | `S018/Part002.lean:28`（1 处：骨架逐字完全一致） |
 | 第 97 条 | `ServiceProvidersAndAssociation.lean`: `L33` | `S018/Part002.lean:29`（1 处：含骨架核定句+主体/前后句（核自骨架结构化字段与固定镜像）） |
 | 第 98 条 | `ServiceProvidersAndAssociation.lean`: `L56` | `S018/Part002.lean:30`（1 处：骨架逐字完全一致） |
 | 第 99 条 | `ServiceProvidersAndAssociation.lean`: `L79` | `S018/Part002.lean:31`（1 处：骨架逐字完全一致） |
