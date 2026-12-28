@@ -700,4 +700,4 @@
 
 ## 《个人所得税法》综合所得税后净额表述勘误
 
-[PR #2572](https://github.com/lean-cn-law/lean-cn-law/pull/2572) 复核综合所得税后净额表述，并恢复一期修法建议表第 24 行的归档原文。`comprehensive_net_monotone` 只证明年度应纳税所得额增加时税后净额不下降；`comprehensive_net_strictly_monotone_yuan` 在年度应纳税所得额至少增加 1 元（`x₁ + 100 ≤ x₂`，以分为单位）时证明严格增加。例如年度应纳税所得额从 33 分增至 34 分，模型税额从 0 分增至 1 分，税后净额均为 33 分。更正说明见[修法建议对照表 v0.3 勘误](amendment-proposals.md)，未改动模型或算例。
+[PR #2572](https://github.com/lean-cn-law/lean-cn-law/pull/2572) 复核综合所得税后净额表述，并恢复一期修法建议表第 24 行的归档原文。`comprehensive_net_monotone` 只证明年度应纳税所得额增加时税后净额不下降；`comprehensive_net_strictly_monotone_yuan` 在年度应纳税所得额至少增加 1 元（`x₁ + 100 ≤ x₂`，以分为单位）时证明严格增加。例如年度应纳税所得额从 33 分增至 34 分，模型税额从 0 分增至 1 分，税后净额均为 33 分。更正说明见[修法建议对照表 v0.3 勘误](../site/research/phase-3.html#amendments)，未改动模型或算例。
