@@ -1124,6 +1124,111 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
             self.assertEqual(verify_coverage.main([*national, "--verify-evidence", str(evidence)]), 0)
 
 
+class NativeImportParsingTests(unittest.TestCase):
+    def setUp(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve() / "work tree"
+        self.library = self.root / ".lake/build/lib/lean/CnLaw_CnLawNormVerify_Inventory.dylib"
+        self.library.parent.mkdir(parents=True)
+        self.library.touch()
+
+    def _parse(self, *, source=False, enabled="1", platform="darwin", ready=True,
+               query=None, native='{"A":["B"]}', interpreted='{"A":["Fallback"]}'):
+        from unittest.mock import patch
+
+        check = check_semantics_conformance
+        calls, drivers = [], []
+        fixture = self.root / "separate input"
+        request = [{"label": "A", "source": "import B\n"}] if source else {"root": fixture.as_posix(), "paths": ["A"]}
+        action = "collectSourceImportsFile" if source else "collectModuleImportsFile"
+
+        def run(cmd, **kwargs):
+            self.assertEqual(kwargs["cwd"], self.root)
+            self.assertFalse(kwargs.get("shell"))
+            if cmd == ["lake", "-q", "query", "+CnLawNormVerify.Inventory:dynlib"]:
+                calls.append("query")
+                result = f"{self.library}\n" if query is None else query
+            else:
+                if cmd == ["lake", "env", "lean", "--stdin"]:
+                    calls.append("lean")
+                    result = interpreted
+                else:
+                    self.assertEqual(cmd, ["lake", "env", "lean", f"--load-dynlib={self.library}", "--stdin"])
+                    calls.append("native")
+                    result = native
+                driver = kwargs["input"]
+                prefix = f"import CnLawNormVerify.Inventory\nopen Lean Elab Command\nrun_cmd CnLawAudit.{action} "
+                self.assertTrue(driver.startswith(prefix))
+                payload = Path(json.loads(driver[len(prefix):]))
+                self.assertEqual(json.loads(payload.read_text(encoding="utf-8")), request)
+                drivers.append(driver)
+            if isinstance(result, Exception):
+                raise result
+            if result is False:  # Even a failed command can leave plausible stdout.
+                stale = f"{self.library}\n" if calls[-1] == "query" else '{"A":["B"]}'
+                return subprocess.CompletedProcess(cmd, 1, stdout=stale)
+            return subprocess.CompletedProcess(cmd, 0, stdout=result)
+
+        with (
+            patch.object(check, "ROOT", self.root),
+            patch.object(sys, "platform", platform),
+            patch.dict(os.environ, CNLAW_NATIVE_INVENTORY="1"),
+            patch.object(check, "_ensure_lean_metadata_tools", return_value=ready),
+            patch.object(check.subprocess, "run", side_effect=run),
+        ):
+            if enabled is None:
+                os.environ.pop("CNLAW_NATIVE_IMPORTS", None)
+            else:
+                os.environ["CNLAW_NATIVE_IMPORTS"] = enabled
+            if source:
+                value = check._lean_parse_source_imports([("A", "import B\n")])
+            else:
+                value = check._lean_parse_imports(fixture, ["A"])
+        self.assertLessEqual(len(set(drivers)), 1)
+        return value, calls
+
+    def test_native_imports_require_opt_in_mac_and_built_metadata(self) -> None:
+        for source in (False, True):
+            self.assertEqual(self._parse(source=source), ({"A": ["B"]}, ["query", "native"]))
+            self.assertEqual(self._parse(source=source, ready=False), (None, []))
+            for platform, enabled in (("darwin", None), ("darwin", "true"), ("linux", "1"), ("win32", "1")):
+                self.assertEqual(self._parse(source=source, platform=platform, enabled=enabled),
+                                 ({"A": ["Fallback"]}, ["lean"]))
+
+    def test_lake_must_return_the_expected_regular_file(self) -> None:
+        elsewhere = self.root / self.library.name
+        elsewhere.touch()
+        for query in (False, OSError(), "", str(elsewhere), self.library.relative_to(self.root).as_posix(),
+                      f"{self.library}\nextra", str(self.library.parent / ".." / "lean" / self.library.name)):
+            with self.subTest(query=query):
+                self.assertEqual(self._parse(query=query), ({"A": ["Fallback"]}, ["query", "lean"]))
+        self.library.unlink()
+        self.assertEqual(self._parse(), ({"A": ["Fallback"]}, ["query", "lean"]))
+        self.library.mkdir()
+        self.assertEqual(self._parse(), ({"A": ["Fallback"]}, ["query", "lean"]))
+
+    @unittest.skipIf(os.name == "nt", "requires POSIX symlinks")
+    def test_redirected_library_directory_is_not_loaded(self) -> None:
+        directory = self.library.parent
+        moved = directory.with_name("moved")
+        directory.rename(moved)
+        directory.symlink_to(moved, target_is_directory=True)
+        value, calls = self._parse()
+        self.assertEqual(value, {"A": ["Fallback"]})
+        self.assertNotIn("native", calls)
+
+    def test_native_failure_replays_the_same_request_in_the_interpreter(self) -> None:
+        for result in (False, OSError(), "bad", "[]", "{}", '{"other":[]}', '{"A":[],"A":["B"]}', '{"A":[],"extra":[]}',
+                       '{"A":"B"}', '{"A":[1]}', '{"A":[""]}', '{"A":null}'):
+            with self.subTest(result=result):
+                self.assertEqual(self._parse(source=True, native=result),
+                                 ({"A": ["Fallback"]}, ["query", "native", "lean"]))
+        self.assertEqual(self._parse(native=False, interpreted="bad"), (None, ["query", "native", "lean"]))
+        self.assertEqual(self._parse(native=False, interpreted='{"A":[1]}'),
+                         ({"A": ["1"]}, ["query", "native", "lean"]))
+
+
 class IncrementalConformanceSelectionTests(unittest.TestCase):
     def setUp(self) -> None:
         tmp = tempfile.TemporaryDirectory()
