@@ -11,7 +11,7 @@ import CnLaw.Kernel.Organization
 1. 《最高人民法院、最高人民检察院关于办理掩饰、隐瞒犯罪所得、犯罪所得收益刑事案件适用法律若干问题的解释》
    （2025-08-26 施行，待登记标识 `fashi_2025_concealment`，同时废止法释〔2015〕11号及法释〔2021〕8号）第1至12条；
 2. 《最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释》
-   （法释〔2024〕11号，2024-12-01 施行，待登记标识 `fashi_2024_11`，同时废止法释〔2015〕16号）第1至16条。
+   （法释〔2024〕13号，2024-12-01 施行，待登记标识 `fashi_2024_13`，同时废止法释〔2015〕16号）第1至16条。
 
 统一货币计量单位：人民币整数“分”（`1 元 = 100 分`，`1 万元 = 1_000_000 分`），全程无浮点与无近似除法。
 自由刑统一按公历整月比较上下限（`1 年 = 12 个月`），依《刑法》第99条“以上、以下、以内，包括本数”。
@@ -860,6 +860,23 @@ theorem art312MonthBounds_and_fine_modality_edges :
       (art312TierPenaltyProfile.expected .seriousThreeToSevenYears).monthBounds 85 = false := by
   decide
 
+/-- `none` 表示已确认不存在所列行为，不能编码为待查明。 -/
+theorem art312_no_conduct_negated (f : Art312MensReaAndConductFacts)
+    (h : f.conductMode = none) :
+    evalArt312MensReaAndConduct.expected f = .negated := by
+  cases f with
+  | mk a b o c s =>
+    cases c with
+    | none => cases a <;> cases b <;> cases o <;> rfl
+    | some c => cases h
+
+/-- 上游事实待核且程序分支成立时，前提仍待核。 -/
+theorem art312_upstream_undetermined (f : Art312UpstreamFacts)
+    (h : f.upstreamFactVerified = .undetermined)
+    (hp : f.upstreamConvictedByCourt.or (FactStatus.ofBool f.nonConvictionReason.isSome) = .established) :
+    evalArt312UpstreamPremise.expected f = .undetermined := by
+  simp [evalArt312UpstreamPremise, h, hp, FactStatus.and]
+
 /-- 定理2：第312条第1款结合2025年解释第1条、第2条“明知（知道∨应当知道）＋对象＋五类行为方式”充要等价式。 -/
 theorem art312MensRea_and_conduct_iff (f : Art312MensReaAndConductFacts) :
     evalArt312MensReaAndConduct.expected f = .established ↔
@@ -1132,9 +1149,9 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
   dsimp only at hb ⊢
   cases cn <;> cases au <;> cases us <;> cases div <;> cases bc <;> decide
 
-/-! ## 二、第313条：拒不执行判决、裁定罪 × 法释〔2024〕11号（2024-12-01 施行，第1至16条） -/
+/-! ## 二、第313条：拒不执行判决、裁定罪 × 法释〔2024〕13号（2024-12-01 施行，第1至16条） -/
 
-/-- 法释〔2024〕11号第1条第1款明列的四类负有执行义务主体角色。 -/
+/-- 法释〔2024〕13号第1条第1款明列的四类负有执行义务主体角色。 -/
 @[legal_model, legal_non_action] inductive Art313ObligorRole where
   | personSubjectToExecution
   | executionAssistanceObligor
@@ -1143,7 +1160,7 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def art313ObligorRoles : LegalModel (List Art313ObligorRole) :=
-  ⟨{ source := ⟨⟨.pending "fashi_2024_11"
+  ⟨{ source := ⟨⟨.pending "fashi_2024_13"
         "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
         "2024-12-01", 1, "1"⟩,
         "被执行人、协助执行义务人、担保人等负有执行义务的人，对人民法院的判决、裁定有能力执行而拒不执行，情节严重的，应当依照刑法第三百一十三条的规定，以拒不执行判决、裁定罪处罚。"⟩
@@ -1165,14 +1182,14 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
       ("担保人", [.guarantor]),
       ("等负有执行义务的人", [.otherExecutionObligor])] }
 
-/-- 法释〔2024〕11号第1条第2款规定的两类执行义务主体形态（自然人与单位）。 -/
+/-- 法释〔2024〕13号第1条第2款规定的两类执行义务主体形态（自然人与单位）。 -/
 @[legal_model, legal_non_action] inductive Art313SubjectKind where
   | naturalPerson
   | unitSubject
   deriving DecidableEq, Repr
 
 @[legal_model] def art313SubjectKinds : LegalModel (List Art313SubjectKind) :=
-  ⟨{ source := ⟨⟨.pending "fashi_2024_11"
+  ⟨{ source := ⟨⟨.pending "fashi_2024_13"
         "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
         "2024-12-01", 1, "2"⟩,
         "本解释所称负有执行义务的人，包括自然人和单位。"⟩
@@ -1191,7 +1208,7 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
       ("自然人", [.naturalPerson]),
       ("单位", [.unitSubject])] }
 
-/-- 法释〔2024〕11号第2条界定的五类执行依据文书形态。 -/
+/-- 法释〔2024〕13号第2条界定的五类执行依据文书形态。 -/
 @[legal_model, legal_non_action] inductive Art313EnforcedTitleKind where
   | directCourtJudgmentOrOrder
   | courtOrderEnforcingPaymentOrder
@@ -1201,7 +1218,7 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def art313EnforcedTitleKinds : LegalModel (List Art313EnforcedTitleKind) :=
-  ⟨{ source := ⟨⟨.pending "fashi_2024_11"
+  ⟨{ source := ⟨⟨.pending "fashi_2024_13"
         "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
         "2024-12-01", 2, "1"⟩,
         "刑法第三百一十三条规定的“人民法院的判决、裁定”，是指人民法院依法作出的具有执行内容并已发生法律效力的判决、裁定。人民法院为依法执行支付令、生效的调解书、仲裁裁决、公证债权文书等所作的裁定属于该条规定的裁定。"⟩
@@ -1231,7 +1248,7 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
   hasTakenLegalEffect : FactStatus
   deriving DecidableEq, Repr
 
-/-- 法释〔2024〕11号第1条、第2条适格执行义务主体与适格生效裁判文书核定模型：
+/-- 法释〔2024〕13号第1条、第2条适格执行义务主体与适格生效裁判文书核定模型：
 对支付令、调解书、仲裁裁决、公证债权文书等非直接判决，必须经人民法院依法作出具有执行内容并已发生法律效力的裁定（`issuedByPeoplesCourtAccordingToLaw`）。 -/
 @[legal_model] def evalArt313QualifyingTitleAndObligor :
     LegalModel (Art313ScopeFacts → FactStatus) :=
@@ -1239,7 +1256,7 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
      supporting := [
        ⟨art313ObligorRoles.reading.source, .authoritativeInterpretation, "第1条第1款四类负有执行义务的人。"⟩,
        ⟨art313SubjectKinds.reading.source, .authoritativeInterpretation, "第1条第2款涵盖自然人与单位。"⟩,
-       ⟨⟨⟨.pending "fashi_2024_11"
+       ⟨⟨⟨.pending "fashi_2024_13"
           "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
           "2024-12-01", 15, "1"⟩,
         "拒不执行判决、裁定刑事案件，一般由执行法院所在地人民法院管辖。"⟩,
@@ -1300,7 +1317,7 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
        allowsAlternativeStandaloneFine := false
        requiresMandatoryConcurrentFine := true }⟩
 
-/-- 法释〔2024〕11号第5条“有能力执行”与扣除生活必需费用核定输入（金额单位：整数分）。 -/
+/-- 法释〔2024〕13号第5条“有能力执行”与扣除生活必需费用核定输入（金额单位：整数分）。 -/
 @[legal_model] structure Art313AbilityFacts where
   involvesPropertyPaymentObligation : Bool
   grossAvailablePropertyFen : Nat
@@ -1309,16 +1326,16 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
   canPerformSpecificActFullOrPartial : FactStatus
   deriving DecidableEq, Repr
 
-/-- 法释〔2024〕11号第5条第1款、第2款执行能力核定模型：
+/-- 法释〔2024〕13号第5条第1款、第2款执行能力核定模型：
 1. 给付财产义务：扣除负有执行义务的人及其所扶养家属的生活必需费用后仍有可供执行余额（`obligorAndDependentsNecessaryLivingFen < grossAvailablePropertyFen`），即具备全部或部分执行给付财产义务能力；
 2. 履行特定行为义务：具备全部或部分履行特定行为义务能力（`canPerformSpecificActFullOrPartial`）。 -/
 @[legal_model] def evalArt313ExecutionAbility : LegalModel (Art313AbilityFacts → FactStatus) :=
-  ⟨{ source := ⟨⟨.pending "fashi_2024_11"
+  ⟨{ source := ⟨⟨.pending "fashi_2024_13"
         "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
         "2024-12-01", 5, "1"⟩,
         "有能力执行是指负有执行义务的人有全部执行或者部分执行给付财产义务或履行特定行为义务的能力。"⟩
      supporting := [
-       ⟨⟨⟨.pending "fashi_2024_11"
+       ⟨⟨⟨.pending "fashi_2024_13"
           "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
           "2024-12-01", 5, "2"⟩,
         "在认定负有执行义务的人的执行能力时，应当扣除负有执行义务的人及其所扶养家属的生活必需费用。"⟩,
@@ -1338,7 +1355,7 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
        else .negated
      propAbility.or actAbility⟩
 
-/-- 法释〔2024〕11号第6条“诉讼开始后、裁判生效前隐藏、转移财产”输入事实。 -/
+/-- 法释〔2024〕13号第6条“诉讼开始后、裁判生效前隐藏、转移财产”输入事实。 -/
 @[legal_model] structure Art313PreJudgmentFacts where
   forPurposeOfEvadingExecution : FactStatus
   afterDefendantReceivedResponseNoticeOrLitigationStarted : FactStatus
@@ -1348,22 +1365,22 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
   demandedToExecutePostEffectivenessAndRefused : FactStatus
   deriving DecidableEq, Repr
 
-/-- 法释〔2024〕11号第6条第1款、第2款裁判生效前恶意隐藏、转移财产延续至生效后拒不执行的拟制认定模型。 -/
+/-- 法释〔2024〕13号第6条两款所列的可认定条件。这里只核对事实，不推定已采纳。 -/
 @[legal_model] def evalArt313PreJudgmentConcealment :
     LegalModel (Art313PreJudgmentFacts → FactStatus) :=
-  ⟨{ source := ⟨⟨.pending "fashi_2024_11"
+  ⟨{ source := ⟨⟨.pending "fashi_2024_13"
         "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
         "2024-12-01", 6, "1"⟩,
         "行为人为逃避执行义务，在诉讼开始后、裁判生效前实施隐藏、转移财产等行为，在判决、裁定生效后经查证属实，要求其执行而拒不执行的，可以认定其有能力执行而拒不执行，情节严重，以拒不执行判决、裁定罪追究刑事责任。"⟩
      supporting := [
-       ⟨⟨⟨.pending "fashi_2024_11"
+       ⟨⟨⟨.pending "fashi_2024_13"
           "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
           "2024-12-01", 6, "2"⟩,
         "前款所指诉讼开始后，一般是指被告接到人民法院应诉通知后。"⟩,
         .authoritativeInterpretation, "第6条第2款界定‘诉讼开始后’一般指被告接到人民法院应诉通知后。"⟩]
      methods := [.literal, .systematic]
-     conclusion := "为逃避执行义务，在接到应诉通知等诉讼开始后至裁判生效前隐藏、转移财产，裁判生效后查证属实且经要求执行仍拒不执行的，直接认定‘有能力执行而拒不执行，情节严重’。"
-     scopeNote := "诉讼开始前（接到应诉通知前）的正常或非逃债处分不适用第6条拟制入罪规则。" },
+     conclusion := "为逃避执行义务，在诉讼开始后、裁判生效前隐藏、转移财产，裁判生效后查证属实且经要求执行仍拒不执行的，可以认定‘有能力执行而拒不执行，情节严重’。"
+     scopeNote := "诉讼开始后一般指被告接到人民法院应诉通知后。起点有争议而未查明时保留待核。六项事实成立只表示具备可认定条件。" },
    fun f =>
      ((((f.forPurposeOfEvadingExecution.and
           f.afterDefendantReceivedResponseNoticeOrLitigationStarted).and
@@ -1372,7 +1389,7 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
        f.verifiedTrueAfterJudgmentEffective).and
       f.demandedToExecutePostEffectivenessAndRefused⟩
 
-/-- 法释〔2024〕11号第3条第1至10项明列的“有能力执行而拒不执行，情节严重”十类情形。 -/
+/-- 法释〔2024〕13号第3条第1至10项明列的“有能力执行而拒不执行，情节严重”十类情形。 -/
 @[legal_model, legal_non_action] inductive Art313SeriousCircumstance where
   | maliciousGratuitousDisposalExtensionOrShamTransfer
   | unreasonablyHighPricePurchaseOrGuaranteeDepletingAssets
@@ -1387,64 +1404,64 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def art313SeriousCircumstances : LegalModel (List Art313SeriousCircumstance) :=
-  ⟨{ source := ⟨⟨.pending "fashi_2024_11"
+  ⟨{ source := ⟨⟨.pending "fashi_2024_13"
         "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
         "2024-12-01", 3, "1"⟩,
         "负有执行义务的人有能力执行而拒不执行，且具有下列情形之一，应当认定为全国人民代表大会常务委员会关于刑法第三百一十三条的解释中规定的“其他有能力执行而拒不执行，情节严重的情形”："⟩
      supporting := [
-       ⟨⟨⟨.pending "fashi_2024_11"
+       ⟨⟨⟨.pending "fashi_2024_13"
           "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
           "2024-12-01", 3, "1.1"⟩,
         "（一）以放弃债权、放弃债权担保等方式恶意无偿处分财产权益，或者恶意延长到期债权的履行期限，或者以虚假和解、虚假转让等方式处分财产权益，致使判决、裁定无法执行的；"⟩,
-        .authoritativeInterpretation, "第3条第1项恶意无偿处分、延长到期债权或虚假和解／虚假转让。"⟩,
-       ⟨⟨⟨.pending "fashi_2024_11"
+        .authoritativeInterpretation, "第3条第1项恶意无偿处分、延长到期债权或虚假和解／虚假转让等处分财产权益，致判决、裁定无法执行。"⟩,
+       ⟨⟨⟨.pending "fashi_2024_13"
           "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
           "2024-12-01", 3, "1.2"⟩,
         "（二）实施以明显不合理的高价受让他人财产、为他人的债务提供担保等恶意减损责任财产的行为，致使判决、裁定无法执行的；"⟩,
         .authoritativeInterpretation, "第3条第2项明显不合理高价受让或为他人债务提供担保减损责任财产。"⟩,
-       ⟨⟨⟨.pending "fashi_2024_11"
+       ⟨⟨⟨.pending "fashi_2024_13"
           "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
           "2024-12-01", 3, "1.3"⟩,
         "（三）伪造、毁灭、隐匿有关履行能力的重要证据，以暴力、威胁、贿买方法阻止他人作证或者指使、贿买、胁迫他人作伪证，妨碍人民法院查明负有执行义务的人财产情况，致使判决、裁定无法执行的；"⟩,
         .authoritativeInterpretation, "第3条第3项伪造毁灭隐匿履行能力证据或妨害作证。"⟩,
-       ⟨⟨⟨.pending "fashi_2024_11"
+       ⟨⟨⟨.pending "fashi_2024_13"
           "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
           "2024-12-01", 3, "1.4"⟩,
         "（四）具有拒绝报告或者虚假报告财产情况、违反人民法院限制消费令等拒不执行行为，经采取罚款、拘留等强制措施后仍拒不执行的；"⟩,
         .authoritativeInterpretation, "第3条第4项拒报虚报财产或违反限消令经罚款拘留后仍拒不执行。"⟩,
-       ⟨⟨⟨.pending "fashi_2024_11"
+       ⟨⟨⟨.pending "fashi_2024_13"
           "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
           "2024-12-01", 3, "1.5"⟩,
         "（五）经采取罚款、拘留等强制措施后仍拒不交付法律文书指定交付的财物、票证或者拒不迁出房屋、退出土地，致使判决、裁定无法执行的；"⟩,
         .authoritativeInterpretation, "第3条第5项经罚款拘留后仍拒不交付财物票证或迁出房屋退出土地。"⟩,
-       ⟨⟨⟨.pending "fashi_2024_11"
+       ⟨⟨⟨.pending "fashi_2024_13"
           "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
           "2024-12-01", 3, "1.6"⟩,
         "（六）经采取罚款、拘留等强制措施后仍拒不履行协助行使人身权益等作为义务，致使判决、裁定无法执行，情节恶劣的；"⟩,
         .authoritativeInterpretation, "第3条第6项经罚款拘留后仍拒不履行协助行使人身权益等作为义务且情节恶劣。"⟩,
-       ⟨⟨⟨.pending "fashi_2024_11"
+       ⟨⟨⟨.pending "fashi_2024_13"
           "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
           "2024-12-01", 3, "1.7"⟩,
         "（七）经采取罚款、拘留等强制措施后仍违反人身安全保护令、禁止从事相关职业决定等不作为义务，造成被害人轻微伤以上伤害或者严重影响被害人正常的工作生活的；"⟩,
         .authoritativeInterpretation, "第3条第7项经罚款拘留后仍违反人身安全保护令或从业禁止决定造成法定危害。"⟩,
-       ⟨⟨⟨.pending "fashi_2024_11"
+       ⟨⟨⟨.pending "fashi_2024_13"
           "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
           "2024-12-01", 3, "1.8"⟩,
         "（八）以恐吓、辱骂、聚众哄闹、威胁等方法或者以拉拽、推搡等消极抗拒行为，阻碍执行人员进入执行现场，致使执行工作无法进行，情节恶劣的；"⟩,
-        .authoritativeInterpretation, "第3条第8项恐吓辱骂聚众哄闹或拉拽推搡阻碍进入现场且情节恶劣。"⟩,
-       ⟨⟨⟨.pending "fashi_2024_11"
+        .authoritativeInterpretation, "第3条第8项恐吓辱骂聚众哄闹或拉拽推搡阻碍进入现场，致执行工作无法进行且情节恶劣。"⟩,
+       ⟨⟨⟨.pending "fashi_2024_13"
           "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
           "2024-12-01", 3, "1.9"⟩,
         "（九）毁损、抢夺执行案件材料、执行公务车辆和其他执行器械、执行人员服装以及执行公务证件，致使执行工作无法进行的；"⟩,
         .authoritativeInterpretation, "第3条第9项毁损抢夺执行案件材料、车辆器械、服装证件致执行无法进行。"⟩,
-       ⟨⟨⟨.pending "fashi_2024_11"
+       ⟨⟨⟨.pending "fashi_2024_13"
           "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
           "2024-12-01", 3, "1.10"⟩,
         "（十）其他有能力执行而拒不执行，情节严重的情形。"⟩,
         .authoritativeInterpretation, "第3条第10项其他情节严重情形。"⟩]
      methods := [.literal, .systematic]
-     conclusion := "法释〔2024〕11号第3条细化十项‘情节严重’情形，其中第4至7项以‘经采取罚款、拘留等强制措施后仍拒不执行／违反’为必经前置程序。"
-     scopeNote := "涵盖法释〔2024〕11号第3条全部十项细化情形，与全国人大常委会立法解释衔接。" },
+     conclusion := "法释〔2024〕13号第3条细化十项‘情节严重’情形，其中第4至7项以‘经采取罚款、拘留等强制措施后仍拒不执行／违反’为必经前置程序。"
+     scopeNote := "涵盖法释〔2024〕13号第3条全部十项细化情形，与全国人大常委会立法解释衔接。" },
    [.maliciousGratuitousDisposalExtensionOrShamTransfer,
     .unreasonablyHighPricePurchaseOrGuaranteeDepletingAssets,
     .tamperingAbilityEvidenceOrObstructingWitnesses,
@@ -1470,7 +1487,7 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
       ("毁损、抢夺执行案件材料、执行公务车辆和其他执行器械", [.damageOrSnatchExecutionMaterialsVehiclesEquipmentOrCredentials]),
       ("其他有能力执行而拒不执行，情节严重的情形", [.otherSeriousRefusalToExecute])] }
 
-/-- 法释〔2024〕11号第3条与第7条“情节严重”结构化核定输入：
+/-- 法释〔2024〕13号第3条与第7条“情节严重”结构化核定输入：
 显式检验第4至7项的罚款／拘留等强制措施前置要件、第1至3项与第5至6项的“致使判决、裁定无法执行（全部或部分）”、
 第8至9项的“致使执行工作无法进行”及第6、8项的“情节恶劣”与第7项的“轻微伤以上伤害或严重影响正常工作生活”。 -/
 @[legal_model] structure Art313SeriousFacts where
@@ -1487,17 +1504,17 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
   ⟨{ source := art313SeriousCircumstances.reading.source
      supporting :=
        art313SeriousCircumstances.reading.supporting ++
-       [⟨⟨⟨.pending "fashi_2024_11"
+       [⟨⟨⟨.pending "fashi_2024_13"
             "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
             "2024-12-01", 7, "1"⟩,
           "全国人民代表大会常务委员会关于刑法第三百一十三条的解释和本解释中规定的“致使判决、裁定无法执行”，一般是指人民法院依据法律及相关规定采取执行措施后仍无法执行的情形，包括判决、裁定全部无法执行，也包括部分无法执行。"⟩,
           .authoritativeInterpretation, "第7条明确‘致使判决、裁定无法执行’包含全部无法执行与部分无法执行。"⟩,
-        ⟨⟨⟨.pending "fashi_2024_11"
+        ⟨⟨⟨.pending "fashi_2024_13"
             "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
             "2024-12-01", 12, "1"⟩,
           "对被告人以拒不执行判决、裁定罪追诉时，对其故意毁损、无偿处分、以明显不合理价格处分、虚假转让等方式违法处置的财产,应当依法予以追缴或者责令退赔，交由执行法院依法处置。"⟩,
           .authoritativeInterpretation, "第12条违法处置财产依法追缴或责令退赔交执行法院处置。"⟩,
-        ⟨⟨⟨.pending "fashi_2024_11"
+        ⟨⟨⟨.pending "fashi_2024_13"
             "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
             "2024-12-01", 13, "1"⟩,
           "人民检察院应当结合侦查移送情况对涉案财产进行审查，在提起公诉时对涉案财产提出明确处理意见。人民法院应当依法作出判决，对涉案财产作出处理。"⟩,
@@ -1530,7 +1547,7 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
      | some .otherSeriousRefusalToExecute =>
        .established⟩
 
-/-- 法释〔2024〕11号第4条首次专门界定的五类“情节特别严重”（三年以上七年以下有期徒刑，并处罚金）情形。 -/
+/-- 法释〔2024〕13号第4条首次专门界定的五类“情节特别严重”（三年以上七年以下有期徒刑，并处罚金）情形。 -/
 @[legal_model, legal_non_action] inductive Art313EspeciallySeriousCircumstance where
   | falseLitigationArbitrationOrNotarizationObstructingExecution
   | crowdStormingExecutionSite
@@ -1541,39 +1558,39 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
 
 @[legal_model] def art313EspeciallySeriousCircumstances :
     LegalModel (List Art313EspeciallySeriousCircumstance) :=
-  ⟨{ source := ⟨⟨.pending "fashi_2024_11"
+  ⟨{ source := ⟨⟨.pending "fashi_2024_13"
         "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
         "2024-12-01", 4, "1"⟩,
         "负有执行义务的人有能力执行而拒不执行，且具有下列情形之一，应当认定属于“情节特别严重”的情形："⟩
      supporting := [
-       ⟨⟨⟨.pending "fashi_2024_11"
+       ⟨⟨⟨.pending "fashi_2024_13"
           "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
           "2024-12-01", 4, "1.1"⟩,
         "（一）通过虚假诉讼、虚假仲裁、虚假公证等方式妨害执行，致使判决、裁定无法执行的；"⟩,
         .authoritativeInterpretation, "第4条第1项通过虚假诉讼、虚假仲裁、虚假公证妨害执行致无法执行。"⟩,
-       ⟨⟨⟨.pending "fashi_2024_11"
+       ⟨⟨⟨.pending "fashi_2024_13"
           "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
           "2024-12-01", 4, "1.2"⟩,
         "（二）聚众冲击执行现场，致使执行工作无法进行的；"⟩,
         .authoritativeInterpretation, "第4条第2项聚众冲击执行现场致执行工作无法进行。"⟩,
-       ⟨⟨⟨.pending "fashi_2024_11"
+       ⟨⟨⟨.pending "fashi_2024_13"
           "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
           "2024-12-01", 4, "1.3"⟩,
         "（三）以围攻、扣押、殴打等暴力方法对执行人员进行人身攻击，致使执行工作无法进行的；"⟩,
-        .authoritativeInterpretation, "第4条第3项以围攻、扣押、殴打等暴力方法对执行人员人身攻击致执行无法进行。"⟩,
-       ⟨⟨⟨.pending "fashi_2024_11"
+        .authoritativeInterpretation, "第4条第3项以围攻、扣押、殴打等暴力方法对执行人员人身攻击致执行工作无法进行。"⟩,
+       ⟨⟨⟨.pending "fashi_2024_13"
           "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
           "2024-12-01", 4, "1.4"⟩,
         "（四）因拒不执行，致使申请执行人自杀、自残或者造成其他严重后果的；"⟩,
         .authoritativeInterpretation, "第4条第4项致使申请执行人自杀、自残或造成其他严重后果。"⟩,
-       ⟨⟨⟨.pending "fashi_2024_11"
+       ⟨⟨⟨.pending "fashi_2024_13"
           "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
           "2024-12-01", 4, "1.5"⟩,
         "（五）其他情节特别严重的情形。"⟩,
         .authoritativeInterpretation, "第4条第5项兜底情节特别严重情形。"⟩]
      methods := [.literal, .systematic]
-     conclusion := "法释〔2024〕11号第4条填补《刑法修正案（九）》增设第二档刑幅后的解释空白，将虚假诉讼／仲裁／公证妨害执行、聚众冲击执行现场、围攻扣押殴打暴力攻击执行人员及致申请执行人自杀自残等明确升入‘情节特别严重’（36至84个月并处罚金）。"
-     scopeNote := "将原2015年解释置于第一档的虚假诉讼／仲裁及聚众冲击、围攻殴打执行人员正式升入第二档。" },
+     conclusion := "法释〔2024〕13号第4条适用于有能力执行而拒不执行的义务人。虚假诉讼、虚假仲裁、虚假公证等妨害执行须致判决、裁定无法执行。聚众冲击执行现场或暴力人身攻击执行人员须致执行工作无法进行。第4项要求因拒不执行致申请执行人自杀、自残或造成其他严重后果。第5项为其他情节特别严重的情形。"
+     scopeNote := "第1至4项按各自因果关系判断。行为已明而相应结果待核时，该项仍待核。第5项须另有认定依据。" },
    [.falseLitigationArbitrationOrNotarizationObstructingExecution,
     .crowdStormingExecutionSite,
     .violentPersonalAttackOnExecutionPersonnel,
@@ -1589,7 +1606,7 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
       ("致使申请执行人自杀、自残或者造成其他严重后果的", [.causingApplicantSuicideSelfHarmOrOtherSevereConsequences]),
       ("其他情节特别严重的情形", [.otherEspeciallySeriousCircumstances])] }
 
-/-- 法释〔2024〕11号第4条“情节特别严重”结构化核定输入。 -/
+/-- 法释〔2024〕13号第4条“情节特别严重”结构化核定输入。 -/
 @[legal_model] structure Art313EspeciallySeriousFacts where
   circumstance : Option Art313EspeciallySeriousCircumstance
   causesFullOrPartialInabilityToExecute : FactStatus
@@ -1617,7 +1634,7 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
      | some .otherEspeciallySeriousCircumstances =>
        .established⟩
 
-/-- 法释〔2024〕11号第8条案外人共犯构成要件输入。 -/
+/-- 法释〔2024〕13号第8条案外人共犯构成要件输入。 -/
 @[legal_model] structure Art313OutsiderFacts where
   knowsObligorAbleAndRefusesExecution : FactStatus
   colludesWithObligor : FactStatus
@@ -1627,7 +1644,7 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
 
 @[legal_model] def evalArt313OutsiderAccomplice :
     LegalModel (Art313OutsiderFacts → FactStatus) :=
-  ⟨{ source := ⟨⟨.pending "fashi_2024_11"
+  ⟨{ source := ⟨⟨.pending "fashi_2024_13"
         "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
         "2024-12-01", 8, "1"⟩,
         "案外人明知负有执行义务的人有能力执行而拒不执行人民法院的判决、裁定，与其通谋，协助实施隐藏、转移财产等拒不执行行为，致使判决、裁定无法执行的，以拒不执行判决、裁定罪的共犯论处。"⟩
@@ -1639,7 +1656,7 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
        f.assistsConcealingOrTransferringProperty).and
       f.causesFullOrPartialInabilityToExecute⟩
 
-/-- 法释〔2024〕11号第10条明列的六类涉民生支付义务（构成犯罪的应当依法从重处罚）。 -/
+/-- 法释〔2024〕13号第10条明列的六类涉民生支付义务（构成犯罪的应当依法从重处罚）。 -/
 @[legal_model, legal_non_action] inductive Art313LivelihoodObligationKind where
   | elderlySupportFee
   | mutualSupportFee
@@ -1651,13 +1668,13 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
 
 @[legal_model] def art313LivelihoodObligationKinds :
     LegalModel (List Art313LivelihoodObligationKind) :=
-  ⟨{ source := ⟨⟨.pending "fashi_2024_11"
+  ⟨{ source := ⟨⟨.pending "fashi_2024_13"
         "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
         "2024-12-01", 10, "1"⟩,
         "拒不执行支付赡养费、扶养费、抚养费、抚恤金、医疗费用、劳动报酬等判决、裁定，构成犯罪的，应当依法从重处罚。"⟩
      methods := [.literal]
      conclusion := "拒不执行赡养费、扶养费、抚养费、抚恤金、医疗费用、劳动报酬六类民生给付裁判构成犯罪的，由2015年旧解释‘可以酌情从重’升级为‘应当依法从重处罚’。"
-     scopeNote := "与法释〔2024〕11号第10条逐字对应（将2015年解释‘抚育费’更新为‘抚养费’并改为必从重）。" },
+     scopeNote := "与法释〔2024〕13号第10条逐字对应（将2015年解释‘抚育费’更新为‘抚养费’并改为必从重）。" },
    [.elderlySupportFee, .mutualSupportFee, .childUpbringingFee,
     .bereavementPension, .medicalExpenses, .laborRemuneration]⟩
 
@@ -1671,7 +1688,7 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
       ("医疗费用", [.medicalExpenses]),
       ("劳动报酬", [.laborRemuneration])] }
 
-/-- 法释〔2024〕11号第11条履行执行义务的诉讼阶段。 -/
+/-- 法释〔2024〕13号第11条履行执行义务的诉讼阶段。 -/
 @[legal_model, legal_non_action] inductive Art313PerformanceStage where
   | noPerformance
   | beforePublicProsecution
@@ -1679,13 +1696,15 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
   | afterFirstInstancePronouncement
   deriving DecidableEq, Repr
 
-/-- 第313条完整案件综合评定输入与输出（涵盖第1、2、3、4、5、6、10、11、16条）。 -/
+/-- 第313条案件综合评定输入与输出（涵盖第1、2、3、4、5、6、10、11、16条）。 -/
 @[legal_model] structure Art313CaseFacts where
   scope : Art313ScopeFacts
   postJudgmentAbility : Art313AbilityFacts
   refusesPostJudgmentExecution : FactStatus
   seriousPlot : Art313SeriousFacts
   preJudgmentConcealment : Art313PreJudgmentFacts
+  /-- 个案是否依法采纳第6条认定。缺少判断材料时填待核，明确不采纳才填否。 -/
+  art6FindingAdopted : FactStatus
   especiallySeriousPlot : Art313EspeciallySeriousFacts
   remarkablyMinorAndLowHarm : FactStatus
   livelihoodTarget : Option Art313LivelihoodObligationKind
@@ -1702,30 +1721,30 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
   canMitigateOrExemptPunishment : FactStatus
   deriving DecidableEq, Repr
 
-/-- 法释〔2024〕11号第11条联读第1至6条、第10条、第16条的定罪、两档选档、涉民生必从重及分阶段从宽模型：
-1. 入罪路径有二：（甲）生效后有能力执行＋拒不执行＋第3条情节严重（或第4条情节特别严重）；或（乙）第6条诉讼开始后裁判生效前恶意隐藏转移财产且生效后拒不执行；
+/-- 法释〔2024〕13号第11条联读第1至6条、第10条、第16条的定罪、两档选档、涉民生必从重及分阶段从宽模型：
+1. 入罪路径有二：（甲）生效后有能力执行＋拒不执行＋第3条情节严重（或第4条情节特别严重）；或（乙）第6条六项事实成立且个案已依法采纳该认定；
 2. 依第11条前段，“情节显著轻微危害不大的，不认为是犯罪”（`remarkablyMinorAndLowHarm.not` 为入罪消极门禁）；
 3. 依第10条，涉六类民生支付裁判且构成犯罪的，应当依法从重处罚；
 4. 依第11条中后段，履行全部或部分执行义务且犯罪情节轻微（不属情节特别严重）的：在提起公诉前履行可依法不起诉（亦可在审理阶段从轻或免罚），提起公诉后至一审宣告判决前履行不再开启不起诉门禁但可依法从轻或者免除处罚，一审宣告判决后履行不触发第11条门禁。 -/
 @[legal_model] def evalArt313EvaluationAndLeniency :
     LegalModel (Art313CaseFacts → Art313CaseResult) :=
-  ⟨{ source := ⟨⟨.pending "fashi_2024_11"
+  ⟨{ source := ⟨⟨.pending "fashi_2024_13"
         "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
         "2024-12-01", 11, "1"⟩,
         "实施刑法第三百一十三条规定的拒不执行判决、裁定行为，情节显著轻微危害不大的，不认为是犯罪；在提起公诉前，履行全部或者部分执行义务，犯罪情节轻微的，可以依法不起诉。在一审宣告判决前，履行全部或者部分执行义务，犯罪情节轻微的，可以依法从轻或者免除处罚。"⟩
      supporting := [
        ⟨art313Tiers.reading.source, .relatedProvision, "第313条第1款两档法定刑。"⟩,
        ⟨art313ObligorRoles.reading.source, .authoritativeInterpretation, "第1条第1款定罪基础规范。"⟩,
-       ⟨evalArt313PreJudgmentConcealment.reading.source, .authoritativeInterpretation, "第6条裁判生效前隐藏转移财产入罪通道。"⟩,
+       ⟨evalArt313PreJudgmentConcealment.reading.source, .authoritativeInterpretation, "第6条可认定条件与个案采纳分开核对。"⟩,
        ⟨art313LivelihoodObligationKinds.reading.source, .authoritativeInterpretation, "第10条六类涉民生义务应当依法从重处罚。"⟩,
-       ⟨⟨⟨.pending "fashi_2024_11"
+       ⟨⟨⟨.pending "fashi_2024_13"
           "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
           "2024-12-01", 16, "1"⟩,
         "本解释自2024年12月1日起施行。《最高人民法院关于审理拒不执行判决、裁定刑事案件适用法律若干问题的解释》（法释〔2015〕16号）同时废止。最高人民法院、最高人民检察院此前发布的司法解释和规范性文件与本解释不一致的，以本解释为准。"⟩,
         .authoritativeInterpretation, "第16条自2024-12-01起施行并废止法释〔2015〕16号。"⟩]
      methods := [.literal, .systematic]
-     conclusion := "统一核定第313条双通道入罪、显著轻微出罪门禁、情节严重／特别严重选档、六类民生给付必从重及公诉前不起诉／一审宣判前从轻免罚双阶段从宽。"
-     scopeNote := "不起诉与从轻免罚均为法定裁量从宽资格门禁，受制于犯罪情节轻微且非情节特别严重。" },
+     conclusion := "第6条路径须同时具备可认定条件和依法采纳的判断。综合核定第313条入罪条件、显著轻微出罪门禁、情节严重／特别严重选档、六类民生给付必从重及公诉前不起诉／一审宣判前从轻免罚双阶段从宽。"
+     scopeNote := "采纳未明时不能单凭第6条确定入罪，通常路径独立判断。不起诉与从轻免罚均为法定裁量从宽资格门禁，受制于犯罪情节轻微且非情节特别严重。" },
    fun f =>
      let scopeOk := evalArt313QualifyingTitleAndObligor.expected f.scope
      let espSerious := evalArt313EspeciallySeriousPlot.expected f.especiallySeriousPlot
@@ -1733,7 +1752,8 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
        ((evalArt313ExecutionAbility.expected f.postJudgmentAbility).and
          f.refusesPostJudgmentExecution).and
          ((evalArt313SeriousPlot.expected f.seriousPlot).or espSerious)
-     let preRoute := evalArt313PreJudgmentConcealment.expected f.preJudgmentConcealment
+     let preRoute := (evalArt313PreJudgmentConcealment.expected f.preJudgmentConcealment).and
+       f.art6FindingAdopted
      let conv := (scopeOk.and (postRoute.or preRoute)).and f.remarkablyMinorAndLowHarm.not
      let tier :=
        if conv = .established then
@@ -1765,7 +1785,7 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
        canDeclineProsecution := canNonPros
        canMitigateOrExemptPunishment := canMitExempt }⟩
 
-/-- 法释〔2024〕11号第9条与《刑法》第307条之一第3款涉及的五类竞合罪名。 -/
+/-- 法释〔2024〕13号第9条与《刑法》第307条之一第3款涉及的五类竞合罪名。 -/
 @[legal_model, legal_non_action] inductive Art313ConcurrentOffence where
   | art313RefusingExecution
   | art277ObstructionOfOfficialDuty
@@ -1775,16 +1795,16 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def art313ConcurrentOffences : LegalModel (List Art313ConcurrentOffence) :=
-  ⟨{ source := ⟨⟨.pending "fashi_2024_11"
+  ⟨{ source := ⟨⟨.pending "fashi_2024_13"
         "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
         "2024-12-01", 9, "1"⟩,
         "负有执行义务的人有能力执行而拒不执行人民法院的判决、裁定，同时构成拒不执行判决、裁定罪，妨害公务罪，袭警罪，非法处置查封、扣押、冻结的财产罪等犯罪的，依照处罚较重的规定定罪处罚。"⟩
      supporting := [
-       ⟨⟨⟨.pending "fashi_2024_11"
+       ⟨⟨⟨.pending "fashi_2024_13"
           "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
           "2024-12-01", 4, "1.1"⟩,
         "（一）通过虚假诉讼、虚假仲裁、虚假公证等方式妨害执行，致使判决、裁定无法执行的；"⟩,
-        .authoritativeInterpretation, "第4条第1项通过虚假诉讼妨害执行。"⟩,
+        .authoritativeInterpretation, "第4条第1项通过虚假诉讼妨害执行，致判决、裁定无法执行。"⟩,
        ⟨.inEdition ⟨"cn_08_001", "2024-03-01"⟩ (.inserted 307 1) "1"
         "以捏造的事实提起民事诉讼，妨害司法秩序或者严重侵害他人合法权益的，处三年以下有期徒刑、拘役或者管制，并处或者单处罚金；情节严重的，处三年以上七年以下有期徒刑，并处罚金。",
         .relatedProvision, "第307条之一第1款虚假诉讼罪。"⟩,
@@ -1793,7 +1813,7 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
         .relatedProvision, "第307条之一第3款通过虚假诉讼逃避合法债务与他罪竞合时择一重罪并从重处罚。"⟩]
      methods := [.literal, .systematic]
      conclusion := "拒不执行行为与妨害公务罪、袭警罪、非法处置查封扣押冻结财产罪及虚假诉讼罪发生想象竞合时，统一依处罚较重的规定定罪处罚（涉虚假诉讼逃避合法债务的并依法从重处罚）。"
-     scopeNote := "列举法释〔2024〕11号第9条明列四罪及第4条第1项衔接之刑法第307条之一虚假诉讼罪。" },
+     scopeNote := "列举法释〔2024〕13号第9条明列四罪及第4条第1项衔接之刑法第307条之一虚假诉讼罪。" },
    [.art313RefusingExecution, .art277ObstructionOfOfficialDuty,
     .art277AssaultingPolice, .art314IllegalDisposalOfSealedProperty,
     .art307AFalseLitigation]⟩
@@ -1848,7 +1868,7 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
    | .art307AFalseLitigationBasic => 36
    | .art307AFalseLitigationSerious => 84⟩
 
-/-- 法释〔2024〕11号第9条与《刑法》第307条之一第3款竞合择重判定输入与结果。 -/
+/-- 法释〔2024〕13号第9条与《刑法》第307条之一第3款竞合择重判定输入与结果。 -/
 @[legal_model] structure Art313ConcurrenceFacts where
   art313Tier : Art313Tier
   otherOffence : Art313ConcurrentOffence
@@ -1893,7 +1913,7 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
          selectedCeilingMonths := c313
          mandatoryHeavyPunishmentUnderArt307APara3 := heavy307A }⟩
 
-/-- 《刑法》第313条第2款结合法释〔2024〕11号第1条第2款单位拒不执行双罚制模型。 -/
+/-- 《刑法》第313条第2款结合法释〔2024〕13号第1条第2款单位拒不执行双罚制模型。 -/
 @[legal_model] structure Art313UnitFacts where
   obligorUnitCase : Art313CaseFacts
   hasDirectlyResponsiblePersonnel : FactStatus
@@ -1909,7 +1929,7 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
   ⟨{ source := .inEdition ⟨"cn_08_001", "2024-03-01"⟩ 313 "2"
         "单位犯前款罪的，对单位判处罚金，并对其直接负责的主管人员和其他直接责任人员，依照前款的规定处罚。"
      supporting := [
-       ⟨art313SubjectKinds.reading.source, .authoritativeInterpretation, "法释〔2024〕11号第1条第2款确认负有执行义务的人包括单位。"⟩,
+       ⟨art313SubjectKinds.reading.source, .authoritativeInterpretation, "法释〔2024〕13号第1条第2款确认负有执行义务的人包括单位。"⟩,
        ⟨art313Tiers.reading.source, .relatedProvision, "第313条第1款直接责任人员两档刑罚基准。"⟩]
      methods := [.literal, .systematic]
      conclusion := "负有执行义务的单位构成第313条犯罪时，对单位判处罚金，并对直接负责的主管人员和其他直接责任人员依第313条第1款两档规定处罚。"
@@ -1924,7 +1944,7 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
        responsiblePersonnelTier :=
          if personConv = .established then baseRes.tier else none }⟩
 
-/-- 法释〔2024〕11号第14条第1款、第2款申请执行人刑事自诉立案与宣判前和解／撤诉模型。 -/
+/-- 法释〔2024〕13号第14条第1款、第2款申请执行人刑事自诉立案与宣判前和解／撤诉模型。 -/
 @[legal_model] structure Art313PrivateProsecutionFacts where
   hasEvidenceRefusalInfringedPersonalOrPropertyRights : FactStatus
   oughtToPursueCriminalLiability : FactStatus
@@ -1941,22 +1961,22 @@ theorem art312UnitDualPunishment_vs_usurpedName_iff (f : Art312UnitFacts) :
 
 @[legal_model] def evalArt313PrivateProsecution :
     LegalModel (Art313PrivateProsecutionFacts → Art313PrivateProsecutionResult) :=
-  ⟨{ source := ⟨⟨.pending "fashi_2024_11"
+  ⟨{ source := ⟨⟨.pending "fashi_2024_13"
         "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
         "2024-12-01", 14, "1"⟩,
         "申请执行人有证据证明同时具有下列情形，人民法院认为符合刑事诉讼法第二百一十条第三项规定的，以自诉案件立案审理："⟩
      supporting := [
-       ⟨⟨⟨.pending "fashi_2024_11"
+       ⟨⟨⟨.pending "fashi_2024_13"
           "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
           "2024-12-01", 14, "1.1"⟩,
         "（一）负有执行义务的人拒不执行判决、裁定，侵犯了申请执行人的人身、财产权利，应当依法追究刑事责任的；"⟩,
         .authoritativeInterpretation, "第14条第1款第1项侵犯人身财产权利且应追究刑事责任。"⟩,
-       ⟨⟨⟨.pending "fashi_2024_11"
+       ⟨⟨⟨.pending "fashi_2024_13"
           "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
           "2024-12-01", 14, "1.2"⟩,
         "（二）申请执行人曾经提出控告，而公安机关或者人民检察院对负有执行义务的人不予追究刑事责任的。"⟩,
         .authoritativeInterpretation, "第14条第1款第2项曾经提出控告而公安或检察机关不予追究刑事责任。"⟩,
-       ⟨⟨⟨.pending "fashi_2024_11"
+       ⟨⟨⟨.pending "fashi_2024_13"
           "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
           "2024-12-01", 14, "2"⟩,
         "自诉人在判决宣告前，可以同被告人自行和解或者撤回自诉。"⟩,
@@ -2006,7 +2026,7 @@ theorem art313MonthBounds_and_art312_penalty_asymmetry :
       (art313TierPenaltyProfile.expected .especiallySeriousThreeToSevenYears).monthBounds 85 = false := by
   decide
 
-/-- 定理14：法释〔2024〕11号第1条、第2条适格执行义务主体与生效执行裁判文书（含执行仲裁裁决／调解书／支付令／公证债权文书的法院裁定）充要等价式。 -/
+/-- 定理14：法释〔2024〕13号第1条、第2条适格执行义务主体与生效执行裁判文书（含执行仲裁裁决／调解书／支付令／公证债权文书的法院裁定）充要等价式。 -/
 theorem art313QualifyingInstrument_and_obligor_iff (f : Art313ScopeFacts) :
     evalArt313QualifyingTitleAndObligor.expected f = .established ↔
       f.obligorRole.isSome = true ∧
@@ -2017,7 +2037,7 @@ theorem art313QualifyingInstrument_and_obligor_iff (f : Art313ScopeFacts) :
   simp only [evalArt313QualifyingTitleAndObligor, FactStatus.and_eq_established_iff,
     ofBool_eq_established_iff, and_assoc]
 
-/-- 定理15：法释〔2024〕11号第5条“有能力执行”强制扣除本人及所扶养家属生活必需费用的充要等价式、精确`±1`分边界与单调性。 -/
+/-- 定理15：法释〔2024〕13号第5条“有能力执行”强制扣除本人及所扶养家属生活必需费用的充要等价式、精确`±1`分边界与单调性。 -/
 theorem art313AbilityToExecute_living_expense_deduction_iff (f : Art313AbilityFacts) :
     (evalArt313ExecutionAbility.expected f = .established ↔
       (f.involvesPropertyPaymentObligation = true ∧
@@ -2042,7 +2062,7 @@ theorem art313AbilityToExecute_living_expense_deduction_iff (f : Art313AbilityFa
   cases prop <;> cases act <;> cases canAct <;>
     simp [evalArt313ExecutionAbility, either, ofBool_eq_established_iff]
 
-/-- 定理16：法释〔2024〕11号第6条“诉讼开始后（接到应诉通知后）、裁判生效前恶意隐藏转移财产”延续至生效后拒不执行的充要定理。 -/
+/-- 定理16：法释〔2024〕13号第6条可认定条件成立当且仅当六项事实成立。未涉及个案是否采纳或定罪。 -/
 theorem art313PreJudgmentConcealment_art6_iff (f : Art313PreJudgmentFacts) :
     evalArt313PreJudgmentConcealment.expected f = .established ↔
       f.forPurposeOfEvadingExecution = .established ∧
@@ -2053,7 +2073,7 @@ theorem art313PreJudgmentConcealment_art6_iff (f : Art313PreJudgmentFacts) :
       f.demandedToExecutePostEffectivenessAndRefused = .established := by
   simp only [evalArt313PreJudgmentConcealment, FactStatus.and_eq_established_iff, and_assoc]
 
-/-- 定理17：法释〔2024〕11号第3条与第7条“情节严重”充要定理，证成第4至7项必经“罚款、拘留等强制措施”前置门禁而第1至3项、第8至9项无此限制，且“部分无法执行”同属“致使判决、裁定无法执行”。 -/
+/-- 定理17：法释〔2024〕13号第3条与第7条“情节严重”充要定理，证成第4至7项必经“罚款、拘留等强制措施”前置门禁而第1至3项、第8至9项无此限制，且“部分无法执行”同属“致使判决、裁定无法执行”。 -/
 theorem art313SeriousPlot_art3_compulsory_measure_gate_iff (f : Art313SeriousFacts) :
     (evalArt313SeriousPlot.expected f = .established ↔
       let unable :=
@@ -2098,7 +2118,7 @@ theorem art313SeriousPlot_art3_compulsory_measure_gate_iff (f : Art313SeriousFac
     rcases hcirc with h | h | h | h <;>
       simp [evalArt313SeriousPlot, h, FactStatus.and]
 
-/-- 定理18：法释〔2024〕11号第4条“情节特别严重”五类情形充要等价式及“虚假和解／转让（第3条第1项，≤36月）vs 虚假诉讼／仲裁／公证（第4条第1项，36–84月并处罚金）”层级分野。 -/
+/-- 定理18：法释〔2024〕13号第4条五类情形各自的成立条件，以及定罪条件成立后按特别严重情节选档的充要条件。 -/
 theorem art313EspeciallySeriousPlot_art4_escalation_iff
     (f : Art313EspeciallySeriousFacts) (cf : Art313CaseFacts) :
     (evalArt313EspeciallySeriousPlot.expected f = .established ↔
@@ -2130,11 +2150,11 @@ theorem art313EspeciallySeriousPlot_art4_escalation_iff
         ((((evalArt313ExecutionAbility.expected cf.postJudgmentAbility).and
             cf.refusesPostJudgmentExecution).and
             ((evalArt313SeriousPlot.expected cf.seriousPlot).or es)).or
-          (evalArt313PreJudgmentConcealment.expected cf.preJudgmentConcealment))).and
+          ((evalArt313PreJudgmentConcealment.expected cf.preJudgmentConcealment).and cf.art6FindingAdopted))).and
         cf.remarkablyMinorAndLowHarm.not = conv
     cases conv <;> cases es <;> decide
 
-/-- 定理19：法释〔2024〕11号第8条案外人共犯四要件合取充要等价式。 -/
+/-- 定理19：法释〔2024〕13号第8条案外人共犯四要件合取充要等价式。 -/
 theorem art313OutsiderAccomplice_art8_iff (f : Art313OutsiderFacts) :
     evalArt313OutsiderAccomplice.expected f = .established ↔
       f.knowsObligorAbleAndRefusesExecution = .established ∧
@@ -2143,7 +2163,7 @@ theorem art313OutsiderAccomplice_art8_iff (f : Art313OutsiderFacts) :
       f.causesFullOrPartialInabilityToExecute = .established := by
   simp only [evalArt313OutsiderAccomplice, FactStatus.and_eq_established_iff, and_assoc]
 
-/-- 定理20：法释〔2024〕11号第10条六类涉民生支付裁判（赡养费、扶养费、抚养费、抚恤金、医疗费用、劳动报酬）必从重处罚充要等价式。 -/
+/-- 定理20：法释〔2024〕13号第10条六类涉民生支付裁判（赡养费、扶养费、抚养费、抚恤金、医疗费用、劳动报酬）必从重处罚充要等价式。 -/
 theorem art313LivelihoodMandatoryHeavy_art10_iff (cf : Art313CaseFacts) :
     (evalArt313EvaluationAndLeniency.expected cf).mandatoryHeavyPunishment = .established ↔
       (evalArt313EvaluationAndLeniency.expected cf).conviction = .established ∧
@@ -2156,11 +2176,11 @@ theorem art313LivelihoodMandatoryHeavy_art10_iff (cf : Art313CaseFacts) :
           cf.refusesPostJudgmentExecution).and
           ((evalArt313SeriousPlot.expected cf.seriousPlot).or
             (evalArt313EspeciallySeriousPlot.expected cf.especiallySeriousPlot))).or
-        (evalArt313PreJudgmentConcealment.expected cf.preJudgmentConcealment))).and
+        ((evalArt313PreJudgmentConcealment.expected cf.preJudgmentConcealment).and cf.art6FindingAdopted))).and
       cf.remarkablyMinorAndLowHarm.not = conv
   cases conv <;> cases lv <;> decide
 
-/-- 定理21：法释〔2024〕11号第11条“显著轻微出罪、公诉前履行不起诉、一审宣判前履行从轻或免罚、宣判后履行门禁关闭”三阶充要与阶段不对称定理。 -/
+/-- 定理21：法释〔2024〕13号第11条“显著轻微出罪、公诉前履行不起诉、一审宣判前履行从轻或免罚、宣判后履行门禁关闭”三阶充要与阶段不对称定理。 -/
 theorem art313StageLeniencyAndExemption_art11_iff (cf : Art313CaseFacts) :
     (cf.remarkablyMinorAndLowHarm = .established →
       (evalArt313EvaluationAndLeniency.expected cf).conviction = .negated) ∧
@@ -2186,7 +2206,7 @@ theorem art313StageLeniencyAndExemption_art11_iff (cf : Art313CaseFacts) :
             cf.refusesPostJudgmentExecution).and
             ((evalArt313SeriousPlot.expected cf.seriousPlot).or
               (evalArt313EspeciallySeriousPlot.expected cf.especiallySeriousPlot))).or
-          (evalArt313PreJudgmentConcealment.expected cf.preJudgmentConcealment)) = pre
+          ((evalArt313PreJudgmentConcealment.expected cf.preJudgmentConcealment).and cf.art6FindingAdopted)) = pre
     cases pre <;> decide
   · simp only [evalArt313EvaluationAndLeniency]
     generalize hes : evalArt313EspeciallySeriousPlot.expected cf.especiallySeriousPlot = es
@@ -2195,14 +2215,14 @@ theorem art313StageLeniencyAndExemption_art11_iff (cf : Art313CaseFacts) :
         ((((evalArt313ExecutionAbility.expected cf.postJudgmentAbility).and
             cf.refusesPostJudgmentExecution).and
             ((evalArt313SeriousPlot.expected cf.seriousPlot).or es)).or
-          (evalArt313PreJudgmentConcealment.expected cf.preJudgmentConcealment))).and
+          ((evalArt313PreJudgmentConcealment.expected cf.preJudgmentConcealment).and cf.art6FindingAdopted))).and
         cf.remarkablyMinorAndLowHarm.not = conv
     generalize hst : cf.performanceStage = st
     generalize hp : cf.performedFullOrPartialObligation = p
     generalize hmc : cf.minorCriminalCircumstances = mc
     cases conv <;> cases es <;> cases st <;> cases p <;> cases mc <;> decide
 
-/-- 定理22：法释〔2024〕11号第9条与《刑法》第277、307条之一、314条想象竞合择一重罪及虚假诉讼逃债从重处罚充要与实例定理。 -/
+/-- 定理22：法释〔2024〕13号第9条与《刑法》第277、307条之一、314条想象竞合择一重罪及虚假诉讼逃债从重处罚充要与实例定理。 -/
 theorem art313ConcurrenceRouting_art9_iff (f : Art313ConcurrenceFacts) :
     ((evalArt313ConcurrenceRouting.expected f).selectedOffence = f.otherOffence ↔
       f.otherOffence = .art313RefusingExecution ∨
@@ -2230,7 +2250,7 @@ theorem art313ConcurrenceRouting_art9_iff (f : Art313ConcurrenceFacts) :
   · rcases f with ⟨t, off, sc, ev⟩
     cases t <;> cases off <;> cases sc <;> cases ev <;> decide
 
-/-- 定理23：第313条第2款结合法释〔2024〕11号第1条第2款单位拒不执行判决、裁定罪双罚制充要等价式。 -/
+/-- 定理23：第313条第2款结合法释〔2024〕13号第1条第2款单位拒不执行判决、裁定罪双罚制充要等价式。 -/
 theorem art313UnitDualPunishment_iff (f : Art313UnitFacts) :
     ((evalArt313UnitLiability.expected f).unitFineApplicable = .established ↔
       f.obligorUnitCase.scope.subjectKind = .unitSubject ∧
@@ -2247,7 +2267,7 @@ theorem art313UnitDualPunishment_iff (f : Art313UnitFacts) :
   generalize hp : f.hasDirectlyResponsiblePersonnel = p
   cases sk <;> cases p <;> cases bc <;> decide
 
-/-- 定理24：法释〔2024〕11号第14条申请执行人刑事自诉立案双要件合取及判决宣告前自行和解／撤回自诉充要等价式。 -/
+/-- 定理24：法释〔2024〕13号第14条申请执行人刑事自诉立案双要件合取及判决宣告前自行和解／撤回自诉充要等价式。 -/
 theorem art313PrivateProsecution_art14_iff (f : Art313PrivateProsecutionFacts) :
     ((evalArt313PrivateProsecution.expected f).eligibleForPrivateProsecutionFiling = .established ↔
       f.hasEvidenceRefusalInfringedPersonalOrPropertyRights = .established ∧
@@ -2323,6 +2343,57 @@ example :
         concurrentOtherCrimeHasHeavierPenalty := true } = none := by
   decide
 
+-- 通常路径明确不成立时，逐项检验第6条条件、采纳与显著轻微排除事由。
+example (f : Art313CaseFacts)
+    (hs : evalArt313QualifyingTitleAndObligor.expected f.scope = .established)
+    (ha : evalArt313ExecutionAbility.expected f.postJudgmentAbility = .negated) :
+    (evalArt313EvaluationAndLeniency.expected f).conviction =
+      ((evalArt313PreJudgmentConcealment.expected f.preJudgmentConcealment).and
+        f.art6FindingAdopted).and f.remarkablyMinorAndLowHarm.not := by
+  simp only [evalArt313EvaluationAndLeniency, hs, ha]
+  cases f.refusesPostJudgmentExecution <;>
+    cases evalArt313PreJudgmentConcealment.expected f.preJudgmentConcealment <;>
+    cases f.art6FindingAdopted <;> rfl
+
+-- 第4条各项的结果不可互换。通常路径独立成立时，特别严重的结果只影响选档和从宽。
+example :
+    let assess := evalArt313EvaluationAndLeniency.expected
+    let f : Art313CaseFacts :=
+      ⟨⟨some .personSubjectToExecution, .naturalPerson, some .directCourtJudgmentOrOrder,
+        .established, .established, .established⟩,
+       ⟨true, 101, 100, false, .negated⟩, .established,
+       ⟨some .refuseOrFalsePropertyReportOrViolateConsumptionBanAfterMeasures,
+        .established, .negated, .negated, .negated, .negated, .negated⟩,
+       ⟨.established, .established, .established, .established, .established, .established⟩,
+       .undetermined, ⟨none, .negated, .negated, .negated⟩, .negated, some .laborRemuneration,
+       .beforePublicProsecution, .established, .established⟩
+    let check := fun (plot : FactStatus → Art313EspeciallySeriousFacts) =>
+      let g := fun x => assess { f with especiallySeriousPlot := plot x }
+      -- 排除第3条和第6条后，只有本项能支持入罪。
+      let alone := fun x => assess { f with
+        art6FindingAdopted := .negated
+        seriousPlot := { f.seriousPlot with priorFineOrDetentionMeasureTaken := .negated }
+        especiallySeriousPlot := plot x }
+      alone .negated = ⟨.negated, none, .negated, .negated, .negated⟩ ∧
+      alone .undetermined = ⟨.undetermined, none, .undetermined, .undetermined, .undetermined⟩ ∧
+      alone .established = ⟨.established, some .especiallySeriousThreeToSevenYears,
+        .established, .negated, .negated⟩ ∧
+      g .negated = ⟨.established, some .seriousUpToThreeYearsOrFine, .established,
+        .established, .established⟩ ∧
+      g .undetermined = ⟨.established, none, .established, .undetermined, .undetermined⟩ ∧
+      g .established = ⟨.established, some .especiallySeriousThreeToSevenYears, .established,
+        .negated, .negated⟩
+    check (fun x => ⟨some .falseLitigationArbitrationOrNotarizationObstructingExecution,
+      x, .negated, .negated⟩) ∧
+    check (fun x => ⟨some .crowdStormingExecutionSite, .negated, x, .negated⟩) ∧
+    check (fun x => ⟨some .violentPersonalAttackOnExecutionPersonnel, .negated, x, .negated⟩) ∧
+    check (fun x => ⟨some .causingApplicantSuicideSelfHarmOrOtherSevereConsequences,
+      .negated, .negated, x⟩) ∧
+    (assess { f with art6FindingAdopted := .negated }).conviction = .established ∧
+    (assess { f with art6FindingAdopted := .negated, seriousPlot :=
+      { f.seriousPlot with priorFineOrDetentionMeasureTaken := .negated } }).conviction = .negated := by
+  decide
+
 example :
     let base313 : Art313CaseFacts := {
       scope := {
@@ -2358,6 +2429,7 @@ example :
         verifiedTrueAfterJudgmentEffective := .established
         demandedToExecutePostEffectivenessAndRefused := .established
       }
+      art6FindingAdopted := .established
       especiallySeriousPlot := {
         circumstance := none
         causesFullOrPartialInabilityToExecute := .negated
@@ -2370,13 +2442,30 @@ example :
       performedFullOrPartialObligation := .established
       minorCriminalCircumstances := .established
     }
-    -- 生效后名义财产为0，但凭第6条诉中生效前恶意隐藏转移财产仍入罪，且触发劳动报酬从重及公诉前履行不起诉资格
+    -- 第6条事实齐备且已采纳，名义财产为零。另验采纳未明、明确不采纳与生效后查证未明。
     evalArt313EvaluationAndLeniency.expected base313 =
       { conviction := .established
         tier := some .seriousUpToThreeYearsOrFine
         mandatoryHeavyPunishment := .established
         canDeclineProsecution := .established
         canMitigateOrExemptPunishment := .established } ∧
+    evalArt313EvaluationAndLeniency.expected { base313 with art6FindingAdopted := .undetermined } =
+      ⟨.undetermined, none, .undetermined, .undetermined, .undetermined⟩ ∧
+    evalArt313EvaluationAndLeniency.expected { base313 with art6FindingAdopted := .negated } =
+      ⟨.negated, none, .negated, .negated, .negated⟩ ∧
+    evalArt313EvaluationAndLeniency.expected { base313 with
+        preJudgmentConcealment := { base313.preJudgmentConcealment with
+          verifiedTrueAfterJudgmentEffective := .undetermined } } =
+      ⟨.undetermined, none, .undetermined, .undetermined, .undetermined⟩ ∧
+    (evalArt313EvaluationAndLeniency.expected { base313 with
+        preJudgmentConcealment := { base313.preJudgmentConcealment with
+          verifiedTrueAfterJudgmentEffective := .negated } }).conviction = .negated ∧
+    (evalArt313EvaluationAndLeniency.expected { base313 with
+        preJudgmentConcealment := { base313.preJudgmentConcealment with
+          demandedToExecutePostEffectivenessAndRefused := .undetermined } }).conviction =
+      .undetermined ∧
+    (evalArt313EvaluationAndLeniency.expected { base313 with
+        remarkablyMinorAndLowHarm := .established }).conviction = .negated ∧
     -- 单位双罚制：有直接责任人员时返回第一档，无直接责任人员时个人刑档为 none
     evalArt313UnitLiability.expected
       { obligorUnitCase := base313, hasDirectlyResponsiblePersonnel := .established } =
@@ -2611,12 +2700,12 @@ example :
       ("掩饰、隐瞒犯罪所得、犯罪所得收益罪", [.art312ConcealmentOfProceeds])] }
 
 @[legal_model] def art313PerformanceStages : LegalModel (List Art313PerformanceStage) :=
-  ⟨{ source := ⟨⟨.pending "fashi_2024_11"
+  ⟨{ source := ⟨⟨.pending "fashi_2024_13"
         "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
         "2024-12-01", 11, "1"⟩,
         "实施刑法第三百一十三条规定的拒不执行判决、裁定行为，情节显著轻微危害不大的，不认为是犯罪；在提起公诉前，履行全部或者部分执行义务，犯罪情节轻微的，可以依法不起诉。在一审宣告判决前，履行全部或者部分执行义务，犯罪情节轻微的，可以依法从轻或者免除处罚。"⟩
      methods := [.literal]
-     conclusion := "法释〔2024〕11号第11条按未履行、提起公诉前履行、提起公诉后一审宣判前履行及一审宣判后划分履行阶段。"
+     conclusion := "法释〔2024〕13号第11条按未履行、提起公诉前履行、提起公诉后一审宣判前履行及一审宣判后划分履行阶段。"
      scopeNote := "仅划分第11条分阶段从宽的诉讼时点。" },
    [.noPerformance, .beforePublicProsecution,
     .afterProsecutionBeforeFirstInstancePronouncement, .afterFirstInstancePronouncement]⟩

@@ -11,35 +11,35 @@
     }
   },
   "summary": {
-    "total_deduplicated": 957,
+    "total_deduplicated": 959,
     "confirmed_total": 16,
     "confirmed_by_taxonomy": {
       "legislativeDefect": 4,
       "interpretiveGap": 7,
       "constructiveLeave": 5
     },
-    "candidate_to_review_total": 941,
-    "candidate_with_lean_proof": 731,
+    "candidate_to_review_total": 943,
+    "candidate_with_lean_proof": 733,
     "candidate_doctrinal_only": 210,
-    "total_with_lean_proof": 747,
+    "total_with_lean_proof": 749,
     "review_progress_pct": 1.67,
     "raw_channel_counts": {
       "core_deep_audit": 22,
       "national_semantic_300": 393,
       "national_z3_300": 36,
       "national_static_300": 137,
-      "deep_semantics_exposed": 279,
+      "deep_semantics_exposed": 281,
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
-    "raw_total_before_dedup": 1042,
+    "raw_total_before_dedup": 1044,
     "deduplicated_merged_count": 85,
     "channel_dedup_presence": {
       "core_deep_audit": 22,
       "national_semantic_300": 393,
       "national_z3_300": 32,
       "national_static_300": 134,
-      "deep_semantics_exposed": 273,
+      "deep_semantics_exposed": 275,
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
@@ -49,8 +49,8 @@
     "admin_regs_z3_proved_raw": 95,
     "ji_static_proved_raw": 71,
     "ji_static_mechanical_raw": 9,
-    "deep_semantics_exposed_scanned": 279,
-    "deep_semantics_exposed_new_unique": 241
+    "deep_semantics_exposed_scanned": 281,
+    "deep_semantics_exposed_new_unique": 243
   },
   "by_department": [
     {
@@ -83,10 +83,10 @@
       "slug": "civil-commercial",
       "issue_number": 443,
       "issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
-      "total": 237,
+      "total": 239,
       "confirmed": 11,
-      "candidate_to_review": 226,
-      "candidate_with_lean_proof": 157,
+      "candidate_to_review": 228,
+      "candidate_with_lean_proof": 159,
       "candidate_doctrinal_only": 69
     },
     {
@@ -4034,6 +4034,51 @@
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Findings/AdminRegsZ3Discoveries.lean"
     },
     {
+      "id": "deep_semantics_exposed:caeddc471d83",
+      "primary_id": "caeddc471d83",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "企业破产法",
+      "articles": [
+        29
+      ],
+      "citation_zh": "《企业破产法》第29条",
+      "department": "民法商法",
+      "department_en": "Civil & Commercial Law",
+      "topic_class": "obligation_or_ambiguity_gap",
+      "topic_label_zh": "权利义务、解释口径或救济空白",
+      "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
+      "priority": "high",
+      "title_zh": "两个读法在共同输入域确有分歧：权属清楚且只有严重贬损危险",
+      "summary_zh": "两个读法在共同输入域确有分歧：权属清楚且只有严重贬损危险。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "skeptic_reason_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/CivilCommercial/Bankruptcy/RecoveryDisputes.lean",
+      "lean_files": [
+        "CnLaw/Semantics/CivilCommercial/Bankruptcy/RecoveryDisputes.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.Bankruptcy.RecoveryDisputes.proceeds_interpretations_disagree"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "caeddc471d83"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E4%BC%81%E4%B8%9A%E7%A0%B4%E4%BA%A7%E6%B3%95%E3%80%8B%E7%AC%AC29%E6%9D%A1%20%28caeddc471d83%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/CivilCommercial/Bankruptcy/RecoveryDisputes.lean"
+    },
+    {
       "id": "national_semantic_300:db18654231f3",
       "primary_id": "db18654231f3",
       "review_bucket": "candidate_to_review",
@@ -7973,6 +8018,51 @@
       "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
       "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E6%B0%91%E6%B3%95%E5%85%B8%E3%80%8B%E7%AC%AC9%E6%9D%A1%20%28fb010dc56a78%29",
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/CivilCommercial/Contracts/FixedPriceAdjustment.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:1f7c5b01b1bb",
+      "primary_id": "1f7c5b01b1bb",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "民法典",
+      "articles": [
+        10
+      ],
+      "citation_zh": "《民法典》第10条",
+      "department": "民法商法",
+      "department_en": "Civil & Commercial Law",
+      "topic_class": "obligation_or_ambiguity_gap",
+      "topic_label_zh": "权利义务、解释口径或救济空白",
+      "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
+      "priority": "high",
+      "title_zh": "《民法典》第10条存在经多解释内核（DisagreeOn）证成的不同法定读法分歧",
+      "summary_zh": "《民法典》第10条存在经多解释内核（DisagreeOn）证成的不同法定读法分歧。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "skeptic_reason_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/CivilCommercial/Family/SpousalEquityDisposition.lean",
+      "lean_files": [
+        "CnLaw/Semantics/CivilCommercial/Family/SpousalEquityDisposition.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.Family.SpousalEquityDisposition.referral_interpretations_disagree"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "1f7c5b01b1bb"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E6%B0%91%E6%B3%95%E5%85%B8%E3%80%8B%E7%AC%AC10%E6%9D%A1%20%281f7c5b01b1bb%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/CivilCommercial/Family/SpousalEquityDisposition.lean"
     },
     {
       "id": "national_semantic_300:9761e68739d0",
