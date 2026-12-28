@@ -26,7 +26,7 @@ open CnLaw CnLaw.LawSource
    Item-level evidence only. No determination of other relief, accounting,
    waiver, tax due, agricultural services or purchasing-side credits. -/
 
-@[legal_model] inductive Activity | planting | harvesting | raising | catching
+@[legal_model, legal_non_action] inductive Activity | planting | harvesting | raising | catching
   deriving DecidableEq, Repr
 
 /-- One externally classified provenance. Direct means the seller itself
@@ -36,7 +36,7 @@ open CnLaw CnLaw.LawSource
     For a cooperative verify legal establishment and registration of the seller,
     producer membership in that same cooperative and production of this lot.
     Leave mixed, disputed and other special arrangements unresolved. -/
-@[legal_model] inductive Origin
+@[legal_model, legal_non_action] inductive Origin
   | direct (activity : Activity) (ownOutput : Option Bool)
   | purchasedForResale
   | producedOrProcessedFromPurchasedProduce
@@ -53,7 +53,7 @@ open CnLaw CnLaw.LawSource
   primaryUnderAnnex : Option Bool
   origin : Origin
 
-@[legal_model] inductive Finding
+@[legal_model, legal_non_action] inductive Finding
   | directOutput (activity : Activity)
   | cooperativeOutput
   | outsidePrimaryProducts
@@ -200,5 +200,94 @@ example : assess (sale (.cooperative (some true) (some true) none)) = none := by
       ⟨art24Para2, .relatedProvision, "免税项目具体标准由国务院规定，实施条例与公告据此细化。"⟩,
       ⟨art38, .relatedProvision, "增值税法自2026年1月1日起施行，模型年份下限据此。"⟩])
     (externalFacts := ["销售者身份、产品初级农产品分类、生产活动与批次归属、合作社设立登记与成员关系、适用版本及证据关联。"])
+
+
+attribute [legal_auxiliary "混合、争议及其他特殊归属的待核状态，非原文明列值"] Origin.unresolved
+attribute [legal_auxiliary "非初级农产品的项目外结论分类，非原文明列值"] Finding.outsidePrimaryProducts
+
+/-! ## 枚举构造子映射（接力第二块）
+
+角色均为非动作：生产活动类别、来源归属与项目结论属条件/客体分类。
+带载荷构造子列明该条适用的实际参数值（直接从事且自产确认、合作社
+三要件确认），不从样本推断其他参数组合。 -/
+
+@[legal_model] def activities : LegalModel (List Activity) :=
+  LegalModel.literal
+    ⟨⟨.pending "caishui-2026-10" "财政部 税务总局关于增值税法施行后增值税优惠政策衔接事项的公告",
+        "2026-01-30", 2, "1.1"⟩,
+      "《中华人民共和国增值税法实施条例》（以下简称增值税法实施条例）第二十六条所称从事农业生产，是指直接从事植物的种植、收割和动物的饲养、捕捞；初级农产品，是指《财政部 税务总局关于增值税征税具体范围有关事项的公告》（财政部 税务总局公告2026年第9号）附件1《适用9%增值税税率货物范围注释》中的农产品。"⟩
+    "从事农业生产限于直接从事植物种植、收割和动物饲养、捕捞四类活动。"
+    "活动类别与批次归属由外部核定。"
+    [.planting, .harvesting, .raising, .catching]
+    (supporting := [⟨art24Item1, .relatedProvision, "第一项自产农产品的具体标准。"⟩])
+
+@[legal_model] def activitiesMapping : LegalModel.EnumerationMapping activities :=
+  activities.mapAtoms
+    [("植物的种植", .planting), ("收割", .harvesting),
+     ("动物的饲养", .raising), ("捕捞", .catching)]
+
+@[legal_model] def origins : LegalModel (List Origin) :=
+  LegalModel.literal
+    ⟨⟨.pending "caishui-2026-10" "财政部 税务总局关于增值税法施行后增值税优惠政策衔接事项的公告",
+        "2026-01-30", 2, "1.1"⟩,
+      "《中华人民共和国增值税法实施条例》（以下简称增值税法实施条例）第二十六条所称从事农业生产，是指直接从事植物的种植、收割和动物的饲养、捕捞；初级农产品，是指《财政部 税务总局关于增值税征税具体范围有关事项的公告》（财政部 税务总局公告2026年第9号）附件1《适用9%增值税税率货物范围注释》中的农产品。"⟩
+    "来源归属：销售者本人直接从事四类生产活动所得、外购转售、用外购农产品生产加工、合作社成员生产。"
+    "仅列明自产确认与合作社三要件确认的参数值；混合、争议归属保留待核，不推定。"
+    [.direct .planting (some true), .direct .harvesting (some true),
+     .direct .raising (some true), .direct .catching (some true),
+     .purchasedForResale, .producedOrProcessedFromPurchasedProduce,
+     .cooperative (some true) (some true) (some true)]
+    (supporting := [
+      ⟨⟨⟨.pending "caishui-2026-10" "财政部 税务总局关于增值税法施行后增值税优惠政策衔接事项的公告",
+          "2026-01-30", 2, "1.1"⟩,
+        "纳税人销售外购的初级农产品，以及用外购农产品生产、加工的初级农产品，不属于本项目免征增值税的范围，应当按照规定缴纳增值税。"⟩,
+        .companionNorm, "外购及用外购农产品生产加工的排除归属。"⟩,
+      ⟨⟨⟨.pending "caishui-2026-10" "财政部 税务总局关于增值税法施行后增值税优惠政策衔接事项的公告",
+          "2026-01-30", 2, "2.1.4"⟩,
+        "农民专业合作社销售本社成员生产的初级农产品，属于农业生产者销售的自产农产品。"⟩,
+        .companionNorm, "合作社成员生产归属，2026—2027年适用。"⟩,
+      ⟨art24Item1, .relatedProvision, "第一项自产农产品的具体标准。"⟩])
+
+@[legal_model] def originsMapping : LegalModel.EnumerationMapping origins :=
+  origins.mapAtoms
+    [("直接从事植物的种植", .direct .planting (some true)),
+     ("收割", .direct .harvesting (some true)),
+     ("动物的饲养", .direct .raising (some true)),
+     ("捕捞", .direct .catching (some true)),
+     ("销售外购的初级农产品", .purchasedForResale),
+     ("用外购农产品生产、加工的初级农产品", .producedOrProcessedFromPurchasedProduce),
+     ("农民专业合作社销售本社成员生产的初级农产品",
+      .cooperative (some true) (some true) (some true))]
+
+@[legal_model] def findings : LegalModel (List Finding) :=
+  LegalModel.literal
+    ⟨⟨.pending "caishui-2026-10" "财政部 税务总局关于增值税法施行后增值税优惠政策衔接事项的公告",
+        "2026-01-30", 2, "1.1"⟩,
+      "《中华人民共和国增值税法实施条例》（以下简称增值税法实施条例）第二十六条所称从事农业生产，是指直接从事植物的种植、收割和动物的饲养、捕捞；初级农产品，是指《财政部 税务总局关于增值税征税具体范围有关事项的公告》（财政部 税务总局公告2026年第9号）附件1《适用9%增值税税率货物范围注释》中的农产品。"⟩
+    "项目结论：四类直接生产自产、合作社成员生产、外购转售排除、用外购农产品生产加工排除。"
+    "仅该项项目结论；非初级农产品结论为范围外分类，不在本表。"
+    [.directOutput .planting, .directOutput .harvesting,
+     .directOutput .raising, .directOutput .catching,
+     .cooperativeOutput, .resaleExcluded, .purchasedInputExcluded]
+    (supporting := [
+      ⟨⟨⟨.pending "caishui-2026-10" "财政部 税务总局关于增值税法施行后增值税优惠政策衔接事项的公告",
+          "2026-01-30", 2, "1.1"⟩,
+        "纳税人销售外购的初级农产品，以及用外购农产品生产、加工的初级农产品，不属于本项目免征增值税的范围，应当按照规定缴纳增值税。"⟩,
+        .companionNorm, "外购及用外购农产品生产加工的排除结论。"⟩,
+      ⟨⟨⟨.pending "caishui-2026-10" "财政部 税务总局关于增值税法施行后增值税优惠政策衔接事项的公告",
+          "2026-01-30", 2, "2.1.4"⟩,
+        "农民专业合作社销售本社成员生产的初级农产品，属于农业生产者销售的自产农产品。"⟩,
+        .companionNorm, "合作社成员生产结论，2026—2027年适用。"⟩,
+      ⟨art24Item1, .relatedProvision, "第一项自产农产品的具体标准。"⟩])
+
+@[legal_model] def findingsMapping : LegalModel.EnumerationMapping findings :=
+  findings.mapAtoms
+    [("直接从事植物的种植", .directOutput .planting),
+     ("收割", .directOutput .harvesting),
+     ("动物的饲养", .directOutput .raising),
+     ("捕捞", .directOutput .catching),
+     ("农民专业合作社销售本社成员生产的初级农产品", .cooperativeOutput),
+     ("销售外购的初级农产品", .resaleExcluded),
+     ("用外购农产品生产、加工的初级农产品", .purchasedInputExcluded)]
 
 end CnLaw.Semantics.VatOwnAgriculturalProducts

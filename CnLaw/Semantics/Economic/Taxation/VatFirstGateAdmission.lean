@@ -24,25 +24,29 @@ open CnLaw CnLaw.LawSource
   quotation := "本法自2026年1月1日起施行。《中华人民共和国增值税暂行条例》同时废止。"
 
 /-- 纪念馆、博物馆、文化馆、文物保护单位管理机构、美术馆、展览馆、书画院、图书馆。 -/
-@[legal_model] inductive Institution
+@[legal_model, legal_non_action] inductive Institution
   | memorialHall | museum | culturalCenter | protectedRelicSiteAdministration
   | artMuseum | exhibitionHall | calligraphyAndPaintingAcademy | library
   deriving DecidableEq
 
 /-- Actual organizer, not merely a ticket agent, site owner or venue lessor. -/
-@[legal_model] inductive Organizer
+@[legal_model, legal_non_action] inductive Organizer
   | listed (institution : Institution)
   | religiousVenue
   | otherOrUnknown
   deriving DecidableEq
 
-@[legal_model] inductive Activity | cultural | religious | otherOrUnknown deriving DecidableEq
+@[legal_model, legal_non_action] inductive Activity
+  | cultural | religious
+  | otherOrUnknown
+  deriving DecidableEq
 
 /-- Entry through the first gate, not the first ticket sold or first paid
 activity. An unresolved bundle is not an isolated admission receipt. -/
-@[legal_model] inductive Charge
+@[legal_model, legal_non_action] inductive Charge
   | firstGate | internalSpecialExhibition | internalPerformance | internalTemporaryEvent
-  | ancillary | mixedOrUnknown
+  | ancillary
+  | mixedOrUnknown
   deriving DecidableEq
 
 /-- Verified common namespace. Event ID identifies the dated event.
@@ -69,7 +73,7 @@ Venue ID identifies the admitted site, not the point of sale. -/
   receiptAttributionConfirmed : Option Bool
   charge : Charge
 
-@[legal_model] inductive Ground | institutionCulture | venueCulture | venueReligion deriving DecidableEq
+@[legal_model, legal_non_action] inductive Ground | institutionCulture | venueCulture | venueReligion deriving DecidableEq
 
 @[legal_model] def classify : Organizer → Activity → Option Ground
   | .listed _, .cultural => some .institutionCulture
@@ -181,5 +185,84 @@ example : ground? {x with receiptAttributionConfirmed := none} = none := by deci
       ⟨art24Para2, .relatedProvision, "免税项目具体标准由国务院规定，实施条例据此细化。"⟩,
       ⟨art38, .relatedProvision, "增值税法自2026年1月1日起施行，模型年份下限据此。"⟩])
     (externalFacts := ["实际举办者身份、活动性质、举办场所、首道大门收费性质、票据与举办者及单笔收入的归属、过渡期事项处理状态。"])
+
+attribute [legal_auxiliary "非第九项明列举办者的范围外/待核状态，非原文明列值"] Organizer.otherOrUnknown
+attribute [legal_auxiliary "非文化/宗教活动的范围外/待核状态，非原文明列值"] Activity.otherOrUnknown
+attribute [legal_auxiliary "场馆内部其他收费的范围外状态，非公告明列类别"] Charge.ancillary
+attribute [legal_auxiliary "混合或待核收费状态，非原文明列值"] Charge.mixedOrUnknown
+
+/-! ## 枚举构造子映射（接力第二块）
+
+明列值逐项绑定原文词项；范围外/待核构造子已以 `legal_auxiliary` 分类，
+不作为原文明列值。角色均为非动作：机构、举办者、活动类别、收费类别与
+项目归属结论属主体/客体/条件分类，非职责或禁止行为。 -/
+
+@[legal_model] def institutions : LegalModel (List Institution) :=
+  LegalModel.literal art24Item9
+    "第九项明列八类举办文化活动的机构。"
+    "机构类别认定由外部核定；不在明列范围的举办者不由本表推定。"
+    [.memorialHall, .museum, .culturalCenter, .protectedRelicSiteAdministration,
+     .artMuseum, .exhibitionHall, .calligraphyAndPaintingAcademy, .library]
+
+@[legal_model] def institutionsMapping : LegalModel.EnumerationMapping institutions :=
+  institutions.mapAtoms
+    [("纪念馆", .memorialHall), ("博物馆", .museum), ("文化馆", .culturalCenter),
+     ("文物保护单位管理机构", .protectedRelicSiteAdministration),
+     ("美术馆", .artMuseum), ("展览馆", .exhibitionHall),
+     ("书画院", .calligraphyAndPaintingAcademy), ("图书馆", .library)]
+
+@[legal_model] def organizers : LegalModel (List Organizer) :=
+  LegalModel.literal art24Item9
+    "第九项举办者为明列八类机构或宗教场所。"
+    "实际举办者身份由外部核定；票务代理、场地所有者或出租方不因此成为举办者。"
+    [.listed .memorialHall, .listed .museum, .listed .culturalCenter,
+     .listed .protectedRelicSiteAdministration, .listed .artMuseum,
+     .listed .exhibitionHall, .listed .calligraphyAndPaintingAcademy,
+     .listed .library, .religiousVenue]
+
+@[legal_model] def organizersMapping : LegalModel.EnumerationMapping organizers :=
+  organizers.mapEntries
+    [("纪念馆", [.listed .memorialHall]), ("博物馆", [.listed .museum]),
+     ("文化馆", [.listed .culturalCenter]),
+     ("文物保护单位管理机构", [.listed .protectedRelicSiteAdministration]),
+     ("美术馆", [.listed .artMuseum]), ("展览馆", [.listed .exhibitionHall]),
+     ("书画院", [.listed .calligraphyAndPaintingAcademy]),
+     ("图书馆", [.listed .library]), ("宗教场所", [.religiousVenue])]
+
+@[legal_model] def activities : LegalModel (List Activity) :=
+  LegalModel.literal art24Item9
+    "第九项活动类别为文化活动与宗教活动。"
+    "活动性质由外部核定；其他或待核活动不由本表推定。"
+    [.cultural, .religious]
+
+@[legal_model] def activitiesMapping : LegalModel.EnumerationMapping activities :=
+  activities.mapAtoms [("文化活动", .cultural), ("宗教活动", .religious)]
+
+@[legal_model] def charges : LegalModel (List Charge) :=
+  LegalModel.literal
+    ⟨⟨.pending "caishui-2026-25" "财政部 税务总局关于明确非应税交易等增值税有关事项的公告",
+        "2026-08-27", 5, "1"⟩,
+      "免征增值税政策中的第一道门票收入，是指观众进入首道大门收取的门票收入，不包括在场馆内部特定区域举办特别展览、专场演出、临时活动等收取的门票收入。"⟩
+    "门票收入限于第一道门票收入，场馆内部特别展览、专场演出、临时活动收费不在其内。"
+    "收费性质由外部核定；内部其他收费与混合收费不由本表推定。"
+    [.firstGate, .internalSpecialExhibition, .internalPerformance, .internalTemporaryEvent]
+    (supporting := [⟨art24Item9, .relatedProvision, "第九项门票收入的具体标准。"⟩])
+
+@[legal_model] def chargesMapping : LegalModel.EnumerationMapping charges :=
+  charges.mapAtoms
+    [("第一道门票收入", .firstGate), ("特别展览", .internalSpecialExhibition),
+     ("专场演出", .internalPerformance), ("临时活动", .internalTemporaryEvent)]
+
+@[legal_model] def grounds : LegalModel (List Ground) :=
+  LegalModel.literal art24Item9
+    "第九项三类项目归属：明列机构文化活动、宗教场所文化活动、宗教场所宗教活动。"
+    "仅项目归属结论；不判断单独核算、放弃优惠或最终免税。"
+    [.institutionCulture, .venueCulture, .venueReligion]
+
+@[legal_model] def groundsMapping : LegalModel.EnumerationMapping grounds :=
+  grounds.mapAtoms
+    [("举办文化活动的门票收入", .institutionCulture),
+     ("宗教场所举办文化", .venueCulture),
+     ("宗教活动的门票收入", .venueReligion)]
 
 end CnLaw.Semantics.VatFirstGateAdmission

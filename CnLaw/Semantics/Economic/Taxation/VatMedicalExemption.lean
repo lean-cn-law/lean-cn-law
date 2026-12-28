@@ -47,7 +47,7 @@ open CnLaw CnLaw.LawSource
     the applicable place, time, item, unit and pricing basis led by a prefecture-
     level or higher healthcare security department, including government-guided
     or duly negotiated prices where applicable. No guessed benchmark. -/
-@[legal_model] inductive Price where
+@[legal_auxiliary "价格证据状态（已核定收费与参照价/待核），非有限法条枚举"] inductive Price where
   | verified (chargedFen referenceFen : Nat)
   | unresolved
   deriving DecidableEq, Repr
@@ -56,11 +56,11 @@ open CnLaw CnLaw.LawSource
   | .verified charged limit => if charged ≤ limit then .yes else .no
   | .unresolved => .unknown
 
-@[legal_model] inductive PublicService where
+@[legal_model, legal_non_action] inductive PublicService where
   | epidemicPrevention | healthQuarantine
   deriving DecidableEq, Repr
 
-@[legal_model] inductive Supply where
+@[legal_model, legal_non_action] inductive Supply where
   /-- Direct service to a care recipient; listing is in the national medical
       service price item specification, not merely a local billing list. -/
   | patient (toCareRecipient nationallyListed : Fact) (price : Price)
@@ -70,7 +70,7 @@ open CnLaw CnLaw.LawSource
   | outsideOrUnclassified
   deriving DecidableEq, Repr
 
-@[legal_model] inductive Result where
+@[legal_auxiliary "第二项项目判定输出分类，非有限法条枚举"] inductive Result where
   | matchesItem | outsideItem | unresolved | outOfScope
   deriving DecidableEq, Repr
 
@@ -252,5 +252,50 @@ example : assess ⟨.yes,.yes,.no⟩ 2026 clinic visit = .outOfScope := by decid
   LegalModel.withExpected assessModel Provider.qualified
     "医疗机构须同时依法设立、具机构执业资格、属医疗机构类别且不在营利性美容医疗机构排除范围，四项缺一不可，待核不作已满足处理。"
     "仅机构资格合取；不判断具体服务、价格或最终免税。"
+
+
+attribute [legal_auxiliary "公告第二条第二项第21点委托医疗另行处理，非本模型明列供应"] Supply.interInstitutionCommission
+attribute [legal_auxiliary "项目外或分类不明供应的范围外状态，非原文明列值"] Supply.outsideOrUnclassified
+
+/-! ## 枚举构造子映射（接力第二块）
+
+角色均为非动作：公共卫生服务类别与供应类别属客体/条件分类。
+`Price` 与 `Result` 为证据状态与输出分类，已以 `legal_auxiliary` 分类。
+带载荷的就医者供应列明要件确认的参数模式，金额仅为已核定模式的
+列明值，不推定其他金额组合。 -/
+
+@[legal_model] def publicServices : LegalModel (List PublicService) :=
+  LegalModel.literal
+    ⟨⟨.pending "caishui-2026-10" "财政部 税务总局关于增值税法施行后增值税优惠政策衔接事项的公告",
+        "2026-01-30", 2, "1.3"⟩,
+      "增值税法第二十四条第一款第二项所称医疗服务，是指医疗机构按照不高于地市级以上医疗保障部门牵头制定的医疗服务价格（包括政府指导价和按照规定由供需双方协商确定的价格等），为就医者提供《全国医疗服务价格项目规范》所列的各项服务，以及医疗机构向社会提供卫生防疫、卫生检疫的服务。"⟩
+    "向社会提供的公共卫生服务为卫生防疫与卫生检疫两类。"
+    "服务类别与向社会提供由外部核定。"
+    [.epidemicPrevention, .healthQuarantine]
+    (supporting := [⟨art24Item2, .relatedProvision, "第二项医疗服务的具体标准。"⟩])
+
+@[legal_model] def publicServicesMapping :
+    LegalModel.EnumerationMapping publicServices :=
+  publicServices.mapAtoms
+    [("卫生防疫", .epidemicPrevention), ("卫生检疫", .healthQuarantine)]
+
+@[legal_model] def supplies : LegalModel (List Supply) :=
+  LegalModel.literal
+    ⟨⟨.pending "caishui-2026-10" "财政部 税务总局关于增值税法施行后增值税优惠政策衔接事项的公告",
+        "2026-01-30", 2, "1.3"⟩,
+      "增值税法第二十四条第一款第二项所称医疗服务，是指医疗机构按照不高于地市级以上医疗保障部门牵头制定的医疗服务价格（包括政府指导价和按照规定由供需双方协商确定的价格等），为就医者提供《全国医疗服务价格项目规范》所列的各项服务，以及医疗机构向社会提供卫生防疫、卫生检疫的服务。"⟩
+    "医疗服务供应：为就医者提供项目规范所列服务，或向社会提供卫生防疫、卫生检疫服务。"
+    "仅列明要件确认的参数模式；委托医疗与分类不明供应不在本表，不推定。"
+    [.patient .yes .yes (.verified 0 0),
+     .publicHealth .epidemicPrevention .yes,
+     .publicHealth .healthQuarantine .yes]
+    (supporting := [⟨art24Item2, .relatedProvision, "第二项医疗服务的具体标准。"⟩])
+
+@[legal_model] def suppliesMapping : LegalModel.EnumerationMapping supplies :=
+  supplies.mapAtoms
+    [("为就医者提供《全国医疗服务价格项目规范》所列的各项服务",
+      .patient .yes .yes (.verified 0 0)),
+     ("卫生防疫", .publicHealth .epidemicPrevention .yes),
+     ("卫生检疫", .publicHealth .healthQuarantine .yes)]
 
 end CnLaw.Semantics.VatMedicalExemption

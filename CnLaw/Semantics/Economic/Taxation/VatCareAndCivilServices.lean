@@ -31,17 +31,17 @@ open CnLaw CnLaw.LawSource
   | yes | no | unknown
   deriving DecidableEq, Repr
 
-@[legal_model] inductive Outcome
+@[legal_auxiliary "第七项项目判定输出分类，非有限法条枚举"] inductive Outcome
   | withinItem | outsideItem | unresolved | outOfScope
   deriving DecidableEq, Repr
 
-@[legal_model] inductive Provider
+@[legal_model, legal_non_action] inductive Provider
   | nursery | kindergarten
   deriving DecidableEq, Repr
 
 /-- For a private institution use the applicable actual tariff under the
 specified government regime, not an inferred ceiling from a public tariff. -/
-@[legal_model] inductive Tariff
+@[legal_model, legal_non_action] inductive Tariff
   | publicLocalApproval (verified : Fact)
   | privateGovernmentGuidance (actualStandardVerified : Fact)
   | privateGovernmentReferenceRange (actualStandardVerified : Fact)
@@ -53,7 +53,7 @@ specified government regime, not an inferred ceiling from a public tariff. -/
   | .privateGovernmentReferenceRange v => v
   | .unknown => .unknown
 
-@[legal_model] inductive ChildFee
+@[legal_model, legal_non_action] inductive ChildFee
   | care | careAndEducation
   | specialClass | admissionLinkedSponsorship | otherConfirmedOutside | unknown
   deriving DecidableEq, Repr
@@ -78,12 +78,12 @@ specified government regime, not an inferred ceiling from a public tariff. -/
 
 /-- Named cases only. Transport includes carrying and disinfection in scope,
 and storage includes refrigeration. Do not infer coverage from a cemetery label. -/
-@[legal_model] inductive FuneralService
+@[legal_model, legal_non_action] inductive FuneralService
   | bodyTransport | bodyCosmetics | embalming | bodyStorage | cremation
   | ashesDeposit | mourningFacilityEquipmentRental | graveRentalAndManagement
   deriving DecidableEq, Repr
 
-@[legal_model] inductive Supply
+@[legal_model, legal_non_action] inductive Supply
   | child (detail : ChildCase)
   | elder (lawfullyEstablished centralizedLodgingForElderly nursingForElderly actualCare : Fact)
   | disability (lawfullyEstablished specializedForDisabled actualCare : Fact)
@@ -239,5 +239,132 @@ example : assess 2026 .yes .outsideModel = .outOfScope := by decide
       ⟨art24Para2, .relatedProvision, "免税项目具体标准由国务院规定，实施条例与公告据此细化。"⟩,
       ⟨art38, .relatedProvision, "增值税法自2026年1月1日起施行，模型年份下限据此。"⟩])
     (externalFacts := ["机构设立与资格、实际育养或婚姻介绍服务、收费项目与适用标准、殡葬收费核定方式、适用版本及证据关联。"])
+
+
+attribute [legal_auxiliary "收费标准待核状态，非原文明列值"] Tariff.unknown
+attribute [legal_auxiliary "收费项目待核状态，非原文明列值"] ChildFee.unknown
+attribute [legal_auxiliary "仅婚庆服务非婚姻介绍的范围外状态，非原文明列值"] Supply.weddingOnly
+attribute [legal_auxiliary "墓穴销售本身不在本模型分类的范围外状态，非原文明列值"] Supply.graveSaleOnly
+attribute [legal_auxiliary "模型外供应状态，非原文明列值"] Supply.outsideModel
+
+/-! ## 枚举构造子映射（接力第二块）
+
+角色均为非动作：机构、收费标准方式、收费项目、殡葬服务与供应类别
+属主体/客体/条件分类；`Outcome` 为输出分类，已以 `legal_auxiliary`
+分类。带载荷构造子列明要件确认的参数值，不推定其他组合。 -/
+
+@[legal_model] def providers : LegalModel (List Provider) :=
+  LegalModel.literal art24Item7
+    "第七项托育机构为托儿所、幼儿园。"
+    "机构设立与资格由外部核定。"
+    [.nursery, .kindergarten]
+
+@[legal_model] def providersMapping : LegalModel.EnumerationMapping providers :=
+  providers.mapAtoms [("托儿所", .nursery), ("幼儿园", .kindergarten)]
+
+@[legal_model] def tariffs : LegalModel (List Tariff) :=
+  LegalModel.literal
+    ⟨⟨.pending "caishui-2026-10" "财政部 税务总局关于增值税法施行后增值税优惠政策衔接事项的公告",
+        "2026-01-30", 2, "1.5"⟩,
+      "增值税法实施条例第二十九条所称有关收费标准，是指公办托儿所、幼儿园经当地有关部门批准的收费标准，以及民办托儿所、幼儿园实行政府指导价管理或政府设置参考区间的实际收费标准。"⟩
+    "有关收费标准分公办经批准、民办政府指导价管理、民办政府设置参考区间三类。"
+    "仅列明实际标准已核定的参数值；标准待核不在本表。"
+    [.publicLocalApproval .yes, .privateGovernmentGuidance .yes,
+     .privateGovernmentReferenceRange .yes]
+    (supporting := [⟨art24Item7, .relatedProvision, "第七项育养服务的具体标准。"⟩])
+
+@[legal_model] def tariffsMapping : LegalModel.EnumerationMapping tariffs :=
+  tariffs.mapAtoms
+    [("公办托儿所、幼儿园经当地有关部门批准的收费标准", .publicLocalApproval .yes),
+     ("民办托儿所、幼儿园实行政府指导价管理", .privateGovernmentGuidance .yes),
+     ("政府设置参考区间", .privateGovernmentReferenceRange .yes)]
+
+@[legal_model] def childFees : LegalModel (List ChildFee) :=
+  LegalModel.literal
+    ⟨⟨.pending "caishui-2026-10" "财政部 税务总局关于增值税法施行后增值税优惠政策衔接事项的公告",
+        "2026-01-30", 2, "1.5"⟩,
+      "保育费、保育教育费超过规定收费标准的，以及以开办实验班、特色班和兴趣班等名义收取的费用，与入托、入园挂钩的赞助费、支教费等超过规定范围的各种费用，不属于免征增值税的范围。"⟩
+    "托育免税收入限于保育费、保育教育费；实验班等名义费用与挂钩赞助费等不在范围。"
+    "收费项目认定由外部核定；待核项目不在本表。"
+    [.care, .careAndEducation, .specialClass,
+     .admissionLinkedSponsorship, .otherConfirmedOutside]
+    (supporting := [
+      ⟨⟨⟨.pending "vat-regulation-826" "中华人民共和国增值税法实施条例", "2026-01-01", 29, "1"⟩,
+        "增值税法第二十四条第一款第七项所称托儿所、幼儿园，是指依据有关规定设立的取得托育或者学前教育资格的机构，其免征增值税的收入是指有关收费标准规定以内的保育费、保育教育费；养老机构，是指依据有关规定设立的为老年人提供集中住宿和照料护理服务的各类养老机构；残疾人服务机构，是指依据有关规定设立的专门为残疾人提供相关服务的机构。"⟩,
+        .companionNorm, "托育免税收入限于收费标准以内的保育费、保育教育费。"⟩,
+      ⟨art24Item7, .relatedProvision, "第七项育养服务的具体标准。"⟩])
+
+@[legal_model] def childFeesMapping : LegalModel.EnumerationMapping childFees :=
+  childFees.mapAtoms
+    [("保育费", .care), ("保育教育费", .careAndEducation),
+     ("以开办实验班、特色班和兴趣班等名义收取的费用", .specialClass),
+     ("与入托、入园挂钩的赞助费", .admissionLinkedSponsorship),
+     ("超过规定范围的各种费用", .otherConfirmedOutside)]
+
+@[legal_model] def funeralServices : LegalModel (List FuneralService) :=
+  LegalModel.literal
+    ⟨⟨.pending "caishui-2026-10" "财政部 税务总局关于增值税法施行后增值税优惠政策衔接事项的公告",
+        "2026-01-30", 2, "1.6"⟩,
+      "增值税法第二十四条第一款第七项所称的殡葬服务，是指收费标准由各地价格主管部门会同有关部门核定，或者实行政府指导价管理的遗体接运（含抬尸、消毒）、遗体整容、遗体防腐、遗体存放（含冷藏）、遗体火化、骨灰寄存、吊唁设施设备租赁、墓穴租赁及管理等服务。"⟩
+    "殡葬服务明列八类：遗体接运、整容、防腐、存放、火化、骨灰寄存、吊唁设施设备租赁、墓穴租赁及管理。"
+    "服务类别认定由外部核定；不从墓园标签推定。"
+    [.bodyTransport, .bodyCosmetics, .embalming, .bodyStorage, .cremation,
+     .ashesDeposit, .mourningFacilityEquipmentRental, .graveRentalAndManagement]
+    (supporting := [⟨art24Item7, .relatedProvision, "第七项殡葬服务的具体标准。"⟩])
+
+@[legal_model] def funeralServicesMapping :
+    LegalModel.EnumerationMapping funeralServices :=
+  funeralServices.mapAtoms
+    [("遗体接运（含抬尸、消毒）", .bodyTransport), ("遗体整容", .bodyCosmetics),
+     ("遗体防腐", .embalming), ("遗体存放（含冷藏）", .bodyStorage),
+     ("遗体火化", .cremation), ("骨灰寄存", .ashesDeposit),
+     ("吊唁设施设备租赁", .mourningFacilityEquipmentRental),
+     ("墓穴租赁及管理", .graveRentalAndManagement)]
+
+@[legal_model] def supplies : LegalModel (List Supply) :=
+  LegalModel.literal art24Item7
+    "第七项供应：托育、养老、残疾人育养服务与婚姻介绍服务。"
+    "仅列明要件确认的参数值；仅婚庆、墓穴销售与模型外供应不在本表，不推定。"
+    [.child ⟨.nursery, .yes, .yes, .yes, .care, .publicLocalApproval .yes, .yes⟩,
+     .elder .yes .yes .yes .yes,
+     .disability .yes .yes .yes,
+     .marriageIntroduction .yes]
+
+@[legal_model] def suppliesMapping : LegalModel.EnumerationMapping supplies :=
+  supplies.mapAtoms
+    [("托儿所、幼儿园",
+      .child ⟨.nursery, .yes, .yes, .yes, .care, .publicLocalApproval .yes, .yes⟩),
+     ("养老机构", .elder .yes .yes .yes .yes),
+     ("残疾人服务机构", .disability .yes .yes .yes),
+     ("婚姻介绍服务", .marriageIntroduction .yes)]
+
+@[legal_model] def funeralSupplies : LegalModel (List Supply) :=
+  LegalModel.literal
+    ⟨⟨.pending "caishui-2026-10" "财政部 税务总局关于增值税法施行后增值税优惠政策衔接事项的公告",
+        "2026-01-30", 2, "1.6"⟩,
+      "增值税法第二十四条第一款第七项所称的殡葬服务，是指收费标准由各地价格主管部门会同有关部门核定，或者实行政府指导价管理的遗体接运（含抬尸、消毒）、遗体整容、遗体防腐、遗体存放（含冷藏）、遗体火化、骨灰寄存、吊唁设施设备租赁、墓穴租赁及管理等服务。"⟩
+    "殡葬供应为收费核定或政府指导价管理的明列八类服务。"
+    "仅列明收费核定确认的参数值；政府指导价分支由模型择一条件另行核定。"
+    [.funeral .bodyTransport .yes .unknown,
+     .funeral .bodyCosmetics .yes .unknown,
+     .funeral .embalming .yes .unknown,
+     .funeral .bodyStorage .yes .unknown,
+     .funeral .cremation .yes .unknown,
+     .funeral .ashesDeposit .yes .unknown,
+     .funeral .mourningFacilityEquipmentRental .yes .unknown,
+     .funeral .graveRentalAndManagement .yes .unknown]
+    (supporting := [⟨art24Item7, .relatedProvision, "第七项殡葬服务的具体标准。"⟩])
+
+@[legal_model] def funeralSuppliesMapping :
+    LegalModel.EnumerationMapping funeralSupplies :=
+  funeralSupplies.mapAtoms
+    [("遗体接运（含抬尸、消毒）", .funeral .bodyTransport .yes .unknown),
+     ("遗体整容", .funeral .bodyCosmetics .yes .unknown),
+     ("遗体防腐", .funeral .embalming .yes .unknown),
+     ("遗体存放（含冷藏）", .funeral .bodyStorage .yes .unknown),
+     ("遗体火化", .funeral .cremation .yes .unknown),
+     ("骨灰寄存", .funeral .ashesDeposit .yes .unknown),
+     ("吊唁设施设备租赁", .funeral .mourningFacilityEquipmentRental .yes .unknown),
+     ("墓穴租赁及管理", .funeral .graveRentalAndManagement .yes .unknown)]
 
 end CnLaw.Semantics.VatCareAndCivilServices
