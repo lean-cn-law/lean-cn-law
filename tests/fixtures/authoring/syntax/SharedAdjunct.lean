@@ -111,7 +111,7 @@ open CnLaw CnLaw.Organization
 
 private def subject := ((ClauseTree.writtenToken .NOUN "A").withDependency .nsubj).withConditionInput `eligible
 private def predicateNode :=
-  (verb [ClauseTree.writtenToken .VERB "acts"]).withConditionSubject `eligible
+  (verb [ClauseTree.writtenToken .VERB "acts"]).withConditionSubject (.operand `eligible)
     |>.withModelNames [`rule]
 private def wholeClause := ClauseTree.nativeClause .projection
   [(ClauseTree.nativeClause .projection [subject, predicateNode]).withDependency .ccomp]
@@ -134,7 +134,7 @@ private def field : ClauseField FixtureRule FixtureRule := ⟨`rule, id⟩
   splitClause.components.map (·.text) == wholeClause.components.map (·.text) &&
   (query wholeClause).toOption.any (fun answer =>
     answer.status == .established && answer.candidate.expected == .duty &&
-    answer.subject == some (⟨[0,0]⟩, `eligible) &&
+    answer.subject == some (⟨[0,0]⟩, .operand `eligible) &&
     (answer.conditions? model wholeClause).isSome &&
     (answer.conditions? model splitClause).isNone) &&
   (match query splitClause with | .error .invalidScope => true | _ => false)
@@ -307,7 +307,7 @@ private def clausalSubjectModel :=
       (evidence := evidence) (agreement := none)
   [FactStatus.established, .negated, .undetermined].all (fun status =>
     (read selectedSubject status).toOption.any fun answer =>
-      answer.subject == some (⟨[0]⟩, `eligible) &&
+      answer.subject == some (⟨[0]⟩, .operand `eligible) &&
       answer.status == status &&
       (answer.conditions? clausalSubjectModel selectedSubject).isSome) &&
   [subjectClause .ccomp true, subjectClause .csubj false].all (fun alternate =>

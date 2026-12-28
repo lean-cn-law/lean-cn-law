@@ -2,6 +2,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSoverei
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«072-ProposalRights»
 
 /-!
 # 全国人大常委会组成与组成人员
@@ -22,23 +23,24 @@ formalized_article article65
   where
   | S offices source 65 "1"
     -- AI 层级原文：句子｜全国人民代表大会常务委员会由下列人员组成：委员长，副委员长若干人，秘书长，委员若干人。
-    | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committee =>
+    | PROPN "全国人民代表大会常务委员会" .nsubj => use_term standing.npcscTerm as committee =>
         { explanation := "第五十七条所指全国人大常务委员会。" }
     | VERB  -- AI 层级原文：动词短语｜由下列人员组成：委员长，副委员长若干人，秘书长，委员若干人
-      model seats : (CnLaw.Objects.ObjectRef × List (ObjectId × Option Nat)) :=
-        (offices.committee,
-          [(offices.chair, some 1), offices.viceSeats,
-           (offices.secretary, some 1), offices.memberSeats])
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由下列人员
-        | ADP "由", { explanation := "引出组成来源。", value := .term offices.compose }
-        | NOUN  -- AI 层级原文：名词短语｜下列人员
-          | DET "下列", { explanation := "指向冒号后的完整明列。", value := .term offices.seats }
-          | NOUN "人员", { explanation := "组成限于明列的席位；具体任职另证。", value := .term offices.seats }
+      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜由下列人员
+        | ADP "由", { explanation := "引出组成来源。" }
+        | NOUN .obl  -- AI 层级原文：名词短语｜下列人员
+          , { description := "冒号后的职务说明此处人员。", syntaxRef := some `committeePersonnel
+              confirmedApposition := some { supplement := `committeeMembers, reading := .specifies } }
+          | DET "下列" .det, { explanation := "指向冒号后的完整明列。" }
+          | NOUN "人员" =>
+              model persons := CnLaw.Objects.RelationClaims.Category.personRef =>
+                { explanation := "人员是类别而非已任职的个人；冒号后给出具体职务。" }
       | VERB "组成" =>
           model compose : ObjectId := ⟨"cn.constitution.art65.compose"⟩ =>
             { explanation := "统领冒号后的四类职务；不是四次独立任命。" }
       | PUNCT "："
-      | NOUN  -- AI 层级原文：名词短语｜委员长，副委员长若干人，秘书长，委员若干人
+      | NOUN .appos  -- AI 层级原文：名词短语｜委员长，副委员长若干人，秘书长，委员若干人
+        , { description := "冒号后是前面人员的职务列举。", syntaxRef := some `committeeMembers }
         | NOUN "委员长" export_term chairTerm =>
             model chair : ObjectId := ⟨"cn.constitution.art65.chair"⟩ =>
               { explanation := "全国人大常委会委员长这一职务；单数席位不证明已有人任职。" }
@@ -47,10 +49,13 @@ formalized_article article65
           | NOUN "副委员长" export_term viceChairTerm =>
               model viceChair : ObjectId := ⟨"cn.constitution.art65.viceChair"⟩ =>
                 { explanation := "全国人大常委会副委员长这一职务。" }
-          | NUM "若干" => model viceCount : Option Nat := none => { explanation := "本处未定名额，不是零席。" }
-          | NOUN "人", { explanation := "以人员计副委员长席位。", value := .term offices.viceSeats }
-          , { formalization := fun node =>
-              model viceSeats := (offices.viceChair, offices.viceCount) => node }
+          | NOUN .nummod
+            | NUM "若干" .nummod =>
+                model viceCount : CnLaw.Semantics.ComparisonConditions.IndefiniteCardinality := .unspecified =>
+                  { explanation := "本处未定名额，不是零席。" }
+            | NOUN "人" =>
+                model viceUnit : CnLaw.Semantics.ComparisonConditions.Unit := .count =>
+                  { explanation := "以人员计副委员长席位。" }
         | PUNCT "，"
         | NOUN "秘书长" .conj export_term secretaryTerm =>
             model secretary : ObjectId := ⟨"cn.constitution.art65.secretaryGeneral"⟩ =>
@@ -60,10 +65,13 @@ formalized_article article65
           | NOUN "委员" export_term ordinaryMemberTerm =>
               model ordinaryMember : ObjectId := ⟨"cn.constitution.art65.ordinaryMember"⟩ =>
                 { explanation := "此处明列的一类职务，不泛指常委会全部组成人员。" }
-          | NUM "若干" => model ordinaryCount : Option Nat := none => { explanation := "本处未定名额，不是零席。" }
-          | NOUN "人", { explanation := "以人员计委员席位。", value := .term offices.memberSeats }
-          , { formalization := fun node =>
-              model memberSeats := (offices.ordinaryMember, offices.ordinaryCount) => node }
+          | NOUN .nummod
+            | NUM "若干" .nummod =>
+                model ordinaryCount : CnLaw.Semantics.ComparisonConditions.IndefiniteCardinality := .unspecified =>
+                  { explanation := "本处未定名额，不是零席。" }
+            | NOUN "人" =>
+                model ordinaryUnit : CnLaw.Semantics.ComparisonConditions.Unit := .count =>
+                  { explanation := "以人员计委员席位。" }
     | PUNCT "。"
   | S representation source 65 "2"
     -- AI 层级原文：句子｜全国人民代表大会常务委员会组成人员中，应当有适当名额的少数民族代表。
@@ -102,7 +110,7 @@ formalized_article article65
     | PUNCT "。"
   | S personnel source 65 "3"
     -- AI 层级原文：句子｜全国人民代表大会选举并有权罢免全国人民代表大会常务委员会的组成人员。
-    | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
+    | PROPN "全国人民代表大会" .nsubj => use_term powerOrgans.npcTerm as congress =>
         { explanation := "全国人大行使选举与罢免权，不是常委会自行任免。" }
     | VERB  -- AI 层级原文：动词短语｜选举并有权罢免全国人民代表大会常务委员会的组成人员
       | VERB  -- AI 层级原文：动词短语｜选举并有权罢免
@@ -110,27 +118,20 @@ formalized_article article65
             model elect : ObjectId := ⟨"cn.constitution.art65.electCommitteeMember"⟩ =>
               { explanation := "选举本条对象；不是第五十九条的代表选举。" }
         | CCONJ "并",
-          { explanation := "两项行为共享后面的同一人员对象；有权只引出罢免。", value := .term personnel.remove }
+          { explanation := "两项行为共享后面的同一人员对象；有权只引出罢免。" }
         | VERB .conj  -- AI 层级原文：动词短语｜有权罢免
-          | AUX "有权" => model authorityKind : NKind := .power => { explanation := "明文罢免权限，不证明已罢免。" }
+          | AUX "有权" .aux => model authorityKind : NKind := .power => { explanation := "明文罢免权限，不证明已罢免。" }
           | VERB "罢免" =>
               model remove : ObjectId := ⟨"cn.constitution.art65.removeCommitteeMember"⟩ =>
                 { explanation := "准确指向常委会组成人员，不能借用对其他职务的罢免权。" }
-      | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会常务委员会的组成人员
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜全国人民代表大会常务委员会的
+      | NOUN .obj  -- AI 层级原文：名词短语｜全国人民代表大会常务委员会的组成人员
+        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜全国人民代表大会常务委员会的
           | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committee =>
               { explanation := "共同宾语所属机关。" }
           | PART "的"
-        | NOUN "组成人员",
-          { explanation := "选举和罢免共用本常委会组成人员这一对象。", value := .term personnel.authority }
-      , { formalization := fun node =>
-          model authority : (CnLaw.Objects.ObjectRef × ObjectId × NKind × ObjectId × CnLaw.Objects.ObjectRef) :=
-            (personnel.congress, personnel.elect, personnel.authorityKind, personnel.remove, personnel.committee) =>
-          model actsAt :=
-            (fun (event person : ObjectId)
-                (observed : ObjectId → ObjectId → CnLaw.Objects.ObjectRef → ObjectId → CnLaw.Objects.ObjectRef → FactStatus) =>
-              let (actor, elect, kind, remove, target) := authority
-              (kind, observed event person actor elect target, observed event person actor remove target)) => node }
+        | NOUN "组成人员" =>
+            use_term CnLaw.Semantics.Constitution.ProposalRights.proposal.committeeMemberTerm as members =>
+              { explanation := "选举和罢免共用本常委会组成人员这一对象。" }
     | PUNCT "。"
   -- 2018 年只在职务所属机关的并列结构内增补「监察机关、」。
   | S incompatibility source 65 "4"
@@ -199,6 +200,8 @@ end CnLaw.Semantics.Constitution.StandingCommitteeComposition
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«065-StandingCommitteeComposition»
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists
+import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
+import CnLaw.Kernel.Syntax.Query.SourceQueries.Measures
 import CnLawNational.N.Constitution.S001.Part002
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
@@ -216,7 +219,7 @@ private def rows65 := article65.reviewProjection.get.sentences
   let q := row.tree.subtrees.map fun n => n.children.map (String.join ∘ Tree.tokens)
   if p.paragraph == "1" then
     q.contains ["委员长","，","副委员长若干人","，","秘书长","，","委员若干人"] &&
-    q.contains ["副委员长","若干","人"] && q.contains ["委员","若干","人"]
+    q.contains ["副委员长","若干人"] && q.contains ["委员","若干人"] && q.contains ["若干","人"]
   else if p.paragraph == "2" then
     q.contains ["适当名额的","少数民族代表"] && q.contains ["少数民族","代表"]
   else if p.paragraph == "3" then
@@ -260,17 +263,81 @@ private def agreesAtPrintedPositions65 (old : List Item) : Bool :=
 #guard !agreesAtPrintedPositions65 (originalPrinting65.drop 1)
 #guard !agreesAtPrintedPositions65 originalPrinting65.reverse
 
-#guard offices.model.expected.seats ==
-  (.object npcscOrgId,
-    [(⟨"cn.constitution.art65.chair"⟩,some 1),
-     (⟨"cn.constitution.art65.viceChair"⟩,none),
-     (⟨"cn.constitution.art65.secretaryGeneral"⟩,some 1),
-     (⟨"cn.constitution.art65.ordinaryMember"⟩,none)])
+private def selected65? (edition : Edition) (key : Lean.Name) : Option NativeSentenceSource := do
+  let [source] := (article65.nativeSourcesAt edition).filter
+    (fun source => (source.tree.fieldOccurrence? key).isSome) | none
+  if source.hasSelectedProvision && source.tree.matchesReading source.reading then some source else none
+
+private def officeGeometry65? (edition : Edition) : Option (List SourceNominalMember) := do
+  let some source := selected65? edition ``offices.compose | none
+  let frame ← source.nativeFrameFor? ``offices.compose
+  guard (frame.predicate == some offices.compose && (frame.argumentAt? .obj).isNone)
+  let [committee] ← frame.memberBindingsAt? .nsubj | none
+  guard (committee.reference? == some (.object npcscOrgId))
+  let argument ← frame.argumentAt? .obl
+  let [personnel] := argument.nominalStructure | none
+  let head ← personnel.headBinding
+  guard (head.reference? == some offices.persons)
+  let members := personnel.attachments.filterMap fun edge => do
+    guard (edge.role == .appos && edge.governedSource == head.source && edge.appositionScope.isSome)
+    let some (.bound binding) := edge.facet | none
+    binding.value
+  guard (members == [offices.chair,offices.viceChair,offices.secretary,offices.ordinaryMember])
+  -- The named nominal list is read from its actual source occurrence rather
+  -- than an independent stored list. The apposition above proves its relation.
+  -- The appositive group is the only actual source child with the marked endpoint.
+  let [(path,_,_)] := (sourceOccurrences source.tree).filter (fun (_,_,label) =>
+    label.cat.note.any (fun note => note.syntaxRef == some `committeeMembers)) | none
+  source.tree.locatedNominalMembers? path
+
+private def exactUnstated65 (member : SourceNominalMember) : Bool :=
+  member.exactMeasures? == some [] && member.indefiniteMeasures? == some []
+
+private def indefinite65 (member : SourceNominalMember) : Bool :=
+  (member.indefiniteMeasures?).any fun measures =>
+    match measures with
+    | [measure] => measure.amount.value == .unspecified && measure.unit.value == .count &&
+        measure.amount.source != measure.unit.source && member.exactMeasures?.isNone
+    | _ => false
+
+#guard editions65.all fun edition => (officeGeometry65? edition).any fun members =>
+  match members with
+  | [chair,vice,secretary,ordinary] =>
+    (members.map (fun m => m.headBinding.bind (·.value))) ==
+      [some offices.chair,some offices.viceChair,some offices.secretary,some offices.ordinaryMember] &&
+    exactUnstated65 chair && exactUnstated65 secretary && indefinite65 vice && indefinite65 ordinary
+  | _ => false
+-- No number is written for chair or secretary. The old implicit some 1
+-- was an interpretation, not a stated quantity; neither an exact one nor
+-- a zero may be fabricated by the source reader.
 #guard representation.model.expected.requirement ==
   (.duty,.object npcscOrgId,⟨"cn.constitution.art4.ethnicMinorities"⟩,⟨"cn.representation.appropriateQuota"⟩)
-#guard personnel.model.expected.authority ==
+private def personnelGeometry65? (edition : Edition) :
+    Option (ObjectRef × ObjectId × NKind × ObjectId × ObjectRef) := do
+  let some source := selected65? edition ``personnel.elect | none
+  let election ← source.nativeFrameFor? ``personnel.elect
+  let removal ← source.nativeFrameFor? ``personnel.remove
+  guard (election.headSource != removal.headSource && election.modality?.isNone)
+  let a ← election.argumentAt? .nsubj
+  let b ← removal.argumentAt? .nsubj
+  let x ← election.argumentAt? .obj
+  let y ← removal.argumentAt? .obj
+  guard (a == b && x == y)
+  let [actor] := a.bindings | none
+  let [member] := x.nominalStructure | none
+  guard (member.headBinding.any (·.value == some personnel.members))
+  let owner ← (member.ownerAlong? [.nmod]).bind SourceBinding.reference?
+  return (← actor.reference?, ← election.predicate, ← removal.modality?, ← removal.predicate, owner)
+
+#guard editions65.all fun edition => personnelGeometry65? edition == some
   (.object npcOrgId,⟨"cn.constitution.art65.electCommitteeMember"⟩,.power,
    ⟨"cn.constitution.art65.removeCommitteeMember"⟩,.object npcscOrgId)
+
+private def acts65 (edition : Edition) (event person : ObjectId)
+    (observed : ObjectId → ObjectId → ObjectRef → ObjectId → ObjectRef → FactStatus) :
+    Option (NKind × FactStatus × FactStatus) := do
+  let (actor,elect,mode,remove,target) ← personnelGeometry65? edition
+  return (mode,observed event person actor elect target,observed event person actor remove target)
 
 private def event65 : ObjectId := ⟨"event"⟩
 private def another65 : ObjectId := ⟨"different event"⟩
@@ -283,8 +350,9 @@ private def states65 := [FactStatus.established,.negated,.undetermined]
       if action == ⟨"cn.constitution.art65.electCommitteeMember"⟩ then election
       else if action == ⟨"cn.constitution.art65.removeCommitteeMember"⟩ then removal else .undetermined
     else .undetermined
-  personnel.actsAt event65 holder65 observed == (.power,election,removal) &&
-    personnel.actsAt another65 holder65 observed == (.power,.undetermined,.undetermined)
+  editions65.all fun edition =>
+    acts65 edition event65 holder65 observed == some (.power,election,removal) &&
+    acts65 edition another65 holder65 observed == some (.power,.undetermined,.undetermined)
 
 #guard states65.all fun assessment =>
   let assess := fun (e : ObjectId) (organ : CnLaw.Objects.ObjectRef) (group : ObjectId)
@@ -352,9 +420,11 @@ private def comparedEditions65 : List (Edition × CommitteeLists.Edition) :=
               CommitteeLists.expressIncompatibility previous office isMember holdsOffice
 
 -- The two open quantities refer to different offices.
-#guard offices.viceSeats == (offices.viceChair, none) &&
-  offices.memberSeats == (offices.ordinaryMember, none) &&
-  offices.viceSeats.1 != offices.memberSeats.1
+#guard (officeGeometry65? .amended2018).any fun members =>
+  match members with
+  | [_,vice,_,ordinary] => indefinite65 vice && indefinite65 ordinary &&
+    vice.headBinding.map (·.source) != ordinary.headBinding.map (·.source)
+  | _ => false
 
 private def words65 (tree : ClauseTree LegalModel.ReviewTypeBinding) : List String :=
   tree.grammar.filterMap fun row =>

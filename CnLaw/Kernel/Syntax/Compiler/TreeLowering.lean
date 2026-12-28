@@ -396,14 +396,19 @@ partial def selectedWordIds (s : Syntax) : Array (TSyntax `ident) :=
 def selectedWords (s : Syntax) : Array Name :=
   (selectedWordIds s).map (·.getId)
 
+/-- A written separator keeps its grammatical POS regardless of an
+edition window or review annotation. An actual nonterminal or a
+non-separator word cannot acquire a separator role from its spelling. -/
 def coordinationSeparator (line : TSyntax `articleIndentedLine) : Bool :=
   match line with
-  | `(articleIndentedLine| | $tag:ident $_text:str)
-  | `(articleIndentedLine| | $tag:ident $_text:str . $_relation:ident)
-  | `(articleIndentedLine| | $tag:ident $_text:str $_window:articleNodeWindow)
-  | `(articleIndentedLine| | $tag:ident $_text:str => $_binding:term)
-  | `(articleIndentedLine| | $tag:ident $_text:str , $_annotation:term)
-  | `(articleIndentedLine| | $tag:ident $_text:str [] $[, $_note:term]?) =>
+  | `(articleIndentedLine| | $tag:ident $_text:str $[. $_relation:ident]?)
+  | `(articleIndentedLine| | $tag:ident $_text:str $[. $_relation:ident]? $_window:articleNodeWindow
+      $[=> $_review:term]?)
+  | `(articleIndentedLine| | $tag:ident $_text:str $[. $_relation:ident]?
+      $[export_term $_id:ident]? => $_binding:term)
+  | `(articleIndentedLine| | $tag:ident $_text:str $[. $_relation:ident]? , $_annotation:term)
+  | `(articleIndentedLine| | $tag:ident $_text:str [] $[$_window:articleNodeWindow]?
+      $[at_slot $_slot:ident]? $[, $_note:term]?) =>
     [`PUNCT, `CCONJ].contains tag.getId
   | _ => false
 
@@ -864,6 +869,10 @@ def conditionAnchor? (line : TSyntax `articleIndentedLine) : MacroM (Option Name
     -- An explicitly named different operand remains an independent condition.
     -- Resolve it below against the actual scoped bindings, just like a phrase
     -- that does not expose a structural projection.
+  if key.isNone && line.raw[2].getArgs.any (fun mark => [`any,`all].contains mark[1].getId) &&
+      [`NOUN,`PROPN,`PRON].contains line.raw[1].getId &&
+      (nominalChoiceMembers? (line.raw[6].getArgs.map fun child => ⟨child⟩)).isSome then
+    return none
   if (localOperand? line.raw).isSome then return none
   let models := phraseModels line.raw
   let attached ← attachedModelNames line
@@ -1350,14 +1359,9 @@ private partial def collectRetainedModalityModels
       localModels children ++ collectRetainedModalityModels localModels projection children
     else #[]
 
-def sourceConditionalModalityCandidates (lines : Array (TSyntax `articleIndentedLine)) :
-    Array (Option (TSyntax `term) × TSyntax `term) := Id.run do
-  let versioned := lines.any (fun line => containsVersionedNode line.raw)
-  let possibleSubject := lines.any (fun line =>
-    [some `nsubj, some `csubj].contains (directPredicateRole? line))
-  unless (sourcePredicateShape lines || versioned && possibleSubject) &&
-      lines.any (fun line => containsCondition line.raw) do return #[]
-  let localModels := fun (parts : Array (TSyntax `articleIndentedLine)) => parts.filterMap fun part => do
+def sourceLocalModalityCandidates (parts : Array (TSyntax `articleIndentedLine)) :
+    Array (Option (TSyntax `term) × TSyntax `term) :=
+  parts.filterMap fun part => do
     guard (localWord `AUX part (some `aux) || localWord `VERB part)
     let `(articleIndentedLine| | $_:ident $_:str $[. $_:ident]? $[export_term $_:ident]? => $render:term) := part | none
     let model := (wordModel? render.raw).getD render
@@ -1365,6 +1369,15 @@ def sourceConditionalModalityCandidates (lines : Array (TSyntax `articleIndented
     | `(model $[$_:generatedModelOutput]? $_:ident $[: $ty:term]? := $value:term
         $[at_slot $_:term]? $[, $_:term]? => $_:term) => some (ty, value)
     | _ => none
+
+def sourceConditionalModalityCandidates (lines : Array (TSyntax `articleIndentedLine)) :
+    Array (Option (TSyntax `term) × TSyntax `term) := Id.run do
+  let versioned := lines.any (fun line => containsVersionedNode line.raw)
+  let possibleSubject := lines.any (fun line =>
+    [some `nsubj, some `csubj].contains (directPredicateRole? line))
+  unless (sourcePredicateShape lines || versioned && possibleSubject) &&
+      lines.any (fun line => containsCondition line.raw) do return #[]
+  let localModels := sourceLocalModalityCandidates
   -- A retained family can replace its governing verbal projection,
   -- including a direct modality with an ascription. Only discover typed
   -- candidates here; the selected edition certifies one actual frame.
@@ -1475,7 +1488,7 @@ partial def normalizeConditionScopes (s : Syntax) (inEffect : Bool := false) :
 observation. A syntactic subject by itself says nothing about applicability.
 Capture only the predicate or its direct coordination, never a nested verb. -/
 def subjectRequirements (lines : Array (TSyntax `articleIndentedLine)) :
-    MacroM (NameMap (Ident × Option (TSyntax `term))) := do
+    MacroM (NameMap (SharedConditionSubject × Option (TSyntax `term))) := do
   let mut subjects := #[]
   let mut predicates := #[]
   for line in lines do
@@ -1486,7 +1499,15 @@ def subjectRequirements (lines : Array (TSyntax `articleIndentedLine)) :
       continue
     let marks := line.raw[2].getArgs.map (·[1].getId)
     if marks.contains `nsubj || marks.contains `csubj then
-      subjects := subjects.push ((← conditionAnchor? line).map (mkIdentFrom line ·))
+      let anchor ← conditionAnchor? line
+      let selected : Option SharedConditionSubject := match anchor with
+        | some key => some (.operand key)
+        | none =>
+          -- Only an unconsumed condition can become a sentence-level
+          -- shared input. Relative predicate grouping and qualifications
+          -- owned by a nominal model remain local.
+          if hasFreeCondition line.raw then some .group else none
+      subjects := subjects.push selected
     else if line.raw[1].getId == `VERB then predicates := predicates.push line
   if subjects.all Option.isNone then return {}
   let #[some subject] := subjects | Macro.throwError "ambiguous condition subject"
@@ -1495,12 +1516,24 @@ def subjectRequirements (lines : Array (TSyntax `articleIndentedLine)) :
       (predicate.raw[6].getArgs.map fun x => (⟨x⟩ : TSyntax `articleIndentedLine)).filter
         (fun x => !coordinationSeparator x)
     else predicates
-  if parts.isEmpty then Macro.throwErrorAt subject "missing governing predicate"
-  let mut result : NameMap (Ident × Option (TSyntax `term)) := {}
+  -- A source-only query can have ordinary conditional nominal groups
+  -- without declaring any governed model. Its own source geometry is
+  -- still lowered, but there is no rule to register or share an input
+  -- with. If a rule is present, retain the checked predicate boundary.
+  if subject == .group && parts.all (fun part => (phraseModels part.raw).isEmpty) &&
+      (← parts.mapM attachedModelNames).all Array.isEmpty then return {}
+  if parts.isEmpty then Macro.throwError "missing governing predicate"
+  let mut result : NameMap (SharedConditionSubject × Option (TSyntax `term)) := {}
   for part in parts, i in [:parts.size] do
     let `(articleIndentedLine| | $pos:ident $[. $rel:ident]* $specs:articlePhraseExport* $children:articleIndentedLine* $[, $_:term]?) := part |
       Macro.throwErrorAt part "expected a governed predicate model"
-    unless pos.getId == `VERB && rel.map (·.getId) == (if i == 0 then #[] else #[`conj]) do
+    -- Normalization can attach logical grouping to a predicate's local
+    -- conditions. It does not change its grammatical sibling relation.
+    let grammatical := (rel.map (·.getId)).filter fun mark =>
+      ![`all, `any, `not].contains mark
+    unless pos.getId == `VERB &&
+        (grammatical == (if i == 0 then #[] else #[`conj]) ||
+          (predicates.size > 1 && grammatical.isEmpty)) do
       Macro.throwErrorAt part "expected a direct predicate or conjunct"
     -- Structural exports retain the real shared subject in their source
     -- frame. They are not independently authored applicability rules and
@@ -1512,10 +1545,14 @@ def subjectRequirements (lines : Array (TSyntax `articleIndentedLine)) :
         if !specs.any (fun s => s.raw[0].getAtomVal == "condition") &&
             (localPredicateShape children || predicateCoordinationShape children) then
           continue
-    let #[id] := specs.filterMap (fun spec => match spec with
+    let modeled := specs.filterMap (fun spec => match spec with
       | `(articlePhraseExport| model $id:ident $[: $_:term]? := $_:term) => some id
-      | _ => none) |
-      Macro.throwErrorAt part "expected a governed predicate model"
+      | _ => none)
+    -- An independently authored existing review model owns its explicit
+    -- applicability; do not attach a generated rule's shared input twice.
+    if modeled.isEmpty && !(← attachedModelNames part).isEmpty && !containsCondition part.raw then
+      continue
+    let #[id] := modeled | Macro.throwErrorAt part "expected a governed predicate model"
     if result.contains id.getId then Macro.throwErrorAt id "duplicate predicate model"
     -- Each predicate owns its own conditions. Attach that same
     -- conjunction to the sentence only when it has a single effect.
@@ -1697,10 +1734,17 @@ def conditionSelections (line : TSyntax `articleIndentedLine) (tag : Ident)
       if coordinationSeparator child then return #[]
       let category := child.raw[1].getId
       return ← predicateInput (if category == `S then `VERB else category) child
-    -- Explicit operands and nested groups already identify the scope.
-    -- A carrier verb is not another fact merely because it shares the POS.
+    -- Explicit operands already identify the scope. Preserve an actual
+    -- independent predicate phrase alongside a nested group: its local
+    -- head still supplies an operand of the enclosing logical group.
     if explicit && (nested.any id || governedHead || child.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase ||
         child.raw[1].getId != head) then return #[]
+    -- A bare carrier is not another fact merely because it shares the
+    -- POS of a predicate with nested observed conditions. A true direct
+    -- conjunct or independently structured predicate still uses the
+    -- same grammatical predicate reader below.
+    if nested.any id && !child.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
+        !directConjunct child then return #[]
     predicateInput head child
   if inferPremise && selections.flatten.size != 1 then
     Macro.throwErrorAt line "condition premise needs one predicate or an explicit grouping"
@@ -1714,7 +1758,7 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
     (mapping : Name := .anonymous) (ancestors : List (Option IndentedParentRelation) := [])
     (path : Name := `inheritedRelation) (shared : Bool := false) (supporting : Bool := false)
     (inputs : Array Name := #[]) (scopeKey : Option Name := none) (governedGroup := false)
-    (subject : Option (TSyntax `ident) := none) (requirements : NameMap (Ident × Option (TSyntax `term)) := {})
+    (subject : Option (TSyntax `ident) := none) (requirements : NameMap (SharedConditionSubject × Option (TSyntax `term)) := {})
     (inRule : Bool := false) (ns : Name := .anonymous) (inheritedModifier := false)
     (linkedConditional : Bool := false) (retainedFields : Std.HashMap Nat (List RetainedPhraseField) := {}) :
     MacroM (TSyntax `labelledTree × Array (List ConditionSlot)) := do
@@ -1927,7 +1971,11 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
     -- selected predicate may have siblings with unrelated local conditions.
     let tree ← match bound.filterMap (fun id => requirements.find? id.getId) with
       | #[] => pure tree
-      | #[(owner, _)] => `(ClauseTree.withConditionSubject $tree $(quote owner.getId))
+      | #[(owner, _)] =>
+        let selected ← match owner with
+          | .operand key => `(SharedConditionSubject.operand $(quote key))
+          | .group => `(SharedConditionSubject.group)
+        `(ClauseTree.withConditionSubject $tree $selected)
       | _ => Macro.throwErrorAt line "ambiguous condition subject"
     let tree ← markPhraseFields mapping bound tree
     let tree ← markRetainedPhraseFields tag retainedFields tree
@@ -2078,6 +2126,10 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
               let cls := mkIdentFrom id `CnLaw.Syntax.ConditionEvidence
               `((inferInstance : $cls (CnLaw.Objects.ObjectId → CnLaw.Organization.FactStatus)))
             else conditionBinding mapping id expr
+            let binding ← if requirements.contains id.getId then
+                let withSubject := mkIdentFrom id `CnLaw.Syntax.ConditionEvidence.withSubject
+                `($withSubject $binding)
+              else pure binding
             let rule ← derivedConditionRule ns mapping id binding effect
             child ← `(model $[$generatedOutput:generatedModelOutput]? $id:ident := $rule => $child:term)
         else if linkedConditional then

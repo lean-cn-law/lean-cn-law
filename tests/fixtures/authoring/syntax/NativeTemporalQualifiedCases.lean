@@ -196,3 +196,150 @@ formalized_article multipleFixture retained_from .enactedinitial where
   (multiple.restraint.query.evaluate facts).toOption.any fun (due, _) => due == .undetermined
 
 end TemporalNominalReference
+
+
+namespace NativePositiveReferentGroups
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel
+
+edition_family for registered "positive-referent-groups" titled "Actual referential source groups" where
+  enacted ("initial",20260101)
+  amended ("later",20270101)
+
+formalized_article referentFixture retained_from .enactedinitial where
+  | S roleGroup source 1 "1"
+    | NOUN .nsubj
+      | NOUN "members" => model first : ObjectId := ⟨"fixture.same.identity"⟩ => { explanation := "First actual occurrence." }
+      | CCONJ "and"
+      | NOUN "members" .conj => model second : ObjectId := ⟨"fixture.same.identity"⟩ => { explanation := "Second actual occurrence." }
+    | VERB
+      | VERB "consult" => model consult : ObjectId := ⟨"fixture.consult"⟩ => { explanation := "Actual predicate." }
+      | PRON "them" .obj =>
+          model reference : ReferentConstraint := (.sameFromDependency .nsubj) =>
+            { explanation := "Refers to the actual subject group, without equating its members." }
+    | PUNCT "."
+  | S explicitOne source 2 "1"
+    | NOUN .nsubj
+      , { description := "The actual source antecedent.", syntaxRef := some `actualOne }
+      | NOUN "officer" => model officer : ObjectId := ⟨"fixture.officer"⟩ => { explanation := "One actual role." }
+    | VERB
+      | VERB "consults" => model consult : ObjectId := ⟨"fixture.consult.one"⟩ => { explanation := "Actual predicate." }
+      | PRON "herself" .obj =>
+          model reference : ReferentConstraint := (.sameFromSource `actualOne) =>
+            { explanation := "The specified actual source occurrence." }
+    | PUNCT "."
+  | S nested source 3 "1"
+    | NOUN .nsubj
+      , { description := "Actual outer antecedent group.", syntaxRef := some `outerGroup }
+      | NOUN "boards" => model board : ObjectId := ⟨"fixture.board"⟩ => { explanation := "First outer member." }
+      | CCONJ "and"
+      | NOUN "departments" .conj => model department : ObjectId := ⟨"fixture.department"⟩ => { explanation := "Second outer member." }
+    | VERB
+      | VERB "declare" => model declare : ObjectId := ⟨"fixture.declare"⟩ => { explanation := "Outer predicate." }
+      | S .ccomp
+        | PRON "they" .nsubj =>
+            model reference : ReferentConstraint := (.sameFromSource `outerGroup) =>
+              { explanation := "Explicit actual outer antecedent." }
+        | VERB "act" => model act : ObjectId := ⟨"fixture.act"⟩ => { explanation := "Dependent predicate." }
+    | PUNCT "."
+  | S foreign source 4 "1"
+    | NOUN "person" .nsubj => model person : ObjectId := ⟨"fixture.person"⟩ => { explanation := "A separate subject." }
+    | VERB
+      | VERB "consults" => model consult : ObjectId := ⟨"fixture.consult.foreign"⟩ => { explanation := "Separate predicate." }
+      | PRON "her" .obj =>
+          model reference : ReferentConstraint := (.sameFromSource `actualOne) =>
+            { explanation := "This endpoint is absent from this source." }
+    | PUNCT "."
+  | S future source 5 "1"
+    | PRON "they" .nsubj =>
+        model reference : ReferentConstraint := (.sameFromSource `laterGroup) =>
+          { explanation := "Forward source reference, outside the current antecedent contract." }
+    | VERB
+      | VERB "consult" => model consult : ObjectId := ⟨"fixture.consult.future"⟩ => { explanation := "Actual predicate." }
+      | NOUN .obj
+        , { description := "A following, not preceding, source occurrence.", syntaxRef := some `laterGroup }
+        | NOUN "boards" => model board : ObjectId := ⟨"fixture.board.future"⟩ => { explanation := "Following member." }
+    | PUNCT "."
+  | S sibling source 6 "1"
+    | S as siblingFrames
+      | S
+        | NOUN .nsubj
+          , { description := "First independent clause.", syntaxRef := some `sisterActor }
+          | NOUN "board" => model board : ObjectId := ⟨"fixture.sister.board"⟩ => { explanation := "First clause subject." }
+        | VERB "acts" => model act : ObjectId := ⟨"fixture.sister.act"⟩ => { explanation := "First predicate." }
+      | PUNCT ";"
+      | S .conj
+        | NOUN "officer" .nsubj => model officer : ObjectId := ⟨"fixture.sister.officer"⟩ => { explanation := "Independent second subject." }
+        | VERB
+          | VERB "consults" => model consult : ObjectId := ⟨"fixture.sister.consult"⟩ => { explanation := "Second predicate." }
+          | PRON "it" .obj =>
+              model reference : ReferentConstraint := (.sameFromSource `sisterActor) =>
+                { explanation := "Unrelated sister clause is not an implicit governing scope." }
+    | PUNCT "."
+
+private def source? (edition : Edition) (key : Lean.Name) : Option NativeSentenceSource := do
+  let [source] := (referentFixture.nativeSourcesAt edition).filter
+    (fun candidate => (candidate.tree.fieldOccurrence? key).isSome) | none
+  return source
+
+#guard [Edition.enactedinitial,.amendedlater].all fun edition =>
+  let actual := (source? edition ``roleGroup.reference).bind (·.referentGroupFor? ``roleGroup.reference)
+  actual.any fun group =>
+    group.members.map (·.value) == [some roleGroup.first,some roleGroup.second] &&
+    roleGroup.first == roleGroup.second &&
+    (group.members.map (·.source)).eraseDups.length == 2 &&
+    group.nominal.length == 2 &&
+    (group.observe (fun member => if member.declaration == ``roleGroup.first then .established else .undetermined)).map
+      (·.status) == [.established,.undetermined]
+
+#guard [Edition.enactedinitial,.amendedlater].all fun edition =>
+  (source? edition ``explicitOne.reference).any fun source =>
+    (source.referentGroupFor? ``explicitOne.reference).any fun group =>
+      group.origin == source.reading.source && group.members.map (·.value) == [some explicitOne.officer] &&
+      group.reference.source != group.antecedent
+
+#guard [Edition.enactedinitial,.amendedlater].all fun edition =>
+  ((source? edition ``nested.reference).bind (·.referentGroupFor? ``nested.reference)).any fun group =>
+    group.members.map (·.value) == [some nested.board,some nested.department] &&
+    (group.members.map (·.source)).eraseDups.length == 2
+
+#guard [``foreign.reference,``future.reference,``sibling.reference].all fun key =>
+  (source? .amendedlater key).any (fun source => (source.referentGroupFor? key).isNone)
+
+private def mutateOne (tree : ClauseTree ReviewTypeBinding) (mode : Nat) :
+    ClauseTree ReviewTypeBinding := tree.fold fun label children =>
+  let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+  let target := label.cat.note.any (fun note => note.syntaxRef == some `actualOne)
+  let predicate := label.cat.fields.contains ``explicitOne.consult
+  let reference := label.cat.fields.contains ``explicitOne.reference
+  if target && (mode == 0 || mode == 2 || mode == 3) then node.annotate (fun category =>
+    {category with note := category.note.map (fun note => {note with syntaxRef := none})})
+  else if predicate && (mode == 1 || mode == 2) then
+    node.annotate (fun category => {category with note := some {description := "Wrong or duplicate endpoint.", syntaxRef := some `actualOne}})
+  else if reference && mode == 3 then
+    node.annotate (fun category => {category with note := some {description := "Self-reference.", syntaxRef := some `actualOne}})
+  else if reference && mode == 4 then
+    node.annotate (fun category => {category with payloads := category.payloads.map (fun payload =>
+      {payload with meaning := some (.referentConstraint (.sameFromDependency .iobj))})})
+  else node
+
+#guard [0,1,2,3,4].all fun mode => (source? .amendedlater ``explicitOne.reference).any fun source =>
+  let wrong := mutateOne source.tree mode
+  source.tree.components.map (·.text) == wrong.components.map (·.text) &&
+    ({source with originCertificate := none, tree := wrong}.referentGroupFor? ``explicitOne.reference).isNone
+
+#guard (source? .enactedinitial ``explicitOne.reference).any fun initial =>
+  (source? .amendedlater ``explicitOne.reference).any fun later =>
+    initial.reading.source.quotation == later.reading.source.quotation &&
+    initial.reading.source.provision != later.reading.source.provision &&
+    ({initial with reading := later.reading}.referentGroupFor? ``explicitOne.reference).isNone
+
+-- Removing the actual dependency of the nested clause cannot preserve
+-- the governing scope merely because all lexical words remain unchanged.
+#guard (source? .amendedlater ``nested.reference).any fun source =>
+  let wrong : ClauseTree ReviewTypeBinding := source.tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .ccomp then node.withDependency .conj else node
+  source.tree.components.map (·.text) == wrong.components.map (·.text) &&
+    ({source with originCertificate := none, tree := wrong}.referentGroupFor? ``nested.reference).isNone
+
+end NativePositiveReferentGroups

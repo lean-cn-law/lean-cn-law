@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
+import CnLaw.Kernel.Syntax.Query.SourceQueries.BranchEvents
 import CnLaw.Kernel.Syntax.Query.Effects
 
 /-! Source-scoped evidence and performance case adapters, independent
@@ -30,6 +30,29 @@ structure NativePredicateObservationCase where
   /-- A case may select an actual typed oblique instead of a direct object.
   The selected argument is not also counted as an independent context. -/
   selector : SourcePredicateFrame → NormativeMemberSelector := fun _ => .dependency .obj
+  /-- Joint observations of the actual related branches. The source reader
+  supplies the complete group once; a dated event case can reject ambiguous
+  role binding before any evidence is read. -/
+  related : Option (List SourcePredicateFrame → SourcePredicateFrame → List SourceRelatedPredicateBranch → List FactStatus) := none
+
+/-- Reuse the existing dated named-role event solver, not a second evidence
+schema or a case-specific author model. The observed event key is chosen by
+that same case schema and remains fixed across all related branches. -/
+def NativePredicateObservationCase.withRelatedEvents (facts : NativePredicateObservationCase)
+    (event : PredicateEventCase Instant) (eventRole : ObjectId) : NativePredicateObservationCase :=
+  { facts with related := some fun governors governing branches =>
+      -- The same unique governing occurrence policy as PredicateEventCase's
+      -- ordinary grouped query. Repeated action identities cannot share one
+      -- event merely because different governing frames contain them.
+      match (governors.filter (fun frame => event.predicate.all (fun action => frame.predicate == some action))).eraseDups with
+      | [selected] => if selected == governing then event.observeRelated eventRole governing branches
+          else branches.map (fun _ => .undetermined)
+      | _ => branches.map (fun _ => .undetermined) }
+
+structure SourcePredicateBranchReport where
+  source : SourceRelatedPredicateBranch
+  observation : FactStatus
+  deriving BEq
 
 structure SourcePredicateTargetReport where
   target : SourceNominalFrame
@@ -37,12 +60,14 @@ structure SourcePredicateTargetReport where
   /-- Distinct actual qualifications are independently observable evidence.
   A shared center noun does not collapse their source occurrences. -/
   qualifications : List NormativeMemberReport
+  predications : List SourcePredicateBranchReport := []
   deriving BEq
 
 structure SourcePredicateObservationReport where
   frame : SourcePredicateFrame
   applicability : FactStatus
   targets : List SourcePredicateTargetReport
+  complements : List SourcePredicateBranchReport := []
   deriving BEq
 
 /-- Context predications use the same actual nominal attachment and grouping
@@ -78,7 +103,8 @@ private def NativePredicateObservationCase.contextStatus (facts : NativePredicat
 and the controlled instrumental pathway contract. The caller cannot
 select a different target, context or actor to fill a source slot. -/
 private def NativePredicateObservationCase.assess (facts : NativePredicateObservationCase)
-    (tree : ClauseTree Component) (frame : SourcePredicateFrame) :
+    (tree : ClauseTree Component) (frame : SourcePredicateFrame)
+    (governors : List SourcePredicateFrame := []) :
     Except ConditionError (Option SourcePredicateObservationReport) := do
   let actorStatus ← match facts.party with
     | .selected party => do
@@ -89,17 +115,40 @@ private def NativePredicateObservationCase.assess (facts : NativePredicateObserv
     | .observed observe => pure (some (observe frame))
   let some actorStatus := actorStatus | return none
   let some members := frame.argumentFor? (facts.selector frame) | throw .invalidScope
+  let applicability := actorStatus.and (← facts.contextStatus tree frame [members.source])
+  let observeBranches (branches : List SourceRelatedPredicateBranch) :
+      Except ConditionError (List SourcePredicateBranchReport) := do
+    let some observe := facts.related | throw .invalidScope
+    let observations := observe (if governors.isEmpty then [frame] else governors) frame branches
+    unless observations.length == branches.length do throw .invalidScope
+    return (branches.zip observations).map fun (source, status) =>
+      ⟨source, applicability.and status⟩
+  if [UD.DepRel.ccomp,.xcomp,.csubj].contains members.role then
+    let some branches := tree.argumentPredicateFrames? members | throw .invalidScope
+    let some node := tree.subtreeAt members.source | throw .invalidScope
+    let complements ← observeBranches (branches.map fun branch =>
+      ⟨members.source, members.role, none, node.value.cat.conditionGrouping, branch⟩)
+    return some { frame, applicability, targets := [], complements }
   let targets := members.nominalFrames
   unless !targets.isEmpty && targets.map (·.headBinding.optionalObject) == members.bindings do
     throw .invalidScope
-  let applicability := actorStatus.and (← facts.contextStatus tree frame [members.source])
+  let predications ← if facts.related.isNone then pure [] else do
+    let related ← targets.mapM fun target => do
+      let groups ← target.predications.mapM fun edge => do
+        let some group := tree.nominalPredicateGroup? edge.governed.optionalObject edge.role edge.attachment |
+          throw .invalidScope
+        return group.predicates.map fun branch =>
+          (⟨group.attachment, group.role, some target, some group.grouping, branch⟩ : SourceRelatedPredicateBranch)
+      return groups.flatten
+    observeBranches related.flatten
   let targets := targets.map fun target =>
     ({ target
        observation := applicability.and (facts.performed frame target)
        qualifications := target.qualifications.map (fun edge =>
-         ⟨edge.modifier.optionalObject, applicability.and (facts.qualification frame target edge)⟩) }
+         ⟨edge.modifier.optionalObject, applicability.and (facts.qualification frame target edge)⟩)
+       predications := predications.filter (fun report => report.source.target == some target) }
        : SourcePredicateTargetReport)
-  return some ⟨frame,applicability,targets⟩
+  return some {frame, applicability, targets}
 
 /-- Ask about the actual predications of one selected legal sentence,
 retaining independent local contexts even when actions share a subject. -/
@@ -107,7 +156,7 @@ def SourceQuery.predicateObservations (source : NativeSentenceSource)
     (facts : NativePredicateObservationCase) (choice : Option Lean.Name := none) :
     Except ConditionError (List SourcePredicateObservationReport) := do
   let some frames := source.predicateFramesForChoice? choice | throw .invalidScope
-  return (← frames.mapM (facts.assess source.tree)).filterMap id
+  return (← frames.mapM (fun frame => facts.assess source.tree frame frames)).filterMap id
 
 /-- A case asks what has been observed about each actual instrumental
 pathway. The governing target and local contexts are factual inputs about
@@ -153,10 +202,26 @@ def SourceQuery.instrumentalPathways (source : NativeSentenceSource)
         for frame in pathway.predicates do
           -- Exact source identities, not just the same actor's legal name.
           unless frame.subjectBindings? == some actualSubjects do throw .invalidScope
-          let some report ← observation.assess source.tree frame | throw .invalidScope
+          let some report ← observation.assess source.tree frame (pathways.flatMap (·.predicates)) | throw .invalidScope
           reports := reports ++ [⟨report,pathway.marker,governing,target⟩]
   if participates && reports.isEmpty then throw .invalidScope
   return reports
+
+/-- A selected normative position and its actual related performance are
+independently assessed. The legal status comes only from the existing
+condition plan and validated normative frame. Every factual event report
+uses the same actual source observation reader as ordinary predications. -/
+def SourceQuery.normativeObservations [ConditionEvidence.{u} Facts Input]
+    (query : SourceQuery Component (RulePair.Rule (FactStatus × Input) SourceNormativeFrame FactStatus))
+    (rule : RuleCase Facts) (facts : NativePredicateObservationCase) :
+    Except ConditionError (FactStatus × List (CnLaw.NKind × List SourcePredicateObservationReport)) := do
+  unless query.hasSelectedProvision && query.tree.matchesReading query.reading do throw .invalidScope
+  let (status, frame) ← query.validatedNormativeFrame rule.scope rule.facts
+  let governors := frame.positions.flatMap (·.contents)
+  let reports ← frame.positions.mapM fun position => do
+    let observed ← position.contents.mapM (fun content => facts.assess query.tree content governors)
+    return (position.modality.value, observed.filterMap id)
+  return (status, reports)
 
 /-- Evidence about a specific performance governed by a general
 normative position with an actual interpreted legal source requirement.

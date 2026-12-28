@@ -76,7 +76,7 @@ formalized_article article18
                       model statute : ObjectId := ⟨"cn.constitution.art18.prcApplicableInvestmentLaw"⟩ =>
                         { explanation := "两个分支都须有中华人民共和国适用的法律。" }
                 | PART "的" =>
-                    model provisionOf : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) := (fun subject property => ⟨subject, property⟩) =>
+                    model provisionOf : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) := PropertyAttribution.mk =>
                       { explanation := "规定来自所引法律，不是合作方提供的规则。" }
               | NOUN "规定" =>
                   model investmentLegalBasis : ObjectId := ⟨"cn.constitution.art18.investmentLegalBasis"⟩ =>
@@ -103,7 +103,7 @@ formalized_article article18
                         model partnerCountry := stateNature.subject =>
                           { explanation := "这里限定合作相对人的属国，不是投资地点。" }
                     | PART "的" =>
-                        model basedIn : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) := (fun subject property => ⟨subject, property⟩) =>
+                        model basedIn : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) := PropertyAttribution.mk =>
                           { explanation := "中国限定两类合作相对人。" }
                   | NOUN .any  -- AI 层级原文：名词短语｜企业或者其他经济组织
                     | NOUN "企业" =>
@@ -133,7 +133,7 @@ formalized_article article18
                       model cooperationForm : ObjectId := ⟨"cn.constitution.art18.cooperationForm"⟩ =>
                         { explanation := "形式不封闭；不满足法律条件的形式不能从各种二字取得许可。" }
                   | PART "的" =>
-                      model formOf : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) := (fun subject property => ⟨subject, property⟩) =>
+                      model formOf : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) := PropertyAttribution.mk =>
                         { explanation := "形式限定经济合作，不限定投资。" }
                 | NOUN export_term economicCooperationTerm  -- AI 层级原文：名词短语｜经济合作
                   | NOUN "经济" =>
@@ -297,9 +297,7 @@ formalized_article article18
         | ADJ "合法" =>
             model lawfulness : ObjectId := ⟨"cn.constitution.art18.lawfulness"⟩ =>
               { explanation := "合法性限定权利和利益，须分别核实。" }
-        | PART "的" =>
-            model lawfulSubject : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) := (fun subject property => ⟨subject, property⟩) =>
-              { explanation := "合法分别限定权利、利益。" }
+        | PART "的", { explanation := "合法分别限定权利、利益。", value := .term protectEntities.lawfulness }
       | NOUN as eachObject  -- AI 层级原文：名词短语｜权利和利益
         | NOUN "权利" =>
             model lawfulRight : ObjectId := ⟨"cn.constitution.art18.lawfulRight"⟩ =>
@@ -320,9 +318,7 @@ formalized_article article18
             | NOUN "法律" =>
                 model statute : ObjectId := ⟨"cn.constitution.art18.protectivePRCLaw"⟩ =>
                   { explanation := "是权益保护的法源。" }
-          | PART "的" =>
-              model protectedBy : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) := (fun subject property => ⟨subject, property⟩) =>
-                { explanation := "法律的保护指向中华人民共和国法律。" }
+          | PART "的", { explanation := "法律的保护指向中华人民共和国法律。", value := .term protectEntities.statute }
         | NOUN "保护" =>
             model protectionKind : NKind := .right =>
               { explanation := "表达受保护的权利，不选择个案救济机关。" }

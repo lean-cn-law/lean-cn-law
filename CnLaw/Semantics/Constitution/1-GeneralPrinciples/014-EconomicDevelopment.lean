@@ -433,7 +433,7 @@ private def native14 (edition : Edition) (basis material cultural : FactStatus)
           else .established,
         fun frame _ edge => if frame.predicate == some improveLiving.balance &&
             edge.governed.value == improveLiving.interest && edge.role == .nmod then holder edge.modifier.value
-          else .established,fun _ => .dependency .obj⟩).toOption
+          else .established,fun _ => .dependency .obj,none⟩).toOption
 
 private def lifeResults14 (basis material cultural : FactStatus) :=
   (native14 .enacted1982 basis material cultural).map fun rows =>

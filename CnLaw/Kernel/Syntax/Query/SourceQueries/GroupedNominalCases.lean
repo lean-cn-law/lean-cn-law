@@ -351,14 +351,28 @@ instance : SourceQueryEvaluation (List SourcePredicateFrame) QualifiedPredicateB
     frames.mapM (facts.assess query.tree)
 
 /-- Unknown branches must not be discarded to manufacture uniqueness. -/
-def QualifiedPredicateBranchCase.select (facts : QualifiedPredicateBranchCase)
-    (query : SourceQuery Component (List SourcePredicateFrame))
-    (predicate : Option ObjectId := none) : Option QualifiedPredicateBranchReport := do
-  let reports ← (query.evaluate facts).toOption
+private def QualifiedPredicateBranchReport.uniqueApplicable?
+    (reports : List QualifiedPredicateBranchReport) (predicate : Option ObjectId) :
+    Option QualifiedPredicateBranchReport := do
   let candidates := reports.filter (fun report =>
     predicate.all (fun action => report.frame.predicate == some action))
   guard (candidates.all (fun report => report.applicability != .undetermined))
   let [selected] := candidates.filter (·.applicability == .established) | none
   return selected
+
+def QualifiedPredicateBranchCase.select (facts : QualifiedPredicateBranchCase)
+    (query : SourceQuery Component (List SourcePredicateFrame))
+    (predicate : Option ObjectId := none) : Option QualifiedPredicateBranchReport := do
+  let reports ← (query.evaluate facts).toOption
+  QualifiedPredicateBranchReport.uniqueApplicable? reports predicate
+
+/-- The already selected native source has the same validated frame and
+branch evaluator. No author collection of predicate frames is required. -/
+def QualifiedPredicateBranchCase.selectNative (facts : QualifiedPredicateBranchCase)
+    (source : NativeSentenceSource) (predicate : Option ObjectId := none) :
+    Option QualifiedPredicateBranchReport := do
+  let frames ← source.predicateFrames?
+  let reports ← (frames.mapM (facts.assess source.tree)).toOption
+  QualifiedPredicateBranchReport.uniqueApplicable? reports predicate
 
 end CnLaw.Syntax

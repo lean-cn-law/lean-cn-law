@@ -1,5 +1,6 @@
 import CnLaw.Kernel.Temporal.Query
 import CnLaw.Kernel.Normative.Kind
+import CnLaw.Kernel.Entity.ObjectId
 
 namespace CnLaw.LegalModel
 
@@ -14,5 +15,14 @@ surface wording can be compared. It cannot use simplePredication. -/
 structure RelationalNormEffect where
   kind : NKind
   distribution : Option ScopeQuantifier
+
+/-- The explicitly named legal position itself, when its stable legal
+identity and normative modality are both independently stated at one
+source occurrence. It is neither a case observation nor a tuple of
+syntactic operands. -/
+structure NamedNormativePosition where
+  identity : CnLaw.Objects.ObjectId
+  kind : NKind
+  deriving Repr
 
 end CnLaw.LegalModel

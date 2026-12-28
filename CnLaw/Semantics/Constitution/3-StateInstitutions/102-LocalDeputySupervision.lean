@@ -30,124 +30,120 @@ formalized_article article102
 
   | S localSupervision source "1"
     -- AI 层级原文：句子｜省、直辖市、设区的市的人民代表大会代表受原选举单位的监督；县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表受选民的监督。
-    | S
+    | S as supervisionFrames
       -- AI 层级原文：从句｜省、直辖市、设区的市的人民代表大会代表受原选举单位的监督；县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表受选民的监督
       | S  -- AI 层级原文：从句｜省、直辖市、设区的市的人民代表大会代表受原选举单位的监督
-        | NOUN  -- AI 层级原文：名词短语｜省、直辖市、设区的市的人民代表大会代表
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜省、直辖市、设区的市的
-            | NOUN as unitAreas  -- AI 层级原文：名词短语｜省、直辖市、设区的市
-              | NOUN "省" => model province := localElection.province => { explanation := "沿用第九十七条的省范围。" }
-              | PUNCT "、"
-              | NOUN "直辖市" .conj =>
-                  use_term divisionOutline.municipalityTerm =>
-                    model municipality := localElection.municipality =>
-                      { explanation := "沿用第九十七条的直辖市范围。" }
-              | PUNCT "、"
-              | NOUN "设区的市" .conj =>
-                  model city := localElection.city =>
-                    { explanation := "沿用第九十七条的设区的市范围。" }
-            | PART "的", { explanation := "区域限定本组代表所属的人大。", value := .term localSupervision.unitAreas }
-          | NOUN "人民代表大会" => model unitBody := ordinaryLocal.congress => { explanation := "地方人大。" }
+        | NOUN .nsubj  -- AI 层级原文：名词短语｜省、直辖市、设区的市的人民代表大会代表
+          | NOUN .nmod
+            | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜省、直辖市、设区的市的
+              | NOUN  -- AI 层级原文：名词短语｜省、直辖市、设区的市
+                | NOUN "省" => model province := localElection.province => { explanation := "沿用第九十七条的省范围。" }
+                | PUNCT "、"
+                | NOUN "直辖市" .conj =>
+                    use_term divisionOutline.municipalityTerm =>
+                      model municipality := localElection.municipality =>
+                        { explanation := "沿用第九十七条的直辖市范围。" }
+                | PUNCT "、"
+                | NOUN .conj
+                  | VERB .adjunction .acl
+                    | VERB "设" => model partition := cityDivision.divide => { explanation := "同一实际设区事实。" }
+                    | NOUN "区" .obj => model districts := cityDivision.district => { explanation := "市所设的区。" }
+                    | PART "的"
+                  | NOUN "市" =>
+                      model city := localElection.city => { explanation := "沿用第九十七条的市类别；限制由本句从句给出。" }
+              | PART "的", { explanation := "区域限定本组代表所属的人大。" }
+            | NOUN "人民代表大会" => model unitBody := ordinaryLocal.congress => { explanation := "地方人大。" }
           | NOUN "代表" => use_term localElection.localDeputyTerm as unitDeputy => { explanation := "受监督的代表。" }
         | VERB  -- AI 层级原文：动词短语｜受原选举单位的监督
           | VERB "受" => model unitPassive : ObjectId := ⟨"relation.passive"⟩ => { explanation := "代表为受监督者。" }
-          | NOUN  -- AI 层级原文：名词短语｜原选举单位的监督
-            | NOUN "原选举单位" =>
-                use_term publicContact.electingUnitTerm as unitActor =>
-                  { explanation := "须是选出本代表的单位。" }
-            | PART "的", { explanation := "标明监督主体。", value := .term localSupervision.unitActor }
+          | NOUN .obj  -- AI 层级原文：名词短语｜原选举单位的监督
+            | NOUN .adjunction .nmod
+              | NOUN "原选举单位" =>
+                  use_term publicContact.electingUnitTerm as unitActor =>
+                    { explanation := "须是选出本代表的单位。" }
+              | PART "的", { explanation := "标明监督主体。", value := .term localSupervision.unitActor }
             | NOUN "监督" => model unitInspect := supervision.inspect => { explanation := "不等同已经罢免。" }
       | PUNCT "；"
       | S .conj  -- AI 层级原文：从句｜县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表受选民的监督
-        | NOUN  -- AI 层级原文：名词短语｜县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜县、不设区的市、市辖区、乡、民族乡、镇的
-            | NOUN as voterAreas  -- AI 层级原文：名词短语｜县、不设区的市、市辖区、乡、民族乡、镇
-              | NOUN "县" => model county := localElection.county => { explanation := "沿用第九十七条的县范围。" }
-              | PUNCT "、"
-              | NOUN "不设区的市" .conj =>
-                  model unpartitionedCity := localElection.unpartitionedCity =>
-                    { explanation := "沿用第九十七条的不设区的市范围。" }
-              | PUNCT "、"
-              | NOUN "市辖区" .conj =>
-                  model district := localElection.district =>
-                    { explanation := "沿用第九十七条的市辖区范围。" }
-              | PUNCT "、"
-              | NOUN "乡" .conj =>
-                  model township := localElection.township =>
-                    { explanation := "沿用第九十七条的乡范围。" }
-              | PUNCT "、"
-              | NOUN "民族乡" .conj =>
-                  use_term divisionOutline.ethnicTownshipTerm =>
-                    model ethnicTownship := localElection.ethnicTownship =>
-                      { explanation := "沿用第九十七条的民族乡范围。" }
-              | PUNCT "、"
-              | NOUN "镇" .conj => model town := localElection.town => { explanation := "沿用第九十七条的镇范围。" }
-            | PART "的", { explanation := "区域限定本组代表所属的人大。", value := .term localSupervision.voterAreas }
-          | NOUN "人民代表大会" => model voterBody := ordinaryLocal.congress => { explanation := "地方人大。" }
+        | NOUN .nsubj  -- AI 层级原文：名词短语｜县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表
+          | NOUN .nmod
+            | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜县、不设区的市、市辖区、乡、民族乡、镇的
+              | NOUN  -- AI 层级原文：名词短语｜县、不设区的市、市辖区、乡、民族乡、镇
+                | NOUN "县" => model county := localElection.county => { explanation := "沿用第九十七条的县范围。" }
+                | PUNCT "、"
+                | NOUN .conj
+                  | VERB .adjunction .acl .not .all
+                    | ADV "不", { explanation := "只否定设区，不否定监督。" }
+                    | VERB "设" => model partitionDirect := cityDivision.divide => { explanation := "同一实际设区事实。" }
+                    | NOUN "区" .obj => model districtsDirect := cityDivision.district => { explanation := "市所设的区。" }
+                    | PART "的"
+                  | NOUN "市" =>
+                      model unpartitionedCity := localElection.unpartitionedCity =>
+                        { explanation := "沿用第九十七条的市类别；本句从句否定设区。" }
+                | PUNCT "、"
+                | NOUN "市辖区" .conj =>
+                    model district := localElection.district =>
+                      { explanation := "沿用第九十七条的市辖区范围。" }
+                | PUNCT "、"
+                | NOUN "乡" .conj =>
+                    model township := localElection.township =>
+                      { explanation := "沿用第九十七条的乡范围。" }
+                | PUNCT "、"
+                | NOUN "民族乡" .conj =>
+                    use_term divisionOutline.ethnicTownshipTerm =>
+                      model ethnicTownship := localElection.ethnicTownship =>
+                        { explanation := "沿用第九十七条的民族乡范围。" }
+                | PUNCT "、"
+                | NOUN "镇" .conj => model town := localElection.town => { explanation := "沿用第九十七条的镇范围。" }
+              | PART "的", { explanation := "区域限定本组代表所属的人大。" }
+            | NOUN "人民代表大会" => model voterBody := ordinaryLocal.congress => { explanation := "地方人大。" }
           | NOUN "代表" => use_term localElection.localDeputyTerm as voterDeputy => { explanation := "受监督的代表。" }
         | VERB  -- AI 层级原文：动词短语｜受选民的监督
           | VERB "受" => model voterPassive : ObjectId := ⟨"relation.passive"⟩ => { explanation := "代表为受监督者。" }
-          | NOUN  -- AI 层级原文：名词短语｜选民的监督
-            | NOUN "选民" => use_term localElection.votersTerm as voterActor => { explanation := "本组由选民监督。" }
-            | PART "的", { explanation := "标明监督主体。", value := .term localSupervision.voterActor }
+          | NOUN .obj  -- AI 层级原文：名词短语｜选民的监督
+            | NOUN .adjunction .nmod
+              | NOUN "选民" => use_term localElection.votersTerm as voterActor => { explanation := "本组由选民监督。" }
+              | PART "的", { explanation := "标明监督主体。", value := .term localSupervision.voterActor }
             | NOUN "监督" => model voterInspect := supervision.inspect => { explanation := "不等同已经罢免。" }
-      , { formalization := fun node =>
-          model supervisor :=
-            (fun (area : ObjectId) (districts : Option Bool) =>
-              let accepts := fun (item : ObjectId × Option Bool) =>
-                item.1 == area && (item.2.isNone || item.2 == districts)
-              match localSupervision.unitAreas.any accepts, localSupervision.voterAreas.any accepts with
-              | true, false => some (localSupervision.unitActor, localSupervision.unitInspect,
-                  localSupervision.unitBody, localSupervision.unitDeputy)
-              | false, true => some (localSupervision.voterActor, localSupervision.voterInspect,
-                  localSupervision.voterBody, localSupervision.voterDeputy)
-              | _, _ => none) => node }
     | PUNCT "。"
 
   | S localRecall source "2"
     -- AI 层级原文：句子｜地方各级人民代表大会代表的选举单位和选民有权依照法律规定的程序罢免由他们选出的代表。
-    | NOUN  -- AI 层级原文：名词短语｜地方各级人民代表大会代表的选举单位和选民
-      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜地方各级人民代表大会代表的
-        | NOUN "地方各级人民代表大会" =>
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜地方各级人民代表大会代表的选举单位和选民
+      , { description := "后文他们的实际先行词。", syntaxRef := some `electoralSubjects }
+      | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜地方各级人民代表大会代表的
+        , { description := "两类主体均由选出的地方人大代表限定。", adjunctDistribution := .distributive }
+        | NOUN "地方各级人民代表大会" .nmod =>
             use_term powerOrgans.localCongressTerm as body =>
               { explanation := "限定代表所属机关。" }
         | NOUN "代表" => use_term localElection.localDeputyTerm as seat => { explanation := "与后文代表同一身份。" }
         | PART "的", { explanation := "限定两类选举主体。", value := .term localRecall.seat }
-      | NOUN as electors  -- AI 层级原文：名词短语｜选举单位和选民
+      | NOUN  -- AI 层级原文：名词短语｜选举单位和选民
         | NOUN "选举单位" => model unit := localSupervision.unitActor => { explanation := "须另核选举关联。" }
         | CCONJ "和"
         | NOUN "选民" .conj =>
             use_term localElection.votersTerm as voters =>
               { explanation := "不因具有选民资格即可罢免任意代表。" }
-    | VERB  -- AI 层级原文：动词短语｜有权依照法律规定的程序罢免由他们选出的代表
-      | AUX "有权" => model powerKind := (.power : NKind) => { explanation := "职权不等于已行使。" }
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜依照法律规定的程序
-        | ADP "依照", { explanation := "修饰罢免。", value := .term localRecall.procedure }
-        | NOUN  -- AI 层级原文：名词短语｜法律规定的程序
-          | NOUN "法律" =>
+    | VERB as recallFrame  -- AI 层级原文：动词短语｜有权依照法律规定的程序罢免由他们选出的代表
+      | AUX "有权" .aux => model powerKind := (.power : NKind) => { explanation := "职权不等于已行使。" }
+      | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜依照法律规定的程序
+        | ADP "依照", { explanation := "修饰罢免。" }
+        | NOUN .obl  -- AI 层级原文：名词短语｜法律规定的程序
+          | NOUN "法律" .nmod =>
               use_term constitutionalSupremacy.nationalLawTerm as statute =>
                 { explanation := "程序依据。" }
           | VERB "规定的" .acl => model prescribe := recallPower.prescribe => { explanation := "限定程序。" }
           | NOUN "程序" => model procedure := recallPower.procedure => { explanation := "须核本次罢免的程序。" }
       | VERB "罢免" => model remove := recallPower.remove => { explanation := "与监督分开。" }
-      | NOUN  -- AI 层级原文：名词短语｜由他们选出的代表
-        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜由他们选出的
+      | NOUN .obj  -- AI 层级原文：名词短语｜由他们选出的代表
+        | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜由他们选出的
           | ADP "由", { explanation := "引出选举主体。", value := .term localRecall.elect }
-          | PRON "他们" => model who := localRecall.electors => { explanation := "回指选举单位和选民。" }
+          | PRON "他们" =>
+              model who : ReferentConstraint := (.sameFromSource `electoralSubjects) =>
+                { explanation := "回指本句实际选举单位与选民主体组，不合并其独立身份。" }
           | VERB "选出" => model elect := localElection.elect => { explanation := "核对第九十七条选举事实。" }
           | PART "的", { explanation := "限定罢免对象。", value := .term localRecall.elect }
         | NOUN "代表" => use_term localElection.localDeputyTerm as target => { explanation := "不能跨人替代。" }
-      , { formalization := fun node =>
-          model recallAt :=
-            (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) area districts actorKind actor
-                body deputy election recallEvent => do
-              let (expected, _, organ, position) ← localSupervision.supervisor area districts
-              if expected != actorKind || !localRecall.who.contains actorKind || position != localRecall.target ||
-                  organ != localRecall.body then none
-              else some (localRecall.powerKind, localElection.electionAt facts area districts election actor body deputy,
-                facts.answer localRecall.procedure [(⟨"role.event"⟩, recallEvent), (⟨"role.action"⟩, localRecall.remove),
-                  (⟨"role.actor"⟩, actor), (⟨"role.body"⟩, body), (⟨"role.target"⟩, deputy),
-                  (⟨"role.statute"⟩, localRecall.statute)])) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.LocalDeputySupervision
@@ -155,6 +151,8 @@ end CnLaw.Semantics.Constitution.LocalDeputySupervision
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«102-LocalDeputySupervision»
 import CnLawNational.N.Constitution.S001.Part002
+import CnLaw.Kernel.Syntax.Query.SourceQueries.BranchEvents
+import CnLaw.Kernel.Syntax.Query.SourceQueries.QualifiedCases
 open CnLaw CnLaw.Syntax CnLaw.Objects
 open CnLaw.Semantics.Constitution.LocalDeputySupervision
 open CnLaw.Semantics.Constitution.GeneralPrinciple
@@ -168,8 +166,78 @@ open CnLaw.Semantics.Constitution.LocalDeputyElections
     rows.all fun r =>
       let rules := if r.source.provision.paragraph == "1" then i_220.rules else i_221.rules
       String.join (rules.map (·.quote)) == String.join r.tree.tokens
-#guard
-  let query := fun area flag => (localSupervision.supervisor area flag).map (·.1)
+private def source102? (edition : CnLaw.Semantics.Constitution.Edition) (paragraph : String) :
+    Option NativeSentenceSource := do
+  let [source] := (article102.nativeSourcesAt edition).filter
+    (·.reading.source.provision.paragraph == paragraph) | none
+  return source
+private def electionSource102? (edition : CnLaw.Semantics.Constitution.Edition) :
+    Option NativeSentenceSource := do
+  let [source] := (article97.nativeSourcesAt edition).filter
+    (·.reading.source.provision.paragraph == "1") | none
+  return source
+private def selection102 (area : ObjectId) (districts : Option Bool) : QualifiedPredicateBranchCase :=
+  { argumentRole := .nsubj, ownerRoles := [.nmod], qualificationRole := .nmod,
+    qualification := {
+      candidate := area
+      member := fun b k => CnLaw.Organization.FactStatus.ofBool (b.value == some k)
+      modifier := fun _ _ _ => .undetermined
+      predicate := fun _ frame _ =>
+        if frame.predicate == some cityDivision.divide && frame.membersAt? .obj == some [cityDivision.district] then
+          districts.elim .undetermined CnLaw.Organization.FactStatus.ofBool else .undetermined } }
+private def supervisor102? (source : NativeSentenceSource) (area : ObjectId) (districts : Option Bool) :
+    Option (ObjectId × ObjectId × ObjectRef × ObjectId) := do
+  let report ← (selection102 area districts).selectNative source
+  let argument ← report.frame.argumentAt? .obj
+  let [member] := argument.nominalStructure | none
+  let actor ← member.ownerAlong? [.nmod]
+  return (← actor.value, ← member.headBinding.bind (·.value), ← report.owner.reference?, ← report.subject.value)
+private def election102 (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day)
+    (source : NativeSentenceSource) (area : ObjectId) (districts : Option Bool)
+    (event actor body candidate : ObjectId) : Option Bool :=
+  (QualifiedBranchEventCase.evaluateNative {
+    selection := selection102 area districts
+    evidence := facts
+    sourceRoles := [
+      ⟨⟨"role.actorSystem"⟩,[.argument .obl []],.systemWhenCategory⟩,
+      ⟨⟨"role.actorKind"⟩,[.argument .obl []],.kind⟩,
+      ⟨⟨"role.mode"⟩,[.argument .obl [.nmod],.argument .advmod []],.identity⟩,
+      ⟨⟨"role.bodySystem"⟩,[.owner],.system⟩,
+      ⟨⟨"role.bodyKind"⟩,[.owner],.kind⟩,
+      ⟨⟨"role.areaKind"⟩,[.qualifiedMember],.identity⟩,
+      ⟨⟨"role.position"⟩,[.subject],.identity⟩]
+    observedRoles := [(⟨"role.event"⟩,event),(⟨"role.actor"⟩,actor),
+      (⟨"role.body"⟩,body),(⟨"role.candidate"⟩,candidate)]
+  } source)
+
+private def recall102 (edition : CnLaw.Semantics.Constitution.Edition)
+    (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day)
+    (area : ObjectId) (districts : Option Bool) (actorKind actor body deputy election recallEvent : ObjectId) :
+    Option (NKind × Option Bool × Option Bool) := do
+  let some supervision := source102? edition "1" | none
+  let some electionSource := electionSource102? edition | none
+  let some recallSource := source102? edition "2" | none
+  let (expected, _, organ, position) ← supervisor102? supervision area districts
+  let frame ← recallSource.nativeFrameFor? ``localRecall.remove
+  let [target] ← frame.memberBindingsAt? .obj | none
+  let action ← frame.predicate
+  let mode ← frame.modality?
+  let subjects ← frame.memberBindingsAt? .nsubj
+  let referents ← recallSource.referentGroupFor? ``localRecall.who
+  guard (referents.members == subjects && referents.origin == recallSource.reading.source &&
+    expected == actorKind && referents.members.any (·.value == some actorKind) &&
+    target.value == some position && organ == localRecall.body)
+  let program ← frame.argumentAt? .advmod
+  let [procedure] := program.nominalStructure | none
+  let proc ← procedure.headBinding.bind (·.value)
+  let statute ← (procedure.ownerAlong? [.nmod]).bind (·.value)
+  return (mode,election102 facts electionSource area districts election actor body deputy,
+    facts.answer proc [(⟨"role.event"⟩,recallEvent),(⟨"role.action"⟩,action),
+      (⟨"role.actor"⟩,actor),(⟨"role.body"⟩,body),(⟨"role.target"⟩,deputy),
+      (⟨"role.statute"⟩,statute)])
+
+#guard article102.retainedEditions.all fun edition =>
+  let query := fun area flag => ((source102? edition "1").bind (fun source => supervisor102? source area flag)).map (·.1)
   let unit := some (⟨"cn.constitution.art76.electingUnit"⟩ : ObjectId)
   let voters := some (⟨"cn.role.elector"⟩ : ObjectId)
   query divisionOutline.kindProvince none == unit && query divisionOutline.kindMunicipality none == unit &&
@@ -177,7 +245,7 @@ open CnLaw.Semantics.Constitution.LocalDeputyElections
     query divisionOutline.kindCity none == none &&
     [divisionOutline.kindCounty, cityDivision.district, divisionOutline.kindTownship,
       divisionOutline.kindEthnicTownship, divisionOutline.kindTown].all (fun k => query k none == voters)
-#guard
+#guard Id.run do
   let event : ObjectId := ⟨"test.election"⟩
   let actor : ObjectId := ⟨"test.elector"⟩
   let body : ObjectId := ⟨"test.body"⟩
@@ -187,7 +255,8 @@ open CnLaw.Semantics.Constitution.LocalDeputyElections
     (⟨"role.body"⟩, body), (⟨"role.bodySystem"⟩, ⟨"cn.classification.state-organ"⟩), (⟨"role.bodyKind"⟩, ⟨"prc.local_people_congress"⟩),
     (⟨"role.areaKind"⟩, divisionOutline.kindCity), (⟨"role.candidate"⟩, person),
     (⟨"role.position"⟩, ⟨"cn.role.localCongress.deputy"⟩)]
-  let reading := localElection.model.reading
+  let some electionSource := electionSource102? .amended2018 | return false
+  let reading := electionSource.reading
   let act : ObjectId := ⟨"cn.action.electLocalDeputy"⟩
   let row : CnLaw.Objects.RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText :=
     ⟨fun role => roles.lookup role,
@@ -198,45 +267,50 @@ open CnLaw.Semantics.Constitution.LocalDeputyElections
     (⟨"role.action"⟩, ⟨"cn.constitution.art77.remove"⟩), (⟨"role.actor"⟩, actor),
     (⟨"role.body"⟩, body), (⟨"role.target"⟩, person),
     (⟨"role.statute"⟩, ⟨"cn.constitution.art5.nationalLaw"⟩)]
-  let basis := localRecall.model.reading
+  let some recallSource := source102? .amended2018 "2" | return false
+  let basis := recallSource.reading
   let record : RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText :=
     ⟨fun role => removalRoles.lookup role,
       ⟨removal, [], [⟨removal, proc, true, ⟨fun d => d == 20201201⟩, .recorded basis.source⟩]⟩⟩
-  let query := fun flag a p => localRecall.recallAt
+  let query := fun flag a p => recall102 .amended2018
     ⟨20201201, [⟨act, [reading], []⟩, ⟨proc, [basis], []⟩], [row, record], fun _ _ => true⟩
     divisionOutline.kindCity flag ⟨"cn.role.elector"⟩ a body p
-  query (some false) actor person event removal == some (.power, some true, some true) &&
+  return query (some false) actor person event removal == some (.power, some true, some true) &&
     query (some false) actor person event event == some (.power, some true, none) &&
     query (some false) actor person removal removal == some (.power, none, some true) &&
     query (some false) actor actor event removal == some (.power, none, none) &&
     query (some false) person person event removal == some (.power, none, none) &&
     query (some true) actor person event removal == none
 
--- Read the supervising party from the cited clause in each edition.
-#guard
-  let ref := localSupervision.supervisorRef
-  article102.retainedEditions.all fun edition =>
-    (localRecall.modelAt edition).any fun citingModel =>
-      (ref.resolve? citingModel.reading.source).any fun link =>
-        link.target.provision.paragraph == "1" &&
-        link.target.provision.edition == citingModel.reading.source.provision.edition &&
-        (link.value divisionOutline.kindCity (some false)).map (·.1) == some ⟨"cn.role.elector"⟩ &&
-        (link.value divisionOutline.kindCity (some true)).map (·.1) ==
-          some ⟨"cn.constitution.art76.electingUnit"⟩ &&
-        (link.value divisionOutline.kindCity none).isNone
+-- Read the actual selected supervising clause and citing recall source in
+-- each edition. No function-valued model fields are synthesized.
+#guard article102.retainedEditions.all fun edition =>
+  (source102? edition "2").any fun source =>
+    (source.referentGroupFor? ``localRecall.who).any fun group =>
+      group.origin == source.reading.source &&
+      group.members.map (·.value) == [some localRecall.unit,some localRecall.voters] &&
+      (group.members.map (·.source)).eraseDups.length == 2 &&
+      (group.observe (fun member =>
+        if member.value == some localRecall.unit then .established else .undetermined)).map (·.status) ==
+          [.established,.undetermined]
 
--- A function-valued projection must also follow the supplied edition record.
-#guard
-  [CnLaw.Semantics.Constitution.Edition.enacted1982, .amended2018].all fun edition =>
-    (localSupervision.modelAt edition).any fun model =>
-      let select := localSupervision.supervisorRef.field.select
-      let missing := { model.expected with supervisor := fun _ _ => none }
-      (select model.expected divisionOutline.kindProvince none).isSome &&
-        (select missing divisionOutline.kindProvince none).isNone
-
-example : (localSupervision.modelAt .enacted1982).map (·.expected.supervisor) =
-    some localSupervision.supervisor := rfl
-
--- The selected sentence must expose the same operations as its named nodes.
-example : (localRecall.modelAt .amended2018).map (·.expected.recallAt) = some localRecall.recallAt := rfl
+#guard article102.retainedEditions.all fun edition => Id.run do
+  let some source := source102? edition "1" | return false
+  let some citing := source102? edition "2" | return false
+  return source.reading.source.provision.edition == citing.reading.source.provision.edition &&
+    (supervisor102? source divisionOutline.kindCity (some false)).map (·.1) == some ⟨"cn.role.elector"⟩ &&
+    (supervisor102? source divisionOutline.kindCity (some true)).map (·.1) ==
+      some ⟨"cn.constitution.art76.electingUnit"⟩ &&
+    (supervisor102? source divisionOutline.kindCity none).isNone
+-- A missing actual source and an ambiguous case cannot manufacture a
+-- selected supervisor. The actual source remains validated by the kernel.
+#guard [CnLaw.Semantics.Constitution.Edition.enacted1982, .amended2018].all fun edition => Id.run do
+  let some source := source102? edition "1" | return false
+  let wrong : ClauseTree LegalModel.ReviewTypeBinding := source.tree.fold fun label children =>
+    let node : ClauseTree LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .nsubj then node.withDependency .obl else node
+  return (supervisor102? source divisionOutline.kindProvince none).isSome &&
+    source.tree.components.map (·.text) == wrong.components.map (·.text) &&
+    (supervisor102? {source with originCertificate := none, tree := wrong}
+      divisionOutline.kindProvince none).isNone
 CNLAW-END-TESTS -/

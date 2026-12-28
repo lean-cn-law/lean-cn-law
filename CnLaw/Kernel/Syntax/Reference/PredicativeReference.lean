@@ -12,10 +12,13 @@ inductive PredicativeNominalContent where
 
 namespace Syntax
 
-/-- A referential distinction is anchored to an actual grammatical role
-in the selected governing occurrence, not to the spelling of a person. -/
+/-- A referential relation is anchored to actual source occurrences, not
+to the spelling or arity of a word. Role-based readings remain in the
+governing clause; a settled explicit antecedent names its source endpoint. -/
 inductive ReferentConstraint where
   | distinctFromDependency (role : UD.DepRel)
+  | sameFromDependency (role : UD.DepRel)
+  | sameFromSource (antecedent : Lean.Name)
   deriving BEq, Repr
 
 end Syntax

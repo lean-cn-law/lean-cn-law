@@ -463,6 +463,60 @@ formalized_article fixture retained_from .enactedinitial where
     (({query with tree := changed, originCertificate := none}).validatedNormativeFrame .established
       (⟨fun _ => .established⟩ : SourceConditionEvidence)).toOption.isNone
 
+-- At one actual nominal source, a named legal position can carry both its
+-- independent stable identity and its normative modality. The generated
+-- normative projection retains the identity, not an extra authored model.
+formalized_article namedPositions retained_from .enactedinitial where
+  | S positions source 4 "1"
+    | NOUN "Holder " .nsubj => model holder : ObjectId := ⟨"fixture.position.holder"⟩ => { explanation := "Actual holder." }
+    | VERB as governingFrame
+      | VERB "has " => model ascription : NormativeAscription := .ascribes => { explanation := "Actual ascription." }
+      | NOUN .obj
+        | NOUN
+          | NOUN "right " => model right : NamedNormativePosition :=
+              { identity := ⟨"fixture.position.right"⟩, kind := .right } => { explanation := "A named right." }
+          | VERB .adjunction .acl
+            | PART "to " .mark
+            | VERB "inspect " => model inspect : ObjectId := ⟨"fixture.position.inspect"⟩ => { explanation := "Actual right content." }
+            | NOUN "records" .obj => model records : ObjectId := ⟨"fixture.position.records"⟩ => { explanation := "Actual object." }
+        | PUNCT ", "
+        | NOUN .conj
+          | NOUN "duty " => model duty : NamedNormativePosition :=
+              { identity := ⟨"fixture.position.duty"⟩, kind := .duty } => { explanation := "An independent named duty." }
+          | VERB .adjunction .acl
+            | PART "to " .mark
+            | VERB "preserve " => model preserve : ObjectId := ⟨"fixture.position.preserve"⟩ => { explanation := "Actual duty content." }
+            | NOUN "records" .obj => model preserved := positions.records => { explanation := "Actual object." }
+        | CCONJ " and "
+        | NOUN .conj
+          | NOUN "power " => model authority : NamedNormativePosition :=
+              { identity := ⟨"fixture.position.power"⟩, kind := .power } => { explanation := "An independent named power." }
+          | VERB .adjunction .acl
+            | PART "to " .mark
+            | VERB "decide " => model decide : ObjectId := ⟨"fixture.position.decide"⟩ => { explanation := "Actual power content." }
+            | NOUN "matters" .obj => model matters : ObjectId := ⟨"fixture.position.matters"⟩ => { explanation := "Actual object." }
+
+#guard (positions.syntax.normativeFrameFor? ``positions.governingFrame).any fun norm =>
+  norm.positions.map (·.modality.value) == [.right,.duty,.power] &&
+  norm.positions.map (·.modality.referent) ==
+    [some (.object positions.right.identity), some (.object positions.duty.identity),
+     some (.object positions.authority.identity)] &&
+  norm.positions.map (fun position => position.contents.map (·.predicate)) ==
+    [[some positions.inspect],[some positions.preserve],[some positions.decide]]
+-- Removing the typed normative meaning leaves the real legal identity
+-- and text, but cannot create a normative position from an ObjectId.
+#guard
+  let bad : ClauseTree ReviewTypeBinding := positions.syntax.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``positions.right then
+      node.annotate (fun category => { category with payloads := category.payloads.map fun payload =>
+        if payload.declaration == (some ``positions.right) then {payload with meaning := none} else payload })
+    else node
+  positions.syntax.components.map (·.text) == bad.components.map (·.text) &&
+    (bad.fieldOccurrence? ``positions.right).any (fun (_, node) =>
+      node.value.cat.objectBindings.any (fun (_, id) => id == positions.right.identity)) &&
+    (bad.normativeFrameFor? ``positions.governingFrame).isNone
+
 -- A direct auxiliary and nominal ascription competing in the same
 -- selected edition are not two mutually exclusive historical readings.
 formalized_article conflict retained_from .enactedinitial where
@@ -483,5 +537,51 @@ formalized_article conflict retained_from .enactedinitial where
 
 #guard (conflicting.right.queryAt .enactedinitial).isNone
 #guard (conflicting.right.queryAt .amendedlater).isSome
+
+-- A prohibition of coercion must not be transformed into a prohibition
+-- of the complementary subject's choice. The same grammar also supports
+-- a true modal head (no independent event), whose complement is its scope.
+formalized_article complementBoundary retained_from .enactedinitial where
+  | S independentEvent source 3 "1"
+    | NOUN "Authority " .nsubj => model authority : ObjectId := ⟨"fixture.scope.authority"⟩ => { explanation := "Governing participant." }
+    | VERB as governingFrame
+      | AUX "must not " .aux => model ban : NKind := .prohibition => { explanation := "Prohibition of the governing act." }
+      | VERB "force " => model force : ObjectId := ⟨"fixture.scope.force"⟩ => { explanation := "Independent governing action." }
+      | S .ccomp
+        | NOUN "citizen " .nsubj => model citizen : ObjectId := ⟨"fixture.scope.citizen"⟩ => { explanation := "Independent complementary participant." }
+        | VERB
+          | VERB "choose " => model choose : ObjectId := ⟨"fixture.scope.choose"⟩ => { explanation := "Subordinate choice, not the governing prohibition." }
+          | NOUN "belief" .obj => model belief : ObjectId := ⟨"fixture.scope.belief"⟩ => { explanation := "Choice object." }
+  | S operatorHead source 3 "2"
+    | NOUN "Authority " .nsubj => model authority := independentEvent.authority => { explanation := "Governing participant." }
+    | VERB as governingFrame
+      | VERB "permits " => model permit : NKind := .permission => { explanation := "Here the actual lexical head denotes the permission, not an independent event." }
+      | S .ccomp
+        | NOUN "citizen " .nsubj => model citizen := independentEvent.citizen => { explanation := "Holder of the permitted conduct." }
+        | VERB
+          | VERB "choose " => model choose := independentEvent.choose => { explanation := "Actual permitted content." }
+          | NOUN "belief" .obj => model belief := independentEvent.belief => { explanation := "Actual choice object." }
+
+#guard (independentEvent.syntax.normativeFrameFor? ``independentEvent.governingFrame).any fun norm =>
+  norm.positions.map (·.modality.value) == [.prohibition] &&
+  (norm.positions.flatMap (·.contents)).map (·.predicate) == [some independentEvent.force] &&
+  norm.governing.subjectBinding?.bind (·.value) == some independentEvent.authority &&
+  (norm.governing.clauseAt? .ccomp).any (fun path =>
+    (independentEvent.syntax.predicateExtentFrames? path false).any fun frames =>
+      frames.map (·.predicate) == [some independentEvent.choose] &&
+      frames.all (fun frame => frame.subjectBinding?.bind (·.value) == some independentEvent.citizen))
+#guard (operatorHead.syntax.normativeFrameFor? ``operatorHead.governingFrame).any fun norm =>
+  norm.positions.map (·.modality.value) == [.permission] &&
+  (norm.positions.flatMap (·.contents)).map (·.predicate) == [some operatorHead.choose] &&
+  (norm.positions.flatMap (·.contents)).all (fun frame =>
+    frame.subjectBinding?.bind (·.value) == some operatorHead.citizen)
+-- Exact retained text does not justify changing the actual clause argument
+-- into a nominal object or substituting the complementary actor.
+#guard
+  let bad : ClauseTree ReviewTypeBinding := independentEvent.syntax.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .ccomp then node.withDependency .obj else node
+  independentEvent.syntax.components.map (·.text) == bad.components.map (·.text) &&
+    (bad.normativeFrameFor? ``independentEvent.governingFrame).isNone
 
 end NativeRetainedNormativeAlternatives

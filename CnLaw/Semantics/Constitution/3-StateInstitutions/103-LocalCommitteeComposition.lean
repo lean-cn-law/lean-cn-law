@@ -34,94 +34,96 @@ formalized_article article103
 
   | S localSeats source "1"
     -- AI 层级原文：句子｜县级以上的地方各级人民代表大会常务委员会由主任、副主任若干人和委员若干人组成，对本级人民代表大会负责并报告工作。
-    | NOUN  -- AI 层级原文：名词短语｜县级以上的地方各级人民代表大会常务委员会
-      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜县级以上的
-        | NOUN "县级" => use_term localStanding.countyRankTerm as threshold => { explanation := "适用层级下限。" }
-        | ADP "以上" => model inclusive := localStanding.inclusive => { explanation := "包含本级。" }
-        | PART "的", { explanation := "限制人大范围。", value := .term localStanding.threshold }
-      | NOUN "地方各级人民代表大会" =>
-          use_term powerOrgans.localCongressTerm as congress =>
-            { explanation := "常委会所属的地方人大。" }
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜县级以上的地方各级人民代表大会常务委员会
+      | NOUN .nmod
+        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜县级以上的
+          | NOUN "县级" => use_term localStanding.countyRankTerm as threshold => { explanation := "适用层级下限。" }
+          | ADP "以上" .nmod => model inclusive := localStanding.inclusive => { explanation := "包含本级。" }
+          | PART "的" .case, { explanation := "限制人大范围。", value := .term localStanding.threshold }
+        | NOUN "地方各级人民代表大会" =>
+            use_term powerOrgans.localCongressTerm as congress =>
+              { explanation := "常委会所属的地方人大。" }
       | NOUN "常务委员会" =>
           use_term localStanding.localCommitteeTerm as committee =>
             { explanation := "非全国人大常委会。" }
-    | VERB  -- AI 层级原文：动词短语｜由主任、副主任若干人和委员若干人组成
-      | ADP "由", { explanation := "引出组成。", value := .term localSeats.compose }
-      | NOUN  -- AI 层级原文：名词短语｜主任、副主任若干人和委员若干人
-        | NOUN "主任" =>
-            model chair : ObjectId := ⟨"cn.office.localCommittee.chair"⟩ =>
-              { explanation := "不将若干人前移。" }
-        | PUNCT "、"
-        | NOUN .conj  -- AI 层级原文：名词短语｜副主任若干人
-          | NOUN "副主任" =>
-              model vice : ObjectId := ⟨"cn.office.localCommittee.viceChair"⟩ =>
-                { explanation := "数量另有依据。" }
-          | NUM "若干人" => model viceCount : Option Nat := none => { explanation := "未明示副主任人数。" }
-        | CCONJ "和", { explanation := "并列列出委员。", value := .term localSeats.compose }
-        | NOUN .conj  -- AI 层级原文：名词短语｜委员若干人
-          | NOUN "委员" =>
-              model ordinary : ObjectId := ⟨"cn.office.localCommittee.member"⟩ =>
-                { explanation := "单列委员。" }
-          | NUM "若干人" => model memberCount : Option Nat := none => { explanation := "不推定与副主任人数相等。" }
-      | VERB "组成" => model compose := offices.compose => { explanation := "只复用组成动作。" }
-      , { formalization := fun node =>
-          model seats :=
-            (localSeats.inclusive, localSeats.threshold, localSeats.congress, localSeats.committee, localSeats.compose,
-             localSeats.chair, (localSeats.vice, localSeats.viceCount), (localSeats.ordinary, localSeats.memberCount)) => node }
-    | PUNCT "，"
-    | VERB .conj  -- AI 层级原文：动词短语｜对本级人民代表大会负责并报告工作
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对本级人民代表大会
-        | ADP "对", { explanation := "负责和报告共用接收机关。", value := .term localSeats.recipient }
-        | NOUN "本级" => model same := executiveHeads.same => { explanation := "限本级人大。" }
-        | NOUN "人民代表大会" => model recipient := ordinaryLocal.congress => { explanation := "接受工作报告。" }
-      | VERB as duties  -- AI 层级原文：动词短语｜负责并报告
-        | VERB "负责" => model answerable := accountability.responsibility => { explanation := "与报告分别核对。" }
-        | CCONJ "并"
-        | VERB "报告" .conj => model report := accountability.report => { explanation := "报告本委员会工作。" }
-      | NOUN "工作" => model work := accountability.work => { explanation := "报告对象。" }
-      , { formalization := fun node =>
-          model performanceAt :=
-            (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) committee congress matter action => do
-              let .category sys cat := localSeats.recipient | none
-              if localSeats.duties.contains action then
-                facts.answer action [(⟨"role.actor"⟩, committee), (⟨"role.actorKind"⟩, localSeats.committee),
-                  (localSeats.same, congress), (⟨"role.recipientSystem"⟩, sys), (⟨"role.recipientKind"⟩, cat),
-                  (⟨"role.matter"⟩, matter), (⟨"role.subject"⟩, localSeats.work)]
-              else none) => node }
+    | VERB as committeePredicates
+      | VERB  -- AI 层级原文：动词短语｜由主任、副主任若干人和委员若干人组成
+        | ADP .adjunction .obl
+          | ADP "由", { explanation := "引出组成。" }
+          | NOUN .obl  -- AI 层级原文：名词短语｜主任、副主任若干人和委员若干人
+            | NOUN "主任" =>
+                model chair : ObjectId := ⟨"cn.office.localCommittee.chair"⟩ =>
+                  { explanation := "不将若干人前移。" }
+            | PUNCT "、"
+            | NOUN .conj  -- AI 层级原文：名词短语｜副主任若干人
+              | NOUN "副主任" =>
+                  model vice : ObjectId := ⟨"cn.office.localCommittee.viceChair"⟩ =>
+                    { explanation := "数量另有依据。" }
+              | NOUN .nummod
+                | NUM "若干" .nummod =>
+                    model viceCount : CnLaw.Semantics.ComparisonConditions.IndefiniteCardinality := .unspecified =>
+                      { explanation := "未明示副主任人数。" }
+                | NOUN "人" =>
+                    model viceUnit : CnLaw.Semantics.ComparisonConditions.Unit := .count =>
+                      { explanation := "以人员计。" }
+            | CCONJ "和", { explanation := "并列列出委员。" }
+            | NOUN .conj  -- AI 层级原文：名词短语｜委员若干人
+              | NOUN "委员" =>
+                  model ordinary : ObjectId := ⟨"cn.office.localCommittee.member"⟩ =>
+                    { explanation := "单列委员。" }
+              | NOUN .nummod
+                | NUM "若干" .nummod =>
+                    model memberCount : CnLaw.Semantics.ComparisonConditions.IndefiniteCardinality := .unspecified =>
+                      { explanation := "不推定与副主任人数相等。" }
+                | NOUN "人" =>
+                    model memberUnit : CnLaw.Semantics.ComparisonConditions.Unit := .count =>
+                      { explanation := "以人员计。" }
+        | VERB "组成" => model compose := offices.compose => { explanation := "只复用组成动作。" }
+      | PUNCT "，"
+      | VERB .conj as duties model dutyKind : NKind := .duty  -- AI 层级原文：动词短语｜对本级人民代表大会负责并报告工作
+        | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜对本级人民代表大会
+          , { description := "同一受领机关分配至两项义务。", adjunctDistribution := .distributive }
+          | ADP "对", { explanation := "负责和报告共用接收机关。" }
+          | NOUN .obl
+            | NOUN "本级" .nmod => model same := executiveHeads.same => { explanation := "限本级人大。" }
+            | NOUN "人民代表大会" => model recipient := ordinaryLocal.congress => { explanation := "接受工作报告。" }
+        | VERB  -- AI 层级原文：动词短语｜负责并报告工作
+          | VERB "负责" => model answerable := accountability.responsibility => { explanation := "与报告分别核对。" }
+          | CCONJ "并"
+          | VERB .conj
+            | VERB "报告" => model report := accountability.report => { explanation := "报告本委员会工作。" }
+            | NOUN "工作" .obj => model work := accountability.work => { explanation := "报告的内容；工作仍是两项职责的共同事项。" }
     | PUNCT "。"
 
   | S localCommitteeElection source "2"
     -- AI 层级原文：句子｜县级以上的地方各级人民代表大会选举并有权罢免本级人民代表大会常务委员会的组成人员。
-    | NOUN  -- AI 层级原文：名词短语｜县级以上的地方各级人民代表大会
-      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜县级以上的
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜县级以上的地方各级人民代表大会
+      | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜县级以上的
         | NOUN "县级" => use_term localStanding.countyRankTerm as threshold => { explanation := "适用层级下限。" }
-        | ADP "以上" => model inclusive := localStanding.inclusive => { explanation := "包含本级。" }
+        | ADP "以上" .nmod => model inclusive := localStanding.inclusive => { explanation := "包含本级。" }
         | PART "的", { explanation := "限制人大范围。", value := .term localStanding.threshold }
       | NOUN "地方各级人民代表大会" =>
           use_term powerOrgans.localCongressTerm as congress =>
             { explanation := "常委会所属的地方人大。" }
-    | VERB  -- AI 层级原文：动词短语｜选举并有权罢免本级人民代表大会常务委员会的组成人员
-      | VERB "选举" => model elect := executiveHeads.elect => { explanation := "本级人大选举。" }
-      | CCONJ "并", { explanation := "并列罢免职权。", value := .term localCommitteeElection.mode }
-      | AUX "有权" => model mode := (.power : NKind) => { explanation := "有权不等于已行使。" }
-      | VERB "罢免" => model remove := executiveHeads.remove => { explanation := "罢免本级常委会组成人员。" }
-      | NOUN  -- AI 层级原文：名词短语｜本级人民代表大会常务委员会的组成人员
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜本级人民代表大会常务委员会的
-          | NOUN "本级" => model same := executiveHeads.same => { explanation := "不延及下一级。" }
-          | NOUN "人民代表大会" => model owner := ordinaryLocal.congress => { explanation := "所属人大。" }
+    | VERB as electionFrames  -- AI 层级原文：动词短语｜选举并有权罢免本级人民代表大会常务委员会的组成人员
+      | VERB
+        | VERB "选举" => model elect := executiveHeads.elect => { explanation := "本级人大选举。" }
+        | CCONJ "并", { explanation := "并列罢免职权。" }
+        | VERB .conj
+          | AUX "有权" .aux => model mode := (.power : NKind) => { explanation := "有权不等于已行使。" }
+          | VERB "罢免" => model remove := executiveHeads.remove => { explanation := "罢免本级常委会组成人员。" }
+      | NOUN .obj  -- AI 层级原文：名词短语｜本级人民代表大会常务委员会的组成人员
+        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜本级人民代表大会常务委员会的
+          | NOUN .nmod
+            | NOUN "本级" .nmod => model same := executiveHeads.same => { explanation := "不延及下一级。" }
+            | NOUN "人民代表大会" => model owner := ordinaryLocal.congress => { explanation := "所属人大。" }
           | NOUN "常务委员会" =>
               use_term localStanding.localCommitteeTerm as committee =>
                 { explanation := "所涉常委会。" }
-          | PART "的", { explanation := "限定人员归属。", value := .term localCommitteeElection.committee }
+          | PART "的", { explanation := "限定人员归属。" }
         | NOUN "组成人员" =>
             use_term proposal.committeeMemberTerm as members =>
               { explanation := "包括主任和副主任，不限于普通委员。" }
-      , { formalization := fun node =>
-          model power :=
-            (localCommitteeElection.congress, localCommitteeElection.inclusive, localCommitteeElection.threshold,
-             localCommitteeElection.elect, localCommitteeElection.mode, localCommitteeElection.remove,
-             localCommitteeElection.same, localCommitteeElection.owner, localCommitteeElection.committee,
-             localCommitteeElection.members) => node }
     | PUNCT "。"
 
   | S localIncompatibility source "3"
@@ -172,6 +174,7 @@ end CnLaw.Semantics.Constitution.LocalCommitteeComposition
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
+import CnLaw.Kernel.Syntax.Query.SourceQueries.Measures
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«103-LocalCommitteeComposition»
 import CnLawNational.N.Constitution.S001.Part002
 open CnLaw CnLaw.Syntax CnLaw.Objects
@@ -186,10 +189,107 @@ open CnLawNational.N.Constitution.S001
     i_224.rules.map (·.kind) == [.prohibition] &&
     [i_222,i_223,i_224].all fun item => rows.any fun r =>
       String.join (item.rules.map (·.quote)) == String.join r.tree.tokens
-#guard localSeats.viceCount.isNone && localSeats.memberCount.isNone &&
-  localSeats.vice != localSeats.ordinary &&
-  localSeats.duties == [⟨"cn.constitution.art69.responsibility"⟩, ⟨"cn.constitution.art69.report"⟩] &&
+private def seatGeometry103? (edition : CnLaw.Semantics.Constitution.Edition) :
+    Option (List SourceNominalMember) := do
+  let [source] := (article103.nativeSourcesAt edition).filter
+    (·.reading.source.provision.paragraph == "1") | none
+  let frame ← source.nativeFrameFor? ``localSeats.compose
+  let subject ← frame.argumentAt? .nsubj
+  let [committee] := subject.nominalStructure | none
+  guard (committee.headBinding.any (·.value == some localSeats.committee) &&
+    (committee.ownerAlong? [.nmod]).bind SourceBinding.reference? == some localSeats.congress &&
+    (committee.ownerAlong? [.nmod,.nmod]).bind (·.value) == some localSeats.threshold &&
+    (committee.ownerAlong? [.nmod,.nmod,.nmod]).bind (·.value) == some localSeats.inclusive &&
+    frame.predicate == some localSeats.compose && (frame.argumentAt? .obj).isNone)
+  let argument ← frame.argumentAt? .obl
+  return argument.nominalStructure
+
+private def indefinite103 (member : SourceNominalMember) : Bool :=
+  (member.indefiniteMeasures?).any fun measures =>
+    match measures with
+    | [measure] => measure.amount.value == .unspecified && measure.unit.value == .count &&
+        measure.amount.source != measure.unit.source && member.exactMeasures?.isNone
+    | _ => false
+#guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,.amended1999,
+    .amended2004,.amended2018].all fun edition =>
+  (seatGeometry103? edition).any fun members =>
+    match members with
+    | [chair,vice,ordinary] =>
+      members.map (fun m => m.headBinding.bind (·.value)) ==
+        [some localSeats.chair,some localSeats.vice,some localSeats.ordinary] &&
+      chair.exactMeasures? == some [] && chair.indefiniteMeasures? == some [] &&
+      indefinite103 vice && indefinite103 ordinary && vice.headSource != ordinary.headSource
+    | _ => false
+private def duties103? (edition : CnLaw.Semantics.Constitution.Edition) :
+    Option (ObjectId × ObjectRef × ObjectId × ObjectId × List ObjectId) := do
+  let [source] := (article103.nativeSourcesAt edition).filter
+    (·.reading.source.provision.paragraph == "1") | none
+  let responsibility ← source.nativeFrameFor? ``localSeats.answerable
+  let report ← source.nativeFrameFor? ``localSeats.report
+  guard (responsibility.headSource != report.headSource &&
+    (responsibility.scopedModalities.map (·.value)).eraseDups == [.duty] &&
+    (report.scopedModalities.map (·.value)).eraseDups == [.duty])
+  let subject ← responsibility.argumentAt? .nsubj
+  let recipient ← responsibility.argumentAt? .obl
+  let object ← report.argumentAt? .obj
+  guard (report.argumentAt? .nsubj == some subject &&
+    report.argumentAt? .obl == some recipient && (responsibility.argumentAt? .obj).isNone)
+  let [actor] := subject.bindings | none
+  let [nominal] := recipient.nominalStructure | none
+  let [work] := object.bindings | none
+  let receiver ← nominal.headBinding.bind SourceBinding.reference?
+  let same ← (nominal.ownerAlong? [.nmod]).bind (·.value)
+  return (← actor.value,receiver,same,← work.value,[← responsibility.predicate,← report.predicate])
+#guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,.amended1999,
+    .amended2004,.amended2018].all fun edition =>
+  duties103? edition == some (localSeats.committee,localSeats.recipient,localSeats.same,localSeats.work,
+    [⟨"cn.constitution.art69.responsibility"⟩, ⟨"cn.constitution.art69.report"⟩])
+#guard localSeats.vice != localSeats.ordinary &&
   localCommitteeElection.remove == ⟨"cn.action.remove"⟩ && localCommitteeElection.elect == ⟨"cn.action.elect"⟩
+private def performance103 (edition : CnLaw.Semantics.Constitution.Edition)
+    (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day)
+    (committee congress matter action : ObjectId) : Option Bool := do
+  let (actor,recipient,same,work,duties) ← duties103? edition
+  let .category sys cat := recipient | none
+  guard (duties.contains action)
+  facts.answer action [(⟨"role.actor"⟩,committee),(⟨"role.actorKind"⟩,actor),
+    (same,congress),(⟨"role.recipientSystem"⟩,sys),(⟨"role.recipientKind"⟩,cat),
+    (⟨"role.matter"⟩,matter),(⟨"role.subject"⟩,work)]
+#guard
+  let facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day := ⟨20201201, [], [], fun _ _ => true⟩
+  performance103 .amended2018 facts ⟨"committee"⟩ ⟨"congress"⟩ ⟨"matter"⟩ localSeats.report == none &&
+  performance103 .amended2018 facts ⟨"committee"⟩ ⟨"congress"⟩ ⟨"matter"⟩ localSeats.compose == none
+
+private def electionGeometry103 (edition : CnLaw.Semantics.Constitution.Edition) :
+    Option (ObjectRef × ObjectId × ObjectId × ObjectId × NKind × ObjectId × ObjectId × ObjectRef × ObjectId × ObjectId) := do
+  let [source] := (article103.nativeSourcesAt edition).filter
+    (·.reading.source.provision.paragraph == "2") | none
+  let election ← source.nativeFrameFor? ``localCommitteeElection.elect
+  let removal ← source.nativeFrameFor? ``localCommitteeElection.remove
+  guard (election.headSource != removal.headSource && election.modality?.isNone)
+  let subject ← election.argumentAt? .nsubj
+  let removalSubject ← removal.argumentAt? .nsubj
+  let argument ← election.argumentAt? .obj
+  let removalArgument ← removal.argumentAt? .obj
+  guard (subject == removalSubject && argument == removalArgument)
+  let [actor] := subject.nominalStructure | none
+  let [target] := argument.nominalStructure | none
+  let body ← actor.headBinding.bind SourceBinding.reference?
+  let rank ← (actor.ownerAlong? [.nmod]).bind (·.value)
+  let inclusive ← (actor.ownerAlong? [.nmod,.nmod]).bind (·.value)
+  let committee ← (target.ownerAlong? [.nmod]).bind (·.value)
+  let owner ← (target.ownerAlong? [.nmod,.nmod]).bind SourceBinding.reference?
+  let same ← (target.ownerAlong? [.nmod,.nmod,.nmod]).bind (·.value)
+  let member ← target.headBinding.bind (·.value)
+  return (body,inclusive,rank,← election.predicate,← removal.modality?,← removal.predicate,same,owner,committee,member)
+
+#guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,.amended1999,
+    .amended2004,.amended2018].all fun edition =>
+  electionGeometry103 edition == some
+    (powerOrgans.localCongress,localCommitteeElection.inclusive,localCommitteeElection.threshold,
+      localCommitteeElection.elect,.power,localCommitteeElection.remove,localCommitteeElection.same,
+      localCommitteeElection.owner,localCommitteeElection.committee,localCommitteeElection.members)
+
 private def incompatibilityGeometry103 (edition : CnLaw.Semantics.Constitution.Edition) :
     Option (ObjectRef × ObjectId × ObjectId × ObjectId × ObjectId × NKind × List ObjectRef × ObjectId × ObjectId) := do
   let [source] := (article103.nativeSourcesAt edition).filter

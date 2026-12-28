@@ -31,11 +31,11 @@ private def ClauseTree.validConditionScopes (tree : ClauseTree Component) : Bool
 scope. Do not group independent rules when inspecting the resulting tree. -/
 private def ClauseTree.foldOperands (tree : ClauseTree Component)
     (combine : ConditionGrouping → Result → List Result → Result)
-    (fact : ClauseCategory Component → Lean.Name → Option (Facts → Result))
-    (subject : Option (Lean.Name × ClauseTree Component) := none) :
-    Except ConditionError (CompiledCondition Facts Result) := do
+    (fact : Bool → ClauseCategory Component → Lean.Name → Option (Facts → Result))
+    (subject : Option (SharedConditionSubject × ClauseTree Component) := none) :
+    Except ConditionError (CompiledCondition Facts Result × List Lean.Name) := do
   unless tree.validConditionScopes do throw .invalidScope
-  let compile := fun (part : ClauseTree Component) =>
+  let compile := fun (part : ClauseTree Component) (shared : Bool) =>
     (part.fold fun label
       (children : List (PhraseStructure.Tree.Label (ClauseCategory Component) (LegalModel.SourceComponent Component) ×
         Except ConditionError (Option (CompiledCondition Facts Result)))) =>
@@ -70,29 +70,33 @@ private def ClauseTree.foldOperands (tree : ClauseTree Component)
               return some part
           unless (label.terminal?.isSome || label.cat.fields.contains name) && parts.isEmpty && group.isNone do
             throw .nonLeafOperand
-          let some resolve := fact label.cat name | throw (.unresolvedInput name)
+          let some resolve := fact shared label.cat name | throw (.unresolvedInput name)
           return some ⟨resolve, [name]⟩
         CompiledCondition.ofChildren combine group parts
       (label, result)).2
-  let localPlan ← compile tree
-  let compiled ← match subject with
-    | none => pure localPlan
+  let localPlan ← compile tree false
+  let selection : Except ConditionError (Option (CompiledCondition Facts Result) × List Lean.Name) := match subject with
+    | none => pure (localPlan, [])
     | some (key, owner) => do
       unless owner.validConditionScopes do throw .invalidScope
-      let some shared ← compile owner | throw .missingOperand
-      unless shared.inputs == [key] do throw .invalidScope
-      CompiledCondition.ofChildren combine (some .all) (shared :: localPlan.toList)
+      let some shared ← compile owner true | throw .missingOperand
+      match key with
+      | .operand name => unless shared.inputs == [name] do throw .invalidScope
+      | .group => unless shared.inputs.length > 1 do throw .invalidScope
+      let combined ← CompiledCondition.ofChildren combine (some .all) (shared :: localPlan.toList)
+      return (combined, shared.inputs)
+  let (compiled, sharedKeys) ← selection
   match compiled with
   | none => throw .missingRoot
   | some condition =>
       unless condition.inputs.eraseDups.length == condition.inputs.length do throw .duplicateInput
-      return condition
+      return (condition, sharedKeys)
 
 
 private def ClauseTree.compileOperands (tree : ClauseTree Component)
     (fact : ClauseCategory Component → Lean.Name → Option (Facts → FactStatus)) :
     Except ConditionError (CompiledCondition Facts) :=
-  tree.foldOperands ConditionGrouping.evaluate fact
+  (tree.foldOperands ConditionGrouping.evaluate (fun _ => fact)).map Prod.fst
 
 /-- A selected effect, its original condition scope and the observations
 on this case. Pending keys point back into the tree; they do not form a
@@ -101,7 +105,7 @@ structure ConditionalConclusion (Effect : Type) where
   candidate : LegalModel Effect
   field : Lean.Name
   path : GornAddress
-  subject : Option (GornAddress × Lean.Name)
+  subject : Option (GornAddress × SharedConditionSubject)
   scope : FactStatus
   exception : FactStatus
   observations : List (Lean.Name × FactStatus)
@@ -111,7 +115,7 @@ structure ConditionalConclusion (Effect : Type) where
 /-- Resolve a shared subject in the clause that actually owns this predicate.
 A nominal head outside a relative clause cannot fill its subject slot. -/
 private def ClauseTree.subjectFor (tree : ClauseTree Component) (path : GornAddress)
-    (part : ClauseTree Component) (predicate : Lean.Name) : Except ConditionError (Option (GornAddress × Lean.Name)) := do
+    (part : ClauseTree Component) (predicate : Lean.Name) : Except ConditionError (Option (GornAddress × SharedConditionSubject)) := do
   let some key := part.value.cat.conditionSubject | return none
   let some clause := tree.enclosingClauseAt? path | throw .invalidScope
   let some args := tree.argumentsAt? clause | throw .invalidScope
@@ -124,14 +128,25 @@ private def ClauseTree.subjectFor (tree : ClauseTree Component) (path : GornAddr
   -- A lexical condition may use its local slot; an explicitly named
   -- phrase uses the exact declaration in the same sentence namespace.
   -- Resolve the real subject occurrence, never accept a suffix match.
-  let canonical := if key.isAtomic then predicate.getPrefix ++ key else key
-  let resolvedInputs : List Lean.Name := owner.positionedSubtrees.filterMap fun (offset, node) => do
+  let positioned := owner.positionedSubtrees
+  let resolvedInputs : List Lean.Name := positioned.filterMap fun (offset, node) => do
     let input ← node.value.cat.conditionInput
-    guard ((input == key || input == canonical) &&
-      tree.enclosingClauseAt? (address * offset) == some scope)
+    guard (tree.enclosingClauseAt? (address * offset) == some scope)
     return input
-  let [input] := resolvedInputs.eraseDups | throw .invalidScope
-  return some (address, input)
+  match key with
+  | .operand name =>
+    let canonical := if name.isAtomic then predicate.getPrefix ++ name else name
+    let [input] := (resolvedInputs.filter (fun input => input == name || input == canonical)).eraseDups |
+      throw .invalidScope
+    return some (address, .operand input)
+  | .group =>
+    unless resolvedInputs.eraseDups.length > 1 &&
+        (positioned.filter (fun (_, node) => node.value.cat.conditionInput.isSome)).length == resolvedInputs.length do
+      throw .invalidScope
+    unless positioned.any (fun (offset, node) =>
+      node.value.cat.conditionGrouping.isSome && tree.enclosingClauseAt? (address * offset) == some scope) do
+      throw .invalidScope
+    return some (address, .group)
 
 /-- A model on the focal constituent of a conditional link also owns
 its supporting clause. Select the existing parent occurrence; there is
@@ -151,7 +166,7 @@ private def ClauseTree.linkedRuleScope (tree : ClauseTree Component)
 /-- Locate the rule and its grammatical subject in one source realization.
 Used by both rule construction and lookup of the returned condition source. -/
 def ClauseTree.ruleOccurrence (tree : ClauseTree Component) (name : Lean.Name) :
-    Except ConditionError (GornAddress × ClauseTree Component × Option (GornAddress × Lean.Name)) := do
+    Except ConditionError (GornAddress × ClauseTree Component × Option (GornAddress × SharedConditionSubject)) := do
   let some (path, part) := tree.fieldOccurrence? name | throw .missingRoot
   let (scope, source) := tree.linkedRuleScope path part
   match tree.subjectFor path part name with
@@ -268,8 +283,8 @@ class ConditionEvidence (Facts : Type) (Input : Type := Facts) where
   /-- Adapt the resolved observations to the selected rule, without
   rereading any evidence or guessing an operand from its position. -/
   input {Component : Type u} : ClauseTree Component → Facts →
-    List (Lean.Name × FactStatus) → Option Input :=
-    by exact fun _ facts _ => some facts
+    List (Lean.Name × FactStatus) → Option (GornAddress × SharedConditionSubject) → Option Input :=
+    by exact fun _ facts _ _ => some facts
   reader {Component : Type u} : ClauseTree Component → ClauseCategory Component →
     Lean.Name → Option (Facts → FactStatus)
   orderedKeys : Option (List Lean.Name) := none
@@ -278,19 +293,20 @@ class ConditionEvidence (Facts : Type) (Input : Type := Facts) where
 private def ConditionEvidence.compile {Component : Type u} (binding : ConditionEvidence.{u} Facts Input)
     (tree : ClauseTree Component) (combine : ConditionGrouping → Result → List Result → Result)
     (observe : Lean.Name → FactStatus → Result)
-    (subject : Option (Lean.Name × ClauseTree Component) := none)
+    (subject : Option (SharedConditionSubject × ClauseTree Component) := none)
     (source : ClauseTree Component := tree) :
     Except ConditionError (CompiledCondition Facts Result) := do
-  let shared := subject.map Prod.fst
-  if binding.subjectReader.isSome && shared.isNone then throw .invalidScope
-  let plan ← tree.foldOperands combine (subject := subject) fun cat key => do
+  if binding.subjectReader.isSome && subject.isNone then throw .invalidScope
+  let (plan, sharedKeys) ← tree.foldOperands combine (subject := subject) fun shared cat key => do
     let read ← match binding.subjectReader with
       | some byIdentity =>
-        if shared == some key then byIdentity <$> cat.conditionObject else binding.reader source cat key
+        if shared then byIdentity <$> cat.conditionObject else binding.reader source cat key
       | none => binding.reader source cat key
     return fun facts => observe key (read facts)
   if let some keys := binding.orderedKeys then
-    let expected := if binding.subjectReader.isSome then shared.toList ++ keys else keys
+    -- Reuse the exact shared inputs returned by the one structural fold,
+    -- rather than guessing the subject prefix from the local arity.
+    let expected := if binding.subjectReader.isSome then sharedKeys ++ keys else keys
     unless plan.inputs == expected do throw .missingOperand
   return plan
 
@@ -364,7 +380,7 @@ instance : ConditionEvidence (ObjectId → Objects.ObjectRef → FactStatus)
   reader source _ key := do
     let (action, actor) ← (source.conditionActorAt key).toOption
     return fun facts => facts action actor
-  input _ facts _ := some (BoundCondition.observeActor facts)
+  input _ facts _ _ := some (BoundCondition.observeActor facts)
 
 /-- Observe an explicitly interpreted local pair without a table of
 node names. The requested facts are context object then selected object. -/
@@ -389,7 +405,7 @@ def ClauseTree.objectObservationInput (source : ClauseTree Component)
 
 instance : ConditionEvidence (ObjectId → ObjectId → FactStatus) (ObjectId → FactStatus) where
   reader := (inferInstance : ConditionEvidence (ObjectId → ObjectId → FactStatus)).reader
-  input source _ observations := source.objectObservationInput observations
+  input source _ observations _ := source.objectObservationInput observations
 
 /-- A condition can bind its head leaf while the dependency attaches the
 surrounding phrase. Read the closest applicable ancestor inside its own
@@ -435,7 +451,7 @@ def ClauseTree.checkConditionArgument? (source : ClauseTree Component) (key : Le
 exactly one bound operand. The source, not the caller, identifies it. -/
 instance : ConditionEvidence (ObjectId → FactStatus) FactStatus where
   reader := (inferInstance : ConditionEvidence (ObjectId → FactStatus)).reader
-  input _ _ observations := match observations with
+  input _ _ observations _ := match observations with
     | [(_, status)] => some status
     | _ => none
 
@@ -471,7 +487,7 @@ def ClauseTree.matchesReading (tree : ClauseTree Component) (reading : LegalMode
 
 def ClauseTree.prepareConditions {Component : Type u} (tree : ClauseTree Component)
     (evidence : ConditionEvidence.{u} Facts Input) (name : Lean.Name) :
-    Except ConditionError (GornAddress × Option (GornAddress × Lean.Name) ×
+    Except ConditionError (GornAddress × Option (GornAddress × SharedConditionSubject) ×
       CompiledCondition Facts Assessment) :=
   match tree.ruleOccurrence name with
   | .error problem => .error problem
@@ -598,7 +614,7 @@ def ClauseTree.RuleAgrees [evidence : ConditionEvidence.{u} Facts Input] {Compon
   ∀ valid scope facts supplied,
     let ready := (tree.prepareConditions evidence (sourceNode field.name)).toOption.get valid
     let trace := ready.2.2.evaluate facts
-    evidence.input tree facts trace.observations = some supplied →
+    evidence.input tree facts trace.observations ready.2.1 = some supplied →
       (field.select model.expected).applies (scope, supplied) = scope.and trace.status
 
 /-- Retain the selected field while elaborating its evidence parameter. -/
@@ -657,7 +673,7 @@ def ClauseTree.queryRule {Component : Type u}
     let rule := field.select model.expected
     do
       let trace := plan.evaluate facts
-      let some supplied := evidence.input tree facts trace.observations | throw .missingOperand
+      let some supplied := evidence.input tree facts trace.observations subject | throw .missingOperand
       let input := (scope, supplied)
       let applicable := scope.and trace.status
       if agreement.isNone then
@@ -667,13 +683,48 @@ def ClauseTree.queryRule {Component : Type u}
       return ⟨⟨model.reading, rule.effect⟩, sourceNode field.name, path, subject, scope, exception, trace.observations,
         if status == .undetermined then trace.pending else [], status⟩
 
+/-- Public case observations of a checked prepared condition plan. The
+private trace representation is not part of the caller's proof interface. -/
+def CompiledCondition.caseStatus (plan : CompiledCondition Facts Assessment)
+    (facts : Facts) : FactStatus :=
+  (plan.evaluate facts).status
+
+/-- Read the actual typed input from the prepared plan, using the same
+source, observations and shared-subject binding as the rule query. -/
+def ClauseTree.preparedInput {Component : Type u} (tree : ClauseTree Component)
+    (evidence : ConditionEvidence.{u} Facts Input)
+    (plan : CompiledCondition Facts Assessment)
+    (facts : Facts) (subject : Option (GornAddress × SharedConditionSubject)) : Option Input :=
+  evidence.input tree facts (plan.evaluate facts).observations subject
+
+/-- Project a successful checked query without unfolding its concrete
+source model in downstream proofs. Both plan selection and actual typed
+input are hypotheses; incompatible rules or missing evidence do not pass. -/
+theorem ClauseTree.queryRule_project {Component : Type u}
+    (tree : ClauseTree Component) (model : LegalModel Model)
+    (field : LegalModel.ClauseField Model (RulePair.Rule (FactStatus × Input) Effect FactStatus))
+    (scope : FactStatus) (facts : Facts) (evidence : ConditionEvidence.{u} Facts Input)
+    (path : GornAddress) (subject : Option (GornAddress × SharedConditionSubject))
+    (plan : CompiledCondition Facts Assessment) (input : Input)
+    (reading : tree.matchesReading model.reading = true)
+    (prepared : tree.prepareConditions evidence (sourceNode field.name) = .ok (path, subject, plan))
+    (supplied : tree.preparedInput evidence plan facts subject = some input)
+    (agrees : (field.select model.expected).applies (scope, input) =
+      scope.and (plan.caseStatus facts)) :
+    (tree.queryRule model field scope facts (evidence := evidence) (agreement := none)).toOption.map
+      (fun answer => (answer.status, answer.candidate.expected)) =
+      some ((field.select model.expected).activeStatus (scope, input), (field.select model.expected).effect) := by
+  unfold ClauseTree.preparedInput at supplied
+  unfold CompiledCondition.caseStatus at agrees
+  simp [ClauseTree.queryRule, reading, prepared, supplied, agrees, RulePair.Rule.activeStatus, pure, Except.pure, Except.toOption]
+
 theorem ClauseTree.queryRule_status [evidence : ConditionEvidence.{u} Facts Input] {Component : Type u}
     (tree : ClauseTree Component) (model : LegalModel Model)
     (field : LegalModel.ClauseField Model (RulePair.Rule (FactStatus × Input) Effect FactStatus))
     {agreement : Option (PLift (tree.RuleAgrees (evidence := evidence) model field))}
     (scope : FactStatus) (facts : Facts) (answer : ConditionalConclusion Effect)
     (h : tree.queryRule (evidence := evidence) model field scope facts (agreement := agreement) = .ok answer) :
-    ∃ input, evidence.input tree facts answer.observations = some input ∧
+    ∃ input, evidence.input tree facts answer.observations answer.subject = some input ∧
       answer.status = (field.select model.expected).activeStatus (scope, input) ∧
       answer.candidate.expected = (field.select model.expected).effect := by
   unfold ClauseTree.queryRule at h
@@ -685,7 +736,7 @@ theorem ClauseTree.queryRule_status [evidence : ConditionEvidence.{u} Facts Inpu
     obtain ⟨path, subject, plan⟩ := ready
     rw [hp] at h
     dsimp only at h
-    cases hi : evidence.input tree facts (plan.evaluate facts).observations with
+    cases hi : evidence.input tree facts (plan.evaluate facts).observations subject with
     | none => rw [hi] at h; contradiction
     | some input =>
       rw [hi] at h

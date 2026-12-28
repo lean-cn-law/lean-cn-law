@@ -181,7 +181,7 @@ instance [ObservedConditionInput Input] : ConditionEvidence.{u} SourceConditionE
   reader source _ key := do
     let bound ← source.conditionSource? key
     return fun facts => facts.observe bound
-  input source _ observations := ObservedConditionInput.fromObservations source observations
+  input source _ observations subject := ObservedConditionInput.fromObservations source observations subject
 
 
 /-- A caller supplies factual qualification and occurrence observations;

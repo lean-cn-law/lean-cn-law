@@ -189,8 +189,8 @@ formalized_article article37
                       { explanation := "沿用第三十三条第一款的公民身份认定；缺证不作否定。" }
               | PART "的",
                 { explanation := "公民的人身自由。", value := .term prohibitDetentionAndSearch.citizenForDeprivation }
-            | NOUN use_term personalFreedomInviolable.personalFreedomTerm  -- AI 层级原文：名词短语｜人身自由
-              | NOUN "人身" =>
+            | NOUN as libertyScope use_term personalFreedomInviolable.personalFreedomTerm  -- AI 层级原文：名词短语｜人身自由
+              | NOUN "人身" .compound =>
                   model libertySphere := personalFreedomInviolable.personalSphere =>
                     { explanation := "复用第一款的人身范围，仍需核对同一公民是否遭受剥夺或限制。" }
               | NOUN "自由" =>
@@ -206,9 +206,6 @@ formalized_article article37
                 reason := "「以其他方法」也可只就近限定「剥夺」，不及于「限制」。只有明确选中这项才按该限定范围推理。" }],
               formalization := fun node =>
                 model personalFreedom := prohibitDetentionAndSearch.libertyObject =>
-                model libertyScope :
-                  (PropertyAttribution ObjectId ObjectId) :=
-                  ⟨prohibitDetentionAndSearch.libertyObject, prohibitDetentionAndSearch.libertySphere⟩ =>
                 model freedomConditions :=
                   (fun (scope, citizen, detention, unlawfulDetention, otherMethod, deprivation, restriction, unlawfulOther) =>
                     FactStatus.and scope (FactStatus.or (prohibitDetentionAndSearch.detentionTest.combinePair unlawfulDetention detention)
@@ -793,8 +790,9 @@ private def detentionVersusDeprivation (action : CnLaw.Objects.ObjectId) (method
   arg.nominalStructure.any fun member =>
     member.headBinding.any (·.value == some personalFreedomInviolable.personalFreedom) &&
     (member.ownerAlong? [.compound]).any (·.value == some personalFreedomInviolable.personalSphere)
-#guard prohibitDetentionAndSearch.libertyScope.subject == personalFreedomInviolable.personalFreedom
-#guard prohibitDetentionAndSearch.libertyScope.property == personalFreedomInviolable.personalSphere
+#guard prohibitDetentionAndSearch.libertyScope.head == personalFreedomInviolable.personalFreedom
+#guard (prohibitDetentionAndSearch.libertyScope.modifierAt? .compound).any
+  (·.value == personalFreedomInviolable.personalSphere)
 
 -- 固定程序事实的 81 组仍保留。这里把外层效力、身份和逮捕事实全部放开，
 -- 并用独立的右结合公式检查实际编译结果。失败的编译不可能等于 .ok。

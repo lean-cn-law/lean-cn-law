@@ -141,7 +141,7 @@ instance : ConditionEvidence RoleConditionEvidence (ObjectId → FactStatus) whe
     let (role, address) ← source.conditionAttachment? key conditionArgumentRoles
     source.checkConditionArgument? key role address
     return fun facts => facts.observe role bound.object
-  input source _ observations := source.objectObservationInput observations
+  input source _ observations _ := source.objectObservationInput observations
 
 def RoleConditionEvidence.subjectAndTrigger (subject trigger : ObjectId → FactStatus) :
     RoleConditionEvidence :=

@@ -224,7 +224,7 @@ private def spanText (row : SentenceProjection) (span : Nat × Nat) : String :=
       spanText row acts.span == "侮辱、诽谤和诬告陷害" && acts.parent == means.parent)
 
 #print axioms prohibitedDignityActs.prohibitAt
-#print axioms article38.reviewProjection.get
+#print axioms article38.reviewProjection
 #guard prohibitedDignityActs.termEntries.get.any (fun row => !row.declaresTerm && row.spelling == "公民")
 
 open CnLaw.Semantics.Constitution

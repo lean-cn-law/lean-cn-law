@@ -2057,6 +2057,7 @@ formalized_article implicitScopeExample retained_from .enacted2020 where
       | CCONJ "or", { explanation := "Alternatives.", value := .term ConditionGrouping.any }
       | NOUN "B" .conj => model actorB : ObjectId := ⟨"fixture.actorB"⟩ => { explanation := "B." }
     | VERB
+      | VERB "has" => model carrier : ObjectId := ⟨"fixture.carrier"⟩ => { explanation := "Carrier for the two groups, not a fact." }
       | VERB .any model acts
         | VERB "C" => model actC : ObjectId := ⟨"fixture.actC"⟩ => { explanation := "C." }
         | CCONJ "or", { explanation := "Alternatives.", value := .term ConditionGrouping.any }
@@ -2078,6 +2079,46 @@ open CnLaw.Organization in
       if key == scopedAlternatives.actorB || key == scopedAlternatives.actD then .established
       else if key == scopedAlternatives.objectE || key == scopedAlternatives.objectF then .undetermined
       else .negated) == .undetermined
+
+-- A nested choice and a separate predicate phrase jointly form the
+-- premise. The actual independent execution is not a bare carrier.
+formalized_article mixedPredicatePremise retained_from .enacted2020 where
+  | S routePremise source 130 "13"
+    | VERB
+      | S .conditional .not
+        | S
+          | S
+            | VERB
+              | VERB "approve" => model approveRoute : ObjectId := ⟨"fixture.route.approve"⟩ => { explanation := "First authority." }
+              | CCONJ "or" .any
+              | VERB "decide" .conj => model decideRoute : ObjectId := ⟨"fixture.route.decide"⟩ => { explanation := "Second authority." }
+          | CCONJ "or" .any, { explanation := "The last route is independent." }
+          | S .conj
+            | VERB "confirm" => model confirmRoute : ObjectId := ⟨"fixture.route.confirm"⟩ => { explanation := "Third authority." }
+        | VERB
+          | ADP "and", { explanation := "Implementation is a separate requirement." }
+          | S
+            | VERB "execute" => model executeRoute : ObjectId := ⟨"fixture.route.execute"⟩ => { explanation := "Implementation." }
+      | VERB model rule := NKind.prohibition
+        | VERB "detain" => model detain : ObjectId := ⟨"fixture.route.detain"⟩ => { explanation := "Prohibited occurrence." }
+
+open CnLaw.Organization in
+#guard
+  let states := [FactStatus.established,.negated,.undetermined]
+  (routePremise.syntax.compileBoundConditions (Facts := ObjectId → FactStatus)).toOption.any fun plan =>
+    plan.inputs == [`approveRoute,`decideRoute,`confirmRoute,`executeRoute] &&
+    states.all fun a => states.all fun b => states.all fun c => states.all fun execute =>
+      plan.evaluate (fun id =>
+        if id == routePremise.approveRoute then a
+        else if id == routePremise.decideRoute then b
+        else if id == routePremise.confirmRoute then c
+        else if id == routePremise.executeRoute then execute else .undetermined) ==
+        (((a.or b).or c).and execute).not
+
+open CnLaw.Organization in
+#guard
+  (scopedAlternatives.syntax.compileBoundConditions (Facts := ObjectId → FactStatus)).toOption.any fun plan =>
+    plan.inputs == [`actorA,`actorB,`actC,`actD,`objectE,`objectF]
 
 formalized_article implicitCollection retained_from .enacted2020 where
   | S choices source 8 "1"
@@ -2167,6 +2208,25 @@ run_cmd do
     | NOUN "A"
     | CCONJ "+" through .amended2004 => { explanation := "scope" }
     | NOUN "B" .obj through .amended2004 => someValue)
+  -- Logical member detection concerns grammatical positions, not the
+  -- source annotation or the edition of a separator.
+  let head ← `(articleIndentedLine| | VERB "approve")
+  let sibling ← `(articleIndentedLine| | VERB "decide" .conj)
+  let wrong ← `(articleIndentedLine| | VERB "decide" .obj)
+  let direct ← `(articleIndentedLine| | CCONJ "or" .any)
+  let annotated ← `(articleIndentedLine| | CCONJ "or" .any, { explanation := "Alternative." })
+  let windowed ← `(articleIndentedLine| | CCONJ "or" .cc through .amended2004)
+  let reviewed ← `(articleIndentedLine| | CCONJ "or" .cc through .amended2004 => { explanation := "Alternative." })
+  let separator ← `(articleIndentedLine| | PUNCT "," .punct, { explanation := "Boundary." })
+  let notSeparator ← `(articleIndentedLine| | NOUN "or" .obj, { explanation := "A real noun." })
+  let form := fun (node : TSyntax `articleIndentedLine) => (⟨parsed node⟩ : TSyntax `articleIndentedLine)
+  let forms := #[direct,annotated,windowed,reviewed,separator].map form
+  unless forms.all (fun middle => coordinationSeparator middle &&
+      directMemberSequence #[form head,middle,form sibling] &&
+      !directMemberSequence #[form head,middle,form wrong]) &&
+      !coordinationSeparator (form notSeparator) &&
+      !directMemberSequence #[form head,form notSeparator,form sibling] do
+    throwError "a written separator must not change the actual conjunct scope"
   let resolves := fun (line : TSyntax `articleIndentedLine) =>
     match (⟨parsed line⟩ : TSyntax `articleIndentedLine) with
     | `(articleIndentedLine| | $_tag:ident $children:articleIndentedLine*) =>

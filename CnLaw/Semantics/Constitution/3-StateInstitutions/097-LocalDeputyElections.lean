@@ -20,39 +20,40 @@ formalized_article article97
   where
   | S localElection source "1"
     -- AI 层级原文：句子｜省、直辖市、设区的市的人民代表大会代表由下一级的人民代表大会选举；县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表由选民直接选举。
-    | S
+    | S as electionFrames
       -- AI 层级原文：从句｜省、直辖市、设区的市的人民代表大会代表由下一级的人民代表大会选举；县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表由选民直接选举
       | S  -- AI 层级原文：从句｜省、直辖市、设区的市的人民代表大会代表由下一级的人民代表大会选举
-        | NOUN  -- AI 层级原文：名词短语｜省、直辖市、设区的市的人民代表大会代表
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜省、直辖市、设区的市的
-            | NOUN as indirectAreas  -- AI 层级原文：名词短语｜省、直辖市、设区的市
-              | NOUN "省" =>
-                  model province : (ObjectId × Option Bool) := (ordinaryLocal.province, none) =>
-                    { explanation := "本项按省类别适用，未另加设区条件。" }
-              | PUNCT "、"
-              | NOUN "直辖市" .conj =>
-                  use_term divisionOutline.municipalityTerm =>
-                    model municipality : (ObjectId × Option Bool) := (ordinaryLocal.municipality, none) =>
-                      { explanation := "本项按直辖市类别适用，未另加设区条件。" }
-              | PUNCT "、"
-              | NOUN .conj  -- AI 层级原文：名词短语｜设区的市
-                | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜设区的
-                  | VERB "设", { explanation := "市是否设区，需按当时实际情况核证。", value := .term localElection.city.2 }
-                  | NOUN "区", { explanation := "市所设的区，不是自治区域。", value := .term cityDivision.district }
-                  | PART "的", { explanation := "只修饰本项的市。", value := .term localElection.city }
-                | NOUN "市" =>
-                    model city : (ObjectId × Option Bool) := (divisionOutline.kindCity, some true) =>
-                      { explanation := "保留设区条件，不从市名推断级别。" }
-            | PART "的", { explanation := "本组限定代表所属的人大。", value := .term localElection.indirectAreas }
-          | NOUN "人民代表大会" => model upper := ordinaryLocal.congress => { explanation := "被选代表所属机关。" }
+        | NOUN .nsubj  -- AI 层级原文：名词短语｜省、直辖市、设区的市的人民代表大会代表
+          | NOUN .nmod
+            | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜省、直辖市、设区的市的
+              | NOUN  -- AI 层级原文：名词短语｜省、直辖市、设区的市
+                | NOUN "省" =>
+                    model province : ObjectId := ordinaryLocal.province =>
+                      { explanation := "本项按省类别适用，未另加设区条件。" }
+                | PUNCT "、"
+                | NOUN "直辖市" .conj =>
+                    use_term divisionOutline.municipalityTerm =>
+                      model municipality : ObjectId := ordinaryLocal.municipality =>
+                        { explanation := "本项按直辖市类别适用，未另加设区条件。" }
+                | PUNCT "、"
+                | NOUN .conj  -- AI 层级原文：名词短语｜设区的市
+                  | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜设区的
+                    | VERB "设" => model partition := cityDivision.divide => { explanation := "市是否设区，需按当时实际情况核证。" }
+                    | NOUN "区" .obj => model districts := cityDivision.district => { explanation := "市所设的区，不是自治区域。" }
+                    | PART "的", { explanation := "只修饰本项的市。" }
+                  | NOUN "市" =>
+                      model city : ObjectId := divisionOutline.kindCity =>
+                        { explanation := "保留设区条件，不从市名推断级别。" }
+              | PART "的", { explanation := "本组限定代表所属的人大。" }
+            | NOUN "人民代表大会" => model upper := ordinaryLocal.congress => { explanation := "被选代表所属机关。" }
           | NOUN "代表" export_term localDeputyTerm =>
               model deputy : ObjectId := ⟨"cn.role.localCongress.deputy"⟩ =>
                 { explanation := "本条为地方人大代表，不能沿用第五十九条限定全国人大的代表身份。" }
         | VERB  -- AI 层级原文：动词短语｜由下一级的人民代表大会选举
-          | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由下一级的人民代表大会
+          | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜由下一级的人民代表大会
             | ADP "由", { explanation := "指明选举机关。", value := .term localElection.electorCongress }
-            | NOUN  -- AI 层级原文：名词短语｜下一级的人民代表大会
-              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜下一级的
+            | NOUN .obl  -- AI 层级原文：名词短语｜下一级的人民代表大会
+              | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜下一级的
                 | NOUN "下一级" =>
                     model immediatelyBelow : ObjectId := ⟨"relation.administration.immediateLower"⟩ =>
                       { explanation := "只取相对被选机关的下一级，不包括任意下级。" }
@@ -65,80 +66,57 @@ formalized_article article97
                 { explanation := "地方代表选举，区别于第五十九条全国人大代表的选举。" }
       | PUNCT "；"
       | S .conj  -- AI 层级原文：从句｜县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表由选民直接选举
-        | NOUN  -- AI 层级原文：名词短语｜县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜县、不设区的市、市辖区、乡、民族乡、镇的
-            | NOUN as directAreas  -- AI 层级原文：名词短语｜县、不设区的市、市辖区、乡、民族乡、镇
-              | NOUN "县" =>
-                  model county : (ObjectId × Option Bool) := (ordinaryLocal.county, none) =>
-                    { explanation := "本项按县类别适用，未另加设区条件。" }
-              | PUNCT "、"
-              | NOUN .conj  -- AI 层级原文：名词短语｜不设区的市
-                | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜不设区的
-                  | ADV "不", { explanation := "只否定设区，不否定选举。", value := .term localElection.unpartitionedCity.2 }
-                  | VERB "设", { explanation := "市是否设区，需按当时实际情况核证。", value := .term localElection.unpartitionedCity.2 }
-                  | NOUN "区", { explanation := "市所设的区，不是自治区域。", value := .term cityDivision.district }
-                  | PART "的", { explanation := "只修饰本项的市。", value := .term localElection.unpartitionedCity }
-                | NOUN "市" =>
-                    model unpartitionedCity : (ObjectId × Option Bool) := (divisionOutline.kindCity, some false) =>
-                      { explanation := "保留设区条件，不从市名推断级别。" }
-              | PUNCT "、"
-              | NOUN "市辖区" .conj =>
-                  model district : (ObjectId × Option Bool) := (ordinaryLocal.district, none) =>
-                    { explanation := "本项按市辖区类别适用，未另加设区条件。" }
-              | PUNCT "、"
-              | NOUN "乡" .conj =>
-                  model township : (ObjectId × Option Bool) := (ordinaryLocal.township, none) =>
-                    { explanation := "本项按乡类别适用，未另加设区条件。" }
-              | PUNCT "、"
-              | NOUN "民族乡" .conj =>
-                  use_term divisionOutline.ethnicTownshipTerm =>
-                    model ethnicTownship : (ObjectId × Option Bool) := (ordinaryLocal.ethnicTownship, none) =>
-                      { explanation := "本项按民族乡类别适用，未另加设区条件。" }
-              | PUNCT "、"
-              | NOUN "镇" .conj =>
-                  model town : (ObjectId × Option Bool) := (ordinaryLocal.town, none) =>
-                    { explanation := "本项按镇类别适用，未另加设区条件。" }
-            | PART "的", { explanation := "仅本组由选民直接选举。", value := .term localElection.directAreas }
-          | NOUN "人民代表大会" =>
-              model lower := ordinaryLocal.congress =>
-                { explanation := "直接选举的代表所属的人大。" }
+        | NOUN .nsubj  -- AI 层级原文：名词短语｜县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表
+          | NOUN .nmod
+            | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜县、不设区的市、市辖区、乡、民族乡、镇的
+              | NOUN  -- AI 层级原文：名词短语｜县、不设区的市、市辖区、乡、民族乡、镇
+                | NOUN "县" =>
+                    model county : ObjectId := ordinaryLocal.county =>
+                      { explanation := "本项按县类别适用，未另加设区条件。" }
+                | PUNCT "、"
+                | NOUN .conj  -- AI 层级原文：名词短语｜不设区的市
+                  | VERB .adjunction .acl .not .all  -- AI 层级原文：动词短语·修饰｜不设区的
+                    | ADV "不", { explanation := "只否定设区，不否定选举。" }
+                    | VERB "设" => model partitionDirect := cityDivision.divide => { explanation := "市是否设区，需按当时实际情况核证。" }
+                    | NOUN "区" .obj => model districtsDirect := cityDivision.district => { explanation := "市所设的区，不是自治区域。" }
+                    | PART "的", { explanation := "只修饰本项的市。" }
+                  | NOUN "市" =>
+                      model unpartitionedCity : ObjectId := divisionOutline.kindCity =>
+                        { explanation := "保留设区条件，不从市名推断级别。" }
+                | PUNCT "、"
+                | NOUN "市辖区" .conj =>
+                    model district : ObjectId := ordinaryLocal.district =>
+                      { explanation := "本项按市辖区类别适用，未另加设区条件。" }
+                | PUNCT "、"
+                | NOUN "乡" .conj =>
+                    model township : ObjectId := ordinaryLocal.township =>
+                      { explanation := "本项按乡类别适用，未另加设区条件。" }
+                | PUNCT "、"
+                | NOUN "民族乡" .conj =>
+                    use_term divisionOutline.ethnicTownshipTerm =>
+                      model ethnicTownship : ObjectId := ordinaryLocal.ethnicTownship =>
+                        { explanation := "本项按民族乡类别适用，未另加设区条件。" }
+                | PUNCT "、"
+                | NOUN "镇" .conj =>
+                    model town : ObjectId := ordinaryLocal.town =>
+                      { explanation := "本项按镇类别适用，未另加设区条件。" }
+              | PART "的", { explanation := "仅本组由选民直接选举。" }
+            | NOUN "人民代表大会" =>
+                model lower := ordinaryLocal.congress =>
+                  { explanation := "直接选举的代表所属的人大。" }
           | NOUN "代表" =>
               use_term localElection.localDeputyTerm as directDeputy =>
                 { explanation := "同一地方代表角色，产生路径不同。" }
         | VERB  -- AI 层级原文：动词短语｜由选民直接选举
-          | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由选民
+          | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜由选民
             | ADP "由", { explanation := "引出选民。", value := .term localElection.voters }
-            | NOUN "选民" export_term votersTerm =>
+            | NOUN "选民" .obl export_term votersTerm =>
                 model voters : ObjectId := ⟨"cn.role.elector"⟩ =>
                   { explanation := "需要选民资格，不把所有公民自动当作选民。" }
-          | ADV "直接" => model direct : ObjectId := ⟨"cn.election.direct"⟩ => { explanation := "只修饰选民选举分支。" }
+          | ADV "直接" .advmod => model direct : ObjectId := ⟨"cn.election.direct"⟩ => { explanation := "只修饰选民选举分支。" }
           | VERB "选举" =>
               use_term localElection.localElectionTerm as directElection =>
                 { explanation := "选举行为，未据此认定已经当选。" }
-      , { formalization := fun node =>
-          model route :=
-            (fun (kind : ObjectId) (districts : Option Bool) =>
-              let accepts := fun (item : ObjectId × Option Bool) =>
-                item.1 == kind && (item.2.isNone || item.2 == districts)
-              match localElection.indirectAreas.any accepts, localElection.directAreas.any accepts with
-              | true, false => some (localElection.upper, localElection.deputy, localElection.elect,
-                  (Sum.inl localElection.electorCongress : ObjectRef ⊕ ObjectId), localElection.immediatelyBelow)
-              | false, true => some (localElection.lower, localElection.directDeputy, localElection.directElection,
-                  Sum.inr localElection.voters, localElection.direct)
-              | _, _ => none) =>
-          model electionAt :=
-            (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day)
-                kind districts event actor body candidate => do
-              let (organ, role, action, who, how) ← localElection.route kind districts
-              let .category sys cat := organ | none
-              let actorRoles : List (ObjectId × ObjectId) ← match who with
-                | .inl (.category system category) => some [(⟨"role.actorSystem"⟩, system), (⟨"role.actorKind"⟩, category)]
-                | .inr voter => some [(⟨"role.actorKind"⟩, voter)]
-                | _ => none
-              facts.answer action (actorRoles ++ ([(⟨"role.event"⟩, event), (⟨"role.actor"⟩, actor),
-                (⟨"role.mode"⟩, how), (⟨"role.body"⟩, body),
-                (⟨"role.bodySystem"⟩, sys), (⟨"role.bodyKind"⟩, cat), (⟨"role.areaKind"⟩, kind),
-                (⟨"role.candidate"⟩, candidate), (⟨"role.position"⟩, role)] : List (ObjectId × ObjectId)))) => node }
     | PUNCT "。"
 
   | S localQuota source "2"  -- AI 层级原文：句子｜地方各级人民代表大会代表名额和代表产生办法由法律规定。
@@ -184,8 +162,58 @@ open CnLawNational.N.Constitution.S001
     i_210.rules.map (·.kind) == [.procedure,.procedure] && rows.all fun r =>
       let rules := if r.source.provision.paragraph == "1" then i_210.rules else i_211.rules
       String.join (rules.map (·.quote)) == String.join r.tree.tokens
-#guard
-  let path := fun area flag => (localElection.route area flag).map fun r => r.2.2.2
+private def source97? (edition : CnLaw.Semantics.Constitution.Edition) : Option NativeSentenceSource := do
+  let [source] := (article97.nativeSourcesAt edition).filter
+    (·.reading.source.provision.paragraph == "1") | none
+  return source
+private def selection97 (area : ObjectId) (districts : Option Bool) : QualifiedPredicateBranchCase :=
+  { argumentRole := .nsubj, ownerRoles := [.nmod], qualificationRole := .nmod,
+    qualification := {
+      candidate := area
+      member := fun b k => CnLaw.Organization.FactStatus.ofBool (b.value == some k)
+      modifier := fun _ _ _ => .undetermined
+      predicate := fun _ frame _ =>
+        if frame.predicate == some cityDivision.divide && frame.membersAt? .obj == some [cityDivision.district] then
+          districts.elim .undetermined CnLaw.Organization.FactStatus.ofBool else .undetermined } }
+private def route97? (edition : CnLaw.Semantics.Constitution.Edition) (area : ObjectId)
+    (districts : Option Bool) : Option ((ObjectRef ⊕ ObjectId) × ObjectId) := do
+  let some source := source97? edition | none
+  let actual ← (selection97 area districts).selectNative source
+  let [actor] ← actual.frame.memberBindingsAt? .obl | none
+  let reference ← actor.reference?
+  let argument ← actual.frame.argumentAt? .obl
+  let [member] := argument.nominalStructure | none
+  match reference with
+  | .category _ _ =>
+    let qualifier ← member.ownerAlong? [.nmod]
+    return (Sum.inl reference, ← qualifier.value)
+  | .object id =>
+    let modifier ← actual.frame.argumentAt? .advmod
+    let [mode] := modifier.bindings | none
+    return (Sum.inr id, ← mode.value)
+  | _ => none
+
+private def election97 (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day)
+    (source : NativeSentenceSource) (area : ObjectId) (districts : Option Bool)
+    (event actor body candidate : ObjectId) : Option Bool :=
+  (QualifiedBranchEventCase.evaluateNative {
+    selection := selection97 area districts
+    evidence := facts
+    sourceRoles := [
+      ⟨⟨"role.actorSystem"⟩,[.argument .obl []],.systemWhenCategory⟩,
+      ⟨⟨"role.actorKind"⟩,[.argument .obl []],.kind⟩,
+      ⟨⟨"role.mode"⟩,[.argument .obl [.nmod],.argument .advmod []],.identity⟩,
+      ⟨⟨"role.bodySystem"⟩,[.owner],.system⟩,
+      ⟨⟨"role.bodyKind"⟩,[.owner],.kind⟩,
+      ⟨⟨"role.areaKind"⟩,[.qualifiedMember],.identity⟩,
+      ⟨⟨"role.position"⟩,[.subject],.identity⟩]
+    observedRoles := [(⟨"role.event"⟩,event),(⟨"role.actor"⟩,actor),
+      (⟨"role.body"⟩,body),(⟨"role.candidate"⟩,candidate)]
+  } source)
+
+#guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,
+    .amended1999,.amended2004,.amended2018].all fun edition =>
+  let path := fun area flag => route97? edition area flag
   let via := some ((Sum.inl (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩) : ObjectRef ⊕ ObjectId), (⟨"relation.administration.immediateLower"⟩ : ObjectId))
   let direct := some ((Sum.inr ⟨"cn.role.elector"⟩ : ObjectRef ⊕ ObjectId), (⟨"cn.election.direct"⟩ : ObjectId))
   [divisionOutline.kindProvince, divisionOutline.kindMunicipality].all (fun k => path k none == via) &&
@@ -193,7 +221,7 @@ open CnLawNational.N.Constitution.S001
       divisionOutline.kindEthnicTownship, divisionOutline.kindTown].all (fun k => path k none == direct) &&
     path divisionOutline.kindCity none == none && path divisionOutline.kindCity (some true) == via &&
     path divisionOutline.kindCity (some false) == direct && path divisionOutline.kindAutonomousCounty none == none
-#guard
+#guard Id.run do
   let event : ObjectId := ⟨"test.election"⟩
   let actor : ObjectId := ⟨"test.elector"⟩
   let body : ObjectId := ⟨"test.body"⟩
@@ -203,14 +231,15 @@ open CnLawNational.N.Constitution.S001
     (⟨"role.body"⟩, body), (⟨"role.bodySystem"⟩, ⟨"cn.classification.state-organ"⟩), (⟨"role.bodyKind"⟩, ⟨"prc.local_people_congress"⟩),
     (⟨"role.areaKind"⟩, divisionOutline.kindCity), (⟨"role.candidate"⟩, person),
     (⟨"role.position"⟩, ⟨"cn.role.localCongress.deputy"⟩)]
-  let reading := localElection.model.reading
+  let some source := source97? .amended2018 | return false
+  let reading := source.reading
   let act : ObjectId := ⟨"cn.action.electLocalDeputy"⟩
   let row : CnLaw.Objects.RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText :=
     ⟨fun role => roles.lookup role,
       ⟨event, [], [⟨event, act, true, ⟨fun d => d == 20201201⟩, .recorded reading.source⟩]⟩⟩
-  let query := localElection.electionAt ⟨20201201, [⟨act, [reading], []⟩], [row], fun _ _ => true⟩
+  let query := election97 ⟨20201201, [⟨act, [reading], []⟩], [row], fun _ _ => true⟩ source
     divisionOutline.kindCity
-  query (some false) event actor body person == some true &&
+  return query (some false) event actor body person == some true &&
     query (some true) event actor body person == none &&
     query (some false) event body actor person == none &&
     query (some false) ⟨"other.event"⟩ actor body person == none &&

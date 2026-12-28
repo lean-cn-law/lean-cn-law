@@ -890,7 +890,7 @@ private def ClauseTree.scopedPredicateReader (source : ClauseTree Component) (ke
 
 instance : ConditionEvidence ScopedPredicateEvidence (ObjectId → FactStatus) where
   reader source _ key := source.scopedPredicateReader key
-  input source _ observations := source.objectObservationInput observations
+  input source _ observations _ := source.objectObservationInput observations
 
 /-- Read evidence for a member of the selected source binding. The caller
 supplies the meaning of absence, since some source lists leave cases open. -/
@@ -1060,37 +1060,128 @@ private def ObservedConditionSlot.members : ObservedConditionSlot → List Obser
   | .fact member => [member]
   | .collection _ members => members
 
-private def ClauseTree.observedConditionSlots? (source : ClauseTree Component)
-    (observations : List (Lean.Name × FactStatus)) : Option (List ObservedConditionSlot) := do
-  guard ((observations.map Prod.fst).eraseDups.length == observations.length)
+/-- The actual ordered source operand geometry, independent of case status. -/
+abbrev ConditionOperandGeometry := Lean.Name × Option ObjectId × List GornAddress
+
+/-- Resolve the source's collections and operands once per case. -/
+def ClauseTree.observedConditionGeometry? (source : ClauseTree Component)
+    (subject : Option (GornAddress × SharedConditionSubject)) :
+    Option (List GornAddress × List ConditionOperandGeometry) := do
   -- Once per case, actual source geometry and condition bindings. Subsequent
   -- typed projections consume this one plan without another tree traversal.
   let nodes := source.positionedSubtrees
-  let collections ← (nodes.filter (·.2.value.cat.conditionCollection)).mapM fun (path, node) => do
+  let collections : List GornAddress ← (nodes.filter (·.2.value.cat.conditionCollection)).mapM fun (path, node) => do
     guard node.value.cat.conditionGrouping.isSome
     return path
+  -- The selected rule already certified its actual shared subject.
+  -- Its complete observations form one object-addressed input, even
+  -- when the author did not name a nominal collection. Local slots
+  -- continue to use the existing collection geometry independently.
+  let shared := subject.map Prod.fst
+  let selected : Option (List GornAddress) := match shared with
+    | none => pure collections
+    | some owner => do
+      let some part := source.subtreeAt owner | none
+      guard (part.value.cat.dependency == some .nsubj ||
+        part.value.cat.dependency == some .csubj)
+      return owner :: collections.filter (fun path =>
+        !(path.depth ≥ owner.depth && path.take owner.depth == owner))
+  let collections ← selected
   let operands := nodes.filterMap fun (path, node) => do
     let key ← node.value.cat.conditionInput
     guard (node.value.terminal?.isSome || node.value.cat.fields.contains key)
-    let parents := collections.filter (fun group => path.depth > group.depth && path.take group.depth == group)
+    let parents := collections.filter (fun group =>
+      (path.depth > group.depth || shared == some group && path == group) &&
+        path.take group.depth == group)
     return (key, node.value.cat.conditionObject, parents)
-  let mut byKey : Std.HashMap Lean.Name (List (Option ObjectId × List GornAddress)) := {}
-  for (key, object, parents) in operands do
-    byKey := byKey.insert key ((object,parents) :: (byKey[key]?.getD []))
-  let indexed := byKey
-  let entries ← observations.mapM fun (key, status) => do
-    let [(object,parents)] := indexed[key]?.getD [] | none
+  return (collections, operands)
+
+/-- The actual distinct-key index used by the case decoder. -/
+private def insertConditionOperand
+    (index : Std.HashMap Lean.Name (List (Option ObjectId × List GornAddress)))
+    (operand : ConditionOperandGeometry) :=
+  index.insert operand.1 ((operand.2.1, operand.2.2) :: (index[operand.1]?.getD []))
+
+def conditionOperandIndex (operands : List ConditionOperandGeometry) :
+    Std.HashMap Lean.Name (List (Option ObjectId × List GornAddress)) :=
+  operands.foldl insertConditionOperand {}
+
+/-- Proof specification of the same hash index. Lookup correctness does not
+require reducing its opaque hash implementation. -/
+private theorem conditionOperandIndex_fold_lookup (operands : List ConditionOperandGeometry)
+    (index : Std.HashMap Lean.Name (List (Option ObjectId × List GornAddress)))
+    (key : Lean.Name) :
+    ((operands.foldl insertConditionOperand index)[key]?).getD [] =
+      (operands.filterMap fun operand =>
+        if operand.1 == key then some (operand.2.1, operand.2.2) else none).reverse ++
+      (index[key]?.getD []) := by
+  induction operands generalizing index with
+  | nil => rfl
+  | cons first rest ih =>
+    rw [List.foldl_cons, ih]
+    simp only [insertConditionOperand, Std.HashMap.getElem?_insert, List.filterMap_cons]
+    by_cases h : first.1 == key <;> simp_all [List.reverse_cons, List.append_assoc]
+
+theorem conditionOperandIndex_lookup (operands : List ConditionOperandGeometry) (key : Lean.Name) :
+    ((conditionOperandIndex operands)[key]?).getD [] =
+      (operands.filterMap fun operand =>
+        if operand.1 == key then some (operand.2.1, operand.2.2) else none).reverse := by
+  rw [conditionOperandIndex, conditionOperandIndex_fold_lookup]
+  simp
+
+/-- A resolved source slot before attaching the caller's case observation. -/
+structure ObservedConditionBinding where
+  key : Lean.Name
+  object : Option ObjectId
+  group : Option GornAddress
+  deriving Repr, DecidableEq
+
+/-- Validate actual ordered source geometry, not the caller's statuses.
+Duplicate, missing, partial and reordered source bindings remain errors. -/
+def resolveConditionGeometry (geometry : List GornAddress × List ConditionOperandGeometry)
+    (observations : List (Lean.Name × Payload)) : Option (List (ObservedConditionBinding × Payload)) := do
+  guard ((observations.map Prod.fst).eraseDups.length == observations.length)
+  let (collections, operands) := geometry
+  let indexed := conditionOperandIndex operands
+  let entries ← observations.mapM fun (key, payload) => do
+    let [(object, parents)] := indexed[key]?.getD [] | none
     guard (parents.length ≤ 1)
-    return ((⟨key,status,object⟩ : ObservedConditionMember),parents.head?)
+    return ((⟨key, object, parents.head?⟩ : ObservedConditionBinding), payload)
   -- A partial group, or a reordered group whose identities happen to agree,
   -- cannot be used as an object-addressed input to a different rule.
   for path in collections do
-    let actual := entries.filterMap fun (member, owner) => if owner == some path then some member.key else none
+    let actual := entries.filterMap fun (binding, _) => if binding.group == some path then some binding.key else none
     unless actual.isEmpty do
       let expected := operands.filterMap fun (key, _, parents) => if parents.contains path then some key else none
       guard (expected == actual && actual.eraseDups.length == actual.length)
+  return entries
+
+/-- No caller payload can repair repeated observation identities. -/
+theorem resolveConditionGeometry_duplicate (geometry : List GornAddress × List ConditionOperandGeometry)
+    (observations : List (Lean.Name × Payload))
+    (duplicate : ((observations.map Prod.fst).eraseDups.length == observations.length) = false) :
+    resolveConditionGeometry geometry observations = none := by
+  simp [resolveConditionGeometry, duplicate]
+
+/-- A missing actual source key cannot become an unknown observation. -/
+theorem resolveConditionGeometry_missing (geometry : List GornAddress × List ConditionOperandGeometry)
+    (key : Lean.Name) (payload : Payload)
+    (missing : (geometry.2.filterMap fun operand =>
+      if operand.1 == key then some (operand.2.1, operand.2.2) else none).reverse = []) :
+    resolveConditionGeometry geometry [(key, payload)] = none := by
+  rcases geometry with ⟨collections, operands⟩
+  have lookup : ((conditionOperandIndex operands)[key]?).getD [] = [] :=
+    (conditionOperandIndex_lookup operands key).trans missing
+  simp [resolveConditionGeometry, lookup]
+
+/-- Bind actual caller observations after source geometry is authenticated.
+The status does not select a source node or repair an invalid source. -/
+def observedConditionSlotsOfBindings (bindings : List (ObservedConditionBinding × FactStatus))
+    : Option (List ObservedConditionSlot) := do
   let mut result : List ObservedConditionSlot := []
-  for (member, owner) in entries do
+  for (binding, status) in bindings do
+    let member : ObservedConditionMember := ⟨binding.key,status,binding.object⟩
+    let owner := binding.group
     match owner with
     | none => result := .fact member :: result
     | some path =>
@@ -1107,6 +1198,13 @@ private def ClauseTree.observedConditionSlots? (source : ClauseTree Component)
     | .collection path members => .collection path members.reverse
     | .fact member => .fact member
 
+private def ClauseTree.observedConditionSlots? (source : ClauseTree Component)
+    (observations : List (Lean.Name × FactStatus))
+    (subject : Option (GornAddress × SharedConditionSubject)) : Option (List ObservedConditionSlot) := do
+  let geometry ← source.observedConditionGeometry? subject
+  let bindings ← resolveConditionGeometry geometry observations
+  observedConditionSlotsOfBindings bindings
+
 private def ObservedConditionMember.objectEvidence? (members : List ObservedConditionMember) :
     Option (ObjectId → FactStatus) := do
   let bindings ← members.mapM fun member => do
@@ -1122,9 +1220,24 @@ class ObservedConditionInput (Input : Type) where
   fromSlots : (productSlot : Bool) → List ObservedConditionSlot → Option Input
 
 def ObservedConditionInput.fromObservations [ObservedConditionInput Input]
-    (source : ClauseTree Component) (observations : List (Lean.Name × FactStatus)) : Option Input := do
-  let slots ← source.observedConditionSlots? observations
+    (source : ClauseTree Component) (observations : List (Lean.Name × FactStatus))
+    (subject : Option (GornAddress × SharedConditionSubject) := none) : Option Input := do
+  let slots ← source.observedConditionSlots? observations subject
   ObservedConditionInput.fromSlots false slots
+
+/-- An evidence proof may certify source geometry independently of statuses.
+The ordinary decoder still uses the same source validation and slot assembler. -/
+theorem ObservedConditionInput.fromObservations_checked [ObservedConditionInput Input]
+    (source : ClauseTree Component) (observations : List (Lean.Name × FactStatus))
+    (subject : Option (GornAddress × SharedConditionSubject))
+    (geometry : List GornAddress × List ConditionOperandGeometry)
+    (bindings : List (ObservedConditionBinding × FactStatus))
+    (resolved : source.observedConditionGeometry? subject = some geometry)
+    (checked : resolveConditionGeometry geometry observations = some bindings) :
+    ObservedConditionInput.fromObservations (Input := Input) source observations subject =
+      (observedConditionSlotsOfBindings bindings).bind (ObservedConditionInput.fromSlots false) := by
+  simp [ObservedConditionInput.fromObservations, ClauseTree.observedConditionSlots?, resolved, checked]
+
 
 instance : ObservedConditionInput FactStatus where
   fromSlots _
@@ -1163,11 +1276,11 @@ through exactly the source binding used by all other evidence providers. -/
 instance [ObservedConditionInput Rest] :
     ConditionEvidence (ObjectId → FactStatus) (FactStatus × Rest) where
   reader := (inferInstance : ConditionEvidence (ObjectId → FactStatus)).reader
-  input source _ observations := ObservedConditionInput.fromObservations source observations
+  input source _ observations subject := ObservedConditionInput.fromObservations source observations subject
 
 instance : ConditionEvidence (ObjectId → FactStatus) (Lean.Name → FactStatus) where
   reader := (inferInstance : ConditionEvidence (ObjectId → FactStatus)).reader
-  input source _ observations := ObservedConditionInput.fromObservations source observations
+  input source _ observations subject := ObservedConditionInput.fromObservations source observations subject
 
 /-- Independent case observations. A paired source qualification uses
 the related source operand, whereas a shared member qualification uses the
@@ -1188,7 +1301,7 @@ private def ConditionEvidence.forQualifiedMember [ObservedConditionInput Input]
       | [related] => return fun facts => (facts.paired.map (fun read => read object related)).getD .undetermined
       | _ => none
     else return fun facts => facts.perMember object member
-  input source _ observations := ObservedConditionInput.fromObservations source observations
+  input source _ observations subject := ObservedConditionInput.fromObservations source observations subject
 
 /-- The positions come from the shared native coordination resolver, and
 each member supplies its own object binding. The calling rule determines

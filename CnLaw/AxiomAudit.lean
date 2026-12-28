@@ -320,6 +320,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.TextPosition.resolveValidity_unverified_digest
 -- CnLaw.Kernel.Syntax.Query.ConditionCompiler
 #print axioms CnLaw.Syntax.ClauseTree.deriveRule_effect
+#print axioms CnLaw.Syntax.ClauseTree.queryRule_project
 #print axioms CnLaw.Syntax.ClauseTree.queryRule_status
 #print axioms CnLaw.Syntax.ClauseTree.specializeRule_effect
 -- CnLaw.Kernel.Syntax.Query.Effects.Proofs
@@ -327,8 +328,12 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.RelationClaims.actionStatuses_or_exercised_negated_iff
 #print axioms CnLaw.Syntax.RelationClaims.actionStatuses_or_exercised_undetermined_iff
 -- CnLaw.Kernel.Syntax.Query.Evidence
+#print axioms CnLaw.Syntax.ObservedConditionInput.fromObservations_checked
 #print axioms CnLaw.Syntax.SourceNominalMember.scopeMarkerEdges_complete
 #print axioms CnLaw.Syntax.SourceNominalMember.scopeMarkerEdges_exact
+#print axioms CnLaw.Syntax.conditionOperandIndex_lookup
+#print axioms CnLaw.Syntax.resolveConditionGeometry_duplicate
+#print axioms CnLaw.Syntax.resolveConditionGeometry_missing
 -- CnLaw.Kernel.Syntax.Query.Evidence.Proofs
 #print axioms CnLaw.Syntax.ClauseTree.nominalHeadSourceBinding_eq_of_unique
 #print axioms CnLaw.Syntax.SourceNominalFrame.nominalStatus_append_apposition

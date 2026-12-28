@@ -619,9 +619,14 @@ open buildCivicCulture in
   match ((article24.nativeSourcesAt .enacted1982).filter (fun source => source.reading.source.provision.paragraph == "1")).head? with
   | none => false
   | some src =>
-    let facts : InstrumentalPathwaysCase :=
-      ⟨⟨buildCivicCulture.state,.established,fun _ _ _ => .established,
-        fun _ _ => .established,fun _ _ _ => .established,fun _ => .dependency .obj⟩,fun _ _ => .established⟩
+    let facts : InstrumentalPathwaysCase := {
+      party := buildCivicCulture.state
+      scope := .established
+      context := fun _ _ _ => .established
+      performed := fun _ _ => .established
+      qualification := fun _ _ _ => .established
+      selector := fun _ => .dependency .obj
+      governing := fun _ _ => .established }
     let changed : ClauseTree ReviewTypeBinding := src.tree.fold fun label children =>
       let node := (RoseTree.node label children : ClauseTree ReviewTypeBinding)
       if label.cat.dependency == some .xcomp then ClauseTree.withDependency node .obj else node

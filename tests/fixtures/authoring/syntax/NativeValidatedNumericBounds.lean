@@ -97,7 +97,7 @@ private def exceeds (facts : NumericMemberBoundCase) : Option Organization.FactS
 -- numerical bound even when its arithmetic and text are unchanged.
 #guard Id.run do
   let q := limit.limitFrame.query
-  let changed := q.tree.withConditionSubject ``limit.force
+  let changed := q.tree.withConditionSubject (.operand ``limit.force)
   return q.tree.components.map (·.text) == changed.components.map (·.text) &&
     (q.tree.numericBoundaryFor? q.value .obj).isSome &&
     (changed.numericBoundaryFor? q.value .obj).isNone

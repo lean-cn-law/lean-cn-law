@@ -657,7 +657,7 @@ open exercise in
 private def observe (actor : ObjectId) : InstrumentalPathwaysCase :=
   ⟨⟨actor,.established,fun _ _ _ => .established,
     fun frame _ => if frame.predicate == some review then .established else .negated,
-    fun _ _ _ => .established,fun _ => .dependency .obj⟩,fun _ target => if target.head == records then .established else .undetermined⟩
+    fun _ _ _ => .established,fun _ => .dependency .obj,none⟩,fun _ target => if target.head == records then .established else .undetermined⟩
 
 open exercise in
 #guard fixture.retainedEditions.all fun edition =>
@@ -742,7 +742,7 @@ open governance in
 private def observations (source : NativeSentenceSource) (choice : Option Lean.Name) (evidence : FactStatus) :=
   (source.predicateObservations ⟨.observed (fun _ => .established),.established,
     fun _ argument _ => if argument.role == .obl then evidence else .undetermined,
-    fun _ _ => .established,fun _ _ _ => .established,fun _ => .dependency .obj⟩ choice).toOption.map fun rows =>
+    fun _ _ => .established,fun _ _ _ => .established,fun _ => .dependency .obj,none⟩ choice).toOption.map fun rows =>
       rows.map (·.applicability)
 #guard (fixture.nativeSourcesAt .enactedinitial).any fun source =>
   observations source none .negated == some [.established,.negated,.negated] &&

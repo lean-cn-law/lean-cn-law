@@ -97,6 +97,14 @@ structure RetainedRoleSelection where
   selected : PhraseKind
   deriving BEq
 
+/-- A governing predicate can share one exact operand or the actual
+logical plan of its whole grammatical subject. The latter is not a
+fabricated member identity. Both resolve on the selected source tree. -/
+inductive SharedConditionSubject where
+  | operand (key : Lean.Name)
+  | group
+  deriving BEq
+
 /-- AI: Review policies and terminology belong to a node's category metadata.
 Neither is a constituent, and adding either must not shift Linglib positions. -/
 structure ClauseCategory (Component : Type u) where
@@ -110,7 +118,7 @@ structure ClauseCategory (Component : Type u) where
   conditionCollection : Bool := false
   conditionInput : Option Lean.Name := none
   /-- A generated edge, not a copy of the subject's condition or its value. -/
-  conditionSubject : Option Lean.Name := none
+  conditionSubject : Option SharedConditionSubject := none
   /-- The actual ObjectId model owned by this named source node.
   A bound value is not an assertion of reference, membership, or a condition.
   Each query derives its role from the realized syntax tree. -/
@@ -289,6 +297,9 @@ instance : SourceObjectIdentity CnLaw.Objects.ObjectId where
 instance : SourceObjectIdentity (TemporalConcept CnLaw.Objects.ObjectId) where
   identity := TemporalConcept.id
 
+instance : SourceObjectIdentity NamedNormativePosition where
+  identity := NamedNormativePosition.identity
+
 /-- Only a payload of the actual reference type supplies this
 interpretation; there is deliberately no generic ObjectId conversion. -/
 class SourceObjectReference (Payload : Type) where
@@ -296,6 +307,9 @@ class SourceObjectReference (Payload : Type) where
 
 instance : SourceObjectReference CnLaw.Objects.ObjectRef where
   reference := id
+
+instance : SourceObjectReference NamedNormativePosition where
+  reference position := .object position.identity
 
 /-- Project an independently typed semantic value through the same source
 payload registration as object identity and reference. No lexical default
@@ -323,6 +337,9 @@ instance : SourceAtomicValue RelationalNormEffect where
 
 instance : SourceAtomicValue CnLaw.NKind where
   meaning := .modality
+
+instance : SourceAtomicValue NamedNormativePosition where
+  meaning position := .modality position.kind
 
 instance : SourceAtomicValue CnLaw.NormativeAscription where
   meaning := .ascription
@@ -405,8 +422,8 @@ def withObjectReferent (tree : ClauseTree Component) (referent : Option CnLaw.Ob
       (c.payloads.filterMap fun payload =>
         if payload.identity.isSome || payload.meaning.isSome then some { payload with referent := none } else none) }) tree
 
-def withConditionSubject (tree : ClauseTree Component) (key : Lean.Name) : ClauseTree Component :=
-  annotate (fun c => { c with conditionSubject := some key }) tree
+def withConditionSubject (tree : ClauseTree Component) (subject : SharedConditionSubject) : ClauseTree Component :=
+  annotate (fun c => { c with conditionSubject := some subject }) tree
 
 def withConditionGrouping (tree : ClauseTree Component) (group : ConditionGrouping) :
     ClauseTree Component :=

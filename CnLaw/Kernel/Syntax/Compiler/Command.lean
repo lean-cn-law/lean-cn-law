@@ -789,27 +789,10 @@ open Lean.Elab Lean.Elab.Term Lean.Meta Command in
     -- A sentence model uses the same binding and dependency scheduling
     -- as any phrase. Its lowered S is the root, never a child of a second S.
     let namespaceName ← getCurrNamespace
-    let mut rootModels : NameSet := {}
-    let mut items := #[]
-    for item in stx.getArgs.back!.getArgs do
-      if !item.isOfKind `CnLaw.Syntax.articleSourceAddressInForce then
-        items := items.push item
-        continue
-      let mut children := item[8]
-      let mut retainedRootHistory : Option (TSyntax `term) := none
-      if !item[7].getArgs.isEmpty then
-        let id : Ident := ⟨item[7][1]⟩
-        let explicit := item[7][3].getArgs.back?.map (fun value => (⟨value⟩ : TSyntax `term))
-        let type := item[7][2].getArgs.back?.map (fun ty => (⟨ty⟩ : TSyntax `term))
-        let lines := children.getArgs.map fun c => (⟨c⟩ : TSyntax `articleIndentedLine)
-        let versioned := lines.any (fun line => containsVersionedNode line.raw)
-        -- A grammatical auxiliary may have an unrelated typed model.
-        -- Reflect on the actual Lean payload type before choosing the
-        -- root effect schema; the realized source still certifies uniqueness.
-        let (typedModality, typedAscription) ← if explicit.isSome then pure (false, false) else liftTermElabM do
+    let modalityTypes (candidates : Array (Option (TSyntax `term) × TSyntax `term)) : CommandElabM (Bool × Bool) := liftTermElabM do
           let mut direct := false
           let mut ascribes := false
-          for (ty, value) in sourceConditionalModalityCandidates lines do
+          for (ty, value) in candidates do
             let result ← withoutModifyingState (observing? (withoutErrToSorry do
               let actual ← match ty with
                 | some declared => elabType declared
@@ -821,6 +804,56 @@ open Lean.Elab Lean.Elab.Term Lean.Meta Command in
             direct := direct || modality
             ascribes := ascribes || ascription
           pure (direct, ascribes)
+    let mut rootModels : NameSet := {}
+    let mut items := #[]
+    for item in stx.getArgs.back!.getArgs do
+      if !item.isOfKind `CnLaw.Syntax.articleSourceAddressInForce then
+        items := items.push item
+        continue
+      let owner := item[2].getId
+      -- A nested bare model is the same source-native normative declaration
+      -- as a named root, but owns only its actual governing predicate.
+      -- The common later subject/condition passes resolve inherited scope.
+      let mut children ← item[8].rewriteBottomUpM fun node => do
+        unless node.isOfKind `CnLaw.Syntax.articleIndentedPhrase do return node
+        let exports := node[4].getArgs
+        let unnamed := exports.filterMap fun spec => match (⟨spec⟩ : TSyntax `articlePhraseExport) with
+          | `(articlePhraseExport| model $id:ident) => some id
+          | _ => none
+        if unnamed.isEmpty then return node
+        let parts := node[6].getArgs.map fun child => (⟨child⟩ : TSyntax `articleIndentedLine)
+        -- Bare exports also name native nominal or predicate compositions.
+        -- Only a fixed governing verbal projection with a typed modality
+        -- selects this normative schema; other exports keep their own
+        -- existing structural interpretation.
+        unless node[1].getId == `VERB && localPredicateShape parts && !containsVersionedNode node do
+          return node
+        let (direct, ascribed) ← modalityTypes (sourceLocalModalityCandidates parts)
+        unless direct || ascribed do return node
+        let #[id] := unnamed | throwErrorAt node "expected one native predicate model"
+        unless direct != ascribed do throwErrorAt id "expected one actual normative modality or ascription"
+        let spec ← liftMacroM do
+          let tree := mkIdentFrom id (owner.str "syntax")
+          let frame : TSyntax `term := ⟨(mkIdentFrom id `CnLaw.Syntax.SourceNormativeFrame).raw⟩
+          let derive := mkIdentFrom id `CnLaw.Syntax.ClauseTree.normativeFrame
+          let value ← `($derive $tree $(quote (namespaceName ++ owner ++ id.getId)) (by decide))
+          `(articlePhraseExport| model $id:ident : $frame:term := $value:term)
+        return node.setArg 4 (mkNullNode (exports.map fun old =>
+          match (⟨old⟩ : TSyntax `articlePhraseExport) with
+          | `(articlePhraseExport| model $key:ident) => if key.getId == id.getId then spec.raw else old
+          | _ => old))
+      let mut retainedRootHistory : Option (TSyntax `term) := none
+      if !item[7].getArgs.isEmpty then
+        let id : Ident := ⟨item[7][1]⟩
+        let explicit := item[7][3].getArgs.back?.map (fun value => (⟨value⟩ : TSyntax `term))
+        let type := item[7][2].getArgs.back?.map (fun ty => (⟨ty⟩ : TSyntax `term))
+        let lines := children.getArgs.map fun c => (⟨c⟩ : TSyntax `articleIndentedLine)
+        let versioned := lines.any (fun line => containsVersionedNode line.raw)
+        -- A grammatical auxiliary may have an unrelated typed model.
+        -- Reflect on the actual Lean payload type before choosing the
+        -- root effect schema; the realized source still certifies uniqueness.
+        let (typedModality, typedAscription) ← if explicit.isSome then pure (false, false)
+          else modalityTypes (sourceConditionalModalityCandidates lines)
         let (type, value) ← liftMacroM do
           if let some value := explicit then
             return (type, value)

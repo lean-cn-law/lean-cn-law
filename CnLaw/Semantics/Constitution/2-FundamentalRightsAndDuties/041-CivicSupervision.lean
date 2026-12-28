@@ -25,95 +25,89 @@ formalized_article article41
   where
   | S oversight source 41 "1"
     -- AI 层级原文：句子｜中华人民共和国公民对于任何国家机关和国家工作人员，有提出批评和建议的权利；对于任何国家机关和国家工作人员的违法失职行为，有向有关国家机关提出申诉、控告或者检举的权利，但是不得捏造或者歪曲事实进行诬告陷害。
-    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
-      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+    | NOUN .nsubj condition holder  -- AI 层级原文：名词短语｜中华人民共和国公民
+      | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "限定行使监督权的公民身份。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model holder := protectListedOwnership.citizen =>
               { explanation := "沿用公民身份术语。" }
-    | VERB  -- AI 层级原文：动词短语｜对于任何国家机关和国家工作人员，有提出批评和建议的权利
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对于任何国家机关和国家工作人员
+    | VERB model criticismRule  -- AI 层级原文：动词短语｜对于任何国家机关和国家工作人员，有提出批评和建议的权利
+      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜对于任何国家机关和国家工作人员
         | ADP "对于", { explanation := "批评和建议的对象。", value := .term oversight.targets }
-        | NOUN  -- AI 层级原文：名词短语｜任何国家机关和国家工作人员
+        | NOUN .obl  -- AI 层级原文：名词短语｜任何国家机关和国家工作人员
           | DET "任何" =>
               model anyTarget : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                 { explanation := "统摄本短语所列范围。" }
-          | NOUN as targets  -- AI 层级原文：名词短语｜国家机关和国家工作人员
+          | NOUN .any as targets condition  -- AI 层级原文：名词短语｜国家机关和国家工作人员
             | NOUN "国家机关" =>
                 model criticizedOrgan : ObjectId := ⟨"cn.constitution.art41.stateOrgan"⟩ =>
                   { explanation := "国家机关是这一短语所列的主体类别之一。" }
             | CCONJ "和"
-            | NOUN "国家工作人员" =>
+            | NOUN "国家工作人员" .conj =>
                 model criticizedOfficial : ObjectId := ⟨"cn.constitution.art41.stateOfficial"⟩ =>
                   { explanation := "与国家机关并列，不等同于所有个人。" }
       | PUNCT "，"
-      | VERB "有" => model criticismRight : NKind := .right => { explanation := "确认提出批评和建议的权利。" }
-      | NOUN  -- AI 层级原文：名词短语｜提出批评和建议的权利
-        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜提出批评和建议的
+      | VERB "有" => model criticismAscription : NormativeAscription := .ascribes => { explanation := "确认提出批评和建议的权利。" }
+      | NOUN .obj  -- AI 层级原文：名词短语｜提出批评和建议的权利
+        | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜提出批评和建议的
           | VERB "提出" =>
               model offerCriticism : ObjectId := ⟨"cn.constitution.art41.offerCriticism"⟩ =>
                 { explanation := "提出针对机关或工作人员的意见。" }
-          | NOUN as opinions  -- AI 层级原文：名词短语｜批评和建议
+          | NOUN .obj as opinions  -- AI 层级原文：名词短语｜批评和建议
             | NOUN "批评" =>
                 model criticism : ObjectId := ⟨"cn.constitution.art41.criticism"⟩ =>
                   { explanation := "批评不要求预先证明被批评者违法。" }
             | CCONJ "和"
-            | NOUN "建议" =>
+            | NOUN "建议" .conj =>
                 model suggestion := serveAndAnswer.suggestions =>
                   { explanation := "同一建议概念，本句确认公民提出权，第二十七条另规定机关听取义务。" }
-          | PART "的", { explanation := "提出两类意见的权利。", value := .term oversight.criticismEntitlement }
+          | PART "的" .mark, { explanation := "提出两类意见的权利。", value := .term oversight.criticismEntitlement }
         | NOUN "权利" =>
-            model criticismEntitlement : ObjectId := ⟨"cn.constitution.art41.criticismEntitlement"⟩ =>
+            model criticismEntitlement : CnLaw.LegalModel.NamedNormativePosition :=
+              { identity := ⟨"cn.constitution.art41.criticismEntitlement"⟩, kind := .right } =>
               { explanation := "批评或建议的权利。" }
-      , { formalization := fun node =>
-          model criticismRule :=
-            (ruleFor (oversight.criticismRight, oversight.opinions)
-              (fun (scope, citizen, observe) =>
-                Observation.onUniversal oversight.anyTarget
-                  (FactStatus.and scope (FactStatus.and citizen (FactStatus.any (oversight.targets.map observe)))))) =>
-          model opinionsFor :=
-            (fun (person target : ObjectId) scope citizen (kind : ObjectId → _) =>
-              Observation.sharedApplicability criticismRule Prod.snd
-                (scope, Observation.read (person, oversight.country, holder) citizen, kind target)) => node }
     | PUNCT "；"
-    | VERB
+    | VERB model filingRule
       -- AI 层级原文：动词短语｜对于任何国家机关和国家工作人员的违法失职行为，有向有关国家机关提出申诉、控告或者检举的权利
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对于任何国家机关和国家工作人员的违法失职行为
+      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜对于任何国家机关和国家工作人员的违法失职行为
         | ADP "对于", { explanation := "申诉等针对所述行为。", value := .term oversight.conduct }
-        | NOUN  -- AI 层级原文：名词短语｜任何国家机关和国家工作人员的违法失职行为
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜任何国家机关和国家工作人员的
+        | NOUN .obl  -- AI 层级原文：名词短语｜任何国家机关和国家工作人员的违法失职行为
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜任何国家机关和国家工作人员的
             | NOUN  -- AI 层级原文：名词短语｜任何国家机关和国家工作人员
               | DET "任何" =>
                   model anyRespondent : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                     { explanation := "统摄本短语所列范围。" }
-              | NOUN as respondents  -- AI 层级原文：名词短语｜国家机关和国家工作人员
+              | NOUN .any as respondents condition  -- AI 层级原文：名词短语｜国家机关和国家工作人员
                 | NOUN "国家机关" =>
                     model reportedOrgan := oversight.criticizedOrgan =>
                       { explanation := "国家机关是这一短语所列的主体类别之一。" }
                 | CCONJ "和"
-                | NOUN "国家工作人员" =>
+                | NOUN "国家工作人员" .conj =>
                     model reportedOfficial := oversight.criticizedOfficial =>
                       { explanation := "与国家机关并列，不等同于所有个人。" }
-            | PART "的", { explanation := "行为归于所指机关或工作人员。", value := .term oversight.respondents }
+            | PART "的" .case, { explanation := "行为归于所指机关或工作人员。", value := .term oversight.respondents }
           | NOUN  -- AI 层级原文：名词短语｜违法失职行为
-            | ADJ "违法" =>
-                model unlawful : ObjectId := ⟨"cn.constitution.art41.unlawful"⟩ =>
-                  { explanation := "指提出内容所述违法，不要求提交前已有定论。" }
-            | VERB "失职" =>
-                model dereliction : ObjectId := ⟨"cn.constitution.art41.dereliction"⟩ =>
-                  { explanation := "包括所述失职，不要求同时证明违法与失职。" }
+            | VERB .adjunction .acl .any
+              | ADJ condition unlawful
+                | ADJ "违法" =>
+                    model unlawful : ObjectId := ⟨"cn.constitution.art41.unlawful"⟩ =>
+                      { explanation := "指提出内容所述违法，不要求提交前已有定论。" }
+              | VERB .conj condition dereliction
+                | VERB "失职" =>
+                    model dereliction : ObjectId := ⟨"cn.constitution.art41.dereliction"⟩ =>
+                      { explanation := "包括所述失职，不要求同时证明违法与失职。" }
             | NOUN "行为" =>
                 model conduct : ObjectId := ⟨"cn.constitution.art41.conduct"⟩ =>
                   { explanation := "违法失职行为是投诉所指事项。" }
       | PUNCT "，"
-      | VERB "有" => model filingRight : NKind := .right => { explanation := "确认通过有关机关提交三类请求的权利。" }
-      | NOUN  -- AI 层级原文：名词短语｜向有关国家机关提出申诉、控告或者检举的权利
-        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜向有关国家机关提出申诉、控告或者检举的
-          | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜向有关国家机关
+      | VERB "有" => model filingAscription : NormativeAscription := .ascribes => { explanation := "确认通过有关机关提交三类请求的权利。" }
+      | NOUN .obj  -- AI 层级原文：名词短语｜向有关国家机关提出申诉、控告或者检举的权利
+        | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜向有关国家机关提出申诉、控告或者检举的
+          | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜向有关国家机关
             | ADP "向", { explanation := "提出的接受方。", value := .term oversight.receivingOrgan }
-            | NOUN  -- AI 层级原文：名词短语｜有关国家机关
-              | ADJ "有关" =>
+            | NOUN .obl condition receivingOrgan  -- AI 层级原文：名词短语｜有关国家机关
+              | ADJ "有关" .amod =>
                   model relevant : ObjectId := ⟨"cn.constitution.art41.relevant"⟩ =>
                     { explanation := "须核对是有关机关。" }
               | NOUN "国家机关" =>
@@ -122,38 +116,23 @@ formalized_article article41
           | VERB "提出" =>
               model file : ObjectId := ⟨"cn.constitution.art41.file"⟩ =>
                 { explanation := "提出的行为本身不同于请求成立。" }
-          | NOUN as forms  -- AI 层级原文：名词短语｜申诉、控告或者检举
+          | NOUN .obj as forms  -- AI 层级原文：名词短语｜申诉、控告或者检举
             | NOUN "申诉" export_term appealTerm =>
                 model appeal : ObjectId := ⟨"cn.constitution.art41.appeal"⟩ =>
                   { explanation := "所列提交方式之一，分别判断。" }
             | PUNCT "、"
-            | NOUN "控告" export_term accusationTerm =>
+            | NOUN "控告" .conj export_term accusationTerm =>
                 model accusation : ObjectId := ⟨"cn.constitution.art41.accusation"⟩ =>
                   { explanation := "所列提交方式之一，分别判断。" }
             | CCONJ "或者"
-            | NOUN "检举" export_term reportTerm =>
+            | NOUN "检举" .conj export_term reportTerm =>
                 model report : ObjectId := ⟨"cn.constitution.art41.report"⟩ =>
                   { explanation := "所列提交方式之一，分别判断。" }
-          | PART "的", { explanation := "三种提出方式均受保护。", value := .term oversight.filingEntitlement }
+          | PART "的" .mark, { explanation := "三种提出方式均受保护。", value := .term oversight.filingEntitlement }
         | NOUN "权利" =>
-            model filingEntitlement : ObjectId := ⟨"cn.constitution.art41.filingEntitlement"⟩ =>
+            model filingEntitlement : CnLaw.LegalModel.NamedNormativePosition :=
+              { identity := ⟨"cn.constitution.art41.filingEntitlement"⟩, kind := .right } =>
               { explanation := "提出申诉、控告或检举的权利。" }
-      , { formalization := fun node =>
-          model filingRule :=
-            (scopedRule (oversight.filingRight, oversight.forms)
-              (((fun (citizen, observe, conduct, evidence) =>
-                FactStatus.and citizen (FactStatus.and
-                  (Observation.onUniversal oversight.anyRespondent (FactStatus.any (oversight.respondents.map observe)))
-                  (FactStatus.and conduct (FactStatus.or (evidence oversight.unlawful) (evidence oversight.dereliction))))) : FactStatus × (ObjectId → FactStatus) × FactStatus × (ObjectId → FactStatus) → FactStatus))) =>
-          model filingFor :=
-            (fun (person respondent matter receiver : ObjectId) scope
-                (classify : ObjectId → ObjectId → FactStatus) related
-                (alleged : ObjectId → ObjectId → ObjectId → _) =>
-              Observation.sharedApplicability filingRule Prod.snd
-                (scope, Observation.read (person, holder) classify, classify respondent,
-                 (Observation.read (receiver, receivingOrgan) classify).and
-                   (Observation.read (receiver, matter, relevant) related),
-                 alleged respondent matter conduct)) => node }
     | PUNCT "，"
     | VERB  -- AI 层级原文：动词短语｜但是不得捏造或者歪曲事实进行诬告陷害
       | CCONJ "但是", { explanation := "行权不排除本项禁令。", value := .term oversight.abuseBan }
@@ -376,29 +355,54 @@ private def sentences := article41.reviewProjection.get.sentences
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.map (·.source.quotation)).eraseDups == independentWritten
 #guard independentWritten.all (fun q => (sentences.filter (·.source.quotation == q)).length == 6)
+private def rightMembers41 (filing : Bool) (scope : FactStatus)
+    (facts : SourceConditionEvidence) : Option (FactStatus × List ObjectId) := do
+  let request : NormativeMemberCase SourceConditionEvidence :=
+    ⟨scope,facts,.dependency .obj,fun _ _ _ => .established⟩
+  let answer ← if filing then
+      (oversight.filingRule.queryAt .enacted1982).bind (fun query => (query.evaluate request).toOption)
+    else (oversight.criticismRule.queryAt .enacted1982).bind (fun query => (query.evaluate request).toOption)
+  let (status, [(.right, [members])]) := answer | none
+  let ids ← members.mapM (fun member => member.member.value)
+  return (status, ids)
+
+open oversight in
+private def positionalCriticism41 (scope citizen : FactStatus) (observe : ObjectId → FactStatus) :=
+  (rightMembers41 false scope (⟨fun source =>
+    if source.binding.declaration == ``holder then citizen
+    else if source.binding.declaration == ``criticizedOrgan || source.binding.declaration == ``criticizedOfficial
+      then observe source.binding.value else .undetermined⟩ : SourceConditionEvidence)).map Prod.fst
+
+open oversight in
+private def positionalFiling41 (scope citizen : FactStatus) (observe : ObjectId → FactStatus)
+    (receiver : FactStatus) (allegation : ObjectId → FactStatus) :=
+  (rightMembers41 true scope (⟨fun source =>
+    if source.binding.declaration == ``holder then citizen
+    else if source.binding.declaration == ``reportedOrgan || source.binding.declaration == ``reportedOfficial
+      then observe source.binding.value
+    else if source.binding.declaration == ``receivingOrgan then receiver
+    else if source.binding.declaration == ``unlawful || source.binding.declaration == ``dereliction
+      then allegation source.binding.value else .undetermined⟩ : SourceConditionEvidence)).map Prod.fst
+
 #guard (earlier ++ response ++ recovery).map (·.kind) ==
-  [oversight.criticismRule.effect.1, oversight.abuseRule.effect, handlePetitions.dutyModality,
+  [NKind.right, oversight.abuseRule.effect, handlePetitions.dutyModality,
     prohibitRetaliation.retaliationRule.effect, seekCompensation.compensationRule.effect.1]
-#guard oversight.filingRule.effect.1 == oversight.criticismRule.effect.1
+#guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018].all fun edition =>
+  (oversight.criticismRule.queryAt edition).any (fun query =>
+    query.value.effect.positions.map (·.modality.value) == [.right] &&
+    query.value.effect.positions.map (·.modality.referent) == [some (.object oversight.criticismEntitlement.identity)]) &&
+  (oversight.filingRule.queryAt edition).any (fun query =>
+    query.value.effect.positions.map (·.modality.value) == [.right] &&
+    query.value.effect.positions.map (·.modality.referent) == [some (.object oversight.filingEntitlement.identity)])
 
 private def one (id : ObjectId) (status : FactStatus := .established) : ObjectId → FactStatus :=
   fun k => if k == id then status else .negated
-#guard oversight.criticismRule.activeStatus
-  (.established, .established, one oversight.criticizedOfficial) == .established
-#guard oversight.criticismRule.activeStatus
-  (.established, .undetermined, one oversight.criticizedOrgan) == .undetermined
-#guard oversight.filingRule.activeStatus
-  (.established, .established, one oversight.reportedOrgan, .established, one oversight.dereliction)
-  == .established
-#guard oversight.filingRule.activeStatus
-  (.established, .established, one oversight.reportedOrgan, .negated, one oversight.dereliction)
-  == .negated
-#guard oversight.filingRule.activeStatus
-  (.established, .established, one oversight.reportedOrgan, .established, fun _ => .undetermined)
-  == .undetermined
-#guard oversight.filingRule.activeStatus
-  (.established, .established, one oversight.reportedOrgan, .established, fun _ => .negated)
-  == .negated
+#guard positionalCriticism41 .established .established (one oversight.criticizedOfficial) == some .established
+#guard positionalCriticism41 .established .undetermined (one oversight.criticizedOrgan) == some .undetermined
+#guard positionalFiling41 .established .established (one oversight.reportedOrgan) .established (one oversight.dereliction) == some .established
+#guard positionalFiling41 .established .established (one oversight.reportedOrgan) .negated (one oversight.dereliction) == some .negated
+#guard positionalFiling41 .established .established (one oversight.reportedOrgan) .established (fun _ => .undetermined) == some .undetermined
+#guard positionalFiling41 .established .established (one oversight.reportedOrgan) .established (fun _ => .negated) == some .negated
 
 #guard oversight.abuseRule.activeStatus (.established, .established, one oversight.fabricate) == .negated
 #guard oversight.abuseRule.activeStatus (.established, .established, one oversight.maliciousAccusation) == .negated
@@ -414,8 +418,10 @@ private def handlingStatus41 (scope applicant organ : FactStatus) (submitted : O
       else if condition.role == .nmod then applicant
       else submitted condition.binding.value⟩ : SourceConditionEvidence))).map ConditionalConclusion.status
 
-#guard oversight.filingRule.effect.2.length == 3
-#guard oversight.filingRule.effect.2.all (fun form =>
+#guard (rightMembers41 true .established (⟨fun _ => .established⟩ : SourceConditionEvidence)).any
+  (fun answer => answer.2 == [oversight.appeal, oversight.accusation, oversight.report])
+#guard oversight.forms.length == 3
+#guard oversight.forms.all (fun form =>
   handlingStatus41 .established .established .established (one form) == .ok .established &&
   handlingStatus41 .established .established .undetermined (one form) == .ok .undetermined)
 #guard handlingStatus41 .established .established .established (one oversight.criticism) == .ok .negated
@@ -538,21 +544,77 @@ private def classify41 (who kind : ObjectId) : FactStatus :=
 private def related41 (organ event kind : ObjectId) : FactStatus :=
   if organ == organ41 && event == case41 && kind == oversight.relevant then .established else .undetermined
 open oversight in
-#guard opinionsFor author41 official41 .established
+private def opinionCase41 (person target : ObjectId) (scope : FactStatus)
+    (citizen : ObjectId → ObjectId → ObjectId → FactStatus)
+    (classify : ObjectId → ObjectId → FactStatus) : Option (List (ObjectId × FactStatus)) := do
+  let result ← rightMembers41 false scope (⟨fun source =>
+    if source.binding.declaration == ``holder then
+      match source.content with
+      | .nominal nominal => (nominal.modifierAt? .nmod).map (fun state => citizen person state.value nominal.head) |>.getD .undetermined
+      | _ => .undetermined
+    else if source.binding.declaration == ``criticizedOrgan || source.binding.declaration == ``criticizedOfficial
+      then classify target source.binding.value else .undetermined⟩ : SourceConditionEvidence)
+  return result.2.map (·, result.1)
+
+open oversight in
+private def filingCase41 (person respondent matter receiver : ObjectId) (scope : FactStatus)
+    (classify : ObjectId → ObjectId → FactStatus) (related : ObjectId → ObjectId → ObjectId → FactStatus)
+    (alleged : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) : Option (List (ObjectId × FactStatus)) := do
+  let result ← rightMembers41 true scope (⟨fun source =>
+    if source.binding.declaration == ``holder then classify person source.binding.value
+    else if source.binding.declaration == ``reportedOrgan || source.binding.declaration == ``reportedOfficial
+      then classify respondent source.binding.value
+    else if source.binding.declaration == ``receivingOrgan then
+      let observeReceiver (nominal : SourceNominalFrame) : FactStatus :=
+        if source.role != .obl || nominal.headBinding != source.binding then .undetermined else
+          (nominal.modifierAt? .amod).map (fun relation =>
+            (classify receiver nominal.head).and (related receiver matter relation.value)) |>.getD .undetermined
+      match source.content with
+      | .nominal nominal => observeReceiver nominal
+      | .predicate frame =>
+        match frame.argumentAt? .obl with
+        | some argument =>
+          match argument.nominalFrames.filter (fun nominal => nominal.headBinding == source.binding) with
+          | [nominal] => observeReceiver nominal
+          | _ => .undetermined
+        | none => .undetermined
+      | _ => .undetermined
+    else if source.binding.declaration == ``unlawful || source.binding.declaration == ``dereliction then
+      match source.governed with
+      | [owner] => alleged respondent matter owner.value source.binding.value
+      | _ => .undetermined
+    else .undetermined⟩ : SourceConditionEvidence)
+  return result.2.map (·, result.1)
+
+open oversight in
+#guard opinionCase41 author41 official41 .established
     (fun who state kind => if state == GeneralPrinciple.stateNature.subject
       then classify41 who kind else .undetermined) classify41 ==
-    [(criticism, .established), (suggestion, .established)]
+    some [(criticism, .established), (suggestion, .established)]
 #guard oversight.forms == [oversight.appeal, oversight.accusation, oversight.report] &&
   handlePetitions.petitions == oversight.forms
 open oversight in
 #guard [unlawful, dereliction].all fun ground =>
   let run := fun (target receiver : ObjectId) =>
-    filingFor author41 target case41 receiver .established classify41 related41 fun who event object kind =>
+    filingCase41 author41 target case41 receiver .established classify41 related41 fun who event object kind =>
       if who == official41 && event == case41 && object == conduct then one ground .established kind
       else .undetermined
-  run official41 organ41 == forms.map (fun form => (form, .established)) &&
-  run organ41 organ41 == forms.map (fun form => (form, .undetermined)) &&
-  run official41 official41 == forms.map (fun form => (form, .undetermined))
+  run official41 organ41 == some (forms.map (fun form => (form, .established))) &&
+  run organ41 organ41 == some (forms.map (fun form => (form, .undetermined))) &&
+  run official41 official41 == some (forms.map (fun form => (form, .undetermined)))
+
+-- Equal legal identity does not collapse the source role of a complaint's
+-- receiver with the respondent class. Wrong source linkage with identical
+-- printed text must not validate the generated applicability model.
+open oversight in
+#guard (filingRule.queryAt .enacted1982).any fun query =>
+  let wrong : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := query.tree.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .obl &&
+        (ClauseTree.components node).map (·.text) == ["有关", "国家机关"] then node.withDependency .obj else node
+  query.tree.components.map (·.text) == wrong.components.map (·.text) &&
+    ({query with tree := wrong, originCertificate := none}.validatedNormativeFrame .established
+      (⟨fun _ => .established⟩ : SourceConditionEvidence)).toOption.isNone
 
 -- 同主体、同事件，甲项只有捏造，乙项只有诬告。不能把两项合为一次违反。
 open oversight in

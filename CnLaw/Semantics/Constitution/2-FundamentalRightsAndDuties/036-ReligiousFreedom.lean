@@ -54,100 +54,75 @@ formalized_article article36
 
   | S coercionAndDiscrimination source 36 "2"
     -- AI 层级原文：句子｜任何国家机关、社会团体和个人不得强制公民信仰宗教或者不信仰宗教，不得歧视信仰宗教的公民和不信仰宗教的公民。
-    | NOUN  -- AI 层级原文：名词短语｜任何国家机关、社会团体和个人
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜任何国家机关、社会团体和个人
       | DET "任何" =>
           model quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "逐一覆盖国家机关、社会团体和个人三类主体，不要求同一主体同时属于所有类别。" }
-      | NOUN use_term complianceDuty.stateAuthorityTerm  -- AI 层级原文：名词短语｜国家机关
-        | NOUN "国家" =>
-            model organCountry := complianceDuty.organState =>
-              { explanation := "区分国家机关和国家本身。" }
-        | NOUN "机关" =>
-            model stateOrgan := complianceDuty.stateOrgans =>
-              { explanation := "名单中的国家机关类别，不是国家本身。" }
-      | PUNCT "、"
-      | NOUN .conj use_term complianceDuty.socialAssociationsTerm  -- AI 层级原文：名词短语｜社会团体
-        | NOUN "社会" =>
-            model associationScope : ObjectId := ⟨"cn.constitution.art36.socialOrganizationScope"⟩ =>
-              { explanation := "社会限定团体的种类。" }
-        | NOUN "团体" => model socialGroup := complianceDuty.associations => { explanation := "名单中的社会团体类别。" }
-      | CCONJ "和" =>
-          model actorAlternative := FactStatus.or =>
-            { explanation := "任何同时限定三类行为主体。", value := .term coercionAndDiscrimination.quantified }
-      | NOUN "个人" .conj =>
-          use_term prohibitUndermine.personTerm =>
-            model individual : ObjectId := ⟨"cn.constitution.art36.individual"⟩ =>
-              { explanation := "引用前文的个人类别，不移植第一条的备选管辖解释。" }
+      | NOUN .any condition
+        | NOUN use_term complianceDuty.stateAuthorityTerm  -- AI 层级原文：名词短语｜国家机关
+          | NOUN "国家" .nmod =>
+              model organCountry := complianceDuty.organState =>
+                { explanation := "区分国家机关和国家本身。" }
+          | NOUN "机关" =>
+              model stateOrgan := complianceDuty.stateOrgans =>
+                { explanation := "名单中的国家机关类别，不是国家本身。" }
+        | PUNCT "、"
+        | NOUN .conj use_term complianceDuty.socialAssociationsTerm  -- AI 层级原文：名词短语｜社会团体
+          | NOUN "社会" .nmod =>
+              model associationScope : ObjectId := ⟨"cn.constitution.art36.socialOrganizationScope"⟩ =>
+                { explanation := "社会限定团体的种类。" }
+          | NOUN "团体" => model socialGroup := complianceDuty.associations => { explanation := "名单中的社会团体类别。" }
+        | CCONJ "和", { explanation := "任何同时限定三类行为主体。" }
+        | NOUN "个人" .conj =>
+            use_term prohibitUndermine.personTerm =>
+              model individual : ObjectId := ⟨"cn.constitution.art36.individual"⟩ =>
+                { explanation := "引用前文的个人类别，不移植第一条的备选管辖解释。" }
     | VERB  -- AI 层级原文：动词短语｜不得强制公民信仰宗教或者不信仰宗教，不得歧视信仰宗教的公民和不信仰宗教的公民
-      | VERB  -- AI 层级原文：动词短语｜不得强制公民信仰宗教或者不信仰宗教
-        | AUX "不得" => model banCoercion : NKind := .prohibition => { explanation := "禁止强制两种选择。" }
+      | VERB model coercionRule  -- AI 层级原文：动词短语｜不得强制公民信仰宗教或者不信仰宗教
+        | AUX "不得" .aux => model banCoercion : NKind := .prohibition => { explanation := "禁止强制两种选择。" }
         | VERB "强制" =>
             model coercion : ObjectId := ⟨"cn.constitution.art36.coercion"⟩ =>
               { explanation := "强制与歧视是两项不同的行为。" }
-        | S  -- AI 层级原文：从句｜公民信仰宗教或者不信仰宗教
-          | NOUN "公民" =>
+        | S .ccomp  -- AI 层级原文：从句｜公民信仰宗教或者不信仰宗教
+          | NOUN "公民" .nsubj =>
               use_term protectListedOwnership.citizenTerm =>
                 model coercionCitizen := protectListedOwnership.citizen =>
                   { explanation := "对象为公民；不得用行为证据代替公民身份。" }
-          | VERB as choices  -- AI 层级原文：动词短语｜信仰宗教或者不信仰宗教
+          | VERB  -- AI 层级原文：动词短语｜信仰宗教或者不信仰宗教
             | VERB  -- AI 层级原文：动词短语｜信仰宗教
               | VERB "信仰" =>
                   model believe : ObjectId := ⟨"cn.constitution.art36.beliefChoice"⟩ =>
                     { explanation := "强制公民作出信仰选择。" }
-              | NOUN "宗教" =>
+              | NOUN "宗教" .obj =>
                   model coercedBelief : ObjectId := ⟨"cn.constitution.art36.coercedBelief"⟩ =>
                     { explanation := "一项禁止分支：强制公民信仰宗教。" }
             | CCONJ "或者"
             | VERB .conj  -- AI 层级原文：动词短语｜不信仰宗教
-              | ADV "不",
+              | ADV "不" .advmod,
                 { explanation := "否定第二种被强制的选择。", value := .term coercionAndDiscrimination.notBelieve }
               | VERB "信仰" =>
                   model notBelieve : ObjectId := ⟨"cn.constitution.art36.nonbeliefChoice"⟩ =>
                     { explanation := "在否定下对应不信仰，不能与前项替换。" }
-              | NOUN "宗教" =>
+              | NOUN "宗教" .obj =>
                   model coercedNonbelief : ObjectId := ⟨"cn.constitution.art36.coercedNonbelief"⟩ =>
                     { explanation := "一项禁止分支：强制公民不信仰宗教。" }
-        , { description := "任何一类主体强制公民信仰宗教或不信仰宗教均落入禁止；两向择一，不要求同时发生。",
-            formalization := fun node =>
-              model coercionRule :=
-                (scopedRule coercionAndDiscrimination.banCoercion
-                  (fun (a, b, c, d, e, f) => FactStatus.and (coercionAndDiscrimination.actorAlternative (coercionAndDiscrimination.actorAlternative a b) c) (FactStatus.and d (FactStatus.or e f)))) =>
-              model coercionFor :
-                (FactStatus → (ObjectId → FactStatus) → FactStatus) :=
-                (fun inScope e =>
-                  coercionAndDiscrimination.coercionRule.activeStatus
-                    (inScope, e coercionAndDiscrimination.stateOrgan, e coercionAndDiscrimination.socialGroup,
-                      e coercionAndDiscrimination.individual, e coercionAndDiscrimination.coercionCitizen,
-                      (e coercionAndDiscrimination.coercion).and (e coercionAndDiscrimination.coercedBelief),
-                      (e coercionAndDiscrimination.coercion).and (e coercionAndDiscrimination.coercedNonbelief))) =>
-              model coercionOn :=
-                (fun scope (actor target : ObjectId) typed event =>
-                  Observation.withNamedPair coercionAndDiscrimination.choices Prod.fst
-                    coercionAndDiscrimination.believe coercionAndDiscrimination.notBelieve fun yes no =>
-                      coercionAndDiscrimination.coercionRule.activeStatus
-                        (scope,
-                         Observation.read (actor, coercionAndDiscrimination.stateOrgan) typed,
-                         Observation.read (actor, coercionAndDiscrimination.socialGroup) typed,
-                         Observation.read (actor, coercionAndDiscrimination.individual) typed,
-                         Observation.read (target, coercionAndDiscrimination.coercionCitizen) typed,
-                         Observation.read (actor, target, coercionAndDiscrimination.coercion, yes) event,
-                         Observation.read (actor, target, coercionAndDiscrimination.coercion, no) event)) => node }
+        , { description := "任何一类主体强制公民信仰宗教或不信仰宗教均落入禁止；两向择一，不要求同时发生。" }
       | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜不得歧视信仰宗教的公民和不信仰宗教的公民
-        | AUX "不得" => model banDiscrimination : NKind := .prohibition => { explanation := "禁止歧视两类公民。" }
+      | VERB .conj model discriminationRule  -- AI 层级原文：动词短语｜不得歧视信仰宗教的公民和不信仰宗教的公民
+        | AUX "不得" .aux => model banDiscrimination : NKind := .prohibition => { explanation := "禁止歧视两类公民。" }
         | VERB "歧视" =>
             model discrimination : ObjectId := ⟨"cn.constitution.art36.discrimination"⟩ =>
               { explanation := "歧视与强制是两项不同的行为。" }
-        | NOUN as targets  -- AI 层级原文：名词短语｜信仰宗教的公民和不信仰宗教的公民
+        | NOUN .obj  -- AI 层级原文：名词短语｜信仰宗教的公民和不信仰宗教的公民
           | NOUN  -- AI 层级原文：名词短语｜信仰宗教的公民
-            | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜信仰宗教的
+            | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜信仰宗教的
               | VERB "信仰" =>
                   model believer : ObjectId := ⟨"cn.constitution.art36.believerStatus"⟩ =>
                     { explanation := "在第一类歧视对象中限定信仰者。" }
-              | NOUN "宗教" =>
+              | NOUN "宗教" .obj =>
                   model discriminatedBelief : ObjectId := ⟨"cn.constitution.art36.discriminatedBelief"⟩ =>
                     { explanation := "一项禁止分支：歧视信仰宗教的公民。" }
-              | PART "的",
+              | PART "的" .mark,
                 { explanation := "限定第一类受歧视公民。", value := .term coercionAndDiscrimination.believer }
             | NOUN "公民" =>
                 use_term protectListedOwnership.citizenTerm =>
@@ -155,52 +130,22 @@ formalized_article article36
                     { explanation := "对象为公民；不得用行为证据代替公民身份。" }
           | CCONJ "和"
           | NOUN .conj  -- AI 层级原文：名词短语｜不信仰宗教的公民
-            | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜不信仰宗教的
-              | ADV "不",
+            | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜不信仰宗教的
+              | ADV "不" .advmod,
                 { explanation := "不信仰不是信仰状态缺证。", value := .term coercionAndDiscrimination.nonbeliever }
               | VERB "信仰" =>
                   model nonbeliever : ObjectId := ⟨"cn.constitution.art36.nonbelieverStatus"⟩ =>
                     { explanation := "在第二类歧视对象中此词受不否定。" }
-              | NOUN "宗教" =>
+              | NOUN "宗教" .obj =>
                   model discriminatedNonbelief : ObjectId := ⟨"cn.constitution.art36.discriminatedNonbelief"⟩ =>
                     { explanation := "一项禁止分支：歧视不信仰宗教的公民。" }
-              | PART "的",
+              | PART "的" .mark,
                 { explanation := "限定第二类受歧视公民。", value := .term coercionAndDiscrimination.nonbeliever }
             | NOUN "公民" =>
                 use_term protectListedOwnership.citizenTerm =>
                   model nonreligiousCitizen := protectListedOwnership.citizen =>
                     { explanation := "对象为公民；不得用行为证据代替公民身份。" }
-        , { description := "任何一类主体歧视信仰宗教或不信仰宗教的公民均落入禁止；两类对象择一，不要求同时发生。",
-            formalization := fun node =>
-              model discriminationRule :=
-                (scopedRule coercionAndDiscrimination.banDiscrimination
-                  (fun (a, b, c, d, e, f) => FactStatus.and (coercionAndDiscrimination.actorAlternative (coercionAndDiscrimination.actorAlternative a b) c) (FactStatus.and d (FactStatus.or e f)))) =>
-              model discriminationFor :
-                (FactStatus → (ObjectId → FactStatus) → FactStatus) :=
-                (fun inScope e =>
-                  coercionAndDiscrimination.discriminationRule.activeStatus
-                    (inScope, e coercionAndDiscrimination.stateOrgan, e coercionAndDiscrimination.socialGroup,
-                      e coercionAndDiscrimination.individual,
-                      (e coercionAndDiscrimination.religiousCitizen).or (e coercionAndDiscrimination.nonreligiousCitizen),
-                      (e coercionAndDiscrimination.religiousCitizen).and
-                        ((e coercionAndDiscrimination.discrimination).and (e coercionAndDiscrimination.discriminatedBelief)),
-                      (e coercionAndDiscrimination.discrimination).and
-                        ((e coercionAndDiscrimination.nonreligiousCitizen).and
-                          (e coercionAndDiscrimination.discriminatedNonbelief)))) =>
-              model discriminationOn :=
-                (fun scope (actor target : ObjectId) typed event =>
-                  Observation.withNamedPair coercionAndDiscrimination.targets Prod.fst
-                    coercionAndDiscrimination.believer coercionAndDiscrimination.nonbeliever fun yes no =>
-                      coercionAndDiscrimination.discriminationRule.activeStatus
-                        (scope,
-                         Observation.read (actor, coercionAndDiscrimination.stateOrgan) typed,
-                         Observation.read (actor, coercionAndDiscrimination.socialGroup) typed,
-                         Observation.read (actor, coercionAndDiscrimination.individual) typed,
-                         (Observation.read (target, yes.2.2) typed).or (Observation.read (target, no.2.2) typed),
-                         (Observation.read (target, yes.2.2) typed).and
-                           (Observation.read (actor, target, coercionAndDiscrimination.discrimination, yes.1, yes.2.1) event),
-                         (Observation.read (target, no.2.2) typed).and
-                           (Observation.read (actor, target, coercionAndDiscrimination.discrimination, no.1, no.2.1) event))) => node }
+        , { description := "任何一类主体歧视信仰宗教或不信仰宗教的公民均落入禁止；两类对象择一，不要求同时发生。" }
     | PUNCT "。"
 
   | S protectNormalReligiousActivities source 36 "3" model protection := NKind.duty  -- AI 层级原文：句子｜国家保护正常的宗教活动。
@@ -376,7 +321,7 @@ formalized_article article36
 end CnLaw.Semantics.Constitution.ReligiousFreedom
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
+import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«036-ReligiousFreedom»
 
 open CnLaw CnLaw.Organization CnLaw.Syntax
@@ -412,40 +357,104 @@ private def first := religiousFreedom.model.expected
 #guard religiousFreedom.beliefRule.activeStatus (.established, (fun _ => .negated)) == .negated
 #guard religiousFreedom.beliefRule.activeStatus (.established, (fun _ => .undetermined)) == .undetermined
 
-private def second := coercionAndDiscrimination.model.expected
+-- Case inputs below are independent factual observations, not author
+-- models. The legal prohibition comes from the actual selected rule; the
+-- related source branches retain their own event and participant evidence.
+open coercionAndDiscrimination in
+private def sourceBans36 (coercing : Bool) (scope : FactStatus)
+    (classify : CnLaw.Objects.ObjectId → FactStatus)
+    (event : SourcePredicateFrame → SourceRelatedPredicateBranch → FactStatus) : Option FactStatus := do
+  let subject : SourceConditionEvidence := ⟨fun source =>
+    if source.role == .nsubj then classify source.binding.value else .undetermined⟩
+  let facts : NativePredicateObservationCase := {
+    party := .observed (fun _ => .established)
+    scope := .established
+    context := fun _ _ _ => .established
+    performed := fun _ _ => .undetermined
+    qualification := fun _ _ _ => .undetermined
+    selector := fun _ => .dependency (if coercing then .ccomp else .obj)
+    related := some (fun _ governing branches => branches.map (event governing)) }
+  let result ← if coercing then
+    (coercionRule.queryAt .enacted1982).bind fun query =>
+      (query.normativeObservations (RuleCase.mk scope subject) facts).toOption
+    else (discriminationRule.queryAt .enacted1982).bind fun query =>
+      (query.normativeObservations (RuleCase.mk scope subject) facts).toOption
+  let (legal, positions) := result
+  let [(.prohibition, [report])] := positions | none
+  guard (report.frame.predicate == some (if coercing then coercion else discrimination))
+  let branches := report.complements ++ report.targets.flatMap (·.predications)
+  guard (branches.length == 2 && (branches.map (·.source.predicate.headSource)).eraseDups.length == 2)
+  return legal.and (FactStatus.any (branches.map (·.observation)))
+
+open coercionAndDiscrimination in
+private def eventRoles36 (branch : SourceRelatedPredicateBranch) : Option (CnLaw.Objects.ObjectId × CnLaw.Objects.ObjectId × CnLaw.Objects.ObjectId) := do
+  let actor ← match branch.target with
+    | some target => some target.head
+    | none => branch.predicate.subjectBinding?.bind (·.value)
+  let act ← branch.predicate.predicate
+  let [item] ← branch.predicate.membersAt? .obj | none
+  return (actor, act, item)
+
+open coercionAndDiscrimination in
+private def positionalBan36 (coercing : Bool)
+    (facts : FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) : Option FactStatus :=
+  let (scope, organ, group, person, citizen, positive, negative) := facts
+  sourceBans36 coercing scope
+    (fun kind => if kind == stateOrgan then organ else if kind == socialGroup then group
+      else if kind == individual then person else .undetermined)
+    (fun _ branch => match eventRoles36 branch with
+      | some (kind, action, _) => if kind == coercionCitizen then
+          citizen.and (if action == (if coercing then believe else believer) then positive
+            else if action == (if coercing then notBelieve else nonbeliever) then negative else .undetermined)
+        else .undetermined
+      | none => .undetermined)
+
+-- Each legal edition retains both independently governed prohibitions.
+open coercionAndDiscrimination in
+#guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018].all fun edition =>
+  (coercionRule.queryAt edition).any (fun query =>
+    query.value.effect.governing.predicate == some coercion &&
+    query.value.effect.positions.map (·.modality.value) == [.prohibition] &&
+    (query.value.effect.positions.flatMap (·.contents)).map (·.predicate) == [some coercion] &&
+    query.value.effect.governing.membersAt? .nsubj == some [stateOrgan,socialGroup,individual]) &&
+  (discriminationRule.queryAt edition).any (fun query =>
+    query.value.effect.governing.predicate == some discrimination &&
+    query.value.effect.positions.map (·.modality.value) == [.prohibition] &&
+    query.value.effect.governing.membersAt? .nsubj == some [stateOrgan,socialGroup,individual])
+
 #guard coercionAndDiscrimination.quantified == .universal
-#guard coercionAndDiscrimination.coercionRule.effect == .prohibition
-#guard coercionAndDiscrimination.coercionRule.activeStatus
+#guard (coercionAndDiscrimination.coercionRule.queryAt .enacted1982).any (fun q => q.value.effect.positions.map (·.modality.value) == [.prohibition])
+#guard positionalBan36 true
   (.established, .established, .established, .established, .established, .established, .established)
-  == .established
-#guard coercionAndDiscrimination.coercionRule.activeStatus
+  == some .established
+#guard positionalBan36 true
   (.established, .established, .negated, .negated, .established, .established, .negated)
-  == .established
-#guard coercionAndDiscrimination.coercionRule.activeStatus
+  == some .established
+#guard positionalBan36 true
   (.established, .negated, .negated, .negated, .established, .negated, .negated)
-  == .negated
-#guard coercionAndDiscrimination.coercionRule.activeStatus
+  == some .negated
+#guard positionalBan36 true
   (.established, .established, .negated, .negated, .undetermined, .established, .negated)
-  == .undetermined
-#guard coercionAndDiscrimination.coercionRule.activeStatus
+  == some .undetermined
+#guard positionalBan36 true
   (.negated, .established, .established, .established, .established, .established, .established)
-  == .negated
-#guard coercionAndDiscrimination.discriminationRule.effect == .prohibition
-#guard coercionAndDiscrimination.discriminationRule.activeStatus
+  == some .negated
+#guard (coercionAndDiscrimination.discriminationRule.queryAt .enacted1982).any (fun q => q.value.effect.positions.map (·.modality.value) == [.prohibition])
+#guard positionalBan36 false
   (.established, .established, .established, .established, .established, .established, .established)
-  == .established
-#guard coercionAndDiscrimination.discriminationRule.activeStatus
+  == some .established
+#guard positionalBan36 false
   (.established, .negated, .established, .negated, .established, .negated, .established)
-  == .established
-#guard coercionAndDiscrimination.discriminationRule.activeStatus
+  == some .established
+#guard positionalBan36 false
   (.established, .established, .negated, .negated, .established, .negated, .negated)
-  == .negated
-#guard coercionAndDiscrimination.discriminationRule.activeStatus
+  == some .negated
+#guard positionalBan36 false
   (.established, .negated, .established, .negated, .undetermined, .established, .negated)
-  == .undetermined
-#guard coercionAndDiscrimination.discriminationRule.activeStatus
+  == some .undetermined
+#guard positionalBan36 false
   (.negated, .established, .established, .established, .established, .established, .established)
-  == .negated
+  == some .negated
 
 -- Hold scope and citizenship fixed. Every listed actor and each protected branch
 -- must work alone; an all-positive example cannot detect a dropped disjunct.
@@ -457,10 +466,10 @@ private def separateBranches : List (FactStatus × FactStatus) :=
 
 #guard listedActors.all fun (organ, group, person) =>
   separateBranches.all fun (believing, nonbelieving) =>
-    coercionAndDiscrimination.coercionRule.activeStatus
-      (.established, organ, group, person, .established, believing, nonbelieving) == .established &&
-    coercionAndDiscrimination.discriminationRule.activeStatus
-      (.established, organ, group, person, .established, believing, nonbelieving) == .established
+    positionalBan36 true
+      (.established, organ, group, person, .established, believing, nonbelieving) == some .established &&
+    positionalBan36 false
+      (.established, organ, group, person, .established, believing, nonbelieving) == some .established
 
 private def thirdProtection := protectNormalReligiousActivities.model.expected
 #guard protectNormalReligiousActivities.state ==
@@ -565,15 +574,22 @@ open CnLaw.Objects
 
 private def indicators (positive : List ObjectId) (key : ObjectId) : FactStatus :=
   if positive.contains key then .established else .negated
-#guard second.coercionFor .established (indicators [coercionAndDiscrimination.individual,
+open coercionAndDiscrimination in
+private def indicatorBan36 (coercing : Bool) (scope : FactStatus) (observed : ObjectId → FactStatus) : Option FactStatus :=
+  sourceBans36 coercing scope observed fun governing branch =>
+    match governing.predicate, eventRoles36 branch with
+    | some action, some (citizen, _, object) => (observed citizen).and ((observed action).and (observed object))
+    | _, _ => .undetermined
+
+#guard indicatorBan36 true .established (indicators [coercionAndDiscrimination.individual,
   coercionAndDiscrimination.coercionCitizen, coercionAndDiscrimination.coercion,
-  coercionAndDiscrimination.coercedNonbelief]) == .established
-#guard second.coercionFor .established (indicators [coercionAndDiscrimination.individual,
+  coercionAndDiscrimination.coercedNonbelief]) == some .established
+#guard indicatorBan36 true .established (indicators [coercionAndDiscrimination.individual,
   coercionAndDiscrimination.coercionCitizen, coercionAndDiscrimination.discrimination,
-  coercionAndDiscrimination.coercedNonbelief]) == .negated
-#guard second.discriminationFor .established (indicators [coercionAndDiscrimination.socialGroup,
+  coercionAndDiscrimination.coercedNonbelief]) == some .negated
+#guard indicatorBan36 false .established (indicators [coercionAndDiscrimination.socialGroup,
   coercionAndDiscrimination.nonreligiousCitizen, coercionAndDiscrimination.discrimination,
-  coercionAndDiscrimination.discriminatedNonbelief]) == .established
+  coercionAndDiscrimination.discriminatedNonbelief]) == some .established
 #guard (protectNormalReligiousActivities.protection.query.evaluate
   (RuleCase.mk .established (⟨fun cond =>
     if cond.binding.value == protectNormalReligiousActivities.normal then FactStatus.undetermined else .established⟩
@@ -677,7 +693,8 @@ private def group36 (row : SentenceProjection) (parts : List String) (conjuncts 
   match row.legacyDeclarationKey with
   | `religiousFreedom => group36 row ["宗教信仰", "自由"] []
   | `coercionAndDiscrimination =>
-    group36 row ["任何", "国家机关", "、", "社会团体", "和", "个人"] [3, 5] &&
+    group36 row ["任何", "国家机关、社会团体和个人"] [] &&
+    group36 row ["国家机关", "、", "社会团体", "和", "个人"] [2, 4] &&
     group36 row ["社会", "团体"] [] &&
     group36 row ["信仰宗教", "或者", "不信仰宗教"] [2] &&
     group36 row ["信仰宗教的公民", "和", "不信仰宗教的公民"] [2] &&
@@ -714,36 +731,42 @@ private def bans36 (role target action choice object : ObjectId) (status : FactS
   let event := fun (actor person act branch item : ObjectId) =>
     if actor == witnessActor && person == target && act == action && branch == choice && item == object
     then status else FactStatus.undetermined
-  (coercionOn .established witnessActor witnessTarget typed event,
-   discriminationOn .established witnessActor witnessTarget typed event)
+  let assess := fun coercing => sourceBans36 coercing .established (typed witnessActor) fun governing branch =>
+    match governing.predicate, eventRoles36 branch with
+    | some action, some (kind, choice, object) =>
+      (typed witnessTarget kind).and (event witnessActor witnessTarget action choice object)
+    | _, _ => .undetermined
+  (assess true, assess false)
 
 open coercionAndDiscrimination in
 #guard [stateOrgan, socialGroup, individual].all fun role =>
   let test := bans36 role witnessTarget
-  test coercion believe coercedBelief .established == (.established, .undetermined) &&
-  test coercion notBelieve coercedNonbelief .established == (.established, .undetermined) &&
-  test discrimination believer discriminatedBelief .established == (.undetermined, .established) &&
-  test discrimination nonbeliever discriminatedNonbelief .established == (.undetermined, .established) &&
-  test discrimination believer discriminatedNonbelief .established == (.undetermined, .undetermined) &&
-  test coercion believe coercedNonbelief .established == (.undetermined, .undetermined) &&
-  bans36 role witnessActor coercion believe coercedBelief .established == (.undetermined, .undetermined) &&
-  test coercion believe coercedBelief .negated == (.undetermined, .undetermined)
+  test coercion believe coercedBelief .established == (some .established, some .undetermined) &&
+  test coercion notBelieve coercedNonbelief .established == (some .established, some .undetermined) &&
+  test discrimination believer discriminatedBelief .established == (some .undetermined, some .established) &&
+  test discrimination nonbeliever discriminatedNonbelief .established == (some .undetermined, some .established) &&
+  test discrimination believer discriminatedNonbelief .established == (some .undetermined, some .undetermined) &&
+  test coercion believe coercedNonbelief .established == (some .undetermined, some .undetermined) &&
+  bans36 role witnessActor coercion believe coercedBelief .established == (some .undetermined, some .undetermined) &&
+  test coercion believe coercedBelief .negated == (some .undetermined, some .undetermined)
 
--- A rejected collection leaves both evidence slots unresolved; rearranging
--- the same source-bound members does not rearrange their legal roles.
+-- Real branch identity is attached to its own source occurrence. Equal
+-- citizen identities do not collapse the two restrictions; changing the
+-- role of an actual participant with equal printed text must be rejected.
 open coercionAndDiscrimination in
-#guard
-  let assess members :=
-    Observation.withNamedPair members Prod.fst believer nonbeliever fun positive negative =>
-      FactStatus.ofBool (positive.2.1 == discriminatedBelief &&
-        negative.2.1 == discriminatedNonbelief)
-  assess targets == .established &&
-    assess targets.reverse == .established &&
-    assess (targets.take 1) == .undetermined &&
-    assess (targets.take 1 ++ targets.take 1) == .undetermined
+#guard (discriminationRule.queryAt .enacted1982).any fun query =>
+  (query.value.effect.governing.argumentAt? .obj).any (fun argument =>
+    argument.nominalFrames.length == 2 &&
+    (argument.nominalFrames.map (·.headBinding.source)).eraseDups.length == 2) &&
+  (let wrong : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := query.tree.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .acl then node.withDependency .obj else node
+   query.tree.components.map (·.text) == wrong.components.map (·.text) &&
+     ({query with tree := wrong, originCertificate := none}.validatedNormativeFrame .established
+       (⟨fun _ => .established⟩ : SourceConditionEvidence)).toOption.isNone)
 
 open coercionAndDiscrimination in
-#guard bans36 coercionCitizen witnessTarget coercion believe coercedBelief .established == (.negated, .negated)
+#guard bans36 coercionCitizen witnessTarget coercion believe coercedBelief .established == (some .negated, some .negated)
 
 #guard protectionQueries .established .established witnessActivity ⟨"other"⟩ == (.negated,.negated)
 #guard protectionQueries .established .established witnessActivity protectNormalReligiousActivities.state ⟨"other domain"⟩ == (.negated,.established)

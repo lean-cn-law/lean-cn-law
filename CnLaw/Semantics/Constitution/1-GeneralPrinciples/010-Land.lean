@@ -46,12 +46,7 @@ formalized_article article10
             model normEffect : CnLaw.LegalModel.RelationalNormEffect := ⟨.definition, none⟩ =>
             model urbanHoldingCharacter :
               (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
-              ⟨urbanLand.state, (urbanLand.holdingRelation, urbanLand.holdingMode)⟩ =>
-            model ownershipFor : Observation.OutcomeQuery FactStatus (ObjectId → FactStatus) ObjectId :=
-              (fun force classify =>
-                Observation.conclusion
-                  (ownership.activeStatus (force, Observation.read urbanLand.city classify,
-                    Observation.read urbanLand.land classify)) urbanLand.state) => node }
+              ⟨urbanLand.state, (urbanLand.holdingRelation, urbanLand.holdingMode)⟩ => node }
     | PUNCT "。"
 
   | S collectiveLand source 10 "2"
@@ -222,7 +217,7 @@ formalized_article article10
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜为了公共利益的需要
         | ADP "为了" =>
             model acquisitionPurpose : (FactStatus → FactStatus → FactStatus) :=
-              (fun applicable publicNeed => applicable.and publicNeed) =>
+              FactStatus.and =>
                 { explanation := "公共利益需要是两种取得方式共同的目的要件，不能由法律依据或补偿事实替代。" }
         | NOUN  -- AI 层级原文：名词短语｜公共利益的需要
           | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜公共利益的
@@ -244,7 +239,7 @@ formalized_article article10
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜依照法律规定
         | ADP "依照" =>
             model governedBy : (FactStatus → FactStatus → FactStatus) :=
-              (fun legalBasis authorizedMode => legalBasis.and authorizedMode) =>
+              FactStatus.and =>
                 { explanation := "征收或征用都必须有相应的法律依据；仅有目的或列举名称均不够。" }
         | NOUN  -- AI 层级原文：名词短语｜法律规定
           | NOUN "法律" =>
@@ -486,6 +481,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«010-Land»
 
 open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.LegalModel CnLaw.Objects CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.Land
+open CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionLand (ownershipQuery ownershipResult)
 
 private def rows := article10.reviewProjection.get.sentences
 #guard
@@ -682,11 +678,17 @@ private def rejectsMissingOrMovedRequisition (e : Edition) (move : Bool) : Bool 
     query .negated == (.established, .negated) &&
     query .undetermined == (.established, .undetermined)
 
-#guard urbanLand.ownershipFor .established
+#guard ownershipQuery .established
   (fun key => if key == urbanLand.city || key == urbanLand.land then .established else .negated) ==
-  (.established, some urbanLand.state)
-#guard urbanLand.ownershipFor .established
-  (fun key => if key == urbanLand.land then .established else .undetermined) == (.undetermined, none)
+  some (.established, some urbanLand.state)
+#guard ownershipQuery .established
+  (fun key => if key == urbanLand.land then .established else .undetermined) == some (.undetermined, none)
+-- No case observation can repair a missing/mismatched selected source.
+#guard (urbanLand.ownership.queryAt .amended2018).any fun query =>
+  ownershipResult { query with selectedProvision := none } .established (fun _ => .established) == none &&
+  ownershipResult { query with selectedProvision := some { query.reading.source.provision with edition := "1982-12-04" } }
+    .established (fun _ => .undetermined) == none &&
+  ownershipResult query .established (fun _ => .undetermined) == some (.undetermined, none)
 #guard [collectiveLand.ruralArea, collectiveLand.suburbanArea].all fun area =>
   let classify := fun key =>
     if key == collectiveLand.ruralLand || key == area then .established else .negated
@@ -987,13 +989,90 @@ open CnLawNormVerify.ArticleAlignment CnLaw.Objects NormSemanticsPilot
 open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
 
 -- 任意其他键的事实不能改变所有权判断。保留独立 Norm 和替换查询的反例。
+-- The source's two independent scalar slots are resolved using the real
+-- hash index and its lookup theorem; no facts are fixed for this proof.
+private theorem checkedTwoScalarBindings
+    (first second : Lean.Name) (firstObject secondObject : ObjectId)
+    (firstValue secondValue : FactStatus)
+    (distinct : first ≠ second)
+    (unique : ([first, second].eraseDups.length == 2) = true) :
+    resolveConditionGeometry ([], [(first, some firstObject, []),
+      (second, some secondObject, [])]) [(first,firstValue), (second,secondValue)] =
+      some [(⟨first, some firstObject, none⟩, firstValue),
+        (⟨second, some secondObject, none⟩, secondValue)] := by
+  simp [resolveConditionGeometry, conditionOperandIndex_lookup, unique, distinct, Ne.symm distinct]
+
 example (force : FactStatus) (facts : ObjectId → FactStatus) :
-    urbanLand.ownershipFor force facts =
-      (let status := FactStatus.all [force, facts urbanLand.land, facts urbanLand.city]
+    ownershipQuery force facts =
+      some (let status := FactStatus.all [force, facts urbanLand.land, facts urbanLand.city]
        (status, if status == .established then some stateNature.subject else none)) := by
-  change Observation.conclusion
-    (urbanLand.ownership.activeStatus (force, facts urbanLand.city, facts urbanLand.land)) urbanLand.state = _
-  cases force <;> cases facts urbanLand.land <;> cases facts urbanLand.city <;> rfl
+  -- Certify the closed selected source and the actual prepared condition plan
+  -- once; case analysis below is still over arbitrary evidence providers.
+  let query := (urbanLand.ownership.queryAt .amended2018).get (by decide +kernel)
+  let selected := query.resolved
+  let evidence : ConditionEvidence.{1} (ObjectId → FactStatus) (FactStatus × FactStatus) := inferInstance
+  let ready := (selected.tree.prepareConditions evidence (sourceNode selected.name)).toOption.get (by decide +kernel)
+  have hReading : selected.tree.matchesReading selected.reading = true := by decide +kernel
+  have hReady : selected.tree.prepareConditions evidence (sourceNode selected.name) =
+      .ok (ready.1, ready.2.1, ready.2.2) := rfl
+  have hStatus : ready.2.2.caseStatus facts = (facts urbanLand.city).and (facts urbanLand.land) := rfl
+  let cityKey := ready.2.2.inputs[0]!
+  let landKey := ready.2.2.inputs[1]!
+  have hKeyOrder : ready.2.2.inputs = [cityKey, landKey] := rfl
+  let geometry : List GornAddress × List ConditionOperandGeometry :=
+    ([], [(cityKey, some urbanLand.city, []), (landKey, some urbanLand.land, [])])
+  have hGeometry : selected.tree.observedConditionGeometry? ready.2.1 = some geometry := rfl
+  have hDistinct : cityKey ≠ landKey := by decide +kernel
+  have hUnique : ([cityKey, landKey].eraseDups.length == 2) = true := by decide +kernel
+  let bindings : List (ObservedConditionBinding × FactStatus) :=
+    [(⟨cityKey, some urbanLand.city, none⟩, facts urbanLand.city),
+      (⟨landKey, some urbanLand.land, none⟩, facts urbanLand.land)]
+  have hResolved : resolveConditionGeometry geometry
+      [(cityKey, facts urbanLand.city), (landKey, facts urbanLand.land)] = some bindings :=
+    checkedTwoScalarBindings cityKey landKey urbanLand.city urbanLand.land
+      (facts urbanLand.city) (facts urbanLand.land) hDistinct hUnique
+  have hInput : selected.tree.preparedInput evidence ready.2.2 facts ready.2.1 =
+      some (facts urbanLand.city, facts urbanLand.land) := by
+    unfold ClauseTree.preparedInput
+    conv =>
+      lhs
+      arg 3
+      change (ready.2.2.inputs.zip [facts urbanLand.city, facts urbanLand.land])
+    rw [hKeyOrder]
+    change ObservedConditionInput.fromObservations selected.tree
+      [(cityKey, facts urbanLand.city), (landKey, facts urbanLand.land)] ready.2.1 = _
+    rw [ObservedConditionInput.fromObservations_checked _ _ _ geometry bindings hGeometry hResolved]
+    rfl
+  have hApplies : (selected.field.select selected.model.expected).applies
+      (force, facts urbanLand.city, facts urbanLand.land) =
+      force.and ((facts urbanLand.city).and (facts urbanLand.land)) := rfl
+  have hAgree : (selected.field.select selected.model.expected).applies
+      (force, facts urbanLand.city, facts urbanLand.land) =
+      force.and (ready.2.2.caseStatus facts) := hApplies.trans (congrArg (FactStatus.and force) hStatus.symm)
+  have hBlocked : (selected.field.select selected.model.expected).blocked
+      (force, facts urbanLand.city, facts urbanLand.land) = .negated := rfl
+  have hHolder : (selected.field.select selected.model.expected).effect.subject = stateNature.subject := rfl
+  have hResult := selected.tree.queryRule_project selected.model selected.field force facts evidence
+    ready.1 ready.2.1 ready.2.2 (facts urbanLand.city, facts urbanLand.land)
+    hReading hReady hInput hAgree
+  have hProjected := congrArg (Option.map (fun (answer : FactStatus ×
+      PropertyAttribution ObjectId (ObjectId × ObjectId)) =>
+      Observation.conclusion answer.1 answer.2.subject)) hResult
+  change (selected.tree.queryRule selected.model selected.field force facts
+    (evidence := evidence) (agreement := none)).toOption.bind
+    (fun answer => some (Observation.conclusion answer.status answer.candidate.expected.subject)) = _
+  have hFinal : (selected.tree.queryRule selected.model selected.field force facts
+    (evidence := evidence) (agreement := none)).toOption.map
+    (fun answer => Observation.conclusion answer.status answer.candidate.expected.subject) =
+    some (Observation.conclusion
+      ((selected.field.select selected.model.expected).activeStatus
+        (force, facts urbanLand.city, facts urbanLand.land)) stateNature.subject) := by
+    simpa only [Option.map_map, Function.comp_def, Option.map_some, hHolder] using hProjected
+  simp only [Option.map_eq_bind, Function.comp_def] at hFinal
+  rw [hFinal]
+  simp only [RulePair.Rule.activeStatus, hApplies, hBlocked]
+  cases force <;> cases land : facts urbanLand.land <;> cases city : facts urbanLand.city <;>
+    simp_all [Observation.conclusion, Observation.whenEstablished, FactStatus.all, FactStatus.and, FactStatus.not]
 
 open collectiveLand in
 example (force : FactStatus) (classify rights : ObjectId → FactStatus)
@@ -1018,14 +1097,14 @@ private def snapshot : Snapshot :=
 private def effects : List CompiledRelation := normverify_relational_effects
 
 private def verdict (base : Snapshot) (bindings : List CompiledRelation)
-    (query : OwnershipQuery := urbanLand.ownershipFor) :=
+    (query : OwnershipQuery := ownershipQuery) :=
   (compareOwnership base bindings query).filterMap fun (source, result) =>
     if source == current.reading.source then some result else none
 
 #guard verdict snapshot effects == [.agrees]
 #guard CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionLand.results snapshot == compareOwnership snapshot effects
 #guard verdict snapshot (effects.map fun row =>
-  { row with declaration := ``urbanLand.ownershipFor }) == [.unavailable]
+  { row with declaration := ``urbanLand.ownership }) == [.unavailable]
 #guard (compareOwnership snapshot effects) ==
   (rows.filter (·.source.provision.edition == snapshot.edition)).map fun row =>
     (row.source, if row.source == current.reading.source then .agrees else .unavailable)
@@ -1045,7 +1124,7 @@ private def verdict (base : Snapshot) (bindings : List CompiledRelation)
 -- A query that substitutes parcel evidence for location incorrectly awards
 -- ownership outside the city. Its wording and modality are unchanged.
 #guard verdict snapshot effects (fun force classify =>
-  urbanLand.ownershipFor force fun key =>
+  ownershipQuery force fun key =>
     classify (if key == urbanLand.city then urbanLand.land else key)) == [.unavailable]
 
 end UrbanOwnershipChecks

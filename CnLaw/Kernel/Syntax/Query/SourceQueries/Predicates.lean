@@ -392,6 +392,20 @@ def ClauseTree.predicateFramesAt? (tree : ClauseTree Component) (path : GornAddr
     Option (List SourcePredicateFrame) :=
   tree.predicateExtentFrames? path true
 
+/-- Read a complementary predication only from the actual governed clause or
+open complement. The existing local argument and predicate-extent readers
+retain independent and controlled subjects at their own source occurrences. -/
+def ClauseTree.argumentPredicateFrames? (tree : ClauseTree Component)
+    (argument : SourceArgumentBinding) : Option (List SourcePredicateFrame) := do
+  guard ([UD.DepRel.ccomp, .xcomp, .csubj].contains argument.role)
+  let some node := tree.subtreeAt argument.source | none
+  guard (node.value.cat.dependency == some argument.role)
+  let realized ← ClauseTree.argumentBinding? tree node argument.role argument.source
+  guard (realized == argument)
+  let frames ← tree.predicateExtentFrames? argument.source false
+  guard (!frames.isEmpty)
+  return frames
+
 /-- Each actual nominal modality owns its own grammatical content.
 The governing frame already identifies its holder and source assertion.
 No author needs to enumerate roles or reconstruct a tuple of effects. -/
@@ -435,6 +449,17 @@ def ClauseTree.nominalPredicateGroup? (tree : ClauseTree Component)
       (tree.subtreeAt (frame.headSource.take (attachment.depth + offset + 1))).any fun child =>
         child.value.cat.conditionGrouping.isNone)
   return ⟨target,role,attachment,node.value.cat.conditionGrouping.getD .all,predicates⟩
+
+/-- The source geometry of a clause complement or a predicative
+qualification of one actual nominal target. A branch belongs to one
+already selected governing frame; its participants remain its own. -/
+structure SourceRelatedPredicateBranch where
+  attachment : GornAddress
+  role : UD.DepRel
+  target : Option SourceNominalFrame
+  grouping : Option ConditionGrouping
+  predicate : SourcePredicateFrame
+  deriving BEq
 
 def SourceNominalPredicateGroup.evaluate (group : SourceNominalPredicateGroup)
     (observe : SourcePredicateFrame → FactStatus) : FactStatus :=
@@ -557,6 +582,21 @@ def ClauseTree.normativeAscriptionFor? (tree : ClauseTree Component) (key : Lean
   let qualifiers ← tree.normativeQualifications? frame positions premises
   return ⟨frame, positions, qualifiers, premises⟩
 
+/-- A head interpreted as the normative operator itself can introduce the
+scope of its complement. When an independent actual head is governed by a
+separate modality, its complement remains an argument of that event. An
+unresolved head cannot establish either interpretation merely by spelling. -/
+private def SourcePredicateFrame.complementIsNormativeContent? (frame : SourcePredicateFrame)
+    (modality : SourceBinding CnLaw.NKind) : Option Bool := do
+  let head ← frame.headBinding
+  guard (head.source == frame.headSource)
+  if head.source == modality.source then
+    guard (head.meaning == some (.modality modality.value) &&
+      head.value.isNone && head.referent.isNone)
+    return true
+  guard (head.value.isSome || head.referent.isSome || head.meaning.isSome || frame.nominalHead.isSome)
+  return false
+
 /-- Derive the normative content from one already resolved governing
 predicate. Explicitly interpreted eventive nominals can realize the
 content of a marked modality, but ordinary relative qualifications do
@@ -575,8 +615,12 @@ def ClauseTree.normativeFrameFrom? (tree : ClauseTree Component)
           some (argument, members)
         else none
       let contents ← if nominalContents.isEmpty then do
-          let contents ← clauses.mapM (fun argument => tree.predicateExtentFrames? argument.source false)
-          pure (if contents.isEmpty then [frame] else contents.flatten)
+          if clauses.isEmpty then pure [frame] else
+            let projectsComplement ← frame.complementIsNormativeContent? modality
+            if !projectsComplement then pure [frame] else
+              let contents ← clauses.mapM tree.argumentPredicateFrames?
+              guard (!contents.flatten.isEmpty)
+              pure contents.flatten
         else do
           guard clauses.isEmpty
           let [(argument, members)] := nominalContents | none
@@ -647,7 +691,7 @@ instance [ObservedConditionInput Input] : ConditionEvidence QualifiedNominalEvid
   reader source _ key := do
     let (object, modifiers) ← source.qualifiedNominalAt key
     return fun facts => facts.observeQualified object modifiers
-  input source _ observations := ObservedConditionInput.fromObservations source observations
+  input source _ observations subject := ObservedConditionInput.fromObservations source observations subject
 
 
 /-- An independently interpreted instrument introduces actual clausal
