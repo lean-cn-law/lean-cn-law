@@ -47,7 +47,7 @@ open CnLaw
   deriving DecidableEq, Repr
 
 @[legal_model, legal_non_action] inductive Art58Element where
-  | insuredRescindWithinThirtyDays
+  | policyholderRescindWithinThirtyDays
   | insurerRescindWithNotice
   | refundUnhurtPremium
   deriving DecidableEq, Repr
@@ -295,14 +295,14 @@ open CnLaw
 @[legal_model] def art58P1R1 : LegalModel (List Art58Element) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_010", "2015-04-24"⟩ (.ordinary 58) "1"
     "保险标的发生部分损失的，自保险人赔偿之日起三十日内，投保人可以解除合同；").literalModel
-    "保险标的发生部分损失的，自保险人赔偿之日起三十日内，投保人可以解除合同。" "部分损失且自赔偿之日起30日内；逾期不适用本款。" [.insuredRescindWithinThirtyDays]
+    "保险标的发生部分损失的，自保险人赔偿之日起三十日内，投保人可以解除合同。" "部分损失且自赔偿之日起30日内；逾期不适用本款。" [.policyholderRescindWithinThirtyDays]
 
 @[legal_model] def art58P1R1Map : LegalModel.EnumerationMapping art58P1R1 :=
   art58P1R1.mapSingle "保险标的发生部分损失的，自保险人赔偿之日起三十日内，投保人可以解除合同；"
 
 @[norm_projection] def art58P1R1Proj : LegalModel.EnumerationProjection art58P1R1 :=
   art58P1R1Map.statement .right "投保人"
-    (decode := fun text => if text == "解除合同" then some [.insuredRescindWithinThirtyDays] else none)
+    (decode := fun text => if text == "解除合同" then some [.policyholderRescindWithinThirtyDays] else none)
     (prerequisites := ["保险标的发生部分损失", "自保险人赔偿之日起三十日内"])
     (proceduralTiming := some "自保险人赔偿之日起三十日内")
 
@@ -573,7 +573,7 @@ open CnLaw
 @[legal_model] def art55P3ExcessVoidMap : LegalModel.EnumerationMapping art55P3ExcessVoid :=
   art55P3ExcessVoid.mapSingle "超过保险价值的，超过部分无效"
 
-/-- 第53条第1款第（一）项：费率基础有关情况变化或危险程度明显减少（无独立 Norm 记录，仅作文字映射）。 -/
+/-- 第53条第1款第（一）项：据以确定保险费率的有关情况发生变化，保险标的的危险程度明显减少的（无独立 Norm 记录，仅作文字映射）。 -/
 @[legal_model] def art53P1Item1 : LegalModel (List Art53Element) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_010", "2015-04-24"⟩ (.ordinary 53) "1.1"
     "（一）据以确定保险费率的有关情况发生变化，保险标的的危险程度明显减少的").literalModel
@@ -582,7 +582,7 @@ open CnLaw
 @[legal_model] def art53P1Item1Map : LegalModel.EnumerationMapping art53P1Item1 :=
   art53P1Item1.mapSingle "（一）据以确定保险费率的有关情况发生变化，保险标的的危险程度明显减少的"
 
-/-- 第53条第1款第（二）项：保险标的的保险价值明显减少（无独立 Norm 记录，仅作文字映射）。 -/
+/-- 第53条第1款第（二）项：保险标的的保险价值明显减少的（无独立 Norm 记录，仅作文字映射）。 -/
 @[legal_model] def art53P1Item2 : LegalModel (List Art53Element) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_010", "2015-04-24"⟩ (.ordinary 53) "1.2"
     "（二）保险标的的保险价值明显减少的").literalModel
