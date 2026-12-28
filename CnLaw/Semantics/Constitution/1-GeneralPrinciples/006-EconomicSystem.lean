@@ -184,29 +184,24 @@ formalized_article article6
 
   | S primaryStageSystems source 6 "2" retained_from .amended1999
     -- AI 层级原文：句子｜国家在社会主义初级阶段，坚持公有制为主体、多种所有制经济共同发展的基本经济制度，坚持按劳分配为主体、多种分配方式并存的分配制度。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "国家是两项制度的共同主体；本款不指定具体机关。" }
     | VERB model stagePolicies := primaryStageSystems.policies
       -- AI 层级原文：动词短语｜在社会主义初级阶段，坚持公有制为主体、多种所有制经济共同发展的基本经济制度，坚持按劳分配为主体、多种分配方式并存的分配制度
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在社会主义初级阶段
+      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜在社会主义初级阶段
         , { description := "初级阶段共同限定两个坚持谓语。", adjunctDistribution := .distributive }
         | ADP "在", { explanation := "阶段限制同时修饰两个坚持。" }
-        | NOUN condition primaryStage export_term primaryStageTerm  -- AI 层级原文：名词短语｜社会主义初级阶段
-          | NOUN "社会主义" =>
+        | NOUN .obl condition primaryStage export_term primaryStageTerm  -- AI 层级原文：名词短语｜社会主义初级阶段
+          | NOUN "社会主义" .nmod =>
               use_term stateNature.socialismTerm as stageQualifier =>
                 { explanation := "说明这个阶段属于哪个发展语境；不从词义计算阶段起止。" }
-          | ADJ "初级" =>
+          | ADJ "初级" .amod =>
               model primaryStageQualifier : ObjectId := ⟨"cn.constitution.art6.primaryStageQualifier"⟩ =>
                 { explanation := "限定所说的发展阶段，不从这个词计算起止或同修法日期对齐。" }
           | NOUN "阶段" =>
-              model stageHead : ObjectId := ⟨"cn.constitution.art6.primaryStageOfSocialism"⟩ =>
+              model primaryStage : ObjectId := ⟨"cn.constitution.art6.primaryStageOfSocialism"⟩ =>
                 { explanation := "两个「坚持」共享的阶段条件，是否处于阶段须另有证据。" }
-          , { description := "限定两个「坚持」；修正生效日不等同于初级阶段起止日。"
-              formalization := fun node =>
-                model primaryStage := primaryStageSystems.stageHead =>
-                model stageCharacter : (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
-                  ⟨primaryStage, (primaryStageSystems.stageQualifier, primaryStageSystems.primaryStageQualifier)⟩ =>
-                  node }
+          , { description := "限定两个「坚持」；修正生效日不等同于初级阶段起止日。" }
       | PUNCT "，" .punct
       | VERB as policies
         -- AI 层级原文：动词短语｜坚持公有制为主体、多种所有制经济共同发展的基本经济制度，坚持按劳分配为主体、多种分配方式并存的分配制度
@@ -214,9 +209,9 @@ formalized_article article6
           | VERB "坚持" =>
               model retainEconomicSystem : ObjectId := ⟨"cn.constitution.art6.retainEconomicSystem"⟩ =>
                 { explanation := "作用于「基本经济制度」，与另一处坚持共用阶段条件。" }
-          | NOUN  -- AI 层级原文：名词短语｜公有制为主体、多种所有制经济共同发展的基本经济制度
-            | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜公有制为主体、多种所有制经济共同发展的
-              | VERB as economicAttributes  -- AI 层级原文：动词短语｜公有制为主体、多种所有制经济共同发展
+          | NOUN .obj  -- AI 层级原文：名词短语｜公有制为主体、多种所有制经济共同发展的基本经济制度
+            | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜公有制为主体、多种所有制经济共同发展的
+              | VERB  -- AI 层级原文：动词短语｜公有制为主体、多种所有制经济共同发展
                 | S  -- AI 层级原文：从句｜公有制为主体
                   | NOUN "公有制" .nsubj =>
                       model publicComponent := publicOwnershipFoundation.publicOwnership =>
@@ -245,32 +240,28 @@ formalized_article article6
                         { explanation := "与「共同」合用，表示多种所有制经济共同发展，不要求速度相同。" }
               | PART "的", { explanation := "主体地位和共同发展并列限定基本经济制度。" }
             | NOUN  -- AI 层级原文：名词短语｜基本经济制度
-              | ADJ "基本" =>
+              | ADJ "基本" .amod =>
                   model basicCharacter : ObjectId := ⟨"cn.constitution.art6.basicCharacter"⟩ =>
                     { explanation := "说明在经济制度中的地位，不推出具体市场比例。" }
-              | NOUN "经济" =>
+              | NOUN "经济" .nmod =>
                   model policyEconomicDomain := publicOwnershipFoundation.economicDomain =>
                     { explanation := "沿用首款经济领域；不把分配制度与其两个定语混作一类。" }
               | NOUN "制度" =>
                   model basicEconomicSystem : ObjectId := ⟨"cn.constitution.art6.basicEconomicSystem"⟩ =>
                     { explanation := "两个定语并列共同限定同一个经济制度。" }
-          , { formalization := fun node =>
-                model economicPolicy := (CnLaw.Objects.ObjectRelation.directed
-                  primaryStageSystems.state primaryStageSystems.basicEconomicSystem
-                  (primaryStageSystems.retainEconomicSystem, primaryStageSystems.economicAttributes)) => node }
         | PUNCT "，"
         | VERB .conj  -- AI 层级原文：动词短语｜坚持按劳分配为主体、多种分配方式并存的分配制度
           | VERB "坚持" =>
               model retainDistributionSystem : ObjectId := ⟨"cn.constitution.art6.retainDistributionSystem"⟩ =>
                 { explanation := "作用于「分配制度」，与另一处坚持共用阶段条件。" }
-          | NOUN  -- AI 层级原文：名词短语｜按劳分配为主体、多种分配方式并存的分配制度
-            | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜按劳分配为主体、多种分配方式并存的
-              | VERB as distributionAttributes  -- AI 层级原文：动词短语｜按劳分配为主体、多种分配方式并存
+          | NOUN .obj  -- AI 层级原文：名词短语｜按劳分配为主体、多种分配方式并存的分配制度
+            | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜按劳分配为主体、多种分配方式并存的
+              | VERB  -- AI 层级原文：动词短语｜按劳分配为主体、多种分配方式并存
                 | S  -- AI 层级原文：从句｜按劳分配为主体
                   | S .csubj use_term publicOwnershipPrinciples.workBasedDistributionTerm model workBasedDistribution : ObjectId := primaryStageSystems.primaryWorkDistribution  -- AI 层级原文：动词短语｜按劳分配
                     | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜按劳
                       | ADP "按", { explanation := "沿用按劳修饰分配的关系。" }
-                      | NOUN "劳" =>
+                      | NOUN "劳" .obl =>
                           model primaryLabourBasis := publicOwnershipPrinciples.distributionLabour =>
                             { explanation := "复用上一款的劳动依据；主体地位不是排除其他方式。" }
                     | VERB "分配" =>
@@ -298,28 +289,13 @@ formalized_article article6
                         { explanation := "不同分配方式可并存，不据此认定个案应适用某一方式。" }
               | PART "的", { explanation := "主体地位和多种方式并存共同限定分配制度。" }
             | NOUN  -- AI 层级原文：名词短语｜分配制度
-              | NOUN "分配" =>
+              | NOUN "分配" .nmod =>
                   model policyDistributionDomain := primaryStageSystems.distributionDomain =>
                     { explanation := "制度属于分配领域，不等同于一种分配方式。" }
               | NOUN "制度" =>
                   model distributionSystem : ObjectId := ⟨"cn.constitution.art6.distributionSystem"⟩ =>
                     { explanation := "与前一分句的基本经济制度并列，不共享其中心词。" }
-          , { formalization := fun node =>
-                model distributionPolicy := (CnLaw.Objects.ObjectRelation.directed
-                  primaryStageSystems.state primaryStageSystems.distributionSystem
-                  (primaryStageSystems.retainDistributionSystem, primaryStageSystems.distributionAttributes)) => node }
-        , { description := "前置社会主义初级阶段同时限定两项制度；具体阶段为外部事实。",
-            formalization := fun node =>
-              model stageSystemCharacter :
-                (ObjectId → Option (ObjectId × List ObjectId)) :=
-                (fun policy =>
-                  if policy == primaryStageSystems.basicEconomicSystem then
-                    some (primaryStageSystems.policyEconomicDomain,
-                      [primaryStageSystems.basicCharacter, primaryStageSystems.ownershipDiversity])
-                  else if policy == primaryStageSystems.distributionSystem &&
-                      primaryStageSystems.policyDistributionDomain == primaryStageSystems.distributionDomain then
-                    some (primaryStageSystems.policyDistributionDomain, [primaryStageSystems.primaryLabourBasis])
-                  else none) => node }
+        , { description := "前置社会主义初级阶段同时限定两项制度；具体阶段为外部事实。" }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.EconomicSystem
@@ -523,14 +499,23 @@ private def ownershipRows :=
 #guard primaryStageSystems.workBasedDistribution == publicOwnershipPrinciples.distribution
 #guard (queryPolicies .established (fun stage =>
   if stage == primaryStageSystems.primaryStage then .established else .undetermined)).toOption.any fun answer =>
-    answer.status == .established && answer.candidate.expected.map (fun rel => (rel.participants true, rel.participants false,
-      rel.property.1, rel.property.2.map fun frame =>
-        (frame.subjectBinding?.bind (·.value), frame.predicate))) ==
-    [(.inl primaryStageSystems.state, .inr primaryStageSystems.basicEconomicSystem,
+    answer.status == .established &&
+    (answer.candidate.expected.mapM fun (frame : SourcePredicateFrame) => do
+      let subject ← frame.subjectBinding?.bind (·.value)
+      let action ← frame.predicate
+      let arg ← frame.argumentAt? .obj
+      let [member] := arg.nominalStructure | none
+      let target ← member.headBinding
+      let object ← target.value
+      let [edge] := member.attachments.filter (·.role == .acl) | none
+      let group ← primaryStageSystems.syntax.nominalPredicateGroup? target edge.role edge.attachment
+      return (subject, object, action, group.predicates.map fun inner =>
+        (inner.subjectBinding?.bind (·.value), inner.predicate))) ==
+    some [(primaryStageSystems.state, primaryStageSystems.basicEconomicSystem,
       primaryStageSystems.retainEconomicSystem,
        [(some primaryStageSystems.publicComponent, some primaryStageSystems.publicOwnershipPriority),
         (some primaryStageSystems.multipleOwnership, some primaryStageSystems.jointDevelopment)]),
-     (.inl primaryStageSystems.state, .inr primaryStageSystems.distributionSystem,
+     (primaryStageSystems.state, primaryStageSystems.distributionSystem,
       primaryStageSystems.retainDistributionSystem,
        [(some primaryStageSystems.workBasedDistribution, some primaryStageSystems.workDistributionPriority),
         (some primaryStageSystems.multipleMethods, some primaryStageSystems.coexistence)])]
@@ -588,13 +573,51 @@ private def ownershipBeneficiaryCase (form : ObjectId) : Option (ObjectId × Opt
       some publicOwnershipPrinciples.distributionLabour &&
     (publicOwnershipPrinciples.retainedIdeologyAtNode tree).join ==
       some publicOwnershipPrinciples.retainedIdeology
-#guard primaryStageSystems.stageCharacter.subject == primaryStageSystems.primaryStage
-#guard primaryStageSystems.stageSystemCharacter primaryStageSystems.basicEconomicSystem ==
+#guard primaryStageSystems.stagePolicies.effect.all fun frame =>
+  (frame.argumentAt? .obj).any (fun arg => !arg.nominalStructure.isEmpty)
+
+-- The selected stage remains the same shared actual condition; its own
+-- nominal qualifications are not the policy object or its relative content.
+#guard (primaryStageSystems.syntax.conditionObjectAt? `primaryStage).any fun (path, object) =>
+  object == primaryStageSystems.primaryStage &&
+  (primaryStageSystems.syntax.fieldOccurrence? ``primaryStageSystems.primaryStage).any
+    (fun (fieldPath, _) => fieldPath == path) &&
+  primaryStageSystems.syntax.qualifiedNominalAt `primaryStage ==
+    some (primaryStageSystems.primaryStage,
+      [primaryStageSystems.stageQualifier,primaryStageSystems.primaryStageQualifier])
+
+private def stageSystemCharacter6 (system : ObjectId) : Option (ObjectId × List ObjectId) := do
+  let [selected] := primaryStageSystems.stagePolicies.effect.filter (fun (frame : SourcePredicateFrame) =>
+    frame.membersAt? .obj == some [system]) | none
+  let arg ← selected.argumentAt? .obj
+  let [member] := arg.nominalStructure | none
+  let target ← member.headBinding
+  let nominal ← member.lexicalFrame?
+  let [domain] := nominal.directQualifications.filter (·.role == .nmod) | none
+  let [edge] := member.attachments.filter (·.role == .acl) | none
+  let content ← primaryStageSystems.syntax.nominalPredicateGroup? target edge.role edge.attachment
+  let localQualifiers := (nominal.directQualifications.filter (·.role == .amod)).map (·.modifier.value)
+  let inner := content.predicates.flatMap fun pred =>
+    pred.arguments.flatMap fun arg =>
+      arg.nominalFrames.flatMap fun qualifier =>
+        (qualifier.directQualifications.filter (fun detail => detail.role == .nmod &&
+          detail.modifier.value != domain.modifier.value)).map (·.modifier.value)
+  -- For a clausal subject, the actual predication provides the labour basis,
+  -- not the nominal scope of the neighboring distribution methods.
+  let clausal := content.predicates.flatMap fun pred =>
+    pred.arguments.flatMap fun arg =>
+      if arg.role == .csubj then
+        ((primaryStageSystems.syntax.predicateExtentFrames? arg.source false).getD []).flatMap fun frame =>
+          (frame.membersAt? .advmod).getD []
+      else []
+  return (domain.modifier.value,localQualifiers ++ inner ++ clausal)
+
+#guard stageSystemCharacter6 primaryStageSystems.basicEconomicSystem ==
   some (publicOwnershipFoundation.economicDomain,
     [primaryStageSystems.basicCharacter, primaryStageSystems.ownershipDiversity])
-#guard primaryStageSystems.stageSystemCharacter primaryStageSystems.distributionSystem ==
+#guard stageSystemCharacter6 primaryStageSystems.distributionSystem ==
   some (primaryStageSystems.distributionDomain, [publicOwnershipPrinciples.distributionLabour])
-#guard primaryStageSystems.stageSystemCharacter ⟨"unknown-system"⟩ == none
+#guard stageSystemCharacter6 ⟨"unknown-system"⟩ == none
 
 private abbrev PrinciplesTree := ClauseTree CnLaw.LegalModel.ReviewTypeBinding
 

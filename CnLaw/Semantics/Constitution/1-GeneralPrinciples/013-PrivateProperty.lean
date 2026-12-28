@@ -87,28 +87,20 @@ formalized_article article13
 
   | S privatePropertyRight source 13 "1" retained_from .amended2004
     -- AI 层级原文：句子｜公民的合法的私有财产不受侵犯。
-    | NOUN model protection := NKind.right  -- AI 层级原文：名词短语｜公民的合法的私有财产
-      | NOUN .adjunction condition citizenScope  -- AI 层级原文：名词短语·修饰｜公民的
+    | NOUN .nsubj model protection := NKind.right  -- AI 层级原文：名词短语｜公民的合法的私有财产
+      | NOUN .adjunction .nmod condition citizenScope  -- AI 层级原文：名词短语·修饰｜公民的
         | NOUN "公民" =>
             use_term protectListedOwnership.citizenTerm =>
               model citizenScope := protectListedOwnership.citizen =>
                 { explanation := "此处复用公民身份，和财产权属要分别查。" }
-        | PART "的" =>
-            model titleOf :
-              ((ObjectId → ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → ObjectId → FactStatus) :=
-              (fun title holder asset nature => title holder asset nature) =>
-                { explanation := "公民与同一财产之间须有权属依据。" }
-      | ADJ .adjunction condition lawfulness  -- AI 层级原文：形容词短语·修饰｜合法的
+        | PART "的", { explanation := "公民与同一财产之间须有权属依据。" }
+      | ADJ .adjunction .amod condition lawfulness  -- AI 层级原文：形容词短语·修饰｜合法的
         | ADJ "合法" =>
             model lawfulness : ObjectId := ⟨"cn.constitution.art13.lawfulPrivateProperty"⟩ =>
               { explanation := "只保护合法私有财产，不用公民身份代替财产合法性。" }
-        | PART "的" =>
-            model lawfulObject :
-              ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
-              (fun legal asset key => legal asset key) =>
-                { explanation := "合法性限定该项财产，不以公民身份替代。" }
+        | PART "的", { explanation := "合法性限定该项财产，不以公民身份替代。" }
       | NOUN condition privateCharacter  -- AI 层级原文：名词短语｜私有财产
-        | ADJ "私有" =>
+        | ADJ "私有" .amod =>
             model privateCharacter : ObjectId := ⟨"cn.constitution.art13.privateCharacter"⟩ =>
               { explanation := "限定权属性质；不把公共财产带入本款。" }
         | NOUN "财产" =>
@@ -129,15 +121,6 @@ formalized_article article13
               { explanation := "原则不等于认定一次行为已经侵犯财产，也不自动推出处罚。" }
       , { description := "确认保护范围，不先认定某次妨害已构成侵犯或可以处罚。",
           formalization := fun node =>
-            model protectionInContext :
-              (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → FactStatus) → FactStatus × NKind) :=
-              (fun inScope holder asset person ownership lawful =>
-                (privatePropertyRight.protection.activeStatus
-                  (inScope, person holder privatePropertyRight.citizenScope,
-                    privatePropertyRight.lawfulObject lawful asset privatePropertyRight.lawfulness,
-                    privatePropertyRight.titleOf ownership holder asset privatePropertyRight.privateCharacter), privatePropertyRight.protection.effect)) =>
             model inviolabilityRelation : (PropertyAttribution ObjectId ObjectId) :=
               (privatePropertyRight.patientOf privatePropertyRight.property privatePropertyRight.infringement) =>
             model permitsInfringement : (ObjectId → ObjectId → Option Bool) :=
@@ -573,8 +556,25 @@ private def listedProtection (owned : ObjectId) (evidence : FactStatus) :=
 #guard listedProtection olderHome .undetermined == (.undetermined, .duty, protectListedOwnership.ownership)
 #guard listedProtection otherHome .established == (.negated, .duty, protectListedOwnership.ownership)
 
+private def nativeModernProtection13 (scope : FactStatus) (holder asset : ObjectId)
+    (person : ObjectId → ObjectId → FactStatus)
+    (ownership : ObjectId → ObjectId → ObjectId → FactStatus)
+    (lawful : ObjectId → ObjectId → FactStatus) : FactStatus × NKind :=
+  let query := privatePropertyRight.protection.query
+  let evidence : SourceConditionEvidence := ⟨fun condition =>
+    if condition.binding.value == privatePropertyRight.citizenScope then
+      person holder condition.binding.value
+    else if condition.binding.value == privatePropertyRight.lawfulness then
+      lawful asset condition.binding.value
+    else if condition.binding.value == privatePropertyRight.privateCharacter then
+      ownership holder asset condition.binding.value
+    else .undetermined⟩
+  match (query.evaluate (RuleCase.mk scope evidence)).toOption with
+  | some answer => (answer.status,answer.candidate.expected)
+  | none => (.undetermined,.other)
+
 private def modernProtection (owned : ObjectId) (valid : FactStatus) :=
-  privatePropertyRight.protectionInContext .established olderOwner olderHome
+  nativeModernProtection13 .established olderOwner olderHome
     (fun who cls => if who == olderOwner && cls == protectListedOwnership.citizen
       then .established else .negated)
     (fun who asset cls => if who == olderOwner && asset == owned && cls == privatePropertyRight.privateCharacter
@@ -823,4 +823,13 @@ private def establishedExercise13 : AuthorizedExerciseCase :=
        | some frames => ({query with originCertificate := none, tree := tree, value := frames}.evaluate establishedExercise13).toOption.isNone) &&
       ({power with originCertificate := none, tree := tree}.evaluate establishedExercise13).toOption.any
         (fun (result : AuthorizedExerciseConclusion) => result.authorized == FactStatus.established)
+
+#guard [Edition.amended2004,.amended2018].all fun edition =>
+  (privatePropertyRight.protection.queryAt edition).any fun q =>
+    (q.tree.conditionSource? `citizenScope).any (fun condition =>
+      condition.role == .nmod && condition.binding.value == privatePropertyRight.citizenScope) &&
+    (q.tree.conditionSource? `lawfulness).any (fun condition =>
+      condition.role == .amod && condition.binding.value == privatePropertyRight.lawfulness) &&
+    (q.tree.conditionSource? `privateCharacter).any (fun condition =>
+      condition.binding.value == privatePropertyRight.privateCharacter)
 CNLAW-END-TESTS -/

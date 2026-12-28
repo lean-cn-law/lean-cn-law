@@ -68,108 +68,73 @@ formalized_article article15
 
   | S coordinateWithPlanning source 15 "1" retained_from .enacted1982 through .amended1988
     -- AI 层级原文：句子｜国家通过经济计划的综合平衡和市场调节的辅助作用，保证国民经济按比例地协调发展。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "国家为两项途径与保证目的的共同主体。" }
-    | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜通过经济计划的综合平衡和市场调节的辅助作用
+    | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜通过经济计划的综合平衡和市场调节的辅助作用
       | ADP "通过" =>
-          model through := FactStatus.and =>
+          model through : ArgumentStructure.ThetaRole := .instrument =>
             { explanation := "相关途径须有各自的事实依据，不以目标已经达到作为途径成立的证据。" }
-      | NOUN  -- AI 层级原文：名词短语｜经济计划的综合平衡和市场调节的辅助作用
+      | NOUN .obl  -- AI 层级原文：名词短语｜经济计划的综合平衡和市场调节的辅助作用
         | NOUN  -- AI 层级原文：名词短语｜经济计划的综合平衡
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜经济计划的
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜经济计划的
             | NOUN  -- AI 层级原文：名词短语｜经济计划
-              | NOUN "经济" =>
+              | NOUN "经济" .nmod =>
                   model planningDomain := publicOwnershipFoundation.economicDomain =>
                     { explanation := "说明计划为经济领域的计划。" }
               | NOUN "计划" =>
                   model planning : ObjectId := ⟨"cn.constitution.art15.planningAsMeans"⟩ =>
                     { explanation := "计划提供综合平衡的依据，不等于实行一种体制的同一行为。" }
-            | PART "的" =>
-                model planAsBasis :
-                  ((ObjectId → ObjectId → ObjectId → FactStatus) →
-                    ObjectId → ObjectId → ObjectId → FactStatus) :=
-                  (fun evidence measure basis mode => evidence measure basis mode) =>
-                    { explanation := "综合平衡须用经济计划分支自己的证据。" }
+            | PART "的", { explanation := "综合平衡须用经济计划分支自己的证据。" }
           | NOUN  -- AI 层级原文：名词短语｜综合平衡
-            | ADJ "综合" =>
+            | ADJ "综合" .amod =>
                 model integrated : ObjectId := ⟨"cn.constitution.art15.integratedBalance"⟩ =>
                   { explanation := "衡量平衡是否综合，不预设数值标准。" }
             | NOUN "平衡" =>
                 model planningBalance : ObjectId := ⟨"cn.constitution.art15.planningBalance"⟩ =>
                   { explanation := "经济计划的综合平衡是旧版所列的调控途径。" }
-        | CCONJ "和" =>
-            model keepBoth :
-              ((ObjectId × FactStatus) → (ObjectId × FactStatus) → List (ObjectId × FactStatus)) :=
-              (fun planning market => [planning, market]) =>
-              { explanation := "计划平衡和市场辅助并列，各自保留证据状态，不以一方替代另一方。" }
+        | CCONJ "和", { explanation := "计划平衡和市场辅助并列，各自保留证据状态，不以一方替代另一方。" }
         | NOUN .conj  -- AI 层级原文：名词短语｜市场调节的辅助作用
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜市场调节的
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜市场调节的
             | NOUN  -- AI 层级原文：名词短语｜市场调节
-              | NOUN "市场" =>
+              | NOUN "市场" .nmod =>
                   model market : ObjectId := ⟨"cn.constitution.art15.marketAsMeans"⟩ =>
                     { explanation := "在旧版的辅助途径中，不是实行的市场经济制度。" }
               | VERB "调节" =>
                   model adjust : ObjectId := ⟨"cn.constitution.art15.marketAdjust"⟩ =>
                     { explanation := "旧版市场机制做调节，和计划综合平衡各自发挥作用。" }
-            | PART "的" =>
-                model adjustmentAsBasis := coordinateWithPlanning.planAsBasis =>
-                    { explanation := "此处辅助作用须用市场调节分支的证据。" }
+            | PART "的", { explanation := "此处辅助作用须用市场调节分支的证据。" }
           | NOUN  -- AI 层级原文：名词短语｜辅助作用
-            | ADJ "辅助" =>
+            | ADJ "辅助" .amod =>
                 model assistance : ObjectId := ⟨"cn.constitution.art15.auxiliaryRole"⟩ =>
                   { explanation := "规定此处市场调节为辅助，不替代另一途径。" }
             | NOUN "作用" =>
                 model marketAid : ObjectId := ⟨"cn.constitution.art15.marketAdjustmentAid"⟩ =>
                   { explanation := "市场调节在旧版表述中有辅助作用，不能等同为新款的市场经济体制。" }
     | PUNCT "，"
-    | VERB  -- AI 层级原文：动词短语｜保证国民经济按比例地协调发展
+    | VERB as planningFrame model modality : NKind := .purpose  -- AI 层级原文：动词短语｜保证国民经济按比例地协调发展
       | VERB "保证" =>
           model ensure : ObjectId := ⟨"cn.constitution.art15.ensureEconomicGrowth"⟩ =>
             { explanation := "目的限定国民经济的协调发展，不能从保证推出目标已经达到。" }
-      | S  -- AI 层级原文：从句｜国民经济按比例地协调发展
-        | NOUN use_term economicRole.nationalEconomyTerm  -- AI 层级原文：名词短语｜国民经济
-          | NOUN "国民" =>
+      | S .ccomp  -- AI 层级原文：从句｜国民经济按比例地协调发展
+        | NOUN .nsubj use_term economicRole.nationalEconomyTerm  -- AI 层级原文：名词短语｜国民经济
+          | NOUN "国民" .nmod =>
               model nationalScope : ObjectId := ⟨"cn.constitution.art15.nationalEconomyScope"⟩ =>
                 { explanation := "修饰整个经济，不是公民资格判定。" }
           | NOUN "经济" => model economy := economicRole.context => { explanation := "沿用第七条国民经济概念。" }
         | VERB  -- AI 层级原文：动词短语｜按比例地协调发展
-          | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜按比例地
-            | ADP "按" =>
-                model inProportion :
-                  ((ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
-                    ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :=
-                  (fun evidence guarantee economy development ratio =>
-                    evidence guarantee economy development ratio) =>
-                  { explanation := "比例只限定国民经济协调发展的方式，不限定前述两种调控途径。" }
-            | NOUN "比例" =>
+          | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜按比例地
+            | ADP "按", { explanation := "比例只限定国民经济协调发展的方式，不限定前述两种调控途径。" }
+            | NOUN "比例" .obl =>
                 model proportion : ObjectId := ⟨"cn.constitution.art15.proportionality"⟩ =>
                   { explanation := "比例限定协调发展的方式，未制定比例数值。" }
             | PART "地"
-          | ADV "协调" =>
+          | ADV "协调" .advmod =>
               model coordinatedDevelopment : ObjectId := ⟨"cn.constitution.art15.coordinatedDevelopment"⟩ =>
                 { explanation := "所保证的发展受协调限定；不能以一般增长替代。" }
           | VERB "发展" =>
               model development := coordinateWithPlanning.coordinatedDevelopment =>
                 { explanation := "目的从句指此处受协调限定的国民经济发展。" }
-      , { description := "「按比例」限定协调发展，不从本句推出具体比例或各行业配额。",
-          formalization := fun node =>
-            model modality : NKind := .purpose =>
-            model planningMeasures :
-              (FactStatus → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
-                List (ObjectId × FactStatus) × FactStatus) :=
-              (fun inScope who measures purpose =>
-                let status := if who == coordinateWithPlanning.state then inScope else .negated
-                (coordinateWithPlanning.keepBoth
-                  (coordinateWithPlanning.planningBalance, coordinateWithPlanning.through status
-                    (coordinateWithPlanning.planAsBasis measures coordinateWithPlanning.planningBalance
-                      coordinateWithPlanning.planning coordinateWithPlanning.integrated))
-                  (coordinateWithPlanning.marketAid, coordinateWithPlanning.through status
-                    (coordinateWithPlanning.adjustmentAsBasis measures coordinateWithPlanning.marketAid
-                      coordinateWithPlanning.adjust coordinateWithPlanning.assistance)),
-                status.and (coordinateWithPlanning.inProportion purpose coordinateWithPlanning.ensure
-                  coordinateWithPlanning.economy coordinateWithPlanning.development
-                  coordinateWithPlanning.proportion))) => node }
+      , { description := "「按比例」限定协调发展，不从本句推出具体比例或各行业配额。" }
     | PUNCT "。"
 
   | S regulateEconomy source 15 "2" retained_from .amended1993
@@ -461,7 +426,32 @@ run_cmd do
 
 #guard (sentences.filter (·.legacyDeclarationKey == `coordinateWithPlanning)).map
   (·.source.provision.edition) == ["1982-12-04", "1988-04-12"]
-#guard coordinateWithPlanning.planningMeasures .established coordinateWithPlanning.state
+private def planningMeasures15 (scope : FactStatus) (who : ObjectId)
+    (measures : ObjectId → ObjectId → ObjectId → FactStatus)
+    (purpose : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :
+    List (ObjectId × FactStatus) × FactStatus :=
+  ((do
+    let tree := coordinateWithPlanning.planningFrame.query.tree
+    let frame ← tree.predicateFrameAt? ⟨[]⟩
+    let actor ← frame.subjectBinding?.bind (·.value)
+    let action ← frame.predicate
+    let status := (FactStatus.ofBool (actor == who)).and scope
+    guard (frame.scopedModalities.map (·.value) == [.purpose])
+    let methods ← frame.argumentAt? .obl
+    let rows ← methods.nominalFrames.mapM fun target => do
+      let [basis] := target.directQualifications.filter (·.role == .nmod) | none
+      let [aspect] := target.directQualifications.filter (·.role == .amod) | none
+      return (target.head,status.and (measures target.head basis.modifier.value aspect.modifier.value))
+    let complement ← frame.clauseAt? .ccomp
+    let result ← tree.predicateFrameAt? complement
+    let economy ← result.subjectBinding?.bind (·.value)
+    let development ← result.predicate
+    let [ratio] := result.arguments.filter (fun arg => arg.role == .advmod && arg.adposition.isSome) | none
+    let [proportion] := ratio.bindings.filterMap (·.value) | none
+    return (rows,status.and (purpose action economy development proportion))) :
+      Option (List (ObjectId × FactStatus) × FactStatus)).getD ([],.undetermined)
+
+#guard planningMeasures15 .established coordinateWithPlanning.state
   (fun means action aspect =>
     if means == coordinateWithPlanning.planningBalance && action == coordinateWithPlanning.planning &&
       aspect == coordinateWithPlanning.integrated then .established
@@ -473,7 +463,7 @@ run_cmd do
       then .established else .negated)
   == ([(coordinateWithPlanning.planningBalance, .established), (coordinateWithPlanning.marketAid, .undetermined)],
     .established)
-#guard coordinateWithPlanning.planningMeasures .established coordinateWithPlanning.state
+#guard planningMeasures15 .established coordinateWithPlanning.state
   (fun means _ _ => if means == coordinateWithPlanning.marketAid then .established else .negated)
   (fun _ _ _ _ => .undetermined)
   == ([(coordinateWithPlanning.planningBalance, .negated), (coordinateWithPlanning.marketAid, .established)],
@@ -548,4 +538,11 @@ private def actorOnly (organization person : FactStatus)
   tree.components.map (·.text) == wrong.components.map (·.text) &&
     (prohibitDisorder.retainedSource.evaluate .amended2018 wrong).all
       (fun model => actorOnly .negated .established model.2 != .established)
+
+#guard [Edition.enacted1982,.amended1988].all fun edition =>
+  (coordinateWithPlanning.planningFrame.queryAt edition).any fun q =>
+    (q.tree.predicateFrameAt? ⟨[]⟩).any fun frame =>
+      frame.subjectBinding?.bind (·.value) == some coordinateWithPlanning.state &&
+      frame.membersAt? .obl == some [coordinateWithPlanning.planningBalance,coordinateWithPlanning.marketAid] &&
+      (frame.clauseAt? .ccomp).isSome
 CNLAW-END-TESTS -/

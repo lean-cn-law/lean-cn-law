@@ -339,56 +339,38 @@ formalized_article article36
 
   | S religiousIndependence source 36 "4"  -- AI 层级原文：句子｜宗教团体和宗教事务不受外国势力的支配。
     model independence := religiousIndependence.banControl
-    | NOUN .any as subjects  -- AI 层级原文：名词短语｜宗教团体和宗教事务
+    | NOUN .nsubj .any  -- AI 层级原文：名词短语｜宗教团体和宗教事务
       | NOUN condition religiousGroup  -- AI 层级原文：名词短语｜宗教团体
-        | NOUN "宗教" => model groupReligion := religiousFreedom.religion => { explanation := "限定第一类受保护对象。" }
+        | NOUN "宗教" .nmod => model groupReligion := religiousFreedom.religion => { explanation := "限定第一类受保护对象。" }
         | NOUN "团体" =>
             model religiousGroup : ObjectId := ⟨"cn.constitution.art36.religiousGroup"⟩ =>
               { explanation := "受保护对象之一，不指具体团体。" }
       | CCONJ "和"
       | NOUN .conj condition religiousAffair  -- AI 层级原文：名词短语｜宗教事务
-        | NOUN "宗教" =>
+        | NOUN "宗教" .nmod =>
             model affairReligion := religiousFreedom.religion =>
               { explanation := "限定宗教事务，不把一切事务自动带入。" }
         | NOUN "事务" =>
             model religiousAffair : ObjectId := ⟨"cn.constitution.art36.religiousAffair"⟩ =>
               { explanation := "受保护对象之一，与团体不要求同时出现。" }
     | VERB condition domination  -- AI 层级原文：动词短语｜不受外国势力的支配
-      | ADV "不" =>
-          model banControl : NKind := .prohibition =>
-            { explanation := "禁止外国势力支配宗教团体或宗教事务。" }
-      | AUX "受", { explanation := "团体和事务是支配的受事。", value := .term religiousIndependence.domination }
-      | NOUN  -- AI 层级原文：名词短语｜外国势力的支配
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜外国势力的
+      | ADV "不", { explanation := "禁止外国势力支配宗教团体或宗教事务。" }
+      | VERB "受" => model banControl : NKind := .prohibition =>
+          { explanation := "团体和事务是禁止支配的受事。" }
+      | NOUN .obj  -- AI 层级原文：名词短语｜外国势力的支配
+        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜外国势力的
           | NOUN  -- AI 层级原文：名词短语｜外国势力
-            | ADJ "外国" =>
+            | ADJ "外国" .amod =>
                 model foreignCharacter : ObjectId := ⟨"cn.constitution.art36.foreignCharacter"⟩ =>
                   { explanation := "外国性修饰所说势力，不能把正常的对外联系算成支配。" }
             | NOUN "势力" =>
                 model foreignForce : ObjectId := ⟨"cn.constitution.art36.foreignForce"⟩ =>
                   { explanation := "支配来自外国势力；不能以单纯外国人身份代替。" }
-          | PART "的", { explanation := "外国势力是支配者。", value := .term religiousIndependence.foreignForce }
+          | PART "的", { explanation := "外国势力是支配者。" }
         | NOUN "支配" =>
             model domination : ObjectId := ⟨"cn.constitution.art36.domination"⟩ =>
               { explanation := "要求实质支配的证据，不把普通交往当成支配。" }
-      , { description := "「支配」须有事实证明；仅有外国身份或正常对外交往，不足以认定。",
-          formalization := fun node =>
-            model independenceFor :
-              (FactStatus → (ObjectId → FactStatus) → FactStatus) :=
-              (fun inScope e =>
-                religiousIndependence.independence.activeStatus
-                  (inScope, e religiousIndependence.religiousGroup, e religiousIndependence.religiousAffair,
-                    (e religiousIndependence.foreignForce).and (e religiousIndependence.domination))) =>
-            model independenceOn :=
-              (fun scope (outside target : ObjectId) classify control =>
-                Observation.withNamedPair religiousIndependence.subjects Prod.snd
-                  religiousIndependence.religiousGroup religiousIndependence.religiousAffair fun group affair =>
-                    religiousIndependence.independence.activeStatus
-                      (scope, Observation.read (target, group.2, group.1) classify,
-                       Observation.read (target, affair.2, affair.1) classify,
-                       (Observation.read (outside, religiousIndependence.foreignForce,
-                         religiousIndependence.foreignCharacter) classify).and
-                         (Observation.read (outside, target, religiousIndependence.domination) control))) => node }
+      , { description := "「支配」须有事实证明；仅有外国身份或正常对外交往，不足以认定。" }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.ReligiousFreedom
@@ -517,6 +499,41 @@ private def thirdProhibition := prohibitReligiousAbuse.model.expected
   (.established, .established, .established, .established, .negated, .negated) == .established
 
 private def fourth := religiousIndependence.model.expected
+private def independenceSource36 (scope : FactStatus)
+    (targetEvidence : SourceNominalFrame → FactStatus)
+    (controlEvidence : SourceNominalFrame → SourceNominalQualification → FactStatus) : FactStatus :=
+  ((do
+    let frame ← religiousIndependence.syntax.predicateFrameAt? ⟨[]⟩
+    guard (frame.modality? == some .prohibition)
+    let subject ← frame.argumentAt? .nsubj
+    let object ← frame.argumentAt? .obj
+    let [actual] := object.nominalFrames | none
+    let [authority] := actual.directQualifications.filter (·.role == .nmod) | none
+    let subjects := subject.nominalFrames
+    guard (!subjects.isEmpty)
+    return scope.and ((FactStatus.any (subjects.map targetEvidence)).and
+      (controlEvidence actual authority))) : Option FactStatus).getD .undetermined
+
+private def independenceFor36 (scope : FactStatus) (evidence : CnLaw.Objects.ObjectId → FactStatus) :=
+  independenceSource36 scope (fun target => evidence target.head)
+    (fun act authority => (evidence authority.modifier.value).and (evidence act.head))
+
+private def independenceOn36 (scope : FactStatus) (outside target : CnLaw.Objects.ObjectId)
+    (classify : CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → FactStatus)
+    (control : CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → FactStatus) :=
+  ((do
+    let frame ← religiousIndependence.syntax.predicateFrameAt? ⟨[]⟩
+    let arg ← frame.argumentAt? .obj
+    let [actual] := arg.nominalFrames | none
+    let [authority] := actual.directQualifications.filter (·.role == .nmod) | none
+    let [foreign] := actual.qualifications.filter (fun edge => edge.governed == authority.modifier) | none
+    return independenceSource36 scope
+      (fun member => FactStatus.all (member.directQualifications.map (fun qualification =>
+        classify target member.head qualification.modifier.value)))
+      (fun action owner => (classify outside owner.modifier.value foreign.modifier.value).and
+        (control outside target action.head))) : Option FactStatus).getD .undetermined
+
+
 #guard religiousIndependence.independence.effect == .prohibition
 #guard religiousIndependence.independence.activeStatus (.established, .established, .established, .established)
   == .established
@@ -566,9 +583,9 @@ private def indicators (positive : List ObjectId) (key : ObjectId) : FactStatus 
     prohibitReligiousAbuse.harm, prohibitReligiousAbuse.affectedCitizen]) == .established
 #guard thirdProhibition.abuseFor .established
   (indicators [prohibitReligiousAbuse.person, prohibitReligiousAbuse.disruption]) == .negated
-#guard fourth.independenceFor .established
+#guard independenceFor36 .established
   (indicators [religiousIndependence.religiousAffair, religiousIndependence.foreignForce]) == .negated
-#guard fourth.independenceFor .established (fun key =>
+#guard independenceFor36 .established (fun key =>
   if key == religiousIndependence.domination then .undetermined else .established) == .undetermined
 
 private def witnessActor : ObjectId := ⟨"case.actor"⟩
@@ -643,7 +660,7 @@ private def caseAbuse (meansEvent : ObjectId) :=
       act == prohibitReligiousAbuse.harm && object == prohibitReligiousAbuse.bodyHealth then .established else .negated)
 #guard caseAbuse witnessActivity == .established
 #guard caseAbuse otherActivity == .negated
-#guard religiousIndependence.independenceOn .established witnessActor witnessTarget
+#guard independenceOn36 .established witnessActor witnessTarget
   (fun id kind _ => if (id == witnessActor && kind == religiousIndependence.foreignForce) ||
     (id == witnessTarget && kind == religiousIndependence.religiousGroup) then .established else .negated)
   (fun _ _ _ => .undetermined) == .undetermined
@@ -751,7 +768,7 @@ private def harm36 (orderStatus educationStatus : FactStatus) :=
 
 open religiousIndependence in
 private def control36 (kind recordedTarget : ObjectId) (status : FactStatus) :=
-  independenceOn .established witnessActor witnessTarget
+  independenceOn36 .established witnessActor witnessTarget
     (fun id category aspect => .ofBool
       ((id == witnessActor && category == foreignForce && aspect == foreignCharacter) ||
        (id == witnessTarget && category == kind && aspect == religiousFreedom.religion)))
@@ -820,4 +837,14 @@ run_cmd do
     answer.status == citizenship && answer.observations == [(`citizen, citizenship)] &&
     answer.candidate.expected == religiousFreedom.freedoms
 end TreeQueryRegression
+
+#guard article36.retainedEditions.all fun edition =>
+  ((article36.nativeSourcesAt edition).filter
+    (fun source => source.reading.source.provision.paragraph == "4")).any fun source =>
+    (source.predicateFrames?).any fun frames => frames.any fun frame =>
+      frame.modality? == some .prohibition &&
+      frame.membersAt? .nsubj == some [religiousIndependence.religiousGroup,religiousIndependence.religiousAffair] &&
+      (frame.argumentAt? .obj).any fun arg => arg.nominalFrames.any fun action =>
+        action.head == religiousIndependence.domination &&
+        action.directQualifications.any (fun edge => edge.modifier.value == religiousIndependence.foreignForce)
 CNLAW-END-TESTS -/
