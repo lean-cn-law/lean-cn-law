@@ -1,0 +1,232 @@
+{
+  "observation_sha256": "c1823f1027bf455f03d615791d88c6d55394fbf3d00047a3a65c344346ab51d5",
+  "omission": {
+    "complete": 17408,
+    "incorrect": 1024
+  },
+  "paired_measurements_ns": [
+    {
+      "cert": {
+        "core": 15135518,
+        "decide": 10600460,
+        "execute": 288835,
+        "solver": 15373383,
+        "wall": 2014825302
+      },
+      "first": "full",
+      "full": {
+        "core": 1928009,
+        "decide": 304236,
+        "execute": 703194,
+        "solver": 2201765,
+        "wall": 2015724409
+      }
+    },
+    {
+      "cert": {
+        "core": 15751063,
+        "decide": 11107751,
+        "execute": 252995,
+        "solver": 15987318,
+        "wall": 2024615976
+      },
+      "first": "cert",
+      "full": {
+        "core": 1822566,
+        "decide": 305316,
+        "execute": 679353,
+        "solver": 2099572,
+        "wall": 1997667780
+      }
+    },
+    {
+      "cert": {
+        "core": 15786604,
+        "decide": 10911916,
+        "execute": 252125,
+        "solver": 16037489,
+        "wall": 2015056822
+      },
+      "first": "full",
+      "full": {
+        "core": 1887188,
+        "decide": 329017,
+        "execute": 700844,
+        "solver": 2167033,
+        "wall": 1999791133
+      }
+    },
+    {
+      "cert": {
+        "core": 15386652,
+        "decide": 10602981,
+        "execute": 246806,
+        "solver": 15628427,
+        "wall": 2030449735
+      },
+      "first": "cert",
+      "full": {
+        "core": 1955125,
+        "decide": 322668,
+        "execute": 693596,
+        "solver": 2236131,
+        "wall": 2009802347
+      }
+    },
+    {
+      "cert": {
+        "core": 15021757,
+        "decide": 10549999,
+        "execute": 248394,
+        "solver": 15271462,
+        "wall": 2043188743
+      },
+      "first": "full",
+      "full": {
+        "core": 1909338,
+        "decide": 323697,
+        "execute": 708774,
+        "solver": 2189963,
+        "wall": 2013279900
+      }
+    },
+    {
+      "cert": {
+        "core": 15723032,
+        "decide": 10906014,
+        "execute": 252285,
+        "solver": 15973957,
+        "wall": 2054147404
+      },
+      "first": "cert",
+      "full": {
+        "core": 1894839,
+        "decide": 315467,
+        "execute": 696714,
+        "solver": 2176655,
+        "wall": 2010472492
+      }
+    },
+    {
+      "cert": {
+        "core": 15349596,
+        "decide": 10672833,
+        "execute": 246605,
+        "solver": 15609601,
+        "wall": 2014548981
+      },
+      "first": "full",
+      "full": {
+        "core": 1858698,
+        "decide": 316776,
+        "execute": 664934,
+        "solver": 2136313,
+        "wall": 1995671839
+      }
+    },
+    {
+      "cert": {
+        "core": 15402622,
+        "decide": 10769560,
+        "execute": 245885,
+        "solver": 15644246,
+        "wall": 2003812235
+      },
+      "first": "cert",
+      "full": {
+        "core": 1917807,
+        "decide": 326646,
+        "execute": 715214,
+        "solver": 2213953,
+        "wall": 2035237090
+      }
+    },
+    {
+      "cert": {
+        "core": 15372047,
+        "decide": 10645162,
+        "execute": 265656,
+        "solver": 15611032,
+        "wall": 2014660066
+      },
+      "first": "full",
+      "full": {
+        "core": 1942908,
+        "decide": 327787,
+        "execute": 738984,
+        "solver": 2402862,
+        "wall": 2034868177
+      }
+    },
+    {
+      "cert": {
+        "core": 15332604,
+        "decide": 10654014,
+        "execute": 248025,
+        "solver": 15589349,
+        "wall": 2007321159
+      },
+      "first": "cert",
+      "full": {
+        "core": 1867936,
+        "decide": 337556,
+        "execute": 685803,
+        "solver": 2150841,
+        "wall": 1991103042
+      }
+    },
+    {
+      "cert": {
+        "core": 15380666,
+        "decide": 10650512,
+        "execute": 269136,
+        "solver": 15651831,
+        "wall": 1998687396
+      },
+      "first": "full",
+      "full": {
+        "core": 2014860,
+        "decide": 348136,
+        "execute": 796826,
+        "solver": 2303176,
+        "wall": 2009153396
+      }
+    },
+    {
+      "cert": {
+        "core": 15371531,
+        "decide": 10611817,
+        "execute": 250445,
+        "solver": 15617585,
+        "wall": 2011322799
+      },
+      "first": "cert",
+      "full": {
+        "core": 1971809,
+        "decide": 339057,
+        "execute": 707984,
+        "solver": 2278245,
+        "wall": 2024773232
+      }
+    }
+  ],
+  "partial_sha256": "a623e689db6d6137376e0ecb11cdb46a4a48ee7fa07a370d8915568ec7db47fc",
+  "queue": {
+    "inbox": "received",
+    "queued": 5248,
+    "rejected": 5248,
+    "reopen": 5248,
+    "uncompiled": [
+      "before",
+      "after"
+    ],
+    "unlinked": 5248
+  },
+  "source_manifest_sha256": "3b81dcd292e8380952ddc24f4df9e2ab96738d9f64ec5565bbed49b0ca5985b2",
+  "value_stable_label_changed": {
+    "A": 1296,
+    "F": 14,
+    "J": 12
+  },
+  "version": "e334693ca13d9ed0361838d14ee5b96f65f8778e"
+}

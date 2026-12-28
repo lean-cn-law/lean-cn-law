@@ -1,0 +1,54 @@
+old	facts	wide	fixed	narrowed_status	wide_min	wide_probes	narrow_min	narrow_probes
+0	1??10	12		empty	1	1,2	no-domain	-
+1	1100?	02		empty	1	4	no-domain	-
+1	1101?	02	2	different_single	1	4	0	[]
+1	110??	02	2	different_single	1	4	0	[]
+1	11?0?	02		empty	1	4	no-domain	-
+1	11?1?	02	2	different_single	1	4	0	[]
+1	11???	02	2	different_single	1	4	0	[]
+1	1?00?	02		empty	1	4	no-domain	-
+1	1?01?	02	2	different_single	1	4	0	[]
+1	1?0??	02	2	different_single	1	4	0	[]
+1	1??00	02		empty	1	1,2	no-domain	-
+1	1??0?	02		empty	2	14,24	no-domain	-
+1	?1000	02		empty	1	0	no-domain	-
+1	?100?	02		empty	2	04	no-domain	-
+1	?1010	02	2	different_single	1	0	0	[]
+1	?101?	02	2	different_single	2	04	0	[]
+1	?10?0	02	2	different_single	1	0	0	[]
+1	?10??	02	2	different_single	2	04	0	[]
+1	?1?00	02		empty	1	0	no-domain	-
+1	?1?0?	02		empty	2	04	no-domain	-
+1	?1?10	02	2	different_single	1	0	0	[]
+1	?1?1?	02	2	different_single	2	04	0	[]
+1	?1??0	02	2	different_single	1	0	0	[]
+1	?1???	02	2	different_single	2	04	0	[]
+1	??000	02		empty	1	0	no-domain	-
+1	??00?	02		empty	2	04	no-domain	-
+1	??010	02	2	different_single	1	0	0	[]
+1	??01?	02	2	different_single	2	04	0	[]
+1	??0?0	02	2	different_single	1	0	0	[]
+1	??0??	02	2	different_single	2	04	0	[]
+1	???00	02		empty	2	01,02	no-domain	-
+1	???0?	02		empty	3	014,024	no-domain	-
+2	1011?	01	1	different_single	1	4	0	[]
+2	101?0	01	01	different_several	1	3	1	3
+2	101??	01	01	different_several	2	34	1	3
+2	10?1?	01	1	different_single	1	4	0	[]
+2	10??0	01	01	different_several	1	3	1	3
+2	10???	01	01	different_several	2	34	1	3
+2	1?11?	01	1	different_single	1	4	0	[]
+2	1?1?0	01	01	different_several	1	3	1	3
+2	1?1??	01	01	different_several	2	34	1	3
+2	?0110	01	1	different_single	1	0	0	[]
+2	?011?	01	1	different_single	2	04	0	[]
+2	?01?0	01	01	different_several	2	03	1	3
+2	?01??	01	01	different_several	3	034	1	3
+2	?0?10	01	1	different_single	1	0	0	[]
+2	?0?1?	01	1	different_single	2	04	0	[]
+2	?0??0	01	01	different_several	2	03	1	3
+2	?0???	01	01	different_several	3	034	1	3
+2	??110	01	1	different_single	1	0	0	[]
+2	??11?	01	1	different_single	2	04	0	[]
+2	??1?0	01	01	different_several	2	03	1	3
+2	??1??	01	01	different_several	3	034	1	3

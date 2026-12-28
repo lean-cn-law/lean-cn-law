@@ -1,0 +1,21 @@
+import Lean
+import Suite
+import Trial
+
+open Lean
+run_cmd do
+  let env ← getEnv
+  let roots : List Name := [@ROOTS@]
+  let keep := fun name => match env.getModuleIdxFor? name with
+    | none => false
+    | some i => roots.contains (env.header.moduleNames[i.toNat]!)
+  for mod in roots do
+    let some idx := env.getModuleIdx? mod | throwError "absent {mod}"
+    for ci in env.header.moduleData[idx.toNat]!.constants do
+      let some val := ci.value? (allowOpaque := true) | continue
+      if ci.isTheorem then
+        let axioms ← collectAxioms ci.name
+        IO.println s!"AX|{mod}|{ci.name}|{String.intercalate "," (axioms.toList.map Name.toString)}"
+      let refs := (val.getUsedConstants.filter keep).map (·.toString)
+      let typ := (ci.type.getUsedConstants.filter keep).map (·.toString)
+      IO.println s!"EDGE|{mod}|{ci.name}|{ci.isTheorem}|{String.intercalate "," refs.toList}|{String.intercalate "," typ.toList}"

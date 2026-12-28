@@ -1,0 +1,112 @@
+{
+  "inputs": [
+    {
+      "blob": "5e9d691ae2b7a07249e1e9cf2b91c6b4c34df842",
+      "module": "CnLaw.Semantics.Criminal.Sentencing.FixedTermCombination",
+      "path": "CnLaw/Semantics/Criminal/Sentencing/FixedTermCombination.lean",
+      "sha256": "90b4a0cdddd45a145992f5613007b6b1bedf17fe27980c9d0e027a54240f95a7",
+      "upstream": "5e9d691ae2b7a07249e1e9cf2b91c6b4c34df842"
+    },
+    {
+      "blob": "b1d0280ae9c588823e4afaf389d73ee9fc0dc3d1",
+      "module": "CnLaw.Semantics.Criminal.GeneralProvisions.Applicability",
+      "path": "CnLaw/Semantics/Criminal/GeneralProvisions/Applicability.lean",
+      "sha256": "8641af354406784aa89213ff8f0b77f8c3528a1835e68c6814c95b97c65d0add",
+      "upstream": "b1d0280ae9c588823e4afaf389d73ee9fc0dc3d1"
+    },
+    {
+      "blob": "766e09cb68e110b549d7dba847625f3ebe91ea01",
+      "module": "Proof",
+      "path": "docs/research/interpretation-impact/targets/lean/Recheck.lean",
+      "sha256": "0edac47b04d63a465e2728bfbdaf0e86879bf482313fef19d5d70b539413f57f",
+      "upstream": "-"
+    },
+    {
+      "blob": "0bcb022b29b07a5475b09e103434e40ee7fd9835",
+      "module": "Core",
+      "path": "docs/research/interpretation-impact/continuity/lean/Core.lean",
+      "sha256": "618a9c1c1a735452b25a80ffa8036e440b78baab0d89c2a2831255e3b0092eab",
+      "upstream": "-"
+    },
+    {
+      "blob": "e56c9d69e2082c619488bd680c74fb25fa809c21",
+      "module": "CnLaw.Impact.Scope",
+      "path": "docs/research/interpretation-impact/impact/lean/CnLaw/Impact/Scope.lean",
+      "sha256": "b40a73ce9b098d05a4954e51da2ee4164169cdf8c0ec9fe5b41a173910937335",
+      "upstream": "-"
+    },
+    {
+      "blob": "2ab221295ee076bc4308c68db99f5638fcea57f1",
+      "module": "CnLaw.Impact.Rule",
+      "path": "docs/research/interpretation-impact/impact/lean/CnLaw/Impact/Rule.lean",
+      "sha256": "6c7ecdff9b156826123831d18215820c4eba76595a2f156507cfab6869597c6c",
+      "upstream": "-"
+    },
+    {
+      "blob": "b9eb1ba0b3f1a3b0ec3f11273e2f7e15df3f400f",
+      "module": "CnLaw.Impact.C19External",
+      "path": "docs/research/interpretation-impact/impact/lean/CnLaw/Impact/C19External.lean",
+      "sha256": "9336959ca482aec214decd6f52cde80546fb38fa6963a98d7a29c1447153ee0a",
+      "upstream": "-"
+    },
+    {
+      "blob": "d43d69363ea81f934f8c6d93c75d8d07b7147468",
+      "module": "CnLaw.Impact.C38External",
+      "path": "docs/research/interpretation-impact/impact/lean/CnLaw/Impact/C38External.lean",
+      "sha256": "c620509b91b41af3c4f9e795c04cb65f4362d369f1558df6867fe550f1050d2d",
+      "upstream": "-"
+    },
+    {
+      "blob": "a61e5ed292e9a59d516d806ef49aaecc4d5beeb8",
+      "module": "CnLaw.Impact.C19Direct",
+      "path": "docs/research/interpretation-impact/impact/lean/CnLaw/Impact/C19Direct.lean",
+      "sha256": "fe4675e0146c349790a0b403de2f7e4584b297fe8508b8ba34323bb59d43fbad",
+      "upstream": "-"
+    },
+    {
+      "blob": "305266a4eedb262c910b7cb9d154776cddd95500",
+      "module": "CnLaw.Impact.C38Direct",
+      "path": "docs/research/interpretation-impact/impact/lean/CnLaw/Impact/C38Direct.lean",
+      "sha256": "e43bb939880ea6cb958a9f006ab12ce61a926fa4162323e1dba28e6e043e4dc5",
+      "upstream": "-"
+    },
+    {
+      "blob": "4ae169fe1cdf180f85fcf5fbe0cfa4dbaf88400d",
+      "module": "Channels",
+      "path": "docs/research/interpretation-impact/impact/lean/Channels.lean",
+      "sha256": "733a917f6d4244454b645b22bf97f89f47d06356e487734dd52b0edfff305f8d",
+      "upstream": "-"
+    },
+    {
+      "blob": "69eaaf48a024744010c4593bd5ebf4f9d9664ed0",
+      "module": "AgeBridge",
+      "path": "docs/research/interpretation-impact/impact/lean/AgeBridge.lean",
+      "sha256": "a5e60083cecaa77b731b3a9446733298422151331b6266883bf15a2a529bdf75",
+      "upstream": "-"
+    },
+    {
+      "blob": "859061803e7de0ca870e243c14edbe7da0d1658a",
+      "module": "CnLaw.Semantics.CivilCommercial.ConsumerProtection.FoodSafetyTenfold",
+      "path": "CnLaw/Semantics/CivilCommercial/ConsumerProtection/FoodSafetyTenfold.lean",
+      "sha256": "0cd4dc282086b10d8dcecfd260176134515dfba78f12ab62f2b6f8bb8a44e499",
+      "upstream": "859061803e7de0ca870e243c14edbe7da0d1658a"
+    },
+    {
+      "blob": "550ad83e5af08e3c2d4d911734fd44947e77cb70",
+      "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.Capacity",
+      "path": "CnLaw/Semantics/Administrative/AdministrativePenalty/Capacity.lean",
+      "sha256": "f2328f3ceee556392bd5d6bb1ee8b2d266c313a208b656de78b078202e6708bf",
+      "upstream": "550ad83e5af08e3c2d4d911734fd44947e77cb70"
+    },
+    {
+      "blob": "e7af2cae3d005cb97ff8c56eb0f84ae3eb5b5179",
+      "module": "CnLaw.Semantics.Social.WorkInjury.ThirdPartyRecognitionAndBenefits",
+      "path": "CnLaw/Semantics/Social/WorkInjury/ThirdPartyRecognitionAndBenefits.lean",
+      "sha256": "4fcbc1b5c6051f1a6f3156e9e30dbb6cf4cc4b3cfc7226c50a93a21041ab91fe",
+      "upstream": "e7af2cae3d005cb97ff8c56eb0f84ae3eb5b5179"
+    }
+  ],
+  "main": "3db0cd34ac18eaf79e346de0dca02de5bfb61ae9",
+  "repo": "lean-cn-law/lean-cn-law",
+  "research": "94bfab7849542ab036e4615890aa065e0fbf70ba"
+}
