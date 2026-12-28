@@ -54,6 +54,7 @@ from parsers import (  # noqa: E402
     article_parts,
     child_paths,
     civil_code_target,
+    is_china_law_article_filename,
     lean_article_id,
     parse_article_label,
     parse_china_law_dir,
@@ -754,7 +755,7 @@ def _parse_corpus_manifest_entry(root: Path, entry: dict[str, Any]) -> list[Arti
     fmt = entry.get("format", "single_md")
     local_path = root / entry["local_file"]
     if fmt == "per_article_dir":
-        return parse_china_law_dir(entry["id"], local_path, rel_root=root)
+        return parse_china_law_dir(entry["id"], local_path, rel_root=root, verified_bytes=verified_bytes)
     if fmt in UNNUMBERED_PARSERS:
         return UNNUMBERED_PARSERS[fmt](entry["id"], local_path, entry["local_file"])
     if fmt in ("single_md", "enumerated_md"):
@@ -826,7 +827,7 @@ def _verify_consolidated_sources_json_row(
                 "sha256": expected_dir_sha,
             }
             try:
-                read_verified_corpus(root_resolved, entry)
+                verified_bytes = read_verified_corpus(root_resolved, entry)
             except ValueError as exc:
                 raise SourceResolutionError(str(exc)) from exc
         else:
@@ -842,15 +843,19 @@ def _verify_consolidated_sources_json_row(
                 raise SourceResolutionError(
                     f"Member mismatch in {rel_dir}: missing={missing}, unexpected={extra}"
                 )
+            verified_bytes = {}
             for fname, expected_digest in sorted(files_sha.items()):
                 fpath = actual_members[fname]
                 if fpath.is_symlink() or not fpath.resolve().is_relative_to(target_dir):
                     raise SourceResolutionError(f"Unsafe symlink or path in {rel_dir}: {fname}")
-                actual_digest = hashlib.sha256(fpath.read_bytes()).hexdigest()
+                raw = fpath.read_bytes()
+                actual_digest = hashlib.sha256(raw).hexdigest()
                 if actual_digest != expected_digest:
                     raise SourceResolutionError(
                         f"SHA-256 digest mismatch for {rel_dir}/{fname}: expected {expected_digest}, got {actual_digest}"
                     )
+                if is_china_law_article_filename(fname):
+                    verified_bytes[fpath.relative_to(root_resolved).as_posix()] = raw
             if expected_dir_sha and article_directory_digest(files_sha) != expected_dir_sha:
                 raise SourceResolutionError(
                     f"SHA-256 directory digest mismatch for {rel_dir}: "
@@ -873,7 +878,7 @@ def _verify_consolidated_sources_json_row(
             raise SourceResolutionError(
                 f"Instrument body SHA-256 mismatch for {law_id}: expected {expected_mirror_sha256}, got {body_digest}"
             )
-        return parse_china_law_dir(law_id, target_dir, rel_root=root_resolved)
+        return parse_china_law_dir(law_id, target_dir, rel_root=root_resolved, verified_bytes=verified_bytes)
 
     if "file" not in row:
         raise SourceResolutionError(f"Consolidated source entry missing 'file': {manifest_path}")

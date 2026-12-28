@@ -186,6 +186,17 @@ theorem separate_checks (standard checked : FactStatus) :
     ((clinical.expected checked standard).2 = .established ↔ standard = .negated) := by
   cases checked <;> cases standard <;> decide
 
+/-- 第13条。第一项只问有无漏核，第二项只问是否因不合标准而禁用。 -/
+theorem clinical_status (checked conforms : FactStatus) :
+    ((clinical.expected checked conforms).1 = .established ↔ checked = .negated) ∧
+    ((clinical.expected checked conforms).1 = .negated ↔ checked = .established) ∧
+    ((clinical.expected checked conforms).1 = .undetermined ↔ checked = .undetermined) ∧
+    ((clinical.expected checked conforms).2 = .established ↔ conforms = .negated) ∧
+    ((clinical.expected checked conforms).2 = .negated ↔ conforms = .established) ∧
+    ((clinical.expected checked conforms).2 = .undetermined ↔ conforms = .undetermined) :=
+  ⟨checked.not_eq_established_iff, checked.not_eq_negated_iff, checked.not_eq_undetermined_iff,
+   conforms.not_eq_established_iff, conforms.not_eq_negated_iff, conforms.not_eq_undetermined_iff⟩
+
 /-- 第14条第1款的费用类别。 -/
 @[legal_model, legal_non_action] inductive Cost where
   | collection | storage | separation | testing
@@ -285,6 +296,19 @@ theorem collection_triggers (s v h : FactStatus) :
       s = .established ∧ v = .established ∧ h = .established) := by
   cases s <;> cases v <;> cases h <;> decide
 
+/-- 第19条。主体确认后，排除违规即可排除两项触发条件，仅排除致害则只排除赔偿条件。 -/
+theorem collection_negative_or_pending (s v h : FactStatus) :
+    ((collectionLiability.expected s v h).1 = .negated ↔
+      s = .established ∧ v = .negated) ∧
+    ((collectionLiability.expected s v h).2 = .negated ↔
+      s = .established ∧ (v = .negated ∨ h = .negated)) ∧
+    ((collectionLiability.expected s v h).1 = .undetermined ↔
+      s ≠ .established ∨ v = .undetermined) ∧
+    ((collectionLiability.expected s v h).2 = .undetermined ↔
+      s ≠ .established ∨
+        (v ≠ .negated ∧ h ≠ .negated ∧ (v = .undetermined ∨ h = .undetermined))) := by
+  cases s <;> cases v <;> cases h <;> decide
+
 /-- 第13条不合标准的用血禁令与实际用于患者相结合。输出次序同第19条。 -/
 @[legal_model] def patientLiability :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
@@ -297,7 +321,7 @@ theorem collection_triggers (s v h : FactStatus) :
      externalFacts := ["医务人员身份、实际用于患者、血液符合国家规定标准、该用血造成的患者健康损害。"] },
    fun staff used conforms injury =>
      if staff = .established ∧ ¬(used = .negated ∧ injury = .established) then
-       let violation := used.and (clinical.expected .undetermined conforms).2
+       let violation := used.and conforms.not
        (violation, violation.and injury)
      else (.undetermined, .undetermined)⟩
 
@@ -307,6 +331,42 @@ theorem patient_triggers (s u c h : FactStatus) :
     ((patientLiability.expected s u c h).2 = .established ↔
       s = .established ∧ u = .established ∧ c = .negated ∧ h = .established) := by
   cases s <;> cases u <;> cases c <;> cases h <;> decide
+
+/-- 第22条只用第13条的禁用判断。医务人员身份已确认且用血与致害的记录不冲突时，核查状态任取。 -/
+theorem patient_uses_clinical_ban (checked used conforms injury : FactStatus)
+    (consistent : ¬(used = .negated ∧ injury = .established)) :
+    patientLiability.expected .established used conforms injury =
+      let violation := used.and (clinical.expected checked conforms).2
+      (violation, violation.and injury) := by
+  simp [patientLiability, clinical, consistent]
+
+/-- 第22条。未实际用血或血液合格可排除两项触发条件，排除致害只影响赔偿。
+主体未经确认或输入自相矛盾时，不能据此给出否定结论。 -/
+theorem patient_negated (s u c h : FactStatus) :
+    ((patientLiability.expected s u c h).1 = .negated ↔
+      s = .established ∧ ¬(u = .negated ∧ h = .established) ∧
+        (u = .negated ∨ c = .established)) ∧
+    ((patientLiability.expected s u c h).2 = .negated ↔
+      s = .established ∧ ¬(u = .negated ∧ h = .established) ∧
+        (u = .negated ∨ c = .established ∨ h = .negated)) := by
+  cases s <;> cases u <;> cases c <;> cases h <;> decide
+
+/-- 第22条。分别列出主体未确认、事实矛盾及所需要件尚待核实的情形。 -/
+theorem patient_pending (s u c h : FactStatus) :
+    ((patientLiability.expected s u c h).1 = .undetermined ↔
+      s ≠ .established ∨ (u = .negated ∧ h = .established) ∨
+        (u ≠ .negated ∧ c ≠ .established ∧ (u = .undetermined ∨ c = .undetermined))) ∧
+    ((patientLiability.expected s u c h).2 = .undetermined ↔
+      s ≠ .established ∨ (u = .negated ∧ h = .established) ∨
+        (u ≠ .negated ∧ c ≠ .established ∧ h ≠ .negated ∧
+          (u = .undetermined ∨ c = .undetermined ∨ h = .undetermined))) := by
+  cases s <;> cases u <;> cases c <;> cases h <;> decide
+
+/-- 已确认医务人员实际用血，合格与否待核。即使确认致害，仍不能据此认定血液不合标准。 -/
+theorem patient_standard_pending (injury : FactStatus) :
+    patientLiability.expected .established .established .undetermined injury =
+      (.undetermined, if injury = .negated then .negated else .undetermined) := by
+  cases injury <;> rfl
 
 theorem unconfirmed_actor (s v u c h : FactStatus) (hs : s ≠ .established) :
     collectionLiability.expected s v h = (.undetermined, .undetermined) ∧

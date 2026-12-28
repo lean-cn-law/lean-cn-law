@@ -11,35 +11,35 @@
     }
   },
   "summary": {
-    "total_deduplicated": 957,
+    "total_deduplicated": 963,
     "confirmed_total": 16,
     "confirmed_by_taxonomy": {
       "legislativeDefect": 4,
       "interpretiveGap": 7,
       "constructiveLeave": 5
     },
-    "candidate_to_review_total": 941,
-    "candidate_with_lean_proof": 731,
+    "candidate_to_review_total": 947,
+    "candidate_with_lean_proof": 737,
     "candidate_doctrinal_only": 210,
-    "total_with_lean_proof": 747,
-    "review_progress_pct": 1.67,
+    "total_with_lean_proof": 753,
+    "review_progress_pct": 1.66,
     "raw_channel_counts": {
       "core_deep_audit": 22,
       "national_semantic_300": 393,
       "national_z3_300": 36,
       "national_static_300": 137,
-      "deep_semantics_exposed": 279,
+      "deep_semantics_exposed": 285,
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
-    "raw_total_before_dedup": 1042,
+    "raw_total_before_dedup": 1048,
     "deduplicated_merged_count": 85,
     "channel_dedup_presence": {
       "core_deep_audit": 22,
       "national_semantic_300": 393,
       "national_z3_300": 32,
       "national_static_300": 134,
-      "deep_semantics_exposed": 273,
+      "deep_semantics_exposed": 279,
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
@@ -49,8 +49,8 @@
     "admin_regs_z3_proved_raw": 95,
     "ji_static_proved_raw": 71,
     "ji_static_mechanical_raw": 9,
-    "deep_semantics_exposed_scanned": 279,
-    "deep_semantics_exposed_new_unique": 241
+    "deep_semantics_exposed_scanned": 285,
+    "deep_semantics_exposed_new_unique": 247
   },
   "by_department": [
     {
@@ -71,10 +71,10 @@
       "slug": "constitutional-related",
       "issue_number": 442,
       "issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/442",
-      "total": 76,
+      "total": 78,
       "confirmed": 0,
-      "candidate_to_review": 76,
-      "candidate_with_lean_proof": 71,
+      "candidate_to_review": 78,
+      "candidate_with_lean_proof": 73,
       "candidate_doctrinal_only": 5
     },
     {
@@ -83,10 +83,10 @@
       "slug": "civil-commercial",
       "issue_number": 443,
       "issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
-      "total": 237,
+      "total": 239,
       "confirmed": 11,
-      "candidate_to_review": 226,
-      "candidate_with_lean_proof": 157,
+      "candidate_to_review": 228,
+      "candidate_with_lean_proof": 159,
       "candidate_doctrinal_only": 69
     },
     {
@@ -95,10 +95,10 @@
       "slug": "administrative",
       "issue_number": 444,
       "issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/444",
-      "total": 206,
+      "total": 207,
       "confirmed": 0,
-      "candidate_to_review": 206,
-      "candidate_with_lean_proof": 160,
+      "candidate_to_review": 207,
+      "candidate_with_lean_proof": 161,
       "candidate_doctrinal_only": 46
     },
     {
@@ -107,10 +107,10 @@
       "slug": "economic",
       "issue_number": 445,
       "issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
-      "total": 196,
+      "total": 197,
       "confirmed": 2,
-      "candidate_to_review": 194,
-      "candidate_with_lean_proof": 149,
+      "candidate_to_review": 195,
+      "candidate_with_lean_proof": 150,
       "candidate_doctrinal_only": 45
     },
     {
@@ -1147,6 +1147,51 @@
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Findings/NationalAudit/Constitutional.lean"
     },
     {
+      "id": "deep_semantics_exposed:92eceffde91b",
+      "primary_id": "92eceffde91b",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "AdministrativeCompensation",
+      "articles": [
+        10
+      ],
+      "citation_zh": "《AdministrativeCompensation》第10条",
+      "department": "宪法相关法",
+      "department_en": "Constitutional-Related Law",
+      "topic_class": "obligation_or_ambiguity_gap",
+      "topic_label_zh": "权利义务、解释口径或救济空白",
+      "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
+      "priority": "high",
+      "title_zh": "《AdministrativeCompensation》第10条存在经多解释内核（DisagreeOn）证成的不同法定读法分歧",
+      "summary_zh": "《AdministrativeCompensation》第10条存在经多解释内核（DisagreeOn）证成的不同法定读法分歧。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "skeptic_reason_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/Constitutional/StateCompensationProcedure/AdministrativeCompensation.lean",
+      "lean_files": [
+        "CnLaw/Semantics/Constitutional/StateCompensationProcedure/AdministrativeCompensation.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.StateCompensationProcedure.AdministrativeCompensation.enforcement_not_executed_disagree"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "92eceffde91b"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/442",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/442",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8AAdministrativeCompensation%E3%80%8B%E7%AC%AC10%E6%9D%A1%20%2892eceffde91b%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Constitutional/StateCompensationProcedure/AdministrativeCompensation.lean"
+    },
+    {
       "id": "deep_semantics_exposed:1fbe5f0d9e06",
       "primary_id": "1fbe5f0d9e06",
       "review_bucket": "candidate_to_review",
@@ -1475,51 +1520,6 @@
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Constitutional/PeopleAssessors/RightsManagementAndGuarantees.lean"
     },
     {
-      "id": "deep_semantics_exposed:a8862198ac88",
-      "primary_id": "a8862198ac88",
-      "review_bucket": "candidate_to_review",
-      "taxonomy": null,
-      "law": "全国人民代表大会和地方各级人民代表大会代表法",
-      "articles": [
-        2
-      ],
-      "citation_zh": "《全国人民代表大会和地方各级人民代表大会代表法》第2条",
-      "department": "宪法相关法",
-      "department_en": "Constitutional-Related Law",
-      "topic_class": "obligation_or_ambiguity_gap",
-      "topic_label_zh": "权利义务、解释口径或救济空白",
-      "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
-      "priority": "high",
-      "title_zh": "任期起止多解释分歧定理：当下届第一次会议晚于公历五年周年召开（例如 2023-03-05 至 2028-03-10，查 2028-03-06）， 事件止点读法与公历五年读…",
-      "summary_zh": "任期起止多解释分歧定理：当下届第一次会议晚于公历五年周年召开（例如 2023-03-05 至 2028-03-10，查 2028-03-06）， 事件止点读法与公历五年读法在共同有效域上严格分歧（DisagreeOn）。",
-      "summary_en": "",
-      "counterexample_zh": "",
-      "skeptic_reason_zh": "",
-      "quote": "",
-      "official_url": "",
-      "has_lean_proof": true,
-      "lean_file": "CnLaw/Semantics/Constitutional/Deputies/DeputiesFoundations.lean",
-      "lean_files": [
-        "CnLaw/Semantics/Constitutional/Deputies/DeputiesFoundations.lean"
-      ],
-      "lean_theorems": [
-        "CnLaw.Semantics.Constitutional.DeputiesAndRegionalAutonomy.DeputiesFoundations.art2_term_readings_diverge"
-      ],
-      "source_channels": [
-        "deep_semantics_exposed"
-      ],
-      "source_ids": [
-        {
-          "channel": "deep_semantics_exposed",
-          "id": "a8862198ac88"
-        }
-      ],
-      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/442",
-      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/442",
-      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E5%85%A8%E5%9B%BD%E4%BA%BA%E6%B0%91%E4%BB%A3%E8%A1%A8%E5%A4%A7%E4%BC%9A%E5%92%8C%E5%9C%B0%E6%96%B9%E5%90%84%E7%BA%A7%E4%BA%BA%E6%B0%91%E4%BB%A3%E8%A1%A8%E5%A4%A7%E4%BC%9A%E4%BB%A3%E8%A1%A8%E6%B3%95%E3%80%8B%E7%AC%AC2%E6%9D%A1%20%28a8862198ac88%29",
-      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Constitutional/Deputies/DeputiesFoundations.lean"
-    },
-    {
       "id": "deep_semantics_exposed:58cb236796bf",
       "primary_id": "58cb236796bf",
       "review_bucket": "candidate_to_review",
@@ -1796,6 +1796,51 @@
       "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/442",
       "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E5%85%A8%E5%9B%BD%E4%BA%BA%E6%B0%91%E4%BB%A3%E8%A1%A8%E5%A4%A7%E4%BC%9A%E5%B8%B8%E5%8A%A1%E5%A7%94%E5%91%98%E4%BC%9A%E8%AE%AE%E4%BA%8B%E8%A7%84%E5%88%99%E3%80%8B%E7%AC%AC50%E6%9D%A1%20%285d2652dc1c46%29",
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Findings/NationalAudit/Constitutional.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:f505a7a0d4ea",
+      "primary_id": "f505a7a0d4ea",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "全国人民代表大会组织法",
+      "articles": [
+        42
+      ],
+      "citation_zh": "《全国人民代表大会组织法》第42条",
+      "department": "宪法相关法",
+      "department_en": "Constitutional-Related Law",
+      "topic_class": "obligation_or_ambiguity_gap",
+      "topic_label_zh": "权利义务、解释口径或救济空白",
+      "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
+      "priority": "high",
+      "title_zh": "提前换届时，在下届开会这一刻，会议读法已止，周年读法尚未届满",
+      "summary_zh": "提前换届时，在下届开会这一刻，会议读法已止，周年读法尚未届满。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "skeptic_reason_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/Constitutional/NPCOrganization/Credentials.lean",
+      "lean_files": [
+        "CnLaw/Semantics/Constitutional/NPCOrganization/Credentials.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.Constitutional.NPCOrganization.Credentials.early_transition_diverges"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "f505a7a0d4ea"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/442",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/442",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E5%85%A8%E5%9B%BD%E4%BA%BA%E6%B0%91%E4%BB%A3%E8%A1%A8%E5%A4%A7%E4%BC%9A%E7%BB%84%E7%BB%87%E6%B3%95%E3%80%8B%E7%AC%AC42%E6%9D%A1%20%28f505a7a0d4ea%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Constitutional/NPCOrganization/Credentials.lean"
     },
     {
       "id": "deep_semantics_exposed:738f7d07f354",
@@ -3807,6 +3852,49 @@
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Findings/NationalAudit/Constitutional.lean"
     },
     {
+      "id": "deep_semantics_exposed:3711c8a9de7e",
+      "primary_id": "3711c8a9de7e",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "领事特权与豁免条例",
+      "articles": [],
+      "citation_zh": "《领事特权与豁免条例》",
+      "department": "宪法相关法",
+      "department_en": "Constitutional-Related Law",
+      "topic_class": "obligation_or_ambiguity_gap",
+      "topic_label_zh": "权利义务、解释口径或救济空白",
+      "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
+      "priority": "high",
+      "title_zh": "《领事特权与豁免条例》存在形式化证成的规则冲突或数值边界问题",
+      "summary_zh": "《领事特权与豁免条例》存在形式化证成的规则冲突或数值边界问题。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "skeptic_reason_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/Constitutional/ConsularPrivileges/BorderClearance.lean",
+      "lean_files": [
+        "CnLaw/Semantics/Constitutional/ConsularPrivileges/BorderClearance.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.Constitutional.ConsularPrivileges.BorderClearance.staff_readings_diverge_iff"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "3711c8a9de7e"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/442",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/442",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E9%A2%86%E4%BA%8B%E7%89%B9%E6%9D%83%E4%B8%8E%E8%B1%81%E5%85%8D%E6%9D%A1%E4%BE%8B%E3%80%8B%20%283711c8a9de7e%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Constitutional/ConsularPrivileges/BorderClearance.lean"
+    },
+    {
       "id": "deep_semantics_exposed:79eccdcc88f9",
       "primary_id": "79eccdcc88f9",
       "review_bucket": "candidate_to_review",
@@ -4077,6 +4165,51 @@
       "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
       "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E4%B8%96%E7%95%8C%E5%8D%9A%E8%A7%88%E4%BC%9A%E6%A0%87%E5%BF%97%E4%BF%9D%E6%8A%A4%E6%9D%A1%E4%BE%8B%E3%80%8B%EF%BC%882004-12-01%EF%BC%89%E7%AC%AC11%E6%9D%A1%E7%AC%AC1%E6%AC%BE%20%280e74159fe768%29",
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Findings/AdminRegsZ3Discoveries.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:caeddc471d83",
+      "primary_id": "caeddc471d83",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "企业破产法",
+      "articles": [
+        29
+      ],
+      "citation_zh": "《企业破产法》第29条",
+      "department": "民法商法",
+      "department_en": "Civil & Commercial Law",
+      "topic_class": "obligation_or_ambiguity_gap",
+      "topic_label_zh": "权利义务、解释口径或救济空白",
+      "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
+      "priority": "high",
+      "title_zh": "两个读法在共同输入域确有分歧：权属清楚且只有严重贬损危险",
+      "summary_zh": "两个读法在共同输入域确有分歧：权属清楚且只有严重贬损危险。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "skeptic_reason_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/CivilCommercial/Bankruptcy/RecoveryDisputes.lean",
+      "lean_files": [
+        "CnLaw/Semantics/CivilCommercial/Bankruptcy/RecoveryDisputes.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.Bankruptcy.RecoveryDisputes.proceeds_interpretations_disagree"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "caeddc471d83"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E4%BC%81%E4%B8%9A%E7%A0%B4%E4%BA%A7%E6%B3%95%E3%80%8B%E7%AC%AC29%E6%9D%A1%20%28caeddc471d83%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/CivilCommercial/Bankruptcy/RecoveryDisputes.lean"
     },
     {
       "id": "national_semantic_300:db18654231f3",
@@ -8018,6 +8151,51 @@
       "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
       "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E6%B0%91%E6%B3%95%E5%85%B8%E3%80%8B%E7%AC%AC9%E6%9D%A1%20%28fb010dc56a78%29",
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/CivilCommercial/Contracts/FixedPriceAdjustment.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:1f7c5b01b1bb",
+      "primary_id": "1f7c5b01b1bb",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "民法典",
+      "articles": [
+        10
+      ],
+      "citation_zh": "《民法典》第10条",
+      "department": "民法商法",
+      "department_en": "Civil & Commercial Law",
+      "topic_class": "obligation_or_ambiguity_gap",
+      "topic_label_zh": "权利义务、解释口径或救济空白",
+      "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
+      "priority": "high",
+      "title_zh": "《民法典》第10条存在经多解释内核（DisagreeOn）证成的不同法定读法分歧",
+      "summary_zh": "《民法典》第10条存在经多解释内核（DisagreeOn）证成的不同法定读法分歧。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "skeptic_reason_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/CivilCommercial/Family/SpousalEquityDisposition.lean",
+      "lean_files": [
+        "CnLaw/Semantics/CivilCommercial/Family/SpousalEquityDisposition.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.Family.SpousalEquityDisposition.referral_interpretations_disagree"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "1f7c5b01b1bb"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E6%B0%91%E6%B3%95%E5%85%B8%E3%80%8B%E7%AC%AC10%E6%9D%A1%20%281f7c5b01b1bb%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/CivilCommercial/Family/SpousalEquityDisposition.lean"
     },
     {
       "id": "national_semantic_300:9761e68739d0",
@@ -12310,6 +12488,53 @@
       "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/444",
       "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E5%8D%AB%E6%98%9F%E5%9C%B0%E9%9D%A2%E6%8E%A5%E6%94%B6%E8%AE%BE%E6%96%BD%E6%8E%A5%E6%94%B6%E5%A4%96%E5%9B%BD%E5%8D%AB%E6%98%9F%E4%BC%A0%E9%80%81%E7%94%B5%E8%A7%86%E8%8A%82%E7%9B%AE%E7%AE%A1%E7%90%86%E5%8A%9E%E6%B3%95%E3%80%8B%EF%BC%882018-09-18%EF%BC%89%E7%AC%AC13%E6%9D%A1%E7%AC%AC1%E6%AC%BE%20%C3%97%20%E3%80%8A%E8%A1%8C%E6%94%BF%E5%A4%8D%E8%AE%AE%E6%B3%95%E3%80%8B%EF%BC%882024-01-01%EF%BC%89%E7%AC%AC20%E6%9D%A1%20%282ba03d3f0928%29",
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Findings/AdminRegsZ3Discoveries.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:ae04b463188e",
+      "primary_id": "ae04b463188e",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "反食品浪费法",
+      "articles": [
+        8,
+        29,
+        32
+      ],
+      "citation_zh": "《反食品浪费法》第8条、第29条、第32条",
+      "department": "行政法",
+      "department_en": "Administrative Law",
+      "topic_class": "obligation_or_ambiguity_gap",
+      "topic_label_zh": "权利义务、解释口径或救济空白",
+      "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
+      "priority": "high",
+      "title_zh": "《反食品浪费法》第8条、第29条、第32条存在经多解释内核（DisagreeOn）证成的不同法定读法分歧",
+      "summary_zh": "《反食品浪费法》第8条、第29条、第32条存在经多解释内核（DisagreeOn）证成的不同法定读法分歧。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "skeptic_reason_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/Administrative/FoodWaste/Enforcement.lean",
+      "lean_files": [
+        "CnLaw/Semantics/Administrative/FoodWaste/Enforcement.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.FoodWaste.reminder_disagreement"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "ae04b463188e"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/444",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/444",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E5%8F%8D%E9%A3%9F%E5%93%81%E6%B5%AA%E8%B4%B9%E6%B3%95%E3%80%8B%E7%AC%AC8%E6%9D%A1%E3%80%81%E7%AC%AC29%E6%9D%A1%E3%80%81%E7%AC%AC32%E6%9D%A1%20%28ae04b463188e%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Administrative/FoodWaste/Enforcement.lean"
     },
     {
       "id": "admin_regs_z3:4141af92326d",
@@ -21764,6 +21989,51 @@
       "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
       "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E7%95%9C%E7%89%A7%E6%B3%95%E3%80%8B%E7%AC%AC16%E6%9D%A1%E3%80%81%E7%AC%AC24%E6%9D%A1%E3%80%81%E7%AC%AC31%E6%9D%A1%E3%80%81%E7%AC%AC32%E6%9D%A1%20%28134d2534e76e%29",
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Findings/NationalAudit/Economic.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:7afc5c734646",
+      "primary_id": "7afc5c734646",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "畜牧法",
+      "articles": [
+        65
+      ],
+      "citation_zh": "《畜牧法》第65条",
+      "department": "经济法",
+      "department_en": "Economic Law",
+      "topic_class": "obligation_or_ambiguity_gap",
+      "topic_label_zh": "权利义务、解释口径或救济空白",
+      "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
+      "priority": "high",
+      "title_zh": "限定在农村个人自宰自食的生猪上，例外指代改变定点结论",
+      "summary_zh": "限定在农村个人自宰自食的生猪上，例外指代改变定点结论。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "skeptic_reason_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean",
+      "lean_files": [
+        "CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.exception_disagreement"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "7afc5c734646"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E7%95%9C%E7%89%A7%E6%B3%95%E3%80%8B%E7%AC%AC65%E6%9D%A1%20%287afc5c734646%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Economic/AnimalHusbandry/SlaughterControl.lean"
     },
     {
       "id": "national_semantic_300:123443418d23",

@@ -20,3 +20,11 @@
 两种容易混淆的情形有不同结果。平台明确标记自营却未实际自营，标识足以误导且有相应致损和请求时，两款依据可以并存，见 `concurrent_grounds_iff`。同一店员引导站外付款，即使第5条已排除抗辩，直播行为是否致损仍可能待核，见 `payment_does_not_settle_harm`。
 
 商品交易核对销售者责任请求，服务交易核对服务提供者责任请求。第4条第2款把平台表示是否达到法定误导程度交由外部认定。仅有商家截图，表示归属或误导效果尚不明时，保留待核。模型不单独裁断是否还须证明个别消费者实际相信，也不把外观归责当成第13条的实际自营事实。
+
+## 促销商品致损与较高赔偿承诺
+
+[最高人民法院关于审理网络消费纠纷案件适用法律若干问题的规定（一）](https://www.court.gov.cn/zixun/xiangqing/348031.html)（法释〔2022〕8号，2022年2月15日通过、3月1日公布、3月15日施行）第八、十条各一款。采用登记的司法解释法源 `online_consumer_interp1`，版本键为通过日期 `2022-02-15`，不是全国法律条号或全国法整条覆盖。该公布本的后续变化和具体案件时间适用仍须核查；[商务部法规库](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=93128)列为现行有效。
+
+`promotionDefense` 的结果是该特定免责抗辩不予支持；奖品或赠品与免费抗辩、换购商品与换购抗辩须各自匹配，商品致损和赔偿请求分别核实。其余抗辩和最终赔偿责任不由模型决定。事实指向同一消费者、经营者、促销和商品；对应关系须由外部认定，不能把其他商品的事实拼入。`promiseRemedy` 要求平台内经营者销售或服务致损、其向消费者承诺、承诺标准高于相关法定标准及依承诺赔偿请求。比较和承诺归属独立待核；未证明高于不等于低于，亦不以主播或平台的独立承诺推定商家承诺。金额、承诺有效性及可比标准另审；其他请求依据不被排除。
+
+`promotionAndPromise` 按上述顺序返回两项结果，输入互相独立；`promotionAndPromise_established` 和 `promotionAndPromise_negated` 给出每项全部成立与否定要件，`promotionAndPromise_pending` 和三态穷尽性刻画待核。`promotion_examples` 与 `promise_examples` 检验对应关系、未知因果及未知承诺、比较；`promotion_sources`、`promotion_source_exact_text`、`promotion_source_mismatches` 固定法源。模型仅演绎所列事实，具体司法判断须独立复核，不声称司法解释已完成 NormVerify 整条核验。

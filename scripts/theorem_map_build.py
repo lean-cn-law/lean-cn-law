@@ -15,12 +15,14 @@ import argparse
 import glob
 import json
 import math
+import posixpath
 import re
 import subprocess
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Iterator
+from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -877,14 +879,14 @@ def _extract_doc_declared_scopes(text: str, by_name: dict[str, int]) -> tuple[tu
 
 
 def _topic_changed_paths(root: Path, base: str) -> list[str]:
-    """List repo-relative added/modified paths from `base` (committed + uncommitted + untracked)."""
+    """List repo-relative added/modified/renamed-to paths from `base` (committed + uncommitted + untracked)."""
     base_sha = subprocess.check_output(
         ["git", "rev-parse", "--verify", "--end-of-options", f"{base}^{{commit}}"],
         cwd=root,
         text=True,
     ).strip()
     committed_and_wt = subprocess.check_output(
-        ["git", "diff", "--name-only", "--diff-filter=AM", base_sha],
+        ["git", "diff", "--name-only", "-M", "--diff-filter=AMR", base_sha],
         cwd=root,
         text=True,
     ).splitlines()
@@ -895,6 +897,286 @@ def _topic_changed_paths(root: Path, base: str) -> list[str]:
     ).splitlines()
     paths = sorted({p.strip().replace("\\", "/") for p in (*committed_and_wt, *untracked) if p.strip()})
     return paths
+
+
+_URI_SCHEME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
+
+
+def _mask_inline_code_and_comments(text: str, in_comment: bool) -> tuple[str, bool]:
+    """Mask a text block without moving links to different source lines."""
+    if not in_comment and "`" not in text and "<!--" not in text:
+        return text, False
+    # Index the next complete run of each length once. An unmatched opener is
+    # literal. A backslash can escape the first tick outside code, never inside.
+    next_end: dict[int, int] = {}
+    code_end: dict[int, int] = {}
+    for run in reversed(list(re.finditer(r"`+", text))):
+        start, end = run.span()
+        opener = start + int(_is_backslash_escaped(text, start))
+        if end - opener in next_end:
+            code_end[opener] = next_end[end - opener]
+        next_end[end - start] = end
+
+    out = list(text)
+    i = 0
+    while i < len(text):
+        if in_comment or text.startswith("<!--", i):
+            close = text.find("-->", i if in_comment else i + 4)
+            in_comment = close < 0
+            end = len(text) if in_comment else close + 3
+        elif i in code_end:
+            end = code_end[i]
+        else:
+            i += 1
+            continue
+        for j in range(i, end):
+            if text[j] != "\n":
+                out[j] = " "
+        i = end
+    return "".join(out), in_comment
+
+
+_LINK_DEF_RE = re.compile(r"^ {0,3}\[(?!\^)((?:\\.|[^\[\]\\]){1,999})\]:[ \t]*(?P<target>.*)$")
+_REF_TITLE = r"""(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\((?:\\.|[^()\\])*\))"""
+_REF_DEST_RE = re.compile(rf"(?:<(?P<angle>[^<>]+)>|(?P<bare>[^\s<>]+))(?:[ \t]+(?P<title>{_REF_TITLE}))?")
+
+
+def _reference_target(text: str) -> tuple[str, bool] | None:
+    """Return the destination and whether a title is present, never just the first word of prose."""
+    text = text.strip(" \t")
+    match = _REF_DEST_RE.fullmatch(text)
+    if not match or text.startswith(("<!--", "`")) or re.match(r"!?\[[^\]]*\][(:\[]", text):
+        return None
+    if target := match["bare"]:
+        unescaped = re.sub(r"\\[\\()]", "", target)
+        if unescaped.count("(") != unescaped.count(")") or _link_target_at(unescaped, 0) != unescaped:
+            return None
+    return re.sub(r"\\([\\()])", r"\1", target or match["angle"]), bool(match["title"])
+
+
+def _mapping_text_blocks(text: str) -> Iterator[tuple[int, list[str]]]:
+    """Keep soft breaks within prose, isolating fences, headings, list items and table rows."""
+    lines: list[str] = []
+    start = 1
+    for lineno, line, fenced in _iter_lines_with_fence_state(text):
+        separate = bool(re.match(r"^ {0,3}(?:#{1,6}(?:[ \t]|$)|[|>]|<!--|(?:[-+*]|\d+[.)])[ \t])", line))
+        if line.startswith(("    ", "\t")):
+            # A definition can continue with an indented destination (CommonMark 4.7).
+            previous = _LINK_DEF_RE.match(lines[-1]) if lines else None
+            separate = not (previous and not previous["target"] and _reference_target(line))
+        if "-->" in line:
+            separate = True
+        if fenced or not line.strip() or separate:
+            if lines:
+                yield start, lines
+                lines = []
+            if separate and not fenced:
+                yield lineno, [line]
+            continue
+        if not lines:
+            start = lineno
+        lines.append(line)
+    if lines:
+        yield start, lines
+
+
+def _link_target_at(text: str, start: int) -> str:
+    if start >= len(text):
+        return ""
+    if text[start] == "<":
+        end = text.find(">", start + 1)
+        return text[start + 1:end].strip() if end != -1 else ""
+    depth = 0
+    k = start
+    while k < len(text):
+        ch = text[k]
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            if depth == 0:
+                break
+            depth -= 1
+        elif ch.isspace() and depth == 0:
+            break
+        k += 1
+    return text[start:k].strip()
+
+
+def _is_backslash_escaped(text: str, pos: int) -> bool:
+    backslashes = 0
+    i = pos - 1
+    while i >= 0 and text[i] == "\\":
+        backslashes += 1
+        i -= 1
+    return backslashes % 2 == 1
+
+
+def extract_mapping_link_targets(text: str) -> list[tuple[int, str]]:
+    """Extract (lineno, target) of Markdown links outside code spans, fences, HTML comments and escapes.
+
+    Covers inline links `[label](target)` (including images and optional titles) and leading
+    reference definitions `[id]: target`, including targets on the immediately following line
+    (excluding footnote definitions `[^id]: ...`). Opening brackets
+    preceded by an odd number of backslashes are treated as escaped text, and an HTML comment's
+    closing `-->` is recognized even on an indented line so trailing text on that line is parsed.
+    """
+    links: list[tuple[int, str]] = []
+    in_comment = False
+    for start, lines in _mapping_text_blocks(text):
+        if not in_comment and lines[0].startswith(("    ", "\t")):
+            continue
+        i = 0
+        # Definitions precede inline parsing. Ticks in their titles are literal.
+        while not in_comment and i < len(lines) and (definition := _LINK_DEF_RE.match(lines[i])):
+            if not definition[1].strip():
+                break
+            dest = i if definition["target"] else i + 1
+            if dest == len(lines):
+                break
+            result = _reference_target(definition["target"] or lines[dest])
+            if result is None:
+                break
+            target, has_title = result
+            links.append((start + dest, target))
+            i = dest + 1
+            if not has_title and i < len(lines) and re.fullmatch(_REF_TITLE, lines[i].strip(" \t")):
+                i += 1
+        masked, in_comment = _mask_inline_code_and_comments("\n".join(lines[i:]), in_comment)
+        for lineno, line in enumerate(masked.split("\n"), start + i):
+            for m in re.finditer(r"\]\(\s*", line):
+                open_idx = line.rfind("[", 0, m.start())
+                if open_idx == -1 or _is_backslash_escaped(line, open_idx):
+                    continue
+                target = _link_target_at(line, m.end())
+                if target:
+                    links.append((lineno, target))
+    return links
+
+
+def _relative_link_candidates(rel: str, text: str) -> list[tuple[int, str, str]]:
+    """Return ordered (lineno, raw target, normalized target) for repo-relative link targets."""
+    candidates: list[tuple[int, str, str]] = []
+    doc_dir = posixpath.dirname(rel)
+    for lineno, raw in extract_mapping_link_targets(text):
+        t = raw.strip()
+        if not t or t.startswith("#") or t.startswith("//") or t.startswith("/"):
+            continue
+        if _URI_SCHEME_RE.match(t):
+            continue
+        path_part = t.split("#", 1)[0].split("?", 1)[0]
+        if not path_part:
+            continue
+        decoded = unquote(path_part)
+        norm_rel = posixpath.normpath(posixpath.join(doc_dir, decoded))
+        candidates.append((lineno, raw, norm_rel))
+    return candidates
+
+
+def _base_tree_existing_paths(root: Path, base_sha: str, norm_rels: set[str]) -> set[str]:
+    """Return the subset of `norm_rels` that exist in the base Git tree (not the working tree)."""
+    existing: set[str] = set()
+    paths = sorted(
+        p for p in norm_rels
+        if p and p != ".." and not p.startswith("../") and not p.startswith(":") and "\x00" not in p
+    )
+    for i in range(0, len(paths), 200):
+        batch = paths[i:i + 200]
+        # A batch can name a directory and a file inside it. Keep the directory
+        # when Git descends into it, but ignore incidental ancestors/siblings.
+        proc = subprocess.run(
+            ["git", "--literal-pathspecs", "ls-tree", "--full-tree", "-t", "-z",
+             "--end-of-options", base_sha, "--", *batch],
+            cwd=root,
+            check=True,
+            capture_output=True,
+        )
+        for entry in proc.stdout.split(b"\x00"):
+            if not entry or b"\t" not in entry:
+                continue
+            meta, raw_path = entry.split(b"\t", 1)
+            parts = meta.split()
+            if len(parts) >= 2 and parts[1] in (b"blob", b"tree"):
+                existing.add(raw_path.decode("utf-8", errors="surrogateescape"))
+    return existing & norm_rels
+
+
+def mapping_relative_link_errors(
+    root: Path,
+    base: str | None,
+    paths: list[str] | None = None,
+) -> list[str]:
+    """Check repository-relative inline Markdown links in mapping docs.
+
+    External URI schemes, protocol-relative URLs (`//`), site-root paths (`/`), pure `#fragment`
+    links and fragments/queries on existing files are handled by design; code spans, fenced code
+    blocks (fenced or 4-space/tab indented), HTML comments and backslash-escaped link openings are
+    ignored. With `base` set, broken targets that already resolved to missing entries in the base
+    Git tree version of the same file are tolerated by occurrence count (only new broken targets
+    or extra occurrences fail), so unrelated edits are not blocked by legacy debt. With `base=None`,
+    every broken link is reported.
+    """
+    from topic_base import TopicBaseError, read_base_file
+
+    can_use_git_base = base is not None and (root / ".git").exists()
+    base_sha: str | None = None
+    if can_use_git_base and base is not None:
+        base_sha = subprocess.check_output(
+            ["git", "rev-parse", "--verify", "--end-of-options", f"{base}^{{commit}}"],
+            cwd=root,
+            text=True,
+        ).strip()
+    if paths is None:
+        candidates = (
+            _topic_changed_paths(root, base)
+            if can_use_git_base and base is not None else sorted(
+                p.relative_to(root).as_posix()
+                for folder in ("docs/mapping", "docs/en/mapping")
+                for p in (root / folder).rglob("*.md")
+            )
+        )
+    else:
+        candidates = list(paths)
+    selected = sorted({
+        p for p in candidates
+        if (p.startswith("docs/mapping/") or p.startswith("docs/en/mapping/"))
+        and p.endswith(".md") and Path(p).name != "README.md" and (root / p).is_file()
+    })
+
+    errors: list[str] = []
+    for rel in selected:
+        text = (root / rel).read_text(encoding="utf-8")
+        current_broken = [
+            (lineno, raw, norm_rel)
+            for lineno, raw, norm_rel in _relative_link_candidates(rel, text)
+            if norm_rel == ".." or norm_rel.startswith("../")
+            or not (root / Path(*norm_rel.split("/"))).exists()
+        ]
+        remaining: Counter[str] = Counter()
+        if base_sha is not None:
+            try:
+                prev_text = read_base_file(root, base, rel)
+            except TopicBaseError as exc:
+                errors.append(f"{rel}: cannot read base version for link ratchet: {exc}")
+                continue
+            if prev_text is not None:
+                prev_candidates = _relative_link_candidates(rel, prev_text)
+                base_existing = _base_tree_existing_paths(
+                    root, base_sha, {norm_rel for _, _, norm_rel in prev_candidates}
+                )
+                for _, _, norm_rel in prev_candidates:
+                    if norm_rel == ".." or norm_rel.startswith("../") or norm_rel not in base_existing:
+                        remaining[norm_rel] += 1
+        for lineno, raw, norm_rel in current_broken:
+            if remaining[norm_rel] > 0:
+                remaining[norm_rel] -= 1
+                continue
+            extra = " outside repository root" if (norm_rel == ".." or norm_rel.startswith("../")) else ""
+            errors.append(
+                f"{rel}:{lineno}: broken relative Markdown link `{raw}` "
+                f"(resolved repository target `{norm_rel}` does not exist{extra}); "
+                "fix the relative path depth or point to an existing repository file"
+            )
+    return errors
 
 
 def check_topic_mapping_bindings(
@@ -913,6 +1195,7 @@ def check_topic_mapping_bindings(
        dropped by the PR's changed Chinese mapping doc
     5. Mapping hygiene regressions (`verify_all.py --stage topic` missing `--base`, raw English
        defect enum names leaked into Chinese mapping docs)
+    6. New broken repository-relative Markdown links in changed mapping docs (base-ratcheted; shared with `build_site.py --check-topic`)
     """
     import sync_registry  # noqa: E402
 
@@ -1043,6 +1326,8 @@ def check_topic_mapping_bindings(
                 f"{rel}: {len(unbound)} registered theorem(s) were not bound by any Chinese mapping doc "
                 f"(first 5: {unbound[:5]}); check `模块`/`命名空间` header and table theorem names."
             )
+
+    errors.extend(mapping_relative_link_errors(root, base, [*zh_mappings, *en_mappings]))
 
     return errors, summary
 

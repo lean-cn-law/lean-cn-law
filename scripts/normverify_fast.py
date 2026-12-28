@@ -533,23 +533,30 @@ def _parse_verified_manifest_entry(
     if not (title_matches or mirror_matches or link_matches):
         raise ValueError(f"{entry.get('id')}: corpus identity does not match {source['law']} ({meta['title_zh']})")
 
-    verified_bytes = corpus_checksums.read_verified_corpus(root, entry)
+    resolved_root = root.resolve()
+    verified_bytes = corpus_checksums.read_verified_corpus(resolved_root, entry)
     if entry.get("format") == "per_article_dir":
-        body_pairs = sorted(
-            (Path(rel).name, hashlib.sha256(raw).hexdigest())
-            for rel, raw in verified_bytes.items()
-            if Path(rel).name not in {"README.md", "目录.md"}
-        )
+        pins = entry["files_sha256"]
+        body_pairs = [
+            (name, pins[name])
+            for name in sorted(pins)
+            if name not in ("README.md", "目录.md")
+        ]
         actual_body_digest = statute_catalog.instrument_body_digest(body_pairs)
         if actual_body_digest != source["sha256"]:
             raise ValueError(
                 f"{entry.get('id')}: per_article_dir body digest {actual_body_digest} != {source['sha256']}"
             )
-        parsed = parse_china_law_dir(entry["id"], root / entry["local_file"], rel_root=root)
+        parsed = parse_china_law_dir(
+            entry["id"],
+            resolved_root / entry["local_file"],
+            rel_root=resolved_root,
+            verified_bytes=verified_bytes,
+        )
     else:
         rel_file = entry["local_file"]
         raw = verified_bytes[rel_file]
-        parsed = parse_single_markdown(entry["id"], root / rel_file, rel_file, source_bytes=raw)
+        parsed = parse_single_markdown(entry["id"], resolved_root / rel_file, rel_file, source_bytes=raw)
     for art in parsed:
         art.law_id = source["law"]
     return parsed
@@ -739,12 +746,14 @@ def verified_complete_articles(
             "files_sha256": row.get("files_sha256"),
             "sha256": row.get("directory_sha256") or row.get("sha256", ""),
         }
-        verified_bytes = corpus_checksums.read_verified_corpus(root, synth_entry)
-        body_pairs = sorted(
-            (Path(rel).name, hashlib.sha256(raw).hexdigest())
-            for rel, raw in verified_bytes.items()
-            if Path(rel).name not in {"README.md", "目录.md"}
-        )
+        resolved_root = root.resolve()
+        verified_bytes = corpus_checksums.read_verified_corpus(resolved_root, synth_entry)
+        pins = row["files_sha256"]
+        body_pairs = [
+            (name, pins[name])
+            for name in sorted(pins)
+            if name not in ("README.md", "目录.md")
+        ]
         actual_body_digest = statute_catalog.instrument_body_digest(body_pairs)
         if actual_body_digest != source["sha256"]:
             raise ValueError(
@@ -754,7 +763,12 @@ def verified_complete_articles(
             raise ValueError(
                 f"per_article_dir body_sha256 {actual_body_digest} != {row['body_sha256']}"
             )
-        parsed = parse_china_law_dir(source["law"], root / rel_dir, rel_root=root)
+        parsed = parse_china_law_dir(
+            source["law"],
+            resolved_root / rel_dir,
+            rel_root=resolved_root,
+            verified_bytes=verified_bytes,
+        )
         if meta is not None:
             _verify_live_completeness(parsed, source, meta, root)
         return parsed
@@ -810,13 +824,6 @@ def complete_source_rows_for_articles(
                     n = parse_cn_numeral(label.group(1) or label.group(2))
                     add(f"{para.para_no}.{n}", item)
     return result
-
-
-def _render_chunked_list(items: list[str], chunk_size: int = 64) -> str:
-    if not items:
-        return "[]"
-    chunks = ["[" + ",\n".join(items[i:i + chunk_size]) + "]" for i in range(0, len(items), chunk_size)]
-    return "(List.flatten [" + ",\n".join(chunks) + "])"
 
 
 def _is_candidate_org_term(token: str) -> bool:
@@ -1620,6 +1627,7 @@ def render_combined_fast_driver(
     structures_lean: str,
     complete_sources_lean: str,
     registered_catalog_lean: str,
+    complete_source_defs: str = "",
     article_filters: set[tuple[int | str, int]] | None = None,
     source_root: str = ".",
 ) -> str:
@@ -1633,6 +1641,9 @@ def render_combined_fast_driver(
     ]))
     lines = [f"import {build_norm_verify.lean_name(m)}" for m in unique_imports]
     lines.extend(["", "open Lean CnLaw CnLaw.LawSource CnLaw.LegalModel", ""])
+
+    if complete_source_defs:
+        lines.extend([complete_source_defs, ""])
 
     snap_entries: list[str] = []
     for idx, src in enumerate(selected_sources):
@@ -2140,7 +2151,10 @@ def run_fast_verification(
     selected_sources = verified_selected_sources
 
     structures_lean = "[" + ", ".join(structure_values) + "]"
-    complete_sources_lean = _render_chunked_list(complete_rows)
+    # Inline list chunks still share one code-generation stack inside #eval.
+    complete_defs, complete_sources_lean = check_semantics_conformance.render_chunked_complete_sources(
+        complete_rows
+    )
     registered_catalog_lean = check_semantics_conformance.registered_law_catalog_inputs(root=root)
 
     eval_modules = [norm_mod, *scope["co_owners"]]
@@ -2216,6 +2230,7 @@ def run_fast_verification(
         selected_sources=selected_sources,
         structures_lean=structures_lean,
         complete_sources_lean=complete_sources_lean,
+        complete_source_defs=complete_defs,
         registered_catalog_lean=registered_catalog_lean,
         article_filters=article_filters,
     )

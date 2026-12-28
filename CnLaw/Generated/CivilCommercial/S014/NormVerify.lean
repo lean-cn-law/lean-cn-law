@@ -5,6 +5,7 @@ import CnLaw.Semantics.CivilCommercial.SoleProprietorship.Dissolution
 import CnLaw.Semantics.CivilCommercial.SoleProprietorship.Liquidation
 import CnLaw.Semantics.CivilCommercial.SoleProprietorship.Formation
 import CnLaw.Semantics.CivilCommercial.SoleProprietorship.ManagerAuthority
+import CnLaw.Semantics.CivilCommercial.SoleProprietorship.RegistrationPenalties
 import CnLawNational.N.CivilCommercial.S014
 import CnLawNational.S.CivilCommercial.S014
 
@@ -88,6 +89,14 @@ def NormSemanticsPilot.snapshot_cn_03_014 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_03_014","1999-08-30",31,0,"1","个人独资企业财产不足以清偿债务的，投资人应当以其个人的其他财产予以清偿。"],"owners":["CnLaw.Semantics.CivilCommercial.SoleProprietorship.Liquidation"],"spans":[[0,35]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_03_014","1999-08-30",32,0,"1","个人独资企业清算结束后，投资人或者人民法院指定的清算人应当编制清算报告，并于十五日内到登记机关办理注销登记。"],"owners":["CnLaw.Semantics.CivilCommercial.SoleProprietorship.Dissolution"],"spans":[[0,53]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_014","1999-08-30",33,0,"1","违反本法规定，提交虚假文件或采取其他欺骗手段，取得企业登记的，责令改正，处以五千元以下的罚款；情节严重的，并处吊销营业执照。"],"owners":["CnLaw.Semantics.CivilCommercial.SoleProprietorship.RegistrationPenalties"],"spans":[[0,62]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_014","1999-08-30",34,0,"1","违反本法规定，个人独资企业使用的名称与其在登记机关登记的名称不相符合的，责令限期改正，处以二千元以下的罚款。"],"owners":["CnLaw.Semantics.CivilCommercial.SoleProprietorship.RegistrationPenalties"],"spans":[[0,54]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_014","1999-08-30",35,0,"1","涂改、出租、转让营业执照的，责令改正，没收违法所得，处以三千元以下的罚款；情节严重的，吊销营业执照。"],"owners":["CnLaw.Semantics.CivilCommercial.SoleProprietorship.RegistrationPenalties"],"spans":[[0,50]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_014","1999-08-30",35,0,"2","伪造营业执照的，责令停业，没收违法所得，处以五千元以下的罚款。构成犯罪的，依法追究刑事责任。"],"owners":["CnLaw.Semantics.CivilCommercial.SoleProprietorship.RegistrationPenalties"],"spans":[[0,46]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_03_014","1999-08-30",38,0,"1","投资人委托或者聘用的人员管理个人独资企业事务时违反双方订立的合同，给投资人造成损害的，承担民事赔偿责任。"],"owners":["CnLaw.Semantics.CivilCommercial.SoleProprietorship.ManagerAuthority"],"spans":[[0,51]],"unmappedClauses":[]}
 
@@ -371,4 +380,36 @@ def NormSemanticsPilot.snapshot_cn_03_014 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.SoleProprietorship.ManagerAuthority.art19p1Scope
     CnLaw.Semantics.SoleProprietorship.ManagerAuthority.art19p1Projection
+    NormSemanticsPilot.snapshot_cn_03_014)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.SoleProprietorship.RegistrationPenalties","key":["cn_03_014","1999-08-30",35,0,"1","涂改、出租、转让营业执照的，责令改正，没收违法所得，处以三千元以下的罚款；情节严重的，吊销营业执照。","List CnLaw.Semantics.SoleProprietorship.RegistrationPenalties.Consequence","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.SoleProprietorship.RegistrationPenalties.misuseTerms
+    CnLaw.Semantics.SoleProprietorship.RegistrationPenalties.misuseProjection
+    NormSemanticsPilot.snapshot_cn_03_014)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.SoleProprietorship.RegistrationPenalties","key":["cn_03_014","1999-08-30",34,0,"1","违反本法规定，个人独资企业使用的名称与其在登记机关登记的名称不相符合的，责令限期改正，处以二千元以下的罚款。","List CnLaw.Semantics.SoleProprietorship.RegistrationPenalties.Consequence","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.SoleProprietorship.RegistrationPenalties.mismatchTerms
+    CnLaw.Semantics.SoleProprietorship.RegistrationPenalties.mismatchProjection
+    NormSemanticsPilot.snapshot_cn_03_014)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.SoleProprietorship.RegistrationPenalties","key":["cn_03_014","1999-08-30",35,0,"2","伪造营业执照的，责令停业，没收违法所得，处以五千元以下的罚款。构成犯罪的，依法追究刑事责任。","List CnLaw.Semantics.SoleProprietorship.RegistrationPenalties.Consequence","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.SoleProprietorship.RegistrationPenalties.forgeryTerms
+    CnLaw.Semantics.SoleProprietorship.RegistrationPenalties.forgeryProjection
+    NormSemanticsPilot.snapshot_cn_03_014)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.SoleProprietorship.RegistrationPenalties","key":["cn_03_014","1999-08-30",33,0,"1","违反本法规定，提交虚假文件或采取其他欺骗手段，取得企业登记的，责令改正，处以五千元以下的罚款；情节严重的，并处吊销营业执照。","List CnLaw.Semantics.SoleProprietorship.RegistrationPenalties.Consequence","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.SoleProprietorship.RegistrationPenalties.fraudTerms
+    CnLaw.Semantics.SoleProprietorship.RegistrationPenalties.fraudProjection
     NormSemanticsPilot.snapshot_cn_03_014)

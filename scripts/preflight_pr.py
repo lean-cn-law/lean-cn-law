@@ -38,6 +38,7 @@ from generated_hotspots import (  # noqa: E402
     check_generated_hotspot_isolation,
     collect_topic_git_paths,
 )
+import semantic_coverage  # noqa: E402
 import semantic_mutation_check as mutation  # noqa: E402
 from mapping_semantics import scan_mapping_semantics  # noqa: E402
 
@@ -402,6 +403,20 @@ def scan_static_pitfalls(root: Path, all_paths: list[str]) -> CheckResult:
     return CheckResult("static_pitfalls", "PASS", "No static three-valued, Kleene-prose, or bypass pitfalls detected")
 
 
+def check_witness_articles(root: Path, changed_cov: list[str]) -> CheckResult:
+    """Advisory only. Preserve ordinary shard validation and its failure status."""
+    name = "witness_articles"
+    try:
+        checked, unresolved, warnings = semantic_coverage.witness_article_advisories(root, changed_cov)
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError) as error:
+        return CheckResult(name, "WARN", f"Compiled witness comparison unavailable: {error}")
+    status = "WARN" if warnings else "PASS" if checked else "SKIP"
+    return CheckResult(
+        name, status, f"{checked} direct same-law comparison(s), {unresolved} unassessed, "
+        f"{len(warnings)} discrepancy warning(s); not proof of legal relevance", warnings,
+    )
+
+
 def check_article_dedup_and_quality(
     root: Path,
     base_sha: str | None,
@@ -493,6 +508,27 @@ def _run_subprocess(cmd: list[str], cwd: Path) -> tuple[int, str]:
     if proc.stdout:
         print(proc.stdout, end="" if proc.stdout.endswith("\n") else "\n", flush=True)
     return proc.returncode, proc.stdout
+
+
+def check_coverage_classification(root: Path, changes: dict[str, list[str]]) -> CheckResult:
+    name = "coverage_classification"
+    note = ""
+    if any(p.endswith(".lean") for p in changes["uncommitted"]):
+        note = ". Uncommitted Lean changes are excluded. Commit them and rerun preflight"
+
+    # Deleted paths and both sides of renames matter even when absent on disk.
+    if not any(p.endswith(".lean") for p in changes["committed"]):
+        return CheckResult(name, "SKIP", "No committed .lean changes" + note)
+
+    cmd = [sys.executable, "scripts/verify_coverage.py", "--check-classification", "--ref", "HEAD"]
+    rc, output = _run_subprocess(cmd, root)
+    if rc:
+        return CheckResult(
+            name, "FAIL",
+            f"HEAD classification failed (exit {rc}). Rerun {' '.join(cmd)}" + note,
+            output.splitlines()[-12:],
+        )
+    return CheckResult(name, "PASS", "HEAD verification coverage classified" + note)
 
 
 def check_mutations(root: Path, modules: list[str], max_mutants: int, jobs: int,
@@ -712,6 +748,25 @@ def check_semantic_evidence(root: Path, base_sha: str, path: Path) -> CheckResul
         return CheckResult("semantic_crosscheck_author", "FAIL", f"Cannot replay supplied evidence: {exc}")
 
 
+def _parse_verify_all_source_quote_status(output: str) -> tuple[str | None, list[str]]:
+    """Infer audit_source_quotes result from full verify_all output to avoid double execution."""
+    lines = output.splitlines()
+    sq_items = [
+        ln[:220] for ln in lines
+        if ln.startswith(("[new-quote-mismatch]", "[source-error]"))
+    ]
+    if sq_items:
+        return "FAIL", sq_items[:12]
+    for ln in lines:
+        if (
+            ln.startswith("Offline source-quote check on ")
+            and "new quote-mismatch=0" in ln
+            and "source-error=0" in ln
+        ) or ln.startswith("Offline source-quote check: no committed "):
+            return "PASS", []
+    return None, []
+
+
 def run_preflight(
     root: Path,
     base: str,
@@ -743,6 +798,7 @@ def run_preflight(
 
     results: list[CheckResult] = []
     results.append(check_hygiene(root, changes, allow_hotspots=allow_hotspots, base_sha=base_sha))
+    results.append(check_coverage_classification(root, changes))
     results.append(scan_static_pitfalls(root, all_paths))
     results.append(check_article_dedup_and_quality(root, base_sha, all_paths))
     results.append(check_anti_false_negative_guard(root, base_sha, all_paths))
@@ -755,6 +811,8 @@ def run_preflight(
 
     # 3. verify_all (full or fast topic subset)
     hotspot_args = ["--allow-hotspots"] if allow_hotspots else []
+    verify_all_rc = 0
+    verify_all_out = ""
     if fast:
         rc1, _ = _run_subprocess(
             [py, "scripts/verify_all.py", "--stage", "topic", "--base", base_sha, *hotspot_args], root
@@ -770,12 +828,14 @@ def run_preflight(
             )
         )
     else:
-        rc, _ = _run_subprocess([py, "scripts/verify_all.py", "--base", base_sha, *hotspot_args], root)
+        verify_all_rc, verify_all_out = _run_subprocess(
+            [py, "scripts/verify_all.py", "--base", base_sha, *hotspot_args], root
+        )
         results.append(
             CheckResult(
                 "verify_all",
-                "PASS" if rc == 0 else "FAIL",
-                "Full verify_all.py passed" if rc == 0 else f"verify_all.py failed (exit {rc})",
+                "PASS" if verify_all_rc == 0 else "FAIL",
+                "Full verify_all.py passed" if verify_all_rc == 0 else f"verify_all.py failed (exit {verify_all_rc})",
             )
         )
 
@@ -798,6 +858,11 @@ def run_preflight(
             )
         )
 
+        # collect_coverage validates only the direct *.json children.
+        shards = [p for p in changed_cov if Path(p).parent == Path("data/semantic_coverage")]
+        if rc_cov == 0 and shards:
+            results.append(check_witness_articles(root, shards))
+
     # 5. Semantics architecture conformance & NormVerify read-only parity checks (on committed base..HEAD)
     if committed_sem:
         rc_conf, _ = _run_subprocess([py, "scripts/check_semantics_conformance.py", "--base", base_sha], root)
@@ -815,26 +880,53 @@ def run_preflight(
         p for p in changes["committed"]
         if p.endswith(".lean") and p.startswith(("CnLaw/", "CnLawNormVerify/"))
     ]
-    if committed_lean_sources:
-        rc_sq, sq_out = _run_subprocess(
-            [py, "scripts/verification/audit_source_quotes.py", "--check-new", "--base", base_sha], root
-        )
-        sq_items = [
-            ln[:220] for ln in sq_out.splitlines()
-            if ln.startswith("[new-quote-mismatch]") or ln.startswith("[source-error]")
-        ]
+    if not committed_lean_sources:
+        results.append(CheckResult("source_quote_fidelity", "SKIP", "No committed CnLaw/CnLawNormVerify .lean changes"))
+    elif not fast and verify_all_rc == 0:
         results.append(
             CheckResult(
                 "source_quote_fidelity",
-                "PASS" if rc_sq == 0 else "FAIL",
-                "No newly introduced non-verbatim SourceText quotations vs base corpus"
-                if rc_sq == 0
-                else f"New non-verbatim quotation(s) or source resolution failure (exit {rc_sq})",
-                sq_items[:12],
+                "PASS",
+                "Verified via full verify_all.py checks stage (no newly introduced non-verbatim SourceText quotations)",
             )
         )
     else:
-        results.append(CheckResult("source_quote_fidelity", "SKIP", "No committed CnLaw/CnLawNormVerify .lean changes"))
+        prior_status, prior_items = (None, []) if fast else _parse_verify_all_source_quote_status(verify_all_out)
+        if prior_status == "PASS":
+            results.append(
+                CheckResult(
+                    "source_quote_fidelity",
+                    "PASS",
+                    "Verified via full verify_all.py checks stage (no newly introduced non-verbatim SourceText quotations)",
+                )
+            )
+        elif prior_status == "FAIL":
+            results.append(
+                CheckResult(
+                    "source_quote_fidelity",
+                    "FAIL",
+                    f"New non-verbatim quotation(s) or source resolution failure in verify_all.py (exit {verify_all_rc})",
+                    prior_items,
+                )
+            )
+        else:
+            rc_sq, sq_out = _run_subprocess(
+                [py, "scripts/verification/audit_source_quotes.py", "--check-topic", "--base", base_sha], root
+            )
+            sq_items = [
+                ln[:220] for ln in sq_out.splitlines()
+                if ln.startswith(("[new-quote-mismatch]", "[source-error]"))
+            ]
+            results.append(
+                CheckResult(
+                    "source_quote_fidelity",
+                    "PASS" if rc_sq == 0 else "FAIL",
+                    "No newly introduced non-verbatim SourceText quotations vs base corpus"
+                    if rc_sq == 0
+                    else f"New non-verbatim quotation(s) or source resolution failure (exit {rc_sq})",
+                    sq_items[:12],
+                )
+            )
 
     if committed_nv_inputs:
         nv_rc = 0

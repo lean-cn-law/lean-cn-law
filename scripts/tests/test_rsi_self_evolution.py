@@ -1370,6 +1370,99 @@ class PreflightParityAndWorkflowSafetyTests(unittest.TestCase):
         )
         self.assertIn("治理机器人产出**：正常", md_ok)
 
+    def test_duplicate_sampling_reports_truncated_windows_even_without_visible_bot(self) -> None:
+        comments = {"pageInfo": {"hasPreviousPage": True}, "nodes": [
+            {"author": {"login": "human"}, "body": rse.DUPLICATE_BOT_MARKER},
+        ]}
+        response = {"data": {"repository": {"pullRequests": {
+            "pageInfo": {"hasNextPage": False}, "nodes": [{"number": 10, "comments": comments}],
+        }}}}
+        with patch.object(rse, "_gh_graphql", return_value=response) as query:
+            prs = rse.fetch_open_prs("owner/repo")
+        self.assertTrue(prs[0]["commentsTruncated"])
+        health = rse.analyze_governance_bot_health(prs + prs, open_set_complete=False)
+        self.assertEqual(health["comments_sampled"], 0)
+        self.assertFalse(health["degraded"])
+        sample = health["sampling"]
+        self.assertEqual(sample["comment_window"], query.call_args.args[1]["commentWindow"])
+        self.assertIn("comments(last:$commentWindow)", query.call_args.args[0])
+        self.assertEqual(sample["open_pr_count"], 1)
+        self.assertEqual(sample["truncated_pr_count"], 1)
+        self.assertEqual(sample["truncated_without_bot_count"], 1)
+        md = rse.render_agent_queue_markdown(
+            [], generated_at=NOW.isoformat(), telemetry=rse.build_macro_telemetry(governance_bot_health=health)
+        )
+        self.assertIn("最近 20 条评论", md)
+        self.assertIn("1 个窗口被截断，其中 1 个未见撞题提示", md)
+        self.assertIn("开放列表可能不全", md)
+        self.assertNotIn("治理机器人产出**：正常", md)
+        self.assertNotIn("0/0", md)
+
+    def test_duplicate_sampling_separates_timestamp_coverage_from_frozen_decisions(self) -> None:
+        def source(num: int, *refs: int, draft: bool = False) -> dict:
+            return {
+                "number": num, "isDraft": draft, "commentsTruncated": True,
+                "lastCommitAt": "2026-12-25T22:00:00Z",
+                "comments": [{
+                    "author": "github-actions", "updatedAt": "2026-12-25T19:00:00Z",
+                    "body": rse.DUPLICATE_BOT_MARKER + "".join(f"\n- #{r}：同路径" for r in refs),
+                }],
+            }
+
+        # Reopened #3 is never closed. #21 closed after the last push, so it
+        # counts toward timestamp coverage but cannot prove a frozen warning.
+        prs = [source(1, 3, 20, 99), source(2, 21, 22), source(3, 99, draft=True)]
+        merged = [{"number": 20, "mergedAt": "2026-12-25T20:00:00Z"}]
+        closed = [{"number": 3}, {"number": 21, "closedAt": "2026-12-25T23:00:00Z"},
+                  {"number": 22, "closedAt": "invalid"}]
+        health = rse.analyze_governance_bot_health(prs, merged_prs=merged, closed_prs=closed)
+        sample = health["sampling"]
+        self.assertEqual(sample["closed_ref_count"], 5)
+        self.assertEqual(sample["dated_ref_count"], 2)
+        self.assertEqual(sample["truncated_without_bot_count"], 0)
+        self.assertEqual(health["comments_sampled"], 3)
+        self.assertEqual(health["confirmed_frozen_prs"], [1])
+        self.assertEqual(health["stale_ref_prs"], [1, 2])
+        self.assertEqual(health["stale_ref_count"], 2)
+        self.assertEqual(health["stale_ratio"], 0.667)
+        self.assertFalse(health["degraded"])
+        md = rse.render_agent_queue_markdown(
+            [], generated_at=NOW.isoformat(), telemetry=rse.build_macro_telemetry(governance_bot_health=health)
+        )
+        self.assertIn("已合入 1 个、已关闭 3 个", md)
+        self.assertIn("5 条指向已结束 PR 的引用中，2 条有关闭时间", md)
+        self.assertIn("疑似未更新的 PR 占 2/3", md)
+        self.assertIn("确认 1 个，缺少关闭时间待核 1 个", md)
+        partial = rse.analyze_governance_bot_health(
+            prs, merged_prs=merged, closed_prs=closed, open_set_complete=False,
+        )
+        self.assertEqual(partial["sampling"]["closed_ref_count"], 3)
+        self.assertEqual(partial["sampling"]["dated_ref_count"], 2)
+        self.assertEqual(partial["stale_ref_prs"], [1, 2])
+
+    def test_duplicate_sampling_keeps_undated_candidates_out_of_confirmed_count(self) -> None:
+        prs = [{
+            "number": n, "lastCommitAt": "2026-12-25T22:00:00Z",
+            "comments": [{"author": "github-actions", "updatedAt": "2026-12-25T19:00:00Z",
+                          "body": f"{rse.DUPLICATE_BOT_MARKER}\n- #99：同路径"}],
+        } for n in (1, 2, 3)]
+        health = rse.analyze_governance_bot_health(prs)
+        self.assertTrue(health["stale_frozen_degraded"])
+        self.assertEqual(health["confirmed_frozen_prs"], [])
+        self.assertEqual(health["sampling"]["dated_ref_count"], 0)
+        md = rse.render_agent_queue_markdown(
+            [], generated_at=NOW.isoformat(), telemetry={"governance_bot": health}
+        )
+        self.assertIn("确认 0 个，缺少关闭时间待核 3 个", md)
+        self.assertNotIn("冻结挂死", md)
+        # Reports built from stored pre-upgrade telemetry still render.
+        del health["sampling"]
+        old = rse.render_agent_queue_markdown(
+            [], generated_at=NOW.isoformat(), telemetry={"governance_bot": health}
+        )
+        self.assertIn("静默降级", old)
+        self.assertNotIn("撞题抽样范围", old)
+
     def test_micro_pr_burst_detection_respects_exemptions_and_batches(self) -> None:
         # 5 single-article Criminal Law PRs by one human author -> burst detected.
         # Below-threshold (4 PRs), Drafts, chapter titles, multi-article lists/ranges,
@@ -1536,6 +1629,153 @@ class PreflightParityAndWorkflowSafetyTests(unittest.TestCase):
         md = rse.render_agent_queue_markdown(q, generated_at=NOW.isoformat(), telemetry=tel)
         self.assertIn("单条微 PR 聚集", md)
         self.assertIn("alice/《刑法》5个", md)
+
+
+class WorkflowHealthTests(unittest.TestCase):
+    wf = {"id": 7, "state": "active", "path": ".github/workflows/pr-governance.yml"}
+
+    def _run(self, n: int, conclusion: str | None = "startup_failure", event: str = "schedule", **kw) -> dict:
+        return {
+            "id": n, "workflow_id": self.wf["id"], "path": self.wf["path"],
+            "event": event, "head_branch": "main", "status": "completed", "conclusion": conclusion,
+            "created_at": f"2026-12-23T{n:02d}:00:00Z", "run_attempt": 1,
+            "html_url": f"https://github.com/org/repo/actions/runs/{n}", **kw,
+        }
+
+    def _fetch(self, recent, scheduled) -> list[dict]:
+        responses = {
+            "workflows": {"workflows": [
+                self.wf, {**self.wf, "state": "disabled_manually", "id": 8},
+            ]},
+            "workflows/7/runs?per_page=6": {"workflow_runs": recent},
+            "runs?event=schedule&per_page=100": scheduled,
+        }
+
+        def api(cmd, **kwargs):
+            self.assertEqual(cmd[:2], ["gh", "api"])
+            payload = responses.pop(cmd[2].removeprefix("repos/org/repo/actions/"))
+            if isinstance(payload, Exception):
+                raise payload
+            return json.dumps(payload)
+
+        with patch.object(rse.subprocess, "check_output", side_effect=api):
+            health = rse.fetch_workflow_health("org/repo")
+        self.assertFalse(responses)
+        return health
+
+    def test_schedule_survives_a_full_window_of_ordinary_successes(self) -> None:
+        recent = [self._run(i, "success", "pull_request_target") for i in range(9, 3, -1)]
+        no_path = self._run(1)
+        del no_path["path"]
+        sample = {"workflow_runs": [
+            self._run(12, "success", workflow_id=8), self._run(11, "success", path=".github/workflows/other.yml"),
+            self._run(10, "success", workflow_id=None), self._run(9, "failure", "push"),
+            self._run(8, "failure", ""), self._run(7, "success", created_at="bad"), None,
+            self._run(6, "success", created_at="0001-01-01T00:00:00+03:00"),
+            self._run(5, "success", id=True), self._run(4, "success", run_attempt=[]),
+            no_path, self._run(2), self._run(3),
+        ]}
+        # In the next poll one scheduled run appears in both windows. Count it once.
+        for mixed in (recent, [self._run(3), *recent[:5]]):
+            (wf,) = self._fetch(mixed, sample)
+            self.assertTrue(wf["broken"])
+            self.assertEqual(wf["consecutive_failures"], 3)
+            self.assertEqual(wf["latest_at"], "2026-12-23T03:00")
+            self.assertEqual(wf["latest_url"], self._run(3)["html_url"])
+            self.assertEqual(wf["latest_event"], "schedule")
+
+    def test_only_decisive_retries_replace_the_same_run(self) -> None:
+        failed = self._run(1, updated_at="2026-12-23T12:00:00Z")
+        retry = self._run(1, "success", run_attempt=2, updated_at="2026-12-23T10:00:00Z")
+        for first, second in ((failed, retry), (retry, failed)):
+            (wf,) = self._fetch([first], {"workflow_runs": [second]})
+            self.assertFalse(wf["broken"])
+        # Rerunning 1 well after 2 has finished cannot clear the failure of 2.
+        later = self._run(2, "timed_out")
+        (wf,) = self._fetch([retry], {"workflow_runs": [failed, later]})
+        self.assertEqual(wf["latest_url"], later["html_url"])
+        self.assertEqual(wf["consecutive_failures"], 1)
+        updated = {**failed, "conclusion": "success", "updated_at": "2026-12-23T13:00:00Z"}
+        (wf,) = self._fetch([failed], {"workflow_runs": [updated]})
+        self.assertFalse(wf["broken"])
+
+    def test_successful_topic_retry_supersedes_only_its_own_startup_failure(self) -> None:
+        failed = self._run(2, event="pull_request", head_branch="topic")
+        retry = {**failed, "run_attempt": 2, "conclusion": "success"}
+        earlier = self._run(1, "failure", "push")
+        for pair in ([failed, retry], [retry, failed]):
+            # A successful topic CI run cannot attest to the health of main.
+            self.assertEqual(rse.analyze_workflow_health([{**self.wf, "runs": pair}]), [])
+            (wf,) = rse.analyze_workflow_health([{**self.wf, "runs": [earlier, *pair]}])
+            self.assertTrue(wf["broken"])
+            self.assertEqual(wf["latest_url"], earlier["html_url"])
+
+    def test_run_order_uses_utc_then_run_number_even_without_a_catalog_id(self) -> None:
+        latest = self._run(1, run_number=3)
+        prior = self._run(2, "success", run_number=2, created_at="2026-12-23T09:00:00+08:00")
+        old = self._run(3, "success", run_number=1, created_at="2026-12-23T08:30:00+08:00")
+        (wf,) = rse.analyze_workflow_health([{"path": self.wf["path"], "runs": [old, prior, latest]}])
+        self.assertTrue(wf["broken"])
+        self.assertEqual(wf["latest_url"], latest["html_url"])
+        self.assertEqual(wf["consecutive_failures"], 1)
+
+    def test_unknown_or_pending_results_do_not_prove_recovery(self) -> None:
+        unknown = [self._run(i, c) for i, c in enumerate(
+            ("skipped", "cancelled", "neutral", None, "unexpected"), start=2
+        )]
+        unknown.append(self._run(1, "success", run_attempt=2, status="in_progress"))
+        self.assertEqual(rse.analyze_workflow_health([{**self.wf, "runs": unknown}]), [])
+        (wf,) = rse.analyze_workflow_health([{**self.wf, "runs": [*unknown, self._run(1)]}])
+        self.assertTrue(wf["broken"])
+        self.assertEqual(wf["latest_url"], self._run(1)["html_url"])
+
+    def test_each_group_recovers_independently_with_one_workflow_task(self) -> None:
+        scheduled = self._run(3, run_attempt=2, updated_at="2026-12-24T12:00:00Z")
+        ordinary = self._run(2, "failure", "push")
+        runs = [ordinary, self._run(1, "failure", "push"), scheduled]
+        both = rse.analyze_workflow_health([{**self.wf, "runs": runs}])
+        telemetry = rse.build_macro_telemetry(workflow_health=both)
+        self.assertEqual((telemetry["workflows_healthy"], telemetry["workflows_total"]), (0, 1))
+        tasks = rse.build_agent_evolution_queue({}, [], workflow_health=both)
+        (task,) = [t for t in tasks if t["category"] == "workflow_broken"]
+        self.assertEqual(task["id"], "P0-WF-pr-governance")
+        for run in (scheduled, ordinary):
+            self.assertIn(run["event"], task["fact"])
+            self.assertIn(run["html_url"], task["fact"])
+        self.assertIn("创建于 2026-12-23T03:00 UTC", task["fact"])
+        self.assertEqual(both[0]["consecutive_failures"], 1)
+        runs.append(self._run(4, "success"))
+        (wf,) = rse.analyze_workflow_health([{**self.wf, "runs": runs}])
+        self.assertTrue(wf["broken"])
+        self.assertEqual(wf["latest_url"], ordinary["html_url"])
+        self.assertEqual(wf["consecutive_failures"], 2)
+        runs.append(self._run(5, "success", "push"))
+        (wf,) = rse.analyze_workflow_health([{**self.wf, "runs": runs}])
+        self.assertFalse(wf["broken"])
+        self.assertEqual(wf["consecutive_failures"], 0)
+
+    def test_partial_api_failure_keeps_available_evidence(self) -> None:
+        catalog = {"workflows": [None, {**self.wf, "id": "bad"}, {**self.wf, "state": "deleted"}]}
+        with patch.object(rse.subprocess, "check_output", return_value=json.dumps(catalog)) as api:
+            self.assertEqual(rse.fetch_workflow_health("org/repo"), [])
+            api.assert_called_once()
+        for bad in (subprocess.CalledProcessError(1, "gh"), [], {"workflow_runs": {}}):
+            with self.subTest(bad=bad), patch("sys.stderr") as stderr:
+                (wf,) = self._fetch([self._run(1, "failure", "push")], bad)
+                self.assertTrue(wf["broken"])
+                stderr.write.assert_called()
+        with patch("sys.stderr"):
+            (wf,) = self._fetch(None, {"workflow_runs": [self._run(1)]})
+        self.assertTrue(wf["broken"])
+
+    def test_comment_samples_do_not_establish_workflow_success(self) -> None:
+        bot = {"degraded": True, "comments_sampled": 20, "reasons": ["未完整完成 8/20"]}
+        (broken,) = rse.analyze_workflow_health([{**self.wf, "runs": [self._run(1)]}])
+        for sample in ([], [broken], [{**broken, "path": ".github/workflows/other.yml"}]):
+            tasks = rse.build_agent_evolution_queue({}, [], workflow_health=sample, governance_bot_health=bot)
+            (fact,) = [t["fact"] for t in tasks if t["id"] == "P1-GOV-BOT-DEGRADED"]
+            self.assertIn("8/20", fact)
+            self.assertNotIn("绿灯", fact)
 
 
 if __name__ == "__main__":

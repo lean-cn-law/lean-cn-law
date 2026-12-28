@@ -21,7 +21,7 @@ Two primary modes:
    apply missing `dept:*`, `kind:*`, `high-impact`, `needs-decision`, and
    `needs-legal-review` labels without ever overwriting manual maintainer edits.
 
-3. PR Governance (`--governance-event` / `--governance-item` / `--merge-gate-backfill`):
+3. PR Governance (`--governance-event` / `--governance-item` / `--merge-gate-backfill` / `--duplicates-backfill`):
    Used by `.github/workflows/pr-governance.yml` with built-in GITHUB_TOKEN.
    Applies the same path-based labels on PR events, keeps the `merge-gate` commit
    status in sync with blocking labels (`needs-legal-review`, `needs-decision`,
@@ -3132,6 +3132,7 @@ class OpenPrFileSweep:
     coverage_files_by_pr: dict[int, list[tuple[str, str]]]
     sweep_complete: bool
     truncated_prs: list[int]
+    touched_files_by_pr: dict[int, frozenset[str]] = field(default_factory=dict)
 
     @property
     def complete(self) -> bool:
@@ -3277,8 +3278,10 @@ def _sweep_open_pr_files(
     overlaps: dict[int, list[str]] = {}
     pr_meta: dict[int, dict[str, Any]] = {}
     coverage_files_by_pr: dict[int, list[tuple[str, str]]] = {}
+    touched_files_by_pr: dict[int, frozenset[str]] = {}
     truncated_prs: list[int] = []
     seen_numbers: set[int] = set()
+    seen_cursors: set[str] = set()
     sweep_complete = True
     cursor: str | None = None
     rename_budget = MAX_DUPLICATE_SWEEP_PAGES
@@ -3373,8 +3376,10 @@ def _sweep_open_pr_files(
                 "head_sha": str(node.get("headRefOid") or ""),
                 "base_sha": str(node.get("baseRefOid") or ""),
                 "author": author_login,
+                "changed_files": node.get("changedFiles"),
                 "files_complete": files_complete,
             }
+            touched_files_by_pr[number] = touched_files_by_pr.get(number, frozenset()) | frozenset(touched)
             cov_entries: list[tuple[str, str]] = []
             for entry in file_nodes:
                 raw_path = entry.get("path")
@@ -3395,9 +3400,15 @@ def _sweep_open_pr_files(
         if page_info.get("hasNextPage") is False:
             break
         next_cursor = page_info.get("endCursor")
-        if page_info.get("hasNextPage") is not True or not isinstance(next_cursor, str) or not next_cursor:
+        if (
+            page_info.get("hasNextPage") is not True
+            or not isinstance(next_cursor, str)
+            or not next_cursor
+            or next_cursor in seen_cursors
+        ):
             sweep_complete = False
             break
+        seen_cursors.add(next_cursor)
         cursor = next_cursor
     else:
         print("Path-overlap sweep exceeded its page budget.", file=sys.stderr)
@@ -3409,6 +3420,7 @@ def _sweep_open_pr_files(
         coverage_files_by_pr=coverage_files_by_pr,
         sweep_complete=sweep_complete,
         truncated_prs=sorted(truncated_prs),
+        touched_files_by_pr=touched_files_by_pr,
     )
 
 
@@ -3508,6 +3520,8 @@ def _collect_coverage_articles_by_pr(
     repo: str,
     pr_requests: dict[int, tuple[str, str, list[tuple[str, str]]]],
     token: str,
+    *,
+    blob_cache: dict[str, str | None] | None = None,
 ) -> dict[int, dict[str, set[str]]]:
     """Resolve touched {law_id: {article, ...}} per PR from its coverage shards.
 
@@ -3536,7 +3550,13 @@ def _collect_coverage_articles_by_pr(
                 expressions.append(expr)
     if not expressions:
         return {}
-    blobs = _fetch_git_blobs(repo, expressions, token)
+    if blob_cache is None:
+        blobs = _fetch_git_blobs(repo, expressions, token)
+    else:
+        missing = [expr for expr in expressions if expr not in blob_cache]
+        if missing:
+            blob_cache.update(_fetch_git_blobs(repo, missing, token))
+        blobs = {expr: blob_cache[expr] for expr in expressions if expr in blob_cache}
     per_pr: dict[int, dict[str, set[str]]] = {}
     for pr_num, (head_sha, base_sha, entries) in pr_requests.items():
         if not re.fullmatch(r"[0-9a-f]{40}", head_sha):
@@ -3727,6 +3747,31 @@ def _is_cleared_duplicate_comment(body: str) -> bool:
     return "当前没有检测到" in body or "暂未能确认" in body
 
 
+def _bot_duplicate_markers(comments: Sequence[Any]) -> list[dict[str, Any]]:
+    markers: list[dict[str, Any]] = []
+    for comment in comments:
+        if not isinstance(comment, dict):
+            continue
+        login = str((comment.get("user") or {}).get("login") or "")
+        if login.endswith("[bot]") and str(comment.get("body") or "").startswith(DUPLICATE_COMMENT_MARKER):
+            markers.append(comment)
+    return markers
+
+
+def _delete_extra_duplicate_comments(
+    repo: str,
+    number: int,
+    extras: Sequence[dict[str, Any]],
+    token: str,
+) -> None:
+    for comment in extras:
+        cid = comment.get("id")
+        if not isinstance(cid, int):
+            continue
+        _gh_request("DELETE", f"{API_BASE}/repos/{repo}/issues/comments/{cid}", token)
+        print(f"Deleted duplicate duplicate-work comment {cid} on #{number}")
+
+
 def sync_duplicate_comment(
     repo: str,
     number: int,
@@ -3743,16 +3788,8 @@ def sync_duplicate_comment(
     is_sweep_complete = complete if sweep_complete is None else sweep_complete
     trunc_set = {int(n) for n in truncated_prs if type(n) is int and n > 0}
     url = f"{API_BASE}/repos/{repo}/issues/{number}/comments?per_page=100"
-    comments = _gh_paginate(url, token)
-    existing: dict[str, Any] | None = None
-    for comment in comments:
-        if not isinstance(comment, dict):
-            continue
-        login = str((comment.get("user") or {}).get("login") or "")
-        body = str(comment.get("body") or "")
-        if login.endswith("[bot]") and body.startswith(DUPLICATE_COMMENT_MARKER):
-            existing = comment
-            break
+    markers = _bot_duplicate_markers(_gh_paginate(url, token))
+    existing: dict[str, Any] | None = markers[0] if markers else None
     if not matches and existing is None:
         return "unchanged"
     body = render_duplicate_comment(
@@ -3778,6 +3815,12 @@ def sync_duplicate_comment(
         if (prev_refs & trunc_set) - new_rendered_refs:
             print(f"Truncated overlap sweep on #{number} affects prior match; keeping existing warning.")
             return "unchanged"
+    if existing is not None:
+        comment_id = existing.get("id")
+        if str(existing.get("body") or "") == body or not isinstance(comment_id, int):
+            if not dry_run and isinstance(comment_id, int) and len(markers) > 1:
+                _delete_extra_duplicate_comments(repo, number, markers[1:], token)
+            return "unchanged"
     if source_pr is not None and not dry_run:
         # Manual and event jobs can overlap. Recheck after both the sweep and
         # comment pagination, before creating or replacing any reminder.
@@ -3790,20 +3833,35 @@ def sync_duplicate_comment(
         if dry_run:
             print(f"[dry-run] Would post duplicate-work warning on #{number}")
             return "dry-run"
+        # Another writer (e.g. a per-PR event run in a different concurrency group)
+        # may have posted the marker after our first listing; reuse it instead of POST.
+        recheck_markers = _bot_duplicate_markers(_gh_paginate(url, token))
+        if recheck_markers and isinstance(recheck_markers[0].get("id"), int):
+            canonical = recheck_markers[0]
+            if str(canonical.get("body") or "") != body:
+                _gh_request(
+                    "PATCH", f"{API_BASE}/repos/{repo}/issues/comments/{canonical['id']}", token, {"body": body}
+                )
+                _delete_extra_duplicate_comments(repo, number, recheck_markers[1:], token)
+                print(f"Updated concurrent duplicate-work comment on #{number}")
+                return "updated"
+            _delete_extra_duplicate_comments(repo, number, recheck_markers[1:], token)
+            return "unchanged"
         _gh_request(
             "POST", f"{API_BASE}/repos/{repo}/issues/{number}/comments", token, {"body": body}
         )
         print(f"Posted duplicate-work warning on #{number}")
         return "created"
-    comment_id = existing.get("id")
-    if str(existing.get("body") or "") == body or not isinstance(comment_id, int):
-        return "unchanged"
+    comment_id = existing["id"]
     if dry_run:
         print(f"[dry-run] Would update duplicate-work comment {comment_id} on #{number}")
         return "dry-run"
     _gh_request(
         "PATCH", f"{API_BASE}/repos/{repo}/issues/comments/{comment_id}", token, {"body": body}
     )
+    # Remove extras only after the canonical marker comment is up to date, so a failed
+    # PATCH never leaves the PR without a warning comment.
+    _delete_extra_duplicate_comments(repo, number, markers[1:], token)
     print(f"Updated duplicate-work comment on #{number}")
     return "updated"
 
@@ -3817,6 +3875,8 @@ def report_duplicate_work(
     *,
     dry_run: bool = False,
     source_pr: dict[str, Any] | None = None,
+    precomputed_sweep: OpenPrFileSweep | None = None,
+    blob_cache: dict[str, str | None] | None = None,
 ) -> str:
     own_statutes = find_statute_ids(title)
     own_title_articles = extract_title_articles(title, own_statutes)
@@ -3834,7 +3894,23 @@ def report_duplicate_work(
     sweep_complete = True
     truncated_prs: list[int] = []
 
-    if current_files:
+    if precomputed_sweep is not None:
+        sweep = precomputed_sweep
+        open_pr_meta = {
+            other: meta
+            for other, meta in sweep.pr_meta.items()
+            if other != number
+        }
+        if current_files:
+            for other, touched in sweep.touched_files_by_pr.items():
+                if other == number:
+                    continue
+                shared = current_files & touched
+                if shared:
+                    overlaps[other] = sorted(shared)
+        sweep_complete = sweep.sweep_complete
+        truncated_prs = [n for n in sweep.truncated_prs if n != number]
+    elif current_files:
         if find_path_overlaps is _DEFAULT_FIND_PATH_OVERLAPS:
             sweep = _sweep_open_pr_files(repo, number, current_files, excluded, token)
             overlaps = sweep.overlaps
@@ -3863,11 +3939,16 @@ def report_duplicate_work(
 
     # Collect exact (law_id, article) coverage shards for current PR and candidate
     # open PRs when coverage shards are involved.
-    own_cov_entries: list[tuple[str, str]] = [
-        (p, "ADDED" if p in files.added else "MODIFIED")
-        for p in sorted(dict.fromkeys(files.destinations))
-        if p.startswith("data/semantic_coverage/") and p.endswith(".json")
-    ]
+    if precomputed_sweep is not None:
+        own_cov_entries: list[tuple[str, str]] = list(
+            precomputed_sweep.coverage_files_by_pr.get(number, ())
+        )
+    else:
+        own_cov_entries = [
+            (p, "ADDED" if p in files.added else "MODIFIED")
+            for p in sorted(dict.fromkeys(files.destinations))
+            if p.startswith("data/semantic_coverage/") and p.endswith(".json")
+        ]
     short_titles = _statute_short_titles()
     own_all_statutes: dict[str, str] = dict(own_statutes)
     coverage_by_pr: dict[int, dict[str, set[str]]] = {}
@@ -3878,7 +3959,10 @@ def report_duplicate_work(
         own_resolved_early = False
         if own_cov_entries and not own_statutes and re.fullmatch(r"[0-9a-f]{40}", current_head_sha):
             own_only = _collect_coverage_articles_by_pr(
-                repo, {number: (current_head_sha, current_base_sha, own_cov_entries)}, token
+                repo,
+                {number: (current_head_sha, current_base_sha, own_cov_entries)},
+                token,
+                blob_cache=blob_cache,
             )
             coverage_by_pr.update(own_only)
             own_resolved_early = True
@@ -3897,7 +3981,10 @@ def report_duplicate_work(
             if "-" in Path(p).name
         }
         prioritized: list[tuple[int, int]] = []
+        peer_coverage_count = sum(1 for other in sweep.coverage_files_by_pr if other != number)
         for other, entries in sweep.coverage_files_by_pr.items():
+            if other == number:
+                continue
             meta = open_pr_meta.get(other) or {}
             other_statutes = find_statute_ids(str(meta.get("title") or ""))
             shares_statute = bool(set(own_all_statutes) & set(other_statutes))
@@ -3909,7 +3996,7 @@ def report_duplicate_work(
             shares_prefix = bool(own_cov_prefixes & other_prefixes)
             if shares_statute:
                 prioritized.append((0, other))
-            elif shares_prefix or (own_cov_entries and len(sweep.coverage_files_by_pr) <= 25):
+            elif shares_prefix or (own_cov_entries and peer_coverage_count <= 25):
                 prioritized.append((1, other))
         for _, other in sorted(prioritized):
             meta = open_pr_meta[other]
@@ -3919,7 +4006,11 @@ def report_duplicate_work(
                 sweep.coverage_files_by_pr[other],
             )
         if cov_requests:
-            coverage_by_pr.update(_collect_coverage_articles_by_pr(repo, cov_requests, token))
+            coverage_by_pr.update(
+                _collect_coverage_articles_by_pr(
+                    repo, cov_requests, token, blob_cache=blob_cache
+                )
+            )
 
     own_cov_articles = coverage_by_pr.get(number, {})
     for law_id in own_cov_articles:
@@ -4006,11 +4097,16 @@ def report_duplicate_work(
     if matches and all(entry.get("same_author") for entry in matches.values()):
         matches = {}
 
-    own_files_complete = (
-        files.complete_for(source_pr.get("changed_files"))
-        if source_pr is not None
-        else True
-    )
+    if precomputed_sweep is not None:
+        own_files_complete = bool(
+            (precomputed_sweep.pr_meta.get(number) or {}).get("files_complete")
+        )
+    else:
+        own_files_complete = (
+            files.complete_for(source_pr.get("changed_files"))
+            if source_pr is not None
+            else True
+        )
     overall_sweep_complete = sweep_complete and own_files_complete
     overall_complete = overall_sweep_complete and not truncated_prs
 
@@ -4159,6 +4255,85 @@ def run_merge_gate_backfill(repo: str, token: str, *, dry_run: bool = False) -> 
     return count
 
 
+def run_duplicates_backfill(
+    repo: str,
+    token: str,
+    *,
+    dry_run: bool = False,
+) -> dict[str, int]:
+    """Refresh duplicate-work warning comments for all open non-draft pull requests.
+
+    Sweeps all open PRs (including drafts as overlap peers) in one paginated pass
+    and fails closed if the outer open-PR sweep is truncated or incomplete.
+    """
+    sweep = _sweep_open_pr_files(repo, 0, set(), set(), token)
+    if not sweep.sweep_complete:
+        raise RuntimeError(
+            "Open PR sweep was incomplete or truncated during duplicates backfill; "
+            "refusing to update or clear duplicate-work comments"
+        )
+    target_numbers = sorted(
+        number
+        for number, meta in sweep.pr_meta.items()
+        if not meta.get("draft")
+    )
+    counts: dict[str, int] = {
+        "scanned": 0,
+        "created": 0,
+        "updated": 0,
+        "unchanged": 0,
+        "dry-run": 0,
+        "skipped": 0,
+    }
+    blob_cache: dict[str, str | None] = {}
+    for number in target_numbers:
+        meta = sweep.pr_meta[number]
+        pr, _ = _gh_request("GET", f"{API_BASE}/repos/{repo}/pulls/{number}", token)
+        if not isinstance(pr, dict) or pr.get("state") != "open" or pr.get("draft") is not False:
+            print(f"Skipping PR #{number} during duplicates backfill: not an open non-draft PR.")
+            counts["skipped"] += 1
+            continue
+        head = pr.get("head") or {}
+        head_ref = str(head.get("ref") or "")
+        author_login = str((pr.get("user") or {}).get("login") or "")
+        if _is_duplicate_ignored_actor(head_ref, author_login):
+            counts["skipped"] += 1
+            continue
+        live_title = str(pr.get("title") or "")
+        live_head_sha = str(head.get("sha") or "")
+        live_changed_files = pr.get("changed_files")
+        if (
+            live_title != meta["title"]
+            or (meta["head_sha"] and live_head_sha != meta["head_sha"])
+            or (type(meta.get("changed_files")) is int and live_changed_files != meta["changed_files"])
+        ):
+            print(f"Skipping PR #{number} during duplicates backfill: PR changed since sweep.")
+            counts["skipped"] += 1
+            continue
+        touched = tuple(sorted(sweep.touched_files_by_pr.get(number, ())))
+        changed_files = PrFileChanges(destinations=touched, renamed_from={}, count=len(touched))
+        outcome = report_duplicate_work(
+            repo,
+            number,
+            live_title,
+            changed_files,
+            token,
+            dry_run=dry_run,
+            source_pr=pr,
+            precomputed_sweep=sweep,
+            blob_cache=blob_cache,
+        )
+        counts["scanned"] += 1
+        counts[outcome] = counts.get(outcome, 0) + 1
+    print(
+        f"duplicates backfill: {counts['scanned']} open non-draft PRs "
+        f"(created={counts['created']}, updated={counts['updated']}, "
+        f"unchanged={counts['unchanged']}, dry_run={counts['dry-run']}, "
+        f"skipped={counts['skipped']})"
+    )
+    return counts
+
+
 _OPEN_QUERY = """
 query($owner:String!, $name:String!, $cursor:String) {
   repository(owner:$owner, name:$name) {
@@ -4233,6 +4408,8 @@ _AUDIT_V2_STATUS = re.compile(
 _AUDIT_SLASH_BLOCK = re.compile(
     r"^[/／|｜ \t\u3000\x00]*(?:\*\*|__)?(?:BLOCK|FAIL|CHANGES_REQUIRED|阻塞)(?:\*\*|__)?(?![A-Za-z0-9])"
 )
+# An unspaced PASS/FAIL pair enumerates pass-or-fail outcomes rather than asserting a failure.
+_AUDIT_PASS_FAIL_ENUM = re.compile(r"(?<![A-Za-z0-9])PASS/FAIL(?![A-Za-z0-9])")
 _AUDIT_SLASH_UNVERIFIED = re.compile(
     r"^[/／|｜ \t\u3000\x00]*(?:\*\*|__)?(?:UNVERIFIED|未核实)(?:\*\*|__)?(?![A-Za-z0-9])"
 )
@@ -4407,16 +4584,17 @@ def _bullet_objection(text: str) -> str | None:
     status = _V2_STATUS_MAP[ms.group(1)] if ms else None
     lead = (ms.group(2) or "").lstrip(" \t\u3000\x00") if ms else ""
     slash = status == "PASS" and lead[:1] in {"/", "／", "|", "｜"}
-    if status == "BLOCK" or _AUDIT_CONFLICT.search(text) or (slash and _AUDIT_SLASH_BLOCK.match(lead)):
+    scan_text = _AUDIT_PASS_FAIL_ENUM.sub("STATUS", text)
+    if status == "BLOCK" or _AUDIT_CONFLICT.search(scan_text) or (slash and _AUDIT_SLASH_BLOCK.match(lead)):
         return "BLOCK"
     unverified = bool(
-        status == "UNVERIFIED" or _AUDIT_UNVERIFIED.search(text)
+        status == "UNVERIFIED" or _AUDIT_UNVERIFIED.search(scan_text)
         or (slash and _AUDIT_SLASH_UNVERIFIED.match(lead))
     )
     # Search only the gap since the last token, even in a long list.
     start = 0
-    for match in _AUDIT_ZH_STATUS.finditer(text):
-        clause = _AUDIT_ZH_CLAUSE_BREAK.split(text[start:match.start()])[-1]
+    for match in _AUDIT_ZH_STATUS.finditer(scan_text):
+        clause = _AUDIT_ZH_CLAUSE_BREAK.split(scan_text[start:match.start()])[-1]
         prefix = re.sub(r"[\s*_]+", "", clause)
         start = match.end()
         denial = _AUDIT_ZH_DENIAL.search(prefix)
@@ -4880,29 +5058,60 @@ def _independent_converged_head(
     return _independent_audit_state(node, author, high_impact_needed=high_impact_needed)[0]
 
 
+_REQUIRED_CHECKS: frozenset[str] = frozenset({"verify", "verify-national"})
+
+
+def _extract_unambiguous_required_checks(
+    context_nodes: list[dict[str, Any]],
+) -> dict[str, dict[str, Any]] | None:
+    """Return the single completed record per required check, or None if missing or ambiguous."""
+    by_name: dict[str, dict[str, Any]] = {}
+    for node in context_nodes:
+        if not isinstance(node, dict):
+            continue
+        name = node.get("name")
+        if name not in _REQUIRED_CHECKS:
+            continue
+        if name in by_name:
+            # Duplicate same-name required checks (e.g. SUCCESS + SKIPPED/NEUTRAL or duplicate
+            # SUCCESS without unambiguous workflow/attempt resolution) must stay ambiguous.
+            return None
+        by_name[name] = node
+    if set(by_name) != _REQUIRED_CHECKS:
+        return None
+    if not all(
+        run.get("status") == "COMPLETED"
+        and isinstance(run.get("conclusion"), str)
+        and bool(run["conclusion"])
+        for run in by_name.values()
+    ):
+        return None
+    return by_name
+
+
+def _required_checks_passed(context_nodes: list[dict[str, Any]]) -> bool:
+    """Only classify one settled, unambiguous SUCCESS per required check."""
+    runs = _extract_unambiguous_required_checks(context_nodes)
+    return runs is not None and all(run.get("conclusion") == "SUCCESS" for run in runs.values())
+
+
 def _required_checks_failed(context_nodes: list[dict[str, Any]]) -> bool:
-    """Only classify one settled, unambiguous result per required check."""
-    required = {"verify", "verify-national"}
-    runs = [c for c in context_nodes if c.get("name") in required]
-    if len(runs) != len(required) or {c["name"] for c in runs} != required:
+    """Only classify one settled, unambiguous failure across required checks."""
+    runs = _extract_unambiguous_required_checks(context_nodes)
+    if runs is None:
         return False
     failures = {"FAILURE", "TIMED_OUT"}
-    outcomes = {c.get("conclusion") for c in runs}
-    return (
-        all(c.get("status") == "COMPLETED" for c in runs)
-        and outcomes <= failures | {"SUCCESS"}
-        and bool(outcomes & failures)
-    )
+    outcomes = {run.get("conclusion") for run in runs.values()}
+    return outcomes <= failures | {"SUCCESS"} and bool(outcomes & failures)
 
 
 def _extract_ci_failed_at(context_nodes: list[dict[str, Any]]) -> str | None:
     """Return the settled completion timestamp of a confirmed required-check failure, or None."""
-    required = {"verify", "verify-national"}
-    runs = [c for c in context_nodes if c.get("name") in required]
-    if len(runs) != len(required) or {c["name"] for c in runs} != required:
+    runs = _extract_unambiguous_required_checks(context_nodes)
+    if runs is None:
         return None
     completed_times: list[datetime] = []
-    for run in runs:
+    for run in runs.values():
         dt = _parse_iso_dt(run.get("completedAt"))
         if dt is None or dt.tzinfo is None:
             return None
@@ -4944,14 +5153,21 @@ def _review_metadata(
     # Only a current commit can supply CI evidence, including an explicit null rollup.
     rollup_present = commit_matches_head and "statusCheckRollup" in commit_obj
     rollup = commit_obj.get("statusCheckRollup") if rollup_present else None
-    contexts = (rollup or {}).get("contexts", {}) if isinstance(rollup, dict) else {}
-    context_nodes = [c for c in contexts.get("nodes", []) if isinstance(c, dict)]
-    checks = {
-        c["name"] for c in context_nodes
-        if c.get("status") == "COMPLETED" and c.get("conclusion") == "SUCCESS" and "name" in c
-    }
-    complete = isinstance(rollup, dict) and (contexts.get("pageInfo") or {}).get("hasNextPage") is False
-    passed = complete and {"verify", "verify-national"} <= checks and rollup.get("state") == "SUCCESS"
+    contexts = rollup.get("contexts") if isinstance(rollup, dict) else None
+    raw_nodes = contexts.get("nodes") if isinstance(contexts, dict) else None
+    nodes_valid = isinstance(raw_nodes, list) and all(isinstance(c, dict) for c in raw_nodes)
+    context_nodes = (
+        raw_nodes
+        if nodes_valid
+        else ([c for c in raw_nodes if isinstance(c, dict)] if isinstance(raw_nodes, list) else [])
+    )
+    page_info = contexts.get("pageInfo") if isinstance(contexts, dict) else None
+    complete = (
+        isinstance(rollup, dict)
+        and nodes_valid
+        and isinstance(page_info, dict)
+        and page_info.get("hasNextPage") is False
+    )
 
     has_action_required = isinstance(rollup, dict) and (
         rollup.get("state") == "ACTION_REQUIRED"
@@ -4962,23 +5178,20 @@ def _review_metadata(
     )
     if has_action_required:
         checks_detail = "ACTION_REQUIRED"
-    elif passed:
+    elif complete and rollup.get("state") == "SUCCESS" and _required_checks_passed(context_nodes):
         checks_detail = "SUCCESS"
     elif complete and rollup.get("state") == "FAILURE" and _required_checks_failed(context_nodes):
         checks_detail = "FAILURE"
     elif rollup_present and (
         rollup is None
-        or (
-            isinstance(rollup, dict)
-            and not context_nodes
-            and contexts.get("pageInfo", {}).get("hasNextPage") is False
-        )
+        or (complete and not context_nodes)
     ):
         checks_detail = "MISSING"
     elif rollup_present and isinstance(rollup, dict):
         checks_detail = "OTHER"
     else:
         checks_detail = "UNKNOWN"
+    passed = checks_detail == "SUCCESS"
 
     changes_requested = node["reviewDecision"] == "CHANGES_REQUESTED" or any(
         r["state"] == "CHANGES_REQUESTED" for r in opinions
@@ -5373,6 +5586,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Refresh merge-gate statuses for all open non-draft pull requests",
     )
+    parser.add_argument(
+        "--duplicates-backfill",
+        action="store_true",
+        help="Refresh duplicate-work warning comments for all open non-draft pull requests",
+    )
     parser.add_argument("--dry-run", action="store_true", help="Do not mutate GitHub labels, comments or statuses")
     return parser
 
@@ -5388,6 +5606,7 @@ def main(argv: list[str] | None = None) -> int:
             or args.governance_event is not None
             or args.governance_item is not None
             or args.merge_gate_backfill
+            or args.duplicates_backfill
         ):
             parser.error("--baseline is for digest mode only")
         try:
@@ -5402,10 +5621,14 @@ def main(argv: list[str] | None = None) -> int:
         args.governance_event is not None,
         args.governance_item is not None,
         args.merge_gate_backfill,
+        args.duplicates_backfill,
     ]
     if any(governance_modes):
         if sum(governance_modes) != 1:
-            parser.error("choose only one of --governance-event, --governance-item, --merge-gate-backfill")
+            parser.error(
+                "choose only one of --governance-event, --governance-item, "
+                "--merge-gate-backfill, --duplicates-backfill"
+            )
         if args.triage_event is not None or args.triage_item is not None:
             parser.error("triage and governance modes cannot be combined")
         if args.governance_item is not None and args.governance_item <= 0:
@@ -5415,8 +5638,10 @@ def main(argv: list[str] | None = None) -> int:
             run_governance_event(args.governance_event, args.repo, token, dry_run=args.dry_run)
         elif args.governance_item is not None:
             run_governance_item(args.repo, args.governance_item, token, dry_run=args.dry_run)
-        else:
+        elif args.merge_gate_backfill:
             run_merge_gate_backfill(args.repo, token, dry_run=args.dry_run)
+        else:
+            run_duplicates_backfill(args.repo, token, dry_run=args.dry_run)
         return 0
 
     if args.triage_event is not None:

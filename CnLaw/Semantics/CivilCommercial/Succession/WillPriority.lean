@@ -87,6 +87,68 @@ theorem strictly_last_iff (active : FactStatus) (rs : List Rival) :
   simp only [priority, FactStatus.and_eq_established_iff, FactStatus.all_eq_established_iff,
     List.forall_mem_map, pass]
 
+/-- 从清单直接检验严格在后。需指出至少一项确有抵触且早于候选的处分，
+并逐一说明其余各项为何不妨碍优先。 -/
+theorem strictly_last_inputs_iff (active : FactStatus) (rs : List Rival) :
+    (priority.expected active rs).strictlyLast = .established ↔
+      active = .established ∧
+      (∃ r ∈ rs, r.operative = .established ∧ r.conflicts = .established ∧ r.order = some .gt) ∧
+      ∀ r ∈ rs, r.operative = .negated ∨ r.conflicts = .negated ∨ r.order = some .gt := by
+  rw [strictly_last_iff, applies_iff]
+  constructor
+  · rintro ⟨⟨ha, r, hr, ho, hc⟩, hall⟩
+    have ord := hall r hr
+    simp only [ho, hc, reduceCtorEq, false_or] at ord
+    exact ⟨ha, ⟨r, hr, ho, hc, ord⟩, hall⟩
+  · rintro ⟨ha, ⟨r, hr, ho, hc, _⟩, hall⟩
+    exact ⟨⟨ha, r, hr, ho, hc⟩, hall⟩
+
+-- 同一房屋的处分，乙已证实晚于甲。丙与乙是否抵触、先后如何均待核，
+-- 不能只看甲乙就认定乙严格在后。
+example :
+    priority.expected .established
+        [⟨.established, .established, some .gt⟩, ⟨.established, .undetermined, none⟩] =
+      ⟨.established, .undetermined⟩ := by rfl
+
+/-- 只有候选本身被排除，或其余每一项都能排除，才可断定无需比较。
+一项处分能否参与比较、是否抵触仍待核时，不能仅凭缺少肯定证据将其剔除。 -/
+theorem applies_negated_iff (active : FactStatus) (rs : List Rival) :
+    (priority.expected active rs).applies = .negated ↔
+      active = .negated ∨ ∀ r ∈ rs, r.operative = .negated ∨ r.conflicts = .negated := by
+  simp only [priority, FactStatus.and_eq_negated_iff]
+  apply or_congr_right
+  induction rs with
+  | nil => simp
+  | cons r rs ih =>
+    simp only [List.foldr_cons, FactStatus.or_eq_negated_iff, FactStatus.and_eq_negated_iff,
+      ih, List.forall_mem_cons]
+
+/-- 严格在后为否有两类原因。一类是无需比较，另一类是已有可参与比较的
+抵触处分，且候选比它更早或与它同时。先后不明本身不能据此否定。 -/
+theorem strictly_last_negated_iff (active : FactStatus) (rs : List Rival) :
+    (priority.expected active rs).strictlyLast = .negated ↔
+      (active = .negated ∨ ∀ r ∈ rs, r.operative = .negated ∨ r.conflicts = .negated) ∨
+      ∃ r ∈ rs, r.operative = .established ∧ r.conflicts = .established ∧
+        (r.order = some .lt ∨ r.order = some .eq) := by
+  have fail (r : Rival) :
+      (r.operative.and r.conflicts).not.or (match r.order with
+        | none => .undetermined
+        | some ord => FactStatus.ofBool (ord == .gt)) = .negated ↔
+      r.operative = .established ∧ r.conflicts = .established ∧
+        (r.order = some .lt ∨ r.order = some .eq) := by
+    rcases r with ⟨o, c, _ | ord⟩
+    · cases o <;> cases c <;> decide
+    · cases o <;> cases c <;> cases ord <;> decide
+  rw [← applies_negated_iff]
+  simp only [priority, FactStatus.and_eq_negated_iff, FactStatus.all_eq_negated_iff]
+  apply or_congr_right
+  constructor
+  · rintro ⟨x, hx, heq⟩
+    obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hx
+    exact ⟨r, hr, (fail r).mp heq⟩
+  · rintro ⟨r, hr, h⟩
+    exact ⟨_, List.mem_map.mpr ⟨r, hr, rfl⟩, (fail r).mpr h⟩
+
 /-- 一份遗嘱或空清单不发生本款的优先比较。 -/
 theorem no_rival (active : FactStatus) :
     priority.expected active [] = ⟨.negated, .negated⟩ := by cases active <;> rfl
@@ -137,6 +199,42 @@ theorem strict_priority_asymmetric (a b conflict : FactStatus) (ord : Option Ord
        | d, none => d
        | some d, some e => if d = e then some d else none
      ⟨operative, conflicts, checked⟩⟩
+
+/-- 日期核查只决定顺序，分别保留另一项能否参与比较及是否抵触的认定。
+异日时，另行查明的顺序与日期相合或未提供顺序，才采用日期给出的先后。 -/
+theorem dated_rival_fields (a b : FormalWill) (operative conflicts : FactStatus)
+    (evidence : Option Ordering) :
+    datedRival.expected a b operative conflicts evidence =
+      ⟨operative, conflicts,
+        if dateLater a.date b.date then
+          if evidence = none ∨ evidence = some .gt then some .gt else none
+        else if dateLater b.date a.date then
+          if evidence = none ∨ evidence = some .lt then some .lt else none
+        else evidence⟩ := by
+  rcases evidence with _ | e
+  · cases h : dateLater a.date b.date <;> cases k : dateLater b.date a.date <;>
+      simp [datedRival, h, k]
+  · cases e <;> cases h : dateLater a.date b.date <;> cases k : dateLater b.date a.date <;>
+      simp [datedRival, h, k]
+
+/-- 候选的设立日更晚且没有另行提供顺序时，日期仍不能代替抵触认定。
+对方可参与比较时，抵触属实、已排除、仍待核分别决定两个结论。 -/
+theorem later_date_scope (a b : FormalWill) (later : dateLater a.date b.date = true)
+    (conflicts : FactStatus) :
+    priority.expected .established [datedRival.expected a b .established conflicts none] =
+      ⟨conflicts, conflicts⟩ := by
+  rw [dated_rival_fields]
+  simp only [later, ite_true, true_or]
+  cases conflicts <;> rfl
+
+/-- 已核日期显示候选更早，另有认定却指向候选更晚或两项同时。
+仍须比较两项抵触处分，先后退回待核。 -/
+theorem earlier_date_disputed (a b : FormalWill) (notLater : dateLater a.date b.date = false)
+    (earlier : dateLater b.date a.date = true) (e : Ordering) (disputed : e = .gt ∨ e = .eq) :
+    priority.expected .established [datedRival.expected a b .established .established (some e)] =
+      ⟨.established, .undetermined⟩ := by
+  rw [dated_rival_fields]
+  rcases disputed with rfl | rfl <;> simp [notLater, earlier] <;> rfl
 
 /-- 同日的两项有效抵触处分，先后取决于另经查明的顺序。 -/
 theorem same_date_evidence (a b : FormalWill) (same : a.date = b.date) (e : Option Ordering) :
