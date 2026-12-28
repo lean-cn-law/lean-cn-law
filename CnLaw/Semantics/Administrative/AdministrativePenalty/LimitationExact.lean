@@ -113,6 +113,14 @@ def factsDatesValid (f : LimitationFacts) : Bool :=
   optionYmdValid f.occurrenceDate && optionYmdValid f.endDate &&
     optionYmdValid f.discoveryDate
 
+/-- 终了日早于发生日属时序倒置判定谓词：发生日与终了日均已提供时比较二者先后，
+任一日期缺失时不构成倒置。普通、连续/继续与状态待核三分支共用本谓词。 -/
+@[legal_auxiliary "纯时序校验辅助：发生日与终了日均存在时检查终了日不早于发生日，不构成独立法律判断。"]
+def endDateInverted (f : LimitationFacts) : Bool :=
+  match f.occurrenceDate, f.endDate with
+  | some occ, some fin => fin.toOrdinal < occ.toOrdinal
+  | _, _ => false
+
 /-- 第 36 条两年/五年档对应的公历年份数。 -/
 @[legal_auxiliary "纯期间规格辅助：把两年/五年档映射为公历年份数。"]
 def tierYears : LimitationTier → Nat
@@ -171,7 +179,9 @@ def adjudicateFromAnchor (sched : DaySchedule) (startRule : StartRule)
         | none, _ => .unknown .missingOccurrenceDate
         | some _, none => .unknown .missingDiscoveryDate
         | some occ, some disc =>
-          if disc.toOrdinal < occ.toOrdinal then
+          if endDateInverted f then
+            .unknown .chronologyViolation
+          else if disc.toOrdinal < occ.toOrdinal then
             .unknown .chronologyViolation
           else
             adjudicateFromAnchor sched startRule f occ disc
@@ -216,7 +226,9 @@ def adjudicateFromAnchor (sched : DaySchedule) (startRule : StartRule)
           match f.occurrenceDate with
           | none => .unknown .missingOccurrenceDate
           | some occ =>
-            if disc.toOrdinal < occ.toOrdinal then
+            if endDateInverted f then
+              .unknown .chronologyViolation
+            else if disc.toOrdinal < occ.toOrdinal then
               .unknown .chronologyViolation
             else if disc.toOrdinal = occ.toOrdinal then
               .decided .withinPeriod
@@ -292,6 +304,30 @@ def adjudicateFromAnchor (sched : DaySchedule) (startRule : StartRule)
       ("从违法行为发生之日起计算", [.occurrenceStart]),
       ("违法行为有连续或者继续状态的", [.continuousOrContinuingState]),
       ("从行为终了之日起计算", [.endStart]) ] }
+
+/-- 第 36 条第一款已抽取记录的类型化投影：豁免规范，前提为“二年内未被发现”，
+例外为“法律另有规定的除外”；与快照记录的主体、前提、例外、期间字段逐项比对。
+若模型引句的年限被改成“三年”，快照引句比对即失败。 -/
+@[norm_projection] def nvArt36p1Proj : EnumerationProjection art36Record1Model :=
+  art36Record1Mapping.statement .exemption "行政机关"
+    (decode := fun text =>
+      if text == "不再给予行政处罚" then
+        some [.twoYearUndiscovered, .noPenaltyAfterTwoYears]
+      else none)
+    (prerequisites := ["违法行为在二年内未被发现"])
+    (exceptions := ["法律另有规定的除外"])
+    (proceduralTiming := some "二年内")
+
+/-- 第 36 条第二款已抽取记录的类型化投影：程序/期限规范，前提为连续或者继续状态，
+起算期间取自快照记录；与快照记录的主体、前提、期间字段逐项比对。 -/
+@[norm_projection] def nvArt36p2Proj : EnumerationProjection art36Record2Model :=
+  art36Record2Mapping.statement .procedure "行政机关"
+    (decode := fun text =>
+      if text == "追究行政处罚期限从违法行为发生之日起计算；违法行为有连续或者继续状态的，从行为终了之日起计算" then
+        some [.priorParagraphPeriod, .occurrenceStart, .continuousOrContinuingState, .endStart]
+      else none)
+    (prerequisites := ["违法行为有连续或者继续状态"])
+    (proceduralTiming := some "从违法行为发生之日起；有连续或者继续状态的，从行为终了之日起")
 
 /-- 第 36 条二年/五年期限档次到公历期间规格的独立映射。 -/
 @[legal_model] def limitationTierSpecModel : LegalModel (LimitationTier → PeriodSpec) :=
@@ -371,6 +407,22 @@ theorem art36_start_day_disagreeOn :
   · left
     simp only [art36StartDayExcludedCandidate, art36StartDayIncludedCandidate]
     decide
+
+/-- 候选状态锁定：排除首日候选为未核实，不属于现行可接受规则集。 -/
+theorem art36_excluded_candidate_unverified :
+    art36StartDayExcludedCandidate.status = .unverified := by decide
+
+theorem art36_excluded_candidate_not_current :
+    art36StartDayExcludedCandidate.isCurrent = false :=
+  unverified_not_in_current _ art36_excluded_candidate_unverified
+
+/-- 候选状态锁定：计入首日候选为未核实，不属于现行可接受规则集。 -/
+theorem art36_included_candidate_unverified :
+    art36StartDayIncludedCandidate.status = .unverified := by decide
+
+theorem art36_included_candidate_not_current :
+    art36StartDayIncludedCandidate.isCurrent = false :=
+  unverified_not_in_current _ art36_included_candidate_unverified
 
 /-! ## 4. 关键边界与全称刻画 -/
 
@@ -484,6 +536,32 @@ theorem evaluate_ordinary_chronology_violation (sched : DaySchedule) (rule : Sta
     evaluateAdminPenaltyLimitationExact sched rule f = .unknown .chronologyViolation := by
   simp [evaluateAdminPenaltyLimitationExact, h, hvalid, hc, hocc, hdisc, hlt]
 
+/-- 全称刻画：普通违法行为发生日与终了日均已提供、终了日早于发生日同样返回
+时序倒置，不进入期限比较；与连续/继续及待核分支的倒置口径一致。 -/
+theorem evaluate_ordinary_end_inversion (sched : DaySchedule) (rule : StartRule)
+    (f : LimitationFacts) (h : f.otherLawProvides = .negated)
+    (hvalid : factsDatesValid f = true) (hc : f.conductStatus = .ordinary)
+    {occ fin disc : Ymd} (hocc : f.occurrenceDate = some occ)
+    (hend : f.endDate = some fin) (hdisc : f.discoveryDate = some disc)
+    (hfin : fin.toOrdinal < occ.toOrdinal) :
+    evaluateAdminPenaltyLimitationExact sched rule f = .unknown .chronologyViolation := by
+  have hinv : endDateInverted f = true := by
+    simp [endDateInverted, hocc, hend, hfin]
+  simp [evaluateAdminPenaltyLimitationExact, h, hvalid, hc, hocc, hdisc, hinv]
+
+/-- 全称刻画：行为状态未核实时，终了日早于发生日同样返回时序倒置；终了日仅在
+连续/继续（或证据冲突的待核）情形下有意义，倒置口径与连续/继续分支一致。 -/
+theorem evaluate_undetermined_end_inversion (sched : DaySchedule) (rule : StartRule)
+    (f : LimitationFacts) (h : f.otherLawProvides = .negated)
+    (hvalid : factsDatesValid f = true) (hc : f.conductStatus = .undetermined)
+    {occ fin disc : Ymd} (hocc : f.occurrenceDate = some occ)
+    (hend : f.endDate = some fin) (hdisc : f.discoveryDate = some disc)
+    (hfin : fin.toOrdinal < occ.toOrdinal) :
+    evaluateAdminPenaltyLimitationExact sched rule f = .unknown .chronologyViolation := by
+  have hinv : endDateInverted f = true := by
+    simp [endDateInverted, hocc, hend, hfin]
+  simp [evaluateAdminPenaltyLimitationExact, h, hvalid, hc, hocc, hdisc, hinv]
+
 /-- 纯回归日历夹具：全工作日，仅用于无节假日顺延的算例。 -/
 @[legal_auxiliary "纯回归日历夹具：全工作日，仅用于无节假日顺延算例。"]
 def limitationReplaySchedule : DaySchedule :=
@@ -583,6 +661,7 @@ theorem evaluate_twoYear_barred_when_tier_negated {sched : DaySchedule} {rule : 
     (hother : f.otherLawProvides = .negated) (hvalid : factsDatesValid f = true)
     (hc : f.conductStatus = .ordinary) (hocc : f.occurrenceDate = some occ)
     (hdisc : f.discoveryDate = some disc)
+    (hnotinv : ¬ endDateInverted f = true)
     (hchron : ¬ disc.toOrdinal < occ.toOrdinal)
     (h2 : limitationDeadline sched occ .twoYears rule = some d2)
     (hgt2 : d2.toOrdinal < disc.toOrdinal)
@@ -591,7 +670,7 @@ theorem evaluate_twoYear_barred_when_tier_negated {sched : DaySchedule} {rule : 
     (htier : specialFiveYearCondition f = .negated) :
     evaluateAdminPenaltyLimitationExact sched rule f = .decided .timeBarred := by
   simp only [evaluateAdminPenaltyLimitationExact, hother, hvalid, hc, hocc, hdisc,
-    Bool.not_true, Bool.false_eq_true, ↓reduceIte, ite_eq_right hchron]
+    Bool.not_true, Bool.false_eq_true, ↓reduceIte, ite_eq_right hnotinv, ite_eq_right hchron]
   rw [adjudicate_between_tiers h2 h5 hgt2 hwithin5, htier]
 
 /-- 全称刻画：连续/继续状态已有合法终了日、发现日不早于发生日且不晚于终了日时，
@@ -625,7 +704,63 @@ theorem evaluate_continuous_uses_end_anchor (sched : DaySchedule) (rule : StartR
     Bool.not_true, Bool.false_eq_true, ↓reduceIte, ite_eq_right hnotlt,
     ite_eq_right hfinchron, ite_eq_right hafter]
 
-/-- 全称刻画：连续/继续状态缺少终了日但发现时仍在继续，且发现日不早于发生日时，
+/-- 全称刻画：连续/继续状态缺少发生日但已有合法终了日，且发现日晚于终了日时，
+仍以已知终了日为锚点进入二年/五年判定；发生日缺失不改变起算锚点，也不允许直接
+判在期限内。 -/
+theorem evaluate_continuous_missing_occurrence_uses_end_anchor (sched : DaySchedule)
+    (rule : StartRule) (f : LimitationFacts) (hother : f.otherLawProvides = .negated)
+    (hvalid : factsDatesValid f = true) (hc : f.conductStatus = .continuous)
+    (hocc : f.occurrenceDate = none) {fin disc : Ymd}
+    (hend : f.endDate = some fin) (hdisc : f.discoveryDate = some disc)
+    (hafter : ¬ disc.toOrdinal ≤ fin.toOrdinal) :
+    evaluateAdminPenaltyLimitationExact sched rule f =
+      adjudicateFromAnchor sched rule f fin disc := by
+  simp only [evaluateAdminPenaltyLimitationExact, hother, hvalid, hc, hocc, hend, hdisc,
+    Bool.not_true, Bool.false_eq_true, ↓reduceIte, ite_eq_right hafter]
+
+/-- 全称刻画：连续/继续状态缺少发生日但已有合法终了日，发现日不晚于终了日时，
+行为尚在继续，直接判定在期限内；发生日缺失不改变该臂的直接结论。 -/
+theorem evaluate_continuous_missing_occurrence_within (sched : DaySchedule)
+    (rule : StartRule) (f : LimitationFacts) (hother : f.otherLawProvides = .negated)
+    (hvalid : factsDatesValid f = true) (hc : f.conductStatus = .continuous)
+    (hocc : f.occurrenceDate = none) {fin disc : Ymd}
+    (hend : f.endDate = some fin) (hdisc : f.discoveryDate = some disc)
+    (hle : disc.toOrdinal ≤ fin.toOrdinal) :
+    evaluateAdminPenaltyLimitationExact sched rule f = .decided .withinPeriod := by
+  simp only [evaluateAdminPenaltyLimitationExact, hother, hvalid, hc, hocc, hend, hdisc,
+    Bool.not_true, Bool.false_eq_true, ↓reduceIte, ite_eq_left hle]
+
+/-- 回归算例：连续/继续状态发生日不详、以已知终了日 `2022-03-01` 起算，排除首日，
+`2025-03-02` 发现，五年档要件否定，已越过二年上限，判定不再处罚；该路径不得
+被改成恒在期限内。 -/
+theorem art36_continuous_missing_occurrence_timeBarred :
+    evaluateAdminPenaltyLimitationExact limitationReplaySchedule .excludeStartDay
+      { otherLawProvides := .negated, lifeHealthSafety := .negated,
+        financialSecurity := .negated, harmfulConsequence := .negated,
+        conductStatus := .continuous, occurrenceDate := none,
+        endDate := some ⟨2022, 3, 1⟩, discoveryDate := some ⟨2025, 3, 2⟩,
+        ongoingAtDiscovery := .negated } = .decided .timeBarred := by
+  decide
+
+/-- 回归算例：连续/继续状态发生日不详、终了日 `2022-03-01`，发现日 `2022-02-28`
+（不晚于终了日）与当日 `2022-03-01` 发现均直接判在期限内，该臂不得被改成恒以
+终了日为锚点归约。 -/
+theorem art36_continuous_missing_occurrence_within :
+    evaluateAdminPenaltyLimitationExact limitationReplaySchedule .excludeStartDay
+      { otherLawProvides := .negated, lifeHealthSafety := .negated,
+        financialSecurity := .negated, harmfulConsequence := .negated,
+        conductStatus := .continuous, occurrenceDate := none,
+        endDate := some ⟨2022, 3, 1⟩, discoveryDate := some ⟨2022, 2, 28⟩,
+        ongoingAtDiscovery := .negated } = .decided .withinPeriod ∧
+    evaluateAdminPenaltyLimitationExact limitationReplaySchedule .excludeStartDay
+      { otherLawProvides := .negated, lifeHealthSafety := .negated,
+        financialSecurity := .negated, harmfulConsequence := .negated,
+        conductStatus := .continuous, occurrenceDate := none,
+        endDate := some ⟨2022, 3, 1⟩, discoveryDate := some ⟨2022, 3, 1⟩,
+        ongoingAtDiscovery := .negated } = .decided .withinPeriod := by
+  decide
+
+/-- 全称刻画：缺少终了日但发现时仍在继续，且发现日不早于发生日时，
 直接判定在期限内。 -/
 theorem evaluate_continuous_ongoing_within (sched : DaySchedule) (rule : StartRule)
     (f : LimitationFacts) (hother : f.otherLawProvides = .negated)
