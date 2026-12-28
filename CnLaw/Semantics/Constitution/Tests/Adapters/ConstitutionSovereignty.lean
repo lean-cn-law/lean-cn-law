@@ -15,9 +15,9 @@ open CnLaw.Semantics.Constitution.LocalOrgans
 open CnLawNormVerify.CheckedAspect
 export CnLawNormVerify.CheckedAspect (regressions checkedEvidence describe)
 
-private def first := popularSovereigntyHistory.ruleAt ⟨.amended2018, by decide⟩
-private def second := powerOrgansHistory.ruleAt ⟨.amended2018, by decide⟩
-private def third := publicManagementHistory.ruleAt ⟨.amended2018, by decide⟩
+private def first := popularSovereignty.modelAtKnown .amended2018
+private def second := powerOrgans.modelAtKnown .amended2018
+private def third := publicManagement.modelAtKnown .amended2018
 
 def holder : Aspect first ObjectId where
   select m := if m.state == stateNature.subject && m.quantifier == .universal &&

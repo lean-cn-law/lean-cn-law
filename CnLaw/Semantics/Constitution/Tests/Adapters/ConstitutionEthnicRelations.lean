@@ -12,11 +12,11 @@ open CnLaw.Semantics.Constitution.EthnicRelations
 open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
 open CnLawNormVerify.ArticleAlignment
 
-def equality := ethnicEqualityHistory.ruleAt ⟨.amended2018, by decide⟩
+def equality := ethnicEquality.modelAtKnown .amended2018
 def protection := protectionAndRelations.modelInEdition ⟨.amended2018, by decide⟩
-def assistance := minorityDevelopmentHistory.ruleAt ⟨.amended2018, by decide⟩
-def areas := autonomousAreasInStateHistory.ruleAt ⟨.amended2018, by decide⟩
-def freedoms := culturalFreedomsHistory.ruleAt ⟨.amended2018, by decide⟩
+def assistance := minorityDevelopment.modelAtKnown .amended2018
+def areas := autonomousAreasInState.modelAtKnown .amended2018
+def freedoms := culturalFreedoms.modelAtKnown .amended2018
 
 private def id4 (key : String) : ObjectId := ⟨"cn.constitution.art4." ++ key⟩
 

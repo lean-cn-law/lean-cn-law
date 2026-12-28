@@ -962,8 +962,9 @@ private def legacyClass4 (kind : OrgType) : ObjectRef :=
 #guard regionalAutonomy.establish != regionalAutonomy.autonomyPower
 #guard retained.all fun edition =>
   (editionFamily.reference? edition).any fun ref =>
-    let selected := regionalAutonomyHistory.rules.filter fun m => m.provision.edition == ref.key
-    selected.length == 1 && selected.all fun model =>
+    let selected := regionalAutonomy.modelAt edition
+    selected.any fun model =>
+      model.provision.edition == ref.key &&
       let m := model.expected
       regionalAutonomy.settlement.participants true == protectionAndRelations.minority &&
       regionalAutonomy.settlement.participants false == regionalAutonomy.place && regionalAutonomy.settlement.property == regionalAutonomy.concentration &&

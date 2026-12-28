@@ -12,7 +12,7 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
 open CnLawNormVerify.ArticleAlignment
 
 def projection := article10.reviewProjection
-def current := urbanLandHistory.ruleAt ⟨.amended2018, by decide⟩
+def current := urbanLand.modelAtKnown .amended2018
 private def articles : List CompiledArticle := normverify_compiled_articles
 
 abbrev OwnershipQuery :=

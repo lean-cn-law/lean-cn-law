@@ -397,8 +397,8 @@ open CnLaw.Semantics.Constitution.RuleOfLaw
 #guard (complianceDuty.lawsRef.resolve?
     { complianceDuty.model.reading.source with provision.edition := "unregistered" }).isNone
 
-#guard (ruleOfLawStateHistory.ruleAt? .amended1993).isNone
-#guard (ruleOfLawStateHistory.ruleAt? .amended1999).any (·.reading.source.provision.paragraph == "1")
+#guard (ruleOfLawState.modelAt .amended1993).isNone
+#guard (ruleOfLawState.modelAt .amended1999).any (·.reading.source.provision.paragraph == "1")
 #guard (legalUnity.modelAt .enacted1982).any (·.reading.source.provision.paragraph == "1")
 #guard (legalUnity.modelAt .amended2018).any (·.reading.source.provision.paragraph == "2")
 private def maintenanceFrameValid (frame : SourcePredicateFrame) : Bool :=
@@ -640,9 +640,9 @@ private def privilegeStatus (scope : Organization.FactStatus)
 #guard exactAddresses "1988-04-12" == ["1", "2", "3", "3", "4"]
 #guard exactAddresses "2004-03-14" == ["1", "2", "3", "4", "4", "5"]
 #guard [Edition.enacted1982, .amended1988, .amended1993].all fun e =>
-  (ruleOfLawStateHistory.ruleAt? e).isNone
+  (ruleOfLawState.modelAt e).isNone
 #guard [Edition.amended1999, .amended2004, .amended2018].all fun e =>
-  (ruleOfLawStateHistory.ruleAt? e).any (·.reading.source.provision.paragraph == "1")
+  (ruleOfLawState.modelAt e).any (·.reading.source.provision.paragraph == "1")
 
 private def key (s : String) : ObjectId := ⟨"cn.constitution.art5." ++ s⟩
 

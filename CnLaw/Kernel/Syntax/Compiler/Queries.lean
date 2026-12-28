@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Syntax.Source.FixedRetained
 import CnLaw.Kernel.Syntax.Compiler.Dependencies
 
 namespace CnLaw.Syntax
@@ -37,7 +38,7 @@ elab "clause_node_projection% " node:ident field:ident : term <= expectedType =>
   elabTerm value expectedType
 
 def appendNodeCitations (mapping authored family : TSyntax `ident)
-    (targets : TSyntax `term) (targetAllowed : Option (TSyntax `term)) (windows : Option (TSyntax `term))
+    (targets reader : TSyntax `term) (targetAllowed : Option (TSyntax `term)) (windows : Option (TSyntax `term))
     (base : TSyntax `term) (words : Array NamedModelWord) (phrases : Array (TSyntax `ident))
     (initial : Array (TSyntax `command)) (prepared : Option Ident := none) : MacroM (Array (TSyntax `command)) := do
   let windowFor ← match windows, prepared with
@@ -65,7 +66,7 @@ def appendNodeCitations (mapping authored family : TSyntax `ident)
         let projection : CnLaw.LegalModel.ClauseField (type_of% ($base).expected) (type_of% $node) :=
           clause_node_projection% $node $field
         have : projection.select ($base).expected = $node := rfl
-        ClauseTree.bindField $authored $anchor projection $base $targets $identity $windowFor $args*))
+        ClauseTree.bindFieldWithReader $authored $anchor projection $base (fun _ => $targets) $reader $identity $windowFor $args*))
   return clauseCommands
 
 /-- Inspect the elaborated declaration, not the author's type spelling.
@@ -284,24 +285,57 @@ def appendFixedNodeQueries (mapping : Ident) (rules : NameSet)
       declareFixedSourceNodeQueryAt $(quote queryAt.getId) ``$selected ``$node))
   return commands
 
-def appendRetainedBinding (mapping authored history adapter : TSyntax `ident)
+def appendRetainedBinding (mapping authored family adapter : TSyntax `ident)
+    (editions base lookup : TSyntax `term)
     (initial : Array (TSyntax `command)) : MacroM (Array (TSyntax `command) × TSyntax `term) := do
   let mut clauseCommands := initial
   let cached := mkIdentFrom mapping (mapping.getId.str "preparedLayout")
   clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: reuse the verified text layout across retained editions"]
     private def $cached :=
       (ClauseTree.layout $authored).prepareForReview (($mapping).components.map CnLaw.LegalModel.SourceComponent.text)))
+  let scope := mkIdentFrom mapping (mapping.getId.str "queryScope")
+  let source := mkIdentFrom mapping (mapping.getId.str "retainedSource")
+  clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "Shared scope for a fixed retained point reader"]
+    def $scope := CnLaw.Edition.QueryScope.from $lookup $editions))
+  clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "One fixed source, selected only at the queried edition"]
+    def $source := RetainedSource.fromFixedModel $scope $base $authored))
+  let syntaxAt := mkIdentFrom mapping (mapping.getId.str "retainedSyntax")
+  clauseCommands := clauseCommands.push (← `(
+    @[legal_auxiliary "The same original syntax, selected by its model reader"]
+    def $syntaxAt := RetainedNode.fixedFor $family $authored))
+  let reviewAt := mkIdentFrom mapping (mapping.getId.str "reviewComponentsAt")
+  clauseCommands := clauseCommands.push (← `(
+    @[legal_auxiliary "The selected model's checked typed review components"]
+    def $reviewAt := RetainedSource.fixedReviewAt? $scope $source $mapping $adapter))
   let key := quote mapping.getId
   let checked := mkIdentFrom mapping (mapping.getId.str "retainedBinding")
   clauseCommands := clauseCommands.push (← `(
     def $checked := fun edition =>
-      ArticleSentence.atEdition? $key $history $mapping (ClauseTree.layout $authored) $adapter edition
-        (fun _ => []) (fun source => ClauseTree.references source $authored)
-        (ClauseTree.editionSubreadings $authored) (some $cached)))
+      match RetainedSource.declaredModelAt? $scope $source edition with
+      | none => none
+      | some selected =>
+        ArticleSentence.atSelectedModel? $key selected $mapping (ClauseTree.layout $authored) $adapter
+          (fun _ => []) (fun source => ClauseTree.references source $authored)
+          (ClauseTree.editionSubreadings $authored) (some $cached)))
+  let modelAt := mkIdentFrom mapping (mapping.getId.str "modelAt")
+  clauseCommands := clauseCommands.push (← `(def $modelAt := RetainedSource.declaredModelAt? $scope $source))
+  let known := mkIdentFrom mapping (mapping.getId.str "modelAtKnown")
+  clauseCommands := clauseCommands.push (← `(
+    @[legal_auxiliary "Read a named, checked printing without constructing its history"]
+    def $known edition (ready : ($modelAt edition).isSome = true := by decide +kernel) :=
+      RetainedSource.constantModelKnown $scope $source edition ($base).expected
+        (fun _ => rfl) ready))
+  let supported := mkIdentFrom mapping (mapping.getId.str "supportedEditions")
+  clauseCommands := clauseCommands.push (← `(
+    @[legal_auxiliary "Explicit enumeration of available printings, without a historical model array"]
+    def $supported := ($scope).ordinals.editions.filter (fun e => ($modelAt e).isSome)))
   let queryAt := mkIdentFrom mapping (mapping.getId.str "queryAt")
   clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: edition-specific query from the selected model"]
-    def $queryAt := fun edition =>
-      (($history).ruleAt? edition).map (SourceQuery.forModel $authored ``$history)))
+    def $queryAt := RetainedSource.declaredQueryAt? ``$modelAt $scope $source))
+  let archive := mkIdentFrom mapping (mapping.getId.str "archive")
+  clauseCommands := clauseCommands.push (← `(
+    @[legal_auxiliary "Explicit historical archive from the same selected reader"]
+    def $archive (_ : Unit) := ($scope).ordinals.editions.filterMap $modelAt))
   let view ← `(fun edition => ($checked edition).map RetainedSentenceBinding.view)
   return (clauseCommands, view)
 
@@ -377,6 +411,15 @@ def appendDeclaredSentence (mapping authored family : Ident)
     def $checked := ArticleSentence.declaredViewBinding? $key $queryScope $source))
   clauseCommands := clauseCommands.push (← `(
     def $modelAt := RetainedSource.declaredModelAt? $queryScope $source))
+  let known := mkIdentFrom mapping (mapping.getId.str "modelAtKnown")
+  clauseCommands := clauseCommands.push (← `(
+    @[legal_auxiliary "Read a named, checked printing without constructing its history"]
+    def $known edition (ready : ($modelAt edition).isSome = true := by decide +kernel) :=
+      ($modelAt edition).get ready))
+  let supported := mkIdentFrom mapping (mapping.getId.str "supportedEditions")
+  clauseCommands := clauseCommands.push (← `(
+    @[legal_auxiliary "Explicit enumeration of available printings, without a historical model array"]
+    def $supported := ($queryScope).ordinals.editions.filter (fun e => ($modelAt e).isSome)))
   let queryAt := mkIdentFrom mapping (mapping.getId.str "queryAt")
   clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: generated query at the exact printed edition"]
     def $queryAt := RetainedSource.declaredQueryAt? ``$modelAt $queryScope $source))
@@ -392,9 +435,11 @@ def appendDeclaredSentence (mapping authored family : Ident)
         fun occurrence => { occurrence with printedProjection := some $(quote name.getId) }))
   -- Match the selected reading at its own printed address, including moves.
   let targets ← `(($editions).filterMap $modelAt)
-  let targetAllowed ← `(fun target => ($editions).any fun e =>
-    (($source).readingAt e).any fun reading => reading.source == target)
-  clauseCommands ← appendNodeCitations mapping authored family targets (some targetAllowed)
+  let reader ← `(citationTargetsAt $lookup $modelAt)
+  -- The selected model is already checked at its printed address by its reader.
+  let targetAllowed ← `(fun target =>
+    (citationTargetsAt $lookup $modelAt target (.fixed target)).any fun m => m.reading.source == target)
+  clauseCommands ← appendNodeCitations mapping authored family targets reader (some targetAllowed)
     windows base words citedPhrases clauseCommands (sharedPreparedFor shared family windows)
   return (clauseCommands, fixed, view)
 

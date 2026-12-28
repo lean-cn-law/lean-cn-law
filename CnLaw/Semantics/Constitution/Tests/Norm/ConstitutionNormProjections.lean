@@ -113,7 +113,7 @@ private def verdicts4 (base : Snapshot) (articles : List CompiledArticle) :=
 -- The protected group is the target of discrimination and oppression.
 -- The place of settlement is a territorial topic. Neither names an actor.
 #guard
-  let ban := ethnicConductBansHistory.ruleAt ⟨.amended2018, by decide⟩
+  let ban := ethnicConductBans.modelAtKnown .amended2018
   match align source [article4.reviewProjection] ban.reading.source with
   | .aligned [r] =>
     r == ({ kind := .prohibition, who := "任何民族",
@@ -129,7 +129,7 @@ private def verdicts4 (base : Snapshot) (articles : List CompiledArticle) :=
   | _ => false
 
 #guard
-  let territory := regionalAutonomyHistory.ruleAt ⟨.amended2018, by decide⟩
+  let territory := regionalAutonomy.modelAtKnown .amended2018
   match align source [article4.reviewProjection] territory.reading.source with
   | .aligned [r] =>
     let m := territory.expected

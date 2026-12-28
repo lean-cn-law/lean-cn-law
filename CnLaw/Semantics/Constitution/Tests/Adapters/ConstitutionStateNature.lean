@@ -12,10 +12,10 @@ open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.TemporalValidity
 open CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLawNormVerify.ArticleAlignment
 
-def nature := stateNatureHistory.ruleAt ⟨.amended2018, by decide⟩
-def system := fundamentalSystemHistory.ruleAt ⟨.amended2018, by decide⟩
-def party := partyLeadershipHistory.ruleAt ⟨.amended2018, by decide⟩
-def ban := prohibitUndermineHistory.ruleAt ⟨.amended2018, by decide⟩
+def nature := stateNature.modelAtKnown .amended2018
+def system := fundamentalSystem.modelAtKnown .amended2018
+def party := partyLeadership.modelAtKnown .amended2018
+def ban := prohibitUndermine.modelAtKnown .amended2018
 
 private def natureRoles : Bool :=
   let m := nature.expected

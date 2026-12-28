@@ -16,9 +16,9 @@ open CnLawNormVerify.ArticleAlignment
 
 def projection := article8.reviewProjection
 def rural := ruralCooperatives.modelInEdition ⟨.amended2018, by decide⟩
-def rights := boundedRuralRightsHistory.ruleAt ⟨.amended2018, by decide⟩
-def urban := urbanCooperativesHistory.ruleAt ⟨.amended2018, by decide⟩
-def protection := protectAndSupportHistory.ruleAt ⟨.amended2018, by decide⟩
+def rights := boundedRuralRights.modelAtKnown .amended2018
+def urban := urbanCooperatives.modelAtKnown .amended2018
+def protection := protectAndSupport.modelAtKnown .amended2018
 
 private def key (s : String) : ObjectId := ⟨"cn.constitution.art8." ++ s⟩
 

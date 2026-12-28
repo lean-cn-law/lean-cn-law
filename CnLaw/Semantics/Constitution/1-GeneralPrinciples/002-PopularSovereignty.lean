@@ -268,9 +268,9 @@ private def rows := article2.reviewProjection.sentences
 #guard rows.all fun row => String.join row.tree.tokens == row.source.quotation
 
 -- Each sentence is the exact rule in the selected edition.
-#guard [(popularSovereigntyHistory.ruleAt ⟨.amended2018, by decide⟩).reading.source,
-    (powerOrgansHistory.ruleAt ⟨.amended2018, by decide⟩).reading.source,
-    (publicManagementHistory.ruleAt ⟨.amended2018, by decide⟩).reading.source] ==
+#guard [(popularSovereignty.modelAtKnown .amended2018).reading.source,
+    (powerOrgans.modelAtKnown .amended2018).reading.source,
+    (publicManagement.modelAtKnown .amended2018).reading.source] ==
   (rows.filter (·.source.provision.edition == "2018-03-11")).map (·.source)
 
 private def spansOf (row : SentenceProjection) (text : String) :=
@@ -579,7 +579,7 @@ private def readsBothManagementConditions (query : FactStatus → FactStatus →
   let event : ObjectId := ⟨"fixture.event"⟩
   let other : ObjectId := ⟨"fixture.other"⟩
   let method : ObjectId := ⟨"fixture.method"⟩
-  let reading := (publicManagementHistory.ruleAt ⟨.amended2018, by decide⟩).reading
+  let reading := (publicManagement.modelAtKnown .amended2018).reading
   let record (e way key : ObjectId) (answer : Bool) :
       CnLaw.Objects.RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText :=
     let id : ObjectId := ⟨"fixture.observation"⟩
@@ -661,9 +661,9 @@ private def snapshot : Snapshot :=
     items := CnLawNational.N.Constitution.S001.items }
 private def compiled : List CompiledArticle := normverify_compiled_articles
 private def effects : List CompiledModality := normverify_modalities
-private def principle := popularSovereigntyHistory.ruleAt ⟨.amended2018, by decide⟩
-private def organs := powerOrgansHistory.ruleAt ⟨.amended2018, by decide⟩
-private def management := publicManagementHistory.ruleAt ⟨.amended2018, by decide⟩
+private def principle := popularSovereignty.modelAtKnown .amended2018
+private def organs := powerOrgans.modelAtKnown .amended2018
+private def management := publicManagement.modelAtKnown .amended2018
 
 -- Preserve the extraction's field boundary without reinterpreting the state as
 -- the holder. The constitution attributes all power to the people.
@@ -782,9 +782,9 @@ example (ref : CnLaw.Objects.ObjectRef) :
     (organs.expected.exercise.via? ref).isSome = powerOrgans.identificationOf.2.2.2.contains ref :=
   organs.expected.exercise.sameScope ref
 
-#guard powerOrgansHistory.supported.length == 6
-#guard powerOrgansHistory.supported.all fun edition =>
-  (powerOrgansHistory.ruleAt? edition).any fun model =>
+#guard powerOrgans.supportedEditions.length == 6
+#guard powerOrgans.supportedEditions.all fun edition =>
+  (powerOrgans.modelAt edition).any fun model =>
     let route := model.expected.exercise
     let channels : List CnLaw.Objects.ObjectRef := [.object npcOrgId, .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩]
     route.channels == channels &&
@@ -795,7 +795,7 @@ example (ref : CnLaw.Objects.ObjectRef) :
     !route.includes (.object stateCouncilOrgId) &&
     (route.via? (.object stateCouncilOrgId)).isNone && (route.via? .unidentified).isNone
 
-#guard (powerOrgansHistory.ruleAt? .amended1980).isNone
+#guard (powerOrgans.modelAt .amended1980).isNone
 
 -- Resolve the actual channels of the source tree against synthetic dated evidence.
 open CnLaw.Objects CnLaw.Objects.RelationClaims in

@@ -490,7 +490,7 @@ open establishSocialSecurity in
 
 private def fitAt14 (day : Nat) (key ref : CnLaw.Objects.ObjectId) (conflict : Bool := false)
     (target := establishSocialSecurity.adequacy) :=
-  let reading := (establishSocialSecurityHistory.ruleAt ⟨.amended2018, by decide⟩).reading
+  let reading := (establishSocialSecurity.modelAtKnown .amended2018).reading
   let roles : List (CnLaw.Objects.ObjectId × CnLaw.Objects.ObjectId) :=
     [(⟨"role.subject"⟩, ref), (⟨"role.reference"⟩, establishSocialSecurity.system)]
   let id : CnLaw.Objects.ObjectId := ⟨"case.observation"⟩

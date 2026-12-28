@@ -723,7 +723,8 @@ mentioning a family, a supported input type or a fixed case is not dispatch. -/
 private def usesVersionedDispatch (env : Environment) (root : Name) : Bool := Id.run do
   let dispatch := #[``LegalModel.Versioned.expectedAt, ``LegalModel.Versioned.expectedAt?, ``LegalModel.Versioned.ruleAt,
     ``LegalModel.Versioned.ruleAt?, ``LegalModel.expectedAtSupportedEdition,
-    ``LegalModel.ruleAtSupportedEdition, ``LegalModel.expectedAtEdition?, ``LegalModel.ruleAtEdition?]
+    ``LegalModel.ruleAtSupportedEdition, ``LegalModel.expectedAtEdition?, ``LegalModel.ruleAtEdition?,
+    `CnLaw.Syntax.RetainedSource.declaredModelAt?, `CnLaw.Syntax.RetainedSource.declaredQueryAt?]
   let mut todo := #[root]
   let mut seen : Std.HashSet Name := {}
   let mut i := 0
@@ -1488,7 +1489,13 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
   for (decl, info) in AuditUnits.mk env.constants do
     let m := moduleOf env decl
     unless ordinary m do continue
-    unless (versionedComponentsTag.getParam? env decl).isSome do continue
+    let compact := (fixedRetainedReader? env decl).isSome
+    unless (versionedComponentsTag.getParam? env decl).isSome || compact do continue
+    if compact && selectedModules.contains m then
+      unless ← fixedRetainedCoverage? decl do
+        let message := s!"{decl}: incomplete or inconsistent checked fixed retained source and review"
+        strictErrors := strictErrors.push message
+        errors := errors.push message
     let ty ← Meta.whnf info.type
     unless ty.isAppOf ``OrderedSourceMapping &&
         (← Meta.whnf ty.getAppArgs.back!).isConstOf ``ReviewTypeBinding do continue
@@ -1853,6 +1860,11 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
             errors := errors.push message
       -- Check direct typed sources independently of old classification debt.
       let directType ← Meta.whnf c.type
+      if c.value?.any (·.isAppOf `CnLaw.Syntax.RetainedSource.fromFixedModel) then
+        unless (fixedRetainedReader? env n.getPrefix).isSome do
+          let message := s!"{n}: fixed retained source lacks its authenticated model and review reader"
+          strictErrors := strictErrors.push message
+          errors := errors.push message
       if directType.isAppOf ``CnLaw.Edition.Family && !(editionFamily || editionFamilyForwarder) then
         let message := s!"{n}: direct Edition.Family must be marked legal_edition_family"
         strictErrors := strictErrors.push message
@@ -1870,7 +1882,15 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
                   if ty.isAppOf ``LegalModel.Versioned &&
                       ty.getAppArgs[0]?.bind Expr.constName? == some identity then
                     bound := true
-            unless bound && usesVersionedDispatch env n do
+            let mut compact := false
+            for dep in deps.toList do
+              if let some (scope, _) := fixedRetainedReader? env dep.getPrefix then
+                if let some info := env.find? scope then
+                  let ty ← Meta.whnf info.type
+                  if ty.isAppOf `CnLaw.Edition.QueryScope &&
+                      ty.getAppArgs[0]?.bind Expr.constName? == some identity then
+                    compact := true
+            unless (bound || compact) && usesVersionedDispatch env n do
               let message := s!"{n}: cross-version legal model input {identity} requires a legal_versioned_model binding"
               strictErrors := strictErrors.push message
               errors := errors.push message

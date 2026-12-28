@@ -285,16 +285,15 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
     -- from the authored namespace, not by searching or guessing an instrument.
     let explicitFamily := retainedFamily.join
     let explicitWindows := windows.join
-    let (retainedFamily, windows, defaultSuffixes) ← match first, explicitFamily, explicitWindows with
+    let (retainedFamily, windows) ← match first, explicitFamily, explicitWindows with
       | some _, none, none =>
         let defaults := mkIdentFrom name (Name.mkSimple "articleEditionDefaults")
         let family := mkIdentFrom name (name.getId.str "editionFamily")
         commands := commands.push (← `(@[legal_auxiliary "AI: reference to the registered article edition family"]
           private def $family := CnLaw.Edition.ArticleDefaults.family $defaults))
         let windows ← `(CnLaw.Edition.ArticleDefaults.windows $defaults)
-        let suffixes ← `(CnLaw.Edition.ArticleDefaults.historySuffixes $defaults)
-        pure (some family, some windows, some suffixes)
-      | _, family, windows => pure (family, windows, none)
+        pure (some family, some windows)
+      | _, family, windows => pure (family, windows)
     let articleWindows := retainedFamily.bind fun family => windows.map (family, ·)
     let prepared := mkIdentFrom name (name.getId.str "preparedWindowLookup")
     let articlePrepared ← match articleWindows with
@@ -538,13 +537,6 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
         | _ => Macro.throwErrorAt authoredItem "expected a sentence with a source"
       let component ← `(CnLaw.LegalModel.ReviewTypeBinding)
       if reviewFamily.isNone then reviewFamily := some family
-      -- AI: Allocate a stable history name when this sentence's tree owns it.
-      let history := mkIdentFrom mapping (mapping.getId.appendAfter "History")
-      let suffixes ← match defaultSuffixes with
-        | some known => pure known
-        | none => `([])
-      let stem := quote history.getId.getString!
-      let names ← `(CnLaw.Edition.Family.historyAliases $family $editions $stem $suffixes)
       let (reading, withSource) ← if declaredAddress.isSome then do
         -- The retained source exposes the selected address rather than a
         -- synthetic history at the first edition's position.
@@ -707,14 +699,22 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
       let adapter := mkIdentFrom mapping (mapping.getId.str "adaptReview")
       clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: edition review projected from the syntax tree"]
         def $adapter := ClauseTree.adaptReview $authored))
-      clauseCommands := clauseCommands.push (← `(reviewed_clause $mapping : $component of $base at .retained
-        $editions in $family as $history aliases_by_edition $names with_review_adapter $adapter :=
-        ClauseTree.review $authored (fun binding _ => binding) $base))
-      clauseCommands ← appendNodeCitations mapping authored family (← `(($history).rules)) none windows base words citedPhrases clauseCommands
-        (sharedPreparedFor temporalQueries family windows)
-      let (boundCommands, view) ← appendRetainedBinding mapping authored history adapter clauseCommands
-      let queryAt := mkIdentFrom mapping (mapping.getId.str "queryAt")
+      clauseCommands := clauseCommands.push (← `(
+        @[legal_auxiliary "One checked source mapping; actual printings use its typed reader"]
+        def $mapping : LegalModel.OrderedSourceMapping $base $component :=
+          ClauseTree.review $authored (fun binding _ => binding) $base))
       let evidence ← match windows with | some known => pure known | none => `([])
+      let pointLookup ← match sharedPreparedFor temporalQueries family windows with
+        | some known => pure (⟨known.raw⟩ : TSyntax `term)
+        | none => `(CnLaw.Edition.Family.prepareWindowLookup $family inferInstance $evidence)
+      let (boundCommands, view) ← appendRetainedBinding mapping authored family adapter
+        editions base pointLookup clauseCommands
+      let modelAt := mkIdentFrom mapping (mapping.getId.str "modelAt")
+      let reader ← `(citationTargetsAt $pointLookup $modelAt)
+      let archive := mkIdentFrom mapping (mapping.getId.str "archive")
+      let boundCommands ← appendNodeCitations mapping authored family (← `($archive ())) reader
+        none windows base words citedPhrases boundCommands (sharedPreparedFor temporalQueries family windows)
+      let queryAt := mkIdentFrom mapping (mapping.getId.str "queryAt")
       let boundCommands ← appendTemporalQuery mapping family queryAt editions evidence boundCommands temporalQueries
       clauseCommands ← appendFixedNodeQueries mapping queryNodes boundCommands
       if !words.isEmpty || !termCommands.isEmpty || registersTermModels authoredTree.raw then

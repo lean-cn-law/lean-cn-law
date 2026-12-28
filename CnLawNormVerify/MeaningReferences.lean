@@ -42,6 +42,50 @@ private def lambdaResult : Expr → Expr
   | .lam _ _ body _ => lambdaResult body
   | body => body
 
+/-- A generated compact fixed reader is authenticated by the actual constructor
+and its exact owner, mapping and review adapter. A matching name alone is not
+a certificate. Return the actual typed scope reference and review reader. -/
+def fixedRetainedReader? (env : Environment) (owner : Name) : Option (Name × Name) := do
+  let reader := owner.str "modelAt"
+  let source := owner.str "retainedSource"
+  let tree := owner.str "syntax"
+  let scope := owner.str "queryScope"
+  let fixed := owner.str "retainedSyntax"
+  let adapter := owner.str "adaptReview"
+  let review := owner.str "reviewComponentsAt"
+  let module ← env.getModuleIdxFor? owner
+  guard ([reader, source, tree, scope, fixed, adapter, review].all
+    (fun name => env.getModuleIdxFor? name == some module))
+  let body ← (env.find? source).bind (·.value?)
+  let args := body.getAppArgs
+  guard (body.isAppOf `CnLaw.Syntax.RetainedSource.fromFixedModel && args.size >= 3 &&
+    args[args.size - 3]!.isConstOf scope && args.back!.isConstOf tree)
+  let base := args[args.size - 2]!
+  let model ← (env.find? owner).map ConstantInfo.type
+  guard (model.isAppOf `CnLaw.LegalModel.OrderedSourceMapping && model.getAppArgs[1]? == some base)
+  let mapping ← (env.find? owner).bind (·.value?)
+  guard (mapping.isAppOf `CnLaw.Syntax.ClauseTree.review &&
+    mapping.getAppArgs.any (·.isConstOf tree) && mapping.getAppArgs.contains base)
+  let dispatch ← (env.find? reader).bind (·.value?)
+  guard (dispatch.isAppOf `CnLaw.Syntax.RetainedSource.declaredModelAt? &&
+    dispatch.getAppArgs.back!.isConstOf source &&
+    dispatch.getAppArgs[dispatch.getAppArgs.size - 2]!.isConstOf scope)
+  let syntaxAt ← (env.find? fixed).bind (·.value?)
+  guard (syntaxAt.isAppOf `CnLaw.Syntax.RetainedNode.fixedFor &&
+    syntaxAt.getAppArgs.back!.isConstOf tree)
+  let adapt ← (env.find? adapter).bind (·.value?)
+  guard (adapt.isAppOf `CnLaw.Syntax.ClauseTree.adaptReview &&
+    adapt.getAppArgs.back!.isConstOf tree)
+  let reviews ← (env.find? review).bind (·.value?)
+  let fields := reviews.getAppArgs
+  guard (reviews.isAppOf `CnLaw.Syntax.RetainedSource.fixedReviewAt? &&
+    fields.size >= 5 && fields.back!.isConstOf adapter &&
+    fields[fields.size - 2]!.isConstOf owner &&
+    fields[fields.size - 3]! == base &&
+    fields[fields.size - 4]!.isConstOf source &&
+    fields[fields.size - 5]!.isConstOf scope)
+  return (scope, review)
+
 /-- A retained reader is the semantic dependency boundary. Recognize the
 actual kernel operation, never the spelling of the author's declaration.
 The checked option projection does not require reducing its selected tree. -/
@@ -51,6 +95,18 @@ private def retainedModelReader? (env : Environment) (value : Expr) : Option Nam
   let body ← declaration.value?
   let body := lambdaResult body
   if body.isAppOf `CnLaw.Syntax.ArticleSentence.checkedRetainedModelAt then return reader
+  if body.isAppOf `CnLaw.Syntax.RetainedSource.constantModelKnown then
+    let owner := reader.getPrefix
+    let some (scope, _) := fixedRetainedReader? env owner | none
+    let source := owner.str "retainedSource"
+    let sourceBody ← (env.find? source).bind (·.value?)
+    let base := sourceBody.getAppArgs[sourceBody.getAppArgs.size - 2]!
+    let args := body.getAppArgs
+    guard (args.size >= 6 && args[args.size - 6]!.isConstOf scope &&
+      args[args.size - 5]!.isConstOf source && args[args.size - 4]! == mkBVar 1 &&
+      base.constName?.isSome && namedExpectedModel? args[args.size - 3]! == base.constName? &&
+      args.back! == mkBVar 0)
+    return reader
   unless body.isAppOf ``Option.get do none
   let selected ← body.getAppArgs[1]?
   let optionReader ← selected.getAppFn.constName?
@@ -58,6 +114,14 @@ private def retainedModelReader? (env : Environment) (value : Expr) : Option Nam
   let optionBody ← optionDecl.value?
   if (lambdaResult optionBody).isAppOf `CnLaw.Syntax.RetainedSource.declaredModelAt? then
     some reader else none
+
+/-- Explicit audit only: authenticate the route, then check its complete scope. -/
+unsafe def fixedRetainedCoverage? (owner : Name) : MetaM Bool := do
+  let env ← getEnv
+  let some (scope, review) := fixedRetainedReader? env owner | return false
+  Meta.evalExpr Bool (mkConst ``Bool)
+    (← Meta.mkAppM `CnLaw.Syntax.RetainedSource.fixedAuditCoverage
+      #[mkConst scope, mkConst (owner.str "modelAt"), mkConst review])
 
 /-- 取实际 LegalModel 构造的 expected 字段；不抽取 Reading 的依赖。 -/
 private def expectedReferences (value : Expr) : MetaM (Array Name) := do
@@ -67,7 +131,12 @@ private def expectedReferences (value : Expr) : MetaM (Array Name) := do
     -- Only the actual versioned rule argument is a judgment dependency.
     return args[args.size - 3]!.getUsedConstants
   if value.constName?.isSome then return value.getUsedConstants
-  if let some reader := retainedModelReader? (← getEnv) value then return #[reader]
+  if let some reader := retainedModelReader? (← getEnv) value then
+    let env ← getEnv
+    if (fixedRetainedReader? env reader.getPrefix).isSome then
+      if let some source := (env.find? (reader.getPrefix.str "retainedSource")).bind (·.value?) then
+        return #[reader] ++ source.getAppArgs[source.getAppArgs.size - 2]!.getUsedConstants
+    return #[reader]
   let body ← Meta.whnf value
   if body.isAppOf ``LegalModel.mk then
     return ← judgmentReferences body.getAppArgs.back!

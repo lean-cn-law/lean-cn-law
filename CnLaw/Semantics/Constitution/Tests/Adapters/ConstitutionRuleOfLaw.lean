@@ -15,7 +15,7 @@ open CnLawNormVerify.ArticleAlignment
 
 -- Independently select the reviewed edition. The generated driver selects
 -- by the compiled article window and must produce this very model.
-def governance := (ruleOfLawStateHistory.ruleAt? .amended2018).get (by decide +kernel)
+def governance := (ruleOfLawState.modelAt .amended2018).get (by decide +kernel)
 def unity := (legalUnity.modelAt .amended2018).get (by decide +kernel)
 def supremacy := (constitutionalSupremacy.modelAt .amended2018).get (by decide +kernel)
 def compliance := (complianceDuty.modelAt .amended2018).get (by decide +kernel)

@@ -16,9 +16,9 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
 open CnLawNormVerify.ArticleAlignment
 
 def projection := article9.reviewProjection
-def ownership := resourceOwnershipHistory.ruleAt ⟨.amended2018, by decide⟩
-def duties := protectResourcesHistory.ruleAt ⟨.amended2018, by decide⟩
-def ban := prohibitEncroachmentHistory.ruleAt ⟨.amended2018, by decide⟩
+def ownership := resourceOwnership.modelAtKnown .amended2018
+def duties := protectResources.modelAtKnown .amended2018
+def ban := prohibitEncroachment.modelAtKnown .amended2018
 
 private def key (s : String) : ObjectId := ⟨"cn.constitution.art9." ++ s⟩
 

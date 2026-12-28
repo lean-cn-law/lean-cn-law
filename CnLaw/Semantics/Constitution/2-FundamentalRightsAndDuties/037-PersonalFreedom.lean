@@ -454,9 +454,10 @@ private def nativeEffect37 (frame : SourceNormativeFrame) : Option (NKind × Obj
 #guard personalFreedomInviolable.infringement ==
   (⟨"action.infringe.personal-freedom"⟩ : CnLaw.Objects.ObjectId)
 #guard personalFreedomInviolable.inviolability == NKind.right
-#guard personalFreedomInviolableHistory.rules.length == 6 &&
-  personalFreedomInviolableHistory.rules.all fun rule =>
-    nativeEffect37 rule.expected.entitlement.effect == some (NKind.right, ⟨"cn.constitution.art37.personalFreedom"⟩)
+#guard personalFreedomInviolable.supportedEditions.length == 6 &&
+  personalFreedomInviolable.supportedEditions.all fun edition =>
+    (personalFreedomInviolable.modelAt edition).any fun rule =>
+      nativeEffect37 rule.expected.entitlement.effect == some (NKind.right, ⟨"cn.constitution.art37.personalFreedom"⟩)
 #guard personalFreedomInviolable.personalFreedom ==
   (⟨"cn.constitution.art37.personalFreedom"⟩ : CnLaw.Objects.ObjectId)
 #guard nativeEffect37 firstSentence.entitlement.effect ==
@@ -848,8 +849,8 @@ private def event37 : ObjectId := ⟨"case.arrest"⟩
 
 -- The holder can invoke the safeguard before any arrest. Its content
 -- is the conditional prohibition, never an individual's power to arrest.
-private def right37 := (personalFreedomInviolableHistory.ruleAt ⟨.amended2018, by decide⟩).reading
-private def ban37 := (arrestProtectionHistory.ruleAt ⟨.amended2018, by decide⟩).reading
+private def right37 := (personalFreedomInviolable.modelAtKnown .amended2018).reading
+private def ban37 := (arrestProtection.modelAtKnown .amended2018).reading
 private abbrev Observation37 := CnLaw.Objects.RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText
 private def observed37 (key : ObjectId) (roles : List (ObjectId × ObjectId))
     (answer : Bool) (untilDay : Nat := 20210101) : Observation37 :=

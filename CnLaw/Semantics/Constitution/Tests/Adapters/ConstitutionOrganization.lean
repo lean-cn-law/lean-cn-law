@@ -181,9 +181,9 @@ def regressions {α β : Type} [DecidableEq β] (model : LegalModel α)
     (aspect : Aspect model β) (snapshot : NormSemanticsPilot.Snapshot) : List Bool :=
   agrees model.reading.source snapshot :: CnLawNormVerify.CheckedAspect.regressions model aspect snapshot
 
-private def first := democraticCentralismHistory.ruleAt ⟨.amended2018, by decide⟩
+private def first := democraticCentralism.modelAtKnown .amended2018
 private def second := representativeOrigin.modelInEdition ⟨.amended2018, by decide⟩
-private def fourth := centralLocalDivisionHistory.ruleAt ⟨.amended2018, by decide⟩
+private def fourth := centralLocalDivision.modelAtKnown .amended2018
 
 /-- Specialize the retained reader without rebuilding its source or its edges. -/
 @[legal_model] def accountability := stateOrganAccountability.modelInEdition ⟨.amended2018, by decide⟩
@@ -258,7 +258,8 @@ def division : Aspect fourth ObjectId where
   mapping :=
     { entries := [(String.join (centralLocalDivision.components.dropLast.map (·.text)),
         [id3 "centralUnifiedLeadership", id3 "localInitiative", id3 "localEnthusiasm"])]
-      termsPresent := by simp; decide }
+      termsPresent := by simp; decide
+      complete := List.Perm.refl _ }
   compare mapping :=
     { relation := .purpose,actor := "中央和地方的国家机构",prerequisites := []
       decode := fun text => do

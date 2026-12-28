@@ -34,18 +34,20 @@ private def promulgationAuthorityChain {Instant Instrument : Type}
     CnLaw.Authorization.Chain Instant String String ObjectId Instrument :=
   let law := domestic.modelInEdition ⟨.amended2018, by decide⟩
   let (holder, _, _, _, check) := law.expected
-  let legislature := LegislativePower.legislationHistory.ruleAt ⟨.amended2018, by decide⟩
+  let legislature := LegislativePower.legislation.modelAtKnown .amended2018
   let procedure := if issuer == npcOrgId then plenaryStages else committeeStages
   { origin := ⟨"CN", "人民",
-        (GeneralPrinciple.popularSovereigntyHistory.ruleAt ⟨.amended2018, by decide⟩).reading.source⟩
+        (GeneralPrinciple.popularSovereignty.modelAtKnown .amended2018).reading.source⟩
     power := ⟨law.reading, holder.id, fun instant instrument =>
       let listed := procedure.expected.contains (.pass, issuer) &&
         procedure.expected.contains (.sign, presidencyOrgId)
       FactStatus.all [sourceInForce procedure.reading.source instant, .ofBool listed,
         check holder domestic.promulgation none domestic.legalDocument
           ⟨"fixture.document"⟩ ⟨"fixture.decision"⟩ ⟨"fixture.event"⟩ (.object issuer)
-          (fun body _ _ _ _ _ _ _ => legislature.expected.authority.activeStatus
-            (sourceInForce legislature.reading.source instant, body))
+          (fun body _ _ _ _ _ _ _ =>
+            (sourceInForce legislature.reading.source instant).and
+              (if body == .unidentified then .undetermined
+                else FactStatus.ofBool (LegislativePower.legislation.actors.contains body)))
           (fun body _ _ _ _ _ _ _ => match body with
             | .object actor => decisionFor actor instant instrument
             | _ => .undetermined)]⟩
@@ -93,7 +95,7 @@ example : signAuthorizedAt applicable pass credential person ⟨"non-competent-f
 
 #guard
   let power := (domestic.modelInEdition ⟨.amended2018, by decide⟩).reading.source
-  let legislature := (LegislativePower.legislationHistory.ruleAt ⟨.amended2018, by decide⟩).reading.source
+  let legislature := (LegislativePower.legislation.modelAtKnown .amended2018).reading.source
   let query := fun excluded status issuer =>
     signAuthorizedAt (fun src _ => if src == excluded then status else .established)
       pass credential person issuer true 7

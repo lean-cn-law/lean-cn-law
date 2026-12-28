@@ -14,7 +14,8 @@ structure AnchoredClauseField (Model Value : Type) where
   private mk ::
   field : ClauseField Model Value
   origin : CnLaw.LawSource.SourceText
-  targets : List (LegalModel Model)
+  archivedTargets : Unit → List (LegalModel Model)
+  readTargets : CnLaw.LawSource.SourceText → FieldVersionPolicy → List (LegalModel Model)
   span : Option (Nat × Nat)
   quotation : String
   firstToken : Option Nat
@@ -35,10 +36,15 @@ def ClauseTree.fieldOccurrence? (tree : ClauseTree Component) (key : Lean.Name) 
   let (path, _, _) ← tree.locatedField? key
   return (path, ← tree.subtreeAt path)
 
+/-- Compatibility archive, realized only when explicitly requested. -/
+def AnchoredClauseField.targets (binding : AnchoredClauseField Model Value) :
+    List (LegalModel Model) := binding.archivedTargets ()
+
 /-- AI: Only the node that declares this field can supply its anchor. -/
-def ClauseTree.bindField (tree : ClauseTree Component) (anchor : Option Anchor)
+def ClauseTree.bindFieldWithReader (tree : ClauseTree Component) (anchor : Option Anchor)
     (field : ClauseField Model Value) (base : LegalModel Model)
-    (targets : List (LegalModel Model))
+    (archive : Unit → List (LegalModel Model))
+    (readTargets : CnLaw.LawSource.SourceText → FieldVersionPolicy → List (LegalModel Model))
     (identity : Terminology.TermId := ⟨field.name⟩)
     (windowFor : CnLaw.LawSource.Provision → Option CnLaw.TemporalValidity.RecordedWindow :=
       fun _ => none)
@@ -60,16 +66,44 @@ def ClauseTree.bindField (tree : ClauseTree Component) (anchor : Option Anchor)
       guard (actual.uniqueSlotSpan? a.slot == some (start, finish))
     | none => guard label.terminal?.isNone
     return (range, (start, finish))
-  ⟨field, base.reading.source, targets, location.map Prod.snd, String.join texts,
+  ⟨field, base.reading.source, archive, readTargets, location.map Prod.snd, String.join texts,
     location.map (·.1.1), (location.map (fun x => x.1.2 - x.1.1)).getD 0,
     ⟨identity, identity.declaration, fun _ => field.select base.expected⟩, admitsSource, windowFor⟩
+
+/-- Existing explicit-archive entrance remains source compatible. -/
+def ClauseTree.bindField (tree : ClauseTree Component) (anchor : Option Anchor)
+    (field : ClauseField Model Value) (base : LegalModel Model)
+    (targets : List (LegalModel Model))
+    (identity : Terminology.TermId := ⟨field.name⟩)
+    (windowFor : CnLaw.LawSource.Provision → Option CnLaw.TemporalValidity.RecordedWindow :=
+      fun _ => none)
+    (admitsSource : CnLaw.LawSource.SourceText → Bool := fun target =>
+      target.provision.article == base.reading.source.provision.article &&
+      target.provision.paragraph == base.reading.source.provision.paragraph) : AnchoredClauseField Model Value :=
+  tree.bindFieldWithReader anchor field base (fun _ => targets) (fun _ _ => targets)
+    identity windowFor admitsSource
+
+/-- Read one exact registered law/edition, not every historical model. The
+existing resolver subsequently verifies policy, exact full quotation and span. -/
+def citationTargetsAt [DecidableEq Edition] [Hashable Edition]
+    (lookup : CnLaw.Edition.PreparedWindowLookup Edition Time)
+    (modelAt : Edition → Option (LegalModel Model))
+    (citing : CnLaw.LawSource.SourceText) (policy : FieldVersionPolicy) :
+    List (LegalModel Model) :=
+  let selected := match policy with
+    | .sameEdition => citing
+    | .fixed target => target
+  (do
+    let .registered law := selected.provision.law | none
+    let edition ← lookup.editionForReference? ⟨law, selected.provision.edition⟩
+    modelAt edition).toList
 
 /-- AI: The citing author supplies no target geometry, field or history separately. -/
 def AnchoredClauseField.resolve? (binding : AnchoredClauseField Model Value)
     (citing : CnLaw.LawSource.SourceText) (policy : FieldVersionPolicy := .sameEdition) :
     Option (ClauseFieldUse Value) := do
   let some _ := binding.span | none
-  let result ← binding.field.resolve? citing policy binding.targets
+  let result ← binding.field.resolve? citing policy (binding.readTargets citing policy)
   let origin := binding.origin.provision
   let target := result.target.provision
   if binding.quotation == binding.origin.quotation &&
@@ -262,6 +296,45 @@ structure RetainedSentenceBinding (Value : Type) where
   model : LegalModel Value
   sameModel : HEq view.model model
 
+/-- A checked view of an already selected model. Both compact and old
+materialized histories use exactly the same adapted mapping and prepared layout. -/
+def ArticleSentence.atSelectedModel? {Value : Type} {Component : Type u}
+    (key : Lean.Name) {base : LegalModel Value} (sourced : LegalModel Value)
+    (mapping : OrderedSourceMapping base Component) (layout : Layout)
+    (adapt : List (SourceComponent Component) → CnLaw.LawSource.SourceText → List (SourceComponent Component))
+    (interpretations : Component → List ArticleSubreading := fun _ => [])
+    (fieldUses : CnLaw.LawSource.SourceText → List ArticleFieldUse := fun _ => [])
+    (nodeReadings : CnLaw.LawSource.SourceText → List (Nat × ArticleSubreading) := fun _ => [])
+    (prepared : Option (PreparedReviewLayout layout (mapping.components.map SourceComponent.text)) := none)
+    (generatedReview : Bool := false) : Option (RetainedSentenceBinding Value) :=
+  let model := if generatedReview then
+    { sourced with reading := generatedReadingFields sourced.reading }
+    else sourced
+  let components := adapt mapping.components model.reading.source
+  let tokens := components.map SourceComponent.text
+  let tree? := match prepared with
+    | some checked =>
+      if tokens == mapping.components.map SourceComponent.text then checked.tree
+      else layout.tree? tokens
+    | none => layout.tree? tokens
+  match tree? with
+  | none => none
+  | some tree =>
+    match ReadingTree.bind? tree model.reading with
+    | none => none
+    | some bound =>
+      let selected := nodeReadings model.reading.source ++
+        (components.zipIdx.flatMap fun (component, i) =>
+          (interpretations component.value).map fun sub => (i, sub))
+      let selected := if generatedReview then selected.map fun (i, sub) =>
+        (i, { sub with model := { sub.model with reading := generatedReadingFields sub.model.reading } })
+        else selected
+      let projections := (layout.indexedProjections 0).2
+      let generated := fun Instant => projections.filterMap fun (i, node) =>
+        (node.generate bound Instant).map (fun value => (i, value))
+      some ⟨⟨key, Value, model, tokens, selected, bound, generated,
+        fieldUses model.reading.source⟩, model, HEq.rfl⟩
+
 /-- AI: Select using the same Versioned model and the same adapter as the generated frontend bindings. -/
 def ArticleSentence.atEdition? {Edition Value : Type} {Component : Type u} [DecidableEq Edition]
     (key : Lean.Name) {base : LegalModel Value} (versions : Versioned Edition Value)
@@ -273,36 +346,9 @@ def ArticleSentence.atEdition? {Edition Value : Type} {Component : Type u} [Deci
     (nodeReadings : CnLaw.LawSource.SourceText → List (Nat × ArticleSubreading) := fun _ => [])
     (prepared : Option (PreparedReviewLayout layout (mapping.components.map SourceComponent.text)) := none)
     (generatedReview : Bool := false) : Option (RetainedSentenceBinding Value) :=
-  match versions.ruleAt? edition with
-  | none => none
-  | some sourced =>
-    let model := if generatedReview then
-      { sourced with reading := generatedReadingFields sourced.reading }
-      else sourced
-    let components := adapt mapping.components model.reading.source
-    let tokens := components.map SourceComponent.text
-    let tree? := match prepared with
-      | some checked =>
-        if tokens == mapping.components.map SourceComponent.text then checked.tree
-        else layout.tree? tokens
-      | none => layout.tree? tokens
-    match tree? with
-    | none => none
-    | some tree =>
-      match ReadingTree.bind? tree model.reading with
-      | none => none
-      | some bound =>
-        let selected := nodeReadings model.reading.source ++
-          (components.zipIdx.flatMap fun (component, i) =>
-            (interpretations component.value).map fun sub => (i, sub))
-        let selected := if generatedReview then selected.map fun (i, sub) =>
-          (i, { sub with model := { sub.model with reading := generatedReadingFields sub.model.reading } })
-          else selected
-        let projections := (layout.indexedProjections 0).2
-        let generated := fun Instant => projections.filterMap fun (i, node) =>
-          (node.generate bound Instant).map (fun value => (i, value))
-        some ⟨⟨key, Value, model, tokens, selected, bound, generated,
-          fieldUses model.reading.source⟩, model, HEq.rfl⟩
+  (versions.ruleAt? edition).bind fun sourced =>
+    atSelectedModel? key sourced mapping layout adapt interpretations fieldUses nodeReadings
+      prepared generatedReview
 
 /-- AI: Verify the independently sourced edition and quotation before evaluating
 the typed model on the selected tree. The same tree supplies review and references. -/
@@ -503,6 +549,53 @@ def RetainedSource.declaredModelAt? {Edition Value : Type} {Component : Type u}
     [DecidableEq Edition] [Hashable Edition] (scope : CnLaw.Edition.QueryScope Edition Time)
     (source : RetainedSource Edition Component Value) (edition : Edition) : Option (LegalModel Value) :=
   (source.declaredSelection? scope edition).map Prod.snd
+
+/-- A constant evaluator can expose its checked judgment without reducing its
+source selection. The actual selected model is still the evidence boundary. -/
+theorem RetainedSource.declaredModelAt_expected_of_constant
+    {Edition Value : Type} {Component : Type u} [DecidableEq Edition] [Hashable Edition]
+    (scope : CnLaw.Edition.QueryScope Edition Time)
+    (source : RetainedSource Edition Component Value) (edition : Edition)
+    (value : Value) (constant : ∀ tree, source.evaluate edition tree = some value)
+    (ready : (declaredModelAt? scope source edition).isSome = true) :
+    ((declaredModelAt? scope source edition).get ready).expected = value := by
+  have selectedEq (selected : Option (LegalModel Value)) (ok : selected.isSome = true) :
+      selected = some (selected.get ok) := by
+    cases selected with
+    | none => simp at ok
+    | some model => rfl
+  have actual := selectedEq (declaredModelAt? scope source edition) ready
+  cases found : source.nativeReadingAt? scope edition with
+  | none =>
+    simp [declaredModelAt?, declaredSelection?, found] at ready
+  | some pair =>
+    obtain ⟨tree, reading⟩ := pair
+    have selected : declaredModelAt? scope source edition = some ⟨reading, value⟩ := by
+      simp [declaredModelAt?, declaredSelection?, found, constant]
+    exact congrArg LegalModel.expected (Option.some.inj (actual.symm.trans selected))
+
+/-- Expose the value definitionally for a proved constant evaluator; the
+reading, existence evidence and selected edition remain those of the same
+reader. This does not return a value for an absent or unresolved selection. -/
+def RetainedSource.constantModelKnown
+    {Edition Value : Type} {Component : Type u} [DecidableEq Edition] [Hashable Edition]
+    (scope : CnLaw.Edition.QueryScope Edition Time)
+    (source : RetainedSource Edition Component Value) (edition : Edition)
+    (value : Value) (_constant : ∀ tree, source.evaluate edition tree = some value)
+    (ready : (declaredModelAt? scope source edition).isSome = true) : LegalModel Value :=
+  ⟨((declaredModelAt? scope source edition).get ready).reading, value⟩
+
+theorem RetainedSource.constantModelKnown_eq_selected
+    {Edition Value : Type} {Component : Type u} [DecidableEq Edition] [Hashable Edition]
+    (scope : CnLaw.Edition.QueryScope Edition Time)
+    (source : RetainedSource Edition Component Value) (edition : Edition)
+    (value : Value) (constant : ∀ tree, source.evaluate edition tree = some value)
+    (ready : (declaredModelAt? scope source edition).isSome = true) :
+    constantModelKnown scope source edition value constant ready =
+      (declaredModelAt? scope source edition).get ready := by
+  have h := declaredModelAt_expected_of_constant scope source edition value constant ready
+  unfold constantModelKnown
+  rw [← h]
 
 /-- Both model access and generated queries consume one edition selection,
 including its actual typed tree and printed source. -/

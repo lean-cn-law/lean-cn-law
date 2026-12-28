@@ -327,10 +327,14 @@ private unsafe def declaredSelections (owner editions : Name) (i : ModuleIdx)
   let some value := (env.find? reader).bind (·.value?)
     | throwError "Missing declared edition reader for {owner}"
   let args := value.getAppArgs
+  let compact := (fixedRetainedReader? env owner).isSome
   unless [reader, source, treeName, editions].all (fun name => env.getModuleIdxFor? name == some i) &&
       value.isAppOf ``CnLaw.Syntax.RetainedSource.declaredModelAt? && !args.isEmpty &&
-      args.back!.isConstOf source && ownsRetainedSyntax env source treeName do
+      args.back!.isConstOf source && (ownsRetainedSyntax env source treeName || compact) do
     throwError "Unexpected declared edition reader for {owner}"
+  if compact then
+    unless ← fixedRetainedCoverage? owner do
+      throwError "Missing or inconsistent fixed retained coverage for {owner}"
   checkedOptionalSources owner reader editions sentences
 
 private unsafe def retainedSelections (owner : Name) (i : ModuleIdx)
@@ -362,6 +366,13 @@ private def reviewComponentsAt {α : Type} (syntaxAt : CnLaw.Syntax.RetainedNode
     return tree.components
   else
     none
+
+private def fixedPrintedReviewAt {Edition : Type} {Component : Type u}
+    (reader : Edition → Option (List (SourceComponent Component)))
+    (editions : List Edition) (index : Nat) : Option (List (SourceComponent Component)) :=
+  match editions[index]? with
+  | some edition => reader edition
+  | none => none
 
 private def selectedReviewComponents {Edition Value : Type} {editions : List Edition}
     (_reader : CnLaw.Edition.Selection editions → LegalModel Value)
@@ -409,7 +420,13 @@ private unsafe def realizedMappings (i : ModuleIdx)
               ("selectionWindow", toJson editions.toString), ("selectionIndex", toJson index),
               ("selectionEditions", toJson (sources.map fun s => s.map (·.provision.edition)))]
             recordRetained env.header.moduleNames[i]!.toString reader src
-            let components ← Meta.mkAppM ``CnLaw.Syntax.ClauseTree.components #[mkConst authored]
+            let components ← if let some (_, review) := fixedRetainedReader? env owner then do
+              let selected ← Meta.whnf (← Meta.mkAppM ``fixedPrintedReviewAt
+                #[mkConst review, mkConst editions, mkNatLit index])
+              unless selected.isAppOf ``Option.some do
+                throwError "Missing typed components for fixed retained source {owner}"
+              pure selected.getAppArgs.back!
+              else Meta.mkAppM ``CnLaw.Syntax.ClauseTree.components #[mkConst authored]
             pure (piecesJson (← withStructuralCoverage tree (← reviewPieces authored components)))
           else
             let matching := article.sentences.filter

@@ -1,6 +1,7 @@
 import CnLaw.Kernel.Temporal.Edition.Index.Proofs
 import CnLaw.Kernel.Temporal.Edition.Prepared.Rows
 import CnLaw.Kernel.Syntax.Source.Article
+import CnLaw.Kernel.Syntax.Source.FixedRetained
 
 open CnLaw CnLaw.Edition CnLaw.Syntax CnLaw.LegalModel
 
@@ -295,3 +296,101 @@ private def nativePointScale : IO Unit := do
     IO.println s!"native_point editions={count}, boundaries={boundaries}, setup_ms={built-started}, minimal_ms={smallEnd-smallStart}, rich_two_ms={richEnd-smallEnd}, hit_calls={← calls.get}, unresolved_calls=0"
   else throw (IO.userError "invalid fixture scope")
 #eval nativePointScale
+
+/-- Actual compact fixed source and the same temporal lookup as generated
+author code. Count calls into the actual typed model reader, not just a
+selection callback which returns a dummy edition number. -/
+private def compactFixedScale (count : Nat) : IO Unit := do
+  let some family := syntheticFamily? count | throw (IO.userError "family")
+  let editions := List.range count
+  let windows := syntheticWindows count
+  let original ← match family.reference? 0 with
+    | some reference => pure reference
+    | none => throw (IO.userError "base reference")
+  let base : LegalModel Nat := ⟨{
+    source := LawSource.SourceText.inEdition original 1 "1" "甲处理乙",
+    conclusion := "fixture", scopeNote := "fixture only", methods := [.literal],
+    assumptions := ["preserved assumption"] }, 7⟩
+  let tree : ClauseTree ReviewTypeBinding := ClauseTree.phrase .sentence "fixture"
+    [ClauseTree.writtenToken .NOUN "甲", ClauseTree.writtenToken .VERB "处理",
+      ClauseTree.writtenToken .NOUN "乙"]
+  let started ← IO.monoMsNow
+  let lookup := family.prepareWindowLookup TemporalValidity.BoundaryClock.days windows
+  let scope := QueryScope.from lookup editions
+  let index := lookup.windowIndex editions
+  let source := RetainedSource.fromFixedModel scope base tree
+  let reader := RetainedSource.declaredModelAt? scope source
+  let boundaries := index.boundaries.size
+  let built ← IO.monoMsNow
+  let calls ← IO.mkRef (0 : Nat)
+  let read := fun e => do
+    calls.modify (· + 1)
+    pure (reader e)
+  let middle := count / 2
+  let day := 1000 + 2 * middle
+  let before ← index.queryAtM read (day - 1)
+  let after ← index.queryAtM read day
+  let firstRead ← IO.monoMsNow
+  unless before.any (fun m => m.provision.edition == s!"amendment-{middle-1}") &&
+      after.any (fun m => m.provision.edition == s!"amendment-{middle}" &&
+        m.expected == 7 && m.quotation == "甲处理乙" &&
+        m.reading.assumptions == ["preserved assumption"]) && (← calls.get) == 2 do
+    throw (IO.userError "compact fixed model lost its exact printing or typed evidence")
+  for _ in [:100] do
+    unless (← index.queryAtM read day).any (·.expected == 7) do
+      throw (IO.userError "warm fixed point query missing")
+  let warmed ← IO.monoMsNow
+  let conflict := family.windowIndex (windows.map fun row =>
+    {row with window := {row.window with ending := some (row.window.begins + 2*count,.superseded)}}) editions
+  let incomplete := family.windowIndex (windows.drop 1) editions
+  let outside ← index.queryAtM read 999
+  let overlap ← conflict.queryAtM read day
+  let missing ← incomplete.queryAtM read 1000
+  unless outside.isNone && overlap.isNone && missing.isNone &&
+      index.selectionAt 999 == .outsideRecordedPeriods &&
+      conflict.selectionAt day == .conflictingVersions &&
+      incomplete.selectionAt 1000 == .incompleteEvidence && (← calls.get) == 102 do
+    throw (IO.userError "unresolved fixed route invoked a model reader")
+  -- Archival work is measured only after normal point queries. Count model
+  -- realizations explicitly; no historical tree array is necessary.
+  let archiveStart ← IO.monoMsNow
+  let mut archiveCount := 0
+  for edition in editions do
+    if (← read edition).isSome then archiveCount := archiveCount + 1
+  let archiveEnd ← IO.monoMsNow
+  unless archiveCount == count && (← calls.get) == 102 + count do
+    throw (IO.userError "explicit compact archive does not cover exact domain")
+  IO.println s!"fixed_models editions={count} boundaries={boundaries} fixed_trees=1 setup_ms={built-started} cold_two_reads_ms={firstRead-built} warm100_ms={warmed-firstRead} point_realizations=102 unresolved_realizations=0 explicit_archive_realizations={archiveCount} archive_ms={archiveEnd-archiveStart}"
+
+#eval compactFixedScale 32
+#eval compactFixedScale 1024
+#eval compactFixedScale 8192
+
+/-- Date-only evidence on a day containing an intraday amendment must not
+select either reading. Exact clock observations may select both sides. -/
+private def compactPreciseBoundary : IO Unit := do
+  let some family := syntheticFamily? 2 | throw (IO.userError "family")
+  let clock := TemporalValidity.BoundaryClock.legal "synthetic-clock"
+  let cut : TemporalValidity.LegalBoundary "synthetic-clock" := .timed 1002 32400 .hour
+  let windows : List (WindowEvidence Nat (TemporalValidity.LegalBoundary "synthetic-clock")) :=
+    [⟨0, ⟨.corpus "window-index-fixture@0", .date 1000, some (cut,.superseded)⟩, "fixture"⟩,
+      ⟨1, ⟨.corpus "window-index-fixture@1", cut, some (.date 1004,.superseded)⟩, "fixture"⟩]
+  let original ← match family.reference? 0 with
+    | some reference => pure reference
+    | none => throw (IO.userError "base reference")
+  let base : LegalModel Nat := ⟨{
+    source := LawSource.SourceText.inEdition original 1 "1" "甲",
+    conclusion := "fixture", scopeNote := "fixture only", methods := [.literal] }, 7⟩
+  let tree : ClauseTree ReviewTypeBinding := ClauseTree.writtenToken .NOUN "甲"
+  let lookup := family.prepareWindowLookup clock windows
+  let scope := QueryScope.from lookup [0,1]
+  let index := lookup.windowIndex [0,1]
+  let reader := RetainedSource.declaredModelAt? scope (RetainedSource.fromFixedModel scope base tree)
+  unless (index.queryAtObservation? reader (.date 1002)).isNone &&
+      index.selectionAtObservation (.date 1002) == .incompleteEvidence &&
+      (index.queryAtObservation? reader (.timed 1002 28800 .hour)).any
+        (·.provision.edition == "amendment-0") &&
+      (index.queryAtObservation? reader cut).any (·.provision.edition == "amendment-1") do
+    throw (IO.userError "ambiguous date or exact time selected the wrong fixed printing")
+  IO.println "fixed precise boundary: date-only unresolved, both exact clock observations selected"
+#eval compactPreciseBoundary

@@ -115,4 +115,21 @@ private theorem PreparedWindowLookup.windowForReferenceIndexed_eq [DecidableEq �
   funext α Time dec hash lookup ref
   exact (lookup.windowForReferenceIndexed_eq ref).symm
 
+/-- Exact reverse identity lookup; no operative-date inference. -/
+def PreparedWindowLookup.editionForReference? [DecidableEq α] [Hashable α]
+    (lookup : PreparedWindowLookup α Time) (ref : Reference) : Option α := do
+  let [entry] := lookup.family.registered.filter (fun r => r.2.reference == ref) | none
+  return entry.1
+
+private def PreparedWindowLookup.editionForReferenceIndexed? [DecidableEq α] [Hashable α]
+    (lookup : PreparedWindowLookup α Time) (ref : Reference) : Option α := do
+  let [entry] := lookup.references.get.getD ref [] | none
+  return entry.1
+
+@[csimp] theorem PreparedWindowLookup.editionForReference_compiled :
+    @PreparedWindowLookup.editionForReference? = @PreparedWindowLookup.editionForReferenceIndexed? := by
+  funext α Time dec hash lookup ref
+  unfold PreparedWindowLookup.editionForReference? PreparedWindowLookup.editionForReferenceIndexed?
+  rw [lookup.referencesValid]
+
 end CnLaw.Edition
