@@ -1,5 +1,5 @@
-import CnLaw.Kernel.Metadata.Declarations
-import CnLaw.Kernel.Entity.Organization
+import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.Organization
 
 /-!
 # 《中华人民共和国刑法》第六十七条第一款、第六十八条：自首与立功的成立边界

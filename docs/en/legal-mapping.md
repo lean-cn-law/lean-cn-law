@@ -18547,6 +18547,32 @@ decision exists elsewhere.
 
 ---
 
+## Food and drug purchasing agents: buyer claims and recourse after compensation
+
+Module `CnLaw.Semantics.CivilCommercial.ConsumerProtection.FoodDrugAgency`, namespace `CnLaw.Semantics.FoodDrugAgency`.
+
+The [Supreme People's Court interpretation on punitive compensation for food and drugs](https://www.court.gov.cn/fabu/xiangqing/440841.html), Fa Shi [2024] No. 9, was published on 21 August 2024 and took effect on 22 August 2024. Article 19 applies it to civil cases not finally adjudicated when it took effect, but excludes cases finally adjudicated before then and subsequently retried on application or under adjudication supervision. Later amendments or repeal require checking for the case at hand. The repository uses the pending key `spc-fashi-2024-9`, not a registered national-law identifier; this model does not claim complete statutory article coverage.
+
+Article 3(1) supports a buyer's statutory punitive compensation claim against an agent who knowingly buys unsafe food or counterfeit or substandard drugs, except where the agent does not purchase as a business. Article 3(2), first sentence, denies recourse against the producer after a professional agent knowingly makes such a purchase and bears punitive compensation to the buyer. The second sentence supports recourse according to law after an unknowing agent bears compensation to the buyer; it does not require a professional agent or punitive compensation.
+
+| Proof | Scope |
+| --- | --- |
+| `classified_review_iff`, `mismatched_basis`, `pending_matching` | The classified entry point constrains all three outputs and demonstrates mismatched and unresolved bases. |
+| `review_iff` | Every input produces three components governed by their respective conjunctions. |
+| `buyer_iff`, `denial_iff`, `recourse_iff` | Necessary and sufficient conditions for each established route; recourse is against the producer. |
+| `professional_boundary`, `unpaid_boundary` | Profession and payment affect the respective routes; the exception does not extinguish other liability. |
+| `unknowing_without_profession`, `different_payments` | Unknowing recourse after ordinary compensation requires neither professional status nor punitive compensation. |
+| `pending_knowledge`, `pending_profession` | An unresolved fact is not a finding of ignorance or non-professional status. |
+| `source_positions` | Main source is article 3(1); supporting source is article 3(2), with matching identity and edition. |
+
+Inputs represent case-specific findings: product status, entrustment, knowledge, profession, requests and compensation must be independently verified. Ignorance must be established. A negative result excludes only the corresponding route, and an unresolved result records review progress. Article 19's temporal applicability, transaction identity, target of the claim and remaining legal conditions are external. The two kinds of compensation are separate inputs whose actual relationship needs review; the model does not decide the lawful scope or amount of recourse. The interpretation's rules and these modeling assumptions require separate review.
+
+The `classifiedAgency.expected` entry point takes separate findings for unsafe food, counterfeit or substandard drugs, and claims under article 148(2) of the Food Safety Law and article 144(3) of the Drug Administration Law. The buyer route requires a matching product and legal basis; the recourse routes do not depend on the basis invoked by the buyer. This entry point replaces the product and buyer-claim fields in the base input with the classified findings. Evidence must support any simultaneous classifications; exclusivity is not assumed. Callers of the basic `agency.expected` entry point must supply an already matched finding. Other legal requirements, the relationship between the compensation findings, and transaction identity remain subject to external review.
+
+Statutory references: [Food Safety Law, article 148(2), 2021 amendment](https://www.samr.gov.cn/spxts/gzdt/art/2023/art_a54cbedacfd44ff5bd2b40504ea98649.html); [Drug Administration Law, article 144(3), 2019 revision](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_b73ec9dabb2d468281d6c994b4bcdaf8.html). Other statutory requirements remain subject to review.
+
+---
+
 ## Which price counts when the same food is bought twice?
 
 Module CnLaw.Semantics.CivilCommercial.ConsumerProtection.FoodPurchaseBasis, namespace CnLaw.Semantics.FoodPurchaseBasis
@@ -42956,6 +42982,50 @@ Law `cn_05_047` · Module and namespace `CnLaw.Semantics.Economic.AssetAppraisal
 Identity, actual participation, materiality and unlawful interference require external evidence. A failed or unresolved identity check leaves the assessment open. A negative result concerns only the cited condition. It establishes neither immunity nor the effect of a contract or report.
 
 Existing models cover institutional staffing (15), assignment (24), methods and internal review (26), signatures and seals (27–28) and retention (29). This topic examines individual conduct and the parties’ rights separately.
+
+---
+
+## Misuse of an appraisal report — when must the institution pay compensation and when may it seek recourse?
+
+Module `CnLaw.Semantics.Economic.AssetAppraisalAndAudit.ReportLossRecourse`, namespace `CnLaw.Semantics.Economic.AssetAppraisalAndAudit.ReportLossRecourse`.
+
+[Asset Appraisal Law of the People’s Republic of China](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_4a57124de6414b9eb2db48bfcdaef0c3.html) · `cn_05_047` · adopted 2016-07-02, effective 2016-12-01 under Article 55. Only this edition is modeled.
+
+In `disputed_scope`, a report was used outside its stated scope. An appraisal professional breached this Law and thereby caused a loss to another relevant party. The professional was grossly negligent, and the professional’s appraisal institution has already paid compensation. Only the scope of the Article 32 defense is in dispute. If it covers this loss, the institution has neither liability under Article 50 nor a right of recourse under that article. If it clearly excludes this loss, both are established. If its scope remains uncertain, both remain unresolved.
+
+Article 32(1) requires the principal or report user to comply with the law and stay within the scope stated in the report. Article 32(2) protects both the appraisal institution and the appraisal professional. The earlier applicability test remains unresolved when user status is unconfirmed. This model separately assesses the defense: identity, violation of either use rule, and coverage of the particular loss must all hold. If both use rules are satisfied, the defense is ruled out even when identity is unresolved. A negative identity only rules out this defense and does not decide other liability. The first sentence of Article 50 identifies the injured parties and addresses civil compensation (labeled `.penalty` in the extraction). The second specifies the grounds for recourse. The model follows the earlier interpretation of assessing the defense first for each loss. Causation, the reach of the defense where causes overlap, payment, damages and actual exercise of recourse require separate review. The model does not address other grounds for payment or administrative or criminal liability.
+
+Each example assumes that an appraisal professional violated this Law and thereby caused a loss to the principal or another relevant party, that the institution paid compensation, and that the professional acted intentionally or with gross negligence. If both use requirements were met, the model establishes both compensation and recourse even when the person’s status as principal or report user is unresolved. If a use violation is confirmed and the defense covers this loss, unresolved user status leaves both outcomes unresolved. If a use violation is confirmed and coverage of this loss is unresolved, both outcomes remain unresolved when user status is established or unresolved. Even with a confirmed use violation, the model rules out this defense and establishes both outcomes if user status is negated or the loss is clearly outside its scope.
+
+| Article and proof | Boundary | Theorem |
+| --- | --- | --- |
+| [Source text](../../CnLaw/Semantics/Economic/AssetAppraisalAndAudit/ReportLossRecourse.lean#L326) | Fixes the actual quotations bound to the models for Article 32 and both sentences of Article 50. | `CnLaw.Semantics.Economic.AssetAppraisalAndAudit.ReportLossRecourse.source_quotations` |
+| [Statutory categories](../../CnLaw/Semantics/Economic/AssetAppraisalAndAudit/ReportLossRecourse.lean#L334) | Fixes membership for every use limit, protected actor, injured party and recourse fault. | `CnLaw.Semantics.Economic.AssetAppraisalAndAudit.ReportLossRecourse.source_membership` |
+| [Source positions](../../CnLaw/Semantics/Economic/AssetAppraisalAndAudit/ReportLossRecourse.lean#L140) | Law, edition, article and paragraph are fixed independently of the outputs. | `CnLaw.Semantics.Economic.AssetAppraisalAndAudit.ReportLossRecourse.source_positions` |
+| [Art. 32](../../CnLaw/Semantics/Economic/AssetAppraisalAndAudit/ReportLossRecourse.lean#L149) | The statutory list must contain both actor types accepted by the model. | `CnLaw.Semantics.Economic.AssetAppraisalAndAudit.ReportLossRecourse.protected_actor_exhaustive` |
+| [Art. 32](../../CnLaw/Semantics/Economic/AssetAppraisalAndAudit/ReportLossRecourse.lean#L154) | For every three-state input, both actors use the same explicit use and scope test. | `CnLaw.Semantics.Economic.AssetAppraisalAndAudit.ReportLossRecourse.defense_full` |
+| [Art. 32 and 50](../../CnLaw/Semantics/Economic/AssetAppraisalAndAudit/ReportLossRecourse.lean#L161) | For every claim, the two outputs follow the explicit loss, defense, payment and fault paths. | `CnLaw.Semantics.Economic.AssetAppraisalAndAudit.ReportLossRecourse.resolve_full` |
+| [Art. 32, 1–2](../../CnLaw/Semantics/Economic/AssetAppraisalAndAudit/ReportLossRecourse.lean#L172) | When user identity is established, both actors retain the existing use test; the reach of the defense is checked separately. | `CnLaw.Semantics.Economic.AssetAppraisalAndAudit.ReportLossRecourse.defense_scope` |
+| [Art. 32, 1–2](../../CnLaw/Semantics/Economic/AssetAppraisalAndAudit/ReportLossRecourse.lean#L181) | For a confirmed principal or report user, either violation suffices if the defense covers the loss. | `CnLaw.Semantics.Economic.AssetAppraisalAndAudit.ReportLossRecourse.defense_iff` |
+| [Art. 50, sentences 1–2](../../CnLaw/Semantics/Economic/AssetAppraisalAndAudit/ReportLossRecourse.lean#L216) | Once the defense is excluded, both outputs agree with the original model even on unresolved facts. | `CnLaw.Semantics.Economic.AssetAppraisalAndAudit.ReportLossRecourse.recover_original` |
+| [Art. 50, sentence 1](../../CnLaw/Semantics/Economic/AssetAppraisalAndAudit/ReportLossRecourse.lean#L225) | In the model, an appraisal institution owes compensation if and only if an appraisal professional at that institution breaches this Law, the breach causes a loss to the principal or another relevant party, and the institution’s Article 32 defense has been ruled out for that loss. | `CnLaw.Semantics.Economic.AssetAppraisalAndAudit.ReportLossRecourse.compensation_iff` |
+| [Art. 50, sentence 2](../../CnLaw/Semantics/Economic/AssetAppraisalAndAudit/ReportLossRecourse.lean#L234) | Once the institution has discharged its liability under Article 50, it may seek recourse against the professional if the professional acted intentionally or with gross negligence. | `CnLaw.Semantics.Economic.AssetAppraisalAndAudit.ReportLossRecourse.recourse_iff` |
+| [Art. 50, sentences 1–2](../../CnLaw/Semantics/Economic/AssetAppraisalAndAudit/ReportLossRecourse.lean#L242) | The model rules out recourse exactly when the professional’s breach is disproved, causation is ruled out for both categories of injured party, the institution is exempt, it has not paid compensation, or both intent and gross negligence are ruled out. | `CnLaw.Semantics.Economic.AssetAppraisalAndAudit.ReportLossRecourse.recourse_barred_iff` |
+| [Art. 50, sentences 1–2](../../CnLaw/Semantics/Economic/AssetAppraisalAndAudit/ReportLossRecourse.lean#L276) | Suppose the professional’s breach and the resulting loss are established, the defense remains unresolved and the institution has not paid compensation. Liability remains unresolved, but the institution cannot yet seek recourse. | `CnLaw.Semantics.Economic.AssetAppraisalAndAudit.ReportLossRecourse.unpaid_open_defense` |
+| [Art. 50, sentences 1–2](../../CnLaw/Semantics/Economic/AssetAppraisalAndAudit/ReportLossRecourse.lean#L289) | In the example above, the report was used outside its stated scope and the professional’s breach caused loss to another relevant party. With payment and gross negligence established, both outcomes depend solely on whether the defense covers that loss. | `CnLaw.Semantics.Economic.AssetAppraisalAndAudit.ReportLossRecourse.disputed_scope` |
+| [Arts. 32 and 50](../../CnLaw/Semantics/Economic/AssetAppraisalAndAudit/ReportLossRecourse.lean#L190) | The defense fails exactly when identity is disproved, both use rules are satisfied, or this loss is outside the defense. | `CnLaw.Semantics.Economic.AssetAppraisalAndAudit.ReportLossRecourse.defense_negated_iff` |
+| [Arts. 32 and 50](../../CnLaw/Semantics/Economic/AssetAppraisalAndAudit/ReportLossRecourse.lean#L200) | Contrasts the earlier applicability result with the defense result for compliant use and unresolved identity. | `CnLaw.Semantics.Economic.AssetAppraisalAndAudit.ReportLossRecourse.compliant_unknown_identity` |
+| [Arts. 32 and 50](../../CnLaw/Semantics/Economic/AssetAppraisalAndAudit/ReportLossRecourse.lean#L205) | Unresolved identity and violation remain unresolved when the loss is within scope. | `CnLaw.Semantics.Economic.AssetAppraisalAndAudit.ReportLossRecourse.open_identity_and_violation` |
+| [Arts. 32 and 50](../../CnLaw/Semantics/Economic/AssetAppraisalAndAudit/ReportLossRecourse.lean#L210) | Negative identity excludes only this defense. | `CnLaw.Semantics.Economic.AssetAppraisalAndAudit.ReportLossRecourse.non_user_no_defense` |
+| [Arts. 32 and 50](../../CnLaw/Semantics/Economic/AssetAppraisalAndAudit/ReportLossRecourse.lean#L254) | Full independent input conditions for the compensation output. | `CnLaw.Semantics.Economic.AssetAppraisalAndAudit.ReportLossRecourse.compensation_inputs_iff` |
+| [Arts. 32 and 50](../../CnLaw/Semantics/Economic/AssetAppraisalAndAudit/ReportLossRecourse.lean#L264) | Full input conditions for recourse, including compensation, payment and fault. | `CnLaw.Semantics.Economic.AssetAppraisalAndAudit.ReportLossRecourse.recourse_inputs_iff` |
+
+Reproduce the source check and compile the module from the repository root.
+
+```sh
+python3 -B scripts/normverify_scaffold.py diagnose --law-id cn_05_047 --articles 32 50 --file CnLaw/Semantics/Economic/AssetAppraisalAndAudit/ReportLossRecourse.lean
+lake env lean CnLaw/Semantics/Economic/AssetAppraisalAndAudit/ReportLossRecourse.lean
+```
 
 ---
 
