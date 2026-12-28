@@ -2,6 +2,7 @@ import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.StatutoryHolidayCalendar
 import CnLaw.Kernel.TimePeriod
 import CnLaw.Kernel.LegalModel.Builders
+import CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDeposit
 
 /-!
 # 《民法典》第 574 条第 2 款提存物领取权五年期间的精确公历入口
@@ -95,8 +96,8 @@ def depositExactOptionYmdValid : Option Ymd → Bool
   LegalModel.literal
     (.inEdition ⟨"cn_03_001", "2020-05-28"⟩ (.ordinary 574) "1"
       "但是，债权人对债务人负有到期债务的，在债权人未履行债务或者提供担保之前，提存部门根据债务人的要求应当拒绝其领取提存物。")
-    "第 574 条第 1 款但书规定提存部门在债务人要求且债权人未履行到期债务或未提供担保时应当拒绝领取。"
-    "程序前提（债务人提出要求）与实体条件均为外部核实事实；本模型不扩张拒绝情形。"
+    "第 574 条第 1 款但书规定：债务人已提出要求、债权人负有到期债务且既未履行债务也未提供担保时，提存部门应当拒绝领取。"
+    "程序前提（债务人提出要求）与实体条件（负有到期债务、既未履行债务也未提供担保）均为外部核实事实；本模型不扩张拒绝情形。"
     [.p1OfficeRefusal]
 
 @[legal_model] def article574P1RefusalMapping : EnumerationMapping article574P1RefusalClauses :=
@@ -112,6 +113,23 @@ def depositExactOptionYmdValid : Option Ymd → Bool
     (prerequisites := ["债权人对债务人负有到期债务", "债权人未履行债务或者提供担保", "根据债务人的要求"])
     (variants := [(fun text => text.replace "应当拒绝" "可以拒绝", none)])
     (wrongActors := ["债权人"])
+
+/-- 第 574 条第 1 款但书拒绝领取条件的四象限对照：拒绝领取义务恰在债务人已提出要求、债权人对
+债务人负有到期债务、且债权人既未履行债务也未提供担保时触发；“已提供担保未履行”
+（`⟨true, false, true⟩`）与“已履行债务未提供担保”（`⟨true, true, false⟩`）均不触发拒绝领取义务。
+判定与旧模块 `CnLaw.Semantics.PerformanceDeposit.depositOfficeMustRefuse` 保持一致。 -/
+theorem article574P1RefusalClauses_contrast
+    (c : CnLaw.Semantics.PerformanceDeposit.CreditorClaimInput) :
+    (CnLaw.Semantics.PerformanceDeposit.depositOfficeMustRefuse c = true ↔
+      (c.hasDueDebtToDebtor = true ∧ c.dueDebtFulfilled = false ∧ c.dueDebtSecured = false)) ∧
+    CnLaw.Semantics.PerformanceDeposit.depositOfficeMustRefuse ⟨true, false, true⟩ = false ∧
+    CnLaw.Semantics.PerformanceDeposit.creditorMayClaim ⟨true, false, true⟩ = true ∧
+    CnLaw.Semantics.PerformanceDeposit.depositOfficeMustRefuse ⟨true, true, false⟩ = false ∧
+    CnLaw.Semantics.PerformanceDeposit.creditorMayClaim ⟨true, true, false⟩ = true ∧
+    CnLaw.Semantics.PerformanceDeposit.depositOfficeMustRefuse ⟨true, false, false⟩ = true := by
+  refine ⟨?_, by decide, by decide, by decide, by decide, by decide⟩
+  cases c with
+  | mk a b s => cases a <;> cases b <;> cases s <;> decide
 
 /-- 第 574 条第 2 款前句：五年内不行使领取权消灭，提存物扣除费用后归国家所有。 -/
 @[legal_model] def article574P2ExtinctionClauses : LegalModel (List Article574Clause) :=
@@ -207,8 +225,9 @@ def depositWeekdayReplaySchedule : RangeSchedule where
   workingWeekends := []
   weekendsAreHolidays := true
 
-/-- 2029 年 5 月节假日回归夹具：2029-05-01 为法定休假日，其余按周末规则。 -/
-@[legal_auxiliary "纯回归计算夹具：2029 年 5 月 1 日为法定休假日，仅用于回归算例，不构成独立法律判断。"]
+/-- 2029 年 5 月节假日回归夹具：`2029-05-01` 为法定休假日，`2029-05-02` 在夹具中为假设工作日，其余按周末规则。
+注意：国务院第 795 号令自 2025 年 1 月 1 日起将 5 月 2 日也列为假日，本夹具仅为回归算例，不构成 2029 年实际放假安排。 -/
+@[legal_auxiliary "纯回归计算夹具：2029 年 5 月 1 日为法定休假日、5 月 2 日为假设工作日，仅用于回归算例，不构成独立法律判断。"]
 def depositMay2029ReplaySchedule : RangeSchedule where
   rangeStart := ⟨2029, 5, 1⟩
   rangeEnd := ⟨2029, 5, 31⟩
@@ -296,7 +315,9 @@ theorem depositClaimExactModel_final_unknown
   simp [depositExactOptionYmdValid, hd, hc, hvDep, hvClaim, hfin]
 
 /-- 五年公历跨度的闰年分歧见证：`2023-03-11` 提存、`2028-03-11` 行使，五年跨度为 1827 日，
-当日仍在领取权存续期内；`2028-03-12` 已消灭。旧模块 1826 日近似会在 `2028-03-11` 提前认定消灭。 -/
+当日仍在领取权存续期内；`2028-03-12` 已消灭。旧模块 1826 日近似会在 `2028-03-11` 提前认定消灭。
+本见证传入 `.noRollover`，仅比较未顺延的公历跨度，不适用第二百零三条末日顺延
+（若按默认 `.rolloverToNextWorkday`，`2028-03-11` 星期六顺延至 `2028-03-13`，两日均存续）。 -/
 theorem depositClaimExactModel_leap_year_divergence :
     let sched := depositWeekdayReplaySchedule.classify
     let result (f : DepositClaimExactFacts) : Option DepositClaimPeriodStatus :=
@@ -316,7 +337,10 @@ theorem depositClaimExactModel_leap_year_divergence :
 
 /-- 五年公历跨度的非闰世纪反向分歧见证：`2097-01-01` 提存，跨 2100 年非闰年，
 五年期间末日为 `2102-01-01`（共 1825 日）；`2102-01-02` 精确入口已认定消灭，
-但旧 1826 日近似仍认为存续（起算日 + 1826 日正好为 `2102-01-02`）。 -/
+但旧 1826 日近似仍认为存续（起算日 + 1826 日正好为 `2102-01-02`）。
+本见证传入 `.noRollover`，仅比较未顺延的公历跨度，不适用第二百零三条末日顺延
+（若按默认 `.rolloverToNextWorkday`，`2102-01-01` 为星期日需核对后续工作日，且该日期超出
+回归夹具 2000–2045 年范围，将返回 `.unknown .missingHolidayData`）。 -/
 theorem depositClaimExactModel_nonleap_century_divergence :
     let sched := depositWeekdayReplaySchedule.classify
     let result (f : DepositClaimExactFacts) : Option DepositClaimPeriodStatus :=
@@ -336,8 +360,9 @@ theorem depositClaimExactModel_nonleap_century_divergence :
   decide
 
 /-- 第 574 条第 2 款 + 第二百零三条 2029 年五一假期顺延见证：`2024-05-01` 提存，
-五年期间届满日 `2029-05-01` 逢法定休假日顺延至 `2029-05-02`；当日行使领取权仍存续，
-次日已消灭。 -/
+五年期间届满日 `2029-05-01` 逢回归夹具中的法定休假日顺延至 `2029-05-02`；当日行使领取权仍存续，
+次日已消灭。本见证的 `2029-05-02` 为回归夹具中的假设工作日（国务院第 795 号令自 2025 年 1 月 1 日起将
+5 月 2 日也列为假日，实际适用应以当年官方放假安排为准）。 -/
 theorem depositClaimExactModel_may2029_rollover :
     let sched := depositMay2029ReplaySchedule.classify
     let result (f : DepositClaimExactFacts) : Option DepositClaimPeriodStatus :=
