@@ -27,6 +27,8 @@ open CnLaw
 
 @[legal_model, legal_non_action] inductive Art53Element where
   | reducePremiumProRataRefund
+  | rateBasisOrRiskReduced
+  | insuredValueReduced
   deriving DecidableEq, Repr
 
 @[legal_model, legal_non_action] inductive Art54Element where
@@ -85,11 +87,6 @@ open CnLaw
 
 @[legal_model, legal_non_action] inductive Art66Element where
   | bearArbitrationLitigationCosts
-  deriving DecidableEq, Repr
-
-@[legal_model, legal_non_action] inductive Art53ItemElement where
-  | rateBasisOrRiskReduced
-  | insuredValueReduced
   deriving DecidableEq, Repr
 
 /-- 第48条第1款第1条记录：保险事故发生时，被保险人对保险标的不具有保险利益的，不得向保险人请求赔偿保险金。 -/
@@ -577,8 +574,8 @@ open CnLaw
   art55P3ExcessVoid.mapSingle "超过保险价值的，超过部分无效"
 
 /-- 第53条第1款第（一）项：费率基础有关情况变化或危险程度明显减少（无独立 Norm 记录，仅作文字映射）。 -/
-@[legal_model] def art53P1Item1 : LegalModel (List Art53ItemElement) :=
-  (LawSource.SourceText.inEdition ⟨"cn_03_010", "2015-04-24"⟩ (.ordinary 53) "1"
+@[legal_model] def art53P1Item1 : LegalModel (List Art53Element) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_010", "2015-04-24"⟩ (.ordinary 53) "1.1"
     "（一）据以确定保险费率的有关情况发生变化，保险标的的危险程度明显减少的").literalModel
     "据以确定保险费率的有关情况发生变化，保险标的的危险程度明显减少的。" "第53条第1款第（一）项情形之一。" [.rateBasisOrRiskReduced]
 
@@ -586,12 +583,24 @@ open CnLaw
   art53P1Item1.mapSingle "（一）据以确定保险费率的有关情况发生变化，保险标的的危险程度明显减少的"
 
 /-- 第53条第1款第（二）项：保险标的的保险价值明显减少（无独立 Norm 记录，仅作文字映射）。 -/
-@[legal_model] def art53P1Item2 : LegalModel (List Art53ItemElement) :=
-  (LawSource.SourceText.inEdition ⟨"cn_03_010", "2015-04-24"⟩ (.ordinary 53) "1"
+@[legal_model] def art53P1Item2 : LegalModel (List Art53Element) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_010", "2015-04-24"⟩ (.ordinary 53) "1.2"
     "（二）保险标的的保险价值明显减少的").literalModel
     "保险标的的保险价值明显减少的。" "第53条第1款第（二）项情形之一。" [.insuredValueReduced]
 
 @[legal_model] def art53P1Item2Map : LegalModel.EnumerationMapping art53P1Item2 :=
   art53P1Item2.mapSingle "（二）保险标的的保险价值明显减少的"
+
+/-- 第53条第1款整段：与既有三态模型同引文的整段文字映射（覆盖引导句与（一）（二）项）。 -/
+@[legal_model] def art53WholeParagraph : LegalModel (List Art53Element) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_010", "2015-04-24"⟩ (.ordinary 53) "1"
+    "有下列情形之一的，除合同另有约定外，保险人应当降低保险费，并按日计算退还相应的保险费：\n（一）据以确定保险费率的有关情况发生变化，保险标的的危险程度明显减少的；\n（二）保险标的的保险价值明显减少的。").literalModel
+    "法定两种情形下除合同另有约定外保险人应当降低保险费并按日计算退还相应保费。" "整段文字映射，与既有三态模型同引文。" [.reducePremiumProRataRefund, .rateBasisOrRiskReduced, .insuredValueReduced]
+
+@[legal_model] def art53WholeParagraphMap : LegalModel.EnumerationMapping art53WholeParagraph :=
+  art53WholeParagraph.mapEntries [
+    ("有下列情形之一的，除合同另有约定外，保险人应当降低保险费，并按日计算退还相应的保险费：", [.reducePremiumProRataRefund]),
+    ("（一）据以确定保险费率的有关情况发生变化，保险标的的危险程度明显减少的", [.rateBasisOrRiskReduced]),
+    ("（二）保险标的的保险价值明显减少的", [.insuredValueReduced])]
 
 end CnLaw.Semantics.CivilCommercial.InsuranceLawDisjoint.PropertyInsuranceNormProjections

@@ -27,9 +27,9 @@ def NormSemanticsPilot.snapshot_cn_03_010 : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_03_010","2015-04-24",53,0,"1","有下列情形之一的，除合同另有约定外，保险人应当降低保险费，并按日计算退还相应的保险费：\n（一）据以确定保险费率的有关情况发生变化，保险标的的危险程度明显减少的；\n（二）保险标的的保险价值明显减少的。"],"owners":["CnLaw.Semantics.CivilCommercial.Insurance.PropertyInsuranceContracts","CnLaw.Semantics.CivilCommercial.Insurance.PropertyInsuranceNormProjections"],"spans":[[0,43],[44,79],[81,98]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_03_010","2015-04-24",53,0,"1","（一）据以确定保险费率的有关情况发生变化，保险标的的危险程度明显减少的"],"owners":["CnLaw.Semantics.CivilCommercial.Insurance.PropertyInsuranceNormProjections"],"spans":[[0,35]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_03_010","2015-04-24",53,0,"1.1","（一）据以确定保险费率的有关情况发生变化，保险标的的危险程度明显减少的"],"owners":["CnLaw.Semantics.CivilCommercial.Insurance.PropertyInsuranceNormProjections"],"spans":[[0,35]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_03_010","2015-04-24",53,0,"1","（二）保险标的的保险价值明显减少的"],"owners":["CnLaw.Semantics.CivilCommercial.Insurance.PropertyInsuranceNormProjections"],"spans":[[0,17]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_03_010","2015-04-24",53,0,"1.2","（二）保险标的的保险价值明显减少的"],"owners":["CnLaw.Semantics.CivilCommercial.Insurance.PropertyInsuranceNormProjections"],"spans":[[0,17]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_03_010","2015-04-24",54,0,"1","保险人应当退还保险费。"],"owners":["CnLaw.Semantics.CivilCommercial.Insurance.PropertyInsuranceNormProjections"],"spans":[[0,11]],"unmappedClauses":[]}
 
