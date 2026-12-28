@@ -1194,7 +1194,6 @@ def analyze_community_ecosystem(
 
 
 _BROKEN_CONCLUSIONS: frozenset[str] = frozenset({"startup_failure", "failure", "timed_out"})
-_IGNORED_CONCLUSIONS: frozenset[str] = frozenset({"", "cancelled", "skipped", "neutral"})
 _PRIORITY_ORDER: dict[str, int] = {"P0": 0, "P1": 1, "P2": 2}
 
 
@@ -1572,49 +1571,88 @@ def analyze_micro_pr_bursts(
     return bursts
 
 
-def analyze_workflow_health(workflows_with_runs: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Classify active `.github/workflows/*.yml` health on main/scheduled runs.
+def _workflow_outcomes(wf: dict[str, Any]) -> list[dict[str, Any]]:
+    """Keep the latest decisive attempt per run, then order distinct runs by creation."""
+    selected: dict[int, dict[str, Any]] = {}
+    positive_fields = ("id", "workflow_id", "run_attempt", "run_number")
+    for index, run in enumerate(wf["runs"], 1):
+        if not isinstance(run, dict) or run.get("status") != "completed":
+            continue
+        if any(type(run[k]) is not int or run[k] <= 0 for k in positive_fields if k in run):
+            continue
+        if run.get("path", wf["path"]) != wf["path"]:
+            continue
+        if "id" in wf and run.get("workflow_id", wf["id"]) != wf["id"]:
+            continue
+        conclusion = str(run.get("conclusion") or "").lower()
+        if conclusion != "success" and conclusion not in _BROKEN_CONCLUSIONS:
+            continue
+        event = run.get("event")
+        if not isinstance(event, str) or not re.fullmatch("[a-z_]+", event.lower()):
+            continue
+        event = event.lower()
+        if not isinstance(run.get("created_at"), str):
+            continue
+        try:
+            created = _parse_iso_utc(run["created_at"])
+            updated = _parse_iso_utc(run["updated_at"]) if isinstance(run.get("updated_at"), str) else None
+        except OverflowError:  # UTC conversion can exceed the datetime range.
+            continue
+        if created is None:
+            continue
+        # Legacy offline samples have no run ID. Keep each such row distinct.
+        run_id = run.get("id", -index)
+        attempt = (run.get("run_attempt", 1), updated or created, conclusion in _BROKEN_CONCLUSIONS)
+        if run_id not in selected or attempt > selected[run_id]["attempt"]:
+            selected[run_id] = {**run, "event": event, "conclusion": conclusion, "created": created, "attempt": attempt}
+    # Resolve attempts first. A successful retry on a topic branch retires
+    # its own startup failure, but cannot establish that main is healthy.
+    relevant = [
+        r for r in selected.values()
+        if r["conclusion"] == "startup_failure" or r.get("head_branch") == "main"
+        or r["event"] in {"schedule", "workflow_dispatch", "pull_request_target"}
+    ]
+    return sorted(relevant, key=lambda r: (r["created"], r.get("run_number", 0), r.get("id", 0)), reverse=True)
 
-    Treats any `startup_failure` (YAML/schema breakage on main) as immediately broken
-    regardless of triggering branch, while ignoring PR-branch failures on `ci.yml` so
-    broken contributor PRs are never misreported as broken repository workflows.
+
+def analyze_workflow_health(workflows_with_runs: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Track scheduled and other runs independently, reporting each workflow once.
+
+    A successful PR cannot establish that GitHub still allows scheduled runs.
+    Within the ordinary group a later successful PR can still clear an earlier failure.
     """
     report: list[dict[str, Any]] = []
     for wf in workflows_with_runs:
+        if not isinstance(wf, dict) or not isinstance(wf.get("runs"), (list, tuple)):
+            continue
         path = str(wf.get("path") or "")
-        if not path.startswith(".github/workflows/"):
+        if not path.startswith(".github/workflows/") or wf.get("state", "active") != "active":
             continue
-        relevant: list[dict[str, Any]] = []
-        for run in wf.get("runs") or []:
-            if str(run.get("status") or "") != "completed":
-                continue
-            conclusion = str(run.get("conclusion") or "").lower()
-            if conclusion in _IGNORED_CONCLUSIONS:
-                continue
-            event = str(run.get("event") or "").lower()
-            branch = str(run.get("head_branch") or "")
-            if conclusion == "startup_failure" or branch == "main" or event in {"schedule", "workflow_dispatch", "pull_request_target"}:
-                relevant.append(run)
-        if not relevant:
+        groups: dict[bool, list[dict[str, Any]]] = defaultdict(list)
+        for run in _workflow_outcomes(wf):
+            groups[run["event"] == "schedule"].append(run)
+        if not groups:
             continue
-        latest = relevant[0]
-        latest_conc = str(latest.get("conclusion") or "").lower()
-        broken = latest_conc in _BROKEN_CONCLUSIONS
-        consecutive = 0
-        for run in relevant:
-            if str(run.get("conclusion") or "").lower() in _BROKEN_CONCLUSIONS:
-                consecutive += 1
-            else:
-                break
+        # Groups are encountered newest first. When one is still failing, its
+        # date, link and streak take precedence over the other group's success.
+        observations = []
+        for runs in groups.values():
+            latest = runs[0]
+            observations.append({
+                "latest_event": latest["event"],
+                "latest_conclusion": latest["conclusion"],
+                "latest_at": latest["created"].isoformat()[:16],
+                "latest_url": str(latest.get("html_url") or ""),
+                "consecutive_failures": next((i for i, r in enumerate(runs) if r["conclusion"] == "success"), len(runs)),
+            })
+        failed = [group for group in observations if group["consecutive_failures"]]
         report.append(
             {
                 "path": path,
                 "name": str(wf.get("name") or Path(path).name),
-                "broken": broken,
-                "latest_conclusion": latest_conc,
-                "latest_at": str(latest.get("created_at") or "")[:16],
-                "consecutive_failures": consecutive,
-                "latest_url": str(latest.get("html_url") or ""),
+                "broken": bool(failed),
+                "failed_groups": failed,
+                **(failed or observations)[0],
             }
         )
     report.sort(key=lambda x: (not x["broken"], -x["consecutive_failures"], x["path"]))
@@ -1622,37 +1660,33 @@ def analyze_workflow_health(workflows_with_runs: Sequence[dict[str, Any]]) -> li
 
 
 def fetch_workflow_health(repo: str, *, per_workflow_runs: int = 6) -> list[dict[str, Any]]:
-    """Fetch recent runs of active repository workflows to catch silent main/startup failures."""
-    try:
-        raw_wfs = subprocess.check_output(
-            ["gh", "api", f"repos/{repo}/actions/workflows"],
-            text=True,
-            encoding="utf-8",
-        )
-        wf_data = json.loads(raw_wfs)
-    except (subprocess.SubprocessError, ValueError, OSError):
+    """Supplement the mixed per-workflow windows with one bounded repository sample."""
+    def read(endpoint: str, key: str = "workflow_runs") -> list[dict[str, Any]]:
+        try:
+            raw = subprocess.check_output(["gh", "api", f"repos/{repo}/actions/{endpoint}"], text=True, encoding="utf-8")
+            data = json.loads(raw)
+        except (subprocess.SubprocessError, ValueError, OSError):
+            data = None
+        rows = data.get(key) if isinstance(data, dict) else None
+        if not isinstance(rows, list):
+            print(f"无法读取工作流样本 {endpoint}，仅统计已取得的记录。", file=sys.stderr)
+            return []
+        return [row for row in rows if isinstance(row, dict)]
+
+    active = {
+        wf["id"]: wf for wf in read("workflows", "workflows")
+        if wf.get("state") == "active" and str(wf.get("path")).startswith(".github/workflows/")
+        and type(wf.get("id")) is int and wf["id"] > 0
+    }
+    if not active:
         return []
 
-    collected: list[dict[str, Any]] = []
-    for wf in wf_data.get("workflows") or []:
-        if wf.get("state") != "active":
-            continue
-        path = str(wf.get("path") or "")
-        if not path.startswith(".github/workflows/"):
-            continue
-        wf_id = wf.get("id")
-        if not wf_id:
-            continue
-        try:
-            raw_runs = subprocess.check_output(
-                ["gh", "api", f"repos/{repo}/actions/workflows/{wf_id}/runs?per_page={per_workflow_runs}"],
-                text=True,
-                encoding="utf-8",
-            )
-            runs = (json.loads(raw_runs) or {}).get("workflow_runs") or []
-        except (subprocess.SubprocessError, ValueError, OSError):
-            runs = []
-        collected.append({"path": path, "name": wf.get("name") or path, "runs": runs})
+    scheduled = read("runs?event=schedule&per_page=100")[:100]
+    collected = []
+    for wf_id, wf in active.items():
+        runs = read(f"workflows/{wf_id}/runs?per_page={per_workflow_runs}")
+        runs.extend(r for r in scheduled if r.get("event") == "schedule" and r.get("workflow_id") == wf_id)
+        collected.append({**wf, "runs": [r for r in runs if "id" in r]})
     return analyze_workflow_health(collected)
 
 
@@ -1907,14 +1941,26 @@ def build_agent_evolution_queue(
         if not wf.get("broken"):
             continue
         stem = Path(str(wf["path"])).stem
+        facts = []
+        for group in wf.get("failed_groups") or [wf]:  # Older snapshots only carry one result.
+            event = group.get("latest_event")
+            label = ("定时" if event == "schedule" else "非定时") if event else ""
+            url = str(group.get("latest_url") or "")
+            source = f"最近一次 {event}" if event else "最近一次"
+            if re.fullmatch(r"https://[^\s()|<>]+", url):
+                source = f"[{source}]({url})"
+            facts.append(
+                f"样本中{label}运行连续失败 {group['consecutive_failures']} 次，"
+                f"{source}（创建于 {group['latest_at']} UTC）的结论为 {group['latest_conclusion']}"
+            )
         add(
             f"P0-WF-{stem}",
             "P0",
             "workflow_broken",
             str(wf["path"]),
-            f"主干/定时运行失败（{wf['latest_conclusion']}@{wf['latest_at']}，连续 {wf['consecutive_failures']} 次）",
-            "修复工作流配置并补回归单测，合并后主干运行恢复 success",
-            "从 origin/main 开独立小 PR 修复并补单测",
+            "。".join(facts),
+            "按失败的触发方式分别复验，确认后续运行成功",
+            "查看运行日志。启动失败时请维护者核对事件权限和工作流配置，若需改代码则补回归测试",
         )
 
     for tw in pulse.get("transition_windows") or []:
@@ -1939,9 +1985,9 @@ def build_agent_evolution_queue(
             "P1",
             "governance_bot_degraded",
             "scripts/repo_rsi_digest.py（PR Governance 跨 PR 撞题检查）",
-            f"工作流绿灯但产出静默降级（抽检 {gov_bot.get('comments_sampled', 0)} 条开放 PR 撞题评论：{reasons_txt}）",
-            "修复分页截断/评论冻结并按条文粒度降噪，使抽检未完整率 <25%、开放 PR 冻结引用清零且单条中位命中 <6",
-            "排查 find_path_overlaps / sync_duplicate_comment / report_duplicate_work 并补回归单测",
+            f"抽检 {gov_bot.get('comments_sampled', 0)} 条开放 PR 撞题评论，{reasons_txt}",
+            "复查开放 PR 的撞题评论，确认抽检未完整率 <25%、开放 PR 冻结引用清零且单条中位命中 <6",
+            "比对评论更新时间和工作流运行记录，再排查 find_path_overlaps / sync_duplicate_comment / report_duplicate_work",
         )
 
     bot_dl = analysis.get("bot_thread_deadlocks") or []
