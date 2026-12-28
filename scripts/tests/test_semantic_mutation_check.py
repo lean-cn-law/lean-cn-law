@@ -1777,6 +1777,68 @@ theorem more (a b : Nat) :
                                         src.index(".undetermined", src.index("def g")),
                                         src.rindex(".undetermined")])
 
+    def test_dotted_pipe_edits_replace_only_one_step(self):
+        before = "def rule (x y z : FactStatus) : FactStatus :=\n  (id x /- keep -/ "
+        step = "|>.and /- ) -/\n    (x, y).2.not"
+        after = " /- keep -/ |>.or z).not\n"
+        src = before + step + after
+        _, edits = smc.generate_mutants_for_source(src, "Demo.lean", include_extended=True)
+        status = "_root_.CnLaw.Organization.FactStatus"
+        collapse = "(match (v) with | v@.negated => v | .undetermined => .negated | v => v)"
+        expected = [
+            step + f" |> (fun v : {status} => {collapse})",
+            "|> _root_.id",
+            f"|> (fun _ => ((x, y).2.not : {status}))",
+            step.replace(".and", ".or"),
+        ]
+        self.assertCountEqual(
+            [smc.apply_mutant(src, m) for m in edits if m.sub_operator.startswith("fact_and_")],
+            [before + s + after for s in expected],
+        )
+        self.assertEqual(sum(m.sub_operator.startswith("fact_or_") for m in edits), 4)
+        _, core = smc.generate_mutants_for_source(src, "Demo.lean")
+        self.assertFalse(any(m.operator == "fact_status_collapse" for m in core))
+
+    def test_dotted_pipe_ignores_incomplete_steps_and_other_syntax(self):
+        for body in ("x |>.and", "x |>.and /- y -/", "x |>.and <| y", "x |>.and f y",
+                     "x |>.and (f y", "x |>.and ys[i]!", "x |> .and y", "x |>.and y ++ z",
+                     "x -- |>.and y", 'let s := "x |>.and y"\n  x', "|>.and y"):
+            with self.subTest(body=body):
+                src = f"def rule (x y : FactStatus) := {body}\n"
+                _, edits = smc.generate_mutants_for_source(src, "Demo.lean", include_extended=True)
+                self.assertFalse(any(m.sub_operator.startswith("fact_and_") for m in edits))
+        for src in ("def boolean (x y : Bool) : Bool := x |>.and y\n",
+                    "def mixed (x y : Bool) (z : FactStatus) := (x |>.and y, z)\n",
+                    "def mixed (z : FactStatus) := (true |>.and false, z)\n",
+                    "def other (x y : OtherFactStatus) := x |>.and y\n"):
+            _, edits = smc.generate_mutants_for_source(src, "Demo.lean", include_extended=True)
+            self.assertFalse(any(m.operator == "fact_status_collapse" for m in edits), src)
+
+    @unittest.skipUnless(shutil.which("lake"), "Lean toolchain required")
+    def test_dotted_pipe_chain_mutants_match_their_truth_tables(self):
+        src = "def rule (x y z : FactStatus) := x |>.and (id y) |>.or z\n"
+        expected = {
+            "fact_and_collapse_undetermined": "(collapse (x.and y)).or z",
+            "fact_and_drop_rhs": "x.or z", "fact_and_drop_lhs": "y.or z",
+            "fact_and_to_or": "(x.or y).or z",
+            "fact_or_collapse_undetermined": "collapse ((x.and y).or z)",
+            "fact_or_drop_rhs": "x.and y", "fact_or_drop_lhs": "z",
+            "fact_or_to_and": "(x.and y).and z",
+        }
+        probes = ["import CnLaw.Kernel.Organization", "open CnLaw.Organization",
+                  "def collapse (x : FactStatus) := if x = .undetermined then .negated else x"]
+        _, edits = smc.generate_mutants_for_source(src, "Demo.lean", include_extended=True)
+        self.assertCountEqual([m.sub_operator for m in edits], expected.keys())
+        for i, m in enumerate(edits):
+            probes.append(smc.apply_mutant(src, m).replace("def rule ", f"def rule{i} "))
+            probes.append(f"example (x y z : FactStatus) : rule{i} x y z = {expected[m.sub_operator]} := by\n"
+                          "  cases x <;> cases y <;> cases z <;> rfl")
+        subprocess.run(["lake", "build", "CnLaw.Kernel.Organization"], cwd=ROOT, check=True,
+                       stdout=subprocess.DEVNULL)
+        result = subprocess.run(["lake", "env", "lean", "--stdin"], cwd=ROOT, input="\n".join(probes),
+                                text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_multiline_operators_and_list_swaps(self):
         for op, swap, args in [("all", "any", "[a, b]"), ("any", "all", "[a, b]"),
                                ("and", "or", "a b"), ("or", "and", "a b")]:

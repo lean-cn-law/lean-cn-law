@@ -1071,23 +1071,50 @@ def _find_fact_status_mutants(
         op = m.group(1)
         lhs_start = _parse_dotted_expr_backward(masked, m.start(), b_start)
         rhs_end = _parse_dotted_expr_forward(masked, m.end(), b_end)
-        if lhs_start is None or rhs_end is None:
-            continue
-        lhs_src = source[lhs_start : m.start()].strip()
-        # A namespace before .and/.or is not the first operand.
-        if lhs_src == "FactStatus" or lhs_src.endswith(".FactStatus"):
+        if rhs_end is None:
             continue
         rhs_start = m.end()
         while rhs_start < rhs_end and masked[rhs_start].isspace():
             rhs_start += 1
         rhs_src = source[rhs_start:rhs_end].strip()
+        swap_op = "or" if op == "and" else "and"
+        pipe = m.start() - 2
+        if pipe >= b_start and masked[pipe:m.start()] == "|>":
+            # In `expr |>.and rhs` the receiver may be an application or a whole
+            # pipeline. Mutate the step alone, without guessing where expr starts.
+            # Bool has the same field names. Stay conservative in mixed
+            # declarations: this lexical pass cannot infer a receiver's type.
+            context = masked[decl.start_offset:b_end]
+            if not re.search(r"\bFactStatus\b", context) or re.search(r"\b(?:Bool|true|false)\b", context):
+                continue
+            if not re.search(r"[\w')\]}⟩]\s*$", masked[b_start:pipe]):
+                continue
+            # Only accept a complete argument. Do not truncate an application,
+            # index, or infix expression after its first atom.
+            if not re.match(r"\s*(?:$|[),\]}⟩]|\|>|(?:let|else|with)\b)", masked[rhs_end:b_end]):
+                continue
+            step = source[pipe:rhs_end]
+            status = "_root_.CnLaw.Organization.FactStatus"
+            collapse = f"{step} |> (fun v : {status} => {_collapse_undetermined('v')})"
+            results.extend([
+                (pipe, rhs_end, step, collapse, f"fact_{op}_collapse_undetermined"),
+                (pipe, rhs_end, step, "|> _root_.id", f"fact_{op}_drop_rhs"),
+                (pipe, rhs_end, step, f"|> (fun _ => ({rhs_src} : {status}))", f"fact_{op}_drop_lhs"),
+                (m.start(), m.end(), source[m.start():m.end()], f".{swap_op}", f"fact_{op}_to_{swap_op}"),
+            ])
+            continue
+        if lhs_start is None:
+            continue
+        lhs_src = source[lhs_start : m.start()].strip()
+        # A namespace before .and/.or is not the first operand.
+        if lhs_src == "FactStatus" or lhs_src.endswith(".FactStatus"):
+            continue
         if not lhs_src or not rhs_src:
             continue
         # Skip non-FactStatus expressions like `List.and` or `Bool.and` if explicitly prefixed.
         if lhs_src.startswith(("Bool.", "Nat.", "Int.", "List.", "String.")):
             continue
         full_orig = source[lhs_start:rhs_end]
-        swap_op = "or" if op == "and" else "and"
         # Prioritize three-valued undetermined collapse first so stratified sampling always tests it.
         results.append(
             (
