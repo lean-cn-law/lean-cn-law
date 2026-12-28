@@ -31,6 +31,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -248,16 +249,22 @@ def _load_base_coverage_shards(root: Path, base_sha: str) -> list[tuple[str, lis
         return []
 
     batch_input = "".join(f"{oid}\n" for oid, _ in blob_specs).encode("ascii")
-    try:
-        proc = subprocess.run(
-            ["git", "cat-file", "--batch"],
-            cwd=root,
-            input=batch_input,
-            check=True,
-            capture_output=True,
-        )
-    except (OSError, subprocess.SubprocessError):
-        return None
+    # Git can send blobs before it finishes reading object IDs. A seekable
+    # input avoids simultaneous writes to stdin and stdout on macOS. Keep
+    # staging errors distinct from an unavailable Git baseline.
+    with tempfile.TemporaryFile() as requests:
+        requests.write(batch_input)
+        requests.seek(0)
+        try:
+            proc = subprocess.run(
+                ["git", "cat-file", "--batch"],
+                cwd=root,
+                stdin=requests,
+                check=True,
+                capture_output=True,
+            )
+        except (OSError, subprocess.SubprocessError):
+            return None
 
     raw = proc.stdout
     pos = 0
