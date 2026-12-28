@@ -256,5 +256,41 @@
     "article": "24",
     "module": "CnLaw.Semantics.Economic.Taxation.VatFirstGateAdmission",
     "theorem": "CnLaw.Semantics.VatFirstGateAdmission.early_transition"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.Taxation.VatFirstGateAdmission",
+    "theorem": "CnLaw.Semantics.VatFirstGateAdmission.receipt_attribution_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.Taxation.VatFirstGateAdmission",
+    "theorem": "CnLaw.Semantics.VatFirstGateAdmission.current_rules_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.Taxation.VatFirstGateAdmission",
+    "theorem": "CnLaw.Semantics.VatFirstGateAdmission.receipt_attribution_required"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.Taxation.VatFirstGateAdmission",
+    "theorem": "CnLaw.Semantics.VatFirstGateAdmission.current_rules_required"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.Taxation.VatFirstGateAdmission",
+    "theorem": "CnLaw.Semantics.VatFirstGateAdmission.receipt_attribution_contrast"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.Taxation.VatFirstGateAdmission",
+    "theorem": "CnLaw.Semantics.VatFirstGateAdmission.current_rules_contrast"
   }
 ]

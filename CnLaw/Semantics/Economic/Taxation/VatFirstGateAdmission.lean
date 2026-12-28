@@ -161,6 +161,47 @@ example : ground? {x with receiptKey.venue := 7} = none := by decide
 example : ground? {x with atOrganizersVenue := some false} = none := by decide
 example : ground? {x with receiptAttributionConfirmed := none} = none := by decide
 
+/-! ## 票据归属与适用规则确认的独立约束（接力第三块）
+
+`ground_iff` 只以 `Covered`/`Matched` 整体表述，删去其中任一确认字段
+仍满足旧定理集。以下定理把两个确认字段逐分量展开：成立须两字段
+均为已确认；任一字段为已否定或待核时均无结论（不等于应税）；
+同一已成立输入仅翻转该字段即失去结论，排除忽略该字段的恒定变体。 -/
+
+theorem receipt_attribution_iff (c : Case) (g : Ground) :
+    ground? c = some g ↔ Covered c ∧
+      0 < c.eventKey.organizer ∧ 0 < c.eventKey.venue ∧ 0 < c.eventKey.event ∧
+      c.eventKey = c.receiptKey ∧ c.atOrganizersVenue = some true ∧
+      c.receiptAttributionConfirmed = some true ∧ c.charge = .firstGate ∧
+      classify c.host c.activity = some g := by
+  rw [ground_iff]; simp only [Matched]; grind
+
+theorem current_rules_iff (c : Case) (g : Ground) :
+    ground? c = some g ↔
+      2026 ≤ c.year ∧ 1 ≤ c.month ∧ c.month ≤ 12 ∧
+      c.currentRulesConfirmed = some true ∧
+      (2026 < c.year ∨ 9 ≤ c.month ∨ c.unprocessedAtTransition = some true) ∧
+      Matched c ∧ classify c.host c.activity = some g := by
+  rw [ground_iff]; simp only [Covered]; grind
+
+theorem receipt_attribution_required (c : Case)
+    (h : c.receiptAttributionConfirmed ≠ some true) : ground? c = none := by
+  simp [ground?, Matched, h]
+
+theorem current_rules_required (c : Case)
+    (h : c.currentRulesConfirmed ≠ some true) : ground? c = none := by
+  simp [ground?, Covered, h]
+
+theorem receipt_attribution_contrast :
+    ground? x = some .institutionCulture ∧
+    ground? {x with receiptAttributionConfirmed := some false} = none ∧
+    ground? {x with receiptAttributionConfirmed := none} = none := by decide
+
+theorem current_rules_contrast :
+    ground? x = some .institutionCulture ∧
+    ground? {x with currentRulesConfirmed := some false} = none ∧
+    ground? {x with currentRulesConfirmed := none} = none := by decide
+
 
 /-- 第24条第一款第九项的项目级模型绑定。仅判断单笔首道大门门票
 收入的该项项目条件，不判断单独核算、放弃优惠、最终免税、税率或
