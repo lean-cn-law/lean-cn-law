@@ -2,7 +2,7 @@
 
 模块 `CnLaw.Semantics.Ecology.EcologyCodeBook1.PublicInterestStanding`，命名空间 `CnLaw.Semantics.Ecology.EcologyCodeBook1.PublicInterestStanding`。
 
-司法解释第二次修正版第2、3、4、5条及第8条第1款第3项：[最高人民法院公布全文](https://www.court.gov.cn/fabu/xiangqing/508041.html)。法源键 `spc-eco-civil-public-interest-2015` 是待登记标识，不是全国法律登记。该版自2026-08-15施行；跨时适用另核。
+司法解释第二次修正版第2、3、4、5条及第8条第（三）项：[最高人民法院公布全文](https://www.court.gov.cn/fabu/xiangqing/508041.html)。法源键 `spc-eco-civil-public-interest-2015` 是待登记标识，不是全国法律登记。该版自2026-08-15施行；跨时适用另核。
 
 `rules` 五个输出依次为列明登记路径、专门从事的列明路径、案件关联、第五条无违法记录的肯定路径、第八条第（三）项中两种完整报告书路径的材料组合。前三者的否定仅表示所建路径要件未满足，不能推断开放列举之外的组织或机关不具资格；第五条同理不反推最终资格。材料组合否定只排除所建的两种整体路径，不排除逐年混用等尚待核的其他可能。
 
