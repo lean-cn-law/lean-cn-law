@@ -1,0 +1,115 @@
+"""Actual local Git object/strategy checks; never contact the public network."""
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from legacy_import_baseline import (MAIN, PIN, ENV, context_for_run, prepare_ci,
+                                    set_context, trusted_context, verify_context)
+
+OFFICIAL = "https://github.com/lean-cn-law/lean-cn-law.git"
+
+class ProtectedBase(unittest.TestCase):
+    def git(self, root, *args):
+        return subprocess.check_output(["git", "-C", str(root), *args],
+                                       text=True, stderr=subprocess.PIPE).strip()
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.path = Path(self.tmp.name)
+        self.origin = self.path / "origin"
+        self.origin.mkdir()
+        self.git(self.origin, "init", "-q", "-b", "main")
+        self.git(self.origin, "config", "user.name", "Fixture")
+        self.git(self.origin, "config", "user.email", "fixture@example.invalid")
+        self.git(self.origin, "commit", "--allow-empty", "-qm", "protected main")
+        self.base = self.git(self.origin, "rev-parse", "HEAD")
+        self.git(self.origin, "checkout", "-qb", "draft")
+        for i in range(7):
+            self.git(self.origin, "commit", "--allow-empty", "-qm", f"draft {i}")
+        self.draft = self.git(self.origin, "rev-parse", "HEAD")
+        self.git(self.origin, "checkout", "-qb", "merge", "main")
+        self.git(self.origin, "merge", "--no-ff", "-qm", "synthetic PR merge", "draft")
+        self.merge = self.git(self.origin, "rev-parse", "HEAD")
+        self.git(self.origin, "checkout", "-q", "main")
+
+    def clone(self, branch):
+        dest = self.path / branch
+        self.git(self.path, "clone", "-q", "--depth", "2", "-b", branch, self.origin.as_uri(), str(dest))
+        self.git(dest, "remote", "set-url", "origin", OFFICIAL)
+        # This test substitutes a local transport, never opens a network
+        # connection. The stored origin URL is still checked by the resolver.
+        self.git(dest, "config", f"url.{self.origin.as_uri()}.insteadOf", OFFICIAL)
+        return dest
+
+    def env(self, branch, head, event):
+        return dict(GITHUB_ACTIONS="true", GITHUB_REPOSITORY="lean-cn-law/lean-cn-law",
+                    GITHUB_REF=f"refs/heads/{branch}", GITHUB_SHA=head, GITHUB_EVENT_NAME=event,
+                    GITHUB_WORKSPACE=str(self.path / branch),
+                    CNLAW_EVENT_BASE_SHA=self.base, CNLAW_EVENT_BASE_REPO="lean-cn-law/lean-cn-law",
+                    CNLAW_EVENT_BASE_REF="main")
+
+    def test_both_workflow_lanes_prepare_pin_before_workers(self):
+        workflow = (Path(__file__).resolve().parents[2] / ".github/workflows/ci.yml").read_text(encoding="utf8")
+        for lane, body in zip(("core", "national"), workflow.split("  verify-national:", 1)):
+            self.assertEqual(body.count("scripts/legacy_import_baseline.py --prepare-ci"), 1)
+            self.assertLess(body.index("scripts/legacy_import_baseline.py --prepare-ci"),
+                            body.index(f"run_ci_workers.py {lane} "))
+            self.assertIn("github.event.pull_request.base.sha", body)
+
+    def test_pr_exact_event_base(self):
+        repo = self.clone("merge")
+        env = self.env("merge", self.merge, "pull_request")
+        result = prepare_ci(repo, env)
+        self.assertEqual(result["base"], self.base)
+        self.assertEqual(result["trustedRef"], MAIN)
+        self.assertEqual(self.git(repo, "rev-parse", MAIN), self.base)
+        self.assertIsNone(context_for_run(repo, env))
+        env[PIN] = self.base
+        self.assertEqual(context_for_run(repo, env), result)
+        self.assertIsNone(context_for_run(repo, {**env, "GITHUB_WORKSPACE": str(self.origin)}))
+        self.assertIsNone(verify_context(result, {**env, "GITHUB_WORKSPACE": str(self.origin)}))
+        self.assertEqual(verify_context(result, env), result)
+        self.assertIsNone(verify_context({**result, "base": self.merge}, env))
+        self.assertIsNone(verify_context({**result, "candidate": self.base}, env))
+        self.assertEqual(json.loads(set_context({**env, ENV:"stale"}, repo)[ENV]), result)
+        env[PIN] = self.draft
+        self.assertIsNone(context_for_run(repo, env))
+        self.assertNotIn(ENV, set_context({**env, ENV:"stale"}, repo))
+
+    def test_manual_deepen_proves_actual_protected_tip(self):
+        repo = self.clone("draft")
+        env = self.env("draft", self.draft, "workflow_dispatch")
+        # PR metadata from arbitrary inputs is irrelevant in manual dispatch.
+        env["CNLAW_EVENT_BASE_SHA"] = self.draft
+        self.assertEqual(self.git(repo, "rev-parse", "--is-shallow-repository"), "true")
+        result = prepare_ci(repo, env)
+        self.assertEqual(result["base"], self.base)
+        self.assertEqual(self.git(repo, "merge-base", MAIN, self.draft), self.base)
+
+    def test_manual_ahead_main_and_unsupported_scope_fail_closed(self):
+        self.git(self.origin, "commit", "--allow-empty", "-qm", "main moved")
+        repo = self.clone("draft")
+        env = self.env("draft", self.draft, "workflow_dispatch")
+        self.assertIsNone(prepare_ci(repo, env))
+        for ref in ("refs/heads/main", "refs/heads/bot/sync-status", "refs/tags/foo"):
+            self.assertIsNone(prepare_ci(repo, {**env, "GITHUB_REF":ref}))
+
+    def test_pr_bad_event_or_unofficial_source_rejected(self):
+        repo = self.clone("merge")
+        env = self.env("merge", self.merge, "pull_request")
+        self.assertIsNone(prepare_ci(repo, {**env,"CNLAW_EVENT_BASE_SHA":self.merge}))
+        self.assertIsNone(prepare_ci(repo, {**env,"CNLAW_EVENT_BASE_SHA":self.draft}))
+        self.assertIsNone(prepare_ci(repo, {**env,"CNLAW_EVENT_BASE_REPO":"fork/repo"}))
+        self.assertIsNone(prepare_ci(repo, {**env,"GITHUB_SHA":self.base}))
+        self.assertIsNone(prepare_ci(repo, {**env,"GITHUB_WORKSPACE":str(self.origin)}))
+        self.git(repo, "remote", "set-url", "origin", "https://example.invalid/fork.git")
+        self.assertIsNone(prepare_ci(repo, env))
+        self.assertIsNone(trusted_context(repo))
+
+if __name__ == "__main__":
+    unittest.main()

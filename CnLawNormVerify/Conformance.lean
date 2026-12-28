@@ -10,6 +10,7 @@ import Lean.Meta.RecExt
 import Lean.Meta.Transform
 import Lean.DeclarationRange
 import Lean.Parser.Module
+import Lean.Elab.Import
 
 open Lean CnLaw CnLaw.LawSource CnLaw.LegalModel
 
@@ -903,13 +904,84 @@ private def standaloneSourceSummary (m : String)
   s!"STANDALONE SOURCES {status} {m}: complete={complete} excerpt={results.count .excerpt} " ++
     s!"mismatch={results.count .mismatch} unavailable={results.count .unavailableEvidence}"
 
+/-- A verified repository baseline supplied by the review orchestration. No
+baseline is supplied by the ordinary API. The candidate is never its own base. -/
+structure LegacyImportBaseline where
+  gitRoot : String
+  candidate : String
+  base : String
+  trustedRef : String
+
+private def sha40 (raw : String) : Bool :=
+  raw.length == 40 && raw.toList.all (fun c => "0123456789abcdef".contains c)
+
+/-- Recheck local Git objects and the actual source consumed by the audit.
+Only the exact pre-transition importer may retain this direct import.
+Missing objects, changed bytes, already-deprecated baseline targets,
+unverified repository configuration, and unparsed imports fail closed. -/
+def LegacyImportBaseline.verifiedImport
+    (baseline : LegacyImportBaseline) (sourceRoot : String)
+    (owner dependency : Name) : IO (Option String) := do
+  try
+    if !sha40 baseline.base || !sha40 baseline.candidate ||
+        baseline.base == baseline.candidate then return none
+    let onCI := (← IO.getEnv "GITHUB_ACTIONS") == some "true"
+    if onCI then
+      let some workspace ← IO.getEnv "GITHUB_WORKSPACE" | return none
+      if (← IO.getEnv "GITHUB_REPOSITORY") != some "lean-cn-law/lean-cn-law" ||
+          (← IO.getEnv "GITHUB_SHA") != some baseline.candidate ||
+          (← IO.getEnv "CNLAW_CI_TRUSTED_BASE_SHA") != some baseline.base ||
+          baseline.trustedRef != "refs/remotes/origin/main" then return none
+      let actualRoot ← IO.FS.realPath ⟨workspace⟩
+      let suppliedRoot ← IO.FS.realPath ⟨baseline.gitRoot⟩
+      if actualRoot.toString != suppliedRoot.toString then return none
+    let remote ← if baseline.trustedRef == "refs/remotes/origin/main" then pure "origin"
+      else if baseline.trustedRef == "refs/remotes/upstream/main" then pure "upstream"
+      else return none
+    let git (args : Array String) := IO.Process.output {
+      cmd := "git", args := #["-C", baseline.gitRoot] ++ args }
+    let url ← git #["config", "--get", s!"remote.{remote}.url"]
+    if url.exitCode != 0 || !(["https://github.com/lean-cn-law/lean-cn-law",
+        "https://github.com/lean-cn-law/lean-cn-law.git",
+        "git@github.com:lean-cn-law/lean-cn-law.git",
+        "ssh://git@github.com/lean-cn-law/lean-cn-law.git"].contains url.stdout.trimAscii.toString)
+      then return none
+    let candidate ← git #["rev-parse", baseline.candidate ++ "^{commit}"]
+    if candidate.exitCode != 0 || candidate.stdout.trimAscii.toString != baseline.candidate then return none
+    let head ← git #["rev-parse", "HEAD"]
+    if head.exitCode != 0 || head.stdout.trimAscii.toString != baseline.candidate then return none
+    if onCI then
+      let pinned ← git #["rev-parse", baseline.trustedRef]
+      if pinned.exitCode != 0 || pinned.stdout.trimAscii.toString != baseline.base then return none
+    let merge ← git #["merge-base", "--all", baseline.trustedRef, baseline.candidate]
+    if merge.exitCode != 0 || merge.stdout.trimAscii.toString != baseline.base then return none
+    let ownerPath := ((Lean.modToFilePath ⟨"."⟩ owner "lean").toString.replace "\\" "/").drop 2 |>.toString
+    let depPath := ((Lean.modToFilePath ⟨"."⟩ dependency "lean").toString.replace "\\" "/").drop 2 |>.toString
+    let importer ← git #["show", baseline.base ++ ":" ++ ownerPath]
+    let candidateImporter ← git #["show", baseline.candidate ++ ":" ++ ownerPath]
+    let oldTarget ← git #["show", baseline.base ++ ":" ++ depPath]
+    if importer.exitCode != 0 || candidateImporter.exitCode != 0 || oldTarget.exitCode != 0 ||
+        oldTarget.stdout.contains "deprecated_module" then return none
+    let actual ← IO.FS.readFile (Lean.modToFilePath ⟨sourceRoot⟩ owner "lean")
+    let normalize (s : String) := s.replace "\r\n" "\n"
+    if normalize actual != normalize importer.stdout ||
+        normalize candidateImporter.stdout != normalize importer.stdout then return none
+    let (imports, _, _) ← Lean.Elab.parseImports (normalize importer.stdout) (some ownerPath)
+    if !imports.any (fun imp => imp.module == dependency) then return none
+    let blob ← git #["rev-parse", baseline.base ++ ":" ++ ownerPath]
+    if blob.exitCode != 0 then return none
+    return some blob.stdout.trimAscii.toString
+  catch _ =>
+    return none
+
 unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (advisory : Bool := false) (strictValidity : Bool := false)
     (structures : List NormSemanticsPilot.SourceStructure := [])
     (completeSources : List NormSemanticsPilot.CompleteSourceEvidence := [])
     (newGateAdvisory : Bool := false)
     (registeredCatalog : List (String × String) := [])
     (antiBypassAdvisory : Bool := false)
-    (existingOrgIdConsumers : List String := []) : MetaM Unit := do
+    (existingOrgIdConsumers : List String := [])
+    (legacyImportBaseline : Option LegacyImportBaseline := none) : MetaM Unit := do
   let env ← getEnv
   -- Keep the original iteration order. Membership is queried for every
   -- declaration in the environment, including unrelated imported libraries.
@@ -1606,8 +1678,15 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
         if let some depIdx := env.getModuleIdx? imp.module then
           if (env.getDeprecatedModuleByIdx? depIdx).isSome then
             let message := s!"{m}: direct import of deprecated module {imp.module}"
-            strictErrors := strictErrors.push message
-            errors := errors.push message
+            let legacy ← match legacyImportBaseline with
+              | none => pure none
+              | some baseline => baseline.verifiedImport sourceRoot ownerModule imp.module
+            match legacy, legacyImportBaseline with
+            | some blob, some baseline =>
+              IO.println s!"REVIEW legacy deprecated import: {message}; base={baseline.base}; importerBlob={blob}"
+            | _, _ =>
+              strictErrors := strictErrors.push message
+              errors := errors.push message
 
     let mut visited : Std.HashSet Name := {}
     let mut j := 0

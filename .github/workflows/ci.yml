@@ -68,6 +68,16 @@ jobs:
         with:
           python-version: "3.12"
 
+      # Resolve only official PR metadata or the actual protected official
+      # main ref for a manual branch. No audit code fetches or guesses a base.
+      - name: Verify protected baseline for deprecated import transitions
+        if: steps.changes.outputs.docs_only != 'true' && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch')
+        env:
+          CNLAW_EVENT_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          CNLAW_EVENT_BASE_REPO: ${{ github.event.pull_request.base.repo.full_name }}
+          CNLAW_EVENT_BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: python3 scripts/legacy_import_baseline.py --prepare-ci
+
       - name: Check isolated registries, AxiomAudit, mappings, snapshots and defect ledger
         if: steps.changes.outputs.docs_only == 'true'
         run: python3 scripts/verify_all.py --stage topic --ci
@@ -294,7 +304,7 @@ jobs:
             exit "$status"
           }
           if [[ "$GITHUB_EVENT_NAME" != push ]]; then
-            base=$(git rev-parse HEAD^1)
+            base=${CNLAW_CI_TRUSTED_BASE_SHA:-$(git rev-parse HEAD^1)}
           fi
           proofs_pid=""
           run_proofs() {
@@ -548,6 +558,16 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+
+      # Resolve only official PR metadata or the actual protected official
+      # main ref for a manual branch. No audit code fetches or guesses a base.
+      - name: Verify protected baseline for deprecated import transitions
+        if: steps.changes.outputs.docs_only != 'true' && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch')
+        env:
+          CNLAW_EVENT_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          CNLAW_EVENT_BASE_REPO: ${{ github.event.pull_request.base.repo.full_name }}
+          CNLAW_EVENT_BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: python3 scripts/legacy_import_baseline.py --prepare-ci
 
       - name: Install Z3 witness dependencies
         run: python3 -m pip install -r scripts/search-requirements.txt

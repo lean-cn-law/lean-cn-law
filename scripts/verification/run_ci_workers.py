@@ -11,6 +11,8 @@ import time
 
 ROOT = Path(__file__).resolve().parents[2]
 SHARDS = {"core": (0, 2), "national": (1, 3)}
+sys.path.insert(0, str(ROOT / "scripts"))
+from legacy_import_baseline import set_context
 
 
 def copy_shallow_pack(root, target, sha):
@@ -191,6 +193,9 @@ def regress(index, groups, seed):
         # Copy on write where available. Never hardlink writable build files.
         copy_seed_tree(seed, folder)
         env = dict(os.environ, CNLAW_TEST_LEAN_HEADER="1")
+        # The seed deliberately has no remote; resolve the protected baseline
+        # from the original audited repository before entering an isolated worker.
+        set_context(env, ROOT)
         # Each Lean-capable regression worker runs next to several independent
         # compilers and primary checks. Avoid per-fixture thread pools on
         # four-core runners.
@@ -238,7 +243,7 @@ def parallel_gates(lane):
 def primary_env(folder, parallel):
     # Only the main PR commands use this launcher. Never put it on the
     # workflow PATH or pass it to the private regression checkouts.
-    env = dict(os.environ, CNLAW_CI_LAKE="", CNLAW_NATIVE_INVENTORY="1")
+    env = set_context(dict(os.environ, CNLAW_CI_LAKE="", CNLAW_NATIVE_INVENTORY="1"), ROOT)
     if parallel:
         lake = shutil.which("lake")
         if not lake:

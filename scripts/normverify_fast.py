@@ -31,6 +31,7 @@ if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
 import corpus_checksums  # noqa: E402
+from legacy_import_baseline import ENV as LEGACY_BASELINE_ENV, decode_context, lean_argument
 from generation import build_norm_verify  # noqa: E402
 from parsers import (  # noqa: E402
     ARTICLE_LABEL_RE,
@@ -1635,6 +1636,7 @@ def render_combined_fast_driver(
     complete_source_defs: str = "",
     article_filters: set[tuple[int | str, int]] | None = None,
     source_root: str = ".",
+    legacy_import_baseline_lean: str = "",
 ) -> str:
     """Render ONE combined Lean driver executing Conformance + Scoped Discovery + Projections/Coverage."""
     q = lambda s: json.dumps(s, ensure_ascii=False)
@@ -1702,7 +1704,7 @@ def render_combined_fast_driver(
         f"      (completeSources := {complete_sources_lean})",
         "      (newGateAdvisory := false)",
         f"      (registeredCatalog := {registered_catalog_lean})",
-        "      (antiBypassAdvisory := false)",
+        "      (antiBypassAdvisory := false)" + legacy_import_baseline_lean,
         "  catch e =>",
         '    IO.println ("CONFORMANCE_THROW " ++ (← e.toMessageData.toString))',
         "",
@@ -2250,6 +2252,7 @@ def run_fast_verification(
         complete_source_defs=complete_defs,
         registered_catalog_lean=registered_catalog_lean,
         article_filters=article_filters,
+        legacy_import_baseline_lean=lean_argument(decode_context(os.environ.get(LEGACY_BASELINE_ENV))),
     )
 
     with tempfile.TemporaryDirectory() as tmp:

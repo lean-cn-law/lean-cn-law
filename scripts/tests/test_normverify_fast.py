@@ -576,6 +576,7 @@ class NormVerifyFastUnitTest(unittest.TestCase):
         self.assertIn("auditSemantics", driver)
         self.assertIn('(registeredCatalog := [("cn_03_001", "中华人民共和国民法典")])', driver)
         self.assertIn("(antiBypassAdvisory := false)", driver)
+        self.assertNotIn("legacyImportBaseline :=", driver)  # ordinary driver stays strict
         self.assertIn("discoverNormVerifyFor evalModules", driver)
         self.assertIn("CnLawNormVerify.enumerationProjectionRegressions", driver)
         self.assertIn("CnLawNormVerify.articleRecordCoverage", driver)
@@ -1286,6 +1287,27 @@ class NormVerifyFastLeanIntegrationTest(unittest.TestCase):
         self.assertEqual([(r["start"], r["end"], r["text"]) for r in report["unmappedSourceSpans"]],
                          [(38, 39, "到"), (52, 53, "的"), (58, 60, "为止")])
 
+    def assert_checked_legacy_import_review(self, report, module, dependency):
+        """An eligible incumbent emits the exact immutable base/blob, not silence.
+        Future removal of the deprecated import needs no migration review.
+        """
+        from legacy_import_baseline import ENV, PIN, decode_context, git
+        owner_path = module.replace(".", "/") + ".lean"
+        dep_path = dependency.replace(".", "/") + ".lean"
+        if (f"import {dependency}" not in (ROOT / owner_path).read_text(encoding="utf-8").splitlines()
+                or "deprecated_module" not in (ROOT / dep_path).read_text(encoding="utf-8")):
+            return
+        context = decode_context(os.environ.get(ENV))
+        if os.environ.get("GITHUB_ACTIONS") == "true" and os.environ.get(PIN):
+            self.assertIsNotNone(context, "CI verified baseline context lost in the regression worker")
+        if context is None:
+            return  # Original strict conformance/status assertions remain in force.
+        blob = git(Path(context["gitRoot"]), "rev-parse", f"{context['base']}:{owner_path}")
+        self.assertIsNotNone(blob)
+        expected = (f"legacy deprecated import: {module}: direct import of deprecated module {dependency}; "
+                    f"base={context['base']}; importerBlob={blob}")
+        self.assertIn(expected, report["conformanceReviews"])
+
     def test_real_civil_code_module_fast_check_via_verified_manifest(self):
         report = nf.run_fast_verification(
             "CnLaw.Semantics.CivilCommercial.Contracts.PropertyBinding",
@@ -1295,6 +1317,9 @@ class NormVerifyFastLeanIntegrationTest(unittest.TestCase):
         self.assertEqual(report["status"], "partial", msg=json.dumps(report, ensure_ascii=False))
         self.assertEqual(report["conformanceErrors"], [])
         self.assertEqual(len(report["articles"]), 1)
+        self.assert_checked_legacy_import_review(report,
+            "CnLaw.Semantics.CivilCommercial.Contracts.PropertyBinding",
+            "CnLaw.Kernel.LegalModel.Attributes")
         art939 = report["articles"][0]
         self.assertEqual((art939["law"], art939["article"]), ("cn_03_001", 939))
         self.assertEqual(art939["mapped"], 9)
@@ -1510,6 +1535,9 @@ end CnLaw.Semantics.FastLoopOverlayTestFixture
         self.assertEqual(report["conformanceErrors"], [])
         self.assertIn(report["status"], {"partial", "complete"})
         self.assertGreater(report["discoveredBindings"], 0)
+        for dependency in ("CnLaw.Kernel.LegalModel.Attributes", "CnLaw.Kernel.Organization"):
+            self.assert_checked_legacy_import_review(report,
+                "CnLaw.Semantics.Criminal.GeneralProvisions.SurrenderAndMerit", dependency)
 
     def test_isolated_lake_workspace_preserves_source_root_lake_on_rebuild(self):
         """Real Lake negative control: rebuilding a seeded dependency in scratch never mutates source_root/.lake."""

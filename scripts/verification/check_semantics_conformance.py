@@ -30,6 +30,7 @@ ANTI_BYPASS_GUARDED_INFRA = (
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from lean_module_path import module_name_for_path, source_path_for_module, valid_module_name
+from legacy_import_baseline import context_for_run, lean_argument, git as baseline_git
 from sync_registry import is_semantics_test
 
 from verify import strip_lean_comments_and_strings  # noqa: E402
@@ -1290,11 +1291,15 @@ def main(argv: list[str] | None = None):
     for batch in module_build_batches(imports):
         subprocess.run(["lake", "build", "CnLawNormVerify.Conformance", *batch],
                        cwd=ROOT, check=True)
+    legacy_context = context_for_run(ROOT) if args.base and not args.inventory else None
+    if legacy_context and baseline_git(ROOT, "rev-parse", args.base) != legacy_context["base"]:
+        legacy_context = None
     with tempfile.TemporaryDirectory() as tmp:
         anti_bypass_args = (
             f" (registeredCatalog := {registered_catalog})"
             + (" (antiBypassAdvisory := true)" if anti_bypass_advisory else "")
             + (f" (existingOrgIdConsumers := {module_argument(legacy_org_ids)})" if legacy_org_ids else "")
+            + lean_argument(legacy_context)
         )
         if advisory_transition or args.inventory or not reverse_dep_modules:
             driver = Path(tmp) / "Audit.lean"
