@@ -578,20 +578,20 @@ open CnLaw
 
 /-- 第53条第1款第（一）项：费率基础有关情况变化或危险程度明显减少（无独立 Norm 记录，仅作文字映射）。 -/
 @[legal_model] def art53P1Item1 : LegalModel (List Art53ItemElement) :=
-  (LawSource.SourceText.inEdition ⟨"cn_03_010", "2015-04-24"⟩ (.ordinary 53) "1.1"
-    "据以确定保险费率的有关情况发生变化，保险标的的危险程度明显减少的").literalModel
+  (LawSource.SourceText.inEdition ⟨"cn_03_010", "2015-04-24"⟩ (.ordinary 53) "1"
+    "（一）据以确定保险费率的有关情况发生变化，保险标的的危险程度明显减少的").literalModel
     "据以确定保险费率的有关情况发生变化，保险标的的危险程度明显减少的。" "第53条第1款第（一）项情形之一。" [.rateBasisOrRiskReduced]
 
 @[legal_model] def art53P1Item1Map : LegalModel.EnumerationMapping art53P1Item1 :=
-  art53P1Item1.mapSingle "据以确定保险费率的有关情况发生变化，保险标的的危险程度明显减少的"
+  art53P1Item1.mapSingle "（一）据以确定保险费率的有关情况发生变化，保险标的的危险程度明显减少的"
 
 /-- 第53条第1款第（二）项：保险标的的保险价值明显减少（无独立 Norm 记录，仅作文字映射）。 -/
 @[legal_model] def art53P1Item2 : LegalModel (List Art53ItemElement) :=
-  (LawSource.SourceText.inEdition ⟨"cn_03_010", "2015-04-24"⟩ (.ordinary 53) "1.2"
-    "保险标的的保险价值明显减少的").literalModel
+  (LawSource.SourceText.inEdition ⟨"cn_03_010", "2015-04-24"⟩ (.ordinary 53) "1"
+    "（二）保险标的的保险价值明显减少的").literalModel
     "保险标的的保险价值明显减少的。" "第53条第1款第（二）项情形之一。" [.insuredValueReduced]
 
 @[legal_model] def art53P1Item2Map : LegalModel.EnumerationMapping art53P1Item2 :=
-  art53P1Item2.mapSingle "保险标的的保险价值明显减少的"
+  art53P1Item2.mapSingle "（二）保险标的的保险价值明显减少的"
 
 end CnLaw.Semantics.CivilCommercial.InsuranceLawDisjoint.PropertyInsuranceNormProjections
