@@ -203,9 +203,18 @@ class ArticleBoundary(unittest.TestCase):
 
     def test_modifier_does_not_borrow_an_ancestor_attachment(self):
         source = (ROOT / "tests/fixtures/authoring/syntax/AuthorMinimalArticle.lean").read_text(encoding="utf8")
-        build_fixture_imports(source)
         marker = '        | ADP "of"'
         self.assertEqual(source.count(marker), 1)
+        # Retain the exact source and assertions of the modifier declaration.
+        # Other independent articles are already compiled by the registered
+        # standalone audit; recompiling all of them for each mutation adds no
+        # coverage to this targeted positive/negative control.
+        start = source.index("formalized_article modifierExample ")
+        end = source.index("formalized_article ", start + 1)
+        prelude_end = source.index("\n-- Local evidence groups")
+        source = source[:prelude_end] + "\n" + source[start:end] + "\nend CnLaw.AuthorMinimalArticle\n"
+        self.assertEqual(source.count(marker), 1)
+        build_fixture_imports(source)
         nested = source.replace(marker, '        | NOUN\n  ' + marker)
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "Modifier.lean"
