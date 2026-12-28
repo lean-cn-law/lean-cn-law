@@ -1,4 +1,5 @@
-import Std
+import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 
 /-!
 VAT Law art. 24(1)(2), 24(2) and 38; Regulation art. 27; Ministry of Finance
@@ -13,8 +14,21 @@ and evidence linkage. Exclude ambiguous or mixed supplies. This tests only
 the item, not final exemption, accounting, waiver, tax due or other relief.
 -/
 namespace CnLaw.Semantics.VatMedicalExemption
+open CnLaw CnLaw.LawSource
 
-inductive Fact where
+@[legal_source] def art24Item2 : LawSource.SourceText where
+  provision := ⟨.registered "cn_05_067", "2024-12-25", .ordinary 24, "1.2"⟩
+  quotation := "（二）医疗机构提供的医疗服务；"
+
+@[legal_source] def art24Para2 : LawSource.SourceText where
+  provision := ⟨.registered "cn_05_067", "2024-12-25", .ordinary 24, "2"⟩
+  quotation := "前款规定的免税项目具体标准由国务院规定。"
+
+@[legal_source] def art38 : LawSource.SourceText where
+  provision := ⟨.registered "cn_05_067", "2024-12-25", .ordinary 38, "1"⟩
+  quotation := "本法自2026年1月1日起施行。《中华人民共和国增值税暂行条例》同时废止。"
+
+@[legal_auxiliary "证据三值技术类型（成立/否定/待核），非原文明列词表"] inductive Fact where
   | yes | no | unknown
   deriving DecidableEq, Repr
 
@@ -22,7 +36,7 @@ inductive Fact where
     Scope covers qualifying military and armed police institutions too.
     Exclusion is specifically for for-profit cosmetic medical institutions,
     not for every for-profit provider or every cosmetic service. -/
-structure Provider where
+@[legal_model] structure Provider where
   lawfullyEstablished : Fact
   institutionalPracticeQualification : Fact
   inMedicalCategory : Fact
@@ -33,20 +47,20 @@ structure Provider where
     the applicable place, time, item, unit and pricing basis led by a prefecture-
     level or higher healthcare security department, including government-guided
     or duly negotiated prices where applicable. No guessed benchmark. -/
-inductive Price where
+@[legal_model] inductive Price where
   | verified (chargedFen referenceFen : Nat)
   | unresolved
   deriving DecidableEq, Repr
 
-def Price.check : Price → Fact
+@[legal_model] def Price.check : Price → Fact
   | .verified charged limit => if charged ≤ limit then .yes else .no
   | .unresolved => .unknown
 
-inductive PublicService where
+@[legal_model] inductive PublicService where
   | epidemicPrevention | healthQuarantine
   deriving DecidableEq, Repr
 
-inductive Supply where
+@[legal_model] inductive Supply where
   /-- Direct service to a care recipient; listing is in the national medical
       service price item specification, not merely a local billing list. -/
   | patient (toCareRecipient nationallyListed : Fact) (price : Price)
@@ -56,19 +70,19 @@ inductive Supply where
   | outsideOrUnclassified
   deriving DecidableEq, Repr
 
-inductive Result where
+@[legal_model] inductive Result where
   | matchesItem | outsideItem | unresolved | outOfScope
   deriving DecidableEq, Repr
 
-def Provider.requirements (p : Provider) : List Fact :=
+@[legal_model] def Provider.requirements (p : Provider) : List Fact :=
   [p.lawfullyEstablished, p.institutionalPracticeQualification,
    p.inMedicalCategory, p.outsideForProfitCosmeticExclusion]
 
-private def evaluate (xs : List Fact) : Result :=
+@[legal_auxiliary "三值合取归约：任一否定即项目外，无否定有待核即未决"] private def evaluate (xs : List Fact) : Result :=
   if .no ∈ xs then .outsideItem
   else if .unknown ∈ xs then .unresolved else .matchesItem
 
-private def classify (year : Nat) (p : Provider) (s : Supply) : Result :=
+@[legal_auxiliary "assess 的项目分流计算，法源绑定见 assessModel"] private def classify (year : Nat) (p : Provider) (s : Supply) : Result :=
   if year < 2026 then .outOfScope else
     match s with
     | .patient recipient listed price =>
@@ -78,7 +92,7 @@ private def classify (year : Nat) (p : Provider) (s : Supply) : Result :=
 
 /-- The version includes the applicable legal period. Linkage covers every
     provider, service and price record used for the same single supply. -/
-structure Scope where
+@[legal_model] structure Scope where
   applicableVersion : Fact
   sameTransaction : Fact
   sameSupplier : Fact
@@ -86,11 +100,11 @@ structure Scope where
 
 /-- Short name for the all-verified pattern in theorem statements and examples.
     It supplies no evidence by itself. -/
-def confirmed : Scope := ⟨.yes, .yes, .yes⟩
+@[legal_model] def confirmed : Scope := ⟨.yes, .yes, .yes⟩
 
 /-- Public entry point. A known scope mismatch is outside this model, not a
     negative ruling. While a required scope fact is missing, no item can pass. -/
-def assess (g : Scope) (year : Nat) (p : Provider) (s : Supply) : Result :=
+@[legal_model] def assess (g : Scope) (year : Nat) (p : Provider) (s : Supply) : Result :=
   if .no ∈ [g.applicableVersion, g.sameTransaction, g.sameSupplier] then .outOfScope
   else if g = confirmed then classify year p s else .unresolved
 
@@ -131,7 +145,7 @@ theorem at_limit (n : Nat) : (Price.verified n n).check = .yes := by simp [Price
 theorem above_limit (charged limit : Nat) (h : limit < charged) :
     (Price.verified charged limit).check = .no := by simp [Price.check, Nat.not_le.mpr h]
 
-private theorem evaluate_iff (xs : List Fact) :
+@[legal_auxiliary "三值合取归约的成立充要"] private theorem evaluate_iff (xs : List Fact) :
     evaluate xs = .matchesItem ↔ ∀ x ∈ xs, x = .yes := by
   constructor
   · intro h x hx
@@ -144,7 +158,7 @@ private theorem evaluate_iff (xs : List Fact) :
     have hu : Fact.unknown ∉ xs := fun hm => by have := h _ hm; contradiction
     simp [evaluate, hn, hu]
 
-def Provider.qualified (p : Provider) : Prop :=
+@[legal_model] def Provider.qualified (p : Provider) : Prop :=
   p.lawfullyEstablished = .yes ∧ p.institutionalPracticeQualification = .yes ∧
     p.inMedicalCategory = .yes ∧ p.outsideForProfitCosmeticExclusion = .yes
 
@@ -180,8 +194,8 @@ theorem public_unresolved (y : Nat) (h : 2026 ≤ y) (p : Provider) (k : PublicS
       Fact.no ∉ p.requirements ++ [a] ∧ Fact.unknown ∈ p.requirements ++ [a] := by
   simp only [assess, confirmed, classify, Nat.not_lt.mpr h, ↓reduceIte, evaluate]; grind
 
-private def clinic : Provider := ⟨.yes,.yes,.yes,.yes⟩
-private def visit := Supply.patient .yes .yes (.verified 10000 10000)
+@[legal_auxiliary "回归算例的合格医疗机构输入"] private def clinic : Provider := ⟨.yes,.yes,.yes,.yes⟩
+@[legal_auxiliary "回归算例的患者医疗服务输入"] private def visit := Supply.patient .yes .yes (.verified 10000 10000)
 
 example : assess confirmed 2025 clinic visit = .outOfScope := by decide
 example : assess confirmed 2026 clinic visit = .matchesItem := by decide
@@ -206,5 +220,37 @@ example : assess ⟨.yes,.yes,.unknown⟩ 2026 clinic visit = .unresolved := by 
 example : assess ⟨.no,.yes,.yes⟩ 2026 clinic visit = .outOfScope := by decide
 example : assess ⟨.yes,.no,.yes⟩ 2026 clinic visit = .outOfScope := by decide
 example : assess ⟨.yes,.yes,.no⟩ 2026 clinic visit = .outOfScope := by decide
+
+
+/-- 第24条第一款第二项的项目级模型绑定。仅判断该项项目条件，
+不判断最终免税、单独核算、放弃优惠、应纳税额或其他优惠；
+公告第二条第二项第21点委托医疗另行处理，不在本模型裁决。 -/
+@[legal_model] def assessModel :
+    LegalModel (Scope → Nat → Provider → Supply → Result) :=
+  LegalModel.literal art24Item2
+    "医疗机构提供的医疗服务属免税项目；医疗机构须依法设立并具医疗机构执业资格（含军队、武警部队医疗机构，不含营利性美容医疗机构），医疗服务须按不高于地市级以上医疗保障部门牵头制定的医疗服务价格、为就医者提供《全国医疗服务价格项目规范》所列服务，或向社会提供卫生防疫、卫生检疫服务。"
+    "仅核验单笔已核实普通供应的该项项目条件；适用版本、期间、服务类型、机构身份与证据关联由外部核定，混合或分类不明供应不纳入。不推定最终免税或应税。"
+    assess
+    (supporting := [
+      ⟨⟨⟨.pending "vat-regulation-826" "中华人民共和国增值税法实施条例", "2026-01-01", 27, "1"⟩,
+        "增值税法第二十四条第一款第二项所称医疗机构，是指依据有关规定设立的具有医疗机构执业资格的机构，包括军队、武警部队各级各类医疗机构，不包括营利性美容医疗机构。"⟩,
+        .companionNorm, "国务院依第24条第二款规定的医疗机构口径。"⟩,
+      ⟨⟨⟨.pending "caishui-2026-10" "财政部 税务总局关于增值税法施行后增值税优惠政策衔接事项的公告",
+          "2026-01-30", 2, "1.3"⟩,
+        "增值税法实施条例第二十七条所称医疗机构，具体包括：各级各类医院、门诊部（所）、社区卫生服务中心（站）、急救中心（站）、城乡卫生院、护理院（所）、疗养院、临床检验中心，各级政府及有关部门举办的卫生防疫站（疾病控制中心）、各种专科疾病防治站（所），各级政府举办的妇幼保健所（站）、母婴保健机构、儿童保健机构，各级政府举办的血站（血液中心）等医疗机构，不包括营利性美容医疗机构。"⟩,
+        .companionNorm, "公告第二条第一项第3点：医疗机构具体范围。"⟩,
+      ⟨⟨⟨.pending "caishui-2026-10" "财政部 税务总局关于增值税法施行后增值税优惠政策衔接事项的公告",
+          "2026-01-30", 2, "1.3"⟩,
+        "增值税法第二十四条第一款第二项所称医疗服务，是指医疗机构按照不高于地市级以上医疗保障部门牵头制定的医疗服务价格（包括政府指导价和按照规定由供需双方协商确定的价格等），为就医者提供《全国医疗服务价格项目规范》所列的各项服务，以及医疗机构向社会提供卫生防疫、卫生检疫的服务。"⟩,
+        .companionNorm, "医疗服务的价格上限、项目规范与公共卫生服务范围；价格以分为单位与已核定参照价比较。"⟩,
+      ⟨art24Para2, .relatedProvision, "免税项目具体标准由国务院规定，实施条例与公告据此细化。"⟩,
+      ⟨art38, .relatedProvision, "增值税法自2026年1月1日起施行，模型年份下限据此。"⟩])
+    (externalFacts := ["机构设立与执业资格、医疗机构类别、营利性美容排除、服务对象与项目规范列示、参照价格的地点期间项目单位口径、适用版本与证据关联。"])
+
+/-- 医疗机构四项资格条件的合取谓词绑定，法源与 assessModel 相同。 -/
+@[legal_model] def qualifiedModel : LegalModel (Provider → Prop) :=
+  LegalModel.withExpected assessModel Provider.qualified
+    "医疗机构须同时依法设立、具机构执业资格、属医疗机构类别且不在营利性美容医疗机构排除范围，四项缺一不可，待核不作已满足处理。"
+    "仅机构资格合取；不判断具体服务、价格或最终免税。"
 
 end CnLaw.Semantics.VatMedicalExemption

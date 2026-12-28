@@ -1,6 +1,20 @@
-import Std
+import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 
 namespace CnLaw.Semantics.VatOwnAgriculturalProducts
+open CnLaw CnLaw.LawSource
+
+@[legal_source] def art24Item1 : LawSource.SourceText where
+  provision := ⟨.registered "cn_05_067", "2024-12-25", .ordinary 24, "1.1"⟩
+  quotation := "（一）农业生产者销售的自产农产品，农业机耕、排灌、病虫害防治、植物保护、农牧保险以及相关技术培训业务，家禽、牲畜、水生动物的配种和疾病防治；"
+
+@[legal_source] def art24Para2 : LawSource.SourceText where
+  provision := ⟨.registered "cn_05_067", "2024-12-25", .ordinary 24, "2"⟩
+  quotation := "前款规定的免税项目具体标准由国务院规定。"
+
+@[legal_source] def art38 : LawSource.SourceText where
+  provision := ⟨.registered "cn_05_067", "2024-12-25", .ordinary 38, "1"⟩
+  quotation := "本法自2026年1月1日起施行。《中华人民共和国增值税暂行条例》同时废止。"
 
 /- VAT Act art. 24(1)(1), first limb only; Implementing Regulation art. 26.
    https://fgk.chinatax.gov.cn/zcfgk/c100009/c5237365/content.html
@@ -12,7 +26,7 @@ namespace CnLaw.Semantics.VatOwnAgriculturalProducts
    Item-level evidence only. No determination of other relief, accounting,
    waiver, tax due, agricultural services or purchasing-side credits. -/
 
-inductive Activity | planting | harvesting | raising | catching
+@[legal_model] inductive Activity | planting | harvesting | raising | catching
   deriving DecidableEq, Repr
 
 /-- One externally classified provenance. Direct means the seller itself
@@ -22,7 +36,7 @@ inductive Activity | planting | harvesting | raising | catching
     For a cooperative verify legal establishment and registration of the seller,
     producer membership in that same cooperative and production of this lot.
     Leave mixed, disputed and other special arrangements unresolved. -/
-inductive Origin
+@[legal_model] inductive Origin
   | direct (activity : Activity) (ownOutput : Option Bool)
   | purchasedForResale
   | producedOrProcessedFromPurchasedProduce
@@ -30,7 +44,7 @@ inductive Origin
   | unresolved
   deriving DecidableEq, Repr
 
-structure Sale where
+@[legal_model] structure Sale where
   year : Nat
   /-- Applicable versions and one verified domestic sale by an identified
       unit or individual, with evidence linked to the same seller and lot. -/
@@ -39,7 +53,7 @@ structure Sale where
   primaryUnderAnnex : Option Bool
   origin : Origin
 
-inductive Finding
+@[legal_model] inductive Finding
   | directOutput (activity : Activity)
   | cooperativeOutput
   | outsidePrimaryProducts
@@ -47,14 +61,14 @@ inductive Finding
   | purchasedInputExcluded
   deriving DecidableEq, Repr
 
-def InScope (s : Sale) : Prop :=
+@[legal_model] def InScope (s : Sale) : Prop :=
   2026 ≤ s.year ∧ s.verifiedScope = some true
 
 instance (s : Sale) : Decidable (InScope s) := by unfold InScope; infer_instance
 
 /-- Non-matches concern this item only; none leaves the case for review.
     The cooperative rule does not inherit the open-ended direct-sale window. -/
-def assess (s : Sale) : Option Finding :=
+@[legal_model] def assess (s : Sale) : Option Finding :=
   if InScope s then
     match s.primaryUnderAnnex with
     | none => none
@@ -134,9 +148,9 @@ theorem cooperative_refusal (s : Sale) (r m p : Option Bool)
   split <;> simp_all
   grind
 
-private def sale (o : Origin) : Sale := ⟨2026, some true, some true, o⟩
-private def coop : Sale := sale (.cooperative (some true) (some true) (some true))
-private def crop : Sale := sale (.direct .planting (some true))
+@[legal_auxiliary "回归算例的销售输入构造"] private def sale (o : Origin) : Sale := ⟨2026, some true, some true, o⟩
+@[legal_auxiliary "回归算例的合作社销售输入"] private def coop : Sale := sale (.cooperative (some true) (some true) (some true))
+@[legal_auxiliary "回归算例的种植销售输入"] private def crop : Sale := sale (.direct .planting (some true))
 
 example : assess crop = some (.directOutput .planting) := by decide
 example : assess {crop with year := 2025} = none := by decide
@@ -158,5 +172,33 @@ example : assess {coop with year := 2028} = none := by decide
 example : assess (sale (.cooperative none (some true) (some true))) = none := by decide
 example : assess (sale (.cooperative (some true) (some false) (some true))) = none := by decide
 example : assess (sale (.cooperative (some true) (some true) none)) = none := by decide
+
+/-- 第24条第一款第一项首分句的项目级模型绑定：主法源为增值税法原文，
+实施条例与公告为配套标准。仅判断该项项目条件，不判断最终免税、
+单独核算、放弃优惠、应纳税额、农业服务或购进抵扣。 -/
+@[legal_model] def assessModel : LegalModel (Sale → Option Finding) :=
+  LegalModel.literal art24Item1
+    "农业生产者销售自产农产品属免税项目；自产限于销售者本人直接从事植物种植、收割或动物饲养、捕捞所得，外购初级农产品及用外购农产品生产加工的初级农产品不在该项范围，农民专业合作社销售本社成员生产的初级农产品在2026—2027年按自产处理。"
+    "仅核验单笔已核实境内销售的该项项目条件；产品是否属初级农产品、证据与销售者及批次的关联、适用版本由外部核定。混合、争议及其他特殊归属保留未决，不推定免税或应税。"
+    assess
+    (supporting := [
+      ⟨⟨⟨.pending "vat-regulation-826" "中华人民共和国增值税法实施条例", "2026-01-01", 26, "1"⟩,
+        "增值税法第二十四条第一款第一项所称农业生产者，是指从事农业生产的单位和个人；农产品，是指初级农产品。"⟩,
+        .companionNorm, "国务院依第24条第二款规定的具体标准：农业生产者与初级农产品的口径。"⟩,
+      ⟨⟨⟨.pending "caishui-2026-10" "财政部 税务总局关于增值税法施行后增值税优惠政策衔接事项的公告",
+          "2026-01-30", 2, "1.1"⟩,
+        "《中华人民共和国增值税法实施条例》（以下简称增值税法实施条例）第二十六条所称从事农业生产，是指直接从事植物的种植、收割和动物的饲养、捕捞；初级农产品，是指《财政部 税务总局关于增值税征税具体范围有关事项的公告》（财政部 税务总局公告2026年第9号）附件1《适用9%增值税税率货物范围注释》中的农产品。"⟩,
+        .companionNorm, "公告第二条第一项第1点：直接从事的四类农业生产活动与初级农产品范围。"⟩,
+      ⟨⟨⟨.pending "caishui-2026-10" "财政部 税务总局关于增值税法施行后增值税优惠政策衔接事项的公告",
+          "2026-01-30", 2, "1.1"⟩,
+        "纳税人销售外购的初级农产品，以及用外购农产品生产、加工的初级农产品，不属于本项目免征增值税的范围，应当按照规定缴纳增值税。"⟩,
+        .companionNorm, "外购及用外购农产品生产加工的初级农产品排除于该项。"⟩,
+      ⟨⟨⟨.pending "caishui-2026-10" "财政部 税务总局关于增值税法施行后增值税优惠政策衔接事项的公告",
+          "2026-01-30", 2, "2.1.4"⟩,
+        "农民专业合作社销售本社成员生产的初级农产品，属于农业生产者销售的自产农产品。"⟩,
+        .companionNorm, "公告第二条第二项第1点第（4）目，2026年1月1日至2027年12月31日期间适用；合作社须依法设立和登记。"⟩,
+      ⟨art24Para2, .relatedProvision, "免税项目具体标准由国务院规定，实施条例与公告据此细化。"⟩,
+      ⟨art38, .relatedProvision, "增值税法自2026年1月1日起施行，模型年份下限据此。"⟩])
+    (externalFacts := ["销售者身份、产品初级农产品分类、生产活动与批次归属、合作社设立登记与成员关系、适用版本及证据关联。"])
 
 end CnLaw.Semantics.VatOwnAgriculturalProducts
