@@ -53,18 +53,28 @@ private def protectionEffect : Option NKind := do
   return protectionAndRelations.responsibility
 
 private def assistanceEffect : Option NKind := do
-  let link := minorityDevelopment.assistance
+  let tree := minorityDevelopment.syntax
+  let frame ← tree.localPredicateFrame?
+  let grounds ← frame.argumentAt? .advmod
+  let beneficiary ← frame.argumentAt? .obj
+  let [area] := beneficiary.nominalFrames | none
+  let [kind] := frame.scopedModalities.map (·.value) | none
   let groups := id4 "ethnicMinorities"
-  guard (minorityDevelopment.state == stateNature.subject && minorityDevelopment.beneficiaries == id4 "ethnicMinorityAreas" &&
-    minorityDevelopment.assistanceScope == (.universal, groups, .universal, groups) &&
-    link.participants true == minorityDevelopment.state && link.participants false == minorityDevelopment.beneficiaries &&
-    link.property == minorityDevelopment.basis && minorityDevelopment.basis == (id4 "assistDevelopment", groups,
-      [id4 "minorityFeatures", id4 "minorityNeeds"]))
-  let purposes := minorityDevelopment.developmentPurpose.map fun r =>
-    (r.participants true, r.participants false, r.property)
-  guard (purposes == [id4 "economicDevelopment", id4 "culturalDevelopment"].map fun domain =>
-    (.inl minorityDevelopment.beneficiaries, .inr domain, (id4 "accelerateDevelopment", id4 "minorityAreaDevelopment")))
-  return minorityDevelopment.responsibility
+  guard (frame.subjectBinding?.bind (·.value) == some stateNature.subject &&
+    frame.predicate == some (id4 "assistDevelopment") &&
+    area.head == id4 "ethnicMinorityAreas" && area.qualifiers == [groups] &&
+    (area.quantifierAt? area.headBinding.source).any (· == .universal))
+  guard (grounds.nominalFrames.map (·.head) == [id4 "minorityFeatures",id4 "minorityNeeds"] &&
+    grounds.nominalFrames.all (fun nominal =>
+      (nominal.modifierAt? .nmod).any (fun owner => owner.value == groups &&
+        (nominal.quantifierAt? owner.source).any (· == .universal))))
+  let address ← frame.clauseAt? .xcomp
+  let goal ← tree.predicateFrameAt? address
+  let development ← goal.qualifiedObject?
+  guard (goal.predicate == some (id4 "accelerateDevelopment") &&
+    goal.subjectBinding?.isNone && development.head == id4 "minorityAreaDevelopment" &&
+    development.qualifiers == [id4 "economicDevelopment",id4 "culturalDevelopment"])
+  return kind
 
 private def areaEffect : Option NKind := do
   let link ← autonomousAreasInState.partOfState

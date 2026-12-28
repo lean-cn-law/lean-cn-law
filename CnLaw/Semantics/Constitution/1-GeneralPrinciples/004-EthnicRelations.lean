@@ -209,27 +209,21 @@ formalized_article article4
 
   | S minorityDevelopment source 4 "2"
     -- AI 层级原文：句子｜国家根据各少数民族的特点和需要，帮助各少数民族地区加速经济和文化的发展。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "国家是提供帮助的主体；本款不指定某一机关或具体财政工具。" }
-    | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜根据各少数民族的特点和需要
-      | ADP "根据" =>
-          model basis : (ObjectId × ObjectId × List ObjectId) :=
-            (let grounds := minorityDevelopment.groupFeatures
-             (minorityDevelopment.assist, grounds.subject, grounds.property)) =>
-            { explanation := "依据限定帮助行为，保留特点与需要的归属。" }
-      | NOUN  -- AI 层级原文：名词短语｜各少数民族的特点和需要
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜各少数民族的
-          | DET "各" =>
+    | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜根据各少数民族的特点和需要
+      | ADP "根据", { explanation := "依据限定帮助行为，保留特点与需要的归属。" }
+      | NOUN .obl  -- AI 层级原文：名词短语｜各少数民族的特点和需要
+        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜各少数民族的
+          | DET "各" .det =>
               model groupScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                 { explanation := "以各少数民族为参照，特点和需要都依相应民族判断。" }
           | NOUN "少数民族" =>
               use_term protectionAndRelations.minorityTerm as groups =>
                 { explanation := "复用第一款少数民族概念；特点和需要归属于这些群体。" }
-          | PART "的" =>
-              model groupFeatures : (PropertyAttribution ObjectId (List ObjectId)) :=
-                ⟨minorityDevelopment.groups, minorityDevelopment.grounds⟩ =>
-                { explanation := "特点与需要归于各少数民族。" }
-        | NOUN as grounds  -- AI 层级原文：名词短语｜特点和需要
+          | PART "的" .case, { explanation := "特点与需要归于各少数民族。" }
+          , { description := "两个依据共同属于各少数民族。", adjunctDistribution := .distributive }
+        | NOUN  -- AI 层级原文：名词短语｜特点和需要
           | NOUN "特点" =>
               model features : ObjectId := ⟨"cn.constitution.art4.minorityFeatures"⟩ =>
                 { explanation := "采取帮助措施时应当参照的群体特点，不作为民族身份标准。" }
@@ -238,27 +232,27 @@ formalized_article article4
               model needs : ObjectId := ⟨"cn.constitution.art4.minorityNeeds"⟩ =>
                 { explanation := "与特点并列的另一类依据；缺实证不能代填具体需要。" }
     | PUNCT "，"
-    | VERB  -- AI 层级原文：动词短语｜帮助各少数民族地区加速经济和文化的发展
+    | VERB model responsibility : NKind := .duty  -- AI 层级原文：动词短语｜帮助各少数民族地区加速经济和文化的发展
       | VERB "帮助" =>
           model assist : ObjectId := ⟨"cn.constitution.art4.assistDevelopment"⟩ =>
             { explanation := "「根据……」修饰国家帮助如何进行，不是定义发展或自治地区。" }
-      | NOUN  -- AI 层级原文：名词短语｜各少数民族地区
-        | DET "各" =>
+      | NOUN .obj  -- AI 层级原文：名词短语｜各少数民族地区
+        | DET "各" .det =>
             model areaScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
               { explanation := "受帮助的是各少数民族地区，并非仅自治地方。" }
-        | NOUN "少数民族" =>
+        | NOUN "少数民族" .nmod =>
             use_term protectionAndRelations.minorityTerm as beneficiaryGroups =>
               { explanation := "少数民族限定受帮助地区；群体本身不等于地域。" }
         | NOUN "地区" =>
             model beneficiaries : ObjectId := ⟨"cn.constitution.art4.ethnicMinorityAreas"⟩ =>
               { explanation := "帮助面向少数民族地区，不等同于第三款或第三十条列明的民族自治地方。" }
-      | VERB  -- AI 层级原文：动词短语｜加速经济和文化的发展
+      | VERB .xcomp  -- AI 层级原文：动词短语｜加速经济和文化的发展
         | VERB "加速" =>
             model speedUp : ObjectId := ⟨"cn.constitution.art4.accelerateDevelopment"⟩ =>
               { explanation := "帮助促使两个领域的发展加速；本款未规定速度或硬性期限。" }
-        | NOUN  -- AI 层级原文：名词短语｜经济和文化的发展
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜经济和文化的
-            | NOUN as domains  -- AI 层级原文：名词短语｜经济和文化
+        | NOUN .obj  -- AI 层级原文：名词短语｜经济和文化的发展
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜经济和文化的
+            | NOUN  -- AI 层级原文：名词短语｜经济和文化
               | NOUN "经济" =>
                   model economic : ObjectId := ⟨"cn.constitution.art4.economicDevelopment"⟩ =>
                     { explanation := "发展的领域之一；不把「经济的发展」偷换成第二条的「经济事业」。" }
@@ -266,33 +260,12 @@ formalized_article article4
               | NOUN "文化" .conj =>
                   model cultural : ObjectId := ⟨"cn.constitution.art4.culturalDevelopment"⟩ =>
                     { explanation := "与经济共享「发展」作为中心，不另指定具体文化活动。" }
-            | PART "的" =>
-                model developmentFields : (PropertyAttribution ObjectId (List ObjectId)) :=
-                  ⟨minorityDevelopment.development, minorityDevelopment.domains⟩ =>
-                  { explanation := "两个领域共同限定发展。" }
+            | PART "的" .case, { explanation := "两个领域共同限定发展。" }
           | NOUN "发展" =>
               model development : ObjectId := ⟨"cn.constitution.art4.minorityAreaDevelopment"⟩ =>
                 { explanation := "共同中心语，同时受经济和文化限定。" }
-        , { description := "共同的加速发展目的覆盖经济与文化，但不把地区当成提供帮助的一方。"
-            formalization := fun node =>
-              model developmentPurpose :
-                (List (ObjectRelation Bool (ObjectId ⊕ ObjectId) (ObjectId × ObjectId))) :=
-                (minorityDevelopment.developmentFields.property.map fun domain =>
-                  ⟨fun isArea => if isArea then .inl minorityDevelopment.beneficiaries
-                    else .inr domain, (minorityDevelopment.speedUp, minorityDevelopment.developmentFields.subject)⟩) => node }
-      , { description := "国家是帮助主体，地区是受帮助对象，特点与需要均属于作为参照的少数民族。"
-          formalization := fun node =>
-            -- 国家有按特点和需要提供帮助的职责，不保证某一速度或结果。
-            model responsibility : NKind := .duty =>
-            model assistanceScope :
-              (CnLaw.LegalModel.ScopeQuantifier × ObjectId × CnLaw.LegalModel.ScopeQuantifier × ObjectId) :=
-              (minorityDevelopment.groupScope, minorityDevelopment.groups,
-                minorityDevelopment.areaScope, minorityDevelopment.beneficiaryGroups) =>
-            model assistance :
-              (ObjectRelation Bool ObjectId (ObjectId × ObjectId × List ObjectId)) :=
-              ⟨fun isState => if isState then minorityDevelopment.state
-                else minorityDevelopment.beneficiaries,
-                minorityDevelopment.basis⟩ => node }
+        , { description := "共同的加速发展目的覆盖经济与文化，但不把地区当成提供帮助的一方。" }
+      , { description := "国家有按特点和需要提供帮助的职责，不保证某一速度或结果；地区是受帮助对象。" }
     | PUNCT "。"
 
   | S regionalAutonomy source 4 "3"  -- AI 层级原文：句子｜各少数民族聚居的地方实行区域自治，设立自治机关，行使自治权。
@@ -871,11 +844,27 @@ open ethnicConductBans in
 
 #guard minorityDevelopment.state == ethnicEquality.state
 #guard minorityDevelopment.groups == protectionAndRelations.minority
-#guard minorityDevelopment.assistanceScope ==
-  (.universal, protectionAndRelations.minority, .universal, protectionAndRelations.minority)
-#guard minorityDevelopment.basis ==
-  (minorityDevelopment.assist, protectionAndRelations.minority,
-    [minorityDevelopment.features, minorityDevelopment.needs])
+-- Native source geometry checks common qualification and scoped groups,
+-- rather than an author-assembled boolean-indexed relation.
+private def assistanceGeometry4 : Bool := Id.run do
+  let some frame := minorityDevelopment.syntax.localPredicateFrame? | return false
+  let some grounds := frame.argumentAt? .advmod | return false
+  let some target := frame.argumentAt? .obj | return false
+  let [area] := target.nominalFrames | return false
+  let basis := grounds.nominalFrames
+  let sameOwner := basis.all fun nominal =>
+    (nominal.modifierAt? .nmod).any fun owner =>
+      owner.value == protectionAndRelations.minority &&
+        (nominal.quantifierAt? owner.source).any (· == .universal)
+  return frame.subjectBinding?.bind (·.value) == some minorityDevelopment.state &&
+    frame.predicate == some minorityDevelopment.assist &&
+    frame.scopedModalities.map (·.value) == [.duty] &&
+    basis.map (·.head) == [minorityDevelopment.features,minorityDevelopment.needs] &&
+    sameOwner && area.head == minorityDevelopment.beneficiaries &&
+    area.qualifiers == [protectionAndRelations.minority] &&
+    (area.quantifierAt? area.headBinding.source).any (· == .universal)
+
+#guard assistanceGeometry4
 #guard minorityDevelopment.economic != minorityDevelopment.cultural
 
 private def rows := article4.reviewProjection.sentences
@@ -1122,17 +1111,26 @@ example (org : ObjectId) (e : ObjectId) :
    (.inl regionalAutonomy.place, .inr (.inr regionalAutonomy.organRole), regionalAutonomy.establish),
    (.inl regionalAutonomy.place, .inr (.inl regionalAutonomy.autonomyPower), regionalAutonomy.exercise)]
 
-#guard minorityDevelopment.assistance.participants true == minorityDevelopment.state
-#guard minorityDevelopment.assistance.participants false == minorityDevelopment.beneficiaries
-#guard minorityDevelopment.assistance.property ==
-  (minorityDevelopment.assist, protectionAndRelations.minority,
-    [minorityDevelopment.features, minorityDevelopment.needs])
-#guard minorityDevelopment.developmentPurpose.map (fun rel =>
-  (rel.participants true, rel.participants false, rel.property)) ==
-  [(.inl minorityDevelopment.beneficiaries, .inr minorityDevelopment.economic,
-    (minorityDevelopment.speedUp, minorityDevelopment.development)),
-   (.inl minorityDevelopment.beneficiaries, .inr minorityDevelopment.cultural,
-    (minorityDevelopment.speedUp, minorityDevelopment.development))]
+#guard assistanceGeometry4
+#guard
+  let tree := minorityDevelopment.syntax
+  (tree.localPredicateFrame?).any fun main =>
+    (main.clauseAt? .xcomp).any fun address =>
+      (tree.predicateFrameAt? address).any fun goal =>
+        goal.predicate == some minorityDevelopment.speedUp &&
+        goal.subjectBinding?.isNone &&
+        (goal.qualifiedObject?).any fun development =>
+          development.head == minorityDevelopment.development &&
+          development.qualifiers == [minorityDevelopment.economic,minorityDevelopment.cultural]
+
+#guard
+  let tree := minorityDevelopment.syntax
+  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := tree.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``minorityDevelopment.beneficiaries then node.withDependency .obl else node
+  tree.components.map (·.text) == changed.components.map (·.text) &&
+    (changed.localPredicateFrame?).all (fun frame =>
+      frame.membersAt? .obj != some [minorityDevelopment.beneficiaries])
 
 
 #guard targetedNative .established (fun key =>

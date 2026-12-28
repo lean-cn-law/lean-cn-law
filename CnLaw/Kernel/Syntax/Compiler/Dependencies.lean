@@ -116,8 +116,8 @@ def schedulePrivateModels (mapping : Name) (words : Array NamedModelWord)
       output := output.push cmd
     else
       let (id, ty, value) := (word.bound, word.type, word.value)
-      output := output.push (← `(@[formalized_node_payload, legal_auxiliary "AI: typed value of the named syntax node"]
-        def $id : $ty := $value))
+      output := output.push (← namedPayloadDeclaration id ty value
+        (quote "AI: typed value of the named syntax node"))
       if let some editions := scope then
         if let some exported := word.exportedTerm then
           output := output.push (← exportedWordDeclaration words mapping word exported editions)
@@ -691,8 +691,7 @@ def compileSentenceModel (mapping reading : TSyntax `ident) (words : Array Named
     let description := Syntax.mkStrLit (if node.output then
       "AI: typed value of the named syntax node"
       else "AI: typed source node referenced by a later root field")
-    commands := commands.push (← `(@[formalized_node_payload, legal_auxiliary $description:str]
-      def $bound : $nodeType := $nodeValue))
+    commands := commands.push (← namedPayloadDeclaration bound nodeType nodeValue description)
     -- The next dependent may be a typed use_term within this very sentence.
     if let some scope := termScope then
       if let some exported := node.exportedTerm then

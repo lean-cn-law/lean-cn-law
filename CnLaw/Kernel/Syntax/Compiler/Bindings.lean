@@ -168,6 +168,19 @@ def nodeValueType (ty : Option (TSyntax `term)) (value : TSyntax `term) :
     unless ty.raw.isOfKind ``Lean.Parser.Term.hole do return ty
   `(type_of% $value)
 
+/-- Inferred payloads were lowered with a type_of% copy of their own value.
+Elaborate that proof-bearing value once, using Lean's ordinary inferred
+definition. An authored explicit type (or a different type expression)
+continues to supply the expected type exactly as before. -/
+def namedPayloadDeclaration (bound : Ident) (ty value : TSyntax `term)
+    (description : TSyntax `str) : MacroM (TSyntax `command) := do
+  if let `(type_of% $inferred:term) := ty then
+    if inferred.raw == value.raw then
+      return ← `(@[formalized_node_payload, legal_auxiliary $description:str]
+        def $bound := $value)
+  `(@[formalized_node_payload, legal_auxiliary $description:str]
+      def $bound : $ty := $value)
+
 def lowerNodeModel (tree : TSyntax `term) : MacroM (TSyntax `term) := do
   let `(model $[$role:generatedModelOutput]? $name:ident $[: $ty:term]? := $value:term
       $[at_slot $anchor:term]? $[, $offer:term]? => $body:term) := tree |

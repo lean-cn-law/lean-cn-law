@@ -236,3 +236,69 @@ private def observation (actor event person : ObjectId) :
     else node
   rejects wrongFirst && rejects extra
 end NativeSharedSubjectCase
+
+
+namespace NativeObliqueConditionGeometry
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
+edition_family for registered "native-oblique-condition" titled "Native oblique conditions" where
+  enacted ("initial",20260101)
+  amended ("later",20270101)
+formalized_article fixture retained_from .enactedinitial where
+  | S handling source 1 "1" model rule := handling.duty
+    | ADP .adjunction .obl
+      | ADP "For ", { explanation := "The actual oblique trigger." }
+      | NOUN .obl
+        | NOUN .any as forms condition
+          | NOUN "petitions" => model petition : ObjectId := ⟨"fixture.oblique.petition"⟩ => { explanation := "First actual submission." }
+          | CCONJ " or "
+          | NOUN "reports" .conj => model report : ObjectId := ⟨"fixture.oblique.report"⟩ => { explanation := "Second actual submission." }
+    | PUNCT ", "
+    | NOUN .nsubj condition
+      | NOUN "agencies" => model agency : ObjectId := ⟨"fixture.oblique.agency"⟩ => { explanation := "Responsible legal subject." }
+    | VERB
+      | AUX " must " .aux => model duty : NKind := .duty => { explanation := "Duty, independently of its performance." }
+      | VERB "review" => model review : ObjectId := ⟨"fixture.oblique.review"⟩ => { explanation := "Separate actual action." }
+    | PUNCT "."
+
+private def actualRole (tree : ClauseTree ReviewTypeBinding) (field : Lean.Name)
+    (role : UD.DepRel) (object : ObjectId) : Bool :=
+  (tree.fieldOccurrence? field).any fun occurrence =>
+    (occurrence.2.value.cat.conditionInput.bind tree.conditionSource?).any fun source =>
+      source.role == role && source.binding.source == occurrence.1 && source.binding.value == object
+
+#guard [Edition.enactedinitial,Edition.amendedlater].all fun edition =>
+  (handling.rule.queryAt edition).any fun q =>
+    q.hasSelectedProvision && q.tree.matchesReading q.reading &&
+    q.reading.source.provision.edition == (if edition == .enactedinitial then "initial" else "later") &&
+    actualRole q.tree ``handling.agency .nsubj handling.agency &&
+    actualRole q.tree ``handling.petition .obl handling.petition &&
+    actualRole q.tree ``handling.report .obl handling.report &&
+    (q.tree.fieldOccurrence? ``handling.review).any (fun occurrence => occurrence.2.value.cat.conditionInput.isNone) &&
+    [FactStatus.established,.negated,.undetermined].all fun actor =>
+      [FactStatus.established,.negated,.undetermined].all fun first =>
+        [FactStatus.established,.negated,.undetermined].all fun second =>
+          let observe := fun (role : UD.DepRel) (object : ObjectId) =>
+            if role == .nsubj && object == handling.agency then actor
+            else if role == .obl && object == handling.petition then first
+            else if role == .obl && object == handling.report then second
+            else .undetermined
+          let expected := actor.and (first.or second)
+          let bySource : SourceConditionEvidence := ⟨fun source => observe source.role source.binding.value⟩
+          let byRole : RoleConditionEvidence := ⟨observe⟩
+          (q.evaluate (RuleCase.mk .established bySource)).toOption.any (·.status == expected) &&
+          (q.evaluate (RuleCase.mk .established byRole)).toOption.any (·.status == expected)
+
+-- The nominal complement inside an oblique is not an independent direct
+-- object of the surrounding clause. Same text and legal object cannot hide
+-- that wrong dependency, and neither factual adapter can accept it.
+#guard [Edition.enactedinitial,Edition.amendedlater].all fun edition =>
+  (handling.rule.queryAt edition).any fun q =>
+    let wrong : ClauseTree ReviewTypeBinding := q.tree.fold fun label children =>
+      let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+      if label.cat.linguistic == some (.lex .NOUN) && label.cat.dependency == some .obl then
+        node.withDependency .obj else node
+    let candidate := {q with originCertificate := none, tree := wrong}
+    q.tree.components.map (·.text) == wrong.components.map (·.text) &&
+      (candidate.evaluate (RuleCase.mk .established (SourceConditionEvidence.mk fun _ => .established))).toOption.isNone &&
+      (candidate.evaluate (RuleCase.mk .established (RoleConditionEvidence.mk fun _ _ => .established))).toOption.isNone
+end NativeObliqueConditionGeometry

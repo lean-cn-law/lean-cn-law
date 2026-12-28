@@ -192,43 +192,42 @@ formalized_article article41
                 (evidence : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
               abuseRule.activeStatus (scope, classify person holder, evidence person event item factsItem)) => node }
     | PUNCT "。"
-  | S handlePetitions source 41 "2"
+  | S handlePetitions source 41 "2" model handlingRule := handlePetitions.dutyModality
     -- AI 层级原文：句子｜对于公民的申诉、控告或者检举，有关国家机关必须查清事实，负责处理。
-    | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对于公民的申诉、控告或者检举
-      | ADP "对于", { explanation := "查处义务的触发事项。", value := .term handlePetitions.petitions }
-      | NOUN  -- AI 层级原文：名词短语｜公民的申诉、控告或者检举
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜公民的
+    | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜对于公民的申诉、控告或者检举
+      | ADP "对于", { explanation := "查处义务的触发事项。" }
+      | NOUN .obl  -- AI 层级原文：名词短语｜公民的申诉、控告或者检举
+        | NOUN .adjunction .nmod condition applicant  -- AI 层级原文：名词短语·修饰｜公民的
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
                 model applicant := protectListedOwnership.citizen =>
                   { explanation := "沿用公民身份术语。" }
-          | PART "的", { explanation := "公民是提出者。", value := .term handlePetitions.applicant }
-        | NOUN as petitions  -- AI 层级原文：名词短语｜申诉、控告或者检举
+          | PART "的" .case, { explanation := "公民是提出者。" }
+          , { description := "三种提交事项共同归属于同一公民。", adjunctDistribution := .distributive }
+        | NOUN .any as petitions condition  -- AI 层级原文：名词短语｜申诉、控告或者检举
           | NOUN "申诉" =>
               use_term oversight.appealTerm as petitionAppeal =>
                 { explanation := "所列提交方式之一，分别判断。" }
           | PUNCT "、"
-          | NOUN "控告" =>
+          | NOUN "控告" .conj =>
               use_term oversight.accusationTerm as petitionAccusation =>
                 { explanation := "所列提交方式之一，分别判断。" }
-          | CCONJ "或者" =>
-              model anySubmission := FactStatus.any =>
-                { explanation := "三种事项任一项已提交即可，不要求三项齐备。" }
-          | NOUN "检举" =>
+          | CCONJ "或者", { explanation := "三种事项任一项已提交即可，不要求三项齐备。" }
+          | NOUN "检举" .conj =>
               use_term oversight.reportTerm as petitionReport =>
                 { explanation := "所列提交方式之一，分别判断。" }
     | PUNCT "，"
-    | NOUN  -- AI 层级原文：名词短语｜有关国家机关
-      | ADJ "有关" => model relevant := oversight.relevant => { explanation := "负责机关须与该次提交有法定关联。" }
+    | NOUN .nsubj condition handlingOrgan  -- AI 层级原文：名词短语｜有关国家机关
+      | ADJ "有关" .amod => model relevant := oversight.relevant => { explanation := "负责机关须与该次提交有法定关联。" }
       | NOUN "国家机关" => model handlingOrgan := oversight.criticizedOrgan => { explanation := "负责处理的机关。" }
-    | VERB  -- AI 层级原文：动词短语｜必须查清事实，负责处理
-      | AUX "必须" => model dutyModality : NKind := .duty => { explanation := "依法承担查清事实及负责处理两项义务。" }
-      | VERB as predicates  -- AI 层级原文：动词短语｜查清事实，负责处理
+    | VERB as frames  -- AI 层级原文：动词短语｜必须查清事实，负责处理
+      | AUX "必须" .aux => model dutyModality : NKind := .duty => { explanation := "依法承担查清事实及负责处理两项义务。" }
+      | VERB  -- AI 层级原文：动词短语｜查清事实，负责处理
         | VERB  -- AI 层级原文：动词短语｜查清事实
           | VERB "查清" =>
               model investigate : ObjectId := ⟨"cn.constitution.art41.investigate"⟩ =>
                 { explanation := "查清相应事项的事实。" }
-          | NOUN "事实" =>
+          | NOUN "事实" .obj =>
               model submittedFacts : ObjectId := ⟨"cn.constitution.art41.submittedFacts"⟩ =>
                 { explanation := "调查的标的是提出事项所涉及事实。" }
         | PUNCT "，"
@@ -239,52 +238,27 @@ formalized_article article41
           | VERB "处理" .xcomp =>
               model handle : ObjectId := ⟨"cn.constitution.art41.handle"⟩ =>
                 { explanation := "此处读作同一机关负责去处理，本身不认定投诉成立。" }
-      , { formalization := fun node =>
-          model performanceKeys : List (ObjectId × ObjectId) :=
-            (handlePetitions.predicates.map fun (head, relation, dependent) =>
-              if relation == UD.DepRel.xcomp then (dependent, head) else (head, dependent)) =>
-          model handlingRule :=
-            (scopedRule (handlePetitions.dutyModality, handlePetitions.performanceKeys.map Prod.fst)
-              (fun (a, b, observe) => FactStatus.and a (FactStatus.and b (handlePetitions.anySubmission (handlePetitions.petitions.map observe))))) =>
-          model dutiesAt :=
-            (fun who event organ scope classify related submitted performed =>
-              (Observation.eventActions (handlePetitions.performanceKeys.map (who, ·)) (organ, event)
-                (handlingRule.activeStatus
-                  (scope, Observation.read (who, applicant) classify,
-                    (Observation.read (organ, handlingOrgan) classify).and
-                      (Observation.inOccurrence (organ, event) relevant related),
-                    fun key => Observation.inOccurrence (who, event) (organ, key) submitted))
-                none performed).map fun ((_, action, _), duty, observed) => (action, duty, observed)) => node }
+      , { description := "同一机关对同一提交的事实查明与负责处理均负独立义务，分别核对履行。" }
     | PUNCT "。"
   | S prohibitRetaliation source 41 "2"  -- AI 层级原文：句子｜任何人不得压制和打击报复。
-    | NOUN  -- AI 层级原文：名词短语｜任何人
-      | DET "任何" =>
+    | NOUN .nsubj condition person  -- AI 层级原文：名词短语｜任何人
+      | DET "任何" .det =>
           model anyPerson : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "统摄本短语所列范围。" }
       | NOUN "人" =>
           model person : ObjectId := ⟨"cn.constitution.art41.person"⟩ =>
             { explanation := "禁止不只约束承担处理义务的机关。" }
-    | VERB  -- AI 层级原文：动词短语｜不得压制和打击报复
-      | AUX "不得" => model ban : NKind := .prohibition => { explanation := "独立禁止压制或打击报复。" }
-      | VERB as acts  -- AI 层级原文：动词短语｜压制和打击报复
+    | VERB model retaliationRule := prohibitRetaliation.ban  -- AI 层级原文：动词短语｜不得压制和打击报复
+      | AUX "不得" .aux => model ban : NKind := .prohibition => { explanation := "独立禁止压制或打击报复。" }
+      | VERB .any as acts condition  -- AI 层级原文：动词短语｜压制和打击报复
         | VERB "压制" =>
             model suppress : ObjectId := ⟨"cn.constitution.art41.suppress"⟩ =>
               { explanation := "压制独立判断，不要求同时有报复。" }
         | CCONJ "和"
-        | VERB "打击报复" =>
+        | VERB "打击报复" .conj =>
             model retaliate : ObjectId := ⟨"cn.constitution.art41.retaliate"⟩ =>
               { explanation := "报复独立判断，不要求同时有压制。" }
-      , { formalization := fun node =>
-          model retaliationRule :=
-            (ruleFor prohibitRetaliation.ban
-              (fun (scope, actor, observe) =>
-                Observation.onUniversal prohibitRetaliation.anyPerson
-                  (FactStatus.and scope (FactStatus.and actor (FactStatus.any (prohibitRetaliation.acts.map observe)))))) =>
-          model retaliationAt :=
-            (fun (actor event target : ObjectId) (scope : FactStatus)
-                (classify : ObjectId → ObjectId → FactStatus)
-                (evidence : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              retaliationRule.activeStatus (scope, classify actor person, evidence actor event target)) => node }
+      , { description := "压制或打击报复各自足以触发禁止；实际行为须在同一主体、事件和对象上核证。" }
     | PUNCT "。"
   | S seekCompensation source 41 "3"
     -- AI 层级原文：句子｜由于国家机关和国家工作人员侵犯公民权利而受到损失的人，有依照法律规定取得赔偿的权利。
@@ -376,6 +350,7 @@ formalized_article article41
 end CnLaw.Semantics.Constitution.CivicSupervision
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«041-CivicSupervision»
 import CnLawNational.N.Constitution.S001.Part001
 
@@ -402,7 +377,7 @@ private def sentences := article41.reviewProjection.sentences
 #guard (sentences.map (·.source.quotation)).eraseDups == independentWritten
 #guard independentWritten.all (fun q => (sentences.filter (·.source.quotation == q)).length == 6)
 #guard (earlier ++ response ++ recovery).map (·.kind) ==
-  [oversight.criticismRule.effect.1, oversight.abuseRule.effect, handlePetitions.handlingRule.effect.1,
+  [oversight.criticismRule.effect.1, oversight.abuseRule.effect, handlePetitions.dutyModality,
     prohibitRetaliation.retaliationRule.effect, seekCompensation.compensationRule.effect.1]
 #guard oversight.filingRule.effect.1 == oversight.criticismRule.effect.1
 
@@ -432,20 +407,46 @@ private def one (id : ObjectId) (status : FactStatus := .established) : ObjectId
 #guard oversight.abuseRule.activeStatus (.established, .established, fun k =>
   if k == oversight.maliciousAccusation then .established else .undetermined) == .undetermined
 
+private def handlingStatus41 (scope applicant organ : FactStatus) (submitted : ObjectId → FactStatus) :=
+  (handlePetitions.handlingRule.query.evaluate (RuleCase.mk scope
+    (⟨fun condition =>
+      if condition.role == .nsubj then organ
+      else if condition.role == .nmod then applicant
+      else submitted condition.binding.value⟩ : SourceConditionEvidence))).map ConditionalConclusion.status
+
 #guard oversight.filingRule.effect.2.length == 3
 #guard oversight.filingRule.effect.2.all (fun form =>
-  handlePetitions.handlingRule.activeStatus (.established, .established, .established, one form)
-    == .established &&
-  handlePetitions.handlingRule.activeStatus (.established, .established, .undetermined, one form)
-    == .undetermined)
-#guard handlePetitions.handlingRule.activeStatus
-  (.established, .established, .established, one oversight.criticism) == .negated
-#guard prohibitRetaliation.retaliationRule.activeStatus
-  (.established, .established, one prohibitRetaliation.suppress) == .established
-#guard prohibitRetaliation.retaliationRule.activeStatus
-  (.established, .established, one prohibitRetaliation.retaliate) == .established
-#guard prohibitRetaliation.retaliationRule.activeStatus
-  (.established, .established, one prohibitRetaliation.retaliate .undetermined) == .undetermined
+  handlingStatus41 .established .established .established (one form) == .ok .established &&
+  handlingStatus41 .established .established .undetermined (one form) == .ok .undetermined)
+#guard handlingStatus41 .established .established .established (one oversight.criticism) == .ok .negated
+
+-- The shared person qualification and local alternative actions are read
+-- with the same source-aware condition compiler that generated the rule.
+private def retaliationStatus41 (scope : FactStatus) (person action : ObjectId → FactStatus) :=
+  (prohibitRetaliation.retaliationRule.query.evaluate
+    ({ scope, subject := person, localFacts := action } :
+      SubjectRuleCase (ObjectId → FactStatus))).map (·.status)
+
+#guard retaliationStatus41 .established (fun _ => .established) (one prohibitRetaliation.suppress) == .ok .established
+#guard retaliationStatus41 .established (fun _ => .established) (one prohibitRetaliation.retaliate) == .ok .established
+#guard retaliationStatus41 .established (fun _ => .established) (one prohibitRetaliation.retaliate .undetermined) == .ok .undetermined
+
+#guard
+  let values := [FactStatus.established,.negated,.undetermined]
+  values.all fun actor => values.all fun suppress => values.all fun retaliate =>
+      retaliationStatus41 .established (one prohibitRetaliation.person actor)
+        (fun key => if key == prohibitRetaliation.suppress then suppress
+          else if key == prohibitRetaliation.retaliate then retaliate else .negated) ==
+        .ok (actor.and (suppress.or retaliate))
+
+#guard
+  let q := prohibitRetaliation.retaliationRule.query
+  (q.tree.ruleOccurrence ``prohibitRetaliation.retaliationRule).toOption.any fun (_,_,subject) =>
+    subject.any fun (address,_) => (q.tree.subtreeAt address).any fun nominal =>
+      (ClauseTree.nominalFrames nominal).any fun frames =>
+        frames.length == 1 && frames.all fun frame =>
+          frame.head == prohibitRetaliation.person &&
+            (frame.quantifierAt? frame.headBinding.source).any (· == .universal)
 
 private def key : CompensationKey := ⟨⟨"infringement"⟩, ⟨"citizen"⟩, ⟨"claimant"⟩, ⟨"loss"⟩⟩
 private def claim (k : CompensationKey) (why : FactStatus := .established)
@@ -567,27 +568,69 @@ private def abuse41 (who event item : ObjectId) (other : FactStatus) :=
   states41.all fun status => abuse41 author41 case41 factA status == status
 
 open handlePetitions in
-#guard predicates == [(investigate, UD.DepRel.obj, submittedFacts),
-    (responsibility, UD.DepRel.xcomp, handle)] &&
-  handlingRule.effect.2 == [investigate, handle]
+#guard frames.map (fun frame => (frame.predicate,
+  (frame.membersFor? (.dependency .obj)).map (List.map (·.value)),
+  (frame.membersFor? (.dependency .xcomp)).map (List.map (·.value)))) ==
+  [(some investigate,some [some submittedFacts],none),
+   (some responsibility,none,some [some handle])] &&
+  frames.all (fun frame => frame.modality? == some .duty &&
+    frame.subjectBinding?.bind (·.value) == some handlingOrgan)
+
+-- Each observation is a case fact tied to its source predicate/complement
+-- and the same petition. The applicability comes from the generated native
+-- condition query, never from the success or failure of its implementation.
+private def dutiesReport41 (who event organ : ObjectId) (scope : FactStatus)
+    (classify : ObjectId → ObjectId → FactStatus)
+    (related : ObjectId → ObjectId → ObjectId → FactStatus)
+    (submitted : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
+    (performed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :
+    Option (List (ObjectId × FactStatus × FactStatus)) := do
+  let q := handlePetitions.handlingRule.query
+  let evidence : SourceConditionEvidence := ⟨fun condition =>
+    if condition.role == .nsubj then
+      match condition.content with
+      | .nominal frame =>
+        match frame.directQualifications with
+        | [edge] => (classify organ frame.head).and
+            (related organ event edge.modifier.value)
+        | _ => .undetermined
+      | _ => .undetermined
+    else if condition.role == .nmod then classify who condition.binding.value
+    else submitted who event organ condition.binding.value⟩
+  let answer ← (q.evaluate (RuleCase.mk scope evidence)).toOption
+  handlePetitions.frames.mapM fun frame => do
+    let predicate ← frame.predicate
+    let some subject := frame.subjectBinding? | none
+    guard (subject.value.isSome)
+    -- A whole controlled action and a direct object use the same actual
+    -- argument selector; the control verb is not an invented second duty.
+    let (action, key) ←
+      if let some [member] := frame.membersFor? (.dependency .obj) then do
+        let object ← member.value
+        pure (predicate,object)
+      else do
+        let some [member] := frame.membersFor? (.dependency .xcomp) | none
+        let object ← member.value
+        pure (object,predicate)
+    return (action,answer.status,performed organ event who action key)
 
 open handlePetitions in
 #guard states41.all fun investigated => states41.all fun handled =>
   let run := fun record =>
-    dutiesAt author41 case41 organ41 .established classify41 related41
+    dutiesReport41 author41 case41 organ41 .established classify41 related41
       (fun _ _ _ _ => .established)
       (fun actor event who act basis =>
         if (actor, event, who) != (organ41, record, author41) then .undetermined
         else if (act, basis) == (investigate, submittedFacts) then investigated
         else if (act, basis) == (handle, responsibility) then handled
         else .undetermined)
-  run case41 == [(investigate, .established, investigated), (handle, .established, handled)] &&
-  run factB == [(investigate, .established, .undetermined), (handle, .established, .undetermined)]
+  run case41 == some [(investigate, .established, investigated), (handle, .established, handled)] &&
+  run factB == some [(investigate, .established, .undetermined), (handle, .established, .undetermined)]
 
 open handlePetitions in
 #guard petitions.all fun form =>
   let run := fun (record : ObjectId) =>
-    dutiesAt author41 case41 organ41 .established classify41 related41
+    dutiesReport41 author41 case41 organ41 .established classify41 related41
       (fun person event recipient kind =>
         if person == author41 && event == record && recipient == organ41 then one form .established kind
         else .undetermined)
@@ -595,14 +638,18 @@ open handlePetitions in
         if actor != organ41 || event != case41 || who != author41 then .undetermined
         else if action == investigate && object == submittedFacts then .established
         else if action == handle && object == responsibility then .negated else .undetermined)
-  run case41 == [(investigate, .established, .established), (handle, .established, .negated)] &&
-  run factB == [(investigate, .undetermined, .established), (handle, .undetermined, .negated)]
+  run case41 == some [(investigate, .established, .established), (handle, .established, .negated)] &&
+  run factB == some [(investigate, .undetermined, .established), (handle, .undetermined, .negated)]
 open prohibitRetaliation in
 #guard [suppress, retaliate].all fun action =>
-  let run := fun target => retaliationAt official41 case41 target .established classify41
-    fun who event person kind => if who == official41 && event == case41 && person == author41
-      then one action .established kind else .undetermined
-  run author41 == .established && run organ41 == .undetermined
+  let observe := fun who event target kind =>
+    if who == official41 && event == case41 && target == author41 then
+      one action .established kind else .undetermined
+  let run := fun actor event target => retaliationStatus41 .established (classify41 actor)
+    (observe actor event target)
+  run official41 case41 author41 == .ok .established &&
+    run official41 case41 organ41 == .ok .undetermined &&
+    run official41 factB author41 == .ok .undetermined
 
 open seekCompensation in
 private def compensation41 (who incident injured claimant harm : ObjectId) (cause : FactStatus) :=
@@ -628,4 +675,25 @@ private def compensation41 (who incident injured claimant harm : ObjectId) (caus
 #guard [(organ41, case41, author41, key.claimant, factA), (official41, factB, author41, key.claimant, factA),
   (official41, case41, key.claimant, author41, factA), (official41, case41, author41, key.claimant, factB)].all
   fun (who, e, injured, claimant, harm) => compensation41 who e injured claimant harm .established == .undetermined
+
+-- Exactly the second paragraph binds the actual filing which conditions both duties.
+-- Misconduct alleged in paragraph one is not a case prerequisite here.
+#guard [CnLaw.Semantics.Constitution.Edition.enacted1982, CnLaw.Semantics.Constitution.Edition.amended2004, CnLaw.Semantics.Constitution.Edition.amended2018].all fun edition =>
+  (handlePetitions.handlingRule.queryAt edition).any fun q =>
+    let prior := (article41.nativeSourcesAt edition).find? (fun src => src.reading.source.provision.paragraph == "1")
+    let different := if edition == .enacted1982 then CnLaw.Semantics.Constitution.Edition.amended2018 else CnLaw.Semantics.Constitution.Edition.enacted1982
+    let other := handlePetitions.handlingRule.queryAt different
+    let evidence : SourceConditionEvidence := ⟨fun c =>
+      if c.role == .nsubj || c.role == .nmod then .established
+      else if c.role == .obl && c.binding.value == handlePetitions.petitionAppeal then .established
+      else .undetermined⟩
+    let caseInput := RuleCase.mk .established evidence
+    q.reading.source.provision.paragraph == "2" &&
+    (q.evaluate caseInput).toOption.any (·.status == .established) &&
+    prior.any (fun before =>
+      (({q with originCertificate := none, reading := before.reading}).evaluate caseInput).toOption.isNone) &&
+    other.any (fun sameText =>
+      q.reading.source.quotation == sameText.reading.source.quotation &&
+      q.reading.source.provision != sameText.reading.source.provision &&
+      (({q with originCertificate := none, reading := sameText.reading}).evaluate caseInput).toOption.isNone)
 CNLAW-END-TESTS -/

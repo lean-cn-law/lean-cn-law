@@ -94,9 +94,8 @@ private structure RetainedExpansionState where
     -- A later sentence's typed fields can cite an earlier retained
     -- node. Schedule its stable value before later root models, just
     -- as for fixed author-tree fields; its occurrence remains versioned.
-    commands := commands.push (← `(
-      @[formalized_node_payload, legal_auxiliary "AI: typed payload of the retained source node"]
-      def $bound : $nodeType := $nodeValue))
+    commands := commands.push (← namedPayloadDeclaration bound nodeType nodeValue
+      (quote "AI: typed payload of the retained source node"))
     if let some exported := word.exportedTerm then
       if children.any (stableWordExport exported.getId) then
         commands := commands.push (← exportedWordDeclaration words mapping.getId word exported termScope)

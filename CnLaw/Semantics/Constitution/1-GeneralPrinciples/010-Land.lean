@@ -438,73 +438,52 @@ formalized_article article10
             { explanation := "区别于前句对土地本身的非法转让。" }
     | PUNCT "。"
 
-  | S useLandReasonably source 10 "5"  -- AI 层级原文：句子｜一切使用土地的组织和个人必须合理地利用土地。
-    | NOUN  -- AI 层级原文：名词短语｜一切使用土地的组织和个人
+  | S useLandReasonably source 10 "5" model rule  -- AI 层级原文：句子｜一切使用土地的组织和个人必须合理地利用土地。
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜一切使用土地的组织和个人
       | DET "一切" .det =>
           model anyone : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "对所有经核实的土地使用者适用。" }
-      | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜使用土地的
+      | VERB .adjunction .acl condition uses  -- AI 层级原文：动词短语·修饰｜使用土地的
         | VERB "使用" =>
             model uses : ObjectId := ⟨"cn.constitution.art10.usesLand"⟩ =>
               { explanation := "先核实际使用关系，不以土地所有权代替。" }
-        | NOUN "土地" =>
+        | NOUN "土地" .obj =>
             use_term urbanLand.landTerm as parcel =>
               { explanation := "使用活动所指客体沿用本条土地对象。" }
-        | PART "的" =>
-            model userScope := FactStatus.and =>
-              { explanation := "实际使用土地这一条件同时限制组织和个人。" }
-      | NOUN  -- AI 层级原文：名词短语｜组织和个人
+        | PART "的" .case, { explanation := "实际使用土地这一条件同时限制组织和个人。" }
+        , { description := "实际使用土地共同限定两类主体。", adjunctDistribution := .distributive }
+      | NOUN .any as users condition  -- AI 层级原文：名词短语｜组织和个人
         | NOUN "组织" =>
             use_term prohibitUndermine.organizationTerm =>
               model organization : ObjectId := ⟨"cn.constitution.art10.organizationLandUser"⟩ =>
                 { explanation := "属于组织的使用者照样受义务约束。" }
-        | CCONJ "和" =>
-            model userKind := prohibitLandTransfer.eitherActor =>
-              { explanation := "组织和个人各自承担义务，不要求共同用地。" }
+        | CCONJ "和", { explanation := "组织和个人各自承担义务，不要求共同用地。" }
         | NOUN "个人" .conj =>
             use_term prohibitUndermine.personTerm =>
               model person : ObjectId := ⟨"cn.constitution.art10.personLandUser"⟩ =>
                 { explanation := "个人使用者独立适用，不要求组织共同使用。" }
     | VERB  -- AI 层级原文：动词短语｜必须合理地利用土地
-      | AUX "必须" =>
+      | AUX "必须" .aux =>
           model modality : NKind := .duty =>
             { explanation := "依法定条件触发现行义务，不预断用地已合理。" }
-      | ADV .adjunction  -- AI 层级原文：ADV·修饰｜合理地
+      | ADV .adjunction .advmod  -- AI 层级原文：ADV·修饰｜合理地
         | ADV "合理" =>
             model reasonable : ObjectId := ⟨"cn.constitution.art10.reasonableLandUse"⟩ =>
               { explanation := "限定利用方式，是义务内容而不是对实际行为合规的判断。" }
-        | PART "地" =>
-            model manner : (PropertyAttribution ObjectId ObjectId) :=
-              ⟨useLandReasonably.useAction, useLandReasonably.reasonable⟩ =>
-              { explanation := "合理修饰利用行为，不修饰主体。" }
+        | PART "地" .mark, { explanation := "明确构成状语；没有独立法律对象。" }
       | VERB "利用" =>
           model useAction : ObjectId := ⟨"cn.constitution.art10.utilizeLand"⟩ =>
             { explanation := "义务所约束的是实际利用行为，不改变土地归属。" }
-      | NOUN "土地" =>
+      | NOUN "土地" .obj =>
           use_term urbanLand.landTerm as dutyParcel =>
             { explanation := "合理利用的对象是前面的同一类土地。" }
-      , { description := "土地使用者负有合理利用义务；并非要求组织和个人共同使用才受约束。",
-          formalization := fun node =>
-            model rule :=
-              (scopedRule useLandReasonably.modality
-                (fun (a, b, land) => useLandReasonably.userScope (useLandReasonably.userKind a b) land)) =>
-            model dutyFor :=
-              (fun (force : FactStatus) (classified : ObjectId → FactStatus)
-                  (used : ObjectId → ObjectId → FactStatus) =>
-                Observation.conclusion
-                  (Observation.onUniversal useLandReasonably.anyone
-                    (if useLandReasonably.parcel == useLandReasonably.dutyParcel && useLandReasonably.modality == .duty then
-                      rule.activeStatus (force, classified useLandReasonably.organization,
-                        classified useLandReasonably.person,
-                        Observation.read (useLandReasonably.uses, useLandReasonably.parcel) used)
-                    else .undetermined))
-                  (useLandReasonably.modality, useLandReasonably.manner.subject,
-                    useLandReasonably.manner.property, useLandReasonably.dutyParcel)) => node }
+      , { description := "土地使用者负有合理利用义务；并非要求组织和个人共同使用才受约束。" }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.Land
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
 import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionLand
 import CnLawNational.N.Constitution.S001
@@ -589,9 +568,7 @@ private def rentalOnly : FactStatus × FactStatus × FactStatus × FactStatus ×
     m.model.reading.source.quotation == "土地的使用权可以依照法律的规定转让。" &&
     (editionFamily.reference? ed).any fun ref => m.model.reading.source.provision.edition == ref.key
 #guard transferLandUse.rule.modality? == some .permission
-#guard useLandReasonably.model.expected.rule.effect == .duty
-#guard useLandReasonably.model.expected.rule.activeStatus (.established, .negated, .established, .established)
-  == .established
+#guard useLandReasonably.model.expected.rule.effect.positions.map (·.modality.value) == [.duty]
 
 -- 只改变原词的锚点，保留全部词面和句界。
 private def changeGrounds (tree : ClauseTree ReviewTypeBinding) (drop : Option String) :
@@ -750,14 +727,70 @@ private def transferCase (edition : Edition) (force : FactStatus)
 #guard transferCase .amended2018 .established
   (fun _ _ => .established) (fun _ _ _ _ => .undetermined) == some .undetermined
 
+-- The genuine alternative classes and their common actual predicate of
+-- land use are conditions. Reasonableness is the separate manner of
+-- the mandated use, not a prerequisite or evidence of its fulfillment.
+private def reasonableDuty10 (force : FactStatus) (classified : ObjectId → FactStatus)
+    (used : ObjectId → ObjectId → FactStatus) :
+    Option (FactStatus × Option (NKind × ObjectId × ObjectId × ObjectId)) := do
+  let q := useLandReasonably.rule.query
+  let facts : SourceConditionEvidence := ⟨fun condition =>
+    match condition.content with
+    | .predicate frame =>
+      match frame.predicate, frame.membersAt? .obj with
+      | some action, some [target] => used action target
+      | _, _ => .undetermined
+    | _ => classified condition.binding.value⟩
+  let result : ConditionalConclusion SourceNormativeFrame ←
+    (q.evaluate (RuleCase.mk force facts)).toOption
+  let [position] := result.candidate.expected.positions | none
+  let [frame] := position.contents | none
+  let action ← frame.predicate
+  let [parcel] ← frame.membersAt? .obj | none
+  let some mannerArgument := frame.argumentAt? .advmod | none
+  let [manner] := mannerArgument.bindings | none
+  let mode ← manner.value
+  guard (manner.source.take mannerArgument.source.depth == mannerArgument.source &&
+    parcel == useLandReasonably.parcel)
+  return Observation.conclusion result.status (position.modality.value,action,mode,parcel)
+
+-- Exact previous regression: force established, organization negated,
+-- person established and actual use established. Preserve the selected
+-- duty content and not merely the applicability truth value.
+#guard reasonableDuty10 .established
+  (fun key => if key == useLandReasonably.organization then .negated
+    else if key == useLandReasonably.person then .established else .undetermined)
+  (fun action target => if action == useLandReasonably.uses && target == urbanLand.land
+    then .established else .undetermined) ==
+  some (.established, some (.duty, useLandReasonably.useAction, useLandReasonably.reasonable, urbanLand.land))
+
 #guard [useLandReasonably.organization, useLandReasonably.person].all fun subject =>
-  useLandReasonably.dutyFor .established
+  reasonableDuty10 .established
     (fun key => if key == subject then .established else .negated)
     (fun action target => if action == useLandReasonably.uses && target == urbanLand.land
       then .established else .undetermined) ==
-    (.established, some (.duty, useLandReasonably.useAction, useLandReasonably.reasonable, urbanLand.land))
-#guard useLandReasonably.dutyFor .established (fun _ => .established)
-  (fun _ _ => .undetermined) == (.undetermined, none)
+    some (.established, some (.duty, useLandReasonably.useAction, useLandReasonably.reasonable, urbanLand.land))
+#guard reasonableDuty10 .established (fun _ => .established)
+  (fun _ _ => .undetermined) == some (.undetermined, none)
+
+#guard [FactStatus.established,.negated,.undetermined].all fun organization =>
+  [FactStatus.established,.negated,.undetermined].all fun person =>
+    [FactStatus.established,.negated,.undetermined].all fun used =>
+      (reasonableDuty10 .established
+        (fun key => if key == useLandReasonably.organization then organization
+          else if key == useLandReasonably.person then person else .undetermined)
+        (fun _ _ => used)).map Prod.fst == some ((organization.or person).and used)
+
+#guard [Edition.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018].all
+  fun edition => (useLandReasonably.rule.queryAt edition).any fun q =>
+    q.value.effect.positions.any fun position =>
+      position.modality.value == .duty && position.contents.any fun frame =>
+        frame.predicate == some useLandReasonably.useAction &&
+        frame.membersAt? .obj == some [urbanLand.land] &&
+        (frame.argumentAt? .advmod).any (fun argument =>
+          argument.bindings.any (fun binding =>
+            binding.value == some useLandReasonably.reasonable &&
+            binding.source.take argument.source.depth == argument.source))
 
 private def dependencyWords (row : SentenceProjection) (relation : UD.DepRel) :=
   (row.tree.subtrees.filter (·.value.cat.dependency == some relation)).map fun t =>
@@ -1031,4 +1064,15 @@ end UrbanOwnershipChecks
   (collectiveLand.syntax.enclosingClauseAt? address).any fun path =>
     (collectiveLand.syntax.subtreeAt path).any fun clause =>
       String.join ((ClauseTree.components clause).map (·.text)) == "宅基地和自留地、自留山，也属于集体所有"
+#guard
+  let original := useLandReasonably.syntax
+  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.linguistic == some (.lex .PART) && label.cat.dependency == some .mark then
+      node.withDependency .obj else node
+  changed.components.map (·.text) == original.components.map (·.text) &&
+    (changed.normativeFrameFor? ``useLandReasonably.rule).all (fun frame =>
+      frame.positions.all (fun position => position.contents.all (fun content =>
+        (content.argumentAt? .advmod).all (fun argument => argument.bindings.isEmpty))))
+
 CNLAW-END-TESTS -/

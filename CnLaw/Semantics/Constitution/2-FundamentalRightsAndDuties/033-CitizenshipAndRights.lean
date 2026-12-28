@@ -104,36 +104,22 @@ formalized_article article33
     | PUNCT "。"
 
   | S respectHumanRights source 33 "3" retained_from .amended2004  -- AI 层级原文：句子｜国家尊重和保障人权。
-    | NOUN .nsubj condition  -- AI 层级原文：名词短语｜国家
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜国家
       | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as responsibleState =>
           { explanation := "两项人权职责的共同主体，不指称特定救济机关。" }
-    | VERB model protection := NKind.duty  -- AI 层级原文：动词短语｜尊重和保障人权
-      | VERB .any as actions condition  -- AI 层级原文：动词短语｜尊重和保障
+    | VERB as frames model protection : NKind := .duty  -- AI 层级原文：动词短语｜尊重和保障人权
+      | VERB  -- AI 层级原文：动词短语｜尊重和保障
         | VERB "尊重" =>
             model respect : ObjectId := ⟨"cn.constitution.art33.respectHumanRights"⟩ =>
               { explanation := "国家负有独立的尊重职责。" }
         | CCONJ "和"
-        | VERB "保障" =>
+        | VERB "保障" .conj =>
             model protect : ObjectId := ⟨"cn.constitution.art33.protectHumanRights"⟩ =>
               { explanation := "国家负有独立的保障职责。" }
-      | NOUN "人权" export_term humanRightsTerm =>
+      | NOUN "人权" .obj export_term humanRightsTerm =>
           model humanRight : ObjectId := ⟨"cn.constitution.humanRights"⟩ =>
             { explanation := "国家尊重和保障的对象，不附加公民身份条件。" }
-      , { description := "下列适用判断覆盖任一职责，不能据此认定两项均已履行。国家同时负有尊重、保障职责；本款主语与对象不含国籍条件，也不直接列举个案救济。",
-          formalization := fun node =>
-            model responsibility :
-              (ObjectId → ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
-              (fun who action inScope evidence =>
-                protection.activeStatus
-                  (inScope.and (evidence respectHumanRights.humanRight),
-                   (fun actor => FactStatus.ofBool (who == actor)),
-                   (fun act => FactStatus.ofBool (action == act)))) =>
-            model performanceFor :
-              (ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
-                List (ObjectId × FactStatus)) :=
-              (fun holder claim evidence =>
-                respectHumanRights.actions.map fun action =>
-                  (action, evidence respectHumanRights.responsibleState action holder respectHumanRights.humanRight claim)) => node }
+      , { description := "下列适用判断覆盖任一职责，不能据此认定两项均已履行。国家同时负有尊重、保障职责；本款主语与对象不含国籍条件，也不直接列举个案救济。" }
     | PUNCT "。"
 
   | S rightsAndDuties source 33 "3" retained_from .enacted1982 through .amended1999
@@ -232,9 +218,11 @@ formalized_article article33
 end CnLaw.Semantics.Constitution.CitizenshipAndRights
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«033-CitizenshipAndRights»
 
-open CnLaw CnLaw.Organization
+open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.Objects
+open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.CitizenshipAndRights
 
 private def sentences := article33.reviewProjection.sentences
@@ -254,15 +242,41 @@ private def rights := sentences.filter (·.legacyDeclarationKey == `rightsAndDut
 #guard equalBeforeLaw.equality.effect == .right
 #guard equalBeforeLaw.equality.activeStatus (.established, .established) == .established
 
-#guard respectHumanRights.protection.effect == .duty
-#guard (respectHumanRights.syntax.compileTuple `responsibleState [`respect, `protect]).toOption.any fun plan =>
-  let statuses := [FactStatus.established, .negated, .undetermined]
+#guard respectHumanRights.protection == .duty
+#guard respectHumanRights.frames.map (·.predicate) ==
+  [some respectHumanRights.respect,some respectHumanRights.protect]
+#guard respectHumanRights.frames.all (fun frame =>
+  frame.subjectBinding?.bind (·.value) == some respectHumanRights.responsibleState &&
+    frame.scopedModalities.map (·.value) == [.duty] &&
+    frame.membersAt? .obj == some [respectHumanRights.humanRight])
+#guard [Edition.enacted1982,.amended1988,.amended1993,.amended1999].all
+  (fun edition => (respectHumanRights.frames.queryAt edition).isNone)
+#guard [Edition.amended2004,.amended2018].all fun edition =>
+  (respectHumanRights.frames.queryAt edition).any fun q => q.value == respectHumanRights.frames
+
+private def rightsRows33 (party : ObjectId) (scope : FactStatus)
+    (observe : SourcePredicateFrame → SourceBinding (Option ObjectId) → FactStatus) :
+    Option (List (ObjectId × FactStatus)) := do
+  let rows ← (respectHumanRights.frames.query.evaluate
+    (PredicateMemberCase.mk party (.dependency .obj) observe (some scope))).toOption
+  rows.mapM fun (frame,members) => do
+    let act ← frame.predicate
+    let [member] := members | none
+    return (act,member.status)
+
+-- An existential applies only to selecting which actual duty is asked
+-- about; each row remains independent and never certifies another duty's
+-- fulfillment. This replaces the old condition-shaped actor/action lookup.
+#guard
+  let statuses := [FactStatus.established,.negated,.undetermined]
   statuses.all fun state => statuses.all fun respect => statuses.all fun protect =>
-    let result := respectHumanRights.protection.activeStatus
-      (.established, (fun k => if k == respectHumanRights.responsibleState then state else .undetermined),
-        (fun k => if k == respectHumanRights.respect then respect
-          else if k == respectHumanRights.protect then protect else .undetermined))
-    result == plan.evaluate (state, respect, protect) && result == state.and (respect.or protect)
+    let rows := rightsRows33 respectHumanRights.responsibleState state
+      (fun frame _ => if frame.predicate == some respectHumanRights.respect then respect
+        else if frame.predicate == some respectHumanRights.protect then protect else .undetermined)
+    rows == some [(respectHumanRights.respect,state.and respect),
+      (respectHumanRights.protect,state.and protect)] &&
+    rows.map (fun actual => FactStatus.any (actual.map Prod.snd)) == some (state.and (respect.or protect))
+
 #guard rightsAndDuties.right.activeStatus (.established, (fun _ => .established), .established)
   == .established
 #guard rightsAndDuties.duty.activeStatus (.established, (fun _ => .established), .undetermined)
@@ -301,13 +315,16 @@ private def recognition := defineCitizenship.model.expected.recognizeFrom
 #guard recognition ⟨"not-PRC"⟩ defineCitizenship.citizenClass .established
   (fun _ => .established) == .negated
 
-private def responsibility := respectHumanRights.responsibility
+private def responsibility (party action : ObjectId) (scope : FactStatus) (evidence : ObjectId → FactStatus) :=
+  (rightsRows33 party scope (fun frame member =>
+    if frame.predicate == some action then member.value.map evidence |>.getD .undetermined
+    else .negated)).map (fun rows => FactStatus.any (rows.map Prod.snd))
 #guard responsibility respectHumanRights.responsibleState respectHumanRights.respect .established
-  (fun key => if key == respectHumanRights.humanRight then .established else .negated) == .established
+  (fun key => if key == respectHumanRights.humanRight then .established else .negated) == some .established
 #guard responsibility respectHumanRights.responsibleState respectHumanRights.protect .established
-  (fun key => if key == respectHumanRights.humanRight then .undetermined else .established) == .undetermined
+  (fun key => if key == respectHumanRights.humanRight then .undetermined else .established) == some .undetermined
 #guard responsibility respectHumanRights.responsibleState ⟨"other-act"⟩ .established
-  (fun _ => .established) == .negated
+  (fun _ => .established) == some .negated
 
 private def paired := rightsAndDuties.model.expected
 #guard paired.rightFor .established
@@ -366,17 +383,30 @@ private def equalityAt (person : ObjectId) (status : FactStatus) :=
 #guard equalityAt otherPerson .established == .undetermined
 
 -- 无公民身份证据仍可独立查询人权职责。一个行为的证据不能替代另一行为。
-#guard respectHumanRights.actions ==
-  [⟨"cn.constitution.art33.respectHumanRights"⟩, ⟨"cn.constitution.art33.protectHumanRights"⟩]
 private def humanFacts (second : FactStatus) :=
-  respectHumanRights.performanceFor otherPerson ⟨"case.claim"⟩ fun actor act holder kind claim =>
+  let evidence := fun actor act holder kind claim =>
     if actor == GeneralPrinciple.stateNature.subject && holder == otherPerson &&
-       kind == respectHumanRights.humanRight && claim == ⟨"case.claim"⟩ then
-      if act == respectHumanRights.respect then .established else second
-    else .undetermined
-#guard [.established, .negated, .undetermined].all fun status =>
-  humanFacts status == [(respectHumanRights.respect, .established), (respectHumanRights.protect, status)]
-#guard responsibility ⟨"other"⟩ respectHumanRights.protect .established (fun _ => .established) == .negated
+       kind == respectHumanRights.humanRight && claim == (⟨"case.claim"⟩ : ObjectId) then
+      if act == respectHumanRights.respect then .established else second else .undetermined
+  rightsRows33 respectHumanRights.responsibleState .established (fun frame member => Id.run do
+    let some actor := frame.subjectBinding?.bind (·.value) | return .undetermined
+    let some act := frame.predicate | return .undetermined
+    let some kind := member.value | return .undetermined
+    return evidence actor act otherPerson kind ⟨"case.claim"⟩)
+#guard [.established,.negated,.undetermined].all fun status =>
+  humanFacts status == some [(respectHumanRights.respect,.established),(respectHumanRights.protect,status)]
+#guard responsibility ⟨"other"⟩ respectHumanRights.protect .established (fun _ => .established) == some .negated
+
+#guard
+  let q := respectHumanRights.frames.query
+  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := q.tree.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``respectHumanRights.humanRight then node.withDependency .obl else node
+  let modified := {q with originCertificate := none, tree := changed}
+  q.tree.components.map (·.text) == changed.components.map (·.text) &&
+    (modified.evaluate
+      (PredicateMemberCase.mk respectHumanRights.responsibleState (.dependency .obj)
+        (fun _ _ => .established) (some .established))).toOption.isNone
 
 -- An identical default ObjectId does not make the proper name and
 -- the state acting under a duty interchangeable terms at this occurrence.
@@ -386,7 +416,7 @@ open CnLaw.Syntax.Terminology in
   let proper := GeneralPrinciple.stateNature.prcTerm.exportedModel
   let query : QueryContext ObjectId ObjectId Nat FactStatus :=
     ⟨respectHumanRights.model.reading, fun _ _ _ => true, fun _ _ _ _ => true,
-      fun who _ action => some (responsibility who action .established (fun _ => .established))⟩
+      fun who _ action => responsibility who action .established (fun _ => .established)⟩
   let check := fun (term : ExportedModel ObjectId) day action =>
     term.queryUseAt query respectHumanRights.termEntries none CnLaw.TemporalValidity.dateClock day action
   origin.value == proper.value && origin.term != proper.term &&

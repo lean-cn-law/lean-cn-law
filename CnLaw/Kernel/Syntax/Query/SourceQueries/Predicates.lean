@@ -485,7 +485,7 @@ def ClauseTree.conditionSource? (tree : ClauseTree Component) (key : Lean.Name) 
         qualified.binding == first.binding && qualified.role == first.role &&
           qualified.content == first.content)
       return {first with governed := (first.governed ++ rest.flatMap (·.governed)).eraseDups}
-  let (role, address) ← tree.conditionAttachment? key [.nsubj, .csubj, .obj, .iobj, .advmod, .advcl]
+  let (role, address) ← tree.conditionAttachment? key conditionArgumentRoles
   tree.checkConditionArgument? key role address
   let ancestors := (List.range (path.depth + 1)).map path.take |>.filter
     (fun parent => parent.depth ≥ address.depth)
