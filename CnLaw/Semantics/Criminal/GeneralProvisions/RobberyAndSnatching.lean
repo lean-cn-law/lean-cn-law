@@ -1119,7 +1119,7 @@ theorem robberyHomicide_single_vs_cumulative_bifurcation
      supporting := [
        ⟨⟨⟨.pending "fashi_2013_25" "最高人民法院、最高人民检察院关于办理抢夺刑事案件适用法律若干问题的解释",
           "2013-11-18", 6, "1.1"⟩, "（一）夺取他人财物时因被害人不放手而强行夺取的；"⟩,
-        .authoritativeInterpretation, "第6条第1项被害人不放手仍驾车强行夺取（拖拽）。"⟩,
+        .authoritativeInterpretation, "第6条第1项夺取他人财物时因被害人不放手而强行夺取。"⟩,
        ⟨⟨⟨.pending "fashi_2013_25" "最高人民法院、最高人民检察院关于办理抢夺刑事案件适用法律若干问题的解释",
           "2013-11-18", 6, "1.2"⟩, "（二）驾驶车辆逼挤、撞击或者强行逼倒他人夺取财物的；"⟩,
         .authoritativeInterpretation, "第6条第2项驾驶车辆逼挤、撞击或者强行逼倒他人夺取财物。"⟩,
@@ -1127,8 +1127,8 @@ theorem robberyHomicide_single_vs_cumulative_bifurcation
           "2013-11-18", 6, "1.3"⟩, "（三）明知会致人伤亡仍然强行夺取并放任造成财物持有人轻伤以上后果的。"⟩,
         .authoritativeInterpretation, "第6条第3项明知会致人伤亡仍强行夺取并放任造成轻伤以上后果。"⟩]
      methods := [.literal]
-     conclusion := "驾驶机动车或非机动车夺取财物具备被害人不放手仍强行拖拽夺取、逼挤撞击或逼倒他人、或明知致人伤亡仍强行夺取并放任致轻伤以上三项之一的，直接以第263条抢劫罪定罪处罚。"
-     scopeNote := "单纯驾驶机动车、非机动车趁人不备夺取且无上述强行暴力/拖拽危险行为的，仍按抢夺罪依第2条第（四）项适用50%折半标准。" },
+     conclusion := "驾驶机动车或非机动车夺取财物具备因被害人不放手而强行夺取、逼挤撞击或逼倒他人、或明知致人伤亡仍强行夺取并放任致轻伤以上三项之一的，直接以第263条抢劫罪定罪处罚。"
+     scopeNote := "单纯驾驶机动车、非机动车趁人不备夺取且不具备上述任一情形的，仍按抢夺罪依第2条第（四）项适用50%折半标准。" },
    [.item1_forcibleSeizureWhenVictimHoldsOn,
     .item2_crowdingRammingOrForcingDown,
     .item3_knowinglyRecklessForcibleSeizureCausingMinorInjuryOrWorse]⟩
@@ -1157,7 +1157,7 @@ theorem robberyHomicide_single_vs_cumulative_bifurcation
      methods := [.literal, .systematic]
      conclusion := "驾驶机动车或非机动车夺取他人财物并具备第6条三项压制反抗或高度人身危险情形之一的，以抢劫罪定罪处罚。"
      scopeNote := "未驾驶车辆或三项强行情形均不成立的，返回 `.negated`。"
-     externalFacts := ["是否驾驶机动车或非机动车夺取财物，以及拖拽强夺、逼挤撞击逼倒或放任致轻伤以上事实。"] },
+     externalFacts := ["是否驾驶机动车或非机动车夺取财物，是否因被害人不放手而强行夺取，以及第6条第2项、第3项规定的情形是否成立。"] },
    fun v =>
      v.drivingVehicleToSeizeProperty.and
        (anyStatus [
@@ -1411,6 +1411,61 @@ def snatchingDispositionRank : Option Art267Disposition → Nat
   | some .snatchingTier2HugeOrSerious => 2
   | some .snatchingTier3EspeciallyHugeOrSerious => 3
   | some .convertedToArt263Robbery => 4
+
+/-- 无效地方标准是模型输入未决，而非否定案件事实；五个入口分别保持未决。 -/
+theorem snatching_invalid_thresholds_preserve_undetermined
+    (t : SnatchingRegionalThresholds) (f : Art267Facts)
+    (h : validSnatchingThresholds.expected t = false) :
+    snatchingLargerEntryCheck.expected t f = .undetermined ∧
+    snatchingOtherSeriousCheck.expected t f = .undetermined ∧
+    snatchingOtherEspeciallySeriousCheck.expected t f = .undetermined ∧
+    art267Tier3Status t f = .undetermined ∧
+    art267Tier2Status t f = .undetermined := by
+  simp only [snatchingLargerEntryCheck, snatchingOtherSeriousCheck,
+    snatchingOtherEspeciallySeriousCheck, art267Tier3Status, art267Tier2Status,
+    h, Bool.false_eq_true, ↓reduceIte, and_self]
+
+/-- 转化路径已否定时，更高档或入门未决均不能产生具体处断及刑幅。 -/
+theorem art267_undetermined_paths_guard_disposition
+    (t : SnatchingRegionalThresholds) (f : Art267Facts)
+    (hc : art267ConversionStatus f = .negated)
+    (hu : art267Tier3Status t f = .undetermined ∨
+      (art267Tier3Status t f = .negated ∧ art267Tier2Status t f = .undetermined) ∨
+      (art267Tier3Status t f = .negated ∧ art267Tier2Status t f = .negated ∧
+        snatchingLargerEntryCheck.expected t f = .undetermined)) :
+    art267Disposition.expected t f = none ∧ art267Sentencing.expected t f = none := by
+  have hd : art267Disposition.expected t f = none := by
+    by_cases hs : f.snatchingConduct = .established
+    · rcases hu with h3 | ⟨h3, h2⟩ | ⟨h3, h2, h1⟩
+      · simp [art267Disposition, hs, hc, h3]
+      · simp [art267Disposition, hs, hc, h3, h2]
+      · simp [art267Disposition, hs, hc, h3, h2, h1]
+    · simp [art267Disposition, hs]
+  exact ⟨hd, by simp [art267Sentencing, hd]⟩
+
+/-- 转化事实待核时，任何地方标准和普通档状态都不能产生处断或刑幅。 -/
+theorem art267_undetermined_conversion_guard
+    (t : SnatchingRegionalThresholds) (f : Art267Facts)
+    (hc : art267ConversionStatus f = .undetermined) :
+    art267Disposition.expected t f = none ∧ art267Sentencing.expected t f = none := by
+  have hd : art267Disposition.expected t f = none := by
+    by_cases hs : f.snatchingConduct = .established <;> simp [art267Disposition, hs, hc]
+  exact ⟨hd, by simp [art267Sentencing, hd]⟩
+
+/-- 不合规标准阻断普通抢夺判档；已确证转化仍依转化路径处理。 -/
+theorem art267_invalid_thresholds_disposition_guard
+    (t : SnatchingRegionalThresholds) (f : Art267Facts)
+    (h : validSnatchingThresholds.expected t = false) :
+    (art267ConversionStatus f = .negated →
+      art267Disposition.expected t f = none ∧ art267Sentencing.expected t f = none) ∧
+    (f.snatchingConduct = .established → art267ConversionStatus f = .established →
+      art267Disposition.expected t f = some .convertedToArt263Robbery) := by
+  constructor
+  · intro hc
+    exact art267_undetermined_paths_guard_disposition t f hc
+      (Or.inl (snatching_invalid_thresholds_preserve_undetermined t f h).2.2.2.1)
+  · intro hs hc
+    simp [art267Disposition, hs, hc]
 
 theorem validSnatchingThresholds_iff_and_strict_separation (t : SnatchingRegionalThresholds) :
     (validSnatchingThresholds.expected t = true ↔
@@ -1676,7 +1731,7 @@ theorem vehicleRobberyConversion_iff_and_mereVehicleSnatch_contrast (v : Vehicle
        v.trigger .item2_crowdingRammingOrForcingDown = .established ∨
        v.trigger .item3_knowinglyRecklessForcibleSeizureCausingMinorInjuryOrWorse =
          .established)) ∧
-    -- 单纯驾驶机动车夺取财物但无拖拽强夺、逼挤撞击逼倒或放任致轻伤以上情形的，不转定抢劫罪
+    -- 单纯驾驶机动车夺取财物且第6条三项情形均不成立的，不依该条转定抢劫罪
     qualifiesVehicleRobberyConversion.expected {
       drivingVehicleToSeizeProperty := .established
       trigger := fun _ => .negated

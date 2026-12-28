@@ -1664,6 +1664,45 @@ theorem more (a b : Nat) :
                     [before + replacement + after for replacement in expected],
                 )
 
+    def test_braced_and_anonymous_left_receivers_keep_full_replacements(self) -> None:
+        for lhs in ("⟨x, y⟩.1", "{ r with status := x }.status",
+                    "⟨x, (y, z)⟩.2.1.not", "{ r with status := (id x) }.status.not",
+                    "⟨x, /- } ⟩ -/ y⟩.1",
+                    '{ r with status := f "}⟩" x }.status'):
+            for op, swap in (("and", "or"), ("or", "and")):
+                with self.subTest(lhs=lhs, op=op):
+                    prefix = "def rule (x y z : FactStatus) : FactStatus := "
+                    expr = f"{lhs}.{op} y"
+                    src = prefix + expr + "\n"
+                    _, edits = smc.generate_mutants_for_source(src, "Demo.lean", include_extended=True)
+                    neutral = ".established" if op == "and" else ".negated"
+                    expected = [
+                        f"(match ({expr}) with | v@.negated => v | .undetermined => .negated | v => v)",
+                        f"{lhs}.{op} {neutral}", "y", f"{lhs}.{swap} y",
+                    ]
+                    self.assertCountEqual(
+                        [smc.apply_mutant(src, m) for m in edits if m.sub_operator.startswith(f"fact_{op}_")],
+                        [prefix + value + "\n" for value in expected],
+                    )
+
+    def test_left_receivers_reject_mismatched_nesting_and_respect_spacing(self) -> None:
+        for text in ("⟨x, (y⟩.1.and z", "{ x := [y }.status.and z", "(x, {y).1.and z"):
+            masked = smc.mask_lean_source(text)
+            dot = masked.index(".and")
+            start = smc._parse_dotted_expr_backward(masked, dot, 0)
+            self.assertIsNone(start, text)
+        for text, expected in (("⟨x,y⟩ .negated.and z", ".negated"),
+                               ("{x := y}/- gap -/.negated.and z", ".negated"),
+                               ("⟨x,\n y⟩.1.and z", "⟨x,\n y⟩.1")):
+            masked = smc.mask_lean_source(text)
+            dot = masked.index(".and")
+            start = smc._parse_dotted_expr_backward(masked, dot, 0)
+            self.assertEqual(text[start:dot], expected)
+
+        # The enclosing expression can start outside the caller's search span.
+        lhs = "⟨x, y⟩.1"
+        self.assertIsNone(smc._parse_dotted_expr_backward(lhs, len(lhs), 1))
+
     def test_projection_boundaries_in_prefix_and_shorthand_forms(self) -> None:
         before = "def rule (p q : FactStatus × FactStatus) : FactStatus := "
         expr = "CnLaw.Organization.FactStatus.and (p).2 (q).1.not"

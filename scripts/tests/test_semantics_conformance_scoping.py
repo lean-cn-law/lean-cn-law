@@ -87,11 +87,11 @@ class ShardedRegistrationsAndCompleteTextTests(unittest.TestCase):
         source, = [s for s in nvr.load_registrations()["sources"] if s["law"] == "cn_02_010"]
         rows = csc.complete_source_rows(source)
         self.assertGreaterEqual(len(rows), 13)
-        self.assertTrue(all("CnLaw.ArticleId.body, " in row for row in rows))
+        self.assertTrue(all(", .body, " in row for row in rows))
         prelude, ref = csc.render_chunked_complete_sources(rows, chunk_size=4)
-        self.assertEqual(prelude.count("CnLaw.ArticleId.body, "), len(rows))
-        self.assertIn('CnLaw.ArticleId.body, "0"', prelude)
-        self.assertIn('CnLaw.ArticleId.body, "12"', prelude)
+        self.assertEqual(prelude.count(", .body, "), len(rows))
+        self.assertIn(', .body, "0"', prelude)
+        self.assertIn(', .body, "12"', prelude)
         self.assertIn(ref, prelude)
 
     def test_fail_closed_partial_excerpts_and_tampered_manifests(self) -> None:
