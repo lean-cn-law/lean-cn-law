@@ -141,54 +141,42 @@ formalized_article article49
             (Observation.relativeActionsAt familyCare.supportRule familyCare.adult Prod.swap) => node }
     | PUNCT "。"
   | S familyProhibitions source 49 "4"  -- AI 层级原文：句子｜禁止破坏婚姻自由，禁止虐待老人、妇女和儿童。
-    | VERB model disruptRule  -- AI 层级原文：动词短语｜禁止破坏婚姻自由
-      | VERB "禁止" => model disruptBan : NKind := .prohibition => { explanation := "仅支配后接的行为和对象。" }
-      | VERB  -- AI 层级原文：动词短语｜破坏婚姻自由
-        | VERB "破坏" =>
-            model disrupt : ObjectId := ⟨"cn.constitution.art49.disrupt"⟩ =>
-              { explanation := "由具体行为证据确定。" }
-        | NOUN .obj export_term marriageFreedomTerm  -- AI 层级原文：名词短语｜婚姻自由
-          | NOUN "婚姻" .nmod =>
-              use_term protectFamily.marriageTerm as marriage =>
-                { explanation := "限定自由的领域。" }
-          | NOUN "自由" =>
-              model marriageFreedom : ObjectId := ⟨"cn.constitution.art49.marriageFreedom"⟩ =>
-                { explanation := "破坏行为的对象是婚姻自由。" }
-      , { formalization := fun node =>
-          model disruptAt :=
-            (fun (event actor target : ObjectId) (scope : FactStatus)
-                (observed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              (Observation.memberStatuses disruptRule (·.2.2)
-                (fun effect group => (scope, Observation.inOccurrence (event, actor)
-                  (effect.2.1, target, group) observed))).map Prod.snd) => node }
-    | PUNCT "，"
-    | VERB .conj model abuseRule  -- AI 层级原文：动词短语｜禁止虐待老人、妇女和儿童
-      | VERB "禁止" => model abuseBan : NKind := .prohibition => { explanation := "仅支配后接的行为和对象。" }
-      | VERB  -- AI 层级原文：动词短语｜虐待老人、妇女和儿童
-        | VERB "虐待" =>
-            model abuse : ObjectId := ⟨"cn.constitution.art49.abuse"⟩ =>
-              { explanation := "由具体行为证据确定。" }
-        | NOUN .obj as victims  -- AI 层级原文：名词短语｜老人、妇女和儿童
-          | NOUN "老人" export_term elderlyTerm =>
-              model elderly : ObjectId := ⟨"cn.constitution.art49.elderly"⟩ =>
-                { explanation := "老人独立列举，不预设年龄界线。" }
-          | PUNCT "、"
-          | NOUN "妇女" => use_term equalLifeRights.womenTerm as women => { explanation := "沿用第四十八条妇女。" }
-          | CCONJ "和", { explanation := "连接最后两项。", value := .term familyProhibitions.victims }
-          | NOUN "儿童" => use_term protectFamily.childrenTerm as children => { explanation := "与首款儿童同义。" }
-      , { formalization := fun node =>
-          model abuseAt :=
-            (fun (event actor target : ObjectId) (scope : FactStatus)
-                (observed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              (Observation.memberStatuses abuseRule (·.2.2)
-                (fun effect group => (scope, Observation.inOccurrence (event, actor)
-                  (effect.2.1, target, group) observed))).map Prod.snd) => node }
+    | VERB as prohibitionFrames  -- AI 层级原文：动词短语｜禁止破坏婚姻自由，禁止虐待老人、妇女和儿童
+      | VERB  -- AI 层级原文：动词短语｜禁止破坏婚姻自由
+        | VERB "禁止" .aux => model disruptBan : NKind := .prohibition => { explanation := "仅支配后接的行为和对象。" }
+        | VERB  -- AI 层级原文：动词短语｜破坏婚姻自由
+          | VERB "破坏" =>
+              model disrupt : ObjectId := ⟨"cn.constitution.art49.disrupt"⟩ =>
+                { explanation := "由具体行为证据确定。" }
+          | NOUN .obj export_term marriageFreedomTerm  -- AI 层级原文：名词短语｜婚姻自由
+            | NOUN "婚姻" .nmod =>
+                use_term protectFamily.marriageTerm as marriage =>
+                  { explanation := "限定自由的领域。" }
+            | NOUN "自由" =>
+                model marriageFreedom : ObjectId := ⟨"cn.constitution.art49.marriageFreedom"⟩ =>
+                  { explanation := "破坏行为的对象是婚姻自由。" }
+      | PUNCT "，"
+      | VERB .conj  -- AI 层级原文：动词短语｜禁止虐待老人、妇女和儿童
+        | VERB "禁止" .aux => model abuseBan : NKind := .prohibition => { explanation := "仅支配后接的行为和对象。" }
+        | VERB  -- AI 层级原文：动词短语｜虐待老人、妇女和儿童
+          | VERB "虐待" =>
+              model abuse : ObjectId := ⟨"cn.constitution.art49.abuse"⟩ =>
+                { explanation := "由具体行为证据确定。" }
+          | NOUN .obj  -- AI 层级原文：名词短语｜老人、妇女和儿童
+            | NOUN "老人" export_term elderlyTerm =>
+                model elderly : ObjectId := ⟨"cn.constitution.art49.elderly"⟩ =>
+                  { explanation := "老人独立列举，不预设年龄界线。" }
+            | PUNCT "、"
+            | NOUN "妇女" .conj => use_term equalLifeRights.womenTerm as women => { explanation := "沿用第四十八条妇女。" }
+            | CCONJ "和", { explanation := "连接最后两项。" }
+            | NOUN "儿童" .conj => use_term protectFamily.childrenTerm as children => { explanation := "与首款儿童同义。" }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.FamilyProtection
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
+import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«049-FamilyProtection»
 import CnLawNational.N.Constitution.S001.Part001
 
@@ -217,7 +205,7 @@ private def national49 := i_113.rules ++ i_114.rules ++ i_115.rules ++ i_116.rul
 #guard national49.map (·.kind) ==
   (protectFamily.model.expected.protectionRule.effect.positions.map (·.modality.value) ++ [spousalPlanning.model.expected.planningRule.effect.1,
    familyCare.model.expected.raiseRule.effect.1, familyCare.model.expected.supportRule.effect.1,
-   familyProhibitions.model.expected.disruptRule.effect.1, familyProhibitions.model.expected.abuseRule.effect.1])
+   familyProhibitions.disruptBan, familyProhibitions.abuseBan])
 #guard [i_113.rules, i_114.rules, i_115.rules, i_116.rules].map
   (fun rs => String.intercalate "，" (rs.map (·.quote))) == (sentences.map (·.source.quotation)).eraseDups
 
@@ -295,29 +283,71 @@ private def care49 (e actor step recipient : ObjectId) :=
 #guard (familyCare.supportAt event49 two49 one49 .established kin49
     (age49 familyCare.minor .established) care49).all (·.2.1 == .undetermined)
 
+private def familyBans49 (edition : Edition) : Option NativeSentenceSource :=
+  (article49.nativeSourcesAt edition).find? fun source => source.reading.source.provision.paragraph == "4"
+
+private def familyBanAt49 (action event actor target : ObjectId) (scope : FactStatus)
+    (observed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :
+    List (ObjectId × FactStatus) :=
+  ((do
+    let some source := familyBans49 .enacted1982 | none
+    let rows ← (source.predicateObservations {
+      party := .observed (fun _ => .established)
+      scope
+      context := fun _ _ _ => .established
+      performed := fun frame member =>
+        (frame.predicate.map (fun act => observed event actor act target member.head)).getD .undetermined
+      qualification := fun _ _ _ => .established }).toOption
+    let [row] := rows.filter (fun row => row.frame.predicate == some action) | none
+    guard (row.frame.modality? == some .prohibition)
+    return row.targets.map (fun result => (result.target.head,result.observation))) :
+      Option (List (ObjectId × FactStatus))).getD []
+
 private def harm49 (e actor act target group : ObjectId) :=
   known49 (e == event49 && actor == one49 && act == familyProhibitions.abuse &&
     target == two49 && group == EqualRights.equalLifeRights.women)
-#guard familyProhibitions.abuseAt event49 one49 two49 .established harm49 ==
+#guard familyBanAt49 familyProhibitions.abuse event49 one49 two49 .established harm49 ==
   [(familyProhibitions.elderly,.undetermined),(EqualRights.equalLifeRights.women,.established),
    (protectFamily.children,.undetermined)]
-#guard (familyProhibitions.abuseAt event49 two49 one49 .established harm49).all (·.2 == .undetermined)
-#guard familyProhibitions.disruptAt event49 one49 two49 .established harm49 ==
+#guard (familyBanAt49 familyProhibitions.abuse event49 two49 one49 .established harm49).all (·.2 == .undetermined)
+#guard familyBanAt49 familyProhibitions.disrupt event49 one49 two49 .established harm49 ==
   [(familyProhibitions.marriageFreedom,.undetermined)]
-#guard familyProhibitions.disruptAt event49 one49 two49 .established
+#guard familyBanAt49 familyProhibitions.disrupt event49 one49 two49 .established
   (fun e a step t k => known49 (e == event49 && a == one49 && step == familyProhibitions.disrupt &&
     t == two49 && k == familyProhibitions.marriageFreedom)) == [(familyProhibitions.marriageFreedom,.established)]
 
 -- The modality must still govern the corresponding verb and object in
 -- the instantiated sentence. These two fields have the same Lean type.
-#guard familyProhibitions.model.expected.disruptRule.effect ==
-  (.prohibition, familyProhibitions.disrupt, [familyProhibitions.marriageFreedom])
-#guard familyProhibitions.model.expected.abuseRule.effect ==
-  (.prohibition, familyProhibitions.abuse, familyProhibitions.victims)
-#guard (familyProhibitions.syntax.fieldOccurrence? ``familyProhibitions.disruptRule).any fun (a, first) =>
-  (familyProhibitions.syntax.fieldOccurrence? ``familyProhibitions.abuseRule).any fun (b, second) =>
-    a != b && String.join (first.components.map (·.text)) == "禁止破坏婚姻自由" &&
-      String.join (second.components.map (·.text)) == "禁止虐待老人、妇女和儿童"
+#guard article49.retainedEditions.all fun edition =>
+  (familyBans49 edition).any fun source =>
+    source.predicateFrames?.any fun frames =>
+      frames.map (·.predicate) == [some familyProhibitions.disrupt,some familyProhibitions.abuse] &&
+      frames.all (fun frame => frame.modality? == some .prohibition) &&
+      frames.map (fun frame => frame.membersAt? .obj) ==
+        [some [familyProhibitions.marriageFreedom],
+         some [familyProhibitions.elderly,familyProhibitions.women,familyProhibitions.children]] &&
+      match frames with
+      | [first,second] =>
+        first.source != second.source &&
+        (source.tree.subtreeAt first.source).any (fun (node : ClauseTree LegalModel.ReviewTypeBinding) =>
+          String.join (node.components.map (·.text)) == "禁止破坏婚姻自由") &&
+        (source.tree.subtreeAt second.source).any (fun (node : ClauseTree LegalModel.ReviewTypeBinding) =>
+          String.join (node.components.map (·.text)) == "禁止虐待老人、妇女和儿童")
+      | _ => false
+
+#guard (familyBans49 .enacted1982).any fun source =>
+  source.predicateFrames?.any fun frames =>
+    let altered : ClauseTree LegalModel.ReviewTypeBinding := source.tree.fold fun label children =>
+      let node : ClauseTree LegalModel.ReviewTypeBinding := RoseTree.node label children
+      if node.components.map (·.text) == ["老人","、","妇女","和","儿童"] then
+        node.withDependency .obl else node
+    altered.components.map (·.text) == source.tree.components.map (·.text) &&
+    (altered.predicateExtentFrames? ⟨[]⟩ false).any (fun mutated =>
+      mutated.map (fun frame => frame.membersAt? .obj) ==
+        [some [familyProhibitions.marriageFreedom], none]) &&
+    frames.map (fun frame => frame.membersAt? .obj) ==
+      [some [familyProhibitions.marriageFreedom],
+       some [familyProhibitions.elderly,familyProhibitions.women,familyProhibitions.children]]
 
 -- Both groups are conjunctions. Their actual addresses and operands must differ.
 #guard (familyCare.syntax.fieldOccurrence? ``familyCare.raiseRule).any fun (a, _) =>

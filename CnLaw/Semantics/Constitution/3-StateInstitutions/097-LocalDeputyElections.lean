@@ -142,11 +142,13 @@ formalized_article article97
     | PUNCT "。"
 
   | S localQuota source "2"  -- AI 层级原文：句子｜地方各级人民代表大会代表名额和代表产生办法由法律规定。
-    | NOUN  -- AI 层级原文：名词短语｜地方各级人民代表大会代表名额和代表产生办法
-      | NOUN "地方各级人民代表大会" =>
-          use_term powerOrgans.localCongressTerm as owner =>
-            { explanation := "两个事项都限定在地方人大。" }
-      | NOUN as matters  -- AI 层级原文：名词短语｜代表名额和代表产生办法
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜地方各级人民代表大会代表名额和代表产生办法
+      | NOUN .adjunction .nmod
+        , { description := "地方人大共同限定名额与产生办法。", adjunctDistribution := .distributive }
+        | NOUN "地方各级人民代表大会" =>
+            use_term powerOrgans.localCongressTerm as owner =>
+              { explanation := "两个事项都限定在地方人大。" }
+      | NOUN  -- AI 层级原文：名词短语｜代表名额和代表产生办法
         | NOUN "代表名额" =>
             model quota := reservation.numbers =>
               { explanation := "沿用名额这一事项，主体由本句限定。" }
@@ -154,27 +156,21 @@ formalized_article article97
         | NOUN "代表产生办法" .conj =>
             model method := reservation.method =>
               { explanation := "另须核对产生办法的法源。" }
-    | VERB  -- AI 层级原文：动词短语｜由法律规定
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由法律
-        | ADP "由", { explanation := "法律保留。", value := .term localQuota.statute }
-        | NOUN "法律" =>
+    | VERB as regulate  -- AI 层级原文：动词短语｜由法律规定
+      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜由法律
+        | ADP "由", { explanation := "法律保留。" }
+        | NOUN "法律" .obl =>
             use_term constitutionalSupremacy.nationalLawTerm as statute =>
               { explanation := "须有法律规定。" }
       | VERB "规定" => model prescribe := reservation.prescribe => { explanation := "不从产生办法推出具体名额。" }
-      , { formalization := fun node =>
-          model regulatedBy :=
-            (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) provision matter => do
-              let .category sys cat := localQuota.owner | none
-              if localQuota.matters.contains matter then
-                facts.answer localQuota.prescribe [(⟨"role.provision"⟩, provision),
-                  (⟨"role.organSystem"⟩, sys), (⟨"role.organKind"⟩, cat),
-                  (⟨"role.form"⟩, localQuota.statute), (⟨"role.subject"⟩, matter)]
-              else none) => node }
+
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.LocalDeputyElections
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.BranchEvents
+import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«097-LocalDeputyElections»
 import CnLawNational.N.Constitution.S001.Part002
 open CnLaw CnLaw.Syntax CnLaw.Objects
@@ -219,5 +215,45 @@ open CnLawNational.N.Constitution.S001
     query (some false) event body actor person == none &&
     query (some false) ⟨"other.event"⟩ actor body person == none &&
     query (some false) event actor body actor == none
-#guard localQuota.matters == [⟨"cn.election.deputyQuota"⟩, ⟨"cn.election.selectionMethod"⟩]
+#guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,
+  .amended1999,.amended2004,.amended2018].all fun edition => Id.run do
+  let [source] := (article97.nativeSourcesAt edition).filter
+    (·.reading.source.provision.paragraph == "2") | return false
+  let some [frame] := source.predicateFrames? | return false
+  let some subjects := frame.argumentAt? .nsubj | return false
+  return frame.predicate == some localQuota.prescribe &&
+    frame.membersAt? .nsubj == some [⟨"cn.election.deputyQuota"⟩,⟨"cn.election.selectionMethod"⟩] &&
+    frame.membersAt? .obl == some [localQuota.statute] &&
+    subjects.nominalStructure.all (fun member =>
+      (member.ownerAlong? [.nmod]).bind SourceBinding.reference? == some powerOrgans.localCongress)
+
+-- The actual collective owner is shared, while each selected reserved
+-- matter has independent legal evidence; no author case-routing list.
+#guard
+  let provision : ObjectId := ⟨"fixture.provision"⟩
+  let reading := localQuota.model.reading
+  let observe (matter : ObjectId) (value : Bool) : RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText :=
+    let roles : List (ObjectId × ObjectId) := [(⟨"role.provision"⟩,provision),
+      (⟨"role.organSystem"⟩,⟨"cn.classification.state-organ"⟩),
+      (⟨"role.organKind"⟩,⟨"prc.local_people_congress"⟩),
+      (⟨"role.form"⟩,localQuota.statute),(⟨"role.subject"⟩,matter)]
+    ⟨fun role => roles.lookup role,
+      ⟨provision,[],[⟨provision,localQuota.prescribe,value,⟨fun d => d == 20201201⟩,.recorded reading.source⟩]⟩⟩
+  let query (day : Nat) (matter source : ObjectId) rows :=
+    localQuota.regulate.query.evaluate ({
+      evidence := ⟨day,[⟨localQuota.prescribe,[reading],[]⟩],rows,fun _ _ => true⟩
+      sourceRoles := [
+        ⟨⟨"role.organSystem"⟩,[.argumentMember .nsubj (.object matter) [.nmod]],.system⟩,
+        ⟨⟨"role.organKind"⟩,[.argumentMember .nsubj (.object matter) [.nmod]],.kind⟩,
+        ⟨⟨"role.form"⟩,[.argument .obl []],.identity⟩,
+        ⟨⟨"role.subject"⟩,[.argumentMember .nsubj (.object matter) []],.identity⟩]
+      observedRoles := [(⟨"role.provision"⟩,source)] } : PredicateEventCase Nat)
+  let first := observe localQuota.quota true
+  let second := observe localQuota.method false
+  query 20201201 localQuota.quota provision [first,second] == some true &&
+    query 20201201 localQuota.method provision [first,second] == some false &&
+    query 20201201 localQuota.method provision [first] == none &&
+    query 20201201 ⟨"not.listed"⟩ provision [first,second] == none &&
+    query 20201202 localQuota.quota provision [first] == none &&
+    query 20201201 localQuota.quota ⟨"another.provision"⟩ [first] == none
 CNLAW-END-TESTS -/

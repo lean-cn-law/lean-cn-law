@@ -99,8 +99,8 @@ formalized_article article5
     -- AI 层级原文：句子｜一切法律、行政法规和地方性法规都不得同宪法相抵触。
       source 5 "3" retained_from .amended1999
     model rule := constitutionalSupremacy.modality
-    | NOUN  -- AI 层级原文：名词短语｜一切法律、行政法规和地方性法规
-      | DET "一切" =>
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜一切法律、行政法规和地方性法规
+      | DET "一切" .det =>
           model quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "与后面的「都」相应，三种规范都逐一受约束。" }
       | NOUN .any as instruments condition  -- AI 层级原文：名词短语｜法律、行政法规和地方性法规
@@ -108,79 +108,41 @@ formalized_article article5
             model nationalLaw : ObjectId := ⟨"cn.constitution.art5.nationalLaw"⟩ =>
               { explanation := "这里与行政法规、地方性法规并列，区别于条文中较宽泛的「法律」用法。" }
         | PUNCT "、"
-        | NOUN .conj condition adminHead export_term administrativeRegulationTerm  -- AI 层级原文：名词短语｜行政法规
-          | NOUN "行政" =>
+        | NOUN .conj condition administrativeRegulation export_term administrativeRegulationTerm  -- AI 层级原文：名词短语｜行政法规
+          | NOUN "行政" .compound =>
               model administrativeScope : ObjectId := ⟨"cn.constitution.art5.administrativeScope"⟩ =>
                 { explanation := "行政性质限定这里的法规类别；不是对所有行政文件的判断。" }
           | NOUN "法规" =>
-              model adminHead : ObjectId := ⟨"cn.constitution.art5.administrativeRegulation"⟩ =>
+              model administrativeRegulation : ObjectId := ⟨"cn.constitution.art5.administrativeRegulation"⟩ =>
                 { explanation := "中心词采用本短语限定的法规类别，不把两类法规混用。" }
-          , { description := "本款列出的一类规范，不自动纳入部门规章。"
-              formalization := fun node =>
-                model administrativeRegulation := constitutionalSupremacy.adminHead => node }
+          , { description := "本款列出的一类规范，不自动纳入部门规章。" }
         | CCONJ "和", { explanation := "列明行政法规和地方性法规两类，均受不得抵触的约束。" }
-        | NOUN .conj condition localHead export_term localRegulationTerm  -- AI 层级原文：名词短语｜地方性法规
-          | ADJ "地方性" =>
+        | NOUN .conj condition localRegulation export_term localRegulationTerm  -- AI 层级原文：名词短语｜地方性法规
+          | ADJ "地方性" .amod =>
               model localScope : ObjectId := ⟨"cn.constitution.art5.localScope"⟩ =>
                 { explanation := "地方性限定这里的法规类别；不据此推定每一时点的制发机关。" }
           | NOUN "法规" =>
-              model localHead : ObjectId := ⟨"cn.constitution.art5.localRegulation"⟩ =>
+              model localRegulation : ObjectId := ⟨"cn.constitution.art5.localRegulation"⟩ =>
                 { explanation := "中心词采用本短语限定的法规类别，不把两类法规混用。" }
-          , { description := "这里只列规范类别，不向早期版本回填现行制发主体。"
-              formalization := fun node =>
-                model localRegulation := constitutionalSupremacy.localHead => node }
+          , { description := "这里只列规范类别，不向早期版本回填现行制发主体。" }
     | VERB condition conflict  -- AI 层级原文：动词短语｜都不得同宪法相抵触
-      | ADV "都" =>
+      | ADV "都" .advmod =>
           model each : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "分别覆盖原句列出的每一类规范，不要求三类同时成立。" }
-      | AUX "不得" =>
+      | AUX "不得" .aux =>
           model modality : NKind := .prohibition =>
             { explanation := "三类规范都不得抵触宪法；本句不直接裁判撤销或无效的程序和后果。" }
       | VERB  -- AI 层级原文：动词短语｜同宪法相抵触
-        | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜同宪法
-          | ADP "同" =>
-              model against : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
-                PropertyAttribution.mk =>
-                  { explanation := "引出抵触的比较基准，指向宪法。" }
-          | NOUN "宪法" export_term constitutionTerm =>
+        | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜同宪法
+          | ADP "同", { explanation := "引出抵触的比较基准，指向宪法。" }
+          | NOUN "宪法" .obl export_term constitutionTerm =>
               model constitution : ObjectId := ⟨"cn.constitution.art5.constitution"⟩ =>
                 { explanation := "抵触关系的比较基准；适用的具体版本仍以法源核对为准。" }
-        | ADV "相" =>
-            model checkConflict : ((ObjectId → ObjectId → FactStatus) → PropertyAttribution ObjectId ObjectId → FactStatus) :=
-              (fun test link => test link.subject link.property) =>
-                { explanation := "依指定基准核对抵触关系，不倒推宪法违反下位法。" }
+        | ADV "相" .advmod, { explanation := "依指定基准核对抵触关系，不倒推宪法违反下位法。" }
         | VERB "抵触" =>
             model conflict : ObjectId := ⟨"cn.constitution.art5.constitutionalConflict"⟩ =>
               { explanation := "是否抵触是需要独立证据的关系，不从规范类型本身推导。" }
-      , { description := "同一候选规范的类型、适用范围与抵触事实都须先核对。",
-          formalization := fun node =>
-            model conflictStatus :
-              (FactStatus → (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun force classified conflicts =>
-                if constitutionalSupremacy.quantified == .universal &&
-                   constitutionalSupremacy.each == .universal &&
-                   constitutionalSupremacy.modality == .prohibition then
-                  rule.activeStatus
-                    (force,
-                      classified,
-                      constitutionalSupremacy.checkConflict conflicts
-                        (constitutionalSupremacy.against constitutionalSupremacy.constitution
-                          constitutionalSupremacy.conflict))
-                else .undetermined) =>
-            model regulationForQualifier : (ObjectId → Option ObjectId) :=
-              (fun qualifier =>
-                if qualifier == constitutionalSupremacy.administrativeScope then
-                  some constitutionalSupremacy.administrativeRegulation
-                else if qualifier == constitutionalSupremacy.localScope then
-                  some constitutionalSupremacy.localRegulation
-                else none) =>
-            model conflictForRegulatoryQualifier :
-              (FactStatus → ObjectId → (ObjectId → FactStatus) →
-                (ObjectId → ObjectId → FactStatus) → Option FactStatus) :=
-              (fun force qualifier classified conflicts =>
-                (regulationForQualifier qualifier).map fun kind =>
-                  conflictStatus force (fun candidate =>
-                    if candidate == kind then classified kind else .negated) conflicts) => node }
+      , { description := "同一候选规范的类型、适用范围与抵触事实都须先核对。" }
     | PUNCT "。"
 
   | S complianceDuty source 5 "3" retained_from .enacted1982 through .amended1993
@@ -415,6 +377,7 @@ formalized_article article5
 end CnLaw.Semantics.Constitution.RuleOfLaw
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Relations
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
@@ -514,14 +477,60 @@ example : complianceDuty.stateAuthorityTerm.exportedModel.value =
   ruleOfLawState.target.qualifiers.contains ruleOfLawState.socialist &&
   ruleOfLawState.target.qualifiers.contains ruleOfLawState.aimKind &&
   ruleOfLawState.target.directQualifications.all (·.role == .compound)
-#guard constitutionalSupremacy.conflictForRegulatoryQualifier .established
+-- Select actual nominal qualification, not a manually enumerated type map.
+private def regulationForQualifier (qualifier : ObjectId) : Option ObjectId := do
+  let frames ← constitutionalSupremacy.syntax.nominalFramesFor? ``constitutionalSupremacy.instruments
+  let [frame] := frames.filter (fun frame =>
+    frame.directQualifications.any (fun edge => edge.modifier.value == qualifier)) | none
+  return frame.head
+
+-- Independent observations are requested from the actual source frame.
+private def actualConflictStatus (force : Organization.FactStatus)
+    (classified : ObjectId → Organization.FactStatus)
+    (conflicts : ObjectId → ObjectId → Organization.FactStatus)
+    (edition : Edition := .amended2018) : Option Organization.FactStatus := do
+  let some query := constitutionalSupremacy.rule.queryAt edition | none
+  let facts : SourceConditionEvidence := ⟨fun condition =>
+    match condition.role, condition.content with
+    | .root, .predicate frame =>
+      match frame.membersAt? .obl, frame.predicate with
+      | some [boundary], some action => conflicts boundary action
+      | _, _ => .undetermined
+    | .nsubj, _ => classified condition.binding.value
+    | _, _ => .undetermined⟩
+  (query.evaluate (RuleCase.mk force facts)).toOption.map (·.status)
+
+private def conflictForRegulatoryQualifier (force : Organization.FactStatus) (qualifier : ObjectId)
+    (classified : ObjectId → Organization.FactStatus) (conflicts : ObjectId → ObjectId → Organization.FactStatus) :=
+  (regulationForQualifier qualifier).bind fun kind =>
+    actualConflictStatus force
+      (fun candidate => if candidate == kind then classified kind else .negated) conflicts
+
+#guard conflictForRegulatoryQualifier .established
   constitutionalSupremacy.localScope (fun key =>
     if key == constitutionalSupremacy.administrativeRegulation then .established else .negated)
   (fun _ _ => .established) == some .negated
-#guard constitutionalSupremacy.conflictForRegulatoryQualifier .established
+#guard conflictForRegulatoryQualifier .established
   constitutionalSupremacy.administrativeScope (fun _ => .established) (fun _ _ => .undetermined) ==
     some .undetermined
-#guard constitutionalSupremacy.regulationForQualifier ⟨"unsupported-regulation-qualifier"⟩ == none
+#guard regulationForQualifier ⟨"unsupported-regulation-qualifier"⟩ == none
+#guard ([.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018] : List Edition).all fun edition =>
+  (constitutionalSupremacy.rule.queryAt edition).any fun query =>
+    query.hasSelectedProvision &&
+    (query.tree.nominalFramesFor? ``constitutionalSupremacy.instruments).any fun frames =>
+      (frames.map (·.head)) == [constitutionalSupremacy.nationalLaw,
+        constitutionalSupremacy.administrativeRegulation,constitutionalSupremacy.localRegulation] &&
+      (frames[1]?).any (fun frame => (frame.modifierAt? .compound).any (·.value == constitutionalSupremacy.administrativeScope)) &&
+      (frames[2]?).any (fun frame => (frame.modifierAt? .amod).any (·.value == constitutionalSupremacy.localScope))
+#guard
+  let tree : ClauseTree ReviewTypeBinding := constitutionalSupremacy.syntax
+  let changed : ClauseTree ReviewTypeBinding := tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``constitutionalSupremacy.localScope then node.withDependency .obj else node
+  changed.components.map (·.text) == tree.components.map (·.text) &&
+    !(changed.nominalFramesFor? ``constitutionalSupremacy.instruments).any fun frames =>
+      frames.any fun frame => frame.head == constitutionalSupremacy.localRegulation &&
+        (frame.modifierAt? .amod).any (·.value == constitutionalSupremacy.localScope)
 #guard legalUnity.modality == .duty &&
   (legalUnity.modelAt .amended2018).any (fun m => maintenanceFrameValid m.expected)
 #guard ((ruleOfLawState.termEntries.filter (·.declaresTerm)).flatMap
@@ -532,17 +541,17 @@ example : complianceDuty.stateAuthorityTerm.exportedModel.value =
 
 #guard [constitutionalSupremacy.nationalLaw, constitutionalSupremacy.administrativeRegulation,
   constitutionalSupremacy.localRegulation].all fun kind =>
-    constitutionalSupremacy.conflictStatus .established
+    actualConflictStatus .established
       (fun id => if id == kind then .established else .negated)
       (fun instrument relation =>
         if instrument == constitutionalSupremacy.constitution &&
            relation == constitutionalSupremacy.conflict then .established else .undetermined)
-      == .established
-#guard constitutionalSupremacy.conflictStatus .established
+      == some .established
+#guard actualConflictStatus .established
   (fun id => if id == constitutionalSupremacy.localRegulation then .established else .negated)
-  (fun _ _ => .undetermined) == .undetermined
-#guard constitutionalSupremacy.conflictStatus .established
-  (fun _ => .negated) (fun _ _ => .established) == .negated
+  (fun _ _ => .undetermined) == some .undetermined
+#guard actualConflictStatus .established
+  (fun _ => .negated) (fun _ _ => .established) == some .negated
 
 #guard [complianceDuty.stateOrgans, complianceDuty.armedForces, complianceDuty.parties,
   complianceDuty.associations, complianceDuty.units].all fun category =>
@@ -659,8 +668,8 @@ private def subjectDuties (witness : ObjectId) (category : String) (status : Org
     (subjectDuties ⟨"actor"⟩ category .negated).any List.isEmpty &&
     (subjectDuties ⟨"actor"⟩ category .undetermined).isNone
 #guard (complianceDuty.complianceForSubject .established ⟨"actor"⟩ (fun _ => none)).isNone
-#guard constitutionalSupremacy.conflictStatus .established (fun _ => .established)
-  (fun instrument _ => if instrument == key "nationalLaw" then .established else .negated) == .negated
+#guard actualConflictStatus .established (fun _ => .established)
+  (fun instrument _ => if instrument == key "nationalLaw" then .established else .negated) == some .negated
 #guard privilegeStatus .established (fun _ => .established)
   (fun _ _ _ sources => if sources == [key "constitution", key "nationalLaw"] then .established
     else .undetermined) == some .undetermined
@@ -669,7 +678,7 @@ private def statuses : List Organization.FactStatus := [.established, .negated, 
 
 -- Hold the underlying facts fixed and vary only the applicability of this article.
 #guard statuses.all fun force =>
-  let conflict := constitutionalSupremacy.conflictStatus force
+  let conflict := actualConflictStatus force
     (fun k => if k == constitutionalSupremacy.localRegulation then .established else .negated)
     (fun _ _ => .established)
   let (status, consequence) := accountability.accountabilityOutcomeFor force ⟨"this-conduct"⟩
@@ -678,7 +687,7 @@ private def statuses : List Organization.FactStatus := [.established, .negated, 
   let privilege := privilegeStatus force
     (fun k => if k == noPrivilege.organization then .established else .negated)
     (fun _ _ _ _ => .established)
-  conflict == force && status == force && privilege == some force &&
+  conflict == some force && status == force && privilege == some force &&
     consequence == (if force == .established then some (.duty, accountability.accountabilityAction) else none)
 
 -- All 3⁶ combinations of applicability and five independent membership facts.
@@ -745,7 +754,24 @@ open constitutionalSupremacy in
       else if key == localRegulation then localRule else .undetermined
     let expected := force.and (((law.or admin).or localRule).and clash)
     constitutionalSupremacy.rule.activeStatus (force, classify, clash) == expected &&
-      conflictStatus force classify (fun _ _ => clash) == expected
+      actualConflictStatus force classify (fun _ _ => clash) == some expected
+
+
+-- Exact source editions and argument attachment, including a malformed
+-- same-text boundary which must never acquire the former conflict status.
+#guard ([.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018] : List Edition).all fun edition =>
+  [Organization.FactStatus.established,.negated,.undetermined].all fun clash =>
+    actualConflictStatus .established (fun _ => .established)
+      (fun boundary action => if boundary == constitutionalSupremacy.constitution &&
+        action == constitutionalSupremacy.conflict then clash else .undetermined) edition == some clash
+#guard
+  let query := constitutionalSupremacy.rule.query
+  let wrong : ClauseTree ReviewTypeBinding := query.tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``constitutionalSupremacy.conflict then node.withDependency .obj else node
+  let facts : SourceConditionEvidence := ⟨fun _ => .established⟩
+  wrong.components.map (·.text) == query.tree.components.map (·.text) &&
+    ({query with tree := wrong, originCertificate := none}.evaluate (RuleCase.mk .established facts)).toOption.isNone
 
 end CnLaw.ConstitutionArticle5Checks
 CNLAW-END-TESTS -/

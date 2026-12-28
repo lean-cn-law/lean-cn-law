@@ -380,6 +380,8 @@ def toJson (index : List Entry)
          [("location", Lean.toJson (formatLocation context.source)),
           ("quotation", Lean.toJson context.source.quotation)])]))
   let occurrenceJson (occurrence : Entry) := Lean.Json.mkObj ([
+      ("termId", Lean.toJson (toString occurrence.term.declaration)),
+      ("declaresTerm", Lean.toJson occurrence.declaresTerm),
       ("source", Lean.toJson (formatLocation occurrence.source)),
       ("quotation", Lean.toJson occurrence.source.quotation),
       ("firstToken", Lean.toJson occurrence.firstToken), ("tokenCount", Lean.toJson occurrence.tokenCount),

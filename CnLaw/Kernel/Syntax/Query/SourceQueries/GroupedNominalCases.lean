@@ -28,12 +28,6 @@ instance : SourceQueryEvaluation.{u} SourceNominalFrame EnumerationMembershipCas
     unless frame == query.value do throw .incompatibleEffects
     query.tree.enumerationStatus frame facts
 
-instance : NominalProjection SourceNominalMember where
-  project members := do
-    let [member] := members | none
-    guard (member.resolution != .unresolved && member.headBinding.isSome)
-    return member
-
 /-- Observations identify an actual candidate and a real source occurrence.
 Neither a grammatical relative clause nor a category name supplies the
 unobserved fact; the shared three-valued condition algebra decides polarity. -/

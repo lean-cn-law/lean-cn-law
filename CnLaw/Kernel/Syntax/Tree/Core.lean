@@ -104,6 +104,9 @@ structure ClauseCategory (Component : Type u) where
   kind : Option PhraseKind := none
   retainedRole : Option RetainedRoleSelection := none
   conditionGrouping : Option ConditionGrouping := none
+  /-- The native grouped condition owns one object-addressed input.
+  Its members remain the actual condition occurrences in this subtree. -/
+  conditionCollection : Bool := false
   conditionInput : Option Lean.Name := none
   /-- A generated edge, not a copy of the subject's condition or its value. -/
   conditionSubject : Option Lean.Name := none
@@ -391,6 +394,11 @@ def withConditionSubject (tree : ClauseTree Component) (key : Lean.Name) : Claus
 def withConditionGrouping (tree : ClauseTree Component) (group : ConditionGrouping) :
     ClauseTree Component :=
   annotate (fun c => { c with conditionGrouping := some group }) tree
+
+/-- Mark the already resolved object-addressed collection; no keys or values
+are duplicated, and an ordinary logical group remains an ordinary group. -/
+def withConditionCollection (tree : ClauseTree Component) : ClauseTree Component :=
+  annotate (fun c => { c with conditionCollection := true }) tree
 
 /-- Attach a Linglib clause relation to the existing node without rebuilding its
 children or changing its original text, grammatical category, or review.

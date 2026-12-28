@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
+import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 
@@ -10,11 +11,11 @@ edition_family for registered "mixed-predicate-scope" titled "Actual shared obje
 formalized_article fixture retained_from .enactedinitial where
   | S mixed source 1 "1"
     | NOUN "authority" .nsubj => model authority : ObjectId := ⟨"fixture.authority"⟩ => { explanation := "Actual shared subject." }
-    | VERB
+    | VERB as bothActions
       | VERB
         | VERB "inspect" => model first : ObjectId := ⟨"fixture.inspect"⟩ => { explanation := "Actual verb without this modal." }
         | CCONJ "and"
-        | VERB .conj
+        | VERB .conj as secondAction
           | AUX "may" .aux => model modal : NKind := .power => { explanation := "Applies only to second actual occurrence." }
           | VERB "inspect" => model second := mixed.first => { explanation := "Same action identity, independent source occurrence." }
       | NOUN "document" .obj => model document : ObjectId := ⟨"fixture.document"⟩ => { explanation := "Actual shared object." }
@@ -59,7 +60,136 @@ private def valid (frames : List SourcePredicateFrame) : Bool :=
   return selected.tree.components.map (·.text) == changed.components.map (·.text) &&
     !(({ selected with originCertificate := none, tree := changed }).predicateFrames?.any valid)
 
+
+-- The actual mixed source already determines unique head and shared
+-- argument geometry. Bind the diagnostic names to those exact existing
+-- phrases, not to a new nested grammar or a second model declaration.
+private def withScopeNames (tree : ClauseTree ReviewTypeBinding) :
+    ClauseTree ReviewTypeBinding := tree.fold fun label children =>
+  let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+  if children.any (fun child => child.value.cat.fields.contains ``mixed.second) then
+    node.annotate (fun cat => { cat with fields := cat.fields ++ [`localOwningPhrase] })
+  else if children.any (fun child => child.value.cat.fields.contains ``mixed.first) then
+    node.annotate (fun cat => { cat with fields := cat.fields ++ [`bothOwningPhrase] })
+  else node
+
+#guard [Edition.enactedinitial,Edition.amendedlater].all fun edition =>
+  match fixture.nativeSourcesAt edition with
+  | [actual,other] =>
+    (actual.predicateFrames?).any (fun frames =>
+      match frames with
+      | [first,second] =>
+        let named := {actual with originCertificate := none, tree := withScopeNames actual.tree}
+        named.tree.components.map (·.text) == actual.tree.components.map (·.text) &&
+        (named.tree.fieldOccurrence? `localOwningPhrase).isSome &&
+        (named.tree.fieldOccurrence? `bothOwningPhrase).isSome &&
+        named.nativeFrameFor? ``mixed.first == some first &&
+        named.nativeFrameFor? ``mixed.second == some second &&
+        actual.nativeFrameFor? ``mixed.secondAction == some second &&
+        actual.nativeFrameFor? ``mixed.bothActions == none &&
+        mixed.secondAction.headSource == second.headSource &&
+        named.nativeFrameFor? `localOwningPhrase == some second &&
+        named.nativeFrameFor? `bothOwningPhrase == none &&
+        named.nativeFrameFor? ``mixed.document == none &&
+        named.nativeFrameFor? ``mixed.authority == none &&
+        named.nativeFrameFor? ``outside.externalObject == none &&
+        other.nativeFrameFor? `localOwningPhrase == none &&
+        ({ named with reading := other.reading }).nativeFrameFor? `localOwningPhrase == none
+      | _ => false)
+  | _ => false
+
 end NativeMixedPredicateScope
+
+-- Independent actual author-level positive: ordinary named owning phrase
+-- resolves the full sentence with its external subject and local object.
+namespace NativeNamedOwningScope
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel
+edition_family for registered "named-owning-predicate-scope" titled "Named actual predicate phrase" where
+  enacted ("initial",20260101)
+  amended ("later",20270101)
+formalized_article fixture retained_from .enactedinitial where
+  | S simple source 1 "1"
+    | NOUN "authority" .nsubj =>
+        model actor : ObjectId := ⟨"fixture.owning.authority"⟩ => { explanation := "Actual external subject." }
+    | VERB as owning
+      | VERB "inspect" =>
+          model act : ObjectId := ⟨"fixture.owning.inspect"⟩ => { explanation := "Actual lexical head." }
+      | NOUN "document" .obj =>
+          model matter : ObjectId := ⟨"fixture.owning.document"⟩ => { explanation := "Actual local object." }
+    | PUNCT "."
+
+#guard [Edition.enactedinitial,.amendedlater].all fun edition =>
+  (fixture.nativeSourcesAt edition).any fun source =>
+    (source.nativeFrameFor? ``simple.owning).any fun frame =>
+      source.nativeFrameFor? ``simple.act == some frame &&
+      frame.headSource == simple.owning.headSource &&
+      frame.predicate == some simple.act &&
+      frame.membersAt? .nsubj == some [simple.actor] &&
+      frame.membersAt? .obj == some [simple.matter] &&
+      (source.nativeFrameFor? ``simple.matter).isNone
+end NativeNamedOwningScope
+
+namespace NativeIntransitivePredicateScope
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel
+edition_family for registered "intransitive-predicate-scope" titled "Native intransitive and nested predicate scopes" where
+  enacted ("initial",20260101)
+  amended ("later",20270101)
+formalized_article fixture retained_from .enactedinitial where
+  | S alone source 1 "1"
+    | NOUN "person" .nsubj => model actor : ObjectId := ⟨"fixture.intrans.actor"⟩ => { explanation := "Actual participant." }
+    | VERB as owning
+      | VERB "wait" => model wait : ObjectId := ⟨"fixture.intrans.wait"⟩ => { explanation := "Single intransitive action." }
+    | PUNCT "."
+  | S nested source 1 "2"
+    | NOUN "person" .nsubj => model actor := alone.actor => { explanation := "Common subject." }
+    | VERB as actions
+      | VERB as firstScope
+        | VERB "wait" => model first := alone.wait => { explanation := "First intransitive head." }
+      | CCONJ "and"
+      | VERB .conj as laterScopes
+        | VERB as secondScope
+          | AUX "may" .aux => model permission : NKind := .power => { explanation := "Second action only." }
+          | VERB "rest" => model second : ObjectId := ⟨"fixture.intrans.rest"⟩ => { explanation := "Second head." }
+        | CCONJ "or"
+        | VERB .conj as thirdScope
+          | VERB "leave" => model third : ObjectId := ⟨"fixture.intrans.leave"⟩ => { explanation := "Third head without borrowed modality." }
+    | PUNCT "."
+  | S words source 1 "3"
+    | VERB as lexicalWords
+      | VERB "wait" => model word1 := alone.wait => { explanation := "Lexical list item, not a clause." }
+      | CCONJ "or"
+      | VERB "rest" .conj => model word2 := nested.second => { explanation := "Lexical list item." }
+  | S nouns source 1 "4"
+    | NOUN as ordinaryWords
+      | NOUN "paper" => model paper : ObjectId := ⟨"fixture.intrans.paper"⟩ => { explanation := "Ordinary nominal list." }
+      | CCONJ "and"
+      | NOUN "ink" .conj => model ink : ObjectId := ⟨"fixture.intrans.ink"⟩ => { explanation := "Ordinary nominal list." }
+
+#guard words.lexicalWords == [words.word1,words.word2]
+#guard nouns.ordinaryWords == [nouns.paper,nouns.ink]
+#guard [Edition.enactedinitial,.amendedlater].all fun edition =>
+  match fixture.nativeSourcesAt edition with
+  | [single,group,_,_] =>
+    (single.nativeFrameFor? ``alone.owning).any (fun frame =>
+      single.nativeFrameFor? ``alone.wait == some frame &&
+      frame.membersAt? .nsubj == some [alone.actor] && (frame.argumentAt? .obj).isNone) &&
+    (group.predicateFrames?).any (fun frames =>
+      match frames with
+      | [first,second,third] =>
+        group.nativeFrameFor? ``nested.firstScope == some first &&
+        group.nativeFrameFor? ``nested.secondScope == some second &&
+        group.nativeFrameFor? ``nested.thirdScope == some third &&
+        group.nativeFrameFor? ``nested.actions == none &&
+        group.nativeFrameFor? ``nested.laterScopes == none &&
+        frames.map (·.predicate) == [some nested.first,some nested.second,some nested.third] &&
+        frames.all (fun frame => frame.membersAt? .nsubj == some [nested.actor] && (frame.argumentAt? .obj).isNone) &&
+        first.modality?.isNone && second.modality? == some .power && third.modality?.isNone &&
+        ([first.headSource,second.headSource,third.headSource]).eraseDups.length == 3
+      | _ => false)
+  | _ => false
+end NativeIntransitivePredicateScope
+
+
 
 namespace NativeTransparentPredicateScope
 open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
@@ -190,3 +320,97 @@ private def kind (frame : SourcePredicateFrame) : Option NKind :=
       !((({source with originCertificate := none, tree := changed}).predicateFrames?).any fun (frames : List SourcePredicateFrame) =>
         frames.any fun frame => frame.scopedModalities.any (fun binding => binding.source == owner))
 end RetainedTypedRuleEffectScope
+
+namespace NativeMixedStructuralRules
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
+
+edition_family for registered "native-mixed-structural-rules" titled "Mixed structural and conditional predicates" where
+  enacted ("initial",20260101)
+  amended ("later",20270101)
+
+formalized_article fixture retained_from .enactedinitial where
+  | S policy source 1 "1"
+    | NOUN .nsubj condition actor
+      | NOUN "authority" => model actor : ObjectId := ⟨"fixture.authority"⟩ => { explanation := "Shared observed subject." }
+    | VERB
+      | VERB as proposal
+        | VERB "encourages" => model encourage : NKind := .other => { explanation := "Non-mandatory recommendation." }
+        | NOUN "competition" .obj => model competition : ObjectId := ⟨"fixture.competition"⟩ => { explanation := "First target." }
+      | CCONJ "and"
+      | VERB .conj model awards := policy.reward
+        | VERB "rewards" => model reward : NKind := .other => { explanation := "Independent reward." }
+        | NOUN .obj .any as recipients condition
+          | NOUN "workers" => model workers : ObjectId := ⟨"fixture.workers"⟩ => { explanation := "First eligible target." }
+          | CCONJ "or"
+          | NOUN "volunteers" .conj => model volunteers : ObjectId := ⟨"fixture.volunteers"⟩ => { explanation := "Second eligible target." }
+
+#guard policy.proposal.subjectBinding?.bind (·.value) == some policy.actor
+#guard policy.proposal.modality? == some .other && policy.proposal.membersAt? .obj == some [policy.competition]
+#guard [FactStatus.established,.negated,.undetermined].all fun subject =>
+  [FactStatus.established,.negated,.undetermined].all fun target =>
+    policy.awards.activeStatus (.established,fun who => if who == policy.actor then subject else .undetermined,
+      fun key => if key == policy.workers then target else .negated) == subject.and target
+
+private def observation (status : FactStatus) : NativePredicateObservationCase :=
+  { party := .observed (fun frame => if frame.subjectBinding?.bind (·.value) == some policy.actor then status else .undetermined)
+    scope := .established
+    context := fun _ _ _ => .established
+    performed := fun _ _ => .established
+    qualification := fun _ _ _ => .established }
+
+#guard [Edition.enactedinitial,.amendedlater].all fun edition =>
+  (fixture.nativeSourcesAt edition).any fun source =>
+    (source.nativeFrameFor? ``policy.proposal).any fun proposal =>
+      [FactStatus.established,.negated,.undetermined].all fun status =>
+        (source.predicateObservations (observation status)).toOption.any fun reports =>
+          (reports.filter (fun report => report.frame.headSource == proposal.headSource)).any fun report =>
+            report.applicability == status && report.targets.map (·.target.head) == [policy.competition]
+
+#guard (fixture.nativeSourcesAt .amendedlater).any fun source =>
+  let changed : ClauseTree ReviewTypeBinding := source.tree.fold fun label children =>
+    let row : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``policy.proposal then row.withDependency .obj else row
+  source.tree.components.map (·.text) == changed.components.map (·.text) &&
+    ((({source with tree := changed, originCertificate := none}).nativeFrameFor? ``policy.proposal).isNone)
+
+end NativeMixedStructuralRules
+
+namespace NativeRetainedUnnumberedPredicate
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel
+edition_family for registered "native-retained-unnumbered-predicate" titled "One version-selected predicate source" where
+  enacted ("initial",20260101)
+  amended ("later",20270101)
+formalized_article fixture retained_from .enactedinitial source 1 where
+  | S variant source "1"
+    | NOUN "authority" .nsubj => model authority : ObjectId := ⟨"fixture.retained.actor"⟩ => { explanation := "Actual authority." }
+    | VERB as frame
+      | AUX "must" .aux => model norm : NKind := .duty => { explanation := "Actual effect." }
+      | VERB "assess" => model assess : ObjectId := ⟨"fixture.retained.assess"⟩ => { explanation := "Actual head." }
+      | NOUN .obj
+        | NOUN "records" => model records : ObjectId := ⟨"fixture.retained.records"⟩ => { explanation := "Both editions." }
+        | CCONJ "and" retained_from .amendedlater
+        | NOUN "notices" .conj retained_from .amendedlater =>
+            model notices : ObjectId := ⟨"fixture.retained.notices"⟩ => { explanation := "Actual amendment." }
+    | PUNCT "."
+
+#guard [Edition.enactedinitial,.amendedlater].all fun edition =>
+  let expected := if edition == .amendedlater then [variant.records,variant.notices] else [variant.records]
+  (variant.frame.queryAt edition).any (fun q =>
+    q.value.predicate == some variant.assess && q.value.modality? == some .duty &&
+    q.value.membersAt? .nsubj == some [variant.authority] &&
+    q.value.membersAt? .obj == some expected) &&
+  (fixture.nativeSourcesAt edition).any (fun source =>
+    (source.nativeFrameFor? ``variant.assess).any (fun frame => frame.membersAt? .obj == some expected))
+
+#guard
+  let initial := (variant.retainedSyntax .enactedinitial).join
+  let later := (variant.retainedSyntax .amendedlater).join
+  match initial,later with
+  | some a,some b =>
+    a.components.map (·.text) != b.components.map (·.text) &&
+    (variant.retainedSource.evaluate .enactedinitial a).isSome &&
+    (variant.retainedSource.evaluate .amendedlater b).isSome &&
+    (variant.retainedSource.evaluate .enactedinitial b).isNone &&
+    (variant.retainedSource.evaluate .amendedlater a).isNone
+  | _,_ => false
+end NativeRetainedUnnumberedPredicate

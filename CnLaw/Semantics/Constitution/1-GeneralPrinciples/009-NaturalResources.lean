@@ -188,10 +188,10 @@ formalized_article article9
     | PUNCT "。"
 
   | S protectResources source 9 "2"  -- AI 层级原文：句子｜国家保障自然资源的合理利用，保护珍贵的动物和植物。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "两项职责共用主体；本句不分派给特定机关。" }
-    | VERB model reasonableUse := protectResources.guarantee  -- AI 层级原文：动词短语｜保障自然资源的合理利用，保护珍贵的动物和植物
-      | VERB  -- AI 层级原文：动词短语｜保障自然资源的合理利用
+    | VERB  -- AI 层级原文：动词短语｜保障自然资源的合理利用，保护珍贵的动物和植物
+      | VERB model reasonableUse := protectResources.guarantee  -- AI 层级原文：动词短语｜保障自然资源的合理利用
         | VERB "保障" =>
             model guarantee : NKind := .duty =>
               { explanation := "保障合理利用是国家职责，不等于发给某次利用的许可。" }
@@ -221,40 +221,26 @@ formalized_article article9
                     (clause_field protectResources.model.Shape.reasonableUse) force check).toOption.filter
                       (fun answer => answer.candidate.expected == .duty)).map (·.status)).getD .undetermined) => node }
       | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜保护珍贵的动物和植物
+      | VERB .conj as preservationFrame  -- AI 层级原文：动词短语｜保护珍贵的动物和植物
         | VERB "保护" =>
             model protection : NKind := .duty =>
               { explanation := "对珍贵动植物的保护职责，不从中推断被指定的执法机关。" }
-        | NOUN  -- AI 层级原文：名词短语｜珍贵的动物和植物
-          | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜珍贵的
+        | NOUN .obj  -- AI 层级原文：名词短语｜珍贵的动物和植物
+          | ADJ .adjunction .amod  -- AI 层级原文：形容词短语·修饰｜珍贵的
+            , { description := "珍贵分别限定动物和植物。", adjunctDistribution := .distributive }
             | ADJ "珍贵" =>
                 model precious : ObjectId := ⟨"cn.constitution.art9.preciousSpeciesQualifier"⟩ =>
                   { explanation := "共同限定动物和植物；类别证据不代替珍贵性证据。" }
-            | PART "的" =>
-                model qualifiedSpecies := FactStatus.and =>
-                    { explanation := "珍贵性须就所查对象证明。" }
+            | PART "的", { explanation := "珍贵性须就所查对象证明。" }
           | NOUN  -- AI 层级原文：名词短语｜动物和植物
             | NOUN "动物" =>
                 model animal : ObjectId := ⟨"cn.constitution.art9.animal"⟩ =>
                   { explanation := "所列保护对象类别之一；还须核对珍贵性。" }
-            | CCONJ "和" =>
-                model speciesKinds := FactStatus.or =>
-                    { explanation := "两类均受保护，不要求同一对象兼属两类。" }
+            | CCONJ "和" .any, { explanation := "两类均受保护，不要求同一对象兼属两类。" }
             | NOUN "植物" .conj =>
                 model plant : ObjectId := ⟨"cn.constitution.art9.plant"⟩ =>
                   { explanation := "所列保护对象类别之一；同样核对珍贵性。" }
-          , { description := "「珍贵」共同限定动物和植物。", formalization := fun node =>
-              model preserve :=
-                (scopedRule protectResources.protection
-                  (fun (a, b, qualified) => protectResources.qualifiedSpecies (protectResources.speciesKinds a b) qualified)) =>
-              model preserveFor :=
-                (fun force classify qualifier =>
-                  Observation.onMember [NKind.duty] protectResources.protection
-                    (fun _ => preserve.activeStatus
-                      (force, Observation.read protectResources.animal classify,
-                       Observation.read protectResources.plant classify,
-                       Observation.read protectResources.precious qualifier))
-                    .undetermined) => node }
+          , { description := "「珍贵」共同限定动物和植物。" }
     | PUNCT "。"
 
   | S prohibitEncroachment source 9 "2"  -- AI 层级原文：句子｜禁止任何组织或者个人用任何手段侵占或者破坏自然资源。
@@ -331,10 +317,11 @@ end CnLaw.Semantics.Constitution.NaturalResources
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
+import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«009-NaturalResources»
 import CnLaw.Kernel.Syntax.Tree.SharedAdjunct
 
-open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.Semantics.Constitution
+open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.Objects CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.NaturalResources
 
 open resourceOwnership in
@@ -363,13 +350,24 @@ private def ownership := resourceOwnership.ownership
 #guard ownership (.negated, .established, .established) == (.negated, .negated)
 
 private def reasonableUse := protectResources.model.expected.reasonableUse
-private def preserve := protectResources.model.expected.preserve
+private def preserveFor9 (force : FactStatus) (classify qualifier : ObjectId → FactStatus) : FactStatus :=
+  ((do
+    let frame := protectResources.preservationFrame
+    guard (frame.modality? == some .duty)
+    let arg ← frame.argumentAt? .obj
+    let status ← SourceNominalMember.evaluateChoice? arg.nominalStructure fun member => do
+      let target ← member.frame?
+      let [facet] := target.directQualifications | none
+      guard (facet.role == .amod && facet.modifier.value == protectResources.precious)
+      return (classify target.head).and (qualifier facet.modifier.value)
+    return force.and status) : Option FactStatus).getD .undetermined
+
 #guard reasonableUse.effect == .duty
 #guard reasonableUse.activeStatus (.established, .undetermined) == .undetermined
-#guard preserve.effect == .duty
-#guard preserve.activeStatus (.established, .established, .negated, .established) == .established
-#guard preserve.activeStatus (.established, .negated, .established, .established) == .established
-#guard preserve.activeStatus (.established, .negated, .established, .negated) == .negated
+#guard protectResources.preservationFrame.modality? == some .duty
+#guard preserveFor9 .established (fun key => if key == protectResources.animal then .established else .negated) (fun _ => .established) == .established
+#guard preserveFor9 .established (fun key => if key == protectResources.animal then .negated else .established) (fun _ => .established) == .established
+#guard preserveFor9 .established (fun key => if key == protectResources.animal then .negated else .established) (fun _ => .negated) == .negated
 
 private def rule := prohibitEncroachment.model.expected.rule
 #guard rule.effect == .prohibition
@@ -480,14 +478,14 @@ private def changedResourceQuery (scope : FactStatus) (facts : CnLaw.Objects.Obj
         keyed.status == answer.status && keyed.observations == answer.observations &&
         keyed.candidate.expected == answer.candidate.expected
 #guard [protectResources.animal, protectResources.plant].all (fun kind =>
-  protectResources.preserveFor .established
+  preserveFor9 .established
     (fun key => if key == kind then .established else .negated)
     (fun key => if key == protectResources.precious then .established else .undetermined)
     == .established)
-#guard protectResources.preserveFor .established
+#guard preserveFor9 .established
   (fun key => if key == protectResources.plant then .established else .negated)
   (fun _ => .undetermined) == .undetermined
-#guard protectResources.preserveFor .established
+#guard preserveFor9 .established
   (fun _ => .negated) (fun _ => .established) == .negated
 
 #guard [prohibitEncroachment.organization, prohibitEncroachment.person].all fun actor =>
@@ -594,7 +592,7 @@ private def statuses9 : List FactStatus := [.established, .negated, .undetermine
   rule.activeStatus (.established, left, right, .negated, .established, .established) == left.or right &&
   rule.activeStatus (.established, .negated, .established, left, right, .established) == left.or right &&
   statuses9.all fun quality =>
-    preserve.activeStatus (.established, left, right, quality) == (left.or right).and quality
+    preserveFor9 .established (fun key => if key == protectResources.animal then left else right) (fun _ => quality) == (left.or right).and quality
 
 -- 公开入口须把各证据按原键传给已独立核验的规则，未定不得折为否定。
 #guard [resourceOwnership.exceptionForest, resourceOwnership.exceptionMountain,
@@ -681,5 +679,30 @@ open CnLaw.Syntax in
       (fun plan => plan.evaluate facts)
   source.components.map (·.text) == changed.components.map (·.text) &&
     read source == some .established && read changed == some .negated
+
+
+#guard article9.retainedEditions.all fun edition =>
+  (protectResources.preservationFrame.queryAt edition).any fun query =>
+    query.value.subjectBinding?.bind (·.value) == some protectResources.state &&
+    query.value.modality? == some .duty &&
+    (query.value.argumentAt? .obj).any fun argument =>
+      argument.nominalFrames.map (·.head) == [protectResources.animal,protectResources.plant] &&
+      argument.nominalFrames.all (fun member =>
+        member.directQualifications.any (fun edge => edge.role == .amod &&
+          edge.modifier.value == protectResources.precious)) &&
+      argument.nominalStructure.all (fun member => member.choiceScopes.head?.any (·.operation == .any))
+-- The duty to safeguard reasonable use and the species-protection
+-- duty occupy independent source scopes. Species choice is not a premise
+-- of the reasonable-use rule, and its qualifier cannot fill that rule.
+#guard (protectResources.syntax.fieldOccurrence? ``protectResources.reasonableUse).any fun (a, first) =>
+  (protectResources.syntax.fieldOccurrence? ``protectResources.preservationFrame).any fun (b, second) =>
+    a != b && String.join (first.components.map (·.text)) == "保障自然资源的合理利用" &&
+      String.join (second.components.map (·.text)) == "保护珍贵的动物和植物" &&
+      (resourceQuery .established (fun key =>
+        if key == protectResources.protectedResourceHead then .established else .negated)).toOption.any
+        (fun result => result.status == .established && result.observations ==
+          [(`protectedResourceHead,.established)]) &&
+      preserveFor9 .established (fun key => if key == protectResources.animal then .established else .negated)
+        (fun key => if key == protectResources.precious then .undetermined else .established) == .undetermined
 
 CNLAW-END-TESTS -/

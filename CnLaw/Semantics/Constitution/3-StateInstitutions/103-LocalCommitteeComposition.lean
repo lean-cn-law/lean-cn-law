@@ -126,39 +126,29 @@ formalized_article article103
 
   | S localIncompatibility source "3"
     -- AI 层级原文：句子｜县级以上的地方各级人民代表大会常务委员会的组成人员不得担任国家行政机关、审判机关和检察机关的职务。
-      ({ conclusion := "本级常委会组成人员不得担任当版所列机关的职务。",
-         scopeNote := "只核同一人在同一时点是否兼任，不推定处罚。",
-         value := some (congress, inclusive, threshold, committee, members, ban, categories, conflict committee members) })
-    | NOUN  -- AI 层级原文：名词短语｜县级以上的地方各级人民代表大会常务委员会的组成人员
-      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜县级以上的
-        | NOUN "县级" => use_term localStanding.countyRankTerm as threshold => { explanation := "适用层级下限。" }
-        | ADP "以上" => model inclusive := localStanding.inclusive => { explanation := "包含本级。" }
-        | PART "的", { explanation := "限制人大范围。", value := .term localStanding.threshold }
-      | NOUN "地方各级人民代表大会" =>
-          use_term powerOrgans.localCongressTerm as congress =>
-            { explanation := "常委会所属的地方人大。" }
-      | NOUN "常务委员会" =>
-          use_term localStanding.localCommitteeTerm as committee =>
-            { explanation := "非全国人大常委会。" }
-      | PART "的", { explanation := "限定组成人员。", value := .term localStanding.committee }
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜县级以上的地方各级人民代表大会常务委员会的组成人员
+      | NOUN .adjunction .nmod
+        | NOUN .nmod
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜县级以上的
+            | NOUN "县级" => use_term localStanding.countyRankTerm as threshold => { explanation := "适用层级下限。" }
+            | ADP "以上" .nmod => model inclusive := localStanding.inclusive => { explanation := "包含本级。" }
+            | PART "的" .case, { explanation := "限制人大范围。" }
+          | NOUN "地方各级人民代表大会" =>
+              use_term powerOrgans.localCongressTerm as congress =>
+                { explanation := "常委会所属的地方人大。" }
+        | NOUN "常务委员会" =>
+            use_term localStanding.localCommitteeTerm as committee =>
+              { explanation := "非全国人大常委会。" }
+        | PART "的" .case, { explanation := "限定组成人员。" }
       | NOUN "组成人员" => use_term proposal.committeeMemberTerm as members => { explanation := "所有组成人员。" }
-    | VERB model conflict :=  -- AI 层级原文：动词短语｜不得担任国家行政机关、审判机关和检察机关的职务
-        (fun (committeeKind memberRole : ObjectId) (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) person body kind employer =>
-          if categories.contains kind then do
-            let .category system category := kind | none
-            some (facts.answer memberRole [(⟨"role.person"⟩, person), (⟨"role.body"⟩, body),
-                (⟨"role.bodyKind"⟩, committeeKind)],
-              facts.answer holding [(⟨"role.person"⟩, person),
-              (⟨"role.organSystem"⟩, system), (⟨"role.organKind"⟩, category), (⟨"role.employer"⟩, employer),
-              (⟨"role.position"⟩, office)])
-          else none)
-      | AUX "不得" => model ban := (.prohibition : NKind) => { explanation := "不得兼任，不等于已发现兼任。" }
+    | VERB as prohibitionFrame  -- AI 层级原文：动词短语｜不得担任国家行政机关、审判机关和检察机关的职务
+      | AUX "不得" .aux => model ban := (.prohibition : NKind) => { explanation := "不得兼任，不等于已发现兼任。" }
       | VERB "担任" =>
           model holding : ObjectId := ⟨"cn.action.holdOffice"⟩ =>
             { explanation := "需核同一人和同一时点。" }
-      | NOUN  -- AI 层级原文：名词短语｜国家行政机关、审判机关和检察机关的职务
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家行政机关、审判机关和检察机关的
-          | NOUN as categories  -- AI 层级原文：名词短语｜国家行政机关、审判机关和检察机关
+      | NOUN .obj  -- AI 层级原文：名词短语｜国家行政机关、审判机关和检察机关的职务
+        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜国家行政机关、审判机关和检察机关的
+          | NOUN  -- AI 层级原文：名词短语｜国家行政机关、审判机关和检察机关
             | NOUN "国家行政机关" =>
                 model administration := stateOrganAccountability.administration =>
                   { explanation := "行政机关。" }
@@ -168,7 +158,7 @@ formalized_article article103
                   { explanation := "自二〇一八年列入。" }
             | PUNCT "、" retained_from .amended2018
             | NOUN "审判机关" .conj => model court := stateOrganAccountability.court => { explanation := "审判机关。" }
-            | CCONJ "和", { explanation := "所列机关同受任职禁令约束。", value := .term localIncompatibility.holding }
+            | CCONJ "和", { explanation := "所列机关同受任职禁令约束。" }
             | NOUN "检察机关" .conj =>
                 model prosecution := stateOrganAccountability.procuratorate =>
                   { explanation := "检察机关。" }
@@ -181,6 +171,7 @@ formalized_article article103
 end CnLaw.Semantics.Constitution.LocalCommitteeComposition
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«103-LocalCommitteeComposition»
 import CnLawNational.N.Constitution.S001.Part002
 open CnLaw CnLaw.Syntax CnLaw.Objects
@@ -199,22 +190,57 @@ open CnLawNational.N.Constitution.S001
   localSeats.vice != localSeats.ordinary &&
   localSeats.duties == [⟨"cn.constitution.art69.responsibility"⟩, ⟨"cn.constitution.art69.report"⟩] &&
   localCommitteeElection.remove == ⟨"cn.action.remove"⟩ && localCommitteeElection.elect == ⟨"cn.action.elect"⟩
+private def incompatibilityGeometry103 (edition : CnLaw.Semantics.Constitution.Edition) :
+    Option (ObjectRef × ObjectId × ObjectId × ObjectId × ObjectId × NKind × List ObjectRef × ObjectId × ObjectId) := do
+  let [source] := (article103.nativeSourcesAt edition).filter
+    (·.reading.source.provision.paragraph == "3") | none
+  let some [frame] := source.predicateFrames? | none
+  let modality ← frame.modality?
+  let subject ← frame.argumentAt? .nsubj
+  let [member] := subject.nominalStructure | none
+  let members ← member.headBinding.bind (·.value)
+  let committee ← (member.ownerAlong? [.nmod]).bind (·.value)
+  let congress ← (member.ownerAlong? [.nmod,.nmod]).bind SourceBinding.reference?
+  let rank ← (member.ownerAlong? [.nmod,.nmod,.nmod]).bind (·.value)
+  let inclusive ← (member.ownerAlong? [.nmod,.nmod,.nmod,.nmod]).bind (·.value)
+  let act ← frame.predicate
+  let object ← frame.argumentAt? .obj
+  let [position] := object.nominalStructure | none
+  let head ← position.headBinding
+  let office ← head.value
+  let owners ← (position.ownersAtChecked head .nmod).toOption
+  let categories ← owners.mapM SourceBinding.reference?
+  return (congress,inclusive,rank,committee,members,modality,categories,act,office)
+
+private def conflict103 (edition : CnLaw.Semantics.Constitution.Edition)
+    (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day)
+    (person body : ObjectId) (kind : ObjectRef) (employer : ObjectId) :
+    Option (Option Bool × Option Bool) := do
+  let (_,_,_,committee,memberRole,mode,categories,holding,office) ← incompatibilityGeometry103 edition
+  guard (mode == .prohibition && categories.contains kind)
+  let .category system category := kind | none
+  return (facts.answer memberRole [(⟨"role.person"⟩,person),(⟨"role.body"⟩,body),
+      (⟨"role.bodyKind"⟩,committee)],
+    facts.answer holding [(⟨"role.person"⟩,person),(⟨"role.organSystem"⟩,system),
+      (⟨"role.organKind"⟩,category),(⟨"role.employer"⟩,employer),(⟨"role.position"⟩,office)])
+
 #guard
   let dates := [CnLaw.Semantics.Constitution.Edition.enacted1982, .amended1988, .amended1993,
     .amended1999, .amended2004, .amended2018]
-  dates.all fun e => (localIncompatibility.modelAt e).any fun m =>
-    let (actor, inclusive, rank, committee, _, mode, categories, query) := m.expected
+  dates.all fun e => (incompatibilityGeometry103 e).any fun (actor,inclusive,rank,committee,_,mode,categories,holding,office) =>
     let oversight := stateOrganAccountability.supervisionCommission
     let scope := ["prc.state_administrative_organ"] ++ (if e == .amended2018 then ["prc.supervision_organ"] else []) ++
       ["prc.people_court","prc.people_procuratorate"]
-    let missing := query ⟨20201201, [], [], fun _ _ => true⟩ ⟨"person"⟩ ⟨"body"⟩ oversight ⟨"employer"⟩
-    actor == .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩ && inclusive == ⟨"relation.rank.atLeast"⟩ &&
-      rank == ⟨"cn.rank.local.county"⟩ && committee == ⟨"cn.organ.localCongress.standingCommittee"⟩ &&
+    let missing := conflict103 e ⟨20201201, [], [], fun _ _ => true⟩ ⟨"person"⟩ ⟨"body"⟩ oversight ⟨"employer"⟩
+    actor == .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩ &&
+      inclusive == ⟨"relation.rank.atLeast"⟩ && rank == ⟨"cn.rank.local.county"⟩ &&
+      committee == ⟨"cn.organ.localCongress.standingCommittee"⟩ &&
       mode == .prohibition && categories == scope.map (fun key => ObjectRef.category ⟨"cn.classification.state-organ"⟩ ⟨key⟩) &&
-      missing == (if e == .amended2018 then some (none, none) else none)
+      holding == ⟨"cn.action.holdOffice"⟩ && office == ⟨"cn.role.office"⟩ &&
+      missing == (if e == .amended2018 then some (none,none) else none)
 #guard
-  (localIncompatibility.modelAt .amended2018).any fun m =>
-    let (_, _, _, _, _, _, _, query) := m.expected
+  (localIncompatibility.retainedSource.readingAt .amended2018).any fun reading =>
+    let query := conflict103 .amended2018
     let p : ObjectId := ⟨"test.member"⟩
     let committee : ObjectId := ⟨"test.body"⟩
     let employer : ObjectId := ⟨"test.employer"⟩
@@ -222,13 +248,13 @@ open CnLawNational.N.Constitution.S001
     let hold : ObjectId := ⟨"cn.action.holdOffice"⟩
     let row := fun key (roles : List (ObjectId × ObjectId)) =>
       (⟨fun role => roles.lookup role,
-        ⟨p, [], [⟨p, key, true, ⟨fun d => d == 20201201⟩, .recorded m.reading.source⟩]⟩⟩ :
+        ⟨p, [], [⟨p, key, true, ⟨fun d => d == 20201201⟩, .recorded reading.source⟩]⟩⟩ :
          RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText)
     let records := fun system => [row member [(⟨"role.person"⟩, p), (⟨"role.body"⟩, committee),
       (⟨"role.bodyKind"⟩, ⟨"cn.organ.localCongress.standingCommittee"⟩)],
       row hold [(⟨"role.person"⟩, p), (⟨"role.organSystem"⟩, system), (⟨"role.organKind"⟩, ⟨"prc.people_court"⟩),
         (⟨"role.employer"⟩, employer), (⟨"role.position"⟩, ⟨"cn.role.office"⟩)]]
-    let checkAt := fun system day => query ⟨day, [⟨member, [m.reading], []⟩, ⟨hold, [m.reading], []⟩], records system, fun _ _ => true⟩
+    let checkAt := fun system day => query ⟨day, [⟨member, [reading], []⟩, ⟨hold, [reading], []⟩], records system, fun _ _ => true⟩
     let check := checkAt ⟨"cn.classification.state-organ"⟩ 20201201
     checkAt ⟨"other.system"⟩ 20201201 p committee stateOrganAccountability.court employer == some (some true, none) &&
     checkAt ⟨"cn.classification.state-organ"⟩ 20201202 p committee stateOrganAccountability.court employer == some (none, none) &&

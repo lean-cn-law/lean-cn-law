@@ -89,113 +89,90 @@ formalized_article article70
     | PUNCT "。"
   | S recessLeadership source 70 "1"
     -- AI 层级原文：句子｜在全国人民代表大会闭会期间，各专门委员会受全国人民代表大会常务委员会的领导。
-    | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在全国人民代表大会闭会期间
-      | ADP "在", { explanation := "引出全国人大闭会时间范围。", value := .term recessLeadership.recess }
-      | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会闭会期间
-        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜全国人民代表大会闭会
-          | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as sessionOf =>
+    | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜在全国人民代表大会闭会期间
+      | ADP "在", { explanation := "引出全国人大闭会时间范围。" }
+      | NOUN .obl  -- AI 层级原文：名词短语｜全国人民代表大会闭会期间
+        | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜全国人民代表大会闭会
+          | PROPN "全国人民代表大会" .nsubj => use_term powerOrgans.npcTerm as sessionOf =>
               { explanation := "沿用第二条的全国人民代表大会。" }
           | VERB "闭会" =>
               model recess : ObjectId := ⟨"cn.constitution.art70.recess"⟩ =>
                 { explanation := "条件取决于全国人大闭会。" }
-        | NOUN "期间", { explanation := "明确限制为本次闭会期间。", value := .term recessLeadership.recess }
+        | NOUN "期间" => model timing : PredicativeNominalContent := .duringEvent => { explanation := "明确限制为本次闭会期间。" }
     | PUNCT "，"
-    | NOUN  -- AI 层级原文：名词短语｜各专门委员会
-      | DET "各" =>
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜各专门委员会
+      | DET "各" .det =>
           model scope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "逐一适用于专门委员会。" }
       | NOUN "专门委员会" =>
           use_term establishment.specialCommitteeTerm as unit =>
               { explanation := "须核是否为专门委员会。" }
-    | VERB  -- AI 层级原文：动词短语｜受全国人民代表大会常务委员会的领导
+    | VERB as recessFrame  -- AI 层级原文：动词短语｜受全国人民代表大会常务委员会的领导
       | VERB "受" =>
           model under : ObjectId := ⟨"cn.constitution.art70.under"⟩ =>
             { explanation := "引出专门委员会所受的领导关系。" }
-      | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会常务委员会的领导
-        | PROPN .adjunction  -- AI 层级原文：专名短语·修饰｜全国人民代表大会常务委员会的
+      | NOUN .obj  -- AI 层级原文：名词短语｜全国人民代表大会常务委员会的领导
+        | PROPN .adjunction .nmod  -- AI 层级原文：专名短语·修饰｜全国人民代表大会常务委员会的
           | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as leader =>
               { explanation := "沿用第五十七条的全国人大常委会。" }
-          | PART "的", { explanation := "限定领导机关为全国人大常委会。", value := .term recessLeadership.leader }
+          | PART "的" .case, { explanation := "限定领导机关为全国人大常委会。" }
         | NOUN "领导" =>
             model direct : ObjectId := ⟨"cn.constitution.art70.leadership"⟩ =>
               { explanation := "本句规定常委会在全国人大闭会期间的领导关系。" }
-      , { formalization := fun node =>
-          model rule :
-            (CnLaw.LegalModel.ScopeQuantifier × CnLaw.Objects.ObjectRef × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId) :=
-            (recessLeadership.scope, recessLeadership.unit, recessLeadership.leader, recessLeadership.under,
-              recessLeadership.direct, recessLeadership.sessionOf, recessLeadership.recess) =>
-          model leadershipAt :=
-            (fun (unit : CnLaw.Objects.ObjectRef) (leader : CnLaw.Objects.ObjectRef) (period : ObjectId)
-                (membership : CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → FactStatus)
-                (session : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus) =>
-              let (_, category, director, _, _, sessionBody, closed) := rule
-              (FactStatus.ofBool (leader == director)).and
-                ((membership unit category).and (session sessionBody period closed))) => node }
+
     | PUNCT "。"
   | S billWork source 70 "2"
     -- AI 层级原文：句子｜各专门委员会在全国人民代表大会和全国人民代表大会常务委员会领导下，研究、审议和拟订有关议案。
-    | NOUN  -- AI 层级原文：名词短语｜各专门委员会
-      | DET "各" =>
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜各专门委员会
+      | DET "各" .det =>
           model scope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "逐一适用于专门委员会。" }
       | NOUN "专门委员会" =>
           use_term establishment.specialCommitteeTerm as unit =>
               { explanation := "承接前款专门委员会类别。" }
-    | VERB  -- AI 层级原文：动词短语｜在全国人民代表大会和全国人民代表大会常务委员会领导下，研究、审议和拟订有关议案
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在全国人民代表大会和全国人民代表大会常务委员会领导下
-        | ADP "在", { explanation := "引出三个议案动作共同适用的领导关系。", value := .term billWork.leaders }
-        | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会领导
-          | NOUN as leaders  -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
+    | VERB model dutyKind : NKind := .duty  -- AI 层级原文：动词短语｜在全国人民代表大会和全国人民代表大会常务委员会领导下，研究、审议和拟订有关议案
+      | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜在全国人民代表大会和全国人民代表大会常务委员会领导下
+        , { description := "实际领导范围共同修饰三个动作。", adjunctDistribution := .distributive }
+        | ADP "在", { explanation := "引出三个议案动作共同适用的领导关系。" }
+        | NOUN .obl  -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会领导
+          | NOUN .nmod  -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
             | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congressLeader =>
                 { explanation := "沿用第二条的全国人民代表大会。" }
-            | CCONJ "和", { explanation := "两机关同属本款领导关系。", value := .term billWork.leaders }
-            | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as standingLeader =>
+            | CCONJ "和", { explanation := "两机关同属本款领导关系。" }
+            | PROPN "全国人民代表大会常务委员会" .conj => use_term standing.npcscTerm as standingLeader =>
                 { explanation := "沿用第五十七条的全国人大常委会。" }
           | NOUN "领导" =>
               model leadership := recessLeadership.direct =>
                 { explanation := "本款同时列全国人大和常委会。" }
-        | ADP "下", { explanation := "限定三个动作在领导关系下开展。", value := .term billWork.leadership }
+        | ADP "下" .case, { explanation := "限定三个动作在领导关系下开展。" }
       | PUNCT "，"
       | VERB  -- AI 层级原文：动词短语｜研究、审议和拟订有关议案
-        | VERB as operations  -- AI 层级原文：动词短语｜研究、审议和拟订
+        | VERB  -- AI 层级原文：动词短语｜研究、审议和拟订
           | VERB "研究" =>
               model study : ObjectId := ⟨"cn.constitution.art70.study"⟩ =>
                 { explanation := "三个动作之一，共用议案对象。" }
-          | PUNCT "、", { explanation := "分隔研究与审议。", value := .term billWork.operations }
-          | VERB "审议" =>
+          | PUNCT "、", { explanation := "分隔研究与审议。" }
+          | VERB "审议" .conj =>
               model consider : ObjectId := ⟨"cn.constitution.art70.consider"⟩ =>
                 { explanation := "三个动作之一，共用议案对象。" }
-          | CCONJ "和", { explanation := "连结拟订与其前的并列动作。", value := .term billWork.operations }
-          | VERB "拟订" =>
+          | CCONJ "和", { explanation := "连结拟订与其前的并列动作。" }
+          | VERB "拟订" .conj =>
               model draft : ObjectId := ⟨"cn.constitution.art70.draft"⟩ =>
                 { explanation := "三个动作之一，共用议案对象。" }
-        | NOUN  -- AI 层级原文：名词短语｜有关议案
+        | NOUN .obj  -- AI 层级原文：名词短语｜有关议案
           | ADJ "有关" .amod =>
               model relevant : ObjectId := ⟨"cn.constitution.art70.relatedBill"⟩ =>
                 { explanation := "议案须与专门委员会工作有关。" }
           | NOUN "议案" =>
               model bill : ObjectId := ⟨"cn.constitution.art70.bill"⟩ =>
                 { explanation := "为三个动作共同指向的议案。" }
-      , { formalization := fun node =>
-          model rule :
-            (NKind × CnLaw.LegalModel.ScopeQuantifier × CnLaw.Objects.ObjectRef × List CnLaw.Objects.ObjectRef × ObjectId ×
-              List ObjectId × ObjectId × ObjectId) :=
-            (.duty, billWork.scope, billWork.unit, billWork.leaders, billWork.leadership,
-              billWork.operations, billWork.bill, billWork.relevant) =>
-          model billAt :=
-            (fun (unit : CnLaw.Objects.ObjectRef) (matter action : ObjectId)
-                (membership : CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → FactStatus)
-                (directed : CnLaw.Objects.ObjectRef → List CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus)
-                (scope : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              let (_, _, category, leaders, leadership, operations, bill, relevant) := rule
-              let directedHere := directed unit leaders matter leadership
-              (FactStatus.ofBool (operations.contains action)).and
-                (((membership unit category).and directedHere).and (scope unit matter bill relevant))) => node }
+
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.SpecialCommittees
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«070-SpecialCommittees»
 import CnLawNational.N.Constitution.S001.Part002
@@ -250,6 +227,82 @@ private def additional : ObjectId := ⟨"not-listed"⟩
       mayEstablish issuer additional time evidence == state &&
       mayEstablish standing.committee additional time evidence == .negated &&
       mayEstablish issuer additional ⟨"another-period"⟩ evidence == .undetermined
+private def recessGeometry70 (edition : CnLaw.Semantics.Constitution.Edition) : Option (ObjectRef × ObjectRef × ObjectId × ObjectRef × ObjectId) := do
+  let [source] := (article70.nativeSourcesAt edition).filter
+    (fun source => (source.tree.fieldOccurrence? ``recessLeadership.under).isSome) | none
+  let some [frame] := source.predicateFrames? | none
+  let subject ← frame.argumentAt? .nsubj
+  let [unit] := subject.nominalStructure | none
+  let head ← unit.headBinding
+  let category ← head.reference?
+  let [scope] ← (unit.ownersAtChecked head .det).toOption | none
+  guard (scope.meaning == some (.quantifier .universal))
+  let object ← frame.argumentAt? .obj
+  let [relation] := object.nominalStructure | none
+  let act ← relation.headBinding.bind (·.value)
+  let leader ← (relation.ownerAlong? [.nmod]).bind SourceBinding.reference?
+  let [premise] ← source.tree.temporalNominalPremises? frame | none
+  let [period] := premise.contents | none
+  let session ← period.subjectBinding?.bind SourceBinding.reference?
+  let closed ← period.predicate
+  return (category,leader,act,session,closed)
+
+private def leadershipAt70 (unit leader : ObjectRef) (period : ObjectId)
+    (membership : ObjectRef → ObjectRef → FactStatus)
+    (session : ObjectRef → ObjectId → ObjectId → FactStatus) : FactStatus :=
+  match recessGeometry70 .amended2018 with
+  | some (category,director,_,sessionBody,closed) =>
+      (FactStatus.ofBool (leader == director)).and
+        ((membership unit category).and (session sessionBody period closed))
+  | none => .undetermined
+
+private def billGeometry70 (edition : CnLaw.Semantics.Constitution.Edition) :
+    Option (List (ObjectId × ObjectRef × List ObjectRef × ObjectId × ObjectId × ObjectId)) := do
+  let [source] := (article70.nativeSourcesAt edition).filter
+    (·.reading.source.provision.paragraph == "2") | none
+  let frames ← source.predicateFrames?
+  frames.mapM fun frame => do
+    guard ((frame.scopedModalities.map (·.value)).eraseDups == [.duty])
+    let action ← frame.predicate
+    let subject ← frame.argumentAt? .nsubj
+    let [unit] := subject.nominalStructure | none
+    let head ← unit.headBinding
+    let category ← head.reference?
+    let [scope] ← (unit.ownersAtChecked head .det).toOption | none
+    guard (scope.meaning == some (.quantifier .universal))
+    let direction ← frame.argumentAt? .advmod
+    let [relation] := direction.nominalStructure | none
+    let director ← relation.headBinding
+    let leadership ← director.value
+    let owners ← (relation.ownersAtChecked director .nmod).toOption
+    let leaders ← owners.mapM SourceBinding.reference?
+    let object ← frame.argumentAt? .obj
+    let [bill] := object.nominalStructure | none
+    let target ← bill.headBinding.bind (·.value)
+    let relevant ← (bill.ownerAlong? [.amod]).bind (·.value)
+    return (action,category,leaders,leadership,target,relevant)
+
+private def billOperations70 := [billWork.study,billWork.consider,billWork.draft]
+
+#guard editions.all fun edition =>
+  recessGeometry70 edition == some (recessLeadership.unit,standing.committee,recessLeadership.direct,
+    powerOrgans.npc,recessLeadership.recess) &&
+  billGeometry70 edition == some (billOperations70.map fun action =>
+    (action,billWork.unit,[powerOrgans.npc,standing.committee],billWork.leadership,billWork.bill,billWork.relevant))
+
+private def billAt70 (unit : ObjectRef) (matter action : ObjectId)
+    (membership : ObjectRef → ObjectRef → FactStatus)
+    (directed : ObjectRef → List ObjectRef → ObjectId → ObjectId → FactStatus)
+    (scope : ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus) : FactStatus :=
+  match billGeometry70 .amended2018 with
+  | some rows =>
+    match rows.filter (fun row => row.1 == action) with
+    | [(_,category,leaders,leadership,target,relevant)] =>
+        ((membership unit category).and (directed unit leaders matter leadership)).and
+          (scope unit matter target relevant)
+    | _ => .negated
+  | none => .undetermined
+
 #guard states.all fun npc => states.all fun standingCommittee =>
   let membership := fun member category =>
     FactStatus.ofBool (member == unit && category == (.category ⟨"cn.classification.npc-body"⟩ ⟨"prc.npc.special_committee"⟩))
@@ -257,9 +310,9 @@ private def additional : ObjectId := ⟨"not-listed"⟩
     if event != time || state != ⟨"cn.constitution.art70.recess"⟩ then .undetermined
     else if actor == powerOrgans.npc then npc
     else if actor == standing.committee then standingCommittee else .undetermined
-  recessLeadership.leadershipAt unit standing.committee time membership session == npc &&
-  recessLeadership.leadershipAt unit powerOrgans.npc time membership session == .negated
-#guard billWork.operations == [⟨"cn.constitution.art70.study"⟩, ⟨"cn.constitution.art70.consider"⟩,
+  leadershipAt70 unit standing.committee time membership session == npc &&
+  leadershipAt70 unit powerOrgans.npc time membership session == .negated
+#guard billOperations70 == [⟨"cn.constitution.art70.study"⟩, ⟨"cn.constitution.art70.consider"⟩,
   ⟨"cn.constitution.art70.draft"⟩]
 #guard states.all fun scope =>
   let membership := fun _ _ => .established
@@ -269,8 +322,8 @@ private def additional : ObjectId := ⟨"not-listed"⟩
   let relevant := fun member event target condition =>
     if member == unit && event == time && target == ⟨"cn.constitution.art70.bill"⟩ &&
         condition == ⟨"cn.constitution.art70.relatedBill"⟩ then scope else .undetermined
-  billWork.operations.all (fun act => billWork.billAt unit time act membership directed relevant == scope) &&
-  billWork.billAt unit time ⟨"cn.constitution.art70.establish"⟩ membership directed relevant == .negated
+  billOperations70.all (fun act => billAt70 unit time act membership directed relevant == scope) &&
+  billAt70 unit time ⟨"cn.constitution.art70.establish"⟩ membership directed relevant == .negated
 -- The lexical open complement is an actual typed action, not a
 -- positional tuple written by the author or a model copied from the issuer.
 #guard editions.all fun edition =>

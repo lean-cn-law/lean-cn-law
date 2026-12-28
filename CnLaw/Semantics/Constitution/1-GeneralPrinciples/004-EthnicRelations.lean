@@ -359,30 +359,7 @@ formalized_article article4
                   if withinScope then some
                     ⟨fun isPlace => if isPlace then .inl regionalAutonomy.place else .inr object, action⟩
                   else none) =>
-            model candidateTypes :
-              (Edition → ObjectId → Option (List ObjectRef)) :=
-              (fun edition area => do
-                let role ← regionalAutonomy.exerciseByRole
-                guard (edition == .amended2018 &&
-                  role.participants true == .inl autonomousComposition.autonomyOrganRole)
-                return autonomousComposition.membersFor area) =>
-            model exerciseRequest :
-              (Edition → ObjectId → ObjectRef →
-                ObjectId → ObjectId → Option (CnLaw.LegalModel.ScopeCondition
-                  (CnLaw.LegalModel.ConceptReading × ObjectId ×
-                    ObjectRef × ObjectId × ObjectRelation Bool ObjectId ObjectId))) :=
-              (fun edition area category institution event =>
-                match regionalAutonomy.candidateTypes edition area, regionalAutonomy.exerciseByRole,
-                    autonomousComposition.retainedSource.readingAt edition with
-                | some kinds, some role, some reading =>
-                  match role.participants false with
-                  | .inr power =>
-                    if kinds.contains category then
-                      some (.requires (reading, area, category, event,
-                        ⟨fun actor => if actor then institution else power, role.property⟩))
-                    else some .excluded
-                  | _ => none
-                | _, _, _ => none) => node }
+            node }
     | PUNCT "。"
 
   | S autonomousAreasInState source 4 "3"  -- AI 层级原文：句子｜各民族自治地方都是中华人民共和国不可分离的部分。
@@ -611,6 +588,7 @@ end CnLaw.Semantics.Constitution.EthnicRelations
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
+import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Contracts
 import CnLaw.Kernel.Syntax.Source.SentenceAddress
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
@@ -994,13 +972,64 @@ private def legacyClass4 (kind : OrgType) : ObjectRef :=
         role.participants false == .inr regionalAutonomy.autonomyPower && role.property == regionalAutonomy.exercise &&
         regionalAutonomy.exercise != regionalAutonomy.establish && regionalAutonomy.autonomy != regionalAutonomy.autonomyPower
 
--- The systematic reading of the omitted subject has a pinned Article 112
--- classifier only for 2018. Earlier versions still have the Article 4 text.
+-- The selected Article 112 classification is available from the actual
+-- source in every unchanged retained edition. This is not itself an
+-- assertion that a specific institution possesses an autonomy power.
+open CnLaw.Semantics.Constitution.StateInstitution in
+-- The actual selected source's two organ categories carry all three
+-- independently bound territorial modifiers. Missing source is not an empty list.
+private def actualAutonomousMembers? (edition : Edition) (area : ObjectId) : Option (List ObjectRef) := do
+  let [source] := article112.nativeSourcesAt edition | none
+  guard (source.hasSelectedProvision && source.tree.matchesReading source.reading)
+  let members ← source.tree.nominalMembersFor? ``autonomousComposition.memberGroup
+  members.filterMapM fun member => do
+    let head ← member.headBinding
+    let ref ← head.reference?
+    guard (member.resolution == .complete)
+    let owners ← (member.ownersAtChecked head .nmod).toOption
+    let areas ← owners.mapM (·.value)
+    return if areas.contains area then some ref else none
+
+
+#guard retained.all fun edition =>
+  [divisionOutline.kindAutonomousRegion,divisionOutline.kindAutonomousPrefecture,
+    divisionOutline.kindAutonomousCounty].all fun area =>
+      actualAutonomousMembers? edition area == some [legacyClass4 localCongressType,legacyClass4 localGovernmentType]
+
+open CnLaw.Semantics.Constitution.LocalOrgans (autonomousOrganTypesBinding) in
+open CnLaw.Semantics.Constitution.StateInstitution in
+private def candidateTypes4 (edition : Edition) (area : ObjectId) : Option (List ObjectRef) := do
+  let role ← regionalAutonomy.exerciseByRole
+  let reading ← autonomousComposition.retainedSource.readingAt edition
+  -- The independently documented systematic role reading is pinned to
+  -- its actual Article 112 source. Do not infer its authority from a
+  -- retained quotation or hardcode an edition name in the author.
+  guard (reading.source.provision == autonomousOrganTypesBinding.reading.source.provision &&
+    role.participants true == .inl autonomousComposition.autonomyOrganRole)
+  actualAutonomousMembers? edition area
+
+-- Earlier native classifications exist but this particular independent
+-- systematic role interpretation has not been supplied for those editions.
 #guard retained.dropLast.all fun e =>
-  (regionalAutonomy.candidateTypes e divisionOutline.kindAutonomousCounty).isNone
+  (candidateTypes4 e divisionOutline.kindAutonomousCounty).isNone
 #guard autonomousAreasInState.classifiedAreas.all fun area =>
-  regionalAutonomy.candidateTypes .amended2018 area == some [legacyClass4 localCongressType, legacyClass4 localGovernmentType]
-#guard regionalAutonomy.candidateTypes .amended2018 divisionOutline.kindEthnicTownship == some []
+  candidateTypes4 .amended2018 area == some [legacyClass4 localCongressType, legacyClass4 localGovernmentType]
+#guard candidateTypes4 .amended2018 divisionOutline.kindEthnicTownship == some []
+
+open CnLaw.Semantics.Constitution.StateInstitution in
+private def exerciseRequest4 (edition : Edition) (area : ObjectId) (category : ObjectRef)
+    (institution event : ObjectId) :
+    Option (CnLaw.LegalModel.ScopeCondition
+      (CnLaw.LegalModel.ConceptReading × ObjectId × ObjectRef × ObjectId ×
+        ObjectRelation Bool ObjectId ObjectId)) := do
+  let kinds ← candidateTypes4 edition area
+  let role ← regionalAutonomy.exerciseByRole
+  let reading ← autonomousComposition.retainedSource.readingAt edition
+  let .inr power := role.participants false | none
+  return if kinds.contains category then
+    .requires (reading,area,category,event,
+      ⟨fun actor => if actor then institution else power,role.property⟩)
+  else .excluded
 
 private def institution : ObjectId := ⟨"fixture.institution"⟩
 -- The actual relative condition supplies one predicate and its own
@@ -1072,17 +1101,35 @@ private def classificationOfLegacyArea : LocalOrgans.Unit → ObjectId
   | _ => ⟨"fixture.other-area-category"⟩
 
 open CnLaw.Semantics.Constitution.LocalOrgans (autonomousOrganTypesBinding) in
+private theorem candidateTypesLegacy4 (area : LocalOrgans.Unit) :
+    candidateTypes4 .amended2018 (classificationOfLegacyArea area) =
+      some ((autonomousOrganTypesBinding.expected area).map legacyClass4) := by
+  cases area <;> decide +kernel
+
+open CnLaw.Semantics.Constitution.LocalOrgans (autonomousOrganTypesBinding) in
 open CnLaw.Semantics.Constitution.StateInstitution in
 example (area : LocalOrgans.Unit) (category : ObjectRef) (institution : ObjectId) (event : ObjectId) :
-    regionalAutonomy.exerciseRequest .amended2018 (classificationOfLegacyArea area) category institution event =
+    exerciseRequest4 .amended2018 (classificationOfLegacyArea area) category institution event =
       if ((autonomousOrganTypesBinding.expected area).map legacyClass4).contains category then
         (autonomousComposition.retainedSource.readingAt .amended2018).map (fun reading =>
           .requires (reading, classificationOfLegacyArea area, category, event,
           ⟨fun actor => if actor then institution else regionalAutonomy.autonomyPower,
             regionalAutonomy.exercise⟩))
-      else some .excluded := by cases area <;> rfl
+      else some .excluded := by
+  unfold exerciseRequest4
+  rw [candidateTypesLegacy4 area]
+  have role : regionalAutonomy.exerciseByRole =
+      some ⟨fun actor => if actor then .inl regionalAutonomy.organRole
+        else .inr regionalAutonomy.autonomyPower, regionalAutonomy.exercise⟩ := by rfl
+  have available : (autonomousComposition.retainedSource.readingAt .amended2018).isSome = true := by
+    decide +kernel
+  cases reading : autonomousComposition.retainedSource.readingAt .amended2018 with
+  | none => simp [reading] at available
+  | some selected =>
+    simp [role]
+    split <;> simp_all
 
-private def request := regionalAutonomy.exerciseRequest .amended2018 divisionOutline.kindAutonomousCounty
+private def request := exerciseRequest4 .amended2018 divisionOutline.kindAutonomousCounty
 private def event : ObjectId := ⟨"fixture.event"⟩
 #guard (request (legacyClass4 localGovernmentType) institution event).any fun result =>
   match result with

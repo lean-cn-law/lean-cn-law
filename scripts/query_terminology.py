@@ -15,6 +15,7 @@ import tempfile
 from law_departments import DEPT_SPECS
 from lean_module_path import valid_module_name
 from source_windows import Observation, active_at
+from review_source_explanations import reuse_fact, render_reuse, LANGUAGES
 
 
 def git(*args: str) -> str:
@@ -331,6 +332,21 @@ def lookup(index: dict, term: str, effective_on: str | None = None, *,
             "matches": [page_occurrences(row) for row in dated]}
 
 
+def with_review_language(result: dict, language: str | None) -> dict:
+    """Render discovery provenance, not legal applicability or a selected reading."""
+    if language is None:
+        return result
+    def explain(entry: dict, occurrence: dict) -> dict:
+        fact = reuse_fact(entry, occurrence)
+        if fact is None:
+            return occurrence
+        return {**occurrence, "reviewExplanation": render_reuse(fact, language)}
+    return {**result, "reviewLanguage": language, "matches": [
+        {**entry, **({"occurrences": [explain(entry, item) for item in entry["occurrences"]]}
+                     if "occurrences" in entry else {})}
+        for entry in result.get("matches", [])]}
+
+
 def lookup_references(index: dict, field: str, target: str, page: int, page_size: int,
                       target_quotation: str | None = None) -> dict:
     """Find actual references to a generated field at its exact source anchor."""
@@ -584,6 +600,8 @@ def main() -> None:
     parser.add_argument("--department", help="legal department of the source, e.g. 宪法, Constitution or 01")
     parser.add_argument("--law", help="exact registered law identifier")
     parser.add_argument("--article", help="with --edition or --at, require the selected definition in this article; otherwise search all recorded locations")
+    parser.add_argument("--review-language", choices=LANGUAGES,
+                        help="render term reuse provenance in the selected display language")
     parser.add_argument("--page", type=int, default=1, help="page of source occurrences")
     parser.add_argument("--page-size", type=int, default=20, help="source occurrences per page (1–100)")
     parser.add_argument("--references-to-field", nargs=2, metavar=("FIELD", "TARGET"),
@@ -591,6 +609,9 @@ def main() -> None:
     parser.add_argument("--target-quotation", help="exact quoted target when several anchors share a location")
     parser.add_argument("term", nargs="?")
     args = parser.parse_args()
+    if args.review_language and (not args.term or args.source_search or args.before_article
+                                 or args.references_to_field or args.check_new_against):
+        parser.error("--review-language requires a compiled index term lookup")
     if args.page < 1 or not 1 <= args.page_size <= 100:
         parser.error("page must be positive and page size must be between 1 and 100")
     if args.before_article is not None:
@@ -673,7 +694,7 @@ def main() -> None:
                                      effective_tick=args.tick, time_basis=args.time_basis)
         except (ValueError, OSError) as error:
             parser.error(str(error))
-        print(json.dumps(answer, ensure_ascii=False, indent=2))
+        print(json.dumps(with_review_language(answer, args.review_language), ensure_ascii=False, indent=2))
         return
     snapshot = None
     if args.require_full_at:
@@ -723,10 +744,11 @@ def main() -> None:
         if not args.index.is_file():
             parser.error("index not found; use --source-search TERM for unverified source hints, "
                          "or --refresh to build a compiled index")
-        print(json.dumps(lookup(snapshot or json.loads(args.index.read_text(encoding="utf-8")), args.term, args.at,
-                                country=args.country, department=args.department, law=args.law,
-                                article=args.article, edition=args.edition, page=args.page, page_size=args.page_size,
-                                effective_tick=args.tick, time_basis=args.time_basis),
+        answer = lookup(snapshot or json.loads(args.index.read_text(encoding="utf-8")), args.term, args.at,
+                        country=args.country, department=args.department, law=args.law,
+                        article=args.article, edition=args.edition, page=args.page, page_size=args.page_size,
+                        effective_tick=args.tick, time_basis=args.time_basis)
+        print(json.dumps(with_review_language(answer, args.review_language),
                          ensure_ascii=False, indent=2))
     elif not args.refresh and not args.check_new_against:
         parser.error("provide a term or --refresh")

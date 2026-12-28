@@ -302,3 +302,122 @@ private def actualRole (tree : ClauseTree ReviewTypeBinding) (field : Lean.Name)
       (candidate.evaluate (RuleCase.mk .established (SourceConditionEvidence.mk fun _ => .established))).toOption.isNone &&
       (candidate.evaluate (RuleCase.mk .established (RoleConditionEvidence.mk fun _ _ => .established))).toOption.isNone
 end NativeObliqueConditionGeometry
+
+
+namespace NativeRootConditionGeometry
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
+edition_family for registered "native-root-condition" titled "Native root predicate conditions" where
+  enacted ("initial",20260101)
+  amended ("later",20270101)
+formalized_article fixture retained_from .enactedinitial where
+  | S prohibition source 1 "1" model rule := prohibition.kind
+    | NOUN "Rules" .nsubj => model regulation : ObjectId := ⟨"fixture.root.regulation"⟩ => { explanation := "Actual legal subject." }
+    | VERB condition conflict
+      | AUX " must not " .aux => model kind : NKind := .prohibition => { explanation := "Prohibition, not an adverse fact by itself." }
+      | VERB "conflict" => model conflict : ObjectId := ⟨"fixture.root.conflict"⟩ => { explanation := "Actual independent prohibited occurrence." }
+      | ADP .adjunction .obl
+        | ADP " with ", { explanation := "The actual comparison standard." }
+        | NOUN "law" .obl => model standard : ObjectId := ⟨"fixture.root.standard"⟩ => { explanation := "Actual standard." }
+    | PUNCT "."
+  | S unrelated source 1 "2"
+    | NOUN "Rules" .nsubj => model regulation : ObjectId := prohibition.regulation => { explanation := "Same subject identity." }
+    | VERB
+      | VERB "conflict" => model other : ObjectId := prohibition.conflict => { explanation := "Same action identity without a condition." }
+      | NOUN " law" .obj => model otherStandard : ObjectId := prohibition.standard => { explanation := "Different attachment." }
+    | PUNCT "."
+
+private def observe (status : FactStatus) : SourceConditionEvidence := ⟨fun source =>
+  match source.role, source.content with
+  | .root, .predicate frame =>
+    if frame.headSource == source.binding.source &&
+      frame.predicate == some prohibition.conflict &&
+      frame.membersAt? .nsubj == some [prohibition.regulation] &&
+      frame.membersAt? .obl == some [prohibition.standard] then status else .undetermined
+  | _, _ => .undetermined⟩
+
+#guard [Edition.enactedinitial,Edition.amendedlater].all fun edition =>
+  (prohibition.rule.queryAt edition).any fun q =>
+    q.hasSelectedProvision && q.tree.matchesReading q.reading &&
+    (q.tree.fieldOccurrence? ``prohibition.conflict).any (fun occurrence =>
+      (occurrence.2.value.cat.conditionInput.bind q.tree.conditionSource?).any fun source =>
+        source.role == .root && source.binding.source == occurrence.1 &&
+        source.binding.value == prohibition.conflict &&
+        (match source.content with
+         | .predicate frame => frame.membersAt? .obl == some [prohibition.standard]
+         | _ => false)) &&
+    [FactStatus.established,.negated,.undetermined].all fun scope =>
+      [FactStatus.established,.negated,.undetermined].all fun status =>
+        (q.evaluate (RuleCase.mk scope (observe status))).toOption.any fun result =>
+          result.candidate.expected == .prohibition && result.status == scope.and status
+
+#guard (unrelated.syntax.fieldOccurrence? ``unrelated.other).any fun occurrence =>
+  occurrence.2.value.cat.conditionInput.isNone &&
+  (unrelated.syntax.conditionSource? ``unrelated.other).isNone
+
+-- The root predicate cannot be reassigned as the direct object while
+-- keeping the same condition and quotation. The real comparison standard
+-- also cannot be replaced by an identically worded direct object.
+#guard [Edition.enactedinitial,Edition.amendedlater].all fun edition =>
+  (prohibition.rule.queryAt edition).any fun q =>
+    let wrongRoot : ClauseTree ReviewTypeBinding := q.tree.fold fun label children =>
+      let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+      if label.cat.fields.contains ``prohibition.conflict then node.withDependency .obj else node
+    let wrongStandard : ClauseTree ReviewTypeBinding := q.tree.fold fun label children =>
+      let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+      if label.cat.linguistic == some (.lex .ADP) && label.cat.dependency == some .obl then
+        node.withDependency .obj else node
+    q.tree.components.map (·.text) == wrongRoot.components.map (·.text) &&
+    q.tree.components.map (·.text) == wrongStandard.components.map (·.text) &&
+    ({q with originCertificate := none, tree := wrongRoot}.evaluate (RuleCase.mk .established (observe .established))).toOption.isNone &&
+    !(({q with originCertificate := none, tree := wrongStandard}.evaluate (RuleCase.mk .established (observe .established))).toOption.any (fun (result : ConditionalConclusion NKind) => result.status == FactStatus.established))
+end NativeRootConditionGeometry
+
+namespace NativeQualifiedNominalGroup
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel
+
+edition_family for registered "native-qualified-nominal-group" titled "Native qualified nominal group" where
+  enacted ("initial", 20260101)
+  amended ("later", 20270101)
+
+formalized_article fixture retained_from .enactedinitial where
+  | S group source 1 "1"
+    | NOUN as members
+      | NOUN .adjunction .nmod
+        , { description := "One owner distributed to actual governed members.", adjunctDistribution := .distributive }
+        | NOUN "city" => model owner : ObjectId := ⟨"fixture.city"⟩ => { explanation := "Actual territorial modifier." }
+        | PART "'s" .case
+      | NOUN
+        | NOUN "council" => model council : ObjectRef := (.category ⟨"fixture.organ-kind"⟩ ⟨"fixture.council"⟩) => { explanation := "First category-valued head." }
+        | CCONJ "and"
+        | NOUN "government" .conj => model government : ObjectRef := (.category ⟨"fixture.organ-kind"⟩ ⟨"fixture.government"⟩) => { explanation := "Second category-valued head." }
+  | S single source 1 "2"
+    | NOUN as head
+      | ADJ "public" .amod => model qualifier : ObjectId := ⟨"fixture.public"⟩ => { explanation := "Ordinary single-head qualification." }
+      | NOUN "resource" => model resource : ObjectId := ⟨"fixture.resource"⟩ => { explanation := "Actual single head." }
+
+-- Both source groups are generated by the same untyped 'as' syntax.
+-- The concrete single frame does not pretend the group has one object.
+#guard group.members.length == 2
+#guard (single.head : SourceNominalFrame).head == single.resource
+#guard (group.syntax.nominalFrameFor? ``group.members).isNone
+#guard (single.syntax.nominalMembersFor? ``single.head).any (fun members => members.length == 1)
+
+#guard [Edition.enactedinitial, .amendedlater].all fun edition =>
+  (fixture.nativeSourcesAt edition).any fun source =>
+    (source.tree.nominalProjectFor? (Value := List SourceNominalMember) ``group.members).any fun members =>
+      members.length == 2 &&
+      members.filterMap (fun member => member.headBinding.bind (·.reference?)) == [group.council, group.government] &&
+      members.all (fun member =>
+        member.headBinding.any fun head =>
+          (member.ownersAtChecked head .nmod).toOption.any fun owners =>
+            owners.map (·.value) == [some group.owner])
+
+-- Identical text cannot hide an erroneous member argument.
+#guard
+  let changed : ClauseTree ReviewTypeBinding := group.syntax.fold fun label children =>
+    let row : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``group.government then row.withDependency .obj else row
+  group.syntax.components.map (·.text) == changed.components.map (·.text) &&
+    (changed.nominalProjectFor? (Value := List SourceNominalMember) ``group.members).isNone
+
+end NativeQualifiedNominalGroup

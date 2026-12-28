@@ -110,67 +110,56 @@ formalized_article article59
     | PUNCT "。"
 
   | S presiding source 59 "2"  -- AI 层级原文：句子｜全国人民代表大会代表的选举由全国人民代表大会常务委员会主持。
-    | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会代表的选举
-      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜全国人民代表大会代表的
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜全国人民代表大会代表的选举
+      | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜全国人民代表大会代表的
         | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会代表
-          | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
+          | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as congress =>
               { explanation := "复用第二条的全国人大。" }
           | NOUN "代表" => use_term composition.deputyTerm as deputy => { explanation := "本条所称全国人大代表。" }
-        | PART "的", { explanation := "全国人大代表限定选举。", value := .term presiding.deputy }
+        | PART "的" .case, { explanation := "全国人大代表限定选举。" }
       | NOUN "选举" export_term electionTerm =>
           model election : ObjectId := ⟨"cn.constitution.art59.election"⟩ =>
             { explanation := "全国人大代表的选举。" }
-    | VERB  -- AI 层级原文：动词短语｜由全国人民代表大会常务委员会主持
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由全国人民代表大会常务委员会
-        | ADP "由", { explanation := "引出主持机关。", value := .term presiding.committee }
-        | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committee =>
+    | VERB as chairFrame  -- AI 层级原文：动词短语｜由全国人民代表大会常务委员会主持
+      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜由全国人民代表大会常务委员会
+        | ADP "由", { explanation := "引出主持机关。" }
+        | PROPN "全国人民代表大会常务委员会" .obl => use_term standing.npcscTerm as committee =>
             { explanation := "主持机关是常委会。" }
       | VERB "主持" =>
           model chair : ObjectId := ⟨"cn.constitution.art59.presideDeputyElection"⟩ =>
             { explanation := "主持选举不等于选出代表。" }
-      , { formalization := fun node =>
-          model procedure : (CnLaw.Objects.ObjectRef × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × ObjectId) :=
-            (presiding.committee, presiding.chair, presiding.congress, presiding.deputy, presiding.election) =>
-          model chairedAt :=
-            (fun (event : ObjectId) (proof : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → CnLaw.Objects.ObjectRef →
-                ObjectId → ObjectId → FactStatus) =>
-              let (actor, act, body, role, target) := procedure
-              proof event actor act body role target) => node }
+
     | PUNCT "。"
   | S reservation source 59 "3"  -- AI 层级原文：句子｜全国人民代表大会代表名额和代表产生办法由法律规定。
-    | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会代表名额和代表产生办法
-      | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
-          { explanation := "复用第二条的全国人大。" }
-      | NOUN as matters  -- AI 层级原文：名词短语｜代表名额和代表产生办法
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜全国人民代表大会代表名额和代表产生办法
+      | NOUN .adjunction .nmod
+        , { description := "全国人大共同限定两项代表选举事项。", adjunctDistribution := .distributive }
+        | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
+            { explanation := "复用第二条的全国人大。" }
+      | NOUN  -- AI 层级原文：名词短语｜代表名额和代表产生办法
         | NOUN "代表名额" =>
             model numbers : ObjectId := ⟨"cn.election.deputyQuota"⟩ =>
               { explanation := "法定名额事项，区别于个别群体名额是否适当。" }
-        | CCONJ "和", { explanation := "两项都由法律规定。", value := .term reservation.matters }
-        | NOUN "代表产生办法" =>
+        | CCONJ "和", { explanation := "两项都由法律规定。" }
+        | NOUN "代表产生办法" .conj =>
             model method : ObjectId := ⟨"cn.election.selectionMethod"⟩ =>
               { explanation := "代表产生办法单独核对法律规定。" }
-    | VERB  -- AI 层级原文：动词短语｜由法律规定
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由法律
-        | ADP "由", { explanation := "法律保留同时适用于两项。", value := .term reservation.law }
-        | NOUN "法律" =>
+    | VERB as reservationFrame  -- AI 层级原文：动词短语｜由法律规定
+      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜由法律
+        | ADP "由", { explanation := "法律保留同时适用于两项。" }
+        | NOUN "法律" .obl =>
             use_term constitutionalSupremacy.nationalLawTerm as law =>
               { explanation := "沿用第五条法律概念。" }
       | VERB "规定" =>
           model prescribe : ObjectId := ⟨"cn.constitution.art59.prescribe"⟩ =>
             { explanation := "不据本条推断实际名额和办法。" }
-      , { formalization := fun node =>
-          model reserved :=
-            (reservation.congress, reservation.law, reservation.prescribe, reservation.matters) =>
-          model regulatedBy :=
-            (fun (provision : ObjectId) (proof : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId →
-                ObjectId → FactStatus) =>
-              let (body, basis, act, items) := reserved
-              items.map fun item => (item, proof provision body basis act item)) => node }
+
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.CongressComposition
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Kernel.Syntax.Query.Quantifiers
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«059-CongressComposition»
@@ -289,11 +278,62 @@ private def case59 (complete : Bool) (membership : FactStatus)
     q.evaluate (case59 true .established (some ⟨{sample59 with amount := 2},.established⟩)) == .ok .undetermined &&
     q.evaluate { case59 true .established (some ⟨sample59,.established⟩) with candidates := ["group-a","group-b"] } ==
       .ok .undetermined
-#guard presiding.model.expected.procedure ==
-  (.object npcscOrgId,⟨"cn.constitution.art59.presideDeputyElection"⟩,.object npcOrgId,composition.deputy,
-    ⟨"cn.constitution.art59.election"⟩)
+private def electionFrame59 (edition : Edition) (paragraph : String) :
+    Option SourcePredicateFrame := do
+  let [source] := (article59.nativeSourcesAt edition).filter
+    (·.reading.source.provision.paragraph == paragraph) | none
+  let some [frame] := source.predicateFrames? | none
+  return frame
+
+private def chairGeometry59 (edition : Edition) : Option (ObjectRef × ObjectId × ObjectRef × ObjectId × ObjectId) := do
+  let frame ← electionFrame59 edition "2"
+  let arg ← frame.argumentAt? .nsubj
+  let [member] := arg.nominalStructure | none
+  let election ← member.headBinding.bind (·.value)
+  let deputy ← member.ownerAlong? [.nmod]
+  let role ← deputy.value
+  let congress ← (member.ownerAlongFromChecked deputy [.nmod]).toOption.join.bind SourceBinding.reference?
+  let actor ← (frame.singleBindingAt? .obl).bind SourceBinding.reference?
+  let act ← frame.predicate
+  return (actor,act,congress,role,election)
+
+private def reservationGeometry59 (edition : Edition) :
+    Option (ObjectRef × ObjectId × ObjectId × List ObjectId) := do
+  let frame ← electionFrame59 edition "3"
+  let arg ← frame.argumentAt? .nsubj
+  let subjects ← arg.nominalStructure.mapM fun member => do
+    let matter ← member.headBinding.bind (·.value)
+    let body ← (member.ownerAlong? [.nmod]).bind SourceBinding.reference?
+    return (body,matter)
+  let first ← subjects.head?
+  guard (subjects.all (fun item => item.1 == first.1))
+  let law ← (frame.singleBindingAt? .obl).bind (·.value)
+  let act ← frame.predicate
+  return (first.1,law,act,subjects.map (·.2))
+
+#guard [Edition.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018].all fun edition =>
+  chairGeometry59 edition == some (.object npcscOrgId,⟨"cn.constitution.art59.presideDeputyElection"⟩,
+    .object npcOrgId,composition.deputy,⟨"cn.constitution.art59.election"⟩) &&
+  reservationGeometry59 edition == some (.object npcOrgId,RuleOfLaw.constitutionalSupremacy.nationalLaw,
+    ⟨"cn.constitution.art59.prescribe"⟩,[reservation.numbers,reservation.method])
+
+private def chairedAt59 (event : ObjectId)
+    (proof : ObjectId → ObjectRef → ObjectId → ObjectRef → ObjectId → ObjectId → FactStatus) : FactStatus :=
+  match chairGeometry59 .amended2018 with
+  | some (actor,act,body,role,target) => proof event actor act body role target
+  | none => .undetermined
+
+private def reservedMatters59 : List ObjectId :=
+  ((reservationGeometry59 .amended2018).map (·.2.2.2)).getD []
+
+private def regulatedBy59 (provision : ObjectId)
+    (proof : ObjectId → ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus) :
+    List (ObjectId × FactStatus) :=
+  match reservationGeometry59 .amended2018 with
+  | some (body,basis,act,items) => items.map (fun item => (item,proof provision body basis act item))
+  | none => []
 #guard [npcOrgId,npcscOrgId,stateCouncilOrgId].all fun actor =>
-  let result := presiding.chairedAt event59 fun ev who act body role target =>
+  let result := chairedAt59 event59 fun ev who act body role target =>
     if ev == event59 && who == .object actor && act == ⟨"cn.constitution.art59.presideDeputyElection"⟩ &&
       body == .object npcOrgId && role == composition.deputy && target == presiding.election
     then .established else .undetermined
@@ -302,7 +342,7 @@ private def case59 (complete : Bool) (membership : FactStatus)
 #guard [FactStatus.established, .negated, .undetermined].all fun first =>
   [FactStatus.established, .negated, .undetermined].all fun second =>
     let another : ObjectId := ⟨"another-election"⟩
-    let query (key : ObjectId) := presiding.chairedAt key fun supplied who act body role target =>
+    let query (key : ObjectId) := chairedAt59 key fun supplied who act body role target =>
       if who == .object npcscOrgId && act == ⟨"cn.constitution.art59.presideDeputyElection"⟩ &&
           body == .object npcOrgId && role == composition.deputy &&
           target == presiding.election then
@@ -315,9 +355,9 @@ private def matter59 : Congress.ReservedElectionMatter → ObjectId
   | .deputyNumbers => ⟨"cn.election.deputyQuota"⟩
   | .selectionMethod => ⟨"cn.election.selectionMethod"⟩
 
-#guard reservation.matters == Congress.reservedElectionMatters.expected.map matter59
-#guard reservation.matters.all fun item =>
-  reservation.regulatedBy event59 (fun ref body law act matter =>
+#guard reservedMatters59 == Congress.reservedElectionMatters.expected.map matter59
+#guard reservedMatters59.all fun item =>
+  regulatedBy59 event59 (fun ref body law act matter =>
     if ref == event59 && body == .object npcOrgId &&
       law == RuleOfLaw.constitutionalSupremacy.nationalLaw &&
       act == ⟨"cn.constitution.art59.prescribe"⟩ && item == matter then .established else .undetermined) ==
@@ -336,5 +376,5 @@ private def convert59 : Congress.ElectingUnit → ObjectRef
 #guard i_128.rules.all fun r => Congress.deputyElectionPresiderProjection.decode r.what ==
   some Congress.deputyElectionPresider.expected
 #guard i_129.rules.all fun r => (Congress.reservedElectionMattersProjection.decode r.what).map (List.map matter59) ==
-  some reservation.matters
+  some reservedMatters59
 CNLAW-END-TESTS -/

@@ -18,44 +18,28 @@ formalized_article article58
   retained_from .enacted1982
   where
   | S legislation source 58 "1"  -- AI 层级原文：句子｜全国人民代表大会和全国人民代表大会常务委员会行使国家立法权。
-    | NOUN as actors  -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
+    | NOUN .nsubj as actors  -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
       | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
           { explanation := "全国人大，不扩至地方各级人大。" }
-      | CCONJ "和", { explanation := "两个并列主语共用行使国家立法权这一谓语。", value := .term legislation.actors }
-      | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committee =>
+      | CCONJ "和", { explanation := "两个并列主语共用行使国家立法权这一谓语。" }
+      | PROPN "全国人民代表大会常务委员会" .conj => use_term standing.npcscTerm as committee =>
           { explanation := "沿用第五十七条的常设机关身份。" }
-    | VERB  -- AI 层级原文：动词短语｜行使国家立法权
+    | VERB model powerKind : NKind := .power  -- AI 层级原文：动词短语｜行使国家立法权
       | VERB "行使" =>
           model exercise : ObjectId := ⟨"cn.constitution.art58.exerciseLegislativePower"⟩ =>
             { explanation := "按本句宾语限定为行使立法权，不断定某次立法已经发生。" }
-      | NOUN export_term stateLegislationTerm  -- AI 层级原文：名词短语｜国家立法权
-        | NOUN "国家" => model country := stateNature.subject => { explanation := "限定立法权的层级。" }
+      | NOUN .obj export_term stateLegislationTerm  -- AI 层级原文：名词短语｜国家立法权
+        | NOUN "国家" .nmod => model country := stateNature.subject => { explanation := "限定立法权的层级。" }
         | NOUN "立法权" =>
             model legislative : ObjectId := ⟨"cn.constitution.art58.legislativePower"⟩ =>
               { explanation := "本句限定的权力，不泛指全部国家权力。" }
-      , { formalization := fun node =>
-          model authority :=
-            (scopedRule (NKind.power, legislation.exercise,
-                (⟨legislation.country, legislation.legislative⟩ : PropertyAttribution ObjectId ObjectId))
-              (fun (actor : ObjectRef) => if actor == .unidentified then .undetermined
-                else FactStatus.ofBool (legislation.actors.contains actor))) =>
-          model exerciseAt :=
-            (fun (scope : FactStatus) (actor : CnLaw.Objects.ObjectRef) (event provision : ObjectId)
-                (applicable procedure observed : CnLaw.Objects.ObjectRef → ObjectId → ObjectId →
-                  ObjectId → PropertyAttribution ObjectId ObjectId → FactStatus) =>
-              let (kind, action, target) := authority.effect
-              let listed := authority.activeStatus (scope, actor)
-              let evidence (check : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId →
-                  PropertyAttribution ObjectId ObjectId → FactStatus) :=
-                check actor event provision action target
-              let competent := listed.and (evidence applicable)
-              let occurred := evidence observed
-              (kind, listed, competent, occurred, (competent.and (evidence procedure)).and occurred)) => node }
+
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.LegislativePower
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«058-LegislativePower»
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 import CnLawNational.N.Constitution.S001.Part001
@@ -78,13 +62,28 @@ private def offices58 : List CnLaw.Objects.ObjectRef := [.object npcOrgId,.objec
 private def action58 : ObjectId := ⟨"cn.constitution.art58.exerciseLegislativePower"⟩
 private def target58 : PropertyAttribution ObjectId ObjectId :=
   ⟨GeneralPrinciple.stateNature.subject, ⟨"cn.constitution.art58.legislativePower"⟩⟩
+private def actualLegislative? (edition : Edition) :
+    Option (NKind × List ObjectRef × ObjectId × PropertyAttribution ObjectId ObjectId) := do
+  let [source] := article58.nativeSourcesAt edition | none
+  let some [frame] := source.predicateFrames? | none
+  let [kind] := (frame.scopedModalities.map (·.value)).eraseDups | none
+  let holders ← (frame.memberBindingsAt? .nsubj).bind (List.mapM SourceBinding.reference?)
+  let action ← frame.predicate
+  let arg ← frame.argumentAt? .obj
+  let [member] := arg.nominalStructure | none
+  let head ← member.headBinding.bind (·.value)
+  let country ← (member.ownerAlong? [.nmod]).bind (·.value)
+  return (kind,holders,action,⟨country,head⟩)
+
+#guard [Edition.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018].all fun edition =>
+  actualLegislative? edition == some (.power,offices58,action58,target58)
 #guard legislation.actors == offices58
 #guard (rows58.map (·.source.quotation)).eraseDups == norms58.map (·.quote)
 #guard norms58.length == 1 && norms58.all fun r =>
-  let (kind, action, target) := legislation.model.expected.authority.effect
-  r.kind == kind && target == target58 &&
+  (actualLegislative? .amended2018).any fun (kind,holders,action,target) =>
+    r.kind == kind && target == target58 &&
     (legislativePowerActorsProjection.decode r.who).map (·.map CnLaw.Objects.ObjectRef.object) ==
-      some legislation.actors && legislativePowerActionProjection.decode r.what == some legislativePowerAction.expected &&
+      some holders && legislativePowerActionProjection.decode r.what == some legislativePowerAction.expected &&
       action == action58 && r.what == "行使国家立法权"
 #guard legislativePowerActors.expected.map CnLaw.Objects.ObjectRef.object == legislation.actors
 #guard legislativePowerAction.expected.length == 1
@@ -98,14 +97,30 @@ private def evidence58 (a : CnLaw.Objects.ObjectRef) (e r : ObjectId) (act : Obj
   if (a,e,r,act,t) == (actor,event,ref,step,target) then s else .undetermined
 private def right58 (a : CnLaw.Objects.ObjectRef) := evidence58 a event58 ref58 action58 target58
 
+-- Evidence providers remain independent: the actual listed subject,
+-- applicable basis, procedure and occurrence are all separate observations.
+private def exerciseAt (scope : FactStatus) (actor : ObjectRef) (event provision : ObjectId)
+    (applicable procedure observed : ObjectRef → ObjectId → ObjectId → ObjectId →
+      PropertyAttribution ObjectId ObjectId → FactStatus) :
+    NKind × FactStatus × FactStatus × FactStatus × FactStatus :=
+  match actualLegislative? .amended2018 with
+  | some (kind,holders,action,target) =>
+    let listed := scope.and (if actor == .unidentified then .undetermined
+      else FactStatus.ofBool (holders.contains actor))
+    let evidence := fun check => check actor event provision action target
+    let competent := listed.and (evidence applicable)
+    let occurred := evidence observed
+    (kind,listed,competent,occurred,(competent.and (evidence procedure)).and occurred)
+  | none => (.power,.undetermined,.undetermined,.undetermined,.undetermined)
+
 #guard offices58.all fun actor =>
-  let query := legislation.exerciseAt .established actor event58 ref58
+  let query := exerciseAt .established actor event58 ref58
   let proof := right58 actor
   states58.all fun basis => states58.all fun procedure => states58.all fun actual =>
     query (proof basis) (proof procedure) (proof actual) ==
       (.power,.established,basis,actual,(basis.and procedure).and actual)
 #guard offices58.all fun actor =>
-  let query := legislation.exerciseAt .established actor event58 ref58
+  let query := exerciseAt .established actor event58 ref58
   let proof := evidence58 actor event58 ref58
   let right := right58 actor .established
   let wrongs := [right58 (if actor == .object npcOrgId then .object npcscOrgId
@@ -122,15 +137,15 @@ private def right58 (a : CnLaw.Objects.ObjectRef) := evidence58 a event58 ref58 
     query right right wrong == (.power,.established,.established,.undetermined,.undetermined)
 #guard [GeneralPrinciple.powerOrgans.localCongress, .object stateCouncilOrgId].all fun actor =>
   let claim := right58 actor .established
-  legislation.exerciseAt .established actor event58 ref58 claim claim claim ==
+  exerciseAt .established actor event58 ref58 claim claim claim ==
     (.power,.negated,.negated,.established,.negated)
 #guard offices58.all fun actor =>
   let claim := right58 actor .established
-  legislation.exerciseAt .undetermined actor event58 ref58 claim claim claim ==
+  exerciseAt .undetermined actor event58 ref58 claim claim claim ==
     (.power,.undetermined,.undetermined,.established,.undetermined)
 #guard
   let claim := right58 .unidentified .established
-  legislation.exerciseAt .established .unidentified event58 ref58 claim claim claim ==
+  exerciseAt .established .unidentified event58 ref58 claim claim claim ==
     (.power,.undetermined,.undetermined,.established,.undetermined)
 #guard legislativePowerActorsProjection.decode "全国人民代表大会和国务院" == none
 #guard legislativePowerActionProjection.decode "行使国家权力" == none

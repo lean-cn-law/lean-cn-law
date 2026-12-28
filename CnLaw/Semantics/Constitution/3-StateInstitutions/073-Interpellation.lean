@@ -126,48 +126,35 @@ formalized_article article73
                   followed person body target motion interpellation.question interpellation.statute
                     interpellation.procedure]) => node }
     | PUNCT "。"
-  | S reply source 73 "1"  -- AI 层级原文：句子｜受质询的机关必须负责答复。
-    | NOUN  -- AI 层级原文：名词短语｜受质询的机关
-      | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜受质询的
+  | S reply source 73 "1" model rule  -- AI 层级原文：句子｜受质询的机关必须负责答复。
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜受质询的机关
+      | VERB .adjunction .acl condition receive  -- AI 层级原文：动词短语·修饰｜受质询的
         | VERB "受" =>
             model receive : ObjectId := ⟨"cn.constitution.art73.receive"⟩ =>
               { explanation := "机关实际是本次质询相对者。" }
-        | VERB "质询" =>
-            model question := interpellation.filing.2.2.1 =>
+        | NOUN "质询" .obj =>
+            model question := interpellation.question =>
               { explanation := "回指前一句所列范围内的质询案。" }
-        | PART "的", { explanation := "限定义务承担的机关。", value := .term reply.receive }
+        | PART "的" .case, { explanation := "限定义务承担的机关。" }
       | NOUN "机关" =>
           model agency : ObjectId := ⟨"cn.constitution.art73.agency"⟩ =>
             { explanation := "必须是本案的被质询机关。" }
     | VERB  -- AI 层级原文：动词短语｜必须负责答复
-      | ADV "必须" => model answerDuty : NKind := .duty => { explanation := "答复是受质询机关的法定义务。" }
-      | VERB "负责", { explanation := "义务由该机关承担。", value := .term reply.answerDuty }
+      | AUX "必须" .aux => model answerDuty : NKind := .duty => { explanation := "答复是受质询机关的法定义务。" }
+      | VERB "负责" .compound, { explanation := "义务由该机关承担。" }
       | VERB "答复" =>
           model answer : ObjectId := ⟨"cn.constitution.art73.answer"⟩ =>
             { explanation := "本项义务与实际答复分开。" }
-      , { formalization := fun node =>
-          model obligation :=
-            (reply.answerDuty, reply.question, reply.receive, reply.answer) =>
-          model dutyAt :=
-            (fun (target respondent : CnLaw.Objects.ObjectRef) (motion : ObjectId)
-                (department : CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → FactStatus)
-                (addressed : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              FactStatus.all [.ofBool (target == respondent), interpellation.targetEligible target department,
-                addressed target motion obligation.2.1 obligation.2.2.1]) =>
-          model performanceAt :=
-            (fun (target respondent : CnLaw.Objects.ObjectRef) (motion : ObjectId)
-                (department : CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → FactStatus)
-                (addressed answered : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              (dutyAt target respondent motion department addressed).and
-                (answered respondent motion obligation.2.1 obligation.2.2.2)) => node }
+
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.Interpellation
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«073-Interpellation»
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Organization CnLaw.Objects
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution.Interpellation
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
@@ -208,6 +195,45 @@ private def department (target owner : CnLaw.Objects.ObjectRef) (kind : CnLaw.Ob
     query bill capacity wrong cabinet holding sitting department followed == .negated &&
     query bill capacity body unrelated holding sitting department followed == .negated &&
     query otherBill capacity body cabinet holding sitting department followed == .undetermined
+private def replyDutyAt (target respondent : ObjectRef) (motion : ObjectId)
+    (department : ObjectRef → ObjectRef → ObjectRef → FactStatus)
+    (addressed : ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus) : FactStatus :=
+  let scope := (FactStatus.ofBool (target == respondent)).and
+    (interpellation.targetEligible target department)
+  let facts : SourceConditionEvidence := ⟨fun condition =>
+    match condition.content with
+    | .predicate frame =>
+      match frame.predicate, frame.membersAt? .obj with
+      | some action, some [question] => addressed target motion question action
+      | _, _ => .undetermined
+    | _ => .undetermined⟩
+  ((reply.rule.query.evaluate (RuleCase.mk scope facts)).toOption.map (·.status)).getD .undetermined
+
+private def replyPerformanceAt (target respondent : ObjectRef) (motion : ObjectId)
+    (department : ObjectRef → ObjectRef → ObjectRef → FactStatus)
+    (addressed answered : ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus) : FactStatus :=
+  Id.run do
+    let query := reply.rule.query
+    let some actual := query.tree.conditionSource? `receive | return .undetermined
+    let .predicate premise := actual.content | return .undetermined
+    let some [question] := premise.membersAt? .obj | return .undetermined
+    let [position] := query.value.effect.positions | return .undetermined
+    let [frame] := position.contents | return .undetermined
+    let some action := frame.predicate | return .undetermined
+    return (replyDutyAt target respondent motion department addressed).and
+      (answered respondent motion question action)
+
+#guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,
+  .amended1999,.amended2004,.amended2018].all fun edition =>
+    (reply.rule.queryAt edition).any fun query => Id.run do
+      let some actual := query.tree.conditionSource? `receive | return false
+      let .predicate frame := actual.content | return false
+      let [position] := query.value.effect.positions | return false
+      let [answer] := position.contents | return false
+      return actual.role == .acl && actual.governed.any (·.value == reply.agency) &&
+        frame.predicate == some reply.receive && frame.membersAt? .obj == some [interpellation.question] &&
+        position.modality.value == .duty && answer.predicate == some reply.answer
+
 #guard states.all fun addressed => states.all fun answered =>
   let delivery := fun actor matter category action =>
     if (actor, matter, category, action) ==
@@ -217,9 +243,9 @@ private def department (target owner : CnLaw.Objects.ObjectRef) (kind : CnLaw.Ob
     if (actor, matter, category, action) ==
       (ministry, bill, ⟨"cn.constitution.art73.question"⟩, ⟨"cn.constitution.art73.answer"⟩)
     then answered else .undetermined
-  reply.dutyAt ministry ministry bill department delivery == addressed &&
-  reply.dutyAt ministry cabinet bill department delivery == .negated &&
-  reply.dutyAt ministry ministry otherBill department delivery == .undetermined &&
-  reply.performanceAt ministry ministry bill department delivery response == addressed.and answered
+  replyDutyAt ministry ministry bill department delivery == addressed &&
+  replyDutyAt ministry cabinet bill department delivery == .negated &&
+  replyDutyAt ministry ministry otherBill department delivery == .undetermined &&
+  replyPerformanceAt ministry ministry bill department delivery response == addressed.and answered
 
 CNLAW-END-TESTS -/

@@ -25,14 +25,15 @@ formalized_article article44
   where
   | S implementRetirement source 44 "1"
     -- AI 层级原文：句子｜国家依照法律规定实行企业事业组织的职工和国家机关工作人员的退休制度。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "实行退休制度的国家职责，不指定由哪一机关办理。" }
-    | VERB  -- AI 层级原文：动词短语｜依照法律规定实行企业事业组织的职工和国家机关工作人员的退休制度
+    | VERB as implementationFrame  -- AI 层级原文：动词短语｜依照法律规定实行企业事业组织的职工和国家机关工作人员的退休制度
       | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜依照法律规定
-        | ADP "依照",
-            { explanation := "把法律及其具体依据接到实行退休制度的条件；存在职责不证明已办妥退休。", value := .term implementRetirement.legalBasis }
-        | NOUN  -- AI 层级原文：名词短语｜法律规定
-          | NOUN "法律" =>
+        | ADP "依照" =>
+            model basisMarker : NormativeBasis := .sourceRequired =>
+              { explanation := "把法律及其具体依据接到实行退休制度的条件；存在职责不证明已办妥退休。" }
+        | NOUN .obl  -- AI 层级原文：名词短语｜法律规定
+          | NOUN "法律" .nmod =>
               use_term constitutionalSupremacy.nationalLawTerm as law =>
                 { explanation := "退休制度的具体条件和程序由法律规定。" }
           | VERB "规定" =>
@@ -41,13 +42,13 @@ formalized_article article44
       | VERB "实行" =>
           model implementationModality : NKind := .duty =>
             { explanation := "国家有依法实行制度的职责，不能直接视为已经办妥退休。" }
-      | NOUN  -- AI 层级原文：名词短语｜企业事业组织的职工和国家机关工作人员的退休制度
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜企业事业组织的职工和国家机关工作人员的
+      | NOUN .obj  -- AI 层级原文：名词短语｜企业事业组织的职工和国家机关工作人员的退休制度
+        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜企业事业组织的职工和国家机关工作人员的
           | NOUN  -- AI 层级原文：名词短语｜企业事业组织的职工和国家机关工作人员
             | NOUN  -- AI 层级原文：名词短语｜企业事业组织的职工
-              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜企业事业组织的
+              | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜企业事业组织的
                 | NOUN  -- AI 层级原文：名词短语｜企业事业组织
-                  | NOUN .adjunction as employerKinds  -- AI 层级原文：名词短语·修饰｜企业事业
+                  | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜企业事业
                     | NOUN "企业" =>
                         model enterprise : ObjectId := ⟨"cn.constitution.art44.enterprise"⟩ =>
                           { explanation := "没有「国有」限定；须核有关职工是否属于企业组织。" }
@@ -58,45 +59,29 @@ formalized_article article44
                       model organizationalScope : ObjectId := ⟨"cn.constitution.art44.employingOrganization"⟩ =>
                         { explanation := "企业与事业共用组织中心语。" }
                 | PART "的",
-                  { explanation := "两类组织共用职工这一中心词。", value := .term implementRetirement.organizationalScope }
+                  { explanation := "两类组织共用职工这一中心词。" }
               | NOUN "职工" =>
                   model employees := supportRest.employee =>
                     { explanation := "职工须属于该类组织；与国家机关工作人员分列。" }
             | CCONJ "和",
-              { explanation := "职工与机关工作人员都列入制度范围。", value := .term implementRetirement.retirementSystem }
+              { explanation := "职工与机关工作人员都列入制度范围。" }
             | NOUN .conj  -- AI 层级原文：名词短语｜国家机关工作人员
-              | NOUN "国家机关" =>
+              | NOUN "国家机关" .nmod =>
                   model stateOrgan := oversight.criticizedOrgan =>
                     { explanation := "限定工作人员所在机关。" }
               | NOUN "工作人员" =>
                   model officials := oversight.criticizedOfficial =>
                     { explanation := "核受雇或任职于国家机关，不以职工分支同行为前提。" }
           | PART "的",
-            { explanation := "退休制度覆盖前列两类人员。", value := .term implementRetirement.retirementSystem }
+            { explanation := "退休制度覆盖前列两类人员。" }
         | NOUN export_term retirementSystemTerm  -- AI 层级原文：名词短语｜退休制度
-          | VERB "退休" =>
+          | VERB "退休" .compound =>
               model retirement : ObjectId := ⟨"cn.constitution.art44.retirement"⟩ =>
                 { explanation := "作为制度调整的退休状态，不带法定退休年龄假设。" }
           | NOUN "制度" =>
               model retirementSystem : ObjectId := ⟨"cn.constitution.art44.retirementSystem"⟩ =>
                 { explanation := "两类对象共用退休制度这一中心语；不保证各类具体规定相同。" }
-      , { formalization := fun node =>
-            model implement :=
-              (scopedRule (implementRetirement.implementationModality, implementRetirement.retirementSystem)
-                (((fun (actor, eligible, legal) => FactStatus.and (actor implementRetirement.state)
-                  (FactStatus.and (Observation.read (implementRetirement.law, implementRetirement.legalBasis) legal)
-                    (FactStatus.or (FactStatus.any (implementRetirement.employerKinds.map (eligible implementRetirement.employees))) (eligible implementRetirement.officials implementRetirement.stateOrgan)))) : (ObjectId → FactStatus) × (ObjectId → ObjectId → FactStatus) × (ObjectId → ObjectId → FactStatus) → FactStatus))) =>
-            model systemAt :=
-              (fun (person unit event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
-                  (appointment : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                  (basis : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                  (implemented : ObjectId → ObjectId → ObjectId → FactStatus)
-                  (retired : ObjectId → ObjectId → ObjectId → FactStatus) =>
-                let system := implement.effect.2
-                let belongs := fun role kind => appointment event person unit role kind
-                  (if role == employees then organizationalScope else stateOrgan)
-                (implement.activeStatus (scope, actor, belongs, basis event system),
-                 implemented event state system, retired event person retirement)) => node }
+      , { description := "依法实行退休制度，职工与机关工作人员的任职情形分别核对。" }
     | PUNCT "。"
   | S protectRetiredLife source 44 "1" model protection  -- AI 层级原文：句子｜退休人员的生活受到国家和社会的保障。
     | NOUN .nsubj  -- AI 层级原文：名词短语｜退休人员的生活
@@ -141,7 +126,27 @@ open CnLaw.Semantics.Constitution.RetirementAndSupport
 
 private def national := CnLawNational.N.Constitution.S001.i_104.rules
 private def sentences := article44.reviewProjection.sentences
-private def implement := implementRetirement.model.expected.implement
+private def implementationStatus44 (scope : FactStatus) (actor : ObjectId → FactStatus)
+    (membership : ObjectId → ObjectId → ObjectId → FactStatus)
+    (basis : ObjectId → ObjectId → FactStatus) : Option FactStatus := do
+  let frame := implementRetirement.implementationFrame
+  guard (frame.modality? == some .duty)
+  let subject ← frame.subjectBinding?.bind (·.value)
+  let (law, provision) ← frame.legalProvision?
+  let argument ← frame.argumentAt? .obj
+  let [system] := argument.nominalFrames | none
+  let candidates ← (system.directQualifications.filter (·.role == .nmod)).mapM fun edge => do
+    let [owner] := system.qualifications.filter (fun owner => owner.governed == edge.modifier) | none
+    let kinds := system.qualifications.filter (fun kind => kind.governed == owner.modifier)
+    let options := if kinds.isEmpty then [owner.modifier.value] else kinds.map (·.modifier.value)
+    return FactStatus.any (options.map (fun kind => membership edge.modifier.value kind owner.modifier.value))
+  return scope.and ((actor subject).and ((basis law provision).and (FactStatus.any candidates)))
+
+private def simpleImplementation44 (scope : FactStatus) (actor : ObjectId → FactStatus)
+    (membership : ObjectId → ObjectId → FactStatus)
+    (basis : ObjectId → ObjectId → FactStatus) : FactStatus :=
+  (implementationStatus44 scope actor (fun job kind _ => membership job kind) basis).getD .undetermined
+
 private def protection := protectRetiredLife.model.expected.protection
 #guard
   [("1982-12-04", "1"), ("1988-04-12", "1"),
@@ -158,7 +163,7 @@ private def protection := protectRetiredLife.model.expected.protection
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.map (·.source.quotation)).eraseDups == national.map (·.quote)
 #guard sentences.all (·.source.provision.paragraph == "1")
-#guard national.map (·.kind) == ([implement.effect.1] ++ protection.effect.positions.map (·.modality.value))
+#guard national.map (·.kind) == ([implementRetirement.implementationFrame.modality?.getD .purpose] ++ protection.effect.positions.map (·.modality.value))
 
 private def actor (id : ObjectId) : FactStatus :=
   if id == implementRetirement.state then .established else .negated
@@ -168,18 +173,18 @@ private def membership (worker employer : ObjectId) (status : FactStatus := .est
 private def law (kind prescription : ObjectId) : FactStatus :=
   if kind == implementRetirement.law && prescription == implementRetirement.legalBasis
   then .established else .negated
-#guard implement.activeStatus (.established, actor,
-  membership implementRetirement.employees implementRetirement.enterprise, law) == .established
-#guard implement.activeStatus (.established, actor,
-  membership implementRetirement.employees implementRetirement.institution, law) == .established
-#guard implement.activeStatus (.established, actor,
-  membership implementRetirement.officials implementRetirement.stateOrgan, law) == .established
-#guard implement.activeStatus (.established, actor,
-  membership implementRetirement.officials implementRetirement.enterprise, law) == .negated
-#guard implement.activeStatus (.established, actor,
-  membership implementRetirement.employees implementRetirement.stateOrgan, law) == .negated
-#guard implement.activeStatus (.established, actor,
-  membership implementRetirement.officials implementRetirement.stateOrgan, fun _ _ => .undetermined) == .undetermined
+#guard simpleImplementation44 .established actor
+  (membership implementRetirement.employees implementRetirement.enterprise) law == .established
+#guard simpleImplementation44 .established actor
+  (membership implementRetirement.employees implementRetirement.institution) law == .established
+#guard simpleImplementation44 .established actor
+  (membership implementRetirement.officials implementRetirement.stateOrgan) law == .established
+#guard simpleImplementation44 .established actor
+  (membership implementRetirement.officials implementRetirement.enterprise) law == .negated
+#guard simpleImplementation44 .established actor
+  (membership implementRetirement.employees implementRetirement.stateOrgan) law == .negated
+#guard simpleImplementation44 .established actor
+  (membership implementRetirement.officials implementRetirement.stateOrgan) (fun _ _ => .undetermined) == .undetermined
 #guard protection.effect.positions.map (·.modality.value) == [.right]
 #guard protection.effect.governing.subjectBinding?.bind (·.value) == some protectRetiredLife.livelihood
 #guard (protection.effect.governing.argumentAt? .obj).any fun arg =>
@@ -238,9 +243,9 @@ private def spanText (row : SentenceProjection) (span : Nat × Nat) : String :=
     row.tree.constituentSpans.any (fun second =>
       spanText row second.span == "国家机关工作人员" && second.parent == first.parent)
 private def governanceEvidence (fact : FactStatus) (lawKey basisKey : ObjectId) : FactStatus :=
-  implement.activeStatus (.established, actor,
-    membership implementRetirement.officials implementRetirement.stateOrgan,
-    fun l b => if l == lawKey && b == basisKey then fact else .undetermined)
+  simpleImplementation44 .established actor
+    (membership implementRetirement.officials implementRetirement.stateOrgan)
+    (fun l b => if l == lawKey && b == basisKey then fact else .undetermined)
 #guard [.established, .negated, .undetermined].all (fun evidence =>
   governanceEvidence evidence implementRetirement.law implementRetirement.legalBasis == evidence)
 #guard governanceEvidence .established implementRetirement.legalBasis implementRetirement.law == .undetermined
@@ -260,7 +265,7 @@ private def markerUnder (row : SentenceProjection) (phrase marker : String) : Bo
   markerUnder row "退休人员的" "的" && markerUnder row "国家和社会" "和" &&
   markerUnder row "国家和社会的" "的"
 
-#print axioms implementRetirement.implement
+#print axioms implementRetirement.implementationFrame
 
 open CnLaw.Semantics.Constitution
 #guard sentences.all fun row =>
@@ -279,18 +284,27 @@ open CnLaw.Semantics.Constitution
 private def event44 : ObjectId := ⟨"case"⟩
 private def unit44 : ObjectId := ⟨"unit"⟩
 private def system44 (e who employer role kind : ObjectId) (done : FactStatus) :=
-  implementRetirement.systemAt who employer e .established actor
-    (fun event person unit job group head =>
+  let frame := implementRetirement.implementationFrame
+  let member := (fun (event person unit job group head : ObjectId) =>
       if event != event44 || person != retiree || unit != unit44 then .undetermined
       else if job == role && group == kind &&
         head == (if role == RestAndLeave.supportRest.employee then implementRetirement.organizationalScope
           else CivicSupervision.oversight.criticizedOrgan) then .established else .negated)
-    (fun event system l b => if event == event44 && system == implementRetirement.retirementSystem
+  let basis := (fun (event system l b : ObjectId) => if event == event44 && system == implementRetirement.retirementSystem
       then law l b else .undetermined)
-    (fun event g system => if event == event44 && actor g == .established &&
+  let performed := (fun (event g system : ObjectId) => if event == event44 && actor g == .established &&
       system == implementRetirement.retirementSystem then .established else .undetermined)
-    (fun event person action => if event == event44 && person == retiree &&
+  let retired := (fun (event person action : ObjectId) => if event == event44 && person == retiree &&
       action == implementRetirement.retirement then done else .undetermined)
+  ((do
+    let argument ← frame.argumentAt? .obj
+    let [target] := argument.nominalFrames | none
+    let actual ← frame.subjectBinding?.bind (·.value)
+    let [retirement] := target.directQualifications.filter (·.role == .compound) | none
+    let due ← implementationStatus44 .established actor
+      (member e who employer) (basis e target.head)
+    return (due, performed e actual target.head, retired e who retirement.modifier.value)) :
+      Option (FactStatus × FactStatus × FactStatus)).getD (.undetermined,.undetermined,.undetermined)
 
 open implementRetirement (enterprise institution employees stateOrgan officials)
 #guard enterprise != institution && employees != officials && stateOrgan != enterprise && stateOrgan != institution
@@ -332,4 +346,14 @@ private def security44 (e who : ObjectId) (retired publicAid socialAid : FactSta
     if label.cat.fields.contains ``protectRetiredLife.actualRetirement then node.withDependency .obj else node
   changed.components.map (·.text) == original.components.map (·.text) &&
     (changed.qualifiedNominalAt `retiredPerson).isNone
+
+#guard article44.retainedEditions.all fun edition =>
+  (implementRetirement.implementationFrame.queryAt edition).any fun query =>
+    query.value.modality? == some .duty &&
+    query.value.subjectBinding?.bind (·.value) == some implementRetirement.state &&
+    query.value.legalProvision? == some (implementRetirement.law,implementRetirement.legalBasis) &&
+    (query.value.argumentAt? .obj).any fun argument => argument.nominalFrames.any fun frame =>
+      frame.head == implementRetirement.retirementSystem &&
+      (frame.directQualifications.filter (·.role == .nmod)).map (·.modifier.value) ==
+        [implementRetirement.employees,implementRetirement.officials]
 CNLAW-END-TESTS -/

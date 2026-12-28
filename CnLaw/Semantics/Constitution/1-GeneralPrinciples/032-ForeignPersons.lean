@@ -56,7 +56,7 @@ formalized_article article32
                   model protectedRight : ObjectId := ⟨"cn.constitution.art32.protectedRight"⟩ =>
                     { explanation := "独立核证的受保护对象类别。" }
               | CCONJ "和"
-              | NOUN "利益" =>
+              | NOUN "利益" .conj =>
                   model protectedInterest : ObjectId := ⟨"cn.constitution.art32.protectedInterest"⟩ =>
                     { explanation := "独立核证的受保护对象类别。" }
         , { description := "合法同时限定权利和利益；查清一项权利是否合法，不等于核实所有其他权益。",
@@ -83,12 +83,12 @@ formalized_article article32
                   Observation.onMember protectAndComply.protectedItems key fun member =>
                     Observation.read (protectAndComply.state, protectAndComply.protect, holder, member) evidence) => node }
     | PUNCT "，"
-    | S  -- AI 层级原文：从句｜在中国境内的外国人必须遵守中华人民共和国的法律
-      | NOUN model compliance := protectAndComply.mandatory  -- AI 层级原文：名词短语｜在中国境内的外国人
-        | ADP .adjunction condition complianceTerritory  -- AI 层级原文：介词短语·修饰｜在中国境内的
+    | S .conj  -- AI 层级原文：从句｜在中国境内的外国人必须遵守中华人民共和国的法律
+      | NOUN .nsubj model compliance := protectAndComply.mandatory  -- AI 层级原文：名词短语｜在中国境内的外国人
+        | ADP .adjunction .nmod condition complianceTerritory  -- AI 层级原文：介词短语·修饰｜在中国境内的
           | ADP "在", { explanation := "引入守法主体的属地。", value := .term protectAndComply.complianceTerritory }
-          | NOUN  -- AI 层级原文：名词短语｜中国境内
-            | PROPN "中国" =>
+          | NOUN .obl  -- AI 层级原文：名词短语｜中国境内
+            | PROPN "中国" .nmod =>
                 model complianceCountry := stateNature.subject =>
                   { explanation := "守法条款核对同一国家的境内事实。" }
             | NOUN "境内" =>
@@ -96,45 +96,26 @@ formalized_article article32
                   { explanation := "守法分句也要求境内；不要求当事人另行主张利益。" }
           | PART "的", { explanation := "在中国境内限定守法主体。", value := .term protectAndComply.compliancePerson }
         | NOUN condition compliancePerson use_term protectAndComply.foreignPersonTerm  -- AI 层级原文：名词短语｜外国人
-          | ADJ "外国" =>
+          | ADJ "外国" .amod =>
               model complianceForeignLink := protectAndComply.foreignLink =>
                 { explanation := "守法分句复用同一外国自然人范围。" }
           | NOUN "人" =>
               model compliancePerson := protectAndComply.foreignPerson =>
                 { explanation := "与保护分句相同的身份类别。" }
-      | VERB  -- AI 层级原文：动词短语｜必须遵守中华人民共和国的法律
-        | AUX "必须" => model mandatory : NKind := .duty => { explanation := "必须遵守是义务。" }
+      | VERB as complianceFrame  -- AI 层级原文：动词短语｜必须遵守中华人民共和国的法律
+        | AUX "必须" .aux => model mandatory : NKind := .duty => { explanation := "必须遵守是义务。" }
         | VERB "遵守" =>
             model obey : ObjectId := ⟨"cn.constitution.art32.obey"⟩ =>
               { explanation := "核对遵守中国法律的义务，不从权利主张推出。" }
-        | NOUN  -- AI 层级原文：名词短语｜中华人民共和国的法律
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国的
+        | NOUN .obj  -- AI 层级原文：名词短语｜中华人民共和国的法律
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜中华人民共和国的
             | PROPN "中华人民共和国" => use_term stateNature.prcTerm as jurisdiction =>
                 { explanation := "法律所属国家，区别于守法主体。" }
             | PART "的", { explanation := "限定法律归属。", value := .term protectAndComply.jurisdiction }
           | NOUN "法律" =>
               use_term constitutionalSupremacy.nationalLawTerm as complianceLaw =>
                 { explanation := "原文所指为中华人民共和国的法律。" }
-        , { description := "第二分句主体是相同范围的境内外国人；守法义务不以另行主张合法权益为前提。",
-            formalization := fun node =>
-              model complianceFor : Observation.ScopeEvidence ObjectId :=
-                (fun law evidence =>
-                  Observation.onMember [protectAndComply.complianceLaw] law fun _ =>
-                    protectAndComply.compliance.activeStatus
-                      (Observation.read protectAndComply.obey evidence,
-                       Observation.read protectAndComply.complianceTerritory evidence,
-                       Observation.read protectAndComply.compliancePerson evidence)) =>
-              model legalDutyForHolder :=
-                (fun scope (holder : ObjectId) law classify locate =>
-                  Observation.onMember [protectAndComply.complianceLaw] law fun _ =>
-                    protectAndComply.compliance.activeStatus (scope,
-                      Observation.read (holder, protectAndComply.complianceCountry, protectAndComply.complianceTerritory) locate,
-                      Observation.read (holder, protectAndComply.compliancePerson, protectAndComply.complianceForeignLink) classify)) =>
-              model complianceInFact :
-                (ObjectId → (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-                (fun person evidence =>
-                  evidence person protectAndComply.obey protectAndComply.jurisdiction
-                    protectAndComply.complianceLaw) => node }
+        , { description := "第二分句主体是相同范围的境内外国人；守法义务不以另行主张合法权益为前提。" }
     | PUNCT "。"
 
   | S asylum source 32 "2"  -- AI 层级原文：句子｜中华人民共和国对于因为政治原因要求避难的外国人，可以给予受庇护的权利。
@@ -220,7 +201,7 @@ end CnLaw.Semantics.Constitution.ForeignPersons
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«032-ForeignPersons»
 
-open CnLaw CnLaw.Organization
+open CnLaw CnLaw.Organization CnLaw.Syntax
 open CnLaw.Semantics.Constitution.ForeignPersons
 
 private def sentences := article32.reviewProjection.sentences
@@ -252,7 +233,17 @@ open CnLaw.Objects
 #guard asylum.termEntries.any (fun row => !row.declaresTerm && row.spelling == "外国人")
 
 private def protection := territorial.protectionFor
-private def compliance := territorial.complianceFor
+private def compliance (law : ObjectId) (evidence : ObjectId → FactStatus) : FactStatus :=
+  ((do
+    let frame := protectAndComply.complianceFrame
+    let action ← frame.predicate
+    let [subject] := (← frame.argumentAt? .nsubj).nominalFrames | none
+    let [place] := subject.directQualifications.filter (·.role == .nmod) | none
+    let [target] := (← frame.argumentAt? .obj).nominalFrames | none
+    return (FactStatus.ofBool (target.head == law)).and
+      (protectAndComply.compliance.activeStatus
+        (evidence action, evidence place.modifier.value, evidence subject.head))) :
+          Option FactStatus).getD .undetermined
 #guard protection protectAndComply.state protectAndComply.protectedRight
   (fun key => if key == protectAndComply.lawfulness then .undetermined else .established) == .undetermined
 #guard protection protectAndComply.state protectAndComply.protectedInterest
@@ -326,7 +317,18 @@ private def covered (who : ObjectId) (holder key : ObjectId) (inside : FactStatu
         basis == protectAndComply.lawfulness then .established else .undetermined
 
 private def dutyOf (holder law : ObjectId) (inside : FactStatus) :=
-  protectAndComply.legalDutyForHolder .established holder law identityFor (presenceEvidence inside)
+  ((do
+    let frame := protectAndComply.complianceFrame
+    let [subject] := (← frame.argumentAt? .nsubj).nominalFrames | none
+    let [target] := (← frame.argumentAt? .obj).nominalFrames | none
+    let [place] := subject.directQualifications.filter (·.role == .nmod) | none
+    let [country] := subject.qualifications.filter (·.governed == place.modifier) | none
+    let [identity] := subject.directQualifications.filter (·.role == .amod) | none
+    return (FactStatus.ofBool (target.head == law)).and
+      (protectAndComply.compliance.activeStatus (.established,
+        presenceEvidence inside holder country.modifier.value place.modifier.value,
+        identityFor holder subject.head identity.modifier.value))) :
+          Option FactStatus).getD .undetermined
 
 #guard [.established, .negated, .undetermined].all fun status =>
   covered GeneralPrinciple.stateNature.subject claimant protectAndComply.protectedInterest status == status &&
@@ -344,8 +346,17 @@ private def observedProtection (key : ObjectId) :=
 #guard observedProtection protectAndComply.protectedRight == .established
 #guard observedProtection protectAndComply.protectedInterest == .undetermined
 #guard observedProtection asylum.right == .negated
+private def complianceInFact32 (holder : ObjectId)
+    (observe : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) : FactStatus :=
+  ((do
+    let frame := protectAndComply.complianceFrame
+    let action ← frame.predicate
+    let [target] := (← frame.argumentAt? .obj).nominalFrames | none
+    let [country] := target.directQualifications.filter (·.role == .nmod) | none
+    return observe holder action country.modifier.value target.head) : Option FactStatus).getD .undetermined
+
 #guard [.established, .negated, .undetermined].all fun status =>
-  protectAndComply.complianceInFact claimant (fun person act country law =>
+  complianceInFact32 claimant (fun person act country law =>
     if person == claimant && act == protectAndComply.obey &&
        country == GeneralPrinciple.stateNature.subject &&
        law == RuleOfLaw.constitutionalSupremacy.nationalLaw then status else .undetermined) == status
@@ -379,4 +390,14 @@ open CnLaw.Syntax in
     states.all fun a => states.all fun b => states.all fun c =>
       asylum.grant.activeStatus (.established, a, b, c) ==
         plan.evaluate (a, b, c)
+
+#guard article32.retainedEditions.all fun edition =>
+  (protectAndComply.complianceFrame.queryAt edition).any fun q =>
+    q.value.modality? == some .duty && q.value.predicate == some protectAndComply.obey &&
+    (q.value.argumentAt? .nsubj).any (fun argument => argument.nominalFrames.any (fun subject =>
+      subject.head == protectAndComply.compliancePerson &&
+      subject.directQualifications.any (fun edge => edge.modifier.value == protectAndComply.complianceTerritory))) &&
+    (q.value.argumentAt? .obj).any (fun argument => argument.nominalFrames.any (fun target =>
+      target.head == protectAndComply.complianceLaw &&
+      target.directQualifications.any (fun edge => edge.modifier.value == protectAndComply.jurisdiction)))
 CNLAW-END-TESTS -/

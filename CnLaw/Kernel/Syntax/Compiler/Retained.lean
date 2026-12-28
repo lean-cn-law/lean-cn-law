@@ -17,6 +17,7 @@ elab "selected_scope% " "[" forbidden:ident,* "] " value:term : term => do
 
 inductive SelectedFrameKind where
   | nominal
+  | nominalGroup
   | predicate
   | predicateGroup
   | conditionRule
@@ -268,7 +269,9 @@ partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articleIndente
       -- same member boundaries as a fixed sentence. Compose its checked
       -- locals instead of flattening multi-word members into one list.
       let derivedKind : Option SelectedFrameKind :=
-        if tag.getId == `NOUN && (nominalFrameShape children ||
+        if tag.getId == `NOUN && operandType.isNone && qualifiedNominalGroupShape children then
+          some .nominalGroup
+        else if tag.getId == `NOUN && (nominalFrameShape children ||
             (operandType.isSome && nominalCoordinationProjectionShape children)) then some .nominal
         else if [`S, `VERB].contains tag.getId && predicateCoordinationShape children then some .predicateGroup
         else if (tag.getId == `S && sourcePredicateShape children) ||
@@ -435,6 +438,7 @@ def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `ident) (wo
               (inferInstance : ConditionEvidence (Lean.Name → CnLaw.Organization.FactStatus)) $authored).toOption)
         | some (key, kind) => do
           let resolve ← match kind, phrase.operandType with
+            | .nominalGroup, _ => pure (mkIdent `CnLaw.Syntax.ClauseTree.nominalMembersFor?)
             | .nominal, some _ => pure (mkIdent `CnLaw.Syntax.ClauseTree.nominalMembersFor?)
             | .nominal, none => pure (mkIdent `CnLaw.Syntax.ClauseTree.nominalFrameFor?)
             | .predicate, _ => pure (mkIdent `CnLaw.Syntax.ClauseTree.predicateFrameFor?)
@@ -442,6 +446,8 @@ def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `ident) (wo
             | .conditionRule, _ => Macro.throwErrorAt id "expected a source frame"
           let frameId := mkIdentFrom id `resolvedSourceFrame
           let result ← match kind, phrase.operandType with
+            | .nominalGroup, _ =>
+              `(NominalProjection.project (Value := List SourceNominalMember) $frameId)
             | .nominal, some ty => `(NominalProjection.project (Value := $ty) $frameId)
             | _, _ => `(pure $frameId)
           `(do
@@ -652,13 +658,22 @@ def appendRetainedPhraseQueries (ns : Name) (mapping : Ident)
       def $query := $body))
   return commands
 
-def inferredNumberedInterpretation (authoredItem : TSyntax `articleSentenceSpec)
+/-- A relative-source sentence with real textual alternatives derives its
+result from one selected native frame or numbered collection. Both reuse
+the existing checked edition-local evaluator; neither enumerates or copies
+whole historical syntax trees. -/
+def inferredRetainedInterpretation (authoredItem : TSyntax `articleSentenceSpec)
     (editions : TSyntax `term) (retainedSyntax : TSyntax `ident) (words : Array NamedModelWord)
-    (selected : Array SelectedPhrase) : MacroM (TSyntax `term) := do
+    (selected : Array SelectedPhrase) (wordWindows : NameMap SelectedWindows) : MacroM (TSyntax `term) := do
   let #[group] := selected |
-    Macro.throwErrorAt authoredItem "a derived numbered sentence needs exactly one typed collection"
+    Macro.throwErrorAt authoredItem "a derived retained sentence needs exactly one native frame or numbered collection"
   unless group.numbered do
-    Macro.throwErrorAt group.name "expected a numbered collection"
+    unless group.derivedFrame.isSome do
+      Macro.throwErrorAt group.name "expected a native structural result or numbered collection"
+    let name := group.name
+    let result ← `(some $name)
+    let evaluate ← selectedEvaluator editions retainedSyntax words selected result wordWindows
+    return ← `(({ conclusion := "由实际选中版的句法结构派生。", scopeNote := "仅对选中版的真实节点、关系和法源求值。", evaluate := $evaluate } : RetainedInterpretation _ _ _))
   let operand ← match group.operandType with
     | some target => pure target
     | none =>

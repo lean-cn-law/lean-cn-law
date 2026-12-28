@@ -185,11 +185,26 @@ private def council : ObjectId := ⟨"cn-state-council"⟩
   standingMeeting.memberOf council ⟨secretary⟩ &&
     (composition.seatScope ⟨secretary⟩).isSome &&
       (limit.limitFrame.query.evaluate facts).toOption.any Option.isNone
-private def npcSecretaryAssistance :=
-  CnLaw.Semantics.Constitution.StandingCommitteeLeadership.assistance.obligation
-#guard npcSecretaryAssistance.2.1 == standing.committee
-#guard npcSecretaryAssistance.2.2.1.contains
-  CnLaw.Semantics.Constitution.StandingCommitteeComposition.offices.secretary
+#guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,
+  .amended1999,.amended2004,.amended2018].all fun edition => Id.run do
+  let sources := CnLaw.Semantics.Constitution.StandingCommitteeLeadership.article68.nativeSourcesAt edition
+  let [leadershipSource] := sources.filter
+    (fun source => (source.tree.fieldOccurrence? ``CnLaw.Semantics.Constitution.StandingCommitteeLeadership.leadership.preside).isSome)
+    | return false
+  let [assistanceSource] := sources.filter
+    (fun source => (source.tree.fieldOccurrence? ``CnLaw.Semantics.Constitution.StandingCommitteeLeadership.assistance.assist).isSome)
+    | return false
+  let some leadershipFrames := leadershipSource.predicateFrames? | return false
+  let some [assistanceFrame] := assistanceSource.predicateFrames? | return false
+  let some content := (assistanceFrame.clauseAt? .ccomp).bind assistanceSource.tree.predicateFrameAt? | return false
+  let some recipient := content.subjectBinding?.bind (·.value) | return false
+  return !leadershipFrames.isEmpty && leadershipFrames.all (fun frame => Id.run do
+    let some argument := frame.argumentAt? .nsubj | return false
+    let [actor] := argument.nominalStructure | return false
+    return actor.headBinding.bind (·.value) == some recipient &&
+      (actor.ownerAlong? [.compound]).bind SourceBinding.reference? == some standing.committee) &&
+    (assistanceFrame.membersAt? .nsubj).any (·.contains
+      CnLaw.Semantics.Constitution.StandingCommitteeComposition.offices.secretary)
 #guard match standing.committee with
   | .object employer => !standingMeeting.memberOf employer ⟨⟨"cn.office.secretaryGeneral"⟩⟩
   | _ => false

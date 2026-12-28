@@ -1,5 +1,6 @@
 -- @audit-support
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
+import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLawNormVerify.CheckedSentence
 import CnLaw.Kernel.Syntax.Tree.SharedAdjunct
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«009-NaturalResources»
@@ -8,7 +9,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«009-NaturalResourc
 and a prohibition with independent alternatives for actors and actions. -/
 namespace CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionResources
 open CnLawNormVerify
-open CnLaw CnLaw.Syntax CnLaw.Objects
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.Organization
 open CnLaw.Semantics.Constitution.NaturalResources
 open CnLaw.Semantics.Constitution.EconomicSystem (publicOwnershipFoundation)
 open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
@@ -55,11 +56,23 @@ private def ownershipValid : Bool :=
       decideFor kind (fun _ _ => .undetermined) (fun _ => .established) == (.undetermined, .undetermined) &&
       decideFor kind (fun _ _ => .established) (fun _ => .undetermined) == (.undetermined, .undetermined)
 
+private def preserveFor9 (force : FactStatus) (classify qualifier : ObjectId → FactStatus) : FactStatus :=
+  ((do
+    let frame := protectResources.preservationFrame
+    guard (frame.modality? == some .duty)
+    let arg ← frame.argumentAt? .obj
+    let status ← SourceNominalMember.evaluateChoice? arg.nominalStructure fun member => do
+      let target ← member.frame?
+      let [facet] := target.directQualifications | none
+      guard (facet.role == .amod && facet.modifier.value == protectResources.precious)
+      return (classify target.head).and (qualifier facet.modifier.value)
+    return force.and status) : Option FactStatus).getD .undetermined
+
 private def dutiesValid : Bool :=
   let m := duties.expected
   protectResources.state == stateNature.subject && protectResources.protectedResourceHead == resourceOwnership.resources &&
-    protectResources.guarantee == m.reasonableUse.effect && protectResources.protection == m.preserve.effect &&
-    m.reasonableUse.effect == .duty && m.preserve.effect == .duty &&
+    protectResources.guarantee == m.reasonableUse.effect && protectResources.preservationFrame.modality? == some protectResources.protection &&
+    m.reasonableUse.effect == .duty && protectResources.preservationFrame.modality? == some .duty &&
     (protectResources.reasonableUseTarget.queryAt .amended2018).any (fun query =>
       (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
         selected.model.expected.predicate == some (key "useNaturalResources") &&
@@ -70,7 +83,7 @@ private def dutiesValid : Bool :=
       (fun resource => if resource == protectResources.protectedResourceHead then .established else .negated) == .established &&
     protectResources.precious == key "preciousSpeciesQualifier" && [protectResources.animal, protectResources.plant] == [key "animal", key "plant"] &&
     [protectResources.animal, protectResources.plant].all fun kind =>
-      let query := protectResources.preserveFor .established
+      let query := preserveFor9 .established
         (fun k => if k == kind then .established else .negated)
       query (fun q => if q == protectResources.precious then .established else .negated) == .established &&
       query (fun _ => .undetermined) == .undetermined && query (fun _ => .negated) == .negated

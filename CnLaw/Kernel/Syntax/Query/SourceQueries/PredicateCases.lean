@@ -20,10 +20,18 @@ including its shared subjects and objects. Local phrase and lexical
 queries do not independently reconstruct this coordination. -/
 def SourceQuery.nativeFrameFor? (source : NativeSentenceSource)
     (key : Lean.Name) : Option SourcePredicateFrame := do
-  let some (path, _) := source.tree.fieldOccurrence? key | none
+  let some (path, owning) := source.tree.fieldOccurrence? key | none
   let frames ← source.predicateFrames?
+  -- A named owning predicate phrase can differ from the full sentence
+  -- extent. The already resolved actual head, not object identity or a
+  -- second local frame parse, settles membership in that source phrase.
+  let phrase := !owning.children.isEmpty &&
+    [some .S, some (.lex .VERB), some (.lex .ADJ),
+      some (.lex .NOUN), some (.lex .PROPN)].contains owning.value.cat.linguistic
   let [frame] := frames.filter (fun (frame : SourcePredicateFrame) =>
-    frame.headSource == path || frame.source == path) | none
+    frame.headSource == path || frame.source == path ||
+      (phrase && frame.headSource.depth > path.depth &&
+        frame.headSource.take path.depth == path)) | none
   return frame
 
 /-- Apply a checked contextual-attachment reading to the actual source frames
@@ -138,7 +146,20 @@ def ClauseTree.conditionSource? (tree : ClauseTree Component) (key : Lean.Name) 
         qualified.binding == first.binding && qualified.role == first.role &&
           qualified.content == first.content)
       return {first with governed := (first.governed ++ rest.flatMap (·.governed)).eraseDups}
-  let (role, address) ← tree.conditionAttachment? key conditionArgumentRoles
+  -- An independently marked condition may be the actual head of its own
+  -- statement, not an argument or modifier of another predicate. Only the
+  -- selected clause's verified native head occurrence may use this root role.
+  -- Unmarked words never reach this branch: conditionObjectAt? already
+  -- requires the unique actual condition binding.
+  let some (role, address) := tree.conditionAttachment? key conditionArgumentRoles | do
+    guard (node.value.cat.dependency.isNone)
+    let clause ← tree.enclosingClauseAt? path
+    let some enclosing := tree.subtreeAt clause | none
+    guard (enclosing.value.cat.dependency.isNone)
+    let frames ← tree.predicateExtentFrames? clause false
+    let [actual] := frames.filter (fun frame =>
+      frame.headSource == path && frame.headBinding == some binding.optionalObject) | none
+    return ⟨binding, .root, .predicate actual, []⟩
   tree.checkConditionArgument? key role address
   let ancestors := (List.range (path.depth + 1)).map path.take |>.filter
     (fun parent => parent.depth ≥ address.depth)

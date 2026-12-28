@@ -982,10 +982,11 @@ def unnamedCoordination? (line : TSyntax `articleIndentedLine) :
 /-- Extract the immediate role once from the native author tree. A
 review-only copula supplies syntax but never an independent semantic value.
 A named nominal or verbal head can be unmarked. -/
-private def directPredicateRole? (node : TSyntax `articleIndentedLine) : Option Name :=
+private def directPredicateRole? (node : TSyntax `articleIndentedLine)
+    (grammatical : Bool := false) : Option Name :=
   match node with
   | `(articleIndentedLine| | $pos:ident $_:str . $dep:ident , $_:term) =>
-    if pos.getId == `AUX && dep.getId == `cop then some `cop else none
+    if grammatical || (pos.getId == `AUX && dep.getId == `cop) then some dep.getId else none
   | `(articleIndentedLine| | $pos:ident $_:str $[. $dep:ident]? $[export_term $_:ident]? => $_:term) =>
     if dep.isSome then dep.map (·.getId)
     else if pos.getId == `VERB then some `verbalPredicate
@@ -1039,7 +1040,7 @@ private def directCopularOrder? (children : Array (TSyntax `articleIndentedLine)
 frame, not a positional product of its semantic children. -/
 private def directSourcePredicateShape (children : Array (TSyntax `articleIndentedLine))
     (withinCoordination : Bool := false) : Bool :=
-  let roles := children.map directPredicateRole?
+  let roles := children.map (fun child => directPredicateRole? child false)
   let subjects := (roles.filter (fun role => [some `nsubj, some `csubj].contains role)).size
   let copular := (roles.filter (· == some `cop)).size == 1 &&
     (roles.filter (· == some `nominalPredicate)).size == 1
@@ -1048,7 +1049,7 @@ private def directSourcePredicateShape (children : Array (TSyntax `articleIndent
 
 private def sourcePredicateShapeWithin (children : Array (TSyntax `articleIndentedLine))
     (withinCoordination : Bool) : Bool :=
-  let subjects := ((children.map directPredicateRole?).filter (fun role =>
+  let subjects := ((children.map (fun child => directPredicateRole? child false)).filter (fun role =>
       [some `nsubj, some `csubj].contains role)).size
   directSourcePredicateShape children withinCoordination ||
     (subjects == 1 || (withinCoordination && subjects == 0)) &&
@@ -1066,6 +1067,21 @@ private def adpositionalArgumentShape (line : TSyntax `articleIndentedLine) : Bo
       (children.filter (fun child => (directPredicateRole? child) == some `obl)).size == 1
   else false
 
+/-- Grammatical dependents of a predicate projection. They constrain
+the compiler's type dispatch, not its legal model; the same actual source
+resolver checks uniqueness, attachment and legal payloads after elaboration. -/
+private def predicateShapeDependent (child : TSyntax `articleIndentedLine) : Bool :=
+  [some `nsubj, some `csubj, some `obj, some `iobj, some `ccomp, some `xcomp,
+    some `obl, some `advmod, some `amod, some `nmod, some `acl, some `advcl,
+    some `aux, some `cop].contains (directPredicateRole? child true) ||
+    (child.raw[1].getId == `PUNCT && coordinationSeparator child) ||
+    (match child with
+      | `(articleIndentedLine| | $pos:ident $_:str , {$fields:structInstField,*}) =>
+        pos.getId == `PART && grammarOnlyWordReview fields.getElems
+      | `(articleIndentedLine| | $pos:ident $_:str . $role:ident , {$fields:structInstField,*}) =>
+        pos.getId == `VERB && role.getId == `compound && grammarOnlyWordReview fields.getElems
+      | _ => false)
+
 /-- The syntactic dispatcher follows one transparent verbal projection, with
 exactly the same grammatical dependents for a single head or a coordinated
 head. The source resolver still checks actual attachment and identity. -/
@@ -1076,7 +1092,10 @@ private def transparentPredicateChildren? (children : Array (TSyntax `articleInd
     | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$_:articleNodeWindow]?
         $exports:articlePhraseExport* $parts:articleIndentedLine* $[, $_:term]?) =>
       if tag.getId == `VERB && directPredicateRole? child == some `verbalPredicate &&
-          !(marks.any (·.getId == `adjunction)) && (operandExports exports).isEmpty then
+          !(marks.any (·.getId == `adjunction)) &&
+          (operandExports exports).all (fun spec => match spec with
+            | `(articlePhraseExport| as $_:ident) => true
+            | _ => false) then
         some (index, parts) else none
     | _ => none
   -- Recognize a transparent grammatical head projection for dispatch;
@@ -1084,37 +1103,39 @@ private def transparentPredicateChildren? (children : Array (TSyntax `articleInd
   match nested with
   | #[(index, parts)] =>
     if children.zipIdx.all (fun (child, i) =>
-      index == i ||
-        [some `nsubj, some `csubj, some `obj, some `iobj, some `ccomp, some `xcomp,
-          some `obl, some `advmod, some `amod, some `nmod, some `acl, some `advcl, some `aux].contains
-            (directPredicateRole? child) ||
-        (child.raw[1].getId == `PUNCT && coordinationSeparator child) ||
-        (match child with
-          | `(articleIndentedLine| | $pos:ident $_:str , {$fields:structInstField,*}) =>
-            pos.getId == `PART && grammarOnlyWordReview fields.getElems
-          | _ => false)) then some parts else none
+      index == i || predicateShapeDependent child) then some parts else none
   | _ => none
 
-/-- A verbal phrase with a single overt governing verb and an
-explicit grammatical complement uses the same predicate frame as a clause. -/
+/-- A single actual governing lexical head is a predicate even when
+intransitive or when its subject or object occurs on an enclosing projection.
+A second unmarked head or bare nominal sibling is not an argument. A
+prepositional predicate still needs its grammatical complement. -/
 partial def localPredicateShape (children : Array (TSyntax `articleIndentedLine)) (category : Name := `VERB) : Bool :=
-  let lexical := children.filter (fun child => if category == `ADP then localWord `ADP child
-    else localPredicateWord `VERB child || localPredicateWord `ADJ child)
-  let complement := (children.map directPredicateRole?).any (fun role =>
+  let head := fun child => if category == `ADP then localWord `ADP child
+    else localPredicateWord `VERB child || localPredicateWord `ADJ child
+  let lexical := children.filter head
+  let complement := (children.map (fun child => directPredicateRole? child true)).any (fun role =>
     [some `obj, some `iobj, some `obl, some `ccomp, some `xcomp].contains role) ||
     (category == `VERB && children.any adpositionalArgumentShape)
   if children.any directConjunct then false
-  else if lexical.size == 1 then complement
+  else if lexical.size == 1 then
+    if category == `ADP then complement
+    else complement || ((children.any (fun child => localWord `VERB child || localWord `ADJ child) ||
+      children.any (fun child => (directPredicateRole? child true).isSome && predicateShapeDependent child)) &&
+      children.all (fun child => head child || predicateShapeDependent child))
   else if category == `VERB && lexical.isEmpty then
     (transparentPredicateChildren? children).any (fun parts => localPredicateShape parts)
   else false
 
-/-- A local constituent can have an overt group of lexical predicates
-and their shared actual complement. Distinguish this from a bare list
-of words: only a phrase with a grammatical argument selects role frames. -/
+/-- A local constituent has a true shared dependent and an actual
+coordinated predicate projection. The members use the very same single-head
+shape test rather than reconstructing a second lexical/argument recognizer.
+Bare lexical lists with no such grammar retain their former value semantics. -/
 private def localPredicateGroupShape (children : Array (TSyntax `articleIndentedLine)) : Bool :=
-  ((children.map directPredicateRole?).any (fun role =>
-    [some `obj, some `iobj, some `obl, some `ccomp, some `xcomp].contains role)) &&
+  (children.any (fun child =>
+    (directPredicateRole? child true).any (fun role =>
+      [`nsubj,`csubj,`obj,`iobj,`obl,`ccomp,`xcomp,`aux,`advmod,`amod,`nmod,`acl,`advcl].contains role) ||
+      adpositionalArgumentShape child)) &&
   (children.filter (fun child =>
     if child.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase then
       let heads : Array (TSyntax `articleIndentedLine) := child.raw[6].getArgs.map fun head => ⟨head⟩
@@ -1124,14 +1145,8 @@ private def localPredicateGroupShape (children : Array (TSyntax `articleIndented
           let dep := if directConjunct member then some `conj else none
           localWord `VERB member dep || localWord `ADJ member dep ||
           (member.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
-            [`VERB, `ADJ].contains member.raw[1].getId &&
-            (let parts : Array (TSyntax `articleIndentedLine) := member.raw[6].getArgs.map fun p => ⟨p⟩
-             let lexical := parts.filter (fun p => localPredicateWord `VERB p || localPredicateWord `ADJ p)
-             lexical.size == 1 && !parts.any directConjunct &&
-               parts.all (fun p => localPredicateWord `VERB p || localPredicateWord `ADJ p ||
-                 coordinationSeparator p ||
-                 [some `aux, some `advmod, some `obl, some `obj, some `iobj,
-                   some `ccomp, some `xcomp].contains (directPredicateRole? p)))))
+            [`VERB,`ADJ].contains member.raw[1].getId &&
+            localPredicateShape (member.raw[6].getArgs.map fun part => ⟨part⟩)))
     else false)).size == 1
 
 /-- A coordination of actual predications can expose the entire ordered
@@ -1152,7 +1167,7 @@ partial def predicateCoordinationShape (children : Array (TSyntax `articleIndent
       if member.raw[1].getId == `S then
         sourcePredicateShapeWithin parts true
       else member.raw[1].getId == `VERB &&
-        (localPredicateShape parts || localPredicateGroupShape parts ||
+        (localPredicateShape parts || localPredicateGroupShape parts || predicateCoordinationShape parts ||
           (hasClause && !(phraseModels member.raw).isEmpty))
     else false)
 
@@ -1160,11 +1175,25 @@ partial def predicateCoordinationShape (children : Array (TSyntax `articleIndent
 coordination. Support any number of actual dependent roles, without
 selecting a two-argument constructor or inventing an unmarked qualifier. -/
 def nominalFrameShape (children : Array (TSyntax `articleIndentedLine)) : Bool := Id.run do
-  let roles := (children.filter (fun child => !coordinationSeparator child)).map directPredicateRole?
+  let roles := (children.filter (fun child => !coordinationSeparator child)).map (fun child => directPredicateRole? child false)
   let modifiers := [some `amod, some `nmod, some `compound, some `acl, some `advmod, some `det, some `appos]
   return (roles.filter (· == some `nominalPredicate)).size == 1 &&
     roles.any modifiers.contains &&
     roles.all (fun role => role == some `nominalPredicate || modifiers.contains role)
+
+/-- A qualified nominal whose actual governed head is a coordination
+projects its members, rather than forcing a singular concrete head.
+Follow only the one nominal head of each qualified phrase; modifiers
+never contribute independent conjuncts. -/
+partial def qualifiedNominalGroupShape (children : Array (TSyntax `articleIndentedLine)) : Bool :=
+  if !nominalFrameShape children then false else
+  match children.find? (fun child => directPredicateRole? child == some `nominalPredicate) with
+  | some child =>
+    if child.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase then
+      let parts := child.raw[6].getArgs.map fun part => (⟨part⟩ : TSyntax `articleIndentedLine)
+      directMemberSequence parts || qualifiedNominalGroupShape parts
+    else false
+  | none => false
 
 /-- A typed projection of an actual nominal coordination uses the same
 native frame projection as a single qualified nominal. A plain lexical
@@ -1408,14 +1437,24 @@ def subjectRequirements (lines : Array (TSyntax `articleIndentedLine)) :
   if parts.isEmpty then Macro.throwErrorAt subject "missing governing predicate"
   let mut result : NameMap (Ident × Option (TSyntax `term)) := {}
   for part in parts, i in [:parts.size] do
-    let `(articleIndentedLine| | $pos:ident $[. $rel:ident]* $specs:articlePhraseExport* $_:articleIndentedLine* $[, $_:term]?) := part |
+    let `(articleIndentedLine| | $pos:ident $[. $rel:ident]* $specs:articlePhraseExport* $children:articleIndentedLine* $[, $_:term]?) := part |
       Macro.throwErrorAt part "expected a governed predicate model"
+    unless pos.getId == `VERB && rel.map (·.getId) == (if i == 0 then #[] else #[`conj]) do
+      Macro.throwErrorAt part "expected a direct predicate or conjunct"
+    -- Structural exports retain the real shared subject in their source
+    -- frame. They are not independently authored applicability rules and
+    -- must not be published in the rule-only requirements/query registry.
+    -- Use exactly the existing native predicate dispatch to distinguish
+    -- that read from an unsupported or unbound constituent.
+    if let #[spec] := operandExports specs then
+      if let `(articlePhraseExport| as $_:ident) := spec then
+        if !specs.any (fun s => s.raw[0].getAtomVal == "condition") &&
+            (localPredicateShape children || predicateCoordinationShape children) then
+          continue
     let #[id] := specs.filterMap (fun spec => match spec with
       | `(articlePhraseExport| model $id:ident $[: $_:term]? := $_:term) => some id
       | _ => none) |
       Macro.throwErrorAt part "expected a governed predicate model"
-    unless pos.getId == `VERB && rel.map (·.getId) == (if i == 0 then #[] else #[`conj]) do
-      Macro.throwErrorAt part "expected a direct predicate or conjunct"
     if result.contains id.getId then Macro.throwErrorAt id "duplicate predicate model"
     -- Each predicate owns its own conditions. Attach that same
     -- conjunction to the sentence only when it has a single effect.
@@ -1870,6 +1909,8 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
         let qualifiedNominal := grouping.isNone && tag.getId == `NOUN &&
           (nominalFrameShape (governed.getD children) ||
             (target.isSome && nominalCoordinationProjectionShape (governed.getD children)))
+        let nominalGroup := qualifiedNominal && target.isNone &&
+          qualifiedNominalGroupShape (governed.getD children)
         let predicateGroup := !observed && target.isNone &&
           [`S, `VERB].contains tag.getId && predicateCoordinationShape children
         let predicateFrame := grouping.isNone && target.isNone && !predicateGroup &&
@@ -1889,8 +1930,12 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
             let derive := mkIdentFrom id `CnLaw.Syntax.ClauseTree.nominalProject
             `($derive (Value := $ty) $source $(quote (ns ++ mapping ++ id.getId)) (by decide))
           | none =>
-            let derive := mkIdentFrom id `CnLaw.Syntax.ClauseTree.nominalFrame
-            `($derive $source $(quote (ns ++ mapping ++ id.getId)) (by decide +kernel))
+            if nominalGroup then
+              let derive := mkIdentFrom id `CnLaw.Syntax.ClauseTree.nominalProject
+              `($derive (Value := List SourceNominalMember) $source $(quote (ns ++ mapping ++ id.getId)) (by decide))
+            else
+              let derive := mkIdentFrom id `CnLaw.Syntax.ClauseTree.nominalFrame
+              `($derive $source $(quote (ns ++ mapping ++ id.getId)) (by decide +kernel))
         else if observed then
           fixedCoordination mapping id children (fun c => do
             if let some key ← conditionAnchor? c then return #[mkIdentFrom c key]
@@ -1910,11 +1955,13 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
           let keys := plan.filterMap ConditionSlot.factKey?
           unless keys.length == plan.length do Macro.throwErrorAt id "expected object condition operands"
           evidence := #[[.objects keys]]
+          child ← `(ClauseTree.withConditionCollection $child)
         let modelType ← if predicateGroup then
             let frame := mkIdentFrom id `CnLaw.Syntax.SourcePredicateFrame
             `(List $frame)
           else if predicateFrame then
             pure (⟨(mkIdentFrom id `CnLaw.Syntax.SourcePredicateFrame).raw⟩ : TSyntax `term)
+          else if nominalGroup then `(List SourceNominalMember)
           else if qualifiedNominal then
             pure (target.getD (⟨(mkIdentFrom id `CnLaw.Syntax.SourceNominalFrame).raw⟩ : TSyntax `term))
           else `(type_of% $values)

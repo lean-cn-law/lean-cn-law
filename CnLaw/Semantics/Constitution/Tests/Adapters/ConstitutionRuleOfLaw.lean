@@ -1,5 +1,6 @@
 -- @audit-support
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLawNormVerify.CheckedSentence
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 
@@ -58,13 +59,22 @@ private def validSupremacy : Bool :=
   let kinds := [key "nationalLaw", key "administrativeRegulation", key "localRegulation"]
   constitutionalSupremacy.quantified == .universal && constitutionalSupremacy.each == .universal && m.rule.effect == constitutionalSupremacy.modality &&
   [constitutionalSupremacy.nationalLaw, constitutionalSupremacy.administrativeRegulation, constitutionalSupremacy.localRegulation] == kinds &&
-  constitutionalSupremacy.regulationForQualifier (key "administrativeScope") == some constitutionalSupremacy.administrativeRegulation &&
-  constitutionalSupremacy.regulationForQualifier (key "localScope") == some constitutionalSupremacy.localRegulation &&
+  (constitutionalSupremacy.syntax.nominalFramesFor? ``constitutionalSupremacy.instruments).any (fun frames =>
+    frames.any (fun frame => frame.head == constitutionalSupremacy.administrativeRegulation &&
+      (frame.modifierAt? .compound).any (·.value == key "administrativeScope")) &&
+    frames.any (fun frame => frame.head == constitutionalSupremacy.localRegulation &&
+      (frame.modifierAt? .amod).any (·.value == key "localScope"))) &&
   kinds.all fun kind =>
-    constitutionalSupremacy.conflictStatus .established
-      (fun candidate => if candidate == kind then .established else .negated)
-      (fun boundary action => if boundary == key "constitution" && action == key "constitutionalConflict"
-        then .established else .undetermined) == .established
+    let facts : SourceConditionEvidence := ⟨fun source =>
+      match source.role, source.content with
+      | .root, .predicate frame =>
+        FactStatus.ofBool (frame.membersAt? .obl == some [key "constitution"] &&
+          frame.predicate == some (key "constitutionalConflict") && frame.modality? == some .prohibition)
+      | .nsubj, _ => FactStatus.ofBool (source.binding.value == kind)
+      | _, _ => .undetermined⟩
+    (constitutionalSupremacy.rule.queryAt .amended2018).any fun query =>
+      (query.evaluate (RuleCase.mk .established facts)).toOption.any fun answer =>
+        answer.status == .established && answer.candidate.expected == .prohibition
 
 private def validCompliance : Bool :=
   let kinds := [key "stateOrgans", key "armedForces", key "politicalParties",

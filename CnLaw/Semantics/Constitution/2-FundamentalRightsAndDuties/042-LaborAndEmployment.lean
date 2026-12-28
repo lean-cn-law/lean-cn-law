@@ -311,11 +311,11 @@ formalized_article article42
       | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as stateActor =>
           { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
     | VERB
-      | VERB model competitionPolicy := (promoteAndReward.encourage, promoteAndReward.competition)  -- AI 层级原文：动词短语｜提倡社会主义劳动竞赛
+      | VERB as competitionFrame  -- AI 层级原文：动词短语｜提倡社会主义劳动竞赛
         | VERB "提倡" => model encourage : NKind := .other => { explanation := "提倡不是设置强制参加义务。" }
-        | NOUN  -- AI 层级原文：名词短语｜社会主义劳动竞赛
-          | NOUN "社会主义" => model socialism := stateNature.ideology => { explanation := "限定劳动竞赛的性质。" }
-          | NOUN "劳动" => use_term laborRights.laborTerm as competitionLabor => { explanation := "指劳动领域。" }
+        | NOUN .obj  -- AI 层级原文：名词短语｜社会主义劳动竞赛
+          | NOUN "社会主义" .nmod => model socialism := stateNature.ideology => { explanation := "限定劳动竞赛的性质。" }
+          | NOUN "劳动" .nmod => use_term laborRights.laborTerm as competitionLabor => { explanation := "指劳动领域。" }
           | NOUN "竞赛" =>
               model competition : ObjectId := ⟨"cn.constitution.art42.competition"⟩ =>
                 { explanation := "所提倡的活动。" }
@@ -357,56 +357,48 @@ formalized_article article42
               { explanation := "此处为倡导从事的义务劳动。" }
     | PUNCT "。"
   | S preEmploymentTraining source 42 "4"  -- AI 层级原文：句子｜国家对就业前的公民进行必要的劳动就业训练。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as stateActor =>
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as stateActor =>
         { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
-    | VERB  -- AI 层级原文：动词短语｜对就业前的公民进行必要的劳动就业训练
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对就业前的公民
-        | ADP "对", { explanation := "训练对象。", value := .term preEmploymentTraining.trainee }
-        | NOUN  -- AI 层级原文：名词短语｜就业前的公民
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜就业前的
-            | NOUN "就业" =>
+    | VERB as trainingFrame  -- AI 层级原文：动词短语｜对就业前的公民进行必要的劳动就业训练
+      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜对就业前的公民
+        | ADP "对", { explanation := "训练对象。" }
+        | NOUN .obl  -- AI 层级原文：名词短语｜就业前的公民
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜就业前的
+            | NOUN "就业" .nmod =>
                 use_term employmentMeasures.employmentTerm as employment =>
                   { explanation := "就业阶段的参照。" }
             | NOUN "前" =>
                 model beforeEmployment : ObjectId := ⟨"cn.constitution.art42.beforeEmployment"⟩ =>
                   { explanation := "核定该公民在所问时点尚处于就业前。" }
             | PART "的",
-              { explanation := "限定该公民的就业阶段。", value := .term preEmploymentTraining.beforeEmployment }
+              { explanation := "限定该公民的就业阶段。" }
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
                 model trainee := protectListedOwnership.citizen =>
                   { explanation := "复用公民身份；不把劳动资格等同于国籍。" }
       | VERB "进行" => model trainingDuty : NKind := .duty => { explanation := "实施必要的就业训练。" }
-      | NOUN  -- AI 层级原文：名词短语｜必要的劳动就业训练
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜必要的
+      | NOUN .obj  -- AI 层级原文：名词短语｜必要的劳动就业训练
+        | NOUN .adjunction .amod  -- AI 层级原文：名词短语·修饰｜必要的
           | ADJ "必要" =>
               model necessary : ObjectId := ⟨"cn.constitution.art42.necessary"⟩ =>
                 { explanation := "训练须对该对象为必要。" }
-          | PART "的", { explanation := "训练须有必要性。", value := .term preEmploymentTraining.necessary }
+          | PART "的", { explanation := "训练须有必要性。" }
         | NOUN  -- AI 层级原文：名词短语｜劳动就业训练
-          | NOUN "劳动" => use_term laborRights.laborTerm as trainingLabor => { explanation := "第一款的劳动概念。" }
-          | NOUN "就业" =>
+          | NOUN "劳动" .compound => use_term laborRights.laborTerm as trainingLabor => { explanation := "第一款的劳动概念。" }
+          | NOUN "就业" .compound =>
               use_term employmentMeasures.employmentTerm as trainingEmployment =>
                 { explanation := "就业为训练目的。" }
           | NOUN "训练" =>
               model training : ObjectId := ⟨"cn.constitution.art42.training"⟩ =>
                 { explanation := "劳动就业训练的行为。" }
-      , { formalization := fun node =>
-          model trainingRule :=
-            (scopedRule (preEmploymentTraining.trainingDuty, preEmploymentTraining.training)
-              (((fun (actor, employee, observe) => FactStatus.and (actor preEmploymentTraining.stateActor)
-                (FactStatus.and employee (FactStatus.all ([preEmploymentTraining.beforeEmployment, preEmploymentTraining.necessary].map observe)))) : (ObjectId → FactStatus) × FactStatus × (ObjectId → FactStatus) → FactStatus))) =>
-          model trainingFor :=
-            (fun (person event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
-                (classify : ObjectId → ObjectId → FactStatus)
-                (condition : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              trainingRule.activeStatus (scope, actor, classify person trainee, condition event person training)) => node }
+      , { description := "对象就业前、训练必要性分别核证。" }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.LaborAndEmployment
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
+import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«042-LaborAndEmployment»
 import CnLawNational.N.Constitution.S001.Part001
 import CnLaw.Kernel.Syntax.Tree.SharedAdjunct
@@ -513,8 +505,29 @@ private def employerAt (edition : Edition) (run owned collective : FactStatus) :
 #guard promoteVolunteering.encouragementRule.effect.1 == .other
 #guard firstRule.effect.positions.all (fun p => p.contents.all (fun content =>
   content.predicate != some promoteVolunteering.encouragementRule.effect.2))
-#guard promoteAndReward.model.expected.competitionPolicy.activeStatus (.established, state) == .established
-#guard promoteAndReward.model.expected.competitionPolicy.effect.1 == .other
+#guard promoteAndReward.competitionFrame.subjectBinding?.bind (·.value) == some promoteAndReward.stateActor
+#guard promoteAndReward.competitionFrame.modality? == some .other &&
+  (promoteAndReward.competitionFrame.argumentAt? .obj).any fun arg =>
+    arg.nominalFrames.any (fun frame => frame.head == promoteAndReward.competition &&
+      frame.directQualifications.map (·.modifier.value) ==
+        [promoteAndReward.socialism,promoteAndReward.competitionLabor])
+-- The previous competition-policy applicability assertion is retained
+-- through the actual shared subject and local structural predicate,
+-- independently of the second branch's recipient-qualification rule.
+#guard article42.retainedEditions.all fun edition =>
+  (article42.nativeSourcesAt edition).any fun source =>
+    (source.nativeFrameFor? ``promoteAndReward.competitionFrame).any fun proposal =>
+      [FactStatus.established,.negated,.undetermined].all fun status =>
+        (source.predicateObservations {
+          party := .observed (fun frame =>
+            if frame.subjectBinding?.bind (·.value) == some promoteAndReward.stateActor then status else .undetermined)
+          scope := .established
+          context := fun _ _ _ => .established
+          performed := fun _ _ => .established
+          qualification := fun _ _ _ => .established }).toOption.any fun reports =>
+            (reports.filter (fun report => report.frame.headSource == proposal.headSource)).any fun report =>
+              report.applicability == status &&
+              report.targets.map (·.target.head) == [promoteAndReward.competition]
 #guard promoteAndReward.awards.activeStatus (.established, state, fun k =>
   if k == promoteAndReward.advancedWorker then .established else .negated) == .established
 #guard promoteAndReward.awards.activeStatus (.established, state, fun k =>
@@ -533,13 +546,27 @@ private def employerAt (edition : Edition) (run owned collective : FactStatus) :
 
 #guard promoteAndReward.awards.activeStatus (.negated, state, fun _ => .established) == .negated
 #guard qualified.activeStatus (.established, (fun _ => .negated), fun _ => .established) == .negated
-#guard preEmploymentTraining.trainingRule.activeStatus
-  (.established, state, .undetermined, fun _ => .established) == .undetermined
-#guard preEmploymentTraining.trainingRule.activeStatus (.established, state, .established, fun _ => .established)
-  == .established
-#guard preEmploymentTraining.trainingRule.activeStatus (.established, state, .established, fun k =>
+private def nativeTraining42 (scope : FactStatus) (actor : ObjectId → FactStatus)
+    (classify : ObjectId → FactStatus) (observe : ObjectId → ObjectId → FactStatus) : FactStatus :=
+  ((do
+    let frame := preEmploymentTraining.trainingFrame
+    guard (frame.modality? == some .duty)
+    let subject ← frame.subjectBinding?.bind (·.value)
+    let object ← frame.argumentAt? .obj
+    let [target] := object.nominalFrames | none
+    let recipient ← frame.argumentAt? .obl
+    let [person] := recipient.nominalFrames | none
+    let [phase] := person.directQualifications.filter (·.role == .nmod) | none
+    let [necessity] := target.directQualifications.filter (·.role == .amod) | none
+    return scope.and ((actor subject).and ((classify person.head).and
+      ((observe target.head phase.modifier.value).and (observe target.head necessity.modifier.value))))) :
+        Option FactStatus).getD .undetermined
+
+#guard nativeTraining42 .established state (fun _ => .undetermined) (fun _ _ => .established) == .undetermined
+#guard nativeTraining42 .established state (fun _ => .established) (fun _ _ => .established) == .established
+#guard nativeTraining42 .established state (fun _ => .established) (fun _ k =>
   if k == preEmploymentTraining.beforeEmployment then .negated else .established) == .negated
-#guard preEmploymentTraining.trainingRule.activeStatus (.established, state, .established, fun k =>
+#guard nativeTraining42 .established state (fun _ => .established) (fun _ k =>
   if k == preEmploymentTraining.necessary then .undetermined else .established) == .undetermined
 
 private def national1 := CnLawNational.N.Constitution.S001.i_98.rules
@@ -721,9 +748,9 @@ private def employment42 (e : Edition) : Bool :=
     check firm42 worker42 == some (.undetermined, .undetermined) &&
     check event42 firm42 == some (.undetermined, .undetermined)
 #guard
-  let check := fun p e => preEmploymentTraining.trainingFor p e .established state
-    (fun who k => fact42 (who == worker42 && k == preEmploymentTraining.trainee))
-    (fun incident who what k => fact42 (incident == event42 && who == worker42 &&
+  let check := fun p e => nativeTraining42 .established state
+    (fun k => fact42 (p == worker42 && k == preEmploymentTraining.trainee))
+    (fun what k => fact42 (e == event42 && p == worker42 &&
       what == preEmploymentTraining.training &&
       [preEmploymentTraining.beforeEmployment, preEmploymentTraining.necessary].contains k))
   check worker42 event42 == .established && check worker42 firm42 == .undetermined &&
@@ -742,4 +769,15 @@ private def employment42 (e : Edition) : Bool :=
     groups.contains ["自己的", "劳动"]
   else if text.contains "奖励" then groups.contains ["劳动模范", "和", "先进工作者"]
   else true
+
+#guard article42.retainedEditions.all fun edition =>
+  (preEmploymentTraining.trainingFrame.queryAt edition).any fun q =>
+    q.value.modality? == some .duty &&
+    q.value.subjectBinding?.bind (·.value) == some preEmploymentTraining.stateActor &&
+    (q.value.argumentAt? .obl).any (fun arg => arg.nominalFrames.any (fun person =>
+      person.head == preEmploymentTraining.trainee &&
+      person.directQualifications.any (fun edge => edge.modifier.value == preEmploymentTraining.beforeEmployment))) &&
+    (q.value.argumentAt? .obj).any (fun arg => arg.nominalFrames.any (fun target =>
+      target.head == preEmploymentTraining.training &&
+      target.directQualifications.any (fun edge => edge.modifier.value == preEmploymentTraining.necessary)))
 CNLAW-END-TESTS -/

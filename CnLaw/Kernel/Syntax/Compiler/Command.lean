@@ -134,7 +134,8 @@ private structure RetainedExpansionState where
         RetainedInterpretation _ _ _))
     | _ =>
       if inferred then
-        inferredNumberedInterpretation authoredItem editions retainedSyntax words selected
+        let wordWindows ← children.foldlM (fun acc child => selectedLeafWindows child acc) {}
+        inferredRetainedInterpretation authoredItem editions retainedSyntax words selected wordWindows
       else pure history
   let queryScope := mkIdentFrom mapping (mapping.getId.str "queryScope")
   clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "Shared scoped edition lookup for the selected native reader"]
@@ -201,7 +202,8 @@ private structure RetainedExpansionState where
   clauseCommands ← appendRetainedWordQueries mapping words clauseCommands
   if inlineModel then
     let wordWindows ← children.foldlM (fun acc child => selectedLeafWindows child acc) {}
-    clauseCommands ← appendRetainedPhraseQueries ns mapping editions retainedSyntax words selected wordWindows clauseCommands inferred
+    clauseCommands ← appendRetainedPhraseQueries ns mapping editions retainedSyntax words selected wordWindows clauseCommands
+      (inferred && selected.any (·.numbered))
   clauseCommands := clauseCommands.push (← `(
     def $view := fun edition => ($binding edition).map RetainedSentenceBinding.view))
   let occurrences := mkIdentFrom mapping (mapping.getId.str "termOccurrencesAt")
@@ -309,7 +311,8 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
       -- All sentence forms put the optional edition scope before the children.
       -- Keep the event on its own edition while reusing the retained window.
       let derivedAddress (s : Syntax) :=
-        s.isOfKind `CnLaw.Syntax.articleInheritedSourceAddress && hasDerivedSelection s
+        s.isOfKind `CnLaw.Syntax.articleInheritedSourceAddress && (hasDerivedSelection s ||
+          s.getArgs.back?.any containsVersionedNode)
       let derived := if authoredItem.raw.isOfKind `choice then
           authoredItem.raw.getArgs.find? derivedAddress
         else if derivedAddress authoredItem.raw then some authoredItem.raw else none

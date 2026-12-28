@@ -720,6 +720,12 @@ instance : NominalProjection SourceNominalFrame where
     let [member] := frames | none
     member.frame?
 
+instance : NominalProjection SourceNominalMember where
+  project members := do
+    let [member] := members | none
+    guard (member.resolution != .unresolved && member.headBinding.isSome)
+    return member
+
 /-- Project each actual nominal member, not the spelling or position of its
 fields. Reuse the same scalar interpretation and reject partial projections. -/
 instance [NominalProjection Value] : NominalProjection (List Value) where
@@ -937,31 +943,118 @@ def Observation.forMembers [Observation Args Reader]
     let (key, args) := bind member
     (key, scope.and (Observation.read args evidence))
 
+/-- A case observation is still one actual source occurrence. A collection
+slot records the source path of its owning grouped input; read the actual
+members from the selected source rather than recovering a typed argument
+from an arbitrary prefix of a flat list. -/
+structure ObservedConditionMember where
+  key : Lean.Name
+  status : FactStatus
+  object : Option ObjectId
+  deriving BEq
+
+inductive ObservedConditionSlot where
+  | fact (member : ObservedConditionMember)
+  | collection (source : GornAddress) (members : List ObservedConditionMember)
+  deriving BEq
+
+private def ObservedConditionSlot.members : ObservedConditionSlot → List ObservedConditionMember
+  | .fact member => [member]
+  | .collection _ members => members
+
+private def ClauseTree.observedConditionSlots? (source : ClauseTree Component)
+    (observations : List (Lean.Name × FactStatus)) : Option (List ObservedConditionSlot) := do
+  guard ((observations.map Prod.fst).eraseDups.length == observations.length)
+  -- Once per case, actual source geometry and condition bindings. Subsequent
+  -- typed projections consume this one plan without another tree traversal.
+  let nodes := source.positionedSubtrees
+  let collections ← (nodes.filter (·.2.value.cat.conditionCollection)).mapM fun (path, node) => do
+    guard node.value.cat.conditionGrouping.isSome
+    return path
+  let operands := nodes.filterMap fun (path, node) => do
+    let key ← node.value.cat.conditionInput
+    guard (node.value.terminal?.isSome || node.value.cat.fields.contains key)
+    let parents := collections.filter (fun group => path.depth > group.depth && path.take group.depth == group)
+    return (key, node.value.cat.conditionObject, parents)
+  let mut byKey : Std.HashMap Lean.Name (List (Option ObjectId × List GornAddress)) := {}
+  for (key, object, parents) in operands do
+    byKey := byKey.insert key ((object,parents) :: (byKey[key]?.getD []))
+  let indexed := byKey
+  let entries ← observations.mapM fun (key, status) => do
+    let [(object,parents)] := indexed[key]?.getD [] | none
+    guard (parents.length ≤ 1)
+    return ((⟨key,status,object⟩ : ObservedConditionMember),parents.head?)
+  -- A partial group, or a reordered group whose identities happen to agree,
+  -- cannot be used as an object-addressed input to a different rule.
+  for path in collections do
+    let actual := entries.filterMap fun (member, owner) => if owner == some path then some member.key else none
+    unless actual.isEmpty do
+      let expected := operands.filterMap fun (key, _, parents) => if parents.contains path then some key else none
+      guard (expected == actual && actual.eraseDups.length == actual.length)
+  let mut result : List ObservedConditionSlot := []
+  for (member, owner) in entries do
+    match owner with
+    | none => result := .fact member :: result
+    | some path =>
+      match result with
+      | .collection prior members :: tail =>
+        if prior == path then result := .collection path (member :: members) :: tail
+        else result := .collection path [member] :: result
+      | _ => result := .collection path [member] :: result
+  let groups := result.filterMap fun slot => match slot with
+    | .collection path _ => some path
+    | _ => none
+  guard (groups.eraseDups.length == groups.length)
+  return result.reverse.map fun slot => match slot with
+    | .collection path members => .collection path members.reverse
+    | .fact member => .fact member
+
+private def ObservedConditionMember.objectEvidence? (members : List ObservedConditionMember) :
+    Option (ObjectId → FactStatus) := do
+  let bindings ← members.mapM fun member => do
+    let object ← member.object
+    return (object,member.status)
+  guard ((bindings.map Prod.fst).eraseDups.length == bindings.length)
+  return fun object => (bindings.lookup object).getD .undetermined
+
+class ObservedConditionInput (Input : Type) where
+  fromSlots : List ObservedConditionSlot → Option Input
+
 /-- Adapt resolved observations to the generated rule input with the actual
 source binding. Positional fields consume the actual source order. An
 occurrence-addressed tail has no fixed arity, and an object-addressed tail
 resolves each remaining occurrence through the same source object map. -/
-class ObservedConditionInput (Input : Type) where
-  fromObservations {Component : Type u} : ClauseTree Component →
-    List (Lean.Name × FactStatus) → Option Input
+def ObservedConditionInput.fromObservations [ObservedConditionInput Input]
+    (source : ClauseTree Component) (observations : List (Lean.Name × FactStatus)) : Option Input := do
+  let slots ← source.observedConditionSlots? observations
+  ObservedConditionInput.fromSlots slots
 
 instance : ObservedConditionInput FactStatus where
-  fromObservations _
-    | [(_, status)] => some status
+  fromSlots
+    | [.fact member] => some member.status
     | _ => none
 
 instance [ObservedConditionInput Rest] : ObservedConditionInput (FactStatus × Rest) where
-  fromObservations source
-    | (_, status) :: rest => (status, ·) <$> ObservedConditionInput.fromObservations source rest
-    | [] => none
+  fromSlots
+    | .fact member :: rest => (member.status, ·) <$> ObservedConditionInput.fromSlots rest
+    | _ => none
 
 instance : ObservedConditionInput (Lean.Name → FactStatus) where
-  fromObservations _ observations := do
+  fromSlots slots := do
+    let observations := (slots.flatMap ObservedConditionSlot.members).map fun member => (member.key,member.status)
     guard ((observations.map Prod.fst).eraseDups.length == observations.length)
     return fun name => (observations.lookup name).getD .undetermined
 
 instance : ObservedConditionInput (ObjectId → FactStatus) where
-  fromObservations source observations := source.objectObservationInput observations
+  fromSlots slots := ObservedConditionMember.objectEvidence? (slots.flatMap ObservedConditionSlot.members)
+
+instance [ObservedConditionInput Rest] : ObservedConditionInput ((ObjectId → FactStatus) × Rest) where
+  fromSlots
+    | .collection _ members :: rest => do
+      let first ← ObservedConditionMember.objectEvidence? members
+      let other ← ObservedConditionInput.fromSlots rest
+      return (first,other)
+    | _ => none
 
 /-- Identity-addressed observations adapt to the generated typed input
 through exactly the source binding used by all other evidence providers. -/

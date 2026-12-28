@@ -21,34 +21,24 @@ formalized_article article82
   retained_from .enacted1982
   where
   | S assistance source 82 "1"  -- AI 层级原文：句子｜中华人民共和国副主席协助主席工作。
-    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国副主席
-      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as viceState =>
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜中华人民共和国副主席
+      | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as viceState =>
           { explanation := "限定中华人民共和国。" }
       | NOUN "副主席" =>
-          model vice := election.electVicePresident =>
+          model vice := election.electVicePresident.id =>
             { explanation := "沿用第七十九条的国家职务。" }
-    | VERB  -- AI 层级原文：动词短语｜协助主席工作
+    | VERB model dutyKind : NKind := .duty  -- AI 层级原文：动词短语｜协助主席工作
       | VERB "协助" =>
           model assist : ObjectId := ⟨"cn.constitution.art82.assist"⟩ =>
             { explanation := "副主席具有协助主席工作的职责。" }
-      | VERB .ccomp  -- AI 层级原文：动词短语｜主席工作
-        | NOUN "主席" =>
-            model principal := election.electPresident =>
+      | S .ccomp  -- AI 层级原文：动词短语｜主席工作
+        | NOUN "主席" .nsubj =>
+            model principal := election.electPresident.id =>
               { explanation := "沿用第七十九条的国家职务。" }
         | VERB "工作" =>
             model work : ObjectId := ⟨"cn.constitution.art82.work"⟩ =>
               { explanation := "协助指向主席的工作。" }
-      , { formalization := fun node =>
-          model duty :
-            (NKind × (ClauseKey `office) × (ClauseKey `office) × ObjectId × ObjectId) :=
-            (.duty, assistance.vice, assistance.principal, assistance.assist, assistance.work) =>
-          model assistanceAt :=
-            (fun (holder principal : (ClauseKey `office)) (person occasion : ObjectId)
-                (observed : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              match assistance.duty with
-              | (_, vice, chair, assist, work) =>
-                (FactStatus.ofBool (holder == vice && principal == chair)).and
-                  (observed person occasion assist work)) => node }
+
     | PUNCT "。"
   | S delegation source 82 "2"  -- AI 层级原文：句子｜中华人民共和国副主席受主席的委托，可以代行主席的部分职权。
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国副主席
@@ -106,6 +96,7 @@ formalized_article article82
 end CnLaw.Semantics.Constitution.VicePresidentialDuties
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«082-VicePresidentialDuties»
 import CnLawNational.N.Constitution.S001.Part002
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
@@ -121,11 +112,41 @@ private def reference := CnLawNational.N.Constitution.S001.i_169.rules ++ CnLawN
 #guard reference.map (·.kind) == [.duty, .permission]
 private def states : List FactStatus := [.established, .negated, .undetermined]
 
+private def sourceFor? (edition : CnLaw.Semantics.Constitution.Edition) (paragraph : String) :
+    Option NativeSentenceSource := do
+  let [source] := (article82.nativeSourcesAt edition).filter
+    (·.reading.source.provision.paragraph == paragraph) | none
+  return source
+
+private def assistanceGeometry? (edition : CnLaw.Semantics.Constitution.Edition) :
+    Option (ObjectId × ObjectId × ObjectId × ObjectId) := do
+  let some source := sourceFor? edition "1" | none
+  let some [frame] := source.predicateFrames? | none
+  guard ((frame.scopedModalities.map (·.value)).eraseDups == [.duty])
+  let vice ← frame.subjectBinding?.bind (·.value)
+  let action ← frame.predicate
+  let path ← frame.clauseAt? .ccomp
+  let content ← source.tree.predicateFrameAt? path
+  let principal ← content.subjectBinding?.bind (·.value)
+  let work ← content.predicate
+  return (vice,principal,action,work)
+
+#guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,
+  .amended1999,.amended2004,.amended2018].all fun edition =>
+    assistanceGeometry? edition == some (assistance.vice,assistance.principal,assistance.assist,assistance.work)
+
+private def assistanceAt (holder principal person occasion : ObjectId)
+    (observed : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) : FactStatus :=
+  match assistanceGeometry? .amended2018 with
+  | some (vice,chair,assist,work) =>
+      (FactStatus.ofBool (holder == vice && principal == chair)).and (observed person occasion assist work)
+  | none => .undetermined
+
 private def who : ObjectId := ⟨"vice"⟩
 private def caseId : ObjectId := ⟨"case"⟩
 private def commission : ObjectId := ⟨"commission"⟩
 private def power : ObjectId := ⟨"power"⟩
-#guard assistance.assistanceAt ⟨⟨"cn.office.vicePresident"⟩⟩ ⟨⟨"cn.office.president"⟩⟩ who caseId (fun _ _ _ _ => .established) == .established
+#guard assistanceAt ⟨"cn.office.vicePresident"⟩ ⟨"cn.office.president"⟩ who caseId (fun _ _ _ _ => .established) == .established
 #guard states.all fun received => states.all fun covered =>
   let entrusted := fun issuer person event mandate _ =>
     if (issuer,person,event,mandate) == (⟨⟨"cn.office.president"⟩⟩,who,caseId,commission) then received else .undetermined

@@ -400,6 +400,12 @@ def ClauseTree.checkConditionArgument? (source : ClauseTree Component) (key : Le
     let clause ← source.enclosingClauseAt? path
     let args ← source.argumentsAt? clause
     guard (args.contains (role, address))
+    let some argument := source.subtreeAt address | none
+    -- The same actual category required by the native argument reader:
+    -- a core nominal position cannot turn a lexical predicate into an
+    -- atomic observation, and a clausal subject is a real clause.
+    guard (if role == .csubj then argument.value.cat.linguistic == some .S
+      else argument.value.cat.isNominalConstituent)
 
 /-- Read a coordinated collection using its source keys and bound objects. -/
 @[instance_reducible] def ConditionEvidence.objects (keys : List Lean.Name) :
@@ -517,7 +523,7 @@ conditions independently. -/
 def ClauseTree.conditionSignature (tree : ClauseTree Component) :=
   tree.positionedSubtrees.map fun (path, node) =>
     let cat := node.value.cat
-    (path.toList, cat.conditionInput, cat.conditionGrouping, cat.conditionSubject,
+    (path.toList, cat.conditionInput, cat.conditionGrouping, cat.conditionCollection, cat.conditionSubject,
       cat.payloads, cat.fields, cat.note.map PhraseReview.adjunctDistribution,
       cat.note.any PhraseReview.controlledSubject, cat.link)
 
