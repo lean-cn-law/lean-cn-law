@@ -366,6 +366,30 @@ def SourceNominalMember.rebase (member : SourceNominalMember) (origin : GornAddr
     member.attachments.map (·.rebase origin), member.resolution,
     member.choiceScopes.map (·.rebase origin)⟩
 
+/-- Each marker retains its exact lexical source and binds only the
+resolved actual nominal head; it does not acquire an independent identity. -/
+def SourceNominalMember.scopeMarkerEdges (member : SourceNominalMember)
+    (markers : List (SourceBinding (Option ObjectId))) : List SourceNominalEdge :=
+  markers.map fun binding =>
+    ⟨binding.source, .det, member.headSource, member.headBinding, some (.bound binding), none, []⟩
+
+theorem SourceNominalMember.scopeMarkerEdges_exact
+    (member : SourceNominalMember) (markers : List (SourceBinding (Option ObjectId))) :
+    ∀ edge ∈ member.scopeMarkerEdges markers, ∃ marker ∈ markers,
+      edge.attachment = marker.source ∧ edge.role = .det ∧
+        edge.governedSource = member.headSource ∧ edge.governed = member.headBinding ∧
+        edge.facet = some (.bound marker) := by
+  intro edge h
+  obtain ⟨marker, hm, rfl⟩ := List.mem_map.mp h
+  exact ⟨marker, hm, rfl, rfl, rfl, rfl, rfl⟩
+
+theorem SourceNominalMember.scopeMarkerEdges_complete
+    (member : SourceNominalMember) (markers : List (SourceBinding (Option ObjectId)))
+    (marker : SourceBinding (Option ObjectId)) (h : marker ∈ markers) :
+    (⟨marker.source, .det, member.headSource, member.headBinding,
+      some (.bound marker), none, []⟩ : SourceNominalEdge) ∈ member.scopeMarkerEdges markers := by
+  exact List.mem_map.mpr ⟨marker, h, rfl⟩
+
 /-- Read dependents from the already resolved occurrence geometry. Local
 and distributed modifiers use the same edges; an identically bound object
 elsewhere is not a substitute for this head. -/
@@ -561,6 +585,15 @@ def ClauseTree.nominalMembersWithAttachments (part : ClauseTree Component) :
               child.value.cat.fields.isEmpty &&
               [some (.lex .PART), some (.lex .PUNCT)].contains child.value.cat.linguistic) then
             none else some index
+        -- The unique unmarked head projection selected above owns every
+        -- nested member. Its typed scope marker applies at this outer
+        -- nominal, not at an independently selected descendant.
+        let markers := children.zipIdx.filterMap fun ((child, _), index) => do
+          let binding ← child.nominalScopeMarker?
+          let source : GornAddress := ⟨[index]⟩
+          return binding.rebase source
+        let heads := heads.map fun head =>
+          { head with attachments := (head.attachments ++ head.scopeMarkerEdges markers).eraseDups }
         return ← current.distributeNominalModifiers? children heads modifiers
       let [head] := heads | none
       let mut attachments := head.attachments

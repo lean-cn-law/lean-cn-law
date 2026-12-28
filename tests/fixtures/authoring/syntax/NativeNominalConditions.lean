@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Syntax.Query.SourceQueries.Contracts
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
@@ -147,3 +148,91 @@ formalized_article retainedRelative retained_from .enactedinitial source 1 where
        plan.evaluate (read,read)) == .negated
 
 end NativeNominalConditions
+
+namespace NativeSharedSubjectCase
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
+edition_family for registered "native-shared-subject-case" titled "Actual common subject and alternative recipients" where
+  enacted ("initial",20260101)
+  amended ("later",20270101)
+formalized_article fixture retained_from .enactedinitial where
+  | S reward source 1 "1"
+    | NOUN .nsubj condition
+      | NOUN "authority" => model authority : ObjectId := ⟨"fixture.sharedCase.authority"⟩ => { explanation := "Actual shared subject." }
+    | VERB model rule := reward.kind
+      | VERB "rewards" => model kind : NKind := .other => { explanation := "Applicable award rule, not performance." }
+      | NOUN .obj .any as recipients condition
+        | NOUN "workers" => model worker : ObjectId := ⟨"fixture.sharedCase.worker"⟩ => { explanation := "One independently qualifying recipient." }
+        | CCONJ "or"
+        | NOUN "volunteers" .conj => model volunteer : ObjectId := ⟨"fixture.sharedCase.volunteer"⟩ => { explanation := "Another independently qualifying recipient." }
+    | PUNCT "."
+
+private def selection (scope actor first second : FactStatus) :
+    SubjectRuleCase (ObjectId → FactStatus) :=
+  { scope,
+    subject := fun key => if key == reward.authority then actor else .undetermined,
+    localFacts := fun key => if key == reward.worker then first
+      else if key == reward.volunteer then second else .undetermined }
+
+#guard [Edition.enactedinitial, Edition.amendedlater].all fun edition =>
+  (reward.rule.queryAt edition).any fun q =>
+    [FactStatus.established,.negated,.undetermined].all fun actor =>
+      [FactStatus.established,.negated,.undetermined].all fun first =>
+        [FactStatus.established,.negated,.undetermined].all fun second =>
+          (q.evaluate (selection .established actor first second)).toOption.any fun result =>
+            result.status == actor.and (first.or second) &&
+              result.status == reward.rule.activeStatus (.established,
+                (selection .established actor first second).subject,
+                (selection .established actor first second).localFacts)
+
+private def observation (actor event person : ObjectId) :
+    SubjectRuleCase (ObjectId → FactStatus) :=
+  { scope := .established,
+    subject := fun key =>
+      if key == reward.authority && actor == ⟨"fixture.sharedCase.actualActor"⟩ then .established
+      else .undetermined,
+    localFacts := fun key =>
+      if event == ⟨"fixture.sharedCase.actualEvent"⟩ && person == ⟨"fixture.sharedCase.actualPerson"⟩ &&
+        key == reward.volunteer then .established else .undetermined }
+
+#guard
+  let actor : ObjectId := ⟨"fixture.sharedCase.actualActor"⟩
+  let event : ObjectId := ⟨"fixture.sharedCase.actualEvent"⟩
+  let person : ObjectId := ⟨"fixture.sharedCase.actualPerson"⟩
+  let wrong : ObjectId := ⟨"fixture.sharedCase.other"⟩
+  let status := fun a e p =>
+    (reward.rule.query.evaluate (observation a e p)).toOption.map (·.status)
+  status actor event person == some .established &&
+    status wrong event person == some .undetermined &&
+    status actor wrong person == some .undetermined &&
+    status actor event wrong == some .undetermined
+
+#guard [FactStatus.negated,.undetermined].all fun scope =>
+  (reward.rule.query.evaluate (selection scope .established .established .established)).toOption.any
+    (fun result => result.status == scope)
+#guard [UD.DepRel.nmod,.obj,.amod].all fun role =>
+  let q := reward.rule.query
+  let wrong : ClauseTree ReviewTypeBinding := q.tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``reward.volunteer then node.withDependency role else node
+  q.tree.components.map (·.text) == wrong.components.map (·.text) &&
+    ({q with originCertificate := none, tree := wrong}.evaluate
+      (selection .established .established .established .established)).toOption.isNone
+
+#guard
+  let q := reward.rule.query
+  let rejects := fun (wrong : ClauseTree ReviewTypeBinding) =>
+    q.tree.components.map (·.text) == wrong.components.map (·.text) &&
+      ({q with originCertificate := none, tree := wrong}.evaluate
+        (selection .established .established .established .established)).toOption.isNone
+  let wrongFirst : ClauseTree ReviewTypeBinding := q.tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``reward.worker then node.withDependency .conj else node
+  let extra : ClauseTree ReviewTypeBinding := q.tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.linguistic == some (.lex .CCONJ) then
+      ClauseTree.annotate (fun cat => { cat with
+        linguistic := some (.lex .NOUN)
+        dependency := some .conj }) node
+    else node
+  rejects wrongFirst && rejects extra
+end NativeSharedSubjectCase

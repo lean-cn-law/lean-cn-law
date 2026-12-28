@@ -314,6 +314,15 @@ def Observation.qualifiedPredicateObject (frame : SourcePredicateFrame) (expecte
     else .negated
   | _, _ => .undetermined
 
+/-- A grammatical particle may mark a lexical modifier but may not
+supply its semantic identity. Only actual case/clause markers with no
+model or named field are transparent; an ordinary lexical operand, an
+unmarked particle or an independently interpreted adposition is not. -/
+def ClauseTree.isGrammarOnlyModifierParticle (part : ClauseTree Component) : Bool :=
+  part.children.isEmpty && part.value.cat.linguistic == some (.lex .PART) &&
+    part.value.cat.fields.isEmpty && part.value.cat.payloads.isEmpty &&
+    [some UD.DepRel.case, some .mark].contains part.value.cat.dependency
+
 /-- A one-word lexical modifier may have a phrase-level attachment review.
 Its actual lexical payload still belongs to the child occurrence. Do not
 resolve a compound, a distinct grammatical role, or an explicitly named
@@ -323,12 +332,12 @@ def ClauseTree.directModifierBinding? (node : ClauseTree Component)
   match sourceBindingOf source node.value with
   | some binding => some binding
   | none =>
-    match node.children with
-    | [child] =>
+    match node.children.zipIdx.filter (fun (part, _) => !ClauseTree.isGrammarOnlyModifierParticle part) with
+    | [(child,index)] =>
       if node.value.cat.fields.isEmpty && child.children.isEmpty &&
           child.value.cat.linguistic == node.value.cat.linguistic &&
           child.value.cat.dependency.isNone then
-        sourceBindingOf (source * ⟨[0]⟩) child.value
+        sourceBindingOf (source * ⟨[index]⟩) child.value
       else none
     | _ => none
 
@@ -339,12 +348,15 @@ theorem ClauseTree.directModifierBinding_explicit (node : ClauseTree Component)
     node.directModifierBinding? source = some binding := by
   simp [ClauseTree.directModifierBinding?, actual]
 
-/-- A compound without a local binding cannot manufacture a unique source
-by taking whichever embedded word happens to carry a payload. -/
+/-- Two or more actual content children (as opposed to grammatical
+particles) cannot manufacture a unique source by selecting whichever
+embedded word happens to carry a payload. -/
 theorem ClauseTree.directModifierBinding_compound (node : ClauseTree Component)
-    (source : GornAddress) (first second : ClauseTree Component) (rest : List (ClauseTree Component))
+    (source : GornAddress) (first second : ClauseTree Component × Nat)
+    (rest : List (ClauseTree Component × Nat))
     (actual : sourceBindingOf source node.value = none)
-    (children : node.children = first :: second :: rest) :
+    (children : node.children.zipIdx.filter (fun (part, _) => !ClauseTree.isGrammarOnlyModifierParticle part) =
+      first :: second :: rest) :
     node.directModifierBinding? source = none := by
   simp [ClauseTree.directModifierBinding?, actual, children]
 

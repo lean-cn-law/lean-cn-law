@@ -975,30 +975,63 @@ An arbitrary author function may consume condition-bearing descendants, but
 is not itself an effect. Resolve types from the already inferred locals;
 do not classify a function by the expression shape of its body. -/
 def retainedConditionEffects (item : Syntax)
-    (known : NameMap (AbstractMVarsResult × Syntax)) : TermElabM NameSet := do
+    (known : NameMap (AbstractMVarsResult × Syntax)) :
+    TermElabM (NameSet × Std.HashMap (Nat × Name) (TSyntax `term)) := do
   let mapping := item[2].getId
   let mut effects : NameSet := {}
+  let mut closedEffects : Std.HashMap (Nat × Name) (TSyntax `term) := {}
   for part in item.topDown do
-    unless bindsCondition part do continue
+    let ownsCondition := bindsCondition part
+    -- A predicate coordination can receive an external subject requirement.
+    -- Its closed source modality belongs to the actual governing phrase,
+    -- independently of whether that phrase itself owns condition operands.
+    let predicateGroup := part.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
+      [`S, `VERB].contains part[1].getId && !(phraseModels part).isEmpty &&
+      predicateCoordinationShape (part[6].getArgs.map fun child => ⟨child⟩)
+    unless ownsCondition || predicateGroup do continue
     for spec in part[4].getArgs do
       let `(articlePhraseExport| model $id:ident $[: $ty:term]? := $rhs:term) :=
         (⟨spec⟩ : TSyntax `articlePhraseExport) | continue
-      let term := ty.getD rhs
-      let deps := (articleReads {} term.raw true {} false true).toList.filter fun n =>
+      let readDeps := fun term => (articleReads {} term true {} false true).toList.filter fun n =>
         known.contains (if n.isAtomic then mapping ++ n else n)
-      let rec infer : List Name → TermElabM Bool
+      let rhsDeps := readDeps rhs.raw
+      let deps := match ty with | none => rhsDeps | some t => readDeps t.raw
+      let rec infer : List Name → TermElabM (Bool × Bool)
         | [] => do
-          let t ← if ty.isSome then elabType term else inferType (← elabTerm term none)
+          let actual ← if ty.isNone then some <$> elabTerm rhs none else pure none
+          let t ← match ty, actual with
+            | some declared, _ => elabType declared
+            | none, some value => inferType value
+            | none, none => throwError "missing effect expression"
           let head ← withReducible (whnf (← instantiateMVars t))
-          return head.isConstOf `CnLaw.NKind
+          unless head.isConstOf `CnLaw.NKind do return (false, false)
+          -- A declared NKind type alone does not establish a closed effect.
+          -- Reject any known selected RHS dependency even when its spelling
+          -- could independently resolve to a global. Reuse the inferred RHS
+          -- when available rather than elaborating the same model a second time.
+          if !rhsDeps.isEmpty || !deps.isEmpty then return (true, false)
+          let closed ← observing? (withoutErrToSorry do
+            let value ← match actual with
+              | some value => pure value
+              | none => elabTermAndSynthesize rhs (some (mkConst ``CnLaw.NKind))
+            let value ← instantiateMVars value
+            return !value.hasFVar && !value.hasMVar)
+          return (true, closed == some true)
         | n :: rest => do
           let full := if n.isAtomic then mapping ++ n else n
-          let some (t, _) := known.get? full | return false
+          let some (t, _) := known.get? full | return (false, false)
           let (_, _, domain) ← openAbstractMVarsResult t
           withLocalDeclD n domain fun _ => infer rest
-      if (← withoutModifyingState (observing? (withoutErrToSorry (infer deps)))) == some true then
-        effects := effects.insert (mapping ++ id.getId)
-  return effects
+      if let some (true, closed) ← withoutModifyingState (observing? (withoutErrToSorry (infer deps))) then
+        let key := mapping ++ id.getId
+        if ownsCondition then effects := effects.insert key
+        -- A closed NKind can be a rule's value without being a distinct
+        -- grammatical modality over coordinated predicates. Only the
+        -- actual predicate group needs a source scope payload.
+        if closed && predicateGroup then
+          if let some pos := part[1].getPos? then
+            closedEffects := closedEffects.insert (pos.byteIdx, key) rhs
+  return (effects, closedEffects)
 
 /-- Infer a rule's direct evidence query only when the typed consumer
     is unique. A query on the completed tree must remain downstream. -/

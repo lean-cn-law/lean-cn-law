@@ -1315,11 +1315,21 @@ def markPhraseFields (mapping : Name) (names : Array Ident) (tree : TSyntax `ter
 
 /-- Attach the stable source names collected from the actual retained
 phrase headers. The transient parser positions are discarded on lowering. -/
+structure RetainedPhraseField where
+  name : Name
+  closedEffect : Option (TSyntax `term) := none
+
 def markRetainedPhraseFields (tag : Ident)
-    (fields : Std.HashMap Nat (List Name)) (tree : TSyntax `term) : MacroM (TSyntax `term) := do
+    (fields : Std.HashMap Nat (List RetainedPhraseField)) (tree : TSyntax `term) : MacroM (TSyntax `term) := do
   let some pos := tag.raw.getPos? | return tree
-  let some names := fields[pos.byteIdx]? | return tree
-  `(ClauseTree.withModelNames $tree $(quote names))
+  let some bindings := fields[pos.byteIdx]? | return tree
+  let names := bindings.map (·.name)
+  let mut marked ← `(ClauseTree.withModelNames $tree $(quote names))
+  for binding in bindings do
+    if let some effect := binding.closedEffect then
+      marked ← `(ClauseTree.withSourcePayload $marked $(quote binding.name) none none
+        (some (ClauseTree.SourceAtomicValue.meaning ($effect : CnLaw.NKind))))
+  return marked
 
 /-- Resolve a default conjunction on the existing constituent before
 both declaration scheduling and tree lowering. A predicate that already
@@ -1606,7 +1616,7 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
     (inputs : Array Name := #[]) (scopeKey : Option Name := none) (governedGroup := false)
     (subject : Option (TSyntax `ident) := none) (requirements : NameMap (Ident × Option (TSyntax `term)) := {})
     (inRule : Bool := false) (ns : Name := .anonymous) (inheritedModifier := false)
-    (linkedConditional : Bool := false) (retainedFields : Std.HashMap Nat (List Name) := {}) :
+    (linkedConditional : Bool := false) (retainedFields : Std.HashMap Nat (List RetainedPhraseField) := {}) :
     MacroM (TSyntax `labelledTree × Array (List ConditionSlot)) := do
   let plain := fun (tree : MacroM (TSyntax `labelledTree)) => do
     return (← tree, (#[] : Array (List ConditionSlot)))
@@ -2028,7 +2038,7 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
 
 def lowerIndentedLine (line : TSyntax `articleIndentedLine)
     (mapping : Name := .anonymous) (path : Name := `inheritedRelation) (subject : Option (TSyntax `ident) := none)
-    (retainedFields : Std.HashMap Nat (List Name) := {})
+    (retainedFields : Std.HashMap Nat (List RetainedPhraseField) := {})
     (inputs : Array Name := #[]) (scopeKey : Option Name := none) :
     MacroM (TSyntax `labelledTree) := do
   let normalized ← normalizeConditionScopes (normalizeArticleReviewOrder line.raw)

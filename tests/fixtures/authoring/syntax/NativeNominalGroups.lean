@@ -657,7 +657,7 @@ open exercise in
 private def observe (actor : ObjectId) : InstrumentalPathwaysCase :=
   ⟨⟨actor,.established,fun _ _ _ => .established,
     fun frame _ => if frame.predicate == some review then .established else .negated,
-    fun _ _ => .established⟩,fun _ target => if target.head == records then .established else .undetermined⟩
+    fun _ _ _ => .established,fun _ => .dependency .obj⟩,fun _ target => if target.head == records then .established else .undetermined⟩
 
 open exercise in
 #guard fixture.retainedEditions.all fun edition =>
@@ -742,7 +742,7 @@ open governance in
 private def observations (source : NativeSentenceSource) (choice : Option Lean.Name) (evidence : FactStatus) :=
   (source.predicateObservations ⟨.observed (fun _ => .established),.established,
     fun _ argument _ => if argument.role == .obl then evidence else .undetermined,
-    fun _ _ => .established,fun _ _ => .established⟩ choice).toOption.map fun rows =>
+    fun _ _ => .established,fun _ _ _ => .established,fun _ => .dependency .obj⟩ choice).toOption.map fun rows =>
       rows.map (·.applicability)
 #guard (fixture.nativeSourcesAt .enactedinitial).any fun source =>
   observations source none .negated == some [.established,.negated,.negated] &&
@@ -805,3 +805,108 @@ formalized_article contrastFixture retained_from .enactedinitial where
   [some [none],some [some .right],some [some .prohibition]]
 
 end CoordinatedContextReading
+
+namespace NativeTargetSpecificObservation
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
+edition_family for registered "native-target-specific-observation" titled "Actual target and qualification" where
+  enacted ("initial",20260101)
+  amended ("later",20270101)
+formalized_article fixture retained_from .enactedinitial where
+  | S actions source 1 "1"
+    | NOUN "authority" .nsubj => model authority : ObjectId := ⟨"fixture.target.authority"⟩ => { explanation := "Actual actor." }
+    | VERB
+      | VERB
+        | VERB "improve" => model improve : ObjectId := ⟨"fixture.target.improve"⟩ => { explanation := "First action." }
+        | NOUN .obj
+          | ADJ .adjunction .amod
+            | ADJ "public" => model qualifier : ObjectId := ⟨"fixture.target.public"⟩ => { explanation := "Common target qualification." }
+            , { description := "Shared by both actual objects.", adjunctDistribution := .distributive }
+          | NOUN
+            | NOUN "records" => model records : ObjectId := ⟨"fixture.target.records"⟩ => { explanation := "First target." }
+            | CCONJ "and"
+            | NOUN "notices" .conj => model notices : ObjectId := ⟨"fixture.target.notices"⟩ => { explanation := "Second target." }
+      | CCONJ "and"
+      | VERB .conj
+        | ADP .adjunction .obl
+          | ADP "for" => model goalRole : ArgumentStructure.ThetaRole := .goal => { explanation := "Actual beneficiary, not direct object." }
+          | NOUN "residents" .obl => model residents : ObjectId := ⟨"fixture.target.residents"⟩ => { explanation := "Actual benefactive target." }
+        | VERB "serve" => model serve : ObjectId := ⟨"fixture.target.serve"⟩ => { explanation := "Second action." }
+    | PUNCT "."
+
+private def cases (actor : ObjectId) (first second : FactStatus) : NativePredicateObservationCase := {
+  party := actor
+  scope := .established
+  selector := fun frame => if frame.predicate == some actions.serve then .thematic .goal else .dependency .obj
+  context := fun _ _ _ => .negated
+  performed := fun _ _ => .established
+  qualification := fun frame target edge =>
+    if frame.predicate == some actions.improve && edge.modifier.value == actions.qualifier then
+      if target.head == actions.records then first
+      else if target.head == actions.notices then second else .undetermined
+    else .undetermined }
+
+#guard [Edition.enactedinitial,Edition.amendedlater].all fun edition =>
+  (fixture.nativeSourcesAt edition).any fun source =>
+    [FactStatus.established,.negated,.undetermined].all fun first =>
+      [FactStatus.established,.negated,.undetermined].all fun second =>
+        (source.predicateObservations (cases actions.authority first second)).toOption.any fun rows =>
+          rows.map (fun report => (report.frame.predicate,report.applicability,
+            report.targets.map fun target => (target.target.head,target.observation,
+              target.qualifications.map (·.status)))) ==
+          [(some actions.improve,.established,
+             [(actions.records,.established,[first]),(actions.notices,.established,[second])]),
+           (some actions.serve,.established,[(actions.residents,.established,[])])] &&
+          (source.predicateObservations (cases ⟨"fixture.target.wrong"⟩ first second)).toOption == some []
+
+#guard (fixture.nativeSourcesAt .amendedlater).any fun source =>
+  let changed : ClauseTree ReviewTypeBinding := source.tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``actions.residents then node.withDependency .nmod else node
+  source.tree.components.map (·.text) == changed.components.map (·.text) &&
+    (({source with originCertificate := none, tree := changed}).predicateObservations
+      (cases actions.authority .established .established)).toOption.isNone
+end NativeTargetSpecificObservation
+
+
+namespace NativeOuterQuantifierScope
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
+edition_family for registered "native-outer-quantifier-scope" titled "Outer nominal quantifier scope" where
+  enacted ("initial",20260101)
+  amended ("later",20270101)
+formalized_article fixture retained_from .enactedinitial where
+  | S duty source 1 "1"
+    | NOUN .nsubj
+      | DET "all" .det => model universal : ScopeQuantifier := .universal => { explanation := "Quantifier over both actual classes." }
+      | NOUN .any model governance := duty.modality
+        | NOUN condition officers
+          | NOUN "officers" => model officers : ObjectId := ⟨"fixture.scope.officers"⟩ => { explanation := "First subject class." }
+        | CCONJ "or"
+        | NOUN .conj condition agents
+          | NOUN "agents" => model agents : ObjectId := ⟨"fixture.scope.agents"⟩ => { explanation := "Second subject class." }
+    | AUX "must" .aux => model modality : NKind := .duty => { explanation := "Shared duty." }
+    | VERB "review" => model review : ObjectId := ⟨"fixture.scope.review"⟩ => { explanation := "Actual action." }
+    | NOUN "records" .obj => model records : ObjectId := ⟨"fixture.scope.records"⟩ => { explanation := "Independent object." }
+
+#guard fixture.retainedEditions.all fun edition =>
+  (fixture.nativeSourcesAt edition).any fun selected =>
+    (selected.predicateFrames?).any fun frames => frames.any fun frame =>
+      (frame.argumentAt? .nsubj).any fun argument =>
+        argument.nominalFrames.map (·.head) == [duty.officers, duty.agents] &&
+        argument.nominalFrames.all (fun member =>
+          (member.meaningBindingAt? member.headBinding.source .det SourceAtomicMeaning.quantifier?).any fun marker =>
+            marker.value == .universal &&
+              marker.declaration == ``duty.universal &&
+              marker.source != member.headBinding.source) &&
+        (frame.argumentAt? .obj).any (fun target =>
+          target.nominalFrames.all fun member => (member.quantifierAt? member.headBinding.source).isNone)
+
+#guard (fixture.nativeSourcesAt .amendedlater).any fun selected =>
+  let changed : ClauseTree ReviewTypeBinding := selected.tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``duty.universal then node.withDependency .advmod else node
+  selected.tree.components.map (·.text) == changed.components.map (·.text) &&
+    (!((({selected with originCertificate := none, tree := changed}).predicateFrames?).any fun (frames : List SourcePredicateFrame) =>
+      frames.any fun (frame : SourcePredicateFrame) =>
+        (frame.argumentAt? .nsubj).any fun (argument : SourceArgumentBinding) =>
+          argument.nominalFrames.any fun member => (member.quantifierAt? member.headBinding.source).isSome))
+end NativeOuterQuantifierScope

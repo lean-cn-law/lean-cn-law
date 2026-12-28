@@ -126,3 +126,67 @@ private def probe (actor : ObjectId) (first second : FactStatus) : PredicateMemb
     ({ q with originCertificate := none, tree := changed }.evaluate
       (probe common.authority .established .established)).toOption.isNone
 end NativeTransparentPredicateScope
+
+
+namespace RetainedTypedRuleEffectScope
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
+edition_family for registered "retained-typed-rule-effect-scope" titled "Retained typed rule scope" where
+  enacted ("initial",20260101)
+  amended ("later",20270101)
+formalized_article fixture retained_from .enactedinitial where
+  | S closed source 1 "1"
+    | NOUN .nsubj condition actor
+      | NOUN "officers" => model actor : ObjectId := ⟨"fixture.effect.officers"⟩ => { explanation := "Actual condition holder." }
+    | VERB as actions model governance := NKind.duty
+      | VERB
+        | VERB "review" => model review : ObjectId := ⟨"fixture.effect.review"⟩ => { explanation := "First duty." }
+        | NOUN "records" .obj => model records : ObjectId := ⟨"fixture.effect.records"⟩ => { explanation := "First target." }
+      | PUNCT ","
+      | VERB .conj
+        | VERB "publish" => model publish : ObjectId := ⟨"fixture.effect.publish"⟩ => { explanation := "Second duty." }
+        | NOUN "notices" .obj => model notices : ObjectId := ⟨"fixture.effect.notices"⟩ => { explanation := "Second target." }
+      | PUNCT ","
+      | VERB .conj
+        | VERB "avoid" => model purpose : NKind := .purpose => { explanation := "Local purpose, not an inferred duty." }
+        | NOUN "delay" .obj => model delay : ObjectId := ⟨"fixture.effect.delay"⟩ => { explanation := "Purpose target." }
+  | S dependent source 1 "2"
+    | NOUN .nsubj condition actor
+      | NOUN "officers" => model actor := closed.actor => { explanation := "Same condition holder." }
+    | VERB as actions model governance : NKind := (if choice == closed.records then .duty else .right)
+      | VERB
+        | VERB "review" => model review := closed.review => { explanation := "Actual action." }
+        | NOUN "records" .obj => model choice := closed.records => { explanation := "Actual local dependent value." }
+      | PUNCT ","
+      | VERB .conj
+        | VERB "publish" => model publish := closed.publish => { explanation := "Other actual action." }
+        | NOUN "notices" .obj => model notices := closed.notices => { explanation := "Other target." }
+
+private def kind (frame : SourcePredicateFrame) : Option NKind :=
+  frame.modality?.orElse (fun _ => match frame.scopedModalities with
+    | [binding] => some binding.value
+    | _ => none)
+
+#guard fixture.retainedEditions.all fun edition =>
+  let selected := fixture.nativeSourcesAt edition
+  (selected[0]?).any (fun source =>
+    source.predicateFrames?.any fun frames =>
+      frames.map kind == [some .duty,some .duty,some .purpose] &&
+      (source.tree.fieldOccurrence? ``closed.governance).any fun (path, _) =>
+        (frames.take 2).all fun frame =>
+          frame.scopedModalities.any (fun binding =>
+            binding.source == path && binding.declaration == ``closed.governance && binding.value == .duty)) &&
+  (selected[1]?).any (fun source =>
+    source.predicateFrames?.any fun frames =>
+      !frames.isEmpty && frames.all (fun frame => frame.scopedModalities.isEmpty))
+
+-- Changing only the actual role of the governing phrase is not permission
+-- to promote its scoped modality into unrelated predicates.
+#guard (fixture.nativeSourcesAt .amendedlater).any fun source =>
+  (source.tree.fieldOccurrence? ``closed.governance).any fun (owner, _) =>
+    let changed : ClauseTree ReviewTypeBinding := source.tree.fold fun label children =>
+      let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+      if label.cat.fields.contains ``closed.governance then node.withDependency .advmod else node
+    source.tree.components.map (·.text) == changed.components.map (·.text) &&
+      !((({source with originCertificate := none, tree := changed}).predicateFrames?).any fun (frames : List SourcePredicateFrame) =>
+        frames.any fun frame => frame.scopedModalities.any (fun binding => binding.source == owner))
+end RetainedTypedRuleEffectScope

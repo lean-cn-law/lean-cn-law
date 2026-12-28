@@ -162,26 +162,30 @@ inductive NormativeMemberSelector where
   | thematic (role : ArgumentStructure.ThetaRole)
   deriving BEq
 
-def SourcePredicateFrame.membersFor? (frame : SourcePredicateFrame) (selector : NormativeMemberSelector) :
-    Option (List (SourceBinding (Option ObjectId))) := do
+/-- Resolve the selected actual argument once. Case reports and nominal
+qualifications share this geometry, including typed oblique roles. -/
+def SourcePredicateFrame.argumentFor? (frame : SourcePredicateFrame)
+    (selector : NormativeMemberSelector) : Option SourceArgumentBinding := do
   match selector with
-  | .dependency role => do
-    let argument ← frame.argumentAt? role
-    if [.csubj, .ccomp, .xcomp].contains role then
-      -- A complete clausal argument (or a single-token open complement)
-      -- is one occurrence. A descendant's lexical identity may not fill
-      -- an unresolved whole argument, even if its spelling or value agrees.
-      let [binding] := argument.bindings | none
-      guard (binding.source == argument.source && binding.dependency == some role &&
-        binding.value.isSome)
-      match argument.value with
-      | .clause _ => some [binding]
-      | .dependent _ => if role == .xcomp then some [binding] else none
-      | .nominal _ => none
-    else frame.memberBindingsAt? role
+  | .dependency role => frame.argumentAt? role
   | .thematic role =>
     let [argument] := frame.arguments.filter (fun argument => argument.adposition.any (fun (_, head) =>
       head.any (fun binding => binding.meaning == some (.participantRole role)))) | none
+    return argument
+
+def SourcePredicateFrame.membersFor? (frame : SourcePredicateFrame) (selector : NormativeMemberSelector) :
+    Option (List (SourceBinding (Option ObjectId))) := do
+  let argument ← frame.argumentFor? selector
+  let role := argument.role
+  if [.csubj, .ccomp, .xcomp].contains role then
+    let [binding] := argument.bindings | none
+    guard (binding.source == argument.source && binding.dependency == some role &&
+      binding.value.isSome)
+    match argument.value with
+    | .clause _ => some [binding]
+    | .dependent _ => if role == .xcomp then some [binding] else none
+    | .nominal _ => none
+  else
     let .nominal members := argument.value | none
     return members
 

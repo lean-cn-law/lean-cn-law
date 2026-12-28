@@ -7,29 +7,6 @@ namespace CnLaw.Syntax
 open CnLaw.Organization
 open Objects (ObjectId)
 
-/-- Check the selected occurrence. All observations use the same actor and
-event, but class membership is an independent observation of the actor. -/
-def Observation.fulfillmentAt
-    [Observation (ObjectId × Subject) SubjectReader]
-    [Observation (ObjectId × ObjectId × Trigger) TriggerReader]
-    [Observation.ProvisionReference Basis]
-    [Observation (ObjectId × ObjectId × Performance) PerformanceReader]
-    [Observation (ObjectId × ObjectId × Manner) MannerReader]
-    (query : SourceQuery Component (RulePair.Rule (FactStatus × (ObjectId → FactStatus)) Effect FactStatus))
-    (subject : Subject) (trigger : Trigger) (basis : Basis) (performance : Performance) (manner : Manner)
-    (scope : FactStatus) (actor event : ObjectId) (classify : SubjectReader)
-    (occurred : TriggerReader) (authorized : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-    (performed : PerformanceReader)
-    (qualified : MannerReader) : Except ConditionError (FactStatus × FactStatus × FactStatus) := do
-  let duty ← query.subjectTriggerStatus scope
-    (fun _ => Observation.read (actor, subject) classify)
-    (fun _ => Observation.inOccurrence (actor, event) trigger occurred)
-  let basisEvidence := match Observation.ProvisionReference.operands basis with
-    | some (law, provision) => authorized actor event law provision
-    | none => .undetermined
-  let act := Observation.inOccurrence (actor, event) performance performed
-  return Observation.fulfillment duty basisEvidence (act.and (Observation.inOccurrence (actor, event) manner qualified))
-
 /-- A selected actor can only match a real source subject. A source-observed
 predication may instead report participation evidence on the actual frame,
 including the absence of an overt actor; it does not confer legal authority. -/
@@ -49,7 +26,10 @@ structure NativePredicateObservationCase where
   scope : FactStatus
   context : SourcePredicateFrame → SourceArgumentBinding → List SourceNominalPredicateGroup → FactStatus
   performed : SourcePredicateFrame → SourceNominalFrame → FactStatus
-  qualification : SourcePredicateFrame → SourceNominalQualification → FactStatus
+  qualification : SourcePredicateFrame → SourceNominalFrame → SourceNominalQualification → FactStatus
+  /-- A case may select an actual typed oblique instead of a direct object.
+  The selected argument is not also counted as an independent context. -/
+  selector : SourcePredicateFrame → NormativeMemberSelector := fun _ => .dependency .obj
 
 structure SourcePredicateTargetReport where
   target : SourceNominalFrame
@@ -108,16 +88,16 @@ private def NativePredicateObservationCase.assess (facts : NativePredicateObserv
         if matched.length == 1 then pure (some FactStatus.established) else throw .invalidScope
     | .observed observe => pure (some (observe frame))
   let some actorStatus := actorStatus | return none
-  let some members := frame.argumentAt? .obj | throw .invalidScope
+  let some members := frame.argumentFor? (facts.selector frame) | throw .invalidScope
   let targets := members.nominalFrames
   unless !targets.isEmpty && targets.map (·.headBinding.optionalObject) == members.bindings do
     throw .invalidScope
-  let applicability := actorStatus.and (← facts.contextStatus tree frame)
+  let applicability := actorStatus.and (← facts.contextStatus tree frame [members.source])
   let targets := targets.map fun target =>
     ({ target
        observation := applicability.and (facts.performed frame target)
        qualifications := target.qualifications.map (fun edge =>
-         ⟨edge.modifier.optionalObject, applicability.and (facts.qualification frame edge)⟩) }
+         ⟨edge.modifier.optionalObject, applicability.and (facts.qualification frame target edge)⟩) }
        : SourcePredicateTargetReport)
   return some ⟨frame,applicability,targets⟩
 
@@ -180,24 +160,43 @@ def SourceQuery.instrumentalPathways (source : NativeSentenceSource)
 
 /-- Evidence about a specific performance governed by a general
 normative position with an actual interpreted legal source requirement.
+The condition provider may use ordinary qualified subjects or actual
+source-resolved condition roles (including a separate occurrence trigger).
 The caller supplies case facts, not the source instrument or action. -/
-structure NormativePerformanceCase where
+structure NormativePerformanceCase (Facts : Type) where
   scope : FactStatus
-  subject : QualifiedNominalEvidence
-  authority : ObjectId → FactStatus
-  applicable : SourcePredicateFrame → FactStatus
+  subject : Facts
+  procedure : SourcePredicateFrame → SourceBinding ObjectId → FactStatus
   performed : SourcePredicateFrame → FactStatus
 
-instance [ConditionEvidence.{u} QualifiedNominalEvidence Input] : SourceQueryEvaluation.{u}
-    (RulePair.Rule (FactStatus × Input) SourceNormativeFrame FactStatus) NormativePerformanceCase
-    (Except ConditionError (FactStatus × List (CnLaw.NKind × List (FactStatus × FactStatus × FactStatus)))) where
+/-- Legal duty, applicability of the separate procedure, and actual
+performance are independent facts. The combined result never establishes
+the duty from a positive performance or presumes a procedure is applicable. -/
+structure NormativePerformanceReport where
+  frame : SourcePredicateFrame
+  duty : FactStatus
+  procedure : FactStatus
+  performance : FactStatus
+  fulfilled : FactStatus
+  deriving BEq
+
+instance [ConditionEvidence.{u} Facts Input] : SourceQueryEvaluation.{u}
+    (RulePair.Rule (FactStatus × Input) SourceNormativeFrame FactStatus) (NormativePerformanceCase Facts)
+    (Except ConditionError (FactStatus × List (CnLaw.NKind × List NormativePerformanceReport))) where
   evaluate query facts := do
     let (status, frame) ← query.validatedNormativeFrame facts.scope facts.subject
-    let reports ← frame.positions.mapM fun position => do
-      let contents ← position.contents.mapM fun content => do
+    let reports : List (CnLaw.NKind × List NormativePerformanceReport) ← frame.positions.mapM fun position => do
+      let contents : List NormativePerformanceReport ← position.contents.mapM fun content => do
         let some basis := content.legalBasisBinding? | throw .invalidScope
-        return Observation.assessPerformance status
-          [facts.authority basis.value, facts.applicable content] (facts.performed content)
+        let procedure := facts.procedure content basis
+        let performance := facts.performed content
+        let assessed := Observation.fulfillment status procedure performance
+        return {
+          frame := content
+          duty := assessed.1
+          procedure := assessed.2.1
+          performance := performance
+          fulfilled := assessed.2.2 }
       return (position.modality.value, contents)
     return (status, reports)
 

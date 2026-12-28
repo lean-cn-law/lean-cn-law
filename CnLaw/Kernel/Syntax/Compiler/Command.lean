@@ -19,7 +19,7 @@ private structure RetainedExpansionState where
   inheritedChecks : Array (TSyntax `term)
   collectedSources : Array CollectedSource
 
-@[noinline] private def expandRetainedSentence (ns : Name) (functions effects : NameSet)
+@[noinline] private def expandRetainedSentence (ns : Name) (functions effects : NameSet) (closedEffects : Std.HashMap (Nat × Name) (TSyntax `term))
     (projections : Name → Bool × Bool) (authoredItem : TSyntax `articleSentenceSpec)
     (sourceAddress : Option (TSyntax `term)) (mapping : Ident) (history : TSyntax `term)
     (editionScope : Option (TSyntax `articleEditionScope)) (children : Array (TSyntax `articleIndentedLine))
@@ -69,9 +69,11 @@ private structure RetainedExpansionState where
       subjectGroup := some group
       prepared ← (children.set! 0 subject).mapM fun child => do
         pure ⟨← relationAnchors group.members child.raw⟩
-  let retainedFields := selected.foldl (fun (fields : Std.HashMap Nat (List Name)) phrase =>
+  let retainedFields := selected.foldl (fun (fields : Std.HashMap Nat (List RetainedPhraseField)) phrase =>
     match phrase.sourcePosition with
-    | some pos => fields.insert pos ((fields[pos]?.getD []) ++ [ns ++ mapping.getId ++ phrase.name.getId])
+    | some pos =>
+      let effect := closedEffects[(pos, mapping.getId ++ phrase.name.getId)]?
+      fields.insert pos ((fields[pos]?.getD []) ++ [⟨ns ++ mapping.getId ++ phrase.name.getId, effect⟩])
     | none => fields) {}
   let domain := mkIdentFrom mapping (mapping.getId.str "editionOrdinalDomain")
   clauseCommands := clauseCommands.push (← `(
@@ -217,7 +219,7 @@ private structure RetainedExpansionState where
       (fun edition => (($retainedSyntax edition).join).map ClauseTree.layout) $view))
   return ⟨commands, clauseCommands, competitionCommands, reviewFamily, views, nativeViews, inheritedChecks, collectedSources⟩
 
-private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModels : NameSet) (ruleKeys conditionEffects : NameSet) (domains : NameMap QueryDomain) (stx : Syntax) : MacroM Syntax :=
+private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModels : NameSet) (ruleKeys conditionEffects : NameSet) (closedConditionEffects : NameMap (Std.HashMap (Nat × Name) (TSyntax `term))) (domains : NameMap QueryDomain) (stx : Syntax) : MacroM Syntax :=
   match stx with
   | `(formalized_article $name:ident
       $[retained_from $first:term $[through $last:term]? $[in $retainedFamily:ident with_windows $windows:term]?]?
@@ -395,7 +397,9 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
           | `(({ conclusion := $_:str, scopeNote := $_:str, value := $_:term })) => true
           | _ => inferred
         if sourceAddress.isSome || inlineModel || children.any (fun node => containsVersionedNode node.raw) then
-          let updated ← expandRetainedSentence ns functions (conditionEffects.foldl (fun acc key => if key.getPrefix == mapping.getId then acc.insert (Name.mkSimple key.getString!) else acc) ({} : NameSet)) projections authoredItem sourceAddress
+          let updated ← expandRetainedSentence ns functions (conditionEffects.foldl (fun acc key => if key.getPrefix == mapping.getId then acc.insert (Name.mkSimple key.getString!) else acc) ({} : NameSet))
+            ((closedConditionEffects.get? mapping.getId).getD {})
+            projections authoredItem sourceAddress
             mapping history editionScope children inferred inlineModel articleWindows declared articlePrepared temporalQueries
             ⟨commands, clauseCommands, competitionCommands, reviewFamily, views, nativeViews, inheritedChecks, collectedSources⟩
           commands := updated.commands
@@ -435,9 +439,17 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
             let wanted := fun id => otherCitations.any (·.contains (mapping.getId ++ id))
             children.mapM (anchorSelectedLine (some wanted) (← `(PhraseKind.sentence)))
           else pure children
+          -- Register the same exact, type-checked closed phrase payloads
+          -- on fixed-source trees. Retained edition syntax is not required
+          -- merely because an article has a retention interval.
+          let closedEffects := (closedConditionEffects.get? mapping.getId).getD {}
+          let sourceFields := closedEffects.toList.foldl
+            (fun (fields : Std.HashMap Nat (List RetainedPhraseField)) ((pos, key), effect) =>
+              fields.insert pos ((fields[pos]?.getD []) ++ [⟨ns ++ key, some effect⟩])) {}
           let native ← children.mapIdxM (fun index child => do
             return (← lowerLineWithEvidence child mapping.getId (path := .num `inheritedRelation index) (subject := subject)
-              (requirements := requirements) (inRule := !requirements.isEmpty) (ns := ns)).1)
+              (requirements := requirements) (inRule := !requirements.isEmpty) (ns := ns)
+              (retainedFields := sourceFields)).1)
           let (number, path, declared) ← if inheritedFixed then do
             let some (articleAt, _) := rootReader
               | Macro.throwErrorAt paragraph "a relative sentence source needs an article source"
@@ -783,20 +795,26 @@ open Lean.Elab Lean.Elab.Term Lean.Meta Command in
       items := items.push (Syntax.node item.getHeadInfo item.getKind (item.getArgs.extract 0 7 |>.push children))
     let stx := stx.setArg (stx.getArgs.size - 1) (mkNullNode items)
     let stx ← liftMacroM (normalizeConditionScopes stx)
-    let (rules, functions, domains, effects) ← liftTermElabM do
+    let (rules, functions, domains, effects, closedEffects) ← liftTermElabM do
       let mut functions : NameSet := {}
       let mut result : NameSet := {}
       let mut domains : NameMap QueryDomain := {}
       let mut known := {}
       let mut effects : NameSet := {}
+      let mut closedEffects : NameMap (Std.HashMap (Nat × Name) (TSyntax `term)) := {}
       for item in stx.getArgs.back!.getArgs do
         let (keys, fns, types, updated) ← ruleBindings item known
         known := updated
-        for key in (← retainedConditionEffects item known).toList do effects := effects.insert key
+        let (effectKeys, closedKeys) ← retainedConditionEffects item known
+        for key in effectKeys.toList do effects := effects.insert key
+        unless closedKeys.isEmpty do
+          let owner := item[2].getId
+          let previous := (closedEffects.get? owner).getD {}
+          closedEffects := closedEffects.insert owner (closedKeys.toList.foldl (fun m (k,v) => m.insert k v) previous)
         for key in fns.toList do functions := functions.insert key
         for key in keys.toList do result := result.insert key
         for (key, d) in types.toList do domains := domains.insert key d
-      pure (result, functions, domains, effects)
-    liftMacroM (expandFormalizedArticle (← getCurrNamespace) functions rootModels rules effects domains stx)
+      pure (result, functions, domains, effects, closedEffects)
+    liftMacroM (expandFormalizedArticle (← getCurrNamespace) functions rootModels rules effects closedEffects domains stx)
 
 end CnLaw.Syntax

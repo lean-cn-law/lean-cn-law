@@ -257,6 +257,7 @@ partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articleIndente
   -- from the expanded children, including when nested inside another group.
   let selectedMembers := fun _ : Unit => nested.flatMap fun child => selectedWords child.raw
   let numbered := children.size > 1 && children.all numberedChild
+  let ownStart := bindings.size
   let mut keep := #[]
   for spec in exports do
     match spec with
@@ -342,8 +343,9 @@ partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articleIndente
         | `(articlePhraseExport| as $id:ident $[: $_:term]?) => some id.getId
         | `(articlePhraseExport| model $id:ident $[: $_:term]? := $_:term) => some id.getId
         | _ => none
-      bindings := bindings.map fun binding =>
-        if own.contains binding.name.getId then { binding with sourcePosition := some pos.byteIdx }
+      bindings := bindings.mapIdx fun i binding =>
+        if ownStart ≤ i && own.contains binding.name.getId then
+          { binding with sourcePosition := some pos.byteIdx }
         else binding
   let result ← `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $keep:articlePhraseExport* $[($name:ident := $relation:term)]? $nested:articleIndentedLine* $[, $review:term]?)
   return (result, bindings)
@@ -728,7 +730,7 @@ def articleParagraphAt (path : TSyntax `articleSourceParagraph) (article : Optio
 -- Lower only the changed native spine. Unaffected children still
 -- use the ordinary authoring pipeline. The independent quotation is bound later.
 private partial def lowerNormalizedRetainedLine (inlineModel : Bool) (defaults domain : TSyntax `term)
-    (line : TSyntax `articleIndentedLine) (retainedFields : Std.HashMap Nat (List Name) := {})
+    (line : TSyntax `articleIndentedLine) (retainedFields : Std.HashMap Nat (List RetainedPhraseField) := {})
     (prepared : Option Ident := none) (inputs : Array Name := #[])
     (scopeKey : Option Name := none) : MacroM (TSyntax `term) := do
   if !containsVersionedNode line.raw then
@@ -874,7 +876,7 @@ private partial def lowerNormalizedRetainedLine (inlineModel : Bool) (defaults d
 /-- Normalize the authored retained tree once, using the same scope pass as
 fixed source. Only the necessary changing spine is then assembled. -/
 def lowerRetainedLine (inlineModel : Bool) (defaults domain : TSyntax `term)
-    (line : TSyntax `articleIndentedLine) (retainedFields : Std.HashMap Nat (List Name) := {})
+    (line : TSyntax `articleIndentedLine) (retainedFields : Std.HashMap Nat (List RetainedPhraseField) := {})
     (prepared : Option Ident := none) : MacroM (TSyntax `term) := do
   let normalized ← normalizeConditionScopes (normalizeArticleReviewOrder line.raw)
   lowerNormalizedRetainedLine inlineModel defaults domain ⟨normalized⟩ retainedFields prepared

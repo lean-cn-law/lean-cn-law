@@ -99,10 +99,13 @@ private def taxCase56 (person tax period provision : ObjectId) (scope : FactStat
     Except ConditionError (FactStatus × List (NKind × List (FactStatus × FactStatus × FactStatus))) :=
   let subject : QualifiedNominalEvidence := ⟨person, fun _ _ => .undetermined,
     fun p group org => identity p period org group⟩
-  taxRule.query.evaluate (NormativePerformanceCase.mk scope subject
-    (fun law => authority law provision tax period)
-    (fun frame => (frame.predicate.map (fun act => applicable person act tax period provision)).getD .undetermined)
-    (fun frame => (frame.predicate.map (fun act => paid person act tax period provision)).getD .undetermined))
+  (taxRule.query.evaluate (NormativePerformanceCase.mk scope subject
+    (fun frame basis => (authority basis.value provision tax period).and
+      ((frame.predicate.map (fun act => applicable person act tax period provision)).getD .undetermined))
+    (fun frame => (frame.predicate.map (fun act => paid person act tax period provision)).getD .undetermined))).map
+    (fun (status, positions) => (status, positions.map fun (kind, reports) =>
+      (kind, reports.map fun report =>
+        (report.duty.and report.procedure,report.performance,report.fulfilled))))
 
 #guard taxRule.effect.positions.any (fun position => position.contents.any (fun frame =>
   frame.predicate == some payTax && (frame.legalBasisBinding?).map (·.value) == some law))

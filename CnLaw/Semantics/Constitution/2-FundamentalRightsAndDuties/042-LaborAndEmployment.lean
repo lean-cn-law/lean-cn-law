@@ -706,9 +706,11 @@ private def employment42 (e : Edition) : Bool :=
     let q := promoteAndReward.awards.query
     let classify := fun kind : ObjectId =>
       fact42 (e == event42 && p == worker42 && kind == promoteAndReward.modelWorker)
-    let due ← (q.tree.queryRule q.model q.field .established (state,classify)
-      (evidence := ConditionEvidence.withSubject (inferInstance : ConditionEvidence (ObjectId → FactStatus)))
-      (agreement := none)).toOption
+    let facts : SubjectRuleCase (ObjectId → FactStatus) := {
+      scope := .established
+      subject := state
+      localFacts := classify }
+    let due ← (q.evaluate facts).toOption
     let frame ← q.tree.predicateFrameFor? ``promoteAndReward.awards
     let actual ← frame.subjectBinding?.bind (·.value)
     guard (frame.membersAt? .obj == some [promoteAndReward.modelWorker,promoteAndReward.advancedWorker])

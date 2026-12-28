@@ -142,6 +142,7 @@ formalized_article article88
 end CnLaw.Semantics.Constitution.StateCouncilMeetings
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.Quantifiers
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«088-StateCouncilMeetings»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«068-StandingCommitteeLeadership»
 import CnLawNational.N.Constitution.S001.Part002
@@ -168,8 +169,22 @@ private def council : ObjectId := ⟨"cn-state-council"⟩
 #guard !assistance.appliesTo ⟨⟨"cn.office.vicePremier"⟩⟩ ⟨⟨"cn.office.stateCouncillor"⟩⟩ &&
   !assistance.appliesTo ⟨⟨"cn.office.secretaryGeneral"⟩⟩ ⟨⟨"cn.office.premier"⟩⟩
 #guard standingMeeting.members == [⟨⟨"cn.office.premier"⟩⟩, ⟨⟨"cn.office.vicePremier"⟩⟩, ⟨⟨"cn.office.stateCouncillor"⟩⟩, ⟨⟨"cn.office.secretaryGeneral"⟩⟩]
-#guard standingMeeting.memberOf council ⟨⟨"cn.office.secretaryGeneral"⟩⟩ &&
-  (composition.seatScope ⟨⟨"cn.office.secretaryGeneral"⟩⟩).isSome && limit.exceedsLimit ⟨⟨"cn.office.secretaryGeneral"⟩⟩ 3 == none
+#guard
+  let secretary : ObjectId := ⟨"cn.office.secretaryGeneral"⟩
+  let basis : CnLaw.Semantics.ComparisonConditions.Basis := ⟨secretary.key,"consecutive-terms"⟩
+  let facts : NumericMemberBoundCase := {
+    participant := .object secretary
+    caseKey := "test.term"
+    sample := ⟨3,.count,basis,"test.term"⟩
+    observeParticipant := fun member => if member.attachments.isEmpty then .established else .undetermined
+    observeBasis := fun _ contexts => match contexts with
+      | [frame] =>
+        if frame.predicate == some limit.holding &&
+            (frame.singleBindingAt? .advmod).any (·.value == some limit.consecutive) then some basis else none
+      | _ => none }
+  standingMeeting.memberOf council ⟨secretary⟩ &&
+    (composition.seatScope ⟨secretary⟩).isSome &&
+      (limit.limitFrame.query.evaluate facts).toOption.any Option.isNone
 private def npcSecretaryAssistance :=
   CnLaw.Semantics.Constitution.StandingCommitteeLeadership.assistance.obligation
 #guard npcSecretaryAssistance.2.1 == standing.committee

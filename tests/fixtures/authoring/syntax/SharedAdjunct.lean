@@ -1691,11 +1691,21 @@ formalized_article legalBasisFixture retained_from .enacted2020 where
 #guard basisDuty.obligation.effect.positions.any (fun position => position.contents.any (fun frame =>
   frame.predicate == some basisDuty.act && (frame.legalBasisBinding?).map (·.value) == some basisDuty.law))
 #guard [FactStatus.established, .negated, .undetermined].all fun authority =>
-  (basisDuty.obligation.query.evaluate (NormativePerformanceCase.mk .established
+  let subject : QualifiedNominalEvidence :=
     ⟨basisDuty.person, fun _ _ => .established, fun _ _ _ => .undetermined⟩
-    (fun key => if key == basisDuty.law then authority else .undetermined)
-    (fun frame => if frame.predicate == some basisDuty.act then .established else .undetermined)
-    (fun _ => .established))).toOption == some (.established, [(.duty, [(authority, .established, authority)])])
+  let facts : NormativePerformanceCase QualifiedNominalEvidence :=
+    { scope := .established, subject,
+      procedure := fun frame binding =>
+        if binding.value == basisDuty.law && frame.predicate == some basisDuty.act
+        then authority else .undetermined
+      performed := fun _ => .established }
+  let result : Except ConditionError (FactStatus × List (NKind × List NormativePerformanceReport)) :=
+    basisDuty.obligation.query.evaluate facts
+  result.toOption.any fun (duty, positions) =>
+      duty == .established && positions.any (fun (kind, reports) =>
+        kind == .duty && reports.length == 1 && reports.all (fun report =>
+          report.duty == .established && report.procedure == authority &&
+          report.performance == .established && report.fulfilled == authority))
 
 -- Keep the same words, typed meaning and instrument, but change the
 -- attachment or the preposition's actual oblique role. Neither is a basis.
@@ -1987,7 +1997,10 @@ formalized_article quantifiedGroupFixture retained_from .enacted2020 where
 #guard quantifiedGroup.frame.membersAt? .nsubj == some [quantifiedGroup.first, quantifiedGroup.second] &&
   (quantifiedGroup.frame.argumentAt? .nsubj).any (fun argument =>
     argument.nominalFrames.map (·.head) == [quantifiedGroup.first, quantifiedGroup.second] &&
-    argument.nominalFrames.all (fun member => member.meanings.isEmpty)) &&
+    argument.nominalFrames.all (fun member =>
+      (member.meaningBindingAt? member.headBinding.source .det SourceAtomicMeaning.quantifier?).any fun marker =>
+        marker.value == .universal && marker.source == ⟨[0,0]⟩ &&
+          marker.declaration == ``quantifiedGroup.scope)) &&
   (quantifiedGroup.syntax.subtreeAt ⟨[0,0]⟩).any (fun (node : ClauseTree ReviewTypeBinding) =>
     (ClauseTree.nominalScopeMarker? node).any (fun binding =>
       binding.declaration == ``quantifiedGroup.scope && binding.value.isNone))

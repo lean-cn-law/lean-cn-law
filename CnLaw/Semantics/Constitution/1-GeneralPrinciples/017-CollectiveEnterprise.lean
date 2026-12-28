@@ -335,7 +335,7 @@ private def governanceForSyntax (edition : Edition) (choice : Option Lean.Name) 
           if frame.predicate == some democraticGovernance.manage then .established
           else frame.predicate.map (fun action =>
             conduct action target.head target.qualifiers) |>.getD .undetermined
-        qualification := fun _ _ => .established } choice
+        qualification := fun _ _ _ => .established } choice
     let result := report.toOption.getD []
     let status := fun action => match result.filter (·.frame.predicate == some action) with
       | [row] => FactStatus.all (row.targets.map (·.observation))

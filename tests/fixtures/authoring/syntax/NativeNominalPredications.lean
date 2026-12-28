@@ -466,3 +466,43 @@ private def inspect (actor : ObjectId) (first second : FactStatus) : PredicateMe
     ({ q with originCertificate := none, tree := changed }.evaluate
       (inspect duties.authority .established .established)).toOption.isNone
 end NativeWholeClausalArguments
+
+namespace NativeModifierParticle
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel
+edition_family for registered "native-modifier-particle" titled "Marked particle and actual lexical modifier" where
+  enacted ("initial",20260101)
+  amended ("later",20270101)
+formalized_article fixture retained_from .enactedinitial where
+  | S marked source 1 "1" model frame
+    | NOUN "authority" .nsubj => model authority : ObjectId := ⟨"fixture.marker.authority"⟩ => { explanation := "Actual actor." }
+    | VERB "requires" => model requires : ObjectId := ⟨"fixture.marker.requires"⟩ => { explanation := "Main predicate." }
+    | NOUN "filing" .obj => model filing : ObjectId := ⟨"fixture.marker.filing"⟩ => { explanation := "Actual object." }
+    | VERB .adjunction .advcl
+      | PART "to" .mark, { explanation := "Only infinitival marking.", value := .fromSyntax }
+      | VERB "act" => model act : ObjectId := ⟨"fixture.marker.act"⟩ => { explanation := "The actual lexical modifier." }
+  | S compound source 1 "2" model frame
+    | NOUN "authority" .nsubj => model authority := marked.authority => { explanation := "Actual actor." }
+    | VERB "requires" => model requires := marked.requires => { explanation := "Main predicate." }
+    | NOUN "filing" .obj => model filing := marked.filing => { explanation := "Actual object." }
+    | VERB .adjunction .advcl
+      | PART "to" .mark, { explanation := "Only infinitival marking.", value := .fromSyntax }
+      | VERB "act" => model act := marked.act => { explanation := "First real lexical operand." }
+      | CCONJ "and"
+      | VERB "report" .conj => model report : ObjectId := ⟨"fixture.marker.report"⟩ => { explanation := "Second real lexical operand, not a marker." }
+
+#guard [Edition.enactedinitial,Edition.amendedlater].all fun edition =>
+  (marked.frame.queryAt edition).any fun q =>
+    (q.value.argumentAt? .advcl).any fun argument =>
+      argument.bindings.any (fun bound =>
+        bound.value == some marked.act && bound.source == argument.source * ⟨[1]⟩)
+#guard (compound.frame.argumentAt? .advcl).any (fun argument => argument.bindings.isEmpty)
+
+#guard
+  let q := marked.frame.query
+  let wrong : ClauseTree ReviewTypeBinding := q.tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.linguistic == some (.lex .PART) then node.withDependency .obj else node
+  q.tree.components.map (·.text) == wrong.components.map (·.text) &&
+    (wrong.predicateFrameFor? ``marked.frame).any (fun frame =>
+      (frame.argumentAt? .advcl).any (fun argument => argument.bindings.isEmpty))
+end NativeModifierParticle

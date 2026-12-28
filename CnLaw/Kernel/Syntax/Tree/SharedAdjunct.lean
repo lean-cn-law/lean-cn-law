@@ -33,15 +33,21 @@ private def sameProjection (pos : UD.UPOS) (tree : Tree) : Bool :=
   | .phrase _ .projection => (coordinationCategory? tree).any (coordinationCompatible pos)
   | _ => false
 
-private def isAdjunct (tree : Tree) : Bool :=
-  match tree.value with
+private def labelIsAdjunct (label : PhraseStructure.Tree.Label Category Word) : Bool :=
+  match label with
   | .phrase _ .adjunction => true
   | _ => false
 
-private def attachedPunctuation (tree : Tree) : Bool :=
-  match tree.value with
-  | .terminal cat _ => cat.linguistic == some (.lex .PUNCT) && cat.dependency == some .punct
+private def isAdjunct (tree : Tree) : Bool := labelIsAdjunct tree.value
+
+private def labelAttachedPunctuation (linguistic : Category → Option PhraseStructure.Cat)
+    (dependency : Category → Option UD.DepRel) (label : PhraseStructure.Tree.Label Category Word) : Bool :=
+  match label with
+  | .terminal cat _ => linguistic cat == some (.lex .PUNCT) && dependency cat == some .punct
   | _ => false
+
+private def attachedPunctuation (tree : Tree) : Bool :=
+  labelAttachedPunctuation ReviewCategory.linguistic ReviewCategory.dependency tree.value
 
 -- A lexical member is an occurrence, not a projection group.
 private def lexicalMember (pos : UD.UPOS) (tree : Tree) : Bool :=
@@ -59,30 +65,45 @@ structure CoordinationLayout where
   shared : List (Nat × AdjunctDistribution)
   deriving BEq
 
-def Tree.coordinationLayout? (tree : Tree) : Option CoordinationLayout := do
-  let pos ← coordinationCategory? tree
-  let constituents := tree.children.zipIdx.filter fun (part, _) =>
-    match part.value with
-    | .terminal cat _ => cat.linguistic != some (.lex .CCONJ) && cat.linguistic != some (.lex .PUNCT)
+/-- The direct native child labels determine the same ordered member and
+shared-modifier layout for typed and review trees. The caller's eligibility
+policy alone may distinguish lexical classes (for mixed observed conditions,
+all actual condition classes are eligible). No descendant is projected. -/
+def CoordinationLayout.fromLabels? {Category : Type u} {Word : Type v}
+    (linguistic : Category → Option PhraseStructure.Cat)
+    (dependency : Category → Option UD.DepRel)
+    (distribution : Category → AdjunctDistribution)
+    (children : List (PhraseStructure.Tree.Label Category Word × Bool)) :
+    Option CoordinationLayout := do
+  let constituents := children.zipIdx.filter fun ((label, _), _) =>
+    match label with
+    | .terminal cat _ => linguistic cat != some (.lex .CCONJ) && linguistic cat != some (.lex .PUNCT)
     | _ => true
-  let modifiers := constituents.takeWhile (fun (part, _) => isAdjunct part)
+  let modifiers := constituents.takeWhile (fun (part, _) => labelIsAdjunct part.1)
   let members := constituents.drop modifiers.length
   match members with
   | (first, i) :: second :: rest =>
     if let some (_, start) := modifiers.head? then
-      guard (tree.children.zipIdx.all fun (child, index) =>
+      guard (children.zipIdx.all fun ((label, _), index) =>
         index ≤ start || index ≥ i ||
-          (match child.value with
-           | .terminal cat _ => cat.linguistic != some (.lex .PUNCT) || attachedPunctuation child
+          (match label with
+           | .terminal cat _ => linguistic cat != some (.lex .PUNCT) ||
+               labelAttachedPunctuation linguistic dependency label
            | _ => true))
-    let checkMember := fun part => !isAdjunct part && (sameProjection pos part || lexicalMember pos part)
-    guard (checkMember first && first.value.cat.dependency.isNone &&
+    let checkMember := fun (part : PhraseStructure.Tree.Label Category Word × Bool) =>
+      !labelIsAdjunct part.1 && part.2
+    guard (checkMember first && (dependency first.1.cat).isNone &&
       (second :: rest).all (fun (part, _) =>
-        checkMember part && part.value.cat.dependency == some .conj))
+        checkMember part && dependency part.1.cat == some .conj))
     return ⟨i :: (second :: rest).map Prod.snd,
-      modifiers.map (fun (part, index) =>
-        (index, (part.value.cat.review.map (·.adjunctDistribution)).getD .unresolved))⟩
+      modifiers.map (fun (part, index) => (index, distribution part.1.cat))⟩
   | _ => none
+
+def Tree.coordinationLayout? (tree : Tree) : Option CoordinationLayout := do
+  let pos ← coordinationCategory? tree
+  CoordinationLayout.fromLabels? ReviewCategory.linguistic ReviewCategory.dependency
+    (fun cat => (cat.review.map (·.adjunctDistribution)).getD .unresolved)
+    (tree.children.map fun part => (part.value, sameProjection pos part || lexicalMember pos part))
 
 /-- Read actual pure direct conjuncts; a consumer which does not read
 their shared modifiers must not accidentally discard them. -/

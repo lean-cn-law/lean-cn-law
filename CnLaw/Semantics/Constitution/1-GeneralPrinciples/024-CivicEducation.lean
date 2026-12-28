@@ -383,7 +383,7 @@ private def native24 (edition : Edition) (actor : ObjectId) (scope context : Fac
     context := fun frame argument _ => context24 context frame argument
     performed := fun frame target =>
       frame.predicate.map (fun action => conduct action target.head) |>.getD .undetermined
-    qualification := fun frame edge =>
+    qualification := fun frame _ edge =>
       frame.predicate.map (fun action => evidence action edge.governed.value edge.modifier.value) |>.getD .undetermined }
   (source.instrumentalPathways facts).toOption
 
@@ -621,7 +621,7 @@ open buildCivicCulture in
   | some src =>
     let facts : InstrumentalPathwaysCase :=
       ⟨⟨buildCivicCulture.state,.established,fun _ _ _ => .established,
-        fun _ _ => .established,fun _ _ => .established⟩,fun _ _ => .established⟩
+        fun _ _ => .established,fun _ _ _ => .established,fun _ => .dependency .obj⟩,fun _ _ => .established⟩
     let changed : ClauseTree ReviewTypeBinding := src.tree.fold fun label children =>
       let node := (RoseTree.node label children : ClauseTree ReviewTypeBinding)
       if label.cat.dependency == some .xcomp then ClauseTree.withDependency node .obj else node

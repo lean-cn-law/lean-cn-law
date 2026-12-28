@@ -65,6 +65,26 @@ instance [ConditionEvidence.{u} Facts Input] :
   evaluate query facts := query.tree.queryRule query.model query.field
     facts.scope facts.facts (agreement := none)
 
+/-- A case with one actual shared grammatical subject and independently
+observed local conditions. Named evidence separates the two providers even
+when they happen to have the same Lean function type. -/
+structure SubjectRuleCase (Facts : Type) where
+  scope : FactStatus
+  subject : ObjectId → FactStatus
+  localFacts : Facts
+
+/-- Rule generation and query use exactly the same certified subject-aware
+condition compiler. Neither the actor nor local operand keys are supplied
+by the author or reconstructed in the case adapter. -/
+instance [ConditionEvidence.{u} Facts] :
+    SourceQueryEvaluation.{u}
+      (RulePair.Rule (FactStatus × ((ObjectId → FactStatus) × Facts)) Effect FactStatus)
+      (SubjectRuleCase Facts) (Except ConditionError (ConditionalConclusion Effect)) where
+  evaluate query facts := query.tree.queryRule query.model query.field
+    facts.scope (facts.subject, facts.localFacts)
+    (evidence := ConditionEvidence.withSubject (inferInstance : ConditionEvidence Facts))
+    (agreement := none)
+
 /-- Use the same generated rule query when a case supplies subject and
 local trigger facts through separate evidence providers. -/
 def SourceQuery.subjectTriggerStatus

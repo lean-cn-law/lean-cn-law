@@ -35,29 +35,45 @@ private def ClauseTree.foldOperands (tree : ClauseTree Component)
     (subject : Option (Lean.Name × ClauseTree Component) := none) :
     Except ConditionError (CompiledCondition Facts Result) := do
   unless tree.validConditionScopes do throw .invalidScope
-  let compile := fun (part : ClauseTree Component) => part.fold fun label children => do
-    let resolved : List (Option (CompiledCondition Facts Result)) ← children.mapM id
-    let parts := resolved.filterMap id
-    if let some (.conditional, support, focus) := label.cat.link then
-      let (some i, some j) := (support, focus) | throw .invalidScope
-      unless i != j && j < resolved.length && parts.length == 1 &&
-          (resolved[i]?).any Option.isSome do throw .invalidScope
-    let note := label.cat.note
-    let group := label.cat.conditionGrouping
-    if let some name := label.cat.conditionInput then
-      if let .phrase _ .adjunction := label then
-        -- An attachment marker mirrors its child's input; an actual
-        -- named semantic phrase is itself the input, not such a mirror.
-        unless label.cat.fields.contains name do
-          let [part] := parts | throw .nonLeafOperand
-          unless group.isNone && part.inputs == [name] &&
-              note.any (·.adjunctDistribution == .distributive) do throw .invalidScope
-          return some part
-      unless (label.terminal?.isSome || label.cat.fields.contains name) && parts.isEmpty && group.isNone do
-        throw .nonLeafOperand
-      let some resolve := fact label.cat name | throw (.unresolvedInput name)
-      return some ⟨resolve, [name]⟩
-    CompiledCondition.ofChildren combine group parts
+  let compile := fun (part : ClauseTree Component) =>
+    (part.fold fun label
+      (children : List (PhraseStructure.Tree.Label (ClauseCategory Component) (LegalModel.SourceComponent Component) ×
+        Except ConditionError (Option (CompiledCondition Facts Result)))) =>
+      let result : Except ConditionError (Option (CompiledCondition Facts Result)) := do
+        let resolved : List (Option (CompiledCondition Facts Result)) ← (children.map Prod.snd).mapM id
+        let parts := resolved.filterMap id
+        -- The actual child roots and their already-compiled operands are available
+        -- in this fold. Never reconstruct a complete review subtree to validate a
+        -- nominal choice; mixed lexical classes share the same direct geometry.
+        if label.cat.isNominalConstituent && label.cat.conditionGrouping.isSome &&
+            !parts.isEmpty && children.any (fun child =>
+              child.1.cat.dependency == some .conj || child.1.cat.linguistic == some (.lex .CCONJ)) then
+          let .phrase .. := label | throw .invalidScope
+          let some layout := CoordinationLayout.fromLabels? ClauseCategory.linguistic ClauseCategory.dependency
+            (fun cat => (cat.note.map (·.adjunctDistribution)).getD .unresolved)
+            (children.map fun child => (child.1, true)) | throw .invalidScope
+          unless layout.members.all (fun index => (resolved[index]?).any Option.isSome) do throw .invalidScope
+        if let some (.conditional, support, focus) := label.cat.link then
+          let (some i, some j) := (support, focus) | throw .invalidScope
+          unless i != j && j < resolved.length && parts.length == 1 &&
+              (resolved[i]?).any Option.isSome do throw .invalidScope
+        let note := label.cat.note
+        let group := label.cat.conditionGrouping
+        if let some name := label.cat.conditionInput then
+          if let .phrase _ .adjunction := label then
+            -- An attachment marker mirrors its child's input; an actual
+            -- named semantic phrase is itself the input, not such a mirror.
+            unless label.cat.fields.contains name do
+              let [part] := parts | throw .nonLeafOperand
+              unless group.isNone && part.inputs == [name] &&
+                  note.any (·.adjunctDistribution == .distributive) do throw .invalidScope
+              return some part
+          unless (label.terminal?.isSome || label.cat.fields.contains name) && parts.isEmpty && group.isNone do
+            throw .nonLeafOperand
+          let some resolve := fact label.cat name | throw (.unresolvedInput name)
+          return some ⟨resolve, [name]⟩
+        CompiledCondition.ofChildren combine group parts
+      (label, result)).2
   let localPlan ← compile tree
   let compiled ← match subject with
     | none => pure localPlan
