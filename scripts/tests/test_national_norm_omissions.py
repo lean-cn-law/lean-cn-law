@@ -70,8 +70,30 @@ class TestNationalNormOmissions(unittest.TestCase):
             )
         )
         self.assertFalse(tool.is_pure_upstream_blocked(_make_partial_row(unresolvedMappingLocation=True)))
+        self.assertFalse(
+            tool.is_pure_upstream_blocked(_make_partial_row(mappedTermsPresentButUnchecked=1))
+        )
+        self.assertTrue(
+            tool.is_pure_upstream_blocked(_make_partial_row(mappedTermsPresentButUnchecked=0))
+        )
 
-    def test_classify_four_buckets_with_coordinate_disambiguation(self) -> None:
+    def test_mixed_projection_gap_rows_are_excluded_and_reported(self) -> None:
+        report = tool.audit_repository_omissions(ROOT, law_filter={"cn_01_001", "cn_05_018"})
+        pure = {(a["law"], a["article"]) for a in report["articles"]}
+        mixed = {
+            (m["law"], m["article"]): m["mappedTermsPresentButUnchecked"]
+            for m in report["mixed_gap_articles"]
+        }
+        self.assertEqual(mixed.get(("cn_01_001", "91")), 1)
+        self.assertEqual(mixed.get(("cn_05_018", "7")), 1)
+        self.assertNotIn(("cn_01_001", "91"), pure)
+        self.assertNotIn(("cn_05_018", "7"), pure)
+        self.assertIn(("cn_01_001", "64"), pure)
+        self.assertEqual(report["mixed_gap_total"], len(report["mixed_gap_articles"]))
+        self.assertEqual(sum(report["by_bucket"].values()), report["pure_blocked_total"])
+        self.assertEqual(set(report["by_bucket"].keys()), set(tool.BUCKETS))
+
+    def test_classify_five_buckets_and_mixed_clause(self) -> None:
         # 1. quote_only: unverified span outside quote, verbatim in structured exc/who/what/scope.
         p2_lead = "外交代表享有民事管辖豁免，但下列各项除外："
         p2_item1 = "（一）以私人身份进行的遗产继承的诉讼。"
@@ -195,6 +217,158 @@ class TestNationalNormOmissions(unittest.TestCase):
         res_p = tool.classify_article_omission(row_p, rules_p, units=units_p)
         self.assertEqual(res_p["bucket"], "partial_miss")
 
+    def test_classify_same_span_quote_and_field_matrix(self) -> None:
+        sentence1 = "当事人应当在五日内提交书面材料。"
+        sentence2 = "主管机关应当在三日内予以答复。"
+        whole = sentence1 + sentence2
+        units = {"0": whole, "1": whole}
+        target = "当事人应当在五日内提交书面材料"
+        start = whole.index(target)
+        row = _make_partial_row(
+            spans=[{"start": start, "end": start + len(target), "text": target}]
+        )
+        base_rule = {
+            "para": 1,
+            "kind": "duty",
+            "who": "当事人",
+            "what": target,
+            "cond": [],
+            "exc": [],
+            "when": "",
+            "amt": "",
+            "scope": "",
+            "quote": sentence1,
+        }
+        for quote, what, expected in (
+            (sentence1, target, "both_hit"),
+            (sentence1, "其他内容", "field_miss"),
+            (sentence2, target, "quote_only"),
+            (sentence2, "其他内容", "total_miss"),
+        ):
+            with self.subTest(quote=quote, what=what):
+                rule = dict(base_rule, quote=quote, what=what)
+                res = tool.classify_article_omission(row, [rule], units=units)
+                self.assertEqual(res["bucket"], expected)
+
+        other = "主管机关应当在三日内予以答复"
+        other_start = whole.index(other)
+        mixed_row = _make_partial_row(
+            spans=[
+                {"start": start, "end": start + len(target), "text": target},
+                {"start": other_start, "end": other_start + len(other), "text": other},
+            ]
+        )
+        mixed_rule = dict(base_rule, quote=whole, what=target)
+        res_mixed = tool.classify_article_omission(mixed_row, [mixed_rule], units=units)
+        self.assertEqual(res_mixed["bucket"], "partial_miss")
+
+    def test_summary_only_preserves_default_validation_targets_and_exit_code(self) -> None:
+        meta = {
+            "law_id": "cn_99_001",
+            "module": "CnLawNational.S.Demo.S001",
+            "effective_date": "2020-01-01",
+            "sha256": "0" * 64,
+        }
+        art = Article(
+            law_id="cn_99_001",
+            article_no=1,
+            header_raw="第一条",
+            paragraphs=[
+                Paragraph(para_no=1, text="当事人应当在五日内提交书面材料。", line_no=1)
+            ],
+            open_texture=[],
+            source_file="demo.md",
+            line_no=1,
+        )
+        good_rule = {
+            "kind": "duty",
+            "who": "当事人",
+            "what": "在五日内提交书面材料",
+            "cond": [],
+            "exc": [],
+            "when": "五日内",
+            "amt": "",
+            "scope": "",
+            "quote": "当事人应当在五日内提交书面材料。",
+        }
+        conclusion_row = _make_partial_row(
+            law="cn_99_001",
+            edition="2020-01-01",
+            article=1,
+            material=4,
+            mapped=4,
+            extracted=0,
+            spans=[{"start": 0, "end": 4, "text": "当事人应"}],
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "reports").mkdir(parents=True)
+            (root / "reports/national_300_skeleton_index.json").write_text(
+                json.dumps({"statutes": [meta]}), encoding="utf-8"
+            )
+            (root / "reports/norm_verify_article_conclusions.json").write_text(
+                json.dumps({"revision": "test", "articles": [conclusion_row]}),
+                encoding="utf-8",
+            )
+            n_file = root / "CnLawNational/N/Demo/S001.lean"
+            n_file.parent.mkdir(parents=True)
+
+            def write_n(rule_dict: dict, item_cnt: int = 1, norm_cnt: int = 1) -> None:
+                expr = format_norm_expr(rule_dict)
+                n_file.write_text(
+                    "\n".join(
+                        [
+                            f'def i_0 : Item := ⟨⟨CnLawNational.S.Demo.S001.s_1, "1", some 0⟩, [{expr}], true⟩',
+                            f"theorem item_count : items.length = {item_cnt} := by decide",
+                            f"theorem norm_count : normCount items = {norm_cnt} := by decide",
+                        ]
+                    )
+                    + "\n",
+                    encoding="utf-8",
+                )
+
+            src_stub = {"law": "cn_99_001", "edition": "2020-01-01"}
+            orig_root = tool.ROOT
+            orig_source_map = tool._resolve_complete_source_map
+            orig_loader = tool.load_pinned_law_articles
+            try:
+                tool.ROOT = root
+                tool._resolve_complete_source_map = lambda _root: {}
+                tool.load_pinned_law_articles = lambda lid, r=root, **kw: (src_stub, [art])
+
+                def run(*cli_args: str) -> tuple[int, dict]:
+                    out, err = io.StringIO(), io.StringIO()
+                    with redirect_stdout(out), redirect_stderr(err):
+                        rc = tool.main([*cli_args])
+                    self.assertEqual(err.getvalue(), "")
+                    return rc, json.loads(out.getvalue())
+
+                write_n(good_rule, 1, 2)
+                rc_full, full = run("--validate")
+                rc_summary, summary = run("--validate", "--summary-only")
+                self.assertEqual(rc_full, 1)
+                self.assertEqual(rc_summary, 1)
+                self.assertEqual(len(full["validations"]), 1)
+                self.assertEqual(full["validations"], summary["validations"])
+                self.assertEqual(full["articles"][0]["law"], "cn_99_001")
+                self.assertNotIn("articles", summary)
+                self.assertNotIn("mixed_gap_articles", summary)
+                self.assertFalse(summary["validations"][0]["ok"])
+                self.assertTrue(
+                    any("norm_count" in e for e in summary["validations"][0]["errors"])
+                )
+
+                write_n(good_rule, 1, 1)
+                rc_ok_full, ok_full = run("--validate")
+                rc_ok_summary, ok_summary = run("--validate", "--summary-only")
+                self.assertEqual(rc_ok_full, 0)
+                self.assertEqual(rc_ok_summary, 0)
+                self.assertEqual(ok_full["validations"], ok_summary["validations"])
+            finally:
+                tool.ROOT = orig_root
+                tool._resolve_complete_source_map = orig_source_map
+                tool.load_pinned_law_articles = orig_loader
+
     def test_validate_law_norms_detects_quote_mismatch_and_count_drift(self) -> None:
         meta = {
             "law_id": "cn_99_001",
@@ -282,6 +456,7 @@ class TestNationalNormOmissions(unittest.TestCase):
         payload = json.loads(out.getvalue())
         self.assertEqual(set(payload["by_bucket"].keys()), set(tool.BUCKETS))
         self.assertEqual(sum(payload["by_bucket"].values()), payload["pure_blocked_total"])
+        self.assertEqual(payload["mixed_gap_total"], len(payload["mixed_gap_articles"]))
         self.assertEqual(len(payload["validations"]), 3)
         for v in payload["validations"]:
             self.assertTrue(v["ok"], v["errors"])

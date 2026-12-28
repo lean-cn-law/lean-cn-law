@@ -10,6 +10,9 @@ records and pinned ``corpus/`` statutory texts without invoking Lean:
     (``who``/``what``/``cond``/``exc``/``when``/``amt``/``scope``).
   - ``field_miss``: unverified statutory spans are already covered by
     ``Norm.quote`` but omitted from structured fields.
+  - ``both_hit``: unverified statutory spans already appear verbatim in both
+    ``Norm.quote`` and structured fields; these are stale unverified spans to
+    recompute or recheck, not passing articles.
   - ``total_miss``: unverified statutory spans are absent from both
     ``Norm.quote`` and structured fields.
   - ``partial_miss``: mixed cases where only part of the unverified spans
@@ -53,7 +56,7 @@ from national_norm_extract import (  # noqa: E402
 from national_norm_limits import ITEM, parse_rules, read_rules  # noqa: E402
 from parsers import ITEM_RE, SUBITEM_RE, parse_cn_numeral  # noqa: E402
 
-BUCKETS: tuple[str, ...] = ("quote_only", "field_miss", "partial_miss", "total_miss")
+BUCKETS: tuple[str, ...] = ("quote_only", "field_miss", "both_hit", "partial_miss", "total_miss")
 MATERIAL_PUNCT = "，。；：、！？（）,.!?;:"
 HARD_CLAUSE_CHARS = frozenset("；;。！？!?\n")
 STRUCTURED_SCALAR_FIELDS: tuple[str, ...] = ("who", "what", "when", "amt", "scope")
@@ -65,7 +68,7 @@ def material_text(value: str) -> str:
     return "".join(c for c in value if not c.isspace() and c not in MATERIAL_PUNCT)
 
 
-def is_pure_upstream_blocked(article_row: Mapping[str, Any]) -> bool:
+def _is_upstream_blocked_partial(article_row: Mapping[str, Any]) -> bool:
     """Return True iff a partial article has full lexical mapping and all current N records verified."""
     material = article_row.get("material", 0)
     return (
@@ -80,6 +83,13 @@ def is_pure_upstream_blocked(article_row: Mapping[str, Any]) -> bool:
         and not article_row.get("definiteOmissions")
         and not article_row.get("uncheckedRecords")
         and bool(article_row.get("unverifiedSourceSpans"))
+    )
+
+
+def is_pure_upstream_blocked(article_row: Mapping[str, Any]) -> bool:
+    """Return True iff a partial article is upstream-blocked without projection-pending terms."""
+    return _is_upstream_blocked_partial(article_row) and not article_row.get(
+        "mappedTermsPresentButUnchecked"
     )
 
 
@@ -327,7 +337,9 @@ def classify_article_omission(
 
     if not clause_diagnostics:
         bucket = "partial_miss"
-    elif all(c["in_quote"] for c in clause_diagnostics):
+    elif all(c["in_quote"] and c["in_fields"] for c in clause_diagnostics):
+        bucket = "both_hit"
+    elif all(c["in_quote"] and not c["in_fields"] for c in clause_diagnostics):
         bucket = "field_miss"
     elif all((not c["in_quote"]) and c["in_fields"] for c in clause_diagnostics):
         bucket = "quote_only"
@@ -422,11 +434,23 @@ def audit_repository_omissions(
     parsed_cache: dict[tuple[str, str], list[Any]] = {}
 
     results: list[dict[str, Any]] = []
+    mixed_gaps: list[dict[str, Any]] = []
     counts: Counter[str] = Counter()
     for row in payload.get("articles", ()):
         if law_filter and row.get("law") not in law_filter:
             continue
-        if not is_pure_upstream_blocked(row):
+        if not _is_upstream_blocked_partial(row):
+            continue
+        if row.get("mappedTermsPresentButUnchecked"):
+            suffix = int(row.get("suffix", 0))
+            mixed_gaps.append(
+                {
+                    "law": row["law"],
+                    "edition": row["edition"],
+                    "article": f"{row['article']}_{suffix}" if suffix else str(row["article"]),
+                    "mappedTermsPresentButUnchecked": row["mappedTermsPresentButUnchecked"],
+                }
+            )
             continue
         lid = row["law"]
         ed = row["edition"]
@@ -448,10 +472,13 @@ def audit_repository_omissions(
         results.append(classified)
 
     results.sort(key=lambda r: (r["law"], r["article"]))
+    mixed_gaps.sort(key=lambda r: (r["law"], r["article"]))
     return {
         "conclusions_revision": payload.get("revision", ""),
         "pure_blocked_total": len(results),
         "by_bucket": {b: counts.get(b, 0) for b in BUCKETS},
+        "mixed_gap_total": len(mixed_gaps),
+        "mixed_gap_articles": mixed_gaps,
         "articles": results,
     }
 
@@ -612,18 +639,25 @@ def main(argv: Sequence[str] | None = None) -> int:
             conclusions_path=args.conclusions,
             law_filter=law_filter,
         )
-        if args.summary_only:
-            report = {k: v for k, v in report.items() if k != "articles"}
+        targets = (
+            sorted(law_filter)
+            if law_filter
+            else sorted({a["law"] for a in report.get("articles", ())})
+        )
+        failed: list[dict[str, Any]] = []
         if args.validate:
-            targets = sorted(law_filter) if law_filter else sorted({a["law"] for a in report.get("articles", ())})
             source_map = _resolve_complete_source_map(ROOT)
             validations = [validate_law_norms(lid, ROOT, source_map=source_map) for lid in targets]
             report["validations"] = validations
             failed = [v for v in validations if not v["ok"]]
-            print(json.dumps(report, ensure_ascii=False, indent=2))
-            return 1 if failed else 0
+        if args.summary_only:
+            report = {
+                k: v
+                for k, v in report.items()
+                if k not in ("articles", "mixed_gap_articles")
+            }
         print(json.dumps(report, ensure_ascii=False, indent=2))
-        return 0
+        return 1 if failed else 0
     except (OSError, ValueError, KeyError, TypeError) as exc:
         print(f"audit_national_norm_omissions: {exc}", file=sys.stderr)
         return 1
