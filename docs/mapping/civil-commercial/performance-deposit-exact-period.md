@@ -6,6 +6,7 @@
 
 | 依据 | 输入与计算 | 可核验的定理 |
 | --- | --- | --- |
+| 第 574 条第 1 款但书 | 法条引句逐字绑定原文；拒绝领取义务仅当债务人已提出要求、债权人负有到期债务且既未履行债务也未提供担保时触发，“已提供担保未履行”“已履行未担保”两象限均不触发，判定与旧模块 `depositOfficeMustRefuse` 一致。 | `article574P1RefusalClauses_contrast` |
 | 第 574 条第 2 款、第 203 条 | `depositClaimExactModel` 接收提存日、领取行使日与休假日历，按公历五年跨度与末日顺延判定 `.excludedStartOrPrior`、`.alive` 或 `.extinguished`；入口与定义一致。 | `depositClaimExactModel_adapter`、`depositClaimExactModel_sound` |
 | 第 574 条第 2 款 | 任一已提供日期无效时返回 `.unknown .invalidDate`；日期合法、提存日与领取日均已知但五年期间计算返回任意未知原因时，公开入口原样传播该原因。 | `depositClaimExactModel_invalid_date`、`depositClaimExactModel_final_unknown` |
 | 第 574 条第 2 款 | 提存日 `2023-03-11`、行使日 `2028-03-11` 的五年跨度为 1827 日，当日领取权仍存续；次日已消灭。旧模块 1826 日近似会提前一日认定消灭。本算例传入 `.noRollover`，仅比较未顺延的公历跨度，不适用第 203 条末日顺延（按默认 `.rolloverToNextWorkday`，届满日 `2028-03-11` 星期六顺延至 `2028-03-13`，`2028-03-12` 与 `2028-03-13` 均存续）。 | `depositClaimExactModel_leap_year_divergence` |
