@@ -2,7 +2,7 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«063-CongressRemova
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Kernel.LegalModel.Attributes
-import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.PowerVocabulary
 
 /-!
 # 全国人大的人事选举、决定人选与罢免（第62条第4—9项、第63条第1—6项）

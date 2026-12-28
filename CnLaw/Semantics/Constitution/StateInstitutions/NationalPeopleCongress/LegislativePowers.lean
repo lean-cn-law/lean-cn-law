@@ -3,7 +3,7 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Kernel.Quantitative.VotingThreshold
 import CnLaw.Kernel.LegalModel.Attributes
-import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.PowerVocabulary
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«064-CongressVoting»
 
 /-!
@@ -121,6 +121,14 @@ private theorem proposalThreshold_eq :
     proposalCriterion64.operand.threshold = (⟨1, 5, .atLeast⟩ : RatioThreshold) := by
   decide +kernel
 
+private theorem amendedVoteThreshold_eq :
+    amendedVoteCriterion64.operand.threshold = (⟨2, 3, .atLeast⟩ : RatioThreshold) := by
+  decide +kernel
+
+private theorem ordinaryVoteThreshold_eq :
+    ordinaryVoteCriterion64.operand.threshold = (⟨1, 2, .strictlyMore⟩ : RatioThreshold) := by
+  decide +kernel
+
 /-- 第64条的修宪提议与临时会议提议虽可复用比例计算，法律事件各异。首项输入指常委会实际提出修宪提议。
 常委会提出修宪可满足提议条件，独立代表路径要求总人数正、提议人数合法且五倍提议人数不小于总数；不要求两个路径同时满足。 -/
 @[legal_model] def amendmentProposalForCounts (committeeProposes : Bool) (deputies total : Nat) : Bool :=
@@ -208,7 +216,10 @@ open CnLaw.VotingThreshold
   { entries := [("宪法的修改，由全国人民代表大会常务委员会或者五分之一以上的全国人民代表大会代表提议",
     [.standingCommittee,.deputies ⟨1,5,.atLeast⟩])]
     termsPresent := by simp
-    complete := by decide +kernel }
+    complete := by
+      change [AmendmentProposer.standingCommittee, .deputies ⟨1, 5, .atLeast⟩].Perm
+        [.standingCommittee, .deputies proposalCriterion64.operand.threshold]
+      rw [proposalThreshold_eq] }
 
 @[norm_projection] def amendmentProposerProjection : EnumerationProjection amendmentProposerAlternatives :=
   { relation := .procedure,focus := .subject "提议修改宪法",prerequisites := [],quantityConstraint := some "五分之一以上"
@@ -235,13 +246,16 @@ theorem adoptedByVote_matches_threshold (motion : Motion) (actor : OrgId) (yes t
 example : voteAcceptedForCounts .lawOrOtherBill npcOrgId 6 12 = false ∧
     voteAcceptedForCounts .lawOrOtherBill npcOrgId 7 12 = true ∧
     voteAcceptedForCounts .constitutionalAmendment npcOrgId 7 12 = false ∧
-    voteAcceptedForCounts .constitutionalAmendment npcOrgId 8 12 = true := by decide +kernel
+    voteAcceptedForCounts .constitutionalAmendment npcOrgId 8 12 = true := by
+  simp only [adoptedByVote_matches_threshold, adoptionThreshold, amendedVoteThreshold_eq,
+    ordinaryVoteThreshold_eq]; decide
 
 /-- 提议与通过不能相互替代：常委会路径独立成立，代表路径须达到全体五分之一。
 这个算例只检查已核定的提议事实；不将提议成立推出修宪已通过。 -/
 example : amendmentProposalForCounts true 0 12 = true ∧
     amendmentProposalForCounts false 2 12 = false ∧
-    amendmentProposalForCounts false 3 12 = true := by decide +kernel
+    amendmentProposalForCounts false 3 12 = true := by
+  simp only [amendmentProposalForCounts_eq]; decide
 
 @[legal_model] def ordinaryMotionVote : CnLaw.LegalModel (List (Motion × RatioThreshold)) :=
   ⟨{ source := editionFamily.source .amended2018 64 "2" ordinaryMotion.model.quotation
@@ -251,7 +265,10 @@ example : amendmentProposalForCounts true 0 12 = true ∧
 
 @[legal_model] def ordinaryMotionVoteMapping : EnumerationMapping ordinaryMotionVote :=
   { entries := [("法律和其他议案由全国人民代表大会以全体代表的过半数通过",[(.lawOrOtherBill,⟨1,2,.strictlyMore⟩)])]
-    complete := by decide +kernel }
+    complete := by
+      change [(Motion.lawOrOtherBill, (⟨1, 2, .strictlyMore⟩ : RatioThreshold))].Perm
+        [(.lawOrOtherBill, ordinaryVoteCriterion64.operand.threshold)]
+      rw [ordinaryVoteThreshold_eq] }
 
 @[norm_projection] def ordinaryMotionVoteProjection : EnumerationProjection ordinaryMotionVote :=
   { relation := .procedure,actor := "全国人民代表大会",prerequisites := [],quantityConstraint := some "过半数"
@@ -266,6 +283,9 @@ example : amendmentProposalForCounts true 0 12 = true ∧
 
 @[legal_model] def constitutionalAmendmentVoteMapping : EnumerationMapping constitutionalAmendmentVote :=
   { entries := [("并由全国人民代表大会以全体代表的三分之二以上的多数通过",[(.constitutionalAmendment,⟨2,3,.atLeast⟩)])]
-    complete := by decide +kernel }
+    complete := by
+      change [(Motion.constitutionalAmendment, (⟨2, 3, .atLeast⟩ : RatioThreshold))].Perm
+        [(.constitutionalAmendment, amendedVoteCriterion64.operand.threshold)]
+      rw [amendedVoteThreshold_eq] }
 
 end CnLaw.Semantics.Constitution.LegislativePowers

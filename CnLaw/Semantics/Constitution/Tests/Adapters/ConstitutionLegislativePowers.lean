@@ -32,7 +32,7 @@ private abbrev LegislativeCoverage :=
 
 @[legal_auxiliary "以同一次读取取得正式条文树的明列立法和监督权能"]
 private def legislativeCoverage : LegislativeCoverage :=
-  let authority := CongressPowers.current.expected
+  let authority := (StateInstitution.powers.modelInEdition ⟨.amended2018, by decide⟩).expected
   let actions := legislativeActionsFor authority
   (actions.filter (· == .amendConstitution), actions.filter (· == .superviseImplementation),
     basicLegislationFor authority, [authority.actor])
