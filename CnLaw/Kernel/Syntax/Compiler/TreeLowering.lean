@@ -1743,7 +1743,11 @@ def conditionSelections (line : TSyntax `articleIndentedLine) (tag : Ident)
     -- POS of a predicate with nested observed conditions. A true direct
     -- conjunct or independently structured predicate still uses the
     -- same grammatical predicate reader below.
-    if nested.any id && !child.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
+    -- A qualified nominal's head and explicitly typed adjectival
+    -- qualification remain separate actual conditions. Only an unselected
+    -- bare verbal carrier, not a nominal operand, is suppressed here.
+    if nested.any id && head == `VERB && child.raw[1].getId == `VERB &&
+        !child.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
         !directConjunct child then return #[]
     predicateInput head child
   if inferPremise && selections.flatten.size != 1 then

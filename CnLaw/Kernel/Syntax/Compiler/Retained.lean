@@ -665,37 +665,75 @@ def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `ident) (wo
       letI : RetainedModelContext := ⟨$tree⟩
       ($body:term)))
 
+/-- One checked edition-local tuple of exposed source payloads; both a
+direct root projection and the named query reuse this exact evaluator. -/
+def retainedPhrasePayloadPlan (mapping : Ident)
+    (editions : TSyntax `term) (syntaxAt : Ident) (words : Array NamedModelWord)
+    (phrases : Array SelectedPhrase) (wordWindows : NameMap SelectedWindows)
+    (sourceNumbered : Bool := false) : MacroM (Ident × TSyntax `command) := do
+  let exposed := phrases.filter (·.sourcePosition.isSome)
+  let payloads := mkIdentFrom mapping (mapping.getId.str "selectedPhrasePayloads")
+  let mut tuple ← `(())
+  for phrase in exposed.reverse do
+    let name := phrase.name
+    tuple ← `(($name, $tuple))
+  let result ← if sourceNumbered then `(fun _ => some $tuple) else `(some $tuple)
+  let evaluator ← selectedEvaluator editions syntaxAt words phrases result wordWindows sourceNumbered
+  let command ← `(
+    @[legal_auxiliary "AI: one checked edition-local payload plan for named phrases"]
+    private def $payloads := $evaluator)
+  return (payloads, command)
+
+private def retainedPhraseProjection (values : Ident) (index : Nat) : MacroM (TSyntax `term) := do
+  let mut value : TSyntax `term := ⟨values.raw⟩
+  for _ in [:index] do value ← `(($value).2)
+  `(($value).1)
+
+/-- A retained root may directly expose one already resolved native field.
+Only a unique, unversioned compiler-derived frame is eligible: a function,
+a versioned optional field or a distinct rule is not inferred equivalent. -/
+def directRetainedRootField? (history : TSyntax `term) (phrases : Array SelectedPhrase) :
+    Option (Name × Nat) := do
+  let `(({ conclusion := $_:str, scopeNote := $_:str, value := $model:term })) := history | none
+  let `(some $name:ident) := model | none
+  let exposed := phrases.filter (·.sourcePosition.isSome)
+  let [(phrase,index)] := exposed.toList.zipIdx.filter (fun (phrase,_) => phrase.name.getId == name.getId) | none
+  guard (phrase.windows.isEmpty && !phrase.numbered && phrase.derivedFrame.any (fun (_, kind) =>
+    match kind with | .predicate | .predicateGroup | .nominal | .nominalGroup => true | _ => false))
+  return (name.getId,index)
+
+def retainedRootProjection (payloads : Ident) (index : Nat) : MacroM (TSyntax `term) := do
+  let values := mkIdent (← MonadQuotation.addMacroScope `selectedRootValues)
+  let value ← retainedPhraseProjection values index
+  `(fun edition tree => ($payloads edition tree).map (fun $values => $value))
+
 /-- Reuse the same selected phrase evaluator, with its checked edition
 windows and operand dependency order. Query-only payloads are one typed
 internal product, never additional sentence result fields. -/
 def appendRetainedPhraseQueries (ns : Name) (mapping : Ident)
     (editions : TSyntax `term) (syntaxAt : Ident) (words : Array NamedModelWord)
     (phrases : Array SelectedPhrase) (wordWindows : NameMap SelectedWindows)
-    (initial : Array (TSyntax `command)) (sourceNumbered : Bool := false) : MacroM (Array (TSyntax `command)) := do
+    (initial : Array (TSyntax `command)) (sourceNumbered : Bool := false)
+    (sharedRoot : Option (Ident × Name) := none) : MacroM (Array (TSyntax `command)) := do
   let exposed := phrases.filter (·.sourcePosition.isSome)
   if exposed.isEmpty then return initial
-  let payloads := mkIdentFrom mapping (mapping.getId.str "selectedPhrasePayloads")
+  let (payloads, initial) ← match sharedRoot with
+    | some (payloads, _) => pure (payloads, initial)
+    | none => do
+      let (payloads, command) ← retainedPhrasePayloadPlan mapping editions syntaxAt words phrases wordWindows sourceNumbered
+      pure (payloads, initial.push command)
   let sentenceQuery := mkIdentFrom mapping (mapping.getId.str "queryAt")
-  let mut tuple ← `(())
-  for phrase in exposed.reverse do
-    let name := phrase.name
-    tuple ← `(($name, $tuple))
-  -- The inferred sentence and its named phrase query must use the same
-  -- source representation. Only legacy explicitly authored selections retain
-  -- the older list projection.
-  let result ← if sourceNumbered then `(fun _ => some $tuple) else `(some $tuple)
-  let evaluator ← selectedEvaluator editions syntaxAt words phrases result wordWindows sourceNumbered
-  let mut commands := initial.push (← `(
-    @[legal_auxiliary "AI: one checked edition-local payload plan for named phrases"]
-    private def $payloads := $evaluator))
+  let mut commands := initial
   for phrase in exposed, i in [:exposed.size] do
     let key := ns ++ mapping.getId ++ phrase.name.getId
     let query := mkIdentFrom phrase.name ((mapping.getId ++ phrase.name.getId).str "queryAt")
     let values := mkIdent (← MonadQuotation.addMacroScope `selectedPayloads)
-    let mut value : TSyntax `term := ⟨values.raw⟩
-    for _ in [:i] do value ← `(($value).2)
-    value ← `(($value).1)
-    let body ← if phrase.value.isSome && !phrase.windows.isEmpty then
+    let value ← retainedPhraseProjection values i
+    let body ← if sharedRoot.any (fun (_, root) => root == phrase.name.getId) then
+      `(fun edition => do
+        let some sentence := $sentenceQuery edition | none
+        SourceQuery.retainedNodeIn? sentence $(quote key) none sentence.value.expected)
+    else if phrase.value.isSome && !phrase.windows.isEmpty then
       `(fun edition => do
         let some sentence := $sentenceQuery edition | none
         let some $values := $payloads edition sentence.tree | none

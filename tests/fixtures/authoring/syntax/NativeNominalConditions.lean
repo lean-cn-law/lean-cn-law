@@ -595,3 +595,55 @@ formalized_article unprovenIntersection retained_from .enactedinitial where
     | VERB "acts"
 
 end NativeRetainedTermDiscovery
+
+
+namespace NativeQualifiedNominalHeadConditions
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
+edition_family for registered "native-qualified-nominal-head-conditions" titled "Qualified nominal head conditions" where
+  enacted ("initial",20260101)
+  amended ("later",20270101)
+
+formalized_article fixture retained_from .enactedinitial where
+  | S protection source 1 "1" model rule := protection.kind
+    | NOUN .nsubj condition
+      | NOUN .adjunction .nmod
+        | NOUN condition holder
+          | NOUN "citizen" => model holder : ObjectId := ⟨"fixture.qualifier.holder"⟩ => { explanation := "Actual qualifying holder." }
+        | PART "'s", { explanation := "The head is qualified by the actual holder." }
+      | ADJ " lawful " .amod => model lawful : ObjectId := ⟨"fixture.qualifier.lawful"⟩ => { explanation := "An additional actual qualification." }
+      | NOUN "housing " .compound => model ordinary : ObjectId := ⟨"fixture.qualifier.ordinary"⟩ => { explanation := "An ordinary compound; no independent condition." }
+      | NOUN "residence" => model residence : ObjectId := ⟨"fixture.qualifier.residence"⟩ => { explanation := "The actual protected head needs its own factual evidence." }
+    | VERB
+      | AUX " must " .aux => model kind : NKind := .duty => { explanation := "Duty." }
+      | VERB "be protected" => model act : ObjectId := ⟨"fixture.qualifier.protect"⟩ => { explanation := "The normative conduct, not another condition." }
+    | PUNCT "."
+
+#guard [Edition.enactedinitial,Edition.amendedlater].all fun edition =>
+  (protection.rule.queryAt edition).any fun q =>
+    let states := [FactStatus.established,.negated,.undetermined]
+    (q.tree.compileBoundConditions (Facts := ObjectId → FactStatus)).toOption.any fun plan =>
+      plan.inputs == [`holder,`lawful,`residence] &&
+      states.all fun holder => states.all fun lawful => states.all fun residence =>
+        plan.evaluate (fun key =>
+          if key == protection.holder then holder else if key == protection.lawful then lawful
+          else if key == protection.residence then residence else .undetermined) ==
+          ((holder.and lawful).and residence) &&
+      (q.tree.fieldOccurrence? ``protection.ordinary).any fun occurrence =>
+        occurrence.2.value.cat.conditionInput.isNone
+
+-- A nominal argument in the wrong role is not another condition operand.
+/-- error: expected a predicate head or conjunct in the condition -/
+#guard_msgs in
+formalized_article wrongFixture retained_from .enactedinitial where
+  | S wrong source 2 "1" model rule := wrong.kind
+    | NOUN .nsubj condition
+      | NOUN .adjunction .nmod
+        | NOUN condition holder
+          | NOUN "citizen" => model holder : ObjectId := ⟨"fixture.wrong.holder"⟩ => {}
+        | PART "'s"
+      | NOUN "residence" .obj => model residence : ObjectId := ⟨"fixture.wrong.residence"⟩ => {}
+    | VERB
+      | AUX " must " .aux => model kind : NKind := .duty => {}
+      | VERB "be protected" => model act : ObjectId := ⟨"fixture.wrong.protect"⟩ => {}
+
+end NativeQualifiedNominalHeadConditions

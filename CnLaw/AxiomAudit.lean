@@ -349,6 +349,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.SourceQuery.evaluatePaired_eq
 #print axioms CnLaw.Syntax.SourceQuery.evaluateRelation_eq
 #print axioms CnLaw.Syntax.SourceQuery.evaluate_wrongProvision
+-- CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
+#print axioms CnLaw.Syntax.SourceQuery.evaluate_preparedProvisionQualifiedMembers
 -- CnLaw.Kernel.Syntax.Query.SourceQueries.Proofs
 #print axioms CnLaw.Syntax.SourcePredicateFrame.modalityBinding_ignores_scoped
 #print axioms CnLaw.Syntax.SourcePredicateFrame.modality_ignores_scoped
@@ -360,6 +362,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.RetainedSource.addressInWindows_compiled
 #print axioms CnLaw.Syntax.RetainedSource.constantModelKnown_eq_selected
 #print axioms CnLaw.Syntax.RetainedSource.declaredModelAt_expected_of_constant
+#print axioms CnLaw.Syntax.RetainedSource.declaredQueryAt_payload
+#print axioms CnLaw.Syntax.RetainedSource.namedQuery_reusesRoot
 -- CnLaw.Kernel.Syntax.Source.DeclaredGeometry
 #print axioms CnLaw.Syntax.ClauseTree.checkedSourceQuotation_eq
 #print axioms CnLaw.Syntax.ClauseTree.components_text_eq_yield

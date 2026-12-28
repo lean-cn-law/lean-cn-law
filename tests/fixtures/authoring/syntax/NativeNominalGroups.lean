@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Kernel.Syntax.Query.Quantifiers
 import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
@@ -910,3 +911,183 @@ formalized_article fixture retained_from .enactedinitial where
         (frame.argumentAt? .nsubj).any fun (argument : SourceArgumentBinding) =>
           argument.nominalFrames.any fun member => (member.quantifierAt? member.headBinding.source).isSome))
 end NativeOuterQuantifierScope
+
+namespace NativeQualifiedProvisionMembers
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel CnLaw.Organization
+edition_family for registered "native-qualified-provision-members" titled "Qualified provision members" where
+  enacted ("initial", 20260101)
+  amended ("later", 20270101)
+formalized_article fixture retained_from .enactedinitial where
+  | S protection source 1 "1" retained_from .enactedinitial through .enactedinitial
+      source 1 "1" retained_from .amendedlater
+      ({ conclusion := "Protection of actual members.", scopeNote := "Each selected edition owns its qualification scope.", value := some frame })
+    | NOUN "agency" .nsubj => model agency : ObjectId := ⟨"fixture.qualified.agency"⟩ => { explanation := "Actual party." }
+    | VERB as frame model duty := NKind.duty
+      | ADP .adjunction .obl
+        | ADP "under" => model legalBasis : NormativeBasis := .sourceRequired => { explanation := "Actual basis." }
+        | NOUN .obl
+          | NOUN "statute" .nmod => model statute : ObjectId := ⟨"fixture.qualified.statute"⟩ => { explanation := "Actual instrument." }
+          | NOUN "provision" => model provision : ObjectId := ⟨"fixture.qualified.provision"⟩ => { explanation := "Actual provision." }
+      | VERB "protect" => model protect : ObjectId := ⟨"fixture.qualified.protect"⟩ => { explanation := "Actual action." }
+      | NOUN .obj
+        | NOUN .adjunction .nmod
+          | NOUN "citizen" => model citizen : ObjectId := ⟨"fixture.qualified.citizen"⟩ => { explanation := "Shared holder scope." }
+          , { description := "Applies to each right.", adjunctDistribution := .distributive }
+        | NOUN through .enactedinitial
+          | NOUN .adjunction .nmod
+            | NOUN
+              | ADJ "private" .amod => model historicalPrivate : ObjectId := ⟨"fixture.qualified.private"⟩ => { explanation := "Nested qualification of asset, not claim." }
+              | NOUN "asset" => model asset : ObjectId := ⟨"fixture.qualified.asset"⟩ => { explanation := "Actual nested owner." }
+            | PART "of" .case
+          | NOUN "claim" => model historicalClaim : ObjectId := ⟨"fixture.qualified.claim"⟩ => { explanation := "Old protected object." }
+        | NOUN retained_from .amendedlater
+          | NOUN
+            | ADJ "private" .amod => model currentPrivate := protection.historicalPrivate => { explanation := "Revised first member only." }
+            | NOUN "property" => model propertyRight : ObjectId := ⟨"fixture.qualified.property"⟩ => { explanation := "First object." }
+          | CCONJ "and"
+          | NOUN "claim" .conj => model currentClaim := protection.historicalClaim => { explanation := "Independent second object." }
+
+formalized_article conditionalFixture retained_from .enactedinitial where
+  | S conditional source 2 "1"
+    | NOUN "agency" .nsubj => model agency := protection.agency => { explanation := "Actual subject." }
+    | VERB as frame model rule := NKind.duty
+      | VERB "protect" => model protect := protection.protect => { explanation := "Actual action." }
+      | NOUN .obj condition claim
+        | NOUN "claim" => model claim := protection.historicalClaim => { explanation := "Independent rule input." }
+
+-- A rule effect selected by its conditions is not an independent modality.
+#guard conditional.frame.query.tree.singlePredicateExtentModality?
+  (sourceNode conditional.frame.query.name) conditional.frame.query.value == none
+private def evidence (force citizen privateFact basis propertyFact claimFact : FactStatus)
+    (party : ObjectId := protection.agency) : ProvisionQualifiedMemberCase where
+  scope := force
+  party
+  participant := .obj
+  legalBasis law provision act _ :=
+    if law == protection.statute && provision == protection.provision && act == protection.protect then basis else .negated
+  qualification := {
+    candidate := party
+    member binding _ := if binding.value == some protection.propertyRight then propertyFact else claimFact
+    modifier owner binding _ :=
+      if binding.value == some protection.citizen then citizen
+      else if binding.value == some protection.asset then .established
+      else if binding.value == some protection.historicalPrivate &&
+        (owner.value == some protection.asset || owner.value == some protection.propertyRight)
+        then privateFact else .negated
+    predicate _ _ _ := .undetermined }
+
+private def statuses := [FactStatus.established, .negated, .undetermined]
+
+-- The source projection, not a caller-supplied edition branch, chooses
+-- the actual member count and local restriction.
+#guard [Edition.enactedinitial,.amendedlater].all fun edition =>
+  (protection.frame.queryAt edition).any fun query =>
+    statuses.all fun force => statuses.all fun citizen => statuses.all fun privateFact =>
+      statuses.all fun basis => statuses.all fun propertyFact => statuses.all fun claimFact =>
+        let common := force.and (citizen.and basis)
+        (query.evaluate (evidence force citizen privateFact basis propertyFact claimFact)).toOption.any fun (kind,rows) =>
+          kind == .duty &&
+          rows.map (fun row => (row.member.value,row.status)) ==
+            (if edition == .enactedinitial then
+              [(some protection.historicalClaim, common.and (privateFact.and claimFact))]
+             else [(some protection.propertyRight, common.and (privateFact.and propertyFact)),
+                (some protection.currentClaim, common.and claimFact)])
+
+#guard (protection.frame.queryAt .amendedlater).any fun query =>
+  let facts := evidence .established .established .negated .established .established .established
+  let moved : ClauseTree ReviewTypeBinding := query.tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``protection.currentPrivate then node.withDependency .obj else node
+  query.tree.components.map (·.text) == moved.components.map (·.text) &&
+    ({ query with originCertificate := none, tree := moved }.evaluate facts).toOption.isNone &&
+    (query.evaluate {facts with party := ⟨"fixture.unrelated"⟩}).toOption.any (fun ((_,rows) : NKind × List NormativeMemberReport) => rows.all (fun row : NormativeMemberReport => row.status == FactStatus.negated)) &&
+    (query.evaluate {facts with legalBasis := fun _ _ _ _ => .undetermined}).toOption.any
+      (fun ((_,rows) : NKind × List NormativeMemberReport) => rows.map NormativeMemberReport.status == [FactStatus.negated,FactStatus.undetermined])
+
+#guard (protection.frame.queryAt .amendedlater).any fun newer =>
+  (protection.frame.queryAt .enactedinitial).any fun older =>
+    ({ newer with selectedProvision := older.selectedProvision }.evaluate
+      (evidence .established .established .established .established .established .established)).toOption.isNone
+-- An unchanged lexical source with missing or conflicting typed modalities
+-- cannot acquire a normative result from wording alone.
+#guard (protection.frame.queryAt .amendedlater).any fun query =>
+  let facts := evidence .established .established .established .established .established .established
+  let mutate := fun conflict => query.tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains (sourceNode query.name) then
+      if conflict then node.withSourcePayload `fixture.conflictingMode none none (some (.modality .prohibition))
+      else node.annotate (fun cat => { cat with payloads := cat.payloads.filter (fun b => b.meaning != some (.modality .duty)) })
+    else node
+  [false,true].all fun conflict =>
+    let altered : ClauseTree ReviewTypeBinding := mutate conflict
+    query.tree.components.map (·.text) == altered.components.map (·.text) &&
+      ({query with tree := altered, originCertificate := none}.evaluate facts).toOption.isNone
+-- The actual old nested owner is distinct from the right. Reject a
+-- fabricated source path, unreachable owner, reordered nested edge,
+-- duplicate exact edge, cross-member attachment, and cycle.
+#guard (protection.frame.queryAt .enactedinitial).any fun old =>
+  (protection.frame.queryAt .amendedlater).any fun current => Id.run do
+    let facts := (evidence .established .established .established .established .established .established).qualification
+    let some oldArgument := old.value.argumentAt? .obj | return false
+    let [member] := oldArgument.nominalStructure | return false
+    let some head := member.headBinding | return false
+    let some nested := member.attachments.find? (fun edge => edge.governed.any (fun b =>
+      b.value == some protection.asset)) | return false
+    let some owner := nested.governed | return false
+    let some revised := current.value.argumentAt? .obj | return false
+    let some claim := revised.nominalStructure.find? (fun value =>
+      value.headBinding.any (fun b => b.value == some protection.currentClaim)) | return false
+    let wrongPath := {nested with governedSource := member.headSource}
+    let wrongOwner := {nested with governed := some {owner with source := member.headSource}}
+    let cycle := {nested with facet := some (.bound head)}
+    return (facts.assess old.tree member).toOption.any (·.status == .established) &&
+      ([ {member with attachments := nested :: member.attachments.filter (· != nested)},
+        {member with attachments := member.attachments.map (fun edge => if edge == nested then wrongPath else edge)},
+        {member with attachments := member.attachments.map (fun edge => if edge == nested then wrongOwner else edge)},
+        {member with attachments := member.attachments ++ [nested]},
+        {member with attachments := member.attachments ++ [cycle]} ] : List SourceNominalMember).all
+        (fun value => (facts.assess old.tree value).toOption.isNone) &&
+      (facts.assess current.tree {claim with attachments := claim.attachments ++ [nested]}).toOption.isNone
+
+-- The same actual source plan is reusable without a source traversal per case.
+#guard [Edition.enactedinitial,.amendedlater].all fun edition =>
+  (protection.frame.queryAt edition).any fun q =>
+    (q.prepareProvisionQualifiedMembers .obj).toOption.any fun plan =>
+      statuses.all fun state =>
+        let facts := evidence .established .established state .established .established .established
+        (q.evaluate facts).toOption == (plan.evaluate facts).toOption
+
+#guard (protection.frame.queryAt .amendedlater).any fun q =>
+  ({q with selectedProvision := none}).prepareProvisionQualifiedMembers .obj |>.toOption.isNone
+-- A root directly exposing the derived frame and its named selector own
+-- the same typed model, source tree and provision in every real edition.
+#guard [Edition.enactedinitial,.amendedlater].all fun edition =>
+  (protection.queryAt edition).any fun sentence =>
+    (protection.frame.queryAt edition).any fun named =>
+      sentence.value.expected == named.value &&
+      sentence.tree.grammar == named.tree.grammar &&
+      sentence.reading.source == named.reading.source &&
+      sentence.selectedProvision == named.selectedProvision &&
+      (SourceQuery.retainedNodeIn? sentence (Lean.Name.mkSimple "missingField") none sentence.value.expected).isNone
+
+#guard (protection.queryAt .amendedlater).any fun current =>
+  (protection.queryAt .enactedinitial).any fun old =>
+    (protection.frame.queryAt .amendedlater).any fun named =>
+      (SourceQuery.retainedNodeIn? {current with selectedProvision := old.selectedProvision}
+        (sourceNode named.name) none current.value.expected).isNone
+
+-- The same declared source still verifies its actual anchor geometry,
+-- not just the lexical printing. Removing the required anchor cannot
+-- feed either root or named selection.
+#guard (protection.queryAt .amendedlater).any fun source =>
+  let altered : ClauseTree ReviewTypeBinding := source.tree.fold fun label children =>
+    let label := match label with
+      | .terminal cat word =>
+        if cat.fields.contains ``protection.currentPrivate then
+          .terminal {cat with anchor := none, tokenLayout := .token} word
+        else label
+      | _ => label
+    RoseTree.node label children
+  altered.components.map (·.text) == source.tree.components.map (·.text) &&
+    (protection.retainedSource.evaluate .amendedlater altered).isNone
+end NativeQualifiedProvisionMembers

@@ -128,10 +128,24 @@ private structure RetainedExpansionState where
   clauseCommands := clauseCommands.push (← `(def $retainedSyntax := $assembled))
   let some addressAt := sourceAddress
     | Macro.throwErrorAt authoredItem "declare a source address before the sentence model"
+  -- A direct root value is the projection of the exact same prepared tuple
+  -- as its named field. Schedule the shared evaluator before both readers.
+  -- It has the same selected dependencies as the former root evaluator.
+  let directRoot := if subjectGroup.isSome then none else directRetainedRootField? history selected
+  let (sharedRoot, rootProjection, sharedCommand) ← match directRoot with
+    | none => pure (none, none, none)
+    | some (name, index) => do
+      let wordWindows ← children.foldlM (fun acc child => selectedLeafWindows child acc) {}
+      let (payloads, command) ← retainedPhrasePayloadPlan mapping editions retainedSyntax words selected wordWindows
+      let projection ← retainedRootProjection payloads index
+      pure (some (payloads, name), some projection, some command)
+  if let some command := sharedCommand then clauseCommands := clauseCommands.push command
   let interpretation ← match history with
     | `(({ conclusion := $conclusion:str, scopeNote := $scope:str, value := $model:term })) => do
       let wordWindows ← children.foldlM (fun acc child => selectedLeafWindows child acc) {}
-      let evaluate ← selectedEvaluator editions retainedSyntax words selected model wordWindows
+      let evaluate ← match rootProjection with
+        | some projection => pure projection
+        | none => selectedEvaluator editions retainedSyntax words selected model wordWindows
       `(({ conclusion := $conclusion, scopeNote := $scope, evaluate := $evaluate } :
         RetainedInterpretation _ _ _))
     | _ =>
@@ -205,7 +219,7 @@ private structure RetainedExpansionState where
   if inlineModel then
     let wordWindows ← children.foldlM (fun acc child => selectedLeafWindows child acc) {}
     clauseCommands ← appendRetainedPhraseQueries ns mapping editions retainedSyntax words selected wordWindows clauseCommands
-      (inferred && selected.any (·.numbered))
+      (inferred && selected.any (·.numbered)) sharedRoot
   clauseCommands := clauseCommands.push (← `(
     def $view := fun edition => ($binding edition).map RetainedSentenceBinding.view))
   let occurrences := mkIdentFrom mapping (mapping.getId.str "termOccurrencesAt")

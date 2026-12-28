@@ -995,10 +995,21 @@ def retainedConditionEffects (item : Syntax)
     -- A predicate coordination can receive an external subject requirement.
     -- Its closed source modality belongs to the actual governing phrase,
     -- independently of whether that phrase itself owns condition operands.
-    let predicateGroup := part.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
-      [`S, `VERB].contains part[1].getId && !(phraseModels part).isEmpty &&
+    let predicatePhrase := part.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
+      [`S, `VERB].contains part[1].getId && !(phraseModels part).isEmpty
+    let predicateGroup := predicatePhrase &&
       predicateCoordinationShape (part[6].getArgs.map fun child => ⟨child⟩)
-    unless ownsCondition || predicateGroup do continue
+    -- An explicitly projected single predicate can also carry a closed
+    -- scope modality at its actual extent. Do not turn a condition rule's
+    -- declared effect into an independent lexical modality.
+    let singleProjection := predicatePhrase && !ownsCondition &&
+      part[4].getArgs.any (fun spec => match (⟨spec⟩ : TSyntax `articlePhraseExport) with
+        | `(articlePhraseExport| as $_:ident $[: $_:term]?) => true
+        | _ => false) &&
+      (if part[1].getId == `S then sourcePredicateShape (part[6].getArgs.map fun child => ⟨child⟩)
+        else localPredicateShape (part[6].getArgs.map fun child => ⟨child⟩))
+    let predicateScope := predicateGroup || singleProjection
+    unless ownsCondition || predicateScope do continue
     for spec in part[4].getArgs do
       let `(articlePhraseExport| model $id:ident $[: $ty:term]? := $rhs:term) :=
         (⟨spec⟩ : TSyntax `articlePhraseExport) | continue
@@ -1036,9 +1047,9 @@ def retainedConditionEffects (item : Syntax)
         let key := mapping ++ id.getId
         if ownsCondition then effects := effects.insert key
         -- A closed NKind can be a rule's value without being a distinct
-        -- grammatical modality over coordinated predicates. Only the
-        -- actual predicate group needs a source scope payload.
-        if closed && predicateGroup then
+        -- grammatical modality. Only an actual group or explicitly
+        -- projected single predicate extent receives the source scope payload.
+        if closed && predicateScope then
           if let some pos := part[1].getPos? then
             closedEffects := closedEffects.insert (pos.byteIdx, key) rhs
   return (effects, closedEffects)

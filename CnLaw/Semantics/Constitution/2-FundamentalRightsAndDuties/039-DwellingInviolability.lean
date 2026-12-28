@@ -238,9 +238,19 @@ open prohibitDwellingIntrusions (branches unlawfulSearch search unlawfulEntry en
           node.children.head?.any (·.value.cat.dependency == some .advmod) &&
           (node.value.cat.dependency == some .conj) == (act == "侵入")
 
-#guard branches == [(unlawfulSearch, search), (unlawfulEntry, entry)]
-#guard branches == [(⟨"cn.constitution.art39.unlawfulDwellingSearch"⟩, ⟨"cn.constitution.art39.searchDwelling"⟩),
-  (⟨"cn.constitution.art39.unlawfulDwellingEntry"⟩, ⟨"cn.constitution.art39.enterDwelling"⟩)]
+-- Check the actual predicate frames and their independently located adverbial
+-- condition occurrences, rather than recreating the former authored tuple.
+private def branchFacts39 : List (Option (ObjectId × ObjectId)) := (branches.zip [`unlawfulSearch, `unlawfulEntry]).map fun (frame, key) => do
+  let (path, condition) ← prohibitDwellingIntrusions.syntax.conditionObjectAt? key
+  guard (path.take frame.source.depth == frame.source && path != frame.headSource)
+  guard ((prohibitDwellingIntrusions.syntax.subtreeAt path).any fun node =>
+    node.value.cat.dependency == some .advmod)
+  let act ← frame.predicate
+  return (condition, act)
+#guard branches.length == 2 && branches.map (·.predicate) == [some search, some entry]
+#guard branchFacts39 == [some (unlawfulSearch, search), some (unlawfulEntry, entry)]
+#guard branchFacts39 == [some (⟨"cn.constitution.art39.unlawfulDwellingSearch"⟩, ⟨"cn.constitution.art39.searchDwelling"⟩),
+  some (⟨"cn.constitution.art39.unlawfulDwellingEntry"⟩, ⟨"cn.constitution.art39.enterDwelling"⟩)]
 -- Same words and event. Change only the governing operator or the evidence
 -- key on the first modifier, never the independent observations.
 private def changed39 (change : ClauseCategory LegalModel.ReviewTypeBinding →

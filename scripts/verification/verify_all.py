@@ -8,6 +8,8 @@ from pathlib import Path
 import subprocess
 import sys
 
+from legacy_import_baseline import context_for_run, dispatch_branch, sha
+
 
 ROOT = Path(__file__).resolve().parents[2]
 STAGES = {
@@ -50,6 +52,26 @@ def resolve_commit(ref: str) -> str:
     ).strip()
 
 
+def dispatched_comparison_ref(root: Path, env: dict[str, str]) -> str:
+    # A manual draft can merge official main as its SECOND parent. The
+    # protected-baseline setup already authenticated the real common ancestor;
+    # revalidate that exact pin, including repository and history completeness.
+    if dispatch_branch(env):
+        context = context_for_run(root, env) if sha(env.get("GITHUB_SHA")) else None
+        if context is None:
+            raise ValueError("manual draft requires a verified protected comparison base")
+        return context["base"]
+    # Keep the existing first-parent comparison for main and the two
+    # single-commit official sync walls. This does not grant a hotspot exemption.
+    ref = env.get("GITHUB_REF")
+    if ref == "refs/heads/main" or (
+            ref in ("refs/heads/bot/sync-status", "refs/heads/bot/sync-contributors")
+            and env.get("GITHUB_REPOSITORY") == "lean-cn-law/lean-cn-law"
+            and env.get("GITHUB_ACTOR") == "github-actions[bot]"):
+        return "HEAD^1"
+    raise ValueError("unsupported workflow_dispatch ref for comparison")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", choices=STAGES, help="run only this stage")
@@ -80,8 +102,7 @@ def main(argv: list[str] | None = None) -> int:
                     resolve_commit("HEAD^2")
                     ref = "HEAD^1"
                 elif event == "workflow_dispatch":
-                    # The wall bot dispatches CI on its single commit on top of main.
-                    ref = "HEAD^1"
+                    ref = dispatched_comparison_ref(ROOT, os.environ)
                 elif event != "push":
                     parser.error("--ci requires a pull_request, workflow_dispatch or push event")
             elif args.pr and ref is None:
@@ -101,6 +122,8 @@ def main(argv: list[str] | None = None) -> int:
                 base = resolve_commit(ref)
                 if args.pr and base == resolve_commit("HEAD"):
                     parser.error("--pr requires commits after the baseline")
+        except ValueError as exc:
+            parser.error(str(exc))
         except (OSError, subprocess.CalledProcessError):
             parser.error("cannot resolve the comparison base or the PR merge parents")
 

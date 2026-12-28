@@ -106,7 +106,12 @@ formalized_article article100
     -- AI 层级原文：句子｜设区的市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规和本省、自治区的地方性法规相抵触的前提下，可以依照法律规定制定地方性法规，报本省、自治区人民代表大会常务委员会批准后施行。
     | NOUN  -- AI 层级原文：名词短语｜设区的市的人民代表大会和它们的常务委员会
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜设区的市的
-        | NOUN "设区的市" => model city := localElection.city => { explanation := "保留设区限定，不能仅凭市名识别。" }
+        | NOUN as eligibleCity
+          | VERB .adjunction .acl
+            | VERB "设" => model partition := localElection.partition => { explanation := "设区须按实际证据确认。" }
+            | NOUN "区" .obj => model districts := localElection.districts => { explanation := "市所设的区。" }
+            | PART "的", { explanation := "只限定本款所指的市。" }
+          | NOUN "市" => model city := localElection.city => { explanation := "保留实际设区限定，不能仅凭市名识别。" }
         | PART "的", { explanation := "限定人大，也限定其常委会的所属。", value := .term cityLegislation.congress }
       | NOUN  -- AI 层级原文：名词短语｜人民代表大会和它们的常务委员会
         | NOUN "人民代表大会" => model congress := ordinaryLocal.congress => { explanation := "制定机关之一。" }
@@ -205,21 +210,13 @@ formalized_article article100
       | VERB "施行" =>
           model implement : ObjectId := ⟨"cn.action.bringIntoEffect"⟩ =>
             { explanation := "获准不表示已施行。" }
-      , { formalization := fun node =>
-          model procedure :=
-            (fun (area : ObjectId) (districts : Option Bool) (actor : ObjectRef ⊕ ObjectId) (parent : ObjectId) =>
-              if (area, districts) == cityLegislation.city && cityLegislation.receivingAreas.contains parent &&
-                [Sum.inl cityLegislation.congress, Sum.inr cityLegislation.committee].contains actor then
-                some (cityLegislation.discretion, cityLegislation.basis, cityLegislation.enact,
-                  cityLegislation.instrument, cityLegislation.submit, cityLegislation.home, parent,
-                  cityLegislation.recipient, cityLegislation.approval, cityLegislation.after, cityLegislation.implement)
-              else none) => node }
     | PUNCT "。"
 
 
 end CnLaw.Semantics.Constitution.LocalLegislation
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«100-LocalLegislation»
 import CnLawNational.N.Constitution.S001.Part002
 open CnLaw CnLaw.Syntax CnLaw.Objects
@@ -239,12 +236,79 @@ open CnLawNational.N.Constitution.S001
     .amended1999, .amended2004, .amended2018]
   dates.filter (fun e => (cityLegislation.modelAt e).isSome) == [.amended2018] &&
     dates.all (fun e => (provinceLegislation.modelAt e).isSome)
+-- The actual selected nominal carries its own relative predicate. The
+-- caller observes that predicate; the law does not supply a boolean fact.
+private def qualification100 (tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding)
+    (area : ObjectId) (district : Option Bool) : Option CnLaw.Organization.FactStatus := do
+  let [member] ← tree.nominalMembersFor? ``cityLegislation.eligibleCity | none
+  let .ok plan := member.prepareQualification tree | none
+  let [.predication group] := plan.observations | none
+  let [frame] := group.predicates | none
+  guard (frame.predicate == some cityLegislation.partition &&
+    frame.membersAt? .obj == some [cityLegislation.districts])
+  let facts := QualifiedNominalSelectionCase.forObservedPredicate area
+    cityLegislation.partition cityLegislation.districts .obj
+    ((district.map CnLaw.Organization.FactStatus.ofBool).getD .undetermined)
+  return (facts.assessPrepared plan).status
+
+private def citySource100 (edition : CnLaw.Semantics.Constitution.Edition) : Option NativeSentenceSource := do
+  let [source] := (article100.nativeSourcesAt edition).filter
+    (·.reading.source.provision.paragraph == "2") | none
+  return source
+
+-- Read a named occurrence from this exact selected tree. Its value and
+-- category come from the same native source binding used by other queries.
+private def selectedBinding100 (tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding)
+    (field : Lean.Name) : Option (SourceBinding (Option ObjectId)) := do
+  let some (path,node) := tree.fieldOccurrence? field | none
+  sourceBindingOfNamed path field node.value
+
+-- This is a caller-side projection of the selected legal source (not a
+-- second authored rule). The existing qualified-nominal evaluator selects
+-- an eligible city before the actual actor and parent-area fields are used.
+private def cityProcedure100 (source : NativeSentenceSource)
+    (edition : CnLaw.Semantics.Constitution.Edition)
+    (area : ObjectId) (district : Option Bool) (actor : ObjectRef ⊕ ObjectId) (parent : ObjectId) := do
+  let selected ← cityLegislation.modelAt edition
+  guard (source.hasSelectedProvision && source.tree.matchesReading source.reading &&
+    source.reading.source == selected.reading.source)
+  guard (source.tree.nominalFrameFor? ``cityLegislation.eligibleCity == some selected.expected.eligibleCity)
+  let status ← qualification100 source.tree area district
+  let binding := selectedBinding100 source.tree
+  let congress ← (binding ``cityLegislation.congress).bind (·.reference?)
+  let committee ← (binding ``cityLegislation.committee).bind (·.value)
+  guard (status == CnLaw.Organization.FactStatus.established && selected.expected.receivingAreas.contains parent &&
+    [Sum.inl congress, Sum.inr committee].contains actor)
+  let some (.modality discretion) := (binding ``cityLegislation.discretion).bind (·.meaning) | none
+  let basis ← (binding ``cityLegislation.basis).bind (·.value)
+  let enact ← (binding ``cityLegislation.enact).bind (·.value)
+  let instrument ← (binding ``cityLegislation.instrument).bind (·.value)
+  let submit ← (binding ``cityLegislation.submit).bind (·.value)
+  let home ← (binding ``cityLegislation.home).bind (·.value)
+  let recipient ← (binding ``cityLegislation.recipient).bind (·.value)
+  let approval ← (binding ``cityLegislation.approval).bind (·.value)
+  let after ← (binding ``cityLegislation.after).bind (·.value)
+  let implement ← (binding ``cityLegislation.implement).bind (·.value)
+  return (discretion, basis, enact, instrument, submit, home, parent, recipient, approval, after, implement)
+
+#guard (citySource100 .amended2018).any fun source =>
+  qualification100 source.tree divisionOutline.kindCity (some true) == some .established &&
+  qualification100 source.tree divisionOutline.kindCity (some false) == some .negated &&
+  qualification100 source.tree divisionOutline.kindCity none == some .undetermined &&
+  qualification100 source.tree divisionOutline.kindMunicipality (some true) == some .negated &&
+  (let wrong : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := source.tree.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .acl then node.withDependency .obj else node
+   source.tree.components.map (·.text) == wrong.components.map (·.text) &&
+   qualification100 wrong divisionOutline.kindCity (some true) == none)
+
 #guard
   let body : ObjectRef ⊕ ObjectId := .inl (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩)
   let committee : ObjectId := ⟨"cn.organ.localCongress.standingCommittee"⟩
   let filing := fun area organ => (provinceLegislation.procedure area organ).map fun r => r.2.2.2.2
   let consent := fun flag actor parent =>
-    (cityLegislation.procedure divisionOutline.kindCity flag actor parent).map fun r => r.2.2.2.2.2.2.2
+    (citySource100 .amended2018).bind fun source =>
+      (cityProcedure100 source .amended2018 divisionOutline.kindCity flag actor parent).map fun r => r.2.2.2.2.2.2.2
   let target := some (committee, (⟨"cn.action.approve"⟩ : ObjectId),
     (⟨"relation.time.after"⟩ : ObjectId), (⟨"cn.action.bringIntoEffect"⟩ : ObjectId))
   filing divisionOutline.kindProvince body == some (⟨"cn-npcsc"⟩, ⟨"cn.action.fileForRecord"⟩) &&
@@ -255,7 +319,13 @@ open CnLawNational.N.Constitution.S001
     consent none body divisionOutline.kindProvince == none &&
     consent (some false) body divisionOutline.kindProvince == none &&
     consent (some true) body divisionOutline.kindMunicipality == none &&
-    consent (some true) (.inr ⟨"cn-npcsc"⟩) divisionOutline.kindProvince == none
+    consent (some true) (.inr ⟨"cn-npcsc"⟩) divisionOutline.kindProvince == none &&
+    (citySource100 .amended2018).any (fun source =>
+      (cityProcedure100 source .amended2018 divisionOutline.kindMunicipality (some true) body divisionOutline.kindProvince).isNone &&
+      (cityProcedure100 source .enacted1982 divisionOutline.kindCity (some true) body divisionOutline.kindProvince).isNone) &&
+    (article100.nativeSourcesAt .amended2018).any (fun source =>
+      source.reading.source.provision.paragraph == "1" &&
+      (cityProcedure100 source .amended2018 divisionOutline.kindCity (some true) body divisionOutline.kindProvince).isNone)
 #guard
   let actor : ObjectId := ⟨"test.local"⟩
   let city : ObjectId := ⟨"test.city"⟩
@@ -280,6 +350,12 @@ open CnLawNational.N.Constitution.S001
 -- The selected sentence must expose the same operations as its named nodes.
 example : (provinceLegislation.modelAt .amended2018).map (·.expected.nonConflictAt) = some provinceLegislation.nonConflictAt := rfl
 example : (provinceLegislation.modelAt .amended2018).map (·.expected.procedure) = some provinceLegislation.procedure := rfl
-example : (cityLegislation.modelAt .amended2018).map (·.expected.nonConflictAt) = some cityLegislation.nonConflictAt := rfl
-example : (cityLegislation.modelAt .amended2018).map (·.expected.procedure) = some cityLegislation.procedure := rfl
+-- nonConflictAt is an independently named actual relation declaration,
+-- not a member of the sentence's selected structural collection record.
+#guard (citySource100 .amended2018).any fun source =>
+  (cityLegislation.modelAt .amended2018).any fun model =>
+    source.reading.source == model.reading.source &&
+    (source.tree.fieldOccurrence? ``cityLegislation.nonConflictAt).isSome &&
+    source.tree.nominalFrameFor? ``cityLegislation.eligibleCity == some model.expected.eligibleCity &&
+    model.expected.eligibleCity.headBinding.value == cityLegislation.city
 CNLAW-END-TESTS -/

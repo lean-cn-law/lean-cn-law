@@ -848,4 +848,54 @@ def SourceQuery.retainedNodeIn? (sentence : SourceQuery Component (LegalModel Mo
   unless sentence.hasSelectedProvision do none
   return SourceQuery.forNode sentence.tree sentence.reading name value
 
+/-- If the actual retained sentence value is a projection of its checked
+payload plan, a successful root query retains that exact projection. -/
+theorem RetainedSource.declaredQueryAt_payload {Edition Value Payload : Type} {Component : Type u}
+    [DecidableEq Edition] [Hashable Edition] (name : Lean.Name)
+    (scope : CnLaw.Edition.QueryScope Edition Time)
+    (source : RetainedSource Edition Component Value) (edition : Edition)
+    (payloads : ClauseTree Component → Option Payload) (project : Payload → Value)
+    (evaluate : ∀ tree, source.evaluate edition tree = (payloads tree).map project)
+    (sentence : SourceQuery Component (LegalModel Value))
+    (selected : source.declaredQueryAt? name scope edition = some sentence) :
+    (payloads sentence.tree).map project = some sentence.value.expected := by
+  unfold declaredQueryAt? declaredSelection? at selected
+  cases native : source.nativeReadingAt? scope edition with
+  | none => simp [native] at selected
+  | some actual =>
+    obtain ⟨tree, reading⟩ := actual
+    cases payload : payloads tree with
+    | none => simp [native, evaluate tree, payload] at selected
+    | some value =>
+      have exactSentence : SourceQuery.forModel tree name ⟨reading, project value⟩ = sentence := by
+        simpa [native, evaluate tree, payload, Option.map_some] using selected
+      subst sentence
+      simp [SourceQuery.forModel, SourceQuery.forNode, payload]
+
+/-- Reusing an exact root field is extensionally the previous named query
+that re-ran the same plan, including absent source or absent payload. -/
+theorem RetainedSource.namedQuery_reusesRoot {Edition Value Payload : Type} {Component : Type u}
+    [DecidableEq Edition] [Hashable Edition] (name field : Lean.Name) (slot : Option Lean.Name)
+    (scope : CnLaw.Edition.QueryScope Edition Time)
+    (source : RetainedSource Edition Component Value) (edition : Edition)
+    (payloads : ClauseTree Component → Option Payload) (project : Payload → Value)
+    (evaluate : ∀ tree, source.evaluate edition tree = (payloads tree).map project) :
+    (match source.declaredQueryAt? name scope edition with
+     | none => none
+     | some sentence => SourceQuery.retainedNodeIn? sentence field slot sentence.value.expected) =
+    (match source.declaredQueryAt? name scope edition with
+     | none => none
+     | some sentence => match payloads sentence.tree with
+       | none => none
+       | some value => SourceQuery.retainedNodeIn? sentence field slot (project value)) := by
+  cases selected : source.declaredQueryAt? name scope edition with
+  | none => rfl
+  | some sentence =>
+    have exact := source.declaredQueryAt_payload name scope edition payloads project evaluate sentence selected
+    cases payload : payloads sentence.tree with
+    | none => simp [payload] at exact
+    | some value =>
+      have equal : project value = sentence.value.expected := by simpa [payload] using exact
+      simp [payload, equal]
+
 end CnLaw.Syntax

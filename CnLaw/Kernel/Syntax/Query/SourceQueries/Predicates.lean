@@ -392,6 +392,16 @@ def ClauseTree.predicateFramesAt? (tree : ClauseTree Component) (path : GornAddr
     Option (List SourcePredicateFrame) :=
   tree.predicateExtentFrames? path true
 
+/-- An independently typed modality of this exact single-predicate extent.
+This does not attach an enclosing group's modality to any lexical member. -/
+def ClauseTree.singlePredicateExtentModality? (tree : ClauseTree Component)
+    (key : Lean.Name) (frame : SourcePredicateFrame) : Option (SourceBinding CnLaw.NKind) := do
+  let some (path, node) := tree.fieldOccurrence? key | none
+  let [actual] ← tree.predicateExtentFrames? path false | none
+  guard (actual == frame)
+  let [modality] := (frame.modalityBinding?.toList ++ (projectionModality? node.value path).toList).eraseDups | none
+  return modality
+
 /-- Read a complementary predication only from the actual governed clause or
 open complement. The existing local argument and predicate-extent readers
 retain independent and controlled subjects at their own source occurrences. -/

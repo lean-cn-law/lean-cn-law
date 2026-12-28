@@ -212,28 +212,64 @@ structure QualifiedNominalSelectionReport where
   status : FactStatus
   deriving BEq
 
-def QualifiedNominalSelectionCase.assess (facts : QualifiedNominalSelectionCase)
-    (tree : ClauseTree Component) (nominal : SourceNominalMember) :
-    Except ConditionError QualifiedNominalSelectionReport := do
+/-- Actual resolved observations for one nominal member. A nested bound
+modifier retains its own governor, while a relative predicate keeps the
+ordinary checked nominal predicate group. -/
+inductive QualifiedNominalObservation where
+  | bound (owner modifier : SourceBinding (Option ObjectId))
+  | predication (group : SourceNominalPredicateGroup)
+
+/-- Source-checked plan, independent of caller facts. This is the same
+member attachment geometry used by the ordinary qualified nominal query. -/
+structure QualifiedNominalSelectionPlan where
+  head : SourceBinding (Option ObjectId)
+  observations : List QualifiedNominalObservation
+
+def SourceNominalMember.prepareQualification (nominal : SourceNominalMember)
+    (tree : ClauseTree Component) : Except ConditionError QualifiedNominalSelectionPlan := do
   unless nominal.resolution != .unresolved do throw .invalidScope
   let some head := nominal.headBinding | throw .invalidScope
-  let mut status := facts.member head facts.candidate
+  unless head.source == nominal.headSource &&
+      nominal.attachments.eraseDups.length == nominal.attachments.length do throw .invalidScope
+  let mut observations := []
+  let mut owners := [(head, [head])]
   for edge in nominal.attachments do
     -- The independently apposed member has no restrictive effect here.
     if edge.appositionScope.isSome then continue
-    unless edge.governedSource == nominal.headSource && edge.governed == some head do
-      throw .invalidScope
+    -- Actual geometry introduces each nested modifier before its own edges.
+    -- Exact reached bindings, not matching identities, establish reachability.
+    let some owner := edge.governed | throw .invalidScope
+    let ancestry := (owners.filter (fun entry => entry.1 == owner)).flatMap (·.2)
+    unless edge.governedSource == owner.source && !ancestry.isEmpty do throw .invalidScope
     match edge.facet with
     | some (.predication _) =>
-      let some group := tree.nominalPredicateGroup? head edge.role edge.attachment | throw .invalidScope
-      status := status.and (group.evaluate fun frame => facts.predicate group frame facts.candidate)
+      let some group := tree.nominalPredicateGroup? owner edge.role edge.attachment | throw .invalidScope
+      observations := .predication group :: observations
     | some (.bound modifier) =>
-      -- A typed interpretation is not mere lexical membership evidence.
       unless modifier.meaning.isNone && (modifier.value.isSome || modifier.referent.isSome) do
         throw .invalidScope
-      status := status.and (facts.modifier head modifier facts.candidate)
+      unless !ancestry.contains modifier do throw .invalidScope
+      observations := .bound owner modifier :: observations
+      owners := (modifier, (modifier :: ancestry).eraseDups) :: owners
     | none => throw .invalidScope
-  return ⟨head,status⟩
+  return ⟨head, observations.reverse⟩
+
+/-- Evaluation of the actual checked plan needs only the caller's evidence.
+No source selection or tree traversal is repeated per case. -/
+def QualifiedNominalSelectionCase.assessPrepared (facts : QualifiedNominalSelectionCase)
+    (plan : QualifiedNominalSelectionPlan) : QualifiedNominalSelectionReport :=
+  let status := plan.observations.foldl (fun current observation =>
+    current.and (match observation with
+      | .bound owner modifier => facts.modifier owner modifier facts.candidate
+      | .predication group => group.evaluate fun frame => facts.predicate group frame facts.candidate))
+    (facts.member plan.head facts.candidate)
+  ⟨plan.head, status⟩
+
+def QualifiedNominalSelectionCase.assess (facts : QualifiedNominalSelectionCase)
+    (tree : ClauseTree Component) (nominal : SourceNominalMember) :
+    Except ConditionError QualifiedNominalSelectionReport := do
+  let plan ← nominal.prepareQualification tree
+  return facts.assessPrepared plan
 
 instance : SourceQueryEvaluation (List SourceNominalMember) QualifiedNominalSelectionCase
     (Except ConditionError (List QualifiedNominalSelectionReport)) where
@@ -243,6 +279,88 @@ instance : SourceQueryEvaluation (List SourceNominalMember) QualifiedNominalSele
       throw .invalidScope
     unless members == query.value do throw .incompatibleEffects
     members.mapM (facts.assess query.tree)
+
+/-- A case about provision-bound protection or other explicitly interpreted
+normative action, with a stipulated party and independent facts about each
+actual nominal member. The selected source supplies the law, action and
+both local and shared qualification geometry. -/
+structure ProvisionQualifiedMemberCase where
+  scope : FactStatus
+  party : ObjectId
+  participant : UD.DepRel
+  legalBasis : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus
+  qualification : QualifiedNominalSelectionCase
+
+/-- A selected predicate and its actual qualified member plans, independent
+of case evidence. The original modality, source bindings and legal basis
+remain attached; no caller may manufacture a source selection from them. -/
+structure ProvisionQualifiedMemberPlan where
+  mode : SourceBinding NKind
+  role : UD.DepRel
+  party : ObjectId
+  action : ObjectId
+  law : ObjectId
+  provision : ObjectId
+  members : List QualifiedNominalSelectionPlan
+
+def SourceQuery.prepareProvisionQualifiedMembers (query : SourceQuery Component SourcePredicateFrame)
+    (role : UD.DepRel) : Except ConditionError ProvisionQualifiedMemberPlan := do
+  let some query := query.validatedOrigins? | throw .invalidScope
+  let frame ← query.validatedPredicateFrame
+  let some mode := query.tree.singlePredicateExtentModality? (sourceNode query.name) frame | throw .invalidScope
+  unless [CnLaw.NKind.duty, .right, .permission, .power, .prohibition].contains mode.value do throw .invalidScope
+  unless [.obj, .iobj].contains role do throw .invalidScope
+  let some party := frame.subjectBinding?.bind (·.value) | throw .invalidScope
+  let some action := frame.predicate | throw .invalidScope
+  let some (law, provision) := frame.legalProvision? | throw .invalidScope
+  let some argument := frame.argumentAt? role | throw .invalidScope
+  let .nominal selected := argument.value | throw .invalidScope
+  let members := argument.nominalStructure
+  unless !members.isEmpty && members.map (·.headBinding) == selected.map some &&
+      (selected.map (·.source)).eraseDups.length == selected.length &&
+      members.all (fun member => member.choiceScopes.isEmpty) do throw .invalidScope
+  let plans ← members.mapM fun member => member.prepareQualification query.tree
+  unless plans.all (fun plan => plan.head.value.isSome) do throw .invalidScope
+  return ⟨mode,role,party,action,law,provision,plans⟩
+
+/-- Evaluate the independently authenticated source plan with arbitrary
+case facts. A member retains its exact local and shared qualifiers. -/
+def ProvisionQualifiedMemberPlan.evaluate (plan : ProvisionQualifiedMemberPlan)
+    (facts : ProvisionQualifiedMemberCase) :
+    Except ConditionError (NKind × List NormativeMemberReport) := do
+  unless plan.role == facts.participant do throw .invalidScope
+  let scope := Observation.partyScope facts.scope plan.party facts.party
+  let rows ← plan.members.mapM fun member => do
+    let report := facts.qualification.assessPrepared member
+    let some target := report.member.value | throw .invalidScope
+    return (⟨report.member,
+      scope.and ((facts.legalBasis plan.law plan.provision plan.action target).and report.status)⟩ : NormativeMemberReport)
+  return (plan.mode.value, rows)
+
+instance instProvisionQualifiedMemberQuery : SourceQueryEvaluation SourcePredicateFrame ProvisionQualifiedMemberCase
+    (Except ConditionError (CnLaw.NKind × List NormativeMemberReport)) where
+  localOccurrence := true
+  evaluate query facts := do
+    let plan ← query.prepareProvisionQualifiedMembers facts.participant
+    plan.evaluate facts
+
+/-- Prove the actual source query equals its prepared case evaluator once.
+The hypothesis is an equality about real source preparation, not an assumed
+case result or legal status. -/
+theorem SourceQuery.evaluate_preparedProvisionQualifiedMembers
+    (query : SourceQuery Component SourcePredicateFrame)
+    (facts : ProvisionQualifiedMemberCase) (plan : ProvisionQualifiedMemberPlan)
+    (prepared : query.prepareProvisionQualifiedMembers facts.participant = .ok plan) :
+    query.evaluate facts = plan.evaluate facts := by
+  cases selected : query.hasSelectedProvision with
+  | false =>
+    simp [SourceQuery.prepareProvisionQualifiedMembers, SourceQuery.validatedOrigins?, selected] at prepared
+  | true =>
+    change (if query.hasSelectedProvision && query.hasSelectedProvision then
+      (do let actual ← query.prepareProvisionQualifiedMembers facts.participant
+          actual.evaluate facts)
+      else .error .invalidScope) = plan.evaluate facts
+    simp [selected, prepared]; rfl
 
 /-- Resolve only the actual nominal alternatives governed by the selected
 argument member and role. The underlying geometry is shared with the

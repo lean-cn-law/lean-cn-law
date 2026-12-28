@@ -201,7 +201,10 @@ class VerifyAllTests(unittest.TestCase):
 
     def test_dispatched_wall_check_uses_single_parent(self) -> None:
         self.git.return_value = "c" * 40 + "\n"
-        with patch.dict(os.environ, GITHUB_EVENT_NAME="workflow_dispatch"):
+        with patch.dict(os.environ, GITHUB_EVENT_NAME="workflow_dispatch",
+                        GITHUB_REF="refs/heads/bot/sync-status",
+                        GITHUB_REPOSITORY="lean-cn-law/lean-cn-law",
+                        GITHUB_ACTOR="github-actions[bot]"):
             self.assertEqual(verify_all.main(["--stage", "topic", "--ci"]), 0)
         self.git.assert_called_once_with(
             ["git", "rev-parse", "--verify", "--end-of-options", "HEAD^1^{commit}"],
@@ -216,6 +219,23 @@ class VerifyAllTests(unittest.TestCase):
             ("scripts/generated_hotspots.py", "--check-topic", "--base", "c" * 40, "--ci"),
             ("scripts/article_dedup_index.py", "--check-topic", "--base", "c" * 40),
         ])
+
+    def test_manual_dispatch_uses_validated_protected_base_for_both_stages(self) -> None:
+        official = "d" * 40
+        self.git.return_value = official + "\n"
+        with patch.dict(os.environ, GITHUB_EVENT_NAME="workflow_dispatch",
+                        GITHUB_REF="refs/heads/draft", GITHUB_SHA="e" * 40):
+            with patch.object(verify_all, "context_for_run", return_value={"base": official}):
+                for stage in ("topic", "checks"):
+                    self.assertEqual(verify_all.main(["--stage", stage, "--ci"]), 0)
+            with patch.object(verify_all, "context_for_run", return_value=None):
+                with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                    verify_all.main(["--stage", "topic", "--ci"])
+        self.assertEqual(self.run.call_count, 13)
+        for command in self.commands():
+            if "--base" in command:
+                self.assertEqual(command[command.index("--base") + 1], official)
+        self.assertNotIn("HEAD^1^{commit}", str(self.git.call_args_list))
 
     def test_no_base_skips_parent_lookup_but_keeps_layout_check(self) -> None:
         self.assertEqual(verify_all.main(["--stage", "topic", "--no-base"]), 0)

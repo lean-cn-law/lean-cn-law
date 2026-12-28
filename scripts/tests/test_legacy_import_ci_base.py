@@ -9,6 +9,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from legacy_import_baseline import (MAIN, PIN, ENV, context_for_run, prepare_ci,
                                     set_context, trusted_context, verify_context)
+from verification.verify_all import dispatched_comparison_ref
+from generated_hotspots import collect_topic_git_paths, check_generated_hotspot_isolation
 
 OFFICIAL = "https://github.com/lean-cn-law/lean-cn-law.git"
 
@@ -91,6 +93,40 @@ class ProtectedBase(unittest.TestCase):
         self.assertEqual(result["base"], self.base)
         self.assertEqual(self.git(repo, "merge-base", MAIN, self.draft), self.base)
 
+    def test_manual_topic_base_follows_actual_second_parent_and_rejects_topic_hotspots(self):
+        # Official main independently changes a generated hotspot. Draft merges
+        # main second, exactly as a manual draft workflow would be dispatched.
+        (self.origin / "CnLaw.lean").write_text("-- official generated content\n", encoding="utf8")
+        self.git(self.origin, "add", "CnLaw.lean")
+        self.git(self.origin, "commit", "-qm", "official generated content")
+        official = self.git(self.origin, "rev-parse", "HEAD")
+        self.git(self.origin, "checkout", "-q", "draft")
+        self.git(self.origin, "merge", "--no-ff", "-qm", "merge official main", "main")
+        merged = self.git(self.origin, "rev-parse", "HEAD")
+        repo = self.clone("draft")
+        env = self.env("draft", merged, "workflow_dispatch")
+        result = prepare_ci(repo, env)
+        self.assertEqual(result["base"], official)
+        env[PIN] = official
+        self.assertEqual(self.git(repo, "rev-parse", "HEAD^1"), self.draft)
+        self.assertEqual(dispatched_comparison_ref(repo, env), official)
+        old_paths = collect_topic_git_paths(repo, self.draft)["all"]
+        self.assertIn("CnLaw.lean", old_paths)
+        self.assertTrue(check_generated_hotspot_isolation(repo, self.draft, old_paths))
+        paths = collect_topic_git_paths(repo, official)["all"]
+        self.assertNotIn("CnLaw.lean", paths)
+        self.assertEqual(check_generated_hotspot_isolation(repo, official, paths), [])
+        # A genuine topic change must still be rejected, including on a merge.
+        (repo / "CnLaw.lean").write_text("-- topic tampering\n", encoding="utf8")
+        paths = collect_topic_git_paths(repo, official)["all"]
+        self.assertTrue(check_generated_hotspot_isolation(repo, official, paths))
+        for changes in ({PIN: self.draft}, {PIN: self.base}, {PIN: ""},
+                        {"GITHUB_SHA": ""}, {"GITHUB_SHA": self.draft},
+                        {"GITHUB_WORKSPACE": str(self.origin)},
+                        {"GITHUB_REPOSITORY": "fork/repo"}):
+            with self.assertRaises(ValueError):
+                dispatched_comparison_ref(repo, {**env, **changes})
+
     def test_manual_ahead_main_uses_only_complete_unique_merge_base(self):
         self.git(self.origin, "commit", "--allow-empty", "-qm", "main moved")
         tip = self.git(self.origin, "rev-parse", "HEAD")
@@ -117,6 +153,8 @@ class ProtectedBase(unittest.TestCase):
         # Even a caller-pinned base cannot make an incomplete, non-tip
         # common ancestor authoritative.
         self.assertIsNone(context_for_run(repo, env))
+        with self.assertRaises(ValueError):
+            dispatched_comparison_ref(repo, env)
         self.git(repo, "update-ref", "-d", MAIN)
         self.assertIsNone(context_for_run(repo, env))
 
@@ -136,6 +174,8 @@ class ProtectedBase(unittest.TestCase):
         self.assertEqual(set(self.git(repo, "merge-base", "--all", MAIN, right).splitlines()), {a,b})
         for value in (a,b,self.base):
             self.assertIsNone(context_for_run(repo, {**env,PIN:value}))
+            with self.assertRaises(ValueError):
+                dispatched_comparison_ref(repo, {**env,PIN:value})
 
     def test_pr_bad_event_or_unofficial_source_rejected(self):
         repo = self.clone("merge")
