@@ -765,14 +765,26 @@ example :
     barredToInsured ⟨8000000, 5000000, 0, false, false, .otherOrNone⟩ 1 = true ∧
     barredToInsured ⟨8000000, 5000000, 0, false, false, .otherOrNone⟩ 0 = false := by decide
 
--- 第65条：第65条双候选与第15条路径的对照（另一候选因缺少催告事实保持待核）
+-- 第65条：未请求时，客观候选已成立而先行催告候选的触发值为待核（催告事实未建模；候选解释本身为 .unverified）
 example :
     let f : Facts := ⟨8000000, 5000000, 0, false, true, .insurer⟩
     (art65DirectClaimDualEval.expected (art65FactsOnScope f)).objectiveNonRequestTrigger = .established ∧
       (art65DirectClaimDualEval.expected (art65FactsOnScope f)).priorThirdPartyDemandTrigger = .undetermined := by decide
 
--- 第65条：仅有客观未请求不足以认定（缺不履行）
-example : mayFindDelay ⟨8000000, 5000000, 0, false, false, .insurer⟩ = false := by decide
+-- 第65条：已请求直付时“未请求”要件为否，催告事实虽待核，先行催告候选与客观候选的触发值均为 .negated（对照上例）
+example :
+    let f : Facts := ⟨8000000, 5000000, 0, true, false, .insurer⟩
+    (art65DirectClaimDualEval.expected (art65FactsOnScope f)).priorThirdPartyDemandTrigger = .negated ∧
+      (art65DirectClaimDualEval.expected (art65FactsOnScope f)).objectiveNonRequestTrigger = .negated := by decide
+
+-- 第65条：仅凭客观未请求、无第15条的不履行/起诉，不能经该路径认定（mayFindDelay=false）；
+-- assess 不因此排除其他依据（认定开关 true 仍为 unresolved；补不履行后 false/true 分别为 unresolved / thirdPartyMayClaim）
+example :
+    let f : Facts := ⟨8000000, 5000000, 0, false, false, .insurer⟩
+    mayFindDelay f = false ∧
+      assess f true = some .unresolved ∧
+      assess { f with nonperformance := true } false = some .unresolved ∧
+      assess { f with nonperformance := true } true = some (.thirdPartyMayClaim 5000000) := by decide
 
 -- 第65条：责任为 0 或限额为 0 → 范围外
 example :

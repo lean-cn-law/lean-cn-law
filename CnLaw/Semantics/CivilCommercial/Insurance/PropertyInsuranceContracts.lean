@@ -1053,11 +1053,27 @@ theorem art65_delay_implies_objective_candidate (f : CnLaw.Semantics.LiabilityIn
     ((CnLaw.Semantics.LiabilityInsurance.mayFindDelay_iff f).mp h).1
   exact ((art65_delay_path_agreement f hf).mp h).1
 
-/-- 任务D：仅有客观未请求、缺乏第15条的不履行/起诉时，不得认定“怠于请求”。 -/
+/-- 任务D：在 `requestedDirectPayment = false`、`nonperformance = false`、`suit = .insurer` 的事实下，
+仅凭上述事实不能经《保险法解释（四）》第15条所建路径认定“怠于请求”（`mayFindDelay = false`）。
+
+本定理不表示 `assess` 排除其他依据：即便把认定开关传 `true`，`assess` 仍返回 `some .unresolved`
+（保留其他依据）；仅把 `nonperformance` 改为 `true` 后，认定开关 `false`/`true` 才分别得到
+`some .unresolved` 与 `some (.thirdPartyMayClaim 100)`（见 `art65_objective_witness_keeps_other_bases`）。 -/
 theorem art65_objective_without_art15_witness :
     let f : CnLaw.Semantics.LiabilityInsurance.Facts := ⟨100, 100, 0, false, false, .insurer⟩
     (art65DirectClaimDualEval.expected (art65FactsOnScope f)).objectiveNonRequestTrigger = .established ∧
       CnLaw.Semantics.LiabilityInsurance.mayFindDelay f = false := by decide
+
+/-- 任务D 对照：`mayFindDelay = false` 不妨碍 `assess` 保留其他依据——即使认定开关为 `true`，
+`assess` 仍返回 `some .unresolved`；把 `nonperformance` 改为 `true` 后，认定开关 `false`/`true`
+分别得到 `some .unresolved` 与 `some (.thirdPartyMayClaim 100)`。 -/
+@[legal_auxiliary "LiabilityInsurance.assess 路径对照辅助定理：mayFindDelay=false 时 assess 仍保留其他依据"]
+theorem art65_objective_witness_keeps_other_bases :
+    let f : CnLaw.Semantics.LiabilityInsurance.Facts := ⟨100, 100, 0, false, false, .insurer⟩
+    CnLaw.Semantics.LiabilityInsurance.assess f true = some .unresolved ∧
+      CnLaw.Semantics.LiabilityInsurance.assess { f with nonperformance := true } false = some .unresolved ∧
+      CnLaw.Semantics.LiabilityInsurance.assess { f with nonperformance := true } true =
+        some (.thirdPartyMayClaim 100) := by decide
 
 /-- 任务D：第65条第3款“未赔第三者不得向被保险人赔付”与 barredToInsured 一致。 -/
 theorem art65_unpaid_bar_agreement (f : CnLaw.Semantics.LiabilityInsurance.Facts)
@@ -1071,12 +1087,37 @@ theorem art65_unpaid_bar_agreement (f : CnLaw.Semantics.LiabilityInsurance.Facts
       FactStatus.ofBool, FactStatus.not, FactStatus.established_and]
   · exact CnLaw.Semantics.LiabilityInsurance.unpaid_bar f hp n
 
-/-- 任务D：LiabilityInsurance 不建模第三者先行催告；该候选在本对应下永不成立（保持待核）。 -/
+/-- 任务D：`LiabilityInsurance` 不建模“第三者先行催告”，`art65FactsOnScope` 把该输入事实置为
+`.undetermined`；在共同适用域内 `priorThirdPartyDemandTrigger` 恒不为 `.established`。
+
+须区分三件事：① 解释候选 `art65PriorDemandDelayCandidate` 自身保持 `.unverified`；
+② 输入事实 `thirdPartyFirstDemandedInsuredToRequest` 待核（`.undetermined`）；
+③ 触发值不恒为 `.undetermined`：被保险人未请求时（`requestedDirectPayment = false`）为
+`.undetermined`，已请求时因“未请求”要件为否、合取得 `.negated`（见
+`art65_prior_demand_trigger_when_requested` 与 `art65_prior_demand_trigger_when_not_requested`）。
+本定理只断言“不为 `.established`”。 -/
 theorem art65_prior_demand_candidate_never_established (f : CnLaw.Semantics.LiabilityInsurance.Facts) :
     (art65DirectClaimDualEval.expected (art65FactsOnScope f)).priorThirdPartyDemandTrigger
         ≠ .established := by
   simp [art65DirectClaimDualEval, LegalModel.literal, art65FactsOnScope, fsAnd3,
     factStatus_and_undetermined_ne_established]
+
+/-- 任务D 对照：被保险人已请求直接赔付（`requestedDirectPayment = true`）时，“未请求”要件为否；
+即使催告事实待核，`priorThirdPartyDemandTrigger` 与 `objectiveNonRequestTrigger` 均为 `.negated`，
+不是 `.undetermined`。 -/
+theorem art65_prior_demand_trigger_when_requested :
+    let f : CnLaw.Semantics.LiabilityInsurance.Facts := ⟨100, 100, 0, true, false, .insurer⟩
+    (art65DirectClaimDualEval.expected (art65FactsOnScope f)).priorThirdPartyDemandTrigger = .negated ∧
+      (art65DirectClaimDualEval.expected (art65FactsOnScope f)).objectiveNonRequestTrigger = .negated := by
+  decide
+
+/-- 任务D 对照：被保险人未请求直接赔付时，催告事实待核使 `priorThirdPartyDemandTrigger`
+为 `.undetermined`（而 `objectiveNonRequestTrigger` 已为 `.established`）。 -/
+theorem art65_prior_demand_trigger_when_not_requested :
+    let f : CnLaw.Semantics.LiabilityInsurance.Facts := ⟨100, 100, 0, false, false, .insurer⟩
+    (art65DirectClaimDualEval.expected (art65FactsOnScope f)).priorThirdPartyDemandTrigger = .undetermined ∧
+      (art65DirectClaimDualEval.expected (art65FactsOnScope f)).objectiveNonRequestTrigger = .established := by
+  decide
 
 /-- 任务D：部分赔偿与范围外均送回另行核查（assess 返回 none ⇔ 不在 inScope）。 -/
 @[legal_auxiliary "LiabilityInsurance 模型适用范围辅助引理：assess 返回 none ⇔ 不在 inScope"]
