@@ -723,6 +723,7 @@ import CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRightsChapter2
 import CnLaw.Semantics.CivilCommercial.ConsumerProtection.Defect
 import CnLaw.Semantics.CivilCommercial.ConsumerProtection.DefectPunitiveCap
 import CnLaw.Semantics.CivilCommercial.ConsumerProtection.Editions
+import CnLaw.Semantics.CivilCommercial.ConsumerProtection.FoodDrugAgency
 import CnLaw.Semantics.CivilCommercial.ConsumerProtection.FoodPurchaseBasis
 import CnLaw.Semantics.CivilCommercial.ConsumerProtection.FoodSafetyTenfold
 import CnLaw.Semantics.CivilCommercial.ConsumerProtection.FoodSplitQuantity

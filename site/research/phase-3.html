@@ -6553,6 +6553,15 @@ lake env lean CnLaw/Semantics/Constitutional/PublicOffice/SanctionPromotion.lean
 <p>其中案例三涉及固定总价合同已完工部分工程价款<br>比例法，属于第10条相关场景，不迁移至JG9。</p>
 <p>上述结论仅限已核对的官方配套案例及本次公开检索，<br>不代表所有法院公开裁判均不存在相关案件。</p>
 <hr>
+<h3>食品药品代购：购买者请求与赔后追偿</h3>
+<p>模块 <code>CnLaw.Semantics.CivilCommercial.ConsumerProtection.FoodDrugAgency</code>，命名空间 <code>CnLaw.Semantics.FoodDrugAgency</code>。</p>
+<p><a href="https://www.court.gov.cn/fabu/xiangqing/440841.html" target="_blank" rel="noopener">最高人民法院关于审理食品药品惩罚性赔偿纠纷案件适用法律若干问题的解释</a>（法释〔2024〕9号）于2024年8月21日公布、8月22日施行。第19条规定施行后尚未终审的民事案件适用；施行前已终审后申请再审或按审判监督程序决定再审的不适用。后续修废须在适用个案时复核。本解释使用待登记键 <code>spc-fashi-2024-9</code>，并非全国法登记编号；此专题不声明全国法整条覆盖。</p>
+<p>第3条第1款：明知受托购买的是不合食品安全标准的食品或假药、劣药仍代购，购买者按条文规定向受托人请求惩罚性赔偿，法院应予支持；受托人不以代购为业的除外。第2款第一句：以代购为业且明知仍代购，向购买者承担惩罚性赔偿责任后向生产者追偿，法院不予支持。第二句：受托人不知道而代购，向购买者承担赔偿责任后向生产者追偿，法院依法支持。第二句未规定以代购为业，也未把赔偿限为惩罚性赔偿。</p>
+<div class="table-scroll"><table><thead><tr><th>验证</th><th>内容</th></tr></thead><tbody><tr><td><code>classified_review_iff</code>、<code>mismatched_basis</code>、<code>pending_matching</code></td><td>分类入口完整约束三项输出；食品、药品请求依据错配及待核均有见证。</td></tr><tr><td><code>review_iff</code></td><td>任意输入的三个输出分量均受各自事实合取约束。</td></tr><tr><td><code>buyer_iff</code>、<code>denial_iff</code>、<code>recourse_iff</code></td><td>三路成立分别要求的全部要件；追偿请求对象为生产者。</td></tr><tr><td><code>professional_boundary</code>、<code>unpaid_boundary</code></td><td>职业性及赔后条件改变对应路径；非职业例外不意味着其他责任免责。</td></tr><tr><td><code>unknowing_without_profession</code>、<code>different_payments</code></td><td>不知情且已承担一般赔偿，不以职业性或已承担惩罚性赔偿为前提。</td></tr><tr><td><code>pending_knowledge</code>、<code>pending_profession</code></td><td>待核不等于明确不知或不以代购为业。</td></tr><tr><td><code>source_positions</code></td><td>主源第3条第1款、辅助来源第3条第2款与同一解释身份、版别绑定。</td></tr></tbody></table></div>
+<p>输入是个案事实的审查状态。食品或药品性质、委托、认知、职业性、各请求和赔偿承担须独立核实；不知情须明确成立。输出的否定仅表示该条对应路径不具备，不裁定其他责任；待核是审查进度。第19条时间适用、是否为同一交易、请求对象及其余法定条件由外部核实。两类赔偿事实分别输入，实际关系需由审查者核实；依法支持的范围和金额均不在模型中决定。司法解释的规则与这些建模约定应分别审查。</p>
+<p>分类入口 <code>classifiedAgency.expected</code> 分别接收不符合标准的食品、假药或劣药，以及依据食品安全法第148条第2款、药品管理法第144条第3款的请求。购买者路径要求类别与对应依据匹配；追偿路径不以购买者所援引的法律依据为条件。该入口使用分类事实取代基础输入中的产品和购买者请求字段。多个类别同时成立须由个案证据支持，不推定类别互斥。基础入口 <code>agency.expected</code> 仍要求调用方自行核实并传入已经匹配的事实。请求是否符合法律其他要件、赔偿承担之间的关系，以及同一交易均须外部核实。</p>
+<p>法条对照：<a href="https://www.samr.gov.cn/spxts/gzdt/art/2023/art_a54cbedacfd44ff5bd2b40504ea98649.html" target="_blank" rel="noopener">食品安全法（2021年修正）第148条第2款</a>；<a href="https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_b73ec9dabb2d468281d6c994b4bcdaf8.html" target="_blank" rel="noopener">药品管理法（2019年修订）第144条第3款</a>。各法其他要件仍须审查。</p>
+<hr>
 <h3>同一食品分两次买，价款十倍请求以什么为基数？</h3>
 <p>模块 CnLaw.Semantics.CivilCommercial.ConsumerProtection.FoodPurchaseBasis，命名空间 CnLaw.Semantics.FoodPurchaseBasis</p>
 <p>同一购买者短期内两次各买一件，同一诉中向同一经营者按次请求计赔，分别实付 120 元、180 元。假定其他责任要件齐备。生活消费已确认且没有证据证明购买时明知，实付合计 300 元。若两次明知均已证明，法院只认定一件在合理范围内，单凭数量无法知道计入哪笔价款。交换记录顺序也解决不了这个问题。</p>

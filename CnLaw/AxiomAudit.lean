@@ -11343,6 +11343,22 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.ConsumerDefectPunitiveCap.sources_exist
 #print axioms CnLaw.Semantics.ConsumerDefectPunitiveCap.unresolved_iff
 #print axioms CnLaw.Semantics.ConsumerDefectPunitiveCap.zero_loss_cap
+-- CnLaw.Semantics.CivilCommercial.ConsumerProtection.FoodDrugAgency
+#print axioms CnLaw.Semantics.FoodDrugAgency.buyer_iff
+#print axioms CnLaw.Semantics.FoodDrugAgency.classified_review_iff
+#print axioms CnLaw.Semantics.FoodDrugAgency.denial_iff
+#print axioms CnLaw.Semantics.FoodDrugAgency.different_payments
+#print axioms CnLaw.Semantics.FoodDrugAgency.matched_recourse_branch
+#print axioms CnLaw.Semantics.FoodDrugAgency.mismatched_basis
+#print axioms CnLaw.Semantics.FoodDrugAgency.pending_knowledge
+#print axioms CnLaw.Semantics.FoodDrugAgency.pending_matching
+#print axioms CnLaw.Semantics.FoodDrugAgency.pending_profession
+#print axioms CnLaw.Semantics.FoodDrugAgency.professional_boundary
+#print axioms CnLaw.Semantics.FoodDrugAgency.recourse_iff
+#print axioms CnLaw.Semantics.FoodDrugAgency.review_iff
+#print axioms CnLaw.Semantics.FoodDrugAgency.source_positions
+#print axioms CnLaw.Semantics.FoodDrugAgency.unknowing_without_profession
+#print axioms CnLaw.Semantics.FoodDrugAgency.unpaid_boundary
 -- CnLaw.Semantics.CivilCommercial.ConsumerProtection.FoodPurchaseBasis
 #print axioms CnLaw.Semantics.FoodPurchaseBasis.actual_iff
 #print axioms CnLaw.Semantics.FoodPurchaseBasis.cent_step
