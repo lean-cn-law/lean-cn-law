@@ -230,22 +230,29 @@ def adjudicateFromAnchor (sched : DaySchedule) (startRule : StartRule)
   provision := ⟨.registered "cn_04_026", "2021-01-22", ArticleId.ordinary 36, "1-2"⟩
   quotation := "违法行为在二年内未被发现的，不再给予行政处罚；涉及公民生命健康安全、金融安全且有危害后果的，上述期限延长至五年。法律另有规定的除外。前款规定的期限，从违法行为发生之日起计算；违法行为有连续或者继续状态的，从行为终了之日起计算。"
 
-/-- 第 36 条快照已抽取词语的类型化范围：只覆盖全国 Norm 已抽取的两条记录，
-不把未抽取的五年档要件与但书伪装成已映射。 -/
-@[legal_model, legal_non_action] inductive Art36ExtractedClause where
+/-- 第 36 条原文词语的类型化范围：覆盖全国 Norm 快照第 36 条全部实质文字，包括
+已抽取的两条记录以及快照未抽取的五年档要件、法律另有规定但书和连续/继续状态限定。 -/
+@[legal_model, legal_non_action] inductive Art36ClauseTerm where
   | twoYearUndiscovered
   | noPenaltyAfterTwoYears
+  | lifeHealthSafety
+  | financialSafety
+  | harmfulConsequence
+  | fiveYearExtension
+  | otherLawException
+  | priorParagraphPeriod
   | occurrenceStart
+  | continuousOrContinuingState
   | endStart
   deriving DecidableEq, Repr
 
 /-- 快照第 36 条第 1 款第一句的显式词语模型。 -/
-@[legal_model] def art36Record1Model : LegalModel (List Art36ExtractedClause) :=
+@[legal_model] def art36Record1Model : LegalModel (List Art36ClauseTerm) :=
   LegalModel.literal
     ({ provision := ⟨.registered "cn_04_026", "2021-01-22", ArticleId.ordinary 36, "1"⟩
        quotation := "违法行为在二年内未被发现的，不再给予行政处罚；" } : SourceText)
     "快照第一款第一句：二年内未被发现的法律效果是不再给予行政处罚。"
-    "仅登记快照已抽取的二年档免除句，不宣称覆盖第一款五年档与法律另有规定但书。"
+    "登记快照已抽取的二年档免除句原文词语；五年档要件与但书另由同款其余词语模型登记。"
     [.twoYearUndiscovered, .noPenaltyAfterTwoYears]
 
 @[legal_model] def art36Record1Mapping : EnumerationMapping art36Record1Model :=
@@ -253,18 +260,37 @@ def adjudicateFromAnchor (sched : DaySchedule) (startRule : StartRule)
       ("违法行为在二年内未被发现的", [.twoYearUndiscovered]),
       ("不再给予行政处罚", [.noPenaltyAfterTwoYears]) ] }
 
+/-- 快照第 36 条第 1 款其余文字的显式词语模型：五年档适用情形、延长效果与法定例外。 -/
+@[legal_model] def art36Paragraph1RemainderModel : LegalModel (List Art36ClauseTerm) :=
+  LegalModel.literal
+    ({ provision := ⟨.registered "cn_04_026", "2021-01-22", ArticleId.ordinary 36, "1"⟩
+       quotation := "涉及公民生命健康安全、金融安全且有危害后果的，上述期限延长至五年。法律另有规定的除外。" } : SourceText)
+    "第一款五年档：涉及公民生命健康安全、金融安全且有危害后果的，追责期限延长至五年；法律另有规定的除外。"
+    "仅登记快照未抽取而原文明确出现的五年档要件、延长效果与但书词语，不替代结构化要件判断模型。"
+    [.lifeHealthSafety, .financialSafety, .harmfulConsequence, .fiveYearExtension, .otherLawException]
+
+@[legal_model] def art36Paragraph1RemainderMapping : EnumerationMapping art36Paragraph1RemainderModel :=
+  { entries := [
+      ("涉及公民生命健康安全", [.lifeHealthSafety]),
+      ("金融安全", [.financialSafety]),
+      ("且有危害后果的", [.harmfulConsequence]),
+      ("上述期限延长至五年", [.fiveYearExtension]),
+      ("法律另有规定的除外", [.otherLawException]) ] }
+
 /-- 快照第 36 条第 2 款的显式词语模型。 -/
-@[legal_model] def art36Record2Model : LegalModel (List Art36ExtractedClause) :=
+@[legal_model] def art36Record2Model : LegalModel (List Art36ClauseTerm) :=
   LegalModel.literal
     ({ provision := ⟨.registered "cn_04_026", "2021-01-22", ArticleId.ordinary 36, "2"⟩
        quotation := "前款规定的期限，从违法行为发生之日起计算；违法行为有连续或者继续状态的，从行为终了之日起计算。" } : SourceText)
-    "快照第二款：一般从违法行为发生日起算，连续或继续状态从行为终了日起算。"
-    "仅登记快照已抽取的第二款两款起算规则。"
-    [.occurrenceStart, .endStart]
+    "第二款：前款期限一般从违法行为发生日起算，连续或继续状态从行为终了日起算。"
+    "登记第二款全部原文词语，包括前款期限指代与连续/继续状态限定。"
+    [.priorParagraphPeriod, .occurrenceStart, .continuousOrContinuingState, .endStart]
 
 @[legal_model] def art36Record2Mapping : EnumerationMapping art36Record2Model :=
   { entries := [
+      ("前款规定的期限", [.priorParagraphPeriod]),
       ("从违法行为发生之日起计算", [.occurrenceStart]),
+      ("违法行为有连续或者继续状态的", [.continuousOrContinuingState]),
       ("从行为终了之日起计算", [.endStart]) ] }
 
 /-- 第 36 条二年/五年期限档次到公历期间规格的独立映射。 -/
