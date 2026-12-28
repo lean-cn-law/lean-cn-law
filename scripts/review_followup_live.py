@@ -23,6 +23,8 @@ PROTOCOL_FILES = (
     "scripts/generation/__init__.py", "scripts/generation/build_norm_verify.py",
     "scripts/verification/norm_verify_generation.py",
     "scripts/verification/check_semantics_conformance.py",
+    # Its protected Git baseline resolver is executed by conformance.
+    "scripts/legacy_import_baseline.py",
     "CnLawNormVerify/Discovery.lean", "CnLawNormVerify/ReviewReadings.lean",
 )
 RUNNER_FILES = ("scripts/review_followup_live.py", "scripts/review_binding_followup.py",
