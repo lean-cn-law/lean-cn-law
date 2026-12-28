@@ -3,7 +3,6 @@ import CnLaw.Kernel.Entity.MediatedAction
 import CnLaw.Kernel.Source.EditionBindings
 import CnLaw.Kernel.Source.StructuredProjection
 import CnLaw.Kernel.Temporal.Query
-import CnLaw.Kernel.Syntax.Verification.Completeness
 import CnLaw.Kernel.Normative.Norm
 import CnLaw.Kernel.Syntax.Tree.Projection
 import CnLaw.Kernel.Syntax.Source.Continuity
@@ -239,6 +238,7 @@ formalized_article article2
 end CnLaw.Semantics.Constitution.GeneralPrinciple
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Verification.Completeness
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Contracts
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 import CnLawNormVerify.ArticleAlignment

@@ -1456,6 +1456,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Sta
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.TermComparison
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Constitution.StateInstitutions.Presidency
+import CnLaw.Semantics.Constitution.StateInstitutions.Presidency.DecisionQueries
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.DepartmentalWork

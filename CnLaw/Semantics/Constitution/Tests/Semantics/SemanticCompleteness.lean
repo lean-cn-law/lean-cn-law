@@ -1,4 +1,5 @@
 -- @audit-tag semantic-completeness
+import CnLaw.Kernel.Syntax.Verification.Completeness
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Contracts
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«037-PersonalFreedom»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»

@@ -1,7 +1,7 @@
 -- @audit-tag authorization
 import CnLaw.Kernel.Normative.Authorization
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«058-LegislativePower»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«080-PresidentialDomesticPowers»
+import CnLaw.Semantics.Constitution.StateInstitutions.Presidency.DecisionQueries
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«079-PresidentialElection»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitutional.Legislation.Promulgation
@@ -33,24 +33,26 @@ private def promulgationAuthorityChain {Instant Instrument : Type}
     (decisionFor : ObjectId → Instant → Instrument → FactStatus) :
     CnLaw.Authorization.Chain Instant String String ObjectId Instrument :=
   let law := domestic.modelInEdition ⟨.amended2018, by decide⟩
-  let (holder, _, _, _, check) := law.expected
-  let legislature := LegislativePower.legislation.modelAtKnown .amended2018
+  let holder := domestic.headOfState
+  let prepared := prepareDomesticDecision? .amended2018 (some domestic.promulgation)
   let procedure := if issuer == npcOrgId then plenaryStages else committeeStages
   { origin := ⟨"CN", "人民",
         (GeneralPrinciple.popularSovereignty.modelAtKnown .amended2018).reading.source⟩
-    power := ⟨law.reading, holder.id, fun instant instrument =>
+    power := ⟨law.reading, holder, fun instant instrument =>
       let listed := procedure.expected.contains (.pass, issuer) &&
         procedure.expected.contains (.sign, presidencyOrgId)
       FactStatus.all [sourceInForce procedure.reading.source instant, .ofBool listed,
-        check holder domestic.promulgation none domestic.legalDocument
-          ⟨"fixture.document"⟩ ⟨"fixture.decision"⟩ ⟨"fixture.event"⟩ (.object issuer)
-          (fun body _ _ _ _ _ _ _ =>
-            (sourceInForce legislature.reading.source instant).and
-              (if body == .unidentified then .undetermined
-                else FactStatus.ofBool (LegislativePower.legislation.actors.contains body)))
-          (fun body _ _ _ _ _ _ _ => match body with
-            | .object actor => decisionFor actor instant instrument
-            | _ => .undetermined)]⟩
+        (prepared.map (fun reading =>
+          reading.assess holder domestic.promulgation none domestic.legalDocument
+            (⟨"fixture.document"⟩ : ObjectId) (⟨"fixture.decision"⟩ : ObjectId)
+            (⟨"fixture.event"⟩ : ObjectId) (.object issuer)
+            (fun route body _ _ _ _ _ _ _ =>
+              (sourceInForce route.source instant).and
+                (if body == .unidentified then .undetermined
+                  else FactStatus.ofBool (LegislativePower.legislation.actors.contains body)))
+            (fun body _ _ _ _ _ _ _ => match body with
+              | .object actor => decisionFor actor instant instrument
+              | _ => .undetermined))).getD .undetermined]⟩
     steps := [] }
 
 /-- Check authorization for the presidential order concerning the same
@@ -84,14 +86,14 @@ private def signAuthorizedForHoldingAt {Instrument : Type}
       ((holder.map (fun who => FactStatus.ofBool (who == actor))).getD .undetermined))
     person issuer instant instrument
 
-example : signAuthorizedAt applicable pass credential person npcOrgId true 7 = .established := rfl
-example : signAuthorizedAt applicable pass credential person npcscOrgId true 7 = .established := rfl
-example : signAuthorizedAt applicable pass credential person npcOrgId true 9 = .negated := rfl
-example : signAuthorizedAt applicable pass credential person npcOrgId false 7 = .undetermined := rfl
+example : signAuthorizedAt applicable pass credential person npcOrgId true 7 = .established := by decide +kernel
+example : signAuthorizedAt applicable pass credential person npcscOrgId true 7 = .established := by decide +kernel
+example : signAuthorizedAt applicable pass credential person npcOrgId true 9 = .negated := by decide +kernel
+example : signAuthorizedAt applicable pass credential person npcOrgId false 7 = .undetermined := by decide +kernel
 example : signAuthorizedAt applicable pass (fun _ _ _ => .undetermined) person npcOrgId true 7 =
-    .undetermined := rfl
+    .undetermined := by decide +kernel
 example : signAuthorizedAt applicable pass credential person ⟨"non-competent-fixture"⟩ true 7 =
-    .negated := rfl
+    .negated := by decide +kernel
 
 #guard
   let power := (domestic.modelInEdition ⟨.amended2018, by decide⟩).reading.source
@@ -122,9 +124,9 @@ private def decisionAtIndex (_ : ObjectId) (_ : Nat) (instrument : Nat) : FactSt
   FactStatus.ofBool (instrument == 7)
 
 example : signAuthorizedForHoldingAt [prior, postHandoff] (fun _ _ => .established)
-    decisionAtIndex person npcOrgId 2 7 = .negated := rfl
+    decisionAtIndex person npcOrgId 2 7 = .negated := by decide +kernel
 example : signAuthorizedForHoldingAt [prior, postHandoff] (fun _ _ => .established)
-    decisionAtIndex person npcOrgId 3 7 = .established := rfl
+    decisionAtIndex person npcOrgId 3 7 = .established := by decide +kernel
 
 #guard
   let check := fun facts => signAuthorizedForHoldingAt facts (fun _ _ => .established)

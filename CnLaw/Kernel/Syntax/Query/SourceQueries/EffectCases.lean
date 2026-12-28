@@ -1,5 +1,7 @@
 import CnLaw.Kernel.Syntax.Query.SourceQueries.BranchEvents
 import CnLaw.Kernel.Syntax.Query.Effects
+import CnLaw.Kernel.Normative.EffectVerification
+import CnLaw.Kernel.Syntax.Model.ScopedMembers
 
 /-! Source-scoped evidence and performance case adapters, independent
 of the core authoring compiler's effect-construction helpers. -/
@@ -444,5 +446,170 @@ instance : SourceQueryEvaluation (List SourcePredicateFrame) AuthorizedExerciseC
     let some [target] := next.membersAt? .obj | throw .invalidScope
     let some result := query.tree.evaluateAuthorizedExercise? prior facts | throw .invalidScope
     return ⟨result, kind, predicate, target, result.exercised⟩
+
+end CnLaw.Syntax
+
+/-! The native source path supplies the acting holder, decision grounds and
+target members. Independent legal rules decide who may make a particular
+decision; case-specific competence and actual decision remain separate. -/
+namespace CnLaw.Syntax
+open CnLaw.Organization CnLaw.Objects CnLaw.EffectVerification
+
+structure SourceDecisionBranch where
+  frame : SourcePredicateFrame
+  holder : SourceBinding (Option ObjectId)
+  grounds : List SourceNominalMember
+  targets : List SourceNominalMember
+  deriving BEq
+
+def SourceDecisionBranch.basis? (branch : SourceDecisionBranch) :
+    Option ObjectId := do
+  let kinds : List ObjectId ← branch.grounds.mapM fun member => member.headBinding.bind (·.value)
+  let [basis] := kinds.eraseDups | none
+  return basis
+
+def SourceDecisionBranch.issuers? (branch : SourceDecisionBranch)
+    (ownerRoles : List UD.DepRel) : Option (List ObjectRef) := do
+  let owners ← branch.grounds.mapM fun member =>
+    (member.ownerAlong? ownerRoles).bind SourceBinding.reference?
+  guard (!owners.isEmpty && owners.eraseDups.length == owners.length)
+  return owners
+
+/-- One actual selected source; clause targets use the existing predicate
+reader, not another descendant or surface-text search. Ambiguous direct
+and complementary targets are not guessed. -/
+def SourceQuery.decisionBranches? (source : NativeSentenceSource)
+    (basisRole : UD.DepRel := .advmod)
+    (ownerRoles : List UD.DepRel := [.nmod]) : Option (List SourceDecisionBranch) := do
+  let frames ← source.predicateFrames?
+  guard (!frames.isEmpty)
+  frames.mapM fun frame => do
+    let [holder] ← frame.memberBindingsAt? .nsubj | none
+    guard (holder.value.isSome && frame.predicate.isSome &&
+      ((frame.scopedModalities ++ frame.modalityBinding?.toList).map (·.value)).eraseDups == [.power])
+    let basis ← frame.argumentAt? basisRole
+    let grounds := basis.nominalStructure
+    guard (!grounds.isEmpty && (grounds.map (·.headSource)).eraseDups.length == grounds.length)
+    let targets : List SourceNominalMember ← (match frame.argumentAt? .obj, frame.clauseAt? .ccomp with
+      | some direct, none => some direct.nominalStructure
+      | none, some clause => do
+        let [content] ← source.tree.predicateExtentFrames? clause false | none
+        guard (content.predicate.isSome)
+        pure (← content.argumentAt? .obj).nominalStructure
+      | _, _ => none)
+    guard (!targets.isEmpty && (targets.map (·.headSource)).eraseDups.length == targets.length &&
+      targets.all fun member => member.headBinding.any (fun binding => binding.value.isSome))
+    let branch : SourceDecisionBranch := ⟨frame,holder,grounds,targets⟩
+    guard (branch.basis?.isSome && (branch.issuers? ownerRoles).isSome)
+    return branch
+
+/-- The independent law determines which projection is applicable: an
+ordinary target, or the actual member's owner plus that member as an
+office. The two are never inferred from a spelling or a positional tuple. -/
+inductive DecisionTargetMode where
+  | direct
+  | owned (ownerRoles : List UD.DepRel)
+  deriving BEq
+
+/-- A separately interpreted competence policy is supplied at query time.
+The actual listed source still bounds both issuer and target, and an
+unavailable policy remains unavailable rather than a negative fact. -/
+structure SourceDecisionAuthority where
+  issuer : ObjectRef
+  source : CnLaw.LawSource.SourceText
+  grant : SourcePredicateFrame
+  conditions : List (RoseTree (SelectedNode SourcePayloadBinding)) := []
+  restrictions : List (RoseTree (SelectedNode SourcePayloadBinding)) := []
+
+/-- A selected numbered authority already owns its exact source and
+governed frame. Match the declared actual head and required target
+identities inside that same grant; never search conditions, other
+items or another edition for a missing target. -/
+def numberedDecisionAuthorities?
+    (model : LegalModel (NumberedAuthority NKind ObjectId SourcePayloadBinding ObjectId))
+    (head : Lean.Name) (requiredTargets : List ObjectId) :
+    Option (List SourceDecisionAuthority) := do
+  let selected := model.expected.governedRows.flatMap fun (_, clauses) =>
+    clauses.flatMap fun clause => clause.sourceFrames.filterMap fun frame =>
+      if frame.head == some head then some (clause,frame) else none
+  let [(clause,frame)] := selected | none
+  let action ← frame.predicate
+  guard (model.expected.mode == .power && clause.actions.contains action)
+  let targets := clause.target.values.filterMap (fun node => node.binding.bind (·.identity))
+  if requiredTargets.all targets.contains then
+    return [⟨.object model.expected.actor, model.reading.source, frame, clause.conditions, clause.restrictions⟩]
+  else return []
+
+structure DecisionSourcePolicy where
+  mode : SourceDecisionBranch → DecisionTargetMode
+  authorized : SourceDecisionBranch → SourceNominalMember → Option (List SourceDecisionAuthority)
+
+structure SourceBoundDecisionScope where
+  scope : DecisionScope ObjectId ObjectId ObjectRef ObjectId
+  authority : List SourceDecisionAuthority
+  member : SourceNominalMember
+  mode : DecisionTargetMode
+
+def SourceBoundDecisionScope.office? (scope : SourceBoundDecisionScope) : Option ObjectId :=
+  match scope.mode with
+  | .direct => none
+  | .owned _ => scope.member.headBinding.bind (·.value)
+
+structure PreparedDecisionReading where
+  holder : ObjectId
+  basis : ObjectId
+  issuers : List ObjectRef
+  scopes : List SourceBoundDecisionScope
+
+def SourceQuery.prepareDecisionReading? (source : NativeSentenceSource)
+    (policy : DecisionSourcePolicy) (basisRole : UD.DepRel := .advmod)
+    (ownerRoles : List UD.DepRel := [.nmod])
+    (requestedAction : Option ObjectId := none) : Option PreparedDecisionReading := do
+  let branches ← source.decisionBranches? basisRole ownerRoles
+  let [holder] := (branches.filterMap (fun branch => branch.holder.value)).eraseDups | none
+  let bases ← branches.mapM SourceDecisionBranch.basis?
+  let [basis] := bases.eraseDups | none
+  let issuers : List (List ObjectRef) ← branches.mapM (fun branch => branch.issuers? ownerRoles)
+  let [mentioned] := issuers.eraseDups | none
+  let selected := branches.filter fun branch =>
+    requestedAction.all (fun action => branch.frame.predicate == some action)
+  let scopes ← selected.mapM fun branch => do
+    let action ← branch.frame.predicate
+    branch.targets.mapM fun member => do
+      let key ← member.headBinding.bind (·.value)
+      let allowed ← policy.authorized branch member
+      let routes := allowed.filter fun authority =>
+        mentioned.contains authority.issuer && authority.grant.predicate.isSome
+      let bodies := routes.map (·.issuer)
+      guard (bodies.eraseDups.length == bodies.length)
+      let scope := match policy.mode branch with
+        | .direct => some (DecisionScope.forIssuers action [key] bodies)
+        | .owned roles => do
+          let owner ← (member.ownerAlong? roles).bind (·.value)
+          return DecisionScope.forOffices action [owner] (bodies.map fun body => (body,[key]))
+      return ⟨← scope, routes, member, policy.mode branch⟩
+  return ⟨holder,basis,mentioned,scopes.flatten⟩
+
+/-- This invokes the existing evidence conjunction and scope test. Competence
+and actual decision receive the identical occurrence, object, time and
+basis; no second evaluation implementation or author model is introduced. -/
+def PreparedDecisionReading.assess {Subject Record Occasion : Type}
+    (reading : PreparedDecisionReading)
+    (claimant action : ObjectId) (office : Option ObjectId)
+    (kind : ObjectId) (subject : Subject) (record : Record) (occasion : Occasion)
+    (issuer : ObjectRef)
+    (competent : SourceDecisionAuthority → ObjectRef → Occasion → ObjectId → Option ObjectId →
+      ObjectId → Subject → Record → ObjectId → FactStatus)
+    (decided : ObjectRef → Occasion → ObjectId → Option ObjectId → ObjectId →
+      Subject → Record → ObjectId → FactStatus) : FactStatus :=
+  let resolved := reading.scopes.filter fun scope => scope.scope.covers action kind issuer office
+  let routes := resolved.flatMap fun scope => scope.authority.filter (·.issuer == issuer)
+  decisionBasedExercise (reading.scopes.map (·.scope)) (claimant == reading.holder) action kind issuer office
+    (issuer,occasion,action,office,kind,subject,record,reading.basis)
+    (fun (i,t,a,o,k,v,d,b) =>
+      match routes with
+      | [route] => competent route i t a o k v d b
+      | _ => .undetermined)
+    (fun (i,t,a,o,k,v,d,b) => decided i t a o k v d b)
 
 end CnLaw.Syntax

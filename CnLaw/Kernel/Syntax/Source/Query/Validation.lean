@@ -130,3 +130,20 @@ theorem SourceQuery.selectSyntaxModel_eq_tree {Model Input Output : Type}
     simp [SourceQuery.selectSyntaxModel, ClauseTree.selectSyntaxModel, witness, provision, actual]
 
 end CnLaw.Syntax
+
+namespace CnLaw.Syntax.SemanticCompleteness
+open CnLaw.Syntax CnLaw.LegalModel
+
+/-- Locate one marked source leaf. Callers must separately require its
+generated model field and test its effect on the real query. -/
+def hasUniqueInputLeaf (tree : ClauseTree ReviewTypeBinding) (key : Lean.Name) : Bool :=
+  match tree.subtrees.filter (fun part =>
+      (part.value.cat.conditionInput) == some key) with
+  | [part] => part.value.terminal?.isSome
+  | [scope, part] =>
+    (match scope.value with | .phrase _ .adjunction => true | _ => false) &&
+      part.value.terminal?.isSome && (scope.subtrees.filter fun item =>
+        item.value.terminal?.isSome && (item.value.cat.conditionInput) == some key).length == 1
+  | _ => false
+
+end CnLaw.Syntax.SemanticCompleteness
