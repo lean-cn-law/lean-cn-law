@@ -22,6 +22,30 @@ class JudgmentReplayTests(unittest.TestCase):
         patch_root.start()
         self.addCleanup(patch_root.stop)
 
+    def test_stable_data_check_runs_exact_program_and_fails_closed(self):
+        from verification.norm_verify_scope import STABLE_DATA_EXPORTS
+
+        [(producer, artifact)] = STABLE_DATA_EXPORTS.items()
+        for relative in (producer, artifact):
+            path = self.root / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("fixture", encoding="utf-8")
+        self.assertEqual(verify.stable_data_programs(), [self.root / producer])
+        command = f"lake env lean --run {producer} --check {artifact}"
+        with patch.object(verify, "lean_cmd", return_value=["mock-lean"]) as lean, \
+                patch.object(verify, "run_cmd") as run:
+            verify.run_stable_data_checks()
+            lean.assert_called_once_with(command)
+            run.assert_called_once_with(["mock-lean"], cwd=self.root)
+            run.side_effect = RuntimeError("stale stable data")
+            with self.assertRaisesRegex(RuntimeError, "stale stable data"):
+                verify.run_stable_data_checks()
+        (self.root / artifact).unlink()
+        with patch.object(verify, "run_cmd") as run:
+            with self.assertRaisesRegex(RuntimeError, artifact):
+                verify.run_stable_data_checks()
+            run.assert_not_called()
+
     def test_discovers_only_direct_files_in_filename_order(self):
         self.assertEqual(verify.judgment_replays(), [])
         self.directory.mkdir(parents=True)

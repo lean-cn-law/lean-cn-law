@@ -6,7 +6,7 @@ namespace CnLaw.Semantics.Constitution.StateCouncil.StableData
 
 open CnLaw.Semantics.Constitution.Personnel
 
-def offices : List Office := [CnLaw.Semantics.Constitution.Personnel.Office.premier, CnLaw.Semantics.Constitution.Personnel.Office.vicePremier, CnLaw.Semantics.Constitution.Personnel.Office.stateCouncillor, CnLaw.Semantics.Constitution.Personnel.Office.minister, CnLaw.Semantics.Constitution.Personnel.Office.commissionDirector, CnLaw.Semantics.Constitution.Personnel.Office.auditorGeneral, CnLaw.Semantics.Constitution.Personnel.Office.secretaryGeneral]
+abbrev offices : List Office := [CnLaw.Semantics.Constitution.Personnel.Office.premier, CnLaw.Semantics.Constitution.Personnel.Office.vicePremier, CnLaw.Semantics.Constitution.Personnel.Office.stateCouncillor, CnLaw.Semantics.Constitution.Personnel.Office.minister, CnLaw.Semantics.Constitution.Personnel.Office.commissionDirector, CnLaw.Semantics.Constitution.Personnel.Office.auditorGeneral, CnLaw.Semantics.Constitution.Personnel.Office.secretaryGeneral]
 def councilHead : Office := CnLaw.Semantics.Constitution.Personnel.Office.premier
 def ministryHead : Office := CnLaw.Semantics.Constitution.Personnel.Office.minister
 def commissionHead : Office := CnLaw.Semantics.Constitution.Personnel.Office.commissionDirector

@@ -91,13 +91,51 @@ class ProtectedBase(unittest.TestCase):
         self.assertEqual(result["base"], self.base)
         self.assertEqual(self.git(repo, "merge-base", MAIN, self.draft), self.base)
 
-    def test_manual_ahead_main_and_unsupported_scope_fail_closed(self):
+    def test_manual_ahead_main_uses_only_complete_unique_merge_base(self):
         self.git(self.origin, "commit", "--allow-empty", "-qm", "main moved")
+        tip = self.git(self.origin, "rev-parse", "HEAD")
         repo = self.clone("draft")
         env = self.env("draft", self.draft, "workflow_dispatch")
-        self.assertIsNone(prepare_ci(repo, env))
+        result = prepare_ci(repo, env)
+        self.assertEqual(result["base"], self.base)
+        self.assertEqual(self.git(repo, "rev-parse", MAIN), tip)
+        self.assertEqual(self.git(repo, "rev-parse", "--is-shallow-repository"), "false")
+        env[PIN] = self.base
+        self.assertEqual(context_for_run(repo, env), result)
+        self.assertIsNone(context_for_run(repo, {**env, PIN:tip}))
+        self.assertIsNone(context_for_run(repo, {**env, PIN:self.draft}))
+        self.assertIsNone(context_for_run(repo, {**env, "GITHUB_EVENT_NAME":"pull_request"}))
+        self.assertIsNone(verify_context({**result, "base":tip}, env))
         for ref in ("refs/heads/main", "refs/heads/bot/sync-status", "refs/tags/foo"):
             self.assertIsNone(prepare_ci(repo, {**env, "GITHUB_REF":ref}))
+
+    def test_manual_non_tip_incomplete_graph_and_missing_ref_rejected(self):
+        self.git(self.origin, "commit", "--allow-empty", "-qm", "main moved")
+        repo = self.clone("draft")
+        env = {**self.env("draft", self.draft, "workflow_dispatch"), PIN:self.base}
+        self.git(repo, "fetch", "-q", "--depth=2", "origin", f"+refs/heads/main:{MAIN}")
+        # Even a caller-pinned base cannot make an incomplete, non-tip
+        # common ancestor authoritative.
+        self.assertIsNone(context_for_run(repo, env))
+        self.git(repo, "update-ref", "-d", MAIN)
+        self.assertIsNone(context_for_run(repo, env))
+
+    def test_manual_criss_cross_merge_bases_rejected(self):
+        # Two independent commits and two distinct merges of both parents.
+        # Both independent commits are maximal common ancestors.
+        tree = self.git(self.origin, "rev-parse", self.base + "^{tree}")
+        a = self.git(self.origin, "commit-tree", tree, "-p", self.base, "-m", "left")
+        b = self.git(self.origin, "commit-tree", tree, "-p", self.base, "-m", "right")
+        left = self.git(self.origin, "commit-tree", tree, "-p", a, "-p", b, "-m", "left merge")
+        right = self.git(self.origin, "commit-tree", tree, "-p", b, "-p", a, "-m", "right merge")
+        self.git(self.origin, "update-ref", "refs/heads/main", left)
+        self.git(self.origin, "update-ref", "refs/heads/draft", right)
+        repo = self.clone("draft")
+        env = self.env("draft", right, "workflow_dispatch")
+        self.assertIsNone(prepare_ci(repo, env))
+        self.assertEqual(set(self.git(repo, "merge-base", "--all", MAIN, right).splitlines()), {a,b})
+        for value in (a,b,self.base):
+            self.assertIsNone(context_for_run(repo, {**env,PIN:value}))
 
     def test_pr_bad_event_or_unofficial_source_rejected(self):
         repo = self.clone("merge")

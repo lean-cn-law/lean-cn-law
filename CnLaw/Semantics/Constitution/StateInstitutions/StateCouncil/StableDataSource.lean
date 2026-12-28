@@ -101,7 +101,7 @@ def render (value : Output) : String :=
   "/-! GENERATED: StableDataSource; do not edit. -/\n" ++
   "namespace CnLaw.Semantics.Constitution.StateCouncil.StableData\n\n" ++
   "open CnLaw.Semantics.Constitution.Personnel\n\n" ++
-  "def offices : List Office := [" ++ String.intercalate ", " (value.offices.map renderOffice) ++ "]\n" ++
+  "abbrev offices : List Office := [" ++ String.intercalate ", " (value.offices.map renderOffice) ++ "]\n" ++
   "def councilHead : Office := " ++ renderOffice value.councilHead ++ "\n" ++
   "def ministryHead : Office := " ++ renderOffice value.ministryHead ++ "\n" ++
   "def commissionHead : Office := " ++ renderOffice value.commissionHead ++ "\n\n" ++

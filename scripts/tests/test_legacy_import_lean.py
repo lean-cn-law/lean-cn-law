@@ -61,4 +61,15 @@ def baselineTest : LegacyImportBaseline := {{ {fields} }}
                    "CNLAW_CI_TRUSTED_BASE_SHA": ctx["base"]}
             subprocess.run(["lake","env","lean","--stdin"],cwd=ROOT,input=source,
                            encoding="utf-8",check=True,env=env)
+            # Keep the exact same candidate and old importer, but advance
+            # the protected official ref independently. The selected base
+            # remains the unique real common ancestor, not the new tip.
+            (root/"CnLaw/Semantics/Old.lean").write_bytes(b"import CnLaw.Kernel.X\nimport CnLaw.Kernel.Y\n")
+            tip=git("commit-tree",git("rev-parse",base+"^{tree}"),"-p",base,"-m","main advanced")
+            git("update-ref","refs/remotes/origin/main",tip)
+            self.assertEqual(git("merge-base","--all","refs/remotes/origin/main",ctx["candidate"]),base)
+            self.assertEqual(git("rev-parse","--is-shallow-repository"),"false")
+            manual={**env,"GITHUB_EVENT_NAME":"workflow_dispatch","GITHUB_REF":"refs/heads/draft"}
+            subprocess.run(["lake","env","lean","--stdin"],cwd=ROOT,input=source,
+                           encoding="utf-8",check=True,env=manual)
 if __name__=="__main__":unittest.main()

@@ -123,10 +123,35 @@ class ScopeClassificationTests(unittest.TestCase, FakeTreeMixin):
         self.assertEqual("lean-tests", scope._classify_one("tests/fixtures/authoring/terms/DerivedTerminology.lean", False))
         self.assertIsNone(scope._classify_one("scripts/verification/NewUnreviewed.lean", False))
         self.assertIsNone(scope._classify_one("tests/NotInSuite.lean", False))
+        self.assertEqual("stable-data-export", scope._classify_one(
+            "scripts/generation/StableDataExport.lean", False))
+        self.assertIsNone(scope._classify_one("scripts/generation/OtherExporter.lean", False))
+
+    def test_stable_data_producer_and_artifact_share_the_pinned_tree(self) -> None:
+        [(producer, artifact)] = scope.STABLE_DATA_EXPORTS.items()
+        files = {producer: "def main : IO UInt32 := pure 0\n",
+                 artifact: "def checked : Nat := 1\n"}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_tree(tmp, files)
+            result = scope.classify(root)
+            scope.require_fully_classified(result)
+            self.assertEqual({producer}, {obj.rel for obj in result.in_scope("stable-data-export")})
+            self.assertIn("EXEMPT stable-data-export: 1 object(s)", scope.render_scope_ledger(result))
+            self.assertIn("verify.py", scope.SCOPES["stable-data-export"].obligation)
+        for missing in (producer, artifact):
+            with self.subTest(missing=missing), tempfile.TemporaryDirectory() as tmp:
+                root = self.make_tree(tmp, {rel: value for rel, value in files.items() if rel != missing})
+                # A working-tree file cannot cover a missing object in the committed tree.
+                write(root, missing, files[missing])
+                with self.assertRaisesRegex(RuntimeError, missing):
+                    scope.require_fully_classified(scope.classify(root))
 
     def test_real_tree_leaves_no_unclassified_lean_object(self) -> None:
         result = scope.classify(ROOT)
         self.assertEqual((), result.unclassified, scope.render_scope_ledger(result))
+        scope.require_fully_classified(result)
+        self.assertEqual(set(scope.STABLE_DATA_EXPORTS),
+                         {obj.rel for obj in result.in_scope("stable-data-export")})
         tracked = set(scope.tracked_lean_files(ROOT, result.revision))
         manifest = scope.norm_verify_manifest_path(ROOT).relative_to(ROOT).as_posix()
         layer = {
@@ -286,6 +311,7 @@ class ScopeClassificationTests(unittest.TestCase, FakeTreeMixin):
                     "lean-tests": 0,
                     "advisory-programs": 0,
                     "generator-source": 0,
+                    "stable-data-export": 0,
                 },
                 result.counts(),
             )

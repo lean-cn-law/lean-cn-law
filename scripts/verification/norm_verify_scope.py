@@ -30,6 +30,12 @@ NORM_VERIFY_SCOPE = "norm-verify"
 # Test and advisory executables, not sources of certified legal declarations.
 # Match known files only so an unrelated Lean object still fails the inventory.
 ADVISORY_PROGRAMS = {"scripts/verification/PrintArticleLayers.lean"}
+# Exact producer/artifact pairs: an unreviewed generator may not opt out of
+# the inventory merely by sitting in this directory.
+STABLE_DATA_EXPORTS = {
+    "scripts/generation/StableDataExport.lean":
+        "CnLaw/Semantics/Constitution/StateInstitutions/StateCouncil/StableData.lean",
+}
 
 
 
@@ -116,6 +122,23 @@ SCOPES: dict[str, Scope] = {
                 "build_norm_verify.py raises on any command outside a reviewed section and "
                 "--check rejects drift against the generated bridge, whose theorems the norm-verify "
                 "manifest then audits."
+            ),
+        ),
+        Scope(
+            name="stable-data-export",
+            coverage=", ".join(STABLE_DATA_EXPORTS),
+            manifest=None,
+            obligation="scripts/verification/verify.py",
+            reason=(
+                "Standalone source-derived stable data executable, not a certified law "
+                "module. The actual generated data and its source-equality certificate "
+                "are separately included in the core library and axiom audit."
+            ),
+            alternative_check=(
+                "verify.py includes the executable in its proof-placeholder lexer and "
+                "native standalone declaration check (no public theorems), and after "
+                "the core build runs its --check command against the exact tracked "
+                "artifact; missing or stale data fails verification."
             ),
         ),
         Scope(
@@ -435,6 +458,8 @@ def _classify_one(rel: str, advisory: bool) -> str | None:
         return "national"
     if rel == "scripts/norm_verify_witnesses.lean":
         return "generator-source"
+    if rel in STABLE_DATA_EXPORTS:
+        return "stable-data-export"
     if rel.startswith("scripts/judgments/"):
         return "judgment-replay"
     if rel.startswith("results/") or rel.startswith("docs/research/interpretation-impact/"):
@@ -483,6 +508,16 @@ def require_fully_classified(result: Classification) -> None:
             "Tracked Lean objects belong to no declared audit scope:\n  "
             + "\n  ".join(result.unclassified)
         )
+    # Classification of a producer alone does not certify its generated
+    # data. Both objects must appear in the SAME pinned Git tree.
+    objects = {obj.rel: obj.scope for obj in result.objects}
+    for producer, artifact in STABLE_DATA_EXPORTS.items():
+        if producer not in objects and artifact not in objects:
+            continue
+        if objects.get(producer) != "stable-data-export":
+            raise RuntimeError(f"Missing or incorrectly classified tracked stable data producer: {producer}")
+        if objects.get(artifact) != "core":
+            raise RuntimeError(f"Missing or incorrectly classified tracked stable data artifact: {artifact}")
 
 
 def require_ledger_justified() -> None:

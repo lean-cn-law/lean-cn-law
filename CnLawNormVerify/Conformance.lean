@@ -964,7 +964,16 @@ def LegacyImportBaseline.verifiedImport
     if head.exitCode != 0 || head.stdout.trimAscii.toString != baseline.candidate then return none
     if onCI then
       let pinned ← git #["rev-parse", baseline.trustedRef]
-      if pinned.exitCode != 0 || pinned.stdout.trimAscii.toString != baseline.base then return none
+      if pinned.exitCode != 0 || !sha40 pinned.stdout.trimAscii.toString then return none
+      if pinned.stdout.trimAscii.toString != baseline.base then
+        -- A manual draft may lag official main, but only the complete
+        -- verified repository graph can establish a non-tip merge base.
+        if (← IO.getEnv "GITHUB_EVENT_NAME") != some "workflow_dispatch" then return none
+        let some ref ← IO.getEnv "GITHUB_REF" | return none
+        if !ref.startsWith "refs/heads/" || ref == "refs/heads/main" ||
+            ref.startsWith "refs/heads/bot/" then return none
+        let shallow ← git #["rev-parse", "--is-shallow-repository"]
+        if shallow.exitCode != 0 || shallow.stdout.trimAscii.toString != "false" then return none
     let merge ← git #["merge-base", "--all", baseline.trustedRef, baseline.candidate]
     if merge.exitCode != 0 || merge.stdout.trimAscii.toString != baseline.base then return none
     let ownerPath := ((Lean.modToFilePath ⟨"."⟩ owner "lean").toString.replace "\\" "/").drop 2 |>.toString

@@ -47,7 +47,7 @@ def official_ci_root(root: Path, env) -> bool:
         return False
 
 
-def trusted_context(root: Path, candidate: str | None = None, *, expected_base=None):
+def trusted_context(root: Path, candidate: str | None = None, *, expected_base=None, manual=False):
     """Revalidate the locally available official merge base. Never fetch here."""
     root = root.resolve()
     head = git(root, "rev-parse", "HEAD")
@@ -64,9 +64,16 @@ def trusted_context(root: Path, candidate: str | None = None, *, expected_base=N
         base = git(root, "merge-base", "--all", ref, candidate)
         if not sha(base) or base == candidate:
             continue
-        if expected_base is not None and (base != expected_base or
-                git(root, "rev-parse", ref) != expected_base):
-            continue
+        if expected_base is not None:
+            tip = git(root, "rev-parse", ref)
+            if base != expected_base or not sha(tip):
+                continue
+            # A manual branch may lag protected main. An incomplete graph
+            # cannot establish that a discovered common ancestor is unique
+            # and maximal. Only a complete graph can certify a non-tip base.
+            if tip != base and (not manual or
+                    git(root, "rev-parse", "--is-shallow-repository") != "false"):
+                continue
         return {"gitRoot": root.as_posix(), "candidate": candidate,
                 "base": base, "trustedRef": ref}
     return None
@@ -75,7 +82,8 @@ def trusted_context(root: Path, candidate: str | None = None, *, expected_base=N
 def prepare_ci(root: Path, env):
     """Only GitHub official PR metadata or actual protected main supplies a CI pin.
     This is the sole network-capable path; ordinary audit resolution never fetches.
-    Manual shallow history must actually establish official main as an ancestor.
+    Manual shallow history may certify the official tip if it is an ancestor;
+    a divergent non-tip baseline requires complete history.
     """
     if (env.get("GITHUB_ACTIONS") != "true" or
             not official_ci_root(root, env) or
@@ -112,7 +120,23 @@ def prepare_ci(root: Path, env):
                        "origin", candidate) is None:
                     return None
         if git(root, "merge-base", "--is-ancestor", base, candidate) is None:
-            return None
+            # Main can advance while a manual CI job is queued. Do not use
+            # HEAD^1 or choose an arbitrary older common ancestor. Complete
+            # the actual official graph first; reject unavailable history.
+            shallow = git(root, "rev-parse", "--is-shallow-repository")
+            if shallow == "true":
+                if git(root, "fetch", "--quiet", "--no-tags", "--unshallow",
+                       "origin", f"+refs/heads/main:{MAIN}", candidate) is None:
+                    return None
+            if git(root, "rev-parse", "--is-shallow-repository") != "false":
+                return None
+            tip = git(root, "rev-parse", MAIN)
+            if not sha(tip):
+                return None
+            base = git(root, "merge-base", "--all", MAIN, candidate)
+            if not sha(base) or base == candidate:
+                return None
+        return trusted_context(root, candidate, expected_base=base, manual=True)
     else:
         return None
     return trusted_context(root, candidate, expected_base=base)
@@ -129,7 +153,8 @@ def context_for_run(root, env=None):
                 or not (event == "pull_request" or
                         (event == "workflow_dispatch" and dispatch_branch(env)))):
             return None
-        return trusted_context(root, env.get("GITHUB_SHA"), expected_base=pin)
+        return trusted_context(root, env.get("GITHUB_SHA"), expected_base=pin,
+                               manual=event == "workflow_dispatch")
     return trusted_context(root)
 
 
