@@ -118,6 +118,7 @@ def depositExactOptionYmdValid : Option Ymd → Bool
 债务人负有到期债务、且债权人既未履行债务也未提供担保时触发；“已提供担保未履行”
 （`⟨true, false, true⟩`）与“已履行债务未提供担保”（`⟨true, true, false⟩`）均不触发拒绝领取义务。
 判定与旧模块 `CnLaw.Semantics.PerformanceDeposit.depositOfficeMustRefuse` 保持一致。 -/
+@[legal_auxiliary "纯对照辅助定理：逐象限复核第 574 条第 1 款但书拒绝领取条件与旧模块 PerformanceDeposit.depositOfficeMustRefuse / creditorMayClaim 的一致性，不构成独立法律模型断言。"]
 theorem article574P1RefusalClauses_contrast
     (c : CnLaw.Semantics.PerformanceDeposit.CreditorClaimInput) :
     (CnLaw.Semantics.PerformanceDeposit.depositOfficeMustRefuse c = true ↔
