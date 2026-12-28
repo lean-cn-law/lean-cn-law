@@ -144,37 +144,20 @@ open CnLaw CnLaw.Organization
 
 /-! ## 成立条件与边界 -/
 
-@[legal_auxiliary "三值逻辑辅助引理，不涉及具体法律判断"]
-private theorem or_yes (x y : FactStatus) :
-    x.or y = .established ↔ x = .established ∨ y = .established := by
-  cases x <;> cases y <;> decide
-
-@[legal_auxiliary "三值逻辑辅助引理，不涉及具体法律判断"]
-private theorem not_yes (x : FactStatus) :
-    x.not = .established ↔ x = .negated := by cases x <;> decide
-
-@[legal_auxiliary "三值逻辑辅助引理，不涉及具体法律判断"]
-private theorem not_no (x : FactStatus) :
-    x.not = .negated ↔ x = .established := by cases x <;> decide
-
-@[legal_auxiliary "三值逻辑辅助引理，不涉及具体法律判断"]
-private theorem and_no (x y : FactStatus) :
-    x.and y = .negated ↔ x = .negated ∨ y = .negated := by
-  cases x <;> cases y <;> decide
-
 /-- 家属须共同生活，本人无此要求。两类主体都须排除国籍与永久居留。 -/
 theorem eligible_iff (p : Person) :
     eligible p = .established ↔
       ((p.staff = .established ∨ (p.spouse = .established ∨ p.minorChild = .established) ∧
         p.livesWithStaff = .established) ∧ p.chinese = .negated) ∧
         p.permanentResident = .negated := by
-  simp only [eligible, FactStatus.and_eq_established_iff, or_yes, not_yes]
+  simp only [eligible, FactStatus.and_eq_established_iff, FactStatus.or_eq_established_iff,
+    FactStatus.not_eq_established_iff]
 
 /-- 私人利益不能仅由职业或商业性质推定。 -/
 theorem prohibited_iff (c g p b : FactStatus) :
     prohibited c g p b = .established ↔
       (c = .established ∧ g = .established) ∧ (p = .established ∨ b = .established) := by
-  simp only [prohibited, FactStatus.and_eq_established_iff, or_yes]
+  simp only [prohibited, FactStatus.and_eq_established_iff, FactStatus.or_eq_established_iff]
 
 /-- 私人继承不依赖活动事实，职业或商业活动须满足转引的全部条件。 -/
 theorem listed_iff (s : Suit) :
@@ -182,7 +165,8 @@ theorem listed_iff (s : Suit) :
       (s.concernsActivity = .established ∧ s.official = .negated) ∧
       (s.inChina = .established ∧ s.privateGain = .established) ∧
       (s.professional = .established ∨ s.commercial = .established) := by
-  simp only [listed, or_yes, FactStatus.and_eq_established_iff, not_yes, prohibited_iff]
+  simp only [listed, FactStatus.or_eq_established_iff, FactStatus.and_eq_established_iff,
+    FactStatus.not_eq_established_iff, prohibited_iff]
 
 /-- 公务行为下第二项不成立，只需再排除私人继承及两条独立的程序阻却路径。 -/
 theorem canInvoke_iff (p : Person) (s : Suit) (a : Plea) :
@@ -192,8 +176,8 @@ theorem canInvoke_iff (p : Person) (s : Suit) (a : Plea) :
         (a.sendingGovernment = .negated ∨ a.expressWaiver = .negated)) ∧
         (a.initiated = .negated ∨ a.directlyRelatedCounterclaim = .negated) := by
   cases h : s.official <;>
-    simp [canInvoke, listed, h, FactStatus.and_eq_established_iff, not_yes,
-      FactStatus.or_eq_negated_iff, and_no, not_no]
+    simp [canInvoke, listed, h, FactStatus.and_eq_established_iff, FactStatus.not_eq_established_iff,
+      FactStatus.or_eq_negated_iff, FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff]
 
 /-- 保留执行豁免须排除另行放弃，并排除列举情形或确认至少一项侵犯。 -/
 theorem executionImmune_iff (p : Person) (s : Suit) (m : Measure) :
@@ -201,7 +185,70 @@ theorem executionImmune_iff (p : Person) (s : Suit) (m : Measure) :
       (eligible p = .established ∧
         ((listed s = .negated ∨ m.invadesPerson = .established) ∨
           m.invadesResidence = .established)) ∧ m.separateExpressWaiver = .negated := by
-  simp only [executionImmune, FactStatus.and_eq_established_iff, not_yes, and_no, not_no]
+  simp only [executionImmune, FactStatus.and_eq_established_iff, FactStatus.not_eq_established_iff,
+    FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff]
+
+/-- 本人和家属两条资格路径都被排除，或已确认有中国国籍或在中国永久居留。 -/
+theorem eligible_negated_iff (p : Person) :
+    eligible p = .negated ↔
+      (p.staff = .negated ∧ ((p.spouse = .negated ∧ p.minorChild = .negated) ∨
+        p.livesWithStaff = .negated)) ∨
+      p.chinese = .established ∨ p.permanentResident = .established := by
+  simp only [eligible, FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff,
+    FactStatus.not_eq_negated_iff, or_assoc]
+
+/-- 排除境内、私人利益或同时排除两种活动，均能排除第三项禁令。 -/
+theorem prohibited_negated_iff (c g p b : FactStatus) :
+    prohibited c g p b = .negated ↔
+      c = .negated ∨ g = .negated ∨ (p = .negated ∧ b = .negated) := by
+  simp only [prohibited, FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff, or_assoc]
+
+/-- 两项例外必须都能排除。仅未查明私人利益，不能据此排除活动例外。 -/
+theorem listed_negated_iff (s : Suit) :
+    listed s = .negated ↔
+      s.privateSuccession = .negated ∧
+        (s.concernsActivity = .negated ∨ s.official = .established ∨
+         s.inChina = .negated ∨ s.privateGain = .negated ∨
+         (s.professional = .negated ∧ s.commercial = .negated)) := by
+  simp only [listed, FactStatus.or_eq_negated_iff, FactStatus.and_eq_negated_iff,
+    FactStatus.not_eq_negated_iff, prohibited_negated_iff, or_assoc]
+
+/-- 派遣国政府明示放弃或主动起诉后有直接相关反诉，均阻却援用。非公务行为本身也足以阻却援用。 -/
+theorem canInvoke_negated_iff (p : Person) (s : Suit) (a : Plea) :
+    canInvoke p s a = .negated ↔
+      eligible p = .negated ∨ s.official = .negated ∨ s.privateSuccession = .established ∨
+      (a.sendingGovernment = .established ∧ a.expressWaiver = .established) ∨
+      (a.initiated = .established ∧ a.directlyRelatedCounterclaim = .established) := by
+  cases h : s.official <;>
+    simp [canInvoke, h, FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff,
+      FactStatus.and_eq_established_iff, listed_iff, or_assoc]
+
+/-- 第14条第三款还要求不侵犯人身和寓所。另行明示放弃独立于这条路径。 -/
+theorem executionImmune_negated_iff (p : Person) (s : Suit) (m : Measure) :
+    executionImmune p s m = .negated ↔
+      eligible p = .negated ∨
+      (listed s = .established ∧ m.invadesPerson = .negated ∧ m.invadesResidence = .negated) ∨
+      m.separateExpressWaiver = .established := by
+  simp only [executionImmune, FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff,
+    FactStatus.and_eq_established_iff, FactStatus.not_eq_established_iff, or_assoc, and_assoc]
+
+/-- 境内非公务职业或商业诉讼中，仅私人利益待查时，列举例外与执行豁免均待定。
+已确认非公务，故不能援用管辖豁免。以下同时给出私人利益查明后两种相反结论。 -/
+theorem private_gain_split (p : Person) (s : Suit) (a : Plea) (m : Measure)
+    (hp : eligible p = .established) (hs : s.privateSuccession = .negated)
+    (ha : s.concernsActivity = .established) (ho : s.official = .negated)
+    (hc : s.inChina = .established)
+    (ht : s.professional = .established ∨ s.commercial = .established)
+    (hi : m.invadesPerson = .negated) (hr : m.invadesResidence = .negated)
+    (hw : m.separateExpressWaiver = .negated) :
+    listed s = s.privateGain ∧ canInvoke p s a = .negated ∧
+      executionImmune p s m = s.privateGain.not := by
+  have hactivity := (FactStatus.or_eq_established_iff _ _).mpr ht
+  have hlisted : listed s = s.privateGain := by
+    rw [listed, hs, ha, ho, prohibited, hc, hactivity]
+    cases s.privateGain <;> rfl
+  rw [canInvoke, executionImmune, hlisted, hp, ho, hi, hr, hw]
+  cases s.privateGain <;> exact ⟨rfl, rfl, rfl⟩
 
 /-- 仅有另行放弃的证据缺口时，不能推定仍享有或已经失去执行豁免。 -/
 theorem execution_unresolved (p : Person) (s : Suit) (m : Measure)
@@ -393,7 +440,14 @@ example :
 theorem diplomatFamilyEligible_iff (s l c : FactStatus) :
     diplomatFamilyEligible s l c = .established ↔
       s = .established ∧ l = .established ∧ c = .negated := by
-  simp only [diplomatFamilyEligible, FactStatus.and_eq_established_iff, not_yes, and_assoc]
+  simp only [diplomatFamilyEligible, FactStatus.and_eq_established_iff, FactStatus.not_eq_established_iff, and_assoc]
+
+/-- 第一款的家属资格仅查亲属、共同生活与国籍，不能移用第二款的永久居留限制。 -/
+theorem diplomatFamilyEligible_negated_iff (s l c : FactStatus) :
+    diplomatFamilyEligible s l c = .negated ↔
+      s = .negated ∨ l = .negated ∨ c = .established := by
+  simp only [diplomatFamilyEligible, FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff,
+    or_assoc]
 
 @[legal_model] def art20p1Scope : LegalModel (List Art20PrivilegeRule) :=
   ⟨art20p1Binding.reading, [.diplomatFamilyPrivileges]⟩
@@ -534,5 +588,57 @@ theorem diplomatFamilyEligible_iff (s l c : FactStatus) :
 @[norm_projection] def art25Item4Projection : LegalModel.EnumerationProjection art25Item4Scope :=
   art25Item4Mapping.statement .prohibition "享有外交特权与豁免的人员"
     (decode := art25Item4Mapping.decodeWrapped "不得")
+
+/-! ## 原文、解码与最终结论的衔接 -/
+
+example (p : Person) (s : Suit) (a : Plea) (m : Measure) :
+    eligibilityModel.expected p = eligible p ∧
+    prohibitionModel.expected s.inChina s.privateGain s.professional s.commercial =
+      prohibited s.inChina s.privateGain s.professional s.commercial ∧
+    exceptionModel.expected s = listed s ∧
+    pleaModel.expected p s a = canInvoke p s a ∧
+    executionModel.expected p s m = executionImmune p s m ∧
+    art20p1Binding.expected (p.spouse.or p.minorChild) p.livesWithStaff p.chinese =
+      diplomatFamilyEligible (p.spouse.or p.minorChild) p.livesWithStaff p.chinese :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+-- 逐条核对摘引位置，再把案件模型的主法源同各自的原文范围对齐。
+example :
+    let ref : ArticleId → String → LawSource.Provision := fun n path =>
+      ⟨.registered "cn_02_011", "1986-09-05", n, path⟩
+    [art14p1Scope.provision, art14p2Scope.provision, art14p2Item1Scope.provision,
+     art14p2Item2Scope.provision, art14p3Scope.provision, art14p4Scope.provision] =
+      [ref 14 "1", ref 14 "2", ref 14 "2.1", ref 14 "2.2", ref 14 "3", ref 14 "4"] ∧
+    [art15p1Scope.provision, art15p2Scope.provision, art15p3Scope.provision] =
+      [ref 15 "1", ref 15 "2", ref 15 "3"] ∧
+    [art20p1Scope.provision, art20p2MainScope.provision, art20p2GoodsScope.provision,
+     art20p3OfficialScope.provision, art20p3SalaryScope.provision, art20p3GoodsScope.provision,
+     art20p4Scope.provision] =
+      [ref 20 "1", ref 20 "2", ref 20 "2", ref 20 "3", ref 20 "3", ref 20 "3", ref 20 "4"] ∧
+    [art25IntroScope.provision, art25Item1Scope.provision, art25Item2Scope.provision,
+     art25Item3Scope.provision, art25Item4Scope.provision] = List.replicate 5 (ref 25 "1") ∧
+    [eligibilityModel.provision, prohibitionModel.provision, succession.provision,
+     activity.provision, exceptionModel.provision, art15p1.provision, pleaModel.provision,
+     executionModel.provision, art15p3.provision, art20p1Binding.provision] =
+      [art20p2MainScope.provision, ref 25 "1.3", art14p2Item1Scope.provision,
+       art14p2Item2Scope.provision, art14p2Scope.provision, art15p1Scope.provision,
+       art15p2Scope.provision, art14p3Scope.provision, art15p3Scope.provision, art20p1Scope.provision] :=
+  ⟨rfl, rfl, rfl, rfl, rfl⟩
+
+-- 用两个分项各自的映射读取例外字段。交换次序、漏掉一项或重复一项都会失败。
+example :
+    art14p2Projection.exceptions.map art14p2Item1Mapping.decode =
+      [some [.privateSuccessionException], none] ∧
+    art14p2Projection.exceptions.map art14p2Item2Mapping.decode =
+      [none, some [.privateBusinessActivityException]] := by
+  decide +kernel
+
+-- 四项共用统领句的主语。任何一项缩窄为外交代表，均不能通过统领句的映射。
+example :
+    [art25Item1Projection.actor, art25Item2Projection.actor,
+     art25Item3Projection.actor, art25Item4Projection.actor].map art25IntroMapping.decode =
+      List.replicate 4 (some [.privilegedPersonnelSubject]) ∧
+    art25IntroMapping.decode "外交代表" = none := by
+  decide +kernel
 
 end CnLaw.Semantics.DiplomaticPrivileges

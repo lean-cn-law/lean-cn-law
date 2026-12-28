@@ -77,7 +77,8 @@ def complete_source_rows(source: dict, root: Path | None = None) -> list[str]:
     q = lambda x: json.dumps(x, ensure_ascii=False)
     result = []
     for article in articles:
-        article_id = lean_article_id(article.article_no)
+        # The audit driver imports the comparison types without opening CnLaw.
+        article_id = ".body" if article.article_no == 0 else lean_article_id(article.article_no)
         paragraphs = "[" + ", ".join(q(str(p.para_no)) for p in article.paragraphs) + "]"
         children = json.dumps(child_paths(article))
         def add(path: str, quote: str) -> None:

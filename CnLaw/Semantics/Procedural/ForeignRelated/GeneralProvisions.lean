@@ -1,5 +1,7 @@
 import CnLaw.Kernel.Basic
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
+import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 
 /-!
 # 《涉外民事关系法律适用法》第一章 一般规定（第 1 至 10 条、第 51 条）
@@ -14,7 +16,8 @@ import CnLaw.Kernel.LegalModel.Attributes
   判断函数无主法源地打包后仅挂第 2 条或第 51 条。`statuteModel` 只作模块索引，逐项
   判断的法源仍分别以各项 `LegalModel` 为准。
 - 第 2 条：适用顺序为「其他法律特别规定 → 本法规定 → 最密切联系法」三层选择函数；
-  最密切联系由外部认定，函数只表达顺序与兜底。
+  三项选择用于各层已经核实且无其他普通规定须另行适用的情形。
+  另按第二款独立核对两处有无规定，待核时不径行兜底。
 - 第 3 条：明示选择以「法律允许」和「明示」为双前提，缺一即无选择结果。
 - 第 4、5 条：强制性规定与公共秩序保留是开放性接口，触发事实由外部提供，函数只表达
   「一旦触发即优先于当事人选择」的覆盖关系，不臆造识别标准。
@@ -115,8 +118,8 @@ def firstSome (a b : Option Law) : Option Law :=
     { source := article2Text
       methods := [.literal, .systematic]
       conclusion := "涉外民事关系适用的法律，先依其他法律的特别规定，其次依本法规定；本法和其他法律均无规定时，适用与该涉外民事关系有最密切联系的法律。"
-      scopeNote := "只固定第 2 条的三层适用顺序与兜底；各层是否存在可适用规则及其法域由外部核定，本条不自行认定最密切联系。"
-      assumptions := ["未提供可适用规则的层级以 none 表示。"]
+      scopeNote := "三项选择只处理已核定的候选法域。本法无规定但另有应适用的普通规定时，须单独处理。最密切联系由外部认定。"
+      assumptions := ["前两项的 none 表示核实该层无适用规定。仅在其他法律除所列特别规定外没有应另行适用的规定时使用。待核情形先用 closestConnectionTrigger 检验兜底条件。"]
       externalFacts := ["其他法律是否对涉外民事关系法律适用另有特别规定及其所指向的法域", "本法是否已有可适用的规定及其所指向的法域", "与涉外民事关系有最密切联系的法域"] }
     (fun special thisLaw closest => firstSome special (firstSome thisLaw closest))
 
@@ -151,7 +154,7 @@ theorem applicableLaw_special_priority (s : Law) (t c : Option Law) :
     { source := article3Text
       methods := [.literal, .systematic]
       conclusion := "当事人须依照法律规定，并以明示方式选择涉外民事关系适用的法律；法律允许且选择明示时方产生所选准据法。"
-      scopeNote := "只判断「法律允许」与「明示」两项前提及选择结果，不创设选择权限；选法范围及允许选择的连接点由外部核定。"
+      scopeNote := "只判断法律允许和明示选择这两项前提。选法范围和法院能否依诉讼行为认定已选法由外部核定。"
       assumptions := ["permitted 表示法律是否允许该项选择；express 表示选择是否以明示方式作出。"]
       externalFacts := ["法律是否允许当事人选择该涉外民事关系适用的法律", "当事人的选择是否为明示", "当事人所选法域"] }
     (fun permitted express chosen => if permitted && express then chosen else none)
@@ -470,5 +473,445 @@ theorem laterLawPriority_inconsistent_old_unavailable (t : Option Law) :
      lawAfterAscertainment.expected,
      laterLawOverride.expected,
      laterLawPriority.expected)
+
+/-- 固定总览的十二个位置。各式从事实输入计算，尤其区分第 10 条的两款，
+以及第 51 条的“不触发覆盖”和“触发覆盖但本法尚未给出法域”。 -/
+theorem statuteModel_results
+    (special ordinary closest chosen domestic regional foreignSubstantive established : Option Law)
+    (forum : Law) (allowed express mandatory harmful foreign regions partyChosen
+      found hasProvision inconsistent : Bool) :
+    let (selectLaw, choice, overrideRule, publicOrder, region, timeBar, classify,
+        substantive, provide, afterSearch, overrideOld, priority) := statuteModel.expected
+    selectLaw special ordinary closest = (special <|> ordinary <|> closest) ∧
+    choice allowed express chosen = (if allowed then if express then chosen else none else none) ∧
+    overrideRule mandatory chosen domestic = (if mandatory then domestic else chosen) ∧
+    publicOrder harmful foreignSubstantive domestic = (if harmful then domestic else foreignSubstantive) ∧
+    region foreign regions regional ordinary =
+      (if foreign then if regions then regional else ordinary else ordinary) ∧
+    timeBar chosen = chosen ∧ classify forum = forum ∧ substantive foreignSubstantive = foreignSubstantive ∧
+    provide partyChosen = partyChosen ∧
+    afterSearch found hasProvision foreignSubstantive domestic =
+      (if !found || !hasProvision then domestic else foreignSubstantive) ∧
+    overrideOld inconsistent ordinary = (if inconsistent then some ordinary else none) ∧
+    priority inconsistent ordinary established = (if inconsistent then ordinary else established) := by
+  refine ⟨?_, ?_, rfl, rfl, ?_, rfl, rfl, rfl, rfl, ?_, rfl, ?_⟩
+  · cases special <;> cases ordinary <;> rfl
+  · cases allowed <;> cases express <;> rfl
+  · cases foreign <;> cases regions <;> rfl
+  · cases found <;> cases hasProvision <;> rfl
+  · cases inconsistent <;> rfl
+
+/-! ## 逐款对照
+
+保留原判断的整条引文。下列投影按全国规范库的款号取记录，多句分开核对。
+“法院”沿用抽取记录的主体字段，不据此限制法律适用主体。
+词项反映规则的不同组成部分。具体案件的连结点仍由前面的判断按外部事实选取。
+-/
+
+@[legal_model, legal_non_action] inductive ChoiceElement where
+  | applicableLaw | thisAct | specialProvision | followSpecial | noRule | closestConnection
+  | party | statutoryPermission | explicitChoice | mandatoryProvision | directApplication
+  | publicInterestHarm | applyChina | foreignLaw | distinctLaws | closestRegion
+  | limitation | underlyingLaw | classification | lawOfForum | foreignSubstance | noRenvoi
+  | targetLaw | court | arbitralInstitution | administration | ascertain | partyChoice | provideLaw
+  | cannotAscertain | noProvision | generalPrinciples146 | generalPrinciples147
+  | succession36 | inconsistency
+  deriving DecidableEq, Repr
+
+/-! ### 第 2 条的三层顺序 -/
+
+@[legal_model] def ordinaryTerms : LegalModel (List ChoiceElement) :=
+  (SourceText.inEdition ⟨"cn_03_022", "2010-10-28"⟩ (.ordinary 2) "1"
+    "涉外民事关系适用的法律，依照本法确定。").literalModel
+    "一般依本法确定准据法。"
+    "只对应第一款首句。特别规定的优先性和无规定时的兜底由 applicableLaw 合并处理。"
+    [.applicableLaw, .thisAct]
+
+@[legal_model] def ordinaryMap : EnumerationMapping ordinaryTerms :=
+  ordinaryTerms.mapAtoms [("涉外民事关系适用的法律，", .applicableLaw), ("依照本法确定。", .thisAct)]
+
+@[norm_projection] def ordinaryProjection : EnumerationProjection ordinaryTerms :=
+  ordinaryMap.statement .procedure "法院"
+    (decode := fun s => do
+      let subject ← s.dropPrefix? "依照本法确定"
+      ordinaryMap.decodeChain ["涉外民事关系适用的法律，"] (subject.toString ++ "，依照本法确定。"))
+    (prerequisites := ["涉外民事关系"])
+    (variants := [(fun s => s.replace "本法" "外国法", none)])
+    (wrongActors := ["当事人"])
+
+@[legal_model] def specialTerms : LegalModel (List ChoiceElement) :=
+  (SourceText.inEdition ⟨"cn_03_022", "2010-10-28"⟩ (.ordinary 2) "1"
+    "其他法律对涉外民事关系法律适用另有特别规定的，依照其规定。").literalModel
+    "有特别规定时适用特别规定。"
+    "抽取的豁免类别描述一般规则的例外，不表示免除当事人义务。"
+    [.specialProvision, .followSpecial]
+
+@[legal_model] def specialMap : EnumerationMapping specialTerms :=
+  specialTerms.mapAtoms [
+    ("其他法律对涉外民事关系法律适用另有特别规定的，", .specialProvision),
+    ("依照其规定。", .followSpecial)]
+
+@[norm_projection] def specialProjection : EnumerationProjection specialTerms :=
+  specialMap.statement .exemption "其他法律"
+    (decode := fun s => specialMap.decodeChain ["其他法律对涉外民事关系法律适用另有特别规定的，"] (s ++ "。"))
+    (prerequisites := ["其他法律对涉外民事关系法律适用另有特别规定"])
+    (variants := [(fun s => s.replace "依照其规定" "依照本法", none)])
+    (wrongActors := ["当事人"])
+
+@[legal_model] def closestTerms : LegalModel (List ChoiceElement) :=
+  (SourceText.inEdition ⟨"cn_03_022", "2010-10-28"⟩ (.ordinary 2) "2"
+    "本法和其他法律对涉外民事关系法律适用没有规定的，适用与该涉外民事关系有最密切联系的法律。").literalModel
+    "本法和其他法律均无规定才适用最密切联系法。"
+    "最密切联系的认定留给外部，不把待查事实解释为法律没有规定。"
+    [.noRule, .closestConnection]
+    (externalFacts := ["本法有无可适用的规定", "其他法律有无可适用的规定"])
+
+@[legal_model] def closestMap : EnumerationMapping closestTerms :=
+  closestTerms.mapAtoms [
+    ("本法和其他法律对涉外民事关系法律适用没有规定的，", .noRule),
+    ("适用与该涉外民事关系有最密切联系的法律。", .closestConnection)]
+
+@[norm_projection] def closestProjection : EnumerationProjection closestTerms :=
+  closestMap.statement .procedure "法院"
+    (decode := fun s => closestMap.decodeChain ["本法和其他法律对涉外民事关系法律适用没有规定的，"]
+      ("本法和其他法律对涉外民事关系法律适用没有规定的，" ++ s ++ "。"))
+    (prerequisites := ["本法和其他法律对涉外民事关系法律适用没有规定"])
+    (variants := [(fun s => s.replace "最密切联系" "联系", none)])
+    (wrongActors := ["当事人"])
+
+/-! ### 第 3 至 9 条
+
+这七条各有一款。复用各判断的引文和解释，把整条位置 0 细化到实际记录所在的第 1 款。
+-/
+
+@[legal_model] def choiceTerms : LegalModel (List ChoiceElement) :=
+  expressChoice.atSource { article3Text with provision.paragraph := "1" }
+    [.party, .statutoryPermission, .explicitChoice]
+
+@[legal_model] def choiceMap : EnumerationMapping choiceTerms :=
+  choiceTerms.mapAtoms [
+    ("当事人", .party), ("依照法律规定", .statutoryPermission),
+    ("可以明示选择涉外民事关系适用的法律。", .explicitChoice)]
+
+@[norm_projection] def choiceProjection : EnumerationProjection choiceTerms :=
+  choiceMap.statement .permission "当事人"
+    (decode := fun s => choiceMap.decodeChain ["当事人", "依照法律规定"] ("当事人依照法律规定" ++ s ++ "。"))
+    (prerequisites := ["依照法律规定"])
+    (variants := [(fun s => s.replace "明示" "默示", none)])
+    (wrongActors := ["法院"])
+
+@[legal_model] def mandatoryTerms : LegalModel (List ChoiceElement) :=
+  mandatoryOverride.atSource { article4Text with provision.paragraph := "1" }
+    [.mandatoryProvision, .directApplication]
+
+@[legal_model] def mandatoryMap : EnumerationMapping mandatoryTerms :=
+  mandatoryTerms.mapAtoms [
+    ("中华人民共和国法律对涉外民事关系有强制性规定的，", .mandatoryProvision),
+    ("直接适用该强制性规定。", .directApplication)]
+
+@[norm_projection] def mandatoryProjection : EnumerationProjection mandatoryTerms :=
+  mandatoryMap.statement .duty "法院"
+    (decode := fun s => do
+      let rule ← s.dropPrefix? "直接适用中华人民共和国法律的"
+      mandatoryMap.decodeChain ["中华人民共和国法律对涉外民事关系有强制性规定的，"]
+        ("中华人民共和国法律对涉外民事关系有强制性规定的，直接适用该" ++ rule.toString ++ "。"))
+    (prerequisites := ["中华人民共和国法律对涉外民事关系有强制性规定"])
+    (variants := [(fun s => s.replace "直接" "选择", none)])
+    (wrongActors := ["当事人"])
+
+@[legal_model] def publicOrderTerms : LegalModel (List ChoiceElement) :=
+  publicOrderOverride.atSource { article5Text with provision.paragraph := "1" }
+    [.publicInterestHarm, .applyChina]
+
+@[legal_model] def publicOrderMap : EnumerationMapping publicOrderTerms :=
+  publicOrderTerms.mapAtoms [
+    ("外国法律的适用将损害中华人民共和国社会公共利益的，", .publicInterestHarm),
+    ("适用中华人民共和国法律。", .applyChina)]
+
+@[norm_projection] def publicOrderProjection : EnumerationProjection publicOrderTerms :=
+  publicOrderMap.statement .procedure "法院"
+    (decode := fun s => publicOrderMap.decodeChain ["外国法律的适用将损害中华人民共和国社会公共利益的，"]
+      ("外国法律的适用将损害中华人民共和国社会公共利益的，" ++ s ++ "。"))
+    (prerequisites := ["外国法律的适用将损害中华人民共和国社会公共利益"])
+    (variants := [(fun s => s.replace "中华人民共和国" "外国", none)])
+    (wrongActors := ["当事人"])
+
+@[legal_model] def regionTerms : LegalModel (List ChoiceElement) :=
+  multiRegionLaw.atSource { article6Text with provision.paragraph := "1" }
+    [.foreignLaw, .distinctLaws, .closestRegion]
+
+@[legal_model] def regionMap : EnumerationMapping regionTerms :=
+  regionTerms.mapAtoms [
+    ("涉外民事关系适用外国法律，", .foreignLaw), ("该国不同区域实施不同法律的，", .distinctLaws),
+    ("适用与该涉外民事关系有最密切联系区域的法律。", .closestRegion)]
+
+@[norm_projection] def regionProjection : EnumerationProjection regionTerms :=
+  regionMap.statement .procedure "法院"
+    (decode := fun s => regionMap.decodeChain ["涉外民事关系适用外国法律，", "该国不同区域实施不同法律的，"]
+      ("涉外民事关系适用外国法律，该国不同区域实施不同法律的，" ++ s ++ "。"))
+    (prerequisites := ["涉外民事关系适用外国法律", "该国不同区域实施不同法律"])
+    (variants := [(fun s => s.replace "区域" "国家", none)])
+    (wrongActors := ["当事人"])
+
+@[legal_model] def limitationTerms : LegalModel (List ChoiceElement) :=
+  limitationLaw.atSource { article7Text with provision.paragraph := "1" }
+    [.limitation, .underlyingLaw]
+
+@[legal_model] def limitationMap : EnumerationMapping limitationTerms :=
+  limitationTerms.mapAtoms [
+    ("诉讼时效，", .limitation), ("适用相关涉外民事关系应当适用的法律。", .underlyingLaw)]
+
+@[norm_projection] def limitationProjection : EnumerationProjection limitationTerms :=
+  limitationMap.statement .procedure "法院"
+    (decode := fun s => do
+      let tail ← s.dropPrefix? "诉讼时效"
+      limitationMap.decodeChain ["诉讼时效，"] ("诉讼时效，" ++ tail.toString ++ "。"))
+    (variants := [(fun s => s.replace "诉讼时效" "定性", none)])
+    (wrongActors := ["当事人"])
+
+@[legal_model] def classificationTerms : LegalModel (List ChoiceElement) :=
+  characterizationLaw.atSource { article8Text with provision.paragraph := "1" }
+    [.classification, .lawOfForum]
+
+@[legal_model] def classificationMap : EnumerationMapping classificationTerms :=
+  classificationTerms.mapAtoms [
+    ("涉外民事关系的定性，", .classification), ("适用法院地法律。", .lawOfForum)]
+
+@[norm_projection] def classificationProjection : EnumerationProjection classificationTerms :=
+  classificationMap.statement .procedure "法院"
+    (decode := fun s => do
+      let tail ← s.dropPrefix? "涉外民事关系的定性"
+      classificationMap.decodeChain ["涉外民事关系的定性，"] ("涉外民事关系的定性，" ++ tail.toString ++ "。"))
+    (variants := [(fun s => s.replace "法院地" "国籍国", none)])
+    (wrongActors := ["当事人"])
+
+@[legal_model] def renvoiTerms : LegalModel (List ChoiceElement) :=
+  excludeRenvoi.atSource { article9Text with provision.paragraph := "1" }
+    [.foreignSubstance, .noRenvoi]
+
+@[legal_model] def renvoiMap : EnumerationMapping renvoiTerms :=
+  renvoiTerms.mapAtoms [
+    ("涉外民事关系适用的外国法律，", .foreignSubstance), ("不包括该国的法律适用法。", .noRenvoi)]
+
+/-- 适配器用 composition 对照全国库的 definition 类记录。 -/
+@[norm_projection] def renvoiProjection : EnumerationProjection renvoiTerms :=
+  renvoiMap.statement .composition "法院"
+    (decode := fun s => do
+      let tail ← s.dropPrefix? "涉外民事关系适用的外国法律"
+      renvoiMap.decodeChain ["涉外民事关系适用的外国法律，"]
+        ("涉外民事关系适用的外国法律，" ++ tail.toString ++ "。"))
+    (variants := [(fun s => s.replace "不包括" "包括", none)])
+    (wrongActors := ["当事人"])
+
+/-! ### 第 10 条的两个义务与转适用规则 -/
+
+@[legal_model] def ascertainmentTerms : LegalModel (List ChoiceElement) :=
+  (SourceText.inEdition ⟨"cn_03_022", "2010-10-28"⟩ (.ordinary 10) "1"
+    "涉外民事关系适用的外国法律，由人民法院、仲裁机构或者行政机关查明。").literalModel
+    "查明主体依处理该关系的程序确定，包括人民法院、仲裁机构或者行政机关。"
+    "只核对明列主体和所查明的对象，不推定三个机关共同办理，也不认定已经穷尽查明途径。"
+    [.targetLaw, .court, .arbitralInstitution, .administration, .ascertain]
+
+@[legal_model] def ascertainmentMap : EnumerationMapping ascertainmentTerms :=
+  ascertainmentTerms.mapAtoms [
+    ("涉外民事关系适用的外国法律，由", .targetLaw), ("人民法院", .court),
+    ("、仲裁机构", .arbitralInstitution), ("或者行政机关", .administration), ("查明。", .ascertain)]
+
+/-- 人民法院和行政机关复用已登记类别。仲裁机构按本款原称核对，具体承办机构由外部确定。 -/
+@[legal_model, legal_organization_use] def ascertainmentOrganizations :
+    Organization.OrganizationReferences ascertainmentMap :=
+  ascertainmentMap.orgRefs fun
+    | .court => some (.organizationType CnLaw.Semantics.OrganizationAuthority.peopleCourtType)
+    | .administration => some (.organizationType CnLaw.Semantics.OrganizationAuthority.stateAdministrativeType)
+    | _ => none
+
+@[norm_projection] def ascertainmentProjection : EnumerationProjection ascertainmentTerms :=
+  ascertainmentMap.subject .duty "查明涉外民事关系适用的外国法律"
+    (decode := fun s => ascertainmentMap.decodeChain
+      ["涉外民事关系适用的外国法律，由", "人民法院", "、仲裁机构", "或者行政机关"]
+      ("涉外民事关系适用的外国法律，由" ++ s ++ "查明。"))
+    (variants := [(fun s => s.replace "、仲裁机构" "", none),
+                  (fun s => s.replace "或者" "和", none)])
+    (wrongStatements := ["提供该国法律"])
+
+@[legal_model] def provisionTerms : LegalModel (List ChoiceElement) :=
+  partyProvisionDuty.atSource
+    { article10Paragraph1Text with quotation := "当事人选择适用外国法律的，应当提供该国法律。" }
+    [.partyChoice, .provideLaw]
+
+@[legal_model] def provisionMap : EnumerationMapping provisionTerms :=
+  provisionTerms.mapAtoms [
+    ("当事人选择适用外国法律的，", .partyChoice), ("应当提供该国法律。", .provideLaw)]
+
+@[norm_projection] def provisionProjection : EnumerationProjection provisionTerms :=
+  provisionMap.statement .duty "当事人"
+    (decode := fun s => provisionMap.decodeChain ["当事人选择适用外国法律的，"]
+      ("当事人选择适用外国法律的，应当" ++ s ++ "。"))
+    (prerequisites := ["当事人选择适用外国法律"])
+    (variants := [(fun s => s.replace "提供" "查明", none)])
+    (wrongActors := ["人民法院"])
+
+@[legal_model] def fallbackTerms : LegalModel (List ChoiceElement) :=
+  lawAfterAscertainment.atSource article10Paragraph2Text
+    [.cannotAscertain, .noProvision, .applyChina]
+    (conclusion := "不能查明外国法律或者该国法律没有规定，具备其一即适用中华人民共和国法律。")
+    (scopeNote := "以查明结果为输入。当事人没有提供资料并不直接等于不能查明。")
+
+@[legal_model] def fallbackMap : EnumerationMapping fallbackTerms :=
+  fallbackTerms.mapAtoms [
+    ("不能查明外国法律", .cannotAscertain), ("或者该国法律没有规定的，", .noProvision),
+    ("适用中华人民共和国法律。", .applyChina)]
+
+@[norm_projection] def fallbackProjection : EnumerationProjection fallbackTerms :=
+  fallbackMap.statement .procedure "法院"
+    (decode := fun s => fallbackMap.decodeChain ["不能查明外国法律", "或者该国法律没有规定的，"]
+      ("不能查明外国法律或者该国法律没有规定的，" ++ s ++ "。"))
+    (prerequisites := ["不能查明外国法律或者该国法律没有规定"])
+    (variants := [(fun s => s.replace "中华人民共和国" "外国", none)])
+    (wrongActors := ["当事人"])
+
+/-! ### 第 51 条的旧法引文和优先条件 -/
+
+@[legal_model] def priorityTerms : LegalModel (List ChoiceElement) :=
+  laterLawPriority.withExpected
+    [.generalPrinciples146, .generalPrinciples147, .succession36, .inconsistency, .thisAct]
+
+@[legal_model] def priorityMap : EnumerationMapping priorityTerms :=
+  priorityTerms.mapAtoms [
+    ("《中华人民共和国民法通则》第一百四十六条、", .generalPrinciples146),
+    ("第一百四十七条，", .generalPrinciples147),
+    ("《中华人民共和国继承法》第三十六条，", .succession36),
+    ("与本法的规定不一致的，", .inconsistency), ("适用本法。", .thisAct)]
+
+/-- 抽取的事项少了第三十六条后的逗号。只在这个位置还原标点，逐条核对三个旧条号。 -/
+@[norm_projection] def priorityProjection : EnumerationProjection priorityTerms :=
+  priorityMap.statement .effect "涉外民事关系的法律适用"
+    (decode := fun s => do
+      let citations ← s.dropSuffix? "与本法的规定不一致的，适用本法"
+      priorityMap.decodeChain ["《中华人民共和国民法通则》第一百四十六条、", "第一百四十七条，",
+        "《中华人民共和国继承法》第三十六条，", "与本法的规定不一致的，"]
+        (citations.toString ++ "，与本法的规定不一致的，适用本法。"))
+    (prerequisites := ["《中华人民共和国民法通则》第一百四十六条、第一百四十七条或《中华人民共和国继承法》第三十六条的规定与本法的规定不一致"])
+    (variants := [(fun s => s.replace "第一百四十七条" "第一百四十八条", none),
+                  (fun s => s.replace "不一致" "一致", none)])
+    (wrongActors := ["当事人"])
+
+
+/-! ### 先判定是否触发兜底
+
+第 2 条要求本法和其他法律都无规定。第 10 条的两个理由则有一个成立就足够。
+即使候选法域缺失或相同，两条规则的触发状态仍然可以分别检查。
+-/
+
+open CnLaw.Organization (FactStatus)
+
+@[legal_model] def closestConnectionTrigger : LegalModel (FactStatus → FactStatus → FactStatus) :=
+  closestTerms.withExpected (fun (thisAct others : FactStatus) => (thisAct.or others).not)
+    (scopeNote := "其他法律包括特别规定以外的规定。任一处确定有规定即可排除兜底。否则，只要还有一处待核，就不能认定两处均无规定。")
+
+theorem closestConnectionTrigger_iff (thisAct others : FactStatus) :
+    let trigger := closestConnectionTrigger.expected thisAct others
+    (trigger = .established ↔ thisAct = .negated ∧ others = .negated) ∧
+    (trigger = .negated ↔ thisAct = .established ∨ others = .established) ∧
+    (trigger = .undetermined ↔
+      (thisAct = .undetermined ∧ others ≠ .established) ∨
+      (thisAct ≠ .established ∧ others = .undetermined)) := by
+  cases thisAct <;> cases others <;> decide
+
+/-- 在其他法律中只有特别规定可能适用且各层均已核定时，连接原有三项选择与兜底条件。
+候选法域碰巧相同，不能倒推已经满足该条件。 -/
+theorem closestConnection_on_resolved_inputs (special ordinary closest : Option Law) :
+    let trigger := closestConnectionTrigger.expected (.ofBool ordinary.isSome) (.ofBool special.isSome)
+    (trigger = .established ↔ special = none ∧ ordinary = none) ∧
+    (trigger = .established → applicableLaw.expected special ordinary closest = closest) := by
+  cases special <;> cases ordinary <;>
+    simp [closestConnectionTrigger, closestTerms, LegalModel.withExpected, FactStatus.ofBool,
+      FactStatus.or, FactStatus.not, applicableLaw, firstSome]
+
+@[legal_model] def chinaLawTrigger : LegalModel (FactStatus → FactStatus → FactStatus) :=
+  fallbackTerms.withExpected (fun (found hasProvision : FactStatus) => (found.and hasProvision).not)
+    (scopeNote := "以查明结果和外国法对系争事项有无规定为输入。查明尚在进行时保留待核。未提交资料本身不决定查明结果。")
+
+theorem chinaLawTrigger_iff (found hasProvision : FactStatus) :
+    let trigger := chinaLawTrigger.expected found hasProvision
+    (trigger = .established ↔ found = .negated ∨ hasProvision = .negated) ∧
+    (trigger = .negated ↔ found = .established ∧ hasProvision = .established) ∧
+    (trigger = .undetermined ↔
+      (found = .undetermined ∧ hasProvision ≠ .negated) ∨
+      (found ≠ .negated ∧ hasProvision = .undetermined)) := by
+  cases found <;> cases hasProvision <;> decide
+
+/-! ### 对照结果与判断的联系 -/
+
+/-- 逐项核对判断和记录的条款位置。位置 0 表示以整条为依据。
+第 10 条的提供义务引第一款，查明后的结果引整条。第 51 条两项判断共引第一款。 -/
+theorem choice_source_positions :
+    let cite := fun (n : Nat) (p : String) =>
+      (⟨.registered "cn_03_022", "2010-10-28", .ordinary n, p⟩ : Provision)
+    [applicableLaw.provision, expressChoice.provision, mandatoryOverride.provision,
+      publicOrderOverride.provision, multiRegionLaw.provision, limitationLaw.provision,
+      characterizationLaw.provision, excludeRenvoi.provision, partyProvisionDuty.provision,
+      lawAfterAscertainment.provision, laterLawOverride.provision, laterLawPriority.provision] =
+      [cite 2 "0", cite 3 "0", cite 4 "0", cite 5 "0", cite 6 "0", cite 7 "0", cite 8 "0",
+       cite 9 "0", cite 10 "1", cite 10 "0", cite 51 "1", cite 51 "1"] ∧
+    [ordinaryTerms.provision, specialTerms.provision, closestTerms.provision,
+      choiceTerms.provision, mandatoryTerms.provision, publicOrderTerms.provision,
+      regionTerms.provision, limitationTerms.provision, classificationTerms.provision,
+      renvoiTerms.provision, ascertainmentTerms.provision, provisionTerms.provision,
+      fallbackTerms.provision, priorityTerms.provision] =
+      [cite 2 "1", cite 2 "1", cite 2 "2", cite 3 "1", cite 4 "1", cite 5 "1", cite 6 "1",
+       cite 7 "1", cite 8 "1", cite 9 "1", cite 10 "1", cite 10 "1", cite 10 "2", cite 51 "1"] ∧
+    [closestConnectionTrigger.provision, chinaLawTrigger.provision] = [cite 2 "2", cite 10 "2"] :=
+  ⟨rfl, rfl, rfl⟩
+
+/-- 第 2 条和第 10 条按句核对后，按款恢复原文并与判断所引整条逐字比较。 -/
+theorem choice_source_sentences :
+    ordinaryTerms.quotation ++ specialTerms.quotation ++ "\n" ++ closestTerms.quotation =
+      applicableLaw.quotation ∧
+    ascertainmentTerms.quotation ++ provisionTerms.quotation = partyProvisionDuty.quotation ∧
+    partyProvisionDuty.quotation ++ "\n" ++ fallbackTerms.quotation =
+      lawAfterAscertainment.quotation := by
+  decide +kernel
+
+/-- 机关类别与词义分别检查。仲裁机构仍是法定主体，本表未为其指定统一的机构标识。 -/
+theorem ascertainment_referents (term : ChoiceElement) (org : Organization.OrgRef) :
+    ascertainmentOrganizations.referent term = some org ↔
+      (term = .court ∧ org = .organizationType CnLaw.Semantics.OrganizationAuthority.peopleCourtType) ∨
+      (term = .administration ∧
+        org = .organizationType CnLaw.Semantics.OrganizationAuthority.stateAdministrativeType) := by
+  cases term <;> simp [ascertainmentOrganizations, EnumerationMapping.orgRefs, eq_comm]
+
+/-- 第 10 条的查明主体和转适用条件逐一对应。只检查整个集合无法发现词义互换。 -/
+theorem ascertainment_terms :
+    ascertainmentMap.decode "人民法院" = some [.court] ∧
+    ascertainmentMap.decode "、仲裁机构" = some [.arbitralInstitution] ∧
+    ascertainmentMap.decode "或者行政机关" = some [.administration] ∧
+    fallbackMap.decode "不能查明外国法律" = some [.cannotAscertain] ∧
+    fallbackMap.decode "或者该国法律没有规定的，" = some [.noProvision] ∧
+    fallbackMap.decode "适用中华人民共和国法律。" = some [.applyChina] := by
+  decide
+
+/-- 第 51 条列举的三个旧法条号、不一致条件和优先适用的法律分别核对。 -/
+theorem priority_terms :
+    priorityMap.decode "《中华人民共和国民法通则》第一百四十六条、" = some [.generalPrinciples146] ∧
+    priorityMap.decode "第一百四十七条，" = some [.generalPrinciples147] ∧
+    priorityMap.decode "《中华人民共和国继承法》第三十六条，" = some [.succession36] ∧
+    priorityMap.decode "与本法的规定不一致的，" = some [.inconsistency] ∧
+    priorityMap.decode "适用本法。" = some [.thisAct] := by
+  decide
+
+/-- 转而适用中国法，取决于第 10 条第二款的两个并列条件。
+即使输入法域相同或均待核，触发条件本身也可以独立检验。 -/
+theorem fallback_conditions (found hasProvision : Bool) (foreignLaw domestic : Option Law) :
+    let triggered := (fallbackMap.entries.flatMap Prod.snd).any fun
+      | .cannotAscertain => !found
+      | .noProvision => !hasProvision
+      | _ => false
+    (triggered = true ↔ found = false ∨ hasProvision = false) ∧
+    chinaLawTrigger.expected (.ofBool found) (.ofBool hasProvision) = .ofBool triggered ∧
+    lawAfterAscertainment.expected found hasProvision foreignLaw domestic =
+      (if triggered then domestic else foreignLaw) := by
+  cases found <;> cases hasProvision <;> constructor
+  all_goals first | exact ⟨rfl, rfl⟩ | decide
 
 end CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions

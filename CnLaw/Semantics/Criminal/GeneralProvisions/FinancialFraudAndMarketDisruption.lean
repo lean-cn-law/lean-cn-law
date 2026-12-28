@@ -7,11 +7,11 @@ import CnLaw.Kernel.TimePeriod
 
 本模块针对现行《中华人民共和国刑法》（`cn_08_001`，2024-03-01 施行文本）第三章第四节、第五节、第八节
 以及总则配套条款（第 30、99、177、177 条之一、192、193、194、195、196、197、198、200、224、
-224 条之一、231、264、287 条；跨 PR 条款分工说明：第 264 条与 #2753（`PropertyOffences/Theft.lean`）存在条款交叉——`Theft.lean` 负责盗窃罪一般入罪通道与省级数额阶梯，本模块仅核验第 196 条第 3 款盗窃信用卡并使用向第 264 条的转致边界），结合经最高人民法院官方网站核验文号与施行日期的两份联合司法解释：
+224 条之一、231、264、287 条；跨 PR 条款分工说明：第 264 条与 #2753（`PropertyOffences/Theft.lean`）存在条款交叉——`Theft.lean` 负责盗窃罪一般入罪通道与省级数额阶梯，本模块仅核验第 196 条第 3 款盗窃信用卡并使用向第 264 条的转致边界），结合两高信用卡解释的两个版本：
 - 《最高人民法院、最高人民检察院关于办理妨害信用卡管理刑事案件具体应用法律若干问题的解释》
-  （`法释〔2009〕19号`，2009-12-16 施行，适用未修改之第 2、3、5 条）；
-- 《最高人民法院、最高人民检察院关于修改〈关于办理妨害信用卡管理刑事案件具体应用法律若干问题的解释〉的决定》
-  （`法释〔2018〕19号`，2018-12-01 施行，适用修改及新增之第 6、7、8、9、10、11、13 条），
+  （法释〔2009〕19号，2009-12-16 施行）第 2、3、5 条，2018 年未修改；
+- 根据《最高人民法院、最高人民检察院关于修改〈关于办理妨害信用卡管理刑事案件具体应用法律若干问题的解释〉的决定》
+  （法释〔2018〕19号，2018-12-01 施行）修正并重新公布的信用卡解释第 6 至 11 条、第 13 条，
 
 建立纯 Lean 4 形式化模型并给出全称（`∀`）特征定理与 ±1 临界边界见证。
 
@@ -21,18 +21,18 @@ import CnLaw.Kernel.TimePeriod
   `CnLaw.Kernel.TimePeriod` 公历 `Ymd` 与 `Ymd.addMonthsClamped? 3` 及严格大于（`expiry.lt assessmentDate`），
   绝不以固定 90 日近似；第 7 条第（三）项“两次催收至少间隔三十日”按条文原文字面日数以
   `Ymd.toOrdinal` 精确差值核验；
-- **三层证据隔离**：2018 年修改决定第 6 条第 2、3 款明确“不得单纯依据持卡人未按规定还款的事实认定非法占有目的”
+- **三层证据隔离**：信用卡解释（2018 年修正版）第 6 条第 2、3 款明确“不得单纯依据持卡人未按规定还款的事实认定非法占有目的”
   并列明 6 项推定情形与反证除外。模型严格分离“推定基础是否具备”“反证阻断推定通道”与
   “综合全案认定的非法占有目的（`FactStatus`）”，定罪门控只消费全案综合认定，绝不将推定信号或单纯未还款直连定罪；
-- **本金互斥单计核算**：2018 年修改决定第 9 条规定恶意透支数额仅计公安机关刑事立案时尚未归还的实际透支本金，
+- **本金互斥单计核算**：信用卡解释（2018 年修正版）第 9 条规定恶意透支数额仅计公安机关刑事立案时尚未归还的实际透支本金，
   不含利息、复利、滞纳金、手续费等费用，且归还/支付数额认定为归还实际透支本金；模型通过分项账目与发卡行总额账单的
   双向等价定理保证息费零混入、零重复计入；
 - **三值认识状态**：开放事实（主观故意、有效催收证据、变相发放贷款、情节严重、主体角色等）统一采用
   `CnLaw.Organization.FactStatus` / `Option`，未查明事实保持 `.undetermined`，绝不静默塌陷为 `false`；
 - **无掩盖原则（No-Hiding）**：对条文字面形成的结构非对称与边界张力（第 177 条之一第 3 款从重处罚仅限第 2 款；
   第 196 条恶意透支与非恶意透支 10 倍数额门槛落差；第 196 条第 3 款物理盗窃信用卡转第 264 条盗窃罪 vs 窃取信用卡信息远程使用归第 196 条第 1 款第 3 项；
-  2018 年第 10 条宽缓限于“数额较大”；第 198 条第 1 款五项法定主体角色错位及第 198 条第 3 款单位犯罪无无期徒刑、无自然人罚金；
-  第 200 条在 2024 文本中仅明列第 194、195 条而排除第 193、196、197 条；2018 年第 13 条受第 30 条罪刑法定约束；
+  信用卡解释（2018 年修正版）第 10 条宽缓限于“数额较大”；第 198 条第 1 款五项法定主体角色错位及第 198 条第 3 款单位犯罪无无期徒刑、无自然人罚金；
+  第 200 条在 2024 文本中仅明列第 194、195 条而排除第 193、196、197 条；信用卡解释（2018 年修正版）第 13 条受第 30 条罪刑法定约束；
   第 231 条“第二百二十一条至第二百三十条”字面起止与增设的第 224 条之一之范围张力）均以定理正面刻画。
 
 ## 建模边界（未建模事项）
@@ -250,59 +250,59 @@ attribute [legal_auxiliary "用于刻画未达到入罪数额门槛的阴性边�
       "2009-12-16", .ordinary 5, "0"⟩
   quotation := "使用伪造的信用卡、以虚假的身份证明骗领的信用卡、作废的信用卡或者冒用他人信用卡，进行信用卡诈骗活动，数额在五千元以上不满五万元的，应当认定为刑法第一百九十六条规定的“数额较大”；数额在五万元以上不满五十万元的，应当认定为刑法第一百九十六条规定的“数额巨大”；数额在五十万元以上的，应当认定为刑法第一百九十六条规定的“数额特别巨大”。\n刑法第一百九十六条第一款第三项所称“冒用他人信用卡”，包括以下情形：\n（一）拾得他人信用卡并使用的；\n（二）骗取他人信用卡并使用的；\n（三）窃取、收买、骗取或者以其他非法方式获取他人信用卡信息资料，并通过互联网、通讯终端等使用的；\n（四）其他冒用他人信用卡的情形。"
 
-/-- `法释〔2018〕19号`（2018-12-01 施行，修改条文）第 6 条：恶意透支时间门槛与非法占有目的综合判断及六项推定。 -/
+/-- 信用卡解释（2018 年修正版）第 6 条：恶意透支时间门槛与非法占有目的综合判断及六项推定。 -/
 @[legal_source] def sourceJi2018Art6 : LawSource.SourceText where
   provision :=
-    ⟨.pending "fashi_2018_19"
-        "最高人民法院、最高人民检察院关于修改《关于办理妨害信用卡管理刑事案件具体应用法律若干问题的解释》的决定",
+    ⟨.pending "fashi_2009_19"
+        "最高人民法院、最高人民检察院关于办理妨害信用卡管理刑事案件具体应用法律若干问题的解释",
       "2018-12-01", .ordinary 6, "0"⟩
   quotation := "持卡人以非法占有为目的，超过规定限额或者规定期限透支，经发卡银行两次有效催收后超过三个月仍不归还的，应当认定为刑法第一百九十六条规定的“恶意透支”。\n对于是否以非法占有为目的，应当综合持卡人信用记录、还款能力和意愿、申领和透支信用卡的状况、透支资金的用途、透支后的表现、未按规定还款的原因等情节作出判断。不得单纯依据持卡人未按规定还款的事实认定非法占有目的。\n具有以下情形之一的，应当认定为刑法第一百九十六条第二款规定的“以非法占有为目的”，但有证据证明持卡人确实不具有非法占有目的的除外：\n（一）明知没有还款能力而大量透支，无法归还的；\n（二）使用虚假资信证明申领信用卡后透支，无法归还的；\n（三）透支后通过逃匿、改变联系方式等手段，逃避银行催收的；\n（四）抽逃、转移资金，隐匿财产，逃避还款的；\n（五）使用透支的资金进行犯罪活动的；\n（六）其他非法占有资金，拒不归还的情形。"
 
-/-- `法释〔2018〕19号`（2018-12-01 施行，新增条文）第 7 条：有效催收四项法定条件（含至少间隔三十日）。 -/
+/-- 信用卡解释（2018 年修正版）第 7 条：有效催收四项法定条件（含至少间隔三十日）。 -/
 @[legal_source] def sourceJi2018Art7 : LawSource.SourceText where
   provision :=
-    ⟨.pending "fashi_2018_19"
-        "最高人民法院、最高人民检察院关于修改《关于办理妨害信用卡管理刑事案件具体应用法律若干问题的解释》的决定",
+    ⟨.pending "fashi_2009_19"
+        "最高人民法院、最高人民检察院关于办理妨害信用卡管理刑事案件具体应用法律若干问题的解释",
       "2018-12-01", .ordinary 7, "0"⟩
   quotation := "催收同时符合下列条件的，应当认定为本解释第六条规定的“有效催收”：\n（一）在透支超过规定限额或者规定期限后进行；\n（二）催收应当采用能够确认持卡人收悉的方式，但持卡人故意逃避催收的除外；\n（三）两次催收至少间隔三十日；\n（四）符合催收的有关规定或者约定。"
 
-/-- `法释〔2018〕19号`（2018-12-01 施行，新增条文）第 8 条：恶意透支三档数额标准（5万/50万/500万）。 -/
+/-- 信用卡解释（2018 年修正版）第 8 条：恶意透支三档数额标准（5万/50万/500万）。 -/
 @[legal_source] def sourceJi2018Art8 : LawSource.SourceText where
   provision :=
-    ⟨.pending "fashi_2018_19"
-        "最高人民法院、最高人民检察院关于修改《关于办理妨害信用卡管理刑事案件具体应用法律若干问题的解释》的决定",
+    ⟨.pending "fashi_2009_19"
+        "最高人民法院、最高人民检察院关于办理妨害信用卡管理刑事案件具体应用法律若干问题的解释",
       "2018-12-01", .ordinary 8, "0"⟩
   quotation := "恶意透支，数额在五万元以上不满五十万元的，应当认定为刑法第一百九十六条规定的“数额较大”；数额在五十万元以上不满五百万元的，应当认定为刑法第一百九十六条规定的“数额巨大”；数额在五百万元以上的，应当认定为刑法第一百九十六条规定的“数额特别巨大”。"
 
-/-- `法释〔2018〕19号`（2018-12-01 施行，新增条文）第 9 条：恶意透支仅计未归还实际本金，不含息费，还款先抵本金。 -/
+/-- 信用卡解释（2018 年修正版）第 9 条：恶意透支仅计未归还实际本金，不含息费，还款先抵本金。 -/
 @[legal_source] def sourceJi2018Art9 : LawSource.SourceText where
   provision :=
-    ⟨.pending "fashi_2018_19"
-        "最高人民法院、最高人民检察院关于修改《关于办理妨害信用卡管理刑事案件具体应用法律若干问题的解释》的决定",
+    ⟨.pending "fashi_2009_19"
+        "最高人民法院、最高人民检察院关于办理妨害信用卡管理刑事案件具体应用法律若干问题的解释",
       "2018-12-01", .ordinary 9, "0"⟩
   quotation := "恶意透支的数额，是指公安机关刑事立案时尚未归还的实际透支的本金数额，不包括利息、复利、滞纳金、手续费等发卡银行收取的费用。归还或者支付的数额，应当认定为归还实际透支的本金。"
 
-/-- `法释〔2018〕19号`（2018-12-01 施行，新增条文）第 10 条：数额较大起诉前/一审判决前全额归还宽缓与两次受罚除外。 -/
+/-- 信用卡解释（2018 年修正版）第 10 条：数额较大起诉前/一审判决前全额归还宽缓与两次受罚除外。 -/
 @[legal_source] def sourceJi2018Art10 : LawSource.SourceText where
   provision :=
-    ⟨.pending "fashi_2018_19"
-        "最高人民法院、最高人民检察院关于修改《关于办理妨害信用卡管理刑事案件具体应用法律若干问题的解释》的决定",
+    ⟨.pending "fashi_2009_19"
+        "最高人民法院、最高人民检察院关于办理妨害信用卡管理刑事案件具体应用法律若干问题的解释",
       "2018-12-01", .ordinary 10, "0"⟩
   quotation := "恶意透支数额较大，在提起公诉前全部归还或者具有其他情节轻微情形的，可以不起诉；在一审判决前全部归还或者具有其他情节轻微情形的，可以免予刑事处罚。但是，曾因信用卡诈骗受过两次以上处罚的除外。"
 
-/-- `法释〔2018〕19号`（2018-12-01 施行，新增条文）第 11 条：银行违规变相发放贷款排除恶意透支。 -/
+/-- 信用卡解释（2018 年修正版）第 11 条：银行违规变相发放贷款排除恶意透支。 -/
 @[legal_source] def sourceJi2018Art11 : LawSource.SourceText where
   provision :=
-    ⟨.pending "fashi_2018_19"
-        "最高人民法院、最高人民检察院关于修改《关于办理妨害信用卡管理刑事案件具体应用法律若干问题的解释》的决定",
+    ⟨.pending "fashi_2009_19"
+        "最高人民法院、最高人民检察院关于办理妨害信用卡管理刑事案件具体应用法律若干问题的解释",
       "2018-12-01", .ordinary 11, "0"⟩
   quotation := "发卡银行违规以信用卡透支形式变相发放贷款，持卡人未按规定归还的，不适用刑法第一百九十六条“恶意透支”的规定。构成其他犯罪的，以其他犯罪论处。"
 
-/-- `法释〔2018〕19号`（2018-12-01 施行，修改条文）第 13 条：单位实施本解释规定行为的定罪量刑标准。 -/
+/-- 信用卡解释（2018 年修正版）第 13 条：单位实施本解释规定行为的定罪量刑标准。 -/
 @[legal_source] def sourceJi2018Art13 : LawSource.SourceText where
   provision :=
-    ⟨.pending "fashi_2018_19"
-        "最高人民法院、最高人民检察院关于修改《关于办理妨害信用卡管理刑事案件具体应用法律若干问题的解释》的决定",
+    ⟨.pending "fashi_2009_19"
+        "最高人民法院、最高人民检察院关于办理妨害信用卡管理刑事案件具体应用法律若干问题的解释",
       "2018-12-01", .ordinary 13, "0"⟩
   quotation := "单位实施本解释规定的行为，适用本解释规定的相应自然人犯罪的定罪量刑标准。"
 
@@ -663,7 +663,7 @@ attribute [legal_auxiliary "未达到入罪数额门槛的阴性结果状态"]
 
 /-- 第 196 条各行为类型对应的三档数额门槛（单位：分，1 元 = 100 分）：
 - 前三项非恶意透支型（`法释〔2009〕19号` 第 5 条）：5 千元 / 5 万元 / 50 万元；
-- 第四项恶意透支型（`法释〔2018〕19号` 第 8 条）：5 万元 / 50 万元 / 500 万元（精确为前者的 10 倍）。 -/
+- 第四项恶意透支型（信用卡解释（2018 年修正版）第 8 条）：5 万元 / 50 万元 / 500 万元（精确为前者的 10 倍）。 -/
 @[legal_model] def art196ThresholdsFen : Art196Conduct → Nat × Nat × Nat
   | .useForgedOrFraudulentCard
   | .useVoidCard
@@ -812,8 +812,8 @@ attribute [legal_auxiliary "未达到入罪数额门槛的阴性结果状态"]
       (Art196AmountTier → Option (CustodialRange × FineRangeFen))) :=
   ⟨{ source := sourceJi2018Art8
      methods := [.literal, .systematic]
-     conclusion := "2018 年修改决定第 8 条将恶意透支三档数额门槛定为 5 万/50 万/500 万元，较 2009 年解释第 5 条未修改的非恶意透支型（5 千/5 万/50 万元）精确高出 10 倍。"
-     scopeNote := "仅比较 2018-12-01 施行后的现行双轨标准；2018 年之前的旧恶意透支标准（原第 6 条 1 万/10 万/100 万元）已被 2018 修改决定取代。"
+     conclusion := "信用卡解释（2018 年修正版）第 8 条将恶意透支三档数额门槛定为 5 万/50 万/500 万元，较 2009 年解释第 5 条未修改的非恶意透支型（5 千/5 万/50 万元）精确高出 10 倍。"
+     scopeNote := "仅比较自 2018-12-01 起施行的双轨标准；此前的恶意透支标准见 2009 年解释原第 6 条（1 万/10 万/100 万元）。"
      supporting :=
        [⟨sourceJi2009Art5, .relatedProvision, "2009 年解释第 5 条未修改的非恶意透支型三档数额（5千/5万/50万）。"⟩,
         ⟨sourceArt196p1, .relatedProvision, "刑法第 196 条第 1 款三档法定刑结构。"⟩,
@@ -893,9 +893,9 @@ theorem art196_thresholds_cliffs_concrete :
       some (⟨120, none, false, true⟩, ⟨some 5_000_000, some 50_000_000, false, false, true, false⟩) := by
   decide
 
-/-! ## 三、恶意透支（2018 修改决定第 6–11 条）：公历三月、三层主观隔离、本金单计核算与还款宽缓 -/
+/-! ## 三、恶意透支（信用卡解释（2018 年修正版）第 6–11 条）：公历三月、三层主观隔离、本金单计核算与还款宽缓 -/
 
-/-- 发卡银行两次有效催收与超三个月仍不归还的公历记录（`法释〔2018〕19号` 第 6、7 条）。 -/
+/-- 发卡银行两次有效催收与超三个月仍不归还的公历记录（信用卡解释（2018 年修正版）第 6、7 条）。 -/
 @[legal_model] structure CollectionRecord where
   /-- 第 7 条第（一）项：催收在透支超过规定限额或者规定期限后进行。 -/
   afterOverdueOrOverlimit : FactStatus
@@ -943,7 +943,7 @@ theorem art196_thresholds_cliffs_concrete :
     [rec.afterOverdueOrOverlimit, rec.receiptConfirmedOrEvading, rec.conformsToRulesOrContract,
      intervalStatus, threeMonthStatus]
 
-/-- `法释〔2018〕19号` 第 6 条第 3 款明列的六项“以非法占有为目的”推定情形。 -/
+/-- 信用卡解释（2018 年修正版）第 6 条第 3 款明列的六项“以非法占有为目的”推定情形。 -/
 @[legal_model, legal_non_action] inductive OverdraftIntentPresumptionFactor where
   /-- 第（一）项：明知没有还款能力而大量透支，无法归还。 -/
   | largeOverdraftWithoutAbility
@@ -1003,7 +1003,7 @@ theorem art196_thresholds_cliffs_concrete :
     presumptionChannelActive := channel
     finalIntentFinding := ev.finalHolisticIntent }
 
-/-- 恶意透支分项透支账目（`法释〔2018〕19号` 第 9 条：本金与利息/复利/滞纳金/手续费互斥分列）。 -/
+/-- 恶意透支分项透支账目（信用卡解释（2018 年修正版）第 9 条：本金与利息/复利/滞纳金/手续费互斥分列）。 -/
 @[legal_model] structure OverdraftLedgerItemized where
   /-- 实际透支本金总额（分，不含任何息费）。 -/
   actualOverdraftPrincipalExclFeesFen : Nat
@@ -1058,7 +1058,7 @@ theorem art196_thresholds_cliffs_concrete :
   let principalOk := FactStatus.ofBool (decide (5_000_000 ≤ maliciousOverdraftPrincipalExclFeesFen led))
   FactStatus.all [intent, collectionOk, notDisguisedLoan, principalOk]
 
-/-- `法释〔2018〕19号` 第 10 条全额归还或情节轻微对应的诉讼阶段。 -/
+/-- 信用卡解释（2018 年修正版）第 10 条全额归还或情节轻微对应的诉讼阶段。 -/
 @[legal_model, legal_non_action] inductive Art10ProceduralStage where
   /-- 提起公诉前。 -/
   | beforePublicProsecution
@@ -1071,7 +1071,7 @@ theorem art196_thresholds_cliffs_concrete :
 attribute [legal_auxiliary "一审判决之后不再适用第 10 条宽缓的阴性阶段边界"]
   Art10ProceduralStage.afterFirstInstanceJudgment
 
-/-- `法释〔2018〕19号` 第 10 条程序宽缓结果。 -/
+/-- 信用卡解释（2018 年修正版）第 10 条程序宽缓结果。 -/
 @[legal_model, legal_non_action] inductive Art10LeniencyOutcome where
   /-- 可以不起诉（数额较大 + 提起公诉前全部归还或情节轻微 + 曾因信用卡诈骗受处罚不满两次）。 -/
   | mayNonProsecute
@@ -1084,7 +1084,7 @@ attribute [legal_auxiliary "一审判决之后不再适用第 10 条宽缓的阴
 attribute [legal_auxiliary "不符合第 10 条宽缓条件的阴性结果"]
   Art10LeniencyOutcome.notEligible
 
-/-- `法释〔2018〕19号` 第 10 条宽缓判定函数。 -/
+/-- 信用卡解释（2018 年修正版）第 10 条宽缓判定函数。 -/
 @[legal_model] def art10MaliciousOverdraftLeniency
     (tier : Art196AmountTier) (stage : Art10ProceduralStage)
     (fullyRepaid otherMinor : Bool) (priorCardFraudPunishmentCount : Nat) : Art10LeniencyOutcome :=
@@ -1096,16 +1096,16 @@ attribute [legal_auxiliary "不符合第 10 条宽缓条件的阴性结果"]
     | .beforeFirstInstanceJudgment => .mayExemptCriminalPenalty
     | .afterFirstInstanceJudgment => .notEligible
 
-/-- 2018 修改决定第 6 条第 3 款六项推定情形法源范围。 -/
+/-- 信用卡解释（2018 年修正版）第 6 条第 3 款六项推定情形法源范围。 -/
 @[legal_model] def overdraftPresumptionScope : LegalModel (List OverdraftIntentPresumptionFactor) :=
   ⟨{ source := sourceJi2018Art6
      methods := [.literal]
-     conclusion := "2018 修改决定第 6 条第 3 款列明六项‘以非法占有为目的’推定情形，但均受反证除外与第 2 款综合判断约束。"
+     conclusion := "信用卡解释（2018 年修正版）第 6 条第 3 款列明六项‘以非法占有为目的’推定情形，但均受反证除外与第 2 款综合判断约束。"
      scopeNote := "六项推定情形仅构成推定通道输入，绝不自动绕过全案综合判断直连定罪。" },
    [.largeOverdraftWithoutAbility, .falseCreditDocsApplication, .abscondOrChangeContactEvadeCollection,
     .transferFundsOrHideAssets, .useOverdraftForCrime, .otherIllegalPossessionRefusal]⟩
 
-/-- 2018 修改决定第 6 条第 3 款六项推定情形原文映射。 -/
+/-- 信用卡解释（2018 年修正版）第 6 条第 3 款六项推定情形原文映射。 -/
 @[legal_model] def overdraftPresumptionMapping :
     LegalModel.EnumerationMapping overdraftPresumptionScope :=
   { entries :=
@@ -1120,7 +1120,7 @@ attribute [legal_auxiliary "不符合第 10 条宽缓条件的阴性结果"]
     distinctValues := by decide
     complete := by decide }
 
-/-- 2018 修改决定第 7 条有效催收与公历三个月超期模型绑定。 -/
+/-- 信用卡解释（2018 年修正版）第 7 条有效催收与公历三个月超期模型绑定。 -/
 @[legal_model] def maliciousOverdraftCollectionBinding :
     LegalModel ((Ymd → Ymd → Option Bool) × (Ymd → Ymd → Option Bool) × (CollectionRecord → FactStatus)) :=
   ⟨{ source := sourceJi2018Art7
@@ -1128,12 +1128,12 @@ attribute [legal_auxiliary "不符合第 10 条宽缓条件的阴性结果"]
      conclusion := "有效催收须同时满足超限/超期后进行、可确认收悉（故意逃避除外）、两次至少间隔 30 日及符合规定/约定；超期判定按公历三个月严格大于到期日。"
      scopeNote := "严格使用公历日历运算（含闰年 2 月 29 日截断），禁止以固定 90 日替代三个公历月；催收证据须由银行人员签名并加盖公章属外部证据审查事项。"
      supporting :=
-       [⟨sourceJi2018Art6, .relatedProvision, "2018 修改决定第 6 条第 1 款设定‘经发卡银行两次有效催收后超过三个月仍不归还’要件。"⟩,
+       [⟨sourceJi2018Art6, .relatedProvision, "信用卡解释（2018 年修正版）第 6 条第 1 款设定‘经发卡银行两次有效催收后超过三个月仍不归还’要件。"⟩,
         ⟨sourceArt196p2, .relatedProvision, "刑法第 196 条第 2 款规定恶意透支须经发卡银行催收后仍不归还。"⟩]
      externalFacts := ["两次催收原始送达记录、持卡人是否故意逃避、以及是否符合发卡行规定或合同约定。"] },
    (collectionIntervalAtLeast30Days, exceededThreeCalendarMonths, validCollectionAndThreeMonthOverdue)⟩
 
-/-- 2018 修改决定第 6、11 条非法占有目的三层隔离与入罪门控模型绑定。 -/
+/-- 信用卡解释（2018 年修正版）第 6、11 条非法占有目的三层隔离与入罪门控模型绑定。 -/
 @[legal_model] def maliciousOverdraftIntentAndGateBinding :
     LegalModel ((IllegalPossessionEvidence → IllegalPossessionAssessment) ×
       (IllegalPossessionEvidence → CollectionRecord → FactStatus → OverdraftLedgerItemized → FactStatus)) :=
@@ -1142,13 +1142,13 @@ attribute [legal_auxiliary "不符合第 10 条宽缓条件的阴性结果"]
      conclusion := "恶意透支定罪门控仅消费全案综合认定的非法占有目的，结合两次有效催收超三个公历月、非银行违规变相发放贷款及立案未还本金 ≥ 5 万元共同判定。"
      scopeNote := "银行违规变相发放贷款的，不适用第 196 条恶意透支规定，是否构成其他犯罪由外部另行核定。"
      supporting :=
-       [⟨sourceJi2018Art6, .relatedProvision, "2018 修改决定第 6 条禁止单纯依据未还款事实认定非法占有目的。"⟩,
-        ⟨sourceJi2018Art8, .relatedProvision, "2018 修改决定第 8 条规定恶意透支数额较大起点为 5 万元。"⟩,
-        ⟨sourceJi2018Art9, .relatedProvision, "2018 修改决定第 9 条规定恶意透支数额仅计未还实际本金。"⟩]
+       [⟨sourceJi2018Art6, .relatedProvision, "信用卡解释（2018 年修正版）第 6 条禁止单纯依据未还款事实认定非法占有目的。"⟩,
+        ⟨sourceJi2018Art8, .relatedProvision, "信用卡解释（2018 年修正版）第 8 条规定恶意透支数额较大起点为 5 万元。"⟩,
+        ⟨sourceJi2018Art9, .relatedProvision, "信用卡解释（2018 年修正版）第 9 条规定恶意透支数额仅计未还实际本金。"⟩]
      externalFacts := ["全案非法占有目的综合认定、银行是否存在违规变相放贷情形及立案时账单明细。"] },
    (assessIllegalPossessionIntent, art196MaliciousOverdraftConvictionGate)⟩
 
-/-- 2018 修改决定第 9 条本金互斥单计核算模型绑定。 -/
+/-- 信用卡解释（2018 年修正版）第 9 条本金互斥单计核算模型绑定。 -/
 @[legal_model] def maliciousOverdraftPrincipalBinding :
     LegalModel ((OverdraftLedgerItemized → Nat) × (OverdraftLedgerItemized → OverdraftStatementTotal) ×
       (OverdraftStatementTotal → Nat)) :=
@@ -1159,15 +1159,15 @@ attribute [legal_auxiliary "不符合第 10 条宽缓条件的阴性结果"]
      externalFacts := ["发卡银行交易明细、透支/还款分类账单或司法会计/审计报告。"] },
    (maliciousOverdraftPrincipalExclFeesFen, itemizedToStatementTotal, maliciousOverdraftFromStatementFen)⟩
 
-/-- 2018 修改决定第 10 条诉讼阶段法源范围。 -/
+/-- 信用卡解释（2018 年修正版）第 10 条诉讼阶段法源范围。 -/
 @[legal_model] def art10ProceduralStageScope : LegalModel (List Art10ProceduralStage) :=
   ⟨{ source := sourceJi2018Art10
      methods := [.literal]
-     conclusion := "2018 修改决定第 10 条区分提起公诉前与一审判决前两处全额归还或情节轻微宽缓节点。"
+     conclusion := "信用卡解释（2018 年修正版）第 10 条区分提起公诉前与一审判决前两处全额归还或情节轻微宽缓节点。"
      scopeNote := "一审判决后 `.afterFirstInstanceJudgment` 作为阴性阶段边界构造子。" },
    [.beforePublicProsecution, .beforeFirstInstanceJudgment]⟩
 
-/-- 2018 修改决定第 10 条诉讼阶段原文映射。 -/
+/-- 信用卡解释（2018 年修正版）第 10 条诉讼阶段原文映射。 -/
 @[legal_model] def art10ProceduralStageMapping :
     LegalModel.EnumerationMapping art10ProceduralStageScope :=
   { entries :=
@@ -1178,15 +1178,15 @@ attribute [legal_auxiliary "不符合第 10 条宽缓条件的阴性结果"]
     distinctValues := by decide
     complete := by decide }
 
-/-- 2018 修改决定第 10 条程序宽缓结果法源范围。 -/
+/-- 信用卡解释（2018 年修正版）第 10 条程序宽缓结果法源范围。 -/
 @[legal_model] def art10LeniencyOutcomeScope : LegalModel (List Art10LeniencyOutcome) :=
   ⟨{ source := sourceJi2018Art10
      methods := [.literal]
-     conclusion := "2018 修改决定第 10 条明列可以不起诉与可以免予刑事处罚两类宽缓后果。"
+     conclusion := "信用卡解释（2018 年修正版）第 10 条明列可以不起诉与可以免予刑事处罚两类宽缓后果。"
      scopeNote := "不适用第 10 条宽缓的 `.notEligible` 作为阴性结果构造子。" },
    [.mayNonProsecute, .mayExemptCriminalPenalty]⟩
 
-/-- 2018 修改决定第 10 条程序宽缓结果原文映射。 -/
+/-- 信用卡解释（2018 年修正版）第 10 条程序宽缓结果原文映射。 -/
 @[legal_model] def art10LeniencyOutcomeMapping :
     LegalModel.EnumerationMapping art10LeniencyOutcomeScope :=
   { entries :=
@@ -1197,7 +1197,7 @@ attribute [legal_auxiliary "不符合第 10 条宽缓条件的阴性结果"]
     distinctValues := by decide
     complete := by decide }
 
-/-- 2018 修改决定第 10 条还款宽缓模型绑定。 -/
+/-- 信用卡解释（2018 年修正版）第 10 条还款宽缓模型绑定。 -/
 @[legal_model] def art10LeniencyBinding :
     LegalModel (Art196AmountTier → Art10ProceduralStage → Bool → Bool → Nat → Art10LeniencyOutcome) :=
   ⟨{ source := sourceJi2018Art10
@@ -2193,7 +2193,7 @@ attribute [legal_auxiliary "刑法无本条单位款亦无节内单位条款时�
   | .insertedBetweenArt231Endpoints => .undetermined
   | .excludedNoStatutoryUnitClause => .negated
 
-/-- `法释〔2018〕19号` 第 13 条（单位实施本解释规定的行为适用自然人标准）在刑法第 30 条罪刑法定约束下的适用边界：
+/-- 信用卡解释（2018 年修正版）第 13 条（单位实施本解释规定的行为适用自然人标准）在刑法第 30 条罪刑法定约束下的适用边界：
 仅对刑法本身已设单位犯罪的条款（如第 177 条伪造信用卡）可成立适用；对刑法未设单位犯罪的第 177 条之一、第 196 条不得创设单位犯罪。 -/
 @[legal_model] def jiArt13UnitStandardApplicable (a : FinancialAndMarketOffenceArticle) : FactStatus :=
   match a with
@@ -2228,7 +2228,7 @@ attribute [legal_auxiliary "刑法无本条单位款亦无节内单位条款时�
   ⟨{ source := sourceArt200p1
      methods := [.literal, .systematic]
      conclusion := "2024 现行刑法第 200 条仅明列第 194、195 条；第 192、198 条分别以本条独立设款规定单位犯罪；第 177 条之一、193、196、197 条依第 30 条无单位犯罪；第 200 条对直接责任人规定罚金与无期徒刑，显著重于第 198 条第 3 款。"
-     scopeNote := "2018 信用卡解释第 13 条须服从刑法第 30 条，不得对刑法未设单位犯罪的第 177 条之一、第 196 条创设单位刑事责任。"
+     scopeNote := "信用卡解释（2018 年修正版）第 13 条须服从刑法第 30 条，不得对刑法未设单位犯罪的第 177 条之一、第 196 条创设单位刑事责任。"
      supporting :=
        [⟨sourceArt30, .relatedProvision, "刑法第 30 条确立单位犯罪须由法律明文规定。"⟩,
         ⟨sourceArt177p2, .relatedProvision, "刑法第 177 条第 2 款设伪造金融票证罪单位犯罪。"⟩,
@@ -2238,7 +2238,7 @@ attribute [legal_auxiliary "刑法无本条单位款亦无节内单位条款时�
         ⟨sourceArt197p1, .relatedProvision, "第 197 条有价证券诈骗罪无单位犯罪条款。"⟩,
         ⟨sourceArt198p3, .relatedProvision, "第 198 条第 3 款单位犯保险诈骗罪（无自然人罚金、无无期徒刑）。"⟩,
         ⟨sourceArt231p1, .relatedProvision, "第 231 条规定第 221 条至第 230 条的单位犯罪。"⟩,
-        ⟨sourceJi2018Art13, .relatedProvision, "2018 修改决定第 13 条规定单位实施解释行为适用自然人标准。"⟩] },
+        ⟨sourceJi2018Art13, .relatedProvision, "信用卡解释（2018 年修正版）第 13 条规定单位实施解释行为适用自然人标准。"⟩] },
    (unitCrimeBasis, section5Art200Covered, unitLiabilityPermittedByText,
     jiArt13UnitStandardApplicable, art200UnitResponsiblePenalty)⟩
 
@@ -2265,10 +2265,10 @@ theorem art200_section5_exact_scope_iff (a : FinancialAndMarketOffenceArticle) :
      unitCrimeBasis .art197SecuritiesFraud = .excludedNoStatutoryUnitClause) := by
   cases a <;> decide
 
-/-- 定理 23（全部 11 项金融与市场罪名单位犯罪非对称及 `法释〔2018〕19号` 第 13 条第 30 条约束全称定理）：
+/-- 定理 23（全部 11 项金融与市场罪名单位犯罪非对称及信用卡解释（2018 年修正版）第 13 条受刑法第 30 条约束的全称定理）：
 1. 完整划定确立单位犯罪（第 177、192、194、195、198、224 条）、依第 30 条排除（第 177 条之一、193、196、197 条）
    与第 231 条字面起止张力待定（第 224 条之一）三类结果；
-2. 证明 `法释〔2018〕19号` 第 13 条在信用卡司法解释范围内仅对刑法已设单位犯罪的第 177 条成立适用，
+2. 证明信用卡解释（2018 年修正版）第 13 条在信用卡司法解释范围内仅对刑法已设单位犯罪的第 177 条成立适用，
    对刑法未设单位犯罪的第 177 条之一与第 196 条恒为 `.negated`。 -/
 theorem unit_crime_asymmetry_across_financial_and_market_offences
     (a : FinancialAndMarketOffenceArticle) :

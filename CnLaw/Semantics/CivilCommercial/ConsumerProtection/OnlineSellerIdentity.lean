@@ -304,4 +304,125 @@ theorem provision_locations :
        ("人民法院应予支持。", [.claimSupported])]
     complete := List.Perm.refl _ }
 
+
+/-- 同一消费者、促销商品、经营者和抗辩的事实，身份及对应关系须外部核定。 -/
+@[legal_model] structure PromotionHarm where
+  ecommerceOperator : FactStatus
+  promotion : FactStatus
+  prizeOrGift : FactStatus
+  freeDefense : FactStatus
+  exchangedGoods : FactStatus
+  exchangeDefense : FactStatus
+  harmFromGoods : FactStatus
+  compensationClaim : FactStatus
+
+/-- 免费提供或换购理由的抗辩不予支持，并不决定最终赔偿责任。 -/
+@[legal_model] def promotionDefense : LegalModel (PromotionHarm → FactStatus) :=
+  ⟨{ source := { provision := ⟨.registered "online_consumer_interp1", "2022-02-15", .ordinary 8, "1"⟩
+                 quotation := "电子商务经营者在促销活动中提供的奖品、赠品或者消费者换购的商品给消费者造成损害，消费者主张电子商务经营者承担赔偿责任，电子商务经营者以奖品、赠品属于免费提供或者商品属于换购为由主张免责的，人民法院不予支持。" }
+     methods := [.literal]
+     conclusion := "对符合条件的免费提供或换购免责抗辩不予支持。"
+     scopeNote := "事实指向同一商品及相应抗辩；其他抗辩与最终责任另核。"
+     externalFacts := ["经营者身份、促销、商品类别、抗辩理由、商品致损及消费者赔偿请求。"] },
+   fun f => f.ecommerceOperator.and (f.promotion.and
+     (((f.prizeOrGift.and f.freeDefense).or (f.exchangedGoods.and f.exchangeDefense)).and
+       (f.harmFromGoods.and f.compensationClaim)))⟩
+
+/-- 同一经营者向同一消费者的承诺，比较须按可比的相关法定标准另核。 -/
+@[legal_model] structure HigherPromise where
+  platformSeller : FactStatus
+  saleOrServiceHarm : FactStatus
+  sellerPromise : FactStatus
+  higherThanStatutory : FactStatus
+  claimPerformance : FactStatus
+
+@[legal_model] def promiseRemedy : LegalModel (HigherPromise → FactStatus) :=
+  ⟨{ source := { provision := ⟨.registered "online_consumer_interp1", "2022-02-15", .ordinary 10, "1"⟩
+                 quotation := "平台内经营者销售商品或者提供服务损害消费者合法权益，其向消费者承诺的赔偿标准高于相关法定赔偿标准，消费者主张平台内经营者按照承诺赔偿的，人民法院应依法予以支持。" }
+     methods := [.literal]
+     conclusion := "符合条件时依法支持按承诺赔偿的请求。"
+     scopeNote := "承诺归属、效力、可比性及高低由外部核定，不计算赔偿金额。"
+     externalFacts := ["平台内经营者身份、销售或服务致损、该经营者的承诺、相关法定标准比较和请求。"] },
+   fun f => f.platformSeller.and (f.saleOrServiceHarm.and
+     (f.sellerPromise.and (f.higherThanStatutory.and f.claimPerformance)))⟩
+
+/-- 两项请求分别评价；两组事实不预设属于同一交易。 -/
+@[legal_model] def promotionAndPromise : LegalModel (PromotionHarm → HigherPromise → FactStatus × FactStatus) :=
+  ⟨{ source := promotionDefense.reading.source
+     supporting := [{ source := promiseRemedy.reading.source, role := .relatedProvision
+                      scopeNote := "第十条提供第二个输出的全部规范依据。" }]
+     methods := [.literal]
+     conclusion := "依次评价特定免责抗辩与按较高承诺赔偿请求。"
+     scopeNote := "两组事实各自核定，不推定主体或交易相同。"
+     externalFacts := ["分别核定第八条和第十条的事实及对应关系。"] },
+   fun p h => (promotionDefense.expected p, promiseRemedy.expected h)⟩
+
+theorem promotionAndPromise_established (p : PromotionHarm) (h : HigherPromise) :
+    ((promotionAndPromise.expected p h).1 = .established ↔
+      p.ecommerceOperator = .established ∧ p.promotion = .established ∧
+      ((p.prizeOrGift = .established ∧ p.freeDefense = .established) ∨
+       (p.exchangedGoods = .established ∧ p.exchangeDefense = .established)) ∧
+      p.harmFromGoods = .established ∧ p.compensationClaim = .established) ∧
+    ((promotionAndPromise.expected p h).2 = .established ↔
+      h.platformSeller = .established ∧ h.saleOrServiceHarm = .established ∧
+      h.sellerPromise = .established ∧ h.higherThanStatutory = .established ∧
+      h.claimPerformance = .established) := by
+  simp only [promotionAndPromise, promotionDefense, promiseRemedy,
+    FactStatus.and_eq_established_iff, FactStatus.or_eq_established_iff, iff_self, true_and]
+
+theorem promotionAndPromise_negated (p : PromotionHarm) (h : HigherPromise) :
+    ((promotionAndPromise.expected p h).1 = .negated ↔
+      p.ecommerceOperator = .negated ∨ p.promotion = .negated ∨
+      ((p.prizeOrGift = .negated ∨ p.freeDefense = .negated) ∧
+       (p.exchangedGoods = .negated ∨ p.exchangeDefense = .negated)) ∨
+      p.harmFromGoods = .negated ∨ p.compensationClaim = .negated) ∧
+    ((promotionAndPromise.expected p h).2 = .negated ↔
+      h.platformSeller = .negated ∨ h.saleOrServiceHarm = .negated ∨
+      h.sellerPromise = .negated ∨ h.higherThanStatutory = .negated ∨
+      h.claimPerformance = .negated) := by
+  simp only [promotionAndPromise, promotionDefense, promiseRemedy,
+    FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff, iff_self, true_and]
+
+theorem promotionAndPromise_pending (p : PromotionHarm) (h : HigherPromise) :
+    ((promotionAndPromise.expected p h).1 = .undetermined ↔
+      (promotionAndPromise.expected p h).1 ≠ .established ∧ (promotionAndPromise.expected p h).1 ≠ .negated) ∧
+    ((promotionAndPromise.expected p h).2 = .undetermined ↔
+      (promotionAndPromise.expected p h).2 ≠ .established ∧ (promotionAndPromise.expected p h).2 ≠ .negated) := by
+  have status (s : FactStatus) : s = .undetermined ↔ s ≠ .established ∧ s ≠ .negated := by cases s <;> decide
+  exact ⟨status _, status _⟩
+
+theorem promotion_examples :
+    promotionDefense.expected ⟨.established, .established, .established, .established, .negated, .negated, .established, .established⟩ = .established ∧
+    promotionDefense.expected ⟨.established, .established, .negated, .negated, .established, .established, .established, .established⟩ = .established ∧
+    promotionDefense.expected ⟨.established, .established, .established, .negated, .negated, .established, .established, .established⟩ = .negated ∧
+    promotionDefense.expected ⟨.established, .established, .established, .established, .negated, .negated, .undetermined, .established⟩ = .undetermined := by decide
+
+theorem promise_examples :
+    promiseRemedy.expected ⟨.established, .established, .established, .established, .established⟩ = .established ∧
+    promiseRemedy.expected ⟨.established, .established, .established, .negated, .established⟩ = .negated ∧
+    promiseRemedy.expected ⟨.established, .established, .undetermined, .established, .established⟩ = .undetermined ∧
+    promiseRemedy.expected ⟨.established, .established, .established, .undetermined, .established⟩ = .undetermined := by decide
+
+theorem promotion_sources :
+    promotionDefense.reading.source.provision = ⟨.registered "online_consumer_interp1", "2022-02-15", .ordinary 8, "1"⟩ ∧
+    promiseRemedy.reading.source.provision = ⟨.registered "online_consumer_interp1", "2022-02-15", .ordinary 10, "1"⟩ ∧
+    promotionAndPromise.reading.source = promotionDefense.reading.source ∧
+    promotionAndPromise.reading.supporting = [{ source := promiseRemedy.reading.source, role := .relatedProvision, scopeNote := "第十条提供第二个输出的全部规范依据。" }] := by exact ⟨rfl, rfl, rfl, rfl⟩
+
+theorem promotion_source_mismatches :
+    promotionDefense.reading.source.provision.article ≠ .ordinary 9 ∧
+    promotionDefense.reading.source.provision.article ≠ .ordinary 10 ∧
+    promiseRemedy.reading.source.provision.article ≠ .ordinary 9 ∧
+    promiseRemedy.reading.source.provision.article ≠ .ordinary 11 ∧
+    promotionDefense.reading.source.provision.law ≠ .registered "cn_03_001" ∧
+    promiseRemedy.reading.source.provision.law ≠ .registered "cn_03_001" ∧
+    promotionDefense.reading.source.provision.edition ≠ "2022-03-15" ∧
+    promiseRemedy.reading.source.provision.edition ≠ "2022-03-15" ∧
+    promotionDefense.reading.source.provision.paragraph ≠ "2" ∧
+    promiseRemedy.reading.source.provision.paragraph ≠ "2" := by decide
+
+theorem promotion_source_exact_text :
+    promotionDefense.reading.source.quotation = "电子商务经营者在促销活动中提供的奖品、赠品或者消费者换购的商品给消费者造成损害，消费者主张电子商务经营者承担赔偿责任，电子商务经营者以奖品、赠品属于免费提供或者商品属于换购为由主张免责的，人民法院不予支持。" ∧
+    promiseRemedy.reading.source.quotation = "平台内经营者销售商品或者提供服务损害消费者合法权益，其向消费者承诺的赔偿标准高于相关法定赔偿标准，消费者主张平台内经营者按照承诺赔偿的，人民法院应依法予以支持。" := by exact ⟨rfl, rfl⟩
+
 end CnLaw.Semantics.OnlineSellerIdentity

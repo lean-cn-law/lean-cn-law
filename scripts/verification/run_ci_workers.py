@@ -171,6 +171,17 @@ def worker_groups(cpus, free, *, offline=False):
     return (("probes", "replays"), ("other",))
 
 
+def seed_copy_command(source, destination, *, platform=None):
+    plat = sys.platform if platform is None else platform
+    if plat == "darwin":
+        return ["cp", "-c", "-R", str(source) + "/.", str(destination)]
+    return ["cp", "-a", "--reflink=auto", str(source) + "/.", str(destination)]
+
+
+def copy_seed_tree(source, destination):
+    subprocess.run(seed_copy_command(source, destination), check=True)
+
+
 def regress(index, groups, seed):
     group = "+".join(groups)
     options = [arg for name in groups for arg in ("--group", name)]
@@ -178,7 +189,7 @@ def regress(index, groups, seed):
         started = time.monotonic()
         # The seed has a fresh Git directory, no remote, and no credentials.
         # Copy on write where available. Never hardlink writable build files.
-        subprocess.run(["cp", "-a", "--reflink=auto", str(seed) + "/.", folder], check=True)
+        copy_seed_tree(seed, folder)
         env = dict(os.environ, CNLAW_TEST_LEAN_HEADER="1")
         # Each Lean-capable regression worker runs next to several independent
         # compilers and primary checks. Avoid per-fixture thread pools on

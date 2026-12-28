@@ -27,6 +27,12 @@
     "law_id": "cn_08_001",
     "article": "180",
     "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SecuritiesAndForeignExchangeCrimes",
+    "theorem": "CnLaw.Semantics.Criminal.GeneralProvisions.SecuritiesAndForeignExchangeCrimes.art180p1_actorPaths_and_sentence"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "180",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SecuritiesAndForeignExchangeCrimes",
     "theorem": "CnLaw.Semantics.Criminal.GeneralProvisions.SecuritiesAndForeignExchangeCrimes.fashi2012No6_2026Amend_art9_exculpatorySafeHarbors_and_2026TightenedProvisos_iff"
   },
   {
@@ -106,6 +112,12 @@
     "article": "182",
     "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SecuritiesAndForeignExchangeCrimes",
     "theorem": "CnLaw.Semantics.Criminal.GeneralProvisions.SecuritiesAndForeignExchangeCrimes.art182_serious_especiallySerious_allBranches_and_spoofingTier2Gap_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "182",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SecuritiesAndForeignExchangeCrimes",
+    "theorem": "CnLaw.Semantics.Criminal.GeneralProvisions.SecuritiesAndForeignExchangeCrimes.art182_mixed_spoofing_turnover_boundary"
   },
   {
     "law_id": "cn_08_001",

@@ -4,7 +4,7 @@ import CnLaw.Kernel.Organization
 /-!
 # 《中华人民共和国刑法》第六十七条第一款、第六十八条：自首与立功的成立边界
 
-2023 年修正、2024-03-01 施行的现行《中华人民共和国刑法》总则文本
+2023 年修正、2024-03-01 施行的《中华人民共和国刑法》总则文本
 （`cn_08_001`，`corpus/criminal_law_general.md`）第六十七条第一款与第六十八条；
 并对照最高人民法院《关于处理自首和立功具体应用法律若干问题的解释》
 （法释〔1998〕8号，1998-05-09 施行）与《关于处理自首和立功若干具体问题的意见》
@@ -16,7 +16,7 @@ import CnLaw.Kernel.Organization
 - 自动投案在形迹可疑盘问、亲友送案/亲友带领抓捕等路径上的区分；
 - 如实供述主要犯罪事实、身份情况差别、翻供后一审判决前恢复供述、
   共同犯罪中供述所知同案犯等认定；
-- 第六十八条一般立功、重大立功、立功线索来源排除、协助抓捕认定，
+- 第六十八条一般立功、重大立功、立功线索来源及亲友行为归属限制、协助抓捕认定，
   以及一般立功与重大立功的从宽许可范围。
 
 未建模：第六十七条第二、三款准自首与坦白（既有
@@ -97,7 +97,7 @@ theorem art67p1_unknown_truthful :
      scopeNote := "仅核第六十七条第一款的从宽许可范围；犯罪较轻的实体标准、具体从宽幅度与其他法定、酌定量刑情节由外部判断。"
      supporting := [
        ⟨⟨⟨.pending "spc-1998-8" "最高人民法院关于处理自首和立功具体应用法律若干问题的解释",
-           "1998-05-09", 1, "3"⟩,
+           "1998-05-09", 3, "1"⟩,
          "根据刑法第六十七条第一款的规定，对于自首的犯罪分子，可以从轻或者减轻处罚；对于犯罪较轻的，可以免除处罚。"⟩,
          .authoritativeInterpretation, "1998 年解释第三条复述自首的法定从宽许可。"⟩,
        ⟨⟨⟨.pending "spc-2010-60" "最高人民法院关于处理自首和立功若干具体问题的意见",
@@ -166,10 +166,10 @@ theorem art67_suspicious_items_defeat (q c : FactStatus) :
     art67SuspiciousRoute.expected ⟨q, c, .established⟩ = .negated := by
   cases q <;> cases c <;> decide
 
-/-- 2010 年意见第一部分与 1998 年解释第一条第一款：亲友送案、规劝陪同与
+/-- 2010 年意见第一部分与 1998 年解释第一条第（一）项：亲友送案、规劝陪同与
 亲友带领抓捕的路径区分，分别记录自动投案路径与可参照自首酌情从轻。 -/
 @[legal_model] structure RelativeSurrenderFacts where
-  /-- 1998 年解释第一条第一款：经亲友规劝、陪同投案，或亲友报案/通知后送去投案。 -/
+  /-- 1998 年解释第一条第（一）项：经亲友规劝、陪同投案，或亲友报案/通知后送去投案。 -/
   persuadedAccompaniedOrReported : FactStatus
   /-- 2010 年意见第一部分：亲友采用捆绑等手段送到司法机关。 -/
   boundDelivery : FactStatus
@@ -186,13 +186,13 @@ theorem art67_suspicious_items_defeat (q c : FactStatus) :
          "2010-12-22", 1, "一"⟩,
        "犯罪嫌疑人被亲友采用捆绑等手段送到司法机关，或者在亲友带领侦查人员前来抓捕时无拒捕行为，并如实供认犯罪事实的，虽然不能认定为自动投案，但可以参照法律对自首的有关规定酌情从轻处罚。"⟩
      methods := [.literal, .systematic]
-     conclusion := "亲友采用捆绑等手段送案，或亲友带领侦查人员抓捕时无拒捕并如实供认的，不能认定为自动投案，但可参照自首的有关规定酌情从轻；1998 年解释第一条第一款规定的经亲友规劝、陪同投案或亲友报案/通知后送去投案，则应视为自动投案。"
+     conclusion := "亲友采用捆绑等手段送案，或亲友带领侦查人员抓捕时无拒捕的，均在如实供认犯罪事实时可参照自首的有关规定酌情从轻；这两种情形不能认定为自动投案；1998 年解释第一条第（一）项规定的经亲友规劝、陪同投案或亲友报案/通知后送去投案，则应视为自动投案。"
      scopeNote := "仅比较亲友送案、陪同投案与亲友带领抓捕三类路径；三类事实可能交叉时由外部核定，冲突输入不自动择一。"
      supporting := [
        ⟨⟨⟨.pending "spc-1998-8" "最高人民法院关于处理自首和立功具体应用法律若干问题的解释",
            "1998-05-09", 1, "1.1"⟩,
          "并非出于犯罪嫌疑人主动，而是经亲友规劝、陪同投案的；公安机关通知犯罪嫌疑人的亲友，或者亲友主动报案后，将犯罪嫌疑人送去投案的，也应当视为自动投案。"⟩,
-         .authoritativeInterpretation, "1998 年解释第一条第一款将亲友规劝、陪同及报案/通知后送去投案列为视为自动投案。"⟩]
+         .authoritativeInterpretation, "1998 年解释第一条第（一）项将亲友规劝、陪同及报案/通知后送去投案列为视为自动投案。"⟩]
      assumptions := ["三项路径事实由办案机关分别核定；本模型按强三值逻辑并列其法律效果，不把冲突事实强行归一。"],
      externalFacts := ["行为人是否经亲友规劝、陪同或由亲友报案后送去投案，是否被捆绑送案，亲友是否带领侦查人员抓捕，是否无拒捕并如实供认。"] },
    fun f =>
@@ -242,7 +242,7 @@ theorem art67_relative_bound_delivery (c : FactStatus) :
        "虽然投案后没有交代全部犯罪事实，但如实交代的犯罪情节重于未交代的犯罪情节，或者如实交代的犯罪数额多于未交代的犯罪数额，一般应认定为如实供述自己的主要犯罪事实。无法区分已交代的与未交代的犯罪情节的严重程度，或者已交代的犯罪数额与未交代的犯罪数额相当，一般不认定为如实供述自己的主要犯罪事实。"⟩
      methods := [.literal, .systematic]
      conclusion := "已交代的犯罪情节重于未交代、或已交代的犯罪数额多于未交代的，一般认定为如实供述主要犯罪事实；无法区分或数额相当的一般不认定；投案时未交代主要事实但在司法机关掌握主要事实之前主动交代的，仍认定为如实供述。"
-     scopeNote := "以抽象非负整数权重代表已核对、可比较的犯罪情节或数额；权重相等或未超过时按“一般”规则处理，具体例外由法学复核判断。"
+     scopeNote := "比较分支仅针对多次实施同种罪行且投案后未交代全部事实；须在模型外逐罪核定。以抽象非负整数权重代表已核对、可比较的犯罪情节或数额；权重相等或未超过时按“一般”规则处理，具体例外由法学复核判断。"
      supporting := [
        ⟨⟨⟨.pending "spc-2010-60" "最高人民法院关于处理自首和立功若干具体问题的意见",
            "2010-12-22", 2, "二"⟩,
@@ -251,7 +251,7 @@ theorem art67_relative_bound_delivery (c : FactStatus) :
        ⟨⟨⟨.pending "spc-1998-8" "最高人民法院关于处理自首和立功具体应用法律若干问题的解释",
            "1998-05-09", 1, "1.2"⟩,
          "如实供述自己的罪行，是指犯罪嫌疑人自动投案后，如实交代自己的主要犯罪事实。"⟩,
-         .authoritativeInterpretation, "1998 年解释第一条第二款将如实供述限定为主要犯罪事实。"⟩]
+         .authoritativeInterpretation, "1998 年解释第一条第（二）项将如实供述限定为主要犯罪事实。"⟩]
      assumptions := ["confessedWeight、unconfessedWeight 为同一计量尺度下的非负整数权重，不设具体罪名换算。"],
      externalFacts := ["情节是否重于、数额是否多于、是否在司法机关掌握主要犯罪事实之前主动交代。"] },
    fun f =>
@@ -383,7 +383,7 @@ theorem art67_joint_unknown_principal :
       ⟨.established, .established, .undetermined, .established⟩ = .established := by
   decide
 
-/-! ## 三、第六十八条：一般立功、重大立功与线索来源排除 -/
+/-! ## 三、第六十八条：一般立功、重大立功与线索来源及行为归属 -/
 
 @[legal_model] structure MeritFacts where
   exposedOtherCrimeVerified : FactStatus
@@ -397,8 +397,8 @@ theorem art67_joint_unknown_principal :
   ⟨{ source := .inEdition ⟨"cn_08_001", "2024-03-01"⟩ 68 "1"
        "犯罪分子有揭发他人犯罪行为，查证属实的，或者提供重要线索，从而得以侦破其他案件等立功表现的，可以从轻或者减轻处罚；有重大立功表现的，可以减轻或者免除处罚。"
      methods := [.literal]
-     conclusion := "揭发他人犯罪行为经查证属实、提供重要线索得以侦破其他案件，或者 1998 年解释第五条列明的阻止他人犯罪、协助抓捕、其他突出表现，任一成立即认定有立功表现。"
-     scopeNote := "限于第六十八条与 1998 年解释第五条所列立功表现；第六十八条“等立功表现”的其余开放情形及立功线索查证程序另核。"
+     conclusion := "对外部输入的五类表现状态作析取；任一输入成立则该局部判断成立。"
+     scopeNote := "本入口不核查行为归属、线索来源或其他限制，输入须针对本人并另行审查；输出不是完整个案立功认定。第六十八条“等立功表现”的其余开放情形及立功线索查证程序另核。"
      supporting := [
        ⟨⟨⟨.pending "spc-1998-8" "最高人民法院关于处理自首和立功具体应用法律若干问题的解释",
            "1998-05-09", 5, "5"⟩,
@@ -509,14 +509,15 @@ theorem art68_other_major_contribution_independent :
       ⟨.established, .negated, .negated, .negated, .established⟩ = .established := by
   decide
 
-/-- 2010 年意见第四部分：通过非法手段、违反监管规定、职务获取或亲友提供的
-他人犯罪线索，不能认定为有立功表现。 -/
+/-- 2010 年意见第四部分：特定渠道取得线索的限制，以及亲友直接向司法机关
+实施行为的归属。各字段为外部核定的抽象事实；亲友排除字段是已经排除本人可归属行为的判断，不是亲友直接行为本身。 -/
 @[legal_model] structure MeritSourceFacts where
   /-- 贿买、暴力、胁迫等非法手段，或被羁押后与律师、亲友会见过程中违反监管规定获取线索。 -/
   illegalMeansOrViolation : FactStatus
   /-- 本人以往查办犯罪职务活动中掌握，或从负有查办犯罪、监管职责的国家工作人员处获取线索。 -/
   dutyObtained : FactStatus
-  /-- 亲友为使犯罪分子立功，向司法机关提供他人犯罪线索、协助抓捕。 -/
+  /-- 经外部核定：所审查的具体行为纯由亲友实施，不存在可归属于本人的行为。
+这不是亲友参与的起因事实；本人参与或归属待核时不得仅凭亲友参与置为成立。 -/
   relativeProvided : FactStatus
   deriving DecidableEq, Repr
 
@@ -526,8 +527,8 @@ theorem art68_other_major_contribution_independent :
          "2010-12-22", 4, "四"⟩,
        "犯罪分子通过贿买、暴力、胁迫等非法手段，或者被羁押后与律师、亲友会见过程中违反监管规定，获取他人犯罪线索并“检举揭发”的，不能认定为有立功表现。"⟩
      methods := [.literal]
-     conclusion := "立功线索来源存在非法手段、违反监管规定、职务获取或亲友提供之一的，不能认定为有立功表现；三类排除情形均不成立时，来源合规。"
-     scopeNote := "仅核 2010 年意见第四部分所列来源排除；2009 年职务犯罪特别意见等其他规范与个案证据审查另核。"
+     conclusion := "犯罪分子以第四部分所列非法手段、违反监管规定或特定职务渠道取得线索并揭发的，不能认定为有立功表现；亲友为使其立功直接向司法机关提供线索或协助抓捕的，亲友行为不能当然归为犯罪分子的立功表现。三项抽象排除均否仅表示未触及本模型所列限制，并不当然证明立功。"
+     scopeNote := "仅核 2010 年意见第四部分的部分来源及行为归属限制。relativeProvided 是外部核定的纯由亲友实施且无本人可归属行为的排除判断，不是亲友参与事实；成立时模型输出否定；亲友合法向本人提供线索与亲友直接向机关实施行为须区分，本人参与及共同参与的归属须另核。2009 年职务犯罪特别意见、其他规范和个案证据另核。"
      supporting := [
        ⟨⟨⟨.pending "spc-2010-60" "最高人民法院关于处理自首和立功若干具体问题的意见",
            "2010-12-22", 4, "四"⟩,
@@ -536,8 +537,8 @@ theorem art68_other_major_contribution_independent :
        ⟨⟨⟨.pending "spc-2010-60" "最高人民法院关于处理自首和立功若干具体问题的意见",
            "2010-12-22", 4, "四"⟩,
          "犯罪分子亲友为使犯罪分子“立功”，向司法机关提供他人犯罪线索、协助抓捕犯罪嫌疑人的，不能认定为犯罪分子有立功表现。"⟩,
-         .authoritativeInterpretation, "2010 年意见第四部分第三段的亲友提供排除。"⟩]
-     externalFacts := ["立功线索来源是否属于非法手段、违反监管规定、职务获取或亲友提供。"] },
+         .authoritativeInterpretation, "2010 年意见第四部分第三段的亲友直接向司法机关实施行为的归属。"⟩]
+     externalFacts := ["是否以所列非法手段、违反监管规定或特定职务渠道取得线索；亲友为使其立功直接向司法机关提供线索或协助抓捕的行为归属。本人参与程度须外部审查。"] },
    fun f =>
      FactStatus.all
        [f.illegalMeansOrViolation.not, f.dutyObtained.not, f.relativeProvided.not]⟩
@@ -552,6 +553,80 @@ theorem art68_merit_source_exclusion :
     art68MeritSourceValid.expected ⟨.established, .negated, .negated⟩ = .negated ∧
     art68MeritSourceValid.expected ⟨.negated, .established, .negated⟩ = .negated ∧
     art68MeritSourceValid.expected ⟨.negated, .negated, .established⟩ = .negated := by
+  decide
+
+/-- 亲友贡献、本人独立行为和法律归属分别记录；归属由外部认定。 -/
+@[legal_auxiliary "记录起因事实与独立核定的归属判断"]
+structure MeritAttributionInput where
+  relativeDirectConduct : FactStatus
+  personalIndependentConduct : FactStatus
+  relativeOnlyExclusion : FactStatus
+  illegalMeansOrViolation : FactStatus
+  dutyObtained : FactStatus
+  deriving DecidableEq, Repr
+
+/-- 投影到既有入口：亲友直接行为本身不等于排除判断。 -/
+@[legal_auxiliary "将已核定归属投影到来源限制模型"]
+def attributionSourceFacts (f : MeritAttributionInput) : MeritSourceFacts :=
+  ⟨f.illegalMeansOrViolation, f.dutyObtained, f.relativeOnlyExclusion⟩
+
+/-- 对同一具体表现组合已认定的表现和适用的来源及归属限制。 -/
+@[legal_auxiliary "组合单项立功表现及其适用的来源和归属限制"]
+def assessedMeritConduct (conduct : FactStatus) (f : MeritAttributionInput) : FactStatus :=
+  conduct.and (art68MeritSourceValid.expected (attributionSourceFacts f))
+
+/-- 任意亲友与本人事实下，归属待核且其他限制已排除，结果保持待核。 -/
+theorem attribution_pending_all (r p : FactStatus) :
+    art68MeritSourceValid.expected
+      (attributionSourceFacts ⟨r, p, .undetermined, .negated, .negated⟩) = .undetermined ∧
+    assessedMeritConduct .established
+      ⟨r, p, .undetermined, .negated, .negated⟩ = .undetermined := by
+  cases r <;> cases p <;> decide
+
+/-- 对任意输入，单项组合成立须同时具备表现及三项限制均否。 -/
+theorem assessed_merit_conduct_iff (c : FactStatus) (f : MeritAttributionInput) :
+    assessedMeritConduct c f =
+      c.and (art68MeritSourceValid.expected (attributionSourceFacts f)) ∧
+    (assessedMeritConduct c f = .established ↔
+      c = .established ∧ f.illegalMeansOrViolation = .negated ∧
+      f.dutyObtained = .negated ∧ f.relativeOnlyExclusion = .negated) := by
+  refine ⟨rfl, ?_⟩
+  simp [assessedMeritConduct, FactStatus.and_eq_established_iff,
+    art68_merit_source_valid_iff, attributionSourceFacts]
+
+/-- 非法手段或违反监管规定已认定时，其他来源与行为归属待核不妨碍否定该项表现。 -/
+theorem attribution_illegal_decisive (r p a c d : FactStatus) :
+    art68MeritSourceValid.expected
+      (attributionSourceFacts ⟨r, p, a, .established, d⟩) = .negated ∧
+    assessedMeritConduct c ⟨r, p, a, .established, d⟩ = .negated := by
+  cases r <;> cases p <;> cases a <;> cases c <;> cases d <;> decide
+
+/-- 旧表现入口不检查归属：即使相关亲友行为被排除，输入成立仍输出成立。 -/
+theorem legacy_merit_is_local :
+    art68Merit.expected ⟨.negated, .negated, .negated, .established, .negated⟩ =
+        .established ∧
+    assessedMeritConduct .established
+      ⟨.established, .negated, .established, .negated, .negated⟩ = .negated := by
+  decide
+
+/-- 分别评估两项表现：亲友独自行事的排除不否定另一项本人表现。 -/
+theorem separate_conduct_preserves_personal :
+    art68MeritSourceValid.expected (attributionSourceFacts
+      ⟨.established, .negated, .established, .negated, .negated⟩) = .negated ∧
+    art68MeritSourceValid.expected (attributionSourceFacts
+      ⟨.negated, .established, .negated, .negated, .negated⟩) = .established ∧
+    (assessedMeritConduct .established
+        ⟨.established, .negated, .established, .negated, .negated⟩).or
+      (assessedMeritConduct .established
+        ⟨.negated, .established, .negated, .negated, .negated⟩) = .established := by
+  decide
+
+/-- 亲友行为和本人行为同时存在时，归属待核不能自动视为排除。 -/
+theorem concurrent_conduct_attribution_pending :
+    art68MeritSourceValid.expected (attributionSourceFacts
+      ⟨.established, .established, .undetermined, .negated, .negated⟩) = .undetermined ∧
+    assessedMeritConduct .established
+      ⟨.established, .established, .undetermined, .negated, .negated⟩ = .undetermined := by
   decide
 
 /-- 2010 年意见第五部分：按安排约至指定地点、当场指认辨认、带领侦查人员抓获、
@@ -619,7 +694,7 @@ theorem art68_assist_no_capture :
        "犯罪分子有揭发他人犯罪行为，查证属实的，或者提供重要线索，从而得以侦破其他案件等立功表现的，可以从轻或者减轻处罚；有重大立功表现的，可以减轻或者免除处罚。"
      methods := [.literal]
      conclusion := "一般立功成立时，可以从轻或者减轻处罚；重大立功成立时，可以减轻或者免除处罚。"
-     scopeNote := "仅核第六十八条的从宽许可；2010 年意见第八部分关于从宽幅度的裁量、特殊情形可不从宽与共同犯罪量刑平衡另作法学判断。"
+     scopeNote := "仅以外部输入的一般立功及重大要件状态计算第六十八条从宽许可，不核查行为归属或来源；2010 年意见第八部分关于从宽幅度的裁量、特殊情形可不从宽与共同犯罪量刑平衡另作法学判断。"
      supporting := [
        ⟨⟨⟨.pending "spc-2010-60" "最高人民法院关于处理自首和立功若干具体问题的意见",
            "2010-12-22", 8, "八"⟩,
@@ -636,6 +711,13 @@ theorem art68_leniency_iff (m q : FactStatus) :
     ((art68Leniency.expected m q).2.2 = .established ↔
       m = .established ∧ q = .established) := by
   cases m <;> cases q <;> simp [art68Leniency, FactStatus.and_eq_established_iff]
+
+/-- 从宽入口使用外部输入；即使单项表现另被排除，它也不自行检查该排除。 -/
+theorem legacy_leniency_is_local :
+    (art68Leniency.expected .established .negated).1 = .established ∧
+    assessedMeritConduct .established
+      ⟨.established, .negated, .established, .negated, .negated⟩ = .negated := by
+  decide
 
 /-- 一般立功成立但重大标准未定时，从轻、减轻许可已成立，免除许可未定。 -/
 theorem art68_leniency_missing_major :
@@ -696,9 +778,25 @@ example :
       art68AssistArrest.reading, art68Leniency.reading].map
         (fun r => r.supporting.map
           (fun s => (s.source.provision.article.base, s.source.provision.paragraph))) =
-      [[(1, "1")], [(1, "3"), (8, "八")], [(67, "1")], [(1, "1.1")],
+      [[(1, "1")], [(3, "1"), (8, "八")], [(67, "1")], [(1, "1.1")],
        [(2, "二"), (1, "1.2")], [], [], [], [(5, "5")],
        [(7, "7"), (7, "7.2")], [(4, "四"), (4, "四")], [(5, "五")],
        [(8, "八")]] := rfl
+
+-- 两条亲友路径均以如实供认为参照从宽的必要条件。
+theorem relative_leniency_truthful_all (a b c : FactStatus) :
+    (art67RelativeSurrender.expected ⟨.negated, a, b, c⟩).2.2 =
+      ((a.or b).and c) := by
+  rfl
+
+-- 权重不改变及时补供的结果。
+theorem main_facts_timely_all (a b : Nat) (q : FactStatus) :
+    art67MainFacts.expected ⟨a, b, q, .established⟩ = .established := by
+  unfold art67MainFacts
+  cases q <;> by_cases h : b < a <;> simp [h, FactStatus.ofBool, FactStatus.or]
+
+theorem main_facts_unknown_counterexample :
+    art67MainFacts.expected ⟨9, 10, .undetermined, .negated⟩ = .undetermined := by
+  decide
 
 end CnLaw.Semantics.CriminalSurrenderAndMerit

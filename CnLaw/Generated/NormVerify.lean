@@ -8,6 +8,7 @@ import CnLaw.Generated.Constitutional.S003.NormVerify
 import CnLaw.Generated.Constitutional.S004.NormVerify
 import CnLaw.Generated.Constitutional.S005.NormVerify
 import CnLaw.Generated.Constitutional.S009.NormVerify
+import CnLaw.Generated.Constitutional.S010.NormVerify
 import CnLaw.Generated.Constitutional.S011.NormVerify
 import CnLaw.Generated.Constitutional.S012.NormVerify
 import CnLaw.Generated.Constitutional.S014.NormVerify
@@ -59,6 +60,7 @@ import CnLaw.Generated.CivilCommercial.S016.NormVerify
 import CnLaw.Generated.CivilCommercial.S019.NormVerify
 import CnLaw.Generated.CivilCommercial.S020.NormVerify
 import CnLaw.Generated.CivilCommercial.S021.NormVerify
+import CnLaw.Generated.CivilCommercial.S022.NormVerify
 import CnLaw.Generated.CivilCommercial.S023.NormVerify
 import CnLaw.Generated.Administrative.S001.NormVerify
 import CnLaw.Generated.Administrative.S004.NormVerify
@@ -189,6 +191,7 @@ import CnLaw.Generated.Economic.S065.NormVerify
 import CnLaw.Generated.Economic.S068.NormVerify
 import CnLaw.Generated.Social.S003.NormVerify
 import CnLaw.Generated.Social.S004.NormVerify
+import CnLaw.Generated.Social.S005.NormVerify
 import CnLaw.Generated.Social.S007.NormVerify
 import CnLaw.Generated.Social.S008.NormVerify
 import CnLaw.Generated.Social.S009.NormVerify
@@ -226,6 +229,7 @@ import CnLaw.Generated.Ecology.S012.NormVerify
 import CnLaw.Generated.Ecology.S013.NormVerify
 import CnLaw.Generated.Ecology.S014.NormVerify
 import CnLaw.Generated.Ecology.S015.NormVerify
+import CnLaw.Generated.Ecology.S016.NormVerify
 import CnLaw.Generated.Ecology.S017.NormVerify
 import CnLaw.Generated.Ecology.S018.NormVerify
 import CnLaw.Generated.Ecology.S019.NormVerify
@@ -235,6 +239,7 @@ import CnLaw.Generated.Ecology.S022.NormVerify
 import CnLaw.Generated.Ecology.S023.NormVerify
 import CnLaw.Generated.Ecology.S026.NormVerify
 import CnLaw.Generated.Criminal.S001.NormVerify
+import CnLaw.Generated.Criminal.S003.NormVerify
 import CnLaw.Generated.Criminal.S004.NormVerify
 import CnLaw.Generated.Procedural.S001.NormVerify
 import CnLaw.Generated.Procedural.S002.NormVerify

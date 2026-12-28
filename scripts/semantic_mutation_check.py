@@ -919,7 +919,9 @@ def _match_balanced_backward(masked: str, end: int, floor: int) -> int | None:
         ch = masked[pos]
         if ch in open_map:
             stack.append(open_map[ch])
-        elif ch == stack[-1]:
+        elif ch in open_map.values():
+            if ch != stack[-1]:
+                return None
             stack.pop()
         pos -= 1
     return pos + 1 if not stack else None
@@ -940,6 +942,10 @@ def _parse_dotted_expr_backward(masked: str, dot_pos: int, floor: int) -> int | 
     token = masked[pos:dot_pos]
     if token in {".", "let", "in", "then", "else", "match", "with", "if", "fun"}:
         return None
+    # A suffix such as .2.1.not belongs to the adjacent receiver. A space
+    # (including a masked comment) leaves a shorthand like .negated separate.
+    if token.startswith(".") and pos > floor and masked[pos - 1] in ")}⟩":
+        return _match_balanced_backward(masked, pos, floor)
     return pos
 
 
@@ -954,9 +960,9 @@ def _parse_dotted_expr_forward(masked: str, start: int, limit: int) -> int | Non
         end = _match_balanced_forward(masked, pos, limit)
         if end is None:
             return None
-        # Include trailing `.not` or field projections like `(x).not`.
+        # Named and numeric projections may alternate, e.g. (pair).2.status.not.
         while end < limit and masked[end] == ".":
-            m = re.match(r"\.[A-Za-z_][A-Za-z0-9_']*", masked[end:limit])
+            m = re.match(r"\.(?:[A-Za-z_][A-Za-z0-9_'₀-₉]*|[0-9]+)", masked[end:limit])
             if not m:
                 break
             end += m.end()
@@ -2086,6 +2092,7 @@ def _evaluate_one_mutant(
     root: Path,
     timeout_sec: int,
     downstream_rels: list[str],
+    include_extended: bool = False,
 ) -> dict[str, Any]:
     mutated_source = apply_mutant(source, mutant)
     line_delta = mutant.replacement.count("\n") - mutant.original.count("\n")
@@ -2099,9 +2106,10 @@ def _evaluate_one_mutant(
     )
     elapsed_ms = int(round((time.perf_counter() - t0) * 1000))
     ds_path = root / ds_killed_rel if ds_killed_rel is not None else None
+    # Match local proof boundaries even for a core operator selected in an extended run.
+    track_docs = include_extended or mutant.operator == REFERENT_OPERATOR
     ds_declarations = (
-        parse_declarations(ds_path.read_text(encoding="utf-8"),
-                           doc_starts={} if mutant.operator == REFERENT_OPERATOR else None)
+        parse_declarations(ds_path.read_text(encoding="utf-8"), doc_starts={} if track_docs else None)
         if ds_path is not None and ds_path.is_file() else None
     )
     status, kill_stage, reason_cat, killed_by, excerpt = classify_compile_result(
@@ -2230,6 +2238,7 @@ def run_module_mutation(
                 root=root,
                 timeout_sec=timeout_sec,
                 downstream_rels=downstream_rels,
+                include_extended=include_extended,
             )
             results_by_id[mutant.mutant_id] = rec
     else:
@@ -2243,6 +2252,7 @@ def run_module_mutation(
                     root=root,
                     timeout_sec=timeout_sec,
                     downstream_rels=downstream_rels,
+                    include_extended=include_extended,
                 ): mutant.mutant_id
                 for mutant in selected
             }

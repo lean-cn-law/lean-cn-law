@@ -15,7 +15,7 @@ import CnLaw.Kernel.TimePeriod
 配套司法解释（均核验官方文号、施行日期与修订重公布版别）：
 1. 《最高人民法院、最高人民检察院关于办理内幕交易、泄露内幕信息刑事案件具体应用法律若干问题的解释》（原版文号
    `法释〔2012〕6号`，2012-06-01 施行；经 2026-07-24 发布的《最高人民法院、最高人民检察院关于修改〈最高人民法院、
-   最高人民检察院关于办理内幕交易、泄露内幕信息刑事案件具体应用法律若干问题的解释〉的决定》《法释〔2026〕13号》
+   最高人民检察院关于办理内幕交易、泄露内幕信息刑事案件具体应用法律若干问题的解释〉的决定》（法释〔2026〕13号）
    修改并重新公布，自 `2026-07-27` 起施行；待登记标识 `fashi_2012_6`，修正重公布版别 `"2026-07-27"`；修改决定待登记
    标识 `fashi_2026_13`，版别 `"2026-07-27"`；第1条至第11条全文，含《证券法》第51条与《期货和衍生品法》第15条对接、
    第4/5条更新数额门槛、第6条第4款初步意向起算点及第9条从严阻却事由）；
@@ -37,7 +37,7 @@ import CnLaw.Kernel.TimePeriod
    相较第180/181(2)/182条的60个月上限差；比例罚金“一倍以上五倍以下”在零违法所得时的 `[0, 0]` 塌缩（no-hiding）与
    第181条定额罚金下限对照；基于 `CnLaw.Kernel.TimePeriod`（`Ymd.addYearsClamped? 2`）的精确公历二年期间。
 2. 第180条第1款内幕交易、泄露内幕信息罪（2026-07-27 修正重公布版）：非法获取人员推定三层分离（推定前提可用性 /
-   第9条阻却抗辩 / 最终综合认定，反证仅阻断推定而不强行改写最终综合认定为否定；最终认定未决时绝不入罪）、第9条2026年
+   第9条阻却抗辩 / 最终综合认定，抗辩成立时模型仅对相应行为及交易阻断推定和入档，保留综合认定；两条主体路径均未确证时无档）、第9条2026年
    收紧的收购目的与合法书面计划但书、第6条第4款初步意向敏感期前移、第7/8/10条互斥防重复累计与未实际交易泄露人罚金基数、
    第4条一般与从重减半门槛及第5条无减半从重档的结构不对称（no-hiding）。
 3. 第180条第4款利用未公开信息交易罪（老鼠仓，《法释〔2019〕10号》）：第7条第1款明文转致第180条第1款“情节特别严重”档位，
@@ -410,7 +410,7 @@ theorem withinTwoCalendarYears_exactCalendar_leapYear_and_chronology_iff :
   | none => simp
   | some exp => simp [Bool.and_eq_true, and_assoc]
 
-/-! ## 二、第180条第1款 内幕交易、泄露内幕信息罪（《法释〔2012〕6号》2026-07-27 修正重公布版 `法释〔2026〕13号`） -/
+/-! ## 二、第180条第1款 内幕交易、泄露内幕信息罪（法释〔2012〕6号，依法释〔2026〕13号修正后重新公布，修正自 2026-07-27 起施行） -/
 
 /-- 2026-07-27 修正重公布版第1条：法定内幕信息知情人员的上位法依据（对接《证券法》第51条与《期货和衍生品法》第15条）。 -/
 @[legal_model, legal_non_action] inductive InsiderStatutoryBasis where
@@ -428,8 +428,8 @@ theorem withinTwoCalendarYears_exactCalendar_leapYear_and_chronology_iff :
         .relatedProvision, "刑法第180条第3款规定内幕信息与知情人员范围依法律、行政法规确定。"⟩,
        ⟨⟨⟨.pending "fashi_2026_13" "最高人民法院、最高人民检察院关于修改《最高人民法院、最高人民检察院关于办理内幕交易、泄露内幕信息刑事案件具体应用法律若干问题的解释》的决定",
           "2026-07-27", 1, "1"⟩,
-          "一、将第一条修改为：下列人员应当认定为刑法第一百八十条第一款规定的“证券、期货交易内幕信息的知情人员”：（一）证券法第五十一条规定的内幕信息的知情人员；（二）期货和衍生品法第十五条规定的期货交易内幕信息的知情人员。"⟩,
-        .relatedProvision, "《法释〔2026〕13号》（2026-07-27 施行）将第1条更新对接至《证券法》第51条与《期货和衍生品法》第15条。"⟩]
+          "一、将第一条第一项修改为：“证券法第五十一条规定的内幕信息的知情人员。” 将第一条第二项修改为：“期货和衍生品法第十五条规定的期货交易内幕信息的知情人员。”"⟩,
+        .relatedProvision, "法释〔2026〕13号修改决定第一项（2026-07-27 施行）分别修改解释第一条第一项、第二项，援引《证券法》第51条与《期货和衍生品法》第15条。"⟩]
      methods := [.literal, .systematic]
      conclusion := "2026-07-27 修正版第1条将证券、期货内幕信息知情人员分别转致《证券法》第51条与《期货和衍生品法》第15条。"
      scopeNote := "仅建模转致类别，具体知情人身份事实由上位法另行核实。" },
@@ -605,7 +605,7 @@ theorem withinTwoCalendarYears_exactCalendar_leapYear_and_chronology_iff :
   finalHolisticFinding : FactStatus
   deriving DecidableEq, Repr
 
-/-- 第2条第2、3项与第3、9条三层分离核验：反证仅阻断推定前提，不强行覆写最终综合认定；最终综合认定未决时下游绝不入罪。 -/
+/-- 第2条第2、3项与第3、9条三层分离核验：抗辩成立时仅阻断对应交易的推定，保留综合认定。综合认定待核时，主体资格仍可由法定知情或直接非法获取独立确证。 -/
 @[legal_model] def evaluateInsiderPresumptionLayers :
     LegalModel (InsiderPresumptionLayerFacts → InsiderPresumptionLayerAssessment) :=
   ⟨{ source := ⟨⟨.pending "fashi_2012_6" "最高人民法院、最高人民检察院关于办理内幕交易、泄露内幕信息刑事案件具体应用法律若干问题的解释",
@@ -622,7 +622,7 @@ theorem withinTwoCalendarYears_exactCalendar_leapYear_and_chronology_iff :
         .relatedProvision, "第9条阻却事由阻断第2条第2、3项异常交易推定。"⟩]
      methods := [.literal, .systematic]
      conclusion := "严格分离推定前提可用性、阻却抗辩效应与最终综合认定三层：推定前提仅在关系/联络、敏感期、明显异常均确证且第9条阻却抗辩确证为否定时可用；阻却抗辩成立即阻断推定，但绝不强制把最终综合认定改为 `.negated`。"
-     scopeNote := "下游入罪仅消费最终综合认定 `finalHolisticFinding`，绝不以 `presumptionBasisAvailable` 直接定罪。" },
+     scopeNote := "推定前提不能替代最终综合认定。法定知情或直接非法获取可独立确证主体资格，模型对两档共用同一组第9条排除事实，仅在该组排除事由被否定时才可能入档。" },
    fun f =>
      let defense := evaluateArt9ExculpatoryDefense.expected f.exculpatoryFacts
      let rebuttalBlocks := decide (defense = .established)
@@ -802,7 +802,9 @@ theorem withinTwoCalendarYears_exactCalendar_leapYear_and_chronology_iff :
 @[legal_model] structure Art180p1Facts where
   /-- 是否为法定知情人员（第1条）或直接非法手段获取人员（第2条第1项） -/
   isStatutoryInsiderOrDirectAcquirer : FactStatus
-  /-- 第2条第2、3项异常交易推定三层输入（入罪仅消费其中的 `finalHolisticIllegalAcquisitionFinding`） -/
+  /-- 第2条第2、3项异常交易推定三层输入（主体判断采用最终综合认定，另核第9条排除事由）。
+  证据应对应受审行为及相关交易；本类型不能验证归属，混合行为及第7条累计须另行核验。
+  另一笔交易的排除事由不能直接否定独立行为；第9条对泄露或提示行为的适用须另作法律判断。 -/
   presumptionLayer : InsiderPresumptionLayerFacts
   /-- 是否处于内幕信息敏感期内 -/
   inSensitivePeriod : FactStatus
@@ -849,7 +851,7 @@ theorem withinTwoCalendarYears_exactCalendar_leapYear_and_chronology_iff :
         .relatedProvision, "刑法第180条第1款基本档法定刑。"⟩]
      methods := [.literal, .systematic]
      conclusion := "主体资格须经法定知情/直接获取或三层分离后的最终综合认定确证，且排除第9条阻却事由；满足第4条第1款（200万成交额/100万保证金/50万获利避损/公历二年3次/明示暗示3人/其他）或第2款（100万/50万/25万且具备五项从重之一）即成立“情节严重”。"
-     scopeNote := "仅消费 `presumptionLayer.finalHolisticIllegalAcquisitionFinding`，不以异常交易信号直接定罪。" },
+     scopeNote := "综合认定待核时，须另有法定知情或直接非法获取的确证才能满足主体要件。" },
    fun f =>
      let layer := evaluateInsiderPresumptionLayers.expected f.presumptionLayer
      let defense := evaluateArt9ExculpatoryDefense.expected f.presumptionLayer.exculpatoryFacts
@@ -907,7 +909,7 @@ theorem withinTwoCalendarYears_exactCalendar_leapYear_and_chronology_iff :
         "证券、期货交易内幕信息的知情人员或者非法获取证券、期货交易内幕信息的人员，在涉及证券的发行，证券、期货交易或者其他对证券、期货交易价格有重大影响的信息尚未公开前，买入或者卖出该证券，或者从事与该内幕信息有关的期货交易，或者泄露该信息，或者明示、暗示他人从事上述交易活动，情节严重的，处五年以下有期徒刑或者拘役，并处或者单处违法所得一倍以上五倍以下罚金；情节特别严重的，处五年以上十年以下有期徒刑，并处违法所得一倍以上五倍以下罚金。",
         .relatedProvision, "刑法第180条第1款两档法定刑。"⟩]
      methods := [.literal, .systematic]
-     conclusion := "情节特别严重确证时优先适用五至十年有期徒刑并处1至5倍罚金；否则在情节严重确证时适用五年以下有期徒刑或拘役并处或单处1至5倍罚金；未确证或存在未决事实时返回 `none`。"
+     conclusion := "情节特别严重确证时优先适用五至十年有期徒刑并处1至5倍罚金；否则在情节严重确证时适用五年以下有期徒刑或拘役并处或单处1至5倍罚金；两档资格均未确证时返回 `none`。"
      scopeNote := "适用于自然人犯罪；单位犯罪依第180条第2款由单位犯罪评估函数单独路由。" },
    fun f =>
      if qualifiesArt180p1EspeciallySerious.expected f == .established then
@@ -916,7 +918,7 @@ theorem withinTwoCalendarYears_exactCalendar_leapYear_and_chronology_iff :
        some ⟨.insiderTradingOrTipping180p1, .upToFiveYearsOrDetention, .concurrentOrStandaloneProportional1To5x⟩
      else none⟩
 
-/-- 定理4：全称证明第180条第1款异常交易推定三层分离——反证仅阻断推定前提而不强行将最终综合认定覆写为 `.negated`，且异常交易信号在最终综合认定为 `.undetermined` 时绝不入罪。 -/
+/-- 定理4：全称证明第180条第1款异常交易推定三层分离——抗辩成立时阻断对应交易的推定而保留综合认定；法定知情或直接非法获取被否定且综合认定待核时无档。 -/
 theorem fashi2012No6_2026Amend_art2_3_threeLayerPresumption_and_rebuttalSeparation_iff :
     (∀ f,
       (evaluateInsiderPresumptionLayers.expected f).presumptionBasisAvailable = true ↔
@@ -1172,6 +1174,45 @@ theorem art180p1_2026Edition_especiallySerious_10x_and_noHalvedAggravationTrack_
     by_cases h2 : qualifiesArt180p1EspeciallySerious.expected f = .established
     · simp [h2]
     · by_cases h1 : qualifiesArt180p1Serious.expected f = .established <;> simp [h2, h1]
+
+/-- 两条主体路径均未确证时无档。其余要件齐备且证券成交额达二千万元时，
+两档资格均保留主体三态，任一路径确证即返回较重档。 -/
+theorem art180p1_actorPaths_and_sentence :
+    (∀ f : Art180p1Facts,
+      f.isStatutoryInsiderOrDirectAcquirer ≠ .established →
+      f.presumptionLayer.finalHolisticIllegalAcquisitionFinding ≠ .established →
+      routeArt180p1Sentence.expected f = none) ∧
+    (∀ f : Art180p1Facts,
+      f.inSensitivePeriod = .established →
+      f.committedTradingOrTippingAct = .established →
+      evaluateArt9ExculpatoryDefense.expected f.presumptionLayer.exculpatoryFacts = .negated →
+      2_000_000_000 ≤ f.accounting.untreatedSecuritiesVolumeFen →
+      let actor := f.isStatutoryInsiderOrDirectAcquirer.or
+        f.presumptionLayer.finalHolisticIllegalAcquisitionFinding
+      qualifiesArt180p1Serious.expected f = actor ∧
+      qualifiesArt180p1EspeciallySerious.expected f = actor ∧
+      routeArt180p1Sentence.expected f =
+        if actor = .established then
+          some ⟨.insiderTradingOrTipping180p1, .fiveToTenYearsFixedTerm, .mandatoryConcurrentProportional1To5x⟩
+        else none) := by
+  constructor
+  · intro f hi hf
+    have hs : qualifiesArt180p1Serious.expected f ≠ .established := by
+      rw [ne_eq, art180p1_2026Edition_serious_thresholds_and_aggravatedHalving_iff.1]
+      simp [hi, hf]
+    have he : qualifiesArt180p1EspeciallySerious.expected f ≠ .established := by
+      rw [ne_eq, art180p1_2026Edition_especiallySerious_10x_and_noHalvedAggravationTrack_iff.1]
+      simp [hi, hf]
+    simp [routeArt180p1Sentence, hs, he]
+  · intro f hp ha hd hv
+    have low : 200_000_000 ≤ f.accounting.untreatedSecuritiesVolumeFen := by omega
+    have right (a : FactStatus) : a.and .established = a := by cases a <;> rfl
+    have left (a : FactStatus) : FactStatus.established.or a = .established := by rfl
+    dsimp only
+    simp [routeArt180p1Sentence, qualifiesArt180p1Serious, qualifiesArt180p1EspeciallySerious,
+      evaluateInsiderPresumptionLayers, computeInsiderAccounting, hp, ha, hd, hv, low,
+      FactStatus.ofBool, FactStatus.not, left, right]
+    split <;> simp [*]
 
 /-! ## 三、第180条第4款 利用未公开信息交易罪（老鼠仓，《法释〔2019〕10号》2019-07-01 施行） -/
 
@@ -2047,7 +2088,7 @@ theorem art181_para1_singleTier_vs_para2_twoTier_and_specialSubjectGate_iff :
         .relatedProvision, "第10条排除新三板适用第4条第1、2项。"⟩]
      methods := [.literal, .systematic]
      conclusion := "第4条第1款将成交量占比升至50%、证券成交额升至5000万、期货限仓超限升至>5倍且保证金升至2500万、违法所得升至1000万（或500万+第3条从重），但未对虚假申报撤单设置独立撤单占比/金额升档条款。"
-     scopeNote := "虚假申报撤单仅能凭违法所得路径（第4条第6项或第4条第2款）进入情节特别严重，不自行补全缺项。" },
+     scopeNote := "仅改变虚假申报的撤单量或金额不会触发独立升档。若同时实施其他操纵行为，仍须逐项审查第4条的其他条件。违法所得路径另见第4条第1款第6项及第2款。" },
    fun f =>
      let tenMarketDays := decide (10 ≤ f.marketOpenConsecutiveTradingDays)
      let vol50 := meetsManipulationVolumeRatioPct.expected f.actorCumulativeVolume10d f.marketTotalVolume10d 50
@@ -2208,7 +2249,7 @@ theorem art182_serious_especiallySerious_allBranches_and_spoofingTier2Gap_iff :
        some ⟨.marketManipulation182p1, .upToFiveYearsOrDetention, .concurrentOrStandaloneGeneralFine⟩ ∧
      routeArt182Sentence.expected { base with isFuturesMarket := true, isItem1Concentrated := true, futuresPeakCombinedPosition10d := 501, actorCumulativeVolume10d := 500, futuresMarginFen := 2_500_000_000 } =
        some ⟨.marketManipulation182p1, .fiveToTenYearsFixedTerm, .mandatoryConcurrentGeneralFine⟩ ∧
-     -- 3) 第2条第6项虚假申报撤单（50% + 1000万）入基本档，但即使100%撤单10亿元且违法所得0分仍停留基本档（no-hiding）
+     -- 3) 第2条第6项虚假申报撤单（50% + 1000万）入基本档，本例未触发任何其他升档条件，100%撤单10亿元且违法所得0分时仍为基本档
      routeArt182Sentence.expected { base with isJiItem5Spoofing := true, sameDayWithdrawnOrderVolume := 499, spoofingSecuritiesWithdrawnAmountFen := 1_000_000_000 } = none ∧
      routeArt182Sentence.expected { base with isJiItem5Spoofing := true, sameDayWithdrawnOrderVolume := 500, spoofingSecuritiesWithdrawnAmountFen := 1_000_000_000 } =
        some ⟨.marketManipulation182p1, .upToFiveYearsOrDetention, .concurrentOrStandaloneGeneralFine⟩ ∧
@@ -2236,6 +2277,25 @@ theorem art182_serious_especiallySerious_allBranches_and_spoofingTier2Gap_iff :
     · by_cases h1 : qualifiesArt182Serious.expected f = .established <;> simp [h2, h1]
   · intro f wVol mVol sAmt fMargin
     rfl
+
+/-- 操纵行为并存时，零违法所得和高额撤单不排除第4条第1款第3项的成交额路径。
+固定其余条件，在五千万元成交额两侧比较相差一分的输入。 -/
+theorem art182_mixed_spoofing_turnover_boundary :
+    (let d : Ymd × Ymd := (⟨2025, 1, 1⟩, ⟨2026, 1, 1⟩)
+     let base : Art182ManipulationFacts :=
+       ⟨.established, false, false, false, false, false, false, false, false,
+        10, 10, 0, 1000, 0, 1000, 0, 0, 100, 0, 0, 1000, 0, 0, 0, .negated, .negated, d⟩
+     let facts := { base with
+       isJiItem5Spoofing := true
+       sameDayWithdrawnOrderVolume := 1000
+       spoofingSecuritiesWithdrawnAmountFen := 100_000_000_000
+       isJiItem1Or2InfoOrScalping := true
+       untreatedIllegalGainFen := 0 }
+     routeArt182Sentence.expected { facts with securitiesTurnoverFen := 4_999_999_999 } =
+       some ⟨.marketManipulation182p1, .upToFiveYearsOrDetention, .concurrentOrStandaloneGeneralFine⟩ ∧
+     routeArt182Sentence.expected { facts with securitiesTurnoverFen := 5_000_000_000 } =
+       some ⟨.marketManipulation182p1, .fiveToTenYearsFixedTerm, .mandatoryConcurrentGeneralFine⟩) := by
+  decide
 
 /-- 定理19：全称刻画《法释〔2019〕9号》第10条新三板排除规则——排除第2条第1、2项及第4条第1、2项，但保留第2条第3、6、7项、第3条与第4条第3、6项及第2款。 -/
 theorem art182_fashi2019No9_art10_neeqExclusion_scope_iff :
@@ -2878,7 +2938,7 @@ theorem fashi2019No1_art5_concurrence_art225_vs_art191_heavierProvision_iff :
         .relatedProvision, "2026-07-27版第11条印证单位内幕交易仅对接第4条与第180条第2款五年单档。"⟩,
        ⟨⟨⟨.pending "fashi_2019_9" "最高人民法院、最高人民检察院关于办理操纵证券、期货市场刑事案件适用法律若干问题的解释",
           "2019-07-01", 8, "1"⟩,
-          "单位实施刑法第一百八十二条第一款行为的，依照本解释规定的定罪量刑标准，对单位判处罚金，并对其直接负责的主管人员和其他直接责任人员定罪处罚。"⟩,
+          "单位实施刑法第一百八十二条第一款行为的，依照本解释规定的定罪量刑标准，对其直接负责的主管人员和其他直接责任人员定罪处罚，并对单位判处罚金。"⟩,
         .relatedProvision, "《法释〔2019〕9号》第8条确立1:1同额入罪量刑标准。"⟩,
        ⟨⟨⟨.pending "fashi_2019_1" "最高人民法院、最高人民检察院关于办理非法从事资金支付结算业务、非法买卖外汇刑事案件适用法律若干问题的解释",
           "2019-02-01", 9, "1"⟩,
