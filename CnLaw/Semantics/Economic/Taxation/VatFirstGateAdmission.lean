@@ -306,4 +306,61 @@ attribute [legal_auxiliary "混合或待核收费状态，非原文明列值"] C
      ("宗教场所举办文化", .venueCulture),
      ("宗教活动的门票收入", .venueReligion)]
 
+/-! ## NormVerify 逐记录对照（第24条两条实际抽取记录）
+
+上游抽取将第1款九项列举截断在统领句引文之外（scope 亦截断于
+「直接用于科学研究、」），故整条只作 partial 诚实保留：本批仅建模
+第（一）（二）（七）（九）项，第（三）（四）（五）（六）（八）项
+未建模，不以统领句投影冒充整条完整。 -/
+
+/-- 第24条第1款统领句免税关系切面（具体项目见各印刷项）。 -/
+@[legal_model, legal_non_action] inductive Art24ExemptionRule where
+  | listedItemsExempt
+  deriving DecidableEq
+
+@[legal_model] def art24ExemptionScope : LegalModel (List Art24ExemptionRule) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_067", "2024-12-25"⟩
+      (.ordinary 24) "1" "下列项目免征增值税：").literalModel
+    "下列项目免征增值税。"
+    "用于逐条原文—规则机器核验第24条第1款统领句免税关系；九项具体项目逐项核验，本批仅建模第（一）（二）（七）（九）项，整条 partial。"
+    [.listedItemsExempt]
+
+@[legal_model] def art24ExemptionMapping :
+    LegalModel.EnumerationMapping art24ExemptionScope :=
+  art24ExemptionScope.mapSingleExplicit "免征增值税" [.listedItemsExempt]
+
+@[norm_projection] def art24ExemptionProjection :
+    LegalModel.EnumerationProjection art24ExemptionScope :=
+  { relation := .exemption
+    actor := "纳税人"
+    prerequisites := []
+    territorialScope := some "（一）农业生产者销售的自产农产品，农业机耕、排灌、病虫害防治、植物保护、农牧保险以及相关技术培训业务，家禽、牲畜、水生动物的配种和疾病防治；（二）医疗机构提供的医疗服务；（三）古旧图书，自然人销售的自己使用过的物品；（四）直接用于科学研究、"
+    decode := art24ExemptionMapping.decode
+    auditModelOmissions := true }
+
+/-- 第24条第2款具体标准制定权限切面。 -/
+@[legal_model, legal_non_action] inductive Art24StandardRule where
+  | stateCouncilSetsStandards
+  deriving DecidableEq
+
+@[legal_model] def art24StandardScope : LegalModel (List Art24StandardRule) :=
+  art24Para2.literalModel
+    "前款规定的免税项目具体标准由国务院规定。"
+    "用于逐条原文—规则机器核验第24条第2款制定权限；具体标准内容见实施条例及公告，不在本切面推定。"
+    [.stateCouncilSetsStandards]
+
+@[legal_model] def art24StandardMapping :
+    LegalModel.EnumerationMapping art24StandardScope :=
+  art24StandardScope.mapSingleExplicit
+    "前款规定的免税项目具体标准由国务院规定" [.stateCouncilSetsStandards]
+
+@[norm_projection] def art24StandardProjection :
+    LegalModel.EnumerationProjection art24StandardScope :=
+  { relation := .authority
+    actor := "国务院"
+    prerequisites := []
+    decode := art24StandardMapping.decodeExact
+      "规定免税项目具体标准" "前款规定的免税项目具体标准由国务院规定"
+    auditModelOmissions := true }
+
 end CnLaw.Semantics.VatFirstGateAdmission
