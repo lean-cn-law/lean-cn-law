@@ -773,5 +773,17 @@ open constitutionalSupremacy in
   wrong.components.map (·.text) == query.tree.components.map (·.text) &&
     ({query with tree := wrong, originCertificate := none}.evaluate (RuleCase.mk .established facts)).toOption.isNone
 
+-- Whole source terms preserve their spelling, but their reusable value is
+-- the actual qualified nominal head, not its syntactic modifier.
+example : constitutionalSupremacy.administrativeRegulationTerm.exportedModel.value =
+    constitutionalSupremacy.administrativeRegulation := rfl
+example : constitutionalSupremacy.localRegulationTerm.exportedModel.value =
+    constitutionalSupremacy.localRegulation := rfl
+#guard constitutionalSupremacy.termEntries.any (fun entry =>
+  entry.declaresTerm && entry.term == constitutionalSupremacy.administrativeRegulationTerm &&
+    entry.spelling == "行政法规")
+#guard constitutionalSupremacy.termEntries.any (fun entry =>
+  entry.declaresTerm && entry.term == constitutionalSupremacy.localRegulationTerm &&
+    entry.spelling == "地方性法规")
 end CnLaw.ConstitutionArticle5Checks
 CNLAW-END-TESTS -/

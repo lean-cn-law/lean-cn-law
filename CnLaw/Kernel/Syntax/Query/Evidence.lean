@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Query.ConditionCompiler
+import Std.Data.HashMap.Lemmas
 
 /-! Typed evidence providers, argument and member selection from source. -/
 namespace CnLaw.Syntax
@@ -1114,6 +1115,140 @@ def ClauseTree.nominalHeadSourceBinding? (node : ClauseTree Component) :
   guard node.value.cat.isNominalConstituent
   let [member] ← node.nominalMembersWithAttachments | none
   member.headBinding
+
+/-- The one actual source-head reader used by both indexed discovery and its
+source certificate. Explicit local models, selected spans and alternate
+interpretations are not default nominal exports. -/
+private def ClauseTree.reusableNominalHead? (phrase : ClauseTree Component) :
+    Option Lean.Name := do
+  let category := phrase.value.cat
+  guard (category.payloads.isEmpty && category.interpretationSources.isEmpty &&
+    (category.note.bind (·.termStartsAt)).isNone)
+  let head ← phrase.nominalHeadSourceBinding?
+  guard (head.value.isSome || head.referent.isSome)
+  return head.declaration
+
+/-- Collect only actual declaring occurrences with their real source paths.
+The existing rose-tree fold is the single traversal. Actual nodes are shared;
+reverse paths allocate only one list cell per traversed edge and are converted
+to source order only for marked phrases. -/
+private def ClauseTree.nominalExportOccurrences (tree : ClauseTree Component) :
+    List (List Nat × ClauseTree Component × List (Lean.Name × Bool)) :=
+  let Entry := List Nat × ClauseTree Component × List (Lean.Name × Bool)
+  let Reader := ClauseTree Component → List Nat → List Entry → List Entry
+  let visit := tree.fold (β := Reader) fun label children phrase reversePath seen =>
+    let declared := label.cat.terms.filterMap fun (id, owns, offers) =>
+      if owns then some (id.declaration, offers.isEmpty) else none
+    let seen := if declared.isEmpty then seen else (reversePath.reverse, phrase, declared) :: seen
+    ((children.zip phrase.children).zipIdx).foldl
+      (fun seen ((child, actual), index) => child actual (index :: reversePath) seen) seen
+  visit tree [] []
+
+private def insertUniqueNominalExport (index : Std.HashMap Lean.Name (Option Value))
+    (entry : Lean.Name × Option Value) : Std.HashMap Lean.Name (Option Value) :=
+  index.insert entry.1 (if index.contains entry.1 then none else entry.2)
+
+private def nominalExportLookupStep (key : Lean.Name) (previous : Option (Option Value))
+    (entry : Lean.Name × Option Value) : Option (Option Value) :=
+  if entry.1 == key then some (if previous.isSome then none else entry.2) else previous
+
+/-- A single generic lookup equation, independent of any article, source tree
+or edition. A repeated declaration never revives a rejected entry. -/
+private theorem insertUniqueNominalExport_lookup
+    (index : Std.HashMap Lean.Name (Option Value)) (entry : Lean.Name × Option Value)
+    (key : Lean.Name) :
+    (insertUniqueNominalExport index entry)[key]? =
+      nominalExportLookupStep key index[key]? entry := by
+  simp only [insertUniqueNominalExport, nominalExportLookupStep,
+    Std.HashMap.getElem?_insert, Std.HashMap.contains_eq_isSome_getElem?]
+  by_cases h : entry.1 == key
+  · have names := eq_of_beq h
+    simp [h, names]
+  · simp [h]
+
+/-- The actual indexed fold agrees with the one-key accumulator. This is
+proved once in the kernel, not re-proved by unfolding a large legal tree. -/
+private theorem nominalExportIndex_lookup (entries : List (Lean.Name × Option Value))
+    (index : Std.HashMap Lean.Name (Option Value)) (key : Lean.Name) :
+    (entries.foldl insertUniqueNominalExport index)[key]? =
+      entries.foldl (nominalExportLookupStep key) index[key]? := by
+  induction entries generalizing index with
+  | nil => rfl
+  | cons entry remaining ih =>
+    simp only [List.foldl_cons]
+    rw [ih, insertUniqueNominalExport_lookup]
+
+/-- Runtime discovery uses only actual declaring occurrences. The shared
+head reader is called once per marked phrase; the generic lookup equation
+above certifies the duplicate-sensitive index operation. -/
+def ClauseTree.exportedNominalWitnesses (tree : ClauseTree Component)
+    (terms : List Lean.Name) : List (Lean.Name × Option (List Nat × Lean.Name)) :=
+  if terms.isEmpty then [] else
+  let wanted := terms.foldl (fun (keys : Std.HashSet Lean.Name) key => keys.insert key) {}
+  let entries := tree.nominalExportOccurrences.flatMap fun (path, phrase, declared) =>
+    let selected := declared.filter (fun (key, _) => wanted.contains key)
+    if selected.isEmpty then [] else
+      let head := phrase.reusableNominalHead?
+      selected.map fun (key, defaultReading) =>
+        (key, if defaultReading then head.map (fun name => (path, name)) else none)
+  let indexed := entries.foldl insertUniqueNominalExport {}
+  terms.map fun term => (term, (indexed[term]?).join)
+
+def ClauseTree.exportedNominalHeads (tree : ClauseTree Component) (terms : List Lean.Name) :
+    List (Lean.Name × Option Lean.Name) :=
+  (tree.exportedNominalWitnesses terms).map fun (term, head) =>
+    (term, head.map Prod.snd)
+
+/-- Recheck the exact source node addressed by the index witness. This
+requires one local complete term declaration, its default reading and
+the same semantic head geometry, not equal object identifiers. -/
+def ClauseTree.exportedNominalHeadAt? (tree : ClauseTree Component)
+    (path : List Nat) (term : Lean.Name) : Option Lean.Name := do
+  let some (phrase : ClauseTree Component) := tree.subtreeAt ⟨path⟩ | none
+  let [(_, _, offers)] := phrase.value.cat.terms.filter
+    (fun (id, declares, _) => declares && id.declaration == term) | none
+  let true := offers.isEmpty | none
+  phrase.reusableNominalHead?
+
+private abbrev NominalExportOccurrence (Component : Type _) :=
+  Lean.Name × ClauseTree Component × Bool
+
+/-- A certificate proves each proposed typed alias has exactly one actual
+declaring occurrence and that occurrence's semantic head has the proposed
+declaration. The sorted merge is a check of occurrence cardinality and local
+head evidence, not a second model search or parser. -/
+private def checkSortedNominalExports :
+    List (NominalExportOccurrence Component) → List (Lean.Name × Lean.Name) → Bool
+  | _, [] => true
+  | [], _ :: _ => false
+  | (actual, phrase, defaultReading) :: remaining, (requested, head) :: rest =>
+    match requested.cmp actual with
+    | .lt => false
+    | .gt => checkSortedNominalExports remaining ((requested, head) :: rest)
+    | .eq =>
+      defaultReading &&
+        !(remaining.head?.any (·.1 == actual)) &&
+        !(rest.head?.any (·.1 == requested)) &&
+        phrase.reusableNominalHead? == some head &&
+        checkSortedNominalExports remaining rest
+
+/-- Check all generated aliases together, using a single traversal of actual
+declaring occurrences followed by a sort/merge. This proof-oriented checker
+never unfolds hash-table buckets or recomputes whole source trees per term. -/
+def ClauseTree.certifiesNominalExports (tree : ClauseTree Component)
+    (exports : List (Lean.Name × Lean.Name)) : Bool :=
+  let declared := tree.nominalExportOccurrences.flatMap fun (_, phrase, terms) =>
+    terms.map fun (key, defaultReading) => (key, phrase, defaultReading)
+  let ordered := declared.mergeSort (fun a b => a.1.cmp b.1 != .gt)
+  let expected := exports.mergeSort (fun a b => a.1.cmp b.1 != .gt)
+  checkSortedNominalExports ordered expected
+
+/-- Query the same uniquely located declared term with the ordinary head reader. -/
+def ClauseTree.exportedNominalHead? (tree : ClauseTree Component) (term : Lean.Name) :
+    Option Lean.Name :=
+  match tree.exportedNominalHeads [term] with
+  | [(_, head)] => head
+  | _ => none
 
 def ClauseTree.nominalHeadBinding? (node : ClauseTree Component) :
     Option (SourceBinding ObjectId) :=

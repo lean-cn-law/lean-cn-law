@@ -147,6 +147,80 @@ formalized_article retainedRelative retained_from .enactedinitial source 1 where
       (let read := fun key => if key == varying.action then .negated else .established
        plan.evaluate (read,read)) == .negated
 
+-- Whole named phrases use the true syntactic head, even when two distinct
+-- terms and their heads share the same printed spelling.
+formalized_article completeNativeTerm retained_from .enactedinitial where
+  | S localRule source 11 "1"
+    | NOUN .nsubj export_term actualTerm
+      | ADJ "local" .amod => model qualifier : ObjectId := ⟨"fixture.localQualifier"⟩ => { explanation := "Qualifier." }
+      | NOUN "rule" => model head : ObjectId := ⟨"fixture.localRule"⟩ => { explanation := "Actual head." }
+    | VERB model duty : NKind := .duty
+      | VERB "applies" => model action : ObjectId := ⟨"fixture.applicable"⟩ => { explanation := "Predicate." }
+  | S otherRule source 11 "2"
+    | NOUN .nsubj export_term actualTerm
+      | NOUN "local" .compound => model qualifier : ObjectId := ⟨"fixture.otherQualifier"⟩ => { explanation := "Qualifier." }
+      | NOUN "rule" => model head : ObjectId := ⟨"fixture.otherRule"⟩ => { explanation := "Distinct actual head." }
+    | VERB model duty : NKind := .duty
+      | VERB "applies" => model action : ObjectId := ⟨"fixture.applicable"⟩ => { explanation := "Predicate." }
+
+formalized_article completeNativeReuse retained_from .enactedinitial where
+  | S reuse source 11 "3"
+    | NOUN "localrule" => use_term localRule.actualTerm as reused => { explanation := "Same complete term." }
+
+example : localRule.actualTerm.exportedModel.value = localRule.head := rfl
+example : otherRule.actualTerm.exportedModel.value = otherRule.head := rfl
+example : reuse.reused = localRule.head := rfl
+#guard localRule.actualTerm.exportedModel.value != otherRule.actualTerm.exportedModel.value
+#guard localRule.termEntries.any (fun entry =>
+  entry.spelling == "localrule" && entry.term == localRule.actualTerm && entry.declaresTerm)
+#guard localRule.syntax.exportedNominalHead? localRule.actualTerm.declaration == some ``localRule.head
+#guard otherRule.syntax.exportedNominalHead? localRule.actualTerm.declaration == none
+#guard localRule.syntax.exportedNominalHeads
+    [otherRule.actualTerm.declaration, localRule.actualTerm.declaration,
+      localRule.actualTerm.declaration] ==
+  [(otherRule.actualTerm.declaration, none),
+    (localRule.actualTerm.declaration, some ``localRule.head),
+    (localRule.actualTerm.declaration, some ``localRule.head)]
+#guard
+  let ambiguous : ClauseTree ReviewTypeBinding := localRule.syntax.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.payloads.any (·.declaration == some ``localRule.qualifier) then
+      ClauseTree.annotate (fun cat => {cat with dependency := none}) node else node
+  (ambiguous.exportedNominalHead? localRule.actualTerm.declaration).isNone
+#guard
+  let duplicate := ClauseTree.terminology localRule.syntax localRule.actualTerm true []
+  (duplicate.exportedNominalHead? localRule.actualTerm.declaration).isNone
+#guard
+  let wrongHead : ClauseTree ReviewTypeBinding := localRule.syntax.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.payloads.any (·.declaration == some ``localRule.head) then
+      node.withDependency .amod else node
+  (wrongHead.exportedNominalHead? localRule.actualTerm.declaration).isNone
+
+-- The generated source certificate certifies the exact published declaration,
+-- not equal object values, and rejects duplicate actual declaring nodes.
+#guard localRule.syntax.certifiesNominalExports
+  [(localRule.actualTerm.declaration, ``localRule.head)]
+#guard !(localRule.syntax.certifiesNominalExports
+  [(localRule.actualTerm.declaration, ``localRule.qualifier)])
+#guard !(otherRule.syntax.certifiesNominalExports
+  [(localRule.actualTerm.declaration, ``localRule.head)])
+#guard
+  let duplicate := ClauseTree.terminology localRule.syntax localRule.actualTerm true []
+  !(duplicate.certifiesNominalExports
+    [(localRule.actualTerm.declaration, ``localRule.head)])
+#guard !(localRule.syntax.certifiesNominalExports
+  [(localRule.actualTerm.declaration, ``localRule.head),
+    (localRule.actualTerm.declaration, ``localRule.head)])
+
+-- The source certificate uses the actual marked phrase path; a sibling,
+-- wrong head, foreign term, or a missing path cannot attest this export.
+#guard localRule.syntax.exportedNominalHeadAt? [0] localRule.actualTerm.declaration ==
+  some ``localRule.head
+#guard (localRule.syntax.exportedNominalHeadAt? [1] localRule.actualTerm.declaration).isNone
+#guard (localRule.syntax.exportedNominalHeadAt? [0] otherRule.actualTerm.declaration).isNone
+#guard (localRule.syntax.exportedNominalHeadAt? [99] localRule.actualTerm.declaration).isNone
+
 end NativeNominalConditions
 
 namespace NativeSharedSubjectCase
@@ -421,3 +495,103 @@ formalized_article fixture retained_from .enactedinitial where
     (changed.nominalProjectFor? (Value := List SourceNominalMember) ``group.members).isNone
 
 end NativeQualifiedNominalGroup
+
+namespace NativeRetainedTermDiscovery
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel
+edition_family for registered "native-retained-term-discovery" titled "Native retained term discovery" where
+  enacted ("initial",20260101)
+  amended ("later",20270101)
+
+formalized_article fixture retained_from .enactedinitial where
+  | S first source 1 "1"
+    model rule
+    | NOUN .nsubj through .enactedinitial condition initialHead export_term initialTerm
+      | ADJ "licensed " .amod => model initialKind : ObjectId := ⟨"fixture.licensed"⟩ => { explanation := "Initial qualification." }
+      | NOUN "provider " => model initialHead : ObjectId := ⟨"fixture.provider"⟩ => { explanation := "Actual initial subject." }
+    | NOUN .nsubj retained_from .amendedlater condition laterHead export_term laterTerm
+      | ADJ "registered " .amod => model laterKind : ObjectId := ⟨"fixture.registered"⟩ => { explanation := "Later qualification." }
+      | NOUN "provider " => model laterHead := first.initialHead => { explanation := "Same head, separately selected occurrence." }
+    | VERB
+      | AUX "may " .aux => model modality : NKind := .right => { explanation := "Legal effect." }
+      | VERB "inspect " => model action : ObjectId := ⟨"fixture.inspect"⟩ => { explanation := "Actual action." }
+      | NOUN "records" .obj => model object : ObjectId := ⟨"fixture.records"⟩ => { explanation := "Actual target." }
+    | PUNCT "."
+  | S second source 1 "2"
+      ({ conclusion := "", scopeNote := "", value := initialTerm.orElse (fun _ => laterTerm) })
+    | NOUN "licensed provider " through .enactedinitial use_term first.initialTerm
+    | NOUN "registered provider " retained_from .amendedlater use_term first.laterTerm
+    | VERB "exists"
+    | PUNCT "."
+
+#guard (second.modelAt .enactedinitial).any (fun model =>
+  model.expected == (first.initialHead,first.initialKind))
+#guard (second.modelAt .amendedlater).any (fun model =>
+  model.expected == (first.laterHead,first.laterKind))
+#guard (second.termOccurrencesAt .enactedinitial).any
+  (fun occurrence => !occurrence.declaresTerm && occurrence.spelling == "licensed provider ")
+#guard (second.termOccurrencesAt .amendedlater).any
+  (fun occurrence => !occurrence.declaresTerm && occurrence.spelling == "registered provider ")
+-- The cited term's lexical meanings are retained, but its own legal
+-- subject/condition ownership must not move to the new occurrence.
+#guard [Edition.enactedinitial,.amendedlater].all fun edition =>
+  ((second.retainedSyntax edition).join).any fun tree =>
+    tree.positionedSubtrees.all (fun (_,node) =>
+      node.value.cat.conditionInput.isNone && node.value.cat.dependency != some .nsubj)
+
+/-- error: collected term has a different category or edition window -/
+#guard_msgs in
+formalized_article wrongWindow retained_from .enactedinitial where
+  | S original source 1 "3"
+    model rule
+    | NOUN .nsubj through .enactedinitial condition head export_term term
+      | ADJ "licensed " .amod => model modifier : ObjectId := ⟨"fixture.modifier"⟩ => { explanation := "Qualification." }
+      | NOUN "provider " => model head : ObjectId := ⟨"fixture.head"⟩ => { explanation := "Actual head." }
+    | NOUN .nsubj retained_from .amendedlater condition replacement
+      | NOUN "members " => model replacement : ObjectId := ⟨"fixture.members"⟩ => { explanation := "Later subject." }
+    | VERB
+      | AUX "may " .aux => model modality : NKind := .right => { explanation := "Legal effect." }
+      | VERB "inspect " => model action : ObjectId := ⟨"fixture.inspect"⟩ => { explanation := "Actual action." }
+      | NOUN "records" .obj => model object : ObjectId := ⟨"fixture.records"⟩ => { explanation := "Actual target." }
+  | S wrong source 1 "4"
+      ({ conclusion := "", scopeNote := "", value := term })
+    | NOUN "licensed provider " retained_from .amendedlater use_term original.term
+    | VERB "exists"
+
+-- Repeating the very same source window along the ancestor path is not
+-- a distinct legal version. The selected term keeps both typed words.
+formalized_article repeatedWindow retained_from .enactedinitial where
+  | S nested source 1 "5"
+      ({ conclusion := "", scopeNote := "", value := nestedHead })
+    | NOUN through .enactedinitial
+      | NOUN through .enactedinitial export_term nestedTerm
+        | ADJ "qualified " .amod => model nestedKind : ObjectId := ⟨"fixture.qualified"⟩ => { explanation := "Actual attribute." }
+        | NOUN "actor " => model nestedHead : ObjectId := ⟨"fixture.actor"⟩ => { explanation := "Actual head." }
+    | VERB "acts"
+  | S reused source 1 "6"
+      ({ conclusion := "", scopeNote := "", value := nestedTerm })
+    | NOUN "qualified actor " through .enactedinitial use_term nested.nestedTerm
+    | VERB "acts"
+
+#guard (reused.modelAt .enactedinitial).any (fun model =>
+  model.expected == (nested.nestedHead, nested.nestedKind))
+#guard (reused.modelAt .amendedlater).isNone
+
+-- Current proof boundary: non-identical ancestor windows cannot be
+-- silently erased. When ordinal range-intersection checking is added,
+-- this fixture should become a positive test of the exact intersection.
+/-- error: collected term has a different category or edition window -/
+#guard_msgs in
+formalized_article unprovenIntersection retained_from .enactedinitial where
+  | S nestedIntersection source 1 "7"
+      ({ conclusion := "", scopeNote := "", value := intersectionHead })
+    | NOUN through .amendedlater
+      | NOUN through .enactedinitial export_term intersectionTerm
+        | ADJ "qualified " .amod => model intersectionKind : ObjectId := ⟨"fixture.qualified"⟩ => { explanation := "Actual attribute." }
+        | NOUN "actor " => model intersectionHead : ObjectId := ⟨"fixture.actor"⟩ => { explanation := "Actual head." }
+    | VERB "acts"
+  | S reusedIntersection source 1 "8"
+      ({ conclusion := "", scopeNote := "", value := intersectionTerm })
+    | NOUN "qualified actor " through .enactedinitial use_term nestedIntersection.intersectionTerm
+    | VERB "acts"
+
+end NativeRetainedTermDiscovery

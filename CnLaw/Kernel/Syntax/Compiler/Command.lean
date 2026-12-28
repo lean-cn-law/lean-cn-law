@@ -1,4 +1,6 @@
 import CnLaw.Kernel.Syntax.Compiler.Queries
+import Std.Data.HashMap.Lemmas
+import Std.Data.HashSet.Lemmas
 import CnLaw.Kernel.Syntax.Query.SourceQueries.RelationFrames
 
 namespace CnLaw.Syntax
@@ -61,7 +63,7 @@ private structure RetainedExpansionState where
       selected := bindings
       prepared := prepared.push (← anchorSelectedLine none (← `(PhraseKind.sentence)) child)
     for child in children do
-      collectedSources := collectedSources.push ⟨mapping.getId, editionScope, child⟩
+      collectedSources := collectedSources ++ collectTermSources mapping.getId editionScope child
   else if let some first := children[0]? then
     let (subject, groups) ← selectedPhrases false first #[] collectedSources editionScope (ns ++ mapping.getId) effects
     if let #[group] := groups then
@@ -219,6 +221,57 @@ private structure RetainedExpansionState where
     ArticleSentence.checkProjectedModels $editions
       (fun edition => (($retainedSyntax edition).join).map ClauseTree.layout) $view))
   return ⟨commands, clauseCommands, competitionCommands, reviewFamily, views, nativeViews, inheritedChecks, collectedSources⟩
+
+/-- Generate an ordinary typed term export only after its actual source tree
+and typed model declarations exist. The evaluation chooses a declaration,
+while the kernel checks the same shared source-head predicate. -/
+syntax (name := deriveNominalTermExports) "derive_nominal_term_exports% " term:max term:max "[" ident,* "]" : command
+
+@[command_elab deriveNominalTermExports] private unsafe def elabNominalTermExports :
+    Lean.Elab.Command.CommandElab := fun stx => do
+  let `(derive_nominal_term_exports% $tree:term $editions:term [$terms:ident,*]) := stx |
+    Lean.Elab.throwUnsupportedSyntax
+  let mut missing : Array (Lean.Name × Ident) := #[]
+  for term in terms.getElems do
+    let termName ← Lean.Elab.Command.liftTermElabM <|
+      Lean.Elab.realizeGlobalConstNoOverloadWithInfo term
+    if !(← getEnv).contains (exportedValueName termName) then
+      missing := missing.push (termName, term)
+  if missing.isEmpty then return
+  let keys : Array (TSyntax `term) := missing.map fun (key, _) => quote key
+  let selection ← `(ClauseTree.exportedNominalWitnesses $tree [$keys,*])
+  let selected ← Lean.Elab.Command.liftTermElabM do
+    let resultType ← Lean.Elab.Term.elabType (← `(List (Lean.Name × Option (List Nat × Lean.Name))))
+    Lean.Elab.Term.evalTerm (List (Lean.Name × Option (List Nat × Lean.Name))) resultType selection
+  unless selected.length == missing.size do
+    throwError "nominal term export selection length mismatch"
+  if !selected.any (·.2.isSome) then return
+  -- The exact occurrence census is checked once at elaboration, not expanded
+  -- as a kernel equality for each article. Every emitted alias then carries a
+  -- kernel proof about its actual, addressed source phrase and unique head.
+  let expected ← (selected.filterMap fun (key, head) =>
+    head.map fun (_, declaration) => (key, declaration)).toArray.mapM fun (key, declaration) =>
+      `(($(quote key), $(quote declaration)))
+  let certificate ← `(ClauseTree.certifiesNominalExports $tree [$expected,*])
+  let valid ← Lean.Elab.Command.liftTermElabM do
+    let resultType ← Lean.Elab.Term.elabType (← `(Bool))
+    Lean.Elab.Term.evalTerm Bool resultType certificate
+  unless valid do throwError "nominal term export source occurrence certificate failed"
+  for ((name, head), (requested, term)) in selected.toArray.zip missing do
+    unless name == requested do
+      throwError "nominal term export selection order mismatch"
+    let some (path, declaration) := head | continue
+    let indices : Array (TSyntax `term) := path.toArray.map (fun index => quote index)
+    let key := quote name
+    let head := quote declaration
+    Lean.Elab.Command.elabCommand (←
+      `(example : ClauseTree.exportedNominalHeadAt? $tree [$indices,*] $key = some $head := by
+        first | decide +kernel | cbv))
+    let bound := mkIdent declaration
+    let published := mkIdent (Name.mkSimple "_root_" ++ exportedValueName name)
+    Lean.Elab.Command.elabCommand (←
+      `(@[legal_auxiliary "AI: typed reusable model of the actual nominal phrase head"]
+        def $published := (⟨$term, $bound, $editions⟩ : Terminology.ExportedModel _)))
 
 private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModels : NameSet) (ruleKeys conditionEffects : NameSet) (closedConditionEffects : NameMap (Std.HashMap (Nat × Name) (TSyntax `term))) (domains : NameMap QueryDomain) (stx : Syntax) : MacroM Syntax :=
   match stx with
@@ -626,6 +679,14 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
         clauseCommands := clauseCommands.push (← `(run_cmd validateSyntaxReferences $key $authored))
       if !termCommands.isEmpty then
         clauseCommands := clauseCommands.push (← `(run_cmd validateTermParts $authored))
+        let termNames := termCommands.filterMap fun command =>
+          match command with
+          | `(@[legal_auxiliary $_:str] def $term:ident : Terminology.TermId := $_:term) => some term
+          | _ => none
+        if let some scope := termScope then
+          unless termNames.isEmpty do
+            clauseCommands := clauseCommands.push (←
+              `(derive_nominal_term_exports% $authored $scope [$termNames,*]))
       if let some addressAt := declaredAddress then
         if words.any (fun word => temporalRoot word || word.organization.isSome) then
           Macro.throwErrorAt authoredItem "printed source lookup does not yet support temporal fields or local organization exports"

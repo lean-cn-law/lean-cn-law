@@ -124,7 +124,11 @@ A different reading, nested window or computed member needs its own evidence. -/
 structure CollectedSource where
   owner : Name
   scope : Option (TSyntax `articleEditionScope)
-  line : TSyntax `articleIndentedLine
+  key : Ident
+  root : Ident
+  windows : Array (TSyntax `articleNodeWindow)
+  words : Array (TSyntax `articleIndentedLine)
+  common : TSyntax `term
 
 /-- Only a complete flat export with one plain model per word supplies an
 ordered selection. Check a named member without a type annotation against
@@ -132,8 +136,20 @@ the common declared type at reuse. Never infer a type from spelling or POS. -/
 private def flatTerm? (line : TSyntax `articleIndentedLine) :
     Option (TSyntax `ident × TSyntax `ident × Option (TSyntax `articleNodeWindow) ×
       Array (TSyntax `articleIndentedLine) × TSyntax `term) := do
-  let `(articleIndentedLine| | $root:ident $[$range:articleNodeWindow]? export_term $key:ident $words:articleIndentedLine*) := line | none
-  guard (!words.isEmpty)
+  let `(articleIndentedLine| | $root:ident $[. $marks:ident]* $[$range:articleNodeWindow]?
+      $exports:articlePhraseExport* $words:articleIndentedLine*) := line | none
+  let #[key] := exports.filterMap (fun spec => match spec with
+    | `(articlePhraseExport| export_term $key:ident) => some key
+    | _ => none) | none
+  -- The original phrase's dependency and condition ownership are not
+  -- semantic operands of its terminology. Explicit logical scope or an
+  -- independently authored model still needs its own interpretation.
+  guard (!words.isEmpty &&
+    !marks.any (fun mark => [`all,`any,`not].contains mark.getId) &&
+    exports.all (fun spec => match spec with
+      | `(articlePhraseExport| export_term $_:ident) => true
+      | `(articlePhraseExport| condition $[$_:ident]?) => true
+      | _ => false))
   let mut types := #[]
   for word in words do
     let `(articleIndentedLine| | $_:ident $_:str $[. $_:ident]? => $render:term) := word | none
@@ -143,6 +159,20 @@ private def flatTerm? (line : TSyntax `articleIndentedLine) :
   let some common := types[0]? | none
   guard (types.all (· == common))
   return (key, root, range, words, common)
+
+/-- Collect actual typed exports once, including constituents below a
+retained sentence's structural root. Ancestor windows belong to the
+same source occurrence and must not disappear during a local reuse. -/
+partial def collectTermSources (owner : Name)
+    (scope : Option (TSyntax `articleEditionScope))
+    (line : TSyntax `articleIndentedLine)
+    (ancestors : Array (TSyntax `articleNodeWindow) := #[]) : Array CollectedSource := Id.run do
+  let `(articleIndentedLine| | $_tag:ident $[. $_marks:ident]* $[$range:articleNodeWindow]? $_exports:articlePhraseExport* $[($_name:ident := $_value:term)]? $children:articleIndentedLine* $[, $_review:term]?) := line | return #[]
+  let windows := match range with | some window => ancestors.push window | none => ancestors
+  let own := match flatTerm? line with
+    | some (key, root, _, words, common) => #[{ owner, scope, key, root, windows, words, common : CollectedSource }]
+    | none => #[]
+  return own ++ children.flatMap (fun child => collectTermSources owner scope child windows)
 
 /-- Project just the language categories of this one production. An explicit
 adjectival dependent requires a unique unmarked head. With no dependency
@@ -171,10 +201,12 @@ private def termSelection (root key : TSyntax `ident)
 
 def selectExportedPhrase (history : Syntax) (child : TSyntax `articleIndentedLine) :
     MacroM (TSyntax `articleIndentedLine) := do
-  let some (key, root, range, words, _) := flatTerm? child | return child
+  let some (key, root, _, words, _) := flatTerm? child | return child
   unless (history.find? (fun s => s.isIdent && s.getId == key.getId)).isSome do return child
   let selection ← termSelection root key words
-  `(articleIndentedLine| | $root:ident $[$range:articleNodeWindow]? $selection:articlePhraseExport export_term $key:ident $words:articleIndentedLine*)
+  -- Insert the selected export on the actual constituent; keep its
+  -- grammatical roles and independent condition ownership intact.
+  return ⟨child.raw.setArg 4 (mkNullNode (#[selection.raw] ++ child.raw[4].getArgs))⟩
 
 private def inheritCollectedWords (sources : Array CollectedSource)
     (scope : Option (TSyntax `articleEditionScope)) (termId tag : TSyntax `ident)
@@ -182,11 +214,15 @@ private def inheritCollectedWords (sources : Array CollectedSource)
     MacroM (TSyntax `ident × Array (TSyntax `articleIndentedLine)) := do
   let mut matchesFound := #[]
   for src in sources do
-    let some (key, root, range, words, common) := flatTerm? src.line | continue
-    unless termExportName src.owner key.getId == termId.getId do continue
-    unless root.getId == tag.getId && src.scope == scope && range == window do
+    unless termExportName src.owner src.key.getId == termId.getId do continue
+    -- Equal repeated windows represent the same restriction. Distinct
+    -- ancestor restrictions cannot be inferred to equal the citing window.
+    let sameWindow := match window with
+      | none => src.windows.isEmpty
+      | some range => !src.windows.isEmpty && src.windows.all (· == range)
+    unless src.root.getId == tag.getId && src.scope == scope && sameWindow do
       Macro.throwErrorAt termId "collected term has a different category or edition window"
-    matchesFound := matchesFound.push (src.owner, key, words, common)
+    matchesFound := matchesFound.push (src.owner, src.key, src.words, src.common)
   let #[(owner, collection, words, common)] := matchesFound |
     Macro.throwErrorAt termId "expected one earlier exported collection in this article"
   let mut printed := ""

@@ -1881,6 +1881,7 @@ formalized_article sourceBenefitFixture retained_from .enacted2020 where
     | NOUN .nsubj condition actor
       | NOUN "holder" => model actor : ObjectId := ⟨"fixture.benefitHolder"⟩ => { explanation := "Actual holder." }
     | VERB .adjunction .advmod condition trigger
+      | ADV "fully" .advmod => model degree : ObjectId := ⟨"fixture.benefitDegree"⟩ => { explanation := "Degree qualification, not an independent condition." }
       | VERB "qualify" => model trigger : ObjectId := ⟨"fixture.benefitTrigger"⟩ => { explanation := "Actual circumstance." }
       | NOUN .obj
         | NOUN "criterion" .nmod => model criterion : ObjectId := ⟨"fixture.triggerCriterion"⟩ => { explanation := "Qualification." }
@@ -1898,6 +1899,16 @@ formalized_article sourceBenefitFixture retained_from .enacted2020 where
         | VERB "receive" => model act : ObjectId := ⟨"fixture.benefitReceipt"⟩ => { explanation := "Actual action." }
         | NOUN "aid" .obj => model aid : ObjectId := ⟨"fixture.benefitAid"⟩ => { explanation := "Actual object." }
       | NOUN "right" => model kind : NKind := .right => { explanation := "Actual right." }
+#guard
+  (conditionalBenefit.syntax.conditionSource? `trigger).any (fun condition =>
+    condition.role == .advmod &&
+    match condition.content with
+    | .predicate frame =>
+      frame.predicate == some conditionalBenefit.trigger &&
+      (frame.argumentAt? .advmod).any (fun argument =>
+          argument.bindings.map (·.value) == [some conditionalBenefit.degree])
+    | _ => false) &&
+  (conditionalBenefit.syntax.conditionSource? `degree).isNone
 #guard [FactStatus.established, .negated, .undetermined].all fun holder =>
   [FactStatus.established, .negated, .undetermined].all fun trigger =>
     (conditionalBenefit.entitlement.query.evaluate (NormativeMemberCase.mk .established
