@@ -41,7 +41,7 @@ formalized_article article42
               model labor : ObjectId := ⟨"cn.constitution.art42.labor"⟩ =>
                 { explanation := "本条针对公民劳动，与劳动者身份、就业阶段分别核对。" }
           | PART "的", { explanation := "劳动同时限定权利与义务。", value := .term laborRights.labor }
-          , { description := "劳动分别限定权利和义务。", adjunctDistribution := .distributive }
+          , { description := "", adjunctDistribution := .distributive }
         | NOUN  -- AI 层级原文：名词短语｜权利和义务
           | NOUN "权利" => model laborRight : NKind := .right => { explanation := "确认公民有劳动的权利。" }
           | CCONJ "和", { explanation := "两项并存。", value := .term laborRights.ascription }

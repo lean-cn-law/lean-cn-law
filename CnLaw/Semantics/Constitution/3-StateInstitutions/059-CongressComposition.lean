@@ -133,7 +133,7 @@ formalized_article article59
   | S reservation source 59 "3"  -- AI 层级原文：句子｜全国人民代表大会代表名额和代表产生办法由法律规定。
     | NOUN .nsubj  -- AI 层级原文：名词短语｜全国人民代表大会代表名额和代表产生办法
       | NOUN .adjunction .nmod
-        , { description := "全国人大共同限定两项代表选举事项。", adjunctDistribution := .distributive }
+        , { description := "", adjunctDistribution := .distributive }
         | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
             { explanation := "复用第二条的全国人大。" }
       | NOUN  -- AI 层级原文：名词短语｜代表名额和代表产生办法

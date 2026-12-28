@@ -885,7 +885,20 @@ private partial def predicateInput (head : Name) (line : TSyntax `articleIndente
   | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$_window:articleNodeWindow]? $_exports:articlePhraseExport* $children:articleIndentedLine* $[, $review:term]?) =>
     unless (tag.getId == `S || tag.getId == head) &&
         marks.all (fun m => [`conj, `not, `all, `any].contains m.getId) do return #[]
-    let nested ← children.mapM (predicateInput (if tag.getId == `S then `VERB else tag.getId))
+    let localHead := if tag.getId == `S then `VERB else tag.getId
+    -- A lexical modifier of the one actual local head qualifies that
+    -- predicate; it is not a second observed logical operand. Independent
+    -- grouped states retain their existing operand treatment.
+    let oneHead := (children.filter (fun child => localWord localHead child)).size == 1 &&
+      !marks.any (fun m => [`all, `any].contains m.getId)
+    let nested ← children.mapM fun (child : TSyntax `articleIndentedLine) => do
+      if oneHead then
+        if let `(articleIndentedLine| | $pos:ident $_:str . $role:ident
+            $[export_term $_:ident]? => $_:term) := child then
+          if (localHead == `VERB && pos.getId == `ADV && role.getId == `advmod) ||
+              (localHead == `NOUN && pos.getId == `ADJ && role.getId == `amod) then
+            return #[]
+      predicateInput localHead child
     if (nested.filter (fun ks => !ks.isEmpty)).size > 1 &&
         !(marks.any (fun m => [`all, `any].contains m.getId) ||
           children.any (fun c => (conditionLink? c).isSome)) then
@@ -992,7 +1005,7 @@ private def directPredicateRole? (node : TSyntax `articleIndentedLine)
     else if pos.getId == `VERB then some `verbalPredicate
     else if [`NOUN, `PROPN, `PRON, `ADJ].contains pos.getId then some `nominalPredicate
     else none
-  | `(articleIndentedLine| | $pos:ident $[. $marks:ident]* $_:articlePhraseExport* $_:articleIndentedLine* $[, $_:term]?) =>
+  | `(articleIndentedLine| | $pos:ident $[. $marks:ident]* $[$_:articleNodeWindow]? $_:articlePhraseExport* $_:articleIndentedLine* $[, $_:term]?) =>
     let relations := marks.filter fun mark => ![`adjunction, `projection].contains mark.getId
     let relations := if relations.any (fun mark => [`acl,`amod].contains mark.getId) then
       relations.filter (fun mark => ![`not,`all,`any].contains mark.getId)
@@ -1300,9 +1313,24 @@ partial def containsCondition (line : Syntax) : Bool :=
 /-- The only candidates for a conditioned sentence's normative effect are
 its actual governing verbal head and marked auxiliary models. Type
 elaboration, not an identifier or a keyword, establishes their modality. -/
+private partial def collectRetainedModalityModels
+    (localModels : Array (TSyntax `articleIndentedLine) → Array (Option (TSyntax `term) × TSyntax `term))
+    (projection : TSyntax `articleIndentedLine → Bool)
+    (lines : Array (TSyntax `articleIndentedLine)) :
+    Array (Option (TSyntax `term) × TSyntax `term) :=
+  lines.flatMap fun line =>
+    if projection line then
+      let children := line.raw[6].getArgs.map fun child => ⟨child⟩
+      localModels children ++ collectRetainedModalityModels localModels projection children
+    else #[]
+
 def sourceConditionalModalityCandidates (lines : Array (TSyntax `articleIndentedLine)) :
     Array (Option (TSyntax `term) × TSyntax `term) := Id.run do
-  unless sourcePredicateShape lines && lines.any (fun line => containsCondition line.raw) do return #[]
+  let versioned := lines.any (fun line => containsVersionedNode line.raw)
+  let possibleSubject := lines.any (fun line =>
+    [some `nsubj, some `csubj].contains (directPredicateRole? line))
+  unless (sourcePredicateShape lines || versioned && possibleSubject) &&
+      lines.any (fun line => containsCondition line.raw) do return #[]
   let localModels := fun (parts : Array (TSyntax `articleIndentedLine)) => parts.filterMap fun part => do
     guard (localWord `AUX part (some `aux) || localWord `VERB part)
     let `(articleIndentedLine| | $_:ident $_:str $[. $_:ident]? $[export_term $_:ident]? => $render:term) := part | none
@@ -1311,11 +1339,18 @@ def sourceConditionalModalityCandidates (lines : Array (TSyntax `articleIndented
     | `(model $[$_:generatedModelOutput]? $_:ident $[: $ty:term]? := $value:term
         $[at_slot $_:term]? $[, $_:term]? => $_:term) => some (ty, value)
     | _ => none
-  return localModels lines ++ lines.flatMap fun line =>
-    if line.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase && line.raw[1].getId == `VERB &&
-        (directPredicateRole? line) == some `verbalPredicate then
-      localModels (line.raw[6].getArgs.map fun child => ⟨child⟩)
-    else #[]
+  -- A retained family can replace its governing verbal projection,
+  -- including a direct modality with an ascription. Only discover typed
+  -- candidates here; the selected edition certifies one actual frame.
+  let projection := fun (line : TSyntax `articleIndentedLine) =>
+    line.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase && line.raw[1].getId == `VERB &&
+      (directPredicateRole? line) == some `verbalPredicate
+  if !versioned then
+    return localModels lines ++ lines.flatMap fun line =>
+      if projection line then localModels (line.raw[6].getArgs.map fun child => ⟨child⟩) else #[]
+  -- Only walk actual governing verbal projections; the selected edition
+  -- later checks the unique grammatical head and legal modality.
+  return localModels lines ++ collectRetainedModalityModels localModels projection lines
 
 /-- An effect can have one requirement without a redundant unary conjunction.
 Only follow unconsumed condition operands. A nested model owns its own scope. -/

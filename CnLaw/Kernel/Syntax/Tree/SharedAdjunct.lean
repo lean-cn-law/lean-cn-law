@@ -119,6 +119,29 @@ private def sharedEdges (group : List Nat) (members : List Nat)
     | .distributive => members.map fun target => ⟨[source], group ++ [target], mode⟩
     | .collective | .unresolved => [⟨[source], group, mode⟩]
 
+/-- The governing projection recognizes grammatical arguments, rather than
+guessing a head from surface order. -/
+def predicateProjectionArgumentRole (role : UD.DepRel) : Bool :=
+  decide role.IsCore || [.obl, .advmod, .amod, .nmod, .acl, .advcl, .aux].contains role
+
+/-- Common head-child geometry for raw and typed projections. Callers retain
+their own evidence policy for transparent siblings; neither searches for a
+different head when that policy rejects the unique candidate. -/
+def predicateProjectionChild? {Child : Type u} {Category : Type v} {Word : Type w}
+    (label : Child → PhraseStructure.Tree.Label Category Word)
+    (linguistic : Category → Option PhraseStructure.Cat)
+    (dependency : Category → Option UD.DepRel)
+    (hasChildren : Child → Bool) (sentence : Bool)
+    (transparent : Child → Bool) (children : List Child) : Option Nat := do
+  let candidates := children.zipIdx.filter fun (child, _) =>
+    let value := label child
+    (linguistic value.cat == some (.lex .VERB) ||
+      (sentence && linguistic value.cat == some .S)) &&
+      (dependency value.cat).isNone && hasChildren child && !labelIsAdjunct value
+  let [(_, index)] := candidates | none
+  guard (children.zipIdx.all fun (sibling, i) => i == index || transparent sibling)
+  return index
+
 /- Find the actual coordination reached through an unambiguous chain
 of same-category head projections. Intervening adjuncts do not hide
 the coordination, but an overt competing head, unrelated conjunct,
@@ -131,16 +154,25 @@ mutual
       | some layout => return ([], layout)
       | none =>
         let pos ← coordinationCategory? tree
-        projectedChildCoordination? pos 0 children
+        if pos == .VERB && children.any (fun child =>
+          sameProjection .VERB child && child.value.cat.linguistic == some (.lex .VERB) &&
+          child.value.cat.dependency.isNone) then
+          let head ← predicateProjectionChild? (fun (child : Tree) => child.value) ReviewCategory.linguistic
+            ReviewCategory.dependency (fun child => !child.children.isEmpty) false
+            (fun child => isAdjunct child || attachedPunctuation child ||
+              (child.value.cat.linguistic != some .S &&
+                child.value.cat.dependency.any predicateProjectionArgumentRole)) children
+          projectedChildCoordination? pos 0 children (some head)
+        else projectedChildCoordination? pos 0 children none
 
   private def projectedChildCoordination? (pos : UD.UPOS) (index : Nat) :
-      List Tree → Option (List Nat × CoordinationLayout)
-    | [] => none
-    | child :: rest => do
-      if isAdjunct child || attachedPunctuation child then
-        projectedChildCoordination? pos (index + 1) rest
+      List Tree → Option Nat → Option (List Nat × CoordinationLayout)
+    | [], _ => none
+    | child :: rest, selected => do
+      if selected.any (· != index) || (selected.isNone && (isAdjunct child || attachedPunctuation child)) then
+        projectedChildCoordination? pos (index + 1) rest selected
       else
-        guard (rest.all fun sibling => isAdjunct sibling || attachedPunctuation sibling)
+        guard (selected.isSome || rest.all fun sibling => isAdjunct sibling || attachedPunctuation sibling)
         guard (sameProjection pos child && child.value.cat.dependency.isNone &&
           child.value.cat.linguistic != some .S)
         let (path, layout) ← child.projectedCoordination?

@@ -121,6 +121,10 @@ structure ClauseCategory (Component : Type u) where
   anchor : Option Anchor := none
   fields : List Lean.Name := []
   references : CnLaw.LawSource.SourceText → List ArticleFieldUse := fun _ => []
+  /-- Actual direct declaration aliases registered by the semantic compiler.
+  This records only the source name edge; the typed target is selected by
+  the same SourceQuery reference at the requested edition. -/
+  directSourceReferences : List (Lean.Name × Lean.Name) := []
   terms : List (Terminology.TermId × Bool × List Terminology.Offer) := []
   termParts : List (Terminology.TermId × List String) := []
   interpretationSources : List Terminology.TermId := []
@@ -367,6 +371,15 @@ def withSourcePayload (tree : ClauseTree Component) (name : Lean.Name)
   if identity.isNone && referent.isNone && meaning.isNone then tree
   else annotate (fun c => { c with payloads :=
     (⟨some name, identity, referent, meaning⟩ :: c.payloads).eraseDups }) tree
+
+/-- Record the verified declaration edge on its actual source constituent.
+No object identity or interpretation is manufactured for a rule reference. -/
+def withDirectSourceReference (tree : ClauseTree Component) (name : Lean.Name)
+    (target : Option Lean.Name) : ClauseTree Component :=
+  match target with
+  | none => tree
+  | some referred => annotate (fun c => { c with directSourceReferences :=
+      ((name,referred) :: c.directSourceReferences).eraseDups }) tree
 
 /-- Replace object bindings when constructing or mutating a source tree;
 normal compiler registration uses withSourcePayload. -/

@@ -196,14 +196,30 @@ structure BoundCondition where
   dependency : Option UD.DepRel := none
   localObjects : List (SourceBinding ObjectId) := []
 
-/-- Locate the unique typed condition occurrence in its selected source. -/
-def ClauseTree.conditionObjectAt? (tree : ClauseTree Component)
-    (key : Lean.Name) : Option (GornAddress × ObjectId) := do
+/-- Locate the unique typed condition occurrence in its selected source.
+An object binding and a direct typed reference project different data from
+this same actual source occurrence. -/
+private def ClauseTree.conditionValueAt? (tree : ClauseTree Component) (key : Lean.Name)
+    (project : ClauseCategory Component → Option Value) : Option (GornAddress × Value) := do
   let [found] := tree.positionedSubtrees.filterMap (fun (path, node) =>
-    if node.value.cat.conditionInput == some key then
-      node.value.cat.conditionObject.map (path, ·)
+    if node.value.cat.conditionInput == some key then (project node.value.cat).map (path, ·)
     else none) | none
   return found
+
+def ClauseTree.conditionObjectAt? (tree : ClauseTree Component)
+    (key : Lean.Name) : Option (GornAddress × ObjectId) :=
+  tree.conditionValueAt? key ClauseCategory.conditionObject
+
+/-- A non-object condition may name the actual declaration's direct typed
+reference. Its referenced legal model is not an ObjectId. The selected
+query resolves the value and edition later, rather than substituting a
+case-supplied declaration or another source occurrence. -/
+def ClauseTree.conditionReferenceAt? (tree : ClauseTree Component) (key : Lean.Name) :
+    Option (GornAddress × (Lean.Name × Lean.Name)) :=
+  tree.conditionValueAt? key fun category => do
+    let [reference] := category.directSourceReferences.filter (fun entry =>
+      category.ownsConditionDeclaration entry.1 && category.fields.contains entry.1) | none
+    return reference
 
 /-- Resolve one condition from the realized tree, independent of the
 evidence provider. A duplicate occurrence is not an unknown case fact. -/
@@ -524,7 +540,7 @@ def ClauseTree.conditionSignature (tree : ClauseTree Component) :=
   tree.positionedSubtrees.map fun (path, node) =>
     let cat := node.value.cat
     (path.toList, cat.conditionInput, cat.conditionGrouping, cat.conditionCollection, cat.conditionSubject,
-      cat.payloads, cat.fields, cat.note.map PhraseReview.adjunctDistribution,
+      cat.payloads, cat.fields, cat.directSourceReferences, cat.note.map PhraseReview.adjunctDistribution,
       cat.note.any PhraseReview.controlledSubject, cat.link)
 
 /-- Bind a generated effect against the selected source, before any

@@ -21,6 +21,7 @@ inductive SelectedFrameKind where
   | predicate
   | predicateGroup
   | conditionRule
+  | normativeRule
 
 structure SelectedPhrase where
   name : TSyntax `ident
@@ -307,6 +308,15 @@ partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articleIndente
           Macro.throwErrorAt id "a common member type requires a checked coordination"
         bindings := bindings.push ⟨id, none, selectedMembers (), windows, numbered, operandType, #[], none, none⟩
     | `(articlePhraseExport| model $id:ident $[: $ty:term]? := $rhs:term) =>
+      -- Command's source-derived normative root has no author effect
+      -- expression. Resolve its effect against this edition's actual tree.
+      if inlineModel then
+        if let `($derive:ident $_:term $_:term $_:term) := rhs then
+          if derive.getId.eraseMacroScopes == `CnLaw.Syntax.ClauseTree.normativeFrame then
+            let marker ← `(())
+            bindings := bindings.push ⟨id, some marker, selectedMembers (), windows,
+              false, none, #[], none, some (owner ++ id.getId, .normativeRule)⟩
+            continue
       if inlineModel && effects.contains id.getId then
         let effect ← match ty with
           | some t => `(($rhs : $t))
@@ -436,6 +446,13 @@ def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `ident) (wo
         | some (key, .conditionRule) =>
           `((ClauseTree.deriveRule? $tree $(quote key)
               (inferInstance : ConditionEvidence (Lean.Name → CnLaw.Organization.FactStatus)) $authored).toOption)
+        | some (key, .normativeRule) =>
+          `((do
+            let effect ← ClauseTree.normativeFrameFor? $tree $(quote key)
+            let expected ← ClauseTree.normativeFrameFor? $expectedTree $(quote key)
+            guard (effect == expected)
+            (ClauseTree.deriveRule? $tree $(quote key)
+              (inferInstance : ConditionEvidence (Lean.Name → CnLaw.Organization.FactStatus)) effect).toOption))
         | some (key, kind) => do
           let resolve ← match kind, phrase.operandType with
             | .nominalGroup, _ => pure (mkIdent `CnLaw.Syntax.ClauseTree.nominalMembersFor?)
@@ -443,7 +460,7 @@ def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `ident) (wo
             | .nominal, none => pure (mkIdent `CnLaw.Syntax.ClauseTree.nominalFrameFor?)
             | .predicate, _ => pure (mkIdent `CnLaw.Syntax.ClauseTree.predicateFrameFor?)
             | .predicateGroup, _ => pure (mkIdent `CnLaw.Syntax.ClauseTree.predicateFramesFor?)
-            | .conditionRule, _ => Macro.throwErrorAt id "expected a source frame"
+            | .conditionRule, _ | .normativeRule, _ => Macro.throwErrorAt id "expected a source frame"
           let frameId := mkIdentFrom id `resolvedSourceFrame
           let result ← match kind, phrase.operandType with
             | .nominalGroup, _ =>
@@ -597,7 +614,7 @@ def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `ident) (wo
         let $id ← ($reader).join
         ($body:term))
   let checkConditions ← if phrases.any (fun phrase => phrase.derivedFrame.any fun (_, kind) =>
-      match kind with | .conditionRule => true | _ => false) then
+      match kind with | .conditionRule | .normativeRule => true | _ => false) then
     `(guard (ClauseTree.conditionSignature $tree == ClauseTree.conditionSignature $expectedTree))
     else `(pure ())
   `(fun ($edition : RetainedNode.editionType $syntaxAt) ($tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding) =>

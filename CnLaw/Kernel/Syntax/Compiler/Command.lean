@@ -727,11 +727,13 @@ open Lean.Elab Lean.Elab.Term Lean.Meta Command in
         items := items.push item
         continue
       let mut children := item[8]
+      let mut retainedRootHistory : Option (TSyntax `term) := none
       if !item[7].getArgs.isEmpty then
         let id : Ident := ⟨item[7][1]⟩
         let explicit := item[7][3].getArgs.back?.map (fun value => (⟨value⟩ : TSyntax `term))
         let type := item[7][2].getArgs.back?.map (fun ty => (⟨ty⟩ : TSyntax `term))
         let lines := children.getArgs.map fun c => (⟨c⟩ : TSyntax `articleIndentedLine)
+        let versioned := lines.any (fun line => containsVersionedNode line.raw)
         -- A grammatical auxiliary may have an unrelated typed model.
         -- Reflect on the actual Lean payload type before choosing the
         -- root effect schema; the realized source still certifies uniqueness.
@@ -777,7 +779,8 @@ open Lean.Elab Lean.Elab.Term Lean.Meta Command in
             let value ← `($derive $tree $reading $window (by decide))
             return (some type, value)
           else if typedAscription || typedModality then
-            if typedAscription && typedModality then Macro.throwErrorAt id "competing direct and ascribed normative effects need an explicit interpretation"
+            if typedAscription && typedModality && !versioned then
+              Macro.throwErrorAt id "competing direct and ascribed normative effects need an explicit interpretation"
             let frame := mkIdentFrom id `CnLaw.Syntax.SourceNormativeFrame
             let derive := mkIdentFrom id `CnLaw.Syntax.ClauseTree.normativeFrame
             let value ← `($derive $tree $(quote (namespaceName ++ owner ++ id.getId)) (by decide))
@@ -789,12 +792,19 @@ open Lean.Elab Lean.Elab.Term Lean.Meta Command in
             return (some ⟨frame.raw⟩, value)
           else
             Macro.throwErrorAt id "a source-derived sentence model requires a grammatical predicate or semantic relation slots"
+        if explicit.isNone && versioned && (typedAscription || typedModality) then
+          retainedRootHistory := some (← liftMacroM
+            `(({ conclusion := "", scopeNote := "", value := some $id })))
         let tag := mkIdentFrom item `S
         let root ← liftMacroM
           `(articleIndentedLine| | $tag:ident model $id:ident $[: $type:term]? := $value:term $lines:articleIndentedLine*)
         children := mkNullNode #[root.raw]
         rootModels := rootModels.insert item[2].getId
-      items := items.push (Syntax.node item.getHeadInfo item.getKind (item.getArgs.extract 0 7 |>.push children))
+      if let some history := retainedRootHistory then
+        items := items.push (Syntax.node item.getHeadInfo `CnLaw.Syntax.articleDeclaredSourceModel
+          (item.getArgs.extract 0 6 ++ #[history.raw, item[6], children]))
+      else
+        items := items.push (Syntax.node item.getHeadInfo item.getKind (item.getArgs.extract 0 7 |>.push children))
     let stx := stx.setArg (stx.getArgs.size - 1) (mkNullNode items)
     let stx ← liftMacroM (normalizeConditionScopes stx)
     let (rules, functions, domains, effects, closedEffects) ← liftTermElabM do

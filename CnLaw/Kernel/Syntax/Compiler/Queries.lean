@@ -93,14 +93,9 @@ def sourceQueryConsumesTree (declaration : Name) : Lean.Elab.Command.CommandElab
 not references, and arbitrary function applications are not aliases.
 Only a typed, generated query of the actual referenced declaration can
 supply the semantic source. -/
-private def directSourceDeclaration? (node : Name) : Lean.Elab.Command.CommandElabM (Option Name) := do
-  let .defnInfo info ← Lean.getConstInfo node | return none
-  let .const target _ := info.value.consumeMData | return none
-  return some target
-
 private def directSourceQueryTarget? (node : Name) :
     Lean.Elab.Command.CommandElabM (Option Name) := do
-  let some target ← directSourceDeclaration? node | return none
+  let some target := directSourceDeclaration? (← getEnv) node | return none
   let query := target.str "query"
   unless (← Lean.getEnv).contains query do return none
   Lean.Elab.Command.liftTermElabM do
@@ -209,7 +204,7 @@ private def declareRetainedWordQueryAt (queryName selectedName nodeName : Name)
         `(fun edition => do
           let some sentence := $selected edition | none
           SourceQuery.retainedNodeIn? sentence ``$node none $node)
-  let body ← if let some target ← directSourceDeclaration? nodeName then
+  let body ← if let some target := directSourceDeclaration? (← getEnv) nodeName then
     let targetAt := target.str "queryAt"
     if !time && (← sameQueryEdition? selectedName targetAt) then
       let valid ← Lean.Elab.Command.liftTermElabM do

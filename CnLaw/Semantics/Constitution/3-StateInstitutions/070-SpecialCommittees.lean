@@ -145,7 +145,7 @@ formalized_article article70
               model leadership := recessLeadership.direct =>
                 { explanation := "本款同时列全国人大和常委会。" }
         | ADP "下" .case, { explanation := "限定三个动作在领导关系下开展。" }
-      | PUNCT "，"
+      | PUNCT "，" .punct
       | VERB  -- AI 层级原文：动词短语｜研究、审议和拟订有关议案
         | VERB  -- AI 层级原文：动词短语｜研究、审议和拟订
           | VERB "研究" =>
@@ -281,6 +281,27 @@ private def billGeometry70 (edition : CnLaw.Semantics.Constitution.Edition) :
     let target ← bill.headBinding.bind (·.value)
     let relevant ← (bill.ownerAlong? [.amod]).bind (·.value)
     return (action,category,leaders,leadership,target,relevant)
+
+-- The shared raw geometry must point to the exact same three native heads.
+#guard editions.all fun edition =>
+  let sources := (article70.nativeSourcesAt edition).filter
+    (·.reading.source.provision.paragraph == "2")
+  let review := rows.filter fun row => sources.any (fun source =>
+    row.source.provision.referenceKey == source.reading.source.provision.referenceKey &&
+    row.source.quotation == source.reading.source.quotation)
+  match sources, review with
+  | [source], [row] =>
+    match source.predicateFrames? with
+    | some frames =>
+      let edges := row.sharedAdjunctAttachments.filter (·.source == [1,0])
+      edges == [⟨[1,0],[1,2,0,0],.distributive⟩,
+        ⟨[1,0],[1,2,0,2],.distributive⟩, ⟨[1,0],[1,2,0,4],.distributive⟩] &&
+      frames.length == 3 &&
+      frames.map (fun frame => frame.headSource.toList) == edges.map (·.target) &&
+      frames.all (fun frame =>
+        (frame.argumentAt? .advmod).any (fun argument => argument.source.toList == [1,0]))
+    | none => false
+  | _, _ => false
 
 private def billOperations70 := [billWork.study,billWork.consider,billWork.draft]
 

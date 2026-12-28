@@ -579,6 +579,32 @@ private def qualifiedEligibility (operation : FactStatus) (holder : ObjectId) :=
 #guard (qualifiedEligibility .undetermined jointHolder).toOption.map (·.status) == some .undetermined
 #guard (qualifiedEligibility .established foreignPerson).toOption.map (·.status) == some .negated
 #guard (qualifiedEligibility .negated jointHolder).toOption.map (·.status) == some .negated
+
+-- Resolve the actual pronoun's typed cross-clause rule from the selected
+-- containing source, not a supplied legal Boolean. Reuse the existing
+-- qualified eligibility observations against the selected target tree.
+#guard ([.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018] : List Edition).all fun edition =>
+  (protectEntities.queryAt edition).any fun owner =>
+    (protectEntities.entityScope.queryAt edition).any fun field =>
+      (entitiesComply.rule.queryAt edition).any fun actual =>
+        (owner.referenceField? field).any fun (path,selected) =>
+          (owner.tree.fieldOccurrence? ``protectEntities.entityScope).any (·.1 == path) &&
+          selected.name == actual.name && selected.reading.source == actual.reading.source &&
+          [FactStatus.established,.negated,.undetermined].all fun operation =>
+            let facts : QualifiedNominalEvidence := {
+              participant := jointHolder
+              unqualified := fun _ _ => .undetermined
+              qualified := fun id head facet =>
+                if head == entitiesComply.domesticPresence then located id facet head
+                else jointClassification operation id head facet }
+            (selected.evaluate (RuleCase.mk .established facts)).toOption.any (·.status == operation)
+
+#guard
+  (protectEntities.queryAt .amended2018).any fun owner =>
+    (protectEntities.entityScope.queryAt .amended2018).any fun field =>
+      (entitiesComply.rule.queryAt .enacted1982).any fun wrong =>
+        (owner.referenceField? (field.withReference wrong)).isNone &&
+        (owner.referenceField? {field with name := ``protectEntities.lawfulness}).isNone
 -- All four observed head statuses can vary independently. The actual
 -- tree-derived qualified query agrees with the original legal scope.
 #guard
@@ -682,4 +708,23 @@ private def detailedPermission (foreign sector economicCooperation partner : Fac
 #guard (protectEntities.protectionOn .established jointHolder located (jointClassification .established)
   (fun id _ _ _ _ => if id == foreignPerson then .established else .undetermined)).all
     (·.2.2 == .undetermined)
+
+-- A selected, genuinely declared reference cannot be fabricated from equal text.
+#guard ([.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018] : List Edition).all fun edition =>
+  (protectEntities.queryAt edition).any fun owner =>
+    (owner.tree.fieldOccurrence? ``protectEntities.entityScope).any fun (_,node) =>
+      node.value.cat.directSourceReferences.contains (``protectEntities.entityScope,``entitiesComply.rule)
+
+#guard
+  (protectEntities.queryAt .amended2018).any fun owner =>
+    (protectEntities.entityScope.queryAt .amended2018).any fun field =>
+      (owner.referenceField? {field with reference := none}).isNone &&
+      (owner.referenceField? field (condition := some `notAnActualCondition)).isNone &&
+      (let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := owner.tree.fold fun label children =>
+        let row : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+        if label.cat.fields.contains ``protectEntities.entityScope then
+          row.annotate (fun cat => {cat with directSourceReferences := []}) else row
+       owner.tree.components.map (·.text) == changed.components.map (·.text) &&
+         ({owner with tree := changed, originCertificate := none}.referenceField? field).isNone)
+
 CNLAW-END-TESTS -/

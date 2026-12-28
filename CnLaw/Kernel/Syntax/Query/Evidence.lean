@@ -1018,7 +1018,10 @@ private def ObservedConditionMember.objectEvidence? (members : List ObservedCond
   return fun object => (bindings.lookup object).getD .undetermined
 
 class ObservedConditionInput (Input : Type) where
-  fromSlots : List ObservedConditionSlot → Option Input
+  /-- Internal traversal mode, never a case observation. At the top level
+  one object-addressed function can observe the complete plan; inside a
+  typed product it denotes one actual native collection slot. -/
+  fromSlots : (productSlot : Bool) → List ObservedConditionSlot → Option Input
 
 /-- Adapt resolved observations to the generated rule input with the actual
 source binding. Positional fields consume the actual source order. An
@@ -1027,32 +1030,37 @@ resolves each remaining occurrence through the same source object map. -/
 def ObservedConditionInput.fromObservations [ObservedConditionInput Input]
     (source : ClauseTree Component) (observations : List (Lean.Name × FactStatus)) : Option Input := do
   let slots ← source.observedConditionSlots? observations
-  ObservedConditionInput.fromSlots slots
+  ObservedConditionInput.fromSlots false slots
 
 instance : ObservedConditionInput FactStatus where
-  fromSlots
+  fromSlots _
     | [.fact member] => some member.status
     | _ => none
 
 instance [ObservedConditionInput Rest] : ObservedConditionInput (FactStatus × Rest) where
-  fromSlots
-    | .fact member :: rest => (member.status, ·) <$> ObservedConditionInput.fromSlots rest
+  fromSlots _
+    | .fact member :: rest => (member.status, ·) <$> ObservedConditionInput.fromSlots true rest
     | _ => none
 
 instance : ObservedConditionInput (Lean.Name → FactStatus) where
-  fromSlots slots := do
+  fromSlots _ slots := do
     let observations := (slots.flatMap ObservedConditionSlot.members).map fun member => (member.key,member.status)
     guard ((observations.map Prod.fst).eraseDups.length == observations.length)
     return fun name => (observations.lookup name).getD .undetermined
 
 instance : ObservedConditionInput (ObjectId → FactStatus) where
-  fromSlots slots := ObservedConditionMember.objectEvidence? (slots.flatMap ObservedConditionSlot.members)
+  fromSlots productSlot slots :=
+    if productSlot then
+      match slots with
+      | [.collection _ members] => ObservedConditionMember.objectEvidence? members
+      | _ => none
+    else ObservedConditionMember.objectEvidence? (slots.flatMap ObservedConditionSlot.members)
 
 instance [ObservedConditionInput Rest] : ObservedConditionInput ((ObjectId → FactStatus) × Rest) where
-  fromSlots
+  fromSlots _
     | .collection _ members :: rest => do
       let first ← ObservedConditionMember.objectEvidence? members
-      let other ← ObservedConditionInput.fromSlots rest
+      let other ← ObservedConditionInput.fromSlots true rest
       return (first,other)
     | _ => none
 

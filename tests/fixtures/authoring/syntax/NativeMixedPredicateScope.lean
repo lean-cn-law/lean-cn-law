@@ -414,3 +414,74 @@ formalized_article fixture retained_from .enactedinitial source 1 where
     (variant.retainedSource.evaluate .amendedlater a).isNone
   | _,_ => false
 end NativeRetainedUnnumberedPredicate
+
+namespace NativeRetainedNormativeAlternatives
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
+edition_family for registered "native-retained-normative-alternatives" titled "Native retained normative alternatives" where
+  enacted ("initial",20260101)
+  amended ("later",20270101)
+
+formalized_article fixture retained_from .enactedinitial where
+  | S selected source 1 "1"
+    model right
+    | NOUN .nsubj through .enactedinitial condition applicants
+      | NOUN "Applicants " => model applicants : ObjectId := ⟨"fixture.applicants"⟩ => { explanation := "Initial actual subject." }
+    | NOUN .nsubj retained_from .amendedlater condition members
+      | NOUN "Members " => model members : ObjectId := ⟨"fixture.members"⟩ => { explanation := "Later actual subject." }
+    | VERB through .enactedinitial
+      | VERB "have " => model ascription : NormativeAscription := .ascribes => { explanation := "The initial right is nominally ascribed." }
+      | NOUN .obj
+        | NOUN "a right " => model nominalRight : NKind := .right => { explanation := "Actual right." }
+        | VERB .adjunction .acl
+          | PART "to " .mark
+          | VERB "inspect " => model inspect : ObjectId := ⟨"fixture.inspect"⟩ => { explanation := "Actual content." }
+          | NOUN "records" .obj => model records : ObjectId := ⟨"fixture.records"⟩ => { explanation := "Actual target." }
+    | VERB retained_from .amendedlater
+      | AUX "may " .aux => model directRight : NKind := .right => { explanation := "Later right expressed by an auxiliary." }
+      | VERB "inspect " => model action := selected.inspect => { explanation := "Same content in a different actual occurrence." }
+      | NOUN "records" .obj => model target := selected.records => { explanation := "Same target." }
+    | PUNCT "."
+
+#guard [Edition.enactedinitial,.amendedlater].all fun edition =>
+  let holder := if edition == .enactedinitial then selected.applicants else selected.members
+  (selected.right.queryAt edition).any fun query =>
+    query.value.effect.governing.subjectBinding?.bind (·.value) == some holder &&
+    query.value.effect.positions.map (·.modality.value) == [.right] &&
+    query.value.effect.positions.all (fun position => position.contents.all (fun frame =>
+      frame.predicate == some selected.inspect && frame.membersAt? .obj == some [selected.records])) &&
+    [FactStatus.established,.negated,.undetermined].all fun status =>
+      (query.validatedNormativeFrame .established (⟨fun condition =>
+        if condition.role == .nsubj && condition.binding.value == holder then status else .undetermined⟩ : SourceConditionEvidence)).toOption.any (fun (actual,_) => actual == status)
+
+-- Same edition, same printed text, wrong role of the actual subject.
+#guard [Edition.enactedinitial,.amendedlater].all fun edition =>
+  (selected.right.queryAt edition).any fun query =>
+    let changed : ClauseTree ReviewTypeBinding := query.tree.fold fun label children =>
+      let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+      if label.cat.dependency == some .nsubj then node.withDependency .obj else node
+    query.tree.components.map (·.text) == changed.components.map (·.text) &&
+    (({query with tree := changed, originCertificate := none}).validatedNormativeFrame .established
+      (⟨fun _ => .established⟩ : SourceConditionEvidence)).toOption.isNone
+
+-- A direct auxiliary and nominal ascription competing in the same
+-- selected edition are not two mutually exclusive historical readings.
+formalized_article conflict retained_from .enactedinitial where
+  | S conflicting source 1 "2"
+    model right
+    | NOUN .nsubj condition holder
+      | NOUN "Applicants " => model holder := selected.applicants => { explanation := "Actual subject." }
+    | VERB
+      | AUX "may " .aux through .enactedinitial => model modality : NKind := .right => { explanation := "Conflicting direct effect." }
+      | VERB "have " => model ascription : NormativeAscription := .ascribes => { explanation := "Actual ascription." }
+      | NOUN .obj
+        | NOUN "a right " => model nominalRight : NKind := .right => { explanation := "Ascribed right." }
+        | VERB .adjunction .acl
+          | PART "to " .mark
+          | VERB "inspect " => model inspect := selected.inspect => { explanation := "Actual content." }
+          | NOUN "records" .obj => model records := selected.records => { explanation := "Actual target." }
+    | PUNCT "."
+
+#guard (conflicting.right.queryAt .enactedinitial).isNone
+#guard (conflicting.right.queryAt .amendedlater).isSome
+
+end NativeRetainedNormativeAlternatives

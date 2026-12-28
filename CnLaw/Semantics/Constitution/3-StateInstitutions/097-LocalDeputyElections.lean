@@ -144,7 +144,7 @@ formalized_article article97
   | S localQuota source "2"  -- AI 层级原文：句子｜地方各级人民代表大会代表名额和代表产生办法由法律规定。
     | NOUN .nsubj  -- AI 层级原文：名词短语｜地方各级人民代表大会代表名额和代表产生办法
       | NOUN .adjunction .nmod
-        , { description := "地方人大共同限定名额与产生办法。", adjunctDistribution := .distributive }
+        , { description := "", adjunctDistribution := .distributive }
         | NOUN "地方各级人民代表大会" =>
             use_term powerOrgans.localCongressTerm as owner =>
               { explanation := "两个事项都限定在地方人大。" }

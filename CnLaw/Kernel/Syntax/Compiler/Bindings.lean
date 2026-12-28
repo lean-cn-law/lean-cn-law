@@ -258,6 +258,26 @@ private def directPhraseExport? (body : TSyntax `term) : Option (TSyntax `ident)
   guard (result.raw.isIdent && node.getId == result.raw.getId)
   return name
 
+/-- One declaration reader for the actual direct alias; a function which
+computes an equal value is not a direct source reference. -/
+def directSourceDeclaration? (env : Environment) (node : Name) : Option Name := do
+  let some (.defnInfo info) := env.find? node | none
+  let .const target _ := info.value.consumeMData | none
+  return target
+
+open Elab Term in
+/-- The same typed declaration selected by the generated reference query is
+registered on the actual citing node. No target tree is loaded here. -/
+elab "direct_source_target% " declaration:ident : term => do
+  -- The same lowering also registers forward phrase/model names before
+  -- their declarations exist. Only a resolved actual constant certifies
+  -- an alias; an unresolved name contributes no reference evidence.
+  let candidate ← withoutModifyingState (observing? (withoutErrToSorry
+    (realizeGlobalConstNoOverloadWithInfo declaration)))
+  let env ← getEnv
+  let target := candidate.bind (directSourceDeclaration? env)
+  return Lean.toExpr target
+
 /-- Word and phrase payloads are registered by the same Lean type
 check. Non-identity models contribute their declared names only; the exact
 reference type, not a name or automatic coercion, establishes a referent. -/
@@ -272,8 +292,9 @@ private def markSourcePayload (node : TSyntax `term) (bound : Ident) :
     MacroM (TSyntax `term) := do
   let payload ← sourcePayloadTerm bound (← `($bound))
   `(let payload := $payload
-    ClauseTree.withSourcePayload (ClauseTree.withModelNames $node [``$bound]) ``$bound
-      payload.identity payload.referent payload.meaning)
+    ClauseTree.withDirectSourceReference
+      (ClauseTree.withSourcePayload (ClauseTree.withModelNames $node [``$bound]) ``$bound
+        payload.identity payload.referent payload.meaning) ``$bound (direct_source_target% $bound))
 
 /-- AI: Collect and lower named words in source order. No traversal per model field. -/
 partial def lowerNamedModelWords (required : NameSet) (projections : Name → Bool × Bool) (mapping : Name) (tree : Syntax)

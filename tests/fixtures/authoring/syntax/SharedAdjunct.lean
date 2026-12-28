@@ -48,6 +48,19 @@ private def deeplyShared := verb [adjunct "outer" .distributive,
   [⟨[0], [1, 1, 0, 0], .distributive⟩, ⟨[0], [1, 1, 0, 2], .distributive⟩,
    ⟨[0], [1, 1, 0, 4], .distributive⟩, ⟨[1, 0], [1, 1, 0, 0], .distributive⟩,
    ⟨[1, 0], [1, 1, 0, 2], .distributive⟩, ⟨[1, 0], [1, 1, 0, 4], .distributive⟩]
+-- A unique predicate projection may retain its marked shared object.
+private def sharedObject := (ClauseTree.writtenToken .NOUN "对象").withDependency .obj
+private def predicateWithObject := verb [coordinated, sharedObject]
+#guard (compile (verb [adjunct "范围" .distributive, comma, predicateWithObject])).sharedAdjunctAttachments ==
+  [⟨[0],[2,0,0],.distributive⟩, ⟨[0],[2,0,2],.distributive⟩, ⟨[0],[2,0,4],.distributive⟩]
+#guard (compile (verb [adjunct "范围" .distributive, comma,
+  verb [coordinated, ClauseTree.writtenToken .NOUN "对象"]])).sharedAdjunctAttachments.isEmpty
+#guard (compile (verb [adjunct "范围" .distributive, comma,
+  verb [coordinated, first, sharedObject]])).sharedAdjunctAttachments.isEmpty
+#guard (compile (verb [adjunct "范围" .collective, comma, predicateWithObject])).sharedAdjunctAttachments ==
+  [⟨[0],[2,0],.collective⟩]
+#guard (compile (verb [adjunct "范围", comma, predicateWithObject])).sharedAdjunctAttachments ==
+  [⟨[0],[2,0],.unresolved⟩]
 -- A root-bound consumer must get precisely the root edges, never
 -- descendants' same-shaped sibling sources.
 #guard [sentence, deeplyShared, verb [sentence, deeplyShared]].all fun original =>

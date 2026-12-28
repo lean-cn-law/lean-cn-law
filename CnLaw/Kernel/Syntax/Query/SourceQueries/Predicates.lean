@@ -44,8 +44,7 @@ private def ClauseTree.argumentBinding? (node : ClauseTree Component)
   return ⟨role, source, .nominal (resolved.members.map (·.rebase origin)),
     resolved.geometry.map (·.rebase origin), adposition⟩
 
-private def predicateArgumentRole (role : UD.DepRel) : Bool :=
-  decide role.IsCore || [.obl, .advmod, .amod, .nmod, .acl, .advcl, .aux].contains role
+private abbrev predicateArgumentRole := predicateProjectionArgumentRole
 
 /-- A genuine group modality is a typed, identified source payload, not
 an object, arbitrary semantic model, or second lexical action. -/
@@ -73,31 +72,23 @@ private def ClauseTree.predicateProjectionLayers (origin : ClauseTree Component)
       let sentence := label.cat.linguistic == some .S
       let eligible := sentence || (label.cat.linguistic == some (.lex .VERB) &&
         (label.cat.payloads.isEmpty || (projectionModality? label ⟨[]⟩).isSome))
-      let nested := current.children.zipIdx.filter (fun (child, _) =>
-        (child.value.cat.linguistic == some (.lex .VERB) ||
-          (sentence && child.value.cat.linguistic == some .S)) && child.value.cat.dependency.isNone &&
-        !child.children.isEmpty &&
-        (match child.value with | .phrase _ .adjunction => false | _ => true))
+      let head := predicateProjectionChild? (fun (child : ClauseTree Component) => child.value)
+        (fun cat => cat.linguistic) (fun cat => cat.dependency)
+        (fun child => !child.children.isEmpty) sentence
+        (fun sibling =>
+          sibling.value.cat.dependency.any predicateArgumentRole ||
+          (sibling.children.isEmpty && sibling.value.cat.payloads.isEmpty && sibling.value.cat.fields.isEmpty &&
+            ([some (.lex .PART), some (.lex .PUNCT)].contains sibling.value.cat.linguistic ||
+              (label.cat.dependency == some .conj &&
+                sibling.value.cat.linguistic == some (.lex .CCONJ) &&
+                sibling.value.cat.dependency == some .cc) ||
+              (sibling.value.cat.linguistic == some (.lex .VERB) &&
+                sibling.value.cat.dependency == some .compound)))) current.children
       let chain := if eligible then
-        match nested with
-        | [(next, index)] =>
-          if current.children.zipIdx.all (fun (sibling, i) =>
-            i == index || (sibling.value.cat.dependency.any predicateArgumentRole) ||
-              (sibling.children.isEmpty && sibling.value.cat.payloads.isEmpty && sibling.value.cat.fields.isEmpty &&
-                ([some (.lex .PART), some (.lex .PUNCT)].contains sibling.value.cat.linguistic ||
-                  -- The connective belongs to this actual conjunct; it is
-                  -- not an independent predicate or a lexical qualification.
-                  (label.cat.dependency == some .conj &&
-                    sibling.value.cat.linguistic == some (.lex .CCONJ) &&
-                    sibling.value.cat.dependency == some .cc) ||
-                  -- An explicitly marked grammatical support verb carries
-                  -- the independently interpreted content projection, not
-                  -- another action. A bound lexical verb is never transparent.
-                  (sibling.value.cat.linguistic == some (.lex .VERB) &&
-                    sibling.value.cat.dependency == some .compound))))
-          then (walk fuel next).map (fun (localPath, layer) => (⟨[index]⟩ * localPath, layer))
-          else []
-        | _ => []
+        match head.bind (fun index => (current.children[index]?).map (index, ·)) with
+        | some (index, next) =>
+          (walk fuel next).map (fun (localPath, layer) => (⟨[index]⟩ * localPath, layer))
+        | none => []
         else []
       (⟨[]⟩, current) :: chain
   -- Visit the unique selected projection chain, not all unrelated

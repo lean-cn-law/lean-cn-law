@@ -34,6 +34,13 @@ formalized_article fixture retained_from .enactedinitial where
           | NOUN "A" => model targetA : ObjectId := multiple.holderA => { explanation := "Same object identity, different actual role." }
           | CCONJ " or "
           | NOUN "C" .conj => model targetC : ObjectId := ⟨"fixture.mixed.C"⟩ => { explanation := "Another target kind." }
+      | ADP .adjunction .obl
+        | ADP " in ", { explanation := "An independently observed oblique." }
+        | NOUN .obl
+          | NOUN .any as contexts condition
+            | NOUN "D" => model contextD : ObjectId := ⟨"fixture.mixed.D"⟩ => { explanation := "First context." }
+            | CCONJ " or "
+            | NOUN "E" .conj => model contextE : ObjectId := ⟨"fixture.mixed.E"⟩ => { explanation := "Second context." }
     | PUNCT "."
 
 private def states := [FactStatus.established,.negated,.undetermined]
@@ -98,6 +105,33 @@ private def inputKey (tree : ClauseTree ReviewTypeBinding) (field : Lean.Name) :
         Option ((ObjectId → FactStatus) × (ObjectId → FactStatus)))
     return holder multiple.holderA == .established && target multiple.holderA == .undetermined &&
       holder multiple.targetC == .undetermined && target multiple.holderB == .undetermined : Option Bool) == some true
+
+-- One whole-plan object provider may legally observe distinct objects
+-- across several native groups. A product with two map slots, however,
+-- cannot accept that same third group's evidence as its second map. Three
+-- typed map slots preserve the independently selected sources, including
+-- the same A object in two different groups.
+#guard
+  let source := multiple.syntax
+  (do
+    let hA ← inputKey source ``multiple.holderA
+    let hB ← inputKey source ``multiple.holderB
+    let tA ← inputKey source ``multiple.targetA
+    let tC ← inputKey source ``multiple.targetC
+    let cD ← inputKey source ``multiple.contextD
+    let cE ← inputKey source ``multiple.contextE
+    let first := [(hA,.established),(hB,.negated)]
+    let second := [(tA,.undetermined),(tC,.established)]
+    let third := [(cD,.negated),(cE,.established)]
+    let all := first ++ second ++ third
+    let flat ← (ObservedConditionInput.fromObservations source (second ++ third) : Option (ObjectId → FactStatus))
+    let (holder,target,context) ← (ObservedConditionInput.fromObservations source all :
+      Option ((ObjectId → FactStatus) × ((ObjectId → FactStatus) × (ObjectId → FactStatus))))
+    return flat multiple.targetA == .undetermined && flat multiple.targetC == .established &&
+      flat multiple.contextD == .negated && flat multiple.contextE == .established &&
+      holder multiple.holderA == .established && target multiple.holderA == .undetermined &&
+      context multiple.contextD == .negated && context multiple.contextE == .established &&
+      (ObservedConditionInput.fromObservations source all : Option ((ObjectId → FactStatus) × (ObjectId → FactStatus))).isNone : Option Bool) == some true
 
 -- Removing the actual collection scope cannot be disguised by identical
 -- text, condition keys or values and must reject the mixed typed input.

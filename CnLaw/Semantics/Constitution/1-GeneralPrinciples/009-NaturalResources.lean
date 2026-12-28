@@ -227,7 +227,7 @@ formalized_article article9
               { explanation := "对珍贵动植物的保护职责，不从中推断被指定的执法机关。" }
         | NOUN .obj  -- AI 层级原文：名词短语｜珍贵的动物和植物
           | ADJ .adjunction .amod  -- AI 层级原文：形容词短语·修饰｜珍贵的
-            , { description := "珍贵分别限定动物和植物。", adjunctDistribution := .distributive }
+            , { description := "", adjunctDistribution := .distributive }
             | ADJ "珍贵" =>
                 model precious : ObjectId := ⟨"cn.constitution.art9.preciousSpeciesQualifier"⟩ =>
                   { explanation := "共同限定动物和植物；类别证据不代替珍贵性证据。" }

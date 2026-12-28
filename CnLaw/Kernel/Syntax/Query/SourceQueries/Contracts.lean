@@ -21,6 +21,47 @@ def SourceQuery.referencesExactly (query target : SourceQuery Component Value) :
       query.tree.matchesReading query.reading && target.tree.matchesReading target.reading
   | _, _ => false
 
+/-- Resolve the typed reference of one actual nested field of the selected
+source. The source tree declares the direct name edge independently of the
+query record. A same-text field or target reading cannot substitute another
+name, occurrence or edition. The target is selected by the existing typed
+node query, not by an owner-model field cast.
+
+A direct same-law edge is the current supported boundary. Chained or pinned
+cross-law routes require their own actual checked intermediate selections;
+never silently substitute the default target. -/
+def SourceQuery.referenceField? (owner : SourceQuery Component Owner)
+    (citing : SourceQuery Component Value) (condition : Option Lean.Name := none) :
+    Option (GornAddress × SourceQuery Component Value) := do
+  let true := (owner.hasSelectedProvision && citing.hasSelectedProvision &&
+    owner.tree.matchesReading owner.reading && citing.tree.matchesReading citing.reading &&
+    owner.reading.source == citing.reading.source) | none
+  let some (ownerPath, actual) := owner.tree.fieldOccurrence? citing.name | none
+  let some (citingPath, selected) := citing.tree.fieldOccurrence? citing.name | none
+  let true := (ownerPath == citingPath && actual.components.map (·.text) == selected.components.map (·.text) &&
+    actual.value.cat.linguistic == selected.value.cat.linguistic &&
+    actual.value.cat.dependency == selected.value.cat.dependency &&
+    actual.value.cat.conditionInput == selected.value.cat.conditionInput &&
+    actual.value.cat.fields == selected.value.cat.fields) | none
+  let [(_, declared)] := actual.value.cat.directSourceReferences.filter (·.1 == citing.name) | none
+  let [(_, confirmed)] := selected.value.cat.directSourceReferences.filter (·.1 == citing.name) | none
+  let true := (declared == confirmed) | none
+  let conditionMatches := match condition with
+    | none => true
+    | some key => (owner.tree.conditionReferenceAt? key).any fun (path,(field,target)) =>
+        path == ownerPath && field == citing.name && target == declared
+  let true := conditionMatches | none
+  let some reference := citing.reference | none
+  let [(name,reading)] := reference.path | none
+  let true := (name == declared && reference.name == declared && reading.source == reference.reading.source) | none
+  let target := citing.resolved
+  let true := (citing.referencesExactly target && target.hasSelectedProvision && target.tree.matchesReading target.reading) | none
+  let field : LegalModel.ClauseField Value Value := ⟨target.name,id⟩
+  let some selectedUse := field.resolve? owner.reading.source .sameEdition [target.model] | none
+  let true := selectedUse.target == target.reading.source | none
+  let some _ := target.tree.fieldOccurrence? target.name | none
+  return (ownerPath,target)
+
 /-- A caller selects a factual case contract, not a source wiring
 procedure. The ordinary and shared-member evaluations use the same
 source rule and its actual node identity. -/
