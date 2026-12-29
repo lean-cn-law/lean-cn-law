@@ -330,12 +330,18 @@ import CnLaw.Semantics.Constitution.History
 import CnLaw.Kernel.Syntax.Tree.Predication
 import CnLaw.Kernel.Syntax.Tree.Locations
 import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
-import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«042-LaborAndEmployment»
 import CnLawNational.N.Constitution.S001.Part001
 import CnLaw.Kernel.Syntax.Tree.SharedAdjunct
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
+import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«016-StateEnterprise»
 
+namespace VerifiedRight42
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
+open Tests.InstitutionEvidence Tests LaborAndEmployment
+private def registry42 := (History.registryFor [GeneralPrinciple.article1,EthnicRelations.article4,PrivateProperty.article13,StateEnterprise.article16,LaborAndEmployment.article42]).toOption
 namespace SelectedScope42
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
 open LaborAndEmployment
@@ -377,114 +383,158 @@ private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalC
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "3")).length == 24
 
+private def worker42 : ObjectId := ⟨"worker"⟩
+private def firm42 : ObjectId := ⟨"employer"⟩
+private def event42 : ObjectId := ⟨"event"⟩
+private def fact42 (b : Bool) : FactStatus := if b then .established else .undetermined
+private def evidenceStates : List FactStatus := [.established, .negated, .undetermined]
+private def statuses : List FactStatus := [.established, .negated, .undetermined]
 
-private def firstRule := laborRights.model.expected.rightAndDuty
-#guard firstRule.effect.positions.map (·.modality.value) == [.right, .duty]
-#guard firstRule.effect.positions.all fun position =>
-  position.contents.map (·.predicate) == [some laborRights.labor]
-#guard (firstRule.effect.positions.map (·.contents)).eraseDups.length == 1
-#guard firstRule.activeStatus (.established, .established) == .established
-#guard firstRule.activeStatus (.established, .undetermined) == .undetermined
+private def laborPositions {db : Registry Edition} {k : ProvisionId} (s : Selected db k) :
+    Option (List (Position s)) := do
+  let root ← loc s `laborRights
+  let positions ← root.ascriptions
+  let [r,d] := positions | none
+  let [content] := r.modifiers | none
+  let [labor,_] ← content.children | none
+  guard (r.holder.id == d.holder.id && d.modifiers.map (·.id) == [content.id] &&
+    content.node.row.grammar.dependency == some .acl &&
+    labor.id == (← loc s `laborRights.labor).id && idAt labor == some ⟨"cn.constitution.art42.labor"⟩)
+  return positions
 
--- A citizenship lookup is the common condition for both effects.
-#guard [FactStatus.established, .negated, .undetermined].all fun scope =>
-  [FactStatus.established, .negated, .undetermined].all fun citizen =>
-    let facts := fun key => if key == laborRights.workerCitizen then citizen else citizen.not
-    (laborRights.syntax.queryRule laborRights.model
-      (clause_field laborRights.model.Shape.rightAndDuty) scope facts).toOption.any fun answer =>
-        answer.status == scope.and citizen &&
-        answer.observations == [(`workerCitizen, citizen)] &&
-        answer.candidate.expected.positions.map (·.modality.value) == [.right,.duty] &&
-        answer.candidate.expected.positions.all (fun p => p.contents.map (·.predicate) == [some laborRights.labor])
+private def laborResults (e : Edition) (who : ObjectId) (scope citizen : FactStatus) :
+    Option (FactStatus × List (NKind × List FactStatus)) := do
+  let db ← registry42
+  let s ← (db.atEdition (article42.key `laborRights) e).toOption
+  let root ← (query s `laborRights).toOption
+  let positions ← laborPositions s
+  let holder := (← positions.head?).holder
+  let country ← idAt (← holder.role .nmod)
+  let role ← idAt holder
+  let observed : FactKey ObjectId := ⟨s.record.site,holder.id,event42,
+    .membership worker42 ⟨"cn-prc"⟩ ⟨"cn.constitution.citizen"⟩⟩
+  let wanted : FactKey ObjectId := ⟨s.record.site,holder.id,event42,.membership who country role⟩
+  let plan ← (interpret root).toOption
+  let due ← ScopeEvidence.observe plan scope [(`laborRights.workerCitizen,wanted.read [(observed,citizen)])]
+  let demand := fun (pos : Position s) (person : ObjectId) =>
+    (⟨s.record.site,pos.nominal.id,event42,
+      .performance person ⟨"cn.constitution.art42.labor"⟩ (.object person)⟩ : FactKey ObjectId)
+  let [right] := positions.filter (·.kind == .right) | none
+  return (due,positions.map fun pos =>
+    (pos.kind,[(demand pos who).read [(demand right worker42,.established)]]))
 
-private def base := employmentMeasures.unconditionalMeasures
-private def qualified := employmentMeasures.model.expected.qualifiedImprovement
-private def baseFrames42 := employmentMeasures.syntax.predicateFramesFor? ``employmentMeasures.unconditionalMeasures
-private def improvedFrames42 : Option (List SourcePredicateFrame) := do
-  let some (path, _) := employmentMeasures.syntax.fieldOccurrence? ``employmentMeasures.qualifiedImprovement | none
-  employmentMeasures.syntax.predicateExtentFrames? path false
-private def actualTargets42 (frames : Option (List SourcePredicateFrame)) : List ObjectId :=
-  (frames.getD []).flatMap (fun frame => (frame.membersAt? .obj).getD [])
-private def baseTargets42 := actualTargets42 baseFrames42
-private def improvementTargets42 := actualTargets42 improvedFrames42
+private def laborScope (scope citizen : FactStatus) :=
+  (laborResults .amended2018 worker42 scope citizen).map (·.1)
+#guard History.supportedEditions.all fun e => (laborResults e worker42 .established .established).any
+  (fun (_,rows) => rows.map (·.1) == [.right,.duty])
+#guard History.supportedEditions.all fun e => (do
+  let db ← registry42
+  let s ← (db.atEdition (article42.key `laborRights) e).toOption
+  let term ← (s.term `laborRights.laborTerm).toOption
+  return (← laborPositions s).all fun r => r.modifiers.any fun c =>
+    c.node.start ≤ term.origin.id && term.origin.id ≤ c.id : Option Bool) == some true
+#guard History.supportedEditions.all fun e => (do
+  let db ← registry42
+  let s ← (db.atEdition (article42.key `laborRights) e).toOption
+  return ((← laborPositions s).flatMap (fun p => p.modifiers.map (·.id))).eraseDups.length == 1
+  : Option Bool) == some true
+#guard laborScope .established .established == some .established
+#guard laborScope .established .undetermined == some .undetermined
+#guard statuses.all fun scope => statuses.all fun citizen =>
+  laborResults .amended2018 worker42 scope citizen ==
+    some (scope.and citizen,[(.right,[.established]),(.duty,[.undetermined])])
 
+private structure Measures where
+  state : ObjectId
+  actions : List (ObjectId × ObjectId × ObjectId)
+  raise : ObjectId
+  targets : List ObjectId
+  develop : ObjectId
+  production : ObjectId
+  basis : ObjectId
+  condition : CompiledCondition Facts
+
+private def measures (e : Edition) : Option Measures := do
+  let db ← registry42
+  let s ← (db.atEdition (article42.key `employmentMeasures) e).toOption
+  let raised ← (← loc s `employmentMeasures.raise).predication.toOption
+  let branches ← [`employmentMeasures.create,`employmentMeasures.strengthen,`employmentMeasures.improve].mapM fun n => do
+    let p ← (← loc s n).predication.toOption
+    let [scope] := p.distributed | none
+    let (_,channel) ← scope.adposition .obl
+    let [det,method] ← channel.children | none
+    guard (p.modality == some .duty && p.subject.id == raised.subject.id &&
+      (← det.binding).meaning == some (.quantifier .universal))
+    return (← idAt p.predicate,← idAt p.object,← idAt method)
+  let qualified ← (query s `employmentMeasures.qualifiedImprovement).toOption
+  let adverb ← qualified.cursor.role .advmod
+  let noun ← adverb.role .obl
+  let [verb,object,_] ← (← noun.role .acl).children | none
+  let plan ← (interpret qualified).toOption
+  guard (plan.inputs == [`employmentMeasures.productionBasis] && raised.modality == some .duty &&
+    object.node.row.grammar.dependency == some .obj)
+  return ⟨← idAt raised.subject,branches,← idAt raised.predicate,← (pieces raised.object).mapM idAt,
+    ← idAt verb,← idAt object,← idAt noun,plan⟩
+
+private def baseTargets42 := ((measures .amended2018).map fun m => m.actions.map (·.2.1)).getD []
+private def improvementTargets42 := ((measures .amended2018).map (·.targets)).getD []
+private def activation (args : FactStatus × (ObjectId → FactStatus)) :=
+  ((measures .amended2018).map fun m => args.1.and (args.2 m.state)).getD FactStatus.undetermined
+private def raisedDue (args : FactStatus × (ObjectId → FactStatus) × (ObjectId → FactStatus)) :=
+  ((measures .amended2018).map fun m =>
+    FactStatus.all [args.1,args.2.1 m.state,m.condition.evaluate (fun _ => args.2.2 m.basis)]).getD .undetermined
 private def state (id : ObjectId) : FactStatus :=
-  if id == GeneralPrinciple.stateNature.subject then .established else .negated
+  if id == (⟨"cn-prc"⟩ : ObjectId) then .established else .negated
 -- Identifying a particular implementing institution is not evidence
 -- that this norm names that institution as its subject.
-#guard base.activeStatus (.established, fun who =>
+#guard activation (.established, fun who =>
   if who == (⟨"fixture.implementingBody"⟩ : ObjectId) then .established else .undetermined) == .undetermined
-#guard base.activeStatus (.established, fun who =>
-  .ofBool (who == GeneralPrinciple.stateNature.subject)) == .established
+#guard activation (.established, fun who =>
+  .ofBool (who == (⟨"cn-prc"⟩ : ObjectId))) == .established
 #guard baseTargets42.length == 3
 #guard improvementTargets42.length == 2
 #guard improvementTargets42.all (fun o => !(baseTargets42.contains o))
-#guard base.activeStatus (.established, state) == .established
-#guard qualified.activeStatus (.established, state, fun _ => .negated) == .negated
-#guard qualified.activeStatus (.established, state, fun _ => .undetermined) == .undetermined
-#guard qualified.activeStatus (.established, state, fun id =>
-  if id == employmentMeasures.productionBasis then .established else .negated) == .established
+#guard activation (.established, state) == .established
+#guard raisedDue (.established, state, fun _ => .negated) == .negated
+#guard raisedDue (.established, state, fun _ => .undetermined) == .undetermined
+#guard raisedDue (.established, state, fun id =>
+  if id == (⟨"cn.constitution.art42.productionBasis"⟩ : ObjectId) then .established else .negated) == .established
 
 private def methodStatus (target : ObjectId) (observe : ObjectId → ObjectId → FactStatus) : FactStatus :=
-  ((do
-    let frames ← baseFrames42
-    let [frame] := frames.filter (fun frame => (frame.membersAt? .obj).any (·.contains target)) | none
-    let [method] ← frame.membersAt? .obl | none
-    return observe target method) : Option FactStatus).getD .undetermined
 
+  match ((measures .amended2018).map fun m => m.actions.filter (·.2.1 == target)) with
+  | some [(_,_,channel)] => observe target channel
+  | _ => .undetermined
 private def measuresAt42 (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
     (observe : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :
     List (ObjectId × FactStatus × FactStatus) :=
-  ((do
-    let frames ← baseFrames42
-    frames.flatMapM fun frame => do
-      let who ← frame.subjectBinding?.bind (·.value)
-      let action ← frame.predicate
-      let [channel] ← frame.membersAt? .obl | none
-      let objects ← frame.membersAt? .obj
-      return objects.map fun target =>
-        (target, base.activeStatus (scope, actor), observe event who action target channel)) :
-        Option (List (ObjectId × FactStatus × FactStatus))).getD []
 
+  ((measures .amended2018).map fun m => m.actions.map fun (action,obj,method) =>
+    (obj,scope.and (actor m.state),observe event m.state action obj method)).getD []
 private def improvementAt42 (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
     (foundation : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
     (performance : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :
     List (ObjectId × FactStatus × FactStatus) :=
-  ((do
-    let [frame] ← improvedFrames42 | none
-    let who ← frame.subjectBinding?.bind (·.value)
-    let action ← frame.predicate
-    let targets ← frame.membersAt? .obj
-    let argument ← frame.argumentAt? .advmod
-    let [member] := argument.nominalStructure | none
-    let head ← member.headBinding
-    let basis ← head.value
-    let [edge] := member.attachments.filter (·.role == .acl) | none
-    let group ← employmentMeasures.syntax.nominalPredicateGroup? head edge.role edge.attachment
-    let [premise] := group.predicates | none
-    let develop ← premise.predicate
-    let [production] ← premise.membersAt? .obj | none
-    let due := qualified.activeStatus (scope, actor,
-      fun key => foundation event develop production key)
-    guard (basis == employmentMeasures.productionBasis)
-    return targets.map fun target => (target,due,performance event who action target)) :
-        Option (List (ObjectId × FactStatus × FactStatus))).getD []
-private def evidenceStates : List FactStatus := [.established, .negated, .undetermined]
+
+  ((measures .amended2018).map fun m =>
+    let due := raisedDue (scope,actor,foundation event m.develop m.production)
+    m.targets.map fun obj => (obj,due,performance event m.state m.raise obj)).getD []
 #guard baseTargets42.all (fun target => evidenceStates.all (fun status =>
   methodStatus target (fun object channel =>
-    if object == target && channel == employmentMeasures.channels then status else .negated) == status))
-#guard (employmentMeasures.syntax.fieldOccurrence? ``employmentMeasures.qualifiedImprovement).any fun (_, part) =>
-  (part.compileTuple `productionBasis []).toOption.any fun plan =>
-    evidenceStates.all fun actor => evidenceStates.all fun basis =>
-      qualified.activeStatus (.established, (fun who =>
-        if who == employmentMeasures.stateActor then actor else .negated), fun key =>
-          if key == employmentMeasures.productionBasis then basis else .negated) ==
-        actor.and (plan.evaluate basis)
-#guard (employmentMeasures.syntax.fieldOccurrence? ``employmentMeasures.unconditionalMeasures).any fun (_, part) =>
-  (part.compileTuple `productionBasis []).toOption.isNone
+    if object == target && channel == (⟨"cn.constitution.art42.channels"⟩ : ObjectId) then status else .negated) == status))
 
+#guard evidenceStates.all fun actor => evidenceStates.all fun basis =>
+  raisedDue (.established,(fun who => if who == (⟨"cn-prc"⟩ : ObjectId) then actor else .negated),
+    fun key => if key == (⟨"cn.constitution.art42.productionBasis"⟩ : ObjectId) then basis else .negated) == actor.and basis
+#guard History.supportedEditions.all fun e => (do
+  let db ← registry42
+  let s ← (db.atEdition (article42.key `employmentMeasures) e).toOption
+  let base ← loc s `employmentMeasures.unconditionalMeasures
+  let basis ← loc s `employmentMeasures.productionBasis
+  return base.id < basis.node.start && !(← base.children).any (fun c =>
+    c.node.row.input == some `employmentMeasures.productionBasis) : Option Bool) == some true
 #guard baseTargets42.all (fun target => methodStatus target
-  (fun _ channel => if channel == employmentMeasures.channels then .negated else .established) == .negated)
+  (fun _ channel => if channel == (⟨"cn.constitution.art42.channels"⟩ : ObjectId) then .negated else .established) == .negated)
 #guard improvementTargets42.all fun target =>
   methodStatus target (fun _ _ => .established) == .undetermined
 open CnLaw.Syntax.Static
@@ -508,90 +558,142 @@ private def employmentDistribution42 (e : Edition) : Bool := (show Option Bool f
   ).getD false
 
 #guard History.supportedEditions.all employmentDistribution42
-#guard baseFrames42.any (fun frames => frames.all (fun frame =>
-  frame.membersAt? .obl == some [employmentMeasures.channels] &&
-    (frame.scopedModalities.map (·.value)).eraseDups == [.duty] &&
-    (frame.argumentAt? .obl).any (fun arg => arg.nominalFrames.any fun nominal =>
-      nominal.head == employmentMeasures.channels &&
-      nominal.quantifierAt? nominal.headBinding.source == some .universal)))
 
-#guard capableLabor.capacityDuty.activeStatus (.established, .established, fun _ => .negated) == .negated
-#guard capableLabor.capacityDuty.activeStatus (.established, .established, fun _ => .undetermined) == .undetermined
-#guard capableLabor.capacityDuty.activeStatus (.established, .established, fun _ => .established)
-  == .established
+#guard History.supportedEditions.all fun e => (measures e).any fun r =>
+  r.actions.length == 3 && r.actions.all (fun (_,_,m) => m == (⟨"cn.constitution.art42.channels"⟩ : ObjectId))
 
-private def statuses : List FactStatus := [.established, .negated, .undetermined]
+private def capacityFor (person : ObjectId) (scope : FactStatus)
+    (member : ObjectId → ObjectId → FactStatus)
+    (observed : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) : FactStatus :=
+  (show Option FactStatus from do
+    let db ← registry42
+    let s ← (db.atEdition (article42.key `capableLabor) .amended2018).toOption
+    let root ← loc s `capableLabor
+    let obj ← root.role .obj
+    let [citizens,_] ← (← obj.role .nmod).children | none
+    let [det,clause,holder] ← citizens.children | none
+    let [verb,ability,_] ← clause.children | none
+    let labor ← idAt (← ability.role .nmod)
+    guard (labor == (← idAt (← root.role .nsubj)) &&
+      (← det.binding).meaning == some (.quantifier .universal) &&
+      (← loc s `capableLabor.capacityModality).modality == some .duty &&
+      clause.node.row.grammar.dependency == some .acl && ability.node.row.grammar.dependency == some .obj)
+    return FactStatus.all [scope,member person (← idAt holder),
+      observed person (← idAt verb) labor (← idAt ability)]).getD .undetermined
+private def capable (f : FactStatus) :=
+  capacityFor worker42 .established (fun _ _ => .established) (fun _ _ _ _ => f)
+#guard capable .negated == .negated
+#guard capable .undetermined == .undetermined
+#guard capable .established == .established
+
+private structure Job where
+  site : Site
+  occurrence : Nat
+  nature : ObjectId
+  enterprise : ObjectId
+  collective : ObjectId
+  worker : ObjectId
+  action : ObjectId
+  labor : ObjectId
+  attitude : ObjectId
+  state : ObjectId
+  master : ObjectId
+
+private def jobAt (e : Edition) : Option Job := do
+  let db ← registry42
+  let s ← (db.atEdition (article42.key `conductAtWork) e).toOption
+  let p ← (← loc s `conductAtWork.treat).predication.toOption
+  let [classes,_] ← (← p.subject.role .nmod).children | none
+  let [enterprise,collective] := pieces classes | none
+  let [nature,category] ← enterprise.children | none
+  let [_,organization] ← collective.children | none
+  let old := e == .enacted1982 || e == .amended1988
+  let selected := if old then `conductAtWork.earlier else `conductAtWork.later
+  let rejected := if old then `conductAtWork.later else `conductAtWork.earlier
+  let [.exported name] := enterprise.node.row.grammar.references | none
+  let citation ← (enterprise.resolve name).toOption
+  guard (citation.target.edition == e && citation.term ==
+    (if old then `operateAutonomously.stateRunTerm else `operateAutonomously.stateOwnedTerm) &&
+    enterprise.id == (← loc s selected).id && (loc s rejected).isNone &&
+    nature.node.row.grammar.dependency == some .amod && classes.node.row.group == some .any)
+  let [each,_,prep,_,_] ← (← p.predicate.parent?).children | none
+  let (_,attitude) ← prep.adposition .obl
+  let [country,master,_] ← (← attitude.role .nmod).children | none
+  let [self,_] ← (← p.object.role .nmod).children | none
+  guard (p.modality == some .duty && (← each.binding).meaning == some (.quantifier .universal) &&
+    (← self.binding).meaning == some (.referentConstraint (.sameFromDependency .nsubj)))
+  return ⟨s.record.site,p.subject.id,← idAt nature,← idAt category,← idAt organization,← idAt p.subject,← idAt p.predicate,
+    ← idAt p.object,← idAt attitude,← idAt country,← idAt master⟩
 
 private def employerAt (edition : Edition) (run owned collective : FactStatus) : Bool :=
   let expected := if edition == .enacted1982 || edition == .amended1988 then run else owned
-  (conductAtWork.modelAt edition).any fun m =>
-    m.expected.1.activeStatus (.established, .established,
-      fun enterprise nature =>
-        if enterprise != operateAutonomously.runEnterprise then .negated
-        else if nature == operateAutonomously.stateRun then run
-        else if nature == operateAutonomously.stateOwned then owned
-        else .negated,
-      fun id => if id == conductAtWork.collectiveOrganization then collective else .negated)
-      == expected.or collective
 
+  (jobAt edition).any fun job =>
+    let category := if job.enterprise != (⟨"cn.constitution.art16.enterpriseCategory"⟩ : ObjectId) then .negated
+      else if job.nature == (⟨"cn.constitution.art16.stateRunEnterprise"⟩ : ObjectId) then run
+      else if job.nature == (⟨"cn.constitution.art16.stateOwnedEnterprise"⟩ : ObjectId) then owned else .negated
+    category.or (if job.collective == (⟨"cn.constitution.art42.collectiveOrganization"⟩ : ObjectId) then collective else .negated) ==
+      expected.or collective
 #guard ([.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018] : List Edition).all
   (fun e => statuses.all fun run => statuses.all fun owned =>
     statuses.all fun collective => employerAt e run owned collective)
 
-#guard promoteVolunteering.encouragementRule.effect.1 == .other
-#guard firstRule.effect.positions.all (fun p => p.contents.all (fun content =>
-  content.predicate != some promoteVolunteering.encouragementRule.effect.2))
-#guard promoteAndReward.competitionFrame.subjectBinding?.bind (·.value) == some promoteAndReward.stateActor
-#guard promoteAndReward.competitionFrame.modality? == some .other &&
-  (promoteAndReward.competitionFrame.argumentAt? .obj).any fun arg =>
-    arg.nominalFrames.any (fun frame => frame.head == promoteAndReward.competition &&
-      frame.directQualifications.map (·.modifier.value) ==
-        [promoteAndReward.socialism,promoteAndReward.competitionLabor])
--- The previous competition-policy applicability assertion is retained
--- through the actual shared subject and local structural predicate,
--- independently of the second branch's recipient-qualification rule.
-#guard article42.retainedEditions.all fun edition =>
-  (article42.nativeSourcesAt edition).any fun source =>
-    (source.nativeFrameFor? ``promoteAndReward.competitionFrame).any fun proposal =>
-      [FactStatus.established,.negated,.undetermined].all fun status =>
-        (source.predicateObservations {
-          party := .observed (fun frame =>
-            if frame.subjectBinding?.bind (·.value) == some promoteAndReward.stateActor then status else .undetermined)
-          scope := .established
-          context := fun _ _ _ => .established
-          performed := fun _ _ => .established
-          qualification := fun _ _ _ => .established }).toOption.any fun reports =>
-            (reports.filter (fun report => report.frame.headSource == proposal.headSource)).any fun report =>
-              report.applicability == status &&
-              report.targets.map (·.target.head) == [promoteAndReward.competition]
+private def volunteer (e : Edition) (scope activity : FactStatus) : Option FactStatus := do
+  let db ← registry42
+  let s ← (db.atEdition (article42.key `promoteVolunteering) e).toOption
+  let root ← (query s `promoteVolunteering).toOption
+  guard ((← loc s `promoteVolunteering.encouragement).modality == some .other &&
+    idAt (← loc s `promoteVolunteering.participate) != some (⟨"cn.constitution.art42.labor"⟩ : ObjectId) &&
+    idAt (← loc s `promoteVolunteering.volunteerLabor) == some (⟨"cn.constitution.art42.labor"⟩ : ObjectId))
+  let plan ← (interpret root).toOption
+  ScopeEvidence.observe plan scope [(`promoteVolunteering.stateActor,state (← idAt (← root.cursor.role .nsubj))),
+    (`promoteVolunteering.voluntaryCharacter,activity)]
+
+#guard History.supportedEditions.all fun e => (volunteer e .established .established).isSome
+#guard History.supportedEditions.all fun e =>
+  (laborResults e worker42 .established .established).isSome &&
+  volunteer e .established .negated == some .negated
+
+private def competitionAt (e : Edition) (actor : ObjectId → FactStatus) : Option (FactStatus × ObjectId) := do
+  let db ← registry42
+  let s ← (db.atEdition (article42.key `promoteAndReward) e).toOption
+  let p ← (← loc s `promoteAndReward.encourage).predication.toOption
+  let [ideology,labor,contest] ← p.object.children | none
+  guard (p.modality == some .other && (← [ideology,labor].mapM idAt) ==
+    [(⟨"cn.constitution.socialism"⟩ : ObjectId),(⟨"cn.constitution.art42.labor"⟩ : ObjectId)] &&
+    [ideology,labor].all (·.node.row.grammar.dependency == some .nmod))
+  return (actor (← idAt p.subject),← idAt contest)
+#guard (competitionAt .amended2018 state).any (·.1 == .established)
+#guard (competitionAt .amended2018 state).any (·.2 == (⟨"cn.constitution.art42.competition"⟩ : ObjectId))
+#guard History.supportedEditions.all fun e => evidenceStates.all fun status =>
+  competitionAt e (fun id => if id == (⟨"cn-prc"⟩ : ObjectId) then status else .undetermined) ==
+    some (status,(⟨"cn.constitution.art42.competition"⟩ : ObjectId))
 #guard evidenceStates.all fun scope => evidenceStates.all fun activity =>
-  promoteVolunteering.encouragementRule.activeStatus (scope, state, activity) == scope.and activity
+  volunteer .amended2018 scope activity == some (scope.and activity)
 
 #guard (ScopeEvidence.conditions article42 `promoteAndReward `promoteAndReward.rewardClause).any
   fun plan => FactStatus.negated.and (plan.evaluate (fun _ => .established)) == .negated
-#guard qualified.activeStatus (.established, (fun _ => .negated), fun _ => .established) == .negated
+#guard raisedDue (.established, (fun _ => .negated), fun _ => .established) == .negated
 private def nativeTraining42 (scope : FactStatus) (actor : ObjectId → FactStatus)
     (classify : ObjectId → FactStatus) (observe : ObjectId → ObjectId → FactStatus) : FactStatus :=
-  ((do
-    let frame := preEmploymentTraining.trainingFrame
-    guard (frame.modality? == some .duty)
-    let subject ← frame.subjectBinding?.bind (·.value)
-    let object ← frame.argumentAt? .obj
-    let [target] := object.nominalFrames | none
-    let recipient ← frame.argumentAt? .obl
-    let [person] := recipient.nominalFrames | none
-    let [phase] := person.directQualifications.filter (·.role == .nmod) | none
-    let [necessity] := target.directQualifications.filter (·.role == .amod) | none
-    return scope.and ((actor subject).and ((classify person.head).and
-      ((observe target.head phase.modifier.value).and (observe target.head necessity.modifier.value))))) :
-        Option FactStatus).getD .undetermined
 
+  (show Option FactStatus from do
+    let db ← registry42
+    let s ← (db.atEdition (article42.key `preEmploymentTraining) .amended2018).toOption
+    let p ← (← loc s `preEmploymentTraining.trainingDuty).predication.toOption
+    guard (p.modality == some .duty)
+    let (_,person) ← (← (← p.predicate.parent?).role .obl).adposition .obl
+    let phase ← idAt (← person.role .nmod)
+    let need ← idAt (← p.object.role .amod)
+    let training ← idAt p.object
+    return FactStatus.all [scope,actor (← idAt p.subject),classify (← idAt person),
+      observe training phase,observe training need]).getD .undetermined
 #guard nativeTraining42 .established state (fun _ => .undetermined) (fun _ _ => .established) == .undetermined
 #guard nativeTraining42 .established state (fun _ => .established) (fun _ _ => .established) == .established
 #guard nativeTraining42 .established state (fun _ => .established) (fun _ k =>
-  if k == preEmploymentTraining.beforeEmployment then .negated else .established) == .negated
+  if k == (⟨"cn.constitution.art42.beforeEmployment"⟩ : ObjectId) then .negated else .established) == .negated
 #guard nativeTraining42 .established state (fun _ => .established) (fun _ k =>
-  if k == preEmploymentTraining.necessary then .undetermined else .established) == .undetermined
+  if k == (⟨"cn.constitution.art42.necessary"⟩ : ObjectId) then .undetermined else .established) == .undetermined
 
 private def national1 := CnLawNational.N.Constitution.S001.i_98.rules
 private def national2 := CnLawNational.N.Constitution.S001.i_99.rules
@@ -627,7 +729,7 @@ private def current := (sentences.filter (·.source.provision.edition == "2018-0
         increase.parent == foundation.parent)
   else true)).isSome
 
-#print axioms conductAtWork.modelAt
+#print axioms jobAt
 
 #guard ([.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018] : List Edition).all
   (fun e => (editionFamily.reference? e).any fun ref =>
@@ -635,17 +737,47 @@ private def current := (sentences.filter (·.source.provision.edition == "2018-0
       row.source.quotation.endsWith "态度对待自己的劳动。")
     let expected := if e == .enacted1982 || e == .amended1988 then "国营企业" else "国有企业"
     workforce.length == 1 && workforce.all (fun row => row.source.quotation.startsWith expected))
-#guard laborRights.termEntries.get.any (fun r => r.spelling == "劳动" && r.declaresTerm)
-#guard employmentMeasures.termEntries.get.any (fun r => r.spelling == "劳动" && !r.declaresTerm)
-example : laborRights.laborTerm.exportedModel.value = laborRights.labor := rfl
-#guard employmentMeasures.syntax.components.any fun component =>
-  component.text == "劳动" && component.explanation == "复用本条劳动概念。" &&
-    match component.value with
-    | .term _ => true
-    | _ => false
-#guard preEmploymentTraining.termEntries.get.any (fun r => r.spelling == "就业" && !r.declaresTerm)
 
--- 独立列出各措施的取证键，避免用被测清单本身生成预期。
+private def laborExport : Option (Nat × Nat × Bool) := do
+  let db ← (History.registryFor [article42]).toOption
+  let s ← (db.atEdition (article42.key `laborRights) .amended2018).toOption
+  let term ← (s.term `laborRights.laborTerm).toOption
+  let leaf ← loc s `laborRights.labor
+  return (term.origin.id,leaf.id,(← term.origin.identity) == (← leaf.identity))
+
+private def equalExport : Bool :=
+  laborExport.any fun (origin,leaf,same) => origin == leaf && same
+
+example : equalExport = true := by decide +kernel
+
+private def linksAt (e : Edition) : Option (List String) := do
+  let db ← registry42
+  let s ← (db.atEdition (article42.key `laborRights) e).toOption
+  let term ← (s.term `laborRights.laborTerm).toOption
+  let employment ← (db.atEdition (article42.key `employmentMeasures) e).toOption
+  let training ← (db.atEdition (article42.key `preEmploymentTraining) e).toOption
+  let create ← (← loc employment `employmentMeasures.create).predication.toOption
+  let [labor,_,_] ← create.object.children | none
+  let [.exported name] := labor.node.row.grammar.references | none
+  let citation ← (labor.resolve name).toOption
+  let job ← loc training `preEmploymentTraining.trainingEmployment
+  let [.exported work] := job.node.row.grammar.references | none
+  let employmentTerm ← (job.resolve work).toOption
+  guard (citation.term == `laborRights.laborTerm && citation.target.edition == e &&
+    citation.origin.id == term.origin.id && employmentTerm.term == `employmentMeasures.employmentTerm &&
+    employmentTerm.target.edition == e && (← idAt labor) == (← idAt term.origin))
+  return [term.spelling,labor.spelling,job.spelling]
+#guard History.supportedEditions.all fun e => (linksAt e).bind List.head? == some "劳动"
+#guard History.supportedEditions.all fun e => (linksAt e).any fun xs => xs[1]? == some "劳动"
+-- Editorial text stays outside the runtime tree. Check it on the source declaration.
+run_cmd do
+  let source ← IO.FS.readFile "CnLaw/Semantics/Constitution/2-FundamentalRightsAndDuties/042-LaborAndEmployment.lean"
+  let body := (source.splitOn ("CNLAW-" ++ "EMBEDDED-TESTS")).headD ""
+  unless (body.splitOn "\n").any (fun line => line.trimAscii.toString == "| NOUN \"劳动\" .nmod => use_term laborRights.laborTerm => { explanation := \"复用本条劳动概念。\" }") do
+    throwError "missing explanation on the labor reference"
+#guard History.supportedEditions.all fun e => linksAt e == some ["劳动","劳动","就业"]
+#guard History.supportedEditions.all fun e => (linksAt e).bind List.getLast? == some "就业"
+
 private def targets42 : List ObjectId :=
   [⟨"cn.constitution.art42.employmentConditions"⟩, ⟨"cn.constitution.art42.laborProtection"⟩,
    ⟨"cn.constitution.art42.workingConditions"⟩]
@@ -655,98 +787,66 @@ private def benefits42 : List ObjectId :=
 #guard benefits42.all fun o => methodStatus o (fun _ _ => .established) == .undetermined
 #guard national1[0]!.kind == .right
 
-private def worker42 : ObjectId := ⟨"worker"⟩
-private def firm42 : ObjectId := ⟨"employer"⟩
-private def event42 : ObjectId := ⟨"event"⟩
-private def fact42 (b : Bool) : FactStatus := if b then .established else .undetermined
-#guard
-  let identity : QualifiedNominalEvidence :=
-    ⟨worker42, fun _ _ => .undetermined, fun p k c =>
-      fact42 (p == worker42 && c == GeneralPrinciple.stateNature.subject && k == laborRights.workerCitizen)⟩
-  (laborRights.rightAndDuty.query.evaluate (NormativeAscriptionCase.mk .established identity
-    (fun modality content => fact42 (modality.value == .right && content.predicate == some laborRights.labor)))).toOption ==
-    some (.established, [(.right, [.established]), (.duty, [.undetermined])])
-
--- A different person cannot inherit the worker's citizenship or the
--- separately observed exercise of the actual labor right.
-#guard
-  let identity : QualifiedNominalEvidence :=
-    ⟨firm42, fun _ _ => .undetermined, fun p k c =>
-      fact42 (p == worker42 && c == GeneralPrinciple.stateNature.subject && k == laborRights.workerCitizen)⟩
-  (laborRights.rightAndDuty.query.evaluate (NormativeAscriptionCase.mk .established identity
-    (fun _ _ => .undetermined))).toOption ==
-    some (.undetermined, [(.right,[.undetermined]),(.duty,[.undetermined])])
-
--- The actual shared relative modifier must remain attached to both
--- rights and duties. Identical text cannot salvage an incorrect scope.
-#guard
-  let original := laborRights.rightAndDuty.query
-  let modified : ClauseTree LegalModel.ReviewTypeBinding := original.tree.fold fun label children =>
-    let update (cat : ClauseCategory LegalModel.ReviewTypeBinding) :=
-      if cat.dependency == some .acl then { cat with dependency := some .nmod } else cat
-    let changed := match label with
-      | .terminal c t => .terminal (update c) t
-      | .phrase c k => .phrase (update c) k
-      | .trace n c => .trace n (update c)
-      | .bind n c => .bind n (update c)
-    RoseTree.node changed children
-  modified.normativeFrameFor? original.name != some original.value.effect
-#guard capableLabor.capacityFor worker42 .established (fun _ _ => .established)
-  (fun p a l k => fact42 (p == worker42 && a == capableLabor.capacityPossession &&
-    l == laborRights.labor && k == capableLabor.capacity)) == .established
-#guard capableLabor.capacityFor firm42 .established (fun _ _ => .established)
+#guard laborResults .amended2018 worker42 .established .established ==
+  some (.established,[(.right,[.established]),(.duty,[.undetermined])])
+#guard laborResults .amended2018 firm42 .established .established ==
+  some (.undetermined,[(.right,[.undetermined]),(.duty,[.undetermined])])
+#guard History.supportedEditions.all fun e => (do
+  let db ← registry42
+  let s ← (db.atEdition (article42.key `laborRights) e).toOption
+  let acl ← (← loc s `laborRights.labor).parent?
+  changedLabel acl (fun g => {g with dependency := some .nmod})
+    (fun edited => some (laborPositions edited).isSome) : Option Bool) == some true
+#guard capacityFor worker42 .established (fun _ _ => .established)
+  (fun p a l k => fact42 (p == worker42 && a == (⟨"cn.constitution.art42.capacityPossession"⟩ : ObjectId) &&
+    l == (⟨"cn.constitution.art42.labor"⟩ : ObjectId) &&
+      k == (⟨"cn.constitution.art42.capacity"⟩ : ObjectId))) == .established
+#guard capacityFor firm42 .established (fun _ _ => .established)
   (fun p _ _ _ => fact42 (p == worker42)) == .undetermined
 #guard measuresAt42 event42 .established state
   (fun _ _ _ _ _ => .undetermined) ==
   targets42.map (fun o => (o, FactStatus.established, FactStatus.undetermined))
 #guard measuresAt42 event42 .established state
-  (fun e g a o c => fact42 (e == event42 && g == GeneralPrinciple.stateNature.subject &&
-    c == employmentMeasures.channels && [(employmentMeasures.create, targets42[0]),
-      (employmentMeasures.strengthen, targets42[1]), (employmentMeasures.improve, targets42[2])].contains (a,o))) ==
+  (fun e g a o c => fact42 (e == event42 && g == (⟨"cn-prc"⟩ : ObjectId) &&
+    c == (⟨"cn.constitution.art42.channels"⟩ : ObjectId) && [((⟨"cn.constitution.art42.create"⟩ : ObjectId), targets42[0]),
+      ((⟨"cn.constitution.art42.strengthen"⟩ : ObjectId), targets42[1]), ((⟨"cn.constitution.art42.improve"⟩ : ObjectId),
+        targets42[2])].contains (a,o))) ==
   targets42.map (fun o => (o, FactStatus.established, FactStatus.established))
 #guard statuses.all fun basis =>
   improvementAt42 event42 .established state
-    (fun e a o k => if e == event42 && a == employmentMeasures.developProduction &&
-      o == employmentMeasures.production && k == employmentMeasures.productionBasis then basis else .negated)
-    (fun e g a o => fact42 (e == event42 && g == GeneralPrinciple.stateNature.subject &&
-      a == employmentMeasures.raise && o == benefits42[0])) ==
+    (fun e a o k => if e == event42 && a == (⟨"cn.constitution.art42.developProduction"⟩ : ObjectId) &&
+      o == (⟨"cn.constitution.art42.production"⟩ : ObjectId) &&
+        k == (⟨"cn.constitution.art42.productionBasis"⟩ : ObjectId) then basis else .negated)
+    (fun e g a o => fact42 (e == event42 && g == (⟨"cn-prc"⟩ : ObjectId) &&
+      a == (⟨"cn.constitution.art42.raise"⟩ : ObjectId) && o == benefits42[0])) ==
     [(benefits42[0], basis, .established), (benefits42[1], basis, .undetermined)]
 
 private def employment42 (e : Edition) : Bool :=
   let old := e == .enacted1982 || e == .amended1988
-  let nature := if old then operateAutonomously.stateRun else operateAutonomously.stateOwned
-  let term := if old then operateAutonomously.stateRunTerm else operateAutonomously.stateOwnedTerm
-  let refs := (conductAtWork.termOccurrencesAt e).filter fun r =>
-    r.term == operateAutonomously.stateRunTerm || r.term == operateAutonomously.stateOwnedTerm
-  refs.length == 1 && refs.all (fun r => !r.declaresTerm && r.term == term) &&
-    (conductAtWork.modelAt e).any fun m =>
-      let check := fun employer =>
-        m.expected.2 worker42 employer .established
-          (fun p job => fact42 (p == worker42 && job.property == firm42 && job.subject == conductAtWork.worker))
-          (fun f k n => fact42 (f == firm42 && k == operateAutonomously.runEnterprise && n == nature))
-          (fun p work act =>
-            fact42 (p == worker42 && work.subject == laborRights.labor &&
-              work.property == (worker42, conductAtWork.self) && act.subject == conductAtWork.treat &&
-              act.property.subject == conductAtWork.attitude &&
-              act.property.property == (GeneralPrinciple.stateNature.subject, conductAtWork.master)))
-      check firm42 == (.established, .established) && (check event42).1 == .undetermined
 
+  (jobAt e).any fun job =>
+    let nature := if old then (⟨"cn.constitution.art16.stateRunEnterprise"⟩ : ObjectId) else (⟨"cn.constitution.art16.stateOwnedEnterprise"⟩ : ObjectId)
+    let check := fun (employer : ObjectId) =>
+      let employment : FactKey ObjectId := ⟨job.site,job.occurrence,event42,.membership worker42 employer job.worker⟩
+      let due := employment.read [({employment with role := .membership worker42 firm42 (⟨"cn.constitution.art42.worker"⟩ : ObjectId)},.established)]
+      let enterprise := fact42 (employer == firm42 &&
+        job.enterprise == (⟨"cn.constitution.art16.enterpriseCategory"⟩ : ObjectId) &&
+        job.nature == nature)
+      let performance := fact42 (job.labor == (⟨"cn.constitution.art42.labor"⟩ : ObjectId) &&
+        job.action == (⟨"cn.constitution.art42.treat"⟩ : ObjectId) &&
+        job.attitude == (⟨"cn.constitution.art42.attitude"⟩ : ObjectId) && job.state == (⟨"cn-prc"⟩ : ObjectId) &&
+        job.master == (⟨"cn.constitution.art42.master"⟩ : ObjectId))
+      (due.and enterprise,performance)
+    check firm42 == (.established,.established) && (check event42).1 == .undetermined
 #guard ([.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018] : List Edition).all
   employment42
 
-#guard [Edition.enacted1982, .amended1988].all fun edition =>
-  (conductAtWork.later.queryAt edition).isNone &&
-  (conductAtWork.earlier.queryAt edition).any fun query =>
-    (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
-      selected.model.expected.head == operateAutonomously.runEnterprise &&
-      (selected.model.expected.modifierAt? .amod).map (·.value) == some operateAutonomously.stateRun
-#guard [Edition.amended1993, .amended1999, .amended2004, .amended2018].all fun edition =>
-  (conductAtWork.earlier.queryAt edition).isNone &&
-  (conductAtWork.later.queryAt edition).any fun query =>
-    (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
-      selected.model.expected.head == operateAutonomously.ownedEnterprise &&
-      (selected.model.expected.modifierAt? .amod).map (·.value) == some operateAutonomously.stateOwned
-
+#guard [Edition.enacted1982,.amended1988].all fun e => (jobAt e).any fun j =>
+  j.enterprise == (⟨"cn.constitution.art16.enterpriseCategory"⟩ : ObjectId) &&
+    j.nature == (⟨"cn.constitution.art16.stateRunEnterprise"⟩ : ObjectId)
+#guard [Edition.amended1993,.amended1999,.amended2004,.amended2018].all fun e => (jobAt e).any fun j =>
+  j.enterprise == (⟨"cn.constitution.art16.enterpriseCategory"⟩ : ObjectId) &&
+    j.nature == (⟨"cn.constitution.art16.stateOwnedEnterprise"⟩ : ObjectId)
 #guard (History.registryFor [article42, GeneralPrinciple.article1, EthnicRelations.article4]).toOption.any fun db =>
   History.supportedEditions.all fun e =>
     (db.atEdition (article42.key `promoteAndReward) e).toOption.any fun s =>
@@ -772,10 +872,11 @@ private def employment42 (e : Edition) : Bool :=
       : Option Bool) == some true
 #guard
   let check := fun p e => nativeTraining42 .established state
-    (fun k => fact42 (p == worker42 && k == preEmploymentTraining.trainee))
+    (fun k => fact42 (p == worker42 && k == (⟨"cn.constitution.citizen"⟩ : ObjectId)))
     (fun what k => fact42 (e == event42 && p == worker42 &&
-      what == preEmploymentTraining.training &&
-      [preEmploymentTraining.beforeEmployment, preEmploymentTraining.necessary].contains k))
+      what == (⟨"cn.constitution.art42.training"⟩ : ObjectId) &&
+      [(⟨"cn.constitution.art42.beforeEmployment"⟩ : ObjectId),
+        (⟨"cn.constitution.art42.necessary"⟩ : ObjectId)].contains k))
   check worker42 event42 == .established && check worker42 firm42 == .undetermined &&
     check firm42 event42 == .undetermined
 
@@ -794,14 +895,15 @@ private def employment42 (e : Edition) : Bool :=
     else true
 )).isSome
 
-#guard article42.retainedEditions.all fun edition =>
-  (preEmploymentTraining.trainingFrame.queryAt edition).any fun q =>
-    q.value.modality? == some .duty &&
-    q.value.subjectBinding?.bind (·.value) == some preEmploymentTraining.stateActor &&
-    (q.value.argumentAt? .obl).any (fun arg => arg.nominalFrames.any (fun person =>
-      person.head == preEmploymentTraining.trainee &&
-      person.directQualifications.any (fun edge => edge.modifier.value == preEmploymentTraining.beforeEmployment))) &&
-    (q.value.argumentAt? .obj).any (fun arg => arg.nominalFrames.any (fun target =>
-      target.head == preEmploymentTraining.training &&
-      target.directQualifications.any (fun edge => edge.modifier.value == preEmploymentTraining.necessary)))
+#guard History.supportedEditions.all fun e => (do
+  let db ← registry42
+  let s ← (db.atEdition (article42.key `preEmploymentTraining) e).toOption
+  let p ← (← loc s `preEmploymentTraining.trainingDuty).predication.toOption
+  let (_,person) ← (← (← p.predicate.parent?).role .obl).adposition .obl
+  return p.modality == some .duty && idAt p.subject == some (⟨"cn-prc"⟩ : ObjectId) &&
+    idAt person == some (⟨"cn.constitution.citizen"⟩ : ObjectId) &&
+    idAt (← person.role .nmod) == some (⟨"cn.constitution.art42.beforeEmployment"⟩ : ObjectId) &&
+    idAt p.object == some (⟨"cn.constitution.art42.training"⟩ : ObjectId) &&
+    idAt (← p.object.role .amod) == some (⟨"cn.constitution.art42.necessary"⟩ : ObjectId) : Option Bool) == some true
+end VerifiedRight42
 CNLAW-END-TESTS -/

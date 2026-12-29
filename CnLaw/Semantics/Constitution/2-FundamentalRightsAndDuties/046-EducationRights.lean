@@ -98,14 +98,20 @@ end CnLaw.Semantics.Constitution.EducationRights
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Contracts
-import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«046-EducationRights»
 import CnLawNational.N.Constitution.S001.Part001
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
+import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
+import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«019-Education»
 
-open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax
-open CnLaw.Semantics.Constitution.EducationRights
-
+namespace VerifiedRight46
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
+open Tests.InstitutionEvidence Tests EducationRights
+private def registry46 := (History.registryFor [GeneralPrinciple.article1,EthnicRelations.article4,PrivateProperty.article13,Education.article19,EducationRights.article46]).toOption
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article46] article46).getD []
 private def national := CnLawNational.N.Constitution.S001.i_108.rules ++ CnLawNational.N.Constitution.S001.i_109.rules
 #guard sentences.length == 12
@@ -114,70 +120,129 @@ private def national := CnLawNational.N.Constitution.S001.i_108.rules ++ CnLawNa
 #guard (sentences.filter (·.source.provision.paragraph == "2")).length == 6
 #guard (sentences.map (·.source.quotation)).eraseDups == national.map (·.quote)
 
-private def education := educationOfCitizens.educationRule
-private def cultivation := cultivateFullDevelopment.cultivationRule
-private def dimension (candidate : ObjectId) (extra : ObjectId → FactStatus) :=
-  cultivateFullDevelopment.aspectRange.query.evaluate (EnumerationMembershipCase.mk candidate
-    (fun scope member => if scope == cultivateFullDevelopment.aspects then extra member else .undetermined))
--- The independent data groups the first sentence under a right; the exact
--- original explicitly includes a duty as well.
-#guard national.map (·.kind) == [.right] ++ cultivation.effect.positions.map (·.modality.value)
-#guard education.effect.positions.map (·.modality.value) == [.right, .duty]
-private def receivingContent (frame : SourcePredicateFrame) : Bool :=
-  (frame.participantRole?).map (·.value) == some .recipient &&
-    frame.predicate.isNone &&
-    frame.membersAt? .obj == some [educationOfCitizens.education]
-#guard education.effect.positions.all (fun position =>
-  position.contents.length == 1 && position.contents.all receivingContent)
-#guard (education.effect.positions.map (·.contents)).eraseDups.length == 1
-
 private def student : ObjectId := ⟨"article46.case.student"⟩
-private def studentIdentity (person : ObjectId) (status : FactStatus) : QualifiedNominalEvidence :=
-  ⟨person, fun _ _ => .undetermined, fun actual role country =>
-    if actual == student && role == educationOfCitizens.citizen &&
-      country == educationOfCitizens.country then status else .undetermined⟩
-#guard [FactStatus.established, .negated, .undetermined].all fun status =>
-  (educationOfCitizens.educationRule.query.evaluate (NormativeAscriptionCase.mk .established
-    (studentIdentity student status) (fun _ _ => .undetermined))).toOption ==
-      some (status, [(.right, [.undetermined]), (.duty, [.undetermined])])
-private def observedEducation (person : ObjectId) (status : FactStatus) :=
-  educationOfCitizens.educationRule.query.evaluate (NormativeAscriptionCase.mk .established
-    (studentIdentity person .established) (fun _ content =>
-      if person == student && receivingContent content then status else .undetermined))
-#guard [FactStatus.established, .negated, .undetermined].all fun status =>
-  (observedEducation student status).toOption == some (.established, [(.right, [status]), (.duty, [status])])
-#guard (observedEducation ⟨"article46.case.other"⟩ .established).toOption ==
-  some (.undetermined, [(.right, [.undetermined]), (.duty, [.undetermined])])
+private def event46 : ObjectId := ⟨"event"⟩
+private def states46 : List FactStatus := [.established,.negated,.undetermined]
+private def ages46 : List ObjectId :=
+  [⟨"cn.constitution.art46.youth"⟩, ⟨"cn.constitution.art46.adolescents"⟩, ⟨"cn.constitution.art46.children"⟩]
+private def listed46 : List ObjectId :=
+  [⟨"cn.constitution.art46.character"⟩, ⟨"cn.constitution.art46.intellect"⟩, ⟨"cn.constitution.art46.physical"⟩]
 
-private def state (id : ObjectId) : FactStatus :=
-  if id == cultivateFullDevelopment.state then .established else .negated
-private def cultivationFacts (actor member : ObjectId → FactStatus) : RoleConditionEvidence :=
-  ⟨fun role object => if role == .nsubj then actor object
-    else if role == .obj then member object else .undetermined⟩
-private def cultivationStatus (actor member : ObjectId → FactStatus) :=
-  (cultivateFullDevelopment.cultivationRule.query.evaluate (RuleCase.mk .established
-      (cultivationFacts actor member))).map (·.status)
-#guard [cultivateFullDevelopment.youth, cultivateFullDevelopment.adolescents,
-    cultivateFullDevelopment.children].all (fun ageGroup =>
+private def education46 (epoch : Edition) (event who : ObjectId)
+    (member access compliance : FactStatus) : Option (FactStatus × List (NKind × List FactStatus)) := do
+  let db ← registry46
+  let s ← (db.atEdition (article46.key `educationOfCitizens) epoch).toOption
+  let root ← (query s `educationOfCitizens).toOption
+  let positions ← root.cursor.ascriptions
+  let [r,d] := positions | none
+  let [content] := r.modifiers | none
+  guard (d.modifiers.map (·.id) == [content.id] && r.holder.id == d.holder.id &&
+    r.nominal.id != d.nominal.id && r.kind == .right && d.kind == .duty)
+  let [recipient,target,_] ← content.children | none
+  guard ((← recipient.binding).meaning == some (.participantRole .recipient) && recipient.identity.isNone &&
+    target.node.row.grammar.dependency == some .obj && idAt target == some ⟨"cn.constitution.art19.educationDomain"⟩)
+  let owner ← idAt (← r.holder.role .nmod)
+  let citizen ← idAt r.holder
+  let identity : FactKey ObjectId := ⟨s.record.site,r.holder.id,event46,.membership who owner citizen⟩
+  let actual : FactKey ObjectId := ⟨s.record.site,r.holder.id,event46,
+    .membership student ⟨"cn-prc"⟩ ⟨"cn.constitution.citizen"⟩⟩
+  let plan ← (interpret root).toOption
+  guard (plan.inputs == [`educationOfCitizens.citizen])
+  let eligible := plan.evaluate (fun _ => identity.read [(actual,member)])
+  let holder : SourceObjectOccurrence := ⟨(← r.holder.nominalHead.toOption).id,citizen⟩
+  let patient : SourceObjectOccurrence := ⟨target.id,← idAt target⟩
+  let observed := fun (n : Nat) (e p : ObjectId) =>
+    (⟨s.record.site,n,e,.participation {
+      predicate := ⟨recipient.id,recipient.identity⟩, subject := holder, role := .thematic .recipient,
+      participant := holder, target := patient, qualifiers := [], beneficiary := some p }⟩ : FactKey ObjectId)
+  let facts := [(observed r.nominal.id event46 student,access),(observed d.nominal.id event46 student,compliance)]
+  return (eligible,positions.map fun pos => (pos.kind,[(observed pos.nominal.id event who).read facts]))
+
+private def check46 (e who : ObjectId) (access compliance : FactStatus) :=
+  education46 .amended2018 e who .established access compliance
+
+private structure Development where
+  actor : ObjectId
+  ages : List ObjectId
+  aspects : List ObjectId
+  kind : NKind
+  plan : CompiledCondition Facts
+
+private def context46 {db : Registry Edition} {k : ProvisionId} (s : Selected db k) :
+    Option Development := do
+  let top ← (query s `cultivateFullDevelopment).toOption
+  let p ← (← loc s `cultivateFullDevelopment.cultivation).predication.toOption
+  let groups ← loc s `cultivateFullDevelopment.groups
+  guard (p.object.id == groups.id && groups.node.row.group == some .any)
+  let ages ← (pieces p.object).mapM idAt
+  let complement ← (← p.predicate.parent?).role .xcomp
+  let [adverb,action] ← complement.children | none
+  let [degree,develop] ← action.children | none
+  guard (idAt degree == some ⟨"cn.constitution.art46.comprehensive"⟩ &&
+    degree.node.row.grammar.dependency == some .advmod &&
+    idAt develop == some ⟨"cn.constitution.art46.development"⟩)
+  let [_,aspects] ← adverb.children | none
+  guard (adverb.node.row.grammar.dependency == some .advmod &&
+    aspects.id == (← loc s `cultivateFullDevelopment.aspectRange).id)
+  let [members,extent,head] ← aspects.children | none
+  guard ((← extent.binding).meaning == some (.enumerationExtent .nonExhaustive) &&
+    idAt head == some ⟨"cn.constitution.art46.dimensions"⟩)
+  return ⟨← idAt p.subject,ages,← (pieces members).mapM idAt,← p.modality,← (interpret top).toOption⟩
+
+private def at46 (e : Edition) := do
+  let db ← registry46
+  context46 (← (db.atEdition (article46.key `cultivateFullDevelopment) e).toOption)
+
+private def dimension (candidate : ObjectId) (extra : ObjectId → FactStatus) : Except Failure FactStatus := do
+  let some d := at46 .amended2018 | throw .wrongSource
+  return if d.aspects.contains candidate then .established else extra candidate
+
+#guard History.supportedEditions.all fun e =>
+  (at46 e).any fun d => national.map (·.kind) == [.right,d.kind]
+#guard History.supportedEditions.all fun e =>
+  (education46 e event46 student .established .negated .established).any fun (_,rows) =>
+    rows.map (·.1) == [.right,.duty]
+#guard History.supportedEditions.all fun e =>
+  (education46 e event46 student .established .established .negated).any fun (_,rows) =>
+    rows == [(.right,[.established]),(.duty,[.negated])]
+#guard History.supportedEditions.all fun e => states46.all fun status =>
+  education46 e event46 student .established status status == some (.established,[(.right,[status]),(.duty,[status])])
+#guard states46.all fun status =>
+  education46 .amended2018 event46 student status .undetermined .undetermined ==
+    some (status,[(.right,[.undetermined]),(.duty,[.undetermined])])
+#guard states46.all fun status => check46 event46 student status status ==
+  some (.established,[(.right,[status]),(.duty,[status])])
+#guard check46 event46 ⟨"article46.case.other"⟩ .established .established ==
+  some (.undetermined,[(.right,[.undetermined]),(.duty,[.undetermined])])
+
+private def state (id : ObjectId) := FactStatus.ofBool (id == ⟨"cn-prc"⟩)
+
+private def cultivationStatus (actor member : ObjectId → FactStatus) : Except Failure FactStatus := do
+  let some d := at46 .amended2018 | throw .wrongSource
+  let labels := [`cultivateFullDevelopment.state,`cultivateFullDevelopment.youth,
+    `cultivateFullDevelopment.adolescents,`cultivateFullDevelopment.children]
+  unless d.plan.inputs == labels && d.ages == ages46 do throw .wrongSource
+  let entries := labels.zip (actor d.actor :: d.ages.map member)
+  return d.plan.evaluate fun name => (entries.lookup name).getD .undetermined
+
+#guard [(⟨"cn.constitution.art46.youth"⟩ : ObjectId), (⟨"cn.constitution.art46.adolescents"⟩ : ObjectId),
+    (⟨"cn.constitution.art46.children"⟩ : ObjectId)].all (fun ageGroup =>
   cultivationStatus state (fun k => if k == ageGroup then .established else .negated) == .ok .established)
 #guard cultivationStatus state (fun _ => .undetermined) == .ok .undetermined
 #guard cultivationStatus state (fun _ => .negated) == .ok .negated
 #guard cultivationStatus (fun _ => .negated) (fun _ => .established) == .ok .negated
 
-#guard (cultivateFullDevelopment.syntax.compileTuple `state
-    [`youth, `adolescents, `children]).toOption.any fun plan =>
+#guard
   let statuses := [FactStatus.established, .negated, .undetermined]
   statuses.all fun actor => statuses.all fun youth => statuses.all fun teen => statuses.all fun child =>
     let read := fun k =>
-      if k == cultivateFullDevelopment.youth then youth
-      else if k == cultivateFullDevelopment.adolescents then teen
-      else if k == cultivateFullDevelopment.children then child else .undetermined
-    let result := cultivationStatus (fun k => if k == cultivateFullDevelopment.state then actor else .undetermined) read
-    result == .ok (plan.evaluate (actor, youth, teen, child)) && result == .ok (actor.and (youth.or (teen.or child)))
+      if k == (⟨"cn.constitution.art46.youth"⟩ : ObjectId) then youth
+      else if k == (⟨"cn.constitution.art46.adolescents"⟩ : ObjectId) then teen
+      else if k == (⟨"cn.constitution.art46.children"⟩ : ObjectId) then child else .undetermined
+    let result := cultivationStatus (fun k => if k == (⟨"cn-prc"⟩ : ObjectId) then actor else .undetermined) read
 
-private def dimensions46 : Option (List ObjectId) :=
-  (cultivateFullDevelopment.syntax.enumerationFor? cultivateFullDevelopment.aspectRange).map
-    (fun (_, members) => members.map (fun member : SourceBinding ObjectId => member.value))
+    result == .ok (actor.and (youth.or (teen.or child)))
+private def dimensions46 := (at46 .amended2018).map (·.aspects)
 #guard dimensions46.any (fun kinds => kinds.eraseDups.length == 3 &&
   kinds.all (fun kind => dimension kind (fun _ => .negated) == .ok .established))
 #guard dimension ⟨"not-enumerated"⟩ (fun _ => .undetermined) == .ok .undetermined
@@ -192,8 +257,6 @@ private def dimensions46 : Option (List ObjectId) :=
         geo.text development == "在品德、智力、体质等方面全面发展" &&
           development.parent == audience.parent)
   else true)).isSome
-
-
 
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article46] article46 (fun site index =>
   if site.source.provision.paragraph == "1" then (CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex index).any fun geo =>
@@ -223,79 +286,43 @@ open CnLaw.Semantics.Constitution
       parts.contains ["品德、智力、体质", "等", "方面"] &&
       parts.contains ["在品德、智力、体质等方面", "全面发展"]
 )).isSome
-#guard education.effect.positions.all (fun position => position.contents.all (fun frame =>
-  frame.membersAt? .obj == some [Education.developEducation.educationDomain]))
-private def event46 : ObjectId := ⟨"event"⟩
-private def states46 : List FactStatus := [.established,.negated,.undetermined]
-private def check46 (e who : ObjectId) (access compliance : FactStatus) :=
-  educationOfCitizens.educationRule.query.evaluate (NormativeAscriptionCase.mk .established
-    (studentIdentity who .established)
-    (fun modality frame => if e != event46 || who != student || !receivingContent frame then .undetermined
-      else if modality.value == .right then access else if modality.value == .duty then compliance else .undetermined))
+
+#guard History.supportedEditions.all fun e => states46.all fun status =>
+  education46 e event46 student .established status status ==
+    some (.established,[(.right,[status]),(.duty,[status])])
 #guard states46.all fun a => states46.all fun b =>
-  (check46 event46 student a b).toOption == some (.established, [(.right,[a]), (.duty,[b])])
-#guard (check46 student student .established .established).toOption ==
+  (check46 event46 student a b) == some (.established, [(.right,[a]), (.duty,[b])])
+#guard (check46 student student .established .established) ==
   some (.established, [(.right,[.undetermined]), (.duty,[.undetermined])])
-#guard (check46 event46 event46 .established .established).toOption ==
+#guard (check46 event46 event46 .established .established) ==
   some (.undetermined, [(.right,[.undetermined]), (.duty,[.undetermined])])
 
-private def ages46 : List ObjectId :=
-  [⟨"cn.constitution.art46.youth"⟩, ⟨"cn.constitution.art46.adolescents"⟩, ⟨"cn.constitution.art46.children"⟩]
-private def listed46 : List ObjectId :=
-  [⟨"cn.constitution.art46.character"⟩, ⟨"cn.constitution.art46.intellect"⟩, ⟨"cn.constitution.art46.physical"⟩]
-#guard cultivateFullDevelopment.groups == ages46 && dimensions46 == some listed46
+#guard History.supportedEditions.all fun e => (at46 e).any fun d =>
+  d.ages == ages46 && d.aspects == listed46 && d.actor == ⟨"cn-prc"⟩ && d.kind == .duty
 
-private def cultivate46 (e who age field : ObjectId) (other : FactStatus) :=
-  cultivateFullDevelopment.cultivationRule.query.evaluate
-    (ScopedNormativeCase.mk .established
-      (cultivationFacts state (fun k => if e != event46 || who != student then .undetermined
-        else if age == k then .established else .negated))
-      ⟨field, fun category k => if category == cultivateFullDevelopment.aspects && k == field then other else .undetermined⟩
-      (fun norm content scope candidate =>
-        let outer := norm.governing
-        if e == event46 && who == student && outer.subjectBinding?.any (fun subject => subject.value == some GeneralPrinciple.stateNature.subject) &&
-          content.predicate == some ⟨"cn.constitution.art46.development"⟩ &&
-          content.arguments.any (fun arg => arg.role == .advmod && arg.bindings.any (fun binding =>
-            binding.value == some ⟨"cn.constitution.art46.comprehensive"⟩)) &&
-          scope.head == cultivateFullDevelopment.aspects && candidate == cultivateFullDevelopment.character
-        then .established else .undetermined))
+private def cultivate46 (e who age field : ObjectId) (other : FactStatus) :
+    Except Failure (FactStatus × FactStatus) := do
+  let target ← cultivationStatus state fun k =>
+    if e != event46 || who != student then .undetermined else FactStatus.ofBool (age == k)
+  let included ← dimension field (fun _ => other)
+  return (target.and included,if e == event46 && who == student && field == (⟨"cn.constitution.art46.character"⟩ : ObjectId)
+    then .established else .undetermined)
 #guard ages46.all fun age => listed46.all fun field =>
   cultivate46 event46 student age field .negated ==
-    .ok (.established, if field == cultivateFullDevelopment.character then .established else .undetermined)
+    .ok (.established, if field == (⟨"cn.constitution.art46.character"⟩ : ObjectId) then .established else .undetermined)
 #guard ages46.all fun age => states46.all fun other =>
   cultivate46 event46 student age ⟨"unlisted"⟩ other == .ok (other,.undetermined)
-#guard cultivate46 student student cultivateFullDevelopment.youth cultivateFullDevelopment.character .negated ==
+#guard cultivate46 student student (⟨"cn.constitution.art46.youth"⟩ : ObjectId) (⟨"cn.constitution.art46.character"⟩ : ObjectId) .negated ==
   .ok (.undetermined,.undetermined)
 
--- Same source words and object IDs, but the complement is no longer
--- governed by the actual cultivation predicate. A stale norm model
--- must not evaluate against the relocated coverage.
-#guard
-  let original := cultivateFullDevelopment.syntax
-  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
-    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.dependency == some .xcomp then node.withDependency .advmod else node
-  let query := { cultivateFullDevelopment.cultivationRule.query with originCertificate := none, tree := changed }
-  let facts := ScopedNormativeCase.mk .established
-    (cultivationFacts state (fun _ => .established))
-    ⟨cultivateFullDevelopment.character, fun _ _ => .established⟩
-    (fun _ _ _ _ => .established)
-  changed.components.map (·.text) == original.components.map (·.text) &&
-    (query.evaluate facts).toOption.isNone
-
--- An actual direct object qualification cannot be reinterpreted as
--- an indirect argument merely by retaining its three labels and values.
-#guard
-  let original := cultivateFullDevelopment.syntax
-  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
-    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``cultivateFullDevelopment.groups then node.withDependency .iobj else node
-  let query := { cultivateFullDevelopment.cultivationRule.query with originCertificate := none, tree := changed }
-  let facts := ScopedNormativeCase.mk .established
-    (cultivationFacts state (fun _ => .established))
-    ⟨cultivateFullDevelopment.character, fun _ _ => .established⟩
-    (fun _ _ _ _ => .established)
-  changed.components.map (·.text) == original.components.map (·.text) &&
-    (query.evaluate facts).toOption.isNone
-
+private def rejected46 (e : Edition) (clause : Bool) : Option Bool := do
+  let db ← registry46
+  let s ← (db.atEdition (article46.key `cultivateFullDevelopment) e).toOption
+  let p ← (← loc s `cultivateFullDevelopment.cultivation).predication.toOption
+  let changed ← if clause then (← p.predicate.parent?).role .xcomp else some p.object
+  changedLabel changed (fun g => {g with dependency := some (if clause then .advmod else .iobj)})
+    (fun edited => some (context46 edited).isSome)
+#guard History.supportedEditions.all fun e => rejected46 e true == some true
+#guard History.supportedEditions.all fun e => rejected46 e false == some true
+end VerifiedRight46
 CNLAW-END-TESTS -/

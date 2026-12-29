@@ -149,55 +149,135 @@ end CnLaw.Semantics.Constitution.CreativeFreedom
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
-import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«047-CreativeFreedom»
 import CnLawNational.N.Constitution.S001.Part001
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
+import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
+import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«019-Education»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«020-ScienceAndTechnology»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«022-CultureAndHeritage»
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.CreativeFreedom
+namespace VerifiedRight47
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
+open Tests.InstitutionEvidence Tests CreativeFreedom
+private def registry47 := (History.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,EthnicRelations.article4,PrivateProperty.article13,Education.article19,ScienceAndTechnology.article20,CultureAndHeritage.article22,CreativeFreedom.article47]).toOption
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article47] article47).getD []
 private def national := CnLawNational.N.Constitution.S001.i_110.rules
-private def freedom := culturalFreedoms.freedomRule
-private def libertyKinds := freedom.effect.positions.map (·.modality.value)
-private def libertyMembers := freedom.effect.positions.flatMap (fun position =>
-  position.contents.flatMap (fun frame => (frame.membersAt? .obj).getD []))
-private def support := encourageCreativeWork.supportRule
-private def supportKinds := support.effect.positions.map (·.modality.value)
-private def supportMembers := support.effect.positions.flatMap (fun position =>
-  position.contents.flatMap (fun frame => (frame.membersAt? .obj).getD []))
 
+private structure Liberty where
+  country : ObjectId
+  holder : ObjectId
+  kind : NKind
+  verb : ObjectId
+  objects : List (ObjectId × List ObjectId)
+
+private def libertyAt (e : Edition) : Option Liberty := do
+  let db ← registry47
+  let s ← (db.atEdition (article47.key `culturalFreedoms) e).toOption
+  let root ← loc s `culturalFreedoms
+  let a ← (root.ascribedAction (← loc s `culturalFreedoms.undertake)).toOption
+  let holder := a.position.holder
+  let [research,creation,other] := pieces (← a.object) | none
+  let [_,cultural] ← other.children | none
+  let objects ← [research,creation,cultural].mapM fun obj => do
+    let facet ← obj.role .nmod
+    return (← idAt obj,← (pieces facet).mapM idAt)
+  return ⟨← idAt (← holder.role .nmod),← idAt holder,a.position.kind,
+    ← idAt (← loc s `culturalFreedoms.undertake),objects⟩
+
+private structure Assistance where
+  actor : ObjectId
+  kind : NKind
+  targets : List ObjectId
+  owner : ObjectId
+  activity : ObjectId
+  fields : List ObjectId
+  fieldKeys : List Lean.Name
+  useful : ObjectId
+  beneficiary : ObjectId
+  quality : ObjectId
+  work : ObjectId
+  plan : CompiledCondition Facts
+
+private def assistance {db : Registry Edition} {k : ProvisionId} (s : Selected db k) :
+    Option Assistance := do
+  let root ← (query s `encourageCreativeWork).toOption
+  let p ← (← loc s `encourageCreativeWork.support).predication.toOption
+  let (_,topic) ← (← root.cursor.role .obl).adposition .obl
+  let [possessor,qualified] ← topic.children | none
+  let [person,_] ← possessor.children | none
+  let [engagement,holder] ← person.children | none
+  let [engaged,fields,_] ← engagement.children | none
+  let [benefit,work] ← qualified.children | none
+  let [useful,prep,_] ← benefit.children | none
+  let (_,people) ← prep.adposition .obl
+  let [quality,item] ← work.children | none
+  guard (possessor.node.row.grammar.dependency == some .nmod &&
+    fields.node.row.grammar.dependency == some .obj && fields.node.row.group == some .any &&
+    [engagement,benefit].all (fun c => c.node.row.grammar.dependency == some .acl &&
+      c.node.row.grammar.adjunction) && quality.node.row.grammar.dependency == some .amod)
+  let [_,cultural] ← (← (pieces fields).getLast?).children | none
+  let [.exported link] := cultural.node.row.grammar.references | none
+  let term ← (cultural.resolve link).toOption
+  guard (cultural.spelling == "文化事业" && String.join (term.segments.map Cursor.spelling) == cultural.spelling)
+  let keys := [`encourageCreativeWork.education,`encourageCreativeWork.science,
+    `encourageCreativeWork.technology,`encourageCreativeWork.literature,
+    `encourageCreativeWork.art,`encourageCreativeWork.otherUndertaking]
+  guard (keys.length == (pieces fields).length)
+  for (k,c) in keys.zip (pieces fields) do
+    guard ((← loc s k).id == (← c.nominalHead.toOption).id)
+  return ⟨← idAt p.subject,← p.modality,← (pieces p.object).mapM idAt,← idAt holder,← idAt engaged,
+    ← (pieces fields).mapM idAt,keys,← idAt useful,← idAt people,← idAt quality,← idAt item,
+    ← (interpret root).toOption⟩
+
+private def supportAt (e : Edition) := do
+  let db ← registry47
+  assistance (← (db.atEdition (article47.key `encourageCreativeWork) e).toOption)
+
+private def libertyMembers := ((libertyAt .amended2018).map fun r => r.objects.map (·.1)).getD []
+private def supportMembers := ((supportAt .amended2018).map (·.targets)).getD []
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.map (·.source.quotation)).eraseDups == national.map (·.quote)
-#guard national.map (·.kind) == libertyKinds ++ supportKinds
+
+#guard History.supportedEditions.all fun e => (libertyAt e).any fun r =>
+  (supportAt e).any fun a => national.map (·.kind) == [r.kind,a.kind]
 #guard libertyMembers.eraseDups.length == 3
 #guard supportMembers.eraseDups.length == 2
-#guard supportMembers == [encourageCreativeWork.encouragement, encourageCreativeWork.assistance]
+#guard supportMembers == [(⟨"cn.constitution.art47.encouragement"⟩ : ObjectId),
+  (⟨"cn.constitution.art47.assistance"⟩ : ObjectId)]
 
 private def one (x : ObjectId) (s : FactStatus := .established) (y : ObjectId) : FactStatus :=
   if x == y then s else .negated
 private def state (id : ObjectId) : FactStatus :=
-  if id == encourageCreativeWork.state then .established else .negated
+  if id == (⟨"cn-prc"⟩ : ObjectId) then .established else .negated
 private def citizenAndCreative (kind : ObjectId) : FactStatus :=
-  if kind == encourageCreativeWork.holder || kind == encourageCreativeWork.creative then .established else .negated
+  if kind == (⟨"cn.constitution.citizen"⟩ : ObjectId) ||
+    kind == (⟨"cn.constitution.art47.creative"⟩ : ObjectId) then .established else .negated
 private def supportsBenefit (status : FactStatus) (r beneficiary : ObjectId) : FactStatus :=
-  if r == encourageCreativeWork.benefit && beneficiary == encourageCreativeWork.people then status else .negated
+  if r == (⟨"cn.constitution.art47.benefit"⟩ : ObjectId) &&
+    beneficiary == (⟨"cn.constitution.people"⟩ : ObjectId) then status else .negated
 
 -- Actual holder identity and actual member observation are different.
 private def libertyQuery (person event : ObjectId) (scope : FactStatus)
     (identity : ObjectId → ObjectId → ObjectId → FactStatus)
     (observe : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :=
-  culturalFreedoms.freedomRule.query.evaluate (NormativeMemberCase.mk scope
-    (⟨person, fun _ _ => .undetermined, fun p kind country => identity p country kind⟩ : QualifiedNominalEvidence)
-    (.dependency .obj) (fun _ frame member => (frame.predicate.bind fun act =>
-      member.value.map (observe event person act)).getD .undetermined))
+
+  (libertyAt .amended2018).map fun r =>
+    (scope.and (identity person r.country r.holder),r.kind,r.objects.map fun (obj,_) =>
+      (obj,observe event person r.verb obj))
 private def libertyStatus (status : FactStatus) :=
   libertyQuery ⟨"person"⟩ ⟨"event"⟩ .established
-    (fun _ country kind => if country == culturalFreedoms.country &&
-      kind == culturalFreedoms.citizen then status else .undetermined)
+    (fun _ country kind => if country == (⟨"cn-prc"⟩ : ObjectId) &&
+      kind == (⟨"cn.constitution.citizen"⟩ : ObjectId) then status else .undetermined)
     (fun _ _ _ _ => .undetermined)
 #guard [FactStatus.established, .negated, .undetermined].all fun status =>
-  (libertyStatus status).toOption.any (fun (actual, _) => actual == status)
+  (libertyStatus status).any (fun (actual, _) => actual == status)
 
 private structure CreativeWorkKey where
   citizen : ObjectId
@@ -214,63 +294,54 @@ private def supportQuery (who : CreativeWorkKey) (scope : FactStatus)
     (area : CreativeWorkKey → ObjectId → ObjectId → FactStatus)
     (benefit : CreativeWorkKey → ObjectId → ObjectId → FactStatus)
     (performed : CreativeWorkKey → ObjectId → ObjectId → FactStatus) :
-    Except ConditionError (FactStatus × List (NKind × List (List NormativeMemberReport))) :=
-  encourageCreativeWork.supportRule.query.evaluate (NormativeMemberCase.mk scope
-    (⟨fun condition =>
-      match condition.role, condition.content with
-      | .nsubj, _ => actor condition.binding.value
-      | .nmod, _ | .amod, _ =>
-        if condition.governed.any (·.value == encourageCreativeWork.work) then
-          status who encourageCreativeWork.work condition.binding.value
-        else .undetermined
-      | .obj, .predicate frame =>
-        if condition.governed.any (·.value == encourageCreativeWork.holder) then
-          frame.predicate.map (fun act => area who act condition.binding.value) |>.getD .undetermined
-        else .undetermined
-      | .acl, .predicate frame =>
-        if condition.governed.any (·.value == encourageCreativeWork.work) then
-          (frame.predicate.bind fun act => frame.singleComplement?.map (benefit who act)).getD .undetermined
-        else .undetermined
-      | _, _ => .undetermined⟩ : SourceConditionEvidence)
-    (.dependency .obj) (fun _ frame member =>
-      (frame.subjectBinding?.bind (·.value)).bind (fun g => member.value.map (performed who g))
-        |>.getD .undetermined))
 
+    Option (FactStatus × List (ObjectId × FactStatus)) := do
+  let a ← supportAt .amended2018
+  let fields := a.fieldKeys.zip (a.fields.map (area who a.activity))
+  let facts := [(`encourageCreativeWork.state,actor a.actor),
+    (`encourageCreativeWork.holder,status who a.work a.owner),
+    (`encourageCreativeWork.creative,status who a.work a.quality),
+    (`encourageCreativeWork.benefit,benefit who a.useful a.beneficiary)] ++ fields
+  guard (facts.length == a.plan.inputs.length && a.plan.inputs.all (fun k => (facts.lookup k).isSome))
+  let due := a.plan.evaluate (fun k => (facts.lookup k).getD .undetermined)
+  return (scope.and due,a.targets.map fun target => (target,performed who a.actor target))
 private def supportStatus (target : CreativeWorkKey)
     (identity : CreativeWorkKey → ObjectId → FactStatus)
     (activity : CreativeWorkKey → ObjectId → FactStatus)
     (useful : CreativeWorkKey → ObjectId → ObjectId → FactStatus) :=
   (supportQuery target .established state
-    (fun who work kind => if work == encourageCreativeWork.work then identity who kind else .undetermined)
-    (fun who act kind => if act == encourageCreativeWork.engaged then activity who kind else .undetermined)
-    useful (fun _ _ _ => .undetermined)).toOption.map Prod.fst
+    (fun who work kind => if work == (⟨"cn.constitution.art47.work"⟩ : ObjectId) then identity who kind else .undetermined)
+    (fun who act kind => if act == (⟨"cn.constitution.art47.engaged"⟩ : ObjectId) then activity who kind else .undetermined)
+    useful (fun _ _ _ => .undetermined)).map Prod.fst
 
-#guard [encourageCreativeWork.education, encourageCreativeWork.science, encourageCreativeWork.technology,
-    encourageCreativeWork.literature, encourageCreativeWork.art, encourageCreativeWork.otherUndertaking].all (fun field =>
+#guard [(⟨"cn.constitution.art19.educationDomain"⟩ : ObjectId), (⟨"cn.constitution.art20.science"⟩ : ObjectId),
+  (⟨"cn.constitution.art20.technicalCharacter"⟩ : ObjectId),
+    (⟨"cn.constitution.art22.literature"⟩ : ObjectId), (⟨"cn.constitution.art22.art"⟩ : ObjectId),
+      (⟨"cn.constitution.art47.otherUndertaking"⟩ : ObjectId)].all (fun field =>
   supportStatus key (fun _ => citizenAndCreative) (fun _ => one field) (fun _ => supportsBenefit .established)
     == some .established)
-#guard supportStatus key (fun _ => citizenAndCreative) (fun _ => one encourageCreativeWork.otherUndertaking .undetermined)
+#guard supportStatus key (fun _ => citizenAndCreative) (fun _ => one (⟨"cn.constitution.art47.otherUndertaking"⟩ : ObjectId) .undetermined)
   (fun _ => supportsBenefit .established) == some .undetermined
-#guard supportStatus key (fun _ => citizenAndCreative) (fun _ => one encourageCreativeWork.education)
+#guard supportStatus key (fun _ => citizenAndCreative) (fun _ => one (⟨"cn.constitution.art19.educationDomain"⟩ : ObjectId))
   (fun _ => supportsBenefit .undetermined) == some .undetermined
-#guard supportStatus key (fun _ => citizenAndCreative) (fun _ => one encourageCreativeWork.education)
+#guard supportStatus key (fun _ => citizenAndCreative) (fun _ => one (⟨"cn.constitution.art19.educationDomain"⟩ : ObjectId))
   (fun _ => supportsBenefit .negated) == some .negated
-#guard supportStatus key (fun _ => one encourageCreativeWork.holder) (fun _ => one encourageCreativeWork.education)
+#guard supportStatus key (fun _ => one (⟨"cn.constitution.citizen"⟩ : ObjectId)) (fun _ => one (⟨"cn.constitution.art19.educationDomain"⟩ : ObjectId))
   (fun _ => supportsBenefit .established) == some .negated
 
-private def query (target : CreativeWorkKey) :=
+private def queryWork (target : CreativeWorkKey) :=
   supportStatus target (fun _ => citizenAndCreative)
-    (fun _ => one encourageCreativeWork.education)
+    (fun _ => one (⟨"cn.constitution.art19.educationDomain"⟩ : ObjectId))
     (fun k => supportsBenefit (if k == key then .established else .undetermined))
-#guard query key == some .established
-#guard query { key with work := ⟨"other-work"⟩ } == some .undetermined
-#guard query { key with citizen := ⟨"other-citizen"⟩ } == some .undetermined
+#guard queryWork key == some .established
+#guard queryWork { key with work := ⟨"other-work"⟩ } == some .undetermined
+#guard queryWork { key with citizen := ⟨"other-citizen"⟩ } == some .undetermined
 
 private def otherWork : CreativeWorkKey := {key with work := ⟨"unrelated-work"⟩}
 private def splitSupport (statusWork areaWork benefitWork : CreativeWorkKey) :=
   supportStatus key
     (fun observed => if observed == statusWork then citizenAndCreative else fun _ => .undetermined)
-    (fun observed => if observed == areaWork then one encourageCreativeWork.education
+    (fun observed => if observed == areaWork then one (⟨"cn.constitution.art19.educationDomain"⟩ : ObjectId)
       else fun _ => .undetermined)
     (fun observed => supportsBenefit (if observed == benefitWork then .established else .undetermined))
 
@@ -286,11 +357,9 @@ private def splitSupport (statusWork areaWork benefitWork : CreativeWorkKey) :=
       geo.positions.any (fun modifier =>
         geo.text modifier == "有益于人民的" && modifier.parent == some host.id)
   else true)).isSome
-#print axioms encourageCreativeWork.supportRule
-#guard encourageCreativeWork.termEntries.get.any (fun row => row.spelling == "文化事业" && !row.declaresTerm)
 
-open CnLaw.Semantics.Constitution
-open ScienceAndTechnology CultureAndHeritage
+#print axioms supportQuery
+#guard History.supportedEditions.all fun e => (supportAt e).isSome
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article47] article47 (fun site index =>
   (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun parts =>
     let p := site.source.provision
@@ -304,79 +373,74 @@ open ScienceAndTechnology CultureAndHeritage
       else parts.contains ["科学研究", "、", "文学艺术创作", "和", "其他文化活动"] &&
         parts.contains ["文学艺术", "创作"] && parts.contains ["其他", "文化活动"]
 )).isSome
-#guard encourageCreativeWork.fields == [Education.developEducation.educationDomain,
-  scienceAndTechnology.science, scienceAndTechnology.technicalCharacter, developCulture.literature,
-  developCulture.art, encourageCreativeWork.otherUndertaking]
-#guard libertyMembers == [scienceAndTechnology.research, culturalFreedoms.creation,
-  culturalFreedoms.otherCulturalActivity]
--- The modifiers are actual per-member qualifications, not merely an
--- untyped list of heads. The other category remains culturally scoped.
-#guard freedom.effect.positions.any (fun position => position.contents.any (fun content =>
-  (content.argumentAt? .obj).any (fun arg =>
-    arg.nominalFrames.map (fun member => (member.head, member.qualifiers)) ==
-      [(culturalFreedoms.research, [culturalFreedoms.science]),
-       (culturalFreedoms.creation, [culturalFreedoms.literature, culturalFreedoms.art]),
-       (culturalFreedoms.otherCulturalActivity, [culturalFreedoms.culture])])))
 
+#guard History.supportedEditions.all fun e => (supportAt e).any fun a => a.fields ==
+ [(⟨"cn.constitution.art19.educationDomain"⟩ : ObjectId),
+  (⟨"cn.constitution.art20.science"⟩ : ObjectId), (⟨"cn.constitution.art20.technicalCharacter"⟩ : ObjectId),
+    (⟨"cn.constitution.art22.literature"⟩ : ObjectId),
+  (⟨"cn.constitution.art22.art"⟩ : ObjectId), (⟨"cn.constitution.art47.otherUndertaking"⟩ : ObjectId)]
+#guard libertyMembers == [(⟨"cn.constitution.art20.research"⟩ : ObjectId), (⟨"cn.constitution.art47.creation"⟩ : ObjectId),
+  (⟨"cn.constitution.art47.otherCulturalActivity"⟩ : ObjectId)]
+
+#guard History.supportedEditions.all fun e => (libertyAt e).any fun r =>
+  r.objects ==
+      [((⟨"cn.constitution.art20.research"⟩ : ObjectId), [(⟨"cn.constitution.art20.science"⟩ : ObjectId)]),
+       ((⟨"cn.constitution.art47.creation"⟩ : ObjectId), [(⟨"cn.constitution.art22.literature"⟩ : ObjectId),
+         (⟨"cn.constitution.art22.art"⟩ : ObjectId)]),
+       ((⟨"cn.constitution.art47.otherCulturalActivity"⟩ : ObjectId),
+         [(⟨"cn.constitution.art22.culturalDomain"⟩ : ObjectId)])]
 #guard (libertyQuery key.citizen key.work .established
-  (fun person country kind => if person == key.citizen && country == GeneralPrinciple.stateNature.subject
-    then one culturalFreedoms.citizen .established kind else .undetermined)
+  (fun person country kind => if person == key.citizen && country == (⟨"cn-prc"⟩ : ObjectId)
+    then one (⟨"cn.constitution.citizen"⟩ : ObjectId) .established kind else .undetermined)
   (fun event person verb activity => if event == key.work && person == key.citizen &&
-    verb == culturalFreedoms.undertake && activity == scienceAndTechnology.research then .established else .undetermined)).toOption.any
-  (fun (scope, positions) => scope == .established && positions.map (fun (kind, contents) =>
-    (kind, contents.map (List.map (fun report => (report.member.value, report.status))))) ==
-      [(.right, [[(some scienceAndTechnology.research,.established),
-        (some culturalFreedoms.creation,.undetermined),
-        (some culturalFreedoms.otherCulturalActivity,.undetermined)]])])
--- A completely unrelated action or candidate is not made actual by the
--- open wording. Its occurrence evidence cannot fill the enumerated roles.
-#guard (libertyQuery key.citizen key.work .established
-  (fun person country kind => if person == key.citizen && country == culturalFreedoms.country
-    then one culturalFreedoms.citizen .established kind else .undetermined)
-  (fun _ _ _ activity => if activity == ⟨"unrelated.activity"⟩ then .established else .undetermined)).toOption.any
-  (fun (scope, positions) => scope == .established &&
-    positions.all (fun (_, contents) => contents.all (fun reports => reports.all (·.status == FactStatus.undetermined))))
+    verb == (⟨"cn.constitution.art47.undertake"⟩ : ObjectId) &&
+      activity == (⟨"cn.constitution.art20.research"⟩ : ObjectId) then .established else .undetermined)).any
 
+  fun (scope,kind,rows) => scope == .established && kind == .right &&
+    rows == [((⟨"cn.constitution.art20.research"⟩ : ObjectId),.established),((⟨"cn.constitution.art47.creation"⟩ : ObjectId),.undetermined),
+      ((⟨"cn.constitution.art47.otherCulturalActivity"⟩ : ObjectId),.undetermined)]
+#guard (libertyQuery key.citizen key.work .established
+  (fun person country kind => if person == key.citizen && country == (⟨"cn-prc"⟩ : ObjectId)
+    then one (⟨"cn.constitution.citizen"⟩ : ObjectId) .established kind else .undetermined)
+  (fun _ _ _ activity => if activity == ⟨"unrelated.activity"⟩ then .established else .undetermined)).any
+
+  fun (scope,kind,rows) => scope == .established && kind == .right && rows.length == 3 &&
+    rows.all (·.2 == .undetermined)
 private def otherCitizen : CreativeWorkKey := {key with citizen := ⟨"other"⟩}
 private def outcomes47 (who fieldWork usefulWork : CreativeWorkKey) (encouraged helped : FactStatus) :=
   (supportQuery who .established state
-    (fun personProject kind => if personProject == key && kind == encourageCreativeWork.work
+    (fun personProject kind => if personProject == key && kind == (⟨"cn.constitution.art47.work"⟩ : ObjectId)
       then citizenAndCreative else fun _ => .undetermined)
     (fun personProject action => if personProject == fieldWork &&
-      action == encourageCreativeWork.engaged then one developCulture.art else fun _ => .undetermined)
+      action == (⟨"cn.constitution.art47.engaged"⟩ : ObjectId) then one (⟨"cn.constitution.art22.art"⟩ : ObjectId) else fun _ => .undetermined)
     (fun personProject => supportsBenefit (if personProject == usefulWork then .established else .undetermined))
     (fun personProject g action =>
       if personProject != key || state g != .established then .undetermined
-      else if action == encourageCreativeWork.encouragement then encouraged
-      else if action == encourageCreativeWork.assistance then helped else .undetermined)).toOption.map
-    (fun result => result.2.flatMap (fun (position : NKind × List (List NormativeMemberReport)) =>
-      position.2.flatMap (List.filterMap (fun (report : NormativeMemberReport) =>
-        report.member.value.map (fun measure => (measure, result.1, report.status))))))
+      else if action == (⟨"cn.constitution.art47.encouragement"⟩ : ObjectId) then encouraged
+      else if action == (⟨"cn.constitution.art47.assistance"⟩ : ObjectId) then helped else .undetermined)).map
 
+    (fun result => result.2.map fun (measure,status) => (measure,result.1,status))
 private def facts47 : List FactStatus := [.established,.negated,.undetermined]
-open encourageCreativeWork (encouragement assistance)
 #guard facts47.all fun a => facts47.all fun b =>
-  outcomes47 key key key a b == some [(encouragement,.established,a), (assistance,.established,b)]
+  outcomes47 key key key a b == some [((⟨"cn.constitution.art47.encouragement"⟩ : ObjectId),.established,a),
+    ((⟨"cn.constitution.art47.assistance"⟩ : ObjectId),.established,b)]
 #guard [otherWork, otherCitizen].all fun other =>
-  let missing := some [(encouragement, FactStatus.undetermined, FactStatus.undetermined),
-    (assistance, FactStatus.undetermined, FactStatus.undetermined)]
+  let missing := some [((⟨"cn.constitution.art47.encouragement"⟩ : ObjectId),
+    FactStatus.undetermined, FactStatus.undetermined),
+    ((⟨"cn.constitution.art47.assistance"⟩ : ObjectId), FactStatus.undetermined, FactStatus.undetermined)]
   outcomes47 key other key .undetermined .undetermined == missing &&
     outcomes47 key key other .undetermined .undetermined == missing &&
     outcomes47 other other other .established .established == missing
--- Preserve the actual ownership of each qualifier even when the
--- wording and case evidence stay identical.
-#guard
-  let query := encourageCreativeWork.supportRule.query
-  let facts := NormativeMemberCase.mk .established
-    (⟨fun _ => .established⟩ : SourceConditionEvidence) (.dependency .obj)
-    (fun _ _ _ => .established)
-  [``encourageCreativeWork.engaged, ``encourageCreativeWork.benefit].all fun field =>
-    let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := query.tree.fold fun label children =>
-      let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
-      if label.cat.dependency == some .acl && children.any (fun child => child.value.cat.fields.contains field)
-      then node.withDependency .advmod else node
-    changed.components.map (·.text) == query.tree.components.map (·.text) &&
-      (query.evaluate facts).toOption.any (fun (scope, _) => scope == .established) &&
-      (({ query with originCertificate := none, tree := changed }).evaluate facts).toOption.isNone
 
+#guard History.supportedEditions.all fun e => (do
+  let db ← registry47
+  let s ← (db.atEdition (article47.key `encourageCreativeWork) e).toOption
+  let _ ← assistance s
+  for name in [`encourageCreativeWork.engaged,`encourageCreativeWork.benefit] do
+    let clause ← (← loc s name).parent?
+    guard (clause.node.row.grammar.dependency == some .acl &&
+      changedLabel clause (fun g => {g with dependency := some .advmod})
+        (fun modified => some (assistance modified).isSome) == some true)
+  return true : Option Bool) == some true
+end VerifiedRight47
 CNLAW-END-TESTS -/

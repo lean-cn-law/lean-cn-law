@@ -109,124 +109,185 @@ end CnLaw.Semantics.Constitution.RetirementAndSupport
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
-import CnLaw.Kernel.Syntax.Query.SourceQueries.QualifiedCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«044-RetirementAndSupport»
 import CnLawNational.N.Constitution.S001.Part001
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
+import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
+import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.RetirementAndSupport
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«016-StateEnterprise»
+import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«041-CivicSupervision»
+import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«043-RestAndLeave»
 
+namespace VerifiedRight44
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
+open Tests.InstitutionEvidence Tests RetirementAndSupport
+private def registry44 := (History.registryFor [GeneralPrinciple.article1,EthnicRelations.article4,RuleOfLaw.article5,
+  StateEnterprise.article16,CivicSupervision.article41,RestAndLeave.article43,RetirementAndSupport.article44]).toOption
 private def national := CnLawNational.N.Constitution.S001.i_104.rules
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article44] article44).getD []
+
+private structure SystemEvidence where
+  actor : ObjectId
+  kind : NKind
+  law : ObjectId
+  basis : ObjectId
+  system : ObjectId
+  retirement : ObjectId
+  roles : List (ObjectId × ObjectId × List ObjectId)
+
+private def systemAt (e : Edition) : Option SystemEvidence := do
+  let db ← registry44
+  let s ← (db.atEdition (article44.key `implementRetirement) e).toOption
+  let p ← (← loc s `implementRetirement.implementationModality).predication.toOption
+  let adverb ← (← p.predicate.parent?).role .advmod
+  let (prep,reference) ← adverb.adposition .obl
+  guard ((← prep.binding).meaning == some (.legalBasis .sourceRequired))
+  let [law,provision] ← reference.children | none
+  let [.exported link] := law.node.row.grammar.references | none
+  let source ← (law.resolve link).toOption
+  guard (source.target.edition == e && source.term == `constitutionalSupremacy.nationalLawTerm &&
+    law.node.row.grammar.dependency == some .nmod)
+  let [possessor,system] ← p.object.children | none
+  let term ← (s.term `implementRetirement.retirementSystemTerm).toOption
+  guard (term.origin.id == system.id && term.spelling == "退休制度" &&
+    possessor.node.row.grammar.dependency == some .nmod)
+  let [workers,_] ← possessor.children | none
+  let [employee,official] := pieces workers | none
+  let [unit,_] ← (← employee.role .nmod).children | none
+  let [orgs,head] ← unit.children | none
+  let authority ← official.role .nmod
+  let work ← system.role .compound
+  guard (work.id == (← loc s `implementRetirement.retirement).id)
+  return ⟨← idAt p.subject,← p.modality,← idAt law,← idAt provision,← idAt system,← idAt work,
+    [(← idAt employee,← idAt head,← (pieces orgs).mapM idAt),
+      (← idAt official,← idAt authority,[← idAt authority])]⟩
+
+private structure RetiredLife where
+  kind : NKind
+  category : ObjectId
+  retired : ObjectId
+  livelihood : ObjectId
+  providers : List ObjectId
+  action : ObjectId
+  plan : CompiledCondition Facts
+
+private def retiredLife {db : Registry Edition} {k : ProvisionId} (s : Selected db k) : Option RetiredLife := do
+  let p ← (← loc s `protectRetiredLife.rightModality).predication.toOption
+  let [person,_] ← (← p.subject.role .nmod).children | none
+  let condition ← person.role .acl
+  guard (condition.id == (← loc s `protectRetiredLife.actualRetirement).id &&
+    person.node.row.input == some `protectRetiredLife.retiredPerson &&
+    (← person.nominalHead.toOption).id == (← loc s `protectRetiredLife.retiredPerson).id)
+  let [providers,_] ← (← p.object.role .nmod).children | none
+  let root ← (query s `protectRetiredLife).toOption
+  return ⟨← p.modality,← idAt person,← idAt condition,← idAt p.subject,← (pieces providers).mapM idAt,
+    ← idAt p.object,← (interpret root).toOption⟩
+
+private def lifeAt (e : Edition) := do
+  let db ← registry44
+  retiredLife (← (db.atEdition (article44.key `protectRetiredLife) e).toOption)
+
 private def implementationStatus44 (scope : FactStatus) (actor : ObjectId → FactStatus)
     (membership : ObjectId → ObjectId → ObjectId → FactStatus)
     (basis : ObjectId → ObjectId → FactStatus) : Option FactStatus := do
-  let frame := implementRetirement.implementationFrame
-  guard (frame.modality? == some .duty)
-  let subject ← frame.subjectBinding?.bind (·.value)
-  let (law, provision) ← frame.legalProvision?
-  let argument ← frame.argumentAt? .obj
-  let [system] := argument.nominalFrames | none
-  let candidates ← (system.directQualifications.filter (·.role == .nmod)).mapM fun edge => do
-    let [owner] := system.qualifications.filter (fun owner => owner.governed == edge.modifier) | none
-    let kinds := system.qualifications.filter (fun kind => kind.governed == owner.modifier)
-    let options := if kinds.isEmpty then [owner.modifier.value] else kinds.map (·.modifier.value)
-    return FactStatus.any (options.map (fun kind => membership edge.modifier.value kind owner.modifier.value))
-  return scope.and ((actor subject).and ((basis law provision).and (FactStatus.any candidates)))
 
+  let info ← systemAt .amended2018
+  guard (info.kind == .duty)
+  let candidates := info.roles.map fun (job,head,kinds) =>
+    FactStatus.any (kinds.map fun kind => membership job kind head)
+  return FactStatus.all [scope,actor info.actor,basis info.law info.basis,FactStatus.any candidates]
 private def simpleImplementation44 (scope : FactStatus) (actor : ObjectId → FactStatus)
     (membership : ObjectId → ObjectId → FactStatus)
     (basis : ObjectId → ObjectId → FactStatus) : FactStatus :=
   (implementationStatus44 scope actor (fun job kind _ => membership job kind) basis).getD .undetermined
 
-private def protection := protectRetiredLife.model.expected.protection
+private def crossCheck (edition paragraph : String) : Option Bool := do
+  let db ← registry44
+  for e in History.supportedEditions do
+    let s ← (db.atEdition (article44.key `implementRetirement) e).toOption
+    if s.record.site.source.provision.edition != edition then continue
+    let t ← (db.atEdition (article44.key `protectRetiredLife) e).toOption
+    let act ← loc s `implementRetirement.retirement
+    let linked ← loc t `protectRetiredLife.actualRetirement
+    return s.ref == t.ref && t.record.site.source.provision.edition == edition &&
+      s.record.site.source.provision.paragraph == paragraph &&
+      (← idAt act) == (← idAt linked) && act.spelling == linked.spelling
+  none
 #guard
   [("1982-12-04", "1"), ("1988-04-12", "1"),
    ("1993-03-29", "1"), ("1999-03-15", "1"),
    ("2004-03-14", "1"), ("2018-03-11", "1")].all fun (edition, paragraph) =>
-    let citing := { implementRetirement.model.reading.source with provision.edition := edition }
-    (implementRetirement.retirementRef.resolve? citing).any fun use =>
-      use.value == implementRetirement.retirement && use.target.provision.edition == edition &&
-        use.target.provision.paragraph == paragraph
-#guard (implementRetirement.retirementRef.resolve?
-    { implementRetirement.model.reading.source with provision.edition := "unregistered" }).isNone
 
+    crossCheck edition paragraph == some true
+#guard (crossCheck "unregistered" "1").isNone
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.map (·.source.quotation)).eraseDups == national.map (·.quote)
 #guard sentences.all (·.source.provision.paragraph == "1")
-#guard national.map (·.kind) == ([implementRetirement.implementationFrame.modality?.getD .purpose] ++ protection.effect.positions.map (·.modality.value))
 
+#guard History.supportedEditions.all fun e => (systemAt e).any fun x =>
+  (lifeAt e).any fun y => national.map (·.kind) == [x.kind,y.kind]
 private def actor (id : ObjectId) : FactStatus :=
-  if id == implementRetirement.state then .established else .negated
+  if id == (⟨"cn-prc"⟩ : ObjectId) then .established else .negated
 private def membership (worker employer : ObjectId) (status : FactStatus := .established) :
     ObjectId → ObjectId → FactStatus :=
   fun a b => if a == worker && b == employer then status else .negated
 private def law (kind prescription : ObjectId) : FactStatus :=
-  if kind == implementRetirement.law && prescription == implementRetirement.legalBasis
+  if kind == (⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId) &&
+    prescription == (⟨"cn.constitution.art44.legalBasis"⟩ : ObjectId)
   then .established else .negated
 #guard simpleImplementation44 .established actor
-  (membership implementRetirement.employees implementRetirement.enterprise) law == .established
+  (membership (⟨"cn.constitution.art16.congressWorkers"⟩ : ObjectId) (⟨"cn.constitution.art44.enterprise"⟩ : ObjectId)) law == .established
 #guard simpleImplementation44 .established actor
-  (membership implementRetirement.employees implementRetirement.institution) law == .established
+  (membership (⟨"cn.constitution.art16.congressWorkers"⟩ : ObjectId) (⟨"cn.constitution.art44.publicServiceInstitution"⟩ : ObjectId)) law == .established
 #guard simpleImplementation44 .established actor
-  (membership implementRetirement.officials implementRetirement.stateOrgan) law == .established
+  (membership (⟨"cn.constitution.art41.stateOfficial"⟩ : ObjectId) (⟨"cn.constitution.art41.stateOrgan"⟩ : ObjectId)) law == .established
 #guard simpleImplementation44 .established actor
-  (membership implementRetirement.officials implementRetirement.enterprise) law == .negated
+  (membership (⟨"cn.constitution.art41.stateOfficial"⟩ : ObjectId) (⟨"cn.constitution.art44.enterprise"⟩ : ObjectId)) law == .negated
 #guard simpleImplementation44 .established actor
-  (membership implementRetirement.employees implementRetirement.stateOrgan) law == .negated
+  (membership (⟨"cn.constitution.art16.congressWorkers"⟩ : ObjectId) (⟨"cn.constitution.art41.stateOrgan"⟩ : ObjectId)) law == .negated
 #guard simpleImplementation44 .established actor
-  (membership implementRetirement.officials implementRetirement.stateOrgan) (fun _ _ => .undetermined) == .undetermined
-#guard protection.effect.positions.map (·.modality.value) == [.right]
-#guard protection.effect.governing.subjectBinding?.bind (·.value) == some protectRetiredLife.livelihood
-#guard (protection.effect.governing.argumentAt? .obj).any fun arg =>
-  arg.nominalFrames.any (fun nominal => nominal.head == protectRetiredLife.support &&
-    nominal.directQualifications.map (·.modifier.value) ==
-      [implementRetirement.state, protectRetiredLife.society])
+  (membership (⟨"cn.constitution.art41.stateOfficial"⟩ : ObjectId) (⟨"cn.constitution.art41.stateOrgan"⟩ : ObjectId)) (fun _ _ => .undetermined) == .undetermined
 
+#guard History.supportedEditions.all fun e => (lifeAt e).any (·.kind == .right)
+#guard History.supportedEditions.all fun e => (lifeAt e).any (·.livelihood == (⟨"cn.constitution.art44.livelihood"⟩ : ObjectId))
+#guard History.supportedEditions.all fun e => (lifeAt e).any fun r =>
+  r.action == (⟨"cn.constitution.art44.supportForRetiredLife"⟩ : ObjectId) &&
+    r.providers == [(⟨"cn-prc"⟩ : ObjectId),(⟨"cn.constitution.art44.society"⟩ : ObjectId)]
 private def retiree : ObjectId := ⟨"article44.case.retiree"⟩
 private def otherRetiree : ObjectId := ⟨"article44.case.other"⟩
 private def nativeProtection44 (who : ObjectId) (scope : FactStatus)
     (retirement : ObjectId → ObjectId → ObjectId → FactStatus)
-    (observe : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) : Except ConditionError (FactStatus × List ScopedQualifiedMemberReport) :=
-  let facts : ScopedQualifiedMemberCase :=
-    { scope := scope
-      holder := ⟨who, fun _ _ => .undetermined, retirement⟩
-      memberRole := .obj
-      qualifierRole := .nmod
-      referent := fun edge => some edge.modifier.value
-      identity := fun _ edge actual => FactStatus.ofBool (actual == edge.modifier.value)
-      qualification := fun _ _ _ => .undetermined
-      reference := fun _ => none
-      observe := fun modality content edge provider =>
-        if modality.value == .right then
-          match content.subjectBinding?.bind (·.value) with
-          | some livelihood => observe who provider livelihood edge.governed.value
-          | none => .undetermined
-        else .undetermined }
-  protectRetiredLife.protection.query.evaluate facts
 
+    (observe : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) : Option (FactStatus × List FactStatus) := do
+  let r ← lifeAt .amended2018
+  let due ← ScopeEvidence.observe r.plan scope [(`protectRetiredLife.retiredPerson,retirement who r.category r.retired)]
+  return (due,r.providers.map fun p => observe who p r.livelihood r.action)
 private def observedMeasures (subject : ObjectId) (retired stateStatus societyStatus : FactStatus) :=
   (nativeProtection44 subject .established
-    (fun who kind action => if who == retiree && kind == protectRetiredLife.retiredPerson &&
-      action == protectRetiredLife.actualRetirement then retired else .undetermined)
+    (fun who kind action => if who == retiree && kind == (⟨"cn.constitution.art44.retiredPerson"⟩ : ObjectId) &&
+      action == (⟨"cn.constitution.art44.retirement"⟩ : ObjectId) then retired else .undetermined)
     (fun who actor target action =>
-      if who != retiree || target != protectRetiredLife.livelihood || action != protectRetiredLife.support then .undetermined
-      else if actor == implementRetirement.state then stateStatus
-      else if actor == protectRetiredLife.society then societyStatus else .undetermined)).toOption.map fun (due,reports) =>
-      (due, reports.map (fun (report : ScopedQualifiedMemberReport) => report.observation))
-
+      if who != retiree || target != (⟨"cn.constitution.art44.livelihood"⟩ : ObjectId) ||
+        action != (⟨"cn.constitution.art44.supportForRetiredLife"⟩ : ObjectId) then .undetermined
+      else if actor == (⟨"cn-prc"⟩ : ObjectId) then stateStatus
+      else if actor == (⟨"cn.constitution.art44.society"⟩ : ObjectId) then societyStatus else .undetermined))
 private def evidenceStatuses : List FactStatus := [.established, .negated, .undetermined]
 #guard evidenceStatuses.all fun retired => evidenceStatuses.all fun a => evidenceStatuses.all fun b =>
   observedMeasures retiree retired a b == some (retired, [a,b])
 #guard observedMeasures otherRetiree .established .established .established ==
   some (.undetermined,[.undetermined,.undetermined])
-#guard protection.activeStatus (.established,.established) == .established
-#guard protection.activeStatus (.established,.undetermined) == .undetermined
-#guard protection.activeStatus (.established,.negated) == .negated
 
-#guard implementRetirement.termEntries.get.any (fun r => r.spelling == "退休制度" && r.declaresTerm)
-
+private def active44 (inputs : FactStatus × FactStatus) := (lifeAt .amended2018).bind fun r =>
+  ScopeEvidence.observe r.plan inputs.1 [(`protectRetiredLife.retiredPerson,inputs.2)]
+#guard active44 (.established,.established) == some .established
+#guard active44 (.established,.undetermined) == some .undetermined
+#guard active44 (.established,.negated) == some .negated
+#guard History.supportedEditions.all fun e => (systemAt e).isSome
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article44] article44 (fun site index =>
   if site.source.quotation.startsWith "国家依照" then (CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex index).any fun geo =>
     geo.positions.any fun first =>
@@ -236,12 +297,11 @@ private def evidenceStatuses : List FactStatus := [.established, .negated, .unde
   else true)).isSome
 private def governanceEvidence (fact : FactStatus) (lawKey basisKey : ObjectId) : FactStatus :=
   simpleImplementation44 .established actor
-    (membership implementRetirement.officials implementRetirement.stateOrgan)
+    (membership (⟨"cn.constitution.art41.stateOfficial"⟩ : ObjectId) (⟨"cn.constitution.art41.stateOrgan"⟩ : ObjectId))
     (fun l b => if l == lawKey && b == basisKey then fact else .undetermined)
 #guard [.established, .negated, .undetermined].all (fun evidence =>
-  governanceEvidence evidence implementRetirement.law implementRetirement.legalBasis == evidence)
-#guard governanceEvidence .established implementRetirement.legalBasis implementRetirement.law == .undetermined
-
+  governanceEvidence evidence (⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId) (⟨"cn.constitution.art44.legalBasis"⟩ : ObjectId) == evidence)
+#guard governanceEvidence .established (⟨"cn.constitution.art44.legalBasis"⟩ : ObjectId) (⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId) == .undetermined
 
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article44] article44 (fun site index =>
   if site.source.quotation.startsWith "国家依照" then (CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex index).any fun geo =>
@@ -256,8 +316,7 @@ private def governanceEvidence (fact : FactStatus) (lawKey basisKey : ObjectId) 
     geo.markerUnder "国家和社会的" "的"
   else true)).isSome
 
-#print axioms implementRetirement.implementationFrame
-
+#print axioms implementationStatus44
 open CnLaw.Semantics.Constitution
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article44] article44 (fun site index =>
   (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
@@ -270,82 +329,83 @@ open CnLaw.Semantics.Constitution
         groups.contains ["企业事业组织的职工和国家机关工作人员的", "退休制度"]
       else groups.contains ["退休人员的", "生活"] && groups.contains ["国家", "和", "社会"]
 )).isSome
-#guard implementRetirement.termEntries.get.any fun r =>
-  !r.declaresTerm && r.term == RuleOfLaw.constitutionalSupremacy.nationalLawTerm
 
+#guard History.supportedEditions.all fun e => (systemAt e).any fun r =>
+  r.law == (⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId) && r.basis == (⟨"cn.constitution.art44.legalBasis"⟩ : ObjectId)
 private def event44 : ObjectId := ⟨"case"⟩
 private def unit44 : ObjectId := ⟨"unit"⟩
 private def system44 (e who employer role kind : ObjectId) (done : FactStatus) :=
-  let frame := implementRetirement.implementationFrame
   let member := (fun (event person unit job group head : ObjectId) =>
       if event != event44 || person != retiree || unit != unit44 then .undetermined
       else if job == role && group == kind &&
-        head == (if role == RestAndLeave.supportRest.employee then implementRetirement.organizationalScope
-          else CivicSupervision.oversight.criticizedOrgan) then .established else .negated)
-  let basis := (fun (event system l b : ObjectId) => if event == event44 && system == implementRetirement.retirementSystem
+        head == (if role == (⟨"cn.constitution.art16.congressWorkers"⟩ : ObjectId) then (⟨"cn.constitution.art44.employingOrganization"⟩ : ObjectId)
+          else (⟨"cn.constitution.art41.stateOrgan"⟩ : ObjectId)) then .established else .negated)
+  let basis := (fun (event system l b : ObjectId) => if event == event44 &&
+    system == (⟨"cn.constitution.art44.retirementSystem"⟩ : ObjectId)
       then law l b else .undetermined)
   let performed := (fun (event g system : ObjectId) => if event == event44 && actor g == .established &&
-      system == implementRetirement.retirementSystem then .established else .undetermined)
+      system == (⟨"cn.constitution.art44.retirementSystem"⟩ : ObjectId) then .established else .undetermined)
   let retired := (fun (event person action : ObjectId) => if event == event44 && person == retiree &&
-      action == implementRetirement.retirement then done else .undetermined)
+      action == (⟨"cn.constitution.art44.retirement"⟩ : ObjectId) then done else .undetermined)
   ((do
-    let argument ← frame.argumentAt? .obj
-    let [target] := argument.nominalFrames | none
-    let actual ← frame.subjectBinding?.bind (·.value)
-    let [retirement] := target.directQualifications.filter (·.role == .compound) | none
-    let due ← implementationStatus44 .established actor
-      (member e who employer) (basis e target.head)
-    return (due, performed e actual target.head, retired e who retirement.modifier.value)) :
+
+    let info ← systemAt .amended2018
+    let due ← implementationStatus44 .established actor (member e who employer) (basis e info.system)
+    return (due,performed e info.actor info.system,retired e who info.retirement)) :
       Option (FactStatus × FactStatus × FactStatus)).getD (.undetermined,.undetermined,.undetermined)
 
-open implementRetirement (enterprise institution employees stateOrgan officials)
-#guard enterprise != institution && employees != officials && stateOrgan != enterprise && stateOrgan != institution
+#guard (⟨"cn.constitution.art44.enterprise"⟩ : ObjectId) != (⟨"cn.constitution.art44.publicServiceInstitution"⟩ : ObjectId) && (⟨"cn.constitution.art16.congressWorkers"⟩ : ObjectId) != (⟨"cn.constitution.art41.stateOfficial"⟩ : ObjectId) && (⟨"cn.constitution.art41.stateOrgan"⟩ : ObjectId) != (⟨"cn.constitution.art44.enterprise"⟩ : ObjectId) && (⟨"cn.constitution.art41.stateOrgan"⟩ : ObjectId) != (⟨"cn.constitution.art44.publicServiceInstitution"⟩ : ObjectId)
 #guard evidenceStatuses.all fun done =>
-  [(employees, enterprise), (employees, institution), (officials, stateOrgan)].all fun (role, kind) =>
+  [((⟨"cn.constitution.art16.congressWorkers"⟩ : ObjectId), (⟨"cn.constitution.art44.enterprise"⟩ : ObjectId)),
+    ((⟨"cn.constitution.art16.congressWorkers"⟩ : ObjectId),
+    (⟨"cn.constitution.art44.publicServiceInstitution"⟩ : ObjectId)),
+    ((⟨"cn.constitution.art41.stateOfficial"⟩ : ObjectId),
+    (⟨"cn.constitution.art41.stateOrgan"⟩ : ObjectId))].all fun (role, kind) =>
     let query := fun event person unit => system44 event person unit role kind done
     query event44 retiree unit44 == (.established, .established, done) &&
     query event44 otherRetiree unit44 == (.undetermined, .established, .undetermined) &&
     query unit44 retiree unit44 == (.undetermined, .undetermined, .undetermined) &&
     (query event44 retiree event44).1 == .undetermined
-#guard [(officials, enterprise), (officials, institution), (employees, stateOrgan)].all fun (role, kind) =>
+#guard [((⟨"cn.constitution.art41.stateOfficial"⟩ : ObjectId), (⟨"cn.constitution.art44.enterprise"⟩ : ObjectId)),
+  ((⟨"cn.constitution.art41.stateOfficial"⟩ : ObjectId),
+  (⟨"cn.constitution.art44.publicServiceInstitution"⟩ : ObjectId)),
+  ((⟨"cn.constitution.art16.congressWorkers"⟩ : ObjectId),
+  (⟨"cn.constitution.art41.stateOrgan"⟩ : ObjectId))].all fun (role, kind) =>
   (system44 event44 retiree unit44 role kind .established).1 == .negated
-
 -- 保障只核退休人员身份，履行情况分别取自同一事件中对同一人的保障。
 private def security44 (e who : ObjectId) (retired publicAid socialAid : FactStatus) :=
   (nativeProtection44 who .established
     (fun person k act => if e == event44 && person == retiree &&
-      k == protectRetiredLife.retiredPerson && act == implementRetirement.retirement then retired else .undetermined)
+      k == (⟨"cn.constitution.art44.retiredPerson"⟩ : ObjectId) &&
+        act == (⟨"cn.constitution.art44.retirement"⟩ : ObjectId) then retired else .undetermined)
     (fun person g obj act => if e != event44 || person != retiree ||
-      obj != protectRetiredLife.livelihood || act != protectRetiredLife.support then .undetermined
+      obj != (⟨"cn.constitution.art44.livelihood"⟩ : ObjectId) ||
+        act != (⟨"cn.constitution.art44.supportForRetiredLife"⟩ : ObjectId) then .undetermined
       else if actor g == .established then publicAid
-      else if g == protectRetiredLife.society then socialAid else .undetermined)).toOption.map fun (due,reports) =>
-      (due, reports.map (fun (report : ScopedQualifiedMemberReport) => report.observation))
+      else if g == (⟨"cn.constitution.art44.society"⟩ : ObjectId) then socialAid else .undetermined))
 #guard evidenceStatuses.all fun r => evidenceStatuses.all fun a => evidenceStatuses.all fun b =>
   security44 event44 retiree r a b == some (r,[a,b])
 #guard [(unit44, retiree), (event44, otherRetiree)].all fun (e,p) =>
   security44 e p .established .established .established ==
     some (.undetermined,[.undetermined,.undetermined])
 
--- Retired modifies the actual bound person; neither a generic action
--- nor a neighboring source condition supplies the classification.
-#guard protectRetiredLife.syntax.qualifiedNominalAt `retiredPerson ==
-  some (protectRetiredLife.retiredPerson,[implementRetirement.retirement])
-#guard (protectRetiredLife.syntax.qualifiedNominalAt `actualRetirement).isNone
-#guard
-  let original := protectRetiredLife.syntax
-  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
-    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``protectRetiredLife.actualRetirement then node.withDependency .obj else node
-  changed.components.map (·.text) == original.components.map (·.text) &&
-    (changed.qualifiedNominalAt `retiredPerson).isNone
-
-#guard article44.retainedEditions.all fun edition =>
-  (implementRetirement.implementationFrame.queryAt edition).any fun query =>
-    query.value.modality? == some .duty &&
-    query.value.subjectBinding?.bind (·.value) == some implementRetirement.state &&
-    query.value.legalProvision? == some (implementRetirement.law,implementRetirement.legalBasis) &&
-    (query.value.argumentAt? .obj).any fun argument => argument.nominalFrames.any fun frame =>
-      frame.head == implementRetirement.retirementSystem &&
-      (frame.directQualifications.filter (·.role == .nmod)).map (·.modifier.value) ==
-        [implementRetirement.employees,implementRetirement.officials]
+#guard History.supportedEditions.all fun e => (lifeAt e).any fun r =>
+  r.category == (⟨"cn.constitution.art44.retiredPerson"⟩ : ObjectId) &&
+    r.retired == (⟨"cn.constitution.art44.retirement"⟩ : ObjectId)
+#guard History.supportedEditions.all fun e => (lifeAt e).any fun r =>
+  r.plan.inputs == [`protectRetiredLife.retiredPerson] && !r.plan.inputs.contains `protectRetiredLife.actualRetirement
+#guard History.supportedEditions.all fun e => (do
+  let db ← registry44
+  let s ← (db.atEdition (article44.key `protectRetiredLife) e).toOption
+  changedLabel (← loc s `protectRetiredLife.actualRetirement) (fun g => {g with dependency := some .obj})
+    (fun edited => some (retiredLife edited).isSome) : Option Bool) == some true
+#guard History.supportedEditions.all fun e => (systemAt e).any fun info =>
+  info.kind == .duty && info.actor == (⟨"cn-prc"⟩ : ObjectId) &&
+    info.law == (⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId) &&
+  info.basis == (⟨"cn.constitution.art44.legalBasis"⟩ : ObjectId) &&
+    info.system == (⟨"cn.constitution.art44.retirementSystem"⟩ : ObjectId) &&
+  info.roles == [((⟨"cn.constitution.art16.congressWorkers"⟩ : ObjectId),(⟨"cn.constitution.art44.employingOrganization"⟩ : ObjectId),
+    [(⟨"cn.constitution.art44.enterprise"⟩ : ObjectId),(⟨"cn.constitution.art44.publicServiceInstitution"⟩ : ObjectId)]),
+    ((⟨"cn.constitution.art41.stateOfficial"⟩ : ObjectId),(⟨"cn.constitution.art41.stateOrgan"⟩ : ObjectId),[(⟨"cn.constitution.art41.stateOrgan"⟩ : ObjectId)])]
+end VerifiedRight44
 CNLAW-END-TESTS -/
