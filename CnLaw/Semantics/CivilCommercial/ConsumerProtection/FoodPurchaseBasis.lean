@@ -656,4 +656,28 @@ theorem bridge_buyer_knowledge_never_substitutes_role (e : Evidence) (p : Purcha
     simp [bridgeTenfold, FoodSafetyTenfold.punitiveTriggered, hPend]
   · simp [bridgeTenfold, FoodSafetyTenfold.punitiveTriggered]
 
+/-- 第148条第2款责任成立且走价款十倍基准时，若基数审查认定不属于第1条合理生活消费路径
+（`.outsideOrdinary`），公开桥接入口返回 `.outsideArticle1Route`，不并入待核。 -/
+theorem bridge_outside_ordinary_route (e : Evidence) (p : Purchase) (rest : List Purchase)
+    (liability : FoodSafetyTenfold.FoodSafetyCase) (unitPriceFen : Option Nat)
+    (hTrig : FoodSafetyTenfold.punitiveTriggered liability = true)
+    (hBasis : liability.basis = .tenfoldPrice)
+    (hOut : purchaseBasis.expected e p rest = .outsideOrdinary) :
+    foodTenfoldBridgeModel.expected e p rest liability unitPriceFen = .outsideArticle1Route := by
+  rw [tenfoldBridge_expected_eq]
+  simp [bridgeTenfold, hTrig, hBasis, hOut]
+
+/-- 第148条第2款责任成立且走价款十倍基准时，合理量路径核定支持数量为正（`some (n + 1)`）
+但统一单价未核定（`none`），公开桥接入口保持 `.pendingFacts`，不推断均价或误发保底金额。 -/
+theorem bridge_reasonable_missing_unit_price_pending (e : Evidence) (p : Purchase)
+    (rest : List Purchase) (liability : FoodSafetyTenfold.FoodSafetyCase)
+    (v : Review) (n : Nat)
+    (hTrig : FoodSafetyTenfold.punitiveTriggered liability = true)
+    (hBasis : liability.basis = .tenfoldPrice)
+    (hRev : purchaseBasis.expected e p rest = .reasonable v)
+    (hWithin : v.within = some (n + 1)) :
+    foodTenfoldBridgeModel.expected e p rest liability none = .pendingFacts := by
+  rw [tenfoldBridge_expected_eq]
+  simp [bridgeTenfold, hTrig, hBasis, hRev, hWithin]
+
 end CnLaw.Semantics.FoodPurchaseBasis

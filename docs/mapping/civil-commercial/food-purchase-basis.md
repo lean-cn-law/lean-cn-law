@@ -34,10 +34,10 @@
 | 法源条款 | 桥接边界 | 定理 |
 | --- | --- | --- |
 | 第148条第2款；解释第19条 | 公开模型入口与桥接函数全等。责任未触发时优先于待核证据阻断赔偿；损失三倍基准单独标识，不与价款十倍混算。 | `tenfoldBridge_expected_eq`、`bridge_liability_false_decides`、`bridge_loss_basis_not_mixed` |
-| 解释第1、12条 | 购买者明知或法院合理量上限未核定时恒为待核，不变成零支持量或保底金额；核定为零与未核定零分别对应不同构造子，并证明两结果不相等。 | `bridge_pending_never_amount`、`bridge_unassessed_limit_pending`、`bridge_zero_limit_no_amount`、`bridge_none_limit_distinct_zero_limit` |
+| 解释第1、12条 | 责任成立且为价款十倍请求时，明知审查未结，或已证明明知但合理量尚未核定，返回待核；不变成零支持量或保底金额；核定为零与未核定零分别对应不同构造子，并证明两结果不相等。 | `bridge_pending_never_amount`、`bridge_unassessed_limit_pending`、`bridge_zero_limit_no_amount`、`bridge_none_limit_distinct_zero_limit` |
 | 第148条第2款；解释第12条 | 若把零支持量对应的零基数直接喂给金额函数，会错误得到 1,000 元保底；本桥接对核定零数量返回独立状态。实付缺失同样保持待核。 | `bridge_zero_limit_beats_naive_floor`、`bridge_actual_missing_never_zero` |
 | 解释第1条第2款 | 实付路径基数等于本诉同组实付合计，不受合理量上限影响。基数达到 100 元后每多实付 1 分，增加赔偿恰多 10 分；基数 99.99 元与 100.00 元的增加赔偿同为 1,000 元，但千元保底补足额分别为 10 分与 0 分。 | `bridge_actual_amount_formula`、`bridge_actual_cent_step`、`bridge_floor_topup_boundary` |
-| 解释第12至14条 | 统一单价下支持数量为正时，价款基数为单价乘支持数量。在分购模型的正数量共同适用域内，桥接增加赔偿与 `FoodSplitQuantity.evaluate` 的十倍金额完全一致。 | `bridge_reasonable_pos_amount`、`bridge_common_domain_matches_split` |
+| 解释第1、12至14条 | 责任成立且为价款十倍请求时：基数属第1条路径范围外返回范围外状态；合理量路径支持数量为正但统一单价未核定时保持待核；统一单价已知时价款基数为单价乘支持数量，在分购模型的正数量共同适用域内桥接增加赔偿与 `FoodSplitQuantity.evaluate` 的十倍金额完全一致。 | `bridge_outside_ordinary_route`、`bridge_reasonable_missing_unit_price_pending`、`bridge_reasonable_pos_amount`、`bridge_common_domain_matches_split` |
 | 解释第12、13条 | 单价 60 元、两笔各一件、上限两件时，分购模型因逐笔基数未达百元而返回缺失，但桥接仍核定总数两件、基数 120 元并算出 1,200 元。异价两笔各一件、只支持一件时，未给统一单价不猜均价或任选一笔；错用单价会改变最终金额；无明知实付路径基数为两笔实付合计。 | `bridge_domain_wider_than_split_counterexample`、`bridge_unequal_price_no_guessing` |
 | 第148条第2款主体要件 | 购买者明知已证不能替代经营者明知：经营者不明知时恒无惩罚性赔偿；生产者在经营者明知为否下仍进入审查；无害且不误导的标签瑕疵直接阻断责任。 | `bridge_buyer_knowledge_never_substitutes_role` |
 
