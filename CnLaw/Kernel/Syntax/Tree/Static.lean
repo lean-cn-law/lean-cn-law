@@ -16,6 +16,9 @@ inductive Link where
   | term (target : Lean.Name)
   | temporalConcept (target : Lean.Name)
   | termAtType (target : Lean.Name)
+  | parent (levels : Nat)
+  | inherited (target : Lean.Name)
+  | quantifiedObjects (target : Lean.Name)
   deriving DecidableEq
 
 /-- An explicit reading is local to the occurrence. The default has
@@ -36,6 +39,7 @@ structure Attachment where
   confirmedApposition : Option ConfirmedApposition := none
   pairedWith : Option Lean.Name := none
   controlledSubject : Bool := false
+  controlledSubjectFrom : Option Lean.Name := none
   scope : List (String × String) := []
   deriving DecidableEq
 

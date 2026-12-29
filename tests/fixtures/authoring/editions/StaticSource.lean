@@ -79,9 +79,9 @@ example (facts : Facts) : result facts = some ((facts `b).and (facts `a)) := by
 private def thousand : Bool := Id.run do
   let domain := Edition.EditionOrdinals.from (List.range 1001)
   let plan : List (TimedRow Unit Nat) := [
-    ⟨token `a, none, []⟩,
-    ⟨token `b, some ⟨500,1000⟩, []⟩,
-    ⟨{ shape := .branch 2, grammar := (), names := [`root] }, none, []⟩]
+    ⟨token `a, none, [], false⟩,
+    ⟨token `b, some ⟨500,1000⟩, [], false⟩,
+    ⟨{ shape := .branch 2, grammar := (), names := [`root] }, none, [], false⟩]
   let .ok table := changes domain plan | return false
   let .ok t := table.treeAt 499 | return false
   let .ok u := table.treeAt 500 | return false
@@ -95,11 +95,11 @@ private def thousand : Bool := Id.run do
 
 private def isolated : Bool := Id.run do
   let domain := Edition.EditionOrdinals.from [false, true]
-  let .ok table := changes domain [⟨token `a, none, [(⟨1,1⟩,()),(⟨1,1⟩,())]⟩] | return false
+  let .ok table := changes domain [⟨token `a, none, [(⟨1,1⟩,()),(⟨1,1⟩,())], false⟩] | return false
   let .ok t := table.treeAt false | return false
   return t.index.text == "甲" && rejected (table.treeAt true) .conflict &&
     rejected table.audit .conflict &&
-    rejected (changes domain [⟨token `a, some ⟨1,0⟩, []⟩]) .invalidTree
+    rejected (changes domain [⟨token `a, some ⟨1,0⟩, [], false⟩]) .invalidTree
 
 #guard isolated
 
@@ -136,5 +136,16 @@ private def rejectsOutsideInput : Bool :=
   | _ => false
 
 #guard rejectsOutsideInput
+
+private def suppressedChild : Bool := Id.run do
+  let plan : List (TimedRow Unit Nat) := [
+    { row := token `a, requireLabel := true },
+    { row := {shape := .branch 1, grammar := ()}, window := some ⟨1,1⟩ },
+    { row := token `b }, { row := {shape := .branch 2, grammar := ()} }]
+  let .ok [child, parent] := realize plan 0 | return false
+  return child.names == [`b] && parent.shape == .branch 1 &&
+    rejected (realize plan 1) .missingEvidence
+
+#guard suppressedChild
 
 end StaticSourceFixture

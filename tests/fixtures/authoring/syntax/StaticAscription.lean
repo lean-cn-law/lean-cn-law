@@ -69,12 +69,12 @@ private def termPlan (duplicate : Bool) : List (TimedRow Label Bindings) :=
   let word : Row Label Bindings := {shape := .token "甲", grammar := {category := .lex .NOUN}}
   let term := { word with exports := [`source.term] }
   let root : Row Label Bindings := {shape := .branch 3, grammar := {category := .S}}
-  [⟨word, some ⟨1,1⟩, []⟩, ⟨term, none, []⟩,
-    ⟨if duplicate then term else word, some ⟨0,0⟩, []⟩, ⟨root, none, []⟩]
+  [⟨word, some ⟨1,1⟩, [], false⟩, ⟨term, none, [], false⟩,
+    ⟨if duplicate then term else word, some ⟨0,0⟩, [], false⟩, ⟨root, none, [], false⟩]
 
 private def citePlan : List (TimedRow Label Bindings) :=
   [⟨{ shape := .token "甲甲", grammar := {category := .lex .NOUN, references := [.exported `short]},
-      names := [`citing] }, none, []⟩]
+      names := [`citing] }, none, [], false⟩]
 
 private def checkLink (e duplicate : Bool) : Bool := Id.run do
   let entries : List (Entry Bool Label Bindings) :=
@@ -125,5 +125,29 @@ private def checkReadings : Bool := Id.run do
     single.id == b.id && a.id != b.id
 
 #guard checkReadings
+
+private def moving := inspect_static%
+  | S events source 1 "1"
+    | NOUN .any source "1[1].1" retained_from false through false
+      source "1[1].2" retained_from true condition
+      | NOUN "甲" as first
+      | CCONJ "或"
+      | NOUN "乙" .conj as second
+    | VERB category NOUN .appos retained_from true
+      | VERB "丙"
+
+private def checkEvents : Bool := Id.run do
+  let .ok table := moving | return false
+  let .ok before := table.treeAt false | return false
+  let .ok after := table.treeAt true | return false
+  let [a,c,b,p,v,h,_] := before.rows | return false
+  let [_,_,_,q,_,k,_] := after.rows | return false
+  return a.input == some `events.first && b.input == some `events.second &&
+    c.input.isNone && v.input.isNone && p.group == some .any &&
+    p.grammar.address == LawSource.ArticlePosition.parse? "1[1].1" &&
+    q.grammar.address == LawSource.ArticlePosition.parse? "1[1].2" &&
+    h.grammar.dependency.isNone && k.grammar.dependency == some .appos
+
+#guard checkEvents
 
 end StaticAscriptionFixture

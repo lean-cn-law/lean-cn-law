@@ -23,6 +23,7 @@ structure TimedRow (Grammar Value : Type) where
   row : Row Grammar Value
   window : Option Interval := none
   labels : List (Interval × Grammar) := []
+  requireLabel : Bool := false
 
 variable {G V E : Type}
 
@@ -32,7 +33,7 @@ counts visible postorder rows in each original subtree. -/
 def realize (plan : List (TimedRow G V)) (ordinal : Nat) :
     Except Failure (Program G V) := do
   let mut stack : List Nat := []
-  let mut rows := []
+  let mut rows : List (Except Failure (Row G V)) := []
   for entry in plan do
     let n := match entry.row.shape with
       | .token _ => 0
@@ -45,16 +46,17 @@ def realize (plan : List (TimedRow G V)) (ordinal : Nat) :
       rows := rows.drop size
       stack := 0 :: rest
     else
-      let grammar ← match entry.labels.filter (fun p => p.1.contains ordinal) with
-        | [] => pure entry.row.grammar
+      let grammar : Except Failure G := match entry.labels.filter (fun p => p.1.contains ordinal) with
+        | [] => if entry.requireLabel then throw .missingEvidence else pure entry.row.grammar
         | [(_, g)] => pure g
         | _ => throw .conflict
       let shape := if n == 0 then entry.row.shape else .branch (children.countP (· != 0))
-      rows := { entry.row with shape, grammar } :: rows
+      rows := (grammar.map fun g => { entry.row with shape, grammar := g }) :: rows
       stack := (size + 1) :: rest
   let [size] := stack | throw .invalidTree
   if size == 0 then throw .absent
-  return rows.reverse
+  -- Check labels only on rows surviving every ancestor window.
+  rows.reverse.mapM id
 
 /-- One delayed preparation per change boundary, even if the governing
 instrument has thousands of unrelated amendments. -/

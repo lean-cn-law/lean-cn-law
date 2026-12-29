@@ -40,6 +40,8 @@ private structure Fields where
   address : Option Term := none
   segments : Array Term := #[]
   expected : Array Term := #[]
+  overrides : Array (Term × Term) := #[]
+  implicitInput : Bool := false
   values : Array Term := #[]
   input : Option Name := none
   distribution : Option Term := none
@@ -53,6 +55,9 @@ private def bound (f : Fields) (key : Name) (ty : Option Term) (value : Term) :
 
 private def link (v : Term) : MacroM Term := do
   match v with
+  | `((.term ($method:ident (α := ObjectId)))) =>
+    if method.getId.getString! != "holds" then Macro.throwErrorAt method "expected quantifier application"
+    `(Link.quantifiedObjects $(quote method.getId.getPrefix))
   | `(.term $id:ident) => `(Link.term $(quote id.getId))
   | `(.temporalConcept $id:ident) => `(Link.temporalConcept $(quote id.getId))
   | `(.termAtType $id:ident) => `(Link.termAtType $(quote id.getId))
@@ -78,6 +83,10 @@ private partial def declarations (owner node : Name) (f : Fields) (body : Term) 
   | `(use_term $target:ident => $rest:term) =>
     let edge ← `(Link.exported $(quote target.getId))
     declarations owner node { f with references := f.references.push edge } rest
+  | `($method:ident [$target:ident]) =>
+    unless method.getId == node.str "inheritInterpretations" do
+      Macro.throwErrorAt method "unsupported interpretation operation"
+    return { f with references := f.references.push (← `(Link.inherited $(quote target.getId))) }
   | _ => Macro.throwErrorAt body "expected static declarations at this occurrence"
 
 private def annotations (owner : Name) (f : Fields) (note : Term) : MacroM Fields := do
@@ -98,7 +107,7 @@ private def annotations (owner : Name) (f : Fields) (note : Term) : MacroM Field
     | `formalization =>
       let `(fun $node:ident => $body:term) := v | Macro.throwErrorAt v "expected local declarations"
       result ← declarations owner node.getId result body
-    | `syntaxRef | `syntaxCandidates | `confirmedApposition | `pairedWith | `controlledSubject | `scope =>
+    | `syntaxRef | `syntaxCandidates | `confirmedApposition | `pairedWith | `controlledSubject | `controlledSubjectFrom | `scope =>
       result := { result with details := result.details.push field }
     | `description | `explanation => pure ()
     | _ => Macro.throwErrorAt key "unsupported semantic annotation in static source"
@@ -172,7 +181,7 @@ private def row (tag : Ident) (marks : Array Ident) (shape : Term) (f : Fields)
       [$links,*] $facets $slot $readings $metadata $linking $address [$segments,*] [$expected,*])
       $(quote f.names.toList) $values $(quote f.input) $operation $edge $(quote f.exports.toList))
 
-private def timed (domain data : Term) (window : Option (TSyntax `articleNodeWindow)) :
+private def windowTerm (domain : Term) (window : Option (TSyntax `articleNodeWindow)) :
     MacroM Term := do
   let bounds ← match window with
     | none => `(none)
@@ -185,7 +194,45 @@ private def timed (domain data : Term) (window : Option (TSyntax `articleNodeWin
       | `(articleNodeWindow| through $last:term) =>
         `(some (Interval.ofBounds $domain none (some $last)))
       | _ => Macro.throwErrorAt w "invalid temporal selection"
-  `(TimedRow.mk $data $bounds [])
+  pure bounds
+
+private def timed (domain data : Term) (window : Option (TSyntax `articleNodeWindow))
+    (f : Fields := {}) : MacroM Term := do
+  let bounds ← windowTerm domain window
+  if f.overrides.isEmpty then return ← `(TimedRow.mk $data $bounds [] false)
+  let base := mkIdent (← MonadQuotation.addMacroScope `baseRow)
+  let variants ← f.overrides.mapM fun (period, update) =>
+    `(($period, ($update : Label → Label) ($base:ident).grammar))
+  let required := f.address.isSome
+  `(let $base : Row Label Bindings := $data
+    TimedRow.mk $base $bounds [$variants,*] $(quote required))
+
+private def positions (domain : Term) (f : Fields) (addr : TSyntax `articleSourceParagraph) :
+    MacroM Fields := do
+  if f.address.isSome then Macro.throwErrorAt addr "duplicate source address"
+  let checked (txt : StrLit) := do
+    if (LawSource.ArticlePosition.parse? txt.getString).isNone then Macro.throwErrorAt txt "invalid source address"
+    `(LawSource.ArticlePosition.parse? $txt)
+  if let `(articleSourceParagraph| $txt:str) := addr then
+    return { f with address := some (← checked txt) }
+  unless addr.raw.isOfKind `CnLaw.Syntax.articleSourceParagraphWindows do
+    Macro.throwErrorAt addr "missing printed address"
+  let mut parts := #[(addr.raw[0], addr.raw[1])]
+  for part in addr.raw[2].getArgs do
+    unless part[1].getArgs.isEmpty do Macro.throwErrorAt part "expected a relative position"
+    parts := parts.push (part[2], part[3])
+  let mut overrides := f.overrides
+  for (txt,w) in parts do
+    let `(articleSourceWindow| retained_from $lo:term $[through $hi:term]?) :=
+        (⟨w⟩ : TSyntax `articleSourceWindow) | Macro.throwErrorAt w "invalid source window"
+    let last ← match hi with
+      | some endKey => `(some $endKey)
+      | none => `(none)
+    let interval ← `(Interval.ofBounds $domain (some $lo) $last)
+    let a ← checked ⟨txt⟩
+    let update ← `(fun g : Label => { g with address := $a })
+    overrides := overrides.push (interval, update)
+  return { f with overrides, address := some (← `(none)) }
 
 private def projection (ty : Term) : MacroM Term := do
   match ty with
@@ -194,7 +241,7 @@ private def projection (ty : Term) : MacroM Term := do
   | `((List SourceNominalFrame)) => `(Projection.nominalList)
   | _ => Macro.throwErrorAt ty "unknown typed structural projection"
 
-private def specField (owner : Name) (f : Fields) (spec : TSyntax `articlePhraseExport) :
+private def specField (domain : Term) (owner : Name) (f : Fields) (spec : TSyntax `articlePhraseExport) :
     MacroM Fields := do
   match spec with
   | `(articlePhraseExport| as $id:ident : $ty:term) =>
@@ -205,8 +252,11 @@ private def specField (owner : Name) (f : Fields) (spec : TSyntax `articlePhrase
     return { f with names := f.names.push (owner ++ id.getId) }
   | `(articlePhraseExport| model $id:ident $[: $ty:term]? := $v:term) =>
     bound f (owner ++ id.getId) ty v
+  | `(articlePhraseExport| condition) =>
+    if f.input.isSome || f.implicitInput then Macro.throwErrorAt spec "duplicate condition input"
+    return { f with implicitInput := true }
   | `(articlePhraseExport| condition $id:ident) =>
-    if f.input.isSome then Macro.throwErrorAt spec "duplicate condition input"
+    if f.input.isSome || f.implicitInput then Macro.throwErrorAt spec "duplicate condition input"
     return { f with input := some (owner ++ id.getId) }
   | `(articlePhraseExport| use_term $id:ident) =>
     return { f with references := f.references.push (← `(Link.exported $(quote id.getId))) }
@@ -218,21 +268,48 @@ private def specField (owner : Name) (f : Fields) (spec : TSyntax `articlePhrase
     if parts.isEmpty || parts.any String.isEmpty then Macro.throwErrorAt id "empty term segment"
     let entry ← `(($(quote name), $(quote parts.toList)))
     return { f with exports := f.exports.push name, segments := f.segments.push entry }
-  | `(articlePhraseExport| source $addr:articleSourceParagraph) =>
-    if f.address.isSome then Macro.throwErrorAt spec "duplicate source address"
-    let `(articleSourceParagraph| $txt:str) := addr | Macro.throwErrorAt addr "expected a fixed relative address"
-    if (LawSource.ArticlePosition.parse? txt.getString).isNone then Macro.throwErrorAt txt "invalid source address"
-    return { f with address := some (← `(LawSource.ArticlePosition.parse? $txt)) }
+  | `(articlePhraseExport| source $addr:articleSourceParagraph) => positions domain f addr
+  | `(articlePhraseExport| category $tag:ident $[. $marks:ident]* $window:articleNodeWindow) =>
+    let (kinds, roles) := marks.partition fun m => [`projection,`adjunction].contains m.getId
+    if kinds.size > 1 || roles.size > 1 then Macro.throwErrorAt tag "ambiguous category override"
+    let cat ← if tag.getId == `S then `(PhraseStructure.Cat.S)
+      else `(PhraseStructure.Cat.lex $(mkIdentFrom tag (`UD.UPOS ++ tag.getId)))
+    let att ← if kinds[0]?.any (·.getId == `adjunction) then `(.adjunction) else `(.projection)
+    let dep ← match (roles[0]? : Option Ident) with
+      | none => `(none)
+      | some r => `(some $(mkIdentFrom r (`UD.DepRel ++ r.getId)))
+    let update ← `(fun g : Label => {g with category := $cat, dependency := $dep, attachment := $att})
+    let bounds ← windowTerm domain (some window)
+    return { f with overrides := f.overrides.push ((← `(Option.getD $bounds (Interval.mk 1 0))), update) }
   | _ => Macro.throwErrorAt spec "unsupported static phrase attribute"
 
+/-- Propagate an explicit observation to eligible heads only. A named
+compound owns its own observation; grouped alternatives keep their own
+source inputs. Never manufacture an input from punctuation or spelling. -/
+private def observedChild (child : TSyntax `articleIndentedLine) : Bool :=
+  let tag := child.raw[1].getId
+  if [`PUNCT,`CCONJ,`SCONJ,`PART,`ADP,`AUX,`DET].contains tag then false
+  else if child.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase then
+    child.raw[2].getArgs.all (fun mark => [`conj,`projection,`all,`any,`not].contains mark[1].getId)
+  else
+    let roles := child.raw[3].getArgs.filter (·.isIdent)
+    roles.all (fun r => [`conj,`amod,`advmod].contains r.getId)
+
 private partial def emit (domain : Term) (owner : Name) (raw : TSyntax `articleIndentedLine)
-    (out : Array Term) : MacroM (Array Term) := do
+    (out : Array Term) (observe : Bool) : MacroM (Array Term) := do
   let line : TSyntax `articleIndentedLine := ⟨inferCollectedDependencies raw.raw⟩
   let leaf (tag : Ident) (text : StrLit) (dep : Option Ident) (f : Fields)
       (window : Option (TSyntax `articleNodeWindow) := none) := do
+    let f := if observe && f.names.size == 1 then {f with input := f.names[0]?} else f
     let shape ← `(Shape.token $text)
     return out.push (← timed domain (← row tag dep.toArray shape f) window)
   match lexicalCoordinator line with
+  | `(articleIndentedLine| | $tag:ident $text:str [] $[$w:articleNodeWindow]? $[, $note:term]?) =>
+    let f : Fields := {references := #[(← `(Link.parent 0))]}
+    let fields ← match note with
+      | some n => annotations owner f n
+      | none => pure f
+    leaf tag text none fields w
   | `(articleIndentedLine| | $tag:ident $text:str $[$w:articleNodeWindow]? use_term $id:ident $[, $note:term]?) =>
     let f : Fields := {references := #[(← `(Link.exported $(quote id.getId)))]}
     let fields ← match note with
@@ -256,13 +333,19 @@ private partial def emit (domain : Term) (owner : Name) (raw : TSyntax `articleI
   | `(articleIndentedLine| | $tag:ident $text:str $[. $d:ident]? $[export_term $id:ident]? => $body:term) =>
     leaf tag text d (← payload owner { exports := id.toArray.map (fun n => owner ++ n.getId) } body)
   | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $specs:articlePhraseExport* $children:articleIndentedLine* $[, $note:term]?) =>
-    let mut f ← specs.foldlM (fun acc spec => specField owner acc spec) {}
+    let mut f ← specs.foldlM (fun acc spec => specField domain owner acc spec) {}
     if let some n := note then f ← annotations owner f n
     let groups := children.filterMap conditionLink?
     if groups.any (fun g => some g != groups[0]?) then Macro.throwErrorAt line "mixed condition links"
-    let rows ← children.foldlM (fun acc child => emit domain owner child acc) out
-    let branch ← row tag marks (← `(Shape.branch $(quote children.size))) f groups[0]?
-    return rows.push (← timed domain branch window)
+    let observed := (observe || f.implicitInput) && f.input.isNone
+    let grouped := !groups.isEmpty || marks.any (fun m => [`all,`any].contains m.getId)
+    if observed && !grouped && f.names.size == 1 then f := { f with input := f.names[0]? }
+    let below := observed && f.input.isNone
+    let rows ← children.foldlM (fun acc child =>
+      emit domain owner child acc (below && observedChild child)) out
+    let op := if below && !grouped then some ConditionGrouping.all else groups[0]?
+    let branch ← row tag marks (← `(Shape.branch $(quote children.size))) f op
+    return rows.push (← timed domain branch window f)
   | _ => Macro.throwErrorAt line "unsupported static tree node"
 
 /-- Emit one data plan with sparse local changes. The source owner and its
@@ -270,7 +353,7 @@ root names are supplied after resolving the article address. -/
 def sentence (domain : Term) (owner : Name) (aliases : Array Name)
     (children : Array (TSyntax `articleIndentedLine)) : MacroM Term := do
   let rows ← children.foldlM (fun acc child =>
-    emit domain owner ⟨normalizeArticleReviewOrder child.raw⟩ acc) #[]
+    emit domain owner ⟨normalizeArticleReviewOrder child.raw⟩ acc false) #[]
   let root ← row (mkIdent `S) #[] (← `(Shape.branch $(quote children.size))) { names := #[owner] ++ aliases }
   let all := rows.push (← timed domain root none)
   `(changes $domain ([$all,*] : List (TimedRow Label Bindings)))
