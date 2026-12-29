@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Syntax.Tree.Static
+import CnLaw.Kernel.Syntax.Tree.Competition
 import CnLaw.Kernel.Syntax.Reference.Terminology
 
 /-! An optional discovery projection. Source selection and term resolution
@@ -48,5 +48,37 @@ def Selected.declarations (selected : Selected db key) :
                    tokenCount := span.tokenCount, declaresTerm := true, models := []
                    sourceSegments := parts } :: entries
   return entries.reverse
+
+/-- A reference is located on the citing sentence, even when it spells
+the same text as the declaration. The target identity comes from the
+validated source resolution, never from a repeated substring. -/
+def Selected.termUses {registry : Registry E} [DecidableEq E]
+    (selected : Selected registry key) : Except Failure (List Terminology.Entry) := do
+  let offsets := tokenOffsets selected
+  let mut entries : List Terminology.Entry := []
+  for i in [:selected.record.tree.index.nodes.size] do
+    let some c := Cursor.at? selected i | throw .invalidTree
+    for link in c.node.row.grammar.references do
+      let .exported name := link | continue
+      let resolved ← c.resolve name
+      let span ← segment offsets c
+      entries := { term := declarationId resolved.targetKey resolved.term
+                   spelling := span.text, source := selected.record.site.source
+                   firstToken := span.firstToken, tokenCount := span.tokenCount
+                   declaresTerm := false, models := [] } :: entries
+  return entries.reverse
+
+/-- A declaration may inherit a competition from one named descendant.
+Only a direct checked citation can identify its external source. -/
+def Cursor.inheritedTerm {registry : Registry E} [DecidableEq E]
+    {selected : Selected registry key} (node : Cursor selected) :
+    Except Failure Terminology.TermId := do
+  let anchor ← node.readingAnchor
+  if anchor.id == node.id then throw .wrongSource
+  let [written] := anchor.node.row.grammar.references.filterMap
+    (fun link => match link with | .exported name => some name | _ => none)
+    | throw .missingField
+  let citation ← anchor.resolve written
+  return declarationId citation.targetKey citation.term
 
 end CnLaw.Syntax.Static

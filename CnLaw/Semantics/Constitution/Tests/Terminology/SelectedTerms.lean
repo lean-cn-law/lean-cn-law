@@ -83,4 +83,29 @@ private def verifyCatalogue (e : Edition) : Option Bool := do
 
 #guard History.supportedEditions.all fun e => verifyCatalogue e == some true
 
+private def checkUse (e : Edition) : Option Bool := do
+  let db ← (History.registryFor [article1]).toOption
+  let k := article1.key `fundamentalSystem
+  let system ← (db.atEdition k e).toOption
+  let ban ← (db.atEdition (article1.key `prohibitUndermine) e).toOption
+  let regime ← (system.term `fundamentalSystem.socialistSystemTerm).toOption
+  let source ← regime.origin.inheritedTerm.toOption
+  guard (source == declarationId (article1.key `stateNature) `stateNature.socialismTerm)
+  let uses ← ban.termUses.toOption
+  let [mention] := uses.filter (·.term == declarationId k `fundamentalSystem.socialistSystemTerm)
+    | none
+  guard (mention.spelling == regime.spelling && !mention.declaresTerm && mention.models.isEmpty &&
+    mention.interpretationSources.isEmpty && mention.source == ban.record.site.source &&
+    mention.source != system.record.site.source)
+  let anchor ← regime.origin.readingAnchor.toOption
+  let [roster] := anchor.node.row.grammar.references.filterMap
+    (fun link => match link with | .alternatives r => some r | _ => none) | none
+  let [word] := (← system.termUses.toOption).filter (·.term == source) | none
+  return word.spelling == "社会主义" && word.tokenCount == 1 &&
+    word.source == system.record.site.source && !word.declaresTerm &&
+    roster.preferred == some `article1SocialismFromFirst &&
+    roster.keys == [`article1SocialismGeneral,`article1SocialismAtDate,`article1SocialismFromFirst]
+
+#guard History.supportedEditions.all fun e => checkUse e == some true
+
 end CnLaw.Semantics.Constitution.Tests.SelectedTerms
