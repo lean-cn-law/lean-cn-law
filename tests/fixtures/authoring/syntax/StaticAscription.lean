@@ -554,4 +554,30 @@ private def checkExport (edition : Bool) : Bool := Id.run do
 #guard checkExport false
 #guard checkExport true
 
+private def checkHistory : Bool := Id.run do
+  let k := exports.key `origin
+  let useKey := exports.key `need
+  let locate := fun id edition =>
+    let p := if id == k then "1" else "2"
+    some (⟨id, ⟨"case","fixture-digest",7,[if id == k then 1 else 2]⟩, .paragraph p,
+      LawSource.SourceText.inEdition (ref edition) 7 p "甲"⟩ : Site)
+  let corpus := fun id r => locate id (r == ref true)
+  let .ok db := registry (some ∘ ref) corpus locate [exports] | return false
+  let .ok () := exports.auditHistory db | return false
+  let .ok later := registry (some ∘ ref) corpus locate [exports]
+    (fun _ edition _ => if edition then [(useKey,`origin.term)] else []) | return false
+  let .ok early := select later useKey (.unique false (ref false)) | return false
+  let .ok () := early.auditLocal | return false
+  let .error .conflict := exports.auditHistory later | return false
+  let gap := {db with corpus := fun id r => if r == ref true then none else corpus id r}
+  let .ok _ := select gap useKey (.unique false (ref false)) | return false
+  let .error .missingEvidence := exports.auditHistory gap | return false
+  let edited := {exports with sentences := exports.sentences.map fun (s : Sentence Label Bindings) =>
+    {s with rows := s.rows.map fun (timed : TimedRow Label Bindings) =>
+      {timed with row := {timed.row with exports := []}}}}
+  let .error .wrongSource := edited.auditHistory db | return false
+  return true
+
+#guard checkHistory
+
 end StaticAscriptionFixture
