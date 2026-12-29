@@ -155,11 +155,87 @@ formalized_article article49
 end CnLaw.Semantics.Constitution.FamilyProtection
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
+import CnLaw.Semantics.Constitution.History
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«049-FamilyProtection»
 import CnLawNational.N.Constitution.S001.Part001
+
+namespace SelectedScope49
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
+open FamilyProtection
+
+private def states : List FactStatus := [.established,.negated,.undetermined]
+
+private def check49 (epoch : Edition) : Option Bool := do
+  let db ← (History.registryFor [article49]).toOption
+  let s ← (db.atEdition (article49.key `spousalPlanning) epoch).toOption
+  let region ← (query s `spousalPlanning).toOption
+  let endpoint ← (query s `spousalPlanning.planningDuty).toOption
+  guard (endpoint.cursor.modality == some .duty)
+  let plan ← (interpret region).toOption
+  guard (plan.inputs == [`spousalPlanning.spouses])
+  guard (states.all fun a =>
+    plan.evaluate (fun key =>
+      if key == `spousalPlanning.spouses then a else
+      .undetermined) == a)
+  let s ← (db.atEdition (article49.key `familyCare) epoch).toOption
+  let region ← (query s `familyCare.raising).toOption
+  let endpoint ← (query s `familyCare.raiseDuty).toOption
+  guard (endpoint.cursor.modality == some .duty)
+  let wrong ← (query s `familyCare.supportDuty).toOption
+  guard (region.node.start ≤ endpoint.id && endpoint.id < region.id)
+  guard (wrong.id < region.node.start || region.id < wrong.id)
+  let plan ← (interpret region).toOption
+  guard (plan.inputs == [`familyCare.minor, `familyCare.child])
+  guard (states.all fun a => states.all fun b =>
+    plan.evaluate (fun key =>
+      if key == `familyCare.minor then a else
+      if key == `familyCare.child then b else
+      .undetermined) == a.and b)
+
+  let subject ← region.cursor.role .nsubj
+  let who ← (query s `familyCare.parent).toOption
+  let recipient ← (query s `familyCare.child).toOption
+  let other ← (query s `familyCare.adultChild).toOption
+  guard (subject.node.start ≤ who.id && who.id ≤ subject.id && subject.id < recipient.id)
+  guard (region.node.start ≤ recipient.id && recipient.id < region.id)
+  guard (other.id < region.node.start || other.id > region.id)
+  let s ← (db.atEdition (article49.key `familyCare) epoch).toOption
+  let region ← (query s `familyCare.supporting).toOption
+  let endpoint ← (query s `familyCare.supportDuty).toOption
+  guard (endpoint.cursor.modality == some .duty)
+  let wrong ← (query s `familyCare.raiseDuty).toOption
+  guard (region.node.start ≤ endpoint.id && endpoint.id < region.id)
+  guard (wrong.id < region.node.start || region.id < wrong.id)
+  let plan ← (interpret region).toOption
+  guard (plan.inputs == [`familyCare.adult, `familyCare.adultChild])
+  guard (states.all fun a => states.all fun b =>
+    plan.evaluate (fun key =>
+      if key == `familyCare.adult then a else
+      if key == `familyCare.adultChild then b else
+      .undetermined) == a.and b)
+
+  let subject ← region.cursor.role .nsubj
+  let who ← (query s `familyCare.adultChild).toOption
+  let recipient ← (query s `familyCare.recipient).toOption
+  let other ← (query s `familyCare.parent).toOption
+  guard (subject.node.start ≤ who.id && who.id ≤ subject.id && subject.id < recipient.id)
+  guard (region.node.start ≤ recipient.id && recipient.id < region.id)
+  guard (other.id < region.node.start || other.id > region.id)
+  let otherBranch ← (query s `familyCare.raising).toOption
+  guard (otherBranch.id != region.id && (query s `familyProhibitions.disrupt).toOption.isNone)
+  let duplicate := s.record.tree.rows.map fun row =>
+    if row.names.contains `familyCare.supporting then
+      { row with names := `familyCare.raising :: row.names } else row
+  guard (duplicate.map (·.shape) == s.record.tree.rows.map (·.shape) && (prepare duplicate).isNone)
+  return true
+#guard History.supportedEditions.all fun e => check49 e == some true
+end SelectedScope49
+
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution
@@ -184,10 +260,11 @@ open CnLawNational.N.Constitution.S001
 )).isSome
 
 private def national49 := i_113.rules ++ i_114.rules ++ i_115.rules ++ i_116.rules
-#guard national49.map (·.kind) ==
-  (protectFamily.model.expected.protectionRule.effect.positions.map (·.modality.value) ++ [spousalPlanning.model.expected.planningRule.effect,
-   familyCare.model.expected.raiseRule.effect, familyCare.model.expected.supportRule.effect,
-   familyProhibitions.disruptBan, familyProhibitions.abuseBan])
+#guard History.supportedEditions.all fun e =>
+  ScopeEvidence.modalities article49 e
+    [(`protectFamily,[`protection]),(`spousalPlanning,[`planningDuty]),
+     (`familyCare,[`raiseDuty,`supportDuty]),(`familyProhibitions,[`disruptBan,`abuseBan])] ==
+    some (national49.map (·.kind))
 #guard [i_113.rules, i_114.rules, i_115.rules, i_116.rules].map
   (fun rs => String.intercalate "，" (rs.map (·.quote))) == (sentences.map (·.source.quotation)).eraseDups
 
@@ -242,10 +319,10 @@ private def planningAt49 (event first second : ObjectId) (scope : FactStatus)
     let [target] ← frame.membersAt? .obj | none
     let [party] ← (spousalPlanning.syntax.fieldOccurrence? ``spousalPlanning.spouses).bind
       (fun (_, part) => part.nominalMembers?) | none
-    guard (spousalPlanning.planningRule.effect == .duty)
-    let due := spousalPlanning.planningRule.activeStatus (scope, fun kind =>
-      if [first,second].eraseDups.length == spousalPlanning.both && kind == party
-      then relation event kind first second else .negated)
+    let plan ← ScopeEvidence.conditions article49 `spousalPlanning `spousalPlanning
+    let due ← ScopeEvidence.observe plan scope [(`spousalPlanning.spouses,
+      if [first,second].eraseDups.length == spousalPlanning.both
+      then relation event party first second else .negated)]
     return Observation.assessMembers [first,second]
       (fun person => (person, (person, action, target))) (fun _ _ => due) (observed event)) :
       Option (List (ObjectId × FactStatus × FactStatus))).getD []
@@ -263,13 +340,19 @@ private def relativeCare49 (support : Bool) (event actor recipient : ObjectId) (
     (performed : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :=
   ((do
     let frames ← careContents49 support
-    let rule := if support then familyCare.supportRule else familyCare.raiseRule
     let (parent, child) := if support then (recipient, actor) else (actor, recipient)
-    let source := if support then ``familyCare.supportRule else ``familyCare.raiseRule
-    let [qualified] ← familyCare.syntax.nominalFramesFor? source | none
-    let [criterion] := qualified.directQualifications.filter (·.role == .amod) | none
-    let due := rule.activeStatus (scope, qualify event child criterion.modifier.value,
-      relation event parent child)
+    let key := if support then `familyCare.supporting else `familyCare.raising
+    let age := if support then `familyCare.adult else `familyCare.minor
+    let person := if support then `familyCare.adultChild else `familyCare.child
+    let db ← (History.registryFor [article49]).toOption
+    let s ← (db.atEdition (article49.key `familyCare) .amended2018).toOption
+    let hit ← (Static.query s key).toOption
+    let plan ← (Static.interpret hit).toOption
+    let criterion := (← (Static.query s age).toOption).cursor
+    guard (criterion.node.row.grammar.dependency == some .amod &&
+      hit.node.start ≤ criterion.id && criterion.id < hit.id)
+    let due ← ScopeEvidence.observe plan scope
+      [(age,qualify event child (← criterion.identity)),(person,relation event parent child)]
     let actions ← frames.mapM fun frame => do
       let action ← frame.predicate
       return action
@@ -377,39 +460,4 @@ private def harm49 (e actor act target group : ObjectId) :=
       [some [familyProhibitions.marriageFreedom],
        some [familyProhibitions.elderly,familyProhibitions.women,familyProhibitions.children]]
 
--- Both groups are conjunctions. Their actual addresses and operands must differ.
-#guard (familyCare.syntax.fieldOccurrence? ``familyCare.raiseRule).any fun (a, _) =>
-  (familyCare.syntax.fieldOccurrence? ``familyCare.supportRule).any fun (b, _) =>
-    a.toList != b.toList
-#guard (familyCare.syntax.fieldOccurrence? ``familyProhibitions.disrupt).isNone
-#guard
-  let duplicate : ClauseTree LegalModel.ReviewTypeBinding := RoseTree.map (fun
-    | .phrase c kind => .phrase (if c.fields.contains ``familyCare.supportRule then
-        { c with fields := ``familyCare.raiseRule :: c.fields } else c) kind
-    | label => label) familyCare.syntax
-  duplicate.components.map (·.text) == familyCare.syntax.components.map (·.text) &&
-    (duplicate.fieldOccurrence? ``familyCare.raiseRule).isNone &&
-    (duplicate.fieldOccurrence? ``familyCare.supportRule).isSome
-
--- Independently read the condition operands in source order.
-open CnLaw.Organization in
-#guard (familyCare.syntax.fieldOccurrence? ``familyCare.raiseRule).any fun (_, part) =>
-  part.value.cat.conditionGrouping == some .all &&
-  (ClauseTree.compilePredicates part).toOption.any fun plan =>
-    plan.inputs == [`minor, `child] &&
-    let states := [FactStatus.established, .negated, .undetermined]
-    states.all fun x => states.all fun y =>
-      let read := fun k => if k == familyCare.minor then x else if k == familyCare.child then y else .undetermined
-      plan.evaluate (read, read) ==
-        familyCare.raiseRule.activeStatus (.established, x, y)
-open CnLaw.Organization in
-#guard (familyCare.syntax.fieldOccurrence? ``familyCare.supportRule).any fun (_, part) =>
-  part.value.cat.conditionGrouping == some .all &&
-  (ClauseTree.compilePredicates part).toOption.any fun plan =>
-    plan.inputs == [`adult, `adultChild] &&
-    let states := [FactStatus.established, .negated, .undetermined]
-    states.all fun x => states.all fun y =>
-      let read := fun k => if k == familyCare.adult then x else if k == familyCare.adultChild then y else .undetermined
-      plan.evaluate (read, read) ==
-        familyCare.supportRule.activeStatus (.established, x, y)
 CNLAW-END-TESTS -/

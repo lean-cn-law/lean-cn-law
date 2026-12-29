@@ -279,10 +279,44 @@ formalized_article article41
 end CnLaw.Semantics.Constitution.CivicSupervision
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
+import CnLaw.Semantics.Constitution.History
 import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«041-CivicSupervision»
 import CnLawNational.N.Constitution.S001.Part001
+
+namespace SelectedScope41
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
+open CivicSupervision
+
+private def states : List FactStatus := [.established,.negated,.undetermined]
+
+private def check41 (epoch : Edition) : Option Bool := do
+  let db ← (History.registryFor [article41]).toOption
+  let s ← (db.atEdition (article41.key `prohibitRetaliation) epoch).toOption
+  let region ← (query s `prohibitRetaliation).toOption
+  let endpoint ← (query s `prohibitRetaliation.ban).toOption
+  guard (endpoint.cursor.modality == some .prohibition)
+  let plan ← (interpret region).toOption
+  guard (plan.inputs == [`prohibitRetaliation.person, `prohibitRetaliation.suppress, `prohibitRetaliation.retaliate])
+  guard (states.all fun a => states.all fun b => states.all fun c =>
+    plan.evaluate (fun key =>
+      if key == `prohibitRetaliation.person then a else
+      if key == `prohibitRetaliation.suppress then b else
+      if key == `prohibitRetaliation.retaliate then c else
+      .undetermined) == a.and (b.or c))
+
+  let subject ← region.cursor.role .nsubj
+  let det ← subject.role .det
+  let quantifier ← det.binding
+  guard (quantifier.meaning == some (.quantifier .universal))
+  guard ((← subject.head).id == (← (query s `prohibitRetaliation.person).toOption).id)
+  return true
+#guard History.supportedEditions.all fun e => check41 e == some true
+end SelectedScope41
+
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution.CivicSupervision
@@ -335,9 +369,11 @@ private def positionalFiling41 (scope citizen : FactStatus) (observe : ObjectId 
     else if source.binding.declaration == ``unlawful || source.binding.declaration == ``dereliction
       then allegation source.binding.value else .undetermined⟩ : SourceConditionEvidence)).map Prod.fst
 
-#guard (earlier ++ response ++ recovery).map (·.kind) ==
-  [NKind.right, oversight.abuseRule.effect, handlePetitions.dutyModality,
-    prohibitRetaliation.retaliationRule.effect, seekCompensation.compensationRule.effect.1]
+#guard History.supportedEditions.all fun e =>
+  ScopeEvidence.modalities article41 e
+    [(`oversight,[`criticismEntitlement,`abuseBan]),(`handlePetitions,[`dutyModality]),
+     (`prohibitRetaliation,[`ban]),(`seekCompensation,[`entitlement])] ==
+    some ((earlier ++ response ++ recovery).map (·.kind))
 #guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018].all fun edition =>
   (oversight.criticismRule.queryAt edition).any (fun query =>
     query.value.effect.positions.map (·.modality.value) == [.right] &&
@@ -380,9 +416,8 @@ private def handlingStatus41 (scope applicant organ : FactStatus) (submitted : O
 -- The shared person qualification and local alternative actions are read
 -- with the same source-aware condition compiler that generated the rule.
 private def retaliationStatus41 (scope : FactStatus) (person action : ObjectId → FactStatus) :=
-  (prohibitRetaliation.retaliationRule.query.evaluate
-    ({ scope, subject := person, localFacts := action } :
-      SubjectRuleCase (ObjectId → FactStatus))).map (·.status)
+  ScopeEvidence.assess article41 `prohibitRetaliation `prohibitRetaliation scope
+    (fun name id => if name == `prohibitRetaliation.person then person id else action id)
 
 #guard retaliationStatus41 .established (fun _ => .established) (one prohibitRetaliation.suppress) == .ok .established
 #guard retaliationStatus41 .established (fun _ => .established) (one prohibitRetaliation.retaliate) == .ok .established
@@ -396,14 +431,6 @@ private def retaliationStatus41 (scope : FactStatus) (person action : ObjectId �
           else if key == prohibitRetaliation.retaliate then retaliate else .negated) ==
         .ok (actor.and (suppress.or retaliate))
 
-#guard
-  let q := prohibitRetaliation.retaliationRule.query
-  (q.tree.ruleOccurrence ``prohibitRetaliation.retaliationRule).toOption.any fun (_,_,subject) =>
-    subject.any fun (address,_) => (q.tree.subtreeAt address).any fun nominal =>
-      (ClauseTree.nominalFrames nominal).any fun frames =>
-        frames.length == 1 && frames.all fun frame =>
-          frame.head == prohibitRetaliation.person &&
-            (frame.quantifierAt? frame.headBinding.source).any (· == .universal)
 
 private def key : CompensationKey := ⟨⟨"infringement"⟩, ⟨"citizen"⟩, ⟨"claimant"⟩, ⟨"loss"⟩⟩
 private def claim (k : CompensationKey) (why : FactStatus := .established)

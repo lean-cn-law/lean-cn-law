@@ -276,10 +276,39 @@ formalized_article article27
 end CnLaw.Semantics.Constitution.PublicService
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«019-Education»
+import CnLaw.Semantics.Constitution.History
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«027-PublicService»
+
+namespace SelectedScope27
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
+open PublicService
+
+private def states : List FactStatus := [.established,.negated,.undetermined]
+
+private def check27 (epoch : Edition) : Option Bool := do
+  let db ← (History.registryFor [article27]).toOption
+  let s ← (db.atEdition (article27.key `serveAndAnswer) epoch).toOption
+  let region ← (query s `serveAndAnswer.coveredPersons).toOption
+  let endpoint ← (query s `serveAndAnswer.obligatory).toOption
+  guard (endpoint.cursor.modality == some .duty)
+  let plan ← (interpret region).toOption
+  guard (plan.inputs == [`serveAndAnswer.stateOrgan, `serveAndAnswer.stateStaff])
+  guard (states.all fun a => states.all fun b =>
+    plan.evaluate (fun key =>
+      if key == `serveAndAnswer.stateOrgan then a else
+      if key == `serveAndAnswer.stateStaff then b else
+      .undetermined) == a.or b)
+  return true
+#guard History.supportedEditions.all fun e => check27 e == some true
+end SelectedScope27
+
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.RuleOfLaw
@@ -293,8 +322,6 @@ private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalC
 
 #guard accountableAdministration.governance.effect == .duty
 #guard accountableAdministration.opposition == .purpose
-#guard serveAndAnswer.service.activeStatus (.established, .established, .negated) == .established
-#guard serveAndAnswer.service.activeStatus (.established, .negated, .established) == .established
 
 #guard constitutionalOath.oath.effect.positions.map (·.modality.value) == [.duty]
 #guard constitutionalOath.oath.query.subjectTriggerStatus .negated (fun _ => .established) (fun _ => .established) == .ok .negated
@@ -347,7 +374,8 @@ private def administrationStatus27 (scope : FactStatus) (classify : ObjectId →
   (accountableAdministration.governance.query.evaluate (RuleCase.mk scope classify)).map (·.status)
 
 private def serviceStatus27 (scope : FactStatus) (classify : ObjectId → FactStatus) :=
-  (serveAndAnswer.service.query.evaluate (RuleCase.mk scope classify)).map (·.status)
+  ScopeEvidence.assess article27 `serveAndAnswer `serveAndAnswer.coveredPersons
+    scope (fun _ => classify) [RuleOfLaw.article5, Education.article19]
 
 -- Real source facts: the actor, condition, actions, target selection and
 -- each target's local evidence stay independent. The case sees actual
@@ -660,17 +688,6 @@ open constitutionalOath in
     (test official .undetermined .established).toOption.any (fun result => result.1 == .undetermined) &&
     test official .established .undetermined == .ok (.established, .undetermined, .undetermined)
 
--- Independently read the condition operands in source order.
-open CnLaw.Organization in
-#guard (serveAndAnswer.syntax.fieldOccurrence? ``serveAndAnswer.service).any fun (_, part) =>
-  part.value.cat.conditionGrouping == some .any &&
-  (ClauseTree.compilePredicates part).toOption.any fun plan =>
-    plan.inputs == [`stateOrgan, `stateStaff] &&
-    let states := [FactStatus.established, .negated, .undetermined]
-    states.all fun x => states.all fun y =>
-      let read := fun k => if k == serveAndAnswer.stateOrgan then x else if k == serveAndAnswer.stateStaff then y else .undetermined
-      plan.evaluate (read, fun _ => .undetermined) ==
-        serveAndAnswer.service.activeStatus (.established, x, y)
 
 open CnLaw.Syntax CnLaw.Organization in
 #guard (constitutionalOath.syntax.fieldOccurrence? ``constitutionalOath.oath).any fun (_, part) =>

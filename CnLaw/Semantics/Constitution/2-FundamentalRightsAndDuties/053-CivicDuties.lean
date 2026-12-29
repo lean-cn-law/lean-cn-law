@@ -102,10 +102,37 @@ formalized_article article53
 end CnLaw.Semantics.Constitution.CivicDuties
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
+import CnLaw.Semantics.Constitution.History
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«053-CivicDuties»
 import CnLawNational.N.Constitution.S001.Part001
+
+namespace SelectedScope53
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
+open CivicDuties
+
+private def states : List FactStatus := [.established,.negated,.undetermined]
+
+private def check53 (epoch : Edition) : Option Bool := do
+  let db ← (History.registryFor [article53]).toOption
+  let s ← (db.atEdition (article53.key `civicDuties) epoch).toOption
+  let region ← (query s `civicDuties).toOption
+  let endpoint ← (query s `civicDuties.modality).toOption
+  guard (endpoint.cursor.modality == some .duty)
+  let plan ← (interpret region).toOption
+  guard (plan.inputs == [`civicDuties.citizen])
+  guard (states.all fun a =>
+    plan.evaluate (fun key =>
+      if key == `civicDuties.citizen then a else
+      .undetermined) == a)
+  return true
+#guard History.supportedEditions.all fun e => check53 e == some true
+end SelectedScope53
+
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution
@@ -119,7 +146,9 @@ open RuleOfLaw
 -- i_120 只列一条合并义务。各分支的对应关系另以树形、类型和实际查询验证。
 private def national53 := CnLawNational.N.Constitution.S001.i_120.rules
 #guard national53.map (·.quote) == (sentences.map (·.source.quotation)).eraseDups
-#guard national53.map (·.kind) == [civicDuties.model.expected.duties.effect]
+#guard History.supportedEditions.all fun e =>
+  ScopeEvidence.modalities article53 e [(`civicDuties,[`modality])] == some (national53.map (·.kind))
+
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article53] article53 (fun _ index =>
   (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun parts =>
     parts.contains ["必须","遵守宪法和法律，保守国家秘密，爱护公共财产，遵守劳动纪律，遵守公共秩序，尊重社会公德"] &&
@@ -184,13 +213,13 @@ private def nativeDuties53 (event person : ObjectId) (scope : FactStatus)
     (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
     (basis observed : ObjectId → ObjectId → ObjectId → Option ObjectId → ObjectId → FactStatus) :
     Except ConditionError (List (ObjectId × Option ObjectId × ObjectId × FactStatus × FactStatus)) := do
-  let general ← civicDuties.duties.query.evaluate (RuleCase.mk scope
-    (fun key : ObjectId => identity event person country key))
+  let general ← ScopeEvidence.assess article53 `civicDuties `civicDuties scope
+    (fun _ => identity event person country) [PrivateProperty.article13]
   let facts : PredicateParticipationCase :=
     { selector := .dependency .obj
       applicable := fun frame target =>
         match keyOf53 frame target with
-        | some (act, facet, object) => general.status.and (basis event person act facet object)
+        | some (act, facet, object) => general.and (basis event person act facet object)
         | none => .undetermined
       performed := fun frame subject target =>
         if subject.value == some citizen then

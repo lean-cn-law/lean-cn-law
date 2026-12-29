@@ -149,8 +149,47 @@ formalized_article article32
 end CnLaw.Semantics.Constitution.ForeignPersons
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
+import CnLaw.Semantics.Constitution.History
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«032-ForeignPersons»
+
+namespace SelectedScope32
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
+open ForeignPersons
+
+private def states : List FactStatus := [.established,.negated,.undetermined]
+
+private def check32 (epoch : Edition) : Option Bool := do
+  let db ← (History.registryFor [article32]).toOption
+  let s ← (db.atEdition (article32.key `protectAndComply) epoch).toOption
+  let region ← (query s `protectAndComply.obligedPersons).toOption
+  let endpoint ← (query s `protectAndComply.mandatory).toOption
+  guard (endpoint.cursor.modality == some .duty)
+  let plan ← (interpret region).toOption
+  guard (plan.inputs == [`protectAndComply.complianceTerritory, `protectAndComply.compliancePerson])
+  guard (states.all fun a => states.all fun b =>
+    plan.evaluate (fun key =>
+      if key == `protectAndComply.complianceTerritory then a else
+      if key == `protectAndComply.compliancePerson then b else
+      .undetermined) == a.and b)
+  let s ← (db.atEdition (article32.key `asylum) epoch).toOption
+  let region ← (query s `asylum.applicants).toOption
+  let endpoint ← (query s `asylum.discretion).toOption
+  guard (endpoint.cursor.modality == some .permission)
+  let plan ← (interpret region).toOption
+  guard (plan.inputs == [`asylum.politicalGround, `asylum.asylumRequest, `asylum.applicant])
+  guard (states.all fun a => states.all fun b => states.all fun c =>
+    plan.evaluate (fun key =>
+      if key == `asylum.politicalGround then a else
+      if key == `asylum.asylumRequest then b else
+      if key == `asylum.applicant then c else
+      .undetermined) == a.and (b.and c))
+  return true
+#guard History.supportedEditions.all fun e => check32 e == some true
+end SelectedScope32
+
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
 
 open CnLaw CnLaw.Organization CnLaw.Syntax
 open CnLaw.Semantics.Constitution.ForeignPersons
@@ -161,18 +200,11 @@ private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalC
 #guard (sentences.filter (·.source.provision.paragraph == "2")).length == 6
 
 #guard protectAndComply.protection.effect == .right
-#guard protectAndComply.compliance.effect == .duty
 #guard protectAndComply.protection.activeStatus (.established, .established, .established, .undetermined)
   == .undetermined
-#guard protectAndComply.compliance.activeStatus (.established, .established, .established) == .established
 #guard protectAndComply.protection.activeStatus (.established, .established, .negated, .established) == .negated
-#guard protectAndComply.compliance.activeStatus (.established, .established, .undetermined) == .undetermined
 
 private def decision := asylum.model.expected
-#guard asylum.grant.effect == .permission
-#guard asylum.grant.activeStatus (.established, .established, .established, .established) == .established
-#guard asylum.grant.activeStatus (.established, .established, .negated, .established) == .negated
-#guard asylum.grant.activeStatus (.established, .established, .established, .undetermined) == .undetermined
 #guard asylum.conferred (.established, .undetermined) == .undetermined
 #guard asylum.conferred (.established, .negated) == .negated
 #guard asylum.conferred (.established, .established) == .established
@@ -214,10 +246,12 @@ private def compliance (law : ObjectId) (evidence : ObjectId → FactStatus) : F
     let [subject] := (← frame.argumentAt? .nsubj).nominalFrames | none
     let [place] := subject.directQualifications.filter (·.role == .nmod) | none
     let [target] := (← frame.argumentAt? .obj).nominalFrames | none
-    return (FactStatus.ofBool (target.head == law)).and
-      (protectAndComply.compliance.activeStatus
-        (evidence action, evidence place.modifier.value, evidence subject.head))) :
-          Option FactStatus).getD .undetermined
+    let plan ← ScopeEvidence.conditions article32 `protectAndComply `protectAndComply.obligedPersons
+    let status ← ScopeEvidence.observe plan (evidence action)
+      [(`protectAndComply.complianceTerritory, evidence place.modifier.value),
+       (`protectAndComply.compliancePerson, evidence subject.head)]
+    return (FactStatus.ofBool (target.head == law)).and status) :
+      Option FactStatus).getD .undetermined
 #guard protection protectAndComply.state protectAndComply.protectedRight
   (fun key => if key == protectAndComply.lawfulness then .undetermined else .established) == .undetermined
 #guard protection protectAndComply.state protectAndComply.protectedInterest
@@ -313,11 +347,13 @@ private def dutyOf (holder law : ObjectId) (inside : FactStatus) :=
     let [place] := subject.directQualifications.filter (·.role == .nmod) | none
     let [country] := subject.qualifications.filter (·.governed == place.modifier) | none
     let [identity] := subject.directQualifications.filter (·.role == .amod) | none
-    return (FactStatus.ofBool (target.head == law)).and
-      (protectAndComply.compliance.activeStatus (.established,
-        presenceEvidence inside holder country.modifier.value place.modifier.value,
-        identityFor holder subject.head identity.modifier.value))) :
-          Option FactStatus).getD .undetermined
+    let plan ← ScopeEvidence.conditions article32 `protectAndComply `protectAndComply.obligedPersons
+    let status ← ScopeEvidence.observe plan .established
+      [(`protectAndComply.complianceTerritory,
+          presenceEvidence inside holder country.modifier.value place.modifier.value),
+       (`protectAndComply.compliancePerson, identityFor holder subject.head identity.modifier.value)]
+    return (FactStatus.ofBool (target.head == law)).and status) :
+      Option FactStatus).getD .undetermined
 
 #guard [.established, .negated, .undetermined].all fun status =>
   covered GeneralPrinciple.stateNature.subject claimant protectAndComply.protectedInterest status == status &&
@@ -357,15 +393,6 @@ private def complianceInFact32 (holder : ObjectId)
        country == GeneralPrinciple.stateNature.subject &&
        law == RuleOfLaw.constitutionalSupremacy.nationalLaw then status else .undetermined) == status
 
--- Compare the generated rule with the source group, including unknown evidence.
-open CnLaw.Syntax in
-#guard (protectAndComply.syntax.fieldOccurrence? ``protectAndComply.compliance).any fun (_, part) =>
-  part.value.cat.conditionGrouping == some .all &&
-  (ClauseTree.compileTuple part `complianceTerritory [`compliancePerson]).toOption.any fun plan =>
-    let states := [FactStatus.established, .negated, .undetermined]
-    states.all fun a => states.all fun b =>
-      protectAndComply.compliance.activeStatus (.established, a, b) ==
-        plan.evaluate (a, b)
 
 -- Compare the generated rule with the source group, including unknown evidence.
 open CnLaw.Syntax in
@@ -377,15 +404,6 @@ open CnLaw.Syntax in
       protectAndComply.protection.activeStatus (.established, a, b, c) ==
         plan.evaluate (a, b, c)
 
--- Compare the generated rule with the source group, including unknown evidence.
-open CnLaw.Syntax in
-#guard (asylum.syntax.fieldOccurrence? ``asylum.grant).any fun (_, part) =>
-  part.value.cat.conditionGrouping == some .all &&
-  (ClauseTree.compileTuple part `politicalGround [`asylumRequest, `applicant]).toOption.any fun plan =>
-    let states := [FactStatus.established, .negated, .undetermined]
-    states.all fun a => states.all fun b => states.all fun c =>
-      asylum.grant.activeStatus (.established, a, b, c) ==
-        plan.evaluate (a, b, c)
 
 #guard article32.retainedEditions.all fun edition =>
   (protectAndComply.complianceFrame.queryAt edition).any fun q =>

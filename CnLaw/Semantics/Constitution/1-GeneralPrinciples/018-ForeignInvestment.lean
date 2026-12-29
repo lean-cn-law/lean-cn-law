@@ -251,9 +251,137 @@ formalized_article article18
 end CnLaw.Semantics.Constitution.ForeignInvestment
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
+import CnLaw.Semantics.Constitution.History
 import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«018-ForeignInvestment»
+
+namespace SelectedScope18
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
+open ForeignInvestment
+
+private def states : List FactStatus := [.established,.negated,.undetermined]
+
+private def check18 (epoch : Edition) : Option Bool := do
+  let db ← (History.registryFor [article18]).toOption
+  let s ← (db.atEdition (article18.key `permitInvestment) epoch).toOption
+  let region ← (query s `permitInvestment.permittedConduct).toOption
+  let endpoint ← (query s `permitInvestment.permissionKind).toOption
+  guard (endpoint.cursor.modality == some .permission)
+  let plan ← (interpret region).toOption
+  guard (plan.inputs == [`permitInvestment.foreignRelation, `permitInvestment.investorEnterprise, `permitInvestment.investorOrganization, `permitInvestment.investorPerson, `permitInvestment.investmentLegalBasis, `permitInvestment.investmentLocation, `permitInvestment.investment, `permitInvestment.domesticEnterprise, `permitInvestment.domesticOrganization, `permitInvestment.cooperation])
+  guard (plan.evaluate (fun key =>
+    if key == `permitInvestment.foreignRelation then .established else
+    if key == `permitInvestment.investorEnterprise then .negated else
+    if key == `permitInvestment.investorOrganization then .negated else
+    if key == `permitInvestment.investorPerson then .established else
+    if key == `permitInvestment.investmentLegalBasis then .established else
+    if key == `permitInvestment.investmentLocation then .established else
+    if key == `permitInvestment.investment then .established else
+    if key == `permitInvestment.domesticEnterprise then .negated else
+    if key == `permitInvestment.domesticOrganization then .negated else
+    if key == `permitInvestment.cooperation then .negated else
+    .undetermined) == .established)
+  guard (plan.evaluate (fun key =>
+    if key == `permitInvestment.foreignRelation then .established else
+    if key == `permitInvestment.investorEnterprise then .established else
+    if key == `permitInvestment.investorOrganization then .negated else
+    if key == `permitInvestment.investorPerson then .negated else
+    if key == `permitInvestment.investmentLegalBasis then .established else
+    if key == `permitInvestment.investmentLocation then .undetermined else
+    if key == `permitInvestment.investment then .negated else
+    if key == `permitInvestment.domesticEnterprise then .negated else
+    if key == `permitInvestment.domesticOrganization then .established else
+    if key == `permitInvestment.cooperation then .established else
+    .undetermined) == .established)
+  guard (plan.evaluate (fun key =>
+    if key == `permitInvestment.foreignRelation then .undetermined else
+    if key == `permitInvestment.investorEnterprise then .established else
+    if key == `permitInvestment.investorOrganization then .negated else
+    if key == `permitInvestment.investorPerson then .negated else
+    if key == `permitInvestment.investmentLegalBasis then .established else
+    if key == `permitInvestment.investmentLocation then .established else
+    if key == `permitInvestment.investment then .established else
+    if key == `permitInvestment.domesticEnterprise then .negated else
+    if key == `permitInvestment.domesticOrganization then .negated else
+    if key == `permitInvestment.cooperation then .negated else
+    .undetermined) == .undetermined)
+  guard (plan.evaluate (fun key =>
+    if key == `permitInvestment.foreignRelation then .established else
+    if key == `permitInvestment.investorEnterprise then .established else
+    if key == `permitInvestment.investorOrganization then .negated else
+    if key == `permitInvestment.investorPerson then .negated else
+    if key == `permitInvestment.investmentLegalBasis then .undetermined else
+    if key == `permitInvestment.investmentLocation then .established else
+    if key == `permitInvestment.investment then .established else
+    if key == `permitInvestment.domesticEnterprise then .negated else
+    if key == `permitInvestment.domesticOrganization then .negated else
+    if key == `permitInvestment.cooperation then .negated else
+    .undetermined) == .undetermined)
+  guard (plan.evaluate (fun key =>
+    if key == `permitInvestment.foreignRelation then .established else
+    if key == `permitInvestment.investorEnterprise then .established else
+    if key == `permitInvestment.investorOrganization then .negated else
+    if key == `permitInvestment.investorPerson then .negated else
+    if key == `permitInvestment.investmentLegalBasis then .established else
+    if key == `permitInvestment.investmentLocation then .negated else
+    if key == `permitInvestment.investment then .established else
+    if key == `permitInvestment.domesticEnterprise then .negated else
+    if key == `permitInvestment.domesticOrganization then .negated else
+    if key == `permitInvestment.cooperation then .negated else
+    .undetermined) == .negated)
+  let s ← (db.atEdition (article18.key `entitiesComply) epoch).toOption
+  let region ← (query s `entitiesComply).toOption
+  let endpoint ← (query s `entitiesComply.kind).toOption
+  guard (endpoint.cursor.modality == some .duty)
+
+  let input := (← (s.term `entitiesComply.domesticEntities).toOption).origin
+  guard (input.node.row.grammar.dependency == some .nsubj)
+  let pronoun ← (db.atEdition (article18.key `protectEntities) epoch).toOption
+  let mention := (← (query pronoun `protectEntities.entityScope).toOption).cursor
+  let cited ← (mention.resolve `entitiesComply.domesticEntities).toOption
+  guard (cited.targetKey == article18.key `entitiesComply && cited.origin.id == input.id &&
+    cited.target.record.site == s.record.site && cited.target.record.site != pronoun.record.site)
+  guard (mention.resolve `permitInvestment.investorPerson).toOption.isNone
+  guard (mention.resolve `entitiesComply.kind).toOption.isNone
+  guard (mention.spelling == "它们")
+  let linked ← (query cited.target `entitiesComply).toOption
+  let linkedPlan ← (interpret linked).toOption
+  let facts : Facts := fun k =>
+    if k == `entitiesComply.domesticPresence || k == `entitiesComply.jointVenture
+    then .established else .negated
+  guard (linkedPlan.evaluate facts == .established)
+  for other in History.supportedEditions do
+    let actual ← (db.atEdition (article18.key `entitiesComply) other).toOption
+    let cross := mention.resolveIn `entitiesComply.domesticEntities db (.unique other actual.ref)
+    guard (cross.toOption.isSome == (other == epoch))
+    let otherPlan ← (interpret (← (query actual `entitiesComply).toOption)).toOption
+    guard (actual.record.site.source.quotation == s.record.site.source.quotation &&
+      (actual.record.site.source.provision.edition == s.record.site.source.provision.edition) == (other == epoch) &&
+      linkedPlan.inputs == otherPlan.inputs && otherPlan.evaluate facts == .established)
+  let stripped := pronoun.record.tree.rows.map fun row =>
+    if row.names.contains `protectEntities.entityScope then
+      { row with grammar := { row.grammar with references := [] } } else row
+  let strippedIndex ← prepare stripped
+  guard (strippedIndex.text == pronoun.record.tree.index.text &&
+    !validate pronoun pronoun.record.site stripped)
+  let plan ← (interpret region).toOption
+  guard (plan.inputs == [`entitiesComply.domesticPresence, `entitiesComply.foreignEnterprise, `entitiesComply.otherForeignEconomicOrg, `entitiesComply.jointVenture])
+  guard (states.all fun a => states.all fun b => states.all fun c => states.all fun d =>
+    plan.evaluate (fun key =>
+      if key == `entitiesComply.domesticPresence then a else
+      if key == `entitiesComply.foreignEnterprise then b else
+      if key == `entitiesComply.otherForeignEconomicOrg then c else
+      if key == `entitiesComply.jointVenture then d else
+      .undetermined) == a.and (b.or (c.or d)))
+  return true
+#guard History.supportedEditions.all fun e => check18 e == some true
+end SelectedScope18
+
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.ForeignInvestment
@@ -263,39 +391,8 @@ private def sentences := article18.reviewProjection.get.sentences
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "2")).length == 12
 
-private def permit := permitInvestment.permit
-#guard permit.effect == .permission
-#guard permit.activeStatus
-  (.established, .established, .negated, .negated, .established, .established,
-    .established, .established, .negated, .negated, .negated) == .established
-#guard permit.activeStatus
-  (.established, .established, .established, .negated, .negated, .established,
-    .undetermined, .negated, .negated, .established, .established) == .established
-#guard permit.activeStatus
-  (.established, .undetermined, .established, .negated, .negated, .established,
-    .established, .established, .negated, .negated, .negated) == .undetermined
-#guard permit.activeStatus
-  (.established, .established, .established, .negated, .negated, .undetermined,
-    .established, .established, .negated, .negated, .negated) == .undetermined
-#guard permit.activeStatus
-  (.established, .established, .established, .negated, .negated, .established,
-    .negated, .established, .negated, .negated, .negated) == .negated
-
--- The same actual tree generates the four observations and their grouping.
-private def scope (facts : FactStatus × FactStatus × FactStatus × FactStatus) :=
-  entitiesComply.rule.activeStatus (.established, facts)
-#guard [FactStatus.established, .negated, .undetermined].all fun location =>
-  [FactStatus.established, .negated, .undetermined].all fun enterprise =>
-  [FactStatus.established, .negated, .undetermined].all fun organization =>
-  [FactStatus.established, .negated, .undetermined].all fun joint =>
-    scope (location, enterprise, organization, joint) ==
-      location.and ((enterprise.or organization).or joint)
 
 private def protection := protectEntities.protection
-#guard scope (.established, .negated, .negated, .established) == .established
-#guard scope (.negated, .negated, .established, .established) == .negated
-#guard scope (.undetermined, .established, .negated, .negated) == .undetermined
-#guard entitiesComply.rule.effect == .duty
 -- Query the actual named lexical model and its source occurrence directly.
 #guard (entitiesComply.domesticPresence.query.evaluate SourceNodeCase.selected).toOption.any fun node =>
   node.model.expected == entitiesComply.domesticPresence && node.quotation == "境内"
@@ -310,44 +407,6 @@ private def protection := protectEntities.protection
       phrase.value.cat.dependency == some .obj &&
       ClauseTree.nominalWithQualifiers? phrase == some (entitiesComply.statute, [entitiesComply.governingState])
 
--- The cited scope and the citing pronoun retain distinct source locations.
--- The legal query uses the referenced rule in the selected edition.
-#guard (protectEntities.entityScope.queryAt .amended2018).any fun query =>
-  query.reference.any (fun ref => ref.name == ``entitiesComply.rule &&
-    ref.reading.source.provision.edition == "2018-03-11") &&
-  (query.evaluate SourceNodeCase.selected).toOption.any (fun node => node.quotation == "它们") &&
-  (query.evaluate (⟨.established, fun object =>
-    if object == entitiesComply.domesticPresence || object == entitiesComply.jointVenture
-      then .established else .negated⟩ : RuleCase (ObjectId → FactStatus))).toOption.any (fun answer =>
-        answer.status == .established && answer.candidate.expected == .duty)
-
-
--- Cross-sentence references keep the collective qualification rule, not
--- a concrete entity or a different edition with an identical quotation.
-#guard [Edition.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018].all fun edition =>
-  (protectEntities.entityScope.queryAt edition).any fun citing =>
-    (entitiesComply.rule.queryAt edition).any fun actual =>
-      citing.referencesExactly actual &&
-      (entitiesComply.rule.queryAt (if edition == .enacted1982 then .amended2018 else .enacted1982)).any fun other =>
-        !citing.referencesExactly other
-
--- The automatically generated named rule can be evaluated under the
--- requested printed edition; identical text is not identical law source.
-#guard
-  let facts : RuleCase (ObjectId → FactStatus) := ⟨.established,
-    fun object => if object == entitiesComply.domesticPresence ||
-      object == entitiesComply.jointVenture then .established else .negated⟩
-  match entitiesComply.rule.queryAt .enacted1982, entitiesComply.rule.queryAt .amended2018 with
-  | some first, some last =>
-    match first.evaluate facts, last.evaluate facts with
-    | .ok old, .ok new =>
-      old.status == .established && new.status == .established &&
-      old.candidate.reading.source.provision.edition == "1982-12-04" &&
-      new.candidate.reading.source.provision.edition == "2018-03-11" &&
-      new.candidate.reading.source.quotation == old.candidate.reading.source.quotation &&
-      old.observations == new.observations
-    | _, _ => false
-  | _, _ => false
 
 #guard protection.effect == .right
 #guard protection.activeStatus (.established, (.established, .negated, .negated, .established), .established)
@@ -376,10 +435,6 @@ private def permissionStatuses := [FactStatus.established, .negated, .undetermin
       [(.permission, permitInvestment.investment, investmentLaw.and location),
        (.permission, permitInvestment.cooperation, cooperationLaw)]
 
-#guard (permitInvestment.syntax.fieldOccurrence? ``permitInvestment.permit).any fun (_, scope) =>
-  (scope.compileTuple `foreignRelation [`investorEnterprise, `investorOrganization, `investorPerson,
-      `investmentLegalBasis, `investmentLocation, `investment, `domesticEnterprise,
-      `domesticOrganization, `cooperation]).isOk
 
 #guard investmentAndCooperation .negated .established .established ==
   [(.permission, permitInvestment.investment, .negated),
@@ -408,16 +463,20 @@ private def protectionOfOrganization (loc organization : FactStatus) :=
 #guard permitInvestment.termEntries.get.any (fun e =>
   e.declaresTerm && e.spelling == "经济合作" && e.source.provision.edition == "1982-12-04")
 
-#guard [entitiesComply.foreignEnterprise, entitiesComply.otherForeignEconomicOrg,
-  entitiesComply.jointVenture].all fun category =>
-  (entitiesComply.rule.query.evaluate (⟨.established,
-    fun id => if id == entitiesComply.domesticPresence || id == category then .established else .negated⟩ :
-      RuleCase (ObjectId → FactStatus))).toOption.map (fun result => (result.candidate.expected, result.status))
-  == some (.duty, .established)
-#guard (entitiesComply.rule.query.evaluate (⟨.established,
-    fun id => if id == entitiesComply.domesticPresence || id == permitInvestment.investorPerson
-      then .established else .negated⟩ : RuleCase (ObjectId → FactStatus))).toOption.map
-      (fun result => (result.candidate.expected, result.status)) == some (.duty, .negated)
+#guard (History.registryFor [article18]).toOption.any fun db =>
+  History.supportedEditions.all fun e =>
+    (db.atEdition (article18.key `entitiesComply) e).toOption.any fun s =>
+      (do
+        let root ← (Static.query s `entitiesComply).toOption
+        let plan ← (Static.interpret root).toOption
+        let outside := plan.evaluate fun k =>
+          if k == `entitiesComply.domesticPresence || k == `permitInvestment.investorPerson
+          then .established else .negated
+        guard (outside == .negated)
+        return [`entitiesComply.foreignEnterprise, `entitiesComply.otherForeignEconomicOrg,
+          `entitiesComply.jointVenture].all fun member =>
+            plan.evaluate (fun k => .ofBool (k == `entitiesComply.domesticPresence ||
+              k == member)) == .established : Option Bool) == some true
 
 private def atText (tree : Tree) (path : List Nat) :=
   (tree.atPath? path).map (String.join ∘ Tree.tokens)
@@ -461,6 +520,61 @@ private def scopedPermission (partnerLawfulness : FactStatus) :=
 
 private def jointHolder : ObjectId := ⟨"facts.joint-holder"⟩
 private def foreignPerson : ObjectId := ⟨"facts.foreign-person"⟩
+
+#guard (History.registryFor [article18,GeneralPrinciple.article1,EconomicSystem.article6]).toOption.any fun db =>
+  History.supportedEditions.all fun e =>
+    (do
+      let source ← (db.atEdition (article18.key `protectEntities) e).toOption
+      let mention := (← (Static.query source `protectEntities.entityScope).toOption).cursor
+      let link ← (mention.resolve `entitiesComply.domesticEntities).toOption
+      let s := link.target
+      let root ← (Static.query s `entitiesComply).toOption
+      let actual ← (Static.interpret root).toOption
+      let identity := fun key => do
+        let hit ← (Static.query s key).toOption
+        hit.cursor.identity
+      let location ← identity `entitiesComply.domesticPresence
+      let nation ← identity `entitiesComply.territory
+      let enterprise ← identity `entitiesComply.foreignEnterprise
+      let organization ← identity `entitiesComply.otherForeignEconomicOrg
+      let joint ← identity `entitiesComply.jointVenture
+      let partnership ← identity `entitiesComply.counterpartCountries
+      let capital ← identity `entitiesComply.jointCapital
+      let operation ← identity `entitiesComply.jointOperation
+      let action ← identity `entitiesComply.comply
+      let law ← identity `entitiesComply.statute
+      let country ← (← (Static.query s `entitiesComply.governingState).toOption).cursor.objectId.toOption
+      guard (country == nation && enterprise != organization && organization != joint)
+      let states : List FactStatus := [.established,.negated,.undetermined]
+      for value in states do
+        for holder in [jointHolder,foreignPerson] do
+          let due ← ScopeEvidence.qualified root .established fun k facet =>
+            if holder != jointHolder then .negated
+            else if k == location then .ofBool (facet == nation)
+            else if k != joint then .negated
+            else if facet == operation then value
+            else .ofBool (facet == partnership || facet == capital)
+          guard (due == if holder == jointHolder then value else .negated)
+          for doneSo in states do
+            let performed := fun who act state statute =>
+              if who == jointHolder && act == action && state == nation && statute == law
+              then doneSo else .negated
+            guard (due.and (performed holder action country law) == due.and doneSo &&
+              due.and (performed holder action country ⟨"other-law"⟩) == .negated)
+      for loc in states do
+        for ent in states do
+          for org in states do
+            for venture in states do
+              let result ← ScopeEvidence.qualified root .established fun key _ =>
+                if key == location then loc else if key == enterprise then ent
+                else if key == organization then org else if key == joint then venture else .undetermined
+              guard (result == loc.and ((ent.or org).or venture))
+              guard (ScopeEvidence.observe actual .established
+                [(`entitiesComply.domesticPresence,loc),(`entitiesComply.foreignEnterprise,ent),
+                 (`entitiesComply.otherForeignEconomicOrg,org),(`entitiesComply.jointVenture,venture)] ==
+                some result)
+      return true : Option Bool) == some true
+
 private def located (id : ObjectId) (whereId : ObjectId) (kind : ObjectId) :=
   if id == jointHolder && whereId == entitiesComply.territory && kind == entitiesComply.domesticPresence
   then FactStatus.established else .negated
@@ -468,86 +582,6 @@ private def jointClassification (operation : FactStatus) (id kind facet : Object
   if id != jointHolder || kind != entitiesComply.jointVenture then .negated
   else if facet == entitiesComply.counterpartCountries || facet == entitiesComply.jointCapital then .established
   else if facet == entitiesComply.jointOperation then operation else .negated
-
--- The caller provides facts about a participant and the actual head and
--- modifier. The source, not this test, determines which facets occur.
-private def qualifiedEligibility (operation : FactStatus) (holder : ObjectId) :=
-  entitiesComply.rule.query.evaluate (⟨.established, {
-    participant := holder
-    unqualified := fun _ _ => .undetermined
-    qualified := fun id head facet =>
-      if head == entitiesComply.domesticPresence then located id facet head
-      else jointClassification operation id head facet
-  }⟩ : RuleCase QualifiedNominalEvidence)
-#guard (qualifiedEligibility .established jointHolder).toOption.map (·.status) == some .established
-#guard (qualifiedEligibility .undetermined jointHolder).toOption.map (·.status) == some .undetermined
-#guard (qualifiedEligibility .established foreignPerson).toOption.map (·.status) == some .negated
-#guard (qualifiedEligibility .negated jointHolder).toOption.map (·.status) == some .negated
-
--- Resolve the actual pronoun's typed cross-clause rule from the selected
--- containing source, not a supplied legal Boolean. Reuse the existing
--- qualified eligibility observations against the selected target tree.
-#guard ([.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018] : List Edition).all fun edition =>
-  (protectEntities.queryAt edition).any fun owner =>
-    (protectEntities.entityScope.queryAt edition).any fun field =>
-      (entitiesComply.rule.queryAt edition).any fun actual =>
-        (owner.referenceField? field).any fun (path,selected) =>
-          (owner.tree.fieldOccurrence? ``protectEntities.entityScope).any (·.1 == path) &&
-          selected.name == actual.name && selected.reading.source == actual.reading.source &&
-          [FactStatus.established,.negated,.undetermined].all fun operation =>
-            let facts : QualifiedNominalEvidence := {
-              participant := jointHolder
-              unqualified := fun _ _ => .undetermined
-              qualified := fun id head facet =>
-                if head == entitiesComply.domesticPresence then located id facet head
-                else jointClassification operation id head facet }
-            (selected.evaluate (RuleCase.mk .established facts)).toOption.any (·.status == operation)
-
-#guard
-  (protectEntities.queryAt .amended2018).any fun owner =>
-    (protectEntities.entityScope.queryAt .amended2018).any fun field =>
-      (entitiesComply.rule.queryAt .enacted1982).any fun wrong =>
-        (owner.referenceField? (field.withReference wrong)).isNone &&
-        (owner.referenceField? {field with name := ``protectEntities.lawfulness}).isNone
--- All four observed head statuses can vary independently. The actual
--- tree-derived qualified query agrees with the original legal scope.
-#guard
-  let states := [FactStatus.established, .negated, .undetermined]
-  states.all fun location => states.all fun enterprise =>
-    states.all fun organization => states.all fun joint =>
-      let facts : QualifiedNominalEvidence := {
-        participant := jointHolder
-        unqualified := fun _ _ => .undetermined
-        qualified := fun _ head _ =>
-          if head == entitiesComply.domesticPresence then location
-          else if head == entitiesComply.foreignEnterprise then enterprise
-          else if head == entitiesComply.otherForeignEconomicOrg then organization
-          else if head == entitiesComply.jointVenture then joint else .undetermined }
-      (entitiesComply.rule.query.evaluate (⟨.established, facts⟩ : RuleCase QualifiedNominalEvidence)).toOption.map (·.status)
-        == some (scope (location, enterprise, organization, joint))
-
-
-private def complianceOn (scope : FactStatus) (holder : ObjectId)
-    (location classification : ObjectId → ObjectId → ObjectId → FactStatus)
-    (perform : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :=
-  (entitiesComply.rule.query.evaluate ({
-    scope
-    eligibility := {
-      participant := holder
-      unqualified := fun _ _ => .undetermined
-      qualified := fun id head facet =>
-        if head == entitiesComply.domesticPresence then location id facet head
-        else classification id head facet }
-    performed := fun id action object qualifiers =>
-      match qualifiers with
-      | [jurisdiction] => perform id action jurisdiction object
-      | _ => .undetermined
-  } : QualifiedNominalPerformanceCase)).toOption
-
-#guard complianceOn .established jointHolder located (jointClassification .established)
-  (fun _ _ _ _ => .undetermined) == some (.duty, .established, .undetermined)
-#guard complianceOn .established jointHolder located (jointClassification .undetermined)
-  (fun _ _ _ _ => .established) == some (.duty, .undetermined, .undetermined)
 #guard protectEntities.protectionOn .established jointHolder located (jointClassification .established)
   (fun id target condition country statute =>
     if id == jointHolder && target == protectEntities.lawfulRight && country == protectEntities.protectingState &&
@@ -598,13 +632,6 @@ private def detailedPermission (foreign sector economicCooperation partner : Fac
   [.established, .established]
 
 -- 地点、实体、行为、法律都须指向同一被核对象；权利与利益的合法性分开。
-#guard complianceOn .established jointHolder located (jointClassification .established)
-  (fun who act nation law => if who == jointHolder && act == entitiesComply.comply &&
-    nation == entitiesComply.governingState && law == entitiesComply.statute then .established else .negated)
-  == some (.duty, .established, .established)
-#guard complianceOn .established jointHolder located (jointClassification .established)
-  (fun _ _ _ law => if law == protectEntities.statute then .established else .negated)
-  == some (.duty, .established, .negated)
 #guard protectEntities.protectionOn .established jointHolder located (jointClassification .established)
   (fun id target _ _ _ =>
     if id == jointHolder && target == protectEntities.lawfulInterest then .established else .negated)
@@ -613,22 +640,5 @@ private def detailedPermission (foreign sector economicCooperation partner : Fac
   (fun id _ _ _ _ => if id == foreignPerson then .established else .undetermined)).all
     (·.2.2 == .undetermined)
 
--- A selected, genuinely declared reference cannot be fabricated from equal text.
-#guard ([.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018] : List Edition).all fun edition =>
-  (protectEntities.queryAt edition).any fun owner =>
-    (owner.tree.fieldOccurrence? ``protectEntities.entityScope).any fun (_,node) =>
-      node.value.cat.directSourceReferences.contains (``protectEntities.entityScope,``entitiesComply.rule)
-
-#guard
-  (protectEntities.queryAt .amended2018).any fun owner =>
-    (protectEntities.entityScope.queryAt .amended2018).any fun field =>
-      (owner.referenceField? {field with reference := none}).isNone &&
-      (owner.referenceField? field (condition := some `notAnActualCondition)).isNone &&
-      (let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := owner.tree.fold fun label children =>
-        let row : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
-        if label.cat.fields.contains ``protectEntities.entityScope then
-          row.annotate (fun cat => {cat with directSourceReferences := []}) else row
-       owner.tree.components.map (·.text) == changed.components.map (·.text) &&
-         ({owner with tree := changed, originCertificate := none}.referenceField? field).isNone)
 
 CNLAW-END-TESTS -/

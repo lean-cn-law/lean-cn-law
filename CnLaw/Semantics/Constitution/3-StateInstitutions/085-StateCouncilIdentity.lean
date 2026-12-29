@@ -58,10 +58,32 @@ formalized_article article85
 end CnLaw.Semantics.Constitution.StateCouncilIdentity
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
+import CnLaw.Semantics.Constitution.History
 import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«085-StateCouncilIdentity»
 import CnLawNational.N.Constitution.S001.Part002
+namespace SelectedScope85
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
+open StateCouncilIdentity GeneralPrinciple
+
+private def categories (epoch : Edition) : Option Bool := do
+  let db ← (History.registryFor [article3,article85]).toOption
+  let first ← (db.atEdition (article3.key `stateOrganAccountability) epoch).toOption
+  let second ← (db.atEdition (article85.key `identity) epoch).toOption
+  let one ← (← (query first `stateOrganAccountability.administration).toOption).cursor.binding
+  let two ← (← (query second `identity.administration).toOption).cursor.binding
+  let some (.category domain category) := one.referent | none
+  guard (domain.key == "cn.classification.state-organ" && category.key == "prc.state_administrative_organ")
+  guard (one.referent == two.referent && first.record.site != second.record.site)
+  guard (two.referent != some (.object category))
+  guard (two.referent != some (.category ⟨"classification.compatibility.organization-type"⟩ category))
+  guard (two.referent != some (.category domain ⟨"prc.state-administrative-organ"⟩))
+  return true
+#guard History.supportedEditions.all fun e => categories e == some true
+end SelectedScope85
+
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.LegalModel
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.StateCouncilIdentity

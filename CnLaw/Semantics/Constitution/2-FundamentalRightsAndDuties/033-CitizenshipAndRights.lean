@@ -150,8 +150,37 @@ formalized_article article33
 end CnLaw.Semantics.Constitution.CitizenshipAndRights
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
+import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Semantics.Constitution.History
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«033-CitizenshipAndRights»
+
+namespace SelectedScope33
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
+open CitizenshipAndRights
+
+private def states : List FactStatus := [.established,.negated,.undetermined]
+
+private def check33 (epoch : Edition) : Option Bool := do
+  let db ← (History.registryFor [article33]).toOption
+  let s ← (db.atEdition (article33.key `rightsAndDuties) epoch).toOption
+  let region ← (query s `rightsAndDuties.dutyClause).toOption
+  let endpoint ← (query s `rightsAndDuties.mandatory).toOption
+  guard (endpoint.cursor.modality == some .duty)
+  let plan ← (interpret region).toOption
+  guard (plan.inputs == [`rightsAndDuties.sourcedDuty])
+  guard (states.all fun a =>
+    plan.evaluate (fun key =>
+      if key == `rightsAndDuties.sourcedDuty then a else
+      .undetermined) == a)
+  return true
+#guard History.supportedEditions.all fun e => check33 e == some true
+end SelectedScope33
+
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
 
 open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.Objects
 open CnLaw.Semantics.Constitution
@@ -209,10 +238,6 @@ private def rightsRows33 (party : ObjectId) (scope : FactStatus)
       (respectHumanRights.protect,state.and protect)] &&
     rows.map (fun actual => FactStatus.any (actual.map Prod.snd)) == some (state.and (respect.or protect))
 
-#guard rightsAndDuties.right.activeStatus (.established, (fun _ => .established), .established)
-  == .established
-#guard rightsAndDuties.duty.activeStatus (.established, (fun _ => .established), .undetermined)
-  == .undetermined
 
 open CnLaw.Objects
 
@@ -261,33 +286,32 @@ private def responsibility (party action : ObjectId) (scope : FactStatus) (evide
 -- A selected rule gets its genuine predicate, the object-relative
 -- prescription and the latter's actual legal source members. No law author
 -- has to declare a second table of matching ObjectIds.
-private def prescribed33 (duty : Bool) := if duty then rightsAndDuties.duty.query else rightsAndDuties.right.query
-
 private def prescribedFrame33 (duty : Bool) :
     Option (ObjectId × ObjectId × ObjectId × List ObjectId) := do
-  let q := prescribed33 duty
-  let frame ← q.tree.predicateFrameFor? (sourceNode q.name)
-  let action ← frame.predicate
-  let arg ← frame.argumentAt? .obj
-  let [member] := arg.nominalStructure | none
-  let head ← member.headBinding
-  let item ← head.value
-  let [edge] := member.attachments.filter (·.role == .acl) | none
-  let group ← q.tree.nominalPredicateGroup? head edge.role edge.attachment
-  let [relative] := group.predicates | none
-  let prescription ← relative.predicate
-  let instruments ← relative.membersAt? .nsubj
-  return (action, item, prescription, instruments)
+  let db ← (History.registryFor [article33,RuleOfLaw.article5,PrivateProperty.article13]).toOption
+  let s ← (db.atEdition (article33.key `rightsAndDuties) .amended2018).toOption
+  let verb := if duty then `rightsAndDuties.perform else `rightsAndDuties.enjoy
+  let p ← (← (Static.query s verb).toOption).cursor.predication.toOption
+  let item ← p.object.nominalHead.toOption
+  let acl ← p.object.role .acl
+  let sources ← (← acl.role .nsubj).coordination
+  let instruments ← sources.members.mapM fun member => member.objectId.toOption
+  let prescription := if duty then `rightsAndDuties.dutyPrescription else `rightsAndDuties.rightPrescription
+  let basis := (← (Static.query s prescription).toOption).cursor
+  guard (acl.node.start ≤ basis.id && basis.id < acl.id)
+  return (← p.predicate.identity, ← item.identity, ← basis.identity, instruments)
 
 private def activity33 (duty : Bool) (scope : FactStatus)
     (subject : ObjectId → FactStatus) (observe : ObjectId → FactStatus) : FactStatus :=
-  ((do
-    let q := prescribed33 duty
-    let (_, item, _, _) ← prescribedFrame33 duty
-    let slot := if duty then `sourcedDuty else `sourcedRight
-    let result ← (q.tree.queryRule (evidence := .withSubject (.tuple slot []))
-      q.model q.field scope (subject, observe item)).toOption
-    return result.status) : Option FactStatus).getD .undetermined
+  (do
+    let db ← (History.registryFor [article33,PrivateProperty.article13]).toOption
+    let s ← (db.atEdition (article33.key `rightsAndDuties) .amended2018).toOption
+    let holder ← (← (Static.query s `rightsAndDuties.entitledCitizen).toOption).cursor.identity
+    let branch := if duty then `rightsAndDuties.dutyClause else `rightsAndDuties.right
+    let plan ← (Static.interpret (← (Static.query s branch).toOption)).toOption
+    let slot := if duty then `rightsAndDuties.sourcedDuty else `rightsAndDuties.sourcedRight
+    let content ← (← (Static.query s slot).toOption).cursor.identity
+    ScopeEvidence.observe plan (scope.and (subject holder)) [(slot,observe content)]).getD .undetermined
 
 private def prescribedAt33 (duty : Bool) (scope : FactStatus) (person item : ObjectId)
     (classify : ObjectId → ObjectId → FactStatus)
@@ -468,41 +492,35 @@ open CnLaw.Syntax in
       defineCitizenship.recognition.activeStatus (.established, a, b) ==
         plan.evaluate (a, b)
 
--- The two predicates share citizenship, but each must keep its own
--- qualification when this paragraph moves from 3 to 4.
-#guard (rightsAndDuties.syntax.fieldOccurrence? ``rightsAndDuties.right).any fun (_, rightPart) =>
-  (rightsAndDuties.syntax.fieldOccurrence? ``rightsAndDuties.duty).any fun (_, dutyPart) =>
-    (rightPart.compileTuple `sourcedRight []).toOption.isSome &&
-    (rightPart.compileTuple `sourcedDuty []).toOption.isNone &&
-    (dutyPart.compileTuple `sourcedDuty []).toOption.isSome &&
-    (dutyPart.compileTuple `sourcedRight []).toOption.isNone
+#guard (History.registryFor [article33,PrivateProperty.article13]).toOption.any fun db =>
+  History.supportedEditions.all fun e =>
+    (db.atEdition (article33.key `rightsAndDuties) e).toOption.any fun s =>
+      (do
+        let holder := (← (Static.query s `rightsAndDuties.entitledCitizen).toOption).cursor
+        guard ((← holder.identity).key == "cn.constitution.citizen")
+        let states : List FactStatus := [.established,.negated,.undetermined]
+        for (branch,endpoint,slot,other,kind) in
+            [(`rightsAndDuties.right,`rightsAndDuties.right,`rightsAndDuties.sourcedRight,
+                `rightsAndDuties.sourcedDuty,NKind.right),
+             (`rightsAndDuties.dutyClause,`rightsAndDuties.mandatory,`rightsAndDuties.sourcedDuty,
+                `rightsAndDuties.sourcedRight,NKind.duty)] do
+          let part ← (Static.query s branch).toOption
+          let modal ← (Static.query s endpoint).toOption
+          guard (modal.cursor.modality == some kind && holder.id < part.node.start)
+          let plan ← (Static.interpret part).toOption
+          for who in states do
+            for observed in states do
+              guard ((ScopeEvidence.observe plan who [(other,observed)]).isNone &&
+                ScopeEvidence.observe plan who [(slot,observed)] == some (who.and observed))
+        return true : Option Bool) == some true
+
 #guard
-  let states := [FactStatus.established, .negated, .undetermined]
+  let states : List FactStatus := [.established, .negated, .undetermined]
   states.all fun citizen => states.all fun right => states.all fun duty =>
-    let read := fun k => if k == rightsAndDuties.entitledCitizen then citizen
-      else if k == rightsAndDuties.sourcedRight then right
-      else if k == rightsAndDuties.sourcedDuty then duty else .undetermined
+    let read := fun (k : ObjectId) => if k.key == "cn.constitution.citizen" then citizen
+      else if k.key == "cn.constitution.art33.sourcedRight" then right
+      else if k.key == "cn.constitution.art33.sourcedDuty" then duty else .undetermined
     activity33 false .established read read == citizen.and right &&
       activity33 true .established read read == citizen.and duty
-
--- Each direct node model must retain the common identity check while
--- rejecting the other predicate's local slot, even for equal observations.
-#guard
-  let tree := rightsAndDuties.syntax
-  let ask := fun key
-      (rule : CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × FactStatus) NKind FactStatus)
-      slot (read : ObjectId → FactStatus) (fact : FactStatus) =>
-    tree.queryRule (evidence := .withSubject (.tuple slot []))
-      ⟨rightsAndDuties.model.reading, rule⟩ ⟨key, id⟩ .established (read, fact)
-  let states := [FactStatus.established, .negated, .undetermined]
-  states.all fun citizen => states.all fun qualification =>
-    let read := fun key => if key == rightsAndDuties.entitledCitizen then citizen else .negated
-    [(``rightsAndDuties.right, rightsAndDuties.right, `sourcedRight, `sourcedDuty, NKind.right),
-     (``rightsAndDuties.duty, rightsAndDuties.duty, `sourcedDuty, `sourcedRight, NKind.duty)].all
-      fun (key, rule, slot, wrong, kind) =>
-        (ask key rule wrong read qualification).toOption.isNone &&
-        (ask key rule slot read qualification).toOption.any fun answer =>
-          answer.status == citizen.and qualification && answer.candidate.expected == kind &&
-          answer.observations == [(`entitledCitizen, citizen), (slot, qualification)]
 
 CNLAW-END-TESTS -/

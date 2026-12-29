@@ -266,8 +266,48 @@ formalized_article article36
 end CnLaw.Semantics.Constitution.ReligiousFreedom
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.History
 import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«036-ReligiousFreedom»
+
+namespace SelectedScope36
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
+open ReligiousFreedom
+
+private def states : List FactStatus := [.established,.negated,.undetermined]
+
+private def check36 (epoch : Edition) : Option Bool := do
+  let db ← (History.registryFor [article36]).toOption
+  let s ← (db.atEdition (article36.key `prohibitReligiousAbuse) epoch).toOption
+  let region ← (query s `prohibitReligiousAbuse).toOption
+  let endpoint ← (query s `prohibitReligiousAbuse.banAbuse).toOption
+  guard (endpoint.cursor.modality == some .prohibition)
+  let plan ← (interpret region).toOption
+  guard (plan.inputs == [`prohibitReligiousAbuse.person, `prohibitReligiousAbuse.means, `prohibitReligiousAbuse.disruption, `prohibitReligiousAbuse.harm, `prohibitReligiousAbuse.impedance])
+  guard (states.all fun a => states.all fun b => states.all fun c => states.all fun d => states.all fun e =>
+    plan.evaluate (fun key =>
+      if key == `prohibitReligiousAbuse.person then a else
+      if key == `prohibitReligiousAbuse.means then b else
+      if key == `prohibitReligiousAbuse.disruption then c else
+      if key == `prohibitReligiousAbuse.harm then d else
+      if key == `prohibitReligiousAbuse.impedance then e else
+      .undetermined) == a.and (b.and (c.or (d.or e))))
+  let s ← (db.atEdition (article36.key `religiousIndependence) epoch).toOption
+  let region ← (query s `religiousIndependence).toOption
+  let endpoint ← (query s `religiousIndependence.banControl).toOption
+  guard (endpoint.cursor.modality == some .prohibition)
+  let plan ← (interpret region).toOption
+  guard (plan.inputs == [`religiousIndependence.religiousGroup, `religiousIndependence.religiousAffair, `religiousIndependence.domination])
+  guard (states.all fun a => states.all fun b => states.all fun c =>
+    plan.evaluate (fun key =>
+      if key == `religiousIndependence.religiousGroup then a else
+      if key == `religiousIndependence.religiousAffair then b else
+      if key == `religiousIndependence.domination then c else
+      .undetermined) == (a.or b).and c)
+  guard (FactStatus.negated.and (plan.evaluate (fun _ => .established)) == .negated)
+  return true
+#guard History.supportedEditions.all fun e => check36 e == some true
+end SelectedScope36
 
 open CnLaw CnLaw.Organization CnLaw.Syntax
 open CnLaw.Semantics.Constitution.ReligiousFreedom
@@ -428,29 +468,6 @@ private def thirdProtection := protectNormalReligiousActivities.model.expected
 
 private def thirdProhibition := prohibitReligiousAbuse.model.expected
 #guard prohibitReligiousAbuse.quantified == .universal
-#guard prohibitReligiousAbuse.abuseBan.effect == .prohibition
-#guard prohibitReligiousAbuse.abuseBan.activeStatus
-  (.established, .established, .established, .established, .established, .established) == .established
-#guard prohibitReligiousAbuse.abuseBan.activeStatus
-  (.established, .established, .established, .negated, .established, .negated) == .established
-#guard prohibitReligiousAbuse.abuseBan.activeStatus
-  (.established, .established, .established, .negated, .negated, .established) == .established
-#guard prohibitReligiousAbuse.abuseBan.activeStatus
-  (.established, .established, .established, .negated, .negated, .negated) == .negated
-#guard prohibitReligiousAbuse.abuseBan.activeStatus
-  (.established, .established, .negated, .established, .established, .established) == .negated
-#guard prohibitReligiousAbuse.abuseBan.activeStatus
-  (.established, .established, .established, .negated, .undetermined, .negated) == .undetermined
-#guard prohibitReligiousAbuse.abuseBan.activeStatus
-  (.negated, .established, .established, .established, .established, .established) == .negated
-
--- Distinguish an excluded subject from a subject whose identity is unknown.
-#guard prohibitReligiousAbuse.abuseBan.activeStatus
-  (.established, .negated, .established, .established, .negated, .negated) == .negated
-#guard prohibitReligiousAbuse.abuseBan.activeStatus
-  (.established, .undetermined, .established, .established, .negated, .negated) == .undetermined
-#guard prohibitReligiousAbuse.abuseBan.activeStatus
-  (.established, .established, .established, .established, .negated, .negated) == .established
 
 private def fourth := religiousIndependence.model.expected
 private def independenceSource36 (scope : FactStatus)
@@ -488,21 +505,6 @@ private def independenceOn36 (scope : FactStatus) (outside target : CnLaw.Object
         (control outside target action.head))) : Option FactStatus).getD .undetermined
 
 
-#guard religiousIndependence.independence.effect == .prohibition
-#guard religiousIndependence.independence.activeStatus (.established, .established, .established, .established)
-  == .established
-#guard religiousIndependence.independence.activeStatus (.established, .established, .negated, .established)
-  == .established
-#guard religiousIndependence.independence.activeStatus (.established, .negated, .established, .established)
-  == .established
-#guard religiousIndependence.independence.activeStatus (.established, .negated, .negated, .established)
-  == .negated
-#guard religiousIndependence.independence.activeStatus (.established, .established, .established, .negated)
-  == .negated
-#guard religiousIndependence.independence.activeStatus (.established, .established, .established, .undetermined)
-  == .undetermined
-#guard religiousIndependence.independence.activeStatus (.negated, .established, .established, .established)
-  == .negated
 
 open CnLaw.Objects
 
@@ -758,29 +760,11 @@ open CnLaw.Syntax in
       protectNormalReligiousActivities.protection.activeStatus (.established, a, b) ==
         plan.evaluate (a, b)
 
-open CnLaw.Syntax CnLaw.Organization in
-#guard (prohibitReligiousAbuse.syntax.fieldOccurrence? ``prohibitReligiousAbuse.abuseBan).any fun (_, part) =>
-  part.value.cat.conditionGrouping == some .all &&
-  (ClauseTree.compileTuple part `person [`means, `disruption, `harm, `impedance]).toOption.any fun plan =>
-    let states := [FactStatus.established, .negated, .undetermined]
-    states.all fun a => states.all fun b => states.all fun c =>
-    states.all fun d => states.all fun e =>
-      let expected := a.and (b.and (c.or (d.or e)))
-      plan.evaluate (a, b, c, d, e) == expected &&
-        prohibitReligiousAbuse.abuseBan.activeStatus (.established, a, b, c, d, e) == expected
-
-open CnLaw.Syntax CnLaw.Organization in
-#guard (religiousIndependence.syntax.fieldOccurrence? ``religiousIndependence.independence).any fun (_, part) =>
-  part.value.cat.conditionGrouping == some .all &&
-  (ClauseTree.compileTuple part `religiousGroup [`religiousAffair, `domination]).toOption.any fun plan =>
-    let states := [FactStatus.established, .negated, .undetermined]
-    states.all fun a => states.all fun b => states.all fun c =>
-      let expected := (a.or b).and c
-      plan.evaluate (a, b, c) == expected &&
-        religiousIndependence.independence.activeStatus (.established, a, b, c) == expected
--- Kernel reduction must also work at the default budget across all 243 cases.
+-- The actual six selected plans are checked above. Prove the shared group
+-- evaluation law for arbitrary facts, including an independent outer scope.
 example (scope person means disruption harm impedance : FactStatus) :
-    prohibitReligiousAbuse.abuseBan.applies (scope, person, means, disruption, harm, impedance) =
+    scope.and (CnLaw.Syntax.ConditionGrouping.all.evaluate person
+      [means,CnLaw.Syntax.ConditionGrouping.any.evaluate disruption [harm,impedance]]) =
       scope.and (person.and (means.and (disruption.or (harm.or impedance)))) := by
   cases person <;> cases means <;> cases disruption <;> cases harm <;> cases impedance <;> rfl
 

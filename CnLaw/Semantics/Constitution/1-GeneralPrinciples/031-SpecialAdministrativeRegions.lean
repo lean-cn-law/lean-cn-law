@@ -91,12 +91,68 @@ formalized_article article31
 end CnLaw.Semantics.Constitution.GeneralPrinciple
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
+import CnLaw.Semantics.Constitution.History
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
+
+namespace SelectedScope31
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
+open GeneralPrinciple
+
+private def states : List FactStatus := [.established,.negated,.undetermined]
+
+private def check31 (epoch : Edition) : Option Bool := do
+  let db ← (History.registryFor [article31]).toOption
+  let s ← (db.atEdition (article31.key `establishSpecialRegion) epoch).toOption
+  let region ← (query s `establishSpecialRegion.establishmentFrame).toOption
+  let endpoint ← (query s `establishSpecialRegion.power).toOption
+  guard (endpoint.cursor.modality == some .power)
+  let plan ← (interpret region).toOption
+  guard (plan.inputs == [`establishSpecialRegion.requirement])
+  guard (states.all fun a =>
+    plan.evaluate (fun key =>
+      if key == `establishSpecialRegion.requirement then a else
+      .undetermined) == a)
+
+  let subject ← (query s `establishSpecialRegion.state).toOption
+  let act ← (query s `establishSpecialRegion.establish).toOption
+  let category ← (query s `establishSpecialRegion.region).toOption
+  let specialModifier ← (query s `establishSpecialRegion.specialCategory).toOption
+  let target ← region.cursor.role .obj
+  guard (subject.id < region.node.start && region.node.start ≤ act.id && act.id < region.id)
+  guard (target.node.start ≤ specialModifier.id && specialModifier.id < category.id && category.id < target.id)
+  guard (category.cursor.identity == some ⟨"cn.category.administrative-division.special-administrative-region"⟩)
+  guard (plan.evaluate (fun key => if key == `prescribeSpecialRegionSystem.circumstances
+    then .established else .undetermined) == .undetermined)
+  let s ← (db.atEdition (article31.key `prescribeSpecialRegionSystem) epoch).toOption
+  let region ← (query s `prescribeSpecialRegionSystem).toOption
+  let endpoint ← (query s `prescribeSpecialRegionSystem.prescribe).toOption
+  guard endpoint.cursor.identity.isSome
+  let plan ← (interpret region).toOption
+  guard (plan.inputs == [`prescribeSpecialRegionSystem.circumstances, `prescribeSpecialRegionSystem.legislator, `prescribeSpecialRegionSystem.law])
+  guard (states.all fun a => states.all fun b => states.all fun c =>
+    plan.evaluate (fun key =>
+      if key == `prescribeSpecialRegionSystem.circumstances then a else
+      if key == `prescribeSpecialRegionSystem.legislator then b else
+      if key == `prescribeSpecialRegionSystem.law then c else
+      .undetermined) == a.and (b.and c))
+
+  guard (plan.evaluate (fun key => if key == `establishSpecialRegion.requirement
+    then .established else .undetermined) == .undetermined)
+  guard (!plan.inputs.contains `prescribeSpecialRegionSystem.prescribe)
+  let first ← (db.atEdition (article31.key `establishSpecialRegion) epoch).toOption
+  let term ← (first.term `establishSpecialRegion.specialRegionTerm).toOption
+  guard (term.spelling == "特别行政区" && first.record.site != s.record.site)
+  return true
+#guard History.supportedEditions.all fun e => check31 e == some true
+end SelectedScope31
+
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution
@@ -109,7 +165,6 @@ private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalC
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard sentences.all (·.source.provision.paragraph == "1")
 
-#guard establishSpecialRegion.modality == .power
 #guard establishSpecialRegion.region == ⟨"cn.category.administrative-division.special-administrative-region"⟩
 #guard prescribeSpecialRegionSystem.region == establishSpecialRegion.region
 #guard prescribeSpecialRegionSystem.legislator == .object npcOrgId
@@ -119,8 +174,6 @@ private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalC
 #guard specialRegionSystem npcOrgId .law .established == .established
 #guard specialRegionSystem npcOrgId .law .undetermined == .undetermined
 #guard specialRegionSystem ⟨"not-npc"⟩ .law .established == .negated
-#guard prescribeSpecialRegionSystem.prescription.activeStatus
-  (.established, .established, .established, .negated, .established) == .negated
 #guard directSubdivision .specialAdministrativeRegion .county .established == .undetermined
 
 -- The Article 95/96 models cite Article 31's formal source.
@@ -134,8 +187,8 @@ private def establishment (actor category : ObjectId) (evidence : ObjectId → F
   let frame := establishSpecialRegion.establishmentFrame
   let scope := FactStatus.ofBool (frame.subjectBinding?.bind (·.value) == some actor &&
     frame.membersAt? .obj == some [category])
-  ((establishSpecialRegion.establishmentRule.query.evaluate (RuleCase.mk scope evidence)).toOption.map (·.status))
-    |>.getD .undetermined
+  (ScopeEvidence.assess article31 `establishSpecialRegion `establishSpecialRegion.establishmentFrame
+    scope (fun _ => evidence)).toOption.getD .undetermined
 
 private def establishmentOn31 (actor category proposed : ObjectId)
     (qualify : ObjectId → ObjectId → ObjectId → FactStatus)
@@ -179,12 +232,13 @@ private def regimePath := prescribeSpecialRegionSystem.legislativePath
   (fun key => if key == prescribeSpecialRegionSystem.circumstances then .established else .negated)
   == .established
 
-#guard (prescribeSpecialRegionSystem.syntax.fieldOccurrence? ``prescribeSpecialRegionSystem.prescription).any
-  fun (_, part) =>
-    (part.compileTuple `circumstances [`legislator, `law, `prescribe]).toOption.any fun plan =>
-      plan.evaluate (.established, .established, .established, .established) == .established &&
-      plan.evaluate (.established, .negated, .established, .established) == .negated &&
-      plan.evaluate (.established, .established, .undetermined, .established) == .undetermined
+#guard History.supportedEditions.all fun e =>
+  (ScopeEvidence.conditions article31 `prescribeSpecialRegionSystem `prescribeSpecialRegionSystem e).any
+    fun plan => [FactStatus.established,.negated,.undetermined].all fun written =>
+      let law := fun k => if k == `prescribeSpecialRegionSystem.law then written else .established
+      plan.evaluate law == written &&
+        [FactStatus.established,.negated,.undetermined].all fun doneSo =>
+          (plan.evaluate law).and doneSo == written.and doneSo
 #guard regimePath (.object npcOrgId) establishSpecialRegion.region prescribeSpecialRegionSystem.law
   (fun key => if key == establishSpecialRegion.requirement then .established else .undetermined)
   == .undetermined

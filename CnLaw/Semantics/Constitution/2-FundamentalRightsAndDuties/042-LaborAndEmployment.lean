@@ -323,6 +323,9 @@ formalized_article article42
 end CnLaw.Semantics.Constitution.LaborAndEmployment
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.History
 import CnLaw.Kernel.Syntax.Tree.Predication
 import CnLaw.Kernel.Syntax.Tree.Locations
@@ -332,6 +335,37 @@ import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«042-LaborAndEmployment»
 import CnLawNational.N.Constitution.S001.Part001
 import CnLaw.Kernel.Syntax.Tree.SharedAdjunct
+
+namespace SelectedScope42
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
+open LaborAndEmployment
+
+private def states : List FactStatus := [.established,.negated,.undetermined]
+
+private def check42 (epoch : Edition) : Option Bool := do
+  let db ← (History.registryFor [article42]).toOption
+  let s ← (db.atEdition (article42.key `promoteAndReward) epoch).toOption
+  let region ← (query s `promoteAndReward.rewardClause).toOption
+  let endpoint ← (query s `promoteAndReward.reward).toOption
+  guard (endpoint.cursor.modality == some .other)
+  let plan ← (interpret region).toOption
+  guard (plan.inputs == [`promoteAndReward.modelWorker, `promoteAndReward.advancedWorker])
+  guard (states.all fun a => states.all fun b =>
+    plan.evaluate (fun key =>
+      if key == `promoteAndReward.modelWorker then a else
+      if key == `promoteAndReward.advancedWorker then b else
+      .undetermined) == a.or b)
+
+  let target ← region.cursor.role .obj
+  guard (target.id == (← (query s `promoteAndReward.recipients).toOption).id)
+  let subject := (← (query s `promoteAndReward.stateActor).toOption).cursor
+  guard (subject.id < region.node.start && (query s `promoteAndReward.encourage).toOption.any
+    (fun sibling => sibling.id < region.node.start))
+  return true
+#guard History.supportedEditions.all fun e => check42 e == some true
+end SelectedScope42
+
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution.LaborAndEmployment
@@ -530,23 +564,11 @@ private def employerAt (edition : Edition) (run owned collective : FactStatus) :
             (reports.filter (fun report => report.frame.headSource == proposal.headSource)).any fun report =>
               report.applicability == status &&
               report.targets.map (·.target.head) == [promoteAndReward.competition]
-#guard promoteAndReward.awards.activeStatus (.established, state, fun k =>
-  if k == promoteAndReward.advancedWorker then .established else .negated) == .established
-#guard promoteAndReward.awards.activeStatus (.established, state, fun k =>
-  if k == promoteAndReward.modelWorker then .established else .negated) == .established
-#guard promoteAndReward.awards.activeStatus (.established, state, fun _ => .undetermined) == .undetermined
-
-#guard (promoteAndReward.syntax.fieldOccurrence? ``promoteAndReward.awards).any fun (_, part) =>
-  (part.compileTuple `modelWorker [`advancedWorker]).toOption.any fun plan =>
-    evidenceStates.all fun a => evidenceStates.all fun b =>
-      let qualifies := fun key => if key == promoteAndReward.modelWorker then a
-        else if key == promoteAndReward.advancedWorker then b else .undetermined
-      let actual := promoteAndReward.awards.activeStatus (.established, state, qualifies)
-      actual == plan.evaluate (a, b) && actual == a.or b
 #guard evidenceStates.all fun scope => evidenceStates.all fun activity =>
   promoteVolunteering.encouragementRule.activeStatus (scope, state, activity) == scope.and activity
 
-#guard promoteAndReward.awards.activeStatus (.negated, state, fun _ => .established) == .negated
+#guard (ScopeEvidence.conditions article42 `promoteAndReward `promoteAndReward.rewardClause).any
+  fun plan => FactStatus.negated.and (plan.evaluate (fun _ => .established)) == .negated
 #guard qualified.activeStatus (.established, (fun _ => .negated), fun _ => .established) == .negated
 private def nativeTraining42 (scope : FactStatus) (actor : ObjectId → FactStatus)
     (classify : ObjectId → FactStatus) (observe : ObjectId → ObjectId → FactStatus) : FactStatus :=
@@ -725,32 +747,29 @@ private def employment42 (e : Edition) : Bool :=
       selected.model.expected.head == operateAutonomously.ownedEnterprise &&
       (selected.model.expected.modifierAt? .amod).map (·.value) == some operateAutonomously.stateOwned
 
-#guard
-  let q := promoteAndReward.awards.query
-  (q.tree.predicateFrameFor? ``promoteAndReward.awards).any fun frame =>
-    frame.subjectBinding?.bind (·.value) == some promoteAndReward.stateActor &&
-    frame.membersAt? .obj == some [promoteAndReward.modelWorker,promoteAndReward.advancedWorker] &&
-    frame.modality? == some .other
-
-#guard statuses.all fun received =>
-  let check := fun e p => do
-    let q := promoteAndReward.awards.query
-    let classify := fun kind : ObjectId =>
-      fact42 (e == event42 && p == worker42 && kind == promoteAndReward.modelWorker)
-    let facts : SubjectRuleCase (ObjectId → FactStatus) := {
-      scope := .established
-      subject := state
-      localFacts := classify }
-    let due ← (q.evaluate facts).toOption
-    let frame ← q.tree.predicateFrameFor? ``promoteAndReward.awards
-    let actual ← frame.subjectBinding?.bind (·.value)
-    guard (frame.membersAt? .obj == some [promoteAndReward.modelWorker,promoteAndReward.advancedWorker])
-    let doneSo := if e == event42 && actual == GeneralPrinciple.stateNature.subject && p == worker42
-      then received else .undetermined
-    return (due.status, doneSo)
-  check event42 worker42 == some (.established, received) &&
-    check firm42 worker42 == some (.undetermined, .undetermined) &&
-    check event42 firm42 == some (.undetermined, .undetermined)
+#guard (History.registryFor [article42, GeneralPrinciple.article1, EthnicRelations.article4]).toOption.any fun db =>
+  History.supportedEditions.all fun e =>
+    (db.atEdition (article42.key `promoteAndReward) e).toOption.any fun s =>
+      (do
+        let root := (← (Static.query s `promoteAndReward).toOption).cursor
+        let actor ← (← (← root.role .nsubj).nominalHead.toOption).objectId.toOption
+        let hit ← (Static.query s `promoteAndReward.rewardClause).toOption
+        let plan ← (Static.interpret hit).toOption
+        let recipients ← hit.cursor.role .obj
+        let group ← recipients.coordination
+        let people ← group.members.mapM fun c => c.objectId.toOption
+        guard (actor.key == "cn-prc" && people.map (·.key) ==
+          ["cn.constitution.art42.modelWorker","cn.constitution.art42.advancedWorker"])
+        let check := fun (ev who : ObjectId) (received : FactStatus) =>
+          let sameCase := ev == event42 && who == worker42
+          let basis := plan.evaluate fun k =>
+            if !sameCase then .undetermined else .ofBool (k == `promoteAndReward.modelWorker)
+          (basis, if sameCase then received else FactStatus.undetermined)
+        return statuses.all fun received =>
+          check event42 worker42 received == (.established, received) &&
+          check firm42 worker42 received == (.undetermined, .undetermined) &&
+          check event42 firm42 received == (.undetermined, .undetermined)
+      : Option Bool) == some true
 #guard
   let check := fun p e => nativeTraining42 .established state
     (fun k => fact42 (p == worker42 && k == preEmploymentTraining.trainee))
