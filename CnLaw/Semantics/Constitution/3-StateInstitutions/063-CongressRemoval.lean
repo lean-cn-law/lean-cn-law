@@ -279,4 +279,4 @@ private def checkMutations (e : Edition) : Bool := Id.run do
     invalid wrongHead && invalid duplicate
 #guard supportedEditions.all checkMutations
 end CnLaw.Semantics.Constitution.Tests.RemovalContract063
--/
+CNLAW-END-TESTS -/

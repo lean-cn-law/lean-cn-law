@@ -161,252 +161,289 @@ formalized_article article65
 end CnLaw.Semantics.Constitution.StandingCommitteeComposition
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«065-StandingCommitteeComposition»
-import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress
-import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists
-import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Measures
+import CnLaw.Kernel.Syntax.Tree.Operations
+import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLawNational.N.Constitution.S001.Part002
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«065-StandingCommitteeComposition»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«072-ProposalRights»
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution
-open CnLaw.Semantics.OrganizationAuthority
+namespace CnLaw.Semantics.Constitution.Tests.CompositionContract065
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax.Static CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.StandingCommitteeComposition
+open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 
-private def editions65 : List Edition :=
-  [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018]
-private def rows65 := article65.reviewProjection.get.sentences
-#guard rows65.length == 24
-#guard (rows65.map (·.source.provision.edition)).eraseDups.length == 6
-#guard rows65.all fun row =>
-  let p := row.source.provision
-  let q := row.tree.subtrees.map fun n => n.children.map (String.join ∘ Tree.tokens)
-  if p.paragraph == "1" then
-    q.contains ["委员长","，","副委员长若干人","，","秘书长","，","委员若干人"] &&
-    q.contains ["副委员长","若干人"] && q.contains ["委员","若干人"] && q.contains ["若干","人"]
-  else if p.paragraph == "2" then
-    q.contains ["适当名额的","少数民族代表"] && q.contains ["少数民族","代表"]
-  else if p.paragraph == "3" then
-    q.contains ["选举","并","有权罢免"] && q.contains ["有权","罢免"] &&
+private def articles := [GeneralPrinciple.article1,GeneralPrinciple.article2,GeneralPrinciple.article3,EthnicRelations.article4,CongressStatus.article57,article65,ProposalRights.article72]
+private def database := registryFor articles
+private def rows65 := checkedSites articles article65 fun site index =>
+  match childSpellings index with
+  | none => false
+  | some q =>
+    let p := site.source.provision
+    if p.paragraph == "1" then
+      q.contains ["委员长","，","副委员长若干人","，","秘书长","，","委员若干人"] &&
+      q.contains ["副委员长","若干人"] && q.contains ["委员","若干人"] && q.contains ["若干","人"]
+    else if p.paragraph == "2" then
+      q.contains ["适当名额的","少数民族代表"] && q.contains ["少数民族","代表"]
+    else if p.paragraph == "3" then
+      q.contains ["选举","并","有权罢免"] && q.contains ["有权","罢免"] &&
       q.contains ["选举并有权罢免","全国人民代表大会常务委员会的组成人员"]
-  else
-    let agencies := if p.edition == "2018-03-11" then
+    else
+      let agencies := if p.edition == "2018-03-11" then
         ["国家行政机关","、","监察机关","、","审判机关","和","检察机关"]
-      else ["国家行政机关","、","审判机关","和","检察机关"]
-    q.contains agencies &&
-      row.tree.subtrees.any (fun phrase =>
-        match phrase.children with
-        | [modifier, office] =>
-          (match modifier.value with | .phrase _ .adjunction => true | _ => false) &&
-            String.join (Tree.tokens modifier) == String.join agencies ++ "的" &&
-            String.join (Tree.tokens office) == "职务"
-        | _ => false)
+        else ["国家行政机关","、","审判机关","和","检察机关"]
+      q.contains agencies &&
+        (List.range index.nodes.size).any fun i => (index.nodes[i]?).any fun node => match node.children with
+          | [m,h] => (index.nodes[m]?).any (fun modifier => modifier.row.grammar.attachment == .adjunction) &&
+              q[i]?.any (· == [String.join agencies ++ "的","职务"]) && h > m
+          | _ => false
 
--- 独立 Norm 保留八个排印位置。前五个共属第一款，之后各为一款。
+#guard rows65.any fun rows => rows.length == 24 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
+
 open CnLawNational.N.Constitution.S001 in
 private def originalPrinting65 : List Item :=
-  [i_138, i_139, i_140, i_141, i_142, i_143, i_144, i_145]
+  [i_138,i_139,i_140,i_141,i_142,i_143,i_144,i_145]
 
-private def agreesAtPrintedPositions65 (old : List Item) : Bool :=
-  let positions := (List.range 8).map fun i => (toString (i+1), some i)
-  let current := rows65.filterMap fun row =>
-    if row.source.provision.edition == "2018-03-11" then
-      some (row.source.provision.paragraph, row.source.quotation)
-    else none
-  match old.mapM (fun item => match item.rules with
-    | [record] => some record.quote
-    | _ => none) with
-  | some [lead, chair, viceChair, secretary, member, representation, personnel, incompatibility] =>
-    old.all (fun item => item.loc.valid && item.loc.sec.articleId == .ordinary 65) &&
-    old.map (fun item => (item.loc.path, item.loc.idx)) == positions &&
-    current == [("1", lead ++ chair ++ viceChair ++ secretary ++ member),
-      ("2", representation), ("3", personnel), ("4", incompatibility)]
-  | _ => false
+private def agreesAtPrintedPositions65 (old : List CnLaw.Item) : Bool :=
+  let positions := (List.range 8).map fun i => (toString (i+1),some i)
+  match rows65 with
+  | none => false
+  | some rows =>
+    let current := rows.filterMap fun row =>
+      if row.source.provision.edition == "2018-03-11" then
+        some (row.source.provision.paragraph,row.source.quotation) else none
+    match old.mapM (fun item => match item.rules with | [record] => some record.quote | _ => none) with
+    | some [lead,chair,viceChair,secretary,member,representation,personnel,incompatibility] =>
+      old.all (fun item => item.loc.valid && item.loc.sec.articleId == .ordinary 65) &&
+      old.map (fun item => (item.loc.path,item.loc.idx)) == positions &&
+      current == [("1",lead ++ chair ++ viceChair ++ secretary ++ member),("2",representation),("3",personnel),("4",incompatibility)]
+    | _ => false
 
 #guard agreesAtPrintedPositions65 originalPrinting65
 #guard !agreesAtPrintedPositions65 (originalPrinting65.drop 1)
 #guard !agreesAtPrintedPositions65 originalPrinting65.reverse
 
-private def selected65? (edition : Edition) (key : Lean.Name) : Option NativeSentenceSource := do
-  let [source] := (article65.nativeSourcesAt edition).filter
-    (fun source => (source.tree.fieldOccurrence? key).isSome) | none
-  if source.hasSelectedProvision && source.tree.matchesReading source.reading then some source else none
 
-private def officeGeometry65? (edition : Edition) : Option (List SourceNominalMember) := do
-  let some source := selected65? edition ``offices.compose | none
-  let frame ← source.nativeFrameFor? ``offices.compose
-  guard (frame.predicate == some offices.compose && (frame.argumentAt? .obj).isNone)
-  let [committee] ← frame.memberBindingsAt? .nsubj | none
-  guard (committee.reference? == some (.object npcscOrgId))
-  let argument ← frame.argumentAt? .obl
-  let [personnel] := argument.nominalStructure | none
-  let head ← personnel.headBinding
-  guard (head.reference? == some offices.persons)
-  let members := personnel.attachments.filterMap fun edge => do
-    guard (edge.role == .appos && edge.governedSource == head.source && edge.appositionScope.isSome)
-    let some (.bound binding) := edge.facet | none
-    binding.value
-  guard (members == [offices.chair,offices.viceChair,offices.secretary,offices.ordinaryMember])
-  -- The named nominal list is read from its actual source occurrence rather
-  -- than an independent stored list. The apposition above proves its relation.
-  -- The appositive group is the only actual source child with the marked endpoint.
-  let [(path,_,_)] := (sourceOccurrences source.tree).filter (fun (_,_,label) =>
-    label.cat.note.any (fun note => note.syntaxRef == some `committeeMembers)) | none
-  source.tree.locatedNominalMembers? path
+private def congress65 : ObjectId := ⟨"cn-npc"⟩
+private def committee65 : ObjectId := ⟨"cn-npcsc"⟩
+private def checkComposition (e : Edition) : Bool := Id.run do
+  let .ok db := database | return false
+  let .ok selected := db.atEdition (article65.key `offices) e | return false
+  let .ok persons := query selected `offices.persons | return false
+  let .ok a := persons.cursor.apposition | return false
+  let .ok actor := query selected `offices.committee | return false
+  let .ok compose := query selected `offices.compose | return false
+  let .ok cid := actor.cursor.objectId | return false
+  let some g := a.supplement.projectedGroup | return false
+  let .ok heads := g.members.mapM Cursor.nominalHead | return false
+  let .ok ids := heads.mapM Cursor.objectId | return false
+  let .ok counts := g.members.mapM Cursor.indefiniteMeasure | return false
+  let [none,some vc,none,some oc] := counts | return false
+  let .ok personRef := persons.cursor.bound | return false
+  let .ok chair := query selected `offices.chair | return false
+  let .error _ := chair.cursor.apposition | return false
+  return a.reading == .specifies && a.head.id == persons.id &&
+    a.governor.node.children.contains compose.id && cid == committee65 &&
+    compose.cursor.identity == some ⟨"cn.constitution.art65.compose"⟩ &&
+    personRef.referent == some CnLaw.Objects.RelationClaims.Category.personRef &&
+    ids == [⟨"cn.constitution.art65.chair"⟩,⟨"cn.constitution.art65.viceChair"⟩,
+      ⟨"cn.constitution.art65.secretaryGeneral"⟩,⟨"cn.constitution.art65.ordinaryMember"⟩] &&
+    vc.cardinality == .unspecified && vc.measure == .count && oc.cardinality == .unspecified && oc.measure == .count &&
+    vc.number.id != oc.number.id && vc.unit.id != oc.unit.id && vc.number.id != vc.unit.id && oc.number.id != oc.unit.id
 
-private def exactUnstated65 (member : SourceNominalMember) : Bool :=
-  member.exactMeasures? == some [] && member.indefiniteMeasures? == some []
+private def checkPersonnel (e : Edition) : Bool := Id.run do
+  let .ok db := database | return false
+  let .ok selected := db.atEdition (article65.key `personnel) e | return false
+  let .ok el := query selected `personnel.elect | return false
+  let .ok rm := query selected `personnel.remove | return false
+  let .ok p := el.cursor.predication | return false
+  let .ok q := rm.cursor.predication | return false
+  let .ok actor := p.subject.objectId | return false
+  let .ok owner := p.object.nominalOwner | return false
+  let .ok member := p.object.nominalHead | return false
+  let .ok target := member.resolve `CnLaw.Semantics.Constitution.ProposalRights.proposal.committeeMemberTerm | return false
+  return p.predicate.id != q.predicate.id && p.subject.id == q.subject.id && p.object.id == q.object.id &&
+    p.modality.isNone && q.modality == some .power && actor == congress65 && owner == some committee65 &&
+    target.targetKey == ProposalRights.article72.key `proposal &&
+    el.cursor.identity == some ⟨"cn.constitution.art65.electCommitteeMember"⟩ &&
+    rm.cursor.identity == some ⟨"cn.constitution.art65.removeCommitteeMember"⟩
 
-private def indefinite65 (member : SourceNominalMember) : Bool :=
-  (member.indefiniteMeasures?).any fun measures =>
-    match measures with
-    | [measure] => measure.amount.value == .unspecified && measure.unit.value == .count &&
-        measure.amount.source != measure.unit.source && member.exactMeasures?.isNone
-    | _ => false
+private def checkRepresentation (e : Edition) : Bool := Id.run do
+  let .ok db := database | return false
+  let .ok selected := db.atEdition (article65.key `representation) e | return false
+  let .ok m := query selected `representation.minorities | return false
+  let .ok c := query selected `representation.committee | return false
+  let .ok o := query selected `representation.obligation | return false
+  let .ok st := query selected `representation.standard | return false
+  let .ok cid := c.cursor.objectId | return false
+  let .ok minority := m.cursor.resolve `protectionAndRelations.minorityTerm | return false
+  return cid == committee65 && o.cursor.modality == some .duty &&
+    st.cursor.identity == some ⟨"cn.representation.appropriateQuota"⟩ &&
+    minority.origin.identity == some ⟨"cn.constitution.art4.ethnicMinorities"⟩ &&
+    minority.targetKey == EthnicRelations.article4.key `protectionAndRelations &&
+    o.id < st.id && st.id < m.id
 
-#guard editions65.all fun edition => (officeGeometry65? edition).any fun members =>
-  match members with
-  | [chair,vice,secretary,ordinary] =>
-    (members.map (fun m => m.headBinding.bind (·.value))) ==
-      [some offices.chair,some offices.viceChair,some offices.secretary,some offices.ordinaryMember] &&
-    exactUnstated65 chair && exactUnstated65 secretary && indefinite65 vice && indefinite65 ordinary
-  | _ => false
--- No number is written for chair or secretary. The old implicit some 1
--- was an interpretation, not a stated quantity; neither an exact one nor
--- a zero may be fabricated by the source reader.
-#guard representation.model.expected.requirement ==
-  (.duty,.object npcscOrgId,⟨"cn.constitution.art4.ethnicMinorities"⟩,⟨"cn.representation.appropriateQuota"⟩)
-private def personnelGeometry65? (edition : Edition) :
-    Option (ObjectRef × ObjectId × NKind × ObjectId × ObjectRef) := do
-  let some source := selected65? edition ``personnel.elect | none
-  let election ← source.nativeFrameFor? ``personnel.elect
-  let removal ← source.nativeFrameFor? ``personnel.remove
-  guard (election.headSource != removal.headSource && election.modality?.isNone)
-  let a ← election.argumentAt? .nsubj
-  let b ← removal.argumentAt? .nsubj
-  let x ← election.argumentAt? .obj
-  let y ← removal.argumentAt? .obj
-  guard (a == b && x == y)
-  let [actor] := a.bindings | none
-  let [member] := x.nominalStructure | none
-  guard (member.headBinding.any (·.value == some personnel.members))
-  let owner ← (member.ownerAlong? [.nmod]).bind SourceBinding.reference?
-  return (← actor.reference?, ← election.predicate, ← removal.modality?, ← removal.predicate, owner)
+private def cls65 (category : String) : ObjectRef := .category ⟨"cn.classification.state-organ"⟩ ⟨category⟩
+private def categories65 (e : Edition) : List ObjectRef :=
+  [cls65 "prc.state_administrative_organ"] ++
+    (if e == .amended2018 then [cls65 "prc.supervision_organ"] else []) ++
+    [cls65 "prc.people_court",cls65 "prc.people_procuratorate"]
 
-#guard editions65.all fun edition => personnelGeometry65? edition == some
-  (.object npcOrgId,⟨"cn.constitution.art65.electCommitteeMember"⟩,.power,
-   ⟨"cn.constitution.art65.removeCommitteeMember"⟩,.object npcscOrgId)
+private def checkProhibition (e : Edition) : Bool := Id.run do
+  let .ok db := database | return false
+  let .ok selected := db.atEdition (article65.key `incompatibility) e | return false
+  let .ok v := query selected `incompatibility.holding | return false
+  let .ok p := v.cursor.predication | return false
+  let .ok categories := query selected `incompatibility.categories | return false
+  let some group := categories.cursor.projectedGroup | return false
+  let some parts := p.object.children | return false
+  let [qualifier,head] := parts | return false
+  let .ok actor := query selected `incompatibility.committee | return false
+  let .ok cid := actor.cursor.objectId | return false
+  let .ok member := p.subject.nominalHead | return false
+  let .ok origin := member.resolve `CnLaw.Semantics.Constitution.ProposalRights.proposal.committeeMemberTerm | return false
+  let some refs := group.members.mapM (fun c => c.binding.bind (·.referent)) | return false
+  return p.modality == some .prohibition && cid == committee65 &&
+    v.cursor.identity == some ⟨"cn.constitution.art65.holdOffice"⟩ && refs == categories65 e &&
+    qualifier.node.row.grammar.attachment == .adjunction && qualifier.node.start ≤ categories.id && categories.id ≤ qualifier.id &&
+    head.node.children.isEmpty && head.id > qualifier.id &&
+    p.subject.node.start ≤ actor.id && actor.id ≤ p.subject.id && origin.targetKey == ProposalRights.article72.key `proposal
 
-private def acts65 (edition : Edition) (event person : ObjectId)
-    (observed : ObjectId → ObjectId → ObjectRef → ObjectId → ObjectRef → FactStatus) :
-    Option (NKind × FactStatus × FactStatus) := do
-  let (actor,elect,mode,remove,target) ← personnelGeometry65? edition
-  return (mode,observed event person actor elect target,observed event person actor remove target)
+#guard supportedEditions.all checkComposition
+#guard supportedEditions.all checkPersonnel
+#guard supportedEditions.all checkRepresentation
+#guard supportedEditions.all checkProhibition
+
+
+private def checkVersions (requested supplied : Edition) : Bool := Id.run do
+  let .ok db := database | return false
+  let some rr := articlePreparedWindows.referenceFor? requested | return false
+  let some sr := articlePreparedWindows.referenceFor? supplied | return false
+  let id := article65.key `incompatibility
+  let .ok a := select db id (.unique requested rr) | return false
+  let .ok b := select db id (.unique supplied sr) | return false
+  return (validate a a.record.site b.record.tree.rows ==
+      ((requested == .amended2018) == (supplied == .amended2018))) &&
+    (select db id (.unique requested sr)).toOption.isSome == (requested == supplied)
+#guard supportedEditions.all fun a => supportedEditions.all (checkVersions a)
+
+private def checkMutations (e : Edition) : Bool := Id.run do
+  let .ok db := database | return false
+  let .ok s := db.atEdition (article65.key `incompatibility) e | return false
+  let .ok h := query s `incompatibility.holding | return false
+  let .ok p := h.cursor.predication | return false
+  let some [qualifier,office] := p.object.children | return false
+  let .branch arity := qualifier.node.row.shape | return false
+  let .branch top := p.object.node.row.shape | return false
+  let rows := s.record.tree.rows
+  let moved := rows.zipIdx.flatMap fun (row,i) =>
+    if i == qualifier.id then []
+    else if i == office.id then [row,{qualifier.node.row with shape := .branch (arity+1)}]
+    else if i == p.object.id then [{row with shape := .branch (top-1)}]
+    else [row]
+  let invalid := fun candidate => candidate != rows &&
+    (prepare candidate).any (fun tree => tree.text == s.record.tree.index.text) &&
+    !validate s s.record.site candidate
+  return validate s s.record.site rows && invalid moved
+#guard supportedEditions.all checkMutations
+
 
 private def event65 : ObjectId := ⟨"event"⟩
 private def another65 : ObjectId := ⟨"different event"⟩
 private def holder65 : ObjectId := ⟨"member"⟩
+private def anotherHolder65 : ObjectId := ⟨"other member"⟩
+private def memberRole65 : ObjectId := ⟨"cn.constitution.art72.committeeMember"⟩
+private def elect65 : ObjectId := ⟨"cn.constitution.art65.electCommitteeMember"⟩
+private def remove65 : ObjectId := ⟨"cn.constitution.art65.removeCommitteeMember"⟩
+private def hold65 : ObjectId := ⟨"cn.constitution.art65.holdOffice"⟩
+private def minorities65 : ObjectId := ⟨"cn.constitution.art4.ethnicMinorities"⟩
+private def standard65 : ObjectId := ⟨"cn.representation.appropriateQuota"⟩
 private def states65 := [FactStatus.established,.negated,.undetermined]
 
-#guard states65.all fun election => states65.all fun removal =>
-  let observed := fun (e person : ObjectId) (actor : CnLaw.Objects.ObjectRef) (action : ObjectId) (target : CnLaw.Objects.ObjectRef) =>
-    if e == event65 && person == holder65 && actor == .object npcOrgId && target == .object npcscOrgId then
-      if action == ⟨"cn.constitution.art65.electCommitteeMember"⟩ then election
-      else if action == ⟨"cn.constitution.art65.removeCommitteeMember"⟩ then removal else .undetermined
-    else .undetermined
-  editions65.all fun edition =>
-    acts65 edition event65 holder65 observed == some (.power,election,removal) &&
-    acts65 edition another65 holder65 observed == some (.power,.undetermined,.undetermined)
+private def checkActionFacts (e : Edition) : Bool := Id.run do
+  let .ok db := database | return false
+  let .ok selected := db.atEdition (article65.key `personnel) e | return false
+  let .ok el := query selected `personnel.elect | return false
+  let .ok rm := query selected `personnel.remove | return false
+  let .ok p := el.cursor.predication | return false
+  let .ok q := rm.cursor.predication | return false
+  let .ok ek := p.demand event65 holder65 | return false
+  let .ok rk := q.demand event65 holder65 | return false
+  let .ok otherEvent := p.demand another65 holder65 | return false
+  let .ok otherPerson := p.demand event65 anotherHolder65 | return false
+  let expected := fun verb => FactRole.action congress65 verb holder65 memberRole65 committee65
+  let standard := decide (ek.role = expected elect65) && decide (rk.role = expected remove65) &&
+    decide (ek.site = selected.record.site) && decide (rk.site = selected.record.site) &&
+    ek.occurrence == p.predicate.id && rk.occurrence == q.predicate.id &&
+    ek.occurrence != rk.occurrence && q.modality == some .power && p.modality.isNone
+  let wrong := [otherEvent,otherPerson,
+    {ek with role := .action committee65 elect65 holder65 memberRole65 committee65},
+    {ek with role := .action congress65 remove65 holder65 memberRole65 committee65},
+    {ek with role := .action congress65 elect65 holder65 memberRole65 congress65},
+    {ek with role := .action congress65 elect65 holder65 ⟨"other role"⟩ committee65},
+    {ek with occurrence := rk.occurrence}]
+  return standard && states65.all (fun election => states65.all fun removal =>
+      let facts : Observations ObjectId := [(ek,election),(rk,removal)]
+      ek.read facts == election && rk.read facts == removal &&
+      otherEvent.read facts == .undetermined && otherPerson.read facts == .undetermined) &&
+    wrong.all (fun key => ek.read [(key,.established)] == .undetermined) &&
+    ek.read [(ek,.established),(ek,.negated)] == .undetermined
 
-#guard states65.all fun assessment =>
-  let assess := fun (e : ObjectId) (organ : CnLaw.Objects.ObjectRef) (group : ObjectId)
-      (standard : ObjectId) =>
-    if e == event65 && organ == .object npcscOrgId &&
-      group == ⟨"cn.constitution.art4.ethnicMinorities"⟩ && standard == ⟨"cn.representation.appropriateQuota"⟩ then assessment
-    else .undetermined
-  representation.compliantAt event65 assess == assessment &&
-    representation.compliantAt another65 assess == .undetermined
+private def checkAssessmentFacts (e : Edition) : Bool := Id.run do
+  let .ok db := database | return false
+  let .ok selected := db.atEdition (article65.key `representation) e | return false
+  let .ok m := query selected `representation.minorities | return false
+  let .ok c := query selected `representation.committee | return false
+  let .ok o := query selected `representation.obligation | return false
+  let .ok st := query selected `representation.standard | return false
+  let .ok key := o.cursor.assessment c.cursor m.cursor st.cursor event65 | return false
+  let .ok another := o.cursor.assessment c.cursor m.cursor st.cursor another65 | return false
+  let .error _ := o.cursor.assessment c.cursor st.cursor m.cursor event65 | return false
+  return decide (key.role = .assessment committee65 minorities65 standard65) &&
+    decide (key.site = selected.record.site) && key.occurrence == o.id &&
+    states65.all (fun state => key.read [(key,state)] == state && another.read [(key,state)] == .undetermined) &&
+    key.read [({key with role := .assessment congress65 minorities65 standard65},.established)] == .undetermined &&
+    key.read [({key with role := .assessment committee65 ⟨"other group"⟩ standard65},.established)] == .undetermined &&
+    key.read [({key with role := .assessment committee65 minorities65 ⟨"other standard"⟩},.established)] == .undetermined &&
+    key.read [(key,.established),(key,.negated)] == .undetermined
 
-private def stateAdministrativeClass65 : CnLaw.Objects.ObjectRef :=
-  .category ⟨"cn.classification.state-organ"⟩ ⟨stateAdministrativeType.key⟩
-private def supervisionClass65 : CnLaw.Objects.ObjectRef :=
-  .category ⟨"cn.classification.state-organ"⟩ ⟨supervisionType.key⟩
-private def peopleCourtClass65 : CnLaw.Objects.ObjectRef :=
-  .category ⟨"cn.classification.state-organ"⟩ ⟨peopleCourtType.key⟩
-private def peopleProcuratorateClass65 : CnLaw.Objects.ObjectRef :=
-  .category ⟨"cn.classification.state-organ"⟩ ⟨peopleProcuratorateType.key⟩
+private def checkQualifications (e : Edition) : Bool := Id.run do
+  let .ok db := database | return false
+  let .ok selected := db.atEdition (article65.key `incompatibility) e | return false
+  let .ok v := query selected `incompatibility.holding | return false
+  let .ok p := v.cursor.predication | return false
+  let .ok rule := p.qualification | return false
+  if rule.owner != committee65 || rule.role != memberRole65 || rule.verb != hold65 ||
+      rule.classes != categories65 e then return false
+  let member := rule.membership (0 : Int) holder65
+  let named := [none,some (cls65 "prc.state_administrative_organ"),some (cls65 "prc.supervision_organ"),
+    some (cls65 "prc.people_court"),some (cls65 "prc.people_procuratorate")]
+  let exact := named.all fun category =>
+    let held := rule.holding (0 : Int) holder65 category
+    let scope := match category with | none => FactStatus.undetermined | some c => FactStatus.ofBool ((categories65 e).contains c)
+    states65.all fun m => states65.all fun h =>
+      let facts : Observations Int := [(member,m),(held,h)]
+      rule.evaluate 0 holder65 category facts == m.and (h.and scope) &&
+      rule.evaluate 1 holder65 category facts == FactStatus.undetermined.and (FactStatus.undetermined.and scope) &&
+      rule.evaluate 0 anotherHolder65 category facts == FactStatus.undetermined.and (FactStatus.undetermined.and scope)
+  let c := some (cls65 "prc.state_administrative_organ")
+  let held := rule.holding (0 : Int) holder65 c
+  return exact && member.occurrence == p.subject.id && held.occurrence == p.predicate.id &&
+    decide (member.role = .membership holder65 committee65 memberRole65) &&
+    decide (held.role = .holding holder65 hold65 c) &&
+    rule.evaluate 0 holder65 c [(member,.established),({held with instanceId := 1},.established)] == .undetermined &&
+    rule.evaluate 0 holder65 c [(member,.established),({held with role := .holding anotherHolder65 hold65 c},.established)] == .undetermined &&
+    rule.evaluate 0 holder65 c [(member,.established),(held,.established),(held,.negated)] == .undetermined &&
+    rule.evaluate 0 holder65 c [(member,.established),(held,.established)] == .established
 
-#guard editions65.all fun e =>
-  (incompatibility.modelAt e).any fun model =>
-    let (kind, organ, hold, categories, query) := model.expected
-    let current := e == .amended2018
-    let expected := if current then
-        [stateAdministrativeClass65, supervisionClass65, peopleCourtClass65, peopleProcuratorateClass65]
-      else [stateAdministrativeClass65, peopleCourtClass65, peopleProcuratorateClass65]
-    kind == .prohibition && organ == .object npcscOrgId && hold == ⟨"cn.constitution.art65.holdOffice"⟩ &&
-    categories == expected &&
-    states65.all (fun member => states65.all fun hasOffice =>
-      let memberAt := fun person (moment : Int) body =>
-        if person == holder65 && moment == 0 && body == .object npcscOrgId then member else .undetermined
-      let holdsAt := fun person (moment : Int) act category =>
-        if person == holder65 && moment == 0 && act == ⟨"cn.constitution.art65.holdOffice"⟩ && (category == some supervisionClass65 || category.isNone)
-        then hasOffice else .undetermined
-      query holder65 0 (some supervisionClass65) memberAt holdsAt ==
-         (if current then member.and hasOffice else .negated) &&
-      query holder65 0 none memberAt holdsAt == member.and (hasOffice.and .undetermined) &&
-      query holder65 1 (some supervisionClass65) memberAt holdsAt ==
-        (if current then .undetermined else .negated))
+#guard supportedEditions.all checkActionFacts
+#guard supportedEditions.all checkAssessmentFacts
+#guard supportedEditions.all checkQualifications
 
-#guard editions65.all fun edition => editions65.all fun supplied =>
-  ((incompatibility.retainedSyntax supplied).join).any fun tree =>
-    (incompatibility.retainedSource.evaluate edition tree).isSome ==
-      ((edition == .amended2018) == (supplied == .amended2018))
-
-
--- 兼容接口在旧法和现行法上的两种独立事实取值保持一致。
-private def translatedClass65 (kind : CommitteeLists.OfficeClass) : ObjectRef :=
-  match kind with
-  | .administration => stateAdministrativeClass65
-  | .supervision => supervisionClass65
-  | .adjudication => peopleCourtClass65
-  | .prosecution => peopleProcuratorateClass65
-private def classes65 : List (Option CommitteeLists.OfficeClass) :=
-  [none,some .administration,some .supervision,some .adjudication,some .prosecution]
-private def comparedEditions65 : List (Edition × CommitteeLists.Edition) :=
-  [(.amended2004, CnLaw.Edition.select .amended2004), (.amended2018, CnLaw.Edition.select .amended2018)]
-#guard comparedEditions65.all fun (edition, previous) =>
-  (incompatibility.modelAt edition).any fun model =>
-    let (_, _, _, _, query) := model.expected
-    classes65.all fun office =>
-      states65.all fun isMember =>
-        states65.all fun holdsOffice =>
-          query holder65 0 (office.map translatedClass65) (fun _ _ _ => isMember) (fun _ _ _ _ => holdsOffice) ==
-              CommitteeLists.expressIncompatibility previous office isMember holdsOffice
-
--- The two open quantities refer to different offices.
-#guard (officeGeometry65? .amended2018).any fun members =>
-  match members with
-  | [_,vice,_,ordinary] => indefinite65 vice && indefinite65 ordinary &&
-    vice.headBinding.map (·.source) != ordinary.headBinding.map (·.source)
-  | _ => false
-
-private def words65 (tree : ClauseTree LegalModel.ReviewTypeBinding) : List String :=
-  tree.grammar.filterMap fun row =>
-    match row.1 with
-    | .inl text => some text
-    | .inr _ => none
-
--- Making the office head a child of the modifier changes only governance.
-#guard editions65.all fun edition =>
-  (incompatibility.retainedSyntax edition).join.any fun tree =>
-    let moved := tree.fold fun label (children : List (ClauseTree LegalModel.ReviewTypeBinding)) =>
-      match children with
-      | [modifier, office] =>
-        if words65 office == ["职务"] && (words65 modifier).getLast? == some "的" then
-          RoseTree.node label [RoseTree.node modifier.value (modifier.children ++ [office])]
-        else RoseTree.node label children
-      | _ => RoseTree.node label children
-    words65 moved == words65 tree && ClauseTree.grammar moved != ClauseTree.grammar tree &&
-      (incompatibility.retainedSource.evaluate edition moved).isNone
-
+end CnLaw.Semantics.Constitution.Tests.CompositionContract065
 CNLAW-END-TESTS -/
