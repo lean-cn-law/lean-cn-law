@@ -1,0 +1,235 @@
+{
+  "base": {
+    "AgeBridge": [
+      "docs/research/interpretation-impact/impact/lean/AgeBridge.lean",
+      "a5e60083cecaa77b731b3a9446733298422151331b6266883bf15a2a529bdf75"
+    ],
+    "Bundles": [
+      "docs/research/interpretation-impact/continuity/lean/Bundles.lean",
+      "6e96ac4826ae138f73bc438d4fc47196b57eb8dad08828e07c11fe07267f0409"
+    ],
+    "Carry": [
+      "docs/research/interpretation-impact/continuity/lean/Carry.lean",
+      "2dddc24b4671b24ffb529f1d2700861e799605cde0bf0334588179707199353f"
+    ],
+    "Chain": [
+      "docs/research/interpretation-impact/continuity/lean/Chain.lean",
+      "5e36c63a3814b1d15978967b7ceecd8747edd8aa07a4f14545c718642dcd3186"
+    ],
+    "Channels": [
+      "docs/research/interpretation-impact/impact/lean/Channels.lean",
+      "733a917f6d4244454b645b22bf97f89f47d06356e487734dd52b0edfff305f8d"
+    ],
+    "Choices": [
+      "docs/research/interpretation-impact/continuity/lean/Choices.lean",
+      "7312e694910368685f35aaa93fd5a0973b6f52adc24dbef0a95c043b2837d9af"
+    ],
+    "CnLaw.Impact.C19Direct": [
+      "docs/research/interpretation-impact/impact/lean/CnLaw/Impact/C19Direct.lean",
+      "fe4675e0146c349790a0b403de2f7e4584b297fe8508b8ba34323bb59d43fbad"
+    ],
+    "CnLaw.Impact.C19External": [
+      "docs/research/interpretation-impact/impact/lean/CnLaw/Impact/C19External.lean",
+      "9336959ca482aec214decd6f52cde80546fb38fa6963a98d7a29c1447153ee0a"
+    ],
+    "CnLaw.Impact.C38Direct": [
+      "docs/research/interpretation-impact/impact/lean/CnLaw/Impact/C38Direct.lean",
+      "e43bb939880ea6cb958a9f006ab12ce61a926fa4162323e1dba28e6e043e4dc5"
+    ],
+    "CnLaw.Impact.C38External": [
+      "docs/research/interpretation-impact/impact/lean/CnLaw/Impact/C38External.lean",
+      "c620509b91b41af3c4f9e795c04cb65f4362d369f1558df6867fe550f1050d2d"
+    ],
+    "CnLaw.Impact.Rule": [
+      "docs/research/interpretation-impact/impact/lean/CnLaw/Impact/Rule.lean",
+      "6c7ecdff9b156826123831d18215820c4eba76595a2f156507cfab6869597c6c"
+    ],
+    "CnLaw.Impact.Scope": [
+      "docs/research/interpretation-impact/impact/lean/CnLaw/Impact/Scope.lean",
+      "b40a73ce9b098d05a4954e51da2ee4164169cdf8c0ec9fe5b41a173910937335"
+    ],
+    "CnLaw.Kernel.Basic": [
+      "CnLaw/Kernel/Basic.lean",
+      "666e488b7c743422dacec673b9fd5539bd5e8b9553f745cf34476bea26389df8"
+    ],
+    "CnLaw.Kernel.Edition": [
+      "CnLaw/Kernel/Edition.lean",
+      "af9cc79aa69b583987774864cae9e98788d6b21c0d124797b6b6d228f77be8a2"
+    ],
+    "CnLaw.Kernel.Interpretation": [
+      "CnLaw/Kernel/Interpretation.lean",
+      "8ac6806505107186aff7912e992504dd68ad1f93fa6293a2b79ae289eb0f9859"
+    ],
+    "CnLaw.Kernel.LawSource": [
+      "CnLaw/Kernel/LawSource.lean",
+      "6fa9e7d7f658d8d0d772736e8590e3df8d69821c02a84a365226d3c8f2bbc11e"
+    ],
+    "CnLaw.Kernel.LegalModel": [
+      "CnLaw/Kernel/LegalModel.lean",
+      "4f167411b671ecd4b66c1765185bb23af4cc88fc165259b1698e6d2b99d63b58"
+    ],
+    "CnLaw.Kernel.LegalModel.Attributes": [
+      "CnLaw/Kernel/LegalModel/Attributes.lean",
+      "659bb6e8166f91916368a7b6ecb52e84e16bb65f285a480f886a8ee37967a9dc"
+    ],
+    "CnLaw.Kernel.LegalModel.Builders": [
+      "CnLaw/Kernel/LegalModel/Builders.lean",
+      "5b97057288a8534467646a62f445a8cb37679445c5136c7e82d2c8413e60ee68"
+    ],
+    "CnLaw.Kernel.OrganizationIdentity": [
+      "CnLaw/Kernel/OrganizationIdentity.lean",
+      "2db9964026f625f0547fc239a8cf24eef81e01b44d92d134aba69424cfe440c8"
+    ],
+    "CnLaw.Kernel.TemporalValidity": [
+      "CnLaw/Kernel/TemporalValidity.lean",
+      "6c0c01a048320e5b2d6eece69563fd5021085dbf85722182b430d692d97d2eb7"
+    ],
+    "CnLaw.Kernel.TextPosition": [
+      "CnLaw/Kernel/TextPosition.lean",
+      "8deb476205e80a8b79e55f6f25cf4dba8fd05c81d4f9ad9bac0a944198778d07"
+    ],
+    "CnLaw.Kernel.TimePeriod": [
+      "CnLaw/Kernel/TimePeriod.lean",
+      "236a8e2d544775e0c40424653a4b4aee9aa8e14cd2cbfbf09d8a5ffa958725e5"
+    ],
+    "CnLaw.Semantics.CivilCommercial.ConsumerProtection.FoodSafetyTenfold": [
+      "CnLaw/Semantics/CivilCommercial/ConsumerProtection/FoodSafetyTenfold.lean",
+      "0cd4dc282086b10d8dcecfd260176134515dfba78f12ab62f2b6f8bb8a44e499"
+    ],
+    "CnLaw.Semantics.Criminal.GeneralProvisions.Applicability": [
+      "CnLaw/Semantics/Criminal/GeneralProvisions/Applicability.lean",
+      "8641af354406784aa89213ff8f0b77f8c3528a1835e68c6814c95b97c65d0add"
+    ],
+    "CnLaw.Semantics.Criminal.Sentencing.FixedTermCombination": [
+      "CnLaw/Semantics/Criminal/Sentencing/FixedTermCombination.lean",
+      "90b4a0cdddd45a145992f5613007b6b1bedf17fe27980c9d0e027a54240f95a7"
+    ],
+    "Core": [
+      "docs/research/interpretation-impact/continuity/lean/Core.lean",
+      "618a9c1c1a735452b25a80ffa8036e440b78baab0d89c2a2831255e3b0092eab"
+    ],
+    "Dynamic": [
+      "docs/research/interpretation-impact/continuity/lean/Dynamic.lean",
+      "2179793a0cc4535bcd86a48a65218143460bd5138a5b9f48f3c896e5980b5578"
+    ],
+    "Facts": [
+      "docs/research/interpretation-impact/continuity/lean/Facts.lean",
+      "445841dac60993ac879e0afbf69d65b7694593ec8fc4b610550dd48cdeac4693"
+    ],
+    "Frontier": [
+      "docs/research/interpretation-impact/target-reuse/lean/Frontier.lean",
+      "d2d20b06ba28ccd082cca5487548d4fc4ef3896e618b33525ffb844876eb9944"
+    ],
+    "Limit": [
+      "docs/research/interpretation-impact/continuity/lean/Limit.lean",
+      "94ab19c2b32d4a00fa00acaebeb25c6ffe51fd261100a26a6cf4d277435e14dc"
+    ],
+    "Paths": [
+      "docs/research/interpretation-impact/continuity/lean/Paths.lean",
+      "02c8fcd065e69f23a1956960a48343a95f9eff49af2891e05cc2b008dfc48f62"
+    ],
+    "Plan": [
+      "docs/research/interpretation-impact/continuity/lean/Plan.lean",
+      "1d487d2068b917b0f7a3ce4a52febda54171ebfec472e355b47e112ac0c14cd4"
+    ],
+    "Precheck": [
+      "docs/research/interpretation-impact/target-reuse/lean/Precheck.lean",
+      "2ec936df70a78db9e73caca48cdaf91cb36b9abf7b967c5683e68ad4fa647b65"
+    ],
+    "Proof": [
+      "docs/research/interpretation-impact/targets/lean/Recheck.lean",
+      "0edac47b04d63a465e2728bfbdaf0e86879bf482313fef19d5d70b539413f57f"
+    ],
+    "Resolution": [
+      "docs/research/interpretation-impact/target-reuse/lean/Resolution.lean",
+      "467ac37111392a4f94d329fd89748fbffa401a3027ef49e5b48e8d5ecab3cfcc"
+    ],
+    "Session": [
+      "docs/research/interpretation-impact/continuity/lean/Session.lean",
+      "d00cf6d7bd6480aa60c0e980f014fb197610b8270f6d41a395e3a4b554c81814"
+    ],
+    "Solve": [
+      "docs/research/interpretation-impact/continuity/lean/Solve.lean",
+      "c4c88b2a8e922d9a993160256c596a99ec1de431023aae8b2586b0777fbdb335"
+    ],
+    "TargetIndex": [
+      "docs/research/interpretation-impact/target-reuse/lean/TargetIndex.lean",
+      "bc1de83490c375fd5d9b13fde31c17a05c550eb9bc9a4c0a3aa30641c56b08c7"
+    ],
+    "Use": [
+      "docs/research/interpretation-impact/continuity/lean/Use.lean",
+      "f8791cc930f9496c20aaac38636d375b3f371e74c6d0272afe12e94ac81b1703"
+    ]
+  },
+  "concat": [
+    [
+      "docs/research/interpretation-impact/rounds/lean/13/Loop.lean",
+      "c905d918efd9e5b2784e1f5c098853db687851af5fe81e3f071567f535086740"
+    ],
+    [
+      "docs/research/interpretation-impact/rounds/lean/13/Bound.lean",
+      "a00f0b1665557c45edd252910cb4c40bc447f7399f092679fb84b80440e64a25"
+    ],
+    [
+      "docs/research/interpretation-impact/rounds/lean/13/Audit.lean",
+      "a1fd1cd50d02f90120556542803b7370e656754a20c62353bf5b0e3458270b41"
+    ],
+    [
+      "docs/research/interpretation-impact/rounds/lean/13/Restart.lean",
+      "93b2b45942b6f7c75ea6b01e99ef4e48664a8a34bcde8fdbc314d2b82b3e2c2a"
+    ]
+  ],
+  "prior": "4fb8a4207fe507db2b7d03372fcd405e92e3f4eb",
+  "repo": "lean-cn-law/lean-cn-law",
+  "social": [
+    "CnLaw/Findings/NationalAudit/Social.lean",
+    "26de3485eed9e997eadc51be4173190b2d6f39e5bd002b69625f5aff4852725e"
+  ],
+  "source": {
+    "AssessNew.lean": {
+      "blob": "a133abf3684a20aaaa75a5d43b4cb61fae5a39f7",
+      "path": "CnLaw/Semantics/Constitutional/PeopleAssessors/RightsManagementAndGuarantees.lean",
+      "rev": "c1d988e2f469e6f444e2a3ed902277cdbcf36254",
+      "sha256": "e607712745ecc64e211963059aa3f62afb51394ff51843784c0a3f11ed0bb634"
+    },
+    "AssessOld.lean": {
+      "blob": "ae07a143aa8d8e71390a7f6dadb865b640569c79",
+      "path": "CnLaw/Semantics/Constitutional/PeopleAssessors/RightsManagementAndGuarantees.lean",
+      "rev": "26b881b24cb685772820ca0b3b5adc10b2c44c04",
+      "sha256": "70e90c0d36405f5ef97c58cb9191233fc5e09ca45da6d34e11c86c44b5433194"
+    },
+    "Organization.lean": {
+      "blob": "cba4107dc8b7b2b6977c2f57e6d615864064687e",
+      "path": "CnLaw/Kernel/Organization.lean",
+      "rev": "c1d988e2f469e6f444e2a3ed902277cdbcf36254",
+      "sha256": "77453aeb89d5b5fa85bb139a0c557d97dd6f0e3c3a80380bd737a9d6949490da"
+    }
+  },
+  "study": {
+    "AliasMatch": "94c67f8b16f6132e323bc92c6bb3c9403412060aabeeeb5547cb13f2b7338e98",
+    "Batch": "b38367aca0440ed67349196a18b55dc45646cfeff1c03a23c6f911b8adce3b9f",
+    "Boundary": "e758a281e54475502c90b591b74b1b990a52e30918ebb5bbfaaa58e759535cba",
+    "Bridge": "314026fb95d7b49b83502d2f094c3725012dcad46508966b2828f3731c3e806d",
+    "Combined": "0827ef7bc01184af93369eda608b520833fec502eddf7ce1df7eb0444a0c026a",
+    "Controls": "a48776c74af98e7db63c7f8fc67f7b09a2de56bb62d9c8fb36fe10b04d6ec139",
+    "Dates": "e9dae47e44e624d39d7260af435768b03b3e785d3d32cccaa67830d7ec726de4",
+    "Guard": "fa87502a95d92ca8aa6340de85614487f67b85a2287a67a4201d0846077876b6",
+    "Justify": "a76b97cd8b7c9fbe110b3d3e307cf264b18fc73046aaa265fffc75ac54951c82",
+    "Native": "87e8f079317d7a1a062563efeed916b253e08c4dc90114198143df3604d0c485",
+    "Optimum": "7fb3ea70022ac6343e88edcdf4622ce225c116a94d4d881285aed95124fa1370",
+    "Probe": "69113e1701b081f5d168a26bf1f82d38cef452be15676f2ffb3cb54d9b27daac",
+    "Ranked": "73c888fadc9764e5a109de4a758cd14f5bdf063d4762338d3c4901446e42c02a",
+    "Receipt": "4e67a5d590f69cac2758fd6e02de5b325795d9b37a3dfa0087092a705598d16e",
+    "Refresh": "6d192a99d6f8c327b6f9f619b9395d46e2409f4f97deee1160642c1419a1d5a3",
+    "Residual": "7ce8ba2cf94ded94d94686288de2fe4450558f5ba55c921fe3c5a78741248deb",
+    "Trace": "d08d778307df5de13c9862fe9168c5c8715a303d2b41ee24444b56601252455a"
+  },
+  "template": [
+    "docs/research/interpretation-impact/target-reuse/inputs/Inspect.template",
+    "19ded13dc8bfd38dbb31b99d5ce4375be2ade214b42242669d02b2f838afe39d"
+  ],
+  "toolchain": [
+    "lean-toolchain",
+    "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+  ]
+}

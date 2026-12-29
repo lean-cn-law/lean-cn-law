@@ -1,5 +1,9 @@
 # 从最小区分见证到法律后果追踪与安全复用
 
+[撤销旧依据后，哪些复核必须重开？](live-reuse/README.md) · [四类最小性和反例](live-reuse/proofs.md) · [计时对照](live-reuse/inputs/timing.tsv) · [离线复验](live-reuse/replay.md)
+
+从单项判断扩展到循环依赖和使用时撤销。人民陪审员模型的实际修订与劳动合同月窗的受控变体表明，保留完整答案、重建新值和沿用旧意见需要分别核验。41 个目标中可少请求 31 个时，两个请求批次仍都保留。
+
 [哪些判断可以沿用，旧值失效后还缺什么？](target-reuse/README.md) · [判断条件和最小反例](target-reuse/proofs.md) · [十案校准](target-reuse/cases.md) · [离线复验](target-reuse/replay.md)
 
 从年龄条件本身转到实际使用它的判断。对照 78,697 组输入，分别检验何时能取旧值、何时仍有多个新值、撤销证据后何时必须重开。工作台历史对照还说明了为什么减少调用未必更快。
