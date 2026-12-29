@@ -286,11 +286,13 @@ structure BoundTarget (s : Selected db key) where
   frame : Predication s
   member : Cursor s
   modifiers : List (Cursor s)
+  nominalAttachments : List (Cursor s)
+  hasCollectiveNominalAttachment : Bool
 
 /-- Within a single argument a local condition requires no distribution
 marker. Follow the nominal spine only, stopping at nested coordination
 or an ambiguous head. Do not descend into possessor or relative clauses. -/
-private def argumentConditions (arg : Cursor s) : Except Failure (List (Cursor s)) := do
+private def argumentAttachments (arg : Cursor s) : Except Failure (List (Cursor s)) := do
   let mut node := arg
   let mut result := []
   for _ in [:arg.id - arg.node.start + 1] do
@@ -298,7 +300,8 @@ private def argumentConditions (arg : Cursor s) : Except Failure (List (Cursor s
     let some children := node.children | throw .invalidTree
     for part in children do
       let row := part.node.row
-      if row.grammar.adjunction && (row.input.isSome || row.group.isSome) then
+      if row.grammar.adjunction || row.grammar.dependency.any (fun d =>
+          [UD.DepRel.nmod,.amod,.compound,.acl].contains d) then
         result := part :: result
     let [head] := children.filter (fun p =>
       let g := p.node.row.grammar
@@ -307,14 +310,82 @@ private def argumentConditions (arg : Cursor s) : Except Failure (List (Cursor s
     node := head
   return result.reverse
 
+private def localConditions (attachments : List (Cursor s)) : List (Cursor s) :=
+  attachments.filter fun part =>
+    let row := part.node.row
+    row.grammar.adjunction && (row.input.isSome || row.group.isSome)
+
 /-- Distribute only explicitly marked modifiers. A shared qualification
 belongs to the enclosing group unless the author marked distribution. -/
 def Predication.targets (frame : Predication s) : Except Failure (List (BoundTarget s)) := do
   if let some group := frame.object.projectedGroup then
     return ← group.members.mapM fun member => do
       let some shared := group.modifiersFor member | throw .wrongSource
-      return ⟨frame,member,frame.distributed ++ shared ++ (← argumentConditions member)⟩
-  return [⟨frame,frame.object,frame.distributed ++ (← argumentConditions frame.object)⟩]
+      let attached ← argumentAttachments member
+      return ⟨frame,member,frame.distributed ++ shared ++ localConditions attached, shared ++ attached,
+        group.modifiers.any (fun modifier => modifier.node.row.grammar.distribution != .distributive)⟩
+  let attached ← argumentAttachments frame.object
+  return [⟨frame,frame.object,frame.distributed ++ localConditions attached,attached,false⟩]
+
+/-- A coordinated subject is not its first member. This projection
+retains real occurrences, without assigning thematic agency. -/
+def Predication.subjectMembers (frame : Predication s) : Except Failure (List (Cursor s)) := do
+  if let some group := frame.subject.projectedGroup then
+    unless group.modifiers.isEmpty do throw .missingEvidence
+    return group.members
+  return [frame.subject]
+
+/-- A selected embedded lexical predicate, including an intransitive or
+subjectless one. The caller must validate the attachment boundary. -/
+structure EmbeddedPredication (s : Selected db key) where
+  private mk ::
+  clause : Cursor s
+  predicate : Cursor s
+  subject : Option (Cursor s)
+  object : Option (Cursor s)
+  modifiers : List (Cursor s)
+
+private def embeddedAt (clause verb : Cursor s) : Except Failure (EmbeddedPredication s) :=
+  predicatePath verb (fun subject object modal modifiers controller => do
+    unless modal.isNone && controller.isNone do throw .wrongSource
+    return ⟨clause,verb,subject,object,modifiers⟩) (some clause)
+
+/-- Enumerate the actual verbal projection, not arbitrary descendants.
+Independent embedded clauses are kept out of the host predicate list. -/
+private def embeddedMembers (clause : Cursor s) : Except Failure (List (Cursor s)) := do
+  let some parts := clause.children | throw .invalidTree
+  let verbs := parts.filter fun part =>
+    let g := part.node.row.grammar
+    g.category == .lex .VERB && !g.adjunction &&
+      [none,some UD.DepRel.conj].contains g.dependency
+  let [host] := verbs | throw .missingField
+  if let some group := host.projectedGroup then
+    unless group.modifiers.isEmpty do throw .missingEvidence
+    return ← group.members.mapM fun member => do
+      if member.node.children.isEmpty then return member
+      let some verb := member.head | throw .missingField
+      return verb
+  if host.node.children.isEmpty then return [host]
+  let some verb := host.head | throw .missingField
+  return [verb]
+
+def Cursor.relativePredications (clause : Cursor s) : Except Failure (List (EmbeddedPredication s)) := do
+  let g := clause.node.row.grammar
+  unless g.adjunction && g.dependency == some .acl &&
+      [PhraseStructure.Cat.S,.lex .VERB].contains g.category do throw .wrongSource
+  (← embeddedMembers clause).mapM (embeddedAt clause)
+
+/-- A real clausal complement of an adposition, not an arbitrary
+descendant bearing matching text or an inferred subject. -/
+def Cursor.clausalModifierPredications (scope : Cursor s) : Except Failure (List (EmbeddedPredication s)) := do
+  let g := scope.node.row.grammar
+  unless g.adjunction && g.dependency == some .advmod &&
+      g.category == .lex .ADP do throw .wrongSource
+  let some (prep,clause) := scope.adposition .advcl | throw .wrongSource
+  -- This is a clausal adpositional modifier, not a claim that every
+  -- such modifier is a teleological legal purpose.
+  unless prep.node.children.isEmpty && clause.node.row.grammar.category == .S do throw .wrongSource
+  (← embeddedMembers clause).mapM (embeddedAt clause)
 
 /-- An observation is about a modifier at a particular action and object.
 It cannot establish another conjunct by sharing only the modifier. -/

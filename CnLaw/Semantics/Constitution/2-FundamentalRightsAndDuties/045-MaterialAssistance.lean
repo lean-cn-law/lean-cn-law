@@ -157,7 +157,7 @@ formalized_article article45
                 model disabledServiceMember : ObjectId := ⟨"cn.constitution.art45.disabledServiceMember"⟩ =>
                   { explanation := "法条原文。此处指相关有残疾的军人，不由本条认定具体资格。" }
             | PART "的" .case, { explanation := "保障对象是该类人员的生活。" }
-          | NOUN "生活" .conj =>
+          | NOUN "生活" =>
               model livelihood : ObjectId := ⟨"cn.constitution.art45.livelihood"⟩ =>
                 { explanation := "生活是保障的对象，不在本句给出定额。" }
       | PUNCT "，"
@@ -217,7 +217,7 @@ formalized_article article45
                   | VERB "有" =>
                       model has : ObjectId := ⟨"cn.constitution.art45.has"⟩ =>
                         { explanation := "核同一公民的残疾证据。" }
-                  | NOUN "残疾" =>
+                  | NOUN "残疾" .obj =>
                       model otherDisability : ObjectId := ⟨"cn.constitution.art45.otherDisability"⟩ =>
                         { explanation := "其他残疾独立纳入，不取决于是否属于列举三类。" }
               | PART "的", { explanation := "修饰公民。", value := .term disabilitySupport.beneficiary }
@@ -228,7 +228,7 @@ formalized_article article45
                       { explanation := "复用公民身份；不把劳动资格等同于国籍。" }
           | PART "的", { explanation := "以下三项共用受助对象。", value := .term disabilitySupport.arrange }
           , { description := "受助对象共同限定三项安排。", adjunctDistribution := .distributive }
-        | NOUN as areas  -- AI 层级原文：名词短语｜劳动、生活和教育
+        | NOUN .all as areas  -- AI 层级原文：名词短语｜劳动、生活和教育
           | NOUN "劳动" =>
               use_term laborRights.laborTerm as labor =>
                 { explanation := "帮助安排劳动，复用第四十二条。" }

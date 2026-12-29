@@ -30,6 +30,22 @@ inductive ParticipationRole where
   | thematic (role : ArgumentStructure.ThetaRole)
   deriving DecidableEq
 
+/-- The source clause's own predicate/arguments, not the host's arguments.
+A relative clause can lack an expressed object or subject. -/
+structure SourceClauseOccurrence where
+  clause : Nat
+  predicate : SourcePredicateOccurrence
+  subject : Option SourceObjectOccurrence
+  object : Option SourceObjectOccurrence
+  deriving DecidableEq
+
+/-- A qualified host object has its own embedded source predicate. The
+purpose's source clause is separate from the relative clause. -/
+structure SourceRelativeQualification where
+  actual : SourceClauseOccurrence
+  clausalModifiers : List SourceClauseOccurrence
+  deriving DecidableEq
+
 /-- A source-bound observation. The source subject can be a legal class;
 a concrete case beneficiary does not change the source subject's identity. -/
 structure ParticipationEvidence where
@@ -40,6 +56,7 @@ structure ParticipationEvidence where
   target : SourceObjectOccurrence
   qualifiers : List SourceObjectOccurrence
   beneficiary : Option ObjectId
+  relative : List SourceRelativeQualification := []
   deriving DecidableEq
 
 inductive FactRole where
@@ -71,6 +88,20 @@ abbrev Observations (T : Type) := List (FactKey T × FactStatus)
 
 def FactKey.read [DecidableEq T] (key : FactKey T) (facts : Observations T) : FactStatus :=
   (observed facts key).getD .undetermined
+
+/-- Applicability belongs to the case scope, not a participation
+observation. Even a negated scope does not erase independently observed
+conduct. -/
+structure ParticipationReport where
+  applicability : FactStatus
+  observed : FactStatus
+  deriving DecidableEq
+
+def FactKey.participationReport [DecidableEq T] (key : FactKey T)
+    (scope : FactStatus) (facts : Observations T) : Option ParticipationReport :=
+  match key.role with
+  | .participation _ => some ⟨scope,key.read facts⟩
+  | _ => none
 
 /-- A single observation can only answer the same keyed question. -/
 theorem FactKey.read_single [DecidableEq T] (wanted given : FactKey T) (value : FactStatus) :

@@ -27,7 +27,7 @@ def AdpositionalProjection.fromCategories? {Category : Type u}
       match role with
       | .obl => nominal part
       | .xcomp => [some .S, some (.lex .VERB), some (.lex .ADJ)].contains (linguistic part)
-      | .ccomp => linguistic part == some .S
+      | .ccomp | .advcl => linguistic part == some .S
       | _ => false) | none
   guard (children.zipIdx.all fun (part, index) =>
     index == head || index == complement ||
