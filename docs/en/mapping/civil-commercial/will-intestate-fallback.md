@@ -14,6 +14,7 @@ Module `CnLaw.Semantics.CivilCommercial.Succession.WillIntestateFallback`, names
 | Several grounds established at once count the part once, never cumulatively; each single ground suffices on its own | `fallbackAmount` | `fallback_amount_counts_part_once`, `multiple_grounds_count_once`, `individual_grounds_sufficient` |
 | Pending amounts are listed separately and count toward neither fallback nor retained | `pendingAmount` | `pending_not_fallback`, `undetermined_three_state`, `conflicting_or_missing_facts_pending` |
 | Irreconcilable conflicts among several valid wills whose later one cannot be determined are not among the closed list of Article 1154 and do not trigger fallback on this ground | `fallbackStatus?` | `conflicting_wills_not_listed_fallback` |
+| Full-text mapping covering the lead-in and all five conditions | `art1154FullTextModel`, `art1154FullTextMapping` | full-article text coverage check |
 
 `fallbackStatus?` decides only the five listed items. A conflict among several valid wills whose later one cannot be determined is not listed and is not treated as a ground for intestate fallback here; it remains for Article 1142 and other applicable rules and fact-finding. Article 1155's special rule on a stillborn fetus's reserved share is separate and is not absorbed as a listed ground.
 

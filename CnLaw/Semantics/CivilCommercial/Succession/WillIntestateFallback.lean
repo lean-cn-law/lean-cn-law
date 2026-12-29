@@ -402,6 +402,27 @@ inductive Art1154NormClause where
      ("遗嘱无效部分所涉及的遗产", .invalidPortion),
      ("遗嘱未处分的遗产", .undisposedEstate)]
 
+/-- 第 1154 条完整五项列举文本的文本映射模型（不另行声明投影）。
+
+全国库该条抽取记录的引句只保留统领句，但五项条件位于同条后列各项。本模型以完整条文
+为引文，逐项映射覆盖统领句与五项条件的全部实词，供全条文本覆盖核验；结构化投影仍由
+统领句上的 `art1154Projection` 完成。 -/
+@[legal_model] def art1154FullTextModel : LegalModel (List Art1154NormClause) :=
+  LegalModel.literal civil1154Full
+    "第1154条完整五项列举文本：统领句与五项按照法定继承办理情形。"
+    "全条文本映射模型，覆盖统领句与五项条件的全部实词；不承担结构化记录投影。"
+    [.heirRenouncedOrLegateeRenounced, .heirDisqualifiedOrLegateeDisqualified,
+     .heirOrLegateePredeceasedOrTerminated, .invalidPortion, .undisposedEstate]
+
+@[legal_model] def art1154FullTextMapping : EnumerationMapping art1154FullTextModel :=
+  art1154FullTextModel.mapAtoms
+    [("有下列情形之一的，遗产中的有关部分按照法定继承办理：\n（一）遗嘱继承人放弃继承或者受遗赠人放弃受遗赠",
+       .heirRenouncedOrLegateeRenounced),
+     ("（二）遗嘱继承人丧失继承权或者受遗赠人丧失受遗赠权", .heirDisqualifiedOrLegateeDisqualified),
+     ("（三）遗嘱继承人、受遗赠人先于遗嘱人死亡或者终止", .heirOrLegateePredeceasedOrTerminated),
+     ("（四）遗嘱无效部分所涉及的遗产", .invalidPortion),
+     ("（五）遗嘱未处分的遗产", .undisposedEstate)]
+
 @[norm_projection] def art1154Projection : EnumerationProjection art1154Clauses :=
   art1154Mapping.statement .procedure "继承人"
     (prerequisites := ["遗嘱继承人放弃继承或者受遗赠人放弃受遗赠",

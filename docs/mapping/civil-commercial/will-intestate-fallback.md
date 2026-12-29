@@ -14,6 +14,7 @@
 | 多个回退事由同时成立时按该部分金额只计一次，不因事由竞合计多次；单个事由分别足以回退 | `fallbackAmount` | `fallback_amount_counts_part_once`、`multiple_grounds_count_once`、`individual_grounds_sufficient` |
 | 事实待核的金额单列待核，不计入回退或按遗嘱处理 | `pendingAmount` | `pending_not_fallback`、`undetermined_three_state`、`conflicting_or_missing_facts_pending` |
 | 数份有效遗嘱内容冲突且无法确定唯一后者不属于第 1154 条封闭列举，不据此回退法定继承 | `fallbackStatus?` | `conflicting_wills_not_listed_fallback` |
+| 完整条文文本映射（统领句与五项条件全部实词） | `art1154FullTextModel`、`art1154FullTextMapping` | 全条文本覆盖核验 |
 
 `fallbackStatus?` 只按第 1154 条明列五项判定；“数份有效遗嘱内容冲突且无法确定唯一后者”未列入任何一项，本模块不将其作为法定继承回退事由，留给第 1142 条及其他规定的适用与事实认定。第 1155 条胎儿死体保留份额的回转另有专门规则，也未吸收为本条列举情形。
 
