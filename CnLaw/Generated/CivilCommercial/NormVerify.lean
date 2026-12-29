@@ -35,6 +35,7 @@ import CnLaw.Semantics.CivilCommercial.Succession.HeirShareFactors
 import CnLaw.Semantics.CivilCommercial.Succession.LastLetter
 import CnLaw.Semantics.CivilCommercial.Succession.NonHeirClaim
 import CnLaw.Semantics.CivilCommercial.Succession.RepresentationRelief
+import CnLaw.Semantics.CivilCommercial.Succession.ScribedWillWitnesses
 import CnLaw.Semantics.CivilCommercial.Succession.WillPriority
 import CnLaw.Semantics.CivilCommercial.Tort.SchoolLiabilityDualTrack
 import CnLawNational.N.CivilCommercial.S001
@@ -298,6 +299,8 @@ def NormSemanticsPilot.civilCode : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1131,0,"1","对继承人以外的依靠被继承人扶养的人，或者继承人以外的对被继承人扶养较多的人，可以分给适当的遗产。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.NonHeirClaim"],"spans":[[0,17],[18,37],[38,47]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1134,0,"1","自书遗嘱由遗嘱人亲笔书写，签名，注明年、月、日。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.LastLetter"],"spans":[[0,12],[13,15],[16,23]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1135,0,"1","代书遗嘱应当有两个以上见证人在场见证，由其中一人代书，并由遗嘱人、代书人和其他见证人签名，注明年、月、日。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.ScribedWillWitnesses"],"spans":[[0,18],[19,26],[27,44],[45,52]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1142,0,"1","遗嘱人可以撤回、变更自己所立的遗嘱。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.WillPriority"],"spans":[[0,17]],"unmappedClauses":[]}
 
@@ -1284,6 +1287,14 @@ end
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Succession.RepresentationRelief.art1129Clauses
     CnLaw.Semantics.Succession.RepresentationRelief.art1129Projection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Succession.ScribedWillWitnesses","key":["cn_03_001","2020-05-28",1135,0,"1","代书遗嘱应当有两个以上见证人在场见证，由其中一人代书，并由遗嘱人、代书人和其他见证人签名，注明年、月、日。","List CnLaw.Semantics.ScribedWillWitnesses.Art1135NormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.ScribedWillWitnesses.art1135Clauses
+    CnLaw.Semantics.ScribedWillWitnesses.art1135Projection
     NormSemanticsPilot.civilCode)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Succession.WillPriority","key":["cn_03_001","2020-05-28",1142,0,"1","遗嘱人可以撤回、变更自己所立的遗嘱。","List CnLaw.Semantics.WillPriority.Art1142NormClause","enumeration"]}
