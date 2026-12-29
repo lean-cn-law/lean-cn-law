@@ -10,8 +10,8 @@ import CnLaw.Kernel.Organization
 第27条已由 `Transactions` 建模，本模块不重复。
 
 建模边界：
-* 第32条只明确县级以上地方人民政府所属标准化行政主管部门、有关行政主管部门对标准制定与
-  实施的两类监督职权；该“县级以上”层级条件不替代第34、40条的主体范围。
+* 第32条主体为县级以上人民政府标准化行政主管部门、有关行政主管部门（含国务院有关行政主管部门），
+  对标准制定与实施的两类监督职权；条文无“地方”限定，该“县级以上”层级条件不替代第34、40条的主体范围。
 * 第33条严格区分“尚未协商”与“协商不成”；国务院标准化协调机制只在组织协商后协商不成时启动。
 * 第34、40条主体限于国务院有关行政主管部门以及设区的市级以上地方人民政府标准化行政主管部门；
   “设区的市级以上”只限定地方机关，不套用于国务院有关行政主管部门。第40条以第34条的
@@ -92,13 +92,13 @@ attribute [legal_auxiliary "乡级及以下层级标记，用于排除第32条�
   level : GovLevel
   deriving DecidableEq, Repr
 
-/-- 第32条文字主体：县级以上地方人民政府所属标准化行政主管部门、有关行政主管部门。
-国务院部门不在本条文字列举的地方政府机关范围内。 -/
-@[legal_auxiliary "第32条主体范围判断：仅县级以上地方人民政府所属两类部门"]
+/-- 第32条文字主体：县级以上人民政府标准化行政主管部门、有关行政主管部门。
+条文无“地方”限定，国务院有关行政主管部门与本条主体范围相容；乡级及以下不在“县级以上”范围内。 -/
+@[legal_auxiliary "第32条主体范围判断：县级以上人民政府所属两类部门（含国务院有关行政主管部门）"]
 def inArt32Scope (a : Agency) : Bool :=
   match a.level with
-  | .province | .districtedCity | .county => true
-  | .stateCouncil | .townshipOrBelow => false
+  | .stateCouncil | .province | .districtedCity | .county => true
+  | .townshipOrBelow => false
 
 /-- 第34、40条文字主体：国务院有关行政主管部门，或者设区的市级以上地方人民政府
 标准化行政主管部门。“设区的市级以上”只限定地方机关，不套用于国务院有关行政主管部门。 -/
@@ -126,7 +126,7 @@ def regulatedByArt34Or40 (a : Agency) : Bool :=
 @[legal_model] def formulationGuidance : LegalModel (Supervision32 → FactStatus) :=
   LegalModel.literal art32
     "县级以上人民政府标准化行政主管部门、有关行政主管部门依据法定职责，对标准的制定进行指导和监督。"
-    "只判断第32条对标准制定的指导和监督。主体限于县级以上地方人民政府所属两类部门，并须在法定职责范围内；国务院部门职权不由此条文字直接推定，亦不将本条层级条件移用于第34、40条。"
+    "只判断第32条对标准制定的指导和监督。主体为县级以上人民政府所属两类部门（条文无“地方”限定，含国务院有关行政主管部门），并须在法定职责范围内；不将本条层级条件移用于第34、40条。"
     (fun x => (FactStatus.ofBool (inArt32Scope x.agency)).and x.withinStatutoryDuties)
     (externalFacts := ["主体所属部门类别及人民政府层级", "是否属于法定职责范围"])
 
@@ -134,7 +134,7 @@ def regulatedByArt34Or40 (a : Agency) : Bool :=
 @[legal_model] def implementationInspection : LegalModel (Supervision32 → FactStatus) :=
   LegalModel.literal art32
     "县级以上人民政府标准化行政主管部门、有关行政主管部门依据法定职责，对标准的实施进行监督检查。"
-    "只判断第32条对标准实施的监督检查。与制定环节的指导监督分别输出；同样以县级以上地方人民政府所属部门和法定职责为前提，不替代第34、40条责任条件。"
+    "只判断第32条对标准实施的监督检查。与制定环节的指导监督分别输出；同样以县级以上人民政府所属两类部门（含国务院有关行政主管部门）和法定职责为前提，不替代第34、40条责任条件。"
     (fun x => (FactStatus.ofBool (inArt32Scope x.agency)).and x.withinStatutoryDuties)
     (externalFacts := ["主体所属部门类别及人民政府层级", "是否属于法定职责范围"])
 
@@ -167,6 +167,14 @@ theorem art32_county_scope_not_art34_subject :
     formulationGuidance.expected ⟨⟨.standardization, .county⟩, .established⟩ = .established ∧
     regulatedByArt34Or40 ⟨.standardization, .county⟩ = false := by
   constructor <;> decide
+
+/-- 第32条不将国务院有关行政主管部门排除在主体范围外；县级仍不属第34、40条地方主体。 -/
+theorem art32_stateCouncil_in_scope :
+    inArt32Scope ⟨.standardization, .stateCouncil⟩ = true ∧
+    inArt32Scope ⟨.relevant, .stateCouncil⟩ = true ∧
+    formulationGuidance.expected ⟨⟨.standardization, .stateCouncil⟩, .established⟩ = .established ∧
+    implementationInspection.expected ⟨⟨.relevant, .stateCouncil⟩, .established⟩ = .established := by
+  decide
 
 /-! ## 第33条：国务院有关部门争议的协商与协调机制 -/
 
@@ -243,6 +251,27 @@ theorem coordinationMechanismTrigger_iff (d : Dispute) :
     simp only [coordinationMechanismTrigger, LegalModel.literal]
     cases status <;> cases dept <;> cases process <;>
       simp [consultationTrigger, LegalModel.literal, consultationBase, FactStatus.and]
+
+theorem coordinationMechanismTrigger_negated_iff (d : Dispute) :
+    coordinationMechanismTrigger.expected d = .negated ↔
+      d.consultation = .settled ∨ d.consultation = .notConvened ∨
+        d.betweenStateCouncilDepartments = .negated ∨
+        d.inFormulationOrImplementation = .negated := by
+  rcases d with ⟨dept, proc, status⟩
+  cases status <;> cases dept <;> cases proc <;> decide
+
+theorem coordinationMechanismTrigger_undetermined_iff (d : Dispute) :
+    coordinationMechanismTrigger.expected d = .undetermined ↔
+      (d.consultation = .failed ∧
+        ((d.betweenStateCouncilDepartments = .undetermined ∧
+            d.inFormulationOrImplementation ≠ .negated) ∨
+          (d.betweenStateCouncilDepartments ≠ .negated ∧
+            d.inFormulationOrImplementation = .undetermined))) ∨
+      (d.consultation = .pending ∧
+        d.betweenStateCouncilDepartments ≠ .negated ∧
+        d.inFormulationOrImplementation ≠ .negated) := by
+  rcases d with ⟨dept, proc, status⟩
+  cases status <;> cases dept <;> cases proc <;> decide
 
 /-- 反例：尚未组织协商不等于协商不成，不得直接触发协调机制。 -/
 theorem unconsulted_not_failed (d : Dispute) (h : d.consultation = .notConvened) :
@@ -539,6 +568,21 @@ theorem sanctionForNumberingOrFiling_iff (c : Art40Case) :
       simp [FactStatus.ofBool, FactStatus.and, FactStatus.or, correctionFailure,
         LegalModel.literal, hc]
 
+theorem sanctionForNumberingOrFiling_negated_iff (c : Art40Case) :
+    sanctionForNumberingOrFiling.expected c = .negated ↔
+      regulatedByArt34Or40 c.subject = false ∨
+      (c.violations.numberingBreach = .negated ∧
+        c.violations.filingBreach = .negated) ∨
+      correctionFailure.expected c.process = .negated := by
+  cases c with
+  | mk subject v p own =>
+    simp only [sanctionForNumberingOrFiling, LegalModel.literal]
+    cases h : regulatedByArt34Or40 subject <;>
+      cases v.numberingBreach <;> cases v.filingBreach <;>
+      cases hc : correctionFailureCore p <;>
+      simp [FactStatus.ofBool, FactStatus.and, FactStatus.or, correctionFailure,
+        LegalModel.literal, hc]
+
 /-- 反例：未编号事实待核、未备案否定且改正失败条件成立时，第一款责任人员处分必须保持待核，不得把待核当作否定。 -/
 theorem sanctionForNumberingOrFiling_unknown_not_negated :
     sanctionForNumberingOrFiling.expected
@@ -825,6 +869,13 @@ theorem personnelAcceptanceCompliance_iff (x : PersonnelArrangement) :
     (fun c => c.realName)
     (externalFacts := ["举报人或者投诉人是否实名"])
 
+theorem resultNotificationDuty_eq (c : ResultNoticeCase) :
+    resultNotificationDuty.expected c = c.realName := rfl
+
+theorem resultNotificationDuty_negated_iff (c : ResultNoticeCase) :
+    resultNotificationDuty.expected c = .negated ↔ c.realName = .negated := by
+  rw [resultNotificationDuty_eq]
+
 /-- 受理部门未向实名举报人或者投诉人告知处理结果的违反状态。 -/
 @[legal_model] def resultNotificationBreach :
     LegalModel (ResultNoticeCase → FactStatus) :=
@@ -859,6 +910,18 @@ theorem resultNotificationBreach_iff (c : ResultNoticeCase) :
     (fun c => match c.petitioner with
       | .reporter => .established
       | .complainant => .negated)
+
+theorem reporterConfidentialityDuty_eq (c : ConfidentialityCase) :
+    reporterConfidentialityDuty.expected c =
+      (match c.petitioner with
+       | .reporter => .established
+       | .complainant => .negated) := rfl
+
+theorem reporterConfidentialityDuty_negated_iff (c : ConfidentialityCase) :
+    reporterConfidentialityDuty.expected c = .negated ↔ c.petitioner = .complainant := by
+  cases c with
+  | mk dept kind conf =>
+    cases kind <;> simp [reporterConfidentialityDuty, LegalModel.literal]
 
 /-- 未为举报人保密的违反状态。 -/
 @[legal_model] def reporterConfidentialityBreach :
