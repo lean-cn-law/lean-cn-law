@@ -324,9 +324,10 @@ private def specField (domain : Term) (owner : Name) (f : Fields) (spec : TSynta
 /-- Propagate an explicit observation to eligible heads only. A named
 compound owns its own observation; grouped alternatives keep their own
 source inputs. Never manufacture an input from punctuation or spelling. -/
-private def observedChild (child : TSyntax `articleIndentedLine) : Bool :=
+private def observedChild (parent : Name) (child : TSyntax `articleIndentedLine) : Bool :=
   let tag := child.raw[1].getId
-  if [`PUNCT,`CCONJ,`SCONJ,`PART,`ADP,`AUX,`DET].contains tag then false
+  if parent == `VERB && tag != `VERB then false
+  else if [`PUNCT,`CCONJ,`SCONJ,`PART,`ADP,`AUX,`DET].contains tag then false
   else if child.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase then
     child.raw[2].getArgs.all (fun mark => [`conj,`projection,`all,`any,`not].contains mark[1].getId)
   else
@@ -378,9 +379,9 @@ private partial def emit (domain : Term) (owner : Name) (raw : TSyntax `articleI
     let observed := (observe || f.implicitInput) && f.input.isNone
     let grouped := !groups.isEmpty || marks.any (fun m => [`all,`any].contains m.getId)
     if observed && !grouped && f.names.size == 1 then f := { f with input := f.names[0]? }
-    let below := observed && f.input.isNone
+    let below := (observed || grouped) && f.input.isNone
     let rows ← children.foldlM (fun acc child =>
-      emit domain owner child acc (below && observedChild child)) out
+      emit domain owner child acc (below && observedChild tag.getId child)) out
     let op := if below && !grouped then some ConditionGrouping.all else groups[0]?
     let branch ← row tag marks (← `(Shape.branch $(quote children.size))) f op
     return rows.push (← timed domain branch window f)

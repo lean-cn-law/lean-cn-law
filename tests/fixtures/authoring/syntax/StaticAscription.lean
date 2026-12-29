@@ -381,4 +381,39 @@ private def checkLife : Bool := Id.run do
 
 #guard checkLife
 
+formalized_article operands retained_from false where
+  | S policy source 7 "1"
+    | NOUN .nsubj condition actor
+      | NOUN "甲" as actor
+    | VERB .all through false
+      | VERB
+        | VERB "乙" as first
+        | NOUN "丙" .obj as object
+      | CCONJ "和"
+      | VERB .conj
+        | ADV "丁" .advmod as degree
+        | VERB "戊" as second
+    | NOUN .any
+      | NOUN condition left
+        | NOUN "己" as left
+      | CCONJ "或"
+      | NOUN .conj condition right
+        | NOUN "庚" as right
+
+private def checkDefault (e : Bool) : Bool := Id.run do
+  let id := operands.key `policy
+  let site := {pinned id false with source := LawSource.SourceText.inEdition (ref e) 7 "1" (if e then "甲己或庚" else "甲乙丙和丁戊己或庚")}
+  let .ok db := registry (some ∘ ref) (fun _ _ => some site) (fun _ _ => some site) [operands] | return false
+  let .ok selected := select db id (.unique e (ref e)) | return false
+  let .ok hit := query selected `policy | return false
+  let .ok result := interpret hit | return false
+  let before := if e then [] else [`policy.first,`policy.second]
+  let facts : Facts := fun k => if k == `policy.second then .undetermined
+    else if k == `policy.left then .negated else .established
+  return result.inputs == [`policy.actor] ++ before ++ [`policy.left,`policy.right] &&
+    result.evaluate facts == (if e then .established else .undetermined)
+
+#guard checkDefault false
+#guard checkDefault true
+
 end StaticAscriptionFixture

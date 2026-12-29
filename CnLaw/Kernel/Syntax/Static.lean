@@ -257,7 +257,11 @@ private def combine (row : Row Grammar Value) (children : List (CompiledConditio
   | some input =>
     if row.group.isSome || !children.isEmpty then throw .nonLeafOperand
     return some ⟨fun facts => facts input, [input]⟩
-  | none => CompiledCondition.ofChildren ConditionGrouping.evaluate row.group children
+  | none =>
+    let operation := match row.group, children with
+      | none, _ :: _ :: _ => some ConditionGrouping.all
+      | op, _ => op
+    CompiledCondition.ofChildren ConditionGrouping.evaluate operation children
 
 private structure Scope where
   premise : CompiledCondition Facts
