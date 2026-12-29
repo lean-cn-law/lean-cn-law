@@ -411,6 +411,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.MemberBound.with_basis
 -- CnLaw.Kernel.Syntax.Tree.Reading
 #print axioms CnLaw.Syntax.treesAt_sound
+-- CnLaw.Kernel.Syntax.Tree.ReflexiveRight
+#print axioms CnLaw.Syntax.Static.ReflexiveRight.ownFacet
 -- CnLaw.Kernel.Syntax.Tree.Retained
 #print axioms CnLaw.Syntax.RetainedNode.select_eq_of_shape_eq
 #print axioms CnLaw.Syntax.RetainedNode.structuralSelections_cover

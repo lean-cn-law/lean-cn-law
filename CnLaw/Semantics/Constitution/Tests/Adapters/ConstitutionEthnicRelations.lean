@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Syntax.Tree.ReflexiveRight
 -- @audit-support
 import CnLaw.Semantics.Constitution.Tests.Adapters.Reviewed
 import CnLaw.Kernel.Syntax.Tree.Predication
@@ -122,25 +123,17 @@ def cultural (root : Cursor s) (kind : NKind) : Option Norm := do
   universally s owner [`holderScope,`languageEach,`customsEach]
   let holders ← word s (owner ++ `holders)
   objectAt holders `ethnicEquality.communityTerm (id4 "ethnicCommunities")
-  let [_,predicate,_] ← root.children | none
-  let [language,_,customs] ← predicate.children | none
-  for (branch,subject,act1,act2,coordination,objectName,freedom) in [
+  let [language,customs] ← root.reflexiveRights | none
+  for (branch,subject,act1,act2,coordination,objectName,freedom,facets) in [
       (language,`languageOwner,"useLanguageScript","developLanguageScript",
-        Clause.Linking.unorderedAddition,"languageScript","languageScriptFreedom"),
+        Clause.Linking.unorderedAddition,"languageScript","languageScriptFreedom",["language","writing"]),
       (customs,`customsOwner,"retainCustoms","reformCustoms",
-        .disjunction,"customaryPractice","customsFreedom")] do
-    let [_,modal,nominal] ← branch.children | none
-    let [modifier,liberty] ← nominal.children | none
-    let [actions,possessed,_] ← modifier.children | none
-    let [first,join,second] ← actions.children | none
-    let [possessor,target] ← possessed.children | none
-    let [reflexive,_] ← possessor.children | none
+        .disjunction,"customaryPractice","customsFreedom",["custom","practice"])] do
     let referred ← word s (owner ++ subject)
-    guard (modal.modality == some .right && liberty.identity == some (id4 freedom) &&
-      first.identity == some (id4 act1) && second.identity == some (id4 act2) &&
-      (← join.binding).meaning == some (.linking coordination) &&
-      target.identity == some (id4 objectName) &&
-      reflexive.id == referred.id && referred.identity == some (id4 "ethnicCommunities"))
+    guard (branch.holder.head.id == holders.id && branch.owner.id == referred.id &&
+      branch.right == id4 freedom && branch.actions == [id4 act1,id4 act2] &&
+      branch.linking == coordination && branch.target == id4 objectName &&
+      branch.facets == facets.map id4)
   simplePredication root kind
 
 def equality : CheckedSentence.Binding Edition :=

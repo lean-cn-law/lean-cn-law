@@ -26,7 +26,7 @@ private def universal [DecidableEq E] (node : Cursor s) : Bool :=
 
 /-- Descend through coordinated subjects and determiners only. A coordination
 inside a nominal modifier specializes that head, never a sibling class. -/
-private def subjectClasses [DecidableEq E] (subject : Cursor s) :
+def Cursor.subjectClasses [DecidableEq E] (subject : Cursor s) :
     Except Failure (List (SubjectClass s)) := do
   let mut stack := [(subject,false)]
   let mut result := []
@@ -70,7 +70,7 @@ def Predication.classifiedDuty [DecidableEq E] (frame : Predication s) :
   let some parts := parent.children | throw .invalidTree
   let [_] := parts.filter (fun node => node.node.row.grammar.category == .lex .ADV &&
       (node.binding.bind (·.meaning)) == some (.quantifier .universal)) | throw .missingField
-  let classes ← subjectClasses frame.subject
+  let classes ← frame.subject.subjectClasses
   let targets ← frame.targets
   unless targets.all (·.modifiers.isEmpty) do throw .missingEvidence
   let objects ← targets.mapM fun t => do (← t.member.nominalHead).objectId
