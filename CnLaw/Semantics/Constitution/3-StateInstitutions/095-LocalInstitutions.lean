@@ -70,7 +70,7 @@ formalized_article article95
             use_term constitutionalSupremacy.nationalLawTerm as statute =>
               { explanation := "第五条所指法律。" }
       | VERB "规定" =>
-          model prescribe := reservation.prescribe =>
+          model prescribe := CnLaw.Semantics.Constitution.CongressLegislativeReservation.reservation.prescribe =>
             { explanation := "复用第七十八条的规定行为，不带入全国人大的组织范围。" }
     | PUNCT "。"
 

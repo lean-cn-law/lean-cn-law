@@ -18,7 +18,7 @@ formalized_article article93
       | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "限定本条规定的国家机关。" }
       | PROPN "中央军事委员会" export_term commissionTerm =>
-          model commission := powers.militaryChairInstitution =>
+          model commission := CnLaw.Semantics.Constitution.StateInstitution.powers.militaryChairInstitution =>
             { explanation := "沿用第六十二条选举军委主席所指的机关，区别于主席本人。" }
     | VERB as mandate model mandateKind : NKind := .power  -- AI 层级原文：动词短语｜领导全国武装力量
       | VERB "领导" =>

@@ -39,7 +39,7 @@ formalized_article article87
       | NOUN "总理" => model premier := councilResponsibility.head =>
           { explanation := "与国务院组成中的对应职务一致。" }
       | PUNCT "、", { explanation := "连接同一谓语支配的职务。" }
-      | NOUN "副总理" .conj => model vice := composition.viceSeat =>
+      | NOUN "副总理" .conj => model vice := CnLaw.Semantics.Constitution.StateCouncilOrganization.composition.viceSeat =>
           { explanation := "与国务院组成中的对应职务一致。" }
       | PUNCT "、", { explanation := "连接同一谓语支配的职务。" }
       | NOUN "国务委员" .conj => model councillor := composition.councillorSeat =>

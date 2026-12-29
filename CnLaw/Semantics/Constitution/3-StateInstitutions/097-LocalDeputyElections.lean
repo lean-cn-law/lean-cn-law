@@ -130,7 +130,7 @@ formalized_article article97
         | NOUN "法律" .obl =>
             use_term constitutionalSupremacy.nationalLawTerm as statute =>
               { explanation := "须有法律规定。" }
-      | VERB "规定" => model prescribe := reservation.prescribe => { explanation := "不从产生办法推出具体名额。" }
+      | VERB "规定" => model prescribe := CnLaw.Semantics.Constitution.CongressComposition.reservation.prescribe => { explanation := "不从产生办法推出具体名额。" }
 
     | PUNCT "。"
 
