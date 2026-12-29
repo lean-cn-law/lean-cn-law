@@ -110,136 +110,181 @@ end CnLaw.Semantics.Constitution.ProfessionalTalent
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«023-ProfessionalTalent»
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Semantics.Constitution
-open CnLaw.Semantics.Constitution.ProfessionalTalent
-
+namespace CheckSelected23
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
+open Tests.InstitutionEvidence ProfessionalTalent
+private def registry23 := (History.registryFor [GeneralPrinciple.article1,EthnicRelations.article4,ProfessionalTalent.article23]).toOption
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article23] article23).getD []
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard sentences.all (·.source.provision.paragraph == "1")
 
+private structure Talent where
+  actor : ObjectId
+  kind : NKind
+  train : ObjectId
+  category : ObjectId
+  specialty : ObjectId
+  service : ObjectId
+  beneficiary : ObjectId
+  expand : ObjectId
+  body : ObjectId
+  member : ObjectId
+  enable : ObjectId
+  conditions : ObjectId
+  exercise : ObjectId
+  role : ObjectId
+  degree : ObjectId
+  setting : ObjectId
+  facets : List ObjectId
+  referents : List ObjectId
+
+private def talent {db : Registry Edition} {k : ProvisionId} (s : Selected db k)
+    (reading : Option Lean.Name) : Option Talent := do
+  let train ← (← loc s `developTalent.train).predication.toOption
+  let expansion ← (← loc s `developTalent.expand).predication.toOption
+  let enable ← (← loc s `developTalent.enable).predication.toOption
+  let exercise ← (← loc s `developTalent.exercise).predication.toOption
+  guard ([expansion,enable,exercise].all fun p => p.subject.id == train.subject.id && p.modality == train.modality)
+  let [relative,det,professionals] ← train.object.children | none
+  guard (relative.node.row.grammar.dependency == some .acl && relative.node.row.grammar.adjunction &&
+    det.node.row.grammar.dependency == some .det && (← det.binding).meaning == some (.quantifier .universal))
+  let [prep,service,_] ← relative.children | none
+  let (_,recipient) ← prep.adposition .obl
+  let [owner,body] ← expansion.object.children | none
+  guard (owner.node.row.grammar.dependency == some .nmod)
+  let [member,_] ← owner.children | none
+  let [degree,verb,obj] ← (← exercise.predicate.parent?).children | none
+  guard (verb.id == exercise.predicate.id && obj.id == exercise.object.id)
+  let [context,role] ← obj.children | none
+  let [pronoun,domain,_] ← context.children | none
+  let [_,scope,_] ← domain.children | none
+  let [ideology,goal,setting] ← scope.children | none
+  let refs ← (← (pronoun.referents reading).toOption).mapM idAt
+  return ⟨← idAt train.subject,← train.modality,← idAt train.predicate,← idAt professionals,
+    ← idAt (← professionals.role .amod),← idAt service,← idAt recipient,
+    ← idAt expansion.predicate,← idAt body,← idAt member,← idAt enable.predicate,← idAt enable.object,
+    ← idAt exercise.predicate,← idAt role,← idAt degree,← idAt setting,← [ideology,goal].mapM idAt,refs⟩
+
+private def read23 (choice : Option Lean.Name := none) (e : Edition := .amended2018) := do
+  let db ← registry23
+  talent (← (db.atEdition (article23.key `developTalent) e).toOption) choice
+
 private def training23 (scope : FactStatus) (actor trainee : ObjectId)
     (classify : ObjectId → ObjectId → ObjectId → FactStatus)
     (serves : ObjectId → ObjectId → ObjectId → FactStatus) : Option (FactStatus × ObjectId) := do
-  let facts : PredicateQualificationCase := {
-    applicable := fun frame q => Id.run do
-      let some subject := frame.subjectBinding? | return .undetermined
-      if subject.value != some actor then return .negated
-      let some argument := frame.argumentAt? .obj | return .undetermined
-      let [target] := argument.nominalFrames.filter (fun member =>
-        member.headBinding.optionalObject == q.target) | return .undetermined
-      let [feature] := target.directQualifications.filter (·.role == .amod) | return .undetermined
-      return scope.and (classify trainee target.head feature.modifier.value)
-    performed := fun frame _ q => Id.run do
-      let some action := q.predicate.predicate | return .undetermined
-      let some [target] := q.predicate.membersAt? .obl | return .undetermined
-      return serves trainee action target }
-  let rows ← (developTalent.trainingFrame.query.evaluate facts).toOption
-  let [(frame,[qualification])] := rows | none
-  let action ← frame.predicate
-  let [performed] := qualification.participants | none
-  return (qualification.applicability.and performed.status, action)
 
+  let d ← read23 none
+  return (FactStatus.all [scope,FactStatus.ofBool (actor == d.actor),
+    classify trainee d.category d.specialty,serves trainee d.service d.beneficiary],d.train)
 private def expansion23 (actor : ObjectId) (evidence : ObjectId → ObjectId → ObjectId → FactStatus) :
     Option FactStatus := do
-  let rows ← (developTalent.expansionFrame.query.evaluate
-    (PredicateMemberCase.mk actor (.dependency .obj)
-      (fun frame member => Observation.predicateMemberQualifications frame member evidence) none)).toOption
-  return FactStatus.any (rows.flatMap fun (_, reports) => reports.map (·.status))
 
-#guard developTalent.modality == .duty
-#guard developTalent.referent == developTalent.intellectuals
-#guard developTalent.referent != developTalent.professionals
-#guard developTalent.conditions != developTalent.role
+  let d ← read23 none
+  return (FactStatus.ofBool (d.actor == actor)).and (evidence d.expand d.body d.member)
 
+#guard (read23 none).any (·.kind == .duty)
+#guard (read23 none).any fun d => d.referents == [d.member]
+#guard (read23 none).any fun d => !d.referents.contains d.category
+#guard (read23 none).any fun d => d.conditions != d.role
 private def onlyProfessional (id : ObjectId) : FactStatus :=
-  if id == developTalent.professionals then .established else .negated
+  if id == (⟨"cn.constitution.art23.professionals"⟩ : ObjectId) then .established else .negated
 
-#guard (developTalent.talentRoleFor none onlyProfessional).toOption ==
-  some (developTalent.modernization, developTalent.role, .negated)
-#guard (developTalent.talentRoleFor (some `professionalsAndIntellectuals) onlyProfessional).toOption ==
-  some (developTalent.modernization, developTalent.role, .established)
-#guard (developTalent.talentRoleFor (some `unknown) onlyProfessional).toOption.isNone
-#guard training23 .established developTalent.state ⟨"case.coarse"⟩
+private def roleFor (choice : Option Lean.Name) := do
+  let d ← read23 choice
+  return (d.setting,d.role,FactStatus.any (d.referents.map onlyProfessional))
+#guard (roleFor none) ==
+  some ((⟨"cn.constitution.art23.modernization"⟩ : ObjectId), (⟨"cn.constitution.art23.modernizationRole"⟩ : ObjectId),
+    .negated)
+#guard (roleFor (some `professionalsAndIntellectuals)) ==
+  some ((⟨"cn.constitution.art23.modernization"⟩ : ObjectId), (⟨"cn.constitution.art23.modernizationRole"⟩ : ObjectId),
+    .established)
+#guard (roleFor (some `unknown)).isNone
+#guard training23 .established (⟨"cn-prc"⟩ : ObjectId) ⟨"case.coarse"⟩
    (fun _ category _ => onlyProfessional category)
-   (fun _ id _ => if id == developTalent.service then .undetermined else .negated)
-  == some (.undetermined, developTalent.train)
-#guard ["专业人才", "知识分子"].all (fun word =>
-  developTalent.termEntries.get.any (fun occ => occ.declaresTerm && occ.spelling == word))
+   (fun _ id _ => if id == (⟨"cn.constitution.art23.service"⟩ : ObjectId) then .undetermined else .negated)
+  == some (.undetermined, (⟨"cn.constitution.art23.train"⟩ : ObjectId))
 
-#guard developTalent.enablingRole ==
-  (developTalent.enable, developTalent.conditions, developTalent.exercise, developTalent.role)
+#guard History.supportedEditions.all fun e => (do
+  let db ← registry23
+  let s ← (db.atEdition (article23.key `developTalent) e).toOption
+  let a ← (s.term `developTalent.professionalsTerm).toOption
+  let b ← (s.term `developTalent.intellectualsTerm).toOption
+  return a.origin.spelling == "专业人才" && b.origin.spelling == "知识分子" : Option Bool) == some true
+#guard (read23 none).any fun d => (d.enable,d.conditions,d.exercise,d.role) ==
+  ((⟨"cn.constitution.art23.enable"⟩ : ObjectId), (⟨"cn.constitution.art23.enablingConditions"⟩ : ObjectId),
+    (⟨"cn.constitution.art23.exerciseRole"⟩ : ObjectId), (⟨"cn.constitution.art23.modernizationRole"⟩ : ObjectId))
 
 private def trainedPerson : ObjectId := ⟨"case.professional"⟩
-#guard training23 .established developTalent.state trainedPerson
+#guard training23 .established (⟨"cn-prc"⟩ : ObjectId) trainedPerson
   (fun candidate category facet =>
-    if candidate == trainedPerson && category == developTalent.professionals &&
-      facet == developTalent.professionalCharacter then .established else .negated)
+    if candidate == trainedPerson && category == (⟨"cn.constitution.art23.professionals"⟩ : ObjectId) &&
+      facet == (⟨"cn.constitution.art23.professionalCharacter"⟩ : ObjectId) then .established else .negated)
   (fun candidate action target =>
-    if candidate == trainedPerson && action == developTalent.service &&
-      target == developTalent.serviceObject then .undetermined else .negated)
-  == some (.undetermined, developTalent.train)
-#guard (developTalent.expansionFrame.argumentAt? .obj).any fun arg =>
-  arg.nominalFrames.any fun target => target.head == developTalent.intellectualBody &&
-    target.qualifiers == [developTalent.intellectuals]
-#guard developTalent.modernizationScope.subject == developTalent.role
+    if candidate == trainedPerson && action == (⟨"cn.constitution.art23.service"⟩ : ObjectId) &&
+      target == (⟨"cn.constitution.socialism"⟩ : ObjectId) then .undetermined else .negated)
+  == some (.undetermined, (⟨"cn.constitution.art23.train"⟩ : ObjectId))
 
+#guard (read23 none).any fun d => d.body == (⟨"cn.constitution.art23.intellectualBody"⟩ : ObjectId) &&
+  d.member == (⟨"cn.constitution.art23.intellectuals"⟩ : ObjectId)
+#guard (read23 none).any fun d => d.role == (⟨"cn.constitution.art23.modernizationRole"⟩ : ObjectId) &&
+  d.setting == (⟨"cn.constitution.art23.modernization"⟩ : ObjectId)
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article23] article23 (fun site index => index.text == site.source.quotation &&
   (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
     groups.contains ["创造条件", "，", "充分发挥他们在社会主义现代化建设中的作用"])).isSome
 
-open developTalent in
-#guard expansion23 state (fun act body group =>
-  if act == expand && body == intellectualBody && group == intellectuals then .undetermined else .negated)
+#guard expansion23 (⟨"cn-prc"⟩ : ObjectId) (fun act body group =>
+  if act == (⟨"cn.constitution.art23.expand"⟩ : ObjectId) &&
+    body == (⟨"cn.constitution.art23.intellectualBody"⟩ : ObjectId) &&
+    group == (⟨"cn.constitution.art23.intellectuals"⟩ : ObjectId) then .undetermined else .negated)
     == some .undetermined
-open developTalent in
+
 #guard expansion23 ⟨"other"⟩ (fun _ _ _ => .established) == some .negated &&
   training23 .established ⟨"other"⟩ trainedPerson (fun _ _ _ => .established)
-    (fun _ _ _ => .established) == some (.negated, train)
-open developTalent in
-#guard article23.retainedEditions.all fun edition =>
-  (trainingFrame.queryAt edition).any fun training =>
-    training.value.predicate == some train && training.value.subjectBinding?.bind (·.value) == some state &&
-    (training.value.argumentAt? .obj).any (fun arg => arg.nominalFrames.any fun member =>
-      member.head == professionals && member.qualifiers == [professionalCharacter] &&
-      member.quantifierAt? member.headBinding.source == some .universal) &&
-    (training.tree.qualifyingPredications? training.value []).any (fun qs => qs.length == 1 &&
-      qs.all (fun q => q.role == .acl && q.target.value == some professionals &&
-        q.predicate.predicate == some service && q.predicate.membersAt? .obl == some [serviceObject])) &&
-    (expansionFrame.queryAt edition).any (fun expansion =>
-      expansion.value.predicate == some expand && expansion.value.subjectBinding?.bind (·.value) == some state &&
-      (expansion.value.argumentAt? .obj).any (fun arg => arg.nominalFrames.any fun member =>
-        member.head == intellectualBody && member.qualifiers == [intellectuals]))
-#guard
-  let q := developTalent.trainingFrame.query
-  let changed : ClauseTree LegalModel.ReviewTypeBinding := q.tree.fold fun label children =>
-    let node : ClauseTree LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.dependency == some .acl then node.withDependency .obj else node
-  let bad := {q with originCertificate := none, tree := changed}
-  q.tree.components.map (·.text) == changed.components.map (·.text) &&
-    (bad.evaluate (⟨fun _ _ => .established,fun _ _ _ => .established⟩ : PredicateQualificationCase)).toOption.isNone
+    (fun _ _ _ => .established) == some (.negated, (⟨"cn.constitution.art23.train"⟩ : ObjectId))
 
-open developTalent in
+#guard History.supportedEditions.all fun e => (read23 none e).any fun d =>
+  d.actor == (⟨"cn-prc"⟩ : ObjectId) && d.train == (⟨"cn.constitution.art23.train"⟩ : ObjectId) &&
+    d.category == (⟨"cn.constitution.art23.professionals"⟩ : ObjectId) &&
+  d.specialty == (⟨"cn.constitution.art23.professionalCharacter"⟩ : ObjectId) &&
+    d.service == (⟨"cn.constitution.art23.service"⟩ : ObjectId) &&
+    d.beneficiary == (⟨"cn.constitution.socialism"⟩ : ObjectId) &&
+  d.expand == (⟨"cn.constitution.art23.expand"⟩ : ObjectId) &&
+    d.body == (⟨"cn.constitution.art23.intellectualBody"⟩ : ObjectId) &&
+    d.member == (⟨"cn.constitution.art23.intellectuals"⟩ : ObjectId) &&
+  d.facets == [(⟨"cn.constitution.socialism"⟩ : ObjectId),(⟨"cn.constitution.art23.modernizationGoal"⟩ : ObjectId)] &&
+  (read23 (some `professionalsAndIntellectuals) e).any (fun x => x.referents == [(⟨"cn.constitution.art23.professionals"⟩ : ObjectId),(⟨"cn.constitution.art23.intellectuals"⟩ : ObjectId)])
+
+#guard History.supportedEditions.all fun e => (do
+  let db ← registry23
+  let s ← (db.atEdition (article23.key `developTalent) e).toOption
+  let p ← (← loc s `developTalent.train).predication.toOption
+  changedLabel (← p.object.role .acl) (fun g => {g with dependency := some .obj})
+    (fun edited => some (talent edited none).isSome) : Option Bool) == some true
 private def supported (issuer : ObjectId) (choice : Option Lean.Name) (expected : ObjectId) (missing : ObjectId) :=
-  (conditionsFor issuer choice onlyProfessional
-    (fun act obj purpose target => if act == expected && obj == conditions &&
-      purpose == exercise && target == role then .established else .negated)
-    (fun act obj key =>
-      if !((act == exercise && obj == role && key == fully) ||
-           (act == role && obj == modernization && [modernizationIdeology, modernizationGoal].contains key))
-      then .negated else if key == missing then .undetermined else .established)).toOption
 
-open developTalent in
+  (read23 choice).map fun d =>
+    FactStatus.all [FactStatus.ofBool (issuer == d.actor),FactStatus.any (d.referents.map onlyProfessional),
+      FactStatus.ofBool (d.enable == expected &&
+        d.conditions == ⟨"cn.constitution.art23.enablingConditions"⟩ &&
+        d.exercise == ⟨"cn.constitution.art23.exerciseRole"⟩ && d.role == ⟨"cn.constitution.art23.modernizationRole"⟩ &&
+        d.setting == ⟨"cn.constitution.art23.modernization"⟩ && d.degree == ⟨"cn.constitution.art23.fully"⟩),
+      FactStatus.all ((d.degree :: d.facets).map fun f => if f == missing then .undetermined else .established)]
 #guard
   let broad := some `professionalsAndIntellectuals
-  supported state broad enable train == some .established &&
-  supported state none enable train == some .negated &&
-  supported state (some `unknown) enable train == none &&
-  supported ⟨"other"⟩ broad enable train == some .negated &&
-  [train, expand].all (fun act => supported state broad act train == some .negated) &&
-  [fully, modernizationGoal, modernizationIdeology].all fun aspect =>
-    supported state broad enable aspect == some .undetermined
+  supported (⟨"cn-prc"⟩ : ObjectId) broad (⟨"cn.constitution.art23.enable"⟩ : ObjectId) (⟨"cn.constitution.art23.train"⟩ : ObjectId) == some .established &&
+  supported (⟨"cn-prc"⟩ : ObjectId) none (⟨"cn.constitution.art23.enable"⟩ : ObjectId) (⟨"cn.constitution.art23.train"⟩ : ObjectId) == some .negated &&
+  supported (⟨"cn-prc"⟩ : ObjectId) (some `unknown) (⟨"cn.constitution.art23.enable"⟩ : ObjectId) (⟨"cn.constitution.art23.train"⟩ : ObjectId) == none &&
+  supported ⟨"other"⟩ broad (⟨"cn.constitution.art23.enable"⟩ : ObjectId) (⟨"cn.constitution.art23.train"⟩ : ObjectId) == some .negated &&
+  [(⟨"cn.constitution.art23.train"⟩ : ObjectId),
+    (⟨"cn.constitution.art23.expand"⟩ : ObjectId)].all (fun act => supported (⟨"cn-prc"⟩ : ObjectId) broad act (⟨"cn.constitution.art23.train"⟩ : ObjectId) == some .negated) &&
+  [(⟨"cn.constitution.art23.fully"⟩ : ObjectId), (⟨"cn.constitution.art23.modernizationGoal"⟩ : ObjectId),
+    (⟨"cn.constitution.socialism"⟩ : ObjectId)].all fun aspect =>
+    supported (⟨"cn-prc"⟩ : ObjectId) broad (⟨"cn.constitution.art23.enable"⟩ : ObjectId) aspect == some .undetermined
+end CheckSelected23
 CNLAW-END-TESTS -/

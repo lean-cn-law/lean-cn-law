@@ -114,47 +114,85 @@ end CnLaw.Semantics.Constitution.Environment
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«026-Environment»
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Semantics.Constitution CnLaw.Objects
-open CnLaw.Semantics.Constitution.Environment
-
+namespace CheckSelected26
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
+open Tests.InstitutionEvidence Environment
+private def registry26 := (History.registryFor [GeneralPrinciple.article1,EthnicRelations.article4,Environment.article26]).toOption
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article26] article26).getD []
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "2")).length == 6
 
-#guard protectEnvironment.protection == .duty && protectEnvironment.abatement == .duty
-#guard forests.planting == .duty && forests.conservation == .duty
+private structure Entry where
+  subject : ObjectId
+  kind : NKind
+  act : ObjectId
+  verb : Nat
+  obj : Nat
+  items : List (ObjectId × List ObjectId)
 
--- Test-side projection of the original typed legal result, not a new author
--- model. The existing native predicate/member evaluator supplies each actual
--- action, shared actor, target and qualified nominal occurrence.
+private def envRows {db : Registry Edition} {k : ProvisionId} (s : Selected db k) : Option (List Entry) :=
+  [`protectEnvironment.protect,`protectEnvironment.improve,
+   `protectEnvironment.prevent,`protectEnvironment.remedy].mapM fun key => do
+    let p ← (← loc s key).predication.toOption
+    let items ← (← p.targets.toOption).mapM fun t => do
+      let parts ← t.member.children
+      let facets ← (parts.filter fun c => c.node.row.grammar.dependency == some .compound ||
+        c.node.row.grammar.dependency == some .amod).mapM idAt
+      guard (!parts.any (·.node.row.grammar.dependency == some .obj))
+      return (← idAt t.member,facets)
+    return ⟨← idAt p.subject,← p.modality,← idAt p.predicate,p.predicate.id,p.object.id,items⟩
+
+private def environmentAt (e : Edition) := do
+  let db ← registry26
+  envRows (← (db.atEdition (article26.key `protectEnvironment) e).toOption)
+
+private def forestAt (e : Edition) : Option (List Entry × List (ObjectId × ObjectId)) := do
+  let db ← registry26
+  let s ← (db.atEdition (article26.key `forests) e).toOption
+  let planting ← loc s `forests.plantingFrames
+  let [verbs,activity] ← planting.children | none
+  guard (activity.node.row.grammar.dependency == some .xcomp && (planting.role .obj).isNone &&
+    (← loc s `forests.plantingTrees).id == activity.id)
+  let work ← activity.identity
+  let [a,b] ← activity.children | none
+  let inner ← [a,b].mapM fun clause => do
+    let [verb,item] ← clause.children | none
+    guard ((← clause.role .obj).id == item.id)
+    return (← idAt verb,← idAt item)
+  let p ← (← loc s `forests.protectTrees).predication.toOption
+  guard (((← loc s `forests.conservationFrame).role .xcomp).isNone)
+  let mut rows := []
+  for v in (← verbs.coordination).members do
+    let subject ← (← loc s `forests).role .nsubj
+    guard (subject.id == p.subject.id)
+    rows := rows ++ [Entry.mk (← idAt subject) (← planting.modality) (← idAt v) v.id activity.id [(work,[])]]
+  return (rows ++ [⟨← idAt p.subject,← p.modality,← idAt p.predicate,p.predicate.id,p.object.id,
+    [(← idAt p.object,[])]⟩],inner)
+
+#guard History.supportedEditions.all fun e => (environmentAt e).any fun rows =>
+  rows.map (·.kind) == [.duty,.duty,.duty,.duty]
+#guard History.supportedEditions.all fun e => (forestAt e).any fun r =>
+  r.1.map (·.kind) == [.duty,.duty,.duty]
+
+private def evaluateRows (rows : List Entry) (scope : FactStatus) (actor : ObjectId)
+    (classify : ObjectId → FactStatus) (act qualify : ObjectId → ObjectId → FactStatus) :=
+  rows.flatMap fun r => r.items.map fun (target,facets) =>
+    (r.kind,r.act,target,FactStatus.all [scope,FactStatus.ofBool (r.subject == actor),
+      classify target,act r.act target,FactStatus.all (facets.map (qualify target))])
 private def sourceRows26 (scope : FactStatus) (actor : ObjectId)
     (classify : ObjectId → FactStatus) (action : ObjectId → ObjectId → FactStatus)
     (qualifier : ObjectId → ObjectId → FactStatus := fun _ _ => .established) :
     Option (List (NKind × ObjectId × ObjectId × FactStatus)) := do
-  let evidence : PredicateMemberCase :=
-    ⟨actor, .dependency .obj,
-      fun frame member => match frame.predicate, member.value with
-        | some verb, some target =>
-          (classify target).and ((action verb target).and
-            (Observation.predicateMemberQualifications frame member
-              (fun _ object facet => if object == facet then .established else qualifier object facet)))
-        | _, _ => .undetermined,
-      some scope⟩
-  let reports ← (protectEnvironment.frames.query.evaluate evidence).toOption
-  let rows ← reports.mapM fun (frame, members) => do
-    let verb ← frame.predicate
-    let [modality] := frame.scopedModalities.map (·.value) | none
-    members.mapM fun member => do
-      let target ← member.member.value
-      return (modality, verb, target, member.status)
-  return rows.flatten
 
+  return evaluateRows (← environmentAt .amended2018) scope actor classify action qualifier
 private def eligibleRows (action target : ObjectId) (status : FactStatus) :=
-  (sourceRows26 .established protectEnvironment.state
+  (sourceRows26 .established (⟨"cn-prc"⟩ : ObjectId)
     (fun id => if id == target then .established else .negated)
     (fun function object => if function == action && object == target then status else .negated)).map
       (List.filter (fun row => row.2.2.2 != .negated))
@@ -170,17 +208,17 @@ private def classifiedRows26 (scope : FactStatus) (actor entity : ObjectId)
 private def selectPair26 (scope : FactStatus)
     (firstAction secondAction firstTarget secondTarget : ObjectId)
     (a b x y : FactStatus) : Option FactStatus :=
-  (sourceRows26 scope protectEnvironment.state
+  (sourceRows26 scope (⟨"cn-prc"⟩ : ObjectId)
     (fun key => if key == firstTarget then x else if key == secondTarget then y else .negated)
     (fun key _ => if key == firstAction then a else if key == secondAction then b else .negated)).map
       (fun rows => FactStatus.any (rows.map (·.2.2.2)))
 
 private def selectProtection26 := selectPair26 .established
-  protectEnvironment.protect protectEnvironment.improve
-  protectEnvironment.livingEnvironment protectEnvironment.ecologicalEnvironment
+  (⟨"cn.constitution.art26.protect"⟩ : ObjectId) (⟨"cn.constitution.art26.improve"⟩ : ObjectId)
+  (⟨"cn.constitution.art26.livingEnvironment"⟩ : ObjectId) (⟨"cn.constitution.art26.ecologicalEnvironment"⟩ : ObjectId)
 private def selectAbatement26 := selectPair26 .established
-  protectEnvironment.prevent protectEnvironment.remedy
-  protectEnvironment.pollution protectEnvironment.otherHazard
+  (⟨"cn.constitution.art26.prevent"⟩ : ObjectId) (⟨"cn.constitution.art26.remedy"⟩ : ObjectId)
+  (⟨"cn.constitution.art26.pollution"⟩ : ObjectId) (⟨"cn.constitution.art26.otherHazard"⟩ : ObjectId)
 
 #guard selectProtection26 .negated .established .established .negated == some .established
 #guard selectProtection26 .established .negated .negated .established == some .established
@@ -188,124 +226,100 @@ private def selectAbatement26 := selectPair26 .established
 #guard selectAbatement26 .negated .established .negated .established == some .established
 #guard selectAbatement26 .established .negated .negated .undetermined == some .undetermined
 
-#guard
-  protectEnvironment.frames.map (fun frame =>
-    (frame.argumentAt? .obj).map (fun argument =>
-      argument.nominalFrames.map fun member => (member.head,member.qualifiers))) ==
-  [some [(protectEnvironment.livingEnvironment,[protectEnvironment.livingScope]),
-         (protectEnvironment.ecologicalEnvironment,[protectEnvironment.ecologicalScope])],
-   some [(protectEnvironment.livingEnvironment,[protectEnvironment.livingScope]),
-         (protectEnvironment.ecologicalEnvironment,[protectEnvironment.ecologicalScope])],
-   some [(protectEnvironment.pollution,[]),(protectEnvironment.otherHazard,[protectEnvironment.openHazard])],
-   some [(protectEnvironment.pollution,[]),(protectEnvironment.otherHazard,[protectEnvironment.openHazard])]]
+#guard History.supportedEditions.all fun e => (environmentAt e).any fun rows =>
+  rows.map (fun r => some r.items) ==
+  [some [((⟨"cn.constitution.art26.livingEnvironment"⟩ : ObjectId),[(⟨"cn.constitution.art26.livingScope"⟩ : ObjectId)]),
+         ((⟨"cn.constitution.art26.ecologicalEnvironment"⟩ : ObjectId),[(⟨"cn.constitution.art26.ecologicalScope"⟩ : ObjectId)])],
+   some [((⟨"cn.constitution.art26.livingEnvironment"⟩ : ObjectId),[(⟨"cn.constitution.art26.livingScope"⟩ : ObjectId)]),
+         ((⟨"cn.constitution.art26.ecologicalEnvironment"⟩ : ObjectId),[(⟨"cn.constitution.art26.ecologicalScope"⟩ : ObjectId)])],
+   some [((⟨"cn.constitution.art26.pollution"⟩ : ObjectId),[]),((⟨"cn.constitution.art26.otherHazard"⟩ : ObjectId),[(⟨"cn.constitution.art26.openHazard"⟩ : ObjectId)])],
+   some [((⟨"cn.constitution.art26.pollution"⟩ : ObjectId),[]),((⟨"cn.constitution.art26.otherHazard"⟩ : ObjectId),[(⟨"cn.constitution.art26.openHazard"⟩ : ObjectId)])]]
 
-#guard protectEnvironment.frames.map (·.predicate) ==
-  [some protectEnvironment.protect, some protectEnvironment.improve,
-    some protectEnvironment.prevent, some protectEnvironment.remedy]
-#guard protectEnvironment.frames.all fun frame =>
-  frame.subjectBinding?.bind (·.value) == some protectEnvironment.state &&
-    frame.scopedModalities.map (·.value) == [.duty]
-#guard protectEnvironment.frames.map (fun frame => frame.membersAt? .obj) ==
-  [some [protectEnvironment.livingEnvironment, protectEnvironment.ecologicalEnvironment],
-   some [protectEnvironment.livingEnvironment, protectEnvironment.ecologicalEnvironment],
-   some [protectEnvironment.pollution, protectEnvironment.otherHazard],
-   some [protectEnvironment.pollution, protectEnvironment.otherHazard]]
-#guard
-  let actual := protectEnvironment.frames
-  match actual with
-  | [a,b,c,d] =>
-    a.headSource != b.headSource && c.headSource != d.headSource &&
-    (a.argumentAt? .obj).map (·.source) == (b.argumentAt? .obj).map (·.source) &&
-    (c.argumentAt? .obj).map (·.source) == (d.argumentAt? .obj).map (·.source) &&
-    (a.argumentAt? .obj).map (·.source) != (c.argumentAt? .obj).map (·.source)
+#guard (environmentAt .amended2018).any fun rows => rows.map (fun r => some r.act) ==
+  [some (⟨"cn.constitution.art26.protect"⟩ : ObjectId), some (⟨"cn.constitution.art26.improve"⟩ : ObjectId),
+    some (⟨"cn.constitution.art26.prevent"⟩ : ObjectId), some (⟨"cn.constitution.art26.remedy"⟩ : ObjectId)]
+
+#guard (environmentAt .amended2018).any fun rows => rows.all fun r =>
+  r.subject == (⟨"cn-prc"⟩ : ObjectId) && r.kind == .duty
+#guard (environmentAt .amended2018).any fun rows => rows.map (fun r => some (r.items.map (·.1))) ==
+  [some [(⟨"cn.constitution.art26.livingEnvironment"⟩ : ObjectId),
+    (⟨"cn.constitution.art26.ecologicalEnvironment"⟩ : ObjectId)],
+   some [(⟨"cn.constitution.art26.livingEnvironment"⟩ : ObjectId),
+     (⟨"cn.constitution.art26.ecologicalEnvironment"⟩ : ObjectId)],
+   some [(⟨"cn.constitution.art26.pollution"⟩ : ObjectId), (⟨"cn.constitution.art26.otherHazard"⟩ : ObjectId)],
+   some [(⟨"cn.constitution.art26.pollution"⟩ : ObjectId), (⟨"cn.constitution.art26.otherHazard"⟩ : ObjectId)]]
+
+#guard History.supportedEditions.all fun e => (environmentAt e).any fun rows =>
+  match rows with
+  | [a,b,c,d] => a.verb != b.verb && c.verb != d.verb && a.obj == b.obj && c.obj == d.obj && a.obj != c.obj
   | _ => false
-
-#guard [protectEnvironment.protect, protectEnvironment.improve].all fun action =>
-  [protectEnvironment.livingEnvironment, protectEnvironment.ecologicalEnvironment].all fun target =>
+#guard [(⟨"cn.constitution.art26.protect"⟩ : ObjectId), (⟨"cn.constitution.art26.improve"⟩ : ObjectId)].all fun action =>
+  [(⟨"cn.constitution.art26.livingEnvironment"⟩ : ObjectId),
+    (⟨"cn.constitution.art26.ecologicalEnvironment"⟩ : ObjectId)].all fun target =>
     eligibleRows action target .established == some [(.duty, action, target, .established)]
-#guard [protectEnvironment.prevent, protectEnvironment.remedy].all fun action =>
-  [protectEnvironment.pollution, protectEnvironment.otherHazard].all fun target =>
+#guard [(⟨"cn.constitution.art26.prevent"⟩ : ObjectId), (⟨"cn.constitution.art26.remedy"⟩ : ObjectId)].all fun action =>
+  [(⟨"cn.constitution.art26.pollution"⟩ : ObjectId), (⟨"cn.constitution.art26.otherHazard"⟩ : ObjectId)].all fun target =>
     eligibleRows action target .undetermined == some [(.duty, action, target, .undetermined)]
-#guard eligibleRows protectEnvironment.remedy protectEnvironment.livingEnvironment .established == some []
+#guard eligibleRows (⟨"cn.constitution.art26.remedy"⟩ : ObjectId) (⟨"cn.constitution.art26.livingEnvironment"⟩ : ObjectId) .established == some []
 
--- Test observation on the actual complete complement and the independent
--- nominal protection subject. Both use the same case evaluator; no author
--- tuple or inferred inner leaf is substituted as the whole activity.
 private def forestRows26 (scope : FactStatus) (actor : ObjectId)
     (classify : ObjectId → FactStatus) (act : ObjectId → ObjectId → FactStatus) :
     Option (List (NKind × ObjectId × ObjectId × FactStatus)) := do
-  let facts := fun selector => PredicateMemberCase.mk actor selector
-    (fun frame member => match frame.predicate, member.value with
-      | some action, some target => (classify target).and (act action target)
-      | _, _ => .undetermined) (some scope)
-  let planting ← (forests.plantingFrames.query.evaluate (facts (.dependency .xcomp))).toOption
-  let conservation ← (forests.conservationFrame.query.evaluate (facts (.dependency .obj))).toOption
-  let rows ← (planting ++ conservation).mapM fun (frame,members) => do
-    let action ← frame.predicate
-    let [modality] := frame.scopedModalities.map (·.value) | none
-    members.mapM fun member => do
-      let target ← member.member.value
-      return (modality,action,target,member.status)
-  return rows.flatten
 
+  return evaluateRows (← forestAt .amended2018).1 scope actor classify act (fun _ _ => .established)
 private def selectPlanting26 (organize encourage target : FactStatus) : Option FactStatus :=
-  (forestRows26 .established forests.state
-    (fun key => if key == forests.plantingTrees then target else .negated)
-    (fun key _ => if key == forests.organizePlanting then organize
-      else if key == forests.encouragePlanting then encourage else .negated)).map
+  (forestRows26 .established (⟨"cn-prc"⟩ : ObjectId)
+    (fun key => if key == (⟨"cn.constitution.art26.plantingTrees"⟩ : ObjectId) then target else .negated)
+    (fun key _ => if key == (⟨"cn.constitution.art26.organizePlanting"⟩ : ObjectId) then organize
+      else if key == (⟨"cn.constitution.art26.encouragePlanting"⟩ : ObjectId) then encourage else .negated)).map
       (fun rows => FactStatus.any (rows.map (·.2.2.2)))
 
 #guard selectPlanting26 .negated .established .established == some .established
 #guard selectPlanting26 .established .negated .negated == some .negated
-#guard (forestRows26 .established forests.state
-  (fun key => if key == forests.trees then .established else .negated)
-  (fun key _ => if key == forests.protectTrees then .established else .negated)).map
+#guard (forestRows26 .established (⟨"cn-prc"⟩ : ObjectId)
+  (fun key => if key == (⟨"cn.constitution.art26.trees"⟩ : ObjectId) then .established else .negated)
+  (fun key _ => if key == (⟨"cn.constitution.art26.protectTrees"⟩ : ObjectId) then .established else .negated)).map
     (fun rows => FactStatus.any (rows.map (·.2.2.2))) == some .established
 
-#guard forests.plantingFrames.map (·.predicate) == [some forests.organizePlanting,some forests.encouragePlanting] &&
-  forests.plantingFrames.all (fun frame =>
-    frame.subjectBinding?.bind (·.value) == some forests.state &&
-    frame.scopedModalities.map (·.value) == [.duty] &&
-    (frame.membersFor? (.dependency .xcomp)).any (fun members =>
-      members.map (·.value) == [some forests.plantingTrees] &&
-      members.map (·.source) == (frame.clauseAt? .xcomp).toList)) &&
-  forests.conservationFrame.membersAt? .obj == some [forests.trees]
+#guard History.supportedEditions.all fun e => (forestAt e).any fun (rows,_) =>
+  rows.map (·.act) == [(⟨"cn.constitution.art26.organizePlanting"⟩ : ObjectId),(⟨"cn.constitution.art26.encouragePlanting"⟩ : ObjectId),(⟨"cn.constitution.art26.protectTrees"⟩ : ObjectId)] &&
+  rows.all (fun r => r.subject == (⟨"cn-prc"⟩ : ObjectId) && r.kind == .duty) &&
+  rows.map (·.items) == [[((⟨"cn.constitution.art26.plantingTrees"⟩ : ObjectId),[])],[((⟨"cn.constitution.art26.plantingTrees"⟩ : ObjectId),[])],[((⟨"cn.constitution.art26.trees"⟩ : ObjectId),[])]]
+#guard History.supportedEditions.all fun e => (forestAt e).any fun (_,pairs) =>
+  pairs == [((⟨"cn.constitution.art26.plant"⟩ : ObjectId),(⟨"cn.constitution.art26.plantedTree"⟩ : ObjectId)),((⟨"cn.constitution.art26.afforest"⟩ : ObjectId),(⟨"cn.constitution.art26.forest"⟩ : ObjectId))] &&
+  (⟨"cn.constitution.art26.plantingTrees"⟩ : ObjectId) != (⟨"cn.constitution.art26.forest"⟩ : ObjectId)
+#guard (forestRows26 .established (⟨"cn-prc"⟩ : ObjectId) (fun _ => .established) (fun action _ =>
+  if action == (⟨"cn.constitution.art26.protectTrees"⟩ : ObjectId) then .established else .negated)) ==
+  some [(.duty, (⟨"cn.constitution.art26.organizePlanting"⟩ : ObjectId),
+    (⟨"cn.constitution.art26.plantingTrees"⟩ : ObjectId), .negated),
+   (.duty, (⟨"cn.constitution.art26.encouragePlanting"⟩ : ObjectId),
+     (⟨"cn.constitution.art26.plantingTrees"⟩ : ObjectId), .negated),
+   (.duty, (⟨"cn.constitution.art26.protectTrees"⟩ : ObjectId), (⟨"cn.constitution.art26.trees"⟩ : ObjectId), .established)]
 
--- Real inner predicate/argument structure is also observable directly at
--- that whole complement source; it is not the activity's identity.
-#guard
-  let q := forests.plantingFrames.query
-  q.value.head?.any fun frame =>
-    (frame.clauseAt? .xcomp).any fun address =>
-      (q.tree.predicateExtentFrames? address true).any fun content =>
-        content.map (·.predicate) == [some forests.plant,some forests.afforest] &&
-        content.map (fun inner => inner.membersAt? .obj) ==
-          [some [forests.plantedTree],some [forests.forest]] &&
-        forests.plantingTrees != forests.forest
-
-#guard (forestRows26 .established forests.state (fun _ => .established) (fun action _ =>
-  if action == forests.protectTrees then .established else .negated)) ==
-  some [(.duty, forests.organizePlanting, forests.plantingTrees, .negated),
-   (.duty, forests.encouragePlanting, forests.plantingTrees, .negated),
-   (.duty, forests.protectTrees, forests.trees, .established)]
-#guard ["生活环境", "生态环境", "污染"].all fun word =>
-  protectEnvironment.termEntries.get.any (fun e => e.declaresTerm && e.spelling == word)
-
+#guard History.supportedEditions.all fun e => (do
+  let db ← registry26
+  let s ← (db.atEdition (article26.key `protectEnvironment) e).toOption
+  let names ← [`protectEnvironment.livingEnvironmentTerm,`protectEnvironment.ecologicalEnvironmentTerm,
+    `protectEnvironment.pollutionTerm].mapM fun n => do return (← (s.term n).toOption).origin.spelling
+  return names == ["生活环境","生态环境","污染"] : Option Bool) == some true
 private def testedEnvironment : ObjectId := ⟨"case.environment"⟩
 private def inquiryOn (entity : ObjectId) (knownNature : FactStatus) :=
-  classifiedRows26 .established protectEnvironment.state testedEnvironment
-    (fun id category => if id == entity && category == protectEnvironment.ecologicalEnvironment
+  classifiedRows26 .established (⟨"cn-prc"⟩ : ObjectId) testedEnvironment
+    (fun id category => if id == entity && category == (⟨"cn.constitution.art26.ecologicalEnvironment"⟩ : ObjectId)
       then .established else .negated)
-    (fun id action category => if id == testedEnvironment && action == protectEnvironment.improve &&
-      category == protectEnvironment.ecologicalEnvironment then .established else .negated)
-    (fun id category facet => if id == entity && category == protectEnvironment.ecologicalEnvironment &&
-      facet == protectEnvironment.ecologicalScope then knownNature else .negated)
+    (fun id action category => if id == testedEnvironment && action == (⟨"cn.constitution.art26.improve"⟩ : ObjectId) &&
+      category == (⟨"cn.constitution.art26.ecologicalEnvironment"⟩ : ObjectId) then .established else .negated)
+    (fun id category facet => if id == entity && category == (⟨"cn.constitution.art26.ecologicalEnvironment"⟩ : ObjectId) &&
+      facet == (⟨"cn.constitution.art26.ecologicalScope"⟩ : ObjectId) then knownNature else .negated)
 
 #guard (inquiryOn testedEnvironment .established).map (List.filter (·.2.2.2 == .established))
-  == some [(.duty, protectEnvironment.improve, protectEnvironment.ecologicalEnvironment, .established)]
+  == some [(.duty, (⟨"cn.constitution.art26.improve"⟩ : ObjectId),
+    (⟨"cn.constitution.art26.ecologicalEnvironment"⟩ : ObjectId), .established)]
 #guard (inquiryOn testedEnvironment .undetermined).map (List.filter (·.2.2.2 == .undetermined))
-  == some [(.duty, protectEnvironment.improve, protectEnvironment.ecologicalEnvironment, .undetermined)]
-#guard (inquiryOn forests.plantedTree .established).any (fun rows => rows.length == 8 && rows.all (·.2.2.2 == .negated))
+  == some [(.duty, (⟨"cn.constitution.art26.improve"⟩ : ObjectId),
+    (⟨"cn.constitution.art26.ecologicalEnvironment"⟩ : ObjectId), .undetermined)]
+#guard (inquiryOn (⟨"cn.constitution.art26.plantedTree"⟩ : ObjectId) .established).any (fun rows => rows.length == 8 &&
+  rows.all (·.2.2.2 == .negated))
 
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article26] article26 (fun site index =>
   (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
@@ -320,67 +334,70 @@ private def inquiryOn (entity : ObjectId) (knownNature : FactStatus) :=
         groups.contains ["植树", "造林"] && groups.contains ["保护", "林木"])
 )).isSome
 
-open protectEnvironment in
 #guard (sourceRows26 .established ⟨"other"⟩ (fun _ => .established)
     (fun _ _ => .established)).any (fun rows => rows.length == 8 && rows.all (·.2.2.2 == .negated))
 
-open protectEnvironment in
 #guard
-  let rows := classifiedRows26 .established state testedEnvironment
+  let rows := classifiedRows26 .established (⟨"cn-prc"⟩ : ObjectId) testedEnvironment
     (fun _ _ => .established)
-    (fun _ act category => if act == prevent && category == otherHazard then .established else .negated)
-    (fun _ category facet => if category == otherHazard && facet == openHazard then
+    (fun _ act category => if act == (⟨"cn.constitution.art26.prevent"⟩ : ObjectId) &&
+      category == (⟨"cn.constitution.art26.otherHazard"⟩ : ObjectId) then .established else .negated)
+    (fun _ category facet => if category == (⟨"cn.constitution.art26.otherHazard"⟩ : ObjectId) &&
+      facet == (⟨"cn.constitution.art26.openHazard"⟩ : ObjectId) then
       .undetermined else .established)
-  rows.map (List.filter (·.2.2.2 != .negated)) == some [(.duty, prevent, otherHazard, .undetermined)]
+  rows.map (List.filter (·.2.2.2 != .negated)) == some [(.duty, (⟨"cn.constitution.art26.prevent"⟩ : ObjectId),
+    (⟨"cn.constitution.art26.otherHazard"⟩ : ObjectId), .undetermined)]
 
-open protectEnvironment in
 #guard
-  let rows := classifiedRows26 .established state testedEnvironment
+  let rows := classifiedRows26 .established (⟨"cn-prc"⟩ : ObjectId) testedEnvironment
     (fun _ _ => .established)
-    (fun _ act _ => if act == prevent then .established else .negated)
+    (fun _ act _ => if act == (⟨"cn.constitution.art26.prevent"⟩ : ObjectId) then .established else .negated)
     (fun _ _ _ => .undetermined)
   rows.map (List.filter (·.2.2.2 != .negated)) ==
-    some [(.duty, prevent, pollution, .established), (.duty, prevent, otherHazard, .undetermined)]
+    some [(.duty, (⟨"cn.constitution.art26.prevent"⟩ : ObjectId), (⟨"cn.constitution.art26.pollution"⟩ : ObjectId),
+      .established), (.duty, (⟨"cn.constitution.art26.prevent"⟩ : ObjectId),
+      (⟨"cn.constitution.art26.otherHazard"⟩ : ObjectId), .undetermined)]
 
-open forests in
 #guard
-  let rows := forestRows26 .established state (fun _ => .established) (fun act target =>
-    if act == organizePlanting && target == plantingTrees then .established
-    else if act == encouragePlanting && target == plantingTrees then .undetermined
-    else if act == protectTrees && target == plantingTrees then .established else .negated)
-  rows == some [(.duty, organizePlanting, plantingTrees, .established),
-           (.duty, encouragePlanting, plantingTrees, .undetermined),
-           (.duty, protectTrees, trees, .negated)] &&
+  let rows := forestRows26 .established (⟨"cn-prc"⟩ : ObjectId) (fun _ => .established) (fun act target =>
+    if act == (⟨"cn.constitution.art26.organizePlanting"⟩ : ObjectId) &&
+      target == (⟨"cn.constitution.art26.plantingTrees"⟩ : ObjectId) then .established
+    else if act == (⟨"cn.constitution.art26.encouragePlanting"⟩ : ObjectId) &&
+      target == (⟨"cn.constitution.art26.plantingTrees"⟩ : ObjectId) then .undetermined
+    else if act == (⟨"cn.constitution.art26.protectTrees"⟩ : ObjectId) &&
+      target == (⟨"cn.constitution.art26.plantingTrees"⟩ : ObjectId) then .established else .negated)
+  rows == some [(.duty, (⟨"cn.constitution.art26.organizePlanting"⟩ : ObjectId),
+    (⟨"cn.constitution.art26.plantingTrees"⟩ : ObjectId), .established),
+           (.duty, (⟨"cn.constitution.art26.encouragePlanting"⟩ : ObjectId),
+             (⟨"cn.constitution.art26.plantingTrees"⟩ : ObjectId), .undetermined),
+           (.duty, (⟨"cn.constitution.art26.protectTrees"⟩ : ObjectId), (⟨"cn.constitution.art26.trees"⟩ : ObjectId),
+             .negated)] &&
     (forestRows26 .established ⟨"other"⟩ (fun _ => .established)
       (fun _ _ => .established)).any (fun rows => rows.length == 3 && rows.all (·.2.2.2 == .negated))
--- The second duty has its own object. The two planting actions are
--- outside its evidence scope even though both duties share a subject.
-#guard forests.conservationFrame.membersAt? .obj == some [forests.trees] &&
-  (forests.conservationFrame.membersFor? (.dependency .xcomp)).isNone &&
-  forests.plantingFrames.all (fun frame => (frame.membersAt? .obj).isNone)
+
+#guard History.supportedEditions.all fun e => (forestAt e).any fun (rows,_) =>
+  match rows with
+  | [a,b,c] => a.obj == b.obj && a.obj != c.obj && c.items == [(⟨"cn.constitution.art26.trees"⟩,[])]
+  | _ => false
 #guard [FactStatus.established, .negated, .undetermined].all fun observed =>
-  (forestRows26 .established forests.state
-    (fun key => if key == forests.trees then observed else .negated)
-    (fun key _ => if key == forests.protectTrees then .established else .negated)) ==
-    some [(.duty,forests.organizePlanting,forests.plantingTrees,.negated),
-          (.duty,forests.encouragePlanting,forests.plantingTrees,.negated),
-          (.duty,forests.protectTrees,forests.trees,observed)]
-#guard (forestRows26 .established forests.state
-  (fun key => if key == forests.plantingTrees then .established else .negated)
-  (fun key _ => if key == forests.protectTrees then .established else .negated)).any
+  (forestRows26 .established (⟨"cn-prc"⟩ : ObjectId)
+    (fun key => if key == (⟨"cn.constitution.art26.trees"⟩ : ObjectId) then observed else .negated)
+    (fun key _ => if key == (⟨"cn.constitution.art26.protectTrees"⟩ : ObjectId) then .established else .negated)) ==
+    some [(.duty,(⟨"cn.constitution.art26.organizePlanting"⟩ : ObjectId),(⟨"cn.constitution.art26.plantingTrees"⟩ : ObjectId),.negated),
+          (.duty,(⟨"cn.constitution.art26.encouragePlanting"⟩ : ObjectId),(⟨"cn.constitution.art26.plantingTrees"⟩ : ObjectId),.negated),
+          (.duty,(⟨"cn.constitution.art26.protectTrees"⟩ : ObjectId),(⟨"cn.constitution.art26.trees"⟩ : ObjectId),observed)]
+#guard (forestRows26 .established (⟨"cn-prc"⟩ : ObjectId)
+  (fun key => if key == (⟨"cn.constitution.art26.plantingTrees"⟩ : ObjectId) then .established else .negated)
+  (fun key _ => if key == (⟨"cn.constitution.art26.protectTrees"⟩ : ObjectId) then .established else .negated)).any
     (fun rows => rows.length == 3 && rows.all (·.2.2.2 == .negated))
 #guard [FactStatus.negated,.undetermined].all fun scope =>
-  (sourceRows26 scope protectEnvironment.state (fun _ => .established)
+  (sourceRows26 scope (⟨"cn-prc"⟩ : ObjectId) (fun _ => .established)
     (fun _ _ => .established)).any (fun rows => rows.length == 8 && rows.all (·.2.2.2 == scope))
 
-#guard
-  let q := protectEnvironment.frames.query
-  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := q.tree.fold fun label children =>
-    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``protectEnvironment.openHazard then node.withDependency .obj else node
-  q.tree.components.map (·.text) == changed.components.map (·.text) &&
-    ({ q with originCertificate := none, tree := changed }.evaluate
-      (PredicateMemberCase.mk protectEnvironment.state (.dependency .obj)
-        (fun _ _ => .established) (some .established))).toOption.isNone
-
+#guard History.supportedEditions.all fun e => (do
+  let db ← registry26
+  let s ← (db.atEdition (article26.key `protectEnvironment) e).toOption
+  changedLabel (← loc s `protectEnvironment.openHazard) (fun g => {g with dependency := some .obj})
+    (fun edited => some (envRows edited).isSome) : Option Bool) == some true
+end CheckSelected26
 CNLAW-END-TESTS -/

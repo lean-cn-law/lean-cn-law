@@ -80,28 +80,62 @@ end CnLaw.Semantics.Constitution.OverseasChinese
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.QualifiedCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«050-OverseasChinese»
 import CnLawNational.N.Constitution.S001.Part001
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution
-open CnLaw.Semantics.Constitution.OverseasChinese
+namespace CheckSelected50
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
+open Tests.InstitutionEvidence OverseasChinese
+private def registry50 := (History.registryFor [GeneralPrinciple.article1,OverseasChinese.article50]).toOption
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article50] article50).getD []
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
-open protectOverseas
-
 -- i_117 只有一项合并义务。分支的受益人、限定和取证范围由下文分别核验。
 private def national50 := CnLawNational.N.Constitution.S001.i_117.rules
 #guard national50.map (·.quote) == (sentences.map (·.source.quotation)).eraseDups
-#guard national50.map (·.kind) == [.duty] &&
-  protectOverseas.branches.map (·.modality?) == [some .duty, some .duty]
-#guard protectOverseas.branches.all fun frame =>
-  frame.subjectBinding?.bind (·.value) == some protectOverseas.country &&
-    frame.membersAt? .obj == some [protectOverseas.right,protectOverseas.interest]
-#guard (protectOverseas.branches.map (·.source)).eraseDups.length == 2
-#guard protectOverseas.syntax.predicateFramesFor? ``protectOverseas.branches == some protectOverseas.branches
+
+private structure Branch where
+  actor : ObjectId
+  verb : Nat
+  kind : NKind
+  owners : List (Nat × ObjectId)
+  criterion : ObjectId
+  targets : List (Nat × ObjectId)
+
+private def branches {db : Registry Edition} {k : ProvisionId} (s : Selected db k) :
+    Option (List Branch) := do
+  let group ← loc s `protectOverseas.branches
+  let [a,_,b] ← group.children | none
+  [a,b].mapM fun part => do
+    let [v,obj] ← part.children | none
+    let p ← v.predication.toOption
+    guard (p.object.id == obj.id)
+    let [who,qualified] ← obj.children | none
+    let [criterion,_] ← qualified.children | none
+    guard (who.node.row.grammar.dependency == some .nmod &&
+      criterion.node.row.grammar.dependency == some .amod &&
+      who.node.row.grammar.adjunction && criterion.node.row.grammar.adjunction)
+    let [people,_] ← who.children | none
+    let owners ← (pieces people).mapM fun m => do return (m.id,← idAt m)
+    let targets ← (← p.targets.toOption).mapM fun m => do return (m.member.id,← idAt m.member)
+    return ⟨← idAt p.subject,v.id,← p.modality,owners,← idAt criterion,targets⟩
+
+private def read50 (e : Edition) := do
+  let db ← registry50
+  branches (← (db.atEdition (article50.key `protectOverseas) e).toOption)
+
+#guard national50.map (·.kind) == [.duty] && History.supportedEditions.all fun e =>
+  (read50 e).any fun rows => rows.map (·.kind) == [.duty,.duty]
+#guard History.supportedEditions.all fun e => (read50 e).any fun rows =>
+  rows.all fun r => r.actor == ⟨"cn-prc"⟩ && r.targets.map (·.2) ==
+    [⟨"cn.constitution.art50.right"⟩,⟨"cn.constitution.art50.interest"⟩]
+#guard History.supportedEditions.all fun e => (read50 e).any fun rows =>
+  (rows.map (·.verb)).eraseDups.length == 2
+#guard History.supportedEditions.all fun e => (read50 e).any fun rows =>
+  (rows.flatMap fun r => r.targets.flatMap fun item =>
+    r.owners.map fun who => (r.verb,item.1,who.1)).eraseDups.length == 6
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article50] article50 (fun _ index =>
   (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun parts =>
     parts.contains ["保护","华侨的正当的权利和利益"] &&
@@ -116,61 +150,43 @@ private def national50 := CnLawNational.N.Constitution.S001.i_117.rules
 private def event50 : ObjectId := ⟨"event"⟩
 private def person50 : ObjectId := ⟨"claimant"⟩
 private def actual50 (ok : Bool) : FactStatus := if ok then .established else .undetermined
-private def state50 (actor : ObjectId) := actual50 (actor == GeneralPrinciple.stateNature.subject)
+private def state50 (actor : ObjectId) := actual50 (actor == (⟨"cn-prc"⟩ : ObjectId))
 private def statuses50 : List FactStatus := [.established,.negated,.undetermined]
-private def cases50 := [(overseas, legitimate), (returnee, lawful), (relative, lawful)]
-private def objects50 := [protectOverseas.right, interest]
-#guard (cases50.map Prod.fst).eraseDups.length == 3 && legitimate != lawful &&
-  protectOverseas.right != interest
+private def cases50 := [((⟨"cn.constitution.art50.overseas"⟩ : ObjectId),
+  (⟨"cn.constitution.art50.legitimate"⟩ : ObjectId)), ((⟨"cn.constitution.art50.returnee"⟩ : ObjectId),
+  (⟨"cn.constitution.art50.lawful"⟩ : ObjectId)), ((⟨"cn.constitution.art50.relative"⟩ : ObjectId),
+  (⟨"cn.constitution.art50.lawful"⟩ : ObjectId))]
+private def objects50 := [(⟨"cn.constitution.art50.right"⟩ : ObjectId), (⟨"cn.constitution.art50.interest"⟩ : ObjectId)]
+#guard (cases50.map Prod.fst).eraseDups.length == 3 &&
+  (⟨"cn.constitution.art50.legitimate"⟩ : ObjectId) != (⟨"cn.constitution.art50.lawful"⟩ : ObjectId) &&
+  (⟨"cn.constitution.art50.right"⟩ : ObjectId) != (⟨"cn.constitution.art50.interest"⟩ : ObjectId)
+private def expected50 := [((⟨"cn.constitution.art50.overseas"⟩ : ObjectId),
+  (⟨"cn.constitution.art50.right"⟩ : ObjectId)), ((⟨"cn.constitution.art50.overseas"⟩ : ObjectId),
+  (⟨"cn.constitution.art50.interest"⟩ : ObjectId)),
+  ((⟨"cn.constitution.art50.returnee"⟩ : ObjectId), (⟨"cn.constitution.art50.right"⟩ : ObjectId)),
+    ((⟨"cn.constitution.art50.relative"⟩ : ObjectId), (⟨"cn.constitution.art50.right"⟩ : ObjectId)),
+  ((⟨"cn.constitution.art50.returnee"⟩ : ObjectId), (⟨"cn.constitution.art50.interest"⟩ : ObjectId)),
+    ((⟨"cn.constitution.art50.relative"⟩ : ObjectId), (⟨"cn.constitution.art50.interest"⟩ : ObjectId))]
 
--- The actual source order is two overseas items, then each of the
--- two domestic items with its two independently qualified owners.
-private def expected50 := [(overseas, protectOverseas.right), (overseas, interest),
-  (returnee, protectOverseas.right), (relative, protectOverseas.right),
-  (returnee, interest), (relative, interest)]
-
-private def native50 (event person actor : ObjectId) scope
+private def protectionAt50 (event person : ObjectId) (scope : FactStatus)
     (byActor : ObjectId → FactStatus) (member : ObjectId → ObjectId → ObjectId → FactStatus)
-    (qualified : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-    (observed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :=
-  let facts : ScopedQualifiedMemberCase :=
-    { scope := scope
-      holder := ⟨actor, fun actual country => if actual == country then byActor actual else .undetermined,
-        fun _ _ _ => .undetermined⟩
-      memberRole := .obj
-      qualifierRole := .nmod
-      referent := fun _ => some person
-      identity := fun governor edge actual =>
-        if governor.subjectBinding?.bind (·.value) == some protectOverseas.country then
-          member event actual edge.modifier.value else .undetermined
-      qualification := fun edge q actual =>
-        qualified event actual edge.modifier.value q.modifier.value edge.governed.value
-      reference := fun _ => none
-      observe := fun modality content edge actual =>
-        if modality.value == .duty then
-          match content.subjectBinding?.bind (·.value) with
-          | some country => observed event country actual edge.modifier.value edge.governed.value
-          | none => .undetermined
-        else .undetermined }
-  protectOverseas.branches.query.evaluate facts
+    (qualified observed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
+    (actor : ObjectId := ⟨"cn-prc"⟩) :
+    Option (List (ObjectId × ObjectId × FactStatus × FactStatus)) := do
+  let rows ← read50 .amended2018
+  return rows.flatMap fun r => r.targets.flatMap fun (_,target) =>
+    r.owners.map fun (_,owner) =>
+      let active := if r.actor == actor then byActor actor else .undetermined
+      let applies := FactStatus.all [scope,active,member event person owner,
+        qualified event person owner r.criterion target]
+      (owner,target,applies,observed event r.actor person owner target)
 
-private def protectionAt50 (event person : ObjectId) scope byActor member qualified observed :=
-  (native50 event person protectOverseas.country scope byActor member qualified observed).toOption.map fun branches =>
-    branches.flatMap fun (_,reports) => reports.map fun report =>
-      (report.edge.modifier.value, report.edge.governed.value, report.applicability, report.observation)
-
-#guard
-  (native50 event50 person50 protectOverseas.country .established state50
-    (fun _ _ _ => .established) (fun _ _ _ _ _ => .established)
-    (fun _ _ _ _ _ => .undetermined)).toOption.any fun branches =>
-      branches.map (·.1) == [.established,.established] &&
-      branches.map (·.2.length) == [2,4] &&
-      branches.all (fun (_, reports) => reports.all fun report =>
-        report.modality.value == .duty && report.applicability == .established &&
-          report.observation == .undetermined) &&
-      ((branches.flatMap (fun (_, reports) => reports.map fun r =>
-        (r.predicate.source, r.edge.governed.source, r.edge.modifier.source))).eraseDups.length == 6)
-
+#guard (read50 .amended2018).any fun rows =>
+  rows.map (fun r => r.owners.length * r.targets.length) == [2,4] &&
+  (protectionAt50 event50 person50 .established state50 (fun _ _ _ => .established)
+    (fun _ _ _ _ _ => .established) (fun _ _ _ _ _ => .undetermined)).any fun reports =>
+      reports.length == 6 && reports.all fun (_,_,due,result) =>
+        due == .established && result == .undetermined
 -- 每次只给一个身份、一个限定下的一项权利或利益提供证据。
 private def test50 (holder criterion item : ObjectId) (membership qualification performance : FactStatus) :=
   protectionAt50 event50 person50 .established state50
@@ -190,15 +206,15 @@ private def test50 (holder criterion item : ObjectId) (membership qualification 
           if here then performed else .undetermined))
 
 #guard cases50.all fun (holder, criterion) => objects50.all fun item =>
-  let wrong := if criterion == lawful then legitimate else lawful
+  let wrong := if criterion == (⟨"cn.constitution.art50.lawful"⟩ : ObjectId) then (⟨"cn.constitution.art50.legitimate"⟩ : ObjectId) else (⟨"cn.constitution.art50.lawful"⟩ : ObjectId)
   (test50 holder wrong item .established .established .undetermined).any fun reports =>
     reports.all (fun (_, _, due, _) => due == .undetermined)
 
 -- 两种身份都成立时，归侨的合法性和实际保护证据均不能转给侨眷。
 #guard (protectionAt50 event50 person50 .established state50
-    (fun _ _ _ => .established) (fun _ _ k _ _ => actual50 (k == returnee))
-    (fun _ _ _ k _ => actual50 (k == returnee))).any fun reports =>
-      reports.all (fun (k, _, due, doneStatus) => due == actual50 (k == returnee) && doneStatus == actual50 (k == returnee))
+    (fun _ _ _ => .established) (fun _ _ k _ _ => actual50 (k == (⟨"cn.constitution.art50.returnee"⟩ : ObjectId)))
+    (fun _ _ _ k _ => actual50 (k == (⟨"cn.constitution.art50.returnee"⟩ : ObjectId)))).any fun reports =>
+      reports.all (fun (k, _, due, doneStatus) => due == actual50 (k == (⟨"cn.constitution.art50.returnee"⟩ : ObjectId)) && doneStatus == actual50 (k == (⟨"cn.constitution.art50.returnee"⟩ : ObjectId)))
 #guard (protectionAt50 event50 person50 .established (fun _ => .negated)
     (fun _ _ _ => .established) (fun _ _ _ _ _ => .established)
     (fun _ _ _ _ _ => .undetermined)).any fun reports =>
@@ -209,22 +225,19 @@ private def test50 (holder criterion item : ObjectId) (membership qualification 
   reports.all (fun (_, _, due, _) => due == .undetermined)
 
 -- Wrong actor, same lexical rights: do not borrow the state's identity.
-#guard (native50 event50 person50 person50 .established state50
-    (fun _ _ _ => .established) (fun _ _ _ _ _ => .established)
-    (fun _ _ _ _ _ => .undetermined)).toOption.any fun branches =>
-      branches.all (fun (due, reports) => due == .undetermined &&
-        reports.all (·.applicability == .undetermined))
--- A stale branch value cannot validate after moving the actual owner role.
-#guard
-  let original := protectOverseas.branches.query
-  let changed : ClauseTree LegalModel.ReviewTypeBinding := original.tree.fold fun label children =>
-    let update (cat : ClauseCategory LegalModel.ReviewTypeBinding) :=
-      if cat.dependency == some .nmod then { cat with dependency := some .amod } else cat
-    let next := match label with
-      | .terminal c token => .terminal (update c) token
-      | .phrase c kind => .phrase (update c) kind
-      | .trace n c => .trace n (update c)
-      | .bind n c => .bind n (update c)
-    RoseTree.node next children
-  changed.predicateFramesFor? original.name != some original.value
+
+#guard (protectionAt50 event50 person50 .established state50 (fun _ _ _ => .established)
+    (fun _ _ _ _ _ => .established) (fun _ _ _ _ _ => .undetermined) person50).any fun reports =>
+  reports.length == 6 && reports.all (fun (_,_,due,_) => due == .undetermined)
+
+#guard History.supportedEditions.all fun e => (do
+  let db ← registry50
+  let s ← (db.atEdition (article50.key `protectOverseas) e).toOption
+  for key in [`protectOverseas.abroadDuty,`protectOverseas.domesticDuty] do
+    let p ← (← loc s key).predication.toOption
+    let [owner,_] ← p.object.children | none
+    guard (changedLabel owner (fun g => {g with dependency := some .amod})
+      (fun altered => some (branches altered).isSome) == some true)
+  return true : Option Bool) == some true
+end CheckSelected50
 CNLAW-END-TESTS -/

@@ -106,10 +106,20 @@ import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
 import CnLaw.Semantics.Constitution.History
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«053-CivicDuties»
 import CnLawNational.N.Constitution.S001.Part001
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«012-PublicProperty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«024-CivicEducation»
+import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«042-LaborAndEmployment»
+import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«044-RetirementAndSupport»
 
+namespace CheckSelected53
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
+open Tests.InstitutionEvidence CivicDuties
+private def registry53 := (History.registryFor [GeneralPrinciple.article1,RuleOfLaw.article5,PublicProperty.article12,PrivateProperty.article13,CivicEducation.article24,LaborAndEmployment.article42,RetirementAndSupport.article44,CivicDuties.article53]).toOption
 namespace SelectedScope53
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
 open CivicDuties
@@ -140,8 +150,6 @@ open CnLaw.Semantics.Constitution.CivicDuties
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article53] article53).getD []
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
-open civicDuties
-open RuleOfLaw
 
 -- i_120 只列一条合并义务。各分支的对应关系另以树形、类型和实际查询验证。
 private def national53 := CnLawNational.N.Constitution.S001.i_120.rules
@@ -163,37 +171,57 @@ private def national53 := CnLawNational.N.Constitution.S001.i_120.rules
 )).isSome
 
 private def branches53 : List (ObjectId × Option ObjectId × ObjectId) :=
-  [(complianceDuty.compliance, none, constitutionalSupremacy.constitution),
-   (complianceDuty.compliance, none, complianceDuty.laws),
-   (keep, some ⟨GeneralPrinciple.stateNature.subject.key⟩, secret),
-   (care, some PublicProperty.inviolability.publicCharacter, PublicProperty.inviolability.propertyDomain),
-   (observeDiscipline, some LaborAndEmployment.laborRights.labor, CivicEducation.buildCivicCulture.discipline),
-   (observeOrder, some publicSphere, civicDuties.order),
-   (respect, some RetirementAndSupport.protectRetiredLife.society, CivicEducation.civicAdvocacy.civicVirtue)]
--- Every output branch comes from its own actual predicate and nominal
--- target, with its own qualification and exact common grammatical subject.
-private def keyOf53 (frame : SourcePredicateFrame) (target : SourceBinding (Option ObjectId)) :
-    Option (ObjectId × Option ObjectId × ObjectId) := do
-  let action ← frame.predicate
-  let object ← target.value
-  let [member] := (frame.arguments.flatMap (·.nominalStructure)).filter
-    (fun nominal => nominal.headBinding == some target) | none
-  let nominal ← member.lexicalFrame?
-  match nominal.qualifiers with
-  | [] => some (action, none, object)
-  | [facet] => some (action, some facet, object)
-  | _ => none
+  [((⟨"cn.constitution.art5.complyWithLaw"⟩ : ObjectId), none, (⟨"cn.constitution.art5.constitution"⟩ : ObjectId)),
+   ((⟨"cn.constitution.art5.complyWithLaw"⟩ : ObjectId), none, (⟨"cn.constitution.art5.complianceLaws"⟩ : ObjectId)),
+   ((⟨"cn.constitution.art53.keep"⟩ : ObjectId), some (⟨"cn-prc"⟩ : ObjectId),
+     (⟨"cn.constitution.art53.secret"⟩ : ObjectId)),
+   ((⟨"cn.constitution.art53.care"⟩ : ObjectId), some (⟨"cn.constitution.art12.publicCharacter"⟩ : ObjectId),
+     (⟨"cn.constitution.art12.propertyDomain"⟩ : ObjectId)),
+   ((⟨"cn.constitution.art53.observeDiscipline"⟩ : ObjectId), some (⟨"cn.constitution.art42.labor"⟩ : ObjectId),
+     (⟨"cn.constitution.art24.discipline"⟩ : ObjectId)),
+   ((⟨"cn.constitution.art53.observeOrder"⟩ : ObjectId), some (⟨"cn.constitution.art53.publicSphere"⟩ : ObjectId),
+     (⟨"cn.constitution.art53.order"⟩ : ObjectId)),
+   ((⟨"cn.constitution.art53.respect"⟩ : ObjectId), some (⟨"cn.constitution.art44.society"⟩ : ObjectId),
+     (⟨"cn.constitution.art24.civicVirtue"⟩ : ObjectId))]
 
-private def sourceBranches53 :=
-  civicDuties.clauses.flatMap fun frame =>
-    (frame.memberBindingsAt? .obj).getD [] |>.filterMap (keyOf53 frame)
+private abbrev DutyKey := ObjectId × Option ObjectId × ObjectId
 
-#guard sourceBranches53 == branches53
-#guard civicDuties.clauses.length == 6 && civicDuties.clauses.all (fun frame =>
-  frame.modality? == some .duty && frame.subjectBinding?.bind (·.value) == some citizen)
-#guard branches53.eraseDups.length == 7 && observeDiscipline != observeOrder && respect != CivicEducation.civicAdvocacy.promoteVirtue
-#guard laws != constitutionalSupremacy.nationalLaw && publicSphere != publicCharacter
+private def readDuties {db : Registry Edition} {k : ProvisionId} (s : Selected db k) :
+    Option (ObjectId × ObjectId × List DutyKey) := do
+  let root ← loc s `civicDuties
+  let subject ← root.role .nsubj
+  let country ← idAt (← subject.role .nmod)
+  let citizen ← idAt subject
+  let [_,actions] ← (← loc s `civicDuties.clauses).children | none
+  let mut rows := []
+  let mut seen := []
+  for part in (← actions.coordination).members do
+    let [verb,_] ← part.children | none
+    let p ← verb.predication.toOption
+    guard (p.subject.id == subject.id && p.modality == some .duty)
+    seen := p.predicate.id :: seen
+    for t in (← p.targets.toOption) do
+      let attrs := (← t.member.children).filter fun c =>
+        c.node.row.grammar.dependency == some .amod || c.node.row.grammar.dependency == some .nmod
+      let facets ← attrs.mapM idAt
+      guard (facets.length ≤ 1 && !(← t.member.children).any (·.node.row.grammar.dependency == some .obj))
+      rows := rows ++ [(← idAt p.predicate,facets.head?,← idAt t.member)]
+  guard (seen.eraseDups.length == 6 && seen.length == 6)
+  return (country,citizen,rows)
 
+private def dutiesAt53 (e : Edition) := do
+  let db ← registry53
+  readDuties (← (db.atEdition (article53.key `civicDuties) e).toOption)
+
+#guard History.supportedEditions.all fun e => (dutiesAt53 e).any fun (_,_,rows) => rows == branches53
+#guard History.supportedEditions.all fun e => (dutiesAt53 e).any fun (country,citizen,rows) =>
+  country == ⟨"cn-prc"⟩ && citizen == ⟨"cn.constitution.citizen"⟩ && rows.length == 7
+#guard (dutiesAt53 .amended2018).any fun (_,_,rows) =>
+  rows.eraseDups.length == 7 && (rows[4]?).map (·.1) != (rows[5]?).map (·.1) &&
+    (rows[6]?).map (·.1) != some ⟨"cn.constitution.art24.promoteCivicVirtue"⟩
+#guard (dutiesAt53 .amended2018).any fun (_,_,rows) =>
+  (rows[1]?).map (·.2.2) != some ⟨"cn.constitution.art5.nationalLaw"⟩ &&
+    (rows[5]?).map (·.2.1) != (rows[3]?).map (·.2.1)
 private def event53 : ObjectId := ⟨"event"⟩
 private def person53 : ObjectId := ⟨"person"⟩
 private def unrelated53 : ObjectId := ⟨"unrelated"⟩
@@ -202,39 +230,19 @@ private def evidence53 (e p : ObjectId) (key : ObjectId × Option ObjectId × Ob
     (s : FactStatus) (event actor act : ObjectId) (modifier : Option ObjectId) (target : ObjectId) :=
   if event == e && actor == p && (act, modifier, target) == key then s else .undetermined
 private def membership53 (s : FactStatus) (e p org group : ObjectId) :=
-  if e == event53 && p == person53 && org == GeneralPrinciple.stateNature.subject &&
-      group == PrivateProperty.protectListedOwnership.citizen then s else .undetermined
-
--- Case-side observations remain independent from applicability. The
--- native RuleCase establishes the shared citizen condition once; the
--- existing participation reader evaluates each actual predicate and target
--- with its own source geometry. No legal branch list is authored.
+  if e == event53 && p == person53 && org == (⟨"cn-prc"⟩ : ObjectId) &&
+      group == (⟨"cn.constitution.citizen"⟩ : ObjectId) then s else .undetermined
 private def nativeDuties53 (event person : ObjectId) (scope : FactStatus)
     (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
     (basis observed : ObjectId → ObjectId → ObjectId → Option ObjectId → ObjectId → FactStatus) :
     Except ConditionError (List (ObjectId × Option ObjectId × ObjectId × FactStatus × FactStatus)) := do
+
+  let some (country,citizen,rows) := dutiesAt53 .amended2018 | throw .invalidScope
   let general ← ScopeEvidence.assess article53 `civicDuties `civicDuties scope
-    (fun _ => identity event person country) [PrivateProperty.article13]
-  let facts : PredicateParticipationCase :=
-    { selector := .dependency .obj
-      applicable := fun frame target =>
-        match keyOf53 frame target with
-        | some (act, facet, object) => general.and (basis event person act facet object)
-        | none => .undetermined
-      performed := fun frame subject target =>
-        if subject.value == some citizen then
-          match keyOf53 frame target with
-          | some (act, facet, object) => observed event person act facet object
-          | none => .undetermined
-        else .undetermined }
-  let reports : List (SourcePredicateFrame × List PredicateParticipationReport) ←
-    civicDuties.clauses.query.evaluate facts
-  let nested ← reports.mapM fun (frame, rows) => rows.mapM fun row => do
-    let some (act, facet, object) := keyOf53 frame row.member | throw .invalidScope
-    let [who] := row.participants | throw .invalidScope
-    unless who.member.value == some citizen do throw .invalidScope
-    return (act, facet, object, row.applicability, who.status)
-  return nested.flatten
+    (fun _ id => if id == citizen then identity event person country id else .undetermined)
+    [PrivateProperty.article13]
+  return rows.map fun (act,facet,target) =>
+    (act,facet,target,general.and (basis event person act facet target),observed event person act facet target)
 
 #guard branches53.all fun key => statuses53.all fun member =>
   statuses53.all fun basis => statuses53.all fun observed =>
@@ -254,22 +262,23 @@ private def nativeDuties53 (event person : ObjectId) (scope : FactStatus)
 -- 有负面评价但没有相应个案适用依据。不得据此认定具体违法。
 #guard (nativeDuties53 event53 person53 .established (membership53 .established)
     (fun _ _ _ _ _ => .undetermined)
-    (evidence53 event53 person53 (respect, some society, morals) .negated)).toOption.bind List.getLast? ==
-  some (respect, some society, morals, .undetermined, .negated)
+    (evidence53 event53 person53 ((⟨"cn.constitution.art53.respect"⟩ : ObjectId),
+      some (⟨"cn.constitution.art44.society"⟩ : ObjectId),
+      (⟨"cn.constitution.art24.civicVirtue"⟩ : ObjectId)) .negated)).toOption.bind List.getLast? ==
+  some ((⟨"cn.constitution.art53.respect"⟩ : ObjectId), some (⟨"cn.constitution.art44.society"⟩ : ObjectId),
+    (⟨"cn.constitution.art24.civicVirtue"⟩ : ObjectId), .undetermined, .negated)
 #guard (nativeDuties53 event53 person53 .established (membership53 .established)
     (fun _ _ _ _ _ => .established)
-    (evidence53 event53 person53 (CivicEducation.civicAdvocacy.promoteVirtue, some society, morals)
+    (evidence53 event53 person53 ((⟨"cn.constitution.art24.promoteCivicVirtue"⟩ : ObjectId),
+      some (⟨"cn.constitution.art44.society"⟩ : ObjectId), (⟨"cn.constitution.art24.civicVirtue"⟩ : ObjectId))
       .established)).toOption.any (fun reports =>
         reports.length == branches53.length &&
         reports.all (fun (_, _, _, applies, actual) => applies == .established && actual == .undetermined))
-#guard
-  let q := civicDuties.clauses.query
-  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := q.tree.fold fun label children =>
-    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``civicDuties.publicCharacter then node.withDependency .obj else node
-  q.tree.components.map (·.text) == changed.components.map (·.text) &&
-    (match ({ q with originCertificate := none, tree := changed }).evaluate
-      (PredicateParticipationCase.mk (.dependency .obj) (fun _ _ => .established)
-        (fun _ _ _ => .established)) with
-    | .error _ => true | .ok _ => false)
+
+#guard History.supportedEditions.all fun e => (do
+  let db ← registry53
+  let s ← (db.atEdition (article53.key `civicDuties) e).toOption
+  changedLabel (← loc s `civicDuties.publicCharacter) (fun g => {g with dependency := some .obj})
+    (fun edited => some (readDuties edited).isSome) : Option Bool) == some true
+end CheckSelected53
 CNLAW-END-TESTS -/

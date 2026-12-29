@@ -95,27 +95,68 @@ end CnLaw.Semantics.Constitution.Motherland
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«054-Motherland»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«040-CommunicationsProtection»
 import CnLawNational.N.Constitution.S001.Part001
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«029-NationalDefense»
+import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«050-OverseasChinese»
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution
-open CnLaw.Semantics.Constitution.Motherland
+namespace CheckSelected54
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
+open Tests.InstitutionEvidence Motherland
+private def registry54 := (History.registryFor [GeneralPrinciple.article1,PrivateProperty.article13,NationalDefense.article29,CommunicationsProtection.article40,OverseasChinese.article50,Motherland.article54]).toOption
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article54] article54).getD []
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
-open safeguardHomeland
-
 -- 独立记录按分句拆出两个模态，不给出六个对象分支各自的证据。
 private def national54 := CnLawNational.N.Constitution.S001.i_121.rules
 #guard (sentences.map (·.source.quotation)).eraseDups ==
   [String.intercalate "，" (national54.map (·.quote))]
-#guard national54.map (·.kind) ==
-  [NKind.duty,NKind.prohibition] &&
-  (safeguardHomeland.syntax.normativeFrameFor? ``safeguardHomeland.positive).any (fun f => f.positions.map (·.modality.value) == [.duty]) &&
-  (safeguardHomeland.syntax.normativeFrameFor? ``safeguardHomeland.negative).any (fun f => f.positions.map (·.modality.value) == [.prohibition])
+
+private structure Content where
+  country : ObjectId
+  citizen : ObjectId
+  kind : NKind
+  action : ObjectId
+  owner : ObjectId
+  targets : List ObjectId
+
+private def content {db : Registry Edition} {k : ProvisionId}
+    (s : Selected db k) : Option (List Content) := do
+  let root ← loc s `safeguardHomeland
+  let holder ← root.role .nsubj
+  let country ← idAt (← holder.role .nmod)
+  let citizen ← idAt holder
+  let [_,predicate,_] ← root.children | none
+  let [positive,_,negative] ← predicate.children | none
+  let [assertion,duty] ← positive.children | none
+  let [ban,_,conduct] ← negative.children | none
+  guard ((← assertion.binding).meaning == some (.ascription .ascribes) &&
+    (← (← conduct.nominalHead.toOption).binding).meaning == some (.predicativeContent .conduct) &&
+    ban.node.row.grammar.dependency == some .aux)
+  let owed ← (← duty.nominalHead.toOption).modality
+  let prohibited ← ban.modality
+  [(duty,owed),(conduct,prohibited)].mapM fun (obj,kind) => do
+    guard (obj.node.row.grammar.dependency == some .obj)
+    let acl ← obj.role .acl
+    let [frame,_] ← acl.children | none
+    let [verb,arg] ← frame.children | none
+    guard (acl.node.row.grammar.adjunction && arg.node.row.grammar.dependency == some .obj)
+    let group ← arg.projectedGroup
+    let [shared] := group.modifiers | none
+    guard (shared.node.row.grammar.dependency == some .nmod && shared.node.row.grammar.adjunction)
+    let [owner,_] ← shared.children | none
+    return ⟨country,citizen,kind,← idAt verb,← idAt owner,← group.members.mapM idAt⟩
+
+private def read54 (e : Edition) := do
+  let db ← registry54
+  content (← (db.atEdition (article54.key `safeguardHomeland) e).toOption)
+
+#guard national54.map (·.kind) == [NKind.duty,NKind.prohibition] &&
+  History.supportedEditions.all fun e => (read54 e).any fun rows => rows.map (·.kind) == national54.map (·.kind)
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article54] article54 (fun _ index =>
   (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun parts =>
     parts.contains ["中华人民共和国公民","有维护祖国的安全、荣誉和利益的义务，不得有危害祖国的安全、荣誉和利益的行为","。"] &&
@@ -132,46 +173,39 @@ private def person54 : ObjectId := ⟨"person"⟩
 private def other54 : ObjectId := ⟨"other"⟩
 private def statuses54 : List FactStatus := [.established,.negated,.undetermined]
 private def objects54 : List ObjectId :=
-  [⟨"cn.constitution.art54.security"⟩,⟨"cn.constitution.art54.honor"⟩,OverseasChinese.protectOverseas.interest]
+  [⟨"cn.constitution.art54.security"⟩,⟨"cn.constitution.art54.honor"⟩,(⟨"cn.constitution.art50.interest"⟩ : ObjectId)]
 private def actions54 : List (NKind × ObjectId) :=
   [(.duty, ⟨"cn.constitution.art54.maintain"⟩), (.prohibition, ⟨"cn.constitution.art54.endanger"⟩)]
-#guard maintainedFrame.membersAt? .obj == some objects54 && endangeredFrame.membersAt? .obj == some objects54
-#guard homeland == NationalDefense.constitutionalMissions.homeland && endangered == homeland
+
+#guard History.supportedEditions.all fun e => (read54 e).any fun rows =>
+  rows.map (fun r => (r.kind,r.action)) == actions54 && rows.all (·.targets == objects54)
+#guard History.supportedEditions.all fun e => (read54 e).any fun rows =>
+  rows.length == 2 && rows.all (fun r => r.owner == ⟨"cn.constitution.art29.protectHomeland"⟩)
 private def member54 (s : FactStatus) (e p : ObjectId) (org : ObjectId) (group : ObjectId) :=
-  if e == event54 && p == person54 && org == GeneralPrinciple.stateNature.subject &&
-    group == PrivateProperty.protectListedOwnership.citizen then s else .undetermined
+  if e == event54 && p == person54 && org == (⟨"cn-prc"⟩ : ObjectId) &&
+    group == (⟨"cn.constitution.citizen"⟩ : ObjectId) then s else .undetermined
 private def evidence54 (e p step owner item : ObjectId) (s : FactStatus)
     (event actor action recipient target : ObjectId) :=
   if (event,actor,action,recipient,target) == (e,p,step,owner,item) then s else .undetermined
-
-private def nativeFacts54 (event person : ObjectId) (scope : FactStatus)
-    (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-    (observed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :
-    NormativeMemberCase QualifiedNominalEvidence :=
-  ⟨scope, ⟨person, fun _ _ => .undetermined, fun actor holder country => identity event actor country holder⟩,
-   .dependency .obj, fun _ frame member =>
-     Observation.predicateMemberQualifications frame member (fun action target owner => observed event person action owner target)⟩
 
 private def assessNative54 (event person : ObjectId) (scope : FactStatus)
     (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
     (observed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :
     List (NKind × ObjectId × FactStatus × FactStatus) :=
-  let facts := nativeFacts54 event person scope identity observed
-  [safeguardHomeland.positive.query.evaluate facts,safeguardHomeland.negative.query.evaluate facts].flatMap fun result =>
-    match result with
-    | .error _ => []
-    | .ok (applies, positions) => positions.flatMap fun (kind, contents) =>
-      contents.flatten.filterMap fun report => report.member.value.map fun target => (kind,target,applies,report.status)
 
+  (read54 .amended2018).getD [] |>.flatMap fun r =>
+    let due := scope.and (identity event person r.country r.citizen)
+    r.targets.map fun target =>
+      (r.kind,target,due,observed event person r.action r.owner target)
 -- 一次只提供一项证据；缺证、否定以及义务与禁令两侧不能彼此替代。
 #guard actions54.all fun (_, step) => objects54.all fun item =>
   statuses54.all fun member => statuses54.all fun status =>
     assessNative54 event54 person54 .established (member54 member)
-      (evidence54 event54 person54 step homeland item status) ==
+      (evidence54 event54 person54 step (⟨"cn.constitution.art29.protectHomeland"⟩ : ObjectId) item status) ==
       actions54.flatMap fun (kind, action) => objects54.map fun target =>
         (kind, target, member, if step == action && item == target then status else .undetermined)
 #guard actions54.all fun (_, step) => objects54.all fun item =>
-  [(other54,person54,homeland),(event54,other54,homeland),(event54,person54,other54)].all fun (e,p,owner) =>
+  [(other54,person54,(⟨"cn.constitution.art29.protectHomeland"⟩ : ObjectId)),(event54,other54,(⟨"cn.constitution.art29.protectHomeland"⟩ : ObjectId)),(event54,person54,other54)].all fun (e,p,owner) =>
     (assessNative54 event54 person54 .established (member54 .established)
       (evidence54 e p step owner item .established)).all
         (fun (_, _, applies, actual) => applies == .established && actual == .undetermined)
@@ -181,20 +215,18 @@ private def assessNative54 (event person : ObjectId) (scope : FactStatus)
 -- 第四十条的国家安全是通信检查的事由，不能仅凭该事由替代本条任一项行为证据。
 #guard actions54.all fun (_, step) =>
   (assessNative54 event54 person54 .established (member54 .established)
-    (evidence54 event54 person54 step homeland
-      CommunicationsProtection.noCommunicationInterference.nationalSecurity .established)).all
+    (evidence54 event54 person54 step (⟨"cn.constitution.art29.protectHomeland"⟩ : ObjectId)
+      (⟨"cn.constitution.art28.nationalSecurity"⟩ : ObjectId) .established)).all
       (fun (_, _, _, actual) => actual == .undetermined)
--- Each predicate points to the same source subject. Changing its
--- grammatical role must invalidate both queries even with identical text.
-#guard
-  let tree := safeguardHomeland.syntax
-  let altered := RoseTree.node tree.value (tree.children.modify 0 fun child =>
-    ClauseTree.withDependency child .obj)
-  statuses54.all fun status =>
-    let facts := nativeFacts54 event54 person54 .established (member54 status) (fun _ _ _ _ _ => .undetermined)
-    [safeguardHomeland.positive.query,safeguardHomeland.negative.query].all fun query =>
-      ({query with originCertificate := none, tree := altered}.evaluate facts).toOption.isNone &&
-      (query.evaluate facts).toOption.any fun (applies, reports) =>
-        applies == status && reports.length == 1 && reports.all (fun (_, contents) => contents.flatten.length == 3)
 
+#guard History.supportedEditions.all fun e => (do
+  let db ← registry54
+  let s ← (db.atEdition (article54.key `safeguardHomeland) e).toOption
+  let holder ← (← loc s `safeguardHomeland).role .nsubj
+  let rows ← content s
+  guard (statuses54.all fun status => rows.length == 2 && rows.all fun r =>
+    r.targets.length == 3 && member54 status event54 person54 r.country r.citizen == status)
+  changedLabel holder (fun g => {g with dependency := some .obj})
+    (fun edited => some (content edited).isSome) : Option Bool) == some true
+end CheckSelected54
 CNLAW-END-TESTS -/
