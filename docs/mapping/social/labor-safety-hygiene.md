@@ -94,3 +94,16 @@
    - `bridge_refuse_eq_all_inputs_iff` 给出两侧在主体输入对齐下**全域相等充要条件**（`w` 确认成立，或 `w` 待核且两类事由至少一项非否定；全部 27 种三值组合中 17 种相等），并同步以 `bridge_art56_assess_refuse_eq_may_refuse_iff` 写在组合输出分量上。
    - 主体前提确认成立时，两模型在全部事由组合下输出相等（`bridge_refuse_equal_when_manager_established`），且成立与否定各有双充要（`bridge_aligned_established_iff`、`bridge_aligned_negated_iff`）。
    - 主体前提为否定时（`bridge_diverge_when_subject_negated`），劳动法侧因强克莱尼合取给否定而安全生产法侧模型保守给待核（全部 9 种事由组合均如此）；主体待核但两事由均否定时的分歧另有具体见证 `bridge_pending_subject_negated_grounds_diverge`。下游组合使用两套模型时须按上述条件核对映射前提，不可不加条件地把一套模型的输出替代另一套。
+
+## 七、跨法衔接：与《安全生产法》第 45 条现场防护用品模型的对照定理
+
+本专题在 `CnLaw.Semantics.Social.Labor.SafetyAndHygiene` 模块末尾新增 `CrossLawGearBridge` 段纯定理（另增一行对该模块所在命名空间的导入），对照《劳动法》（`cn_06_010`，版别键 `2018-12-29`）第 54 条既有模型与《安全生产法》（`cn_06_016`，版别键 `2021-09-01`）第 45 条第 1 款现场防护用品模型 `personalProtection`（位于既有模块 `SiteProtection`）。本段不修改两侧任何既有定义、法律模型或类型化投影，不新增投影、覆盖分片或生成文件。
+
+1. **对照输入映射（非同一概念断言）**：安法侧定理直接写既有模型调用 `personalProtection.expected u p s e`，其中 `u` 是该模型自带的适用前提 `scope`、`p` 是提供达标用品 `supplied`、`s` 是监督佩戴 `supervised`、`e` 是教育佩戴 `educated`。劳动法侧定理在既有 `art54GeneralProtectionCompliance` 的输入位置代入 `bridgeArt54GearFacts c p`，把 `c` 放入安全卫生条件槽 `conditionsProvided`、`p` 放入用品槽 `protectiveGearProvided`（该函数不读取另外两个体检字段，构造中固定为待核）。
+   - 这是为比较两套模型三值行为而设定的槽位对齐假设：**不宣称两法标准外延相同**。安法第 45 条写「符合国家标准或者行业标准的劳动防护用品」，劳动法第 54 条写「必要的劳动防护用品」与「符合国家规定的劳动安全卫生条件」；共同输入 `p` 只是对齐后的模型槽位，具体用品是否达标、是否必要仍分别由外部按各自法源认定。
+   - 门控结构差异同样显式保留：安法模型在 `u` 非 `.established` 时自带 `.undetermined` 门控；劳动法第 54 条一般防护函数本身不含适用主体门控参数（适用主体与条件由外部核定后传入）。桥接定理如实刻画这一差异而不强行抹平。
+2. **对照结论**：
+   - 函数体归约与单侧充要：`bridge_ws_art45_reduce` 与 `bridge_art54_general_reduce` 把两侧对照入口化简为显式条件/合取表达式；`bridge_ws_art45_established_iff` 与 `bridge_ws_art45_negated_iff` 给出安法第 45 条模型成立、否定的全称充要（否定端恰为适用前提确认且用品、监督、教育三项至少一项明确否定）；`bridge_art54_general_established_and_negated_iff` 给出劳动法一般防护成立与否定的双充要。
+   - 组合关系与蕴含边界：`bridge_both_general_established_iff` 证明两侧同时输出成立当且仅当五个被读取对齐槽位全部成立；`bridge_ws_established_imp_art54_general_when_conditions` 证明在劳动法侧条件槽 `c` 确认成立前提下，安法全程合规单向蕴含劳动法一般防护合规（非全域等价）。
+   - 可分离维度与口径分歧：`bridge_art45_supervision_gap_under_art54_compliance` 表明当 `u、p` 及劳动法条件槽均成立时，劳动法一般防护恒成立，而安法第 45 条输出否定恰取决于监督或教育至少一项明确否定（全部 9 种 `(s, e)` 组合）；`bridge_scope_unconfirmed_diverges_when_art54_compliant` 表明适用前提未确认时安法侧返回待核而劳动法一般防护仍可判成立，二者输出不等。
+   - 体检维度独立性：劳动法第 54 条「定期进行健康检查」仅针对从事有职业危害作业的劳动者，安法第 45 条 `personalProtection` 不建模体检。`bridge_art54_healthcheck_established_and_negated_iff` 在隔离体检两槽的对照输入上给出体检分量成立与否定的双充要，并与安法第 45 条四项全成立并置，说明用品与监督教育合规不能替代体检义务（安法侧同样另有其他条文规范职业健康，本桥不据此作跨条整体合规结论）。下游若同时调用两套模型，应按上述槽位映射与门控差异核对前提，不可把任一单侧输出无条件当作另一条的结论。

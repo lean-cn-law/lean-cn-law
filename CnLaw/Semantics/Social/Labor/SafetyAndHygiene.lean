@@ -2,6 +2,7 @@ import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Semantics.Social.WorkerSafeguards.WorkplaceRights
+import CnLaw.Semantics.Social.WorkplaceSafety.SiteProtection
 
 /-!
 # 劳动安全卫生：制度、设施、防护、特种作业、操作规程与统计报告处理（劳动法第 52–57 条）
@@ -1224,5 +1225,115 @@ theorem bridge_art56_assess_refuse_eq_may_refuse_iff (w illegal forced : FactSta
   bridge_refuse_eq_all_inputs_iff w illegal forced
 
 end CrossLawBridge
+
+section CrossLawGearBridge
+
+open CnLaw.Semantics.WorkplaceSafety.SiteProtection (personalProtection)
+
+/-! ## 跨法衔接：《劳动法》第 54 条一般防护与《安全生产法》第 45 条现场防护用品模型对照
+
+《劳动法》（`cn_06_010`，版别键 `2018-12-29`）第 54 条区分面向全体劳动者的一般防护义务
+（安全卫生条件与必要防护用品）与面向职业危害岗位劳动者的定期体检义务；《安全生产法》
+（`cn_06_016`，版别键 `2021-09-01`）第 45 条第 1 款就劳动防护用品同时规定提供达标用品与
+监督、教育从业人员按使用规则佩戴使用。本节仅新增辅助输入构造与纯定理，在明示的对齐槽位上映射
+两侧既有模型作三值对照：不修改两侧既有定义、法律模型或类型化投影，不新增覆盖分片登记，
+也不把模型对照结论外推为两法标准外延、监督教育完成度或体检周期的同一性断言。
+-/
+
+/-- 第 54 条一般防护对照输入：`c` 进 `conditionsProvided`、`p` 进 `protectiveGearProvided`；
+该分量不读取后两个体检字段，固定为 `.undetermined` 以明示其不参与本组一般防护比较。 -/
+@[legal_auxiliary "构造跨法一般防护比较的劳动法第54条输入，不参与该分量的体检两槽固定为待核"]
+def bridgeArt54GearFacts (c p : FactStatus) : Art54Facts :=
+  { conditionsProvided := c
+    protectiveGearProvided := p
+    occupationalHazardExposure := .undetermined
+    periodicHealthCheckDone := .undetermined }
+
+/-- 第 54 条体检维度对照输入：条件与用品槽固定为 `.established` 以隔离第 54 条定期体检义务的纯函数行为。 -/
+@[legal_auxiliary "构造跨法体检维度比较的劳动法第54条输入，条件与用品槽固定成立以隔离体检分量"]
+def bridgeArt54HealthFacts (haz hc : FactStatus) : Art54Facts :=
+  { conditionsProvided := .established
+    protectiveGearProvided := .established
+    occupationalHazardExposure := haz
+    periodicHealthCheckDone := hc }
+
+/-- 安法第 45 条模型函数体展开：适用前提 `u` 确认为 `.established` 时取用品、监督、教育三项强克莱尼合取，
+否则返回 `.undetermined`（对全部 `3^4 = 81` 组输入成立）。 -/
+theorem bridge_ws_art45_reduce (u p s e : FactStatus) :
+    personalProtection.expected u p s e =
+      (if u = .established then (p.and s).and e else .undetermined) := by
+  cases u <;> cases p <;> cases s <;> cases e <;> decide
+
+/-- 劳动法第 54 条一般防护对照输入代入后化简为条件槽与用品槽的强克莱尼合取（不读取固定的体检字段）。 -/
+theorem bridge_art54_general_reduce (c p : FactStatus) :
+    art54GeneralProtectionCompliance (bridgeArt54GearFacts c p) = c.and p := by
+  cases c <;> cases p <;> decide
+
+/-- 安法第 45 条模型输出成立的全称充要：须同时满足适用前提确认、达标用品提供、监督佩戴、教育佩戴四项成立。 -/
+theorem bridge_ws_art45_established_iff (u p s e : FactStatus) :
+    personalProtection.expected u p s e = .established ↔
+      (u = .established ∧ p = .established ∧ s = .established ∧ e = .established) := by
+  cases u <;> cases p <;> cases s <;> cases e <;> decide
+
+/-- 安法第 45 条模型输出否定的全称充要：适用前提确认成立，且用品提供、监督、教育三项至少一项明确否定。 -/
+theorem bridge_ws_art45_negated_iff (u p s e : FactStatus) :
+    personalProtection.expected u p s e = .negated ↔
+      (u = .established ∧ (p = .negated ∨ s = .negated ∨ e = .negated)) := by
+  cases u <;> cases p <;> cases s <;> cases e <;> decide
+
+/-- 劳动法第 54 条一般防护分量成立与否定的双充要：成立须条件与用品均成立，否定则条件或用品任一明确否定
+（强克莱尼合取使明确否定不被另一槽待核覆盖）。 -/
+theorem bridge_art54_general_established_and_negated_iff (c p : FactStatus) :
+    (art54GeneralProtectionCompliance (bridgeArt54GearFacts c p) = .established ↔
+      (c = .established ∧ p = .established)) ∧
+      (art54GeneralProtectionCompliance (bridgeArt54GearFacts c p) = .negated ↔
+        (c = .negated ∨ p = .negated)) := by
+  cases c <;> cases p <;> decide
+
+/-- 两套模型在桥接槽位下**同时**输出成立的全称充要：五个被读取对齐槽位（安法侧 `u、p、s、e` 与劳动法侧 `c`）
+全部确认成立，而非单侧成立即可互推。 -/
+theorem bridge_both_general_established_iff (u p s e c : FactStatus) :
+    (personalProtection.expected u p s e = .established ∧
+      art54GeneralProtectionCompliance (bridgeArt54GearFacts c p) = .established) ↔
+      (u = .established ∧ c = .established ∧ p = .established ∧ s = .established ∧ e = .established) := by
+  cases u <;> cases p <;> cases s <;> cases e <;> cases c <;> decide
+
+/-- 在劳动法侧安全卫生条件槽 `c` 已确认成立的前提下，安法第 45 条全程合规蕴含劳动法第 54 条一般防护合规；
+该方向是有前提的单向蕴含而非全域等价。 -/
+theorem bridge_ws_established_imp_art54_general_when_conditions (u p s e c : FactStatus) :
+    (c = .established ∧ personalProtection.expected u p s e = .established) →
+      art54GeneralProtectionCompliance (bridgeArt54GearFacts c p) = .established := by
+  cases u <;> cases p <;> cases s <;> cases e <;> cases c <;> decide
+
+/-- 用品与监督教育维度差异（固定适用前提 `u`、共同用品槽 `p`、劳动法条件槽 `c` 均成立）：此时劳动法第 54 条
+一般防护恒判成立，而安法第 45 条输出否定当且仅当监督佩戴或教育佩戴至少一项明确否定；对全部 9 种 `(s, e)` 组合成立。 -/
+theorem bridge_art45_supervision_gap_under_art54_compliance (s e : FactStatus) :
+    art54GeneralProtectionCompliance (bridgeArt54GearFacts .established .established) = .established ∧
+      (personalProtection.expected .established .established s e = .negated ↔
+        (s = .negated ∨ e = .negated)) := by
+  cases s <;> cases e <;> decide
+
+/-- 适用门控未确认的口径差异：当 `u` 不等于 `.established`（否定或待核）且条件与用品槽均对齐为成立时，安法第 45 条模型
+因自带 `scope` 门控返回 `.undetermined`，而劳动法第 54 条一般防护函数无此门控参数仍返回 `.established`，两侧输出不等。 -/
+theorem bridge_scope_unconfirmed_diverges_when_art54_compliant (u s e : FactStatus) :
+    u ≠ .established →
+      (personalProtection.expected u .established s e = .undetermined ∧
+        art54GeneralProtectionCompliance (bridgeArt54GearFacts .established .established) = .established ∧
+        personalProtection.expected u .established s e ≠
+          art54GeneralProtectionCompliance (bridgeArt54GearFacts .established .established)) := by
+  cases u <;> cases s <;> cases e <;> decide
+
+/-- 第 54 条定期体检分量与安法第 45 条用品/监督/教育维度彼此独立：定期体检成立当且仅当非职业危害岗位或已按期体检，
+否定当且仅当属于职业危害岗位且未按期体检（对全部 9 种 `(haz, hc)` 组合成立）；即使安法第 45 条四项全成立，
+劳动法体检维度仍独立给出成立或否定。 -/
+theorem bridge_art54_healthcheck_established_and_negated_iff (haz hc : FactStatus) :
+    (art54HealthCheckCompliance (bridgeArt54HealthFacts haz hc) = .established ↔
+      (haz = .negated ∨ hc = .established)) ∧
+      (art54HealthCheckCompliance (bridgeArt54HealthFacts haz hc) = .negated ↔
+        (haz = .established ∧ hc = .negated)) ∧
+      personalProtection.expected .established .established .established .established = .established := by
+  cases haz <;> cases hc <;> decide
+
+end CrossLawGearBridge
 
 end CnLaw.Semantics.SafetyAndHygiene
