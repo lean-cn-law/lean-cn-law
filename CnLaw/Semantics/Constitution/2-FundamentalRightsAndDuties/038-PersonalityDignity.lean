@@ -81,6 +81,10 @@ end CnLaw.Semantics.Constitution.PersonalityDignity
 
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Tree.Locations
+import CnLaw.Kernel.Syntax.Tree.Impersonal
+import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«038-PersonalityDignity»
@@ -98,7 +102,8 @@ open CnLaw.Semantics.Constitution.PersonalityDignity
       let actual := dignityInviolable.protection.activeStatus (scope, input)
       actual == scope.and (person.and nationality)
 
-private def sentences := article38.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites
+  [article38] article38).getD []
 
 example : CnLaw.Semantics.Constitution.PersonalityDignity.dignityInviolable.country =
     CnLaw.Semantics.Constitution.CitizenshipAndRights.defineCitizenship.citizenshipState := rfl
@@ -129,21 +134,56 @@ private def right := dignityInviolable.model.expected.protection
 #guard right.activeStatus (.established, missingNationality) == .undetermined
 #guard right.activeStatus (.established, noNationality) == .negated
 
-private def ban := prohibitedDignityActs.model.expected.prohibition
+open CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution
+
+private def banDb38 := History.registryFor [article38]
+private def insult38 : ObjectId := ⟨"cn.constitution.art38.insult"⟩
+private def defamation38 : ObjectId := ⟨"cn.constitution.art38.defamation"⟩
+private def accusation38 : ObjectId := ⟨"cn.constitution.art38.falseAccusation"⟩
 private def evidenceOnly (act : ObjectId) (status : FactStatus) : ObjectId → FactStatus :=
   fun id => if act == id then status else .negated
 
-#guard ban.effect.1 == .prohibition
-#guard ban.effect.2.length == 3
-#guard ban.effect.2.eraseDups.length == 3
-#guard ban.effect.2.all (fun act =>
-  ban.activeStatus (.established, .established, evidenceOnly act .established) == .established &&
-  ban.activeStatus (.established, .established, evidenceOnly act .negated) == .negated &&
-  ban.activeStatus (.established, .established, evidenceOnly act .undetermined) == .undetermined &&
-  ban.activeStatus (.established, .undetermined, evidenceOnly act .established) == .undetermined &&
-  ban.activeStatus (.established, .negated, evidenceOnly act .established) == .negated)
-#guard ban.activeStatus (.established, .established,
-  evidenceOnly ⟨"not-an-enumerated-act"⟩ .established) == .negated
+private def banView38 (e : Edition) : Option (List (NKind × ObjectId)) := do
+  let db ← banDb38.toOption
+  let s ← (db.atEdition (article38.key `prohibitedDignityActs) e).toOption
+  let root := (← (query s `prohibitedDignityActs).toOption).cursor
+  let acts ← root.prohibitedActs.toOption
+  acts.mapM fun p => do
+    return (← p.modal.modality, ← p.action.identity)
+
+private def banKinds38 := (banView38 .amended2018).getD [] |>.map Prod.fst
+private def banIds38 := (banView38 .amended2018).getD [] |>.map Prod.snd
+
+private def evaluateActs38 (day : Nat) (event person : ObjectId)
+    (eligible : FactStatus) (observe : ObjectId → FactStatus) : Option (List (ObjectId × FactStatus)) := do
+  let db ← banDb38.toOption
+  let s ← (db.atEdition (article38.key `prohibitedDignityActs) .amended2018).toOption
+  let root := (← (query s `prohibitedDignityActs).toOption).cursor
+  let acts ← root.prohibitedActs.toOption
+  acts.mapM fun p => do
+    let id ← p.action.identity
+    let [key] ← (p.demands day event person).toOption | none
+    let value ← (p.evaluate day event person none eligible [(key,observe id)]).toOption
+    return (id,value)
+
+-- Existential test quantification over independently evaluated acts, not an
+-- additional input or a model stored in the author tree.
+private def activeBan38 (scope citizen : FactStatus) (observe : ObjectId → FactStatus) : FactStatus :=
+  ((evaluateActs38 4 ⟨"event"⟩ ⟨"subject"⟩ (scope.and citizen) observe).map
+    (fun results => FactStatus.any (results.map Prod.snd))).getD .undetermined
+
+#guard banKinds38 == [.prohibition,.prohibition,.prohibition]
+#guard banIds38.length == 3
+#guard banIds38.eraseDups.length == 3
+#guard banIds38.all (fun act =>
+  activeBan38 .established .established (evidenceOnly act .established) == .established &&
+  activeBan38 .established .established (evidenceOnly act .negated) == .negated &&
+  activeBan38 .established .established (evidenceOnly act .undetermined) == .undetermined &&
+  activeBan38 .established .undetermined (evidenceOnly act .established) == .undetermined &&
+  activeBan38 .established .negated (evidenceOnly act .established) == .negated)
+#guard activeBan38 .established .established
+  (evidenceOnly ⟨"not-an-enumerated-act"⟩ .established) == .negated
 #guard dignityInviolable.termEntries.get.any (fun row => row.declaresTerm && row.spelling == "人格尊严")
 
 
@@ -153,61 +193,69 @@ private def event : ObjectId := ⟨"event"⟩
 private def secondEvent : ObjectId := ⟨"second-event"⟩
 
 private def ask (atDay : Nat) (act victim : ObjectId) : FactStatus :=
-  prohibitedDignityActs.prohibitAt Nat atDay act victim .established
-    (fun _ _ => .established)
-    (fun day person _ _ _ =>
-      if day == 4 && person == subject then .established else .undetermined)
-    (fun day focus person kind =>
-      if day == 4 && focus == event && person == subject && kind == prohibitedDignityActs.insult
-      then .established else .negated)
+  ((evaluateActs38 atDay act victim
+    (if atDay == 4 && victim == subject then .established else .undetermined)
+    (fun kind => if atDay == 4 && act == event && victim == subject && kind == insult38
+      then .established else .negated)).map (fun rows => FactStatus.any (rows.map Prod.snd))).getD .undetermined
 
 #guard ask 4 event subject == .established
 #guard ask 4 secondEvent subject == .negated
 #guard ask 5 event subject == .negated
 #guard ask 4 event other == .negated
-#guard prohibitedDignityActs.prohibitAt Nat 4 event other .established
-    (fun _ _ => .established) (fun _ person _ _ _ =>
-      if person == subject then .established else .undetermined)
-    (fun _ _ _ kind => evidenceOnly prohibitedDignityActs.insult .established kind) == .undetermined
+#guard ((evaluateActs38 4 event other .undetermined
+    (evidenceOnly insult38 .established)).map (fun rows => FactStatus.any (rows.map Prod.snd))) ==
+  some .undetermined
 
 -- Check both current-edition rules against the independently generated national corpus.
 private def national := CnLawNational.N.Constitution.S001.i_92.rules
 #guard national.map (·.quote) ==
   ((sentences.filter (·.source.provision.edition == "2018-03-11")).map (·.source.quotation))
-#guard national.map (·.kind) == (right.effect.positions.map (·.modality.value) ++ [ban.effect.1])
+#guard national.map (·.kind) == (right.effect.positions.map (·.modality.value) ++ banKinds38.eraseDups)
 #guard national.all (fun r => r.cond.isEmpty && r.exc.isEmpty)
 
-private def spanText (row : SentenceProjection) (span : Nat × Nat) : String :=
-  ((row.source.quotation.drop span.1).take (span.2 - span.1)).toString
+private def sharedProhibition38 (e : Edition) : Bool := (show Option Bool from do
+  let db ← banDb38.toOption
+  let s ← (db.atEdition (article38.key `prohibitedDignityActs) e).toOption
+  let root := (← (query s `prohibitedDignityActs).toOption).cursor
+  let acts ← root.prohibitedActs.toOption
+  let [_ , body, _] ← root.children | none
+  let [means,target,perform,nominal] ← body.children | none
+  guard (means.spelling == "用任何方法" && target.spelling == "对公民" &&
+    perform.spelling == "进行" && nominal.spelling == "侮辱、诽谤和诬告陷害")
+  return acts.map (·.action.spelling) == ["侮辱","诽谤","诬告陷害"] &&
+    acts.all fun act => act.patient.spelling == "公民" &&
+      act.instrument.map Cursor.spelling == some "任何方法" &&
+      act.object.isNone && act.qualifier.isNone
+  ).getD false
 
-#guard (sentences.filter (·.source.quotation.startsWith "禁止")).all fun row =>
-  row.tree.constituentSpans.any fun means =>
-    spanText row means.span == "用任何方法" && means.parent.isSome &&
-    row.tree.constituentSpans.any (fun target =>
-      spanText row target.span == "对公民" && target.parent == means.parent) &&
-    row.tree.constituentSpans.any (fun acts =>
-      spanText row acts.span == "侮辱、诽谤和诬告陷害" && acts.parent == means.parent)
+#guard History.supportedEditions.all sharedProhibition38
 
-#print axioms prohibitedDignityActs.prohibitAt
-#print axioms article38.reviewProjection
+#print axioms CnLaw.Syntax.Static.ProhibitedAct.evaluate
+#print axioms CnLaw.Syntax.Static.validate_exact
 #guard prohibitedDignityActs.termEntries.get.any (fun row => !row.declaresTerm && row.spelling == "公民")
 
 open CnLaw.Semantics.Constitution
-#guard sentences.all fun row =>
-  let groups := row.tree.subtrees.map fun node => node.children.map (String.join ∘ Tree.tokens)
-  row.source.provision.paragraph == "1" &&
-    if row.source.quotation.startsWith "禁止" then
-      groups.contains ["用任何方法", "对公民", "进行", "侮辱、诽谤和诬告陷害"] &&
-      row.tree.subtrees.any fun node =>
-        node.children.map (String.join ∘ Tree.tokens) == ["侮辱", "、", "诽谤", "和", "诬告陷害"] &&
-        (node.children.filter (·.value.cat.dependency == some .conj)).map (String.join ∘ Tree.tokens) ==
-          ["诽谤", "诬告陷害"]
-    else
-      groups.contains ["中华人民共和国公民的", "人格尊严"] && groups.contains ["人格", "尊严"]
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article38] article38
+  (fun site index =>
+    (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
+      site.source.provision.paragraph == "1" &&
+      if site.source.quotation.startsWith "禁止" then
+        groups.contains ["用任何方法","对公民","进行","侮辱、诽谤和诬告陷害"] &&
+        groups.contains ["侮辱","、","诽谤","和","诬告陷害"] &&
+        (index.nodes.toList.filterMap fun node =>
+          if node.row.grammar.dependency == some .conj then
+            some (String.ofList (index.text.toList.drop node.first |>.take (node.stop-node.first)))
+          else none) == ["诽谤","诬告陷害"]
+      else groups.contains ["中华人民共和国公民的","人格尊严"] && groups.contains ["人格","尊严"])).isSome
 
-#guard ban.effect.2 == [⟨"cn.constitution.art38.insult"⟩, ⟨"cn.constitution.art38.defamation"⟩,
-  ⟨"cn.constitution.art38.falseAccusation"⟩]
-#guard prohibitedDignityActs.allMethods == .universal
+#guard banIds38 == [insult38,defamation38,accusation38]
+#guard History.supportedEditions.all fun edition =>
+  (show Option Bool from do
+    let db ← banDb38.toOption
+    let s ← (db.atEdition (article38.key `prohibitedDignityActs) edition).toOption
+    let field ← (query s `prohibitedDignityActs.allMethods).toOption
+    return field.cursor.binding.bind (·.meaning) == some (.quantifier .universal)
+  ).getD false
 private def classify38 (person kind : ObjectId) : FactStatus :=
   if person == subject && kind == CitizenshipAndRights.defineCitizenship.person
   then .established else .undetermined
@@ -260,20 +308,20 @@ private def nativeRight38 (day : Nat) (who : ObjectId) (scope : FactStatus)
 
 private def incidents38 (day : Nat) (id target act : ObjectId) : FactStatus :=
   if day != 4 || id != event || target != subject then .undetermined
-  else if act == prohibitedDignityActs.insult then .established
-  else if act == prohibitedDignityActs.defamation then .negated
+  else if act == insult38 then .established
+  else if act == defamation38 then .negated
   else .undetermined
 
 private def separate38 (day : Nat) (id target : ObjectId) :=
-  prohibitedDignityActs.byActAt Nat day id target .established classify38 nationality38 incidents38
-#guard separate38 4 event subject == [(prohibitedDignityActs.insult, .established),
-  (prohibitedDignityActs.defamation, .negated), (prohibitedDignityActs.falseAccusation, .undetermined)]
+  (evaluateActs38 day id target (if day == 4 && target == subject then .established else .undetermined)
+    (incidents38 day id target)).getD []
+#guard separate38 4 event subject == [(insult38, .established),
+  (defamation38, .negated), (accusation38, .undetermined)]
 #guard [separate38 5 event subject, separate38 4 secondEvent subject, separate38 4 event other].all
-  (· == ban.effect.2.map (fun act => (act, .undetermined)))
-#guard prohibitedDignityActs.prohibitAt Nat 4 event subject .established classify38 nationality38
-  incidents38 == .established
-#guard ban.effect.2.all fun selected =>
-  let result := prohibitedDignityActs.byActAt Nat 4 event subject .established classify38 nationality38
-    (fun _ _ _ act => if act == selected then .established else .undetermined)
-  result == ban.effect.2.map (fun act => (act, if act == selected then .established else .undetermined))
+  (· == banIds38.map (fun act => (act, .undetermined)))
+#guard FactStatus.any ((separate38 4 event subject).map Prod.snd) == .established
+#guard banIds38.all fun selected =>
+  let result := (evaluateActs38 4 event subject .established
+    (fun act => if act == selected then .established else .undetermined)).getD []
+  result == banIds38.map (fun act => (act, if act == selected then .established else .undetermined))
 CNLAW-END-TESTS -/
