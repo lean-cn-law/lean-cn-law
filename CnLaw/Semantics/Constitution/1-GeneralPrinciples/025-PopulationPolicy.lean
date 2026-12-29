@@ -73,32 +73,88 @@ end CnLaw.Semantics.Constitution.PopulationPolicy
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Relations
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«025-PopulationPolicy»
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
 
-open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.LegalModel CnLaw.Semantics.Constitution
-open CnLaw.Semantics.Constitution.PopulationPolicy
-open populationPolicy
-
+namespace CheckScope25
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
+open Tests.InstitutionEvidence PopulationPolicy
+private def registry25 := (History.registryFor [GeneralPrinciple.article1,EthnicRelations.article4,EconomicSystem.article6,PopulationPolicy.article25]).toOption
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article25] article25).getD []
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard sentences.all (·.source.provision.paragraph == "1")
 
-#guard populationPolicy.modality == .purpose
-#guard populationPolicy.populationGrowth != populationPolicy.developmentPlan
-#guard populationPolicy.policy != populationPolicy.developmentPlan
-private def assess (implementation fit : FactStatus)
-    (growth plan : FactStatus := .established) :=
-  (populationPolicy.query.evaluate (⟨populationPolicy.state, .direct
-    (fun key => if key == populationPolicy.populationGrowth then growth
-      else if key == populationPolicy.developmentPlan then plan else .negated)
-    (fun action policy => if action == populationPolicy.promote && policy == populationPolicy.policy
-      then implementation else .negated)
-    (fun relation growth plan => if relation == populationPolicy.compatibility &&
-      growth == populationPolicy.populationGrowth && plan == populationPolicy.developmentPlan
-      then fit else .negated)⟩ : RelationPurposeCase)).toOption
 
+private def plan25 (e : Edition) (implementation fit growth plan social policy : FactStatus)
+    (actor : ObjectId := ⟨"cn-prc"⟩) : Option (FactStatus × FactStatus) := do
+  let db ← registry25
+  let s ← (db.atEdition (article25.key `populationPolicy) e).toOption
+  let act ← (← loc s `populationPolicy.promote).predication.toOption
+  let goal ← loc s `populationPolicy.goal
+  let effect ← goal.parent?
+  let host ← effect.parent?
+  let [action,_,result] ← host.children | none
+  guard (effect.id == result.id && action.id == (← act.predicate.parent?).id &&
+    effect.node.row.grammar.link == some .purpose && effect.modality == some .purpose &&
+    action.node.row.grammar.link.isNone && effect.node.row.grammar.dependency == some .conj)
+  let clause ← effect.role .ccomp
+  let [subject,predicate] ← clause.children | none
+  let [who,increase] ← subject.children | none
+  let [prep,_,relation] ← predicate.children | none
+  let (_,target) ← prep.adposition .obl
+  let [dimensions,development,head] ← target.children | none
+  let [economy,society] := (← dimensions.coordination).members | none
+  let character ← qualifier act.object .compound
+  guard ((← clause.role .nsubj).id == subject.id && idAt who == some ⟨"cn.constitution.art25.population"⟩ &&
+    idAt increase == some ⟨"cn.constitution.art25.populationGrowth"⟩ &&
+    idAt development == some ⟨"cn.constitution.art25.developmentInPlan"⟩ &&
+    idAt head == some ⟨"cn.constitution.art25.economicAndSocialDevelopmentPlan"⟩ &&
+    idAt economy == some ⟨"cn.constitution.art6.economicDomain"⟩ &&
+    idAt society == some ⟨"cn.constitution.art25.socialDevelopmentDomain"⟩)
+  let state ← idAt act.subject
+  let event : ObjectId := ⟨"occasion"⟩
+  let implemented : FactKey ObjectId := ⟨s.record.site,act.predicate.id,event,
+    .relation actor (← idAt act.predicate) (← idAt act.object)⟩
+  let matched : FactKey ObjectId := ⟨s.record.site,relation.id,event,
+    .relation (← idAt increase) (← idAt relation) (← idAt head)⟩
+  let means : FactKey ObjectId := ⟨s.record.site,character.id,event,
+    .association actor (← idAt character) (← idAt act.object)⟩
+  let observed : Observations ObjectId := [
+    (⟨s.record.site,act.predicate.id,event,.relation state ⟨"cn.constitution.art25.implementPolicy"⟩
+      ⟨"cn.constitution.art25.familyPlanning"⟩⟩,implementation),
+    (⟨s.record.site,relation.id,event,.relation ⟨"cn.constitution.art25.populationGrowth"⟩
+      ⟨"cn.constitution.art25.growthPlanCompatibility"⟩ ⟨"cn.constitution.art25.economicAndSocialDevelopmentPlan"⟩⟩,fit),
+    (⟨s.record.site,character.id,event,.association state ⟨"cn.constitution.art25.plannedBirthPolicyCharacter"⟩
+      ⟨"cn.constitution.art25.familyPlanning"⟩⟩,policy)]
+  let wrong : FactKey ObjectId := ⟨s.record.site,character.id,event,.association state (← idAt head) (← idAt act.object)⟩
+  guard (means.read [(wrong,.established)] == .undetermined)
+  let competent := FactStatus.ofBool (actor == state)
+  return (FactStatus.all [competent,implemented.read observed,means.read observed],
+    FactStatus.all [competent,growth,plan,social,matched.read observed])
+
+private def assess (implementation fit : FactStatus) (growth plan : FactStatus := .established) :=
+  plan25 .amended2018 implementation fit growth plan .established .established
+#guard History.supportedEditions.all fun e =>
+  plan25 e .established .established .established .established .established .established ==
+    some (.established,.established)
+private def source25 (terms := true) : Option Bool := do
+  let db ← registry25
+  for e in History.supportedEditions do
+    let s ← (db.atEdition (article25.key `populationPolicy) e).toOption
+    let policy ← (s.term `populationPolicy.familyPlanningTerm).toOption
+    let plan ← (s.term `populationPolicy.developmentPlanTerm).toOption
+    let growth ← loc s `populationPolicy.populationGrowth
+    if terms then
+      guard (policy.origin.spelling == "计划生育" && plan.origin.spelling == "经济和社会发展计划")
+    else
+      guard ((← idAt growth) != (← idAt plan.origin) && (← idAt policy.origin) != (← idAt plan.origin))
+  return true
+#guard source25 false == some true
+#guard assess .negated .established == some (.negated,.established)
 #guard assess .established .established == some (.established, .established)
 #guard assess .established .established .undetermined .established == some (.established, .undetermined)
 #guard assess .established .established .established .undetermined == some (.established, .undetermined)
@@ -106,47 +162,30 @@ private def assess (implementation fit : FactStatus)
 #guard assess .established .negated == some (.established, .negated)
 #guard assess .undetermined .established == some (.undetermined, .established)
 
-private def reversePurpose (tree : ClauseTree ReviewTypeBinding) : ClauseTree ReviewTypeBinding :=
-  tree.fold fun label children =>
-    let result := match label with
-      | .phrase category kind =>
-        if category.link == some (.purpose, some 2, some 0) then
-          .phrase { category with link := some (.purpose, some 0, some 2) } kind else label
-      | _ => label
-    RoseTree.node result children
-#guard
-  let wrong := reversePurpose populationPolicy.syntax
-  (wrong.components.map (·.text)) == (populationPolicy.syntax.components.map (·.text)) &&
-  (({populationPolicy.query with originCertificate := none, tree := wrong}).evaluate (⟨populationPolicy.state,
-    .direct (fun _ => .established) (fun _ _ => .established) (fun _ _ _ => .established)⟩ :
-      RelationPurposeCase)).toOption.isNone
-#guard ["计划生育", "经济和社会发展计划"].all fun text =>
-  populationPolicy.termEntries.get.any (fun occ => occ.declaresTerm && occ.spelling == text)
-
+private def reversed25 : Option Bool := do
+  let db ← registry25
+  let s ← (db.atEdition (article25.key `populationPolicy) .amended2018).toOption
+  let action ← (← loc s `populationPolicy.promote).parent?
+  let target ← (← loc s `populationPolicy.goal).parent?
+  let rows := s.record.tree.rows.zipIdx.map fun (r,i) =>
+    if action.id == i then {r with grammar := {r.grammar with link := some .purpose}}
+    else if target.id == i then {r with grammar := {r.grammar with link := none}}
+    else r
+  let tree ← certify rows
+  return tree.index.text == s.record.tree.index.text && !validate s s.record.site rows
+#guard reversed25 == some true
+#guard source25 true == some true
 private def typedAlignment (social : FactStatus) :=
-  (populationPolicy.query.evaluate (⟨populationPolicy.state, .qualified
-    (fun subject target => if subject == populationPolicy.population &&
-      target == populationPolicy.populationGrowth then .established else .negated)
-    (fun plan development dim =>
-      if plan == populationPolicy.developmentPlan && development == populationPolicy.development then
-        if dim == populationPolicy.economicScope then .established
-        else if dim == populationPolicy.socialScope then social else .negated
-      else .negated)
-    (fun act policy kind => if act == populationPolicy.promote && policy == populationPolicy.policy &&
-      kind == populationPolicy.birthPlanning then .established else .negated)
-    (fun rel growth plan => if rel == populationPolicy.compatibility &&
-      growth == populationPolicy.populationGrowth && plan == populationPolicy.developmentPlan
-      then .established else .negated)⟩ : RelationPurposeCase)).toOption
+  plan25 .amended2018 .established .established .established .established social .established
 #guard typedAlignment .established == some (.established, .established)
 #guard typedAlignment .undetermined == some (.established, .undetermined)
 #guard typedAlignment .negated == some (.established, .negated)
 
-#guard dimensions == [economicScope, socialScope]
-#guard (populationPolicy.query.evaluate (⟨⟨"individual"⟩, .direct (fun _ => .established)
-  (fun _ _ => .established) (fun _ _ _ => .established)⟩ : RelationPurposeCase)).toOption ==
-    some (.negated, .negated)
-#guard (populationPolicy.query.evaluate (⟨state, .qualified
-  (fun _ _ => .established) (fun _ _ _ => .established)
-  (fun _ _ kind => if kind == developmentPlan then .established else .undetermined)
-  (fun _ _ _ => .established)⟩ : RelationPurposeCase)).toOption == some (.undetermined, .established)
+#guard History.supportedEditions.all fun e =>
+  plan25 e .established .established .established .established .negated .established == some (.established,.negated)
+#guard plan25 .amended2018 .established .established .established .established .established .established
+  ⟨"individual"⟩ == some (.negated,.negated)
+#guard plan25 .amended2018 .established .established .established .established .established .undetermined ==
+  some (.undetermined,.established)
+end CheckScope25
 CNLAW-END-TESTS -/

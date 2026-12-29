@@ -49,14 +49,17 @@ end CnLaw.Semantics.Constitution.CongressLegislativeReservation
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«078-CongressLegislativeReservation»
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.CongressLegislativeReservation
-open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 
+namespace CheckScope78
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
+open Tests.InstitutionEvidence CongressLegislativeReservation
+private def registry78 := (History.registryFor [GeneralPrinciple.article2,RuleOfLaw.article5,CongressStatus.article57,CongressLegislativeReservation.article78]).toOption
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article78] article78).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_163.rules
 #guard rows.length == 6 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
@@ -67,44 +70,50 @@ private def states : List FactStatus := [.established, .negated, .undetermined]
 
 private def legalSource : ObjectId := ⟨"legal-source"⟩
 
--- Owners and matters are read from one actual nominal geometry, not
--- from a hand paired or cartesian author list. The owner's source is retained.
-private def actualReservation (source : NativeSentenceSource) (body : ObjectRef)
-    (matter : ObjectId) : Option (ObjectId × ObjectId) := do
-  let some [frame] := source.predicateFrames? | none
-  let arg ← frame.argumentAt? .nsubj
-  let [selected] := arg.nominalStructure.filter (fun member =>
-    member.headBinding.any (fun binding => binding.value == some matter)) | none
-  let head ← selected.headBinding
-  let owners ← (selected.ownersAtChecked head .nmod).toOption
-  guard (owners.any (fun owner => owner.reference? == some body))
-  let statute ← (frame.singleBindingAt? .obl).bind (·.value)
-  let action ← frame.predicate
-  return (statute,action)
+private structure Reservation where
+  owners : List ObjectRef
+  matters : List ObjectId
+  statute : ObjectId
+  action : ObjectId
 
-private def selected? (edition : CnLaw.Semantics.Constitution.Edition) :
-    Option NativeSentenceSource := do
-  let [source] := article78.nativeSourcesAt edition | none
-  return source
+private def actualReservation (r : Reservation) (body : ObjectRef) (matter : ObjectId) :
+    Option (ObjectId × ObjectId) := do
+  guard (r.owners.contains body && r.matters.contains matter)
+  return (r.statute,r.action)
+
+private def selected? (e : Edition) : Option Reservation := do
+  let db ← registry78
+  let s ← (db.atEdition (article78.key `reservation) e).toOption
+  let action ← loc s `reservation.prescribe
+  let subject ← action.conditionSubject.toOption
+  let group ← subject.projectedGroup
+  let [shared] := group.modifiers | none
+  for item in group.members do
+    guard (((← group.modifiersFor item).map (·.id)) == [shared.id])
+  let owners ← (← shared.projectedGroup).members.mapM refAt
+  let matters ← group.members.mapM idAt
+  guard (owners.length == 2 && matters.length == 2)
+  let (_,law) ← (← (← action.parent?).role .obl).adposition .obl
+  return ⟨owners,matters,← idAt law,← idAt action⟩
 
 #guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,
   .amended1999,.amended2004,.amended2018].all fun edition =>
   (selected? edition).any fun source =>
-    [powerOrgans.npc, standing.committee].all fun body =>
-      [reservation.organization,reservation.procedure].all fun matter =>
-        actualReservation source body matter == some (reservation.statute,reservation.prescribe)
+    [(ObjectRef.object ⟨"cn-npc"⟩), (ObjectRef.object ⟨"cn-npcsc"⟩)].all fun body =>
+      [(⟨"cn.constitution.art78.organization"⟩ : ObjectId),(⟨"cn.constitution.art78.procedure"⟩ : ObjectId)].all fun matter =>
+        actualReservation source body matter == some ((⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId),(⟨"cn.constitution.art78.prescribe"⟩ : ObjectId))
 
 #guard (selected? .amended2018).any fun source =>
-  actualReservation source (.object ⟨"unlisted"⟩) reservation.organization == none &&
-  actualReservation source powerOrgans.npc ⟨"unlisted"⟩ == none &&
-  [powerOrgans.npc, standing.committee].all fun body =>
-    [reservation.organization,reservation.procedure].all fun subject =>
+  actualReservation source (.object ⟨"unlisted"⟩) (⟨"cn.constitution.art78.organization"⟩ : ObjectId) == none &&
+  actualReservation source (ObjectRef.object ⟨"cn-npc"⟩) ⟨"unlisted"⟩ == none &&
+  [(ObjectRef.object ⟨"cn-npc"⟩), (ObjectRef.object ⟨"cn-npcsc"⟩)].all fun body =>
+    [(⟨"cn.constitution.art78.organization"⟩ : ObjectId),(⟨"cn.constitution.art78.procedure"⟩ : ObjectId)].all fun subject =>
       states.all fun result =>
-        let sourceIs := fun ref kind => FactStatus.ofBool (ref == legalSource && kind == reservation.statute)
+        let sourceIs := fun ref kind => FactStatus.ofBool (ref == legalSource && kind == (⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId))
         let governs := fun ref actor matter action =>
-          if (ref,actor,matter,action) == (legalSource,body,subject,reservation.prescribe)
+          if (ref,actor,matter,action) == (legalSource,body,subject,(⟨"cn.constitution.art78.prescribe"⟩ : ObjectId))
           then result else .undetermined
-        let other := if subject == reservation.organization then reservation.procedure else reservation.organization
+        let other := if subject == (⟨"cn.constitution.art78.organization"⟩ : ObjectId) then (⟨"cn.constitution.art78.procedure"⟩ : ObjectId) else (⟨"cn.constitution.art78.organization"⟩ : ObjectId)
         let assess := fun matter provision =>
           match actualReservation source body matter with
           | some (kind,action) => FactStatus.all [sourceIs provision kind, governs provision body matter action]
@@ -112,4 +121,5 @@ private def selected? (edition : CnLaw.Semantics.Constitution.Edition) :
         assess subject legalSource == result &&
         assess other legalSource == .undetermined &&
         assess subject ⟨"lower-level-source"⟩ == .negated
+end CheckScope78
 CNLAW-END-TESTS -/

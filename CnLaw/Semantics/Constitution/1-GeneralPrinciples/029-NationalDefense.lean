@@ -175,77 +175,118 @@ end CnLaw.Semantics.Constitution.NationalDefense
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«029-NationalDefense»
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Semantics.Constitution
-open CnLaw.Semantics.Constitution.RuleOfLaw
-open CnLaw.Semantics.Constitution.NationalDefense
-open CnLaw.Semantics.Constitution.GeneralPrinciple (popularSovereignty)
-
+namespace CheckScope29
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
+open Tests.InstitutionEvidence NationalDefense
+private def registry29 := (History.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,EthnicRelations.article4,RuleOfLaw.article5,NationalDefense.article29]).toOption
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article29] article29).getD []
 #guard sentences.length == 18
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "1")).length == 12
 #guard (sentences.filter (·.source.provision.paragraph == "2")).length == 6
 
-private def missions := constitutionalMissions.model.expected
-#guard armedForcesBelong.holder == popularSovereignty.holder
-#guard armedForcesBelong.modality == .purpose
-#guard constitutionalMissions.forces == armedForcesBelong.forces
-#guard buildDefenseInstitutions.forces == constitutionalMissions.forces
-#guard constitutionalMissions.modality == .purpose
-#guard buildDefenseInstitutions.modality == .duty
-#guard [constitutionalMissions.consolidate, constitutionalMissions.resist, constitutionalMissions.homeland, constitutionalMissions.peacefulLabor,
-  constitutionalMissions.nationBuilding, constitutionalMissions.publicService].eraseDups.length == 6
 
-#guard armedForcesBelong.belonging == (complianceDuty.armedForces, popularSovereignty.holder)
-#guard (missions.missionsFor complianceDuty.armedForces).length == 6
-#guard (missions.missionsFor complianceDuty.armedForces).all (·.1 == .purpose)
-#guard (missions.missionsFor popularSovereignty.holder).isEmpty
+private def people : ObjectId := ⟨"cn.constitution.people"⟩
+private def forces : ObjectId := ⟨"cn.constitution.art5.armedForces"⟩
+private def country : ObjectId := ⟨"cn-prc"⟩
 
-private def buildRows29 (actor : ObjectId) :
+private structure Task where
+  act : ObjectId
+  target : ObjectId
+  requirements : List ObjectId
+
+private def duties (e : Edition) (actor : ObjectId) : Option (List Task) := do
+  let db ← registry29
+  let s ← (db.atEdition (article29.key `constitutionalMissions) e).toOption
+  let owner ← idAt (← loc s `constitutionalMissions.forces)
+  if owner != actor then return []
+  let list ← loc s `constitutionalMissions.missions
+  guard (list.modality == some .purpose)
+  let clauses := (← list.children).filter (·.node.row.grammar.category == .lex .VERB)
+  let [_,_,_,work,construction,service] := clauses | none
+  let mut result := []
+  for clause in clauses do
+    if clause.id == service.id then
+      let [effort,prep,verb] ← clause.children | none
+      let (_,target) ← prep.adposition .obl
+      guard (idAt target == some people)
+      result := result ++ [⟨← idAt verb,← idAt target,[← idAt effort]⟩]
+    else
+      let [verb,target] ← clause.children | none
+      let f ← verb.predication.toOption
+      guard (f.object.id == target.id && f.modality == some .purpose)
+      if clause.id == work.id then
+        let [workers,peaceful,labor] ← target.children | none
+        result := result ++ [⟨← idAt verb,← idAt labor,[← idAt workers,← idAt peaceful]⟩]
+      else if clause.id == construction.id then
+        let [state,build,item] ← target.children | none
+        guard (idAt state == some country)
+        result := result ++ [⟨← idAt verb,← idAt item,[← idAt build]⟩]
+      else
+        result := result ++ [⟨← idAt verb,← idAt target,[]⟩]
+  return result
+
+private def ownership (e : Edition) : Option (ObjectId × NKind × ObjectId × String) := do
+  let db ← registry29
+  let s ← (db.atEdition (article29.key `armedForcesBelong) e).toOption
+  let f ← (← loc s `armedForcesBelong.institutionalBelonging).predication.toOption
+  let [_,army] ← f.subject.children | none
+  let cited ← (army.resolve `complianceDuty.armedForcesTerm).toOption
+  let subject ← idAt cited.origin
+  let [character,head] ← army.children | none
+  guard (idAt character == some ⟨"cn.constitution.art29.armedForcesCharacter"⟩ &&
+    idAt head == some subject && idAt (← loc s `armedForcesBelong.state) == some country)
+  return (subject,← f.modality,← idAt f.object,army.spelling)
+
+private def buildRows (e : Edition) (actor : ObjectId) :
     Option (List (ObjectId × ObjectId) × Option ObjectId) := do
-  let frames := buildDefenseInstitutions.actions.filter (fun frame =>
-    frame.subjectBinding?.bind (·.value) == some actor)
-  if frames.isEmpty then return ([],none)
-  let [first,second] := frames | none
-  let firstArg ← first.argumentAt? .obj
-  let [target] := firstArg.nominalFrames | none
-  let directions ← target.directQualifications.mapM fun edge => do
-    let [owner] := target.qualifications.filter (fun child => child.governed == edge.modifier && child.role == .nmod) | none
-    return (owner.modifier.value,edge.modifier.value)
-  let some [capacity] := second.membersAt? .obj | none
-  return (directions,some capacity)
+  let db ← registry29
+  let s ← (db.atEdition (article29.key `buildDefenseInstitutions) e).toOption
+  let f ← (← loc s `buildDefenseInstitutions.strengthen).predication.toOption
+  let g ← (← loc s `buildDefenseInstitutions.augment).predication.toOption
+  guard (idAt f.predicate == some ⟨"cn.constitution.art29.strengthenDefenseInstitutions"⟩ &&
+    idAt g.predicate == some ⟨"cn.constitution.art29.augmentDefenseCapacity"⟩ &&
+    f.subject.id == g.subject.id && f.modality == some .duty && g.modality == some .duty)
+  if (← idAt f.subject) != actor then return ([],none)
+  let [modifier,head] ← f.object.children | none
+  let [owner,items,_] ← modifier.children | none
+  guard (owner.node.row.grammar.distribution == .distributive &&
+    owner.node.row.grammar.dependency == some .nmod && idAt head == some ⟨"cn.constitution.art29.institutionalBuilding"⟩ &&
+    idAt (← qualifier g.object .nmod) == some ⟨"cn.constitution.art29.defenseDomain"⟩)
+  let rows ← (← items.coordination).members.mapM fun item => do
+    return (← idAt owner,← idAt item)
+  return (rows,some (← idAt g.object))
 
-#guard buildRows29 armedForcesBelong.state == some
-  ([(complianceDuty.armedForces, buildDefenseInstitutions.revolutionary),
-    (complianceDuty.armedForces, buildDefenseInstitutions.modernized),
-    (complianceDuty.armedForces, buildDefenseInstitutions.regularized)],
-   some buildDefenseInstitutions.defenseCapacity)
-#guard buildRows29 ⟨"differentActor"⟩ == some ([],none)
-#guard armedForcesBelong.termEntries.get.any (fun entry => !entry.declaresTerm && entry.spelling == "武装力量")
-
-#guard armedForcesBelong.owningPrinciple.subject == armedForcesBelong.forces
-#guard armedForcesBelong.owningPrinciple.property.2.1 == armedForcesBelong.holder
-#guard (constitutionalMissions.scopeFor constitutionalMissions.forces).filter
-  (fun row => row.2.2.2 == some constitutionalMissions.effort) ==
-  [(.purpose, constitutionalMissions.publicService, popularSovereignty.holder,
-    some constitutionalMissions.effort)]
-open buildDefenseInstitutions in
-#guard article29.retainedEditions.all fun edition =>
-  (actions.queryAt edition).any fun q =>
-    q.value.map (·.predicate) == [some strengthen,some augment] &&
-    q.value.all (fun frame => frame.subjectBinding?.bind (·.value) == some state &&
-      (frame.modality? == some .duty || frame.scopedModalities.map (·.value) == [.duty])) &&
-    (q.value[1]?).any (fun frame =>
-      (frame.argumentAt? .obj).any fun arg =>
-        arg.nominalFrames.any (fun target => target.head == defenseCapacity &&
-          target.qualifiers == [defenseDomain])) &&
-    (q.value[0]?).any (fun frame =>
-      (frame.argumentAt? .obj).any fun arg =>
-        arg.nominalFrames.any (fun target => target.head == building &&
-          target.directQualifications.map (·.modifier.value) == [revolutionary,modernized,regularized] &&
-          target.directQualifications.all (fun edge => target.qualifications.any (fun child =>
-            child.governed == edge.modifier && child.role == .nmod && child.modifier.value == forces))))
+private def expectedBuild : List (ObjectId × ObjectId) :=
+  [(forces,⟨"cn.constitution.art29.revolutionary"⟩),(forces,⟨"cn.constitution.art29.modernized"⟩),
+    (forces,⟨"cn.constitution.art29.regularized"⟩)]
+private def tasks := (duties .amended2018 forces).getD []
+#guard (ownership .amended2018).any fun r => r.2.2.1 == people
+#guard (ownership .amended2018).any fun r => r.2.1 == .purpose
+#guard (ownership .amended2018).any fun r => (duties .amended2018 r.1).any fun ts => ts.length == 6
+#guard (buildRows .amended2018 country).any fun r => r.1.map (·.1) == [forces,forces,forces]
+#guard History.supportedEditions.all fun e => (duties e forces).any fun ts => ts.length == 6
+#guard History.supportedEditions.all fun e => (buildRows e country).any fun r => r.1 == expectedBuild
+#guard (tasks.map (·.target)).eraseDups.length == 6
+#guard History.supportedEditions.all fun e => ownership e == some (forces,.purpose,people,"武装力量")
+#guard tasks.length == 6
+#guard (tasks.map (·.act)).eraseDups.length == 6
+#guard (duties .amended2018 people).any List.isEmpty
+#guard buildRows .amended2018 country == some (expectedBuild,some ⟨"cn.constitution.art29.defenseCapacity"⟩)
+#guard buildRows .amended2018 ⟨"differentActor"⟩ == some ([],none)
+#guard (ownership .amended2018).any fun r => r.2.2.2 == "武装力量"
+#guard (ownership .enacted1982).any fun r => r.1 == forces
+#guard (ownership .enacted1982).any fun r => r.2.2.1 == people
+#guard (tasks.filter (·.requirements.contains ⟨"cn.constitution.art29.effortToServe"⟩)).map
+    (fun task => (task.act,task.target)) == [(⟨"cn.constitution.art29.publicService"⟩,people)]
+#guard History.supportedEditions.all fun e =>
+  buildRows e country == some (expectedBuild,some ⟨"cn.constitution.art29.defenseCapacity"⟩)
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article29] article29 (fun site index =>
   (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
     if site.source.provision.paragraph == "2" then
@@ -258,25 +299,29 @@ open buildDefenseInstitutions in
     else groups.contains ["中华人民共和国的武装力量", "属于人民", "。"]
 )).isSome
 
-open constitutionalMissions in
-#guard
-  let subject := complianceDuty.armedForces
-  let people := popularSovereignty.holder
-  let tasks := [(consolidation, consolidate), (resistance, resist), (protectCountry, homeland),
-    (protectWork, peacefulLabor), (participation, nationBuilding), (publicService, people)]
-  let run := fun who missing => missionEvidence who
-    (fun actor act target =>
-      if actor == subject && tasks.contains (act, target) then .established else .negated)
-    (fun actor act target key =>
-      if actor != subject || ![(protectWork, peacefulLabor, people), (protectWork, peacefulLabor, peacefulCharacter),
-          (participation, nationBuilding, buildingAction), (publicService, people, effort)].contains (act, target, key)
-      then .negated else if key == missing then .undetermined else .established)
-    (fun actor act target state =>
-      if actor == subject && act == participation && target == nationBuilding && state == armedForcesBelong.state
-      then .established else .negated)
-  (run people effort).isEmpty &&
-    run subject mandate == tasks.map (fun (act, target) => (act, target, .established)) &&
-    [people, peacefulCharacter].all (fun key =>
-      (run subject key).filter (·.2.2 != .established) == [(protectWork, peacefulLabor, .undetermined)]) &&
-    (run subject effort).filter (·.2.2 != .established) == [(publicService, people, .undetermined)]
+
+#guard History.supportedEditions.all fun e => Id.run do
+  let some allTasks := duties e forces | return false
+  let pairs := allTasks.map fun row => (row.act,row.target)
+  let assess := fun missing => allTasks.filterMap fun row =>
+    let status := FactStatus.all (row.requirements.map fun req =>
+      if req == missing then .undetermined else .established)
+    if status == .established then none else some (row.act,row.target,status)
+  return pairs == [
+    ((⟨"cn.constitution.art29.constitutionalConsolidation"⟩ : ObjectId),(⟨"cn.constitution.art29.consolidateDefense"⟩ : ObjectId)),
+    ((⟨"cn.constitution.art29.constitutionalResistance"⟩ : ObjectId),(⟨"cn.constitution.art29.resistAggression"⟩ : ObjectId)),
+    ((⟨"cn.constitution.art29.protectCountryAction"⟩ : ObjectId),(⟨"cn.constitution.art29.protectHomeland"⟩ : ObjectId)),
+    ((⟨"cn.constitution.art29.protectPeacefulWorkAction"⟩ : ObjectId),(⟨"cn.constitution.art29.peacefulLabor"⟩ : ObjectId)),
+    ((⟨"cn.constitution.art29.participateNationalBuilding"⟩ : ObjectId),(⟨"cn.constitution.art29.nationBuilding"⟩ : ObjectId)),
+    ((⟨"cn.constitution.art29.publicService"⟩ : ObjectId),people)] &&
+    (duties e people).any List.isEmpty &&
+    assess ⟨"cn.constitution.art29.institutionalMission"⟩ == [] &&
+    [people,⟨"cn.constitution.art29.peacefulCharacter"⟩].all (fun missing =>
+      assess missing == [(⟨"cn.constitution.art29.protectPeacefulWorkAction"⟩,
+        ⟨"cn.constitution.art29.peacefulLabor"⟩,.undetermined)]) &&
+    assess ⟨"cn.constitution.art29.nationBuildingAction"⟩ ==
+      [(⟨"cn.constitution.art29.participateNationalBuilding"⟩,⟨"cn.constitution.art29.nationBuilding"⟩,.undetermined)] &&
+    assess ⟨"cn.constitution.art29.effortToServe"⟩ ==
+      [(⟨"cn.constitution.art29.publicService"⟩,people,.undetermined)]
+end CheckScope29
 CNLAW-END-TESTS -/
