@@ -97,7 +97,50 @@ structure ParticipationQualification where
   edge : SourceQualificationOccurrence
   deriving DecidableEq
 
+/-- The subject may be unexpressed. No concrete actor is inferred from
+another conjunct. The actual lexical predicate, target and exact
+qualification geometry remain part of the observation. -/
+structure SourcePredicationEvidence where
+  subject : Option SourceObjectOccurrence
+  predicate : SourcePredicateOccurrence
+  target : SourceObjectOccurrence
+  qualifications : List SourceQualificationOccurrence
+  deriving DecidableEq
+
+structure SourceAdjunctEvidence where
+  attachment : Nat
+  marker : Nat
+  meaning : SourceAtomicMeaning
+  nominal : SourceObjectOccurrence
+  qualifications : List SourceQualificationOccurrence
+  quantifiers : List (Nat × CnLaw.LegalModel.ScopeQuantifier)
+  deriving DecidableEq
+
+/-- A means and the intended result are separate observed questions.
+The actual instrument is not the patient of the governing verb. -/
+structure PurposeInstrumentEvidence where
+  issuer : SourceObjectOccurrence
+  issuerQualifications : List SourceQualificationOccurrence := []
+  governors : List SourcePredicateOccurrence
+  scope : Nat
+  marker : Nat
+  instrument : SourceObjectOccurrence
+  qualifications : List SourceQualificationOccurrence
+  deriving DecidableEq
+
+structure PurposeGoalEvidence where
+  issuer : SourceObjectOccurrence
+  issuerQualifications : List SourceQualificationOccurrence := []
+  governors : List SourcePredicateOccurrence
+  goal : SourceClauseOccurrence
+  subjectQualifications : List SourceQualificationOccurrence := []
+  objectQualifications : List SourceQualificationOccurrence := []
+  modifiers : List SourceQualificationOccurrence
+  deriving DecidableEq
+
 inductive FactRole where
+  | purposeInstrument (evidence : PurposeInstrumentEvidence)
+  | purposeGoal (evidence : PurposeGoalEvidence)
   | relation (subject predicate target : ObjectId)
   | applicability (law : ObjectId) (provision : Option ObjectId) (operation holder item : ObjectId)
   | qualifiedRelation (subject predicate qualifier target : ObjectId)
@@ -112,6 +155,13 @@ inductive FactRole where
   | assessment (body group standard : ObjectId)
   | statutoryBasis (law provision item : ObjectId)
   | state (person condition : ObjectId)
+  | qualifiedMembership (person : ObjectId) (category : SourceObjectOccurrence)
+      (qualifications : List SourceQualificationOccurrence)
+  | qualifiedCondition (person : ObjectId) (predicate : SourcePredicateOccurrence)
+      (target : SourceObjectOccurrence) (qualifications : List SourceQualificationOccurrence)
+  | normativeBasis (authority basis : SourceObjectOccurrence) (operator : SourcePredicateOccurrence)
+  | predicateObservation (evidence : SourcePredicationEvidence)
+  | adjunctObservation (predicate : SourcePredicationEvidence) (adjunct : SourceAdjunctEvidence)
   | participation (evidence : ParticipationEvidence)
   | participationQualification (evidence : ParticipationQualification)
   deriving DecidableEq
@@ -127,6 +177,22 @@ abbrev Observations (T : Type) := List (FactKey T × FactStatus)
 
 def FactKey.read [DecidableEq T] (key : FactKey T) (facts : Observations T) : FactStatus :=
   (observed facts key).getD .undetermined
+
+/-- A direct complete observation and its source-bound refinement answer
+one legal premise. Absent or undetermined refinements are not a contrary
+fact. Duplicates of a requested key fail closed; two resolved inconsistent
+answers remain undetermined. Unrelated observations do not affect either. -/
+def refineObservation [DecidableEq T] (direct : FactKey T) (parts : List (FactKey T))
+    (evaluate : Observations T → FactStatus) (facts : Observations T) : FactStatus :=
+  if (direct :: parts).any (fun key => (facts.filter (fun row => row.1 == key)).length > 1) then
+    .undetermined
+  else
+    let coarse := direct.read facts
+    let detail := if parts.any (fun key => facts.any (fun row => row.1 == key)) then evaluate facts else .undetermined
+    match coarse, detail with
+    | .undetermined, d => d
+    | c, .undetermined => c
+    | c, d => if c == d then c else .undetermined
 
 /-- Applicability belongs to the case scope, not a participation
 observation. Even a negated scope does not erase independently observed

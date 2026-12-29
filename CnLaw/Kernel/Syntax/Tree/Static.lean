@@ -79,10 +79,20 @@ def Cursor.projectedGroup (c : Cursor selected) : Option (Group selected) := do
     let markers := parts.filter fun part =>
       let row := part.node.row
       let g := row.grammar
+      -- A term link may identify the actual head of this case phrase.
+      -- It is transparent only for that exact selected direct sibling,
+      -- never for a foreign source, alternative reading or another role.
+      let structuralReference := match g.references with
+        | [] => true
+        | [.term name] => (query selected name).toOption.any fun hit =>
+          parts.any fun sibling => sibling.id == hit.id &&
+            sibling.node.row.grammar.dependency.isNone && !sibling.adjunct &&
+            sibling.node.row.grammar.category == current.node.row.grammar.category
+        | _ => false
       nominal && g.dependency == some .case && [UD.UPOS.PART,.ADP].contains g.pos &&
         (match row.shape with | .token _ => true | _ => false) &&
         row.value.isNone && row.names.isEmpty && row.exports.isEmpty && row.input.isNone &&
-        row.group.isNone && g.references.isEmpty && g.slot.isNone && g.readings.isEmpty &&
+        row.group.isNone && structuralReference && g.slot.isNone && g.readings.isEmpty &&
         g.expected.isEmpty && g.facets.isEmpty && g.details == ({} : Attachment)
     guard (markers.length ≤ 1)
     let [head] := parts.filter (fun part => !part.adjunct &&

@@ -587,15 +587,70 @@ end Procedure
 
 /-- A holder's qualified nominal identifies a class, not the person who
 performed the conduct. The observations are keyed at its actual source. -/
+def Cursor.objectOccurrence (c : Cursor s) : Except Failure SourceObjectOccurrence := do
+  return ⟨c.id,← c.objectId⟩
+
+/-- A condition is not another nominal relation facet. This private view
+is produced only by the selected beneficiary scope compiler, after its
+actual condition inputs and observation demands have been matched. -/
+private structure OwnedNominalCondition (s : Selected db key) where
+  head : Cursor s
+  attachment : Cursor s
+
+private def OwnedNominalCondition.owns (condition : OwnedNominalCondition s)
+    (head attachment : Nat) : Bool :=
+  condition.head.id == head && condition.attachment.id == attachment
+
+/-- Expand only recognized nominal attachments. A nested qualifier is
+visited through its actual nominal spine; shared qualifiers are distributed
+only through the existing coordination layout. Collective attachments and
+unsupported nested clauses remain unresolved. -/
+private def nominalQualificationEdges (fuel : Nat) (governor : Nat) (c : Cursor s)
+    (condition : Option (OwnedNominalCondition s) := none) :
+    Except Failure (List SourceQualificationOccurrence) := do
+  match fuel with
+  | 0 => throw .invalidTree
+  | n+1 =>
+    let some relation := c.node.row.grammar.dependency | throw .wrongSource
+    unless [UD.DepRel.nmod,.amod,.compound].contains relation do throw .wrongSource
+    let group := c.projectedGroup
+    if group.any (fun g => g.modifiers.any (fun m =>
+        m.node.row.grammar.distribution != .distributive)) then throw .missingEvidence
+    let members := group.map (·.members) |>.getD [c]
+    let rows ← members.mapM fun member => do
+      let (head,attached) ← member.nominalStructure
+      let occurrence ← head.objectOccurrence
+      let shared ← match group with
+        | none => pure []
+        | some g => do
+          let some shared := g.modifiersFor member | throw .wrongSource
+          pure shared
+      let nested ← ((shared ++ attached).filter (fun attachment =>
+        !condition.any (fun verified => verified.owns head.id attachment.id))).mapM
+          (fun attachment => nominalQualificationEdges n head.id attachment condition)
+      return ({ governor, attachment := c.id, relation, member := occurrence } : SourceQualificationOccurrence) :: nested.flatten
+    return rows.flatten
+termination_by structural fuel
+
 def AscribedAction.qualifiedHolder (a : AscribedAction s) (event : T) (person : ObjectId) :
     Except Failure (FactKey T) := do
   let holder := a.position.holder
   let some input := holder.node.row.input | throw .missingEvidence
-  let head ← holder.nominalHead
-  unless (← query s input).id == head.id do throw .wrongSource
-  let some category := head.identity | throw .missingEvidence
-  let some owner ← holder.nominalOwner | throw .missingEvidence
-  return ⟨s.record.site,holder.id,event,.membership person owner category⟩
+  let hit ← query s input
+  let (head,attached) ← holder.nominalStructure
+  unless holder.projectedGroup.isNone do throw .wrongSource
+  let some categoryId := head.identity | throw .missingEvidence
+  let category : SourceObjectOccurrence := ⟨head.id,categoryId⟩
+  let edges ← attached.mapM fun attachment => nominalQualificationEdges
+    (attachment.id - attachment.node.start + 1) head.id attachment
+  let qualifications := edges.flatten
+  unless hit.id == head.id || qualifications.any (fun q => q.member.occurrence == hit.id) do throw .wrongSource
+  if hit.id == head.id then
+    if let [q] := qualifications then
+      if q.relation == .nmod && q.governor == head.id && attached.any (·.id == q.attachment) then
+        return ⟨s.record.site,holder.id,event,.membership person q.member.identity category.identity⟩
+  unless !qualifications.isEmpty do throw .missingEvidence
+  return ⟨s.record.site,holder.id,event,.qualifiedMembership person category qualifications⟩
 
 /-- Explicit evidence of a holder performing one actual coordinated object member.
 The member must come from the action, never a sibling or another norm. -/
@@ -644,22 +699,36 @@ def Cursor.predicateOccurrence (c : Cursor s) : Except Failure SourcePredicateOc
     throw .wrongSource
   return ⟨c.id,none⟩
 
-def Cursor.objectOccurrence (c : Cursor s) : Except Failure SourceObjectOccurrence := do
-  return ⟨c.id,← c.objectId⟩
+/-- The same nominal edge geometry used by participation also qualifies
+premise targets. Do not detach nested owners or promote them to the head. -/
+def Cursor.qualifiedConditionObject (obj : Cursor s) :
+    Except Failure (SourceObjectOccurrence × List SourceQualificationOccurrence) := do
+  let (head,attached) ← obj.nominalStructure
+  let target ← head.objectOccurrence
+  let edges ← attached.mapM fun attachment => nominalQualificationEdges
+    (attachment.id - attachment.node.start + 1) head.id attachment
+  return (target,edges.flatten)
 
-/-- An actual typed state of the supplied person, not a relation of the person
-to itself. A branch with a real object uses the ordinary relation keys. -/
-private def Cursor.directQualifiedObject (obj : Cursor s) :
-    Except Failure (SourceObjectOccurrence × List SourceObjectOccurrence) := do
-  let head ← obj.nominalHead
-  let some parts := obj.children | throw .invalidTree
-  if parts.isEmpty then return (← obj.objectOccurrence,[])
-  let modifiers := parts.filter (·.id != head.id)
-  unless head.node.children.isEmpty && parts.any (·.id == head.id) &&
-      modifiers.all (fun m => m.node.children.isEmpty &&
-        [some UD.DepRel.nmod,some .amod,some .compound].contains m.node.row.grammar.dependency)
-    do throw .wrongSource
-  return (← head.objectOccurrence, ← modifiers.mapM Cursor.objectOccurrence)
+/-- A single direct ascribed object retains its actual action and all
+nominal qualifications. An observed action is not part of eligibility. -/
+def AscribedAction.conductDemand (a : AscribedAction s) (event : T) (person : ObjectId) :
+    Except Failure (FactKey T) := do
+  unless a.subject.isNone && a.modifiers.isEmpty do throw .wrongSource
+  let some obj := a.object | throw .missingEvidence
+  let (target,nominal) ← obj.qualifiedConditionObject
+  let some parent := a.predicate.parent? | throw .wrongSource
+  let some parts := parent.children | throw .invalidTree
+  let manner ← (parts.filter fun part => part.node.row.grammar.dependency == some .advmod).mapM fun part => do
+    unless part.node.children.isEmpty && !part.node.row.grammar.adjunction &&
+        part.node.row.grammar.category == .lex .ADV do throw .wrongSource
+    let member ← part.objectOccurrence
+    pure (⟨a.predicate.id, part.id, .advmod, member⟩ : SourceQualificationOccurrence)
+  let qualifications := nominal ++ manner
+  let action ← a.predicate.objectId
+  let role := match qualifications with
+    | [] => FactRole.relation person action target.identity
+    | _ => FactRole.qualifiedCondition person ⟨a.predicate.id,some action⟩ target qualifications
+  return ⟨s.record.site,a.predicate.id,event,role⟩
 
 /-- Read the actual marked group branch. The compiler already projects an
 explicit grouped observation to the named head; it does not observe objects
@@ -687,8 +756,8 @@ private def Cursor.circumstanceDemand (branch : Cursor s) (event : T)
           c.node.row.grammar.dependency.isNone && !c.node.row.grammar.adjunction)
         | throw .missingField
       let some obj := branch.role .obj | throw .missingField
-      let (target,qualifiers) ← obj.directQualifiedObject
-      let atHead := hit.id == head.id && source.id == head.id
+      let (target,qualifiers) ← obj.qualifiedConditionObject
+      let atHead := hit.id == head.id && [head.id,branch.id].contains source.id
       let atObject := hit.id == target.occurrence && source.id == branch.id
       unless atHead || atObject do throw .wrongSource
       let extra := parts.filter (fun part => part.id != head.id && part.id != obj.id)
@@ -698,8 +767,7 @@ private def Cursor.circumstanceDemand (branch : Cursor s) (event : T)
       let op ← head.objectId
       let role ← match qualifiers with
         | [] => pure (FactRole.relation person op target.identity)
-        | [q] => pure (FactRole.qualifiedRelation person op q.identity target.identity)
-        | _ => throw .conflict
+        | _ => pure (FactRole.qualifiedCondition person ⟨head.id,some op⟩ target qualifiers)
       pure (role,if atObject then target.occurrence else head.id)
     | _ => throw .wrongSource
   return (input,⟨s.record.site,occurrence,event,role⟩)
@@ -708,12 +776,19 @@ private def Cursor.groupedConditionDemands (group : Cursor s) (event : T)
     (person : ObjectId) : Except Failure (List (Lean.Name × FactKey T)) := do
   unless group.node.row.group.isSome do throw .wrongSource
   let some members := group.children | throw .invalidTree
-  let some layout := Cursor.directLayout members (fun part =>
-    [.lex .ADJ,.lex .NOUN,.lex .VERB].contains part.node.row.grammar.category) | throw .wrongSource
-  unless layout.shared.isEmpty do throw .conflict
-  let selected ← layout.members.mapM fun index => do
-    let some member := members[index]? | throw .invalidTree
-    return member
+  let eligible := fun part : Cursor s =>
+    [.lex .ADJ,.lex .NOUN,.lex .VERB].contains part.node.row.grammar.category
+  let selected ← match members with
+    | [member] => do
+      unless eligible member && !member.node.row.grammar.adjunction &&
+          member.node.row.grammar.dependency.isNone do throw .wrongSource
+      pure [member]
+    | _ => do
+      let some layout := Cursor.directLayout members eligible | throw .wrongSource
+      unless layout.shared.isEmpty do throw .conflict
+      layout.members.mapM fun index => do
+        let some member := members[index]? | throw .invalidTree
+        return member
   selected.mapM (fun branch => branch.circumstanceDemand event person)
 
 /-- A circumstance adjunct carries its own explicitly grouped condition
@@ -831,12 +906,28 @@ private def Cursor.obliqueOccurrence (c : Cursor s) : Except Failure SourceObliq
   unless !members.isEmpty do throw .missingEvidence
   return ⟨c.id,prep,members⟩
 
-private def EmbeddedPredication.sourceOccurrence (p : EmbeddedPredication s) :
+/-- Project one embedded clause with one reader for its actual nominal
+arguments. Both the ordinary and qualified view share this construction. -/
+private def EmbeddedPredication.sourceOccurrenceUsing (p : EmbeddedPredication s)
+    (nominal : Cursor s → Except Failure (SourceObjectOccurrence × List SourceQualificationOccurrence)) :
+    Except Failure (SourceClauseOccurrence × List SourceQualificationOccurrence × List SourceQualificationOccurrence) := do
+  let subject ← p.subject.mapM nominal
+  let object ← p.object.mapM nominal
+  let source : SourceClauseOccurrence := ⟨p.clause.id,← p.predicate.predicateOccurrence,
+    subject.map Prod.fst,object.map Prod.fst,← p.obliques.mapM Cursor.obliqueOccurrence⟩
+  return (source,(subject.map Prod.snd).getD [],(object.map Prod.snd).getD [])
+
+def EmbeddedPredication.sourceOccurrence (p : EmbeddedPredication s) :
     Except Failure SourceClauseOccurrence := do
-  return ⟨p.clause.id,← p.predicate.predicateOccurrence,
-    ← p.subject.mapM (fun c => do (← c.nominalHead).objectOccurrence),
-    ← p.object.mapM (fun c => do (← c.nominalHead).objectOccurrence),
-    ← p.obliques.mapM Cursor.obliqueOccurrence⟩
+  let (source,_,_) ← p.sourceOccurrenceUsing fun c => do
+    return (← (← c.nominalHead).objectOccurrence,[])
+  return source
+
+/-- A qualified observation never silently reduces a coordinated nominal
+argument to its first head. Retain both the actual head and its edges. -/
+def EmbeddedPredication.qualifiedSourceOccurrence (p : EmbeddedPredication s) :
+    Except Failure (SourceClauseOccurrence × List SourceQualificationOccurrence × List SourceQualificationOccurrence) :=
+  p.sourceOccurrenceUsing Cursor.qualifiedConditionObject
 
 private def EmbeddedPredication.relativeQualification (p : EmbeddedPredication s) :
     Except Failure SourceRelativeQualification := do
@@ -847,48 +938,6 @@ private def EmbeddedPredication.relativeQualification (p : EmbeddedPredication s
       unless child.modifiers.all (fun m => child.obliques.any (·.id == m.id)) do throw .missingEvidence
       nested := nested ++ [← child.sourceOccurrence]
   return ⟨← p.sourceOccurrence,nested⟩
-
-/-- A condition is not another nominal relation facet. This private view
-is produced only by the selected beneficiary scope compiler, after its
-actual condition inputs and observation demands have been matched. -/
-private structure OwnedNominalCondition (s : Selected db key) where
-  head : Cursor s
-  attachment : Cursor s
-
-private def OwnedNominalCondition.owns (condition : OwnedNominalCondition s)
-    (head attachment : Nat) : Bool :=
-  condition.head.id == head && condition.attachment.id == attachment
-
-/-- Expand only recognized nominal attachments. A nested qualifier is
-visited through its actual nominal spine; shared qualifiers are distributed
-only through the existing coordination layout. Collective attachments and
-unsupported nested clauses remain unresolved. -/
-private def nominalQualificationEdges (fuel : Nat) (governor : Nat) (c : Cursor s)
-    (condition : Option (OwnedNominalCondition s) := none) :
-    Except Failure (List SourceQualificationOccurrence) := do
-  match fuel with
-  | 0 => throw .invalidTree
-  | n+1 =>
-    let some relation := c.node.row.grammar.dependency | throw .wrongSource
-    unless [UD.DepRel.nmod,.amod,.compound].contains relation do throw .wrongSource
-    let group := c.projectedGroup
-    if group.any (fun g => g.modifiers.any (fun m =>
-        m.node.row.grammar.distribution != .distributive)) then throw .missingEvidence
-    let members := group.map (·.members) |>.getD [c]
-    let rows ← members.mapM fun member => do
-      let (head,attached) ← member.nominalStructure
-      let occurrence ← head.objectOccurrence
-      let shared ← match group with
-        | none => pure []
-        | some g => do
-          let some shared := g.modifiersFor member | throw .wrongSource
-          pure shared
-      let nested ← ((shared ++ attached).filter (fun attachment =>
-        !condition.any (fun verified => verified.owns head.id attachment.id))).mapM
-          (fun attachment => nominalQualificationEdges n head.id attachment condition)
-      return ({ governor, attachment := c.id, relation, member := occurrence } : SourceQualificationOccurrence) :: nested.flatten
-    return rows.flatten
-termination_by structural fuel
 
 /-- Read the actual local predicate's lexical manner modifiers once per
 predication; these are separate from the nominal target qualifiers. -/
@@ -921,6 +970,41 @@ private def BoundTarget.participationUsing (target : BoundTarget s)
   return groups.flatMap fun clause => actors.map fun actor => ⟨s.record.site,target.member.id,event,.participation {
     predicate := op, subject := actor, role := .grammaticalSubject,
     participant := actor, target := patient, nominalQualifications := qualifications, beneficiary, relative := clause, manner := manners }⟩
+
+/-- Source-bound target observations use the same member and scope
+projection for strict and subjectless predications. Only actual typed
+statutory or agent adjuncts enter this particular evidence interface. -/
+def BoundTarget.observationDemands {Frame : Type} [TargetFrame s Frame]
+    (target : BoundTarget s Frame) (event : T) :
+    Except Failure (FactKey T × List (Nat × FactKey T)) := do
+  if target.hasCollectiveNominalAttachment then throw .missingEvidence
+  let subject ← (TargetFrame.subject (s := s) target.frame).mapM fun c => do
+    (← c.nominalHead).objectOccurrence
+  let op ← (TargetFrame.predicate (s := s) target.frame).predicateOccurrence
+  let patient ← target.head.objectOccurrence
+  let qualifications ← (target.nominalAttachments.mapM fun attachment => nominalQualificationEdges
+    (attachment.id - attachment.node.start + 1) patient.occurrence attachment)
+  let frame : SourcePredicationEvidence := ⟨subject,op,patient,qualifications.flatten⟩
+  let scopes ← target.modifiers.mapM fun scope => do
+    let some (marker,nominal) := scope.adposition .obl | throw .wrongSource
+    let some meaning := marker.binding.bind (·.meaning) | throw .missingEvidence
+    unless meaning == .legalBasis .sourceRequired || meaning == .participantRole .agent do throw .wrongSource
+    let (head,edges) ← nominal.qualifiedConditionObject
+    let quantifiers ← (← nominal.nominalDependents (· == .det)).mapM fun q => do
+      let some (.quantifier kind) := q.binding.bind (·.meaning) | throw .missingEvidence
+      return (q.id,kind)
+    let evidence : SourceAdjunctEvidence := ⟨scope.id,marker.id,meaning,head,edges,quantifiers⟩
+    return (scope.id,⟨s.record.site,scope.id,event,.adjunctObservation frame evidence⟩)
+  unless (scopes.map Prod.fst).Nodup do throw .conflict
+  return (⟨s.record.site,target.member.id,event,.predicateObservation frame⟩,scopes)
+
+def BoundTarget.observationStatus {Frame : Type} [TargetFrame s Frame] [DecidableEq T]
+    (target : BoundTarget s Frame) (event : T) (force : FactStatus) (facts : Observations T) :
+    Except Failure FactStatus := do
+  let (conduct,scopes) ← target.observationDemands event
+  let scope := target.evaluate force (fun modifier _ _ =>
+    ((scopes.lookup modifier.id).map (·.read facts)).getD .undetermined)
+  return scope.and (conduct.read facts)
 
 /-- Observation demands for one selected target; all targets of a frame
 can reuse the prepared predicate, actors and local manners. -/
@@ -995,6 +1079,61 @@ private def Cursor.beneficiaryScope (scope : Cursor s) (event : T)
   unless plan.inputs == keys.map Prod.fst do throw .missingEvidence
   return (.conditioned ⟨plan,keys⟩, some ⟨head,modifier⟩)
 
+/-- The actual oblique recipient condition and independently sourced
+qualified act remain separate. One matching recipient never establishes
+all subject matter qualifications. -/
+structure RecipientDemand (T : Type) where
+  private mk ::
+  eligibility : AscribedEligibility T ConditionAssessment
+  performance : List (FactKey T)
+
+def RecipientFrame.demands (r : RecipientFrame s) (event : T) (person : ObjectId) :
+    Except Failure (RecipientDemand T) := do
+  let .ok compiled := interpretAssessmentAt (s := s) r.recipients.id r.recipients.node r.recipients.located |
+    throw .wrongSource
+  let some plan := compiled | throw .missingEvidence
+  let some group := r.recipients.coordination | throw .wrongSource
+  unless group.modifiers.isEmpty && r.recipients.node.row.group.isSome do throw .wrongSource
+  -- The selected condition compiler has already validated source order
+  -- and unique inputs. A member may contribute its head and separately
+  -- marked nominal qualifiers. Bind each actual input once to its member.
+  let mut remaining ← plan.inputs.mapM fun input => do
+    return (input,(← query s input).id)
+  let mut keys := []
+  for member in group.members do
+    let memberInputs := remaining.takeWhile (fun (_,id) => member.node.start ≤ id && id ≤ member.id)
+    unless !memberInputs.isEmpty do throw .missingEvidence
+    remaining := remaining.drop memberInputs.length
+    let (head,attachments) ← member.nominalStructure
+    let category ← head.objectOccurrence
+    let qualifiers ← attachments.mapM fun attachment =>
+      nominalQualificationEdges (attachment.id - attachment.node.start + 1) head.id attachment
+    let edges := qualifiers.flatten
+    for (input,id) in memberInputs do
+      let scope ← if id == head.id then pure edges else do
+        let [edge] := edges.filter (·.member.occurrence == id) | throw .wrongSource
+        pure [edge]
+      keys := (input,(⟨s.record.site,id,event,.qualifiedMembership person category scope⟩ : FactKey T)) :: keys
+  keys := keys.reverse
+  unless remaining.isEmpty && plan.inputs == keys.map Prod.fst do throw .missingEvidence
+  return ⟨⟨plan,keys⟩,← r.frame.participationDemands event (some person)⟩
+
+/-- A recipient qualification is decided separately from the event's
+other facets. The qualifier key contains the actual selected recipient
+and predicate/target occurrences; an unrelated observation cannot answer it. -/
+def RecipientDemand.qualificationReports [DecidableEq T] (d : RecipientDemand T)
+    (scope : FactStatus) (actor : ObjectId) (facts : Observations T) :
+    Option (List (ObjectId × FactStatus)) := do
+  let eligible := ((bindConditionObservations d.eligibility.plan d.eligibility.demands).evaluate facts).status
+  let groups ← d.performance.mapM fun key => do
+    let .participation p := key.role | none
+    let keys ← key.participationQualificationDemands
+    keys.mapM fun k => do
+      let .participationQualification q := k.role | none
+      return (q.edge.member.identity,scope.and ((FactStatus.ofBool (p.subject.identity == actor)).and
+        (eligible.and (k.read facts))))
+  return groups.flatten
+
 /-- A direct recipient and a sole actual possessive owner are different
 source scopes. Other dependent relations cannot substitute for the owner. -/
 private def BoundTarget.beneficiarySource (target : BoundTarget s) :
@@ -1046,6 +1185,145 @@ def Predication.beneficiaryDemands (frame : Predication s) (event : T) (person :
     results := results ++ [⟨← (← source.nominalHead).objectOccurrence, eligibility,
       ← target.participationUsing op actors event (some person) manners condition⟩]
   return results
+
+/-- A direct observation of a complete legal premise may be refined into
+independent source-bound observations. Refinements are read only when
+supplied; conflicting direct and detailed evidence stays undetermined. -/
+structure PurposePremise (T : Type) where
+  private mk ::
+  input : Lean.Name
+  direct : FactKey T
+  refinements : List (FactKey T)
+  detail : Option (Observations T → FactStatus)
+
+def PurposePremise.read [DecidableEq T] (p : PurposePremise T) (facts : Observations T) : FactStatus :=
+  match p.detail with
+  | none => p.direct.read facts
+  | some evaluate => refineObservation p.direct p.refinements evaluate facts
+
+/-- The common condition compiler owns applicability. Each actual matrix
+measure retains independent performance evidence of this issuer, provider,
+item, event and selected source. -/
+structure PurposeDemand (T : Type) where
+  private mk ::
+  issuer : ObjectId
+  plan : CompiledCondition Facts ConditionAssessment
+  premises : List (PurposePremise T)
+  measures : List (ObjectId × FactKey T)
+
+private def PurposeDemand.facts [DecidableEq T] (p : PurposeDemand T) (observations : Observations T) : Facts :=
+  fun input => ((p.premises.find? (·.input == input)).map (·.read observations)).getD .undetermined
+
+def PurposeDemand.assessment [DecidableEq T] (p : PurposeDemand T) (scope : FactStatus)
+    (observations : Observations T) : ConditionAssessment :=
+  let result := p.plan.evaluate (p.facts observations)
+  let status := scope.and result.status
+  { result with status, pending := if status == .undetermined then result.pending else [] }
+
+def PurposeDemand.applicability [DecidableEq T] (p : PurposeDemand T) (authority : ObjectId)
+    (scope : FactStatus) (observations : Observations T) : List (NKind × ObjectId × FactStatus) :=
+  if authority != p.issuer then [] else
+    let applicable := (p.assessment scope observations).status
+    p.measures.map (fun (action,_) => (.purpose,action,applicable))
+
+def PurposeDemand.performance [DecidableEq T] (p : PurposeDemand T) (authority : ObjectId)
+    (scope : FactStatus) (observations : Observations T) : List (NKind × ObjectId × FactStatus) :=
+  if authority != p.issuer then [] else
+    let applicable := (p.assessment scope observations).status
+    p.measures.map (fun (action,key) => (.purpose,action,applicable.and (key.read observations)))
+
+/-- An explicit existential branch group under a nominal category, with
+a sole owner, licenses membership evidence for each actual branch. No
+ordinary lexical compound is inferred to be a class union. -/
+private def Cursor.providerPremise (member : Cursor s) [DecidableEq T] (event : T) (provider : ObjectId) :
+    Except Failure (PurposePremise T) := do
+  let some input := member.node.row.input | throw .missingEvidence
+  let hit ← query s input
+  let (head,attachments) ← member.nominalStructure
+  unless hit.id == head.id do throw .wrongSource
+  let category ← head.objectOccurrence
+  let qualifiers ← attachments.mapM fun attachment =>
+    nominalQualificationEdges (attachment.id - attachment.node.start + 1) head.id attachment
+  let direct : FactKey T := ⟨s.record.site,head.id,event,.qualifiedMembership provider category qualifiers.flatten⟩
+  let branches := attachments.filter (fun a => (a.binding.bind (·.meaning)) == some (.quantifier .existential))
+  match branches with
+  | [] => return ⟨input,direct,[],none⟩
+  | [branch] => do
+    unless branch.node.row.grammar.dependency == some .compound do throw .wrongSource
+    let [owner] := attachments.filter (fun a => a.node.row.grammar.dependency == some .nmod) |
+      throw .missingField
+    unless attachments.length == 2 do throw .wrongSource
+    let ownerId ← (← owner.nominalHead).objectId
+    let some group := branch.projectedGroup | throw .wrongSource
+    unless group.modifiers.isEmpty do throw .missingEvidence
+    let keys ← group.members.mapM fun m => do
+      let (head,localAttachments) ← m.nominalStructure
+      unless localAttachments.isEmpty do throw .wrongSource
+      return (⟨s.record.site,head.id,event,.membership provider ownerId (← head.objectId)⟩ : FactKey T)
+    return ⟨input,direct,keys,some (fun facts => FactStatus.any (keys.map (·.read facts)))⟩
+  | _ => throw .conflict
+
+/-- Read the single actual purpose predicate's own condition: statutory
+applicability or occurrence of the qualified activity. The latter may
+have an explicitly existential use group, not an arbitrary disjunction. -/
+private def PurposeFrame.conductPremise (p : PurposeFrame s) [DecidableEq T] (event : T)
+    (provider item : ObjectId) : Except Failure (PurposePremise T) := do
+  let some host := p.content.predicate.parent? | throw .wrongSource
+  let some input := host.node.row.input | throw .missingEvidence
+  let hit ← query s input
+  let some target := p.content.object | throw .missingField
+  let (head,attachments) ← target.nominalStructure
+  let category ← head.objectId
+  let op ← p.content.predicate.objectId
+  match p.content.modifiers with
+  | [scope] => do
+    let source ← scope.statutorySource
+    let sourceHead ← source.occurrence.nominalHead
+    -- This statutory activity names the source category, not an arbitrary
+    -- case asset. A concrete asset needs its own typed category evidence.
+    unless hit.id == sourceHead.id && item == category do throw .wrongSource
+    return ⟨input,⟨s.record.site,sourceHead.id,event,.applicability source.law source.provision op provider category⟩,[],none⟩
+  | [] => do
+    unless hit.id == p.content.predicate.id do throw .wrongSource
+    let direct : FactKey T := ⟨s.record.site,hit.id,event,.qualifiedRelation provider op category item⟩
+    let uses := attachments.filter (fun a => (a.binding.bind (·.meaning)) == some (.quantifier .existential))
+    match uses with
+    | [] => if attachments.isEmpty then return ⟨input,direct,[],none⟩ else throw .missingEvidence
+    | [use] => do
+      unless use.node.row.grammar.dependency == some .compound && attachments.length == 1 do throw .wrongSource
+      let some group := use.projectedGroup | throw .wrongSource
+      unless group.modifiers.isEmpty do throw .missingEvidence
+      let keys ← group.members.mapM fun m => do
+        let (head,localAttachments) ← m.nominalStructure
+        unless localAttachments.isEmpty do throw .wrongSource
+        return (⟨s.record.site,head.id,event,.association item category (← head.objectId)⟩ : FactKey T)
+      let occurrence : FactKey T := ⟨s.record.site,hit.id,event,.relation provider op item⟩
+      return ⟨input,direct,occurrence :: keys,
+        some (fun facts => (occurrence.read facts).and (FactStatus.any (keys.map (·.read facts))))⟩
+    | _ => throw .conflict
+  | _ => throw .wrongSource
+
+/-- Read one selected ccomp and its exact premise list once. A provider
+condition and an activity condition cannot borrow one another's fact,
+even when they refer to the same underlying object identity. -/
+def PurposeFrame.demands (p : PurposeFrame s) [DecidableEq T] (event : T)
+    (provider item : ObjectId) : Except Failure (PurposeDemand T) := do
+  let some subject := p.content.subject | throw .missingField
+  unless subject.node.row.group.isSome do throw .wrongSource
+  let some group := subject.coordination | throw .wrongSource
+  unless group.modifiers.isEmpty do throw .missingEvidence
+  let providers ← group.members.mapM (fun member => member.providerPremise event provider)
+  let conduct ← p.conductPremise event provider item
+  let .ok compiled := interpretAssessmentAt (s := s) p.clause.id p.clause.node p.clause.located |
+    throw .wrongSource
+  let some plan := compiled | throw .missingEvidence
+  let premises := providers ++ [conduct]
+  unless plan.inputs == premises.map (·.input) do throw .wrongSource
+  let issuer ← (← p.issuer.nominalHead).objectId
+  let measures ← p.governors.mapM fun action => do
+    let id ← action.objectId
+    return (id,(⟨s.record.site,action.id,event,.qualifiedRelation issuer id provider item⟩ : FactKey T))
+  return ⟨issuer,plan,premises,measures⟩
 
 /-- A single actual thematic participant group belongs to the ascribed
 predicate; each member keeps its own source occurrence and qualified object. -/

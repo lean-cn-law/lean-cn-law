@@ -66,19 +66,19 @@ formalized_article article21
               model encourageFacilities : ObjectId := ⟨"cn.constitution.art21.encourageFacilities"⟩ =>
                 { explanation := "政策上的鼓励；不从此认定设施审批。" }
           | CCONJ "和"
-          | VERB "支持" =>
+          | VERB "支持" .conj =>
               model supportFacilities : ObjectId := ⟨"cn.constitution.art21.supportFacilities"⟩ =>
                 { explanation := "与鼓励共用举办设施的从句。" }
         | S .ccomp model support := NKind.purpose  -- AI 层级原文：从句｜农村集体经济组织、国家企业事业组织和街道组织举办各种医疗卫生设施
-          | NOUN .any  -- AI 层级原文：名词短语｜农村集体经济组织、国家企业事业组织和街道组织
+          | NOUN .nsubj .any  -- AI 层级原文：名词短语｜农村集体经济组织、国家企业事业组织和街道组织
             | NOUN condition ruralOrganization use_term boundedRuralRights.ruralCollectiveOrganizationTerm  -- AI 层级原文：名词短语｜农村集体经济组织
-              | ADJ "农村" =>
+              | ADJ "农村" .amod =>
                   model ruralScope := ruralOperatingSystem.ruralScope =>
                     { explanation := "复用第八条的农村范围。" }
-              | ADJ "集体" =>
+              | ADJ "集体" .amod =>
                   model collectiveScope := ruralOperatingSystem.collectiveScope =>
                     { explanation := "复用集体性质，不把同段的街道组织放入其中。" }
-              | NOUN "经济" =>
+              | NOUN "经济" .compound =>
                   model economicScope := ruralOperatingSystem.economicScope =>
                     { explanation := "限定第一类为经济组织。" }
               | NOUN "组织" =>
@@ -86,12 +86,12 @@ formalized_article article21
                     { explanation := "第一类承接第八条农村集体经济组织。" }
             | PUNCT "、"
             | NOUN .conj condition stateInstitution use_term encourageSocialEducation.stateEnterpriseInstitutionTerm  -- AI 层级原文：名词短语｜国家企业事业组织
-              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家
+              | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜国家
                 | NOUN "国家" =>
                     model nationalProvider := stateNature.subject =>
                       { explanation := "同时限定企业组织和事业组织，不引申为政府机关。" }
               | NOUN  -- AI 层级原文：名词短语｜企业事业组织
-                | NOUN .adjunction as stateBodies  -- AI 层级原文：名词短语·修饰｜企业事业
+                | NOUN .adjunction .compound as stateBodies model stateKinds : CnLaw.LegalModel.ScopeQuantifier := .existential  -- AI 层级原文：名词短语·修饰｜企业事业
                   | NOUN "企业" =>
                       model enterprise := encourageSocialEducation.enterpriseBranch =>
                         { explanation := "复用第十九条国家企业事业组织的企业侧。" }
@@ -103,7 +103,7 @@ formalized_article article21
                       { explanation := "第二类组织承接第十九条的范围。" }
             | CCONJ "和", { explanation := "三类举办主体任选其一，非要求共同举办。" }
             | NOUN .conj condition streetOrganization export_term streetOrganizationsTerm  -- AI 层级原文：名词短语｜街道组织
-              | NOUN "街道" =>
+              | NOUN "街道" .nmod =>
                   model streetScope : ObjectId := ⟨"cn.constitution.art21.streetScope"⟩ =>
                     { explanation := "限定街道组织，不能凭所在地推定为街道办事处。" }
               | NOUN "组织" =>
@@ -113,14 +113,14 @@ formalized_article article21
             | VERB "举办" =>
                 model hostingHealthFacility : ObjectId := ⟨"cn.constitution.art21.hostingHealthFacility"⟩ =>
                   { explanation := "所鼓励的行为是举办各种医疗卫生设施。" }
-            | NOUN  -- AI 层级原文：名词短语｜各种医疗卫生设施
+            | NOUN .obj  -- AI 层级原文：名词短语｜各种医疗卫生设施
               | DET "各种" => model facilityKinds : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                   { explanation := "按适用设施种类逐项考察，不限单一种类。" }
-              | NOUN  -- AI 层级原文：名词短语｜医疗卫生
+              | NOUN .compound model facilityUses : CnLaw.LegalModel.ScopeQuantifier := .existential  -- AI 层级原文：名词短语｜医疗卫生
                 | NOUN "医疗" =>
                     model facilityCare := promotePublicHealth.serviceCare =>
                       { explanation := "两种鼓励行为均指举办医疗或卫生设施。" }
-                | NOUN "卫生" =>
+                | NOUN "卫生" .conj =>
                     model facilityHygiene := promotePublicHealth.serviceHygiene =>
                       { explanation := "同一设施须有医疗卫生用途之一。" }
               | NOUN "设施" =>
@@ -208,193 +208,184 @@ end CnLaw.Semantics.Constitution.HealthAndSports
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
+import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«008-CollectiveEconomy»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«017-CollectiveEnterprise»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«019-Education»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«021-HealthAndSports»
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Semantics.Constitution
-open CnLaw.Semantics.Constitution.CollectiveEconomy
-open CnLaw.Semantics.Constitution.Education
+namespace CnLaw.StaticArticle21Checks
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.GeneralPrinciple
+open CnLaw.Semantics.Constitution.EthnicRelations CnLaw.Semantics.Constitution.EconomicSystem CnLaw.Semantics.Constitution.CollectiveEconomy
+open CnLaw.Semantics.Constitution.CollectiveEnterprise CnLaw.Semantics.Constitution.Education
+open CnLaw.Semantics.Constitution.Tests.Sources
+private def states := [FactStatus.established,.negated,.undetermined]
+private def state : ObjectId := ⟨"cn-prc"⟩
+private def id19 (s : String) : ObjectId := ⟨"cn.constitution.art19." ++ s⟩
+private def id21 (s : String) : ObjectId := ⟨"cn.constitution.art21." ++ s⟩
+private def subjectPeople : ObjectId := ⟨"cn.constitution.people"⟩
 open CnLaw.Semantics.Constitution.HealthAndSports
-
-private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article21] article21).getD []
-#guard sentences.length == 12
-#guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
-#guard (sentences.filter (·.source.provision.paragraph == "1")).length == 6
-#guard (sentences.filter (·.source.provision.paragraph == "2")).length == 6
-
-private def health := promotePublicHealth.model.expected
-private def sportsRows21 (actor : ObjectId)
-    (evidence : ObjectId → ObjectId → ObjectId → FactStatus) :
+private def inputs := [article1,article2,article4,article6,article8,article17,article19,article21]
+private def selectedRows (article : Article Edition Label Bindings) (e : Edition) (owner : Lean.Name)
+    (actions : List Lean.Name) : Option (List (NKind × ObjectId × ObjectId × List ObjectId)) := do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article.key owner) e).toOption
+  let rows ← actions.mapM fun name => do
+    let hit ← (query s name).toOption
+    let frame ← hit.cursor.predication.toOption
+    let kind ← frame.modality
+    let keys ← (frame.participationDemands (0 : Nat)).toOption
+    keys.mapM fun k => do
+      let .participation p := k.role | none
+      guard (p.subject.identity == state && p.predicate.occurrence == hit.id && k.site == s.record.site)
+      return (kind,← p.predicate.identity,p.target.identity,p.qualifiers.map (·.identity))
+  return rows.flatten
+private def observedRows (article : Article Edition Label Bindings) (e : Edition) (owner : Lean.Name)
+    (actions : List Lean.Name) (scope : FactStatus) (actor : ObjectId) (performed : ObjectId → ObjectId → FactStatus)
+    (facet : ObjectId → ObjectId → ObjectId → FactStatus) (onlyActor : Bool := false) :
     Option (List (ObjectId × ObjectId × FactStatus)) := do
-  let rows ← (promoteSports.actions.query.evaluate
-    (PredicateMemberCase.mk actor (.dependency .obj) (fun frame member =>
-      Observation.predicateMemberQualifications frame member evidence) none)).toOption
-  let grouped ← rows.mapM fun (frame, reports) => do
-    let action ← frame.predicate
-    reports.mapM fun report => do
-      let target ← report.member.value
-      return (action,target,report.status)
-  return grouped.flatten
-
-private def sportsScope21 (actor : ObjectId)
-    (evidence : ObjectId → ObjectId → ObjectId → FactStatus) : Option (NKind × FactStatus) := do
-  let [frame] := promoteSports.actions.filter (fun frame =>
-    (frame.argumentAt? .obj).any fun arg =>
-      arg.nominalFrames.any fun target => target.directQualifications.any (·.role == .amod)) | none
-  let subject ← frame.subjectBinding?
-  guard (subject.value == some actor)
-  let action ← frame.predicate
-  let argument ← frame.argumentAt? .obj
-  let [target] := argument.nominalFrames | none
-  let [qualification] := target.directQualifications.filter (·.role == .amod) | none
-  let modality ← frame.modality?.orElse (fun _ => match frame.scopedModalities with
-    | [kind] => some kind.value | _ => none)
-  return (modality,evidence action target.head qualification.modifier.value)
-
-#guard promotePublicHealth.modality == .duty
-#guard promoteSports.modality == .duty
-#guard promotePublicHealth.modernMedicine != promotePublicHealth.traditionalMedicine
-#guard promotePublicHealth.healthActivities != promoteSports.sportsActivities
-
-#guard promotePublicHealth.support.effect == .purpose
-#guard promotePublicHealth.support.activeStatus (.established, .established, .negated, .negated, .established)
-  == .established
-#guard promotePublicHealth.support.activeStatus (.established, .negated, .established, .negated, .established)
-  == .established
-#guard promotePublicHealth.support.activeStatus (.established, .negated, .negated, .established, .established)
-  == .established
-#guard promotePublicHealth.support.activeStatus (.established, .negated, .negated, .undetermined, .established)
-  == .undetermined
-#guard promotePublicHealth.support.activeStatus (.established, .established, .negated, .negated, .negated)
-  == .negated
-
-private def facilities (category : ObjectId) (hosts : FactStatus) :=
-  promotePublicHealth.supportFor .established (fun id => if category == id then .established else .negated)
-    (fun id => if id == promotePublicHealth.hostingHealthFacility then hosts else .negated)
-
-#guard [boundedRuralRights.participatingOrganization, encourageSocialEducation.stateInstitution,
-        promotePublicHealth.streetOrganization].all fun category =>
-  facilities category .established ==
-    [(.purpose, promotePublicHealth.encourageFacilities, .established),
-     (.purpose, promotePublicHealth.supportFacilities, .established)]
-#guard facilities promotePublicHealth.streetOrganization .undetermined ==
-  [(.purpose, promotePublicHealth.encourageFacilities, .undetermined),
-   (.purpose, promotePublicHealth.supportFacilities, .undetermined)]
-#guard facilities promotePublicHealth.healthActivities .established ==
-  [(.purpose, promotePublicHealth.encourageFacilities, .negated),
-   (.purpose, promotePublicHealth.supportFacilities, .negated)]
-#guard health.duties promotePublicHealth.state ==
-  [(promotePublicHealth.developServices, promotePublicHealth.healthServices),
-   (promotePublicHealth.developMedicines, promotePublicHealth.modernMedicine),
-   (promotePublicHealth.developMedicines, promotePublicHealth.traditionalMedicine),
-   (promotePublicHealth.runHealthActivities, promotePublicHealth.healthActivities),
-   (promotePublicHealth.protectHealth, promotePublicHealth.publicHealth)]
-#guard (sportsRows21 promotePublicHealth.state (fun _ _ _ => .established)).map (List.map (·.2.1)) ==
-  some [promoteSports.sportServices, promoteSports.sportsActivities, promoteSports.physique]
-
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article.key owner) e).toOption
+  let groups ← actions.mapM fun name => do
+    let frame ← (← (query s name).toOption).cursor.predication.toOption
+    let keys ← (frame.participationDemands (0 : Nat)).toOption
+    let rows ← keys.mapM fun k => do
+      let .participation p := k.role | none
+      let verb ← p.predicate.identity
+      let qs ← k.participationQualificationDemands
+      let details ← qs.mapM fun q => do
+        let .participationQualification value := q.role | none
+        return (q,facet verb p.target.identity value.edge.member.identity)
+      let report ← k.qualifiedParticipationReport scope actor ((k,performed verb p.target.identity) :: details)
+      return if onlyActor && actor != p.subject.identity then none else some (verb,p.target.identity,report.applicability.and report.observed)
+    return rows.filterMap id
+  return groups.flatten
+private def modeAt (article : Article Edition Label Bindings) (owner field : Lean.Name) (kind : NKind) : Bool :=
+  (show Option Bool from do
+    let db ← (History.registryFor inputs).toOption
+    let s ← (db.atEdition (article.key owner) .enacted1982).toOption
+    let hit ← (query s field).toOption
+    return hit.cursor.modality == some kind).getD false
+private def purposeAt (article : Article Edition Label Bindings) (e : Edition) (owner field : Lean.Name)
+    (provider item : ObjectId) : Option (PurposeDemand Nat) := do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article.key owner) e).toOption
+  let p ← (← (query s field).toOption).cursor.purposeFrame.toOption
+  (p.demands 0 provider item).toOption
+private def sites21 := (HistoricalCorpus.checkedSites inputs article21).getD []
+#guard sites21.length == 12
+#guard (sites21.map (·.source.provision.edition)).eraseDups.length == 6
+#guard (sites21.filter (·.source.provision.paragraph == "1")).length == 6
+#guard (sites21.filter (·.source.provision.paragraph == "2")).length == 6
+#guard modeAt article21 `promotePublicHealth `promotePublicHealth.modality .duty
+#guard modeAt article21 `promoteSports `promoteSports.modality .duty
+private def healthActions := [`promotePublicHealth.developServices,`promotePublicHealth.developMedicines,`promotePublicHealth.runHealthActivities,`promotePublicHealth.protectHealth]
+private def sportsActions := [`promoteSports.developSports,`promoteSports.runSports,`promoteSports.strengthenPhysique]
+private def healthShape e := selectedRows article21 e `promotePublicHealth healthActions
+private def sportsShape e := selectedRows article21 e `promoteSports sportsActions
+#guard (healthShape .enacted1982).any fun rows => (rows[1]?).any (fun (_,_,a,_) => (rows[2]?).any (fun (_,_,b,_) => a != b))
+#guard (healthShape .enacted1982).any fun rows => (sportsShape .enacted1982).any fun sports => (rows[3]?).any (fun (_,_,a,_) => (sports[1]?).any (fun (_,_,b,_) => a != b))
 private def organizer : ObjectId := ⟨"case.neighborhood-organization"⟩
 private def clinic : ObjectId := ⟨"case.clinic"⟩
-private def testFacilitySupport (classified : ObjectId) (typeEvidence : FactStatus) :=
-  promotePublicHealth.facilitySupportOn .established organizer clinic
-    (fun who kind => if who == organizer && kind == promotePublicHealth.streetOrganization
-      then .established else .negated)
-    (fun who asset act category =>
-      if who == organizer && asset == clinic && act == promotePublicHealth.hostingHealthFacility &&
-         category == promotePublicHealth.facility then .established else .negated)
-    (fun asset category use => if asset == classified && category == promotePublicHealth.facility &&
-      use == promotePublicHealth.facilityHygiene then typeEvidence else .negated)
+private def supportKeys := [`promotePublicHealth.ruralOrganization,`promotePublicHealth.stateInstitution,`promotePublicHealth.streetOrganization,`promotePublicHealth.hostingHealthFacility]
+private def purpose21 e := purposeAt article21 e `promotePublicHealth `promotePublicHealth.support organizer clinic
+private def supportStatus (scope a b c host : FactStatus) : Option FactStatus := do
+  let d ← purpose21 .enacted1982
+  guard (d.plan.inputs == supportKeys)
+  return (d.assessment scope (d.premises.map (·.direct) |>.zip [a,b,c,host])).status
+#guard modeAt article21 `promotePublicHealth `promotePublicHealth.support .purpose
+#guard supportStatus .established .established .negated .negated .established == some .established
+#guard supportStatus .established .negated .established .negated .established == some .established
+#guard supportStatus .established .negated .negated .established .established == some .established
+#guard supportStatus .established .negated .negated .undetermined .established == some .undetermined
+#guard supportStatus .established .established .negated .negated .negated == some .negated
+private def expectedMeasures (status : FactStatus) : List (NKind × ObjectId × FactStatus) := [(.purpose,id21 "encourageFacilities",status),(.purpose,id21 "supportFacilities",status)]
+private def facilities (category : ObjectId) (hosts : FactStatus) : Option (List (NKind × ObjectId × FactStatus)) := do
+  let d ← purpose21 .enacted1982
+  let [rural,national,street,conduct] := d.premises | none
+  let facts ← [rural,national,street].mapM fun p => do
+    let .qualifiedMembership provider source _ := p.direct.role | none
+    guard (provider == organizer)
+    return (p.direct,FactStatus.ofBool (source.identity == category))
+  let .qualifiedRelation provider op target asset := conduct.direct.role | none
+  guard (provider == organizer && op == id21 "hostingHealthFacility" && target == id21 "healthcareFacility" && asset == clinic)
+  return d.applicability state .established (facts ++ [(conduct.direct,hosts)])
+#guard [⟨"cn.constitution.art8.ruralCollectiveEconomicOrganization"⟩,id19 "stateInstitution",id21 "streetOrganization"].all fun category => facilities category .established == some (expectedMeasures .established)
+#guard facilities (id21 "streetOrganization") .undetermined == some (expectedMeasures .undetermined)
+#guard facilities (id21 "healthActivities") .established == some (expectedMeasures .negated)
+#guard History.supportedEditions.all fun e => (healthShape e).any fun rows => rows.map (fun (_,a,t,_) => (a,t)) == [(id21 "developServices",id21 "healthServices"),(id21 "developMedicines",id21 "modernMedicine"),(id21 "developMedicines",id21 "traditionalMedicine"),(id21 "runHealthActivities",id21 "healthActivities"),(id21 "protectHealth",id21 "publicHealth")]
+private def healthRows actor evidence := observedRows article21 .enacted1982 `promotePublicHealth healthActions .established actor (fun _ _ => .established) evidence true
+private def sportsRows actor evidence := observedRows article21 .enacted1982 `promoteSports sportsActions .established actor (fun _ _ => .established) evidence true
+#guard (sportsRows state (fun _ _ _ => .established)).map (List.map (·.2.1)) == some [id21 "sportServices",id21 "sportsActivities",id21 "physique"]
+private def refinedFacility (classified : ObjectId) (typeEvidence : FactStatus) (branch : Option ObjectId := none)
+    (authority : ObjectId := state) (missing : Option ObjectId := none) : Option (List (NKind × ObjectId × FactStatus)) := do
+  let d ← purpose21 .enacted1982
+  let [rural,national,street,conduct] := d.premises | none
+  let [hosting,care,hygiene] := conduct.refinements | none
+  let .relation who op asset := hosting.role | none
+  let .association assetC categoryC useC := care.role | none
+  let .association assetH categoryH useH := hygiene.role | none
+  guard (who == organizer && asset == clinic && op == id21 "hostingHealthFacility" && assetC == clinic && assetH == clinic && categoryC == id21 "healthcareFacility" && categoryH == categoryC && useC == id21 "medicalCare" && useH == id21 "healthServicesAspect")
+  let facts ← national.refinements.mapM fun key => do
+    let .membership who country kind := key.role | none
+    guard (who == organizer && country == state)
+    return (key,FactStatus.ofBool (some kind == branch))
+  let .qualifiedMembership who streetClass _ := street.direct.role | none
+  guard (who == organizer && streetClass.identity == id21 "streetOrganization")
+  let measures ← d.measures.mapM fun (action,key) => do
+    let .qualifiedRelation issuer verb who asset := key.role | none
+    guard (issuer == state && verb == action && who == organizer && asset == clinic)
+    return (key,if some action == missing then .undetermined else .established)
+  let obs := [(rural.direct,.negated),(street.direct,.ofBool branch.isNone),(hosting,.established),
+    (care,if branch.isSome && classified == clinic then typeEvidence else .negated),
+    (hygiene,if branch.isNone && classified == clinic then typeEvidence else .negated)] ++ facts ++ measures
+  return d.performance authority .established obs
+#guard refinedFacility clinic .established == some (expectedMeasures .established)
+#guard refinedFacility clinic .undetermined == some (expectedMeasures .undetermined)
+#guard refinedFacility organizer .established == some (expectedMeasures .negated)
+private def sportsScope21 (actor : ObjectId) (evidence : ObjectId → ObjectId → ObjectId → FactStatus) : Option (NKind × FactStatus) := do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article21.key `promoteSports) .enacted1982).toOption
+  let verb ← (query s `promoteSports.runSports).toOption
+  let frame ← verb.cursor.predication.toOption
+  let kind ← frame.modality
+  let [key] ← (frame.participationDemands (0 : Nat)).toOption | none
+  let .participation p := key.role | none
+  guard (p.subject.identity == actor && kind == .duty)
+  let qs ← key.participationQualificationDemands
+  let [amod] := qs.filter (fun q => match q.role with | .participationQualification v => v.edge.relation == .amod | _ => false) | none
+  let .participationQualification v := amod.role | none
+  let action ← p.predicate.identity
+  return (kind,amod.read [(amod,evidence action p.target.identity v.edge.member.identity)])
+#guard sportsScope21 state (fun act target style => if (act,target,style) == (id21 "runSports",id21 "sportsActivities",id21 "sportsMassParticipation") then .established else .negated) == some (.duty,.established)
+#guard (HistoricalCorpus.checkedSites inputs article21).isSome
+#guard (HistoricalCorpus.checkedSites inputs article21 (fun site index => if site.source.provision.paragraph == "1" then
+ (HistoricalCorpus.childSpellings index).any fun groups => groups.contains ["群众性的","卫生","活动"] && groups.contains ["现代医药","和","我国传统医药"] && groups.contains ["农村集体经济组织、国家企业事业组织和街道组织","举办各种医疗卫生设施"] else true)).isSome
+#guard (HistoricalCorpus.checkedSites inputs article21 (fun site index => if site.source.provision.paragraph == "2" then
+ (HistoricalCorpus.childSpellings index).any fun groups => groups.contains ["群众性的","体育","活动"] else true)).isSome
+#guard (healthRows state (fun _ _ key => if key == id21 "massParticipation" then .undetermined else .established)).map (List.filter (·.2.2 != .established)) == some [(id21 "runHealthActivities",id21 "healthActivities",.undetermined)]
+#guard (healthRows state (fun _ target key => if target == id21 "traditionalMedicine" && key == state then .undetermined else .established)).map (List.filter (·.2.2 != .established)) == some [(id21 "developMedicines",id21 "traditionalMedicine",.undetermined)]
+#guard (healthRows state (fun act obj key => if act == id21 "developServices" && obj == id21 "healthServices" && key == id21 "healthServicesAspect" then .negated else .established)).map (List.filter (·.2.2 != .established)) == some [(id21 "developServices",id21 "healthServices",.negated)]
+#guard (sportsRows state (fun _ _ key => if key == subjectPeople then .undetermined else .established)).map (List.filter (·.2.2 != .established)) == some [(id21 "strengthenPhysique",id21 "physique",.undetermined)]
+#guard healthRows ⟨"other"⟩ (fun _ _ _ => .established) == some [] && sportsRows ⟨"other"⟩ (fun _ _ _ => .established) == some []
+#guard History.supportedEditions.all fun e => (sportsShape e).any fun rows => rows == [(.duty,id21 "developSports",id21 "sportServices",[id21 "sportsDomain"]),(.duty,id21 "runSports",id21 "sportsActivities",[id21 "sportsMassParticipation",id21 "sportsDomain"]),(.duty,id21 "strengthenPhysique",id21 "physique",[subjectPeople])]
+#guard (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article21.key `promoteSports) .enacted1982).toOption
+  let hit ← (query s `promoteSports.runSports).toOption
+  let frame ← hit.cursor.predication.toOption
+  let changed := s.record.tree.rows.zipIdx.map fun (row,i) => if i == frame.object.id then {row with grammar := {row.grammar with dependency := some .obl}} else row
+  let cert ← certify changed
+  return cert.index.text == s.record.tree.index.text && !validate s s.record.site changed).getD false
+#guard [id19 "educationEnterpriseOrganizer",id19 "educationInstitutionOrganizer"].all fun branch => [id21 "encourageFacilities",id21 "supportFacilities"].all fun missing =>
+  (refinedFacility clinic .established (some branch) state (some missing)).any fun results => results.map (·.2.1) == [id21 "encourageFacilities",id21 "supportFacilities"] && results.filter (·.2.2 != .established) == [(.purpose,missing,.undetermined)]
+#guard refinedFacility clinic .established (some (id19 "educationInstitutionOrganizer")) ⟨"other"⟩ (some (id21 "supportFacilities")) == some [] && refinedFacility clinic .established (some (id21 "healthActivities")) state (some (id21 "encourageFacilities")) == some (expectedMeasures .negated)
+#guard states.all fun a => states.all fun b => states.all fun c => states.all fun d => supportStatus .established a b c d == some ((a.or (b.or c)).and d)
 
-#guard (testFacilitySupport clinic .established).all (·.2.2 == .established)
-#guard (testFacilitySupport clinic .undetermined).all (·.2.2 == .undetermined)
-#guard (testFacilitySupport organizer .established).all (·.2.2 == .negated)
-#guard sportsScope21 promoteSports.state
-  (fun act target style => if act == promoteSports.runSports && target == promoteSports.sportsActivities &&
-    style == promoteSports.massParticipation then .established else .negated) == some (.duty, .established)
-
-#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article21] article21).isSome
-
-#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article21] article21 (fun site index => if site.source.provision.paragraph == "1" then
-  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
-    groups.contains ["群众性的", "卫生", "活动"] && groups.contains ["现代医药", "和", "我国传统医药"] &&
-    groups.contains ["农村集体经济组织、国家企业事业组织和街道组织", "举办各种医疗卫生设施"]
-  else true)).isSome
-#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article21] article21 (fun site index => if site.source.provision.paragraph == "2" then
-  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
-    groups.contains ["群众性的", "体育", "活动"]
-  else true)).isSome
-
-open promotePublicHealth in
-#guard (healthEvidence state
-    (fun _ _ key => if key == massParticipation then .undetermined else .established)
-    (fun _ _ => .established)).filter (·.2.2 != .established) ==
-  [(runHealthActivities, healthActivities, .undetermined)]
-open promotePublicHealth in
-#guard (healthEvidence state (fun _ _ _ => .established)
-    (fun target country => if target == traditionalMedicine && country == state
-      then .undetermined else .negated)).filter (·.2.2 != .established) ==
-  [(developMedicines, traditionalMedicine, .undetermined)]
-open promotePublicHealth in
-#guard (healthEvidence state
-    (fun act obj key => if act == developServices && obj == healthServices && key == serviceHygiene
-      then .negated else .established)
-    (fun _ _ => .established)).filter (·.2.2 != .established) ==
-  [(developServices, healthServices, .negated)]
-open promoteSports in
-#guard (sportsRows21 state (fun _ _ key => if key == GeneralPrinciple.popularSovereignty.holder
-    then .undetermined else .established)).map (List.filter (·.2.2 != .established)) ==
-  some [(strengthenPhysique, physique, .undetermined)]
-#guard (health.duties ⟨"other"⟩).isEmpty &&
-  sportsRows21 ⟨"other"⟩ (fun _ _ _ => .established) == some []
-open promoteSports in
-#guard article21.retainedEditions.all fun edition =>
-  (actions.queryAt edition).any fun q =>
-    q.value.map (·.predicate) == [some developSports,some runSports,some strengthenPhysique] &&
-    q.value.all (fun frame => frame.subjectBinding?.bind (·.value) == some state &&
-      (frame.modality? == some .duty || frame.scopedModalities.map (·.value) == [.duty])) &&
-    (q.value.map fun frame => (frame.argumentAt? .obj).map (fun arg =>
-      arg.nominalFrames.map (fun n => (n.head,n.qualifiers)))) ==
-      [some [(sportServices,[sportsDomain])],some [(sportsActivities,[massParticipation,activityDomain])],
-       some [(physique,[people])]]
-#guard
-  let q := promoteSports.actions.query
-  let changed : ClauseTree LegalModel.ReviewTypeBinding := q.tree.fold fun label children =>
-    let node : ClauseTree LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.dependency == some .obj then node.withDependency .obl else node
-  let bad := {q with originCertificate := none, tree := changed}
-  q.tree.components.map (·.text) == changed.components.map (·.text) &&
-    (bad.evaluate (PredicateMemberCase.mk promoteSports.state (.dependency .obj)
-      (fun _ _ => .established) none)).toOption.isNone
-
-open promotePublicHealth in
-private def observedMeasures (authority : ObjectId) (branch : ObjectId) (missing : ObjectId) :=
-  measuresOn authority .established organizer clinic (fun _ _ => .negated)
-    (fun who kind country =>
-      if who == organizer && kind == branch && country == state then .established else .negated)
-    (fun who asset act target => if who == organizer && asset == clinic &&
-      act == hostingHealthFacility && target == facility then .established else .negated)
-    (fun asset target key => if asset == clinic && target == facility && key == facilityCare
-      then .established else .negated)
-    (fun issuer act who asset =>
-      if issuer != state || who != organizer || asset != clinic then .negated
-      else if act == missing then .undetermined else .established)
-
-open promotePublicHealth in
-#guard [enterprise, institution].all fun branch =>
-  [encourageFacilities, supportFacilities].all fun missing =>
-    let results := observedMeasures state branch missing
-    results.map (·.2.1) == [encourageFacilities, supportFacilities] &&
-    results.filter (·.2.2 != .established) == [(.purpose, missing, .undetermined)]
-open promotePublicHealth in
-#guard (observedMeasures ⟨"other"⟩ institution supportFacilities).isEmpty &&
-  (observedMeasures state healthActivities encourageFacilities).all (·.2.2 == .negated)
-
--- Compare the generated rule with the source group, including unknown evidence.
-open CnLaw.Syntax in
-#guard (promotePublicHealth.syntax.fieldOccurrence? ``promotePublicHealth.support).any fun (_, part) =>
-  part.value.cat.conditionGrouping == some .all &&
-  (ClauseTree.compileTuple part `ruralOrganization [`stateInstitution, `streetOrganization, `hostingHealthFacility]).toOption.any fun plan =>
-    let states := [FactStatus.established, .negated, .undetermined]
-    states.all fun a => states.all fun b => states.all fun c => states.all fun d =>
-      promotePublicHealth.support.activeStatus (.established, a, b, c, d) ==
-        plan.evaluate (a, b, c, d)
+end CnLaw.StaticArticle21Checks
 CNLAW-END-TESTS -/

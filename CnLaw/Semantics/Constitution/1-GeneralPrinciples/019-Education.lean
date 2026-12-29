@@ -153,7 +153,7 @@ formalized_article article19
               model facilityKinds : CnLaw.LegalModel.ScopeQuantifier :=
                 .universal =>
                   { explanation := "对适用的教育设施种类逐项考察，不限于某一类，也不在这里列出封闭名单。" }
-          | NOUN "教育" =>
+          | NOUN "教育" .compound =>
               model facilitiesPurpose := developEducation.educationDomain =>
                 { explanation := "设施就是教育用途，非任意建筑。" }
           | NOUN "设施" =>
@@ -172,9 +172,9 @@ formalized_article article19
         -- AI 层级原文：动词短语｜对工人、农民、国家工作人员和其他劳动者进行政治、文化、科学、技术、业务的教育
         | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜对工人、农民、国家工作人员和其他劳动者
           , { description := "四类对象仅限定「进行……的教育」；不要求同一人兼具各类身份。" }
-          | ADP "对" ,
+          | ADP "对" => model recipientRole : ArgumentStructure.ThetaRole := .recipient =>
                 { explanation := "限定受教对象，四类身份择一。" }
-          | NOUN .obl .any  -- AI 层级原文：名词短语｜工人、农民、国家工作人员和其他劳动者
+          | NOUN .obl .any as participants condition  -- AI 层级原文：名词短语｜工人、农民、国家工作人员和其他劳动者
             | NOUN "工人" =>
                 model workers : ObjectId := ⟨"cn.constitution.art19.workers"⟩ =>
                   { explanation := "受教对象之一；不等同所有具体工人都具备同一资格。" }
@@ -184,10 +184,10 @@ formalized_article article19
                   { explanation := "与工人并列，不限于工农联盟成员。" }
             | PUNCT "、"
             | NOUN .conj export_term stateWorkerTerm  -- AI 层级原文：名词短语｜国家工作人员
-              | NOUN "国家" =>
+              | NOUN "国家" .nmod =>
                   model staffState := stateNature.subject =>
                     { explanation := "说明从属的国家工作，并非任意工作人员。" }
-              | NOUN "工作" =>
+              | NOUN "工作" .compound =>
                   model publicWork : ObjectId := ⟨"cn.constitution.art19.publicWork"⟩ =>
                     { explanation := "限定工作人员所从事的工作。" }
               | NOUN "人员" =>
@@ -196,7 +196,7 @@ formalized_article article19
             | CCONJ "和",
                 { explanation := "四类受教对象择一，限定后面的教育。" }
             | NOUN .conj  -- AI 层级原文：名词短语｜其他劳动者
-              | ADJ "其他" =>
+              | ADJ "其他" .amod =>
                   model otherEmployment : ObjectId := ⟨"cn.constitution.art19.openWorkerCategory"⟩ =>
                     { explanation := "列举不封闭；仍须证成劳动者身份。" }
               | NOUN "劳动者" =>
@@ -205,8 +205,8 @@ formalized_article article19
         | VERB "进行" =>
             model provideInstruction : ObjectId := ⟨"cn.constitution.art19.provideInstruction"⟩ =>
               { explanation := "支配下层五类教育内容。" }
-        | NOUN  -- AI 层级原文：名词短语｜政治、文化、科学、技术、业务的教育
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜政治、文化、科学、技术、业务的
+        | NOUN .obj  -- AI 层级原文：名词短语｜政治、文化、科学、技术、业务的教育
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜政治、文化、科学、技术、业务的
             | NOUN as subjects  -- AI 层级原文：名词短语｜政治、文化、科学、技术、业务
               | NOUN "政治" =>
                   model politics : ObjectId := ⟨"cn.constitution.art19.politics"⟩ =>
@@ -227,7 +227,7 @@ formalized_article article19
               | NOUN "业务" .conj =>
                   model professionalSkills : ObjectId := ⟨"cn.constitution.art19.professionalSkills"⟩ =>
                     { explanation := "业务教育内容。" }
-            | PART "的", { explanation := "前列五项共同修饰教育。", value := .term widerEducation.subjects }
+            | PART "的" .case, { explanation := "前列五项共同修饰教育。", value := .term widerEducation.subjects }
           | NOUN "教育" =>
               model instruction : ObjectId := ⟨"cn.constitution.art19.instruction"⟩ =>
                 { explanation := "此处是给予列明对象的教育，而非主持学校或发展设施。" }
@@ -236,8 +236,8 @@ formalized_article article19
         | VERB "鼓励" =>
             model encourageLearning : ObjectId := ⟨"cn.constitution.art19.encourageLearning"⟩ =>
               { explanation := "是鼓励，不规定每个人必须参与自学。" }
-        | VERB  -- AI 层级原文：动词短语｜自学成才
-          | VERB "自学" =>
+        | VERB .ccomp  -- AI 层级原文：动词短语｜自学成才
+          | VERB "自学" .advmod =>
               model learningMode : ObjectId := ⟨"cn.constitution.art19.selfDirectedMeans"⟩ =>
                 { explanation := "鼓励的方式是自学，不另设法定资格。" }
           | VERB "成才" =>
@@ -253,12 +253,12 @@ formalized_article article19
           model encourage : ObjectId := ⟨"cn.constitution.art19.encourageLegalEducation"⟩ =>
             { explanation := "鼓励是政策规范效果，不能当作准入许可。" }
       | S .ccomp model support := NKind.purpose  -- AI 层级原文：从句｜集体经济组织、国家企业事业组织和其他社会力量依照法律规定举办各种教育事业
-        | NOUN .any  -- AI 层级原文：名词短语｜集体经济组织、国家企业事业组织和其他社会力量
+        | NOUN .nsubj .any  -- AI 层级原文：名词短语｜集体经济组织、国家企业事业组织和其他社会力量
           | NOUN condition collectiveOrganization use_term economicAutonomy.collectiveOrganizationTerm  -- AI 层级原文：名词短语｜集体经济组织
-            | ADJ "集体" =>
+            | ADJ "集体" .amod =>
                 model collectiveCharacter := economicAutonomy.collectiveCharacter =>
                   { explanation := "与第十七条同一集体性质。" }
-            | NOUN "经济" =>
+            | NOUN "经济" .compound =>
                 model economicDomain := publicOwnershipFoundation.economicDomain =>
                   { explanation := "限定该组织属于经济领域。" }
             | NOUN "组织" =>
@@ -266,12 +266,12 @@ formalized_article article19
                   { explanation := "复用前条集体经济组织概念。" }
           | PUNCT "、"
           | NOUN .conj condition stateInstitution export_term stateEnterpriseInstitutionTerm  -- AI 层级原文：名词短语｜国家企业事业组织
-            | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家
+            | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜国家
               | NOUN "国家" =>
                   model institutionalState := stateNature.subject =>
                     { explanation := "限定企业事业组织的国家关系，不等同于国家机关。" }
             | NOUN  -- AI 层级原文：名词短语｜企业事业组织
-              | NOUN .adjunction as stateBodies  -- AI 层级原文：名词短语·修饰｜企业事业
+              | NOUN .adjunction .compound as stateBodies model stateKinds : CnLaw.LegalModel.ScopeQuantifier := .existential  -- AI 层级原文：名词短语·修饰｜企业事业
                 | NOUN "企业" =>
                     model enterpriseBranch : ObjectId := ⟨"cn.constitution.art19.educationEnterpriseOrganizer"⟩ =>
                       { explanation := "国家企业和国家事业组织的一个方面，与下项分开。" }
@@ -283,21 +283,21 @@ formalized_article article19
                     { explanation := "国家企业事业组织是第二类办学主体。" }
           | CCONJ "和", { explanation := "举办者按类别分别认定，符合其中一类即可。" }
           | NOUN .conj condition otherSocial  -- AI 层级原文：名词短语｜其他社会力量
-            | ADJ "其他" =>
+            | ADJ "其他" .amod =>
                 model otherCategory : ObjectId := ⟨"cn.constitution.art19.otherSocialEducationProviders"⟩ =>
                   { explanation := "前列之外仍可在有法律依据时被鼓励。" }
-            | NOUN "社会" =>
+            | NOUN "社会" .nmod =>
                 model socialScope : ObjectId := ⟨"cn.constitution.art19.socialScopeOfProviders"⟩ =>
                   { explanation := "限定其他办学力量的社会性。" }
             | NOUN "力量" =>
                 model otherSocial : ObjectId := ⟨"cn.constitution.art19.otherSocial"⟩ =>
                   { explanation := "其他社会力量是开放类别，不凭本句认定办学资格。" }
         | VERB condition schoolLegalBasis  -- AI 层级原文：动词短语｜依照法律规定举办各种教育事业
-          | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜依照法律规定
-            | ADP "依照",
+          | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜依照法律规定
+            | ADP "依照" => model basisMarker : NormativeBasis := .sourceRequired =>
                 { explanation := "按法律规定查举办行为。三类主体均在此范围之内。", value := .term encourageSocialEducation.schoolLegalBasis }
-            | NOUN  -- AI 层级原文：名词短语｜法律规定
-              | NOUN "法律" =>
+            | NOUN .obl  -- AI 层级原文：名词短语｜法律规定
+              | NOUN "法律" .nmod =>
                   model statute : ObjectId := ⟨"cn.constitution.art19.educationProviderStatute"⟩ =>
                     { explanation := "鼓励指依法举办教育，不替代其他法律对准入的规定。" }
               | NOUN "规定" =>
@@ -306,12 +306,12 @@ formalized_article article19
           | VERB "举办" =>
               model operate : ObjectId := ⟨"cn.constitution.art19.operateEducationEnterprise"⟩ =>
                 { explanation := "国家鼓励的是举办教育事业这一行为。" }
-          | NOUN  -- AI 层级原文：名词短语｜各种教育事业
+          | NOUN .obj  -- AI 层级原文：名词短语｜各种教育事业
             | DET "各种" =>
                 model educationKinds : CnLaw.LegalModel.ScopeQuantifier :=
                   .universal =>
                     { explanation := "对适用的教育事业种类逐项考察，不限于某一类，也不在这里列出封闭名单。" }
-            | NOUN "教育" =>
+            | NOUN "教育" .compound =>
                 model educationDomain := developEducation.educationDomain =>
                   { explanation := "举办事项是教育，不限于学校。" }
             | NOUN "事业" =>
@@ -345,327 +345,313 @@ end CnLaw.Semantics.Constitution.Education
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
+import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«008-CollectiveEconomy»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«017-CollectiveEnterprise»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«019-Education»
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Semantics.Constitution
-open CnLaw.Semantics.Constitution.CollectiveEnterprise
-open CnLaw.Semantics.Constitution.Education
-
-private def selected19 (edition : Edition) (paragraph : String) : Option NativeSentenceSource :=
-  ((article19.nativeSourcesAt edition).filter (fun source =>
-    source.reading.source.provision.paragraph == paragraph)).head?
-
-private def kind19 (frame : SourcePredicateFrame) : Option NKind :=
-  frame.modality?.orElse (fun _ => match frame.scopedModalities with
-    | [kind] => some kind.value
-    | _ => none)
-
--- Every actual subject, predicate, target and nested qualification is
--- selected once from the source; the callbacks provide case observations.
-private def educationReports19 (paragraph : String) (scope : FactStatus) (actor : ObjectId)
-    (performance : ObjectId → ObjectId → FactStatus)
-    (feature : ObjectId → ObjectId → ObjectId → FactStatus) :
-    Option (List SourcePredicateObservationReport) := do
-  let some source := selected19 .enacted1982 paragraph | none
-  let evidence : NativePredicateObservationCase := {
-    party := .observed fun frame =>
-      match frame.subjectBindings? with
-      | some [subject] => FactStatus.ofBool (subject.value == some actor)
-      | _ => .undetermined
-    scope := scope
-    context := fun _ _ _ => .established
-    performed := fun frame target =>
-      frame.predicate.map (fun action => performance action target.head) |>.getD .undetermined
-    qualification := fun frame target edge =>
-      frame.predicate.map (fun action => feature action target.head edge.modifier.value) |>.getD .undetermined }
-  (source.predicateObservations evidence).toOption
-
-private def educationRows19 (paragraph : String) (scope : FactStatus) (actor : ObjectId)
-    (performance : ObjectId → ObjectId → FactStatus)
-    (feature : ObjectId → ObjectId → ObjectId → FactStatus) :
+namespace CnLaw.StaticArticle19Checks
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.GeneralPrinciple
+open CnLaw.Semantics.Constitution.EthnicRelations CnLaw.Semantics.Constitution.EconomicSystem CnLaw.Semantics.Constitution.CollectiveEconomy
+open CnLaw.Semantics.Constitution.CollectiveEnterprise CnLaw.Semantics.Constitution.Education
+open CnLaw.Semantics.Constitution.Tests.Sources
+private def states := [FactStatus.established,.negated,.undetermined]
+private def state : ObjectId := ⟨"cn-prc"⟩
+private def id19 (s : String) : ObjectId := ⟨"cn.constitution.art19." ++ s⟩
+private def id21 (s : String) : ObjectId := ⟨"cn.constitution.art21." ++ s⟩
+private def subjectPeople : ObjectId := ⟨"cn.constitution.people"⟩
+private def inputs := [article1,article2,article4,article6,article8,article17,article19]
+private def selectedRows (article : Article Edition Label Bindings) (e : Edition) (owner : Lean.Name)
+    (actions : List Lean.Name) : Option (List (NKind × ObjectId × ObjectId × List ObjectId)) := do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article.key owner) e).toOption
+  let rows ← actions.mapM fun name => do
+    let hit ← (query s name).toOption
+    let frame ← hit.cursor.predication.toOption
+    let kind ← frame.modality
+    let keys ← (frame.participationDemands (0 : Nat)).toOption
+    keys.mapM fun k => do
+      let .participation p := k.role | none
+      guard (p.subject.identity == state && p.predicate.occurrence == hit.id && k.site == s.record.site)
+      return (kind,← p.predicate.identity,p.target.identity,p.qualifiers.map (·.identity))
+  return rows.flatten
+private def observedRows (article : Article Edition Label Bindings) (e : Edition) (owner : Lean.Name)
+    (actions : List Lean.Name) (scope : FactStatus) (actor : ObjectId) (performed : ObjectId → ObjectId → FactStatus)
+    (facet : ObjectId → ObjectId → ObjectId → FactStatus) (onlyActor : Bool := false) :
     Option (List (ObjectId × ObjectId × FactStatus)) := do
-  let reports ← educationReports19 paragraph scope actor performance feature
-  let rows ← reports.mapM fun report => do
-    let action ← report.frame.predicate
-    return report.targets.map fun target =>
-      (action, target.target.head, target.observation.and
-        (FactStatus.all (target.qualifications.map (·.status))))
-  return rows.flatten
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article.key owner) e).toOption
+  let groups ← actions.mapM fun name => do
+    let frame ← (← (query s name).toOption).cursor.predication.toOption
+    let keys ← (frame.participationDemands (0 : Nat)).toOption
+    let rows ← keys.mapM fun k => do
+      let .participation p := k.role | none
+      let verb ← p.predicate.identity
+      let qs ← k.participationQualificationDemands
+      let details ← qs.mapM fun q => do
+        let .participationQualification value := q.role | none
+        return (q,facet verb p.target.identity value.edge.member.identity)
+      let report ← k.qualifiedParticipationReport scope actor ((k,performed verb p.target.identity) :: details)
+      return if onlyActor && actor != p.subject.identity then none else some (verb,p.target.identity,report.applicability.and report.observed)
+    return rows.filterMap id
+  return groups.flatten
+private def modeAt (article : Article Edition Label Bindings) (owner field : Lean.Name) (kind : NKind) : Bool :=
+  (show Option Bool from do
+    let db ← (History.registryFor inputs).toOption
+    let s ← (db.atEdition (article.key owner) .enacted1982).toOption
+    let hit ← (query s field).toOption
+    return hit.cursor.modality == some kind).getD false
+private def purposeAt (article : Article Edition Label Bindings) (e : Edition) (owner field : Lean.Name)
+    (provider item : ObjectId) : Option (PurposeDemand Nat) := do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article.key owner) e).toOption
+  let p ← (← (query s field).toOption).cursor.purposeFrame.toOption
+  (p.demands 0 provider item).toOption
+private def sites19 := (HistoricalCorpus.checkedSites inputs article19).getD []
+#guard sites19.length == 30
+#guard (sites19.map (·.source.provision.edition)).eraseDups.length == 6
+#guard [1,2,3,4,5].all fun p => (sites19.filter (·.source.provision.paragraph == toString p)).length == 6
+#guard modeAt article19 `developEducation `developEducation.modality .duty
+#guard modeAt article19 `educationalStages `educationalStages.modality .duty
+private def stageActions := [`educationalStages.runSchools,`educationalStages.universalize,`educationalStages.expandFurtherEducation,`educationalStages.expandPreschool]
+private def developActions := [`developEducation.expansion,`developEducation.advanceLiteracy]
+private def stagePairs := [(id19 "runSchools",id19 "schools"),(id19 "universalize",id19 "compulsoryPrimary"),(id19 "expandFurtherEducation",id19 "secondaryEducation"),(id19 "expandFurtherEducation",id19 "vocationalEducation"),(id19 "expandFurtherEducation",id19 "higherEducation"),(id19 "expandPreschool",id19 "preschoolEducation")]
+private def stages19 e := selectedRows article19 e `educationalStages stageActions
+#guard History.supportedEditions.all fun e => (stages19 e).any fun rows =>
+  rows.map (fun (_,action,target,_) => (action,target)) == stagePairs && rows.all (fun (kind,_,_,_) => kind == .duty) &&
+  rows.map (fun (_,_,_,q) => q) == [[],[id19 "primaryEducationalStage",id19 "compulsoryCharacter"],[id19 "secondaryEducationalStage"],[id19 "vocationalEducationalKind"],[id19 "higherEducationalStage"],[id19 "preschoolEducationalStage"]]
+private def organizer : ObjectId := ⟨"facts.education-organizer"⟩
+private def supportKeys := [`encourageSocialEducation.collectiveOrganization,`encourageSocialEducation.stateInstitution,`encourageSocialEducation.otherSocial,`encourageSocialEducation.schoolLegalBasis]
+private def support19 e := purposeAt article19 e `encourageSocialEducation `encourageSocialEducation.support organizer (id19 "institutionalEducation")
+private def supportStatus (scope a b c basis : FactStatus) : Option FactStatus := do
+  let d ← support19 .enacted1982
+  guard (d.plan.inputs == supportKeys)
+  return (d.assessment scope ((d.premises.map (·.direct)).zip [a,b,c,basis])).status
+#guard modeAt article19 `encourageSocialEducation `encourageSocialEducation.support .purpose
+#guard supportStatus .established .negated .established .negated .established == some .established
+#guard supportStatus .established .negated .negated .established .undetermined == some .undetermined
+#guard supportStatus .established .established .negated .negated .negated == some .negated
+#guard modeAt article19 `promotePutonghua `promotePutonghua.promotion .duty
+#guard supportStatus .established .established .negated .negated .undetermined == some .undetermined
+#guard supportStatus .established .negated .negated .established .established == some .established
+#guard states.all fun scope => states.all fun a => states.all fun b => states.all fun c => states.all fun basis =>
+  supportStatus scope a b c basis == some (scope.and ((a.or (b.or c)).and basis))
+private def collision19 : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article19.key `encourageSocialEducation) .enacted1982).toOption
+  let h ← (query s `encourageSocialEducation.support).toOption
+  let [a,b,c,law] := (← support19 .enacted1982).premises | none
+  let d ← support19 .enacted1982
+  let .applicability statute (some provision) op who item := law.direct.role | none
+  let wrong := {a.direct with role := .state who provision}
+  let wrongLaw := {law.direct with role := .applicability statute (some provision) op who item, occurrence := a.direct.occurrence}
+  let classUnknown := [(wrong,.established),(b.direct,.negated),(c.direct,.negated),(law.direct,.established)]
+  let classNo := [(a.direct,.negated),(b.direct,.negated),(c.direct,.negated),(law.direct,.established)]
+  let classYes := [(a.direct,.established),(b.direct,.negated),(c.direct,.negated),(law.direct,.established)]
+  guard (a.direct.read [(law.direct,.established)] == .undetermined && law.direct.read [(wrongLaw,.established)] == .undetermined &&
+    (d.assessment .established classUnknown).status == .undetermined && (d.assessment .established classNo).status == .negated &&
+    (d.assessment .established classYes).status == .established)
+  let changed := s.record.tree.rows.map fun row => if row.input == some `encourageSocialEducation.schoolLegalBasis then {row with input := none} else row
+  let certified ← certify changed
+  return certified.index.text == s.record.tree.index.text && !validate s s.record.site changed && h.id != a.direct.occurrence).getD false
+#guard collision19
+private def stagesEvidence := observedRows article19 .enacted1982 `educationalStages stageActions
+private def developEvidence := observedRows article19 .enacted1982 `developEducation developActions
+private def yes : ObjectId → ObjectId → FactStatus := fun _ _ => .established
+#guard (stagesEvidence .established state yes (fun action target facet => if action == id19 "universalize" && target == id19 "compulsoryPrimary" && facet == id19 "compulsoryCharacter" then .undetermined else .established)).map (List.filter (·.2.2 != .established)) == some [(id19 "universalize",id19 "compulsoryPrimary",.undetermined)]
+#guard History.supportedEditions.all fun e => (selectedRows article19 e `developEducation developActions).any fun rows =>
+  rows.map (fun (kind,act,obj,_) => (kind,act,obj)) == [(.duty,id19 "educationDevelopment",id19 "socialistEducation"),(.duty,id19 "raiseLiteracy",id19 "scientificCulturalLiteracy")] &&
+  (rows[0]?).any (fun (_,_,_,q) => q == [⟨"cn.constitution.socialism"⟩,id19 "educationDomain"]) &&
+  (rows[1]?).any (fun (_,_,_,q) => q.length == 4 && [id19 "countrywide",subjectPeople,id19 "scientificLiteracyAspect",id19 "culturalLiteracyAspect"].all q.contains)
+#guard [(id19 "educationDevelopment",id19 "socialistEducation",[⟨"cn.constitution.socialism"⟩,id19 "educationDomain"]),(id19 "raiseLiteracy",id19 "scientificCulturalLiteracy",[id19 "countrywide",subjectPeople,id19 "scientificLiteracyAspect",id19 "culturalLiteracyAspect"])].all fun (action,target,fields) => fields.all fun missing =>
+  (developEvidence .established state yes (fun a t q => if (a,t,q) == (action,target,missing) then .negated else .established)).map (List.filter (·.2.2 != .established)) == some [(action,target,.negated)]
+#guard (developEvidence .established state yes (fun _ _ q => if q == id19 "culturalLiteracyAspect" then .undetermined else .established)).map (List.map (·.2.2)) == some [.established,.undetermined]
+#guard (developEvidence .established state yes (fun _ _ q => if q == subjectPeople then .undetermined else .established)).map (List.map (·.2.2)) == some [.established,.undetermined]
+#guard [("secondaryEducationalStage","secondaryEducation"),("vocationalEducationalKind","vocationalEducation"),("higherEducationalStage","higherEducation")].all fun (facet,target) =>
+  (stagesEvidence .established state yes (fun act obj q => if act == id19 "expandFurtherEducation" && obj == id19 target && q == id19 facet then .undetermined else .established)).map (List.filter (·.2.2 != .established)) == some [(id19 "expandFurtherEducation",id19 target,.undetermined)]
+#guard (stagesEvidence .established ⟨"wrong.actor"⟩ yes (fun _ _ _ => .established)).any (fun rows => rows.length == 6 && rows.all (·.2.2 == .negated))
+private def promotion19 (e : Edition) (actor : ObjectId) (observe : ObjectId → ObjectId → ObjectId → FactStatus) : Option (NKind × FactStatus) := do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article19.key `promotePutonghua) e).toOption
+  let verb ← (query s `promotePutonghua.promote).toOption
+  let frame ← verb.cursor.predication.toOption
+  let kind ← frame.modality
+  let [demand] ← (frame.participationDemands (0 : Nat)).toOption | none
+  let .participation p := demand.role | none
+  let [q] := p.relative | none
+  let [region] := q.actual.obliques | none
+  let [location] := region.members | none
+  let inner ← q.actual.predicate.identity
+  let actualRegion ← (query s `promotePutonghua.countrywide).toOption
+  let actualInner ← (query s `promotePutonghua.commonUsage).toOption
+  let actualTarget ← (query s `promotePutonghua.putonghua).toOption
+  guard (p.subject.identity == actor && p.target.occurrence == actualTarget.id && p.target.identity == id19 "putonghua" &&
+    q.actual.predicate.occurrence == actualInner.id && inner == id19 "commonUsage" && location.occurrence == actualRegion.id &&
+    location.identity == id19 "countrywide" && region.adposition.isNone && kind == .duty)
+  let term ← (s.term `promotePutonghua.putonghuaTerm).toOption
+  guard (term.spelling == "普通话")
+  let wrong := {demand with role := .participation {p with relative := [{q with actual := {q.actual with obliques := []}}]}}
+  guard (demand.read [(wrong,.established)] == .undetermined)
+  let report ← demand.participationReport .established [(demand,observe p.target.identity inner location.identity)]
+  return (kind,report.observed)
+#guard History.supportedEditions.all fun e => promotion19 e state (fun _ _ _ => .established) == some (.duty,.established)
+#guard (promotion19 .enacted1982 ⟨"other"⟩ (fun _ _ _ => .established)).isNone
+#guard promotion19 .enacted1982 state (fun obj verb region => if (obj,verb,region) == (id19 "putonghua",id19 "commonUsage",id19 "countrywide") then .established else .negated) == some (.duty,.established)
+#guard states.all fun evidence => promotion19 .enacted1982 state (fun obj verb region => if (obj,verb,region) == (id19 "putonghua",id19 "commonUsage",id19 "countrywide") then evidence else .negated) == some (.duty,evidence)
+private def roleMutation19 (owner field : Lean.Name) (oldRole newRole : UD.DepRel) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article19.key owner) .enacted1982).toOption
+  let hit ← (query s field).toOption
+  let parent ← hit.cursor.parent?
+  guard (parent.node.row.grammar.dependency == some oldRole)
+  let changed := s.record.tree.rows.zipIdx.map fun (row,i) => if i == parent.id then {row with grammar := {row.grammar with dependency := some newRole}} else row
+  let cert ← certify changed
+  return cert.index.text == s.record.tree.index.text && !validate s s.record.site changed).getD false
+#guard roleMutation19 `educationalStages `educationalStages.compulsoryPrimary .obj .obl
+#guard roleMutation19 `promotePutonghua `promotePutonghua.commonUsage .acl .obj
+#guard (HistoricalCorpus.checkedSites inputs article19).isSome
+#guard (sites19.filter (·.identity == article19.key `encourageSocialEducation)).length == 6 &&
+  (HistoricalCorpus.checkedSites inputs article19 (fun site index => if site.identity == article19.key `encourageSocialEducation then
+    (HistoricalCorpus.childSpellings index).any fun g => g.contains ["国家","企业事业组织"] && g.contains ["企业事业","组织"] && g.contains ["企业","事业"] else true)).isSome
+private def systemEncouragement (branch : ObjectId) (authorization : FactStatus) : Option (List (NKind × ObjectId × FactStatus)) := do
+  let d ← support19 .enacted1982
+  let [collective,national,other,law] := d.premises | none
+  let .applicability statute (some provision) op who item := law.direct.role | none
+  guard (who == organizer && item == id19 "institutionalEducation" && op == id19 "operateEducationEnterprise" && statute == id19 "educationProviderStatute" && provision == id19 "schoolLegalBasis")
+  let facts ← national.refinements.mapM fun key => do
+    let .membership who country kind := key.role | none
+    guard (who == organizer && country == state)
+    return (key,FactStatus.ofBool (kind == branch))
+  guard (national.refinements.length == 2)
+  return d.applicability state .established ([(collective.direct,.negated),(other.direct,.negated),(law.direct,authorization)] ++ facts)
+#guard systemEncouragement (id19 "educationInstitutionOrganizer") .established == some [(.purpose,id19 "encourageLegalEducation",.established)]
+#guard systemEncouragement (id19 "educationEnterpriseOrganizer") .undetermined == some [(.purpose,id19 "encourageLegalEducation",.undetermined)]
+#guard systemEncouragement (id19 "otherSocial") .established == some [(.purpose,id19 "encourageLegalEducation",.negated)]
+#guard systemEncouragement (id19 "educationEnterpriseOrganizer") .negated == some [(.purpose,id19 "encourageLegalEducation",.negated)]
+private def recipients19 := [id19 "workers",id19 "farmers",id19 "stateStaff",id19 "otherWorkers"]
+private def topics19 := [id19 "politics",id19 "culture",id19 "science",id19 "technology",id19 "professionalSkills"]
+private def wider19 (actor : ObjectId) (scope : FactStatus) (who : ObjectId → FactStatus)
+    (facet : ObjectId → ObjectId → ObjectId → FactStatus) : Option (List (ObjectId × FactStatus) × List (ObjectId × FactStatus)) := do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article19.key `widerEducation) .enacted1982).toOption
+  let get := fun name => (query s name).toOption.map Hit.cursor
+  let verb ← get `widerEducation.provideInstruction
+  let r ← verb.recipientFrame.toOption
+  let demand ← (r.demands (0 : Nat) organizer).toOption
+  let [event] := demand.performance | none
+  let .participation p := event.role | none
+  guard (r.frame.modality == some .duty && p.predicate.identity == some (id19 "provideInstruction") && p.target.identity == id19 "instruction" && p.qualifiers.map (·.identity) == topics19)
+  let eligibility ← demand.eligibility.demands.mapM fun (_,key) => do
+    let .qualifiedMembership provider category _ := key.role | none
+    guard (provider == organizer && recipients19.contains category.identity)
+    return (key,who category.identity)
+  let quals ← event.participationQualificationDemands
+  let evidence ← quals.mapM fun q => do
+    let .participationQualification actual := q.role | none
+    return (q,facet (id19 "provideInstruction") p.target.identity actual.edge.member.identity)
+  let ordinary ← [`widerEducation.expandFacilities,`widerEducation.removeIlliteracy].mapM fun name => do
+    let v ← get name
+    let frame ← v.predication.toOption
+    guard (frame.modality == some .duty && frame.subject.id == r.frame.subject.id && frame.distributed.isEmpty)
+    return (← v.objectId.toOption,scope.and (.ofBool (actor == p.subject.identity)))
+  let encourage ← get `widerEducation.encourageLearning
+  let content ← (encourage.predicateContentFor none).toOption
+  let [embedded] ← encourage.clausalComplement.toOption | none
+  let ownVerb ← embedded.predicate.objectId.toOption
+  let some embeddedHost := embedded.predicate.parent? | none
+  let manner ← embeddedHost.role .advmod
+  guard (content.modal.bind Cursor.modality == some .duty && content.subject.any (·.id == r.frame.subject.id) && content.object.isNone &&
+    embedded.subject.isNone && embedded.object.isNone && ownVerb == id19 "selfDirectedStudy" && manner.identity == some (id19 "selfDirectedMeans"))
+  let all ← demand.qualificationReports scope actor (eligibility ++ evidence)
+  return (ordinary ++ [(← encourage.objectId.toOption,scope.and (.ofBool (actor == p.subject.identity)))],all)
+private def educationFor (eligible : ObjectId) (status : FactStatus) := wider19 state .established (fun id => if id == eligible then status else .negated) (fun _ _ _ => .established)
+#guard (educationFor (id19 "stateStaff") .established).any fun (_,r) => r.all (·.2 == .established)
+#guard (educationFor (id19 "otherWorkers") .undetermined).any fun (_,r) => r.all (·.2 == .undetermined)
+#guard (educationFor (id19 "otherWorkers") .negated).any fun (_,r) => r.all (·.2 == .negated)
+#guard recipients19.all fun who => (educationFor who .established).any fun (independent,results) => independent.length == 3 && independent.all (·.2 == .established) && results.length == 5 && results.all (·.2 == .established)
+#guard (educationFor (id19 "farmers") .undetermined).any fun (_,r) => r.all (·.2 == .undetermined)
+#guard (educationFor (id19 "farmers") .negated).any fun (r,_) => r.all (·.2 == .established)
+#guard (educationFor (id19 "farmers") .negated).any fun (_,r) => r.all (·.2 == .negated)
+#guard (wider19 state .established (fun _ => .negated) (fun _ _ _ => .established)).any fun (r,_) => r.all (·.2 == .established)
+#guard (wider19 state .established (fun _ => .negated) (fun _ _ _ => .established)).any fun (_,r) => r.all (·.2 == .negated)
+#guard (educationFor (id19 "farmers") .established).any fun (_,r) => r.map (·.1) == topics19
+#guard topics19.all fun missing => (wider19 state .established (fun who => if who == id19 "farmers" then .established else .negated) (fun act target topic => if act != id19 "provideInstruction" || target != id19 "instruction" then .negated else if topic == missing then .undetermined else .established)).any fun (_,r) => r.map (·.1) == topics19 && r.filter (·.2 != .established) == [(missing,.undetermined)]
+#guard (wider19 ⟨"other"⟩ .established (fun _ => .established) (fun _ _ _ => .established)).any fun (_,r) => r.all (·.2 == .negated)
+#guard states.all fun a => states.all fun b => states.all fun c => states.all fun d => supportStatus .established a b c d == some ((a.or (b.or c)).and d)
 
-private def educationShape19 (edition : Edition) (paragraph : String) :
-    Option (List (NKind × ObjectId × ObjectId × List ObjectId)) := do
-  let some source := selected19 edition paragraph | none
-  let frames ← source.predicateFrames?
-  let rows ← frames.mapM fun frame => do
-    let modality ← kind19 frame
-    let action ← frame.predicate
-    let argument ← frame.argumentAt? .obj
-    guard (!argument.nominalFrames.isEmpty)
-    return argument.nominalFrames.map fun target =>
-      (modality, action, target.head, target.qualifications.map (·.modifier.value))
-  return rows.flatten
+#guard (purposeAt article19 .enacted1982 `encourageSocialEducation `encourageSocialEducation.support organizer ⟨"wrong.item"⟩).isNone
+#guard History.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article19.key `encourageSocialEducation) e).toOption
+  let p ← (← (query s `encourageSocialEducation.support).toOption).cursor.purposeFrame.toOption
+  let some target := p.content.object | none
+  let q ← (query s `encourageSocialEducation.educationKinds).toOption
+  let head ← target.nominalHead.toOption
+  return target.node.start ≤ q.id && q.id < target.id && head.identity == some (id19 "institutionalEducation") &&
+    q.cursor.binding.bind (·.meaning) == some (.quantifier .universal)).getD false
 
-private def promotionEvidence19 (actor : ObjectId)
-    (evidence : ObjectId → ObjectId → ObjectId → FactStatus) : Option (NKind × FactStatus) := do
-  let facts : PredicateQualificationCase := {
-    applicable := fun frame _ =>
-      FactStatus.ofBool (frame.subjectBinding?.bind (·.value) == some actor)
-    performed := fun _ subject qualification => Id.run do
-      if subject.value != some actor then return .undetermined
-      let some target := qualification.target.value | return .undetermined
-      let some action := qualification.predicate.predicate | return .undetermined
-      let some [region] := qualification.predicate.membersAt? .obl | return .undetermined
-      return evidence target action region }
-  let rows ← (promotePutonghua.promotionFrame.query.evaluate facts).toOption
-  let [(frame,[qualification])] := rows | none
-  guard (qualification.applicability == .established)
-  let modality ← kind19 frame
-  let [observed] := qualification.participants | none
-  return (modality,observed.status)
+#guard History.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article19.key `promotePutonghua) e).toOption
+  let term ← (s.term `promotePutonghua.putonghuaTerm).toOption
+  return term.spelling == "普通话").getD false
 
-private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article19] article19).getD []
-#guard sentences.length == 30
-#guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
-#guard [1, 2, 3, 4, 5].all fun p => (sentences.filter (·.source.provision.paragraph == toString p)).length == 6
-#guard developEducation.modality == .duty
-#guard educationalStages.modality == .duty
+private def refinement19 : Bool := (show Option Bool from do
+  let demand ← support19 .enacted1982
+  let [_,national,_,_] := demand.premises | none
+  let [enterprise,institution] := national.refinements | none
+  return national.read [(national.direct,.established),(enterprise,.negated)] == .established &&
+    national.read [(national.direct,.established),(enterprise,.negated),(institution,.negated)] == .undetermined &&
+    national.read [(national.direct,.negated),(enterprise,.established)] == .undetermined &&
+    national.read [(national.direct,.undetermined),(enterprise,.established)] == .established &&
+    national.read [(enterprise,.negated)] == .undetermined &&
+    national.read [(national.direct,.established),(enterprise,.negated),(enterprise,.negated)] == .undetermined &&
+    national.read [(national.direct,.established),(national.direct,.established)] == .undetermined).getD false
+#guard refinement19
 
-open educationalStages in
-#guard article19.retainedEditions.all fun edition =>
-  (educationShape19 edition "2").any fun rows =>
-    (rows.map fun (_,action,target,_) => (action,target)) ==
-      [(runSchools,schools),(universalize,compulsoryPrimary),
-       (expandFurtherEducation,secondary),(expandFurtherEducation,vocational),
-       (expandFurtherEducation,higher),(expandPreschool,preschool)] &&
-    (rows.map (fun (kind,_,_,_) => kind)).all (· == .duty) &&
-    (rows.map fun (_,_,_,facets) => facets) ==
-      [[],[primaryLevel,compulsoryCharacter],[secondaryLevel],[vocationalNature],[higherLevel],[preschoolLevel]]
+-- The compound final recipient contributes two independently evidenced
+-- conditions. A direct observation of the class head is not a second
+-- observation of the actual open-category qualifier (or vice versa).
+private def distinctRecipient19 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article19.key `widerEducation) e).toOption
+  let verb ← (query s `widerEducation.provideInstruction).toOption
+  let r ← verb.cursor.recipientFrame.toOption
+  let demand ← (r.demands (0 : Nat) organizer).toOption
+  let [(wk,w),(fk,f),(sk,staff),(qk,q),(hk,h)] := demand.eligibility.demands | none
+  let qualifier ← (query s `widerEducation.otherEmployment).toOption
+  let head ← (query s `widerEducation.otherWorkers).toOption
+  let .qualifiedMembership who category [edge] := q.role | none
+  let .qualifiedMembership who2 category2 headEdges := h.role | none
+  guard ([wk,fk,sk,qk,hk] == [`widerEducation.workers,`widerEducation.farmers,`widerEducation.stateStaff,`widerEducation.otherEmployment,`widerEducation.otherWorkers] &&
+    who == organizer && who2 == who && category2 == category && category.occurrence == head.id &&
+    q.occurrence == qualifier.id && h.occurrence == head.id && edge.governor == head.id &&
+    edge.member.occurrence == qualifier.id && headEdges.contains edge &&
+    q.read [(h,.established)] == .undetermined && h.read [(q,.established)] == .undetermined)
+  let plan := bindConditionObservations demand.eligibility.plan demand.eligibility.demands
+  for qualifierStatus in states do
+    for headStatus in states do
+      let facts := [(w,.negated),(f,.negated),(staff,.negated),(q,qualifierStatus),(h,headStatus)]
+      guard ((plan.evaluate facts).status == qualifierStatus.and headStatus)
+  let [target] ← r.frame.targets.toOption | none
+  let [attachment] := target.nominalAttachments | none
+  let some group := attachment.projectedGroup | none
+  let subjects ← (query s `widerEducation.subjects).toOption
+  guard (group.members.length == 5 && group.members.map (·.identity) == topics19.map some)
+  let some parts := attachment.children | none
+  let [marker] := parts.filter (fun c => c.node.row.grammar.dependency == some .case) | none
+  guard (marker.node.row.grammar.references == [.term `widerEducation.subjects] &&
+    parts.any (·.id == subjects.id))
+  let changed := s.record.tree.rows.zipIdx.map fun (row,i) => if i == marker.id then
+    {row with grammar := {row.grammar with references := [.term `widerEducation.workers]}} else row
+  let certified ← certify changed
+  return certified.index.text == s.record.tree.index.text && !validate s s.record.site changed).getD false
+#guard History.supportedEditions.all distinctRecipient19
 
-private def participants := widerEducation.participants
-#guard participants (.negated, .negated, .established, .negated) == .established
-#guard participants (.negated, .negated, .negated, .undetermined) == .undetermined
-#guard participants (.negated, .negated, .negated, .negated) == .negated
-
-private def support := encourageSocialEducation.support
-#guard support.effect == .purpose
-#guard support.activeStatus (.established, .negated, .established, .negated, .established) == .established
-#guard support.activeStatus (.established, .negated, .negated, .established, .undetermined) == .undetermined
-#guard support.activeStatus (.established, .established, .negated, .negated, .negated) == .negated
-#guard promotePutonghua.promotion == .duty
-
-private def educationFor (eligible : ObjectId) (status : FactStatus) :=
-  widerEducation.programs .established
-    (fun id => if id == eligible then status else .negated)
-
-#guard [widerEducation.workers, widerEducation.farmers,
-  widerEducation.stateStaff, widerEducation.otherWorkers].all fun eligible =>
-  let results := educationFor eligible .established
-  results.1.all (·.2 == .established) && results.2.length == 5 &&
-  results.2.all (·.2 == .established)
-#guard (educationFor widerEducation.farmers .undetermined).2.all (·.2 == .undetermined)
-#guard (educationFor widerEducation.farmers .negated).1.all (·.2 == .established)
-#guard (educationFor widerEducation.farmers .negated).2.all (·.2 == .negated)
-
-#guard encourageSocialEducation.encourageFor .established
-   (fun id => if id == economicAutonomy.organization then .established else .negated)
-   (fun id => if id == encourageSocialEducation.schoolLegalBasis then .undetermined else .negated)
-  == .undetermined
-#guard encourageSocialEducation.encourageFor .established
-   (fun id => if id == encourageSocialEducation.otherSocial then .established else .negated)
-   (fun id => if id == encourageSocialEducation.schoolLegalBasis then .established else .negated)
-  == .established
-private def statuses := [FactStatus.established, .negated, .undetermined]
-
-#guard statuses.all fun scope => statuses.all fun collective =>
-  statuses.all fun stateBody => statuses.all fun other => statuses.all fun basis =>
-    encourageSocialEducation.encourageFor scope
-      (fun key =>
-        if key == encourageSocialEducation.collectiveOrganization then collective
-        else if key == encourageSocialEducation.stateInstitution then stateBody
-        else if key == encourageSocialEducation.otherSocial then other
-        else .negated)
-      (fun key => if key == encourageSocialEducation.schoolLegalBasis then basis else .negated)
-      == encourageSocialEducation.support.activeStatus (scope, collective, stateBody, other, basis)
-
-private def educationalConditions (change : ClauseCategory LegalModel.ReviewTypeBinding →
-    ClauseCategory LegalModel.ReviewTypeBinding) : ClauseTree LegalModel.ReviewTypeBinding :=
-  encourageSocialEducation.syntax.fold fun label children =>
-    match label with
-    | .terminal c token => RoseTree.node (.terminal (change c) token) children
-    | .phrase c kind => RoseTree.node (.phrase (change c) kind) children
-    | .trace n c => RoseTree.node (.trace n (change c)) children
-    | .bind n c => RoseTree.node (.bind n (change c)) children
-
--- A statutory observation cannot answer the classification, even if the
--- classification operand is changed to refer to the same object.
-private def sameObjectConditions := educationalConditions fun c =>
-  if c.conditionInput == some `collectiveOrganization then
-    { c with payloads := c.payloads.map fun binding =>
-        if (Option.any (fun declaration => c.ownsConditionDeclaration declaration) binding.declaration) then { binding with identity := some encourageSocialEducation.schoolLegalBasis } else binding }
-  else c
-
-#guard sameObjectConditions.assessConditionsByObject
-    ``encourageSocialEducation.support ``encourageSocialEducation.schoolLegalBasis
-    .established (fun _ => .negated) (fun _ => .established) == .negated
-
-#guard sameObjectConditions.assessConditionsByObject
-    ``encourageSocialEducation.support ``encourageSocialEducation.schoolLegalBasis
-    .established
-    (fun key => FactStatus.ofBool (key == encourageSocialEducation.schoolLegalBasis))
-    (fun _ => .established) == .established
-
-#guard
-  (educationalConditions fun c =>
-    if c.conditionInput == some `schoolLegalBasis then
-      { c with conditionInput := none }
-    else c).assessConditionsByObject
-      ``encourageSocialEducation.support ``encourageSocialEducation.schoolLegalBasis
-      .established (fun _ => .established) (fun _ => .established) == .undetermined
-
-#guard promotePutonghua.termEntries.get.any (fun e => e.declaresTerm && e.spelling == "普通话")
-
-open developEducation in
-#guard article19.retainedEditions.all fun edition =>
-  (educationShape19 edition "1").any fun rows =>
-    (rows.map fun (kind,action,target,_) => (kind,action,target)) ==
-      [(.duty,expansion,education),(.duty,advanceLiteracy,literacy)] &&
-    (rows[0]?).any (fun (_,_,_,facets) => facets.length == 2 &&
-      facets.contains socialistEducationCharacter && facets.contains educationDomain) &&
-    (rows[1]?).any (fun (_,_,_,facets) => facets.length == 4 &&
-      [countrywide,people,scienceAspect,cultureAspect].all facets.contains)
-open promotePutonghua in
-#guard article19.retainedEditions.all fun edition =>
-  (selected19 edition "5").any fun source =>
-    source.predicateFrames?.any fun frames =>
-      frames.length == 1 && frames.all (fun frame =>
-        kind19 frame == some .duty && frame.subjectBinding?.bind (·.value) == some state &&
-        frame.predicate == some promote && frame.membersAt? .obj == some [putonghua] &&
-        (source.tree.qualifyingPredications? frame []).any fun qualifications =>
-          qualifications.length == 1 && qualifications.all (fun qualification =>
-            qualification.role == .acl && qualification.target.value == some putonghua &&
-            qualification.predicate.predicate == some commonUsage &&
-            qualification.predicate.membersAt? .obl == some [countrywide]))
-#guard (promotionEvidence19 ⟨"other"⟩ (fun _ _ _ => .established)).isNone
-
-#guard (educationRows19 "2" .established educationalStages.state (fun _ _ => .established)
-    (fun action target facet =>
-      if action == educationalStages.universalize && target == educationalStages.compulsoryPrimary &&
-         facet == educationalStages.compulsoryCharacter then .undetermined else .established)).map
-      (List.filter (fun entry => entry.2.2 == .undetermined)) ==
-  some [(educationalStages.universalize, educationalStages.compulsoryPrimary, .undetermined)]
-open developEducation in
-#guard [(expansion,education,[socialistEducationCharacter,educationDomain]),
-    (advanceLiteracy,literacy,[countrywide,people,scienceAspect,cultureAspect])].all fun (action, target, fields) =>
-  fields.all fun missing =>
-    (educationRows19 "1" .established state (fun _ _ => .established)
-      (fun a obj key => if (a,obj,key) == (action,target,missing) then .negated else .established)).map
-      (List.filter (·.2.2 != .established)) == some [(action,target,.negated)]
-#guard (educationRows19 "1" .established developEducation.state (fun _ _ => .established)
-    (fun _ _ aspect => if aspect == developEducation.cultureAspect then .undetermined else .established)).map
-      (List.map (·.2.2)) == some [.established, .undetermined]
-#guard (widerEducation.scopeByObject .established widerEducation.state (fun _ => .negated)
-    (fun _ _ _ => .established)).1.all (·.2 == .established)
-#guard (widerEducation.scopeByObject .established widerEducation.state (fun _ => .negated)
-    (fun _ _ _ => .established)).2.all (·.2 == .negated)
-
-private def schoolOrganizer : ObjectId := ⟨"facts.education-organizer"⟩
-
-private def systemEncouragement (stateBody : ObjectId) (authorization : FactStatus) :=
-  encourageSocialEducation.encouragementFor .established encourageSocialEducation.state schoolOrganizer
-    (fun _ _ => .negated)
-    (fun who body country =>
-      if who == schoolOrganizer && body == stateBody && country == encourageSocialEducation.institutionalState
-        then .established else .negated)
-    (fun who act subject statute provision =>
-      if who == schoolOrganizer && act == encourageSocialEducation.operate &&
-        subject == encourageSocialEducation.educationalEnterprise && statute == encourageSocialEducation.statute &&
-        provision == encourageSocialEducation.schoolLegalBasis then authorization else .negated)
-
-#guard systemEncouragement encourageSocialEducation.institutionBranch .established
-  == (.established, .purpose, encourageSocialEducation.encourage)
-#guard systemEncouragement encourageSocialEducation.enterpriseBranch .undetermined
-  == (.undetermined, .purpose, encourageSocialEducation.encourage)
-#guard systemEncouragement encourageSocialEducation.otherSocial .established
-  == (.negated, .purpose, encourageSocialEducation.encourage)
-
-#guard promotionEvidence19 promotePutonghua.state
-  (fun obj verb region => if obj == promotePutonghua.putonghua &&
-      verb == promotePutonghua.commonUsage && region == promotePutonghua.countrywide
-    then .established else .negated) == some (.duty, .established)
-
-open promotePutonghua in
-#guard [FactStatus.established,.negated,.undetermined].all fun evidence =>
-  promotionEvidence19 state (fun obj verb region =>
-    if obj == putonghua && verb == commonUsage && region == countrywide
-    then evidence else .negated) == some (.duty,evidence)
-#guard (selected19 .amended2018 "5").any fun source =>
-  let changed : ClauseTree LegalModel.ReviewTypeBinding := source.tree.fold fun label children =>
-    let node : ClauseTree LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.dependency == some .acl then node.withDependency .obj else node
-  let modified : NativeSentenceSource := {source with originCertificate := none, tree := changed}
-  source.tree.components.map (·.text) == changed.components.map (·.text) &&
-    !(modified.predicateFrames?.any fun frames =>
-      frames.any fun frame => (changed.qualifyingPredications? frame []).any fun qualifications =>
-        qualifications.any (fun q => q.predicate.predicate == some promotePutonghua.commonUsage))
-
-#guard (sentences.filter (·.identity == article19.key `encourageSocialEducation)).length == 6 &&
-  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article19] article19 (fun site index => if site.identity == article19.key `encourageSocialEducation then
-    (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
-      groups.contains ["国家", "企业事业组织"] && groups.contains ["企业事业", "组织"] &&
-      groups.contains ["企业", "事业"]
-    else true)).isSome
-
-#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article19] article19).isSome
-#guard (educationRows19 "1" .established developEducation.state (fun _ _ => .established)
-    (fun _ _ aspect => if aspect == GeneralPrinciple.popularSovereignty.holder then .undetermined
-                       else .established)).map
-      (List.map (·.2.2)) == some [.established, .undetermined]
-
-open educationalStages in
-#guard [(secondaryLevel,secondary),(vocationalNature,vocational),(higherLevel,higher)].all fun (missing, stage) =>
-  (educationRows19 "2" .established state (fun _ _ => .established)
-    (fun act target facet => if act == expandFurtherEducation && target == stage && facet == missing
-      then .undetermined else .established)).map (List.filter (·.2.2 != .established)) ==
-      some [(expandFurtherEducation,stage,.undetermined)]
-
--- Wrong actor and same-text wrong argument role cannot establish an
--- independently observed stage duty.
-#guard (educationRows19 "2" .established ⟨"wrong.actor"⟩ (fun _ _ => .established)
-  (fun _ _ _ => .established)).any (fun rows => rows.length == 6 && rows.all (·.2.2 == .negated))
-#guard (selected19 .enacted1982 "2").any fun source =>
-  let changed : ClauseTree LegalModel.ReviewTypeBinding := source.tree.fold fun label children =>
-    let node : ClauseTree LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.dependency == some .obj &&
-      (node.fieldOccurrence? ``educationalStages.compulsoryPrimary).isSome then node.withDependency .obl else node
-  let modified : NativeSentenceSource := {source with originCertificate := none, tree := changed}
-  source.tree.components.map (·.text) == changed.components.map (·.text) &&
-    !(modified.predicateFrames?.any fun frames =>
-      frames.any fun frame => frame.predicate == some educationalStages.universalize &&
-        frame.membersAt? .obj == some [educationalStages.compulsoryPrimary])
-
-open widerEducation in
-#guard subjects == [politics, culture, science, technology, professionalSkills]
-open widerEducation in
-#guard subjects.all fun missing =>
-  let (_, results) := scopeByObject .established state
-    (fun who => if who == farmers then .established else .negated)
-    (fun act target topic => if act != provideInstruction || target != instruction then .negated
-                             else if topic == missing then .undetermined else .established)
-  results.map (·.1) == subjects &&
-  results.filter (·.2 != .established) == [(missing, .undetermined)]
-#guard (widerEducation.scopeByObject .established ⟨"other"⟩ (fun _ => .established)
-    (fun _ _ _ => .established)).2.all (·.2 == .negated)
-#guard systemEncouragement encourageSocialEducation.enterpriseBranch .negated
-  == (.negated, .purpose, encourageSocialEducation.encourage)
-
--- Compare the generated rule with the source group, including unknown evidence.
-open CnLaw.Syntax in
-#guard (encourageSocialEducation.syntax.fieldOccurrence? ``encourageSocialEducation.support).any fun (_, part) =>
-  part.value.cat.conditionGrouping == some .all &&
-  (ClauseTree.compileTuple part `collectiveOrganization [`stateInstitution, `otherSocial, `schoolLegalBasis]).toOption.any fun plan =>
-    let states := [FactStatus.established, .negated, .undetermined]
-    states.all fun a => states.all fun b => states.all fun c => states.all fun d =>
-      encourageSocialEducation.support.activeStatus (.established, a, b, c, d) ==
-        plan.evaluate (a, b, c, d)
+end CnLaw.StaticArticle19Checks
 CNLAW-END-TESTS -/

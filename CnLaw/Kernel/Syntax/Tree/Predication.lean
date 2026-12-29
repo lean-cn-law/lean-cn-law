@@ -366,9 +366,9 @@ def Cursor.activity (verb : Cursor s) : Except Failure (Activity s)  := do
 
 /-- A bound target retains its source occurrence. In particular, two
 objects governed by one verb need not have the same evidence. -/
-structure BoundTarget (s : Selected db key) where
+structure BoundTarget (s : Selected db key) (Frame : Type := Predication s) where
   private mk ::
-  frame : Predication s
+  frame : Frame
   member : Cursor s
   head : Cursor s
   modifiers : List (Cursor s)
@@ -380,17 +380,46 @@ private def localConditions (attachments : List (Cursor s)) : List (Cursor s) :=
     let row := part.node.row
     row.grammar.adjunction && (row.input.isSome || row.group.isSome)
 
+/-- The same target binding is available with or without a grammatical
+subject. No subject is manufactured in the latter case. -/
+class TargetFrame (s : Selected db key) (Frame : Type) where
+  predicate : Frame → Cursor s
+  subject : Frame → Option (Cursor s)
+  object : Frame → Option (Cursor s)
+  distributed : Frame → List (Cursor s)
+
+instance : TargetFrame s (Predication s) where
+  predicate := Predication.predicate
+  subject := fun frame => some frame.subject
+  object := fun frame => some frame.object
+  distributed := Predication.distributed
+
+instance : TargetFrame s (PredicateContent s) where
+  predicate := PredicateContent.predicate
+  subject := PredicateContent.subject
+  object := PredicateContent.object
+  distributed := PredicateContent.distributed
+
 /-- Distribute only explicitly marked modifiers. A shared qualification
 belongs to the enclosing group unless the author marked distribution. -/
-def Predication.targets (frame : Predication s) : Except Failure (List (BoundTarget s)) := do
-  if let some group := frame.object.projectedGroup then
+private def bindTargets {Frame : Type} [TargetFrame s Frame] (frame : Frame) :
+    Except Failure (List (BoundTarget s Frame)) := do
+  let some object := TargetFrame.object (s := s) frame | throw .missingField
+  let distributed := TargetFrame.distributed (s := s) frame
+  if let some group := object.projectedGroup then
     return ← group.members.mapM fun member => do
       let some shared := group.modifiersFor member | throw .wrongSource
       let (head,attached) ← member.nominalStructure
-      return ⟨frame,member,head,frame.distributed ++ shared ++ localConditions attached, shared ++ attached,
+      return ⟨frame,member,head,distributed ++ shared ++ localConditions attached, shared ++ attached,
         group.modifiers.any (fun modifier => modifier.node.row.grammar.distribution != .distributive)⟩
-  let (head,attached) ← frame.object.nominalStructure
-  return [⟨frame,frame.object,head,frame.distributed ++ localConditions attached,attached,false⟩]
+  let (head,attached) ← object.nominalStructure
+  return [⟨frame,object,head,distributed ++ localConditions attached,attached,false⟩]
+
+def Predication.targets (frame : Predication s) : Except Failure (List (BoundTarget s)) :=
+  bindTargets frame
+
+def PredicateContent.targets (frame : PredicateContent s) : Except Failure (List (BoundTarget s (PredicateContent s))) :=
+  bindTargets frame
 
 /-- A coordinated subject is not its first member. This projection
 retains real occurrences, without assigning thematic agency. -/
@@ -435,6 +464,88 @@ private def embeddedMembers (clause : Cursor s) : Except Failure (List (Cursor s
   let some verb := host.head | throw .missingField
   return [verb]
 
+/-- An explicitly marked clausal purpose belongs to its matrix action(s).
+The issuer and the embedded provider must never substitute for each other. -/
+structure PurposeFrame (s : Selected db key) where
+  private mk ::
+  clause : Cursor s
+  issuer : Cursor s
+  governors : List (Cursor s)
+  governingModality : Option (Cursor s)
+  content : EmbeddedPredication s
+
+/-- Reuse the actual predicate path on both sides of the ccomp boundary.
+A shared complement is scoped to the selected verbal group, not another
+matrix conjunct or an arbitrary embedded descendant. -/
+def Cursor.purposeFrame (clause : Cursor s) : Except Failure (PurposeFrame s) := do
+  let g := clause.node.row.grammar
+  unless g.category == .S && g.dependency == some .ccomp && !g.adjunction do throw .wrongSource
+  let some matrix := clause.parent? | throw .invalidTree
+  let m := matrix.node.row.grammar
+  unless m.category == .lex .VERB && !m.adjunction &&
+      [none,some UD.DepRel.conj].contains m.dependency do throw .wrongSource
+  let some [host,body] := matrix.children | throw .wrongSource
+  unless body.id == clause.id && host.node.row.grammar.category == .lex .VERB &&
+      host.node.row.grammar.dependency.isNone && !host.node.row.grammar.adjunction do throw .wrongSource
+  let governors ← if let some group := host.projectedGroup then do
+      unless group.modifiers.isEmpty && group.members.all (·.node.children.isEmpty) do
+        throw .wrongSource
+      pure group.members
+    else if host.node.children.isEmpty then pure [host] else throw .wrongSource
+  let sources ← governors.mapM fun verb => do
+    let path ← predicatePath verb
+    unless path.controller.isNone && path.object.isNone && path.distributed.isEmpty do
+      throw .wrongSource
+    let some issuer := path.subject | throw .missingEvidence
+    return (issuer,path.modal)
+  let some (issuer,governingModality) := sources.head? | throw .missingField
+  unless sources.all (fun (actor,modal) => actor.id == issuer.id &&
+      modal.map (·.id) == governingModality.map (·.id)) do throw .conflict
+  -- Exactly one explicit purpose. A compatible matrix duty stays visible
+  -- but cannot manufacture a purpose on an otherwise unmarked complement.
+  let clausePurpose := clause.modality == some .purpose
+  let matrixPurpose := governingModality.any (·.modality == some .purpose)
+  unless clausePurpose != matrixPurpose do throw .wrongSource
+  if clausePurpose then
+    unless governingModality.all (fun m => m.modality == some .duty) do throw .wrongSource
+  else unless clause.modality.isNone do throw .wrongSource
+  let [verb] ← embeddedMembers clause | throw .conflict
+  let content ← embeddedAt clause verb
+  unless content.subject.isSome do throw .missingEvidence
+  return ⟨clause,issuer,governors,governingModality,content⟩
+
+/-- A direct verbal or sentential clausal complement has its own event.
+A missing embedded actor stays missing. -/
+def Cursor.clausalComplement (verb : Cursor s) : Except Failure (List (EmbeddedPredication s)) := do
+  let some parent := verb.parent? | throw .wrongSource
+  let some clause := parent.role .ccomp | throw .missingField
+  let g := clause.node.row.grammar
+  unless !g.adjunction && [PhraseStructure.Cat.S,.lex .VERB].contains g.category do throw .wrongSource
+  unless verb.node.children.isEmpty && verb.node.row.grammar.category == .lex .VERB do throw .wrongSource
+  let some children := parent.children | throw .invalidTree
+  unless (children.filter (fun c => c.node.row.grammar.category == .lex .VERB &&
+      c.node.row.grammar.dependency.isNone && !c.node.row.grammar.adjunction)).any (·.id == verb.id) do
+    throw .wrongSource
+  (← embeddedMembers clause).mapM (embeddedAt clause)
+
+/-- An explicitly typed oblique recipient is a separate source premise,
+not the direct object and not an upper or sibling predicate's argument. -/
+structure RecipientFrame (s : Selected db key) where
+  private mk ::
+  frame : Predication s
+  scope : Cursor s
+  recipients : Cursor s
+
+def Cursor.recipientFrame (verb : Cursor s) : Except Failure (RecipientFrame s) := do
+  let path ← predicatePath verb none true
+  let some subject := path.subject | throw .missingEvidence
+  let some target := path.object | throw .missingField
+  unless path.controller.isNone do throw .wrongSource
+  let [scope] := path.obliques | throw .missingField
+  let some (prep,body) := scope.adposition .obl | throw .wrongSource
+  unless prep.binding.bind (·.meaning) == some (.participantRole .recipient) do throw .wrongSource
+  return ⟨⟨verb,subject,target,path.modal,path.distributed.filter (·.id != scope.id)⟩,scope,body⟩
+
 def Cursor.relativePredications (clause : Cursor s) : Except Failure (List (EmbeddedPredication s)) := do
   let g := clause.node.row.grammar
   -- An explicitly verbal lexical relative is itself the selected predicate.
@@ -459,20 +570,20 @@ def Cursor.clausalModifierPredications (scope : Cursor s) : Except Failure (List
 
 /-- An observation is about a modifier at a particular action and object.
 It cannot establish another conjunct by sharing only the modifier. -/
-def BoundTarget.evaluate (t : BoundTarget s) (subject : Organization.FactStatus)
+def BoundTarget.evaluate {Frame : Type} [TargetFrame s Frame] (t : BoundTarget s Frame) (subject : Organization.FactStatus)
     (observe : Cursor s → Cursor s → Cursor s → Organization.FactStatus) :
     Organization.FactStatus :=
   subject.and (Organization.FactStatus.all
-    (t.modifiers.map fun m => observe m t.frame.predicate t.member))
+    (t.modifiers.map fun m => observe m (TargetFrame.predicate (s := s) t.frame) t.member))
 
 /-- The subject and every distributed observation must be established
 for this very predicate and member. No closed-world assumption is used. -/
-theorem BoundTarget.evaluate_established_iff (t : BoundTarget s)
+theorem BoundTarget.evaluate_established_iff {Frame : Type} [TargetFrame s Frame] (t : BoundTarget s Frame)
     (subject : Organization.FactStatus)
     (observe : Cursor s → Cursor s → Cursor s → Organization.FactStatus) :
     t.evaluate subject observe = .established ↔
       subject = .established ∧
-        ∀ m ∈ t.modifiers, observe m t.frame.predicate t.member = .established := by
+        ∀ m ∈ t.modifiers, observe m (TargetFrame.predicate (s := s) t.frame) t.member = .established := by
   simp [evaluate, Organization.FactStatus.and_eq_established_iff,
     Organization.FactStatus.all_eq_established_iff]
 

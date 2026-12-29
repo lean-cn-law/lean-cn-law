@@ -92,7 +92,8 @@ private def actual45 (e : Edition) : Bool := (show Option Bool from do
     m.occurrence == a.position.holder.id && m.role == .membership person ⟨"cn-prc"⟩ ⟨"cn.constitution.citizen"⟩ &&
     age.occurrence == oldAge.id && age.role == .state person ⟨"cn.constitution.art45.oldAge"⟩ &&
     sick.occurrence == illness.id && sick.role == .state person ⟨"cn.constitution.art45.illness"⟩ &&
-    lost.occurrence == loss.id && lost.role == .qualifiedRelation person lossId laborId abilityId &&
+    lost.occurrence == loss.id && lost.role == .qualifiedCondition person ⟨loss.id,some lossId⟩
+      ⟨ability.id,abilityId⟩ [⟨ability.id,labor.id,.nmod,⟨labor.id,laborId⟩⟩] &&
     state.occurrence == stateNode.id && society.occurrence == societyNode.id &&
     state.role == .participation expected &&
     society.role == .participation {expected with
@@ -128,7 +129,14 @@ private def actual45 (e : Edition) : Bool := (show Option Bool from do
     {expected.predicate with occurrence := verb.id+1}}}
   let wrongSubject := {state with role := .participation {expected with subject :=
     {expected.subject with occurrence := subject.id+1}}}
-  guard (d.evaluate .established facts == .undetermined &&
+  let wrongLostRole := FactRole.qualifiedCondition person ⟨loss.id,some lossId⟩
+    ⟨ability.id,abilityId⟩ [⟨ability.id,labor.id+1,.nmod,⟨labor.id+1,laborId⟩⟩]
+  let wrongGovernorRole := FactRole.qualifiedCondition person ⟨loss.id,some lossId⟩
+    ⟨ability.id,abilityId⟩ [⟨ability.id+1,labor.id,.nmod,⟨labor.id,laborId⟩⟩]
+  let wrongLost := {lost with role := wrongLostRole}
+  let wrongGovernor := {lost with role := wrongGovernorRole}
+  guard (lost.read [(wrongLost,.established),(wrongGovernor,.established)] == .undetermined &&
+    d.evaluate .established facts == .undetermined &&
     state.read [(wrongState,.established)] == .undetermined &&
     society.read [(wrongSociety,.established)] == .undetermined &&
     state.read [(wrongPersonState,.established),(wrongTarget,.established),

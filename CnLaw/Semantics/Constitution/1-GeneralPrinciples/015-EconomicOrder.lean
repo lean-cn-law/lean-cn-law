@@ -175,7 +175,7 @@ formalized_article article15
       | VERB "禁止" =>
           model modality : NKind := .prohibition =>
               { explanation := "一项经证成的列明行为足以进入本款禁止判断；不据此认定刑罚或执法机关。" }
-      | S .ccomp  -- AI 层级原文：从句｜任何组织或者个人扰乱社会经济秩序，破坏国家经济计划
+      | S .ccomp model actionAlternatives : SourceOperation := .disjunction  -- AI 层级原文：从句｜任何组织或者个人扰乱社会经济秩序，破坏国家经济计划
         | NOUN .nsubj  -- AI 层级原文：名词短语｜任何组织或者个人
           | DET "任何" .det =>
               model quantifier := prohibitUndermine.subjectQuantifier =>
@@ -226,286 +226,298 @@ formalized_article article15
 end CnLaw.Semantics.Constitution.EconomicOrder
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«015-EconomicOrder»
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«007-StateOwnershipEconomy»
+import CnLaw.Kernel.Syntax.Tree.ClassifiedDuty
+import CnLaw.Kernel.Syntax.Tree.PurposeObservation
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«011-NonPublicEconomy»
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.LegalModel
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests.Sources
+open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.EthnicRelations
+open CnLaw.Semantics.Constitution.EconomicSystem CnLaw.Semantics.Constitution.StateOwnershipEconomy
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.LegalModel CnLaw.Semantics.Constitution
-open CnLaw.Semantics.Constitution.EconomicOrder
-open CnLaw.Semantics.Constitution.EconomicSystem (publicOwnershipFoundation)
+open CnLaw.Semantics.Constitution.EconomicOrder CnLaw.Semantics.Constitution.NonPublicEconomy
+private def inputs15 := [article1,article4,article6,article7,article11,article15]
+private def id15 (s : String) : ObjectId := ⟨"cn.constitution.art15." ++ s⟩
+private def economy15 : ObjectId := ⟨"cn.constitution.art6.economicDomain"⟩
+private def states15 : List FactStatus := [.established,.negated,.undetermined]
+private def old15 : List Edition := [.enacted1982,.amended1988]
+private def new15 : List Edition := [.amended1993,.amended1999,.amended2004,.amended2018]
+private def sources15 := (HistoricalCorpus.checkedSites inputs15 article15).getD []
+#guard sources15.length == 18
+private def prohibitions15 := sources15.filter (·.identity == article15.key `prohibitDisorder)
+#guard prohibitions15.length == 6
+#guard prohibitions15.map (·.source.provision.paragraph) == ["2","2","3","3","3","3"]
+private def fieldIdentity15 (e : Edition) (owner field : Lean.Name) : Option ObjectId := do
+  let db ← (History.registryFor inputs15).toOption
+  let s ← (db.atEdition (article15.key owner) e).toOption
+  (← (query s field).toOption).cursor.identity
+private def fieldAbsent15 (e : Edition) (owner field : Lean.Name) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs15).toOption
+  let s ← (db.atEdition (article15.key owner) e).toOption
+  return (query s field).toOption.isNone).getD false
+private def foundation15 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs15).toOption
+  let s ← (db.atEdition (article15.key `establishSystem) e).toOption
+  let c := (← (query s `establishSystem.foundation).toOption).cursor
+  let head ← c.nominalHead.toOption
+  let some modifier ← (c.nominalModifier .nmod).toOption | none
+  let [ideology,owner] ← modifier.children | none
+  return head.identity == some (id15 "institutionalBasis") &&
+    owner.identity == some ⟨"cn.constitution.art6.socialistPublicOwnership"⟩ &&
+    ideology.identity == some ⟨"cn.constitution.socialism"⟩).getD false
+#guard old15.all foundation15
+#guard new15.all fun e => fieldAbsent15 e `establishSystem `establishSystem.foundation
+#guard History.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (History.registryFor inputs15).toOption
+  let s ← (db.atEdition (article15.key `establishSystem) e).toOption
+  let v := (← (query s `establishSystem.implement).toOption).cursor
+  let p ← v.predication.toOption
+  let h ← p.object.nominalHead.toOption
+  return v.identity == some (id15 "implementEconomicSystem") &&
+    (← p.subject.objectId.toOption) == ⟨"cn-prc"⟩ && h.identity == some economy15).getD false
+private def system15 (e : Edition) (old : Bool) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs15).toOption
+  let s ← (db.atEdition (article15.key `establishSystem) e).toOption
+  let c := (← (query s (if old then `establishSystem.oldSystem else `establishSystem.newSystem)).toOption).cursor
+  let h ← c.nominalHead.toOption
+  let some modifier ← (c.nominalModifier .compound).toOption | none
+  let nmod ← (c.nominalModifier .nmod).toOption
+  return h.identity == some economy15 && (query s (if old then `establishSystem.newSystem else `establishSystem.oldSystem)).toOption.isNone &&
+    if old then modifier.identity == some (id15 "plannedEconomy") && nmod.isNone
+    else modifier.identity == some ⟨"cn.constitution.art11.socialistMarketEconomy"⟩ &&
+      nmod.any (·.identity == some ⟨"cn.constitution.socialism"⟩)).getD false
+#guard old15.all fun e => system15 e true
+#guard new15.all fun e => system15 e false
+#guard fieldIdentity15 .enacted1982 `establishSystem `establishSystem.planned != fieldIdentity15 .amended2018 `establishSystem `establishSystem.market
+#guard fieldIdentity15 .enacted1982 `coordinateWithPlanning `coordinateWithPlanning.planningBalance != fieldIdentity15 .enacted1982 `coordinateWithPlanning `coordinateWithPlanning.marketAid
+#guard (show Option Bool from do
+  let db ← (History.registryFor inputs15).toOption
+  let s ← (db.atEdition (article15.key `regulateEconomy) .amended2018).toOption
+  return (← (query s `regulateEconomy.duty).toOption).cursor.modality == some .duty).getD false
+private def subordinateQuotes15 (e : Edition) : List String := (do
+  let db ← (History.registryFor inputs15).toOption
+  let s ← (db.atEdition (article15.key `prohibitDisorder) e).toOption
+  return (List.range s.record.tree.index.nodes.size).filterMap fun i => do
+    let n ← Cursor.at? s i
+    if n.node.row.grammar.category == PhraseStructure.Cat.S then some n.spelling else none).getD []
+#guard (subordinateQuotes15 .enacted1982).contains "任何组织或者个人扰乱社会经济秩序，破坏国家经济计划"
+#guard (subordinateQuotes15 .amended2018).contains "任何组织或者个人扰乱社会经济秩序"
+#guard !(subordinateQuotes15 .amended2018).contains "任何组织或者个人扰乱社会经济秩序，破坏国家经济计划"
+#guard fieldIdentity15 .amended1993 `establishSystem `establishSystem.market == some ⟨"cn.constitution.art11.socialistMarketEconomy"⟩
+private def term15 (e : Edition) (name : Lean.Name) : Option (String × String × ProvisionId) := do
+  let db ← (History.registryFor inputs15).toOption
+  let s ← (db.atEdition (article15.key `establishSystem) e).toOption
+  let t ← (s.term name).toOption
+  return (t.spelling,s.record.site.source.provision.edition,s.record.site.identity)
+#guard term15 .enacted1982 `establishSystem.plannedEconomyTerm == some ("计划经济","1982-12-04",article15.key `establishSystem)
+#guard (term15 .amended1993 `establishSystem.plannedEconomyTerm).isNone
+#guard term15 .amended1993 `CnLaw.Semantics.Constitution.NonPublicEconomy.marketComponent.marketEconomyTerm == some ("社会主义市场经济","1993-03-29",article15.key `establishSystem)
+#guard (term15 .amended1988 `CnLaw.Semantics.Constitution.NonPublicEconomy.marketComponent.marketEconomyTerm).isNone
+#guard (term15 .amended2018 `CnLaw.Semantics.Constitution.NonPublicEconomy.marketComponent.marketEconomyTerm).any (fun (_,_,owner) => owner == article15.key `establishSystem)
+#guard (sources15.filter (·.identity == article15.key `coordinateWithPlanning)).map (·.source.provision.edition) == ["1982-12-04","1988-04-12"]
+private def damaged15 (e : Edition) (owner field : Lean.Name) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs15).toOption
+  let s ← (db.atEdition (article15.key owner) e).toOption
+  let h ← (query s field).toOption
+  let rows := s.record.tree.rows.zipIdx.map fun (r,i) => if i == h.id then
+    {r with value := none, names := [], grammar.references := []} else r
+  let t ← certify rows
+  return t.index.text == s.record.tree.index.text && !validate s s.record.site rows).getD false
+#guard damaged15 .amended1993 `prohibitDisorder `prohibitDisorder.prohibitingState
+#guard damaged15 .amended1993 `prohibitDisorder `prohibitDisorder.legalBasis
+#guard damaged15 .amended1988 `prohibitDisorder `prohibitDisorder.planHarm
+#guard damaged15 .amended1988 `prohibitDisorder `prohibitDisorder.nationalPlan
+#guard damaged15 .amended1993 `prohibitDisorder `prohibitDisorder.socialOrder
+#guard damaged15 .enacted1982 `establishSystem `establishSystem.basis
+#guard damaged15 .amended2018 `prohibitDisorder `prohibitDisorder.legalBasis
+#guard damaged15 .amended1988 `prohibitDisorder `prohibitDisorder.quantifier
+private def crossEdition15 (owner : Lean.Name) (a b : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs15).toOption
+  let current ← (db.atEdition (article15.key owner) a).toOption
+  let prior ← (db.atEdition (article15.key owner) b).toOption
+  return !validate current prior.record.site prior.record.tree.rows).getD false
+#guard crossEdition15 `prohibitDisorder .amended1993 .amended1988
+#guard crossEdition15 `establishSystem .amended1988 .amended1993
+#guard (HistoricalCorpus.checkedSites inputs15 article15).isSome
 
-private def sentences := article15.reviewProjection.get.sentences
-#guard sentences.length == 18
-private def prohibitions := sentences.filter (·.legacyDeclarationKey == `prohibitDisorder)
-#guard prohibitions.length == 6
-#guard prohibitions.map (·.source.provision.paragraph) == ["2", "2", "3", "3", "3", "3"]
+-- Source-bound issuer, separately evidenced actor classes and each actual
+-- listed conduct. Neither a removed action nor a different target can enter.
+private def disorder15 (e : Edition) (scope : FactStatus)
+    (checkBasis : ObjectId → ObjectId → FactStatus) (actor : ObjectId → FactStatus)
+    (actions : ObjectId → ObjectId → FactStatus) : Option FactStatus := do
+  let db ← (History.registryFor inputs15).toOption
+  let s ← (db.atEdition (article15.key `prohibitDisorder) e).toOption
+  let root := (← (query s `prohibitDisorder).toOption).cursor
+  let p ← root.classifiedProhibition.toOption
+  guard (p.operator.modality == some .prohibition && p.classes.map (·.category) == [id15 "organization",id15 "person"])
+  let person : ObjectId := ⟨"case.actor"⟩
+  let mut facts : Observations Nat := p.classes.map fun c => (c.demand (0 : Nat) person,actor c.category)
+  let basis ← (p.basisDemand (0 : Nat)).toOption
+  guard (basis.isNone == old15.contains e)
+  if let some key := basis then
+    let .normativeBasis authority legal operator := key.role | none
+    guard (operator.occurrence == p.operator.id && authority.identity == ⟨"cn-prc"⟩ && legal.identity == id15 "prohibitionLegalBasis")
+    facts := facts ++ [(key,checkBasis authority.identity legal.identity)]
+  let keys ← (p.actionDemands (0 : Nat) person).toOption
+  guard (keys.length == if old15.contains e then 2 else 1)
+  for key in keys do
+    let .qualifiedCondition who op target qualifications := key.role | none
+    let action ← op.identity
+    guard (who == person && qualifications.all (·.governor == target.occurrence))
+    if action == id15 "economicDisruption" then
+      guard (target.identity == id15 "socialEconomicOrder" && qualifications.map (·.member.identity) == [id15 "orderSocialScope",economy15])
+    else
+      guard (old15.contains e && action == id15 "planDisruption" && target.identity == id15 "nationalEconomicPlan" &&
+        qualifications.map (·.member.identity) == [⟨"cn-prc"⟩,economy15])
+    facts := facts ++ [(key,actions action target.identity)]
+  (p.status (0 : Nat) person scope facts).toOption
+private def tupleDisorder15 (e : Edition) (scope basis organization person disrupt plan : FactStatus) :=
+  disorder15 e scope (fun _ _ => basis)
+    (fun who => if who == id15 "organization" then organization else if who == id15 "person" then person else .negated)
+    (fun act target => if act == id15 "economicDisruption" && target == id15 "socialEconomicOrder" then disrupt
+      else if act == id15 "planDisruption" && target == id15 "nationalEconomicPlan" then plan else .negated)
+#guard tupleDisorder15 .amended1988 .established .undetermined .established .negated .negated .established == some .established
+#guard tupleDisorder15 .amended1988 .established .undetermined .negated .established .established .negated == some .established
+#guard tupleDisorder15 .amended1993 .established .established .established .negated .negated .established == some .negated
+#guard tupleDisorder15 .amended2018 .established .undetermined .negated .established .established .negated == some .undetermined
+#guard tupleDisorder15 .amended2018 .established .established .negated .established .established .negated == some .established
+private def queriedDisorder15 (e : Edition) (basis : FactStatus) (action : ObjectId)
+    (target : ObjectId := if action == id15 "planDisruption" then id15 "nationalEconomicPlan" else id15 "socialEconomicOrder") :=
+  disorder15 e .established (fun who law => if who == ⟨"cn-prc"⟩ && law == id15 "prohibitionLegalBasis" then basis else .negated)
+    (fun who => .ofBool (who == id15 "person")) (fun a t => .ofBool (a == action && t == target))
+#guard queriedDisorder15 .amended1988 .negated (id15 "planDisruption") == some .established
+#guard queriedDisorder15 .amended1993 .established (id15 "planDisruption") == some .negated
+#guard queriedDisorder15 .amended2018 .undetermined (id15 "economicDisruption") == some .undetermined
+#guard queriedDisorder15 .amended2018 .established (id15 "economicDisruption") == some .established
+#guard queriedDisorder15 .amended1988 .established (id15 "planDisruption") (id15 "socialEconomicOrder") == some .negated
+#guard queriedDisorder15 .amended2018 .established (id15 "economicDisruption") (id15 "nationalEconomicPlan") == some .negated
+#guard disorder15 .amended1993 .established (fun _ _ => .established)
+  (fun who => if who == id15 "organization" then .undetermined else .negated) (fun _ _ => .established) == some .undetermined
+#guard disorder15 .amended2018 .established (fun _ _ => .established)
+  (fun who => if who == id15 "organization" then .established else .undetermined) (fun _ _ => .established) == some .established
+#guard
+  let run := fun organization person => tupleDisorder15 .amended2018 .established .established organization person .established .negated
+  run .established .negated == some .established && run .negated .established == some .established &&
+    run .negated .negated == some .negated && run .undetermined .negated == some .undetermined
+#guard History.supportedEditions.all fun e => states15.all fun org => states15.all fun person => states15.all fun disrupt => states15.all fun plan =>
+  tupleDisorder15 e .established .established org person disrupt plan ==
+    some ((org.or person).and (disrupt.or (if old15.contains e then plan else .negated)))
+-- Same-text damage to a real group, dependence or source occurrence cannot
+-- authenticate a different reading of the originally selected clause.
+private def wrongDisorderGeometry15 (e : Edition) (mode : Nat) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs15).toOption
+  let key := article15.key `prohibitDisorder
+  let s ← (db.atEdition key e).toOption
+  let root := (← (query s `prohibitDisorder).toOption).cursor
+  let p ← root.classifiedProhibition.toOption
+  let personal := (← (query s `prohibitDisorder.person).toOption).cursor
+  let group ← personal.parent?
+  let legal := (← (query s `prohibitDisorder.legal).toOption).cursor
+  let rows := s.record.tree.rows.zipIdx.map fun (r,i) =>
+    if mode == 0 && i == group.id then {r with group := none}
+    else if mode == 1 && i == personal.id then {r with grammar.dependency := some .obj}
+    else if mode == 2 && i == legal.id then {r with grammar.dependency := some .nsubj}
+    else r
+  let changed ← certify rows
+  guard (changed.index.text == s.record.tree.index.text && !validate s s.record.site rows)
+  let alternate (id : ProvisionId) (edition : Edition) : Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
+    if id == key && edition == e then .ok ⟨s.record.site,changed⟩ else db.record id edition
+  let modified : Registry Edition := {db with record := alternate}
+  let choice ← (modified.atEdition key e).toOption
+  let changedRoot := (← (query choice `prohibitDisorder).toOption).cursor
+  return (changedRoot.classifiedProhibition).toOption.isNone).getD false
+#guard wrongDisorderGeometry15 .amended2018 0
+#guard wrongDisorderGeometry15 .amended2018 1
+#guard wrongDisorderGeometry15 .amended2018 2
 
-#guard [Edition.enacted1982, .amended1988].all fun edition =>
-  (establishSystem.foundation.queryAt edition).any fun query =>
-    (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
-      let frame := selected.model.expected
-      frame.head == establishSystem.institutionalBasis &&
-      (frame.modifierAt? .nmod).map (·.value) == some establishSystem.basis &&
-      frame.qualifiers.contains establishSystem.oldIdeology
-#guard [Edition.amended1993,.amended1999,.amended2004,.amended2018].all fun edition =>
-  (establishSystem.foundation.queryAt edition).isNone
-#guard [Edition.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018].all fun edition =>
-  (establishSystem.implementation.queryAt edition).any fun query =>
-    (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
-      selected.model.expected.predicate == some establishSystem.implement &&
-      (selected.model.expected.subjectBinding?.bind (·.value)) == some establishSystem.state &&
-      selected.model.expected.membersAt? .obj == some [publicOwnershipFoundation.economicDomain]
-#guard [Edition.enacted1982, .amended1988].all fun edition =>
-  (establishSystem.newSystem.queryAt edition).isNone &&
-  (establishSystem.oldSystem.queryAt edition).any fun query =>
-    (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
-      selected.model.expected.head == publicOwnershipFoundation.economicDomain &&
-      (selected.model.expected.modifierAt? .compound).map (·.value) == some establishSystem.planned &&
-      (selected.model.expected.modifierAt? .nmod).isNone
-#guard [Edition.amended1993, .amended1999, .amended2004, .amended2018].all fun edition =>
-  (establishSystem.oldSystem.queryAt edition).isNone &&
-  (establishSystem.newSystem.queryAt edition).any fun query =>
-    (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
-      selected.model.expected.head == publicOwnershipFoundation.economicDomain &&
-      (selected.model.expected.modifierAt? .compound).map (·.value) == some establishSystem.market &&
-      (selected.model.expected.modifierAt? .nmod).map (·.value) == some establishSystem.marketIdeology
-#guard establishSystem.planned != establishSystem.market
-#guard coordinateWithPlanning.planningBalance != coordinateWithPlanning.marketAid
-#guard regulateEconomy.duty == .duty
+private def economicDuties15 (e : Edition) (scope : FactStatus) (actor : ObjectId)
+    (observe : ObjectId → ObjectId → ObjectId → FactStatus) : Option (List (NKind × ObjectId × FactStatus)) := do
+  let db ← (History.registryFor inputs15).toOption
+  let s ← (db.atEdition (article15.key `regulateEconomy) e).toOption
+  let mut out := []
+  for name in [`regulateEconomy.strengthen,`regulateEconomy.improve] do
+    let verb := (← (query s name).toOption).cursor
+    let frame ← (verb.predicateContentFor none).toOption
+    let [t] ← frame.targets.toOption | none
+    let (key,contexts) ← (t.observationDemands (0 : Nat)).toOption
+    let .predicateObservation evidence := key.role | none
+    let subject ← evidence.subject
+    let op ← evidence.predicate.identity
+    let [qualifier] := evidence.qualifications | none
+    let role := if name == `regulateEconomy.strengthen then UD.DepRel.compound else UD.DepRel.amod
+    guard (contexts.isEmpty && qualifier.governor == evidence.target.occurrence && qualifier.relation == role &&
+      subject.identity == ⟨"cn-prc"⟩ && frame.modal.any (·.modality == some .duty))
+    let result ← (t.observationStatus (0 : Nat) (scope.and (.ofBool (actor == subject.identity)))
+      [(key,observe op evidence.target.identity qualifier.member.identity)]).toOption
+    out := out ++ [(.duty,evidence.target.identity,result)]
+  return out
+#guard new15.all fun e => economicDuties15 e .established ⟨"cn-prc"⟩ (fun _ _ _ => .established) ==
+  some [(.duty,id15 "economicLegislation",.established),(.duty,id15 "macroRegulation",.established)]
+#guard (economicDuties15 .amended1988 .established ⟨"cn-prc"⟩ (fun _ _ _ => .established)).isNone
+#guard economicDuties15 .amended2018 .established ⟨"cn-prc"⟩ (fun act obj aspect =>
+  if act == id15 "strengthenLegislation" && obj == id15 "economicLegislation" && aspect == economy15 then .established
+  else if act == id15 "improveMacroRegulation" && obj == id15 "macroRegulation" && aspect == id15 "macroScope" then .undetermined else .negated)
+  == some [(.duty,id15 "economicLegislation",.established),(.duty,id15 "macroRegulation",.undetermined)]
+#guard economicDuties15 .amended2018 .established ⟨"other"⟩ (fun _ _ _ => .established) ==
+  some [(.duty,id15 "economicLegislation",.negated),(.duty,id15 "macroRegulation",.negated)]
+#guard economicDuties15 .amended2018 .undetermined ⟨"cn-prc"⟩ (fun _ _ _ => .established) ==
+  some [(.duty,id15 "economicLegislation",.undetermined),(.duty,id15 "macroRegulation",.undetermined)]
 
-#guard (prohibitDisorder.modelAt .amended1988).any (fun m =>
-  m.expected.1.activeStatus (.established, .undetermined, .established, .negated, .negated, .established)
-    == .established)
-#guard (prohibitDisorder.modelAt .amended1988).any (fun m =>
-  m.expected.1.activeStatus (.established, .undetermined, .negated, .established, .established, .negated)
-    == .established)
-#guard (prohibitDisorder.modelAt .amended1993).any (fun m =>
-  m.expected.1.activeStatus (.established, .established, .established, .negated, .negated, .established)
-    == .negated)
-#guard (prohibitDisorder.modelAt .amended2018).any (fun m =>
-  m.expected.1.activeStatus (.established, .undetermined, .negated, .established, .established, .negated)
-    == .undetermined)
-#guard (prohibitDisorder.modelAt .amended2018).any (fun m =>
-  m.expected.1.effect == .prohibition &&
-  m.expected.1.activeStatus (.established, .established, .negated, .established, .established, .negated)
-    == .established)
+-- Exact canonical source ownership, not a generated declaration alias.
+#guard (show Option Bool from do
+  let db ← (History.registryFor inputs15).toOption
+  let s ← (db.atEdition (article11.key `marketComponent) .amended1999).toOption
+  let h := (← (query s `marketComponent.marketEconomyHead).toOption).cursor
+  let parent ← h.parent?
+  let [name] := parent.node.row.grammar.references.filterMap (fun link => match link with | .exported name => some name | _ => none) | none
+  let citation ← (parent.resolve name).toOption
+  return citation.targetKey == article15.key `establishSystem && citation.origin.spelling == "社会主义市场经济").getD false
 
--- Retaining an alternative inside an embedded S must not flatten the clause
--- or leave a phantom plan-disruption node in the amended edition.
-private def subordinateQuotes (edition : CnLaw.Semantics.Constitution.Edition) : List String :=
-  ((prohibitDisorder.retainedSyntax edition).join.map fun tree =>
-    tree.subtrees.filterMap fun part =>
-      if part.value.cat.kind == some .sentence then
-        some (String.join ((CnLaw.Syntax.ClauseTree.components part).map CnLaw.LegalModel.SourceComponent.text))
-      else none).getD []
-
-#guard (subordinateQuotes .enacted1982).contains "任何组织或者个人扰乱社会经济秩序，破坏国家经济计划"
-#guard (subordinateQuotes .amended2018).contains "任何组织或者个人扰乱社会经济秩序"
-#guard !(subordinateQuotes .amended2018).contains "任何组织或者个人扰乱社会经济秩序，破坏国家经济计划"
-
-#guard establishSystem.market == (⟨"cn.constitution.art11.socialistMarketEconomy"⟩ : ObjectId)
-#guard (establishSystem.termOccurrencesAt .enacted1982).any (fun e =>
-  e.declaresTerm && e.spelling == "计划经济" && e.source.provision.edition == "1982-12-04")
-#guard !(establishSystem.termOccurrencesAt .amended1993).any (fun e => e.spelling == "计划经济")
-#guard (establishSystem.termOccurrencesAt .amended1993).any (fun e =>
-  e.declaresTerm && e.spelling == "社会主义市场经济" && e.source.provision.edition == "1993-03-29")
-#guard !(establishSystem.termOccurrencesAt .amended1988).any (fun e => e.spelling == "社会主义市场经济")
-#guard CnLaw.Semantics.Constitution.NonPublicEconomy.marketComponent.marketEconomyTerm.declaration ==
-  `CnLaw.Semantics.Constitution.NonPublicEconomy.marketComponent.marketEconomyTerm
-private def economicDuties (e : Edition) (scope : FactStatus) (party : CnLaw.Objects.ObjectId)
-    (evidence : CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → FactStatus) :
-    Option (List (NKind × CnLaw.Objects.ObjectId × FactStatus)) := do
-  let some q := regulateEconomy.duties.queryAt e | none
-  let some mode := regulateEconomy.duty.queryAt e | none
-  let rows : List (SourcePredicateFrame × List NormativeMemberReport) ← (q.evaluate
-    (⟨party, .dependency .obj, fun frame member => Observation.predicateMemberQualifications frame member evidence,
-      some scope⟩ : PredicateMemberCase)).toOption
-  return rows.flatMap fun (_, members) => members.filterMap fun member => do
-    let target ← member.member.value
-    return (mode.value, target, member.status)
-
-private def assessEconomicDuties (scope : FactStatus) (party : CnLaw.Objects.ObjectId)
-    (evidence : CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → FactStatus) :=
-  (economicDuties .amended2018 scope party evidence).getD []
-
-#guard [Edition.amended1993,.amended1999,.amended2004,.amended2018].all fun e =>
-  economicDuties e .established regulateEconomy.state (fun _ _ _ => .established)
-  == some [(.duty, regulateEconomy.legislation, .established), (.duty, regulateEconomy.coordination, .established)]
-#guard (economicDuties .amended1988 .established regulateEconomy.state (fun _ _ _ => .established)).isNone
-
-private def queriedDisorder (e : Edition) (s : FactStatus) (action : ObjectId)
-    (target : ObjectId := if action == prohibitDisorder.planHarm then prohibitDisorder.nationalPlan
-      else prohibitDisorder.socialOrder) :=
-  (prohibitDisorder.modelAt e).map fun m =>
-    m.expected.2 .established
-      (fun who basis => if who == prohibitDisorder.prohibitingState && basis == prohibitDisorder.legalBasis
-        then s else .negated)
-      (fun who => if who == prohibitDisorder.person then .established else .negated)
-      (fun fact object => if fact == action && object == target then .established else .negated)
-
-#guard queriedDisorder .amended1988 .negated prohibitDisorder.planHarm == some .established
-#guard queriedDisorder .amended1993 .established prohibitDisorder.planHarm == some .negated
-#guard queriedDisorder .amended2018 .undetermined prohibitDisorder.disruption == some .undetermined
-#guard queriedDisorder .amended2018 .established prohibitDisorder.disruption == some .established
-
-private def deleteBinding (field : Lean.Name) (tree : ClauseTree ReviewTypeBinding) :
-    ClauseTree ReviewTypeBinding :=
-  tree.fold fun label children =>
-    let edited := match label with
-      | .terminal category token =>
-        if category.anchor.any (·.slot == field) then
-          .terminal { category with tokenLayout := .token, anchor := none } token
-        else label
-      | _ => label
-    RoseTree.node edited children
-
-private def rejectsMissingBinding (edition : Edition) (slot : Lean.Name) : Bool :=
-  ((prohibitDisorder.retainedSyntax edition).join).any fun tree =>
-    let damaged := deleteBinding slot tree
-    (tree.components.map (·.text)) == (damaged.components.map (·.text)) &&
-    (prohibitDisorder.retainedSource.evaluate edition damaged).isNone
-
-#guard rejectsMissingBinding .amended1993 `prohibitingState
-#guard rejectsMissingBinding .amended1993 `legalBasis
-#guard rejectsMissingBinding .amended1988 `planHarm
-#guard rejectsMissingBinding .amended1988 `nationalPlan
-#guard rejectsMissingBinding .amended1993 `socialOrder
-
-#guard ((establishSystem.retainedSyntax .enacted1982).join).any fun tree =>
-  let damaged := deleteBinding `basis tree
-  (damaged.components.map (·.text)) == (tree.components.map (·.text)) &&
-  (establishSystem.retainedSource.evaluate .enacted1982 damaged).isNone
-
--- The published identifier survives relocation, while indexed auto-imports now
--- resolve to the module holding the 1993 definition, not the old 1999 use.
-open Lean Elab Command in
-run_cmd do
-  let key := CnLaw.Semantics.Constitution.NonPublicEconomy.marketComponent.marketEconomyTerm.declaration
-  -- findModuleOf? checks existence first. Only a declaration in this live
-  -- document has no import index; the expected owner remains the same.
-  let owner := (← findModuleOf? key).getD (← getEnv).mainModule
-  unless owner == `CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«015-EconomicOrder» do
-    throwError "wrong module for the retained public term identifier"
-
-#guard (sentences.filter (·.legacyDeclarationKey == `coordinateWithPlanning)).map
-  (·.source.provision.edition) == ["1982-12-04", "1988-04-12"]
-private def planningMeasures15 (scope : FactStatus) (who : ObjectId)
+-- These observations answer only their real instrument or purpose occurrence.
+private def planning15 (e : Edition) (scope : FactStatus) (actor : ObjectId)
     (measures : ObjectId → ObjectId → ObjectId → FactStatus)
     (purpose : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :
-    List (ObjectId × FactStatus) × FactStatus :=
-  ((do
-    let tree := coordinateWithPlanning.planningFrame.query.tree
-    let frame ← tree.predicateFrameAt? ⟨[]⟩
-    let actor ← frame.subjectBinding?.bind (·.value)
-    let action ← frame.predicate
-    let status := (FactStatus.ofBool (actor == who)).and scope
-    guard (frame.scopedModalities.map (·.value) == [.purpose])
-    let methods ← frame.argumentAt? .obl
-    let rows ← methods.nominalFrames.mapM fun target => do
-      let [basis] := target.directQualifications.filter (·.role == .nmod) | none
-      let [aspect] := target.directQualifications.filter (·.role == .amod) | none
-      return (target.head,status.and (measures target.head basis.modifier.value aspect.modifier.value))
-    let complement ← frame.clauseAt? .ccomp
-    let result ← tree.predicateFrameAt? complement
-    let economy ← result.subjectBinding?.bind (·.value)
-    let development ← result.predicate
-    let [ratio] := result.arguments.filter (fun arg => arg.role == .advmod && arg.adposition.isSome) | none
-    let [proportion] := ratio.bindings.filterMap (·.value) | none
-    return (rows,status.and (purpose action economy development proportion))) :
-      Option (List (ObjectId × FactStatus) × FactStatus)).getD ([],.undetermined)
-
-#guard planningMeasures15 .established coordinateWithPlanning.state
-  (fun means action aspect =>
-    if means == coordinateWithPlanning.planningBalance && action == coordinateWithPlanning.planning &&
-      aspect == coordinateWithPlanning.integrated then .established
-    else if means == coordinateWithPlanning.marketAid && action == coordinateWithPlanning.adjust &&
-      aspect == coordinateWithPlanning.assistance then .undetermined else .negated)
-  (fun action economy development proportion =>
-    if action == coordinateWithPlanning.ensure && economy == coordinateWithPlanning.economy &&
-      development == coordinateWithPlanning.development && proportion == coordinateWithPlanning.proportion
-      then .established else .negated)
-  == ([(coordinateWithPlanning.planningBalance, .established), (coordinateWithPlanning.marketAid, .undetermined)],
-    .established)
-#guard planningMeasures15 .established coordinateWithPlanning.state
-  (fun means _ _ => if means == coordinateWithPlanning.marketAid then .established else .negated)
-  (fun _ _ _ _ => .undetermined)
-  == ([(coordinateWithPlanning.planningBalance, .negated), (coordinateWithPlanning.marketAid, .established)],
-    .undetermined)
-#guard assessEconomicDuties .established regulateEconomy.state
-  (fun action object aspect =>
-    if action == regulateEconomy.strengthen && object == regulateEconomy.legislation &&
-      aspect == regulateEconomy.legislationDomain then .established
-    else if action == regulateEconomy.improve && object == regulateEconomy.coordination &&
-      aspect == regulateEconomy.macroScope then .undetermined else .negated)
-  == [(.duty, regulateEconomy.legislation, .established), (.duty, regulateEconomy.coordination, .undetermined)]
-
-#guard queriedDisorder .amended1988 .established prohibitDisorder.planHarm prohibitDisorder.socialOrder
-  == some .negated
-#guard queriedDisorder .amended2018 .established prohibitDisorder.disruption prohibitDisorder.nationalPlan
-  == some .negated
-
--- 旧句的计划所属者与新版的禁止主体不能跨版替换。
-#guard ((prohibitDisorder.retainedSyntax .amended1988).join).any fun old =>
-  (prohibitDisorder.retainedSource.evaluate .amended1993 old).isNone
-#guard ((establishSystem.retainedSyntax .amended1993).join).any fun newer =>
-  (establishSystem.retainedSource.evaluate .amended1988 newer).isNone
-
--- 同文把依法从禁止谓语移到句首主语层，取证应失败。
-#guard ((prohibitDisorder.retainedSyntax .amended2018).join).any fun tree => Id.run do
-  let .node root [who, .node verb (basis :: rest), stop] := tree | return false
-  let bad := PhraseStructure.Tree.node root [who, basis, .node verb rest, stop]
-  return (tree.components.map (·.text)) == (ClauseTree.components bad).map (·.text) &&
-    (prohibitDisorder.retainedSource.evaluate .amended2018 bad).isNone
-
-#guard sentences.all fun row =>
-  String.join (Tree.tokens row.tree) == row.source.quotation
-
-#guard assessEconomicDuties .established ⟨"other"⟩ (fun _ _ _ => .established)
-  == [(.duty, regulateEconomy.legislation, .negated), (.duty, regulateEconomy.coordination, .negated)]
-#guard assessEconomicDuties .undetermined regulateEconomy.state (fun _ _ _ => .established)
-  == [(.duty, regulateEconomy.legislation, .undetermined), (.duty, regulateEconomy.coordination, .undetermined)]
-#guard (prohibitDisorder.modelAt .amended1993).any fun m =>
-  m.expected.2 .established (fun _ _ => .established)
-    (fun who => if who == prohibitDisorder.organization then .undetermined else .negated)
-    (fun _ _ => .established) == .undetermined
-#guard rejectsMissingBinding .amended2018 `legalBasis
-#guard rejectsMissingBinding .amended1988 `quantifier
-#guard rejectsMissingBinding .amended2018 `eitherClass
-#guard (prohibitDisorder.modelAt .amended2018).any fun m =>
-  m.expected.2 .established (fun _ _ => .established)
-    (fun who => if who == prohibitDisorder.organization then .established else .undetermined)
-    (fun _ _ => .established) == .established
--- Independently evidence the two coordinated actor categories, while
--- keeping the issuer, legal authority and actual disruption fixed.
-private def actorOnly (organization person : FactStatus)
-    (observe : FactStatus → (ObjectId → ObjectId → FactStatus) →
-      (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) → FactStatus) : FactStatus :=
-  observe .established
-    (fun who basis => if who == prohibitDisorder.prohibitingState &&
-      basis == prohibitDisorder.legalBasis then .established else .negated)
-    (fun who => if who == prohibitDisorder.organization then organization
-      else if who == prohibitDisorder.person then person else .negated)
-    (fun action target => if action == prohibitDisorder.disruption &&
-      target == prohibitDisorder.socialOrder then .established else .negated)
-
-#guard (prohibitDisorder.modelAt .amended2018).any fun model =>
-  actorOnly .established .negated model.expected.2 == .established &&
-  actorOnly .negated .established model.expected.2 == .established &&
-  actorOnly .negated .negated model.expected.2 == .negated &&
-  actorOnly .undetermined .negated model.expected.2 == .undetermined
-
-#guard ((prohibitDisorder.retainedSyntax .amended2018).join).any fun tree =>
-  let wrong : ClauseTree ReviewTypeBinding := tree.fold fun label children =>
-    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
-    if label.cat.anchor.any (·.slot == `person) then node.withDependency .obj else node
-  tree.components.map (·.text) == wrong.components.map (·.text) &&
-    (prohibitDisorder.retainedSource.evaluate .amended2018 wrong).all
-      (fun model => actorOnly .negated .established model.2 != .established)
-
-#guard [Edition.enacted1982,.amended1988].all fun edition =>
-  (coordinateWithPlanning.planningFrame.queryAt edition).any fun q =>
-    (q.tree.predicateFrameAt? ⟨[]⟩).any fun frame =>
-      frame.subjectBinding?.bind (·.value) == some coordinateWithPlanning.state &&
-      frame.membersAt? .obl == some [coordinateWithPlanning.planningBalance,coordinateWithPlanning.marketAid] &&
-      (frame.clauseAt? .ccomp).isSome
+    Option (List (ObjectId × FactStatus) × FactStatus) := do
+  let db ← (History.registryFor inputs15).toOption
+  let s ← (db.atEdition (article15.key `coordinateWithPlanning) e).toOption
+  let ensure := (← (query s `coordinateWithPlanning.ensure).toOption).cursor
+  let matrix ← ensure.parent?
+  let clause ← matrix.role .ccomp
+  let p ← clause.purposeFrame.toOption
+  let d ← (p.observationDemands (0 : Nat)).toOption
+  let mut facts : Observations Nat := []
+  guard (p.governingModality.any (·.modality == some .purpose) && d.issuer == ⟨"cn-prc"⟩ &&
+    d.instruments.map Prod.fst == [id15 "planningBalance",id15 "marketAdjustmentAid"])
+  for (member,key) in d.instruments do
+    let .purposeInstrument instrument := key.role | none
+    let [basis] := instrument.qualifications.filter (fun q => q.governor == instrument.instrument.occurrence && q.relation == .nmod) | none
+    let [aspect] := instrument.qualifications.filter (fun q => q.governor == instrument.instrument.occurrence && q.relation == .amod) | none
+    guard (member == instrument.instrument.identity && instrument.issuer.identity == d.issuer)
+    facts := facts ++ [(key,measures member basis.member.identity aspect.member.identity)]
+  let .purposeGoal goal := d.goal.role | none
+  let [operation] := goal.governors | none
+  let op ← operation.identity
+  let subject ← goal.goal.subject
+  let development ← goal.goal.predicate.identity
+  let [ratio,manner] := goal.modifiers | none
+  guard (goal.goal.object.isNone && ratio.relation == .advmod && ratio.governor == goal.goal.predicate.occurrence &&
+    op == id15 "ensureEconomicGrowth" && development == id15 "coordinatedDevelopment" && ratio.member.identity == id15 "proportionality" &&
+    manner.relation == .advmod && manner.governor == goal.goal.predicate.occurrence && manner.member.identity == development)
+  facts := facts ++ [(d.goal,purpose op subject.identity development ratio.member.identity)]
+  return d.evaluate actor scope facts
+#guard planning15 .enacted1982 .established ⟨"cn-prc"⟩
+  (fun means action aspect => if means == id15 "planningBalance" && action == id15 "planningAsMeans" && aspect == id15 "integratedBalance" then .established
+    else if means == id15 "marketAdjustmentAid" && action == id15 "marketAdjust" && aspect == id15 "auxiliaryRole" then .undetermined else .negated)
+  (fun act economy development proportion => if act == id15 "ensureEconomicGrowth" && economy == ⟨"cn.constitution.art7.nationalEconomy"⟩ &&
+      development == id15 "coordinatedDevelopment" && proportion == id15 "proportionality" then .established else .negated)
+  == some ([(id15 "planningBalance",.established),(id15 "marketAdjustmentAid",.undetermined)],.established)
+#guard planning15 .enacted1982 .established ⟨"cn-prc"⟩ (fun means _ _ => .ofBool (means == id15 "marketAdjustmentAid"))
+  (fun _ _ _ _ => .undetermined) == some ([(id15 "planningBalance",.negated),(id15 "marketAdjustmentAid",.established)],.undetermined)
+#guard old15.all fun e => (planning15 e .established ⟨"cn-prc"⟩ (fun _ _ _ => .established) (fun _ _ _ _ => .established)) ==
+  some ([(id15 "planningBalance",.established),(id15 "marketAdjustmentAid",.established)],.established)
 CNLAW-END-TESTS -/

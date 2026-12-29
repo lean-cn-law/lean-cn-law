@@ -30,7 +30,7 @@ formalized_article article17
       | NOUN .obl
         | VERB .adjunction
           | VERB .all
-            | VERB through .amended1988
+            | VERB through .amended1988 condition planDirection
               | VERB "接受" =>
                   model planDirection : ObjectId := ⟨"cn.constitution.art17.planGuidance"⟩ =>
                     { explanation := "旧版额外要求接受国家计划指导，删除后不再是本句条件。" }
@@ -46,7 +46,7 @@ formalized_article article17
                     model guidance : ObjectId := ⟨"cn.constitution.art17.nationalPlanGuidance"⟩ =>
                       { explanation := "接受的客体是计划指导，不是全面完成计划。" }
             | CCONJ "和" through .amended1988 => { explanation := "在当时版次连接两个共同成立的条件。" }
-            | VERB
+            | VERB .conj category VERB retained_from .amended1993 condition compatibleLaw
               | VERB "遵守" =>
                   model compatibleLaw : ObjectId := ⟨"cn.constitution.art17.complyRelevantLaw"⟩ =>
                     { explanation := "各版均要求遵守有关法律。" }
@@ -214,291 +214,299 @@ formalized_article article17
 end CnLaw.Semantics.Constitution.CollectiveEnterprise
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.Quantifiers
-import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«017-CollectiveEnterprise»
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«007-StateOwnershipEconomy»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«016-StateEnterprise»
+import CnLaw.Kernel.Syntax.Tree.Qualification
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.LegalModel
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests.Sources
+open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.EthnicRelations
+open CnLaw.Semantics.Constitution.EconomicSystem CnLaw.Semantics.Constitution.StateOwnershipEconomy
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.LegalModel CnLaw.Semantics.Constitution
-open CnLaw.Semantics.Constitution.CollectiveEnterprise
+open CnLaw.Semantics.Constitution.CollectiveEnterprise CnLaw.Semantics.Constitution.StateEnterprise
+private def inputs := [article1,article4,article6,article16,article17]
+private def newer (e : Edition) := ![Edition.enacted1982,.amended1988].contains e
+private def source17 := (HistoricalCorpus.checkedSites inputs article17).getD []
+#guard source17.length == 12
+#guard (source17.map (·.source.provision.edition)).eraseDups.length == 6
+#guard (source17.filter (·.source.provision.paragraph == "2")).length == 6
+#guard (HistoricalCorpus.checkedSites inputs article17).isSome
+private def actual17 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article17.key `democraticGovernance) e).toOption
+  let verbs ← [`democraticGovernance.manage, `democraticGovernance.elect,
+    `democraticGovernance.remove, `democraticGovernance.decisionAction].mapM fun name =>
+      return (← (query s name).toOption).cursor
+  let [manage,elect,remove,decision] := verbs | none
+  let defa ← verbs.mapM fun v => (v.predicateContentFor none).toOption
+  let [m,el,re,de] := defa | none
+  let declaration := (← (query s `democraticGovernance.democracy).toOption).cursor
+  guard (m.subject.isSome && m.modal.any (fun modal => modal.modality == some .duty && modal.id == declaration.id &&
+      modal.node.start ≤ manage.id && manage.id ≤ modal.id) &&
+    [el,re,de].all (fun p => p.subject.isNone && p.modal.isNone) &&
+    el.object.map (·.id) == re.object.map (·.id) &&
+    de.object.map (·.id) != el.object.map (·.id))
+  guard ((elect.predicationFor none).toOption.isNone &&
+    (manage.predicationFor (some `unknown)).toOption.isNone &&
+    (elect.predicateContentFor none).toOption.any (fun p => !p.distributed.isEmpty) &&
+    (elect.predicateContentFor (some `unknown)).toOption.isNone)
+  if newer e then
+    let [choice] ← s.attachments.toOption | none
+    guard (choice.key == `personnelOnly)
+    let alt ← verbs.mapM fun v => (v.predicateContentFor (some `personnelOnly)).toOption
+    let [am,ae,ar,ad] := alt | none
+    let hasScope := fun (p : PredicateContent s) => p.distributed.any (·.id == choice.host.id)
+    let hasOblique := fun (p : PredicateContent s) => p.obliques.any (·.id == choice.host.id)
+    guard (![m,am].any hasScope && [el,re,de,ae,ar].all hasScope && !hasScope ad &&
+      [el,re,de,ae,ar].all hasOblique && !hasOblique ad && ![m,am].any hasOblique &&
+      (am.subject.map (·.id)) == m.subject.map (·.id) &&
+      alt.map (fun p => p.object.map (·.id)) == defa.map (fun p => p.object.map (·.id)) &&
+      choice.host.spelling == "依照法律规定")
+    -- Same-text substitution cannot be accepted as evidence of this selection.
+    let rows := s.record.tree.rows.zipIdx.map fun (row,i) =>
+      if i == choice.host.id then {row with grammar.dependency := some .obj} else row
+    let damaged ← certify rows
+    guard (damaged.index.text == s.record.tree.index.text && !validate s s.record.site rows)
+    -- The decision phrase is another genuine verb-group member. Giving it
+    -- the original target name does not authenticate it as the source's
+    -- declared target. Compare against the *original* selected record.
+    let some decisionPhrase := decision.parent? | none
+    let redirectedRows := s.record.tree.rows.zipIdx.map fun (row,i) =>
+      if i == choice.target.id then {row with grammar.details.syntaxRef := none}
+      else if i == decisionPhrase.id then {row with grammar.details.syntaxRef := some `personnelOperations}
+      else row
+    let redirected ← certify redirectedRows
+    guard (redirected.index.text == s.record.tree.index.text &&
+      !validate s s.record.site redirectedRows)
+    let alternate (id : ProvisionId) (edition : Edition) : Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
+      if id == article17.key `democraticGovernance && edition == e then .ok ⟨s.record.site,damaged⟩ else db.record id edition
+    let modified : Registry Edition := {db with record := alternate}
+    let chosen ← (modified.atEdition (article17.key `democraticGovernance) e).toOption
+    let verb := (← (query chosen `democraticGovernance.elect).toOption).cursor
+    guard ((verb.predicateContentFor (some `personnelOnly)).toOption.isNone)
+  else
+    guard ((elect.predicateContentFor (some `personnelOnly)).toOption.isNone &&
+      (decision.predicateContentFor (some `personnelOnly)).toOption.isNone)
+    for frame in [el,re,de] do
+      let [target] ← frame.targets.toOption | none
+      let (_,contexts) ← (target.observationDemands (0 : Nat)).toOption
+      let [(_,key)] := contexts | none
+      let .adjunctObservation _ scope := key.role | none
+      let [(_,quantifier)] := scope.quantifiers | none
+      guard (scope.meaning == .participantRole .agent && quantifier == .universal &&
+        scope.nominal.identity == ⟨"cn.constitution.art17.allWorkersOfOrganization"⟩)
+  return true).getD false
+#guard History.supportedEditions.all actual17
 
-private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article17] article17).getD []
-#guard sentences.length == 12
-#guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
-#guard (sentences.filter (·.source.provision.paragraph == "2")).length == 6
 
-private def autonomyScope (edition : Edition) (scope : FactStatus)
-    (identity : ObjectId → FactStatus)
-    (legal : ObjectId → ObjectId → ObjectId → FactStatus)
+private def crossEdition17 (owner : Lean.Name) (a b : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let current ← (db.atEdition (article17.key owner) a).toOption
+  let prior ← (db.atEdition (article17.key owner) b).toOption
+  return !validate current prior.record.site prior.record.tree.rows).getD false
+#guard crossEdition17 `economicAutonomy .amended1993 .enacted1982
+#guard crossEdition17 `democraticGovernance .amended1988 .amended1993
+private def damaged17 (owner field : Lean.Name) (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article17.key owner) e).toOption
+  let h ← (query s field).toOption
+  let rows := s.record.tree.rows.zipIdx.map fun (r,i) => if i == h.id then
+    {r with value := none, names := [], grammar.references := []} else r
+  let t ← certify rows
+  return t.index.text == s.record.tree.index.text && !validate s s.record.site rows).getD false
+#guard damaged17 `democraticGovernance `democraticGovernance.newLaw .amended2018
+#guard damaged17 `economicAutonomy `economicAutonomy.guidance .enacted1982
+
+private def id17 (s : String) : ObjectId := ⟨"cn.constitution.art17." ++ s⟩
+private def economy17 : ObjectId := ⟨"cn.constitution.art6.economicDomain"⟩
+private def states17 : List FactStatus := [.established,.negated,.undetermined]
+private def scope17With (e : Edition) (scope : FactStatus)
+    (identity : ObjectId → FactStatus) (legal : ObjectId → ObjectId → ObjectId → FactStatus)
     (planned : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
     (requested : ObjectId → ObjectId → ObjectId → FactStatus) : Option FactStatus := do
-  let some query := economicAutonomy.autonomyRight.queryAt edition | none
-  let facts : SourceConditionEvidence := ⟨fun source =>
-    match source.role, source.content with
-    | .nsubj, .nominal nominal =>
-      if nominal.head == economicAutonomy.organization &&
-          nominal.qualifiers.contains economicAutonomy.collectiveCharacter &&
-          nominal.qualifiers.contains economicAutonomy.domain then identity nominal.head
-      else .undetermined
-    | .obl, .predicate frame =>
-      match frame.predicate, frame.qualifiedObject? with
-      | some action, some target =>
-        if action == economicAutonomy.compatibleLaw then
-          match target.modifierAt? .amod with
-          | some relevance => legal action target.head relevance.value
-          | none => .undetermined
-        else if action == economicAutonomy.planDirection then
-          match target.modifierAt? .nmod with
-          | some plan =>
-            match target.qualifications.filter (fun edge => edge.governed == plan && edge.role == .nmod) with
-            | [issuer] => planned action target.head plan.value issuer.modifier.value
-            | _ => .undetermined
-          | none => .undetermined
-        else .undetermined
-      | _, _ => .undetermined
-    | _, _ => .undetermined⟩
-  let (status, frame) ← (query.validatedNormativeFrame scope facts).toOption
-  let [position] := frame.positions | none
-  guard (position.modality.value == .right)
-  let [content] := position.contents | none
-  let action ← content.predicate
-  let target ← content.qualifiedObject?
-  let domain ← target.modifierAt? .compound
-  return status.and (requested action target.head domain.value)
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article17.key `economicAutonomy) e).toOption
+  let root ← (query s `economicAutonomy).toOption
+  let verb := (← (query s `economicAutonomy.conduct).toOption).cursor
+  let a ← (root.cursor.ascribedAction verb).toOption
+  guard (a.position.kind == .right && a.subject.isNone)
+  let person := (⟨"case.collective.organization"⟩ : ObjectId)
+  let d ← (a.eligibilityDemands root (0 : Nat) person).toOption
+  let request ← (a.conductDemand (0 : Nat) person).toOption
+  let .qualifiedCondition who action target facets := request.role | none
+  let [domain,manner] := facets | none
+  let act ← action.identity
+  guard (who == person && act == id17 "conductActivity" && target.identity == id17 "economicActivity" &&
+    domain.member.identity == economy17 && domain.governor == target.occurrence && domain.relation == .compound &&
+    manner.member.identity == id17 "independentConduct" && manner.governor == action.occurrence && manner.relation == .advmod)
+  let mut observations : Observations Nat := []
+  for (_,key) in d.demands do
+    let status ← match key.role with
+      | .qualifiedMembership actor category edges => do
+        guard (actor == person && category.identity == id17 "collectiveEconomicOrganization" &&
+          edges.map (·.member.identity) == [id17 "collectiveCharacter",economy17] &&
+          edges.all (·.governor == category.occurrence))
+        pure (identity category.identity)
+      | .qualifiedCondition actor op target edges => do
+        let operation ← op.identity
+        if operation == id17 "complyRelevantLaw" then
+          let [qualifier] := edges | none
+          guard (actor == person && qualifier.member.identity == id17 "legalRelevance" &&
+            qualifier.governor == target.occurrence && qualifier.relation == .amod && target.identity == id17 "relevantStatute")
+          pure (legal operation target.identity qualifier.member.identity)
+        else
+          let [plan,issuer] := edges | none
+          guard (actor == person && operation == id17 "planGuidance" && target.identity == id17 "nationalPlanGuidance" &&
+            plan.member.identity == id17 "guidancePlan" && plan.governor == target.occurrence &&
+            issuer.member.identity == ⟨"cn-prc"⟩ && issuer.governor == plan.member.occurrence)
+          pure (planned operation target.identity plan.member.identity issuer.member.identity)
+      | _ => none
+    observations := observations ++ [(key,status)]
+  guard (d.demands.length == if newer e then 2 else 3)
+  let facts := observations ++ [(request,requested act target.identity domain.member.identity)]
+  return (d.evaluate scope facts).and (request.read facts)
+private def scope17 (e : Edition) (member law plan requested : FactStatus) :=
+  scope17With e .established (fun _ => member) (fun _ _ _ => law) (fun _ _ _ _ => plan)
+    (fun _ _ _ => requested)
+#guard scope17 .enacted1982 .established .established .negated .established == some .negated
+#guard scope17 .amended1993 .established .established .negated .established == some .established
+#guard scope17 .amended2018 .established .undetermined .established .established == some .undetermined
+#guard scope17 .enacted1982 .established .established .undetermined .established == some .undetermined
+#guard scope17 .amended1993 .established .established .undetermined .established == some .established
+#guard scope17 .amended2018 .established .undetermined .established .established == some .undetermined
+#guard History.supportedEditions.all fun e => states17.all fun member => states17.all fun law =>
+  states17.all fun plan => states17.all fun requested =>
+    scope17 e member law plan requested == some ((member.and (law.and (if newer e then .established else plan))).and requested)
+#guard (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article17.key `economicAutonomy) .enacted1982).toOption
+  let t ← (s.term `economicAutonomy.collectiveOrganizationTerm).toOption
+  return t.spelling == "集体经济组织").getD false
+#guard (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article17.key `democraticGovernance) .amended2018).toOption
+  let h := (← (query s `democraticGovernance.management).toOption).cursor
+  let parent ← h.parent?
+  let [name] := parent.node.row.grammar.references.filterMap (fun link => match link with | .exported name => some name | _ => none) | none
+  let citation ← (parent.resolve name).toOption
+  return parent.spelling == "民主管理" && citation.origin.spelling == "民主管理" &&
+    citation.targetKey == article16.key `democraticManagement).getD false
 
-private def economicActivity (e : Edition) (law plan : FactStatus) :=
-  autonomyScope e .established (fun id => if id == economicAutonomy.organization then .established else .negated)
-    (fun condition statute scope =>
-      if condition == economicAutonomy.compatibleLaw && statute == economicAutonomy.law &&
-        scope == economicAutonomy.relevance then law else .negated)
-    (fun condition guidance planId issuer =>
-      if condition == economicAutonomy.planDirection && guidance == economicAutonomy.guidance &&
-        planId == economicAutonomy.guidancePlan && issuer == economicAutonomy.guidanceIssuer then plan else .negated)
-    (fun act obj field => if act == economicAutonomy.conduct && obj == economicAutonomy.activity &&
-      field == CnLaw.Semantics.Constitution.EconomicSystem.publicOwnershipFoundation.economicDomain then .established else .negated)
-
-#guard economicActivity .enacted1982 .established .negated == some .negated
-#guard economicActivity .amended1993 .established .negated == some .established
-#guard economicActivity .amended2018 .undetermined .established == some .undetermined
-
-#guard economicActivity .enacted1982 .established .undetermined == some .undetermined
-#guard economicActivity .amended1993 .established .undetermined == some .established
-#guard economicActivity .amended2018 .undetermined .established == some .undetermined
-#guard (economicAutonomy.termOccurrencesAt .enacted1982).any
-  (fun e => e.declaresTerm && e.spelling == "集体经济组织")
-#guard (democraticGovernance.termOccurrencesAt .amended2018).any
-  (fun e => !e.declaresTerm && e.spelling == "民主管理")
-
-private def nativeGovernanceSource (edition : Edition) : Option NativeSentenceSource :=
-  ((article17.nativeSourcesAt edition).filter (·.name == `democraticGovernance)).head?
-
-private def governanceForSyntax (edition : Edition) (choice : Option Lean.Name) :
-    Except SyntaxSelectionError
-      (FactStatus → (ObjectId → FactStatus) → (ObjectId → ObjectId → ScopeQuantifier → FactStatus) →
-       (ObjectId → ObjectId → FactStatus) → (ObjectId → ObjectId → List ObjectId → FactStatus) →
-       FactStatus × FactStatus × FactStatus × FactStatus) := do
-  let some source := nativeGovernanceSource edition | throw .invalidCandidateTree
-  let some frames := source.predicateFramesForChoice? choice | throw .invalidCandidateTree
-  let [management] := frames.filter (·.predicate == some democraticGovernance.manage) |
-    throw .invalidCandidateTree
-  let some organization := management.subjectBinding?.bind (·.value) | throw .invalidCandidateTree
-  return fun scope identity body legal conduct =>
-    let report := source.predicateObservations
-      { party := .observed (fun _ => .established)
-        scope := scope.and (identity organization)
-        context := fun frame argument _ =>
-          match argument.nominalFrames with
-          | [target] =>
-            if argument.role == .obl then
-              if argument.adposition.any (fun head =>
-                  head.2.any (·.meaning == some (.participantRole .agent))) then
-                match target.modifierAt? .nmod, frame.quantifiedArguments? with
-                | some owner, some [binder] =>
-                  if binder.role == .obl && binder.domain == target.headBinding.optionalObject
-                  then body owner.value target.head binder.quantifier.value else .undetermined
-                | _, _ => .undetermined
-              else
-                match target.modifierAt? .nmod with
-                | some statute => legal statute.value target.head
-                | none => .undetermined
-            else .undetermined
-          | _ => .undetermined
-        performed := fun frame target =>
-          if frame.predicate == some democraticGovernance.manage then .established
-          else frame.predicate.map (fun action =>
-            conduct action target.head target.qualifiers) |>.getD .undetermined
-        qualification := fun _ _ _ => .established } choice
-    let result := report.toOption.getD []
-    let status := fun action => match result.filter (·.frame.predicate == some action) with
-      | [row] => FactStatus.all (row.targets.map (·.observation))
-      | _ => .undetermined
-    (status democraticGovernance.manage,status democraticGovernance.elect,
-      status democraticGovernance.remove,status democraticGovernance.decisionAction)
-
-private def governance (edition : Edition) (which : Option Lean.Name) (basis workers : FactStatus) :=
-  (governanceForSyntax edition which).toOption.map fun run =>
-    run .established (fun id => if id == economicAutonomy.organization then .established
-      else .negated)
-      (fun group who quantifier => if group == economicAutonomy.organization &&
-        who == democraticGovernance.workers && quantifier == .universal then workers else .negated)
-      (fun statute law => if (law == democraticGovernance.oldLaw && statute == democraticGovernance.oldStatute) ||
-          (law == democraticGovernance.newLaw && statute == democraticGovernance.newStatute)
-        then basis else .negated)
-      (fun act obj role => if obj == democraticGovernance.personnel && role == [democraticGovernance.personnelRole] &&
-          [democraticGovernance.elect, democraticGovernance.remove].contains act then .established
-        else if act == democraticGovernance.decisionAction && obj == democraticGovernance.majorQuestion &&
-          role.length == 3 && [democraticGovernance.major, democraticGovernance.operations,
-            democraticGovernance.administration].all role.contains then .established else .negated)
-
-#guard governance .enacted1982 none .negated .established ==
-  some (.negated, .established, .established, .established)
-#guard governance .amended1993 none .undetermined .negated ==
-  some (.established, .undetermined, .undetermined, .undetermined)
-#guard governance .amended1993 (some `personnelOnly) .undetermined .negated ==
-  some (.established, .undetermined, .undetermined, .established)
-#guard governance .enacted1982 (some `personnelOnly) .established .established == none
-#guard governance .amended2018 (some `unknown) .established .established == none
-
-private def removeSlot (slot : Lean.Name) (tree : ClauseTree ReviewTypeBinding) : ClauseTree ReviewTypeBinding :=
-  tree.fold fun label children =>
-    let newLabel := match label with
-      | .terminal cat token =>
-        if cat.anchor.any (·.slot == slot) then
-          .terminal { cat with tokenLayout := .token, anchor := none } token else label
-      | _ => label
-    RoseTree.node newLabel children
-
-#guard ((democraticGovernance.retainedSyntax .amended2018).join).any fun original =>
-  let bad := removeSlot `newLaw original
-  (original.components.map (·.text)) == (bad.components.map (·.text)) &&
-  (democraticGovernance.retainedSource.evaluate .amended2018 bad).isNone
-
-private def redirectPersonnelTarget (tree : ClauseTree ReviewTypeBinding) :
-    ClauseTree ReviewTypeBinding :=
-  tree.fold fun label children =>
-    let text := String.join (children.flatMap fun (part : ClauseTree ReviewTypeBinding) =>
-      part.components.map (·.text))
-    let note := label.cat.note.getD { description := "" }
-    let updated := if note.syntaxRef == some `personnelOperations then
-      some { note with syntaxRef := none }
-      else if text == "决定经营管理的重大问题" then some { note with syntaxRef := some `personnelOperations }
-      else label.cat.note
-    let result := match label with
-      | .phrase category kind => .phrase { category with note := updated } kind
-      | _ => label
-    RoseTree.node result children
-
-#guard (nativeGovernanceSource .amended2018).any fun source =>
-  let redirected := redirectPersonnelTarget source.tree
-  (source.tree.components.map (·.text)) == (redirected.components.map (·.text)) &&
-  redirected.syntaxReferenceProblems.isEmpty &&
-  ({source with originCertificate := none, tree := redirected}).predicateFramesForChoice? (some `personnelOnly) == none
-
-#guard (governanceForSyntax .amended2018 none).toOption.any (fun query =>
-  query .established
-    (fun id => if id == economicAutonomy.organization then .established else .negated)
-    (fun _ _ _ => .negated)
-    (fun _ _ => .established)
-    (fun act target kind =>
-      if act == democraticGovernance.elect && target == democraticGovernance.majorQuestion then .established
-      else if act == democraticGovernance.remove && target == democraticGovernance.personnel &&
-          kind == [democraticGovernance.personnelRole] then .undetermined else .negated)
-    == (.established, .negated, .undetermined, .negated))
-#guard ((economicAutonomy.retainedSyntax .enacted1982).join).any fun original =>
-  let damaged := removeSlot `guidance original
-  (original.components.map (·.text)) == (damaged.components.map (·.text)) &&
-  (economicAutonomy.retainedSource.evaluate .enacted1982 damaged).isNone
-
-#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article17] article17).isSome
-#guard ((economicAutonomy.retainedSyntax .enacted1982).join).any fun old =>
-  (economicAutonomy.retainedSource.evaluate .amended1993 old).isNone
-#guard ((democraticGovernance.retainedSyntax .amended1993).join).any fun newer =>
-  (democraticGovernance.retainedSource.evaluate .amended1988 newer).isNone
-
--- 同文错挂：把依照法律规定移作另一个角色，而不改变原文。
-#guard (nativeGovernanceSource .amended2018).any fun source =>
-  let bad : ClauseTree ReviewTypeBinding := source.tree.fold fun label children =>
-    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
-    if (node.value.cat.note.any (fun note => note.syntaxCandidates.any (·.key == some `personnelOnly)))
-    then node.withDependency .obj else node
-  source.tree.components.map (·.text) == bad.components.map (·.text) &&
-    ({source with originCertificate := none, tree := bad}).predicateFramesForChoice? (some `personnelOnly) == none &&
-    (democraticGovernance.retainedSource.evaluate .amended2018 bad).isNone
-
-#guard [.enacted1982, .amended1988].all fun e =>
-  governance e none .established .undetermined ==
-    some (.established, .undetermined, .undetermined, .undetermined) &&
-  economicActivity e .established .negated == some .negated &&
-  governance e none .established .negated == some (.established, .negated, .negated, .negated)
-#guard [.amended1993, .amended1999, .amended2004, .amended2018].all fun e =>
-  governance e none .established .negated == some (.established, .established, .established, .established) &&
-  economicActivity e .established .negated == some .established &&
-  governance e (some `personnelOnly) .negated .negated == some (.established, .negated, .negated, .established)
-
-open CnLaw.Semantics.Constitution.StateEnterprise in
+private def governance17With (e : Edition) (choice : Option Lean.Name) (scope : FactStatus)
+    (identity : ObjectId → FactStatus) (body : ObjectId → ObjectId → ScopeQuantifier → FactStatus)
+    (legal : ObjectId → ObjectId → FactStatus) (conduct : ObjectId → ObjectId → List ObjectId → FactStatus) :
+    Option (FactStatus × FactStatus × FactStatus × FactStatus) := do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article17.key `democraticGovernance) e).toOption
+  let org ← (← (query s `democraticGovernance.organization).toOption).cursor.identity
+  guard (org == id17 "collectiveEconomicOrganization")
+  let mut results := []
+  for name in [`democraticGovernance.manage,`democraticGovernance.elect,`democraticGovernance.remove,`democraticGovernance.decisionAction] do
+    let verb := (← (query s name).toOption).cursor
+    let frame ← (verb.predicateContentFor choice).toOption
+    let [target] ← frame.targets.toOption | none
+    let (observe,contexts) ← (target.observationDemands (0 : Nat)).toOption
+    let .predicateObservation evidence := observe.role | none
+    let action ← evidence.predicate.identity
+    let management := name == `democraticGovernance.manage
+    guard (if management then evidence.subject.any (·.identity == org) && frame.modal.any (·.modality == some .duty)
+      else evidence.subject.isNone && frame.modal.isNone)
+    let status := if management then .established else conduct action evidence.target.identity (evidence.qualifications.map (·.member.identity))
+    let mut facts : Observations Nat := [(observe,status)]
+    for (_,key) in contexts do
+      let .adjunctObservation governed adjunct := key.role | none
+      guard (governed == evidence)
+      let observed ← match adjunct.meaning with
+        | .participantRole .agent => do
+          let [owner] := adjunct.qualifications | none
+          let [(_,quantifier)] := adjunct.quantifiers | none
+          guard (owner.governor == adjunct.nominal.occurrence && owner.relation == .nmod)
+          pure (body owner.member.identity adjunct.nominal.identity quantifier)
+        | .legalBasis .sourceRequired => do
+          let [statute] := adjunct.qualifications | none
+          guard (adjunct.quantifiers.isEmpty && statute.governor == adjunct.nominal.occurrence && statute.relation == .nmod)
+          pure (legal statute.member.identity adjunct.nominal.identity)
+        | _ => none
+      facts := facts ++ [(key,observed)]
+    let result ← (target.observationStatus (0 : Nat) (scope.and (identity org)) facts).toOption
+    results := results ++ [result]
+  let [m,e,r,d] := results | none
+  return (m,e,r,d)
+private def governance17 (e : Edition) (which : Option Lean.Name) (basis workers : FactStatus) :=
+  governance17With e which .established (fun id => .ofBool (id == id17 "collectiveEconomicOrganization"))
+    (fun owner who quantifier => if owner == id17 "collectiveEconomicOrganization" && who == id17 "allWorkersOfOrganization" && quantifier == .universal then workers else .negated)
+    (fun statute law => if (law == id17 "managementLegalBasis" && statute == id17 "managementStatute") ||
+      (law == id17 "decisionLegalBasis" && statute == id17 "decisionStatute") then basis else .negated)
+    (fun act obj fields => if obj == id17 "managingPersonnel" && fields == [id17 "managingPersonnelRole"] &&
+      [id17 "elect",id17 "remove"].contains act then .established
+      else if act == id17 "decide" && obj == id17 "majorQuestion" && fields.length == 3 &&
+        [id17 "majorCharacter",id17 "businessOperations",id17 "businessAdministration"].all fields.contains then .established else .negated)
+#guard governance17 .enacted1982 none .negated .established == some (.negated,.established,.established,.established)
+#guard governance17 .amended1993 none .undetermined .negated == some (.established,.undetermined,.undetermined,.undetermined)
+#guard governance17 .amended1993 (some `personnelOnly) .undetermined .negated == some (.established,.undetermined,.undetermined,.established)
+#guard (governance17 .enacted1982 (some `personnelOnly) .established .established).isNone
+#guard (governance17 .amended2018 (some `unknown) .established .established).isNone
+#guard governance17With .amended2018 none .established (fun id => .ofBool (id == id17 "collectiveEconomicOrganization"))
+  (fun _ _ _ => .negated) (fun _ _ => .established)
+  (fun act target fields => if act == id17 "elect" && target == id17 "majorQuestion" then .established
+    else if act == id17 "remove" && target == id17 "managingPersonnel" && fields == [id17 "managingPersonnelRole"] then .undetermined else .negated)
+  == some (.established,.negated,.undetermined,.negated)
+#guard [.enacted1982,.amended1988].all fun e => governance17 e none .established .undetermined == some (.established,.undetermined,.undetermined,.undetermined) &&
+  scope17 e .established .established .negated .established == some .negated &&
+  governance17 e none .established .negated == some (.established,.negated,.negated,.negated)
+#guard [.amended1993,.amended1999,.amended2004,.amended2018].all fun e =>
+  governance17 e none .established .negated == some (.established,.established,.established,.established) &&
+  scope17 e .established .established .negated .established == some .established &&
+  governance17 e (some `personnelOnly) .negated .negated == some (.established,.negated,.negated,.established)
 #guard
-  let assess := autonomyScope .enacted1982 .established
   let yes := fun (_ : ObjectId) => FactStatus.established
   let evidence := fun (_ _ _ : ObjectId) => FactStatus.established
-  let planned := fun (_ _ _ : ObjectId) (_ : ObjectId) => FactStatus.established
-  assess (fun id => if id == operateAutonomously.stateRun then .established else .negated)
-    evidence planned evidence == some .negated &&
-  assess yes evidence (fun act _ _ _ =>
-    if act == operateAutonomously.fulfill then .established else .negated) evidence == some .negated &&
-  assess yes evidence planned (fun _ _ _ => .undetermined) == some .undetermined &&
-  assess yes evidence planned (fun _ obj _ =>
-    if obj == operateAutonomously.oldManagement then .established else .negated) == some .negated
+  let plan := fun (_ _ _ _ : ObjectId) => FactStatus.established
+  let run := scope17With .enacted1982 .established
+  run (fun id => .ofBool (id == ⟨"cn.constitution.art16.stateRunEnterprise"⟩)) evidence plan evidence == some .negated &&
+  run yes evidence (fun act _ _ _ => .ofBool (act == ⟨"cn.constitution.art16.fulfillStatePlanCompletely"⟩)) evidence == some .negated &&
+  run yes evidence plan (fun _ _ _ => .undetermined) == some .undetermined &&
+  run yes evidence plan (fun _ obj _ => .ofBool (obj == ⟨"cn.constitution.art16.enterpriseManagement"⟩)) == some .negated
+#guard governance17With .amended2018 none .established (fun _ => .established) (fun _ _ _ => .negated)
+  (fun statute _ => .ofBool (statute == id17 "decisionStatute"))
+  (fun act _ _ => if act == id17 "elect" then .established else if act == id17 "remove" then .undetermined
+    else if act == id17 "majorQuestion" then .established else .negated) == some (.established,.established,.undetermined,.negated)
+#guard states17.all fun election => states17.all fun removal => states17.all fun decision =>
+  governance17With .amended1988 none .established (fun _ => .established) (fun _ _ _ => .established)
+    (fun _ _ => .established) (fun action _ _ => if action == id17 "elect" then election else if action == id17 "remove" then removal else decision)
+    == some (.established,election,removal,decision)
 
-#guard (governanceForSyntax .amended2018 none).toOption.any fun query =>
-  query .established (fun _ => .established) (fun _ _ _ => .negated)
-    (fun key _ => if key == democraticGovernance.newStatute then .established else .negated)
-    (fun act _ _ =>
-      if act == democraticGovernance.elect then .established
-      else if act == democraticGovernance.remove then .undetermined
-      else if act == democraticGovernance.majorQuestion then .established else .negated)
-    == (.established, .established, .undetermined, .negated)
-open democraticGovernance in
-#guard article17.retainedEditions.all fun ed =>
-  (nativeGovernanceSource ed).any fun source =>
-    source.predicateFrames?.any fun frames =>
-      frames.map (·.predicate) == [some manage,some elect,some remove,some decisionAction] &&
-      (frames[0]?).any (fun frame =>
-        frame.modality?.isNone &&
-        frame.subjectBinding?.any (·.value == some organization) &&
-        match frame.scopedModalities with
-        | [binding] =>
-          binding.value == .duty &&
-          binding.declaration == ``democraticGovernance.democracy &&
-          binding.source.depth < frame.headSource.depth &&
-          binding.source == frame.headSource.take binding.source.depth &&
-          (source.tree.subtreeAt binding.source).any
-            (fun actual => actual.value.cat.fields.contains binding.declaration)
-        | _ => false) &&
-      let remaining := frames.drop 1
-      remaining.all (fun frame => frame.subjectBindings?.isNone &&
-        frame.modality?.isNone && frame.scopedModalities.isEmpty) &&
-      if [.enacted1982,.amended1988].contains ed then
-        remaining.all (fun frame =>
-          frame.quantifiedArguments?.any fun q => q.length == 1 && q.all
-            (fun actor => actor.domain.value == some workers && actor.quantifier.value == .universal)) &&
-        (source.predicateFramesForChoice? (some `personnelOnly)).isNone
-      else remaining.all (fun frame =>
-        frame.quantifiedArguments?.any List.isEmpty) &&
-        (source.predicateFramesForChoice? (some `personnelOnly)).any fun selected =>
-          selected.length == frames.length &&
-          selected.all (fun frame =>
-            let basis := frame.arguments.any (fun argument =>
-              argument.bindings.any (·.value == some newLaw))
-            basis == [elect,remove].contains (frame.predicate.getD manage))
-
-#guard (governanceForSyntax .amended1988 none).toOption.any fun query =>
-  [FactStatus.established,.negated,.undetermined].all fun election =>
-  [FactStatus.established,.negated,.undetermined].all fun removal =>
-  [FactStatus.established,.negated,.undetermined].all fun decision =>
-    query .established (fun _ => .established) (fun _ _ _ => .established)
-      (fun _ _ => .established)
-      (fun action _ _ => if action == democraticGovernance.elect then election
-        else if action == democraticGovernance.remove then removal else decision) ==
-      (.established,election,removal,decision)
-
+-- The surviving legal prerequisite is one node with a dated dependency.
+-- Removing the old conjunct mark keeps the words but must reject its
+-- original source and cannot treat the second premise as a free argument.
+private def premiseRole17 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let key := article17.key `economicAutonomy
+  let s ← (db.atEdition key e).toOption
+  let root ← (query s `economicAutonomy).toOption
+  let word := (← (query s `economicAutonomy.compatibleLaw).toOption).cursor
+  let branch ← word.parent?
+  let predicate := (← (query s `economicAutonomy.conduct).toOption).cursor
+  let a ← (root.cursor.ascribedAction predicate).toOption
+  guard (branch.node.row.grammar.dependency == (if newer e then none else some .conj) &&
+    (a.eligibilityDemands root (0 : Nat) ⟨"case.collective.organization"⟩).toOption.isSome)
+  if !newer e then
+    let rows := s.record.tree.rows.zipIdx.map fun (r,i) =>
+      if i == branch.id then {r with grammar.dependency := none} else r
+    let changed ← certify rows
+    guard (changed.index.text == s.record.tree.index.text && !validate s s.record.site rows)
+    let alternate (id : ProvisionId) (edition : Edition) : Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
+      if id == key && edition == e then .ok ⟨s.record.site,changed⟩ else db.record id edition
+    let modified : Registry Edition := {db with record := alternate}
+    let choice ← (modified.atEdition key e).toOption
+    let hit ← (query choice `economicAutonomy).toOption
+    let verb := (← (query choice `economicAutonomy.conduct).toOption).cursor
+    let action ← (hit.cursor.ascribedAction verb).toOption
+    guard ((action.eligibilityDemands hit (0 : Nat) ⟨"case.collective.organization"⟩).toOption.isNone)
+  return true).getD false
+#guard History.supportedEditions.all premiseRole17
 CNLAW-END-TESTS -/

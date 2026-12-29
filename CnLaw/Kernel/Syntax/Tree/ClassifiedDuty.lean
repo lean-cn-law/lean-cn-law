@@ -57,12 +57,22 @@ private def subjectClassesIn [DecidableEq E] (subject : Cursor s) (quantified : 
         let [_,body] := parts | throw .wrongSource
         pure body
       else pure node
+    -- A declared alternative group whose actual coordination is damaged
+    -- is not a single class. Never project its surviving nominal head.
+    if member.node.row.group == some .any && member.coordination.isNone then
+      throw .wrongSource
+    if hasQuantifier then
+      if let some group := member.coordination then
+        unless qualifier.isNone && group.modifiers.isEmpty && member.node.row.group == some .any do
+          throw .wrongSource
+        stack := group.members.map (·,true) ++ stack
+        continue
     let some children := member.children | throw .invalidTree
     if children.any (·.node.row.grammar.dependency == some .conj) then throw .conflict
     let head ← member.nominalHead
     let citations := head.node.row.grammar.references.filterMap fun link =>
       match link with | .exported name => some name | _ => none
-    let category ← match quantified, head.identity, citations with
+    let category ← match (inherited || hasQuantifier), head.identity, citations with
       | true, some localClass, [name] => do
         -- A local membership class can specialize a cited general category.
         let ref ← head.resolve name
@@ -141,6 +151,80 @@ theorem ClassifiedDuty.established_iff [DecidableEq T] (rule : ClassifiedDuty s)
     rule.status event actor force facts = .established ↔ force = .established ∧
       ∃ c ∈ rule.classes, c.status event actor facts = .established := by
   simp [status, FactStatus.and_eq_established_iff, FactStatus.any_eq_established_iff]
+
+/-- A prohibition may govern different independently listed actions.
+The actor classes, issuing authority and each actual target remain separate.
+The disjunction must be an explicit legal source operation, not a comma. -/
+structure ClassifiedProhibition (s : Selected db key) where
+  private mk ::
+  operator : Cursor s
+  issuer : Option (Cursor s)
+  basis : Option (Cursor s)
+  classes : List (SubjectClass s)
+  targets : List (BoundTarget s)
+
+def Cursor.classifiedProhibition [DecidableEq E] (root : Cursor s) :
+    Except Failure (ClassifiedProhibition s) := do
+  unless root.node.row.grammar.category == .S do throw .wrongSource
+  let some parts := root.children | throw .invalidTree
+  let [matrix] := parts.filter (fun c => c.node.row.grammar.category == .lex .VERB &&
+      !c.node.row.grammar.adjunction && c.node.row.grammar.dependency.isNone) | throw .missingField
+  let some clause := matrix.role .ccomp | throw .missingField
+  unless clause.operation.toOption == some .disjunction do throw .wrongSource
+  let some children := clause.children | throw .invalidTree
+  let [subject] := children.filter (·.node.row.grammar.dependency == some .nsubj) | throw .missingField
+  let branches := children.filter (fun c => c.node.row.grammar.category == .lex .VERB &&
+      !c.node.row.grammar.adjunction)
+  let first :: rest := branches | throw .missingField
+  unless first.node.row.grammar.dependency.isNone &&
+      rest.all (·.node.row.grammar.dependency == some .conj) &&
+      children.all (fun c => c.id == subject.id || branches.any (·.id == c.id)) do throw .wrongSource
+  let classes ← subject.subjectClasses
+  let frames ← branches.mapM fun branch => do
+    let some head := branch.head | throw .missingField
+    let p ← head.predication
+    unless p.subject.id == subject.id && p.modality == some .prohibition do throw .wrongSource
+    return p
+  let some frame := frames.head? | throw .missingField
+  let some governor := frame.governor | throw .missingEvidence
+  unless governor.principal.isSome == governor.basis.isSome && frames.all (fun p =>
+      p.governor.any (fun g => g.operator.id == governor.operator.id &&
+        g.principal.map (·.id) == governor.principal.map (·.id) &&
+        g.basis.map (·.id) == governor.basis.map (·.id))) do throw .wrongSource
+  let targets := (← frames.mapM Predication.targets).flatten
+  unless targets.all (·.modifiers.isEmpty) do throw .missingEvidence
+  return ⟨governor.operator,governor.principal,governor.basis,classes,targets⟩
+
+/-- Each class and listed conduct is independently evidenced for the very
+same case actor. An issuer's legal authority is not the actor's permission. -/
+def ClassifiedProhibition.basisDemand [DecidableEq E] (p : ClassifiedProhibition s) (event : T) :
+    Except Failure (Option (FactKey T)) := do
+  match p.issuer,p.basis with
+  | none,none => return none
+  | some issuer,some law =>
+    let authority ← (← issuer.nominalHead).objectOccurrence
+    let basis ← law.objectOccurrence
+    return some ⟨s.record.site,law.id,event,.normativeBasis authority basis (← p.operator.predicateOccurrence)⟩
+  | _,_ => throw .wrongSource
+
+def ClassifiedProhibition.actionDemands [DecidableEq E] (p : ClassifiedProhibition s)
+    (event : T) (actor : ObjectId) : Except Failure (List (FactKey T)) :=
+  p.targets.mapM fun target => do
+    let op ← target.frame.predicate.predicateOccurrence
+    let some action := op.identity | throw .missingEvidence
+    let (object,edges) ← target.member.qualifiedConditionObject
+    unless object.occurrence == target.head.id do throw .wrongSource
+    let role := if edges.isEmpty then FactRole.relation actor action object.identity
+      else FactRole.qualifiedCondition actor op object edges
+    return ⟨s.record.site,target.member.id,event,role⟩
+
+def ClassifiedProhibition.status [DecidableEq E] [DecidableEq T] (p : ClassifiedProhibition s)
+    (event : T) (actor : ObjectId) (force : FactStatus) (facts : Observations T) : Except Failure FactStatus := do
+  let basis ← p.basisDemand event
+  let actions ← p.actionDemands event actor
+  let authorized := force.and ((basis.map (·.read facts)).getD .established)
+  let applies := FactStatus.any (p.classes.map fun c => c.status event actor facts)
+  return authorized.and (applies.and (FactStatus.any (actions.map (·.read facts))))
 
 /-- The restrictive clause binds the same participant and object as the
 duty. A manner adjunct describes performance and supplies no premise. -/
