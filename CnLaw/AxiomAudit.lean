@@ -404,6 +404,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.ThemePermission.established_iff
 -- CnLaw.Kernel.Syntax.Tree.Core
 #print axioms CnLaw.Syntax.SyntaxCandidateOrigin.ne_of_targetPath_ne
+-- CnLaw.Kernel.Syntax.Tree.Decision
+#print axioms CnLaw.Syntax.Static.DecisionBranch.established_iff
 -- CnLaw.Kernel.Syntax.Tree.Facts
 #print axioms CnLaw.Syntax.Static.FactKey.read_single
 -- CnLaw.Kernel.Syntax.Tree.Operations
